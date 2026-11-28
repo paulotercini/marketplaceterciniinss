@@ -39,6 +39,8 @@ const PC = { id: "pc181", especie: "Aposentadoria por idade", natureza: "concess
       let corpo = {};
       try { corpo = JSON.parse(rota.request().postData() || "{}"); } catch (e) { }
       escritos.push({ m, t, u, corpo });
+      // F850 · o app relê clientes.campos antes de gravar: o PATCH precisa ficar no "banco" da prova
+      if (m === "PATCH" && t === "clientes") { const alvo = (FIX.clientes || []).find(c => u.includes("id=eq." + c.id)); if (alvo) Object.assign(alvo, corpo); }
       if (m === "POST" && /return=representation/.test(rota.request().headers()["prefer"] || "")) {
         const id = `f1810000-0000-0000-0000-${String(++seq).padStart(12, "0")}`;
         return rota.fulfill({ status: 201, contentType: "application/json",

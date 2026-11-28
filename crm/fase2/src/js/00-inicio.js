@@ -332,7 +332,35 @@ async function desfazerAgora(){
 window.addEventListener("offline", ()=>aviso("Sem internet: nada será gravado até a conexão voltar"));
 
 // ── API (PostgREST + GoTrue por fetch, com paginação e refresh) ───────────
+// F850 · clientes.campos é gravado inteiro a partir da cópia em memória; duas pessoas na mesma ficha apagavam o dado uma
+// da outra. Antes de gravar, relê o campo no banco e leva só as chaves que ESTA tela mudou desde a última leitura.
+// shortcut: a mesma chave alterada pelas duas ao mesmo tempo ainda fica com a última gravação; resolver exige merge no banco.
+const camposBase = new Map();
+function mesclarCampos(base, saida, banco){
+  const fim = {...banco}, j = JSON.stringify;
+  for(const ch of new Set([...Object.keys(base), ...Object.keys(saida)]))
+    if(j(saida[ch])!==j(base[ch])){ if(ch in saida) fim[ch] = saida[ch]; else delete fim[ch]; }
+  return fim;
+}
+async function camposSemSobrescrita(caminho, opcoes){
+  const m = /^\/rest\/v1\/clientes\?id=eq\.([0-9a-f-]{36})(&|$)/.exec(caminho);
+  if(!m || opcoes.method!=="PATCH" || !camposBase.has(m[1])) return opcoes;
+  let corpo; try{ corpo = JSON.parse(opcoes.body); }catch(e){ return opcoes; }
+  if(!corpo || !corpo.campos || typeof corpo.campos!=="object") return opcoes;
+  const [at] = await api(`/rest/v1/clientes?id=eq.${m[1]}&select=id,campos`) || [];
+  if(!at || at.id!==m[1]) return opcoes;
+  const base = JSON.parse(camposBase.get(m[1])), fim = mesclarCampos(base, corpo.campos, at.campos||{}), j = JSON.stringify;
+  // a memória recebe o que veio do banco só nas chaves que esta tela não tocou (nem antes, nem durante a leitura)
+  const c = D && D.cliPorId && D.cliPorId.get(m[1]), mem = c && c.campos, nova = {...fim};
+  for(const ch of new Set([...Object.keys(base), ...Object.keys(fim)])){
+    if(j(corpo.campos[ch])!==j(base[ch])) continue;
+    if(!mem || j(mem[ch])!==j(base[ch])){ if(ch in base) nova[ch] = base[ch]; else delete nova[ch]; continue; }
+    if(ch in fim) mem[ch] = fim[ch]; else delete mem[ch];
+  }
+  return {...opcoes, body: JSON.stringify({...corpo, campos: fim}), _camposFim: [m[1], JSON.stringify(nova)]};
+}
 async function api(caminho, opcoes={}, tentativa=0){
+  if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
   if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)[?/]/.test(caminho)){
     aviso("Versão de leitura: anotar e alterar prazos não estão disponíveis."); throw new Error("versão de leitura"); }
@@ -362,6 +390,7 @@ async function api(caminho, opcoes={}, tentativa=0){
     e.status = r.status;
     throw e;
   }
+  if(opcoes._camposFim) camposBase.set(opcoes._camposFim[0], opcoes._camposFim[1]);
   const texto = await r.text();
   return texto ? JSON.parse(texto) : null;
 }
