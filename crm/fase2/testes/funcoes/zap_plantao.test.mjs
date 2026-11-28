@@ -896,7 +896,7 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   // F845 · o pedido do botão Agendar entra no prompt com o motivo, o advogado e a regra do horário escolhido
   const { promptAgendar } = await import("../../zap_plantao/index.ts");
   const d = promptAgendar({ quando: "data", prof: "marcos", motivo: "entregar as chaves", data: "2026-11-30", hora: "17:00" });
-  assert.ok(d.includes("o Dr. Marcos") && d.includes("entregar as chaves") && d.includes("não ofereça outro"));
+  assert.ok(d.includes("o Dr. Marcos") && d.includes("entregar as chaves") && d.includes("duas vagas livres mais próximas com o Dr. Marcos"));
   assert.ok(promptAgendar({ quando: "urgente", prof: "amanda", motivo: "perícia" }).includes("inclusive hoje"));
   assert.ok(promptAgendar({ quando: "sem_pressa", prof: "paulo", motivo: "x" }).includes("nem por vídeo ou telefone"));
   assert.ok(promptAgendar({ quando: "urgente", prof: "paulo", motivo: "x" }).includes("nunca a ação \"nada\""));
