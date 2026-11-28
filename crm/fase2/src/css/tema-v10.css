@@ -23,7 +23,7 @@ html[data-tema="v10"]{
   --marco:#D97757; --sist:#266DF0; --sist-f:#E4EDFF; --venc:#B3261E; --prox:#8F5400; --prox-f:#FBF1E0; --feito:#1B6E38;
   --raio:8px;
   --f-ui:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
-  --f-tit:"Inter","Segoe UI",system-ui,sans-serif; /* F848 · estilo Attio (Refero Styles): Inter, neutros frios, cobalto */
+  --f-tit:"Inter","Segoe UI",system-ui,sans-serif; /* F851 · estilo Attio (Refero Styles): Inter, neutros frios, cobalto */
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 html[data-tema="v10"] body{font-family:var(--f-ui);font-size:13px;-webkit-font-smoothing:antialiased}
