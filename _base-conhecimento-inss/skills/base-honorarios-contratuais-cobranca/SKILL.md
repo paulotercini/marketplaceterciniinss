@@ -14,7 +14,7 @@ Contratual e sucumbência não se confundem (EAOAB, art. 22, caput, e art. 23). 
 
 ## Modalidades usadas no escritório
 
-A. Êxito (mais comum). 30% sobre os atrasados e 1 mensalidade do benefício, devida após a implantação.
+A. Êxito (mais comum). 30% sobre os atrasados e 1 mensalidade do benefício, devida após a implantação. O destaque nos autos fica limitado a 30% do valor bruto e às parcelas vencidas, conforme a 7ª Turma do TRF3; a mensalidade é cobrada diretamente (precedentes em `honorarios-contrato-previdenciario`).
 B. Valor inicial. Entre R$ 500 e R$ 1.500, conforme a complexidade.
 C. Por etapa. Para casos longos, com nota a cada etapa concluída.
 D. Valor fixo total. Raro no previdenciário.

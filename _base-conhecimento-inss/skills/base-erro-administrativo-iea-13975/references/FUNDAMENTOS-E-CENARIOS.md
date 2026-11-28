@@ -153,7 +153,7 @@ Dia 1-3. Notícia de Fato ao MPF/PRM, com cópia à PFDC (GT Pessoa com Deficiê
 
 Dia 1-3. Agendamento na DPU (caso o segurado seja hipossuficiente).
 
-Dia 6 (após o prazo de 5 dias úteis da notificação). Caso persista a inércia, ajuizamento de mandado de segurança com pedido liminar contra Gerente-Executivo, Chefe do SGBEN e Superintendência Regional, em litisconsórcio passivo, com pedido de astreintes diárias (art. 537 do CPC). Precedente do TRF3 sobre a inclusão da Superintendência e sobre astreintes nesse MS: Não localizado.
+Dia 6 (após o prazo de 5 dias úteis da notificação). Caso persista a inércia, ajuizamento de mandado de segurança com pedido liminar contra Gerente-Executivo, Chefe do SGBEN e Superintendência Regional, em litisconsórcio passivo, com pedido de astreintes diárias (art. 537 do CPC). Precedente do TRF3 sobre a inclusão da Superintendência no polo passivo: Não localizado. Astreintes: cabíveis, nos limites fixados pela 10ª Turma (precedente em `references/JURISPRUDENCIA-E-REFUTACAO.md`).
 
 A qualquer tempo. Recurso administrativo ao CRSS/CRPS com pedido de nulidade da concessão por ausência de avaliação biopsicossocial. Meio paralelo de impugnar a aposentadoria viciada.
 

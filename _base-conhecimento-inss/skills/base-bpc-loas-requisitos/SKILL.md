@@ -79,6 +79,8 @@ PEDILEF 1005655-57.2022.4.01.3602/MT, julgado em 24/06/2026, por maioria, Rel. J
 
 A avaliação biopsicossocial não se confunde com a análise da miserabilidade. Exigir incapacidade laborativa configura capacitismo (item 3 da ementa). O art. 21-A da LOAS pressupõe que a pessoa com deficiência pode trabalhar. Fundamentação integral em `base-precedentes-catalogo-vinculantes/references/TEMA-385-TNU-FUNDAMENTACAO-COMPLETA.md`.
 
+A corrente das Turmas Recursais do TRF3 confirma a tese e o parâmetro 1. A 1ª Turma Recursal de MS afirma, com apoio no Tema 385, que deficiência não se confunde com incapacidade laboral (RecInoCiv 5010240-22.2024.4.03.6201, j. 02/10/2026); a 13ª Turma Recursal de SP invoca o tema para negar o benefício quando o laudo pericial não identifica impedimento de longo prazo (RecInoCiv 5036560-66.2025.4.03.6301, j. 03/09/2026). Por isso a prova médica deve demonstrar o impedimento e a duração mínima de 2 anos.
+
 ## Rol taxativo do grupo familiar
 
 PEDILEF 5001885-13.2023.4.04.7209/SC (TNU, 10/12/2025, unânime): o rol do art. 20, §1º, da LOAS é taxativo, e a renda de parente fora do rol não entra no cálculo per capita, podendo apenas ser ponderada na análise global. PEDILEF 0003636-52.2018.4.01.3306/BA (TNU, 23/09/2025) no mesmo sentido. Catálogo em `base-precedentes-catalogo-vinculantes/references/CATALOGO-PEDILEFS-PARADIGMATICOS-TNU.md`.

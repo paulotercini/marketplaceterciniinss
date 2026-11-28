@@ -10,7 +10,7 @@
 
 - TRF5, AC 0000719-98.2019.8.06.0122, 4ª Turma, Rel. Rubens de Mendonça Canuto Neto, j. 28/11/2023: a simples inscrição no CNPJ não descaracteriza, comprovada a atividade rural (IN 128/2022, art. 112, §4º).
 - TRF4, AC 5000447-67.2024.4.04.7127, 5ª Turma, Rel. Alexandre Gonçalves Lippel, j. 01/04/2025: empresa em nome do autor, com baixa definitiva, não descaracteriza a condição de segurado especial, e a simples inscrição no CNPJ não basta se comprovada a atividade rural (IN 128/2022, art. 112, §4º); provida a apelação da parte autora para conceder a aposentadoria por idade rural.
-- TRF3, ApCiv 5031028-80.2022.4.03.9999, 9ª Turma, j. 22/02/2024: a titularidade de empresa, por si só, não afasta a condição [NÃO CONFIRMADO: base do TRF3 indisponível na conferência de 28/11/2026].
+- TRF3, ApCiv 5031028-80.2022.4.03.9999, 9ª Turma, Rel. Des. Fed. Cristina Melo, j. 22/02/2024, DJe 28/02/2024: com base no art. 11, §12, da Lei 8.213/91, "a titularidade de empresa, por si só, não afasta a condição de segurado especial"; apelação do INSS desprovida.
 - CRPS, 21ª Junta de Recursos, Acórdão 0267/2024 (sessão de 02/01/2024): CNPJ em aberto, por si só, não descaracteriza a condição de segurado especial.
 
 A corrente do CRPS em 2026 confirma a tese com ressalva de prova. A 15ª JR (Acórdão 13977/2026) reafirma que a mera inscrição no CNPJ não descaracteriza, mas exige prova do efetivo exercício rural; a 28ª JR (Acórdão 11246/2026) e a 7ª JR (Acórdão 11302/2026) mantiveram a descaracterização quando a empresa estava ativa sem prova contábil ou fiscal de inatividade ou tinha objeto não agrícola. A prova de inatividade da pessoa jurídica decide o caso.

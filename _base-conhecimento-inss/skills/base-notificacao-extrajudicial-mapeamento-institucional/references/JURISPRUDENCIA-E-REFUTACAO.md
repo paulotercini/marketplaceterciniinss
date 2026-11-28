@@ -22,7 +22,7 @@ Polo passivo: a autoridade com poder de praticar o ato omitido (Gerente-Executiv
 
 Omissão continuada: enquanto persiste a omissão, o prazo de 120 dias do art. 23 da Lei 12.016/2009 não se consuma, entendimento reiterado do STJ. Localize o acórdão no MCP `superiores` antes de citá-lo; ver `base-ms-decadencia-omissao-demora`.
 
-Astreintes e precedentes do TRF3 sobre mora: localizar no MCP `trf3` antes da citação.
+Mora: a 9ª e a 10ª Turmas do TRF3 concedem a ordem diante da demora injustificável (RemNecCiv 5001239-52.2025.4.03.6112, j. 28/11/2025; RemNecCiv 5000462-68.2023.4.03.6005, j. 12/06/2024). A 10ª Turma do TRF3 admite astreintes contra o INSS por descumprimento de liminar em MS por mora no cumprimento de acórdão do CRPS (CPC, art. 536, §1º), mas fixa como parâmetro R$ 100,00 por dia, limitado a R$ 10.000,00, com prazo de 45 dias úteis (AI 5024225-03.2025.4.03.0000, Rel. Des. Fed. Gabriela Araujo, j. 10/12/2025).
 
 ## 4. Prazos de mora
 
@@ -64,7 +64,7 @@ Refutação. O MS não pede a abertura de IEA pelo segurado. Pede que a autorida
 
 ### 7.5. "A Superintendência não é autoridade coatora"
 
-Refutação. A Superintendência Regional tem poder hierárquico para determinar o ato omitido e, por isso, responde no MS (precedentes do TRF3 a localizar no MCP `trf3`). É autoridade hierárquica superior aos Gerentes-Executivos e às Coordenações COBEN/COREC.
+Refutação. A Superintendência Regional tem poder hierárquico para determinar o ato omitido e, por isso, responde no MS. Precedente do TRF3 que a reconheça como autoridade coatora em MS por mora: Não localizado; incluí-la ao lado do Gerente-Executivo, que detém o poder de praticar o ato. É autoridade hierárquica superior aos Gerentes-Executivos e às Coordenações COBEN/COREC.
 
 ### 7.6. "Não cabe litisconsórcio passivo"
 

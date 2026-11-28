@@ -92,17 +92,17 @@ Orientar o cliente com os requisitos reais; redes sociais apresentam como autom�
 | Reserva em concurso | CF, art. 37, VIII; Lei 8.112/1990, art. 5º, §2º | Enquadramento na Lei 14.768/2023; Súmula 552 STJ como tese adversa |
 | Cota em empresa privada | Lei 8.213/1991, art. 93 | Empresas com 100 ou mais empregados, de 2% a 5% |
 | Intérprete de Libras em órgão público | Lei 10.436/2002; Decreto 5.626/2005 | Inclui o atendimento no INSS |
-| Isenção de IPI em veículo | Lei 8.989/1995, art. 1º, IV | Laudo no modelo da Receita; pedido pelo SISEN |
+| Isenção de IPI em veículo | Lei 8.989/1995, art. 1º, IV e §7º | Veículo novo de até R$ 200.000,00; laudo no modelo da Receita; pedido pelo SISEN; efeitos até 31/12/2026 (art. 9º, redação da Lei 14.287/2021), sem prorrogação no Planalto em 28/11/2026 |
 | ICMS e IPVA | Legislação estadual | Variam por estado; conferir a lei local vigente |
-| Tarifa social de energia | Lei 12.212/2010 | CadÚnico com renda de até 1/2 salário mínimo per capita ou BPC na família; desconto de 10% a 65% por faixa |
-| Passe livre interestadual | Lei 8.899/1994; Decreto 3.691/2000 | Renda per capita de até 1 salário mínimo; não abrange transporte municipal |
+| Tarifa social de energia | Lei 12.212/2010, arts. 1º e 2º, redação da Lei 15.235/2025 | CadÚnico com renda de até 1/2 salário mínimo per capita ou BPC na família; gratuidade até 80 kWh/mês e nenhum desconto acima disso |
+| Passe livre interestadual | Lei 8.899/1994; Portaria Interministerial nº 2, de 3 de fevereiro de 2026 (MT, MPor, MDHC e MS), art. 7º (revogou a Portaria Interministerial nº 3/MT/MJ/MS, de 10/04/2001) | Titular de BPC (B87) ou inscrito no Registro de Referência da Pessoa com Deficiência (Resolução CCGD/MGI 21/2024) e cadastrado no CadÚnico ou, de forma complementar, com renda per capita de até 1 salário mínimo na API de faixa de renda do INSS (art. 7º, I e II, e §1º); não abrange transporte municipal |
 | AASI e implante pelo SUS | Rede de saúde auditiva | Encaminhamento, avaliação e fila |
 | Atendimento prioritário | Lei 10.048/2000 | Repartições e concessionárias |
 | Meia-entrada | Lei 12.933/2013; Decreto 8.537/2015 | Comprovação da deficiência |
 | FGTS para prótese | Lei 8.036/1990, art. 20, XVIII | Prescrição; surdez isolada não está no rol de doença grave |
-| Acompanhante em voo | Resolução ANAC 280/2013 | Acompanhante a no máximo 20% da tarifa, com necessidade comprovada |
+| Acompanhante em voo | Resolução ANAC 280/2013, art. 27 | Exigido em maca ou incubadora, sem compreensão das instruções de segurança ou sem autonomia fisiológica; acompanhante escolhido pelo passageiro paga até 20% do bilhete (§1º) |
 
-Itens estaduais e regulamentares: [NÃO CONFIRMADO] até leitura da fonte vigente.
+ICMS e IPVA dependem da lei do estado do domicílio, conferida na data do pedido.
 
 ## Honestidade com o cliente
 

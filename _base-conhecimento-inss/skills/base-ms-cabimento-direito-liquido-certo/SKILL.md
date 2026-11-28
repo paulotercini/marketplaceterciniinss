@@ -39,7 +39,7 @@ Recusar o processamento, presentes os requisitos, ofende o direito líquido e ce
 
 Limite. A JA produz efeito apenas com início de prova material contemporânea (Lei 8.213/91, art. 55, §3º). Sem ele, o pedido não prospera. No labor rural, documento em nome de membro do grupo familiar serve como início de prova (Súmula 73 TRF4, persuasiva; Súmula 6 TNU).
 
-Precedentes regionais (persuasivos). TRF4, 5ª Turma, APELREEX 5021710-82.2014.4.04.7200/SC, Rel. Des. Fed. Rogerio Favreto, j. 02/12/2014 (processamento da JA em 30 dias); TRF3, 4ª Turma, ApCiv 5012265-04.2020.4.03.6183, Rel. Des. Fed. Marcelo Mesquita Saraiva, publicado em 05/06/2023 (data de publicação conferida em reprodução não oficial; confirmar no andamento do TRF3 antes de citar em peça).
+Precedentes regionais (persuasivos). TRF4, 5ª Turma, APELREEX 5021710-82.2014.4.04.7200/SC, Rel. Des. Fed. Rogerio Favreto, j. 02/12/2014 (processamento da JA em 30 dias); TRF3, 4ª Turma, ApCiv 5012265-04.2020.4.03.6183, Rel. Des. Fed. Marcelo Mesquita Saraiva, reproduções não oficiais indicam publicação em 05/06/2023 [NÃO CONFIRMADO em fonte oficial: base do TRF3 indisponível nas consultas de 28/11/2026; a 4ª Turma não integra o acervo local do MCP trf3].
 
 ## Efeitos patrimoniais
 

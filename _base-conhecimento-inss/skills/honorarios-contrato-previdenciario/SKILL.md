@@ -48,7 +48,7 @@ Terceira camada. Multa apenas por inadimplemento (CC, arts. 408 a 413), com juro
 
 ## 6. Destaque em RPV e precatório
 
-Juntar o contrato com a inicial e reiterar o pedido de destaque antes da expedição (EAOAB, art. 22, §4º). Há julgados da 7ª Turma do TRF3 limitando o destaque a 30% do valor bruto da condenação (número a conferir no MCP trf3); pactuar até esse patamar evita a glosa. Recomendação do Fórum Interinstitucional Previdenciário de junho de 2023 sobre esse limite: Não localizado. Procedimento da requisição em `execucao-cumprimento-previdenciario`.
+Juntar o contrato com a inicial e reiterar o pedido de destaque antes da expedição (EAOAB, art. 22, §4º). A 7ª Turma do TRF3 limita o destaque a 30% do valor bruto efetivamente recebido, em referência à tabela da OAB (AI 5032583-54.2025.4.03.0000, Rel. Des. Fed. Marcelo Vieira de Campos, j. 14/05/2026; AI 5013340-32.2022.4.03.0000, Rel. Des. Fed. Inês Virgínia, j. 02/03/2023), e restringe o destaque às parcelas vencidas, com o contrato juntado antes da expedição do requisitório (AI 5026271-62.2025.4.03.0000, j. 11/03/2026). Pactuar o destaque até esse patamar evita a glosa; a parcela vincenda e o eventual excedente seguem por cobrança direta (`base-honorarios-contratuais-cobranca`). Recomendação do Fórum Interinstitucional Previdenciário de junho de 2023 sobre esse limite: Não localizado. Procedimento da requisição em `execucao-cumprimento-previdenciario`.
 
 ## 7. Cobrança e execução
 

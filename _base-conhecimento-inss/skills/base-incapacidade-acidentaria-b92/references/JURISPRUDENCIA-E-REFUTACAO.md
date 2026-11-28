@@ -21,3 +21,7 @@
 | Culpa do segurado | A natureza acidentária não depende de culpa do empregador nem afasta a cobertura por culpa concorrente do segurado. |
 | A perícia negou o nexo | Não vincula o juízo (CPC, arts. 371 e 479); o NTEP apenas cede a prova da inexistência do nexo (art. 21-A, §1º). |
 | Doença anterior ao vínculo | Agravamento pelo trabalho atual configura concausa (art. 21, I). |
+
+## Concausa em artrose no TJSP
+
+A corrente do TJSP confirma a concausa em doença degenerativa agravada por trabalho braçal, ainda que o laudo pericial afaste o nexo. A 17ª Câmara de Direito Público reformou sentença de improcedência em caso de artrose acromioclavicular e osteoartrose de quadril, por não estar o julgador adstrito à perícia (Apelação 1007284-81.2022.8.26.0451, Rel. Des. Richard Pae Kim, j. 04/02/2025; inteiro teor no e-SAJ).

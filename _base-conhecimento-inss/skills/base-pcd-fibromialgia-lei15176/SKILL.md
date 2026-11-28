@@ -63,7 +63,7 @@ Instrumentos FIQR, FSQ e CSI transcritos por domínio, com data, e aplicações 
 
 ## Jurisprudência
 
-Precedente vinculante sobre o art. 1º-C da Lei 14.705/2023: Não localizado. A TNU, no MS 5000247-39.2026.4.90.0000 (j. 27/10/2026), denegou a segurança contra decisão da Presidência que não admitiu o incidente em caso de fibromialgia sem impedimento apurado em perícia, após a Lei 15.176/2025 (reexame de prova, Súmula 42 TNU). O julgado indica que o diagnóstico sozinho não basta, sem firmar tese de mérito; por isso a prova deve demonstrar as limitações e as barreiras.
+Precedente vinculante sobre o art. 1º-C da Lei 14.705/2023: Não localizado. A TNU, no MS 5000247-39.2026.4.90.0000 (j. 27/10/2026), denegou a segurança contra decisão da Presidência que não admitiu o incidente em caso de fibromialgia sem impedimento apurado em perícia, após a Lei 15.176/2025 (reexame de prova, Súmula 42 TNU). O julgado indica que o diagnóstico sozinho não basta, sem firmar tese de mérito; por isso a prova deve demonstrar as limitações e as barreiras. A corrente das Turmas Recursais de SP após a Lei 15.176/2025 segue a mesma linha e nega o benefício quando a perícia não apura impedimento de longo prazo (15ª TR, RecInoCiv 5008657-53.2025.4.03.6302, BPC, j. 25/09/2026) ou incapacidade (15ª TR, RecInoCiv 5004233-24.2024.4.03.6327, j. 22/05/2026).
 
 ## Integração
 

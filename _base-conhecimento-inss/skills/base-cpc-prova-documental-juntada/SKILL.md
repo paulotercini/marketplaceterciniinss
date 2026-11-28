@@ -37,7 +37,7 @@ Todo documento juntado abre prazo de manifestação à parte contrária, art. 43
 
 ## Juntada em grau recursal
 
-A juntada em grau recursal é admitida quando presente o motivo do art. 435, assegurado o contraditório e ausente má-fé. Serve ao PPP ou ao laudo obtido depois da sentença. Acórdão específico: Não localizado nos catálogos da casa; pesquisar no MCP trf3 antes de citar.
+A juntada em grau recursal é admitida quando presente o motivo do art. 435, assegurado o contraditório e ausente má-fé. Serve ao PPP ou ao laudo obtido depois da sentença. A corrente do TRF3 confirma a tese: a 10ª Turma admitiu PPP atualizado juntado em sede recursal para suprir vício formal apontado na apelação, com base no art. 435, parágrafo único (ApCiv 5002992-98.2022.4.03.6128, Rel. Des. Fed. Mauricio Kato, j. 29/05/2026), e a 7ª Turma admitiu documento novo na fase recursal, respeitado o contraditório e ausente má-fé (ApCiv 5014053-87.2019.4.03.6183, Rel. Des. Fed. Inês Virgínia, j. 16/04/2026).
 
 Efeito financeiro: documento essencial não submetido antes ao INSS desloca o termo inicial dos atrasados para a citação (Tema 1124 STJ). Ver `base-efeito-translativo-tema-1124-defesa`.
 

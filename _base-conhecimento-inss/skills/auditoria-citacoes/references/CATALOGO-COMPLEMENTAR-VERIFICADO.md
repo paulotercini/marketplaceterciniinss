@@ -980,7 +980,7 @@ Nas páginas tema.asp do portal do STF constam título, descrição, leading cas
 - Tese literal. "Os Juizados Especiais Federais são incompetentes para julgar causas que demandem perícias complexas ou onerosas que não se enquadrem no conceito de exame técnico"
 - Órgão e leading case. FONAJEF.
 - Fonte oficial. https://www.cjf.jus.br/cjf/corregedoria-da-justica-federal/corregedoria-geral-da-justica-federal/enunciados-fonajef/lista-completa-dos-enunciados-do-fonajef.pdf
-- Uso indevido corrigido em 03/10/2026: a base o lia como autorização da prova técnica simplificada. O amparo dessa prova é o Enunciado 225/FONAJEF, hoje só em fonte secundária.
+- Uso indevido corrigido em 03/10/2026: a base o lia como autorização da prova técnica simplificada. O amparo dessa prova é o Enunciado 225/FONAJEF, registrado abaixo.
 - Conferido em. 03/10/2026
 
 ### ENUNCIADO 95/FONAJEF
@@ -999,8 +999,14 @@ Nas páginas tema.asp do portal do STF constam título, descrição, leading cas
 - Uso indevido corrigido em 03/10/2026: a base o usava para admitir ação rescisória no JEF, que o Enunciado 44/FONAJEF veda.
 - Conferido em. 03/10/2026
 
+### ENUNCIADO 225/FONAJEF
+- Situação. vigente. Reclassificado em 28/11/2026. A AJUFE organiza o FONAJEF e publica no próprio portal os enunciados aprovados a partir das edições não cobertas pela lista do CJF, que termina no Enunciado 110. O portal da AJUFE é a fonte do emissor, e não fonte secundária.
+- Tese literal. "A prova técnica simplificada é legítima para análise de pedidos de benefícios previdenciários e assistenciais."
+- Órgão e leading case. FONAJEF, XVIII edição.
+- Fonte oficial. https://www.ajufe.org.br/foruns/fonajef/enunciados-fonajef/enunciados-xviii-fonajef/enunciado-n-225
+- Conferido em. 28/11/2026
+
 Fonte secundária, não conta como conferido (auditoria 03/10/2026). Ficam sem título ### para que o script não os registre como conferidos. O texto foi lido fora do portal oficial e precisa ser confirmado na fonte oficial antes de citar em peça.
-- ENUNCIADO 225/FONAJEF. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Não lido em portal oficial, porque a lista do CJF só vai até o Enunciado 110. Texto lido na página da AJUFE, que organiza o FONAJEF. Confirmar na fonte oficial antes de citar em peça. Tese literal. Texto da página da AJUFE, "A prova técnica simplificada é legítima para análise de pedidos de benefícios previdenciários e assistenciais". Órgão e leading case. XVIII FONAJEF. Fonte secundária. https://www.ajufe.org.br/foruns/fonajef/enunciados-fonajef/enunciados-xviii-fonajef/enunciado-n-225. Lido em 03/10/2026.
 - SUMULA 160/TFR. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Texto lido só na LegJur, que declara pendente a conferência com a fonte oficial. Confirmar na fonte oficial antes de citar em peça. Tese literal. Trecho, como transcrito no relatório C3, "A suspeita de fraude ... não enseja, de plano, a sua suspensão ou cancelamento, mas dependerá de apuração em procedimento administrativo". Órgão e leading case. TFR. Data não registrada no relatório C3. Fonte secundária. https://www.legjur.com/sumula/tfr/160. Uso indevido corrigido em 03/10/2026: a base dizia que a súmula admite dano moral. Ela exige apuração em procedimento administrativo antes da suspensão ou do cancelamento por suspeita de fraude. Lido em 03/10/2026.
 - SUMULA 260/TFR. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Texto lido só na LegJur, que declara pendente a conferência com a fonte oficial. Confirmar na fonte oficial antes de citar em peça. A expressão "anteriores à CF/88", que aparece na base, é glosa e não texto da súmula. Tese literal. Trecho, como transcrito no relatório C3, "No primeiro reajuste do benefício previdenciário deve-se aplicar o índice integral do aumento verificado, independentemente do mês da concessão ...". Órgão e leading case. TFR. Data não registrada no relatório C3. Fonte secundária. https://www.legjur.com/sumula/tfr/260. Lido em 03/10/2026.
 - SUMULA 71/TFR. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Texto lido só na LegJur, que declara pendente a conferência com a fonte oficial. Confirmar na fonte oficial antes de citar em peça. A LegJur a lista como em vigor; a revogação pela Súmula 148/STJ, afirmada na base, não foi verificada. Tese literal. "A correção monetária incide sobre as prestações de benefícios previdenciários em atraso, observado o critério do salário mínimo vigente na época da liquidação da obrigação". Órgão e leading case. TFR. Data não registrada no relatório C3. Fonte secundária. https://www.legjur.com/sumula/tfr/71. Lido em 03/10/2026.

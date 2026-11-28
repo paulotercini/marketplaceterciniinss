@@ -71,7 +71,7 @@ Art. 20, §3º da LOAS. Renda per capita igual ou inferior a ¼ do salário mín
 
 **Tema 640/STJ (REsp 1.355.052/SP).** Benefício previdenciário de até 1 SM recebido por idoso deve ser excluído da renda, por analogia ao art. 34 do Estatuto do Idoso.
 
-**Tema 369/TNU.** Benefício de idoso ou de pessoa com deficiência superior a 1 SM não entra integralmente na renda. Exclui-se o valor de 1 SM, e apenas o excedente entra na divisão per capita, nos termos do parágrafo único do art. 34 do Estatuto do Idoso e do art. 20, §14, da LOAS.
+**Tema 369/TNU (adverso; PUIL 0001882-94.2021.4.05.8500/SE).** Tese: "quando pessoa idosa ou com deficiência, integrante do núcleo familiar, auferir benefício previdenciário de valor superior ao salário-mínimo, a renda familiar per capita deve ser calculada considerando o valor integral do benefício". O art. 20, §14, da LOAS exclui apenas o benefício de até 1 SM. Corrente: a TNU aplica a tese em 2026 para não conhecer pedidos de uniformização (PUIL 0003260-98.2024.4.05.8300). Pelo segurado, demonstre a miserabilidade pelas circunstâncias concretas do grupo familiar, que as razões de decidir do tema admitem.
 
 ### Exclusões Legais de Renda (art. 8º, I, Portaria 34/2025)
 BPC de outro membro idoso ou PCD do grupo familiar. Benefício previdenciário de até 1 SM concedido a idoso 65+ ou PCD. Auxílio-inclusão e remuneração do beneficiário do auxílio-inclusão. Bolsas de estágio e contrato de aprendizagem. Auxílio financeiro por rompimento de barragem.

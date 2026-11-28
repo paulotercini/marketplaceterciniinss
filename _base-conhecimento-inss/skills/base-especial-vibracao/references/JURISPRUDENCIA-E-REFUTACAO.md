@@ -1,6 +1,6 @@
 # Vibração. Jurisprudência e refutação
 
-O TRF3 não foi conferido nesta revisão.
+Corrente do TRF3, conferida no MCP trf3, confirma a tese: a 7ª Turma reconhece a VCI acima de 0,63 m/s² (ISO 2631/1985) antes da Portaria MTE 1.297/2014, em qualquer atividade, pelo Tema 534 do STJ (ApCiv 5124103-13.2021.4.03.9999, Rel. Marcus Orione, j. 13/02/2026), limite inferior ao de 0,86 m/s² adotado pela TNU e, por isso, mais favorável na Justiça Federal comum.
 
 ## 1. Precedentes
 

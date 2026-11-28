@@ -42,7 +42,7 @@ Outros parentes (irmão casado, cunhado, tia, prima, sobrinho, avó, etc) ou ter
 
 ### Precedentes Citados pelo Acórdão
 
-1. **PEDILEF 0000020-09.3808.7.01.3419/DF**, TNU, em 19/06/2020. Tese reafirmada. "No momento da análise do grupo familiar, deve o magistrado ater-se à interpretação restrita do §1º do art. 20, da Lei nº 8.742/93".
+1. **PUIL 0000020-09.3808.7.01.3419**, TNU, Rel. Juíza Federal Tais Vargas Ferracini de Campos Gurgel, acórdão disponibilizado em 26/06/2020, provido. Ementa: "REAFIRMADA A TESE: NO MOMENTO DA ANÁLISE DO GRUPO FAMILIAR, DEVE O MAGISTRADO ATER-SE À INTERPRETAÇÃO RESTRITA DO §1º DO ART. 20, DA LEI Nº 8.742/93." Localizado no acervo TNU do MCP Iurisprudencia em 28/11/2026 com essa numeração, que não segue o padrão CNJ; conferir o número no portal do CJF antes de citar em peça.
 
 2. **PEDILEF 0003636-52.2018.4.01.3306/BA**, TNU, Rel. Juiz Federal Nagibe de Melo Jorge Neto, Rel. para acórdão Juiz Federal João Carlos Cabrelon de Oliveira, j. 23/09/2025, public. 25/09/2025. Cinco teses reafirmadas no mesmo sentido.
 

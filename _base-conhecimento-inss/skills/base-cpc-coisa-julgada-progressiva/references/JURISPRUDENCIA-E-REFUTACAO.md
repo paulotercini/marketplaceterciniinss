@@ -8,7 +8,7 @@ Súmula 729 STF. "A decisão na ADC-4 não se aplica à antecipação de tutela 
 
 Súmula 111 STJ e Tema 1105 STJ. Honorários sobre as parcelas vencidas até a sentença, também na parte transitada. Ver `base-cpc-honorarios-sucumbencia-previdenciaria`.
 
-IRDR 18 TRF4 (Corte Especial, 24/10/2019). Persuasivo no TRF3; tese literal, conferida no TRF4 (IRDR 5048697-22.2017.4.04.0000), transcrita em `execucao-cumprimento-previdenciario`, seção 1.2.
+IRDR 18 TRF4 (Corte Especial, 24/10/2019). Persuasivo no TRF3; tese literal, conferida no TRF4 (IRDR 5048697-22.2017.4.04.0000), transcrita em `execucao-cumprimento-previdenciario`, seção 1.2. Citação do IRDR 18 pelas Turmas Recursais de SP: Não localizado (MCP trf3). A 15ª Turma Recursal de SP decidiu que a averbação dos períodos reconhecidos na sentença, sem recurso pendente, pode ser obtida nos próprios autos (RecInoCiv 0001837-53.2020.4.03.6343, j. 23/02/2022), o que é compatível com a autonomia dos capítulos não recorridos; o julgado trata de cumprimento provisório e não declara coisa julgada parcial.
 
 ## 2. Refutação aos argumentos típicos do INSS
 

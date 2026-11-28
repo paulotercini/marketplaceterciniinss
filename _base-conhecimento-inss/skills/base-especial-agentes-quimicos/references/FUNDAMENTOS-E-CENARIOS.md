@@ -44,9 +44,9 @@ Aplicação pró-segurado. Frentistas e atividades correlatas permanecem em enqu
 
 ## 4. Cancerígenos da LINACH
 
-Avaliação qualitativa, sem limite de tolerância e sem consideração do EPI (Tema 170 da TNU).
+Para o Grupo 1, avaliação qualitativa, sem limite de tolerância e sem consideração do EPI (Tema 170 da TNU). Agente dos Grupos 2A ou 2B não se beneficia da tese (TNU, PUIL 5010840-96.2022.4.03.6303, chumbo).
 
-Aplicação pró-segurado. Verificar se o agente do PPP consta da LINACH atualizada. Se constar do Grupo 1, a avaliação é qualitativa. Exemplos recorrentes são benzeno, formaldeído, sílica cristalina, amianto, fumos de solda oxicorte, hidrocarbonetos policíclicos aromáticos HPA.
+Aplicação pró-segurado. Verificar se o agente do PPP consta da LINACH atualizada. Se constar do Grupo 1, a avaliação é qualitativa. Exemplos recorrentes são benzeno, formaldeído, sílica cristalina, amianto, cromo hexavalente e níquel nominados nos fumos de solda, hidrocarbonetos policíclicos aromáticos HPA.
 
 Fundamento nos EDcl no REsp 2.116.343/RJ, do Tema 1090 STJ, que reconheceram a exposição a agentes cancerígenos como hipótese excepcional; a tese do tema não menciona a LINACH.
 
@@ -70,7 +70,7 @@ Tese direta. Enquadramento qualitativo imediato. Não se admite exigência de me
 
 Tese. Acionar `retificacao-ppp` para obtenção de medição. Em juízo, requerer perícia técnica e a produção de prova pelos arts. 369 e 370 do CPC. Se o LTCAT tiver medição, juntá-la ao processo.
 
-### Cenário 3. Cancerígeno LINACH presente
+### Cenário 3. Cancerígeno do Grupo 1 da LINACH presente
 
 Avaliação qualitativa e EPI irrelevante. Citar o Tema 170 da TNU, os EDcl no REsp 2.116.343/RJ e a LINACH.
 
@@ -80,7 +80,7 @@ Tese. Atender ao Tema 298 TNU, tese adversa que exige a especificação do agent
 
 ### Cenário 5. Fumos metálicos de solda
 
-Fumos de solda, especialmente oxicorte e inox, incluem cromo hexavalente e níquel, cancerígenos LINACH. Avaliação qualitativa como cancerígeno, desde que o PPP ou o LTCAT nomeie o agente (Tema 298).
+Fumos de solda, especialmente oxicorte e inox, podem conter cromo hexavalente e níquel. Avaliação qualitativa como cancerígeno, desde que o PPP ou o LTCAT nomeie o agente do Grupo 1 (Tema 298). "Fumos metálicos" genéricos estão no Grupo 2B e não afastam o EPI pelo Tema 170 (TNU, PUIL 0502096-85.2017.4.05.8300).
 
 ### Cenário 6. Contato com óleos e graxas
 
@@ -102,7 +102,7 @@ Segundo, se Anexo 13 ou LINACH, tese qualitativa direta.
 
 Terceiro, se Anexo 11 ou 12, verificar medição no campo 15.4. Na ausência, pedir retificação do PPP, exibição do LTCAT ou perícia.
 
-Quarto, verificar EPI. Para cancerígeno, EPI irrelevante (Tema 170; EDcl no REsp 2.116.343/RJ); nos demais casos, impugnação específica pelo item II do Tema 1090.
+Quarto, verificar EPI. Para cancerígeno do Grupo 1, EPI irrelevante (Tema 170; EDcl no REsp 2.116.343/RJ); nos demais casos, impugnação específica pelo item II do Tema 1090.
 
 Quinto, acionar `peticao-previdenciaria` e `auditoria-ppp`.
 

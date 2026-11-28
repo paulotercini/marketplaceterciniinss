@@ -45,30 +45,35 @@ Erro ou ausência de marcador não deve prejudicar a família que se enquadra na
 
 ## IN SAGICAD/MDS 23/2026: Cadastro Domiciliar
 
-A IN 23/2026 tem quatro artigos: define o Cadastro Domiciliar como entrevista no domicílio com o questionário do CadÚnico (art. 1º, parágrafo único) e remete as orientações técnicas aos anexos publicados no portal do MDS (art. 2º). O Formulário de Campo permanece previsto na IN 23/2026, conforme o Informe Cadastro Único 101 do MDS. Ler os anexos vigentes antes de cada peça.
-
-**Histórico: IN SAGICAD 21/2026, revogada em 11/09/2026.** A redação abaixo vale para fatos anteriores a essa data e serve de parâmetro de comparação com os anexos da IN 23/2026; não se cita como vigente.
-
-- **Preferencial (art. 2º, §1º).** Família com pessoa de mobilidade reduzida ou com dificuldade de deslocamento ao posto fixo ou itinerante.
-- **Obrigatório (art. 2º, §2º).** Família unipessoal com perfil ou benefício do PBF ou do BPC (Lei 15.077/2024), salvo as dispensas da IN 20/2026; família em Ação de Qualificação Cadastral; família em apuração de indícios de irregularidade.
-- **Equipe (art. 3º).** Entrevistador social e técnico de nível superior; no domicílio, ao menos duas pessoas da equipe, uniformizadas e identificadas.
-- **Diretrizes (art. 4º).** Finalidade de verificar as condições socioeconômicas, "não devendo ter caráter fiscalizatório e de criminalização da pobreza"; conduta ética; entrevista preferencialmente em área externa, salvo convite para entrar (CF, art. 5º, XI); interrupção imediata em situação de risco, sem confronto com o Responsável pela Unidade Familiar (RUF), com registro no Formulário de Campo.
+O corpo da IN 23/2026 define o Cadastro Domiciliar como entrevista no domicílio com o questionário do CadÚnico (art. 1º, parágrafo único) e remete as regras operacionais ao Anexo I; o Anexo II é o modelo do Formulário de Campo e o Anexo III, o da comunicação oficial deixada no endereço (fonte: anexos publicados no portal do MDS).
 
 **Anexo I.**
-- Cadastro Domiciliar não é visita domiciliar: aplica o questionário do CadÚnico e termina na última pergunta, sem investigação social.
-- O Formulário de Campo registra cada família, o motivo e o resultado; a família pode pedir cópia (Lei 12.527/2011 e Lei 13.460/2017).
-- A interrupção por risco percebido pelo entrevistador não se confunde com recusa do RUF nem com a dispensa por área de violência.
-- Exclusão do cadastro apenas se comprovada má-fé ou recusa de informar, com contraditório.
-- Desmembramento familiar legítimo (separação, óbito, mudança) não autoriza exclusão.
-- Item 5.5: não é aceitável excluir membro familiar porque tem renda identificada no CNIS; o programa pode desconsiderar ou computar a renda por regra própria, mas não excluir a pessoa do cadastro.
-- Profissional de Libras e tradutores para povos tradicionais e imigrantes, conforme a necessidade.
+- **Natureza (item 1.4).** Entrevista objetiva e pontual para coleta e atualização de dados; não se confunde com a visita domiciliar da assistência social. Limita-se às declarações dos entrevistados.
+- **Diretrizes (itens 2.1 e 2.2).** Atividade ética, que respeita os direitos das famílias e tem a finalidade de protegê-los. Conduta de não julgamento e de não invasão da privacidade, sem juízo de valor (item 6.4.7).
+- **Local (itens 2.3 a 2.6).** Preferencialmente dentro do domicílio; sem autorização de entrada, em área externa (varanda, quintal, garagem e espaços equivalentes nos limites do imóvel), vedado o atendimento em via pública. Se a família recusar também a área externa, é atendida no posto, sem a marcação "Em domicílio" no campo 1.08, e deve ser informada das repercussões no cadastro e nos benefícios. Na entrevista obrigatória por lei, a família é avisada dessas repercussões já no agendamento (item 2.5).
+- **Público (item 3).** Preferencial: família com pessoa de mobilidade reduzida ou dificuldade de deslocamento ao posto fixo ou itinerante (item 3.1; Portaria MC 810/2022, art. 15, I). Obrigatório: família unipessoal da Lei 15.077/2024, salvo as dispensas da IN 20/2026 e observados os prazos da Portaria MDS 1.145/2025; família em Ação de Qualificação Cadastral com essa exigência; família em apuração de indícios de irregularidade (item 3.2). As dispensas da IN 20/2026 afastam a exigência (item 3.3).
+- **Equipe (itens 4.1 e 4.2).** O município assegura equipe suficiente, sem prejuízo do posto; a supervisão cabe a técnico de nível superior, que pode ser o coordenador municipal. A dupla em campo deixou de ser obrigatória e passou a ser avaliada conforme as singularidades do território (Anexo I, item 8.1); a identificação visual da equipe é recomendada (item 6.2.5).
+- **Formulário de Campo (item 5 e Anexo II).** Preenchimento obrigatório em todo Cadastro Domiciliar, assinado pelo entrevistador; registra dados da família, motivo, resultado, informações coletadas, conclusões, encaminhamentos e identificação do entrevistador. A família pode pedir cópia com base na Lei 12.527/2011 e na Lei 13.460/2017; o Anexo não trata do tema.
+- **Família não localizada (item 5.4.1).** Endereço inexistente: apuração de irregularidade pela IN SAGICAD/MDS 18/2026 e pelo item 7, com relatório circunstanciado e contraditório, e eventual exclusão pelos arts. 24 e 25 da Portaria MC 810/2022 (alínea a). Domicílio não localizado por erro de endereço: contato com a família e convocação do RUF ao posto para corrigir o endereço e agendar a visita, com até três tentativas sugeridas, a critério do município (alínea b).
+- **RUF não localizado em domicílio encontrado (item 5.4.2, a).** Sem localização ou retorno do RUF, a gestão poderá deixar no local a comunicação oficial do Anexo III, com aviso de possível exclusão por desatualização; nas situações do art. 22, I a V, da Portaria MC 810/2022, o entrevistador substitui o RUF.
+- **Recusa do RUF (item 5.4.2, b).** Exclusão do cadastro pela Portaria MC 810/2022, art. 25, II.
+- **Risco à equipe (itens 2.7, 5.4.2, c, e 6.4.8).** Interrupção imediata, sem confronto com o RUF e com registro no Formulário de Campo; o município deve fazer nova tentativa de agendamento e, sem retorno, comunicar o RUF antes de qualquer exclusão por desatualização. A situação não se confunde com a dispensa por área de violência da IN 20/2026.
+- **Indícios de irregularidade (item 7).** O entrevistador registra a suspeita no Formulário de Campo, que subsidia o relatório circunstanciado (Portaria MC 810/2022, art. 35; IN SAGICAD/MDS 18/2026). A exclusão exige comprovação de má-fé ou de recusa de informar (item 7.2). Desmembramento que torna a família unipessoal pede acompanhamento socioassistencial antes de qualquer exclusão (item 7.4).
+- **Renda no CNIS (item 7.5).** "Não é aceitável a exclusão de membro familiar em razão de ele(a) ter renda identificada a partir da integração do Cadastro Único com outras bases de dados, como o Cadastro Nacional de Informações Sociais (CNIS)." O programa pode desconsiderar ou computar a renda por regra própria, sem excluir a pessoa.
+
+O Anexo não prevê intérprete de Libras nem tradutor; o pedido se apoia na Lei 13.146/2015 (acessibilidade na comunicação).
+
+**Prazos de repercussão (Informe Cadastro Único 100, MDS, 14/09/2026, com base na Portaria MDS 1.145/2025 atualizada).** A falta de entrevista domiciliar da família unipessoal não repercute no PBF e no BPC até 30/06/2027; para requerentes e beneficiários do BPC, a entrevista domiciliar é obrigatória apenas a partir de 01/07/2027. A concessão do PBF à família unipessoal com perfil de renda continua condicionada à entrevista domiciliar.
+
+**Histórico: IN SAGICAD 21/2026, revogada em 11/09/2026.** Vale apenas para fatos anteriores. Exigia equipe com entrevistador e técnico de nível superior e ao menos duas pessoas no domicílio (art. 3º), entrevista preferencialmente em área externa salvo convite para entrar (art. 4º) e vedava expressamente o "caráter fiscalizatório e de criminalização da pobreza" (art. 4º). A IN 23/2026 não repete essa expressão; o argumento passa a se apoiar na natureza objetiva da entrevista (item 1.4) e nas diretrizes de proteção de direitos e de não invasão da privacidade (itens 2.2 e 6.4.7).
 
 ## Efeitos no BPC e no PBF
 
 - O BPC exige CadÚnico atualizado (`base-bpc-loas-requisitos`). Se a desatualização decorre da falta de cadastro domiciliar devido pelo gestor, a suspensão contraria a Lei 15.077/2024, art. 2º, §§4º e 5º.
 - Família unipessoal com BPC: o cadastro no domicílio é dever do poder público, e sua falta não pode recair sobre o beneficiário.
-- Apuração de irregularidade: contraditório, entrevista em área externa e interrupção por risco sem efeito de recusa.
+- Apuração de irregularidade: relatório circunstanciado com contraditório (Lei 9.784/1999; CF, art. 5º, LV); exclusão apenas com má-fé ou recusa comprovadas (IN 23/2026, Anexo I, item 7.2); interrupção por risco sem efeito de recusa (item 5.4.2, c).
 - Relação com o desligamento do PBF em `base-bpc-pbf-anuencia-in54-2026`.
+- Corrente nas Turmas Recursais de SP (MCP trf3, nov/2026): contraria a tese quando a cessação por falta de atualização no CadÚnico não vem acompanhada de prova da miserabilidade na época (13ª TR, RecInoCiv 5042600-69.2022.4.03.6301, 17/12/2025, negado) e a confirma quando a miserabilidade está provada (14ª TR, RecInoCiv 5053295-82.2022.4.03.6301, 07/07/2025, provido). A TNU anulou acórdão omisso quanto à falta de notificação prévia (PUIL 5001450-44.2023.4.03.6311, 30/09/2026). Instruir a ação com a prova da renda na data da suspensão e com a ausência de ciência da notificação.
 
 ## Estratégia
 
@@ -80,13 +85,15 @@ A IN 23/2026 tem quatro artigos: define o Cadastro Domiciliar como entrevista no
 
 ## Cenários
 
-- **PCD acamada com BPC.** Cadastro Domiciliar preferencial; Lei 15.077/2024, art. 2º, §4º.
-- **Pessoa idosa que vive só, com BPC.** Cadastro no domicílio obrigatório e a cargo do poder público.
+- **PCD acamada com BPC.** Cadastro Domiciliar preferencial (IN 23/2026, Anexo I, item 3.1); Lei 15.077/2024, art. 2º, §4º.
+- **Pessoa idosa que vive sozinha, com BPC.** Cadastro no domicílio obrigatório e a cargo do poder público (item 3.2.1), exigível do beneficiário do BPC apenas a partir de 01/07/2027 (Informe Cadastro Único 100); suspensão anterior a essa data por falta de entrevista domiciliar contraria a própria regulamentação.
 - **Família quilombola, indígena, em situação de rua ou em área de violência.** Dispensa da IN 20/2026, com atualização no posto.
-- **Entrevista com exigência de extratos, fotos e lista de bens.** Desvio da finalidade; responder apenas ao questionário oficial.
-- **Interrupção por risco seguida de cessação.** A interrupção foi ato do entrevistador e não equivale a recusa.
-- **Recusa de entrada.** Entrevista em área externa (CF, art. 5º, XI).
-- **Pessoa com transtorno mental grave ou surda.** Pedir profissional capacitado ou intérprete de Libras.
+- **Entrevista com exigência de extratos, fotos e lista de bens.** Desvio da finalidade: a entrevista é objetiva e limitada às declarações (item 1.4), sem juízo de valor nem invasão da privacidade (item 6.4.7). Responder ao questionário oficial e registrar o ocorrido.
+- **Interrupção por risco seguida de cessação.** A interrupção é ato do entrevistador e não equivale a recusa; o município deve reagendar e comunicar o RUF antes de excluir (itens 5.4.2, c, e 6.4.8).
+- **Recusa de entrada.** Entrevista em área externa nos limites do imóvel, nunca em via pública (itens 2.3 e 2.4; CF, art. 5º, XI). Recusada também a área externa, atendimento no posto sem a marcação "Em domicílio" (item 2.6).
+- **Pessoa com transtorno mental grave ou surda.** Pedir profissional capacitado ou intérprete de Libras com base na Lei 13.146/2015; a IN 23/2026 exige apenas linguagem acessível (item 6.4.7).
+- **Membro excluído do cadastro por renda no CNIS.** Exclusão vedada (item 7.5); pedir a reinclusão e o recálculo da renda pela regra do benefício.
+- **Família não localizada no endereço.** Exigir prova das tentativas de contato e da convocação do RUF e, no endereço inexistente, do relatório circunstanciado com contraditório antes da exclusão (item 5.4.1).
 
 ## Documentos
 

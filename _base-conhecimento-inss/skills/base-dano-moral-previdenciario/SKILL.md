@@ -27,7 +27,7 @@ Cronologia do processo administrativo com datas, cópia das exigências repetida
 
 ## 5. Estratégia processual
 
-Pedido cumulado de concessão ou restabelecimento e indenização na mesma ação. No JEF, o valor do dano moral integra o valor da causa para a alçada de 60 salários mínimos (art. 3º da Lei 10.259/2001). Indicar o valor pedido na inicial; a condenação em montante inferior não gera sucumbência recíproca (Súmula 326 STJ). Prescrição de cinco anos do ato lesivo (Decreto 20.910/32). Faixas de valor fixadas pela Turma Recursal ou pelo TRF3: Não localizado; pesquisar no MCP trf3 antes de indicar valor.
+Pedido cumulado de concessão ou restabelecimento e indenização na mesma ação. No JEF, o valor do dano moral integra o valor da causa para a alçada de 60 salários mínimos (art. 3º da Lei 10.259/2001). Indicar o valor pedido na inicial; a condenação em montante inferior não gera sucumbência recíproca (Súmula 326 STJ). Prescrição de cinco anos do ato lesivo (Decreto 20.910/32). Valores fixados pelo TRF3 em cessação indevida variam de R$ 7.000,00 a R$ 30.000,00 conforme a gravidade do erro e a vulnerabilidade do segurado (precedentes em `references/JURISPRUDENCIA-E-REFUTACAO.md`, seção 3).
 
 ## 6. Documentos essenciais
 

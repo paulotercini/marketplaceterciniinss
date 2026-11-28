@@ -14,7 +14,7 @@ description: "Exposição a radiação ionizante para aposentadoria especial: c�
 
 ## Tese qualitativa após 1997
 
-A TNU não exige medição quantitativa para agentes reconhecidamente cancerígenos, em qualquer período (Tema 170 da TNU, sobre o art. 68, § 4º, do Decreto 3.048/99 na redação do Decreto 8.123/2013). Aplicando-o à radiação ionizante, a TNU manteve acórdão que reconheceu técnico de raios X em hospital após 1995 pela mera presença do agente: o número CAS não é requisito do art. 68, § 4º, e o código 2.0.3 do Anexo IV não impõe limite de tolerância (PUIL 0500215-20.2019.4.05.8101, Rel. Juiz Federal Paulo Cezar Neves Junior, D.E. 16/11/2021).
+A TNU não exige medição quantitativa nem admite a descaracterização pelo EPI para agentes do Grupo 1 da LINACH, em qualquer período (Tema 170 da TNU, sobre o art. 68, § 4º, do Decreto 3.048/99 na redação do Decreto 8.123/2013). A radiação ionizante (todos os tipos) integra o Grupo 1 da LINACH, sem número CAS (Portaria Interministerial MTE/MS/MPS 9/2014, anexo). Aplicando o Tema 170 à radiação ionizante, a TNU manteve acórdão que reconheceu técnico de raios X em hospital após 1995 pela mera presença do agente: o número CAS não é requisito do art. 68, § 4º, e o código 2.0.3 do Anexo IV não impõe limite de tolerância (PUIL 0500215-20.2019.4.05.8101, Rel. Juiz Federal Paulo Cezar Neves Junior, D.E. 16/11/2021).
 
 Ressalva: o art. 68, § 4º, na redação do Decreto 10.410/2020, admite a descaracterização se medidas de controle eliminarem a nocividade, e a IN 128/2022, art. 298, § 2º, aplica essa regra a períodos a partir de 01/07/2020. Para esses períodos, impugnar especificamente a alegada eliminação.
 

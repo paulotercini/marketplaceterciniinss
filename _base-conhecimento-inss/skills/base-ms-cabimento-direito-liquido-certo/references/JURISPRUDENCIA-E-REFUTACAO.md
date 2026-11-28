@@ -16,7 +16,7 @@ Acordo homologado no RE 1.171.152/STF: prazos de referência para análise de be
 
 ## 2. Justificação administrativa
 
-TRF4, 5ª Turma, APELREEX 5021710-82.2014.4.04.7200/SC, Rel. Des. Fed. Rogerio Favreto, j. 02/12/2014: o indeferimento do processamento da JA é ato ilegal reprimível por MS, por ofender o direito líquido e certo à instrução probatória do PA. TRF3, 4ª Turma, ApCiv 5012265-04.2020.4.03.6183, Rel. Des. Fed. Marcelo Saraiva: segurança concedida para o INSS promover e concluir a JA (data do julgamento a conferir). Ambos persuasivos.
+TRF4, 5ª Turma, APELREEX 5021710-82.2014.4.04.7200/SC, Rel. Des. Fed. Rogerio Favreto, j. 02/12/2014: o indeferimento do processamento da JA é ato ilegal reprimível por MS, por ofender o direito líquido e certo à instrução probatória do PA. TRF3, 4ª Turma, ApCiv 5012265-04.2020.4.03.6183, Rel. Des. Fed. Marcelo Saraiva: segurança concedida para o INSS promover e concluir a JA (reproduções não oficiais indicam publicação em 05/06/2023 [NÃO CONFIRMADO em fonte oficial: base do TRF3 indisponível nas consultas de 28/11/2026; a 4ª Turma não integra o acervo local do MCP trf3]). Ambos persuasivos.
 
 ## 3. Refutação aos argumentos típicos do INSS
 

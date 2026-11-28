@@ -91,7 +91,7 @@ Fundamento constitucional do direito ao melhor benefício. A TNU utiliza o Tema 
 
 Confirmado por pelo menos 7 julgados da TNU em 2025 (ver references/precedentes-reafirmacao.md).
 
-**Tema 1018 com reafirmação da DER (AgInt no REsp 2.269.424/RS, 1ª Turma do STJ, rel. Min. Herman Benjamin, j. 17/11/2026, DJEN 25/11/2026) [NÃO CONFIRMADO].** A concessão judicial mediante reafirmação da DER (Tema 995) não afasta o Tema 1018. Se o INSS conceder benefício mais vantajoso no curso da ação, o segurado mantém o administrativo e executa as parcelas do judicial até a implantação daquele. A Turma negou que a reafirmação seja distinção apta a afastar o repetitivo. Conferir no portal do STJ antes de citar; a fonte inicial foi publicação em rede social.
+**Tema 1018 com reafirmação da DER (REsp 2.269.424/RS).** A concessão judicial mediante reafirmação da DER (Tema 995) não afasta o Tema 1018, e a corrente confirma a tese. O Min. Benedito Gonçalves negou provimento ao recurso especial do INSS (decisão monocrática, DJEN 08/06/2026), com aplicação da Súmula 83/STJ, mantido o acórdão do TRF4 segundo o qual o segurado mantém o benefício administrativo mais vantajoso e executa as parcelas do judicial desde a DER reafirmada até a implantação daquele. A 1ª Turma, Rel. Min. Herman Benjamin, negou provimento ao agravo interno do INSS por unanimidade (sessão virtual de 10 a 17/11/2026, DJEN 25/11/2026). Conferido no MCP superiores (DJEN) em 28/11/2026.
 
 ## 4. Os Quatro Cenários. Efeitos Financeiros, Juros e Honorários
 

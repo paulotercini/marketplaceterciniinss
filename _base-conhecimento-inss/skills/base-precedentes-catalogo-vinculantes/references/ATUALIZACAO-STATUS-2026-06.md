@@ -85,7 +85,7 @@ ERRATA. A primeira versão desta auditoria declarou inexistentes as Súmulas 88 
 
 - **QUARENTENA LEVANTADA em 12/07/2026, ambos CONFERIDOS pelo inteiro teor (cópias oficiais do ESAJ fornecidas pelo escritório).** AI 2061943-13.2025.8.26.0000, Rel. Des. Richard Pae Kim, 17ª Câmara de Direito Público, julgado em 10/03/2025, unânime, Registro 2025.0000223191, dispensa de novo requerimento administrativo em restabelecimento ou conversão de benefício anteriormente concedido pelo mesmo fato gerador (exceção do Tema 350/STF e Tema 660/STJ), mesmo diante do art. 129-A, II, "a", da Lei 8.213/91. Decisão paradigma do processo 1013616-41.2026.8.26.0381, Juiz Matheus de Souza Parducci Camargo, liberada em 22/05/2026, com o roteiro de emenda em 9 itens (3.1 a 3.9) confirmado literalmente. Dados completos na reference NUCLEO-4-0-TJSP-PADRAO-ACIDENTARIO.md da base-auxilio-acidente-b94-pos-reforma.
 
-- **Pendências da Etapa 3 (rodada complementar).** REsp 2.240.220 e 2.256.869 (auxílio-reclusão), REsp 2.103.603 (pensão), PUIL 5000577-65.2021.4.04.7126/RS (representativo provável, auditoria 03/10/2026) e ApCivs TRF3 do contribuinte em dobro, PEDILEFs 0136882, 5001032-41.2022.4.04.7014/PR e 5001032-25.2014.4.04.7204/SC (químicos; números distintos, o de 2022 existe e trata de fenol, o de 2014 não foi localizado, auditoria 03/10/2026), IRDRs 15, 18 e 35 do TRF4, demais 150 números CNJ de menor uso.
+- **Pendências da Etapa 3 (rodada complementar), situação em 28/11/2026.** REsp 2.240.220, 2.256.869 e 2.103.603 conferidos na Etapa 3B. PUIL 5000577-65.2021.4.04.7126/RS, PUIL 0136882-97.2017.4.02.5167/RJ e PUIL 5001032-41.2022.4.04.7014/PR conferidos no acervo TNU do MCP Iurisprudencia (abaixo). PEDILEF 5001032-25.2014.4.04.7204/SC: Não localizado. IRDRs 15, 18 e 35 do TRF4 conferidos. Permanecem sem conferência as ApCivs do TRF3 do contribuinte em dobro e os demais números CNJ de menor uso.
 
 ## ACHADOS DA ETAPA 3B DA AUDITORIA (números remanescentes, 12/07/2026)
 
@@ -95,15 +95,15 @@ ERRATA. A primeira versão desta auditoria declarou inexistentes as Súmulas 88 
 
 - **IRDR 15/TRF4 CONFERIDO.** 3ª Seção, julgado em 22/11/2017, eficácia do EPI com rol de agentes não neutralizáveis. Uso correto nas skills de especial.
 
-- **IRDR 18/TRF4 CONFERIDO em substância.** Cumprimento definitivo imediato de parcela transitada em julgado (coisa julgada progressiva). Redação literal a selar em rodada futura na página do TRF4.
+- **IRDR 18/TRF4 CONFERIDO.** Proc. 5048697-22.2017.4.04.0000/RS, Corte Especial, julgado em 24/10/2019, embargos de declaração rejeitados em 28/05/2020. Cumprimento definitivo imediato de parcela transitada em julgado (coisa julgada progressiva). Tese literal conferida no portal do TRF4 em 28/11/2026 e transcrita em `execucao-cumprimento-previdenciario`, seção 1.2.
 
 - **IRDR 35/TRF4 CONFERIDO.** Processo 5044350-33.2023.4.04.0000, Rel. Des. Federal Cláudia Cristina Cristofani. Matéria absorvida nacionalmente pelo Tema 1421/STJ, citar o repetitivo como fundamento principal.
 
-- **PEDILEF 0136882-97.2017.4.02.5167/RJ.** Juiz Federal Neian Milhomem Cruz, provimento pela TNU em fevereiro de 2026, frentista exposto a benzeno, com base no Tema 170/TNU e na Questão de Ordem 20, sem relação com o Tema 298/TNU [NÃO CONFIRMADO] (auditoria 03/10/2026, retirado o selo CONFERIDO). Número completo agora registrado.
+- **PUIL 0136882-97.2017.4.02.5167/RJ CONFERIDO.** TNU, Rel. Juiz Federal Neian Milhomem Cruz, acórdão disponibilizado em 24/02/2026, parcial provimento. Frentista exposto a benzeno e hidrocarbonetos: agente cancerígeno, avaliação qualitativa e irrelevância do EPI, com base no Tema 170/TNU e na Questão de Ordem 20; acórdão anulado e retorno à Turma Recursal. Conferido no acervo TNU do MCP Iurisprudencia em 28/11/2026.
 
-- **Contribuinte em dobro, correção aplicada.** O representativo da TNU é o PUIL 5000577-65.2021.4.04.7126/RS [NÃO CONFIRMADO], recolhimento em dobro apenas conta se TEMPESTIVO, dentro do período de graça. O PUIL 0003636-92.2018.4.01.3810/MG, antes indicado como representativo (Boletim TNU TRF3/GACO 04/2024), trata de registro no CRC (auditoria 03/10/2026).
+- **Contribuinte em dobro, PUIL 5000577-65.2021.4.04.7126/RS CONFERIDO.** TNU, Rel. Juiz Federal Neian Milhomem Cruz, julgado em 17/04/2024, provido; embargos de declaração rejeitados em 06/11/2024. O recolhimento em dobro (art. 9º da Lei 3.807/60) exige segurado dentro do período de graça e recolhimento tempestivo; perdida a qualidade, não há autorização legal para recolher em dobro. Adverso. Conferido no acervo TNU do MCP Iurisprudencia em 28/11/2026. O PUIL 0003636-92.2018.4.01.3810/MG, antes indicado como representativo (Boletim TNU TRF3/GACO 04/2024), trata de registro no CRC (auditoria 03/10/2026).
 
-- **EM QUARENTENA (não verificáveis por fonte pública indexada).** PEDILEF 5001032-25.2014.4.04.7204/SC (químicos; o 5001032-41.2022.4.04.7014/PR, de mesmo prefixo, existe, trata de fenol e não está em quarentena, auditoria 03/10/2026), ApCiv 5002176-54.2023, 5005822-78.2023, 5005407-17.2022 e ApRem 0004116-78.2005 do TRF3. Conferir nos sítios oficiais antes de citar.
+- **EM QUARENTENA (não verificáveis por fonte pública indexada).** ApCiv 5002176-54.2023, 5005822-78.2023, 5005407-17.2022 e ApRem 0004116-78.2005 do TRF3. Conferir nos sítios oficiais antes de citar. O PEDILEF 5001032-25.2014.4.04.7204/SC não foi localizado e sai das skills; o PUIL 5001032-41.2022.4.04.7014/PR (TNU, Rel. Juiz Federal Neian Milhomem Cruz, julgado em 23/09/2025, não conhecido) trata de fenol e está CONFERIDO. Antes de 03/12/1998 (MP 1.729/98), a aferição quantitativa do agente químico é dispensada e o EPI é irrelevante.
 
 ## ACHADOS DA ETAPA 4 DA AUDITORIA (legislação e atos 2025/2026, 12/07/2026)
 
@@ -161,7 +161,7 @@ CORREÇÃO DERIVADA. A skill base-b94-integracao-salario-beneficio-art31 atribu�
 
 - **STJ, ausência declarada.** Não há tema repetitivo, súmula ou enunciado do STJ sobre limbo previdenciário. Declarar a ausência expressamente quando o ponto for suscitado.
 
-- **EM QUARENTENA.** IRR 88 do TST sobre dano moral no limbo, entrada localizada no Índice Temático de Precedentes Qualificados do TST de 04/08/2025 mas documento oficial do tema inacessível. Circulam em fontes secundárias teses de dano moral in re ipsa atribuídas ora ao Tema 88 ora a um IRR 198. NÃO CONFIRMADO, não usar. Também em quarentena os códigos 73, 74, 76 e 80 da tabela de afastamentos da RAIS.
+- **IRR 88/TST, dano moral no limbo, CONFERÊNCIA PENDENTE (reconferido em 28/11/2026).** Atribui-se ao Tema 88 dos recursos repetitivos do TST, em acórdão do TRT3 que indica o RR 1000988-62.2023.5.02.0601, a tese de que impedir o retorno do empregado após a alta previdenciária e inviabilizar a remuneração configura dano moral in re ipsa. O documento oficial do TST não abriu na reconferência; a tese aparece apenas em fontes secundárias. Não citar como tese firmada antes de ler o documento oficial. Teses atribuídas a um "IRR 198" não foram localizadas. Detalhe em `base-limbo-previdenciario-tema300`. Permanecem em quarentena os códigos 73, 74, 76 e 80 da tabela de afastamentos da RAIS.
 
 ## PRÓXIMA REVISÃO
 

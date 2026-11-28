@@ -28,7 +28,7 @@ Critério judicial de aferição da miserabilidade no BPC. A composição do gru
 | Tema 185 STJ (REsp 1.112.557) | A limitação do valor da renda per capita não é o único meio de prova; abaixo de 1/4 a miserabilidade é presumida de modo absoluto | Prova ampla; presunção abaixo do limite |
 | Tema 640 STJ (REsp 1.355.052) | Aplica-se por analogia o art. 34, parágrafo único, da Lei 10.741/2003 ao BPC da pessoa com deficiência, excluindo o benefício previdenciário de 1 salário mínimo de idoso | Exclusão da aposentadoria mínima |
 | Tema 122 TNU | O critério de 1/4 gera presunção relativa de miserabilidade, que pode ser afastada por outras provas | Tese adversa: rebater com prova social completa |
-| Tema 369 TNU | Do benefício de idoso ou de pessoa com deficiência superior a 1 salário mínimo, exclui-se 1 salário mínimo, e apenas o excedente entra na divisão | Cálculo do excedente |
+| Tema 369 TNU (PUIL 0001882-94.2021.4.05.8500/SE) | Benefício previdenciário superior a 1 salário mínimo de idoso ou pessoa com deficiência do núcleo familiar entra pelo valor integral na renda per capita | Tese adversa: provar a miserabilidade pelas circunstâncias concretas |
 | Súmula 79 TNU | A condição socioeconômica se prova por laudo de assistente social, auto de constatação do oficial de justiça ou, inviáveis esses meios, por testemunhas | Exigir estudo social |
 | Súmula 80 TNU | Nos pedidos de BPC da pessoa com deficiência, é necessária avaliação social para valorar os fatores ambientais, sociais, econômicos e pessoais | Nulidade da sentença sem avaliação social |
 

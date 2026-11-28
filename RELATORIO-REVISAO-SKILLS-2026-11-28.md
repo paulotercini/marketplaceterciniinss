@@ -100,3 +100,27 @@ Ficaram fora do corpo das peças ou marcados, para decisão do titular. A lista 
 - Seguro-defeso processado pelo MTE/Codefat desde a Lei 15.265/2025; auxílio-reclusão pela IN 128 arts. 381 a 392 e EC 103 art. 27 §1º; JA no art. 567 da IN 128.
 - Tema 349 TNU suspenso pelo Tema 1467 STF.
 - Pendências: AREsp 2.819.695/RS (divisor 12); ARE 1.500.973/RS; Súmula 5 TNU e Tema 782 STF fora do catálogo; códigos GPS 1503, 1554 e 1872; valores anuais do salário-família.
+
+## Segunda rodada: correção das pendências (28/11/2026, versão 1.177.0)
+
+- Bloco de pesquisa das 216 skills reescrito: consulta obrigatória aos MCPs `normas`, `superiores`, `iurisprudencia`, `trf3` e `acervo` antes da redação, e decisões paradigma como controle da tese (corrente dominante, divergente ou ausência de julgado). Roteiro em `base-legislacao-fontes-primarias`.
+- Cada pendência dos lotes L1 a L10 foi conferida nos MCPs e em fonte oficial, por agente próprio, e reconferida por verificador adversarial; os apontamentos procedentes foram aplicados. Segunda passada harmonizou os arquivos entre lotes (Tema 369 TNU, Tema 170 TNU, Comunicado CRPS 99/2025, Tema 102 TNU como histórico, catálogos) e refez a pesquisa regional no TRF3.
+- Site: buraco verde, bônus do professor e demais páginas corrigidas; travessões retirados dos JSON; `build_site.py` executado.
+- Corpus `normas`: arquivo da Portaria Interministerial 9/2014, que continha o texto da IN 128, reduzido a nota; notas do Decreto 53.831/64 corrigidas.
+- Histórico do git mantido por decisão do titular.
+
+### Decisões do titular
+- Redutor do art. 24 da EC 103: tese sem precedente localizado no STF e com Turmas Recursais de SP contrárias.
+- Exclusividade do magistério (IN 128, art. 251, §1º): sustentar ou não tese contrária.
+- Site `aposentadoria-pcd`: manter ou não a tese da média dos 80% maiores salários (Tema 1497 STF pendente) na página pública.
+- Acordo do RE 1.171.152: prazos citados como parâmetro de razoabilidade, sem prorrogação localizada.
+- Tema 389 TNU sobrestado desde 19/11/2026 e TRU da 3ª Região favorável: invocar a TRU ou pedir sobrestamento.
+- Vibração: TRF3 (7ª Turma) usa 0,63 m/s² (ISO 2631/1985); TNU usa 0,86 m/s².
+- Notificação extrajudicial sobre IEA: reescrever com base no art. 41 da Portaria 1.309/2025.
+- Superintendência Regional no polo passivo de MS por mora: sem precedente do TRF3.
+- Enunciado 225 FONAJEF: aceita a AJUFE como fonte do emissor.
+- Script antigo `auditoria_correcoes.py`, na raiz: cita references apagadas.
+- LINACH: transcrever o anexo da Portaria Interministerial 9/2014 a partir do DOU de 08/10/2014.
+
+### Ainda sem conferência oficial
+IRR 88 TST (documento oficial inacessível); ApCiv 5012265-04.2020.4.03.6183 e ApelRemNec 5002980-84.2020 (data e relator); ApCivs do contribuinte em dobro em quarentena; faixas de dano moral nas Turmas Recursais de SP; B83 (ex-SASSE) e data de extinção da DIRF; Portaria Interministerial MDIC 2/2026 lida fora do DOU. Restam 325 marcas [NÃO CONFIRMADO] na base, que sinalizam itens fora de peça até conferência.

@@ -32,6 +32,8 @@ Três frentes: impugnação do EPI, produção de prova quando o PPP falha e uso
 
 PPP deficiente (sem agente nomeado, sem intensidade, sem técnica, sem responsável técnico) leva à produção de prova, e não à improcedência. Fundamentos: arts. 369 e 370 do CPC; Súmula 198 do TFR (perícia judicial supre a falta de previsão regulamentar); perícia por similaridade em empresa extinta. Indeferida a prova e julgado o pedido pela insuficiência do PPP, arguir o cerceamento de defesa no recurso, com impugnação específica do fundamento da sentença (`base-cpc-nulidades-cerceamento`). Requerer a prova no momento próprio, demonstrando por que o PPP não basta (`especificacao-provas`); a questão não suscitada preclui.
 
+Corrente regional conferida no MCP trf3, favorável com ressalva. A 10ª Turma do TRF3 anula a sentença que indefere a perícia e julga improcedente o pedido por insuficiência do PPP ou do LTCAT (ApCiv 5004349-53.2020.4.03.6106, j. 11/12/2025). A 15ª TR SP segue a mesma linha quando o autor comprova diligência sem resposta do empregador (RecInoCiv 0001470-52.2021.4.03.6324, j. 19/06/2026). A 7ª Turma rejeita o cerceamento quando os PPPs são idôneos e não há vício técnico concreto apontado (ApCiv 5000925-81.2022.4.03.6122, j. 19/03/2026).
+
 Precedente persuasivo conferido no MCP iurisprudencia: TRF4, AC 5001814-57.2022.4.04.7108, 5ª Turma, Rel. Vânia Hack de Almeida, j. 17/03/2026, que acolheu o cerceamento de defesa e reabriu a instrução. No JEF, a TNU não conhece de PUIL sobre cerceamento por indeferimento de perícia, por ser matéria processual (Súmula 43 da TNU; PUIL 5013045-44.2023.4.04.7206, j. 14/08/2026), de modo que a nulidade deve ser arguida na Turma Recursal.
 
 Indícios que justificam a perícia:

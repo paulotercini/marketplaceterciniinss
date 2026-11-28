@@ -172,7 +172,7 @@ Acórdãos regionais de turma, úteis como reforço argumentativo e nunca como p
 Tese. Indeferir ou obstar o processamento da Justificação Administrativa, presente início de prova material, é ato ilegal que fere direito líquido e certo à instrução probatória do processo administrativo. Cabe MS para obrigar o INSS a processar a JA. O objeto do MS é o processamento, não o mérito. Fundamento no art. 108 da Lei 8.213/91 e no art. 142 do Decreto 3.048/99, redação do Decreto 10.410/2020. A JA apenas produz efeito com início de prova material contemporânea, art. 55, §3º, da Lei 8.213/91.
 
 - TRF4, APELREEX 5021710-82.2014.4.04.7200/SC, 5ª Turma, Rel. Des. Federal Rogerio Favreto, julgado em 02/12/2014, juntado aos autos em 09/12/2014. Negou provimento à remessa e à apelação do INSS, mantida a segurança. Fonte oficial https://eproc-jur.trf4.jus.br
-- TRF3, ApCiv 5012265-04.2020.4.03.6183, 4ª Turma, Rel. Des. Federal Marcelo Saraiva. Deu provimento à apelação do segurado e concedeu a segurança para o processamento da JA. Data do julgamento não consta do inteiro teor arquivado, conferir no andamento antes de datar em peça. Fonte oficial https://web.trf3.jus.br
+- TRF3, ApCiv 5012265-04.2020.4.03.6183, 4ª Turma, Rel. Des. Federal Marcelo Saraiva. Deu provimento à apelação do segurado e concedeu a segurança para o processamento da JA. Reproduções não oficiais indicam publicação em 05/06/2023 [NÃO CONFIRMADO em fonte oficial: base do TRF3 indisponível nas consultas de 28/11/2026; a 4ª Turma não integra o acervo local do MCP trf3]. Fonte oficial https://web.trf3.jus.br
 
 Detalhamento da tese, cenários e ressalvas em `base-ms-cabimento-direito-liquido-certo`.
 

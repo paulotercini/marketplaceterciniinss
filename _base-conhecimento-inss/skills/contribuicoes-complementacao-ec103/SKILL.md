@@ -1,6 +1,6 @@
 ---
 name: contribuicoes-complementacao-ec103
-description: "Skill de contribuições previdenciárias, complementação EC103, recolhimento trimestral, contribuições abaixo do mínimo e qualidade de segurado. Use SEMPRE que mencionar complementação EC103, art. 195 §14 CF, DARF 1872/1873, código GPS errado, recolhimento trimestral, códigos 1104/1457/1503/1163/1554, ICOMPL-VR-SM-EC103, IAGRUP, PSC-MEN-SM-EC103, Tema 349 TNU, Tema 1467 STF, PUIL 5000078-47.2022.4.04.7126 TRU4, contribuição empregado abaixo mínimo, presunção contribuição 1973-1994, art. 21 IN 128, período de graça arts. 44/53/54 Portaria 991, GPS diferença valor devido, RetGPS, agrupamento/utilização excedente. Acionar com base-cnis-acerto-indicadores, periodo-graca-qualidade-segurado, peticao-previdenciaria, segurado-especial-rural. NÃO use para RMI, aposentadoria especial ou BPC/LOAS."
+description: "Skill de contribuições previdenciárias, complementação EC103, recolhimento trimestral, contribuições abaixo do mínimo e qualidade de segurado. Use SEMPRE que mencionar complementação EC103, art. 195 §14 CF, DARF 1872, código GPS errado, recolhimento trimestral, códigos 1104/1457/1503/1163/1554, ICOMPL-VR-SM-EC103, IAGRUP, PSC-MEN-SM-EC103, Tema 349 TNU, Tema 1467 STF, PUIL 5000078-47.2022.4.04.7126 TRU4, contribuição empregado abaixo mínimo, presunção contribuição 1973-1994, art. 21 IN 128, período de graça arts. 44/53/54 Portaria 991, GPS diferença valor devido, RetGPS, agrupamento/utilização excedente. Acionar com base-cnis-acerto-indicadores, periodo-graca-qualidade-segurado, peticao-previdenciaria, segurado-especial-rural. NÃO use para RMI, aposentadoria especial ou BPC/LOAS."
 ---
 
 # Contribuições Abaixo do Mínimo, Complementação EC 103 e Recolhimento Trimestral
@@ -16,7 +16,7 @@ description: "Skill de contribuições previdenciárias, complementação EC103,
 
 ## 1. Ajustes do art. 29 da EC 103
 
-- Complementação (inciso I): recolhe a diferença até o mínimo. DARF 1872 ou 1873 para empregado, doméstico, avulso e contribuinte individual prestador a empresa; GPS para contribuinte individual autônomo, facultativo e segurado especial que contribui facultativamente. Indicadores após o ajuste: ICOMPL-VR-SM-EC103 e IVLR-DARF-LIMITADO.
+- Complementação (inciso I): recolhe a diferença até o mínimo. DARF código 1872 (Ato Declaratório Executivo CODAC 5/2020) para empregado, doméstico, avulso e contribuinte individual prestador a empresa; GPS para contribuinte individual autônomo, facultativo e segurado especial que contribui facultativamente. Indicadores após o ajuste: ICOMPL-VR-SM-EC103 e IVLR-DARF-LIMITADO.
 - Utilização de excedente (inciso II): o valor acima do mínimo em uma competência passa a outra do mesmo ano civil. Indicadores: IUTILIZ-EXC-EC103, IUTILIZ-EXC-MN-SM-EC103 e ICED-VR-EXC-EC103.
 - Agrupamento (inciso III): soma competências abaixo do mínimo do mesmo ano civil. Indicadores: IAGRUP-ZER-EC103, IAGRUP-VR-EC103, IAGRUP-SM-EC103 e IAGRUP-MN-SM-EC103.
 
