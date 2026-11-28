@@ -332,7 +332,7 @@ async function desfazerAgora(){
 window.addEventListener("offline", ()=>aviso("Sem internet: nada será gravado até a conexão voltar"));
 
 // ── API (PostgREST + GoTrue por fetch, com paginação e refresh) ───────────
-// F850 · clientes.campos é gravado inteiro a partir da cópia em memória; duas pessoas na mesma ficha apagavam o dado uma
+// F852 · clientes.campos é gravado inteiro a partir da cópia em memória; duas pessoas na mesma ficha apagavam o dado uma
 // da outra. Antes de gravar, relê o campo no banco e leva só as chaves que ESTA tela mudou desde a última leitura.
 // shortcut: a mesma chave alterada pelas duas ao mesmo tempo ainda fica com a última gravação; resolver exige merge no banco.
 const camposBase = new Map();

@@ -890,6 +890,16 @@ export const soImagem = (msgs: Msg[] = []) => {
   const r = msgs.slice(j + 1, i + 1);
   return r.length > 0 && r.every((m) => m.tipo === "imagem" && !String(m.texto || "").trim());
 };
+// F850 · rajada sem pedido (Paulo, 28.11.2026): mídia encaminhada sem texto ou aviso automático de loja/entrega não recebe resposta da IA;
+// a conversa fica nova para a equipe. O guarda semNada empurrava o agente a responder o aviso automático.
+const RX_AUTOMATICA = /mensagem (?:é |e )?autom[aá]tica|n[aã]o precisa ser respondida|n[aã]o responda (?:a )?esta|esta mensagem foi gerada automaticamente|acompanhar (?:seu|o) envio|seu pedido (?:foi|est[aá]) (?:enviado|a caminho)|c[oó]digo de rastreio/i;
+export const semPedido = (msgs: Msg[] = []) => {
+  const i = msgs.map((m) => m.direcao).lastIndexOf("entrada");
+  let j = i;
+  while (j >= 0 && msgs[j].direcao === "entrada") j--;
+  const r = msgs.slice(j + 1, i + 1);
+  return r.length > 0 && r.every((m) => (m.encaminhada && m.tipo !== "texto" && !String(m.texto || "").trim()) || RX_AUTOMATICA.test(String(m.texto || "")));
+};
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
 // As palavras são as de zap_conf_agradece (F422ab/F819); o cumprimento sozinho segue para a IA.
@@ -1724,6 +1734,11 @@ if (typeof Deno !== "undefined") {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "imagem sem relação com o escritório", p_relato: "", p_nome: "" });
         return json({ acao: "nada", imagem: "sem relação" });
+      }
+      if (!x.remarcar && semPedido(x.mensagens)) {
+        await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
+          p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
+        return json({ acao: "nada", semPedido: true });
       }
       if (x.remarcar?.ler && x.conversa_id) {
         // a primeira resposta à confirmação: confirmar não passa pelo agente; o sistema manda a resposta do SIM

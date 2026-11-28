@@ -524,7 +524,7 @@ function zagDias(){
   return r.dias.map(d=>({d, v:vagasDoDia(d).map(s=>({...s, profissional:s.profissional||"paulo"})).filter(s=>zag.prof==="todos" || s.profissional===zag.prof)}))
     .filter(x=>x.v.length);
 }
-// F850 · fora do WhatsApp, a Agenda flutuante agenda para o cliente da ficha aberta
+// F852 · fora do WhatsApp, a Agenda flutuante agenda para o cliente da ficha aberta
 const cliDaAgenda = c => (c && c.cliente_id && D.cliPorId.get(c.cliente_id)) || (!c && clienteAberto && D.cliPorId.get(clienteAberto)) || null;
 function zagConversa(){ return visao==="whatsapp" && zapAberta ? zapConvs.find(c=>c.id===zapAberta) || null : null; }
 const telDaConversa = c => { const d = String((c&&c.telefone)||"").replace(/\D/g,""); return /^55\d{10,11}$/.test(d) ? d.slice(2) : d; };
