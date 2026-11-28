@@ -1295,5 +1295,14 @@ Escolhas do Paulo em 28.11 sobre os pendentes da F849. Enter na pesquisa abre a 
 ## F853 · Botão Agendar: data e horário e motivo em minúscula (28.11.2026, v14.54)
 Relato do Paulo em 28.11. A IA tratava o "Sim" do cliente à pergunta do pedido como ação "nada"; o prompt do agendamento manda pedir as vagas e oferecê-las. "Data e horário" recusava a vaga preenchida porque os campos repetiam o id dos campos do pré-caso (ag-data/ag-hora); passam a agia-data/agia-hora. O motivo entra na frase ao cliente com inicial minúscula ("para falar sobre a perícia"), sem "tratar de". Migração f853_agendar_motivo_minuscula.sql.
 
-## F854 · Prazo único: o "Concluir em" do To Do (v14.55, 28.11.2026)
+## F854 · Botão Agendar: novo pedido substitui o pedido em curso (28.11.2026, v14.55)
+Relato do Paulo em 28.11. O segundo pedido para o mesmo cliente era recusado ("já há um pedido de agendamento em curso"); agora substitui o anterior e a IA segue o novo motivo. Migração f854_agendar_substitui_pedido.sql.
+
+## F855 · Botão Agendar: assunto em frase legível (28.11.2026, v14.56)
+Relato do Paulo em 28.11 ("para pericia" incompreensível). A mensagem diz "para conversar sobre <assunto>"; o banco retira do início "falar sobre", "conversar sobre", "tratar de" e semelhantes (agendar_assunto). O campo passa a "Assunto", com exemplos "a perícia, a sentença, os documentos". Migração f855_agendar_texto_assunto.sql.
+
+## F856 · Botão Agendar: IA segue em conversa atribuída (28.11.2026)
+
+zap_ia_segue passa a valer também com agendar aguardando, até a equipe escrever depois do pedido. Antes, conversa atribuída ao advogado deixava o "Sim" do cliente apenas como sugestão.
+## F857 · Prazo único: o "Concluir em" do To Do (v14.57, 28.11.2026)
 Ordem do Paulo: na transição o CRM tem um só prazo, o "Concluir em" do Microsoft To Do. Com `PZ_SO_TODO` ligado, os avisos do PJe (`casos.prazos_tribunal`) saem da agenda, do Meu Dia, das listas e da aba Prazos, e a data da linha da lista (`cartaoCliente`) passa a ser apenas `casos.prazo` com `prazoDoTodo`. Tarefas de anotação e datas anotadas só no CRM deixam de dar a data da linha. Os dados ficam guardados. Causa do problema: o aviso do PJe "findo" pintava datas de outubro em 25 clientes.

@@ -600,12 +600,12 @@ async function juntarAoCaso(protocolo){
 function cartaoCliente(cli, casosMostrar){
   const ks = casosMostrar || (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
   const resp = [...new Set(ks.flatMap(k=>D.atrDoCaso.get(k.id)||[]))].map(id=>D.colPorId.get(id)).filter(Boolean);
-  const prazoMin = ks.filter(k=>!PZ_SO_TODO || prazoDoTodo(k)).map(k=>k.prazo).filter(Boolean).sort()[0];   // F854 · na transição só o "Concluir em" do To Do
+  const prazoMin = ks.filter(k=>!PZ_SO_TODO || prazoDoTodo(k)).map(k=>k.prazo).filter(Boolean).sort()[0];   // F857 · na transição só o "Concluir em" do To Do
   // o lembrete mais próximo pode vir do prazo do caso ou de uma TAREFA de
   // comentário — e quem tem esse lembrete na mão aparece ao lado da data
   const tAb = ks.flatMap(k=>D.tarefasPorCaso.get(k.id)||[]);
   let dataProx = prazoMin || null, quemProx = [];
-  if(tAb.length && !PZ_SO_TODO){   // F854 · na transição a data da linha é só a do To Do (casos.prazo)
+  if(tAb.length && !PZ_SO_TODO){   // F857 · na transição a data da linha é só a do To Do (casos.prazo)
     const dmin = tAb.map(t=>t.lembrar_em).sort()[0];
     if(!dataProx || dmin <= dataProx){
       dataProx = dmin;
@@ -695,7 +695,7 @@ function cartaoCliente(cli, casosMostrar){
     const card = cardsApos().find(l=>l.cliente_id===cli.id && cardVivo(l)), dDir = card && dataDireitoDoCard(card);
     // F236 · o prazo do tribunal mais próximo e a fila do TRF3 (com a data da consulta) ficam à vista mesmo
     // quando o próximo passo é outro
-    const pTrib = PZ_SO_TODO ? null : ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))   // F854 · na transição, sem o aviso do PJe
+    const pTrib = PZ_SO_TODO ? null : ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))   // F857 · na transição, sem o aviso do PJe
       .filter(x=>x.d && x.d!==x.k.prazo).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)[0];
     const fila = ks.map(k=>k.fase==="judicial" && k.trf3 && k.trf3.ordem ? k.trf3 : null).filter(Boolean)[0];
     const selos = [

@@ -1004,7 +1004,7 @@ def redirecionar_fundidos(mapa, marcados):
         return k
 
     n = 0
-    # F854 · o "Concluir em" da tarefa aberta do caso fundido é o prazo do destino (Paulo, 28.11.2026: o CRM repete o To Do)
+    # F857 · o "Concluir em" da tarefa aberta do caso fundido é o prazo do destino (Paulo, 28.11.2026: o CRM repete o To Do)
     mapa["prazos_fundidos"] = {destino(k["id"]): k.get("todo_prazo") for k in mapa.get("casos") or []
                                if k.get("id") in para and not k.get("encerrado_em")}   # a marca do CRM já encerrou a casca; encerrado_em vazio = tarefa aberta
     for chave in ("andamentos", "eventos", "tarefas", "tarefas_docs", "pagamentos"):

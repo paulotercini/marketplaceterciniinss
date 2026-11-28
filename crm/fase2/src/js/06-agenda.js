@@ -642,7 +642,7 @@ function itensAgendaTodos(){
       else if(d>=d30 && !provaForaDaFicha(e, k)) por({data:proxDiaUtil(somaDias(d,1)), k, cli, evPassado:e, selo:"Confirmar",
         resumo:`${/per[ií]cia|avalia/i.test(e.tipo||"") ? "confirmar se compareceu à" : "registrar como foi"} ${(e.tipo||"agendamento").toLowerCase()} de ${fmt(d).slice(0,5)}`}, donos);
     }
-    for(const p of (PZ_SO_TODO ? [] : k.prazos_tribunal||[])){   // F854 · na transição, sem os avisos do PJe (Paulo, 28.11.2026)
+    for(const p of (PZ_SO_TODO ? [] : k.prazos_tribunal||[])){   // F857 · na transição, sem os avisos do PJe (Paulo, 28.11.2026)
       // F236 · o prazo respondido (a peça protocolada anotada depois da ciência) não cobra mais; o do mesmo dia do "Concluir
       // em" do To Do é o item do prazo fatal (acima, um item só)
       const d = dataDoPrazo(p); if(!d || respostaAoPrazo(k, p) || (p.fim && p.fim===k.prazo && igual!=="trib")) continue;
