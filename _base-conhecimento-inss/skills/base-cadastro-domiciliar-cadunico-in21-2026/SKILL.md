@@ -1,530 +1,108 @@
 ---
 name: base-cadastro-domiciliar-cadunico-in21-2026
-description: "Cadastro Domiciliar do CadÚnico pelas INs SAGICAD/MDS 20/2026 e 21/2026, preferencial PCD mobilidade reduzida, obrigatório famílias unipessoais BPC/PBF, dispensa em 8 hipóteses. Use SEMPRE que mencionar IN 20/2026 SAGICAD, IN 21/2026 SAGICAD, Cadastro Domiciliar CadÚnico, dispensa Cadastro Domiciliar, área violência, difícil acesso, calamidade emergência desastre, proteção medida protetiva, situação rua, família indígena, família quilombola, domicílio coletivo, família unipessoal entrevista obrigatória, Lei 15.077/2024, Portaria MDS 1.145/2025, Qualificação Cadastral, indícios irregularidade, caráter fiscalizatório vedado, criminalização pobreza, art. 5º XI CF, área externa, equipe dois servidores, interrupção risco, RUF, art. 6º-F LOAS, Decreto 11.016/2022, BPC suspensão. Cruza com base-bpc-loas-requisitos, base-bpc-renda-per-capita-miserabilidade, bpc-renda-grupo-familiar, base-bpc-pbf-anuencia-in54-2026, analise-bpc-loas, peticao-previdenciaria, mandado-seguranca-previdenciario."
+description: "Cadastro Domiciliar do CadÚnico pela IN SAGICAD/MDS 23/2026 (que revogou a IN 21/2026) e dispensas da IN SAGICAD/MDS 20/2026 alterada pela IN 22/2026, com a Lei 15.077/2024 (atualização em 24 meses, cadastro no domicílio da família unipessoal, exceção por dificuldade de deslocamento, suspensão apenas com ciência da notificação). Use SEMPRE que mencionar IN 20/2026 SAGICAD, IN 21/2026 SAGICAD, IN 22/2026 SAGICAD, IN 23/2026 SAGICAD, Cadastro Domiciliar CadÚnico, entrevista domiciliar, dispensa Cadastro Domiciliar, área de violência, difícil acesso, calamidade emergência desastre, medida protetiva, situação de rua, família indígena, família quilombola, domicílio coletivo, GPTE, família unipessoal, Lei 15.077/2024, Portaria MDS 1.145/2025, Portaria MC 810/2022, Qualificação Cadastral, indícios de irregularidade, caráter fiscalizatório vedado, criminalização da pobreza, art. 5º XI CF, área externa, equipe de dois, interrupção por risco, Formulário de Campo, exclusão por renda no CNIS, RUF, art. 6º-F LOAS, Decreto 11.016/2022, BPC suspenso por falta de atualização cadastral. Cruza com base-bpc-loas-requisitos, bpc-renda-grupo-familiar, base-bpc-pbf-anuencia-in54-2026, analise-bpc-loas, peticao-previdenciaria e mandado-seguranca-previdenciario."
 ---
 
-# Cadastro Domiciliar do CadÚnico. IN SAGICAD/MDS 21/2026
+# Cadastro Domiciliar do CadÚnico (IN SAGICAD/MDS 20/2026 e 23/2026)
 
-## 1. Quando acionar esta skill
+## Quando acionar
 
-Acione SEMPRE que houver discussão sobre Cadastro Domiciliar para fins de inclusão ou atualização no CadÚnico, especialmente quando o segurado for beneficiário ou requerente do BPC ou do PBF.
+Pessoa com mobilidade reduzida que não consegue ir ao posto do CadÚnico; família unipessoal com BPC ou PBF convocada para entrevista; recusa do gestor municipal em fazer o cadastro no domicílio; entrevista com conduta fiscalizatória; BPC suspenso por desatualização cadastral imputável ao poder público.
 
-Hipóteses típicas. Pessoa com mobilidade reduzida que não consegue se deslocar ao CRAS para o cadastramento. Família unipessoal beneficiária de BPC convocada para Cadastro Domiciliar. Recusa indevida do CRAS em realizar Cadastro Domiciliar. Caráter fiscalizatório irregular durante a entrevista. Recusa de entrada no domicílio respeitada incorretamente como descumprimento. Suspensão indevida de BPC por falta de atualização cadastral quando havia direito a Cadastro Domiciliar.
+## Marco normativo
 
-A skill é fonte primária pró-segurado para garantir o direito ao Cadastro Domiciliar como modalidade preferencial e obrigatória, e para refutar abusos de caráter fiscalizatório.
+- CF, arts. 1º, III, 5º, XI e LV, 6º e 203, V.
+- LOAS, art. 6º-F (CadÚnico, redação da Lei 14.601/2023).
+- Lei 13.146/2015; Lei 13.460/2017; Lei 12.527/2011 (acesso à informação); Lei 9.784/1999.
+- Lei 14.601/2023 (PBF).
+- Lei 15.077/2024, art. 2º.
+- Decreto 11.016/2022 (CadÚnico).
+- Portaria MC 810/2022 (gestão do CadÚnico; relatório circunstanciado no art. 35); Portaria MDS 1.145/2025.
+- IN SAGICAD/MDS 20, de 21/01/2026 (DOU 22/01/2026), que revogou a IN 19/2026, alterada pela IN SAGICAD/MDS 22, de 03/08/2026 (DOU 04/08/2026, edição 145-A, seção 1 extra A, p. 8), editada com base no Acordo MDS/INSS/DPU 4/2026, homologado na Ação Civil Pública 5002171-51.2026.4.03.6000.
+- IN SAGICAD/MDS 23, de 10/09/2026 (DOU 11/09/2026, edição 172-C, seção 1 extra C, p. 1), vigente: regras do Cadastro Domiciliar, com as orientações técnicas nos anexos publicados no portal do MDS (art. 2º); revogou a IN SAGICAD 21, de 04/05/2026 (art. 3º).
+- Portaria MDS 1.145/2025, alterada pela Portaria MDS 1.199/2026 (prazos da entrevista domiciliar da família unipessoal).
 
-## 2. Marco normativo central
+## Lei 15.077/2024, art. 2º
 
-IN SAGICAD/MDS 21/2026, publicada no DOU em 07/05/2026, edição 84, seção 1, página 65, assinada por Rafael Guerreiro Osorio.
+- **Caput.** Prazo máximo de 24 meses de atualização cadastral para concessão ou manutenção de benefícios que usam o CadÚnico.
+- **§1º.** Notificação da família com antecedência mínima de 90 dias, prorrogável uma vez, antes da suspensão.
+- **§3º.** Família de uma só pessoa ou pessoa que reside sem parentes: inscrição ou atualização no domicílio de residência.
+- **§4º.** Em localidade de difícil acesso ou com dificuldade de deslocamento por idade avançada, estado de saúde ou outra situação excepcional, a atualização do §3º não é exigida enquanto o poder público não fornecer condições para sua realização, inclusive por meio tecnológico ou atendimento itinerante.
+- **§5º.** O descumprimento implica a suspensão do benefício, "desde que comprovada a ciência da notificação".
 
-Lei 8.742/93 (LOAS), art. 6º-F. CadÚnico como instrumento da Política de Assistência Social.
+Os §§4º e 5º são a base legal da defesa contra a suspensão do BPC por falta de entrevista domiciliar.
 
-Lei 14.600/2023, art. 27. Atribuições do MDS.
+## IN SAGICAD/MDS 20/2026: dispensas
 
-Lei 15.077/2024. Obrigatoriedade do Cadastro Domiciliar para famílias unipessoais.
+**Art. 1º, na redação da IN 22/2026.** A entrevista em domicílio não é exigida, independentemente da composição familiar, quando: I, o domicílio está em área de violência; II, em localidade de difícil acesso; III, o município está em calamidade, emergência ou desastre; IV, a família está em programa de proteção ou medida protetiva; V, em situação de rua; VI, é indígena; VII, é quilombola; VIII, vive em domicílio coletivo; IX, pertence a outro Grupo Populacional Tradicional e Específico (GPTE) definido nas normas do CadÚnico.
 
-Decreto 11.016/2022. Regulamenta o CadÚnico.
+- **§1º.** Família unipessoal já inscrita que não recebe benefício federal de transferência de renda: atualização sem cadastro domiciliar.
+- **§2º.** Família unipessoal com renda igual ou inferior ao limite de elegibilidade: entrevista domiciliar obrigatória na inclusão e na atualização, observados os prazos da Portaria MDS 1.145/2025, alterada pela Portaria MDS 1.199/2026.
+- **§3º.** As famílias dispensadas fazem a inscrição ou atualização nos postos do CadÚnico ou em mutirões.
+- **Art. 2º.** Os programas federais devem observar os marcadores das situações dos incisos I a IX registrados no CadÚnico; as orientações de registro estão no anexo da IN (art. 3º).
 
-Portaria MC 810/2022, art. 15, inciso I. Modalidades preferenciais de cadastramento.
+Erro ou ausência de marcador não deve prejudicar a família que se enquadra na dispensa; pedir a correção ao gestor e juntar a prova da situação.
 
-IN SAGICAD/MDS 20/2026, de 21 de janeiro de 2026. Hipóteses de dispensa da obrigatoriedade.
+## IN SAGICAD/MDS 23/2026: Cadastro Domiciliar
 
-CF art. 5º, inciso XI. "A casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, salvo em caso de flagrante delito ou desastre, ou para prestar socorro, ou, durante o dia, por determinação judicial".
+O corpo da IN 23/2026 define o Cadastro Domiciliar como entrevista no domicílio com o questionário do CadÚnico (art. 1º, parágrafo único) e remete as regras operacionais ao Anexo I; o Anexo II é o modelo do Formulário de Campo e o Anexo III, o da comunicação oficial deixada no endereço (fonte: anexos publicados no portal do MDS).
 
-CF art. 87, parágrafo único, inciso IV. Atribuições dos Ministros de Estado.
+**Anexo I.**
+- **Natureza (item 1.4).** Entrevista objetiva e pontual para coleta e atualização de dados; não se confunde com a visita domiciliar da assistência social. Limita-se às declarações dos entrevistados.
+- **Diretrizes (itens 2.1 e 2.2).** Atividade ética, que respeita os direitos das famílias e tem a finalidade de protegê-los. Conduta de não julgamento e de não invasão da privacidade, sem juízo de valor (item 6.4.7).
+- **Local (itens 2.3 a 2.6).** Preferencialmente dentro do domicílio; sem autorização de entrada, em área externa (varanda, quintal, garagem e espaços equivalentes nos limites do imóvel), vedado o atendimento em via pública. Se a família recusar também a área externa, é atendida no posto, sem a marcação "Em domicílio" no campo 1.08, e deve ser informada das repercussões no cadastro e nos benefícios. Na entrevista obrigatória por lei, a família é avisada dessas repercussões já no agendamento (item 2.5).
+- **Público (item 3).** Preferencial: família com pessoa de mobilidade reduzida ou dificuldade de deslocamento ao posto fixo ou itinerante (item 3.1; Portaria MC 810/2022, art. 15, I). Obrigatório: família unipessoal da Lei 15.077/2024, salvo as dispensas da IN 20/2026 e observados os prazos da Portaria MDS 1.145/2025; família em Ação de Qualificação Cadastral com essa exigência; família em apuração de indícios de irregularidade (item 3.2). As dispensas da IN 20/2026 afastam a exigência (item 3.3).
+- **Equipe (itens 4.1 e 4.2).** O município assegura equipe suficiente, sem prejuízo do posto; a supervisão cabe a técnico de nível superior, que pode ser o coordenador municipal. A dupla em campo deixou de ser obrigatória e passou a ser avaliada conforme as singularidades do território (Anexo I, item 8.1); a identificação visual da equipe é recomendada (item 6.2.5).
+- **Formulário de Campo (item 5 e Anexo II).** Preenchimento obrigatório em todo Cadastro Domiciliar, assinado pelo entrevistador; registra dados da família, motivo, resultado, informações coletadas, conclusões, encaminhamentos e identificação do entrevistador. A família pode pedir cópia com base na Lei 12.527/2011 e na Lei 13.460/2017; o Anexo não trata do tema.
+- **Família não localizada (item 5.4.1).** Endereço inexistente: apuração de irregularidade pela IN SAGICAD/MDS 18/2026 e pelo item 7, com relatório circunstanciado e contraditório, e eventual exclusão pelos arts. 24 e 25 da Portaria MC 810/2022 (alínea a). Domicílio não localizado por erro de endereço: contato com a família e convocação do RUF ao posto para corrigir o endereço e agendar a visita, com até três tentativas sugeridas, a critério do município (alínea b).
+- **RUF não localizado em domicílio encontrado (item 5.4.2, a).** Sem localização ou retorno do RUF, a gestão poderá deixar no local a comunicação oficial do Anexo III, com aviso de possível exclusão por desatualização; nas situações do art. 22, I a V, da Portaria MC 810/2022, o entrevistador substitui o RUF.
+- **Recusa do RUF (item 5.4.2, b).** Exclusão do cadastro pela Portaria MC 810/2022, art. 25, II.
+- **Risco à equipe (itens 2.7, 5.4.2, c, e 6.4.8).** Interrupção imediata, sem confronto com o RUF e com registro no Formulário de Campo; o município deve fazer nova tentativa de agendamento e, sem retorno, comunicar o RUF antes de qualquer exclusão por desatualização. A situação não se confunde com a dispensa por área de violência da IN 20/2026.
+- **Indícios de irregularidade (item 7).** O entrevistador registra a suspeita no Formulário de Campo, que subsidia o relatório circunstanciado (Portaria MC 810/2022, art. 35; IN SAGICAD/MDS 18/2026). A exclusão exige comprovação de má-fé ou de recusa de informar (item 7.2). Desmembramento que torna a família unipessoal pede acompanhamento socioassistencial antes de qualquer exclusão (item 7.4).
+- **Renda no CNIS (item 7.5).** "Não é aceitável a exclusão de membro familiar em razão de ele(a) ter renda identificada a partir da integração do Cadastro Único com outras bases de dados, como o Cadastro Nacional de Informações Sociais (CNIS)." O programa pode desconsiderar ou computar a renda por regra própria, sem excluir a pessoa.
 
-Decreto 11.392/2023, anexo I, art. 20. Atribuições do Secretário SAGICAD.
+O Anexo não prevê intérprete de Libras nem tradutor; o pedido se apoia na Lei 13.146/2015 (acessibilidade na comunicação).
 
-## 3. Modalidade preferencial. Mobilidade reduzida (art. 2º §1º)
+**Prazos de repercussão (Informe Cadastro Único 100, MDS, 14/09/2026, com base na Portaria MDS 1.145/2025 atualizada).** A falta de entrevista domiciliar da família unipessoal não repercute no PBF e no BPC até 30/06/2027; para requerentes e beneficiários do BPC, a entrevista domiciliar é obrigatória apenas a partir de 01/07/2027. A concessão do PBF à família unipessoal com perfil de renda continua condicionada à entrevista domiciliar.
 
-O Cadastro Domiciliar é a modalidade PREFERENCIAL para famílias com pessoas que apresentam mobilidade reduzida ou dificuldade de deslocamento até os postos de cadastramento fixos ou itinerantes.
+**Histórico: IN SAGICAD 21/2026, revogada em 11/09/2026.** Vale apenas para fatos anteriores. Exigia equipe com entrevistador e técnico de nível superior e ao menos duas pessoas no domicílio (art. 3º), entrevista preferencialmente em área externa salvo convite para entrar (art. 4º) e vedava expressamente o "caráter fiscalizatório e de criminalização da pobreza" (art. 4º). A IN 23/2026 não repete essa expressão; o argumento passa a se apoiar na natureza objetiva da entrevista (item 1.4) e nas diretrizes de proteção de direitos e de não invasão da privacidade (itens 2.2 e 6.4.7).
 
-Tese pró-segurado. PCD com mobilidade reduzida tem direito SUBJETIVO ao Cadastro Domiciliar, sendo dever do gestor municipal disponibilizar essa modalidade.
+## Efeitos no BPC e no PBF
 
-Recusa do CRAS em realizar Cadastro Domiciliar para PCD com mobilidade reduzida configura ato omissivo passível de provocação do MPF, do MP estadual e de Mandado de Segurança.
+- O BPC exige CadÚnico atualizado (`base-bpc-loas-requisitos`). Se a desatualização decorre da falta de cadastro domiciliar devido pelo gestor, a suspensão contraria a Lei 15.077/2024, art. 2º, §§4º e 5º.
+- Família unipessoal com BPC: o cadastro no domicílio é dever do poder público, e sua falta não pode recair sobre o beneficiário.
+- Apuração de irregularidade: relatório circunstanciado com contraditório (Lei 9.784/1999; CF, art. 5º, LV); exclusão apenas com má-fé ou recusa comprovadas (IN 23/2026, Anexo I, item 7.2); interrupção por risco sem efeito de recusa (item 5.4.2, c).
+- Relação com o desligamento do PBF em `base-bpc-pbf-anuencia-in54-2026`.
+- Corrente nas Turmas Recursais de SP (MCP trf3, nov/2026): contraria a tese quando a cessação por falta de atualização no CadÚnico não vem acompanhada de prova da miserabilidade na época (13ª TR, RecInoCiv 5042600-69.2022.4.03.6301, 17/12/2025, negado) e a confirma quando a miserabilidade está provada (14ª TR, RecInoCiv 5053295-82.2022.4.03.6301, 07/07/2025, provido). A TNU anulou acórdão omisso quanto à falta de notificação prévia (PUIL 5001450-44.2023.4.03.6311, 30/09/2026). Instruir a ação com a prova da renda na data da suspensão e com a ausência de ciência da notificação.
 
-Cruzamento com `mandado-seguranca-previdenciario` e `base-mpf-pfdc-prm-defesa-segurado`.
+## Estratégia
 
-## 4. Modalidade obrigatória (IN 21/2026 art. 2º §2º)
+1. Pedir por escrito o Cadastro Domiciliar ao gestor municipal, com laudo da mobilidade reduzida.
+2. Recusa ou omissão: MS contra a autoridade municipal competente, na Justiça Estadual, ou contra autoridade federal, na Vara Federal comum; o JEF não processa MS (Lei 10.259/2001, art. 3º, §1º, I). Autoridade em `ms-competencia-autoridade-coatora`.
+3. BPC suspenso por desatualização: recurso ou MS contra o INSS na Vara Federal, com a Lei 15.077/2024, art. 2º, §§4º e 5º, e a prova de que não houve ciência da notificação ou oferta de cadastro domiciliar.
+4. Conduta fiscalizatória: registro do ocorrido, cópia do Formulário de Campo, Ouvidoria do MDS e Fala.BR (`base-canais-falabr-corregedoria-cgu`), representação ao MPF (`base-mpf-pfdc-prm-defesa-segurado`) e, havendo dano, ação indenizatória (`base-dano-moral-previdenciario`).
+5. Devolução de valores após suspensão por falha do gestor: boa-fé e distinção do Tema 692 STJ (`base-devolucao-valores-irrepetibilidade-tema979-tema692`).
 
-O Cadastro Domiciliar é OBRIGATÓRIO em três hipóteses.
+## Cenários
 
-### 4.1. Famílias unipessoais com PBF e BPC (Lei 15.077/2024)
+- **PCD acamada com BPC.** Cadastro Domiciliar preferencial (IN 23/2026, Anexo I, item 3.1); Lei 15.077/2024, art. 2º, §4º.
+- **Pessoa idosa que vive sozinha, com BPC.** Cadastro no domicílio obrigatório e a cargo do poder público (item 3.2.1), exigível do beneficiário do BPC apenas a partir de 01/07/2027 (Informe Cadastro Único 100); suspensão anterior a essa data por falta de entrevista domiciliar contraria a própria regulamentação.
+- **Família quilombola, indígena, em situação de rua ou em área de violência.** Dispensa da IN 20/2026, com atualização no posto.
+- **Entrevista com exigência de extratos, fotos e lista de bens.** Desvio da finalidade: a entrevista é objetiva e limitada às declarações (item 1.4), sem juízo de valor nem invasão da privacidade (item 6.4.7). Responder ao questionário oficial e registrar o ocorrido.
+- **Interrupção por risco seguida de cessação.** A interrupção é ato do entrevistador e não equivale a recusa; o município deve reagendar e comunicar o RUF antes de excluir (itens 5.4.2, c, e 6.4.8).
+- **Recusa de entrada.** Entrevista em área externa nos limites do imóvel, nunca em via pública (itens 2.3 e 2.4; CF, art. 5º, XI). Recusada também a área externa, atendimento no posto sem a marcação "Em domicílio" (item 2.6).
+- **Pessoa com transtorno mental grave ou surda.** Pedir profissional capacitado ou intérprete de Libras com base na Lei 13.146/2015; a IN 23/2026 exige apenas linguagem acessível (item 6.4.7).
+- **Membro excluído do cadastro por renda no CNIS.** Exclusão vedada (item 7.5); pedir a reinclusão e o recálculo da renda pela regra do benefício.
+- **Família não localizada no endereço.** Exigir prova das tentativas de contato e da convocação do RUF e, no endereço inexistente, do relatório circunstanciado com contraditório antes da exclusão (item 5.4.1).
 
-Famílias unipessoais com perfil de elegibilidade ou que já sejam beneficiárias do PBF ou do BPC.
+## Documentos
 
-Salvo dispensas previstas na IN SAGICAD/MDS 20/2026 (ver Seção 5 abaixo).
+Comprovante do CadÚnico; laudo, atestado ou prontuário da mobilidade reduzida; prova da dificuldade de deslocamento; pedido ao gestor e resposta; notificação recebida ou prova de sua ausência; Formulário de Campo; carta de concessão e histórico do BPC; registro da conduta fiscalizatória.
 
-Tese pró-segurado. A obrigatoriedade VINCULA o gestor municipal. O cadastro domiciliar é direito do segurado, não favor.
+## Integração
 
-### 4.2. Ação de Qualificação Cadastral
-
-Famílias incluídas em Ação de Qualificação Cadastral, com obrigatoriedade estabelecida em Instrução Normativa específica.
-
-### 4.3. Apuração de indícios de irregularidade
-
-Famílias em processo de apuração de indícios de irregularidade no CadÚnico.
-
-ATENÇÃO. Mesmo nesta hipótese, a IN 21/2026 expressamente VEDA o caráter fiscalizatório (art. 4º, inciso I).
-
-## 5. Hipóteses de DISPENSA do Cadastro Domiciliar (IN SAGICAD/MDS 20/2026)
-
-A IN SAGICAD/MDS nº 20, de 21 de janeiro de 2026 (DOU 22/01/2026, edição 15, seção 1, página 11), assinada por Rafael Guerreiro Osorio, estabelece situações excepcionais nas quais NÃO será exigido o Cadastro Domiciliar para inscrição ou atualização cadastral, INDEPENDENTE da composição familiar (art. 1º).
-
-Revoga a IN SAGICAD/MDS nº 19, de 19/01/2026.
-
-### 5.1. As 8 hipóteses de dispensa (art. 1º incisos I a VIII)
-
-I. Domicílio em ÁREA DE VIOLÊNCIA.
-
-II. Domicílio em LOCALIDADE DE DIFÍCIL ACESSO.
-
-III. Município em situação de CALAMIDADE, EMERGÊNCIA OU DESASTRE.
-
-IV. Família incluída em PROGRAMA DE PROTEÇÃO ou MEDIDA PROTETIVA.
-
-V. Família em SITUAÇÃO DE RUA.
-
-VI. Família INDÍGENA.
-
-VII. Família QUILOMBOLA.
-
-VIII. Família em DOMICÍLIO COLETIVO.
-
-### 5.2. Família unipessoal sem benefício federal (art. 1º §1º)
-
-Famílias unipessoais já inscritas no CadÚnico que NÃO participem ou não sejam beneficiárias de programas ou benefícios federais de transferência de renda que utilizam o CadÚnico. Para essas, NÃO é exigido o Cadastro Domiciliar para atualização.
-
-### 5.3. ATENÇÃO. Família unipessoal com renda baixa (art. 1º §2º)
-
-Família unipessoal cuja renda esteja em nível IGUAL OU INFERIOR ao limite de elegibilidade para programas ou benefícios federais. Nessa hipótese, será OBRIGATÓRIA a entrevista domiciliar.
-
-Tese pró-segurado. Mesmo nesta hipótese, devem valer todas as garantias da IN 21/2026 (vedação fiscalizatória, área externa, equipe dupla).
-
-### 5.4. Como as famílias dispensadas devem se cadastrar (art. 1º §3º)
-
-As famílias nas hipóteses de dispensa deverão realizar a inscrição ou atualização cadastral.
-
-Nos postos e unidades de atendimento do CadÚnico (presencialmente).
-
-Por meio de mutirões e ações de cadastramento promovidas pela gestão local.
-
-### 5.5. Marcadores no CadÚnico (art. 2º)
-
-Os programas e benefícios federais devem observar os marcadores das situações excepcionais registrados nos campos específicos do CadÚnico, incluindo o do art. 1º §2º (família unipessoal com renda baixa), para fins de identificação das famílias dispensadas.
-
-Tese pró-segurado. Os marcadores são instrumento de proteção. A ausência ou erro de marcador não pode prejudicar o beneficiário.
-
-### 5.6. Tese pró-segurado. Direito à dispensa
-
-Beneficiários enquadrados em qualquer das 8 hipóteses do art. 1º têm DIREITO SUBJETIVO à dispensa do Cadastro Domiciliar.
-
-A exigência de Cadastro Domiciliar nessas hipóteses é IRREGULAR.
-
-Recusa de cadastramento em posto de atendimento ou em mutirão sob alegação de "obrigatoriedade do Cadastro Domiciliar" para essas famílias é ato omissivo passível de provocação.
-
-## 5. Equipe responsável (art. 3º)
-
-A gestão municipal deve disponibilizar equipe específica com pelo menos.
-
-Um entrevistador social. Profissional responsável pela coleta de informações.
-
-Um técnico de nível superior.
-
-A equipe deve ter no mínimo dois membros para garantia de segurança (art. 4º, inciso IV).
-
-## 6. Diretrizes fundamentais (art. 4º)
-
-### 6.1. Vedação ao caráter fiscalizatório
-
-"O Cadastro Domiciliar tem como finalidade verificar as reais condições socioeconômicas das famílias de modo a garantir a fidedignidade e atualidade dos dados, NÃO DEVENDO TER CARÁTER FISCALIZATÓRIO E DE CRIMINALIZAÇÃO DA POBREZA".
-
-Tese pró-segurado. Conduta intimidatória, exigência de documentos não previstos, perguntas invasivas além do questionário ou tratamento como suspeito configuram desvio de finalidade.
-
-Crime de prevaricação (CP art. 319) em hipóteses graves.
-
-### 6.2. Conduta ética e respeitosa
-
-A atividade deve ser realizada de forma ética, responsável e respeitando os direitos das famílias.
-
-### 6.3. Inviolabilidade do domicílio
-
-"O Cadastro Domiciliar deve ser realizado preferencialmente em ÁREA EXTERNA ao domicílio da família, A NÃO SER QUE O ENTREVISTADOR SOCIAL SEJA CONVIDADO A ADENTRAR A CASA".
-
-Fundamento. Art. 5º, XI, CF. A casa é asilo inviolável.
-
-Tese pró-segurado. O segurado tem DIREITO de manter a entrevista em área externa. Se houver pressão ou ameaça de sanção pela recusa de entrada, o ato é nulo por afronta à norma constitucional.
-
-### 6.4. Equipe mínima de dois servidores
-
-Para garantia de segurança da equipe, o entrevistador social deve ser acompanhado por mais uma pessoa da equipe.
-
-A presença unipessoal do entrevistador é irregular.
-
-### 6.5. Interrupção em caso de risco
-
-Caso seja identificada situação que coloque em risco a equipe, o entrevistador social NÃO deve confrontar o RUF (Responsável pela Unidade Familiar). A entrevista deve ser imediatamente interrompida, com registro no Formulário de Campo.
-
-Tese pró-segurado. Interrupção legítima por risco percebido. NÃO pode ser interpretada como "recusa de cadastro" para fins de cancelamento do BPC ou do PBF.
-
-## 6.A. Distinção entre Visita Domiciliar e Cadastro Domiciliar (Anexo I, Quadro 1)
-
-A IN 21/2026, no Anexo I, distingue Visita Domiciliar de Cadastro Domiciliar.
-
-### 6.A.1. Visita Domiciliar
-
-Conceito. Instrumento técnico da Política de Assistência Social para identificar, proteger e apoiar famílias em situação de vulnerabilidade.
-
-Natureza. Intersubjetiva, dialogal, participação mútua.
-
-Objetivo. Narrativas e histórias de vida, perspectivas futuras.
-
-Procedimento. Processual, conversa horizontal, diálogo aberto.
-
-### 6.A.2. Cadastro Domiciliar
-
-Conceito. Modalidade de coleta de dados objetiva, com aplicação de questionário do CadÚnico.
-
-Natureza. Protocolar, objetivo, imediato, focado no aqui e agora.
-
-Objetivo. Cadastramento ou atualização cadastral, encerra com a última pergunta.
-
-Procedimento. Pontual, direcionado para obtenção de respostas. Limita-se às declarações dos sujeitos.
-
-### 6.A.3. Tese pró-segurado
-
-Cadastro Domiciliar NÃO é Visita Domiciliar. NÃO admite questionamentos invasivos próprios da Visita.
-
-Conduta de "investigação social" durante o Cadastro Domiciliar configura desvio de finalidade.
-
-## 6.B. Identificação obrigatória do entrevistador social (Anexo I, item 2.6)
-
-CBO 4241-30. Família 4241 (Entrevistadores e recenseadores).
-
-Requisitos. Ensino médio completo, curso de qualificação profissional básica, contrato CLT ou concurso público.
-
-A equipe deve usar uniforme com identificação pessoal e do órgão (Anexo I, item 6.1).
-
-Tese pró-segurado. Entrevistador sem identificação adequada ou sem CBO compatível tem ato eivado de irregularidade formal.
-
-## 6.C. Diário de Campo e Formulário de Campo (Anexo I, item 3 + Anexo II)
-
-### 6.C.1. Função
-
-Diário de Campo. Registro no sistema do Cadastro Único de TODAS as famílias selecionadas para entrevista em determinada rota.
-
-Formulário de Campo. Preenchido para cada família selecionada (modelo Anexo II), com campos obrigatórios incluindo motivo do cadastro, informações sobre a realização da entrevista, conclusões e identificação do entrevistador.
-
-### 6.C.2. Tese pró-segurado. Direito de acesso
-
-Beneficiário tem direito de obter cópia do Formulário de Campo referente à sua entrevista.
-
-Recusa do gestor municipal afronta a Lei de Acesso à Informação (LAI, Lei 12.527/2011) e a Lei 13.460/2017.
-
-### 6.C.3. Hipóteses registradas em caso de não realização (Anexo I, item 3.3)
-
-Família não localizada. Endereço inexistente ou domicílio não localizado.
-
-Família localizada. RUF não localizado, RUF recusou prestar informação, ou ameaça/risco à equipe.
-
-ATENÇÃO. A IN 21/2026 expressamente alerta. "Não confundir essa situação com a hipótese de impossibilidade de cadastro em domicílio: 'domicílio se encontrar em área de violência' prevista no art. 1º, inciso I, da IN SAGICAD/MDS nº 20".
-
-Tese pró-segurado. A interrupção por risco percebido pelo entrevistador NÃO equivale a recusa do RUF para fins de exclusão. Trata-se de evento legítimo do entrevistador.
-
-## 6.D. Vedação à exclusão por renda no CNIS (Anexo I, item 5.5)
-
-REGRA CRÍTICA PRÓ-SEGURADO. Texto literal do Anexo I, item 5.5.
-
-"É importante lembrar que NÃO É ACEITÁVEL a exclusão de membro familiar em razão de ele ter renda identificada a partir da integração do Cadastro Único com outras bases de dados, como o Cadastro Nacional de Informações Sociais (CNIS). Qualquer programa pode desconsiderar rendas específicas para atender regras próprias de concessão ou manutenção de benefícios. Entretanto, NÃO PODE SER REALIZADA A EXCLUSÃO DA PESSOA que possui determinada renda no Cadastro Único".
-
-Tese pró-segurado. A integração de dados entre CadÚnico e CNIS NÃO autoriza exclusão de membro do grupo familiar.
-
-Aplicação. Em apurações de irregularidade, o INSS ou o gestor municipal NÃO pode excluir membro do CadÚnico só porque ele tem renda registrada no CNIS.
-
-A renda pode ser computada para fins de elegibilidade, mas a exclusão da pessoa em si é irregular.
-
-Cruzamento crítico com `bpc-renda-grupo-familiar` e `base-bpc-renda-per-capita-miserabilidade`.
-
-## 6.E. Direito a tradutores e profissionais especializados (Anexo I, item 6 quadro 2)
-
-A equipe deve incluir, conforme necessidade.
-
-Profissionais de Libras para PCD auditiva.
-
-Tradutores para Grupos Populacionais Tradicionais e Específicos (GPTE).
-
-Tradutores para imigrantes.
-
-Tese pró-segurado. PCD auditiva tem direito a entrevistador com Libras ou tradutor presente. Recusa configura discriminação por capacidade (Lei 13.146/2015 e Decreto 6.949/2009).
-
-Cruzamento com `deficiencia-auditiva-previdenciaria`, `direitos-pcd-previdenciarios`.
-
-## 6.F. Etapas do Cadastro Domiciliar (Anexo I, item 4)
-
-### 6.F.1. Planejamento (4.1)
-
-A gestão municipal deve planejar a ação com a área de Vigilância Socioassistencial. Selecionar regiões, territórios, bairros, com priorização de famílias com mobilidade reduzida e cadastros desatualizados há mais tempo.
-
-Comunicação prévia às famílias selecionadas sobre dia/período da entrevista.
-
-### 6.F.2. Preparação (4.2)
-
-Verificação dos materiais, EPIs, transporte, formulários, Termo de Responsabilidade para famílias unipessoais.
-
-### 6.F.3. Apresentação (4.3)
-
-Identificação do entrevistador como membro da assistência social. Explicação do CadÚnico e da finalidade da entrevista. Informação sobre uso e proteção dos dados.
-
-Caso família unipessoal, explicar a obrigatoriedade da entrevista em domicílio (Lei 15.077/2024).
-
-### 6.F.4. Entrevista para coleta de dados (4.4)
-
-Postura respeitosa, ética, não julgamento, não invasão da privacidade (4.4.7).
-
-Em caso de risco, interromper imediatamente (4.4.8).
-
-### 6.F.5. Finalização (4.5)
-
-Assinatura do formulário pela família. Entrega de comprovante de prestação de informações. Informação sobre próxima atualização.
-
-### 6.F.6. Monitoramento (4.6)
-
-Preenchimento e assinatura do Formulário de Campo. Sistematização das informações.
-
-## 6.G. Suspeitas de irregularidades (Anexo I, item 5)
-
-### 6.G.1. Procedimento
-
-Em caso de suspeita de omissão ou declaração inverídica, o entrevistador registra no Formulário de Campo. Posteriormente, o gestor municipal pode elaborar Relatório Circunstanciado (art. 35 da Portaria MC 810/2022 + IN SAGICAD/MDS 18/2026).
-
-### 6.G.2. Vedação à exclusão automática
-
-Item 5.2 do Anexo I. "Para elaborar esse relatório, a gestão municipal deve conferir os dados informados nos formulários, nos documentos arquivados e nos relatórios enviados pelo sistema. SE FICAR COMPROVADO que o RUF ou a pessoa da família agiu de má-fé ou se recusou a prestar informações, o cadastro da família deve ser excluído".
-
-Tese pró-segurado. A exclusão exige COMPROVAÇÃO de má-fé OU recusa expressa. Mero indício não autoriza exclusão.
-
-Direito ao contraditório e ampla defesa (CF art. 5º LV).
-
-### 6.G.3. Família que se torna unipessoal por desmembramento
-
-Item 5.4 do Anexo I. "Quando se tratar de desmembramento familiar em que a família passa a ser unipessoal, é necessário observar a necessidade de acompanhamento familiar pelos serviços socioassistenciais e se há evidências de irregularidade que sinalizem para não atualização ou exclusão".
-
-Tese pró-segurado. Desmembramento familiar legítimo (separação, falecimento, mudança) não autoriza exclusão.
-
-## 7. Implicações para o BPC
-
-### 7.1. Manutenção do BPC
-
-Beneficiário do BPC depende do CadÚnico atualizado. O Cadastro Domiciliar é, frequentemente, a única forma viável para PCD com mobilidade reduzida ou idoso acamado.
-
-Recusa do CRAS em realizar o Cadastro Domiciliar pode levar à cessação indevida do BPC por falta de atualização cadastral.
-
-Tese pró-segurado. A causa da desatualização não é imputável ao beneficiário, mas ao gestor municipal. Não cabe cessação do BPC nessa hipótese.
-
-Cruzamento com `base-bpc-loas-requisitos`, `base-bpc-aposentadoria-pcd-procedimentos`, `base-bpc-renda-per-capita-miserabilidade`.
-
-### 7.2. Famílias unipessoais com BPC
-
-Lei 15.077/2024. O Cadastro Domiciliar é OBRIGATÓRIO.
-
-Tese pró-segurado. O gestor municipal tem dever vinculado de realizar o Cadastro Domiciliar. Falha do gestor não pode prejudicar o beneficiário.
-
-### 7.3. Apuração de indícios de irregularidade no BPC
-
-A apuração não pode ter caráter fiscalizatório. Conduta intimidatória durante a entrevista é ilegal e pode gerar invalidade da apuração.
-
-Direito do beneficiário ao contraditório. Direito de manter a entrevista em área externa. Direito à interrupção em caso de risco.
-
-## 8. Implicações para o PBF
-
-### 8.1. Lei 14.601/2023
-
-Programa Bolsa Família. CadÚnico atualizado é pré-requisito.
-
-### 8.2. Famílias unipessoais com PBF
-
-Lei 15.077/2024. Obrigatoriedade do Cadastro Domiciliar.
-
-Cruzamento com `base-bpc-pbf-anuencia-in54-2026` para a relação BPC-PBF.
-
-## 9. Estratégia processual
-
-### 9.1. Mandado de Segurança preventivo
-
-Quando o CRAS sinalizar recusa em realizar o Cadastro Domiciliar para PCD com mobilidade reduzida.
-
-Cabimento. Direito líquido e certo (IN 21/2026 art. 2º §1º).
-
-Pedido. Determinar ao gestor municipal a realização do Cadastro Domiciliar em prazo razoável.
-
-Cruzamento com `mandado-seguranca-previdenciario`.
-
-### 9.2. Mandado de Segurança repressivo
-
-Quando houver cessação indevida de BPC por falta de atualização cadastral, sendo que o segurado tinha direito a Cadastro Domiciliar.
-
-Pedido. Restabelecimento imediato do BPC. Determinar ao gestor municipal a realização do Cadastro Domiciliar.
-
-### 9.3. Notícia ao MPF
-
-Quando houver indícios de conduta fiscalizatória abusiva, em afronta ao art. 4º, inciso I, da IN 21/2026.
-
-Cruzamento com `base-mpf-pfdc-prm-defesa-segurado`.
-
-### 9.4. Reclamação à Corregedoria-Geral do INSS / Ouvidoria do MDS
-
-Quando houver desvio de finalidade do entrevistador social.
-
-Cruzamento com `base-canais-falabr-corregedoria-cgu`.
-
-### 9.5. Ação ordinária
-
-Para casos com discussão fática complexa ou pedido cumulativo de danos morais.
-
-Pedido. Restabelecimento do BPC. Indenização por danos morais por conduta fiscalizatória abusiva.
-
-Cruzamento com `peticao-previdenciaria`, `base-dano-moral-previdenciario`.
-
-## 10. Cenários práticos
-
-### 10.1. Cenário A. PCD acamada com BPC ativo
-
-Quadro. PCD acamada, com BPC ativo, é convocada para atualização no CRAS, mas não consegue se deslocar.
-
-Estratégia. Solicitar formalmente o Cadastro Domiciliar. Em caso de recusa, MS preventivo.
-
-### 10.2. Cenário B. Família unipessoal beneficiária de BPC
-
-Quadro. Idoso de 75 anos vive sozinho, recebe BPC. Convocado para atualização cadastral.
-
-Estratégia. Direito ao Cadastro Domiciliar obrigatório (Lei 15.077/2024 + IN 21/2026 art. 2º §2º I).
-
-### 10.3. Cenário C. Apuração de indícios de irregularidade com conduta fiscalizatória
-
-Quadro. CRAS realiza Cadastro Domiciliar com perguntas invasivas, exigindo extratos bancários, fotografias do imóvel, listagem de bens.
-
-Estratégia. Recusar perguntas além do questionário oficial. Registrar a conduta. Notícia ao MPF e Ouvidoria. Eventual ação por danos morais.
-
-### 10.4. Cenário D. Interrupção da entrevista por risco
-
-Quadro. Entrevistador interrompe a entrevista por situação de risco. RUF tem o BPC cessado por "recusa de cadastro".
-
-Estratégia. Demonstrar que a interrupção foi legítima e iniciativa do entrevistador, não recusa do RUF. MS para restabelecimento do BPC.
-
-### 10.5. Cenário E. Recusa de entrada no domicílio
-
-Quadro. RUF se recusa a permitir entrada do entrevistador na casa. Entrevistador insiste e ameaça consequências.
-
-Estratégia. Direito constitucional de inviolabilidade (CF art. 5º XI). Entrevista deve ser realizada em área externa. Eventual notícia ao MP e ação por danos morais.
-
-### 10.6. Cenário F. Cadastro Domiciliar com pessoa com transtorno mental
-
-Quadro. PCD com transtorno mental grave (esquizofrenia, autismo) recebe equipe sem preparo específico, gerando crise.
-
-Estratégia. Solicitar profissional capacitado. Eventual presença de assistente técnico. Em caso de dano, ação por danos morais.
-
-## 11. Documentos essenciais
-
-Comprovante de inscrição ou atualização no CadÚnico.
-
-Documento de mobilidade reduzida (laudo médico, atestado, prontuário).
-
-Comprovação de impossibilidade de deslocamento (foto, declaração, relatório de serviço social).
-
-Comprovante de convocação ou recusa do CRAS.
-
-Eventual gravação ou registro da conduta fiscalizatória abusiva.
-
-Formulário de Campo (anexo da IN 21/2026).
-
-Cópia do BPC (carta de concessão, extrato).
-
-## 12. Confronto com a IN 54/SENARC/MDS/2026
-
-A IN 54/2026 trata da anuência ao desligamento do PBF no requerimento do BPC.
-
-A IN 21/2026 trata da modalidade do Cadastro Domiciliar.
-
-Ambas são complementares no campo da relação CadÚnico-PBF-BPC.
-
-Cruzamento com `base-bpc-pbf-anuencia-in54-2026`.
-
-## 13. Doutrina pró-segurado
-
-### 13.1. Wladimir Novaes Martinez
-
-Crítica à interpretação fiscalizatória das verificações cadastrais como afronta à dignidade do beneficiário.
-
-### 13.2. Frederico Amado
-
-"Direito Previdenciário". CadÚnico como instrumento de proteção, não de fiscalização.
-
-### 13.3. Marisa Ferreira dos Santos
-
-"Direito Previdenciário Esquematizado". Inviolabilidade do domicílio aplicada ao CadÚnico.
-
-### 13.4. Hugo Goes
-
-"Manual de Direito Previdenciário". Direitos do beneficiário do BPC durante a atualização cadastral.
-
-### 13.5. Daniel Pulino
-
-Análise da assistência social e do CadÚnico como instrumento de inclusão.
-
-## 14. Cruzamento com outras skills
-
-`base-bpc-loas-requisitos` para os requisitos estruturais do BPC.
-
-`base-bpc-renda-per-capita-miserabilidade` para o critério de renda.
-
-`bpc-renda-grupo-familiar` para a composição familiar.
-
-`base-bpc-pbf-anuencia-in54-2026` para a relação BPC-PBF.
-
-`analise-bpc-loas` para análise técnica.
-
-`base-bpc-aposentadoria-pcd-procedimentos` para procedimentos administrativos.
-
-`mandado-seguranca-previdenciario` para o MS.
-
-`ms-competencia-autoridade-coatora` para autoridade coatora.
-
-`base-mpf-pfdc-prm-defesa-segurado` para provocação do MPF.
-
-`base-canais-falabr-corregedoria-cgu` para canais de provocação.
-
-`base-dano-moral-previdenciario` para o pedido de danos morais.
-
-`peticao-previdenciaria` para a petição.
-
-`direitos-pcd-previdenciarios` para direitos extraprevidenciários da PCD.
-
-## 15. O que NÃO está nesta skill
-
-Procedimento administrativo do BPC em si está em `base-bpc-aposentadoria-pcd-procedimentos`.
-
-Critério de renda do BPC está em `base-bpc-renda-per-capita-miserabilidade`.
-
-Anuência ao desligamento do PBF no requerimento do BPC está em `base-bpc-pbf-anuencia-in54-2026`.
-
-Avaliação biopsicossocial está em `base-bpc-impedimento-longo-prazo`.
-
-## 16. Fontes
-
-Consulte os arquivos `references/FUNDAMENTOS-E-CENARIOS.md` e `references/JURISPRUDENCIA-E-REFUTACAO.md`.
+Requisitos em `base-bpc-loas-requisitos`; renda em `base-bpc-renda-per-capita-miserabilidade` e `bpc-renda-grupo-familiar`; procedimento em `base-bpc-aposentadoria-pcd-procedimentos`; avaliação em `base-bpc-impedimento-longo-prazo`; MS em `mandado-seguranca-previdenciario`; peça em `peticao-previdenciaria`; direitos da PCD em `direitos-pcd-previdenciarios`.
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs. Toda análise, peça ou orientação feita com esta skill parte de pesquisa prévia nos MCPs, antes da redação. O `normas` dá o dispositivo e o `norma_inss` do `iurisprudencia` dá a IN 128/2022; o `superiores` dá o tema e a decisão do STF e do STJ; o `iurisprudencia` e o `trf3` dão os acórdãos da TNU, do CRPS, do TRF3 e das Turmas Recursais de SP e MS sobre a mesma questão; o `acervo` dá o que o escritório já sustentou. As decisões localizadas servem de controle da tese. A resposta informa se elas confirmam ou contrariam o caminho adotado, e a divergência é enfrentada antes do protocolo. Norma, súmula, tema, enunciado ou acórdão não localizado no MCP nem lido na fonte oficial leva [NÃO CONFIRMADO] e fica fora da peça. A ordem de consulta, a cobertura de cada base e os catálogos (`base-precedentes-catalogo-vinculantes` e catálogo complementar da `auditoria-citacoes`) estão em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs". O reaproveitamento automático de texto do acervo de um cliente em peça de outro é vedado. A entrega no chat segue `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
