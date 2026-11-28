@@ -1291,3 +1291,6 @@ Escolhas do Paulo em 28.11 sobre os pendentes da F849. Enter na pesquisa abre a 
 ## F850 · IA do WhatsApp não responde mídia encaminhada sem texto nem aviso automático (28.11.2026)
 - `semPedido()` no zap_plantao: rajada só de mídia encaminhada sem texto, ou de aviso automático de loja/entrega ("mensagem automática", "não precisa ser respondida"), vira `nada` antes do agente; a conversa fica nova para a equipe. Causa: o guarda `semNada` obrigava o agente a responder o aviso automático. Afetou 2 conversas em 27.11.
 - **F851** (28.11.2026): tema no estilo Attio (Refero Styles), a pedido do Paulo: Inter no texto e nos títulos (sai a Zilla Slab), neutros frios, cobalto #266DF0 em --sist, sombras azuladas. Só variáveis do tema; f304 e linha102 ajustados.
+
+## F853 · Botão Agendar: data e horário e motivo em minúscula (28.11.2026, v14.54)
+Relato do Paulo em 28.11. "Data e horário" recusava a vaga preenchida porque os campos repetiam o id dos campos do pré-caso (ag-data/ag-hora); passam a agia-data/agia-hora. O motivo entra na frase ao cliente com inicial minúscula ("para falar sobre a perícia"), sem "tratar de". Migração f853_agendar_motivo_minuscula.sql.

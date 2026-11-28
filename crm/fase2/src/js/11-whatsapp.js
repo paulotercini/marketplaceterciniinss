@@ -65,9 +65,9 @@ function abrirAgendarIA(cliId){
   caixa(`<h3 style="margin:0 0 8px">Agendar <small class="meio-sub">· ${esc(c.nome)}</small></h3>
     <fieldset class="ag-ia" style="border:0;padding:0;margin:0 0 8px"><legend>Quando</legend>
       <label><input type="radio" name="ag-quando" value="urgente"> Urgente</label>
-      <label><input type="radio" name="ag-quando" value="data" onchange="document.getElementById('ag-dh').hidden=false"> Data e horário</label>
+      <label><input type="radio" name="ag-quando" value="data" onchange="document.getElementById('agia-dh').hidden=false"> Data e horário</label>
       <label><input type="radio" name="ag-quando" value="sem_pressa" checked> Sem pressa</label>
-      <span id="ag-dh" hidden><input type="date" id="ag-data"> <input type="time" id="ag-hora" step="900"></span></fieldset>
+      <span id="agia-dh" hidden><input type="date" id="agia-data"> <input type="time" id="agia-hora" step="900"></span></fieldset>
     <label style="display:block;margin:8px 0">Com quem <select id="ag-prof">${PROF_AG.map(([k,n])=>`<option value="${k}" ${k===resp?"selected":""}>${n}</option>`).join("")}</select></label>
     ${ks.length?`<label style="display:block;margin:8px 0">Caso <select id="ag-caso"><option value="">nenhum</option>${ks.map(k=>`<option value="${k.id}">${esc(tituloCaso(k))}</option>`).join("")}</select></label>`:""}
     <label style="display:block;margin:8px 0">Enviar em <input type="datetime-local" id="ag-enviar" value="${proximoUtil()}"></label>
@@ -86,10 +86,10 @@ async function enviarAgendarIA(cliId){
   const v = id => (document.getElementById(id)||{}).value || null;
   const motivo = String(v("ag-motivo")||"").trim();
   if(motivo.length<4) return aviso("Informe o motivo do atendimento");
-  if(q==="data" && !(v("ag-data") && v("ag-hora"))) return aviso("Informe o dia e o horário");
+  if(q==="data" && !(v("agia-data") && v("agia-hora"))) return aviso("Informe o dia e o horário");
   try{
     const r = await api(`/rest/v1/rpc/agendar_programar`,{method:"POST", body:JSON.stringify({p_cliente:cliId, p_quando:q, p_prof:v("ag-prof"),
-      p_motivo:motivo, p_caso:v("ag-caso"), p_data:q==="data"?v("ag-data"):null, p_hora:q==="data"?v("ag-hora"):null, p_enviar_em:v("ag-enviar")?new Date(v("ag-enviar")).toISOString():null})});
+      p_motivo:motivo, p_caso:v("ag-caso"), p_data:q==="data"?v("agia-data"):null, p_hora:q==="data"?v("agia-hora"):null, p_enviar_em:v("ag-enviar")?new Date(v("ag-enviar")).toISOString():null})});
     if(r && r.erro) return aviso(r.erro);
     fecharCaixa(); aviso(r&&r.programado?"Pedido programado: a mensagem sai no horário escolhido":"Pedido enviado: a assistente virtual escreveu ao cliente");
   }catch(e){ aviso("O pedido não foi enviado: "+String(e.message||e).slice(0,120)); }
