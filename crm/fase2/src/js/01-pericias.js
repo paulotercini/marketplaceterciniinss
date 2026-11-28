@@ -162,6 +162,7 @@ function montarD(r){
   clientes.forEach(c=>{ if(c.campos && Array.isArray(c.campos.atendimento))
     c.campos.atendimento = notasSemRepeticao(c.campos.atendimento); });   // F173
   D.cliPorId = new Map(clientes.map(c=>[c.id,c]));
+  camposBase.clear(); clientes.forEach(c=>camposBase.set(c.id, JSON.stringify(c.campos||{})));   // F852
   D.casoPorId = new Map(casos.map(c=>[c.id,c]));
   D.colPorId = new Map(colaboradores.map(c=>[c.id,c]));
   D.casosDoCliente = new Map();

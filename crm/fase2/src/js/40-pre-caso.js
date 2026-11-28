@@ -1099,7 +1099,7 @@ document.getElementById("busca").addEventListener("keydown",e=>{
     buscaTxt=v; if(clienteAberto){ clienteAberto=null; abaAtiva=2;
       document.getElementById("app").classList.remove("detalhe-aberto","busca-aberta"); aplicarMenu(); }
     render(); }
-  const c=document.querySelector("#conteudo-meio .cartao[data-cli]"); if(c) c.click();
+  const c=document.querySelector("#conteudo-meio .cartao[data-cli]"); if(c) abrirFicha(c.dataset.cli);   // F852 · Enter abre a ficha (F316); o clique na linha segue abrindo o painel
 });
 // com o menu recolhido a pesquisa vira uma lupa: clicar estende o menu
 document.getElementById("busca").addEventListener("mousedown",e=>{
