@@ -66,10 +66,11 @@ def test_lista_pessoal_vira_tarefa_particular():
     assert tf["particular_de"] == ("__INICIAL__", "P")
 
 
-def test_lista_fora_do_crm_sem_cpf_e_pulada():
+def test_lista_fora_do_crm_sem_cpf_vira_tarefa_particular():
+    # F857 · antes era pulada; agora vai às Minhas Tarefas do Paulo
     m = migrar.mapear(crm_json([t("🔎 Leilões", "Sítio em Franca")]))
-    assert m["casos"] == [] and m["clientes"] == []
-    assert m["pulados"] == {"🔎 Leilões": 1}
+    assert m["casos"] == [] and m["clientes"] == [] and not m["pulados"]
+    assert [x["titulo"] for x in m["tarefas"]] == ["🔎 Leilões · Sítio em Franca"]
 
 
 def test_idempotencia_ids_deterministicos():
