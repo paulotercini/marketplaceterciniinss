@@ -66,9 +66,8 @@ const MEDIR = () => {
     // emoji e setas solitárias não contam: o tamanho deles é do desenho
     if (!/[A-Za-zÀ-ú0-9]/.test(n.textContent)) continue;
     let erro = null;
-    if (!["IBM Plex Sans", "IBM Plex Mono", "Zilla Slab"].includes(fam)) erro = "família fora do padrão";
+    if (!["Inter", "IBM Plex Mono"].includes(fam)) erro = "família fora do padrão";
     else if (Math.abs(tam - Math.round(tam)) > 0.01) erro = "tamanho quebrado";
-    else if (fam === "Zilla Slab" && !el.closest("h1,h2,.avatar")) erro = "Zilla Slab fora do título";
     else if (fam === "IBM Plex Mono" && /^(hoje|amanhã|ontem|\d{1,2}[\/.]\d{1,2}|\d{1,2}:\d{2})$/i.test(n.textContent.trim())) erro = "data ou hora em fonte de código";
     if (erro) out.push({ erro, fam, tam, txt: n.textContent.trim().slice(0, 40), texto: nome(el), quadro: nome(el.parentElement) });
   }
