@@ -344,6 +344,8 @@ function gcal(titulo, dataIso, horaIni, minutos, detalhes, local){
 // lista "efetiva" do caso: um mover pedido no app vale na hora,
 // mesmo antes de o To Do acompanhar (escrever_todo faz o mover físico)
 function listaDe(k){ return k.mover_para || k.origem_lista || "—"; }
+// F857 · movido no CRM e ainda na lista antiga do To Do (a sincronização limpa o mover_para quando o To Do alcança)
+const movidoNoCrm = k => !!k.mover_para && k.mover_para!==k.origem_lista;
 // F615 · a matéria é do CASO (casos.area): fora da previdenciária o caso é genérico, só anotações,
 // sem DER, NB, espécie, CRPS, Meu INSS, Resumo do Caso, prazos do INSS nem trilha (decisão do Paulo, 15.11.2026)
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
@@ -372,6 +374,7 @@ function casosDaFase(f){
   // a agenda geral por data fica na visão Planejado.
   if(f==="prazo") return ativos().filter(k=>listaDe(k)==="🗓 Tarefas com Prazo");
   if(f==="marcos") return ativos().filter(listaMarcos);   // F660
+  if(f==="movidos") return ativos().filter(movidoNoCrm);   // F857 · divergência com o To Do
   return ativos().filter(k=>k.fase===f);
 }
 // mover caso de lista, como o "Mover" do botão direito no To Do
@@ -380,6 +383,7 @@ const LISTAS_MOVER=[
   ["🖥 Conselho de Recursos","conselho"], ["👪 Judicial","judicial"],
   ["💡 Petições Iniciais","peticao_inicial"],
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
+  ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
 function fecharMenuMover(){ const m=document.getElementById("menu-mover"); if(m) m.remove(); }
 function menuMover(ev, cliId, linha){
@@ -1186,6 +1190,10 @@ function montarSidebar(){
   + (m=>`<div class="lista-item" role="button" tabindex="0" data-v="checagem" aria-label="Checagem manual">${
       rotu("🔎 Checagem manual")}${m?`<span class="cont">${m}</span>`:""}</div>`)(
       ativos().filter(k=>k.acompanhamento==="manual").length);
+  // F857 · relatório de divergência: só aparece quando há caso movido no CRM que o To Do ainda não acompanhou
+  { const nm = casosDaFase("movidos").length;
+    if(nm) document.getElementById("grupo-fases").innerHTML += `<div class="lista-item" role="button" tabindex="0" data-v="fase:movidos" aria-label="Movidos no CRM">${
+      rotu("🔀 Movidos no CRM")}<span class="cont">${nm}</span></div>`; }
   document.getElementById("grupo-visoes").innerHTML = [
     // ⚖️ F48 — o coração do escritório: o número é o que exige ação, clientes
     // cuja análise mais recente diz que o direito JÁ chegou

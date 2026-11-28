@@ -16,7 +16,7 @@ Mapeamento (decisões de ago/2026):
     a lista deixa de existir na tela.
   - Tarefa concluída no To Do -> fase='encerrado' (origem_lista preserva de onde veio).
   - Lista pessoal 'Tarefas' -> tarefas particulares do Paulo.
-  - Outras listas: só tarefas com CPF entram (fase='outro'); o resto é contado e pulado.
+  - Outras listas: tarefa com CPF vira caso (fase='outro'); sem CPF vira tarefa particular do Paulo (F857).
   - Lista Marcos (F614): toda tarefa entra (fase='outro'); sem CPF, a ficha leva a nota 'falta_cpf'; sem CPF nem ficha pelo nome, só entra o título que parece pessoa (F614b).
   - Blocos `DD.MM.AAAA (X):` -> andamentos com autor; perícias/audiências -> eventos.
   - Anti-eco: blocos idênticos a andamentos criados no app (mesmo caso, dia e
@@ -54,6 +54,8 @@ LISTA_FASE = {
     "Tarefas com Prazo": "outro",
 }
 LISTA_PARTICULAR = "Tarefas"        # lista pessoal do To Do -> tarefas do Paulo
+# F857 · listas de modelos de peça (F254): sem cliente e sem tarefa pessoal, ficam fora
+LISTAS_MODELO = {"Escritório", "Petição Inicial", "Recurso Administrativo", "Impugnações", "Audiências"}
 DONO_PARTICULAR = "P"
 TZ = "-03:00"                        # America/Sao_Paulo (sem DST desde 2019)
 RE_PROTOCOLO = re.compile(r"protocolo\D{0,12}(\d{6,})", re.I)
@@ -334,10 +336,16 @@ def mapear(dados, cpf_por_nome=None):
     for t in dados["tarefas"]:
         lista = t["lista"]
 
-        if lista == LISTA_PARTICULAR:
+        # F857 · tarefa sem CPF fora das listas de casos é pessoal (decisão do Paulo, 28.11.2026):
+        # vai às 📋 Minhas Tarefas dele, com o nome da lista de origem à frente
+        pessoal = (lista not in LISTA_FASE and lista not in LISTAS_MODELO and not lista_marcos(lista)
+                   and not t["cpf"])
+        if lista == LISTA_PARTICULAR or pessoal:
             tid = uid("tarefa", t["id"])
             tarefas[tid] = {
-                "id": tid, "caso_id": None, "titulo": t["titulo"], "prazo": t["prazo"],
+                "id": tid, "caso_id": None,
+                "titulo": t["titulo"] if lista == LISTA_PARTICULAR else f"{lista} · {t['titulo']}",
+                "prazo": t["prazo"],
                 "concluida": t["concluida"],
                 "concluida_em": t["concluida_em"] and t["concluida_em"] + "T12:00:00" + TZ,
                 "particular_de": ("__INICIAL__", DONO_PARTICULAR),

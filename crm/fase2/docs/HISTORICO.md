@@ -1300,3 +1300,6 @@ Relato do Paulo em 28.11. O segundo pedido para o mesmo cliente era recusado ("j
 
 ## F855 · Botão Agendar: assunto em frase legível (28.11.2026, v14.56)
 Relato do Paulo em 28.11 ("para pericia" incompreensível). A mensagem diz "para conversar sobre <assunto>"; o banco retira do início "falar sobre", "conversar sobre", "tratar de" e semelhantes (agendar_assunto). O campo passa a "Assunto", com exemplos "a perícia, a sentença, os documentos". Migração f855_agendar_texto_assunto.sql.
+
+## F857 · CRM igual ao To Do: tarefas pessoais, mover para Marcos e Movidos no CRM (28.11.2026, v14.57)
+Tarefa sem CPF fora das listas de casos (Bancos, Leilões, Pai, Pietra etc.) entra nas 📋 Minhas Tarefas do Paulo, com a lista de origem à frente do título; listas de modelos seguem fora (migrar.py, LISTAS_MODELO). O menu do botão direito ganha ☕ Marcos. Caso movido no CRM e ainda na lista antiga do To Do recebe o selo "Movido" e entra na lista 🔀 Movidos no CRM (relatório de divergência até 31/12). Nada escreve no To Do.

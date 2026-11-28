@@ -656,7 +656,10 @@ function cartaoCliente(cli, casosMostrar){
         ${dica?`title="${esc(dica)}"`:""}>${esc(dataRelativa(dataProx))}</span>`:"",
     evFut?`<span class="dt ev" title="${esc(evFut.tipo)}${evFut.local?" — "+esc(evFut.local):""}">${
       esc(evFut.tipo.split(" ")[0])} ${(d=>d.slice(0,4)===hoje().slice(0,4)?fmt(d).slice(0,5):fmt(d))(dataSP(evFut.data_hora))} ${horaSP(evFut.data_hora)}</span>`:"",
-    orig, exig, dcb,
+    orig,
+    // F857 · movido no CRM e ainda não no To Do: o selo lembra de igualar o To Do à mão até 31/12
+    ks.some(movidoNoCrm)?`<span class="chip" title="Movido no CRM; o To Do ainda está na lista antiga">Movido</span>`:"",
+    exig, dcb,
     // cliente em atendimento (cadastro sem caso): a linha diz o que ele está
     // buscando, senão o cartão apareceria mudo na lista 🙋 Escritório
     (()=>{ if(ks.length) return "";
