@@ -377,7 +377,7 @@ export function promptAgendar(a: NonNullable<Contexto["agendar"]>) {
     `Se perguntar o que será tratado, informe somente o motivo acima, sem acrescentar fatos e sem parecer jurídico; ` +
     `se pedir para adiantar o assunto por mensagem ou por telefone, diga com cordialidade que ${com} prefere conversar pessoalmente e ` +
     `ofereça os horários; se insistir, use encaminhar_equipe. Se informar Matão ou cidade mais distante, não ofereça vaga, nem presencial, nem por vídeo ou telefone: use encaminhar_equipe para o advogado combinar. ` +
-    `Se recusar o atendimento, agradeça e use encaminhar_equipe.\n`;
+    `Se recusar o atendimento, agradeça e use encaminhar_equipe. Resposta afirmativa curta ("sim", "pode", "ok") à pergunta da mensagem do escritório é aceite e nunca a ação "nada": peça as vagas ao Agendador e ofereça-as na mesma resposta.\n`;
 }
 
 // F527 · a lista de espera, oferecida somente a quem pede data mais cedo (aprovado pelo Paulo em 11.11.2026)
