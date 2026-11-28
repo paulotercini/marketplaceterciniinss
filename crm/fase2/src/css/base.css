@@ -3022,7 +3022,7 @@ html[data-tema] .proc-mais[open] .tl-mais-menu{transform-origin:top right;transi
   var t=localStorage.getItem("crm_tema") || (navigator.webdriver ? "" : "v10");
   if(t){ document.documentElement.setAttribute("data-tema",t);
     var l=document.createElement("link"); l.rel="stylesheet";
-    l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Zilla+Slab:wght@600&display=swap";
+    l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap";
     document.head.appendChild(l); }
 }catch(e){}})();
 </script>

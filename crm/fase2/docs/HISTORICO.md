@@ -1288,3 +1288,4 @@ Pedido do Paulo em 28.11 (análises independentes por agentes). Gravação: Regi
 
 ## F850 · IA do WhatsApp não responde mídia encaminhada sem texto nem aviso automático (28.11.2026)
 - `semPedido()` no zap_plantao: rajada só de mídia encaminhada sem texto, ou de aviso automático de loja/entrega ("mensagem automática", "não precisa ser respondida"), vira `nada` antes do agente; a conversa fica nova para a equipe. Causa: o guarda `semNada` obrigava o agente a responder o aviso automático. Afetou 2 conversas em 27.11.
+- **F848** (28.11.2026): tema no estilo Attio (Refero Styles), a pedido do Paulo: Inter no texto e nos títulos (sai a Zilla Slab), neutros frios, cobalto #266DF0 em --sist, sombras azuladas. Só variáveis do tema; f304 e linha102 ajustados.

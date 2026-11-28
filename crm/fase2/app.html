@@ -3031,7 +3031,7 @@ html[data-tema] .proc-mais[open] .tl-mais-menu{transform-origin:top right;transi
   var t=localStorage.getItem("crm_tema") || (navigator.webdriver ? "" : "v10");
   if(t){ document.documentElement.setAttribute("data-tema",t);
     var l=document.createElement("link"); l.rel="stylesheet";
-    l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Zilla+Slab:wght@600&display=swap";
+    l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap";
     document.head.appendChild(l); }
 }catch(e){}})();
 </script>
@@ -3054,13 +3054,13 @@ html[data-tema="v10"]{
      petróleo mantido como a cor da ação do escritório. O cinza terciário é
      #686660 e não o #7B7974 da referência: este dá 4,1:1 sobre o fundo, abaixo
      do mínimo de 4,5:1 para texto pequeno; aquele dá 5,4:1. */
-  --fundo:#F8F8F6; --texto:#121212; --cinza:#4A4944; --cinza-claro:#686660;
-  --borda:#E7E6E1; --borda-suave:#E7E6E1; --placa:#EFEEEB;
-  --lateral:#F3F2EE; --lateral-ativo:#FFFFFF; --lateral-hover:#EAE8E3;
-  --marco:#D97757; --sist:#3A6491; --sist-f:#E9EFF6; --venc:#B3261E; --prox:#8F5400; --prox-f:#FBF1E0; --feito:#1B6E38;
+  --fundo:#F4F5F6; --texto:#1C1D1F; --cinza:#505967; --cinza-claro:#5F6876;
+  --borda:#E4E7EC; --borda-suave:#E4E7EC; --placa:#EEEFF1;
+  --lateral:#F4F5F6; --lateral-ativo:#FFFFFF; --lateral-hover:#E4E7EC;
+  --marco:#D97757; --sist:#266DF0; --sist-f:#E4EDFF; --venc:#B3261E; --prox:#8F5400; --prox-f:#FBF1E0; --feito:#1B6E38;
   --raio:8px;
-  --f-ui:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
-  --f-tit:"Zilla Slab",Georgia,"Times New Roman",serif;
+  --f-ui:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-tit:"Inter","Segoe UI",system-ui,sans-serif; /* F848 · estilo Attio (Refero Styles): Inter, neutros frios, cobalto */
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 html[data-tema="v10"] body{font-family:var(--f-ui);font-size:13px;-webkit-font-smoothing:antialiased}
@@ -7458,7 +7458,7 @@ html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
 /* cor de marca do WhatsApp: valor exato, fora do agrupamento por proximidade */
 :root{--p-zap-fundo:#EFEAE2}
 :root{--z-pagina:1;--z-cabecalho:20;--z-painel:60;--z-flutuante:900;--z-janela:2000;
-  --sombra-painel:0 1px 2px rgba(18,18,18,.08);--sombra-janela:0 8px 24px rgba(18,18,18,.16)}
+  --sombra-painel:0 1px 3px rgba(28,40,64,.08);--sombra-janela:0 8px 24px rgba(28,40,64,.14)}
 /* F839 · paleta única: toda cor da folha de estilo vem daqui (famílias da mais clara à mais escura).
    Cor nova entra aqui com nome; o teste f839.js barra cor literal fora deste bloco e das variáveis de tema */
 :root{
