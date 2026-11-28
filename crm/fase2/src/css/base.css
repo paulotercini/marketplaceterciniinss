@@ -2361,7 +2361,7 @@
   .app.celular .zap-topo{padding:6px 8px;gap:2px}
   .app.celular .zap-topo .zt-sub{display:block;margin:0}
   .app.celular .zap-topo .zt-sub>:not(.zt-curto){display:none}
-  .app.celular .zap-topo .zt-curto{display:block;overflow:hidden;text-overflow:ellipsis}
+  .app.celular .zap-topo .zt-curto{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .app.celular .zap-topo .zt-l2 .zt-chip,.app.celular .zap-topo .zt-l2:not(:has(.zt-ret)){display:none}
   .app.celular .zt-l1 .zap-av{width:36px;height:36px;font-size:15px}
   .app.celular .zt-acoes{gap:4px}
