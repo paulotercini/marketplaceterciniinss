@@ -1308,3 +1308,7 @@ Tarefa sem CPF fora das listas de casos (Bancos, Leilões, Pai, Pietra etc.) ent
 zap_ia_segue passa a valer também com agendar aguardando, até a equipe escrever depois do pedido. Antes, conversa atribuída ao advogado deixava o "Sim" do cliente apenas como sugestão.
 ## F857 · Prazo único: o "Concluir em" do To Do (v14.57, 28.11.2026)
 Ordem do Paulo: na transição o CRM tem um só prazo, o "Concluir em" do Microsoft To Do. Com `PZ_SO_TODO` ligado, os avisos do PJe (`casos.prazos_tribunal`) saem da agenda, do Meu Dia, das listas e da aba Prazos, e a data da linha da lista (`cartaoCliente`) passa a ser apenas `casos.prazo` com `prazoDoTodo`. Tarefas de anotação e datas anotadas só no CRM deixam de dar a data da linha. Os dados ficam guardados. Causa do problema: o aviso do PJe "findo" pintava datas de outubro em 25 clientes.
+
+## F857 · Botão Agendar: recusa do horário escolhido oferece vagas (28.11.2026)
+
+Com dia e horário escolhidos, se o cliente não puder, a IA oferece as duas vagas mais próximas; agendado outro horário, agendar_marcado menciona o advogado.
