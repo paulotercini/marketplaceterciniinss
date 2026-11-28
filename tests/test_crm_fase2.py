@@ -1374,3 +1374,13 @@ def test_tarefa_movida_no_todo_com_outro_titulo_adota_o_caso_gerado_no_crm():
     ado, encerrar = migrar.casos_movidos(m, banco, minimo_seguro=1)
     assert (ado, encerrar) == (1, [])
     assert m["casos"][0]["id"] == "caso-crm", "abriu um segundo caso em vez de reconhecer o gerado no CRM"
+
+
+def test_f857_concluir_em_do_fundido_vai_ao_destino():
+    marcados = [{"id": "casca", "arquivados": {"fundido": {"para": "destino"}}},
+                {"id": "velha", "arquivados": {"fundido": {"para": "destino2"}}}]
+    m = {"casos": [{"id": "casca", "fase": "encerrado", "encerrado_em": None, "todo_prazo": "2026-11-30"},
+                   {"id": "velha", "fase": "encerrado", "encerrado_em": "2026-11-01T12:00:00-03:00", "todo_prazo": "2026-10-01"},
+                   {"id": "outro", "fase": "judicial", "todo_prazo": "2026-12-01"}]}
+    migrar.redirecionar_fundidos(m, marcados)
+    assert m["prazos_fundidos"] == {"destino": "2026-11-30"}

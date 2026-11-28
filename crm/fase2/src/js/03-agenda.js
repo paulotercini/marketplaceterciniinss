@@ -600,12 +600,12 @@ async function juntarAoCaso(protocolo){
 function cartaoCliente(cli, casosMostrar){
   const ks = casosMostrar || (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
   const resp = [...new Set(ks.flatMap(k=>D.atrDoCaso.get(k.id)||[]))].map(id=>D.colPorId.get(id)).filter(Boolean);
-  const prazoMin = ks.map(k=>k.prazo).filter(Boolean).sort()[0];
+  const prazoMin = ks.filter(k=>!PZ_SO_TODO || prazoDoTodo(k)).map(k=>k.prazo).filter(Boolean).sort()[0];   // F857 · na transição só o "Concluir em" do To Do
   // o lembrete mais próximo pode vir do prazo do caso ou de uma TAREFA de
   // comentário — e quem tem esse lembrete na mão aparece ao lado da data
   const tAb = ks.flatMap(k=>D.tarefasPorCaso.get(k.id)||[]);
   let dataProx = prazoMin || null, quemProx = [];
-  if(tAb.length){
+  if(tAb.length && !PZ_SO_TODO){   // F857 · na transição a data da linha é só a do To Do (casos.prazo)
     const dmin = tAb.map(t=>t.lembrar_em).sort()[0];
     if(!dataProx || dmin <= dataProx){
       dataProx = dmin;
@@ -685,7 +685,7 @@ function cartaoCliente(cli, casosMostrar){
     // F236 · a linha diz o próximo passo com a data: o item mais cedo da agenda destes casos (prazo,
     // tarefa, prazo do tribunal, recurso, exigência, perícia), e não só o prazo fatal
     const prox = ks.map(k=>agendaPorCaso().get(k.id)).filter(Boolean).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0)[0];
-    if(prox && (!dataProx || prox.data<=dataProx)){ dataProx = prox.data; quemProx = prox.quem||[]; }
+    if(prox && !PZ_SO_TODO && (!dataProx || prox.data<=dataProx)){ dataProx = prox.data; quemProx = prox.quem||[]; }
     const pDia = prox && prox.data===dataProx ? prox : null;
     const kP = (pDia && pDia.k) || kData;
     const esp = kP ? [kP.especie, String(visao).startsWith("fase:") ? "" : NOME_FASE[kP.fase]].filter(Boolean).join(" · ") : "";
@@ -698,12 +698,12 @@ function cartaoCliente(cli, casosMostrar){
     const card = cardsApos().find(l=>l.cliente_id===cli.id && cardVivo(l)), dDir = card && dataDireitoDoCard(card);
     // F236 · o prazo do tribunal mais próximo e a fila do TRF3 (com a data da consulta) ficam à vista mesmo
     // quando o próximo passo é outro
-    const pTrib = ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))
+    const pTrib = PZ_SO_TODO ? null : ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))   // F857 · na transição, sem o aviso do PJe
       .filter(x=>x.d && x.d!==x.k.prazo).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)[0];
     const fila = ks.map(k=>k.fase==="judicial" && k.trf3 && k.trf3.ordem ? k.trf3 : null).filter(Boolean)[0];
     const selos = [
       pDia ? (pDia.fatal ? `<span class="ag-fatal">Prazo fatal</span>` : pDia.selo && !pDia.ev ? `<span class="${pDia.prazo?"ag-prazo":"ag-tipo"}">${esc(pDia.selo)}</span>` : "")
-        : prazoMin && dataProx===prazoMin ? `<span class="ag-fatal">Prazo fatal</span>` : "",
+        : prazoMin && dataProx===prazoMin && !PZ_SO_TODO ? `<span class="ag-fatal">Prazo fatal</span>` : "",
       evFut && !(pDia && pDia.ev && pDia.ev.id===evFut.id) ? `<span class="ag-tipo" title="${esc(evFut.tipo)}${evFut.local?" — "+esc(evFut.local):""}">${esc(evFut.tipo.split(" ")[0])} ${fmtBarra(dataSP(evFut.data_hora)).slice(0,5)} ${horaSP(evFut.data_hora)}</span>` : "",
       pTrib && !(pDia && pDia.prazo && pDia.data===pTrib.d) ? `<span class="ag-prazo" title="prazo do tribunal">Prazo ${esc(pTrib.s)} ${pTrib.d.slice(8,10)}/${pTrib.d.slice(5,7)}</span>` : "",
       (s=>s ? `<span class="ag-tipo ag-susp" title="${esc(tituloSusp(s))}">⏸ ${esc(rotSusp(s))}</span>` : "")(ks.map(suspensaoDe).find(Boolean)),   // F417

@@ -1012,6 +1012,9 @@ def redirecionar_fundidos(mapa, marcados):
         return k
 
     n = 0
+    # F857 · o "Concluir em" da tarefa aberta do caso fundido é o prazo do destino (Paulo, 28.11.2026: o CRM repete o To Do)
+    mapa["prazos_fundidos"] = {destino(k["id"]): k.get("todo_prazo") for k in mapa.get("casos") or []
+                               if k.get("id") in para and not k.get("encerrado_em")}   # a marca do CRM já encerrou a casca; encerrado_em vazio = tarefa aberta
     for chave in ("andamentos", "eventos", "tarefas", "tarefas_docs", "pagamentos"):
         for linha in mapa.get(chave) or []:
             if linha.get("caso_id") in para:
@@ -2067,6 +2070,12 @@ def subir_rest(mapa):
     n_fus = redirecionar_fundidos(mapa, marcados)
     if n_fus:
         print(f"  anotações, eventos e tarefas de casos fundidos levados ao destino: {n_fus}")
+    for kid, pz in (mapa.get("prazos_fundidos") or {}).items():
+        try:
+            _rest(url, chave, "PATCH", f"/rest/v1/casos?id=eq.{kid}", {"prazo": pz, "todo_prazo": pz},
+                  prefer="return=minimal")
+        except Exception as e:                  # noqa: BLE001 — um caso não para a rodada
+            print(f"  aviso: prazo do To Do não levado ao caso de destino {kid} ({e})")
 
     # 💵 ABERTO -> RECEBIDO, NUNCA O CONTRÁRIO. O item ainda aberto no To Do não
     # manda status nem pago_em: a parcela que o CRM deu por recebida (botão
