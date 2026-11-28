@@ -130,6 +130,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       localStorage.setItem("crm_tema", "v10");
     }, [SUPA, sess]);
     await instalarBanco(ctx, { SUPA, SESSAO: sess, banco });
+    await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F854 · os avisos do PJe valem fora da transição
     const p = await ctx.newPage();
     p.on("pageerror", e => erros.push(`${quem}: ${e.message}`));
     p.on("dialog", d => d.accept());

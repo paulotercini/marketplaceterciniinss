@@ -1253,7 +1253,8 @@ function linhasDeDatas(cliId){
     const fe=faseEfetiva(x), tit=esc(tituloCaso(x));
     const rec=recorrerAte(x);
     // F236 · o prazo do tribunal já respondido (a peça protocolada anotada depois da ciência) vira registro (resp)
-    const tribs=(x.prazos_tribunal||[]).map(p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
+    const tribs=(PZ_SO_TODO ? [] : x.prazos_tribunal||[]).map(   // F854 · na transição, sem os avisos do PJe
+      p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
       .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)}));
     // o "Concluir em" do To Do com a data de um prazo que o CRM já conhece é ESSE prazo: uma linha só
     const igualA = !x.prazo ? "" : rec===x.prazo ? "rec" : x.exigencia_prazo===x.prazo ? "exig"

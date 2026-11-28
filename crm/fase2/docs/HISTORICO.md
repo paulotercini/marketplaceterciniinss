@@ -1294,3 +1294,6 @@ Escolhas do Paulo em 28.11 sobre os pendentes da F849. Enter na pesquisa abre a 
 
 ## F853 · Botão Agendar: data e horário e motivo em minúscula (28.11.2026, v14.54)
 Relato do Paulo em 28.11. A IA tratava o "Sim" do cliente à pergunta do pedido como ação "nada"; o prompt do agendamento manda pedir as vagas e oferecê-las. "Data e horário" recusava a vaga preenchida porque os campos repetiam o id dos campos do pré-caso (ag-data/ag-hora); passam a agia-data/agia-hora. O motivo entra na frase ao cliente com inicial minúscula ("para falar sobre a perícia"), sem "tratar de". Migração f853_agendar_motivo_minuscula.sql.
+
+## F854 · Prazo único: o "Concluir em" do To Do (v14.55, 28.11.2026)
+Ordem do Paulo: na transição o CRM tem um só prazo, o "Concluir em" do Microsoft To Do. Com `PZ_SO_TODO` ligado, os avisos do PJe (`casos.prazos_tribunal`) saem da agenda, do Meu Dia, das listas e da aba Prazos, e a data da linha da lista (`cartaoCliente`) passa a ser apenas `casos.prazo` com `prazoDoTodo`. Tarefas de anotação e datas anotadas só no CRM deixam de dar a data da linha. Os dados ficam guardados. Causa do problema: o aviso do PJe "findo" pintava datas de outubro em 25 clientes.
