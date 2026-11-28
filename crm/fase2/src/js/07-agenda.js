@@ -184,7 +184,7 @@ function avisoDas8(agora = agoraSP()){
   const hj = hoje();
   if(!ehDiaUtil(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj).length;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false);

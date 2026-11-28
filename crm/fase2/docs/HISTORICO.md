@@ -1312,3 +1312,6 @@ Ordem do Paulo: na transição o CRM tem um só prazo, o "Concluir em" do Micros
 ## F857 · Botão Agendar: recusa do horário escolhido oferece vagas (28.11.2026)
 
 Com dia e horário escolhidos, se o cliente não puder, a IA oferece as duas vagas mais próximas; agendado outro horário, agendar_marcado menciona o advogado.
+
+## F858 · Meu Dia: vencida é só o Concluir em do To Do (28.11.2026, v14.58)
+Decisão do Paulo (28.11.2026): o contador e a lista de vencidas do Meu Dia contam apenas o que vence no To Do (Concluir em do caso, tarefa e card); honorários, perícia a confirmar, mora, RPV, exigência e qualidade ficam nas listas próprias enquanto PZ_SO_TODO estiver ligado (`contaNoDia`, 06-agenda.js). Planejado não muda.
