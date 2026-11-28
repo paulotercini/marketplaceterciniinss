@@ -591,6 +591,11 @@ function resumoAgenda(txt, quem){
 // das funções do caso; aqui só se decide a quem cada item cobra. `donos` nulo = de todos.
 // A conta é feita uma vez por passada (a barra pede três números e a tela, a lista): cada pessoa é um filtro.
 let _agBase = null;
+// F858 · prazo único (decisão do Paulo, 28.11.2026): no Meu Dia, vencido é só o que vence no To Do
+// (o "Concluir em" do caso, a tarefa e o card); os alertas do CRM ficam nas listas próprias
+const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
+const vencidaDoTodo = i => !!(i.t || i.l || (i.k && !i.tc && i.data===i.k.prazo && (!i.selo || SELOS_TODO.includes(i.selo))));
+const contaNoDia = (i, hj) => i.data>=hj || !PZ_SO_TODO || vencidaDoTodo(i);
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
   return col ? _agBase.filter(i=>!i.donos || i.donos.includes(col)) : _agBase.slice();
@@ -856,6 +861,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
+  if(!planej) itens = itens.filter(i=>contaNoDia(i, hj));
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(itensAgenda(null));
   if(planej){   // F378 · os filtros da natureza; o número de cada um conta antes do filtro

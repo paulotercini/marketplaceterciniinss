@@ -7488,7 +7488,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.57</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.58</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -9873,7 +9873,7 @@ function etapaAgora(k){
 function quantosVencidos(){
   const hj = hoje();
   // F236 · da pessoa, não do escritório; 11.92 · DAD-06: com o Meu Dia sem o que vence, o menu também não conta as vencidas
-  if(temaV10()) return mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data<hj).length : 0;
+  if(temaV10()) return mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data<hj && contaNoDia(i, hj)).length : 0;
   const tfVenc = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em<hj);
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hj) || tfVenc(k)).length;
   const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj).length
@@ -15809,6 +15809,11 @@ function resumoAgenda(txt, quem){
 // das funções do caso; aqui só se decide a quem cada item cobra. `donos` nulo = de todos.
 // A conta é feita uma vez por passada (a barra pede três números e a tela, a lista): cada pessoa é um filtro.
 let _agBase = null;
+// F858 · prazo único (decisão do Paulo, 28.11.2026): no Meu Dia, vencido é só o que vence no To Do
+// (o "Concluir em" do caso, a tarefa e o card); os alertas do CRM ficam nas listas próprias
+const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
+const vencidaDoTodo = i => !!(i.t || i.l || (i.k && !i.tc && i.data===i.k.prazo && (!i.selo || SELOS_TODO.includes(i.selo))));
+const contaNoDia = (i, hj) => i.data>=hj || !PZ_SO_TODO || vencidaDoTodo(i);
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
   return col ? _agBase.filter(i=>!i.donos || i.donos.includes(col)) : _agBase.slice();
@@ -16074,6 +16079,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
+  if(!planej) itens = itens.filter(i=>contaNoDia(i, hj));
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(itensAgenda(null));
   if(planej){   // F378 · os filtros da natureza; o número de cada um conta antes do filtro
@@ -16613,7 +16619,7 @@ function avisoDas8(agora = agoraSP()){
   const hj = hoje();
   if(!ehDiaUtil(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj).length;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false);
