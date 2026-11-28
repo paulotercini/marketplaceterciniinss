@@ -1294,3 +1294,6 @@ Escolhas do Paulo em 28.11 sobre os pendentes da F849. Enter na pesquisa abre a 
 
 ## F853 · Botão Agendar: data e horário e motivo em minúscula (28.11.2026, v14.54)
 Relato do Paulo em 28.11. A IA tratava o "Sim" do cliente à pergunta do pedido como ação "nada"; o prompt do agendamento manda pedir as vagas e oferecê-las. "Data e horário" recusava a vaga preenchida porque os campos repetiam o id dos campos do pré-caso (ag-data/ag-hora); passam a agia-data/agia-hora. O motivo entra na frase ao cliente com inicial minúscula ("para falar sobre a perícia"), sem "tratar de". Migração f853_agendar_motivo_minuscula.sql.
+
+## F854 · Botão Agendar: novo pedido substitui o pedido em curso (28.11.2026, v14.55)
+Relato do Paulo em 28.11. O segundo pedido para o mesmo cliente era recusado ("já há um pedido de agendamento em curso"); agora substitui o anterior e a IA segue o novo motivo. Migração f854_agendar_substitui_pedido.sql.
