@@ -78,7 +78,7 @@ async function claude(p: string) {
     method: "POST",
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: MODELO, max_tokens: 4000, fallbacks: "default",
+      model: MODELO, max_tokens: 16000, fallbacks: "default",
       output_config: { format: { type: "json_schema", schema: ESQUEMA } },
       messages: [{ role: "user", content: [{ type: "text", text: p }] }],
     }),
@@ -86,6 +86,8 @@ async function claude(p: string) {
   if (!r.ok) throw new Error(`Claude: ${r.status} ${(await r.text()).slice(0, 300)}`);
   const d = await r.json();
   if (d.stop_reason === "refusal") throw new Error("o modelo recusou este pedido");
+  // JSON cortado no teto de tokens dava "Unexpected end of JSON input"
+  if (d.stop_reason === "max_tokens") throw new Error("a resposta da IA excedeu o limite; reduza o recorte ou tente de novo");
   return JSON.parse((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(""));
 }
 
