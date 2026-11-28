@@ -78,7 +78,7 @@ Aplicação, por analogia, pois a tese se restringe ao art. 11 da EC 20/98. Refo
 
 ### 1.7. RE 1.510.285/DF AgR
 
-Primeira Turma. Rel. Min. Nunes Marques.
+Segunda Turma. Rel. Min. Nunes Marques. j. 09/12/2024.
 
 Aplicação do redutor do art. 24, § 2º, da EC 103/2019 em hipótese de acumulação de pensão por morte e aposentadoria de regimes distintos quando o óbito ocorreu APÓS 13/11/2019.
 
@@ -158,9 +158,9 @@ Refutação. O fato gerador do redutor é o fato gerador do benefício novo. O r
 
 ### 4.3. Tese 3 do INSS. "RE 1.510.285 firmou tese vinculante"
 
-Refutação. O RE 1.510.285 é decisão monocrática confirmada em agravo regimental pela Primeira Turma. Não tem repercussão geral fixada especificamente sobre o ponto da aposentadoria pré-reforma.
+Refutação. O RE 1.510.285 é decisão monocrática confirmada em agravo interno pela Segunda Turma (j. 09/12/2024). Não tem repercussão geral fixada especificamente sobre o ponto da aposentadoria pré-reforma.
 
-A controvérsia está aberta e há divergência interna na Primeira Turma.
+A controvérsia segue sem tese de repercussão geral.
 
 A vinculação ocorreria apenas se o STF afetasse a matéria à sistemática da repercussão geral e fixasse tese (art. 1.030 do CPC).
 

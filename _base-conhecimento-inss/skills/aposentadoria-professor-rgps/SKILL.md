@@ -40,7 +40,7 @@ A Lei 15.326/2026 incluiu os professores da educação infantil entre os profiss
 - O art. 17 (pedágio de 50%) não tem versão do professor.
 
 ## 5. Acréscimo do art. 9º, §2º, da EC 20/98 (IN 128, art. 251, §1º)
-O professor, inclusive o universitário, que não implementou as condições da aposentadoria de professor até 16/12/1998 pode contar o magistério exercido até essa data com acréscimo de 17% (homem) ou 20% (mulher), se optar pela aposentadoria por tempo de contribuição, independentemente de idade e de período adicional, cumpridos 35 (H) ou 30 (M) anos de contribuição. O texto da EC 20 exige aposentadoria "exclusivamente, com tempo de efetivo exercício de atividade de magistério"; a IN não repete a exigência. Com a revogação do art. 9º pela EC 103, os requisitos devem estar completos até 13/11/2019.
+O professor, inclusive o universitário, que não implementou as condições da aposentadoria de professor até 16/12/1998 pode contar o magistério exercido até essa data com acréscimo de 17% (homem) ou 20% (mulher), se optar pela aposentadoria por tempo de contribuição, independentemente de idade e de período adicional, cumpridos 35 (H) ou 30 (M) anos de contribuição exclusivamente em funções de magistério. A EC 20 ("exclusivamente, com tempo de efetivo exercício de atividade de magistério") e a IN 128 exigem a exclusividade. Com a revogação do art. 9º pela EC 103, os requisitos devem estar completos até 13/11/2019.
 
 Exemplo: professora com 20 anos de magistério até 16/12/1998; acréscimo de 20% = 4 anos; 24 anos contados até 16/12/1998.
 

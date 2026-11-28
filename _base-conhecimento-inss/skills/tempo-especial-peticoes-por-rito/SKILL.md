@@ -25,8 +25,8 @@ A IN 128/2022 e os enunciados do CRPS orientam o INSS e o CRPS, mas não vincula
 - **Indeferimento administrativo.** Recurso ordinário ao CRPS, com fundamento normativo antes do jurisprudencial. Se já houver acórdão de Junta, `recursos-superiores-crps`.
 - **Ação judicial até 60 salários mínimos.** JEF. Acima, rito ordinário. Foro e prática local em `base-juizo-catanduva`.
 - **Ruído de 06/03/1997 a 18/11/2003.** Limite de 90 dB nas duas vias (Enunciado 13 do CRPS; Tema 694 do STJ). Teses em `base-especial-ruido`.
-- **PPP de ruído sem NEN ou sem técnica.** Na via judicial, a menção à NHO-01 ou à NR-15 gera presunção relativa de regularidade (TNU, PUIL 0001717-22.2019.4.03.6318/SP); sem NEN, o Tema 1083 do STJ admite o pico de ruído com perícia judicial que comprove a habitualidade e a permanência. O Tema 317 da TNU é adverso quando o PPP informa apenas "dosimetria". Na via administrativa, o CRPS tem aplicado a Nota 00792/2025/CONJUR-MPS/CGU/AGU, cujo conteúdo é [NÃO CONFIRMADO]. A diferença entre as vias orienta a escolha, à luz do Tema 1124 do STJ.
-- **Empregador recusa emitir ou retificar o PPP.** Notificação (`retificacao-ppp`) e, se necessário, ação trabalhista de obrigação de fazer (Tema 132 do TST, imprescritibilidade [NÃO CONFIRMADO]). Apresentado o PPP retificado ao INSS antes da ação, examinar os efeitos financeiros pelo Tema 1124 do STJ (`tema-1124-instrucao-administrativa`).
+- **PPP de ruído sem NEN ou sem técnica.** Na via judicial, a menção à NHO-01 ou à NR-15 gera presunção relativa de regularidade (TNU, PUIL 0001717-22.2019.4.03.6318/SP); sem NEN, o Tema 1083 do STJ admite o pico de ruído com perícia judicial que comprove a habitualidade e a permanência. O Tema 317 da TNU é adverso quando o PPP informa apenas "dosimetria". Na via administrativa, o CRPS aplica a Nota 00792/2025/CONJUR-MPS/CGU/AGU (Despacho 00301/2025, divulgada pelo Comunicado CRPS 99/2025), que aceita a NHO-01 com presunção de NEN, o NEN isolado, o NEN com a NHO-01 e a NR-15 apenas com NEN expresso (4ª CaJ, Acórdão 9955/2026). A diferença entre as vias orienta a escolha, à luz do Tema 1124 do STJ.
+- **Empregador recusa emitir ou retificar o PPP.** Notificação (`retificacao-ppp`) e, se necessário, ação trabalhista de obrigação de fazer (Tema 132 do TST, RR-219-62.2024.5.12.0050: pretensão declaratória, imprescritível, CLT, art. 11, § 1º). Apresentado o PPP retificado ao INSS antes da ação, examinar os efeitos financeiros pelo Tema 1124 do STJ (`tema-1124-instrucao-administrativa`).
 - **Frentista.** Benzeno com avaliação qualitativa e EPI irrelevante (TNU, PUIL 0136882-97.2017.4.02.5167/RJ, j. 24/02/2026; Tema 170 da TNU). O Tema 157 da TNU nega presunção legal pela função, e a prova da exposição é indispensável. Ver `base-especial-agentes-quimicos`.
 - **EPI controvertido.** Roteiro do Tema 1090 do STJ e do Tema 213 da TNU em `base-especial-epi` e `defesa-probatoria-especial`. No TRF3, o IRDR 15 do TRF4 entra como precedente persuasivo.
 - **Sentença sem perícia.** Cerceamento de defesa (`defesa-probatoria-especial`, seção 2; `base-cpc-nulidades-cerceamento`).
@@ -40,7 +40,6 @@ A IN 128/2022 e os enunciados do CRPS orientam o INSS e o CRPS, mas não vincula
 
 Retirados nesta revisão:
 - remissões a quatro arquivos de referência e a oito skills inexistentes;
-- o Comunicado CRPS 99/2025 (Não localizado);
 - a afirmação genérica sobre a posição de TRF2 e TRF6 quanto ao frentista;
 - o processo administrativo do CRPS citado sem conferência.
 

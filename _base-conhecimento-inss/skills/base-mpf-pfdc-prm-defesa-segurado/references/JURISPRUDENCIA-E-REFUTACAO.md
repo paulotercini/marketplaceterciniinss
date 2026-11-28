@@ -32,11 +32,11 @@ REsp 1.114.967. Ampliação da legitimidade do MP para tutela de direitos indivi
 
 ## 5. TRF3. Mora administrativa do INSS e MPF
 
-A jurisprudência do TRF3 acolhe a Notícia de Fato como elemento probatório de inércia administrativa em sede de MS.
+O TRF3 concede MS contra a mora do INSS com base nos prazos legais. Precedente que acolha a Notícia de Fato do MPF como prova da inércia: Não localizado.
 
-REM. NEC. CÍVEL 5000095-66.2018.4.03.6119.
+TRF3, 3ª Turma, ApelRemNec 5002980-84.2020.4.03.6183, Rel. Des. Fed. Nery Júnior (data de julgamento a conferir no TRF3). MS contra o Gerente-Executivo por demora no julgamento de recurso administrativo de B88; remessa e apelação do INSS desprovidas, com fundamento no art. 5º, LXXVIII, e art. 37 da CF, no art. 49 da Lei 9.784/99 e no art. 41-A, §5º, da Lei 8.213/91 (inteiro teor conferido em web.trf3.jus.br). O acórdão não trata de Superintendência Regional como autoridade coatora nem de astreintes.
 
-REM. NEC. CÍVEL nº 5002980-84.2020.4.03.6183. Reconhece a Superintendência Regional como polo passivo legitimado em MS por mora administrativa, e acolhe a documentação extrajudicial (incluindo provocação ao MPF) como prova da omissão.
+Corrente conferida. A 3ª Turma do TRF3 (2020) confirma a concessão da ordem contra a mora, na ApelRemNec 5002980-84.2020.4.03.6183 e nos precedentes nele transcritos (5003291-80.2019.4.03.6128 e 5000897-78.2019.4.03.6103). Julgados de 2025 e 2026 das demais Turmas da 2ª Seção estão pendentes de conferência no MCP trf3 (base indisponível em 28/11/2026).
 
 ## 6. LC 75/93. Poder de requisição
 

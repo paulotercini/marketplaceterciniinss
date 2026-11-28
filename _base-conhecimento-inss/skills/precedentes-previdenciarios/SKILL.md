@@ -37,7 +37,7 @@ Temas aplicáveis em conjunto: Tema 185/STJ (renda per capita não é a única p
 
 ### No processo administrativo (CRPS)
 
-Precedente judicial serve de fundamento do recurso administrativo, e o enunciado do CRPS vincula as Juntas e Câmaras (art. 124 do Regimento Interno do CRPS, conferível por `regimento_inss_crps`). O dispositivo da Portaria MPS que admite o precedente judicial como fundamento [NÃO CONFIRMADO] deve ser conferido antes de citado.
+O enunciado do Conselho Pleno vincula as Juntas e Câmaras (art. 124 do Regimento Interno do CRPS, aprovado pela Portaria MPS 125/2026). O art. 109 do mesmo Regimento disciplina o precedente judicial. O CRPS deve observar a decisão transitada em julgado do STF em controle concentrado e a súmula vinculante (§ 2º) e pode observar o tema de repercussão geral transitado em julgado, o repetitivo, o IAC e o IRDR do STJ transitados em julgado e não impugnados por recurso extraordinário, as súmulas do STF em matéria constitucional (§ 3º, II) e as súmulas do STJ em matéria infraconstitucional não impugnadas por recurso extraordinário nem suspensas pelo STF (§ 4º, III). A vedação de afastar ato normativo vigente alcança também as súmulas vinculantes ministeriais e os enunciados do Conselho Pleno (§ 1º). Tema da TNU e acórdão do TRF3 entram no recurso administrativo como reforço argumentativo, sem força vinculante. [Conferido por `regimento_inss_crps` em 28/11/2026]
 
 ## Remissões cruzadas frequentes
 
@@ -147,7 +147,7 @@ Precedentes STJ (leitura temporal, restritiva)
 
 ### Acumulação de benefícios e redutor do art. 24 da EC 103/2019
 - ADI 7051/STF (cálculo da pensão, art. 23) ↔ Tema 1300/STF (cálculo aposentadoria por invalidez, art. 26, § 2º, III) ↔ Tema 359/STF (teto sobre soma) ↔ Temas 377 e 384/STF (cada vínculo isolado em cargos acumuláveis) ↔ Tema 627/STF (cargos constitucionalmente acumuláveis fora da vedação do art. 11 da EC 20/98, uso por analogia) ↔ RE 1.510.285/DF AgR (redutor pós-óbito 13/11/2019)
-- **Controvérsia na Primeira Turma do STF [NÃO CONFIRMADO].** Aplicação do redutor do art. 24 sobre aposentadoria anterior à reforma quando a pensão é posterior à EC 103/2019. Conferir os acórdãos no MCP `superiores` antes de citar.
+- **Redutor quando apenas um dos benefícios é posterior à EC 103/2019.** Controvérsia na Primeira Turma do STF não localizada no MCP `superiores`. O art. 24, § 4º, afasta as restrições apenas quando o direito a ambos os benefícios foi adquirido antes de 13/11/2019. As Turmas Recursais de SP contrariam a tese de afastamento e aplicam o redutor sobre o benefício menos vantajoso quando o segundo benefício é concedido após a reforma, sem recálculo da cota da pensão anterior (13ª TR SP, RecInoCiv 5010564-94.2024.4.03.6303, j. 03/09/2026; 8ª TR SP, RecInoCiv 5006107-60.2023.4.03.6333, j. 29/06/2026). [Conferido no MCP trf3 em 28/11/2026]
 - Súmula 359/STF (lei vigente ao tempo da reunião dos requisitos), base do direito adquirido. Detalhamento em `base-acumulacao-beneficios-ec103-art24`
 
 ### Contribuinte individual atividade especial
@@ -168,7 +168,7 @@ Precedentes STJ (leitura temporal, restritiva)
 ## Modulação de efeitos
 
 - Tema STJ 1162: aplica-se às prisões ocorridas a partir de 27/11/2024, início do julgamento, sem devolução de valores pagos por decisões anteriores (tese conferida no MCP `superiores` em 28/11/2026).
-- Tema STJ 692: tese revista com desconto limitado a 30% do benefício ativo; modulação [NÃO CONFIRMADO], conferir no acórdão da Pet 12.482.
+- Tema STJ 692: tese reafirmada com acréscimo redacional na questão de ordem da Pet 12.482/DF (Primeira Seção, DJe 24/05/2022), com redação definitiva fixada nos EDcl na Pet 12.482/DF (Rel. Min. Afrânio Vilela, DJe 11/10/2024), com desconto limitado a 30% do benefício ativo e sem modulação de efeitos (REsp 2.233.621, Segunda Turma, j. 12/11/2025; AgInt no REsp 2.105.302, Primeira Turma, j. 31/03/2025). A irrepetibilidade apenas prevalece quando a tutela se apoiou em jurisprudência depois alterada com modulação expressa, como no Tema 503/STF (REsp 2.275.054, Segunda Turma, j. 09/09/2026). [Conferido no MCP `superiores` em 28/11/2026]
 - Tema STF 1209, Tema STF 1300 e Tema STF 1370: sem modulação de efeitos registrada no catálogo.
 
 ## Marcadores de situação

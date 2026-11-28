@@ -12,7 +12,7 @@ Cenário 2. Pensão por morte sem análise além de 60 dias, prazo do acordo hom
 
 Cenário 3. Exigência reiterada de documento já anexado ao processo administrativo. Prova: cópia integral do processo administrativo com as datas de juntada.
 
-Cenário 4. Suspensão por suspeita de fraude sem notificação e prazo de defesa (art. 69, §1º, da Lei 8.212/91). A Súmula 160 do extinto TFR veda a suspensão de plano por suspeita de fraude [NÃO CONFIRMADO na fonte oficial].
+Cenário 4. Suspensão por suspeita de fraude sem notificação e prazo de defesa (art. 69, §1º, da Lei 8.212/91). A Súmula 160 do extinto TFR veda a suspensão de plano por suspeita de fraude, sem apuração em processo administrativo; o TRF3 a aplicou (10ª Turma, ApCiv 5000223-74.2019.4.03.6144) [NÃO CONFIRMADO: data de julgamento e relator a conferir no MCP trf3].
 
 Cenário 5. Perícia com tratamento vexatório. Prova: relato escrito no mesmo dia, reclamação na Ouvidoria, testemunhas.
 

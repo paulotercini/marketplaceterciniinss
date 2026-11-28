@@ -13,7 +13,7 @@ Requisitos legais, regime pela data da prisão, regras da IN 128/2022 (arts. 381
 - Tema 896 STJ: antes da MP 871/2019, o desempregado preso tem renda zero, e não o último salário de contribuição.
 - Tema 357 TNU (PUIL 5000345-04.2021.4.04.7013/PR, j. 04/12/2024): o benefício de prisão anterior a 18/01/2019 permanece na progressão para o semiaberto, inclusive com monitoramento eletrônico.
 - Tema 310 TNU: depois da MP 871/2019, o divisor da média é o número de salários de contribuição existentes nos 12 meses.
-- AREsp 2.819.695/RS (STJ, 1ª Turma, j. 16/12/2025): divisor fixo de 12 [NÃO CONFIRMADO].
+- AREsp 2.819.695/RS (STJ, 1ª Turma, j. 16/12/2025): divisor fixo de 12, mesmo com competências sem salário de contribuição; o recurso do INSS não prosperou [conferir no SCON a redação do dispositivo]. Diverge do Tema 310 TNU e favorece o segurado.
 - Tema 89 STF: o parâmetro é a renda do segurado preso, não a dos dependentes.
 - Tema 1017 STF: a controvérsia sobre os critérios legais de aferição da renda é infraconstitucional.
 - Tema 1421 STJ (REsp 2.240.220/PR e 2.256.869/SP, j. 10/06/2026), adverso: o requerimento do filho menor de 16 anos feito após 180 dias da prisão, na vigência da MP 871/2019, não retroage ao recolhimento. Origem no IRDR 35 TRF4.
@@ -32,7 +32,7 @@ Requisitos legais, regime pela data da prisão, regras da IN 128/2022 (arts. 381
 - Requerimento administrativo prévio (Tema 350 STF; `tema-1124-instrucao-administrativa`).
 - Filho menor de 16 anos: protocolar em até 180 dias da prisão. A tese de que o prazo não corre contra o absolutamente incapaz (Código Civil, art. 198, I) é controvertida desde a Lei 13.846/2019, e o Juízo de Catanduva a rejeita (blocos em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`).
 - Cessação por progressão em prisão anterior a 18/01/2019: restabelecimento pelo Tema 357 TNU e pelo art. 383, §4º, da IN 128/2022; prescrição só das parcelas.
-- Regime semiaberto sem trabalho externo em prisão desde 18/01/2019: tese de equivalência material ao fechado, minoritária (TRF6, ApCiv 1012773-27.2023.4.06.9999 [NÃO CONFIRMADO]).
+- Regime semiaberto sem trabalho externo em prisão desde 18/01/2019: tese de equivalência material ao fechado, minoritária. A TNU aplica a lei da data da prisão e restringe o benefício ao regime fechado (Tema 357 TNU). Não foi localizado precedente regional favorável.
 - Vias: CRPS; JEF até 60 salários mínimos; rito ordinário acima disso. Mandado de segurança só na Vara Federal, nunca no JEF, para cessação ilegal ou omissão sem dilação probatória (`mandado-seguranca-previdenciario`, `ms-competencia-autoridade-coatora`).
 
 ## Checklist de triagem

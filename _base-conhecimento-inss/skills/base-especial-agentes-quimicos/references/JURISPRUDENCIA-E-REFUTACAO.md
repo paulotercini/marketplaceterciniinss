@@ -12,7 +12,7 @@ Teses literais no `base-precedentes-catalogo-vinculantes`. O TRF3 não foi confe
 - **Tema 1090 do STJ.** EPI descaracteriza "em princípio"; ônus do autor no item II; dúvida favorece o autor no item III. Os EDcl no REsp 2.116.343/RJ (10/09/2025) reconhecem os cancerígenos como hipótese excepcional.
 - **Tema 629 do STJ.** A falta de prova eficaz leva à extinção sem resolução do mérito (art. 267, IV, do CPC/73, atual art. 485, IV), com possibilidade de nova ação.
 - **PUIL 0136882-97.2017.4.02.5167/RJ** (TNU, Rel. Juiz Federal Neian Milhomem Cruz, disponibilizado em 24/02/2026). Frentista exposto a benzeno: agente cancerígeno, avaliação qualitativa, EPI irrelevante; acórdão anulado por divergência com o Tema 170 (Questão de Ordem 20).
-- **PUIL 5001032-41.2022.4.04.7014/PR** (TNU, Rel. Juiz Federal Neian Milhomem Cruz, j. 23/09/2025, não conhecido). Fenol: avaliação quantitativa apenas desde 03/12/1998 (MP 1.729/98); no período anterior, EPI irrelevante e aferição quantitativa dispensada.
+- **PUIL 5001032-41.2022.4.04.7014/PR** (TNU, Rel. Juiz Federal Neian Milhomem Cruz, j. 23/09/2025, não conhecido). Fenol. Tese de julgamento geral para agente químico: antes de 03/12/1998 (MP 1.729/98), aferição quantitativa dispensada e EPI irrelevante (Súmula 87 da TNU). Jurisprudência pacífica da TNU, com remissão ao PUIL 5031583-51.2019.4.04.7000 (tolueno, xileno, estireno).
 
 ## 2. Refutação
 

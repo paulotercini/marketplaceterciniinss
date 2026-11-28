@@ -8,7 +8,7 @@ Enunciado 71 FONAJEF. Na execução, a parte é instada a renunciar ao excedente
 
 Enunciado 91 FONAJEF. "Os Juizados Especiais Federais são incompetentes para julgar causas que demandem perícias complexas ou onerosas que não se enquadrem no conceito de exame técnico." Tese que o INSS invoca.
 
-Enunciado 225 do XVIII FONAJEF, sobre prova técnica simplificada [NÃO CONFIRMADO].
+Enunciado 225 do XVIII FONAJEF. "A prova técnica simplificada é legítima para análise de pedidos de benefícios previdenciários e assistenciais." Fonte: página da AJUFE, organizadora do FONAJEF. Base legal no CPC, art. 464, §§2º a 4º. A TNU admitiu dispensar a perícia no benefício assistencial, com pareceres técnicos e documentos e observado o contraditório, apenas como resposta emergencial e temporária à pandemia de covid-19 (Tema 288, PUIL 0504241-28.2019.4.05.8500, acórdão de 18/03/2022; embargos rejeitados em 23/06/2022). O precedente não autoriza dispensar a perícia fora dessa excepcionalidade.
 
 Enunciado 44 FONAJEF. Não cabe ação rescisória no JEF.
 

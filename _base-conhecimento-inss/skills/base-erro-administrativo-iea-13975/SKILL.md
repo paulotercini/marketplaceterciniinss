@@ -9,7 +9,7 @@ description: "Indicação de Erro Administrativo (IEA, código 13975) e autotute
 
 Acione SEMPRE que houver erro material, formal ou de mérito em processo administrativo do INSS que justifique autotutela, e o servidor responsável recusar abrir a tarefa interna 13975 ou se omitir além do prazo. Acione também em caso de conclusão sem perícia, indeferimento sem fundamentação, juntada indevida de documento de terceiro, exigência abusiva, ou qualquer ato viciado que reclame revisão de ofício.
 
-A IEA é instrumento interno de provocação da autotutela. O art. 26, §1º, da Portaria DIRBEN/INSS 1.309/2025 (norma vigente, alterada pela Portaria DIRBEN/INSS 1.318/2025) restringe a abertura da tarefa às chefias que enumera. A vedação textual de requerimento externo constava do art. 13, §9º, da Portaria 1.056/2022, na redação da Portaria 1.231/2024, ambas revogadas, e não foi reproduzida na Portaria 1.309/2025, cujo art. 26 vai apenas até o §8º. Daí a estratégia ser provocar nominalmente as autoridades legitimadas a abrir a tarefa.
+A IEA é instrumento interno de provocação da autotutela. O art. 26, §1º, da Portaria DIRBEN/INSS 1.309/2025 (norma vigente, alterada pela Portaria DIRBEN/INSS 1.318/2025) restringe a abertura da tarefa às chefias que enumera. A vedação de requerimento externo constava do art. 13, §9º, da Portaria 1.056/2022, na redação da Portaria 1.231/2024, ambas revogadas. O art. 41, I, da Portaria 1.309/2025 manteve a regra em outros termos: a IEA (código 13975) e os demais serviços de autotutela "não estão disponíveis para requerimento do cidadão"; o parágrafo único remete a discordância do segurado aos arts. 578 a 590 da IN 128/2022. Daí a estratégia ser provocar nominalmente as autoridades legitimadas a abrir a tarefa.
 
 ## 2. Marco normativo
 
@@ -25,9 +25,9 @@ Decreto 3.048/1999, art. 174. Idem, prazo de 45 dias.
 
 Lei 13.460/2017, arts. 5º, 6º, 9º a 16. Direitos básicos do usuário, manifestação em ouvidorias com decisão administrativa final em 30 dias prorrogáveis uma vez por igual período (art. 16). Prioridade legal para pessoas com deficiência (art. 5º, IV).
 
-Portaria DIRBEN/INSS nº 1.309, de 21/10/2025 (DOU 04/11/2025). Norma vigente. Revogou expressamente a Portaria 1.056/2022 e a Portaria 1.231/2024 (art. 44, III e V), passando a regular integralmente a Supervisão Técnica em Benefícios, a Indicação de Erro Administrativo e a Revisão de Ofício. O art. 26 concentra o núcleo do regime da IEA, com o rol exaustivo de chefias legitimadas no §1º e a vedação de requerimento externo no §9º. O art. 27 disciplina a decisão do SGBEN entre as espécies de Supervisão Técnica. Inclui novas espécies de Supervisão Técnica, como a de Benefícios por Incapacidade, código 19056.
+Portaria DIRBEN/INSS nº 1.309, de 21/10/2025 (DOU 04/11/2025). Norma vigente. Revogou expressamente a Portaria 1.056/2022 e a Portaria 1.231/2024 (art. 44, III e V), passando a regular integralmente a Supervisão Técnica em Benefícios, a Indicação de Erro Administrativo e a Revisão de Ofício. O art. 26 concentra o núcleo do regime da IEA, com o rol exaustivo de chefias legitimadas no §1º; o art. 41 exclui os serviços de autotutela do requerimento do cidadão. O art. 27 disciplina a decisão do SGBEN entre as espécies de Supervisão Técnica. Inclui novas espécies de Supervisão Técnica, como a de Benefícios por Incapacidade, código 19056.
 
-Portaria DIRBEN/INSS nº 1.318, de 19/12/2025. Alterou a Portaria 1.309/2025 sem, contudo, revogar seu núcleo de tratamento da IEA. Deve ser invocada em conjunto com a 1.309/2025 para retratar a redação atualmente vigente.
+Portaria DIRBEN/INSS nº 1.318, de 19/12/2025. Alterou os arts. 4º, 5º, 25, 26 (apenas o §4º, III), 27, 28, 33, 35, 37, 38 e 42 da Portaria 1.309/2025 e acrescentou o Anexo VII (Manual Supertec AI), para incluir benefícios em acordos internacionais. Não alterou o rol do art. 26, §1º. Deve ser invocada em conjunto com a 1.309/2025 para retratar a redação atualmente vigente.
 
 Portaria DIRBEN/INSS nº 1.056/2022. Revogada expressamente pelo art. 44, III, da Portaria 1.309/2025. Referência puramente histórica. Não invocar como norma vigente.
 
@@ -35,7 +35,7 @@ Portaria DIRBEN/INSS nº 1.231, de 15/10/2024 (DOU 06/11/2024). Revogada express
 
 ## 3. Rol exaustivo das chefias legitimadas
 
-O art. 26, §1º da Portaria DIRBEN/INSS 1.309/2025 (norma vigente, alterada pela Portaria 1.318/2025) firma, em rol exaustivo, quem pode (e portanto deve, sob pena de omissão funcional) abrir a tarefa "Indicação de Erro Administrativo" (Código 13975), encaminhando-a ao SGBEN da Gerência Executiva de vinculação do servidor responsável pela análise inicial. O dispositivo reproduz e sucede o antigo art. 13, §1º da Portaria 1.231/2024, expressamente revogada.
+O art. 26, §1º, da Portaria DIRBEN/INSS 1.309/2025 (redação original, não alterada pela Portaria 1.318/2025) firma, em rol exaustivo, quem pode (e portanto deve, sob pena de omissão funcional) abrir a tarefa "Indicação de Erro Administrativo" (Código 13975), encaminhando-a ao SGBEN da Gerência Executiva de vinculação do servidor responsável pela análise inicial. O dispositivo reproduz e sucede o antigo art. 13, §1º da Portaria 1.231/2024, expressamente revogada.
 
 I. Gerentes de Agência da Previdência Social, APS.
 
@@ -69,13 +69,13 @@ Supervisão Técnica SDPA (código 12921).
 
 Supervisão Técnica em Benefícios por Incapacidade (código 19056). Espécie introduzida pela Portaria 1.309/2025.
 
-Subtarefa Acompanhamento da Revisão de Ofício (código 13976). Regida atualmente pelo dispositivo equivalente ao antigo §9º do art. 16 da revogada Portaria 1.231/2024, hoje incorporado à Portaria DIRBEN/INSS 1.309/2025 (alterada pela Portaria 1.318/2025), aplicável quando há recusa injustificada ou impossibilidade do servidor responsável. O SGBEN comunica à chefia imediata do servidor supervisionado e à chefia da SARD, criando elemento processual relevante para responsabilização funcional.
+Subtarefa Acompanhamento da Revisão de Ofício (código 13976). Criada pelo supervisor (art. 29) e acompanhada pelo SEST-RD (art. 33 da Portaria 1.309/2025). Findos os prazos, o art. 33, §10, trata da impossibilidade do servidor responsável (inciso I, na redação da Portaria 1.318/2025) e da recusa injustificada (inciso II). Na recusa injustificada (art. 33, §10, II, e Anexo IV), o SEST-RD instrui processo SEI; a chefia imediata consigna em despacho as ações junto ao servidor e o SGREC bloqueia as caixas por 5 dias úteis (art. 33, §11, I e II); esgotados os prazos, os autos seguem ao SRD da Coben (art. 33, §13), o que gera registro útil para a responsabilização funcional. A notificação por e-mail institucional com cópia à chefia imediata (art. 33, §1º) ocorre apenas na atribuição inicial da ROI pelo SEST-RD.
 
 Solicitação de Correção de Erro Formal em Tarefa (código 9428). Aplicável quando o erro for meramente formal. Acionar simultaneamente fecha qualquer escapatória classificatória da Administração.
 
 ## 5. Prazos internos
 
-Prazo de 5 dias úteis para iniciar a revisão. Prazo de 5 dias úteis para concluí-la, após cumpridos os prazos legais (dispositivo equivalente na Portaria DIRBEN/INSS 1.309/2025, alterada pela Portaria 1.318/2025, sucessora do antigo art. 16, §2º da revogada Portaria 1.231/2024).
+Prazo de 5 dias úteis para iniciar a revisão. Prazo de 5 dias úteis para concluí-la, após cumpridos os prazos legais (art. 33, §2º, I e II, da Portaria DIRBEN/INSS 1.309/2025, sucessor do antigo art. 16, §2º, da revogada Portaria 1.231/2024).
 
 Prazo geral da Lei 9.784/1999, art. 49. 30 dias prorrogáveis uma única vez por igual período. Total máximo 60 dias.
 

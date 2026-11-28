@@ -17,7 +17,6 @@ Deduzir da renda familiar os gastos de saúde e de Centro-Dia que o SUS ou o SUA
 - Decreto 6.214/2007.
 - Portaria Conjunta MDS/INSS 34/2025, art. 8º, §§4º a 7º, e Anexo I, na redação da Portaria Conjunta MDS/INSS 45/2026 (DOU de 30/09/2026, edição 185, seção 1, p. 43).
 - A Portaria Conjunta 34/2025, art. 34, revogou as Portarias Conjuntas 3/2018 e 28/2024, entre outras. Citar apenas a Portaria 34/2025.
-- Portaria Conjunta DIRBEN/PFE/INSS 94/2024: correspondência com o comprometimento de renda Não localizado; o texto consultado trata de ações civis públicas. Não citar sem leitura da fonte.
 
 ## Regras da Portaria Conjunta 34/2025
 

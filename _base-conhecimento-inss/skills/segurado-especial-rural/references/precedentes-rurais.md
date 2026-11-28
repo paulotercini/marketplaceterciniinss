@@ -18,7 +18,7 @@ Complementa `precedentes-previdenciarios` e o catálogo `base-precedentes-catalo
 - Tema 219: conta o trabalho rural antes dos 12 anos, pelos mesmos meios de prova, com participação efetiva e indispensável; é vedada a negativa por fundamentação genérica (PUIL 5005824-38.2022.4.04.7111/RS, j. 18/11/2025).
 - Tema 327: documento do cônjuge ou companheiro qualificado como empregado rural é início de prova material para a segurada especial.
 - Tema 348: prorrogação do período de graça do segurado especial por inatividade involuntária (PEDILEF 0504229-18.2022.4.05.8400/RN).
-- PUIL 1001293-53.2020.4.01.3805/MG: a economia familiar inclui a produção para comercialização [NÃO CONFIRMADO; conferir no acervo da TNU].
+- PUIL 1001293-53.2020.4.01.3805/MG (Rel. Rodrigo Rigamonte Fonseca, D.E. 23/10/2025): o regime de economia familiar não se limita à subsistência nem a determinado tipo de cultura e pode incluir a produção para comercialização, sem empregados permanentes.
 
 ## CRPS
 
@@ -30,7 +30,10 @@ Complementa `precedentes-previdenciarios` e o catálogo `base-precedentes-catalo
 - ApCiv 5010839-54.2022.4.04.9999/SC: renda urbana de pequeno valor do cônjuge não descaracteriza a segurada.
 - ApCiv 5004512-59.2023.4.04.9999/SC (j. 10/09/2024, art. 942 do CPC): boia-fria; flexibilização da prova em nome da mulher.
 
+## STF
+
+- STF, ARE 1.500.973/RS [conferir no portal do STF antes de citar; fonte não oficial] (decisão monocrática da Presidência, 27/06/2024): negou seguimento ao recurso do INSS, sem exame de mérito (Súmula 279 STF), e manteve o acórdão do TRF4 segundo o qual, paga a indenização do tempo rural posterior a 31/10/1991, a aposentadoria é concedida pelas regras da DER, com efeitos financeiros desde a DER. Citar como acórdão do TRF4 mantido, não como tese do STF.
+
 ## Outros [NÃO CONFIRMADO]
 
-- STF, ARE 1.500.973/RS: indenização do tempo rural posterior a 10/1991 no cumprimento de sentença, com efeitos desde a DER.
 - CRPS, 1ª Composição Adjunta da 16ª JR, j. 22/11/2025: reconhecimento de trabalho rural a partir dos 8 anos com base no Enunciado 8.

@@ -1,6 +1,6 @@
 ---
 name: defesa-probatoria-especial
-description: "EPI na aposentadoria especial (Tema 1090/STJ, IRDR 15/TRF4, Tema 555/STF, Tema 213/TNU), cerceamento de defesa por julgamento antecipado, PGR/NR-1 como prova, Enunciados FONAJEF e tolueno pós-Tema 382/TNU. Use SEMPRE que mencionar EPI eficaz, neutralização EPI, Tema 1090, IRDR 15, Tema 555, Tema 213, hipóteses excepcionais EPI, standard probatório atenuado, ônus EPI, cancerígenos EPI, biológicos EPI, cerceamento de defesa, julgamento antecipado, PPP deficiente, indeferimento de perícia, perícia similaridade, empresa extinta, Súmula 198 TFR, Tema 1031, REsp 2.152.968, prova testemunhal especial, IEAN, PGR como prova, NR-1, Enunciado 91 FONAJEF, Enunciado 225 FONAJEF, prova técnica simplificada, art. 12 Lei 10.259, Tema 382, tolueno via cutânea, tolueno Anexo 13, ACGIH 20 ppm, NR-15 78 ppm, co-exposição LINACH, distinguishing Tema 382, PUIL 5012678. Acionar com auditoria-ppp e peticao-previdenciaria. NÃO use para EPI fora de aposentadoria especial."
+description: "EPI na aposentadoria especial (Tema 1090/STJ, IRDR 15/TRF4, Tema 555/STF, Tema 213/TNU), cerceamento de defesa por julgamento antecipado, PGR/NR-1 como prova, Enunciados FONAJEF e tolueno pós-Tema 382/TNU. Use SEMPRE que mencionar EPI eficaz, neutralização EPI, Tema 1090, IRDR 15, Tema 555, Tema 213, hipóteses excepcionais EPI, standard probatório atenuado, ônus EPI, cancerígenos EPI, biológicos EPI, cerceamento de defesa, julgamento antecipado, PPP deficiente, indeferimento de perícia, perícia similaridade, empresa extinta, Súmula 198 TFR, Tema 1031, prova testemunhal especial, IEAN, PGR como prova, NR-1, Enunciado 91 FONAJEF, Enunciado 225 FONAJEF, prova técnica simplificada, art. 12 Lei 10.259, Tema 382, tolueno via cutânea, tolueno Anexo 13, ACGIH 20 ppm, NR-15 78 ppm, co-exposição LINACH, distinguishing Tema 382, PUIL 5012678. Acionar com auditoria-ppp e peticao-previdenciaria. NÃO use para EPI fora de aposentadoria especial."
 ---
 
 # Defesa probatória na aposentadoria especial
@@ -13,7 +13,7 @@ Três frentes: impugnação do EPI, produção de prova quando o PPP falha e uso
 - **Tema 555 do STF** (ARE 664.335). Item I: se o EPI for "realmente capaz de neutralizar a nocividade", não há aposentadoria especial. Item II: no ruído acima do limite, a declaração de EPI eficaz no PPP não descaracteriza o tempo especial. O acórdão registra que, havendo divergência ou dúvida sobre a real eficácia do EPI, a premissa é o reconhecimento do direito.
 - **Tema 1090 do STJ** (REsp 2.080.584/PR, 2.082.072/RS e 2.116.343/RJ, j. 09/04/2025). Item I: o EPI do PPP descaracteriza "em princípio" o tempo especial, ressalvadas hipóteses excepcionais não enumeradas. Item II: cabe ao autor provar a ineficácia por um de cinco fundamentos (inadequação ao risco, certificado inexistente ou irregular, descumprimento de manutenção, substituição e higienização, falta de orientação e treinamento, outro motivo). Item III: divergência ou dúvida favorecem o autor. Os EDcl no REsp 2.116.343/RJ incluem os cancerígenos entre as hipóteses excepcionais; os EDcl no REsp 2.080.584/PR registram que a lista ficou aberta. Modulação afastada. Tese literal e roteiro em `base-especial-epi/references/TEMA-1090-STJ-TESE-LITERAL-E-ROTEIRO.md`.
 - **Tema 213 da TNU.** A impugnação do EPI exige alegação específica e motivada na causa de pedir, por um dos mesmos cinco fundamentos; com impugnação fundamentada e dúvida razoável, o período é especial. Impugnação genérica é rejeitada.
-- **IRDR 15 do TRF4.** Vinculante apenas na 4ª Região; fora dela, persuasivo. A lista de situações em que o EPI é irrelevante (trabalho antes de 03/12/1998, categoria profissional, ruído, cancerígenos, biológicos, periculosidade) consta do voto condutor, conforme a versão anterior desta skill [NÃO CONFIRMADO o texto literal].
+- **IRDR 15 do TRF4** (IRDR 5054341-77.2016.4.04.0000, 3ª Seção, Rel. p/ acórdão Jorge Antonio Maurique, j. 22/11/2017). Tese: "a mera juntada do PPP referindo a eficácia do EPI não elide o direito do interessado em produzir prova em sentido contrário". Vinculante apenas na 4ª Região; fora dela, persuasivo. O voto condutor dispensa a prova da ineficácia, conferido no inteiro teor, em: (a) períodos anteriores a 03/12/1998; (b) categoria profissional; (c) ruído (Tema 555); (d) agentes biológicos; (e) cancerígenos (amianto, benzeno); (f) periculosidade (eletricidade, vigilante). O item III do Tema 1090 do STJ confirma a mesma premissa da dúvida favorável ao segurado.
 
 **Onde o EPI não se discute.**
 - Período anterior a 03/12/1998: a IN 128/2022, art. 291, considera o EPI apenas nas demonstrações ambientais emitidas a partir dessa data.
@@ -32,7 +32,7 @@ Três frentes: impugnação do EPI, produção de prova quando o PPP falha e uso
 
 PPP deficiente (sem agente nomeado, sem intensidade, sem técnica, sem responsável técnico) leva à produção de prova, e não à improcedência. Fundamentos: arts. 369 e 370 do CPC; Súmula 198 do TFR (perícia judicial supre a falta de previsão regulamentar); perícia por similaridade em empresa extinta. Indeferida a prova e julgado o pedido pela insuficiência do PPP, arguir o cerceamento de defesa no recurso, com impugnação específica do fundamento da sentença (`base-cpc-nulidades-cerceamento`). Requerer a prova no momento próprio, demonstrando por que o PPP não basta (`especificacao-provas`); a questão não suscitada preclui.
 
-Precedentes citados na versão anterior e não conferidos: REsp 2.152.968/RS (Min. Regina Helena Costa, j. 13/08/2024) e TRF4, AC 5001814-57.2022.4.04.7108 (5ª Turma, j. 17/03/2026) [NÃO CONFIRMADO ambos].
+Precedente persuasivo conferido no MCP iurisprudencia: TRF4, AC 5001814-57.2022.4.04.7108, 5ª Turma, Rel. Vânia Hack de Almeida, j. 17/03/2026, que acolheu o cerceamento de defesa e reabriu a instrução. No JEF, a TNU não conhece de PUIL sobre cerceamento por indeferimento de perícia, por ser matéria processual (Súmula 43 da TNU; PUIL 5013045-44.2023.4.04.7206, j. 14/08/2026), de modo que a nulidade deve ser arguida na Turma Recursal.
 
 Indícios que justificam a perícia:
 - adicional de insalubridade ou periculosidade no holerite;
@@ -43,7 +43,7 @@ Indícios que justificam a perícia:
 - PPP sem técnica, com agente genérico ou sem NEN;
 - empresa extinta.
 
-No JEF, a perícia técnica simplificada tem amparo no art. 12 da Lei 10.259/2001; o Enunciado 225 do FONAJEF é citado com [NÃO CONFIRMADO]. O Enunciado 91 do FONAJEF pode ser invocado pelo INSS para afastar perícia complexa no JEF.
+No JEF, a perícia técnica simplificada tem amparo no art. 12 da Lei 10.259/2001, no art. 464, §§ 2º a 4º, do CPC e no Enunciado 225 do XVIII FONAJEF, conferido no portal da AJUFE: "A prova técnica simplificada é legítima para análise de pedidos de benefícios previdenciários e assistenciais." O Enunciado 91 do FONAJEF pode ser invocado pelo INSS para afastar perícia complexa no JEF.
 
 ## 3. PGR e NR-1 como prova
 

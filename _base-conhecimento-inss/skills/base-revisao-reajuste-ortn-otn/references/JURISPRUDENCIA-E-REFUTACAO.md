@@ -6,9 +6,10 @@
 - Súmula 260 do ex-TFR: texto literal no SKILL.md.
 - Decreto-Lei 2.335/1987 (Plano Bresser); Lei 7.730/1989 (Plano Verão); Lei 7.604/1987 (piso de 95% do salário mínimo e atualização de 11/1979 a 05/1984).
 - Tema 313 STF: decadência de 10 anos, contada de 01/08/1997 para benefícios anteriores à MP 1.523/97.
-- Tema 1057 STJ: legitimidade do pensionista.
+- Tema 1057 STJ: legitimidade do pensionista, salvo se decaído o direito do instituidor (tese III).
 - Súmula 85 STJ: prescrição das parcelas.
-- Súmula do TRF3 sobre a correção dos 24 salários anteriores aos 12 últimos pela Lei 6.423/77 [NÃO CONFIRMADO: localizar número e texto antes de citar].
+- Súmula 7 do TRF3: "Para a apuração da renda mensal inicial dos benefícios previdenciários concedidos antes da Constituição Federal de 1988, a correção dos 24 (vinte e quatro) salários-de-contribuição, anteriores aos últimos 12 (doze), deve ser feita em conformidade com o que prevê o artigo 1º da Lei 6.423/77."
+- Súmula 25 do TRF3: reajuste dos benefícios concedidos até a CF/88 pelo critério da primeira parte da Súmula 260 do TFR até 04/04/1989.
 
 ## 2. Refutação
 

@@ -33,7 +33,7 @@ Cumprimento de acórdão do CRPS. O TRF3 reconheceu a legitimidade do Gerente Ex
 
 ## 2. Competência territorial
 
-O art. 109, §2º, da CF permite aforar causa contra a União no domicílio do autor, no local do ato ou fato, onde está a coisa ou no Distrito Federal. O Tema 374/STF (RE 627.709/DF, j. 20/08/2014) estendeu a regra às ações contra autarquias federais. A tese não menciona MS, mas o STJ admite o foro do domicílio do impetrante em MS contra autoridade federal (por exemplo, CC 177.666, conferir inteiro teor antes de citar) e o Órgão Especial do TRF3 também (CC 5015986-83.2020.4.03.0000, Rel. Des. Fed. André Nabarrete).
+O art. 109, §2º, da CF permite aforar causa contra a União no domicílio do autor, no local do ato ou fato, onde está a coisa ou no Distrito Federal. O Tema 374/STF (RE 627.709/DF, j. 20/08/2014) estendeu a regra às ações contra autarquias federais. A tese não menciona MS, mas o STJ admite o foro do domicílio do impetrante em MS contra autoridade federal (CC 177.666, decisão monocrática, Rel. Min. Mauro Campbell Marques, DJe 17/03/2021, segundo a qual o art. 109, §2º, da CF aplica-se às ações mandamentais; conferido apenas em reprodução não oficial, conferir no STJ antes de citar) e o Órgão Especial do TRF3 também (CC 5015986-83.2020.4.03.0000, Rel. Des. Fed. André Nabarrete).
 
 Opções do segurado. Subseção do seu domicílio (preferencial); sede funcional da autoridade; capital do Estado (Súmula 689 STF, segundo a qual o segurado pode ajuizar ação "perante o juízo federal do seu domicílio ou nas varas federais da Capital do Estado-Membro"); Distrito Federal.
 

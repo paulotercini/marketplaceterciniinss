@@ -7,7 +7,7 @@ A Súmula condiciona o BPC à análise do dever alimentar do Código Civil. Linh
 1. A LOAS define família pelo rol fechado do art. 20, §1º, com o requisito de viver sob o mesmo teto. Parente fora desse rol ou que não coabita não integra o cálculo da renda.
 2. A LOAS não condiciona o benefício à prévia cobrança de alimentos (art. 20, caput e §3º).
 3. O art. 203, V, da CF fala em família, não em obrigação alimentar de parentes não coabitantes.
-4. Jurisprudência da TNU sobre a subsidiariedade do BPC [NÃO CONFIRMADO; localizar o PEDILEF antes de citar].
+4. A corrente da TNU é contrária: o BPC pode ser indeferido se demonstrado que os devedores legais podem prestar alimentos civis sem prejuízo da própria manutenção (PEDILEF 0517397-48.2012.4.05.8300, j. 23/02/2017, reafirmado no PUIL 1003267-61.2020.4.01.3600, publicado em 27/06/2022). A distinção útil é a do PUIL 5027836-02.2024.4.04.7200 (j. 27/10/2026): renda de parente fora do rol do art. 20, §1º, da LOAS não entra no cálculo da renda per capita, embora o auxílio por ele prestado possa ser considerado na aferição da miserabilidade.
 
 O art. 40 da Lei 13.146/2015 repete a fórmula da LOAS ("nem de tê-la provida por sua família") e não dispensa, por si, a análise. Não usá-lo como fundamento autônomo.
 

@@ -160,7 +160,7 @@ Quadro completo em `references/ATUALIZACAO-STATUS-2026-06.md`.
 - **STF julgados recentes.** Tema 1209 (adverso, vigilante), Tema 1300 (adverso, cálculo da aposentadoria por incapacidade), Tema 1370 (pró-segurada, violência doméstica), Tema 616 e Tema 1196 (adversos).
 - **STF com mérito pendente.** Temas 1271, 1298, 1353 e 1421.
 - **STF cancelado.** Tema 1066 (22/02/2021); vale o acordo homologado no RE 1.171.152.
-- **TNU.** Tema 4 superado pelo Tema 277. Tema 30 cancelado (Tema 692/STJ). Tema 66 cancelado (Tema 355). Tema 130 cancelado no julgamento do Tema 375. Tema 338 afetado e pendente. Tema 58 superado (Tema 694/STJ e Tema 174/TNU). Tema 385 julgado em 24/06/2026, embargos desprovidos em 24/11/2026.
+- **TNU.** Tema 4 superado pelo Tema 277. Tema 30 cancelado (Tema 692/STJ). Tema 66 cancelado (Tema 355). Tema 130 cancelado no julgamento do Tema 375. Tema 338 afetado e pendente. Tema 58 superado (Tema 694/STJ e Tema 174/TNU). Tema 102 consta como julgado no CJF, sem revisão formal, mas a TNU declara sua superação pelo Tema 1124/STJ, conforme PUILs de 2026. Tema 385 julgado em 24/06/2026, embargos desprovidos em 24/11/2026.
 - **Súmula 86/TNU** cancelada em 26/08/2021 (DOU de 01/09/2021, PEDILEF 0521830-35.2020.4.05.8100).
 
 ## Jurisprudência regional persuasiva (não vinculante)

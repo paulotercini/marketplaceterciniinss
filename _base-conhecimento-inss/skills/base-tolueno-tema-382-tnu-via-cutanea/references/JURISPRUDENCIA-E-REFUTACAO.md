@@ -5,7 +5,7 @@
 - **Tema 382 da TNU** (PEDILEF 5012678-57.2022.4.04.7108/RS, j. 15/04/2026). Tese adversa transcrita na SKILL.md, seção 1.
 - **Tema 170 da TNU.** Agentes cancerígenos do Grupo 1 da LINACH: avaliação qualitativa; base do pedido pelo benzeno.
 - **Tema 298 da TNU.** Após o Decreto 2.172/97, a indicação genérica de "hidrocarbonetos" não basta; exige-se o agente específico.
-- **PUIL 5001032-41.2022.4.04.7014/PR** (TNU, Rel. Neian Milhomem Cruz, j. 23/09/2025, não conhecido). Fenol: aferição quantitativa exigida apenas desde 03/12/1998.
+- **PUIL 5001032-41.2022.4.04.7014/PR** (TNU, Rel. Neian Milhomem Cruz, j. 23/09/2025, não conhecido). Tese de julgamento: antes de 03/12/1998, não se exige avaliação quantitativa de agente químico nem se considera o EPI. Cita o PUIL 5031583-51.2019.4.04.7000 (tolueno, xileno e estireno, análise quantitativa apenas desde 03/12/1998).
 - **Tema 213 da TNU e Tema 1090 do STJ.** Impugnação específica do EPI e dúvida favorável ao segurado; ver `base-especial-epi`.
 - **Tema 555 do STF.** A exceção do item II é do ruído; para o tolueno, a ineficácia do EPI se prova no caso.
 - **Súmula 198 do TFR.** Perícia judicial supre a falta de previsão regulamentar.

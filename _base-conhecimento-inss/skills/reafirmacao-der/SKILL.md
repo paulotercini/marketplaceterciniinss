@@ -104,7 +104,7 @@ Confirmado por pelo menos 7 julgados da TNU em 2025 (ver references/precedentes-
 
 ### CENÁRIO B. Implementação entre o fim do PA e o ajuizamento
 - **DIB**, data de implementação dos requisitos (posição majoritária TNU/TRF4). ALERTA, a 1ª Turma do STJ (AgInt no REsp 2.018.250/RS) fixou efeitos a partir da citação nessa hipótese.
-- **Efeitos financeiros**, controversos. TRF4 fixou a partir da propositura da demanda. TNU admite desde a implementação.
+- **Efeitos financeiros**, controversos. A corrente do TRF3 em 2026 contraria a retroação à implementação e os fixa na citação (7ª Turma, ApCiv 5002524-14.2020.4.03.6126, j. 29/06/2026; 9ª Turma, ApCiv 6213221-51.2019.4.03.9999, j. 15/06/2026). Sustentar a retroação à implementação com base na TNU.
 - **Juros de mora**, a partir da citação (TNU, Processo 0003337-85.2017.4.03.6303, Rel. Giovani Bigolin, 25/06/2025).
 - **Honorários**, devidos sobre parcelas vencidas até sentença/acórdão.
 - **Status.** EM CONSOLIDAÇÃO. Risco de divergência STJ.

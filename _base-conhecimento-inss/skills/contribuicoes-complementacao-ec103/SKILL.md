@@ -37,7 +37,7 @@ O art. 195, §14, da CF fala apenas em tempo de contribuição. O Decreto 10.410
 
 - Decreto 3.048/99, art. 216, §15: facultado ao contribuinte individual e ao facultativo cujo salário-de-contribuição seja igual a um salário mínimo. Acima do mínimo, o recolhimento é mensal.
 - Trimestres civis com vencimento no dia 15 do mês seguinte ao trimestre (abril, julho, outubro e janeiro), prorrogado para o dia útil seguinte sem expediente bancário. A inscrição no segundo ou terceiro mês não altera o vencimento (§17). Na GPS, a competência é o último mês do trimestre.
-- Códigos: contribuinte individual 20% 1104 e 11% 1180; facultativo 20% 1457, 11% 1490 e baixa renda 5% 1937; segurado especial facultativo 1554 [NÃO CONFIRMADO: conferir a tabela de códigos da Receita].
+- Códigos GPS (mensal/trimestral): contribuinte individual 20% 1007/1104 e 11% 1163/1180; facultativo 20% 1406/1457, 11% 1473/1490 e baixa renda 5% 1929/1937; segurado especial facultativo 20% 1503/1554 (tabela de códigos do INSS e da Receita Federal, gov.br). Complemento da EC 103 do empregado e do prestador a empresa: DARF 1872.
 - Carência: conta a partir do mês de inscrição, desde que a primeira contribuição seja paga no prazo (Decreto 3.048/99, art. 28, §3º).
 - Risco: um atraso afeta três competências. O facultativo tem período de graça de 6 meses (Lei 8.213/91, art. 15, VI).
 

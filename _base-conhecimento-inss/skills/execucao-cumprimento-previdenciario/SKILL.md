@@ -19,7 +19,7 @@ O art. 356, §§ 2º e 3º, do CPC trata do julgamento antecipado parcial do mé
 
 ### 1.2. IRDR 18 do TRF4
 
-O IRDR 18 (proc. 5048697-22.2017.4.04.0000/RS e 5044361-72.2017.4.04.0000), julgado pela Corte Especial do TRF4 em 24/10/2019, vincula a 4ª Região e é persuasivo no TRF3. Conferir a tese no portal do TRF4 antes de citar.
+O IRDR 18 (proc. 5048697-22.2017.4.04.0000/RS e 5044361-72.2017.4.04.0000), julgado pela Corte Especial do TRF4 em 24/10/2019 (Rel. p/ acórdão Des. Paulo Afonso Brum Vaz; embargos de declaração rejeitados em 28/05/2020), vincula a 4ª Região e é persuasivo no TRF3. Tese conferida no portal do TRF4 em 28/11/2026.
 
 **Tese firmada.** É legalmente admitido o imediato cumprimento definitivo de parcela transitada em julgado, tanto na hipótese de julgamento antecipado parcial do mérito (§§ 2º e 3º do art. 356 do CPC), como de recurso parcial da Fazenda Pública, e o prosseguimento, com expedição de RPV ou precatório, na hipótese de impugnação parcial no cumprimento de sentença que reconheça a exigibilidade de quantia certa (art. 523 e §§ 3º e 4º do art. 535 do CPC), respeitada a remessa oficial, nas hipóteses em que necessária, nas ações em que é condenada a Fazenda Pública na Justiça Federal, nos Juizados Especiais Federais e na competência federal delegada.
 

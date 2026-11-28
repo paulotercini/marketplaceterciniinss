@@ -47,7 +47,7 @@ Tese: "O segurado especial tem direito à prorrogação do período de graça po
 
 ## Indenização após 31/10/1991
 
-Para tempo de contribuição fora dos benefícios do art. 39, I, o período rural posterior a 31/10/1991 exige indenização (Lei 8.212/91, art. 45-A; Lei 8.213/91, art. 96, IV). Procedimento em `indenizacao-contribuicoes-atraso`. A tese de efeitos financeiros desde a DER quando a indenização é paga no cumprimento de sentença se apoia no ARE 1.500.973/RS [NÃO CONFIRMADO].
+Para tempo de contribuição fora dos benefícios do art. 39, I, o período rural posterior a 31/10/1991 exige indenização (Lei 8.212/91, art. 45-A; Lei 8.213/91, art. 96, IV). Procedimento em `indenizacao-contribuicoes-atraso`. A tese de efeitos financeiros desde a DER quando a indenização é paga depois do requerimento se apoia em acórdão do TRF4 mantido pelo STF no ARE 1.500.973/RS (decisão monocrática, 27/06/2024, sem exame de mérito) [conferir no portal do STF antes de citar; fonte não oficial].
 
 ## Empregado rural e tempo especial (Enunciado 15 CRPS)
 
@@ -55,7 +55,7 @@ Até 24/07/1991, o empregado rural vinculado à Previdência Urbana, isto é, em
 
 ## Contribuição facultativa do segurado especial
 
-A contribuição facultativa (Lei 8.212/91, art. 25, §1º) usa os códigos GPS 1503 (mensal) ou 1554 (trimestral) [NÃO CONFIRMADO na tabela de códigos vigente]. O recolhimento no código 1163 registra o segurado como contribuinte individual e gera risco na aposentadoria rural. A correção segue `contribuicoes-complementacao-ec103` (RAC pela Portaria 990/2022, art. 24, §1º, e complementação até 20%). A contribuição facultativa não altera o enquadramento como segurado especial.
+A contribuição facultativa (Lei 8.212/91, art. 25, §1º) usa os códigos GPS 1503 (mensal) ou 1554 (trimestral), alíquota de 20% (tabela de códigos do INSS e da Receita Federal, gov.br). O recolhimento no código 1163 registra o segurado como contribuinte individual e gera risco na aposentadoria rural. A correção segue `contribuicoes-complementacao-ec103` (RAC pela Portaria 990/2022, art. 24, §1º, e complementação até 20%). A contribuição facultativa não altera o enquadramento como segurado especial.
 
 ## Coisa julgada (Tema 629 STJ)
 

@@ -81,7 +81,7 @@ A avaliação biopsicossocial não se confunde com a análise da miserabilidade.
 
 ## Rol taxativo do grupo familiar
 
-PEDILEF 5001885-13.2023.4.04.7209/SC (TNU, 10/12/2025, unânime): o rol do art. 20, §1º, da LOAS é taxativo, e a renda de parente fora do rol não entra no cálculo per capita, podendo apenas ser ponderada na análise global. PEDILEF 0003636-52.2018.4.01.3306/BA (TNU, 23/09/2025) no mesmo sentido. Um terceiro PEDILEF (TNU, 19/06/2020) consta com numeração inconsistente (0000020-09.3808.7.01.3419/DF) e deve ser conferido na fonte antes de qualquer citação: [NÃO CONFIRMADO]. Catálogo em `base-precedentes-catalogo-vinculantes/references/CATALOGO-PEDILEFS-PARADIGMATICOS-TNU.md`.
+PEDILEF 5001885-13.2023.4.04.7209/SC (TNU, 10/12/2025, unânime): o rol do art. 20, §1º, da LOAS é taxativo, e a renda de parente fora do rol não entra no cálculo per capita, podendo apenas ser ponderada na análise global. PEDILEF 0003636-52.2018.4.01.3306/BA (TNU, 23/09/2025) no mesmo sentido. Catálogo em `base-precedentes-catalogo-vinculantes/references/CATALOGO-PEDILEFS-PARADIGMATICOS-TNU.md`.
 
 ## Cenários
 

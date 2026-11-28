@@ -66,7 +66,7 @@ Corec/SRSE-I. corec.srse1@inss.gov.br (provável, validar via LAI).
 
 A Superintendente é, na cadeia regimental, autoridade hierarquicamente superior aos Gerentes-Executivos da região e às Coordenações COBEN/COREC. É portanto autoridade coatora natural em mandado de segurança contra omissão estrutural.
 
-O TRF3, em precedentes recentes (REM. NEC. CÍVEL 5000095-66.2018.4.03.6119; REM. NEC. CÍVEL nº 5002980-84.2020.4.03.6183, Rel. Des. Fed. Nery Júnior), reconhece a Superintendência Regional como polo passivo legitimado em MS por mora administrativa.
+Precedente do TRF3 que reconheça a Superintendência Regional como autoridade coatora em MS por mora: Não localizado. O TRF3 concede a ordem contra o Gerente-Executivo (ApelRemNec 5002980-84.2020.4.03.6183, 3ª Turma, Rel. Des. Fed. Nery Júnior). Confira no MCP trf3 antes de incluir a Superintendência no polo passivo.
 
 ### 1.4. Nível local. Caso modelo. GEX Araraquara (cód. 21.022)
 
@@ -232,7 +232,7 @@ Decreto Legislativo 186/2008 e Decreto 6.949/2009.
 
 Arts. 4º e 5º da LC 142/2013.
 
-Art. 13, §1º, da Portaria DIRBEN/INSS nº 1.231/2024 (que alterou a Portaria DIRBEN/INSS nº 1.056/2022) e art. 26, §1º, da Portaria DIRBEN/INSS nº 1.309/2025, que legitimam expressamente os notificados a abrir a tarefa 13975.
+Art. 13, §1º, da Portaria DIRBEN/INSS nº 1.231/2024 (revogada pelo art. 44, V, da Portaria 1.309/2025; apenas para atos anteriores a 04/11/2025) e art. 26, §1º, da Portaria DIRBEN/INSS nº 1.309/2025, que legitimam expressamente os notificados a abrir a tarefa 13975.
 
 ### 3.6. DOS PEDIDOS
 
@@ -334,7 +334,7 @@ Portaria DIRBEN/INSS nº 1.231/2024 (alterou).
 
 Portaria DIRBEN/INSS nº 1.309/2025 (revogou as anteriores em 04/11/2025).
 
-Portaria DIRBEN/INSS nº 1.318/2025 (alterou a 1.309/2025).
+Portaria DIRBEN/INSS nº 1.318, de 19/12/2025 (alterou a 1.309/2025 sem mudar o art. 26, §1º).
 
 Portaria PRES/INSS nº 1.165/2015 (PFE-INSS Regional).
 

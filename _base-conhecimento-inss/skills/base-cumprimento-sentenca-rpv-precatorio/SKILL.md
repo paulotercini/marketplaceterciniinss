@@ -37,7 +37,7 @@ Quarto, honorários de sucumbência formam crédito autônomo do advogado e pode
 
 ## Benefício administrativo mais vantajoso (Tema 1018 STJ)
 
-O segurado pode manter o benefício administrativo mais vantajoso concedido no curso da ação e executar as parcelas do benefício judicial até a implantação daquele. Registro na base de que a 1ª Turma do STJ aplicou o tema também à concessão por reafirmação da DER (AgInt no REsp 2.269.424/RS, DJEN 25/11/2026) [NÃO CONFIRMADO]; conferir no portal do STJ antes de citar.
+O segurado pode manter o benefício administrativo mais vantajoso concedido no curso da ação e executar as parcelas do benefício judicial até a implantação daquele. A aplicação do Tema 1018 ao benefício judicial concedido por reafirmação da DER, atribuída a julgado da 1ª Turma do STJ de novembro de 2026: Não localizado em fonte oficial. A TNU aplica o Tema 1018 em favor do segurado que renuncia ao benefício judicial e executa os atrasados até a concessão administrativa mais vantajosa (PUIL 5078746-52.2018.4.04.7100, j. 22/10/2021).
 
 ## Tributação
 

@@ -86,9 +86,9 @@ PUIL 5003395-11.2020.4.04.7001. Rel. Juiz Federal David Wilson de Abreu Pardo. T
 
 A partir da vigência da MP 871/2019, convertida na Lei 13.846/2019, a aferição da renda para enquadramento do segurado como baixa renda, visando à concessão de auxílio-reclusão, dá-se pela média dos salários de contribuição apurados no período de 12 meses anteriores ao mês do recolhimento à prisão, computando-se no divisor apenas o número de salários de contribuição efetivamente existentes no período.
 
-### 4.3 Divergência com a 1ª Turma do STJ [NÃO CONFIRMADO]
+### 4.3 Divergência com a 1ª Turma do STJ
 
-AREsp 2.819.695/RS, Rel. Min. Gurgel de Faria, 1ª Turma, j. 16/12/2025: divisor fixo de 12, ainda que haja competências sem salário de contribuição. Precedente de Turma, sem afetação repetitiva. Ler o inteiro teor antes de citar.
+AREsp 2.819.695/RS, Rel. Min. Gurgel de Faria, 1ª Turma, j. 16/12/2025: a média dos 12 meses anteriores à prisão usa o divisor fixo de 12, ainda que haja competências com salário de contribuição zero. O recurso do INSS não prosperou [conferir no SCON a redação do dispositivo antes de citar]. Precedente de Turma, sem afetação repetitiva. No JEF prevalece o Tema 310 TNU, e o divisor 12 se sustenta pelo AREsp e pela finalidade protetiva do benefício.
 
 ### 4.4 Qual divisor favorece
 
@@ -100,13 +100,9 @@ RE 587.365/SC, Tribunal Pleno, Rel. Min. Ricardo Lewandowski, j. 25/03/2009.
 
 O requisito de baixa renda previsto no art. 201, IV, CF refere-se ao segurado, não aos dependentes. A constitucionalidade do critério legal de aferição da renda foi confirmada.
 
-## 6. PRECEDENTE REGIONAL. TRF6, SEMIABERTO SEM TRABALHO EXTERNO [NÃO CONFIRMADO]
+## 6. SEMIABERTO SEM TRABALHO EXTERNO EM PRISÃO POSTERIOR A 18/01/2019
 
-ApCiv 1012773-27.2023.4.06.9999, Rel. Des. Federal Grégore Moreira de Moura, 1ª Turma do TRF6, j. 21/11/2023.
-
-O TRF6 concedeu auxílio-reclusão em regime semiaberto quando o preso não realizava atividade externa e não lhe fora concedida a possibilidade de trabalho externo. O fundamento é que o regime semiaberto, nessas condições concretas, não se distingue materialmente do regime fechado.
-
-Precedente regional, não vinculante fora da 1ª Turma do TRF6. Anterior ao Tema 357/TNU. Útil como reforço argumentativo para prisões pré-MP 871/2019 quando o INSS cessar por progressão de regime.
+Tese de equivalência material ao regime fechado quando o preso em semiaberto não exerce trabalho externo. O precedente regional citado anteriormente nesta skill não foi localizado em fonte oficial. A corrente da TNU contraria a tese para prisões desde 18/01/2019, pois o fato gerador rege-se pela lei da data da prisão, e a redação atual do art. 80 restringe o benefício ao regime fechado (Tema 357 TNU, aplicado pela TNU em 2025 na mesma linha). Usar apenas como argumento subsidiário, com prova das condições concretas da custódia.
 
 ## 7. QUADRO-RESUMO PARA CONSULTA RÁPIDA
 
@@ -116,7 +112,6 @@ Precedente regional, não vinculante fora da 1ª Turma do TRF6. Anterior ao Tema
 | Tema 896 | STJ, 1ª Seção | 24/02/2021 (revisão) | Repetitivo | Desempregado = renda zero (pré-MP) |
 | Tema 357 | TNU, Plenário | 04/12/2024 | Representativo TNU | Progressão regime pré-MP |
 | Tema 310 | TNU | 05/05/2022 | Representativo TNU | Divisor = meses com contribuição |
-| AREsp 2.819.695 [NÃO CONFIRMADO] | STJ, 1ª Turma | 16/12/2025 | Persuasivo | Divisor fixo = 12 |
+| AREsp 2.819.695/RS | STJ, 1ª Turma | 16/12/2025 | Persuasivo | Divisor fixo = 12 |
 | Tema 89 | STF, Plenário | 25/03/2009 | Rep. geral | Renda do segurado, não dos dependentes |
 | Tema 1017 | STF, Plenário Virtual | 16/11/2018 | Sem rep. geral | Matéria infraconstitucional |
-| TRF6 ApCiv | TRF6, 1ª Turma | 21/11/2023 | Regional | Semiaberto sem trabalho externo |

@@ -47,7 +47,7 @@ Cabe no rito comum, no prazo de 2 anos do trânsito (CPC, art. 975). Não cabe n
 
 ## Seção 4. Nova ação com causa de pedir diversa
 
-A coisa julgada exige as mesmas partes, a mesma causa de pedir e o mesmo pedido (CPC, art. 337, §§1º a 4º). A eficácia preclusiva do art. 508 alcança as alegações sobre a causa de pedir já deduzida, não causas de pedir ou pedidos não formulados (TRF4, AC 5012947-11.2022.4.04.7201, 9ª Turma, j. 06/07/2023; STJ, REsp 1.217.377/PR [NÃO CONFIRMADO]).
+A coisa julgada exige as mesmas partes, a mesma causa de pedir e o mesmo pedido (CPC, art. 337, §§1º a 4º). A eficácia preclusiva do art. 508 alcança as alegações sobre a causa de pedir já deduzida, não causas de pedir ou pedidos não formulados (TRF4, AC 5012947-11.2022.4.04.7201, 9ª Turma, j. 06/07/2023; STJ, REsp 1.217.377/PR [NÃO CONFIRMADO: turma, relator, data e conteúdo a conferir no SCON]).
 
 Hipóteses. Agente nocivo diverso no mesmo período (ação anterior por ruído, nova por agente químico; `auditoria-ppp`). Tese revisional não deduzida, como o melhor benefício (Tema 334 STF). Período contributivo fora do pedido anterior. Dependente ou espécie de dependência diversa na pensão.
 

@@ -18,13 +18,15 @@ Em casos de aposentadoria PCD concluída sem perícia médica nem avaliação bi
 
 ## 4. TRF3. MS por omissão administrativa do INSS
 
-REM. NEC. CÍVEL 5000095-66.2018.4.03.6119 [NÃO CONFIRMADO].
+TRF3, 3ª Turma, ApelRemNec 5002980-84.2020.4.03.6183, Rel. Des. Fed. Nery Júnior (data de julgamento a conferir no TRF3). MS contra o Gerente-Executivo por demora no julgamento de recurso administrativo de B88; remessa e apelação do INSS desprovidas, com fundamento no art. 5º, LXXVIII, e art. 37 da CF, no art. 49 da Lei 9.784/99 e no art. 41-A, §5º, da Lei 8.213/91 (inteiro teor conferido em web.trf3.jus.br). O acórdão não trata de Superintendência Regional como autoridade coatora nem de astreintes.
 
-REM. NEC. CÍVEL nº 5002980-84.2020.4.03.6183, Rel. Des. Fed. Nery Júnior [NÃO CONFIRMADO]. Reconheceria a Superintendência Regional como polo passivo legitimado em MS por mora administrativa. Admitiria astreintes diárias.
+MS 5000095-66.2018.4.03.6119 (1º grau, Guarulhos). Teor e acórdão do TRF3 não localizados.
 
-Conflito de Competência 0003547-33.2017.4.03.0000 (Órgão Especial do TRF3) [NÃO CONFIRMADO]. Atribuiria à Segunda Seção o julgamento de MS contra omissão de agente do INSS quanto a pedido administrativo.
+TRF3, Órgão Especial, CC 5007662-41.2019.4.03.0000, Rel. Des. Fed. André Nekatschalow, publ. 14/06/2019. Fixou a competência da 2ª Seção para o MS que pede apenas a análise de requerimento administrativo por excessiva demora do INSS (ementa em base-ms-competencia-autoridade-coatora-inss-crps COMPETENCIA-TRF3-MS-MORA-ADMINISTRATIVA.md). O CC 0003547-33.2017.4.03.0000 [conferir no TRF3] não teve relator, data nem conclusão confirmados.
 
-Confirmados no MCP trf3, esses precedentes sustentam que a Superintendência Regional Sudeste I (SRSE-I), como autoridade hierárquica superior ao Gerente-Executivo, é polo passivo legitimado em MS por mora.
+Corrente conferida. A 3ª Turma do TRF3 (2020) confirma a concessão da ordem contra a mora, na ApelRemNec 5002980-84.2020.4.03.6183 e nos precedentes nele transcritos (5003291-80.2019.4.03.6128 e 5000897-78.2019.4.03.6103). Julgados de 2025 e 2026 das demais Turmas da 2ª Seção estão pendentes de conferência no MCP trf3 (base indisponível em 28/11/2026).
+
+Precedente do TRF3 que reconheça a Superintendência Regional Sudeste I (SRSE-I) como autoridade coatora em MS por mora: Não localizado.
 
 ## 5. Lei 12.016/2009. MS por omissão
 
@@ -90,7 +92,7 @@ Lei 13.146/2015, art. 9º, VII. Prioridade na tramitação processual e nos proc
 
 ### 11.1. "A IEA é ato interno, não cabe requerimento externo"
 
-Refutação. A vedação expressa de requerimento externo constava do art. 13, §9º, da revogada Portaria 1.056/2022 (redação da Portaria 1.231/2024) e não foi reproduzida na Portaria DIRBEN/INSS 1.309/2025, cujo art. 26, §1º, apenas enumera quem abre a tarefa. Ainda que se a entenda subsistente, ela atinge a forma do requerimento, não o dever de autotutela. O advogado não está requerendo a IEA. Está provocando as autoridades nominalmente legitimadas a abrirem-na de ofício, no exercício do art. 53 da Lei 9.784/1999 e da Súmula 473/STF. Registre-se que as revogadas Portarias 1.056/2022 e 1.231/2024 traziam disciplina equivalente, revogada em 04/11/2025.
+Refutação. A vedação de requerimento externo constava do art. 13, §9º, da revogada Portaria 1.056/2022 (redação da Portaria 1.231/2024) e hoje está no art. 41, I, da Portaria DIRBEN/INSS 1.309/2025. Ela atinge a forma do requerimento, não o dever de autotutela. O advogado não está requerendo a IEA. Está provocando as autoridades nominalmente legitimadas a abrirem-na de ofício, no exercício do art. 53 da Lei 9.784/1999 e da Súmula 473/STF. Registre-se que as revogadas Portarias 1.056/2022 e 1.231/2024 traziam disciplina equivalente, revogada em 04/11/2025.
 
 ### 11.2. "A análise está em fila, aguarde"
 

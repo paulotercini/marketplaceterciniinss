@@ -9,7 +9,7 @@ Convenção de espécies (códigos INSS): B31 auxílio por incapacidade temporá
 
 ## Fonte normativa
 
-O Livro X das Normas Procedimentais em Matéria de Benefícios disciplina a rotina da reabilitação. A Portaria DIRBEN/INSS 1.310, de 29/10/2025, e a Portaria DIRBEN/INSS 1.333, de 09/02/2026, alteraram o Livro X, aprovado pela Portaria DIRBEN/INSS 999/2022. A ementa da Portaria 1.310 menciona a Portaria 991/2022, e o art. 1º menciona a 999/2022. Ao citar, indicar "Livro X, aprovado pela Portaria DIRBEN/INSS 999/2022" e conferir no DOU.
+O Livro X das Normas Procedimentais em Matéria de Benefícios disciplina a rotina da reabilitação. A Portaria DIRBEN/INSS 1.310, de 29/10/2025, e a Portaria DIRBEN/INSS 1.333, de 09/02/2026, alteraram o Livro X, aprovado pela Portaria DIRBEN/INSS 999/2022. A ementa da Portaria 1.310 menciona por erro a Portaria 991/2022; o art. 1º das Portarias 1.310 e 1.333 indica a Portaria DIRBEN/INSS 999, de 28/03/2022 (DOU de 29/03/2022, Seção 1, p. 292 a 297). Citar "Livro X, aprovado pela Portaria DIRBEN/INSS 999/2022".
 
 ## Regras conferidas no texto
 

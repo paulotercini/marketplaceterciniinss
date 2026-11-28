@@ -10,7 +10,7 @@
 | Falta habitualidade e permanência. | O art. 57, § 3º, da Lei 8.213/91 exige trabalho permanente, não ocasional nem intermitente, e não exposição durante toda a jornada. Até 28/04/1995 a permanência não é exigida (IN 128/2022, art. 286, § 2º). | Lei 8.213/91, art. 57, § 3º |
 | Ruído entre 80 e 90 dB antes de 06/03/1997. | Aplica-se o limite de 80 dB do Decreto 53.831/64, que coexistiu com o Decreto 83.080/79, como admite a IN 128/2022, art. 292, I. | IN 128/2022, art. 292, I |
 | Vedação da conversão após a EC 103/2019. | A vedação alcança apenas o trabalho a partir de 14/11/2019. | EC 103/2019, art. 25, § 2º |
-| Julgamento sem prova técnica. | Com PPP deficiente, a solução é a perícia, e não a improcedência. A falta de previsão regulamentar se supre por perícia. | Súmula 198 do TFR; CPC, arts. 369 e 370; REsp 2.152.968/RS [NÃO CONFIRMADO]; `defesa-probatoria-especial` |
+| Julgamento sem prova técnica. | Com PPP deficiente, a solução é a perícia, e não a improcedência. A falta de previsão regulamentar se supre por perícia. | Súmula 198 do TFR; CPC, arts. 369 e 370; `defesa-probatoria-especial` |
 
 ## Uso
 

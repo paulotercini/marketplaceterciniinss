@@ -14,7 +14,7 @@ ADC 51 e ADIs correlatas. Validação da estrutura geral da LGPD [NÃO CONFIRMAD
 
 ## 3. STJ. Vazamento de dados pessoais e dano moral
 
-AREsp 2.130.619/SP (STJ, 2ª Turma, 2023). Vazamento de dados pessoais comuns não gera dano moral presumido; o titular deve provar o dano [NÃO CONFIRMADO, conferir no MCP superiores]. Em dado sensível de saúde (LGPD, art. 5º, II), demonstre o prejuízo concreto e a exposição.
+AREsp 2.130.619/SP (STJ, 2ª Turma, j. 07/03/2023; notícia oficial do STJ de 17/03/2023). Vazamento de dados pessoais comuns não gera, por si só, dano moral presumido; o titular deve provar o dano. Em dado sensível de saúde (LGPD, art. 5º, II), demonstre o prejuízo concreto e a exposição.
 
 A juntada indevida de documento de terceiro ao processo do segurado pode configurar incidente de segurança (LGPD, art. 46 e art. 48). A responsabilidade do INSS segue o art. 37, §6º, da CF.
 
@@ -28,9 +28,9 @@ Precedente do STJ sobre atuação conjunta da DPU com advogado constituído: Nã
 
 ## 5. TRF3. Reconhecimento da PFE-INSS como interlocutora
 
-TRF3 reconhece, em precedentes administrativos e em despachos de cumprimento de decisões judiciais, a PFE-INSS Regional como interlocutora institucional do INSS. Notas Técnicas SEI/JFSP demonstram o fluxo padronizado de cumprimento de decisões judiciais via PFE-INSS Regional SP.
+TRF3 reconhece, em precedentes administrativos e em despachos de cumprimento de decisões judiciais, a PFE-INSS Regional como interlocutora institucional do INSS.
 
-Nota Técnica SEI/JFSP 9164268 [NÃO CONFIRMADO]. Fluxo padronizado entre TRF3, INSS, Superintendência SRSE-I e PFE-INSS Regional SP.
+Nota Técnica nº 9164268/2022, do Centro Local de Inteligência de São Paulo com a Procuradoria Regional Federal da 3ª Região (AGU/PGF), publicada no Diário Eletrônico da Justiça Federal da 3ª Região (web.trf3.jus.br/diario/Consulta/BaixarPdf/29405, teor a conferir). Estuda alternativas ao volume de MS contra o INSS por demora e propõe fluxo entre Justiça Federal, INSS e Procuradoria.
 
 ## 6. LC 75/93 e LC 73/93
 

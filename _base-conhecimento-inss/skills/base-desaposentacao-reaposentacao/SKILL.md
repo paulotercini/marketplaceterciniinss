@@ -16,9 +16,9 @@ Renúncia à aposentadoria para obter outra mais vantajosa com as contribuiçõe
 
 ## Precedente
 
-Tema 503 STF (RE 661.256): "No âmbito do Regime Geral de Previdência Social - RGPS, somente lei pode criar benefícios e vantagens previdenciárias, não havendo, por ora, previsão legal do direito à 'desaposentação', sendo constitucional a regra do art. 18, § 2º, da Lei nº 8.213/91."
+Tema 503 STF (RE 661.256): "No âmbito do Regime Geral de Previdência Social - RGPS, somente lei pode criar benefícios e vantagens previdenciárias, não havendo, por ora, previsão legal do direito à 'desaposentação' ou à 'reaposentação', sendo constitucional a regra do art. 18, § 2º, da Lei nº 8.213/91." (redação dada nos segundos embargos de declaração)
 
-Nos embargos de declaração, o STF estendeu a tese à reaposentação, preservou as desaposentações reconhecidas por decisão transitada em julgado e dispensou a devolução dos valores recebidos de boa-fé até o julgamento [NÃO CONFIRMADO: conferir data e texto da modulação no portal do STF].
+Nos segundos embargos de declaração (Plenário, j. 06/02/2020, redator Min. Alexandre de Moraes), o STF incluiu a reaposentação na tese, preservou a desaposentação reconhecida por decisão transitada em julgado até 06/02/2020 e dispensou a devolução dos valores recebidos a esse título até a mesma data. A corrente atual do TRF3 confirma a aplicação. A 10ª Turma trata como desaposentação vedada o uso de contribuições posteriores à concessão, inclusive por reafirmação da DER em ação revisional (10ª Turma, ApCiv 5022834-59.2023.4.03.6183, j. 05/08/2026).
 
 A Súmula 557 STJ trata da RMI da aposentadoria por invalidez precedida de auxílio-doença e não serve a este tema.
 

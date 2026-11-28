@@ -10,7 +10,7 @@ Regras (dependentes, cotas, duração, acumulação, DIB, prova legal) em `base-
 ## 1. Dependentes. Precedentes
 
 - Filho inválido: presunção relativa de dependência (Tema 114 TNU), afastada só por renda que torne o filho autossuficiente. A invalidez deve existir na data do óbito (Tema 118 TNU, adverso).
-- Filho com deficiência intelectual, mental ou grave: o trabalho remunerado não impede a concessão nem a manutenção da cota (Lei 8.213/91, art. 77, §6º). A Portaria DIRBEN/PFE/INSS 4/2025 admite invalidez posterior à maioridade, desde que anterior ao óbito [NÃO CONFIRMADO].
+- Filho com deficiência intelectual, mental ou grave: o trabalho remunerado não impede a concessão nem a manutenção da cota (Lei 8.213/91, art. 77, §6º). A Portaria Conjunta DIRBEN/PFE/INSS 4, de 21/01/2025 (altera a Portaria Conjunta 94/2024), reconhece a dependência do filho ou irmão inválido cuja invalidez se manifestou após os 21 anos ou a emancipação, desde que até o óbito.
 - Filho universitário: a cota cessa aos 21 anos (Tema 7 e Súmula 37 TNU, adversos).
 - Neto: fora do rol legal; só como menor sob guarda ou tutelado, com prova de dependência.
 - Menor sob guarda: Tema 732 STJ, Lei 15.108/2025 e Tema 1271 STF pendente (detalhe na skill de regras).
@@ -28,7 +28,7 @@ Regras (dependentes, cotas, duração, acumulação, DIB, prova legal) em `base-
 ## 3. DIB do menor e do incapaz
 
 - Óbito desde 18/01/2019: Tema 1421 STJ (REsp 2.240.220/PR e 2.256.869/SP, j. 10/06/2026), adverso: requerimento do filho menor de 16 anos após 180 dias não retroage. Requerer sempre dentro de 180 dias. Perdido o prazo, sustentar distinção só com óbice concreto imputável ao INSS.
-- Óbito anterior a 18/01/2019: no JEF, Tema 81 TNU (prazo do art. 74 não corre contra o menor impúbere). Fora do JEF, o REsp 2.103.603/PB (STJ, 1ª Turma, j. 10/09/2025) separa DIB e prescrição: requerimento tardio leva a DIB à DER, sem prescrição das parcelas posteriores. Há embargos de divergência na Primeira Seção [NÃO CONFIRMADO].
+- Óbito anterior a 18/01/2019: no JEF, Tema 81 TNU (prazo do art. 74 não corre contra o menor impúbere). Fora do JEF, o REsp 2.103.603/PB (STJ, 1ª Turma, j. 10/09/2025) separa DIB e prescrição: requerimento tardio leva a DIB à DER, sem prescrição das parcelas posteriores. Os EREsp 2.103.603/PB pendem na Primeira Seção, e a TNU sobrestou caso de auxílio-reclusão com a mesma questão do art. 74 até o julgamento (PUIL 1014970-70.2022.4.01.4100, D.E. 20/03/2026). No JEF, sustentar o Tema 81 TNU enquanto não houver julgamento.
 - Pedido subsidiário em todo caso: DIB na DER, sem prescrição contra o menor ou incapaz (art. 103, parágrafo único, c/c Código Civil, art. 198, I).
 - Habilitação tardia de incapaz (art. 76): efeitos desde a habilitação, com discussão sobre a retroação.
 

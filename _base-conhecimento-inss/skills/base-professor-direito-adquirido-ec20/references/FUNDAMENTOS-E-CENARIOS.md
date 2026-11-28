@@ -27,5 +27,5 @@ Fundamentos no SKILL.md.
 
 ## 4. Riscos
 
-- INSS conta o acréscimo sobre tempo posterior a 16/12/1998 ou o nega por ausência de exclusividade: conferir a contagem e invocar a IN 128, art. 251, §1º.
+- INSS conta o acréscimo sobre tempo posterior a 16/12/1998. Nesse caso, conferir a contagem pela IN 128, art. 251, §1º. Se o nega por ausência de exclusividade, a defesa é a prova do magistério em todo o período, porque a IN também exige exclusividade.
 - INSS exclui direção ou coordenação com base na Súmula 726 STF: ADI 3772.

@@ -15,10 +15,10 @@ Súmula do TRF3 se confere no repositório oficial do Tribunal. Julgado da TRU s
 
 A TRU uniformiza a interpretação de lei federal em direito material entre as Turmas Recursais da mesma Região (Lei 10.259/2001, art. 14, §1º). Usos.
 
-1. Paradigma do pedido de uniformização regional (PEDILEF) contra acórdão de Turma Recursal da 3ª Região, na forma da Resolução CJF3R 80/2022 [conferir artigo na versão vigente].
+1. Paradigma do pedido de uniformização regional (PEDILEF) contra acórdão de Turma Recursal da 3ª Região, na forma da Resolução CJF3R 80/2022 (exame preliminar no art. 11; agravo à TRU no art. 11, §2º [conferir numeração na versão vigente]).
 2. Fundamento em inicial, recurso inominado e contrarrazões no JEF da 3ª Região.
 3. Na TNU, acórdão da TRU da 3ª Região serve de paradigma apenas contra acórdão de Turma vinculada a outro TRF (RITNU, art. 12, §1º, "a"). Contra acórdão da própria 3ª Região, entra como fundamento complementar.
-4. Negativa de seguimento de recurso do INSS contrário a Súmula da TRU [NÃO CONFIRMADO o fundamento; o art. 932, IV, do CPC refere súmula do STF, do STJ ou do próprio tribunal; conferir o Regimento das Turmas Recursais].
+4. Negativa de seguimento de recurso do INSS contrário a Súmula da TRU. O relator da Turma Recursal julga monocraticamente quando a matéria estiver sumulada pela TRU (Resolução CJF3R 80/2022, art. 9º, XV [conferir numeração na versão vigente]), e o juiz do exame preliminar nega seguimento ao pedido de uniformização regional contra acórdão conforme súmula da TRU (art. 11, III, "e" [conferir numeração na versão vigente]).
 
 ## As 23 Súmulas
 

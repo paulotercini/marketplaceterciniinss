@@ -67,4 +67,4 @@ Protocolo comprovado e processo administrativo não localizado pelo INSS. A falh
 
 ## 4. Mandado de segurança contra ato judicial
 
-Súmula 267/STF: "Não cabe mandado de segurança contra ato judicial passível de recurso ou correição." Contra acórdão que aplica o Tema 1124 há embargos, REsp ou PUIL, de modo que o MS em regra não cabe. A admissão excepcional contra decisão teratológica é construção jurisprudencial que não consta do enunciado [NÃO CONFIRMADO].
+Súmula 267/STF: "Não cabe mandado de segurança contra ato judicial passível de recurso ou correição." Contra acórdão que aplica o Tema 1124 há embargos, REsp ou PUIL, de modo que o MS em regra não cabe. O STJ afasta a Súmula 267 apenas quando o ato judicial impugnado é teratológico (RMS 33.266, Segunda Turma, Rel. Min. Herman Benjamin, j. 24/05/2011), e a exceção não consta do enunciado. A aplicação do Tema 1124 em grau recursal, ainda que de ofício, é impugnável por recurso próprio e não se qualifica, em regra, como teratológica.

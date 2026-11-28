@@ -11,7 +11,7 @@
 ## 2. Refutação
 
 1. **"O acréscimo foi extinto pela reforma."** Quem completou os requisitos até 13/11/2019 tem direito adquirido (CF, art. 5º, XXXVI; EC 103, art. 3º).
-2. **"O acréscimo exige aposentadoria exclusivamente em magistério."** A IN 128, art. 251, §1º, vincula o INSS e exige apenas 35/30 anos de contribuição, sem idade nem período adicional.
+2. **"O acréscimo exige idade mínima ou pedágio."** A IN 128, art. 251, §1º, vincula o INSS e dispensa idade e período adicional. A exclusividade do magistério nos 35/30 anos é exigida pela EC 20 e pela IN, de modo que cabe provar o magistério em todo o período.
 3. **"Professor universitário não tem direito."** A IN 128, art. 251, §1º, menciona expressamente o universitário.
 4. **"Coordenação e direção não contam."** ADI 3772 e Lei 9.394/96, art. 67, §2º.
 5. **"Incide o fator."** Tese adversa (Tema 1011 STJ). Caminhos: requisitos anteriores a 29/11/1999, ou pontuação do art. 29-C com o bônus do §3º.

@@ -135,7 +135,7 @@ A defesa do beneficiário tem **cinco eixos articulados de refutação**.
 
 **Eixo 2, actio nata subjetiva (Súmula 278/STJ; REsp 1.836.016, Inf. 736)**. Antes do julgamento da ADI 6.970 (16/08/2022), persistia incerteza objetiva sobre a constitucionalidade. Antes do Tema 362 (06/11/2024), persistia incerteza sobre a autoaplicabilidade. O termo inicial pode ser deslocado para uma dessas datas.
 
-**Eixo 3. Lei 14.010/2020 (RJET)**, art. 3º. Suspendeu prazos prescricionais entre 12/06/2020 e 30/10/2020 (141 dias). Aplicação ao Direito Público por isonomia, [NÃO CONFIRMADO quanto ao precedente do TST citado como Tema 46, de 16/03/2026; conferir antes de citar].
+**Eixo 3. Lei 14.010/2020 (RJET)**, art. 3º. Suspendeu prazos prescricionais entre 12/06/2020 e 30/10/2020 (141 dias). Aplicação ao Direito Público por isonomia. Reforço analógico: o TST, no Tema 46 dos recursos repetitivos (IncJulgRREmbRep 1002342-38.2022.5.02.0511, Tribunal Pleno, 16/03/2026), teria fixado que a suspensão da Lei 14.010/2020 alcança a prescrição bienal e a quinquenal trabalhistas (número, data e alcance extraídos de notícia do TST; conferir a tese literal no documento oficial do TST antes de citar). O precedente é trabalhista e não vincula a Justiça Federal.
 
 **Eixo 4, causas interruptivas**. Requerimento administrativo (mesmo sem regulamento, protocolizado no Ministério da Saúde, INSS ou AGU), atendimento na DPU, notificação extrajudicial. DL 4.597/1942, art. 3º, admite interrupção única, com retomada pela metade.
 
@@ -149,7 +149,7 @@ A **Súmula 85/STJ tem aplicabilidade limitada** ao caso. A indenização é pre
 
 **Justiça Federal** (art. 109, I, CF). **Polo passivo exclusivo da União**, sem inclusão do INSS, a Lei é expressa nos arts. 1º, 5º e 6º quanto ao custeio pelo Tesouro Nacional. STF na ADI 6.970 reforçou que não é benefício previdenciário.
 
-**Foro territorial à escolha do autor**, domicílio, local do fato, capital da seção judiciária ou DF (art. 109, §2º, CF) [NÃO CONFIRMADO o precedente antes citado como Tema 1.277 do STF, RE 1.426.083].
+**Foro territorial à escolha do autor**, domicílio, local do fato, capital da seção judiciária ou DF (art. 109, §2º, CF). O STF, no Tema 1.277 da repercussão geral (RE 1.426.083, Plenário, sessão virtual de 15 a 22/08/2025), fixou que a competência absoluta do JEF (art. 3º, §3º, Lei 10.259/2001) se restringe ao valor da causa, preservada a escolha do foro pelo autor na forma do art. 109, §2º, CF.
 
 **Rito**. Salário mínimo vigente desde 01/01/2026 é de **R$ 1.621,00**. Teto do JEF Cível em 2026 é de **R$ 97.260,00** (60 × R$ 1.621,00). A indenização base de R$ 50.000,00 cabe folgadamente. Para casos com parcela variável que ultrapasse o teto, duas alternativas.
 

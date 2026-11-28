@@ -8,7 +8,7 @@ Súmula 729 STF. "A decisão na ADC-4 não se aplica à antecipação de tutela 
 
 Súmula 111 STJ e Tema 1105 STJ. Honorários sobre as parcelas vencidas até a sentença, também na parte transitada. Ver `base-cpc-honorarios-sucumbencia-previdenciaria`.
 
-IRDR 18 TRF4 (Corte Especial, 24/10/2019). Persuasivo no TRF3; tese transcrita em `execucao-cumprimento-previdenciario`, seção 1.2, a conferir no portal do TRF4 antes de citar.
+IRDR 18 TRF4 (Corte Especial, 24/10/2019). Persuasivo no TRF3; tese literal, conferida no TRF4 (IRDR 5048697-22.2017.4.04.0000), transcrita em `execucao-cumprimento-previdenciario`, seção 1.2.
 
 ## 2. Refutação aos argumentos típicos do INSS
 

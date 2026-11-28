@@ -68,7 +68,7 @@
 
 - **Tema 39:** Para a concessão de pensão por morte de rurícola é necessário que o instituidor tenha, na data do óbito, a qualidade de segurado ou tenha implementado todos os requisitos para a aposentadoria por idade rural.
 
-- **Tema 40:** [Texto idêntico ao do Tema 38; conferir na página do CJF se este número tem enunciado próprio, NÃO CONFIRMADO] A incapacidade laboral preexistente veda a concessão de auxílio-doença e aposentadoria por invalidez, mesmo nos casos de reingresso no RGPS. (Vide Súmula 53 da TNU).
+- **Tema 40:** A incapacidade laboral preexistente veda a concessão de auxílio-doença e aposentadoria por invalidez, mesmo nos casos de reingresso no RGPS. (Vide Súmula 53 da TNU). [Texto idêntico ao do Tema 38, com a mesma questão, em leading case diverso (PEDILEF 0010516-35.2006.4.03.6310/SP, j. 29/03/2012); conferido na página oficial do CJF em 28/11/2026]
 
 - **Tema 41:** Na aposentadoria por tempo de contribuição, o fator de conversão 1,4 (um vírgula quatro), para os homens, é aplicável em qualquer período.
 
@@ -114,7 +114,7 @@
 
 - **Tema 100:** O código 1.3.2 do quadro anexo ao Decreto n. 53.831/64 contempla os trabalhadores que exercem atividades de serviços gerais em limpeza e higienização de ambientes hospitalares. (Vide Súmula 82/TNU).
 
-- **Tema 102:** [ALERTA: a TNU e Turmas Recursais de SP têm tratado esta tese como superada pelo Tema 1124/STJ e pelo art. 347, § 4º, do Decreto 3.048/99, com efeitos da revisão na data do pedido de revisão quando há elemento novo (ver tema-1124-instrucao-administrativa/references/APLICACAO-TRF3-TEMA-1124.md, seção 4); conferir antes de citar] Os efeitos financeiros da revisão da RMI de benefício previdenciário devem retroagir à data do requerimento administrativo do próprio benefício, e não à data do pedido revisional.
+- **Tema 102 (situação oficial no CJF: Julgado; superação pelo Tema 1124/STJ declarada pela TNU em PUILs de 2026, sem revisão formal do tema):** "Os efeitos financeiros da revisão da RMI de benefício previdenciário devem retroagir à data do requerimento administrativo do próprio benefício, e não à data do pedido revisional." A TNU declara a superação quando a prova foi submetida ao INSS apenas no pedido de revisão, com efeitos desde esse pedido (PUILs 5076933-14.2023.4.04.7100, 5000429-50.2022.4.04.7213 e 5000385-82.2024.4.04.7141, j. 14/08/2026; 0003408-44.2019.4.03.6327, D.E. 03/07/2026, contra acórdão da 5ª TR SP, não conhecido pela Questão de Ordem TNU 13, com a superação adotada como premissa para negar a divergência). A tese sobrevive apenas quando o documento já estava no processo administrativo de concessão. [Conferido no MCP Iurisprudencia em 28/11/2026]
 
 - **Tema 103:** Não corre a prescrição entre a data do protocolo do requerimento administrativo e a comunicação da decisão ao interessado. (Vide Súmula 74/TNU).
 
@@ -166,7 +166,7 @@
 
 - **Tema 169:** É possível a flexibilização do conceito de "baixa-renda" para o fim de concessão do auxílio-reclusão desde que se esteja diante de situações extremas e com valor do último salário-de-contribuição pouco acima do mínimo legal. (Vide Tema 1162/STJ).
 
-- **Tema 170:** A redação do art. 68, § 4º, do Decreto 3.048/99 dada pelo Decreto 8.123/2013 pode ser aplicada na avaliação de tempo especial de períodos a ele anteriores, incluindo-se desnecessidade de avaliação quantitativa para agentes cancerígenos.
+- **Tema 170:** "A redação do art. 68, § 4º, do Decreto 3.048/99 dada pelo Decreto 8.123/2013 pode ser aplicada na avaliação de tempo especial de períodos a ele anteriores, incluindo-se, para qualquer período: (1) desnecessidade de avaliação quantitativa; e (2) ausência de descaracterização pela existência de EPI". [PEDILEF 5006019-50.2013.4.04.7204/SC, j. 17/08/2018, trânsito em 23/11/2022 no PUIL 1283/STJ; tese literal conferida na página oficial do CJF em 28/11/2026] Corrente da TNU em 2026: confirma a tese para os agentes do Grupo 1 da LINACH e recusa estendê-la a agente fora desse grupo (PUIL 5010840-96.2022.4.03.6303, j. 30/09/2026, chumbo, contra acórdão da 15ª TR SP).
 
 - **Tema 173:** Para fins de concessão do BPC/LOAS, o conceito de pessoa com deficiência exige a configuração de impedimento de longo prazo com duração mínima de 2 (dois) anos.
 

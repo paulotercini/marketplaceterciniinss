@@ -24,7 +24,7 @@ Checklist exaustivo de verificação ANTES do protocolo de PUIL/PEDILEF e recurs
 - [ ] **C.1 Tese central do PUIL coincide com a tese do recurso inominado.** Sem inovação argumentativa (QO 10/TNU).
 - [ ] **C.2 A questão controvertida foi efetivamente apreciada pela TR.** Cumpre QO 35/TNU.
 - [ ] **C.3 Se houve omissão, foram opostos ED tempestivos.** Cumpre QO 36/TNU.
-- [ ] **C.4 Se ED foram rejeitados, invocar o art. 1.025 do CPC.** Prequestionamento ficto [NÃO CONFIRMADO quanto à aceitação pela TNU; conferir à luz da QO 35].
+- [ ] **C.4 Se ED foram rejeitados, invocar o art. 1.025 do CPC.** Prequestionamento ficto. A aplicação do art. 1.025 do CPC pela TNU [NÃO CONFIRMADO em acórdão da TNU]; persistindo a omissão sobre questão essencial, pedir a anulação do acórdão pela QO 47 (PUIL 0004347-26.2020.4.03.6315, publicado em 01/10/2026).
 - [ ] **C.5 Tópico de prequestionamento expresso na peça do PUIL.** Demonstração documentada de cada etapa.
 
 ## BLOCO D. COTEJO ANALÍTICO (Art. 14, V, "c", RITNU)

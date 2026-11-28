@@ -76,13 +76,13 @@ A data do diagnóstico da moléstia marca o termo inicial do direito à isençã
 ## 6. ISENÇÃO POR DOENÇA GRAVE. ABRANGÊNCIA E LIMITES
 
 ### Rol taxativo
-O rol do art. 6º, XIV, da Lei 7.713/88 é taxativo. Doenças graves não listadas não geram isenção. REsp 1.116.620/BA [NÃO CONFIRMADO: conferir relator, órgão e se é repetitivo]; ADI 6025 STF.
+O rol do art. 6º, XIV, da Lei 7.713/88 é taxativo. Doenças graves não listadas não geram isenção. STJ, Tema 250 (REsp 1.116.620/BA, Primeira Seção, repetitivo); STF, ADI 6025.
 
 ### Rendimentos abrangidos
 Proventos de aposentadoria, reforma e pensão por morte. Complementação de aposentadoria (previdência privada), inclusive resgate. Rendimentos do trabalho ativo NÃO estão abrangidos, mesmo que o titular tenha doença do rol (REsp 1.507.320/RS).
 
 ### Cegueira monocular
-A cegueira do rol abrange a monocular na jurisprudência do STJ [NÃO CONFIRMADO: localizar o precedente]. A Lei 14.126/2021 trata da visão monocular como deficiência sensorial e não altera o art. 6º, XIV.
+A cegueira do rol abrange a monocular (STJ, REsp 1.196.500/MT, Segunda Turma, j. 02/12/2010; AgRg nos EDcl no REsp 1.349.454/PR, Primeira Turma, j. 17/10/2013). A Lei 14.126/2021 trata da visão monocular como deficiência sensorial e não altera o art. 6º, XIV.
 
 ---
 
@@ -95,11 +95,8 @@ Prazo de 5 anos contados da extinção do crédito tributário. Na retenção na
 
 ## 8. REPETIÇÃO DE INDÉBITO. DISPENSA DE REQUERIMENTO ADMINISTRATIVO EM MATÉRIA TRIBUTÁRIA
 
-### ACO 3.442/STF [NÃO CONFIRMADO: conferir número e data]
-O Plenário do STF teria reafirmado que é desnecessário prévio requerimento administrativo em matéria tributária de repetição de indébito.
-
 ### Tema 1373/STF
-Embora voltado especificamente à isenção por doença grave, a tese abrange expressamente a repetição do indébito tributário, consolidando a dispensa de requerimento administrativo em demandas tributárias contra a União.
+Tese (RE 1.525.407, reafirmação de jurisprudência em 22/02/2025, trânsito em 28/10/2025): "O ajuizamento de ação para o reconhecimento de isenção de imposto de renda por doença grave e para a repetição do indébito tributário não exige prévio requerimento administrativo."
 
 **Nota operacional.** Argumento utilizável em ações de restituição de IR retido indevidamente sobre atrasados previdenciários (RRA com CP fracionado), reforçando que o segurado pode ajuizar diretamente sem protocolar pedido administrativo na RFB.
 

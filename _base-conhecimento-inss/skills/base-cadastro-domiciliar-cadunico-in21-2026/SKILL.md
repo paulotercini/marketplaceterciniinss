@@ -1,9 +1,9 @@
 ---
 name: base-cadastro-domiciliar-cadunico-in21-2026
-description: "Cadastro Domiciliar do CadÚnico pela IN SAGICAD/MDS 21/2026 e dispensas da IN SAGICAD/MDS 20/2026, com a Lei 15.077/2024 (atualização em 24 meses, cadastro no domicílio da família unipessoal, exceção por dificuldade de deslocamento, suspensão apenas com ciência da notificação). Use SEMPRE que mencionar IN 20/2026 SAGICAD, IN 21/2026 SAGICAD, Cadastro Domiciliar CadÚnico, entrevista domiciliar, dispensa Cadastro Domiciliar, área de violência, difícil acesso, calamidade emergência desastre, medida protetiva, situação de rua, família indígena, família quilombola, domicílio coletivo, família unipessoal, Lei 15.077/2024, Portaria MDS 1.145/2025, Portaria MC 810/2022, Qualificação Cadastral, indícios de irregularidade, caráter fiscalizatório vedado, criminalização da pobreza, art. 5º XI CF, área externa, equipe de dois, interrupção por risco, Formulário de Campo, exclusão por renda no CNIS, RUF, art. 6º-F LOAS, Decreto 11.016/2022, BPC suspenso por falta de atualização cadastral. Cruza com base-bpc-loas-requisitos, bpc-renda-grupo-familiar, base-bpc-pbf-anuencia-in54-2026, analise-bpc-loas, peticao-previdenciaria e mandado-seguranca-previdenciario."
+description: "Cadastro Domiciliar do CadÚnico pela IN SAGICAD/MDS 23/2026 (que revogou a IN 21/2026) e dispensas da IN SAGICAD/MDS 20/2026 alterada pela IN 22/2026, com a Lei 15.077/2024 (atualização em 24 meses, cadastro no domicílio da família unipessoal, exceção por dificuldade de deslocamento, suspensão apenas com ciência da notificação). Use SEMPRE que mencionar IN 20/2026 SAGICAD, IN 21/2026 SAGICAD, IN 22/2026 SAGICAD, IN 23/2026 SAGICAD, Cadastro Domiciliar CadÚnico, entrevista domiciliar, dispensa Cadastro Domiciliar, área de violência, difícil acesso, calamidade emergência desastre, medida protetiva, situação de rua, família indígena, família quilombola, domicílio coletivo, GPTE, família unipessoal, Lei 15.077/2024, Portaria MDS 1.145/2025, Portaria MC 810/2022, Qualificação Cadastral, indícios de irregularidade, caráter fiscalizatório vedado, criminalização da pobreza, art. 5º XI CF, área externa, equipe de dois, interrupção por risco, Formulário de Campo, exclusão por renda no CNIS, RUF, art. 6º-F LOAS, Decreto 11.016/2022, BPC suspenso por falta de atualização cadastral. Cruza com base-bpc-loas-requisitos, bpc-renda-grupo-familiar, base-bpc-pbf-anuencia-in54-2026, analise-bpc-loas, peticao-previdenciaria e mandado-seguranca-previdenciario."
 ---
 
-# Cadastro Domiciliar do CadÚnico (IN SAGICAD/MDS 20/2026 e 21/2026)
+# Cadastro Domiciliar do CadÚnico (IN SAGICAD/MDS 20/2026 e 23/2026)
 
 ## Quando acionar
 
@@ -18,8 +18,9 @@ Pessoa com mobilidade reduzida que não consegue ir ao posto do CadÚnico; famí
 - Lei 15.077/2024, art. 2º.
 - Decreto 11.016/2022 (CadÚnico).
 - Portaria MC 810/2022 (gestão do CadÚnico; relatório circunstanciado no art. 35); Portaria MDS 1.145/2025.
-- IN SAGICAD/MDS 20, de 21/01/2026 (DOU 22/01/2026), que revogou a IN 19/2026.
-- IN SAGICAD/MDS 21, de 04/05/2026, publicada em 07/05/2026 (DOU, edição 84, seção 1, p. 65).
+- IN SAGICAD/MDS 20, de 21/01/2026 (DOU 22/01/2026), que revogou a IN 19/2026, alterada pela IN SAGICAD/MDS 22, de 03/08/2026 (DOU 04/08/2026, edição 145-A, seção 1 extra A, p. 8), editada com base no Acordo MDS/INSS/DPU 4/2026, homologado na Ação Civil Pública 5002171-51.2026.4.03.6000.
+- IN SAGICAD/MDS 23, de 10/09/2026 (DOU 11/09/2026, edição 172-C, seção 1 extra C, p. 1), vigente: regras do Cadastro Domiciliar, com as orientações técnicas nos anexos publicados no portal do MDS (art. 2º); revogou a IN SAGICAD 21, de 04/05/2026 (art. 3º).
+- Portaria MDS 1.145/2025, alterada pela Portaria MDS 1.199/2026 (prazos da entrevista domiciliar da família unipessoal).
 
 ## Lei 15.077/2024, art. 2º
 
@@ -33,18 +34,20 @@ Os §§4º e 5º são a base legal da defesa contra a suspensão do BPC por falt
 
 ## IN SAGICAD/MDS 20/2026: dispensas
 
-**Art. 1º.** O cadastro domiciliar não é exigido, independentemente da composição familiar, quando: I, o domicílio está em área de violência; II, em localidade de difícil acesso; III, o município está em calamidade, emergência ou desastre; IV, a família está em programa de proteção ou medida protetiva; V, em situação de rua; VI, é indígena; VII, é quilombola; VIII, vive em domicílio coletivo.
+**Art. 1º, na redação da IN 22/2026.** A entrevista em domicílio não é exigida, independentemente da composição familiar, quando: I, o domicílio está em área de violência; II, em localidade de difícil acesso; III, o município está em calamidade, emergência ou desastre; IV, a família está em programa de proteção ou medida protetiva; V, em situação de rua; VI, é indígena; VII, é quilombola; VIII, vive em domicílio coletivo; IX, pertence a outro Grupo Populacional Tradicional e Específico (GPTE) definido nas normas do CadÚnico.
 
 - **§1º.** Família unipessoal já inscrita que não recebe benefício federal de transferência de renda: atualização sem cadastro domiciliar.
-- **§2º.** Família unipessoal com renda igual ou inferior ao limite de elegibilidade: entrevista domiciliar obrigatória na atualização.
+- **§2º.** Família unipessoal com renda igual ou inferior ao limite de elegibilidade: entrevista domiciliar obrigatória na inclusão e na atualização, observados os prazos da Portaria MDS 1.145/2025, alterada pela Portaria MDS 1.199/2026.
 - **§3º.** As famílias dispensadas fazem a inscrição ou atualização nos postos do CadÚnico ou em mutirões.
-- **Art. 2º.** Os programas federais devem observar os marcadores dessas situações registrados no CadÚnico.
+- **Art. 2º.** Os programas federais devem observar os marcadores das situações dos incisos I a IX registrados no CadÚnico; as orientações de registro estão no anexo da IN (art. 3º).
 
 Erro ou ausência de marcador não deve prejudicar a família que se enquadra na dispensa; pedir a correção ao gestor e juntar a prova da situação.
 
-## IN SAGICAD/MDS 21/2026: Cadastro Domiciliar
+## IN SAGICAD/MDS 23/2026: Cadastro Domiciliar
 
-Conteúdo conforme a leitura anterior da norma; os dispositivos e trechos literais abaixo devem ser conferidos no DOU antes de cada peça [NÃO CONFIRMADO].
+A IN 23/2026 tem quatro artigos: define o Cadastro Domiciliar como entrevista no domicílio com o questionário do CadÚnico (art. 1º, parágrafo único) e remete as orientações técnicas aos anexos publicados no portal do MDS (art. 2º). O Formulário de Campo permanece previsto na IN 23/2026, conforme o Informe Cadastro Único 101 do MDS. Ler os anexos vigentes antes de cada peça.
+
+**Histórico: IN SAGICAD 21/2026, revogada em 11/09/2026.** A redação abaixo vale para fatos anteriores a essa data e serve de parâmetro de comparação com os anexos da IN 23/2026; não se cita como vigente.
 
 - **Preferencial (art. 2º, §1º).** Família com pessoa de mobilidade reduzida ou com dificuldade de deslocamento ao posto fixo ou itinerante.
 - **Obrigatório (art. 2º, §2º).** Família unipessoal com perfil ou benefício do PBF ou do BPC (Lei 15.077/2024), salvo as dispensas da IN 20/2026; família em Ação de Qualificação Cadastral; família em apuração de indícios de irregularidade.

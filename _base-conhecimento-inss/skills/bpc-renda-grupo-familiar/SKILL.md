@@ -121,7 +121,7 @@ A TRF4 firmou que a atividade laborativa temporária não enseja devolução de 
 ## 4. IRREPETIBILIDADE. ENUNCIADO 17 DO CRPS
 
 ### Regra
-O Enunciado 17, inciso II, do CRPS (DOU de 27/07/2023; número da resolução [NÃO CONFIRMADO]) estabelece que os pagamentos indevidos decorrentes do BPC/LOAS somente são repetíveis quando comprovada a má-fé do beneficiário, nos termos do art. 49 do Decreto 6.214/2007.
+O Enunciado 17, inciso II, do CRPS (DOU de 27/07/2023) estabelece que os pagamentos indevidos decorrentes do BPC/LOAS somente são repetíveis quando comprovada a má-fé do beneficiário, nos termos do art. 49 do Decreto 6.214/2007.
 
 ### Ônus da Prova
 A boa-fé é presumida. Cabe ao INSS demonstrar a má-fé. Erro interpretativo do INSS (por exemplo, cômputo indevido do Bolsa Família na renda) não configura má-fé do beneficiário.

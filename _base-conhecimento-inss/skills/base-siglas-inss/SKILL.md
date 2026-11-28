@@ -135,7 +135,7 @@ Valor atual do benefício após reajustes anuais, sem descontos (IR, consignaç�
 
 ### SMR - Salário Mínimo de Referência
 
-Sigla sem definição normativa localizada. Não localizado.
+Denominação histórica do salário mínimo entre 1987 e 1989 (art. 2º do Decreto-Lei 2.351/1987), extinta pelo art. 5º da Lei 7.789/1989. Aparece em revisões de benefícios antigos indexados ao salário mínimo.
 
 ### SM - Salário Mínimo
 
@@ -195,10 +195,6 @@ Estrutura territorial do INSS que agrupa diversas APS sob comando único. Confir
 
 Estrutura nacional do INSS para análise concentrada de determinados benefícios. CEAB-DJ é a Central de Análise para cumprimento de Decisões Judiciais. Cruzar com `ms-competencia-autoridade-coatora`.
 
-### CECALC - Central de Cálculos
-
-Unidade do INSS para cálculos de RMI e revisão [NÃO CONFIRMADO].
-
 ### DATAPREV - Empresa de Tecnologia e Informações da Previdência Social
 
 Empresa pública federal que opera os sistemas do INSS (CNIS, SISBEN, SABI, PLENUS, GERID, PAT).
@@ -254,10 +250,6 @@ Benefício permanente por incapacidade laboral total, insuscetível de reabilita
 Benefício indenizatório por sequela de acidente de qualquer natureza que não seja do trabalho (art. 86 da Lei 8.213/91). Competência da Justiça Federal, no JEF até 60 salários mínimos.
 
 ### B58 - Aposentadoria Excepcional do Anistiado (Lei 6.683/79)
-
-### B83 - Aposentadoria por Invalidez (ex-SASSE)
-
-Espécie residual da antiga carteira do SASSE [NÃO CONFIRMADO]. O pescador artesanal se aposenta por idade como segurado especial (B41), sem espécie própria. O salário-maternidade tem espécie única (B80), em todas as hipóteses.
 
 ## 6 BLOCO F - DOCUMENTOS E CONSULTAS
 
@@ -349,10 +341,6 @@ Documento individual de medicina do trabalho. Pode ter peso probatório retrospe
 
 Formulário oficial que comunica ao INSS a ocorrência de acidente de trabalho. Crítica para B91, B92, B94 e ações acidentárias na Justiça Estadual.
 
-### CIRB - Comunicado de Indeferimento de Benefício
-
-[NÃO CONFIRMADO]
-
 ## 7 BLOCO G - SISTEMAS E PLATAFORMAS
 
 ### SABI - Sistema de Acompanhamento de Benefício por Incapacidade
@@ -392,6 +380,10 @@ Sistema de tramitação processual eletrônica dos tribunais (TRF3, JEF).
 Sistema do TJSP para tramitação processual, inclusive nos Núcleos Especializados de Justiça 4.0 (Acidentes do Trabalho).
 
 ## 8 BLOCO H - REGIMES E CONCEITOS
+
+### SASSE - Serviço de Assistência e Seguro Social dos Economiários
+
+Antigo regime previdenciário dos economiários, mencionado no art. 86 do Decreto 77.077/1976 (CLPS), que lhe estende a contagem recíproca de tempo de serviço. Nos sistemas do INSS a família de benefícios ex-SASSE aparece, por exemplo, na rubrica 376 (CP-REVISÃO DE BENEFÍCIO EX-SASSE). O número de espécie dos benefícios ex-SASSE não foi conferido em tabela oficial de espécies; confira no INFBEN ou no Manual de Rubricas e Espécies antes de citar.
 
 ### RGPS - Regime Geral de Previdência Social
 
@@ -653,7 +645,7 @@ Marco para consolidação de lesões (B94) ou alta médica (B31).
 
 ### DIRF - Declaração do Imposto sobre a Renda Retido na Fonte
 
-Extinta para fatos a partir de 2025, substituída pelo eSocial e pela EFD-Reinf [NÃO CONFIRMADO].
+Declaração da fonte pagadora sobre rendimentos pagos e imposto retido. A data de extinção e o sucessor (eSocial e EFD-Reinf): Não localizado em fonte oficial nesta revisão.
 
 ### RRA - Rendimentos Recebidos Acumuladamente
 

@@ -35,7 +35,7 @@ Parâmetro de razoabilidade. O acordo homologado no RE 1.171.152/STF (relator Mi
 | Aposentadorias programadas, BPC ao idoso e à pessoa com deficiência | 90 dias |
 | Perícia médica para concessão inicial | 45 dias do agendamento (90 em unidade de difícil provimento) |
 
-O acordo teve prazo inicial de 24 meses, findo o qual seria reavaliado (cláusula 14.3). Antes de citar os prazos como obrigatórios, conferir se houve prorrogação; na falta, usá-los como parâmetro de razoabilidade, ao lado do art. 49 da Lei 9.784/99.
+O acordo teve prazo inicial de 24 meses, findo o qual seria reavaliado (cláusula 14.3). Termo de prorrogação: Não localizado. O INSS mantém a publicação dos relatórios de acompanhamento do termo de acordo em gov.br/inss. Usar os prazos como parâmetro de razoabilidade, ao lado do art. 49 da Lei 9.784/99.
 
 Desconto das exigências. Subtrair do tempo de tramitação os períodos de exigência pendente imputáveis ao segurado (IN 128/2022, art. 566; IN 212/2026, ver `base-portarias-dpmf-inss-hub`).
 

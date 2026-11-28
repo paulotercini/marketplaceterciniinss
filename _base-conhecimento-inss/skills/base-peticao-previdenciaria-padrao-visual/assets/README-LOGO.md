@@ -10,7 +10,7 @@ O `md2docx.js` não procura a logo. O caminho é passado pelo argumento `--logo`
 
 ## Características
 
-Duas formas triangulares em cinza claro e escuro sobre uma curva vermelha que estiliza uma balança da justiça. Dimensões nativas de 538 x 421 px (proporção 1,278). O script insere a logo em 83 x 75 px, o que a estreita levemente; a proporção real pede 96 x 75 px, ajuste que depende de alteração no script, ainda não feita. A skill nunca desenha a logo nem a substitui por SVG.
+Duas formas triangulares em cinza claro e escuro sobre uma curva vermelha que estiliza uma balança da justiça. Dimensões nativas de 538 x 421 px (proporção 1,278). O `md2docx.js` insere a logo em 96 x 75 px, na proporção real, e avisa no stderr quando a logo falta. A skill nunca desenha a logo nem a substitui por SVG.
 
 ## Fundo branco obrigatório (Onda 116, 17/08/2026)
 

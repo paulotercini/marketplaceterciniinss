@@ -147,7 +147,7 @@ Para o BPC, o diagnóstico não dispensa a prova do impedimento de longo prazo e
 
 ### CID-10 e CID-11
 
-A CID-10 permanece em uso no Brasil até a implantação sistêmica da CID-11; exigência prematura de codificação CID-11 pelo INSS não tem base. Data e ato formal de transição: Não localizado em fonte oficial (há apenas nota técnica do Ministério da Saúde citada em fontes secundárias).
+A CID-10 permanece em uso no Brasil até a implantação sistêmica da CID-11; exigência prematura de codificação CID-11 pelo INSS não tem base. A CID-11 vigora na OMS desde 01/01/2022; a Nota Técnica 91/2024-CGIAE/DAENT/SVSA/MS prevê o início do uso nos sistemas de vigilância em saúde a partir de janeiro de 2027. Ato do INSS que adote a CID-11: Não localizado.
 
 Na CID-11, F84.0, F84.1, F84.5, F84.8 e F84.9 correspondem ao código 6A02, com especificadores de deficiência intelectual e de linguagem funcional (6A02.0 a 6A02.5, 6A02.Y e 6A02.Z). A síndrome de Rett (F84.2) passou a LD90.4.
 
@@ -178,7 +178,7 @@ CIPTEA; relatório médico com CID-10 (F84.x) e, quando possível, CID-11 (6A02.
 
 ### Jurisprudência aplicável
 
-Tema 27/STF; Tema 312/STF; Tema 185/STJ. Súmula 79/TNU: comprovação das condições socioeconômicas por laudo de assistente social, auto de constatação ou, inviabilizados esses meios, prova testemunhal. Súmula 80/TNU: necessidade de avaliação social por assistente social ou outras providências aptas a revelar a condição vivida no meio social. Tema 173/TNU (impedimento mínimo de 2 anos). Tema 299/TNU (menor de 16 anos). Tema 376/TNU (TEA exige avaliação biopsicossocial). TRF3, ApCiv 5000875-90.2025.4.03.6141 (7ª Turma, j. 07/11/2025), sobre negativa genérica de que autismo não seria deficiência [NÃO CONFIRMADO]. Precedente vinculante sobre efeito da migração CID-10 para CID-11 em direito já constituído: Não localizado; sustentar com o art. 5º, XXXVI, da CF e o art. 6º da LINDB.
+Tema 27/STF; Tema 312/STF; Tema 185/STJ. Súmula 79/TNU: comprovação das condições socioeconômicas por laudo de assistente social, auto de constatação ou, inviabilizados esses meios, prova testemunhal. Súmula 80/TNU: necessidade de avaliação social por assistente social ou outras providências aptas a revelar a condição vivida no meio social. Tema 173/TNU (impedimento mínimo de 2 anos). Tema 299/TNU (menor de 16 anos). Tema 376/TNU (TEA exige avaliação biopsicossocial). TRF3, ApCiv 5000875-90.2025.4.03.6141 (7ª Turma, rel. Des. Federal Inês Virgínia, j. 07/11/2025, em mandado de segurança): é ilegal o indeferimento do BPC com o fundamento genérico de que autismo não é deficiência. No mesmo sentido, TRF4, AC 5009827-05.2022.4.04.9999 (6ª Turma, j. 28/09/2022), que tratou a deficiência no TEA como explícita pela Lei 12.764/2012, art. 1º, §2º; a corrente conferida confirma a tese. Precedente vinculante sobre efeito da migração CID-10 para CID-11 em direito já constituído: Não localizado; sustentar com o art. 5º, XXXVI, da CF e o art. 6º da LINDB.
 
 ## Estrutura do relatório
 

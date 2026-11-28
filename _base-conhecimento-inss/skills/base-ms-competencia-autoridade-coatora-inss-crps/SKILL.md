@@ -17,7 +17,7 @@ O CRPS é órgão colegiado do Ministério da Previdência Social; a pessoa jur�
 |---|---|
 | Demora no julgamento do recurso ordinário | Presidente da Junta de Recursos |
 | Demora no julgamento do recurso especial | Presidente da Câmara de Julgamento |
-| Demora em incidente submetido ao Conselho Pleno | Presidente do CRPS [NÃO CONFIRMADO, conferir no Regimento quem pauta o Pleno] |
+| Demora em incidente submetido ao Conselho Pleno | Presidente do CRPS, que convoca e preside as sessões do Pleno (Regimento Interno do CRPS, art. 44, III; art. 122, §3º) |
 | Demora na implantação após o acórdão | Gerente da unidade do INSS que detém o processo (pessoa jurídica INSS) |
 
 Atos sucessivos. Cada omissão tem sua autoridade. Processo no CRPS torna o gerente do INSS ilegítimo; processo devolvido ao INSS para cumprimento torna o presidente do órgão do CRPS ilegítimo. Encampação não supre a troca, porque INSS e União são pessoas jurídicas distintas (Súmula 628 STJ, requisito "c" e vínculo hierárquico ausentes).

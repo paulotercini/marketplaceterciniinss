@@ -51,7 +51,7 @@ Programa da Lei 13.846/2019, operacionalizado pela Portaria INSS 914/2021 (texto
 
 ## Dona de casa facultativa
 
-A incapacidade para as tarefas domésticas habituais gera B31 à segurada facultativa. Precedente regional: TRU da 4ª Região, PUIL 5002876-10.2023.4.04.7202 [NÃO CONFIRMADO], equipara a exigência física do trabalho doméstico não remunerado à do remunerado. Não vincula a 3ª Região. Ver `base-facultativo-baixa-renda` e `perspectiva-genero-previdenciario`.
+A incapacidade para as tarefas domésticas habituais gera B31 à segurada facultativa. A TNU reafirma que as atividades do empregado doméstico e as da segurada que trabalha no próprio lar se equivalem na análise da incapacidade para a atividade habitual (PUIL 5001032-51.2021.4.02.5003, j. 25/06/2025; PUIL 5018633-93.2022.4.04.7003, j. 18/11/2025). No mesmo sentido, como persuasivo, a TRU da 4ª Região (PUIL 5002876-10.2023.4.04.7202, Rel. Juíza Federal Susana Sbrogio Galia, j. 26/06/2026, por maioria). Ver `base-facultativo-baixa-renda` e `perspectiva-genero-previdenciario`.
 
 ## Fungibilidade aplicável
 

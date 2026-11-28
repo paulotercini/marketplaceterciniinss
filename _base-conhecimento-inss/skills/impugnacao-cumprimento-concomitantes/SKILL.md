@@ -23,7 +23,7 @@ Para contribuintes individuais prestadores de serviço a empresa, o recolhimento
 
 A TNU fixou no Tema 349 (PEDILEF 0504017-94.2022.4.05.8400/RN, j. 16/10/2024) que o recolhimento abaixo do mínimo não impede o reconhecimento da qualidade de segurado obrigatório. Embora o cerne seja qualidade de segurado, a ratio decidendi abrange a validade da contribuição "para todos os efeitos".
 
-**Atenção.** Contra o acórdão do Tema 349 TNU, o STF reconheceu repercussão geral no RE 1.544.748 (Tema 1467 STF, sessão virtual encerrada em 19/06/2026) e determinou a suspensão nacional dos processos sobre a mesma controvérsia. Nos benefícios com DIB anterior a 13/11/2019, o fundamento principal não depende do Tema 349: o art. 195, §14, da CF e o art. 19-E do Decreto 3.048/99 alcançam apenas competências a partir de 13/11/2019. Verificar se a suspensão alcança o caso antes de citar o tema.
+**Atenção.** Contra o acórdão do Tema 349 TNU, o STF reconheceu repercussão geral no RE 1.544.748 (Tema 1467 STF, Rel. Min. André Mendonça), ainda sem tese. Há determinação de suspensão nacional dos processos sobre a matéria, e as Turmas Recursais de SP e MS a aplicam e sobrestam o feito (11ª TR SP, RecInoCiv 5005516-26.2025.4.03.6302, j. 14/09/2026; 1ª TR MS, RecInoCiv 5000792-88.2025.4.03.6201, j. 28/09/2026). Nos benefícios com DIB anterior a 13/11/2019, o fundamento principal não depende do Tema 349, porque o art. 195, §14, da CF e o art. 19-E do Decreto 3.048/99 alcançam apenas competências a partir de 13/11/2019. Conferir o andamento do Tema 1467 e a data do reconhecimento no portal do STF antes de citar o Tema 349.
 
 ### 2. Exclusão de contribuições de empregado público concomitante
 

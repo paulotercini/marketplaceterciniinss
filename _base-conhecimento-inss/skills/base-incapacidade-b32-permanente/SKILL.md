@@ -33,7 +33,7 @@ Devido ao aposentado por incapacidade permanente que necessite de assistência p
 
 ## Reavaliação e cessação
 
-- O aposentado pode ser convocado a reavaliação (art. 101). Isentos, se não retornaram à atividade: maiores de 60 anos, ou de 55 anos com 15 anos de benefício contados da concessão do B32 ou do B31 que o precedeu (art. 101, §1º, na redação da Lei 15.157/2025, observados os §§4º a 6º do art. 43; conferir na fonte oficial a vigência do inciso I, afetado pela MP 871/2019). A isenção não alcança o exame para o acréscimo de 25% ou a pedido do aposentado (§2º).
+- O aposentado pode ser convocado a reavaliação (art. 101). Isentos, se não retornaram à atividade: maiores de 60 anos, ou de 55 anos com 15 anos de benefício contados da concessão do B32 ou do B31 que o precedeu (art. 101, §1º, I e II, na redação da Lei 15.157/2025, observados os §§4º a 6º do art. 43; a revogação feita pela MP 871/2019 não foi mantida na Lei de conversão 13.846/2019, e o texto compilado traz o inciso I vigente com a remissão "Vide MP 871"). A isenção não alcança o exame para o acréscimo de 25% ou a pedido do aposentado (§2º).
 - Recuperação da capacidade gera mensalidades de recuperação, com redução gradual (art. 47). O retorno voluntário à atividade cancela o benefício (art. 46).
 - Cessação sem exame específico ou sem recuperação demonstrada: restabelecimento direto em juízo (Tema 350 STF) com tutela de urgência.
 
@@ -42,7 +42,7 @@ Devido ao aposentado por incapacidade permanente que necessite de assistência p
 1. Laudo especializado com diagnóstico, evolução, prognóstico e impossibilidade de reabilitação.
 2. B31 que se prolonga com prognóstico desfavorável: pedir a conversão em B32, com DIB na data da incapacidade permanente provada.
 3. Reabilitação inviável atestada no próprio programa: conversão em B32 (art. 62, §1º).
-4. Doença preexistente: demonstrar agravamento posterior à filiação (art. 42, §2º); se o trabalho contribuiu, concausa (art. 21, I) e B92.
+4. Doença preexistente: demonstrar agravamento posterior à filiação (art. 42, §2º); se o trabalho contribuiu, concausa (art. 21, I) e B92. A corrente recente da Justiça Estadual acidentária confirma que a doença degenerativa não exclui a concausa, mas nega o benefício quando o laudo não identifica a contribuição direta do trabalho (TJCE, ApCiv 0008994-30.2012.8.06.0171, gonartrose, j. 27/10/2026).
 5. No JEF, incapacidade parcial: Súmula 47 TNU; implantação por tutela de urgência (CPC, art. 300; Lei 10.259/2001, art. 4º).
 
 ## Fungibilidade aplicável

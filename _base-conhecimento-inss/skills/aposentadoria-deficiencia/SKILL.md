@@ -48,7 +48,7 @@ Na aposentadoria por idade, exigem-se, além da carência, 15 anos de contribui�
 - **Por tempo de contribuição.** 100% do salário de benefício (LC 142, art. 8º, I).
 - **Por idade.** 70% mais 1% a cada grupo de 12 contribuições, até 30% (art. 8º, II).
 - **Fator previdenciário.** Apenas se resultar em renda maior (art. 9º, I).
-- **Salário de benefício.** O INSS aplica a média de 100% dos salários desde 07/1994 (Decreto 3.048/1999, art. 70-J c/c art. 32). Tese pró-segurado: o art. 22 da EC 103/2019 manda conceder "na forma da Lei Complementar nº 142", "inclusive quanto aos critérios de cálculo", e a LC 142, art. 8º, remete ao art. 29 da Lei 8.213/1991, que usava os 80% maiores salários. Jurisprudência firmada sobre a tese: Não localizado. Tratar como tese e simular os dois cálculos.
+- **Salário de benefício.** O INSS aplica a média de 100% dos salários desde 07/1994 (Decreto 3.048/1999, art. 70-J c/c art. 32). Tese pró-segurado: o art. 22 da EC 103/2019 manda conceder "na forma da Lei Complementar nº 142", "inclusive quanto aos critérios de cálculo", e a LC 142, art. 8º, remete ao art. 29 da Lei 8.213/1991, que usava os 80% maiores salários. A TNU afetou o Tema 389 por divergência entre turmas recursais (PUIL 5000733-02.2024.4.03.6342, j. 11/02/2026) e o sobrestou em 19/11/2026 até o julgamento do Tema 1497 do STF (RE 1.597.638). No caso de origem, a 2ª Turma Recursal de São Paulo rejeitou a tese. Pedir o sobrestamento ou a ressalva expressa e simular os dois cálculos.
 - **Opção.** O segurado pode optar pela aposentadoria mais vantajosa (art. 9º, V).
 
 ## Variação de grau. Art. 70-E do Decreto 3.048/1999
@@ -171,7 +171,7 @@ A Lei 12.764/2012, art. 1º, §2º, considera a pessoa com TEA pessoa com defici
 
 ### CID-10 e CID-11
 
-Os subtipos F84.0, F84.1, F84.3, F84.5, F84.8 e F84.9 unificam-se em 6A02, com dois eixos: presença de transtorno do desenvolvimento intelectual e nível de linguagem funcional, resultando nos subcódigos 6A02.0 a 6A02.5. A data de adoção sistêmica da CID-11 pelo INSS: [NÃO CONFIRMADO]. O laudo deve trazer o subcódigo CID-11 e, em separado, o nível de suporte do DSM-5-TR (1, 2 ou 3), que é classificação da Associação Americana de Psiquiatria, e não da OMS.
+Os subtipos F84.0, F84.1, F84.3, F84.5, F84.8 e F84.9 unificam-se em 6A02, com dois eixos: presença de transtorno do desenvolvimento intelectual e nível de linguagem funcional, resultando nos subcódigos 6A02.0 a 6A02.5. A CID-11 vigora na OMS desde 01/01/2022, e a Nota Técnica 91/2024-CGIAE/DAENT/SVSA/MS prevê seu uso nos sistemas de vigilância em saúde a partir de janeiro de 2027; ato do INSS que a adote: Não localizado. O laudo deve trazer o subcódigo CID-11 e, em separado, o nível de suporte do DSM-5-TR (1, 2 ou 3), que é classificação da Associação Americana de Psiquiatria, e não da OMS.
 
 ### Domínios afetados
 
@@ -208,7 +208,7 @@ O TEA é de manifestação precoce, e o diagnóstico tardio em adulto não cria 
 
 ### Jurisprudência
 
-Precedente vinculante do STF, STJ ou TNU sobre TEA na aposentadoria da LC 142: Não localizado. TRF4, AC 5009827-05.2022.4.04.9999, sobre deficiência explícita no autismo: [NÃO CONFIRMADO]. Fundamentação direta: Lei 12.764/2012, Lei 13.146/2015, LC 142/2013 e Decreto 6.949/2009, arts. 1º, 5º, 27 e 28.
+Precedente vinculante do STF, STJ ou TNU sobre TEA na aposentadoria da LC 142: Não localizado. TRF4, AC 5009827-05.2022.4.04.9999 (6ª Turma, j. 28/09/2022), em BPC, reconheceu a deficiência no TEA como explícita pela Lei 12.764/2012, art. 1º, §2º, e o TRF3, ApCiv 5000875-90.2025.4.03.6141 (7ª Turma, j. 07/11/2025), afastou o indeferimento genérico de que autismo não é deficiência; ambos são persuasivos para a LC 142, em que o grau continua dependente do IF-BrA. Fundamentação direta: Lei 12.764/2012, Lei 13.146/2015, LC 142/2013 e Decreto 6.949/2009, arts. 1º, 5º, 27 e 28.
 
 ## Teleperícia
 

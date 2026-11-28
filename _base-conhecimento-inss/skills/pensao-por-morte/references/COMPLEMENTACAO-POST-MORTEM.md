@@ -14,7 +14,7 @@
 
 Quando o instituidor é falecido, o serviço "ajustes para alcance do salário mínimo" no Meu INSS **não funciona** porque o CPF do falecido está cancelado na Receita Federal. O sistema fica inativo.
 
-**Via alternativa**, emitir a guia pelo SicalcWeb da Receita Federal, no código indicado para a complementação (código 1872 [NÃO CONFIRMADO]).
+**Via alternativa**, emitir a guia pelo SicalcWeb da Receita Federal, no código de receita 1872, "Complemento de Contribuição Previdenciária" (DARF; página da Receita Federal sobre o complemento da EC 103/2019).
 
 ### 2.2 Alíquotas e limites
 

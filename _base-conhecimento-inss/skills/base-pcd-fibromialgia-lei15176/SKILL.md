@@ -63,7 +63,7 @@ Instrumentos FIQR, FSQ e CSI transcritos por domínio, com data, e aplicações 
 
 ## Jurisprudência
 
-REsp 1.857.965 e REsp 1.652.998, citados em versões anteriores como precedentes sobre fibromialgia: [NÃO CONFIRMADO]. Precedente vinculante sobre o art. 1º-C da Lei 14.705/2023: Não localizado.
+Precedente vinculante sobre o art. 1º-C da Lei 14.705/2023: Não localizado. A TNU, no MS 5000247-39.2026.4.90.0000 (j. 27/10/2026), denegou a segurança contra decisão da Presidência que não admitiu o incidente em caso de fibromialgia sem impedimento apurado em perícia, após a Lei 15.176/2025 (reexame de prova, Súmula 42 TNU). O julgado indica que o diagnóstico sozinho não basta, sem firmar tese de mérito; por isso a prova deve demonstrar as limitações e as barreiras.
 
 ## Integração
 

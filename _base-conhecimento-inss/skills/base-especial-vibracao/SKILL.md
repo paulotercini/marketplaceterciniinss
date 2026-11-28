@@ -16,10 +16,12 @@ PUIL 0001365-66.2020.4.03.6306/SP (TNU, Rel. Juiz Federal Caio Moyses de Lima), 
 | Período | Critério |
 |---|---|
 | Até 05/03/1997 | Qualitativo, códigos 1.1.5 do Decreto 53.831/64 e 1.1.4 do Anexo I do Decreto 83.080/79, para operação de perfuratrizes e marteletes pneumáticos; ou quantitativo, código 1.1.5, para equipamento com velocidade acima de 120 golpes por minuto |
-| Desde 06/03/1997 | Qualitativo, códigos 2.0.0 e 2.0.2 do Anexo IV dos Decretos 2.172/97 e 3.048/99, apenas para perfuratrizes e marteletes pneumáticos |
+| Desde 06/03/1997 | Qualitativo, código 2.0.2 do Anexo IV dos Decretos 2.172/97 e 3.048/99, para perfuratrizes e marteletes pneumáticos; ou quantitativo, código 2.0.0, para qualquer atividade, acima do limite da Norma ISO 2.631 (VCI de 0,86 m/s² em jornada de 8 horas) |
 | Desde 14/08/2014 | Quantitativo, para qualquer atividade, acima dos limites do Anexo 8 da NR-15 (Portaria MTE 1.297/2014), pelas NHO-09 e NHO-10 da Fundacentro: VMB com aren acima de 5 m/s²; VCI com aren acima de 1,1 m/s² ou VDVR acima de 21,0 m/s^1,75 |
 
-Consequência. Para motorista, tratorista e operador de máquinas, a vibração apenas enquadra o período desde 14/08/2014, com medição acima do limite de exposição. O nível de ação da NHO-09 não basta. Entre 06/03/1997 e 13/08/2014, a TNU restringe o enquadramento às perfuratrizes e marteletes; sustentar perícia (Súmula 198 do TFR) é tese residual.
+A segunda linha decorre dos embargos de declaração no PUIL 1071507-50.2021.4.01.3800/MG (TNU, j. 21/10/2025, inteiro teor no eproc da TNU). O INSS levou à TNU o Parecer 00212/2024/CONJUR-MPS/CGU/AGU, da Consultoria Jurídica junto ao Ministério da Previdência Social, aprovado em 14/03/2025 com base em nota técnica do MTE. O Parecer admite, de 06/03/1997 a 13/08/2014, o enquadramento de outras atividades expostas a vibração, desde que ultrapassado o limite de tolerância, e a TNU ajustou a tese a ele.
+
+Consequência. Para motorista, tratorista e operador de máquinas, o período desde 06/03/1997 enquadra com medição acima de 0,86 m/s² (ISO 2.631) até 13/08/2014 e acima dos limites do Anexo 8 da NR-15 desde 14/08/2014. O nível de ação da NHO-09 não basta. Sem medição, cabe perícia (Súmula 198 do TFR). Na via administrativa, o Parecer 00212/2024 orienta o INSS. As Juntas do CRPS exigem a medição quantitativa e negam a VCI registrada apenas de forma qualitativa (13ª JR, Acórdão 1779/2026).
 
 ## Outras teses
 

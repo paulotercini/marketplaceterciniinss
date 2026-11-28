@@ -23,10 +23,10 @@ A vigência das Portarias DIRBEN é dinâmica. Recomenda-se verificação no DOU
 | 2024 | DIRBEN 1.240 | Alterações art. 92 e formulários RAC |
 | 2025 | DIRBEN 1.251 | Alterações arts. 3º, 20, 21 e 22 |
 | 2025 | DIRBEN 1.299 | Regras para indígenas (incisos X e XII) |
-| 2025 | DIRBEN 1.309 | Novo regramento IEA (revoga 1.056 e 1.231) |
+| 2025 | DIRBEN 1.309 | Novo regramento IEA (revoga 1.056, 1.231 e outras, art. 44) |
 | 2025 | DIRBEN 1.310 | Reabilitação Profissional |
 | 2025 | DIRBEN 1.316 | Alterações pontuais 990 |
-| 2025 | DIRBEN 1.318 | Alterações 1.309 |
+| 2025 | DIRBEN 1.318 | Alterações 1.309 (acordos internacionais, Anexo VII) |
 | 2026 | DPMF/INSS 19 | Teleperícia |
 | 2026 | Conjunta MPS/INSS 13 | Análise documental B31 |
 | 2026 | Conjunta MPS/INSS 14 | Limite de 90 dias do B31 por análise documental |
@@ -138,7 +138,7 @@ MPS 125/2026, alterada pelas MPS 235/2026 e 462/2026 (RICRPS).
 
 Portarias incidentes.
 
-DIRBEN 1.056/2022, 1.231/2024, 1.309/2025, 1.318/2025.
+DIRBEN 1.309/2025 e 1.318/2025 (vigentes); 1.056/2022 e 1.231/2024 (revogadas).
 
 ## 4. Núcleo do art. 90 da Portaria 990/2022 (bases governamentais)
 

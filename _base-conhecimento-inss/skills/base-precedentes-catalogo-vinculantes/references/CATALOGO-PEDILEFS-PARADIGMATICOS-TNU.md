@@ -1,6 +1,6 @@
 # Catálogo de PEDILEFs Paradigmáticos da TNU - Não Repetitivos
 
-Julgados da TNU, de TRU e do TRF3 que não são temas representativos, mas orientam a aplicação de matéria recorrente. Acórdão da TNU fora do rito representativo não vincula: serve como paradigma de PUIL e PEDILEF e como reforço argumentativo, e a Questão de Ordem 20/TNU permite à TNU anular o acórdão da Turma Recursal que o contraria para adequação. A base do incidente está no art. 14 da Lei 10.259/2001 e no Regimento Interno da TNU [NÃO CONFIRMADO o artigo regimental exato na redação vigente].
+Julgados da TNU, de TRU e do TRF3 que não são temas representativos, mas orientam a aplicação de matéria recorrente. Acórdão da TNU fora do rito representativo não vincula: serve como paradigma de PUIL e PEDILEF e como reforço argumentativo, e a Questão de Ordem 20/TNU permite à TNU anular o acórdão da Turma Recursal que o contraria para adequação. A base do incidente está no art. 14 da Lei 10.259/2001 e nos arts. 6º, I, e 12 do Regimento Interno da TNU (Resolução CJF 586/2019), que fixam o prazo de 15 dias perante a Turma de origem e exigem divergência sobre questão de direito material com turma de outra Região ou com súmula ou entendimento dominante do STJ ou da TNU (art. 12, § 1º). As Resoluções CJF 790/2022, 923/2024 e 938/2025 alteraram apenas o art. 1º.
 
 Verificação dinâmica obrigatória em fonte primária (https://www.cjf.jus.br/cjf/jef/turma-nacional-de-uniformizacao) antes de citação literal em peça.
 

@@ -97,7 +97,7 @@ A classificação como acidentário (B91/B92/B94) gera direitos que o benefício
 
 Quando o INSS cessa o benefício acidentário (alta de B91) mas o segurado permanece com limitações, e o empregador recusa o retorno, nasce o "limbo jurídico". Dois enunciados do TST incidem nessa situação.
 
-**Dano moral no limbo (IRR 88 do TST).** [NÃO CONFIRMADO] A tese de dano moral in re ipsa circula em fontes secundárias e não foi conferida na fonte oficial. Não usar em peça antes da conferência (ver `base-limbo-previdenciario-tema300`, seção A CONFERIR).
+**Dano moral no limbo (Tema 88 dos recursos repetitivos do TST).** Conferência pendente no documento oficial do TST (IRR088.pdf), que não abriu em 28/11/2026; não citar como tese firmada antes disso. Texto atribuído ao tema (número RR 1000988-62.2023.5.02.0601 obtido em acórdão do TRT3): "A conduta do empregador, ao impedir o retorno do empregado ao trabalho e inviabilizar o percebimento da sua remuneração após a alta previdenciária, mostra-se ilícita e configura dano moral in re ipsa, sendo devida a indenização respectiva." A tese pressupõe prova da alta, do impedimento patronal ao retorno e da falta de remuneração. Matéria trabalhista; ver `base-limbo-previdenciario-tema300`.
 
 **Súmula 32 do TST.** "Presume-se o abandono de emprego se o trabalhador não retornar ao serviço no prazo de 30 (trinta) dias após a cessação do benefício previdenciário nem justificar o motivo de não o fazer."
 

@@ -107,22 +107,14 @@ Anulou decisão da 6ª TR/SP que rejeitava reafirmação no PA. Citou 5 preceden
 ### Reafirmação para regra 95/105 pontos. "obrigatória"
 **AC 5011644-55.2019.4.04.7204/SC**
 Rel. Juiz Federal Marcelo Roberto de Oliveira
-Central Digital de Auxílio 2
+Central Digital de Auxílio 2, j. 18/11/2025, unanimidade
 
 Reafirmação de 01/12/2014 para 06/04/2016, quando segurado atingiu 95 pontos (art. 29-C, Lei 8.213/91). Acórdão declarou a reafirmação "obrigatória" para concessão do benefício mais vantajoso. Fundamento no art. 690, parágrafo único, da IN 77/2015 (revogada; hoje IN 128, art. 577) e nos arts. 493 e 933 do CPC.
-
-### Síntese dos cenários de efeitos financeiros
-**Acórdão TRF4 sem número localizado** [NÃO CONFIRMADO: não citar sem o número]
-Sistematizou os três cenários de efeitos financeiros e juros conforme o momento da implementação, posteriormente adotado por outros julgados.
 
 ### Reafirmação no PA
 **AC 5002085-60.2021.4.04.9999**
 11ª Turma, Rel. Marina Vasques Duarte, 28/08/2024
 Ementa, reafirmação da DER no âmbito administrativo, art. 690 da IN 77/2015 (revogada), aplicável a todas as situações que resultem em benefício mais vantajoso.
-
-### Extensionista rural da EMATER. tempo especial + reafirmação + honorários
-**Acórdão TRF4 sem número localizado** [NÃO CONFIRMADO: não citar sem o número]
-Reconhecimento de tempo especial de extensionista rural de bem estar social da EMATER. Reafirmação da DER de 23/02/2017 para 10/06/2017 (PA ainda em curso). Honorários sobre parcelas vencidas até o acórdão, majorados para 15% (art. 85, §3º, I, CPC).
 
 ---
 
@@ -136,6 +128,9 @@ Julgado em 10/05/2023, intimação 11/05/2023
 Mandado de segurança. Reafirmação da DER na esfera administrativa. Aposentadoria especial com tempo implementado antes da conclusão do PA. Fundamentação no Tema 995/STJ, Tema 334/STF e art. 577 IN 128.
 
 Relevância para o escritório. TRF3, jurisdição do escritório. Admitiu MS como via para obter reafirmação administrativa.
+
+### Termo inicial e efeitos financeiros (corrente de 2026)
+As Turmas do TRF3 fixam a DIB na data de implementação dos requisitos (Tema 995 STJ). Quando a implementação ocorre entre o fim do processo administrativo e o ajuizamento, a 7ª e a 9ª Turmas fixam os efeitos financeiros na citação (7ª Turma, ApCiv 5002524-14.2020.4.03.6126, j. 29/06/2026; 9ª Turma, ApCiv 6213221-51.2019.4.03.9999, j. 15/06/2026). Quando a DIB é posterior à citação, os juros correm apenas após 45 dias sem implantação (7ª Turma, ApCiv 5000992-52.2018.4.03.6133, j. 13/02/2026).
 
 ---
 

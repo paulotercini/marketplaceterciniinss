@@ -64,7 +64,7 @@ Sem enquadramento: perda auditiva unilateral parcial e acuidade corrigida acima 
 
 ## Jurisprudência
 
-REsp 1.529.271 STJ, citado em versões anteriores sobre deficiência visual: [NÃO CONFIRMADO]. O "Tema 173 TNU" antes citado foi retirado por falta de correspondência com o assunto.
+Precedente vinculante sobre o grau da deficiência visual na LC 142: Não localizado. Para a isenção de imposto de renda, o STJ entende que a cegueira do art. 6º, XIV, da Lei 7.713/1988 abrange a monocular (REsp 1.196.500/MT, 2ª Turma, j. 02/12/2010; Informativo 458).
 
 ## Integração
 

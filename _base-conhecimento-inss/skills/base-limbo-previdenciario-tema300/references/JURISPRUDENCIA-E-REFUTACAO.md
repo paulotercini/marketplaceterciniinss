@@ -203,17 +203,13 @@ Declarar expressamente a ausência quando o tema for suscitado. Não citar o STJ
 
 ---
 
-## 9. A CONFERIR. NÃO USAR
+## 9. Itens conferidos em 28/11/2026 e remissões
 
-### 9.1 TST, IRR 88, dano moral no limbo `[NÃO CONFIRMADO]`
+### 9.1 TST, Tema 88 dos recursos repetitivos, dano moral no limbo `[CONFERÊNCIA PENDENTE]`
 
-Consta do Índice Temático de Precedentes Qualificados do TST, documento de 04/08/2025, a entrada "IRR 088 – DANO MORAL. LIMBO PREVIDENCIÁRIO", com questão jurídica formulada nos termos "Definir se a conduta do empregador de impedir o retorno do empregado ao [...]".
+Origem dos dados: a tese e o relator (Min. Aloysio Corrêa da Veiga) são atribuídos ao documento oficial IRR088.pdf do TST (https://www.tst.jus.br/documents/10157/0/IRR088.pdf), que não abriu na reconferência de 28/11/2026 (resposta vazia); o número RR 1000988-62.2023.5.02.0601 provém de acórdão publicado pelo TRT3, não do TST. Até a leitura do documento oficial, não citar como tese firmada. Texto atribuído: "A conduta do empregador, ao impedir o retorno do empregado ao trabalho e inviabilizar o percebimento da sua remuneração após a alta previdenciária, mostra-se ilícita e configura dano moral in re ipsa, sendo devida a indenização respectiva."
 
-Tentativas de acesso ao documento oficial do tema retornaram erro nas URLs `irr88-pdf` e `irr088-pdf`.
-
-Circulam em fontes secundárias e redes sociais afirmações de que o TST teria fixado tese de dano moral in re ipsa no limbo, atribuídas ora ao Tema 88, ora a um IRR 198. **Não confirmado. Não usar.**
-
-**Pendência.** Conferir no Índice Temático oficial ou na tabela de repetitivos do TST.
+A presunção alcança apenas o dano moral. Cabe ao trabalhador provar a alta previdenciária, o impedimento do retorno por ato do empregador e a falta de remuneração; o ônus da prova da comunicação da alta é objeto do IRR 302, ainda sem tese. Teses atribuídas a um "IRR 198" não foram localizadas.
 
 ### 9.2 Tema 343 da TNU, citado pela 8ª Turma Recursal
 

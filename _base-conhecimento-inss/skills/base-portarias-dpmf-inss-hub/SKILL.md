@@ -117,9 +117,9 @@ Portaria DIRBEN/INSS 1.056/2022. Disciplina originária da Supervisão Técnica 
 
 Portaria DIRBEN/INSS 1.231, de 15/10/2024 (DOU 06/11/2024). Conferiu ao art. 13 a redação atualmente invocada para o rol exaustivo de chefias legitimadas e para os prazos internos.
 
-Portaria DIRBEN/INSS 1.309, de 21/10/2025 (DOU 04/11/2025). Revogou expressamente as Portarias 1.056/2022 e 1.231/2024 (art. 44, III e V), passando a regular o tema. Reproduziu integralmente o conteúdo do art. 13 §1º no art. 26 §1º, com inclusão da nova espécie de Supervisão Técnica em Benefícios por Incapacidade (código 19056).
+Portaria DIRBEN/INSS 1.309, de 21/10/2025 (DOU 04/11/2025). Revogou expressamente as Portarias 1.056/2022 e 1.231/2024, entre outras (art. 44, III e V), passando a regular o tema. O art. 26, §1º, sucede o antigo art. 13, §1º (rol das chefias que abrem a IEA); o art. 27, V, prevê a Supervisão Técnica em Benefícios por Incapacidade (código 19056); o art. 41, I, exclui a IEA do requerimento do cidadão.
 
-Portaria DIRBEN/INSS 1.318, de 19/12/2025. Alterou pontualmente a Portaria 1.309/2025.
+Portaria DIRBEN/INSS 1.318, de 19/12/2025. Alterou os arts. 4º, 5º, 25, 26 (apenas o §4º, III), 27, 28, 33, 35, 37, 38 e 42 da Portaria 1.309/2025 e acrescentou o Anexo VII (Manual Supertec AI), para incluir benefícios em acordos internacionais (art. 27, VI); não alterou o art. 26, §1º.
 
 Detalhamento completo em `base-erro-administrativo-iea-13975`.
 
@@ -199,7 +199,7 @@ Aplicação. Análise do BPC para PCD. Detalhamento em `base-bpc-impedimento-lon
 | Concessão e revisão administrativa | DIRBEN/INSS 991/2022 | aplicação transversal |
 | Manutenção de benefícios (folha, descontos, suspensão, cessação) | DIRBEN/INSS 992/2022 (Livro III) | (transversal) |
 | Cálculo da RMI | IN 128/2022 e Portaria 991/2022 (Livro II - Reconhecimento) | base-calculo-rmi-ec103 |
-| Indicação de Erro Administrativo (IEA) | DIRBEN 1056, 1231, 1309, 1318 | base-erro-administrativo-iea-13975 |
+| Indicação de Erro Administrativo (IEA) | DIRBEN 1309 e 1318 (1056 e 1231 revogadas) | base-erro-administrativo-iea-13975 |
 | Reabilitação Profissional | DIRBEN 1310/2025, 1333/2026 | base-reabilitacao-profissional-portaria-1310-1333 |
 | RICRPS (CRPS) | MPS 125/2026 (alterada pelas 235 e 462/2026) | admissibilidade-barreiras-crps |
 | Análise Documental B31 | Conjunta MPS/INSS 13/2026, alterada pela 54/2026 | analise-documental-incapacidade |
@@ -256,7 +256,7 @@ Portaria MPS 125/2026 para o RICRPS, com as alterações das Portarias MPS 235/2
 
 ### 17.11. Erro administrativo (IEA)
 
-Portarias DIRBEN 1056/2022, 1231/2024, 1309/2025, 1318/2025.
+Portarias DIRBEN 1309/2025 e 1318/2025 (vigentes); 1056/2022 e 1231/2024 (revogadas, histórico).
 
 ## 18. Estratégias pró-segurado em cada portaria
 
@@ -284,7 +284,7 @@ Em silêncio administrativo, MS por omissão.
 
 Em desconto indevido no benefício, exigir relatório detalhado de descontos e impugnar consignações não autorizadas. Em suspensão por revisão administrativa, exigir contraditório prévio (art. 41-A §1º Lei 8.213). Em cessação por óbito presumido, exigir prova efetiva. Para questões de RMI inferior à esperada, ver Portaria 991/2022 e IN 128/2022 (Reconhecimento), verificando atividade concomitante (Tema 1.070/STJ), revisão da vida toda (Tema 1.102/STF), revisão do teto, art. 29 II, IRSM, ORTN/OTN.
 
-### 18.5. Portarias DIRBEN 1056-1309 (IEA)
+### 18.5. Portarias DIRBEN 1.309 e 1.318 (IEA)
 
 Provocar nominalmente as autoridades legitimadas a abrir IEA. Ver `base-erro-administrativo-iea-13975`.
 

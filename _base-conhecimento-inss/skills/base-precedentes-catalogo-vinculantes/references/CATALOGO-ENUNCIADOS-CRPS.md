@@ -106,13 +106,13 @@ V - Com fundamento na decisão proferida na Ação Civil Pública de n.º 501726
 
 VI - A comprovação do exercício da atividade rural deverá ser realizada por meio de autodeclaração ratificada por entidades públicas credenciadas ou bases governamentais.
 
-VII - Na ausência ou insuficiência dos elementos referidos no inciso anterior, será admitida a apresentação de documentos complementares, nos termos do § 11, art. 19-D, do Decreto nº 3.048, de 6 de maio de 1999, ou no art. 106, da Lei nº 8.213, de 24 de julho de 1999 [sic, a Lei 8.213 é de 1991].
+VII - Na ausência ou insuficiência dos elementos referidos no inciso anterior, será admitida a apresentação de documentos complementares, nos termos do § 11, art. 19-D, do Decreto nº 3.048, de 6 de maio de 1999, ou no art. 106, da Lei nº 8.213, de 24 de julho de 1999 [sic].
 
 VIII - A justificação administrativa não deverá ser realizada se a autodeclaração for ratificada por bases governamentais ou por elementos comprobatórios contemporâneos admitidos na forma da legislação.
 
 IX - Os efeitos dos documentos apresentados em sede de justificação administrativa aplicam-se exclusivamente à pessoa a quem se referirem, sendo vedada sua utilização por terceiros, ainda que para fins de comprovação da condição de segurado especial.
 
-Texto vigente desde 08/09/2025, conferido no MCP de enunciados do CRPS em 28/11/2026.
+Texto vigente desde 08/09/2025 (Resolução 12/2025 do Conselho Pleno), conferido no MCP de enunciados do CRPS em 28/11/2026. O inciso VII data a Lei 8.213 de 1999 no texto oficial; a data correta é 24/07/1991, e a citação em peça mantém o texto oficial com a marca [sic].
 
 ## ENUNCIADO 9 (DOU 12/11/2019)
 

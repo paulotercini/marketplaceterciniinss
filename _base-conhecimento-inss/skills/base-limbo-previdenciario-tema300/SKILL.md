@@ -86,7 +86,9 @@ A orientação é ajuizar sob o quadro vigente em vez de aguardar, registrando n
 
 Quarentena de itens não confirmados em fonte primária, vedado o uso em peça. Detalhamento em `references/TABELA-RAIS-AFASTAMENTOS-D2.md` e no reference de jurisprudência.
 
-Códigos 73, 74 e 76 da RAIS, de aposentadoria por invalidez. Código 80 da RAIS. IRR 88 do TST sobre dano moral no limbo, com teses de dano moral in re ipsa circulando em fontes secundárias sem confirmação oficial.
+Códigos 73, 74 e 76 da RAIS, de aposentadoria por invalidez. Código 80 da RAIS.
+
+O dano moral no limbo segue com conferência pendente. Atribui-se ao Tema 88 dos recursos repetitivos do TST (número RR 1000988-62.2023.5.02.0601, obtido em acórdão do TRT3) a tese de que impedir o retorno após a alta e inviabilizar a remuneração configura dano moral in re ipsa, mas o documento oficial do TST não abriu na reconferência de 28/11/2026. Não citar como tese firmada antes de ler o documento oficial. Detalhe no reference de jurisprudência.
 
 ## 11. Integração com outras skills
 
@@ -106,7 +108,7 @@ Consulta obrigatória aos MCPs. Toda análise, peça ou orientação feita com e
 
 ## O que NÃO está nesta skill
 
-A responsabilidade do empregador pelos salários do período é matéria trabalhista e não se resolve aqui. O dano moral pelo limbo depende de conferência do IRR 88 e está em quarentena. O cômputo do período de limbo como tempo de contribuição ou carência não foi decidido pela TNU e não pode ser afirmado como tese vinculante.
+A responsabilidade do empregador pelos salários do período é matéria trabalhista e não se resolve aqui. O dano moral pelo limbo, também trabalhista, invoca o Tema 88 do TST (conferência pendente, ver acima) e se pede na Justiça do Trabalho. O cômputo do período de limbo como tempo de contribuição ou carência não foi decidido pela TNU e não pode ser afirmado como tese vinculante.
 
 ## Hub de portarias administrativas
 

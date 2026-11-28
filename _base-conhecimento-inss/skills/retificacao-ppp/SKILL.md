@@ -9,7 +9,7 @@ description: "Geração de solicitação de retificação de PPP dirigida à emp
 
 Esta skill gera solicitações formais de retificação de PPP dirigidas à empresa empregadora (ou sucessora), no padrão visual do escritório Advocacia Previdenciária Dr. Paulo Roberto Tercini Filho. O documento é um .docx timbrado, com cabeçalho (logo + dados do escritório), corpo formatado em Bookman Old Style 12pt e rodapé com endereço e telefones.
 
-A solicitação de retificação é instrumento extrajudicial. Não é petição, recurso nem mandado de segurança. Quando a empresa se recusar a retificar, a via adequada é a ação trabalhista de obrigação de fazer (Tema 132 do TST, imprescritibilidade [NÃO CONFIRMADO]) ou a produção de prova pericial na ação previdenciária.
+A solicitação de retificação é instrumento extrajudicial. Não é petição, recurso nem mandado de segurança. Quando a empresa se recusar a retificar, a via adequada é a ação trabalhista de obrigação de fazer (Tema 132 do TST, imprescritibilidade) ou a produção de prova pericial na ação previdenciária.
 
 ## Fluxo de Trabalho
 
@@ -64,7 +64,7 @@ Cada pedido em subseção numerada (1, 2, 3...). Título do pedido em negrito co
 Dois parágrafos fixos ao final dos pedidos.
 - O art. 279 da IN 128/2022 dispõe que serão aceitos o LTCAT e os laudos emitidos em data anterior ou posterior ao período de exercício da atividade do segurado, desde que a empresa informe expressamente que não houve alteração no ambiente de trabalho.
 - O § 6º do art. 281 assegura ao trabalhador o acesso às informações do PPP e o direito de "solicitar a retificação de informações quando em desacordo com a realidade do ambiente de trabalho".
-- A pretensão de retificação e entrega do PPP é imprescritível (Tema 132 do TST, IRR, j. 16/05/2025) [NÃO CONFIRMADO].
+- A pretensão de retificação e entrega do PPP tem natureza declaratória e não prescreve (CLT, art. 11, § 1º; Tema 132 do TST, IRR, RR-219-62.2024.5.12.0050).
 
 ### 6. Local e Data
 "Monte Alto – SP, ___ de _______________ de [ano]."
@@ -87,7 +87,7 @@ Solicitar que a retificação seja feita ainda que com base em laudo extemporân
 
 ### P2. Identificação da grandeza NEN no campo 15.4
 Usar quando o campo 15.4 registra valor de ruído em dB(A) sem identificar a grandeza (NEN, LAVG, NPS).
-Fundamentar que, a partir de 19/11/2003, a medição deve refletir a exposição durante toda a jornada pela NHO-01 ou pela NR-15, com a técnica e a norma indicadas no PPP (Tema 174 da TNU; Decreto 4.882/2003). A falta da grandeza alimenta indeferimentos (ver a Nota 00792/2025/CONJUR-MPS/CGU/AGU, aplicada pelo CRPS, cujo conteúdo é [NÃO CONFIRMADO]).
+Fundamentar que, a partir de 19/11/2003, a medição deve refletir a exposição durante toda a jornada pela NHO-01 ou pela NR-15, com a técnica e a norma indicadas no PPP (Tema 174 da TNU; Decreto 4.882/2003). A falta da grandeza alimenta indeferimentos (a Nota 00792/2025/CONJUR-MPS/CGU/AGU, aplicada pelo CRPS, aceita a NR-15 apenas com NEN expresso).
 Solicitar que o campo 15.4 passe a indicar expressamente "NEN" antes do valor numérico, quando a medição tiver sido por dosimetria.
 Se a medição não tiver sido por dosimetria, solicitar nova avaliação ambiental com apuração do NEN pela NHO-01.
 
@@ -142,7 +142,7 @@ O pedido P1 (inclusão de agentes) é estrategicamente o mais importante, pois a
 
 A skill auditoria-ppp é pré-requisito. A retificação é gerada apenas após a auditoria identificar vícios que exijam correção pela empresa.
 
-Quando a empresa se recusar a retificar, acionar a skill peticao-previdenciaria para ação de obrigação de fazer ou para produção de prova pericial na ação previdenciária. O Tema 132 do TST é citado para a imprescritibilidade da pretensão [NÃO CONFIRMADO].
+Quando a empresa se recusar a retificar, acionar a skill peticao-previdenciaria para ação de obrigação de fazer ou para produção de prova pericial na ação previdenciária. O Tema 132 do TST sustenta a imprescritibilidade da pretensão.
 
 Quando a retificação obtida alterar o cenário probatório na via administrativa, acionar a skill tema-1124-instrucao-administrativa para verificar o impacto nos efeitos financeiros.
 

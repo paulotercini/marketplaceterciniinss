@@ -6,7 +6,7 @@
 - Enunciado 19 CRPS (Resolução 13/2026): carência inexigível, com prova da qualidade de segurada.
 - Tema 344 TNU: 120 dias ao adotante de menor de 18 anos.
 - Tema 327 TNU: documento do cônjuge qualificado como empregado rural é início de prova material para a segurada especial.
-- Tema 782 STF (RE 778.889): a licença adotante não pode ser inferior à gestante nem variar com a idade da criança. Trata da servidora; aplicação ao RGPS por analogia [NÃO CONFIRMADO no catálogo].
+- Tema 782 STF (RE 778.889, tese conferida no portal do STF): "Os prazos da licença adotante não podem ser inferiores aos prazos da licença gestante, o mesmo valendo para as respectivas prorrogações. Em relação à licença adotante, não é possível fixar prazos diversos em função da idade da criança adotada." O caso trata da servidora pública; no RGPS, serve de reforço à isonomia já prevista no art. 71-A da Lei 8.213/91.
 
 ## Teses do INSS e refutação
 

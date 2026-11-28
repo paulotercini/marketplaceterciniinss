@@ -403,7 +403,7 @@ A Portaria Conjunta DPMF/INSS 19/2026 institui a Teleperícia (videoconferência
 ### Portaria Conjunta DTI/DIRBEN/INSS nº 16, de 31/03/2026
 - Objeto (ementa conferida). Estabelece procedimentos operacionais para a apresentação de autodeclaração no âmbito dos requerimentos de benefício por incapacidade analisados por via documental
 - Efeito prático. O requerimento no Meu INSS exige quatro campos de autodeclaração, data de início dos sintomas, descrição dos sintomas, atividade/trabalho que exercia e descrição da atividade/trabalho
-- Conferência. Texto integral [NÃO CONFIRMADO]: a Portaria não está no corpus `mcp-normas`. Os quatro campos constam do formulário do Meu INSS usado pelo escritório; capturar a tela no próximo protocolo (skill `printscreen-impacto`)
+- Conferência. Número, data e ementa conferidos em reproduções do ato (28/11/2026); o texto do DOU não foi localizado e a Portaria não está no corpus `mcp-normas`. Citar pela ementa e pela data. Os quatro campos constam do formulário do Meu INSS; capturar a tela no protocolo (skill `printscreen-impacto`). Há notícia de Portaria Conjunta DTI/DIRBEN/INSS 21, de 09/06/2026, não conferida; verificar se altera a 16 antes de citar
 
 ### Portaria Conjunta DPMF/INSS nº 19, de 31/03/2026 (republicada no DOU de 09/04/2026)
 - Publicação original. DOU de 08/04/2026, Seção 1, p. 70 (com incorreção); republicada em 09/04/2026, Seção 1, p. 102

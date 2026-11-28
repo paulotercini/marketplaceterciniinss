@@ -13,7 +13,7 @@ Lei 8.906/94 (EAOAB) como norma especial, Código de Ética e Disciplina da OAB 
 EAOAB, art. 22, caput. Três espécies: convencionados, arbitrados e sucumbenciais.
 EAOAB, art. 22, §4º. Juntado o contrato antes da expedição do mandado de levantamento ou do precatório, o juiz determina o pagamento direto ao advogado, por dedução da quantia do cliente.
 EAOAB, art. 23. Os honorários de sucumbência pertencem ao advogado. Súmula Vinculante 47 STF: honorários incluídos na condenação ou destacados do principal têm natureza alimentar.
-EAOAB, art. 24. O contrato escrito é título executivo e crédito privilegiado; combinar com o CPC, art. 784, XII. A dispensa de testemunhas decorre da força executiva dada pela lei especial (REsp 400.687/AC [NÃO CONFIRMADO]).
+EAOAB, art. 24. O contrato escrito é título executivo e crédito privilegiado; combinar com o CPC, art. 784, XII. A dispensa de testemunhas decorre da força executiva dada pela lei especial (REsp 400.687/AC, citado no AREsp 2.798.252/RJ) [NÃO CONFIRMADO: ementa não conferida no SCON].
 O CDC não se aplica à relação advogado e cliente (REsp 532.377/RJ, 2003).
 
 ## 2. Sucumbência e o reflexo no contrato
@@ -22,7 +22,7 @@ A base da sucumbência são as parcelas vencidas até a decisão concessiva, sen
 
 ## 3. Cláusulas essenciais
 
-3.1 Valor bruto. Honorários sobre o proveito econômico bruto, antes de IR e contribuições retidos. Precedente citado na versão anterior (REsp 1.437.413/RS): [NÃO CONFIRMADO]. A cláusula expressa resolve sem depender dele.
+3.1 Valor bruto. Honorários sobre o proveito econômico bruto, antes de IR e contribuições retidos. Honorários contratuais e contribuição previdenciária incidem ambos sobre o valor bruto da condenação (REsp 1.437.413/RS) [NÃO CONFIRMADO: conferir no SCON a turma, o relator, a data e se a ementa trata de honorários contratuais ou apenas de PSS]. A cláusula expressa reforça a regra.
 3.2 Proveito econômico. Definir no contrato o que entra na base: parcelas vencidas e um número fixo de prestações vincendas (o padrão de 12 vem do art. 292, §2º, do CPC, por analogia).
 3.3 Implantação administrativa no curso da ação. Honorários devidos sobre todo o proveito, inclusive o pago pelo INSS após a citação, na linha do Tema 1050 STJ.
 3.4 Tutela de urgência. Valores recebidos por tutela integram o proveito. Prever pagamento mensal sobre o benefício implantado para evitar acúmulo.
@@ -36,7 +36,7 @@ A base da sucumbência são as parcelas vencidas até a decisão concessiva, sen
 
 ## 4. Multa por desistência é nula
 
-A multa no contrato de honorários para a hipótese de renúncia ou revogação unilateral do mandato é inválida, qualquer que seja a motivação (REsp 1.346.171/PR, 4ª Turma, Rel. Min. Luis Felipe Salomão, Informativo 593, 2016). Outros precedentes da versão anterior: REsp 1.882.117/MS e TED OAB/SP E-4.141/2012, ambos [NÃO CONFIRMADO].
+A multa no contrato de honorários para a hipótese de renúncia ou revogação unilateral do mandato é inválida, qualquer que seja a motivação (REsp 1.346.171/PR, 4ª Turma, Rel. Min. Luis Felipe Salomão, Informativo 593, 2016). No mesmo sentido, ressalvados os honorários proporcionais ao serviço prestado: REsp 1.882.117/MS [NÃO CONFIRMADO: turma, relator, data e conteúdo a conferir no SCON]; TED OAB/SP, Proc. E-4.141/2012, j. 16/08/2012, que veda a cláusula penitencial porque a resilição é direito de ambas as partes.
 
 A revogação é direito do cliente (CC, art. 682, I). Ela não o desobriga dos honorários contratados, e a sucumbência é calculada em proporção ao serviço prestado (CED 2015, art. 17). As cláusulas escalonadas que circulam nas redes (70% após o protocolo, 100% após a audiência) são nulas.
 
@@ -48,7 +48,7 @@ Terceira camada. Multa apenas por inadimplemento (CC, arts. 408 a 413), com juro
 
 ## 6. Destaque em RPV e precatório
 
-Juntar o contrato com a inicial e reiterar o pedido de destaque antes da expedição (EAOAB, art. 22, §4º). Orientação do TRF3 para limitar o destaque a 30% do valor bruto, atribuída a recomendação do Fórum Interinstitucional Previdenciário de junho de 2023: [NÃO CONFIRMADO]. Procedimento da requisição em `execucao-cumprimento-previdenciario`.
+Juntar o contrato com a inicial e reiterar o pedido de destaque antes da expedição (EAOAB, art. 22, §4º). Há julgados da 7ª Turma do TRF3 limitando o destaque a 30% do valor bruto da condenação (número a conferir no MCP trf3); pactuar até esse patamar evita a glosa. Recomendação do Fórum Interinstitucional Previdenciário de junho de 2023 sobre esse limite: Não localizado. Procedimento da requisição em `execucao-cumprimento-previdenciario`.
 
 ## 7. Cobrança e execução
 

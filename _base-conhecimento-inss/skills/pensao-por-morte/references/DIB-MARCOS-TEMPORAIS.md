@@ -44,7 +44,7 @@ Se o menor/incapaz requerer fora do prazo do art. 74, a DIB é a DER. Mas não c
 
 **Implicação prática**, a decisão do STJ reconhece que não há parcelas antes da DER quando o requerimento é tardio, mas todas as parcelas a partir da DIB/DER são exigíveis sem limitação temporal.
 
-**Alcance**, decisão de Turma (1ª Turma do STJ), não repetitivo. Persuasivo, não vinculante sobre TRFs e JEFs. Diversos tribunais ainda aplicam o entendimento anterior (DIB no óbito para incapaz).
+**Alcance**, decisão de Turma (1ª Turma do STJ), não repetitivo. Persuasivo, não vinculante sobre TRFs e JEFs. Diversos tribunais ainda aplicam o entendimento anterior (DIB no óbito para incapaz). Há embargos de divergência pendentes na Primeira Seção (EREsp 2.103.603/PB), e a TNU sobrestou caso de auxílio-reclusão com a mesma questão do art. 74 até o julgamento (PUIL 1014970-70.2022.4.01.4100, D.E. 20/03/2026).
 
 ### 5.3 Estratégia por rito
 

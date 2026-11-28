@@ -32,7 +32,7 @@ Avaliação médica e funcional pelo IF-BrA, feita por perito médico e assisten
 - Por idade: 70% mais 1% por grupo de 12 contribuições, até 30% (art. 8º, II).
 - Fator previdenciário apenas se elevar a renda (art. 9º, I).
 - O INSS usa a média de 100% dos salários desde 07/1994 (Decreto 3.048/1999, art. 70-J c/c art. 32).
-- Tese pró-segurado: o art. 22 da EC 103/2019 preserva a LC 142 "inclusive quanto aos critérios de cálculo", e o art. 8º da LC 142 remete ao art. 29 da Lei 8.213/1991 (80% maiores salários). Jurisprudência firmada: Não localizado. Simular os dois cálculos.
+- Tese pró-segurado: o art. 22 da EC 103/2019 preserva a LC 142 "inclusive quanto aos critérios de cálculo", e o art. 8º da LC 142 remete ao art. 29 da Lei 8.213/1991 (80% maiores salários). Tema 1497 do STF (RE 1.597.638) pendente; a TNU sobrestou o Tema 389 (PUIL 5000733-02.2024.4.03.6342, j. 19/11/2026), em caso no qual a 2ª Turma Recursal de São Paulo rejeitou a tese. Simular os dois cálculos e pedir o sobrestamento.
 - Opção pelo benefício mais vantajoso (art. 9º, V).
 
 ## DID e tempo anterior

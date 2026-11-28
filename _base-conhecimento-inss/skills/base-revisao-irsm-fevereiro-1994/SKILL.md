@@ -23,7 +23,7 @@ Pela regra anterior à Lei 9.876/99, o PBC reunia os 36 últimos salários de co
 - Prazo de 10 anos (Lei 8.213/91, art. 103). Para benefícios anteriores à MP 1.523/97, o prazo corre de 01/08/1997 (Tema 313 STF).
 - Tema 375 TNU (adverso): "A decadência do direito de revisar o ato inicial de concessão de benefício previdenciário, com a inclusão do Índice de Reajuste do Salário Mínimo (IRSM) de 39,67% na atualização do salário de contribuição de fevereiro de 1994, não se interrompeu pela publicação da Medida Provisória nº 201/2004, convertida na Lei nº 10.999/2004". O Tema 130 TNU foi cancelado.
 - Consequência: em 2026, benefícios com DIB entre 1994 e 1998 estão, em regra, decaídos. A revisão se mantém viável apenas em situações excepcionais, como ação ajuizada antes do fim do prazo ou acordo da Lei 10.999 descumprido.
-- Pensionista tem legitimidade para pedir a revisão do benefício originário (Tema 1057 STJ), mas sujeita-se ao prazo decadencial que corria para o instituidor [NÃO CONFIRMADO: conferir a jurisprudência atual do STJ].
+- Pensionista tem legitimidade para pedir a revisão do benefício originário apenas se não decaído o direito do instituidor (Tema 1057 STJ, tese III, REsp 1.856.967, j. 23/06/2021). As Turmas Recursais de SP aplicam essa ressalva e negam a revisão quando o benefício originário decaiu (9ª TR SP, RecInoCiv 5023775-37.2023.4.03.6303, j. 28/02/2025).
 
 ## Método
 

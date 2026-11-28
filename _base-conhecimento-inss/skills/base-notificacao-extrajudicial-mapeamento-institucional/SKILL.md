@@ -167,7 +167,7 @@ Em matéria de PCD, dada a prioridade legal (Lei 13.146/2015, art. 9º, VII) e a
 
 ### 5.2. Início da contagem do prazo razoável para fins de MS
 
-Em IEA, o início da contagem do "prazo razoável" dá-se da data em que a tarefa deveria ter sido aberta pelo SGBEN. 5 dias úteis após o recebimento da provocação fundamentada (art. 16, §2º, da Port. 1.231/2024 e dispositivo equivalente da Port. 1.309/2025).
+A Portaria 1.309/2025 não fixa prazo para a chefia abrir a IEA depois da provocação. O prazo de 5 dias úteis do art. 33, §2º, I, corre para o servidor iniciar a revisão já identificada. Para o MS, conte a mora pelos prazos legais (art. 49 da Lei 9.784/1999 e art. 41-A, §5º, da Lei 8.213/1991).
 
 ### 5.3. Escalonamento referencial
 
@@ -181,7 +181,7 @@ Dia 1-3. Notícia de Fato ao MPF/PRM, com cópia à PFDC (GT Pessoa com Deficiê
 
 Dia 1-3. Agendamento na DPU (caso o segurado seja hipossuficiente).
 
-Dia 6 (após o prazo de 5 dias úteis da notificação). Caso persista a inércia, ajuizamento de mandado de segurança com pedido liminar contra três autoridades coatoras em litisconsórcio passivo. (a) Gerente-Executivo da GEX. (b) Chefe do SGBEN/GEX. (c) Superintendente Regional. Invocando art. 5º, LXIX e LXXVIII, da CF, arts. 48 e 49 da Lei 9.784/1999, art. 9º, VII, da Lei 13.146/2015, arts. 4º e 5º da LC 142/2013 e Decreto 6.949/2009. Pedido liminar com astreintes diárias (TRF3 admite expressamente, REM. NEC. CÍVEL 5002980-84.2020.4.03.6183).
+Dia 6 (após o prazo de 5 dias úteis da notificação). Caso persista a inércia, ajuizamento de mandado de segurança com pedido liminar contra três autoridades coatoras em litisconsórcio passivo. (a) Gerente-Executivo da GEX. (b) Chefe do SGBEN/GEX. (c) Superintendente Regional. Invocando art. 5º, LXIX e LXXVIII, da CF, arts. 48 e 49 da Lei 9.784/1999, art. 9º, VII, da Lei 13.146/2015, arts. 4º e 5º da LC 142/2013 e Decreto 6.949/2009. Pedido liminar com astreintes diárias (art. 537 do CPC).
 
 A qualquer tempo. Recurso administrativo ao CRSS/CRPS com pedido de nulidade da concessão por ausência de avaliação biopsicossocial. Meio paralelo de impugnar a aposentadoria viciada.
 
@@ -205,7 +205,7 @@ Ou Subseção de Araraquara (ou outra), em razão do art. 109, §2º, da CF (for
 
 ### 6.3. TRF3. Conflito de competência interno
 
-Conflito de Competência 0003547-33.2017.4.03.0000 (Órgão Especial). Cabe à Segunda Seção o julgamento de MS contra omissão de agente do INSS quanto a pedido administrativo.
+TRF3, Órgão Especial, CC 5007662-41.2019.4.03.0000, Rel. Des. Fed. André Nekatschalow, publ. 14/06/2019. Fixou a competência da 2ª Seção para o MS que pede apenas a análise de requerimento administrativo por excessiva demora do INSS (ementa em base-ms-competencia-autoridade-coatora-inss-crps COMPETENCIA-TRF3-MS-MORA-ADMINISTRATIVA.md). O CC 0003547-33.2017.4.03.0000 [conferir no TRF3] não teve relator, data nem conclusão confirmados.
 
 ### 6.4. Prazo decadencial e omissão continuada
 
@@ -259,7 +259,7 @@ Decreto Legislativo 186/2008 e Decreto 6.949/2009.
 
 Arts. 4º e 5º da LC 142/2013.
 
-Art. 13, §1º, da Portaria DIRBEN/INSS nº 1.231/2024 (que alterou a Portaria DIRBEN/INSS nº 1.056/2022) e art. 26, §1º, da Portaria DIRBEN/INSS nº 1.309/2025, que legitimam expressamente os notificados a abrir a tarefa 13975.
+Art. 13, §1º, da Portaria DIRBEN/INSS nº 1.231/2024 (revogada pelo art. 44, V, da Portaria 1.309/2025; apenas para atos anteriores a 04/11/2025) e art. 26, §1º, da Portaria DIRBEN/INSS nº 1.309/2025, que legitimam expressamente os notificados a abrir a tarefa 13975.
 
 ## 8. Documentos essenciais
 
@@ -315,7 +315,7 @@ Sexto, dimensione corretamente o escalonamento. Dia 1 para tudo paralelo. Dia 6 
 
 Sétimo, em MS, use litisconsórcio passivo necessário (Gerente-Executivo + Chefe do SGBEN + Superintendente Regional). Confira a admissão do litisconsórcio no MCP trf3 antes de ajuizar. A pluralidade de autoridades amplia a eficácia da liminar.
 
-Oitavo, em casos PCD, peça astreintes diárias com base no art. 537 do CPC. O precedente REM. NEC. CÍVEL 5002980-84.2020.4.03.6183 (TRF3) consta da versão anterior desta skill [NÃO CONFIRMADO].
+Oitavo, em casos PCD, peça astreintes diárias com base no art. 537 do CPC. O acórdão 5002980-84.2020.4.03.6183 do TRF3 não trata de astreintes e não serve de fundamento para esse pedido.
 
 ## 11. O que NÃO está nesta skill
 

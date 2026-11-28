@@ -18,7 +18,9 @@ A norma tem quatro artigos e trata do desligamento voluntário do PBF, com proce
 - **Art. 3º.** Os procedimentos técnicos estão em anexos publicados no portal do MDS e podem ser reeditados.
 - **Art. 4º.** Vigência na publicação.
 
-A IN não declara a anuência pressuposto do protocolo do BPC; a modalidade III depende da constatação de incompatibilidade de renda. Os anexos operacionais devem ser lidos na fonte antes de cada peça: [NÃO CONFIRMADO] quanto ao conteúdo do termo usado pelo INSS.
+A IN não declara a anuência pressuposto do protocolo do BPC; a modalidade III depende da constatação de incompatibilidade de renda.
+
+**Anexo I (procedimentos), publicado no portal do MDS.** Na modalidade pelo INSS, o desligamento "só será efetivamente realizado no PBF quando o valor recebido no Programa for o único motivo para o indeferimento do BPC". A família tem o Retorno Garantido, por reversão do cancelamento, "em prazo excepcional de até 36 meses, desde que atendidos os critérios de elegibilidade vigentes", e é comunicada por mensagem no aplicativo e no extrato do PBF. O Anexo III traz o termo de desligamento pelo aplicativo. O termo de anuência exibido no atendimento do INSS não consta dos anexos localizados: Não localizado; pedir cópia ao INSS.
 
 ## Marco normativo
 
@@ -36,8 +38,8 @@ A IN não declara a anuência pressuposto do protocolo do BPC; a modalidade III 
 ## Problemas da modalidade III
 
 1. **Consentimento.** O atendente do INSS opera programa gerido pelo MDS e não tem atribuição para orientar sobre seus efeitos. Anuência dada em vulnerabilidade, sem informação sobre os efeitos, sustenta a tese de erro substancial ou coação (CC, arts. 138 e 151).
-2. **Duplo prejuízo.** Se o BPC for indeferido, a família perde o PBF sem receber o BPC; o retorno exige nova habilitação e fila.
-3. **Informação prévia.** O termo deve informar que o desligamento independe do resultado do BPC, que o retorno não é automático e que o PBF entra no cálculo da renda do BPC pelo Decreto 12.534/2025. A omissão viola a Lei 13.460/2017, art. 6º.
+2. **Duplo prejuízo.** Pelo Anexo I, o desligamento ocorre apenas quando o PBF é o único obstáculo ao BPC. Se o BPC for indeferido por outro motivo e o desligamento ainda assim ocorrer, há violação do próprio procedimento; o Retorno Garantido de até 36 meses depende de CadÚnico atualizado e de perfil do programa, e não é automático.
+3. **Informação prévia.** O termo deve informar que o desligamento ocorre apenas se o PBF for o único obstáculo ao BPC (Anexo I), que o Retorno Garantido depende de pedido no prazo de até 36 meses e não é automático e que o PBF entra no cálculo da renda do BPC pelo Decreto 12.534/2025. A omissão viola a Lei 13.460/2017, art. 6º.
 4. **Legalidade.** Ato infralegal não pode condicionar o acesso ao BPC sem lei (CF, art. 5º, II). O Decreto 12.534/2025 trata do cômputo da renda e não autoriza o desligamento como requisito do requerimento.
 
 ## Tese central
@@ -72,7 +74,7 @@ Detalhe em `base-devolucao-valores-irrepetibilidade-tema979-tema692`.
 - **A IN apenas regulamenta procedimento.** Se aplicada como condição do protocolo, cria restrição sem lei.
 - **O Decreto 12.534/2025 torna o desligamento consequência lógica.** O decreto trata do cálculo da renda, e a própria IN exige constatação de incompatibilidade de renda.
 - **O atendente apenas colhe a anuência.** Consentimento sem informação nem apoio é formal; Lei 13.460/2017 e Lei 13.146/2015, art. 84.
-- **O retorno ao PBF é possível a qualquer tempo.** A IN não prevê retorno automático, e o intervalo deixa a família sem renda.
+- **O retorno ao PBF é possível a qualquer tempo.** O Anexo I limita o Retorno Garantido a 36 meses e o condiciona a pedido, CadÚnico atualizado e perfil do programa; não há retorno automático, e o intervalo deixa a família sem renda.
 
 ## Cenários
 

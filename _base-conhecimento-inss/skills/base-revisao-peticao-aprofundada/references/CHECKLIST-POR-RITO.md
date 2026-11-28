@@ -81,7 +81,7 @@ Skills relevantes. `admissibilidade-barreiras-crps`, `recursos-superiores-crps`,
 
 ### Embargos de Declaração CRPS
 
-- [ ] Tempestividade (30 dias, art. 92, § 2º, do Regimento Interno do CRPS, conforme o registro do titular em `PADRAO-DE-ESCRITA.md`; texto do regimento não localizado no corpus local).
+- [ ] Tempestividade (30 dias da ciência do acórdão, art. 92, § 2º, do Regimento Interno do CRPS, Portaria MPS 125/2026; erro material a qualquer tempo; sem relevação da intempestividade, art. 92, § 8º).
 - [ ] Omissão, contradição, obscuridade ou erro material.
 - [ ] Pedido de efeito modificativo quando aplicável.
 

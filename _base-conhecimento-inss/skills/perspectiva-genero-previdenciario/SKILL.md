@@ -13,7 +13,7 @@ description: "Protocolo para Julgamento com Perspectiva de Gênero (Resolução 
 - Portaria CNJ 27/2021 (grupo de trabalho do Protocolo).
 - Recomendação CNJ 128/2022 (adoção do Protocolo).
 - Resolução CNJ 492, de 17/03/2023: torna obrigatória a observância do Protocolo pelo Poder Judiciário.
-- Comitê de acompanhamento instituído por portaria do CNJ em 2023 e cartilha da AJUFE sobre o direito previdenciário: números e datas [NÃO CONFIRMADO].
+- Portaria da Presidência do CNJ 329, de 16/11/2023: institui o Comitê de Acompanhamento e Capacitação sobre Julgamento com Perspectiva de Gênero, criado pela Resolução CNJ 492/2023 (alterada pelas Portarias CNJ 103/2025, 254/2025 e 192/2026).
 
 ## Precedentes conferidos
 
@@ -30,11 +30,11 @@ description: "Protocolo para Julgamento com Perspectiva de Gênero (Resolução 
 - "Do lar" ou "doméstica" em certidão reflete estereótipo do registro e não afasta a condição de segurada especial.
 - Trabalho doméstico, horta, criação de pequenos animais e preparo de alimentos integram o regime de economia familiar (Lei 8.213/1991, art. 11, §1º).
 
-**2. Pensão por morte com óbito anterior à CF/88.** A legislação anterior (LC 11/1971; Decreto 89.312/1984) exigia invalidez do marido para a pensão. A perspectiva de gênero sustenta o afastamento da exigência pela igualdade. TRF1, processo 1022338-53.2023.4.01.9999, citado como precedente: [NÃO CONFIRMADO].
+**2. Pensão por morte com óbito anterior à CF/88.** A legislação anterior (LC 11/1971; Decreto 89.312/1984) exigia invalidez do marido para a pensão. A perspectiva de gênero sustenta o afastamento da exigência pela igualdade. Precedente do TRF1 antes citado: Não localizado em fonte oficial.
 
-**3. Salário-maternidade da segurada especial.** Documentos de outros membros do grupo familiar como início de prova. Acórdão do TRF5 antes citado sem número: Não localizado.
+**3. Salário-maternidade da segurada especial.** Documento do cônjuge qualificado como empregado rural é início de prova material (Tema 327 TNU); documentos de outros membros do grupo familiar, nos termos da IN 128/2022 (`base-segurado-especial-autodeclaracao-arts-92-93-94`).
 
-**4. Incapacidade da dona de casa.** O laudo que separa a incapacidade para diarista ou doméstica da capacidade para as tarefas do lar contraria o PUIL 5018633-93.2022.4.04.7003 e deve ser impugnado (`auditoria-laudo-pericial`). Acórdão da 6ª Turma do TRF4 (rel. Des. Federal Taís Schilling Ferraz, 26/09/2025), que afastou o laudo pelo CPC, art. 479, e concedeu aposentadoria por incapacidade permanente a zeladora e dona de casa com discopatia e fibromialgia, citado com número de processo inválido: [NÃO CONFIRMADO]; localizar no MCP `iurisprudencia` antes de citar.
+**4. Incapacidade da dona de casa.** O laudo que separa a incapacidade para diarista ou doméstica da capacidade para as tarefas do lar contraria o PUIL 5018633-93.2022.4.04.7003 e deve ser impugnado (`auditoria-laudo-pericial`). No mesmo sentido, persuasivo: TRF4, AC 5004085-41.2024.4.04.7117 (6ª Turma, rel. Des. Federal Taís Schilling Ferraz, j. 23/09/2025, publicado em 26/09/2025; embargos de declaração parcialmente providos em 22/10/2025 apenas quanto a juros e correção monetária após a EC 136/2025), que deu provimento à apelação da segurada, zeladora e dona de casa com fibromialgia, com fundamento na perspectiva de gênero; a corrente da TNU e do TRF4 confirma a tese.
 
 **5. Violência doméstica.** O benefício contribui para a independência financeira da segurada; a situação reforça a urgência e o pedido de tutela (`base-cpc-tutela-provisoria-previdenciaria`).
 
@@ -73,7 +73,7 @@ description: "Protocolo para Julgamento com Perspectiva de Gênero (Resolução 
 1. O Protocolo reforça, mas não substitui, o fundamento previdenciário e a prova.
 2. Aplicar quando a desigualdade de gênero for causa da dificuldade probatória ou interpretativa; em incapacidade com questão apenas clínica, não altera o resultado.
 3. Cada invocação deve remeter a um fato e a um documento por ID.
-4. Projeto de decreto legislativo para sustar a Resolução CNJ 492/2023 e nota técnica do CNJ em sua defesa, mencionados em versões anteriores: [NÃO CONFIRMADO]; acompanhar.
+4. O PDL 89/2023, em trâmite na Comissão de Constituição e Justiça da Câmara dos Deputados, pretende sustar a Resolução CNJ 492/2023; o CNJ aprovou nota técnica em defesa da legitimidade do Protocolo. Enquanto não houver decreto legislativo aprovado, a Resolução vigora; acompanhar a tramitação.
 5. O Banco de Sentenças e Decisões do CNJ com aplicação do Protocolo está em https://www.cnj.jus.br/programas-e-acoes/protocolo-para-julgamento-com-perspectiva-de-genero/; quantitativos devem ser conferidos no portal.
 
 ## MCPs da casa

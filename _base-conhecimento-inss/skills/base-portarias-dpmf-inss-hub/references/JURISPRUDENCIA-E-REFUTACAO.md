@@ -54,7 +54,7 @@ Tema 312/STF. Critério econômico do BPC.
 
 Tema 640/STJ. Renda per capita.
 
-Tema 369/TNU. Avaliação biopsicossocial [NÃO CONFIRMADO].
+Tema 369/TNU (adverso; PUIL 0001882-94.2021.4.05.8500/SE). Trata da renda per capita, não da avaliação biopsicossocial. Benefício previdenciário acima de 1 salário mínimo recebido por idoso ou pessoa com deficiência do núcleo familiar entra pelo valor integral, porque o art. 20, §14, da LOAS exclui apenas o benefício de até 1 salário mínimo. Corrente: a TNU aplica a tese em 2026 para não conhecer pedidos de uniformização (PUIL 0003260-98.2024.4.05.8300). Pelo segurado, demonstre a miserabilidade pelas circunstâncias concretas do grupo familiar, que as razões de decidir do Tema 369 admitem (a aferição da miserabilidade na via judicial se faz à luz das circunstâncias concretas).
 
 ### 2.5. Em matéria de deficiência (Portaria Interministerial 1/2014 e Portaria Conjunta 2/2015)
 

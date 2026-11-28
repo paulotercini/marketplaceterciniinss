@@ -30,9 +30,7 @@ Uso. Citar a revogação no recurso ordinário e no recurso especial. Se o órg�
 
 ## 5. Nota 00792/2025/CONJUR-MPS/CGU/AGU
 
-Aplicada pela 4ª Câmara de Julgamento do CRPS no Acórdão 9955/2026 (sessão de 19/10/2026), com o Parecer 00217/2023/CONJUR-MPS/CGU/AGU. Os quatro registros válidos do ruído no PPP estão descritos no SKILL.md, Tese 6; o teor depende de fonte secundária [NÃO CONFIRMADO].
-
-O "Comunicado CRPS 99/2025", citado em outras skills como origem dos mesmos quatro cenários, Não localizado no acervo do CRPS [NÃO CONFIRMADO]. Preferir a Nota 00792/2025 e o Enunciado 13.
+Emitida pela CONJUR-MPS, aprovada pelo Despacho 00301/2025/CONJUR-MPS/CGU/AGU (09/07/2025) e divulgada no CRPS pelo Comunicado 99/2025, que trata da aplicabilidade da NHO-01 e da NR-15 na prova do ruído. Complementa o Parecer vinculante 00217/2023/CONJUR-MPS/CGU/AGU. Teor transcrito no voto do Acórdão 9955/2026 da 4ª Câmara de Julgamento (19/10/2026); os quatro registros válidos estão no SKILL.md, Tese 6. O Comunicado 99/2025 é citado nas ementas dos Acórdãos 2315/2026 (4ª CaJ) e 1779/2026 (13ª JR) e não é fonte autônoma; cite a Nota e o Enunciado 13.
 
 ## 6. Tema 555 do STF (ARE 664.335)
 

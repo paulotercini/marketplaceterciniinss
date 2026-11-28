@@ -72,7 +72,7 @@ Este documento reúne teses firmadas pelo Superior Tribunal de Justiça (STJ) em
 
 - **Tema 660:** A concessão de benefícios previdenciários depende de requerimento administrativo, conforme decidiu o Plenário do STF no julgamento do RE 631.240/MG.
 
-- **Tema 692:** A reforma da decisão que antecipa os efeitos da tutela final obriga o autor da ação a devolver os valores dos benefícios previdenciários ou assistenciais recebidos, o que pode ser feito por meio de desconto em valor que não exceda 30% da importância de eventual benefício que ainda lhe estiver sendo pago.
+- **Tema 692:** "A reforma da decisão que antecipa os efeitos da tutela final obriga o autor da ação a devolver os valores dos benefícios previdenciários ou assistenciais recebidos, o que pode ser feito por meio de desconto em valor que não exceda 30% (trinta por cento) da importância de eventual benefício que ainda lhe estiver sendo pago, restituindo-se as partes ao estado anterior e liquidando-se eventuais prejuízos nos mesmos autos, na forma do art. 520, II, do CPC/2015 (art. 475-O, II, do CPC/73)." [Tese reafirmada na questão de ordem da Pet 12.482/DF (DJe 24/05/2022), com redação definitiva fixada nos EDcl na Pet 12.482/DF, Rel. Min. Afrânio Vilela, DJe 11/10/2024 (AgInt nos EDcl no REsp 2.155.726, Segunda Turma, j. 26/03/2025), sem modulação de efeitos (REsp 2.233.621, Segunda Turma, j. 12/11/2025). Conferido no MCP `superiores` em 28/11/2026]
 
 - **Tema 694:** O limite de tolerância para configuração da especialidade do tempo de serviço para o agente ruído deve ser de 90 dB no período de 6.3.1997 a 18.11.2003, sendo impossível aplicação retroativa do Decreto 4.882/2003, que reduziu o patamar para 85 dB.
 

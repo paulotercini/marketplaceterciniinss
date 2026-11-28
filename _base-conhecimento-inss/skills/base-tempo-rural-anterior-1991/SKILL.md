@@ -21,7 +21,7 @@ Cenários em `references/FUNDAMENTOS-E-CENARIOS.md`; refutação às teses do IN
 - Súmula 577 STJ (Tema 638): reconhece-se tempo rural anterior ao documento mais antigo, com prova testemunhal convincente colhida sob contraditório.
 - Tema 1007 STJ: o tempo rural anterior a 1991, ainda que remoto e descontínuo, conta para a carência da aposentadoria híbrida, sem recolhimento, qualquer que seja a predominância do trabalho.
 - Tema 629 STJ: a ausência de prova eficaz leva à extinção sem resolução de mérito, e o segurado pode repropor a ação com prova nova.
-- Tema 219 TNU: conta o trabalho rural prestado antes dos 12 anos, com prova da atividade. A Súmula 5 TNU admite o trabalho de 12 a 14 anos anterior à Lei 8.213/91 [NÃO CONFIRMADO no catálogo].
+- Tema 219 TNU: conta o trabalho rural prestado antes dos 12 anos, com prova da atividade. A Súmula 5 TNU admite o trabalho de 12 a 14 anos anterior à Lei 8.213/91, devidamente comprovado. A corrente da TNU confirma a tese e afasta o óbice etário genérico, inclusive em recurso vindo da 7ª Turma Recursal de São Paulo (PUIL 0001647-46.2021.4.03.6314, D.E. 01/09/2025, com base na Súmula 5 e no Tema 219).
 - Tema 327 TNU: documento do cônjuge ou companheiro que o qualifica como empregado rural é início de prova material para a segurada especial.
 - Súmula 272 STJ, adversa: o segurado especial só obtém aposentadoria por tempo de serviço se recolher contribuições facultativas. Alcança o tempo posterior a 11/1991; o anterior conta sem recolhimento pelo art. 55, §2º.
 - Tema 609 STJ, adverso: a contagem recíproca do tempo rural anterior a 1991 no regime estatutário exige o comprovante de pagamento das contribuições.

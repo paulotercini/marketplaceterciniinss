@@ -4,7 +4,7 @@ Base normativa no SKILL.md.
 
 ## Valores
 
-Conferir a portaria interministerial do ano. Em 2024, cota de R$ 62,04 para remuneração até R$ 1.819,26 [NÃO CONFIRMADO]. Para outros anos, consultar a portaria vigente no período pedido.
+A partir de 1º/01/2026, cota de R$ 67,54 por filho para remuneração mensal até R$ 1.980,38 (Portaria Interministerial MPS/MF 13, de 09/01/2026, art. 4º) [conferir no DOU]. Para períodos anteriores, aplicar a portaria interministerial do ano de cada competência.
 
 ## Quem não recebe
 

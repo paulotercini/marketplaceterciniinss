@@ -9,7 +9,7 @@ description: "Skill da relevância da questão federal no recurso especial (EC 1
 
 Constituição. Art. 105, §2º (EC 125/2022), o recorrente demonstra a relevância das questões de direito federal "nos termos da lei", e o STJ apenas deixa de conhecer do recurso por esse motivo pela manifestação de 2/3 dos membros do órgão julgador. O §3º presume a relevância em ações penais, improbidade, valor da causa acima de 500 salários mínimos, inelegibilidade, acórdão contrário a jurisprudência dominante do STJ e outras hipóteses legais.
 
-Lei 15.484, de 4/08/2026 (PL 3.085/2026). Acrescenta o art. 1.035-A ao CPC e ajusta outros dispositivos do Código. Vigência 30 dias após a publicação (art. 7º) [conferir a data de publicação no DOU]. Pontos operacionais do art. 1.035-A.
+Lei 15.484, de 4/08/2026 (PL 3.085/2026). Acrescenta o art. 1.035-A ao CPC e ajusta outros dispositivos do Código. Publicada no DOU de 04/08/2026, edição extra; vigência 30 dias após a publicação (art. 7º), a partir de 03/09/2026 (LC 95/1998, art. 8º, §1º). Pontos operacionais do art. 1.035-A.
 
 1. A decisão de não conhecimento por irrelevância é irrecorrível (caput).
 2. A relevância considera questões econômicas, políticas, sociais ou jurídicas que ultrapassem os interesses subjetivos do processo (§1º).
@@ -18,7 +18,7 @@ Lei 15.484, de 4/08/2026 (PL 3.085/2026). Acrescenta o art. 1.035-A ao CPC e aju
 5. Reconhecida a relevância, o relator pode suspender os processos sobre a questão em todo o território nacional por 6 meses, prorrogáveis uma vez (§7º).
 6. Julgamento presencial, salvo voto do relator pela irrelevância ou pela reafirmação de jurisprudência (§8º).
 
-Transição. O tópico de relevância é exigido nos recursos interpostos contra acórdãos publicados após a entrada em vigor da lei (art. 4º). A lei também afasta o agravo do art. 1.042 contra inadmissão fundada em entendimento firmado no regime de relevância [conferir a redação final do art. 1.042 no texto compilado do CPC].
+Transição. O tópico de relevância é exigido nos recursos interpostos contra acórdãos publicados após a entrada em vigor da lei (art. 4º). A lei também deu nova redação ao art. 1.042 do CPC: "Cabe agravo contra decisão do presidente ou do vice-presidente do tribunal recorrido que inadmitir recurso extraordinário ou recurso especial, salvo quando fundada na aplicação de entendimento firmado em regimes de repercussão geral, de relevância da questão de direito federal infraconstitucional ou de julgamento de recursos repetitivos."
 
 ## Emenda Regimental STJ 53/2026
 
@@ -55,7 +55,7 @@ Negado seguimento ao REsp por conformidade com repetitivo, o único recurso é o
 
 ## Watch-list
 
-1. Data de publicação e de vigência da Lei 15.484/2026 e redação compilada dos arts. 988, 1.030, 1.039 e 1.042 do CPC.
+1. Redação compilada dos arts. 988, 1.030 e 1.039 do CPC após a Lei 15.484/2026.
 2. Ato regulamentar da Presidência do STJ sobre o resumo do art. 343-A.
 3. Emenda ao RISTJ que execute a Lei 15.484/2026 (art. 6º).
 4. Temas de reafirmação eletrônica do art. 257-F em matéria previdenciária.

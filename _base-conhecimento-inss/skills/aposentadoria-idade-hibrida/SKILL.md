@@ -102,27 +102,27 @@ Segue a regra de cálculo geral (EC 103, art. 26, ou art. 29, II, da Lei 8.213/9
 
 **Tema 131/TNU** (PEDILEF 5009416-32.2013.4.04.7200/SC). Na híbrida é irrelevante a natureza, rural ou urbana, do trabalho exercido no implemento do requisito etário ou no requerimento.
 
-**STF. RE 1.281.909/SP.** Decidiu em 21/09/2020 que a matéria do Tema 1007 não tem repercussão geral (infraconstitucional). A tese do STJ é definitiva.
+**STF. RE 1.281.909/SP (Tema 1104).** Em 25/09/2020 o STF declarou infraconstitucional a matéria, sem repercussão geral (trânsito em 09/02/2021). A tese do STJ é definitiva.
 
 ### Período posterior a novembro de 1991 (pós-Lei 8.213/91)
 
 **Não há tese vinculante do STJ específica para o pós-1991 na aposentadoria híbrida.** O Tema 1007 é textualmente restrito ao pré-1991. Esta é uma lacuna.
 
-**TNU. PUIL 1008411-25.2020.4.01.3500** (Rel. Juiz Federal Neian Milhomem Cruz, acórdão de 08/02/2024). O período de atividade rural anterior ou posterior à Lei 8.213/91 deve ser computado para carência na híbrida; a TNU invocou os embargos de declaração no REsp 1.674.221/SP (Tema 1007), em que o STJ afirmou que o tempo rural conta para a carência da híbrida "seja qual for o momento em que foi exercido".
+**TNU. PUIL 1008411-25.2020.4.01.3500** (Rel. Juiz Federal Neian Milhomem Cruz, acórdão de 08/02/2024). O período de atividade rural anterior ou posterior à Lei 8.213/91 deve ser computado para carência na híbrida; a TNU invocou os embargos de declaração no REsp 1.674.221/SP (Tema 1007), em que o STJ afirmou que o tempo rural conta para a carência da híbrida "seja qual for o momento em que foi exercido". A corrente da TNU confirma a tese para o período posterior a 1991.
 
-**TRF4.** Posição consolidada de que a aposentadoria híbrida dispensa contribuição para período rural pós-1991, distinguindo da aposentadoria por tempo de contribuição (que exige indenização). ACP 5038261-15.2015.4.04.7100/RS com efeitos nacionais reforça essa posição.
+**ACP 5038261-15.2015.4.04.7100/RS** (abrangência nacional, transitada em julgado, DER a partir de 05/01/2018). O INSS a cumpre pela Portaria Conjunta DIRBEN/PFE/INSS 94/2024, Anexo III, Seção I, que assegura a híbrida independentemente da última atividade e sem indenização do tempo de segurado especial, inclusive a partir de novembro de 1991. Na aposentadoria por tempo de contribuição, o rural posterior a 1991 continua a exigir indenização.
 
 **INSS. IN 128/2022, art. 257, §1º, I e II** (redação da IN 188/2025). Assegura a híbrida independentemente de o segurado exercer atividade rural ou urbana e de possuir qualidade de segurado ao tempo do requerimento ou do implemento dos requisitos. O art. 257-A, cujo inciso II dispensava as contribuições do tempo rural, foi revogado pela IN 188/2025. Para o rural pós-1991 sem contribuição, o fundamento é a jurisprudência acima e a coisa julgada da ACP 5038261-15.2015.4.04.7100/RS.
 
 ### Tratamento por categoria de segurado rural (pós-1991)
 
-**Segurado especial (art. 11, VII).** Contribuição presumida pelo exercício da atividade (art. 195, §8º, CF/88; art. 39, I; art. 26, III). Dispensa de recolhimento individual tanto para pré quanto para pós-1991. Posição pacífica na TNU, TRF3 e TRF4.
+**Segurado especial (art. 11, VII).** Contribuição presumida pelo exercício da atividade (art. 195, §8º, CF/88; art. 39, I; art. 26, III). Dispensa de recolhimento individual tanto para pré quanto para pós-1991. Na híbrida, a dispensa também consta da ACP 5038261-15.2015.4.04.7100/RS.
 
 **Empregado rural.** Contribuição devida pelo empregador (art. 34, I, Lei 8.213/91). Inadimplência patronal não prejudica o segurado. Conta como carência independentemente de recolhimento efetivo.
 
 **Trabalhador avulso rural.** Idêntico ao empregado (art. 34, I).
 
-**Contribuinte individual rural.** Categoria mais controversa. O INSS tende a exigir contribuição ou indenização na via administrativa. Na via judicial, TRF4 dispensa indenização na aposentadoria híbrida mesmo para CI rural pós-1991. Ponto de atenção que exige estratégia específica no caso concreto.
+**Contribuinte individual rural.** Categoria mais controversa. O INSS tende a exigir contribuição ou indenização na via administrativa. A ACP 5038261-15.2015.4.04.7100/RS dispensa a indenização apenas do segurado especial; para o CI rural pós-1991, exige-se o recolhimento ou a indenização; a partir de 04/2003, no serviço prestado a empresa, a falta de repasse é do tomador (Lei 10.666/2003, art. 4º).
 
 ### Tema 1104/STF (sem repercussão geral, matéria infraconstitucional)
 
@@ -142,19 +142,19 @@ Tese: "É constitucional o cômputo, para fins de carência, do período no qual
 
 ### Súmula 102 do TRF4
 
-Admite cômputo do período de benefício por incapacidade intercalado com "períodos contributivos ou de efetivo trabalho". Precedente de outra Região, persuasivo; formulação mais ampla que a do Tema 1125.
+"É possível o cômputo do interregno em que o segurado esteve usufruindo benefício por incapacidade (auxílio-doença ou aposentadoria por invalidez) para fins de carência, desde que intercalado com períodos contributivos ou de efetivo trabalho." Persuasiva no TRF3; formulação mais ampla que a do Tema 1125.
 
 ### Tensão interpretativa sobre intercalação
 
-O Tema 1125/STF exige "atividade laborativa" para intercalação. A Súmula 102/TRF4 e a jurisprudência da TNU aceitam "períodos contributivos" (incluindo contribuição como segurado facultativo). Há julgados do TRF4 que aceitam contribuição facultativa como intercalação [acórdão específico NÃO CONFIRMADO]. Não se exige número mínimo de contribuições nem que sejam imediatamente antes ou depois do benefício.
+O Tema 1125/STF exige "atividade laborativa" para intercalação. A Súmula 102/TRF4 e a Súmula 73/TNU aceitam "períodos contributivos" (incluindo contribuição como segurado facultativo). Não se exige número mínimo de contribuições nem que sejam imediatamente antes ou depois do benefício.
 
-**Estratégia.** Em petições, fundamentar primariamente no Tema 1125/STF + Súmula 73/TNU. Se o caso envolver apenas contribuição facultativa (sem atividade laborativa), acrescentar Súmula 102/TRF4 e a ratio decidendi do TRF4 sobre a amplitude do conceito de intercalação.
+**Estratégia.** Em petições, fundamentar primariamente no Tema 1125/STF + Súmula 73/TNU. Se o caso envolver apenas contribuição facultativa (sem atividade laborativa), acrescentar a Súmula 102/TRF4.
 
 ---
 
 ## 6. Inexigência de número mínimo de contribuições urbanas na híbrida
 
-**TRU da 4ª Região** (sessão de 15/03/2024, Rel. Juiz Julio Guilherme Berezoski Schattschneider) [número do processo não localizado]. A expressão "se forem considerados períodos de contribuição sob outras categorias do segurado" (art. 48, §3º) deve ser interpretada como dispensabilidade de um número mínimo de contribuições urbanas. Até uma única contribuição facultativa pode ser computada.
+**TRU da 4ª Região** (PUIL no AGR 5004974-73.2020.4.04.7007, Rel. Juiz Federal Julio Guilherme Berezoski Schattschneider, j. 15/03/2024, por maioria). A expressão "se forem considerados períodos de contribuição sob outras categorias do segurado" (art. 48, §3º) deve ser interpretada como dispensabilidade de um número mínimo de contribuições urbanas. Até uma única contribuição facultativa pode ser computada.
 
 Vincula apenas os JEFs da 4ª Região. No TRF3, uso persuasivo, ao lado do texto do art. 48, §3º, e do Tema 1007 STJ.
 
@@ -162,7 +162,7 @@ Vincula apenas os JEFs da 4ª Região. No TRF3, uso persuasivo, ao lado do texto
 
 ## 7. CI prestador de serviços. contribuições em atraso
 
-**Lei 10.666/2003, art. 4º.** Desde 04/2003 a empresa tomadora desconta e recolhe a contribuição do contribuinte individual que lhe presta serviço; a falta de repasse não prejudica o segurado (persuasivo: TRF1, 9ª Turma, 1002203-88.2021.4.01.9999 [NÃO CONFIRMADO]). Decidiu-se que, a partir da Lei 10.666/2003 (art. 4º), a responsabilidade pelo recolhimento das contribuições do CI prestador de serviços à pessoa jurídica é da empresa tomadora. O tempo de prestação deve ser reconhecido independentemente de recolhimento pela empresa, viabilizando aposentadoria por idade.
+**Lei 10.666/2003, art. 4º.** Desde 04/2003 a empresa tomadora desconta e recolhe a contribuição do contribuinte individual que lhe presta serviço; a falta de repasse não prejudica o segurado. O tempo de prestação deve ser reconhecido independentemente do recolhimento pela empresa, viabilizando a aposentadoria por idade.
 
 Consultar skill `indenizacao-contribuicoes-atraso` para procedimento completo quando o CI não tiver comprovação de prestação a empresas (caso exija indenização pelo art. 45-A).
 
@@ -170,7 +170,7 @@ Consultar skill `indenizacao-contribuicoes-atraso` para procedimento completo qu
 
 ## 8. Descaracterização de segurado especial na aposentadoria rural/híbrida
 
-**CNPJ antigo sem atividade empresarial efetiva não descaracteriza.** TRF6, 2ª Turma, Des. Federal Flavio Boson Gambogi, j. 27/08/2025 [número do processo não localizado; persuasivo]. Inscrição no CNPJ (1990-1991) e vínculo urbano curto (1989) não afastam a qualidade de segurada especial quando não comprovada atividade empresarial efetiva. Prova oral harmônica confirmou exercício de atividade rural durante todo o período de carência.
+**CNPJ antigo sem atividade empresarial efetiva não descaracteriza.** Inscrição antiga no CNPJ e vínculo urbano curto não afastam a qualidade de segurado especial quando não comprovada atividade empresarial efetiva e a prova oral confirma o trabalho rural no período de carência (Lei 8.213/91, art. 11, §§ 9º e 12).
 
 Consultar skill `segurado-especial-rural` para tratamento completo das hipóteses de (des)caracterização.
 
@@ -209,7 +209,7 @@ Consultar skill `segurado-especial-rural` para tratamento completo das hipótese
 
 4. **Valor da RMI na híbrida tende ao mínimo** quando predominam meses de segurado especial, que entram na média pelo limite mínimo (art. 48, §4º). Orientar o cliente antes do protocolo.
 
-5. **Intercalação com contribuição facultativa é tese forte no TRF4 mas não pacífica nacionalmente.** Em outras regiões, fundamentar com cautela.
+5. **Intercalação com contribuição facultativa não é pacífica.** O Tema 1125/STF fala em "atividade laborativa"; fundamentar com a Súmula 73/TNU e, como persuasiva, a Súmula 102/TRF4.
 
 6. **EC 103/2019 não alterou a idade do trabalhador rural** (55/60). Na híbrida, o INSS aplica 62/65.
 

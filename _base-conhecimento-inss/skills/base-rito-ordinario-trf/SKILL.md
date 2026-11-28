@@ -42,7 +42,7 @@ Ação rescisória (arts. 966 a 975). Detalhe em `base-cpc-acao-rescisoria-previ
 
 ## Resumo do art. 343-A do RISTJ
 
-A Emenda Regimental 53/2026 incluiu o art. 343-A no RISTJ e a Instrução Normativa STJ/GP 42/2026 o regulamentou. Toda inicial de ação originária e toda petição de recurso ao STJ deverá trazer resumo dos fundamentos, dos pedidos, da decisão impugnada e dos dispositivos invocados. O STJ informou, em 02/09/2026, que a exigência apenas vale depois de portaria da Presidência, ainda sem data. Conferir no portal do STJ se a portaria saiu antes de protocolar. Modelo em `references/ART-343-A-RISTJ-RESUMO-ANALITICO.md`.
+A Emenda Regimental 53/2026 incluiu o art. 343-A no RISTJ e a Instrução Normativa STJ/GP 42/2026 o regulamentou. Toda inicial de ação originária e toda petição de recurso ao STJ deverá trazer resumo dos fundamentos, dos pedidos, da decisão impugnada e dos dispositivos invocados. O STJ informou, em 02/09/2026, que a exigência apenas vale depois de portaria da Presidência. Até 28/11/2026 a portaria não foi localizada; conferir no portal do STJ antes de protocolar. Modelo em `references/ART-343-A-RISTJ-RESUMO-ANALITICO.md`.
 
 ## Espaço pró-segurado
 

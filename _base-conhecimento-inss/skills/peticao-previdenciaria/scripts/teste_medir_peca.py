@@ -5,7 +5,9 @@ def achados(md, tipo='comum'):
     return [msg for _, msg, _ in m.medir(md, tipo)[0]]
 
 # título do exemplo do titular passa; a versão coloquial com oração adjetiva cai
-assert not any('Título' in a for a in achados('## 2. DO PERÍODO DE 60 DIAS DE TEMPO DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADO NA REVISÃO\n\nTexto.'))
+assert not any('Título' in a for a in achados('## 2. DOS 60 DIAS DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADOS NA REVISÃO\n\nTexto.'))
+# título acima de doze palavras cai
+assert any('Título' in a for a in achados('## 2. DO PERÍODO DE 60 DIAS DE TEMPO DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADO NA REVISÃO\n\nTexto.'))
 assert any('oração adjetiva' in a for a in achados('## 2. DOS SESSENTA DIAS DO TEMPO ESTADUAL QUE A REVISÃO NÃO LANÇOU\n\nTexto.'))
 # data no título continua vedada
 assert any('Título' in a for a in achados('## 3. DO PERÍODO DE 01/02/1990 A 03/04/1995\n\nTexto.'))

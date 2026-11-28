@@ -104,7 +104,7 @@ Ficha clínica de medicina do trabalho (SESMT ou serviço terceirizado). ASO adm
 
 ### Fundamento legal
 
-CLT, art. 168. NR-07 (PCMSO), item sobre guarda do prontuário clínico individual [NÃO CONFIRMADO quanto à numeração na redação vigente da NR-07] (obrigação de guarda do prontuário clínico individual por no mínimo 20 anos após desligamento do trabalhador). LGPD, art. 18. Portaria MTE 3.214/78.
+CLT, art. 168. NR-07 (PCMSO), item 7.6.1.1: o prontuário do empregado deve ser mantido pela organização por, no mínimo, 20 anos após o desligamento. LGPD, art. 18. Portaria MTE 3.214/78.
 
 ### Destinatário
 

@@ -119,13 +119,13 @@ Quando o segurado for menor de idade no período analisado, registrar a fundamen
 
 **PUIL 0005459-58.2020.4.03.6338 (TNU, Rel. Juiz Federal Rodrigo Rigamonte Fonseca, disponibilizado em 23/10/2025).** Tese: "a inexistência de insurgência do INSS ou a impugnação genérica quanto à existência de vícios formais no PPP não é suficiente, por si só, para desconstituir o seu valor probante; para tanto, é necessária a impugnação apta a incutir no julgador dúvida objetiva quanto à sua idoneidade". O caso tratava de PPP sem carimbo e sem procuração do subscritor.
 
-**Tema 132 do TST (recurso repetitivo) [NÃO CONFIRMADO quanto ao processo e à data].** A pretensão de retificação e entrega do PPP é imprescritível. Alternativa quando o empregador nega ou distorce o PPP. Os efeitos financeiros do PPP retificado seguem o Tema 1124 do STJ (`tema-1124-instrucao-administrativa`).
+**Tema 132 do TST (IRR, RR-219-62.2024.5.12.0050, Tribunal Pleno, reafirmação de jurisprudência, afetado em 16/05/2025).** A pretensão de retificação e entrega do PPP tem natureza declaratória e não prescreve (CLT, art. 11, § 1º). Alternativa quando o empregador nega ou distorce o PPP. Os efeitos financeiros do PPP retificado seguem o Tema 1124 do STJ (`tema-1124-instrucao-administrativa`).
 
 **Natureza do PPP.** O PPP é declaração do empregador sobre fato (CPC, art. 408, parágrafo único). O empregador tem interesse contrário ao reconhecimento, porque a especialidade majora a contribuição do art. 57, § 6º, da Lei 8.213/91. Por isso a anotação de EPI eficaz ou de agente abaixo do limite admite prova em contrário.
 
 **Tema 1291 do STJ (REsp 2.163.429/RS, 1ª Seção, Rel. Min. Gurgel de Faria, j. 10/09/2025).** O contribuinte individual não cooperado tem direito ao reconhecimento do tempo especial após a Lei 9.032/95 (tese literal no `base-precedentes-catalogo-vinculantes`). O PPP não é o único meio admissível para CI não cooperado. Comprovação alternativa por laudos técnicos, NF de serviço, contratos e declarações de empresas contratantes. Impacto na auditoria de PPP: quando o segurado for CI autônomo (profissional liberal, prestador de serviço), a ausência de PPP formal não é óbice ao enquadramento especial. Acionar `defesa-probatoria-especial` (Parte IV) e `contribuinte-individual-in128` para enquadramento do CI.
 
-**Ruído na via administrativa e na judicial.** Pela Nota 00792/2025, o CRPS aceita a NR-15 apenas com NEN expresso; no JEF, a menção à NR-15 gera presunção relativa (PUIL 0001717). A diferença pesa na escolha da via, à luz do Tema 1124 do STJ. Consultar a skill `tempo-especial-peticoes-por-rito` para definição da via adequada.
+**Ruído na via administrativa e na judicial.** Pela Nota 00792/2025/CONJUR-MPS/CGU/AGU (Despacho 00301/2025, divulgada pelo Comunicado CRPS 99/2025), o CRPS aceita a NR-15 apenas com NEN expresso; no JEF, a menção à NR-15 gera presunção relativa (PUIL 0001717). A diferença pesa na escolha da via, à luz do Tema 1124 do STJ. Consultar a skill `tempo-especial-peticoes-por-rito` para definição da via adequada.
 
 ## Formulário e layout
 

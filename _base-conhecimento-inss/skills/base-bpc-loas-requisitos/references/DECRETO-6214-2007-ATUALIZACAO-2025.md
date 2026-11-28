@@ -315,6 +315,6 @@ Esta reference deve ser acionada AUTOMATICAMENTE em conjunto com.
 
 Decreto 6.214/2007, texto compilado do Planalto. URL canônica `https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6214.htm`.
 
-Decreto 12.534/2025, decreto modificador principal. Data de publicação no DOU: [NÃO CONFIRMADO].
+Decreto 12.534, de 25/06/2025, decreto modificador principal, publicado no DOU de 26/06/2025 (Planalto).
 
 ALERTA. Em caso de aplicação literal, sempre cotejar com o texto compilado oficial mais recente no Planalto. Esta reference é GUIA OPERACIONAL pró-segurado, não substitui a leitura do texto vigente no momento do ato.

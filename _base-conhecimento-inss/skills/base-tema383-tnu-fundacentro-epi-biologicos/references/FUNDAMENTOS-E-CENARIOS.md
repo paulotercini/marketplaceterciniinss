@@ -158,7 +158,7 @@ CAT (NR-32, item 32.2.3.5).
 
 PCMSO (NR-07). Registros de saúde ocupacional antes/depois da adoção do EPI.
 
-O parecer transcreve manifestação da Coordenação-Geral de Benefícios de Risco e Reabilitação Profissional do INSS, referida como Ofício Eletrônico nº 1/2022/PRES-FUNDACENTRO [NÃO CONFIRMADO quanto ao órgão emissor]:
+O parecer transcreve manifestação da Coordenação-Geral de Benefícios de Risco e Reabilitação Profissional do INSS, reproduzida no Ofício Eletrônico nº 1/2022/PRES-FUNDACENTRO. O ofício foi emitido pelo Presidente da Fundacentro em 20/01/2022 e dirigido ao Secretário Executivo do Ministério do Trabalho e Previdência e ao Secretário de Previdência (assunto: informação de eficácia de EPI no PPP; arquivo no portal gov.br da Fundacentro, Pareceres e Notas). A manifestação transcrita é do INSS, não da Fundacentro:
 
 "A informação prestada pela empresa no PPP acerca da eficácia ou não do EPI, por si só é suficiente para reconhecimento ou não de tempo de atividade especial. Porém, diante de insegurança quanta à informação prestada, é facultado ao Perito Médico Federal exigir que a empresa apresente os documentos que a subsidiaram, para que seja dada maior segurança à sua análise e decisão. Quanto à aferição em abstrato de ineficácia de EPI, entende-se que assim como aferição de eficácia, necessita estar baseada em LTCAT ou em documento que possa substituí-lo".
 

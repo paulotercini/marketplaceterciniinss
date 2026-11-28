@@ -41,9 +41,9 @@ Lei 8.213/91, art. 124. Vedações de acumulação no RGPS.
 
 Lei 8.112/90, art. 225. Vedação de acumulação de pensões no RPPS federal.
 
-Lei 3.765/1960 (pensões militares) [NÃO CONFIRMADO: conferir o dispositivo exato sobre acumulação].
+Lei 3.765/1960, art. 29, II (redação da MP 2.215-10/2001): permite acumular uma pensão militar com a de outro regime, observado o art. 37, XI, da CF.
 
-Portaria MTP 1.467/2022 (RPPS), disciplina dos redutores [NÃO CONFIRMADO: conferir o artigo].
+Portaria MTP 1.467/2022, art. 165 (RPPS): regras de acumulação de benefícios e aplicação dos redutores do art. 24 da EC 103.
 
 Súmula 359/STF. "Ressalvada a revisão prevista em lei, os proventos da inatividade regulam-se pela lei vigente ao tempo em que o servidor reuniu os requisitos necessários".
 
@@ -131,9 +131,7 @@ FAVORÁVEL ao segurado, por analogia, pois a tese se restringe ao art. 11 da EC 
 
 ### 5.7. RE 1.510.285/DF AgR
 
-Atenção. As fontes divergem sobre órgão julgador e data deste AgR (Segunda Turma em 09/12/2024 versus Primeira Turma em 26/05/2026, possivelmente agravos sucessivos). Conferir no portal do STF antes de citar em peça.
-
-Relator, órgão e data [NÃO CONFIRMADO].
+Segunda Turma, Rel. Min. Nunes Marques, j. 09/12/2024 (conferido na pesquisa de jurisprudência do STF).
 
 Aplicação do redutor do art. 24, § 2º, da EC 103/2019 em hipótese de acumulação de pensão por morte e aposentadoria de regimes distintos quando o óbito ocorreu APÓS 13/11/2019.
 
@@ -164,6 +162,8 @@ A aquisição da pensão posterior à EC 103/2019 inaugura nova relação juríd
 Linha sistêmica defendida no RE 1.510.285/DF e reiterada em julgados da Primeira Turma e do Pleno em 2024-2025.
 
 ATENÇÃO. ARE 1.475.653/SE NÃO foi localizado em fonte primária oficial com a numeração divulgada. Verificar antes de citar.
+
+A corrente das Turmas Recursais de SP contraria a Tese A quando o segundo benefício é concedido após a reforma. A 8ª Turma Recursal de SP aplicou a regra da EC 103 à aposentadoria concedida depois de 13/11/2019, ainda que os requisitos tivessem sido implementados antes (RecInoCiv 5006107-60.2023.4.03.6333, j. 29/06/2026). Nessa hipótese, sustentar o art. 24, §4º, com prova de que o direito ao benefício foi adquirido antes da reforma.
 
 ### 6.3. Estratégia para o segurado
 

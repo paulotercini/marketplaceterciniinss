@@ -45,13 +45,13 @@ O STF fixou no ARE 664.335: "Na hipótese de exposição do trabalhador a ruído
 
 ### Tese 6. Nota 00792/2025/CONJUR-MPS/CGU/AGU
 
-A existência da Nota está confirmada. A 4ª Câmara de Julgamento do CRPS a aplicou no Acórdão 9955/2026 (sessão de 19/10/2026), ao lado do Parecer 00217/2023/CONJUR-MPS/CGU/AGU e do Enunciado 13. O teor abaixo vem de fontes secundárias [NÃO CONFIRMADO]. A Nota, aprovada pelo Despacho 00301/2025/CONJUR-MPS/CGU/AGU, admite quatro registros do ruído no PPP:
+Emitida pela Consultoria Jurídica junto ao Ministério da Previdência Social (CONJUR-MPS/CGU/AGU), a Nota foi aprovada pelo Despacho 00301/2025/CONJUR-MPS/CGU/AGU, de 09/07/2025, e divulgada no CRPS pelo Comunicado 99/2025. Complementa o Parecer vinculante 00217/2023/CONJUR-MPS/CGU/AGU e vincula os membros do CRPS. Teor conferido no voto do Acórdão 9955/2026 da 4ª Câmara de Julgamento (sessão de 19/10/2026), que transcreve a Nota. Admite quatro registros do ruído no PPP:
 1. apenas a NHO-01, com presunção de uso do NEN;
 2. apenas o NEN, inerente à NHO-01;
 3. o NEN com a indicação da NHO-01;
 4. a NR-15, desde que acompanhada do NEN.
 
-Também registraria que "dosimetria" isolada não comprova o NEN e que a medição deve abranger toda a jornada. A íntegra não foi localizada em repositório público. Em peça, citar o número completo e requerer que o INSS junte a íntegra, pois o documento está em poder da Administração. Para PPP apenas com NR-15 e sem NEN, usar a Tese 1 ou a retificação do PPP.
+O Parecer 00217/2023 acrescenta que a mera referência à dosimetria não comprova o NEN e que a medição deve abranger toda a jornada, vedada a medição pontual. A íntegra da Nota não está em repositório público. Em peça, citar o número completo e requerer ao INSS a juntada. Pela corrente conferida no MCP iurisprudencia, as Câmaras de Julgamento do CRPS aplicam a Nota e o Comunicado 99/2025 (1ª CaJ, Acórdão 2751/2026; 4ª CaJ, Acórdãos 2315/2026 e 9955/2026), o que confirma as hipóteses 1 a 3 e afasta o PPP com NR-15 sem NEN. Para PPP apenas com NR-15 e sem NEN, usar a Tese 1 ou a retificação do PPP.
 
 ### Tese 7. Enunciado 12 da I Jornada do TRF4
 

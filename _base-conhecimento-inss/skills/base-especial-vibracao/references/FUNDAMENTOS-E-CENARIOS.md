@@ -23,8 +23,8 @@ O nível de ação é inferior a esses valores e não caracteriza a especialidad
 |---|---|---|
 | Operador de perfuratriz ou martelete pneumático | Todo o período | Função e equipamento (qualitativo) |
 | Operador de britadeira ou rompedor pneumático | Todo o período, como martelete | Equipamento; somar sílica (`base-especial-agentes-quimicos`) |
-| Motorista de caminhão ou ônibus | Até 28/04/1995 por categoria; desde 14/08/2014 por VCI medida | Medição pela NHO-09 |
-| Tratorista e operador de máquinas pesadas | Até 28/04/1995 por categoria (Súmula 70 da TNU para tratorista); desde 14/08/2014 por VCI | Medição pela NHO-09 |
+| Motorista de caminhão ou ônibus | Até 28/04/1995 por categoria; desde 06/03/1997 por VCI medida (ISO 2.631 até 13/08/2014; NR-15 depois) | Medição pela NHO-09 |
+| Tratorista e operador de máquinas pesadas | Até 28/04/1995 por categoria (Súmula 70 da TNU para tratorista); desde 06/03/1997 por VCI medida | Medição pela NHO-09 |
 | Operador de motosserra | Desde 14/08/2014 por VMB | Medição pela NHO-10; somar ruído |
 | Rolo compactador, bate-estacas | Desde 14/08/2014 | Medição de VCI e VMB |
 

@@ -66,7 +66,7 @@ O rol de 36 incisos é exemplificativo ("dentre outros"), como o art. 106 da Lei
 - Exclusão de período no Portal CNIS com o indicador ASE-NSE: apenas se recupera por recurso ou decisão judicial. Nenhuma ratificação ou exclusão sem análise do escritório (detalhe no reference de indicadores).
 - MEI fora das atividades que não descaracterizam (LC 155/2016) e inscrição no CNPJ: verificar a atividade efetiva (IN 128/2022, art. 112, §4º).
 - Comodato verbal ou sem registro: não ratifica na via administrativa (art. 93, I); em juízo, prova testemunhal.
-- Labor antes dos 12 anos: Tema 219 TNU e Enunciado 8 CRPS, V. Limite etário administrativo do Ofício-Circular 46/2019 [NÃO CONFIRMADO].
+- Labor antes dos 12 anos: Tema 219 TNU e Enunciado 8 CRPS, V. O Ofício-Circular 46/DIRBEN/INSS/2019 é tratado como revogado em fontes secundárias, sem ato revogador confirmado; a ratificação segue os arts. 115 a 118 da IN 128/2022 [NÃO CONFIRMADO quanto ao ato revogador].
 - Quilombola: declaração do INCRA com os requisitos do art. 93, §§5º a 9º. Indígena: certidão da FUNAI.
 - Período de graça do segurado especial por inatividade involuntária: Tema 348 TNU (`periodo-graca-qualidade-segurado`).
 

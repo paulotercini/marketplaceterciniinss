@@ -12,7 +12,7 @@ Requisitos, DIB, RMI, acréscimo e reavaliação no SKILL.md.
 | 4. Esclerose múltipla avançada, cadeirante, com cuidador | Acréscimo de 25% (art. 45), mesmo acima do teto. |
 | 5. B32 desde 2015 cessado em reavaliação sem exame específico | Conferir isenção do art. 101, §1º; restabelecimento com tutela de urgência. |
 | 6. Reabilitação com parecer de inviabilidade | Conversão em B32 (art. 62, §1º); Súmula 47 TNU para as condições pessoais. |
-| 7. Artrose lombar anterior à filiação agravada por trabalho pesado | Art. 42, §2º; concausa (art. 21, I) e B92. |
+| 7. Artrose lombar anterior à filiação agravada por trabalho pesado | Art. 42, §2º; concausa (art. 21, I) e B92, com laudo que identifique a contribuição direta do trabalho. A natureza degenerativa não exclui a concausa, mas a ação acidentária corre na Justiça Estadual (CF, art. 109, I). |
 | 8. B31 mantido quando já havia incapacidade permanente | Conversão retroativa, com DIB do B32 na data da incapacidade permanente e diferenças. |
 | 9. Homem com 21 anos de contribuição, incapacidade não acidentária | RMI de 62% da média; investigar nexo para B92 (100%). |
 

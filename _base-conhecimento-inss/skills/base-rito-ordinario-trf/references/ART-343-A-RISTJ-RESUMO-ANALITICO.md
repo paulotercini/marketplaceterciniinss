@@ -2,7 +2,7 @@
 
 ## Fonte
 
-Emenda Regimental 53/2026 incluiu o art. 343-A no Regimento Interno do STJ. A Instrução Normativa STJ/GP 42/2026 o regulamentou. Notícia oficial do STJ de 02/09/2026: a exigência apenas vale depois de portaria da Presidência, que concluirá a adaptação do peticionamento eletrônico do STJ e dos tribunais de segunda instância. Em 02/09/2026 a portaria não tinha data. Antes de protocolar, conferir no portal do STJ se ela já saiu.
+Emenda Regimental 53/2026 incluiu o art. 343-A no Regimento Interno do STJ. A Instrução Normativa STJ/GP 42/2026 o regulamentou. Notícia oficial do STJ de 02/09/2026: a exigência apenas vale depois de portaria da Presidência, que concluirá a adaptação do peticionamento eletrônico do STJ e dos tribunais de segunda instância. Até 28/11/2026 a portaria não foi localizada. Antes de protocolar, conferir no portal do STJ se ela já saiu.
 
 ## Redação
 

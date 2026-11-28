@@ -10,7 +10,7 @@ Cenários em `references/FUNDAMENTOS-E-CENARIOS.md`; refutação em `references/
 ## Base normativa
 
 - CF, art. 7º, XII, e art. 201, IV: salário-família ao segurado de baixa renda (EC 20/1998). A EC 72/2013 estendeu o direito ao empregado doméstico, regulamentado pela LC 150/2015.
-- EC 103/2019, art. 27, caput: até lei nova, o benefício cabe a quem tem renda bruta mensal até R$ 1.364,43, corrigida pelos índices do RGPS. O valor vigente sai da portaria anual MPS/MF.
+- EC 103/2019, art. 27, caput: até lei nova, o benefício cabe a quem tem renda bruta mensal até R$ 1.364,43, corrigida pelos índices do RGPS. Em 2026, cota de R$ 67,54 para renda até R$ 1.980,38 (Portaria Interministerial MPS/MF 13/2026, art. 4º) [conferir no DOU].
 - Lei 8.213/91:
   - art. 65: devido ao empregado, inclusive o doméstico, e ao avulso, por filho ou equiparado (art. 16, §2º).
   - art. 65, parágrafo único: têm direito o aposentado por invalidez ou por idade e os demais aposentados com 65 anos (homem) ou 60 (mulher).

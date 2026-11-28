@@ -43,7 +43,7 @@ Primeiro, demonstrar que o capítulo é autônomo e que o recurso não o alcanç
 
 Segundo, a revisão da vida toda não gera parte incontroversa. A tese vigente do Tema 1102 STF é adversa ao segurado.
 
-Terceiro, o IRDR 18 do TRF4 (Corte Especial, 24/10/2019) admite o cumprimento definitivo imediato da parcela transitada; vincula a 4ª Região e é persuasivo no TRF3. Dados e tese em `execucao-cumprimento-previdenciario`, seção 1.2; conferir no portal do TRF4 antes de citar.
+Terceiro, o IRDR 18 do TRF4 (Corte Especial, 24/10/2019) admite o cumprimento definitivo imediato da parcela transitada; vincula a 4ª Região e é persuasivo no TRF3. Tese literal, conferida no TRF4, em `execucao-cumprimento-previdenciario`, seção 1.2.
 
 ## MCPs da casa
 

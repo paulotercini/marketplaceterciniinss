@@ -41,10 +41,10 @@ Dispositivos constitucionais: CF, arts. 7º, XXXI, 23, II, 24, XIV, 37, VIII, 40
 
 ## Direitos tributários
 
-- **IPI na compra de veículo.** Lei 8.989/1995, art. 1º, IV, para pessoas com deficiência física, visual, auditiva e mental severa ou profunda e autistas; pedido pelo SISEN, com laudo no modelo da Receita Federal. Periodicidade, prazo de validade da autorização e restrição de alienação: conferir a lei e a IN RFB vigentes [NÃO CONFIRMADO].
+- **IPI na compra de veículo.** Lei 8.989/1995, art. 1º, IV, para pessoas com deficiência física, visual, auditiva e mental severa ou profunda e autistas; pedido pelo SISEN, com laudo no modelo da Receita Federal. Veículo novo de até R$ 200.000,00 (art. 1º, §7º, Lei 14.287/2021); nova isenção apenas após 3 anos da aquisição anterior (art. 2º, parágrafo único, Lei 14.183/2021); alienação a quem não tem direito à isenção antes de 2 anos obriga ao pagamento do tributo (art. 6º); isenção com efeitos até 31/12/2026 (art. 9º, redação da Lei 14.287/2021; conferir eventual prorrogação no Planalto). Procedimento na IN RFB 1.769/2017, alterada pela IN RFB 2.081/2022.
 - **ICMS.** Convênio ICMS 38/2012 e lei estadual; vários estados restringiram a isenção (em São Paulo, Lei 17.293/2020). Conferir a lei local.
 - **IPVA.** Lei estadual; alguns estados restringem a deficiências física ou visual.
-- **Imposto de renda.** Lei 7.713/1988, art. 6º, XIV: isenção sobre aposentadoria, reforma ou pensão para as doenças listadas, entre elas cegueira e paralisia irreversível e incapacitante. Deficiência sem doença listada não gera isenção; surdez não consta do rol. Cegueira monocular abrangida pela jurisprudência do STJ [NÃO CONFIRMADO].
+- **Imposto de renda.** Lei 7.713/1988, art. 6º, XIV: isenção sobre aposentadoria, reforma ou pensão para as doenças listadas, entre elas cegueira e paralisia irreversível e incapacitante. Deficiência sem doença listada não gera isenção; surdez não consta do rol. O STJ entende que a cegueira do inciso XIV abrange a monocular (REsp 1.196.500/MT, 2ª Turma, j. 02/12/2010; Informativo 458).
 
 ## Trabalho e inclusão
 

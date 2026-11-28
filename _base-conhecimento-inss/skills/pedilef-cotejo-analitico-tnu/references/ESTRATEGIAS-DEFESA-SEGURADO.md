@@ -48,7 +48,7 @@ Confirmada a QO 59 na página oficial do CJF (aprovada por maioria em 15/04/2026
 
 Redigir a tese em chave de valoração jurídica de prova, nunca em chave de reexame. Exemplos concretos.
 
-**Caso tempo especial por ruído.** Errado, "a perícia provou que o ruído era de 87 dB". Correto, "o PPP indica NEN de 87 dB apurado pela NHO-01 em período posterior a 18/11/2003, acima do limite de 85 dB do Anexo IV do Decreto 3.048/99 (código 2.0.1); o recorrido, ao negar o enquadramento, deu ao art. 57 da Lei 8.213/91 e ao Tema 174 TNU interpretação divergente do paradigma." [conferir a tese literal do Tema 174 antes de usar]
+**Caso tempo especial por ruído.** Errado, "a perícia provou que o ruído era de 87 dB". Correto, "o PPP indica NEN de 87 dB apurado pela NHO-01 em período posterior a 18/11/2003, acima do limite de 85 dB do Anexo IV do Decreto 3.048/99 (código 2.0.1); o recorrido, ao negar o enquadramento, deu ao art. 57 da Lei 8.213/91 e ao Tema 174 TNU interpretação divergente do paradigma." A tese literal do Tema 174 está em `base-precedentes-catalogo-vinculantes/references/CATALOGO-TEMAS-TNU.md`; a TNU a reafirma com o Tema 317 (PUIL 5005735-30.2022.4.04.7009, j. 27/10/2026).
 
 **Caso segurado especial rural.** Errado, "o segurado é rural, trabalhou na lavoura". Correto, "a certidão do INCRA em nome do grupo familiar constitui razoável início de prova material, nos termos do art. 55, §3º, da Lei 8.213/91, valoração jurídica que o recorrido, ao exigir homologação pelo INSS do contrato de arrendamento, contrariou".
 

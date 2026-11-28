@@ -44,7 +44,7 @@ Tese fixada. "O recolhimento de contribuição previdenciária em valor inferior
 
 Ratio decidendi. O art. 195, §14, CF prevê como única penalidade o não cômputo como tempo de contribuição, sendo inconstitucional a extensão da restrição para outros fins por mero decreto (Decreto 10.410/2020 extrapolou poder regulamentar).
 
-**Atenção.** Contra o acórdão do Tema 349 TNU, o STF reconheceu repercussão geral no RE 1.544.748 (Tema 1467 STF, sessão virtual encerrada em 19/06/2026) e determinou a suspensão nacional dos processos sobre a mesma controvérsia. Nos benefícios com DIB anterior a 13/11/2019, o fundamento principal não depende do Tema 349: o art. 195, §14, da CF e o art. 19-E do Decreto 3.048/99 alcançam apenas competências a partir de 13/11/2019. Verificar se a suspensão alcança o caso antes de citar o tema.
+**Atenção.** Contra o acórdão do Tema 349 TNU, o STF reconheceu repercussão geral no RE 1.544.748 (Tema 1467 STF, Rel. Min. André Mendonça), ainda sem tese. Há determinação de suspensão nacional dos processos sobre a matéria, e as Turmas Recursais de SP e MS a aplicam e sobrestam o feito (11ª TR SP, RecInoCiv 5005516-26.2025.4.03.6302, j. 14/09/2026; 1ª TR MS, RecInoCiv 5000792-88.2025.4.03.6201, j. 28/09/2026). Nos benefícios com DIB anterior a 13/11/2019, o fundamento principal não depende do Tema 349, porque o art. 195, §14, da CF e o art. 19-E do Decreto 3.048/99 alcançam apenas competências a partir de 13/11/2019. Conferir o andamento do Tema 1467 e a data do reconhecimento no portal do STF antes de citar o Tema 349.
 
 ## 5. Contribuinte Individual Prestador de Serviço e Cooperado
 
@@ -64,7 +64,7 @@ PSC-MEN-SM-EC103. Substitui o PREC-MENOR-MIN para competências a partir de 11/2
 
 ## 7. Tempus Regit Actum
 
-Princípio consolidado no STF (Súmula 359). Os precedentes RE 567.360/MG-ED e EDcl no REsp 1.240.190/PR, citados em versões anteriores, seguem [NÃO CONFIRMADO].
+Princípio consolidado no STF (Súmula 359).
 
 Aplicação prática. Para benefícios com DIB anterior a 13/11/2019, aplicam-se as regras vigentes à época da concessão. Não havia vedação ao cômputo de contribuições abaixo do salário mínimo para fins de cálculo da RMI.
 

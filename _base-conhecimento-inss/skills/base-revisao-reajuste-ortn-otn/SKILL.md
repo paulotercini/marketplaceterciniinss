@@ -11,7 +11,7 @@ Revisões de benefícios concedidos antes da CF/88. Quase todas estão alcançad
 
 ## Teses
 
-1. **ORTN/OTN (Lei 6.423/77, art. 1º).** A lei mandou corrigir obrigações pecuniárias pela variação da ORTN. Nos benefícios calculados pela média de 36 salários (aposentadorias por idade, por tempo de serviço e especial), a jurisprudência exigiu a correção pela ORTN/OTN dos 24 salários de contribuição anteriores aos 12 últimos. Auxílio-doença, aposentadoria por invalidez e pensão calculados pelos 12 últimos salários não tinham correção e ficam fora.
+1. **ORTN/OTN (Lei 6.423/77, art. 1º).** A lei mandou corrigir obrigações pecuniárias pela variação da ORTN. Nos benefícios calculados pela média de 36 salários (aposentadorias por idade, por tempo de serviço e especial), a jurisprudência exigiu a correção pela ORTN/OTN dos 24 salários de contribuição anteriores aos 12 últimos (Súmula 7 do TRF3). Auxílio-doença, aposentadoria por invalidez e pensão calculados pelos 12 últimos salários não tinham correção e ficam fora.
 2. **Súmula 260 do ex-TFR:** "No primeiro reajuste do benefício previdenciário, deve-se aplicar o índice integral do aumento verificado, independentemente do mês da concessão, considerado, nos reajustes subsequentes, o salário mínimo então atualizado." Alcança benefícios anteriores à CF/88, até a vigência do art. 58 do ADCT.
 3. **Planos econômicos.** Plano Bresser: Decreto-Lei 2.335/1987. Plano Verão: Lei 7.730/1989. A Lei 7.604/1987 não é o Plano Bresser; ela fixou o piso de 95% do salário mínimo e a atualização prevista no art. 2º do Decreto-Lei 2.171/84 para o período de 11/1979 a 05/1984.
 
@@ -19,7 +19,7 @@ Revisões de benefícios concedidos antes da CF/88. Quase todas estão alcançad
 
 - Benefícios anteriores à MP 1.523/97: prazo decenal contado de 01/08/1997, esgotado em 01/08/2007 (Tema 313 STF).
 - Prescrição: apenas as parcelas anteriores ao quinquênio (Súmula 85 STJ). A Súmula 443 STF trata da prescrição do fundo do direito e não afasta a decadência do art. 103.
-- Pensão derivada: o pensionista tem legitimidade para revisar o benefício originário (Tema 1057 STJ), mas a decadência do instituidor o alcança [NÃO CONFIRMADO: conferir a jurisprudência atual do STJ].
+- Pensão derivada: o pensionista tem legitimidade para revisar o benefício originário apenas se não decaído o direito do instituidor (Tema 1057 STJ, tese III, REsp 1.856.967, j. 23/06/2021). As Turmas Recursais de SP aplicam essa ressalva (9ª TR SP, RecInoCiv 5023775-37.2023.4.03.6303, j. 28/02/2025).
 
 ## Onde ainda há espaço
 

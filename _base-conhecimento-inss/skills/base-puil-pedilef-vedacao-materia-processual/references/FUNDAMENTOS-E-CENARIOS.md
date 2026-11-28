@@ -8,7 +8,7 @@ Lei 10.259/2001, art. 14. Caput, cabimento por divergência entre Turmas Recursa
 
 RITNU (Resolução CJF 586/2019). Art. 12, prazo de 15 dias e demonstração da divergência quanto à questão de direito material. Art. 14, V, hipóteses de inadmissão, entre elas paradigma inválido (a), falta de cópia do paradigma (b), falta de cotejo (c), reexame de fato (d), matéria processual (e), fundamento autônomo não impugnado (f) e acórdão conforme entendimento dominante (g). Art. 14, §§2º a 5º, agravos.
 
-Resolução CJF3R 80/2022 (Regimento das Turmas Recursais e da TRU da 3ª Região), art. 11, VI, "e" [conferir numeração na versão vigente].
+Resolução CJF3R 80/2022 (Regimento das Turmas Recursais e da TRU da 3ª Região), art. 11, VI, "e" [conferir numeração na versão vigente], segundo o qual o juiz do exame preliminar não admite o pedido de uniformização nacional ou regional que versar sobre matéria processual.
 
 Súmulas 42 e 43 TNU.
 

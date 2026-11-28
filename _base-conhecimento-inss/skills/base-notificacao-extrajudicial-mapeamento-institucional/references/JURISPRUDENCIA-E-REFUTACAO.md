@@ -110,7 +110,7 @@ Astreintes diárias (R$ ___/dia).
 
 ### 9.2. Causa de pedir
 
-Violação a direito líquido e certo de o segurado ver seu pleito corretamente analisado, mediante avaliação biopsicossocial. Ver a Administração observar seu próprio normativo (art. 13 §1º Port. 1.231/2024 e art. 26 §1º Port. 1.309/2025).
+Violação a direito líquido e certo de o segurado ver seu pleito corretamente analisado, mediante avaliação biopsicossocial. Ver a Administração observar seu próprio normativo (art. 26, §1º, da Portaria 1.309/2025; para ato anterior a 04/11/2025, art. 13, §1º, da revogada Portaria 1.231/2024).
 
 ### 9.3. Pedido principal
 
@@ -136,4 +136,4 @@ Portal INSS (gov.br/inss).
 
 Portal AGU (gov.br/agu).
 
-Nota Técnica SEI/JFSP nº 9164268. Fluxo padronizado entre TRF3, INSS, Superintendência SRSE-I e PFE-INSS Regional SP.
+Nota Técnica nº 9164268/2022, do Centro Local de Inteligência de São Paulo com a Procuradoria Regional Federal da 3ª Região (AGU/PGF), publicada no Diário Eletrônico da Justiça Federal da 3ª Região (web.trf3.jus.br/diario/Consulta/BaixarPdf/29405, teor a conferir). Estuda alternativas ao volume de MS contra o INSS por demora e propõe fluxo entre Justiça Federal, INSS e Procuradoria.

@@ -39,7 +39,7 @@ A primeira página exibe cabeçalho timbrado em tabela de duas colunas, sem bord
 - Altura da linha: 993 twips
 
 **Logo (coluna 1).**
-- Imagem PNG opaca de fundo branco, alinhada à direita, em 83 x 75 px (cx="791210" cy="712470"), ver seção Logo do escritório
+- Imagem PNG opaca de fundo branco, alinhada à direita, em 96 x 75 px (cx="914400" cy="714375"), proporção do arquivo de 538 x 421 px, ver seção Logo do escritório
 
 **Texto de identificação (coluna 2), centralizado.**
 - Linha em branco (Bell MT, 8pt, espaçador superior)
@@ -132,7 +132,7 @@ Nas peças intermediárias o parágrafo de qualificação é "**[NOME DA PARTE A
 - `4. DA REAFIRMAÇÃO DA DER`
 - `5. REQUERIMENTOS` (título literal do titular, sem DA/DO, como QUESITOS)
 
-**Regra de títulos formais (Onda 162, 29/09/2026, determinação do titular para TODAS as peças).** O título de seção é formal, jurídico, numerado e nominal. Começa por DA, DO, DOS ou DAS (as únicas exceções são REQUERIMENTOS e QUESITOS, forma literal do titular) e nomeia o instituto, o requisito, o vício ou o pedido, como os exemplos reais acima, em até doze palavras e de preferência em uma linha da tabela preta. O `medir_peca.py` acusa apenas acima de dezesseis, margem que acomoda o número que mede o objeto, como no exemplo do titular, de catorze palavras. O título não traz fato, data, valor, ID, nome de documento do caso, adjetivo, advérbio nem juízo de valor, e não antecipa a conclusão. Desde a Onda 176, o título pode trazer em algarismos o número que mede o objeto, usa o vocabulário técnico do juízo e troca a oração adjetiva desenvolvida e o verbo coloquial pelo particípio técnico. O exemplo do titular é "2. DO PERÍODO DE 60 DIAS DE TEMPO DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADO NA REVISÃO", e não "2. DOS SESSENTA DIAS DO TEMPO ESTADUAL QUE A REVISÃO NÃO LANÇOU".
+**Regra de títulos formais (Onda 162, 29/09/2026, determinação do titular para TODAS as peças).** O título de seção é formal, jurídico, numerado e nominal. Começa por DA, DO, DOS ou DAS (as únicas exceções são REQUERIMENTOS e QUESITOS, forma literal do titular) e nomeia o instituto, o requisito, o vício ou o pedido, como os exemplos reais acima, em até doze palavras e de preferência em uma linha da tabela preta. O `medir_peca.py` acusa o título acima de doze palavras, sem contar o número da seção. O título não traz fato, data, valor, ID, nome de documento do caso, adjetivo, advérbio nem juízo de valor, e não antecipa a conclusão. Desde a Onda 176, o título pode trazer em algarismos o número que mede o objeto, usa o vocabulário técnico do juízo e troca a oração adjetiva desenvolvida e o verbo coloquial pelo particípio técnico. O exemplo é "2. DOS 60 DIAS DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADOS NA REVISÃO", e não "2. DOS SESSENTA DIAS DO TEMPO ESTADUAL QUE A REVISÃO NÃO LANÇOU".
 
 - Certo, "2. DA INCAPACIDADE LABORATIVA". Errado, "2. DA INCAPACIDADE TOTAL E PERMANENTE COMPROVADA DESDE MARÇO DE 2024".
 - Certo, "2. DA ATIVIDADE ESPECIAL POR EXPOSIÇÃO A RUÍDO". Errado, "2. DA EXPOSIÇÃO HABITUAL E PERMANENTE A RUÍDO DE 89 dB(A) NO PERÍODO DE 2005 A 2023".
@@ -141,7 +141,7 @@ Nas peças intermediárias o parágrafo de qualificação é "**[NOME DA PARTE A
 
 A persuasão que antes ia no título passa para a primeira frase da seção, que apresenta o dado decisivo com número, data e ID. O título delimita o capítulo, e o texto convence. A regra de títulos persuasivos das versões anteriores está revogada, inclusive a distinção que a Onda 157 fazia entre cortes superiores e demais peças.
 
-O `scripts/medir_peca.py` confere os títulos e aponta como achado IMPORTANTE o título que não começa por DA, DO, DOS ou DAS (exceto REQUERIMENTOS e QUESITOS), que passa de dezesseis palavras, que traz ano, data, medida em dB ou %, valor ou ID, que tem oração adjetiva desenvolvida (QUE, ONDE, QUAL, CUJO) ou verbo coloquial (LANÇAR), ou que usa termo valorativo como "comprovada", "indevido", "ilegal", "equivocado" ou "desde".
+O `scripts/medir_peca.py` confere os títulos e aponta como achado IMPORTANTE o título que não começa por DA, DO, DOS ou DAS (exceto REQUERIMENTOS e QUESITOS), que passa de doze palavras, que traz ano, data, medida em dB ou %, valor ou ID, que tem oração adjetiva desenvolvida (QUE, ONDE, QUAL, CUJO) ou verbo coloquial (LANÇAR), ou que usa termo valorativo como "comprovada", "indevido", "ilegal", "equivocado" ou "desde".
 
 ### Fechamento e Assinatura
 
@@ -285,7 +285,7 @@ const headerFirst = new Header({
                     new ImageRun({
                       data: logoBuffer,
                       type: "jpg",
-                      transformation: { width: 83, height: 75 } // ≈ 791210x712470 EMU
+                      transformation: { width: 96, height: 75 } // 914400x714375 EMU
                     })
                   ]
                 })
@@ -502,7 +502,7 @@ O `md2docx.js` recebe a logo pelo argumento `--logo <caminho>` e não procura o 
 
 Antes de converter, a logo passa pela trava da Onda 116. O PNG deve estar em modo RGB, sem canal alfa, com fundo branco puro, porque o arquivo antigo guardava sob a transparência o padrão xadrez do editor, que reaparecia no PDF, no PJe e na impressão. Verificação e correção em `base-peticao-previdenciaria-padrao-visual/assets/README-LOGO.md`.
 
-O script insere a logo em 83 x 75 px. A proporção real do arquivo (538 x 421 px) pede 96 x 75 px, e o ajuste depende de alteração no script, ainda não feita. Sem `--logo` ou com caminho inexistente, o script gera a peça sem logo e sem aviso, por isso a verificação abaixo é obrigatória.
+O script insere a logo em 96 x 75 px, na proporção real do arquivo (538 x 421 px). Sem `--logo` ou com caminho inexistente, o script gera a peça sem logo e emite aviso no stderr; a verificação abaixo continua obrigatória.
 
 ### Verificação obrigatória do cabeçalho pós-geração
 

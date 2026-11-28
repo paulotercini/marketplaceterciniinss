@@ -4,7 +4,7 @@ Textos dos catálogos `base-precedentes-catalogo-vinculantes`; conferir na fonte
 
 ## Precedentes
 
-- Súmula 5 TNU: "A prestação de serviço rural por menor de 12 a 14 anos, até o advento da Lei 8.213/91, devidamente comprovada, pode ser reconhecida para fins previdenciários."
+- Súmula 5 TNU: "A prestação de serviço rural por menor de 12 a 14 anos, até o advento da Lei 8.213, de 24 de julho de 1991, devidamente comprovada, pode ser reconhecida para fins previdenciários." Aplicada pela TNU em 2025 contra óbice etário genérico de Turma Recursal de SP.
 - Súmula 6 TNU: certidão de casamento ou documento com o cônjuge qualificado como lavrador é início de prova material para o outro cônjuge.
 - Súmula 14 TNU: "Para a concessão de aposentadoria rural por idade, não se exige que o início de prova material corresponda a todo o período equivalente à carência do benefício."
 - Súmula 30 TNU: o imóvel superior ao módulo rural não afasta, por si só, a qualidade de segurado especial comprovada a economia familiar.

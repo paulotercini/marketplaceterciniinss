@@ -419,9 +419,9 @@ Cruzamento com `aposentadoria-deficiencia` e `analise-bpc-loas`.
 
 CID-10 M79.7.
 
-Lei 15.176/2025 reconhece como deficiência.
+Lei 14.705/2023, art. 1º-C (incluído pela Lei 15.176/2025), equipara à deficiência mediante avaliação biopsicossocial.
 
-Critérios ACR 2010.
+Critérios ACR 2010, com a modificação de 2011 e a revisão de 2016 (Wolfe e colaboradores, Seminars in Arthritis and Rheumatism, 2016).
 
 Cruzamento com `base-pcd-fibromialgia-lei15176`.
 

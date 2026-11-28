@@ -10,7 +10,7 @@ RE 1.171.152/SC (acordo homologado em 09/12/2020; ex-Tema 1066 STF, cancelado em
 
 Tema 138 STF. Desfazimento de ato com efeitos concretos exige processo administrativo prévio.
 
-Súmula 160 TFR [NÃO CONFIRMADO na fonte oficial]. Suspeita de fraude não autoriza suspensão de plano, sem apuração administrativa.
+Súmula 160 TFR (texto transcrito do acórdão do TRF3 abaixo, sem conferência em fonte primária do TFR). "A suspeita de fraude na concessão de benefício previdenciário não enseja, de plano, a sua suspensão ou cancelamento, mas dependerá de apuração em processo administrativo." O TRF3 aplicou-a para restabelecer o benefício suspenso sem processo administrativo (10ª Turma, ApCiv 5000223-74.2019.4.03.6144) [NÃO CONFIRMADO: data de julgamento e relator a conferir no MCP trf3].
 
 ## 2. Refutação aos argumentos típicos do INSS
 

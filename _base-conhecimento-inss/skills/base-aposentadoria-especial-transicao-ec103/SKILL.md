@@ -83,7 +83,7 @@ Comparativo obrigatório entre quatro cenários. Primeiro, direito adquirido pr�
 
 Em caso de PPP deficiente, acionar `retificacao-ppp` para notificação da empresa.
 
-Em caso de ausência de PPP (empresa extinta ou inadimplente), usar prova emprestada, laudo de empresa similar, PGR ou perícia judicial (Súmula 198 do TFR) e, no JEF, a prova técnica simplificada do Enunciado 225 FONAJEF [NÃO CONFIRMADO]. O Enunciado 91 FONAJEF não supre o PPP e pode ser invocado pelo INSS contra perícia complexa no JEF. Acionar `defesa-probatoria-especial`.
+Em caso de ausência de PPP (empresa extinta ou inadimplente), usar prova emprestada, laudo de empresa similar, PGR ou perícia judicial (Súmula 198 do TFR) e, no JEF, a prova técnica simplificada (CPC, art. 464, §§ 2º a 4º; Enunciado 225 do XVIII FONAJEF). O Enunciado 91 FONAJEF não supre o PPP e pode ser invocado pelo INSS contra perícia complexa no JEF. Acionar `defesa-probatoria-especial`.
 
 ## MCPs da casa
 

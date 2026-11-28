@@ -10,7 +10,7 @@ Tema 138 STF (RE 594.296). "Ao Estado é facultada a revogação de atos que rep
 
 Tema 1013 STJ. Recebimento conjunto das rendas do trabalho e do benefício por incapacidade no período entre o indeferimento e a implantação judicial.
 
-Súmula 34 AGU. Trata de servidor público e de interpretação errônea da lei; no RGPS serve por analogia. A redação dada pela Portaria AGU 516/2025, registrada na base, [NÃO CONFIRMADO].
+Súmula 34 AGU. Trata de servidor público e de interpretação errônea da lei; no RGPS serve por analogia. Na redação da Portaria AGU 516, de 19/09/2025 (corpus `mcp-normas`), mantém irrepetíveis os valores recebidos de boa-fé por errônea interpretação da lei e admite o ressarcimento por erro de cálculo ou operacional, salvo boa-fé objetiva comprovada, com desconto em folha de 10%; segue o Tema 1009 STJ, paralelo ao Tema 979.
 
 ## 2. Refutação aos argumentos típicos do INSS
 

@@ -5,7 +5,7 @@
 - Lei 8.880/94, art. 21, §1º; Lei 10.999/2004, arts. 1º e 2º.
 - Tema 313 STF: decadência de 10 anos, contada de 01/08/1997 para benefícios anteriores à MP 1.523/97.
 - Tema 375 TNU (adverso): a MP 201/2004 não interrompeu a decadência.
-- Tema 1057 STJ: legitimidade do pensionista para revisar o benefício originário.
+- Tema 1057 STJ: legitimidade do pensionista para revisar o benefício originário, salvo se decaído o direito do instituidor (tese III).
 - Súmula 85 STJ: prescrição das parcelas anteriores ao quinquênio.
 
 Não se localizou precedente vinculante do STJ ou do STF sobre o mérito do índice; o direito decorre da própria Lei 10.999/2004. O Tema 415 STJ trata de tributo municipal e não se cita.

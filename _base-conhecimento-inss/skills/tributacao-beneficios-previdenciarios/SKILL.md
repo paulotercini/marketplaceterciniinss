@@ -77,7 +77,7 @@ O art. 27 da Lei 10.833/2003 prevê retenção de 3% na fonte sobre rendimentos 
 
 ### 3.1 Hipóteses legais
 
-O art. 6º, XIV, da Lei 7.713/88 (redação da Lei 11.052/2004) isenta do IR os proventos de aposentadoria ou reforma motivada por acidente em serviço e os percebidos por portadores das seguintes moléstias, com base em conclusão da medicina especializada, ainda que contraídas após a aposentadoria: moléstia profissional, tuberculose ativa, alienação mental, esclerose múltipla, neoplasia maligna, cegueira (inclusive monocular), hanseníase, paralisia irreversível e incapacitante, cardiopatia grave, doença de Parkinson, espondiloartrose anquilosante, nefropatia grave, hepatopatia grave, estados avançados da doença de Paget (osteíte deformante), contaminação por radiação e síndrome da imunodeficiência adquirida. A fibrose cística (mucoviscidose) consta do art. 30, §2º, da Lei 9.250/95 [NÃO CONFIRMADO: conferir a redação vigente].
+O art. 6º, XIV, da Lei 7.713/88 (redação da Lei 11.052/2004) isenta do IR os proventos de aposentadoria ou reforma motivada por acidente em serviço e os percebidos por portadores das seguintes moléstias, com base em conclusão da medicina especializada, ainda que contraídas após a aposentadoria: moléstia profissional, tuberculose ativa, alienação mental, esclerose múltipla, neoplasia maligna, cegueira (inclusive monocular), hanseníase, paralisia irreversível e incapacitante, cardiopatia grave, doença de Parkinson, espondiloartrose anquilosante, nefropatia grave, hepatopatia grave, estados avançados da doença de Paget (osteíte deformante), contaminação por radiação e síndrome da imunodeficiência adquirida. A fibrose cística (mucoviscidose) integra o rol por força do art. 30, §2º, da Lei 9.250/95.
 
 O art. 6º, XXI, estende a isenção aos valores de pensão quando o beneficiário pensionista for portador das mesmas doenças (exceto moléstia profissional).
 
@@ -91,7 +91,7 @@ O art. 6º, XXI, estende a isenção aos valores de pensão quando o beneficiár
 
 **Dispensa de requerimento administrativo.** Tema 1373/STF (RE 1.525.407/CE, Rel. Min. Luís Roberto Barroso, Plenário Virtual, unanimidade). Trânsito em julgado. Não se aplica o Tema 350/STF a essas demandas
 
-**Rol taxativo das doenças.** O rol do art. 6º, XIV, é taxativo (STJ, REsp 1.116.620/BA; STF, ADI 6025). Doenças não listadas, ainda que graves, não geram isenção. A cegueira do rol abrange a monocular na jurisprudência do STJ [NÃO CONFIRMADO: localizar o precedente]. A Lei 14.126/2021 classificou a visão monocular como deficiência sensorial e não trata de imposto de renda
+**Rol taxativo das doenças.** O rol do art. 6º, XIV, é taxativo (STJ, Tema 250, REsp 1.116.620/BA, Primeira Seção; STF, ADI 6025). Doenças não listadas, ainda que graves, não geram isenção. A cegueira do rol abrange a monocular (STJ, REsp 1.196.500/MT, Rel. Min. Herman Benjamin, Segunda Turma, j. 02/12/2010; AgRg nos EDcl no REsp 1.349.454/PR, Primeira Turma, j. 17/10/2013). A Lei 14.126/2021 classificou a visão monocular como deficiência sensorial e não trata de imposto de renda
 
 ### 3.3 Procedimento administrativo
 
@@ -129,13 +129,13 @@ A partir de R$ 88.200,01, sem redução
 
 ### 4.4 Tabela progressiva anual de incidência (ano-calendário 2026)
 
-A tabela anual corresponde a 12 vezes a mensal, se mantida sem alteração [NÃO CONFIRMADO: conferir a tabela publicada pela RFB]. A tabela que constava aqui (isenção até R$ 28.467,20) é a do ano-calendário 2025, que mesclou meses com tabelas diferentes.
+Tabela publicada pela Receita Federal para o exercício 2027, ano-calendário 2026 (página Tributação de 2026, gov.br/receitafederal).
 
 Base de cálculo até R$ 29.145,60, isento
 De R$ 29.145,61 a R$ 33.919,80. 7,5% (dedução R$ 2.185,92)
-De R$ 33.919,81 a R$ 45.012,60. 15% (dedução R$ 4.729,92)
-De R$ 45.012,61 a R$ 55.976,16. 22,5% (dedução R$ 8.105,88)
-Acima de R$ 55.976,16. 27,5% (dedução R$ 10.904,76)
+De R$ 33.919,81 a R$ 45.012,60. 15% (dedução R$ 4.729,91)
+De R$ 45.012,61 a R$ 55.976,16. 22,5% (dedução R$ 8.105,85)
+Acima de R$ 55.976,16. 27,5% (dedução R$ 10.904,66)
 
 ### 4.5 Deduções mantidas
 

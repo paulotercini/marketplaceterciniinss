@@ -8,7 +8,7 @@ Súmula 430 STF: "Pedido de reconsideração na via administrativa não interrom
 
 Acordo homologado no RE 1.171.152/STF (prazos por espécie no SKILL.md). Termo de acordo publicado pelo INSS em gov.br/inss; prazo inicial de 24 meses (cláusula 14.3).
 
-STJ, omissão continuada renova o prazo decadencial. MS 14.384/DF, Rel. Min. Jorge Mussi, DJe 28/02/2018; MS 20.426/DF, Rel. Min. Napoleão Nunes Maia Filho, DJe 18/12/2017; AgRg no REsp 1.293.389/TO, DJe 01/12/2014; MS 16.125/DF, DJe 07/06/2011; MS 16.083/DF, DJe 04/10/2011. Conferir o inteiro teor de cada um antes de transcrever.
+STJ, omissão continuada renova o prazo decadencial. MS 14.384/DF, Rel. Min. Jorge Mussi, DJe 28/02/2018; MS 20.426/DF, 1ª Seção, Rel. Min. Napoleão Nunes Maia Filho, j. 13/12/2017, DJe 18/12/2017.
 
 TRF4, 9ª Turma, RemNec 5006814-58.2024.4.04.7208, Rel. José Antonio Savaris, j. 18/02/2025 (persuasivo).
 
