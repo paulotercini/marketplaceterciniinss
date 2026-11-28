@@ -899,6 +899,7 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.ok(d.includes("o Dr. Marcos") && d.includes("entregar as chaves") && d.includes("não ofereça outro"));
   assert.ok(promptAgendar({ quando: "urgente", prof: "amanda", motivo: "perícia" }).includes("inclusive hoje"));
   assert.ok(promptAgendar({ quando: "sem_pressa", prof: "paulo", motivo: "x" }).includes("nem por vídeo ou telefone"));
+  assert.ok(promptAgendar({ quando: "urgente", prof: "paulo", motivo: "x" }).includes("nunca a ação \"nada\""));
   assert.ok(/adiantar o assunto/.test(d) && /assistente virtual/.test(d), "assunto e adiantar: regras do Paulo de 28.11.2026");
 }
 
