@@ -1300,3 +1300,7 @@ Relato do Paulo em 28.11. O segundo pedido para o mesmo cliente era recusado ("j
 
 ## F855 · Botão Agendar: assunto em frase legível (28.11.2026, v14.56)
 Relato do Paulo em 28.11 ("para pericia" incompreensível). A mensagem diz "para conversar sobre <assunto>"; o banco retira do início "falar sobre", "conversar sobre", "tratar de" e semelhantes (agendar_assunto). O campo passa a "Assunto", com exemplos "a perícia, a sentença, os documentos". Migração f855_agendar_texto_assunto.sql.
+
+## F856 · Botão Agendar: IA segue em conversa atribuída (28.11.2026)
+
+zap_ia_segue passa a valer também com agendar aguardando, até a equipe escrever depois do pedido. Antes, conversa atribuída ao advogado deixava o "Sim" do cliente apenas como sugestão.
