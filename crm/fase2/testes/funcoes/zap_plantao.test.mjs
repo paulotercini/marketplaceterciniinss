@@ -901,3 +901,14 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.ok(promptAgendar({ quando: "sem_pressa", prof: "paulo", motivo: "x" }).includes("nem por vídeo ou telefone"));
   assert.ok(/adiantar o assunto/.test(d) && /assistente virtual/.test(d), "assunto e adiantar: regras do Paulo de 28.11.2026");
 }
+
+{
+  // F850 · vídeo encaminhado sem texto e aviso automático de entrega: sem resposta; pergunta própria segue para a IA
+  const { semPedido } = await import("../../zap_plantao/index.ts");
+  const m = (o) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto: "", momento: "2026-11-27T23:06:00Z", ...o });
+  assert.equal(semPedido([m({ tipo: "video", encaminhada: 1 })]), true);
+  assert.equal(semPedido([m({ texto: "Chegará antes das 17h10. Esta mensagem é automática e não precisa ser respondida." })]), true);
+  assert.equal(semPedido([m({ tipo: "video", encaminhada: 1 }), m({ texto: "Doutor, isso vale para o meu caso?" })]), false);
+  assert.equal(semPedido([m({ tipo: "video" })]), false);
+  assert.equal(semPedido([m({ texto: "quero agendar" })]), false);
+}
