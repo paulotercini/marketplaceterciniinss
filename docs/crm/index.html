@@ -2542,6 +2542,12 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     pointer-events:none;z-index:calc(var(--z-painel) + 39)}
   .aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
+  .aviso.com-bt{overflow:hidden}
+  .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
+    transform-origin:left;animation:aviso-esvazia linear forwards}
+  .aviso.pausa .aviso-tempo{animation-play-state:paused}
+  @keyframes aviso-esvazia{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+  @media (prefers-reduced-motion:reduce){.aviso-tempo{animation:none;opacity:.6}}
   .aviso-bt{border:1px solid var(--p-cinza-22);background:none;color:var(--p-azul-17);font:inherit;
     font-size:12px;font-weight:700;border-radius:6px;padding:2px 10px;cursor:pointer}
   @media (hover:hover) and (pointer:fine){.aviso-bt:hover{background:var(--p-azul-40);color:var(--p-azul-11)}}
@@ -2556,6 +2562,14 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   #paleta li.pal-on{background:var(--p-verde-2)}
   #paleta .pal-t{font-size:12px;color:var(--cinza);width:52px;flex:none}
   #paleta .pal-vazio{color:var(--cinza);cursor:default}
+  .vazio-acao{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0}
+  .vazio-acao .meio-sub{margin:0}
+  .filtro-esp{margin-top:-4px}
+  .fchip-n{color:var(--cinza);font-size:12px;margin-left:2px}
+  .vazio-bt{border:1px solid var(--borda,var(--p-cinza-3));background:var(--branco,var(--p-branco));color:var(--sist);font:inherit;font-size:13px;font-weight:500;border-radius:6px;padding:4px 12px;cursor:pointer}
+  @media (hover:hover) and (pointer:fine){.vazio-bt:hover{border-color:var(--sist)}}
+  #paleta .pal-grupo{font-size:12px;color:var(--cinza);cursor:default;padding-top:8px;padding-bottom:2px}
+  #paleta li[role=option] u{text-decoration-color:var(--sist);text-underline-offset:2px}
   #paleta .pal-pe{margin:0;padding:6px 16px;font-size:12px;color:var(--cinza);border-top:1px solid var(--borda,var(--p-cinza-3))}
   .atalhos{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:10px;align-items:center}
   .atalhos>div{display:contents}
@@ -7503,7 +7517,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.67</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.68</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -7822,6 +7836,7 @@ let D = {};          // dados carregados: colaboradores, clientes, casos, ...
 // F420 · o Paulo confere só as Novidades: o aviso da extensão (?ir=patinss) abre nelas, e as coletas entram sozinhas
 var _telas = [], _telaAtual = null, _voltandoTela = false;   // F828 · a pilha das telas do voltar (ver marcarTela)
 const _hashIni = hashTela();   // F828 · a tela e a ficha do endereço, lidas antes de a primeira pintura reescrevê-lo
+let filtroEsp = new Set();   // F876 · espécies escolhidas nas pastilhas da lista
 let visao = new URLSearchParams(location.search).get("ir")==="patinss" ? "novidades" : (_hashIni.v || "meudia"), filtroColab = null, filtroVencidas = false, buscaTxt = "", clienteAberto = null, abaAtiva = 2, casoSel = null;
 // F236 · o Meu Dia tem filtro próprio e abre no dia de quem entrou; as listas (filtroColab) abrem na pessoa
 let filtroDia = null;
@@ -7940,14 +7955,23 @@ function avisoDesfazer(msg, voltar, ms = 8000){
   if(!el || typeof voltar !== "function") return aviso(msg, false);
   clearTimeout(_desfazerTimer);
   _desfazer = voltar;
-  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button>`;
+  // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
+  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
+  let resta = ms, ini = Date.now();
+  const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
+  const segue = ()=>{ if(!_desfazer || el.matches(":hover,:focus-within")) return; ini = Date.now(); el.classList.remove("pausa"); _desfazerTimer = setTimeout(esconderDesfazer, Math.max(resta,1500)); };
+  el.onmouseenter = el.onfocusin = pausa; el.onmouseleave = el.onfocusout = segue;
   _desfazerTimer = setTimeout(esconderDesfazer, ms);
   plim("suave");
 }
+// F876 · lista vazia diz uma frase e oferece a próxima ação em botão de uma palavra
+function vazioAcao(txt, rot, js){
+  return `<div class="vazio-acao"><p class="meio-sub">${txt}</p>${rot?`<button type="button" class="vazio-bt" onclick="${js}">${esc(rot)}</button>`:""}</div>`;
+}
 function esconderDesfazer(){
   const el = document.getElementById("aviso");
-  if(el){ el.classList.remove("on","com-bt"); el.style.pointerEvents = "none"; }
+  if(el){ el.classList.remove("on","com-bt","pausa"); el.style.pointerEvents = "none"; el.onmouseenter = el.onmouseleave = el.onfocusin = el.onfocusout = null; }
   clearTimeout(_desfazerTimer); _desfazer = null;
 }
 async function desfazerAgora(){
@@ -13136,12 +13160,20 @@ function renderBase(){
   // e segue a regra única de "de quem é" (ehDoColab), com a conta do que ficou de fora
   const nTodos = casosSel.length;
   if(filtroColab) casosSel = casosSel.filter(k=>ehDoColab(k, filtroColab));
+  // F876 · filtro composto: espécies em pastilhas, várias ao mesmo tempo, somadas ao filtro por pessoa, com a conta ao vivo
+  const espDe = k => k.especie || "Sem espécie", espConta = new Map();
+  casosSel.forEach(k=>espConta.set(espDe(k), (espConta.get(espDe(k))||0)+1));
+  [...filtroEsp].forEach(e=>{ if(!espConta.has(e)) filtroEsp.delete(e); });
+  if(filtroEsp.size) casosSel = casosSel.filter(k=>filtroEsp.has(espDe(k)));
+  const chipsEsp = espConta.size < 2 ? "" : `<div class="filtros filtro-esp" role="group" aria-label="Filtrar por espécie">`
+    + [...espConta].sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<button class="fchip ${filtroEsp.has(e)?"on":""}" data-fesp="${esc(e)}" aria-pressed="${filtroEsp.has(e)}">${esc(e)} <span class="fchip-n">${n}</span></button>`).join("")
+    + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
   const chipsCol = `<div class="filtros">`+[`<button class="fchip ${filtroColab===null?"on":""}" data-fcol="">Todos</button>`]
     .concat(equipeAtiva().map(x=>
       `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
       `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
-    +(filtroColab && visao!=="minhas" ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>`;
+    +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
+    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>` + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -13184,7 +13216,7 @@ function renderBase(){
           return gs.map(([c,ks])=>cartaoCliente(c,ks)).join(""); })((gs=>{ if(visao==="fase:prazo" && opcLista("ordem")==="prazo") gs.sort((x,y)=>{
             const m=ks=>ks.map(k=>k.prazo).filter(Boolean).sort()[0]||"9999";
             return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel)))
-      || (emAtend.length?"":"<p class='meio-sub'>Nenhum cliente aqui.</p>"));
+      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");
       if(v) v.onclick = () => { visao="novidades"; render(); };
@@ -13193,6 +13225,7 @@ function renderBase(){
     }
   }
   document.querySelectorAll("[data-fcol]").forEach(b=>b.onclick=()=>{ filtroColab=b.dataset.fcol||null; render(); });
+  document.querySelectorAll("[data-fesp]").forEach(b=>b.onclick=()=>{ const e=b.dataset.fesp; if(!e) filtroEsp.clear(); else filtroEsp.has(e)?filtroEsp.delete(e):filtroEsp.add(e); render(); });
   const cm = document.getElementById("chip-matriz"); if(cm) cm.onclick = () => { matrizImp = !matrizImp; render(); };
   ligarCartoes();
   // F236 · a linha diz o próximo passo: o texto da tarefa vem do banco na primeira vez
@@ -18202,7 +18235,7 @@ async function renderPericiasAviso(){
       <div class="chips" role="group" aria-label="Filtrar por tipo">${chip("data-t","medica","Perícia médica",_perTipo==="medica")}${chip("data-t","social","Avaliação social",_perTipo==="social")}</div>
     </div>
     <div class="grade">
-      <section class="lista" id="lista" aria-label="Perícias, da mais próxima à mais distante">${vs.length ? vs.map(perLinha).join("") : todas.length ? `<div class="vazio">Nenhuma perícia nesta situação. Escolha <b>Todas</b> para ver a lista inteira.</div>` : `<div class="vazio">Nenhuma perícia ou avaliação social agendada.</div>`}</section>
+      <section class="lista" id="lista" aria-label="Perícias, da mais próxima à mais distante">${vs.length ? vs.map(perLinha).join("") : todas.length ? vazioAcao("Nenhuma perícia nesta situação.", "Todas", "document.querySelector('[data-f=todas]')?.click()") : `<div class="vazio">Nenhuma perícia ou avaliação social agendada.</div>`}</section>
       <aside class="lado">
         <section class="card prev${aberta?" aberta":""}" id="prev" aria-labelledby="prev-tit" tabindex="-1">${perPrevia(sel)}</section>
         <details class="card notif" id="notif">${perNotif(sel)}</details>
@@ -63089,8 +63122,19 @@ function blocoDecadenciaDia(col){
 function pintarPaleta(q, i){
   _palIt = itensPaleta(q); _palI = i;
   const ul = document.getElementById("pal-lista"); if(!ul) return;
-  ul.innerHTML = _palIt.length ? _palIt.map((it,j)=>`<li role="option" data-pi="${j}" aria-selected="${j===i}" class="${j===i?"pal-on":""}"><span class="pal-t">${esc(it.tipo)}</span>${esc(it.rot)}</li>`).join("")
+  // F876 · grupos por tipo, trecho coincidente sublinhado e opção ativa anunciada ao leitor de tela
+  const qq = semAcento(String(q||"")).toLowerCase().trim();
+  const realce = t => { const k = qq ? semAcento(t).toLowerCase().indexOf(qq) : -1;
+    return k<0 ? esc(t) : esc(t.slice(0,k))+`<u>${esc(t.slice(k,k+qq.length))}</u>`+esc(t.slice(k+qq.length)); };
+  let ant = "";
+  ul.innerHTML = _palIt.length ? _palIt.map((it,j)=>{
+      const cab = it.tipo!==ant ? `<li role="presentation" class="pal-grupo">${esc(it.tipo==="Ação"?"Ações":it.tipo==="Lista"?"Listas":"Clientes")}</li>` : "";
+      ant = it.tipo;
+      return cab+`<li role="option" id="pal-o${j}" data-pi="${j}" aria-selected="${j===i}" class="${j===i?"pal-on":""}">${realce(it.rot)}</li>`; }).join("")
     : `<li class="pal-vazio">Nada encontrado.</li>`;
+  const inp = document.querySelector("#paleta input");
+  if(inp){ inp.setAttribute("role","combobox"); inp.setAttribute("aria-expanded","true");
+    _palIt.length ? inp.setAttribute("aria-activedescendant","pal-o"+i) : inp.removeAttribute("aria-activedescendant"); }
   ul.querySelectorAll("li[data-pi]").forEach(li=>li.onclick=()=>usarPaleta(+li.dataset.pi));
   ul.querySelector(".pal-on")?.scrollIntoView({block:"nearest"});
 }

@@ -555,7 +555,7 @@ async function renderPericiasAviso(){
       <div class="chips" role="group" aria-label="Filtrar por tipo">${chip("data-t","medica","Perícia médica",_perTipo==="medica")}${chip("data-t","social","Avaliação social",_perTipo==="social")}</div>
     </div>
     <div class="grade">
-      <section class="lista" id="lista" aria-label="Perícias, da mais próxima à mais distante">${vs.length ? vs.map(perLinha).join("") : todas.length ? `<div class="vazio">Nenhuma perícia nesta situação. Escolha <b>Todas</b> para ver a lista inteira.</div>` : `<div class="vazio">Nenhuma perícia ou avaliação social agendada.</div>`}</section>
+      <section class="lista" id="lista" aria-label="Perícias, da mais próxima à mais distante">${vs.length ? vs.map(perLinha).join("") : todas.length ? vazioAcao("Nenhuma perícia nesta situação.", "Todas", "document.querySelector('[data-f=todas]')?.click()") : `<div class="vazio">Nenhuma perícia ou avaliação social agendada.</div>`}</section>
       <aside class="lado">
         <section class="card prev${aberta?" aberta":""}" id="prev" aria-labelledby="prev-tit" tabindex="-1">${perPrevia(sel)}</section>
         <details class="card notif" id="notif">${perNotif(sel)}</details>
