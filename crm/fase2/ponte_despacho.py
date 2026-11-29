@@ -88,7 +88,8 @@ def main(argv):
                          "&ronda->despacho->>todo=is.null"
                          "&select=id,todo_task_id,origem_lista,prazo,importante,ronda") or []
     alvo = pendentes(casos)[:LIMITE]
-    estrelas = estrelas_a_levar(_rest("GET", "/rest/v1/casos?todo_task_id=not.is.null&fase=neq.encerrado"
+    # F862 · a ⭐ solta (sem despacho) só vai com PONTE_ESTRELA=1: a ordem de 29.11.2026 cobre a anotação e a data
+    estrelas = [] if os.environ.get("PONTE_ESTRELA") != "1" else estrelas_a_levar(_rest("GET", "/rest/v1/casos?todo_task_id=not.is.null&fase=neq.encerrado"
                                       "&or=(importante.is.true,todo_importante.is.true)"
                                       "&select=id,todo_task_id,origem_lista,importante,todo_importante") or [],
                                 {k["id"] for k in alvo})[:LIMITE]
