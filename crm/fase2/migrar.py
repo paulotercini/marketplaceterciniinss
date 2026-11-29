@@ -1378,7 +1378,9 @@ def gerar_sql(mapa):
         _sql_insert("andamentos", mapa["andamentos"]),
         _sql_insert("eventos", mapa["eventos"], chave="caso_id,tipo,data_hora"),
         _sql_insert("tarefas", mapa["tarefas"],
-                    update_cols=("prazo = coalesce(excluded.prazo, tarefas.prazo)", "concluida", "concluida_em")),
+                    # F868 · a tarefa pessoal do To Do (sem caso) segue a data do To Do, inclusive a data apagada
+                    update_cols=("prazo = case when excluded.caso_id is null then excluded.prazo "
+                                 "else coalesce(excluded.prazo, tarefas.prazo) end", "concluida", "concluida_em")),
         # só o item marcado mexe no status: aberto -> recebido, nunca o contrário
         _sql_insert("pagamentos", mapa.get("pagamentos", []), chave="todo_item_id",
                     update_cols=("descricao", "valor",
@@ -1447,6 +1449,35 @@ def _rest(url, chave, metodo, caminho, corpo=None, prefer=None):
                        "no Supabase e tente de novo.")
         raise BancoRecusou(recado)
 
+
+
+def soltas_orfas(mapa, tarefas_banco, cards_banco, minimo=50):
+    """F868 · tarefa pessoal e card de aposentadoria vindos do To Do (id uuid5, do uid()) cuja tarefa sumiu
+    do To Do (apagada ou movida de lista, que troca o id) ficavam abertos com a data antiga, nas Vencidas.
+    Devolve (ids de tarefas a concluir, ids de cards a desligar). Leitura do To Do pequena demais = nada."""
+    if len(mapa.get("casos") or []) < minimo:
+        return [], []
+    vivas = {t["id"] for t in mapa.get("tarefas") or []}
+    vivos = {l["id"] for l in mapa.get("lembretes") or []}
+    v5 = lambda i: len(i or "") == 36 and i[14] == "5"
+    return ([t["id"] for t in tarefas_banco if v5(t["id"]) and t["id"] not in vivas],
+            [l["id"] for l in cards_banco if l.get("tid") and l["id"] not in vivos])
+
+
+def faxina_soltas(url, chave, mapa):
+    tb = _rest_todas(url, chave, "/rest/v1/tarefas?caso_id=is.null&particular_de=not.is.null"
+                                 "&or=(concluida.is.null,concluida.is.false)&select=id")
+    cb = _rest_todas(url, chave, "/rest/v1/lembretes?tipo=eq.aposentadoria_futura&ativo=is.true"
+                                 "&select=id,tid:detalhes->>todo_task_id")
+    tf, cd = soltas_orfas(mapa, tb, cb)
+    agora = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    for i in tf[:LIMITE_FAXINA]:
+        _rest(url, chave, "PATCH", f"/rest/v1/tarefas?id=eq.{i}", {"concluida": True, "concluida_em": agora},
+              prefer="return=minimal")
+    for i in cd[:LIMITE_FAXINA]:
+        _rest(url, chave, "PATCH", f"/rest/v1/lembretes?id=eq.{i}", {"ativo": False}, prefer="return=minimal")
+    if tf or cd:
+        print(f"  F868 · sumiram do To Do: {len(tf)} tarefa(s) pessoal(is) concluída(s), {len(cd)} card(s) desligado(s)")
 
 def _rest_todas(url, chave, caminho, pagina=1000):
     """GET completo: o Supabase corta qualquer resposta em 1000 linhas, sem
@@ -1647,6 +1678,10 @@ def subir_rest(mapa):
     except Exception as e:                              # noqa: BLE001
         print(f"::warning::A faxina dos casos fantasmas falhou ({type(e).__name__}: {e}). "
               "A sincronização seguiu normalmente.")
+    try:
+        faxina_soltas(url, chave, mapa)
+    except Exception as e:                              # noqa: BLE001
+        print(f"::warning::A faxina das tarefas pessoais e cards falhou ({type(e).__name__}: {e}).")
 
     # MERGE NÃO-DESTRUTIVO do processo/NB: o upsert manda a linha INTEIRA, e
     # tarefa sem número no To Do mandava processo=null — apagando, toda hora,

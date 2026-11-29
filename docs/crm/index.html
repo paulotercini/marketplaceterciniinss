@@ -5980,7 +5980,7 @@ html .tipo-mais.mais-baixo .tl-mais-menu{left:0;right:auto}
 /* F373 · a ⭐ do canto da ficha, abaixo do ⋯ e um pouco maior */
 .det-imp{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--borda,var(--p-cinza-3));border-radius:8px;background:var(--fundo-card,var(--p-branco));color:var(--cinza,var(--p-cinza-15));cursor:pointer;padding:0}
 .det-imp.on{color:var(--p-rosa-4);border-color:var(--p-rosa-4);background:var(--p-rosa-1)}
-.det-imp.on:not(.det-notas,.det-grav) svg path{fill:currentColor}
+.det-imp.on:not(.det-notas,.det-grav,.det-pasta) svg path{fill:currentColor}
 .det-imp.det-grav.pendente{color:var(--p-laranja-45);border-color:var(--p-laranja-31);background:var(--p-laranja-3)}
 .det-imp.det-grav.gravando{color:var(--p-branco);border-color:var(--p-vermelho-19);background:var(--p-vermelho-19);animation:piscaRec 1s infinite}
 .escrever{position:relative}
@@ -5995,7 +5995,8 @@ dialog.confirmar .grav-casos{flex-wrap:wrap}
 /* F403 · Anotações rápidas no lugar do ⋯; o ponto vermelho avisa a anotação que ninguém abriu */
 /* no computador a ⭐ desce para baixo do ⋯, no espaço vazio à direita da segunda linha */
 .app:not(.celular) .det-mais-col{position:relative}
-.app:not(.celular) .det-mais-col > .det-imp:not(.det-notas,.det-grav){position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:calc(var(--z-pagina) + 1)}
+.app:not(.celular) .det-mais-col > .det-imp:not(.det-notas,.det-grav,.det-pasta){position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:calc(var(--z-pagina) + 1)}
+.app:not(.celular) .det-mais-col:has(> .det-pasta) > .det-imp:not(.det-notas,.det-grav,.det-pasta){left:auto;right:0;transform:none}
 html .det-topo .linha1 > .det-canto{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 html .lc-cab .lc-menu{margin-left:auto}
 html .zl-mais .zl-link{text-decoration:none;color:inherit}
@@ -7476,9 +7477,18 @@ html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
 /* F847 · trilho da fase atual no tom claro da própria fase; "sem data" em cinza */
 html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:color-mix(in srgb,var(--c) 16%,var(--p-branco))}
 html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400}
+.lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
+/* F867 · linha enxuta das listas de casos (Paulo, 29.11.2026): nome com a espécie, previsão, data, atribuição e a estrela */
+@container (min-width:721px){
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta{grid-template-columns:minmax(0,1fr) 220px 124px 28px 24px 32px}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-selos{grid-column:2}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-data{grid-column:3}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .avatares{grid-column:4}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-slot{grid-column:5}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .acoes{grid-column:6}
+}
 </style>
 </head>
-.lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
 <body>
 
 <div class="login" id="tela-login">
@@ -7489,7 +7499,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.60</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.62</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -10057,7 +10067,7 @@ function montarSidebar(){
     document.getElementById("grupo-visoes").parentElement.style.display = "none";
   } else {
   document.getElementById("grupo-visoes").parentElement.style.display = "";
-  document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>f!=="prazo").map(([f,rot])=>{   // F378 · Tarefas com Prazo é aba do Planejado
+  document.getElementById("grupo-fases").innerHTML = ordemDasFases().map(([f,rot])=>{   // F867 · Tarefas com Prazo volta ao menu (Paulo, 29.11.2026); segue também no Planejado
     const n = casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
     return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
       + (f==="aposentadoria_futura" ? itemContrib(rotu) : "");
@@ -10114,7 +10124,7 @@ function montarSidebar(){
       + item("planejado","🗓️ Planejado",dd.planejado[2])
       + item("agendaq","📅 Agenda",dd.agendaq[2])
       + item("minhas","👤 Atribuídas a mim",dd.minhas[2]);
-    const visiveis = ["escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
+    const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
     const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);   // F218
     document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>visiveis.includes(f))
@@ -12120,14 +12130,6 @@ function cartaoCliente(cli, casosMostrar){
     if(prox && !PZ_SO_TODO && (!dataProx || prox.data<=dataProx)){ dataProx = prox.data; quemProx = prox.quem||[]; }
     const pDia = prox && prox.data===dataProx ? prox : null;
     const kP = (pDia && pDia.k) || kData;
-    const esp = kP ? [kP.especie, String(visao).startsWith("fase:") ? "" : NOME_FASE[kP.fase]].filter(Boolean).join(" · ") : "";
-    const passo = pDia ? (pDia.resumo || (pDia.andId ? resumoAgenda(textoDoAndamento(pDia.andId), pDia.tc && D.colPorId.get(pDia.tc.colaborador_id)) : "")) : "";
-    const resumo = passo || motivo || (kData ? tituloCaso(kData) : "")
-      || (ks.length ? "" : ((cli.campos||{}).especie || "em atendimento"));
-    // F236 · o cliente com outros casos abertos avisa na linha (os títulos no title), e o card de
-    // aposentadoria com o direito já alcançado aparece em qualquer lista
-    const outros = (D.casosDoCliente.get(cli.id)||[]).filter(x=>x.fase!=="encerrado" && !ehPreCaso(x) && !ks.includes(x));
-    const card = cardsApos().find(l=>l.cliente_id===cli.id && cardVivo(l)), dDir = card && dataDireitoDoCard(card);
     // F236 · o prazo do tribunal mais próximo e a fila do TRF3 (com a data da consulta) ficam à vista mesmo
     // quando o próximo passo é outro
     const pTrib = PZ_SO_TODO ? null : ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))   // F857 · na transição, sem o aviso do PJe
@@ -12138,31 +12140,22 @@ function cartaoCliente(cli, casosMostrar){
         : prazoMin && dataProx===prazoMin && !PZ_SO_TODO ? `<span class="ag-fatal">Prazo fatal</span>` : "",
       evFut && !(pDia && pDia.ev && pDia.ev.id===evFut.id) ? `<span class="ag-tipo" title="${esc(evFut.tipo)}${evFut.local?" — "+esc(evFut.local):""}">${esc(evFut.tipo.split(" ")[0])} ${fmtBarra(dataSP(evFut.data_hora)).slice(0,5)} ${horaSP(evFut.data_hora)}</span>` : "",
       pTrib && !(pDia && pDia.prazo && pDia.data===pTrib.d) ? `<span class="ag-prazo" title="prazo do tribunal">Prazo ${esc(pTrib.s)} ${pTrib.d.slice(8,10)}/${pTrib.d.slice(5,7)}</span>` : "",
-      (s=>s ? `<span class="ag-tipo ag-susp" title="${esc(tituloSusp(s))}">⏸ ${esc(rotSusp(s))}</span>` : "")(ks.map(suspensaoDe).find(Boolean)),   // F417
-      kP ? seloParado(kP) : "",   // F441 · caso parado
-      kP && kP.etapa ? seloEtapaLista(kP) : "",   // F236 · a desatualizada avisa; F292 · em todas as listas, como o objetivo da tarefa no To Do
       fila ? `<span class="ag-tipo" title="posição na ordem de julgamento do TRF3, na data da consulta">Fila ${fila.ordem}º${fila.consultado_em?` em ${esc(fmtBarra(fila.consultado_em).slice(0,5))}`:""}</span>` : "",
       exig, dcb,
-      outros.length ? `<span class="ag-tipo" title="${esc(outros.map(x=>`${tituloCaso(x)} · ${NOME_FASE[x.fase]||x.fase}`).join("\n"))}">+${outros.length} caso${outros.length>1?"s":""}</span>` : "",
-      dDir && dDir.data<=hj ? `<span class="ag-prazo" title="card de Aposentadorias futuras com o direito já alcançado e sem caso: passe ao advogado">🙏 direito desde ${esc(fmt(dDir.data).slice(0,5))}</span>` : "",
-      ks.length===1 && ehPreCaso(ks[0]) ? `<span class="ag-tipo pre-caso" title="pré-caso: ainda não virou caso">Pré-caso · ${esc(passoDoPreCaso(ks[0]))}</span>` : "",
-      esp ? `<span class="ag-esp">${esc(esp)}</span>` : "",
+      ks.length===1 && ehPreCaso(ks[0]) ? `<span class="ag-tipo pre-caso" title="pré-caso: ainda não virou caso">Pré-caso · ${esc(passoDoPreCaso(ks[0]))}</span>` : "",   // F867 · o pré-caso segue identificado
     ].join("");
     const quem = [...quemProx, ...resp.filter(c=>!quemProx.includes(c))].slice(0,2);
     const dTxt = !dataProx ? "" : dataProx===hj ? "hoje" : `${dataProx.slice(8,10)}/${dataProx.slice(5,7)}${dataProx.slice(0,4)!==hj.slice(0,4)?"/"+dataProx.slice(2,4):""}`;
-    return `<div class="cartao ag-linha${ks.some(k=>k.urgente)?" urg":""}" data-cli="${cli.id}" data-casos="${ks.map(k=>k.id).join(",")}"${ks.length===1 && ehPreCaso(ks[0]) ? ` data-pc="${esc((ks[0].precaso||{}).id||ks[0].id)}"` : ""}>
+    return `<div class="cartao ag-linha ag-enxuta${ks.some(k=>k.urgente)?" urg":""}" data-cli="${cli.id}" data-casos="${ks.map(k=>k.id).join(",")}"${ks.length===1 && ehPreCaso(ks[0]) ? ` data-pc="${esc((ks[0].precaso||{}).id||ks[0].id)}"` : ""}>
     <span class="ag-data${!dataProx?"":dataProx<hj?" venc":dataProx===hj?" hoje":""}"${dica?` title="${esc(dica)}"`:""}>${dTxt}</span>
     <div class="ag-txt"><b>${esc(cli.nome)}</b>${seloContato(cli)}${/* teste 11.88, TRI-03: na coluna estreita os selos somem e dois pré-casos
       do mesmo cliente ficavam iguais; a espécie do pré-caso vai junto do nome */ ks.length===1 && ehPreCaso(ks[0])
-      ? `<span class="ag-pc-esp"> · ${esc(ks[0].beneficio || (ks[0].precaso||{}).especie || "benefício a definir")}</span>` : ""}${kP&&kP.especie?`<span class="ag-ben">${esc(kP.especie)}</span>`:""}${resumo?`<span class="ag-res">, ${esc(resumo)}</span>`:""}</div>
-    <span class="ag-c-lista">${esc(kP ? NOME_FASE[kP.fase==="outro" ? faseEfetiva(kP) : kP.fase]||"" : "")}</span>
-    <span class="ag-c-etapa">${kP && kP.etapa ? seloEtapaLista(kP) : ""}</span>
+      ? `<span class="ag-pc-esp"> · ${esc(ks[0].beneficio || (ks[0].precaso||{}).especie || "benefício a definir")}</span>` : ""}${kP&&kP.especie?`<span class="ag-ben">${esc(kP.especie)}</span>`:""}</div>
     <span class="ag-selos">${selos}</span>
     <span class="avatares" data-equipe="${cli.id}" title="atribuições — clique para editar">${quem.map(c=>
       `<span class="avatar mini" style="background:${c.cor}" title="${esc(c.nome)}">${esc(c.inicial)}</span>`).join("")}</span>
     <span class="ag-slot"></span>
     <span class="acoes">${ks[0]?`
-      <button class="acao-card fogo ${ks.some(k=>k.urgente)?"on":""}" title="Urgente" data-fogo="${ks[0].id}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 3.2 4.5 5.4 4.5 10a4.5 4.5 0 0 1-9 0c0-2.3 1.2-3.7 2.2-4.8.4 1.6 1.2 2.6 2.3 2.8-.4-2.6-.6-5.4 0-8Z"/></svg></button>
       <button class="acao-card ${imp?"on":""}" title="Importante" data-estrela="${ks[0].id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg></button>`:estrelaDaLinha(null, null, cli)}</span>
   </div>`;
   }
@@ -12690,7 +12683,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini" data-pc="pasta" title="Abrir a pasta do cliente no Windows Explorer">Pasta</button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -12737,7 +12730,6 @@ async function pcliAcao(p, b, cli){
     if(!box.isConnected) return;
     box.classList.add("pcl-tl"); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
     return; }
-  if(a==="pasta") return abrirExplorer(cli.id);   // F862 · proposta 4
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   if(a==="senha"){ const cr = await senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha"); if(!cr) return aviso("Sem senha do Meu INSS na ficha");
     if(s.dataset.vis){ return copiar(cr.valor, "Senha copiada 📋"); } s.textContent = cr.valor; s.dataset.vis = 1; b.title = "Copiar a senha"; return; }
@@ -15816,7 +15808,8 @@ let _agBase = null;
 // F858 · prazo único (decisão do Paulo, 28.11.2026): no Meu Dia, vencido é só o que vence no To Do
 // (o "Concluir em" do caso, a tarefa e o card); os alertas do CRM ficam nas listas próprias
 const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
-const vencidaDoTodo = i => !!(i.t || i.l || (i.k && !i.tc && i.data===i.k.prazo && (!i.selo || SELOS_TODO.includes(i.selo))));
+// F868 · o "Concluir em" que o To Do não tem mais (todo_prazo vazio ou outro) não vence no Meu Dia
+const vencidaDoTodo = i => !!(i.t || i.l || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo))));
 const contaNoDia = (i, hj) => i.data>=hj || !PZ_SO_TODO || vencidaDoTodo(i);
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
@@ -20347,7 +20340,7 @@ async function enviarZap(){
   if(!zapNota && barraAssumir(zapConvs.find(x=>x.id===conv))) return;
   if(_zapDesf){ clearTimeout(_zapDesf.timer); _zapDesf = null; document.querySelector(".ze-desf")?.remove(); }
   if(!zapNota && /\{[a-z_]+\}/.test(txt)){ travaZap(); return aviso("Há dado do caso sem preencher na mensagem"); }
-  const dest = zapNota ? null : await destinoComAgendada(conv);   // F865
+  const dest = zapNota ? null : await destinoComAgendada(conv);   // F869
   if(!zapNota && !dest) return;
   t.value=""; t.style.height=""; guardarRascZap(conv, "");
   // nota interna nasce com direcao E status 'interna' — o banco recusa
@@ -20399,7 +20392,7 @@ async function mandarArquivoZap(colado, conv = zapAberta){
   // 60 MB é o teto do WhatsApp; barrar aqui evita o arquivo subir para nada
   if(arq.size > 60*1024*1024) return aviso("Arquivo grande demais para o WhatsApp (máx. 60 MB)");
   if(barraAssumir(zapConvs.find(x=>x.id===conv))) return;
-  const dest = await destinoComAgendada(conv); if(!dest) return;   // F865
+  const dest = await destinoComAgendada(conv); if(!dest) return;   // F869
   const campo = () => zapAberta===conv ? document.getElementById("zap-txt") : null;   // o campo só é desta conversa enquanto ela está aberta
   const nome = nomeSeguro(arq.name || "arquivo");
   const caminho = `zap/${conv}/enviados/${Date.now()}-${nome}`;
@@ -20727,7 +20720,7 @@ function agendarZap(){
     const d = document.getElementById("za-dia").value, h = document.getElementById("za-hora").value||"09:00";
     const quando = new Date(`${d}T${h}:00-03:00`);
     if(!d || quando.getTime() < Date.now()+60000) return aviso("Escolha um horário no futuro");
-    const sem = new Date(`${d}T12:00:00-03:00`).getUTCDay();   // F865
+    const sem = new Date(`${d}T12:00:00-03:00`).getUTCDay();   // F869
     if((sem===0 || sem===6 || ehFeriado(d)) && !await confirmar("O dia escolhido é fim de semana ou feriado. Agendar mesmo assim?")) return;
     fecharCaixa();
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -20738,7 +20731,7 @@ function agendarZap(){
     await abrirConversa(zapAberta);
   };
 }
-// F865 · havendo agendada pendente, o envio pergunta para não inverter a ordem (arquivo antes da saudação)
+// F869 · havendo agendada pendente, o envio pergunta para não inverter a ordem (arquivo antes da saudação)
 async function destinoComAgendada(conv){
   const ag = await api(`/rest/v1/zap_mensagens?conversa_id=eq.${conv}&status=eq.agendada&select=status,enviar_em&order=enviar_em.desc&limit=1`).catch(()=>null);
   const pend = (ag||[]).filter(m=>m.status==="agendada");
@@ -20760,7 +20753,7 @@ async function destinoComAgendada(conv){
     document.getElementById("zg-so").onclick = ()=>{ fecharCaixa(); res({status:"fila"}); };
   });
 }
-// F865 · editar: o texto volta ao campo e a agendada é cancelada, para compor e agendar de novo
+// F869 · editar: o texto volta ao campo e a agendada é cancelada, para compor e agendar de novo
 async function editarAgendada(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
   if(!r || !r.length) return aviso("Esta mensagem já saiu");
@@ -20947,7 +20940,7 @@ function descartarAudioZap(){
 async function enviarAudioZap(){
   if(!zapAudio) return;
   if(barraAssumir(zapConvs.find(x=>x.id===zapAudio.conversa))) return;
-  const dest = await destinoComAgendada(zapAudio.conversa); if(!dest || !zapAudio) return;   // F865
+  const dest = await destinoComAgendada(zapAudio.conversa); if(!dest || !zapAudio) return;   // F869
   const {blob, conversa} = zapAudio;
   descartarAudioZap(); pintarConversaGuardando();
   const caminho = `zap/${conversa}/enviados/${Date.now()}-audio.webm`;
@@ -21538,7 +21531,7 @@ async function enviarAgendarIA(cliId){
   const motivo = String(v("ag-motivo")||"").trim();
   if(motivo.length<4) return aviso("Informe o assunto do atendimento");
   if(q==="data" && !(v("agia-data") && v("agia-hora"))) return aviso("Informe o dia e o horário");
-  // F865 · horário quebrado (16:23) chega ao cliente como "reservado": só quartos de hora
+  // F869 · horário quebrado (16:23) chega ao cliente como "reservado": só quartos de hora
   if(q==="data" && +v("agia-hora").slice(3,5) % 15) return aviso("Escolha o horário em quartos de hora (ex.: 16:15 ou 16:30)");
   try{
     const r = await api(`/rest/v1/rpc/agendar_programar`,{method:"POST", body:JSON.stringify({p_cliente:cliId, p_quando:q, p_prof:v("ag-prof"),
@@ -22466,7 +22459,7 @@ function renderContribuicoes(){
   const l = clientesContrib(), h = hoje();
   meio.innerHTML = `<div class="cli-todos"><ul class="cli-todos-l" id="ctb-l">${l.map(({c, q, px})=>
     `<li><button type="button" class="cli-todos-it" data-cli="${c.id}"><span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>
-      <span class="cli-todos-tx"><b>${esc(c.nome)}</b><span>${esc([qualFim(q), qualGuia(q), qualValor(q.valor)].filter(Boolean).join(" · "))}</span></span>
+      <span class="cli-todos-tx"><b>${esc(c.nome)}</b></span>
       <span class="ctb-px${px && px<=h ? " venc" : ""}">${px ? `pagar até ${fmtBarra(px)}` : "sem pagamento por vir"}</span></button>
       <button type="button" class="cad-mini" data-plano="${c.id}" title="ver o plano de pagamento">Plano</button></li>`).join("")
     || `<li class="meio-sub">Nenhum cliente com plano de pagamento ativo.</li>`}</ul></div>`;
@@ -24517,7 +24510,7 @@ function pintarFicha(){
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
       ${temaV10() && celular() ? (k=>k ? `<span class="cel-sub">${esc([k.especie, NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]].filter(Boolean).join(" · "))}</span>` : "")(casoSel && D.casoPorId.get(casoSel)) : ""}
       ${/* F403 · o ⋯ do cabeçalho saiu: no lugar, as Anotações rápidas do cliente; Separar e Não é cliente foram ao Cadastro (pedido do Paulo, 05.11.2026) */""}
-      ${botaoGravarFicha(cliId)}<span class="det-mais-col">${botaoRapidas(c)}${botaoEstrelaFicha(cliId)}</span>
+      ${botaoGravarFicha(cliId)}<span class="det-mais-col">${botaoPastaFicha(c)}${botaoRapidas(c)}${botaoEstrelaFicha(cliId)}</span>
       ${/* F274 · a situação do cliente e o ✕ andam juntos no canto direito, mesmo quando a linha quebra */""}
       <span class="det-canto">${temaV10() && !celular() ? "" : `${chipAlarme}${alCli && !ativosCli.length ? "" : stCli}`}
       ${chipAgendaCliente(c)}
@@ -30323,14 +30316,16 @@ function cabCard(l, c){
 let _cardsFiltro = null;   // F236 · sem escolha, abre nos vencidos quando há (senão, até 90 dias)
 function cartaoApos(l){
   const c = D.cliPorId.get(l.cliente_id); if(!c) return "";
-  const dd = dataDireitoDoCard(l), venc = l.proximo_em && l.proximo_em < hoje();
-  return `<div class="cartao card-apos" data-lemb="${l.id}" onclick="abrirCardApos('${c.id}')">
-    <span class="check" style="border-color:var(--verde)"></span>
-    <div class="info"><div class="nome">${esc(c.nome)}</div>
-      <div class="meta"><span class="chip fase">${esc(l.titulo||"Aposentadoria futura")}</span>
-        <span>${dd ? `direito ${dd.data < hoje() ? "desde" : "em"} <b>${fmt(dd.data)}</b>` : "sem data provável"}</span>
-        <span class="chip ${venc?"urg":"neutro"}">${l.proximo_em ? (venc ? "⏰ venceu " : "lembrete ") + fmt(l.proximo_em) : "sem lembrete"}</span>
-        ${(al=>al ? `<span class="chip urg" title="a aposentadoria começa no dia do pedido (Lei 8.213/91, art. 49)">⏰ direito há ${plu(al.dias, "dia", "dias")} · protocolar já</span>` : "")(alarmeDireito(l, c))}</div></div></div>`;   // F236
+  // F867 · a linha enxuta das listas: data, nome, previsão (o direito), atribuição
+  const dd = dataDireitoDoCard(l), hj = hoje(), d = l.proximo_em, resp = D.colPorId.get(l.responsavel_id);
+  const al = alarmeDireito(l, c);
+  return `<div class="cartao ag-linha ag-enxuta card-apos" data-lemb="${l.id}" onclick="abrirCardApos('${c.id}')">
+    <span class="ag-data${!d?"":d<hj?" venc":d===hj?" hoje":""}">${d ? (d===hj ? "hoje" : fmtBarra(d).slice(0,5)) : ""}</span>
+    <div class="ag-txt"><b>${esc(c.nome)}</b></div>
+    <span class="ag-selos">${al ? `<span class="ag-fatal" title="a aposentadoria começa no dia do pedido (Lei 8.213/91, art. 49)">Direito há ${plu(al.dias, "dia", "dias")}</span>`
+      : dd ? `<span class="ag-tipo">Direito ${fmtBarra(dd.data).slice(0,5)}</span>` : ""}</span>
+    <span class="avatares">${resp ? `<span class="avatar mini" style="background:${resp.cor}" title="${esc(resp.nome)}">${esc(resp.inicial)}</span>` : ""}</span>
+    <span class="ag-slot"></span><span class="acoes"></span></div>`;
 }
 async function abrirCardApos(cliId){ await abrirFicha(cliId); abaAtiva = 9; repintarFicha(); }
 function renderCardsApos(){
@@ -60306,6 +60301,11 @@ function rapidasDoCliente(c){
 const rapidaPendente = n => n && n.origem==="rapida" && !n.distribuida;
 const rapidasPendentes = c => (((c && c.campos) || {}).atendimento || []).filter(rapidaPendente);
 const IC_NOTA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M8 13h5M8 17h7"/><path d="m18.4 2.6 3 3L14 13l-4 1 1-4 7.4-7.4Z"/></svg>`;
+// F866 · a pasta do cliente ao lado do microfone e das Anotações rápidas (pedido do Paulo, 29.11.2026); o atalho crmpasta: é do Windows
+function botaoPastaFicha(c){
+  if(celular()) return "";
+  return `<button class="det-imp det-pasta" onclick="abrirExplorer('${c.id}')" title="Abrir a pasta do cliente no Windows Explorer" aria-label="Abrir a pasta do cliente no Windows Explorer">${CAD_IC.pasta.replace(/width="12" height="12"/,'width="20" height="20"')}</button>`;
+}
 function botaoRapidas(c){
   const p = rapidasPendentes(c).length;
   const t = p ? `Anotações rápidas: ${p} para distribuir a um caso` : "Anotações rápidas";

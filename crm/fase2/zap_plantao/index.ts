@@ -896,8 +896,9 @@ export const soImagem = (msgs: Msg[] = []) => {
   return r.length > 0 && r.every((m) => m.tipo === "imagem" && !String(m.texto || "").trim());
 };
 // F850 · rajada sem pedido (Paulo, 28.11.2026): mídia encaminhada sem texto ou aviso automático de loja/entrega não recebe resposta da IA;
+// F865 · fatura de operadora e robô de outra empresa (botões "Opções:", pesquisa de satisfação) também.
 // a conversa fica nova para a equipe. O guarda semNada empurrava o agente a responder o aviso automático.
-const RX_AUTOMATICA = /mensagem (?:é |e )?autom[aá]tica|n[aã]o precisa ser respondida|n[aã]o responda (?:a )?esta|esta mensagem foi gerada automaticamente|acompanhar (?:seu|o) envio|seu pedido (?:foi|est[aá]) (?:enviado|a caminho)|c[oó]digo de rastreio/i;
+const RX_AUTOMATICA = /mensagem (?:é |e )?autom[aá]tica|n[aã]o precisa ser respondida|n[aã]o responda (?:a )?esta|esta mensagem foi gerada automaticamente|acompanhar (?:seu|o) envio|seu pedido (?:foi|est[aá]) (?:enviado|a caminho)|c[oó]digo de rastreio|sua fatura (?:est[aá]|vence|foi)|^Op[cç][oõ]es: |entendo melhor frases|me diz o que achou d/im;
 export const semPedido = (msgs: Msg[] = []) => {
   const i = msgs.map((m) => m.direcao).lastIndexOf("entrada");
   let j = i;
@@ -1746,7 +1747,7 @@ if (typeof Deno !== "undefined") {
           p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
         return json({ acao: "nada", semPedido: true });
       }
-      // F865 · mensagem da equipe agendada e ainda não enviada: a IA não responde por cima dela
+      // F869 · mensagem da equipe agendada e ainda não enviada: a IA não responde por cima dela
       if (!x.remarcar && x.conversa_id && await temAgendada(x.conversa_id).catch(() => false)) {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "mensagem da equipe agendada nesta conversa", p_relato: "", p_nome: "" });

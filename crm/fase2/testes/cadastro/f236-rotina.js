@@ -193,7 +193,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`a lista da fase em Todos tem o mesmo número da barra (${lst.n} de ${lst.nBarra})`, lst.n === lst.nBarra && lst.n === 3);
   conf("com o filtro por pessoa, a lista diz quantos mostra de quantos", /mostrando 1 de 3/.test(lst.conta));
   conf("a lista começa pela data que cobra (o prazo do PJe de daqui a 3 dias vem antes do caso sem data)", lst.primeiro === "c1");
-  conf("o cliente com outro caso aberto avisa na linha", /\+1 caso/.test(lst.maisCaso));
+  conf("F867 · a linha enxuta não repete o aviso de outro caso aberto", !/\+1 caso/.test(lst.maisCaso));
   const nov = await paulo.evaluate(() => { visao = "novidades"; render();
     return [...document.querySelectorAll("#conteudo-meio h3.secao")].map(h => h.textContent.trim()); });
   // a perícia do PJe e o julgamento do CRPS em pauta: os dois pedem agendar (a pauta virou julgamento na frente crps)

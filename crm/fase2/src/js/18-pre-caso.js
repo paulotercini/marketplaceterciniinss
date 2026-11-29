@@ -77,14 +77,16 @@ function cabCard(l, c){
 let _cardsFiltro = null;   // F236 · sem escolha, abre nos vencidos quando há (senão, até 90 dias)
 function cartaoApos(l){
   const c = D.cliPorId.get(l.cliente_id); if(!c) return "";
-  const dd = dataDireitoDoCard(l), venc = l.proximo_em && l.proximo_em < hoje();
-  return `<div class="cartao card-apos" data-lemb="${l.id}" onclick="abrirCardApos('${c.id}')">
-    <span class="check" style="border-color:var(--verde)"></span>
-    <div class="info"><div class="nome">${esc(c.nome)}</div>
-      <div class="meta"><span class="chip fase">${esc(l.titulo||"Aposentadoria futura")}</span>
-        <span>${dd ? `direito ${dd.data < hoje() ? "desde" : "em"} <b>${fmt(dd.data)}</b>` : "sem data provável"}</span>
-        <span class="chip ${venc?"urg":"neutro"}">${l.proximo_em ? (venc ? "⏰ venceu " : "lembrete ") + fmt(l.proximo_em) : "sem lembrete"}</span>
-        ${(al=>al ? `<span class="chip urg" title="a aposentadoria começa no dia do pedido (Lei 8.213/91, art. 49)">⏰ direito há ${plu(al.dias, "dia", "dias")} · protocolar já</span>` : "")(alarmeDireito(l, c))}</div></div></div>`;   // F236
+  // F867 · a linha enxuta das listas: data, nome, previsão (o direito), atribuição
+  const dd = dataDireitoDoCard(l), hj = hoje(), d = l.proximo_em, resp = D.colPorId.get(l.responsavel_id);
+  const al = alarmeDireito(l, c);
+  return `<div class="cartao ag-linha ag-enxuta card-apos" data-lemb="${l.id}" onclick="abrirCardApos('${c.id}')">
+    <span class="ag-data${!d?"":d<hj?" venc":d===hj?" hoje":""}">${d ? (d===hj ? "hoje" : fmtBarra(d).slice(0,5)) : ""}</span>
+    <div class="ag-txt"><b>${esc(c.nome)}</b></div>
+    <span class="ag-selos">${al ? `<span class="ag-fatal" title="a aposentadoria começa no dia do pedido (Lei 8.213/91, art. 49)">Direito há ${plu(al.dias, "dia", "dias")}</span>`
+      : dd ? `<span class="ag-tipo">Direito ${fmtBarra(dd.data).slice(0,5)}</span>` : ""}</span>
+    <span class="avatares">${resp ? `<span class="avatar mini" style="background:${resp.cor}" title="${esc(resp.nome)}">${esc(resp.inicial)}</span>` : ""}</span>
+    <span class="ag-slot"></span><span class="acoes"></span></div>`;
 }
 async function abrirCardApos(cliId){ await abrirFicha(cliId); abaAtiva = 9; repintarFicha(); }
 function renderCardsApos(){

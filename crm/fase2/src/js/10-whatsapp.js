@@ -146,7 +146,7 @@ async function enviarZap(){
   if(!zapNota && barraAssumir(zapConvs.find(x=>x.id===conv))) return;
   if(_zapDesf){ clearTimeout(_zapDesf.timer); _zapDesf = null; document.querySelector(".ze-desf")?.remove(); }
   if(!zapNota && /\{[a-z_]+\}/.test(txt)){ travaZap(); return aviso("Há dado do caso sem preencher na mensagem"); }
-  const dest = zapNota ? null : await destinoComAgendada(conv);   // F865
+  const dest = zapNota ? null : await destinoComAgendada(conv);   // F869
   if(!zapNota && !dest) return;
   t.value=""; t.style.height=""; guardarRascZap(conv, "");
   // nota interna nasce com direcao E status 'interna' — o banco recusa
@@ -198,7 +198,7 @@ async function mandarArquivoZap(colado, conv = zapAberta){
   // 60 MB é o teto do WhatsApp; barrar aqui evita o arquivo subir para nada
   if(arq.size > 60*1024*1024) return aviso("Arquivo grande demais para o WhatsApp (máx. 60 MB)");
   if(barraAssumir(zapConvs.find(x=>x.id===conv))) return;
-  const dest = await destinoComAgendada(conv); if(!dest) return;   // F865
+  const dest = await destinoComAgendada(conv); if(!dest) return;   // F869
   const campo = () => zapAberta===conv ? document.getElementById("zap-txt") : null;   // o campo só é desta conversa enquanto ela está aberta
   const nome = nomeSeguro(arq.name || "arquivo");
   const caminho = `zap/${conv}/enviados/${Date.now()}-${nome}`;
@@ -526,7 +526,7 @@ function agendarZap(){
     const d = document.getElementById("za-dia").value, h = document.getElementById("za-hora").value||"09:00";
     const quando = new Date(`${d}T${h}:00-03:00`);
     if(!d || quando.getTime() < Date.now()+60000) return aviso("Escolha um horário no futuro");
-    const sem = new Date(`${d}T12:00:00-03:00`).getUTCDay();   // F865
+    const sem = new Date(`${d}T12:00:00-03:00`).getUTCDay();   // F869
     if((sem===0 || sem===6 || ehFeriado(d)) && !await confirmar("O dia escolhido é fim de semana ou feriado. Agendar mesmo assim?")) return;
     fecharCaixa();
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -537,7 +537,7 @@ function agendarZap(){
     await abrirConversa(zapAberta);
   };
 }
-// F865 · havendo agendada pendente, o envio pergunta para não inverter a ordem (arquivo antes da saudação)
+// F869 · havendo agendada pendente, o envio pergunta para não inverter a ordem (arquivo antes da saudação)
 async function destinoComAgendada(conv){
   const ag = await api(`/rest/v1/zap_mensagens?conversa_id=eq.${conv}&status=eq.agendada&select=status,enviar_em&order=enviar_em.desc&limit=1`).catch(()=>null);
   const pend = (ag||[]).filter(m=>m.status==="agendada");
@@ -559,7 +559,7 @@ async function destinoComAgendada(conv){
     document.getElementById("zg-so").onclick = ()=>{ fecharCaixa(); res({status:"fila"}); };
   });
 }
-// F865 · editar: o texto volta ao campo e a agendada é cancelada, para compor e agendar de novo
+// F869 · editar: o texto volta ao campo e a agendada é cancelada, para compor e agendar de novo
 async function editarAgendada(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
   if(!r || !r.length) return aviso("Esta mensagem já saiu");
@@ -746,7 +746,7 @@ function descartarAudioZap(){
 async function enviarAudioZap(){
   if(!zapAudio) return;
   if(barraAssumir(zapConvs.find(x=>x.id===zapAudio.conversa))) return;
-  const dest = await destinoComAgendada(zapAudio.conversa); if(!dest || !zapAudio) return;   // F865
+  const dest = await destinoComAgendada(zapAudio.conversa); if(!dest || !zapAudio) return;   // F869
   const {blob, conversa} = zapAudio;
   descartarAudioZap(); pintarConversaGuardando();
   const caminho = `zap/${conversa}/enviados/${Date.now()}-audio.webm`;

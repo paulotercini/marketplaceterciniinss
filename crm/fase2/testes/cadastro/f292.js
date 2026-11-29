@@ -83,7 +83,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 1 · a etapa na linha da ⭐ Importante, que antes só as listas de fase mostravam
   await p.evaluate(() => { visao = "importante"; render(); });
   await p.waitForTimeout(400);
-  conf("a etapa do caso aparece na linha da ⭐ Importante", /Aguardando análise/.test(await p.textContent(`.ag-linha[data-cli="${cA.id}"]`)));
+  conf("F867 · a etapa do caso não aparece na linha da ⭐ Importante", !/Aguardando análise/.test(await p.textContent(`.ag-linha[data-cli="${cA.id}"]`)));
 
   // 2 · a data escrita na anotação do despacho escolhe a volta
   // F684 · o círculo saiu da linha; o despacho segue pelo ⋯ do caso

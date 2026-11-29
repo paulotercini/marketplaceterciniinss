@@ -912,4 +912,9 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.equal(semPedido([m({ tipo: "video", encaminhada: 1 }), m({ texto: "Doutor, isso vale para o meu caso?" })]), false);
   assert.equal(semPedido([m({ tipo: "video" })]), false);
   assert.equal(semPedido([m({ texto: "quero agendar" })]), false);
+  // F865 · fatura de operadora e robô de pesquisa de satisfação
+  assert.equal(semPedido([m({ texto: "Olá,\nSua fatura está próxima do vencimento.\n\nCaso deseje mais economia, confira.\nOpções: Conferir mais detalhes" })]), true);
+  assert.equal(semPedido([m({ texto: "Eu entendo melhor frases mais curtas. Para conseguir te ajudar, tente utilizar menos caracteres." }),
+    m({ texto: "Antes de você ir, me diz o que achou das informações aqui no WhatsApp?\n\nOpções: Não me ajudou · Adorei" })]), true);
+  assert.equal(semPedido([m({ texto: "Doutor, a fatura da luz serve como comprovante de endereço?" })]), false);
 }

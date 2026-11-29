@@ -83,7 +83,7 @@ FIX.clientes[1] = { ...FIX.clientes[1], campos: { ...(FIX.clientes[1].campos || 
   await p.click(".fchip[data-horiz=todos]");
   await p.waitForFunction(() => document.querySelectorAll(".cartao.card-apos").length === 3);
   const secoes = await texto("h3.secao");
-  conf("8 em Todos, os cards agrupados por etapa, com a data provável", /Monitorando \(2\)/.test(secoes[0]) && /Documentação \(1\)/.test(secoes[1]) && (await texto(".cartao.card-apos .meta")).some(t => /direito em 15\.03\.2029/.test(t)));
+  conf("8 em Todos, os cards agrupados por etapa, com a data provável (F867: Direito DD/MM)", /Monitorando \(2\)/.test(secoes[0]) && /Documentação \(1\)/.test(secoes[1]) && (await texto(".cartao.card-apos .ag-selos")).some(t => /Direito 15\/03/.test(t)));
   await p.click(".cartao.card-apos");
   await p.waitForFunction(() => D._ficha && D._ficha.cliId && abaAtiva === 0 && document.querySelector("#modal .card-apos-cab"));
   conf("9 o card abre a ficha no Cadastro, com o card aberto na janela (F277)", true);

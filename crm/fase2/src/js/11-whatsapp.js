@@ -87,7 +87,7 @@ async function enviarAgendarIA(cliId){
   const motivo = String(v("ag-motivo")||"").trim();
   if(motivo.length<4) return aviso("Informe o assunto do atendimento");
   if(q==="data" && !(v("agia-data") && v("agia-hora"))) return aviso("Informe o dia e o horário");
-  // F865 · horário quebrado (16:23) chega ao cliente como "reservado": só quartos de hora
+  // F869 · horário quebrado (16:23) chega ao cliente como "reservado": só quartos de hora
   if(q==="data" && +v("agia-hora").slice(3,5) % 15) return aviso("Escolha o horário em quartos de hora (ex.: 16:15 ou 16:30)");
   try{
     const r = await api(`/rest/v1/rpc/agendar_programar`,{method:"POST", body:JSON.stringify({p_cliente:cliId, p_quando:q, p_prof:v("ag-prof"),
@@ -1015,7 +1015,7 @@ function renderContribuicoes(){
   const l = clientesContrib(), h = hoje();
   meio.innerHTML = `<div class="cli-todos"><ul class="cli-todos-l" id="ctb-l">${l.map(({c, q, px})=>
     `<li><button type="button" class="cli-todos-it" data-cli="${c.id}"><span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>
-      <span class="cli-todos-tx"><b>${esc(c.nome)}</b><span>${esc([qualFim(q), qualGuia(q), qualValor(q.valor)].filter(Boolean).join(" · "))}</span></span>
+      <span class="cli-todos-tx"><b>${esc(c.nome)}</b></span>
       <span class="ctb-px${px && px<=h ? " venc" : ""}">${px ? `pagar até ${fmtBarra(px)}` : "sem pagamento por vir"}</span></button>
       <button type="button" class="cad-mini" data-plano="${c.id}" title="ver o plano de pagamento">Plano</button></li>`).join("")
     || `<li class="meio-sub">Nenhum cliente com plano de pagamento ativo.</li>`}</ul></div>`;
