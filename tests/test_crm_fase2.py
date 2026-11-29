@@ -1384,3 +1384,59 @@ def test_f857_concluir_em_do_fundido_vai_ao_destino():
                    {"id": "outro", "fase": "judicial", "todo_prazo": "2026-12-01"}]}
     migrar.redirecionar_fundidos(m, marcados)
     assert m["prazos_fundidos"] == {"destino": "2026-11-30"}
+
+
+# ── F862 · o modo estreito: só a anotação de uma pessoa vai ao To Do ──────
+class _GC:
+    def __init__(self, corpo):
+        self.corpo, self.gravados = corpo, []
+    def list_lists(self):
+        return [{"displayName": "🌻 INSS", "id": "L1"}]
+    def get_task(self, lid, tid):
+        return {"body": {"content": self.corpo}}
+    def update_task_body(self, lid, tid, novo):
+        self.corpo = novo; self.gravados.append(novo)
+
+
+def _and(**k):
+    base = {"id": "a1", "texto": "Liguei, aguardar.", "todo_texto_antes": None, "criado_em": "2026-11-29T10:00:00-03:00",
+            "casos": {"todo_task_id": "T1", "origem_lista": "🌻 INSS"}, "colaboradores": {"inicial": "P"}}
+    base.update(k); return base
+
+
+def _rest_fake(filas, patches):
+    def rest(metodo, caminho, corpo=None, prefer=None):
+        if metodo == "PATCH":
+            patches.append((caminho, corpo)); return None
+        for chave, fila in filas.items():
+            if chave in caminho:
+                return fila
+        return []
+    return rest
+
+
+def test_anotacoes_novas_vao_ao_topo_e_so_as_marcadas(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co"); monkeypatch.setenv("SUPABASE_SERVICE_KEY", "c")
+    patches, gc = [], _GC("28.11.2026 (P): Antiga.")
+    rest = _rest_fake({"todo_sync=eq.false&excluir=eq.false": [_and()]}, patches)
+    escrever_todo.escrever_anotacoes(rest, gc)
+    assert gc.corpo == "29.11.2026 (P): Liguei, aguardar.\n\n28.11.2026 (P): Antiga."
+    assert patches == [("/rest/v1/andamentos?id=eq.a1", {"todo_sync": True, "todo_texto_antes": None})]
+
+
+def test_anotacao_apagada_sai_do_todo_e_a_linha_fica(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co"); monkeypatch.setenv("SUPABASE_SERVICE_KEY", "c")
+    patches, gc = [], _GC("29.11.2026 (P): Liguei, aguardar.\n\n28.11.2026 (P): Antiga.")
+    rest = _rest_fake({"excluir=eq.true": [_and()]}, patches)
+    escrever_todo.escrever_anotacoes(rest, gc)
+    assert gc.corpo == "28.11.2026 (P): Antiga."
+    assert all(m != "DELETE" for m in patches)          # nunca apaga a linha (Apagadas)
+    assert patches[0][1]["todo_sync"] is False
+
+
+def test_modo_anotacoes_nao_cria_nem_move_tarefa(monkeypatch):
+    monkeypatch.setenv("ESCREVER_TODO", "anotacoes")
+    chamado = []
+    monkeypatch.setattr(escrever_todo, "escrever_anotacoes", lambda: chamado.append(1))
+    escrever_todo.main()
+    assert chamado == [1]

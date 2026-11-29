@@ -97,18 +97,14 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python graph_refresh.py
 
-      # ESCRITA DESLIGADA. Enquanto o To Do e o CRM convivem, o caminho seguro
-      # é de mão única: To Do -> CRM. Um andamento replicado por engano vira
-      # texto no corpo de uma tarefa, e desfazer isso é edição manual, uma a
-      # uma. O script tem a mesma trava por dentro (ESCREVER_TODO=1), então
-      # nem rodando à mão ele escreve sem ser mandado.
-      #
-      # Para religar: Settings > Secrets and variables > Actions > Variables,
-      # criar ESCREVER_TODO com o valor 1.
-      - name: Banco -> To Do (DESLIGADO por padrão)
-        if: steps.seg.outputs.tem == 'true' && vars.ESCREVER_TODO == '1'
+      # F862 · ESCRITA ESTREITA LIGADA (ordem do Paulo de 29.11.2026): só a anotação escrita por uma pessoa no
+      # CRM (andamentos.ao_todo) vai ao topo do corpo da tarefa, até 60 por rodada. Não cria tarefa nem move de
+      # lista: isso continua no modo completo (ESCREVER_TODO = 1). Desliga com a variável ESCRITA_TODO = 0.
+      - name: Anotações do CRM -> To Do
+        if: steps.seg.outputs.tem == 'true' && vars.ESCRITA_TODO != '0'
+        continue-on-error: true
         env:
-          ESCREVER_TODO: '1'
+          ESCREVER_TODO: ${{ vars.ESCREVER_TODO == '1' && '1' || 'anotacoes' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python crm/fase2/escrever_todo.py
@@ -129,12 +125,14 @@ jobs:
         run: python crm/fase2/ponte_cards.py
 
       # F291 · o "Concluir por hoje" do CRM (⭐ apagada e data de volta) vai à tarefa do To Do
-      # ANTES do crawl, senão a sincronização acenderia a estrela de novo. F602c ·
-      # DESLIGADA até 31/12/2026 (o CRM só repete o To Do); religa com PONTE_DESPACHO = 1. Falha aqui não derruba a sincronização (o migrar.py segura a ⭐).
+      # ANTES do crawl, senão a sincronização acenderia a estrela de novo.
+      # F862 · LIGADA (ordem do Paulo de 29.11.2026): a data mudada no CRM vai ao "Concluir em" da tarefa. Desliga com
+      # ESCRITA_TODO = 0 (a antiga PONTE_DESPACHO não manda mais). Falha aqui não derruba a sincronização (o migrar.py segura a ⭐).
       - name: Concluir por hoje no CRM -> To Do
-        if: steps.seg.outputs.tem == 'true' && (vars.PONTE_DESPACHO || '0') == '1'
+        if: steps.seg.outputs.tem == 'true' && vars.ESCRITA_TODO != '0'
         continue-on-error: true
         env:
+          PONTE_DESPACHO: '1'
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python crm/fase2/ponte_despacho.py
