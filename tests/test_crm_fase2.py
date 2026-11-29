@@ -1447,3 +1447,14 @@ def test_cpf_do_instituidor_nao_vira_cpf_do_cliente():
     assert f("CPF do instituidor 000.000.000-00") == ("nota", ("instituidor", "CPF do instituidor 000.000.000-00"))
     assert f("Falecido 000.000.000-00")[0] == "nota"
     assert f("000.000.000-00")[0] == "cpf"
+
+
+def test_f868_tarefa_pessoal_e_card_que_sumiram_do_todo():
+    import importlib, sys
+    sys.path.insert(0, "crm/fase2"); m = importlib.import_module("migrar")
+    viva = m.uid("tarefa", "a"); orfa = m.uid("tarefa", "b"); crm = "11111111-1111-4111-8111-111111111111"
+    mapa = {"casos": [{}] * 50, "tarefas": [{"id": viva}], "lembretes": [{"id": "L1"}]}
+    tf, cd = m.soltas_orfas(mapa, [{"id": viva}, {"id": orfa}, {"id": crm}],
+                            [{"id": "L1", "tid": "x"}, {"id": "L2", "tid": "y"}, {"id": "L3", "tid": None}])
+    assert tf == [orfa] and cd == ["L2"]
+    assert m.soltas_orfas({"casos": []}, [{"id": orfa}], []) == ([], [])
