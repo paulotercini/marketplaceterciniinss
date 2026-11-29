@@ -919,6 +919,6 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.equal(semPedido([m({ texto: "Doutor, a fatura da luz serve como comprovante de endereço?" })]), false);
 }
 
-// F876 · cancelamento dito pela equipe prevalece sobre a agenda
+// F877 · cancelamento dito pela equipe prevalece sobre a agenda
 { const src = (await import("node:fs")).readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8");
-  if (!src.includes("prevalece sobre atendimentos_marcados")) throw new Error("F876 ausente"); }
+  if (!src.includes("prevalece sobre atendimentos_marcados")) throw new Error("F877 ausente"); }
