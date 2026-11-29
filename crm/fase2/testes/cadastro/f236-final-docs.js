@@ -209,16 +209,16 @@ const casoDe = id => T.casos.find(k => k.id === id);
   // ── B · a linha das listas por fase avisa a etapa desatualizada ──
   const linhaB = await p.evaluate(([cli, id]) => { const vis = visao; visao = "fase:inss"; D._andsFicha = [];
     try{ return cartaoCliente(D.cliPorId.get(cli), [D.casoPorId.get(id)]); } finally { visao = vis; } }, [B.cli, B.id]);
-  conf("B1 fora da ficha, a marca da coleta (trilha.velha) faz a linha dizer '(desatualizada)', com o que os fatos dizem no title",
-    /aguardando perícia \(desatualizada\)/.test(linhaB) && /os fatos dizem decidido/.test(linhaB) && /ag-velha/.test(linhaB));
+  conf("B1 F867 · a linha enxuta da lista não mostra a etapa, nem a desatualizada",
+    !/aguardando perícia/.test(linhaB) && !/ag-velha/.test(linhaB));
   await abrir(B2);
   const linhaB2 = await p.evaluate(([cli, id]) => { const vis = visao; visao = "fase:inss";
     try{ return cartaoCliente(D.cliPorId.get(cli), [D.casoPorId.get(id)]); } finally { visao = vis; } }, [B2.cli, B2.id]);
-  conf("B2 com os andamentos na memória, a proposta faz o mesmo: 'aguardando perícia (desatualizada)' e 'decidido · indeferido' no title",
-    /aguardando perícia \(desatualizada\)/.test(linhaB2) && /decidido · indeferido/.test(linhaB2));
-  conf("B3 a etapa de acordo com os fatos não ganha aviso",
+  conf("B2 F867 · com os andamentos na memória, a linha também fica sem a etapa",
+    !/aguardando perícia/.test(linhaB2) && !/desatualizada/.test(linhaB2));
+  conf("B3 F867 · nem a etapa de acordo com os fatos aparece na linha",
     await p.evaluate(([cli, id]) => { const k = D.casoPorId.get(id), e = k.etapa; k.etapa = "decidido"; const vis = visao; visao = "fase:inss";
-      try{ const h = cartaoCliente(D.cliPorId.get(cli), [k]); return /decidido/.test(h) && !/desatualizada/.test(h); } finally { k.etapa = e; visao = vis; } }, [B2.cli, B2.id]));
+      try{ const h = cartaoCliente(D.cliPorId.get(cli), [k]); return !/decidido/.test(h) && !/desatualizada/.test(h); } finally { k.etapa = e; visao = vis; } }, [B2.cli, B2.id]));
 
   // ── C · "Para o cliente providenciar" ──
   await docs(C1);
