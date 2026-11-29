@@ -57,6 +57,7 @@ LISTA_PARTICULAR = "Tarefas"        # lista pessoal do To Do -> tarefas do Paulo
 # F857 · listas de modelos de peça (F254): sem cliente e sem tarefa pessoal, ficam fora
 LISTAS_MODELO = {"Escritório", "Petição Inicial", "Recurso Administrativo", "Impugnações", "Audiências"}
 DONO_PARTICULAR = "P"
+DONO_MARCOS = "M"                   # F871 · tarefas pessoais da lista Marcos
 TZ = "-03:00"                        # America/Sao_Paulo (sem DST desde 2019)
 RE_PROTOCOLO = re.compile(r"protocolo\D{0,12}(\d{6,})", re.I)
 
@@ -363,7 +364,14 @@ def mapear(dados, cpf_por_nome=None):
 
         achado = None if t["cpf"] else cpf_pelo_nome(t["nome"] or t["titulo"], cpf_por_nome)
         if lista_marcos(lista) and not t["cpf"] and not achado and not parece_pessoa(t["nome"] or t["titulo"]):
-            pulados[lista + " (não é pessoa)"] = pulados.get(lista + " (não é pessoa)", 0) + 1
+            # F871 · a tarefa sem CPF da lista Marcos que não é cliente é tarefa pessoal do Dr. Marcos (Paulo, 29.11.2026)
+            tid = uid("tarefa", t["id"])
+            tarefas[tid] = {
+                "id": tid, "caso_id": None, "titulo": t["titulo"], "prazo": t["prazo"],
+                "concluida": t["concluida"],
+                "concluida_em": t["concluida_em"] and t["concluida_em"] + "T12:00:00" + TZ,
+                "particular_de": ("__INICIAL__", DONO_MARCOS),
+            }
             continue
         tipo, chave = ("cpf", achado) if achado else _cliente_key(t)
         cid = uid("cliente", tipo, chave)
