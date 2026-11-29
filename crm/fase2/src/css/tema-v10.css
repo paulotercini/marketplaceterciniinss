@@ -2942,7 +2942,7 @@ html .tipo-mais.mais-baixo .tl-mais-menu{left:0;right:auto}
 /* F373 · a ⭐ do canto da ficha, abaixo do ⋯ e um pouco maior */
 .det-imp{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--borda,var(--p-cinza-3));border-radius:8px;background:var(--fundo-card,var(--p-branco));color:var(--cinza,var(--p-cinza-15));cursor:pointer;padding:0}
 .det-imp.on{color:var(--p-rosa-4);border-color:var(--p-rosa-4);background:var(--p-rosa-1)}
-.det-imp.on:not(.det-notas,.det-grav) svg path{fill:currentColor}
+.det-imp.on:not(.det-notas,.det-grav,.det-pasta) svg path{fill:currentColor}
 .det-imp.det-grav.pendente{color:var(--p-laranja-45);border-color:var(--p-laranja-31);background:var(--p-laranja-3)}
 .det-imp.det-grav.gravando{color:var(--p-branco);border-color:var(--p-vermelho-19);background:var(--p-vermelho-19);animation:piscaRec 1s infinite}
 .escrever{position:relative}
@@ -2957,7 +2957,8 @@ dialog.confirmar .grav-casos{flex-wrap:wrap}
 /* F403 · Anotações rápidas no lugar do ⋯; o ponto vermelho avisa a anotação que ninguém abriu */
 /* no computador a ⭐ desce para baixo do ⋯, no espaço vazio à direita da segunda linha */
 .app:not(.celular) .det-mais-col{position:relative}
-.app:not(.celular) .det-mais-col > .det-imp:not(.det-notas,.det-grav){position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:calc(var(--z-pagina) + 1)}
+.app:not(.celular) .det-mais-col > .det-imp:not(.det-notas,.det-grav,.det-pasta){position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:calc(var(--z-pagina) + 1)}
+.app:not(.celular) .det-mais-col:has(> .det-pasta) > .det-imp:not(.det-notas,.det-grav,.det-pasta){left:auto;right:0;transform:none}
 html .det-topo .linha1 > .det-canto{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 html .lc-cab .lc-menu{margin-left:auto}
 html .zl-mais .zl-link{text-decoration:none;color:inherit}
