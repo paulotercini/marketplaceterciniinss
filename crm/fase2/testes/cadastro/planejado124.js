@@ -11,7 +11,7 @@ const dia = n => new Date(Date.now() + n * 864e5).toLocaleDateString("sv", { tim
 
 const TUDO = {
   ...FIX,
-  casos: [{ ...FIX.casos[0], prazo: dia(0) }],
+  casos: [{ ...FIX.casos[0], prazo: dia(0), todo_prazo: dia(0) }],
   tarefas: [
     { id: "t0000000-0000-0000-0000-000000000001", caso_id: CASO1, cliente_id: CLI_CHEIO,
       titulo: "Escrever a petição", prazo: dia(1), concluida: false, particular_de: null },

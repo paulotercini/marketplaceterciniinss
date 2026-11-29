@@ -608,7 +608,7 @@ function itensAgendaTodos(){
   const evPorCaso = new Map();
   for(const e of (D.eventos||[])) if(e.status==="agendada"){ if(!evPorCaso.has(e.caso_id)) evPorCaso.set(e.caso_id,[]); evPorCaso.get(e.caso_id).push(e); }
   for(const k of ativos()){
-    const cli=D.cliPorId.get(k.cliente_id); if(!cli || foraDoFluxo(k)) continue;
+    const cli=D.cliPorId.get(k.cliente_id); if(!cli || (foraDoFluxo(k) && !(PZ_SO_TODO && prazoDoTodo(k)))) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
     for(const t of (D.tarefasPorCaso.get(k.id)||[])){
       if(!t.lembrar_em) continue;
       por({data:t.lembrar_em, k, cli, tc:t, andId:t.andamento_id, fatal:t.natureza==="fatal"}, [t.colaborador_id]);
@@ -862,7 +862,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  if(!planej) itens = itens.filter(i=>contaNoDia(i, hj));
+  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj));   // F870 · Meu Dia: só o vencido e o de hoje (Paulo, 29.11.2026)
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(itensAgenda(null));
   if(planej){   // F378 · os filtros da natureza; o número de cada um conta antes do filtro
@@ -883,7 +883,7 @@ function renderAgendaV10(qual){
   const secoes = planej ? [
     ["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"], ["Amanhã", d=>d===em(1), ""],
     ["Próximos sete dias", d=>d>em(1) && d<=em(7), ""], ["Mais tarde", d=>d>em(7), ""],
-  ] : [["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"], [rotUtil, d=>d>hj && d<=util, ""]];
+  ] : [["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"]];
   // Meu Dia: o que vence hoje e, à parte, o que alguém pôs no dia à mão
   const adic = planej ? [] : grupoClientes(D.meudia.filter(m=>!col || m.colaborador_id===col)
     .map(m=>m.caso_id && D.casoPorId.get(m.caso_id)).filter(Boolean));
