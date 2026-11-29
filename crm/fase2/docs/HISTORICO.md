@@ -1315,3 +1315,6 @@ Com dia e horário escolhidos, se o cliente não puder, a IA oferece as duas vag
 
 ## F858 · Meu Dia: vencida é só o Concluir em do To Do (28.11.2026, v14.58)
 Decisão do Paulo (28.11.2026): o contador e a lista de vencidas do Meu Dia contam apenas o que vence no To Do (Concluir em do caso, tarefa e card); honorários, perícia a confirmar, mora, RPV, exigência e qualidade ficam nas listas próprias enquanto PZ_SO_TODO estiver ligado (`contaNoDia`, 06-agenda.js). Planejado não muda.
+
+## F859 · responsável das tarefas do To Do (29.11.2026)
+A Graph v1.0 não expõe a atribuição do To Do. Ela está no banco local do aplicativo To Do do Windows (todosqlite.db, tabela `assignments`, nome em `members`). `crm/fase2/atribuicoes_todo/ler.py` lê uma cópia desse banco no computador do escritório (Pauloescritorio, a cada 30 min) e chama `todo_atribuicoes_aplicar()`, que grava `todo_atribuicoes` e repete em `atribuicoes` (colaborador pelo primeiro nome). Troca no To Do troca a atribuição; a feita no CRM fica. Nada se escreve no To Do.
