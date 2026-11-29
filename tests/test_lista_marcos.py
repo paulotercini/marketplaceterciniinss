@@ -34,11 +34,12 @@ def test_nome_que_casa_com_ficha_com_cpf_nao_marca():
     assert m["clientes"][0]["cpf"] == CPF_A and not m["notas_ficha"]
 
 
-def test_tarefa_sem_cpf_que_nao_parece_pessoa_fica_fora():
+def test_tarefa_sem_cpf_que_nao_parece_pessoa_vira_tarefa_do_marcos():
     tarefas = [t("Marcos", x, id=f"x{i}") for i, x in enumerate(["Imprimir contrato", "Pai", "Ligar 3 vezes", "Ligar banco"])]
     m = migrar.mapear(crm_json(tarefas + [t("Marcos", "Cliente Teste", id="ok")]))
     assert [c["nome"] for c in m["clientes"]] == ["Cliente Teste"] and len(m["casos"]) == 1
-    assert m["pulados"] == {"Marcos (não é pessoa)": 4}
+    assert not m["pulados"]   # F871 · viram tarefas pessoais do Dr. Marcos
+    assert sorted(x["titulo"] for x in m["tarefas"] if x["particular_de"] == ("__INICIAL__", "M")) == ["Imprimir contrato", "Ligar 3 vezes", "Ligar banco", "Pai"]
 
 
 def test_tarefa_com_cpf_entra_mesmo_com_titulo_de_tarefa():

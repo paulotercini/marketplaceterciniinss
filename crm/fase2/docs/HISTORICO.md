@@ -1344,3 +1344,6 @@ Havendo mensagem agendada na conversa, o envio de texto, arquivo ou áudio pergu
 
 ## F870 · Planejado igual ao To Do (29.11.2026, v14.63)
 Meu Dia mostra só o vencido e o de hoje (sem o próximo dia útil). Na transição (PZ_SO_TODO) a tarefa com data no To Do entra no Planejado mesmo fora do fluxo (fase outro), e o caso entra só pelo "Concluir em" do To Do (prazoDoTodo); antes a tarefa do CRM ou a prorrogação mais cedo tirava o caso do dia do To Do.
+
+## F871 · Tarefas sem CPF da lista Marcos viram tarefas pessoais do Dr. Marcos (29.11.2026)
+A tarefa sem CPF da lista ☕ Marcos que não parece nome de cliente deixa de ser pulada pela sincronização e entra nas tarefas pessoais do Dr. Marcos (particular_de inicial M), com a data do To Do; assim o Planejado do CRM bate com o do To Do.
