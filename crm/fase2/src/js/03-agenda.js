@@ -688,14 +688,6 @@ function cartaoCliente(cli, casosMostrar){
     if(prox && !PZ_SO_TODO && (!dataProx || prox.data<=dataProx)){ dataProx = prox.data; quemProx = prox.quem||[]; }
     const pDia = prox && prox.data===dataProx ? prox : null;
     const kP = (pDia && pDia.k) || kData;
-    const esp = kP ? [kP.especie, String(visao).startsWith("fase:") ? "" : NOME_FASE[kP.fase]].filter(Boolean).join(" · ") : "";
-    const passo = pDia ? (pDia.resumo || (pDia.andId ? resumoAgenda(textoDoAndamento(pDia.andId), pDia.tc && D.colPorId.get(pDia.tc.colaborador_id)) : "")) : "";
-    const resumo = passo || motivo || (kData ? tituloCaso(kData) : "")
-      || (ks.length ? "" : ((cli.campos||{}).especie || "em atendimento"));
-    // F236 · o cliente com outros casos abertos avisa na linha (os títulos no title), e o card de
-    // aposentadoria com o direito já alcançado aparece em qualquer lista
-    const outros = (D.casosDoCliente.get(cli.id)||[]).filter(x=>x.fase!=="encerrado" && !ehPreCaso(x) && !ks.includes(x));
-    const card = cardsApos().find(l=>l.cliente_id===cli.id && cardVivo(l)), dDir = card && dataDireitoDoCard(card);
     // F236 · o prazo do tribunal mais próximo e a fila do TRF3 (com a data da consulta) ficam à vista mesmo
     // quando o próximo passo é outro
     const pTrib = PZ_SO_TODO ? null : ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))   // F857 · na transição, sem o aviso do PJe
@@ -706,31 +698,21 @@ function cartaoCliente(cli, casosMostrar){
         : prazoMin && dataProx===prazoMin && !PZ_SO_TODO ? `<span class="ag-fatal">Prazo fatal</span>` : "",
       evFut && !(pDia && pDia.ev && pDia.ev.id===evFut.id) ? `<span class="ag-tipo" title="${esc(evFut.tipo)}${evFut.local?" — "+esc(evFut.local):""}">${esc(evFut.tipo.split(" ")[0])} ${fmtBarra(dataSP(evFut.data_hora)).slice(0,5)} ${horaSP(evFut.data_hora)}</span>` : "",
       pTrib && !(pDia && pDia.prazo && pDia.data===pTrib.d) ? `<span class="ag-prazo" title="prazo do tribunal">Prazo ${esc(pTrib.s)} ${pTrib.d.slice(8,10)}/${pTrib.d.slice(5,7)}</span>` : "",
-      (s=>s ? `<span class="ag-tipo ag-susp" title="${esc(tituloSusp(s))}">⏸ ${esc(rotSusp(s))}</span>` : "")(ks.map(suspensaoDe).find(Boolean)),   // F417
-      kP ? seloParado(kP) : "",   // F441 · caso parado
-      kP && kP.etapa ? seloEtapaLista(kP) : "",   // F236 · a desatualizada avisa; F292 · em todas as listas, como o objetivo da tarefa no To Do
       fila ? `<span class="ag-tipo" title="posição na ordem de julgamento do TRF3, na data da consulta">Fila ${fila.ordem}º${fila.consultado_em?` em ${esc(fmtBarra(fila.consultado_em).slice(0,5))}`:""}</span>` : "",
       exig, dcb,
-      outros.length ? `<span class="ag-tipo" title="${esc(outros.map(x=>`${tituloCaso(x)} · ${NOME_FASE[x.fase]||x.fase}`).join("\n"))}">+${outros.length} caso${outros.length>1?"s":""}</span>` : "",
-      dDir && dDir.data<=hj ? `<span class="ag-prazo" title="card de Aposentadorias futuras com o direito já alcançado e sem caso: passe ao advogado">🙏 direito desde ${esc(fmt(dDir.data).slice(0,5))}</span>` : "",
-      ks.length===1 && ehPreCaso(ks[0]) ? `<span class="ag-tipo pre-caso" title="pré-caso: ainda não virou caso">Pré-caso · ${esc(passoDoPreCaso(ks[0]))}</span>` : "",
-      esp ? `<span class="ag-esp">${esc(esp)}</span>` : "",
     ].join("");
     const quem = [...quemProx, ...resp.filter(c=>!quemProx.includes(c))].slice(0,2);
     const dTxt = !dataProx ? "" : dataProx===hj ? "hoje" : `${dataProx.slice(8,10)}/${dataProx.slice(5,7)}${dataProx.slice(0,4)!==hj.slice(0,4)?"/"+dataProx.slice(2,4):""}`;
-    return `<div class="cartao ag-linha${ks.some(k=>k.urgente)?" urg":""}" data-cli="${cli.id}" data-casos="${ks.map(k=>k.id).join(",")}"${ks.length===1 && ehPreCaso(ks[0]) ? ` data-pc="${esc((ks[0].precaso||{}).id||ks[0].id)}"` : ""}>
+    return `<div class="cartao ag-linha ag-enxuta${ks.some(k=>k.urgente)?" urg":""}" data-cli="${cli.id}" data-casos="${ks.map(k=>k.id).join(",")}"${ks.length===1 && ehPreCaso(ks[0]) ? ` data-pc="${esc((ks[0].precaso||{}).id||ks[0].id)}"` : ""}>
     <span class="ag-data${!dataProx?"":dataProx<hj?" venc":dataProx===hj?" hoje":""}"${dica?` title="${esc(dica)}"`:""}>${dTxt}</span>
     <div class="ag-txt"><b>${esc(cli.nome)}</b>${seloContato(cli)}${/* teste 11.88, TRI-03: na coluna estreita os selos somem e dois pré-casos
       do mesmo cliente ficavam iguais; a espécie do pré-caso vai junto do nome */ ks.length===1 && ehPreCaso(ks[0])
-      ? `<span class="ag-pc-esp"> · ${esc(ks[0].beneficio || (ks[0].precaso||{}).especie || "benefício a definir")}</span>` : ""}${kP&&kP.especie?`<span class="ag-ben">${esc(kP.especie)}</span>`:""}${resumo?`<span class="ag-res">, ${esc(resumo)}</span>`:""}</div>
-    <span class="ag-c-lista">${esc(kP ? NOME_FASE[kP.fase==="outro" ? faseEfetiva(kP) : kP.fase]||"" : "")}</span>
-    <span class="ag-c-etapa">${kP && kP.etapa ? seloEtapaLista(kP) : ""}</span>
+      ? `<span class="ag-pc-esp"> · ${esc(ks[0].beneficio || (ks[0].precaso||{}).especie || "benefício a definir")}</span>` : ""}${kP&&kP.especie?`<span class="ag-ben">${esc(kP.especie)}</span>`:""}</div>
     <span class="ag-selos">${selos}</span>
     <span class="avatares" data-equipe="${cli.id}" title="atribuições — clique para editar">${quem.map(c=>
       `<span class="avatar mini" style="background:${c.cor}" title="${esc(c.nome)}">${esc(c.inicial)}</span>`).join("")}</span>
     <span class="ag-slot"></span>
     <span class="acoes">${ks[0]?`
-      <button class="acao-card fogo ${ks.some(k=>k.urgente)?"on":""}" title="Urgente" data-fogo="${ks[0].id}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 3.2 4.5 5.4 4.5 10a4.5 4.5 0 0 1-9 0c0-2.3 1.2-3.7 2.2-4.8.4 1.6 1.2 2.6 2.3 2.8-.4-2.6-.6-5.4 0-8Z"/></svg></button>
       <button class="acao-card ${imp?"on":""}" title="Importante" data-estrela="${ks[0].id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg></button>`:estrelaDaLinha(null, null, cli)}</span>
   </div>`;
   }

@@ -4442,3 +4442,12 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 </style>
 </head>
 .lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
+/* F867 · linha enxuta das listas de casos (Paulo, 29.11.2026): nome com a espécie, previsão, data, atribuição e a estrela */
+@container (min-width:721px){
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta{grid-template-columns:minmax(0,1fr) 220px 124px 28px 24px 32px}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-selos{grid-column:2}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-data{grid-column:3}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .avatares{grid-column:4}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-slot{grid-column:5}
+  html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .acoes{grid-column:6}
+}
