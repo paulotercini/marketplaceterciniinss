@@ -1,3 +1,4 @@
+-- destrutiva-confirmada: Paulo, 29.11.2026 01:57 UTC (cartão "Sim, retirar a antiga"; só atribuição vinda do To Do)
 -- F859 · responsável da tarefa do Microsoft To Do (29.11.2026). A Graph v1.0 não expõe a atribuição; ela vem do
 -- banco local do aplicativo To Do no computador do escritório (atribuicoes_todo/ler.py, a cada 30 min).
 -- todo_atribuicoes guarda o que veio do To Do; todo_atribuicoes_aplicar() repete em `atribuicoes` só o que ele
