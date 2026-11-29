@@ -15,7 +15,7 @@ const SUPA = "https://ficticio.supabase.co";
 const hojeSP = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 const emDias = n => new Date(new Date(hojeSP() + "T12:00:00Z").getTime() + n * 864e5).toISOString().slice(0, 10);
 const ontem = emDias(-1);
-FIX.casos[0] = { ...FIX.casos[0], prazo: ontem };   // um caso com prazo VENCIDO
+FIX.casos[0] = { ...FIX.casos[0], prazo: ontem, todo_prazo: ontem };   // um caso com prazo VENCIDO no To Do (F868)
 
 (async () => {
   const s = http.createServer((q, r) => {

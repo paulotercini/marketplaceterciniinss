@@ -302,6 +302,7 @@ function renderPlanejado(){
   // a "data" de um caso no Planejado é a mais próxima entre o prazo do caso
   // e as tarefas de comentário — e o filtro por pessoa olha a tarefa DELA
   const dataDe = k => {
+    if(PZ_SO_TODO) return prazoDoTodo(k) && (!filtroPlanColab || (D.atrDoCaso.get(k.id)||[]).includes(filtroPlanColab)) ? k.prazo : null;   // F870 · na transição, o Planejado é o "Concluir em" do To Do
     const ts=(D.tarefasPorCaso.get(k.id)||[])
       .filter(t=>!filtroPlanColab || t.colaborador_id===filtroPlanColab);
     const dmin = ts.map(t=>t.lembrar_em).sort()[0];

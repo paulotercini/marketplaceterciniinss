@@ -1338,5 +1338,23 @@ Pedido do Paulo: o botão Pasta sai do painel lateral das listas e vai ao canto 
 
 - **F867 (29.11.2026)** · Listas de casos com linha enxuta: nome, espécie, previsão (perícia, fila, prazo do tribunal, exigência, DCB), data do prazo, atribuição e estrela. Saíram benefício por extenso, lista, etapa, "há N dias", "+N casos", suspensão, card de aposentadoria e o fogo. Planejado e Meu Dia mantêm a coluna da lista.
 
-## F868 · Quadrado de quatro botões no canto da ficha (29.11.2026, v14.61)
+- **F868 (v14.61, 29.11.2026)** · Vencidas do Meu Dia iguais ao To Do: o caso só vence pelo "Concluir em" que o To Do ainda tem (prazoDoTodo); a tarefa pessoal segue a data do To Do, inclusive apagada; tarefa pessoal e card de aposentadoria que sumiram do To Do (apagados ou movidos) são concluídos/desligados pela sincronização.
+## F869 · Agendamento de mensagens com arquivo e áudio (29.11.2026, v14.62)
+Havendo mensagem agendada na conversa, o envio de texto, arquivo ou áudio pergunta: "Enviar tudo agora" (a agendada vai à fila e sai antes, pela ordem de `seq`), "Enviar depois da agendada" (o item fica agendado no mesmo horário e sai em seguida) ou "Enviar só este agora" (`destinoComAgendada`). O selo da agendada de texto ganha "editar" (o texto volta ao campo e a agendada é cancelada). Agendar em fim de semana ou feriado pede confirmação. No botão Agendar da ficha, "Data e horário" aceita apenas quartos de hora (o 16:23 de 28.11 foi digitado, não inventado pela IA). zap_plantao: com agendada pendente, a IA não responde (`temAgendada`, ação "nada"). Plano aprovado pelo Paulo em 29.11.2026: https://claude.ai/artifact/NowUjjUEqLydd9xVMnWb4x
+
+## F870 · Planejado igual ao To Do (29.11.2026, v14.63)
+Meu Dia mostra só o vencido e o de hoje (sem o próximo dia útil). Na transição (PZ_SO_TODO) a tarefa com data no To Do entra no Planejado mesmo fora do fluxo (fase outro), e o caso entra só pelo "Concluir em" do To Do (prazoDoTodo); antes a tarefa do CRM ou a prorrogação mais cedo tirava o caso do dia do To Do.
+
+## F871 · Tarefas sem CPF da lista Marcos viram tarefas pessoais do Dr. Marcos (29.11.2026)
+A tarefa sem CPF da lista ☕ Marcos que não parece nome de cliente deixa de ser pulada pela sincronização e entra nas tarefas pessoais do Dr. Marcos (particular_de inicial M), com a data do To Do; assim o Planejado do CRM bate com o do To Do.
+
+## F872 · Planejado sem alertas que não estão no To Do (29.11.2026, v14.64)
+
+Na transição (`PZ_SO_TODO`), o Planejado mostra apenas os itens do To Do (`vencidaDoTodo`): prazo "Concluir em", tarefas e lembretes. Mora do INSS, exigência, prazo do recurso, honorários, CadÚnico, qualidade e demais alertas do CRM saem do Planejado e do quadro de carga. Pedido do Paulo: o Planejado do CRM igual ao do To Do.
+
+## F873 · Selo Manual de volta nas listas (29.11.2026, v14.65)
+
+A linha enxuta das listas (F867) mostra de novo o selo **Manual** quando o caso tem checagem manual (`acompanhamento = "manual"`). Pedido do Paulo.
+
+## F874 · Quadrado de quatro botões no canto da ficha (29.11.2026, v14.66)
 Pedido do Paulo: a Pasta fica embaixo do microfone, formando um quadrado com o microfone e as Anotações rápidas em cima e a Pasta e a estrela embaixo. O microfone entrou no `det-mais-col`; Pasta (à esquerda) e estrela (à direita) ficam na segunda linha, em posição absoluta, sem aumentar a altura do cabeçalho. Sem microfone (quem não pode gravar), a Pasta volta à primeira linha. No painel lateral das listas, a Pasta volta como ícone ao lado do WhatsApp (pedido do Paulo, 29.11.2026).

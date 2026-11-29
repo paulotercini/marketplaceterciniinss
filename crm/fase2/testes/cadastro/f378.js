@@ -53,6 +53,7 @@ const TUDO = {
     if (f) corpo = corpo.filter(x => x.cliente_id === f[1]);
     return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) });
   });
+  await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F872 · o Planejado com os alertas do CRM vale fora da transição
   const p = await ctx.newPage();
   const erros = [];
   p.on("pageerror", e => erros.push("pageerror: " + e.message));
@@ -83,8 +84,8 @@ const TUDO = {
   conf("o filtro Tarefas deixa só as tarefas (a do caso amanhã, a particular vencida, sem o lembrete)", /VENCIDAS 1/i.test(tx) && /AMANHÃ 1/i.test(tx) && /Levar o carro/.test(tx) && !/MAIS TARDE/i.test(tx));
   await p.click('.plan-nat [data-pnat=""]'); await p.waitForTimeout(250);
   const menu = await p.evaluate(() => [...document.querySelectorAll(".sidebar .lista-item")].map(e => e.dataset.v));
-  conf("o menu perde Calendário, Perícias & Audiências e Tarefas com Prazo, e mantém a Agenda",
-    !menu.includes("calendario") && !menu.includes("agenda") && !menu.includes("fase:prazo") && menu.includes("agendaq") && menu.includes("planejado"));
+  conf("o menu perde Calendário e Perícias & Audiências, mantém a Agenda, e Tarefas com Prazo volta (F868)",
+    !menu.includes("calendario") && !menu.includes("agenda") && menu.includes("fase:prazo") && menu.includes("agendaq") && menu.includes("planejado"));
   for (const [v, rot] of [["calendario", "Mês"], ["agenda", "Perícias"], ["fase:prazo", "Casos"]]) {
     await p.click(`.plan-abas [data-plan-aba="${v}"]`); await p.waitForTimeout(300);
     const st = await p.evaluate(() => ({ v: visao, t: document.getElementById("titulo-lista").textContent,

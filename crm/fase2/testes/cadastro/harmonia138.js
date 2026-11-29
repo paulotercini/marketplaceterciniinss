@@ -26,6 +26,7 @@ FIX.andamentos = [1, 2, 3].map(i => ({ id: `a3000000-0000-0000-0000-00000000000$
 FIX.andamentos.push({ id: "a3000000-0000-0000-0000-000000000009", caso_id: CASO1, autor_id: null, origem: "pje",
   texto: "e-SAJ TJSP (1º grau): Certidão de Publicação Expedida — processo fictício", criado_em: dia(-2) + "T12:00:00Z" });
 
+FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo = k.prazo; });   // F872 · o prazo da fixtura é o "Concluir em" do To Do
 (async () => {
   const s = http.createServer((q, r) => {
     const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
@@ -92,7 +93,7 @@ FIX.andamentos.push({ id: "a3000000-0000-0000-0000-000000000009", caso_id: CASO1
   conf("F144 · o menu da conta tem Sincronizar e Configurações", /Sincronizar/.test(lat.menu) && /Configurações/.test(lat.menu) && /Sair/.test(lat.menu));
   // F236 · as Novidades saem do "Mais" e entram na faixa do dia do administrador (é por elas que os prazos e as perícias chegam)
   conf("F144/F151/F236 · HOJE tem Meu Dia, Menções, Novidades, Planejado, Agenda de quarta e Atribuídas", lat.hoje === "meudia,mencoes,novidades,planejado,agendaq,minhas");
-  conf("F144 · seis listas do escritório; o resto vai para Mais visões", lat.nListas === 6 && lat.prazoFora && lat.mais);
+  conf("F144/F868 · sete listas do escritório, com Tarefas com Prazo; o resto vai para Mais visões", lat.nListas === 7 && !lat.prazoFora && lat.mais);
 
   const sis = await p.evaluate(() => [
     sistemaDoAndamentoPje({texto:"PJe (1º grau): Certidão de Publicação Expedida — Cumprimento de Sentença 0000019-61.2026.8.26.0368"}),

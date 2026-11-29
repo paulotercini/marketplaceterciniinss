@@ -146,6 +146,8 @@ async function enviarZap(){
   if(!zapNota && barraAssumir(zapConvs.find(x=>x.id===conv))) return;
   if(_zapDesf){ clearTimeout(_zapDesf.timer); _zapDesf = null; document.querySelector(".ze-desf")?.remove(); }
   if(!zapNota && /\{[a-z_]+\}/.test(txt)){ travaZap(); return aviso("Há dado do caso sem preencher na mensagem"); }
+  const dest = zapNota ? null : await destinoComAgendada(conv);   // F869
+  if(!zapNota && !dest) return;
   t.value=""; t.style.height=""; guardarRascZap(conv, "");
   // nota interna nasce com direcao E status 'interna' — o banco recusa
   // qualquer nota que tente entrar na fila de envio
@@ -155,7 +157,7 @@ async function enviarZap(){
         ? {conversa_id:conv, direcao:"interna", autor_id:eu.id,
            texto:txt, status:"interna"}
         : {conversa_id:conv, direcao:"saida", autor_id:eu.id,
-           texto:txt, status:"fila", responde_a:zapResponder||null})});
+           texto:txt, ...dest, responde_a:zapResponder||null})});
   }catch(e){ t.value = txt; travaZap(); guardarRascZap(conv, txt); return aviso(msgErro(e)); }
   if(!zapNota && _sugUsada.has(conv)){
     const sug = _sugUsada.get(conv); _sugUsada.delete(conv);
@@ -196,6 +198,7 @@ async function mandarArquivoZap(colado, conv = zapAberta){
   // 60 MB é o teto do WhatsApp; barrar aqui evita o arquivo subir para nada
   if(arq.size > 60*1024*1024) return aviso("Arquivo grande demais para o WhatsApp (máx. 60 MB)");
   if(barraAssumir(zapConvs.find(x=>x.id===conv))) return;
+  const dest = await destinoComAgendada(conv); if(!dest) return;   // F869
   const campo = () => zapAberta===conv ? document.getElementById("zap-txt") : null;   // o campo só é desta conversa enquanto ela está aberta
   const nome = nomeSeguro(arq.name || "arquivo");
   const caminho = `zap/${conv}/enviados/${Date.now()}-${nome}`;
@@ -209,7 +212,7 @@ async function mandarArquivoZap(colado, conv = zapAberta){
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id,
         tipo:tipoDoArquivo(arq), texto:legenda||null, midia_url:caminho,
-        midia_nome:arq.name||nome, midia_mime:arq.type||null, status:"fila"})});
+        midia_nome:arq.name||nome, midia_mime:arq.type||null, ...dest})});
   }catch(e){
     // a legenda volta ao campo, ou ao rascunho da conversa, para não se perder
     if(campo()) campo().value = legenda;
@@ -523,6 +526,8 @@ function agendarZap(){
     const d = document.getElementById("za-dia").value, h = document.getElementById("za-hora").value||"09:00";
     const quando = new Date(`${d}T${h}:00-03:00`);
     if(!d || quando.getTime() < Date.now()+60000) return aviso("Escolha um horário no futuro");
+    const sem = new Date(`${d}T12:00:00-03:00`).getUTCDay();   // F869
+    if((sem===0 || sem===6 || ehFeriado(d)) && !await confirmar("O dia escolhido é fim de semana ou feriado. Agendar mesmo assim?")) return;
     fecharCaixa();
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:zapAberta, direcao:"saida", autor_id:eu.id, texto:txt,
@@ -531,6 +536,35 @@ function agendarZap(){
     aviso(`Agendada para ${fmtTS(quando.toISOString())} às ${h} 🗓`);
     await abrirConversa(zapAberta);
   };
+}
+// F869 · havendo agendada pendente, o envio pergunta para não inverter a ordem (arquivo antes da saudação)
+async function destinoComAgendada(conv){
+  const ag = await api(`/rest/v1/zap_mensagens?conversa_id=eq.${conv}&status=eq.agendada&select=status,enviar_em&order=enviar_em.desc&limit=1`).catch(()=>null);
+  const pend = (ag||[]).filter(m=>m.status==="agendada");
+  if(!pend.length) return {status:"fila"};
+  const q = pend[0].enviar_em;
+  return new Promise(res=>{
+    caixa(`<h3>Há mensagem agendada nesta conversa</h3><p class="meio-sub">Agendada para ${diaZap(q)}, ${horaSP(q)}.</p>
+      <div class="form-linha" style="margin-top:10px;flex-wrap:wrap">
+        <button class="btn-rap" id="zg-tudo">Enviar tudo agora</button>
+        <button class="btn-mini" id="zg-depois">Enviar depois da agendada</button>
+        <button class="btn-mini" id="zg-so">Enviar só este agora</button></div>`);
+    document.getElementById("zg-tudo").onclick = async()=>{
+      fecharCaixa();
+      // a agendada tem seq menor: entra na fila e sai antes do novo item
+      await api(`/rest/v1/zap_mensagens?conversa_id=eq.${conv}&status=eq.agendada`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"fila"})});
+      res({status:"fila"});
+    };
+    document.getElementById("zg-depois").onclick = ()=>{ fecharCaixa(); res({status:"agendada", enviar_em:q}); };
+    document.getElementById("zg-so").onclick = ()=>{ fecharCaixa(); res({status:"fila"}); };
+  });
+}
+// F869 · editar: o texto volta ao campo e a agendada é cancelada, para compor e agendar de novo
+async function editarAgendada(id){
+  const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
+  if(!r || !r.length) return aviso("Esta mensagem já saiu");
+  await abrirConversa(zapAberta);
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
 }
 async function cancelarAgendada(id){
   if(!await confirmar("Cancelar esta mensagem agendada? Ela não será enviada.")) return;
@@ -712,6 +746,7 @@ function descartarAudioZap(){
 async function enviarAudioZap(){
   if(!zapAudio) return;
   if(barraAssumir(zapConvs.find(x=>x.id===zapAudio.conversa))) return;
+  const dest = await destinoComAgendada(zapAudio.conversa); if(!dest || !zapAudio) return;   // F869
   const {blob, conversa} = zapAudio;
   descartarAudioZap(); pintarConversaGuardando();
   const caminho = `zap/${conversa}/enviados/${Date.now()}-audio.webm`;
@@ -720,7 +755,7 @@ async function enviarAudioZap(){
     await subirArquivo(caminho, new File([blob], "audio.webm", {type: blob.type}));
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:conversa, direcao:"saida", autor_id:eu.id, tipo:"audio",
-        midia_url:caminho, midia_nome:"audio.webm", midia_mime:blob.type||"audio/webm", status:"fila",
+        midia_url:caminho, midia_nome:"audio.webm", midia_mime:blob.type||"audio/webm", ...dest,
         responde_a: conversa===zapAberta ? (zapResponder||null) : null})});
   }catch(e){ return aviso("Não enviei o áudio: "+msgErro(e)); }
   if(conversa===zapAberta){ zapResponder = null; await abrirConversa(conversa); }

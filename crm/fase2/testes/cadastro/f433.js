@@ -93,6 +93,7 @@ const conf = (nome, v, peso, info) => { pts.push([nome, !!v, peso]); console.log
   await ctx.addInitScript(([u, ss]) => { localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
     localStorage.setItem("crm_sessao", JSON.stringify(ss)); localStorage.setItem("crm_tema", "v10"); }, [SUPA, SESSAO]);
   await instalarBanco(ctx, { SUPA, SESSAO, banco });
+  await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F872 · o Planejado com os alertas do CRM vale fora da transição
   const p = await ctx.newPage();
   const erros = [], dialogos = [];
   p.on("pageerror", e => erros.push(e.message));

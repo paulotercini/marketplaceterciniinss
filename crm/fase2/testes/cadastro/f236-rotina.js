@@ -174,7 +174,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // a menção que já está no dia como tarefa minha (a do k10, hoje) não se repete na seção das menções
   conf(`o Meu Dia abre pelas vencidas, depois hoje e as menções (${md.secoes.map(x => x.split(" ")[0]).join(", ")})`,
     /^Vencidas/.test(md.secoes[0]) && /^Hoje/.test(md.secoes[1]) && /^Menções a você 1/.test(md.secoes[2]) && /recorremos/.test(md.txt));
-  conf("o próximo dia útil tem seção própria", md.secoes.some(x => /^(Amanhã|Até \S+, \d{2}\/\d{2})/.test(x)));
+  conf("F870 · o Meu Dia não tem a seção do próximo dia útil (só vencido e hoje)", !md.secoes.some(x => /^(Amanhã|Até \S+, \d{2}\/\d{2})/.test(x)));
   conf("Delegadas por mim fica recolhida embaixo e diz que a menção não foi lida",
     md.deleg && md.deleg.aberta === false && /1 sem leitura/.test(md.deleg.txt) && /não lida há 2 d/.test(md.deleg.txt));
   conf("o atalho leva ao Planejado já filtrado na pessoa", /filtroPlanColab=filtroDia;irPara\('planejado'\)/.test(md.sub));
