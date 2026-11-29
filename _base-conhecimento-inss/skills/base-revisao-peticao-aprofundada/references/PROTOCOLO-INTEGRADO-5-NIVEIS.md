@@ -52,7 +52,7 @@ Citação APROVADA
 
 ### 1.1 Para Normas Constitucionais (CF, EC, LC)
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/01-Constituicao/` e `02-Leis-Complementares/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/01-Constituicao/` e `02-Leis-Complementares/`.
 
 Procedimento.
 1. Identificar a norma citada na peça (ex. "art. 201 §7º CF").
@@ -65,7 +65,7 @@ Achado se NÃO existe.
 
 ### 1.2 Para Leis Ordinárias
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/03-Leis-Ordinarias/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/03-Leis-Ordinarias/`.
 
 Cobertura. Lei 8.213/91 (Plano de Benefícios), Lei 8.212/91 (Custeio), Lei 8.742/93 (LOAS), Lei 13.146/2015 (EPCD).
 
@@ -73,7 +73,7 @@ Procedimento. Mesmo da 1.1.
 
 ### 1.3 Para Decretos
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/04-Decretos/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/04-Decretos/`.
 
 Cobertura. Decreto 3.048/99 (em 4 partes), Decreto 53.831/1964 (com Quadro Anexo), Decreto 62.755/1968.
 
@@ -81,7 +81,7 @@ Procedimento. Mesmo da 1.1. Atenção ao Decreto 3.048 dividido em 4 partes (art
 
 ### 1.4 Para IN 128/2022 INSS
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/05-Instrucoes-Normativas/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/05-Instrucoes-Normativas/`.
 
 Cobertura. IN 128/2022 em 4 partes (arts. 1-170, 171-340, 341-510, 511-674). Total 674 artigos consolidados até IN 170/2024.
 
@@ -89,7 +89,7 @@ Procedimento. Mesmo da 1.1. Identificar a parte correta pelo número do artigo.
 
 ### 1.5 Para Portarias DIRBEN/INSS e MPS
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/06-Portarias/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/06-Portarias/`.
 
 Cobertura.
 - Portaria DIRBEN/INSS 991/2022 (concessão e revisão - Livro II).
@@ -254,7 +254,7 @@ Durante a Camada 2 da Revisão Aprofundada, para CADA citação de norma ou prec
 
 ## QUANDO O WORKSPACE NÃO ESTIVER DISPONÍVEL
 
-Se o workspace `C:\Users\VAIO\INSS\base-legislacao\` não estiver acessível na sessão, a Camada 2 declara expressamente.
+Se o MCP `normas` não responder na sessão, a Camada 2 declara expressamente.
 
 "Repositório base-legislacao não disponível nesta sessão. Verificação literal de artigos NÃO REALIZADA. Recomenda-se verificação via WebFetch direto das URLs oficiais do Planalto, ou re-execução da revisão em sessão com workspace disponível."
 

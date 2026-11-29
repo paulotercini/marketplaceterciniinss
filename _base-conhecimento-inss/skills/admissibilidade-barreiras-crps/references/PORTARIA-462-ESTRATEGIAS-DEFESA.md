@@ -12,7 +12,7 @@ O pedido de revisão administrativa na APS deve ser utilizado apenas quando houv
 
 A importância da instrução completa do requerimento inicial aumenta significativamente. Se toda a documentação relevante estiver nos autos desde o RID, eventual recurso ordinário terá base probatória suficiente para julgamento pelo mérito no CRPS, sem necessidade de revisão prévia na APS.
 
-Consultar a skill documentos-comprobatorios-in128 para garantir instrução completa.
+Consultar a skill base-documentos-comprobatorios-in128 para garantir instrução completa.
 
 ### A.3. Se optar pela revisão, juntar documento novo
 

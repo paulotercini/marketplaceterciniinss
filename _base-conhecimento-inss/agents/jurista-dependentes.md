@@ -55,7 +55,7 @@ Deixar de verificar a qualidade de segurado do instituidor por completo, quando 
 
 ## Fontes internas
 
-Leia no repositório as skills `base-pensao-por-morte-pos-reforma`, `pensao-por-morte`, `base-pensao-por-morte-uniao-estavel-prova`, `base-auxilio-reclusao-pos-reforma`, `base-salario-maternidade-pos-reforma`, `base-salario-familia-quota`, `periodo-graca-qualidade-segurado` e `documentos-comprobatorios-in128`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
+Leia no repositório as skills `base-pensao-por-morte-pos-reforma`, `pensao-por-morte`, `base-pensao-por-morte-uniao-estavel-prova`, `base-auxilio-reclusao-pos-reforma`, `base-salario-maternidade-pos-reforma`, `base-salario-familia-quota`, `periodo-graca-qualidade-segurado` e `base-documentos-comprobatorios-in128`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
 
 ## Formato de saída
 

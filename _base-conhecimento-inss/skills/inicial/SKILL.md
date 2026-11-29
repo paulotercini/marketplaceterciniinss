@@ -24,7 +24,7 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
   exceder ~10 MB para download, **sinalize** e registre como nao lido.
 - Leia tambem os anexos da tarefa (`todo_anexo.py`).
 - Localize e leia a **peticao inicial ja existente** (subpasta `Claude`) e o
-  **MODELO OURO** correspondente (beneficio + esfera) na pasta Peticoes Ouro.
+  **MODELO OURO** correspondente (beneficio + esfera), na pasta da regra 3 de `base-protocolo-operacional-escritorio`.
 - Leia o `peticao-previdenciaria/references/METODO-PETICAO-TERCINI.md` (Onda 174) e o
   `ESTILO-MODELO.md` (Onda 176, linguagem do juízo de Catanduva) e, em ação de
   Catanduva, a skill `base-juizo-catanduva` (Onda 179), com o bloco-modelo da
@@ -157,7 +157,7 @@ Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
   `base-revisao-peticao-aprofundada`, `base-peticao-previdenciaria-padrao-visual`,
   `base-efeito-translativo-tema-1124-defesa`, as `base-especial-*` e a `ponte-*` do
   beneficio, alem do `CLAUDE.md` do escritorio.
-- **Acervo no Drive:** pasta "Peticoes Ouro" (Modelos Ouro por beneficio e tipo de peca).
+- **Modelos Ouro 3.0:** pasta da regra 3 de `base-protocolo-operacional-escritorio`.
 
 ## Extensão
 

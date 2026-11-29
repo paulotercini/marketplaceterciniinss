@@ -380,7 +380,7 @@ Antes da amostragem, rodar `python3 peticao-previdenciaria/scripts/medir_peca.py
 
 Extensão dentro da referência não garante leitura fácil. Sortear três parágrafos do miolo, um da fundamentação de fato, um da de direito e um do confronto, e conferir cada um contra quatro pontos.
 
-1. O parágrafo tem de 3 a 5 linhas, com teto de 6, e suas frases se ligam pelos conectores do juízo (Onda 176, `peticao-previdenciaria/references/ESTILO-MODELO.md`).
+1. O parágrafo tem de 3 a 5 linhas, com teto de 65 palavras, e suas frases se ligam pelos conectores do juízo (Onda 176, `peticao-previdenciaria/references/ESTILO-MODELO.md`).
 2. A primeira linha não resume o que as seguintes explicam (proibição do parágrafo-modelo).
 3. A abertura não é frase-decreto, e varia entre fato, data, documento por ID, norma ou consequência do parágrafo anterior.
 4. Termo técnico indispensável aparece definido em meia frase na primeira ocorrência.

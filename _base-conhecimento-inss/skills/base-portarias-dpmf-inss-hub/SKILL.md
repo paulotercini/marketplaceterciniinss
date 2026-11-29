@@ -1,6 +1,6 @@
 ---
 name: base-portarias-dpmf-inss-hub
-description: "Hub completo das Portarias DPMF, DIRBEN e correlatas do INSS, aplicáveis a TODA análise de benefício previdenciário. Use SEMPRE que mencionar Portaria DPMF INSS, Portaria DIRBEN INSS, Portaria 990/2022 CNIS RAC Livro I, Portaria 991/2022 concessão revisão Livro II, Portaria 992/2022 manutenção Livro III (NÃO cálculo RMI), Portaria 993/2022 processo administrativo Livro IV, Portaria 994/2022 acumulação Livro V, Portaria 995/2022 acordos internacionais Livro VI, Portaria 996/2022 recursos Livro VII, Portaria 1316/2025, Portarias 1056/2022 1231/2024 1309/2025 1318/2025 IEA, Portarias 1310/2025 1333/2026 reabilitação, Portaria MPS 462/2026 RICRPS, Portarias 1079/2022 1209/2024 1240/2024 1251/2025 1299/2025 alterações 990, Portaria 19/2026 Teleperícia, Portarias Conjuntas 13 14 15/2026 análise documental B31 B91 B94, Portaria MTP 672/2021 EPI, Portaria 6734/2020 PCMSO, Portaria Conjunta MDS INSS 2/2015 BPC, Portaria Interministerial 1/2014 IF-BrA. Taxonomia corrigida das Portarias 990 a 996/2022 verificada contra fontes oficiais em 31/05/2026. Cruza com cnis-acerto-indicadores, base-erro-administrativo-iea-13975, base-segurado-especial-autodeclaracao-arts-92-93-94, peticao-previdenciaria, precedentes-previdenciarios, base-legislacao-fontes-primarias."
+description: "Hub completo das Portarias DPMF, DIRBEN e correlatas do INSS, aplicáveis a TODA análise de benefício previdenciário. Use SEMPRE que mencionar Portaria DPMF INSS, Portaria DIRBEN INSS, Portaria 990/2022 CNIS RAC Livro I, Portaria 991/2022 concessão revisão Livro II, Portaria 992/2022 manutenção Livro III (NÃO cálculo RMI), Portaria 993/2022 processo administrativo Livro IV, Portaria 994/2022 acumulação Livro V, Portaria 995/2022 acordos internacionais Livro VI, Portaria 996/2022 recursos Livro VII, Portaria 1316/2025, Portarias 1056/2022 1231/2024 1309/2025 1318/2025 IEA, Portarias 1310/2025 1333/2026 reabilitação, Portaria MPS 462/2026 RICRPS, Portarias 1079/2022 1209/2024 1240/2024 1251/2025 1299/2025 alterações 990, Portaria 19/2026 Teleperícia, Portarias Conjuntas 13 14 15/2026 análise documental B31 B91 B94, Portaria MTP 672/2021 EPI, Portaria 6734/2020 PCMSO, Portaria Conjunta MDS INSS 2/2015 BPC, Portaria Interministerial 1/2014 IF-BrA. Taxonomia corrigida das Portarias 990 a 996/2022 verificada contra fontes oficiais em 31/05/2026. Cruza com base-cnis-acerto-indicadores, base-erro-administrativo-iea-13975, base-segurado-especial-autodeclaracao-arts-92-93-94, peticao-previdenciaria, precedentes-previdenciarios, base-legislacao-fontes-primarias."
 ---
 
 # Hub das Portarias DPMF, DIRBEN e correlatas. INSS
@@ -195,7 +195,7 @@ Aplicação. Análise do BPC para PCD. Detalhamento em `base-bpc-impedimento-lon
 
 | Tema | Portaria | Skill detalhada |
 |---|---|---|
-| CNIS, indicadores, RAC | DIRBEN/INSS 990/2022 (e alterações) | cnis-acerto-indicadores |
+| CNIS, indicadores, RAC | DIRBEN/INSS 990/2022 (e alterações) | base-cnis-acerto-indicadores |
 | Concessão e revisão administrativa | DIRBEN/INSS 991/2022 | aplicação transversal |
 | Manutenção de benefícios (folha, descontos, suspensão, cessação) | DIRBEN/INSS 992/2022 (Livro III) | (transversal) |
 | Cálculo da RMI | IN 128/2022 e Portaria 991/2022 (Livro II - Reconhecimento) | base-calculo-rmi-ec103 |

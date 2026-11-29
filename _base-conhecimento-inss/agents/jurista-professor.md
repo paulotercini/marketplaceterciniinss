@@ -55,7 +55,7 @@ Formular pedido de uma única regra de transição, fechando a porta à compara�
 
 ## Fontes internas
 
-Leia no repositório as skills `aposentadoria-professor-rgps`, `base-professor-regra-transicao-pontos-ec103`, `base-professor-regra-transicao-pedagio-ec103`, `base-professor-regra-transicao-idade-progressiva-ec103`, `base-professor-direito-adquirido-ec20`, `base-professor-educacao-infantil-lei15326`, `base-aposentadoria-direito-adquirido` e `documentos-comprobatorios-in128`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
+Leia no repositório as skills `aposentadoria-professor-rgps`, `base-professor-regra-transicao-pontos-ec103`, `base-professor-regra-transicao-pedagio-ec103`, `base-professor-regra-transicao-idade-progressiva-ec103`, `base-professor-direito-adquirido-ec20`, `base-professor-educacao-infantil-lei15326`, `base-aposentadoria-direito-adquirido` e `base-documentos-comprobatorios-in128`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
 
 ## Formato de saída
 

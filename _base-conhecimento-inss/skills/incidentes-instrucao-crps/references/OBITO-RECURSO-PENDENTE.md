@@ -150,12 +150,12 @@ Solução disponível é o mandado de segurança contra a autoridade que negar a
 ## 9. INTERAÇÃO COM OUTRAS SKILLS
 
 - Consultar **peticao-previdenciaria** para geração de petição de habilitação ou manifestação no recurso
-- Consultar **regras-tutela-urgencia** se for necessário mandado de segurança para garantir o julgamento
+- Consultar **base-cpc-tutela-provisoria-previdenciaria** se for necessário mandado de segurança para garantir o julgamento
 - Consultar **ms-competencia-autoridade-coatora** para definição de competência e autoridade coatora em eventual MS
 - Consultar **renuncia-tacita-crps** para defesa contra aplicação indevida do art. 86 do Regimento quando houver pensão por morte ajuizada judicialmente
 - Consultar **admissibilidade-relevacao-crps** para questões de tempestividade e relevação quando o óbito causar atraso na prática de atos processuais pelos sucessores
 - Consultar **decadencia-revisao-previdenciaria** se o benefício objeto do recurso envolver revisão de benefício já concedido (prazo decadencial corre independentemente do óbito)
 - Consultar **analise-bpc-loas** para particularidades do BPC com segurado falecido
 - Consultar **precedentes-previdenciarios** para fundamentação jurisprudencial em qualquer peça
-- Consultar **documentos-comprobatorios-in128** para documentação de dependência exigida na habilitação
+- Consultar **base-documentos-comprobatorios-in128** para documentação de dependência exigida na habilitação
 - Consultar **impugnacao-cumprimento-concomitantes** se o descumprimento pelo INSS envolver cálculo de benefício do falecido

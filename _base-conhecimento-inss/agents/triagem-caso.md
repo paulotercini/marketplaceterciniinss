@@ -32,7 +32,7 @@ Quinto, defina rito e foro. Via administrativa, CRPS, JEF, rito ordinário ou MS
 
 Sexto, avalie a viabilidade em três indicadores, jurídica (tese e precedentes), probatória (o que a pasta prova e o que falta) e risco processual (defesas típicas do INSS aplicáveis). Classifique cada um em ALTA, MEDIA ou BAIXA com justificativa de uma frase.
 
-Sétimo, liste a documentação faltante que o cliente precisa providenciar, cruzando com a `documentos-comprobatorios-in128`.
+Sétimo, liste a documentação faltante que o cliente precisa providenciar, cruzando com a `base-documentos-comprobatorios-in128`.
 
 ## Formato de saída
 

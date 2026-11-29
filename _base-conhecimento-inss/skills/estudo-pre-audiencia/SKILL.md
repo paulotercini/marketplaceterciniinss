@@ -77,7 +77,7 @@ O fato é a exposição ao agente nocivo quando não há PPP possível. Testemun
 
 ### Justificação administrativa ou judicial
 
-Quando o ato for justificação (art. 108 da Lei 8.213/91), o roteiro é o mesmo da matéria de fundo, com atenção ao rol de perguntas do rito próprio. Consultar `documentos-comprobatorios-in128`.
+Quando o ato for justificação (art. 108 da Lei 8.213/91), o roteiro é o mesmo da matéria de fundo, com atenção ao rol de perguntas do rito próprio. Consultar `base-documentos-comprobatorios-in128`.
 
 ## Preparação da testemunha, regras duras
 

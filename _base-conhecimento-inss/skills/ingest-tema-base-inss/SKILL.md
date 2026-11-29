@@ -11,17 +11,17 @@ Skill de automação da pipeline que transforma um ZIP de prints do acervo temá
 
 ## Pré-requisitos
 
-Primeiro, ZIP recebido em `/sessions/fervent-bold-lovelace/plugin/base-conhecimento-inss/_ingest/<slug>.zip`. O slug deve seguir o padrão kebab-case, por exemplo `base-especial-calor`.
+Primeiro, ZIP recebido em `<pasta de trabalho>/base-conhecimento-inss/_ingest/<slug>.zip`. O slug deve seguir o padrão kebab-case, por exemplo `base-especial-calor`.
 
-Segundo, Tesseract 4.x instalado com pacote `por` em `/sessions/fervent-bold-lovelace/tessdata/` e variável `TESSDATA_PREFIX` configurada.
+Segundo, Tesseract 4.x instalado com pacote `por` em `<diretório da sessão>/tessdata/` e variável `TESSDATA_PREFIX` configurada.
 
-Terceiro, diretório de trabalho `/sessions/fervent-bold-lovelace/onda<N>/<slug>/` para artefatos intermediários.
+Terceiro, diretório de trabalho `<diretório da sessão>/onda<N>/<slug>/` para artefatos intermediários.
 
 ## Fluxo obrigatório em 8 etapas
 
 ### Etapa 1. Descompactação
 
-Descompacte o ZIP para `/sessions/fervent-bold-lovelace/onda<N>/<slug>/raw/`. Rejeite arquivos executáveis e mantenha apenas imagens (png, jpg, jpeg, webp, bmp) e PDFs.
+Descompacte o ZIP para `<diretório da sessão>/onda<N>/<slug>/raw/`. Rejeite arquivos executáveis e mantenha apenas imagens (png, jpg, jpeg, webp, bmp) e PDFs.
 
 ### Etapa 2. OCR em português
 
@@ -49,11 +49,11 @@ Valide que o campo description tem até 1024 caracteres. Valide que não há doi
 
 ### Etapa 8. Publicação no workspace
 
-Copie o conteúdo para `/sessions/fervent-bold-lovelace/mnt/INSS/_base-conhecimento-inss/skills/<slug>/` para inspeção do usuário. Gere nota resumida com links `computer://`.
+Copie o conteúdo para `<pasta de trabalho>/_base-conhecimento-inss/skills/<slug>/` para inspeção do usuário. Gere nota resumida com links `computer://`.
 
 ## Script auxiliar
 
-O script `scripts/ingest-tema.sh` implementa as etapas 1 a 3. Uso `ingest-tema.sh <caminho-zip> <slug>`. Resultado em `/sessions/fervent-bold-lovelace/onda<N>/<slug>/_ocr_bruto.txt`.
+O script `scripts/ingest-tema.sh` implementa as etapas 1 a 3. Uso `ingest-tema.sh <caminho-zip> <slug>`. Resultado em `<diretório da sessão>/onda<N>/<slug>/_ocr_bruto.txt`.
 
 As etapas 4 a 8 são manuais e dependem da triagem editorial pelo advogado responsável.
 

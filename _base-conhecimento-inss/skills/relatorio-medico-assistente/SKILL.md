@@ -1,6 +1,6 @@
 ---
 name: relatorio-medico-assistente
-description: Geração de modelos de relatório médico para o médico assistente do segurado, no padrão do escritório Paulo Roberto Tercini Filho, em duas vias (incapacidade B31 e deficiência LC 142/2013). Use SEMPRE que pedir para criar, montar ou redigir relatório para médico assistente, relatório para a reumatologista, relatório para encaminhar ao médico, pedido de relatório médico, modelo de laudo para o INSS, relatório de incapacidade, relatório de deficiência, relatório para perícia, relatório para auxílio-doença, relatório para aposentadoria PCD, relatório para BPC/LOAS, ou quando o usuário enviar documentos médicos (atestados, laudos, exames, ultrassom, relatórios de especialista) pedindo para sintetizar em um relatório a ser assinado pelo médico assistente. Acionar mesmo sem a palavra "skill". Complementar a aposentadoria-deficiencia, analise-documental-incapacidade, formacao-documentacao-did-pcd, documentos-comprobatorios-in128. NÃO use para petições.
+description: Geração de modelos de relatório médico para o médico assistente do segurado, no padrão do escritório Paulo Roberto Tercini Filho, em duas vias (incapacidade B31 e deficiência LC 142/2013). Use SEMPRE que pedir para criar, montar ou redigir relatório para médico assistente, relatório para a reumatologista, relatório para encaminhar ao médico, pedido de relatório médico, modelo de laudo para o INSS, relatório de incapacidade, relatório de deficiência, relatório para perícia, relatório para auxílio-doença, relatório para aposentadoria PCD, relatório para BPC/LOAS, ou quando o usuário enviar documentos médicos (atestados, laudos, exames, ultrassom, relatórios de especialista) pedindo para sintetizar em um relatório a ser assinado pelo médico assistente. Acionar mesmo sem a palavra "skill". Complementar a aposentadoria-deficiencia, analise-documental-incapacidade, formacao-documentacao-did-pcd, base-documentos-comprobatorios-in128. NÃO use para petições.
 ---
 
 # Relatório médico para o médico assistente
@@ -45,11 +45,11 @@ Estes pontos são onde a maioria dos relatórios falha. Verifique todos antes de
 
 ## Passo 4: gerar o .docx no padrão do escritório
 
-Antes de criar qualquer arquivo, leia `/mnt/skills/public/docx/SKILL.md`.
+Antes de criar qualquer arquivo, abra a skill de documentos Word disponível na sessão.
 
 Formatação fixa do escritório. Fonte Bookman Old Style 12pt. Espaçamento entre linhas 1,5 (line 360). Página A4 (largura 11906, altura 16838). Margens superior e inferior 1440, esquerda e direita 1134. Rótulos de campo em negrito. Títulos de seção em negrito. Texto em prosa corrida e justificada, parágrafos curtos.
 
-Gere o arquivo, valide com `validate.py`, copie para `/mnt/user-data/outputs/` e apresente com `present_files`.
+Gere o arquivo, valide-o com o script de validação de docx da sessão e salve-o na pasta do cliente, conforme a Fase 3 da `peticao-previdenciaria`.
 
 ## Passo 5: entregar com análise crítica
 

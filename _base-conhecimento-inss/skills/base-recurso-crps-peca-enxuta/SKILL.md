@@ -80,7 +80,7 @@ Estrutura recomendada por tópico.
 
 **Linguagem simples e artigo apenas quando necessário.** O recurso administrativo se escreve em linguagem mais simples que a peça judicial. O artigo de lei entra apenas quando a decisão contrariou norma expressa ou quando o pedido depende dele, e entra por remissão curta na frase. Não se transcreve lei em bloco. A única transcrição admitida é o trecho exato da norma ou do Enunciado do CRPS que a decisão contrariou, uma vez na peça. A hierarquia da seção anterior indica onde procurar o fundamento, e não uma lista de normas a citar. O título do tópico nomeia o requisito ou o vício, e nunca o número do artigo. A forma segue `peticao-previdenciaria/references/ESTILO-MODELO.md`, seção A mesma peça em todos os ritos, e os três modelos da pasta references já a aplicam.
 
-Por bloco temático, NÃO redigir mais de 8 parágrafos. Cada parágrafo com três linhas, no máximo quatro, desenvolvendo uma ideia em frases completas, e não em frases soltas.
+Cada parágrafo desenvolve uma ideia em frases completas, e não em frases soltas, na medida da preferência 2.3 do titular.
 
 ### Seção 4 - Dos Pedidos (1 ou 2 parágrafos finais)
 
@@ -110,9 +110,8 @@ REGRAS de redação a serem seguidas em TODA peça CRPS.
 
 ## TAMANHO DA PEÇA
 
-**Recurso ordinário típico.** 4 a 6 páginas.
+**Recurso ordinário e embargos de declaração.** Extensão da preferência 2.4 do titular.
 **Recurso especial.** 5 a 8 páginas (precisa demonstrar divergência ou contrariedade).
-**Embargos de declaração.** 1 a 2 páginas, máximo 3.
 **Agravo interno ao Pleno (art. 93 RICRPS).** 3 a 5 páginas.
 **PUJ (arts. 120-124).** 5 a 8 páginas.
 **Reclamação.** 3 a 5 páginas.

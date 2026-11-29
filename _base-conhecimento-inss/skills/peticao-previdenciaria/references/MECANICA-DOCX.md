@@ -132,7 +132,7 @@ Nas peças intermediárias o parágrafo de qualificação é "**[NOME DA PARTE A
 - `4. DA REAFIRMAÇÃO DA DER`
 - `5. REQUERIMENTOS` (título literal do titular, sem DA/DO, como QUESITOS)
 
-**Regra de títulos formais (Onda 162, 29/09/2026, determinação do titular para TODAS as peças).** O título de seção é formal, jurídico, numerado e nominal. Começa por DA, DO, DOS ou DAS (as únicas exceções são REQUERIMENTOS e QUESITOS, forma literal do titular) e nomeia o instituto, o requisito, o vício ou o pedido, como os exemplos reais acima, em até doze palavras e de preferência em uma linha da tabela preta. O `medir_peca.py` acusa o título acima de doze palavras, sem contar o número da seção. O título não traz fato, data, valor, ID, nome de documento do caso, adjetivo, advérbio nem juízo de valor, e não antecipa a conclusão. Desde a Onda 176, o título pode trazer em algarismos o número que mede o objeto, usa o vocabulário técnico do juízo e troca a oração adjetiva desenvolvida e o verbo coloquial pelo particípio técnico. O exemplo é "2. DOS 60 DIAS DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADOS NA REVISÃO", e não "2. DOS SESSENTA DIAS DO TEMPO ESTADUAL QUE A REVISÃO NÃO LANÇOU".
+**Regra de títulos formais (Onda 162, 29/09/2026, determinação do titular para TODAS as peças).** O título de seção é formal, jurídico, numerado e nominal. Começa por DA, DO, DOS ou DAS (as únicas exceções são REQUERIMENTOS e QUESITOS, forma literal do titular) e nomeia o instituto, o requisito, o vício ou o pedido, como os exemplos reais acima, em até doze palavras e de preferência em uma linha da tabela preta. O `medir_peca.py` acusa o título acima de doze palavras, sem contar o número da seção. O título não traz fato, data, valor, ID, nome de documento do caso, adjetivo, advérbio nem juízo de valor, e não antecipa a conclusão. Desde a Onda 176, o título usa o vocabulário técnico do juízo e troca a oração adjetiva desenvolvida e o verbo coloquial pelo particípio técnico. O exemplo é "2. DOS 60 DIAS DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADOS NA REVISÃO", e não "2. DOS SESSENTA DIAS DO TEMPO ESTADUAL QUE A REVISÃO NÃO LANÇOU".
 
 - Certo, "2. DA INCAPACIDADE LABORATIVA". Errado, "2. DA INCAPACIDADE TOTAL E PERMANENTE COMPROVADA DESDE MARÇO DE 2024".
 - Certo, "2. DA ATIVIDADE ESPECIAL POR EXPOSIÇÃO A RUÍDO". Errado, "2. DA EXPOSIÇÃO HABITUAL E PERMANENTE A RUÍDO DE 89 dB(A) NO PERÍODO DE 2005 A 2023".
@@ -489,11 +489,7 @@ A fonte do corpo das tabelas é 10pt (size 20), menor do que os 12pt do texto co
 
 ### Validação Final
 
-Após gerar o buffer com `Packer.toBuffer(doc)`, salvar em `/mnt/user-data/outputs/`, validar com o script padrão de docx e entregar via `present_files`.
-
-```bash
-python /mnt/skills/public/docx/scripts/office/validate.py /mnt/user-data/outputs/peticao.docx
-```
+Após gerar o buffer com `Packer.toBuffer(doc)`, salvar o arquivo na pasta do cliente, conforme a Fase 3 da `peticao-previdenciaria`, e validá-lo com o script de validação de docx disponível no ambiente da sessão.
 
 ---
 ## Logo do escritório

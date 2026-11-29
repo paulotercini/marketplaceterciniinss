@@ -99,7 +99,7 @@ A autora ou o autor é sempre "a Parte Autora", com iniciais maiúsculas, e o IN
 
 As transições são as do titular, escolhidas pela relação lógica e sem repetição em parágrafos seguidos. Para contrapor, "Entretanto" e "Ocorre que". Para remeter à prova, "Conforme a documentação em anexo". Para encadear, "Por sua vez", "Já o", "Do mesmo modo". Para concluir, "Deste modo", "Sendo assim", "Posto isto". Para o subsidiário, "Caso não seja este o entendimento, ainda assim". Para fechar o direito, "Deste modo, Excelência".
 
-O registro é formal, simples e afirmativo. A frase diz o que aconteceu e onde está a prova, sem adjetivo de intensidade e sem acusação. O parágrafo tem de duas a quatro frases e de 30 a 55 palavras, com teto de 65, e a frase tem de 15 a 30 palavras, até 40 quando preciso (Onda 176), com tolerância ao parágrafo curto de documento transcrito. O vocabulário e os conectores são os do juízo de Catanduva, listados no `ESTILO-MODELO.md`, porque o juiz titular lê melhor o texto escrito como ele escreve.
+O registro é formal, simples e afirmativo. A frase diz o que aconteceu e onde está a prova, sem adjetivo de intensidade e sem acusação. O parágrafo tem de duas a quatro frases e de 30 a 55 palavras, com teto de 65, e a frase tem de 15 a 30 palavras, até 40 na frase que narra documento (Onda 176), com tolerância ao parágrafo curto de documento transcrito. O vocabulário e os conectores são os do juízo de Catanduva, listados no `ESTILO-MODELO.md`, porque o juiz titular lê melhor o texto escrito como ele escreve.
 
 Os campos a preencher ficam entre colchetes, e as instruções ao redator ficam entre colchetes começando por verbo ("[Utilizar se ...]", "[Somente a conclusão do exame]"). Nenhum colchete sobrevive na peça entregue.
 

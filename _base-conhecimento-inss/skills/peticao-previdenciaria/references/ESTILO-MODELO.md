@@ -91,11 +91,11 @@ Os dois trechos abaixo mostram a forma pretendida, em caso fictício de incapaci
 
 ## Títulos
 
-A regra completa está em `MECANICA-DOCX.md`, seção Títulos de Seção. Em síntese, o título começa por DO, DA, DOS ou DAS (salvo REQUERIMENTOS e QUESITOS), nomeia o instituto, o requisito, o vício ou o pedido em até doze palavras, pode trazer em algarismos o número que mede o objeto e não traz fato, data, ID, valor em reais, oração adjetiva desenvolvida, verbo coloquial nem adjetivo valorativo.
+A regra completa está em `MECANICA-DOCX.md`, seção Títulos de Seção. Em síntese, o título começa por DO, DA, DOS ou DAS (salvo REQUERIMENTOS e QUESITOS), nomeia o instituto, o requisito, o vício ou o pedido em até doze palavras e não traz fato, data, número, ID, valor em reais, oração adjetiva desenvolvida, verbo coloquial nem adjetivo valorativo.
 
 | Antes | Depois |
 |---|---|
-| 2. DOS SESSENTA DIAS DO TEMPO ESTADUAL QUE A REVISÃO NÃO LANÇOU | 2. DOS 60 DIAS DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADOS NA REVISÃO |
+| 2. DOS SESSENTA DIAS DO TEMPO ESTADUAL QUE A REVISÃO NÃO LANÇOU | 2. DO TEMPO DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADO NA REVISÃO |
 | DO LAUDO SEM CORRELAÇÃO COM A PROVA | DA AUSÊNCIA DE CORRELAÇÃO ENTRE O LAUDO PERICIAL E A PROVA DOCUMENTAL |
 | DA NÃO DESCARACTERIZAÇÃO DO REGIME DE ECONOMIA FAMILIAR | DA CARACTERIZAÇÃO DO REGIME DE ECONOMIA FAMILIAR |
 

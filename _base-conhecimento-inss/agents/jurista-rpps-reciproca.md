@@ -55,7 +55,7 @@ Confundir a compensação entre regimes com requisito de concessão do benefíci
 
 ## Fontes internas
 
-Leia no repositório as skills `base-contagem-reciproca-rgps-rpps`, `base-rpps-na-otica-do-rgps`, `base-ctc-estadual-conferencia-e-lancamento-previus`, `base-aluno-aprendiz`, `base-servico-militar-obrigatorio`, `base-tempo-especial-conversao`, `base-cnis-acerto-indicadores` e `documentos-comprobatorios-in128`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
+Leia no repositório as skills `base-contagem-reciproca-rgps-rpps`, `base-rpps-na-otica-do-rgps`, `base-ctc-estadual-conferencia-e-lancamento-previus`, `base-aluno-aprendiz`, `base-servico-militar-obrigatorio`, `base-tempo-especial-conversao`, `base-cnis-acerto-indicadores` e `base-documentos-comprobatorios-in128`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
 
 ## Formato de saída
 

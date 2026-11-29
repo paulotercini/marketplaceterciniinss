@@ -18,7 +18,7 @@ A verificação apenas é REPORTADA como pendente em três cenários extremos.
 
 ### Nível 1 - Repositório Verificado Local
 
-Buscar o artigo nos 19 arquivos do repositório `base-legislacao-fontes-primarias` em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/` ou `C:\Users\VAIO\INSS\base-legislacao\`.
+Buscar o artigo no MCP `normas` (`obter_artigo`, `redacao_na_data`). O corpus de origem fica em `_base-conhecimento-inss/mcp-normas/corpus/`.
 
 Para PRECEDENTES (Tema STF, Tema STJ, Tema TNU, Enunciado CRPS), buscar no catálogo da skill `base-precedentes-catalogo-vinculantes` nos arquivos.
 - `CATALOGO-TEMAS-STF.md` (56 Temas RG).
@@ -96,7 +96,7 @@ Procedimento.
 
 Tempo médio. 60 a 120 segundos.
 
-CONFIGURAÇÃO. Conforme `mcp__claude-in-chrome__list_connected_browsers`. O Comet é navegador instalado no computador do usuário em `C:\Users\VAIO\AppData\Local\Programs\Comet\` (instalação típica da Perplexity).
+CONFIGURAÇÃO. Conforme `mcp__claude-in-chrome__list_connected_browsers`.
 
 ## REGRA COMET PARA JULGADOS COM DÚVIDA
 

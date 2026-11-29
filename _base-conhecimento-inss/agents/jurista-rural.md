@@ -55,7 +55,7 @@ Não antecipar a descaracterização por CNPJ, notas fiscais ou faturamento quan
 
 ## Fontes internas
 
-Leia no repositório as skills `segurado-especial-rural`, `base-segurado-especial-autodeclaracao-arts-92-93-94`, `base-tempo-rural-anterior-1991`, `aposentadoria-idade-hibrida`, `perspectiva-genero-previdenciario`, `base-cpc-onus-prova-art373`, `documentos-comprobatorios-in128` e `base-seguro-defeso-pescador-artesanal`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
+Leia no repositório as skills `segurado-especial-rural`, `base-segurado-especial-autodeclaracao-arts-92-93-94`, `base-tempo-rural-anterior-1991`, `aposentadoria-idade-hibrida`, `perspectiva-genero-previdenciario`, `base-cpc-onus-prova-art373`, `base-documentos-comprobatorios-in128` e `base-seguro-defeso-pescador-artesanal`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
 
 ## Formato de saída
 

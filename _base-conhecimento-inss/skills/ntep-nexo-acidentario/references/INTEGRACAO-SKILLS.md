@@ -25,7 +25,7 @@ Se o perito negou o nexo com base em "doença degenerativa" sem analisar concaus
 - A fundamentação inclui a análise do NTEP quando há correlação
 - Os pedidos incluem as consequências da natureza acidentária (estabilidade, FGTS, auxílio-acidente)
 - A competência está correta (Justiça Estadual para acidentárias, JEF/Federal para previdenciárias)
-- A tutela de urgência segue a política do escritório (skill regras-tutela-urgencia), com exceção para mandado de segurança onde liminar é obrigatória
+- A tutela de urgência segue a política do escritório (skill base-cpc-tutela-provisoria-previdenciaria), com exceção para mandado de segurança onde liminar é obrigatória
 
 **Quesitos periciais**
 Quando a petição incluir pedido de perícia, os quesitos devem obrigatoriamente abordar o NTEP, o nexo profissional, o nexo individual e a concausa. Usar os quesitos estratégicos do arquivo CONVERSAO-B31-B91.md.
@@ -104,7 +104,7 @@ Quando a petição incluir pedido de perícia, os quesitos devem obrigatoriament
 - Prova testemunhal sobre condições de trabalho (se pertinente)
 - Fixar como fato incontroverso a correlação CNAE × CID se o NTEP se aplica
 
-### 12. documentos-comprobatorios-in128
+### 12. base-documentos-comprobatorios-in128
 **Quando cruzar.** Ao orientar a instrução do requerimento administrativo de revisão.
 
 **Documentos específicos para nexo acidentário**

@@ -4,7 +4,7 @@ Medido ao vivo em 20/09/2026, chamando as seis ferramentas. **Número não entra
 
 ## O que a base é
 
-Base LOCAL construída dos Modelos Ouro, das Petições Ouro, das peças das pastas Claude dos clientes e dos processos protocolados. Responde "como já sustentamos X" devolvendo o trecho argumentativo e a peça de origem. Não tem jurisprudência, e o inteiro teor do precedente citado num trecho vive nos MCPs `trf3` e `iurisprudencia`.
+Base LOCAL construída dos Modelos Ouro 3.0, do Acervo de Modelos e das peças protocoladas. Responde "como já sustentamos X" devolvendo o trecho argumentativo e a peça de origem. Não tem jurisprudência, e o inteiro teor do precedente citado num trecho vive nos MCPs `trf3` e `iurisprudencia`.
 
 A unidade de busca é o PARÁGRAFO, e o trecho vem cortado no meio da frase quando é longo. Quem lê apenas o resultado da busca lê meio argumento, e por isso `obter_trecho_acervo` com os parágrafos vizinhos é parte do fluxo, não um extra.
 

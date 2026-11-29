@@ -6,6 +6,8 @@ Cada entrada contém. Nome do arquivo, caminho Linux mount, caminho Windows, fon
 
 ## ESTRUTURA DE PASTAS
 
+A consulta se faz pelo MCP `normas`. O corpus de origem, com a mesma estrutura, fica em `_base-conhecimento-inss/mcp-normas/corpus/`. Os caminhos abaixo registram a cópia histórica no computador do escritório.
+
 ```
 C:\Users\VAIO\INSS\base-legislacao\
 ├── 01-Constituicao\

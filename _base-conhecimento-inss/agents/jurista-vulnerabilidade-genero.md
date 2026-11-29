@@ -53,7 +53,7 @@ Não requerer as adaptações de acessibilidade na perícia da pessoa com defici
 
 ## Fontes internas
 
-Leia no repositório as skills `perspectiva-genero-previdenciario`, `base-cpc-onus-prova-art373`, `base-lbi-inclusao-barreiras-lei13146`, `segurado-especial-rural`, `base-peticao-paragrafo-de-realidade`, `base-cpc-instrucao-poderes-do-juiz`, `documentos-comprobatorios-in128` e `base-bpc-impedimento-longo-prazo`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
+Leia no repositório as skills `perspectiva-genero-previdenciario`, `base-cpc-onus-prova-art373`, `base-lbi-inclusao-barreiras-lei13146`, `segurado-especial-rural`, `base-peticao-paragrafo-de-realidade`, `base-cpc-instrucao-poderes-do-juiz`, `base-documentos-comprobatorios-in128` e `base-bpc-impedimento-longo-prazo`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
 
 ## Formato de saída
 
