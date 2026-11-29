@@ -1,0 +1,34 @@
+name: CRM — teste da marca do caso no To Do
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'criar, conferir ou limpar'
+        required: true
+        default: 'conferir'
+concurrency:
+  group: crm-sync          # mesmo grupo da sincronização: o token do Graph é renovado por um de cada vez
+  cancel-in-progress: false
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cria graph_tokens.json a partir do secret
+        env:
+          GRAPH_REFRESH_TOKEN: ${{ secrets.GRAPH_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          pathlib.Path("graph_tokens.json").write_text(json.dumps({"refresh_token": os.environ["GRAPH_REFRESH_TOKEN"]}))
+          PY
+      - name: Renova token Microsoft Graph
+        run: python graph_refresh.py
+      - name: Teste
+        run: python crm/fase2/teste_marca_todo.py "${{ inputs.modo }}"
