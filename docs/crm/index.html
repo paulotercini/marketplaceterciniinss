@@ -55948,6 +55948,7 @@ function editarEndereco(cliId){
     <div class="cad-linha" style="margin-top:0">
       ${cp("end-cep", fmtCep(v.cep), "00000-000", "104px")}
       <button class="cad-mini" onclick="buscarCep('${cliId}')" title="preenche rua, bairro, cidade e UF pelo CEP">buscar</button>
+      <button class="cad-mini" onclick="enderecoDoWhatsApp('${cliId}')" title="procura o CEP e o número que o cliente escreveu no WhatsApp">do WhatsApp</button>
       <span id="end-recado" class="cad-apoio"></span>
     </div>
     <div class="cad-linha">
@@ -56005,6 +56006,36 @@ async function buscarCep(cliId){
   }catch(e){
     recado.textContent = "não consegui consultar o CEP — preencha à mão";
   }
+}
+// F864 · o endereço que o cliente mandou pelo WhatsApp, às vezes em quatro mensagens (proposta 5 da análise dos
+// vídeos, 29.11.2026). Lê só as mensagens recebidas, da mais nova para a mais antiga: o CEP de 8 dígitos
+// isolados (o CPF tem 11 e o telefone 10 ou 11) e a linha "Rua X, 123". Nada grava: preenche e espera o Guardar.
+const RX_CEP_ZAP = /(?<![\d.\/-])(\d{2})\.?(\d{3})-?(\d{3})(?![\d\/-])/;
+const RX_RUA_ZAP = /\b(rua|r\.|avenida|av\.?|travessa|estrada|alameda|pra[cç]a|rodovia|s[ií]tio|ch[aá]cara|fazenda)\s+([^,\n\d]{2,60}?)[\s,]+(?:n[º°o.]?\s*)?(\d{1,5}|s\/n)\b/i;
+function enderecoDoZap(textos){
+  const r = {};
+  for(const t of textos||[]){
+    const s = String(t||"");
+    if(!r.cep){ const m = RX_CEP_ZAP.exec(s); if(m && (/cep/i.test(s) || m[0].includes("-") || s.replace(/\D/g,"").length===8)) r.cep = m[1]+m[2]+m[3]; }
+    if(!r.numero){ const m = RX_RUA_ZAP.exec(s); if(m){ r.logradouro = (m[1]+" "+m[2]).replace(/\s+/g," ").trim(); r.numero = m[3]; } }
+    if(r.cep && r.numero) break;
+  }
+  return r;
+}
+async function enderecoDoWhatsApp(cliId){
+  const recado = document.getElementById("end-recado");
+  const convs = (D.zapFicha||[]).filter(z=>z.cliente_id===cliId && !z.contato_nome).map(z=>z.id).filter(Boolean);
+  if(!convs.length){ if(recado) recado.textContent = "sem conversa de WhatsApp nesta ficha"; return; }
+  if(recado) recado.textContent = "lendo o WhatsApp…";
+  let msgs = [];
+  try{ msgs = await api(`/rest/v1/zap_mensagens?select=texto&conversa_id=in.(${convs.join(",")})&direcao=eq.entrada&texto=not.is.null&order=criado_em.desc&limit=300`) || []; }
+  catch(e){ if(recado) recado.textContent = "não consegui ler o WhatsApp"; return; }
+  const e = enderecoDoZap(msgs.map(m=>m.texto));
+  if(!e.cep && !e.numero){ if(recado) recado.textContent = "o cliente não escreveu CEP nem rua com número"; return; }
+  const por = (id, val) => { const el=document.getElementById(id); if(el && val && !el.value) el.value = val; };
+  if(e.cep){ document.getElementById("end-cep").value = fmtCep(e.cep); await buscarCep(cliId); }
+  por("end-logradouro", e.logradouro); por("end-numero", e.numero);
+  if(recado) recado.textContent = "tirado do WhatsApp: confira e Guarde";
 }
 // uma gravação só, com os oito campos. Banco sem as colunas novas
 // (PGRST204/42703) cai em campos.civil, como salvarCliCampo já fazia —
