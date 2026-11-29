@@ -151,7 +151,8 @@ function abrirDrive(cliId){
 }
 function abrirExplorer(cliId){
   const c=D.cliPorId.get(cliId);
-  location.href="crmpasta:"+encodeURIComponent(c.nome);
+  // F862 · a pasta do escritório é Processos\<letra>\<Nome> #<CPF>: o CPF acha a pasta mesmo com o nome escrito diferente
+  location.href="crmpasta:"+encodeURIComponent(c.nome+(c.cpf?" #"+soDig(c.cpf):""));
   aviso("Abrindo no Explorer… (precisa do atalho instalado nesta máquina — ver crm/fase2/atalho-explorer)");
 }
 async function salvarPasta(cliId){

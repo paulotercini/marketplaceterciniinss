@@ -4440,3 +4440,4 @@ html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:color-mix(in srgb,var(-
 html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400}
 </style>
 </head>
+.lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */

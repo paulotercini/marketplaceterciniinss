@@ -1440,3 +1440,10 @@ def test_modo_anotacoes_nao_cria_nem_move_tarefa(monkeypatch):
     monkeypatch.setattr(escrever_todo, "escrever_anotacoes", lambda: chamado.append(1))
     escrever_todo.main()
     assert chamado == [1]
+
+
+def test_cpf_do_instituidor_nao_vira_cpf_do_cliente():
+    f = migrar.classificar_item_checklist
+    assert f("CPF do instituidor 000.000.000-00") == ("nota", ("instituidor", "CPF do instituidor 000.000.000-00"))
+    assert f("Falecido 000.000.000-00")[0] == "nota"
+    assert f("000.000.000-00")[0] == "cpf"

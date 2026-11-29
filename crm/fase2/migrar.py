@@ -159,6 +159,9 @@ def classificar_item_checklist(txt, cpf_cliente=None):
     if RE_DATA_APOS.search(t):
         return ("nota", ("aposentadoria", t))
     m = RE_CPF_FMT.search(t)
+    if m and re.search(r"institu|falecid|[óo]bito|reclus|preso\b", t, re.I):
+        # F862 · "CPF do instituidor ...": o CPF é de quem morreu ou foi preso, nunca o do cliente (vídeo de 29.11.2026)
+        return ("nota", ("instituidor", t))
     if m:
         # "Filho da Fulana de Tal #CPF": o CPF é do parente, e não do cliente
         resto = re.sub(r"\b(cpf|n[º°o]?)\b[:.\s]*", " ", (t[:m.start()] + t[m.end():]).replace("#", " "), flags=re.I).strip(" :-")
