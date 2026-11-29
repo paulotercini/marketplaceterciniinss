@@ -863,8 +863,9 @@ function renderAgendaV10(qual){
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
   if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj));   // F870 · Meu Dia: só o vencido e o de hoje (Paulo, 29.11.2026)
+  else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
-  if(planej) chipsNat = blocoCarga(itensAgenda(null));
+  if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
   if(planej){   // F378 · os filtros da natureza; o número de cada um conta antes do filtro
     const cont = {}; itens.forEach(i=>{ const n = natPlan(i); cont[n] = (cont[n]||0)+1; });
     chipsNat += `<div class="filtros plan-nat" role="group" aria-label="Natureza">` + [["","Tudo",itens.length,"todas as datas"], ...PLAN_NAT.map(([v,r,t])=>[v,r,cont[v]||0,t])]
