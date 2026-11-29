@@ -1361,3 +1361,4 @@ Auditoria pelas skills unslop, ui-ux-pro-max e graphify (relatório https://clau
 
 ## F875 · Quadrado de quatro botões no canto da ficha (29.11.2026, v14.67)
 Pedido do Paulo: a Pasta fica embaixo do microfone, formando um quadrado com o microfone e as Anotações rápidas em cima e a Pasta e a estrela embaixo. O microfone entrou no `det-mais-col`; Pasta (à esquerda) e estrela (à direita) ficam na segunda linha, em posição absoluta, sem aumentar a altura do cabeçalho. Sem microfone (quem não pode gravar), a Pasta volta à primeira linha. No painel lateral das listas, a Pasta volta como ícone ao lado do WhatsApp (pedido do Paulo, 29.11.2026).
+- F876 (29.11.2026): zap_plantao: cancelamento ou engano dito pelo escritório na conversa prevalece sobre atendimentos_marcados; a IA não afirma nem oferece manter o atendimento.
