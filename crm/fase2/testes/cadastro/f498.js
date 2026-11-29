@@ -116,7 +116,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F532: o Gravar ao lado da ⭐ da ficha; fora do atendimento a transcrição abre na ⚡ anotação rápida do cliente
   await p.evaluate(a => { window.confirm = () => true; return sairModoAtendimento(a, true); }, A).catch(() => {}); await p.waitForTimeout(500);
   await p.evaluate(a => abrirFicha(a), A); await p.waitForTimeout(600);
-  conf("a ficha tem o Gravar no canto, junto da ⭐", await p.evaluate(() => { const b = document.getElementById("ficha-gravar"); return !!b && !!(b.nextElementSibling && b.nextElementSibling.matches(".det-mais-col")) && b.offsetParent !== null; }));
+  conf("a ficha tem o Gravar no canto, junto da ⭐", await p.evaluate(() => { const b = document.getElementById("ficha-gravar"); return !!b && !!b.closest(".det-mais-col") && b.offsetParent !== null; }));
   await p.click("#ficha-gravar"); await p.waitForTimeout(200);
   const ops = await p.evaluate(() => [...document.querySelectorAll("dialog.confirmar[open] button")].map(b => b.value));
   conf(`o Gravar do topo pergunta em qual caso salvar (${ops.length} opções)`, ops.includes(K1) && ops.includes(K2) && ops.includes("sem") && ops.includes(""));
