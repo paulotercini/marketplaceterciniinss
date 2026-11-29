@@ -4449,7 +4449,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
   html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-slot{grid-column:5}
   html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .acoes{grid-column:6}
 }
-/* F873 · auditoria ui-ux: foco visível onde havia outline:none sem substituto, alvo de toque de 44px e pisca de gravação parado no modo de movimento reduzido */
+/* F874 · auditoria ui-ux: foco visível onde havia outline:none sem substituto, alvo de toque de 44px e pisca de gravação parado no modo de movimento reduzido */
 .busca input:focus-visible,.nova input:focus-visible,#paleta input:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
 @media (pointer:coarse){html[data-tema="v10"] .seg-colab button,.mcal-g button,#pcli .mcal-g button,.lo-seg button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.det-imp.det-grav.gravando,.escrever .esc-grav.gravando{animation:none}}

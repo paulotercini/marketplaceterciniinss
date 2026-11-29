@@ -1131,7 +1131,7 @@ function aplicarMenu(){
              : pref ? pref==="mini"
              : false;
   app.classList.toggle("mini-lateral", mini);
-  const bl=document.getElementById("btn-lateral"); if(bl) bl.setAttribute("aria-expanded", String(!mini));   // F873
+  const bl=document.getElementById("btn-lateral"); if(bl) bl.setAttribute("aria-expanded", String(!mini));   // F874
   if(!mini) esconderEtiqueta();   // menu aberto já mostra o nome; o balão sobra
 }
 
