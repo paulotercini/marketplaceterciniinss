@@ -1351,3 +1351,7 @@ A tarefa sem CPF da lista ☕ Marcos que não parece nome de cliente deixa de se
 ## F872 · Planejado sem alertas que não estão no To Do (29.11.2026, v14.64)
 
 Na transição (`PZ_SO_TODO`), o Planejado mostra apenas os itens do To Do (`vencidaDoTodo`): prazo "Concluir em", tarefas e lembretes. Mora do INSS, exigência, prazo do recurso, honorários, CadÚnico, qualidade e demais alertas do CRM saem do Planejado e do quadro de carga. Pedido do Paulo: o Planejado do CRM igual ao do To Do.
+
+## F873 · Selo Manual de volta nas listas (29.11.2026, v14.65)
+
+A linha enxuta das listas (F867) mostra de novo o selo **Manual** quando o caso tem checagem manual (`acompanhamento = "manual"`). Pedido do Paulo.
