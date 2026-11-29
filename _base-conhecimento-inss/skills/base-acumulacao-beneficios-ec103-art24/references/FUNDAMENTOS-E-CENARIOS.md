@@ -69,13 +69,11 @@ PROTEÇÃO ABSOLUTA.
 
 ### 4.2. Cenário 2. Aposentadoria pré-reforma (DIB anterior a 13/11/2019) + Pensão com óbito pós-reforma (a partir de 13/11/2019)
 
-Cenário em CONTROVÉRSIA na Primeira Turma do STF.
+Incide o art. 24, § 2º. O benefício mais vantajoso é pago integralmente e o redutor incide sobre o de menor valor, ainda que seja a aposentadoria anterior à reforma. O § 4º afasta o redutor apenas quando o direito a TODOS os benefícios foi adquirido até 13/11/2019, o que não ocorre quando o óbito é posterior.
 
-Tese majoritária atual (RE 1.510.285) aplica o redutor sobre o benefício de menor valor.
+As Turmas Recursais de SP aplicam o redutor ao benefício de menor valor quando o segundo benefício é posterior à reforma (13ª TR SP, RecInoCiv 5010564-94.2024.4.03.6303, j. 03/09/2026; 8ª TR SP, RecInoCiv 5006107-60.2023.4.03.6333, j. 29/06/2026).
 
-Tese A em construção sustenta proteção da aposentadoria pré-reforma com redutor incidente apenas sobre a pensão (benefício novo).
-
-AÇÃO JUDICIAL RECOMENDADA com Tese A. Ressalvar a polêmica e prequestionar exaustivamente.
+O escritório não sustenta tese contrária (decisão do titular de 29/11/2026). Atuação útil: conferir o cálculo por faixas, a escolha do benefício mais vantajoso e a revisão do § 3º.
 
 ### 4.3. Cenário 3. Aposentadoria pós-reforma + Pensão pós-reforma
 
@@ -89,7 +87,7 @@ Eventual estratégia limita-se a planejamento da DIB para escolher qual benefíc
 
 ### 4.4. Cenário 4. Duas aposentadorias decorrentes de cargos constitucionalmente acumuláveis
 
-Não incide a vedação de acumulação do art. 11 da EC 20/98 quando os cargos são constitucionalmente acumuláveis (Tema 627/STF, RE 658.999, regime anterior à EC 103; para o redutor do art. 24, ver ADI 7051, Tema 1300/STF e RE 1.510.285 AgR, auditoria 25/07/2026).
+Não incide a vedação de acumulação do art. 11 da EC 20/98 quando os cargos são constitucionalmente acumuláveis (Tema 627/STF, RE 658.999, regime anterior à EC 103, aplicado por analogia; para o redutor do art. 24, ver ADI 7051 e Tema 1300/STF).
 
 Cada vínculo é considerado isoladamente para fins de teto remuneratório (Temas 377 e 384/STF).
 
@@ -169,7 +167,7 @@ A reforma militar não foi atingida pela EC 103/2019 nos mesmos moldes do RPPS c
 
 Variável central. Data do fato gerador do benefício mais novo (DIB ou óbito).
 
-Aposentadoria com DIB anterior a 13/11/2019. Direito adquirido nos termos do art. 24, § 4º.
+Aposentadoria com DIB anterior a 13/11/2019. O art. 24, § 4º, afasta o redutor apenas se o direito ao outro benefício também foi adquirido até essa data. Se a pensão é posterior, o redutor incide sobre o benefício de menor valor.
 
 Pensão por morte com óbito anterior a 13/11/2019. Tempus regit actum. Aplicam-se as regras antigas.
 
@@ -185,9 +183,9 @@ Conferir se o INSS aplicou o redutor por faixa progressiva ou fez bloco único (
 
 Conferir se o INSS escolheu corretamente o benefício mais vantajoso (art. 24, § 3º).
 
-Conferir se o INSS aplicou Súmula 359/STF para benefícios pré-reforma.
+Conferir se o INSS afastou o redutor quando o direito a todos os benefícios foi adquirido até 13/11/2019 (art. 24, § 4º, e Súmula 359/STF).
 
-Conferir IR retido sobre os valores do redutor (devolução de retenção indevida quando a tese pró-segurado prevalecer).
+Conferir IR retido sobre os valores do redutor (devolução de retenção indevida quando o cálculo for corrigido).
 
 Cruzar com a tributacao-beneficios-previdenciarios.
 
