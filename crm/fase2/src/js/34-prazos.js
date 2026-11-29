@@ -187,7 +187,7 @@ async function registrarCumprimento(casoId, o){
     if(Object.keys(corpo).length){ await patchCaso(k.id, corpo); Object.assign(k, corpo); }
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id: k.id, autor_id: eu.id, texto, ...(og ? {responde_a: og.id} : {})})});
-  }catch(e){ return aviso("Não consegui registrar: " + String(e.message||e).slice(0, 80)); }
+  }catch(e){ return aviso("Não foi possível registrar: " + String(e.message||e).slice(0, 80)); }
   if(and){ (D._andsFicha = D._andsFicha || []).unshift(and);
     api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
       body:JSON.stringify({andamento_id: and.id, colaborador_id: eu.id})}).catch(()=>{}); }
@@ -331,7 +331,7 @@ async function novoAndamento(casoUnico){
     [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal, ao_todo:true,   // F862 · vai ao To Do
         ...(respondeA?{responde_a:respondeA}:{})})});
-  }catch(e){ soltarBt(); return aviso("Não consegui registrar o andamento: "+String(e.message||e).slice(0,120)); }
+  }catch(e){ soltarBt(); return aviso("Não foi possível registrar o andamento: "+String(e.message||e).slice(0,120)); }
   delete catPrazo.and;   // F92 · o cálculo desta anotação não vaza para a próxima
   desarmarResposta();
   if(prazoCk && prazoCk.checked && prazoData) await marcarTarefaComPrazo(casoId, prazoData);
@@ -885,7 +885,7 @@ async function salvarRemarcacao(id){
     await registrarDoEvento(e, `↻ ${t} de ${fmt(de)} remarcad${o} para ${fmt(data)} às ${hora}${local?` — ${local}`:""}.`, "");
     fecharCaixa(); plim(); aviso(`↻ ${t} remarcad${o} para ${fmt(data)} às ${hora} — avise o cliente da nova data`, false);
     montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
-  }catch(err){ aviso("Não consegui remarcar: "+String(err.message||err).slice(0,120)); }
+  }catch(err){ aviso("Não foi possível remarcar: "+String(err.message||err).slice(0,120)); }
 }
 // como o status aparece nas listas — 'realizada' vira a palavra do Paulo
 const nomeStatusEvento = s => s==="realizada" ? "✔ compareceu" : s;
@@ -953,7 +953,7 @@ async function salvarAvisado(evId, comAtendimento){
     aviso(comAtendimento?`✔ Avisado — atendimento de preparação em ${fmt(data)} às ${hora} 🩺`
                         :"✔ Avisado — sem atendimento de preparação", false);
     montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
-  }catch(err){ aviso("Não consegui registrar o aviso: "+String(err.message||err).slice(0,120)); }
+  }catch(err){ aviso("Não foi possível registrar o aviso: "+String(err.message||err).slice(0,120)); }
 }
 // ── 💰 A CORRENTE DE CONFERÊNCIA (regra do Paulo, 13.08) ─────────────────
 // André/Ingrid sinalizam um pagamento -> nasce a tarefa de HOJE para Marcos

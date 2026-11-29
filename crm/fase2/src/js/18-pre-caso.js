@@ -291,7 +291,7 @@ async function salvarAnotacaoNoCaso(lembId, i, casoId){
     await api(`/rest/v1/lembretes?id=eq.${lembId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({detalhes:det})});
     l.detalhes=det;
-  }catch(e){ return aviso("Não consegui transferir — tente de novo."); }
+  }catch(e){ return aviso("Não foi possível transferir — tente de novo."); }
   aviso("✔ Anotação copiada para os andamentos do caso", false);
   if(clienteAberto) abrirFicha(clienteAberto);
 }
@@ -690,7 +690,7 @@ async function lerPdfPrevius(cliId, inp){
     if(an){ (D.anexos=D.anexos||[]).unshift(an);
       const h=document.getElementById("ad-previus-anexo"); if(h) h.value=an.id; }
     aviso("PDF do Prévius lido e guardado nos anexos do cliente", false);
-  }catch(e){ aviso("Li o PDF, mas não consegui guardar o arquivo — tente de novo"); }
+  }catch(e){ aviso("Li o PDF, mas não foi possível guardar o arquivo — tente de novo"); }
 }
 // abre o formulário na próxima pintura (os passos 2 e 3 do atendimento)
 let adAbrir=false;
@@ -929,7 +929,7 @@ async function apagarAnalise(id){
   const a=(D.analises||[]).find(x=>x.id===id); if(!a) return;
   if(!await confirmar("Apagar esta análise? Os comentários já gravados nos casos ficam.")) return;
   try{ await api(`/rest/v1/analises_direito?id=eq.${id}`,{method:"DELETE"}); }
-  catch(e){ return aviso("Não consegui apagar — tente de novo."); }
+  catch(e){ return aviso("Não foi possível apagar — tente de novo."); }
   D.analises=D.analises.filter(x=>x.id!==id); _analisesGravadas.delete(id);
   const as=(D.analisesPorCliente.get(a.cliente_id)||[]).filter(x=>x.id!==id);
   if(as.length) D.analisesPorCliente.set(a.cliente_id, as); else D.analisesPorCliente.delete(a.cliente_id);
@@ -965,7 +965,7 @@ async function salvarVinculoTriagem(cliId){
   const t={...triagemDe(c)};
   t.vinculo = tipo ? {tipo, desde:tipo==="empregado"?desde:null, em:hoje(), quem:eu.id} : undefined;
   if(!t.vinculo) delete t.vinculo;
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui guardar o vínculo — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível guardar o vínculo — tente de novo");
   aviso("Vínculo registrado na triagem", false);
 }
 function statusAnalise(c, naTriagem){
@@ -1043,7 +1043,7 @@ async function anotarNoDireito(cliId){
     try{
       [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false, texto:`⚖️ Análise · ${texto}`})})||[];
-    }catch(e){ return aviso("Não consegui guardar o andamento — tente de novo"); }
+    }catch(e){ return aviso("Não foi possível guardar o andamento — tente de novo"); }
     if(and){ and.andamentos_lidos=[{colaborador_id:eu.id}]; (D._andsFicha=D._andsFicha||[]).unshift(and); }
     aviso(`Andamento guardado no caso ${tituloCaso(k)}`, false);
     try{ await criarMencoes(`⚖️ Análise · ${texto}`, k.id, and && and.id); }catch(e){}   // F236 · o @nome vira menção
@@ -1054,7 +1054,7 @@ async function anotarNoDireito(cliId){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
-  }catch(e){ return aviso("Não consegui guardar a anotação — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
   c.campos = campos; aviso("Anotação guardada", false);
   try{ await mencionarNoCliente(cliId, texto); }catch(e){}   // F236 · o @nome vira menção, presa ao cliente
   repintarFicha();

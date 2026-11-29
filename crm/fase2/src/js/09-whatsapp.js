@@ -574,13 +574,6 @@ async function carregarExtraZap(cli, ks){
   const aberta = zapConvs.find(x=>x.id===zapAberta);
   if(aberta && aberta.cliente_id===cli.id) pintarPainelZap(aberta);
 }
-function ultimoAndZap(a){
-  if(!a) return "";
-  const quem = a.autor_id ? ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0] : "portal";
-  const t = String(a.texto||"").replace(/^(PJe|eproc TJSP|e-SAJ TJSP)\s*\([^)]*\)\s*:?\s*/,"").split("\n")[0].trim();
-  return `<div class="zp-ult"><span>Último andamento · ${dmaZap(dataSP(a.criado_em)).slice(0,5)}${quem?` · ${esc(quem)}`:""}</span>
-    ${esc(t.length>110 ? t.slice(0,110)+"…" : t)}</div>`;
-}
 function pintarPainelZap(c){
   const el = document.getElementById("zap-painel"); if(!el) return;
   const cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
@@ -668,39 +661,6 @@ async function prazoComZap(cliId, i){
   if(j>=0) return abrirPainelPrazo(j);
   // a data sem caso (qualidade, decadência, contribuição) mora na aba Prazos do cliente
   if(!soIdentificacao() && clienteAberto===cliId){ abaAtiva = 5; repintarFicha(); }
-}
-async function concluirTarefaZap(id){
-  if(!podeGravarCaso()) return;   // F355 · o nível 1 conversa, mas não grava no caso
-  const t = (D.tarefas||[]).find(x=>x.id===id); if(!t) return;
-  t.concluida = true; t.concluida_em = new Date().toISOString();
-  await api(`/rest/v1/tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({concluida:true, concluida_em:t.concluida_em})});
-  plim(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
-}
-function novaTarefaZap(){
-  if(!podeGravarCaso()) return;   // F355 · o nível 1 conversa, mas não grava no caso
-  const c = zapConvs.find(x=>x.id===zapAberta), cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id); if(!cli) return;
-  const ks = (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
-  caixa(`<h3>Nova tarefa de ${esc(cli.nome)}</h3>
-    <input id="zt-tit" style="width:100%" placeholder="O que fazer (entende 'amanhã', 'sexta', 'dia 15')">
-    <div class="form-linha" style="margin-top:8px"><input type="date" id="zt-prazo">
-      ${ks.length>1?`<select id="zt-caso">${ks.map(k=>`<option value="${k.id}">${esc(k.beneficio||k.titulo||"caso")}</option>`).join("")}</select>`:""}</div>
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zt-ok" title="Criar tarefa"><span aria-hidden="true">Tarefa</span><span class="sr-only">Criar tarefa</span></button></div>`);
-  const ti = document.getElementById("zt-tit"); ti.focus();
-  const criar = async()=>{
-    if(!ti.value.trim()) return;
-    const nat = dataNatural(ti.value.trim()), pz = document.getElementById("zt-prazo").value;
-    const sel = document.getElementById("zt-caso");
-    let linha;
-    try{ [linha] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({titulo:nat.titulo, prazo:pz||nat.prazo||null, cliente_id:cli.id,
-        caso_id: sel ? sel.value : (ks[0]||{}).id || null})}); }
-    catch(e){ return aviso("Não consegui criar a tarefa: "+msgErro(e)); }
-    D.tarefas.push(linha); fecharCaixa(); aviso("Tarefa criada ✔");
-    pintarPainelZap(c);
-  };
-  document.getElementById("zt-ok").onclick = criar;
-  ti.onkeydown = e=>{ if(e.key==="Enter") criar(); };
 }
 // F187 · Painel da equipe (só o gestor), como o do SMBot: totais, por setor e
 // por atendente. Clicar num número filtra a lista à esquerda.
@@ -877,7 +837,7 @@ function ditarZap(){
     if(dito && zapAberta===conv) corrigirZap(); };
   _ditado = r; bt && bt.classList.add("gravando");
   try{ r.start(); aviso("Ditando… toque de novo no botão para parar", false); }
-  catch(e){ _ditado = null; bt && bt.classList.remove("gravando"); aviso("Não consegui iniciar o ditado"); }
+  catch(e){ _ditado = null; bt && bt.classList.remove("gravando"); aviso("Não foi possível iniciar o ditado"); }
 }
 async function corrigirZap(){
   const t = document.getElementById("zap-txt"), conv = zapAberta; if(!t || !conv) return;
@@ -1144,7 +1104,7 @@ async function verMidiaZap(id){
   const guia = window.open("","_blank");
   try{ const u = await linkArquivo(m.midia_url);
        if(guia) guia.location=u; else window.location=u; }
-  catch(e){ if(guia) guia.close(); aviso("Não consegui abrir o arquivo"); }
+  catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir o arquivo"); }
 }
 
 // F422af · a sugestão da IA na conversa assumida fica acima do campo; Usar a leva ao campo, para alterar antes de enviar
@@ -1251,7 +1211,7 @@ async function renderSugestoesDia(){
     const b = ev.target.closest("button"); if(!b) return;
     if(b.id==="sug-todas"){
       const cards = [...meio.querySelectorAll(".sug-dia")].filter(x=>!x.querySelector(".sug-dia-txt").disabled);
-      if(!confirm(`Enviar ${cards.length} mensagem(ns) aos clientes?`)) return;
+      if(!await confirmar(`Enviar ${cards.length} mensagem(ns) aos clientes?`)) return;
       let n = 0; for(const el of cards){ const s = itens.find(x=>x.id===el.dataset.sug); const t = el.querySelector(".sug-dia-txt").value.trim(); if(!t) continue;
         try{ await enviar(s, t); n++; }catch(e){ aviso(msgErro(e)); } }
       aviso(`${n} enviada(s)`); return renderSugestoesDia();

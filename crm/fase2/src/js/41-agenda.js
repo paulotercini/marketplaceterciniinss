@@ -296,7 +296,7 @@ function htmlAtend(m, modo){
     ${m.carregando ? `<p class="meio-sub">Consultando a agenda…</p>` : `
     <h4>Próximos</h4>${fut.length ? `<ul class="ac-lista">${fut.map(e=>li(e, true)).join("")}</ul>` : `<p class="meio-sub">Nenhum atendimento agendado.</p>`}
     <h4>Anteriores</h4>${ant.length ? `<ul class="ac-lista">${ant.slice(0,12).map(e=>li(e, false)).join("")}</ul>${ant.length>12?`<p class="meio-sub">e mais ${ant.length-12}.</p>`:""}`
-      : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não consegui ler os atendimentos anteriores." : "Nenhum atendimento anterior nos últimos 5 anos."}</p>`}`}
+      : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não foi possível ler os atendimentos anteriores." : "Nenhum atendimento anterior nos últimos 5 anos."}</p>`}`}
   </section>`;
 }
 const caixaAtendimentos = c => htmlAtend(atendimentosDe({id:c.id, nome:c.nome}), "idf");
@@ -1045,7 +1045,7 @@ async function gravarFluxo(){
   }catch(e){
     f.msg = e.message;
     // F309b · horário livre que bate com outro atendimento: o administrador confirma e agenda junto
-    if(e.codigo==="SOBREPOSICAO" && f.livre && !f.sobrepor && confirm(`${e.message} Agendar mesmo assim?`)){ f.sobrepor = true; f.msg = ""; return gravarFluxo(); }
+    if(e.codigo==="SOBREPOSICAO" && f.livre && !f.sobrepor && await confirmar(`${e.message} Agendar mesmo assim?`)){ f.sobrepor = true; f.msg = ""; return gravarFluxo(); }
     if(e.codigo==="SOBREPOSICAO"){ f.sobrepor = false; f.etapa = 5; }
     if(e.codigo==="HORARIO_INDISPONIVEL"){ f.inicio=null; f.eventoId=null; f.livre=false; f.etapa=5; await carregarAgenda(f.prof); }
   }

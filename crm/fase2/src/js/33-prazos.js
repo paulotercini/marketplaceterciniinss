@@ -9,7 +9,7 @@ async function balcaoCpf(cliId){
     return;
   }
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cpf})}); }
-  catch(e){ return msg.textContent = "Não consegui guardar o CPF. Tente de novo."; }
+  catch(e){ return msg.textContent = "Não foi possível guardar o CPF. Tente de novo."; }
   c.cpf = cpf; reindexarCliente(c); await abrirFicha(cliId); dossieDoAtendimento(cliId);
 }
 // o pré-cadastro da agenda era de quem já é cliente: as notas vão à ficha de verdade e o pré-cadastro sai da lista (F254, F256)
@@ -40,7 +40,7 @@ async function juntarFichas(preId, cliId){
       if(!c.telefone && lista[0]) await salvarCliCampo(cliId, "telefone", lista[0].numero);
     }
     await gravarCamposBalcao(pre, x=>({...x, nao_cliente:true, fundido_em:new Date().toISOString(), fundido_para:cliId}));
-  }catch(e){ aviso("Não consegui juntar as fichas. Tente de novo."); return false; }
+  }catch(e){ aviso("Não foi possível juntar as fichas. Tente de novo."); return false; }
   // a tabela que não tem a linha, ou que a RLS barra, não impede o resto
   for(const t of TAB_DO_CLIENTE)
     await api(`/rest/v1/${t}?cliente_id=eq.${preId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
@@ -55,7 +55,7 @@ const fichaJuntada = c => { const x = c.campos||{}; return !!(x.nao_cliente && (
 async function balcaoSemCpf(cliId){
   const c = D.cliPorId.get(cliId);
   try{ await gravarCamposBalcao(c, x=>({...x, atendimento:[...(x.atendimento||[]), notaBalcao("Chegou sem saber o CPF e sem documento com ele. O dossiê fica para o retorno.")]})); }
-  catch(e){ return aviso("Não consegui registrar. Tente de novo."); }
+  catch(e){ return aviso("Não foi possível registrar. Tente de novo."); }
   document.getElementById("bal-msg").innerHTML = `Registrado. Peça que traga um documento com o CPF (RG novo, CNH, carteira de trabalho, título de eleitor, cartão do SUS ou do banco). O advogado atende assim mesmo. <button class="btn-rap forte" onclick="balcaoPronto('${cliId}')" title="Avisar os advogados">Pronto<span class="sr-only"> para o advogado</span></button>`;
 }
 async function balcaoSenha(cliId){
@@ -64,7 +64,7 @@ async function balcaoSenha(cliId){
   try{
     await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId, tipo:"meu_inss", valor:v})});
     if(velha) await api(`/rest/v1/credenciais?id=eq.${velha.id}`,{method:"DELETE"}).catch(()=>{});
-  }catch(e){ return aviso("Não consegui guardar a senha. Tente de novo."); }
+  }catch(e){ return aviso("Não foi possível guardar a senha. Tente de novo."); }
   aviso("Senha guardada", false); await abrirFicha(cliId); dossieDoAtendimento(cliId, false);
 }
 async function balcaoGov(cliId, r){
@@ -77,7 +77,7 @@ async function balcaoGov(cliId, r){
   }
   const gov = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], ...(r==="sem"?{sem:true}:{})};
   try{ await gravarCamposBalcao(c, x=>({...x, gov, ...(r==="sem" ? {atendimento:[...(x.atendimento||[]), notaBalcao("Sem acesso ao gov.br no balcão: o dossiê não foi baixado.")]} : {})})); }
-  catch(e){ return aviso("Não consegui registrar. Tente de novo."); }
+  catch(e){ return aviso("Não foi possível registrar. Tente de novo."); }
   const s = document.querySelector(".bal-gov"); if(s) s.textContent = govTxt(gov);
   msg.innerHTML = r==="sem"
     ? `Registrado. Se o cliente puder, crie ou recupere a conta em acesso.gov.br agora e rode o dossiê. Se não, o advogado atende com os papéis que ele trouxe; o CNIS em PDF entra pelo <b>Inserir</b> do quadro CNIS.`
@@ -121,7 +121,7 @@ async function chegouSalvar(cliId){
     if(!outro){ const r = await api(`/rest/v1/clientes?select=*&cpf=eq.${cpf}`).catch(()=>[]); if(r && r[0]){ outro = r[0]; D.clientes.push(outro); D.cliPorId.set(outro.id, outro); reindexarCliente(outro); } }
     if(outro){ msg.innerHTML = `Este CPF já é de <b>${esc(outro.nome)}</b>. <button class="btn-rap forte" onclick="chegouJuntar('${cliId}','${outro.id}')" title="Levar as notas desta ficha à de ${esc(outro.nome)} e testar a senha dele">Abrir</button>`; return; }
     try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cpf})}); }
-    catch(e){ return msg.textContent = "Não consegui guardar o CPF. Tente de novo."; }
+    catch(e){ return msg.textContent = "Não foi possível guardar o CPF. Tente de novo."; }
     c.cpf = cpf; reindexarCliente(c);
   }
   if(senha){
@@ -129,7 +129,7 @@ async function chegouSalvar(cliId){
     try{
       await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId, tipo:"meu_inss", valor:senha})});
       if(velha) await api(`/rest/v1/credenciais?id=eq.${velha.id}`,{method:"DELETE"}).catch(()=>{});
-    }catch(e){ return msg.textContent = "Não consegui guardar a senha. Tente de novo."; }
+    }catch(e){ return msg.textContent = "Não foi possível guardar a senha. Tente de novo."; }
   }
   await abrirFicha(cliId); chegouAtendimento(cliId);
 }
@@ -139,7 +139,7 @@ async function chegouJuntar(preId, cliId){
 }
 async function chegouGov(cliId){
   const c = D.cliPorId.get(cliId), gov = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0]};
-  try{ await gravarCamposBalcao(c, x=>({...x, gov})); }catch(e){ return aviso("Não consegui registrar. Tente de novo."); }
+  try{ await gravarCamposBalcao(c, x=>({...x, gov})); }catch(e){ return aviso("Não foi possível registrar. Tente de novo."); }
   fecharCaixa(); aviso("Senha conferida", false);
 }
 function chegouErrada(cliId){
@@ -168,7 +168,7 @@ function chegouNovo(ev){
     let cli;
     try{ [cli] = await api(`/rest/v1/clientes`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({nome, cpf, telefone: tel.length>2 ? fmtTelBR(tel) : null, campos:{atendimento:[notaBalcao("Cliente cadastrado na recepção, na chegada ao atendimento.")]}})}); }
-    catch(e){ return msg.textContent = "Não consegui criar o cliente. Tente de novo."; }
+    catch(e){ return msg.textContent = "Não foi possível criar o cliente. Tente de novo."; }
     D.clientes.push(cli); D.cliPorId.set(cli.id, cli); reindexarCliente(cli);
     if(senha) await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cli.id, tipo:"meu_inss", valor:senha})})
       .catch(()=>aviso("O cliente gravou, mas a senha não: cadastre de novo pela ficha"));
@@ -694,7 +694,7 @@ async function gravarPrazoDoc(id, data){
   try{
     await api(`/rest/v1/tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({prazo:data||null})});
-  }catch(e){ return aviso("Não consegui gravar a data — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível gravar a data — tente de novo"); }
   t.prazo=data||null; fecharCaixa();
   aviso(data?`📅 entrega até ${fmt(data)}`:"Pedido sem data", false);
   if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -794,7 +794,7 @@ async function datarDocs(ids, data){
   try{
     for(const [d, ts] of porData)
       await api(`/rest/v1/tarefas?id=in.(${ts.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({prazo:d})});
-  }catch(e){ return aviso("Não consegui gravar as datas — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível gravar as datas — tente de novo"); }
   for(const [d, ts] of porData) for(const id of ts){ const t = D.tarefas.find(x=>x.id===id); if(t) t.prazo = d; }
   aviso(fila.length>1 ? `📅 ${fila.length} pedidos com data de entrega` : `📅 entrega até ${fmt(data || fila[0].sug)}`, false);
   render();

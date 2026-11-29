@@ -435,7 +435,7 @@ async function abrirAnexo(id, lista){
       }
     }
     if(guia) guia.location=url; else window.location=url;
-  }catch(e){ if(guia) guia.close(); aviso("Não consegui abrir o arquivo"); }
+  }catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir o arquivo"); }
 }
 
 async function todas(tabela, filtro=""){  // paginação (Supabase limita a 1000)
@@ -503,7 +503,7 @@ async function entrar(ev){
       });
     }catch(rede){
       // fetch só estoura assim quando nem chegou ao servidor
-      return erroLogin(`Não consegui falar com o servidor. Confira a internet do aparelho.
+      return erroLogin(`Não foi possível falar com o servidor. Confira a internet do aparelho.
         Se o endereço estiver errado,
         <button type="button" class="btn-mini" onclick="pedirConfig()">reconfigurar</button>.`);
     }
@@ -521,7 +521,7 @@ async function entrar(ev){
             "repetir o login na próxima vez", false);
     await iniciar();
   }catch(e){
-    erroLogin(esc(e.message||"não consegui entrar"));
+    erroLogin(esc(e.message||"não foi possível entrar"));
   }finally{ bt.disabled=false; bt.textContent="Entrar"; }
 }
 // abrir a caixa de configuração a qualquer momento, não só no primeiro acesso
@@ -724,7 +724,7 @@ async function alternarPushZap(){
     if(Notification.permission!=="granted" && await Notification.requestPermission()!=="granted")
       return aviso("O aviso foi bloqueado no navegador. Libere as notificações do CRM nas configurações do aparelho.", true);
     const publica = cfgApp("zap_push_publica") || (await chamarZapPush({preparar:true})).publica;
-    if(!publica) return aviso("Não consegui preparar o aviso. Tente de novo em instantes.", true);
+    if(!publica) return aviso("Não foi possível preparar o aviso. Tente de novo em instantes.", true);
     const insc = atual || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey: b64Bytes(publica)});
     const j = insc.toJSON();
     await api(`/rest/v1/push_inscricoes?on_conflict=endpoint`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
@@ -733,7 +733,7 @@ async function alternarPushZap(){
     guardar("crm_push","1");
     const t = await chamarZapPush({teste:true});
     aviso(t.enviados ? "Aviso ligado neste aparelho 🔔 Mandei um teste." : "Aviso ligado neste aparelho 🔔", false);
-  }catch(e){ aviso("Não consegui ligar o aviso neste aparelho: " + (e.message||e), true); }
+  }catch(e){ aviso("Não foi possível ligar o aviso neste aparelho: " + (e.message||e), true); }
   pintarListaZap();
 }
 async function alternarSomZap(){
@@ -945,7 +945,7 @@ async function saudeSync(){
         <button class="btn-mini" onclick="ssTestarChave()" title="testar a chave"><span aria-hidden="true">Testar</span><span class="sr-only">testar a chave</span></button>
       </div>
       <p class="meio-sub" id="ss-chave-r" style="margin:4px 0 0"></p>`:""}`;
-  }catch(e){ if(el()) el().textContent="Não consegui consultar: "+e.message; }
+  }catch(e){ if(el()) el().textContent="Não foi possível consultar: "+e.message; }
 }
 // F77 · testa uma chave do Supabase SEM guardar: gateway recusou (401/403 com
 // "Invalid API key") = chave errada; 200 com linhas = service key (a que vai
@@ -971,7 +971,7 @@ async function ssTestarChave(){
       : (Array.isArray(corpo)&&corpo.length
         ? `✅ <b>Chave VÁLIDA e com força de service</b> (${digital}) — é ESSA que vai no segredo SUPABASE_SERVICE_KEY do GitHub.`
         : `⚠ A chave é aceita mas parece a <b>anon/publishable</b> (sem força de service) — copie a <b>service_role</b> (eyJ…) ou a sb_secret_, não a pública.`);
-  }catch(e){ r.textContent="Não consegui testar: "+String(e.message||e).slice(0,80); }
+  }catch(e){ r.textContent="Não foi possível testar: "+String(e.message||e).slice(0,80); }
   el.value="";   // some da tela: a chave não é gravada em lugar nenhum
 }
 async function ssPasso(runId, bt){
@@ -1078,7 +1078,7 @@ function renderAuditoria(){
         <span class="aud-n${x.divergencias?"":" ok"}">${x.divergencias ? x.divergencias+" diferença(s)" : "igual"}</span>
       </button>
       ${tipos?`<div class="aud-tipos">${tipos}</div>`:""}
-      ${aberta?`<div class="aud-linhas">${audLinhas===null?`<p class="meio-sub">carregando…</p>`:linhasAuditoria(audLinhas)}</div>`:""}
+      ${aberta?`<div class="aud-linhas">${audLinhas===null?`<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`:linhasAuditoria(audLinhas)}</div>`:""}
     </div>`;
   };
   const fora = Object.entries(r.fora_do_crm||{});
@@ -1108,7 +1108,7 @@ async function abrirListaAuditoria(nome){
   if(audLista===nome){ audLista=null; audLinhas=null; return renderAuditoria(); }
   audLista=nome; audLinhas=null; renderAuditoria();
   try{ audLinhas = await todas("todo_auditoria", `select=*&lista=eq.${encodeURIComponent(nome)}&order=tipo`); }
-  catch(e){ audLinhas = []; aviso("Não consegui ler a auditoria: "+String(e.message||e).slice(0,80)); }
+  catch(e){ audLinhas = []; aviso("Não foi possível ler a auditoria: "+String(e.message||e).slice(0,80)); }
   if(visao==="auditoria" && audLista===nome) renderAuditoria();
 }
 async function dispararAuditoria(){

@@ -508,7 +508,7 @@ async function abrirAcertoCnis(cliId){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
-  }catch(e){ return aviso("Não consegui abrir o atendimento — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível abrir o atendimento — tente de novo"); }
   c.campos = campos;
   aviso("Atendimento de acerto de CNIS aberto, com os vínculos e a prova do dossiê", false);
   irSubCad("anotacoes");
@@ -574,7 +574,7 @@ function nbSugeridoDoDossie(c, ks){
 }
 async function gravarNbDoDossie(casoId, nb){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  try{ await patchCaso(casoId, {nb}); }catch(e){ return aviso("Não consegui gravar o NB — tente de novo"); }
+  try{ await patchCaso(casoId, {nb}); }catch(e){ return aviso("Não foi possível gravar o NB — tente de novo"); }
   k.nb = nb;
   try{ await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`NB ${nb} gravado no caso, lido da declaração de benefícios do dossiê.`})}); }catch(e){}
@@ -619,7 +619,7 @@ async function andamentoDoDossie(casoId, texto){
     body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto})}); }catch(e){}
 }
 async function gravarDcbDoDossie(casoId, iso, onde){
-  try{ await salvarDCB(casoId, iso); }catch(e){ return aviso("Não consegui gravar a DCB — tente de novo"); }
+  try{ await salvarDCB(casoId, iso); }catch(e){ return aviso("Não foi possível gravar a DCB — tente de novo"); }
   await andamentoDoDossie(casoId, `DCB ${fmt(iso)} gravada no caso, lida ${onde} do dossiê.`);
 }
 async function marcarPrazoDoDossie(casoId, fatal, texto){

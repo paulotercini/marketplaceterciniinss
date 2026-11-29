@@ -627,7 +627,7 @@ async function usarQualificacao(cliId){
   for(const k of ["cpf","estado_civil","profissao","rg","rg_orgao"]) if(n[k]) corpo[k] = n[k];
   if(n.dn) corpo.dn = n.dn.replace(/\D/g, "");   // a ficha guarda DDMMAAAA
   try{ if(Object.keys(corpo).length){ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); Object.assign(c, corpo); } }
-  catch(e){ return aviso(/duplicate|unique/i.test(String(e.message||e)) ? "Esse CPF já está em outro cadastro" : "Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso(/duplicate|unique/i.test(String(e.message||e)) ? "Esse CPF já está em outro cadastro" : "Não foi possível guardar — tente de novo"); }
   if(n.logradouro && !await gravarEnderecoCli(cliId, {logradouro:n.logradouro, numero:n.numero, complemento:"", bairro:n.bairro, cidade:n.cidade, uf:n.uf, cep:n.cep}))
     return aviso("Os dados pessoais foram guardados, mas o endereço não — tente de novo");
   reindexarCliente(c); aviso("Cadastro completado pela petição inicial ✔"); montarSidebar(); abrirFicha(cliId);
@@ -648,7 +648,7 @@ async function usarCivilDoDossie(cliId){
   const corpo = {}; if(!v.sexo && r.sexo) corpo.sexo = r.sexo; if(!v.estado_civil && r.civil) corpo.estado_civil = r.civil; if(!v.profissao && r.profissao) corpo.profissao = r.profissao;
   if(!Object.keys(corpo).length) return;
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); }
-  catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   Object.assign(c, corpo); aviso("Cadastro completado pelo dossiê ✔"); repintarFicha();
 }
 // rua em caixa alta vira "Rua Sete de Setembro", e o número que veio colado na
@@ -887,7 +887,7 @@ async function nclEtapa1(seguir=true){
   if(pre && await confirmar(`Já existe o pré-cadastro de ${pre.nome}${pre.telefone?`, telefone ${pre.telefone}`:""}, criado sem CPF (agenda ou anotação rápida).\n\nCompletar essa ficha com o CPF ${fmtCpf(cpf)}, em vez de criar outra?`)){
     const corpo = {cpf, ...(!pre.telefone && soDig(tel).length>2 ? {telefone:tel} : {})};
     try{ await api(`/rest/v1/clientes?id=eq.${pre.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); }
-    catch(e){ return aviso("Não consegui completar o pré-cadastro — tente de novo"); }
+    catch(e){ return aviso("Não foi possível completar o pré-cadastro — tente de novo"); }
     Object.assign(pre, corpo); reindexarCliente(pre);
     const senhaP=document.getElementById("ncl-senha").value.trim();
     if(senhaP) await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -942,7 +942,7 @@ async function criarCliente(){
   if(nome) corpo.nome=nome;
   if(dnIsoV) corpo.dn=fmt(dnIsoV).replace(/\./g,"");
   try{ await api(`/rest/v1/clientes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(corpo)}); Object.assign(cli, corpo); }
-  catch(e){ return aviso("Não consegui gravar a etapa 2 — tente de novo"); }
+  catch(e){ return aviso("Não foi possível gravar a etapa 2 — tente de novo"); }
   // benefício conhecido vira PRÉ-CASO (F226: linha de casos na fase Escritório)
   if(especie) await gravarPrecasos(id, [...precasosDe(cli), {id:"pc_"+Date.now().toString(36), especie,
     natureza:"", marc:{}, honorarios:"", quem:eu.id, em:hoje()}]);

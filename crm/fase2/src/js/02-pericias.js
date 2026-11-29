@@ -1108,7 +1108,7 @@ let falhasDaColeta = 0;   // gravações que falharam na rodada automática (sem
 async function aplicarTodasColetas(auto){
   const lista = coletasDoLote();
   if(aplicandoTodas || !lista.length) return;
-  if(!auto && !confirm(`Conferir e aplicar ${lista.length} coleta(s) dos tribunais, recursos e prazos, uma depois da outra?`)) return;
+  if(!auto && !await confirmar(`Conferir e aplicar ${lista.length} coleta(s) dos tribunais, recursos e prazos, uma depois da outra?`)) return;
   aplicandoTodas = true;
   try{
     for(const [i, c] of lista.entries()){
@@ -1191,7 +1191,7 @@ async function usarColeta(id){
     planoPat = await montarPlanoPat(arquivoPat);
     planoPat.coleta_id = id;
     renderColeta();
-  }catch(e){ aviso("Não consegui ler a coleta: "+e.message); }
+  }catch(e){ aviso("Não foi possível ler a coleta: "+e.message); }
 }
 
 // O "JÁ ESTÁ NA FICHA" TEM DE VIR DO BANCO NA HORA DE CONFERIR. O D global

@@ -298,7 +298,7 @@ async function conferirPjeProc(coletaId){
   }catch(e){
     // sem plano desta coleta, o aplicar não roda com o plano velho; a falha entra na conta da rodada
     if(planoPjeProcAtual && planoPjeProcAtual.coleta_id===coletaId) planoPjeProcAtual = null;
-    falhasDaColeta++; aviso("Não consegui ler a coleta: "+e.message); }
+    falhasDaColeta++; aviso("Não foi possível ler a coleta: "+e.message); }
 }
 async function aplicarPjeProc(coletaId){
   if(!planoPjeProcAtual || planoPjeProcAtual.coleta_id!==coletaId) return;
@@ -526,7 +526,7 @@ async function conferirCrps(coletaId){
     planoCrpsAtual = await planoCrpsComMemoria(c.dados);
     planoCrpsAtual.coleta_id = coletaId;
     render();
-  }catch(e){ aviso("Não consegui ler a coleta: "+e.message); }
+  }catch(e){ aviso("Não foi possível ler a coleta: "+e.message); }
 }
 
 // RECOLHER NÃO PODE APAGAR O QUE FOI ACRESCENTADO.
@@ -570,7 +570,7 @@ function fundirBlocoCrps(antigo, novo){
 async function aplicarCrps(coletaId){
   const [c] = await api(`/rest/v1/coletas?select=*&id=eq.${coletaId}`) || [];
   if(!c) return aviso("Não achei essa coleta");
-  const p = await planoCrpsComMemoria(c.dados).catch(e=>{ aviso("Não consegui ler a memória dos recursos: "+e.message); throw e; });
+  const p = await planoCrpsComMemoria(c.dados).catch(e=>{ aviso("Não foi possível ler a memória dos recursos: "+e.message); throw e; });
   if(!p.resumo.lidos){
     // F598 · a entrega final da rodada em lotes pode vir sem item: os recursos já foram nos lotes
     if(!(c.dados||{}).lotes) return aviso("A coleta veio vazia");

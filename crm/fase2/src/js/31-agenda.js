@@ -530,7 +530,7 @@ async function agendarSessaoCrps(casoId){
   if(!s || s.data < hoje()) return aviso("Não há sessão futura no e-Recursos para agendar");
   const r = await aplicarPericia({casoId, texto:`Sessão de julgamento marcada para ${fmtBarra(s.data)} ${s.hora||"09:00"}`, andId:null,
       local: s.orgao ? `${s.orgao} — sessão de julgamento` : null})
-    .catch(e=>{ aviso("Não consegui agendar: "+String(e.message||e).slice(0,90)); return null; });
+    .catch(e=>{ aviso("Não foi possível agendar: "+String(e.message||e).slice(0,90)); return null; });
   if(r==="já agendada") aviso("⚖️ O julgamento já está na agenda", false);
   else if(r){ plim(); aviso(`⚖️ Julgamento ${r}`, false); }
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -1182,7 +1182,7 @@ async function confirmarSeparacao(casoId){
     const {nup, ...corpo} = n;
     const [novo] = await api(`/rest/v1/casos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify(corpo)}).catch(()=>[]);
-    if(!novo){ aviso("Não consegui criar um dos casos — nada foi mexido"); return; }
+    if(!novo){ aviso("Não foi possível criar um dos casos — nada foi mexido"); return; }
     nascidos.push({novo, nup});
     // quem cuidava do caso continua cuidando do irmão
     for(const cid of (D.atrDoCaso.get(k.id)||[]))

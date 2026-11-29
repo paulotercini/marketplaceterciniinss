@@ -433,7 +433,7 @@ async function alternarMeuDia(casoId){
     }
     D.meudia = await todas("meu_dia",`select=*&dia=eq.${hoje()}`);
     montarSidebar(); render();
-  }catch(e){ aviso("Não consegui mexer no Meu Dia"); }
+  }catch(e){ aviso("Não foi possível mexer no Meu Dia"); }
 }
 
 // ── DE DIAS ANTERIORES (as "sugestões" do To Do) ──────────────────────────
@@ -469,7 +469,7 @@ async function trazerParaHoje(){
       body:JSON.stringify({colaborador_id:eu.id, caso_id:k.id, dia:hoje()})}).catch(()=>{})));
     D.meudia = await todas("meu_dia",`select=*&dia=eq.${hoje()}`);
     aviso(`${ks.length} trazido${ks.length>1?"s":""} para o seu Meu Dia ☀️`);
-  }catch(e){ aviso("Não consegui trazer para o Meu Dia"); }
+  }catch(e){ aviso("Não foi possível trazer para o Meu Dia"); }
   montarSidebar(); render();
 }
 

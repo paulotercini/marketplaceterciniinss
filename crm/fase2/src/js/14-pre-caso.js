@@ -18,7 +18,7 @@ async function gravarDocsAnotados(c, muda){
   if(!p.ate && p.itens.some(i=>!i.entregue)) p.ate = p.itens.filter(i=>!i.entregue).map(i=>prazoDocPadrao(i.nome)).sort().pop();
   const campos = {...(c.campos||{}), docs_pedidos:peds.filter(x=>x!==p || x.itens.length)};
   try{ await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
-  catch(e){ aviso("Não consegui gravar o documento — tente de novo"); return false; }
+  catch(e){ aviso("Não foi possível gravar o documento — tente de novo"); return false; }
   c.campos = campos; repintarFicha(); return true;
 }
 async function docAnotar(cliId){
@@ -379,7 +379,7 @@ async function notaDoAtendimento(cliId){
   const nota = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:t, ...(pc?{precaso_id:pc.id}:{})};
   const campos = {...(c.campos||{}), atendimento:[...((c.campos||{}).atendimento||[]), nota]};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
-  catch(e){ return aviso("Não consegui guardar a anotação — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
   c.campos = campos; ta.value = "";
   // @nome vira menção presa ao cliente (sem a coluna cliente_id, vai sem ela)
   const alvos = equipeAtiva().filter(co=>co.id!==eu.id && new RegExp("@"+(co.nome||"").split(" ")[0]+"\\b","i").test(t));
@@ -659,7 +659,7 @@ async function responderPorta(cliId, especie, sei){
   t.porta = especie===null && sei===null ? undefined
     : {especie: especie||null, sei: sei!==false, quem: eu.id, em: hoje()};
   if(t.porta===undefined) delete t.porta;
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui guardar — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível guardar — tente de novo");
   repintarFicha();
 }
 // acrescentar e tirar pergunta do escritório
@@ -671,14 +671,14 @@ async function novaPerguntaEscritorio(){
   const chave = "esc_" + Date.now().toString(36);
   lista.push({chave, rot, quem: eu.id, em: hoje()});
   try{ await guardarCfgApp("triagem_extra", lista); }
-  catch(e){ return aviso("Não consegui guardar a pergunta — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar a pergunta — tente de novo"); }
   aviso("Pergunta acrescentada — vale para todos os clientes ✔");
   repintarFicha();
 }
 async function tirarPerguntaEscritorio(chave){
   const lista = perguntasDoEscritorio().filter(q=>q.chave!==chave);
   try{ await guardarCfgApp("triagem_extra", lista); }
-  catch(e){ return aviso("Não consegui tirar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível tirar — tente de novo"); }
   aviso("Pergunta retirada de todos os clientes");
   repintarFicha();
 }

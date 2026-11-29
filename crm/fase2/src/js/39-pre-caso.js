@@ -73,7 +73,7 @@ async function naoEhCaso(casoId){
   if(!await confirmar(`${nums.length ? `ATENÇÃO: este caso já tem ${nums.join(", ")}. Pedido feito é caso: para fechá-lo, use "Encerrar caso".\n\n` : ""}"${tituloCaso(k)}" NÃO é caso?\n\nEle volta a PRÉ-CASO na lista 🙋 Escritório, com as anotações, os documentos, as tarefas e a agenda.\n`
     +`O caso de verdade nasce no "Gerar caso" do atendimento. A tarefa no To Do não muda.`)) return;
   try{ await converterCasoEmAtendimento(k, c); }
-  catch(e){ return aviso("Não consegui voltar a pré-caso — tente de novo"); }
+  catch(e){ return aviso("Não foi possível voltar a pré-caso — tente de novo"); }
   plim(); aviso("Voltou a pré-caso, com tudo o que tinha ✔");
   montarSidebar(); casoSel=null; abaAtiva=0;
   render(); abrirFicha(c.id);
@@ -86,7 +86,7 @@ async function reabrirTriagem(cliId){
   if(!t.atendimento) return;
   t.reaberta={em:hoje(), quem:eu.id, antes:t.atendimento};
   delete t.atendimento;
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui reabrir — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível reabrir — tente de novo");
   subCad="triagem"; guardar("crm_subcad","triagem");
   repintarFicha();
   aviso("Triagem reaberta — confira e encerre de novo para voltar às Anotações");
@@ -179,7 +179,7 @@ async function sincronizarParcelasHon(c, pcId, h){
       await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"DELETE"});
       D.pagamentos=D.pagamentos.filter(y=>y!==p);
     }
-  }catch(e){ return aviso("Não consegui acertar as parcelas — guarde de novo"); }
+  }catch(e){ return aviso("Não foi possível acertar as parcelas — guarde de novo"); }
   // F236 · as parcelas nascem com o lembrete de cobrança ligado; só o desligado à mão fica desligado
   if((((c.campos||{}).cobranca)||{}).lembrar!==false) await lembretesCobranca(c, true);
 }
@@ -327,7 +327,7 @@ async function gerarCasoDoPre(cliId, pcId){
   try{
     try{ [k]=await criar({...base, ...extras, ...(pc.sub ? {subespecie:pc.sub} : {})}); }
     catch(e){ if(/subespecie|natureza|marcadores|42703|PGRST204/.test(String(e.message||e))) [k]=await criar({...base, etapa:extras.etapa}); else throw e; }
-  }catch(e){ return aviso("Não consegui criar o caso — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível criar o caso — tente de novo"); }
   if(!linha){
     D.casos.push(k); D.casoPorId.set(k.id,k);
     if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
@@ -480,7 +480,7 @@ async function manterEmEscritorio(cliId, pcId){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
-  }catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   c.campos=campos; aviso("Cliente mantido em Escritório", false); repintarFicha();
 }
 // ══════════════════════════════════════════════════════════════════════════
@@ -556,8 +556,8 @@ async function criarCasoEscritorio(cliId){
   try{
     try{ [k]=await criar(sub ? {...base, subespecie:sub} : base); }
     catch(e){ if(sub && /subespecie|42703|PGRST204/.test(String(e.message||e))) [k]=await criar(base); else throw e; }
-  }catch(e){ return aviso("Não consegui criar o caso — tente de novo"); }
-  if(!k) return aviso("Não consegui criar o caso — tente de novo");
+  }catch(e){ return aviso("Não foi possível criar o caso — tente de novo"); }
+  if(!k) return aviso("Não foi possível criar o caso — tente de novo");
   fecharCaixa();
   D.casos.push(k); D.casoPorId.set(k.id,k);
   if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
@@ -596,7 +596,7 @@ async function anexarPreCaso(cliId, inpId){
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
       ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
-      : "Não consegui enviar o arquivo — tente de novo");
+      : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
 // a nota ganha corpo: importante, urgente, de qual pré-caso, atribuir e
@@ -682,7 +682,7 @@ async function salvarNotaAtendimento2(cliId){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
-  }catch(e){ return aviso("Não consegui guardar a anotação — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
   if(/@\p{L}/u.test(t)) await mencionarNoCliente(cliId, t);   // F236 · o @ da anotação do atendimento avisa a pessoa
   if(prazoFatal){
     const k=ksAtivos[0];

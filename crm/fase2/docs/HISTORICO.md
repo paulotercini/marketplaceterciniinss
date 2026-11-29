@@ -1355,3 +1355,6 @@ Na transição (`PZ_SO_TODO`), o Planejado mostra apenas os itens do To Do (`ven
 ## F873 · Selo Manual de volta nas listas (29.11.2026, v14.65)
 
 A linha enxuta das listas (F867) mostra de novo o selo **Manual** quando o caso tem checagem manual (`acompanhamento = "manual"`). Pedido do Paulo.
+## F874 · Ajustes da auditoria de design e de código (29.11.2026, v14.66)
+
+Auditoria pelas skills unslop, ui-ux-pro-max e graphify (relatório https://claude.ai/artifact/NxdSErZbWoA22McogEkuiJ), aprovada pelo Paulo exceto o item 5 (lembrete ao cliente continua como estava). Foco visível na busca, na nova tarefa e na paleta; alvo de toque de 44px nos seletores de atribuição, minicalendário e lista no celular; rótulos de seção em `--cinza`; rótulos sem caixa alta nem espaçamento largo (a marca continua em caixa alta); os confirm() restantes passam pelo `confirmar()` da página, cujo botão só usa a primeira palavra quando é verbo; "Não consegui" vira "Não foi possível"; placeholders curtos com `aria-label`; `aria-expanded` no ☰; esqueleto no lugar de "carregando…"; pisca de gravação parado no movimento reduzido; estado vazio único "Nenhum movimento novo."; nove funções sem chamada removidas. Ficaram de fora: renomear e dividir módulos (conflita com as threads em paralelo), cores fixas de base.css (o f839 já barra novas) e o piso de 12px, que já era cumprido.

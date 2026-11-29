@@ -7,7 +7,7 @@ async function vincularPgto(pgId, casoId){
       body:JSON.stringify({caso_id:p.caso_id})});
   }catch(e){
     p.caso_id=antes;
-    return aviso("Não consegui vincular — rode o crm/fase2/schema_por_em_dia.sql no Supabase");
+    return aviso("Não foi possível vincular — rode o crm/fase2/schema_por_em_dia.sql no Supabase");
   }
   const k=casoId&&D.casoPorId.get(casoId);
   aviso(k?`Pagamento vinculado a ${tituloCaso(k)}`:"Vínculo removido", false);
@@ -317,7 +317,7 @@ async function lancarHonorarios(casoId){
         if(r && r[0]){ (D.pagamentos=D.pagamentos||[]).push(r[0]); criados.push(r[0]); }
       }
     }
-  }catch(e){ aviso("Não consegui lançar todos — confira a aba e tente de novo"); }
+  }catch(e){ aviso("Não foi possível lançar todos — confira a aba e tente de novo"); }
   if(!criados.length && !mudados.length) return repintarFicha();
   if((((c.campos||{}).cobranca)||{}).lembrar!==false) await lembretesCobranca(c, true);
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -644,7 +644,7 @@ async function lembretesCobranca(c, quieto){
       (D.lembretes=D.lembretes||[]).push(l2);
       cob.lembretes[p.id]=l2.id; novos++;
     }
-  }catch(e){ aviso("Não consegui criar os lembretes de cobrança — tente de novo"); }
+  }catch(e){ aviso("Não foi possível criar os lembretes de cobrança — tente de novo"); }
   await gravarCamposCli(c, {cobranca:cob});
   if(!quieto) aviso(novos ? `${novos} lembrete(s) de cobrança criado(s), 3 dias antes de cada vencimento`
                           : "Os vencimentos em aberto já têm lembrete", false);
@@ -676,7 +676,7 @@ async function gravarCamposCli(c, patch){
     await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
     return true;
-  }catch(e){ aviso("Não consegui guardar — tente de novo"); return false; }
+  }catch(e){ aviso("Não foi possível guardar — tente de novo"); return false; }
 }
 // F181 · destaque dos honorários (art. 22, §4º, do EAOAB), em campos.contrato
 const DESTAQUE_OPC = [["nao","não pedido",false],["cumprimento","pedir no cumprimento de sentença",false],
@@ -725,7 +725,7 @@ async function anexarContratoAssinado(cliId, inp){
     const an=(r&&r[0]) || null;
     if(an) (D.anexos=D.anexos||[]).unshift(an);
     aviso("Contrato assinado guardado nos anexos do cliente", false);
-  }catch(e){ return aviso("Não consegui guardar o contrato — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar o contrato — tente de novo"); }
   repintarFicha();
 }
 function painelPagamentosFicha(ks, ands, pgs, pagK, c){

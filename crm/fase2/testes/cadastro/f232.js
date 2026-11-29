@@ -62,7 +62,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
         for (const k of r.campos || []) if (!CAMPO_AD[k]) campos.push(`${op}.${r.id}:${k}`);
       }
       const a = avaliarReq(op, reqCtxTeste({ op }));
-      for (const r of a.rs) if (/não consegui medir/.test(r.txt || "")) quebra.push(`${op}.${r.id}`);
+      for (const r of a.rs) if (/não foi possível medir/.test(r.txt || "")) quebra.push(`${op}.${r.id}`);
     }
     return { ops: ops.length, sem, ruins, campos, quebra, ids, total: Object.values(REQ_BENEF).reduce((n, l) => n + l.length, 0),
       apos: ["idade", "transicao", "professor", "pcd", "pcd_idade", "b46", "idade_rural", "hibrida"].filter(o => !(REQ_EXTRA[o] || {}).quando) };
