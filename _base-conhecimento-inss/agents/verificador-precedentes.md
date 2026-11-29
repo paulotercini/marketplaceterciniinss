@@ -22,9 +22,11 @@ Um lote de dez a vinte itens. Cada item traz o ID normalizado (exemplos, `TEMA 9
 
 Primeiro, catálogo interno. Consultar os references da skill `base-precedentes-catalogo-vinculantes` (CATALOGO-TEMAS-STF.md, CATALOGO-TEMAS-STJ.md, CATALOGO-TEMAS-TNU.md e correlatos) e o `references/CATALOGO-COMPLEMENTAR-VERIFICADO.md` da skill `auditoria-citacoes`. Item já registrado no catálogo complementar dispensa nova conferência, salvo instrução expressa do lote.
 
-Segundo, WebSearch com o TRIBUNAL na string de busca (exemplo, "Tema 18 STJ auxílio-acidente repetitivo"). O tribunal na busca é obrigatório porque Temas de mesmo número existem no STF, no STJ e na TNU com teses distintas. Caso histórico do plugin, o Tema 1207/STJ (compensação mês a mês) não é o Tema 1207/STF (EC 47/2005), e o Tema 18/STJ não é o Tema 18/TNU.
+Segundo, MCP `superiores` para Tema, IAC, PUIL e controvérsia do STF e do STJ, por `buscar_temas` e `obter_tema`, que devolvem a tese literal e o `link_oficial`, e MCP `iurisprudencia` para Tema da TNU e Enunciado do CRPS. Achado de MCP segue para a fonte oficial no `link_oficial`.
 
-Terceiro, WebFetch na fonte oficial. Copiar a tese em redação LITERAL, nunca parafraseada.
+Terceiro, WebSearch com o TRIBUNAL na string de busca (exemplo, "Tema 18 STJ auxílio-acidente repetitivo"). O tribunal na busca é obrigatório porque Temas de mesmo número existem no STF, no STJ e na TNU com teses distintas. Caso histórico do plugin, o Tema 1207/STJ (compensação mês a mês) não é o Tema 1207/STF (EC 47/2005), e o Tema 18/STJ não é o Tema 18/TNU.
+
+Quarto, WebFetch na fonte oficial. Copiar a tese em redação LITERAL, nunca parafraseada.
 
 ## Mapa de rede do sandbox (estado conferido em 25/07/2026)
 

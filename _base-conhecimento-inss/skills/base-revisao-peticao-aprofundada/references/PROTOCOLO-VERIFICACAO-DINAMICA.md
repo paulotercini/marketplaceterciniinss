@@ -37,7 +37,7 @@ Tempo médio. 2 a 5 segundos.
 
 ### Nível 1-B - MCPs da casa
 
-Antes de sair para a rede, localizar nos MCPs da casa. Acórdão do TRF3 e de Turma Recursal por `buscar_acordaos_trf3`, com o número CNJ ou a tese na consulta. Uso anterior do precedente pelo escritório por `precedentes_do_acervo`, lendo o campo `corte`. Tema, Súmula e Enunciado não estão nos MCPs do plugin, e seguem para o Nível 2. Achado de MCP nasce [NÃO CONFIRMADO]. Dispositivo legal citado na peça se confere por `obter_artigo` no `normas`, campo `texto`, antes de qualquer WebFetch.
+Antes de sair para a rede, localizar nos MCPs da casa. Acórdão do TRF3 e de Turma Recursal por `buscar_acordaos_trf3`, com o número CNJ ou a tese na consulta. Uso anterior do precedente pelo escritório por `precedentes_do_acervo`, lendo o campo `corte`. Tema do STF e do STJ se localiza por `buscar_temas` e `obter_tema` no `superiores`, enunciado do CRPS por `enunciados_pleno_inss_crps` no `iurisprudencia`, e súmula segue para o catálogo e para a fonte oficial no Nível 2. Achado de MCP nasce [NÃO CONFIRMADO]. Dispositivo legal citado na peça se confere por `obter_artigo` no `normas`, campo `texto`, antes de qualquer WebFetch.
 
 ### Nível 2 - WebFetch Direto da URL Oficial
 
@@ -118,7 +118,7 @@ Sexto, precedente-paradigma em PUIL/PEDILEF, hipótese em que o cotejo analític
 
 Fluxo de conferência no Comet.
 
-1. Acionar `mcp__claude-in-chrome__list_connected_browsers` para confirmar Comet ativo. Se ausente, pedir autorização ao usuário para abrir Comet ou Chrome fallback.
+1. Acionar `mcp__claude-in-chrome__list_connected_browsers` para confirmar Comet ativo. Se ausente, seguir pelo Obscura na página pública oficial e registrar a via usada.
 
 2. Acionar `mcp__claude-in-chrome__navigate` para o portal oficial correspondente.
 
@@ -171,7 +171,7 @@ Durante a Camada 2 da Revisão Aprofundada, ao encontrar uma citação a verific
 3. Se Nível 1 falhar, acionar Nível 2 IMEDIATAMENTE.
 4. Se Nível 2 confirmar, registrar APROVADO COM FONTE DINÂMICA (nota "verificado via WebFetch em [URL]").
 5. Se Nível 2 falhar, acionar Nível 3.
-6. Se Nível 3 falhar, acionar Nível 4 (com aviso ao usuário para autorizar abertura do navegador).
+6. Se Nível 3 falhar, acionar Nível 4, sem pedir autorização.
 7. Se Nível 4 falhar, emitir o achado IMPORTANTE final.
 
 A skill registra no relatório APENAS os achados após esgotamento da cascata.
@@ -248,17 +248,7 @@ A skill `base-revisao-peticao-aprofundada` deve ATIVAR automaticamente este prot
 
 ## QUANDO PEDIR AUTORIZAÇÃO DO USUÁRIO
 
-A skill executa Níveis 1, 2 e 3 SEM pedir autorização (são operações de leitura passiva).
-
-A skill PEDE AUTORIZAÇÃO antes do Nível 4 (abertura de navegador), com mensagem padrão.
-
-```
-A verificação literal do [artigo X] requer abertura do navegador
-para captura direta no portal oficial. Posso abrir o navegador
-Comet agora para confirmar o texto literal? (sim/não)
-```
-
-Se o usuário negar, a skill emite o achado IMPORTANTE com fundamentação.
+A skill executa todos os níveis SEM pedir autorização, na forma das preferências do titular (item 3.1.1). Esgotados os níveis, a skill emite o achado IMPORTANTE com fundamentação.
 
 ## TEMPO DE EXECUÇÃO TOTAL
 

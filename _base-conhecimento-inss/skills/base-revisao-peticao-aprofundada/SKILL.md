@@ -52,13 +52,13 @@ Antes de emitir QUALQUER achado de "verificação não realizada", a skill DEVE 
 
 **Nível 1 - Repositório Local.** Abrir os arquivos de `base-legislacao-fontes-primarias` no workspace e buscar a citação.
 
-**Nível 1-B.** Antes de sair para a rede, localizar nos MCPs da casa. Acórdão do TRF3 e de Turma Recursal por `buscar_acordaos_trf3`, com o número CNJ ou a tese na consulta. Uso anterior do precedente pelo escritório por `precedentes_do_acervo`, lendo o campo `corte`. Tema, Súmula e Enunciado não estão nos MCPs do plugin, e seguem para o Nível 2. Achado de MCP nasce [NÃO CONFIRMADO]. Dispositivo legal citado na peça se confere por `obter_artigo` no `normas`, campo `texto`, antes de qualquer WebFetch.
+**Nível 1-B.** Antes de sair para a rede, localizar nos MCPs da casa. Acórdão do TRF3 e de Turma Recursal por `buscar_acordaos_trf3`, com o número CNJ ou a tese na consulta. Uso anterior do precedente pelo escritório por `precedentes_do_acervo`, lendo o campo `corte`. Tema do STF e do STJ se localiza por `buscar_temas` e `obter_tema` no `superiores`, enunciado do CRPS por `enunciados_pleno_inss_crps` no `iurisprudencia`, e súmula segue para o catálogo e para a fonte oficial no Nível 2. Achado de MCP nasce [NÃO CONFIRMADO]. Dispositivo legal citado na peça se confere por `obter_artigo` no `normas`, campo `texto`, antes de qualquer WebFetch.
 
 **Nível 2 - WebFetch Direto.** Se Nível 1 falhar, acionar `WebFetch` na URL oficial registrada (Planalto, gov.br, sirc.gov.br, etc).
 
 **Nível 3 - WebSearch + WebFetch.** Se Nível 2 falhar, acionar WebSearch para localizar fonte alternativa confiável e depois WebFetch.
 
-**Nível 4 - Navegador Comet/Chrome via MCP.** Se Níveis 1-3 falharem, abrir o navegador Comet (ou Chrome/Edge fallback) via `mcp__claude-in-chrome__*` e capturar a página oficial. Requer autorização do usuário.
+**Nível 4 - Navegador conectado.** Se Níveis 1-3 falharem, ler a página pública oficial pelo Obscura e, na base com formulário ou sessão, abrir o navegador conectado indicado nas preferências do titular via `mcp__claude-in-chrome__*` e capturar a página oficial, sem pedir autorização.
 
 **Nível 5 - Reporte Final.** SOMENTE se TODOS os 4 níveis falharem, emitir o achado IMPORTANTE com fundamentação técnica completa.
 

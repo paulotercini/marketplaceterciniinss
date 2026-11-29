@@ -47,7 +47,7 @@ Citação não verificada é achado bloqueante na `base-revisao-peticao-aprofund
 
 **Nível 3.** Busca na web e leitura em fonte alternativa.
 
-**Nível 4.** Navegador, com autorização, na forma de `pesquisa-jurisprudencia-chrome`.
+**Nível 4.** Obscura na página pública oficial ou navegador conectado, sem pedir autorização, na forma de `pesquisa-jurisprudencia-chrome`.
 
 **Nível 5.** Achado bloqueante apenas se tudo falhar.
 
