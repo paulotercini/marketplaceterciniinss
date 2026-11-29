@@ -1023,6 +1023,11 @@ function rapidasDoCliente(c){
 const rapidaPendente = n => n && n.origem==="rapida" && !n.distribuida;
 const rapidasPendentes = c => (((c && c.campos) || {}).atendimento || []).filter(rapidaPendente);
 const IC_NOTA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M8 13h5M8 17h7"/><path d="m18.4 2.6 3 3L14 13l-4 1 1-4 7.4-7.4Z"/></svg>`;
+// F866 · a pasta do cliente ao lado do microfone e das Anotações rápidas (pedido do Paulo, 29.11.2026); o atalho crmpasta: é do Windows
+function botaoPastaFicha(c){
+  if(celular()) return "";
+  return `<button class="det-imp det-pasta" onclick="abrirExplorer('${c.id}')" title="Abrir a pasta do cliente no Windows Explorer" aria-label="Abrir a pasta do cliente no Windows Explorer">${CAD_IC.pasta.replace(/width="12" height="12"/,'width="20" height="20"')}</button>`;
+}
 function botaoRapidas(c){
   const p = rapidasPendentes(c).length;
   const t = p ? `Anotações rápidas: ${p} para distribuir a um caso` : "Anotações rápidas";

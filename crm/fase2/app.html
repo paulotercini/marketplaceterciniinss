@@ -5980,7 +5980,7 @@ html .tipo-mais.mais-baixo .tl-mais-menu{left:0;right:auto}
 /* F373 · a ⭐ do canto da ficha, abaixo do ⋯ e um pouco maior */
 .det-imp{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--borda,var(--p-cinza-3));border-radius:8px;background:var(--fundo-card,var(--p-branco));color:var(--cinza,var(--p-cinza-15));cursor:pointer;padding:0}
 .det-imp.on{color:var(--p-rosa-4);border-color:var(--p-rosa-4);background:var(--p-rosa-1)}
-.det-imp.on:not(.det-notas,.det-grav) svg path{fill:currentColor}
+.det-imp.on:not(.det-notas,.det-grav,.det-pasta) svg path{fill:currentColor}
 .det-imp.det-grav.pendente{color:var(--p-laranja-45);border-color:var(--p-laranja-31);background:var(--p-laranja-3)}
 .det-imp.det-grav.gravando{color:var(--p-branco);border-color:var(--p-vermelho-19);background:var(--p-vermelho-19);animation:piscaRec 1s infinite}
 .escrever{position:relative}
@@ -5995,7 +5995,8 @@ dialog.confirmar .grav-casos{flex-wrap:wrap}
 /* F403 · Anotações rápidas no lugar do ⋯; o ponto vermelho avisa a anotação que ninguém abriu */
 /* no computador a ⭐ desce para baixo do ⋯, no espaço vazio à direita da segunda linha */
 .app:not(.celular) .det-mais-col{position:relative}
-.app:not(.celular) .det-mais-col > .det-imp:not(.det-notas,.det-grav){position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:calc(var(--z-pagina) + 1)}
+.app:not(.celular) .det-mais-col > .det-imp:not(.det-notas,.det-grav,.det-pasta){position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:calc(var(--z-pagina) + 1)}
+.app:not(.celular) .det-mais-col:has(> .det-pasta) > .det-imp:not(.det-notas,.det-grav,.det-pasta){left:auto;right:0;transform:none}
 html .det-topo .linha1 > .det-canto{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 html .lc-cab .lc-menu{margin-left:auto}
 html .zl-mais .zl-link{text-decoration:none;color:inherit}
@@ -7489,7 +7490,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.59</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.60</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12690,7 +12691,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini" data-pc="pasta" title="Abrir a pasta do cliente no Windows Explorer">Pasta</button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -12737,7 +12738,6 @@ async function pcliAcao(p, b, cli){
     if(!box.isConnected) return;
     box.classList.add("pcl-tl"); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
     return; }
-  if(a==="pasta") return abrirExplorer(cli.id);   // F862 · proposta 4
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   if(a==="senha"){ const cr = await senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha"); if(!cr) return aviso("Sem senha do Meu INSS na ficha");
     if(s.dataset.vis){ return copiar(cr.valor, "Senha copiada 📋"); } s.textContent = cr.valor; s.dataset.vis = 1; b.title = "Copiar a senha"; return; }
@@ -24480,7 +24480,7 @@ function pintarFicha(){
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
       ${temaV10() && celular() ? (k=>k ? `<span class="cel-sub">${esc([k.especie, NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]].filter(Boolean).join(" · "))}</span>` : "")(casoSel && D.casoPorId.get(casoSel)) : ""}
       ${/* F403 · o ⋯ do cabeçalho saiu: no lugar, as Anotações rápidas do cliente; Separar e Não é cliente foram ao Cadastro (pedido do Paulo, 05.11.2026) */""}
-      ${botaoGravarFicha(cliId)}<span class="det-mais-col">${botaoRapidas(c)}${botaoEstrelaFicha(cliId)}</span>
+      ${botaoGravarFicha(cliId)}<span class="det-mais-col">${botaoPastaFicha(c)}${botaoRapidas(c)}${botaoEstrelaFicha(cliId)}</span>
       ${/* F274 · a situação do cliente e o ✕ andam juntos no canto direito, mesmo quando a linha quebra */""}
       <span class="det-canto">${temaV10() && !celular() ? "" : `${chipAlarme}${alCli && !ativosCli.length ? "" : stCli}`}
       ${chipAgendaCliente(c)}
@@ -60269,6 +60269,11 @@ function rapidasDoCliente(c){
 const rapidaPendente = n => n && n.origem==="rapida" && !n.distribuida;
 const rapidasPendentes = c => (((c && c.campos) || {}).atendimento || []).filter(rapidaPendente);
 const IC_NOTA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M8 13h5M8 17h7"/><path d="m18.4 2.6 3 3L14 13l-4 1 1-4 7.4-7.4Z"/></svg>`;
+// F866 · a pasta do cliente ao lado do microfone e das Anotações rápidas (pedido do Paulo, 29.11.2026); o atalho crmpasta: é do Windows
+function botaoPastaFicha(c){
+  if(celular()) return "";
+  return `<button class="det-imp det-pasta" onclick="abrirExplorer('${c.id}')" title="Abrir a pasta do cliente no Windows Explorer" aria-label="Abrir a pasta do cliente no Windows Explorer">${CAD_IC.pasta.replace(/width="12" height="12"/,'width="20" height="20"')}</button>`;
+}
 function botaoRapidas(c){
   const p = rapidasPendentes(c).length;
   const t = p ? `Anotações rápidas: ${p} para distribuir a um caso` : "Anotações rápidas";
