@@ -1333,5 +1333,5 @@ Proposta 5: no editor de endereço da ficha, o botão "do WhatsApp" lê as mensa
 
 - **F865 (29.11.2026)** · IA do WhatsApp: fatura de operadora e robô de outra empresa (botões "Opções:", pesquisa de satisfação) entram no filtro sem pedido da F850 (zap_plantao); confirmação de atendimento apagada no celular tira a resposta do cliente do fluxo da confirmação (zap_conf_apagada, migração f865). O vídeo encaminhado respondido em 27/11 foi anterior à publicação da F850 (v93, 28/11 15:08).
 
-## F865 · Botão Pasta no canto da ficha (29.11.2026, v14.60)
+## F866 · Botão Pasta no canto da ficha (29.11.2026, v14.60)
 Pedido do Paulo: o botão Pasta sai do painel lateral das listas e vai ao canto da ficha, junto do microfone e das Anotações rápidas (`botaoPastaFicha`, ícone de pasta, apenas no computador). A ⭐ continua embaixo das Anotações rápidas. O botão Explorer do Cadastro fica como estava.
