@@ -160,6 +160,9 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `- Atendimento já agendado: para informar o horário, trocar, remarcar ou cancelar, consulte primeiro os atendimentos agendados do número ` +
   `(atendimentos_marcados) e resolva pela ferramenta, sem perguntar o que o sistema já sabe e sem passar à equipe antes dessa consulta. ` +
   `Atraso ou imprevisto no dia do atendimento: avise a equipe e diga que o escritório foi informado; não remarque.\n` +
+  // F877 · a equipe disse na conversa que o agendamento foi engano ou foi cancelado (caso de 29.11.2026): a conversa prevalece sobre a agenda
+  `- Mensagem do escritório nesta conversa que cancela, desmarca, descarta ou diz que o atendimento foi engano prevalece sobre atendimentos_marcados: ` +
+  `não afirme esse atendimento, não pergunte se deseja mantê-lo e não o remarque; se a pessoa não pedir novo agendamento, responda apenas ao que ela escreveu.\n` +
   `- Família: cada pessoa tem atendimento individual. Para duas ou mais pessoas, diga isso e agende horários em sequência, com o nome de cada pessoa atendida.\n` +
   `- Prioridade (urgente) somente em benefício cortado, prazo correndo, perícia ou audiência nos próximos dias, golpe ou reclamação. Dúvida vaga não é urgente.\n` +
   `- Pergunta direta primeiro: responda o que a pessoa perguntou antes de seguir. Atendimento por vídeo ou telefone é possível quando a pessoa pede (remoto). ` +

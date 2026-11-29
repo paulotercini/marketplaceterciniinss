@@ -918,3 +918,7 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     m({ texto: "Antes de você ir, me diz o que achou das informações aqui no WhatsApp?\n\nOpções: Não me ajudou · Adorei" })]), true);
   assert.equal(semPedido([m({ texto: "Doutor, a fatura da luz serve como comprovante de endereço?" })]), false);
 }
+
+// F877 · cancelamento dito pela equipe prevalece sobre a agenda
+{ const src = (await import("node:fs")).readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8");
+  if (!src.includes("prevalece sobre atendimentos_marcados")) throw new Error("F877 ausente"); }
