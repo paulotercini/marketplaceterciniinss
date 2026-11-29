@@ -27,6 +27,10 @@ A forma de pesquisar, os filtros confiáveis e os que não são, e o que foi med
 
 **Fase 3, converter.** Rodar `node scripts/md2docx.js peca.md saida.docx --logo <caminho da logo>`, que exige o `peca.cadeia.md` da Fase 2-A (`--sem-cadeia` apenas em documento que não seja peça) (na primeira vez, `npm install` dentro de `scripts/`, que instala o `docx`) (com `--crps` para recuo de 4 cm nas peças administrativas). O script aplica cabeçalho, logo, fonte, margens, títulos pretos, citações recuadas, tabelas e o fecho com local, data e assinatura. Depois, converter em PDF e abrir a primeira página para conferência visual, como sempre.
 
+**Primeira versão completa (29/11/2026).** A peça sai da primeira conversão já com o negrito nas partes principais e no dado decisivo de cada seção, como manda o padrão de escrita (item 1.6), e com a data do fecho escrita como `@fecho DD/MM/AAAA` quando o protocolo não for no dia da geração. Nos vídeos de trabalho o titular pediu "colocar negrito" cerca de seis vezes numa mesma peça, e cada pedido custou uma releitura integral no Word.
+
+**Entrega na pasta do cliente (29/11/2026).** O .docx e o .pdf se gravam diretamente em `G:\Meu Drive\Processos\<letra inicial>\<Nome> #<CPF>`, com o nome padrão da peça, e não em pasta temporária. Pasta não localizada pelo CPF ou pelo nome não se cria: informa-se o caminho ao titular. Gravados os arquivos, registra-se no CRM a anotação e o Prazo da IA, conferindo o prazo existente, na forma de `base-protocolo-operacional-escritorio`, seção 1.
+
 ## O método do titular (Onda 174), lido antes de redigir
 
 Toda peça, em todos os temas, segue `references/METODO-PETICAO-TERCINI.md`, extraído do modelo de petição inicial de incapacidade redigido pelo titular e fixado por ele como padrão do escritório. O método prevalece sobre `references/ESTILO-MODELO.md` na estrutura, nas fórmulas e na voz, e as medidas de parágrafo da Onda 163 continuam valendo. A petição inicial pronta, na gramática do conversor, está em `references/EXEMPLAR-PI-INCAPACIDADE.md`, e cada Modelo Ouro 2.0 traz o esqueleto da sua espécie já no método.

@@ -66,10 +66,11 @@ def test_lista_pessoal_vira_tarefa_particular():
     assert tf["particular_de"] == ("__INICIAL__", "P")
 
 
-def test_lista_fora_do_crm_sem_cpf_e_pulada():
+def test_lista_fora_do_crm_sem_cpf_vira_tarefa_particular():
+    # F857 · antes era pulada; agora vai às Minhas Tarefas do Paulo
     m = migrar.mapear(crm_json([t("🔎 Leilões", "Sítio em Franca")]))
-    assert m["casos"] == [] and m["clientes"] == []
-    assert m["pulados"] == {"🔎 Leilões": 1}
+    assert m["casos"] == [] and m["clientes"] == [] and not m["pulados"]
+    assert [x["titulo"] for x in m["tarefas"]] == ["🔎 Leilões · Sítio em Franca"]
 
 
 def test_idempotencia_ids_deterministicos():
@@ -1373,3 +1374,76 @@ def test_tarefa_movida_no_todo_com_outro_titulo_adota_o_caso_gerado_no_crm():
     ado, encerrar = migrar.casos_movidos(m, banco, minimo_seguro=1)
     assert (ado, encerrar) == (1, [])
     assert m["casos"][0]["id"] == "caso-crm", "abriu um segundo caso em vez de reconhecer o gerado no CRM"
+
+
+def test_f857_concluir_em_do_fundido_vai_ao_destino():
+    marcados = [{"id": "casca", "arquivados": {"fundido": {"para": "destino"}}},
+                {"id": "velha", "arquivados": {"fundido": {"para": "destino2"}}}]
+    m = {"casos": [{"id": "casca", "fase": "encerrado", "encerrado_em": None, "todo_prazo": "2026-11-30"},
+                   {"id": "velha", "fase": "encerrado", "encerrado_em": "2026-11-01T12:00:00-03:00", "todo_prazo": "2026-10-01"},
+                   {"id": "outro", "fase": "judicial", "todo_prazo": "2026-12-01"}]}
+    migrar.redirecionar_fundidos(m, marcados)
+    assert m["prazos_fundidos"] == {"destino": "2026-11-30"}
+
+
+# ── F862 · o modo estreito: só a anotação de uma pessoa vai ao To Do ──────
+class _GC:
+    def __init__(self, corpo):
+        self.corpo, self.gravados = corpo, []
+    def list_lists(self):
+        return [{"displayName": "🌻 INSS", "id": "L1"}]
+    def get_task(self, lid, tid):
+        return {"body": {"content": self.corpo}}
+    def update_task_body(self, lid, tid, novo):
+        self.corpo = novo; self.gravados.append(novo)
+
+
+def _and(**k):
+    base = {"id": "a1", "texto": "Liguei, aguardar.", "todo_texto_antes": None, "criado_em": "2026-11-29T10:00:00-03:00",
+            "casos": {"todo_task_id": "T1", "origem_lista": "🌻 INSS"}, "colaboradores": {"inicial": "P"}}
+    base.update(k); return base
+
+
+def _rest_fake(filas, patches):
+    def rest(metodo, caminho, corpo=None, prefer=None):
+        if metodo == "PATCH":
+            patches.append((caminho, corpo)); return None
+        for chave, fila in filas.items():
+            if chave in caminho:
+                return fila
+        return []
+    return rest
+
+
+def test_anotacoes_novas_vao_ao_topo_e_so_as_marcadas(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co"); monkeypatch.setenv("SUPABASE_SERVICE_KEY", "c")
+    patches, gc = [], _GC("28.11.2026 (P): Antiga.")
+    rest = _rest_fake({"todo_sync=eq.false&excluir=eq.false": [_and()]}, patches)
+    escrever_todo.escrever_anotacoes(rest, gc)
+    assert gc.corpo == "29.11.2026 (P): Liguei, aguardar.\n\n28.11.2026 (P): Antiga."
+    assert patches == [("/rest/v1/andamentos?id=eq.a1", {"todo_sync": True, "todo_texto_antes": None})]
+
+
+def test_anotacao_apagada_sai_do_todo_e_a_linha_fica(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co"); monkeypatch.setenv("SUPABASE_SERVICE_KEY", "c")
+    patches, gc = [], _GC("29.11.2026 (P): Liguei, aguardar.\n\n28.11.2026 (P): Antiga.")
+    rest = _rest_fake({"excluir=eq.true": [_and()]}, patches)
+    escrever_todo.escrever_anotacoes(rest, gc)
+    assert gc.corpo == "28.11.2026 (P): Antiga."
+    assert all(m != "DELETE" for m in patches)          # nunca apaga a linha (Apagadas)
+    assert patches[0][1]["todo_sync"] is False
+
+
+def test_modo_anotacoes_nao_cria_nem_move_tarefa(monkeypatch):
+    monkeypatch.setenv("ESCREVER_TODO", "anotacoes")
+    chamado = []
+    monkeypatch.setattr(escrever_todo, "escrever_anotacoes", lambda: chamado.append(1))
+    escrever_todo.main()
+    assert chamado == [1]
+
+
+def test_cpf_do_instituidor_nao_vira_cpf_do_cliente():
+    f = migrar.classificar_item_checklist
+    assert f("CPF do instituidor 000.000.000-00") == ("nota", ("instituidor", "CPF do instituidor 000.000.000-00"))
+    assert f("Falecido 000.000.000-00")[0] == "nota"
+    assert f("000.000.000-00")[0] == "cpf"

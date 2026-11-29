@@ -2361,7 +2361,7 @@
   .app.celular .zap-topo{padding:6px 8px;gap:2px}
   .app.celular .zap-topo .zt-sub{display:block;margin:0}
   .app.celular .zap-topo .zt-sub>:not(.zt-curto){display:none}
-  .app.celular .zap-topo .zt-curto{display:block;overflow:hidden;text-overflow:ellipsis}
+  .app.celular .zap-topo .zt-curto{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .app.celular .zap-topo .zt-l2 .zt-chip,.app.celular .zap-topo .zt-l2:not(:has(.zt-ret)){display:none}
   .app.celular .zt-l1 .zap-av{width:36px;height:36px;font-size:15px}
   .app.celular .zt-acoes{gap:4px}
@@ -2485,6 +2485,7 @@
   /* F422 · o WhatsApp mais limpo (proposta aprovada pelo Paulo em 06.11.2026) */
   .zap-b .txt .zap-sig{display:block;font-size:12.5px;font-weight:700;color:var(--azul);margin-bottom:1px}
   .zt-id h2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
+  .app.celular .zt-id h2{-webkit-line-clamp:1;word-break:break-all}   /* F851 · no celular o nome fica numa linha, qualquer que seja a fonte */
   .app:not(.celular) .zap-topo .zt-sub{flex-wrap:wrap;overflow:visible;row-gap:2px}
   .app:not(.celular) .zap-topo .zt-sub>*{overflow:visible;text-overflow:clip;white-space:nowrap}
   .app:not(.celular) .zap-topo .zt-fala-igual{display:none}
@@ -3022,7 +3023,7 @@ html[data-tema] .proc-mais[open] .tl-mais-menu{transform-origin:top right;transi
   var t=localStorage.getItem("crm_tema") || (navigator.webdriver ? "" : "v10");
   if(t){ document.documentElement.setAttribute("data-tema",t);
     var l=document.createElement("link"); l.rel="stylesheet";
-    l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Zilla+Slab:wght@600&display=swap";
+    l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap";
     document.head.appendChild(l); }
 }catch(e){}})();
 </script>

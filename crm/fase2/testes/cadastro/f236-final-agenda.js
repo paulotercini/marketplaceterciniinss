@@ -211,6 +211,7 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
       window.open = () => null;
     }, [SUPA, sess]);
     await instalarBanco(ctx, { SUPA, SESSAO: sess, banco });
+    await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F857 · os avisos do PJe valem fora da transição
     const p = await ctx.newPage();
     p.on("pageerror", e => erros.push(`${quem}: ${e.message}`));
     p.on("dialog", d => d.accept());

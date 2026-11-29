@@ -162,6 +162,7 @@ function montarD(r){
   clientes.forEach(c=>{ if(c.campos && Array.isArray(c.campos.atendimento))
     c.campos.atendimento = notasSemRepeticao(c.campos.atendimento); });   // F173
   D.cliPorId = new Map(clientes.map(c=>[c.id,c]));
+  camposBase.clear(); clientes.forEach(c=>camposBase.set(c.id, JSON.stringify(c.campos||{})));   // F852
   D.casoPorId = new Map(casos.map(c=>[c.id,c]));
   D.colPorId = new Map(colaboradores.map(c=>[c.id,c]));
   D.casosDoCliente = new Map();
@@ -343,6 +344,8 @@ function gcal(titulo, dataIso, horaIni, minutos, detalhes, local){
 // lista "efetiva" do caso: um mover pedido no app vale na hora,
 // mesmo antes de o To Do acompanhar (escrever_todo faz o mover físico)
 function listaDe(k){ return k.mover_para || k.origem_lista || "—"; }
+// F857 · movido no CRM e ainda na lista antiga do To Do (a sincronização limpa o mover_para quando o To Do alcança)
+const movidoNoCrm = k => !!k.mover_para && k.mover_para!==k.origem_lista;
 // F615 · a matéria é do CASO (casos.area): fora da previdenciária o caso é genérico, só anotações,
 // sem DER, NB, espécie, CRPS, Meu INSS, Resumo do Caso, prazos do INSS nem trilha (decisão do Paulo, 15.11.2026)
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
@@ -371,6 +374,7 @@ function casosDaFase(f){
   // a agenda geral por data fica na visão Planejado.
   if(f==="prazo") return ativos().filter(k=>listaDe(k)==="🗓 Tarefas com Prazo");
   if(f==="marcos") return ativos().filter(listaMarcos);   // F660
+  if(f==="movidos") return ativos().filter(movidoNoCrm);   // F857 · divergência com o To Do
   return ativos().filter(k=>k.fase===f);
 }
 // mover caso de lista, como o "Mover" do botão direito no To Do
@@ -379,6 +383,7 @@ const LISTAS_MOVER=[
   ["🖥 Conselho de Recursos","conselho"], ["👪 Judicial","judicial"],
   ["💡 Petições Iniciais","peticao_inicial"],
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
+  ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
 function fecharMenuMover(){ const m=document.getElementById("menu-mover"); if(m) m.remove(); }
 function menuMover(ev, cliId, linha){
@@ -537,10 +542,12 @@ async function gravarEtapa(casoId, etapa){
 // a etapa que a própria providência declara, sem mover o caso de lista
 async function marcarEtapa(casoId, etapa){
   const k = D.casoPorId.get(casoId); if(!k || !etapa || k.etapa===etapa) return false;
+  const etapaAntes = k.etapa;
   k.etapa = etapa;
   const trM = trilhaSegueEtapa(k, etapa);   // F183
-  try{ await patchCaso(casoId, {etapa}); }catch(e){ return false; }
-  if(trM) try{ await patchCaso(casoId, {trilha:trM}); k.trilha = trM; }catch(e){}
+  // etapa e trilha na mesma gravação (como o gravarEtapa): ou as duas, ou nenhuma
+  try{ await patchCaso(casoId, {etapa, ...(trM?{trilha:trM}:{})}); if(trM) k.trilha = trM; }
+  catch(e){ k.etapa = etapaAntes; aviso("Não foi possível gravar a etapa do caso: "+msgErro(e)); return false; }
   return true;
 }
 async function andarEtapa(casoId, lista, motivo, etapa){
@@ -554,10 +561,9 @@ async function andarEtapa(casoId, lista, motivo, etapa){
   // F119 · etapa da fase antiga não faz sentido na nova
   const nova = etapa || null;
   k.fase = fase; k.mover_para = lista; k.etapa = nova;
-  try{ await patchCaso(casoId, {fase, mover_para:lista, etapa:nova}); }
+  const trA = trilhaSegueEtapa(k, nova);   // F183 · na mesma gravação: ou tudo, ou nada
+  try{ await patchCaso(casoId, {fase, mover_para:lista, etapa:nova, ...(trA?{trilha:trA}:{})}); if(trA) k.trilha = trA; }
   catch(e){ Object.assign(k, antes); return false; }
-  const trA = trilhaSegueEtapa(k, nova);   // F183
-  if(trA) try{ await patchCaso(casoId, {trilha:trA}); k.trilha = trA; }catch(e){}
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
   avisoDesfazer(`Caso movido para ${lista}${k.etapa?`, ${k.etapa}`:""} · ${motivo}`, async ()=>{
     Object.assign(k, antes);
@@ -832,7 +838,7 @@ async function aceitarEtapaProposta(casoId){
   const p = propostaDeEtapa(k, andsDoCaso(k));
   if(!p) return aviso("A etapa já está de acordo com os fatos oficiais");
   const antes = {etapa:k.etapa||null, trilha:k.trilha||null, resultado:k.resultado||null, decisao_em:k.decisao_em||null};
-  let volta = null;
+  let volta = null, falha = "";
   if(p.mover){
     const lista = (LISTAS_MOVER.find(([,f])=>f===p.mover)||[])[0];
     if(!lista || !await andarEtapa(casoId, lista, porDaProposta(p), p.etapa))
@@ -846,7 +852,8 @@ async function aceitarEtapaProposta(casoId){
       const c = {};
       if(p.resultado && (!k.resultado || (k.decisao_em||"") < p.data)) c.resultado = p.resultado;
       if(!k.decisao_em || k.decisao_em < p.data) c.decisao_em = p.data;
-      if(Object.keys(c).length) try{ await patchCaso(k.id, c); Object.assign(k, c); }catch(e){}
+      if(Object.keys(c).length) try{ await patchCaso(k.id, c); Object.assign(k, c); }
+        catch(e){ falha = ". Não foi possível gravar o resultado e a data da decisão: "+msgErro(e); }
     }
   }
   let andId = null;
@@ -858,7 +865,7 @@ async function aceitarEtapaProposta(casoId){
   }catch(e){}
   const repinta = () => { montarSidebar(); render(); if(clienteAberto) (p.mover ? abrirFicha(clienteAberto) : repintarFicha()); };
   repinta();
-  avisoDesfazer(`Etapa: ${rotuloProposta(p)} ✔ — registrado no caso`, async () => {
+  avisoDesfazer(`Etapa: ${rotuloProposta(p)} ✔ — registrado no caso${falha}`, async () => {
     if(volta) await volta();
     else { Object.assign(k, antes); await patchCaso(k.id, antes).catch(()=>{}); }
     if(andId){ await api(`/rest/v1/andamentos?id=eq.${andId}`,{method:"DELETE"}).catch(()=>{});
@@ -991,7 +998,7 @@ function etapaAgora(k){
 function quantosVencidos(){
   const hj = hoje();
   // F236 · da pessoa, não do escritório; 11.92 · DAD-06: com o Meu Dia sem o que vence, o menu também não conta as vencidas
-  if(temaV10()) return mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data<hj).length : 0;
+  if(temaV10()) return mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data<hj && contaNoDia(i, hj)).length : 0;
   const tfVenc = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em<hj);
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hj) || tfVenc(k)).length;
   const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj).length
@@ -1183,6 +1190,10 @@ function montarSidebar(){
   + (m=>`<div class="lista-item" role="button" tabindex="0" data-v="checagem" aria-label="Checagem manual">${
       rotu("🔎 Checagem manual")}${m?`<span class="cont">${m}</span>`:""}</div>`)(
       ativos().filter(k=>k.acompanhamento==="manual").length);
+  // F857 · relatório de divergência: só aparece quando há caso movido no CRM que o To Do ainda não acompanhou
+  { const nm = casosDaFase("movidos").length;
+    if(nm) document.getElementById("grupo-fases").innerHTML += `<div class="lista-item" role="button" tabindex="0" data-v="fase:movidos" aria-label="Movidos no CRM">${
+      rotu("🔀 Movidos no CRM")}<span class="cont">${nm}</span></div>`; }
   document.getElementById("grupo-visoes").innerHTML = [
     // ⚖️ F48 — o coração do escritório: o número é o que exige ação, clientes
     // cuja análise mais recente diz que o direito JÁ chegou

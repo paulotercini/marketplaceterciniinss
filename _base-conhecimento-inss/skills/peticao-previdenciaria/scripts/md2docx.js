@@ -10,7 +10,7 @@
      ### 1.1. SUBTÍTULO         -> subtítulo em tabela preta
      > texto                    -> citação recuada 4 cm, itálico
      | a | b |                  -> tabela (10pt, bordas, primeira linha em negrito)
-     @fecho                     -> "Termos em que," / "Pede deferimento." + "Monte Alto/SP, data" + assinatura (Onda 174, forma do titular)
+     @fecho [DD/MM/AAAA]        -> "Termos em que," / "Pede deferimento." + "Monte Alto/SP, data" + assinatura (Onda 174, forma do titular)
      @quebra                    -> quebra de página (razões do recurso em página nova)
      # TEXTO                    -> linha centralizada em negrito e caixa alta (nome da ação, do recurso, RAZÕES)
      texto corrido              -> parágrafo justificado, Bookman 12, 1,5, recuo 2 cm (ou 4 cm com --crps)
@@ -52,9 +52,9 @@ function tabela(linhas){
   return new Table({width:{size:LARG,type:WidthType.DXA},columnWidths:Array(ncol).fill(w),
     rows:cells.map((r,i)=>new TableRow({children:Array.from({length:ncol},(_,j)=>new TableCell({width:{size:w,type:WidthType.DXA},borders:bd,margins:{top:40,bottom:40,left:80,right:80},verticalAlign:VerticalAlign.CENTER,
       children:[new Paragraph({spacing:{before:0,after:0,line:240,lineRule:'auto'},children:runs(r[j]||'',{size:20,bold:j===0})})]}))}))});}
-function fecho(){
+function fecho(dia){ // dia 'DD/MM/AAAA' opcional: data do protocolo; sem ela, a data de hoje
   const meses=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  const d=new Date(); const data=`Monte Alto/SP, ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}.`;
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dia||''); const d=m?new Date(+m[3],m[2]-1,+m[1]):new Date(); const data=`Monte Alto/SP, ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}.`;
   // keepNext mantém fecho e assinatura na mesma página (a assinatura nunca fica sozinha).
   const k={noIndent:true,keepNext:true};
   return [P('Termos em que,',k),P('Pede deferimento.',k),P(data,k),new Paragraph({keepNext:true,spacing:{before:480,after:0}}),
@@ -77,7 +77,7 @@ const children=[];
 for(const b of blocos){
   if(b.startsWith('@endereco:')){children.push(P(b.slice(10).trim().toUpperCase(),{noIndent:true,base:{bold:true}}));continue;}
   if(b.startsWith('@processo:')){children.push(P(b.slice(10).trim(),{noIndent:true,base:{bold:true}}));continue;}
-  if(b==='@fecho'){children.push(...fecho());continue;}
+  if(/^@fecho(\s|$)/.test(b)){children.push(...fecho(b.slice(6).trim()));continue;}
   if(b==='@quebra'){children.push(new Paragraph({children:[new PageBreak()]}));continue;}
   if(/^##+ /.test(b)){children.push(new Paragraph({spacing:{before:0,after:0},children:[]}),titulo(b.replace(/^#+\s*/,'').toUpperCase()));continue;}
   if(b.startsWith('|')){children.push(tabela(b.split('\n')),new Paragraph({spacing:{before:0,after:0},children:[]}));continue;}

@@ -896,8 +896,25 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   // F845 · o pedido do botão Agendar entra no prompt com o motivo, o advogado e a regra do horário escolhido
   const { promptAgendar } = await import("../../zap_plantao/index.ts");
   const d = promptAgendar({ quando: "data", prof: "marcos", motivo: "entregar as chaves", data: "2026-11-30", hora: "17:00" });
-  assert.ok(d.includes("o Dr. Marcos") && d.includes("entregar as chaves") && d.includes("não ofereça outro"));
+  assert.ok(d.includes("o Dr. Marcos") && d.includes("entregar as chaves") && d.includes("duas vagas livres mais próximas com o Dr. Marcos"));
   assert.ok(promptAgendar({ quando: "urgente", prof: "amanda", motivo: "perícia" }).includes("inclusive hoje"));
   assert.ok(promptAgendar({ quando: "sem_pressa", prof: "paulo", motivo: "x" }).includes("nem por vídeo ou telefone"));
+  assert.ok(promptAgendar({ quando: "urgente", prof: "paulo", motivo: "x" }).includes("nunca a ação \"nada\""));
   assert.ok(/adiantar o assunto/.test(d) && /assistente virtual/.test(d), "assunto e adiantar: regras do Paulo de 28.11.2026");
+}
+
+{
+  // F850 · vídeo encaminhado sem texto e aviso automático de entrega: sem resposta; pergunta própria segue para a IA
+  const { semPedido } = await import("../../zap_plantao/index.ts");
+  const m = (o) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto: "", momento: "2026-11-27T23:06:00Z", ...o });
+  assert.equal(semPedido([m({ tipo: "video", encaminhada: 1 })]), true);
+  assert.equal(semPedido([m({ texto: "Chegará antes das 17h10. Esta mensagem é automática e não precisa ser respondida." })]), true);
+  assert.equal(semPedido([m({ tipo: "video", encaminhada: 1 }), m({ texto: "Doutor, isso vale para o meu caso?" })]), false);
+  assert.equal(semPedido([m({ tipo: "video" })]), false);
+  assert.equal(semPedido([m({ texto: "quero agendar" })]), false);
+  // F865 · fatura de operadora e robô de pesquisa de satisfação
+  assert.equal(semPedido([m({ texto: "Olá,\nSua fatura está próxima do vencimento.\n\nCaso deseje mais economia, confira.\nOpções: Conferir mais detalhes" })]), true);
+  assert.equal(semPedido([m({ texto: "Eu entendo melhor frases mais curtas. Para conseguir te ajudar, tente utilizar menos caracteres." }),
+    m({ texto: "Antes de você ir, me diz o que achou das informações aqui no WhatsApp?\n\nOpções: Não me ajudou · Adorei" })]), true);
+  assert.equal(semPedido([m({ texto: "Doutor, a fatura da luz serve como comprovante de endereço?" })]), false);
 }

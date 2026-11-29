@@ -230,7 +230,7 @@ FIX.andamento_tarefas = [{ id: "t0000000-0000-0000-0000-0000000f1021", andamento
   });
   // F143 · papel quente: cabeçalho em pedra clara (#EFEEEB) e compositor em #F3F2EE
   // F182 · na aba Casos o chão é cinza (#F8F8F6) e os cartões são brancos, como no canvas
-  conf("a ficha tem chão próprio e só o cabeçalho do cliente tem cor própria", /rgb\((255, 255, 255|248, 248, 246)\)/.test(ff.chao) && ff.topo === "rgb(239, 238, 235)");
+  conf("a ficha tem chão próprio e só o cabeçalho do cliente tem cor própria", /rgb\((255, 255, 255|244, 245, 246)\)/.test(ff.chao) && ff.topo === "rgb(238, 239, 241)");
   // F242 · o campo de escrever mora no Escritório (e no Caso completo), não nas abas dos portais
   await p.evaluate(() => irSubAba("escritorio")); await p.waitForTimeout(200);
   ff.escrever = await p.evaluate(() => (e => e && { borda: getComputedStyle(e).borderTopStyle, fundo: getComputedStyle(e).backgroundColor, hoje: getComputedStyle(e, "::before").content })(document.querySelector(".escrever")));

@@ -524,6 +524,8 @@ function zagDias(){
   return r.dias.map(d=>({d, v:vagasDoDia(d).map(s=>({...s, profissional:s.profissional||"paulo"})).filter(s=>zag.prof==="todos" || s.profissional===zag.prof)}))
     .filter(x=>x.v.length);
 }
+// F852 · fora do WhatsApp, a Agenda flutuante agenda para o cliente da ficha aberta
+const cliDaAgenda = c => (c && c.cliente_id && D.cliPorId.get(c.cliente_id)) || (!c && clienteAberto && D.cliPorId.get(clienteAberto)) || null;
 function zagConversa(){ return visao==="whatsapp" && zapAberta ? zapConvs.find(c=>c.id===zapAberta) || null : null; }
 const telDaConversa = c => { const d = String((c&&c.telefone)||"").replace(/\D/g,""); return /^55\d{10,11}$/.test(d) ? d.slice(2) : d; };
 function pintarAgendaZap(){
@@ -555,7 +557,7 @@ function pintarAgendaZap(){
             title="agendar com ${esc(nomeProf(pr))} em ${dataBR(d.data)} às ${s.inicio}">${s.inicio}<small>${s.tipoFixo===false ? `${minDaVaga(s)} min` : s.tipo}</small></button>`).join("")}</div></div>`).join("")}</div>` : ""}`;
     }).join("") + zagMais();
   }
-  const c = zagConversa(), cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+  const c = zagConversa(), cli = cliDaAgenda(c);
   el.innerHTML = `<section class="zag-cx" aria-label="Agenda de atendimentos">
     <div class="zag-cab"><h3>Agenda de atendimentos</h3>
       <button onclick="zagCarregar(true)" title="atualizar as vagas" aria-label="Atualizar as vagas">↻</button>
@@ -565,7 +567,7 @@ function pintarAgendaZap(){
     <div class="zag-desde"><label for="zag-desde">A partir de</label>
       <input type="date" id="zag-desde" min="${hoje()}" value="${zag.desde||""}" onchange="zagBuscar(this.value)">
       ${zag.desde?`<button class="zl-link" onclick="zagBuscar('')" title="voltar às próximas"><span aria-hidden="true">Próximas</span><span class="sr-only">voltar às próximas</span></button>`:""}</div>
-    <p class="zag-para">${c ? `Agendar para: <b>${esc(cli ? cli.nome : (c.nome_perfil || fmtTelBR(telDaConversa(c))))}</b>${cli?"":" (não é cliente)"}` : "Clique na vaga para agendar sem sair do WhatsApp."}</p>
+    <p class="zag-para">${c || cli ? `Agendar para: <b>${esc(cli ? cli.nome : (c.nome_perfil || fmtTelBR(telDaConversa(c))))}</b>${cli?"":" (não é cliente)"}` : visao==="whatsapp" ? "Clique na vaga para agendar sem sair do WhatsApp." : "Clique na vaga para agendar."}</p>
     <div class="zag-corpo">${corpo}</div></section>`;
 }
 // "Mais datas": continua do dia seguinte ao último que a busca trouxe
@@ -606,7 +608,7 @@ function agendarPeloZap(data, eventoId){
   const pr = s.profissional||"paulo", dPr = zag.longePor && zag.longePor[pr] && zag.longePor[pr].dias.find(d=>d.data===data);
   if(dPr && agq.cache[pr] && !agq.cache[pr].dias.some(d=>d.data===data))
     agq.cache[pr] = {...agq.cache[pr], dias:[...agq.cache[pr].dias, dPr].sort((a, b)=>a.data<b.data?-1:1)};
-  const c = zagConversa(), cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+  const c = zagConversa(), cli = cliDaAgenda(c);
   abrirFluxoAgenda({data, inicio:s.inicio, prof:s.profissional||"paulo", vaga:{eventoId, tipo:s.tipoFixo===false ? null : s.tipo},
     cli, tel:telDaConversa(c), busca:c && !cli ? (c.nome_perfil||"") : ""});
 }

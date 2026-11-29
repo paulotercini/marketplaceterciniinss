@@ -10,7 +10,7 @@ echo  local do Google Drive direto no Windows Explorer.
 echo.
 echo  Informe a pasta BASE onde ficam as pastas dos clientes no
 echo  Google Drive para Desktop. Exemplos:
-echo    G:\Meu Drive\Clientes
+echo    G:\Meu Drive\Processos
 echo    C:\Users\Paulo\Google Drive\Clientes
 echo.
 set /p BASE="Pasta base: "

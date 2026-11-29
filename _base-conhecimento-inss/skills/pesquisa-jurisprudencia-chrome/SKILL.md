@@ -13,11 +13,13 @@ Toda pesquisa de jurisprudência começa no **Claude in Chrome**, operando o for
 
 Julgado do TRF3 e de Turma Recursal da 3ª Região começa antes disso, no servidor MCP `trf3`, e julgado da TNU e do CRPS no MCP `iurisprudencia`. Um e outro LOCALIZAM e não conferem, de modo que o achado nasce `[NÃO CONFIRMADO]` e depende da abertura da base oficial no Chrome, na forma da seção "MCP trf3, localizar no servidor e CONFERIR no portal" e da referência `PESQUISA-NOS-MCPS-TRF3-E-IURISPRUDENCIA.md`.
 
-Firecrawl e SearXNG entram como apoio, nunca como fonte final da citação.
+Firecrawl e SearXNG entram como apoio, nunca como fonte final da citação. **Firecrawl sem créditos ou fora do ar não autoriza marcar [NÃO CONFIRMADO] de imediato.** A busca segue pelos MCPs locais (`superiores`, `trf3`, `normas`, `iurisprudencia`) e a conferência pelo Obscura ou pelo Chrome, nesta ordem.
 
 ## 2. Hierarquia de fontes
 
-**Nível 1, Claude in Chrome.** Base oficial do tribunal, formulário preenchido, resultado lido na tela e inteiro teor aberto. É o único nível que autoriza a marca [CONFERIDO].
+**Nível 1, Claude in Chrome.** Base oficial do tribunal, formulário preenchido, resultado lido na tela e inteiro teor aberto. Autoriza a marca [CONFERIDO].
+
+**Nível 1-A, Obscura (ordem do Paulo, 29/11/2026).** O navegador sem tela Obscura, instalado no computador do escritório em `%LOCALAPPDATA%\Programs\obscura\obscura.exe`, também confere. Com a URL oficial já conhecida (inteiro teor, página do tema, enunciado), rodar `obscura fetch <URL oficial> --dump markdown` e ler ementa e dispositivo no texto devolvido. Várias URLs em lote vão por `--file`, e página que recusa robô por `--stealth`. Formulário de pesquisa se preenche com `obscura serve` (porta 9222, protocolo do Chrome) e Playwright conectado a ela. A marca [CONFERIDO] vale apenas quando o domínio lido é o oficial do tribunal ou do órgão, nunca agregador. É a via preferida quando o Chrome não está conectado.
 
 **Nível 2, Firecrawl local mais SearXNG.** Serve para localizar candidatos rápido (`firecrawl_search` com operador `site:`) e para converter em markdown limpo um inteiro teor cuja URL já é conhecida (`firecrawl_scrape`). O achado nasce como [NÃO CONFIRMADO] e só muda de status depois de aberto no Nível 1.
 
@@ -37,7 +39,7 @@ Ordem de consulta por origem do precedente, vinculantes de STF, STJ e TNU antes 
 4. Ler a ementa inteira, não o trecho do resultado. Ementa favorável com dispositivo contrário é armadilha frequente.
 5. Abrir o inteiro teor e confirmar relator, órgão julgador, data de julgamento, data de publicação e resultado.
 6. Preencher a ficha da seção 7.
-7. Marcar [CONFERIDO] e só então levar para a peça.
+7. Marcar [CONFERIDO], com a via usada (Chrome ou Obscura), e só então levar para a peça.
 
 ## 4. Bases e caminhos
 

@@ -56,3 +56,4 @@ docs/portal/data/*.tmp
 **/bruto/
 # rascunho de download do corpus de legislação, que não é fonte citável
 **/_downloads/
+crm/fase2/atribuicoes_todo/.env

@@ -2370,7 +2370,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .app.celular .zap-topo{padding:6px 8px;gap:2px}
   .app.celular .zap-topo .zt-sub{display:block;margin:0}
   .app.celular .zap-topo .zt-sub>:not(.zt-curto){display:none}
-  .app.celular .zap-topo .zt-curto{display:block;overflow:hidden;text-overflow:ellipsis}
+  .app.celular .zap-topo .zt-curto{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .app.celular .zap-topo .zt-l2 .zt-chip,.app.celular .zap-topo .zt-l2:not(:has(.zt-ret)){display:none}
   .app.celular .zt-l1 .zap-av{width:36px;height:36px;font-size:15px}
   .app.celular .zt-acoes{gap:4px}
@@ -2494,6 +2494,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   /* F422 · o WhatsApp mais limpo (proposta aprovada pelo Paulo em 06.11.2026) */
   .zap-b .txt .zap-sig{display:block;font-size:12.5px;font-weight:700;color:var(--azul);margin-bottom:1px}
   .zt-id h2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
+  .app.celular .zt-id h2{-webkit-line-clamp:1;word-break:break-all}   /* F851 · no celular o nome fica numa linha, qualquer que seja a fonte */
   .app:not(.celular) .zap-topo .zt-sub{flex-wrap:wrap;overflow:visible;row-gap:2px}
   .app:not(.celular) .zap-topo .zt-sub>*{overflow:visible;text-overflow:clip;white-space:nowrap}
   .app:not(.celular) .zap-topo .zt-fala-igual{display:none}
@@ -3031,7 +3032,7 @@ html[data-tema] .proc-mais[open] .tl-mais-menu{transform-origin:top right;transi
   var t=localStorage.getItem("crm_tema") || (navigator.webdriver ? "" : "v10");
   if(t){ document.documentElement.setAttribute("data-tema",t);
     var l=document.createElement("link"); l.rel="stylesheet";
-    l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Zilla+Slab:wght@600&display=swap";
+    l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap";
     document.head.appendChild(l); }
 }catch(e){}})();
 </script>
@@ -3054,13 +3055,13 @@ html[data-tema="v10"]{
      petróleo mantido como a cor da ação do escritório. O cinza terciário é
      #686660 e não o #7B7974 da referência: este dá 4,1:1 sobre o fundo, abaixo
      do mínimo de 4,5:1 para texto pequeno; aquele dá 5,4:1. */
-  --fundo:#F8F8F6; --texto:#121212; --cinza:#4A4944; --cinza-claro:#686660;
-  --borda:#E7E6E1; --borda-suave:#E7E6E1; --placa:#EFEEEB;
-  --lateral:#F3F2EE; --lateral-ativo:#FFFFFF; --lateral-hover:#EAE8E3;
-  --marco:#D97757; --sist:#3A6491; --sist-f:#E9EFF6; --venc:#B3261E; --prox:#8F5400; --prox-f:#FBF1E0; --feito:#1B6E38;
+  --fundo:#F4F5F6; --texto:#1C1D1F; --cinza:#505967; --cinza-claro:#5F6876;
+  --borda:#E4E7EC; --borda-suave:#E4E7EC; --placa:#EEEFF1;
+  --lateral:#F4F5F6; --lateral-ativo:#FFFFFF; --lateral-hover:#E4E7EC;
+  --marco:#D97757; --sist:#266DF0; --sist-f:#E4EDFF; --venc:#B3261E; --prox:#8F5400; --prox-f:#FBF1E0; --feito:#1B6E38;
   --raio:8px;
-  --f-ui:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
-  --f-tit:"Zilla Slab",Georgia,"Times New Roman",serif;
+  --f-ui:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-tit:"Inter","Segoe UI",system-ui,sans-serif; /* F851 · estilo Attio (Refero Styles): Inter, neutros frios, cobalto */
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 html[data-tema="v10"] body{font-family:var(--f-ui);font-size:13px;-webkit-font-smoothing:antialiased}
@@ -3099,7 +3100,7 @@ html[data-tema="v10"] .lista-item .priv{color:var(--cinza);background:var(--plac
 html[data-tema="v10"] .lista-item.alvo{background:var(--azul-fundo);box-shadow:inset 3px 0 0 var(--azul);outline-color:var(--azul)}
 html[data-tema="v10"] .novo-cli{background:var(--azul);font-weight:600;border-radius:6px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .novo-cli:hover{background:var(--azul-escuro)}}
-html[data-tema="v10"] .app.mini-lateral .sidebar .cont{background:var(--placa);color:var(--texto);box-shadow:0 0 0 2px var(--lateral)}
+html[data-tema="v10"] .app.mini-lateral .sidebar .cont{background:var(--p-cinza-4);color:var(--texto);box-shadow:0 0 0 2px var(--lateral);right:-2px}
 html[data-tema="v10"] .app.mini-lateral .sidebar .lista-item.ativa .cont{background:var(--azul);color:var(--p-branco)}
 html[data-tema="v10"] .app.mini-lateral .sidebar .lista-item.ativa::before{background:var(--azul)}
 html[data-tema="v10"] .sidebar .avatar{box-shadow:0 0 0 1px rgba(19,28,36,.08)}
@@ -3745,6 +3746,7 @@ html[data-tema="v10"] .pl-grupo{background:var(--p-branco);border:1px solid var(
 html[data-tema="v10"] .pl-grupo h3.secao{margin:0;padding:10px 16px;background:var(--placa);color:var(--cinza);
   font-size:12px;font-weight:600;letter-spacing:.08em;border-bottom:1px solid var(--borda)}
 html[data-tema="v10"] .pl-grupo h3.secao .pl-n{margin-left:4px;font-family:var(--f-mono);letter-spacing:0}
+html[data-tema="v10"] .md-ontem h3.secao .pl-n{text-transform:none;font-weight:400;font-family:inherit}
 html[data-tema="v10"] .pl-grupo[data-tom="venc"] h3.secao{background:var(--venc-fundo);color:var(--venc-tinta);border-bottom-color:var(--p-vermelho-4)}
 /* F443 · seleção múltipla: a linha marcada e a barra do pé */
 .cartao.sel,html[data-tema="v10"] #conteudo-meio .ag-linha.sel{background:color-mix(in srgb,var(--verde,var(--p-verde-25)) 10%,var(--p-branco));box-shadow:inset 3px 0 0 var(--verde,var(--p-verde-25))}
@@ -7121,10 +7123,10 @@ html .linha-caso.lc5.lc5.lc5 .lc5-tram .lc-tram-link svg{vertical-align:-2px;opa
 html .linha-caso.lc5.lc5.lc5 .lc5-tram .lc-tram-link:focus-visible{outline:2px solid var(--azul);outline-offset:2px;border-radius:3px}
 @media (prefers-reduced-motion:reduce){html .faixa-prazos.fp5 .pz-mais,html .linha-caso.lc5 .lc-dobra{transition:none}html .faixa-prazos.fp5 .pz-mais:active{transform:none}}
 /* F567 · Resumo do Caso (variação 4, linha do tempo, escolhida pelo Paulo em 12.11.2026) */
-.an5{margin-top:10px;border:1px solid var(--p-cinza-2);border-radius:8px;padding:10px 12px;background:var(--p-branco);color:var(--p-cinza-42);font:13px/1.45 "IBM Plex Sans",system-ui,sans-serif}.an5-cab{display:flex;justify-content:space-between;margin-bottom:6px}.an5-sub{color:var(--p-cinza-26);font-size:12px}.an5-it{border-top:1px solid var(--p-cinza-2);padding-top:6px;margin-top:6px}.an5-it:first-of-type{border-top:0;margin-top:0}.an5-txt{white-space:pre-wrap;margin:6px 0 0;max-height:420px;overflow:auto}.an5-aviso{color:var(--p-vermelho-24);font-size:12px;margin:4px 0 0}.an5 summary{cursor:pointer}
+.an5{margin-top:10px;border:1px solid var(--p-cinza-2);border-radius:8px;padding:10px 12px;background:var(--p-branco);color:var(--p-cinza-42);font:13px/1.45 "Inter",system-ui,sans-serif}.an5-cab{display:flex;justify-content:space-between;margin-bottom:6px}.an5-sub{color:var(--p-cinza-26);font-size:12px}.an5-it{border-top:1px solid var(--p-cinza-2);padding-top:6px;margin-top:6px}.an5-it:first-of-type{border-top:0;margin-top:0}.an5-txt{white-space:pre-wrap;margin:6px 0 0;max-height:420px;overflow:auto}.an5-aviso{color:var(--p-vermelho-24);font-size:12px;margin:4px 0 0}.an5 summary{cursor:pointer}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .an5{background:var(--p-azul-42);color:var(--p-cinza-2);border-color:var(--p-cinza-39)}:root:not([data-theme="light"]) .an5-sub{color:var(--p-cinza-10)}}
 :root[data-theme="dark"] .an5{background:var(--p-azul-42);color:var(--p-cinza-2);border-color:var(--p-cinza-39)}
-.rs5{--rs-rural:#4E7A3A;--rs-especial:#B4532A;--rs-comum:#3D6FA8;--rs-deficiencia:#7A4E9C;--rs-incapacidade:#A23B5A;--rs-outro:#7B7B7B;--rs-bd:#E3E1DA;--rs-mut:#6B6862;margin-top:10px;border:1px solid var(--rs-bd);border-radius:8px;padding:10px 12px;background:var(--p-branco);color:var(--p-cinza-42);font:13px/1.45 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.rs5{--rs-rural:#4E7A3A;--rs-especial:#B4532A;--rs-comum:#3D6FA8;--rs-deficiencia:#7A4E9C;--rs-incapacidade:#A23B5A;--rs-outro:#7B7B7B;--rs-bd:#E3E1DA;--rs-mut:#6B6862;margin-top:10px;border:1px solid var(--rs-bd);border-radius:8px;padding:10px 12px;background:var(--p-branco);color:var(--p-cinza-42);font:13px/1.45 "Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rs5{--rs-rural:#8DBA75;--rs-especial:#E08A62;--rs-comum:#7FA8DB;--rs-deficiencia:#B596D1;--rs-incapacidade:#D97B97;--rs-outro:#AAAAAA;--rs-bd:#38363C;--rs-mut:#A29E97;background:var(--p-azul-42);color:var(--p-cinza-2)}}
 :root[data-theme="dark"] .rs5{--rs-rural:#8DBA75;--rs-especial:#E08A62;--rs-comum:#7FA8DB;--rs-deficiencia:#B596D1;--rs-incapacidade:#D97B97;--rs-outro:#AAAAAA;--rs-bd:#38363C;--rs-mut:#A29E97;background:var(--p-azul-42);color:var(--p-cinza-2)}
 .rs5-cab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -7412,9 +7414,10 @@ html[data-tema="v10"] .ltc-v .ltc-r{border:0;background:var(--p-cinza-2)}
 .ma-dt[open] > summary::after{content:"▴"}
 .ma-dt[open] > summary{margin-bottom:6px}
 .ma-dt > summary:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px;border-radius:4px}
-.ma-px-r{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--cinza-claro,var(--p-cinza-26))}
+.ma-px-r{white-space:nowrap;flex:none;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--cinza-claro,var(--p-cinza-26))}
 .ma-px-n,.ma-px-t{color:var(--cinza,var(--p-cinza-34));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ma-dt b{font-weight:600;font-variant-numeric:tabular-nums}
+.ma-dt b.venc{color:var(--venc-tinta)}
 .app.celular .ma-dt > summary{min-height:44px;align-items:center}
 /* F836 · lista em faixa com a ficha aberta: nome e data, o resto volta pela alça. Não vale para as Configurações, que ficam com 380px */
 .lista-alca{display:none}
@@ -7456,7 +7459,7 @@ html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
 /* cor de marca do WhatsApp: valor exato, fora do agrupamento por proximidade */
 :root{--p-zap-fundo:#EFEAE2}
 :root{--z-pagina:1;--z-cabecalho:20;--z-painel:60;--z-flutuante:900;--z-janela:2000;
-  --sombra-painel:0 1px 2px rgba(18,18,18,.08);--sombra-janela:0 8px 24px rgba(18,18,18,.16)}
+  --sombra-painel:0 1px 3px rgba(28,40,64,.08);--sombra-janela:0 8px 24px rgba(28,40,64,.14)}
 /* F839 · paleta única: toda cor da folha de estilo vem daqui (famílias da mais clara à mais escura).
    Cor nova entra aqui com nome; o teste f839.js barra cor literal fora deste bloco e das variáveis de tema */
 :root{
@@ -7475,6 +7478,7 @@ html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:color-mix(in srgb,var(-
 html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400}
 </style>
 </head>
+.lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
 <body>
 
 <div class="login" id="tela-login">
@@ -7485,7 +7489,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.51</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.59</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -7937,9 +7941,38 @@ async function desfazerAgora(){
   esconderDesfazer();
   if(f) await f();
 }
+window.addEventListener("offline", ()=>aviso("Sem internet: nada será gravado até a conexão voltar"));
 
 // ── API (PostgREST + GoTrue por fetch, com paginação e refresh) ───────────
+// F852 · clientes.campos é gravado inteiro a partir da cópia em memória; duas pessoas na mesma ficha apagavam o dado uma
+// da outra. Antes de gravar, relê o campo no banco e leva só as chaves que ESTA tela mudou desde a última leitura.
+// shortcut: a mesma chave alterada pelas duas ao mesmo tempo ainda fica com a última gravação; resolver exige merge no banco.
+const camposBase = new Map();
+function mesclarCampos(base, saida, banco){
+  const fim = {...banco}, j = JSON.stringify;
+  for(const ch of new Set([...Object.keys(base), ...Object.keys(saida)]))
+    if(j(saida[ch])!==j(base[ch])){ if(ch in saida) fim[ch] = saida[ch]; else delete fim[ch]; }
+  return fim;
+}
+async function camposSemSobrescrita(caminho, opcoes){
+  const m = /^\/rest\/v1\/clientes\?id=eq\.([0-9a-f-]{36})(&|$)/.exec(caminho);
+  if(!m || opcoes.method!=="PATCH" || !camposBase.has(m[1])) return opcoes;
+  let corpo; try{ corpo = JSON.parse(opcoes.body); }catch(e){ return opcoes; }
+  if(!corpo || !corpo.campos || typeof corpo.campos!=="object") return opcoes;
+  const [at] = await api(`/rest/v1/clientes?id=eq.${m[1]}&select=id,campos`) || [];
+  if(!at || at.id!==m[1]) return opcoes;
+  const base = JSON.parse(camposBase.get(m[1])), fim = mesclarCampos(base, corpo.campos, at.campos||{}), j = JSON.stringify;
+  // a memória recebe o que veio do banco só nas chaves que esta tela não tocou (nem antes, nem durante a leitura)
+  const c = D && D.cliPorId && D.cliPorId.get(m[1]), mem = c && c.campos, nova = {...fim};
+  for(const ch of new Set([...Object.keys(base), ...Object.keys(fim)])){
+    if(j(corpo.campos[ch])!==j(base[ch])) continue;
+    if(!mem || j(mem[ch])!==j(base[ch])){ if(ch in base) nova[ch] = base[ch]; else delete nova[ch]; continue; }
+    if(ch in fim) mem[ch] = fim[ch]; else delete mem[ch];
+  }
+  return {...opcoes, body: JSON.stringify({...corpo, campos: fim}), _camposFim: [m[1], JSON.stringify(nova)]};
+}
 async function api(caminho, opcoes={}, tentativa=0){
+  if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
   if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)[?/]/.test(caminho)){
     aviso("Versão de leitura: anotar e alterar prazos não estão disponíveis."); throw new Error("versão de leitura"); }
@@ -7952,10 +7985,12 @@ async function api(caminho, opcoes={}, tentativa=0){
       "Content-Type": "application/json",
       ...(opcoes.headers||{}),
     },
-  });
+  }).catch(()=>{ throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
   if(r.status === 401 && sessao && tentativa === 0){
     const ok = await renovar();
     if(ok) return api(caminho, opcoes, 1);
+    // soluço de rede no refresh não é sessão vencida: não desloga
+    if(!renovarRecusou) throw new Error("Sem conexão para renovar a sessão. Tente de novo.");
     // já dentro do sistema: sessão vencida, recomeça. Ainda no login:
     // recarregar apagaria a mensagem e a tela voltaria ao início sem dizer nada
     if(eu) return sair();
@@ -7967,6 +8002,7 @@ async function api(caminho, opcoes={}, tentativa=0){
     e.status = r.status;
     throw e;
   }
+  if(opcoes._camposFim) camposBase.set(opcoes._camposFim[0], opcoes._camposFim[1]);
   const texto = await r.text();
   return texto ? JSON.parse(texto) : null;
 }
@@ -8030,17 +8066,24 @@ async function todas(tabela, filtro=""){  // paginação (Supabase limita a 1000
   }
 }
 
-async function renovar(){
-  try{
-    const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/auth/v1/token?grant_type=refresh_token", {
-      method:"POST", headers:{apikey:CONFIG.ANON_KEY,"Content-Type":"application/json"},
-      body: JSON.stringify({refresh_token: sessao.refresh_token}),
-    });
-    if(!r.ok) return false;
-    sessao = await r.json();
-    guardar("crm_sessao", JSON.stringify(sessao));
-    return true;
-  }catch{ return false; }
+let renovarRecusou = false;   // true só quando o banco recusou o refresh token (400/401); rede, 5xx e 429 não deslogam
+let renovando = null;         // vários 401 ao mesmo tempo dividem um único refresh (o token de refresh é de uso único)
+function renovar(){
+  if(renovando) return renovando;
+  renovando = (async()=>{
+    renovarRecusou = false;
+    try{
+      const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/auth/v1/token?grant_type=refresh_token", {
+        method:"POST", headers:{apikey:CONFIG.ANON_KEY,"Content-Type":"application/json"},
+        body: JSON.stringify({refresh_token: sessao.refresh_token}),
+      });
+      if(!r.ok){ renovarRecusou = r.status===400 || r.status===401; return false; }
+      sessao = await r.json();
+      guardar("crm_sessao", JSON.stringify(sessao));
+      return true;
+    }catch{ return false; }
+  })().finally(()=>{ renovando = null; });   // fora do corpo: se ele falhar antes do primeiro await, o finally interno rodaria antes da atribuição e a Promise ficaria presa
+  return renovando;
 }
 
 // ── login ─────────────────────────────────────────────────────────────────
@@ -8183,7 +8226,9 @@ async function iniciar(){
   _hashIni.c = null;
   if(!vigiaLigada){ vigiaLigada = true; setInterval(vigiarMudancas, VIGIA_MS);
     // como o To Do ao voltar para a frente: a aba que reaparece busca o que mudou na hora, sem esperar a volta do relógio
-    document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) vigiarMudancas(); });
+    document.addEventListener("visibilitychange", ()=>{ if(document.hidden) return; vigiarMudancas();
+      // sem rede o recarregarZap trocaria a lista pela mensagem de "banco sem tabelas"
+      if(visao==="whatsapp" && navigator.onLine && typeof recarregarZap==="function") recarregarZap(true).catch(()=>{}); });
     vigiarLembretes(); setInterval(vigiarLembretes, 30000);
     setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500); }   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
@@ -8993,6 +9038,7 @@ function montarD(r){
   clientes.forEach(c=>{ if(c.campos && Array.isArray(c.campos.atendimento))
     c.campos.atendimento = notasSemRepeticao(c.campos.atendimento); });   // F173
   D.cliPorId = new Map(clientes.map(c=>[c.id,c]));
+  camposBase.clear(); clientes.forEach(c=>camposBase.set(c.id, JSON.stringify(c.campos||{})));   // F852
   D.casoPorId = new Map(casos.map(c=>[c.id,c]));
   D.colPorId = new Map(colaboradores.map(c=>[c.id,c]));
   D.casosDoCliente = new Map();
@@ -9174,6 +9220,8 @@ function gcal(titulo, dataIso, horaIni, minutos, detalhes, local){
 // lista "efetiva" do caso: um mover pedido no app vale na hora,
 // mesmo antes de o To Do acompanhar (escrever_todo faz o mover físico)
 function listaDe(k){ return k.mover_para || k.origem_lista || "—"; }
+// F857 · movido no CRM e ainda na lista antiga do To Do (a sincronização limpa o mover_para quando o To Do alcança)
+const movidoNoCrm = k => !!k.mover_para && k.mover_para!==k.origem_lista;
 // F615 · a matéria é do CASO (casos.area): fora da previdenciária o caso é genérico, só anotações,
 // sem DER, NB, espécie, CRPS, Meu INSS, Resumo do Caso, prazos do INSS nem trilha (decisão do Paulo, 15.11.2026)
 const AREAS = {previdenciaria:"Previdenciária", civil:"Cível", trabalhista:"Trabalhista", familia:"Família", criminal:"Criminal", tributaria:"Tributária"};
@@ -9202,6 +9250,7 @@ function casosDaFase(f){
   // a agenda geral por data fica na visão Planejado.
   if(f==="prazo") return ativos().filter(k=>listaDe(k)==="🗓 Tarefas com Prazo");
   if(f==="marcos") return ativos().filter(listaMarcos);   // F660
+  if(f==="movidos") return ativos().filter(movidoNoCrm);   // F857 · divergência com o To Do
   return ativos().filter(k=>k.fase===f);
 }
 // mover caso de lista, como o "Mover" do botão direito no To Do
@@ -9210,6 +9259,7 @@ const LISTAS_MOVER=[
   ["🖥 Conselho de Recursos","conselho"], ["👪 Judicial","judicial"],
   ["💡 Petições Iniciais","peticao_inicial"],
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
+  ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
 function fecharMenuMover(){ const m=document.getElementById("menu-mover"); if(m) m.remove(); }
 function menuMover(ev, cliId, linha){
@@ -9368,10 +9418,12 @@ async function gravarEtapa(casoId, etapa){
 // a etapa que a própria providência declara, sem mover o caso de lista
 async function marcarEtapa(casoId, etapa){
   const k = D.casoPorId.get(casoId); if(!k || !etapa || k.etapa===etapa) return false;
+  const etapaAntes = k.etapa;
   k.etapa = etapa;
   const trM = trilhaSegueEtapa(k, etapa);   // F183
-  try{ await patchCaso(casoId, {etapa}); }catch(e){ return false; }
-  if(trM) try{ await patchCaso(casoId, {trilha:trM}); k.trilha = trM; }catch(e){}
+  // etapa e trilha na mesma gravação (como o gravarEtapa): ou as duas, ou nenhuma
+  try{ await patchCaso(casoId, {etapa, ...(trM?{trilha:trM}:{})}); if(trM) k.trilha = trM; }
+  catch(e){ k.etapa = etapaAntes; aviso("Não foi possível gravar a etapa do caso: "+msgErro(e)); return false; }
   return true;
 }
 async function andarEtapa(casoId, lista, motivo, etapa){
@@ -9385,10 +9437,9 @@ async function andarEtapa(casoId, lista, motivo, etapa){
   // F119 · etapa da fase antiga não faz sentido na nova
   const nova = etapa || null;
   k.fase = fase; k.mover_para = lista; k.etapa = nova;
-  try{ await patchCaso(casoId, {fase, mover_para:lista, etapa:nova}); }
+  const trA = trilhaSegueEtapa(k, nova);   // F183 · na mesma gravação: ou tudo, ou nada
+  try{ await patchCaso(casoId, {fase, mover_para:lista, etapa:nova, ...(trA?{trilha:trA}:{})}); if(trA) k.trilha = trA; }
   catch(e){ Object.assign(k, antes); return false; }
-  const trA = trilhaSegueEtapa(k, nova);   // F183
-  if(trA) try{ await patchCaso(casoId, {trilha:trA}); k.trilha = trA; }catch(e){}
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
   avisoDesfazer(`Caso movido para ${lista}${k.etapa?`, ${k.etapa}`:""} · ${motivo}`, async ()=>{
     Object.assign(k, antes);
@@ -9663,7 +9714,7 @@ async function aceitarEtapaProposta(casoId){
   const p = propostaDeEtapa(k, andsDoCaso(k));
   if(!p) return aviso("A etapa já está de acordo com os fatos oficiais");
   const antes = {etapa:k.etapa||null, trilha:k.trilha||null, resultado:k.resultado||null, decisao_em:k.decisao_em||null};
-  let volta = null;
+  let volta = null, falha = "";
   if(p.mover){
     const lista = (LISTAS_MOVER.find(([,f])=>f===p.mover)||[])[0];
     if(!lista || !await andarEtapa(casoId, lista, porDaProposta(p), p.etapa))
@@ -9677,7 +9728,8 @@ async function aceitarEtapaProposta(casoId){
       const c = {};
       if(p.resultado && (!k.resultado || (k.decisao_em||"") < p.data)) c.resultado = p.resultado;
       if(!k.decisao_em || k.decisao_em < p.data) c.decisao_em = p.data;
-      if(Object.keys(c).length) try{ await patchCaso(k.id, c); Object.assign(k, c); }catch(e){}
+      if(Object.keys(c).length) try{ await patchCaso(k.id, c); Object.assign(k, c); }
+        catch(e){ falha = ". Não foi possível gravar o resultado e a data da decisão: "+msgErro(e); }
     }
   }
   let andId = null;
@@ -9689,7 +9741,7 @@ async function aceitarEtapaProposta(casoId){
   }catch(e){}
   const repinta = () => { montarSidebar(); render(); if(clienteAberto) (p.mover ? abrirFicha(clienteAberto) : repintarFicha()); };
   repinta();
-  avisoDesfazer(`Etapa: ${rotuloProposta(p)} ✔ — registrado no caso`, async () => {
+  avisoDesfazer(`Etapa: ${rotuloProposta(p)} ✔ — registrado no caso${falha}`, async () => {
     if(volta) await volta();
     else { Object.assign(k, antes); await patchCaso(k.id, antes).catch(()=>{}); }
     if(andId){ await api(`/rest/v1/andamentos?id=eq.${andId}`,{method:"DELETE"}).catch(()=>{});
@@ -9822,7 +9874,7 @@ function etapaAgora(k){
 function quantosVencidos(){
   const hj = hoje();
   // F236 · da pessoa, não do escritório; 11.92 · DAD-06: com o Meu Dia sem o que vence, o menu também não conta as vencidas
-  if(temaV10()) return mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data<hj).length : 0;
+  if(temaV10()) return mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data<hj && contaNoDia(i, hj)).length : 0;
   const tfVenc = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em<hj);
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hj) || tfVenc(k)).length;
   const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj).length
@@ -10014,6 +10066,10 @@ function montarSidebar(){
   + (m=>`<div class="lista-item" role="button" tabindex="0" data-v="checagem" aria-label="Checagem manual">${
       rotu("🔎 Checagem manual")}${m?`<span class="cont">${m}</span>`:""}</div>`)(
       ativos().filter(k=>k.acompanhamento==="manual").length);
+  // F857 · relatório de divergência: só aparece quando há caso movido no CRM que o To Do ainda não acompanhou
+  { const nm = casosDaFase("movidos").length;
+    if(nm) document.getElementById("grupo-fases").innerHTML += `<div class="lista-item" role="button" tabindex="0" data-v="fase:movidos" aria-label="Movidos no CRM">${
+      rotu("🔀 Movidos no CRM")}<span class="cont">${nm}</span></div>`; }
   document.getElementById("grupo-visoes").innerHTML = [
     // ⚖️ F48 — o coração do escritório: o número é o que exige ação, clientes
     // cuja análise mais recente diz que o direito JÁ chegou
@@ -11976,12 +12032,12 @@ async function juntarAoCaso(protocolo){
 function cartaoCliente(cli, casosMostrar){
   const ks = casosMostrar || (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
   const resp = [...new Set(ks.flatMap(k=>D.atrDoCaso.get(k.id)||[]))].map(id=>D.colPorId.get(id)).filter(Boolean);
-  const prazoMin = ks.map(k=>k.prazo).filter(Boolean).sort()[0];
+  const prazoMin = ks.filter(k=>!PZ_SO_TODO || prazoDoTodo(k)).map(k=>k.prazo).filter(Boolean).sort()[0];   // F857 · na transição só o "Concluir em" do To Do
   // o lembrete mais próximo pode vir do prazo do caso ou de uma TAREFA de
   // comentário — e quem tem esse lembrete na mão aparece ao lado da data
   const tAb = ks.flatMap(k=>D.tarefasPorCaso.get(k.id)||[]);
   let dataProx = prazoMin || null, quemProx = [];
-  if(tAb.length){
+  if(tAb.length && !PZ_SO_TODO){   // F857 · na transição a data da linha é só a do To Do (casos.prazo)
     const dmin = tAb.map(t=>t.lembrar_em).sort()[0];
     if(!dataProx || dmin <= dataProx){
       dataProx = dmin;
@@ -12032,7 +12088,10 @@ function cartaoCliente(cli, casosMostrar){
         ${dica?`title="${esc(dica)}"`:""}>${esc(dataRelativa(dataProx))}</span>`:"",
     evFut?`<span class="dt ev" title="${esc(evFut.tipo)}${evFut.local?" — "+esc(evFut.local):""}">${
       esc(evFut.tipo.split(" ")[0])} ${(d=>d.slice(0,4)===hoje().slice(0,4)?fmt(d).slice(0,5):fmt(d))(dataSP(evFut.data_hora))} ${horaSP(evFut.data_hora)}</span>`:"",
-    orig, exig, dcb,
+    orig,
+    // F857 · movido no CRM e ainda não no To Do: o selo lembra de igualar o To Do à mão até 31/12
+    ks.some(movidoNoCrm)?`<span class="chip" title="Movido no CRM; o To Do ainda está na lista antiga">Movido</span>`:"",
+    exig, dcb,
     // cliente em atendimento (cadastro sem caso): a linha diz o que ele está
     // buscando, senão o cartão apareceria mudo na lista 🙋 Escritório
     (()=>{ if(ks.length) return "";
@@ -12058,7 +12117,7 @@ function cartaoCliente(cli, casosMostrar){
     // F236 · a linha diz o próximo passo com a data: o item mais cedo da agenda destes casos (prazo,
     // tarefa, prazo do tribunal, recurso, exigência, perícia), e não só o prazo fatal
     const prox = ks.map(k=>agendaPorCaso().get(k.id)).filter(Boolean).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0)[0];
-    if(prox && (!dataProx || prox.data<=dataProx)){ dataProx = prox.data; quemProx = prox.quem||[]; }
+    if(prox && !PZ_SO_TODO && (!dataProx || prox.data<=dataProx)){ dataProx = prox.data; quemProx = prox.quem||[]; }
     const pDia = prox && prox.data===dataProx ? prox : null;
     const kP = (pDia && pDia.k) || kData;
     const esp = kP ? [kP.especie, String(visao).startsWith("fase:") ? "" : NOME_FASE[kP.fase]].filter(Boolean).join(" · ") : "";
@@ -12071,12 +12130,12 @@ function cartaoCliente(cli, casosMostrar){
     const card = cardsApos().find(l=>l.cliente_id===cli.id && cardVivo(l)), dDir = card && dataDireitoDoCard(card);
     // F236 · o prazo do tribunal mais próximo e a fila do TRF3 (com a data da consulta) ficam à vista mesmo
     // quando o próximo passo é outro
-    const pTrib = ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))
+    const pTrib = PZ_SO_TODO ? null : ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))   // F857 · na transição, sem o aviso do PJe
       .filter(x=>x.d && x.d!==x.k.prazo).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)[0];
     const fila = ks.map(k=>k.fase==="judicial" && k.trf3 && k.trf3.ordem ? k.trf3 : null).filter(Boolean)[0];
     const selos = [
       pDia ? (pDia.fatal ? `<span class="ag-fatal">Prazo fatal</span>` : pDia.selo && !pDia.ev ? `<span class="${pDia.prazo?"ag-prazo":"ag-tipo"}">${esc(pDia.selo)}</span>` : "")
-        : prazoMin && dataProx===prazoMin ? `<span class="ag-fatal">Prazo fatal</span>` : "",
+        : prazoMin && dataProx===prazoMin && !PZ_SO_TODO ? `<span class="ag-fatal">Prazo fatal</span>` : "",
       evFut && !(pDia && pDia.ev && pDia.ev.id===evFut.id) ? `<span class="ag-tipo" title="${esc(evFut.tipo)}${evFut.local?" — "+esc(evFut.local):""}">${esc(evFut.tipo.split(" ")[0])} ${fmtBarra(dataSP(evFut.data_hora)).slice(0,5)} ${horaSP(evFut.data_hora)}</span>` : "",
       pTrib && !(pDia && pDia.prazo && pDia.data===pTrib.d) ? `<span class="ag-prazo" title="prazo do tribunal">Prazo ${esc(pTrib.s)} ${pTrib.d.slice(8,10)}/${pTrib.d.slice(5,7)}</span>` : "",
       (s=>s ? `<span class="ag-tipo ag-susp" title="${esc(tituloSusp(s))}">⏸ ${esc(rotSusp(s))}</span>` : "")(ks.map(suspensaoDe).find(Boolean)),   // F417
@@ -12366,7 +12425,7 @@ function painelExt(x, qual, txt){
 function repintaExt(k){ _ext = null; montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); }
 async function notaNoCaso(k, texto){
   const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto})});
+    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F862 · vai ao corpo da tarefa do To Do
   if(!and) throw new Error("sem resposta");
   api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -12580,7 +12639,9 @@ function dbAndamento(k, ands, fase, par){
     const rot = pg.filter(x=>movDeRotina(x) && dataDoDb(x)>=desde).length;
     it = {cls:"jud", nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
-      href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html, bts:f=>dbBotoes(k, "cnj", dig, sis, f)};
+      href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
+      // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
+      bts:f=>dbBotoes(k, "cnj", dig, sis, (href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
@@ -12629,7 +12690,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini" data-pc="pasta" title="Abrir a pasta do cliente no Windows Explorer">Pasta</button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -12676,6 +12737,7 @@ async function pcliAcao(p, b, cli){
     if(!box.isConnected) return;
     box.classList.add("pcl-tl"); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
     return; }
+  if(a==="pasta") return abrirExplorer(cli.id);   // F862 · proposta 4
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   if(a==="senha"){ const cr = await senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha"); if(!cr) return aviso("Sem senha do Meu INSS na ficha");
     if(s.dataset.vis){ return copiar(cr.valor, "Senha copiada 📋"); } s.textContent = cr.valor; s.dataset.vis = 1; b.title = "Copiar a senha"; return; }
@@ -13065,7 +13127,7 @@ function renderBase(){
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante);
     subt="As anotações marcadas ⭐/⚡, os processos importantes e, no topo, o que os portais trouxeram e ninguém leu ainda."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
-    titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f); casosSel=casosDaFase(f);
+    titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
     // sem data no fim — é o controle apertado que a lista existe para dar
     if(f==="prazo") casosSel.sort((a,b)=>String(a.prazo||"9999").localeCompare(String(b.prazo||"9999"))); }
@@ -15556,7 +15618,7 @@ function secaoDocsNovos(){
         return `<div class="nov-txt"><b>${esc(k.beneficio||"sem caso")}</b> · ${docs.length} documento${docs.length>1?"s":""}: ${
           esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${String(d.nome||"").slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
       + `</div></div>`; }).join("");
-  return `<details class="docs-novos"><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
+  return `<details class="docs-novos" open><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
 }
 function renderNovidades(){
   tituloLista("📣 Novidades");
@@ -15751,6 +15813,11 @@ function resumoAgenda(txt, quem){
 // das funções do caso; aqui só se decide a quem cada item cobra. `donos` nulo = de todos.
 // A conta é feita uma vez por passada (a barra pede três números e a tela, a lista): cada pessoa é um filtro.
 let _agBase = null;
+// F858 · prazo único (decisão do Paulo, 28.11.2026): no Meu Dia, vencido é só o que vence no To Do
+// (o "Concluir em" do caso, a tarefa e o card); os alertas do CRM ficam nas listas próprias
+const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
+const vencidaDoTodo = i => !!(i.t || i.l || (i.k && !i.tc && i.data===i.k.prazo && (!i.selo || SELOS_TODO.includes(i.selo))));
+const contaNoDia = (i, hj) => i.data>=hj || !PZ_SO_TODO || vencidaDoTodo(i);
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
   return col ? _agBase.filter(i=>!i.donos || i.donos.includes(col)) : _agBase.slice();
@@ -15776,7 +15843,7 @@ function itensAgendaTodos(){
     // do caso ("também no To Do"); antes o recurso especial da Luzia aparecia duas vezes no dia 27
     const rec = recorrerAte(k);
     const igual = !k.prazo ? "" : rec===k.prazo ? "rec" : k.exigencia_prazo===k.prazo ? "exig"
-      : (k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
+      : (PZ_SO_TODO ? [] : k.prazos_tribunal||[]).some(p=>p.fim===k.prazo && dataDoPrazo(p) && !respostaAoPrazo(k, p)) ? "trib" : "";
     const volta = k.prazo && ((k.ronda||{}).despacho||{}).prazo===k.prazo;   // F291 · a volta à fila não é prazo fatal
     // o prazo fatal anotado com tarefa já entra pela tarefa (acima): o casos.prazo do mesmo dia não repete o item a quem a tem
     const comTf = k.prazo && !volta ? (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo).map(t=>t.colaborador_id) : [];
@@ -15802,7 +15869,7 @@ function itensAgendaTodos(){
       else if(d>=d30 && !provaForaDaFicha(e, k)) por({data:proxDiaUtil(somaDias(d,1)), k, cli, evPassado:e, selo:"Confirmar",
         resumo:`${/per[ií]cia|avalia/i.test(e.tipo||"") ? "confirmar se compareceu à" : "registrar como foi"} ${(e.tipo||"agendamento").toLowerCase()} de ${fmt(d).slice(0,5)}`}, donos);
     }
-    for(const p of (k.prazos_tribunal||[])){
+    for(const p of (PZ_SO_TODO ? [] : k.prazos_tribunal||[])){   // F857 · na transição, sem os avisos do PJe (Paulo, 28.11.2026)
       // F236 · o prazo respondido (a peça protocolada anotada depois da ciência) não cobra mais; o do mesmo dia do "Concluir
       // em" do To Do é o item do prazo fatal (acima, um item só)
       const d = dataDoPrazo(p); if(!d || respostaAoPrazo(k, p) || (p.fim && p.fim===k.prazo && igual!=="trib")) continue;
@@ -16016,6 +16083,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
+  if(!planej) itens = itens.filter(i=>contaNoDia(i, hj));
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(itensAgenda(null));
   if(planej){   // F378 · os filtros da natureza; o número de cada um conta antes do filtro
@@ -16077,12 +16145,15 @@ function renderAgendaV10(qual){
   const agrL = planej ? opcLista("agrupar") : "data";
   const meuDia = !planej && (!col || col===eu.id);   // F436 · período, conta do dia e sugeridas: só no Meu Dia da própria pessoa
   const ats = meuDia ? atendimentosHoje(eu.id) : [];
+  _semMovLote = {};
   const secao = ([tit,f,tom])=>{
     const g = itens.filter(i=>f(i.data)), at = tom==="hoje" ? ats : []; if(!g.length && !at.length) return "";
     const lim = limAg[tit]||50;
     const nReag = tom==="venc" ? g.filter(reagendavel).length : 0;   // F442 · Reagendar os vencidos (ideia do Todoist)
     if(tom==="venc") _reagVenc = g;
-    return `<section class="pl-grupo"${tom?` data-tom="${tom}"`:""}><h3 class="secao">${tit} <span class="pl-n">${g.length+at.length}</span>${nReag ? `<button type="button" class="reag-bt" onclick="reagendarVencidas()" title="Levar de uma vez a outra data os ${nReag} retornos, voltas à fila e lembretes vencidos (prazo fatal e perícia ficam)"><span aria-hidden="true">Reagendar</span><span class="sr-only">Reagendar os ${nReag} vencidos que não são prazo fatal</span></button>` : ""}</h3>`
+    const nSem = tom==="venc" || tom==="hoje" ? casosSemMov(g).length : 0;   // F862 · Sem novidade em lote
+    if(nSem) _semMovLote[tom] = casosSemMov(g);
+    return `<section class="pl-grupo"${tom?` data-tom="${tom}"`:""}><h3 class="secao">${tit} <span class="pl-n">${g.length+at.length}</span>${nSem ? `<button type="button" class="reag-bt" onclick="semNovidadeLote('${tom}')" title="Nenhum portal trouxe movimento em ${nSem} ${nSem===1?"caso":"casos"}: anotar a conferência e a nova data de uma vez">Sem novidade (${nSem})</button>` : ""}${nReag ? `<button type="button" class="reag-bt" onclick="reagendarVencidas()" title="Levar de uma vez a outra data os ${nReag} retornos, voltas à fila e lembretes vencidos (prazo fatal e perícia ficam)"><span aria-hidden="true">Reagendar</span><span class="sr-only">Reagendar os ${nReag} vencidos que não são prazo fatal</span></button>` : ""}</h3>`
       + (tom==="hoje" ? hojePorPeriodo(g.slice(0,lim), at, planej) : planej ? g.slice(0,lim).map(linhaAgenda).join("") : porClienteDia(g.slice(0,lim)))
       + (g.length>lim?`<button class="btn-rap mais-plan" data-mais="${esc(tit)}">Mostrar mais ${Math.min(200,g.length-lim)} de ${g.length-lim}</button>`:"")
       + `</section>`;
@@ -16139,7 +16210,7 @@ function renderAgendaV10(qual){
 // O cabeçalho das Vencidas do Meu Dia e do Planejado leva de uma vez a outra data o que é só data de voltar: a tarefa
 // de lembrete ou compromisso da anotação, a volta à fila, o retorno do To Do e a tarefa pessoal. Prazo fatal, prazo do
 // tribunal, recurso, exigência, perícia a confirmar, honorário e qualidade ficam: pedem registro, e não data nova.
-let _reagVenc = [];
+let _reagVenc = [], _semMovLote = {};   // F862 · os casos sem movimento de cada seção (Sem novidade em lote)
 function reagendavel(i){
   if(i.fatal || i.prazo || i.ev || i.evPassado || i.pg) return false;
   if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em;
@@ -16555,7 +16626,7 @@ function avisoDas8(agora = agoraSP()){
   const hj = hoje();
   if(!ehDiaUtil(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj).length;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false);
@@ -17865,7 +17936,7 @@ function pintarTabela(){
 // F556 · Perícias (Visões), como o protótipo aprovado em 12.11.2026 (/mnt/project-files/pericias/prototipo-tela-pericias.html):
 // lista à esquerda, prévia da mensagem e Notificações à direita. O aviso ao cliente só sai depois do Ligar desta perícia,
 // que aprova a data registrada; os envios, as repetições e os lembretes moram no banco (pericia_avisos_vez), às 08:30 e às 16:00
-const PER_CSS = ".per5{ --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#F8FAF7; --ink:#18211C; --muted:#56635C; --faint:#65716A; --line:#DCE2DD; --line-2:#C9D1CB; --esc:#1E7A4C; --esc-ink:#FFFFFF; --esc-soft:#E2F1E7; --esc-txt:#165C39; --paulo:#2459B8; --paulo-soft:#E5EDFA; --paulo-txt:#1D4A99; --amanda:#E3B21A; --amanda-soft:#FBF1CC; --amanda-txt:#7A5900; --inss:#2459B8; --inss-soft:#E5EDFA; --inss-txt:#1D4A99; --jud:#6A3E9F; --jud-soft:#EFE8F8; --jud-txt:#57307F; --warn:#B4530A; --warn-soft:#FCEBDC; --warn-txt:#8F4108; --bad:#B42318; --bad-soft:#FBE7E5; --bad-txt:#93190F; --wa-bg:#EFE7DC; --wa-out:#D9FDD3; --wa-ink:#111B21; --wa-meta:#667781; --focus:#1E7A4C; --shadow:0 1px 2px rgba(24,33,28,.06),0 4px 16px rgba(24,33,28,.06); --ease:cubic-bezier(.23,1,.32,1); --r:10px; }\n.per5{container:per5/inline-size;background:var(--bg);color:var(--ink);font-family:\"IBM Plex Sans\",system-ui,sans-serif;font-size:14px;line-height:1.45;padding:18px 20px 32px;display:flex;flex-direction:column;gap:14px;min-height:100%}\n.per5 button,.per5 input{font:inherit;color:inherit}.per5 button{cursor:pointer;touch-action:manipulation}\n.per5 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}\n.per5 .num{font-variant-numeric:tabular-nums}\n.per5 .num{font-size:inherit;font-weight:inherit;color:inherit}\n.per5 .mono{font-family:\"IBM Plex Mono\",ui-monospace,Menlo,monospace;font-size:12px;white-space:nowrap}\n.per5 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}\n.per5 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px}\n.per5 .top h1{margin:0;font:600 28px/1.1 \"Zilla Slab\",Georgia,serif;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}\n.per5 .top h1 .cnt{font:500 14px/1 \"IBM Plex Sans\",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}\n.per5 .agora{font-size:12px;color:var(--muted)}\n.per5 .agora b{color:var(--ink);font-weight:500}\n.per5 .filtros{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}\n.per5 .chips{display:flex;flex-wrap:wrap;gap:6px}\n.per5 .chip-f{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;color:var(--muted);min-height:32px;display:inline-flex;gap:6px;align-items:center;transition:transform .12s var(--ease),background .15s}\n.per5 .chip-f .num{color:var(--faint);font-size:12px}\n.per5 .chip-f[aria-pressed=\"true\"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}\n.per5 .chip-f[aria-pressed=\"true\"] .num{color:var(--bg);opacity:.75}\n.per5 .chip-f:active{transform:scale(.97)}\n.per5 .grade{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}\n.per5 .lista{display:flex;flex-direction:column;gap:8px;min-width:0}\n.per5 .linha{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:6px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}\n.per5 .linha[aria-current=\"true\"]{border-color:var(--esc);box-shadow:0 0 0 1px var(--esc)}\n@media (hover:hover) and (pointer:fine){.per5 .linha:hover{border-color:var(--line-2)}}\n.per5 .quando{display:flex;flex-direction:column;gap:1px}\n.per5 .quando .dia{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.1}\n.per5 .quando .sem{font-size:12px;color:var(--muted)}\n.per5 .quando .sem b{color:var(--ink);font-weight:600;font-size:14px}\n.per5 .quando .falta{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}\n.per5 .quando .falta.perto{color:var(--bad-txt);font-weight:500}\n.per5 .meio{min-width:0;display:flex;flex-direction:column;gap:4px}\n.per5 .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}\n.per5 .cli{font-weight:600;font-size:15px}\n.per5 .tipo{font-size:12px;color:var(--muted)}\n.per5 .l2{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--muted);min-width:0}\n.per5 .l2 span{min-width:0}\n.per5 .ori{display:inline-flex;align-items:center;gap:6px}\n.per5 .fase{font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;letter-spacing:.02em}\n.per5 .fase.inss{background:var(--inss-soft);color:var(--inss-txt)}\n.per5 .fase.jud{background:var(--jud-soft);color:var(--jud-txt)}\n.per5 .estado{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid transparent;max-width:100%}\n.per5 .estado::before{content:\"\";width:6px;height:6px;border-radius:2px;background:currentColor;flex:none}\n.per5 .e-aguardando{background:var(--surface-2);border-color:var(--line-2);color:var(--muted)}\n.per5 .e-ligado,.per5 .e-agendado{background:var(--esc-soft);color:var(--esc-txt)}\n.per5 .e-resposta,.per5 .e-telefone{background:var(--paulo-soft);color:var(--paulo-txt)}\n.per5 .e-mudou{background:var(--warn-soft);color:var(--warn-txt)}\n.per5 .e-equipe{background:var(--bad-soft);color:var(--bad-txt)}\n.per5 .l3{font-size:12px;color:var(--muted)}\n.per5 .l3 b{color:var(--ink);font-weight:500}\n.per5 .ctrl{display:flex;flex-direction:column;align-items:flex-end;gap:8px}\n.per5 .adv{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;padding:2px;gap:2px;background:var(--surface)}\n.per5 .adv button{border:0;background:transparent;border-radius:6px;padding:4px 8px 4px 4px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--muted);min-height:28px;transition:background .15s,transform .12s var(--ease)}\n.per5 .adv button:active{transform:scale(.97)}\n.per5 .ini{width:20px;height:20px;border-radius:4px;display:inline-grid;place-items:center;font-size:12px;font-weight:600;flex:none}\n.per5 .ini.p{background:var(--paulo);color:#fff}\n.per5 .ini.a{background:var(--amanda);color:#3D2D00}\n.per5 .adv button[aria-pressed=\"true\"].p{background:var(--paulo-soft);color:var(--paulo-txt)}\n.per5 .adv button[aria-pressed=\"true\"].a{background:var(--amanda-soft);color:var(--amanda-txt)}\n.per5 .adv button[aria-pressed=\"false\"] .ini{opacity:.55}\n.per5 .sw{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:2px 0;font-size:12px;font-weight:600;color:var(--muted);min-height:28px}\n.per5 .sw .trk{width:36px;height:20px;border-radius:999px;background:var(--faint);position:relative;transition:background .18s var(--ease);flex:none}\n.per5 .sw .trk::after{content:\"\";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s var(--ease)}\n.per5 .sw[aria-checked=\"true\"]{color:var(--esc-txt)}\n.per5 .sw[aria-checked=\"true\"] .trk{background:var(--esc)}\n.per5 .sw[aria-checked=\"true\"] .trk::after{transform:translateX(16px)}\n.per5 .sw:active .trk::after{width:19px}\n.per5 .btn{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500;min-height:32px;transition:transform .12s var(--ease),background .15s}\n.per5 .btn:active{transform:scale(.97)}\n.per5 .btn.pri{background:var(--esc);border-color:var(--esc);color:var(--esc-ink);font-weight:600}\n.per5 .btn.pequeno{padding:3px 10px;min-height:28px;font-size:12px}\n@media (hover:hover) and (pointer:fine){.per5 .btn:hover{background:var(--surface-2)}.per5 .btn.pri:hover{filter:brightness(1.06);background:var(--esc)}}\n.per5 .vazio{padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line-2);border-radius:var(--r)}\n.per5 .lado{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;min-width:0}\n.per5 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}\n.per5 .card-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}\n.per5 .card-cab h2{margin:0;font-size:14px;font-weight:600}\n.per5 .card-cab .sub{font-size:12px;color:var(--muted)}\n.per5 .voltar{display:none}\n.per5 .prev-corpo{padding:12px 14px;display:flex;flex-direction:column;gap:12px}\n.per5 .wa{background:var(--wa-bg);border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;gap:6px}\n.per5 .wa-quem{font-size:12px;color:var(--wa-meta);text-align:center}\n.per5 .bolha{align-self:flex-end;max-width:94%;background:var(--wa-out);color:var(--wa-ink);border-radius:8px 8px 2px 8px;padding:7px 9px 4px;font-size:13px;line-height:1.42;box-shadow:0 1px .5px rgba(0,0,0,.13)}\n.per5 .bolha p{margin:0 0 6px}\n.per5 .bolha .assin{font-weight:600}\n.per5 .bolha .pe{font-size:12px;color:var(--wa-meta);text-align:right;font-variant-numeric:tabular-nums}\n.per5 .horas{display:inline;font-weight:600}\n.per5 .fatos{background:none;border:0;border-radius:0;padding:0;box-shadow:none;overflow:visible;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:12px;margin:0}\n.per5 .fatos dt{color:var(--muted)}\n.per5 .fatos dd{margin:0;font-variant-numeric:tabular-nums}\n.per5 .aviso{font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}\n.per5 .aviso.forte{background:var(--warn-soft);border-color:transparent;color:var(--warn-txt)}\n.per5 .acoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}\n.per5 .fluxo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}\n.per5 .fluxo li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;font-size:12px;padding:3px 0;position:relative}\n.per5 .fluxo li::before{content:\"\";width:10px;height:10px;border-radius:3px;margin-top:3px;border:2px solid var(--line-2);background:var(--surface);grid-row:1}\n.per5 .fluxo li:not(:last-child)::after{content:\"\";position:absolute;left:6px;top:17px;bottom:-4px;width:2px;background:var(--line)}\n.per5 .fluxo li.feito::before{background:var(--esc);border-color:var(--esc)}\n.per5 .fluxo li.feito:not(:last-child)::after{background:var(--esc)}\n.per5 .fluxo li.agora::before{border-color:var(--esc);background:var(--esc-soft)}\n.per5 .fluxo li.agora .t{font-weight:600}\n.per5 .fluxo li.pulado .t{color:var(--faint);text-decoration:line-through}\n.per5 .fluxo .t{color:var(--ink)}\n.per5 .fluxo .d{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}\n.per5 .fluxo li.fut .t{color:var(--muted)}\n.per5 .tit-sec{margin:0;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}\n.per5 details.notif summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px}\n.per5 details.notif summary::-webkit-details-marker{display:none}\n.per5 details.notif summary h2{margin:0;font-size:14px;font-weight:600}\n.per5 details.notif summary .seta{transition:transform .18s var(--ease);color:var(--muted)}\n.per5 details.notif[open] summary{border-bottom:1px solid var(--line)}\n.per5 details.notif[open] summary .seta{transform:rotate(180deg)}\n.per5 .notif-corpo{padding:10px 14px 14px;display:flex;flex-direction:column;gap:12px}\n.per5 .janelas{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}\n.per5 .hora{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px}\n.per5 .lemb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}\n.per5 .lemb:first-of-type{border-top:0}\n.per5 .lemb .nome{font-weight:500;font-size:13px}\n.per5 .lemb .quando2{grid-column:1;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}\n.per5 .lemb .sw{grid-row:1/span 2;grid-column:2}\n.per5 .outra{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}\n.per5 .outra input{width:56px;font-size:16px;padding:2px 6px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);font-variant-numeric:tabular-nums}\n.per5 .regra{font-size:12px;color:var(--muted);margin:0}\n.per5 .ja-at{font-size:12px;color:var(--ink,inherit);background:#fff7e0;border:1px solid #e8c766;border-radius:8px;padding:6px 10px;margin-top:6px}\n.per5 .per-local{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink)}\n.per5 .per-local .sub{font-weight:400;color:var(--muted)}\n.per5 .per-local input{font-size:16px;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);width:100%;box-sizing:border-box}\n.per5 .bolha:has(#per-txt){align-self:stretch;max-width:100%}.per5 #per-txt{display:block;width:100%;min-height:14em;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.42;background:transparent;border:0;resize:vertical;color:inherit;padding:0;field-sizing:content;overflow:hidden}\n.per5 .so-lemb{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}\n@container per5 (max-width:720px){.per5 .card-cab{flex-wrap:wrap}.per5 .adv-cel{display:block;margin-top:4px}.per5 .top h1{font-size:24px}.per5 .filtros{gap:8px}.per5 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.per5 .chips::-webkit-scrollbar{display:none}.per5 .chip-f{flex:none;min-height:36px}.per5 .grade{grid-template-columns:minmax(0,1fr)}.per5 .linha{grid-template-columns:minmax(0,1fr) auto;padding:12px}.per5 .quando{grid-column:1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.per5 .quando .dia{font-size:17px}.per5 .meio{grid-column:1/-1}.per5 .ctrl{grid-column:2;grid-row:1;align-items:flex-end}.per5 .ctrl .adv{display:none}.per5 .lado{position:static}.per5 .card.prev{position:fixed;inset:0;z-index:30;border-radius:0;border:0;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .28s var(--ease),visibility 0s .28s;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:contain}.per5 .card.prev.aberta{transform:none;visibility:visible;transition:transform .28s var(--ease)}.per5 .voltar{display:inline-flex}.per5 .sw,.per5 .adv button{min-height:44px}.per5 .btn{min-height:44px}}\n.per5 .per-confira{font-size:12px;font-weight:600;color:var(--bad-txt);background:var(--bad-soft);border-radius:8px;padding:6px 10px;margin-top:4px}\n.per5 .adv-cel{display:none}@container per5 (max-width:720px){.per5 .adv-cel{display:block;margin-top:4px}}\n@media (prefers-reduced-motion:reduce){.per5 *{transition-duration:.01ms!important}}";
+const PER_CSS = ".per5{ --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#F8FAF7; --ink:#18211C; --muted:#56635C; --faint:#65716A; --line:#DCE2DD; --line-2:#C9D1CB; --esc:#1E7A4C; --esc-ink:#FFFFFF; --esc-soft:#E2F1E7; --esc-txt:#165C39; --paulo:#2459B8; --paulo-soft:#E5EDFA; --paulo-txt:#1D4A99; --amanda:#E3B21A; --amanda-soft:#FBF1CC; --amanda-txt:#7A5900; --inss:#2459B8; --inss-soft:#E5EDFA; --inss-txt:#1D4A99; --jud:#6A3E9F; --jud-soft:#EFE8F8; --jud-txt:#57307F; --warn:#B4530A; --warn-soft:#FCEBDC; --warn-txt:#8F4108; --bad:#B42318; --bad-soft:#FBE7E5; --bad-txt:#93190F; --wa-bg:#EFE7DC; --wa-out:#D9FDD3; --wa-ink:#111B21; --wa-meta:#667781; --focus:#1E7A4C; --shadow:0 1px 2px rgba(24,33,28,.06),0 4px 16px rgba(24,33,28,.06); --ease:cubic-bezier(.23,1,.32,1); --r:10px; }\n.per5{container:per5/inline-size;background:var(--bg);color:var(--ink);font-family:\"Inter\",system-ui,sans-serif;font-size:14px;line-height:1.45;padding:18px 20px 32px;display:flex;flex-direction:column;gap:14px;min-height:100%}\n.per5 button,.per5 input{font:inherit;color:inherit}.per5 button{cursor:pointer;touch-action:manipulation}\n.per5 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}\n.per5 .num{font-variant-numeric:tabular-nums}\n.per5 .num{font-size:inherit;font-weight:inherit;color:inherit}\n.per5 .mono{font-family:\"IBM Plex Mono\",ui-monospace,Menlo,monospace;font-size:12px;white-space:nowrap}\n.per5 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}\n.per5 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px}\n.per5 .top h1{margin:0;font:600 28px/1.1 \"Zilla Slab\",Georgia,serif;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}\n.per5 .top h1 .cnt{font:500 14px/1 \"Inter\",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}\n.per5 .agora{font-size:12px;color:var(--muted)}\n.per5 .agora b{color:var(--ink);font-weight:500}\n.per5 .filtros{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}\n.per5 .chips{display:flex;flex-wrap:wrap;gap:6px}\n.per5 .chip-f{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;color:var(--muted);min-height:32px;display:inline-flex;gap:6px;align-items:center;transition:transform .12s var(--ease),background .15s}\n.per5 .chip-f .num{color:var(--faint);font-size:12px}\n.per5 .chip-f[aria-pressed=\"true\"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}\n.per5 .chip-f[aria-pressed=\"true\"] .num{color:var(--bg);opacity:.75}\n.per5 .chip-f:active{transform:scale(.97)}\n.per5 .grade{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}\n.per5 .lista{display:flex;flex-direction:column;gap:8px;min-width:0}\n.per5 .linha{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:6px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}\n.per5 .linha[aria-current=\"true\"]{border-color:var(--esc);box-shadow:0 0 0 1px var(--esc)}\n@media (hover:hover) and (pointer:fine){.per5 .linha:hover{border-color:var(--line-2)}}\n.per5 .quando{display:flex;flex-direction:column;gap:1px}\n.per5 .quando .dia{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.1}\n.per5 .quando .sem{font-size:12px;color:var(--muted)}\n.per5 .quando .sem b{color:var(--ink);font-weight:600;font-size:14px}\n.per5 .quando .falta{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}\n.per5 .quando .falta.perto{color:var(--bad-txt);font-weight:500}\n.per5 .meio{min-width:0;display:flex;flex-direction:column;gap:4px}\n.per5 .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}\n.per5 .cli{font-weight:600;font-size:15px}\n.per5 .tipo{font-size:12px;color:var(--muted)}\n.per5 .l2{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--muted);min-width:0}\n.per5 .l2 span{min-width:0}\n.per5 .ori{display:inline-flex;align-items:center;gap:6px}\n.per5 .fase{font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;letter-spacing:.02em}\n.per5 .fase.inss{background:var(--inss-soft);color:var(--inss-txt)}\n.per5 .fase.jud{background:var(--jud-soft);color:var(--jud-txt)}\n.per5 .estado{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid transparent;max-width:100%}\n.per5 .estado::before{content:\"\";width:6px;height:6px;border-radius:2px;background:currentColor;flex:none}\n.per5 .e-aguardando{background:var(--surface-2);border-color:var(--line-2);color:var(--muted)}\n.per5 .e-ligado,.per5 .e-agendado{background:var(--esc-soft);color:var(--esc-txt)}\n.per5 .e-resposta,.per5 .e-telefone{background:var(--paulo-soft);color:var(--paulo-txt)}\n.per5 .e-mudou{background:var(--warn-soft);color:var(--warn-txt)}\n.per5 .e-equipe{background:var(--bad-soft);color:var(--bad-txt)}\n.per5 .l3{font-size:12px;color:var(--muted)}\n.per5 .l3 b{color:var(--ink);font-weight:500}\n.per5 .ctrl{display:flex;flex-direction:column;align-items:flex-end;gap:8px}\n.per5 .adv{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;padding:2px;gap:2px;background:var(--surface)}\n.per5 .adv button{border:0;background:transparent;border-radius:6px;padding:4px 8px 4px 4px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--muted);min-height:28px;transition:background .15s,transform .12s var(--ease)}\n.per5 .adv button:active{transform:scale(.97)}\n.per5 .ini{width:20px;height:20px;border-radius:4px;display:inline-grid;place-items:center;font-size:12px;font-weight:600;flex:none}\n.per5 .ini.p{background:var(--paulo);color:#fff}\n.per5 .ini.a{background:var(--amanda);color:#3D2D00}\n.per5 .adv button[aria-pressed=\"true\"].p{background:var(--paulo-soft);color:var(--paulo-txt)}\n.per5 .adv button[aria-pressed=\"true\"].a{background:var(--amanda-soft);color:var(--amanda-txt)}\n.per5 .adv button[aria-pressed=\"false\"] .ini{opacity:.55}\n.per5 .sw{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:2px 0;font-size:12px;font-weight:600;color:var(--muted);min-height:28px}\n.per5 .sw .trk{width:36px;height:20px;border-radius:999px;background:var(--faint);position:relative;transition:background .18s var(--ease);flex:none}\n.per5 .sw .trk::after{content:\"\";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s var(--ease)}\n.per5 .sw[aria-checked=\"true\"]{color:var(--esc-txt)}\n.per5 .sw[aria-checked=\"true\"] .trk{background:var(--esc)}\n.per5 .sw[aria-checked=\"true\"] .trk::after{transform:translateX(16px)}\n.per5 .sw:active .trk::after{width:19px}\n.per5 .btn{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500;min-height:32px;transition:transform .12s var(--ease),background .15s}\n.per5 .btn:active{transform:scale(.97)}\n.per5 .btn.pri{background:var(--esc);border-color:var(--esc);color:var(--esc-ink);font-weight:600}\n.per5 .btn.pequeno{padding:3px 10px;min-height:28px;font-size:12px}\n@media (hover:hover) and (pointer:fine){.per5 .btn:hover{background:var(--surface-2)}.per5 .btn.pri:hover{filter:brightness(1.06);background:var(--esc)}}\n.per5 .vazio{padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line-2);border-radius:var(--r)}\n.per5 .lado{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;min-width:0}\n.per5 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}\n.per5 .card-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}\n.per5 .card-cab h2{margin:0;font-size:14px;font-weight:600}\n.per5 .card-cab .sub{font-size:12px;color:var(--muted)}\n.per5 .voltar{display:none}\n.per5 .prev-corpo{padding:12px 14px;display:flex;flex-direction:column;gap:12px}\n.per5 .wa{background:var(--wa-bg);border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;gap:6px}\n.per5 .wa-quem{font-size:12px;color:var(--wa-meta);text-align:center}\n.per5 .bolha{align-self:flex-end;max-width:94%;background:var(--wa-out);color:var(--wa-ink);border-radius:8px 8px 2px 8px;padding:7px 9px 4px;font-size:13px;line-height:1.42;box-shadow:0 1px .5px rgba(0,0,0,.13)}\n.per5 .bolha p{margin:0 0 6px}\n.per5 .bolha .assin{font-weight:600}\n.per5 .bolha .pe{font-size:12px;color:var(--wa-meta);text-align:right;font-variant-numeric:tabular-nums}\n.per5 .horas{display:inline;font-weight:600}\n.per5 .fatos{background:none;border:0;border-radius:0;padding:0;box-shadow:none;overflow:visible;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:12px;margin:0}\n.per5 .fatos dt{color:var(--muted)}\n.per5 .fatos dd{margin:0;font-variant-numeric:tabular-nums}\n.per5 .aviso{font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}\n.per5 .aviso.forte{background:var(--warn-soft);border-color:transparent;color:var(--warn-txt)}\n.per5 .acoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}\n.per5 .fluxo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}\n.per5 .fluxo li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;font-size:12px;padding:3px 0;position:relative}\n.per5 .fluxo li::before{content:\"\";width:10px;height:10px;border-radius:3px;margin-top:3px;border:2px solid var(--line-2);background:var(--surface);grid-row:1}\n.per5 .fluxo li:not(:last-child)::after{content:\"\";position:absolute;left:6px;top:17px;bottom:-4px;width:2px;background:var(--line)}\n.per5 .fluxo li.feito::before{background:var(--esc);border-color:var(--esc)}\n.per5 .fluxo li.feito:not(:last-child)::after{background:var(--esc)}\n.per5 .fluxo li.agora::before{border-color:var(--esc);background:var(--esc-soft)}\n.per5 .fluxo li.agora .t{font-weight:600}\n.per5 .fluxo li.pulado .t{color:var(--faint);text-decoration:line-through}\n.per5 .fluxo .t{color:var(--ink)}\n.per5 .fluxo .d{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}\n.per5 .fluxo li.fut .t{color:var(--muted)}\n.per5 .tit-sec{margin:0;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}\n.per5 details.notif summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px}\n.per5 details.notif summary::-webkit-details-marker{display:none}\n.per5 details.notif summary h2{margin:0;font-size:14px;font-weight:600}\n.per5 details.notif summary .seta{transition:transform .18s var(--ease);color:var(--muted)}\n.per5 details.notif[open] summary{border-bottom:1px solid var(--line)}\n.per5 details.notif[open] summary .seta{transform:rotate(180deg)}\n.per5 .notif-corpo{padding:10px 14px 14px;display:flex;flex-direction:column;gap:12px}\n.per5 .janelas{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}\n.per5 .hora{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px}\n.per5 .lemb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}\n.per5 .lemb:first-of-type{border-top:0}\n.per5 .lemb .nome{font-weight:500;font-size:13px}\n.per5 .lemb .quando2{grid-column:1;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}\n.per5 .lemb .sw{grid-row:1/span 2;grid-column:2}\n.per5 .outra{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}\n.per5 .outra input{width:56px;font-size:16px;padding:2px 6px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);font-variant-numeric:tabular-nums}\n.per5 .regra{font-size:12px;color:var(--muted);margin:0}\n.per5 .ja-at{font-size:12px;color:var(--ink,inherit);background:#fff7e0;border:1px solid #e8c766;border-radius:8px;padding:6px 10px;margin-top:6px}\n.per5 .per-local{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink)}\n.per5 .per-local .sub{font-weight:400;color:var(--muted)}\n.per5 .per-local input{font-size:16px;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);width:100%;box-sizing:border-box}\n.per5 .bolha:has(#per-txt){align-self:stretch;max-width:100%}.per5 #per-txt{display:block;width:100%;min-height:14em;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.42;background:transparent;border:0;resize:vertical;color:inherit;padding:0;field-sizing:content;overflow:hidden}\n.per5 .so-lemb{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}\n@container per5 (max-width:720px){.per5 .card-cab{flex-wrap:wrap}.per5 .adv-cel{display:block;margin-top:4px}.per5 .top h1{font-size:24px}.per5 .filtros{gap:8px}.per5 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.per5 .chips::-webkit-scrollbar{display:none}.per5 .chip-f{flex:none;min-height:36px}.per5 .grade{grid-template-columns:minmax(0,1fr)}.per5 .linha{grid-template-columns:minmax(0,1fr) auto;padding:12px}.per5 .quando{grid-column:1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.per5 .quando .dia{font-size:17px}.per5 .meio{grid-column:1/-1}.per5 .ctrl{grid-column:2;grid-row:1;align-items:flex-end}.per5 .ctrl .adv{display:none}.per5 .lado{position:static}.per5 .card.prev{position:fixed;inset:0;z-index:30;border-radius:0;border:0;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .28s var(--ease),visibility 0s .28s;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:contain}.per5 .card.prev.aberta{transform:none;visibility:visible;transition:transform .28s var(--ease)}.per5 .voltar{display:inline-flex}.per5 .sw,.per5 .adv button{min-height:44px}.per5 .btn{min-height:44px}}\n.per5 .per-confira{font-size:12px;font-weight:600;color:var(--bad-txt);background:var(--bad-soft);border-radius:8px;padding:6px 10px;margin-top:4px}\n.per5 .adv-cel{display:none}@container per5 (max-width:720px){.per5 .adv-cel{display:block;margin-top:4px}}\n@media (prefers-reduced-motion:reduce){.per5 *{transition-duration:.01ms!important}}";
 const PER_EST = {aguardando:"Aguardando", resposta:"Aguardando resposta", agendado:"Atendimento agendado",
   telefone:"Telefone 16h oferecido", mudou:"Data mudou · aprovar de novo", equipe:"Encaminhado à equipe"};
 const PER_ADV = {paulo:{nome:"Dr. Paulo", ini:"P", c:"p", o:"o Dr. Paulo", curto:"Paulo"}, amanda:{nome:"Dra. Amanda", ini:"A", c:"a", o:"a Dra. Amanda", curto:"Amanda"}};
@@ -18546,7 +18617,7 @@ async function renderWhats(){ zapAbaAuto = true;
   pararZapTimer();
   // sem WebSocket: uma olhada a cada 6 segundos é o suficiente para quem está
   // atendendo e não deixa a página pesada
-  zapTimer = setInterval(()=>{ if(visao==="whatsapp"){ recarregarZap(true); if(zagAberta()) zagCarregar(); } else pararZapTimer(); }, 6000);
+  zapTimer = setInterval(()=>{ if(document.hidden) return; if(visao==="whatsapp"){ recarregarZap(true); if(zagAberta()) zagCarregar(); } else pararZapTimer(); }, 6000);
 }
 
 async function recarregarZap(silencioso){
@@ -21410,13 +21481,13 @@ function abrirAgendarIA(cliId){
   caixa(`<h3 style="margin:0 0 8px">Agendar <small class="meio-sub">· ${esc(c.nome)}</small></h3>
     <fieldset class="ag-ia" style="border:0;padding:0;margin:0 0 8px"><legend>Quando</legend>
       <label><input type="radio" name="ag-quando" value="urgente"> Urgente</label>
-      <label><input type="radio" name="ag-quando" value="data" onchange="document.getElementById('ag-dh').hidden=false"> Data e horário</label>
+      <label><input type="radio" name="ag-quando" value="data" onchange="document.getElementById('agia-dh').hidden=false"> Data e horário</label>
       <label><input type="radio" name="ag-quando" value="sem_pressa" checked> Sem pressa</label>
-      <span id="ag-dh" hidden><input type="date" id="ag-data"> <input type="time" id="ag-hora" step="900"></span></fieldset>
+      <span id="agia-dh" hidden><input type="date" id="agia-data"> <input type="time" id="agia-hora" step="900"></span></fieldset>
     <label style="display:block;margin:8px 0">Com quem <select id="ag-prof">${PROF_AG.map(([k,n])=>`<option value="${k}" ${k===resp?"selected":""}>${n}</option>`).join("")}</select></label>
     ${ks.length?`<label style="display:block;margin:8px 0">Caso <select id="ag-caso"><option value="">nenhum</option>${ks.map(k=>`<option value="${k.id}">${esc(tituloCaso(k))}</option>`).join("")}</select></label>`:""}
     <label style="display:block;margin:8px 0">Enviar em <input type="datetime-local" id="ag-enviar" value="${proximoUtil()}"></label>
-    <label style="display:block;margin:8px 0">Motivo (vai ao cliente)<br> <input id="ag-motivo" maxlength="140" placeholder="ex.: conversar sobre a perícia" style="width:100%"></label>
+    <label style="display:block;margin:8px 0">Assunto (vai ao cliente: "para conversar sobre…")<br> <input id="ag-motivo" maxlength="140" placeholder="ex.: a perícia, a sentença, os documentos" style="width:100%"></label>
     <p class="meio-sub">A assistente virtual escreve ao cliente pelo WhatsApp, oferece as vagas livres e agenda.</p>
     <button class="btn-rap forte" onclick="enviarAgendarIA('${cliId}')" title="Enviar o pedido à assistente virtual">Enviar</button>`);
 }
@@ -21430,11 +21501,11 @@ async function enviarAgendarIA(cliId){
   const q = (document.querySelector('input[name="ag-quando"]:checked')||{}).value;
   const v = id => (document.getElementById(id)||{}).value || null;
   const motivo = String(v("ag-motivo")||"").trim();
-  if(motivo.length<4) return aviso("Informe o motivo do atendimento");
-  if(q==="data" && !(v("ag-data") && v("ag-hora"))) return aviso("Informe o dia e o horário");
+  if(motivo.length<4) return aviso("Informe o assunto do atendimento");
+  if(q==="data" && !(v("agia-data") && v("agia-hora"))) return aviso("Informe o dia e o horário");
   try{
     const r = await api(`/rest/v1/rpc/agendar_programar`,{method:"POST", body:JSON.stringify({p_cliente:cliId, p_quando:q, p_prof:v("ag-prof"),
-      p_motivo:motivo, p_caso:v("ag-caso"), p_data:q==="data"?v("ag-data"):null, p_hora:q==="data"?v("ag-hora"):null, p_enviar_em:v("ag-enviar")?new Date(v("ag-enviar")).toISOString():null})});
+      p_motivo:motivo, p_caso:v("ag-caso"), p_data:q==="data"?v("agia-data"):null, p_hora:q==="data"?v("agia-hora"):null, p_enviar_em:v("ag-enviar")?new Date(v("ag-enviar")).toISOString():null})});
     if(r && r.erro) return aviso(r.erro);
     fecharCaixa(); aviso(r&&r.programado?"Pedido programado: a mensagem sai no horário escolhido":"Pedido enviado: a assistente virtual escreveu ao cliente");
   }catch(e){ aviso("O pedido não foi enviado: "+String(e.message||e).slice(0,120)); }
@@ -28879,9 +28950,10 @@ async function gravarReq(casoId, rid, passo){
   if(!await gravarCamposCli(c, {requisicoes:{...antes, [k.id]:nova}})) return;
   fecharCaixa();
   const pg = passo==="repasse" ? await honorariosDoRepasse(c, k, nova.find(y=>y.id===rid).repasse) : null;
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto})}).catch(()=>{});
+  const falha = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto})})
+    .then(()=>"", e=>". Não foi possível gravar a anotação no caso: "+msgErro(e));
   repintarFicha();
-  avisoDesfazer({expedida:"Requisição registrada", pago:"Pagamento registrado", levantado:"Levantamento registrado", repasse:"Repasse registrado"}[passo], async()=>{
+  avisoDesfazer({expedida:"Requisição registrada", pago:"Pagamento registrado", levantado:"Levantamento registrado", repasse:"Repasse registrado"}[passo] + falha, async()=>{
     await gravarCamposCli(c, {requisicoes:antes});
     if(pg) await api(`/rest/v1/pagamentos?id=eq.${pg.p.id}`, pg.antes ? {method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(pg.antes)} : {method:"DELETE"}).catch(()=>{});
     if(pg){ if(pg.antes) Object.assign(pg.p, pg.antes); else D.pagamentos = D.pagamentos.filter(y=>y!==pg.p); }
@@ -43576,7 +43648,8 @@ function linhasDeDatas(cliId){
     const fe=faseEfetiva(x), tit=esc(tituloCaso(x));
     const rec=recorrerAte(x);
     // F236 · o prazo do tribunal já respondido (a peça protocolada anotada depois da ciência) vira registro (resp)
-    const tribs=(x.prazos_tribunal||[]).map(p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
+    const tribs=(PZ_SO_TODO ? [] : x.prazos_tribunal||[]).map(   // F857 · na transição, sem os avisos do PJe
+      p=>({p, dt:dataDoPrazo(p), fav:atoFavoravelDoPrazo(x, p)})).filter(t=>t.dt)
       .map(t=>({...t, resp: !t.fav && respostaAoPrazo(x, t.p)}));
     // o "Concluir em" do To Do com a data de um prazo que o CRM já conhece é ESSE prazo: uma linha só
     const igualA = !x.prazo ? "" : rec===x.prazo ? "rec" : x.exigencia_prazo===x.prazo ? "exig"
@@ -43913,9 +43986,10 @@ function quadroDatas(k){
 function prazosDoCliente(cliId){
   const {soltas} = linhasDeDatas(cliId), grupos = new Map();
   for(const x of soltas){ const g = x.casoId || ""; if(!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(x); }
-  const hj = hoje(), venc = soltas.filter(x=>x.data<hj && !x.aConfirmar).length;
+  const vis = PZ_SO_TODO ? soltas.filter(doTodoPz) : soltas;   // F849 · o contador da aba conta só o que a aba mostra
+  const hj = hoje(), venc = vis.filter(x=>x.data<hj && !x.aConfirmar).length;
   const lista = soltas.slice().sort((a, b)=>a.data<b.data?-1:a.data>b.data?1:(natDaLinha(a)==="fatal"?-1:0)-(natDaLinha(b)==="fatal"?-1:0));
-  return {grupos, total: soltas.length, venc, lista};
+  return {grupos, total: vis.length, venc, lista};
 }
 // F453 · A ABA PRAZOS EM MÊS E LISTA (proposta C escolhida pelo Paulo em 08.11.2026, https://claude.ai/artifact/A2LoP3MwVs5STJyKYzzpHJ,
 // ideias do Replit e do Base44). No alto, a faixa do próximo prazo fatal; depois a natureza (com Retorno à parte) e Por data
@@ -45141,11 +45215,14 @@ function miniAgenda(k){
 }
 let _maAberta = false;
 function maProximo(cliId){
-  const hj = hoje(), x = prazosDoCliente(cliId).lista.filter(x=>!x.aConfirmar && (!PZ_SO_TODO || doTodoPz(x)) && x.data>=hj).sort((a, b)=>a.data<b.data ? -1 : a.data>b.data ? 1 : 0)[0];
+  const todas = prazosDoCliente(cliId).lista.filter(x=>!x.aConfirmar && (!PZ_SO_TODO || doTodoPz(x))).sort((a, b)=>a.data<b.data ? -1 : a.data>b.data ? 1 : 0);
+  const hj = hoje(), x = todas.find(x=>x.data>=hj), v = todas[0];
+  // F849 · sem prazo futuro, o vencido mais antigo aparece em vez de "nenhum marcado"
+  if(!x && v) return `<span class="ma-px-r">Próximo prazo</span><b class="venc">vencido ${fmtBarra(v.data).slice(0,5)}</b>`;
   if(!x) return `<span class="ma-px-r">Próximo prazo</span><span class="ma-px-n">nenhum marcado</span>`;
   prepPz(x, 0);
   const quando = x.data===hj ? "hoje" : fmtBarra(x.data).slice(0,5);
-  return `<span class="ma-px-r">Próximo prazo</span><b>${quando}</b><span class="ma-px-t">${esc(ehRetornoPz(x) ? x.rotulo : NAT_ROT[x._nat] || "Lembrete")}</span>`;
+  return `<span class="ma-px-r">Próximo prazo</span><b>${quando}</b><span class="ma-px-t">${esc(doTodoPz(x) ? "To Do" : ehRetornoPz(x) ? x.rotulo : NAT_ROT[x._nat] || "Lembrete")}</span>`;
 }
 function maMes(n){
   const d = new Date((_pzMes || hoje().slice(0,7))+"-15T12:00:00"); d.setMonth(d.getMonth()+n); _pzMes = d.toISOString().slice(0,7);
@@ -45545,10 +45622,10 @@ function lcGradeArea(k){
   const vara = orgaoJudCurto(dv(/^[óo]rg[ãa]o julgador/i) || k.orgao_judicial || "");
   const polos = [dv(/^polo ativo/i), dv(/^polo passivo/i)].filter(Boolean).join(" × ");
   const partes = (k.ronda||{}).partes || polos, valor = dv(/^valor da causa/i);
-  const f = (rot, v, cls="") => `<span class="lc-f${cls}"><span class="lc-k">${rot}</span>${v || `<span class="lc-vazio">não informado</span>`}</span>`;
+  const f = (rot, v, cls="") => `<span class="lc-f${cls}"><span class="lc-k">${rot}</span>${v || `<span class="lc-vazio">a informar</span>`}</span>`;
   return [f("Processo", k.processo ? lcCop(fmtProc(k.processo), "Número do processo") : ""),
     f("Vara", vara ? esc(vara) : ""),
-    `<span class="lc-f lc-partes"><span class="lc-k">Partes</span>${partes ? `<b class="lc-manual">${esc(partes)}</b>` : `<span class="lc-vazio">não informadas</span>`}<button class="lapis" title="escrever as partes" onclick="editarPartes('${k.id}')">✎</button></span>`,
+    `<span class="lc-f lc-partes"><span class="lc-k">Partes</span>${partes ? `<b class="lc-manual">${esc(partes)}</b>` : `<span class="lc-vazio">a informar</span>`}<button class="lapis" title="escrever as partes" onclick="editarPartes('${k.id}')">✎</button></span>`,
     f("Valor da causa", valor ? esc(valor) : "")].join("");
 }
 async function gravarRonda(k, ronda, msg){
@@ -45622,7 +45699,7 @@ function linhaCaso(k){
       <div class="lc-placa lc5-grade">
       ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span>${k.der
         ? `<span class="cop lc-num" data-cop="${fmtBarra(k.der)}" data-cop-msg="DER copiada" title="clique para copiar${esc(fonteQuadro(k,"der"))}">${fmtBarra(k.der)}</span>`
-        : `<span class="lc-vazio">não informada</span>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
+        : `<span class="lc-vazio">a informar</span>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
       ${camposEssenciais(k).map(c=>lcCampo(k,c)).join("")}
       ${k.nb && !camposEssenciais(k).some(c=>soCampo(c)==="nb") ? `<span class="lc-f lc-nb"><span class="lc-k">NB</span>${lcCop(fmtNb(k.nb),"NB")}</span>` : ""}
       ${pr ? `<span class="lc-f lc-prot"><span class="lc-k">Protocolo</span>${lcCop(pr,"Protocolo")}</span>` : ""}
@@ -48345,12 +48422,17 @@ async function desfazerCumprimento(respId){
   catch(e){ return aviso("Não consegui desfazer"); }
   D._andsFicha = (D._andsFicha||[]).filter(a=>a.id!==r.id);
   const m = og && /\[PRAZO (\d{2}\.\d{2}\.\d{4})\]/.exec(og.texto||""), data = m && isoDoCarimbo(m[1]);
-  if(k && data && !k.prazo && k.fase!=="encerrado"){ await patchCaso(k.id, {prazo: data}).catch(()=>{}); k.prazo = data; }
+  let falha = "";
+  if(k && data && !k.prazo && k.fase!=="encerrado"){
+    try{ await patchCaso(k.id, {prazo: data}); k.prazo = data; }
+    catch(e){ falha = "Não foi possível gravar o prazo de volta no caso: "+msgErro(e); } }
   const junto = og ? tarefasDe(og).filter(t=>t.concluida_em && Math.abs(new Date(t.concluida_em) - new Date(r.criado_em)) < 120000) : [];
-  for(const t of junto){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({concluida_em: null})}).catch(()=>{}); t.concluida_em = null; }
-  if(k && junto.length) D.tarefasPorCaso.set(k.id, [...(D.tarefasPorCaso.get(k.id)||[]), ...junto.filter(t=>!(D.tarefasPorCaso.get(k.id)||[]).includes(t))]);
-  aviso("Registro desfeito: o prazo voltou ao caso", false);
+  for(const t of junto){
+    try{ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({concluida_em: null})}); t.concluida_em = null; }
+    catch(e){ falha = falha || "Não foi possível reabrir a tarefa concluída junto: "+msgErro(e); } }
+  if(k && junto.length) D.tarefasPorCaso.set(k.id, [...(D.tarefasPorCaso.get(k.id)||[]), ...junto.filter(t=>!t.concluida_em && !(D.tarefasPorCaso.get(k.id)||[]).includes(t))]);
+  aviso(falha ? "Registro desfeito. "+falha : "Registro desfeito: o prazo voltou ao caso", !!falha);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
 // a resposta do registro: o selo no lugar do colchete e o comprovante preso a ela
@@ -51201,34 +51283,37 @@ function semNovidadeMenu(casoId, ev){
   caixa(`<h3 style="margin:0 0 8px">${esc(c.rot)}: voltar a conferir em</h3>
     <div class="conf-dias">${[3, 7, 15, 30].map(n=>`<button type="button" class="esp-it${n===c.dias?" on":""}" onclick="fecharCaixa();semNovidade('${casoId}',${n})">${n} dias</button>`).join("")}</div>`);
 }
-async function semNovidade(casoId, dias, ev){
-  if(ev) ev.stopPropagation();
+async function semNovidade(casoId, dias, ev, lote){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
   const k = D.casoPorId.get(casoId); if(!k) return;
   const c = confDaFase(k), quando = proxDiaUtil(somaDias(hoje(), dias || c.dias)), hj = hoje();
   const texto = `${c.txt} Conferir de novo em ${fmtBarra(quando)}.`;
   let and = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto})}); }
-  catch(e){ return aviso("Não gravou a conferência — tente de novo"); }
-  if(!and) return;
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})}); }   // F862 · vai ao To Do
+  catch(e){ return lote ? null : aviso("Não gravou a conferência — tente de novo"); }
+  if(!and) return null;
   api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   // a conferência que vencia (o lembrete de conferir, de hoje ou de antes) sai; a data volta daqui a N dias
   const velhas = (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!t.concluida_em && t.natureza==="lembrete" && t.lembrar_em && t.lembrar_em<=hj);
   const agora = new Date().toISOString();
+  let falha = "";   // vai na faixa do desfazer, que apagaria um aviso solto
   for(const t of velhas){ t.concluida_em = agora;
-    api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:agora})}).catch(()=>{}); }
+    try{ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:agora})}); }
+    catch(e){ t.concluida_em = null; falha = ". Não foi possível gravar a conclusão do lembrete anterior: "+msgErro(e); } }
   // o "Concluir em" do To Do (casos.prazo) vencido é a própria data de conferir: anda junto. Ele não é apagado, porque
   // o To Do só preenche o vazio e devolveria a data velha
   const prazoAntes = k.prazo; let tf = null;
-  if(k.prazo && k.prazo<=hj){ k.prazo = quando; await patchCaso(casoId, {prazo:quando}).catch(()=>{}); }
+  if(k.prazo && k.prazo<=hj){ k.prazo = quando;
+    try{ await patchCaso(casoId, {prazo:quando}); }
+    catch(e){ k.prazo = prazoAntes; falha = ". Não foi possível gravar a nova data de conferência: "+msgErro(e); } }
   else { try{ [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:quando, natureza:"lembrete"})});
-    tarefaNaMemoria(tf); }catch(e){} }
+    tarefaNaMemoria(tf); }catch(e){ falha = ". Não foi possível gravar o lembrete da nova conferência: "+msgErro(e); } }
   const repinta = () => { montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); };
-  repinta();
-  avisoDesfazer(`${c.rot} · conferir de novo em ${fmtBarra(quando)}`, async ()=>{
+  const desfazer = async (soDados)=>{
     await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a.id!==and.id);
     for(const t of velhas){ t.concluida_em = null;
@@ -51236,8 +51321,41 @@ async function semNovidade(casoId, dias, ev){
     if(tf){ api(`/rest/v1/andamento_tarefas?id=eq.${tf.id}`,{method:"DELETE"}).catch(()=>{});
       D.tarefasPorCaso.set(casoId, (D.tarefasPorCaso.get(casoId)||[]).filter(t=>t.id!==tf.id)); }
     if(prazoAntes!==k.prazo){ k.prazo = prazoAntes; await patchCaso(casoId, {prazo:prazoAntes}).catch(()=>{}); }
+    if(soDados) return;
     repinta(); aviso("Conferência desfeita", false);
-  });
+  };
+  if(lote) return desfazer;   // F862 · no lote, um só desfazer para todos
+  repinta();
+  avisoDesfazer(`${c.rot} · conferir de novo em ${fmtBarra(quando)}${falha}`, ()=>desfazer());
+}
+// F862 · proposta 3 da análise dos vídeos (29.11.2026): "Sem novidade" EM LOTE. Da seção do Meu Dia ou do Planejado,
+// os casos conferíveis em que nenhum portal (PJe, PAT, CRPS) trouxe movimento desde a última anotação da equipe
+// (ou nos últimos 30 dias) ganham, num clique e com um só desfazer, a mesma anotação e a mesma nova data do botão do caso.
+const PORTAIS_MOV = ["pat","crps","pje"];
+function semMovimento(k){
+  if(!conferivel(k) || !D.and30) return false;
+  let ult = "";
+  for(const a of D.and30) if(a.caso_id===k.id && a.autor_id && !ORIGENS_ROBO.includes(a.origem) && a.criado_em>ult) ult = a.criado_em;
+  return !D.and30.some(a=>a.caso_id===k.id && PORTAIS_MOV.includes(a.origem) && (!ult || a.criado_em>ult));
+}
+const casosSemMov = itens => [...new Set(itens.map(i=>i.k).filter(k=>k && semMovimento(k)))];
+let _semMovTom = "";
+function semNovidadeLote(tom){
+  _semMovTom = tom; const ks = (_semMovLote[tom]||[]).filter(semMovimento); if(!ks.length) return aviso("Nenhum caso sem movimento nesta seção");
+  caixa(`<h3 style="margin:0 0 8px">Sem novidade em ${ks.length} ${ks.length===1?"caso":"casos"}</h3>
+    <p class="meio-sub">Nenhum portal trouxe movimento desde a última anotação. Cada um recebe a anotação da conferência e a nova data da sua fase.</p>
+    <ul class="lote-lista">${ks.slice(0,40).map(k=>`<li>${esc((D.cliPorId.get(k.cliente_id)||{}).nome||k.titulo||"")} · ${esc(confDaFase(k).rot)} · +${confDaFase(k).dias} d</li>`).join("")}${ks.length>40?`<li>e mais ${ks.length-40}</li>`:""}</ul>
+    <div class="ae-fim"><button type="button" class="ae-canc" onclick="fecharCaixa()">Cancelar</button><button type="button" class="btn-mini forte" onclick="fecharCaixa();aplicarSemNovidadeLote()">Confirmar</button></div>`);
+}
+async function aplicarSemNovidadeLote(){
+  const ks = (_semMovLote[_semMovTom]||[]).filter(semMovimento), undos = [];
+  for(const k of ks){ const u = await semNovidade(k.id, 0, null, true); if(u) undos.push(u); }
+  montarSidebar(); render(); if(clienteAberto) repintarFicha();
+  const falhou = ks.length - undos.length;
+  avisoDesfazer(`Sem novidade em ${undos.length} ${undos.length===1?"caso":"casos"}${falhou?` · ${falhou} não gravaram`:""}`, async ()=>{
+    for(const u of undos.reverse()) await u(true);
+    montarSidebar(); render(); if(clienteAberto) repintarFicha(); aviso("Conferências desfeitas", false);
+  }, 30000);
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F291 · CONCLUIR POR HOJE (Onda A do fluxo do To Do, pedido do Paulo de 29.10.2026)
@@ -51327,7 +51445,7 @@ async function aplicarDespacho(k, s, nota, lote){
   let and = null;
   if(nota) try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:nota})}) || [];
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:nota, ao_todo:true})}) || [];   // F862 · vai ao To Do
     if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
     if(and && /@\p{L}/u.test(nota)) criarMencoes(nota, k.id, and.id).catch(()=>{});
   }catch(e){ aviso("A anotação não gravou — o resto foi feito"); }
@@ -51448,8 +51566,11 @@ async function gravarSeparar(){
   if(and && Array.isArray(D._andsFicha) && clienteAberto===c.id) D._andsFicha.unshift(and);
   if(s.para!==eu.id) criarMencoes(texto, k.id, and.id).catch(()=>{});
   const item = {id:"en_"+Date.now().toString(36), docs, anexos:[...novos, ...ans].map(a=>a.id), caso_id:k.id, and_id:and.id, tf_id:tf&&tf.id, para:s.para, ate:s.ate, em:hoje(), por:eu.id};
+  const camposAntes = c.campos;
   c.campos = {...(c.campos||{}), entregar:[...entregarDe(c), item]};
-  await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:c.campos})}).catch(()=>{});
+  try{ await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:c.campos})}); }
+  catch(e){ c.campos = camposAntes; if(clienteAberto===c.id) repintarFicha();
+    return aviso("A anotação e a tarefa foram criadas, mas não foi possível gravar os papéis na pasta do cliente: "+msgErro(e)); }
   aviso(`🖨 Separado: ${nomeQuem} imprime até ${fmtBarra(s.ate)}`, false);
   if(clienteAberto===c.id) repintarFicha();
 }
@@ -51774,7 +51895,7 @@ async function registrarMovimento(casoId, i){
   const texto = `${rot==="Outro" ? "" : `${rot}`}${det ? `${rot==="Outro" ? "" : ": "}${det}` : ""}${data ? ` (${fmtBarra(data)})` : ""}${rot==="Outro" ? "" : "."}`.replace(/\.\.$/, ".");
   let and = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, importante:true})}); }
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, importante:true, ao_todo:true})}); }   // F862 · vai ao To Do
   catch(e){ return aviso("Não gravou — tente de novo"); }
   if(!and) return;
   fecharCaixa();
@@ -51795,14 +51916,17 @@ async function registrarMovimento(casoId, i){
   }
   const antes = Object.fromEntries(Object.keys(muda).map(c=>[c, k[c]===undefined ? null : k[c]]));   // 11.92 · JUR-06
   Object.assign(k, muda);
-  if(Object.keys(muda).length) await patchCaso(casoId, muda).catch(()=>{});
+  if(Object.keys(muda).length) try{ await patchCaso(casoId, muda); }
+    catch(e){ Object.assign(k, antes); montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha();
+      return aviso("A anotação foi gravada, mas o caso NÃO foi atualizado. Registre o movimento de novo."); }
   // a data da perícia ou da pauta vira lembrete do advogado responsável, nesse dia
+  let semLembrete = "";   // vai na faixa do Desfazer: um aviso() aqui seria coberto por ela no mesmo instante
   if(data && efeito==="data") try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:advId || eu.id, atribuido_por:eu.id, lembrar_em:data, natureza:"lembrete"})}); tarefaNaMemoria(tf); }catch(e){}
+      body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:advId || eu.id, atribuido_por:eu.id, lembrar_em:data, natureza:"lembrete"})}); tarefaNaMemoria(tf); }catch(e){ semLembrete = ". O lembrete da data não foi gravado: "+String(e.message||e).slice(0,80); }
   if(advId && advId!==eu.id) criarMencoes(texto, casoId, and.id, [advId]).catch(()=>{});
   montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha();
   // 11.92 · JUR-06: desfazer como no "Em análise": o caso volta e a anotação sai (com a menção e o lembrete, em cascata no banco)
-  avisoDesfazer(`${rot}${adv && adv.id!==eu.id ? ` · ${adv.nome.split(" ")[0]} avisado` : ""}`, async ()=>{
+  avisoDesfazer(`${rot}${adv && adv.id!==eu.id ? ` · ${adv.nome.split(" ")[0]} avisado` : ""}${semLembrete}`, async ()=>{
     Object.assign(k, antes);
     if(Object.keys(antes).length) await patchCaso(casoId, antes).catch(()=>{});
     await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
@@ -53109,7 +53233,7 @@ async function novoAndamento(casoUnico){
   const soltarBt=()=>{ if(btReg){ btReg.classList.remove("enviando"); btReg.disabled=false; } };
   try{
     [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal,
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal, ao_todo:true,   // F862 · vai ao To Do
         ...(respondeA?{responde_a:respondeA}:{})})});
   }catch(e){ soltarBt(); return aviso("Não consegui registrar o andamento: "+String(e.message||e).slice(0,120)); }
   delete catPrazo.and;   // F92 · o cálculo desta anotação não vaza para a próxima
@@ -55438,7 +55562,8 @@ function abrirDrive(cliId){
 }
 function abrirExplorer(cliId){
   const c=D.cliPorId.get(cliId);
-  location.href="crmpasta:"+encodeURIComponent(c.nome);
+  // F862 · a pasta do escritório é Processos\<letra>\<Nome> #<CPF>: o CPF acha a pasta mesmo com o nome escrito diferente
+  location.href="crmpasta:"+encodeURIComponent(c.nome+(c.cpf?" #"+soDig(c.cpf):""));
   aviso("Abrindo no Explorer… (precisa do atalho instalado nesta máquina — ver crm/fase2/atalho-explorer)");
 }
 async function salvarPasta(cliId){
@@ -55823,6 +55948,7 @@ function editarEndereco(cliId){
     <div class="cad-linha" style="margin-top:0">
       ${cp("end-cep", fmtCep(v.cep), "00000-000", "104px")}
       <button class="cad-mini" onclick="buscarCep('${cliId}')" title="preenche rua, bairro, cidade e UF pelo CEP">buscar</button>
+      <button class="cad-mini" onclick="enderecoDoWhatsApp('${cliId}')" title="procura o CEP e o número que o cliente escreveu no WhatsApp">do WhatsApp</button>
       <span id="end-recado" class="cad-apoio"></span>
     </div>
     <div class="cad-linha">
@@ -55880,6 +56006,36 @@ async function buscarCep(cliId){
   }catch(e){
     recado.textContent = "não consegui consultar o CEP — preencha à mão";
   }
+}
+// F864 · o endereço que o cliente mandou pelo WhatsApp, às vezes em quatro mensagens (proposta 5 da análise dos
+// vídeos, 29.11.2026). Lê só as mensagens recebidas, da mais nova para a mais antiga: o CEP de 8 dígitos
+// isolados (o CPF tem 11 e o telefone 10 ou 11) e a linha "Rua X, 123". Nada grava: preenche e espera o Guardar.
+const RX_CEP_ZAP = /(?<![\d.\/-])(\d{2})\.?(\d{3})-?(\d{3})(?![\d\/-])/;
+const RX_RUA_ZAP = /\b(rua|r\.|avenida|av\.?|travessa|estrada|alameda|pra[cç]a|rodovia|s[ií]tio|ch[aá]cara|fazenda)\s+([^,\n\d]{2,60}?)[\s,]+(?:n[º°o.]?\s*)?(\d{1,5}|s\/n)\b/i;
+function enderecoDoZap(textos){
+  const r = {};
+  for(const t of textos||[]){
+    const s = String(t||"");
+    if(!r.cep){ const m = RX_CEP_ZAP.exec(s); if(m && (/cep/i.test(s) || m[0].includes("-") || s.replace(/\D/g,"").length===8)) r.cep = m[1]+m[2]+m[3]; }
+    if(!r.numero){ const m = RX_RUA_ZAP.exec(s); if(m){ r.logradouro = (m[1]+" "+m[2]).replace(/\s+/g," ").trim(); r.numero = m[3]; } }
+    if(r.cep && r.numero) break;
+  }
+  return r;
+}
+async function enderecoDoWhatsApp(cliId){
+  const recado = document.getElementById("end-recado");
+  const convs = (D.zapFicha||[]).filter(z=>z.cliente_id===cliId && !z.contato_nome).map(z=>z.id).filter(Boolean);
+  if(!convs.length){ if(recado) recado.textContent = "sem conversa de WhatsApp nesta ficha"; return; }
+  if(recado) recado.textContent = "lendo o WhatsApp…";
+  let msgs = [];
+  try{ msgs = await api(`/rest/v1/zap_mensagens?select=texto&conversa_id=in.(${convs.join(",")})&direcao=eq.entrada&texto=not.is.null&order=criado_em.desc&limit=300`) || []; }
+  catch(e){ if(recado) recado.textContent = "não consegui ler o WhatsApp"; return; }
+  const e = enderecoDoZap(msgs.map(m=>m.texto));
+  if(!e.cep && !e.numero){ if(recado) recado.textContent = "o cliente não escreveu CEP nem rua com número"; return; }
+  const por = (id, val) => { const el=document.getElementById(id); if(el && val && !el.value) el.value = val; };
+  if(e.cep){ document.getElementById("end-cep").value = fmtCep(e.cep); await buscarCep(cliId); }
+  por("end-logradouro", e.logradouro); por("end-numero", e.numero);
+  if(recado) recado.textContent = "tirado do WhatsApp: confira e Guarde";
 }
 // uma gravação só, com os oito campos. Banco sem as colunas novas
 // (PGRST204/42703) cai em campos.civil, como salvarCliCampo já fazia —
@@ -61406,7 +61562,7 @@ document.getElementById("busca").addEventListener("keydown",e=>{
     buscaTxt=v; if(clienteAberto){ clienteAberto=null; abaAtiva=2;
       document.getElementById("app").classList.remove("detalhe-aberto","busca-aberta"); aplicarMenu(); }
     render(); }
-  const c=document.querySelector("#conteudo-meio .cartao[data-cli]"); if(c) c.click();
+  const c=document.querySelector("#conteudo-meio .cartao[data-cli]"); if(c) abrirFicha(c.dataset.cli);   // F852 · Enter abre a ficha (F316); o clique na linha segue abrindo o painel
 });
 // com o menu recolhido a pesquisa vira uma lupa: clicar estende o menu
 document.getElementById("busca").addEventListener("mousedown",e=>{
@@ -62048,6 +62204,8 @@ function zagDias(){
   return r.dias.map(d=>({d, v:vagasDoDia(d).map(s=>({...s, profissional:s.profissional||"paulo"})).filter(s=>zag.prof==="todos" || s.profissional===zag.prof)}))
     .filter(x=>x.v.length);
 }
+// F852 · fora do WhatsApp, a Agenda flutuante agenda para o cliente da ficha aberta
+const cliDaAgenda = c => (c && c.cliente_id && D.cliPorId.get(c.cliente_id)) || (!c && clienteAberto && D.cliPorId.get(clienteAberto)) || null;
 function zagConversa(){ return visao==="whatsapp" && zapAberta ? zapConvs.find(c=>c.id===zapAberta) || null : null; }
 const telDaConversa = c => { const d = String((c&&c.telefone)||"").replace(/\D/g,""); return /^55\d{10,11}$/.test(d) ? d.slice(2) : d; };
 function pintarAgendaZap(){
@@ -62079,7 +62237,7 @@ function pintarAgendaZap(){
             title="agendar com ${esc(nomeProf(pr))} em ${dataBR(d.data)} às ${s.inicio}">${s.inicio}<small>${s.tipoFixo===false ? `${minDaVaga(s)} min` : s.tipo}</small></button>`).join("")}</div></div>`).join("")}</div>` : ""}`;
     }).join("") + zagMais();
   }
-  const c = zagConversa(), cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+  const c = zagConversa(), cli = cliDaAgenda(c);
   el.innerHTML = `<section class="zag-cx" aria-label="Agenda de atendimentos">
     <div class="zag-cab"><h3>Agenda de atendimentos</h3>
       <button onclick="zagCarregar(true)" title="atualizar as vagas" aria-label="Atualizar as vagas">↻</button>
@@ -62089,7 +62247,7 @@ function pintarAgendaZap(){
     <div class="zag-desde"><label for="zag-desde">A partir de</label>
       <input type="date" id="zag-desde" min="${hoje()}" value="${zag.desde||""}" onchange="zagBuscar(this.value)">
       ${zag.desde?`<button class="zl-link" onclick="zagBuscar('')" title="voltar às próximas"><span aria-hidden="true">Próximas</span><span class="sr-only">voltar às próximas</span></button>`:""}</div>
-    <p class="zag-para">${c ? `Agendar para: <b>${esc(cli ? cli.nome : (c.nome_perfil || fmtTelBR(telDaConversa(c))))}</b>${cli?"":" (não é cliente)"}` : "Clique na vaga para agendar sem sair do WhatsApp."}</p>
+    <p class="zag-para">${c || cli ? `Agendar para: <b>${esc(cli ? cli.nome : (c.nome_perfil || fmtTelBR(telDaConversa(c))))}</b>${cli?"":" (não é cliente)"}` : visao==="whatsapp" ? "Clique na vaga para agendar sem sair do WhatsApp." : "Clique na vaga para agendar."}</p>
     <div class="zag-corpo">${corpo}</div></section>`;
 }
 // "Mais datas": continua do dia seguinte ao último que a busca trouxe
@@ -62130,7 +62288,7 @@ function agendarPeloZap(data, eventoId){
   const pr = s.profissional||"paulo", dPr = zag.longePor && zag.longePor[pr] && zag.longePor[pr].dias.find(d=>d.data===data);
   if(dPr && agq.cache[pr] && !agq.cache[pr].dias.some(d=>d.data===data))
     agq.cache[pr] = {...agq.cache[pr], dias:[...agq.cache[pr].dias, dPr].sort((a, b)=>a.data<b.data?-1:1)};
-  const c = zagConversa(), cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+  const c = zagConversa(), cli = cliDaAgenda(c);
   abrirFluxoAgenda({data, inicio:s.inicio, prof:s.profissional||"paulo", vaga:{eventoId, tipo:s.tipoFixo===false ? null : s.tipo},
     cli, tel:telDaConversa(c), busca:c && !cli ? (c.nome_perfil||"") : ""});
 }
@@ -63099,6 +63257,20 @@ new MutationObserver(ms=>{
     try{ await iniciar(); }catch{ if(await renovar()){ try{ await iniciar(); }catch{ sair(); } } }
   }
 })();
+
+// Trava de duplo clique: enquanto a gravação anterior do mesmo item não termina, o segundo clique é ignorado.
+// Fica no último módulo porque troca as quatro funções globais chamadas por onclick, já declaradas nos módulos anteriores.
+const _gravando = new Set();
+for(const n of ["novoPgto", "confirmarRecebido", "registrarMovimento", "semNovidade"]){
+  const f = window[n];
+  if(typeof f !== "function") continue;
+  window[n] = async function(...a){
+    const ch = n + ":" + a[0];
+    if(_gravando.has(ch)){ a.forEach(x=>x && x.stopPropagation && x.stopPropagation()); return; }   // o clique ignorado não sobe para a linha
+    _gravando.add(ch);
+    try{ return await f.apply(this, a); } finally{ _gravando.delete(ch); }
+  };
+}
 </script>
 </body>
 </html>

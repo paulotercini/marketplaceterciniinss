@@ -367,8 +367,8 @@ export const AG_DUVIDA = `\n\nNa dúvida, a equipe (pedido do Paulo de 07.11.202
 const COM_PROF: Record<string, string> = { paulo: "o Dr. Paulo", marcos: "o Dr. Marcos", amanda: "a Dra. Amanda" };
 export function promptAgendar(a: NonNullable<Contexto["agendar"]>) {
   const com = COM_PROF[a.prof] || "o advogado";
-  const quando = a.quando === "data" ? `somente no dia ${a.data} às ${a.hora}, que o advogado escolheu; se o horário não estiver livre ou a pessoa ` +
-      `recusar, não ofereça outro: use encaminhar_equipe para que ${com} combine diretamente`
+  const quando = a.quando === "data" ? `no dia ${a.data} às ${a.hora}, que o advogado escolheu; se esse horário não estiver livre ou a pessoa ` +
+      `não puder, ofereça as duas vagas livres mais próximas com ${com} e agende a que a pessoa escolher (o advogado é avisado automaticamente)`
     : a.quando === "urgente" ? "nas duas vagas livres mais próximas, inclusive hoje, porque o advogado marcou o assunto como urgente"
     : "nas duas vagas livres mais próximas nos próximos 15 dias, ou no dia e período que a pessoa preferir";
   return `Agendamento pedido pelo escritório: ${com} pediu, pelo CRM, um atendimento com esta pessoa para tratar de: ${a.motivo}. ` +
@@ -377,7 +377,7 @@ export function promptAgendar(a: NonNullable<Contexto["agendar"]>) {
     `Se perguntar o que será tratado, informe somente o motivo acima, sem acrescentar fatos e sem parecer jurídico; ` +
     `se pedir para adiantar o assunto por mensagem ou por telefone, diga com cordialidade que ${com} prefere conversar pessoalmente e ` +
     `ofereça os horários; se insistir, use encaminhar_equipe. Se informar Matão ou cidade mais distante, não ofereça vaga, nem presencial, nem por vídeo ou telefone: use encaminhar_equipe para o advogado combinar. ` +
-    `Se recusar o atendimento, agradeça e use encaminhar_equipe.\n`;
+    `Se recusar o atendimento em qualquer horário, agradeça e use encaminhar_equipe. Resposta afirmativa curta ("sim", "pode", "ok") à pergunta da mensagem do escritório é aceite e nunca a ação "nada": peça as vagas ao Agendador e ofereça-as na mesma resposta.\n`;
 }
 
 // F527 · a lista de espera, oferecida somente a quem pede data mais cedo (aprovado pelo Paulo em 11.11.2026)
@@ -890,6 +890,17 @@ export const soImagem = (msgs: Msg[] = []) => {
   const r = msgs.slice(j + 1, i + 1);
   return r.length > 0 && r.every((m) => m.tipo === "imagem" && !String(m.texto || "").trim());
 };
+// F850 · rajada sem pedido (Paulo, 28.11.2026): mídia encaminhada sem texto ou aviso automático de loja/entrega não recebe resposta da IA;
+// F865 · fatura de operadora e robô de outra empresa (botões "Opções:", pesquisa de satisfação) também.
+// a conversa fica nova para a equipe. O guarda semNada empurrava o agente a responder o aviso automático.
+const RX_AUTOMATICA = /mensagem (?:é |e )?autom[aá]tica|n[aã]o precisa ser respondida|n[aã]o responda (?:a )?esta|esta mensagem foi gerada automaticamente|acompanhar (?:seu|o) envio|seu pedido (?:foi|est[aá]) (?:enviado|a caminho)|c[oó]digo de rastreio|sua fatura (?:est[aá]|vence|foi)|^Op[cç][oõ]es: |entendo melhor frases|me diz o que achou d/im;
+export const semPedido = (msgs: Msg[] = []) => {
+  const i = msgs.map((m) => m.direcao).lastIndexOf("entrada");
+  let j = i;
+  while (j >= 0 && msgs[j].direcao === "entrada") j--;
+  const r = msgs.slice(j + 1, i + 1);
+  return r.length > 0 && r.every((m) => (m.encaminhada && m.tipo !== "texto" && !String(m.texto || "").trim()) || RX_AUTOMATICA.test(String(m.texto || "")));
+};
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
 // As palavras são as de zap_conf_agradece (F422ab/F819); o cumprimento sozinho segue para a IA.
@@ -1086,7 +1097,8 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       // shortcut: sem a migração f422q no banco, a versão de 4 argumentos confirma; sai quando ela for aplicada
       await banco("zap_plantao_marcado", { ...conf, p_para: para || null }).catch(() => banco("zap_plantao_marcado", conf));
       await banco("pericia_atendimento_marcado", { p_conversa: conversa, p_data: v.data, p_inicio: v.inicio }).catch(() => null);   // F549
-      await banco("agendar_fechar", { p_conversa: conversa }).catch(() => null);   // F845
+      await banco("agendar_marcado", { p_conversa: conversa, p_data: v.data, p_inicio: v.inicio })   // F857: avisa horário diverso
+        .catch(() => banco("agendar_fechar", { p_conversa: conversa })).catch(() => null);
       return { marcado: true, aviso: "o sistema já enviou ao cliente a confirmação com dia, hora e orientações: não repita; se for presencial, informe somente o endereço" };
     },
     async remarcar_atendimento(i: { atendimentoId?: string; novoEventoId?: string }) {
@@ -1724,6 +1736,11 @@ if (typeof Deno !== "undefined") {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "imagem sem relação com o escritório", p_relato: "", p_nome: "" });
         return json({ acao: "nada", imagem: "sem relação" });
+      }
+      if (!x.remarcar && semPedido(x.mensagens)) {
+        await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
+          p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
+        return json({ acao: "nada", semPedido: true });
       }
       if (x.remarcar?.ler && x.conversa_id) {
         // a primeira resposta à confirmação: confirmar não passa pelo agente; o sistema manda a resposta do SIM

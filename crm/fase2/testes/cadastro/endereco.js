@@ -169,6 +169,14 @@ const VIACEP = {                       // resposta fictícia, formato do serviç
   conf(`endereço rural sem CEP grava assim mesmo (${JSON.stringify(c2.endereco)})`,
     c2.endereco === "Sítio Boa Esperança, nº s/n" && c2.cep === null);
 
+  // F864 · o CEP e a rua com número que o cliente escreveu no WhatsApp; CPF, telefone e processo não viram CEP
+  const zap = await p.evaluate(() => [
+    enderecoDoZap(["Rua das Flores, 123", "Centro", "cep 15.910-000"]),
+    enderecoDoZap(["CPF 111.111.111-11", "5500000000012", "0001234-56.2026.4.03.6314"])]);
+  conf(`endereço do WhatsApp: CEP e número tirados das mensagens (${JSON.stringify(zap[0])})`,
+    zap[0].cep === "15910000" && zap[0].numero === "123" && zap[0].logradouro === "Rua das Flores");
+  conf("endereço do WhatsApp: CPF, telefone e processo não viram CEP", !zap[1].cep && !zap[1].numero);
+
   console.log("=== endereço (F9.3 passo 1) ===");
   ok.forEach(([n, v]) => console.log((v ? "PASSOU  " : "FALHOU  ") + n));
   console.log("erros de console:", erros.length ? erros : "nenhum");

@@ -25,6 +25,8 @@ ANTES de processar um cliente, buscar TODAS as tarefas dele em TODAS as listas. 
 
 `(C)` da mesma data se COMPLEMENTA, nunca se refaz.
 
+**Fechamento de peça no CRM (29/11/2026).** Concluída a peça, registrar no caso, pelo MCP do CRM (`registrar_anotacao` e `atualizar_caso`), a anotação da providência e o prazo calculado como Prazo da IA, nunca fatal. Antes de gravar, ler o prazo existente do caso. Havendo divergência de data, informar as duas datas ao Paulo na resposta e não sobrescrever o prazo fatal. A anotação feita no CRM e a nova data seguem ao Microsoft To Do pela sincronização, de modo que não se digita a mesma data duas vezes.
+
 ## 2. Fechamento obrigatório de parecer e relatório
 
 Todo parecer e todo relatório terminam com duas seções, nesta ordem.
@@ -89,7 +91,9 @@ O MCP `acervo` responde pela produção do escritório e é base LOCAL. Reaprove
 
 Pesquisar pelo navegador conectado SEM pedir permissão, abrindo a FONTE OFICIAL e arquivando o inteiro teor.
 
-Cadeia de ferramentas, nesta ordem de preferência. SearXNG via crawl4ai (`http://host.docker.internal:8080/search?q=TERMOS&format=json`). Firecrawl como reserva. Extração de páginas, prints e PDFs pelo conector crawl4ai.
+Cadeia de ferramentas, nesta ordem de preferência. SearXNG via crawl4ai (`http://host.docker.internal:8080/search?q=TERMOS&format=json`). Firecrawl como reserva. Extração de páginas, prints e PDFs pelo conector crawl4ai. Firecrawl sem créditos, a pesquisa de precedente segue pelos MCPs locais (`superiores`, `trf3`, `normas`, `iurisprudencia`) antes de qualquer [NÃO CONFIRMADO].
+
+Conferência de jurisprudência pelo Obscura (ordem do Paulo, 29/11/2026). `obscura fetch <URL oficial> --dump markdown`, no computador do escritório, lê a fonte oficial sem abrir o Chrome e autoriza [CONFERIDO] quando o domínio é o do tribunal ou do órgão. O detalhe está em `pesquisa-jurisprudencia-chrome`, Nível 1-A.
 
 Nota de realidade. A disponibilidade dos conectores VARIA por sessão, e alguns caem no meio do trabalho. Caindo a cadeia acima, seguir pelo navegador conectado (Claude in Chrome) e registrar no relatório qual via foi usada. O que não muda é a exigência de fonte oficial e de arquivamento do inteiro teor.
 

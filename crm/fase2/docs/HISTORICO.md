@@ -1282,3 +1282,53 @@ Plano aprovado pelo Paulo em 28.11.2026. O botão (chave `zap_ia_agendar_botao`,
 
 ## F848 · Botão Agendar: escolha do momento do envio (28.11.2026, v14.51)
 Pedido do Paulo em 28.11. Campo "Enviar em" na janela do botão Agendar, preenchido com o próximo horário útil (agora, se dia útil entre 8h e 18h; senão 8h do próximo dia útil). Envio programado fica em estado "programado" e sai pela rotina agendar-programados (a cada 5 min). Migração f848_agendar_enviar_em.sql.
+
+## F849 · Gravação que falhava calada, sessão, duplo clique e coerência da aba Prazos (28.11.2026, v14.52)
+Pedido do Paulo em 28.11 (análises independentes por agentes). Gravação: Registrar movimento, trilha, Sem novidade, desfazer cumprimento, Separado e anotação do RPV avisam e revertem a tela quando o banco recusa (antes `catch` vazio). Sessão: falha de rede na renovação não desloga mais (só 400/401), refresh único para chamadas paralelas; sem rede a mensagem sai em português e há aviso "Sem internet". Duplo clique não grava duas vezes em `novoPgto`, `confirmarRecebido`, `registrarMovimento` e `semNovidade` (trava no fim de `42-whatsapp.js`). WhatsApp não consulta o banco com a aba oculta. Visual: contador da aba Prazos conta só o que a aba mostra (modo só To Do); Próximo prazo mostra o vencido e não quebra; contadores do menu recolhido com pastilha visível; resumo de ontem do Meu Dia sem caixa alta; campo vazio do caso sempre "a informar".
+
+## F852 · Enter da busca abre a ficha, Agenda flutuante pela ficha e cadastro sem sobrescrita (28.11.2026, v14.53)
+Escolhas do Paulo em 28.11 sobre os pendentes da F849. Enter na pesquisa abre a ficha do primeiro cliente (F316; o clique na linha segue abrindo o painel). A Agenda flutuante, fora do WhatsApp, agenda para o cliente da ficha aberta (`cliDaAgenda`). `clientes.campos`: `api()` relê o campo no banco antes de todo PATCH e leva só as chaves que a tela mudou desde a última leitura (`camposBase`, `mesclarCampos`), o que cobre os 26 pontos que gravam o campo inteiro; a mesma chave alterada por duas pessoas ao mesmo tempo ainda fica com a última gravação. "Concluir no Meu Dia mantém a linha": Paulo dispensou.
+## F850 · IA do WhatsApp não responde mídia encaminhada sem texto nem aviso automático (28.11.2026)
+- `semPedido()` no zap_plantao: rajada só de mídia encaminhada sem texto, ou de aviso automático de loja/entrega ("mensagem automática", "não precisa ser respondida"), vira `nada` antes do agente; a conversa fica nova para a equipe. Causa: o guarda `semNada` obrigava o agente a responder o aviso automático. Afetou 2 conversas em 27.11.
+- **F851** (28.11.2026): tema no estilo Attio (Refero Styles), a pedido do Paulo: Inter no texto e nos títulos (sai a Zilla Slab), neutros frios, cobalto #266DF0 em --sist, sombras azuladas. Só variáveis do tema; f304 e linha102 ajustados.
+
+## F853 · Botão Agendar: data e horário e motivo em minúscula (28.11.2026, v14.54)
+Relato do Paulo em 28.11. A IA tratava o "Sim" do cliente à pergunta do pedido como ação "nada"; o prompt do agendamento manda pedir as vagas e oferecê-las. "Data e horário" recusava a vaga preenchida porque os campos repetiam o id dos campos do pré-caso (ag-data/ag-hora); passam a agia-data/agia-hora. O motivo entra na frase ao cliente com inicial minúscula ("para falar sobre a perícia"), sem "tratar de". Migração f853_agendar_motivo_minuscula.sql.
+
+## F854 · Botão Agendar: novo pedido substitui o pedido em curso (28.11.2026, v14.55)
+Relato do Paulo em 28.11. O segundo pedido para o mesmo cliente era recusado ("já há um pedido de agendamento em curso"); agora substitui o anterior e a IA segue o novo motivo. Migração f854_agendar_substitui_pedido.sql.
+
+## F855 · Botão Agendar: assunto em frase legível (28.11.2026, v14.56)
+Relato do Paulo em 28.11 ("para pericia" incompreensível). A mensagem diz "para conversar sobre <assunto>"; o banco retira do início "falar sobre", "conversar sobre", "tratar de" e semelhantes (agendar_assunto). O campo passa a "Assunto", com exemplos "a perícia, a sentença, os documentos". Migração f855_agendar_texto_assunto.sql.
+
+## F857 · CRM igual ao To Do: tarefas pessoais, mover para Marcos e Movidos no CRM (28.11.2026, v14.57)
+Tarefa sem CPF fora das listas de casos (Bancos, Leilões, Pai, Pietra etc.) entra nas 📋 Minhas Tarefas do Paulo, com a lista de origem à frente do título; listas de modelos seguem fora (migrar.py, LISTAS_MODELO). O menu do botão direito ganha ☕ Marcos. Caso movido no CRM e ainda na lista antiga do To Do recebe o selo "Movido" e entra na lista 🔀 Movidos no CRM (relatório de divergência até 31/12). Nada escreve no To Do.
+## F856 · Botão Agendar: IA segue em conversa atribuída (28.11.2026)
+
+zap_ia_segue passa a valer também com agendar aguardando, até a equipe escrever depois do pedido. Antes, conversa atribuída ao advogado deixava o "Sim" do cliente apenas como sugestão.
+## F857 · Prazo único: o "Concluir em" do To Do (v14.57, 28.11.2026)
+Ordem do Paulo: na transição o CRM tem um só prazo, o "Concluir em" do Microsoft To Do. Com `PZ_SO_TODO` ligado, os avisos do PJe (`casos.prazos_tribunal`) saem da agenda, do Meu Dia, das listas e da aba Prazos, e a data da linha da lista (`cartaoCliente`) passa a ser apenas `casos.prazo` com `prazoDoTodo`. Tarefas de anotação e datas anotadas só no CRM deixam de dar a data da linha. Os dados ficam guardados. Causa do problema: o aviso do PJe "findo" pintava datas de outubro em 25 clientes.
+
+## F857 · Botão Agendar: recusa do horário escolhido oferece vagas (28.11.2026)
+
+Com dia e horário escolhidos, se o cliente não puder, a IA oferece as duas vagas mais próximas; agendado outro horário, agendar_marcado menciona o advogado.
+
+## F858 · Meu Dia: vencida é só o Concluir em do To Do (28.11.2026, v14.58)
+Decisão do Paulo (28.11.2026): o contador e a lista de vencidas do Meu Dia contam apenas o que vence no To Do (Concluir em do caso, tarefa e card); honorários, perícia a confirmar, mora, RPV, exigência e qualidade ficam nas listas próprias enquanto PZ_SO_TODO estiver ligado (`contaNoDia`, 06-agenda.js). Planejado não muda.
+
+## F859 · responsável das tarefas do To Do (29.11.2026)
+A Graph v1.0 não expõe a atribuição do To Do. Ela está no banco local do aplicativo To Do do Windows (todosqlite.db, tabela `assignments`, nome em `members`). `crm/fase2/atribuicoes_todo/ler.py` lê uma cópia desse banco no computador do escritório (Pauloescritorio, a cada 30 min) e chama `todo_atribuicoes_aplicar()`, que grava `todo_atribuicoes` e repete em `atribuicoes` (colaborador pelo primeiro nome). Troca no To Do troca a atribuição; a feita no CRM fica. Nada se escreve no To Do.
+
+## F861 · Confirmação de atendimento só em dia útil e sem cobrança de atendimento cancelado (29.11.2026)
+O reenvio das 9h saiu no domingo para atendimento de segunda que o cliente mandara cancelar na sexta. `zap_conf_disparar` e `zap_conf_relatorio` param em sábado, domingo e feriado (`pericia_util`). O reenvio não sai se a confirmação original foi apagada pela equipe ou se o cliente escreveu cancelamento nos últimos 7 dias. Migração `f861_confirmacao_dia_util.sql`.
+
+## F862 · O CRM grava no To Do a anotação e a nova data (29.11.2026)
+Ordem do Paulo (proposta 2 da análise dos vídeos de trabalho), antecipando o fim do "somente leitura até 31/12". `escrever_todo.py` ganha o modo estreito `ESCREVER_TODO=anotacoes` (`escrever_anotacoes`): só andamento com `ao_todo` (escrito por uma pessoa: Escrever, Anotar, Sem novidade) vai ao topo do corpo da tarefa, até 60 por rodada; apagado sai do corpo sem apagar a linha (Apagadas), editado troca o bloco. Não cria tarefa nem move de lista. O gatilho `caso_prazo_ao_todo` transforma a mudança de `casos.prazo` feita por usuário do CRM em despacho pendente, e a `ponte_despacho.py` leva a data ao "Concluir em". A ⭐ solta só vai com `PONTE_ESTRELA=1`. Workflow `crm-sync.yml`: as duas escritas ligadas; desliga com a variável `ESCRITA_TODO = 0`. Migração `f862_escrita_todo.sql`.
+
+## F863 · Propostas da análise dos vídeos nas telas (29.11.2026, v14.59)
+Anotar, Escrever, Sem novidade, Movimentou e Concluir por hoje gravam `ao_todo` (vão ao corpo da tarefa do To Do pela F862). Proposta 3: botão "Sem novidade (N)" nas seções Vencidas e Hoje do Meu Dia e do Planejado, para os casos conferíveis sem movimento de portal (PJe, PAT, CRPS) desde a última anotação da equipe; confirma numa caixa e tem um só desfazer (`semNovidadeLote`, `semNovidade(..., lote)`). Proposta 4: botão Pasta no painel lateral; o protocolo `crmpasta:` leva "Nome #CPF" e o `abrir-pasta.ps1` acha `Processos\<letra>\<Nome> #<CPF>` (sem achar, abre a pasta da letra, sem criar duplicata). Proposta 6: etapa "CPF do instituidor/falecido/recluso" vira nota da ficha e não CPF do cliente (`migrar.classificar_item_checklist`). Proposta 8: Documentos novos das Novidades abertos. Proposta 9: botão com o nome do sistema (PJe, eproc, e-SAJ) no cartão Judicial abre o processo.
+
+## F864 · Endereço do WhatsApp e realinhamento das skills (29.11.2026, v14.59)
+Proposta 5: no editor de endereço da ficha, o botão "do WhatsApp" lê as mensagens recebidas do cliente (`enderecoDoZap`, sem IA) e preenche o CEP de 8 dígitos isolados (consulta o ViaCEP) e a linha "Rua X, 123"; CPF, telefone e número de processo não viram CEP; nada grava sem o Guardar. A procuração e o contrato já saíam da ficha (F220). Skills: Obscura como via de conferência de jurisprudência (Nível 1-A), MCPs locais quando o Firecrawl falha, negrito e `@fecho DD/MM/AAAA` na primeira versão (o md2docx.js aceita a data do protocolo), entrega .docx e .pdf na pasta do cliente, Prazo da IA registrado no CRM com alerta de divergência (proposta 7). Testes f442 e f454 apontam o Reagendar pelo onclick, porque a seção Vencidas passou a ter dois botões.
+
+- **F865 (29.11.2026)** · IA do WhatsApp: fatura de operadora e robô de outra empresa (botões "Opções:", pesquisa de satisfação) entram no filtro sem pedido da F850 (zap_plantao); confirmação de atendimento apagada no celular tira a resposta do cliente do fluxo da confirmação (zap_conf_apagada, migração f865). O vídeo encaminhado respondido em 27/11 foi anterior à publicação da F850 (v93, 28/11 15:08).

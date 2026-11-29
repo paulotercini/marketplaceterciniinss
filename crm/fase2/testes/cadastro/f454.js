@@ -56,7 +56,7 @@ FIX.tarefas = [{ id: "t-f451", titulo: "Tarefa pessoal fictícia", concluida: fa
   await p.evaluate(() => { filtroPlanColab = null; filtroPlanNat = ""; visao = "planejado"; render(); });
   await p.waitForTimeout(300);
   // (b) o Reagendar em lote anota no caso
-  await p.locator('section.pl-grupo[data-tom="venc"] .reag-bt').click(); await p.waitForTimeout(200);
+  await p.locator('section.pl-grupo[data-tom="venc"] .reag-bt[onclick^="reagendarVencidas"]').click(); await p.waitForTimeout(200);
   await p.locator('button.esp-it:has-text("Amanhã")').click(); await p.waitForTimeout(600);
   const n = posts.find(b => b.caso_id === RET);
   conf(`o retorno reagendado anota no caso (${n && n.texto})`, n && /^Prazo do Microsoft To Do levado de \d{2}\/\d{2}\/\d{4} para \d{2}\/\d{2}\/\d{4} por \S+ \(reagendado em lote\)\.$/.test(n.texto));

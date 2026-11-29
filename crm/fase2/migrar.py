@@ -16,7 +16,7 @@ Mapeamento (decisões de ago/2026):
     a lista deixa de existir na tela.
   - Tarefa concluída no To Do -> fase='encerrado' (origem_lista preserva de onde veio).
   - Lista pessoal 'Tarefas' -> tarefas particulares do Paulo.
-  - Outras listas: só tarefas com CPF entram (fase='outro'); o resto é contado e pulado.
+  - Outras listas: tarefa com CPF vira caso (fase='outro'); sem CPF vira tarefa particular do Paulo (F857).
   - Lista Marcos (F614): toda tarefa entra (fase='outro'); sem CPF, a ficha leva a nota 'falta_cpf'; sem CPF nem ficha pelo nome, só entra o título que parece pessoa (F614b).
   - Blocos `DD.MM.AAAA (X):` -> andamentos com autor; perícias/audiências -> eventos.
   - Anti-eco: blocos idênticos a andamentos criados no app (mesmo caso, dia e
@@ -54,6 +54,8 @@ LISTA_FASE = {
     "Tarefas com Prazo": "outro",
 }
 LISTA_PARTICULAR = "Tarefas"        # lista pessoal do To Do -> tarefas do Paulo
+# F857 · listas de modelos de peça (F254): sem cliente e sem tarefa pessoal, ficam fora
+LISTAS_MODELO = {"Escritório", "Petição Inicial", "Recurso Administrativo", "Impugnações", "Audiências"}
 DONO_PARTICULAR = "P"
 TZ = "-03:00"                        # America/Sao_Paulo (sem DST desde 2019)
 RE_PROTOCOLO = re.compile(r"protocolo\D{0,12}(\d{6,})", re.I)
@@ -157,6 +159,9 @@ def classificar_item_checklist(txt, cpf_cliente=None):
     if RE_DATA_APOS.search(t):
         return ("nota", ("aposentadoria", t))
     m = RE_CPF_FMT.search(t)
+    if m and re.search(r"institu|falecid|[óo]bito|reclus|preso\b", t, re.I):
+        # F862 · "CPF do instituidor ...": o CPF é de quem morreu ou foi preso, nunca o do cliente (vídeo de 29.11.2026)
+        return ("nota", ("instituidor", t))
     if m:
         # "Filho da Fulana de Tal #CPF": o CPF é do parente, e não do cliente
         resto = re.sub(r"\b(cpf|n[º°o]?)\b[:.\s]*", " ", (t[:m.start()] + t[m.end():]).replace("#", " "), flags=re.I).strip(" :-")
@@ -334,10 +339,16 @@ def mapear(dados, cpf_por_nome=None):
     for t in dados["tarefas"]:
         lista = t["lista"]
 
-        if lista == LISTA_PARTICULAR:
+        # F857 · tarefa sem CPF fora das listas de casos é pessoal (decisão do Paulo, 28.11.2026):
+        # vai às 📋 Minhas Tarefas dele, com o nome da lista de origem à frente
+        pessoal = (lista not in LISTA_FASE and lista not in LISTAS_MODELO and not lista_marcos(lista)
+                   and not t["cpf"])
+        if lista == LISTA_PARTICULAR or pessoal:
             tid = uid("tarefa", t["id"])
             tarefas[tid] = {
-                "id": tid, "caso_id": None, "titulo": t["titulo"], "prazo": t["prazo"],
+                "id": tid, "caso_id": None,
+                "titulo": t["titulo"] if lista == LISTA_PARTICULAR else f"{lista} · {t['titulo']}",
+                "prazo": t["prazo"],
                 "concluida": t["concluida"],
                 "concluida_em": t["concluida_em"] and t["concluida_em"] + "T12:00:00" + TZ,
                 "particular_de": ("__INICIAL__", DONO_PARTICULAR),
@@ -1004,6 +1015,9 @@ def redirecionar_fundidos(mapa, marcados):
         return k
 
     n = 0
+    # F857 · o "Concluir em" da tarefa aberta do caso fundido é o prazo do destino (Paulo, 28.11.2026: o CRM repete o To Do)
+    mapa["prazos_fundidos"] = {destino(k["id"]): k.get("todo_prazo") for k in mapa.get("casos") or []
+                               if k.get("id") in para and not k.get("encerrado_em")}   # a marca do CRM já encerrou a casca; encerrado_em vazio = tarefa aberta
     for chave in ("andamentos", "eventos", "tarefas", "tarefas_docs", "pagamentos"):
         for linha in mapa.get(chave) or []:
             if linha.get("caso_id") in para:
@@ -2059,6 +2073,12 @@ def subir_rest(mapa):
     n_fus = redirecionar_fundidos(mapa, marcados)
     if n_fus:
         print(f"  anotações, eventos e tarefas de casos fundidos levados ao destino: {n_fus}")
+    for kid, pz in (mapa.get("prazos_fundidos") or {}).items():
+        try:
+            _rest(url, chave, "PATCH", f"/rest/v1/casos?id=eq.{kid}", {"prazo": pz, "todo_prazo": pz},
+                  prefer="return=minimal")
+        except Exception as e:                  # noqa: BLE001 — um caso não para a rodada
+            print(f"  aviso: prazo do To Do não levado ao caso de destino {kid} ({e})")
 
     # 💵 ABERTO -> RECEBIDO, NUNCA O CONTRÁRIO. O item ainda aberto no To Do não
     # manda status nem pago_em: a parcela que o CRM deu por recebida (botão

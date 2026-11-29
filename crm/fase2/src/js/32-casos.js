@@ -876,34 +876,37 @@ function semNovidadeMenu(casoId, ev){
   caixa(`<h3 style="margin:0 0 8px">${esc(c.rot)}: voltar a conferir em</h3>
     <div class="conf-dias">${[3, 7, 15, 30].map(n=>`<button type="button" class="esp-it${n===c.dias?" on":""}" onclick="fecharCaixa();semNovidade('${casoId}',${n})">${n} dias</button>`).join("")}</div>`);
 }
-async function semNovidade(casoId, dias, ev){
-  if(ev) ev.stopPropagation();
+async function semNovidade(casoId, dias, ev, lote){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
   const k = D.casoPorId.get(casoId); if(!k) return;
   const c = confDaFase(k), quando = proxDiaUtil(somaDias(hoje(), dias || c.dias)), hj = hoje();
   const texto = `${c.txt} Conferir de novo em ${fmtBarra(quando)}.`;
   let and = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto})}); }
-  catch(e){ return aviso("Não gravou a conferência — tente de novo"); }
-  if(!and) return;
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})}); }   // F862 · vai ao To Do
+  catch(e){ return lote ? null : aviso("Não gravou a conferência — tente de novo"); }
+  if(!and) return null;
   api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   // a conferência que vencia (o lembrete de conferir, de hoje ou de antes) sai; a data volta daqui a N dias
   const velhas = (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!t.concluida_em && t.natureza==="lembrete" && t.lembrar_em && t.lembrar_em<=hj);
   const agora = new Date().toISOString();
+  let falha = "";   // vai na faixa do desfazer, que apagaria um aviso solto
   for(const t of velhas){ t.concluida_em = agora;
-    api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:agora})}).catch(()=>{}); }
+    try{ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:agora})}); }
+    catch(e){ t.concluida_em = null; falha = ". Não foi possível gravar a conclusão do lembrete anterior: "+msgErro(e); } }
   // o "Concluir em" do To Do (casos.prazo) vencido é a própria data de conferir: anda junto. Ele não é apagado, porque
   // o To Do só preenche o vazio e devolveria a data velha
   const prazoAntes = k.prazo; let tf = null;
-  if(k.prazo && k.prazo<=hj){ k.prazo = quando; await patchCaso(casoId, {prazo:quando}).catch(()=>{}); }
+  if(k.prazo && k.prazo<=hj){ k.prazo = quando;
+    try{ await patchCaso(casoId, {prazo:quando}); }
+    catch(e){ k.prazo = prazoAntes; falha = ". Não foi possível gravar a nova data de conferência: "+msgErro(e); } }
   else { try{ [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:quando, natureza:"lembrete"})});
-    tarefaNaMemoria(tf); }catch(e){} }
+    tarefaNaMemoria(tf); }catch(e){ falha = ". Não foi possível gravar o lembrete da nova conferência: "+msgErro(e); } }
   const repinta = () => { montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); };
-  repinta();
-  avisoDesfazer(`${c.rot} · conferir de novo em ${fmtBarra(quando)}`, async ()=>{
+  const desfazer = async (soDados)=>{
     await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a.id!==and.id);
     for(const t of velhas){ t.concluida_em = null;
@@ -911,8 +914,41 @@ async function semNovidade(casoId, dias, ev){
     if(tf){ api(`/rest/v1/andamento_tarefas?id=eq.${tf.id}`,{method:"DELETE"}).catch(()=>{});
       D.tarefasPorCaso.set(casoId, (D.tarefasPorCaso.get(casoId)||[]).filter(t=>t.id!==tf.id)); }
     if(prazoAntes!==k.prazo){ k.prazo = prazoAntes; await patchCaso(casoId, {prazo:prazoAntes}).catch(()=>{}); }
+    if(soDados) return;
     repinta(); aviso("Conferência desfeita", false);
-  });
+  };
+  if(lote) return desfazer;   // F862 · no lote, um só desfazer para todos
+  repinta();
+  avisoDesfazer(`${c.rot} · conferir de novo em ${fmtBarra(quando)}${falha}`, ()=>desfazer());
+}
+// F862 · proposta 3 da análise dos vídeos (29.11.2026): "Sem novidade" EM LOTE. Da seção do Meu Dia ou do Planejado,
+// os casos conferíveis em que nenhum portal (PJe, PAT, CRPS) trouxe movimento desde a última anotação da equipe
+// (ou nos últimos 30 dias) ganham, num clique e com um só desfazer, a mesma anotação e a mesma nova data do botão do caso.
+const PORTAIS_MOV = ["pat","crps","pje"];
+function semMovimento(k){
+  if(!conferivel(k) || !D.and30) return false;
+  let ult = "";
+  for(const a of D.and30) if(a.caso_id===k.id && a.autor_id && !ORIGENS_ROBO.includes(a.origem) && a.criado_em>ult) ult = a.criado_em;
+  return !D.and30.some(a=>a.caso_id===k.id && PORTAIS_MOV.includes(a.origem) && (!ult || a.criado_em>ult));
+}
+const casosSemMov = itens => [...new Set(itens.map(i=>i.k).filter(k=>k && semMovimento(k)))];
+let _semMovTom = "";
+function semNovidadeLote(tom){
+  _semMovTom = tom; const ks = (_semMovLote[tom]||[]).filter(semMovimento); if(!ks.length) return aviso("Nenhum caso sem movimento nesta seção");
+  caixa(`<h3 style="margin:0 0 8px">Sem novidade em ${ks.length} ${ks.length===1?"caso":"casos"}</h3>
+    <p class="meio-sub">Nenhum portal trouxe movimento desde a última anotação. Cada um recebe a anotação da conferência e a nova data da sua fase.</p>
+    <ul class="lote-lista">${ks.slice(0,40).map(k=>`<li>${esc((D.cliPorId.get(k.cliente_id)||{}).nome||k.titulo||"")} · ${esc(confDaFase(k).rot)} · +${confDaFase(k).dias} d</li>`).join("")}${ks.length>40?`<li>e mais ${ks.length-40}</li>`:""}</ul>
+    <div class="ae-fim"><button type="button" class="ae-canc" onclick="fecharCaixa()">Cancelar</button><button type="button" class="btn-mini forte" onclick="fecharCaixa();aplicarSemNovidadeLote()">Confirmar</button></div>`);
+}
+async function aplicarSemNovidadeLote(){
+  const ks = (_semMovLote[_semMovTom]||[]).filter(semMovimento), undos = [];
+  for(const k of ks){ const u = await semNovidade(k.id, 0, null, true); if(u) undos.push(u); }
+  montarSidebar(); render(); if(clienteAberto) repintarFicha();
+  const falhou = ks.length - undos.length;
+  avisoDesfazer(`Sem novidade em ${undos.length} ${undos.length===1?"caso":"casos"}${falhou?` · ${falhou} não gravaram`:""}`, async ()=>{
+    for(const u of undos.reverse()) await u(true);
+    montarSidebar(); render(); if(clienteAberto) repintarFicha(); aviso("Conferências desfeitas", false);
+  }, 30000);
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F291 · CONCLUIR POR HOJE (Onda A do fluxo do To Do, pedido do Paulo de 29.10.2026)
@@ -1002,7 +1038,7 @@ async function aplicarDespacho(k, s, nota, lote){
   let and = null;
   if(nota) try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:nota})}) || [];
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:nota, ao_todo:true})}) || [];   // F862 · vai ao To Do
     if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
     if(and && /@\p{L}/u.test(nota)) criarMencoes(nota, k.id, and.id).catch(()=>{});
   }catch(e){ aviso("A anotação não gravou — o resto foi feito"); }
@@ -1123,8 +1159,11 @@ async function gravarSeparar(){
   if(and && Array.isArray(D._andsFicha) && clienteAberto===c.id) D._andsFicha.unshift(and);
   if(s.para!==eu.id) criarMencoes(texto, k.id, and.id).catch(()=>{});
   const item = {id:"en_"+Date.now().toString(36), docs, anexos:[...novos, ...ans].map(a=>a.id), caso_id:k.id, and_id:and.id, tf_id:tf&&tf.id, para:s.para, ate:s.ate, em:hoje(), por:eu.id};
+  const camposAntes = c.campos;
   c.campos = {...(c.campos||{}), entregar:[...entregarDe(c), item]};
-  await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:c.campos})}).catch(()=>{});
+  try{ await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:c.campos})}); }
+  catch(e){ c.campos = camposAntes; if(clienteAberto===c.id) repintarFicha();
+    return aviso("A anotação e a tarefa foram criadas, mas não foi possível gravar os papéis na pasta do cliente: "+msgErro(e)); }
   aviso(`🖨 Separado: ${nomeQuem} imprime até ${fmtBarra(s.ate)}`, false);
   if(clienteAberto===c.id) repintarFicha();
 }
