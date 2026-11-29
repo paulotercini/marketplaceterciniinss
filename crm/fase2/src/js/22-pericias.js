@@ -163,7 +163,7 @@ const valorPre = (k, val) => /^\d{4}-\d{2}-\d{2}$/.test(String(val)) ? fmtBarra(
 function avaliarReq(op, x){
   const lista = REQ_BENEF[op]; if(!lista) return null;
   const rs0 = lista.map(r=>{ let m;
-    try{ m = r.mede(x) || {est:"info", txt:""}; }catch(e){ m = {est:"informar", txt:"não consegui medir este requisito"}; }
+    try{ m = r.mede(x) || {est:"info", txt:""}; }catch(e){ m = {est:"informar", txt:"não foi possível medir este requisito"}; }
     return {r, m}; });
   // F235 · o valor tirado do dossiê aparece uma vez, no primeiro requisito que ainda pede a resposta (antes se repetia em cada um)
   const dono = {}; for(const k of Object.keys(x.preUsado||{})){ const q = rs0.find(({r, m})=>(r.campos||[]).includes(k) && !["ok","info","opcao"].includes(m.est)) || rs0.find(({r})=>(r.campos||[]).includes(k)); if(q) dono[k] = q.r.id; }

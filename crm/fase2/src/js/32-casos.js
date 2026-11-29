@@ -157,7 +157,7 @@ async function abrirDecisao(caminho){
   try{                                            // bloqueia janela tardia
     const url=await linkArquivo(caminho);
     if(guia) guia.location=url; else window.location=url;
-  }catch(e){ if(guia) guia.close(); aviso("Não consegui abrir a decisão"); }
+  }catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir a decisão"); }
 }
 
 // monta uma mensagem curta e clara para o cliente com a situação do(s) recurso(s)
@@ -230,7 +230,7 @@ async function criarCasoDoRecurso(k, nup){
   for(const c of CAMPOS_HERDADOS) if(k[c]!==undefined && k[c]!==null) corpo[c]=k[c];
   const [novo] = await api(`/rest/v1/casos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify(corpo)}).catch(()=>[]);
-  if(!novo) return aviso("Não consegui criar o caso");
+  if(!novo) return aviso("Não foi possível criar o caso");
   for(const cid of (D.atrDoCaso.get(k.id)||[]))
     await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:novo.id, colaborador_id:cid})}).catch(()=>{});
@@ -958,9 +958,6 @@ async function aplicarSemNovidadeLote(){
 // quatro a seis cliques. Aqui é um gesto: o círculo da linha ou o botão do caso. A ⭐ do caso só a
 // pessoa acende (decisão do Paulo, 29.10.2026). A ponte (crm/fase2/ponte_despacho.py) leva a data e a
 // estrela apagada ao To Do antes da sincronização, que de outro modo devolveria a estrela.
-function botaoDespacho(k){
-  return `<button class="desp-circ" data-despachar="${k.id}" title="Concluir por hoje: escolher quando volta e tirar do Meu Dia" aria-label="Concluir por hoje"></button>`;
-}
 function proxSegunda(base){
   const b = base || hoje(), d = new Date(b + "T12:00:00");
   return somaDias(b, ((8 - d.getDay()) % 7) || 7);

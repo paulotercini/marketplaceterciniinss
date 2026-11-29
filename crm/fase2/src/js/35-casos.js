@@ -465,7 +465,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
       await salvarProcessos(deId, processosDoCaso(de).filter(x=>soDig(x.numero)!==d));
       if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) await salvarProcessos(paraId, [...processosDoCaso(para), {...p, principal:false}]);
     }
-  }catch(e){ if(!opts.quieto) aviso("Não consegui levar o número — rode o crm/fase2/schema_por_em_dia.sql no Supabase se faltar coluna"); return false; }
+  }catch(e){ if(!opts.quieto) aviso("Não foi possível levar o número — rode o crm/fase2/schema_por_em_dia.sql no Supabase se faltar coluna"); return false; }
   // os andamentos do número vão com ele, e os documentos e as tarefas desses andamentos também;
   // o que o caso de destino já tem (mesma origem, mesmo origem_id, que o banco não deixa repetir) fica no de origem
   const noDestino = new Set((D._andsFicha||[]).filter(a=>a.caso_id===paraId && a.origem_id).map(a=>a.origem+"|"+a.origem_id));
@@ -1156,7 +1156,7 @@ async function levarAndamento(andId, paraId){
   const deId = a.caso_id, ids = [a.id, ...(D._andsFicha||[]).filter(x=>x.responde_a===a.id).map(x=>x.id)].join(",");
   const mudar = {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:paraId})};
   try{ await api(`/rest/v1/andamentos?id=in.(${ids})`, mudar); }
-  catch(e){ return aviso("Não consegui levar a anotação — o outro caso já tem este mesmo andamento?"); }
+  catch(e){ return aviso("Não foi possível levar a anotação — o outro caso já tem este mesmo andamento?"); }
   await api(`/rest/v1/anexos?andamento_id=in.(${ids})`, mudar).catch(()=>{});
   await api(`/rest/v1/andamento_tarefas?andamento_id=in.(${ids})`, mudar).catch(()=>{});
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,

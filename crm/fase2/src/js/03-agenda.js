@@ -24,7 +24,7 @@ async function cadastrarDoPat(protocolo){
     [cli]=await api(`/rest/v1/clientes`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({nome:n.nome, cpf, dn:n.dn||null, nome_mae:n.nome_mae||null,
         telefone:n.telefone||null, campos})})||[];
-  }catch(e){ return aviso("Não consegui cadastrar: "+String(e.message||e).slice(0,100)); }
+  }catch(e){ return aviso("Não foi possível cadastrar: "+String(e.message||e).slice(0,100)); }
   if(!cli) return aviso("O banco não devolveu a ficha — tente de novo");
   D.clientes.push(cli); D.cliPorId.set(cli.id, cli);
   if(D.casosDoCliente && !D.casosDoCliente.has(cli.id)) D.casosDoCliente.set(cli.id, []);
@@ -176,7 +176,7 @@ function telaImportarPat(){
           const k = D.casoPorId.get(a.caso_id)||{}; const cl = D.cliPorId.get(k.cliente_id)||{};
           return `<tr><td>${esc(cl.nome||"—")}</td>
             <td style="white-space:pre-wrap">${esc(a.texto)}</td></tr>`;}).join("")}
-      </table>`:"<p class='meio-sub'>Nenhum movimento novo — nada a escrever.</p>"}
+      </table>`:"<p class='meio-sub'>Nenhum movimento novo.</p>"}
       <button class="novo-cli" style="width:auto;margin:12px 0 0;padding:10px 20px"
         onclick="aplicarCrps('${planoCrpsAtual.coleta_id}')">Aplicar ${q.movimentos} movimento(s)</button>`; })()}
     ${!planoPjeAtual ? "" : (()=>{ const q = planoPjeAtual.resumo; return `
@@ -212,7 +212,7 @@ function telaImportarPat(){
           const k = D.casoPorId.get(a.caso_id)||{}; const cl = D.cliPorId.get(k.cliente_id)||{};
           return `<tr><td>${esc(cl.nome||"—")}</td>
             <td style="white-space:pre-wrap">${esc(a.texto)}</td></tr>`;}).join("")}
-      </table>`:"<p class='meio-sub'>Nenhum movimento novo — tudo o que o acervo mostra a ficha já sabia.</p>"}
+      </table>`:"<p class='meio-sub'>Nenhum movimento novo.</p>"}
       <button class="novo-cli" style="width:auto;margin:12px 0 0;padding:10px 20px"
         onclick="aplicarPje('${planoPjeAtual.coleta_id}')">Aplicar ${q.movimentos} movimento(s)</button>`; })()}
     ${!planoPjeProcAtual ? "" : (()=>{ const q = planoPjeProcAtual.resumo, p = planoPjeProcAtual; return `
@@ -235,7 +235,7 @@ function telaImportarPat(){
           a.quando?esc(fmt(a.quando.slice(0,10))):"—"}</td>
           <td style="white-space:pre-wrap">${esc(a.texto)}</td></tr>`).join("")}
         ${p.andamentos.length>60?`<tr><td colspan="2" class="meio-sub">…e mais ${p.andamentos.length-60}</td></tr>`:""}
-      </table>`:"<p class='meio-sub'>Nenhum movimento novo — a ficha já tinha essa história toda.</p>"}
+      </table>`:"<p class='meio-sub'>Nenhum movimento novo.</p>"}
       <button class="novo-cli" style="width:auto;margin:12px 0 0;padding:10px 20px"
         onclick="aplicarPjeProc('${p.coleta_id}')">Gravar ${q.movimentos} movimento(s) na história do caso</button>`}`; })()}
     ${!r ? "" : `
@@ -311,7 +311,7 @@ function ligarImportarPat(){
       arquivoPat = normalizarColeta(JSON.parse(await f.text()));
       planoPat = await montarPlanoPat(arquivoPat);
       render();
-    }catch(e){ aviso("Não consegui ler o arquivo: "+e.message); }
+    }catch(e){ aviso("Não foi possível ler o arquivo: "+e.message); }
   };
 }
 async function aplicarPat(){
@@ -1074,11 +1074,6 @@ function dbResponder(k, andId){
 }
 // o ícone do AdvPrev (o mesmo da tela de início), ao lado de docs/crm/index.html (F467, pedido do Paulo de 09.11.2026)
 const DB_LOGO_ADV = `<img src="icone-192.png" alt="">`;
-function dbQuando(iso){
-  if(!iso) return "";
-  const d = dataSP(iso), n = diasEntreIso(d, hoje());
-  return `${fmtBarra(d)} ${horaSP(iso)} · ${n<=0 ? "hoje" : n===1 ? "ontem" : `há ${n} dias`}`;
-}
 // F671 · "Último há 2 dias" no cabeçalho e a data e hora antes de cada anotação (pedido do Paulo de 21.11.2026)
 function dbUltimo(iso){
   if(!iso) return "";
@@ -1242,7 +1237,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F874 · a Pasta ao lado do WhatsApp (pedido do Paulo, 29.11.2026) */""}${celular() ? "" : `<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="Abrir a pasta do cliente no Windows Explorer">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button>`}<button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875 · a Pasta ao lado do WhatsApp (pedido do Paulo, 29.11.2026) */""}${celular() ? "" : `<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="Abrir a pasta do cliente no Windows Explorer">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button>`}<button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}

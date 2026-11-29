@@ -508,7 +508,7 @@ async function anexarAssinado(cliId, inpId){
     if(an) (D.anexos=D.anexos||[]).unshift(an);
     aviso("📎 Documento assinado guardado");
     repintarFicha();
-  }catch(e){ aviso("Não consegui enviar o arquivo — tente de novo"); }
+  }catch(e){ aviso("Não foi possível enviar o arquivo — tente de novo"); }
 }
 // F195 · o documento gerado ou assinado vai ao cliente pelo WhatsApp, sem baixar
 // e anexar à mão: o assinado (PDF ou foto) vai como está; o gerado, que é HTML,
@@ -541,7 +541,7 @@ async function docAoZap(id){
         body:JSON.stringify({conversa_id:cid, direcao:"saida", autor_id:eu.id, tipo:tipoDoArquivo(blob),
           texto:legenda||null, midia_url:caminho, midia_nome:nome, midia_mime:blob.type||null, status:"fila"})});
       aviso(`📲 Enviado a ${para.split(" ")[0]} pelo WhatsApp`, false);
-    }catch(e){ aviso("Não consegui mandar pelo WhatsApp: "+msgErro(e)); }
+    }catch(e){ aviso("Não foi possível mandar pelo WhatsApp: "+msgErro(e)); }
   };
 }
 // o HTML do gerado (uma <section> por folha A4) vira PDF: cada folha numa

@@ -96,7 +96,7 @@ async function salvarAnotacaoRapida(){
       novoCli.campos={atendimento:[nota]};
       await api(`/rest/v1/clientes?id=eq.${novoCli.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({campos:novoCli.campos})});
-    }catch(e){ return aviso("Não consegui cadastrar — tente de novo"); }
+    }catch(e){ return aviso("Não foi possível cadastrar — tente de novo"); }
     D.clientes.push(novoCli); D.cliPorId.set(novoCli.id, novoCli);
     if(!D.casosDoCliente.has(novoCli.id)) D.casosDoCliente.set(novoCli.id, []);
     reindexarCliente(novoCli);
@@ -113,7 +113,7 @@ async function salvarAnotacaoRapida(){
         body:JSON.stringify({nome:arLead.nome, telefone:arTelV.trim()||null, origem:"ligação/balcão",
           beneficio_interesse:t.slice(0,80), responsavel_id:eu.id})});
       if(l) D.leads.unshift(l);
-    }catch(e){ return aviso("Não consegui criar o interessado — tente de novo"); }
+    }catch(e){ return aviso("Não foi possível criar o interessado — tente de novo"); }
     arLead=null; fecharCaixa(); limparRascunho("ar"); plim();
     aviso("Interessado no funil 💼 Vendas, com a anotação", false);
     montarSidebar(); render();
@@ -160,7 +160,7 @@ async function salvarAnotacaoRapida(){
       if(/@\p{L}/u.test(t)) await mencionarNoCliente(arCliSel, t);   // F236
       aviso(`Anotação${urg?" 🔥 urgente":""} guardada na ficha de ${(cli.nome||"").split(" ")[0]}`, false);
     }
-  }catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   const cliId=arCliSel; arCliSel=null;
   fecharCaixa(); limparRascunho("ar"); plim();
   montarSidebar();
@@ -595,7 +595,7 @@ async function pedirDocsAtendimento(cliId, espDada){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
-  }catch(e){ return aviso("Imprimiu, mas não consegui registrar o pedido — tente de novo"); }
+  }catch(e){ return aviso("Imprimiu, mas não foi possível registrar o pedido — tente de novo"); }
   aviso(`${itens.length} documento(s) impressos e registrados como pedidos ao cliente`, false);
   abrirFicha(cliId);
 }
@@ -610,7 +610,7 @@ async function docEntregue(cliId, pi, ii){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
-  }catch(e){ return aviso("Não consegui gravar — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível gravar — tente de novo"); }
   abrirFicha(cliId);
 }
 
@@ -926,7 +926,7 @@ async function solicitarDocsAnotacao(casoId){
         body:JSON.stringify({caso_id:casoId, titulo, ...(ate?{prazo:ate}:{})})});
       if(t){ D.tarefas.push(t); novos++; }
     }
-  }catch(e){ return aviso("Não consegui criar o checklist: "+String(e.message||e).slice(0,100)); }
+  }catch(e){ return aviso("Não foi possível criar o checklist: "+String(e.message||e).slice(0,100)); }
   // entra na ANOTAÇÃO em curso, preservando o que já estava digitado — o
   // migrar reconhece a frase e não recria os itens na sincronização
   const ta=document.getElementById("and-texto");
@@ -1131,6 +1131,7 @@ function aplicarMenu(){
              : pref ? pref==="mini"
              : false;
   app.classList.toggle("mini-lateral", mini);
+  const bl=document.getElementById("btn-lateral"); if(bl) bl.setAttribute("aria-expanded", String(!mini));   // F874
   if(!mini) esconderEtiqueta();   // menu aberto já mostra o nome; o balão sobra
 }
 
@@ -1192,7 +1193,7 @@ async function agendaApi(acao, dados={}){
     const resp = await fetch(agendaUrl(), { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
       body: JSON.stringify({ acao, token: agendaToken(), ...dados }) });
     json = await resp.json();
-  }catch(err){ const e=new Error("Não consegui falar com a agenda. Confira a internet e tente de novo."); e.codigo="REDE"; throw e; }
+  }catch(err){ const e=new Error("Não foi possível falar com a agenda. Confira a internet e tente de novo."); e.codigo="REDE"; throw e; }
   if(!json.ok){ const e=new Error(json.erro||"Erro na agenda"); e.codigo=json.codigo; throw e; }
   return json;
 }

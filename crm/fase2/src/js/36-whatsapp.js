@@ -281,7 +281,7 @@ async function salvarCliCampo(cliId, campo, valor){
   }catch(e){
     const msg = String((e && e.message) || e);
     if(!/PGRST204|42703|does not exist|schema cache/i.test(msg)){
-      aviso("Não consegui guardar — tente de novo"); return false;
+      aviso("Não foi possível guardar — tente de novo"); return false;
     }
     const civil = {...(((c.campos||{}).civil)||{})};
     if(v === null) delete civil[campo]; else civil[campo] = v;
@@ -289,7 +289,7 @@ async function salvarCliCampo(cliId, campo, valor){
     try{
       await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({campos: c.campos})});
-    }catch(e2){ aviso("Não consegui guardar — tente de novo"); return false; }
+    }catch(e2){ aviso("Não foi possível guardar — tente de novo"); return false; }
     return true;
   }
 }
@@ -346,10 +346,10 @@ async function salvarTelefones(cliId, lista){
   }catch(e){
     const msg = String((e && e.message) || e);
     if(!/PGRST204|42703|does not exist|schema cache/i.test(msg))
-      return aviso("Não consegui guardar o telefone — tente de novo");
+      return aviso("Não foi possível guardar o telefone — tente de novo");
     c.campos = {...(c.campos||{}), telefones:lista};
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({campos:c.campos})}).catch(()=>aviso("Não consegui guardar o telefone"));
+      body:JSON.stringify({campos:c.campos})}).catch(()=>aviso("Não foi possível guardar o telefone"));
   }
   // o principal é o primeiro marcado como WhatsApp — é dele que sai a conversa
   const p = lista.find(t=>t.zap) || lista[0];
@@ -593,7 +593,7 @@ async function buscarCep(cliId){
     recado.textContent = j.logradouro ? "" : "CEP de cidade inteira — digite a rua";
     const n = document.getElementById("end-numero"); if(n) n.focus();
   }catch(e){
-    recado.textContent = "não consegui consultar o CEP — preencha à mão";
+    recado.textContent = "não foi possível consultar o CEP — preencha à mão";
   }
 }
 // F864 · o endereço que o cliente mandou pelo WhatsApp, às vezes em quatro mensagens (proposta 5 da análise dos
@@ -618,7 +618,7 @@ async function enderecoDoWhatsApp(cliId){
   if(recado) recado.textContent = "lendo o WhatsApp…";
   let msgs = [];
   try{ msgs = await api(`/rest/v1/zap_mensagens?select=texto&conversa_id=in.(${convs.join(",")})&direcao=eq.entrada&texto=not.is.null&order=criado_em.desc&limit=300`) || []; }
-  catch(e){ if(recado) recado.textContent = "não consegui ler o WhatsApp"; return; }
+  catch(e){ if(recado) recado.textContent = "não foi possível ler o WhatsApp"; return; }
   const e = enderecoDoZap(msgs.map(m=>m.texto));
   if(!e.cep && !e.numero){ if(recado) recado.textContent = "o cliente não escreveu CEP nem rua com número"; return; }
   const por = (id, val) => { const el=document.getElementById(id); if(el && val && !el.value) el.value = val; };
@@ -661,7 +661,7 @@ async function guardarEndereco(cliId){
                  cidade:val("end-cidade"), uf:val("end-uf"), cep:soDigitos(val("end-cep"))};
   if(dados.cep && dados.cep.length!==8) return aviso("O CEP tem 8 dígitos");
   if(!await gravarEnderecoCli(cliId, dados))
-    return aviso("Não consegui guardar o endereço — tente de novo");
+    return aviso("Não foi possível guardar o endereço — tente de novo");
   aviso(enderecoMontado(dados) ? "Endereço guardado" : "Endereço apagado", false);
   abrirFicha(cliId);
 }
@@ -734,7 +734,7 @@ async function guardarRepresentante(cliId, tirar){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
-  }catch(e){ return aviso("Não consegui guardar o representante — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar o representante — tente de novo"); }
   c.campos = campos;
   aviso(nome ? "Representante legal guardado" : "Representante retirado", false);
   abrirFicha(cliId);
@@ -885,7 +885,7 @@ async function novoRegistroAvulso(cliId){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
-  }catch(e){ return aviso("Não consegui guardar o registro — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar o registro — tente de novo"); }
   aviso("Registro guardado ✔"); repintarFicha();
 }
 // ══════════════════════════════════════════════════════════════════════════
@@ -926,7 +926,7 @@ async function definirParceriaCliente(cliId, nome){
   c.campos = {...(c.campos||{}), parceria: nome||null};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não consegui gravar a parceria — tente de novo"); }
+  catch(e){ return aviso("Não foi possível gravar a parceria — tente de novo"); }
   for(const k of (D.casosDoCliente.get(cliId)||[]).filter(x=>x.fase!=="encerrado")){
     try{ await patchCaso(k.id, {parceria: nome||null}); k.parceria = nome||null; }catch(e){}
   }
@@ -1113,7 +1113,7 @@ async function novoParente(cliId, pref){
   if(outro){
     try{ await api(`/rest/v1/vinculos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({cliente_id:cliId, ligado_a:outro.id, relacao:relacao||null})}); }
-    catch(e){ if(e.status!==409) return aviso("Não consegui vincular — tente de novo"); }
+    catch(e){ if(e.status!==409) return aviso("Não foi possível vincular — tente de novo"); }
     aviso(`${outro.nome.split(" ")[0]} vinculado como cliente 👪`, false);
     return abrirFicha(cliId);
   }
@@ -1122,7 +1122,7 @@ async function novoParente(cliId, pref){
   c.campos = {...(c.campos||{}), parentes};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   aviso("Anotado ✔", false); repintarFicha();
 }
 async function tirarParente(cliId, i){
@@ -1131,7 +1131,7 @@ async function tirarParente(cliId, i){
   c.campos = {...(c.campos||{}), parentes};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   repintarFicha();
 }
 // o texto de uma linha, para a triagem e a análise

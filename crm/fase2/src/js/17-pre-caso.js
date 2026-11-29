@@ -923,7 +923,7 @@ async function marcarDesemprego(cliId, ligado){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const t = {...triagemDe(c)};
   t.graca = {...(t.graca||{}), desempregado: !!ligado, em: hoje(), quem: eu.id};
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui guardar");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível guardar");
   repintarFicha();
 }
 
@@ -1053,7 +1053,7 @@ async function passarAoAdvogadoGravar(cliId, lid){
       await api(`/rest/v1/lembretes?id=eq.${lid}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({responsavel_id:para})});
       l.responsavel_id = para;
     }
-  }catch(e){ return aviso("Não consegui passar o recado — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível passar o recado — tente de novo"); }
   fecharCaixa();
   aviso(`Recado passado a ${((D.colPorId.get(para)||{}).nome||"").split(" ")[0]}, com tarefa para hoje ✔`, false);
   montarSidebar(); repintarFicha();
@@ -1116,7 +1116,7 @@ async function cardGravar(lid, muda, extra){
   const l = [...(D.lembretes||[]), ...(D._cardsViraram||[])].find(x=>x.id===lid); if(!l) return false;   // F236
   const crm = {...cardCrm(l)}; muda(crm);
   try{ await api(`/rest/v1/lembretes?id=eq.${lid}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({crm, ...(extra||{})})}); }
-  catch(e){ aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_lembretes_crm.sql no Supabase — falta a coluna 'crm' em lembretes" : "Não consegui guardar o card — tente de novo"); return false; }
+  catch(e){ aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_lembretes_crm.sql no Supabase — falta a coluna 'crm' em lembretes" : "Não foi possível guardar o card — tente de novo"); return false; }
   l.crm = crm; Object.assign(l, extra||{}); return true;
 }
 async function cardDataDireito(lid, v){
@@ -1182,7 +1182,7 @@ function blocoPrecasoLote(){
 }
 async function desfazerLotePrecaso(){
   const l = cfgJson("precaso_lote"); if(!l || l.desfeito) return;
-  if(!confirm(`Desfazer os ${(l.ids||[]).length} pré-casos do To Do? As anotações voltam ao cadastro na próxima sincronização.`)) return;
+  if(!await confirmar(`Desfazer os ${(l.ids||[]).length} pré-casos do To Do? As anotações voltam ao cadastro na próxima sincronização.`)) return;
   l.desfeito = true; l.desfeito_por = eu.id; l.desfeito_em = new Date().toISOString();
   try{ await guardarCfgApp("precaso_lote", JSON.stringify(l)); }catch(e){ return aviso("Não gravei o Desfazer"); }
   aviso("Lote desfeito; os pré-casos saem na próxima sincronização"); render();

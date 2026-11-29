@@ -48,13 +48,13 @@ async function cliqueColab(b, rows){
   try{
     if(ac==="regra"){ const t = document.getElementById("colab-regra-txt").value.trim(); if(!t) return;
       await api(`/rest/v1/rpc/colab_regra`,{method:"POST",body:JSON.stringify({p_texto:t})}); aviso("Regra gravada"); return renderSugestoesDia(); }
-    if(ac==="revogar"){ const r = b.closest("[data-regra]"); if(!confirm("Revogar esta regra?")) return; await descarta(r.dataset.regra); return r.remove(); }
+    if(ac==="revogar"){ const r = b.closest("[data-regra]"); if(!await confirmar("Revogar esta regra?")) return; await descarta(r.dataset.regra); return r.remove(); }
     const el = b.closest(".sug-colab"), s = (rows||[]).find(x=>x.id===el.dataset.sug); if(!s) return;
     if(ac==="ficha") return abrirFicha(s.cliente_id);
     if(ac==="aprovar"){ const t = el.querySelector(".sug-dia-txt").value.trim(); if(!t) return;
       await api(`/rest/v1/rpc/colab_aprovar`,{method:"POST",body:JSON.stringify({p_id:s.id, p_texto:t})}); aviso("Aprovada"); }
     else if(ac==="descartar") await descarta(s.id);
-    else if(ac==="desfazer"){ if(!confirm("Desfazer o que o Claude gravou neste caso?")) return;
+    else if(ac==="desfazer"){ if(!await confirmar("Desfazer o que o Claude gravou neste caso?")) return;
       await api(`/rest/v1/rpc/colab_desfazer`,{method:"POST",body:JSON.stringify({p_id:s.id})}); aviso("Desfeito"); }
     else return;
     el.remove();
@@ -205,7 +205,7 @@ async function mandarArquivoZap(colado, conv = zapAberta){
   const legenda = ((campo() ? campo().value : rascZap()[conv]) || "").trim();
   aviso("Enviando "+nome+"…", false);
   try{ await subirArquivo(caminho, arq); }
-  catch(e){ return aviso("Não consegui subir o arquivo: "+e.message); }
+  catch(e){ return aviso("Não foi possível subir o arquivo: "+e.message); }
   if(campo()) campo().value = "";
   guardarRascZap(conv, "");
   try{
@@ -378,7 +378,7 @@ async function pedirHistoricoZap(){
 async function historicoTodasZap(){
   zapMaisAberto = false;
   const desde = new Date(Date.now()-3*864e5).toISOString(), agora = new Date().toISOString();
-  if(!confirm("Pedir ao celular as mensagens que faltam em todas as conversas dos últimos 3 dias?")) return;
+  if(!await confirmar("Pedir ao celular as mensagens que faltam em todas as conversas dos últimos 3 dias?")) return;
   let n = 0;
   try{
     const r = await api(`/rest/v1/zap_conversas?ultima_em=gte.${desde}&automatica=not.is.true&select=id`,{method:"PATCH",
@@ -440,7 +440,7 @@ function encerrarConversa(){
     const noCaso = document.getElementById("ze-caso")?.checked;
     fecharCaixa();
     const num = await api(`/rest/v1/rpc/zap_encerrar`,{method:"POST",
-      body:JSON.stringify({p_conversa:zapAberta, p_obs:obs||null, p_autor:eu.id})}).catch(e=>{ aviso("Não consegui encerrar: "+e.message); return undefined; });
+      body:JSON.stringify({p_conversa:zapAberta, p_obs:obs||null, p_autor:eu.id})}).catch(e=>{ aviso("Não foi possível encerrar: "+e.message); return undefined; });
     if(num===undefined) return;
     if(obs && noCaso) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:ks[0].id, autor_id:eu.id, origem:"whatsapp",
@@ -790,7 +790,7 @@ async function transferirConversa(){
       return `<button class="btn-rap" data-zt="${c.id}"${ja?` disabled title="${esc(c.nome)} já atende esta conversa"`:""}>${esc(c.nome)}${ja?" (já atende)":""}</button>`; }).join("")}</div>
     ${zapAux.setores.length?`<p class="zx-rot">Setor</p><div class="form-linha">${zapAux.setores.map(s=>
       `<button class="btn-rap" data-zts="${s.id}" style="border-color:${esc(s.cor)};color:${esc(s.cor)}">${esc(s.nome)}</button>`).join("")}</div>`:""}
-    <input id="zt-motivo" placeholder="motivo (opcional): é caso judicial…" style="width:100%;margin-top:10px">`);
+    <input id="zt-motivo" placeholder="Motivo (opcional)" aria-label="Motivo (opcional)" style="width:100%;margin-top:10px">`);
   const enviar = async (para, setor) => {
     const mt = (document.getElementById("zt-motivo").value||"").trim(); fecharCaixa();
     try{
@@ -983,7 +983,7 @@ function pedirTransferencia(){
     <p class="meio-sub">A conversa está com ${esc(at.nome)}. O pedido vai a ${esc(at.nome)} e aos gestores em Menções, com o link da conversa.</p>
     <p class="zx-rot">Para quem</p>
     <div class="form-linha">${eqs.map(x=>`<button class="btn-rap ${x.id===eu.id?"on":""}" data-zpp="${x.id}">${x.id===eu.id?"Para mim":esc(x.nome)}</button>`).join("")}</div>
-    <input id="zpp-motivo" placeholder="motivo (opcional): o cliente é meu…" style="width:100%;margin-top:10px">
+    <input id="zpp-motivo" placeholder="Motivo (opcional)" aria-label="Motivo (opcional)" style="width:100%;margin-top:10px">
     <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="zpp-ok">Pedir</button></div>`);
   let para = eu.id;
   document.querySelectorAll("[data-zpp]").forEach(b=>b.onclick=()=>{
@@ -1021,7 +1021,7 @@ async function iaZap(acao){
     <div style="white-space:pre-wrap">${esc(r.texto)}</div>`);
   const t = document.getElementById("zap-txt");
   if(!t || zapAberta!==conv) return;
-  if(t.value.trim() && !confirm("Trocar o que está escrito pelo rascunho da IA?")) return;
+  if(t.value.trim() && !await confirmar("Trocar o que está escrito pelo rascunho da IA?")) return;
   t.value = r.texto; t.focus(); t.dispatchEvent(new Event("input"));
   aviso("Rascunho da IA no campo: confira e ajuste antes de enviar", false);
 }
@@ -1029,7 +1029,7 @@ async function naoEhAutomatica(){
   if(!zapAberta) return;
   try{ await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
          body:JSON.stringify({automatica:false, status:"aberta"})}); }
-  catch(e){ return aviso("Não consegui desfazer: "+msgErro(e)); }
+  catch(e){ return aviso("Não foi possível desfazer: "+msgErro(e)); }
   const c = zapConvs.find(x=>x.id===zapAberta); if(c){ c.automatica=false; c.status="aberta"; }
   aviso("A conversa voltou à fila", false);
   abrirConversa(zapAberta);
@@ -1064,7 +1064,7 @@ async function identificarDocZap(msgId){
       await api(`/rest/v1/anexos?on_conflict=caminho`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
         body:JSON.stringify({caso_id:casoId, cliente_id:cli.id, autor_id:eu.id, nome:nome||"Documento do WhatsApp",
           caminho:m.midia_url, tipo:m.midia_mime||null, origem:"whatsapp", andamento_id:andId||null})});
-    }catch(e){ return aviso("Não consegui juntar: "+msgErro(e)); }
+    }catch(e){ return aviso("Não foi possível juntar: "+msgErro(e)); }
     aviso("Documento juntado ao caso ✔", false);
   };
 }
@@ -1079,7 +1079,7 @@ async function virarAndamento(msgId){
     fecharCaixa();
     try{ await api(`/rest/v1/rpc/zap_virar_andamento`,{method:"POST",
       body:JSON.stringify({p_mensagem:msgId, p_caso:casoId, p_autor:eu.id})}); }
-    catch(e){ return aviso("Não consegui registrar: "+msgErro(e)); }
+    catch(e){ return aviso("Não foi possível registrar: "+msgErro(e)); }
     aviso("Registrado no histórico do processo ✔");
   };
   if(ks.length===1) return gravar(ks[0].id);
@@ -1140,7 +1140,7 @@ async function anotarMsgZap(msgId, cliId){
     fecharCaixa();
     try{ await api(`/rest/v1/rpc/zap_virar_andamento`,{method:"POST",
       body:JSON.stringify({p_mensagem:msgId, p_caso:casoId, p_autor:eu.id})}); }
-    catch(e){ return aviso("Não consegui anotar: "+msgErro(e)); }
+    catch(e){ return aviso("Não foi possível anotar: "+msgErro(e)); }
     aviso("Anotado na linha do tempo do caso ✔", false);
     if(clienteAberto) abrirFicha(clienteAberto);
   };

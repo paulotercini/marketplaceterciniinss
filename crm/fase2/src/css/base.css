@@ -176,7 +176,7 @@
   /* coluna de casos CLARA (espec. 7.3): a faixa grafite saiu da ficha — o
      cartão "Casos do cliente" vive em fundo claro, item selecionado azul */
   .col-casos{width:196px;flex:none;border-right:1px solid var(--borda-suave);background:var(--p-branco);overflow-y:auto;padding:12px 10px}
-  .col-casos .cc-tit{font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px;padding:2px 6px 6px}
+  .col-casos .cc-tit{font-size:12px;font-weight:700;color:var(--cinza);letter-spacing:.5px;padding:2px 6px 6px}
   .cc-item{border:1px solid var(--borda-suave);border-radius:var(--raio);padding:8px 10px;margin-bottom:6px;cursor:pointer;background:var(--branco)}
   @media (hover:hover) and (pointer:fine){.cc-item:hover{box-shadow:var(--sombra)}}
   .cc-item.sel{outline:none;border-color:var(--azul);background:var(--azul-fundo)}
@@ -235,7 +235,7 @@
   .proc-op{display:block;width:100%;text-align:left;border:1px solid var(--borda);border-radius:10px;
     background:var(--branco);padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit}
   @media (hover:hover) and (pointer:fine){.proc-op:hover{border-color:var(--azul);background:var(--p-azul-2)}}
-  .proc-lista{display:block;font-size:12px;text-transform:uppercase;color:var(--cinza);letter-spacing:.4px}
+  .proc-lista{display:block;font-size:12px;color:var(--cinza);letter-spacing:.4px}
   .proc-nome{display:block;font-size:15px;font-weight:700;color:var(--texto);margin:1px 0 2px}
   .proc-sub{display:block;font-size:13px;color:var(--cinza)}
   .proc-prazo{display:inline-block;font-size:13px;color:var(--azul);margin-top:4px}
@@ -266,7 +266,7 @@
   .esc-nome{font:inherit;font-size:14px;flex:1;min-width:0;padding:2px 6px}
   .esc-voce{display:block;min-height:16px;font-size:12px;font-weight:600;color:var(--verde,var(--p-petroleo-11))}
   .esc-cel{border-top:1px solid var(--borda);padding:6px 12px;min-height:52px;min-width:0;font-size:13px;overflow-wrap:anywhere}
-  .esc-rot{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--cinza);margin-bottom:2px}
+  .esc-rot{display:block;font-size:12px;color:var(--cinza);margin-bottom:2px}
   .esc-agora{font-weight:600}
   .esc-agora.venc{color:var(--p-vermelho-20)}
   .esc-prz{display:inline-block;font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;margin-top:2px}
@@ -372,7 +372,7 @@
   /* padrão To Do aprovado: itens com respiro lateral (8px de calha), canto
      arredondado e a pastilha do ativo como pseudo-elemento colado na calha */
   .grupo{padding:0 8px}
-  .grupo h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--p-azul-21);padding:12px 10px 4px}
+  .grupo h3{font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--p-azul-21);padding:12px 10px 4px}
   .lista-item{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;
     border-radius:var(--raio);color:var(--p-azul-9);font-size:13px;position:relative;user-select:none}
   @media (hover:hover) and (pointer:fine){.lista-item:hover{background:var(--lateral-hover)}}
@@ -450,7 +450,7 @@
   .fchip.on{background:var(--azul-fundo);border-color:var(--azul);color:var(--azul-escuro);font-weight:600}
   /* em lista longa, quem rola perde a divisão ("isto ainda é 'em exigência'?").
      O cabeçalho gruda no topo e responde sem exigir voltar. */
-  h3.secao{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  h3.secao{font-size:12px;font-weight:700;
     color:var(--p-cinza-21);margin:16px 0 6px;position:sticky;top:0;z-index:calc(var(--z-pagina) + 1);
     background:inherit;padding:4px 0 4px 2px}
   /* F79: no Meu Dia o título recolhe a seção — a flechinha avisa que é clicável */
@@ -607,7 +607,7 @@
   /* identidade mínima: rótulo pequeno em azul, valor legível, sem virar chip */
   .id-min{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;
     font-variant-numeric:tabular-nums;color:var(--texto)}
-  .id-min b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+  .id-min b{font-size:12px;font-weight:700;
     color:color-mix(in srgb, var(--azul) 75%, var(--cinza))}
   .abas{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
   .aba{padding:6px 12px;border:1px solid var(--borda);background:var(--fundo);cursor:pointer;font-size:13px;color:var(--texto);border-radius:16px;font-weight:600}
@@ -617,7 +617,7 @@
   .painel.ativo{display:block}
   .campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
   .campo{background:var(--fundo);border:1px solid var(--borda);border-radius:8px;padding:8px 12px}
-  .campo label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza);margin-bottom:2px}
+  .campo label{display:block;font-size:12px;color:var(--cinza);margin-bottom:2px}
   .campo .valor{font-weight:600;word-break:break-word;display:flex;gap:8px;align-items:center}
   .campo .valor a{color:var(--azul);text-decoration:none}
   .olho{border:none;background:none;cursor:pointer;font-size:13px}
@@ -626,7 +626,7 @@
   @media (hover:hover) and (pointer:fine){.lapis:hover{opacity:1}}
   .caso{border:1px solid var(--borda);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--branco)}
   .caso .cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .caso .rotulo-caso{font-size:12px;color:var(--cinza);text-transform:uppercase;letter-spacing:.05em}
+  .caso .rotulo-caso{font-size:12px;color:var(--cinza)}
   .caso .titulo-caso{font-size:15px;font-weight:700}
   /* a trilha de fases vive no alto à direita do quadro do caso: é o "onde
      este processo está", e fica ao lado da identidade, não abaixo dela */
@@ -740,7 +740,7 @@
   /* F37 · a FICHA do caso (espécie, NB, DER…) tem fundo próprio, azulado:
      dado oficial num tom, conversa (andamentos) em branco — pedido do Paulo */
   .fx{padding:8px 14px;background:var(--azul-fundo)}
-  .fx dt{font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;
+  .fx dt{font-size:12px;font-weight:700;
     color:color-mix(in srgb, var(--azul) 72%, var(--cinza));cursor:help}
   .fx dd{font-size:13px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums;
     display:flex;align-items:center;gap:4px;flex-wrap:wrap;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -757,14 +757,14 @@
   .fx-prazo.passou dd{color:var(--vermelho)}
   /* incapacidade: cor na letra, sem encher o bloco */
   .fx-incap{border-top:1px solid var(--borda)}
-  .fx-incap-rot{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+  .fx-incap-rot{font-size:12px;font-weight:700;
     color:var(--laranja);padding:8px 14px 0;display:flex;align-items:center;gap:8px}
   .fx-incap-rot::after{content:"";flex:1;height:1px;background:color-mix(in srgb, var(--laranja) 25%, transparent)}
   .fx-incap .fx-grade{border-top:none}
   .fx-incap .fx dt{color:color-mix(in srgb, var(--laranja) 80%, var(--cinza))}
   .fx-prorrog{display:flex;align-items:center;gap:12px;padding:8px 14px 10px;flex-wrap:wrap;background:var(--azul-fundo)}
   .fatos-pe{display:flex;align-items:center;gap:6px;padding:10px 14px;border-top:1px solid var(--borda);flex-wrap:wrap;background:var(--azul-fundo)}
-  .fx-rot{font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;
+  .fx-rot{font-size:12px;font-weight:700;
     color:color-mix(in srgb, var(--azul) 72%, var(--cinza))}
   /* responsável: quem está no caso aparece cheio; os outros, discretos */
   .fx-eq{display:flex;align-items:center}
@@ -795,7 +795,7 @@
   .crps-res{margin:6px 0 2px;border-left:3px solid var(--p-laranja-28);background:var(--p-laranja-1);
     border-radius:0 8px 8px 0;padding:6px 10px}
   .crps-res.ok{border-left-color:var(--p-verde-21);background:var(--p-petroleo-1)}
-  .crps-res-cab{font-size:12px;letter-spacing:.03em;text-transform:uppercase;font-weight:700;
+  .crps-res-cab{font-size:12px;font-weight:700;
     color:var(--p-laranja-38);display:flex;align-items:center;gap:8px}
   .crps-res.ok .crps-res-cab{color:var(--p-verde-21)}
   /* a caixa mora DENTRO de um <li> da timeline, que é flex, zebrado e
@@ -915,7 +915,7 @@
   .esc-barra .btn-rap{padding:4px 10px;font-size:13px;font-weight:600;border-width:1px}
   .esc-barra .tf-data{width:140px;padding:4px 8px;font-size:13px;
     border:1px solid var(--borda);border-radius:999px;background:var(--branco)}
-  .esc-barra .rotulo-rap{font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;
+  .esc-barra .rotulo-rap{font-size:12px;font-weight:700;
     color:color-mix(in srgb, var(--azul) 72%, var(--cinza))}
   .esc-barra .tf-sep{width:1px;height:20px;background:var(--borda);margin:0 2px}
   .esc-quem{display:flex;align-items:center}
@@ -1200,7 +1200,7 @@
   .cal-bloco.hoje .cal-bloco-cab{color:var(--azul)}
   .cal-dias .cal-it{font-size:14px;padding:6px 10px;-webkit-line-clamp:unset;display:block}
   .cal-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .cal-cab{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--cinza);
+  .cal-cab{font-size:12px;letter-spacing:.5px;color:var(--cinza);
     text-align:center;padding:2px 0;font-weight:700}
   .cal-dia{background:var(--branco);border:1px solid var(--borda);border-radius:8px;
     min-height:104px;padding:4px 6px;overflow:hidden}
@@ -1413,7 +1413,7 @@
   .pat-cx code{background:var(--placa);padding:1px 4px;border-radius:4px;font-size:13px}
   .tab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;
     background:var(--branco);border:1px solid var(--borda);border-radius:10px;overflow:hidden}
-  .tab th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;
+  .tab th{text-align:left;font-size:12px;
     color:var(--cinza);padding:6px 10px;background:var(--placa)}
   .tab td{padding:6px 10px;border-top:1px solid var(--borda)}
   .tab a{color:var(--azul)}
@@ -1425,7 +1425,7 @@
      genérico capturou o `.n` do telefone e cortou o número na tela. */
   .cad-cartao{background:var(--branco);border:1px solid var(--borda-suave);border-radius:var(--raio,10px);
     box-shadow:var(--sombra-painel);padding:14px 16px;margin-bottom:12px}
-  .cad-tit{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  .cad-tit{font-size:12px;font-weight:700;letter-spacing:.5px;
     color:var(--cinza);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .cad-tit .cad-ic{color:var(--azul);display:inline-flex}
   .cad-tit-sub{font-weight:400;letter-spacing:0;text-transform:none;color:var(--cinza-claro,var(--p-cinza-21))}
@@ -1445,7 +1445,7 @@
     background:var(--p-azul-3);min-height:58px;display:flex;flex-direction:column;justify-content:center}
   @media (hover:hover) and (pointer:fine){.cad-campo:hover{border-color:var(--cinza-claro,var(--p-cinza-21))}}
   .cad-campo label{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;
-    letter-spacing:.4px;text-transform:uppercase;color:var(--cinza);margin-bottom:2px}
+    letter-spacing:.4px;color:var(--cinza);margin-bottom:2px}
   .cad-v{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .cad-v.grande{font-size:16px}
   .cad-campo.vazio{border-style:dashed;background:var(--p-vermelho-2);border-color:var(--p-vermelho-7)}
@@ -1456,7 +1456,7 @@
   .cad-parc{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
   .cad-rep{font-size:13px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;cursor:pointer}
   .chip.parc{background:var(--verde-f);color:var(--verde);border:1px solid var(--p-verde-9);font-weight:700}
-  .chip.parc .cli-parc-k{color:var(--verde);opacity:.75;font-weight:600;font-size:12px;text-transform:uppercase;margin-right:4px}
+  .chip.parc .cli-parc-k{color:var(--verde);opacity:.75;font-weight:600;font-size:12px;margin-right:4px}
   .parc-sel{font-size:12px;border:1px solid var(--p-verde-9);border-radius:6px;padding:2px 6px;background:var(--branco);color:var(--verde);font-family:inherit}
   /* F127 · o CNIS: o botão de abrir é a primeira coisa da triagem */
   .cnis-abrir{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:9px;
@@ -1490,7 +1490,7 @@
   .ind-P .ind-cod{background:var(--p-vermelho-2);color:var(--p-vermelho-18);border:1px solid var(--p-vermelho-7)}
   .ind-I .ind-cod{background:var(--p-laranja-3);color:var(--p-ambar-12);border:1px solid var(--p-laranja-16)}
   .ind-A .ind-cod{background:var(--verde-f);color:var(--verde);border:1px solid var(--p-verde-9)}
-  .ind-tipo{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+  .ind-tipo{font-size:12px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
   .ind-P .ind-tipo{color:var(--p-vermelho-18)}.ind-I .ind-tipo{color:var(--p-ambar-12)}.ind-A .ind-tipo{color:var(--verde)}
   /* F127 · a Análise de Direito como FEED: triagem e anotações, do mais novo
      para o mais velho, cada linha com quem respondeu */
@@ -1534,7 +1534,7 @@
   .ad-quadro{border:1px solid var(--borda);border-radius:10px;padding:10px 14px;margin-top:10px;background:var(--branco)}
   .ad-quadro > .rotulo-caso{margin:0 0 6px}
   .ad-grupo{border-radius:8px;padding:8px 12px;margin-top:6px;font-size:13px;line-height:1.5}
-  .ad-grupo .ad-grupo-tit{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+  .ad-grupo .ad-grupo-tit{font-weight:700;font-size:12px;letter-spacing:.4px;margin-bottom:4px}
   .ad-grupo ul{margin:0;padding-left:16px}
   .ad-grupo li{margin:2px 0;white-space:pre-line}
   .ad-grupo .ad-quem{font-size:12px;color:var(--cinza)}
@@ -1580,7 +1580,7 @@
   .id-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
   .id-card{background:var(--branco);border:1px solid var(--borda);border-radius:10px;padding:10px 14px}
   .id-card.destaque{border-color:var(--p-laranja-21);background:var(--p-laranja-1)}
-  .id-card label{display:block;font-size:12px;color:var(--cinza);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+  .id-card label{display:block;font-size:12px;color:var(--cinza);letter-spacing:.4px;margin-bottom:4px}
   .id-valor{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .cop{border:1px solid var(--borda);background:var(--fundo);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;cursor:pointer;color:var(--azul)}
   @media (hover:hover) and (pointer:fine){.cop:hover{background:var(--p-azul-2)}}
@@ -1726,7 +1726,7 @@
   /* .tri-tit é coluna: sem uma linha própria, a etiqueta virava uma faixa de
      largura inteira embaixo do nome, e não uma etiqueta */
   .tri-tit-l{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-  .tri-de{flex:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
+  .tri-de{flex:none;font-size:12px;font-weight:700;
     color:var(--azul-escuro);background:var(--azul-fundo);border:1px solid var(--p-azul-5);
     border-radius:5px;padding:1px 6px}
   /* o fecho do atendimento */
@@ -1787,7 +1787,7 @@
   .pc-marcas{display:flex;gap:12px;align-items:center;margin-top:6px;font-size:12px;color:var(--cinza)}
   .pc-topicos{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--cinza);line-height:1.45}
   .pc-acao{margin-top:6px;align-items:center;flex-wrap:wrap}
-  .pc-ou{font-size:12px;color:var(--cinza-claro);text-transform:uppercase;letter-spacing:.04em}
+  .pc-ou{font-size:12px;color:var(--cinza-claro)}
   .nck-lista{display:flex;flex-direction:column;gap:2px;margin-top:4px}
   .nck-add input{border:none;border-bottom:1px dashed var(--borda);background:none;
     font-size:12px;padding:2px 0;width:150px}
@@ -1844,7 +1844,7 @@
      O fio à esquerda é a ligação entre a raiz e cada ramo: sem ele são duas
      listas soltas; com ele, uma árvore. */
   .trilha-proc{margin:10px 0 4px;padding:8px 0 4px;border-top:1px solid var(--borda-suave)}
-  .trilha-rot{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  .trilha-rot{font-size:12px;font-weight:700;letter-spacing:.4px;
     color:var(--cinza);margin:0 0 4px}
   .trilha-raiz{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .trilha-ramos{position:relative;padding-left:14px}
@@ -1854,7 +1854,7 @@
     padding:4px 0;font-size:13px}
   .ramo::before{content:"";position:absolute;left:-11px;top:14px;width:8px;height:1.5px;
     background:var(--borda)}
-  .ramo-tipo{font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;
+  .ramo-tipo{font-size:12px;font-weight:700;letter-spacing:.3px;
     color:var(--cinza);min-width:74px}
   .ramo-num{font-family:var(--f-mono,ui-monospace,Consolas,monospace);font-size:12px;font-weight:600}
   @media (hover:hover) and (pointer:fine){.ramo-num:hover{color:var(--azul)}}
@@ -1897,7 +1897,7 @@
   .zap-b.saida{align-self:flex-end;background:var(--p-petroleo-2);border-color:transparent;border-radius:12px;border-top-right-radius:4px}
   .zap-b.bot{background:var(--p-azul-3);font-style:italic}
   .zap-b.ruim{background:var(--p-vermelho-2)}
-  .zap-b .autor{font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase}
+  .zap-b .autor{font-size:12px;font-weight:700;color:var(--cinza)}
   .zap-b .txt{white-space:pre-wrap}
   .zap-b .pe{display:flex;align-items:center;gap:6px;justify-content:flex-end;
              font-size:12px;color:var(--cinza);margin-top:2px}
@@ -2411,8 +2411,7 @@
      segue a mesma régua do rótulo de campo da grade, senão o mesmo cartão
      teria dois tamanhos de etiqueta */
   .id-secao{margin:12px 0}
-  .id-secao>label{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;
-    text-transform:uppercase;color:var(--cinza);margin-bottom:6px}
+  .id-secao>label{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--cinza);margin-bottom:6px}
   .id-secao small{font-weight:400;letter-spacing:0;text-transform:none}
   .pgto{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--fundo);flex-wrap:wrap}
   .pgto .desc{flex:1;min-width:140px}
@@ -2456,7 +2455,7 @@
   .cl.feito span:last-child{text-decoration:line-through;color:var(--cinza)}
   .kanban{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
   .coluna{background:var(--lateral);border:1px solid var(--borda);border-radius:10px;padding:10px;min-width:225px;flex:1}
-  .coluna h4{font-size:12px;color:var(--p-azul-15);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;display:flex;justify-content:space-between}
+  .coluna h4{font-size:12px;color:var(--p-azul-15);margin-bottom:8px;display:flex;justify-content:space-between}
   .coluna.solta{outline:2px dashed var(--azul);outline-offset:-2px}
   .kcard{background:var(--branco);border:1px solid var(--borda);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:grab;font-size:13px}
   .kcard:active{cursor:grabbing}
@@ -2472,7 +2471,7 @@
   .kq .faixa .avatar.mini{width:18px;height:18px;font-size:12px}
   .kq2{display:grid;gap:8px;align-items:start}
   .kq2 .cel{background:var(--lateral);border:1px solid var(--borda);border-radius:10px;padding:8px;min-height:48px}
-  .kq2 .cab{font-size:12px;color:var(--p-azul-15);text-transform:uppercase;letter-spacing:.04em;padding:4px 2px;display:flex;align-items:center;gap:6px}
+  .kq2 .cab{font-size:12px;color:var(--p-azul-15);padding:4px 2px;display:flex;align-items:center;gap:6px}
   .kq2 .lin{font-size:12px;font-weight:600;color:var(--cinza);padding:8px 2px}
   .mencao{border:1px solid var(--borda);border-left:4px solid var(--laranja);border-radius:8px;padding:10px 14px;margin-bottom:8px;background:var(--branco)}
   .mencao .cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
@@ -2773,8 +2772,7 @@
   .caps-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:6px}
   .capsula{border:1px solid var(--borda);border-radius:10px;padding:6px 10px 6px;
     display:flex;flex-direction:column;gap:4px;min-width:0}
-  .capsula .cap-perg{font-size:12px;font-weight:700;color:var(--cinza);
-    text-transform:uppercase;letter-spacing:.05em}
+  .capsula .cap-perg{font-size:12px;font-weight:700;color:var(--cinza)}
   .capsula .cap-ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
   .capsula .cap-dica{font-size:12px;color:var(--cinza)}
   .chip-marca{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--borda);
@@ -2816,8 +2814,7 @@
   .qd-lista-filhas .qd-linha+.qd-linha{border-top:none}
   .qd-linha.qd-filha{margin-left:22px;border-left:2px solid var(--borda);
     padding-left:10px;font-size:12px}
-  .qd-elo{color:var(--cinza);font-size:12px;font-weight:700;text-transform:uppercase;
-    letter-spacing:.04em;white-space:nowrap}
+  .qd-elo{color:var(--cinza);font-size:12px;font-weight:700;white-space:nowrap}
   .qd-linha .qd-data{border:1px solid var(--borda);border-radius:6px;padding:2px 4px;
     font:inherit;font-variant-numeric:tabular-nums}
   .qd-data-fixa{font-weight:600;white-space:nowrap;padding:2px 4px}
@@ -2869,7 +2866,7 @@
   /* F68 · a linha do Acompanhamento (Manual/Automático + ✓ da checagem) */
   .fx-acomp{display:flex;align-items:center;gap:10px;padding:6px 10px;
     background:var(--branco);border-bottom:1px solid var(--borda)}
-  .fx-acomp dt{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--cinza)}
+  .fx-acomp dt{font-size:12px;letter-spacing:.4px;color:var(--cinza)}
   .fx-acomp dd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
   .chip-acomp{border:1px solid var(--borda);background:var(--branco);border-radius:12px;
     padding:2px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--cinza)}

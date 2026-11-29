@@ -131,7 +131,7 @@ async function salvarSeguimento(){
     plim(); aviso(`✔ Seguimento: ${feito.join(" · ")}`, false);
     montarSidebar();
     if(clienteAberto) abrirFicha(clienteAberto); else render();
-  }catch(e){ aviso("Não consegui registrar o seguimento: "+String(e.message||e).slice(0,120)); }
+  }catch(e){ aviso("Não foi possível registrar o seguimento: "+String(e.message||e).slice(0,120)); }
 }
 // a aplicação em UM clique (e em lote, nas Novidades): agenda a perícia
 // detectada e cria o aviso 3 dias úteis antes, para mim, sem abrir modal
@@ -186,7 +186,7 @@ async function periciaRapida(i){
 }
 // F236 · o mesmo agendar com aviso serve à linha do Meu Dia, pelo andamento da novidade
 async function agendarPericiaDe(s){
-  const r = await aplicarPericia(s).catch(e=>{ aviso("Não consegui agendar: "+e.message); return null; });
+  const r = await aplicarPericia(s).catch(e=>{ aviso("Não foi possível agendar: "+e.message); return null; });
   if(r==="já agendada") aviso("🩺 Essa perícia já está na aba Perícias", false);
   else if(r){ plim(); aviso(`🩺 ${r} — no Meu Dia na data do aviso`, false); }
   montarSidebar(); render();
@@ -467,10 +467,10 @@ async function marcarLidas(ids){
     await api(`/rest/v1/andamentos_lidos`,{method:"POST",
       headers:{Prefer:"return=minimal,resolution=ignore-duplicates"},
       body:JSON.stringify(ids.map(id=>({andamento_id:id, colaborador_id:eu.id})))});
-  }catch(e){ aviso("Não consegui marcar como lido: "+e.message); return false; }
+  }catch(e){ aviso("Não foi possível marcar como lido: "+e.message); return false; }
   // GRAVOU, ESTÁ LIDO (07.10.2026). A repintura da barra, quando falhava, caía
   // no catch da gravação: o lido ficava no banco, a linha ficava na tela, o
-  // aviso dizia "não consegui marcar" e o segundo clique regravava o mesmo.
+  // aviso dizia "não foi possível marcar" e o segundo clique regravava o mesmo.
   // A lista vem primeiro (é dela que a linha sai) e cada repintura falha
   // sozinha, com o motivo verdadeiro no aviso e a pilha no console.
   await baixarMencoes(ids);   // F236 · lido o andamento, a menção a mim dele também

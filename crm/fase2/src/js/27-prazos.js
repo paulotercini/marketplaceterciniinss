@@ -231,14 +231,6 @@ function deOndeDaLinha(x){
     txt: [...rot.matchAll(/<small[^>]*>([\s\S]*?)<\/small>/g)].map(m=>limpa(m[1])).filter(Boolean).join(" ")};
 }
 // a linha de baixo de cada prazo na aba: quem anotou e quando, ou a explicação sem o nome do caso (que já está ao lado)
-function metaDaLinha(x){
-  if(x.andId){ const a = (D._andsFicha||[]).find(y=>y.id===x.andId);
-    if(a){ const q = D.colPorId.get(a.autor_id); return `Anotado${q ? ` por ${q.nome.split(" ")[0]}` : ""} em ${diaCurtoPz(dataSP(a.criado_em))}`; } }
-  let s = deOndeDaLinha(x).txt;
-  const k = x.casoId && D.casoPorId.get(x.casoId), t = k ? " · " + tituloCaso(k) : "";
-  if(t && s.endsWith(t)) s = s.slice(0, -t.length);
-  return s;
-}
 // quem faz: o executor da tarefa da anotação (ou da tarefa decorrente), senão quem cuida do caso, senão o advogado
 function quemDaLinha(x, cliId){
   const ts = D.tarefasFicha || [];
@@ -437,24 +429,12 @@ function criarPrazoDaEtapa(casoId){
 }
 // A DATA DE INÍCIO DO PLANNER no prazo fatal (casos.prazo_inicio): quando começar, além de quando vence. Só vale
 // para o prazo fatal do próprio caso (casos.prazo); marca-se no painel de progresso (abrirPainelPrazo).
-function marcarInicioPrazo(casoId){
-  const k = D.casoPorId.get(casoId); if(!k || !k.prazo) return;
-  const sug = n => diasUteisAntes(k.prazo, n);
-  caixa(`<h3>Quando começar este prazo?</h3>
-    <p class="meio-sub">O prazo fatal vence em ${fmtBarra(k.prazo)}. No dia de começar, ele entra no Meu Dia de quem cuida do caso.</p>
-    <div class="form-linha">
-      <button class="btn-rap" onclick="gravarInicioPrazo('${casoId}','${sug(5)}')">5 dias úteis antes</button>
-      <button class="btn-rap" onclick="gravarInicioPrazo('${casoId}','${sug(10)}')">10 dias úteis antes</button>
-      <input type="date" max="${k.prazo}" value="${k.prazo_inicio||""}" onchange="gravarInicioPrazo('${casoId}', this.value)">
-      ${k.prazo_inicio?`<button class="btn-rap" onclick="gravarInicioPrazo('${casoId}', null)">sem início</button>`:""}
-    </div>`);
-}
 async function gravarInicioPrazo(casoId, data){
   fecharCaixa();
   const k = D.casoPorId.get(casoId); if(!k) return;
   try{ await patchCaso(casoId, {prazo_inicio: data || null}); }
   catch(e){ return aviso(/prazo_inicio/.test(String(e.message||e))
-    ? "⚠ O banco ainda não guarda o início: execute o schema_funcoes_todo.sql no Supabase" : "Não consegui gravar o início"); }
+    ? "⚠ O banco ainda não guarda o início: execute o schema_funcoes_todo.sql no Supabase" : "Não foi possível gravar o início"); }
   k.prazo_inicio = data || null;
   aviso(data ? `Começar em ${fmtBarra(data)}` : "Prazo sem data de início", false);
   if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -492,7 +472,7 @@ async function comentarNoPrazo(casoId, andId){
       body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto, ...(andId ? {responde_a: andId} : {})})});
     if(a){ (D._andsFicha = D._andsFicha || []).unshift(a); await criarMencoes(texto, casoId, a.id, []).catch(()=>{}); }
     aviso("Comentário registrado no caso", false);
-  }catch(e){ return aviso("Não consegui registrar o comentário"); }
+  }catch(e){ return aviso("Não foi possível registrar o comentário"); }
   if(clienteAberto) abrirFicha(clienteAberto);
 }
 function fecharPainelPrazo(){
@@ -1078,7 +1058,7 @@ async function alternarMarcador(casoId, slug){
     // letras poupa a caçada, porque a correção não está no app, está no banco
     aviso(/42703|marcadores/.test(e.message)
       ? "O banco ainda não tem a coluna dos marcadores — rode o schema.sql no Supabase."
-      : "Não consegui gravar o marcador. Tente de novo.");
+      : "Não foi possível gravar o marcador. Tente de novo.");
     return;
   }
   // ligou um marcador novo: os documentos dele entram no checklist. Desligar
