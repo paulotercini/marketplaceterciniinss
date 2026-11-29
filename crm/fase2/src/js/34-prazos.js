@@ -329,7 +329,7 @@ async function novoAndamento(casoUnico){
   const soltarBt=()=>{ if(btReg){ btReg.classList.remove("enviando"); btReg.disabled=false; } };
   try{
     [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal,
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal, ao_todo:true,   // F862 · vai ao To Do
         ...(respondeA?{responde_a:respondeA}:{})})});
   }catch(e){ soltarBt(); return aviso("Não consegui registrar o andamento: "+String(e.message||e).slice(0,120)); }
   delete catPrazo.and;   // F92 · o cálculo desta anotação não vaza para a próxima

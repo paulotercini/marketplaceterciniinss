@@ -220,7 +220,7 @@ async function registrarMovimento(casoId, i){
   const texto = `${rot==="Outro" ? "" : `${rot}`}${det ? `${rot==="Outro" ? "" : ": "}${det}` : ""}${data ? ` (${fmtBarra(data)})` : ""}${rot==="Outro" ? "" : "."}`.replace(/\.\.$/, ".");
   let and = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, importante:true})}); }
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, importante:true, ao_todo:true})}); }   // F862 · vai ao To Do
   catch(e){ return aviso("Não gravou — tente de novo"); }
   if(!and) return;
   fecharCaixa();

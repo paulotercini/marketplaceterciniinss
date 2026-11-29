@@ -7478,6 +7478,7 @@ html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:color-mix(in srgb,var(-
 html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400}
 </style>
 </head>
+.lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
 <body>
 
 <div class="login" id="tela-login">
@@ -7488,7 +7489,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.58</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.59</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12424,7 +12425,7 @@ function painelExt(x, qual, txt){
 function repintaExt(k){ _ext = null; montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); }
 async function notaNoCaso(k, texto){
   const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto})});
+    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F862 · vai ao corpo da tarefa do To Do
   if(!and) throw new Error("sem resposta");
   api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -12638,7 +12639,9 @@ function dbAndamento(k, ands, fase, par){
     const rot = pg.filter(x=>movDeRotina(x) && dataDoDb(x)>=desde).length;
     it = {cls:"jud", nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
-      href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html, bts:f=>dbBotoes(k, "cnj", dig, sis, f)};
+      href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
+      // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
+      bts:f=>dbBotoes(k, "cnj", dig, sis, (href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
@@ -12687,7 +12690,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini" data-pc="pasta" title="Abrir a pasta do cliente no Windows Explorer">Pasta</button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -12734,6 +12737,7 @@ async function pcliAcao(p, b, cli){
     if(!box.isConnected) return;
     box.classList.add("pcl-tl"); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
     return; }
+  if(a==="pasta") return abrirExplorer(cli.id);   // F862 · proposta 4
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   if(a==="senha"){ const cr = await senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha"); if(!cr) return aviso("Sem senha do Meu INSS na ficha");
     if(s.dataset.vis){ return copiar(cr.valor, "Senha copiada 📋"); } s.textContent = cr.valor; s.dataset.vis = 1; b.title = "Copiar a senha"; return; }
@@ -15614,7 +15618,7 @@ function secaoDocsNovos(){
         return `<div class="nov-txt"><b>${esc(k.beneficio||"sem caso")}</b> · ${docs.length} documento${docs.length>1?"s":""}: ${
           esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${String(d.nome||"").slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
       + `</div></div>`; }).join("");
-  return `<details class="docs-novos"><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
+  return `<details class="docs-novos" open><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
 }
 function renderNovidades(){
   tituloLista("📣 Novidades");
@@ -16141,12 +16145,15 @@ function renderAgendaV10(qual){
   const agrL = planej ? opcLista("agrupar") : "data";
   const meuDia = !planej && (!col || col===eu.id);   // F436 · período, conta do dia e sugeridas: só no Meu Dia da própria pessoa
   const ats = meuDia ? atendimentosHoje(eu.id) : [];
+  _semMovLote = {};
   const secao = ([tit,f,tom])=>{
     const g = itens.filter(i=>f(i.data)), at = tom==="hoje" ? ats : []; if(!g.length && !at.length) return "";
     const lim = limAg[tit]||50;
     const nReag = tom==="venc" ? g.filter(reagendavel).length : 0;   // F442 · Reagendar os vencidos (ideia do Todoist)
     if(tom==="venc") _reagVenc = g;
-    return `<section class="pl-grupo"${tom?` data-tom="${tom}"`:""}><h3 class="secao">${tit} <span class="pl-n">${g.length+at.length}</span>${nReag ? `<button type="button" class="reag-bt" onclick="reagendarVencidas()" title="Levar de uma vez a outra data os ${nReag} retornos, voltas à fila e lembretes vencidos (prazo fatal e perícia ficam)"><span aria-hidden="true">Reagendar</span><span class="sr-only">Reagendar os ${nReag} vencidos que não são prazo fatal</span></button>` : ""}</h3>`
+    const nSem = tom==="venc" || tom==="hoje" ? casosSemMov(g).length : 0;   // F862 · Sem novidade em lote
+    if(nSem) _semMovLote[tom] = casosSemMov(g);
+    return `<section class="pl-grupo"${tom?` data-tom="${tom}"`:""}><h3 class="secao">${tit} <span class="pl-n">${g.length+at.length}</span>${nSem ? `<button type="button" class="reag-bt" onclick="semNovidadeLote('${tom}')" title="Nenhum portal trouxe movimento em ${nSem} ${nSem===1?"caso":"casos"}: anotar a conferência e a nova data de uma vez">Sem novidade (${nSem})</button>` : ""}${nReag ? `<button type="button" class="reag-bt" onclick="reagendarVencidas()" title="Levar de uma vez a outra data os ${nReag} retornos, voltas à fila e lembretes vencidos (prazo fatal e perícia ficam)"><span aria-hidden="true">Reagendar</span><span class="sr-only">Reagendar os ${nReag} vencidos que não são prazo fatal</span></button>` : ""}</h3>`
       + (tom==="hoje" ? hojePorPeriodo(g.slice(0,lim), at, planej) : planej ? g.slice(0,lim).map(linhaAgenda).join("") : porClienteDia(g.slice(0,lim)))
       + (g.length>lim?`<button class="btn-rap mais-plan" data-mais="${esc(tit)}">Mostrar mais ${Math.min(200,g.length-lim)} de ${g.length-lim}</button>`:"")
       + `</section>`;
@@ -16203,7 +16210,7 @@ function renderAgendaV10(qual){
 // O cabeçalho das Vencidas do Meu Dia e do Planejado leva de uma vez a outra data o que é só data de voltar: a tarefa
 // de lembrete ou compromisso da anotação, a volta à fila, o retorno do To Do e a tarefa pessoal. Prazo fatal, prazo do
 // tribunal, recurso, exigência, perícia a confirmar, honorário e qualidade ficam: pedem registro, e não data nova.
-let _reagVenc = [];
+let _reagVenc = [], _semMovLote = {};   // F862 · os casos sem movimento de cada seção (Sem novidade em lote)
 function reagendavel(i){
   if(i.fatal || i.prazo || i.ev || i.evPassado || i.pg) return false;
   if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em;
@@ -51276,16 +51283,16 @@ function semNovidadeMenu(casoId, ev){
   caixa(`<h3 style="margin:0 0 8px">${esc(c.rot)}: voltar a conferir em</h3>
     <div class="conf-dias">${[3, 7, 15, 30].map(n=>`<button type="button" class="esp-it${n===c.dias?" on":""}" onclick="fecharCaixa();semNovidade('${casoId}',${n})">${n} dias</button>`).join("")}</div>`);
 }
-async function semNovidade(casoId, dias, ev){
-  if(ev) ev.stopPropagation();
+async function semNovidade(casoId, dias, ev, lote){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
   const k = D.casoPorId.get(casoId); if(!k) return;
   const c = confDaFase(k), quando = proxDiaUtil(somaDias(hoje(), dias || c.dias)), hj = hoje();
   const texto = `${c.txt} Conferir de novo em ${fmtBarra(quando)}.`;
   let and = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto})}); }
-  catch(e){ return aviso("Não gravou a conferência — tente de novo"); }
-  if(!and) return;
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})}); }   // F862 · vai ao To Do
+  catch(e){ return lote ? null : aviso("Não gravou a conferência — tente de novo"); }
+  if(!and) return null;
   api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
@@ -51306,8 +51313,7 @@ async function semNovidade(casoId, dias, ev){
       body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:quando, natureza:"lembrete"})});
     tarefaNaMemoria(tf); }catch(e){ falha = ". Não foi possível gravar o lembrete da nova conferência: "+msgErro(e); } }
   const repinta = () => { montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); };
-  repinta();
-  avisoDesfazer(`${c.rot} · conferir de novo em ${fmtBarra(quando)}${falha}`, async ()=>{
+  const desfazer = async (soDados)=>{
     await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a.id!==and.id);
     for(const t of velhas){ t.concluida_em = null;
@@ -51315,8 +51321,41 @@ async function semNovidade(casoId, dias, ev){
     if(tf){ api(`/rest/v1/andamento_tarefas?id=eq.${tf.id}`,{method:"DELETE"}).catch(()=>{});
       D.tarefasPorCaso.set(casoId, (D.tarefasPorCaso.get(casoId)||[]).filter(t=>t.id!==tf.id)); }
     if(prazoAntes!==k.prazo){ k.prazo = prazoAntes; await patchCaso(casoId, {prazo:prazoAntes}).catch(()=>{}); }
+    if(soDados) return;
     repinta(); aviso("Conferência desfeita", false);
-  });
+  };
+  if(lote) return desfazer;   // F862 · no lote, um só desfazer para todos
+  repinta();
+  avisoDesfazer(`${c.rot} · conferir de novo em ${fmtBarra(quando)}${falha}`, ()=>desfazer());
+}
+// F862 · proposta 3 da análise dos vídeos (29.11.2026): "Sem novidade" EM LOTE. Da seção do Meu Dia ou do Planejado,
+// os casos conferíveis em que nenhum portal (PJe, PAT, CRPS) trouxe movimento desde a última anotação da equipe
+// (ou nos últimos 30 dias) ganham, num clique e com um só desfazer, a mesma anotação e a mesma nova data do botão do caso.
+const PORTAIS_MOV = ["pat","crps","pje"];
+function semMovimento(k){
+  if(!conferivel(k) || !D.and30) return false;
+  let ult = "";
+  for(const a of D.and30) if(a.caso_id===k.id && a.autor_id && !ORIGENS_ROBO.includes(a.origem) && a.criado_em>ult) ult = a.criado_em;
+  return !D.and30.some(a=>a.caso_id===k.id && PORTAIS_MOV.includes(a.origem) && (!ult || a.criado_em>ult));
+}
+const casosSemMov = itens => [...new Set(itens.map(i=>i.k).filter(k=>k && semMovimento(k)))];
+let _semMovTom = "";
+function semNovidadeLote(tom){
+  _semMovTom = tom; const ks = (_semMovLote[tom]||[]).filter(semMovimento); if(!ks.length) return aviso("Nenhum caso sem movimento nesta seção");
+  caixa(`<h3 style="margin:0 0 8px">Sem novidade em ${ks.length} ${ks.length===1?"caso":"casos"}</h3>
+    <p class="meio-sub">Nenhum portal trouxe movimento desde a última anotação. Cada um recebe a anotação da conferência e a nova data da sua fase.</p>
+    <ul class="lote-lista">${ks.slice(0,40).map(k=>`<li>${esc((D.cliPorId.get(k.cliente_id)||{}).nome||k.titulo||"")} · ${esc(confDaFase(k).rot)} · +${confDaFase(k).dias} d</li>`).join("")}${ks.length>40?`<li>e mais ${ks.length-40}</li>`:""}</ul>
+    <div class="ae-fim"><button type="button" class="ae-canc" onclick="fecharCaixa()">Cancelar</button><button type="button" class="btn-mini forte" onclick="fecharCaixa();aplicarSemNovidadeLote()">Confirmar</button></div>`);
+}
+async function aplicarSemNovidadeLote(){
+  const ks = (_semMovLote[_semMovTom]||[]).filter(semMovimento), undos = [];
+  for(const k of ks){ const u = await semNovidade(k.id, 0, null, true); if(u) undos.push(u); }
+  montarSidebar(); render(); if(clienteAberto) repintarFicha();
+  const falhou = ks.length - undos.length;
+  avisoDesfazer(`Sem novidade em ${undos.length} ${undos.length===1?"caso":"casos"}${falhou?` · ${falhou} não gravaram`:""}`, async ()=>{
+    for(const u of undos.reverse()) await u(true);
+    montarSidebar(); render(); if(clienteAberto) repintarFicha(); aviso("Conferências desfeitas", false);
+  }, 30000);
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F291 · CONCLUIR POR HOJE (Onda A do fluxo do To Do, pedido do Paulo de 29.10.2026)
@@ -51406,7 +51445,7 @@ async function aplicarDespacho(k, s, nota, lote){
   let and = null;
   if(nota) try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:nota})}) || [];
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:nota, ao_todo:true})}) || [];   // F862 · vai ao To Do
     if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
     if(and && /@\p{L}/u.test(nota)) criarMencoes(nota, k.id, and.id).catch(()=>{});
   }catch(e){ aviso("A anotação não gravou — o resto foi feito"); }
@@ -51856,7 +51895,7 @@ async function registrarMovimento(casoId, i){
   const texto = `${rot==="Outro" ? "" : `${rot}`}${det ? `${rot==="Outro" ? "" : ": "}${det}` : ""}${data ? ` (${fmtBarra(data)})` : ""}${rot==="Outro" ? "" : "."}`.replace(/\.\.$/, ".");
   let and = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, importante:true})}); }
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, importante:true, ao_todo:true})}); }   // F862 · vai ao To Do
   catch(e){ return aviso("Não gravou — tente de novo"); }
   if(!and) return;
   fecharCaixa();
@@ -53194,7 +53233,7 @@ async function novoAndamento(casoUnico){
   const soltarBt=()=>{ if(btReg){ btReg.classList.remove("enviando"); btReg.disabled=false; } };
   try{
     [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal,
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal, ao_todo:true,   // F862 · vai ao To Do
         ...(respondeA?{responde_a:respondeA}:{})})});
   }catch(e){ soltarBt(); return aviso("Não consegui registrar o andamento: "+String(e.message||e).slice(0,120)); }
   delete catPrazo.and;   // F92 · o cálculo desta anotação não vaza para a próxima
@@ -55523,7 +55562,8 @@ function abrirDrive(cliId){
 }
 function abrirExplorer(cliId){
   const c=D.cliPorId.get(cliId);
-  location.href="crmpasta:"+encodeURIComponent(c.nome);
+  // F862 · a pasta do escritório é Processos\<letra>\<Nome> #<CPF>: o CPF acha a pasta mesmo com o nome escrito diferente
+  location.href="crmpasta:"+encodeURIComponent(c.nome+(c.cpf?" #"+soDig(c.cpf):""));
   aviso("Abrindo no Explorer… (precisa do atalho instalado nesta máquina — ver crm/fase2/atalho-explorer)");
 }
 async function salvarPasta(cliId){
@@ -55908,6 +55948,7 @@ function editarEndereco(cliId){
     <div class="cad-linha" style="margin-top:0">
       ${cp("end-cep", fmtCep(v.cep), "00000-000", "104px")}
       <button class="cad-mini" onclick="buscarCep('${cliId}')" title="preenche rua, bairro, cidade e UF pelo CEP">buscar</button>
+      <button class="cad-mini" onclick="enderecoDoWhatsApp('${cliId}')" title="procura o CEP e o número que o cliente escreveu no WhatsApp">do WhatsApp</button>
       <span id="end-recado" class="cad-apoio"></span>
     </div>
     <div class="cad-linha">
@@ -55965,6 +56006,36 @@ async function buscarCep(cliId){
   }catch(e){
     recado.textContent = "não consegui consultar o CEP — preencha à mão";
   }
+}
+// F864 · o endereço que o cliente mandou pelo WhatsApp, às vezes em quatro mensagens (proposta 5 da análise dos
+// vídeos, 29.11.2026). Lê só as mensagens recebidas, da mais nova para a mais antiga: o CEP de 8 dígitos
+// isolados (o CPF tem 11 e o telefone 10 ou 11) e a linha "Rua X, 123". Nada grava: preenche e espera o Guardar.
+const RX_CEP_ZAP = /(?<![\d.\/-])(\d{2})\.?(\d{3})-?(\d{3})(?![\d\/-])/;
+const RX_RUA_ZAP = /\b(rua|r\.|avenida|av\.?|travessa|estrada|alameda|pra[cç]a|rodovia|s[ií]tio|ch[aá]cara|fazenda)\s+([^,\n\d]{2,60}?)[\s,]+(?:n[º°o.]?\s*)?(\d{1,5}|s\/n)\b/i;
+function enderecoDoZap(textos){
+  const r = {};
+  for(const t of textos||[]){
+    const s = String(t||"");
+    if(!r.cep){ const m = RX_CEP_ZAP.exec(s); if(m && (/cep/i.test(s) || m[0].includes("-") || s.replace(/\D/g,"").length===8)) r.cep = m[1]+m[2]+m[3]; }
+    if(!r.numero){ const m = RX_RUA_ZAP.exec(s); if(m){ r.logradouro = (m[1]+" "+m[2]).replace(/\s+/g," ").trim(); r.numero = m[3]; } }
+    if(r.cep && r.numero) break;
+  }
+  return r;
+}
+async function enderecoDoWhatsApp(cliId){
+  const recado = document.getElementById("end-recado");
+  const convs = (D.zapFicha||[]).filter(z=>z.cliente_id===cliId && !z.contato_nome).map(z=>z.id).filter(Boolean);
+  if(!convs.length){ if(recado) recado.textContent = "sem conversa de WhatsApp nesta ficha"; return; }
+  if(recado) recado.textContent = "lendo o WhatsApp…";
+  let msgs = [];
+  try{ msgs = await api(`/rest/v1/zap_mensagens?select=texto&conversa_id=in.(${convs.join(",")})&direcao=eq.entrada&texto=not.is.null&order=criado_em.desc&limit=300`) || []; }
+  catch(e){ if(recado) recado.textContent = "não consegui ler o WhatsApp"; return; }
+  const e = enderecoDoZap(msgs.map(m=>m.texto));
+  if(!e.cep && !e.numero){ if(recado) recado.textContent = "o cliente não escreveu CEP nem rua com número"; return; }
+  const por = (id, val) => { const el=document.getElementById(id); if(el && val && !el.value) el.value = val; };
+  if(e.cep){ document.getElementById("end-cep").value = fmtCep(e.cep); await buscarCep(cliId); }
+  por("end-logradouro", e.logradouro); por("end-numero", e.numero);
+  if(recado) recado.textContent = "tirado do WhatsApp: confira e Guarde";
 }
 // uma gravação só, com os oito campos. Banco sem as colunas novas
 // (PGRST204/42703) cai em campos.civil, como salvarCliCampo já fazia —
