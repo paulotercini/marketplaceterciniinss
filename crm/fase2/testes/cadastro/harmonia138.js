@@ -92,7 +92,7 @@ FIX.andamentos.push({ id: "a3000000-0000-0000-0000-000000000009", caso_id: CASO1
   conf("F144 · o menu da conta tem Sincronizar e Configurações", /Sincronizar/.test(lat.menu) && /Configurações/.test(lat.menu) && /Sair/.test(lat.menu));
   // F236 · as Novidades saem do "Mais" e entram na faixa do dia do administrador (é por elas que os prazos e as perícias chegam)
   conf("F144/F151/F236 · HOJE tem Meu Dia, Menções, Novidades, Planejado, Agenda de quarta e Atribuídas", lat.hoje === "meudia,mencoes,novidades,planejado,agendaq,minhas");
-  conf("F144 · seis listas do escritório; o resto vai para Mais visões", lat.nListas === 6 && lat.prazoFora && lat.mais);
+  conf("F144/F868 · sete listas do escritório, com Tarefas com Prazo; o resto vai para Mais visões", lat.nListas === 7 && !lat.prazoFora && lat.mais);
 
   const sis = await p.evaluate(() => [
     sistemaDoAndamentoPje({texto:"PJe (1º grau): Certidão de Publicação Expedida — Cumprimento de Sentença 0000019-61.2026.8.26.0368"}),
