@@ -805,6 +805,11 @@ function base64(u: Uint8Array) {
   return btoa(s);
 }
 // na dúvida (sem imagem legível, falha do modelo), vale a imagem relacionada e a conversa segue como antes
+async function temAgendada(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.agendada&select=id&limit=1`, { headers: h })).json();
+  return Array.isArray(r) && r.length > 0;
+}
 async function imagemSemRelacao(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const ms = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
@@ -1740,6 +1745,12 @@ if (typeof Deno !== "undefined") {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
         return json({ acao: "nada", semPedido: true });
+      }
+      // F865 · mensagem da equipe agendada e ainda não enviada: a IA não responde por cima dela
+      if (!x.remarcar && x.conversa_id && await temAgendada(x.conversa_id).catch(() => false)) {
+        await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
+          p_assunto: "mensagem da equipe agendada nesta conversa", p_relato: "", p_nome: "" });
+        return json({ acao: "nada", agendada: true });
       }
       if (x.remarcar?.ler && x.conversa_id) {
         // a primeira resposta à confirmação: confirmar não passa pelo agente; o sistema manda a resposta do SIM
