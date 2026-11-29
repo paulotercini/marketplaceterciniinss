@@ -958,7 +958,7 @@ function bolhaZap(m, cli, seguida){
     ${citada?`<div class="zap-cit" onclick="irParaMsg('${citada.id}')">${esc(textoCurto(citada))}</div>`
       : m.responde_a||m.responde_externo?`<div class="zap-cit">mensagem citada (antiga)</div>`:""}
     ${m.status==="agendada"?`<div class="zap-ag">${zic("agenda",14)}Agendada para ${diaZap(m.enviar_em)}, ${horaSP(m.enviar_em)}
-        <button class="zl-link" onclick="cancelarAgendada('${m.id}')">cancelar</button></div>`:""}
+        ${m.midia_url?"":`<button class="zl-link" onclick="editarAgendada('${m.id}')">editar</button> · `}<button class="zl-link" onclick="cancelarAgendada('${m.id}')">cancelar</button></div>`:""}
     ${lk?previaHtml(limpaLink(lk)):""}
     ${apag}<div class="txt">${corpo}</div>
     ${m.status==="rascunho"?`<div class="zap-rev">
