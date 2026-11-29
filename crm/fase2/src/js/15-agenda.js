@@ -299,7 +299,7 @@ async function copiarVidaContributiva(cliId){
     + vidaContributivaTexto(vs);
   try{ await navigator.clipboard.writeText(txt);
        aviso(`${vs.length} registros copiados — cole na seção do parecer ✔`); }
-  catch(e){ aviso("Não consegui copiar; o navegador bloqueou a área de transferência"); }
+  catch(e){ aviso("Não foi possível copiar; o navegador bloqueou a área de transferência"); }
 }
 // ── o botão dentro do passo da triagem ───────────────────────────────────
 // CNIS alimenta os passos "CNIS" e "Indicadores e pendências"; a Declaração
@@ -327,8 +327,8 @@ async function pedacosDoPdfOuAviso(arq){
   try{ itens = await itensDoPdf(arq); }
   catch(e){
     aviso(/cdn/.test(String(e.message))
-      ? "Não consegui carregar o leitor de PDF — confira a conexão e tente de novo"
-      : "Não consegui abrir este PDF");
+      ? "Não foi possível carregar o leitor de PDF — confira a conexão e tente de novo"
+      : "Não foi possível abrir este PDF");
     return null;
   }
   if(!itens.length){
@@ -391,7 +391,7 @@ async function processarCnis(cliId, arq){
         nome:`CNIS ${fmt(hoje())}.pdf`, caminho, tipo:"application/pdf", tamanho:arq.size})});
     if(anexo && clienteAberto===cliId) (D.anexos=D.anexos||[]).unshift(anexo);
   }catch(e){
-    aviso("Li o CNIS, mas não consegui guardar o arquivo — o botão Abrir CNIS fica sem ele até uma nova inserção", true);
+    aviso("Li o CNIS, mas não foi possível guardar o arquivo — o botão Abrir CNIS fica sem ele até uma nova inserção", true);
   }
   await gravarCnisLido(cliId, lido, anexo);
   return true;
@@ -405,7 +405,7 @@ async function abrirCnis(cliId){
   try{                                               // bloqueia janela tardia
     const url = await linkArquivo(g.caminho, 600);
     if(guia) guia.location = url; else window.location = url;
-  }catch(e){ if(guia) guia.close(); aviso("Não consegui abrir o CNIS"); }
+  }catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir o CNIS"); }
 }
 // F129 · fora do cadastro só existe ABRIR: o CNIS entra pela recepção
 // (Novo Cliente ou Identificação). Sem CNIS, o clique avisa onde inserir.
@@ -582,7 +582,7 @@ async function gravarCnisLido(cliId, lido, anexo, opc={}){
   // F54 · o vínculo hoje viaja para a análise de direito (rotVinculo)
   t.vinculo = {tipo:an.agora.tipo, desde: an.agora.desde ? an.agora.desde.split("/").reverse().slice(0,2).join("-") : null,
                em:hoje(), quem:eu.id, auto:true};
-  if(!await salvarTriagem(cliId, t)) return aviso("Li o PDF, mas não consegui guardar");
+  if(!await salvarTriagem(cliId, t)) return aviso("Li o PDF, mas não foi possível guardar");
   // F29 · o cabeçalho do CNIS completa a Identificação: nome da mãe entra no
   // campo vazio; os NITs entram todos, sem repetir os já anotados
   const compl = {};
@@ -634,7 +634,7 @@ async function gravarDeclaracaoLida(cliId, lido, opc={}){
   t.pdf = {...(t.pdf||{}), declaracao:{em:hoje(), quem:eu.id,
     beneficios:lido.beneficios.map(b=>({nb:b.nb, situacao:b.situacao})),
     ...(opc.auto ? {auto:true, anexo_id:(opc.anexo||{}).id||null} : {})}};
-  if(!await salvarTriagem(cliId, t)) return aviso("Li o PDF, mas não consegui guardar");
+  if(!await salvarTriagem(cliId, t)) return aviso("Li o PDF, mas não foi possível guardar");
 
   // o NB entra no caso quando o caso ainda não tem NB nenhum, e só então
   const ks = D.casosDoCliente.get(cliId) || [];
@@ -649,7 +649,7 @@ async function gravarDeclaracaoLida(cliId, lido, opc={}){
       await patchCaso(k.id, {nb:alvo.nb});
       k.nb = alvo.nb;
       escreveu = ` NB ${alvo.nb} gravado no caso.`;
-    }catch(e){ escreveu = " Não consegui gravar o NB no caso."; }
+    }catch(e){ escreveu = " Não foi possível gravar o NB no caso."; }
   }
   await lancarNoCaso(cliId, `Declaração de Benefícios ${opc.auto?"do dossiê lida pelo CRM":"lida no CRM"}: ${lido.beneficios.length} benefício(s), `
     + `${ativos.length} em manutenção. ` + linhas.join(" | ") + "." + escreveu);
@@ -687,7 +687,7 @@ function passoAtualTriagem(c, PASSOS){
 async function irPassoTriagem(cliId, i){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const t = {...triagemDe(c), passo:i};
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui guardar — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível guardar — tente de novo");
   repintarFicha();
 }
 // Próxima: guarda a nota, confirma o passo (estado pré-pronto vale) e
@@ -706,7 +706,7 @@ async function proximaTriagem(cliId, chave){
               texto: [l.txt, l.det].filter(Boolean).join(" "), feito: Date.now(), em: hoje(), quem: eu.id};
   delete t[chave].auto;
   if(i >= 0 && i < PASSOS.length-1) t.passo = i+1;
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui guardar o passo — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível guardar o passo — tente de novo");
   if(i === PASSOS.length-1) return fecharAtendimento(cliId);
   repintarFicha();
 }
@@ -926,7 +926,7 @@ async function fecharAtendimento(cliId){
     try{
       await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:linhas.join(" ")})});
-    }catch(e){ return aviso("Não consegui lançar no caso — tente de novo"); }
+    }catch(e){ return aviso("Não foi possível lançar no caso — tente de novo"); }
   }
   const t2 = {...t, atendimento:{em:hoje(), quem:eu.id, passos:PASSOS.length,
                                  conferidos:conferidos.length, proximo:prox}};
@@ -971,7 +971,7 @@ async function marcarTriagem(cliId, passo, estado){
               texto: [l.txt, l.det].filter(Boolean).join(" "), feito: Date.now(),
               em: hoje(), quem: eu.id};
   delete t[passo].auto;
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui guardar a triagem — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível guardar a triagem — tente de novo");
   repintarFicha();
 }
 async function salvarNotaTriagem(cliId, passo){
@@ -982,7 +982,7 @@ async function salvarNotaTriagem(cliId, passo){
   const atual = t[passo] || {};
   if((atual.nota||"") === nota) return;              // sair do campo sem mexer não grava
   t[passo] = {...atual, nota, em: hoje(), quem: eu.id};
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui guardar a anotação — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível guardar a anotação — tente de novo");
   aviso("Triagem guardada", false);
 }
 async function marcarProximo(cliId, valor){
@@ -990,7 +990,7 @@ async function marcarProximo(cliId, valor){
   const t = {...triagemDe(c)};
   const atual = t.conclusao || {};
   t.conclusao = {...atual, proximo: atual.proximo===valor ? "" : valor, em: hoje(), quem: eu.id};
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui guardar — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível guardar — tente de novo");
   repintarFicha();
 }
 

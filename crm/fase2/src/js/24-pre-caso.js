@@ -942,7 +942,7 @@ function caixaApos(cli){
         <b>É automática: confira a carência e a regra de transição.</b>
         ${auto.suposto?`<span class="apos-sexo">Não é? ${botoesSexo}</span>`:""}</div>`
      : (!sexo && dnIso(cli.dn) && !temIdadeManual)
-       ? `<div class="apos-nota">Não consegui deduzir pelo nome se é
+       ? `<div class="apos-nota">Não foi possível deduzir pelo nome se é
           <span class="apos-sexo">${botoesSexo}</span></div>` : ""}
     ${(ct=>ct && cli.aposentado!==true ? `<div class="apos-nota apos-carencia">Carência pelo CNIS: <b>${ct.carencia} de 180</b> contribuições${
       ct.carencia>=180 ? ", cumprida" : `; faltam ${180-ct.carencia}`}. Tempo de ${anosMeses(ct.anos, ct.meses)}, contado por competência.</div>` : "")(((cnisDe(cli)||{}).analise||{}).contagem)}
@@ -1080,20 +1080,20 @@ async function salvarQualidade(cliId, id, onde){
       Object.assign((D.qualidade||[]).find(x=>x.id===id)||{}, corpo); }
     else { const [q] = await api(`/rest/v1/qualidade_planos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
       if(q) (D.qualidade = D.qualidade||[]).push(q); }
-  }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_qualidade.sql no Supabase (a versão nova)" : "Não consegui guardar o plano — tente de novo"); }
+  }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_qualidade.sql no Supabase (a versão nova)" : "Não foi possível guardar o plano — tente de novo"); }
   fecharCaixa(); aviso(corpo.aviso_zap ? "Plano guardado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento" : "Plano guardado", false);
   if(clienteAberto) repintarFicha();
 }
 async function encerrarQualidade(id){
   if(!await confirmar("Encerrar este plano? O WhatsApp para de lembrar o cliente; o plano fica no histórico.")) return;
   try{ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})}); }
-  catch(e){ return aviso("Não consegui encerrar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível encerrar — tente de novo"); }
   const q = (D.qualidade||[]).find(x=>x.id===id); if(q) q.ativo = false;
   fecharCaixa(); aviso("Plano encerrado", false); if(clienteAberto) repintarFicha();
 }
 async function alternarZapQualidade(id, ligado){
   try{ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({aviso_zap:ligado})}); }
-  catch(e){ return aviso("Não consegui mudar o aviso — tente de novo"); }
+  catch(e){ return aviso("Não foi possível mudar o aviso — tente de novo"); }
   const q = (D.qualidade||[]).find(x=>x.id===id); if(q) q.aviso_zap = ligado;
   aviso(ligado ? "WhatsApp automático ligado" : "WhatsApp automático desligado", false); if(clienteAberto) repintarFicha();
 }
@@ -1185,7 +1185,7 @@ async function salvarAposCad(cliId){
     const [a] = await api(`/rest/v1/aposentadorias`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({cliente_id:cliId, data, especie, autor_id:eu.id, lembrar_em:quando})});
     if(a) (D.apos=D.apos||[]).push(a);
-  }catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   aviso(`Guardado: aviso em ${fmt(quando)}`, false);
   abrirFicha(cliId);
 }

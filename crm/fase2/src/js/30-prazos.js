@@ -90,7 +90,7 @@ async function reagir(andId, casoId){
         responde_a:andId, origem:"app", publico:false})})||[];
     if(r){ r.andamentos_lidos=[{colaborador_id:eu.id}]; (D._andsFicha=D._andsFicha||[]).unshift(r); }
     repintarFicha();
-  }catch(e){ aviso("Não consegui registrar o 👍: "+String(e.message||e).slice(0,80)); }
+  }catch(e){ aviso("Não foi possível registrar o 👍: "+String(e.message||e).slice(0,80)); }
 }
 // ══════════════════════════════════════════════════════════════════════════
 // ⭐/⚡ SINAIS POR ANOTAÇÃO
@@ -139,7 +139,7 @@ async function alternarSinal(andId, campo){
     // no app, está no banco, e dizer isso poupa a caçada
     return aviso(/42703|importante|urgente/.test(e.message)
       ? "O banco ainda não tem as colunas dos sinais — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
-      : "Não consegui gravar o sinal. Tente de novo.");
+      : "Não foi possível gravar o sinal. Tente de novo.");
   }
   // a lista ⭐ Importante lê D.sinalizados: mantém em dia sem recarregar tudo
   D.sinalizados = (D.sinalizados||[]).filter(x=>x.id!==andId);
@@ -182,7 +182,7 @@ async function alternarSinalCnj(casoId, chave, campo, txt, q){
     k.sinais_cnj = antes;
     return aviso(/42703|sinais_cnj/.test(e.message)
       ? "O banco ainda não tem a coluna sinais_cnj — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
-      : "Não consegui gravar o sinal. Tente de novo.");
+      : "Não foi possível gravar o sinal. Tente de novo.");
   }
   repintarTudo();
 }
@@ -322,7 +322,7 @@ async function responderInline(andId){
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:a.caso_id, autor_id:eu.id, texto:corpo, responde_a:andId})});
-  }catch(e){ return aviso("Não consegui registrar a resposta: "+String(e.message||e).slice(0,120)); }
+  }catch(e){ return aviso("Não foi possível registrar a resposta: "+String(e.message||e).slice(0,120)); }
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -476,7 +476,7 @@ async function desfazerCumprimento(respId){
   const og = (D._andsFicha||[]).find(x=>x.id===r.responde_a), k = D.casoPorId.get(r.caso_id);
   if(!await confirmar("Desfazer o registro deste prazo? O prazo volta ao caso e a tarefa concluída junto reabre.")) return;
   try{ await apagarComprovantes(r.id); await api(`/rest/v1/andamentos?id=eq.${r.id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); }
-  catch(e){ return aviso("Não consegui desfazer"); }
+  catch(e){ return aviso("Não foi possível desfazer"); }
   D._andsFicha = (D._andsFicha||[]).filter(a=>a.id!==r.id);
   const m = og && /\[PRAZO (\d{2}\.\d{2}\.\d{4})\]/.exec(og.texto||""), data = m && isoDoCarimbo(m[1]);
   let falha = "";

@@ -792,7 +792,7 @@ async function conferirPje(coletaId){
   }catch(e){
     // sem plano desta coleta, o aplicar não roda com o plano velho; a falha entra na conta da rodada
     if(planoPjeAtual && planoPjeAtual.coleta_id===coletaId) planoPjeAtual = null;
-    falhasDaColeta++; aviso("Não consegui ler a coleta: "+e.message); }
+    falhasDaColeta++; aviso("Não foi possível ler a coleta: "+e.message); }
 }
 // F288 · PROCESSO SEM CASO HÁ MAIS DE 7 DIAS. A extensão do e-SAJ (1.24) só
 // baixa peças de processo com caso aberto, e o processo novo que a consulta
@@ -1068,7 +1068,7 @@ function escolherCasoPje(numero){
   if(!p) return;
   caixa(`<h3 style="margin:0 0 2px">⚖️ ${esc(p.numero)}</h3>
     <p class="meio-sub" style="margin:0 0 8px">${esc((p.partes||"").slice(0,90))}</p>
-    <input id="esc-pje-busca" placeholder="nome do cliente no CRM…" autocomplete="off"
+    <input id="esc-pje-busca" placeholder="Nome do cliente" aria-label="Nome do cliente no CRM" autocomplete="off"
       style="width:100%;padding:7px 10px;border:1px solid var(--borda);border-radius:8px;font-size:14px"
       oninput="filtrarEscolhaPje('${p.numero}')">
     <div id="esc-pje-lista" style="max-height:52vh;max-height:52dvh;overflow:auto;margin-top:8px"></div>`);

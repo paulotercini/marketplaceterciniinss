@@ -106,7 +106,7 @@ async function verZapCliente(cliId){
   const ms = await todas("zap_mensagens",
     `select=id,direcao,autor_id,por_bot,tipo,texto,midia_url,midia_nome,status,quando_wa,criado_em&conversa_id=in.(${ids})&direcao=neq.interna&status=neq.rascunho&order=momento.desc,seq.desc&limit=300`)
     .catch(()=>null);
-  if(ms===null) return aviso("Não consegui carregar as mensagens");
+  if(ms===null) return aviso("Não foi possível carregar as mensagens");
   ms.reverse();
   let dia = "";
   const linhas = ms.map(m=>{
@@ -217,7 +217,7 @@ async function ouvirAqui(btn, caminho){
     pl.appendChild(a);
     btn.disabled = false;
     a.play().catch(()=>{});
-  }catch(e){ btn.disabled = false; aviso("Não consegui abrir o áudio"); }
+  }catch(e){ btn.disabled = false; aviso("Não foi possível abrir o áudio"); }
 }
 function pularZap(ev, onda){
   const a = onda.closest(".zap-player").querySelector("audio");
@@ -234,7 +234,7 @@ async function abrirArquivoZap(caminho){
   if(!caminho) return;
   const guia = window.open("","_blank");
   try{ const u = await linkArquivo(caminho); if(guia) guia.location=u; else window.location=u; }
-  catch(e){ if(guia) guia.close(); aviso("Não consegui abrir o arquivo"); }
+  catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir o arquivo"); }
 }
 
 // Cliente que escreve de outro número (o da filha, o do vizinho) não casa pelo
@@ -369,14 +369,14 @@ async function gravarDuracao(inp){
   const o = Object.fromEntries(durTabela().map(x=>[x.id, x.min])), v = Math.round(+inp.value);
   if(!(v>0 && v<=600)) return aviso("Escreva um número de 1 a 600");
   o[inp.dataset.dur] = v;
-  try{ await guardarCfgApp("dur_tarefas", JSON.stringify(o)); aviso("Tempo guardado"); }catch(e){ aviso("Não consegui guardar"); }
+  try{ await guardarCfgApp("dur_tarefas", JSON.stringify(o)); aviso("Tempo guardado"); }catch(e){ aviso("Não foi possível guardar"); }
 }
 async function renderConfig(){
   tituloLista("⚙️ Configurações");
   document.getElementById("sub-lista").textContent=
     "Quem atende, o que o robô diz e quando os avisos saem. Vale para o escritório inteiro.";
   const meio = document.getElementById("conteudo-meio");
-  meio.innerHTML = `<p class="meio-sub">carregando…</p>`;
+  meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
   [cfgAvisos, cfgPassos, cfgSetores, cfgColabSet] = await Promise.all([
     todas("zap_avisos","select=*&order=ordem").catch(()=>[]),
     todas("zap_bot_passos","select=*&order=ordem").catch(()=>[]),
@@ -615,7 +615,7 @@ function estadoCRPS(){
 // o atalho que copia o crачhá do gov.br: lê o login e joga na área de transferência
 const BOOKMARKLET_CRPS = "javascript:(function(){var t=localStorage.getItem('ifs_auth');"
   + "if(!t){alert('Faça login no gov.br (consultaprocessos.inss.gov.br) primeiro.');return;}"
-  + "navigator.clipboard.writeText(t).then(function(){alert('Crachá copiado! Cole no CRM em "
+  + "navigator.clipboard.writeText(t).then(function(){alert('Crachá copiado. Cole no CRM em "
   + "Configurações → Recurso CRPS.');},function(){prompt('Copie o crachá:',t);});})()";
 
 function ligarConfig(){
@@ -722,7 +722,7 @@ function ligarConfig(){
       (D.config=D.config||new Map()).set("crps_estado","ok");
       aviso("Crachá guardado ✔ — o robô volta a consultar na próxima rodada", false);
       renderConfig();
-    }catch(e){ aviso("Não consegui guardar o crachá"); }
+    }catch(e){ aviso("Não foi possível guardar o crachá"); }
   };
   cfgSalva("cf-ini","zap_hora_inicio", el=>el.value||"08:00");
   cfgSalva("cf-fim","zap_hora_fim",    el=>el.value||"18:00");
@@ -927,7 +927,7 @@ function novoContato(pre){
     if(d.length===2) d = "";
     if(d && (d.length<10 || d.length>11)) return aviso("Telefone incompleto: escreva o DDD e o número");
     const ja = d ? clientesDoTelefone(d) : [];
-    if(ja.length && !confirm(`Este número já está na ficha de ${ja[0].nome}. Criar o contato mesmo assim?`)) return;
+    if(ja.length && !await confirmar(`Este número já está na ficha de ${ja[0].nome}. Criar o contato mesmo assim?`)) return;
     let cli;
     try{ [cli] = await api("/rest/v1/clientes",{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({nome, telefone: d ? fmtTelBR(d) : null, campos:{nao_cliente:true, contato:lerContato()}})}); }
@@ -1059,8 +1059,6 @@ function pintarClientesTodos(){
     const u = zapFotos.get(a.dataset.foto); if(u) a.outerHTML = `<img class="avatar foto-zap" src="${esc(u)}" alt="">`; }));
 }
 // 11.93 · DAD-12: o número do menu é o da tela: as futuras e as passadas sem confirmação de caso aberto
-function quantasPericias(){ const hj = hoje();
-  return D.eventos.filter(e=>e.status==="agendada" && (dataSP(e.data_hora)>=hj || (k=>!!k && k.fase!=="encerrado")(D.casoPorId.get(e.caso_id)))).length; }
 function renderAgenda(){
   tituloLista("🩺 Perícias & Audiências");
   document.getElementById("sub-lista").textContent="Agenda estruturada — adicione novas pela ficha do cliente.";

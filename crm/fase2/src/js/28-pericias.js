@@ -1,23 +1,6 @@
 const TRAMITA = {escritorio:"Escritório", inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial",
   pagamento:"Pagamento", encerrado:"Encerrado", aposentadoria_futura:"Aposentadoria futura"};
 const lcCop = (v, rot) => `<span class="cop lc-num" data-cop="${esc(v)}" data-cop-msg="${esc(rot)} copiado" title="clique para copiar">${esc(v)}</span>`;
-function lcVerificacao(k){
-  // F122 · no Judicial o acompanhamento é automático para todo caso (o robô lê o
-  // andamento do processo), então dizer isso na linha só ocupa espaço. A escolha
-  // e o registro continuam no segundo ➕, para o caso raro que exija vigia manual.
-  if(faseEfetiva(k)==="judicial" || k.fase==="encerrado") return "";   // F236 · o encerrado não tem vigia
-  const quem = k.checado_por && D.colPorId.get(k.checado_por);
-  const tit = k.checado_em
-    ? `verificado por ${quem?quem.nome:"?"} em ${fmt(dataSP(k.checado_em))} às ${horaSP(k.checado_em)}`
-    : "ninguém verificou ainda";
-  const modo = k.acompanhamento==="manual" ? `<b class="lc-manual">Manual</b>`
-    : k.acompanhamento==="automatico" ? `<span class="lc-auto">Automática</span>`
-    : `<span class="lc-vazio" title="ainda não se escolheu quem vigia este caso">a definir</span>`;
-  return `<span class="lc-f lc-verif" onclick="lcAbrir('${k.id}',2)"
-      title="quem vigia o caso: nós (manual) ou o portal/robô (automática). A escolha e o registro da verificação ficam no segundo ➕">
-    <span class="lc-k">Verificação</span>${modo}
-    <span class="lc-check ${k.checado_em?"ok":""}" title="${esc(tit)}">✓${k.checado_em?` ${fmtBarra(dataSP(k.checado_em))}`:""}</span></span>`;
-}
 function lcNumeros(k){
   const prev = ehPrev(k), nbs = prev ? nbsDoCaso(k) : [], nups = prev ? crpsNups(k) : [], procs = processosDoCaso(k);
   const par = trilhaParalela(k), j = dadosJudiciais(k);

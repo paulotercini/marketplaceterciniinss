@@ -8,7 +8,7 @@
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.64</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.65</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -37,7 +37,7 @@
 
 <div class="app" id="app">
   <nav class="sidebar" onmouseleave="esconderEtiqueta()" onscroll="seguirEtiqueta()">
-    <button id="btn-lateral" title="recolher/estender o menu">☰</button>
+    <button id="btn-lateral" title="Recolher ou estender o menu" aria-label="Recolher ou estender o menu">☰</button>
     <!-- F144 · topo do visual novo: a marca e a conta, com o menu da conta -->
     <div class="v10-topo">
       <span class="v10-marca txt">Advocacia previdenciária</span>
@@ -63,11 +63,11 @@
     <!-- F52 · a anotação rápida tem porta FIXA na barra; F65 · ela subiu para
          CIMA do Novo Cliente e trocou a lupa pelo ⚡ (pedido do Paulo: a lupa
          fazia o campo parecer a busca) — clicou, o painel abre já procurando -->
-    <div class="busca rapida-caixa"><input id="ar-nome" placeholder="Anotação rápida — nome…"
+    <div class="busca rapida-caixa"><input id="ar-nome" placeholder="Nome do cliente" aria-label="Anotação rápida: nome do cliente"
       autocomplete="off" onfocus="anotacaoRapida(this.value); this.value='';"
       title="ligação ou balcão: clique e anote agora — o registro nasce urgente"></div>
     <button class="novo-cli" id="btn-novo-cli" title="Novo Cliente"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Novo Cliente</span></button>
-    <div class="busca"><input id="busca" placeholder="Pesquisar nome, CPF, processo, protocolo…" style="padding-right:26px">
+    <div class="busca"><input id="busca" placeholder="Pesquisar" aria-label="Pesquisar nome, CPF, processo ou protocolo" style="padding-right:26px">
       <button id="busca-x" title="limpar pesquisa"
         style="display:none;position:absolute;right:6px;top:6px;border:none;background:none;font-size:14px;cursor:pointer;color:#CFD3DA">✕</button>
       <kbd class="busca-kbd" aria-hidden="true">/</kbd></div>
@@ -82,9 +82,9 @@
   </nav>
   <main class="meio">
     <div class="busca-cel">
-      <input id="busca-cel" type="search" placeholder="Nome, CPF ou processo…"
+      <input id="busca-cel" type="search" placeholder="Pesquisar" aria-label="Pesquisar nome, CPF ou processo"
         autocomplete="off" autocapitalize="off" enterkeyhint="search">
-      <button id="busca-cel-x" title="limpar" style="display:none">✕</button>
+      <button id="busca-cel-x" title="Limpar busca" aria-label="Limpar busca" style="display:none">✕</button>
     </div>
     <div class="meio-topo">
       <h1 id="titulo-lista"></h1>

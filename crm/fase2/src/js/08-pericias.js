@@ -45,7 +45,7 @@ async function passarCaso(id, de, para){
     if(para && !atr.includes(para)) await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:id, colaborador_id:para})});
     if(de) await api(`/rest/v1/atribuicoes?caso_id=eq.${id}&colaborador_id=eq.${de}`,{method:"DELETE"});
-  }catch(err){ aviso("Não consegui passar o caso: "+String(err.message||err).slice(0,80)); return false; }
+  }catch(err){ aviso("Não foi possível passar o caso: "+String(err.message||err).slice(0,80)); return false; }
   D.atrDoCaso.set(id, [...atr.filter(x=>x!==de && x!==para), ...(para?[para]:[])]);
   const k=D.casoPorId.get(id), c=k && D.cliPorId.get(k.cliente_id);
   if(para && para!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -193,7 +193,7 @@ function regrasDaTela(){
   return [...document.querySelectorAll(".cfg-regra")].map(l=>{ const v = n => (l.querySelector(`[data-r="${n}"]`)||{}).value||"";
     return {id:l.dataset.rid, fase:v("fase"), etapa:v("etapa"), tarefa:v("tarefa").trim(), quem:v("quem"), dias:Math.max(0, Math.round(+v("dias"))||0)}; });
 }
-async function gravarRegras(rs){ try{ await guardarCfgApp("regras_etapa", JSON.stringify(rs)); aviso("Regras guardadas", false); }catch(e){ aviso("Não consegui guardar"); } }
+async function gravarRegras(rs){ try{ await guardarCfgApp("regras_etapa", JSON.stringify(rs)); aviso("Regras guardadas", false); }catch(e){ aviso("Não foi possível guardar"); } }
 function mudouRegra(repinta){
   const rs = regrasDaTela().map(r=>({...r, etapa:(ETAPAS_POR_FASE[r.fase]||[]).includes(r.etapa) ? r.etapa : (ETAPAS_POR_FASE[r.fase]||[])[0]||""}));
   if(repinta){ const cx = document.getElementById("cfg-regras"); if(cx) cx.innerHTML = linhasCfgRegras(rs); }
@@ -215,7 +215,7 @@ function modelosDaTela(){
     etapas:(l.querySelector('[data-m="etapas"]').value||"").split("\n").map(x=>x.trim()).filter(Boolean)}));
 }
 async function mudouModelo(){
-  try{ await guardarCfgApp("modelos_etapas", JSON.stringify(modelosDaTela().filter(m=>m.nome && m.etapas.length))); aviso("Modelos guardados", false); }catch(e){ aviso("Não consegui guardar"); }
+  try{ await guardarCfgApp("modelos_etapas", JSON.stringify(modelosDaTela().filter(m=>m.nome && m.etapas.length))); aviso("Modelos guardados", false); }catch(e){ aviso("Não foi possível guardar"); }
 }
 function novoModeloEtapa(){ const cx = document.getElementById("cfg-modelos"); if(cx) cx.innerHTML = linhasCfgModelos([...modelosDaTela(), {nome:"", etapas:[]}]); }
 
@@ -807,7 +807,7 @@ function renderVendas(){
   const taxa=(fech+perd)?Math.round(100*fech/(fech+perd)):null;
   document.getElementById("conteudo-meio").innerHTML =
     `<div class="nova">
-      <input id="nl-nome" placeholder="＋ Nome do prospecto…" style="min-width:160px">
+      <input id="nl-nome" placeholder="Nome do prospecto" aria-label="Nome do prospecto" style="min-width:160px">
       <input id="nl-tel" placeholder="telefone" style="max-width:130px">
       <input id="nl-ben" placeholder="benefício de interesse" list="lista-beneficios" style="max-width:180px">
       <select id="nl-origem">${ORIGENS_CLIENTE.map(([v,r])=>`<option value="${esc(v)}">${esc(r)}</option>`).join("")}</select>
@@ -956,7 +956,7 @@ async function renderWhats(){ zapAbaAuto = true;
   // (caso, etapa, prazo) — atender sem sair da tela para abrir a ficha
   document.getElementById("conteudo-meio").innerHTML =
     `<div class="zap-tela${cfgApp("zap_visual")==="escritorio"?"":" wa"}">
-       <div class="zap-lado"><div class="meio-sub">carregando…</div></div>
+       <div class="zap-lado"><div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div></div>
        <div class="zap-dir" id="zap-dir"></div>
        <aside class="zap-painel" id="zap-painel"></aside>
        <button class="zp-fechar" onclick="alternarFichaZap()" aria-label="Fechar a ficha">✕</button>
@@ -1053,7 +1053,7 @@ async function desenharQR(el, texto){
     if(el.dataset.qr===texto) return;          // mesmo código: não redesenha (evita piscar)
     el.innerHTML = ""; el.dataset.qr = texto;
     new QRCode(el, {text:texto, width:240, height:240, correctLevel:QRCode.CorrectLevel.L});
-  }catch(e){ libQR = null; el.textContent = "Não consegui desenhar o QR code. Atualize a página e tente de novo."; }
+  }catch(e){ libQR = null; el.textContent = "Não foi possível desenhar o QR code. Atualize a página e tente de novo."; }
 }
 
 function estadoPonte(){

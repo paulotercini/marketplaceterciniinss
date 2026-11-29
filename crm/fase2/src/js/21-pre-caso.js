@@ -140,7 +140,7 @@ const nomeIgual = (a, b) => { const n = s => dsa(s).replace(/[^a-z ]/g," ").repl
 async function usarNomeCnis(cliId){
   const c = D.cliPorId.get(cliId), v = c && nomeDoCnis(c).trim(); if(!v) return;
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({nome:v})}); }
-  catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   c.nome = v; reindexarCliente(c); aviso("Nome atualizado pelo CNIS ✔");
   montarSidebar(); abrirFicha(cliId); irSubCad("pa");
 }
@@ -421,7 +421,7 @@ async function addConsideracao(cliId){
   const texto = el.value.trim(); if(!texto) return aviso("Escreva a consideração");
   const campos = {...(c.campos||{}), consideracoes:[...consideracoesDe(c), {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], texto}]};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
-  catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   c.campos = campos; el.value = ""; repintarFicha();
 }
 function caixaConsideracoes(c){
@@ -610,7 +610,7 @@ function admSalvar(cliId, muda){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const k = linhaAd(c), o = {}, herdou = !!(k && !k.ad && herdaAd(c, k, o) && o.cliente);
   const adm = admDe(c); muda(adm);
-  const falha = () => aviso("Não consegui guardar a análise por benefício — tente de novo");
+  const falha = () => aviso("Não foi possível guardar a análise por benefício — tente de novo");
   if(k){
     k.ad = adm;
     admAgendar(`k:${k.id}`, async ()=>{
@@ -865,7 +865,7 @@ const ADM_CALC = {
     const lim = proxDiaUtil(new Date(Date.parse(ci+"T12:00:00") + 30*86400000).toISOString().slice(0,10));   // F232 · vence no 1º dia útil (Regimento, art. 78, § 4º)
     return admUl([admLi(lim < hoje() ? "crit" : "warn", `Recurso ordinário até <b>${fmtBarra(lim)}</b>${lim < hoje() ? ", prazo vencido" : ""}; a Junta decide por norma e por enunciado, e o recurso ataca o motivo escrito.`)]); },
 };
-const admCalcHtml = (m, c, x) => { try{ return ADM_CALC[m] ? ADM_CALC[m](c, x) : ""; }catch(e){ return `<p class="meio-sub">Não consegui calcular este quadro.</p>`; } };
+const admCalcHtml = (m, c, x) => { try{ return ADM_CALC[m] ? ADM_CALC[m](c, x) : ""; }catch(e){ return `<p class="meio-sub">Não foi possível calcular este quadro.</p>`; } };
 function camposModulo(c, m){
   // F220 · o 5º elemento do campo diz de que opções ele é (o regime da prisão e a baixa renda são do auxílio-reclusão)
   const opsSel = opcoesSel(c).map(o=>o.o), v = admDe(c).valores, cs = MOD_AD[m].campos.filter(f=>!f[4] || f[4].some(o=>opsSel.includes(o))); if(!cs.length) return "";
@@ -1112,7 +1112,7 @@ function qualidadeEm(x, iso){
     : {est:"risco", txt:"sem qualidade de segurado nessa data", fonte:"CNIS"};
   if(gr.mantidaAte) return iso <= gr.mantidaAte ? {est:"ok", txt:`mantida até ${fmtBarra(gr.mantidaAte)}`, fonte:"CNIS"}
     : {est:"risco", txt:`perdida desde ${fmtBarra(gr.perda||gr.mantidaAte)}`, fonte:"CNIS"};
-  return {est:"informar", txt:"não consegui medir a qualidade nessa data"};
+  return {est:"informar", txt:"não foi possível medir a qualidade nessa data"};
 }
 // o salário mínimo do mês de uma data
 const smEm = iso => salarioMinimo(`${String(iso).slice(5,7)}/${String(iso).slice(0,4)}`);

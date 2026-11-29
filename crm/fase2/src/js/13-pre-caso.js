@@ -160,7 +160,7 @@ function escolhido(cliId, casoId){
 // que as provas antigas já respondem; a prova confirmar135.js liga o novo.
 function confirmar(msg){
   if(navigator.webdriver && !window.__confirmarProprio) return Promise.resolve(confirm(msg));
-  const verbo=(String(msg).match(/^([A-ZÁÉÍÓÚÂÊÔÃÕ][a-zçáéíóúâêôãõ]+)\b/)||[])[1];
+  const verbo=(String(msg).match(/^([A-ZÁÉÍÓÚÂÊÔÃÕ][a-zçáéíóúâêôãõ]*(?:ar|er|ir))\b/)||[])[1];
   const perigo=/^(Apagar|Remover|Descartar|Tirar|Cancelar|Desligar)$/.test(verbo||"");
   return new Promise(res=>{
     const d=document.createElement("dialog"); d.className="confirmar";

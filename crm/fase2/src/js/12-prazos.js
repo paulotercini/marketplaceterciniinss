@@ -85,7 +85,7 @@ async function subirFundo(chave){
         "Content-Type":arq.type||"application/octet-stream"}, body:arq});
     if(!r.ok) throw new Error(await r.text());
     await salvarFundo(chave, `${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/public/fundos/${caminho}`);
-  }catch(e){ aviso("Não consegui enviar a imagem"); }
+  }catch(e){ aviso("Não foi possível enviar a imagem"); }
 }
 
 // ── arrastar ──────────────────────────────────────────────────────────────
@@ -874,7 +874,7 @@ async function desfazerConclusao(t, and, prazoAntes){
     t.concluida_em=null;
     tarefaNaMemoria(t);
     aviso("Tarefa reaberta", false);
-  }catch(e){ aviso("Não consegui reabrir a tarefa — atualize a tela"); }
+  }catch(e){ aviso("Não foi possível reabrir a tarefa — atualize a tela"); }
   if(clienteAberto) abrirFicha(clienteAberto); else { montarSidebar(); render(); }
 }
 function adiarTarefa(id){
@@ -909,7 +909,7 @@ async function gravarLembrar(id, campos, msg){
   }catch(e){
     return aviso(/lembrar_hora|iniciada_em|etapas/.test(String(e.message||e))
       ? "⚠ O banco ainda não tem esta coluna: execute o schema_funcoes_todo.sql no Supabase"
-      : "Não consegui gravar o lembrete");
+      : "Não foi possível gravar o lembrete");
   }
   // a ficha e a faixa de prazos guardam cópias separadas da tarefa: as duas recebem a mudança
   for(const t of [...(D.tarefasFicha||[]), ...[...(D.tarefasPorCaso||new Map()).values()].flat()]) if(t.id===id) Object.assign(t, campos);
