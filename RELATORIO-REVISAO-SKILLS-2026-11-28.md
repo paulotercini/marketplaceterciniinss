@@ -110,7 +110,7 @@ Ficaram fora do corpo das peças ou marcados, para decisão do titular. A lista 
 - Histórico do git mantido por decisão do titular.
 
 ### Decisões do titular
-- Redutor do art. 24 da EC 103: tese sem precedente localizado no STF e com Turmas Recursais de SP contrárias.
+- Redutor do art. 24 da EC 103: decidido em 29/11/2026, a tese do redutor apenas sobre o benefício novo foi abandonada e retirada das skills, com o RE 1.510.285 AgR (não conferido).
 - Exclusividade do magistério (IN 128, art. 251, §1º): sustentar ou não tese contrária.
 - Site `aposentadoria-pcd`: manter ou não a tese da média dos 80% maiores salários (Tema 1497 STF pendente) na página pública.
 - Acordo do RE 1.171.152: prazos citados como parâmetro de razoabilidade, sem prorrogação localizada.

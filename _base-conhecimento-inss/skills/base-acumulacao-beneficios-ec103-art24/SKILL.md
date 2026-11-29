@@ -1,6 +1,6 @@
 ---
 name: base-acumulacao-beneficios-ec103-art24
-description: "Acumulação de benefícios sob EC 103/2019 art. 24, redutores progressivos e direito adquirido. Use SEMPRE que mencionar acumulação benefícios EC 103, art. 24 EC 103, redutor progressivo, redutor 60% 40% 20% 10%, acumulação aposentadoria pensão, art. 23 EC 103, art. 26 §2º III, ADI 7051, Tema 1300 STF, Tema 359 STF teto soma, Tema 377 STF cargos acumuláveis, Tema 384 STF, Tema 627 STF, RE 1.510.285, Súmula 359 STF, art. 5º XXXVI direito adquirido, art. 37 XI teto, art. 37 XVI cargos acumuláveis, art. 40 §6º RPPS, art. 201 §15 RGPS, controvérsia Primeira Turma STF, aposentadoria pré-reforma pensão pós-reforma, art. 124 Lei 8.213, art. 225 Lei 8.112, art. 165 Portaria MTP 1.467/2022, pensão militar Lei 3.765/1960. Cruza com pensao-por-morte, peticao-previdenciaria, decadencia-revisao-previdenciaria, mandado-seguranca-previdenciario, precedentes-previdenciarios, base-pensao-por-morte-pos-reforma."
+description: "Acumulação de benefícios sob EC 103/2019 art. 24, redutores progressivos e direito adquirido. Use SEMPRE que mencionar acumulação benefícios EC 103, art. 24 EC 103, redutor progressivo, redutor 60% 40% 20% 10%, acumulação aposentadoria pensão, art. 23 EC 103, art. 26 §2º III, ADI 7051, Tema 1300 STF, Tema 359 STF teto soma, Tema 377 STF cargos acumuláveis, Tema 384 STF, Tema 627 STF, Súmula 359 STF, art. 5º XXXVI direito adquirido, art. 37 XI teto, art. 37 XVI cargos acumuláveis, art. 40 §6º RPPS, art. 201 §15 RGPS, aposentadoria pré-reforma pensão pós-reforma, art. 124 Lei 8.213, art. 225 Lei 8.112, art. 165 Portaria MTP 1.467/2022, pensão militar Lei 3.765/1960. Cruza com pensao-por-morte, peticao-previdenciaria, decadencia-revisao-previdenciaria, mandado-seguranca-previdenciario, precedentes-previdenciarios, base-pensao-por-morte-pos-reforma."
 ---
 
 # Acumulação de Benefícios sob a EC 103/2019. Art. 24 e Direito Adquirido
@@ -9,7 +9,7 @@ description: "Acumulação de benefícios sob EC 103/2019 art. 24, redutores pro
 
 Acione SEMPRE que houver acumulação de benefícios previdenciários sob ou após a EC 103/2019. Hipóteses típicas: aposentadoria com pensão por morte. Duas aposentadorias por cargos constitucionalmente acumuláveis. Pensão militar com aposentadoria civil. Benefício pré-reforma com benefício pós-reforma. Aplicação de redutor progressivo pelo INSS.
 
-A skill é fonte primária pró-segurado para confronto do art. 24 da EC 103/2019 com o direito adquirido (CF, art. 5º, XXXVI), com o teto remuneratório (CF, art. 37, XI), com a cumulação lícita de cargos (CF, art. 37, XVI) e com a Súmula 359/STF.
+A skill reúne o confronto do art. 24 da EC 103/2019 com o direito adquirido (CF, art. 5º, XXXVI, nos limites do § 4º), com o teto remuneratório (CF, art. 37, XI), com a cumulação lícita de cargos (CF, art. 37, XVI) e com a Súmula 359/STF.
 
 ## 2. Marco normativo
 
@@ -63,11 +63,15 @@ Faixa V. Acima de 4 SM. Redutor 90% (recebe 10%).
 
 O benefício mais vantajoso é pago integralmente; o redutor incide apenas sobre os demais, de forma cumulativa por faixa. Exemplo: benefício menor de 3 SM rende 1 SM + 60% de 1 SM + 40% de 1 SM = 2 SM.
 
-## 4. Tese central pró-segurado. Direito adquirido (art. 24 § 4º + art. 5º XXXVI CF + Súmula 359/STF)
+## 4. Regra aplicada. Benefício mais vantajoso e direito adquirido (art. 24, §§ 2º e 4º)
 
-O § 4º afasta as restrições quando o direito "aos benefícios" (todos) foi adquirido até 13/11/2019. Se a aposentadoria é anterior e a pensão posterior, o texto não protege a acumulação integral; a tese pró-segurado sustenta que o redutor incida apenas sobre o benefício novo (a pensão), preservando a aposentadoria já incorporada ao patrimônio, mesmo quando a pensão for a de maior valor.
+O benefício mais vantajoso é pago integralmente e o redutor incide sobre os demais (art. 24, § 2º). O § 4º afasta o redutor apenas quando o direito a TODOS os benefícios foi adquirido até 13/11/2019. Se um dos benefícios foi adquirido após essa data, o redutor incide sobre o de menor valor, ainda que o outro seja anterior à reforma.
 
-Fundamentos. Art. 5º, XXXVI, CF. Art. 24, § 4º, EC 103/2019. Súmula 359/STF. Tempus regit actum.
+As Turmas Recursais de SP aplicam o redutor ao benefício de menor valor quando o segundo benefício é posterior à reforma, sem recálculo da cota da pensão anterior (13ª TR SP, RecInoCiv 5010564-94.2024.4.03.6303, j. 03/09/2026; 8ª TR SP, RecInoCiv 5006107-60.2023.4.03.6333, j. 29/06/2026; conferidos no MCP `trf3` em 28/11/2026).
+
+O escritório não sustenta tese contrária, como a de que o redutor incidiria apenas sobre o benefício posterior à reforma (decisão do titular de 29/11/2026).
+
+Atuação útil ao segurado. Conferir o cálculo do redutor pelo INSS, a escolha do benefício mais vantajoso, a revisão a qualquer tempo quando algum benefício se alterar (§ 3º) e o direito adquirido quando os requisitos de todos os benefícios foram cumpridos antes da reforma (§ 4º, art. 5º, XXXVI, CF, e Súmula 359/STF).
 
 ## 5. STF. Precedentes consolidados
 
@@ -129,61 +133,9 @@ Decisão por unanimidade.
 
 FAVORÁVEL ao segurado, por analogia, pois a tese se restringe ao art. 11 da EC 20/98. Reforça que a vedação genérica do art. 24 não atinge as hipóteses de cargos acumuláveis (art. 37, XVI, CF).
 
-### 5.7. RE 1.510.285/DF AgR
+## 6. Cenários fáticos e regras aplicáveis
 
-Segunda Turma, Rel. Min. Nunes Marques, j. 09/12/2024 (conferido na pesquisa de jurisprudência do STF).
-
-Aplicação do redutor do art. 24, § 2º, da EC 103/2019 em hipótese de acumulação de pensão por morte e aposentadoria de regimes distintos quando o óbito ocorreu APÓS 13/11/2019.
-
-DESFAVORÁVEL ao segurado. Linha jurisprudencial relevante e atualmente prevalecente para óbitos posteriores à reforma.
-
-### 5.8. ARE AgR (Pleno, fev/2025)
-
-Mesma orientação do RE 1.510.285. Pensão por morte regida pela lei vigente na data do óbito. Quando o instituidor faleceu após a EC 103/2019, incide o redutor do § 2º sobre o benefício de menor valor (acumulação aposentadoria + pensão por morte de regimes distintos).
-
-Status. Confirmar inteiro teor antes de citar com número de processo.
-
-## 6. Controvérsia em construção na Primeira Turma do STF
-
-Há divergência relevante sobre o alcance do redutor do art. 24, § 2º, quando a aposentadoria foi concedida ANTES de 13/11/2019 e a pensão por morte é instituída APÓS a entrada em vigor da EC 103/2019.
-
-### 6.1. Tese A. Favorável ao segurado
-
-O § 4º do art. 24 da EC 103/2019 protege integralmente o benefício adquirido sob lei anterior. O fato superveniente (pensão posterior à reforma) só pode atrair o redutor sobre o benefício novo, não sobre a aposentadoria pré-existente.
-
-Fundamentos. Art. 5º, XXXVI, CF. Súmula 359/STF. Tempus regit actum.
-
-ATENÇÃO. ARE 1.587.588/PB NÃO foi localizado em fonte primária oficial até 05/05/2026. Verificar inteiro teor no portal do STF antes de citar com número de processo.
-
-### 6.2. Tese B. Desfavorável ao segurado
-
-A aquisição da pensão posterior à EC 103/2019 inaugura nova relação jurídica de acumulação, atraindo a sistemática integral do art. 24, § 2º, com redução sobre todos os benefícios em concorrência, exceto o mais vantajoso.
-
-Linha sistêmica defendida no RE 1.510.285/DF e reiterada em julgados da Primeira Turma e do Pleno em 2024-2025.
-
-ATENÇÃO. ARE 1.475.653/SE NÃO foi localizado em fonte primária oficial com a numeração divulgada. Verificar antes de citar.
-
-A corrente das Turmas Recursais de SP contraria a Tese A quando o segundo benefício é concedido após a reforma. A 8ª Turma Recursal de SP aplicou a regra da EC 103 à aposentadoria concedida depois de 13/11/2019, ainda que os requisitos tivessem sido implementados antes (RecInoCiv 5006107-60.2023.4.03.6333, j. 29/06/2026). Nessa hipótese, sustentar o art. 24, §4º, com prova de que o direito ao benefício foi adquirido antes da reforma.
-
-### 6.3. Estratégia para o segurado
-
-A Tese A deve ser sustentada em favor do segurado, com a ressalva de que o texto do § 4º exige a aquisição de todos os benefícios antes da reforma.
-
-Riscos a documentar e mitigar.
-
-Comprovação documental robusta da DIB anterior a 13/11/2019 (carta de concessão, processo administrativo, RMI original, CNIS íntegro).
-
-Prequestionamento expresso do § 4º do art. 24 da EC 103/2019 e do art. 5º, XXXVI, CF.
-
-Pedido alternativo de aplicação do redutor apenas sobre o benefício novo.
-
-Pedido subsidiário de cessação do desconto retroativo, com restituição do indevido.
-
-Acompanhamento do desfecho dos recursos em curso na Primeira Turma sobre a matéria.
-
-## 7. Cenários fáticos e regras aplicáveis
-
-### 7.1. Cenário 1. Aposentadoria pré-reforma + Pensão por morte com óbito pré-reforma (até 12/11/2019)
+### 6.1. Cenário 1. Aposentadoria pré-reforma + Pensão por morte com óbito pré-reforma (até 12/11/2019)
 
 Não incide o art. 24 da EC 103/2019. Aplicam-se as regras anteriores (Lei 8.213/91 antes da Lei 13.846/2019 e da MP 871/2019, conforme o caso).
 
@@ -191,23 +143,19 @@ Acumulação integral. Súmula 359/STF e art. 5º, XXXVI, CF.
 
 PROTEÇÃO ABSOLUTA.
 
-### 7.2. Cenário 2. Aposentadoria pré-reforma + Pensão com óbito pós-reforma (a partir de 13/11/2019)
+### 6.2. Cenário 2. Aposentadoria pré-reforma + Pensão com óbito pós-reforma (a partir de 13/11/2019)
 
-Cenário em controvérsia.
+Incide o art. 24, § 2º. O benefício mais vantajoso é pago integralmente e o redutor incide sobre o de menor valor, ainda que seja a aposentadoria anterior à reforma. O § 4º não se aplica, porque o direito à pensão foi adquirido após 13/11/2019 (seção 4).
 
-Tese majoritária atual (RE 1.510.285) aplica o redutor sobre o benefício de menor valor.
+Atuação. Conferir o cálculo por faixas, a escolha do benefício mais vantajoso e a revisão do § 3º.
 
-Tese A em construção sustenta proteção da aposentadoria pré-reforma com redutor incidente apenas sobre a pensão (benefício novo).
-
-AÇÃO JUDICIAL RECOMENDADA com Tese A.
-
-### 7.3. Cenário 3. Aposentadoria pós-reforma + Pensão pós-reforma
+### 6.3. Cenário 3. Aposentadoria pós-reforma + Pensão pós-reforma
 
 Incide integralmente o art. 24, § 2º. Redutor progressivo sobre o benefício de menor valor. Sem direito adquirido.
 
 Eventual estratégia limita-se a planejamento da DIB para escolher qual benefício será o mais vantajoso (art. 24, § 3º).
 
-### 7.4. Cenário 4. Duas aposentadorias decorrentes de cargos constitucionalmente acumuláveis
+### 6.4. Cenário 4. Duas aposentadorias decorrentes de cargos constitucionalmente acumuláveis
 
 Não incide a vedação de acumulação quando os cargos são constitucionalmente acumuláveis (Tema 627/STF, RE 658.999, sobre a vedação do art. 11 da EC 20/98, aplicado por analogia). O art. 24 da EC 103 trata de pensão com outro benefício; duas aposentadorias de cargos acumuláveis seguem o art. 37, XVI, e o art. 40, § 6º, da CF.
 
@@ -215,13 +163,13 @@ Cada vínculo é considerado isoladamente para o teto remuneratório (Temas 377 
 
 FAVORÁVEL.
 
-### 7.5. Cenário 5. Pensão militar + aposentadoria civil (RGPS ou RPPS)
+### 6.5. Cenário 5. Pensão militar + aposentadoria civil (RGPS ou RPPS)
 
 Acumulação admitida pelo art. 24, § 1º, II e III, da EC 103/2019, com redutor do § 2º.
 
 Verificar regimes distintos. Aplicação do art. 29, II, da Lei 3.765/1960 (acumulação militar autônoma).
 
-### 7.6. Cenário 6. Direito adquirido com aposentadoria postergada
+### 6.6. Cenário 6. Direito adquirido com aposentadoria postergada
 
 Servidor que reuniu requisitos antes de 13/11/2019, mas se aposentou após, recebendo abono de permanência.
 
@@ -229,31 +177,33 @@ Há precedentes regionais sustentando que o direito adquirido se aperfeiçoou no
 
 Tese viável em juízo, ainda não pacificada no STF.
 
-## 8. Estratégia processual
+A 8ª Turma Recursal de SP aplicou a regra da EC 103 à aposentadoria concedida após 13/11/2019, ainda que os requisitos tivessem sido implementados antes (RecInoCiv 5006107-60.2023.4.03.6333, j. 29/06/2026). Nessa hipótese, sustentar o art. 24, § 4º, com prova de que o direito ao benefício foi adquirido antes da reforma.
 
-### 8.1. Pedido administrativo
+## 7. Estratégia processual
 
-Revisão administrativa para afastar redutor sobre aposentadoria pré-reforma. Fundamentar no art. 24, § 4º, EC 103/2019 e na Súmula 359/STF.
+### 7.1. Pedido administrativo
 
-### 8.2. Recurso ao CRPS
+Revisão administrativa para corrigir o cálculo do redutor por faixas, a escolha do benefício mais vantajoso ou a revisão do art. 24, § 3º. Quando os requisitos de todos os benefícios foram cumpridos até 13/11/2019, pedido de afastamento do redutor com fundamento no art. 24, § 4º, e na Súmula 359/STF.
 
-Recurso ordinário com prequestionamento expresso do art. 5º, XXXVI, CF, do art. 24, § 4º, e da Súmula 359/STF.
+### 7.2. Recurso ao CRPS
 
-### 8.3. Ação judicial
+Recurso ordinário com prequestionamento expresso do art. 24, §§ 2º a 4º, da EC 103/2019 e, no caso de direito adquirido a todos os benefícios, do art. 5º, XXXVI, CF e da Súmula 359/STF.
 
-Ação de revisão ou ação ordinária para afastamento do redutor.
+### 7.3. Ação judicial
 
-Pedido principal. Reconhecimento da proteção do direito adquirido sobre a aposentadoria pré-reforma.
+Ação de revisão para corrigir o cálculo do redutor ou para afastá-lo quando o direito a todos os benefícios foi adquirido até 13/11/2019.
 
-Pedido alternativo. Aplicação do redutor apenas sobre o benefício novo (pensão posterior).
+Pedido principal. Recálculo do redutor por faixas sobre o benefício de menor valor, com pagamento integral do mais vantajoso, ou afastamento do redutor na hipótese do § 4º.
 
-Pedido subsidiário. Cessação do desconto retroativo, com restituição do indevido (princípio da irrepetibilidade dos valores recebidos de boa-fé).
+Pedido subsidiário. Cessação do desconto indevido, com restituição do que foi descontado a maior.
 
-### 8.4. Mandado de segurança
+Pedido subsidiário. Inexigibilidade da devolução dos valores recebidos de boa-fé antes da aplicação do redutor, com demonstração da boa-fé objetiva (Tema 979/STJ).
 
-Cabível quando o desconto for ato omissivo ou vinculado e houver direito líquido e certo, especialmente em caso de aposentadoria pré-reforma com desconto aplicado em cumprimento de sentença anterior à fixação da tese.
+### 7.4. Mandado de segurança
 
-## 9. Documentos essenciais
+Cabível quando o erro de cálculo ou a aplicação indevida do redutor estiver demonstrado por prova documental pré-constituída, como na hipótese do § 4º com todos os requisitos comprovados antes de 13/11/2019.
+
+## 8. Documentos essenciais
 
 Carta de concessão da aposentadoria com DIB exata.
 
@@ -269,7 +219,7 @@ Cálculo demonstrativo do redutor aplicado pelo INSS.
 
 Demonstrativo do impacto financeiro da aplicação do redutor.
 
-## 10. Status do tema
+## 9. Status do tema
 
 ADI 7051. TRANSITADO EM JULGADO em 26/10/2023 (constitucionalidade do art. 23, caput, confirmada) [CONFERIDO].
 
@@ -281,9 +231,9 @@ Temas 377 e 384/STF. TESES VIGENTES (cada vínculo isolado para teto).
 
 Tema 627/STF [CONFERIDO]. TRANSITADO EM JULGADO em 21/04/2023 (cargos acumuláveis fora da vedação do art. 11 da EC 20/98; no art. 24 da EC 103, uso por analogia).
 
-Aplicação do redutor do art. 24 sobre aposentadoria pré-reforma. MATÉRIA EM CONTROVÉRSIA na Primeira Turma do STF, sem repercussão geral fixada especificamente sobre o ponto.
+Aplicação do redutor quando apenas um dos benefícios é anterior à reforma. O redutor incide sobre o benefício de menor valor (art. 24, §§ 2º e 4º). Sem repercussão geral específica. O escritório não sustenta tese contrária (decisão do titular de 29/11/2026).
 
-## 11. Notas operacionais
+## 10. Notas operacionais
 
 Sempre confirmar o número e a data exata dos acórdãos no portal do STF antes de citar em peça.
 
@@ -295,7 +245,7 @@ A Súmula 359 do STF sustenta a proteção do direito adquirido em RPPS, racioc�
 
 Tema 1300/STF afeta indiretamente a base da pensão por morte quando o segurado falecido não era aposentado (a base é a aposentadoria por incapacidade permanente que ele teria direito, agora calculada em 60% + 2% ao ano).
 
-## 12. Integração com outras skills
+## 11. Integração com outras skills
 
 Pensão por morte em `pensao-por-morte` e `base-pensao-por-morte-pos-reforma`.
 
@@ -317,21 +267,21 @@ Cálculo de RMI em `base-calculo-rmi-ec103`.
 
 Direito adquirido em `base-aposentadoria-direito-adquirido`.
 
-## 13. Hub de portarias administrativas
+## 12. Hub de portarias administrativas
 
 Hub das Portarias DPMF/DIRBEN/INSS aplicáveis. Acionar `base-portarias-dpmf-inss-hub` para identificar quais Portarias regem o procedimento administrativo, o cálculo, as ratificações e os recursos no caso concreto.
 
-## 14. Fungibilidade aplicável
+## 13. Fungibilidade aplicável
 
 Acionar `base-fungibilidade-previdenciaria` para análise da relação entre os benefícios em acumulação e a vedação à conversão prejudicial pelo REsp 2.246.096/MG.
 
-## 15. O que NÃO está nesta skill
+## 14. O que NÃO está nesta skill
 
 Cálculo concreto de RMI específico em skills de cálculo.
 
 Estratégia processual genérica em `peticao-previdenciaria`.
 
-## 16. Fontes
+## 15. Fontes
 
 Consulte os arquivos `references/FUNDAMENTOS-E-CENARIOS.md` e `references/JURISPRUDENCIA-E-REFUTACAO.md`.
 
