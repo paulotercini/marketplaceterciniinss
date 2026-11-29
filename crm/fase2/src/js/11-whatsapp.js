@@ -87,6 +87,8 @@ async function enviarAgendarIA(cliId){
   const motivo = String(v("ag-motivo")||"").trim();
   if(motivo.length<4) return aviso("Informe o assunto do atendimento");
   if(q==="data" && !(v("agia-data") && v("agia-hora"))) return aviso("Informe o dia e o horário");
+  // F865 · horário quebrado (16:23) chega ao cliente como "reservado": só quartos de hora
+  if(q==="data" && +v("agia-hora").slice(3,5) % 15) return aviso("Escolha o horário em quartos de hora (ex.: 16:15 ou 16:30)");
   try{
     const r = await api(`/rest/v1/rpc/agendar_programar`,{method:"POST", body:JSON.stringify({p_cliente:cliId, p_quando:q, p_prof:v("ag-prof"),
       p_motivo:motivo, p_caso:v("ag-caso"), p_data:q==="data"?v("agia-data"):null, p_hora:q==="data"?v("agia-hora"):null, p_enviar_em:v("ag-enviar")?new Date(v("ag-enviar")).toISOString():null})});
