@@ -1013,7 +1013,7 @@ function renderContribuicoes(){
   const l = clientesContrib(), h = hoje();
   meio.innerHTML = `<div class="cli-todos"><ul class="cli-todos-l" id="ctb-l">${l.map(({c, q, px})=>
     `<li><button type="button" class="cli-todos-it" data-cli="${c.id}"><span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>
-      <span class="cli-todos-tx"><b>${esc(c.nome)}</b><span>${esc([qualFim(q), qualGuia(q), qualValor(q.valor)].filter(Boolean).join(" · "))}</span></span>
+      <span class="cli-todos-tx"><b>${esc(c.nome)}</b></span>
       <span class="ctb-px${px && px<=h ? " venc" : ""}">${px ? `pagar até ${fmtBarra(px)}` : "sem pagamento por vir"}</span></button>
       <button type="button" class="cad-mini" data-plano="${c.id}" title="ver o plano de pagamento">Plano</button></li>`).join("")
     || `<li class="meio-sub">Nenhum cliente com plano de pagamento ativo.</li>`}</ul></div>`;
