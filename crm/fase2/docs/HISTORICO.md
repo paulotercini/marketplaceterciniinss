@@ -1318,3 +1318,6 @@ Decisão do Paulo (28.11.2026): o contador e a lista de vencidas do Meu Dia cont
 
 ## F859 · responsável das tarefas do To Do (29.11.2026)
 A Graph v1.0 não expõe a atribuição do To Do. Ela está no banco local do aplicativo To Do do Windows (todosqlite.db, tabela `assignments`, nome em `members`). `crm/fase2/atribuicoes_todo/ler.py` lê uma cópia desse banco no computador do escritório (Pauloescritorio, a cada 30 min) e chama `todo_atribuicoes_aplicar()`, que grava `todo_atribuicoes` e repete em `atribuicoes` (colaborador pelo primeiro nome). Troca no To Do troca a atribuição; a feita no CRM fica. Nada se escreve no To Do.
+
+## F861 · Confirmação de atendimento só em dia útil e sem cobrança de atendimento cancelado (29.11.2026)
+O reenvio das 9h saiu no domingo para atendimento de segunda que o cliente mandara cancelar na sexta. `zap_conf_disparar` e `zap_conf_relatorio` param em sábado, domingo e feriado (`pericia_util`). O reenvio não sai se a confirmação original foi apagada pela equipe ou se o cliente escreveu cancelamento nos últimos 7 dias. Migração `f861_confirmacao_dia_util.sql`.
