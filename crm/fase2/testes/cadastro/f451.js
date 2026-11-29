@@ -45,13 +45,13 @@ FIX.clientes.push({ id: "c4510000-0000-0000-0000-000000000001", nome: "Cliente F
   await p.keyboard.press("Control+k"); await p.waitForTimeout(250);
   conf("Ctrl+K abre a paleta", await p.locator("#paleta").count() === 1);
   conf("o campo da paleta fica em foco", await p.evaluate(() => document.activeElement === document.querySelector("#paleta input")));
-  conf("a paleta lista ações e listas", await p.locator('#paleta li:has-text("Anotação rápida")').count() === 1 && await p.locator('#paleta li .pal-t:text-is("Lista")').count() > 0);
+  conf("a paleta lista ações e listas", await p.locator('#paleta li:has-text("Anotação rápida")').count() === 1 && await p.locator('#paleta li.pal-grupo:text-is("Listas")').count() === 1);   // F876 · o tipo virou cabeçalho de grupo
   await p.keyboard.type("planej"); await p.waitForTimeout(150);
   conf("escrever filtra a paleta", await p.locator('#paleta li.pal-on:has-text("Planejado")').count() === 1);
   await p.keyboard.press("Enter"); await p.waitForTimeout(300);
   conf("Enter abre a lista escolhida e fecha a paleta", await p.evaluate(() => visao === "planejado") && await p.locator("#paleta").count() === 0);
   await p.keyboard.press("Control+k"); await p.keyboard.type("Paleta"); await p.waitForTimeout(150);
-  conf("a paleta acha o cliente pelo nome", await p.locator('#paleta li:has-text("Cliente Fictício da Paleta") .pal-t:text-is("Cliente")').count() === 1);
+  conf("a paleta acha o cliente pelo nome", await p.locator('#paleta li.pal-grupo:text-is("Clientes") ~ li[role=option]:has-text("Cliente Fictício da Paleta")').count() === 1);
   await p.keyboard.press("Escape"); await p.waitForTimeout(150);
   conf("Esc fecha a paleta sem fechar mais nada", await p.locator("#paleta").count() === 0);
   await p.keyboard.press("Control+k"); await p.keyboard.type("45100000"); await p.waitForTimeout(150);

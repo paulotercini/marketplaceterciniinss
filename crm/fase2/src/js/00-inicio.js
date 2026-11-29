@@ -196,6 +196,7 @@ let D = {};          // dados carregados: colaboradores, clientes, casos, ...
 // F420 · o Paulo confere só as Novidades: o aviso da extensão (?ir=patinss) abre nelas, e as coletas entram sozinhas
 var _telas = [], _telaAtual = null, _voltandoTela = false;   // F828 · a pilha das telas do voltar (ver marcarTela)
 const _hashIni = hashTela();   // F828 · a tela e a ficha do endereço, lidas antes de a primeira pintura reescrevê-lo
+let filtroEsp = new Set();   // F876 · espécies escolhidas nas pastilhas da lista
 let visao = new URLSearchParams(location.search).get("ir")==="patinss" ? "novidades" : (_hashIni.v || "meudia"), filtroColab = null, filtroVencidas = false, buscaTxt = "", clienteAberto = null, abaAtiva = 2, casoSel = null;
 // F236 · o Meu Dia tem filtro próprio e abre no dia de quem entrou; as listas (filtroColab) abrem na pessoa
 let filtroDia = null;
@@ -314,14 +315,23 @@ function avisoDesfazer(msg, voltar, ms = 8000){
   if(!el || typeof voltar !== "function") return aviso(msg, false);
   clearTimeout(_desfazerTimer);
   _desfazer = voltar;
-  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button>`;
+  // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
+  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
+  let resta = ms, ini = Date.now();
+  const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
+  const segue = ()=>{ if(!_desfazer || el.matches(":hover,:focus-within")) return; ini = Date.now(); el.classList.remove("pausa"); _desfazerTimer = setTimeout(esconderDesfazer, Math.max(resta,1500)); };
+  el.onmouseenter = el.onfocusin = pausa; el.onmouseleave = el.onfocusout = segue;
   _desfazerTimer = setTimeout(esconderDesfazer, ms);
   plim("suave");
 }
+// F876 · lista vazia diz uma frase e oferece a próxima ação em botão de uma palavra
+function vazioAcao(txt, rot, js){
+  return `<div class="vazio-acao"><p class="meio-sub">${txt}</p>${rot?`<button type="button" class="vazio-bt" onclick="${js}">${esc(rot)}</button>`:""}</div>`;
+}
 function esconderDesfazer(){
   const el = document.getElementById("aviso");
-  if(el){ el.classList.remove("on","com-bt"); el.style.pointerEvents = "none"; }
+  if(el){ el.classList.remove("on","com-bt","pausa"); el.style.pointerEvents = "none"; el.onmouseenter = el.onmouseleave = el.onfocusin = el.onfocusout = null; }
   clearTimeout(_desfazerTimer); _desfazer = null;
 }
 async function desfazerAgora(){
