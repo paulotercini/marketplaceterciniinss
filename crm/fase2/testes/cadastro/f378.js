@@ -53,6 +53,7 @@ const TUDO = {
     if (f) corpo = corpo.filter(x => x.cliente_id === f[1]);
     return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) });
   });
+  await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F872 · o Planejado com os alertas do CRM vale fora da transição
   const p = await ctx.newPage();
   const erros = [];
   p.on("pageerror", e => erros.push("pageerror: " + e.message));

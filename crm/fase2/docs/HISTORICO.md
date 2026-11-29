@@ -1347,3 +1347,7 @@ Meu Dia mostra só o vencido e o de hoje (sem o próximo dia útil). Na transiç
 
 ## F871 · Tarefas sem CPF da lista Marcos viram tarefas pessoais do Dr. Marcos (29.11.2026)
 A tarefa sem CPF da lista ☕ Marcos que não parece nome de cliente deixa de ser pulada pela sincronização e entra nas tarefas pessoais do Dr. Marcos (particular_de inicial M), com a data do To Do; assim o Planejado do CRM bate com o do To Do.
+
+## F872 · Planejado sem alertas que não estão no To Do (29.11.2026, v14.64)
+
+Na transição (`PZ_SO_TODO`), o Planejado mostra apenas os itens do To Do (`vencidaDoTodo`): prazo "Concluir em", tarefas e lembretes. Mora do INSS, exigência, prazo do recurso, honorários, CadÚnico, qualidade e demais alertas do CRM saem do Planejado e do quadro de carga. Pedido do Paulo: o Planejado do CRM igual ao do To Do.
