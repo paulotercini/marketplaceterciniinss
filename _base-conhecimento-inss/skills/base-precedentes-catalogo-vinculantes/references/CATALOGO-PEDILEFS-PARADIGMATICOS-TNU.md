@@ -1,8 +1,6 @@
 # Catálogo de PEDILEFs Paradigmáticos da TNU - Não Repetitivos
 
-Reference dedicada a julgados paradigmáticos da Turma Nacional de Uniformização que NÃO ostentam status de Tema repetitivo, mas constituem precedentes vinculantes em razão da reiteração ou de aplicação de Questões de Ordem (QO).
-
-Sob a sistemática do art. 14 da Lei 10.259/2001 c/c art. 12 §1º RITNU, os acórdãos da TNU sobre matéria de direito material vinculam as Turmas Recursais por força do dever de adequação (juízo de retratação previsto no art. 14, IV, RITNU c/c Resolução CJF 347/2015).
+Julgados da TNU, de TRU e do TRF3 que não são temas representativos, mas orientam a aplicação de matéria recorrente. Acórdão da TNU fora do rito representativo não vincula: serve como paradigma de PUIL e PEDILEF e como reforço argumentativo, e a Questão de Ordem 20/TNU permite à TNU anular o acórdão da Turma Recursal que o contraria para adequação. A base do incidente está no art. 14 da Lei 10.259/2001 e nos arts. 6º, I, e 12 do Regimento Interno da TNU (Resolução CJF 586/2019), que fixam o prazo de 15 dias perante a Turma de origem e exigem divergência sobre questão de direito material com turma de outra Região ou com súmula ou entendimento dominante do STJ ou da TNU (art. 12, § 1º). As Resoluções CJF 790/2022, 923/2024 e 938/2025 alteraram apenas o art. 1º.
 
 Verificação dinâmica obrigatória em fonte primária (https://www.cjf.jus.br/cjf/jef/turma-nacional-de-uniformizacao) antes de citação literal em peça.
 
@@ -44,7 +42,7 @@ Outros parentes (irmão casado, cunhado, tia, prima, sobrinho, avó, etc) ou ter
 
 ### Precedentes Citados pelo Acórdão
 
-1. **PEDILEF 0000020-09.3808.7.01.3419/DF**, TNU, em 19/06/2020. Tese reafirmada. "No momento da análise do grupo familiar, deve o magistrado ater-se à interpretação restrita do §1º do art. 20, da Lei nº 8.742/93".
+1. **PUIL 0000020-09.3808.7.01.3419**, TNU, Rel. Juíza Federal Tais Vargas Ferracini de Campos Gurgel, acórdão disponibilizado em 26/06/2020, provido. Ementa: "REAFIRMADA A TESE: NO MOMENTO DA ANÁLISE DO GRUPO FAMILIAR, DEVE O MAGISTRADO ATER-SE À INTERPRETAÇÃO RESTRITA DO §1º DO ART. 20, DA LEI Nº 8.742/93." Localizado no acervo TNU do MCP Iurisprudencia em 28/11/2026 com essa numeração, que não segue o padrão CNJ; conferir o número no portal do CJF antes de citar em peça.
 
 2. **PEDILEF 0003636-52.2018.4.01.3306/BA**, TNU, Rel. Juiz Federal Nagibe de Melo Jorge Neto, Rel. para acórdão Juiz Federal João Carlos Cabrelon de Oliveira, j. 23/09/2025, public. 25/09/2025. Cinco teses reafirmadas no mesmo sentido.
 
@@ -144,7 +142,7 @@ Por ser PUIL regional acolhido, a tese vincula todas as Turmas Recursais da 4ª 
 
 ## PRECEDENTES DO TRF3 - Competência em MS por Mora Administrativa
 
-Bloco dedicado aos conflitos de competência do TRF3 sobre o tema. Verificação em fonte primária do PDF do CC 5026411-72.2020.4.03.0000 (Rel. Nelton dos Santos), verificado em 06/07/2026 (auditoria 03/10/2026). Detalhamento operacional em `base-ms-competencia-autoridade-coatora-inss-crps/references/COMPETENCIA-TRF3-MS-MORA-ADMINISTRATIVA.md` (Onda 63).
+Bloco dedicado aos conflitos de competência do TRF3 sobre o tema. Verificação em fonte primária do PDF do CC 5026411-72.2020.4.03.0000 (Rel. Nelton dos Santos), verificado em 06/07/2026. Detalhamento operacional em `base-ms-competencia-autoridade-coatora-inss-crps/references/COMPETENCIA-TRF3-MS-MORA-ADMINISTRATIVA.md`.
 
 ### Tese firmada pelo Órgão Especial
 
@@ -185,9 +183,3 @@ MS que APENAS busca compelir o INSS a apreciar ou implementar requerimento admin
 ### Distinção decisiva pró-segurado
 
 O que se pede em juízo determina a competência. Pedido APENAS de mora, Vara Cível. Pedido cumulativo de concessão/revisão + mora, Vara Previdenciária. Distribuir a inicial conforme a estratégia.
-
-## OUTROS PEDILEFs PARADIGMÁTICOS A INCORPORAR
-
-A reference é incremental. Novos PEDILEFs paradigmáticos confirmados em fonte primária podem ser adicionados.
-
-Aguardando catalogação posterior à medida que o escritório identificar PEDILEFs relevantes.

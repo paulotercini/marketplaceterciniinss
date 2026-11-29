@@ -52,7 +52,7 @@ def paragrafos(md):
         out.append((sec, ' '.join(b.split())))
     return out
 
-TITULO_MAX = 16                      # palavras no título de seção (Onda 162; Onda 176, o exemplo do titular tem 14)
+TITULO_MAX = 12                      # palavras no título de seção, sem o número (regra do titular)
 TITULO_DADO_RX = r'(?<![/\d.])\b(19|20)\d{2}\b|\b\d{1,2}/\d{1,2}(/\d{2,4})?\b|\bID\s*\d|\d\s*dB|\d\s*%|R\$'
 TITULO_ORACAO_RX = r'(?i)\b(que|onde|qual|quais|cuj[oa]s?)\b|\blan[çc]\w*'   # Onda 176, oração adjetiva desenvolvida e verbo coloquial (o particípio técnico, como NÃO COMPUTADO, passa)
 TITULO_VALOR_RX = r'(?i)\b(comprovad[oa]s?|demonstrad[oa]s?|indevid[oa]s?|ilega(l|is)|abusiv[oa]s?|equivocad[oa]s?|err[ôo]ne[oa]s?|desde|arbitr[áa]ri[oa]s?|flagrante|manifest[oa]|inequ[íi]voc[oa]|evidente|absurd[oa]|injust[oa]|mantid[oa]|total e permanente)\b'

@@ -4,7 +4,7 @@
 
 "A administração pode anular seus próprios atos, quando eivados de vícios que os tornam ilegais, porque deles não se originam direitos; ou revogá-los, por motivo de conveniência ou oportunidade, respeitados os direitos adquiridos, e ressalvada, em todos os casos, a apreciação judicial".
 
-A doutrina majoritária e a jurisprudência consolidada interpretam a expressão "pode" como poder-dever. A omissão diante de ato viciado é ilegal.
+O art. 53 da Lei 9.784/1999 converte a faculdade da súmula em dever: "A Administração deve anular seus próprios atos, quando eivados de vício de legalidade". A omissão diante de ato viciado é ilegal.
 
 ## 2. Tema 350/STF. Necessidade de prévio requerimento administrativo
 
@@ -18,39 +18,37 @@ Em casos de aposentadoria PCD concluída sem perícia médica nem avaliação bi
 
 ## 4. TRF3. MS por omissão administrativa do INSS
 
-REM. NEC. CÍVEL 5000095-66.2018.4.03.6119.
+TRF3, 3ª Turma, ApelRemNec 5002980-84.2020.4.03.6183, Rel. Des. Fed. Nery Júnior (data de julgamento a conferir no TRF3). MS contra o Gerente-Executivo por demora no julgamento de recurso administrativo de B88; remessa e apelação do INSS desprovidas, com fundamento no art. 5º, LXXVIII, e art. 37 da CF, no art. 49 da Lei 9.784/99 e no art. 41-A, §5º, da Lei 8.213/91 (inteiro teor conferido em web.trf3.jus.br). O acórdão não trata de Superintendência Regional como autoridade coatora nem de astreintes.
 
-REM. NEC. CÍVEL nº 5002980-84.2020.4.03.6183, Rel. Des. Fed. Nery Júnior. Reconhece a Superintendência Regional como polo passivo legitimado em MS por mora administrativa. Admite expressamente astreintes diárias.
+MS 5000095-66.2018.4.03.6119 (1º grau, Guarulhos). Teor e acórdão do TRF3 não localizados.
 
-Conflito de Competência 0003547-33.2017.4.03.0000 (Órgão Especial do TRF3). Cabe à Segunda Seção o julgamento de MS contra omissão de agente do INSS quanto a pedido administrativo.
+TRF3, Órgão Especial, CC 5007662-41.2019.4.03.0000, Rel. Des. Fed. André Nekatschalow, publ. 14/06/2019. Fixou a competência da 2ª Seção para o MS que pede apenas a análise de requerimento administrativo por excessiva demora do INSS (ementa em base-ms-competencia-autoridade-coatora-inss-crps COMPETENCIA-TRF3-MS-MORA-ADMINISTRATIVA.md). O CC 0003547-33.2017.4.03.0000 [conferir no TRF3] não teve relator, data nem conclusão confirmados.
 
-Estes precedentes consolidam a tese de que a Superintendência Regional Sudeste I (SRSE-I), como autoridade hierárquica superior ao Gerente-Executivo, é polo passivo legitimado em MS por mora.
+Corrente conferida. A 3ª Turma do TRF3 (2020) confirma a concessão da ordem contra a mora, na ApelRemNec 5002980-84.2020.4.03.6183 e nos precedentes nele transcritos (5003291-80.2019.4.03.6128 e 5000897-78.2019.4.03.6103). As Turmas previdenciárias seguem a mesma corrente: a 9ª Turma reconhece direito líquido e certo diante da demora injustificável na apreciação ou no cumprimento de recurso administrativo (RemNecCiv 5001239-52.2025.4.03.6112, Rel. Des. Fed. Gilberto Jordan, j. 28/11/2025), e a 10ª Turma, na demora excessiva para concluir requerimento de aposentadoria (RemNecCiv 5000462-68.2023.4.03.6005, Rel. Des. Fed. Leila Paiva, j. 12/06/2024). A 10ª Turma do TRF3 admite astreintes contra o INSS por descumprimento de liminar em MS por mora no cumprimento de acórdão do CRPS (CPC, art. 536, §1º), mas fixa como parâmetro R$ 100,00 por dia, limitado a R$ 10.000,00, com prazo de 45 dias úteis (AI 5024225-03.2025.4.03.0000, Rel. Des. Fed. Gabriela Araujo, j. 10/12/2025).
+
+Precedente do TRF3 que reconheça a Superintendência Regional Sudeste I (SRSE-I) como autoridade coatora em MS por mora: Não localizado.
 
 ## 5. Lei 12.016/2009. MS por omissão
 
-Art. 5º, II. Não cabe MS contra decisão judicial transitada em julgado. Cabe contra ato administrativo omissivo ou comissivo, inclusive omissão.
+Art. 5º. Não cabe MS contra ato do qual caiba recurso administrativo com efeito suspensivo, independentemente de caução (I), contra decisão judicial da qual caiba recurso com efeito suspensivo (II) ou contra decisão judicial transitada em julgado (III). O art. 1º admite o MS contra ato comissivo ou omissivo.
 
 Art. 7º, III. Pedido de liminar (suspensão de eficácia/ato concreto). Cabível contra o gerente-executivo, chefes da SARD/SGBEN e, em última instância, contra a Superintendente Regional.
 
-Art. 23. Prazo decadencial de 120 dias da ciência do ato impugnado. Em omissão continuada, o prazo se renova diariamente (TRF3 e STJ pacíficos), o que preserva o cabimento do MS mesmo após meses de tentativas administrativas frustradas.
+Art. 23. Prazo decadencial de 120 dias da ciência do ato impugnado. Em omissão continuada, o prazo se renova diariamente (jurisprudência do STJ, conferir precedente atual no MCP superiores), o que preserva o cabimento do MS mesmo após meses de tentativas administrativas frustradas.
 
 ## 6. Lei 8.112/90. Responsabilidade do servidor
 
 Art. 116. São deveres do servidor.
 
-II. Ser leal às instituições a que servir.
+I. Exercer com zelo e dedicação as atribuições do cargo.
 
-IV. Cumprir as ordens superiores, exceto quando manifestamente ilegais.
+III. Observar as normas legais e regulamentares.
 
-VI. Levar ao conhecimento da autoridade superior as irregularidades de que tiver ciência em razão do cargo.
-
-XII. Representar contra ilegalidade, omissão ou abuso de poder.
+V. Atender com presteza ao público em geral.
 
 Art. 117. Ao servidor é proibido.
 
 IV. Opor resistência injustificada ao andamento de documento e processo ou execução de serviço.
-
-IX. Valer-se do cargo para lograr proveito pessoal ou de outrem, em detrimento da dignidade da função pública.
 
 A recusa injustificada de abrir IEA, quando legalmente cabível, caracteriza infração ao art. 117, IV, da Lei 8.112/90 e fundamenta representação à Corregedoria.
 
@@ -80,11 +78,11 @@ Lei 13.709/2018, art. 48. O controlador deverá comunicar à ANPD e ao titular a
 
 Aplicação. Juntada de documento de terceiro ao processo do segurado configura incidente de segurança envolvendo dados pessoais sensíveis (saúde). Comunicação obrigatória à ANPD.
 
-Lei 12.527/2011 (LAI). Permite ao advogado requerer informações sobre os atos administrativos, identidade dos servidores responsáveis, fluxos internos e protocolos. Prazo de resposta de 20 dias úteis prorrogável por mais 10 (art. 11).
+Lei 12.527/2011 (LAI). Permite ao advogado requerer informações sobre os atos administrativos, identidade dos servidores responsáveis, fluxos internos e protocolos. Prazo de resposta de 20 dias prorrogável por mais 10 (art. 11).
 
 ## 10. LC 142/2013 e Convenção de Nova Iorque
 
-LC 142/2013, arts. 4º e 5º. A avaliação para aposentadoria PCD será médica e funcional (biopsicossocial), realizada por equipe multiprofissional do INSS, mediante IF-BrA. A conclusão automática (sem perícia médica e sem avaliação social) viola frontalmente o §1º do art. 201 da CF (com redação da EC 103/2019).
+LC 142/2013, arts. 4º e 5º. A avaliação para aposentadoria PCD será médica e funcional (biopsicossocial), realizada pelo INSS, com o IF-BrA da Portaria Interministerial 1/2014. A conclusão automática (sem perícia médica e sem avaliação social) viola o art. 201, §1º, I da CF (com redação da EC 103/2019).
 
 Decreto Legislativo 186/2008 e Decreto 6.949/2009. Convenção sobre os Direitos das Pessoas com Deficiência, status de emenda constitucional. Modelo social/biopsicossocial obrigatório.
 
@@ -94,11 +92,11 @@ Lei 13.146/2015, art. 9º, VII. Prioridade na tramitação processual e nos proc
 
 ### 11.1. "A IEA é ato interno, não cabe requerimento externo"
 
-Refutação. A vedação expressa de requerimento externo constava do art. 13, §9º, da revogada Portaria 1.056/2022 (redação da Portaria 1.231/2024) e não foi reproduzida na Portaria DIRBEN/INSS 1.309/2025, cujo art. 26, §1º, só enumera quem abre a tarefa. Ainda que se a entenda subsistente, ela atinge a forma do requerimento, não o dever de autotutela. O advogado não está requerendo a IEA. Está provocando as autoridades nominalmente legitimadas a abrirem-na de ofício, no exercício do art. 53 da Lei 9.784/1999 e da Súmula 473/STF. Registre-se que as revogadas Portarias 1.056/2022 e 1.231/2024 traziam disciplina equivalente, revogada em 04/11/2025.
+Refutação. A vedação de requerimento externo constava do art. 13, §9º, da revogada Portaria 1.056/2022 (redação da Portaria 1.231/2024) e hoje está no art. 41, I, da Portaria DIRBEN/INSS 1.309/2025. Ela atinge a forma do requerimento, não o dever de autotutela. O advogado não está requerendo a IEA. Está provocando as autoridades nominalmente legitimadas a abrirem-na de ofício, no exercício do art. 53 da Lei 9.784/1999 e da Súmula 473/STF. Registre-se que as revogadas Portarias 1.056/2022 e 1.231/2024 traziam disciplina equivalente, revogada em 04/11/2025.
 
 ### 11.2. "A análise está em fila, aguarde"
 
-Refutação. O art. 49 da Lei 9.784/1999 fixa prazo máximo de 60 dias. O art. 41-A §5º da Lei 8.213/1991 fixa prazo de 45 dias. O parâmetro nacional do STF (RE 1.171.152/SC) é de 90 dias. Em PCD, há prioridade legal (Lei 13.146/2015, art. 9º, VII). Ultrapassados os prazos, há omissão administrativa apta a fundamentar MS.
+Refutação. O art. 49 da Lei 9.784/1999 fixa 30 dias após a instrução, prorrogáveis uma vez por igual período, com motivação. O art. 41-A §5º da Lei 8.213/1991 fixa prazo de 45 dias. O acordo homologado no RE 1.171.152/SC fixa prazos de até 90 dias, conforme a espécie. Em PCD, há prioridade legal (Lei 13.146/2015, art. 9º, VII). Ultrapassados os prazos, há omissão administrativa apta a fundamentar MS.
 
 ### 11.3. "Não há erro a corrigir"
 
@@ -112,31 +110,7 @@ Refutação. Os meios não se excluem. A IEA é instrumento de autotutela parale
 
 Refutação. A notificação extrajudicial usa endereçamento múltiplo com domínios institucionais padronizados (sigla.gex@inss.gov.br). A própria autarquia tem dever de reencaminhar ao endereço correto, comprovando o reencaminhamento, conforme dever de cooperação. Eventual alegação de "ato não recebido" é ilegítima quando demonstrado o envio à caixa institucional padronizada.
 
-## 12. Doutrina de apoio
-
-Hely Lopes Meirelles. Direito Administrativo Brasileiro. Funda a doutrina da autotutela. Sustenta que a Administração tem o poder-dever de rever seus atos viciados.
-
-Celso Antônio Bandeira de Mello. Curso de Direito Administrativo. Aprofunda o princípio da legalidade e o controle interno da Administração.
-
-Maria Sylvia Zanella Di Pietro. Direito Administrativo. Detalha o ato administrativo viciado e a teoria das nulidades administrativas.
-
-José dos Santos Carvalho Filho. Manual de Direito Administrativo. Aprofunda o processo administrativo federal (Lei 9.784/1999).
-
-Frederico Amado. Direito Previdenciário. Detalha procedimentos administrativos no INSS.
-
-Hugo Goes. Manual de Direito Previdenciário. Detalha recursos e provocações.
-
-Wladimir Novaes Martinez. Comentários à Lei Básica da Previdência Social. Crítica a formalismos infralegais.
-
-Daniel Pulino. Aposentadoria por Invalidez. Aprofunda o processo administrativo previdenciário.
-
-Marco Aurélio Serau Junior. Direito Previdenciário e Processo Judicial Previdenciário. Analisa a proteção social processual.
-
-Fábio Zambitte Ibrahim. Curso de Direito Previdenciário. Analisa o acesso à justiça previdenciária.
-
-O IBDP (Instituto Brasileiro de Direito Previdenciário) sustenta a proteção integral procedimental.
-
-## 13. Fontes oficiais consultáveis
+## 12. Fontes oficiais consultáveis
 
 DOU (Diário Oficial da União) para verificação da Portaria DIRBEN/INSS 1.309/2025 (norma vigente) e da Portaria DIRBEN/INSS 1.318/2025 (que a alterou). As Portarias DIRBEN/INSS 1.056/2022 e 1.231/2024 foram expressamente revogadas pelo art. 44, III e V, da Portaria 1.309/2025, e permanecem no DOU apenas como referência histórica.
 

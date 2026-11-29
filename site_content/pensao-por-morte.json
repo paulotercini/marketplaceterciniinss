@@ -43,7 +43,7 @@
             "Classe I: cônjuge, companheiro(a) em união estável, filho menor de 21 anos, filho inválido ou filho com deficiência. Para essa classe, a dependência econômica é presumida.",
             "Classe II: os pais do segurado, que precisam comprovar a dependência econômica.",
             "Classe III: irmão menor de 21 anos ou irmão inválido, também com necessidade de comprovar a dependência.",
-            "O ex-cônjuge que recebia pensão alimentícia pode ter direito à pensão por morte (Tema 45 da TNU), assim como o menor sob guarda, equiparado a filho em julgados dos tribunais superiores."
+            "O ex-cônjuge que recebia pensão alimentícia tem direito à pensão por morte (art. 76, § 2º, da Lei 8.213/91), e o que não recebia alimentos também, se comprovar dependência econômica superveniente à separação e anterior ao óbito (Tema 45 da TNU), assim como o menor sob guarda, equiparado a filho em julgados dos tribunais superiores."
           ]
         }
       ]
@@ -77,7 +77,7 @@
           "items": [
             "A duração da pensão do cônjuge ou companheiro varia conforme a idade dele na data do óbito e o tempo de casamento ou de união estável, segundo a tabela introduzida pela Lei 13.135/2015. Em geral, é vitalícia quando o beneficiário tem 45 anos ou mais e são preenchidos os demais requisitos.",
             "Casamentos ou uniões muito recentes e instituidores com poucas contribuições podem implicar pensão de curta duração.",
-            "O filho inválido ou com deficiência intelectual ou mental grave pode manter a pensão mesmo após os 21 anos (Tema 15 e Súmula 37 da TNU).",
+            "O filho inválido ou com deficiência intelectual ou mental ou deficiência grave mantém a pensão após os 21 anos (art. 77, § 2º, II, da Lei 8.213/91), mediante prova da condição.",
             "A EC 103/2019 (art. 24) trata da vedação à acumulação de pensões e de pensão com aposentadoria, com regra de opção pelo benefício mais vantajoso e complementação parcial."
           ]
         }
@@ -136,7 +136,7 @@
     },
     {
       "q": "O filho maior de idade pode receber pensão?",
-      "a": "Em regra, o filho recebe a pensão até os 21 anos. Contudo, o filho inválido ou com deficiência intelectual ou mental grave pode manter o benefício após essa idade, conforme o Tema 15 e a Súmula 37 da TNU, mediante prova da condição."
+      "a": "Em regra, o filho recebe a pensão até os 21 anos. Contudo, o filho inválido ou com deficiência intelectual ou mental ou deficiência grave mantém a pensão após os 21 anos (art. 77, § 2º, II, da Lei 8.213/91), mediante prova da condição."
     }
   ],
   "related": [
