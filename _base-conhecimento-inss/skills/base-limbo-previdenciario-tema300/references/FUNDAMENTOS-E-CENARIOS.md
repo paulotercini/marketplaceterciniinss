@@ -121,7 +121,7 @@ O vínculo aberto é ativo processual. É ele que sustenta a manutenção da qua
 
 Esse alerta é exceção expressa à rotina de saneamento da skill `base-cnis-acerto-indicadores`, que em regra manda impugnar registro irregular. Sempre que o diagnóstico de limbo estiver aberto, a rotina de saneamento fica suspensa quanto ao vínculo em questão.
 
-Registrar o alerta na tarefa do cliente no To Do para que nenhum colaborador protocole a RAC por rotina.
+Registrar o alerta no CRM, como anotação do caso, e, em transição, na tarefa do cliente no To Do para que nenhum colaborador protocole a RAC por rotina.
 
 ---
 

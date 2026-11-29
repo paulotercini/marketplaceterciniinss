@@ -117,7 +117,7 @@ Checklist exaustivo de verificação ANTES do protocolo de PUIL/PEDILEF e recurs
 
 ## BLOCO N. PÓS-PROTOCOLO - MONITORAMENTO
 
-- [ ] **N.1 Cadastro da DER do recurso no Microsoft To Do (Lista Andamento ou Caso Específico).**
+- [ ] **N.1 Cadastro do prazo do recurso no CRM e, em transição, no Microsoft To Do (Lista Andamento ou Caso Específico).**
 - [ ] **N.2 Lembrete de prazo de contraprova do INSS (15 dias após distribuição).**
 - [ ] **N.3 Lembrete de prazo para agravo se houver inadmissão (15 dias da intimação).**
 

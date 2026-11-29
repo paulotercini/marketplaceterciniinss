@@ -25,6 +25,8 @@ Para cada tarefa em Aposentadorias Futuras com data alvo definida, configurar tr
 
 ## Configuração no Microsoft To Do
 
+A lista segue em transição para o CRM, na forma da regra 1 de `base-protocolo-operacional-escritorio`.
+
 Cada tarefa em Aposentadorias Futuras deve ter no body, em formato fixo:
 
 ```

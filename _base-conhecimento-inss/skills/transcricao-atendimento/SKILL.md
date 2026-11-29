@@ -1,11 +1,11 @@
 ---
 name: transcricao-atendimento
-description: "Converte transcrição de atendimento (áudio, vídeo, WhatsApp ou anotação corrida) na anotação padronizada do escritório, pronta para o Microsoft To Do. Use SEMPRE que receber transcrição de atendimento, gravação de consulta, áudio de cliente, conversa de WhatsApp com cliente, resumo de reunião com segurado, ou anotação bruta a transcrever. Produz ANOTAÇÃO DECISÓRIA, não ata. Registra decisão, motivo relevante, prova necessária e próximo movimento, e corta toda frase que não move um desses quatro. Sai em até QUATRO BLOCOS rotulados e OPCIONAIS, FATOS, ANÁLISE, PROVIDÊNCIAS DO CLIENTE e PROVIDÊNCIAS DO ESCRITÓRIO, cada bloco em UMA LINHA CORRIDA sem quebra, sob linha datada em DD.MM.AAAA (X) com datas de conteúdo em DD/MM. Bloco sem conteúdo novo não entra. Fecha com data de retorno. Conclui por encerrar quando a prova não sustenta a tese. NÃO grava sozinha. Cruza com triagem-caso-novo, processos-amanda-administrativo e atendimento-respostas-padrao."
+description: "Converte transcrição de atendimento (áudio, vídeo, WhatsApp ou anotação corrida) na anotação padronizada do escritório, pronta para o CRM e, em transição, para o Microsoft To Do. Use SEMPRE que receber transcrição de atendimento, gravação de consulta, áudio de cliente, conversa de WhatsApp com cliente, resumo de reunião com segurado, ou anotação bruta a transcrever. Produz ANOTAÇÃO DECISÓRIA, não ata. Registra decisão, motivo relevante, prova necessária e próximo movimento, e corta toda frase que não move um desses quatro. Sai em até QUATRO BLOCOS rotulados e OPCIONAIS, FATOS, ANÁLISE, PROVIDÊNCIAS DO CLIENTE e PROVIDÊNCIAS DO ESCRITÓRIO, cada bloco em UMA LINHA CORRIDA sem quebra, sob linha datada em DD.MM.AAAA (X) com datas de conteúdo em DD/MM. Bloco sem conteúdo novo não entra. Fecha com data de retorno. Conclui por encerrar quando a prova não sustenta a tese. NÃO grava sozinha. Cruza com triagem-caso-novo, processos-amanda-administrativo e atendimento-respostas-padrao."
 ---
 
 # Transcrição de Atendimento
 
-Converte o que foi FALADO em atendimento na anotação que o escritório efetivamente usa. A saída é texto pronto para colar no Microsoft To Do, nunca um resumo livre.
+Converte o que foi FALADO em atendimento na anotação que o escritório efetivamente usa. A saída é texto pronto para o registro no CRM (`registrar_anotacao`, a pedido) ou para colar no Microsoft To Do em transição, nunca um resumo livre.
 
 ## O teste dos quatro elementos
 
@@ -151,7 +151,9 @@ Honestidade sobre a origem de cada regra. A ordem decisória, o fecho com data, 
 
 ## Cruzamentos
 
-`base-protocolo-operacional-escritorio` para a regra 1, que rege a gravação no To Do.
+`base-protocolo-operacional-escritorio` para a regra 1, que rege o registro no CRM e o To Do em transição.
+
+Conversa de WhatsApp já registrada no CRM se converte em anotação pela ferramenta `whatsapp_para_anotacao` do MCP `crm`, a pedido.
 
 `triagem-caso-novo` quando o atendimento for de caso novo e a anotação precisar da classificação do benefício.
 

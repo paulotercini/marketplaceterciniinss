@@ -173,7 +173,7 @@ Encontros mensais Amanda+Paulo de 1 hora, primeira segunda do mês 14h.
 
 Atendimento gravado ou anotado de forma corrida vira anotação padronizada pela skill `transcricao-atendimento`, que entrega a linha datada no formato do escritório, a lista sugerida e os alertas disparados.
 
-Regra que ela carrega e que vale para a equipe. A anotação NÃO é gravada automaticamente. O texto vem para conferência antes de ir ao To Do, porque entrada gravada não se apaga.
+Regra que ela carrega e que vale para a equipe. A anotação NÃO é gravada automaticamente. O texto vem para conferência antes de ir ao CRM ou ao To Do em transição, porque entrada gravada não se apaga.
 
 ## MCPs da casa
 

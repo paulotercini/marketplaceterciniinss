@@ -1,10 +1,10 @@
 ---
 name: inicial-inss
-description: Monta o protocolo administrativo pronto para anexar no Meu INSS - lê toda a pasta do cliente no Drive e as instruções do To Do, confere a documentação obrigatória do benefício (IN 128/2022), antecipa exigências, cura as provas, ordena os arquivos pela lógica do INSS (categoria + cronologia interna) na subpasta "Documentos Protocolo INSS", redige a petição administrativa de 1 folha e a ficha de protocolo. Use quando o destino for o requerimento administrativo (Meu INSS), não o Judiciário (nunca protocola).
+description: Monta o protocolo administrativo pronto para anexar no Meu INSS - lê toda a pasta do cliente no Drive e as instruções do caso (CRM e To Do em transição), confere a documentação obrigatória do benefício (IN 128/2022), antecipa exigências, cura as provas, ordena os arquivos pela lógica do INSS (categoria + cronologia interna) na subpasta "Documentos Protocolo INSS", redige a petição administrativa de 1 folha e a ficha de protocolo. Use quando o destino for o requerimento administrativo (Meu INSS), não o Judiciário (nunca protocola).
 ---
 
 Monte o requerimento administrativo de UM cliente, pronto para anexar no Meu INSS.
-ARGUMENTO: `<Cliente|CPF>`. Leia ANTES o `CLAUDE.md` (doutrina; legenda P/M/I/D/A/C;
+ARGUMENTO: `<Cliente|CPF>`. Leia ANTES as preferências do titular e o `CLAUDE.md` da pasta de trabalho, nessa ordem de precedência sobre esta skill (doutrina; legenda P/M/I/D/A/C;
 limitacoes do Drive; **Analise de PPP**; **Leitura de documentos - cadeia
 OBRIGATORIA**; nomenclatura nome + DDMMAAAA; estilo do escritorio) e a(s)
 skill(s) do beneficio (`ponte-*`, `base-*`). Gravacao automatica, com relatorio
@@ -15,6 +15,7 @@ Judiciario. Muda a subpasta, a numeracao/ordem dos arquivos e a peca (peticao
 administrativa de 1 folha, sem lei/decreto).
 
 ## 1. Acesso e carregamento
+- Leia o caso no CRM antes do To Do: `buscar_clientes` (nome ou CPF), `ficha_cliente`, `analises_caso` e `anotacoes_caso`. O To Do segue em transição como histórico, na forma da regra 1 de `base-protocolo-operacional-escritorio`.
 - `python3 graph_bootstrap.py`.
 - Localize a tarefa do cliente no To Do (por nome/CPF) com `graph_client`; use a
   tarefa ATIVA. Leia TODAS as instrucoes do corpo (historico), checklist e anexos.
@@ -116,6 +117,7 @@ administrativa de 1 folha, sem lei/decreto).
   upload** dos anexos (00 -> NN). Inclua avisos (ex.: atualizar CadUnico antes).
 
 ## 10. Gravar e relatar
+- Grave a análise no CRM por `registrar_analise` (cliente por `buscar_clientes`, caso, título curto e texto completo), na forma da regra 1 de `base-protocolo-operacional-escritorio`.
 - Conclusao (C) no To Do (`todo_conclusao.py`): max. 4 linhas, com o que foi
   montado, documentos obrigatorios faltantes, exclusoes e bloqueios.
 - Atualize/crie o parecer na subpasta `Claude` (checklist IN 128/2022 com faltantes
@@ -138,11 +140,12 @@ Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
 - **Scripts Python (raiz do repo):** `graph_bootstrap.py`, `graph_client.py`,
   `todo_anexo.py`, `todo_conclusao.py`, `pdf_split.py` e `graph_tokens.json` valido.
 - **MCP:** Google Drive (search_files, read_file_content, download_file_content,
-  create_file, copy_file) e Microsoft To Do via Microsoft Graph.
+  create_file, copy_file) e Microsoft To Do via Microsoft Graph, em transição.
+- **MCP `crm`:** `buscar_clientes`, `ficha_cliente`, `analises_caso`, `anotacoes_caso` e `registrar_analise`. Os scripts do Microsoft Graph valem enquanto o To Do estiver em transição.
 - **Skills de apoio (base/ponte):** `base-documentos-comprobatorios-in128`,
   `base-revisao-peticao-aprofundada`, `base-portarias-dpmf-inss-hub`,
   `base-precedentes-catalogo-vinculantes`, `base-cnis-acerto-indicadores` e a `base-*`/
-  `ponte-*` do beneficio, alem do `CLAUDE.md` do escritorio.
+  `ponte-*` do beneficio, alem das preferências do titular e do `CLAUDE.md` da pasta de trabalho.
 
 ## Decisor simulado antes do protocolo
 

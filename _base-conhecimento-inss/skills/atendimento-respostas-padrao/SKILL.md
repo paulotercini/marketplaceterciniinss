@@ -21,7 +21,7 @@ Em dúvida se é gatilho, é gatilho.
 
 ## REGRA DOIS, toda resposta padrão é verdadeira e verificada
 
-Nenhuma resposta inventa andamento, prazo ou expectativa. Antes de responder sobre um processo, CONFERIR o processo (To Do, Drive, Meu INSS ou PJe). Nunca prometer resultado nem data que não dependa do escritório. Nunca dizer "está quase" sem base.
+Nenhuma resposta inventa andamento, prazo ou expectativa. Antes de responder sobre um processo, CONFERIR o processo (CRM, To Do em transição, Drive, Meu INSS ou PJe). Nunca prometer resultado nem data que não dependa do escritório. Nunca dizer "está quase" sem base.
 
 ## As consultas típicas e o núcleo de cada resposta
 
@@ -95,7 +95,7 @@ Núcleo, responder NO MESMO DIA ainda que sem novidade, "sem movimentação nova
 
 ## Forma das mensagens
 
-Linguagem simples, frases curtas, sem juridiquês, tratamento respeitoso (senhor, senhora, o nome da pessoa). Uma informação por mensagem, no máximo duas. Sem promessa, sem adjetivo de expectativa ("boa notícia" apenas quando a notícia for confirmada). Dois-pontos admitidos antes de lista. Pedido de documentos segue o modelo da seção própria acima. Toda mensagem enviada gera registro `(A):` no body da tarefa do cliente.
+Linguagem simples, frases curtas, sem juridiquês, tratamento respeitoso (senhor, senhora, o nome da pessoa). Uma informação por mensagem, no máximo duas. Sem promessa, sem adjetivo de expectativa ("boa notícia" apenas quando a notícia for confirmada). Dois-pontos admitidos antes de lista. Pedido de documentos segue o modelo da seção própria acima. Toda mensagem enviada gera registro de atendimento, no CRM na forma da regra 1 de `base-protocolo-operacional-escritorio` e, em transição, como `(A):` no body da tarefa do cliente.
 
 ## Manutenção
 

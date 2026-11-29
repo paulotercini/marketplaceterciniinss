@@ -1,16 +1,17 @@
 ---
 name: inicial
-description: Monta a petição inicial pronta para distribuir - lê toda a pasta do cliente no Drive e as instruções do To Do, confere as citações de jurisprudência/legislação, faz leitura adversária (red-team), ajusta a peça e organiza a subpasta "Documentos da Peticao Inicial" (numerada, fatiada, curada) para PJe/ESAJ/Eproc. Use quando o pedido for montar/preparar a inicial e o jogo de provas de um cliente já triado, deixando tudo pronto para distribuição (nunca protocola).
+description: Monta a petição inicial pronta para distribuir - lê toda a pasta do cliente no Drive e as instruções do caso (CRM e To Do em transição), confere as citações de jurisprudência/legislação, faz leitura adversária (red-team), ajusta a peça e organiza a subpasta "Documentos da Peticao Inicial" (numerada, fatiada, curada) para PJe/ESAJ/Eproc. Use quando o pedido for montar/preparar a inicial e o jogo de provas de um cliente já triado, deixando tudo pronto para distribuição (nunca protocola).
 ---
 
 Monte a peticao inicial e o jogo de provas de UM cliente, deixando tudo pronto
-para distribuicao. ARGUMENTO: `<Cliente|CPF>`. Leia ANTES o `CLAUDE.md` (doutrina;
+para distribuicao. ARGUMENTO: `<Cliente|CPF>`. Leia ANTES as preferências do titular e o `CLAUDE.md` da pasta de trabalho, nessa ordem de precedência sobre esta skill (doutrina;
 legenda P/M/I/D/A/C; limitacoes do Drive; **Modelos de peticao - Padrao Ouro**;
 **Analise de PPP**; **Leitura de documentos - cadeia OBRIGATORIA**; nomenclatura
 nome + DDMMAAAA; estilo do escritorio). Gravacao automatica, com relatorio ao
 final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 
 ## 1. Acesso e carregamento
+- Leia o caso no CRM antes do To Do: `buscar_clientes` (nome ou CPF), `ficha_cliente`, `analises_caso` e `anotacoes_caso`. O To Do segue em transição como histórico, na forma da regra 1 de `base-protocolo-operacional-escritorio`.
 - `python3 graph_bootstrap.py`.
 - Localize a tarefa do cliente no To Do (por nome/CPF) com `graph_client`
   (`list_lists`/`list_tasks`); use a tarefa ATIVA. Extraia list_id, task_id e
@@ -130,6 +131,7 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 - Apague os arquivos temporarios locais criados no fatiamento.
 
 ## 10. Gravar e relatar
+- Grave a análise no CRM por `registrar_analise` (cliente por `buscar_clientes`, caso, título curto e texto completo), na forma da regra 1 de `base-protocolo-operacional-escritorio`.
 - Conclusao (C) no To Do (`todo_conclusao.py`): max. 4 linhas, com o que foi
   montado, citacoes corrigidas/nao confirmadas, provas excluidas e bloqueios.
 - Atualize o parecer na subpasta `Claude` (inclua a secao "NAO JUNTAR", o indice de
@@ -152,11 +154,12 @@ Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
   `todo_anexo.py`, `todo_conclusao.py`, `pdf_split.py`, `docx_escritorio.py` (geracao
   da peca em .docx no padrao do escritorio) e `graph_tokens.json` valido.
 - **MCP:** Google Drive (search_files, read_file_content, download_file_content,
-  create_file, copy_file) e Microsoft To Do via Microsoft Graph.
+  create_file, copy_file) e Microsoft To Do via Microsoft Graph, em transição.
+- **MCP `crm`:** `buscar_clientes`, `ficha_cliente`, `analises_caso`, `anotacoes_caso` e `registrar_analise`. Os scripts do Microsoft Graph valem enquanto o To Do estiver em transição.
 - **Skills de apoio (base/ponte):** `base-precedentes-catalogo-vinculantes`,
   `base-revisao-peticao-aprofundada`, `base-peticao-previdenciaria-padrao-visual`,
   `base-efeito-translativo-tema-1124-defesa`, as `base-especial-*` e a `ponte-*` do
-  beneficio, alem do `CLAUDE.md` do escritorio.
+  beneficio, alem das preferências do titular e do `CLAUDE.md` da pasta de trabalho.
 - **Modelos Ouro 3.0:** pasta da regra 3 de `base-protocolo-operacional-escritorio`.
 
 ## Extensão

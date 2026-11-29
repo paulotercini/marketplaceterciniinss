@@ -265,7 +265,7 @@ A rotina ordinária desta skill manda impugnar registro irregular e sanear o CNI
 
 Quando o CNIS apresentar vínculo em aberto com remunerações zeradas por período longo, apurar antes se o caso é de limbo previdenciário, isto é, se o segurado recebeu alta ou indeferimento do INSS e o empregador recusou a reassunção do posto por considerá-lo inapto. Nessa hipótese o vínculo aberto é **ativo processual**, porque sustenta a manutenção da qualidade de segurado pelo Tema 300 da TNU. Encerrá-lo administrativamente destrói a tese e é irreversível na prática.
 
-Registrar o alerta na tarefa do cliente no To Do para que nenhum colaborador protocole a RAC por rotina.
+Registrar o alerta no CRM, como anotação do caso, e, em transição, na tarefa do cliente no To Do para que nenhum colaborador protocole a RAC por rotina.
 
 Diagnóstico, roteiro probatório em oito graus e defesa antecipada em `base-limbo-previdenciario-tema300`.
 

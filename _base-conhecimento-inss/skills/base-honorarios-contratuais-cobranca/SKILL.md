@@ -23,6 +23,8 @@ Todo cliente novo assina contrato escrito. Se recusar o escrito, registrar o aco
 
 ## Registro na lista Pagamentos (Microsoft To Do)
 
+A lista segue em transição para o CRM, na forma da regra 1 de `base-protocolo-operacional-escritorio`.
+
 Cada cliente da lista 💵 Pagamentos tem no corpo da tarefa:
 
 ```

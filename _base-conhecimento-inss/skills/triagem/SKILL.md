@@ -1,11 +1,11 @@
 ---
 name: triagem
-description: Triagem diária das tarefas do To Do atribuídas a Paulo (vencendo hoje), cruzando com o Drive, base de conhecimento e CNIS, gravando conclusão + parecer. Complementa pareceres já existentes (não refaz) e mantém a lista de pendências em aberto. Use para processar a fila do dia, ou para triar um cliente específico passado como argumento.
+description: Triagem diária das tarefas atribuídas a Paulo (vencendo hoje), cruzando o CRM, o To Do em transição, o Drive, a base de conhecimento e o CNIS, gravando a análise no CRM, a conclusão e o parecer. Complementa pareceres já existentes (não refaz) e mantém a lista de pendências em aberto. Use para processar a fila do dia, ou para triar um cliente específico passado como argumento.
 ---
 
-Execute a triagem diária do escritório. Leia antes o `CLAUDE.md` por inteiro
-(doutrina do assistente, personalização do Paulo, legenda das iniciais,
-limitações das ferramentas, nomenclatura, estilo e mapa de ativação de skills).
+Execute a triagem diária do escritório. Leia antes as preferências do titular e o `CLAUDE.md` da pasta de trabalho, nessa ordem de precedência sobre esta skill
+(doutrina do assistente, legenda das iniciais, limitações das ferramentas,
+nomenclatura e mapa de ativação de skills).
 Siga EXATAMENTE os passos abaixo.
 
 ## 0. Postura e rigor (vale para toda a triagem)
@@ -20,10 +20,8 @@ Siga EXATAMENTE os passos abaixo.
   na fonte oficial) e apenas se favorece o segurado. Marque `[CONFERIDO]` ou
   `[NÃO CONFIRMADO]`. Nunca apresente informação possivelmente desatualizada como
   vigente; sinalize quando o tema pode ter mudado.
-- **Estilo do escritório** (ver CLAUDE.md, seção da personalização): sem dois
-  pontos como separador lógico, sem travessão, sem a estrutura "não é X, é Y", sem
-  abertura ou fecho genérico. Frases curtas, conteúdo denso, fato ligado ao
-  direito. Negrito para destacar o que importa.
+- **Estilo do escritório.** O das preferências do titular, que prevalecem sobre
+  esta skill em extensão, registro e formato.
 
 ## 1. Garantir acesso ao Microsoft Graph
 Rode `python3 graph_bootstrap.py`.
@@ -54,7 +52,7 @@ a) **Verificar se já existe parecer do cliente** na subpasta `Claude` da pasta
 
    - **NÃO existe parecer** → modo COMPLETO. Faça a análise integral (itens b a g).
    - **JÁ existe parecer** → modo COMPLEMENTO. NÃO refaça a análise do zero.
-     **Leia o parecer mais recente** e o histórico do To Do, entenda o que já foi
+     **Leia o parecer mais recente**, as análises do CRM (`analises_caso`) e o histórico do To Do, entenda o que já foi
      concluído e o que ficou pendente, e faça **apenas o que a tarefa da nova data
      pede**, somando ao que já existe. O novo parecer é incremental, referencia o
      anterior pelo título e traz o que mudou.
@@ -99,6 +97,9 @@ f) **Gerar a CONCLUSÃO** objetiva, **máx. 4 linhas**, com achado e próximo pa
    inventar dados; faltando documento, dizer claramente. No modo complemento, a
    conclusão registra apenas o que foi feito na nova data.
    `python3 todo_conclusao.py "<list_id>" "<task_id>" "<conclusão>"`
+   Em seguida, grave a análise completa no CRM por `registrar_analise`, com o cliente
+   localizado por `buscar_clientes`, o caso, se houver, e o título
+   `Triagem DD.MM.AAAA`, na forma da regra 1 de `base-protocolo-operacional-escritorio`.
 
 g) **Salvar o parecer** na subpasta `Claude` da pasta do cliente (criar com
    create_file mime `application/vnd.google-apps.folder` se não existir), título
@@ -143,10 +144,11 @@ Esta skill executa ferramentas. Para rodar, o ambiente precisa de:
   `triagem.py`, `triagem_do_dia.py`, `todo_anexo.py`, `todo_conclusao.py` e um
   `graph_tokens.json` válido.
 - **MCP:** Google Drive (search_files, read_file_content, download_file_content,
-  create_file) e Microsoft To Do via Microsoft Graph.
+  create_file) e Microsoft To Do via Microsoft Graph, em transição.
+- **MCP `crm`:** `buscar_clientes`, `ficha_cliente`, `analises_caso`, `anotacoes_caso` e `registrar_analise`. Os scripts do Microsoft Graph valem enquanto o To Do estiver em transição.
 - **Skills de apoio (base/ponte):** `base-precedentes-catalogo-vinculantes`,
   `base-cnis-acerto-indicadores`, `base-documentos-comprobatorios-in128` e a `base-*`/
-  `ponte-*` do benefício de cada cliente, além do `CLAUDE.md` do escritório (que traz
+  `ponte-*` do benefício de cada cliente, além das preferências do titular e do `CLAUDE.md` da pasta de trabalho (que traz
   o mapa de ativação de skills e as verificações automáticas).
 
 ## Extensão
