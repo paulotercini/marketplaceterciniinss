@@ -1337,3 +1337,6 @@ Proposta 5: no editor de endereço da ficha, o botão "do WhatsApp" lê as mensa
 Pedido do Paulo: o botão Pasta sai do painel lateral das listas e vai ao canto da ficha, junto do microfone e das Anotações rápidas (`botaoPastaFicha`, ícone de pasta, apenas no computador). A ⭐ continua embaixo das Anotações rápidas. O botão Explorer do Cadastro fica como estava.
 
 - **F867 (29.11.2026)** · Listas de casos com linha enxuta: nome, espécie, previsão (perícia, fila, prazo do tribunal, exigência, DCB), data do prazo, atribuição e estrela. Saíram benefício por extenso, lista, etapa, "há N dias", "+N casos", suspensão, card de aposentadoria e o fogo. Planejado e Meu Dia mantêm a coluna da lista.
+
+## F868 · Quadrado de quatro botões no canto da ficha (29.11.2026, v14.61)
+Pedido do Paulo: a Pasta fica embaixo do microfone, formando um quadrado com o microfone e as Anotações rápidas em cima e a Pasta e a estrela embaixo. O microfone entrou no `det-mais-col`; Pasta (à esquerda) e estrela (à direita) ficam na segunda linha, em posição absoluta, sem aumentar a altura do cabeçalho. Sem microfone (quem não pode gravar), a Pasta volta à primeira linha.
