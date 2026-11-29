@@ -7477,8 +7477,6 @@ html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
 /* F847 · trilho da fase atual no tom claro da própria fase; "sem data" em cinza */
 html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:color-mix(in srgb,var(--c) 16%,var(--p-branco))}
 html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400}
-</style>
-</head>
 .lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
 /* F867 · linha enxuta das listas de casos (Paulo, 29.11.2026): nome com a espécie, previsão, data, atribuição e a estrela */
 @container (min-width:721px){
@@ -7489,6 +7487,8 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
   html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-slot{grid-column:5}
   html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .acoes{grid-column:6}
 }
+</style>
+</head>
 <body>
 
 <div class="login" id="tela-login">
@@ -12142,6 +12142,7 @@ function cartaoCliente(cli, casosMostrar){
       pTrib && !(pDia && pDia.prazo && pDia.data===pTrib.d) ? `<span class="ag-prazo" title="prazo do tribunal">Prazo ${esc(pTrib.s)} ${pTrib.d.slice(8,10)}/${pTrib.d.slice(5,7)}</span>` : "",
       fila ? `<span class="ag-tipo" title="posição na ordem de julgamento do TRF3, na data da consulta">Fila ${fila.ordem}º${fila.consultado_em?` em ${esc(fmtBarra(fila.consultado_em).slice(0,5))}`:""}</span>` : "",
       exig, dcb,
+      ks.length===1 && ehPreCaso(ks[0]) ? `<span class="ag-tipo pre-caso" title="pré-caso: ainda não virou caso">Pré-caso · ${esc(passoDoPreCaso(ks[0]))}</span>` : "",   // F867 · o pré-caso segue identificado
     ].join("");
     const quem = [...quemProx, ...resp.filter(c=>!quemProx.includes(c))].slice(0,2);
     const dTxt = !dataProx ? "" : dataProx===hj ? "hoje" : `${dataProx.slice(8,10)}/${dataProx.slice(5,7)}${dataProx.slice(0,4)!==hj.slice(0,4)?"/"+dataProx.slice(2,4):""}`;

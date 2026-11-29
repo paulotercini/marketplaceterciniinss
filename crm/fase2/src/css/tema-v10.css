@@ -4439,8 +4439,6 @@ html[data-tema="v10"] .app.celular .det-topo .det-imp{width:44px;height:44px}
 /* F847 · trilho da fase atual no tom claro da própria fase; "sem data" em cinza */
 html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:color-mix(in srgb,var(--c) 16%,var(--p-branco))}
 html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400}
-</style>
-</head>
 .lote-lista{max-height:40vh;overflow:auto;margin:8px 0;padding-left:18px}   /* F862 · Sem novidade em lote */
 /* F867 · linha enxuta das listas de casos (Paulo, 29.11.2026): nome com a espécie, previsão, data, atribuição e a estrela */
 @container (min-width:721px){
@@ -4451,3 +4449,5 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
   html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .ag-slot{grid-column:5}
   html[data-tema="v10"] #conteudo-meio:not(.vis-cartoes) .ag-linha.ag-enxuta > .acoes{grid-column:6}
 }
+</style>
+</head>
