@@ -2533,6 +2533,12 @@
     pointer-events:none;z-index:calc(var(--z-painel) + 39)}
   .aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
+  .aviso.com-bt{overflow:hidden}
+  .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
+    transform-origin:left;animation:aviso-esvazia linear forwards}
+  .aviso.pausa .aviso-tempo{animation-play-state:paused}
+  @keyframes aviso-esvazia{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+  @media (prefers-reduced-motion:reduce){.aviso-tempo{animation:none;opacity:.6}}
   .aviso-bt{border:1px solid var(--p-cinza-22);background:none;color:var(--p-azul-17);font:inherit;
     font-size:12px;font-weight:700;border-radius:6px;padding:2px 10px;cursor:pointer}
   @media (hover:hover) and (pointer:fine){.aviso-bt:hover{background:var(--p-azul-40);color:var(--p-azul-11)}}
@@ -2547,6 +2553,14 @@
   #paleta li.pal-on{background:var(--p-verde-2)}
   #paleta .pal-t{font-size:12px;color:var(--cinza);width:52px;flex:none}
   #paleta .pal-vazio{color:var(--cinza);cursor:default}
+  .vazio-acao{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0}
+  .vazio-acao .meio-sub{margin:0}
+  .filtro-esp{margin-top:-4px}
+  .fchip-n{color:var(--cinza);font-size:12px;margin-left:2px}
+  .vazio-bt{border:1px solid var(--borda,var(--p-cinza-3));background:var(--branco,var(--p-branco));color:var(--sist);font:inherit;font-size:13px;font-weight:500;border-radius:6px;padding:4px 12px;cursor:pointer}
+  @media (hover:hover) and (pointer:fine){.vazio-bt:hover{border-color:var(--sist)}}
+  #paleta .pal-grupo{font-size:12px;color:var(--cinza);cursor:default;padding-top:8px;padding-bottom:2px}
+  #paleta li[role=option] u{text-decoration-color:var(--sist);text-underline-offset:2px}
   #paleta .pal-pe{margin:0;padding:6px 16px;font-size:12px;color:var(--cinza);border-top:1px solid var(--borda,var(--p-cinza-3))}
   .atalhos{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:10px;align-items:center}
   .atalhos>div{display:contents}

@@ -1361,3 +1361,6 @@ Auditoria pelas skills unslop, ui-ux-pro-max e graphify (relatório https://clau
 
 ## F875 · Quadrado de quatro botões no canto da ficha (29.11.2026, v14.67)
 Pedido do Paulo: a Pasta fica embaixo do microfone, formando um quadrado com o microfone e as Anotações rápidas em cima e a Pasta e a estrela embaixo. O microfone entrou no `det-mais-col`; Pasta (à esquerda) e estrela (à direita) ficam na segunda linha, em posição absoluta, sem aumentar a altura do cabeçalho. Sem microfone (quem não pode gravar), a Pasta volta à primeira linha. No painel lateral das listas, a Pasta volta como ícone ao lado do WhatsApp (pedido do Paulo, 29.11.2026).
+
+## F876 · Padrões do catálogo 21st (29.11.2026, v14.68)
+Aprovados pelo Paulo (itens 22 a 25 do relatório https://claude.ai/artifact/NxdSErZbWoA22McogEkuiJ). Desfazer com barra que esvazia e pausa sob o mouse ou o foco (`avisoDesfazer`); paleta Ctrl+K com grupos (Ações, Listas, Clientes), trecho coincidente sublinhado, `combobox` e `aria-activedescendant` (`pintarPaleta`); lista vazia com botão de uma palavra (`vazioAcao`, aplicada em clientes e perícias); filtro por espécie em pastilhas combináveis com o filtro por pessoa e conta ao vivo (`filtroEsp`, `04-casos.js`). Teste `f876.js`.
