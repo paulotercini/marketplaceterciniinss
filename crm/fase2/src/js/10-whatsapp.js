@@ -539,9 +539,10 @@ function agendarZap(){
 }
 // F865 · havendo agendada pendente, o envio pergunta para não inverter a ordem (arquivo antes da saudação)
 async function destinoComAgendada(conv){
-  const ag = await api(`/rest/v1/zap_mensagens?conversa_id=eq.${conv}&status=eq.agendada&select=enviar_em&order=enviar_em.desc&limit=1`).catch(()=>null);
-  if(!ag || !ag.length) return {status:"fila"};
-  const q = ag[0].enviar_em;
+  const ag = await api(`/rest/v1/zap_mensagens?conversa_id=eq.${conv}&status=eq.agendada&select=status,enviar_em&order=enviar_em.desc&limit=1`).catch(()=>null);
+  const pend = (ag||[]).filter(m=>m.status==="agendada");
+  if(!pend.length) return {status:"fila"};
+  const q = pend[0].enviar_em;
   return new Promise(res=>{
     caixa(`<h3>Há mensagem agendada nesta conversa</h3><p class="meio-sub">Agendada para ${diaZap(q)}, ${horaSP(q)}.</p>
       <div class="form-linha" style="margin-top:10px;flex-wrap:wrap">
