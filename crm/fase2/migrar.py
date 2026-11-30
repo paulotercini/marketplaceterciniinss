@@ -16,7 +16,7 @@ Mapeamento (decisões de ago/2026):
     a lista deixa de existir na tela.
   - Tarefa concluída no To Do -> fase='encerrado' (origem_lista preserva de onde veio).
   - Lista pessoal 'Tarefas' -> tarefas particulares do Paulo.
-  - Outras listas: só tarefas com CPF entram (fase='outro'); o resto é contado e pulado.
+  - Outras listas: tarefa com CPF vira caso (fase='outro'); sem CPF vira tarefa particular do Paulo (F857).
   - Lista Marcos (F614): toda tarefa entra (fase='outro'); sem CPF, a ficha leva a nota 'falta_cpf'; sem CPF nem ficha pelo nome, só entra o título que parece pessoa (F614b).
   - Blocos `DD.MM.AAAA (X):` -> andamentos com autor; perícias/audiências -> eventos.
   - Anti-eco: blocos idênticos a andamentos criados no app (mesmo caso, dia e
@@ -54,7 +54,10 @@ LISTA_FASE = {
     "Tarefas com Prazo": "outro",
 }
 LISTA_PARTICULAR = "Tarefas"        # lista pessoal do To Do -> tarefas do Paulo
+# F857 · listas de modelos de peça (F254): sem cliente e sem tarefa pessoal, ficam fora
+LISTAS_MODELO = {"Escritório", "Petição Inicial", "Recurso Administrativo", "Impugnações", "Audiências"}
 DONO_PARTICULAR = "P"
+DONO_MARCOS = "M"                   # F871 · tarefas pessoais da lista Marcos
 TZ = "-03:00"                        # America/Sao_Paulo (sem DST desde 2019)
 RE_PROTOCOLO = re.compile(r"protocolo\D{0,12}(\d{6,})", re.I)
 
@@ -157,6 +160,9 @@ def classificar_item_checklist(txt, cpf_cliente=None):
     if RE_DATA_APOS.search(t):
         return ("nota", ("aposentadoria", t))
     m = RE_CPF_FMT.search(t)
+    if m and re.search(r"institu|falecid|[óo]bito|reclus|preso\b", t, re.I):
+        # F862 · "CPF do instituidor ...": o CPF é de quem morreu ou foi preso, nunca o do cliente (vídeo de 29.11.2026)
+        return ("nota", ("instituidor", t))
     if m:
         # "Filho da Fulana de Tal #CPF": o CPF é do parente, e não do cliente
         resto = re.sub(r"\b(cpf|n[º°o]?)\b[:.\s]*", " ", (t[:m.start()] + t[m.end():]).replace("#", " "), flags=re.I).strip(" :-")
@@ -333,11 +339,19 @@ def mapear(dados, cpf_por_nome=None):
 
     for t in dados["tarefas"]:
         lista = t["lista"]
+        if t.get("marca_tarefa"):   # F881 · tarefa do quadro do caso, gravada pela ponte_subtarefas: não é caso nem pessoal
+            continue
 
-        if lista == LISTA_PARTICULAR:
+        # F857 · tarefa sem CPF fora das listas de casos é pessoal (decisão do Paulo, 28.11.2026):
+        # vai às 📋 Minhas Tarefas dele, com o nome da lista de origem à frente
+        pessoal = (lista not in LISTA_FASE and lista not in LISTAS_MODELO and not lista_marcos(lista)
+                   and not t["cpf"])
+        if lista == LISTA_PARTICULAR or pessoal:
             tid = uid("tarefa", t["id"])
             tarefas[tid] = {
-                "id": tid, "caso_id": None, "titulo": t["titulo"], "prazo": t["prazo"],
+                "id": tid, "caso_id": None,
+                "titulo": t["titulo"] if lista == LISTA_PARTICULAR else f"{lista} · {t['titulo']}",
+                "prazo": t["prazo"],
                 "concluida": t["concluida"],
                 "concluida_em": t["concluida_em"] and t["concluida_em"] + "T12:00:00" + TZ,
                 "particular_de": ("__INICIAL__", DONO_PARTICULAR),
@@ -352,7 +366,14 @@ def mapear(dados, cpf_por_nome=None):
 
         achado = None if t["cpf"] else cpf_pelo_nome(t["nome"] or t["titulo"], cpf_por_nome)
         if lista_marcos(lista) and not t["cpf"] and not achado and not parece_pessoa(t["nome"] or t["titulo"]):
-            pulados[lista + " (não é pessoa)"] = pulados.get(lista + " (não é pessoa)", 0) + 1
+            # F871 · a tarefa sem CPF da lista Marcos que não é cliente é tarefa pessoal do Dr. Marcos (Paulo, 29.11.2026)
+            tid = uid("tarefa", t["id"])
+            tarefas[tid] = {
+                "id": tid, "caso_id": None, "titulo": t["titulo"], "prazo": t["prazo"],
+                "concluida": t["concluida"],
+                "concluida_em": t["concluida_em"] and t["concluida_em"] + "T12:00:00" + TZ,
+                "particular_de": ("__INICIAL__", DONO_MARCOS),
+            }
             continue
         tipo, chave = ("cpf", achado) if achado else _cliente_key(t)
         cid = uid("cliente", tipo, chave)
@@ -582,6 +603,7 @@ def mapear(dados, cpf_por_nome=None):
         "fora_de_pagamentos": [i for i in fora_de_pagamentos if i],
         "lembretes": list(lembretes.values()),
         "pulados": pulados,
+        "marca_caso": {t["id"]: t["marca_caso"] for t in dados["tarefas"] if t.get("marca_caso")},
         "notas_ficha": notas,
         "subtarefas_dado": sorted(set(subtarefas_dado)),
     }
@@ -591,6 +613,23 @@ def _nota(notas, cid, tipo, texto, kid=None):
     lst = notas.setdefault(cid, [])
     if not any(n["texto"] == texto for n in lst):
         lst.append({"tipo": tipo, "texto": texto, "caso_id": kid})
+
+
+def trocas_pela_marca(marca_caso, ids_casos, trocas):
+    """F879 · tarefa com "CRM · caso X" volta ao caso cujo id começa por X, mesmo com id de tarefa novo.
+    Só prefixo único; um caso recebe uma tarefa só. Devolve quantas trocas acrescentou."""
+    por_prefixo = {}
+    for i in ids_casos:
+        por_prefixo.setdefault(i[:8], []).append(i)
+    usados, n = set(trocas.values()), 0
+    for tid, pref in marca_caso.items():
+        alvo = por_prefixo.get(pref) or []
+        if tid in trocas or len(alvo) != 1 or alvo[0] in usados:
+            continue
+        trocas[tid] = alvo[0]
+        usados.add(alvo[0])
+        n += 1
+    return n
 
 
 def remapear_casos(mapa, task_para_id_existente):
@@ -645,8 +684,9 @@ def casos_movidos(mapa, banco, minimo_seguro=50, ja_no_banco=None, pares=None, e
     if ja_no_banco is None:
         ja_no_banco = {c["todo_task_id"] for c in banco}
     # casos do banco cuja tarefa sumiu do To Do, do mais novo para o mais velho
+    no_mapa = {k["id"] for k in mapa.get("casos") or []}   # F879 · caso reconhecido pela marca não é órfão
     orfaos = [c for c in banco
-              if c.get("fase") != "encerrado" and c["todo_task_id"] not in vivos]
+              if c.get("fase") != "encerrado" and c["todo_task_id"] not in vivos and c["id"] not in no_mapa]
     # o título entra pela forma SEM o #CPF nos dois lados: o banco ainda tem
     # títulos antigos com o CPF, e sem isto a mudança de lista deixaria de ser
     # reconhecida justamente na rodada em que os títulos mudam
@@ -671,7 +711,8 @@ def casos_movidos(mapa, banco, minimo_seguro=50, ja_no_banco=None, pares=None, e
 
     def com_escritorio(k, cands):
         return k.get("origem_lista") == "🙋 Escritório" or any(
-            c.get("pre_caso") or c.get("origem_lista") == "🙋 Escritório" for c in cands)
+            c.get("pre_caso") or c.get("origem_lista") == "🙋 Escritório" or gerado_no_crm(c)
+            for c in cands)
 
     def pelo_beneficio(k, cands):
         b = (k.get("beneficio") or "").strip()
@@ -745,6 +786,11 @@ def casos_movidos(mapa, banco, minimo_seguro=50, ja_no_banco=None, pares=None, e
     return adotados, sobrou
 
 
+def gerado_no_crm(c):
+    """F830 · o pré-caso que virou caso no CRM (o gerarCasoDoPre grava precaso.desfecho.tipo = caso)."""
+    return ((c.get("precaso") or {}).get("desfecho") or {}).get("tipo") == "caso"
+
+
 def respeitar_movidos(mapa, movidos):
     """F220 · o caso movido no CRM não volta à fase da lista antiga.
 
@@ -760,6 +806,15 @@ def respeitar_movidos(mapa, movidos):
             continue
         alvo = m["mover_para"]
         pc = bool(m.get("precaso"))           # F602 · só o pré-caso tem a ponte que move a tarefa
+        # F830 · o caso gerado no CRM: enquanto a tarefa segue no 🙋 Escritório (aberta ou
+        # concluída), vale o caso; quando ela chega a uma lista de fase, o To Do volta a mandar
+        if gerado_no_crm(m):
+            if k.get("origem_lista") == "🙋 Escritório":
+                k.update(fase=m.get("fase") or LISTA_FASE.get(alvo) or k.get("fase"),
+                         pre_caso=False, origem_lista=alvo, encerrado_em=None)
+            else:
+                limpar.append(k["id"])
+            continue
         # o pré-caso mandado às Aposentadorias futuras fica Futuro até a ponte
         # mover a tarefa; quem limpa a marca é a ponte (ponte_precaso.py)
         if pc and alvo in APOS_LISTAS:
@@ -989,6 +1044,9 @@ def redirecionar_fundidos(mapa, marcados):
         return k
 
     n = 0
+    # F857 · o "Concluir em" da tarefa aberta do caso fundido é o prazo do destino (Paulo, 28.11.2026: o CRM repete o To Do)
+    mapa["prazos_fundidos"] = {destino(k["id"]): k.get("todo_prazo") for k in mapa.get("casos") or []
+                               if k.get("id") in para and not k.get("encerrado_em")}   # a marca do CRM já encerrou a casca; encerrado_em vazio = tarefa aberta
     for chave in ("andamentos", "eventos", "tarefas", "tarefas_docs", "pagamentos"):
         for linha in mapa.get(chave) or []:
             if linha.get("caso_id") in para:
@@ -1349,7 +1407,9 @@ def gerar_sql(mapa):
         _sql_insert("andamentos", mapa["andamentos"]),
         _sql_insert("eventos", mapa["eventos"], chave="caso_id,tipo,data_hora"),
         _sql_insert("tarefas", mapa["tarefas"],
-                    update_cols=("prazo = coalesce(excluded.prazo, tarefas.prazo)", "concluida", "concluida_em")),
+                    # F868 · a tarefa pessoal do To Do (sem caso) segue a data do To Do, inclusive a data apagada
+                    update_cols=("prazo = case when excluded.caso_id is null then excluded.prazo "
+                                 "else coalesce(excluded.prazo, tarefas.prazo) end", "concluida", "concluida_em")),
         # só o item marcado mexe no status: aberto -> recebido, nunca o contrário
         _sql_insert("pagamentos", mapa.get("pagamentos", []), chave="todo_item_id",
                     update_cols=("descricao", "valor",
@@ -1418,6 +1478,35 @@ def _rest(url, chave, metodo, caminho, corpo=None, prefer=None):
                        "no Supabase e tente de novo.")
         raise BancoRecusou(recado)
 
+
+
+def soltas_orfas(mapa, tarefas_banco, cards_banco, minimo=50):
+    """F868 · tarefa pessoal e card de aposentadoria vindos do To Do (id uuid5, do uid()) cuja tarefa sumiu
+    do To Do (apagada ou movida de lista, que troca o id) ficavam abertos com a data antiga, nas Vencidas.
+    Devolve (ids de tarefas a concluir, ids de cards a desligar). Leitura do To Do pequena demais = nada."""
+    if len(mapa.get("casos") or []) < minimo:
+        return [], []
+    vivas = {t["id"] for t in mapa.get("tarefas") or []}
+    vivos = {l["id"] for l in mapa.get("lembretes") or []}
+    v5 = lambda i: len(i or "") == 36 and i[14] == "5"
+    return ([t["id"] for t in tarefas_banco if v5(t["id"]) and t["id"] not in vivas],
+            [l["id"] for l in cards_banco if l.get("tid") and l["id"] not in vivos])
+
+
+def faxina_soltas(url, chave, mapa):
+    tb = _rest_todas(url, chave, "/rest/v1/tarefas?caso_id=is.null&particular_de=not.is.null"
+                                 "&or=(concluida.is.null,concluida.is.false)&select=id")
+    cb = _rest_todas(url, chave, "/rest/v1/lembretes?tipo=eq.aposentadoria_futura&ativo=is.true"
+                                 "&select=id,tid:detalhes->>todo_task_id")
+    tf, cd = soltas_orfas(mapa, tb, cb)
+    agora = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    for i in tf[:LIMITE_FAXINA]:
+        _rest(url, chave, "PATCH", f"/rest/v1/tarefas?id=eq.{i}", {"concluida": True, "concluida_em": agora},
+              prefer="return=minimal")
+    for i in cd[:LIMITE_FAXINA]:
+        _rest(url, chave, "PATCH", f"/rest/v1/lembretes?id=eq.{i}", {"ativo": False}, prefer="return=minimal")
+    if tf or cd:
+        print(f"  F868 · sumiram do To Do: {len(tf)} tarefa(s) pessoal(is) concluída(s), {len(cd)} card(s) desligado(s)")
 
 def _rest_todas(url, chave, caminho, pagina=1000):
     """GET completo: o Supabase corta qualquer resposta em 1000 linhas, sem
@@ -1525,6 +1614,14 @@ def subir_rest(mapa):
                             "beneficio,pre_caso,origem_lista,precaso,mover_para")
         trocas = {c["todo_task_id"]: c["id"] for c in exist}
         ja_no_banco = None
+    if mapa.get("marca_caso"):
+        try:
+            ids = [c["id"] for c in _rest_todas(url, chave, "/rest/v1/casos?select=id&order=id")]
+            nm = trocas_pela_marca(mapa["marca_caso"], ids, trocas)
+            if nm:
+                print(f"  casos reconhecidos pela marca no corpo: {nm}")
+        except Exception as e:  # noqa: BLE001  a marca é melhoria; não derruba a sincronização
+            print("  aviso: leitura da marca falhou:", e)
     n = remapear_casos(mapa, trocas)
     if n:
         print(f"  casos remapeados para ids já existentes: {n}")
@@ -1618,6 +1715,10 @@ def subir_rest(mapa):
     except Exception as e:                              # noqa: BLE001
         print(f"::warning::A faxina dos casos fantasmas falhou ({type(e).__name__}: {e}). "
               "A sincronização seguiu normalmente.")
+    try:
+        faxina_soltas(url, chave, mapa)
+    except Exception as e:                              # noqa: BLE001
+        print(f"::warning::A faxina das tarefas pessoais e cards falhou ({type(e).__name__}: {e}).")
 
     # MERGE NÃO-DESTRUTIVO do processo/NB: o upsert manda a linha INTEIRA, e
     # tarefa sem número no To Do mandava processo=null — apagando, toda hora,
@@ -2044,6 +2145,12 @@ def subir_rest(mapa):
     n_fus = redirecionar_fundidos(mapa, marcados)
     if n_fus:
         print(f"  anotações, eventos e tarefas de casos fundidos levados ao destino: {n_fus}")
+    for kid, pz in (mapa.get("prazos_fundidos") or {}).items():
+        try:
+            _rest(url, chave, "PATCH", f"/rest/v1/casos?id=eq.{kid}", {"prazo": pz, "todo_prazo": pz},
+                  prefer="return=minimal")
+        except Exception as e:                  # noqa: BLE001 — um caso não para a rodada
+            print(f"  aviso: prazo do To Do não levado ao caso de destino {kid} ({e})")
 
     # 💵 ABERTO -> RECEBIDO, NUNCA O CONTRÁRIO. O item ainda aberto no To Do não
     # manda status nem pago_em: a parcela que o CRM deu por recebida (botão

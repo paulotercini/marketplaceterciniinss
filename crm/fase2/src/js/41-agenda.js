@@ -118,12 +118,17 @@ async function salvarLigacaoAgenda(){
     aviso(`Agenda conectada como ${r.usuario}`, false); agq.disp=null; renderAgendaQuarta(); }
   catch(e){ if(q) q.textContent = e.message; }
 }
+// F828 · sem o Google ligado, a Agenda não prende no formulário: mostra o que o CRM tem com data (o Calendário) e um aviso discreto
+const avisoLigarAgenda = () => `<p class="meio-sub aq-semgoogle">Agenda do Google não ligada: aqui ficam os prazos e atendimentos do CRM. <button type="button" class="btn-mini" onclick="document.getElementById('conteudo-meio').innerHTML=cardLigarAgenda()" title="Ligar a agenda do Google">Ligar</button></p>`;
 function renderAgendaQuarta(){
+  if(!agendaUrl() || !agendaToken()){
+    renderCalendario(); tituloLista(temaV10() ? "Agenda" : "📅 Agenda");
+    document.getElementById("conteudo-meio").insertAdjacentHTML("afterbegin", avisoLigarAgenda()); return;
+  }
   tituloLista(temaV10() ? "Agenda" : "📅 Agenda");
   const meio = document.querySelector(".meio"); if(temaV10()) meio.classList.add("ag-v10");
   document.getElementById("sub-lista").textContent = "Atendimentos presenciais, das 08h00 às 12h30 e das 13h30 às 18h30. Cada profissional tem a sua cor.";
   const alvo = document.getElementById("conteudo-meio");
-  if(!agendaUrl() || !agendaToken()){ alvo.innerHTML = cardLigarAgenda(); return; }
   pintarTopoAgenda();
   carregarEspera(true).then(()=>{ if(visao==="agendaq" && agq.disp) pintarAgenda(); });   // F456
   agq.disp = agq.cache[agq.prof] || null;
@@ -291,7 +296,7 @@ function htmlAtend(m, modo){
     ${m.carregando ? `<p class="meio-sub">Consultando a agenda…</p>` : `
     <h4>Próximos</h4>${fut.length ? `<ul class="ac-lista">${fut.map(e=>li(e, true)).join("")}</ul>` : `<p class="meio-sub">Nenhum atendimento agendado.</p>`}
     <h4>Anteriores</h4>${ant.length ? `<ul class="ac-lista">${ant.slice(0,12).map(e=>li(e, false)).join("")}</ul>${ant.length>12?`<p class="meio-sub">e mais ${ant.length-12}.</p>`:""}`
-      : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não consegui ler os atendimentos anteriores." : "Nenhum atendimento anterior nos últimos 5 anos."}</p>`}`}
+      : `<p class="meio-sub">${m.erro==="antiga" ? "A agenda do Google ainda está na versão antiga: falta publicar a versão nova do Apps Script." : m.erro ? "Não foi possível ler os atendimentos anteriores." : "Nenhum atendimento anterior nos últimos 5 anos."}</p>`}`}
   </section>`;
 }
 const caixaAtendimentos = c => htmlAtend(atendimentosDe({id:c.id, nome:c.nome}), "idf");
@@ -519,6 +524,8 @@ function zagDias(){
   return r.dias.map(d=>({d, v:vagasDoDia(d).map(s=>({...s, profissional:s.profissional||"paulo"})).filter(s=>zag.prof==="todos" || s.profissional===zag.prof)}))
     .filter(x=>x.v.length);
 }
+// F852 · fora do WhatsApp, a Agenda flutuante agenda para o cliente da ficha aberta
+const cliDaAgenda = c => (c && c.cliente_id && D.cliPorId.get(c.cliente_id)) || (!c && clienteAberto && D.cliPorId.get(clienteAberto)) || null;
 function zagConversa(){ return visao==="whatsapp" && zapAberta ? zapConvs.find(c=>c.id===zapAberta) || null : null; }
 const telDaConversa = c => { const d = String((c&&c.telefone)||"").replace(/\D/g,""); return /^55\d{10,11}$/.test(d) ? d.slice(2) : d; };
 function pintarAgendaZap(){
@@ -550,7 +557,7 @@ function pintarAgendaZap(){
             title="agendar com ${esc(nomeProf(pr))} em ${dataBR(d.data)} às ${s.inicio}">${s.inicio}<small>${s.tipoFixo===false ? `${minDaVaga(s)} min` : s.tipo}</small></button>`).join("")}</div></div>`).join("")}</div>` : ""}`;
     }).join("") + zagMais();
   }
-  const c = zagConversa(), cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+  const c = zagConversa(), cli = cliDaAgenda(c);
   el.innerHTML = `<section class="zag-cx" aria-label="Agenda de atendimentos">
     <div class="zag-cab"><h3>Agenda de atendimentos</h3>
       <button onclick="zagCarregar(true)" title="atualizar as vagas" aria-label="Atualizar as vagas">↻</button>
@@ -560,7 +567,7 @@ function pintarAgendaZap(){
     <div class="zag-desde"><label for="zag-desde">A partir de</label>
       <input type="date" id="zag-desde" min="${hoje()}" value="${zag.desde||""}" onchange="zagBuscar(this.value)">
       ${zag.desde?`<button class="zl-link" onclick="zagBuscar('')" title="voltar às próximas"><span aria-hidden="true">Próximas</span><span class="sr-only">voltar às próximas</span></button>`:""}</div>
-    <p class="zag-para">${c ? `Agendar para: <b>${esc(cli ? cli.nome : (c.nome_perfil || fmtTelBR(telDaConversa(c))))}</b>${cli?"":" (não é cliente)"}` : "Clique na vaga para agendar sem sair do WhatsApp."}</p>
+    <p class="zag-para">${c || cli ? `Agendar para: <b>${esc(cli ? cli.nome : (c.nome_perfil || fmtTelBR(telDaConversa(c))))}</b>${cli?"":" (não é cliente)"}` : visao==="whatsapp" ? "Clique na vaga para agendar sem sair do WhatsApp." : "Clique na vaga para agendar."}</p>
     <div class="zag-corpo">${corpo}</div></section>`;
 }
 // "Mais datas": continua do dia seguinte ao último que a busca trouxe
@@ -601,7 +608,7 @@ function agendarPeloZap(data, eventoId){
   const pr = s.profissional||"paulo", dPr = zag.longePor && zag.longePor[pr] && zag.longePor[pr].dias.find(d=>d.data===data);
   if(dPr && agq.cache[pr] && !agq.cache[pr].dias.some(d=>d.data===data))
     agq.cache[pr] = {...agq.cache[pr], dias:[...agq.cache[pr].dias, dPr].sort((a, b)=>a.data<b.data?-1:1)};
-  const c = zagConversa(), cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+  const c = zagConversa(), cli = cliDaAgenda(c);
   abrirFluxoAgenda({data, inicio:s.inicio, prof:s.profissional||"paulo", vaga:{eventoId, tipo:s.tipoFixo===false ? null : s.tipo},
     cli, tel:telDaConversa(c), busca:c && !cli ? (c.nome_perfil||"") : ""});
 }
@@ -1038,7 +1045,7 @@ async function gravarFluxo(){
   }catch(e){
     f.msg = e.message;
     // F309b · horário livre que bate com outro atendimento: o administrador confirma e agenda junto
-    if(e.codigo==="SOBREPOSICAO" && f.livre && !f.sobrepor && confirm(`${e.message} Agendar mesmo assim?`)){ f.sobrepor = true; f.msg = ""; return gravarFluxo(); }
+    if(e.codigo==="SOBREPOSICAO" && f.livre && !f.sobrepor && await confirmar(`${e.message} Agendar mesmo assim?`)){ f.sobrepor = true; f.msg = ""; return gravarFluxo(); }
     if(e.codigo==="SOBREPOSICAO"){ f.sobrepor = false; f.etapa = 5; }
     if(e.codigo==="HORARIO_INDISPONIVEL"){ f.inicio=null; f.eventoId=null; f.livre=false; f.etapa=5; await carregarAgenda(f.prof); }
   }
@@ -1083,7 +1090,10 @@ document.addEventListener("keydown",e=>{
     if(busca && busca.value){ busca.value=""; buscaTxt="";
       document.getElementById("busca-x").style.display="none"; return render(); }
     if(document.activeElement===busca) return busca.blur();
+    if(digitando()) return document.activeElement.blur();   // Esc no campo só tira o foco
     if(clienteAberto) return fecharFicha();
+    // F827 · no computador, Esc com a conversa aberta fecha a conversa (o painel do cliente tem o próprio Esc)
+    if(zapAberta && !_pcli && !modalAberto() && document.getElementById("zap-dir") && !document.getElementById("app").classList.contains("celular")) return voltarListaZap();
   }
 });
 // ══════════════════════════════════════════════════════════════════════════

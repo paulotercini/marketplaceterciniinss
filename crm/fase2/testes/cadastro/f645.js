@@ -54,6 +54,7 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
       if (c && t === "andamentos") corpo = corpo.filter(x => c[1].split(",").includes(x.caso_id));
       return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) });
     });
+    await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F872 · o Planejado com os alertas do CRM vale fora da transição
     const p = await ctx.newPage();
     p.on("pageerror", e => erros.push("pageerror: " + e.message));
     await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
@@ -86,7 +87,7 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   conf("Atribuição em iniciais", (await p.locator('#pcli .pcl-seg [data-pc="para"]').first().textContent()).length === 1 && await p.locator('#pcli .pcl-seg [data-pc="para"]').count() >= 2 && await p.locator("#pcli .pcl-seg .on").count() === 1);
   await p.click('#pcli [data-pc="ant"]'); await p.waitForTimeout(300);
   conf("Anotações anteriores no próprio painel", await p.locator("#pcli").isVisible() && await p.locator("#pcli .pcl-ant").textContent().then(t => t.length > 0 && !t.includes("Carregando")));
-  conf("o Prazo diz só o tipo", (await p.locator("#pcli .pcl-tipo").textContent()) === "Retorno");
+  conf("o Prazo diz só o tipo", (await p.locator("#pcli .pcl-tipo").textContent()) === "Prazo do Microsoft To Do");
   await p.evaluate(() => document.getElementById("pcli").scrollTop = 0);
   await p.screenshot({ path: "f645-painel.png" });
   await p.keyboard.press("Escape"); await p.waitForTimeout(100);

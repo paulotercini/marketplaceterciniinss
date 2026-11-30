@@ -24,7 +24,7 @@ async function cadastrarDoPat(protocolo){
     [cli]=await api(`/rest/v1/clientes`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({nome:n.nome, cpf, dn:n.dn||null, nome_mae:n.nome_mae||null,
         telefone:n.telefone||null, campos})})||[];
-  }catch(e){ return aviso("Não consegui cadastrar: "+String(e.message||e).slice(0,100)); }
+  }catch(e){ return aviso("Não foi possível cadastrar: "+String(e.message||e).slice(0,100)); }
   if(!cli) return aviso("O banco não devolveu a ficha — tente de novo");
   D.clientes.push(cli); D.cliPorId.set(cli.id, cli);
   if(D.casosDoCliente && !D.casosDoCliente.has(cli.id)) D.casosDoCliente.set(cli.id, []);
@@ -176,7 +176,7 @@ function telaImportarPat(){
           const k = D.casoPorId.get(a.caso_id)||{}; const cl = D.cliPorId.get(k.cliente_id)||{};
           return `<tr><td>${esc(cl.nome||"—")}</td>
             <td style="white-space:pre-wrap">${esc(a.texto)}</td></tr>`;}).join("")}
-      </table>`:"<p class='meio-sub'>Nenhum movimento novo — nada a escrever.</p>"}
+      </table>`:"<p class='meio-sub'>Nenhum movimento novo.</p>"}
       <button class="novo-cli" style="width:auto;margin:12px 0 0;padding:10px 20px"
         onclick="aplicarCrps('${planoCrpsAtual.coleta_id}')">Aplicar ${q.movimentos} movimento(s)</button>`; })()}
     ${!planoPjeAtual ? "" : (()=>{ const q = planoPjeAtual.resumo; return `
@@ -212,7 +212,7 @@ function telaImportarPat(){
           const k = D.casoPorId.get(a.caso_id)||{}; const cl = D.cliPorId.get(k.cliente_id)||{};
           return `<tr><td>${esc(cl.nome||"—")}</td>
             <td style="white-space:pre-wrap">${esc(a.texto)}</td></tr>`;}).join("")}
-      </table>`:"<p class='meio-sub'>Nenhum movimento novo — tudo o que o acervo mostra a ficha já sabia.</p>"}
+      </table>`:"<p class='meio-sub'>Nenhum movimento novo.</p>"}
       <button class="novo-cli" style="width:auto;margin:12px 0 0;padding:10px 20px"
         onclick="aplicarPje('${planoPjeAtual.coleta_id}')">Aplicar ${q.movimentos} movimento(s)</button>`; })()}
     ${!planoPjeProcAtual ? "" : (()=>{ const q = planoPjeProcAtual.resumo, p = planoPjeProcAtual; return `
@@ -235,7 +235,7 @@ function telaImportarPat(){
           a.quando?esc(fmt(a.quando.slice(0,10))):"—"}</td>
           <td style="white-space:pre-wrap">${esc(a.texto)}</td></tr>`).join("")}
         ${p.andamentos.length>60?`<tr><td colspan="2" class="meio-sub">…e mais ${p.andamentos.length-60}</td></tr>`:""}
-      </table>`:"<p class='meio-sub'>Nenhum movimento novo — a ficha já tinha essa história toda.</p>"}
+      </table>`:"<p class='meio-sub'>Nenhum movimento novo.</p>"}
       <button class="novo-cli" style="width:auto;margin:12px 0 0;padding:10px 20px"
         onclick="aplicarPjeProc('${p.coleta_id}')">Gravar ${q.movimentos} movimento(s) na história do caso</button>`}`; })()}
     ${!r ? "" : `
@@ -311,7 +311,7 @@ function ligarImportarPat(){
       arquivoPat = normalizarColeta(JSON.parse(await f.text()));
       planoPat = await montarPlanoPat(arquivoPat);
       render();
-    }catch(e){ aviso("Não consegui ler o arquivo: "+e.message); }
+    }catch(e){ aviso("Não foi possível ler o arquivo: "+e.message); }
   };
 }
 async function aplicarPat(){
@@ -600,12 +600,12 @@ async function juntarAoCaso(protocolo){
 function cartaoCliente(cli, casosMostrar){
   const ks = casosMostrar || (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
   const resp = [...new Set(ks.flatMap(k=>D.atrDoCaso.get(k.id)||[]))].map(id=>D.colPorId.get(id)).filter(Boolean);
-  const prazoMin = ks.map(k=>k.prazo).filter(Boolean).sort()[0];
+  const prazoMin = ks.filter(k=>!PZ_SO_TODO || prazoDoTodo(k)).map(k=>k.prazo).filter(Boolean).sort()[0];   // F857 · na transição só o "Concluir em" do To Do
   // o lembrete mais próximo pode vir do prazo do caso ou de uma TAREFA de
   // comentário — e quem tem esse lembrete na mão aparece ao lado da data
   const tAb = ks.flatMap(k=>D.tarefasPorCaso.get(k.id)||[]);
   let dataProx = prazoMin || null, quemProx = [];
-  if(tAb.length){
+  if(tAb.length && !PZ_SO_TODO){   // F857 · na transição a data da linha é só a do To Do (casos.prazo)
     const dmin = tAb.map(t=>t.lembrar_em).sort()[0];
     if(!dataProx || dmin <= dataProx){
       dataProx = dmin;
@@ -656,7 +656,10 @@ function cartaoCliente(cli, casosMostrar){
         ${dica?`title="${esc(dica)}"`:""}>${esc(dataRelativa(dataProx))}</span>`:"",
     evFut?`<span class="dt ev" title="${esc(evFut.tipo)}${evFut.local?" — "+esc(evFut.local):""}">${
       esc(evFut.tipo.split(" ")[0])} ${(d=>d.slice(0,4)===hoje().slice(0,4)?fmt(d).slice(0,5):fmt(d))(dataSP(evFut.data_hora))} ${horaSP(evFut.data_hora)}</span>`:"",
-    orig, exig, dcb,
+    orig,
+    // F857 · movido no CRM e ainda não no To Do: o selo lembra de igualar o To Do à mão até 31/12
+    ks.some(movidoNoCrm)?`<span class="chip" title="Movido no CRM; o To Do ainda está na lista antiga">Movido</span>`:"",
+    exig, dcb,
     // cliente em atendimento (cadastro sem caso): a linha diz o que ele está
     // buscando, senão o cartão apareceria mudo na lista 🙋 Escritório
     (()=>{ if(ks.length) return "";
@@ -682,52 +685,36 @@ function cartaoCliente(cli, casosMostrar){
     // F236 · a linha diz o próximo passo com a data: o item mais cedo da agenda destes casos (prazo,
     // tarefa, prazo do tribunal, recurso, exigência, perícia), e não só o prazo fatal
     const prox = ks.map(k=>agendaPorCaso().get(k.id)).filter(Boolean).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0)[0];
-    if(prox && (!dataProx || prox.data<=dataProx)){ dataProx = prox.data; quemProx = prox.quem||[]; }
+    if(prox && !PZ_SO_TODO && (!dataProx || prox.data<=dataProx)){ dataProx = prox.data; quemProx = prox.quem||[]; }
     const pDia = prox && prox.data===dataProx ? prox : null;
     const kP = (pDia && pDia.k) || kData;
-    const esp = kP ? [kP.especie, String(visao).startsWith("fase:") ? "" : NOME_FASE[kP.fase]].filter(Boolean).join(" · ") : "";
-    const passo = pDia ? (pDia.resumo || (pDia.andId ? resumoAgenda(textoDoAndamento(pDia.andId), pDia.tc && D.colPorId.get(pDia.tc.colaborador_id)) : "")) : "";
-    const resumo = passo || motivo || (kData ? tituloCaso(kData) : "")
-      || (ks.length ? "" : ((cli.campos||{}).especie || "em atendimento"));
-    // F236 · o cliente com outros casos abertos avisa na linha (os títulos no title), e o card de
-    // aposentadoria com o direito já alcançado aparece em qualquer lista
-    const outros = (D.casosDoCliente.get(cli.id)||[]).filter(x=>x.fase!=="encerrado" && !ehPreCaso(x) && !ks.includes(x));
-    const card = cardsApos().find(l=>l.cliente_id===cli.id && cardVivo(l)), dDir = card && dataDireitoDoCard(card);
     // F236 · o prazo do tribunal mais próximo e a fila do TRF3 (com a data da consulta) ficam à vista mesmo
     // quando o próximo passo é outro
-    const pTrib = ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))
+    const pTrib = PZ_SO_TODO ? null : ks.flatMap(k=>(k.prazos_tribunal||[]).map(p=>({d:dataDoPrazo(p), s:ROT_PRAZO[p.sistema]||p.sistema||"tribunal", k})))   // F857 · na transição, sem o aviso do PJe
       .filter(x=>x.d && x.d!==x.k.prazo).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)[0];
     const fila = ks.map(k=>k.fase==="judicial" && k.trf3 && k.trf3.ordem ? k.trf3 : null).filter(Boolean)[0];
     const selos = [
       pDia ? (pDia.fatal ? `<span class="ag-fatal">Prazo fatal</span>` : pDia.selo && !pDia.ev ? `<span class="${pDia.prazo?"ag-prazo":"ag-tipo"}">${esc(pDia.selo)}</span>` : "")
-        : prazoMin && dataProx===prazoMin ? `<span class="ag-fatal">Prazo fatal</span>` : "",
+        : prazoMin && dataProx===prazoMin && !PZ_SO_TODO ? `<span class="ag-fatal">Prazo fatal</span>` : "",
       evFut && !(pDia && pDia.ev && pDia.ev.id===evFut.id) ? `<span class="ag-tipo" title="${esc(evFut.tipo)}${evFut.local?" — "+esc(evFut.local):""}">${esc(evFut.tipo.split(" ")[0])} ${fmtBarra(dataSP(evFut.data_hora)).slice(0,5)} ${horaSP(evFut.data_hora)}</span>` : "",
       pTrib && !(pDia && pDia.prazo && pDia.data===pTrib.d) ? `<span class="ag-prazo" title="prazo do tribunal">Prazo ${esc(pTrib.s)} ${pTrib.d.slice(8,10)}/${pTrib.d.slice(5,7)}</span>` : "",
-      (s=>s ? `<span class="ag-tipo ag-susp" title="${esc(tituloSusp(s))}">⏸ ${esc(rotSusp(s))}</span>` : "")(ks.map(suspensaoDe).find(Boolean)),   // F417
-      kP ? seloParado(kP) : "",   // F441 · caso parado
-      kP && kP.etapa ? seloEtapaLista(kP) : "",   // F236 · a desatualizada avisa; F292 · em todas as listas, como o objetivo da tarefa no To Do
       fila ? `<span class="ag-tipo" title="posição na ordem de julgamento do TRF3, na data da consulta">Fila ${fila.ordem}º${fila.consultado_em?` em ${esc(fmtBarra(fila.consultado_em).slice(0,5))}`:""}</span>` : "",
       exig, dcb,
-      outros.length ? `<span class="ag-tipo" title="${esc(outros.map(x=>`${tituloCaso(x)} · ${NOME_FASE[x.fase]||x.fase}`).join("\n"))}">+${outros.length} caso${outros.length>1?"s":""}</span>` : "",
-      dDir && dDir.data<=hj ? `<span class="ag-prazo" title="card de Aposentadorias futuras com o direito já alcançado e sem caso: passe ao advogado">🙏 direito desde ${esc(fmt(dDir.data).slice(0,5))}</span>` : "",
-      ks.length===1 && ehPreCaso(ks[0]) ? `<span class="ag-tipo pre-caso" title="pré-caso: ainda não virou caso">Pré-caso · ${esc(passoDoPreCaso(ks[0]))}</span>` : "",
-      esp ? `<span class="ag-esp">${esc(esp)}</span>` : "",
+      ks.length===1 && ehPreCaso(ks[0]) ? `<span class="ag-tipo pre-caso" title="pré-caso: ainda não virou caso">Pré-caso · ${esc(passoDoPreCaso(ks[0]))}</span>` : "",   // F867 · o pré-caso segue identificado
+      ks.some(k=>k.acompanhamento==="manual") ? `<span class="ag-tipo lc-manual" title="checagem manual: a equipe abre o portal e confere (lista 🔎 Checagem manual)">Manual</span>` : "",   // F873 · volta à linha enxuta (Paulo, 29.11.2026)
     ].join("");
     const quem = [...quemProx, ...resp.filter(c=>!quemProx.includes(c))].slice(0,2);
     const dTxt = !dataProx ? "" : dataProx===hj ? "hoje" : `${dataProx.slice(8,10)}/${dataProx.slice(5,7)}${dataProx.slice(0,4)!==hj.slice(0,4)?"/"+dataProx.slice(2,4):""}`;
-    return `<div class="cartao ag-linha${ks.some(k=>k.urgente)?" urg":""}" data-cli="${cli.id}" data-casos="${ks.map(k=>k.id).join(",")}"${ks.length===1 && ehPreCaso(ks[0]) ? ` data-pc="${esc((ks[0].precaso||{}).id||ks[0].id)}"` : ""}>
+    return `<div class="cartao ag-linha ag-enxuta${ks.some(k=>k.urgente)?" urg":""}" data-cli="${cli.id}" data-casos="${ks.map(k=>k.id).join(",")}"${ks.length===1 && ehPreCaso(ks[0]) ? ` data-pc="${esc((ks[0].precaso||{}).id||ks[0].id)}"` : ""}>
     <span class="ag-data${!dataProx?"":dataProx<hj?" venc":dataProx===hj?" hoje":""}"${dica?` title="${esc(dica)}"`:""}>${dTxt}</span>
     <div class="ag-txt"><b>${esc(cli.nome)}</b>${seloContato(cli)}${/* teste 11.88, TRI-03: na coluna estreita os selos somem e dois pré-casos
       do mesmo cliente ficavam iguais; a espécie do pré-caso vai junto do nome */ ks.length===1 && ehPreCaso(ks[0])
-      ? `<span class="ag-pc-esp"> · ${esc(ks[0].beneficio || (ks[0].precaso||{}).especie || "benefício a definir")}</span>` : ""}${kP&&kP.especie?`<span class="ag-ben">${esc(kP.especie)}</span>`:""}${resumo?`<span class="ag-res">, ${esc(resumo)}</span>`:""}</div>
-    <span class="ag-c-lista">${esc(kP ? NOME_FASE[kP.fase==="outro" ? faseEfetiva(kP) : kP.fase]||"" : "")}</span>
-    <span class="ag-c-etapa">${kP && kP.etapa ? seloEtapaLista(kP) : ""}</span>
+      ? `<span class="ag-pc-esp"> · ${esc(ks[0].beneficio || (ks[0].precaso||{}).especie || "benefício a definir")}</span>` : ""}${kP&&kP.especie?`<span class="ag-ben">${esc(kP.especie)}</span>`:""}</div>
     <span class="ag-selos">${selos}</span>
     <span class="avatares" data-equipe="${cli.id}" title="atribuições — clique para editar">${quem.map(c=>
       `<span class="avatar mini" style="background:${c.cor}" title="${esc(c.nome)}">${esc(c.inicial)}</span>`).join("")}</span>
     <span class="ag-slot"></span>
     <span class="acoes">${ks[0]?`
-      <button class="acao-card fogo ${ks.some(k=>k.urgente)?"on":""}" title="Urgente" data-fogo="${ks[0].id}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 3.2 4.5 5.4 4.5 10a4.5 4.5 0 0 1-9 0c0-2.3 1.2-3.7 2.2-4.8.4 1.6 1.2 2.6 2.3 2.8-.4-2.6-.6-5.4 0-8Z"/></svg></button>
       <button class="acao-card ${imp?"on":""}" title="Importante" data-estrela="${ks[0].id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg></button>`:estrelaDaLinha(null, null, cli)}</span>
   </div>`;
   }
@@ -875,7 +862,7 @@ function montarExt(el, it){
   const atr = D.atrDoCaso.get(k.id)||[], resp = atr.map(id=>D.colPorId.get(id)).filter(Boolean);
   x.className = "ag-ext"; x._it = it; x._el = el; x._atual = atr[0] || "";
   x.innerHTML = `<div class="ae-topo"><span class="ae-quem"><span class="ae-resp">${resp.length ? "Com "+esc(resp.map(c=>c.nome.split(" ")[0]).join(", ")) : "Sem responsável"}</span>${
-      it.selo==="Retorno" && prazoDoTodo(k) ? `<span class="ae-todo">Prazo do Microsoft To Do · última anotação do caso</span>` : ""}</span>
+      it.selo==="Prazo do Microsoft To Do" && prazoDoTodo(k) ? `<span class="ae-todo">Prazo do Microsoft To Do · última anotação do caso</span>` : ""}</span>
     <span class="ae-cop">${cli && cli.cpf ? `<span class="cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">CPF ${esc(fmtCpf(cli.cpf))}</span>` : ""}
       <button type="button" class="ae-mini" data-ae="senha" title="Copiar a senha do Meu INSS"><span class="ae-rot">Meu </span>INSS <span class="ae-senha">…</span></button>
       <button type="button" class="ae-mini ae-zap" data-ae="zap" title="Abrir a conversa do WhatsApp ao lado">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button></span></div>
@@ -990,7 +977,7 @@ function painelExt(x, qual, txt){
 function repintaExt(k){ _ext = null; montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); }
 async function notaNoCaso(k, texto){
   const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto})});
+    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F862 · vai ao corpo da tarefa do To Do
   if(!and) throw new Error("sem resposta");
   api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -1036,7 +1023,7 @@ async function extConcluir(x){
     t.concluida = true; plim(); repintaExt(k);
     return avisoDesfazer("Concluída", async ()=>{ await muda(false); t.concluida = false; repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
   }
-  if(it.selo==="Retorno" || it.selo==="Volta à fila"){
+  if(it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila"){
     // concluir o retorno tira a data do caso; o despacho marcado "concluido" leva a data apagada ao To Do (ponte_despacho.py)
     const antes = {prazo:k.prazo||null, ronda:k.ronda||{}};
     const muda = {prazo:null, ronda:{...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:null, concluido:true}}};
@@ -1061,7 +1048,7 @@ function itemDoCaso(k){
   if(!k) return null;
   const fatal = !!k.prazo && fatalAbertoDe(k)===k.prazo;
   return {k, cli:D.cliPorId.get(k.cliente_id), data:k.prazo||"", fatal, quem:[],
-    selo: fatal ? "" : k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : "Retorno"};
+    selo: fatal ? "" : k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"};
 }
 // no navegador automatizado as provas antigas esperam a linha do tempo à vista; a nova liga com crm_dash_caso=1
 const dashLigado = () => temaV10() && (!navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_dash_caso")==="1"; }catch(e){ return false; } })());
@@ -1087,11 +1074,6 @@ function dbResponder(k, andId){
 }
 // o ícone do AdvPrev (o mesmo da tela de início), ao lado de docs/crm/index.html (F467, pedido do Paulo de 09.11.2026)
 const DB_LOGO_ADV = `<img src="icone-192.png" alt="">`;
-function dbQuando(iso){
-  if(!iso) return "";
-  const d = dataSP(iso), n = diasEntreIso(d, hoje());
-  return `${fmtBarra(d)} ${horaSP(iso)} · ${n<=0 ? "hoje" : n===1 ? "ontem" : `há ${n} dias`}`;
-}
 // F671 · "Último há 2 dias" no cabeçalho e a data e hora antes de cada anotação (pedido do Paulo de 21.11.2026)
 function dbUltimo(iso){
   if(!iso) return "";
@@ -1204,7 +1186,9 @@ function dbAndamento(k, ands, fase, par){
     const rot = pg.filter(x=>movDeRotina(x) && dataDoDb(x)>=desde).length;
     it = {cls:"jud", nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
-      href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html, bts:f=>dbBotoes(k, "cnj", dig, sis, f)};
+      href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
+      // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
+      bts:f=>dbBotoes(k, "cnj", dig, sis, (href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
@@ -1229,9 +1213,9 @@ function abrirPainelCli(el){
   if(clienteAberto) fecharFicha(false);
   fecharExt(); _ext = null; clearTimeout(el._ult); esconderUltAnot();
   _pcli = {el, cliId:el.dataset.cli, casos:el.dataset.casos||"", sel:el.dataset.sel||""};
-  pcliMontar();
+  pcliMontar(); setTimeout(armarVoltar, 0);   // F828 · o voltar fecha o painel
 }
-function fecharPainelCli(){ _pcli = null; document.body.classList.remove("pcli-aberto"); document.getElementById("pcli")?.remove(); document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); }
+function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0); _pcli = null; document.body.classList.remove("pcli-aberto"); document.getElementById("pcli")?.remove(); document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); }
 async function pcliMontar(){
   if(!_pcli) return;
   // a linha pode ter sido redesenhada depois de uma ação: procura a mesma de novo
@@ -1249,11 +1233,11 @@ async function pcliMontar(){
   const venc = it && it.data && it.data < hoje(), mov = it && reagendavel(it);
   const lista = k ? (listaDe(k)!=="—" ? listaDe(k).replace(/^\S+\s/,"") : NOME_FASE[k.fase]||"") : "";
   const dado = (rot, val, extra="") => `<div class="pcl-d"><span class="pcl-r">${rot}</span><span class="pcl-v">${val}</span>${extra}</div>`;
-  const tipo = !it ? "" : it.fatal ? "Prazo fatal" : it.selo==="Volta à fila" ? "Retorno" : it.selo || "Retorno";
+  const tipo = !it ? "" : it.fatal ? "Prazo fatal" : it.selo==="Volta à fila" ? "Prazo do Microsoft To Do" : it.selo || "Prazo do Microsoft To Do";
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}<button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -1263,6 +1247,7 @@ async function pcliMontar(){
     ${it ? `<section class="pcl-cx"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
+    ${k && datasTodoHtml(k) ? `<section class="pcl-cx pcl-todo"><h3>Microsoft To Do</h3>${datasTodoHtml(k)}</section>` : ""}
     ${k ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===atr[0] ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
     <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
@@ -1299,6 +1284,7 @@ async function pcliAcao(p, b, cli){
     if(!box.isConnected) return;
     box.classList.add("pcl-tl"); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
     return; }
+  if(a==="pasta") return celular() ? abrirDrive(cli.id) : abrirExplorer(cli.id);   // F880 · no celular não há Explorer: a pasta abre no Google Drive
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   if(a==="senha"){ const cr = await senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha"); if(!cr) return aviso("Sem senha do Meu INSS na ficha");
     if(s.dataset.vis){ return copiar(cr.valor, "Senha copiada 📋"); } s.textContent = cr.valor; s.dataset.vis = 1; b.title = "Copiar a senha"; return; }
@@ -1316,4 +1302,4 @@ async function pcliAcao(p, b, cli){
   }
 }
 async function pcliReagendar(p, d){ await extReagendar(p, d); pcliMontar(); }
-document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !document.querySelector("#modal[style*='block']")) fecharPainelCli(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !modalAberto()) fecharPainelCli(); });

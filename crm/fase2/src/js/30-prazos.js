@@ -90,7 +90,7 @@ async function reagir(andId, casoId){
         responde_a:andId, origem:"app", publico:false})})||[];
     if(r){ r.andamentos_lidos=[{colaborador_id:eu.id}]; (D._andsFicha=D._andsFicha||[]).unshift(r); }
     repintarFicha();
-  }catch(e){ aviso("Não consegui registrar o 👍: "+String(e.message||e).slice(0,80)); }
+  }catch(e){ aviso("Não foi possível registrar o 👍: "+String(e.message||e).slice(0,80)); }
 }
 // ══════════════════════════════════════════════════════════════════════════
 // ⭐/⚡ SINAIS POR ANOTAÇÃO
@@ -139,7 +139,7 @@ async function alternarSinal(andId, campo){
     // no app, está no banco, e dizer isso poupa a caçada
     return aviso(/42703|importante|urgente/.test(e.message)
       ? "O banco ainda não tem as colunas dos sinais — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
-      : "Não consegui gravar o sinal. Tente de novo.");
+      : "Não foi possível gravar o sinal. Tente de novo.");
   }
   // a lista ⭐ Importante lê D.sinalizados: mantém em dia sem recarregar tudo
   D.sinalizados = (D.sinalizados||[]).filter(x=>x.id!==andId);
@@ -182,7 +182,7 @@ async function alternarSinalCnj(casoId, chave, campo, txt, q){
     k.sinais_cnj = antes;
     return aviso(/42703|sinais_cnj/.test(e.message)
       ? "O banco ainda não tem a coluna sinais_cnj — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
-      : "Não consegui gravar o sinal. Tente de novo.");
+      : "Não foi possível gravar o sinal. Tente de novo.");
   }
   repintarTudo();
 }
@@ -226,7 +226,7 @@ function comentario(a, resposta, reacoes, raiz){
       <button class="apaga" title="👍 ciente — um toque, sem texto" onclick="reagir('${a.id}','${a.caso_id}')">👍</button>
       <button class="apaga resp-liga" title="responder a este comentário — a resposta fica grudada nele na linha do tempo"
         onclick="armarResposta('${a.id}')">↩</button>
-      ${(a.autor_id===eu.id&&a.origem==="app"||a.origem==="zap_resumo")?`<button class="apaga" title="apagar este meu comentário" onclick="apagarAndamento('${a.id}',${a.todo_sync?1:0})">✕</button>`:""}
+      ${(a.autor_id===eu.id&&(a.origem==="app"||a.origem==="zap_resumo"))?`<button class="apaga" title="apagar este meu comentário" onclick="apagarAndamento('${a.id}',${a.todo_sync?1:0})">✕</button>`:""}
     </span>`;
 }
 // ══════════════════════════════════════════════════════════════════════════
@@ -322,7 +322,7 @@ async function responderInline(andId){
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:a.caso_id, autor_id:eu.id, texto:corpo, responde_a:andId})});
-  }catch(e){ return aviso("Não consegui registrar a resposta: "+String(e.message||e).slice(0,120)); }
+  }catch(e){ return aviso("Não foi possível registrar a resposta: "+String(e.message||e).slice(0,120)); }
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -476,15 +476,20 @@ async function desfazerCumprimento(respId){
   const og = (D._andsFicha||[]).find(x=>x.id===r.responde_a), k = D.casoPorId.get(r.caso_id);
   if(!await confirmar("Desfazer o registro deste prazo? O prazo volta ao caso e a tarefa concluída junto reabre.")) return;
   try{ await apagarComprovantes(r.id); await api(`/rest/v1/andamentos?id=eq.${r.id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); }
-  catch(e){ return aviso("Não consegui desfazer"); }
+  catch(e){ return aviso("Não foi possível desfazer"); }
   D._andsFicha = (D._andsFicha||[]).filter(a=>a.id!==r.id);
   const m = og && /\[PRAZO (\d{2}\.\d{2}\.\d{4})\]/.exec(og.texto||""), data = m && isoDoCarimbo(m[1]);
-  if(k && data && !k.prazo && k.fase!=="encerrado"){ await patchCaso(k.id, {prazo: data}).catch(()=>{}); k.prazo = data; }
+  let falha = "";
+  if(k && data && !k.prazo && k.fase!=="encerrado"){
+    try{ await patchCaso(k.id, {prazo: data}); k.prazo = data; }
+    catch(e){ falha = "Não foi possível gravar o prazo de volta no caso: "+msgErro(e); } }
   const junto = og ? tarefasDe(og).filter(t=>t.concluida_em && Math.abs(new Date(t.concluida_em) - new Date(r.criado_em)) < 120000) : [];
-  for(const t of junto){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({concluida_em: null})}).catch(()=>{}); t.concluida_em = null; }
-  if(k && junto.length) D.tarefasPorCaso.set(k.id, [...(D.tarefasPorCaso.get(k.id)||[]), ...junto.filter(t=>!(D.tarefasPorCaso.get(k.id)||[]).includes(t))]);
-  aviso("Registro desfeito: o prazo voltou ao caso", false);
+  for(const t of junto){
+    try{ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({concluida_em: null})}); t.concluida_em = null; }
+    catch(e){ falha = falha || "Não foi possível reabrir a tarefa concluída junto: "+msgErro(e); } }
+  if(k && junto.length) D.tarefasPorCaso.set(k.id, [...(D.tarefasPorCaso.get(k.id)||[]), ...junto.filter(t=>!t.concluida_em && !(D.tarefasPorCaso.get(k.id)||[]).includes(t))]);
+  aviso(falha ? "Registro desfeito. "+falha : "Registro desfeito: o prazo voltou ao caso", !!falha);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
 // a resposta do registro: o selo no lugar do colchete e o comprovante preso a ela
@@ -520,9 +525,9 @@ function comentarioV12(a, resposta, reacoes, raiz, co, cor){
   const minha = abertas.find(t=>t.colaborador_id===eu.id), alvo = minha || abertas[0];
   // F182 · ciente, apagar, ⭐ e ⚡ saem da coluna da direita (que espremia o
   // texto) e entram no fim da barra; os vistos de leitura vão para o cabeçalho
-  const apagar = (a.autor_id===eu.id&&a.origem==="app"||a.origem==="zap_resumo")
+  const apagar = (a.autor_id===eu.id&&(a.origem==="app"||a.origem==="zap_resumo"))
     ? `<button class="tl-bt tl-bt-ic tl-apaga" title="apagar este meu comentário" aria-label="apagar" onclick="apagarAndamento('${a.id}',${a.todo_sync?1:0})">✕</button>` : "";
-  const editarResp = (a.autor_id===eu.id&&a.origem==="app"||a.origem==="zap_resumo")&&!rp ? `<button class="tl-bt tl-bt-ic tl-edita" title="editar esta minha resposta; a versão anterior fica no histórico" aria-label="editar" onclick="editarAndamento('${a.id}')">✎</button>` : "";   // F622
+  const editarResp = (a.autor_id===eu.id&&(a.origem==="app"||a.origem==="zap_resumo"))&&!rp ? `<button class="tl-bt tl-bt-ic tl-edita" title="editar esta minha resposta; a versão anterior fica no histórico" aria-label="editar" onclick="editarAndamento('${a.id}')">✎</button>` : "";   // F622
   const barra = raiz ? `<span class="tl-barra">
       <button class="tl-bt tl-bt-nota resp-liga" onclick="abrirRespInline('${a.id}')" title="responder a este comentário — a resposta fica grudada nele">Responder</button>
       ${pzE && (pzE.est==="vivo" || pzE.est==="vencido") ? ""
@@ -538,8 +543,8 @@ function comentarioV12(a, resposta, reacoes, raiz, co, cor){
           `<button class="tl-mais-it" role="menuitem" onclick="copiar(${esc(JSON.stringify(corpo))},'Texto copiado')" title="Copiar o texto">Copiar<span class="sr-only"> o texto</span></button>`,
           itemLevarAndamento(a),
           pzE && pzE.resp ? `<button class="tl-mais-it" role="menuitem" onclick="desfazerCumprimento('${pzE.resp.id}')" title="Desfazer o registro do prazo">Desfazer<span class="sr-only"> o registro do prazo</span></button>` : "",
-          (a.autor_id===eu.id&&a.origem==="app"||a.origem==="zap_resumo")&&!rp ? `<button class="tl-mais-it" role="menuitem" onclick="editarAndamento('${a.id}')" title="Editar este comentário; a versão anterior fica no histórico">Editar<span class="sr-only"> este comentário</span></button>` : "",
-          (a.autor_id===eu.id&&a.origem==="app"||a.origem==="zap_resumo") ? `<button class="tl-mais-it perigo" role="menuitem" onclick="apagarAndamento('${a.id}',${a.todo_sync?1:0})" title="Apagar este comentário">Apagar<span class="sr-only"> este comentário</span></button>` : "",
+          (a.autor_id===eu.id&&(a.origem==="app"||a.origem==="zap_resumo"))&&!rp ? `<button class="tl-mais-it" role="menuitem" onclick="editarAndamento('${a.id}')" title="Editar este comentário; a versão anterior fica no histórico">Editar<span class="sr-only"> este comentário</span></button>` : "",
+          (a.autor_id===eu.id&&(a.origem==="app"||a.origem==="zap_resumo")) ? `<button class="tl-mais-it perigo" role="menuitem" onclick="apagarAndamento('${a.id}',${a.todo_sync?1:0})" title="Apagar este comentário">Apagar<span class="sr-only"> este comentário</span></button>` : "",
         ])}</span>
     </span>` : "";
   return `<span class="quando" title="${esc(co?co.nome:"—")}"><span class="avatar mini" style="background:${cor}">${esc(co?co.inicial:"·")}</span><span class="q-dt">${fmtTS(a.criado_em)}</span></span>
@@ -661,14 +666,13 @@ function linhaDoTempo(ands){
   // a linha do tempo vem do mais novo para o mais velho: os dias separam a
   // leitura, e a fronteira do "não lido" mostra até onde você precisa descer
   let corpo="", diaAtual=null, fronteira=false, passouNova=false, cortou=false;
-  // F241 · à vista os dias mais recentes, com ao menos TL_VISIVEIS anotações e todas as não lidas; os mais antigos num botão
-  const limite = Math.max(TL_VISIVEIS, ultimaNova + 1), aberto = !casoId || _tlAntigos.has(casoId);
+  // F241 · à vista as TL_VISIVEIS anotações mais recentes; as anteriores num botão (26.11: só as 3 últimas, pedido do Paulo)
+  const limite = TL_VISIVEIS, aberto = !casoId || _tlAntigos.has(casoId);
   for(const [i, a] of raiz.entries()){
     const d=dataSP(a.criado_em);
-    if(!aberto && !cortou && i>=limite && d!==diaAtual && raiz.length - i > 1){
+    if(!aberto && !cortou && i>=limite){
       if(diaAtual!==null){ corpo+=fecharDia(); diaAtual=null; }
-      const n = raiz.length - i;
-      corpo+=`</ul><button type="button" class="tl-bt tl-antigos-bt" onclick="tlVerAntigos(this,'${casoId}')">Ver ${n===1?"a anotação mais antiga":`as ${n} anotações mais antigas`}</button><ul class="timeline tl-antigos" hidden>`;
+      corpo+=`</ul><button type="button" class="tl-bt tl-antigos-bt" onclick="tlVerAntigos(this,'${casoId}')">Ver anotações anteriores</button><ul class="timeline tl-antigos" hidden>`;
       cortou=true;
     }
     // F236 · a linha vai depois da ÚLTIMA nova: abaixo dela não sobra nada por ler
@@ -693,7 +697,7 @@ function linhaDoTempo(ands){
   return banner + fixHtml + `<ul class="timeline">${corpo || fixHtml ? corpo
     : "<p class='meio-sub'>Sem andamentos ainda — escreva o primeiro no campo acima.</p>"}</ul>`;
 }
-const TL_VISIVEIS = 5, _tlAntigos = new Set();   // F241 · os casos em que se abriu a linha do tempo inteira, na sessão
+const TL_VISIVEIS = 3, _tlAntigos = new Set();   // F241 · os casos em que se abriu a linha do tempo inteira, na sessão
 function tlVerAntigos(bt, casoId){
   _tlAntigos.add(casoId);
   const ul = bt.nextElementSibling; if(ul) ul.hidden = false;
@@ -1074,7 +1078,12 @@ function lerProcesso(casoId, aba, i, caminho){
 function baixarProcesso(casoId, aba, i){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const x = processosDaFase(k, aba)[i]; if(!x) return;
-  baixarDocsZip(casoId, false, docsLegiveis(k, x));
+  // F848 · no Judicial, a tela de Expedientes do PJe entra no .zip como HTML (pedido do Paulo, 28.11.2026)
+  const vs = aba==="cnj" ? expedientesDe(k, x.d) : [];
+  const exp = vs.length ? [["Expedientes.html", `<!doctype html><meta charset="utf-8"><title>Expedientes · ${esc(x.id)}</title>
+<style>body{font:14px sans-serif;margin:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}.meio-sub{color:#666}</style>
+<h1>Expedientes · ${esc(x.id)}</h1>${vs.map(v=>`${vs.length>1?`<h2>${esc(v.grau||"")}</h2>`:""}${tabelaExpedientes(v, null, x.d)}`).join("")}`]] : [];
+  baixarDocsZip(casoId, false, docsLegiveis(k, x), exp);
 }
 function telaDoProcesso(casoId, aba, i){
   const k = D.casoPorId.get(casoId); if(!k) return;

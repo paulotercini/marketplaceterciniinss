@@ -130,10 +130,11 @@ function feitosHoje(quem){
   for(const ts of D.tarefasPorCaso.values()) ts.forEach(t=>{ if(t.colaborador_id===quem && t.concluida_em && dataSP(t.concluida_em)===hj) ids.add(t.id); });
   return ids.size + ativos().filter(k=>{ const d = (k.ronda||{}).despacho; return d && d.por===quem && d.em && dataSP(d.em)===hj; }).length;
 }
+// F839 · a conta entra na frase do alto (um resumo só): "N para hoje" já está na frase, aqui ficam concluídos, tempo e barra
 function contaDoDia(its, ats, quem){
   const feitos = feitosHoje(quem), n = its.length + ats.length; if(!n && !feitos) return "";
   const tab = durTabela(), min = [...its, ...ats].reduce((s, i)=>s + minutosDe(i, tab), 0), pct = Math.round(100*feitos/(feitos+n));
-  return `<div class="md-conta" role="group" aria-label="Conta do dia"><span><b>${n}</b> ${n===1?"item":"itens"} hoje</span><span><b>${feitos}</b> ${feitos===1?"concluído":"concluídos"}</span>`
+  return `<div class="md-conta" role="group" aria-label="Conta do dia"><span><b>${feitos}</b> ${feitos===1?"concluído":"concluídos"}</span>`
     + (min ? `<span title="estimativa pela natureza de cada item; a tabela fica nas Configurações">cerca de <b>${fmtMin(min)}</b></span>` : "")
     + `<span class="md-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${pct}% do dia concluído"><i style="width:${pct}%"></i></span></div>`;
 }
@@ -183,7 +184,7 @@ function avisoDas8(agora = agoraSP()){
   const hj = hoje();
   if(!ehDiaUtil(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj).length;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false);
@@ -223,7 +224,7 @@ function barraPlanejado(){
 // a natureza de cada item da Lista, para os filtros do alto
 const PLAN_NAT = [["prazos","Prazos","prazos fatais, recursos, exigências e prazos dos tribunais"],["pericias","Perícias","perícias, audiências e julgamentos"],
   ["tarefas","Tarefas","tarefas das anotações e tarefas soltas"],["fila","Retornos","casos que voltam à fila (Concluir por hoje)"],["lembretes","Lembretes","lembretes, cards, honorários e o resto"]];
-const natPlan = i => i.ev||i.evPassado||i.avisar||i.novEv||i.selo==="Pauta" ? "pericias" : i.selo==="Volta à fila"||i.selo==="Retorno" ? "fila"
+const natPlan = i => i.ev||i.evPassado||i.avisar||i.novEv||i.selo==="Pauta" ? "pericias" : i.selo==="Volta à fila"||i.selo==="Prazo do Microsoft To Do" ? "fila"
   : i.fatal||i.prazo ? "prazos" : i.tc||i.t||i.rotina ? "tarefas" : "lembretes";
 let filtroPlanNat = "";
 function alternarFabs(){ const a=document.getElementById("app"), on=a.classList.toggle("fabs-on"), b=document.getElementById("fab-juntos"); if(b){ b.textContent=on?"✕":"⋯"; b.setAttribute("aria-expanded", on); } if(!on && visao==="whatsapp" && zagAberta()) zagAlternar(); }
@@ -277,7 +278,7 @@ function ligarArrastoFabs(){
   fabArrumar();
 }
 ligarArrastoFabs();
-function irPara(v){ visao=v; _sel.clear(); zag.fora=false; limparBusca(); fecharFicha(false); montarSidebar(); render(); pintarAgendaZap(); if(document.getElementById("app")?.classList.contains("fabs-on")) alternarFabs(); }
+function irPara(v){ visao=v; _sel.clear(); zag.fora=false; limparBusca(); fecharFicha(false); fecharPainelCli(); montarSidebar(); render(); pintarAgendaZap(); if(document.getElementById("app")?.classList.contains("fabs-on")) alternarFabs(); }
 
 // ── 🗓️ Planejado (a agenda: filtros por período e por colaborador) ────────
 let filtroPlan="todas", filtroPlanColab=null;   // Planejado abre mostrando tudo, em seções
@@ -301,6 +302,7 @@ function renderPlanejado(){
   // a "data" de um caso no Planejado é a mais próxima entre o prazo do caso
   // e as tarefas de comentário — e o filtro por pessoa olha a tarefa DELA
   const dataDe = k => {
+    if(PZ_SO_TODO) return prazoDoTodo(k) && (!filtroPlanColab || (D.atrDoCaso.get(k.id)||[]).includes(filtroPlanColab)) ? k.prazo : null;   // F870 · na transição, o Planejado é o "Concluir em" do To Do
     const ts=(D.tarefasPorCaso.get(k.id)||[])
       .filter(t=>!filtroPlanColab || t.colaborador_id===filtroPlanColab);
     const dmin = ts.map(t=>t.lembrar_em).sort()[0];
@@ -625,7 +627,7 @@ async function usarQualificacao(cliId){
   for(const k of ["cpf","estado_civil","profissao","rg","rg_orgao"]) if(n[k]) corpo[k] = n[k];
   if(n.dn) corpo.dn = n.dn.replace(/\D/g, "");   // a ficha guarda DDMMAAAA
   try{ if(Object.keys(corpo).length){ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); Object.assign(c, corpo); } }
-  catch(e){ return aviso(/duplicate|unique/i.test(String(e.message||e)) ? "Esse CPF já está em outro cadastro" : "Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso(/duplicate|unique/i.test(String(e.message||e)) ? "Esse CPF já está em outro cadastro" : "Não foi possível guardar — tente de novo"); }
   if(n.logradouro && !await gravarEnderecoCli(cliId, {logradouro:n.logradouro, numero:n.numero, complemento:"", bairro:n.bairro, cidade:n.cidade, uf:n.uf, cep:n.cep}))
     return aviso("Os dados pessoais foram guardados, mas o endereço não — tente de novo");
   reindexarCliente(c); aviso("Cadastro completado pela petição inicial ✔"); montarSidebar(); abrirFicha(cliId);
@@ -646,7 +648,7 @@ async function usarCivilDoDossie(cliId){
   const corpo = {}; if(!v.sexo && r.sexo) corpo.sexo = r.sexo; if(!v.estado_civil && r.civil) corpo.estado_civil = r.civil; if(!v.profissao && r.profissao) corpo.profissao = r.profissao;
   if(!Object.keys(corpo).length) return;
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); }
-  catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   Object.assign(c, corpo); aviso("Cadastro completado pelo dossiê ✔"); repintarFicha();
 }
 // rua em caixa alta vira "Rua Sete de Setembro", e o número que veio colado na
@@ -885,7 +887,7 @@ async function nclEtapa1(seguir=true){
   if(pre && await confirmar(`Já existe o pré-cadastro de ${pre.nome}${pre.telefone?`, telefone ${pre.telefone}`:""}, criado sem CPF (agenda ou anotação rápida).\n\nCompletar essa ficha com o CPF ${fmtCpf(cpf)}, em vez de criar outra?`)){
     const corpo = {cpf, ...(!pre.telefone && soDig(tel).length>2 ? {telefone:tel} : {})};
     try{ await api(`/rest/v1/clientes?id=eq.${pre.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); }
-    catch(e){ return aviso("Não consegui completar o pré-cadastro — tente de novo"); }
+    catch(e){ return aviso("Não foi possível completar o pré-cadastro — tente de novo"); }
     Object.assign(pre, corpo); reindexarCliente(pre);
     const senhaP=document.getElementById("ncl-senha").value.trim();
     if(senhaP) await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -940,7 +942,7 @@ async function criarCliente(){
   if(nome) corpo.nome=nome;
   if(dnIsoV) corpo.dn=fmt(dnIsoV).replace(/\./g,"");
   try{ await api(`/rest/v1/clientes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(corpo)}); Object.assign(cli, corpo); }
-  catch(e){ return aviso("Não consegui gravar a etapa 2 — tente de novo"); }
+  catch(e){ return aviso("Não foi possível gravar a etapa 2 — tente de novo"); }
   // benefício conhecido vira PRÉ-CASO (F226: linha de casos na fase Escritório)
   if(especie) await gravarPrecasos(id, [...precasosDe(cli), {id:"pc_"+Date.now().toString(36), especie,
     natureza:"", marc:{}, honorarios:"", quem:eu.id, em:hoje()}]);

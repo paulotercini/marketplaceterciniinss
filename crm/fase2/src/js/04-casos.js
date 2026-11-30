@@ -151,7 +151,7 @@ function dbBotoes(k, aba, dig, sis, fim=""){
   const det = aba==="cnj" ? b(`dbPainel('${k.id}','det')`, "Detalhes", "Ver os dados do cabeçalho do processo", "", ab==="det")
     : b(`irSubAba('${aba}')`, "Detalhes", `Abrir a aba ${ROT_FASE[aba]||"do processo"}`);
   const pn = ab==="exp" && exp ? dbExpedientes(k, x) : ab==="det" ? dbDetalhes(k, x) : "";
-  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${k.id}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", "Baixar os documentos do processo (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
+  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${k.id}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
 }
 function dbExpedientes(k, x){
   const vs = expedientesDe(k, x.d);
@@ -187,7 +187,7 @@ function dashboardPe(k, ands){
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands)}${composerCaso(k)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands)}${composerCaso(k)}${quadroTarefas(k)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
 // F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
 // e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.
@@ -227,6 +227,7 @@ function ligarCartoes(){
       if(e.target.dataset.estrela!==undefined) return;
       if(e.shiftKey || (_sel.size && el._toque)){ e.preventDefault(); return alternarSel(el); }   // F443 · seleção múltipla
       clearTimeout(el._ult); esconderUltAnot();
+      if((e.ctrlKey || e.metaKey) && voltarLigado()) return void window.open(linkFicha(el.dataset.cli), "_blank");   // F828 · a ficha em outra aba
       if(!e.ctrlKey && !e.metaKey && pcliLigado()) return abrirPainelCli(el);   // F647 · o clique na linha de qualquer lista abre o painel lateral (a extensão F455 saiu)
       if(el.dataset.casos && extLigada() && !e.ctrlKey && !e.metaKey) return alternarExt(el);   // F455 · a linha se estende
       abrirDaLinha(el);
@@ -368,7 +369,7 @@ function renderBase(){
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante);
     subt="As anotações marcadas ⭐/⚡, os processos importantes e, no topo, o que os portais trouxeram e ninguém leu ainda."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
-    titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f); casosSel=casosDaFase(f);
+    titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
     // sem data no fim — é o controle apertado que a lista existe para dar
     if(f==="prazo") casosSel.sort((a,b)=>String(a.prazo||"9999").localeCompare(String(b.prazo||"9999"))); }
@@ -384,12 +385,20 @@ function renderBase(){
   // e segue a regra única de "de quem é" (ehDoColab), com a conta do que ficou de fora
   const nTodos = casosSel.length;
   if(filtroColab) casosSel = casosSel.filter(k=>ehDoColab(k, filtroColab));
+  // F876 · filtro composto: espécies em pastilhas, várias ao mesmo tempo, somadas ao filtro por pessoa, com a conta ao vivo
+  const espDe = k => k.especie || "Sem espécie", espConta = new Map();
+  casosSel.forEach(k=>espConta.set(espDe(k), (espConta.get(espDe(k))||0)+1));
+  [...filtroEsp].forEach(e=>{ if(!espConta.has(e)) filtroEsp.delete(e); });
+  if(filtroEsp.size) casosSel = casosSel.filter(k=>filtroEsp.has(espDe(k)));
+  const chipsEsp = espConta.size < 2 ? "" : `<div class="filtros filtro-esp" role="group" aria-label="Filtrar por espécie">`
+    + [...espConta].sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<button class="fchip ${filtroEsp.has(e)?"on":""}" data-fesp="${esc(e)}" aria-pressed="${filtroEsp.has(e)}">${esc(e)} <span class="fchip-n">${n}</span></button>`).join("")
+    + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
   const chipsCol = `<div class="filtros">`+[`<button class="fchip ${filtroColab===null?"on":""}" data-fcol="">Todos</button>`]
     .concat(equipeAtiva().map(x=>
       `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
       `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
-    +(filtroColab && visao!=="minhas" ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>`;
+    +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
+    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>` + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -432,7 +441,7 @@ function renderBase(){
           return gs.map(([c,ks])=>cartaoCliente(c,ks)).join(""); })((gs=>{ if(visao==="fase:prazo" && opcLista("ordem")==="prazo") gs.sort((x,y)=>{
             const m=ks=>ks.map(k=>k.prazo).filter(Boolean).sort()[0]||"9999";
             return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel)))
-      || (emAtend.length?"":"<p class='meio-sub'>Nenhum cliente aqui.</p>"));
+      || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo":"", "document.getElementById('btn-novo-cli').click()")));
     if(visao==="importante"){
       const v = document.getElementById("ver-novidades");
       if(v) v.onclick = () => { visao="novidades"; render(); };
@@ -441,6 +450,7 @@ function renderBase(){
     }
   }
   document.querySelectorAll("[data-fcol]").forEach(b=>b.onclick=()=>{ filtroColab=b.dataset.fcol||null; render(); });
+  document.querySelectorAll("[data-fesp]").forEach(b=>b.onclick=()=>{ const e=b.dataset.fesp; if(!e) filtroEsp.clear(); else filtroEsp.has(e)?filtroEsp.delete(e):filtroEsp.add(e); render(); });
   const cm = document.getElementById("chip-matriz"); if(cm) cm.onclick = () => { matrizImp = !matrizImp; render(); };
   ligarCartoes();
   // F236 · a linha diz o próximo passo: o texto da tarefa vem do banco na primeira vez
@@ -510,7 +520,7 @@ function renderMeuDia(){
   const nHoje = hojeK.length + tHoje.length + apos.hoje.length + lemb.hoje.length;
   document.getElementById("conteudo-meio").innerHTML =
     `<div class="filtros">${chips.join("")}</div>`
-    + avisoCRPS()
+    + avisoCRPS() + blocoDecadenciaDia(filtroColab)
     + `<h3 class="secao">☀️ Adicionados ao dia (${casosDia.length})</h3>`
     + (grupoClientes(casosDia).map(([c,ks])=>cartaoCliente(c,ks)).join("") || `<p class='meio-sub'>Nada adicionado — ${celular()?"toque e segure":"clique com o botão direito"} num cliente e escolha ☀️ Adicionar ao Meu Dia.</p>`)
     + secaoDiasAnteriores(filtroColab)
@@ -791,7 +801,7 @@ async function conferirPje(coletaId){
   }catch(e){
     // sem plano desta coleta, o aplicar não roda com o plano velho; a falha entra na conta da rodada
     if(planoPjeAtual && planoPjeAtual.coleta_id===coletaId) planoPjeAtual = null;
-    falhasDaColeta++; aviso("Não consegui ler a coleta: "+e.message); }
+    falhasDaColeta++; aviso("Não foi possível ler a coleta: "+e.message); }
 }
 // F288 · PROCESSO SEM CASO HÁ MAIS DE 7 DIAS. A extensão do e-SAJ (1.24) só
 // baixa peças de processo com caso aberto, e o processo novo que a consulta
@@ -1067,7 +1077,7 @@ function escolherCasoPje(numero){
   if(!p) return;
   caixa(`<h3 style="margin:0 0 2px">⚖️ ${esc(p.numero)}</h3>
     <p class="meio-sub" style="margin:0 0 8px">${esc((p.partes||"").slice(0,90))}</p>
-    <input id="esc-pje-busca" placeholder="nome do cliente no CRM…" autocomplete="off"
+    <input id="esc-pje-busca" placeholder="Nome do cliente" aria-label="Nome do cliente no CRM" autocomplete="off"
       style="width:100%;padding:7px 10px;border:1px solid var(--borda);border-radius:8px;font-size:14px"
       oninput="filtrarEscolhaPje('${p.numero}')">
     <div id="esc-pje-lista" style="max-height:52vh;max-height:52dvh;overflow:auto;margin-top:8px"></div>`);

@@ -26,6 +26,7 @@ FIX.andamentos = [1, 2, 3].map(i => ({ id: `a3000000-0000-0000-0000-00000000000$
 FIX.andamentos.push({ id: "a3000000-0000-0000-0000-000000000009", caso_id: CASO1, autor_id: null, origem: "pje",
   texto: "e-SAJ TJSP (1º grau): Certidão de Publicação Expedida — processo fictício", criado_em: dia(-2) + "T12:00:00Z" });
 
+FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo = k.prazo; });   // F872 · o prazo da fixtura é o "Concluir em" do To Do
 (async () => {
   const s = http.createServer((q, r) => {
     const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
@@ -66,7 +67,7 @@ FIX.andamentos.push({ id: "a3000000-0000-0000-0000-000000000009", caso_id: CASO1
     const l0 = cs[0];
     return { n: cs.length, colados: cs.every(c => c.closest(".pl-grupo") && getComputedStyle(c).borderRadius === "0px"),
       dataPrimeiro: !!(l0 && l0.querySelector(".ag-data") && l0.querySelector(".ag-txt").getBoundingClientRect().left < l0.querySelector(".ag-data").getBoundingClientRect().left && l0.lastElementChild.classList.contains("acoes")),
-      espMono: !!(document.querySelector(".ag-esp") && /Plex Sans/i.test(getComputedStyle(document.querySelector(".ag-esp")).fontFamily)),
+      espMono: !!(document.querySelector(".ag-esp") && /^"?Inter/i.test(getComputedStyle(document.querySelector(".ag-esp")).fontFamily)),
       segLinha: !!(seg && new Set([...seg.children].map(b => Math.round(b.getBoundingClientRect().top))).size === 1),
       sub: document.getElementById("sub-lista").textContent };
   });
@@ -92,7 +93,7 @@ FIX.andamentos.push({ id: "a3000000-0000-0000-0000-000000000009", caso_id: CASO1
   conf("F144 · o menu da conta tem Sincronizar e Configurações", /Sincronizar/.test(lat.menu) && /Configurações/.test(lat.menu) && /Sair/.test(lat.menu));
   // F236 · as Novidades saem do "Mais" e entram na faixa do dia do administrador (é por elas que os prazos e as perícias chegam)
   conf("F144/F151/F236 · HOJE tem Meu Dia, Menções, Novidades, Planejado, Agenda de quarta e Atribuídas", lat.hoje === "meudia,mencoes,novidades,planejado,agendaq,minhas");
-  conf("F144 · seis listas do escritório; o resto vai para Mais visões", lat.nListas === 6 && lat.prazoFora && lat.mais);
+  conf("F144/F868 · sete listas do escritório, com Tarefas com Prazo; o resto vai para Mais visões", lat.nListas === 7 && !lat.prazoFora && lat.mais);
 
   const sis = await p.evaluate(() => [
     sistemaDoAndamentoPje({texto:"PJe (1º grau): Certidão de Publicação Expedida — Cumprimento de Sentença 0000019-61.2026.8.26.0368"}),
@@ -147,7 +148,7 @@ FIX.andamentos.push({ id: "a3000000-0000-0000-0000-000000000009", caso_id: CASO1
     const verif = document.querySelector(".lc-verif");
     const peq = [...document.querySelectorAll(".timeline .tl-sinal, .timeline .tl-li, .pz .pz-mais")].filter(vis)
       .filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < 24; });
-    return { segoe: fam.filter(x => /Segoe/.test(x)).length, plex: fam.filter(x => /IBM Plex Sans/.test(x)).length,
+    return { segoe: fam.filter(x => /Segoe/.test(x)).length, plex: fam.filter(x => /^"?Inter/.test(x)).length,
       primeira: abas[0] && abas[0].textContent.trim(), ultima: abas.at(-1) && abas.at(-1).textContent.trim(),
       esq: (e => e && !!e.querySelector(".lc-placa") && !!document.querySelector(".caso-pz .faixa-prazos") && document.querySelector(".caso-pz").getBoundingClientRect().right <= document.querySelector(".caso-dir").getBoundingClientRect().left + 1)(document.querySelector(".caso-esq")),   // F320 · duas colunas: placa e prazos à esquerda   // F278 · os prazos na coluna da direita
       dir: (e => !!(e && e.firstElementChild.classList.contains("caso-esq-alca") && !e.querySelector(".menu-andamentos") && e.querySelector(".caso-acoes ~ .fatos")))(document.querySelector(".caso-dir")),   // F405 · sem as abas: a seta de recolher, o campo de escrever e os andamentos
@@ -157,7 +158,7 @@ FIX.andamentos.push({ id: "a3000000-0000-0000-0000-000000000009", caso_id: CASO1
       verifNeutra: !document.querySelector(".caso-esq .lc-placa .lc-verif"),   // F504 · a Verificação saiu do quadro de detalhes
       peq: peq.length };
   });
-  conf(`a ficha usa só a fonte do tema (${f.plex} em Plex, ${f.segoe} em Segoe UI)`, f.segoe === 0 && f.plex > 20);
+  conf(`a ficha usa só a fonte do tema (${f.plex} em Inter, ${f.segoe} em Segoe UI)`, f.segoe === 0 && f.plex > 20);
   conf(`F405 · as fases vão de Escritório ao Tudo (Caso Completo) (${f.primeira} … ${f.ultima})`, /^Escritório/.test(f.primeira || "") && /^Tudo/.test(f.ultima || ""));
   /* F666 · o quadro de Prazos saiu do Caso */ false && conf("F145 · à esquerda, parada, a placa e os prazos", f.esq);
   conf("F405 · à direita, sem as abas: a seta, o campo de escrever e os andamentos", f.dir);

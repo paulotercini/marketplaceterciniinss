@@ -48,6 +48,7 @@ FIX.tarefas = [{ id: "t-f451", titulo: "Tarefa pessoal fictícia", concluida: fa
     if (f) corpo = corpo.filter(x => x.cliente_id === f[1]);
     return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) });
   });
+  await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F872 · o Planejado com os alertas do CRM vale fora da transição
   const p = await ctx.newPage();
   p.on("pageerror", e => erros.push("pageerror: " + e.message));
   await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
@@ -56,10 +57,10 @@ FIX.tarefas = [{ id: "t-f451", titulo: "Tarefa pessoal fictícia", concluida: fa
   await p.evaluate(() => { filtroPlanColab = null; filtroPlanNat = ""; visao = "planejado"; render(); });
   await p.waitForTimeout(300);
   // (b) o Reagendar em lote anota no caso
-  await p.locator('section.pl-grupo[data-tom="venc"] .reag-bt').click(); await p.waitForTimeout(200);
+  await p.locator('section.pl-grupo[data-tom="venc"] .reag-bt[onclick^="reagendarVencidas"]').click(); await p.waitForTimeout(200);
   await p.locator('button.esp-it:has-text("Amanhã")').click(); await p.waitForTimeout(600);
   const n = posts.find(b => b.caso_id === RET);
-  conf(`o retorno reagendado anota no caso (${n && n.texto})`, n && /^Retorno levado de \d{2}\/\d{2}\/\d{4} para \d{2}\/\d{2}\/\d{4} por \S+ \(reagendado em lote\)\.$/.test(n.texto));
+  conf(`o retorno reagendado anota no caso (${n && n.texto})`, n && /^Prazo do Microsoft To Do levado de \d{2}\/\d{2}\/\d{4} para \d{2}\/\d{2}\/\d{4} por \S+ \(reagendado em lote\)\.$/.test(n.texto));
   conf("o prazo fatal não recebeu anotação", !posts.some(b => b.caso_id === FAT));
   const nd = posts.length;
   await p.locator("#aviso .aviso-bt").click(); await p.waitForTimeout(500);

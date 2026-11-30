@@ -194,7 +194,10 @@ let eu = null;       // linha de colaboradores do usuário logado
 let D = {};          // dados carregados: colaboradores, clientes, casos, ...
 // 1.25 da extensão · o aviso de fim da rodada abre o CRM com ?ir=patinss, já no 📥 Importar
 // F420 · o Paulo confere só as Novidades: o aviso da extensão (?ir=patinss) abre nelas, e as coletas entram sozinhas
-let visao = new URLSearchParams(location.search).get("ir")==="patinss" ? "novidades" : "meudia", filtroColab = null, filtroVencidas = false, buscaTxt = "", clienteAberto = null, abaAtiva = 2, casoSel = null;
+var _telas = [], _telaAtual = null, _voltandoTela = false;   // F828 · a pilha das telas do voltar (ver marcarTela)
+const _hashIni = hashTela();   // F828 · a tela e a ficha do endereço, lidas antes de a primeira pintura reescrevê-lo
+let filtroEsp = new Set();   // F876 · espécies escolhidas nas pastilhas da lista
+let visao = new URLSearchParams(location.search).get("ir")==="patinss" ? "novidades" : (_hashIni.v || "meudia"), filtroColab = null, filtroVencidas = false, buscaTxt = "", clienteAberto = null, abaAtiva = 2, casoSel = null;
 // F236 · o Meu Dia tem filtro próprio e abre no dia de quem entrou; as listas (filtroColab) abrem na pessoa
 let filtroDia = null;
 let secRecolhida = new Set();   // F79: seções do Meu Dia recolhidas (sobrevive às repinturas)
@@ -312,14 +315,23 @@ function avisoDesfazer(msg, voltar, ms = 8000){
   if(!el || typeof voltar !== "function") return aviso(msg, false);
   clearTimeout(_desfazerTimer);
   _desfazer = voltar;
-  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button>`;
+  // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
+  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
+  let resta = ms, ini = Date.now();
+  const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
+  const segue = ()=>{ if(!_desfazer || el.matches(":hover,:focus-within")) return; ini = Date.now(); el.classList.remove("pausa"); _desfazerTimer = setTimeout(esconderDesfazer, Math.max(resta,1500)); };
+  el.onmouseenter = el.onfocusin = pausa; el.onmouseleave = el.onfocusout = segue;
   _desfazerTimer = setTimeout(esconderDesfazer, ms);
   plim("suave");
 }
+// F876 · lista vazia diz uma frase e oferece a próxima ação em botão de uma palavra
+function vazioAcao(txt, rot, js){
+  return `<div class="vazio-acao"><p class="meio-sub">${txt}</p>${rot?`<button type="button" class="vazio-bt" onclick="${js}">${esc(rot)}</button>`:""}</div>`;
+}
 function esconderDesfazer(){
   const el = document.getElementById("aviso");
-  if(el){ el.classList.remove("on","com-bt"); el.style.pointerEvents = "none"; }
+  if(el){ el.classList.remove("on","com-bt","pausa"); el.style.pointerEvents = "none"; el.onmouseenter = el.onmouseleave = el.onfocusin = el.onfocusout = null; }
   clearTimeout(_desfazerTimer); _desfazer = null;
 }
 async function desfazerAgora(){
@@ -327,9 +339,38 @@ async function desfazerAgora(){
   esconderDesfazer();
   if(f) await f();
 }
+window.addEventListener("offline", ()=>aviso("Sem internet: nada será gravado até a conexão voltar"));
 
 // ── API (PostgREST + GoTrue por fetch, com paginação e refresh) ───────────
+// F852 · clientes.campos é gravado inteiro a partir da cópia em memória; duas pessoas na mesma ficha apagavam o dado uma
+// da outra. Antes de gravar, relê o campo no banco e leva só as chaves que ESTA tela mudou desde a última leitura.
+// shortcut: a mesma chave alterada pelas duas ao mesmo tempo ainda fica com a última gravação; resolver exige merge no banco.
+const camposBase = new Map();
+function mesclarCampos(base, saida, banco){
+  const fim = {...banco}, j = JSON.stringify;
+  for(const ch of new Set([...Object.keys(base), ...Object.keys(saida)]))
+    if(j(saida[ch])!==j(base[ch])){ if(ch in saida) fim[ch] = saida[ch]; else delete fim[ch]; }
+  return fim;
+}
+async function camposSemSobrescrita(caminho, opcoes){
+  const m = /^\/rest\/v1\/clientes\?id=eq\.([0-9a-f-]{36})(&|$)/.exec(caminho);
+  if(!m || opcoes.method!=="PATCH" || !camposBase.has(m[1])) return opcoes;
+  let corpo; try{ corpo = JSON.parse(opcoes.body); }catch(e){ return opcoes; }
+  if(!corpo || !corpo.campos || typeof corpo.campos!=="object") return opcoes;
+  const [at] = await api(`/rest/v1/clientes?id=eq.${m[1]}&select=id,campos`) || [];
+  if(!at || at.id!==m[1]) return opcoes;
+  const base = JSON.parse(camposBase.get(m[1])), fim = mesclarCampos(base, corpo.campos, at.campos||{}), j = JSON.stringify;
+  // a memória recebe o que veio do banco só nas chaves que esta tela não tocou (nem antes, nem durante a leitura)
+  const c = D && D.cliPorId && D.cliPorId.get(m[1]), mem = c && c.campos, nova = {...fim};
+  for(const ch of new Set([...Object.keys(base), ...Object.keys(fim)])){
+    if(j(corpo.campos[ch])!==j(base[ch])) continue;
+    if(!mem || j(mem[ch])!==j(base[ch])){ if(ch in base) nova[ch] = base[ch]; else delete nova[ch]; continue; }
+    if(ch in fim) mem[ch] = fim[ch]; else delete mem[ch];
+  }
+  return {...opcoes, body: JSON.stringify({...corpo, campos: fim}), _camposFim: [m[1], JSON.stringify(nova)]};
+}
 async function api(caminho, opcoes={}, tentativa=0){
+  if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
   if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)[?/]/.test(caminho)){
     aviso("Versão de leitura: anotar e alterar prazos não estão disponíveis."); throw new Error("versão de leitura"); }
@@ -342,10 +383,12 @@ async function api(caminho, opcoes={}, tentativa=0){
       "Content-Type": "application/json",
       ...(opcoes.headers||{}),
     },
-  });
+  }).catch(()=>{ throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
   if(r.status === 401 && sessao && tentativa === 0){
     const ok = await renovar();
     if(ok) return api(caminho, opcoes, 1);
+    // soluço de rede no refresh não é sessão vencida: não desloga
+    if(!renovarRecusou) throw new Error("Sem conexão para renovar a sessão. Tente de novo.");
     // já dentro do sistema: sessão vencida, recomeça. Ainda no login:
     // recarregar apagaria a mensagem e a tela voltaria ao início sem dizer nada
     if(eu) return sair();
@@ -357,6 +400,7 @@ async function api(caminho, opcoes={}, tentativa=0){
     e.status = r.status;
     throw e;
   }
+  if(opcoes._camposFim) camposBase.set(opcoes._camposFim[0], opcoes._camposFim[1]);
   const texto = await r.text();
   return texto ? JSON.parse(texto) : null;
 }
@@ -401,7 +445,7 @@ async function abrirAnexo(id, lista){
       }
     }
     if(guia) guia.location=url; else window.location=url;
-  }catch(e){ if(guia) guia.close(); aviso("Não consegui abrir o arquivo"); }
+  }catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir o arquivo"); }
 }
 
 async function todas(tabela, filtro=""){  // paginação (Supabase limita a 1000)
@@ -420,17 +464,24 @@ async function todas(tabela, filtro=""){  // paginação (Supabase limita a 1000
   }
 }
 
-async function renovar(){
-  try{
-    const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/auth/v1/token?grant_type=refresh_token", {
-      method:"POST", headers:{apikey:CONFIG.ANON_KEY,"Content-Type":"application/json"},
-      body: JSON.stringify({refresh_token: sessao.refresh_token}),
-    });
-    if(!r.ok) return false;
-    sessao = await r.json();
-    guardar("crm_sessao", JSON.stringify(sessao));
-    return true;
-  }catch{ return false; }
+let renovarRecusou = false;   // true só quando o banco recusou o refresh token (400/401); rede, 5xx e 429 não deslogam
+let renovando = null;         // vários 401 ao mesmo tempo dividem um único refresh (o token de refresh é de uso único)
+function renovar(){
+  if(renovando) return renovando;
+  renovando = (async()=>{
+    renovarRecusou = false;
+    try{
+      const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/auth/v1/token?grant_type=refresh_token", {
+        method:"POST", headers:{apikey:CONFIG.ANON_KEY,"Content-Type":"application/json"},
+        body: JSON.stringify({refresh_token: sessao.refresh_token}),
+      });
+      if(!r.ok){ renovarRecusou = r.status===400 || r.status===401; return false; }
+      sessao = await r.json();
+      guardar("crm_sessao", JSON.stringify(sessao));
+      return true;
+    }catch{ return false; }
+  })().finally(()=>{ renovando = null; });   // fora do corpo: se ele falhar antes do primeiro await, o finally interno rodaria antes da atribuição e a Promise ficaria presa
+  return renovando;
 }
 
 // ── login ─────────────────────────────────────────────────────────────────
@@ -462,7 +513,7 @@ async function entrar(ev){
       });
     }catch(rede){
       // fetch só estoura assim quando nem chegou ao servidor
-      return erroLogin(`Não consegui falar com o servidor. Confira a internet do aparelho.
+      return erroLogin(`Não foi possível falar com o servidor. Confira a internet do aparelho.
         Se o endereço estiver errado,
         <button type="button" class="btn-mini" onclick="pedirConfig()">reconfigurar</button>.`);
     }
@@ -480,7 +531,7 @@ async function entrar(ev){
             "repetir o login na próxima vez", false);
     await iniciar();
   }catch(e){
-    erroLogin(esc(e.message||"não consegui entrar"));
+    erroLogin(esc(e.message||"não foi possível entrar"));
   }finally{ bt.disabled=false; bt.textContent="Entrar"; }
 }
 // abrir a caixa de configuração a qualquer momento, não só no primeiro acesso
@@ -568,9 +619,14 @@ async function iniciar(){
   // não repinta por cima de quem está digitando num formulário da lista
   const digitandoNoMeio = document.querySelector("#conteudo-meio :is(input,textarea,select):focus");
   if(!digitandoNoMeio && !["novocliente","config"].includes(visao)) render();
+  // F828 · recarregar (ou o Ctrl+clique noutra aba) reabre a ficha do endereço
+  if(_hashIni.c && D.cliPorId.get(_hashIni.c) && !clienteAberto) abrirFicha(_hashIni.c);
+  _hashIni.c = null;
   if(!vigiaLigada){ vigiaLigada = true; setInterval(vigiarMudancas, VIGIA_MS);
     // como o To Do ao voltar para a frente: a aba que reaparece busca o que mudou na hora, sem esperar a volta do relógio
-    document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) vigiarMudancas(); });
+    document.addEventListener("visibilitychange", ()=>{ if(document.hidden) return; vigiarMudancas();
+      // sem rede o recarregarZap trocaria a lista pela mensagem de "banco sem tabelas"
+      if(visao==="whatsapp" && navigator.onLine && typeof recarregarZap==="function") recarregarZap(true).catch(()=>{}); });
     vigiarLembretes(); setInterval(vigiarLembretes, 30000);
     setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500); }   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
@@ -678,7 +734,7 @@ async function alternarPushZap(){
     if(Notification.permission!=="granted" && await Notification.requestPermission()!=="granted")
       return aviso("O aviso foi bloqueado no navegador. Libere as notificações do CRM nas configurações do aparelho.", true);
     const publica = cfgApp("zap_push_publica") || (await chamarZapPush({preparar:true})).publica;
-    if(!publica) return aviso("Não consegui preparar o aviso. Tente de novo em instantes.", true);
+    if(!publica) return aviso("Não foi possível preparar o aviso. Tente de novo em instantes.", true);
     const insc = atual || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey: b64Bytes(publica)});
     const j = insc.toJSON();
     await api(`/rest/v1/push_inscricoes?on_conflict=endpoint`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
@@ -687,7 +743,7 @@ async function alternarPushZap(){
     guardar("crm_push","1");
     const t = await chamarZapPush({teste:true});
     aviso(t.enviados ? "Aviso ligado neste aparelho 🔔 Mandei um teste." : "Aviso ligado neste aparelho 🔔", false);
-  }catch(e){ aviso("Não consegui ligar o aviso neste aparelho: " + (e.message||e), true); }
+  }catch(e){ aviso("Não foi possível ligar o aviso neste aparelho: " + (e.message||e), true); }
   pintarListaZap();
 }
 async function alternarSomZap(){
@@ -899,7 +955,7 @@ async function saudeSync(){
         <button class="btn-mini" onclick="ssTestarChave()" title="testar a chave"><span aria-hidden="true">Testar</span><span class="sr-only">testar a chave</span></button>
       </div>
       <p class="meio-sub" id="ss-chave-r" style="margin:4px 0 0"></p>`:""}`;
-  }catch(e){ if(el()) el().textContent="Não consegui consultar: "+e.message; }
+  }catch(e){ if(el()) el().textContent="Não foi possível consultar: "+e.message; }
 }
 // F77 · testa uma chave do Supabase SEM guardar: gateway recusou (401/403 com
 // "Invalid API key") = chave errada; 200 com linhas = service key (a que vai
@@ -925,7 +981,7 @@ async function ssTestarChave(){
       : (Array.isArray(corpo)&&corpo.length
         ? `✅ <b>Chave VÁLIDA e com força de service</b> (${digital}) — é ESSA que vai no segredo SUPABASE_SERVICE_KEY do GitHub.`
         : `⚠ A chave é aceita mas parece a <b>anon/publishable</b> (sem força de service) — copie a <b>service_role</b> (eyJ…) ou a sb_secret_, não a pública.`);
-  }catch(e){ r.textContent="Não consegui testar: "+String(e.message||e).slice(0,80); }
+  }catch(e){ r.textContent="Não foi possível testar: "+String(e.message||e).slice(0,80); }
   el.value="";   // some da tela: a chave não é gravada em lugar nenhum
 }
 async function ssPasso(runId, bt){
@@ -1032,7 +1088,7 @@ function renderAuditoria(){
         <span class="aud-n${x.divergencias?"":" ok"}">${x.divergencias ? x.divergencias+" diferença(s)" : "igual"}</span>
       </button>
       ${tipos?`<div class="aud-tipos">${tipos}</div>`:""}
-      ${aberta?`<div class="aud-linhas">${audLinhas===null?`<p class="meio-sub">carregando…</p>`:linhasAuditoria(audLinhas)}</div>`:""}
+      ${aberta?`<div class="aud-linhas">${audLinhas===null?`<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`:linhasAuditoria(audLinhas)}</div>`:""}
     </div>`;
   };
   const fora = Object.entries(r.fora_do_crm||{});
@@ -1062,7 +1118,7 @@ async function abrirListaAuditoria(nome){
   if(audLista===nome){ audLista=null; audLinhas=null; return renderAuditoria(); }
   audLista=nome; audLinhas=null; renderAuditoria();
   try{ audLinhas = await todas("todo_auditoria", `select=*&lista=eq.${encodeURIComponent(nome)}&order=tipo`); }
-  catch(e){ audLinhas = []; aviso("Não consegui ler a auditoria: "+String(e.message||e).slice(0,80)); }
+  catch(e){ audLinhas = []; aviso("Não foi possível ler a auditoria: "+String(e.message||e).slice(0,80)); }
   if(visao==="auditoria" && audLista===nome) renderAuditoria();
 }
 async function dispararAuditoria(){
@@ -1136,7 +1192,7 @@ const CARGA_1 = {
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")
@@ -1165,7 +1221,7 @@ const CARGA_2 = {
     lembrarMotivos: ()=>todas("lembrar_motivos","select=*&order=ordem").catch(()=>[]),
     rotinas: ()=>todas("rotinas","select=*&ativo=is.true&order=criada_em").catch(()=>[]),
     rotinasFeitas: ()=>todas("rotinas_feitas",`select=*&dia=eq.${hoje()}`).catch(()=>[]),
-    zaps: ()=>todas("zap_conversas","select=id,nao_lidas,atendente_id,status,plantao").catch(()=>[]),
+    zaps: ()=>todas("zap_conversas","select=id,nao_lidas,atendente_id,status,plantao,cobertura").catch(()=>[]),
     inssCal: ()=>todas("inss_calendario","select=*").catch(()=>[]),
     anals: ()=>todas("analises_direito","select=*&order=data_analise.desc").catch(()=>null),
       // ⭐/⚡ as anotações marcadas, de TODOS os clientes — é a lista ⭐

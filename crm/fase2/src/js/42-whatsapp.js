@@ -1,8 +1,19 @@
 function pintarPaleta(q, i){
   _palIt = itensPaleta(q); _palI = i;
   const ul = document.getElementById("pal-lista"); if(!ul) return;
-  ul.innerHTML = _palIt.length ? _palIt.map((it,j)=>`<li role="option" data-pi="${j}" aria-selected="${j===i}" class="${j===i?"pal-on":""}"><span class="pal-t">${esc(it.tipo)}</span>${esc(it.rot)}</li>`).join("")
+  // F876 · grupos por tipo, trecho coincidente sublinhado e opção ativa anunciada ao leitor de tela
+  const qq = semAcento(String(q||"")).toLowerCase().trim();
+  const realce = t => { const k = qq ? semAcento(t).toLowerCase().indexOf(qq) : -1;
+    return k<0 ? esc(t) : esc(t.slice(0,k))+`<u>${esc(t.slice(k,k+qq.length))}</u>`+esc(t.slice(k+qq.length)); };
+  let ant = "";
+  ul.innerHTML = _palIt.length ? _palIt.map((it,j)=>{
+      const cab = it.tipo!==ant ? `<li role="presentation" class="pal-grupo">${esc(it.tipo==="Ação"?"Ações":it.tipo==="Lista"?"Listas":"Clientes")}</li>` : "";
+      ant = it.tipo;
+      return cab+`<li role="option" id="pal-o${j}" data-pi="${j}" aria-selected="${j===i}" class="${j===i?"pal-on":""}">${realce(it.rot)}</li>`; }).join("")
     : `<li class="pal-vazio">Nada encontrado.</li>`;
+  const inp = document.querySelector("#paleta input");
+  if(inp){ inp.setAttribute("role","combobox"); inp.setAttribute("aria-expanded","true");
+    _palIt.length ? inp.setAttribute("aria-activedescendant","pal-o"+i) : inp.removeAttribute("aria-activedescendant"); }
   ul.querySelectorAll("li[data-pi]").forEach(li=>li.onclick=()=>usarPaleta(+li.dataset.pi));
   ul.querySelector(".pal-on")?.scrollIntoView({block:"nearest"});
 }
@@ -129,3 +140,17 @@ new MutationObserver(ms=>{
     try{ await iniciar(); }catch{ if(await renovar()){ try{ await iniciar(); }catch{ sair(); } } }
   }
 })();
+
+// Trava de duplo clique: enquanto a gravação anterior do mesmo item não termina, o segundo clique é ignorado.
+// Fica no último módulo porque troca as quatro funções globais chamadas por onclick, já declaradas nos módulos anteriores.
+const _gravando = new Set();
+for(const n of ["novoPgto", "confirmarRecebido", "registrarMovimento", "semNovidade"]){
+  const f = window[n];
+  if(typeof f !== "function") continue;
+  window[n] = async function(...a){
+    const ch = n + ":" + a[0];
+    if(_gravando.has(ch)){ a.forEach(x=>x && x.stopPropagation && x.stopPropagation()); return; }   // o clique ignorado não sobe para a linha
+    _gravando.add(ch);
+    try{ return await f.apply(this, a); } finally{ _gravando.delete(ch); }
+  };
+}

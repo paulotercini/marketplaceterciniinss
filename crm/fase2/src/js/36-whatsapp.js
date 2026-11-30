@@ -151,7 +151,8 @@ function abrirDrive(cliId){
 }
 function abrirExplorer(cliId){
   const c=D.cliPorId.get(cliId);
-  location.href="crmpasta:"+encodeURIComponent(c.nome);
+  // F862 · a pasta do escritório é Processos\<letra>\<Nome> #<CPF>: o CPF acha a pasta mesmo com o nome escrito diferente
+  location.href="crmpasta:"+encodeURIComponent(c.nome+(c.cpf?" #"+soDig(c.cpf):""));
   aviso("Abrindo no Explorer… (precisa do atalho instalado nesta máquina — ver crm/fase2/atalho-explorer)");
 }
 async function salvarPasta(cliId){
@@ -280,7 +281,7 @@ async function salvarCliCampo(cliId, campo, valor){
   }catch(e){
     const msg = String((e && e.message) || e);
     if(!/PGRST204|42703|does not exist|schema cache/i.test(msg)){
-      aviso("Não consegui guardar — tente de novo"); return false;
+      aviso("Não foi possível guardar — tente de novo"); return false;
     }
     const civil = {...(((c.campos||{}).civil)||{})};
     if(v === null) delete civil[campo]; else civil[campo] = v;
@@ -288,7 +289,7 @@ async function salvarCliCampo(cliId, campo, valor){
     try{
       await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({campos: c.campos})});
-    }catch(e2){ aviso("Não consegui guardar — tente de novo"); return false; }
+    }catch(e2){ aviso("Não foi possível guardar — tente de novo"); return false; }
     return true;
   }
 }
@@ -345,10 +346,10 @@ async function salvarTelefones(cliId, lista){
   }catch(e){
     const msg = String((e && e.message) || e);
     if(!/PGRST204|42703|does not exist|schema cache/i.test(msg))
-      return aviso("Não consegui guardar o telefone — tente de novo");
+      return aviso("Não foi possível guardar o telefone — tente de novo");
     c.campos = {...(c.campos||{}), telefones:lista};
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({campos:c.campos})}).catch(()=>aviso("Não consegui guardar o telefone"));
+      body:JSON.stringify({campos:c.campos})}).catch(()=>aviso("Não foi possível guardar o telefone"));
   }
   // o principal é o primeiro marcado como WhatsApp — é dele que sai a conversa
   const p = lista.find(t=>t.zap) || lista[0];
@@ -379,15 +380,37 @@ function editarTelefone(cliId, i){
   caixa(`<h3>Editar telefone</h3>
     <input id="et-num" value="${esc(foneZap(t.numero))}" inputmode="tel" aria-label="Telefone com DDD" style="width:100%">
     <input id="et-obs" value="${esc(t.obs||"")}" placeholder="de quem é (recado, filha…)" aria-label="De quem é o telefone" style="width:100%;margin-top:8px">
+    <div class="form-linha" style="margin-top:8px"><label for="et-de">Este telefone é de</label>
+      <select id="et-de"><option value="">não informado</option>${TEL_DE.map(r=>`<option ${t.de===r?"selected":""}>${r}</option>`).join("")}</select>
+      <input id="et-denome" value="${esc(t.de_nome||"")}" placeholder="nome da pessoa" aria-label="Nome de quem usa o telefone" style="flex:1;min-width:140px"></div>
     <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="et-ok" title="Salvar o telefone">Salvar</button></div>`);
   const ok = () => {
     const num = document.getElementById("et-num").value.trim();
     if(!num) return aviso("Escreva o número");
-    const lista = telefonesDe(c).map((x,n)=> n===i ? {...x, numero:num, obs:document.getElementById("et-obs").value.trim()} : x);
+    const de = document.getElementById("et-de").value || null, deNome = de && de!=="próprio" ? document.getElementById("et-denome").value.trim() || null : null;
+    if(de==="outro" && !deNome) return aviso("Escreva o nome de quem usa o telefone");
+    const lista = telefonesDe(c).map((x,n)=> n===i ? {...x, numero:num, obs:document.getElementById("et-obs").value.trim(), de, de_nome:deNome} : x);
     fecharCaixa(); salvarTelefones(cliId, lista);
+    if((t.de||null)!==de || (t.de_nome||null)!==deNome) telDeNasConversas(cliId, num, de, deNome);
   };
   document.getElementById("et-ok").onclick = ok;
   ["et-num","et-obs"].forEach(id => document.getElementById(id).onkeydown = e => { if(e.key==="Enter") ok(); });
+}
+// item 9b (27.11.2026): o "Este telefone é de" vale também nas conversas deste número com o cliente, no quem conversa
+// (contato_nome, contato_relacao) que a IA do WhatsApp já lê para não se dirigir ao titular; a conversa que nascer
+// depois recebe o mesmo pelo gatilho do banco (migração f833)
+const relDoTelDe = de => de==="outro" ? "outra pessoa" : de;
+async function telDeNasConversas(cliId, numero, de, deNome){
+  const k = fim8(numero); if(k.length!==8) return;
+  const outro = de && de!=="próprio";
+  try{
+    const cs = await api(`/rest/v1/zap_conversas?select=id,nome_perfil&cliente_id=eq.${cliId}&chave=eq.${k}`);
+    for(const z of cs||[]){
+      const campos = outro ? {contato_nome:deNome || z.nome_perfil || de, contato_relacao:relDoTelDe(de)} : {contato_nome:null, contato_relacao:null};
+      await api(`/rest/v1/zap_conversas?id=eq.${z.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(campos)});
+      Object.assign(zapConvs.find(x=>x.id===z.id)||{}, campos);
+    }
+  }catch(e){ aviso("O telefone ficou na ficha, mas a conversa não foi atualizada: tente de novo"); }
 }
 // "Conversa" abre a conversa do número no WhatsApp do CRM (o SMBot e o WhatsApp Web saíram em 06.11.2026)
 async function zapDoTelefone(cliId, i){
@@ -514,6 +537,7 @@ function editarEndereco(cliId){
     <div class="cad-linha" style="margin-top:0">
       ${cp("end-cep", fmtCep(v.cep), "00000-000", "104px")}
       <button class="cad-mini" onclick="buscarCep('${cliId}')" title="preenche rua, bairro, cidade e UF pelo CEP">buscar</button>
+      <button class="cad-mini" onclick="enderecoDoWhatsApp('${cliId}')" title="procura o CEP e o número que o cliente escreveu no WhatsApp">do WhatsApp</button>
       <span id="end-recado" class="cad-apoio"></span>
     </div>
     <div class="cad-linha">
@@ -569,8 +593,38 @@ async function buscarCep(cliId){
     recado.textContent = j.logradouro ? "" : "CEP de cidade inteira — digite a rua";
     const n = document.getElementById("end-numero"); if(n) n.focus();
   }catch(e){
-    recado.textContent = "não consegui consultar o CEP — preencha à mão";
+    recado.textContent = "não foi possível consultar o CEP — preencha à mão";
   }
+}
+// F864 · o endereço que o cliente mandou pelo WhatsApp, às vezes em quatro mensagens (proposta 5 da análise dos
+// vídeos, 29.11.2026). Lê só as mensagens recebidas, da mais nova para a mais antiga: o CEP de 8 dígitos
+// isolados (o CPF tem 11 e o telefone 10 ou 11) e a linha "Rua X, 123". Nada grava: preenche e espera o Guardar.
+const RX_CEP_ZAP = /(?<![\d.\/-])(\d{2})\.?(\d{3})-?(\d{3})(?![\d\/-])/;
+const RX_RUA_ZAP = /\b(rua|r\.|avenida|av\.?|travessa|estrada|alameda|pra[cç]a|rodovia|s[ií]tio|ch[aá]cara|fazenda)\s+([^,\n\d]{2,60}?)[\s,]+(?:n[º°o.]?\s*)?(\d{1,5}|s\/n)\b/i;
+function enderecoDoZap(textos){
+  const r = {};
+  for(const t of textos||[]){
+    const s = String(t||"");
+    if(!r.cep){ const m = RX_CEP_ZAP.exec(s); if(m && (/cep/i.test(s) || m[0].includes("-") || s.replace(/\D/g,"").length===8)) r.cep = m[1]+m[2]+m[3]; }
+    if(!r.numero){ const m = RX_RUA_ZAP.exec(s); if(m){ r.logradouro = (m[1]+" "+m[2]).replace(/\s+/g," ").trim(); r.numero = m[3]; } }
+    if(r.cep && r.numero) break;
+  }
+  return r;
+}
+async function enderecoDoWhatsApp(cliId){
+  const recado = document.getElementById("end-recado");
+  const convs = (D.zapFicha||[]).filter(z=>z.cliente_id===cliId && !z.contato_nome).map(z=>z.id).filter(Boolean);
+  if(!convs.length){ if(recado) recado.textContent = "sem conversa de WhatsApp nesta ficha"; return; }
+  if(recado) recado.textContent = "lendo o WhatsApp…";
+  let msgs = [];
+  try{ msgs = await api(`/rest/v1/zap_mensagens?select=texto&conversa_id=in.(${convs.join(",")})&direcao=eq.entrada&texto=not.is.null&order=criado_em.desc&limit=300`) || []; }
+  catch(e){ if(recado) recado.textContent = "não foi possível ler o WhatsApp"; return; }
+  const e = enderecoDoZap(msgs.map(m=>m.texto));
+  if(!e.cep && !e.numero){ if(recado) recado.textContent = "o cliente não escreveu CEP nem rua com número"; return; }
+  const por = (id, val) => { const el=document.getElementById(id); if(el && val && !el.value) el.value = val; };
+  if(e.cep){ document.getElementById("end-cep").value = fmtCep(e.cep); await buscarCep(cliId); }
+  por("end-logradouro", e.logradouro); por("end-numero", e.numero);
+  if(recado) recado.textContent = "tirado do WhatsApp: confira e Guarde";
 }
 // uma gravação só, com os oito campos. Banco sem as colunas novas
 // (PGRST204/42703) cai em campos.civil, como salvarCliCampo já fazia —
@@ -607,7 +661,7 @@ async function guardarEndereco(cliId){
                  cidade:val("end-cidade"), uf:val("end-uf"), cep:soDigitos(val("end-cep"))};
   if(dados.cep && dados.cep.length!==8) return aviso("O CEP tem 8 dígitos");
   if(!await gravarEnderecoCli(cliId, dados))
-    return aviso("Não consegui guardar o endereço — tente de novo");
+    return aviso("Não foi possível guardar o endereço — tente de novo");
   aviso(enderecoMontado(dados) ? "Endereço guardado" : "Endereço apagado", false);
   abrirFicha(cliId);
 }
@@ -680,7 +734,7 @@ async function guardarRepresentante(cliId, tirar){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
-  }catch(e){ return aviso("Não consegui guardar o representante — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar o representante — tente de novo"); }
   c.campos = campos;
   aviso(nome ? "Representante legal guardado" : "Representante retirado", false);
   abrirFicha(cliId);
@@ -831,7 +885,7 @@ async function novoRegistroAvulso(cliId){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
-  }catch(e){ return aviso("Não consegui guardar o registro — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar o registro — tente de novo"); }
   aviso("Registro guardado ✔"); repintarFicha();
 }
 // ══════════════════════════════════════════════════════════════════════════
@@ -872,7 +926,7 @@ async function definirParceriaCliente(cliId, nome){
   c.campos = {...(c.campos||{}), parceria: nome||null};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não consegui gravar a parceria — tente de novo"); }
+  catch(e){ return aviso("Não foi possível gravar a parceria — tente de novo"); }
   for(const k of (D.casosDoCliente.get(cliId)||[]).filter(x=>x.fase!=="encerrado")){
     try{ await patchCaso(k.id, {parceria: nome||null}); k.parceria = nome||null; }catch(e){}
   }
@@ -983,6 +1037,7 @@ function fichaIdentificacao(c, creds){
             ${t.zap?`<span class="cad-tag">WhatsApp</span>`
               :`<button class="cad-mini" title="marcar como o WhatsApp do cliente" onclick="marcarZap('${c.id}',${i})">${CAD_IC.zap}é o WhatsApp</button>`}
             ${t.obs?`<span class="cad-tel-obs">${esc(t.obs)}</span>`:""}
+            ${t.de?`<span class="cad-tel-obs cad-tel-de">Este telefone é de: ${esc(telDeTexto(t))}</span>`:""}
             <button class="cad-mini" style="margin-left:auto" title="abrir a conversa no WhatsApp do CRM" onclick="zapDoTelefone('${c.id}',${i})"><span aria-hidden="true">Conversa</span><span class="sr-only">abrir conversa no WhatsApp do CRM</span></button>
             <button class="cad-lap" title="remover" aria-label="remover ${esc(t.numero||"")}" onclick="removerTelefone('${c.id}',${i})">${CAD_IC.fechar}</button>
           </div>`).join("") || `<div class="cad-v">nenhum telefone anotado</div>`}
@@ -1058,7 +1113,7 @@ async function novoParente(cliId, pref){
   if(outro){
     try{ await api(`/rest/v1/vinculos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({cliente_id:cliId, ligado_a:outro.id, relacao:relacao||null})}); }
-    catch(e){ if(e.status!==409) return aviso("Não consegui vincular — tente de novo"); }
+    catch(e){ if(e.status!==409) return aviso("Não foi possível vincular — tente de novo"); }
     aviso(`${outro.nome.split(" ")[0]} vinculado como cliente 👪`, false);
     return abrirFicha(cliId);
   }
@@ -1067,7 +1122,7 @@ async function novoParente(cliId, pref){
   c.campos = {...(c.campos||{}), parentes};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   aviso("Anotado ✔", false); repintarFicha();
 }
 async function tirarParente(cliId, i){
@@ -1076,7 +1131,7 @@ async function tirarParente(cliId, i){
   c.campos = {...(c.campos||{}), parentes};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}); }
-  catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   repintarFicha();
 }
 // o texto de uma linha, para a triagem e a análise

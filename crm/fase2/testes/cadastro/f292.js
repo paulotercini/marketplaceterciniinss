@@ -37,7 +37,7 @@ const and = (k, n, texto, o = {}) => { const a = { id: id("e"), caso_id: k.id, a
 
 // A · na fila do dia, com etapa declarada
 const cA = cli("Rosana Fictícia Nota");
-const kA = caso(cA, { beneficio: "Aux. Incapacidade Temporária", especie: "B31", fase: "inss", importante: true, etapa: "Aguardando análise", protocolos: ["1700000401"] });
+const kA = caso(cA, { beneficio: "Aux. Incapacidade Temporária", especie: "B31", fase: "inss", importante: true, etapa: "Aguardando análise", protocolos: ["1700000401"], acompanhamento: "manual" });
 // B · o composer do caso
 const cB = cli("Bruno Fictício Composer");
 const kB = caso(cB, { beneficio: "Apos. por Idade", especie: "B41", fase: "inss", importante: true, protocolos: ["1700000402"] });
@@ -83,7 +83,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 1 · a etapa na linha da ⭐ Importante, que antes só as listas de fase mostravam
   await p.evaluate(() => { visao = "importante"; render(); });
   await p.waitForTimeout(400);
-  conf("a etapa do caso aparece na linha da ⭐ Importante", /Aguardando análise/.test(await p.textContent(`.ag-linha[data-cli="${cA.id}"]`)));
+  conf("F867 · a etapa do caso não aparece na linha da ⭐ Importante", !/Aguardando análise/.test(await p.textContent(`.ag-linha[data-cli="${cA.id}"]`)));
+  conf("F873 · a checagem manual aparece na linha", (await p.textContent(`.ag-linha[data-cli="${cA.id}"] .ag-selos`)).includes("Manual"));
 
   // 2 · a data escrita na anotação do despacho escolhe a volta
   // F684 · o círculo saiu da linha; o despacho segue pelo ⋯ do caso

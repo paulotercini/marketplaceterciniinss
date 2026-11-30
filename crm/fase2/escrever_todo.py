@@ -85,7 +85,10 @@ def main():
     #
     # Para ligar de novo, exporte ESCREVER_TODO=1 (ou crie a variável de
     # repositório de mesmo nome, que o workflow lê).
-    if os.environ.get("ESCREVER_TODO") != "1":
+    modo = os.environ.get("ESCREVER_TODO")
+    if modo == "anotacoes":
+        return escrever_anotacoes()
+    if modo != "1":
         print("escrita CRM -> To Do desligada (defina ESCREVER_TODO=1 para ligar). Nada foi enviado.")
         return
     if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_SERVICE_KEY"):
@@ -172,12 +175,12 @@ def main():
     try:
         apagar = _rest("GET", "/rest/v1/andamentos?excluir=eq.true"
                               "&select=id,texto,todo_texto_antes,criado_em,"
-                              "casos(todo_task_id,origem_lista),colaboradores(inicial)") or []
+                              "casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)") or []
     except Exception:
         try:      # coluna todo_texto_antes ainda não criada (F544)
             apagar = _rest("GET", "/rest/v1/andamentos?excluir=eq.true"
                                   "&select=id,texto,criado_em,"
-                                  "casos(todo_task_id,origem_lista),colaboradores(inicial)") or []
+                                  "casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)") or []
         except Exception:
             apagar = []      # coluna ainda não criada (schema antigo): nada a fazer
     removidos = 0
@@ -206,7 +209,7 @@ def main():
     try:
         editar = _rest("GET", "/rest/v1/andamentos?todo_texto_antes=not.is.null&excluir=eq.false"
                               "&select=id,texto,todo_texto_antes,criado_em,"
-                              "casos(todo_task_id,origem_lista),colaboradores(inicial)") or []
+                              "casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)") or []
     except Exception:
         editar = []      # coluna ainda não criada: nada a fazer
     trocados = 0
@@ -235,7 +238,7 @@ def main():
     fila = _rest("GET", "/rest/v1/andamentos"
                         "?origem=eq.app&todo_sync=eq.false"
                         "&select=id,texto,criado_em,autor_id,"
-                        "casos(todo_task_id,origem_lista),colaboradores(inicial)"
+                        "casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)"
                         "&order=criado_em.asc")
     if not fila:
         print("nada a replicar.")
@@ -267,6 +270,70 @@ def main():
             print(f"  erro em {task_id}: {e}")
             erros += 1
     print(f"replicados={ok} sem_tarefa_todo={sem_task} erros={erros}")
+
+
+LIMITE = 60     # por rodada: um engano não se espalha pela lista inteira
+
+
+def escrever_anotacoes(rest=None, gc=None):
+    """F862 · o modo estreito (ordem do Paulo de 29.11.2026): só a anotação escrita por uma pessoa no CRM
+    (andamentos.ao_todo) vai ao topo do corpo da tarefa, e só ela é retirada ou trocada quando o autor a apaga
+    ou edita. Não cria tarefa, não move de lista e não apaga linha do banco (a anotação apagada fica em Apagadas).
+    A data nova vai pela ponte_despacho.py."""
+    rest = rest or _rest
+    if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_SERVICE_KEY"):
+        sys.exit("Defina SUPABASE_URL e SUPABASE_SERVICE_KEY.")
+    sel = "&select=id,texto,todo_texto_antes,criado_em,casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)"
+    novas = rest("GET", "/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.false&excluir=eq.false"
+                        f"&order=criado_em.asc&limit={LIMITE}" + sel) or []
+    apagadas = rest("GET", f"/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.true&excluir=eq.true&limit={LIMITE}" + sel) or []
+    editadas = rest("GET", "/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.true&excluir=eq.false"
+                           f"&todo_texto_antes=not.is.null&limit={LIMITE}" + sel) or []
+    if not (novas or apagadas or editadas):
+        print("anotações ao To Do: nada a levar.")
+        return
+    if gc is None:
+        import graph_client as gc
+    listas = {l.get("displayName"): l["id"] for l in gc.list_lists()}
+    feito = {"novas": 0, "apagadas": 0, "editadas": 0, "sem_tarefa": 0, "erros": 0}
+
+    def tarefa(a):
+        c = a.get("casos") or {}
+        return c.get("todo_task_id"), listas.get(c.get("origem_lista"))
+
+    def bloco(a, texto):
+        return formatar_bloco(a["criado_em"], (a.get("colaboradores") or {}).get("inicial"), texto)
+
+    for grupo, a_fazer in (("novas", novas), ("apagadas", apagadas), ("editadas", editadas)):
+        for a in a_fazer:
+            tid, lid = tarefa(a)
+            try:
+                if not tid or not lid:
+                    feito["sem_tarefa"] += 1
+                    if grupo == "novas":   # caso sem tarefa no To Do: nada a replicar, não volta à fila
+                        rest("PATCH", f"/rest/v1/andamentos?id=eq.{a['id']}", {"todo_sync": True}, prefer="return=minimal")
+                    continue
+                corpo = (gc.get_task(lid, tid).get("body") or {}).get("content") or ""
+                if grupo == "novas":
+                    gc.update_task_body(lid, tid, prepend_corpo(corpo, bloco(a, a["texto"])))
+                    muda = {"todo_sync": True, "todo_texto_antes": None}
+                elif grupo == "apagadas":
+                    velho = bloco(a, a.get("todo_texto_antes") or a["texto"])
+                    novo = corpo.replace(velho, "").replace("\n\n\n", "\n\n").strip("\n")
+                    if novo != corpo:
+                        gc.update_task_body(lid, tid, novo)
+                    muda = {"todo_sync": False, "todo_texto_antes": None}   # restaurada, volta ao topo
+                else:
+                    novo = trocar_bloco(corpo, bloco(a, a["todo_texto_antes"]), bloco(a, a["texto"]))
+                    if novo is not None:
+                        gc.update_task_body(lid, tid, novo)
+                    muda = {"todo_texto_antes": None}
+                rest("PATCH", f"/rest/v1/andamentos?id=eq.{a['id']}", muda, prefer="return=minimal")
+                feito[grupo] += 1
+            except Exception as e:      # noqa: BLE001 — não travar a fila por uma tarefa com problema
+                print(f"  erro em {tid}: {type(e).__name__}")
+                feito["erros"] += 1
+    print("anotações ao To Do: " + ", ".join(f"{k}={v}" for k, v in feito.items()))
 
 
 if __name__ == "__main__":

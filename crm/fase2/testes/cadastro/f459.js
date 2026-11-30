@@ -24,7 +24,7 @@ let seq = 0;
 const id = p => `${p}0000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`;
 const c = { id: id("c"), nome: "Marcia Fictícia Lyra", cpf: "52998224725", telefone: "16999990001", telefones: [{ numero: "16999990001", zap: true }], campos: {}, criado_em: ts(-400) };
 T.clientes.push(c);
-const k = { id: id("b"), cliente_id: c.id, titulo: c.nome, beneficio: "Aux. Incapacidade", especie: "B31", fase: "judicial", origem_lista: "👪 Judicial",
+const k = { id: id("b"), cliente_id: c.id, titulo: c.nome, beneficio: "Aux. Incapacidade", especie: "B31", fase: "judicial", origem_lista: "👪 Judicial", prazo: iso(-2), todo_prazo: iso(-2),   // F858 · vencida do Meu Dia vem do To Do
   protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {}, marcadores: [], ronda: {}, prazos_tribunal: [], pje_links: {},
   importante: true, urgente: false, criado_em: ts(-300) };
 T.casos.push(k); T.atribuicoes.push({ caso_id: k.id, colaborador_id: PAULO });

@@ -73,7 +73,7 @@ async function naoEhCaso(casoId){
   if(!await confirmar(`${nums.length ? `ATENÇÃO: este caso já tem ${nums.join(", ")}. Pedido feito é caso: para fechá-lo, use "Encerrar caso".\n\n` : ""}"${tituloCaso(k)}" NÃO é caso?\n\nEle volta a PRÉ-CASO na lista 🙋 Escritório, com as anotações, os documentos, as tarefas e a agenda.\n`
     +`O caso de verdade nasce no "Gerar caso" do atendimento. A tarefa no To Do não muda.`)) return;
   try{ await converterCasoEmAtendimento(k, c); }
-  catch(e){ return aviso("Não consegui voltar a pré-caso — tente de novo"); }
+  catch(e){ return aviso("Não foi possível voltar a pré-caso — tente de novo"); }
   plim(); aviso("Voltou a pré-caso, com tudo o que tinha ✔");
   montarSidebar(); casoSel=null; abaAtiva=0;
   render(); abrirFicha(c.id);
@@ -86,7 +86,7 @@ async function reabrirTriagem(cliId){
   if(!t.atendimento) return;
   t.reaberta={em:hoje(), quem:eu.id, antes:t.atendimento};
   delete t.atendimento;
-  if(!await salvarTriagem(cliId, t)) return aviso("Não consegui reabrir — tente de novo");
+  if(!await salvarTriagem(cliId, t)) return aviso("Não foi possível reabrir — tente de novo");
   subCad="triagem"; guardar("crm_subcad","triagem");
   repintarFicha();
   aviso("Triagem reaberta — confira e encerre de novo para voltar às Anotações");
@@ -155,7 +155,10 @@ async function sincronizarParcelasHon(c, pcId, h){
   const pref=`hon:${pcId}:`;
   const ja=(D.pagamentos||[]).filter(p=>String(p.todo_item_id||"").startsWith(pref));
   const ks=D.casosDoCliente.get(c.id)||[];
-  const casoId=(ks.find(k=>k.fase!=="encerrado")||{}).id||null;
+  // 27.11.2026 · o caso ligado ao pré-caso, quando houver (antes ia ao primeiro caso aberto, que podia ser outro benefício)
+  const pc=precasosDe(c).find(p=>p.id===pcId)||{};
+  const lig=(pc.caso_id && D.casoPorId.get(pc.caso_id)) || ks.find(k=>(k.precaso||{}).id===pcId);
+  const casoId=(lig || ks.find(k=>k.fase!=="encerrado")||{}).id||null;
   const novos=parcelasHon(h).filter(x=>x.venc);
   try{
     for(const x of novos){
@@ -176,7 +179,7 @@ async function sincronizarParcelasHon(c, pcId, h){
       await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"DELETE"});
       D.pagamentos=D.pagamentos.filter(y=>y!==p);
     }
-  }catch(e){ return aviso("Não consegui acertar as parcelas — guarde de novo"); }
+  }catch(e){ return aviso("Não foi possível acertar as parcelas — guarde de novo"); }
   // F236 · as parcelas nascem com o lembrete de cobrança ligado; só o desligado à mão fica desligado
   if((((c.campos||{}).cobranca)||{}).lembrar!==false) await lembretesCobranca(c, true);
 }
@@ -324,7 +327,7 @@ async function gerarCasoDoPre(cliId, pcId){
   try{
     try{ [k]=await criar({...base, ...extras, ...(pc.sub ? {subespecie:pc.sub} : {})}); }
     catch(e){ if(/subespecie|natureza|marcadores|42703|PGRST204/.test(String(e.message||e))) [k]=await criar({...base, etapa:extras.etapa}); else throw e; }
-  }catch(e){ return aviso("Não consegui criar o caso — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível criar o caso — tente de novo"); }
   if(!linha){
     D.casos.push(k); D.casoPorId.set(k.id,k);
     if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
@@ -477,7 +480,7 @@ async function manterEmEscritorio(cliId, pcId){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
-  }catch(e){ return aviso("Não consegui guardar — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   c.campos=campos; aviso("Cliente mantido em Escritório", false); repintarFicha();
 }
 // ══════════════════════════════════════════════════════════════════════════
@@ -553,8 +556,8 @@ async function criarCasoEscritorio(cliId){
   try{
     try{ [k]=await criar(sub ? {...base, subespecie:sub} : base); }
     catch(e){ if(sub && /subespecie|42703|PGRST204/.test(String(e.message||e))) [k]=await criar(base); else throw e; }
-  }catch(e){ return aviso("Não consegui criar o caso — tente de novo"); }
-  if(!k) return aviso("Não consegui criar o caso — tente de novo");
+  }catch(e){ return aviso("Não foi possível criar o caso — tente de novo"); }
+  if(!k) return aviso("Não foi possível criar o caso — tente de novo");
   fecharCaixa();
   D.casos.push(k); D.casoPorId.set(k.id,k);
   if(!D.casosDoCliente.has(cliId)) D.casosDoCliente.set(cliId,[]);
@@ -593,7 +596,7 @@ async function anexarPreCaso(cliId, inpId){
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
       ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
-      : "Não consegui enviar o arquivo — tente de novo");
+      : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
 // a nota ganha corpo: importante, urgente, de qual pré-caso, atribuir e
@@ -679,7 +682,7 @@ async function salvarNotaAtendimento2(cliId){
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
-  }catch(e){ return aviso("Não consegui guardar a anotação — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
   if(/@\p{L}/u.test(t)) await mencionarNoCliente(cliId, t);   // F236 · o @ da anotação do atendimento avisa a pessoa
   if(prazoFatal){
     const k=ksAtivos[0];
@@ -752,7 +755,14 @@ async function apagarNotaAtendimento(cliId, idx){
   c.campos={...(c.campos||{}), atendimento:notas};
   await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}).catch(()=>{});
-  aviso("Anotação apagada", false); repintarFicha();
+  repintarFicha();
+  // F828 · Desfazer devolve a nota ao mesmo lugar
+  avisoDesfazer("Anotação apagada", async ()=>{
+    const at=[...((c.campos||{}).atendimento||[])]; at.splice(Math.min(idx, at.length), 0, n);
+    c.campos={...(c.campos||{}), atendimento:at};
+    await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({campos:c.campos})}).catch(()=>{});
+    repintarFicha(); });
 }
 // checklist dentro da anotação: itens marcáveis, com autor no risco
 async function notaChecklistItem(cliId, idx){
@@ -1013,6 +1023,11 @@ function rapidasDoCliente(c){
 const rapidaPendente = n => n && n.origem==="rapida" && !n.distribuida;
 const rapidasPendentes = c => (((c && c.campos) || {}).atendimento || []).filter(rapidaPendente);
 const IC_NOTA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M8 13h5M8 17h7"/><path d="m18.4 2.6 3 3L14 13l-4 1 1-4 7.4-7.4Z"/></svg>`;
+// F866 · a pasta do cliente ao lado do microfone e das Anotações rápidas (pedido do Paulo, 29.11.2026); o atalho crmpasta: é do Windows
+function botaoPastaFicha(c){
+  if(celular()) return "";
+  return `<button class="det-imp det-pasta" onclick="abrirExplorer('${c.id}')" title="Abrir a pasta do cliente no Windows Explorer" aria-label="Abrir a pasta do cliente no Windows Explorer">${CAD_IC.pasta.replace(/width="12" height="12"/,'width="20" height="20"')}</button>`;
+}
 function botaoRapidas(c){
   const p = rapidasPendentes(c).length;
   const t = p ? `Anotações rápidas: ${p} para distribuir a um caso` : "Anotações rápidas";
@@ -1105,6 +1120,7 @@ function anotacaoRapida(pre, cliId){
       <button style="margin-left:auto" onclick="salvarAnotacaoRapida()" title="Guardar agora">Guardar<span class="sr-only"> agora</span></button>
     </div>`);
   const b=document.getElementById("ar-busca");
+  document.getElementById("ar-texto").value = lerRascunho("ar");   // F828
   if(cliId && D.cliPorId.get(cliId)){ arEscolher(cliId); return; }
   if(b){ b.focus(); if(pre&&String(pre).trim()){ b.value=String(pre); arProcurar(b.value); } }
 }

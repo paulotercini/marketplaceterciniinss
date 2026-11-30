@@ -75,7 +75,7 @@ NOV.forEach((id, i) => FIX.andamentos.push({ id, caso_id: CASO1, origem: "pat", 
   conf("o lido foi gravado uma vez", lidos.length === 1 && lidos[0][0].andamento_id === NOV[0]);
   conf("a linha marcada sai da lista mesmo com a barra quebrada", !(await linha(NOV[0])));
   const a1 = await aviso();
-  conf("o aviso não diz que a gravação falhou", !/consegui marcar/i.test(a1));
+  conf("o aviso não diz que a gravação falhou", !/possível marcar/i.test(a1));
   conf("o aviso conta o motivo verdadeiro", /lido/i.test(a1) && /barra quebrada de propósito/.test(a1));
   await p.evaluate(() => { montarSidebar = window.__barra; });
 
@@ -83,7 +83,7 @@ NOV.forEach((id, i) => FIX.andamentos.push({ id, caso_id: CASO1, origem: "pat", 
   lidoFalha = true;
   await p.click(`.nov[data-and="${NOV[1]}"] [data-ler]`);
   await p.waitForTimeout(500);
-  conf("a gravação que falha é avisada como falha", /Não consegui marcar como lido/.test(await aviso()));
+  conf("a gravação que falha é avisada como falha", /Não foi possível marcar como lido/.test(await aviso()));
   conf("e a linha continua na lista", await linha(NOV[1]));
 
   // 3) na ficha, a gravação que falha não marca o andamento como lido

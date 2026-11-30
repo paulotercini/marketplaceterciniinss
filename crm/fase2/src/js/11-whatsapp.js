@@ -51,6 +51,51 @@ function botaoZapCliente(cliId){
     style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
     title="ler as mensagens de WhatsApp deste cliente">${iconeFonte("zap")}${n?` <b>${n}</b><span class="sr-only"> nova${n>1?"s":""}</span>`:""}</button>`;
 }
+// F845 · Agendar: o advogado pede e a assistente virtual escreve ao cliente, oferece as vagas e agenda (plano aprovado em 28.11.2026)
+const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. Amanda"]];
+const profDoColab = id => { const n = String((D.colPorId.get(id)||{}).nome||"").split(" ")[0].toLowerCase(); return PROF_AG.some(([k])=>k===n) ? n : ""; };
+function botaoAgendarIA(cliId){
+  if(cfgApp("zap_ia_agendar_botao")!=="sim") return "";
+  return `<button class="btn-mini" onclick="abrirAgendarIA('${cliId}')" title="Pedir à assistente virtual que agende atendimento com este cliente pelo WhatsApp"><span aria-hidden="true">Agendar</span><span class="sr-only">Pedir à assistente virtual que agende atendimento</span></button>`;
+}
+function abrirAgendarIA(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  const resp = profDoColab(advogadoDoCliente(cliId)[0]) || "paulo";
+  const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado");
+  caixa(`<h3 style="margin:0 0 8px">Agendar <small class="meio-sub">· ${esc(c.nome)}</small></h3>
+    <fieldset class="ag-ia" style="border:0;padding:0;margin:0 0 8px"><legend>Quando</legend>
+      <label><input type="radio" name="ag-quando" value="urgente"> Urgente</label>
+      <label><input type="radio" name="ag-quando" value="data" onchange="document.getElementById('agia-dh').hidden=false"> Data e horário</label>
+      <label><input type="radio" name="ag-quando" value="sem_pressa" checked> Sem pressa</label>
+      <span id="agia-dh" hidden><input type="date" id="agia-data"> <input type="time" id="agia-hora" step="900"></span></fieldset>
+    <label style="display:block;margin:8px 0">Com quem <select id="ag-prof">${PROF_AG.map(([k,n])=>`<option value="${k}" ${k===resp?"selected":""}>${n}</option>`).join("")}</select></label>
+    ${ks.length?`<label style="display:block;margin:8px 0">Caso <select id="ag-caso"><option value="">nenhum</option>${ks.map(k=>`<option value="${k.id}">${esc(tituloCaso(k))}</option>`).join("")}</select></label>`:""}
+    <label style="display:block;margin:8px 0">Enviar em <input type="datetime-local" id="ag-enviar" value="${proximoUtil()}"></label>
+    <label style="display:block;margin:8px 0">Assunto (vai ao cliente: "para conversar sobre…")<br> <input id="ag-motivo" maxlength="140" placeholder="ex.: a perícia, a sentença, os documentos" style="width:100%"></label>
+    <p class="meio-sub">A assistente virtual escreve ao cliente pelo WhatsApp, oferece as vagas livres e agenda.</p>
+    <button class="btn-rap forte" onclick="enviarAgendarIA('${cliId}')" title="Enviar o pedido à assistente virtual">Enviar</button>`);
+}
+// F848 · por padrão a primeira mensagem sai no dia útil, das 8h às 18h: agora, se couber; senão às 8h do próximo dia útil
+function proximoUtil(d = new Date()){
+  const p = n => String(n).padStart(2,"0"), dentro = d.getDay()%6 && d.getHours()>=8 && d.getHours()<18;
+  if(!dentro){ if(d.getHours()>=18 || !(d.getDay()%6)) d.setDate(d.getDate()+1); while(!(d.getDay()%6)) d.setDate(d.getDate()+1); d.setHours(8,0,0,0); }
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+async function enviarAgendarIA(cliId){
+  const q = (document.querySelector('input[name="ag-quando"]:checked')||{}).value;
+  const v = id => (document.getElementById(id)||{}).value || null;
+  const motivo = String(v("ag-motivo")||"").trim();
+  if(motivo.length<4) return aviso("Informe o assunto do atendimento");
+  if(q==="data" && !(v("agia-data") && v("agia-hora"))) return aviso("Informe o dia e o horário");
+  // F869 · horário quebrado (16:23) chega ao cliente como "reservado": só quartos de hora
+  if(q==="data" && +v("agia-hora").slice(3,5) % 15) return aviso("Escolha o horário em quartos de hora (ex.: 16:15 ou 16:30)");
+  try{
+    const r = await api(`/rest/v1/rpc/agendar_programar`,{method:"POST", body:JSON.stringify({p_cliente:cliId, p_quando:q, p_prof:v("ag-prof"),
+      p_motivo:motivo, p_caso:v("ag-caso"), p_data:q==="data"?v("agia-data"):null, p_hora:q==="data"?v("agia-hora"):null, p_enviar_em:v("ag-enviar")?new Date(v("ag-enviar")).toISOString():null})});
+    if(r && r.erro) return aviso(r.erro);
+    fecharCaixa(); aviso(r&&r.programado?"Pedido programado: a mensagem sai no horário escolhido":"Pedido enviado: a assistente virtual escreveu ao cliente");
+  }catch(e){ aviso("O pedido não foi enviado: "+String(e.message||e).slice(0,120)); }
+}
 // F282 · o "Abrir ficha" do WhatsApp abre a ficha (o caso, quando há) com a conversa ao lado, como o botão WhatsApp da ficha
 async function fichaComZap(cliId){ await abrirFicha(cliId); if(clienteAberto===cliId) await zapAoLado(cliId); }
 // no celular não há "ao lado": a conversa cobriria a ficha que a pessoa pediu para ver (teste da colaboradora, 02.11.2026)
@@ -61,7 +106,7 @@ async function verZapCliente(cliId){
   const ms = await todas("zap_mensagens",
     `select=id,direcao,autor_id,por_bot,tipo,texto,midia_url,midia_nome,status,quando_wa,criado_em&conversa_id=in.(${ids})&direcao=neq.interna&status=neq.rascunho&order=momento.desc,seq.desc&limit=300`)
     .catch(()=>null);
-  if(ms===null) return aviso("Não consegui carregar as mensagens");
+  if(ms===null) return aviso("Não foi possível carregar as mensagens");
   ms.reverse();
   let dia = "";
   const linhas = ms.map(m=>{
@@ -172,7 +217,7 @@ async function ouvirAqui(btn, caminho){
     pl.appendChild(a);
     btn.disabled = false;
     a.play().catch(()=>{});
-  }catch(e){ btn.disabled = false; aviso("Não consegui abrir o áudio"); }
+  }catch(e){ btn.disabled = false; aviso("Não foi possível abrir o áudio"); }
 }
 function pularZap(ev, onda){
   const a = onda.closest(".zap-player").querySelector("audio");
@@ -189,7 +234,7 @@ async function abrirArquivoZap(caminho){
   if(!caminho) return;
   const guia = window.open("","_blank");
   try{ const u = await linkArquivo(caminho); if(guia) guia.location=u; else window.location=u; }
-  catch(e){ if(guia) guia.close(); aviso("Não consegui abrir o arquivo"); }
+  catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir o arquivo"); }
 }
 
 // Cliente que escreve de outro número (o da filha, o do vizinho) não casa pelo
@@ -324,14 +369,14 @@ async function gravarDuracao(inp){
   const o = Object.fromEntries(durTabela().map(x=>[x.id, x.min])), v = Math.round(+inp.value);
   if(!(v>0 && v<=600)) return aviso("Escreva um número de 1 a 600");
   o[inp.dataset.dur] = v;
-  try{ await guardarCfgApp("dur_tarefas", JSON.stringify(o)); aviso("Tempo guardado"); }catch(e){ aviso("Não consegui guardar"); }
+  try{ await guardarCfgApp("dur_tarefas", JSON.stringify(o)); aviso("Tempo guardado"); }catch(e){ aviso("Não foi possível guardar"); }
 }
 async function renderConfig(){
   tituloLista("⚙️ Configurações");
   document.getElementById("sub-lista").textContent=
     "Quem atende, o que o robô diz e quando os avisos saem. Vale para o escritório inteiro.";
   const meio = document.getElementById("conteudo-meio");
-  meio.innerHTML = `<p class="meio-sub">carregando…</p>`;
+  meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
   [cfgAvisos, cfgPassos, cfgSetores, cfgColabSet] = await Promise.all([
     todas("zap_avisos","select=*&order=ordem").catch(()=>[]),
     todas("zap_bot_passos","select=*&order=ordem").catch(()=>[]),
@@ -345,7 +390,8 @@ async function renderConfig(){
 
   meio.innerHTML =
     // F151 · a agenda de quarta: o endereço do Apps Script e o token do Paulo
-    `<h3 class="secao">📅 Agenda de atendimentos</h3>${cardLigarAgenda()}`
+    `<h3 class="secao">📅 Agenda de atendimentos</h3>${agendaUrl() && agendaToken() ? cardLigarAgenda()   // F828 · sem ligar, o formulário fica recolhido
+      : `<details class="aq-ligar-d"><summary class="meio-sub">Agenda do Google não ligada. Ligar</summary>${cardLigarAgenda()}</details>`}`
     + cfgDuracoes()
     + cfgRegrasModelos()
     +     // ── quem atende ──────────────────────────────────────────────────────
@@ -546,7 +592,7 @@ async function renderConfig(){
            <li>Volte aqui, cole no campo abaixo e salve.</li>
          </ol>
          <textarea id="cf-crps-cracha" rows="3" placeholder="cole aqui o crachá copiado"
-           style="width:100%;font-family:var(--f-mono,ui-monospace,Consolas,monospace);font-size:11px"></textarea>
+           style="width:100%;font-family:var(--f-mono,ui-monospace,Consolas,monospace);font-size:12px"></textarea>
          <div class="form-linha" style="margin-top:6px">
            <button class="btn" id="cf-crps-salvar" title="Salvar crachá">Salvar<span class="sr-only"> crachá</span></button>
            <span class="meio-sub">o crachá fica guardado num cofre que só o robô abre e não aparece nas telas.</span>
@@ -569,7 +615,7 @@ function estadoCRPS(){
 // o atalho que copia o crачhá do gov.br: lê o login e joga na área de transferência
 const BOOKMARKLET_CRPS = "javascript:(function(){var t=localStorage.getItem('ifs_auth');"
   + "if(!t){alert('Faça login no gov.br (consultaprocessos.inss.gov.br) primeiro.');return;}"
-  + "navigator.clipboard.writeText(t).then(function(){alert('Crachá copiado! Cole no CRM em "
+  + "navigator.clipboard.writeText(t).then(function(){alert('Crachá copiado. Cole no CRM em "
   + "Configurações → Recurso CRPS.');},function(){prompt('Copie o crachá:',t);});})()";
 
 function ligarConfig(){
@@ -676,7 +722,7 @@ function ligarConfig(){
       (D.config=D.config||new Map()).set("crps_estado","ok");
       aviso("Crachá guardado ✔ — o robô volta a consultar na próxima rodada", false);
       renderConfig();
-    }catch(e){ aviso("Não consegui guardar o crachá"); }
+    }catch(e){ aviso("Não foi possível guardar o crachá"); }
   };
   cfgSalva("cf-ini","zap_hora_inicio", el=>el.value||"08:00");
   cfgSalva("cf-fim","zap_hora_fim",    el=>el.value||"18:00");
@@ -881,7 +927,7 @@ function novoContato(pre){
     if(d.length===2) d = "";
     if(d && (d.length<10 || d.length>11)) return aviso("Telefone incompleto: escreva o DDD e o número");
     const ja = d ? clientesDoTelefone(d) : [];
-    if(ja.length && !confirm(`Este número já está na ficha de ${ja[0].nome}. Criar o contato mesmo assim?`)) return;
+    if(ja.length && !await confirmar(`Este número já está na ficha de ${ja[0].nome}. Criar o contato mesmo assim?`)) return;
     let cli;
     try{ [cli] = await api("/rest/v1/clientes",{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({nome, telefone: d ? fmtTelBR(d) : null, campos:{nao_cliente:true, contato:lerContato()}})}); }
@@ -969,7 +1015,7 @@ function renderContribuicoes(){
   const l = clientesContrib(), h = hoje();
   meio.innerHTML = `<div class="cli-todos"><ul class="cli-todos-l" id="ctb-l">${l.map(({c, q, px})=>
     `<li><button type="button" class="cli-todos-it" data-cli="${c.id}"><span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>
-      <span class="cli-todos-tx"><b>${esc(c.nome)}</b><span>${esc([qualFim(q), qualGuia(q), qualValor(q.valor)].filter(Boolean).join(" · "))}</span></span>
+      <span class="cli-todos-tx"><b>${esc(c.nome)}</b></span>
       <span class="ctb-px${px && px<=h ? " venc" : ""}">${px ? `pagar até ${fmtBarra(px)}` : "sem pagamento por vir"}</span></button>
       <button type="button" class="cad-mini" data-plano="${c.id}" title="ver o plano de pagamento">Plano</button></li>`).join("")
     || `<li class="meio-sub">Nenhum cliente com plano de pagamento ativo.</li>`}</ul></div>`;
@@ -1013,8 +1059,6 @@ function pintarClientesTodos(){
     const u = zapFotos.get(a.dataset.foto); if(u) a.outerHTML = `<img class="avatar foto-zap" src="${esc(u)}" alt="">`; }));
 }
 // 11.93 · DAD-12: o número do menu é o da tela: as futuras e as passadas sem confirmação de caso aberto
-function quantasPericias(){ const hj = hoje();
-  return D.eventos.filter(e=>e.status==="agendada" && (dataSP(e.data_hora)>=hj || (k=>!!k && k.fase!=="encerrado")(D.casoPorId.get(e.caso_id)))).length; }
 function renderAgenda(){
   tituloLista("🩺 Perícias & Audiências");
   document.getElementById("sub-lista").textContent="Agenda estruturada — adicione novas pela ficha do cliente.";
@@ -1088,8 +1132,8 @@ function itensDoCalendario(){
     // F450 · o retorno e a volta à fila se arrastam a outro dia; o prazo fatal, arrastado, abre a janela do prazo
     const desp = (k.ronda||{}).despacho, pz = {pz:{casoId:k.id}};
     if(k.prazo && !igual) push(k.prazo, prazoEhRetorno(k) ? "lembre" : "prazo",
-      `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "retorno" : "prazo fatal"})`, c.id,
-      prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Retorno"}} : pz);
+      `${c.nome}: ${k.lembrar_motivo||tituloCaso(k)} (${prazoEhRetorno(k) ? "prazo do Microsoft To Do" : "prazo fatal"})`, c.id,
+      prazoEhRetorno(k) ? {mov:{k, selo: desp && desp.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}} : pz);
     if(k.exigencia_prazo) push(k.exigencia_prazo,"exig",`${c.nome}: exigência vence${igual==="exig"?" (prazo fatal)":""}`,c.id,pz);
     if(k.dcb && !k.dcb_prorrogacao_pedida){
       push(k.dcb,"dcb",`${c.nome}: benefício cessa (pedir prorrogação)`,c.id);

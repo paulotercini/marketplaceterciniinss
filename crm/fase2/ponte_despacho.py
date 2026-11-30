@@ -78,7 +78,7 @@ def levar_estrelas(casos, listas, graph_client, simular=False):
 
 
 def main(argv):
-    if os.environ.get("PONTE_DESPACHO") == "0":
+    if os.environ.get("PONTE_DESPACHO") != "1":  # escrita no To Do só com autorização expressa (24.11.2026)
         print("ponte do despacho desligada (PONTE_DESPACHO=0). Nada foi enviado.")
         return 0
     if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_SERVICE_KEY"):
@@ -88,7 +88,8 @@ def main(argv):
                          "&ronda->despacho->>todo=is.null"
                          "&select=id,todo_task_id,origem_lista,prazo,importante,ronda") or []
     alvo = pendentes(casos)[:LIMITE]
-    estrelas = estrelas_a_levar(_rest("GET", "/rest/v1/casos?todo_task_id=not.is.null&fase=neq.encerrado"
+    # F862 · a ⭐ solta (sem despacho) só vai com PONTE_ESTRELA=1: a ordem de 29.11.2026 cobre a anotação e a data
+    estrelas = [] if os.environ.get("PONTE_ESTRELA") != "1" else estrelas_a_levar(_rest("GET", "/rest/v1/casos?todo_task_id=not.is.null&fase=neq.encerrado"
                                       "&or=(importante.is.true,todo_importante.is.true)"
                                       "&select=id,todo_task_id,origem_lista,importante,todo_importante") or [],
                                 {k["id"] for k in alvo})[:LIMITE]

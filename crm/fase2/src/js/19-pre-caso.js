@@ -7,7 +7,7 @@ async function planoParaLembrete(cliId, analiseId, itemId){
         detalhes:{origem:"plano", plano_item:p.id, analise_id:analiseId}, proximo_em:p.data,
         responsavel_id:eu.id, criado_por:eu.id, ativo:true})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Não consegui criar o lembrete — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível criar o lembrete — tente de novo"); }
   aviso(`Lembrete criado para ${fmt(p.data)}`, false); repintarFicha();
 }
 // "Verificar em DD/MM" na última anotação: a data seguinte à da anotação
@@ -1064,18 +1064,18 @@ async function subirPrevius(cliId, arqs){
   try{
     if(/pdf/i.test(arq.type) || /\.pdf$/i.test(arq.name)){ const l = await lerPdfPorPagina(arq); texto = l.texto || ""; paginas = l.paginas ?? null; }
     else texto = await arq.text();
-  }catch(e){ return aviso("Não consegui ler o arquivo: "+msgErro(e)); }
+  }catch(e){ return aviso("Não foi possível ler o arquivo: "+msgErro(e)); }
   texto = texto.replace(/\u0000/g, "");
   const p = lerPreviusTexto(texto);
   if(!p) return aviso("O arquivo não parece um relatório do Prévius.");
   if(p.cpf && p.cpf!==cpf) return aviso("O CPF do Prévius não é o desta ficha. Nada foi gravado.");
   const caminho = `previus/${cpf}/${nomeSeguro(arq.name)}`, pc = preCasoAberto(c);
-  try{ await subirArquivo(caminho, arq, BUCKET, true); }catch(e){ return aviso("Não consegui enviar o arquivo: "+msgErro(e)); }
+  try{ await subirArquivo(caminho, arq, BUCKET, true); }catch(e){ return aviso("Não foi possível enviar o arquivo: "+msgErro(e)); }
   let an;
   try{ [an] = await api(`/rest/v1/anexos?on_conflict=caminho`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},
     body:JSON.stringify({cliente_id:cliId, caso_id:(pc && pc.caso_id) || null, autor_id:eu.id, nome:`Prévius · ${arq.name}`, caminho,
       tipo:arq.type || null, tamanho:arq.size, origem:"previus", texto, paginas})}) || []; }
-  catch(e){ return aviso("Não consegui gravar o anexo: "+msgErro(e)); }
+  catch(e){ return aviso("Não foi possível gravar o anexo: "+msgErro(e)); }
   if(an){ D.anexos = (D.anexos||[]).filter(x=>x.caminho!==an.caminho); D.anexos.unshift(an); }
   repintarFicha();
   aviso("Prévius anexado ✔", false);

@@ -130,6 +130,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       localStorage.setItem("crm_tema", "v10");
     }, [SUPA, sess]);
     await instalarBanco(ctx, { SUPA, SESSAO: sess, banco });
+    await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F857 · os avisos do PJe valem fora da transição
     const p = await ctx.newPage();
     p.on("pageerror", e => erros.push(`${quem}: ${e.message}`));
     p.on("dialog", d => d.accept());
@@ -173,7 +174,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // a menção que já está no dia como tarefa minha (a do k10, hoje) não se repete na seção das menções
   conf(`o Meu Dia abre pelas vencidas, depois hoje e as menções (${md.secoes.map(x => x.split(" ")[0]).join(", ")})`,
     /^Vencidas/.test(md.secoes[0]) && /^Hoje/.test(md.secoes[1]) && /^Menções a você 1/.test(md.secoes[2]) && /recorremos/.test(md.txt));
-  conf("o próximo dia útil tem seção própria", md.secoes.some(x => /^(Amanhã|Até \S+, \d{2}\/\d{2})/.test(x)));
+  conf("F870 · o Meu Dia não tem a seção do próximo dia útil (só vencido e hoje)", !md.secoes.some(x => /^(Amanhã|Até \S+, \d{2}\/\d{2})/.test(x)));
   conf("Delegadas por mim fica recolhida embaixo e diz que a menção não foi lida",
     md.deleg && md.deleg.aberta === false && /1 sem leitura/.test(md.deleg.txt) && /não lida há 2 d/.test(md.deleg.txt));
   conf("o atalho leva ao Planejado já filtrado na pessoa", /filtroPlanColab=filtroDia;irPara\('planejado'\)/.test(md.sub));
@@ -192,7 +193,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`a lista da fase em Todos tem o mesmo número da barra (${lst.n} de ${lst.nBarra})`, lst.n === lst.nBarra && lst.n === 3);
   conf("com o filtro por pessoa, a lista diz quantos mostra de quantos", /mostrando 1 de 3/.test(lst.conta));
   conf("a lista começa pela data que cobra (o prazo do PJe de daqui a 3 dias vem antes do caso sem data)", lst.primeiro === "c1");
-  conf("o cliente com outro caso aberto avisa na linha", /\+1 caso/.test(lst.maisCaso));
+  conf("F867 · a linha enxuta não repete o aviso de outro caso aberto", !/\+1 caso/.test(lst.maisCaso));
   const nov = await paulo.evaluate(() => { visao = "novidades"; render();
     return [...document.querySelectorAll("#conteudo-meio h3.secao")].map(h => h.textContent.trim()); });
   // a perícia do PJe e o julgamento do CRPS em pauta: os dois pedem agendar (a pauta virou julgamento na frente crps)

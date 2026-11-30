@@ -9,7 +9,7 @@ async function balcaoCpf(cliId){
     return;
   }
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cpf})}); }
-  catch(e){ return msg.textContent = "Não consegui guardar o CPF. Tente de novo."; }
+  catch(e){ return msg.textContent = "Não foi possível guardar o CPF. Tente de novo."; }
   c.cpf = cpf; reindexarCliente(c); await abrirFicha(cliId); dossieDoAtendimento(cliId);
 }
 // o pré-cadastro da agenda era de quem já é cliente: as notas vão à ficha de verdade e o pré-cadastro sai da lista (F254, F256)
@@ -40,7 +40,7 @@ async function juntarFichas(preId, cliId){
       if(!c.telefone && lista[0]) await salvarCliCampo(cliId, "telefone", lista[0].numero);
     }
     await gravarCamposBalcao(pre, x=>({...x, nao_cliente:true, fundido_em:new Date().toISOString(), fundido_para:cliId}));
-  }catch(e){ aviso("Não consegui juntar as fichas. Tente de novo."); return false; }
+  }catch(e){ aviso("Não foi possível juntar as fichas. Tente de novo."); return false; }
   // a tabela que não tem a linha, ou que a RLS barra, não impede o resto
   for(const t of TAB_DO_CLIENTE)
     await api(`/rest/v1/${t}?cliente_id=eq.${preId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
@@ -55,7 +55,7 @@ const fichaJuntada = c => { const x = c.campos||{}; return !!(x.nao_cliente && (
 async function balcaoSemCpf(cliId){
   const c = D.cliPorId.get(cliId);
   try{ await gravarCamposBalcao(c, x=>({...x, atendimento:[...(x.atendimento||[]), notaBalcao("Chegou sem saber o CPF e sem documento com ele. O dossiê fica para o retorno.")]})); }
-  catch(e){ return aviso("Não consegui registrar. Tente de novo."); }
+  catch(e){ return aviso("Não foi possível registrar. Tente de novo."); }
   document.getElementById("bal-msg").innerHTML = `Registrado. Peça que traga um documento com o CPF (RG novo, CNH, carteira de trabalho, título de eleitor, cartão do SUS ou do banco). O advogado atende assim mesmo. <button class="btn-rap forte" onclick="balcaoPronto('${cliId}')" title="Avisar os advogados">Pronto<span class="sr-only"> para o advogado</span></button>`;
 }
 async function balcaoSenha(cliId){
@@ -64,7 +64,7 @@ async function balcaoSenha(cliId){
   try{
     await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId, tipo:"meu_inss", valor:v})});
     if(velha) await api(`/rest/v1/credenciais?id=eq.${velha.id}`,{method:"DELETE"}).catch(()=>{});
-  }catch(e){ return aviso("Não consegui guardar a senha. Tente de novo."); }
+  }catch(e){ return aviso("Não foi possível guardar a senha. Tente de novo."); }
   aviso("Senha guardada", false); await abrirFicha(cliId); dossieDoAtendimento(cliId, false);
 }
 async function balcaoGov(cliId, r){
@@ -77,7 +77,7 @@ async function balcaoGov(cliId, r){
   }
   const gov = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], ...(r==="sem"?{sem:true}:{})};
   try{ await gravarCamposBalcao(c, x=>({...x, gov, ...(r==="sem" ? {atendimento:[...(x.atendimento||[]), notaBalcao("Sem acesso ao gov.br no balcão: o dossiê não foi baixado.")]} : {})})); }
-  catch(e){ return aviso("Não consegui registrar. Tente de novo."); }
+  catch(e){ return aviso("Não foi possível registrar. Tente de novo."); }
   const s = document.querySelector(".bal-gov"); if(s) s.textContent = govTxt(gov);
   msg.innerHTML = r==="sem"
     ? `Registrado. Se o cliente puder, crie ou recupere a conta em acesso.gov.br agora e rode o dossiê. Se não, o advogado atende com os papéis que ele trouxe; o CNIS em PDF entra pelo <b>Inserir</b> do quadro CNIS.`
@@ -121,7 +121,7 @@ async function chegouSalvar(cliId){
     if(!outro){ const r = await api(`/rest/v1/clientes?select=*&cpf=eq.${cpf}`).catch(()=>[]); if(r && r[0]){ outro = r[0]; D.clientes.push(outro); D.cliPorId.set(outro.id, outro); reindexarCliente(outro); } }
     if(outro){ msg.innerHTML = `Este CPF já é de <b>${esc(outro.nome)}</b>. <button class="btn-rap forte" onclick="chegouJuntar('${cliId}','${outro.id}')" title="Levar as notas desta ficha à de ${esc(outro.nome)} e testar a senha dele">Abrir</button>`; return; }
     try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cpf})}); }
-    catch(e){ return msg.textContent = "Não consegui guardar o CPF. Tente de novo."; }
+    catch(e){ return msg.textContent = "Não foi possível guardar o CPF. Tente de novo."; }
     c.cpf = cpf; reindexarCliente(c);
   }
   if(senha){
@@ -129,7 +129,7 @@ async function chegouSalvar(cliId){
     try{
       await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId, tipo:"meu_inss", valor:senha})});
       if(velha) await api(`/rest/v1/credenciais?id=eq.${velha.id}`,{method:"DELETE"}).catch(()=>{});
-    }catch(e){ return msg.textContent = "Não consegui guardar a senha. Tente de novo."; }
+    }catch(e){ return msg.textContent = "Não foi possível guardar a senha. Tente de novo."; }
   }
   await abrirFicha(cliId); chegouAtendimento(cliId);
 }
@@ -139,7 +139,7 @@ async function chegouJuntar(preId, cliId){
 }
 async function chegouGov(cliId){
   const c = D.cliPorId.get(cliId), gov = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0]};
-  try{ await gravarCamposBalcao(c, x=>({...x, gov})); }catch(e){ return aviso("Não consegui registrar. Tente de novo."); }
+  try{ await gravarCamposBalcao(c, x=>({...x, gov})); }catch(e){ return aviso("Não foi possível registrar. Tente de novo."); }
   fecharCaixa(); aviso("Senha conferida", false);
 }
 function chegouErrada(cliId){
@@ -168,7 +168,7 @@ function chegouNovo(ev){
     let cli;
     try{ [cli] = await api(`/rest/v1/clientes`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({nome, cpf, telefone: tel.length>2 ? fmtTelBR(tel) : null, campos:{atendimento:[notaBalcao("Cliente cadastrado na recepção, na chegada ao atendimento.")]}})}); }
-    catch(e){ return msg.textContent = "Não consegui criar o cliente. Tente de novo."; }
+    catch(e){ return msg.textContent = "Não foi possível criar o cliente. Tente de novo."; }
     D.clientes.push(cli); D.cliPorId.set(cli.id, cli); reindexarCliente(cli);
     if(senha) await api(`/rest/v1/credenciais`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cli.id, tipo:"meu_inss", valor:senha})})
       .catch(()=>aviso("O cliente gravou, mas a senha não: cadastre de novo pela ficha"));
@@ -220,7 +220,7 @@ async function registrarMovimento(casoId, i){
   const texto = `${rot==="Outro" ? "" : `${rot}`}${det ? `${rot==="Outro" ? "" : ": "}${det}` : ""}${data ? ` (${fmtBarra(data)})` : ""}${rot==="Outro" ? "" : "."}`.replace(/\.\.$/, ".");
   let and = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, importante:true})}); }
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, importante:true, ao_todo:true})}); }   // F862 · vai ao To Do
   catch(e){ return aviso("Não gravou — tente de novo"); }
   if(!and) return;
   fecharCaixa();
@@ -241,14 +241,17 @@ async function registrarMovimento(casoId, i){
   }
   const antes = Object.fromEntries(Object.keys(muda).map(c=>[c, k[c]===undefined ? null : k[c]]));   // 11.92 · JUR-06
   Object.assign(k, muda);
-  if(Object.keys(muda).length) await patchCaso(casoId, muda).catch(()=>{});
+  if(Object.keys(muda).length) try{ await patchCaso(casoId, muda); }
+    catch(e){ Object.assign(k, antes); montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha();
+      return aviso("A anotação foi gravada, mas o caso NÃO foi atualizado. Registre o movimento de novo."); }
   // a data da perícia ou da pauta vira lembrete do advogado responsável, nesse dia
+  let semLembrete = "";   // vai na faixa do Desfazer: um aviso() aqui seria coberto por ela no mesmo instante
   if(data && efeito==="data") try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:advId || eu.id, atribuido_por:eu.id, lembrar_em:data, natureza:"lembrete"})}); tarefaNaMemoria(tf); }catch(e){}
+      body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:advId || eu.id, atribuido_por:eu.id, lembrar_em:data, natureza:"lembrete"})}); tarefaNaMemoria(tf); }catch(e){ semLembrete = ". O lembrete da data não foi gravado: "+String(e.message||e).slice(0,80); }
   if(advId && advId!==eu.id) criarMencoes(texto, casoId, and.id, [advId]).catch(()=>{});
   montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha();
   // 11.92 · JUR-06: desfazer como no "Em análise": o caso volta e a anotação sai (com a menção e o lembrete, em cascata no banco)
-  avisoDesfazer(`${rot}${adv && adv.id!==eu.id ? ` · ${adv.nome.split(" ")[0]} avisado` : ""}`, async ()=>{
+  avisoDesfazer(`${rot}${adv && adv.id!==eu.id ? ` · ${adv.nome.split(" ")[0]} avisado` : ""}${semLembrete}`, async ()=>{
     Object.assign(k, antes);
     if(Object.keys(antes).length) await patchCaso(casoId, antes).catch(()=>{});
     await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
@@ -263,8 +266,8 @@ function linhaAdvogado(c, parc=""){
   const id = advogadoDoCliente(c.id)[0], co = D.colPorId.get(id);
   // F254 · o "fora da lista" segue à vista; o botão de mudar foi ao ⋯ do cabeçalho (F274, itemNaoCliente)
   const nc = ehContato(c) ? ` · ${seloContato(c)}` : souAdmin() && !ehClienteDaLista(c) ? ` · <span class="chip neutro">fora da lista Clientes</span>` : "";
-  return `<span class="cli-adv">Responsável<span class="fp2-sr"> pelo cliente:</span> <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')"
-    title="trocar o advogado responsável por este cliente: é quem a ⭐ e a movimentação avisam">${esc(co ? co.nome : "escolher")} ▾</button>${nc}${parc ? `<span class="cli-adv-parc">${parc}</span>` : ""}</span>`;
+  return `<span class="cli-adv"><span class="cli-adv-l">Responsável<span class="fp2-sr"> pelo cliente:</span> <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')"
+    title="trocar o advogado responsável por este cliente: é quem a ⭐ e a movimentação avisam">${esc(co ? co.nome : "escolher")} ▾</button>${nc}</span>${parc ? `<span class="cli-adv-parc">${parc}</span>` : ""}</span>`;
 }
 function itemNaoCliente(c){
   if(!souAdmin()) return "";
@@ -691,7 +694,7 @@ async function gravarPrazoDoc(id, data){
   try{
     await api(`/rest/v1/tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({prazo:data||null})});
-  }catch(e){ return aviso("Não consegui gravar a data — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível gravar a data — tente de novo"); }
   t.prazo=data||null; fecharCaixa();
   aviso(data?`📅 entrega até ${fmt(data)}`:"Pedido sem data", false);
   if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -791,7 +794,7 @@ async function datarDocs(ids, data){
   try{
     for(const [d, ts] of porData)
       await api(`/rest/v1/tarefas?id=in.(${ts.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({prazo:d})});
-  }catch(e){ return aviso("Não consegui gravar as datas — tente de novo"); }
+  }catch(e){ return aviso("Não foi possível gravar as datas — tente de novo"); }
   for(const [d, ts] of porData) for(const id of ts){ const t = D.tarefas.find(x=>x.id===id); if(t) t.prazo = d; }
   aviso(fila.length>1 ? `📅 ${fila.length} pedidos com data de entrega` : `📅 entrega até ${fmt(data || fila[0].sug)}`, false);
   render();
@@ -845,11 +848,27 @@ function voltarLigado(){ try{ return !navigator.webdriver || localStorage.getIte
 function inicioVoltar(){ return soIdentificacao() ? "agendaq" : "meudia"; }
 function modalAberto(){ const m = document.getElementById("modal"); return !!(m && m.innerHTML && m.style.display!=="none"); }
 function temVoltar(){
-  return !!(document.getElementById("proc-inteiro") || modalAberto() || painelPz || painelZapCli
-    || document.getElementById("app")?.classList.contains("zap-conv-aberta") || clienteAberto || visao!==inicioVoltar());
+  return !!(document.getElementById("proc-inteiro") || modalAberto() || painelPz || painelZapCli || _pcli
+    || document.getElementById("app")?.classList.contains("zap-conv-aberta") || clienteAberto || _telas.length || visao!==inicioVoltar());
+}
+// F828 · a tela e a ficha ficam no endereço (#planejado, #fase:inss, #meudia/<cliente>): recarregar mantém as duas, o
+// Ctrl+clique abre a ficha em outra aba, e as telas visitadas formam uma pilha para o voltar levar à anterior
+function hashLido(){ try{ return decodeURIComponent(location.hash||""); }catch(e){ return ""; } }   // function: lida na carga, antes desta linha
+function hashTela(){
+  if(!voltarLigado()) return {};
+  const m = /^#([a-z_]+(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());
+  return m ? {v:m[1], c:m[2]} : {};
+}
+const linkFicha = cliId => location.pathname + location.search + "#" + visao + "/" + cliId;
+function marcarTela(){
+  if(visao!==_telaAtual){ if(_telaAtual && !_voltandoTela && _telas.push(_telaAtual) > 30) _telas.shift(); _telaAtual = visao; _voltandoTela = false; }
+  const h = "#" + visao + (clienteAberto ? "/" + clienteAberto : "");
+  if(hashLido()!==h) try{ history.replaceState(history.state, "", h); }catch(e){}
 }
 function armarVoltar(){
-  if(!voltarLigado() || _voltarDesarmando) return;
+  if(!voltarLigado()) return;
+  marcarTela();
+  if(_voltarDesarmando) return;
   const armado = history.state && history.state.crm==="voltar";
   try{
     if(temVoltar() && !armado) history.pushState({crm:"voltar"}, "");
@@ -860,13 +879,17 @@ function armarVoltar(){
 function voltarUmPasso(){
   if(document.getElementById("proc-inteiro")) return fecharProcessoInteiro();
   if(modalAberto()) return fecharCaixa();
+  if(_pcli) return fecharPainelCli();   // F828 · o painel do cliente fecha antes de a tela mudar
   if(painelPz || painelZapCli) return fecharPainelPrazo();
   if(document.getElementById("app")?.classList.contains("zap-conv-aberta")) return voltarListaZap();
   if(clienteAberto){
     if(document.getElementById("detalhe")?.classList.contains("atend-tela")) return sairModoAtendimento(clienteAberto);
     return fecharFicha();
   }
+  _voltandoTela = true;
+  if(_telas.length) return irPara(_telas.pop());
   if(visao!==inicioVoltar()) return irPara(inicioVoltar());
+  _voltandoTela = false;
 }
 window.addEventListener("popstate", e=>{
   if(!voltarLigado()) return;

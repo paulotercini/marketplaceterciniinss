@@ -48,13 +48,13 @@ async function cliqueColab(b, rows){
   try{
     if(ac==="regra"){ const t = document.getElementById("colab-regra-txt").value.trim(); if(!t) return;
       await api(`/rest/v1/rpc/colab_regra`,{method:"POST",body:JSON.stringify({p_texto:t})}); aviso("Regra gravada"); return renderSugestoesDia(); }
-    if(ac==="revogar"){ const r = b.closest("[data-regra]"); if(!confirm("Revogar esta regra?")) return; await descarta(r.dataset.regra); return r.remove(); }
+    if(ac==="revogar"){ const r = b.closest("[data-regra]"); if(!await confirmar("Revogar esta regra?")) return; await descarta(r.dataset.regra); return r.remove(); }
     const el = b.closest(".sug-colab"), s = (rows||[]).find(x=>x.id===el.dataset.sug); if(!s) return;
     if(ac==="ficha") return abrirFicha(s.cliente_id);
     if(ac==="aprovar"){ const t = el.querySelector(".sug-dia-txt").value.trim(); if(!t) return;
       await api(`/rest/v1/rpc/colab_aprovar`,{method:"POST",body:JSON.stringify({p_id:s.id, p_texto:t})}); aviso("Aprovada"); }
     else if(ac==="descartar") await descarta(s.id);
-    else if(ac==="desfazer"){ if(!confirm("Desfazer o que o Claude gravou neste caso?")) return;
+    else if(ac==="desfazer"){ if(!await confirmar("Desfazer o que o Claude gravou neste caso?")) return;
       await api(`/rest/v1/rpc/colab_desfazer`,{method:"POST",body:JSON.stringify({p_id:s.id})}); aviso("Desfeito"); }
     else return;
     el.remove();
@@ -146,6 +146,8 @@ async function enviarZap(){
   if(!zapNota && barraAssumir(zapConvs.find(x=>x.id===conv))) return;
   if(_zapDesf){ clearTimeout(_zapDesf.timer); _zapDesf = null; document.querySelector(".ze-desf")?.remove(); }
   if(!zapNota && /\{[a-z_]+\}/.test(txt)){ travaZap(); return aviso("Há dado do caso sem preencher na mensagem"); }
+  const dest = zapNota ? null : await destinoComAgendada(conv);   // F869
+  if(!zapNota && !dest) return;
   t.value=""; t.style.height=""; guardarRascZap(conv, "");
   // nota interna nasce com direcao E status 'interna' — o banco recusa
   // qualquer nota que tente entrar na fila de envio
@@ -155,7 +157,7 @@ async function enviarZap(){
         ? {conversa_id:conv, direcao:"interna", autor_id:eu.id,
            texto:txt, status:"interna"}
         : {conversa_id:conv, direcao:"saida", autor_id:eu.id,
-           texto:txt, status:"fila", responde_a:zapResponder||null})});
+           texto:txt, ...dest, responde_a:zapResponder||null})});
   }catch(e){ t.value = txt; travaZap(); guardarRascZap(conv, txt); return aviso(msgErro(e)); }
   if(!zapNota && _sugUsada.has(conv)){
     const sug = _sugUsada.get(conv); _sugUsada.delete(conv);
@@ -196,20 +198,21 @@ async function mandarArquivoZap(colado, conv = zapAberta){
   // 60 MB é o teto do WhatsApp; barrar aqui evita o arquivo subir para nada
   if(arq.size > 60*1024*1024) return aviso("Arquivo grande demais para o WhatsApp (máx. 60 MB)");
   if(barraAssumir(zapConvs.find(x=>x.id===conv))) return;
+  const dest = await destinoComAgendada(conv); if(!dest) return;   // F869
   const campo = () => zapAberta===conv ? document.getElementById("zap-txt") : null;   // o campo só é desta conversa enquanto ela está aberta
   const nome = nomeSeguro(arq.name || "arquivo");
   const caminho = `zap/${conv}/enviados/${Date.now()}-${nome}`;
   const legenda = ((campo() ? campo().value : rascZap()[conv]) || "").trim();
   aviso("Enviando "+nome+"…", false);
   try{ await subirArquivo(caminho, arq); }
-  catch(e){ return aviso("Não consegui subir o arquivo: "+e.message); }
+  catch(e){ return aviso("Não foi possível subir o arquivo: "+e.message); }
   if(campo()) campo().value = "";
   guardarRascZap(conv, "");
   try{
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id,
         tipo:tipoDoArquivo(arq), texto:legenda||null, midia_url:caminho,
-        midia_nome:arq.name||nome, midia_mime:arq.type||null, status:"fila"})});
+        midia_nome:arq.name||nome, midia_mime:arq.type||null, ...dest})});
   }catch(e){
     // a legenda volta ao campo, ou ao rascunho da conversa, para não se perder
     if(campo()) campo().value = legenda;
@@ -376,7 +379,7 @@ async function pedirHistoricoZap(){
 async function historicoTodasZap(){
   zapMaisAberto = false;
   const desde = new Date(Date.now()-3*864e5).toISOString(), agora = new Date().toISOString();
-  if(!confirm("Pedir ao celular as mensagens que faltam em todas as conversas dos últimos 3 dias?")) return;
+  if(!await confirmar("Pedir ao celular as mensagens que faltam em todas as conversas dos últimos 3 dias?")) return;
   let n = 0;
   try{
     const r = await api(`/rest/v1/zap_conversas?ultima_em=gte.${desde}&automatica=not.is.true&select=id`,{method:"PATCH",
@@ -438,7 +441,7 @@ function encerrarConversa(){
     const noCaso = document.getElementById("ze-caso")?.checked;
     fecharCaixa();
     const num = await api(`/rest/v1/rpc/zap_encerrar`,{method:"POST",
-      body:JSON.stringify({p_conversa:zapAberta, p_obs:obs||null, p_autor:eu.id})}).catch(e=>{ aviso("Não consegui encerrar: "+e.message); return undefined; });
+      body:JSON.stringify({p_conversa:zapAberta, p_obs:obs||null, p_autor:eu.id})}).catch(e=>{ aviso("Não foi possível encerrar: "+e.message); return undefined; });
     if(num===undefined) return;
     if(obs && noCaso) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:ks[0].id, autor_id:eu.id, origem:"whatsapp",
@@ -524,6 +527,8 @@ function agendarZap(){
     const d = document.getElementById("za-dia").value, h = document.getElementById("za-hora").value||"09:00";
     const quando = new Date(`${d}T${h}:00-03:00`);
     if(!d || quando.getTime() < Date.now()+60000) return aviso("Escolha um horário no futuro");
+    const sem = new Date(`${d}T12:00:00-03:00`).getUTCDay();   // F869
+    if((sem===0 || sem===6 || ehFeriado(d)) && !await confirmar("O dia escolhido é fim de semana ou feriado. Agendar mesmo assim?")) return;
     fecharCaixa();
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:zapAberta, direcao:"saida", autor_id:eu.id, texto:txt,
@@ -532,6 +537,35 @@ function agendarZap(){
     aviso(`Agendada para ${fmtTS(quando.toISOString())} às ${h} 🗓`);
     await abrirConversa(zapAberta);
   };
+}
+// F869 · havendo agendada pendente, o envio pergunta para não inverter a ordem (arquivo antes da saudação)
+async function destinoComAgendada(conv){
+  const ag = await api(`/rest/v1/zap_mensagens?conversa_id=eq.${conv}&status=eq.agendada&select=status,enviar_em&order=enviar_em.desc&limit=1`).catch(()=>null);
+  const pend = (ag||[]).filter(m=>m.status==="agendada");
+  if(!pend.length) return {status:"fila"};
+  const q = pend[0].enviar_em;
+  return new Promise(res=>{
+    caixa(`<h3>Há mensagem agendada nesta conversa</h3><p class="meio-sub">Agendada para ${diaZap(q)}, ${horaSP(q)}.</p>
+      <div class="form-linha" style="margin-top:10px;flex-wrap:wrap">
+        <button class="btn-rap" id="zg-tudo">Enviar tudo agora</button>
+        <button class="btn-mini" id="zg-depois">Enviar depois da agendada</button>
+        <button class="btn-mini" id="zg-so">Enviar só este agora</button></div>`);
+    document.getElementById("zg-tudo").onclick = async()=>{
+      fecharCaixa();
+      // a agendada tem seq menor: entra na fila e sai antes do novo item
+      await api(`/rest/v1/zap_mensagens?conversa_id=eq.${conv}&status=eq.agendada`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"fila"})});
+      res({status:"fila"});
+    };
+    document.getElementById("zg-depois").onclick = ()=>{ fecharCaixa(); res({status:"agendada", enviar_em:q}); };
+    document.getElementById("zg-so").onclick = ()=>{ fecharCaixa(); res({status:"fila"}); };
+  });
+}
+// F869 · editar: o texto volta ao campo e a agendada é cancelada, para compor e agendar de novo
+async function editarAgendada(id){
+  const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
+  if(!r || !r.length) return aviso("Esta mensagem já saiu");
+  await abrirConversa(zapAberta);
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
 }
 async function cancelarAgendada(id){
   if(!await confirmar("Cancelar esta mensagem agendada? Ela não será enviada.")) return;
@@ -713,6 +747,7 @@ function descartarAudioZap(){
 async function enviarAudioZap(){
   if(!zapAudio) return;
   if(barraAssumir(zapConvs.find(x=>x.id===zapAudio.conversa))) return;
+  const dest = await destinoComAgendada(zapAudio.conversa); if(!dest || !zapAudio) return;   // F869
   const {blob, conversa} = zapAudio;
   descartarAudioZap(); pintarConversaGuardando();
   const caminho = `zap/${conversa}/enviados/${Date.now()}-audio.webm`;
@@ -721,7 +756,7 @@ async function enviarAudioZap(){
     await subirArquivo(caminho, new File([blob], "audio.webm", {type: blob.type}));
     await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conversa_id:conversa, direcao:"saida", autor_id:eu.id, tipo:"audio",
-        midia_url:caminho, midia_nome:"audio.webm", midia_mime:blob.type||"audio/webm", status:"fila",
+        midia_url:caminho, midia_nome:"audio.webm", midia_mime:blob.type||"audio/webm", ...dest,
         responde_a: conversa===zapAberta ? (zapResponder||null) : null})});
   }catch(e){ return aviso("Não enviei o áudio: "+msgErro(e)); }
   if(conversa===zapAberta){ zapResponder = null; await abrirConversa(conversa); }
@@ -756,7 +791,7 @@ async function transferirConversa(){
       return `<button class="btn-rap" data-zt="${c.id}"${ja?` disabled title="${esc(c.nome)} já atende esta conversa"`:""}>${esc(c.nome)}${ja?" (já atende)":""}</button>`; }).join("")}</div>
     ${zapAux.setores.length?`<p class="zx-rot">Setor</p><div class="form-linha">${zapAux.setores.map(s=>
       `<button class="btn-rap" data-zts="${s.id}" style="border-color:${esc(s.cor)};color:${esc(s.cor)}">${esc(s.nome)}</button>`).join("")}</div>`:""}
-    <input id="zt-motivo" placeholder="motivo (opcional): é caso judicial…" style="width:100%;margin-top:10px">`);
+    <input id="zt-motivo" placeholder="Motivo (opcional)" aria-label="Motivo (opcional)" style="width:100%;margin-top:10px">`);
   const enviar = async (para, setor) => {
     const mt = (document.getElementById("zt-motivo").value||"").trim(); fecharCaixa();
     try{
@@ -949,7 +984,7 @@ function pedirTransferencia(){
     <p class="meio-sub">A conversa está com ${esc(at.nome)}. O pedido vai a ${esc(at.nome)} e aos gestores em Menções, com o link da conversa.</p>
     <p class="zx-rot">Para quem</p>
     <div class="form-linha">${eqs.map(x=>`<button class="btn-rap ${x.id===eu.id?"on":""}" data-zpp="${x.id}">${x.id===eu.id?"Para mim":esc(x.nome)}</button>`).join("")}</div>
-    <input id="zpp-motivo" placeholder="motivo (opcional): o cliente é meu…" style="width:100%;margin-top:10px">
+    <input id="zpp-motivo" placeholder="Motivo (opcional)" aria-label="Motivo (opcional)" style="width:100%;margin-top:10px">
     <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="zpp-ok">Pedir</button></div>`);
   let para = eu.id;
   document.querySelectorAll("[data-zpp]").forEach(b=>b.onclick=()=>{
@@ -987,7 +1022,7 @@ async function iaZap(acao){
     <div style="white-space:pre-wrap">${esc(r.texto)}</div>`);
   const t = document.getElementById("zap-txt");
   if(!t || zapAberta!==conv) return;
-  if(t.value.trim() && !confirm("Trocar o que está escrito pelo rascunho da IA?")) return;
+  if(t.value.trim() && !await confirmar("Trocar o que está escrito pelo rascunho da IA?")) return;
   t.value = r.texto; t.focus(); t.dispatchEvent(new Event("input"));
   aviso("Rascunho da IA no campo: confira e ajuste antes de enviar", false);
 }
@@ -995,7 +1030,7 @@ async function naoEhAutomatica(){
   if(!zapAberta) return;
   try{ await api(`/rest/v1/zap_conversas?id=eq.${zapAberta}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
          body:JSON.stringify({automatica:false, status:"aberta"})}); }
-  catch(e){ return aviso("Não consegui desfazer: "+msgErro(e)); }
+  catch(e){ return aviso("Não foi possível desfazer: "+msgErro(e)); }
   const c = zapConvs.find(x=>x.id===zapAberta); if(c){ c.automatica=false; c.status="aberta"; }
   aviso("A conversa voltou à fila", false);
   abrirConversa(zapAberta);
@@ -1030,7 +1065,7 @@ async function identificarDocZap(msgId){
       await api(`/rest/v1/anexos?on_conflict=caminho`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
         body:JSON.stringify({caso_id:casoId, cliente_id:cli.id, autor_id:eu.id, nome:nome||"Documento do WhatsApp",
           caminho:m.midia_url, tipo:m.midia_mime||null, origem:"whatsapp", andamento_id:andId||null})});
-    }catch(e){ return aviso("Não consegui juntar: "+msgErro(e)); }
+    }catch(e){ return aviso("Não foi possível juntar: "+msgErro(e)); }
     aviso("Documento juntado ao caso ✔", false);
   };
 }
@@ -1043,8 +1078,9 @@ async function virarAndamento(msgId){
   if(!ks.length) return aviso("Este cliente ainda não tem processo");
   const gravar = async casoId => {
     fecharCaixa();
-    await api(`/rest/v1/rpc/zap_virar_andamento`,{method:"POST",
-      body:JSON.stringify({p_mensagem:msgId, p_caso:casoId, p_autor:eu.id})});
+    try{ await api(`/rest/v1/rpc/zap_virar_andamento`,{method:"POST",
+      body:JSON.stringify({p_mensagem:msgId, p_caso:casoId, p_autor:eu.id})}); }
+    catch(e){ return aviso("Não foi possível registrar: "+msgErro(e)); }
     aviso("Registrado no histórico do processo ✔");
   };
   if(ks.length===1) return gravar(ks[0].id);
@@ -1105,7 +1141,7 @@ async function anotarMsgZap(msgId, cliId){
     fecharCaixa();
     try{ await api(`/rest/v1/rpc/zap_virar_andamento`,{method:"POST",
       body:JSON.stringify({p_mensagem:msgId, p_caso:casoId, p_autor:eu.id})}); }
-    catch(e){ return aviso("Não consegui anotar: "+msgErro(e)); }
+    catch(e){ return aviso("Não foi possível anotar: "+msgErro(e)); }
     aviso("Anotado na linha do tempo do caso ✔", false);
     if(clienteAberto) abrirFicha(clienteAberto);
   };

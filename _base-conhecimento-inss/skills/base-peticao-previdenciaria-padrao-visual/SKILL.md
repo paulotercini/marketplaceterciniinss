@@ -19,6 +19,8 @@ O uso de componente Visual Law, opcional desde a Onda 174 e limitado a três por
 
 Converter o .docx em PDF e abrir a primeira página. Conferir a logo com fundo branco, o timbre, o primeiro título preto e o recuo. Abrir a última página e conferir o fecho com a unidade federativa. Sem essa conferência a peça não é entregue.
 
+Negrito nas partes principais e data do fecho (`@fecho DD/MM/AAAA`) já na primeira versão. Entrega do .docx e do .pdf na pasta do cliente, `G:\Meu Drive\Processos\<letra>\<Nome> #<CPF>`, na forma de `peticao-previdenciaria`, Fase 3.
+
 ## Cruzamentos
 
 `peticao-previdenciaria` é a dona do fluxo e dos scripts. `base-revisao-peticao-aprofundada` usa o mesmo `medir_peca.py` na Camada 6. `printscreen-impacto` insere os destaques no .docx gerado.

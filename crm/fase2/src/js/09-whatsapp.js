@@ -55,6 +55,35 @@ function nomeDaConversa(c){
 }
 
 const clienteDaConversa = c => c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+// 27.11.2026 · ordem do Paulo (auditoria, item 9b): "Este telefone é de" na ficha (próprio, mãe, filho, cônjuge, outro
+// com nome), gravado no telefone da lista (de, de_nome) e mostrado no cabeçalho da conversa
+const TEL_DE = ["próprio","mãe","filho(a)","cônjuge","outro"];
+const fim8 = n => String(n||"").replace(/\D/g,"").slice(-8);
+function telDe(cli, tel){ const k = fim8(tel); const t = cli && k.length===8 && telefonesDe(cli).find(x=>fim8(x.numero)===k); return t && t.de ? t : null; }
+const telDeTexto = t => !t ? "" : t.de==="próprio" ? "o próprio cliente" : [t.de==="outro" ? "outra pessoa" : t.de, t.de_nome].filter(Boolean).join(" · ");
+// item 9a: a conversa sem ficha que fala de caso, benefício ou processo, ou cujo número já apareceu em anotação, é
+// quase sempre cliente conhecido escrevendo de outro número; o alerta oferece o Vincular
+const RE_ASSUNTO_CASO = /\b(processo|benef[ií]cio|aposentadori|aux[ií]lio|per[ií]cia|inss|bpc|loas|pens[aã]o|meu caso|requerimento|recurso)/i;
+const falaDeCaso = msgs => (msgs||[]).some(m=>m.direcao==="entrada" && RE_ASSUNTO_CASO.test(m.texto||""));
+const _zapNasNotas = new Map();   // os 8 dígitos → ids dos clientes cujas anotações citam o número (null enquanto busca)
+function numeroNasNotas(tel){
+  const k = fim8(tel); if(k.length!==8) return [];
+  if(_zapNasNotas.has(k)) return _zapNasNotas.get(k) || [];
+  _zapNasNotas.set(k, null);
+  api(`/rest/v1/andamentos?select=caso_id&excluir=not.is.true&or=(texto.ilike.*${k}*,texto.ilike.*${k.slice(0,4)}-${k.slice(4)}*)&limit=20`).catch(()=>[]).then(r=>{
+    _zapNasNotas.set(k, [...new Set((r||[]).map(a=>(D.casoPorId.get(a.caso_id)||{}).cliente_id).filter(Boolean))]);
+    if(zapAberta && visao==="whatsapp") pintarConversa(); });   // só a tela do WhatsApp; a conversa ao lado da ficha não repinta
+  return [];
+}
+function alertaSemFicha(c, msgs){
+  if(!c || clienteDaConversa(c) || c.automatica) return "";
+  const ids = numeroNasNotas(c.telefone), assunto = falaDeCaso(msgs);
+  if(!ids.length && !assunto) return "";
+  const nomes = ids.map(id=>D.cliPorId.get(id)).filter(Boolean);
+  return `<p class="zt-pergunta zt-semficha" role="note"><b>Cliente conhecido sem ficha?</b> ${nomes.length
+    ? `O número aparece em anotação de ${nomes.slice(0,2).map(x=>esc(x.nome)).join(" e ")}.` : "A conversa fala de caso, benefício ou processo."}
+    <button class="zl-link" onclick="vincularConversa(${nomes.length ? `'${nomes[0].id}'` : ""})" title="Vincular a conversa à ficha do cliente">Vincular</button></p>`;
+}
 // o advogado responsável pelo cliente da conversa (F245), ao lado do nome (pedido do Paulo, 25.10.2026)
 const advDaConversa = c => { const cli = clienteDaConversa(c); if(!cli) return "";
   return (D.colPorId.get((advogadoDoCliente(cli.id)||[])[0])||{}).nome || ""; };
@@ -276,6 +305,7 @@ function dadosDaConversaZap(c){
   const igual = !!cli && !c.contato_nome && nomeDaConversa(c)===cli.nome && !representadosDe(cli, String(c.telefone||"").replace(/\D/g,"").slice(-8)).length;
   return { sub: `             <span class="zt-fala${igual?" zt-fala-igual":""}">${clienteDaLinha(c)}</span>
              <span class="mono">${esc(foneZap(c.telefone))}</span>
+             ${(t=>t?`<span class="zt-telde">Este telefone é de: <b>${esc(t)}</b></span>`:"")(telDeTexto(telDe(cli, c.telefone)))}
              ${zapAgendHtml(c)}
              ${advDaConversa(c)?`<span>Adv. <b>${esc(advDaConversa(c))}</b></span>`:""}
              ${c.bot_ativo&&c.bot_passo?`<span class="zt-robo" title="o passo do robô nesta conversa">Robô: <b>${esc(rotPasso(c.bot_passo))}</b>${c.bot_desde?` desde ${diaZap(c.bot_desde)} ${horaSP(c.bot_desde)}`:""}</span>`:""}
@@ -362,13 +392,14 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
                  ${(cfgApp("zap_bot_ligado")||"sim")==="sim"?`<button onclick="alternarBot()">${c.bot_ativo?"Calar o robô nesta conversa":"Religar o robô nesta conversa"}</button>
                  ${!fim&&(zapAux.passos||[]).length?`<button onclick="levarRobo()" title="Levar o robô a um passo…"><span aria-hidden="true">Robô…</span><span class="sr-only">Levar o robô a um passo…</span></button>`:""}`:""}
                  <button onclick="pedirHistoricoZap()" title="${esc(c.historico_resultado||"pede ao celular as mensagens que faltam nesta conversa")}">${c.historico_pedido&&!c.historico_feito?"Buscando o histórico no celular…":"Buscar histórico no celular"}</button>
-                 ${cfgApp("zap_ia_plantao")==="sim"?`<button onclick="mudarConversa({ia_conversa:!c.ia_conversa})">${c.ia_conversa?"A IA deixa de conversar com este número":"A IA conversa com este número"}</button>
-                 <button onclick="mudarConversa({sem_ia:!c.sem_ia})">${c.sem_ia?"A IA volta a responder esta conversa":"A IA não responde esta conversa"}</button>`:""}
+                 ${cfgApp("zap_ia_plantao")==="sim"?`<button onclick="mudarConversa({ia_conversa:${!c.ia_conversa}})">${c.ia_conversa?"A IA deixa de conversar com este número":"A IA conversa com este número"}</button>
+                 <button onclick="mudarConversa({sem_ia:${!c.sem_ia}})">${c.sem_ia?"A IA volta a responder esta conversa":"A IA não responde esta conversa"}</button>`:""}
                </details>`:""}
              </div>
            </details>
          </div>
        </div>
+       ${alertaSemFicha(c, zapMsgs)}
        ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
        ${c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
@@ -543,13 +574,6 @@ async function carregarExtraZap(cli, ks){
   const aberta = zapConvs.find(x=>x.id===zapAberta);
   if(aberta && aberta.cliente_id===cli.id) pintarPainelZap(aberta);
 }
-function ultimoAndZap(a){
-  if(!a) return "";
-  const quem = a.autor_id ? ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0] : "portal";
-  const t = String(a.texto||"").replace(/^(PJe|eproc TJSP|e-SAJ TJSP)\s*\([^)]*\)\s*:?\s*/,"").split("\n")[0].trim();
-  return `<div class="zp-ult"><span>Último andamento · ${dmaZap(dataSP(a.criado_em)).slice(0,5)}${quem?` · ${esc(quem)}`:""}</span>
-    ${esc(t.length>110 ? t.slice(0,110)+"…" : t)}</div>`;
-}
 function pintarPainelZap(c){
   const el = document.getElementById("zap-painel"); if(!el) return;
   const cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
@@ -637,37 +661,6 @@ async function prazoComZap(cliId, i){
   if(j>=0) return abrirPainelPrazo(j);
   // a data sem caso (qualidade, decadência, contribuição) mora na aba Prazos do cliente
   if(!soIdentificacao() && clienteAberto===cliId){ abaAtiva = 5; repintarFicha(); }
-}
-async function concluirTarefaZap(id){
-  if(!podeGravarCaso()) return;   // F355 · o nível 1 conversa, mas não grava no caso
-  const t = (D.tarefas||[]).find(x=>x.id===id); if(!t) return;
-  t.concluida = true; t.concluida_em = new Date().toISOString();
-  await api(`/rest/v1/tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({concluida:true, concluida_em:t.concluida_em})});
-  plim(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
-}
-function novaTarefaZap(){
-  if(!podeGravarCaso()) return;   // F355 · o nível 1 conversa, mas não grava no caso
-  const c = zapConvs.find(x=>x.id===zapAberta), cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id); if(!cli) return;
-  const ks = (D.casosDoCliente.get(cli.id)||[]).filter(k=>k.fase!=="encerrado");
-  caixa(`<h3>Nova tarefa de ${esc(cli.nome)}</h3>
-    <input id="zt-tit" style="width:100%" placeholder="O que fazer (entende 'amanhã', 'sexta', 'dia 15')">
-    <div class="form-linha" style="margin-top:8px"><input type="date" id="zt-prazo">
-      ${ks.length>1?`<select id="zt-caso">${ks.map(k=>`<option value="${k.id}">${esc(k.beneficio||k.titulo||"caso")}</option>`).join("")}</select>`:""}</div>
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="zt-ok" title="Criar tarefa"><span aria-hidden="true">Tarefa</span><span class="sr-only">Criar tarefa</span></button></div>`);
-  const ti = document.getElementById("zt-tit"); ti.focus();
-  const criar = async()=>{
-    if(!ti.value.trim()) return;
-    const nat = dataNatural(ti.value.trim()), pz = document.getElementById("zt-prazo").value;
-    const sel = document.getElementById("zt-caso");
-    const [linha] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({titulo:nat.titulo, prazo:pz||nat.prazo||null, cliente_id:cli.id,
-        caso_id: sel ? sel.value : (ks[0]||{}).id || null})});
-    D.tarefas.push(linha); fecharCaixa(); aviso("Tarefa criada ✔");
-    pintarPainelZap(c);
-  };
-  document.getElementById("zt-ok").onclick = criar;
-  ti.onkeydown = e=>{ if(e.key==="Enter") criar(); };
 }
 // F187 · Painel da equipe (só o gestor), como o do SMBot: totais, por setor e
 // por atendente. Clicar num número filtra a lista à esquerda.
@@ -844,7 +837,7 @@ function ditarZap(){
     if(dito && zapAberta===conv) corrigirZap(); };
   _ditado = r; bt && bt.classList.add("gravando");
   try{ r.start(); aviso("Ditando… toque de novo no botão para parar", false); }
-  catch(e){ _ditado = null; bt && bt.classList.remove("gravando"); aviso("Não consegui iniciar o ditado"); }
+  catch(e){ _ditado = null; bt && bt.classList.remove("gravando"); aviso("Não foi possível iniciar o ditado"); }
 }
 async function corrigirZap(){
   const t = document.getElementById("zap-txt"), conv = zapAberta; if(!t || !conv) return;
@@ -909,7 +902,8 @@ function bolhaZap(m, cli, seguida){
     ? `<button class="zap-anexo" onclick="verMidiaZap('${m.id}')">📎 ${esc(m.midia_nome||m.tipo)}</button>`
       + (m.texto?`<div>${m.tipo==="audio"?"🎤 ":""}${esc(m.texto)}</div>`:"")
     : m.tipo==="contato" ? contatoZap(m.texto)
-    : m.texto ? textoZap(m.texto) : esc(`[${m.tipo}]`);
+    : m.texto ? textoZap(m.texto)
+    : m.tipo==="audio" ? `<span class="meio-sub">🎤 áudio antigo, não baixado — só no celular</span>` : esc(`[${m.tipo}]`);
   // F332 · apagada no WhatsApp: a equipe continua vendo o que foi escrito, riscado
   const apag = m.apagada_em ? `<div class="zap-apag">${zic("proibido",13)}${m.direcao==="entrada"?"O cliente apagou esta mensagem":m.alterar&&m.alterar.acao==="apagar"?`Apagada por ${esc((D.colPorId.get(m.alterar.por)||{}).nome||"escritório")}`:"Apagada no celular"} em ${diaZap(m.apagada_em)}, ${horaSP(m.apagada_em)}</div>` : "";
   const lk = !m.apagada_em && !m.midia_url && m.texto ? (m.texto.match(RX_LINK_ZAP)||[])[0] : null;
@@ -924,7 +918,7 @@ function bolhaZap(m, cli, seguida){
     ${citada?`<div class="zap-cit" onclick="irParaMsg('${citada.id}')">${esc(textoCurto(citada))}</div>`
       : m.responde_a||m.responde_externo?`<div class="zap-cit">mensagem citada (antiga)</div>`:""}
     ${m.status==="agendada"?`<div class="zap-ag">${zic("agenda",14)}Agendada para ${diaZap(m.enviar_em)}, ${horaSP(m.enviar_em)}
-        <button class="zl-link" onclick="cancelarAgendada('${m.id}')">cancelar</button></div>`:""}
+        ${m.midia_url?"":`<button class="zl-link" onclick="editarAgendada('${m.id}')">editar</button> · `}<button class="zl-link" onclick="cancelarAgendada('${m.id}')">cancelar</button></div>`:""}
     ${lk?previaHtml(limpaLink(lk)):""}
     ${apag}<div class="txt">${corpo}</div>
     ${m.status==="rascunho"?`<div class="zap-rev">
@@ -1110,7 +1104,7 @@ async function verMidiaZap(id){
   const guia = window.open("","_blank");
   try{ const u = await linkArquivo(m.midia_url);
        if(guia) guia.location=u; else window.location=u; }
-  catch(e){ if(guia) guia.close(); aviso("Não consegui abrir o arquivo"); }
+  catch(e){ if(guia) guia.close(); aviso("Não foi possível abrir o arquivo"); }
 }
 
 // F422af · a sugestão da IA na conversa assumida fica acima do campo; Usar a leva ao campo, para alterar antes de enviar
@@ -1217,7 +1211,7 @@ async function renderSugestoesDia(){
     const b = ev.target.closest("button"); if(!b) return;
     if(b.id==="sug-todas"){
       const cards = [...meio.querySelectorAll(".sug-dia")].filter(x=>!x.querySelector(".sug-dia-txt").disabled);
-      if(!confirm(`Enviar ${cards.length} mensagem(ns) aos clientes?`)) return;
+      if(!await confirmar(`Enviar ${cards.length} mensagem(ns) aos clientes?`)) return;
       let n = 0; for(const el of cards){ const s = itens.find(x=>x.id===el.dataset.sug); const t = el.querySelector(".sug-dia-txt").value.trim(); if(!t) continue;
         try{ await enviar(s, t); n++; }catch(e){ aviso(msgErro(e)); } }
       aviso(`${n} enviada(s)`); return renderSugestoesDia();

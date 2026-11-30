@@ -45,6 +45,7 @@ FIX.tarefas = [{ id: "t-f441", titulo: "Tarefa pessoal fictícia", concluida: fa
     if (f) corpo = corpo.filter(x => x.cliente_id === f[1]);
     return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) });
   });
+  await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F872 · o Planejado com os alertas do CRM vale fora da transição
   const p = await ctx.newPage();
   p.on("pageerror", e => erros.push("pageerror: " + e.message));
   await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
@@ -52,7 +53,7 @@ FIX.tarefas = [{ id: "t-f441", titulo: "Tarefa pessoal fictícia", concluida: fa
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(() => { filtroPlanColab = null; filtroPlanNat = ""; visao = "planejado"; render(); });
   await p.waitForTimeout(300);
-  const bt = p.locator('section.pl-grupo[data-tom="venc"] .reag-bt');
+  const bt = p.locator('section.pl-grupo[data-tom="venc"] .reag-bt[onclick^="reagendarVencidas"]');
   conf("o cabeçalho das Vencidas tem o botão Reagendar", await bt.count() === 1);
   conf("o botão diz uma palavra", (await bt.locator('[aria-hidden="true"]').textContent()) === "Reagendar");
   const reag = await p.evaluate(() => _reagVenc.filter(reagendavel).map(i => i.k ? i.k.id : i.t ? i.t.id : "tc"));
@@ -74,7 +75,7 @@ FIX.tarefas = [{ id: "t-f441", titulo: "Tarefa pessoal fictícia", concluida: fa
   await p.locator("#aviso .aviso-bt").click(); await p.waitForTimeout(500);
   conf("desfazer devolve as datas", patches.length > n0 && await p.evaluate(d => D.casoPorId.get("b4410000-0000-0000-0000-000000000001").prazo !== d, amanha));
   await p.evaluate(() => { visao = "meudia"; render(); }); await p.waitForTimeout(300);
-  conf("o Meu Dia também tem o Reagendar", await p.locator('section.pl-grupo[data-tom="venc"] .reag-bt').count() === 1);
+  conf("o Meu Dia também tem o Reagendar", await p.locator('section.pl-grupo[data-tom="venc"] .reag-bt[onclick^="reagendarVencidas"]').count() === 1);
 
   console.log("=== F442 · Reagendar os vencidos ===");
   ok.forEach(([n, v]) => console.log((v ? "PASSOU  " : "FALHOU  ") + n));

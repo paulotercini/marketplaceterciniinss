@@ -97,7 +97,7 @@ async function salvarCampo(campo, cliId){
       if(r && r[0]){ outro = r[0]; D.clientes.push(outro); D.cliPorId.set(outro.id, outro); reindexarCliente(outro); } }
     // F542 · o CPF de outra ficha é a mesma pessoa em dois cadastros: junta esta na que tem o CPF
     if(outro){
-      if(!confirm(`Esse CPF já é de ${outro.nome}. Juntar esta ficha à dela? As anotações, os telefones e o que estiver preso a esta ficha passam para lá, e nada é apagado.`)) return;
+      if(!await confirmar(`Esse CPF já é de ${outro.nome}. Juntar esta ficha à dela? As anotações, os telefones e o que estiver preso a esta ficha passam para lá, e nada é apagado.`)) return;
       if(await juntarFichas(cliId, outro.id)){ montarSidebar(); abrirFicha(outro.id); }
       return;
     }
@@ -112,7 +112,7 @@ async function salvarCampo(campo, cliId){
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({[campo]:novo})});
   }catch(e){ return aviso(/duplicate|unique/i.test(e.message) ? "Esse CPF já está em outro cadastro"
-                                                             : "Não consegui guardar — tente de novo"); }
+                                                             : "Não foi possível guardar — tente de novo"); }
   c[campo]=novo;
   reindexarCliente(c);
   aviso(`${CAMPOS_CLI[campo].rot} atualizado ✔`);
@@ -155,6 +155,10 @@ async function anexar(casoId, cliId){
   const inp=document.getElementById("arq-inp"), arq=inp&&inp.files&&inp.files[0];
   if(!arq) return;
   inp.value="";                                   // permite mandar o mesmo de novo
+  await anexarArquivo(casoId, cliId, arq);
+}
+// F832 · o mesmo envio, com o nome que diz o que é (o laudo, a manifestação, os quesitos do cartão da perícia)
+async function anexarArquivo(casoId, cliId, arq, nome=arq.name){
   if(arq.size > MAX_ARQ) return aviso("Arquivo grande demais (máximo 20 MB)");
   const stamp=new Date().toISOString().replace(/[:.]/g,"-").toLowerCase();
   const caminho=`${cliId}/${stamp}-${nomeSeguro(arq.name)}`;
@@ -163,16 +167,16 @@ async function anexar(casoId, cliId){
     await subirArquivo(caminho, arq);
     const [an]=await api(`/rest/v1/anexos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, cliente_id:cliId, autor_id:eu.id,
-        nome:arq.name, caminho, tipo:arq.type||null, tamanho:arq.size})});
+        nome, caminho, tipo:arq.type||null, tamanho:arq.size})});
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`📎 Anexou: ${arq.name}`})});
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`📎 Anexou: ${nome}`})});
     if(an) (D.anexos=D.anexos||[]).unshift(an);
     aviso("📎 Arquivo anexado");
     if(clienteAberto) abrirFicha(clienteAberto);
   }catch(e){
     aviso(/40[34]|bucket/i.test(e.message)
       ? "Rode o schema.sql mais novo no Supabase para usar os anexos"
-      : "Não consegui enviar o arquivo — tente de novo");
+      : "Não foi possível enviar o arquivo — tente de novo");
   }
 }
 async function apagarAnexo(id){
@@ -672,13 +676,13 @@ async function piImagens(){
   const pecas = e.pecas.filter(d=>/pdf|jpe?g|png/.test(d.tipo||""));
   if(!pecas.length) return aviso("Nenhuma peça em PDF ou imagem");
   const total = pecas.reduce((s,d)=>s + (+d.paginas || 1), 0);
-  if(total > 100 && !confirm(`São cerca de ${total} folhas em imagem. Baixar assim mesmo?`)) return;
+  if(total > 100 && !await confirmar(`São cerca de ${total} folhas em imagem. Baixar assim mesmo?`)) return;
   aviso("Desenhando as folhas…", false);
   try{
     if(!window.JSZip) await new Promise((ok, erro)=>{
       const s = document.createElement("script");
       s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-      s.onload = ok; s.onerror = ()=>erro(new Error("não consegui carregar o compactador"));
+      s.onload = ok; s.onerror = ()=>erro(new Error("não foi possível carregar o compactador"));
       document.head.appendChild(s);
     });
     const zip = new JSZip(); let falhas = 0, n = 0;
@@ -702,7 +706,7 @@ async function piImagens(){
     }
     salvarBlob(`${rotuloDoCaso(e.k).arquivo}-folhas.zip`, await zip.generateAsync({type:"blob"}));
     aviso(falhas ? `⬇ ${n} folhas; ${falhas} peça(s) não baixaram` : `⬇ ${n} folhas em JPG`);
-  }catch(err){ aviso("Não consegui montar as imagens: " + err.message); }
+  }catch(err){ aviso("Não foi possível montar as imagens: " + err.message); }
 }
 // F497 · o botão IA de um documento: Resumo, Prazo, Pontos e, no laudo, Laudo
 function botaoIaDoc(casoId, chave, nome, cls){
@@ -893,7 +897,7 @@ async function desenharPeca(d, caixaEl){
   }catch(e){
     if(caixaEl._fora) return;
     if(!caixaEl.isConnected) sec.appendChild(caixaEl);
-    caixaEl.innerHTML = `<p class="meio-sub">Não consegui mostrar esta peça. <button class="btn-mini" onclick="${d.id?`abrirAnexo('${escJs(d.id)}')`:`abrirDecisao('${escJs(d.caminho)}')`}" title="Abrir em outra guia"><span aria-hidden="true">Abrir ↗</span><span class="sr-only">Abrir em outra guia</span></button></p>`;
+    caixaEl.innerHTML = `<p class="meio-sub">Não foi possível mostrar esta peça. <button class="btn-mini" onclick="${d.id?`abrirAnexo('${escJs(d.id)}')`:`abrirDecisao('${escJs(d.caminho)}')`}" title="Abrir em outra guia"><span aria-hidden="true">Abrir ↗</span><span class="sr-only">Abrir em outra guia</span></button></p>`;
 
     piAcender();
   }
@@ -913,7 +917,7 @@ function rotuloDoCaso(k){
   tit = tit || k.especie || k.beneficio || "";
   return { cliente:c.nome||"cliente", titulo:tit, arquivo:nomeSeguro(tit ? `${c.nome||"cliente"}-${tit}` : (c.nome||"cliente")) };
 }
-async function baixarDocsZip(casoId, soSel, lista){
+async function baixarDocsZip(casoId, soSel, lista, extras=[]){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const docs = lista || docsEscolhidos(k, soSel);
   aviso(`Juntando ${docs.length} documento(s)…`, false);
@@ -921,7 +925,7 @@ async function baixarDocsZip(casoId, soSel, lista){
     if(!window.JSZip) await new Promise((ok, erro)=>{
       const s = document.createElement("script");
       s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-      s.onload = ok; s.onerror = ()=>erro(new Error("não consegui carregar o compactador"));
+      s.onload = ok; s.onerror = ()=>erro(new Error("não foi possível carregar o compactador"));
       document.head.appendChild(s);
     });
     const zip = new JSZip(), usados = new Set();
@@ -939,9 +943,10 @@ async function baixarDocsZip(casoId, soSel, lista){
         zip.file(nome, await r.blob());
       }catch(e){ falhas++; }
     }
+    extras.forEach(([nome, conteudo])=>zip.file(nome, conteudo));   // F848 · a tela de Expedientes vai junto
     salvarBlob(`${rotuloDoCaso(k).arquivo}.zip`, await zip.generateAsync({type:"blob"}));
     aviso(falhas ? `⬇ zip pronto — ${falhas} documento(s) não baixaram` : "⬇ zip pronto");
-  }catch(e){ aviso("Não consegui montar o zip: "+e.message); }
+  }catch(e){ aviso("Não foi possível montar o zip: "+e.message); }
 }
 // O PACOTE PARA O CLAUDE: um .md único (o formato que ele lê inteiro de uma
 // vez), com o caso no topo, os LIMITES do que está ali, o índice e o texto de
@@ -1057,7 +1062,7 @@ async function digitalizadosClaude(casoId, soSel){
     if(!window.PDFLib) await new Promise((ok, erro)=>{
       const s = document.createElement("script");
       s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
-      s.onload = ok; s.onerror = ()=>erro(new Error("não consegui carregar o montador de PDF"));
+      s.onload = ok; s.onerror = ()=>erro(new Error("não foi possível carregar o montador de PDF"));
       document.head.appendChild(s);
     });
     const {PDFDocument, StandardFonts, rgb} = window.PDFLib;
@@ -1116,11 +1121,11 @@ async function digitalizadosClaude(casoId, soSel){
       bytes += bin.length;
     }
     await fechar();
-    if(!arquivos.length) return aviso("Não consegui montar o PDF dos digitalizados.");
+    if(!arquivos.length) return aviso("Não foi possível montar o PDF dos digitalizados.");
     arquivos.forEach((b, n)=>salvarBlob(`${arquivo}-digitalizados${arquivos.length>1?`-parte${n+1}`:""}.pdf`, new Blob([b], {type:"application/pdf"})));
     aviso(`📎 ${semTexto.length-falhas} digitalizado(s) em ${arquivos.length} PDF${arquivos.length>1?"s":""}`
       + `${falhas?` — ${falhas} não entraram (formato que não abre)`:""} — arraste junto com o 🤖 Pacote`);
-  }catch(e){ aviso("Não consegui montar o PDF: "+e.message); }
+  }catch(e){ aviso("Não foi possível montar o PDF: "+e.message); }
 }
 function caixaArquivos(k){
   // F185 · aqui fica só o que a equipe anexou; o que veio dos portais tem a aba Documentos

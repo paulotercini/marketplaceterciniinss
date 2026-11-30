@@ -176,6 +176,7 @@ def test_o_que_so_o_crm_tem():
     assert tipos(linhas) == ["so_no_crm", "tarefa_sumiu"]
 
 
-def test_lista_fora_do_mapa_sem_cpf_vai_so_para_o_resumo():
+def test_lista_fora_do_mapa_sem_cpf_vira_tarefa_particular():
+    # F857 · a tarefa sem CPF agora entra como particular; sem ela no banco, aparece como ausente
     linhas, resumo = roda([t("☕ André", "Ligar para o contador", id="m1")])
-    assert linhas == [] and resumo["fora_do_crm"] == {"☕ André": 1}
+    assert [l["tipo"] for l in linhas] == ["particular_ausente"] and resumo["fora_do_crm"] == {}
