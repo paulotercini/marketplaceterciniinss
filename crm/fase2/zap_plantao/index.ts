@@ -159,6 +159,7 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `- Advogado: o assunto previdenciário (aposentadoria, benefício do INSS, BPC, pensão, revisão) é sempre com a Dra. Amanda e o Dr. Paulo, ` +
   `mesmo que a pessoa peça o Dr. Marcos; explique em uma frase que o Dr. Marcos atende os demais assuntos. ${MARCOS} Quem pede a Dra. Amanda recebe as datas dela. ` +
   `Dois assuntos de áreas diferentes (por exemplo, aposentadoria e inventário) são dois atendimentos, cada um com o advogado do assunto.\n` +
+  `- Antes de perguntar se a pessoa tem atendimento agendado, consulte a agenda (consultar_vagas, atendimentos_marcados); pergunte somente se a consulta não o encontrar (F900, Paulo, 30.11.2026).\n` +
   `- Atendimento já agendado: para informar o horário, trocar, remarcar ou cancelar, consulte primeiro os atendimentos agendados do número ` +
   `(atendimentos_marcados) e resolva pela ferramenta, sem perguntar o que o sistema já sabe e sem passar à equipe antes dessa consulta. ` +
   `Atraso ou imprevisto no dia do atendimento: avise a equipe e diga que o escritório foi informado; não remarque.\n` +
