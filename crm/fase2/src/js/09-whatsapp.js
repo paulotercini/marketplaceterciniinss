@@ -472,8 +472,10 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
              <button onclick="this.closest('details').open=false;corrigirZap()" title="Corrigir com a IA o que está escrito">Corrigir<span class="sr-only"> com a IA</span></button>
              ${zapNota?"":`${c.sugestao_ia&&c.sugestao_ia.texto?"":`<button onclick="this.closest('details').open=false;iaSugestaoZap('outra')" title="Pedir uma sugestão de resposta à IA">Sugerir<span class="sr-only"> resposta</span></button>
              <button onclick="this.closest('details').open=false;iaSugestaoZap('aprofundar')" title="Sugestão com consulta completa">Aprofundar<span class="sr-only"> a sugestão</span></button>`}
+             <button onclick="this.closest('details').open=false;indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
+             <button onclick="this.closest('details').open=false;agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda">Atendimento<span class="sr-only"> presencial</span></button>
              <button onclick="this.closest('details').open=false;frasesZap()" title="Mensagens prontas"><span aria-hidden="true">Modelos</span><span class="sr-only">Mensagens prontas</span></button>
-             <button onclick="this.closest('details').open=false;agendarZap()" title="Agendar o envio">Agendar<span class="sr-only"> o envio</span></button>`}
+             <button onclick="this.closest('details').open=false;agendarZap()" title="Agendar o envio">Programar<span class="sr-only"> o envio</span></button>`}
            </div></details>
          <div class="ze-caixa">
            <textarea id="zap-txt" rows="1" placeholder="${zapNota?"Nota para a equipe":"Mensagem"}" title="${zapNota

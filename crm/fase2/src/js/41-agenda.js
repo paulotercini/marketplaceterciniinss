@@ -566,7 +566,7 @@ function pintarAgendaZap(){
   }
   const c = zagConversa(), cli = cliDaAgenda(c);
   el.innerHTML = `<section class="zag-cx" aria-label="Agenda de atendimentos">
-    <div class="zag-cab"><h3>Agenda de atendimentos</h3>
+    <div class="zag-cab"><h3><button type="button" class="zag-tit" onclick="irPara('agendaq')" title="abrir a tela da Agenda">Agenda de atendimentos</button></h3>
       <button onclick="zagCarregar(true)" title="atualizar as vagas" aria-label="Atualizar as vagas">↻</button>
       <button onclick="zagAlternar()" title="recolher a agenda" aria-label="Recolher a agenda">▾</button></div>
     <div class="zag-profs" role="group" aria-label="Profissional">${[["todos","Todos"], ...profs.map(pr=>[pr, nomeProf(pr)])].map(([id, nm])=>
