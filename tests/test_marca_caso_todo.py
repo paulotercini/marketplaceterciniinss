@@ -25,3 +25,9 @@ def test_marcas_planejadas():
     assert plano["a"] == "CRM · caso 1a2b3c4d" and plano["z"] == "CRM · lembrete 9c0d1e2f"
     assert plano["p"].startswith("CRM · tarefa ") and r["ja_marcada"] == 1
     assert r["fora_sem_correspondente_no_crm"] == 1 and r["marcas_repetidas"] == 0 and fora[0]["todo_task_id"] == "f"
+
+
+def test_ligada_a_mao():
+    t = [("L", {"id": "x", "status": "notStarted", "body": {"content": ""}})]
+    plano, r, fora = m.marcas_planejadas(t, [], [], [], {"x": "CRM · caso abcdef12"})
+    assert plano == {"x": "CRM · caso abcdef12"} and not fora
