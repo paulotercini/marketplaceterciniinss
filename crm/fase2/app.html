@@ -2387,8 +2387,8 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .app.celular .ze-linha{gap:6px}
   .app.celular .ze-caixa{flex-direction:row;align-items:flex-end;min-height:44px;box-sizing:border-box;padding:4px 4px 4px 12px;border-radius:22px}
   .app.celular .zap-escrever textarea#zap-txt{height:24px;align-self:center;font-size:16px;line-height:24px}
-  /* F681 · o campo no celular: dentro dele só emoji e anexo (ditar, corrigir, sugerir e aprofundar no +); cresce até duas linhas e rola */
-  .app.celular .zap-escrever textarea#zap-txt{max-height:48px!important;overflow-y:auto}
+  /* F681 · o campo no celular: dentro dele só emoji e anexo (ditar, corrigir, sugerir e aprofundar no +); cresce até seis linhas e rola (F883) */
+  .app.celular .zap-escrever textarea#zap-txt{max-height:144px!important;overflow-y:auto}
   .app .ze-ferr .ze-so-pc.gravando{display:inline-flex}
   .app.celular .ze-ferr{flex:none;min-height:0}
   /* F827 · Emojis e Anexar com 40 px de altura no celular (eram 28); a caixa perde 2 px de folga para não crescer */
@@ -2519,7 +2519,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .zap-conv.nova .l1 b{font-weight:700}
   .zap-conv.nova .l2{color:var(--texto);font-weight:600}
   .app:not(.celular) .zap-escrever .ze-caixa{flex-direction:row;align-items:flex-end;padding:4px 6px 4px 14px;border-radius:22px;min-height:44px;box-sizing:border-box}
-  .app:not(.celular) .zap-escrever textarea#zap-txt{align-self:center;min-height:24px;max-height:160px;line-height:22px;resize:none}
+  .app:not(.celular) .zap-escrever textarea#zap-txt{align-self:center;min-height:24px;max-height:176px;line-height:22px;resize:none}
   /* F572 · sem field-sizing: a troca content/fixed no campo esvaziado com foco derrubava a aba do Chrome (STATUS_BREAKPOINT) depois do envio; a altura vem do oninput */
   .app:not(.celular) .zap-escrever .ze-ferr{flex:none;min-height:0;align-items:center}
   .app:not(.celular) .zap-escrever .ze-vazio textarea#zap-txt{height:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -19455,7 +19455,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
      </div>`;
   pintarPainelZap(c);
   const t = document.getElementById("zap-txt");
-  t.oninput = ()=>{ t.style.height="auto"; t.style.height=Math.min(t.scrollHeight,140)+"px"; sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
+  t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
   travaZap();
   // F371 · o print colado (Ctrl+V) vai como foto, com o texto escrito de legenda
   t.onpaste = async e=>{
@@ -20510,6 +20510,7 @@ function travaZap(){
   const t = document.getElementById("zap-txt"), b = document.getElementById("zap-enviar"), av = document.getElementById("zap-falta");
   if(!t || !b) return;
   t.closest(".ze-linha")?.classList.toggle("ze-vazio", !t.value);   // F573: no lugar do :has(:placeholder-shown)
+  t.style.height="auto"; t.style.height = Math.min(t.scrollHeight, 176)+"px";   // F883: cresce com o texto, também quando o texto entra sem digitação (sugestão, modelo, rascunho); teto de 8 linhas e rola
   const faltam = zapNota ? [] : [...new Set((t.value||"").match(RX_CAMPO_ZAP)||[])];
   b.disabled = !!faltam.length;
   if(av){ av.hidden = !faltam.length; av.textContent = faltam.length ? `Preencha ou apague antes de enviar: ${faltam.join(", ")}` : ""; }
