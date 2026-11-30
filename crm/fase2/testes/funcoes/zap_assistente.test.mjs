@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias } from "../../zap_assistente/index.ts";
 
 assert.equal(mascarar("meu CPF 123.456.789-09 e NB 1234567890"), "meu CPF [número] e NB [número]");
+assert.equal(mascarar("crédito em 01/12/2026, período 27/09/2026 31/10/2026"), "crédito em 01/12/2026, período 27/09/2026 31/10/2026");
 assert.equal(mascarar("dia 12/03 às 9h, 3 filhos"), "dia 12/03 às 9h, 3 filhos", "data curta e número pequeno ficam");
 const t = transcricao([
   { direcao: "entrada", por_bot: false, tipo: "texto", texto: "oi, telefone 16 99999-0000", criado_em: "2026-10-25T10:00:00Z" },

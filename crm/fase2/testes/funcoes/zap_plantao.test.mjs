@@ -930,3 +930,13 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
 // F877 · cancelamento dito pela equipe prevalece sobre a agenda
 { const src = (await import("node:fs")).readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8");
   if (!src.includes("prevalece sobre atendimentos_marcados")) throw new Error("F877 ausente"); }
+
+// F895 · a anotação da equipe entra como contexto interno
+{ const m = await import("../../zap_plantao/index.ts");
+  const a = m.anotacoesEquipe({ casos: [{ beneficio: "Rural", fase: "inss", andamentos: [
+    { em: "2026-11-27T12:00:00Z", origem: "app", texto: "Só deixou os documentos, não assinou. Pedir para vir assinar." },
+    { em: "2026-11-20T12:00:00Z", origem: "pat", texto: "Exigência cumprida" } ] }] });
+  assert.equal(a.length, 1);
+  const ctx = m.contexto({ mensagens: [], advogados: [], anotacoes: a });
+  assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("nunca as cite"));
+  console.log("F895 ok"); }

@@ -91,6 +91,7 @@ export type Contexto = {
   sessao?: { id: string; em: string; ate: string; v?: string } | null;
   cliente: { nome: string; mesmo_telefone: boolean; casos: Caso[] } | null;
   andamentos?: { em: string; beneficio: string; texto: string }[];
+  anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
@@ -555,6 +556,10 @@ export function contexto(x: Contexto) {
       `Tempos medidos: ${TEMPOS_MEDIDOS} ` +
       `Sem parecer, sem chance de ganhar e sem valor. Use acao "responder". Se a pessoa pedir explicação que vai além disso, responda o que os andamentos permitem e use acao "equipe".\n` +
       `Se os andamentos não responderem, use acao "equipe", sem afirmar nem negar o que a pessoa disse.\n` : "") +
+    (x.anotacoes?.length ? `Anotações internas da equipe (as mais recentes; uso interno: nunca as cite, copie nem revele ao cliente):\n` +
+      x.anotacoes.map((a) => `- ${hora(a.em)}, ${a.beneficio}: ${a.texto}`).join("\n") + `\n` +
+      `Leia-as antes de responder para saber o que de fato está ocorrendo. Se mostrarem providência pendente de quem escreve (assinar, trazer ` +
+      `documento, comparecer), a resposta retoma esse pendente com cordialidade; não responda como se o assunto estivesse encerrado.\n` : "") +
     retomada(x.mensagens) +
     (x.pagamento?.trim() ? `Dados de pagamento do escritório (somente para o cliente que quer pagar o escritório):\n${x.pagamento.trim()}\n` : "") +
     NOME_UMA_VEZ +
@@ -684,6 +689,12 @@ export function andamentosPublicos(a: { casos?: AndCaso[] } | null, agora = new 
   return exps.concat((a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => !ORIGEM_AND[x.origem])
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 12));
+}
+// F895 · as 5 anotações mais recentes da equipe, para a IA saber o que de fato está pendente (Paulo, 30.11.2026)
+export function anotacoesEquipe(a: { casos?: AndCaso[] } | null) {
+  return (a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => ORIGEM_AND[x.origem])
+    .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
+    .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 5);
 }
 export function promptAndamento(a: Andamento, agora = new Date()) {
   const hoje = agora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" });
@@ -1746,7 +1757,10 @@ if (typeof Deno !== "undefined") {
       if (x.conversa_id) x.pericia = await rpc("pericia_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F549
       if (x.pericia) x.pericia.atendido = await atendidoHaPouco(x.cliente?.nome).catch(() => null);   // F661
       // F633 · os andamentos dos portais, só para o telefone principal da ficha
-      if (x.cliente?.mesmo_telefone) x.andamentos = andamentosPublicos(await rpc("zap_andamento_pegar", { p_msg: msg }).catch(() => null));
+      if (x.cliente?.mesmo_telefone) {
+        const ap = await rpc("zap_andamento_pegar", { p_msg: msg }).catch(() => null);
+        x.andamentos = andamentosPublicos(ap); x.anotacoes = anotacoesEquipe(ap);
+      }
       // F521 · a agenda pedida neste Offline a IA responde pelo escritório; F561 · fora dela, o Offline vira sugestão (zap_plantao_aplicar)
       if (x.atendente?.offline && x.atendente.iaAgenda) x.atendente = null;
       // F629 · assumida durante a conversa com a IA e sem mensagem da equipe: a IA segue pelo escritório e agenda

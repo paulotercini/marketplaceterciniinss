@@ -37,7 +37,9 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 const RX_SENHA = /\b(senhas?|password)\b((?:[\s,]+(?:d[oae]|n[oa]|meu|minha|gov(?:\.br)?|govbr|inss|nova|atual|acesso|app|aplicativo))*)(\s*[:=]\s*|\s+(?:é|eh|era)\s+|\s+)(\S+)/gi;
 export const mascarar = (s: unknown) => String(s ?? "")
   .replace(RX_SENHA, (m, p, meio, sep, tok) => (sep.trim() || /\d|[@#$%&*!_+]|\p{Ll}\p{Lu}/u.test(tok) ? `${p}${meio}${sep}[senha]` : m))
-  .replace(/\d[\d.\-/ ]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 8 ? "[número]" : m));
+  .replace(/\d[\d.\-/ ]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 8 && !RX_DATAS.test(m) ? "[número]" : m));
+// F895 · data (01/12/2026) não é número sigiloso: a máscara apagava a data do crédito
+const RX_DATAS = /^\d{2}\/\d{2}\/\d{4}( \d{2}\/\d{2}\/\d{4})*$/;
 export const primeiroNome = (s: unknown) => String(s ?? "").trim().split(/\s+/)[0] || "";
 
 type Msg = { direcao: string; por_bot: boolean; tipo: string; texto: string | null; encaminhada?: number | null; criado_em: string };
