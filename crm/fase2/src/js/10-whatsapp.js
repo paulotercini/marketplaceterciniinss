@@ -97,6 +97,42 @@ async function pedirSugestaoZap(acao){
   aviso("Sugestão pronta acima do campo de escrever");
   if(zapAberta===conv) pintarConversaGuardando();
 }
+// F892 · o advogado indica o conteúdo; a assistente redige no tom dela e envia como robô (sem assinatura).
+// Padrão: envia direto; "Ver antes" leva o texto à sugestão, com Usar e Descartar.
+function indicarIaZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta); if(!c || barraAssumir(c)) return;
+  caixa(`<strong>Indicar à IA</strong>
+    <p class="meio-sub">Escreva o conteúdo da resposta. A assistente virtual redige no tom dela e envia ao cliente, sem a sua assinatura. Ela não acrescenta nada ao que você indicar.</p>
+    <label style="display:block">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data"></textarea></label>
+    <label style="display:block;margin-top:6px"><input type="checkbox" id="ia-indica-ver"> Ver antes de enviar</label>
+    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="enviarIndicacaoZap()">Enviar<span class="sr-only"> pela assistente virtual</span></button></div>`);
+  setTimeout(()=>document.getElementById("ia-indica")?.focus(), 30);
+}
+async function enviarIndicacaoZap(){
+  const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
+  const texto = (document.getElementById("ia-indica")?.value || "").trim();
+  const ver = !!document.getElementById("ia-indica-ver")?.checked;
+  if(!texto) return aviso("Escreva o que a IA deve responder");
+  fecharCaixa(); aviso("A assistente está redigindo…", false);
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto})}); }
+  catch(e){ r = {erro: msgErro(e)}; }
+  if(!r || !r.texto) return aviso("A IA não redigiu: " + ((r&&r.erro) || "sem resposta"));
+  if(ver){
+    const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar"};
+    try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
+    catch(e){ return aviso(msgErro(e)); }
+    c.sugestao_ia = sug; const atual = zapConvs.find(x=>x.id===conv); if(atual) atual.sugestao_ia = sug;
+    aviso("Texto da assistente pronto acima do campo de escrever");
+    if(zapAberta===conv) pintarConversaGuardando();
+    return;
+  }
+  const dest = await destinoComAgendada(conv); if(!dest) return;
+  try{ await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, por_bot:true, texto:r.texto, ...dest})}); }
+  catch(e){ return aviso(msgErro(e)); }
+  aviso("Enviada pela assistente virtual");
+  if(zapAberta===conv) pintarConversaGuardando();
+}
 // F580 · a próxima providência do Aprofundar abre o campo de escrever do caso já preenchido; nada se grava sem o Registrar
 const PROV_ROT = {prazo: "Prazo", lembrete: "Lembrete", tarefa: "Tarefa"};
 function botaoProvidencia(p){
@@ -159,7 +195,8 @@ async function enviarZap(){
         ? {conversa_id:conv, direcao:"interna", autor_id:eu.id,
            texto:txt, status:"interna"}
         : {conversa_id:conv, direcao:"saida", autor_id:eu.id,
-           texto:txt, ...dest, responde_a:zapResponder||null})});
+           texto:txt, ...dest, responde_a:zapResponder||null,
+           ...(_sugUsada.get(conv)?.modo==="indicar" ? {por_bot:true} : {})})});   // F892 · texto da assistente sai sem assinatura
   }catch(e){ t.value = txt; travaZap(); guardarRascZap(conv, txt); return aviso(msgErro(e)); }
   if(!zapNota && _sugUsada.has(conv)){
     const sug = _sugUsada.get(conv); _sugUsada.delete(conv);
