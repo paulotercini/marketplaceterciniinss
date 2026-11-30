@@ -336,6 +336,8 @@ function pintarConversa(){
 }
 function pintarConversaJa(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
+  // F894: sugestão com mais de 12 h é antiga (o caso pode ter mudado); o cartão oferece o Aprofundar.
+  if(c.sugestao_ia && c.sugestao_ia.em && Date.now()-new Date(c.sugestao_ia.em).getTime() > 12*3600e3) c.sugestao_ia = null;
   const cli = c.cliente_id && D.cliPorId.get(c.cliente_id);
   const at = c.atendente_id && D.colPorId.get(c.atendente_id);
   const tel = (c.telefone||"").replace(/\D/g,"");
@@ -456,6 +458,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
          <button role="tab" aria-selected="${zapNota}" class="${zapNota?"on nota":""}" id="zap-btn-nota"
            onclick="${zapNota?"":"alternarNota()"}" title="fica na conversa, o cliente não vê">Nota interna</button>
+         ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>`}
        </div>
        ${desfazerZapHtml()}
        <div class="ze-linha ze-vazio">

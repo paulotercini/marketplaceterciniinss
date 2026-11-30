@@ -2042,6 +2042,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .zt-ret{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:none;font:inherit;font-size:12px;color:var(--prox,var(--p-laranja-43));cursor:pointer}
   .ze-modos{display:flex;gap:16px}
   .ze-modos button{border:0;background:none;padding:0 0 4px;font:inherit;font-size:12px;font-weight:500;color:var(--cinza-claro,var(--cinza));cursor:pointer}
+  .ze-modos .ze-indicar{margin-left:auto}
   .ze-modos button.on{font-weight:600;color:var(--azul);box-shadow:inset 0 -2px 0 var(--azul)}
   .ze-modos button.on.nota{color:var(--prox,var(--p-laranja-43));box-shadow:inset 0 -2px 0 var(--prox,var(--p-laranja-43))}
   .ze-linha{display:flex;gap:8px;align-items:flex-end}
@@ -19295,6 +19296,8 @@ function pintarConversa(){
 }
 function pintarConversaJa(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
+  // F894: sugestão com mais de 12 h é antiga (o caso pode ter mudado); o cartão oferece o Aprofundar.
+  if(c.sugestao_ia && c.sugestao_ia.em && Date.now()-new Date(c.sugestao_ia.em).getTime() > 12*3600e3) c.sugestao_ia = null;
   const cli = c.cliente_id && D.cliPorId.get(c.cliente_id);
   const at = c.atendente_id && D.colPorId.get(c.atendente_id);
   const tel = (c.telefone||"").replace(/\D/g,"");
@@ -19415,6 +19418,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
          <button role="tab" aria-selected="${zapNota}" class="${zapNota?"on nota":""}" id="zap-btn-nota"
            onclick="${zapNota?"":"alternarNota()"}" title="fica na conversa, o cliente não vê">Nota interna</button>
+         ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>`}
        </div>
        ${desfazerZapHtml()}
        <div class="ze-linha ze-vazio">
@@ -20305,6 +20309,42 @@ async function pedirSugestaoZap(acao){
   aviso("Sugestão pronta acima do campo de escrever");
   if(zapAberta===conv) pintarConversaGuardando();
 }
+// F892 · o advogado indica o conteúdo; a assistente redige no tom dela e envia como robô (sem assinatura).
+// Padrão: envia direto; "Ver antes" leva o texto à sugestão, com Usar e Descartar.
+function indicarIaZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta); if(!c || barraAssumir(c)) return;
+  caixa(`<strong>Indicar à IA</strong>
+    <p class="meio-sub">Escreva o conteúdo da resposta. A assistente virtual redige no tom dela e envia ao cliente, sem a sua assinatura. Ela não acrescenta nada ao que você indicar.</p>
+    <label style="display:block">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data"></textarea></label>
+    <label style="display:block;margin-top:6px"><input type="checkbox" id="ia-indica-ver"> Ver antes de enviar</label>
+    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="enviarIndicacaoZap()">Enviar<span class="sr-only"> pela assistente virtual</span></button></div>`);
+  setTimeout(()=>document.getElementById("ia-indica")?.focus(), 30);
+}
+async function enviarIndicacaoZap(){
+  const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
+  const texto = (document.getElementById("ia-indica")?.value || "").trim();
+  const ver = !!document.getElementById("ia-indica-ver")?.checked;
+  if(!texto) return aviso("Escreva o que a IA deve responder");
+  fecharCaixa(); aviso("A assistente está redigindo…", false);
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto})}); }
+  catch(e){ r = {erro: msgErro(e)}; }
+  if(!r || !r.texto) return aviso("A IA não redigiu: " + ((r&&r.erro) || "sem resposta"));
+  if(ver){
+    const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar"};
+    try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
+    catch(e){ return aviso(msgErro(e)); }
+    c.sugestao_ia = sug; const atual = zapConvs.find(x=>x.id===conv); if(atual) atual.sugestao_ia = sug;
+    aviso("Texto da assistente pronto acima do campo de escrever");
+    if(zapAberta===conv) pintarConversaGuardando();
+    return;
+  }
+  const dest = await destinoComAgendada(conv); if(!dest) return;
+  try{ await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, por_bot:true, texto:r.texto, ...dest})}); }
+  catch(e){ return aviso(msgErro(e)); }
+  aviso("Enviada pela assistente virtual");
+  if(zapAberta===conv) pintarConversaGuardando();
+}
 // F580 · a próxima providência do Aprofundar abre o campo de escrever do caso já preenchido; nada se grava sem o Registrar
 const PROV_ROT = {prazo: "Prazo", lembrete: "Lembrete", tarefa: "Tarefa"};
 function botaoProvidencia(p){
@@ -20367,7 +20407,8 @@ async function enviarZap(){
         ? {conversa_id:conv, direcao:"interna", autor_id:eu.id,
            texto:txt, status:"interna"}
         : {conversa_id:conv, direcao:"saida", autor_id:eu.id,
-           texto:txt, ...dest, responde_a:zapResponder||null})});
+           texto:txt, ...dest, responde_a:zapResponder||null,
+           ...(_sugUsada.get(conv)?.modo==="indicar" ? {por_bot:true} : {})})});   // F892 · texto da assistente sai sem assinatura
   }catch(e){ t.value = txt; travaZap(); guardarRascZap(conv, txt); return aviso(msgErro(e)); }
   if(!zapNota && _sugUsada.has(conv)){
     const sug = _sugUsada.get(conv); _sugUsada.delete(conv);

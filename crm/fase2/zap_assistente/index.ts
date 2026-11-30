@@ -12,6 +12,7 @@
 //   documento (onda 4) a foto ou o PDF recebido: que documento é e a qual caso
 //             aberto vai; a juntada é do CRM, no clique de quem confere
 //   outra     (F563) outra sugestão de resposta, em sentido diverso da anterior, com a orientação opcional
+//   indicar   (F892) o advogado indica o conteúdo e a assistente redige no tom dela; o CRM envia como robô (sem assinatura)
 //   aprofundar (F563) a consulta completa, só no clique: conversa, casos, anotações do escritório, últimos
 //             andamentos do PAT, do e-SISREC e do PJe, perícias e audiências, agenda e prazos (do CRM);
 //             e os PDFs mais recentes da pasta do cliente no Drive (F890); esforço alto, devolve { texto, bases } e cada uso fica em zap_ia_aprofundar
@@ -36,7 +37,9 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 const RX_SENHA = /\b(senhas?|password)\b((?:[\s,]+(?:d[oae]|n[oa]|meu|minha|gov(?:\.br)?|govbr|inss|nova|atual|acesso|app|aplicativo))*)(\s*[:=]\s*|\s+(?:é|eh|era)\s+|\s+)(\S+)/gi;
 export const mascarar = (s: unknown) => String(s ?? "")
   .replace(RX_SENHA, (m, p, meio, sep, tok) => (sep.trim() || /\d|[@#$%&*!_+]|\p{Ll}\p{Lu}/u.test(tok) ? `${p}${meio}${sep}[senha]` : m))
-  .replace(/\d[\d.\-/ ]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 8 ? "[número]" : m));
+  .replace(/\d[\d.\-/ ]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 8 && !RX_DATAS.test(m) ? "[número]" : m));
+// F895 · data (01/12/2026) não é número sigiloso: a máscara apagava a data do crédito
+const RX_DATAS = /^\d{2}\/\d{2}\/\d{4}( \d{2}\/\d{2}\/\d{4})*$/;
 export const primeiroNome = (s: unknown) => String(s ?? "").trim().split(/\s+/)[0] || "";
 
 type Msg = { direcao: string; por_bot: boolean; tipo: string; texto: string | null; encaminhada?: number | null; criado_em: string };
@@ -124,6 +127,15 @@ export function promptOutra(nome: string, casos: string[], conversa: string, que
     `<conversa>\n${conversa}\n</conversa>\n\nEscreva a próxima mensagem do escritório ao cliente, cordial e curta (até 4 frases), ` +
     `respondendo ao que ele perguntou por último, por um caminho diferente da sugestão anterior. ${PROIBE} ${quem}` +
     DIVERSO(anterior, orientacao) + `\n\nResponda apenas com o texto da mensagem.`;
+}
+// F892 · o advogado indica o conteúdo; a assistente virtual redige no próprio tom e a mensagem sai sem assinatura, como dela
+export function promptIndicar(nome: string, casos: string[], conversa: string, indicacao: string) {
+  return `${REGRAS}\n\nCliente: ${nome || "não identificado"}. Casos abertos: ${casos.join("; ") || "nenhum"}.\n\n` +
+    `<conversa>\n${conversa}\n</conversa>\n\nVocê é a assistente virtual do escritório. O advogado indicou o conteúdo da resposta:\n<indicacao>\n${indicacao}\n</indicacao>\n\n` +
+    `Escreva a próxima mensagem ao cliente, em nome da assistente virtual, transmitindo exatamente o que o advogado indicou, cordial, formal e curta (até 5 frases), sem lista. ` +
+    `Não acrescente informação, orientação jurídica, prazo, valor ou promessa que a indicação não traz e não contradiga a indicação; ` +
+    `pode atribuí-la ao advogado ("o Dr. ... informou"). Use o nome do cliente no máximo uma vez. Mantenha cada marca ⟦n⟧ exatamente onde está. ${PROIBE} ` +
+    `Escreva na voz da assistente, sem assinatura e sem se passar pelo advogado.\n\nResponda apenas com o texto da mensagem.`;
 }
 export type Dossie = { casos: string[]; anotacoes: string[]; andamentos: string[]; eventos: string[]; agenda: string[]; prazos: string[]; documentos?: string[]; drive?: string[]; citado?: string };
 // F890 · conversa sem ficha (parente, vizinho) que fala de outra pessoa: nomes próprios das mensagens do contato,
@@ -260,7 +272,7 @@ if (typeof Deno !== "undefined") {
     const m = await req.json().catch(() => ({}));
     // F479 · a correção do texto da própria equipe vale sem a chave (pedido do Paulo de 09.11.2026)
     // F563 · outra e aprofundar, pedidos no clique, também valem sem a chave
-    const [lig] = ["corrigir", "outra", "aprofundar"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
+    const [lig] = ["corrigir", "outra", "aprofundar", "indicar"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
     if (!lig || lig.valor !== "sim") return json({ erro: "a IA da equipe está desligada nas Configurações do WhatsApp" }, 403);
     const uuid = (s: unknown) => /^[0-9a-f-]{36}$/i.test(String(s || ""));
     try {
@@ -293,6 +305,17 @@ if (typeof Deno !== "undefined") {
         const { sem, nums } = guardarNumeros(texto);
         const r = await claude([{ type: "text", text: promptCorrigir(sem, primeiroNome(cli?.nome), !!m.nota) }]);
         if (nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`))) return json({ erro: "a IA perdeu um número do texto; o texto ficou como estava" }, 422);
+        return json({ texto: devolverNumeros(r, nums) });
+      }
+
+      if (m.acao === "indicar") {
+        const ind = String(m.texto || "").trim();
+        if (!ind) return json({ erro: "indicação vazia" }, 400);
+        if (ind.length > 2000) return json({ erro: "indicação maior que 2.000 caracteres" }, 400);
+        const msgs: Msg[] = (await ler(`zap_mensagens?select=direcao,por_bot,tipo,texto,encaminhada,criado_em&conversa_id=eq.${convId}&order=seq.desc&limit=30`)).reverse();
+        const { sem, nums } = guardarNumeros(ind);
+        const r = await claude([{ type: "text", text: promptIndicar(primeiroNome(cli?.nome), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
+        if (nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`))) return json({ erro: "a IA perdeu um número da indicação; nada foi enviado" }, 422);
         return json({ texto: devolverNumeros(r, nums) });
       }
 

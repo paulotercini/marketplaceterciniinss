@@ -91,6 +91,7 @@ export type Contexto = {
   sessao?: { id: string; em: string; ate: string; v?: string } | null;
   cliente: { nome: string; mesmo_telefone: boolean; casos: Caso[] } | null;
   andamentos?: { em: string; beneficio: string; texto: string }[];
+  anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
@@ -393,7 +394,7 @@ export const FER_ESPERA = {
   type: "custom", name: "entrar_na_espera",
   description: "Inclui na lista de espera da agenda quem pediu data mais cedo; o atendimento já agendado continua. O telefone sai da conversa.",
   input_schema: { type: "object", additionalProperties: false, required: ["profissionais"], properties: {
-    nome: { type: "string", description: "nome completo de quem será atendido; dispensado para o cliente da ficha (tipo 002)" },
+    nome: { type: "string", description: "nome completo de quem será atendido; dispensado para o cliente da ficha (tipo 002); se a conversa disse que o atendimento é de outra pessoa (marido, esposa, parente que usa o mesmo telefone), informe sempre o nome dela" },
     tipo: { type: "string", enum: ["001", "002"] },
     profissionais: { type: "array", items: { type: "string", enum: ["paulo", "marcos", "amanda"] } },
     periodos: { type: "array", items: { type: "string", enum: ["manha", "tarde"] } },
@@ -555,6 +556,10 @@ export function contexto(x: Contexto) {
       `Tempos medidos: ${TEMPOS_MEDIDOS} ` +
       `Sem parecer, sem chance de ganhar e sem valor. Use acao "responder". Se a pessoa pedir explicação que vai além disso, responda o que os andamentos permitem e use acao "equipe".\n` +
       `Se os andamentos não responderem, use acao "equipe", sem afirmar nem negar o que a pessoa disse.\n` : "") +
+    (x.anotacoes?.length ? `Anotações internas da equipe (as mais recentes; uso interno: nunca as cite, copie nem revele ao cliente):\n` +
+      x.anotacoes.map((a) => `- ${hora(a.em)}, ${a.beneficio}: ${a.texto}`).join("\n") + `\n` +
+      `Leia-as antes de responder para saber o que de fato está ocorrendo. Se mostrarem providência pendente de quem escreve (assinar, trazer ` +
+      `documento, comparecer), a resposta retoma esse pendente com cordialidade; não responda como se o assunto estivesse encerrado.\n` : "") +
     retomada(x.mensagens) +
     (x.pagamento?.trim() ? `Dados de pagamento do escritório (somente para o cliente que quer pagar o escritório):\n${x.pagamento.trim()}\n` : "") +
     NOME_UMA_VEZ +
@@ -684,6 +689,12 @@ export function andamentosPublicos(a: { casos?: AndCaso[] } | null, agora = new 
   return exps.concat((a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => !ORIGEM_AND[x.origem])
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 12));
+}
+// F895 · as 5 anotações mais recentes da equipe, para a IA saber o que de fato está pendente (Paulo, 30.11.2026)
+export function anotacoesEquipe(a: { casos?: AndCaso[] } | null) {
+  return (a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => ORIGEM_AND[x.origem])
+    .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
+    .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 5);
 }
 export function promptAndamento(a: Andamento, agora = new Date()) {
   const hoje = agora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" });
@@ -1041,7 +1052,8 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
   // a vaga que vale para os dois tipos fica com o tipo pedido (F422q: a esposa saía com o nome da filha)
   async function vaga(c: Record<string, any>, eventoId: string, profs: string[], pedido?: string) {
     const res = await disponiveis(profs);
-    const ordem = tipos(c).includes(String(pedido)) ? [String(pedido), ...tipos(c).filter((t) => t !== pedido)] : tipos(c);
+    // F885 · 001 pedido por outra pessoa que usa o telefone da ficha também vale na conversa ligada à ficha
+    const ordem = tipos(c).includes(String(pedido)) || pedido === "001" ? [String(pedido), ...tipos(c).filter((t) => t !== pedido)] : tipos(c);
     for (let k = 0; k < res.length; k++) for (const d of res[k].dias || []) for (const t of ordem) {
       if (d.bloqueado) continue;
       const v = livresDoTipo(d, t).find((x: { eventoId?: string }) => x.eventoId === eventoId);
@@ -1092,8 +1104,11 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       if (!PROFS.includes(i.profissional)) return { erro: "profissional inválido" };
       // outro nome que não o da ficha do número é atendimento novo (001)
       const primeiro = (n: unknown) => String(n || "").trim().split(/\s+/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      const pedido = i.tipo || (c.cliente_numero && i.nome && primeiro(i.nome) !== primeiro(c.nome_numero) ? "001" : undefined);
       const nomeDito = String(i.nome || "").trim() || (c.cliente_numero ? quem || "" : "");
+      // F885 · telefone do casal: o nome dito (ou de quem escreve) diferente da ficha prevalece sobre o tipo 002 pedido
+      const ficha = c.nome_ficha || c.nome_numero;
+      const outro = (c.cliente_id || c.cliente_numero) && ficha && nomeDito && primeiro(nomeDito) !== primeiro(ficha);
+      const pedido = outro ? "001" : i.tipo;
       const v = await vaga(c, String(i.eventoId || ""), [i.profissional], pedido);
       if (!v) return { erro: "esta vaga não está mais livre: consulte de novo e ofereça outra" };
       const r = await chamar("agendar", {
@@ -1106,7 +1121,7 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       if (!r.ok) return { erro: String(r.erro || r.codigo || "erro da agenda") };
       if (confirmaJa(v.data) && r.evento?.id) await chamar("confirmar", { eventId: r.evento.id }).catch(() => null);
       // F422q · a confirmação diz de quem é o atendimento quando quem escreve agenda para outra pessoa
-      const para = v.tipo === "002" ? c.nome_ficha || c.nome_numero : c.cliente_numero ? nomeDito : null;
+      const para = v.tipo === "002" ? c.nome_ficha || c.nome_numero : (c.cliente_id || c.cliente_numero) ? nomeDito : null;
       const conf = { p_conversa: conversa, p_rotulo: rotulo(v.data, v.inicio, COM[v.profissional]),
         p_modalidade: i.modalidade === "remoto" ? "remoto" : "presencial", p_assunto: String(i.assunto || "") };
       // shortcut: sem a migração f422q no banco, a versão de 4 argumentos confirma; sai quando ela for aplicada
@@ -1742,7 +1757,10 @@ if (typeof Deno !== "undefined") {
       if (x.conversa_id) x.pericia = await rpc("pericia_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F549
       if (x.pericia) x.pericia.atendido = await atendidoHaPouco(x.cliente?.nome).catch(() => null);   // F661
       // F633 · os andamentos dos portais, só para o telefone principal da ficha
-      if (x.cliente?.mesmo_telefone) x.andamentos = andamentosPublicos(await rpc("zap_andamento_pegar", { p_msg: msg }).catch(() => null));
+      if (x.cliente?.mesmo_telefone) {
+        const ap = await rpc("zap_andamento_pegar", { p_msg: msg }).catch(() => null);
+        x.andamentos = andamentosPublicos(ap); x.anotacoes = anotacoesEquipe(ap);
+      }
       // F521 · a agenda pedida neste Offline a IA responde pelo escritório; F561 · fora dela, o Offline vira sugestão (zap_plantao_aplicar)
       if (x.atendente?.offline && x.atendente.iaAgenda) x.atendente = null;
       // F629 · assumida durante a conversa com a IA e sem mensagem da equipe: a IA segue pelo escritório e agenda
@@ -1805,6 +1823,9 @@ if (typeof Deno !== "undefined") {
       } else r = await claude(promptPlantao(x));
       let acao = ACOES.includes(r.acao) ? r.acao : "responder";
       if (acao === "conversa" && !x.interativa) acao = "responder";   // com a equipe na conversa, a IA não conversa
+      // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
+      // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
+      if (acao === "equipe" && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline
       const ultima = String((x.mensagens || []).filter((m: Msg) => m.direcao === "entrada" && m.texto).slice(-1)[0]?.texto || "");
       if (acao !== "equipe" && /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|pix para liberar/i.test(ultima)) { acao = "equipe"; r.urgente = true; r.assunto = r.assunto || "possível golpe"; }

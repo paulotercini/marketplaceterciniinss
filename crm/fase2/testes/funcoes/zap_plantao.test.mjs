@@ -174,6 +174,14 @@ assert.deepEqual([ag.telefone, ag.tipo, ag.data, ag.inicio], ["16999998888", "00
 assert.ok(ag.observacoes.includes("Modalidade: remoto") && ag.observacoes.includes("Outra pessoa será atendida junto"));
 assert.deepEqual(noBanco.filter((b) => b[0] === "zap_plantao_marcado")[0][1].p_modalidade, "remoto");
 assert.equal(noBanco.filter((b) => b[0] === "zap_plantao_agenda").length, 1, "lê a conversa uma vez por turno");
+{ // F885 · telefone do casal: o nome dito diferente da ficha do número agenda 001 em nome de quem foi dito, mesmo com tipo 002
+  const ch = [];
+  const agC2 = async (a, c) => { ch.push([a, c]); if (a === "disponibilidade") return { ok: true, dias: [{ data: "2026-10-27", livres: { "001": [{ inicio: "09:30", eventoId: "v1" }], "002": [{ inicio: "09:30", eventoId: "v1" }] } }] }; if (a === "agendamentosFuturos") return { ok: true, agendamentos: [] }; return { ok: true }; };
+  const bC2 = async (n) => n === "zap_plantao_agenda" ? { telefone: "5500000000031", cliente_id: "fx", cliente_numero: "fx", nome_ficha: "Cliente Teste", nome_numero: "Cliente Teste", ligada: true } : null;
+  await ferramentasDaConversa("c9", agC2, bC2).marcar_atendimento({ eventoId: "v1", profissional: "paulo", tipo: "002", nome: "Outro Teste", modalidade: "presencial", assunto: "x" });
+  const a2 = ch.find((c) => c[0] === "agendar")[1];
+  assert.deepEqual([a2.tipo, a2.nome, a2.clienteId], ["001", "Outro Teste", undefined]);
+}
 assert.match((await fz.marcar_atendimento({ eventoId: "sumiu", profissional: "amanda", nome: "M", modalidade: "presencial", assunto: "" })).erro, /não está mais livre/);
 // remarcar e cancelar valem só para atendimento desta pessoa
 const alheio = await fz.remarcar_atendimento({ atendimentoId: "ev-de-outro", novoEventoId: "ev-paulo" });
@@ -922,3 +930,13 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
 // F877 · cancelamento dito pela equipe prevalece sobre a agenda
 { const src = (await import("node:fs")).readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8");
   if (!src.includes("prevalece sobre atendimentos_marcados")) throw new Error("F877 ausente"); }
+
+// F895 · a anotação da equipe entra como contexto interno
+{ const m = await import("../../zap_plantao/index.ts");
+  const a = m.anotacoesEquipe({ casos: [{ beneficio: "Rural", fase: "inss", andamentos: [
+    { em: "2026-11-27T12:00:00Z", origem: "app", texto: "Só deixou os documentos, não assinou. Pedir para vir assinar." },
+    { em: "2026-11-20T12:00:00Z", origem: "pat", texto: "Exigência cumprida" } ] }] });
+  assert.equal(a.length, 1);
+  const ctx = m.contexto({ mensagens: [], advogados: [], anotacoes: a });
+  assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("nunca as cite"));
+  console.log("F895 ok"); }
