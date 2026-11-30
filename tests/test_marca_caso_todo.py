@@ -10,3 +10,18 @@ def test_analisar():
     r=m.analisar(t,c)
     assert r["abertas_ligadas_a_um_caso"]==1 and r["abertas_com_cpf_sem_caso"]==1 and r["ja_tem_marca"]==1
     assert r["clientes_com_2_casos_na_mesma_lista"]==1 and r["prefixos_repetidos_8"]==1 and r["casos_abertos_tarefa_concluida"]==1
+
+
+def test_marcas_planejadas():
+    from migrar import uid
+    t = [("L", {"id": "a", "status": "notStarted", "body": {}}),
+         ("L", {"id": "p", "status": "notStarted", "body": {}}),
+         ("L", {"id": "z", "status": "notStarted", "body": {}}),
+         ("L", {"id": "m", "status": "notStarted", "body": {"content": "x\n\nCRM · tarefa 12345678"}}),
+         ("L", {"id": "f", "status": "notStarted", "body": {}})]
+    casos = [{"id": "1a2b3c4d-0", "todo_task_id": "a", "fase": "inss"}]
+    lemb = [{"id": "9c0d1e2f-0", "detalhes": {"todo_task_id": "z"}}]
+    plano, r = m.marcas_planejadas(t, casos, [{"id": uid("tarefa", "p")}], lemb)
+    assert plano["a"] == "CRM · caso 1a2b3c4d" and plano["z"] == "CRM · lembrete 9c0d1e2f"
+    assert plano["p"].startswith("CRM · tarefa ") and r["ja_marcada"] == 1
+    assert r["fora_sem_correspondente_no_crm"] == 1 and r["marcas_repetidas"] == 0
