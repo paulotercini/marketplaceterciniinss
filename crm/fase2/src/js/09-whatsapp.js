@@ -454,6 +454,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
            ${botaoProvidencia(c.sugestao_ia.providencia)}</div>
          ${(c.sugestao_ia.bases||[]).length?`<div class="ze-sug-base">Baseada em:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.bases.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}
          ${(c.sugestao_ia.pendencias||[]).length?`<div class="ze-sug-base ze-sug-pend">Falta verificar:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.pendencias.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}</div>`:""}
+       <div class="ze-modos-linha">
        <div class="ze-modos" role="tablist" aria-label="Para quem é o texto">
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
          <button role="tab" aria-selected="${zapNota}" class="${zapNota?"on nota":""}" id="zap-btn-nota"
@@ -461,6 +462,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
            <button type="button" class="ze-agendar" onclick="agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda para o cliente desta conversa">Agendar<span class="sr-only"> atendimento</span></button>`}
        </div>
+       ${zapAgendHtml(c,"zapbarra")}</div>
        ${desfazerZapHtml()}
        <div class="ze-linha ze-vazio">
          <details class="ze-mais so-cel-ze">

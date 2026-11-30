@@ -27,3 +27,9 @@ insert into r select 'a6 sem modo, sem ia_desde e sem IA', (select not plantao ?
 insert into r select 'a7 zap_plantao_aplicar tem a exceção',
   pg_get_functiondef('public.zap_plantao_aplicar(uuid,text,text,text,boolean,text,text,text)'::regprocedure) like '%not zap_ia_segue(c.id)%';
 select k, case when v then 'ok' else 'FALHOU' end as resultado from r order by k;
+-- F899 · ciclo novo da IA na conversa assumida em que a equipe já escreveu: a IA não segue
+delete from r;
+update zap_conversas set plantao = '{"n":1}', atendente_id = (select id from colaboradores limit 1) where id = (select id from v);
+update zap_conversas set plantao = plantao || '{"modo":"conversa"}' where id = (select id from v);
+insert into r select 'b1 equipe escreveu antes do ciclo: sem IA', not zap_ia_segue((select id from v));
+select k, case when v then 'ok' else 'FALHOU' end as resultado from r order by k;

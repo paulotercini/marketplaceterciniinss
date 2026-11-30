@@ -941,7 +941,7 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("nunca as cite"));
   console.log("F895 ok"); }
 
-// F898 · nunca apelido nem diminutivo no nome do cliente
+// F899 · nunca apelido nem diminutivo no nome do cliente
 {
   const z = await import("../../zap_plantao/index.ts");
   assert.equal(z.nomeDeTratamento("Ricardinho Alves", "Cliente Teste", null), "");
@@ -954,4 +954,15 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.ok(z.contexto({ contato: "Ricardinho Alves", mensagens: [], advogados: [], cliente: { nome: "Cliente Teste", mesmo_telefone: true, casos: [] } })
     .includes("Nome de tratamento de quem escreve: nenhum"));
   assert.ok(z.contexto({ contato: "Ricardinho Alves", mensagens: [], advogados: [] }).includes("nenhum; escreva sem nome"));
+}
+{
+  // F899 · o atendimento já agendado vai ao contexto e a IA não pergunta se a pessoa tem atendimento
+  const { marcadoDe, contexto } = await import("../../zap_plantao/index.ts");
+  const conf = { data: "2026-12-02", rotulo: "quarta-feira, 02/12, às 15:15, com Paulo", estado: "confirmado" };
+  assert.equal(marcadoDe(conf, "2026-11-30"), "quarta-feira, 02/12, às 15:15, com Paulo (confirmado)");
+  assert.equal(marcadoDe(conf, "2026-12-03"), null, "atendimento passado não vale");
+  assert.equal(marcadoDe({ ...conf, estado: "cancelado" }, "2026-11-30"), null);
+  const ctx = contexto({ contato: "Cliente Teste", advogado: null, advogados: null, modo: "conversa", respostas: 1, horario: true, agenda: true,
+    agora: "30/11/2026 16:04", mensagens: [], cliente: null, marcado: marcadoDe(conf, "2026-11-30") });
+  assert.ok(ctx.includes("Não pergunte se ela tem atendimento agendado"));
 }
