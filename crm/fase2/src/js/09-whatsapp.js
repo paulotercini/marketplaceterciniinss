@@ -1253,3 +1253,13 @@ async function reenviarConfZap(id){
     aviso(r==="ja" ? "Esse número já recebeu a confirmação." : "Confirmação reenviada.");
   }catch(e){ aviso("Não reenviou: "+(e.message||e)); }
 }
+
+// F901: menus do compositor do WhatsApp (+, emojis, ⋯) fecham ao tocar fora ou com Esc
+document.addEventListener("pointerdown", ev => {
+  document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]")
+    .forEach(d => { if(!d.contains(ev.target)) d.open = false; });
+});
+document.addEventListener("keydown", ev => {
+  if(ev.key !== "Escape") return;
+  document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
+});

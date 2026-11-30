@@ -1393,6 +1393,7 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 - F898 (30.11.2026): IA do WhatsApp nunca chama o cliente por apelido, diminutivo ou nome do perfil; nome de tratamento = primeiro nome da ficha (ou do familiar cadastrado), sem nome na dúvida; vocativo em -inho/-inha removido da resposta.
 - F899 (30.11.2026): WhatsApp mostra o atendimento agendado em destaque à direita da barra Responder/Nota interna/Indicar à IA; zap_plantao recebe o atendimento já agendado (confirmacao) e não pergunta se a pessoa tem atendimento; ciclo novo da IA na conversa assumida começa na última mensagem da equipe (4 h), para a IA não responder por cima de quem atende (migração f899).
 - F900 (30.11.2026): IA do WhatsApp consulta a agenda antes de perguntar se a pessoa tem atendimento agendado (regra de conversa do zap_plantao).
+- F901 (30.11.2026): menus + e emojis do WhatsApp (e o ⋯ da lista) fecham ao tocar ou clicar fora e com Esc, no celular e no computador.
 
 ## F972 · Meu Dia igual ao To Do (30.11.2026, v14.73)
 Na transição (`PZ_SO_TODO`), o Meu Dia passa a mostrar apenas o que está no To Do (`vencidaDoTodo`), como o Planejado (F872). Antes, um alerta do CRM com data de hoje (mora, exigência, confirmação de agendamento, retorno etc.) colocava o cliente em "hoje" embora o "Concluir em" do To Do fosse outro dia. Ficam, além do To Do, a tarefa da equipe e o agendamento marcados para hoje.
