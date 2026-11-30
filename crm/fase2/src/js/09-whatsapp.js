@@ -336,6 +336,8 @@ function pintarConversa(){
 }
 function pintarConversaJa(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
+  // F891: sugestão com mais de 12 h é antiga (o caso pode ter mudado); o cartão oferece o Aprofundar.
+  if(c.sugestao_ia && c.sugestao_ia.em && Date.now()-new Date(c.sugestao_ia.em).getTime() > 12*3600e3) c.sugestao_ia = null;
   const cli = c.cliente_id && D.cliPorId.get(c.cliente_id);
   const at = c.atendente_id && D.colPorId.get(c.atendente_id);
   const tel = (c.telefone||"").replace(/\D/g,"");

@@ -1380,3 +1380,6 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 - clienteDoEvento(): o clienteId gravado no agendamento (IA usa a ficha dona do telefone) não muda quando a equipe edita o nome; se o nome do evento difere da ficha gravada e há um único cliente com esse nome, vale o nome. cliDoEvento reaproveita a mesma regra. Afeta Abrir, Chegou, Cancelar e atendimentos anteriores.
 
 - F890 (30.11.2026): Aprofundar do WhatsApp lê os PDFs mais recentes da pasta do cliente no Drive (Apps Script em crm/fase2/drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e DRIVE_LEITOR_TOKEN) e, em conversa sem ficha, identifica pelo nome o cliente citado pelo terceiro.
+
+## F891 (30.11.2026)
+WhatsApp: sugestão automática com mais de 12 h deixa de aparecer; o cartão volta a oferecer o pedido de sugestão.
