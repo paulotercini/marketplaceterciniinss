@@ -1365,3 +1365,6 @@ Pedido do Paulo: a Pasta fica embaixo do microfone, formando um quadrado com o m
 
 ## F876 · Padrões do catálogo 21st (29.11.2026, v14.68)
 Aprovados pelo Paulo (itens 22 a 25 do relatório https://claude.ai/artifact/NxdSErZbWoA22McogEkuiJ). Desfazer com barra que esvazia e pausa sob o mouse ou o foco (`avisoDesfazer`); paleta Ctrl+K com grupos (Ações, Listas, Clientes), trecho coincidente sublinhado, `combobox` e `aria-activedescendant` (`pintarPaleta`); lista vazia com botão de uma palavra (`vazioAcao`, aplicada em clientes e perícias); filtro por espécie em pastilhas combináveis com o filtro por pessoa e conta ao vivo (`filtroEsp`, `04-casos.js`). Teste `f876.js`.
+
+## F878/F879 · Marca do caso no corpo da tarefa do To Do (30.11.2026)
+F878: tabela todo_marca (cópia do corpo antes da marca). 1.324 tarefas receberam na última linha "CRM · caso|tarefa|lembrete <8 hex do id>" (marca_caso_todo.py gravar). F879: sync_todo.py extrai marca_caso; migrar.py (trocas_pela_marca) liga a tarefa ao caso pelo prefixo do id antes do todo_task_id, e o caso assim reconhecido não é tratado como órfão em casos_movidos. Fundir dispensa regravar a marca: a casca fundida já redireciona ao destino (F221).

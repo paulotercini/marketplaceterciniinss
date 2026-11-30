@@ -1458,3 +1458,18 @@ def test_f868_tarefa_pessoal_e_card_que_sumiram_do_todo():
                             [{"id": "L1", "tid": "x"}, {"id": "L2", "tid": "y"}, {"id": "L3", "tid": None}])
     assert tf == [orfa] and cd == ["L2"]
     assert m.soltas_orfas({"casos": []}, [{"id": orfa}], []) == ([], [])
+
+
+def test_f879_trocas_pela_marca():
+    from migrar import trocas_pela_marca
+    ids = ["abcdef12-0000", "12345678-aaaa", "12345678-bbbb", "99999999-0000"]
+    trocas = {"velha": "99999999-0000"}
+    n = trocas_pela_marca({"nova": "abcdef12", "ambigua": "12345678", "outra": "99999999"}, ids, trocas)
+    assert n == 1 and trocas["nova"] == "abcdef12-0000"
+    assert "ambigua" not in trocas and "outra" not in trocas   # prefixo repetido e caso já usado
+
+
+def test_f879_marca_no_corpo():
+    import sync_todo
+    assert sync_todo.RE_MARCA_CASO.search("nota\n\nCRM · caso 1a2b3c4d").group(1) == "1a2b3c4d"
+    assert sync_todo.RE_MARCA_CASO.search("CRM · caso 1a2b3c4d · tarefa 00000000") is None

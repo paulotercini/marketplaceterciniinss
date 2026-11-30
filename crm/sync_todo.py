@@ -89,6 +89,9 @@ RE_EVENTO_NAO = re.compile(
     re.I)
 
 
+RE_MARCA_CASO = re.compile(r"CRM · caso ([0-9a-f]{8})(?! · tarefa)")
+
+
 def _data_e_do_evento(meio):
     """O trecho entre 'perícia' e a data aponta para o próprio evento?"""
     if RE_EVENTO_NAO.search(meio):
@@ -251,6 +254,8 @@ def normalizar_tarefa(lista_nome, t):
         "criada_em": (t.get("createdDateTime") or "")[:10] or None,
         "atualizada_em": (t.get("lastModifiedDateTime") or "")[:10] or None,
         "preambulo": preambulo,
+        # F879 · "CRM · caso 1a2b3c4d" no corpo liga a tarefa ao caso mesmo após mudar de lista (o To Do troca o id)
+        "marca_caso": (lambda m: m.group(1) if m else None)(RE_MARCA_CASO.search(corpo)),
         "checklist": [
             {"id": c.get("id"),
              "texto": c.get("displayName", ""), "feito": bool(c.get("isChecked")),
