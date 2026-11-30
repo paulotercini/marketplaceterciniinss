@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// F880 · QUADRO "TAREFAS DO CASO" (plano "modelo Todoist", aprovado pelo Paulo em 29.11.2026; estudo
+// F881 · QUADRO "TAREFAS DO CASO" (plano "modelo Todoist", aprovado pelo Paulo em 29.11.2026; estudo
 // https://claude.ai/artifact/A9EGDjB7jo7WamBvM1R4ws). Fica abaixo do Escrever e acima das anotações do
 // Escritório. Tarefa com título em andamento_tarefas; pai_id faz a subtarefa (até três níveis).
 // Tarefa com data vira tarefa própria no Microsoft To Do (ponte_subtarefas.py, na sincronização), com a

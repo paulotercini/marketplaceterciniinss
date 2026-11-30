@@ -4459,7 +4459,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 </style>
 </head>
 
-/* F880 · quadro Tarefas do caso */
+/* F881 · quadro Tarefas do caso */
 .tq{border:1px solid var(--borda);border-radius:10px;background:var(--p-branco);padding:10px 12px;margin:8px 0}
 .tq-cab{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .tq-cab h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza);margin:0}

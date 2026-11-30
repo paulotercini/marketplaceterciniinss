@@ -1,4 +1,4 @@
-"""F880 · Tarefas do caso (quadro do CRM) <-> Microsoft To Do, nos dois sentidos.
+"""F881 · Tarefas do caso (quadro do CRM) <-> Microsoft To Do, nos dois sentidos.
 
 A tarefa ou subtarefa do CRM que tem título e data vira tarefa própria na lista do caso, com título
 "Cliente › providência", o "Concluir em" da data e, na última linha do corpo, a marca

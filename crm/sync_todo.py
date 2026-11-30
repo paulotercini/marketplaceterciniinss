@@ -257,7 +257,7 @@ def normalizar_tarefa(lista_nome, t):
         "preambulo": preambulo,
         # F879 · "CRM · caso 1a2b3c4d" no corpo liga a tarefa ao caso mesmo após mudar de lista (o To Do troca o id)
         "marca_caso": (lambda m: m.group(1) if m else None)(RE_MARCA_CASO.search(corpo)),
-        "marca_tarefa": bool(RE_MARCA_TAREFA.search(corpo)),   # F880 · tarefa do quadro do caso: a ponte cuida dela
+        "marca_tarefa": bool(RE_MARCA_TAREFA.search(corpo)),   # F881 · tarefa do quadro do caso: a ponte cuida dela
         "checklist": [
             {"id": c.get("id"),
              "texto": c.get("displayName", ""), "feito": bool(c.get("isChecked")),

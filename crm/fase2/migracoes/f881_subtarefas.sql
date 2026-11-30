@@ -1,4 +1,4 @@
--- F880 · Tarefas e subtarefas do caso (plano "modelo Todoist", aprovado pelo Paulo em 29.11.2026).
+-- F881 · Tarefas e subtarefas do caso (plano "modelo Todoist", aprovado pelo Paulo em 29.11.2026).
 -- A tarefa com título nasce no quadro "Tarefas do caso"; pai_id faz a subtarefa (até três níveis, limite no app).
 -- A subtarefa com data vira tarefa própria no Microsoft To Do (ponte_subtarefas.py), com a marca
 -- "CRM · caso <8> · tarefa <8>" no corpo; todo_lembrar guarda a data da última sincronia para saber quem mudou.

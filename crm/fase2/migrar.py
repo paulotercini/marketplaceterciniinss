@@ -339,7 +339,7 @@ def mapear(dados, cpf_por_nome=None):
 
     for t in dados["tarefas"]:
         lista = t["lista"]
-        if t.get("marca_tarefa"):   # F880 · tarefa do quadro do caso, gravada pela ponte_subtarefas: não é caso nem pessoal
+        if t.get("marca_tarefa"):   # F881 · tarefa do quadro do caso, gravada pela ponte_subtarefas: não é caso nem pessoal
             continue
 
         # F857 · tarefa sem CPF fora das listas de casos é pessoal (decisão do Paulo, 28.11.2026):
