@@ -261,7 +261,7 @@ function atendimentosDe(o){
   return novo;
 }
 // a ficha do atendimento: o clienteId do evento ou, sem ele, o cliente de nome igual ao do evento
-const cliDoEvento = e => (e.clienteId && D.cliPorId.get(e.clienteId)) || (D.clientes||[]).find(c=>c.nome && ehClienteDaLista(c) && semAcento(c.nome).toLowerCase()===semAcento(nomeDoEvento(e)).toLowerCase().trim());
+const cliDoEvento = e => clienteDoEvento(e);
 const linhaAtendTxt = e => `${diaExt(e.data)}, ${dataBR(e.data)} às ${hmTxt(e.inicio)} · ${nomeProf(e.profissional||"paulo")}${e.tipo?` · ${e.tipo}`:""}`;
 function htmlAtend(m, modo){
   const k = esc(m.k), fut = m.fut, ant = m.ant;
@@ -703,10 +703,13 @@ function editarEventoAgenda(ev){
   // F253 · o cursor vai ao nome só se ninguém já começou a digitar em outro campo da janela
   setTimeout(()=>{ const i = document.getElementById("aq-ed-nome"), a = document.activeElement; if(i && !(a && a.matches && a.matches("input,textarea,select"))){ i.focus(); i.select(); } }, 30);
 }
+// F884 · o clienteId gravado no agendamento não muda quando a equipe edita o nome (telefone do casal):
+// se o nome do evento não é o da ficha gravada e há um único cliente com esse nome, vale o nome
 function clienteDoEvento(ev){
-  if(ev.clienteId && D.cliPorId.get(ev.clienteId)) return D.cliPorId.get(ev.clienteId);
-  const nome = dsa((ev.nome || ev.titulo.replace(/^\s*00[12]\s*-\s*/,"").replace(/\s*-\s*(n[ãa]o confirmado|confirmado)\s*$/i,"")).trim());
-  const achados = D.clientes.filter(c=>dsa(c.nome).trim()===nome);
+  const nome = dsa(nomeDoEvento(ev).trim());
+  const achados = (D.clientes||[]).filter(c=>c.nome && dsa(c.nome).trim()===nome);
+  const gravado = ev.clienteId && D.cliPorId.get(ev.clienteId);
+  if(gravado && (dsa((gravado.nome||"").trim())===nome || achados.length!==1)) return gravado;
   return achados.length===1 ? achados[0] : null;
 }
 async function acaoEventoAgenda(acao, ev){
