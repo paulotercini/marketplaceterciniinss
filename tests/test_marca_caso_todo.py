@@ -31,3 +31,8 @@ def test_ligada_a_mao():
     t = [("L", {"id": "x", "status": "notStarted", "body": {"content": ""}})]
     plano, r, fora = m.marcas_planejadas(t, [], [], [], {"x": "CRM · caso abcdef12"})
     assert plano == {"x": "CRM · caso abcdef12"} and not fora
+
+
+def test_com_marca():
+    assert m.com_marca("nota\n", "CRM · caso 1") == "nota\n\nCRM · caso 1"
+    assert m.com_marca("", "CRM · caso 1") == "CRM · caso 1"

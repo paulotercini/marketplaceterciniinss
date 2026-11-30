@@ -119,21 +119,60 @@ def marcas_planejadas(tarefas, casos, pessoais, lembretes, ligadas=None):
     return plano, r, fora
 
 
-def main(modo):
-    if modo not in ("analisar", "simular"):
-        sys.exit("modo: analisar ou simular")
+def com_marca(corpo, marca):
+    """Marca na última linha do corpo; o texto existente fica intacto acima."""
+    corpo = (corpo or "").rstrip()
+    return f"{corpo}\n\n{marca}" if corpo else marca
+
+
+def gravar(plano, info, lote):
+    """Grava até `lote` marcas: cópia do corpo no banco antes, conferência depois. Só contagens no log."""
+    import datetime
     import graph_client as gc
-    tarefas, por_lista = [], collections.Counter()
+    r = collections.Counter()
+    for tid, marca in list(plano.items())[:lote]:
+        lid, lista, t = info[tid]
+        corpo = (t.get("body") or {}).get("content") or ""
+        _rest("POST", "/rest/v1/todo_marca", [{"todo_task_id": tid, "lista": lista, "titulo": t.get("title"),
+              "situacao": "gravando", "marca": marca, "corpo_antes": corpo}],
+              prefer="resolution=merge-duplicates,return=minimal")
+        try:
+            gc.update_task_body(lid, tid, com_marca(corpo, marca))
+            ok = marca in ((gc.get_task(lid, tid).get("body") or {}).get("content") or "")
+        except Exception as e:  # noqa: BLE001
+            print("falha:", type(e).__name__)
+            ok = False
+        r["gravada" if ok else "falhou"] += 1
+        _rest("PATCH", f"/rest/v1/todo_marca?todo_task_id=eq.{tid}",
+              {"situacao": "gravada" if ok else "falhou",
+               "gravado_em": datetime.datetime.now(datetime.timezone.utc).isoformat() if ok else None},
+              prefer="return=minimal")
+    r["restantes"] = max(len(plano) - lote, 0)
+    return r
+
+
+def main(modo):
+    lote = int(modo.split(":")[1]) if modo.startswith("gravar:") else 60
+    modo = modo.split(":")[0]
+    if modo not in ("analisar", "simular", "gravar"):
+        sys.exit("modo: analisar, simular ou gravar[:lote]")
+    import graph_client as gc
+    tarefas, por_lista, info = [], collections.Counter(), {}
     for l in gc.list_lists():
         for t in gc.list_tasks(l["id"]):
             tarefas.append((l["displayName"], t))
+            info[t["id"]] = (l["id"], l["displayName"], t)
             if t.get("status") != "completed":
                 por_lista[l["displayName"]] += 1
-    if modo == "simular":
-        _, r, fora = marcas_planejadas(tarefas, casos_do_banco(),
+    if modo in ("simular", "gravar"):
+        plano, r, fora = marcas_planejadas(tarefas, casos_do_banco(),
                                  _todos("/rest/v1/tarefas?select=id&caso_id=is.null"),
                                  _todos("/rest/v1/lembretes?select=id,detalhes&tipo=eq.aposentadoria_futura"),
                                  {x["todo_task_id"]: x["marca"] for x in _todos("/rest/v1/todo_marca?select=todo_task_id,marca&situacao=eq.ligado_caso")})
+        if modo == "gravar":
+            for k, v in sorted(gravar(plano, info, lote).items()):
+                print(f"{k}: {v}")
+            return
         # a lista nominal vai ao banco (privado), nunca ao log público
         _rest("DELETE", "/rest/v1/todo_marca?situacao=eq.sem_correspondente", prefer="return=minimal")
         if fora:
