@@ -38,7 +38,7 @@ const RX_SENHA = /\b(senhas?|password)\b((?:[\s,]+(?:d[oae]|n[oa]|meu|minha|gov(
 export const mascarar = (s: unknown) => String(s ?? "")
   .replace(RX_SENHA, (m, p, meio, sep, tok) => (sep.trim() || /\d|[@#$%&*!_+]|\p{Ll}\p{Lu}/u.test(tok) ? `${p}${meio}${sep}[senha]` : m))
   .replace(/\d[\d.\-/ ]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 8 && !RX_DATAS.test(m) ? "[número]" : m));
-// F892 · data (01/12/2026) não é número sigiloso: a máscara apagava a data do crédito
+// F895 · data (01/12/2026) não é número sigiloso: a máscara apagava a data do crédito
 const RX_DATAS = /^\d{2}\/\d{2}\/\d{4}( \d{2}\/\d{2}\/\d{4})*$/;
 export const primeiroNome = (s: unknown) => String(s ?? "").trim().split(/\s+/)[0] || "";
 

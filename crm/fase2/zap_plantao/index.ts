@@ -91,7 +91,7 @@ export type Contexto = {
   sessao?: { id: string; em: string; ate: string; v?: string } | null;
   cliente: { nome: string; mesmo_telefone: boolean; casos: Caso[] } | null;
   andamentos?: { em: string; beneficio: string; texto: string }[];
-  anotacoes?: { em: string; beneficio: string; texto: string }[];   // F892 · uso interno
+  anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
@@ -690,7 +690,7 @@ export function andamentosPublicos(a: { casos?: AndCaso[] } | null, agora = new 
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 12));
 }
-// F892 · as 5 anotações mais recentes da equipe, para a IA saber o que de fato está pendente (Paulo, 30.11.2026)
+// F895 · as 5 anotações mais recentes da equipe, para a IA saber o que de fato está pendente (Paulo, 30.11.2026)
 export function anotacoesEquipe(a: { casos?: AndCaso[] } | null) {
   return (a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => ORIGEM_AND[x.origem])
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
