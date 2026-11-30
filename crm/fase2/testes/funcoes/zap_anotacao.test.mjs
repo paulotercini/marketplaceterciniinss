@@ -59,5 +59,6 @@ const { promptResumo, conferirResumo, ESQUEMA_RESUMO } = await import("../../zap
   assert.match(p2, /k9: Revisão · processo 123 · último registro: Perícia em 30\/11/);
   assert.match(p2, /Escritório \(Dr\. Fulano\): Sua perícia/);
   assert.match(p2, /primeira pessoa do singular/);
+  assert.match(p2, /Informou que voltou a trabalhar/);
   assert.ok(ESQUEMA_RESUMO.properties.itens);
 }

@@ -1381,3 +1381,5 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 
 - F890 (30.11.2026): Aprofundar do WhatsApp lê os PDFs mais recentes da pasta do cliente no Drive (Apps Script em crm/fase2/drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e DRIVE_LEITOR_TOKEN) e, em conversa sem ficha, identifica pelo nome o cliente citado pelo terceiro.
 - F891 (30.11.2026): pergunta de endereço/ponto de referência escapa do 'uma resposta por espera' e vai à IA (FATOS); reserva do agente não envia 'Recebi o seu pedido de agendamento' quando a última mensagem já é do escritório.
+
+- F892 (30.11.2026): resumo diário do WhatsApp (zap_anotacao, origem zap_resumo) passa a gravar autor_id do colaborador Claude (papel assistente_ia) e segue os verbos e a ordem das anotações do Dr. Paulo (Informou, Relatou, Enviou, Irá; contou, informei, solicitei, ficou de fazer). Anotações antigas atualizadas para o autor Claude.
