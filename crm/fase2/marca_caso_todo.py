@@ -89,7 +89,7 @@ def _todos(caminho):
             return out
 
 
-def marcas_planejadas(tarefas, casos, pessoais, lembretes):
+def marcas_planejadas(tarefas, casos, pessoais, lembretes, ligadas=None):
     """Para cada tarefa aberta, a marca que receberia, ou o motivo de ficar fora. Devolve ({task_id: marca}, Counter)."""
     caso_de = {k["todo_task_id"]: k for k in casos if k.get("todo_task_id") and k.get("fase") != "encerrado"}
     lemb_de = {(l.get("detalhes") or {}).get("todo_task_id"): l for l in lembretes}
@@ -106,6 +106,8 @@ def marcas_planejadas(tarefas, casos, pessoais, lembretes):
             plano[tid] = f"CRM · caso {caso_de[tid]['id'][:8]}"
         elif tid in lemb_de:
             plano[tid] = f"CRM · lembrete {lemb_de[tid]['id'][:8]}"
+        elif tid in (ligadas or {}):  # ligada à mão a um caso aberto (todo_marca situacao=ligado_caso)
+            plano[tid] = ligadas[tid]
         elif uid("tarefa", tid) in pess:
             plano[tid] = f"CRM · tarefa {uid('tarefa', tid)[:8]}"
         else:
@@ -130,7 +132,8 @@ def main(modo):
     if modo == "simular":
         _, r, fora = marcas_planejadas(tarefas, casos_do_banco(),
                                  _todos("/rest/v1/tarefas?select=id&caso_id=is.null"),
-                                 _todos("/rest/v1/lembretes?select=id,detalhes&tipo=eq.aposentadoria_futura"))
+                                 _todos("/rest/v1/lembretes?select=id,detalhes&tipo=eq.aposentadoria_futura"),
+                                 {x["todo_task_id"]: x["marca"] for x in _todos("/rest/v1/todo_marca?select=todo_task_id,marca&situacao=eq.ligado_caso")})
         # a lista nominal vai ao banco (privado), nunca ao log público
         _rest("DELETE", "/rest/v1/todo_marca?situacao=eq.sem_correspondente", prefer="return=minimal")
         if fora:
