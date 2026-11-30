@@ -1276,7 +1276,7 @@ export function ferramentasSimuladas(dados: Record<string, any>, chamar = agenda
 // ── F527 · a lista de espera, onda 2 ────────────────────────────────────────────
 // a vaga liberada (agenda_liberadas) é oferecida pelo WhatsApp a uma pessoa da lista por vez, no
 // expediente; a resposta volta por zap_espera_resposta, antes do robô, do plantão e do Offline
-export type Espera = { id: string; nome: string; telefone?: string; cliente_id?: string | null; tipo: string; profs?: string[];
+export type Espera = { id: string; nome: string; obs?: string | null; telefone?: string; cliente_id?: string | null; tipo: string; profs?: string[];
   dias?: number[] | null; periodos?: string[] | null; ate?: string | null; marcado?: string | null; criado_em: string };
 export type VagaEspera = { prof: string; data: string; inicio: string; tipo: string; tipoFixo?: boolean; eventoId: string };
 const minutos = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + (m || 0); };
@@ -1293,7 +1293,10 @@ export const ordemEspera = (a: Espera, b: Espera) =>
 const inicioDe = (v: { data: string; inicio: string }) => new Date(`${v.data}T${v.inicio}:00-03:00`).getTime();
 // não se oferece vaga que começa em menos de 2 horas; a resposta tem 15 minutos na vaga de hoje ou amanhã, 30 nas outras
 export const ofertavel = (v: { data: string; inicio: string }, agora = Date.now()) => inicioDe(v) - agora >= 2 * 3600e3;
-export function prazoOferta(v: { data: string }, agora = Date.now()) {
+// F973 · a antecipação oferecida pela véspera espera a resposta até o fim do expediente (18h)
+export const ANTECIPA = "Antecipação automática (F973)";
+export function prazoOferta(v: { data: string }, agora = Date.now(), e?: { obs?: string | null }) {
+  if (e?.obs === ANTECIPA) return new Date(`${new Date(agora).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" })}T18:00:00-03:00`);
   const amanha = new Date(agora + 86400e3).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
   return new Date(agora + (v.data <= amanha ? 15 : 30) * 60e3);
 }
@@ -1304,6 +1307,9 @@ export function msgOfertaEspera(e: Espera, v: VagaEspera, ate: Date) {
   const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   const [a, m, d] = v.data.split("-").map(Number);
   const dia = SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
+  if (e.obs === ANTECIPA && e.marcado)
+    return `${ola}, ${String(e.nome || "").trim().split(/\s+/)[0]}. O seu atendimento com ${COM[v.prof] || "a equipe"} está agendado para ${ddmm(e.marcado)}. ` +
+      `Surgiu um horário mais cedo na ${dia}, dia ${ddmm(v.data)}, às ${hhmm(v.inicio)}, no escritório.\n\nDeseja antecipar o seu atendimento para esse horário?`;
   return `${ola}, ${String(e.nome || "").trim().split(/\s+/)[0]}. Surgiu um horário com ${COM[v.prof] || "a equipe"} na ${dia}, dia ${ddmm(v.data)}, ` +
     `às ${hhmm(v.inicio)}, no escritório.\n\nPodemos agendar o seu atendimento nesse horário?` +
     (e.marcado ? ` Com a sua resposta positiva, o atendimento já agendado para ${ddmm(e.marcado)} fica liberado para outra pessoa.` : "");
@@ -1340,7 +1346,7 @@ export async function oferecerEspera(id: string, chamar = agenda, banco = rpc, a
   if (!ofertavel(v, agora)) return fechar("começa em menos de 2 horas");
   const e = ((x.candidatos || []) as Espera[]).filter((c) => esperaCabe(c, v)).sort(ordemEspera)[0];
   if (!e) return fechar("ninguém da lista cabe nesta vaga");
-  const ate = prazoOferta(v, agora);
+  const ate = prazoOferta(v, agora, e);
   const ok = await banco("agenda_espera_oferecer", { p_liberada: id, p_espera: e.id, p_texto: msgOfertaEspera(e, v, ate),
     p_oferta: { eventoId: v.eventoId, data: v.data, inicio: v.inicio, prof: v.prof, tipo: e.tipo, rotulo: rotulo(v.data, v.inicio, COM[v.prof]), ate: ate.toISOString() } });
   return { oferecida: ok === true, espera: e.id };
@@ -1355,11 +1361,11 @@ export async function responderEspera(msg: string, chamar = agenda, banco = rpc,
   try { intencao = (await classificar(promptRespostaEspera(o.rotulo, texto))).intencao || intencao; }
   catch (err) { console.error("zap_plantao espera:", String(err)); }
   const responder = (resultado: string, t = "") => banco("agenda_espera_responder", { p_espera: e.id, p_resultado: resultado, p_texto: t }).then(() => ({ resultado }));
-  const lista = "Mantemos o seu nome na lista de espera e avisamos se surgir outro horário.";
-  if (intencao === "recusar") return responder("recusou", e.marcado ? `Combinado. O seu atendimento de ${ddmm(e.marcado)} continua agendado.\n\n${lista}` : `Combinado.\n\n${lista}`);
+  const lista = e.obs === ANTECIPA ? "" : "Mantemos o seu nome na lista de espera e avisamos se surgir outro horário.";
+  if (intencao === "recusar") return responder("recusou", (e.marcado ? `Combinado. O seu atendimento de ${ddmm(e.marcado)} continua agendado.\n\n${lista}` : `Combinado.\n\n${lista}`).trim());
   if (intencao !== "aceitar") return responder("outro");
   const v = await vagaLivre(chamar, o.prof, o.data, o.eventoId);
-  if (!v) return responder("perdeu", `Este horário acabou de ser preenchido.\n\n${lista}`);
+  if (!v) return responder("perdeu", `Este horário acabou de ser preenchido.\n\n${lista}`.trim());
   let r: Record<string, any>;
   if (e.marcado) {
     // aceitar troca o atendimento já agendado pelo novo; a vaga antiga segue para o próximo da lista
@@ -1375,12 +1381,40 @@ export async function responderEspera(msg: string, chamar = agenda, banco = rpc,
       data: v.data, inicio: v.inicio, eventoId: v.eventoId, clienteId: e.cliente_id || undefined, orientacoesConfirmadas: true,
       observacoes: "Agendado pela lista de espera, pela assistente virtual do WhatsApp." });
   }
-  if (r.codigo === "HORARIO_INDISPONIVEL") return responder("perdeu", `Este horário acabou de ser preenchido.\n\n${lista}`);
+  if (r.codigo === "HORARIO_INDISPONIVEL") return responder("perdeu", `Este horário acabou de ser preenchido.\n\n${lista}`.trim());
   if (!r.ok) return responder("outro");
   if (confirmaJa(v.data) && r.evento?.id) await chamar("confirmar", { eventId: r.evento.id }).catch(() => null);
   await banco("zap_plantao_marcado", { p_conversa: x.conversa, p_rotulo: o.rotulo, p_modalidade: "presencial", p_assunto: "lista de espera", p_para: null })
     .catch(() => banco("zap_plantao_marcado", { p_conversa: x.conversa, p_rotulo: o.rotulo, p_modalidade: "presencial", p_assunto: "lista de espera" }));
   return responder("aceitou");
+}
+
+// F973 · na véspera de cada dia de atendimento (dia útil, 14h), a vaga Livre sem ninguém da lista de espera é oferecida
+// apenas ao primeiro cliente agendado no próximo dia de atendimento do mesmo profissional, com a mesma numeração (Paulo, 30.11.2026)
+export async function anteciparDia(data: string, chamar = agenda, banco = rpc, agora = Date.now()) {
+  const feitas: Record<string, unknown>[] = [];
+  for (const prof of PROFS) {
+    const dias = ((await chamar("disponibilidade", { profissional: prof, dias: 15 })).dias || []).filter((z: any) => !z.bloqueado);
+    const dia = dias.find((z: any) => z.data === data), prox = dias.find((z: any) => z.data > data && !z.foraDoPrograma);
+    if (!dia || !prox) continue;
+    const usados = new Set<string>();
+    for (const t of ["001", "002"]) for (const l of dia.livres?.[t] || []) {
+      if (!l.eventoId || !ofertavel({ data, inicio: l.inicio }, agora)) continue;
+      const id = await banco("agenda_antecipar_liberada", { p_evento: l.eventoId, p_prof: prof, p_data: data });
+      if (!id) continue;
+      const lista = await oferecerEspera(id, chamar, banco, agora);
+      if (lista.motivo !== "ninguém da lista cabe nesta vaga") { feitas.push({ vaga: l.eventoId, lista }); continue; }
+      const c = (prox.eventos || []).filter((ev: any) => ev.atendimento && ev.tipo === t && ev.nome && ev.telefone && !usados.has(ev.id))
+        .sort((a: any, b: any) => String(a.inicio).localeCompare(String(b.inicio)))[0];
+      if (!c) continue;
+      usados.add(c.id);
+      // o nome é o do evento (telefone de casal segue o nome agendado); Matão e quem já está na lista ficam de fora no banco
+      const esp = await banco("agenda_antecipar_incluir", { p_liberada: id, p_nome: c.nome, p_telefone: c.telefone, p_cliente: c.clienteId || null,
+        p_tipo: t, p_prof: prof, p_marcado: prox.data, p_ate: data });
+      if (esp) feitas.push({ vaga: l.eventoId, antecipar: await oferecerEspera(id, chamar, banco, agora) });
+    }
+  }
+  return { feitas };
 }
 
 async function cfg(chave: string) {
@@ -1755,6 +1789,13 @@ if (typeof Deno !== "undefined") {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ erro: "id inválido" }, 400);
       if (!TOKEN_AGENDA) return json({ erro: "sem AGENDA_TOKEN_ROBO" }, 503);
       try { return json(corpo.espera ? await oferecerEspera(id) : await responderEspera(id)); }
+      catch (e) { return json({ erro: String(e).slice(0, 500) }, 500); }
+    }
+    if (typeof corpo.antecipar === "string") {
+      // F973 · o relógio (agenda_antecipar_vez) manda a data do próximo dia útil
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(corpo.antecipar)) return json({ erro: "data inválida" }, 400);
+      if (!TOKEN_AGENDA) return json({ erro: "sem AGENDA_TOKEN_ROBO" }, 503);
+      try { return json(await anteciparDia(corpo.antecipar)); }
       catch (e) { return json({ erro: String(e).slice(0, 500) }, 500); }
     }
     if (corpo.cobranca === true) {
