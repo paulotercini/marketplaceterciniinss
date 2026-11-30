@@ -7541,7 +7541,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.72</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.73</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -15868,7 +15868,7 @@ let _agBase = null;
 const SELOS_TODO = ["Prazo do Microsoft To Do", "Volta à fila"];
 // F868 · o "Concluir em" que o To Do não tem mais (todo_prazo vazio ou outro) não vence no Meu Dia
 const vencidaDoTodo = i => !!(i.t || i.l || (i.k && !i.tc && i.data===i.k.prazo && prazoDoTodo(i.k) && (!i.selo || SELOS_TODO.includes(i.selo))));
-const contaNoDia = (i, hj) => i.data>=hj || !PZ_SO_TODO || vencidaDoTodo(i);
+const contaNoDia = (i, hj) => !PZ_SO_TODO || vencidaDoTodo(i) || ((i.ev || i.tc) && i.data===hj);   // F972 · na transição o Meu Dia é o do To Do; ficam a tarefa da equipe e o agendamento de hoje
 function itensAgenda(col){
   if(!_agBase){ _agBase = itensAgendaTodos(); queueMicrotask(()=>{ _agBase = null; }); }   // shortcut: vale a passada síncrona da barra e da tela; qualquer espera refaz a conta
   return col ? _agBase.filter(i=>!i.donos || i.donos.includes(col)) : _agBase.slice();
