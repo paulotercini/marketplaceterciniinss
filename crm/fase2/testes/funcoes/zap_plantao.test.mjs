@@ -671,11 +671,11 @@ console.log("formal: ok");
   }
   { // a ferramenta do Agendador
     const [feitos, b] = banco({ zap_plantao_agenda: { telefone: "5500000000002", cliente_id: null, nome_ficha: null, ligada: true }, agenda_espera_ligada: true, agenda_espera_incluir_ia: { incluido: true } });
-    const ag = async (a, p) => a === "agendamentosFuturos" ? { ok: true, agendamentos: [{ id: "x", atendimento: true, data: "2026-12-01", inicio: "09:00", profissional: "paulo" }] } : { ok: true, dias: [] };
+    const ag = async (a, p) => a === "agendamentosFuturos" ? { ok: true, agendamentos: [{ id: "x", atendimento: true, data: "2099-12-01", inicio: "09:00", profissional: "paulo" }] } : { ok: true, dias: [] };
     const r = await m.ferramentasDaConversa("cv", ag, b).entrar_na_espera({ nome: "Cliente Teste", profissionais: ["amanda", "hacker"], periodos: ["manhã"], ate: "31/12" });
     assert.equal(r.incluido, true);
     const inc = feitos.find((f) => f[0] === "agenda_espera_incluir_ia")[1];
-    assert.deepEqual([inc.p_tipo, inc.p_profs, inc.p_periodos, inc.p_ate, inc.p_marcado], ["001", ["amanda"], ["manha"], null, "2026-12-01"]);
+    assert.deepEqual([inc.p_tipo, inc.p_profs, inc.p_periodos, inc.p_ate, inc.p_marcado], ["001", ["amanda"], ["manha"], null, "2099-12-01"]);
     const [, b2] = banco({ zap_plantao_agenda: { ligada: true }, agenda_espera_ligada: false });
     assert.ok((await m.ferramentasDaConversa("cv", ag, b2).entrar_na_espera({ nome: "x", profissionais: ["paulo"] })).erro, "desligada, não inclui");
     // teste de 30 conversas (11.11.2026): limite até amanhã não tem data mais cedo, não inclui
