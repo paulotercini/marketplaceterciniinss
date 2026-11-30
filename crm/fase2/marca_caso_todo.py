@@ -1,0 +1,92 @@
+"""Marca do caso no corpo da tarefa do To Do ("CRM · caso 1a2b3c4d").
+
+Modo analisar (somente leitura, 30.11.2026, pedido do Paulo): cruza cada tarefa
+aberta do To Do com os casos do CRM e conta os pontos de risco antes da marcação.
+O log do GitHub é público: imprime apenas contagens e prefixos de id interno,
+nunca nome, título ou CPF.
+
+    python3 crm/fase2/marca_caso_todo.py analisar
+"""
+import collections, pathlib, re, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from ponte_cards import RAIZ, _rest  # noqa: E402
+
+sys.path.insert(0, str(RAIZ))
+CPF = re.compile(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}")
+MARCA = re.compile(r"CRM · caso [0-9a-f]{8}")
+
+
+def casos_do_banco():
+    out, pagina = [], 1000
+    while True:
+        lote = _rest("GET", f"/rest/v1/casos?select=id,cliente_id,todo_task_id,fase,origem_lista"
+                            f"&order=id&limit={pagina}&offset={len(out)}") or []
+        out += lote
+        if len(lote) < pagina:
+            return out
+
+
+def analisar(tarefas, casos):
+    """tarefas: [(lista, tarefa do Graph)]; casos: linhas da tabela casos. Devolve o relatório em contagens."""
+    r = collections.Counter()
+    abertos = [k for k in casos if k.get("fase") != "encerrado"]
+    por_tid = collections.defaultdict(list)
+    for k in casos:
+        if k.get("todo_task_id"):
+            por_tid[k["todo_task_id"]].append(k)
+    vivas = {t["id"]: (l, t) for l, t in tarefas}
+    abertas = [(l, t) for l, t in tarefas if t.get("status") != "completed"]
+    r["tarefas_abertas_to_do"] = len(abertas)
+    for l, t in abertas:
+        ks = por_tid.get(t["id"], [])
+        corpo = (t.get("body") or {})
+        if len(ks) == 1:
+            r["abertas_ligadas_a_um_caso"] += 1
+        elif len(ks) > 1:
+            r["abertas_ligadas_a_varios_casos"] += 1
+        elif CPF.search(t.get("title") or ""):
+            r["abertas_com_cpf_sem_caso"] += 1
+        else:
+            r["abertas_sem_cpf_sem_caso"] += 1
+        if MARCA.search(corpo.get("content") or ""):
+            r["ja_tem_marca"] += 1
+        r[f"corpo_{(corpo.get('contentType') or 'vazio').lower()}"] += 1
+    r["casos_abertos_crm"] = len(abertos)
+    r["casos_abertos_sem_tarefa"] = sum(1 for k in abertos if not k.get("todo_task_id"))
+    r["casos_abertos_tarefa_sumiu"] = sum(1 for k in abertos if k.get("todo_task_id") and k["todo_task_id"] not in vivas)
+    r["casos_abertos_tarefa_concluida"] = sum(
+        1 for k in abertos if k.get("todo_task_id") in vivas and vivas[k["todo_task_id"]][1].get("status") == "completed")
+    por_cli = collections.defaultdict(list)
+    for k in abertos:
+        por_cli[k.get("cliente_id")].append(k)
+    multi = {c: ks for c, ks in por_cli.items() if c and len(ks) > 1}
+    r["clientes_com_2_ou_mais_casos"] = len(multi)
+    r["casos_desses_clientes"] = sum(len(ks) for ks in multi.values())
+    r["clientes_com_2_casos_na_mesma_lista"] = sum(
+        1 for ks in multi.values() if len({k.get("origem_lista") for k in ks}) < len(ks))
+    pref = collections.Counter(k["id"][:8] for k in casos)
+    r["prefixos_repetidos_8"] = sum(1 for n in pref.values() if n > 1)
+    return r
+
+
+def main(modo):
+    if modo != "analisar":
+        sys.exit("modo: analisar")
+    import graph_client as gc
+    tarefas, por_lista = [], collections.Counter()
+    for l in gc.list_lists():
+        for t in gc.list_tasks(l["id"]):
+            tarefas.append((l["displayName"], t))
+            if t.get("status") != "completed":
+                por_lista[l["displayName"]] += 1
+    r = analisar(tarefas, casos_do_banco())
+    for k, v in r.items():
+        print(f"{k}: {v}")
+    print("abertas por lista:")
+    for nome, n in por_lista.most_common():
+        print(f"  {nome}: {n}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "")
