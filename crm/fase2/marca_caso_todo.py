@@ -6,6 +6,12 @@ O log do GitHub é público: imprime apenas contagens e prefixos de id interno,
 nunca nome, título ou CPF.
 
     python3 crm/fase2/marca_caso_todo.py analisar
+    python3 crm/fase2/marca_caso_todo.py simular   # o que seria gravado, sem escrever
+
+Marcas (decisão do Paulo, 30.11.2026), na última linha do corpo:
+    CRM · caso 1a2b3c4d      tarefa de caso aberto (casos.id)
+    CRM · tarefa 1a2b3c4d    tarefa pessoal (tarefas.id)
+    CRM · lembrete 1a2b3c4d  Aposentadorias Futuras (lembretes.id)
 """
 import collections, pathlib, re, sys
 
@@ -14,7 +20,7 @@ from ponte_cards import RAIZ, _rest  # noqa: E402
 
 sys.path.insert(0, str(RAIZ))
 CPF = re.compile(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}")
-MARCA = re.compile(r"CRM · caso [0-9a-f]{8}")
+MARCA = re.compile(r"CRM · (caso|tarefa|lembrete) [0-9a-f]{8}")
 
 
 def casos_do_banco():
@@ -74,9 +80,45 @@ def analisar(tarefas, casos):
     return r
 
 
+def _todos(caminho):
+    out, pagina = [], 1000
+    while True:
+        lote = _rest("GET", f"{caminho}&order=id&limit={pagina}&offset={len(out)}") or []
+        out += lote
+        if len(lote) < pagina:
+            return out
+
+
+def marcas_planejadas(tarefas, casos, pessoais, lembretes):
+    """Para cada tarefa aberta, a marca que receberia, ou o motivo de ficar fora. Devolve ({task_id: marca}, Counter)."""
+    caso_de = {k["todo_task_id"]: k for k in casos if k.get("todo_task_id") and k.get("fase") != "encerrado"}
+    lemb_de = {(l.get("detalhes") or {}).get("todo_task_id"): l for l in lembretes}
+    pess = {p["id"] for p in pessoais}
+    from migrar import uid
+    plano, r = {}, collections.Counter()
+    for _l, t in tarefas:
+        if t.get("status") == "completed":
+            continue
+        tid, corpo = t["id"], ((t.get("body") or {}).get("content") or "")
+        if MARCA.search(corpo):
+            r["ja_marcada"] += 1
+        elif tid in caso_de:
+            plano[tid] = f"CRM · caso {caso_de[tid]['id'][:8]}"
+        elif tid in lemb_de:
+            plano[tid] = f"CRM · lembrete {lemb_de[tid]['id'][:8]}"
+        elif uid("tarefa", tid) in pess:
+            plano[tid] = f"CRM · tarefa {uid('tarefa', tid)[:8]}"
+        else:
+            r["fora_sem_correspondente_no_crm"] += 1
+    for m in plano.values():
+        r["marca_" + m.split()[2]] += 1
+    r["marcas_repetidas"] = len(plano) - len(set(plano.values()))
+    return plano, r
+
+
 def main(modo):
-    if modo != "analisar":
-        sys.exit("modo: analisar")
+    if modo not in ("analisar", "simular"):
+        sys.exit("modo: analisar ou simular")
     import graph_client as gc
     tarefas, por_lista = [], collections.Counter()
     for l in gc.list_lists():
@@ -84,6 +126,13 @@ def main(modo):
             tarefas.append((l["displayName"], t))
             if t.get("status") != "completed":
                 por_lista[l["displayName"]] += 1
+    if modo == "simular":
+        _, r = marcas_planejadas(tarefas, casos_do_banco(),
+                                 _todos("/rest/v1/tarefas?select=id&caso_id=is.null"),
+                                 _todos("/rest/v1/lembretes?select=id,detalhes&tipo=eq.aposentadoria_futura"))
+        for k, v in sorted(r.items()):
+            print(f"{k}: {v}")
+        return
     r = analisar(tarefas, casos_do_banco())
     for k, v in r.items():
         print(f"{k}: {v}")
