@@ -7536,7 +7536,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.71</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.72</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -19418,7 +19418,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
          <button role="tab" aria-selected="${zapNota}" class="${zapNota?"on nota":""}" id="zap-btn-nota"
            onclick="${zapNota?"":"alternarNota()"}" title="fica na conversa, o cliente não vê">Nota interna</button>
-         ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>`}
+         ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
+           <button type="button" class="ze-agendar" onclick="agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda para o cliente desta conversa">Agendar<span class="sr-only"> atendimento</span></button>`}
        </div>
        ${desfazerZapHtml()}
        <div class="ze-linha ze-vazio">
@@ -62251,6 +62252,8 @@ function zagAlternar(){
   if(visao==="whatsapp"){ zag.aberta = !zagAberta(); guardar("crm_zap_agenda", zag.aberta ? "1" : "0"); } else zag.fora = !zag.fora;
   pintarAgendaZap(); if(zagAberta()) zagCarregar();
 }
+// F897 · botão Agendar ao lado do Indicar à IA: um clique abre as vagas livres para o cliente da conversa
+function agendarAtendZap(){ if(!zagAberta()) zagAlternar(); else zagCarregar(); }
 function zagProf(pr){ zag.prof = pr; zag.dia = null; pintarAgendaZap(); }
 function zagDia(d){ zag.dia = zag.dia===d ? "" : d; pintarAgendaZap(); }
 // as vagas da Completa por dia, só dos profissionais escolhidos
