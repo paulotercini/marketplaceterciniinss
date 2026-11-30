@@ -55,9 +55,9 @@ const T = { zap_conversas: [{ id: CONV, telefone: "5500000000001", chave: "00000
         conf("celular: o placeholder cabe inteiro", await p.$eval("#zap-txt", e => e.clientWidth > 120));
         const menu = await p.$$eval(".ze-mais .zt-menu button", es => es.map(e => e.textContent.trim()));
         conf("celular: o + tem Ditar, Corrigir, Sugerir e Aprofundar", ["Ditar", "Corrigir", "Sugerir", "Aprofundar"].every(n => menu.some(m => m.startsWith(n))));
-        await p.fill("#zap-txt", "linha\n".repeat(8)); await p.$eval("#zap-txt", e => e.dispatchEvent(new Event("input")));
+        await p.fill("#zap-txt", "linha\n".repeat(10)); await p.$eval("#zap-txt", e => e.dispatchEvent(new Event("input")));
         const h = await p.$eval("#zap-txt", e => ({ h: e.getBoundingClientRect().height, o: getComputedStyle(e).overflowY }));
-        conf("celular: o campo cresce até seis linhas e rola (F883)", h.h > 49 && h.h <= 160 && h.o === "auto");
+        conf("celular: o campo cresce até seis linhas e rola (F883)", h.h > 120 && h.h <= 145 && h.o === "auto");
       } else {
         // F682 · auditoria de 23.11.2026: também no computador o campo fica com emoji e anexo, e o resto vai ao +
         conf("computador: no campo apenas emoji e anexo, e o + à vista", !icones.includes("Ditar a mensagem") && !icones.includes("Corrigir o texto com a IA") && await p.$eval(".ze-mais", e => !!e.offsetParent));
