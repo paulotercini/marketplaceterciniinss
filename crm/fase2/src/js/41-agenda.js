@@ -265,6 +265,11 @@ const cliDoEvento = e => clienteDoEvento(e);
 const linhaAtendTxt = e => `${diaExt(e.data)}, ${dataBR(e.data)} às ${hmTxt(e.inicio)} · ${nomeProf(e.profissional||"paulo")}${e.tipo?` · ${e.tipo}`:""}`;
 function htmlAtend(m, modo){
   const k = esc(m.k), fut = m.fut, ant = m.ant;
+  if(modo==="zapbarra"){   // F899 · destaque do atendimento agendado à direita da barra Responder/Nota/Indicar
+    const e = fut[0];
+    return `<span class="ze-agend-dest${e?"":" vazio"}" role="status" data-atend="${k}" data-modo="zapbarra"${e?` title="${esc(linhaAtendTxt(e))}${e.confirmado?" · confirmado":""}${fut.length>1?` · e mais ${fut.length-1}`:""}"`:""}>${e
+      ? `Atendimento agendado: <b>${diaExt(e.data)}, ${dataBR(e.data).slice(0,5)} às ${hmTxt(e.inicio)}</b> · ${esc(nomeProf(e.profissional||"paulo"))}${e.confirmado?" · confirmado":""}${fut.length>1?` (+${fut.length-1})`:""}` : ""}</span>`;
+  }
   if(modo==="zap"){
     const e = fut[0];
     return `<span class="zt-agend${e?"":" vazio"}" data-atend="${k}" data-modo="zap"${e?` title="${esc(linhaAtendTxt(e))}${e.confirmado?" · confirmado":""}${fut.length>1?` · e mais ${fut.length-1}`:""}"`:""}>${e
@@ -300,10 +305,10 @@ function htmlAtend(m, modo){
   </section>`;
 }
 const caixaAtendimentos = c => htmlAtend(atendimentosDe({id:c.id, nome:c.nome}), "idf");
-function zapAgendHtml(c){
+function zapAgendHtml(c, modo="zap"){
   const cli = clienteDaConversa(c);
   if(!cli && !c.telefone) return "";
-  return htmlAtend(atendimentosDe(cli ? {id:cli.id, nome:cli.nome} : {tel:c.telefone, nome:c.contato_nome||""}), "zap");
+  return htmlAtend(atendimentosDe(cli ? {id:cli.id, nome:cli.nome} : {tel:c.telefone, nome:c.contato_nome||""}), modo);
 }
 function aqEhCliente(id){
   const f = fluxo, c = D.cliPorId.get(id); if(!f || !c) return;

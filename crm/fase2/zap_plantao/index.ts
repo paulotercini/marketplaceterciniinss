@@ -94,6 +94,7 @@ export type Contexto = {
   anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
+  marcado?: string | null;   // F899 · atendimento já agendado e confirmado (zap_conversas.confirmacao)
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
   pericia?: { tipo: string; data: string; hora: string; local: string | null; profissional: string; ate_hora: string; limite_presenca: string; telefone_em: string; atendido?: string | null } | null;
 };
@@ -440,7 +441,7 @@ export function emLinhas(txt: string, antes: string[] = []) {
   let t = String(txt || "").replace(/\s*,?\s*\ba?o\(a\) senhor\(a\)|\s+(?:a?o senhor ou [aà] senhora|[aà] senhora ou a?o senhor)\b/gi, "").trim();
   // "dona Maria", "seu João", "senhor José": o nome vai sem o tratamento (sem a flag i, a maiúscula do nome importa)
   t = t.replace(/\b(?:[Dd]ona|[Ss]eu|[Ss]enhora|[Ss]enhor|Sra?\.)\s+(?=(?!Meu\b)[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç])/g, "");
-  // F898 · vocativo no diminutivo sai inteiro ("Boa tarde, Ricardinho!" vira "Boa tarde!")
+  // F899 · vocativo no diminutivo sai inteiro ("Boa tarde, Ricardinho!" vira "Boa tarde!")
   t = t.replace(/,\s*[A-ZÀ-Ý][a-zà-ÿ]*z?inh[oa](?=\s*[!.?,])/g, "").replace(/^[A-ZÀ-Ý][a-zà-ÿ]*z?inh[oa],\s*(\S)/, (_m, c) => c.toUpperCase());
   const ja = antes.join("\n");
   // a saudação só na primeira resposta: o primeiro parágrafo que cumprimenta sai
@@ -469,7 +470,7 @@ export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string 
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
 // o nome da pessoa no máximo uma vez, como na conversa com a recepção (pedido do Paulo de 07.11.2026)
-// F898 · o nome de tratamento sai da ficha, nunca do perfil do WhatsApp; apelido ou diminutivo ("Ricardinho") vira nome nenhum (Paulo, 30.11.2026)
+// F899 · o nome de tratamento sai da ficha, nunca do perfil do WhatsApp; apelido ou diminutivo ("Ricardinho") vira nome nenhum (Paulo, 30.11.2026)
 const RX_DIMINUTIVO = /z?inh[oa]$/i;
 export function nomeDeTratamento(contato?: string | null, cliente?: string | null, relacao?: string | null) {
   const pri = (x?: string | null) => { const p = String(x || "").trim().split(/\s+/)[0] || ""; return /^[A-ZÀ-Ý][a-zà-ÿ]{2,}$/.test(p) && !RX_DIMINUTIVO.test(p) ? p : ""; };
@@ -537,6 +538,9 @@ export function contexto(x: Contexto) {
   const ferias = (x.ferias || []).map((f) => `${f.nome} está ausente do WhatsApp até ${f.ate}: não diga que vai encaminhar a ele nem que ele vai responder ` +
     `e não ofereça as datas dele; ${f.cobre ? `encaminhe a ${f.cobre}` : "encaminhe à equipe"}. Não mencione férias.\n`).join("");
   const advs = (x.advogados || []).join(", ") || "a equipe";
+  // F899 · caso de 30.11.2026: a IA perguntou "tem atendimento agendado antes de quinta-feira?" a quem confirmara o de 02/12
+  const marcado = x.marcado ? `Atendimento já agendado desta pessoa: ${x.marcado}. Não pergunte se ela tem atendimento agendado; ` +
+    `use essa data na resposta (por exemplo, diga que pode trazer os documentos nesse atendimento).\n` : "";
   const ficha = !x.cliente ? "O número não está ligado a nenhuma ficha de cliente do escritório."
     : `O número é de ${x.cliente.nome}, cliente do escritório.` + (x.cliente.mesmo_telefone
       ? ` Casos abertos: ${x.cliente.casos.map((k) => `${k.beneficio || "caso"} (fase ${k.fase}${k.etapa ? `, etapa: ${k.etapa}` : ""})`).join("; ") || "nenhum"}.`
@@ -545,7 +549,7 @@ export function contexto(x: Contexto) {
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
       + (x.relacao && x.contato ? ` Quem escreve é ${nomeDeTratamento(x.contato) || "um familiar"} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "");
   const trato = nomeDeTratamento(x.contato, x.cliente?.nome, x.relacao);
-  return ferias + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+  return ferias + marcado + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +
@@ -889,6 +893,16 @@ async function atendenteDe(conversa?: string | null): Promise<(Atendente & { off
   const ia = c?.[0]?.plantao?.offline_ia;
   const iaAgenda = !!(k?.zap_offline_desde && ia && new Date(ia) >= new Date(k.zap_offline_desde));
   return k ? { nome: k.nome, cargo: k.cargo, offline: !!k.zap_offline_desde, iaAgenda } : null;
+}
+// F899 · o atendimento futuro já conhecido pela confirmação: a IA não pergunta se a pessoa tem atendimento agendado
+export function marcadoDe(conf: Record<string, any> | null | undefined, hoje: string): string | null {
+  if (!conf?.data || !conf.rotulo || conf.data < hoje || ["cancelado", "remarcando"].includes(conf.estado)) return null;
+  return `${conf.rotulo}${conf.estado === "confirmado" ? " (confirmado)" : ""}`;
+}
+async function marcadoDaConversa(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=confirmacao`, { headers: h })).json();
+  return marcadoDe(c?.[0]?.confirmacao, new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }));
 }
 // F689 · quem está em férias agora e quem o cobre
 async function emFerias() {
@@ -1767,6 +1781,7 @@ if (typeof Deno !== "undefined") {
       if (x.advogado) x.advogado = semFerias("", x.advogado, x.ferias).advogado;   // F819
       x.atendente = await atendenteDe(x.conversa_id).catch(() => null);   // F485 · a sugestão sai na primeira pessoa de quem atende
       if (x.conversa_id) x.agendar = await rpc("agendar_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F845
+      if (x.conversa_id) x.marcado = await marcadoDaConversa(x.conversa_id).catch(() => null);   // F899
       if (x.conversa_id) x.pericia = await rpc("pericia_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F549
       if (x.pericia) x.pericia.atendido = await atendidoHaPouco(x.cliente?.nome).catch(() => null);   // F661
       // F633 · os andamentos dos portais, só para o telefone principal da ficha
