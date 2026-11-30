@@ -813,6 +813,13 @@ async function temAgendada(conversa: string) {
   const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.agendada&select=id&limit=1`, { headers: h })).json();
   return Array.isArray(r) && r.length > 0;
 }
+// F891 · a última mensagem da conversa (lida agora, não do contexto) é do escritório
+async function ultimaESaida(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
+    `&select=direcao&order=criado_em.desc&limit=1`, { headers: h })).json();
+  return Array.isArray(r) && r[0]?.direcao === "saida";
+}
 async function imagemSemRelacao(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const ms = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
@@ -1788,6 +1795,8 @@ if (typeof Deno !== "undefined") {
           if (r.acao === "agendar" && TOKEN_AGENDA) r.acao = x.interativa ? "conversa" : "responder";
         } catch (e) {
           console.error("zap_plantao agentes:", String(e));
+          // F891 · o agente já respondeu (e agendou) antes de falhar: a reserva não manda o "Recebi o seu pedido" por cima
+          if (x.conversa_id && await ultimaESaida(x.conversa_id).catch(() => false)) return json({ acao: "nada", jaRespondeu: true });
           r = await claude(promptPlantao(x));
           // a reserva não agenda nem chama o robô fixo da lista numerada: o pedido vai a um colaborador
           if (r.acao === "agendar" && TOKEN_AGENDA) r = { ...r, acao: "equipe", urgente: false, assunto: r.assunto || "pedido de agendamento",
