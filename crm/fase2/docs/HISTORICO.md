@@ -1118,3 +1118,6 @@ Pedido do Paulo: no celular, ao descer a lista de conversas, a tela voltava ao t
 
 ## F690 · IA indica um destino só ao passar adiante (23.11.2026)
 - zap_plantao: o exemplo "Vou encaminhar ao Dr. Paulo" saiu das regras; ao passar adiante a IA diz em uma frase que um colaborador vai verificar e responder, e nomeia o advogado só quando a conversa já é com ele (a IA disse "Vou encaminhar ao Dr. Paulo" e, na frase seguinte, que um colaborador responderia).
+
+## F883 · Campo de escrever do WhatsApp cresce com o texto (30.11.2026)
+- travaZap() recalcula a altura do campo a cada mudança, inclusive quando o texto entra por sugestão, modelo ou rascunho; teto de 8 linhas no computador e 6 no celular (antes 2), com rolagem; volta a uma linha ao esvaziar. Vale para Responder e Nota interna.
