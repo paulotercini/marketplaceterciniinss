@@ -1387,3 +1387,5 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 - F893 (30.11.2026): zap_plantao na dúvida (acao equipe sem urgência, golpe ou pedido de agendamento) não responde ao cliente; a conversa aguarda o Indicar à IA (F892).
 ## F885 · IA do WhatsApp agenda no nome de quem foi dito em telefone compartilhado (30.11.2026, zap_plantao)
 - marcar_atendimento: nome dito diferente da ficha da conversa vira 001 em nome dele, mesmo com tipo 002 pedido e conversa ligada à ficha (antes saía 002 no nome da ficha dona do número). Teste em zap_plantao.test.mjs.
+
+- F896 (30.11.2026): resumo diário do WhatsApp (zap_anotacao, origem zap_resumo) passa a gravar autor_id do colaborador Claude (papel assistente_ia) e segue os verbos e a ordem das anotações do Dr. Paulo (Informou, Relatou, Enviou, Irá; contou, informei, solicitei, ficou de fazer). Anotações antigas atualizadas para o autor Claude.

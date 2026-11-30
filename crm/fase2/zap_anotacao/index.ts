@@ -185,7 +185,8 @@ Descarte o que não é do caso: agendamento ou remarcação de atendimento, paga
 Cada item:
 - Uma linha curta, um fato, apenas o que a conversa diz. Sem opinião, sem conselho, sem título, emoji ou travessão.
 - O que o Escritório escreveu vai sempre na primeira pessoa do singular, sem o nome de quem escreveu: "Informei ao cliente que a perícia é em 04/12 às 08h10min.", "Solicitei o laudo médico atualizado." Nunca "Paulo informou", "Advogado perguntou" ou "Dr. Paulo confirmou".
-- O que o cliente fez vai na terceira pessoa: "Cliente enviou o laudo médico de 18/11.", "Pendente: cliente enviar a carteira de trabalho."
+- O que o cliente fez ou contou vai na terceira pessoa, sem sujeito, com os verbos das anotações do escritório: "Informou que voltou a trabalhar em 10/11.", "Relatou piora da dor na coluna.", "Enviou o laudo médico de 18/11.", "Irá trazer a carteira de trabalho."
+- Ordem das linhas: o que o cliente contou, depois o que informei ou orientei, depois o que solicitei ("Solicitei o relatório médico atualizado."), por último o que o cliente ficou de fazer.
 - Data em dd/mm (dd/mm/aaaa se distante ou com efeito jurídico); sem CPF, senha, telefone nem e-mail.
 - caso_id: o id do caso de que o item trata; com um caso só, esse.
 - Para escolher o caso, compare o assunto com o benefício, a fase, a etapa e o último registro de cada caso. Benefício, perícia, recurso ou processo citado aponta o caso.
@@ -239,6 +240,15 @@ async function claudeResumo(p: string) {
   return JSON.parse((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(""));
 }
 
+// pedido do Paulo (30.11): a anotação automática sai assinada pelo colaborador Claude
+let autorClaude: string | null | undefined;
+async function idClaude() {
+  if (autorClaude !== undefined) return autorClaude;
+  const r = await fetch(`${URL_SB}/rest/v1/colaboradores?papel=eq.assistente_ia&select=id&limit=1`, { headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` } });
+  autorClaude = r.ok ? ((await r.json())[0]?.id ?? null) : null;
+  return autorClaude;
+}
+
 async function resumir(conversa: string, dia: string) {
   const x = await rpc("zap_resumo_pegar", { p_conversa: conversa, p_dia: dia });
   if (!x) return { acao: "nada", aviso: "já resumida ou sem ficha" };
@@ -250,7 +260,7 @@ async function resumir(conversa: string, dia: string) {
     const r = await fetch(`${URL_SB}/rest/v1/andamentos`, {
       method: "POST",
       headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ caso_id, texto: `${SELO_RESUMO} (${brData(dia)})${conferir ? " · conferir o caso" : ""}\n${linhas.join("\n")}`, origem: "zap_resumo",
+      body: JSON.stringify({ caso_id, autor_id: await idClaude(), texto: `${SELO_RESUMO} (${brData(dia)})${conferir ? " · conferir o caso" : ""}\n${linhas.join("\n")}`, origem: "zap_resumo",
         origem_id: `zap_resumo:${conversa}:${dia}:${caso_id}` }),
     });
     if (!r.ok && r.status !== 409) throw new Error(`andamentos: ${r.status} ${(await r.text()).slice(0, 200)}`);
