@@ -27,7 +27,7 @@ def casos_do_banco():
     out, pagina = [], 1000
     while True:
         lote = _rest("GET", f"/rest/v1/casos?select=id,cliente_id,todo_task_id,fase,origem_lista"
-                            f"&order=id&limit={pagina}&offset={len(out)}") or []
+                            f"&order={ordem}&limit={pagina}&offset={len(out)}") or []
         out += lote
         if len(lote) < pagina:
             return out
