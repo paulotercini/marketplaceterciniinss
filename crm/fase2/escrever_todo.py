@@ -175,12 +175,12 @@ def main():
     try:
         apagar = _rest("GET", "/rest/v1/andamentos?excluir=eq.true"
                               "&select=id,texto,todo_texto_antes,criado_em,"
-                              "casos(todo_task_id,origem_lista),colaboradores(inicial)") or []
+                              "casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)") or []
     except Exception:
         try:      # coluna todo_texto_antes ainda não criada (F544)
             apagar = _rest("GET", "/rest/v1/andamentos?excluir=eq.true"
                                   "&select=id,texto,criado_em,"
-                                  "casos(todo_task_id,origem_lista),colaboradores(inicial)") or []
+                                  "casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)") or []
         except Exception:
             apagar = []      # coluna ainda não criada (schema antigo): nada a fazer
     removidos = 0
@@ -209,7 +209,7 @@ def main():
     try:
         editar = _rest("GET", "/rest/v1/andamentos?todo_texto_antes=not.is.null&excluir=eq.false"
                               "&select=id,texto,todo_texto_antes,criado_em,"
-                              "casos(todo_task_id,origem_lista),colaboradores(inicial)") or []
+                              "casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)") or []
     except Exception:
         editar = []      # coluna ainda não criada: nada a fazer
     trocados = 0
@@ -238,7 +238,7 @@ def main():
     fila = _rest("GET", "/rest/v1/andamentos"
                         "?origem=eq.app&todo_sync=eq.false"
                         "&select=id,texto,criado_em,autor_id,"
-                        "casos(todo_task_id,origem_lista),colaboradores(inicial)"
+                        "casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)"
                         "&order=criado_em.asc")
     if not fila:
         print("nada a replicar.")
@@ -283,7 +283,7 @@ def escrever_anotacoes(rest=None, gc=None):
     rest = rest or _rest
     if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_SERVICE_KEY"):
         sys.exit("Defina SUPABASE_URL e SUPABASE_SERVICE_KEY.")
-    sel = "&select=id,texto,todo_texto_antes,criado_em,casos(todo_task_id,origem_lista),colaboradores(inicial)"
+    sel = "&select=id,texto,todo_texto_antes,criado_em,casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)"
     novas = rest("GET", "/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.false&excluir=eq.false"
                         f"&order=criado_em.asc&limit={LIMITE}" + sel) or []
     apagadas = rest("GET", f"/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.true&excluir=eq.true&limit={LIMITE}" + sel) or []
