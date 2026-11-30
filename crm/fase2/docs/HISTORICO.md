@@ -1380,9 +1380,17 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 - clienteDoEvento(): o clienteId gravado no agendamento (IA usa a ficha dona do telefone) não muda quando a equipe edita o nome; se o nome do evento difere da ficha gravada e há um único cliente com esse nome, vale o nome. cliDoEvento reaproveita a mesma regra. Afeta Abrir, Chegou, Cancelar e atendimentos anteriores.
 
 - F890 (30.11.2026): Aprofundar do WhatsApp lê os PDFs mais recentes da pasta do cliente no Drive (Apps Script em crm/fase2/drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e DRIVE_LEITOR_TOKEN) e, em conversa sem ficha, identifica pelo nome o cliente citado pelo terceiro.
+<<<<<<< HEAD
 
 ## F891 (30.11.2026)
 WhatsApp: sugestão automática com mais de 12 h deixa de aparecer; o cartão volta a oferecer o pedido de sugestão.
 
 ## F892 (30.11.2026)
 Aprofundar: datas (01/12/2026) deixam de ser mascaradas como número. zap_plantao: as 5 anotações mais recentes da equipe entram como contexto interno, para a resposta retomar o pendente.
+=======
+- F891 (30.11.2026): pergunta de endereço/ponto de referência escapa do 'uma resposta por espera' e vai à IA (FATOS); reserva do agente não envia 'Recebi o seu pedido de agendamento' quando a última mensagem já é do escritório.
+- F892 (30.11.2026): botão "Indicar à IA" no WhatsApp do CRM: o advogado escreve o conteúdo, a assistente virtual (zap_assistente, ação indicar) redige no tom dela, sem acrescentar nada, e a mensagem sai como robô, sem assinatura; "Ver antes de enviar" leva o texto à sugestão (Usar mantém o envio como robô).
+- F893 (30.11.2026): zap_plantao na dúvida (acao equipe sem urgência, golpe ou pedido de agendamento) não responde ao cliente; a conversa aguarda o Indicar à IA (F892).
+## F885 · IA do WhatsApp agenda no nome de quem foi dito em telefone compartilhado (30.11.2026, zap_plantao)
+- marcar_atendimento: nome dito diferente da ficha da conversa vira 001 em nome dele, mesmo com tipo 002 pedido e conversa ligada à ficha (antes saía 002 no nome da ficha dona do número). Teste em zap_plantao.test.mjs.
+>>>>>>> origin/main

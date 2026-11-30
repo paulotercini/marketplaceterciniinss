@@ -2033,6 +2033,7 @@
   .zt-ret{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:none;font:inherit;font-size:12px;color:var(--prox,var(--p-laranja-43));cursor:pointer}
   .ze-modos{display:flex;gap:16px}
   .ze-modos button{border:0;background:none;padding:0 0 4px;font:inherit;font-size:12px;font-weight:500;color:var(--cinza-claro,var(--cinza));cursor:pointer}
+  .ze-modos .ze-indicar{margin-left:auto}
   .ze-modos button.on{font-weight:600;color:var(--azul);box-shadow:inset 0 -2px 0 var(--azul)}
   .ze-modos button.on.nota{color:var(--prox,var(--p-laranja-43));box-shadow:inset 0 -2px 0 var(--prox,var(--p-laranja-43))}
   .ze-linha{display:flex;gap:8px;align-items:flex-end}

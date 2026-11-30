@@ -1,0 +1,28 @@
+# Publica Edge Functions de crm/fase2/<função>/ no Supabase, somente quando disparado à mão
+# (zap_plantao exige o ok do Paulo antes do disparo). Segredo SUPABASE_ACCESS_TOKEN.
+name: Publicar Edge Functions
+on:
+  workflow_dispatch:
+    inputs:
+      funcoes:
+        description: "Nomes separados por espaço (ex.: zap_assistente zap_plantao)"
+        required: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+      - name: Publicar
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          FUNCOES: ${{ inputs.funcoes }}
+        run: |
+          # funções chamadas por webhook ou pela ponte, sem JWT de usuário
+          SEM_JWT=" zap_push mcp-crm zap_plantao zap_triagem zap_confirmacao zap_anotacao zap_agenda "
+          for f in $FUNCOES; do
+            [[ "$f" =~ ^[a-z0-9_-]+$ && -f "crm/fase2/$f/index.ts" ]] || { echo "::error::função inválida: $f"; exit 1; }
+            mkdir -p supabase/functions && cp -r "crm/fase2/$f" "supabase/functions/$f"
+            flag=""; [[ "$SEM_JWT" == *" $f "* ]] && flag="--no-verify-jwt"
+            supabase functions deploy "$f" --project-ref bhdyatqaebpzufridwkh $flag --use-api
+          done

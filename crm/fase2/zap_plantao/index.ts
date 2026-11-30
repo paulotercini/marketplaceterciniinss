@@ -394,7 +394,7 @@ export const FER_ESPERA = {
   type: "custom", name: "entrar_na_espera",
   description: "Inclui na lista de espera da agenda quem pediu data mais cedo; o atendimento já agendado continua. O telefone sai da conversa.",
   input_schema: { type: "object", additionalProperties: false, required: ["profissionais"], properties: {
-    nome: { type: "string", description: "nome completo de quem será atendido; dispensado para o cliente da ficha (tipo 002)" },
+    nome: { type: "string", description: "nome completo de quem será atendido; dispensado para o cliente da ficha (tipo 002); se a conversa disse que o atendimento é de outra pessoa (marido, esposa, parente que usa o mesmo telefone), informe sempre o nome dela" },
     tipo: { type: "string", enum: ["001", "002"] },
     profissionais: { type: "array", items: { type: "string", enum: ["paulo", "marcos", "amanda"] } },
     periodos: { type: "array", items: { type: "string", enum: ["manha", "tarde"] } },
@@ -824,6 +824,13 @@ async function temAgendada(conversa: string) {
   const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.agendada&select=id&limit=1`, { headers: h })).json();
   return Array.isArray(r) && r.length > 0;
 }
+// F891 · a última mensagem da conversa (lida agora, não do contexto) é do escritório
+async function ultimaESaida(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
+    `&select=direcao&order=criado_em.desc&limit=1`, { headers: h })).json();
+  return Array.isArray(r) && r[0]?.direcao === "saida";
+}
 async function imagemSemRelacao(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const ms = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
@@ -1045,7 +1052,8 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
   // a vaga que vale para os dois tipos fica com o tipo pedido (F422q: a esposa saía com o nome da filha)
   async function vaga(c: Record<string, any>, eventoId: string, profs: string[], pedido?: string) {
     const res = await disponiveis(profs);
-    const ordem = tipos(c).includes(String(pedido)) ? [String(pedido), ...tipos(c).filter((t) => t !== pedido)] : tipos(c);
+    // F885 · 001 pedido por outra pessoa que usa o telefone da ficha também vale na conversa ligada à ficha
+    const ordem = tipos(c).includes(String(pedido)) || pedido === "001" ? [String(pedido), ...tipos(c).filter((t) => t !== pedido)] : tipos(c);
     for (let k = 0; k < res.length; k++) for (const d of res[k].dias || []) for (const t of ordem) {
       if (d.bloqueado) continue;
       const v = livresDoTipo(d, t).find((x: { eventoId?: string }) => x.eventoId === eventoId);
@@ -1096,8 +1104,11 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       if (!PROFS.includes(i.profissional)) return { erro: "profissional inválido" };
       // outro nome que não o da ficha do número é atendimento novo (001)
       const primeiro = (n: unknown) => String(n || "").trim().split(/\s+/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      const pedido = i.tipo || (c.cliente_numero && i.nome && primeiro(i.nome) !== primeiro(c.nome_numero) ? "001" : undefined);
       const nomeDito = String(i.nome || "").trim() || (c.cliente_numero ? quem || "" : "");
+      // F885 · telefone do casal: o nome dito (ou de quem escreve) diferente da ficha prevalece sobre o tipo 002 pedido
+      const ficha = c.nome_ficha || c.nome_numero;
+      const outro = (c.cliente_id || c.cliente_numero) && ficha && nomeDito && primeiro(nomeDito) !== primeiro(ficha);
+      const pedido = outro ? "001" : i.tipo;
       const v = await vaga(c, String(i.eventoId || ""), [i.profissional], pedido);
       if (!v) return { erro: "esta vaga não está mais livre: consulte de novo e ofereça outra" };
       const r = await chamar("agendar", {
@@ -1110,7 +1121,7 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       if (!r.ok) return { erro: String(r.erro || r.codigo || "erro da agenda") };
       if (confirmaJa(v.data) && r.evento?.id) await chamar("confirmar", { eventId: r.evento.id }).catch(() => null);
       // F422q · a confirmação diz de quem é o atendimento quando quem escreve agenda para outra pessoa
-      const para = v.tipo === "002" ? c.nome_ficha || c.nome_numero : c.cliente_numero ? nomeDito : null;
+      const para = v.tipo === "002" ? c.nome_ficha || c.nome_numero : (c.cliente_id || c.cliente_numero) ? nomeDito : null;
       const conf = { p_conversa: conversa, p_rotulo: rotulo(v.data, v.inicio, COM[v.profissional]),
         p_modalidade: i.modalidade === "remoto" ? "remoto" : "presencial", p_assunto: String(i.assunto || "") };
       // shortcut: sem a migração f422q no banco, a versão de 4 argumentos confirma; sai quando ela for aplicada
@@ -1802,6 +1813,8 @@ if (typeof Deno !== "undefined") {
           if (r.acao === "agendar" && TOKEN_AGENDA) r.acao = x.interativa ? "conversa" : "responder";
         } catch (e) {
           console.error("zap_plantao agentes:", String(e));
+          // F891 · o agente já respondeu (e agendou) antes de falhar: a reserva não manda o "Recebi o seu pedido" por cima
+          if (x.conversa_id && await ultimaESaida(x.conversa_id).catch(() => false)) return json({ acao: "nada", jaRespondeu: true });
           r = await claude(promptPlantao(x));
           // a reserva não agenda nem chama o robô fixo da lista numerada: o pedido vai a um colaborador
           if (r.acao === "agendar" && TOKEN_AGENDA) r = { ...r, acao: "equipe", urgente: false, assunto: r.assunto || "pedido de agendamento",
@@ -1810,6 +1823,9 @@ if (typeof Deno !== "undefined") {
       } else r = await claude(promptPlantao(x));
       let acao = ACOES.includes(r.acao) ? r.acao : "responder";
       if (acao === "conversa" && !x.interativa) acao = "responder";   // com a equipe na conversa, a IA não conversa
+      // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
+      // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
+      if (acao === "equipe" && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline
       const ultima = String((x.mensagens || []).filter((m: Msg) => m.direcao === "entrada" && m.texto).slice(-1)[0]?.texto || "");
       if (acao !== "equipe" && /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|pix para liberar/i.test(ultima)) { acao = "equipe"; r.urgente = true; r.assunto = r.assunto || "possível golpe"; }
