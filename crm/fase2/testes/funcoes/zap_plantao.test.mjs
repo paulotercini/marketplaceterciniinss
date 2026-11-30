@@ -209,7 +209,7 @@ assert.equal(dec2.resposta, "Há vaga terça às 9h30.");
 const res1 = enviados[1].events[0];
 assert.equal(res1.custom_tool_use_id, "sevt_1"); assert.ok(JSON.parse(res1.content[0].text).vagas.amanda.length === 1);
 const pai = promptPlantao({ ...base, contato: "Paulo Tercini", relacao: "pai", cliente: { nome: "Cliente Teste", mesmo_telefone: true, casos: [] } });
-assert.ok(pai.includes("Quem escreve é Paulo Tercini (pai de Cliente Teste): chame pelo nome de quem escreve"));
+assert.ok(pai.includes("Quem escreve é Paulo (pai de Cliente Teste): chame pelo nome de quem escreve"));
 assert.ok(!p1.includes("Quem escreve"), "sem relação gravada, nada muda");
 assert.ok(regras().includes("boas-vindas em nome da Advocacia Previdenciária"));
 // F422c · o NÃO da confirmação leva a remarcação ao contexto
@@ -561,7 +561,7 @@ console.log("formal: ok");
   const and = promptAndamento({ conversa_id: "c", contato: "Maria", casos: [], mensagens: [] });
   assert.ok(and.includes("Sigo acompanhando") && and.includes("jeito do Dr. Paulo") && !and.includes("Tudo bem?\\n"), "o modelo do andamento");
   const rel = promptAndamento({ conversa_id: "c", contato: "João Teste", cliente: "Maria Teste", casos: [], mensagens: [] });
-  assert.ok(rel.includes("Quem escreve neste número: João Teste") && rel.includes("terceira pessoa"), "F823 · contato diferente do titular");
+  assert.ok(rel.includes("Quem escreve neste número: sem nome de tratamento") && rel.includes("terceira pessoa"), "F823 · contato diferente do titular");
   assert.ok(primeiraPessoa(null).includes("o colaborador que atende"));
   assert.equal(emLinhas("Agradeço.\n\nQualquer dúvida, fico à disposição.", ["Qualquer dúvida, estamos à disposição."]), "Agradeço.", "o fecho uma vez só");
   console.log("ok F485 primeira pessoa");
@@ -940,3 +940,18 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   const ctx = m.contexto({ mensagens: [], advogados: [], anotacoes: a });
   assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("nunca as cite"));
   console.log("F895 ok"); }
+
+// F898 · nunca apelido nem diminutivo no nome do cliente
+{
+  const z = await import("../../zap_plantao/index.ts");
+  assert.equal(z.nomeDeTratamento("Ricardinho Alves", "Cliente Teste", null), "");
+  assert.equal(z.nomeDeTratamento("", "Cliente Teste", null), "Cliente");
+  assert.equal(z.nomeDeTratamento("Cliente T.", "Cliente Teste", null), "Cliente");
+  assert.equal(z.nomeDeTratamento("Ricardinho Alves", null, null), "");
+  assert.equal(z.nomeDeTratamento("Maria Helena", "Cliente Teste", "filha"), "Maria");
+  assert.equal(z.nomeDeTratamento("Zezinho", "Cliente Teste", "filho"), "");
+  assert.equal(z.emLinhas("Boa tarde, Ricardinho!\n\nEm que posso ajudar?"), "Boa tarde!\n\nEm que posso ajudar?");
+  assert.ok(z.contexto({ contato: "Ricardinho Alves", mensagens: [], advogados: [], cliente: { nome: "Cliente Teste", mesmo_telefone: true, casos: [] } })
+    .includes("Nome de tratamento de quem escreve: nenhum"));
+  assert.ok(z.contexto({ contato: "Ricardinho Alves", mensagens: [], advogados: [] }).includes("nenhum; escreva sem nome"));
+}

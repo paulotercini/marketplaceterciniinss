@@ -440,6 +440,8 @@ export function emLinhas(txt: string, antes: string[] = []) {
   let t = String(txt || "").replace(/\s*,?\s*\ba?o\(a\) senhor\(a\)|\s+(?:a?o senhor ou [aà] senhora|[aà] senhora ou a?o senhor)\b/gi, "").trim();
   // "dona Maria", "seu João", "senhor José": o nome vai sem o tratamento (sem a flag i, a maiúscula do nome importa)
   t = t.replace(/\b(?:[Dd]ona|[Ss]eu|[Ss]enhora|[Ss]enhor|Sra?\.)\s+(?=(?!Meu\b)[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç])/g, "");
+  // F898 · vocativo no diminutivo sai inteiro ("Boa tarde, Ricardinho!" vira "Boa tarde!")
+  t = t.replace(/,\s*[A-ZÀ-Ý][a-zà-ÿ]*z?inh[oa](?=\s*[!.?,])/g, "").replace(/^[A-ZÀ-Ý][a-zà-ÿ]*z?inh[oa],\s*(\S)/, (_m, c) => c.toUpperCase());
   const ja = antes.join("\n");
   // a saudação só na primeira resposta: o primeiro parágrafo que cumprimenta sai
   if (antes.length && /\n\n/.test(t)) t = t.replace(/^(?:olá|oi|bom dia|boa tarde|boa noite)\b[^\n]*\n\n/i, "");
@@ -467,7 +469,17 @@ export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string 
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
 // o nome da pessoa no máximo uma vez, como na conversa com a recepção (pedido do Paulo de 07.11.2026)
-export const NOME_UMA_VEZ = `Nome: chame a pessoa pelo nome no máximo uma vez na conversa. Se alguma mensagem do escritório acima já usou o nome ` +
+// F898 · o nome de tratamento sai da ficha, nunca do perfil do WhatsApp; apelido ou diminutivo ("Ricardinho") vira nome nenhum (Paulo, 30.11.2026)
+const RX_DIMINUTIVO = /z?inh[oa]$/i;
+export function nomeDeTratamento(contato?: string | null, cliente?: string | null, relacao?: string | null) {
+  const pri = (x?: string | null) => { const p = String(x || "").trim().split(/\s+/)[0] || ""; return /^[A-ZÀ-Ý][a-zà-ÿ]{2,}$/.test(p) && !RX_DIMINUTIVO.test(p) ? p : ""; };
+  if (relacao || !cliente) return pri(contato);
+  // sem relação cadastrada: o nome da ficha só quando o contato não indica outra pessoa; na dúvida, nome nenhum
+  return !String(contato || "").trim() || pri(contato) === pri(cliente) ? pri(cliente) : "";
+}
+export const SEM_APELIDO = `Nome: chame a pessoa apenas pelo primeiro nome indicado como nome de tratamento; nunca por apelido, diminutivo ` +
+  `("Ricardinho", "Zezinho"), nome do perfil do WhatsApp ou forma carinhosa, nem que a própria pessoa assine assim. Sem nome de tratamento, escreva sem nome.\n`;
+export const NOME_UMA_VEZ = SEM_APELIDO + `Nome: chame a pessoa pelo nome no máximo uma vez na conversa. Se alguma mensagem do escritório acima já usou o nome ` +
   `(a confirmação do atendimento inclusive), escreva sem ele, também ao repassar a resposta do Agendador.\n` +
   // o menu automático já recebeu a pessoa e a IA dava as boas-vindas de novo (teste do Paulo de 07.11.2026)
   `Saudação: se alguma mensagem do escritório acima, de hoje, já cumprimentou a pessoa ou pediu o assunto (o menu automático inclusive), ` +
@@ -531,8 +543,9 @@ export function contexto(x: Contexto) {
       : " O número não é o telefone principal da ficha: não fale da situação de processo nenhum; os atendimentos agendados o Agendador consulta normalmente.")
       + (!x.relacao && x.contato && primeiro(x.contato) && primeiro(x.contato) !== primeiro(x.cliente.nome)
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
-      + (x.relacao && x.contato ? ` Quem escreve é ${x.contato} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "");
-  return ferias + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+      + (x.relacao && x.contato ? ` Quem escreve é ${nomeDeTratamento(x.contato) || "um familiar"} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "");
+  const trato = nomeDeTratamento(x.contato, x.cliente?.nome, x.relacao);
+  return ferias + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +
@@ -629,7 +642,7 @@ export const ESQ_COBRANCA = {
 export type Cobranca = { conversa_id: string; msg_id: string; dias: number; contato: string; relacao?: string | null; cliente?: string | null; mensagens: Msg[]; atendente?: Atendente | null };
 export function promptCobranca(c: Cobranca, agora = new Date()) {
   const hoje = agora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" });
-  const quem = c.relacao ? `${c.contato} (${c.relacao} de ${c.cliente || "o cliente"})` : c.contato;
+  const quem = `${nomeDeTratamento(c.contato, c.cliente, c.relacao) || "sem nome de tratamento: escreva sem nome"}` + (c.relacao ? ` (${c.relacao} de ${c.cliente || "o cliente"})` : "");
   return `Você ajuda a equipe de um escritório de advocacia previdenciária a acompanhar o WhatsApp. A última mensagem da conversa é do ` +
     `escritório e o cliente não responde há ${c.dias} dias.\n\n` +
     `Decida se essa mensagem do escritório espera uma providência ou resposta do cliente: levar ou enviar documento ou aparelho, ` +
@@ -639,7 +652,7 @@ export function promptCobranca(c: Cobranca, agora = new Date()) {
     `linha em branco, o pedido retomado com "novamente" e uma pergunta objetiva que peça a resposta. Retome apenas o que o escritório pediu, ` +
     `com as palavras da conversa; se a conversa marcou um dia que já passou, pergunte quando a pessoa consegue. Português formal, sem emoji, ` +
     `sem lista, sem assinatura, sem prometer prazo ou resultado, sem dado que não esteja na conversa. Escreva "atendimento", nunca "consulta", ` +
-    `e "agendar", nunca "marcar".\n` + primeiraPessoa(c.atendente) + `\n` +
+    `e "agendar", nunca "marcar".\n` + SEM_APELIDO + primeiraPessoa(c.atendente) + `\n` +
     `Modelo:\nDona Maria, bom dia! Tudo bem?\n\nGostaria de pedir novamente que a senhora leve o celular ao escritório na quarta-feira, ` +
     `para que eu possa verificar o aparelho. A senhora consegue trazê-lo nesse dia?\n\n` +
     `Agora: ${hoje}. Quem escreve neste número: ${quem}.\n\n<conversa>\n${transcricao(c.mensagens || [])}\n</conversa>`;
@@ -698,7 +711,7 @@ export function anotacoesEquipe(a: { casos?: AndCaso[] } | null) {
 }
 export function promptAndamento(a: Andamento, agora = new Date()) {
   const hoje = agora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" });
-  const quem = a.relacao ? `${a.contato} (${a.relacao} de ${a.cliente || "o cliente"})` : a.contato;
+  const quem = `${nomeDeTratamento(a.contato, a.cliente, a.relacao) || "sem nome de tratamento: escreva sem nome"}` + (a.relacao ? ` (${a.relacao} de ${a.cliente || "o cliente"})` : "");
   const casos = (a.casos || []).map((k, i) => {
     const ands = (k.andamentos || []).map((x) =>
       `  - registrado em ${hora(x.em)} (${ORIGEM_AND[x.origem] || "portal " + x.origem}): ${mascararMenosDatas(x.texto).slice(0, 400)}`).join("\n");
@@ -738,7 +751,7 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `Proibido: "consultei o processo", "consultei o portal", "o último andamento que consta", "informação registrada pela vara", "ainda não consegui confirmar", ` +
     `"não consigo informar uma previsão segura", e termo do portal (certidão, juntada, conclusos, expedição, ato ordinatório): diga o que aconteceu. ` +
     `"a senhora" ou "o senhor" só quando o nome deixar claro.\n` +
-    primeiraPessoa(a.atendente) + `\n` +
+    SEM_APELIDO + primeiraPessoa(a.atendente) + `\n` +
     `Exemplos do jeito do Dr. Paulo (outros clientes; imite o tom, não os fatos):\n` +
     `- "O perito ainda não apresentou o laudo. Ele tem 30 dias para apresentar. Assim que sair, aviso você."\n` +
     `- "O INSS informou que o primeiro pagamento será no dia 06/10. Preciso entregar os papéis para você."\n` +
@@ -768,7 +781,7 @@ export function fatosAmparo(a: Amparo) {
     `Senha do gov.br (Meu INSS) guardada na ficha: ${a.tem_senha_gov ? "sim" : "não"}` + FATOS;
 }
 export function promptAmparo(a: Amparo) {
-  const quem = a.relacao ? `${a.contato} (${a.relacao} de ${a.cliente || "o cliente"})` : a.contato;
+  const quem = `${nomeDeTratamento(a.contato, a.cliente, a.relacao) || "sem nome de tratamento: escreva sem nome"}` + (a.relacao ? ` (${a.relacao} de ${a.cliente || "o cliente"})` : "");
   return `Você é a assistente de um escritório de advocacia previdenciária. O cliente escreveu no WhatsApp e a equipe ainda não respondeu. ` +
     `Responda somente o que a última mensagem pergunta e que os fatos abaixo respondem com certeza.\n\n` +
     `Pode responder: data, hora e local da perícia, da avaliação social ou da audiência que estão nos fatos; endereço e horário do escritório; ` +

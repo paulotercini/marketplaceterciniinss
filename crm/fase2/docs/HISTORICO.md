@@ -1390,3 +1390,4 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 
 - F896 (30.11.2026): resumo diário do WhatsApp (zap_anotacao, origem zap_resumo) passa a gravar autor_id do colaborador Claude (papel assistente_ia) e segue os verbos e a ordem das anotações do Dr. Paulo (Informou, Relatou, Enviou, Irá; contou, informei, solicitei, ficou de fazer). Anotações antigas atualizadas para o autor Claude.
 - F897 (30.11.2026, v14.72): botão Agendar ao lado do Indicar à IA na conversa do WhatsApp; abre a Agenda flutuante (F281) com as vagas livres para o cliente da conversa; as regras de agendamento seguem as de abrirFluxoAgenda.
+- F898 (30.11.2026): IA do WhatsApp nunca chama o cliente por apelido, diminutivo ou nome do perfil; nome de tratamento = primeiro nome da ficha (ou do familiar cadastrado), sem nome na dúvida; vocativo em -inho/-inha removido da resposta.
