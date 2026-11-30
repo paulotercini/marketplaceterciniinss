@@ -1368,3 +1368,6 @@ Aprovados pelo Paulo (itens 22 a 25 do relatório https://claude.ai/artifact/Nxd
 
 ## F878/F879 · Marca do caso no corpo da tarefa do To Do (30.11.2026)
 F878: tabela todo_marca (cópia do corpo antes da marca). 1.324 tarefas receberam na última linha "CRM · caso|tarefa|lembrete <8 hex do id>" (marca_caso_todo.py gravar). F879: sync_todo.py extrai marca_caso; migrar.py (trocas_pela_marca) liga a tarefa ao caso pelo prefixo do id antes do todo_task_id, e o caso assim reconhecido não é tratado como órfão em casos_movidos. Fundir dispensa regravar a marca: a casca fundida já redireciona ao destino (F221).
+
+## F880 · Pasta do painel lateral também no celular (30.11.2026, v14.69)
+Pedido do Paulo: o ícone da Pasta ao lado do WhatsApp no painel lateral aparece também no celular. No computador abre o Windows Explorer (`abrirExplorer`, protocolo `crmpasta:`); no celular, onde não há Explorer, abre a pasta no Google Drive (`abrirDrive`: o link fixo do cadastro ou a busca pelo nome).
