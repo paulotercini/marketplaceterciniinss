@@ -137,6 +137,16 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python crm/fase2/ponte_despacho.py
 
+      # F880 · tarefas e subtarefas do quadro do caso <-> To Do (criar, data e conclusão nos dois sentidos),
+      # ANTES do crawl. Desliga com ESCRITA_TODO = 0.
+      - name: Tarefas do caso CRM <-> To Do
+        if: steps.seg.outputs.tem == 'true' && vars.ESCRITA_TODO != '0'
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python crm/fase2/ponte_subtarefas.py
+
       # F602 · o pré-caso movido no CRM (Ativo, Futuro, Arquivo, Gerar caso) leva a tarefa
       # à lista nova do To Do ANTES do crawl. Desligada até 31/12/2026 (ordem do Paulo de
       # 15.11.2026: o To Do determina, o CRM só repete); liga com PONTE_PRECASO = 1.
