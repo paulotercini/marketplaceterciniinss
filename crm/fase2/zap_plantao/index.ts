@@ -393,7 +393,7 @@ export const FER_ESPERA = {
   type: "custom", name: "entrar_na_espera",
   description: "Inclui na lista de espera da agenda quem pediu data mais cedo; o atendimento já agendado continua. O telefone sai da conversa.",
   input_schema: { type: "object", additionalProperties: false, required: ["profissionais"], properties: {
-    nome: { type: "string", description: "nome completo de quem será atendido; dispensado para o cliente da ficha (tipo 002)" },
+    nome: { type: "string", description: "nome completo de quem será atendido; dispensado para o cliente da ficha (tipo 002); se a conversa disse que o atendimento é de outra pessoa (marido, esposa, parente que usa o mesmo telefone), informe sempre o nome dela" },
     tipo: { type: "string", enum: ["001", "002"] },
     profissionais: { type: "array", items: { type: "string", enum: ["paulo", "marcos", "amanda"] } },
     periodos: { type: "array", items: { type: "string", enum: ["manha", "tarde"] } },
@@ -1041,7 +1041,8 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
   // a vaga que vale para os dois tipos fica com o tipo pedido (F422q: a esposa saía com o nome da filha)
   async function vaga(c: Record<string, any>, eventoId: string, profs: string[], pedido?: string) {
     const res = await disponiveis(profs);
-    const ordem = tipos(c).includes(String(pedido)) ? [String(pedido), ...tipos(c).filter((t) => t !== pedido)] : tipos(c);
+    // F885 · 001 pedido por outra pessoa que usa o telefone da ficha também vale na conversa ligada à ficha
+    const ordem = tipos(c).includes(String(pedido)) || pedido === "001" ? [String(pedido), ...tipos(c).filter((t) => t !== pedido)] : tipos(c);
     for (let k = 0; k < res.length; k++) for (const d of res[k].dias || []) for (const t of ordem) {
       if (d.bloqueado) continue;
       const v = livresDoTipo(d, t).find((x: { eventoId?: string }) => x.eventoId === eventoId);
@@ -1092,8 +1093,11 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       if (!PROFS.includes(i.profissional)) return { erro: "profissional inválido" };
       // outro nome que não o da ficha do número é atendimento novo (001)
       const primeiro = (n: unknown) => String(n || "").trim().split(/\s+/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      const pedido = i.tipo || (c.cliente_numero && i.nome && primeiro(i.nome) !== primeiro(c.nome_numero) ? "001" : undefined);
       const nomeDito = String(i.nome || "").trim() || (c.cliente_numero ? quem || "" : "");
+      // F885 · telefone do casal: o nome dito (ou de quem escreve) diferente da ficha prevalece sobre o tipo 002 pedido
+      const ficha = c.nome_ficha || c.nome_numero;
+      const outro = (c.cliente_id || c.cliente_numero) && ficha && nomeDito && primeiro(nomeDito) !== primeiro(ficha);
+      const pedido = outro ? "001" : i.tipo;
       const v = await vaga(c, String(i.eventoId || ""), [i.profissional], pedido);
       if (!v) return { erro: "esta vaga não está mais livre: consulte de novo e ofereça outra" };
       const r = await chamar("agendar", {
@@ -1106,7 +1110,7 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       if (!r.ok) return { erro: String(r.erro || r.codigo || "erro da agenda") };
       if (confirmaJa(v.data) && r.evento?.id) await chamar("confirmar", { eventId: r.evento.id }).catch(() => null);
       // F422q · a confirmação diz de quem é o atendimento quando quem escreve agenda para outra pessoa
-      const para = v.tipo === "002" ? c.nome_ficha || c.nome_numero : c.cliente_numero ? nomeDito : null;
+      const para = v.tipo === "002" ? c.nome_ficha || c.nome_numero : (c.cliente_id || c.cliente_numero) ? nomeDito : null;
       const conf = { p_conversa: conversa, p_rotulo: rotulo(v.data, v.inicio, COM[v.profissional]),
         p_modalidade: i.modalidade === "remoto" ? "remoto" : "presencial", p_assunto: String(i.assunto || "") };
       // shortcut: sem a migração f422q no banco, a versão de 4 argumentos confirma; sai quando ela for aplicada
