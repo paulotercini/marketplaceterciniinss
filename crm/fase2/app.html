@@ -7505,6 +7505,24 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .busca input:focus-visible,.nova input:focus-visible,#paleta input:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
 @media (pointer:coarse){html[data-tema="v10"] .seg-colab button,.mcal-g button,#pcli .mcal-g button,.lo-seg button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.det-imp.det-grav.gravando,.escrever .esc-grav.gravando{animation:none}}
+/* F881 · quadro Tarefas do caso */
+.tq{border:1px solid var(--borda);border-radius:10px;background:var(--p-branco);padding:10px 12px;margin:8px 0}
+.tq-cab{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tq-cab h3{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza);margin:0}
+.tq-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--borda)}
+.tq-n2{padding-left:24px}.tq-n3{padding-left:48px}
+.tq-feita .tq-tit{text-decoration:line-through;color:var(--cinza)}
+.tq-tit{flex:1;min-width:0}
+.tq-cnt,.tq-todo{font-size:12px;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 4px}
+.tq-dt{position:relative;font-size:12px;color:var(--cinza);white-space:nowrap;cursor:pointer}
+.tq-dt input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.tq-av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--cor-eq);color:var(--p-branco);font-size:12px;font-weight:500}
+.tq-mais{border:0;background:none;color:var(--azul);font-weight:500;cursor:pointer;padding:0 4px}
+.tq-nova,.tq-nova-sub{display:flex;align-items:center;gap:8px;padding:6px 0}
+.tq-nova-sub{padding-left:24px}
+.tq-in{flex:1;border:0;border-bottom:1px dashed var(--borda);background:none;font:inherit;padding:4px 0;color:var(--texto)}
+.tq-previa{font-size:12px;color:var(--azul)}
+.tq-vazio{color:var(--cinza);margin:0}
 </style>
 </head>
 <body>
@@ -7517,7 +7535,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.69</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.70</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8832,7 +8850,7 @@ const CARGA_1 = {
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")
@@ -12962,7 +12980,7 @@ function dashboardPe(k, ands){
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands)}${composerCaso(k)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands)}${composerCaso(k)}${quadroTarefas(k)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
 // F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
 // e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.
@@ -24619,7 +24637,7 @@ function pintarFicha(){
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
         ? `${linhaTempoCaso(k)}${faixaFixo(k)}${faixaIncapacidade(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${linhaCaso(k)}${miniAgenda(k)}${quadroResumo(k)}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
-           <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() && !_dbAnt.get(k.id) ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
+           <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() && !_dbAnt.get(k.id) ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k) + quadroTarefas(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
             : aba==="inss" ? abaComProcessos(k, "inss", ()=>painelINSS(k, andsVis))
@@ -63274,6 +63292,164 @@ for(const n of ["novoPgto", "confirmarRecebido", "registrarMovimento", "semNovid
     _gravando.add(ch);
     try{ return await f.apply(this, a); } finally{ _gravando.delete(ch); }
   };
+}
+// ════════════════════════════════════════════════════════════════════════
+// F881 · QUADRO "TAREFAS DO CASO" (plano "modelo Todoist", aprovado pelo Paulo em 29.11.2026; estudo
+// https://claude.ai/artifact/A9EGDjB7jo7WamBvM1R4ws). Fica abaixo do Escrever e acima das anotações do
+// Escritório. Tarefa com título em andamento_tarefas; pai_id faz a subtarefa (até três níveis).
+// Tarefa com data vira tarefa própria no Microsoft To Do (ponte_subtarefas.py, na sincronização), com a
+// marca "CRM · caso X · tarefa Y"; conclusão e data voltam do To Do pela mesma ponte.
+// Até 31/12 estas tarefas não entram no Meu Dia (tarefasAnd filtra titulo=is.null).
+// ════════════════════════════════════════════════════════════════════════
+const TQ_NIVEIS = 3;
+const _TQ = new Map();   // caso_id -> linhas
+
+function quadroTarefas(k){
+  if(!k || !k.id) return "";
+  setTimeout(()=>tqCarregar(k.id), 0);
+  return `<section class="tq" id="tq-${k.id}" aria-label="Tarefas do caso"><p class="tq-vazio">Carregando tarefas…</p></section>`;
+}
+
+async function tqCarregar(casoId){
+  try{
+    const rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${casoId}&titulo=not.is.null&select=*&order=criado_em`);
+    _TQ.set(casoId, rows || []);
+  }catch(e){ _TQ.set(casoId, []); }
+  tqDesenhar(casoId);
+}
+
+function tqFilhas(rows, paiId){ return rows.filter(r=>(r.pai_id||null)===paiId); }
+function tqContador(rows, paiId){
+  const f = tqFilhas(rows, paiId);
+  return f.length ? `<span class="tq-cnt" title="concluídas / total">${f.filter(r=>r.concluida_em).length}/${f.length}</span>` : "";
+}
+function tqDataCurta(iso){
+  if(!iso) return "";
+  const d = new Date(iso+"T12:00:00");
+  return d.toLocaleDateString("pt-BR",{weekday:"short", day:"2-digit", month:"2-digit"}).replace(".","");
+}
+function tqAvatar(r){
+  const co = (typeof equipeAtiva==="function" ? equipeAtiva() : []).find(c=>c.id===r.colaborador_id);
+  return co ? `<span class="tq-av" style="--cor-eq:${co.cor}" title="${esc(co.nome)}">${esc(co.nome[0])}</span>` : "";
+}
+
+function tqLinhas(rows, paiId, nivel, casoId){
+  return tqFilhas(rows, paiId).map(r=>{
+    const feito = !!r.concluida_em;
+    return `<div class="tq-row tq-n${nivel}${feito?" tq-feita":""}">
+      <input type="checkbox" class="tq-ck" ${feito?"checked":""} aria-label="Concluir ${esc(r.titulo)}" onchange="tqConcluir('${casoId}','${r.id}',this.checked)">
+      <span class="tq-tit">${esc(r.titulo)}</span>${tqContador(rows, r.id)}
+      ${r.todo_task_id ? `<span class="tq-todo" title="também no Microsoft To Do">To Do</span>` : ""}
+      <label class="tq-dt" title="data (vai ao Concluir em do To Do)">${r.lembrar_em ? tqDataCurta(r.lembrar_em) : "sem data"}
+        <input type="date" value="${r.lembrar_em||""}" onchange="tqData('${casoId}','${r.id}',this.value)" aria-label="Data de ${esc(r.titulo)}"></label>
+      ${tqAvatar(r)}
+      ${nivel < TQ_NIVEIS && !feito ? `<button class="tq-mais" title="subtarefa" aria-label="Subtarefa de ${esc(r.titulo)}" onclick="tqNovaAbrir('${casoId}','${r.id}')">+</button>` : ""}
+    </div>
+    <div class="tq-nova-sub" id="tq-nova-${r.id}" hidden></div>
+    ${tqLinhas(rows, r.id, nivel+1, casoId)}`;
+  }).join("");
+}
+
+function tqDesenhar(casoId){
+  const el = document.getElementById(`tq-${casoId}`);
+  if(!el) return;
+  const rows = _TQ.get(casoId) || [];
+  el.innerHTML = `<div class="tq-cab"><h3>Tarefas do caso</h3>${tqContador(rows, null)}</div>
+    ${tqLinhas(rows, null, 1, casoId)}
+    <div class="tq-nova">${tqCampo(casoId, "")}</div>`;
+}
+
+function tqCampo(casoId, paiId){
+  return `<input class="tq-in" type="text" placeholder="${paiId ? "+ Subtarefa" : "+ Tarefa"}  (ex.: Protocolar o recurso sexta)"
+    aria-label="${paiId ? "Nova subtarefa" : "Nova tarefa"}" onkeydown="if(event.key==='Enter'){tqCriar('${casoId}','${paiId}',this)}"
+    oninput="tqPrevia(this)"><span class="tq-previa" aria-live="polite"></span>`;
+}
+function tqNovaAbrir(casoId, paiId){
+  const box = document.getElementById(`tq-nova-${paiId}`);
+  if(!box) return;
+  box.hidden = !box.hidden;
+  if(!box.hidden){ box.innerHTML = tqCampo(casoId, paiId); box.querySelector("input").focus(); }
+}
+
+// data em linguagem natural: hoje, amanhã, sexta, 14/12, em 15 dias, dia 18 (no fim do texto)
+const TQ_SEMANA = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+function tqIso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function tqLerData(texto, hoje = new Date()){
+  const t = texto.trim(), base = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  let m;
+  if((m = t.match(/\s+(hoje)$/i))) return [t.slice(0,m.index), tqIso(base)];
+  if((m = t.match(/\s+(amanh[ãa])$/i))){ base.setDate(base.getDate()+1); return [t.slice(0,m.index), tqIso(base)]; }
+  if((m = t.match(/\s+em\s+(\d{1,3})\s+dias?$/i))){ base.setDate(base.getDate()+ +m[1]); return [t.slice(0,m.index), tqIso(base)]; }
+  if((m = t.match(/\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/))){
+    let a = m[3] ? +m[3] : base.getFullYear(); if(a < 100) a += 2000;
+    const d = new Date(a, +m[2]-1, +m[1]);
+    if(!m[3] && d < base) d.setFullYear(a+1);
+    return [t.slice(0,m.index), tqIso(d)];
+  }
+  if((m = t.match(/\s+dia\s+(\d{1,2})$/i))){
+    const d = new Date(base.getFullYear(), base.getMonth(), +m[1]);
+    if(d < base) d.setMonth(d.getMonth()+1);
+    return [t.slice(0,m.index), tqIso(d)];
+  }
+  const ult = norm(t.split(/\s+/).pop()||"").replace(/-feira$/,"");
+  const i = TQ_SEMANA.map(norm).indexOf(ult);
+  if(i >= 0 && t.split(/\s+/).length > 1){
+    const d = new Date(base); let n = (i - d.getDay() + 7) % 7; if(n===0) n = 7; d.setDate(d.getDate()+n);
+    return [t.slice(0, t.lastIndexOf(" ")), tqIso(d)];
+  }
+  return [t, null];
+}
+function tqPrevia(inp){
+  const [, d] = tqLerData(inp.value);
+  inp.nextElementSibling.textContent = d ? tqDataCurta(d) : "";
+}
+
+async function tqCriar(casoId, paiId, inp){
+  const [titulo, data] = tqLerData(inp.value);
+  if(!titulo.trim()) return;
+  const corpo = {caso_id:casoId, titulo:titulo.trim(), pai_id:paiId||null, lembrar_em:data,
+                 colaborador_id:eu.id, atribuido_por:eu.id, natureza:"compromisso"};
+  inp.disabled = true;
+  try{
+    const [r] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
+    _TQ.get(casoId)?.push(r);
+    tqDesenhar(casoId);
+  }catch(e){ aviso("Não foi possível criar a tarefa.", true); inp.disabled = false; }
+}
+
+function tqDescendentes(rows, id){
+  const f = tqFilhas(rows, id);
+  return f.concat(...f.map(x=>tqDescendentes(rows, x.id)));
+}
+async function tqConcluir(casoId, id, marcar){
+  const rows = _TQ.get(casoId) || [];
+  const r = rows.find(x=>x.id===id); if(!r) return;
+  // concluir a mãe conclui as filhas abertas; concluir todas as filhas não conclui a mãe
+  const alvo = marcar ? [r, ...tqDescendentes(rows, id).filter(x=>!x.concluida_em)] : [r];
+  const antes = alvo.map(x=>[x, x.concluida_em]);
+  const quando = marcar ? new Date().toISOString() : null;
+  alvo.forEach(x=>x.concluida_em = quando);
+  tqDesenhar(casoId);
+  try{
+    await api(`/rest/v1/andamento_tarefas?id=in.(${alvo.map(x=>x.id).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({concluida_em:quando})});
+  }catch(e){ antes.forEach(([x,v])=>x.concluida_em = v); tqDesenhar(casoId); return aviso("Não foi possível gravar.", true); }
+  if(marcar) avisoDesfazer(alvo.length > 1 ? `Concluída com ${alvo.length-1} subtarefa(s).` : "Tarefa concluída.", async ()=>{
+    for(const [x,v] of antes){
+      await api(`/rest/v1/andamento_tarefas?id=eq.${x.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})}).catch(()=>{});
+      x.concluida_em = v;
+    }
+    tqDesenhar(casoId);
+  });
+}
+
+async function tqData(casoId, id, iso){
+  const r = (_TQ.get(casoId)||[]).find(x=>x.id===id); if(!r) return;
+  const antes = r.lembrar_em; r.lembrar_em = iso || null; tqDesenhar(casoId);
+  try{
+    await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lembrar_em:r.lembrar_em})});
+  }catch(e){ r.lembrar_em = antes; tqDesenhar(casoId); aviso("Não foi possível gravar a data.", true); }
 }
 </script>
 </body>
