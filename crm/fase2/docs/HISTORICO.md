@@ -1383,3 +1383,6 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 
 ## F891 (30.11.2026)
 WhatsApp: sugestão automática com mais de 12 h deixa de aparecer; o cartão volta a oferecer o pedido de sugestão.
+
+## F892 (30.11.2026)
+Aprofundar: datas (01/12/2026) deixam de ser mascaradas como número. zap_plantao: as 5 anotações mais recentes da equipe entram como contexto interno, para a resposta retomar o pendente.
