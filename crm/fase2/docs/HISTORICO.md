@@ -1397,3 +1397,4 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 
 ## F972 · Meu Dia igual ao To Do (30.11.2026, v14.73)
 Na transição (`PZ_SO_TODO`), o Meu Dia passa a mostrar apenas o que está no To Do (`vencidaDoTodo`), como o Planejado (F872). Antes, um alerta do CRM com data de hoje (mora, exigência, confirmação de agendamento, retorno etc.) colocava o cliente em "hoje" embora o "Concluir em" do To Do fosse outro dia. Ficam, além do To Do, a tarefa da equipe e o agendamento marcados para hoje.
+- F903 (zap_plantao): agente que cai por prazo depois de o cliente escolher um dos dois horários oferecidos conclui a remarcação sozinho (escolhaDaOferta/remarcarEscolhida), em vez de passar à equipe. Caso real de 30.11.2026.

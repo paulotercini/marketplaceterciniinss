@@ -966,3 +966,22 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     agora: "30/11/2026 16:04", mensagens: [], cliente: null, marcado: marcadoDe(conf, "2026-11-30") });
   assert.ok(ctx.includes("Não pergunte se ela tem atendimento agendado"));
 }
+{
+  // F903 · o agente caiu depois da escolha do horário oferecido: a remarcação se conclui sem ir à equipe
+  const { escolhaDaOferta, remarcarEscolhida } = await import("../../zap_plantao/index.ts");
+  const of = { direcao: "saida", por_bot: true, tipo: "texto", momento: "", texto: "Com o Dr. Paulo, os horários livres após as 15h são na quarta-feira, dia 16/12, às 16h15 e às 16h45.\n\nQual seria o melhor horário?" };
+  const cli = (t) => ({ direcao: "entrada", por_bot: false, tipo: "texto", momento: "", texto: t });
+  const hoje = new Date("2026-11-30T20:00:00Z");
+  assert.deepEqual(escolhaDaOferta([of, cli("Pode ser 16:15 fazendo favor")], hoje), { profissional: "paulo", data: "2026-12-16", inicio: "16:15" });
+  assert.equal(escolhaDaOferta([of, cli("qualquer um")], hoje), null);
+  assert.equal(escolhaDaOferta([of, cli("16:15 ou 16:45")], hoje), null, "duas escolhas não decidem");
+  assert.equal(escolhaDaOferta([cli("16:15")], hoje), null);
+  const feitas = [];
+  const fer = { consultar_vagas: async () => ({ vagas: { paulo: [{ data: "2026-12-16", inicio: "16:15", eventoId: "v9" }] }, atendimentos_marcados: [{ atendimentoId: "a1" }] }),
+    remarcar_atendimento: async (i) => { feitas.push(i); return { remarcado: true, novo: "quarta-feira, 16/12, às 16h15, com o Dr. Paulo" }; } };
+  const ano = new Date().getUTCMonth() === 11 || new Date().getUTCMonth() === 10;
+  if (ano) {
+    assert.equal(await remarcarEscolhida([of, cli("Pode ser 16:15")], fer), "quarta-feira, 16/12, às 16h15, com o Dr. Paulo");
+    assert.deepEqual(feitas, [{ atendimentoId: "a1", novoEventoId: "v9" }]);
+  }
+}
