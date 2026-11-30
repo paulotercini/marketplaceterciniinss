@@ -68,14 +68,16 @@ def main():
         print("ponte das subtarefas desligada (ESCRITA_TODO=0).")
         return
     import graph_client as gc
-    subs = _rest("GET", "/rest/v1/andamento_tarefas?select=*,casos(id,todo_list_id,clientes(nome))"
+    subs = _rest("GET", "/rest/v1/andamento_tarefas?select=*,casos(id,origem_lista,clientes(nome))"
                  "&titulo=not.is.null&or=(and(todo_task_id.is.null,lembrar_em.not.is.null,concluida_em.is.null),"
                  "and(todo_task_id.not.is.null,concluida_em.is.null),and(todo_task_id.not.is.null,todo_lembrar.not.is.null))"
                  "&limit=500") or []
     r = collections.Counter()
     agora = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    listas = {l.get("displayName"): l["id"] for l in gc.list_lists()} if subs else {}
     for s in subs:
-        lid = s.get("todo_list_id") or (s.get("casos") or {}).get("todo_list_id")
+        # casos.todo_list_id não é preenchido; a lista do caso vem pelo nome (origem_lista), como nas outras pontes
+        lid = s.get("todo_list_id") or listas.get((s.get("casos") or {}).get("origem_lista"))
         if not lid:
             r["sem_lista_no_caso"] += 1
             continue
