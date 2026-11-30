@@ -92,7 +92,9 @@ async function pedirSugestaoZap(acao){
   const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: acao, bases: r.bases || [], pendencias: r.pendencias || [], providencia: r.providencia || null};
   try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
   catch(e){ return aviso(msgErro(e)); }
-  c.sugestao_ia = sug; aviso("Sugestão pronta acima do campo de escrever");
+  // F882 · a lista é recarregada durante a espera da IA: grava no objeto atual, não no antigo
+  c.sugestao_ia = sug; const atual = zapConvs.find(x=>x.id===conv); if(atual) atual.sugestao_ia = sug;
+  aviso("Sugestão pronta acima do campo de escrever");
   if(zapAberta===conv) pintarConversaGuardando();
 }
 // F580 · a próxima providência do Aprofundar abre o campo de escrever do caso já preenchido; nada se grava sem o Registrar
