@@ -43,6 +43,10 @@ def analisar(tarefas, casos):
         corpo = (t.get("body") or {})
         if len(ks) == 1:
             r["abertas_ligadas_a_um_caso"] += 1
+            k = ks[0]
+            r["  dessas_caso_encerrado" if k.get("fase") == "encerrado" else "  dessas_caso_aberto"] += 1
+            if k.get("fase") != "encerrado" and k.get("origem_lista") and k["origem_lista"] != l:
+                r["  dessas_lista_diferente_no_crm"] += 1
         elif len(ks) > 1:
             r["abertas_ligadas_a_varios_casos"] += 1
         elif CPF.search(t.get("title") or ""):
@@ -83,9 +87,11 @@ def main(modo):
     r = analisar(tarefas, casos_do_banco())
     for k, v in r.items():
         print(f"{k}: {v}")
-    print("abertas por lista:")
+    # só as listas de fase: nome de lista pessoal pode trazer nome de cliente, e o log é público
+    from migrar import LISTA_FASE
     for nome, n in por_lista.most_common():
-        print(f"  {nome}: {n}")
+        if nome in LISTA_FASE:
+            print(f"lista {nome}: {n}")
 
 
 if __name__ == "__main__":
