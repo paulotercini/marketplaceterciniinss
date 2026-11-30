@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: 'criar, conferir, limpar (teste) analisar ou simular (leitura, sem escrita)'
+        description: 'criar, conferir, limpar (teste) analisar ou simular (leitura), gravar[:lote] (marca no corpo, padrão 60)'
         required: true
         default: 'conferir'
 concurrency:
@@ -32,5 +32,5 @@ jobs:
         run: python graph_refresh.py
       - name: Teste
         run: |
-          if [ "${{ inputs.modo }}" = analisar ] || [ "${{ inputs.modo }}" = simular ]; then python crm/fase2/marca_caso_todo.py "${{ inputs.modo }}"
-          else python crm/fase2/teste_marca_todo.py "${{ inputs.modo }}"; fi
+          case "${{ inputs.modo }}" in analisar|simular|gravar*) python crm/fase2/marca_caso_todo.py "${{ inputs.modo }}";;
+          *) python crm/fase2/teste_marca_todo.py "${{ inputs.modo }}";; esac
