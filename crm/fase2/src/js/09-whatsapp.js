@@ -496,7 +496,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
      </div>`;
   pintarPainelZap(c);
   const t = document.getElementById("zap-txt");
-  t.oninput = ()=>{ t.style.height="auto"; t.style.height=Math.min(t.scrollHeight,140)+"px"; sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
+  t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
   travaZap();
   // F371 · o print colado (Ctrl+V) vai como foto, com o texto escrito de legenda
   t.onpaste = async e=>{
