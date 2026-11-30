@@ -456,6 +456,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
          <button role="tab" aria-selected="${zapNota}" class="${zapNota?"on nota":""}" id="zap-btn-nota"
            onclick="${zapNota?"":"alternarNota()"}" title="fica na conversa, o cliente não vê">Nota interna</button>
+         ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>`}
        </div>
        ${desfazerZapHtml()}
        <div class="ze-linha ze-vazio">
