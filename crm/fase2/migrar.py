@@ -601,6 +601,7 @@ def mapear(dados, cpf_por_nome=None):
         "fora_de_pagamentos": [i for i in fora_de_pagamentos if i],
         "lembretes": list(lembretes.values()),
         "pulados": pulados,
+        "marca_caso": {t["id"]: t["marca_caso"] for t in dados["tarefas"] if t.get("marca_caso")},
         "notas_ficha": notas,
         "subtarefas_dado": sorted(set(subtarefas_dado)),
     }
@@ -610,6 +611,23 @@ def _nota(notas, cid, tipo, texto, kid=None):
     lst = notas.setdefault(cid, [])
     if not any(n["texto"] == texto for n in lst):
         lst.append({"tipo": tipo, "texto": texto, "caso_id": kid})
+
+
+def trocas_pela_marca(marca_caso, ids_casos, trocas):
+    """F879 · tarefa com "CRM · caso X" volta ao caso cujo id começa por X, mesmo com id de tarefa novo.
+    Só prefixo único; um caso recebe uma tarefa só. Devolve quantas trocas acrescentou."""
+    por_prefixo = {}
+    for i in ids_casos:
+        por_prefixo.setdefault(i[:8], []).append(i)
+    usados, n = set(trocas.values()), 0
+    for tid, pref in marca_caso.items():
+        alvo = por_prefixo.get(pref) or []
+        if tid in trocas or len(alvo) != 1 or alvo[0] in usados:
+            continue
+        trocas[tid] = alvo[0]
+        usados.add(alvo[0])
+        n += 1
+    return n
 
 
 def remapear_casos(mapa, task_para_id_existente):
@@ -664,8 +682,9 @@ def casos_movidos(mapa, banco, minimo_seguro=50, ja_no_banco=None, pares=None, e
     if ja_no_banco is None:
         ja_no_banco = {c["todo_task_id"] for c in banco}
     # casos do banco cuja tarefa sumiu do To Do, do mais novo para o mais velho
+    no_mapa = {k["id"] for k in mapa.get("casos") or []}   # F879 · caso reconhecido pela marca não é órfão
     orfaos = [c for c in banco
-              if c.get("fase") != "encerrado" and c["todo_task_id"] not in vivos]
+              if c.get("fase") != "encerrado" and c["todo_task_id"] not in vivos and c["id"] not in no_mapa]
     # o título entra pela forma SEM o #CPF nos dois lados: o banco ainda tem
     # títulos antigos com o CPF, e sem isto a mudança de lista deixaria de ser
     # reconhecida justamente na rodada em que os títulos mudam
@@ -1593,6 +1612,14 @@ def subir_rest(mapa):
                             "beneficio,pre_caso,origem_lista,precaso,mover_para")
         trocas = {c["todo_task_id"]: c["id"] for c in exist}
         ja_no_banco = None
+    if mapa.get("marca_caso"):
+        try:
+            ids = [c["id"] for c in _rest_todas(url, chave, "/rest/v1/casos?select=id&order=id")]
+            nm = trocas_pela_marca(mapa["marca_caso"], ids, trocas)
+            if nm:
+                print(f"  casos reconhecidos pela marca no corpo: {nm}")
+        except Exception as e:  # noqa: BLE001  a marca é melhoria; não derruba a sincronização
+            print("  aviso: leitura da marca falhou:", e)
     n = remapear_casos(mapa, trocas)
     if n:
         print(f"  casos remapeados para ids já existentes: {n}")
