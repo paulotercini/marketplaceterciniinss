@@ -669,6 +669,34 @@ console.log("formal: ok");
     const [, b] = banco({ agenda_espera_resposta_pegar: resp(e, "sim") });
     assert.equal((await m.responderEspera("m1", disp(null), b, async () => ({ intencao: "aceitar" }))).resultado, "perdeu");
   }
+  { // F973 · véspera: sem ninguém da lista, apenas o primeiro cliente do próximo dia, com a mesma numeração
+    const dias = [{ data: "2026-11-13", livres: { "001": [{ inicio: "10:30", eventoId: "vg1" }], "002": [] } },
+      { data: "2026-11-20", eventos: [
+        { id: "a2", atendimento: true, tipo: "001", inicio: "13:30", nome: "Cliente Teste B", telefone: "5500000000003" },
+        { id: "a0", atendimento: true, tipo: "002", inicio: "09:00", nome: "Cliente Teste C", telefone: "5500000000004" },
+        { id: "a1", atendimento: true, tipo: "001", inicio: "09:00", nome: "Cliente Teste A", telefone: "5500000000002", clienteId: "c1" }] }];
+    const ag = async (a, p) => a === "disponibilidade" ? { ok: true, dias: p.profissional === "paulo" ? dias : [] } : { ok: true };
+    let n = 0, sint = { id: "s1", nome: "Cliente Teste A", tipo: "001", profs: ["paulo"], ate: "2026-11-13", marcado: "2026-11-20",
+      obs: m.ANTECIPA, criado_em: "2026-11-11T12:00:00Z" };
+    const feitos = [], b = async (nome, c) => { feitos.push([nome, c]);
+      if (nome === "agenda_antecipar_liberada") return "l1";
+      if (nome === "agenda_espera_pegar") return { liberada: { profissional: "paulo", data: "2026-11-13", evento_id: "vg1" }, candidatos: n++ ? [sint] : [] };
+      if (nome === "agenda_antecipar_incluir") return "s1";
+      if (nome === "agenda_espera_oferecer") return true;
+      return null; };
+    const r = await m.anteciparDia("2026-11-13", ag, b, agora);
+    const inc = feitos.find((f) => f[0] === "agenda_antecipar_incluir")[1];
+    assert.equal(inc.p_nome, "Cliente Teste A", "o primeiro do próximo dia com 001");
+    assert.equal(inc.p_marcado, "2026-11-20");
+    assert.equal(feitos.filter((f) => f[0] === "agenda_antecipar_incluir").length, 1, "apenas um cliente por vaga");
+    const of = feitos.find((f) => f[0] === "agenda_espera_oferecer")[1];
+    assert.ok(of.p_texto.includes("Deseja antecipar") && of.p_texto.includes("20/11"));
+    assert.equal(of.p_oferta.ate, "2026-11-11T21:00:00.000Z", "resposta até as 18h");
+    assert.equal(r.feitas[0].antecipar.oferecida, true);
+    const [f2, b2] = banco({ agenda_espera_resposta_pegar: resp(sint, "não") });
+    await m.responderEspera("m1", disp("vg1"), b2, async () => ({ intencao: "recusar" }));
+    assert.ok(!f2.at(-1)[1].p_texto.includes("lista de espera"), "a recusa não fala em lista de espera");
+  }
   { // a ferramenta do Agendador
     const [feitos, b] = banco({ zap_plantao_agenda: { telefone: "5500000000002", cliente_id: null, nome_ficha: null, ligada: true }, agenda_espera_ligada: true, agenda_espera_incluir_ia: { incluido: true } });
     const ag = async (a, p) => a === "agendamentosFuturos" ? { ok: true, agendamentos: [{ id: "x", atendimento: true, data: "2099-12-01", inicio: "09:00", profissional: "paulo" }] } : { ok: true, dias: [] };
