@@ -1376,3 +1376,5 @@ Quadro "Tarefas do caso" (js/44-tarefas-caso.js) abaixo do Escrever e acima das 
 - F882 (30.11.2026): sugestão da IA no WhatsApp aparece sem recarregar a página (grava no objeto atual de zapConvs, trocado pela recarga durante a espera).
 ## F883 · Campo de escrever do WhatsApp cresce com o texto (30.11.2026)
 - travaZap() recalcula a altura do campo a cada mudança, inclusive quando o texto entra por sugestão, modelo ou rascunho; teto de 8 linhas no computador e 6 no celular (antes 2), com rolagem; volta a uma linha ao esvaziar. Vale para Responder e Nota interna.
+
+- F890 (30.11.2026): Aprofundar do WhatsApp lê os PDFs mais recentes da pasta do cliente no Drive (Apps Script em crm/fase2/drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e DRIVE_LEITOR_TOKEN) e, em conversa sem ficha, identifica pelo nome o cliente citado pelo terceiro.

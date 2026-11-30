@@ -64,3 +64,14 @@ console.log("zap_assistente: ok");
 // F581: mensagem encaminhada pelo cliente vem marcada para a IA
 assert.match(transcricao([{ direcao: "entrada", por_bot: false, tipo: "texto", texto: "Seu benefício foi liberado", encaminhada: 2, criado_em: "2026-11-13T12:00:00Z" }]), /Cliente: \[encaminhada\] Seu benefício/);
 console.log("F582 assistente ok");
+// F890 · cliente citado por terceiro e documentos do Drive
+{
+  const { nomesCitados, linhaDrive, promptAprofundar: pa } = await import("../../zap_assistente/index.ts");
+  assert.deepEqual(nomesCitados(["Bom dia, a Fulana já recebeu?", "Obrigada Doutora"], "Beltrana Teste"), ["Fulana"]);
+  assert.deepEqual(nomesCitados(["sou a Beltrana"], "Beltrana Teste"), [], "o nome do próprio contato não conta");
+  const l = linhaDrive({ nome: "historico-creditos.pdf", modificado: "2026-11-29", texto: "crédito previsto 01/12/2026" });
+  assert.ok(l.includes("do Drive, de 29/11/2026") && l.includes("01/12/2026"));
+  const p = pa("", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [], drive: [l], citado: "Fulana" }, "x", "q");
+  assert.ok(p.includes("<documentos_recentes_do_drive>") && p.includes("terceiro") && p.includes("antes de dizer que algo falta"));
+}
+console.log("F890 ok");
