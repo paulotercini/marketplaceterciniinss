@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: 'criar, conferir ou limpar'
+        description: 'criar, conferir, limpar (teste) ou analisar (leitura dos casos, sem escrita)'
         required: true
         default: 'conferir'
 concurrency:
@@ -31,4 +31,6 @@ jobs:
       - name: Renova token Microsoft Graph
         run: python graph_refresh.py
       - name: Teste
-        run: python crm/fase2/teste_marca_todo.py "${{ inputs.modo }}"
+        run: |
+          if [ "${{ inputs.modo }}" = analisar ]; then python crm/fase2/marca_caso_todo.py analisar
+          else python crm/fase2/teste_marca_todo.py "${{ inputs.modo }}"; fi
