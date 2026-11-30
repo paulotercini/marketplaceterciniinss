@@ -516,6 +516,8 @@ function zagAlternar(){
   if(visao==="whatsapp"){ zag.aberta = !zagAberta(); guardar("crm_zap_agenda", zag.aberta ? "1" : "0"); } else zag.fora = !zag.fora;
   pintarAgendaZap(); if(zagAberta()) zagCarregar();
 }
+// F897 · botão Agendar ao lado do Indicar à IA: um clique abre as vagas livres para o cliente da conversa
+function agendarAtendZap(){ if(!zagAberta()) zagAlternar(); else zagCarregar(); }
 function zagProf(pr){ zag.prof = pr; zag.dia = null; pintarAgendaZap(); }
 function zagDia(d){ zag.dia = zag.dia===d ? "" : d; pintarAgendaZap(); }
 // as vagas da Completa por dia, só dos profissionais escolhidos
