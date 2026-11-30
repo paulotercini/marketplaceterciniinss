@@ -95,7 +95,7 @@ def marcas_planejadas(tarefas, casos, pessoais, lembretes):
     lemb_de = {(l.get("detalhes") or {}).get("todo_task_id"): l for l in lembretes}
     pess = {p["id"] for p in pessoais}
     from migrar import uid
-    plano, r = {}, collections.Counter()
+    plano, r, fora = {}, collections.Counter(), []
     for _l, t in tarefas:
         if t.get("status") == "completed":
             continue
@@ -110,10 +110,11 @@ def marcas_planejadas(tarefas, casos, pessoais, lembretes):
             plano[tid] = f"CRM · tarefa {uid('tarefa', tid)[:8]}"
         else:
             r["fora_sem_correspondente_no_crm"] += 1
+            fora.append({"todo_task_id": tid, "lista": _l, "titulo": t.get("title"), "situacao": "sem_correspondente"})
     for m in plano.values():
         r["marca_" + m.split()[2]] += 1
     r["marcas_repetidas"] = len(plano) - len(set(plano.values()))
-    return plano, r
+    return plano, r, fora
 
 
 def main(modo):
@@ -127,9 +128,13 @@ def main(modo):
             if t.get("status") != "completed":
                 por_lista[l["displayName"]] += 1
     if modo == "simular":
-        _, r = marcas_planejadas(tarefas, casos_do_banco(),
+        _, r, fora = marcas_planejadas(tarefas, casos_do_banco(),
                                  _todos("/rest/v1/tarefas?select=id&caso_id=is.null"),
                                  _todos("/rest/v1/lembretes?select=id,detalhes&tipo=eq.aposentadoria_futura"))
+        # a lista nominal vai ao banco (privado), nunca ao log público
+        _rest("DELETE", "/rest/v1/todo_marca?situacao=eq.sem_correspondente", prefer="return=minimal")
+        if fora:
+            _rest("POST", "/rest/v1/todo_marca", fora, prefer="resolution=merge-duplicates,return=minimal")
         for k, v in sorted(r.items()):
             print(f"{k}: {v}")
         return
