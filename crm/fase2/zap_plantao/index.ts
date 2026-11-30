@@ -1050,6 +1050,31 @@ export function vagasDoDia(dias: any[], tipo: string, com: string, n = 12) {
   const out = [...primeiras, ...todas.filter((v) => !primeiras.includes(v))].slice(0, n);
   return out.sort((x, y) => (x.data + x.inicio).localeCompare(y.data + y.inicio));
 }
+// F903 · o agente caiu (prazo) depois de a IA oferecer dois horários e o cliente escolher um: a remarcação se conclui
+// sem o agente, em vez de ir à equipe (Paulo, 30.11.2026)
+export function escolhaDaOferta(mensagens: Msg[], hoje = new Date()) {
+  const ms = mensagens || [];
+  const k = ms.map((m) => m.direcao === "saida").lastIndexOf(true);
+  const of = String(ms[k]?.texto || "").match(/dia (\d{2})\/(\d{2}), às (\d{1,2})h(\d{2}) e às (\d{1,2})h(\d{2})/);
+  const prof = (String(ms[k]?.texto || "").match(/[Cc]om (?:o Dr\.|a Dra\.) (Paulo|Marcos|Amanda)/) || [])[1];
+  if (!of || !prof) return null;
+  const opcoes = [[of[3], of[4]], [of[5], of[6]]].map(([h, m]) => `${h.padStart(2, "0")}:${m}`);
+  const ditas = ms.slice(k + 1).filter((m) => m.direcao === "entrada").map((m) => String(m.texto || "")).join(" ")
+    .match(/\b(\d{1,2})\s*(?::|h)\s*(\d{2})\b/g) || [];
+  const escolhidas = opcoes.filter((o) => ditas.some((d) => { const [h, m] = d.split(/\s*(?::|h)\s*/); return `${h.padStart(2, "0")}:${m}` === o; }));
+  if (escolhidas.length !== 1) return null;
+  const mes = Number(of[2]), ano = hoje.getUTCFullYear() + (mes < hoje.getUTCMonth() + 1 ? 1 : 0);
+  return { profissional: prof.toLowerCase(), data: `${ano}-${of[2]}-${of[1]}`, inicio: escolhidas[0] };
+}
+export async function remarcarEscolhida(mensagens: Msg[], fer: Record<string, any>) {
+  const e = escolhaDaOferta(mensagens);
+  if (!e) return null;
+  const c = await fer.consultar_vagas({ profissionais: [e.profissional] });
+  const v = (Array.isArray(c?.vagas?.[e.profissional]) ? c.vagas[e.profissional] : []).find((x: any) => x.data === e.data && x.inicio === e.inicio);
+  if (!v || (c.atendimentos_marcados || []).length !== 1) return null;
+  const r = await fer.remarcar_atendimento({ atendimentoId: c.atendimentos_marcados[0].atendimentoId, novoEventoId: v.eventoId });
+  return r?.remarcado ? String(r.novo) : null;
+}
 export const foneAgenda = (t: string) => { const d = String(t || "").replace(/\D/g, ""); return (d.length === 12 || d.length === 13) && d.startsWith("55") ? d.slice(2) : d; };
 
 // F527 · a vaga que voltou a ser livre vai à lista de espera (o banco ignora com a chave desligada)
@@ -1844,6 +1869,13 @@ if (typeof Deno !== "undefined") {
           console.error("zap_plantao agentes:", String(e));
           // F891 · o agente já respondeu (e agendou) antes de falhar: a reserva não manda o "Recebi o seu pedido" por cima
           if (x.conversa_id && await ultimaESaida(x.conversa_id).catch(() => false)) return json({ acao: "nada", jaRespondeu: true });
+          const novo = x.conversa_id && !x.atendente ? await remarcarEscolhida(x.mensagens, ferramentasDaConversa(x.conversa_id))
+            .catch((e2) => { console.error("zap_plantao remarcar escolhida:", String(e2)); return null; }) : null;
+          if (novo) {
+            await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "responder", p_advogado: "", p_urgente: false, p_assunto: "remarcou o atendimento",
+              p_resposta: `O seu atendimento foi remarcado para ${novo}.\n\nLembre-se de trazer documento com foto e a senha do GOV.BR.`, p_relato: "", p_nome: "" });
+            return json({ acao: "responder", remarcado: novo });
+          }
           r = await claude(promptPlantao(x));
           // a reserva não agenda nem chama o robô fixo da lista numerada: o pedido vai a um colaborador
           if (r.acao === "agendar" && TOKEN_AGENDA) r = { ...r, acao: "equipe", urgente: false, assunto: r.assunto || "pedido de agendamento",
