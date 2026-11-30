@@ -27,7 +27,7 @@ def casos_do_banco():
     out, pagina = [], 1000
     while True:
         lote = _rest("GET", f"/rest/v1/casos?select=id,cliente_id,todo_task_id,fase,origem_lista"
-                            f"&order=id&limit={pagina}&offset={len(out)}") or []
+                            f"&order={ordem}&limit={pagina}&offset={len(out)}") or []
         out += lote
         if len(lote) < pagina:
             return out
@@ -80,10 +80,10 @@ def analisar(tarefas, casos):
     return r
 
 
-def _todos(caminho):
+def _todos(caminho, ordem="id"):
     out, pagina = [], 1000
     while True:
-        lote = _rest("GET", f"{caminho}&order=id&limit={pagina}&offset={len(out)}") or []
+        lote = _rest("GET", f"{caminho}&order={ordem}&limit={pagina}&offset={len(out)}") or []
         out += lote
         if len(lote) < pagina:
             return out
@@ -168,7 +168,7 @@ def main(modo):
         plano, r, fora = marcas_planejadas(tarefas, casos_do_banco(),
                                  _todos("/rest/v1/tarefas?select=id&caso_id=is.null"),
                                  _todos("/rest/v1/lembretes?select=id,detalhes&tipo=eq.aposentadoria_futura"),
-                                 {x["todo_task_id"]: x["marca"] for x in _todos("/rest/v1/todo_marca?select=todo_task_id,marca&situacao=eq.ligado_caso")})
+                                 {x["todo_task_id"]: x["marca"] for x in _todos("/rest/v1/todo_marca?select=todo_task_id,marca&situacao=eq.ligado_caso", "todo_task_id")})
         if modo == "gravar":
             for k, v in sorted(gravar(plano, info, lote).items()):
                 print(f"{k}: {v}")
