@@ -101,7 +101,7 @@ jobs:
       # CRM (andamentos.ao_todo) vai ao topo do corpo da tarefa, até 60 por rodada. Não cria tarefa nem move de
       # lista: isso continua no modo completo (ESCREVER_TODO = 1). Desliga com a variável ESCRITA_TODO = 0.
       - name: Anotações do CRM -> To Do
-        if: steps.seg.outputs.tem == 'true' && vars.ESCRITA_TODO != '0'
+        if: steps.seg.outputs.tem == 'true' && (vars.ESCRITA_TODO || '1') != '0'
         continue-on-error: true
         env:
           ESCREVER_TODO: ${{ vars.ESCREVER_TODO == '1' && '1' || 'anotacoes' }}
@@ -129,7 +129,7 @@ jobs:
       # F862 · LIGADA (ordem do Paulo de 29.11.2026): a data mudada no CRM vai ao "Concluir em" da tarefa. Desliga com
       # ESCRITA_TODO = 0 (a antiga PONTE_DESPACHO não manda mais). Falha aqui não derruba a sincronização (o migrar.py segura a ⭐).
       - name: Concluir por hoje no CRM -> To Do
-        if: steps.seg.outputs.tem == 'true' && vars.ESCRITA_TODO != '0'
+        if: steps.seg.outputs.tem == 'true' && (vars.ESCRITA_TODO || '1') != '0'
         continue-on-error: true
         env:
           PONTE_DESPACHO: '1'
@@ -140,7 +140,7 @@ jobs:
       # F881 · tarefas e subtarefas do quadro do caso <-> To Do (criar, data e conclusão nos dois sentidos),
       # ANTES do crawl. Desliga com ESCRITA_TODO = 0.
       - name: Tarefas do caso CRM <-> To Do
-        if: steps.seg.outputs.tem == 'true' && vars.ESCRITA_TODO != '0'
+        if: steps.seg.outputs.tem == 'true' && (vars.ESCRITA_TODO || '1') != '0'
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
