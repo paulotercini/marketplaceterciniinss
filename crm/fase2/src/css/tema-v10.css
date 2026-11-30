@@ -4467,10 +4467,10 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .tq-n2{padding-left:24px}.tq-n3{padding-left:48px}
 .tq-feita .tq-tit{text-decoration:line-through;color:var(--cinza)}
 .tq-tit{flex:1;min-width:0}
-.tq-cnt,.tq-todo{font-size:11px;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 4px}
+.tq-cnt,.tq-todo{font-size:12px;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 4px}
 .tq-dt{position:relative;font-size:12px;color:var(--cinza);white-space:nowrap;cursor:pointer}
 .tq-dt input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.tq-av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--cor-eq);color:var(--p-branco);font-size:11px;font-weight:600}
+.tq-av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--cor-eq);color:var(--p-branco);font-size:12px;font-weight:600}
 .tq-mais{border:0;background:none;color:var(--azul);font-weight:600;cursor:pointer;padding:0 4px}
 .tq-nova,.tq-nova-sub{display:flex;align-items:center;gap:8px;padding:6px 0}
 .tq-nova-sub{padding-left:24px}
