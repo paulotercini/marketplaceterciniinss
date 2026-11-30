@@ -21,7 +21,7 @@ def test_marcas_planejadas():
          ("L", {"id": "f", "status": "notStarted", "body": {}})]
     casos = [{"id": "1a2b3c4d-0", "todo_task_id": "a", "fase": "inss"}]
     lemb = [{"id": "9c0d1e2f-0", "detalhes": {"todo_task_id": "z"}}]
-    plano, r = m.marcas_planejadas(t, casos, [{"id": uid("tarefa", "p")}], lemb)
+    plano, r, fora = m.marcas_planejadas(t, casos, [{"id": uid("tarefa", "p")}], lemb)
     assert plano["a"] == "CRM · caso 1a2b3c4d" and plano["z"] == "CRM · lembrete 9c0d1e2f"
     assert plano["p"].startswith("CRM · tarefa ") and r["ja_marcada"] == 1
-    assert r["fora_sem_correspondente_no_crm"] == 1 and r["marcas_repetidas"] == 0
+    assert r["fora_sem_correspondente_no_crm"] == 1 and r["marcas_repetidas"] == 0 and fora[0]["todo_task_id"] == "f"
