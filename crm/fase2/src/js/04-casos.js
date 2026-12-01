@@ -215,6 +215,10 @@ function quadroAnalises(k, ands){
 }
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
+  // F974 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
+  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli])").forEach(el=>{
+    el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check")) return; if(pcliLigado()) abrirPainelCli(el); };
+  });
   document.querySelectorAll(".cartao[data-cli]").forEach(el=>{
     // F150 · intenção de abrir: 100 ms parado em cima (ou o dedo encostou) já
     // busca a ficha, e o clique encontra os dados a caminho ou prontos
