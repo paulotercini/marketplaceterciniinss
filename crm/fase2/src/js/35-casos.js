@@ -90,6 +90,8 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   for(const f of ["nb","processo","especie","beneficio","der","dib","dii","dat","dcb",
                   "parceria","processo_link","situacao_inss","cadunico","resultado","gratuidade"])
     if(!d[f] && a[f]) corpo[f]=a[f];
+  // F982 · a exigência viva do PAT vai ao caso que continua aberto; a casca encerrada fica sem ela
+  if(a.exigencia_prazo && !d.exigencia_prazo){ corpo.exigencia_prazo = a.exigencia_prazo; corpo.exigencia_descricao = a.exigencia_descricao||null; }
   corpo.protocolos=[...new Set([...(d.protocolos||[]),...(a.protocolos||[])])];
   // F220 · os NBs e os processos do incorporado não se perdem quando o destino
   // já tem os seus, e o protocolo que só ele tinha ganha a marca que a
@@ -128,7 +130,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     delete corpo.arquivados;   // banco sem a coluna (schema atrasado)
     await t("campos", ()=>patchCaso(destinoId, corpo));
   }
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+  if(!opts.semNota) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:destinoId, autor_id:eu.id,
       texto:`⇄ Fundido: "${tituloCaso(a)}" (${listaDe(a)!=="—"?listaDe(a):NOME_FASE[a.fase]||""}) foi incorporado a este caso — é a continuação do mesmo pedido.`})}).catch(()=>{});
 
@@ -137,6 +139,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     // F220 · a marca "fundido" faz a sincronização manter a casca encerrada
     const agora=new Date().toISOString();
     const cs={fase:"encerrado", encerrado_em:agora, encerrado_por:eu.id,
+      ...(corpo.exigencia_prazo ? {exigencia_prazo:null, exigencia_descricao:null} : {}),   // F982
       arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id, em:agora}}};
     try{ await patchCaso(a.id, cs); }
     catch(e){ delete cs.encerrado_por;
@@ -492,7 +495,13 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
   let nEv = 0;
   if(evs.length && (opts.eventos===true || (opts.eventos!==false && semNumero))) nEv = await levarEventos(evs, paraId);
   const rot = `${TIPO_NUM[tipo]} ${fmtNum(tipo, d)}`;
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify([
+  // F982 · a exigência viva do protocolo levado vai com ele, quando o destino não tem outra
+  if(tipo==="prot" && de.exigencia_prazo && !para.exigencia_prazo){
+    const ex = {exigencia_prazo:de.exigencia_prazo, exigencia_descricao:de.exigencia_descricao||null};
+    try{ await patchCaso(paraId, ex); Object.assign(para, ex);
+         await patchCaso(deId, {exigencia_prazo:null, exigencia_descricao:null}); Object.assign(de, {exigencia_prazo:null, exigencia_descricao:null}); }catch(e){}
+  }
+  if(!opts.semNota) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify([
     {caso_id:deId, autor_id:eu.id, texto:`⇄ ${rot} foi levado ao caso "${tituloCaso(para)}"${ids.length?`, com ${ids.length} andamento(s)`:""}${nEv?` e ${nEv} agendamento(s)`:""}.`},
     {caso_id:paraId, autor_id:eu.id, texto:`⇄ ${rot} veio do caso "${tituloCaso(de)}"${ids.length?`, com ${ids.length} andamento(s)`:""}.`}])}).catch(()=>{});
   if(opts.quieto) return true;
@@ -721,16 +730,34 @@ function planoOrganizar(cliId){
   passos.sort((a,b)=>ordem[a.acao]-ordem[b.acao] || (a.tipo==="nb"?-1:0)-(b.tipo==="nb"?-1:0));
   return {passos, duvidas};
 }
+// F982 · a organização grava uma anotação por caso de destino (e uma no de origem que continua aberto),
+// e não uma por número levado: o lote repetia "levado ao caso / veio do caso" a cada protocolo
+async function notaDaOrganizacao(feitos){
+  const pares = new Map();
+  for(const f of feitos.filter(f=>f.acao==="mover" || f.acao==="juntar")){
+    const ch = f.de+"|"+f.para; if(!pares.has(ch)) pares.set(ch, {de:f.de, para:f.para, nums:[], juntou:false});
+    const x = pares.get(ch); if(f.acao==="juntar") x.juntou = true; else x.nums.push(`${TIPO_NUM[f.tipo]} ${fmtNum(f.tipo, f.d)}`);
+  }
+  const notas = [];
+  for(const x of pares.values()){
+    const de = D.casoPorId.get(x.de), para = D.casoPorId.get(x.para); if(!para) continue;
+    const tDe = de ? tituloCaso(de) : "outro caso", oque = [x.juntou && "o caso inteiro", x.nums.length && x.nums.join(", ")].filter(Boolean).join(" e ");
+    notas.push({caso_id:x.para, autor_id:eu.id, texto:`⇄ Organização: veio do caso "${tDe}" ${oque}.`});
+    if(de && !x.juntou && de.fase!=="encerrado") notas.push({caso_id:x.de, autor_id:eu.id, texto:`⇄ Organização: ${x.nums.join(", ")} foi levado ao caso "${tituloCaso(para)}".`});
+  }
+  if(notas.length) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(notas)}).catch(()=>{});
+}
 async function aplicarPlano(cliId, passos, aoAndar){
   const feitos = [];
   for(const p of passos){
     let ok = false, reg = null;
     if(p.acao==="nb") ok = await anotarNbNoCaso(p.para, p.nb, {quieto:true});
-    else if(p.acao==="mover") ok = await moverNumero(p.tipo, p.d, p.de, p.para, {quieto:true});
-    else if(p.acao==="juntar"){ reg = await fundirCasos(p.de, p.para, {quieto:true}); ok = !!reg; }
+    else if(p.acao==="mover") ok = await moverNumero(p.tipo, p.d, p.de, p.para, {quieto:true, semNota:true});
+    else if(p.acao==="juntar"){ reg = await fundirCasos(p.de, p.para, {quieto:true, semNota:true}); ok = !!reg; }
     if(ok) feitos.push({acao:p.acao, tipo:p.tipo, d:p.d, nb:p.nb, de:p.de, para:p.para, ...(reg?{reg}:{})});
     if(aoAndar) aoAndar();
   }
+  await notaDaOrganizacao(feitos);
   const c = D.cliPorId.get(cliId);
   if(feitos.length && c){
     const log = {em:new Date().toISOString(), por:eu.id, passos:feitos};
@@ -919,6 +946,25 @@ function grupoDaEtapa(k, ands, hj){
   if(p.velha || p.fora) return {g:"B", p, motivo: p.fora ? "etapa atual de outra fase" : `etapa atual “${k.etapa}” contrariada`};
   const d = duvidaDaProposta(k, p, hj);
   return d ? {g:"B", p, motivo:d} : {g:"A", p, motivo:""};
+}
+// F982 · caso aberto sem etapa com fato oficial da mesma fase e sem dúvida (o grupo A do lote) recebe a etapa ao abrir o CRM,
+// uma vez por sessão, com Desfazer; os grupos B, C e D seguem no lote, para conferência
+async function etapasVaziasPeloLote(){
+  const ks = casosDoLoteEtapa().filter(k=>!k.etapa); if(!ks.length) return;
+  const ands = new Map();
+  for(let i=0; i<ks.length; i+=80){
+    const ids = ks.slice(i, i+80).map(k=>k.id).join(",");
+    const r = await todas("andamentos", `select=id,caso_id,origem,origem_id,texto,criado_em,excluir&caso_id=in.(${ids})`
+      + `&or=(origem.in.(pat,pje,crps),texto.ilike.*exig*)`).catch(()=>null);
+    if(r===null) return;
+    for(const a of r){ const l = ands.get(a.caso_id); l ? l.push(a) : ands.set(a.caso_id, [a]); }
+  }
+  const hj = hoje(), feitos = [];
+  for(const k of ks){
+    const x = grupoDaEtapa(k, ands.get(k.id)||[], hj);
+    if(x.g==="A" && !k.etapa) feitos.push(await gravarPropostaEtapa(k, x.p).catch(()=>null));
+  }
+  avisarDecisoesNaEtapa(feitos.filter(Boolean), "Etapa preenchida pelos andamentos oficiais");
 }
 let _loteEt = null;   // {itens:[{k, g, p, motivo}], ands:Map(caso_id → andamentos), gravados:[{k, antes, andId}]}
 async function etapasEmLote(){

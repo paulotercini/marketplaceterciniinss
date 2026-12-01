@@ -7549,7 +7549,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.74</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.75</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -7830,6 +7830,23 @@ function termosBusca(txt){
   const fortes = termos.filter(t=>!LIGACOES.has(t));
   return (fortes.length ? fortes : termos);
 }
+// F982 · o termo casa com a palavra do nome com até 1 letra de diferença (2 a partir de 8 letras), inteira ou no começo dela
+function termoPerto(t, w){
+  if(w.includes(t)) return true;
+  if(t.length < 4 || /\d/.test(t)) return false;
+  const k = t.length >= 8 ? 2 : 1;
+  return distLetras(t, w) <= k || distLetras(t, w.slice(0, t.length)) <= k;
+}
+function distLetras(a, b){   // Levenshtein com troca de letras vizinhas
+  if(Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length:a.length+1}, (_, i)=>[i, ...Array(b.length).fill(0)]);
+  for(let j=1; j<=b.length; j++) d[0][j] = j;
+  for(let i=1; i<=a.length; i++) for(let j=1; j<=b.length; j++){
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
 function pesquisar(txt){
   const termos = termosBusca(txt);
   if(!termos.length) return [];
@@ -7837,6 +7854,11 @@ function pesquisar(txt){
   let achados = D.clientes.filter(c=>{ if(fichaJuntada(c)) return false; if(c._ix==null) reindexarCliente(c); return termos.every(t=>c._ix.includes(t)); });
   // F447 · o telefone copiado do WhatsApp (+55) ou sem o nono dígito: vale pelos 8 últimos dígitos
   if(!achados.length && termos.length===1 && /^\d{8,13}$/.test(termos[0])) achados = clientesDoTelefone(termos[0]).filter(c=>!fichaJuntada(c));
+  // F982 · uma letra trocada, faltando ou sobrando no nome ainda acha o cliente, apenas quando a busca exata não traz ninguém
+  if(!achados.length && termos.some(t=>/[a-z]/.test(t))){
+    const perto = c => { const ws = (c._nome_ix||"").split(/[^a-z0-9]+/); return termos.every(t=>ws.some(w=>termoPerto(t, w))); };
+    achados = D.clientes.filter(c=>!fichaJuntada(c) && perto(c));   // a busca exata acima já indexou todos
+  }
   // quem casa pelo NOME aparece primeiro; depois, nome mais curto (mais exato)
   const noNome = c => termos.every(t=>(c._nome_ix||"").includes(t));
   return achados.sort((a,b)=>{
@@ -8321,7 +8343,7 @@ async function iniciar(){
       if(visao==="whatsapp" && navigator.onLine && typeof recarregarZap==="function") recarregarZap(true).catch(()=>{}); });
     vigiarLembretes(); setInterval(vigiarLembretes, 30000);
     setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500);
-    if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}), 5000); }   // F980   // F537: a gravação interrompida volta com Continuar
+    if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
@@ -8777,7 +8799,7 @@ function renderAuditoria(){
     return `<div class="caso aud-lista">
       <button class="aud-cab" onclick="abrirListaAuditoria('${escJs(nome)}')" aria-expanded="${aberta}">
         <b>${esc(nome)}</b>
-        <span class="meio-sub">${x.abertas||0} aberta(s) no To Do, ${x.com_data||0} com data</span>
+        <span class="meio-sub">${x.abertas||0} aberta(s) no To Do, ${x.com_data||0} com data · ${casosNaListaDoTodo(nome).length} no CRM agora</span>
         <span class="aud-n${x.divergencias?"":" ok"}">${x.divergencias ? x.divergencias+" diferença(s)" : "igual"}</span>
       </button>
       ${tipos?`<div class="aud-tipos">${tipos}</div>`:""}
@@ -9352,6 +9374,20 @@ const LISTAS_MOVER=[
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
   ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
+// F982 · o número da lista segue a regra do To Do: caso aberto com tarefa no To Do, naquela lista. O que existe apenas no CRM
+// (cliente em atendimento, pré-caso, caso sem tarefa no To Do, caso de outra lista) aparece no título do contador
+const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro").map(([l,f])=>[f,l]));
+const casosNaListaDoTodo = lista => ativos().filter(k=>k.todo_task_id && listaDe(k)===lista);
+function contagemDaLista(f){
+  const ks = casosDaFase(f), at = f==="escritorio" ? clientesEmAtendimento().length : 0, lista = LISTA_DA_FASE[f];
+  if(!lista) return {n: ks.length + at, tit: ""};
+  const n = casosNaListaDoTodo(lista).length;
+  const pre = ks.filter(ehPreCaso).length, sem = ks.filter(k=>!ehPreCaso(k) && !k.todo_task_id).length,
+        outra = ks.filter(k=>k.todo_task_id && listaDe(k)!==lista).length;
+  const so = [at && `${at} cliente(s) em atendimento`, pre && `${pre} pré-caso(s)`, sem && `${sem} caso(s) sem tarefa no To Do`,
+    outra && `${outra} caso(s) desta fase em outra lista do To Do`].filter(Boolean);
+  return {n, tit: `${n} no To Do${so.length ? `. A tela mostra também, apenas do CRM: ${so.join(", ")}` : ""}`};
+}
 function fecharMenuMover(){ const m=document.getElementById("menu-mover"); if(m) m.remove(); }
 function menuMover(ev, cliId, linha){
   ev.preventDefault(); fecharMenuMover();
@@ -9939,11 +9975,11 @@ async function aplicarDecisaoNaEtapa(k, p){
     if(a){ andId = a.id; if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(a); } }catch(e){}
   return {k, antes, andId};
 }
-function avisarDecisoesNaEtapa(feitos){
+function avisarDecisoesNaEtapa(feitos, tit = "Etapa atualizada pela decisão"){
   if(!feitos.length) return;
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
   const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
-  avisoDesfazer(`Etapa atualizada pela decisão: ${quem}`, async () => {
+  avisoDesfazer(`${tit}: ${quem}`, async () => {
     for(const f of feitos){
       Object.assign(f.k, f.antes); await patchCaso(f.k.id, f.antes).catch(()=>{});
       if(f.andId){ await api(`/rest/v1/andamentos?id=eq.${f.andId}`,{method:"DELETE"}).catch(()=>{});
@@ -10185,16 +10221,16 @@ function montarSidebar(){
       din.filter(([id])=>["particulares","rotinas"].includes(id) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
         `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">🔒 só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
       + fasesColab.map(f=>{ const rot=(FASES.find(x=>x[0]===f)||[f, f==="marcos" ? "☕ Marcos" : "🙏 Aposentadorias futuras"])[1];
-          const n = f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
-          return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
+          const cl = f==="aposentadoria_futura" ? {n:cardsApos().length, tit:""} : contagemDaLista(f), n = cl.n;
+          return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${cl.tit?` title="${esc(cl.tit)}"`:""}>${n}</span>`:""}</div>`
             + (f==="aposentadoria_futura" ? itemContrib(rotu) : ""); }).join("");
     document.getElementById("grupo-visoes").innerHTML = "";
     document.getElementById("grupo-visoes").parentElement.style.display = "none";
   } else {
   document.getElementById("grupo-visoes").parentElement.style.display = "";
   document.getElementById("grupo-fases").innerHTML = ordemDasFases().map(([f,rot])=>{   // F867 · Tarefas com Prazo volta ao menu (Paulo, 29.11.2026); segue também no Planejado
-    const n = casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
-    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
+    const {n, tit} = contagemDaLista(f);
+    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${tit?` title="${esc(tit)}"`:""}>${n}</span>`:""}</div>`
       + (f==="aposentadoria_futura" ? itemContrib(rotu) : "");
   }).join("")
   // F68 · os casos de acompanhamento MANUAL têm a lista própria de checagem
@@ -10251,7 +10287,7 @@ function montarSidebar(){
       + item("minhas","👤 Atribuídas a mim",dd.minhas[2]);
     const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
-    const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);   // F218
+    const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982
     document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>visiveis.includes(f))
       .map(([f,rot])=>item("fase:"+f, rotV[f]||rot, nFase(f)) + (f==="aposentadoria_futura" ? itemContrib(rotu) : "")).join("");   // F602
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
@@ -10906,7 +10942,10 @@ const ESPECIE_POR_CODIGO = {
   // sufixo _PREVIDENCIARIO é a resposta que o nome do serviço não dava. O
   // acidentário (B94) ainda não apareceu — quando aparecer, entra aqui.
   AUXILIO_ACIDENTE_PREVIDENCIARIO: 'B36',
+  PENSAO_POR_MORTE_PREVIDENCIARIA: 'B21',   // F982 · apareceu nas coletas de 11.2026
 };
+// F982 · o acidentário segue o mesmo padrão de nome do INSS (sufixo _ACIDENTARIO): auxílio-acidente acidentário é B94
+const especiePorCodigo = c => ESPECIE_POR_CODIGO[c] || (/^AUXILIO_ACIDENTE_ACIDENTARI/.test(c) ? 'B94' : null);
 
 const CANAIS = {
   ENTIDADE_CONVENIADA: 'Protocolado pelo escritório (convênio OAB)',
@@ -10937,7 +10976,7 @@ function especieDe(tarefa) {
   const s = SERVICOS[limpo(t.siglaServico)];
   // a sigla diz o TIPO e os marcadores; o código do INSS, quando vem, tem a
   // última palavra sobre a espécie
-  const porCodigo = ESPECIE_POR_CODIGO[limpo(t.especieBeneficio)] || null;
+  const porCodigo = especiePorCodigo(limpo(t.especieBeneficio));
   if (!s) {
     if (porCodigo)
       return { tipo: 'beneficio', especie: porCodigo, beneficio: null,
@@ -11972,7 +12011,8 @@ async function aplicarPatDeVerdade(){
   for(const det of ((arquivoPat&&arquivoPat.detalhes)||[])){
     if(!(det.em_exigencia || det.situacao==="Em exigência")) continue;
     const p = digitos(det.protocolo);
-    const k = p && D.casos.find(x=>!x.exigencia_prazo && (x.protocolos||[]).some(y=>digitos(y)===p));
+    const doProt = p ? D.casos.filter(x=>(x.protocolos||[]).some(y=>digitos(y)===p)) : [];
+    const k = [...doProt.filter(x=>x.fase!=="encerrado"), ...doProt.filter(x=>x.fase==="encerrado")].find(x=>!x.exigencia_prazo);   // F982 · o caso aberto primeiro
     const ato = k && atoDaExigencia(det);
     if(!ato) continue;
     const prazo = prazoDaExigencia(ato.data);
@@ -13696,7 +13736,7 @@ async function conferirPje(coletaId){
         // a data do movimento, o que era mais velho nascia invisível. A data
         // verdadeira do movimento vai no texto.
         plano.andamentos.push({ caso_id:k.id, numero:p.numero, origem_id:oid,
-          texto:`${prefixoPje(dados)}${dados.grau?` (${dados.grau})`:""}: ${m.texto} — em ${fmt(m.data)} ${m.hora} — ${p.classe||"processo"} ${p.numero}` });
+          texto:`${prefixoPje(dados)}${dados.grau?` (${dados.grau})`:""}: ${m.texto}${docsNoTexto(m.docs)} — em ${fmt(m.data)} ${m.hora} — ${p.classe||"processo"} ${p.numero}` });
         plano.resumo.movimentos++; novos++;
       }
       if(!novos) plano.resumo.sem_mudanca++;
@@ -14154,7 +14194,7 @@ let planoPjeProcAtual = null;
 function docsDoMovimento(lista, k, origem, docs, oid, momento){
   for(const d of (docs||[])) if(d && d.caminho)
     lista.push({caso_id:k.id, cliente_id:k.cliente_id||null, origem, caminho:d.caminho,
-                nome:d.nome||"documento", andamento_oid:oid, momento:momento||null});
+                nome:consertarAcentos(String(d.nome||"documento")), andamento_oid:oid, momento:momento||null});
 }
 // o texto do documento guardado: PDF pelo pdf.js (linhas na ordem da folha),
 // HTML pelo próprio navegador. PDF digitalizado devolve null — sem OCR.
@@ -14296,7 +14336,7 @@ async function gravarDocsDaColeta(docs){
       const an = ands.get(ch);
       ja.set(d.caminho, {caso_id:d.caso_id});   // o mesmo arquivo em dois movimentos entra uma vez
       novos.push({caso_id:d.caso_id, cliente_id:d.cliente_id, autor_id:eu.id,
-        nome:d.nome, caminho:d.caminho, tipo:null, tamanho:null,
+        nome:consertarAcentos(String(d.nome||"documento")), caminho:d.caminho, tipo:null, tamanho:null,   // F982
         origem:d.origem, andamento_id:an?an.id:null, texto:null,
         // sem andamento (movimento antigo que nunca virou andamento), a data
         // do documento é a do movimento, lida do momento (processo:dataThora)
@@ -15674,6 +15714,11 @@ function blocoNovidadesTopo(){
         : "");
 }
 
+// F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele
+const docsNoTexto = ds => { const ns = [...new Set((ds||[]).map(d=>consertarAcentos(String((d&&d.nome)||"").trim())).filter(Boolean))];
+  return ns.length ? ` · 📎 ${ns.slice(0,3).join(" · ")}${ns.length>3?` e mais ${ns.length-3}`:""}` : ""; };
+// o andamento gravado antes de F982 acha o nome pelos documentos das últimas 24 h ligados a ele
+const docsDaNovidade = a => /📎/.test(a.texto||"") ? "" : docsNoTexto((_docsNovos||[]).filter(d=>d.andamento_id && d.andamento_id===a.id));
 // uma linha da caixa de entrada, usada na lista 📣 e no topo do ⭐
 function linhaNovidade(a){
   const k = D.casoPorId.get(a.caso_id) || {};
@@ -15686,7 +15731,7 @@ function linhaNovidade(a){
         ${c.nome?`<button class="olho" title="copiar o nome"
           onclick="event.stopPropagation();copiar('${escJs(c.nome)}','Nome copiado')">📋</button>`:""}
         ${k.beneficio?`<span class="u-papel" style="text-transform:none">· ${esc(k.beneficio)}</span>`:""}</div>
-      <div class="nov-txt">${esc(a.origem==="pat"?limparHtmlPat(a.texto):a.texto)}</div>
+      <div class="nov-txt">${esc(a.origem==="pat"?limparHtmlPat(a.texto):a.texto)}${esc(docsDaNovidade(a))}</div>
     </div>
     ${/* o link segue o GRAU do próprio andamento: um caso tem os dois, e abrir
          o 1º grau numa novidade do 2º era o defeito que se via na tela */""}
@@ -15758,7 +15803,7 @@ async function resolverPat(acao, protocolo){
 let _docsNovos = null, _docsNovosEm = 0;
 async function carregarDocsNovos(){
   const desde = new Date(Date.now()-864e5).toISOString();
-  _docsNovos = await api(`/rest/v1/anexos?select=id,nome,caso_id,cliente_id,origem,criado_em&origem=in.(pje,esaj,eproc,pat,crps)&criado_em=gte.${desde}&order=criado_em.desc&limit=500`).catch(()=>null) || [];
+  _docsNovos = await api(`/rest/v1/anexos?select=id,nome,caso_id,cliente_id,andamento_id,origem,criado_em&origem=in.(pje,esaj,eproc,pat,crps)&criado_em=gte.${desde}&order=criado_em.desc&limit=500`).catch(()=>null) || [];
   _docsNovosEm = Date.now();
 }
 function secaoDocsNovos(){
@@ -15773,7 +15818,7 @@ function secaoDocsNovos(){
     return `<div class="nov"><div class="nov-corpo"><div class="nov-cli" data-cli="${esc(cid)}"><span class="nov-nome">${esc(c.nome||"cliente sem ficha")}</span></div>`
       + [...casos].map(([kid, docs])=>{ const k = D.casoPorId.get(kid) || {};
         return `<div class="nov-txt"><b>${esc(k.beneficio||"sem caso")}</b> · ${docs.length} documento${docs.length>1?"s":""}: ${
-          esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${String(d.nome||"").slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
+          esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${consertarAcentos(String(d.nome||"")).slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
       + `</div></div>`; }).join("");
   return `<details class="docs-novos" open><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
 }
@@ -15788,7 +15833,9 @@ function renderNovidades(){
     : "Nada novo. Tudo o que os portais trouxeram já foi lido.";
   if(!ns.length){
     document.getElementById("conteudo-meio").innerHTML = (semCaso ||
-      "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>") + secaoDocsNovos();
+      ((_docsNovos||[]).length   // F982 · com documentos novos abaixo, o cabeçalho não diz que a caixa está vazia
+        ? "<p class='meio-sub'>Nenhum andamento novo para ler. Abaixo, os documentos que os portais baixaram nas últimas 24 horas.</p>"
+        : "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>")) + secaoDocsNovos();
     document.querySelectorAll(".nov-cli[data-cli]").forEach(el=>el.onclick=()=>{
       if(el.dataset.cli) abrirFicha(el.dataset.cli); });
     return;
@@ -16886,7 +16933,7 @@ let filtroPlan="todas", filtroPlanColab=null;   // Planejado abre mostrando tudo
 // o número da barra lateral tem de ser o mesmo que a tela conta, senão o menu
 // promete uma agenda e a tela entrega outra
 function quantosNoPlanejado(){
-  if(temaV10()) return itensAgenda(null).length;
+  if(temaV10()) return itensAgenda(null).filter(i=>!PZ_SO_TODO || vencidaDoTodo(i)).length;   // F982 · a mesma regra da tela (F872)
   return ativos().filter(k=>k.prazo || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em)
                               || prorrogarEm(k)).length
     + D.tarefas.filter(t=>!t.concluida && t.prazo).length
@@ -19348,7 +19395,7 @@ function zapMostrarDesde(i){ _zapJan.de = zapMsgs[Math.max(0,i)]?.id ?? null; pi
 function zapAnteriores(){
   const cx = document.getElementById("zap-msgs"), h = cx ? cx.scrollHeight - cx.scrollTop : 0;
   zapMostrarDesde(_zapJan.vis - ZAP_JAN);
-  const c2 = document.getElementById("zap-msgs"); if(c2) c2.scrollTop = c2.scrollHeight - h;   // a leitura fica onde estava
+  const c2 = document.getElementById("zap-msgs"); if(c2){ _zapColado = false; c2.scrollTop = c2.scrollHeight - h; }   // a leitura fica onde estava
 }
 function pintarConversaGuardando(){
   const t = document.getElementById("zap-txt"), txt = t ? t.value : "", foco = document.activeElement===t;
@@ -19362,9 +19409,21 @@ function pintarConversaGuardando(){
     const b = [...document.querySelectorAll("#zap-msgs .zap-player")].find(x=>x.dataset.p===a.dataset.p);
     if(b) b.replaceWith(a);
   }
-  const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim) cx2.scrollTop = y;
+  const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim){ _zapColado = false; cx2.scrollTop = y; }
   const t2 = document.getElementById("zap-txt");
   if(t2 && txt){ t2.value = txt; travaZap(); if(foco) t2.focus(); }
+}
+// F982 · fotos, vídeos e prévias de link carregam depois do desenho e empurravam a conversa para mensagens antigas.
+// Até a pessoa rolar, buscar ou ir a uma mensagem, a conversa acompanha a última mensagem.
+let _zapColado = false;
+function colarNoFimZap(cx){
+  _zapColado = true;
+  const fim = () => { if(_zapColado && cx.isConnected) cx.scrollTop = cx.scrollHeight; };
+  const mo = new MutationObserver(fim); mo.observe(cx, {childList:true, subtree:true});
+  cx.addEventListener("load", fim, true); cx.addEventListener("loadedmetadata", fim, true);
+  const solta = () => { _zapColado = false; };
+  for(const ev of ["wheel","touchmove","mousedown","keydown"]) cx.addEventListener(ev, solta, {passive:true});
+  setTimeout(()=>mo.disconnect(), 20000);
 }
 const SELO = {rascunho:"rascunho", agendada:"agendada", fila:"na fila", enviando:"enviando", enviada:"enviada", entregue:"entregue", lida:"lida", erro:"não enviou"};
 const seloZap = m => m.direcao==="saida" ? (SELO[m.status]||"") : "";
@@ -19601,6 +19660,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
   };
   document.getElementById("app").classList.add("zap-conv-aberta"); armarVoltar();
   const cx = document.getElementById("zap-msgs"); cx.scrollTop = cx.scrollHeight;
+  colarNoFimZap(cx);
   carregarMinis(cx); carregarPrevias(cx);
   if(zapBuscaConv) ligarBuscaZap(bqAtivo);
   // F270 · como no WhatsApp: rolou para cima, aparece o botão que desce à última mensagem
@@ -19886,7 +19946,7 @@ function marcarBuscaZap(rolar){
   if(zapBuscaConv.i < 0 || zapBuscaConv.i >= ach.length) zapBuscaConv.i = ach.length - 1;
   ach.forEach(b=>b.classList.add("achou"));
   const atual = ach[zapBuscaConv.i];
-  if(atual){ atual.classList.add("achou-atual"); if(rolar) atual.scrollIntoView({block:"center"}); }
+  if(atual){ atual.classList.add("achou-atual"); if(rolar){ _zapColado = false; atual.scrollIntoView({block:"center"}); } }
   if(n) n.textContent = semAcentoZap(zapBuscaConv.q).trim().length < 2 ? "" : ach.length ? `${zapBuscaConv.i+1} de ${ach.length}` : "nenhuma";
 }
 function navBuscaZap(d){
@@ -20137,7 +20197,7 @@ function baixarZapComo(fmt){
 const textoCurto = m => !m ? "" : ((m.tipo&&m.tipo!=="texto"?"["+m.tipo+"] ":"") + (m.texto||"")).replace(/\s+/g," ").slice(0,90);
 function irParaMsg(id){ let el=document.getElementById("zb-"+id);
   if(!el){ const i = zapMsgs.findIndex(m=>m.id==id); if(i>=0){ zapMostrarDesde(Math.min(i, _zapJan.vis) - 5); el = document.getElementById("zb-"+id); } }
-  if(el){ el.scrollIntoView({block:"center"}); el.style.outline="2px solid #4a9b6f"; setTimeout(()=>el.style.outline="",1500); } }
+  if(el){ _zapColado = false; el.scrollIntoView({block:"center"}); el.style.outline="2px solid #4a9b6f"; setTimeout(()=>el.style.outline="",1500); } }
 
 // Rascunho é aviso automático que a regra mandou conferir antes. Soltar é
 // virar pedido de envio; descartar apaga — e a chave única impede que o
@@ -24231,6 +24291,8 @@ function escolherProcesso(cliId, ativos){
     const per = r&&(r.ini||r.dcb) ? (r.ini && (!r.dcb || r.ini<=r.dcb) ? `${fmtBarra(r.ini)} a ${r.dcb?fmtBarra(r.dcb):"hoje"}` : `DCB ${fmtBarra(r.dcb)}`) : "";
     return {nb:g.nb, tit:[esp&&(nomeDaEspecie(esp)||esp), per, r&&r.sit].filter(Boolean).join(" · ")}; };
   let i = 0;
+  // F982 · fusão assistida: o que o Organizar já sabe propor aparece no botão, para o cliente com casos repetidos
+  const nOrg = (()=>{ try{ return planoOrganizar(cliId).passos.length; }catch(e){ return 0; } })();
   document.getElementById("modal").innerHTML=`
     <div class="modal-fundo" onclick="event.stopPropagation()">
       <div class="modal-cx esc-cx" role="dialog" aria-labelledby="esc-t">
@@ -24240,8 +24302,8 @@ function escolherProcesso(cliId, ativos){
           <button class="btn-mini" onclick="fecharEscolha()" title="voltar para a lista">✕</button>
         </div>
         <div class="esc-cols">${lista.map(g=>{ const nb = nbDe(g); return g.ks.map(k=>cartaoEscolha(cliId, k, i++, minhas.get(k.id) || null, meuId===k.id, nb)).join(""); }).join("")}</div>
-        <div class="proc-org"><span class="meio-sub">${ordem.length<10?`Teclas 1 a ${ordem.length} escolhem o caso.`:""}</span><button class="btn-mini" onclick="fecharEscolha();abrirOrganizar('${cliId}')"
-          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar<span class="sr-only"> os números destes casos</span></button></div>
+        <div class="proc-org"><span class="meio-sub">${ordem.length<10?`Teclas 1 a ${ordem.length} escolhem o caso.`:""}</span><button class="btn-mini${nOrg?" forte":""}" onclick="fecharEscolha();abrirOrganizar('${cliId}')"
+          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar${nOrg?`: ${nOrg} sugestão(ões)`:""}<span class="sr-only"> os números destes casos</span></button></div>
       </div>
     </div>`;
   document.getElementById("modal").style.display="block";
@@ -41396,6 +41458,26 @@ const CAMPOS_CLI = {
   dn:       {rot:"Nascimento",    tipo:"date"},
   endereco: {rot:"Endereço",      tipo:"text"},
 };
+// F982 · o nascimento do CNIS (dossiê) diferente do cadastro aparece no campo, com Usar. Compara em ISO: há fichas em DDMMAAAA e em AAAA-MM-DD
+function dnDoCnis(c){
+  const cad = ((c.dossie||{}).meuinss||{}).cadastro || {};
+  let v = dnIso(cad.dn);
+  if(!v){ try{ v = dnIso(cadastroDoDossie(docsDoDossie(c.id).map(a=>({fonte:String(a.nome||"").split(" · ")[0], texto:a.texto||""}))).nascimento); }catch(e){ v = null; } }
+  return v || "";
+}
+function avisoDnCnis(c){
+  const v = dnDoCnis(c), dn = dnIso(c.dn);
+  if(!v || !dn || v===dn) return "";
+  return `<div class="num-fora" role="note" onclick="event.stopPropagation()"><span>CNIS: ${v.slice(8,10)}.${v.slice(5,7)}.${v.slice(0,4)}</span>
+    <button type="button" class="btn-mini" onclick="usarDnCnis('${c.id}')">Usar</button></div>`;
+}
+async function usarDnCnis(cliId){
+  const c = D.cliPorId.get(cliId), v = c && dnDoCnis(c); if(!v) return;
+  const dn = v.slice(8,10)+v.slice(5,7)+v.slice(0,4);   // o cadastro guarda DDMMAAAA
+  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({dn})}); }
+  catch(e){ return aviso("Não foi possível guardar; tente de novo"); }
+  c.dn = dn; repintarFicha(); aviso("Nascimento igual ao do CNIS", false);
+}
 function editarCampo(campo, cliId){
   if(semCadastro()) return;   // F425 · o clique no campo também abria o editor nos níveis 0 e 1
   const c=D.cliPorId.get(cliId), cx=document.getElementById("campo-"+campo);
@@ -41712,7 +41794,21 @@ function documentosDoCaso(k){
       docs.push({ nome:f.nome||"acórdão", caminho:f.storage, tipo:"application/pdf", tamanho:f.bytes||null,
                   texto:null, origem:"crps", data:isoCrps(e.data)||e.data||null });
   marcarIniciais(docs);
-  return docs.sort((a,b)=>ordemPeca(b, a));
+  return pecasSemDuplicata(docs).sort((a,b)=>ordemPeca(b, a));
+}
+// F982 · o mesmo arquivo guardado duas vezes aparece uma vez, com o nome legível: mesmo texto lido (qualquer origem), ou,
+// no e-Recursos, o mesmo nome e a mesma data (o caminho leva o nome, e o nome com acento quebrado virava outro arquivo)
+function pecasSemDuplicata(docs){
+  const vistos = new Set(), quebrado = s => /Ã[\u0080-¿]|Â[ -¿]/.test(s||"");
+  const ordem = [...docs].sort((a,b)=>quebrado(a.nome)-quebrado(b.nome));   // fica a cópia com o nome legível
+  const fica = new Set();
+  for(const d of ordem){
+    const chs = [d.texto && d.texto.length>200 ? "t:"+hashDjb(d.texto) : "",
+      d.origem==="crps" ? `n:${dsa(consertarAcentos(String(d.nome||"")))}|${String(d.data||"").slice(0,10)}` : ""].filter(Boolean);
+    if(chs.some(c=>vistos.has(c))) continue;
+    chs.forEach(c=>vistos.add(c)); fica.add(d);
+  }
+  return docs.filter(d=>fica.has(d)).map(d=>quebrado(d.nome) ? {...d, nome:consertarAcentos(d.nome)} : d);
 }
 // F386 · a ordem da juntada no mesmo dia vem do número do documento no
 // tribunal (fim do caminho), e não do nome: "Documentos Diversos" vinha antes
@@ -43324,6 +43420,12 @@ async function adotarDcbDosAutos(cliId){
 // em adotarDcbDosAutos.
 const CAMPOS_QUADRO = ["nb","especie","der","dib","dcb"];
 const espDoCnis = e => /^\d{1,2}$/.test(String(e||"")) ? "B"+String(e).padStart(2,"0") : "";
+// F982 · a espécie que as novidades oficiais do caso (PAT, PJe, e-Recursos) escrevem, quando todas dizem a mesma
+function especieDasNovidades(k){
+  const esps = new Set((D._andsFicha||[]).filter(a=>a.caso_id===k.id && /^(pat|pje|crps)$/.test(a.origem||""))
+    .flatMap(a=>[...String(a.texto||"").matchAll(/\besp[ée]cie\s*:?\s*(\d{2})\b|\bB(\d{2})\b/gi)].map(m=>"B"+(m[1]||m[2]))));
+  return esps.size===1 ? [...esps][0] : "";
+}
 function candidatosDoQuadro(k, ks, f){
   const c = {}, por = (campo, v, fonte) => { if(v && !c[campo]) c[campo] = {v, fonte}; };
   // o NB: cada número do caso que aponta, com folga, o mesmo NB, e NB que não é de outro caso aberto
@@ -43333,7 +43435,9 @@ function candidatosDoQuadro(k, ks, f){
   if(achados.size===1){ const nb = [...achados][0]; if(!outros.has(soDig(nb))) por("nb", soDig(nb), "documentos do processo"); }
   const nbs = new Set([...nbsDoCaso(k), k.nb || (c.nb||{}).v].filter(Boolean).map(soDig));
   const j = datasDosJulgados(k);   // F321b · depois da carta e do CNIS, que falam do benefício implantado
-  if(!nbs.size){ for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte); return c; }
+  if(!nbs.size){ for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte);
+    const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
+    return c; }
   const meu = nb => nbs.has(soDig(nb));
   const carta = (f.cartas||[]).find(x=>meu(x.nb));
   if(carta){ por("der", isoBr(carta.der), "carta de concessão"); por("dib", isoBr(carta.dib), "carta de concessão"); }
@@ -43341,6 +43445,7 @@ function candidatosDoQuadro(k, ks, f){
   if(b){ por("especie", espDoCnis(b.especie), "CNIS"); por("dib", b.de, "CNIS");
     if(!b.ativo && /^(31|91)$/.test(b.especie)) por("dcb", b.ate, "CNIS"); }
   for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte);
+  const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
   // a DCB do laudo e da comunicação do dossiê fica no clique do Mapa e da Análise de Direito, que grava o andamento da origem
   return c;
 }
@@ -46796,7 +46901,13 @@ function linhaTempoCaso(k){
   const pg = (D.pagamentos||[]).filter(p=>p.caso_id===k.id);
   const pago = pg.filter(p=>p.status!=="aberto" && p.pago_em).map(p=>p.pago_em).sort();
   const impl = !!k.dib || /^(pagamento|encerrado)$/.test(k.fase||"");
-  const cli = D.cliPorId.get(k.cliente_id) || {}, ini = andsDoCaso(k).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
+  // F982 · depois de fusão ou de número levado, o início é o mais antigo entre este caso, os casos fundidos nele e os que
+  // dividem com ele um número (NB, protocolo, NUP, processo); a DER também é contato
+  const prim = x => andsDoCaso(x).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0];
+  const meus = new Set(Object.values(numerosDoCaso(k)).flat().map(soDig).filter(Boolean));
+  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
+    || Object.values(numerosDoCaso(x)).flat().some(n=>meus.has(soDig(n)))));
+  const cli = D.cliPorId.get(k.cliente_id) || {}, ini = [prim(k), k.der, ...ligados.flatMap(x=>[prim(x), x.criado_em, x.der])].filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
     || [cli.criado_em, k.criado_em].filter(Boolean).sort()[0];
   const a0 = {escritorio:ini, inss:k.der, conselho:k.ro_protocolado_em, judicial:k.ajuizado_em};
   const segs = [
@@ -54429,6 +54540,8 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   for(const f of ["nb","processo","especie","beneficio","der","dib","dii","dat","dcb",
                   "parceria","processo_link","situacao_inss","cadunico","resultado","gratuidade"])
     if(!d[f] && a[f]) corpo[f]=a[f];
+  // F982 · a exigência viva do PAT vai ao caso que continua aberto; a casca encerrada fica sem ela
+  if(a.exigencia_prazo && !d.exigencia_prazo){ corpo.exigencia_prazo = a.exigencia_prazo; corpo.exigencia_descricao = a.exigencia_descricao||null; }
   corpo.protocolos=[...new Set([...(d.protocolos||[]),...(a.protocolos||[])])];
   // F220 · os NBs e os processos do incorporado não se perdem quando o destino
   // já tem os seus, e o protocolo que só ele tinha ganha a marca que a
@@ -54467,7 +54580,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     delete corpo.arquivados;   // banco sem a coluna (schema atrasado)
     await t("campos", ()=>patchCaso(destinoId, corpo));
   }
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+  if(!opts.semNota) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:destinoId, autor_id:eu.id,
       texto:`⇄ Fundido: "${tituloCaso(a)}" (${listaDe(a)!=="—"?listaDe(a):NOME_FASE[a.fase]||""}) foi incorporado a este caso — é a continuação do mesmo pedido.`})}).catch(()=>{});
 
@@ -54476,6 +54589,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     // F220 · a marca "fundido" faz a sincronização manter a casca encerrada
     const agora=new Date().toISOString();
     const cs={fase:"encerrado", encerrado_em:agora, encerrado_por:eu.id,
+      ...(corpo.exigencia_prazo ? {exigencia_prazo:null, exigencia_descricao:null} : {}),   // F982
       arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id, em:agora}}};
     try{ await patchCaso(a.id, cs); }
     catch(e){ delete cs.encerrado_por;
@@ -54831,7 +54945,13 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
   let nEv = 0;
   if(evs.length && (opts.eventos===true || (opts.eventos!==false && semNumero))) nEv = await levarEventos(evs, paraId);
   const rot = `${TIPO_NUM[tipo]} ${fmtNum(tipo, d)}`;
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify([
+  // F982 · a exigência viva do protocolo levado vai com ele, quando o destino não tem outra
+  if(tipo==="prot" && de.exigencia_prazo && !para.exigencia_prazo){
+    const ex = {exigencia_prazo:de.exigencia_prazo, exigencia_descricao:de.exigencia_descricao||null};
+    try{ await patchCaso(paraId, ex); Object.assign(para, ex);
+         await patchCaso(deId, {exigencia_prazo:null, exigencia_descricao:null}); Object.assign(de, {exigencia_prazo:null, exigencia_descricao:null}); }catch(e){}
+  }
+  if(!opts.semNota) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify([
     {caso_id:deId, autor_id:eu.id, texto:`⇄ ${rot} foi levado ao caso "${tituloCaso(para)}"${ids.length?`, com ${ids.length} andamento(s)`:""}${nEv?` e ${nEv} agendamento(s)`:""}.`},
     {caso_id:paraId, autor_id:eu.id, texto:`⇄ ${rot} veio do caso "${tituloCaso(de)}"${ids.length?`, com ${ids.length} andamento(s)`:""}.`}])}).catch(()=>{});
   if(opts.quieto) return true;
@@ -55060,16 +55180,34 @@ function planoOrganizar(cliId){
   passos.sort((a,b)=>ordem[a.acao]-ordem[b.acao] || (a.tipo==="nb"?-1:0)-(b.tipo==="nb"?-1:0));
   return {passos, duvidas};
 }
+// F982 · a organização grava uma anotação por caso de destino (e uma no de origem que continua aberto),
+// e não uma por número levado: o lote repetia "levado ao caso / veio do caso" a cada protocolo
+async function notaDaOrganizacao(feitos){
+  const pares = new Map();
+  for(const f of feitos.filter(f=>f.acao==="mover" || f.acao==="juntar")){
+    const ch = f.de+"|"+f.para; if(!pares.has(ch)) pares.set(ch, {de:f.de, para:f.para, nums:[], juntou:false});
+    const x = pares.get(ch); if(f.acao==="juntar") x.juntou = true; else x.nums.push(`${TIPO_NUM[f.tipo]} ${fmtNum(f.tipo, f.d)}`);
+  }
+  const notas = [];
+  for(const x of pares.values()){
+    const de = D.casoPorId.get(x.de), para = D.casoPorId.get(x.para); if(!para) continue;
+    const tDe = de ? tituloCaso(de) : "outro caso", oque = [x.juntou && "o caso inteiro", x.nums.length && x.nums.join(", ")].filter(Boolean).join(" e ");
+    notas.push({caso_id:x.para, autor_id:eu.id, texto:`⇄ Organização: veio do caso "${tDe}" ${oque}.`});
+    if(de && !x.juntou && de.fase!=="encerrado") notas.push({caso_id:x.de, autor_id:eu.id, texto:`⇄ Organização: ${x.nums.join(", ")} foi levado ao caso "${tituloCaso(para)}".`});
+  }
+  if(notas.length) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(notas)}).catch(()=>{});
+}
 async function aplicarPlano(cliId, passos, aoAndar){
   const feitos = [];
   for(const p of passos){
     let ok = false, reg = null;
     if(p.acao==="nb") ok = await anotarNbNoCaso(p.para, p.nb, {quieto:true});
-    else if(p.acao==="mover") ok = await moverNumero(p.tipo, p.d, p.de, p.para, {quieto:true});
-    else if(p.acao==="juntar"){ reg = await fundirCasos(p.de, p.para, {quieto:true}); ok = !!reg; }
+    else if(p.acao==="mover") ok = await moverNumero(p.tipo, p.d, p.de, p.para, {quieto:true, semNota:true});
+    else if(p.acao==="juntar"){ reg = await fundirCasos(p.de, p.para, {quieto:true, semNota:true}); ok = !!reg; }
     if(ok) feitos.push({acao:p.acao, tipo:p.tipo, d:p.d, nb:p.nb, de:p.de, para:p.para, ...(reg?{reg}:{})});
     if(aoAndar) aoAndar();
   }
+  await notaDaOrganizacao(feitos);
   const c = D.cliPorId.get(cliId);
   if(feitos.length && c){
     const log = {em:new Date().toISOString(), por:eu.id, passos:feitos};
@@ -55258,6 +55396,25 @@ function grupoDaEtapa(k, ands, hj){
   if(p.velha || p.fora) return {g:"B", p, motivo: p.fora ? "etapa atual de outra fase" : `etapa atual “${k.etapa}” contrariada`};
   const d = duvidaDaProposta(k, p, hj);
   return d ? {g:"B", p, motivo:d} : {g:"A", p, motivo:""};
+}
+// F982 · caso aberto sem etapa com fato oficial da mesma fase e sem dúvida (o grupo A do lote) recebe a etapa ao abrir o CRM,
+// uma vez por sessão, com Desfazer; os grupos B, C e D seguem no lote, para conferência
+async function etapasVaziasPeloLote(){
+  const ks = casosDoLoteEtapa().filter(k=>!k.etapa); if(!ks.length) return;
+  const ands = new Map();
+  for(let i=0; i<ks.length; i+=80){
+    const ids = ks.slice(i, i+80).map(k=>k.id).join(",");
+    const r = await todas("andamentos", `select=id,caso_id,origem,origem_id,texto,criado_em,excluir&caso_id=in.(${ids})`
+      + `&or=(origem.in.(pat,pje,crps),texto.ilike.*exig*)`).catch(()=>null);
+    if(r===null) return;
+    for(const a of r){ const l = ands.get(a.caso_id); l ? l.push(a) : ands.set(a.caso_id, [a]); }
+  }
+  const hj = hoje(), feitos = [];
+  for(const k of ks){
+    const x = grupoDaEtapa(k, ands.get(k.id)||[], hj);
+    if(x.g==="A" && !k.etapa) feitos.push(await gravarPropostaEtapa(k, x.p).catch(()=>null));
+  }
+  avisarDecisoesNaEtapa(feitos.filter(Boolean), "Etapa preenchida pelos andamentos oficiais");
 }
 let _loteEt = null;   // {itens:[{k, g, p, motivo}], ands:Map(caso_id → andamentos), gravados:[{k, antes, andId}]}
 async function etapasEmLote(){
@@ -56612,6 +56769,7 @@ function fichaIdentificacao(c, creds){
           <label>Nascimento <button class="cad-lap" title="alterar">${CAD_IC.lapis}</button></label>
           <div class="cad-v" id="campo-dn">${c.dn?`${(dnIso(c.dn)||"").slice(8,10)}.${(dnIso(c.dn)||"").slice(5,7)}.${(dnIso(c.dn)||"").slice(0,4)}
             ${idade==null?"":`<span class="cad-apoio">${idade} anos</span>`}`:'<button type="button" class="cad-preencher">preencher</button>'}</div>
+          ${avisoDnCnis(c)}
         </div>
         ${cadCampo(c, "sexo", 4)}
         ${cadCampo(c, "estado_civil", 4)}
@@ -63069,6 +63227,7 @@ function itensPaleta(q){
   const casa = i => !qq || n(i.rot).includes(qq);
   const clientes = qq.length < 2 && dq.length < 3 ? [] : (D.clientes||[]).filter(c=>ehClienteDaLista(c) && (n(c.nome).includes(qq) || (dq.length>=3 && soDig(c.cpf).includes(dq))))
     .slice(0, 8).map(c=>({tipo:"Cliente", rot:c.nome, ir:()=>abrirFicha(c.id)}));
+  if(!clientes.length && qq.length >= 4) clientes.push(...pesquisar(q).filter(ehClienteDaLista).slice(0, 8).map(c=>({tipo:"Cliente", rot:c.nome, ir:()=>abrirFicha(c.id)})));   // F982 · letra trocada
   return [...acoes.filter(casa), ...listas.filter(casa), ...clientes].slice(0, 14);
 }
 let _palIt = [], _palI = 0;

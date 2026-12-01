@@ -405,7 +405,8 @@ async function aplicarPatDeVerdade(){
   for(const det of ((arquivoPat&&arquivoPat.detalhes)||[])){
     if(!(det.em_exigencia || det.situacao==="Em exigência")) continue;
     const p = digitos(det.protocolo);
-    const k = p && D.casos.find(x=>!x.exigencia_prazo && (x.protocolos||[]).some(y=>digitos(y)===p));
+    const doProt = p ? D.casos.filter(x=>(x.protocolos||[]).some(y=>digitos(y)===p)) : [];
+    const k = [...doProt.filter(x=>x.fase!=="encerrado"), ...doProt.filter(x=>x.fase==="encerrado")].find(x=>!x.exigencia_prazo);   // F982 · o caso aberto primeiro
     const ato = k && atoDaExigencia(det);
     if(!ato) continue;
     const prazo = prazoDaExigencia(ato.data);

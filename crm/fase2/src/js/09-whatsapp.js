@@ -276,7 +276,7 @@ function zapMostrarDesde(i){ _zapJan.de = zapMsgs[Math.max(0,i)]?.id ?? null; pi
 function zapAnteriores(){
   const cx = document.getElementById("zap-msgs"), h = cx ? cx.scrollHeight - cx.scrollTop : 0;
   zapMostrarDesde(_zapJan.vis - ZAP_JAN);
-  const c2 = document.getElementById("zap-msgs"); if(c2) c2.scrollTop = c2.scrollHeight - h;   // a leitura fica onde estava
+  const c2 = document.getElementById("zap-msgs"); if(c2){ _zapColado = false; c2.scrollTop = c2.scrollHeight - h; }   // a leitura fica onde estava
 }
 function pintarConversaGuardando(){
   const t = document.getElementById("zap-txt"), txt = t ? t.value : "", foco = document.activeElement===t;
@@ -290,9 +290,21 @@ function pintarConversaGuardando(){
     const b = [...document.querySelectorAll("#zap-msgs .zap-player")].find(x=>x.dataset.p===a.dataset.p);
     if(b) b.replaceWith(a);
   }
-  const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim) cx2.scrollTop = y;
+  const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim){ _zapColado = false; cx2.scrollTop = y; }
   const t2 = document.getElementById("zap-txt");
   if(t2 && txt){ t2.value = txt; travaZap(); if(foco) t2.focus(); }
+}
+// F982 · fotos, vídeos e prévias de link carregam depois do desenho e empurravam a conversa para mensagens antigas.
+// Até a pessoa rolar, buscar ou ir a uma mensagem, a conversa acompanha a última mensagem.
+let _zapColado = false;
+function colarNoFimZap(cx){
+  _zapColado = true;
+  const fim = () => { if(_zapColado && cx.isConnected) cx.scrollTop = cx.scrollHeight; };
+  const mo = new MutationObserver(fim); mo.observe(cx, {childList:true, subtree:true});
+  cx.addEventListener("load", fim, true); cx.addEventListener("loadedmetadata", fim, true);
+  const solta = () => { _zapColado = false; };
+  for(const ev of ["wheel","touchmove","mousedown","keydown"]) cx.addEventListener(ev, solta, {passive:true});
+  setTimeout(()=>mo.disconnect(), 20000);
 }
 const SELO = {rascunho:"rascunho", agendada:"agendada", fila:"na fila", enviando:"enviando", enviada:"enviada", entregue:"entregue", lida:"lida", erro:"não enviou"};
 const seloZap = m => m.direcao==="saida" ? (SELO[m.status]||"") : "";
@@ -529,6 +541,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
   };
   document.getElementById("app").classList.add("zap-conv-aberta"); armarVoltar();
   const cx = document.getElementById("zap-msgs"); cx.scrollTop = cx.scrollHeight;
+  colarNoFimZap(cx);
   carregarMinis(cx); carregarPrevias(cx);
   if(zapBuscaConv) ligarBuscaZap(bqAtivo);
   // F270 · como no WhatsApp: rolou para cima, aparece o botão que desce à última mensagem
@@ -814,7 +827,7 @@ function marcarBuscaZap(rolar){
   if(zapBuscaConv.i < 0 || zapBuscaConv.i >= ach.length) zapBuscaConv.i = ach.length - 1;
   ach.forEach(b=>b.classList.add("achou"));
   const atual = ach[zapBuscaConv.i];
-  if(atual){ atual.classList.add("achou-atual"); if(rolar) atual.scrollIntoView({block:"center"}); }
+  if(atual){ atual.classList.add("achou-atual"); if(rolar){ _zapColado = false; atual.scrollIntoView({block:"center"}); } }
   if(n) n.textContent = semAcentoZap(zapBuscaConv.q).trim().length < 2 ? "" : ach.length ? `${zapBuscaConv.i+1} de ${ach.length}` : "nenhuma";
 }
 function navBuscaZap(d){
@@ -1065,7 +1078,7 @@ function baixarZapComo(fmt){
 const textoCurto = m => !m ? "" : ((m.tipo&&m.tipo!=="texto"?"["+m.tipo+"] ":"") + (m.texto||"")).replace(/\s+/g," ").slice(0,90);
 function irParaMsg(id){ let el=document.getElementById("zb-"+id);
   if(!el){ const i = zapMsgs.findIndex(m=>m.id==id); if(i>=0){ zapMostrarDesde(Math.min(i, _zapJan.vis) - 5); el = document.getElementById("zb-"+id); } }
-  if(el){ el.scrollIntoView({block:"center"}); el.style.outline="2px solid #4a9b6f"; setTimeout(()=>el.style.outline="",1500); } }
+  if(el){ _zapColado = false; el.scrollIntoView({block:"center"}); el.style.outline="2px solid #4a9b6f"; setTimeout(()=>el.style.outline="",1500); } }
 
 // Rascunho é aviso automático que a regra mandou conferir antes. Soltar é
 // virar pedido de envio; descartar apaga — e a chave única impede que o

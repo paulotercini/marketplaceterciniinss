@@ -84,7 +84,10 @@ const ESPECIE_POR_CODIGO = {
   // sufixo _PREVIDENCIARIO é a resposta que o nome do serviço não dava. O
   // acidentário (B94) ainda não apareceu — quando aparecer, entra aqui.
   AUXILIO_ACIDENTE_PREVIDENCIARIO: 'B36',
+  PENSAO_POR_MORTE_PREVIDENCIARIA: 'B21',   // F982 · apareceu nas coletas de 11.2026
 };
+// F982 · o acidentário segue o mesmo padrão de nome do INSS (sufixo _ACIDENTARIO): auxílio-acidente acidentário é B94
+const especiePorCodigo = c => ESPECIE_POR_CODIGO[c] || (/^AUXILIO_ACIDENTE_ACIDENTARI/.test(c) ? 'B94' : null);
 
 // Quem protocolou. `INTERNET` quer dizer que o CLIENTE fez sozinho pelo Meu
 // INSS — e é a explicação para requerimentos que existem no PAT sem caso no
@@ -102,7 +105,7 @@ function especieDe(tarefa) {
   const s = SERVICOS[limpo(t.siglaServico)];
   // a sigla diz o TIPO e os marcadores; o código do INSS, quando vem, tem a
   // última palavra sobre a espécie
-  const porCodigo = ESPECIE_POR_CODIGO[limpo(t.especieBeneficio)] || null;
+  const porCodigo = especiePorCodigo(limpo(t.especieBeneficio));
   if (!s) {
     if (porCodigo)
       return { tipo: 'beneficio', especie: porCodigo, beneficio: null,

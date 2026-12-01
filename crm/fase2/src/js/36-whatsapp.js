@@ -1018,6 +1018,7 @@ function fichaIdentificacao(c, creds){
           <label>Nascimento <button class="cad-lap" title="alterar">${CAD_IC.lapis}</button></label>
           <div class="cad-v" id="campo-dn">${c.dn?`${(dnIso(c.dn)||"").slice(8,10)}.${(dnIso(c.dn)||"").slice(5,7)}.${(dnIso(c.dn)||"").slice(0,4)}
             ${idade==null?"":`<span class="cad-apoio">${idade} anos</span>`}`:'<button type="button" class="cad-preencher">preencher</button>'}</div>
+          ${avisoDnCnis(c)}
         </div>
         ${cadCampo(c, "sexo", 4)}
         ${cadCampo(c, "estado_civil", 4)}
