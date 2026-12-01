@@ -112,10 +112,10 @@ async function esperarGravacoes(teto = 10000) {
 }
 // Sob o pm2, recomeçar é sair: ele sobe a ponte de novo em 10 s (restart_delay
 // no ecosystem.config.js), com uma conexão só e a memória limpa
-async function reiniciar(motivo) {
+async function reiniciar(motivo, manterStatus) {
   log("reiniciando a ponte:", motivo);
   ligado = false;
-  await anotar("zap_status", "reconectando").catch(() => {});
+  if (!manterStatus) await anotar("zap_status", "reconectando").catch(() => {});
   fecharSocket(sock);
   await esperarGravacoes();
   process.exit(1);
@@ -212,8 +212,10 @@ async function conectar() {
       const cod = lastDisconnect && lastDisconnect.error
         && lastDisconnect.error.output && lastDisconnect.error.output.statusCode;
       const deslogado = cod === DisconnectReason.loggedOut;
+      // o código vai junto para o CRM: queda em série com o mesmo código
+      // (440 = outra conexão usa a sessão) se diagnostica sem entrar no servidor
       await anotar("zap_status", deslogado ? "desconectado — precisa ler o QR de novo"
-                                           : "reconectando");
+                                           : `reconectando (código ${cod || "?"})`);
       log("caiu", cod || "", deslogado ? "(sessão encerrada no celular)" : "— reconectando");
       if (deslogado) {
         // sessão morta: apagar as credenciais, senão ele tenta para sempre
@@ -223,7 +225,7 @@ async function conectar() {
       // em massa, mensagem que chega e não se lê). Por isso a velha é fechada
       // antes, e com o pm2 o programa recomeça do zero, que é o mais limpo.
       fecharSocket(sock);
-      if (process.env.pm_id !== undefined) return reiniciar(deslogado ? "sessão encerrada" : "conexão caiu");
+      if (process.env.pm_id !== undefined) return reiniciar(deslogado ? "sessão encerrada" : "conexão caiu", true);
       await espera(deslogado ? 2000 : 4000);
       conectar().catch(e => log("falhou ao reconectar:", e.message));
     }
