@@ -1235,7 +1235,7 @@ const CARGA_1 = {
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")
