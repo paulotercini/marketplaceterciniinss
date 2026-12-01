@@ -1406,3 +1406,6 @@ Nos dias úteis às 14h (`agenda_antecipar_vez`, pg_cron a cada 5 min), o zap_pl
 
 ## F974 · Cartões por subprocesso (01.12.2026)
 Um cartão de andamentos por subprocesso no Judicial (classe do e-SAJ/PJe: agravo, embargos, cumprimento etc., mesmo número do principal), por NUP no CRPS e por protocolo no INSS. Criação automática; Desfazer grava casos.ronda.subs_desfeitos e junta ao principal (decisão do Paulo).
+
+## F975 · Subprocessos: cumprimentos e incidentes de pagamento (01.12.2026)
+RX_SUBPROC passa a reconhecer as siglas do PJe (CumSenFaz, CumSen, AI) e RPV/precatório; exclui carta precatória e matéria penal. Varredura: 67 casos ativos com subprocesso, 98 cartões.
