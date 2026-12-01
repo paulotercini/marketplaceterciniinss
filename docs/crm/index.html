@@ -7712,8 +7712,12 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
   if(!faltaConfig()) return;
   try{
     const g=JSON.parse(ler("crm_cfg")||"null");
-    if(g && g.url && g.key){ CONFIG.SUPABASE_URL=g.url; CONFIG.ANON_KEY=g.key; }
+    if(g && g.url && g.key){ CONFIG.SUPABASE_URL=g.url; CONFIG.ANON_KEY=g.key; return; }
   }catch(e){}
+  // F979 · sem configuração guardada, o banco do escritório (decisão do Paulo, 01.12.2026): a chave anon é
+  // pública e quem protege os dados é o RLS. O CONFIG acima segue em branco para a trava do publicar.py.
+  CONFIG.SUPABASE_URL = "https://bhdyatqaebpzufridwkh.supabase.co";
+  CONFIG.ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoZHlhdHFhZWJwenVmcmlkd2toIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTM2OTcsImV4cCI6MjEwMTIyOTY5N30.JuGvGSbe25ilADjOvSznUna9dFgJwaKedgrJEpytYSI";
 })();
 // F976 · erro de tela vai ao banco (erros_tela), para localizar travamentos que o servidor não vê.
 // shortcut: até 20 por carga da página, sem fila offline; ampliar se o volume exigir.
