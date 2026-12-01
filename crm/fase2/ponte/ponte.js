@@ -162,14 +162,19 @@ async function mensagemParaReenvio(key) {
 async function conectar() {
   const baileys = require("@whiskeysockets/baileys");
   const makeWASocket = baileys.default || baileys.makeWASocket;
-  const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion,
+  const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, fetchLatestWaWebVersion,
           downloadMediaMessage, makeCacheableSignalKeyStore } = baileys;
   const pino = require("pino");
 
   const { state, saveCreds } = await useMultiFileAuthState(PASTA);
   salvarCreds = saveCreds;
   const chaves = { ...state.keys, set: d => seguirGravacao(state.keys.set(d)) };
-  const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
+  // 30/11: o WhatsApp recusou (405, em série) a versão que o repositório do Baileys
+  // anuncia; a do próprio WhatsApp Web (sw.js) vem primeiro, e só na falha a do Baileys
+  const web = await fetchLatestWaWebVersion().catch(() => ({}));
+  const { version } = web.isLatest ? web
+    : await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
+  log("versão do WhatsApp Web:", (version || []).join(".") || "padrão do Baileys");
   sock = makeWASocket({
     // F345 · as chaves de criptografia em cache na memória, como o Baileys recomenda:
     // gravadas arquivo por arquivo a cada mensagem, o reinício perdia gravações e o
