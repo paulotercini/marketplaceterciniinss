@@ -285,6 +285,7 @@ function rsBarra(ps, leg){
     ${leg ? `<div class="rs5-leg">${nats.map(n=>`<span><i class="rs5-pt" style="background:${rsCor(n)}"></i>${esc(maiusc1(n))}</span>`).join("")}</div>` : ""}`;
 }
 const maiusc1 = s => { s = String(s||""); return s.charAt(0).toUpperCase() + s.slice(1); };
+const rsArt = rot => /^Recurso/.test(String(rot||"")) ? "do" : "da";   // as fontes do resumo: recurso ordinário/especial (masc.) ou petição inicial (fem.)
 const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
 // F570 · o quadro segue a variação 4 do protótipo aprovado (c-280.html): cabeçalho com o link na cor da fase,
 // o pedido, a linha do tempo com o eixo e, aberto, uma linha por período e a fonte com Copiar, Editar e Atualizar
@@ -301,7 +302,8 @@ function quadroResumo(k){
   const cx = corpo => `<section class="rs5" style="--rs-fase:${cor}" aria-label="Resumo do caso"><div class="rs5-cab"><b>Resumo do caso</b>${lk}</div>${corpo}</section>`;
   if(_rsGerando.has(id)) return cx(`<p class="rs5-falta">Lendo o pedido da peça…</p>`);
   if(velho) return cx(`<p class="rs5-falta">${f && gera ? "O resumo era de outra espécie; gere de novo pela espécie atual." : "Ainda não gerado."}</p>`);
-  if(!tem) return cx(`<p class="rs5-falta">${f ? (gera ? `Pelo pedido da ${esc(f.rot.toLowerCase())}.` : "Ainda não gerado.") : "Sem documento do pedido no CRM."}</p>`);
+  // F980 · a frase antiga lia como texto quebrado e com artigo errado: diz o que falta e de onde o Gerar lê
+  if(!tem) return cx(`<p class="rs5-falta">${f ? (gera ? `Ainda não gerado. O Gerar lê o pedido ${rsArt(f.rot)} ${esc(f.rot.toLowerCase())}.` : "Ainda não gerado.") : "Sem documento do pedido no CRM."}</p>`);
   const ps = (r.periodos||[]).filter(p=>p.ini && p.fim_iso).sort((a,b)=>a.ini.localeCompare(b.ini));
   // F605 · revisão, DII pedida (com as alternativas) e pedido acessório: uma linha cada, fora da linha do tempo
   const revs = (r.objetos||[]).filter(o=>(o.natureza==="revisao" && o.motivo) || o.natureza==="outro" && o.motivo || (o.natureza==="incapacidade" && o.inicio && (o.subsidiario || !o.fim)));
@@ -312,7 +314,7 @@ function quadroResumo(k){
     const lins = ps.map(p=>`<li><i class="rs5-pt" style="background:${rsCor(p.natureza)}"></i><span>${rsMes(p.ini)} a ${rsMes(p.fim_iso)}</span><span class="rs5-dur">${esc(p.dur)} ${esc(p.natureza)}</span>${p.local||p.motivo ? `<span class="rs5-sub">${esc([p.local, p.motivo].filter(Boolean).join(" · "))}</span>` : ""}</li>`)
       .concat(revs.map((o, i)=>{ const inc = o.natureza==="incapacidade", sub = o.subsidiario || (o.natureza==="revisao" && revs.slice(0, i).some(x=>x.natureza==="revisao"));
         return `<li><i class="rs5-pt" style="background:var(--rs-fase)"></i><span>${esc(inc ? `Incapacidade ${o.fim ? `com início entre ${o.inicio} e ${o.fim}` : `desde ${o.inicio}`}` : maiusc1(o.motivo))}</span><span class="rs5-dur">${sub ? "subsidiário" : "pedido"}</span>${inc ? (o.motivo ? `<span class="rs5-sub">${esc(o.motivo)}</span>` : "") : o.inicio ? `<span class="rs5-sub">desde ${esc(o.inicio)}</span>` : ""}</li>`; })).join("");
-    const rot = r.fonte ? String(r.fonte.rot||"") : "", art = /^Recurso/.test(rot) ? "do" : "da";
+    const rot = r.fonte ? String(r.fonte.rot||"") : "", art = rsArt(rot);
     aberto = `${lins ? `<ul class="rs5-lins">${lins}</ul>` : ""}<div id="rs5-frase-${id}"></div>
       ${(r.faltas||[]).length ? `<p class="rs5-falta">Não localizado: ${esc(r.faltas.join("; "))}.</p>` : ""}
       ${(r.avisos||[]).map(a=>`<p class="rs5-aviso">${esc(a)}</p>`).join("")}

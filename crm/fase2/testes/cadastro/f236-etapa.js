@@ -1,5 +1,5 @@
 // F236 · frente "etapa" (teste dos clientes ativos): os fatos oficiais PROPÕEM a etapa na placa
-// ("Sugestão: <etapa> (pelo <fato> de dd/mm) Aceitar") e nada grava sozinho; a etapa contrariada
+// ("Sugestão: <etapa> (pelo <fato> de dd/mm) Aceitar") e só a decisão grava sozinha (F980, com Desfazer); a etapa contrariada
 // por fato mais novo avisa "etapa desatualizada" e ganha a marca para o portal; o Aceitar grava pelo
 // gravarEtapa/andarEtapa, com andamento curto e desfazer; placa, "Agora:" e jornada leem a mesma etapa;
 // a jornada não dá ao INSS a vitória do juízo; mudar de fase limpa a etapa da fase anterior.
@@ -131,7 +131,18 @@ const casoDe = id => T.casos.find(k => k.id === id);
   });
   const escritasDe = (id, m, t = "casos") => banco.escritas.filter(e => e.m === m && e.t === t && (e.ids || e.linhas || []).includes(id));
 
-  // ── A · a etapa velha avisa, a sugestão diz o fato e a data, e nada grava sozinho ──
+  // ── A · F980: a decisão do INSS atualiza a etapa sozinha (com Desfazer); desfeita, a etapa velha avisa e a sugestão diz o fato ──
+  banco.escritas.length = 0;
+  await abrir(A); await p.waitForTimeout(800);
+  const pA0 = escritasDe(A.id, "PATCH").map(e => e.corpo), andA0 = banco.escritas.find(e => e.m === "POST" && e.t === "andamentos");
+  conf("A0 F980 · a decisão do INSS atualiza a etapa ao abrir a ficha, com resultado, data e o andamento 'atualizada pela decisão'",
+    casoDe(A.id).etapa === "decidido" && pA0.some(c => c.etapa === "decidido" && c.resultado === "indeferido" && c.decisao_em === dia(-8))
+    && andA0 && andA0.corpo.texto === `Etapa: decidido · indeferido (pela situação do PAT “Concluída - Indeferida” de ${curta(-8)}; atualizada pela decisão)`);
+  await p.evaluate(() => desfazerAgora()); await p.waitForTimeout(800);
+  conf("A0b o Desfazer devolve a etapa, o resultado e a data e apaga o andamento",
+    casoDe(A.id).etapa === "aguardando perícia" && casoDe(A.id).resultado == null && casoDe(A.id).decisao_em == null
+    && !T.andamentos.some(a => a.caso_id === A.id && /^Etapa: /.test(a.texto || "")));
+  banco.escritas.length = 0;
   await abrir(A);
   let v = await tela();
   conf("A1 a placa avisa 'etapa desatualizada' e propõe 'decidido · indeferido' pela situação do PAT, com a data",

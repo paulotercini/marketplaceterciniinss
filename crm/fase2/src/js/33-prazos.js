@@ -1196,6 +1196,8 @@ const PRAZOS_CATALOGO = [
   {id:"ai",    rot:"Agravo de instrumento",               n:15,  uteis:true,  base:"art. 1.003, § 5º, do CPC"},
   {id:"rep",   rot:"Réplica à contestação",               n:15,  uteis:true,  base:"arts. 350 e 351 do CPC"},
   {id:"laudo", rot:"Manifestação sobre o laudo pericial", n:15,  uteis:true,  base:"art. 477, § 1º, do CPC"},
+  // F980 · digitado à mão no vídeo de 01.12.2026; sem prazo na lei, vale o do juízo e, na falta dele, 5 dias (art. 218, § 3º)
+  {id:"escl",  rot:"Manifestação sobre os esclarecimentos do perito", n:5, uteis:true, base:"art. 218, § 3º, do CPC, salvo prazo fixado pelo juízo"},
   {id:"ques",  rot:"Quesitos e assistente técnico",       n:15,  uteis:true,  base:"art. 465, § 1º, do CPC"},
   {id:"quesj", rot:"Quesitos e assistente técnico (JEF)", n:10,  uteis:true,  base:"art. 12, § 2º, da Lei 10.259/2001; art. 12-A da Lei 9.099/95"},   // F236
   {id:"emen",  rot:"Emenda da inicial",                   n:15,  uteis:true,  base:"art. 321 do CPC"},
