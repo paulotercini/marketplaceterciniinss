@@ -7549,7 +7549,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.75</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.76</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8907,7 +8907,7 @@ const CARGA_1 = {
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")
@@ -63646,7 +63646,8 @@ for(const n of ["novoPgto", "confirmarRecebido", "registrarMovimento", "semNovid
 // Escritório. Tarefa com título em andamento_tarefas; pai_id faz a subtarefa (até três níveis).
 // Tarefa com data vira tarefa própria no Microsoft To Do (ponte_subtarefas.py, na sincronização), com a
 // marca "CRM · caso X · tarefa Y"; conclusão e data voltam do To Do pela mesma ponte.
-// Até 31/12 estas tarefas não entram no Meu Dia (tarefasAnd filtra titulo=is.null).
+// Tarefa marcada numa anotação (titulo nulo) também aparece aqui e, com data desde 01/12/2026, vai ao To Do;
+// ao ganhar todo_task_id sai de tarefasAnd (o Meu Dia passa a vê-la pelo To Do).
 // ════════════════════════════════════════════════════════════════════════
 const TQ_NIVEIS = 3;
 const _TQ = new Map();   // caso_id -> linhas
@@ -63659,12 +63660,17 @@ function quadroTarefas(k){
 
 async function tqCarregar(casoId){
   try{
-    const rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${casoId}&titulo=not.is.null&select=*&order=criado_em`);
-    _TQ.set(casoId, rows || []);
+    const rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${casoId}&or=(titulo.not.is.null,and(lembrar_em.not.is.null,concluida_em.is.null))&select=*,andamentos(texto)&order=criado_em`);
+    _TQ.set(casoId, (rows || []).map(r=>r.titulo ? r : {...r, titulo: tqDaAnotacao(r)}));
   }catch(e){ _TQ.set(casoId, []); }
   tqDesenhar(casoId);
 }
 
+// tarefa marcada no Escrever/Anotar (titulo nulo): mostra o texto da anotação sem o selo [PRAZO ...]
+function tqDaAnotacao(r){
+  const t = ((r.andamentos && r.andamentos.texto) || "").split("\n")[0].replace(/^[^\p{L}\p{N}\[]*(\[[^\]]*\]\s*)?/u, "").trim();
+  return (t || "Tarefa da anotação").slice(0, 120);
+}
 function tqFilhas(rows, paiId){ return rows.filter(r=>(r.pai_id||null)===paiId); }
 function tqContador(rows, paiId){
   const f = tqFilhas(rows, paiId);

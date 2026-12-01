@@ -4,7 +4,8 @@
 // Escritório. Tarefa com título em andamento_tarefas; pai_id faz a subtarefa (até três níveis).
 // Tarefa com data vira tarefa própria no Microsoft To Do (ponte_subtarefas.py, na sincronização), com a
 // marca "CRM · caso X · tarefa Y"; conclusão e data voltam do To Do pela mesma ponte.
-// Até 31/12 estas tarefas não entram no Meu Dia (tarefasAnd filtra titulo=is.null).
+// Tarefa marcada numa anotação (titulo nulo) também aparece aqui e, com data desde 01/12/2026, vai ao To Do;
+// ao ganhar todo_task_id sai de tarefasAnd (o Meu Dia passa a vê-la pelo To Do).
 // ════════════════════════════════════════════════════════════════════════
 const TQ_NIVEIS = 3;
 const _TQ = new Map();   // caso_id -> linhas
@@ -17,12 +18,17 @@ function quadroTarefas(k){
 
 async function tqCarregar(casoId){
   try{
-    const rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${casoId}&titulo=not.is.null&select=*&order=criado_em`);
-    _TQ.set(casoId, rows || []);
+    const rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${casoId}&or=(titulo.not.is.null,and(lembrar_em.not.is.null,concluida_em.is.null))&select=*,andamentos(texto)&order=criado_em`);
+    _TQ.set(casoId, (rows || []).map(r=>r.titulo ? r : {...r, titulo: tqDaAnotacao(r)}));
   }catch(e){ _TQ.set(casoId, []); }
   tqDesenhar(casoId);
 }
 
+// tarefa marcada no Escrever/Anotar (titulo nulo): mostra o texto da anotação sem o selo [PRAZO ...]
+function tqDaAnotacao(r){
+  const t = ((r.andamentos && r.andamentos.texto) || "").split("\n")[0].replace(/^[^\p{L}\p{N}\[]*(\[[^\]]*\]\s*)?/u, "").trim();
+  return (t || "Tarefa da anotação").slice(0, 120);
+}
 function tqFilhas(rows, paiId){ return rows.filter(r=>(r.pai_id||null)===paiId); }
 function tqContador(rows, paiId){
   const f = tqFilhas(rows, paiId);

@@ -12,7 +12,8 @@ Cada rodada, antes do crawl:
 todo_lembrar guarda a data da última sincronia: é ele que diz qual dos lados mudou.
 Desliga com ESCRITA_TODO=0 (mesma chave da F862). Log público: só contagens.
 """
-import collections, datetime, json, os, pathlib, sys, urllib.error, urllib.request
+import collections
+import re, datetime, json, os, pathlib, sys, urllib.error, urllib.request
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
@@ -22,9 +23,26 @@ def marca(caso_id, tarefa_id):
     return f"CRM · caso {caso_id[:8]} · tarefa {tarefa_id[:8]}"
 
 
+def texto_tarefa(sub):
+    """Título da tarefa; a tarefa da anotação (titulo nulo) usa o texto da anotação sem o selo [PRAZO ...]."""
+    if sub.get("titulo"):
+        return sub["titulo"]
+    t = ((sub.get("andamentos") or {}).get("texto") or "Tarefa do caso").splitlines()[0]
+    t = re.sub(r"^[^\w\[]*(\[[^\]]*\]\s*)?", "", t).strip() or "Tarefa do caso"
+    return t[:120]
+
+
+# tarefa de anotação (titulo nulo) vai ao To Do a partir desta data; as antigas seguem só no Meu Dia
+ANOTACAO_DESDE = "2026-12-01"
+
+
+def entra(sub):
+    return bool(sub.get("titulo") or sub.get("todo_task_id") or (sub.get("lembrar_em") or "") >= ANOTACAO_DESDE)
+
+
 def titulo_todo(sub):
     nome = ((sub.get("casos") or {}).get("clientes") or {}).get("nome") or ""
-    return f"{nome} › {sub['titulo']}" if nome else sub["titulo"]
+    return f"{nome} › {texto_tarefa(sub)}" if nome else texto_tarefa(sub)
 
 
 def decidir(sub, todo):
@@ -68,10 +86,11 @@ def main():
         print("ponte das subtarefas desligada (ESCRITA_TODO=0).")
         return
     import graph_client as gc
-    subs = _rest("GET", "/rest/v1/andamento_tarefas?select=*,casos(id,origem_lista,clientes(nome))"
-                 "&titulo=not.is.null&or=(and(todo_task_id.is.null,lembrar_em.not.is.null,concluida_em.is.null),"
+    subs = _rest("GET", "/rest/v1/andamento_tarefas?select=*,andamentos(texto),casos(id,origem_lista,clientes(nome))"
+                 "&or=(and(todo_task_id.is.null,lembrar_em.not.is.null,concluida_em.is.null),"
                  "and(todo_task_id.not.is.null,concluida_em.is.null),and(todo_task_id.not.is.null,todo_lembrar.not.is.null))"
                  "&limit=500") or []
+    subs = [x for x in subs if entra(x)]
     r = collections.Counter()
     agora = datetime.datetime.now(datetime.timezone.utc).isoformat()
     listas = {l.get("displayName"): l["id"] for l in gc.list_lists()} if subs else {}
