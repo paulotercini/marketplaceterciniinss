@@ -57,7 +57,7 @@ def data_mais_proxima(prazo, tarefas, hoje):
 def historico(gc, listas, hoje):
     """F984 · leva ao histórico da tarefa do caso a anotação que marcou tarefa e acerta o "Concluir em"."""
     import escrever_todo as et
-    novas = _rest("GET", "/rest/v1/andamento_tarefas?titulo=is.null&concluida_em=is.null&todo_lembrar=is.null"
+    novas = _rest("GET", "/rest/v1/andamento_tarefas?titulo=is.null&concluida_em=is.null&or=(todo_lembrar.is.null,todo_task_id.not.is.null)"
                   f"&lembrar_em=gte.{max(hoje, ANOTACAO_DESDE)}&limit=200"
                   "&select=id,caso_id,lembrar_em,todo_task_id,todo_list_id,"
                   "andamentos(id,texto,criado_em,ao_todo,todo_sync,colaboradores!andamentos_autor_id_fkey(inicial)),"
@@ -68,7 +68,7 @@ def historico(gc, listas, hoje):
         try:
             if s.get("todo_task_id") and s.get("todo_list_id"):   # tarefa própria criada pela F983: sai do To Do
                 gc._req("DELETE", f"/me/todo/lists/{s['todo_list_id']}/tasks/{s['todo_task_id']}")
-                _rest("PATCH", f"/rest/v1/andamento_tarefas?id=eq.{s['id']}", {"todo_task_id": None, "todo_list_id": None},
+                _rest("PATCH", f"/rest/v1/andamento_tarefas?id=eq.{s['id']}", {"todo_task_id": None, "todo_list_id": None, "todo_lembrar": None},
                       prefer="return=minimal")
                 r["tarefa_propria_apagada"] += 1
             lid, tid = listas.get(k.get("origem_lista")), k.get("todo_task_id")
