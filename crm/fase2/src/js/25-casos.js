@@ -124,7 +124,7 @@ function reindexarCliente(c){
   // todos os números do caso: o segundo processo, o NB extra e o NUP do CRPS também (teste 11.88, REC-03)
   const nums = k => { try{ return Object.values(numerosDoCaso(k)).flat().join(" "); }catch(e){ return ""; } };
   const texto = dsa([c.nome,c.cpf,c.telefone,telefonesDe(c).map(t=>t.numero).join(" "),ks.map(k=>k.titulo+" "+(k.processo||"")+" "+(k.nb||"")+" "+
-    (k.beneficio||"")+" "+rotuloDoPedido(k)+" "+(k.parceria||"")+" "+((s=>s?`suspenso tema ${s.tema} ${s.trib} ${s.assunto||""}`:"")(suspensaoDe(k)))+" "+((k.protocolos||[]).join(" "))+" "+nums(k)).join(" ")].join(" "));
+    (k.beneficio||"")+" "+rotuloDoPedido(k)+" "+(k.parceria||"")+" "+((s=>s?`suspenso tema ${s.tema} ${s.trib} ${s.assunto||""}`:"")(suspensaoDe(k)))+" "+((Array.isArray(k.protocolos)?k.protocolos:[]).join(" "))+" "+nums(k)).join(" ")].join(" "));
   // guarda também só os dígitos: acha o processo tanto por "0000001-14" quanto por "000000114"
   c._ix = texto + " " + texto.replace(/\D/g, "");
   c._nome_ix = dsa(c.nome);
@@ -1019,7 +1019,7 @@ async function pacoteClaude(casoId, soSel){
   const md = [
     `# ${cliente}${titulo?` — ${titulo}`:""}`, "",
     `- Espécie: ${k.especie||"—"}  `, `- Benefício: ${k.beneficio||"—"}  `,
-    `- Processo(s): ${proc||"—"}  `, `- Protocolo(s) INSS: ${(k.protocolos||[]).join(", ")||"—"}  `,
+    `- Processo(s): ${proc||"—"}  `, `- Protocolo(s) INSS: ${(Array.isArray(k.protocolos)?k.protocolos:[]).join(", ")||"—"}  `,
     `- Gerado pelo CRM em ${new Date().toLocaleString("pt-BR")}`, "",
     "## Como ler este pacote", "",
     "- O texto de cada documento é **cópia literal** da camada de texto do arquivo original (nada foi resumido ou reescrito). Ainda assim, confira no original qualquer ponto decisivo antes de usá-lo em peça.",

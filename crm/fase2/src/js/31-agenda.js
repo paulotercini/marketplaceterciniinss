@@ -347,7 +347,7 @@ function copiarCasoCompleto(casoId){
   const cab=[`CASO: ${tituloCaso(k)} — ${c.nome||""}`,
     k.especie?`Espécie: ${k.especie}`:"", k.nb?`NB: ${k.nb}`:"",
     k.processo?`Processo: ${k.processo}`:"",
-    (k.protocolos||[]).length?`Protocolo(s): ${(k.protocolos||[]).join(", ")}`:"",
+    (Array.isArray(k.protocolos)?k.protocolos:[]).length?`Protocolo(s): ${(Array.isArray(k.protocolos)?k.protocolos:[]).join(", ")}`:"",
     k.der?`DER: ${fmt(k.der)}`:"", `Fase: ${NOME_FASE[k.fase]||k.fase}`,
   ].filter(Boolean).join("\n");
   const corpo=itens.map(x=>`${x.resposta?"      ↳ ":x.marco?"⭐ ":"   "}${fmt((x.q||"").slice(0,10))} [${x.chip.replace(/^\S+\s/,"")}${x.quem?` · ${x.quem}`:""}] ${x.texto}`).join("\n");
