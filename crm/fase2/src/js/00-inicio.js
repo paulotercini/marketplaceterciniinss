@@ -43,6 +43,22 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
     if(g && g.url && g.key){ CONFIG.SUPABASE_URL=g.url; CONFIG.ANON_KEY=g.key; }
   }catch(e){}
 })();
+// F976 · erro de tela vai ao banco (erros_tela), para localizar travamentos que o servidor não vê.
+// shortcut: até 20 por carga da página, sem fila offline; ampliar se o volume exigir.
+let errosEnviados = 0;
+function registrarErroTela(msg, onde){
+  if(faltaConfig() || errosEnviados >= 20) return;
+  errosEnviados++;
+  try{
+    fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
+      headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
+        Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
+      body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
+        tela:location.hash.slice(0,200), navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+  }catch(e){}
+}
+window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
+window.addEventListener("unhandledrejection", e => registrarErroTela(e.reason && e.reason.message || e.reason, e.reason && e.reason.stack));
 function guardarConfig(){
   const url=(document.getElementById("cfg-url").value||"").trim().replace(/\/+$/,"");
   const key=(document.getElementById("cfg-key").value||"").trim();
