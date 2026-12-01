@@ -1409,3 +1409,5 @@ Um cartão de andamentos por subprocesso no Judicial (classe do e-SAJ/PJe: agrav
 
 ## F975 · Subprocessos: cumprimentos e incidentes de pagamento (01.12.2026)
 RX_SUBPROC passa a reconhecer as siglas do PJe (CumSenFaz, CumSen, AI) e RPV/precatório; exclui carta precatória e matéria penal. Varredura: 67 casos ativos com subprocesso, 98 cartões.
+
+- F976 (01.12.2026): erros de tela do CRM (window error e unhandledrejection) gravados em erros_tela, até 20 por carga; leitura pela equipe ativa.
