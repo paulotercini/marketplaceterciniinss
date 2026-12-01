@@ -175,12 +175,41 @@ function dashboardDoCaso(k, ands){
   return `<div class="db-dash">${dbDespacho(k, ands)}</div>`;
 }
 // F467: o Último andamento do portal fica abaixo das anotações do escritório (pedido do Paulo de 09.11.2026)
+// F974 · CARTÕES POR SUBPROCESSO (pedido do Paulo de 01.12.2026; criação automática com Desfazer): o agravo interno,
+// os embargos e o cumprimento do e-SAJ usam o MESMO número do principal, então o cartão separa pela classe que
+// fecha o texto do movimento; no CRPS, um cartão por NUP; no INSS, um por protocolo. Desfazer junta ao principal.
+const RX_SUBPROC = /agravo|embargos|cumprimento|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat/i;
+function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
+function gruposDoCaso(k, ands, fase){
+  const desf = new Set(((k.ronda||{}).subs_desfeitos)||[]);
+  if(fase==="judicial"){
+    const ch = a=>{ const c = classeDoAndPje(a), x = `${soDig(numDoAndPje(a)||"")}|${c}`; return RX_SUBPROC.test(c) && !desf.has(x) ? x : ""; };
+    const subs = [...new Set(andamentosPje(ands).map(ch).filter(Boolean))];
+    return subs.length ? [{chave:"", f:a=>!ch(a)}, ...subs.map(s=>({chave:s, rot:s.split("|")[1], auto:true, f:a=>ch(a)===s}))] : [null];
+  }
+  if(fase==="conselho"){
+    const nups = [...new Map(crpsBlocos(k).filter(b=>soDig(b.nup||"")).map(b=>[soDig(b.nup), b.nup])).values()];
+    return nups.length>1 ? nups.map(n=>({chave:soDig(n), rot:`NUP ${n}`, f:y=>soDig(y.nup||"")===soDig(n)})) : [null];
+  }
+  if(fase==="inss"){
+    const prot = a=>(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||"";
+    const ps = [...new Set((ands||[]).filter(a=>!a.excluir && a.origem==="pat").map(prot).filter(Boolean))];
+    return ps.length>1 ? ps.map((p,i)=>({chave:p, rot:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
+  }
+  return [null];
+}
+function dbAndGrupos(k, ands, fase, par){ return gruposDoCaso(k, ands, fase).map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
+async function dbSubDesfazer(id, chave){
+  const k = (D.casos||[]).find(x=>x.id===id); if(!k) return;
+  const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
+  await patchCaso(id, {ronda}); k.ronda = ronda; repintarFicha();
+}
 function dashboardPe(k, ands){
   const fase = faseEfetiva(k);
-  let and = dbAndamento(k, ands, fase, false);
+  let and = dbAndGrupos(k, ands, fase, false);
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
-  if(!and && fase==="pagamento") and = dbAndamento(k, ands, "judicial", false);
-  const par = trilhaParalela(k) && fase!=="judicial" ? dbAndamento(k, ands, "judicial", true) : "";
+  if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
+  const par = trilhaParalela(k) && fase!=="judicial" ? dbAndGrupos(k, ands, "judicial", true) : "";
   return and || par ? `<div class="db-dash db-pe">${and}${par}</div>` : "";
 }
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,

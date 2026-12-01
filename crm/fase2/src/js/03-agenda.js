@@ -1143,10 +1143,11 @@ function dbListaDias(itens, max, desc){
     return partes.length===1 ? `<li>${dia} ${esc(partes[0])}</li>` : `<li>${dia}<ul>${partes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></li>`; });
   return {html: `<ul class="db-mov db-movs">${lis.join("")}</ul>`, usados};
 }
-function dbAndamento(k, ands, fase, par){
+function dbAndamento(k, ands, fase, par, grp){
   let it = null;
   if(fase==="inss"){
-    const pats = (ands||[]).filter(a=>!a.excluir && a.origem==="pat").sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1);
+    let pats = (ands||[]).filter(a=>!a.excluir && a.origem==="pat").sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1);
+    if(grp) pats = pats.filter(grp.f);
     const a = pats[0]; if(!a) return "";
     const sit = pats.map(x=>String(x.origem_id||"")).find(o=>o.startsWith("situacao:"));
     const prot = protocolosDe(k)[0];
@@ -1164,7 +1165,8 @@ function dbAndamento(k, ands, fase, par){
     // F547 · os três últimos andamentos como estão na tela do e-SISREC (o status cru), do mais novo
     // ao mais antigo, agrupados por dia como no cartão do PJe (pedido do Paulo de 12.11.2026)
     const ts = e => { const d = String(e.data||""); return /^\d{4}-/.test(d) ? d : (CRPS.dataParaISO(d)||""); };
-    const evs = crpsBlocos(k).flatMap(b=>(b.eventos||[]).map(e=>({e, nup:b.nup, t:ts(e)}))).sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+    let evs = crpsBlocos(k).flatMap(b=>(b.eventos||[]).map(e=>({e, nup:b.nup, t:ts(e)}))).sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+    if(grp) evs = evs.filter(grp.f);
     const x = evs[0]; if(!x) return "";
     const lin = y=>({d:isoCrps(y.e.data)||"", partes:[y.e.bruto||y.e.resumo||""]});
     const tres = evs.slice(0,3), doc = tres.flatMap(y=>y.e.arquivos||[]).find(a=>a.storage);
@@ -1174,7 +1176,7 @@ function dbAndamento(k, ands, fase, par){
       abrir: x.nup ? `window.open('${escJs(linkERecursos(x.nup))}','_blank','noopener')` : "", n:evs.length-3, aba:"crps", rot:"andamentos",
       ant:()=>dbListaDias(evs.slice(3).map(lin), 0, true).html, bts:f=>dbBotoes(k, "crps", soDig(x.nup||""), "", f)};
   } else if(fase==="judicial"){
-    let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); const a = pj[0]; if(!a) return "";
+    let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); if(grp) pj = pj.filter(grp.f); const a = pj[0]; if(!a) return "";
     const num = numDoAndPje(a), dig = num ? soDig(num) : "";
     if(dig) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
     const sis = sisCurtoDoMov(a), href = linkPjeDoAndamento(a, k) || linkPjeDoCaso(k);
@@ -1193,11 +1195,13 @@ function dbAndamento(k, ands, fase, par){
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
     : `<span class="db-logo" aria-hidden="true">${it.logo}</span>`;
-  const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${it.aba}`);
+  const cAnt = it.aba + (grp && grp.chave ? `:${grp.chave}` : ""), rotG = grp && grp.rot ? ` · ${esc(grp.rot)}` : "";
+  const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${cAnt}`);
+  const desf = grp && grp.auto ? `<button type="button" class="db-ant" onclick="dbSubDesfazer('${k.id}','${escJs(grp.chave)}')" title="Juntar este cartão ao do processo principal">Desfazer</button>` : "";
   const quando = dbUltimo(it.iso);
   return `<section class="db db-and ${it.cls}" aria-label="Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}">
-    <div class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}</h3><span class="db-when">${quando}</span>${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</div>${lcHtml(k, it.aba)}
-    ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${it.aba}')` : `irSubAba('${it.aba}')`))}
+    <div class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</div>${lcHtml(k, it.aba)}
+    ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${escJs(cAnt)}')` : `irSubAba('${it.aba}')`))}
     ${abre ? `<div class="db-pn" role="region" aria-label="${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores no ${esc(it.onde)}"><h4>${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores</h4>${it.ant()}</div>` : ""}</section>`;
 }
 // F645 · O PAINEL LATERAL DO CLIENTE (protótipo "Painel do Cliente Tercini", pedido do Paulo de 18.11.2026). O clique no

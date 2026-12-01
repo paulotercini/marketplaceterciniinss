@@ -1403,3 +1403,6 @@ Na transição (`PZ_SO_TODO`), o Meu Dia passa a mostrar apenas o que está no T
 
 ## F973 · Antecipar atendimento para a vaga livre da véspera (30.11.2026)
 Nos dias úteis às 14h (`agenda_antecipar_vez`, pg_cron a cada 5 min), o zap_plantao (`anteciparDia`) lê as vagas Livre do próximo dia útil. Cada vaga vai primeiro à lista de espera (F527); sem ninguém que caiba, a IA oferece a vaga apenas ao primeiro cliente agendado no próximo dia de atendimento do mesmo profissional, com a mesma numeração (decisão do Paulo: apenas o primeiro), com resposta até as 18h. Aceitar remarca e libera a vaga antiga (fluxo F527). Nome do evento (telefone de casal), Matão fora, nada em sábado, domingo e feriado. Chave `zap_ia_antecipar` nasce `nao`.
+
+## F974 · Cartões por subprocesso (01.12.2026)
+Um cartão de andamentos por subprocesso no Judicial (classe do e-SAJ/PJe: agravo, embargos, cumprimento etc., mesmo número do principal), por NUP no CRPS e por protocolo no INSS. Criação automática; Desfazer grava casos.ronda.subs_desfeitos e junta ao principal (decisão do Paulo).
