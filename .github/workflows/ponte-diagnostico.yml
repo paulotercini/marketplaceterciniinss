@@ -1,0 +1,24 @@
+# Mostra por que a ponte do WhatsApp cai, sem entrar no servidor: lista do pm2 e as
+# linhas de queda/erro do log. Números são mascarados (repositório público).
+name: Diagnóstico da ponte do WhatsApp
+on: workflow_dispatch
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    env:
+      HOST: ubuntu@137.131.247.51
+    steps:
+      - name: Ler o servidor
+        env:
+          PONTE_SSH_KEY: ${{ secrets.PONTE_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$PONTE_SSH_KEY" > ~/.ssh/ponte && chmod 600 ~/.ssh/ponte
+          ssh-keyscan -T 20 "${HOST#*@}" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/ponte -o BatchMode=yes "$HOST" bash -s <<'REMOTO' | sed -E 's/[0-9]{8,}/<num>/g'
+          uptime; free -m | head -2; df -h ~ | tail -1
+          pm2 list --no-color | grep ponte
+          ls -la ~/ponte/sessao | head -3; ls ~/ponte/sessao | wc -l
+          pgrep -af "node.*ponte" | cut -c1-80
+          pm2 logs ponte-zap --lines 400 --nostream --no-color 2>&1 \
+            | grep -iE "caiu|reinici|erro|error|conectado|subindo|falhou|exit|conflict|replaced|Bad MAC" | tail -40 | cut -c1-200
+          REMOTO
