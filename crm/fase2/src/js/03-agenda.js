@@ -1250,7 +1250,7 @@ async function pcliMontar(){
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
     ${k && datasTodoHtml(k) ? `<section class="pcl-cx pcl-todo"><h3>Microsoft To Do</h3>${datasTodoHtml(k)}</section>` : ""}
     ${!it ? `<section class="pcl-cx"><h3>Prazo</h3><p class="pcl-venc">Sem prazo</p></section>` : ""}
-    ${k ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===atr[0] ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
+    ${k || cli ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===(k ? atr[0] : (cli.campos||{}).atribuido) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
     <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl"><div class="pcl-ult">Carregando…</div></div>
@@ -1328,6 +1328,12 @@ async function pcliAcao(p, b, cli){
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra") return p.classList.toggle("pcl-cal-on"); // F664 · no celular o calendário só abre pelo Outra
   if(a==="dia") return pcliReagendar(p, b.dataset.data);
+  if(a==="para" && !(p._it && p._it.k)){   // F974 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
+    const antes = cli.campos||{}, para = b.dataset.id===antes.atribuido ? null : b.dataset.id;
+    const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
+    cli.campos = {...antes, atribuido:para};
+    try{ await grava(cli.campos); }catch(e){ cli.campos = antes; return aviso("Não gravou: tente de novo"); }
+    pcliMontar(); return avisoDesfazer(para ? `Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}` : "Atribuição retirada", async ()=>{ cli.campos = antes; await grava(antes); pcliMontar(); }, 30000); }
   if(a==="para"){ const k = p._it && p._it.k, de = p._atual, para = b.dataset.id; if(!k || para===de) return;
     const u = await passarComDesfazer(k, para, de).catch(()=>null); if(!u) return aviso("Não gravou: tente de novo");
     repintaExt(k); pcliMontar(); return avisoDesfazer(`Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`, async ()=>{ await u(); repintaExt(k); pcliMontar(); }, 30000); }
