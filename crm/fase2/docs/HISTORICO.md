@@ -1415,3 +1415,5 @@ RX_SUBPROC passa a reconhecer as siglas do PJe (CumSenFaz, CumSen, AI) e RPV/pre
 - F978 (01.12.2026): protocolos do caso que não seja lista (ex.: {}) não trava mais a carga do CRM; um caso com {} corrigido no banco.
 
 - F979 (01.12.2026): navegador sem configuração guardada usa o banco do escritório (endereço e chave anon), sem a tela Configurar.
+
+- F980 (01.12.2026): caso com recurso no CRPS e apenas mandado de segurança fica na fase Conselho, com o quadro do CRPS e o cartão Judicial do MS; o número do MS regravado pelo To Do não muda mais a fase.
