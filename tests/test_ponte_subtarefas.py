@@ -25,10 +25,13 @@ def test_marca_e_titulo():
     assert p.titulo_todo(s) == "Cliente Teste › Protocolar o recurso"
 
 
-def test_tarefa_da_anotacao_usa_texto_e_data_de_corte():
+def test_anotacao_nao_vira_tarefa_propria_e_data_mais_proxima():
     import ponte_subtarefas as p
-    s = {"titulo": None, "lembrar_em": "2026-12-04", "andamentos": {"texto": "⏰ [PRAZO 07.12.2026] Manifestar sobre o laudo"},
-         "casos": {"clientes": {"nome": "Cliente Teste"}}}
-    assert p.titulo_todo(s) == "Cliente Teste › Manifestar sobre o laudo"
-    assert p.entra(s)
-    assert not p.entra({**s, "lembrar_em": "2026-11-20"})
+    import escrever_todo as et
+    assert not p.entra({"titulo": None, "lembrar_em": "2026-12-04"})
+    ts = [{"titulo": None, "lembrar_em": "2026-12-04"}, {"titulo": None, "lembrar_em": "2026-11-20"},
+          {"titulo": "Quadro", "lembrar_em": "2026-12-02"}, {"titulo": None, "lembrar_em": "2026-12-03", "concluida_em": "x"}]
+    assert p.data_mais_proxima("2026-12-07", ts, "2026-12-01") == "2026-12-04"
+    assert p.data_mais_proxima("2026-12-03", ts, "2026-12-01") == "2026-12-03"
+    assert p.data_mais_proxima(None, [], "2026-12-01") is None
+    assert et.com_datas("⏰ [PRAZO 07.12.2026] Manifestar", ts) == "⏰ [PRAZO 07.12.2026] Manifestar · tarefa 20/11 · tarefa 04/12"
