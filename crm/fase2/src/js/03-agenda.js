@@ -1104,18 +1104,28 @@ function dbNumeros(k){
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  const nota = notas.find(a=>!a.responde_a), resp = nota && notas.find(a=>a.responde_a===nota.id);
-  const au = nota && D.colPorId.get(nota.autor_id), aberto = !!_dbAnt.get(k.id);
-  const corpo = nota
-    ? `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
+  // F986 · até as 3 últimas anotações (pedido do Paulo de 01.12.2026), menos quando são longas: para em ~900 letras
+  const topo = notas.filter(a=>!a.responde_a), vis = [];
+  for(let i=0, soma=0; i<topo.length && vis.length<3; i++){
+    const n = String(topo[i].texto||"").length;
+    if(vis.length && soma + n > 900) break;
+    vis.push(topo[i]); soma += n;
+  }
+  const nota = vis[0], aberto = !!_dbAnt.get(k.id);
+  const umaNota = (x, i) => {
+    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id);
+    return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
-        <p class="db-txt">${dbDataHora(nota.criado_em)}${esc(String(nota.texto||"").slice(0,1000))}</p>
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`
+        <p class="db-txt">${dbDataHora(x.criado_em)}${esc(String(x.texto||"").slice(0, i ? 600 : 1000))}</p>
+        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`;
+  };
+  const corpo = nota
+    ? vis.map(umaNota).join("")
     : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
   // Prorrogar só com data a mover, o retorno ou a volta à fila (F473, pedido do Paulo de 09.11.2026); sem ela, só o Anotar
   const prorroga = !!k.prazo && reagendavel(itemDoCaso(k));
   // F546 · "Ver anotações anteriores" no canto direito da linha do Anotar (pedido do Paulo de 12.11.2026)
-  const ant = dbAnteriores(k, Math.max(0, notas.filter(a=>!a.responde_a).length-1), "anotações", aberto, `dbVerAnt('${k.id}')`);
+  const ant = dbAnteriores(k, Math.max(0, topo.length-vis.length), "anotações", aberto, `dbVerAnt('${k.id}')`);
   const acoes = podeGravarCaso() ? `<div class="ae-acoes db-acoes">
       <button type="button" class="btn-mini pri" data-ae="anotar">Anotar</button>
       ${nota ? `<button type="button" class="btn-mini" data-ae="responder" data-and="${nota.id}" title="Responder a esta anotação ou seguir a tarefa dela">Responder</button>` : ""}
