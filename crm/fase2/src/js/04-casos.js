@@ -820,7 +820,7 @@ async function conferirPje(coletaId){
         // a data do movimento, o que era mais velho nascia invisível. A data
         // verdadeira do movimento vai no texto.
         plano.andamentos.push({ caso_id:k.id, numero:p.numero, origem_id:oid,
-          texto:`${prefixoPje(dados)}${dados.grau?` (${dados.grau})`:""}: ${m.texto} — em ${fmt(m.data)} ${m.hora} — ${p.classe||"processo"} ${p.numero}` });
+          texto:`${prefixoPje(dados)}${dados.grau?` (${dados.grau})`:""}: ${m.texto}${docsNoTexto(m.docs)} — em ${fmt(m.data)} ${m.hora} — ${p.classe||"processo"} ${p.numero}` });
         plano.resumo.movimentos++; novos++;
       }
       if(!novos) plano.resumo.sem_mudanca++;

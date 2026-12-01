@@ -385,6 +385,20 @@ const LISTAS_MOVER=[
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
   ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
+// F982 · o número da lista segue a regra do To Do: caso aberto com tarefa no To Do, naquela lista. O que existe apenas no CRM
+// (cliente em atendimento, pré-caso, caso sem tarefa no To Do, caso de outra lista) aparece no título do contador
+const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro").map(([l,f])=>[f,l]));
+const casosNaListaDoTodo = lista => ativos().filter(k=>k.todo_task_id && listaDe(k)===lista);
+function contagemDaLista(f){
+  const ks = casosDaFase(f), at = f==="escritorio" ? clientesEmAtendimento().length : 0, lista = LISTA_DA_FASE[f];
+  if(!lista) return {n: ks.length + at, tit: ""};
+  const n = casosNaListaDoTodo(lista).length;
+  const pre = ks.filter(ehPreCaso).length, sem = ks.filter(k=>!ehPreCaso(k) && !k.todo_task_id).length,
+        outra = ks.filter(k=>k.todo_task_id && listaDe(k)!==lista).length;
+  const so = [at && `${at} cliente(s) em atendimento`, pre && `${pre} pré-caso(s)`, sem && `${sem} caso(s) sem tarefa no To Do`,
+    outra && `${outra} caso(s) desta fase em outra lista do To Do`].filter(Boolean);
+  return {n, tit: `${n} no To Do${so.length ? `. A tela mostra também, apenas do CRM: ${so.join(", ")}` : ""}`};
+}
 function fecharMenuMover(){ const m=document.getElementById("menu-mover"); if(m) m.remove(); }
 function menuMover(ev, cliId, linha){
   ev.preventDefault(); fecharMenuMover();
@@ -972,11 +986,11 @@ async function aplicarDecisaoNaEtapa(k, p){
     if(a){ andId = a.id; if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(a); } }catch(e){}
   return {k, antes, andId};
 }
-function avisarDecisoesNaEtapa(feitos){
+function avisarDecisoesNaEtapa(feitos, tit = "Etapa atualizada pela decisão"){
   if(!feitos.length) return;
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
   const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
-  avisoDesfazer(`Etapa atualizada pela decisão: ${quem}`, async () => {
+  avisoDesfazer(`${tit}: ${quem}`, async () => {
     for(const f of feitos){
       Object.assign(f.k, f.antes); await patchCaso(f.k.id, f.antes).catch(()=>{});
       if(f.andId){ await api(`/rest/v1/andamentos?id=eq.${f.andId}`,{method:"DELETE"}).catch(()=>{});
@@ -1218,16 +1232,16 @@ function montarSidebar(){
       din.filter(([id])=>["particulares","rotinas"].includes(id) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
         `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">🔒 só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
       + fasesColab.map(f=>{ const rot=(FASES.find(x=>x[0]===f)||[f, f==="marcos" ? "☕ Marcos" : "🙏 Aposentadorias futuras"])[1];
-          const n = f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
-          return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
+          const cl = f==="aposentadoria_futura" ? {n:cardsApos().length, tit:""} : contagemDaLista(f), n = cl.n;
+          return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${cl.tit?` title="${esc(cl.tit)}"`:""}>${n}</span>`:""}</div>`
             + (f==="aposentadoria_futura" ? itemContrib(rotu) : ""); }).join("");
     document.getElementById("grupo-visoes").innerHTML = "";
     document.getElementById("grupo-visoes").parentElement.style.display = "none";
   } else {
   document.getElementById("grupo-visoes").parentElement.style.display = "";
   document.getElementById("grupo-fases").innerHTML = ordemDasFases().map(([f,rot])=>{   // F867 · Tarefas com Prazo volta ao menu (Paulo, 29.11.2026); segue também no Planejado
-    const n = casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
-    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
+    const {n, tit} = contagemDaLista(f);
+    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${tit?` title="${esc(tit)}"`:""}>${n}</span>`:""}</div>`
       + (f==="aposentadoria_futura" ? itemContrib(rotu) : "");
   }).join("")
   // F68 · os casos de acompanhamento MANUAL têm a lista própria de checagem
@@ -1284,7 +1298,7 @@ function montarSidebar(){
       + item("minhas","👤 Atribuídas a mim",dd.minhas[2]);
     const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
-    const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);   // F218
+    const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982
     document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>visiveis.includes(f))
       .map(([f,rot])=>item("fase:"+f, rotV[f]||rot, nFase(f)) + (f==="aposentadoria_futura" ? itemContrib(rotu) : "")).join("");   // F602
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista

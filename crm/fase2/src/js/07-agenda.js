@@ -285,7 +285,7 @@ let filtroPlan="todas", filtroPlanColab=null;   // Planejado abre mostrando tudo
 // o número da barra lateral tem de ser o mesmo que a tela conta, senão o menu
 // promete uma agenda e a tela entrega outra
 function quantosNoPlanejado(){
-  if(temaV10()) return itensAgenda(null).length;
+  if(temaV10()) return itensAgenda(null).filter(i=>!PZ_SO_TODO || vencidaDoTodo(i)).length;   // F982 · a mesma regra da tela (F872)
   return ativos().filter(k=>k.prazo || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em)
                               || prorrogarEm(k)).length
     + D.tarefas.filter(t=>!t.concluida && t.prazo).length

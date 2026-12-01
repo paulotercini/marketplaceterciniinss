@@ -158,6 +158,23 @@ function termosBusca(txt){
   const fortes = termos.filter(t=>!LIGACOES.has(t));
   return (fortes.length ? fortes : termos);
 }
+// F982 · o termo casa com a palavra do nome com até 1 letra de diferença (2 a partir de 8 letras), inteira ou no começo dela
+function termoPerto(t, w){
+  if(w.includes(t)) return true;
+  if(t.length < 4 || /\d/.test(t)) return false;
+  const k = t.length >= 8 ? 2 : 1;
+  return distLetras(t, w) <= k || distLetras(t, w.slice(0, t.length)) <= k;
+}
+function distLetras(a, b){   // Levenshtein com troca de letras vizinhas
+  if(Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length:a.length+1}, (_, i)=>[i, ...Array(b.length).fill(0)]);
+  for(let j=1; j<=b.length; j++) d[0][j] = j;
+  for(let i=1; i<=a.length; i++) for(let j=1; j<=b.length; j++){
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
 function pesquisar(txt){
   const termos = termosBusca(txt);
   if(!termos.length) return [];
@@ -165,6 +182,11 @@ function pesquisar(txt){
   let achados = D.clientes.filter(c=>{ if(fichaJuntada(c)) return false; if(c._ix==null) reindexarCliente(c); return termos.every(t=>c._ix.includes(t)); });
   // F447 · o telefone copiado do WhatsApp (+55) ou sem o nono dígito: vale pelos 8 últimos dígitos
   if(!achados.length && termos.length===1 && /^\d{8,13}$/.test(termos[0])) achados = clientesDoTelefone(termos[0]).filter(c=>!fichaJuntada(c));
+  // F982 · uma letra trocada, faltando ou sobrando no nome ainda acha o cliente, apenas quando a busca exata não traz ninguém
+  if(!achados.length && termos.some(t=>/[a-z]/.test(t))){
+    const perto = c => { const ws = (c._nome_ix||"").split(/[^a-z0-9]+/); return termos.every(t=>ws.some(w=>termoPerto(t, w))); };
+    achados = D.clientes.filter(c=>!fichaJuntada(c) && perto(c));   // a busca exata acima já indexou todos
+  }
   // quem casa pelo NOME aparece primeiro; depois, nome mais curto (mais exato)
   const noNome = c => termos.every(t=>(c._nome_ix||"").includes(t));
   return achados.sort((a,b)=>{
@@ -649,7 +671,7 @@ async function iniciar(){
       if(visao==="whatsapp" && navigator.onLine && typeof recarregarZap==="function") recarregarZap(true).catch(()=>{}); });
     vigiarLembretes(); setInterval(vigiarLembretes, 30000);
     setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500);
-    if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}), 5000); }   // F980   // F537: a gravação interrompida volta com Continuar
+    if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
@@ -1105,7 +1127,7 @@ function renderAuditoria(){
     return `<div class="caso aud-lista">
       <button class="aud-cab" onclick="abrirListaAuditoria('${escJs(nome)}')" aria-expanded="${aberta}">
         <b>${esc(nome)}</b>
-        <span class="meio-sub">${x.abertas||0} aberta(s) no To Do, ${x.com_data||0} com data</span>
+        <span class="meio-sub">${x.abertas||0} aberta(s) no To Do, ${x.com_data||0} com data · ${casosNaListaDoTodo(nome).length} no CRM agora</span>
         <span class="aud-n${x.divergencias?"":" ok"}">${x.divergencias ? x.divergencias+" diferença(s)" : "igual"}</span>
       </button>
       ${tipos?`<div class="aud-tipos">${tipos}</div>`:""}

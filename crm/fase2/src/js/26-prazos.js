@@ -711,6 +711,12 @@ async function adotarDcbDosAutos(cliId){
 // em adotarDcbDosAutos.
 const CAMPOS_QUADRO = ["nb","especie","der","dib","dcb"];
 const espDoCnis = e => /^\d{1,2}$/.test(String(e||"")) ? "B"+String(e).padStart(2,"0") : "";
+// F982 · a espécie que as novidades oficiais do caso (PAT, PJe, e-Recursos) escrevem, quando todas dizem a mesma
+function especieDasNovidades(k){
+  const esps = new Set((D._andsFicha||[]).filter(a=>a.caso_id===k.id && /^(pat|pje|crps)$/.test(a.origem||""))
+    .flatMap(a=>[...String(a.texto||"").matchAll(/\besp[ée]cie\s*:?\s*(\d{2})\b|\bB(\d{2})\b/gi)].map(m=>"B"+(m[1]||m[2]))));
+  return esps.size===1 ? [...esps][0] : "";
+}
 function candidatosDoQuadro(k, ks, f){
   const c = {}, por = (campo, v, fonte) => { if(v && !c[campo]) c[campo] = {v, fonte}; };
   // o NB: cada número do caso que aponta, com folga, o mesmo NB, e NB que não é de outro caso aberto
@@ -720,7 +726,9 @@ function candidatosDoQuadro(k, ks, f){
   if(achados.size===1){ const nb = [...achados][0]; if(!outros.has(soDig(nb))) por("nb", soDig(nb), "documentos do processo"); }
   const nbs = new Set([...nbsDoCaso(k), k.nb || (c.nb||{}).v].filter(Boolean).map(soDig));
   const j = datasDosJulgados(k);   // F321b · depois da carta e do CNIS, que falam do benefício implantado
-  if(!nbs.size){ for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte); return c; }
+  if(!nbs.size){ for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte);
+    const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
+    return c; }
   const meu = nb => nbs.has(soDig(nb));
   const carta = (f.cartas||[]).find(x=>meu(x.nb));
   if(carta){ por("der", isoBr(carta.der), "carta de concessão"); por("dib", isoBr(carta.dib), "carta de concessão"); }
@@ -728,6 +736,7 @@ function candidatosDoQuadro(k, ks, f){
   if(b){ por("especie", espDoCnis(b.especie), "CNIS"); por("dib", b.de, "CNIS");
     if(!b.ativo && /^(31|91)$/.test(b.especie)) por("dcb", b.ate, "CNIS"); }
   for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte);
+  const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
   // a DCB do laudo e da comunicação do dossiê fica no clique do Mapa e da Análise de Direito, que grava o andamento da origem
   return c;
 }

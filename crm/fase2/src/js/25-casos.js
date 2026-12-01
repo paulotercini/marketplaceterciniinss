@@ -66,6 +66,26 @@ const CAMPOS_CLI = {
   dn:       {rot:"Nascimento",    tipo:"date"},
   endereco: {rot:"Endereço",      tipo:"text"},
 };
+// F982 · o nascimento do CNIS (dossiê) diferente do cadastro aparece no campo, com Usar. Compara em ISO: há fichas em DDMMAAAA e em AAAA-MM-DD
+function dnDoCnis(c){
+  const cad = ((c.dossie||{}).meuinss||{}).cadastro || {};
+  let v = dnIso(cad.dn);
+  if(!v){ try{ v = dnIso(cadastroDoDossie(docsDoDossie(c.id).map(a=>({fonte:String(a.nome||"").split(" · ")[0], texto:a.texto||""}))).nascimento); }catch(e){ v = null; } }
+  return v || "";
+}
+function avisoDnCnis(c){
+  const v = dnDoCnis(c), dn = dnIso(c.dn);
+  if(!v || !dn || v===dn) return "";
+  return `<div class="num-fora" role="note" onclick="event.stopPropagation()"><span>CNIS: ${v.slice(8,10)}.${v.slice(5,7)}.${v.slice(0,4)}</span>
+    <button type="button" class="btn-mini" onclick="usarDnCnis('${c.id}')">Usar</button></div>`;
+}
+async function usarDnCnis(cliId){
+  const c = D.cliPorId.get(cliId), v = c && dnDoCnis(c); if(!v) return;
+  const dn = v.slice(8,10)+v.slice(5,7)+v.slice(0,4);   // o cadastro guarda DDMMAAAA
+  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({dn})}); }
+  catch(e){ return aviso("Não foi possível guardar; tente de novo"); }
+  c.dn = dn; repintarFicha(); aviso("Nascimento igual ao do CNIS", false);
+}
 function editarCampo(campo, cliId){
   if(semCadastro()) return;   // F425 · o clique no campo também abria o editor nos níveis 0 e 1
   const c=D.cliPorId.get(cliId), cx=document.getElementById("campo-"+campo);
@@ -382,7 +402,21 @@ function documentosDoCaso(k){
       docs.push({ nome:f.nome||"acórdão", caminho:f.storage, tipo:"application/pdf", tamanho:f.bytes||null,
                   texto:null, origem:"crps", data:isoCrps(e.data)||e.data||null });
   marcarIniciais(docs);
-  return docs.sort((a,b)=>ordemPeca(b, a));
+  return pecasSemDuplicata(docs).sort((a,b)=>ordemPeca(b, a));
+}
+// F982 · o mesmo arquivo guardado duas vezes aparece uma vez, com o nome legível: mesmo texto lido (qualquer origem), ou,
+// no e-Recursos, o mesmo nome e a mesma data (o caminho leva o nome, e o nome com acento quebrado virava outro arquivo)
+function pecasSemDuplicata(docs){
+  const vistos = new Set(), quebrado = s => /Ã[\u0080-¿]|Â[ -¿]/.test(s||"");
+  const ordem = [...docs].sort((a,b)=>quebrado(a.nome)-quebrado(b.nome));   // fica a cópia com o nome legível
+  const fica = new Set();
+  for(const d of ordem){
+    const chs = [d.texto && d.texto.length>200 ? "t:"+hashDjb(d.texto) : "",
+      d.origem==="crps" ? `n:${dsa(consertarAcentos(String(d.nome||"")))}|${String(d.data||"").slice(0,10)}` : ""].filter(Boolean);
+    if(chs.some(c=>vistos.has(c))) continue;
+    chs.forEach(c=>vistos.add(c)); fica.add(d);
+  }
+  return docs.filter(d=>fica.has(d)).map(d=>quebrado(d.nome) ? {...d, nome:consertarAcentos(d.nome)} : d);
 }
 // F386 · a ordem da juntada no mesmo dia vem do número do documento no
 // tribunal (fim do caminho), e não do nome: "Documentos Diversos" vinha antes

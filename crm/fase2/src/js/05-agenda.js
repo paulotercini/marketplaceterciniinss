@@ -19,7 +19,7 @@ let planoPjeProcAtual = null;
 function docsDoMovimento(lista, k, origem, docs, oid, momento){
   for(const d of (docs||[])) if(d && d.caminho)
     lista.push({caso_id:k.id, cliente_id:k.cliente_id||null, origem, caminho:d.caminho,
-                nome:d.nome||"documento", andamento_oid:oid, momento:momento||null});
+                nome:consertarAcentos(String(d.nome||"documento")), andamento_oid:oid, momento:momento||null});
 }
 // o texto do documento guardado: PDF pelo pdf.js (linhas na ordem da folha),
 // HTML pelo próprio navegador. PDF digitalizado devolve null — sem OCR.
@@ -161,7 +161,7 @@ async function gravarDocsDaColeta(docs){
       const an = ands.get(ch);
       ja.set(d.caminho, {caso_id:d.caso_id});   // o mesmo arquivo em dois movimentos entra uma vez
       novos.push({caso_id:d.caso_id, cliente_id:d.cliente_id, autor_id:eu.id,
-        nome:d.nome, caminho:d.caminho, tipo:null, tamanho:null,
+        nome:consertarAcentos(String(d.nome||"documento")), caminho:d.caminho, tipo:null, tamanho:null,   // F982
         origem:d.origem, andamento_id:an?an.id:null, texto:null,
         // sem andamento (movimento antigo que nunca virou andamento), a data
         // do documento é a do movimento, lida do momento (processo:dataThora)
