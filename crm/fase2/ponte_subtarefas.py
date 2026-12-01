@@ -35,17 +35,12 @@ def texto_tarefa(sub):
     return t[:120]
 
 
-<<<<<<< HEAD
 # F984 · tarefa de anotação (titulo nulo) com data desde 01/12/2026 vai ao HISTÓRICO da tarefa do caso (linha no
 # topo do corpo) e o "Concluir em" da tarefa do caso passa à data aberta mais próxima; não vira tarefa própria
-=======
-# tarefa de anotação (titulo nulo) vai ao To Do a partir desta data; as antigas seguem só no Meu Dia
->>>>>>> d710b2c3ccc3ab8c0b7ef61f7e9d9cb43f8fa80a
 ANOTACAO_DESDE = "2026-12-01"
 
 
 def entra(sub):
-<<<<<<< HEAD
     """Tarefa própria no To Do: apenas a do quadro (com título)."""
     return bool(sub.get("titulo"))
 
@@ -105,9 +100,6 @@ def historico(gc, listas, hoje):
             r["falhou_historico"] += 1
             print("falha no histórico:", type(e).__name__)
     return r
-=======
-    return bool(sub.get("titulo") or sub.get("todo_task_id") or (sub.get("lembrar_em") or "") >= ANOTACAO_DESDE)
->>>>>>> d710b2c3ccc3ab8c0b7ef61f7e9d9cb43f8fa80a
 
 
 def titulo_todo(sub):
