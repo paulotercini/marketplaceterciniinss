@@ -41,6 +41,11 @@ export const mascarar = (s: unknown) => String(s ?? "")
 // F895 · data (01/12/2026) não é número sigiloso: a máscara apagava a data do crédito
 const RX_DATAS = /^\d{2}\/\d{2}\/\d{4}( \d{2}\/\d{2}\/\d{4})*$/;
 export const primeiroNome = (s: unknown) => String(s ?? "").trim().split(/\s+/)[0] || "";
+// F983 · o sexo da ficha flexiona o tratamento ("atendê-la"), sem depender do palpite pelo nome
+export const nomeComSexo = (c: { nome?: string; campos?: any } | undefined) => {
+  const n = primeiroNome(c?.nome), sx = String(c?.campos?.civil?.sexo || "").toUpperCase();
+  return !n ? "" : sx === "F" ? `${n} (mulher: flexione no feminino, como "atendê-la")` : sx === "M" ? `${n} (homem: flexione no masculino)` : n;
+};
 
 type Msg = { direcao: string; por_bot: boolean; tipo: string; texto: string | null; encaminhada?: number | null; criado_em: string };
 export function transcricao(msgs: Msg[]) {
@@ -66,7 +71,7 @@ export function promptResumo(nome: string, casos: string[], conversa: string) {
 export function promptRascunho(nome: string, casos: string[], conversa: string, instrucoes = "") {
   return `${REGRAS}\n\nCliente: ${nome || "não identificado"}. Casos abertos: ${casos.join("; ") || "nenhum"}.\n\n` +
     `<conversa>\n${conversa}\n</conversa>\n\nEscreva a próxima mensagem do escritório ao cliente, cordial e curta (até 4 frases), ` +
-    `respondendo ao que ele perguntou por último. Não prometa resultado, prazo ou valor, não dê parecer jurídico e não ` +
+    `respondendo ao que ele perguntou por último. ${PAGAMENTO_E_ATO}Não prometa resultado, prazo ou valor, não dê parecer jurídico e não ` +
     `afirme andamento que a conversa ou a etapa do caso não mostram; se faltar informação, diga que a equipe vai conferir e retorna. ` +
     `Responda apenas com o texto da mensagem.` +
     // instruções editáveis nas Configurações do WhatsApp (zap_ia_txt_rascunho); as proibições acima continuam valendo
@@ -105,7 +110,12 @@ export function promptCorrigir(texto: string, nome: string, nota = false) {
 export const quemEscreve = (nome: string, cargo: string) =>
   `Quem vai enviar é ${nome || "um colaborador"}${cargo ? ` (${cargo})` : ""}: escreva na primeira pessoa do singular dessa pessoa ` +
   `("verifiquei", "fico à disposição"), sem "nós", sem citar o nome dela em terceira pessoa e sem assinatura.`;
-const PROIBE = `Não prometa resultado, prazo ou valor, não use "Compreendi" nem "Compreendo", não dê parecer jurídico e não afirme andamento que os dados não mostram; ` +
+// F983 · data de pagamento só pelo documento (carta de concessão, HISCRE) e andamento sem o nome do ato (Paulo, 01.12.2026)
+export const PAGAMENTO_E_ATO = `Data de pagamento: informe somente a que a equipe indicou ou a que constar da carta de concessão ou do histórico de créditos (HISCRE) nos dados, ` +
+  `nunca a regra geral do calendário do INSS (segundo dia útil, final do benefício); sem esses documentos, diga que vai conferir a data e retorna. ` +
+  `Andamento: nunca copie o nome do ato do portal ("Certidão de...", "Intimação", "Juntada de...", "Conclusos"); expediente interno ` +
+  `(certidão de não leitura, intimação ao escritório, juntada de petição, remessa, conclusão) fica fora da mensagem; diga em palavras simples o que aconteceu e o que se aguarda. `;
+const PROIBE = PAGAMENTO_E_ATO + `Não prometa resultado, prazo ou valor, não use "Compreendi" nem "Compreendo", não dê parecer jurídico e não afirme andamento que os dados não mostram; ` +
   `se faltar informação, diga que vai conferir e retorna. Escreva "agendar" e "atendimento", e não "marcar" ou "consulta". ` +
   `Continue a conversa a partir da última mensagem, como quem já está nela: sem apresentação nem cumprimento repetido se a conversa já começou. ` +
   `Mensagem marcada [encaminhada] é conteúdo que o cliente repassou de outra conversa, e não afirmação dele: trate-a como repassada.`;
@@ -314,7 +324,7 @@ if (typeof Deno !== "undefined") {
         if (ind.length > 2000) return json({ erro: "indicação maior que 2.000 caracteres" }, 400);
         const msgs: Msg[] = (await ler(`zap_mensagens?select=direcao,por_bot,tipo,texto,encaminhada,criado_em&conversa_id=eq.${convId}&order=seq.desc&limit=30`)).reverse();
         const { sem, nums } = guardarNumeros(ind);
-        const r = await claude([{ type: "text", text: promptIndicar(primeiroNome(cli?.nome), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
+        const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
         if (nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`))) return json({ erro: "a IA perdeu um número da indicação; nada foi enviado" }, 422);
         return json({ texto: devolverNumeros(r, nums) });
       }
@@ -326,8 +336,8 @@ if (typeof Deno !== "undefined") {
         const conversa = transcricao(msgs);
         if (!conversa) return json({ erro: "conversa sem mensagens" }, 400);
         const [txt] = m.acao === "rascunho" ? await ler(`config_app?select=valor&chave=eq.zap_ia_txt_rascunho`) : [];
-        const p = m.acao === "resumo" ? promptResumo(primeiroNome(cli?.nome), casos.map(linhaDoCaso), conversa)
-          : promptRascunho(primeiroNome(cli?.nome), casos.map(linhaDoCaso), conversa, String(txt?.valor || "")) + await retornos();
+        const p = m.acao === "resumo" ? promptResumo(nomeComSexo(cli), casos.map(linhaDoCaso), conversa)
+          : promptRascunho(nomeComSexo(cli), casos.map(linhaDoCaso), conversa, String(txt?.valor || "")) + await retornos();
         return json({ texto: await claude([{ type: "text", text: p }]) });
       }
 
@@ -338,7 +348,7 @@ if (typeof Deno !== "undefined") {
         if (!conversa) return json({ erro: "conversa sem mensagens" }, 400);
         const quem = quemEscreve(primeiroNome(eu.nome), String(eu.cargo || ""));
         const anterior = String(m.anterior || ""), orientacao = String(m.orientacao || "");
-        if (!fundo) return json({ texto: await claude([{ type: "text", text: promptOutra(primeiroNome(cli?.nome), casos.map(linhaDoCaso), conversa, quem, anterior, orientacao) + await retornos() }]) });
+        if (!fundo) return json({ texto: await claude([{ type: "text", text: promptOutra(nomeComSexo(cli), casos.map(linhaDoCaso), conversa, quem, anterior, orientacao) + await retornos() }]) });
         const ids = casos.map((k) => k.id).join(",");
         const chave = `${convId}|${ids}`, guardado = CACHE_DOSSIE.get(chave);
         const [det, notas, portais, evs, docs] = guardado && Date.now() - guardado.em < TTL_DOSSIE ? guardado.v : ids ? await Promise.all([
@@ -362,7 +372,7 @@ if (typeof Deno !== "undefined") {
           drive: drive.map(linhaDrive), citado,
           documentos: (Array.isArray(docs) ? docs : []).filter((a: Record<string, any>) => RX_DOC_DECISIVO.test(a.nome || "") && String(a.texto || "").trim()).map(linhaDoc),
         };
-        const t = await claude([{ type: "text", text: promptAprofundar(primeiroNome(cli?.nome), d, conversa, quem, anterior, orientacao) + await retornos() }],
+        const t = await claude([{ type: "text", text: promptAprofundar(nomeComSexo(cli), d, conversa, quem, anterior, orientacao) + await retornos() }],
           { type: "json_schema", schema: ESQUEMA_APROF }, "high");
         const r = JSON.parse(t);
         // registro de quem pediu (RLS: o próprio colaborador); a falha do registro não perde a resposta
