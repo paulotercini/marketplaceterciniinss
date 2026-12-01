@@ -4458,18 +4458,18 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 @media (prefers-reduced-motion:reduce){.det-imp.det-grav.gravando,.escrever .esc-grav.gravando{animation:none}}
 /* F985 · cartão Prazos e tarefas (artefato aprovado em 01.12.2026) */
 .tq{border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);overflow:hidden;margin:8px 0}
-.tq-cab{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--p-vermelho-21);color:var(--p-branco);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tq-cab{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--p-vermelho-21);color:var(--p-branco);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
 .tq-n{margin-left:auto;background:color-mix(in srgb,var(--p-branco) 22%,transparent);border-radius:4px;padding:0 6px;font-variant-numeric:tabular-nums}
 .tq-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--borda)}
 .tq-cab+.tq-it{border-top:0}
-.tq-selo{font-size:11px;font-weight:600;border-radius:4px;padding:2px 6px;text-align:center;white-space:nowrap;border:1px solid var(--borda);color:var(--cinza)}
+.tq-selo{font-size:11px;font-weight:500;border-radius:4px;padding:2px 6px;text-align:center;white-space:nowrap;border:1px solid var(--borda);color:var(--cinza)}
 .tq-selo.fatal{background:var(--p-vermelho-21);border-color:var(--p-vermelho-21);color:var(--p-branco)}
 .tq-txt{min-width:0}
-.tq-data{font-weight:600;font-variant-numeric:tabular-nums}
+.tq-data{font-weight:500;font-variant-numeric:tabular-nums}
 .tq-conta{font-weight:500;color:var(--cinza);margin-left:6px}
-.tq-conta.urg{color:var(--p-vermelho-21)}.tq-conta.venc{color:var(--p-vermelho-21);font-weight:700}
+.tq-conta.urg{color:var(--p-vermelho-21)}.tq-conta.venc{color:var(--p-vermelho-21);font-weight:500}
 .tq-desc{color:var(--cinza);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tq-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--cor-eq);color:var(--p-branco);font-size:12px;font-weight:700}
+.tq-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--cor-eq);color:var(--p-branco);font-size:12px;font-weight:500}
 .tq-orig{grid-column:1/-1;background:var(--fundo);border:1px solid var(--borda);border-radius:6px;padding:10px 12px;font-size:13px}
 .tq-meta{display:flex;gap:8px;align-items:center;color:var(--cinza);font-size:12px;margin-bottom:4px}
 .tq-orig-txt{white-space:pre-wrap;overflow-wrap:anywhere}
