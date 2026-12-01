@@ -7539,6 +7539,8 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .app.celular .aq-ev-por{display:none}
 </style>
 </head>
+/* F984 · Meu Dia: prazos fatais a confirmar */
+.pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
 <body>
 
 <div class="login" id="tela-login">
@@ -7549,7 +7551,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.76</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.77</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -16280,6 +16282,39 @@ function estrelaDaLinha(k, t, cli){
   return `<button class="acao-card" title="Importante: nada a marcar nesta linha" aria-disabled="true" disabled>${svg}</button>`;
 }
 let limAg = {};
+// F984 · BAIXA DO PRAZO FATAL PELA DATA DO TO DO (Paulo, 01.12.2026). O "Concluir em" que passou do prazo fatal
+// conclui o prazo apenas com juntada de petição no PJe (aviso com Desfazer); sem ela, o prazo fica e a pergunta
+// "Cumprido?" aparece aqui. O gatilho caso_cumprimento_pelo_todo grava casos.ronda.cumprido.
+function secaoCumprido(){
+  const ks = ativos().filter(k=>(k.ronda||{}).cumprido);
+  if(!ks.length) return "";
+  return `<section class="pl-grupo" data-tom="venc"><h3 class="secao">Prazos fatais a confirmar <span class="pl-n">${ks.length}</span></h3>`
+    + ks.map(k=>{ const c = k.ronda.cumprido, cli = D.cliPorId.get(k.cliente_id) || {};
+      const nome = `<a href="#" onclick="event.preventDefault();abrirFicha('${k.cliente_id}')">${esc(cli.nome||"Cliente")}</a>`;
+      return c.por==="pje"
+        ? `<div class="pc-cumpr">${nome}: prazo fatal de ${fmtBarra(c.prazo)} dado por cumprido pela juntada no PJe (${esc(c.juntada||"")}).
+            <button class="btn-mini" onclick="cumprido('${k.id}','ok')">Ciente</button>
+            <button class="btn-mini" onclick="cumprido('${k.id}','desfazer')">Desfazer</button></div>`
+        : `<div class="pc-cumpr">${nome}: o To Do passou para ${fmtBarra(c.todo)}, depois do prazo fatal de ${fmtBarra(c.prazo)}. Cumprido?
+            <button class="btn-mini forte" onclick="cumprido('${k.id}','sim')">Sim</button>
+            <button class="btn-mini" onclick="cumprido('${k.id}','nao')">Não</button></div>`;
+    }).join("") + `</section>`;
+}
+async function cumprido(casoId, resp){
+  const k = D.casoPorId.get(casoId); if(!k || !(k.ronda||{}).cumprido) return;
+  const c = k.ronda.cumprido, ronda = {...k.ronda}; delete ronda.cumprido;
+  const campos = {ronda};
+  if(resp==="sim") campos.prazo = c.todo;
+  if(resp==="desfazer") campos.prazo = c.prazo;
+  try{ await patchCaso(casoId, campos); }catch(e){ return aviso("Não gravou: "+String(e.message||e).slice(0,90)); }
+  Object.assign(k, campos);
+  if(resp==="sim" || resp==="desfazer") api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto: resp==="sim"
+      ? `Prazo fatal de ${fmtBarra(c.prazo)} cumprido (confirmado no Meu Dia).`
+      : `Baixa automática do prazo fatal de ${fmtBarra(c.prazo)} desfeita: o prazo segue aberto.`})}).catch(()=>{});
+  aviso(resp==="nao" ? `Prazo fatal de ${fmtBarra(c.prazo)} mantido` : "Registrado");
+  render();
+}
 function renderAgendaV10(qual){
   const planej = qual==="planejado"; _agIt.clear();
   tituloLista(planej ? "Planejado" : "Meu Dia");
@@ -16372,7 +16407,7 @@ function renderAgendaV10(qual){
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
       + mencs.slice(0,8).map(linhaMencaoDia).join("")
       + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
-  + (meuDia ? secaoSugeridas() : "")
+  + (meuDia ? secaoCumprido() + secaoSugeridas() : "")
   + secoes.slice(2).map(secao).join("")
   + (adic.length ? `<section class="pl-grupo"><h3 class="secao">Adicionados ao dia <span class="pl-n">${adic.length}</span></h3>`
       + adic.map(([c,ks])=>cartaoCliente(c,ks)).join("") + `</section>` : "")

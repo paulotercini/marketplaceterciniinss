@@ -1,5 +1,8 @@
 """F881 · Tarefas do caso (quadro do CRM) <-> Microsoft To Do, nos dois sentidos.
 
+F984 · a tarefa marcada numa anotação (sem título) não vira tarefa própria: vai ao histórico da tarefa do caso e o
+"Concluir em" passa à data aberta mais próxima (função historico).
+
 A tarefa ou subtarefa do CRM que tem título e data vira tarefa própria na lista do caso, com título
 "Cliente › providência", o "Concluir em" da data e, na última linha do corpo, a marca
 "CRM · caso <8> · tarefa <8>" (a mesma da F878/F879; o To Do troca o id ao mudar de lista e mantém o corpo).
@@ -32,12 +35,71 @@ def texto_tarefa(sub):
     return t[:120]
 
 
-# tarefa de anotação (titulo nulo) vai ao To Do a partir desta data; as antigas seguem só no Meu Dia
+# F984 · tarefa de anotação (titulo nulo) com data desde 01/12/2026 vai ao HISTÓRICO da tarefa do caso (linha no
+# topo do corpo) e o "Concluir em" da tarefa do caso passa à data aberta mais próxima; não vira tarefa própria
 ANOTACAO_DESDE = "2026-12-01"
 
 
 def entra(sub):
-    return bool(sub.get("titulo") or sub.get("todo_task_id") or (sub.get("lembrar_em") or "") >= ANOTACAO_DESDE)
+    """Tarefa própria no To Do: apenas a do quadro (com título)."""
+    return bool(sub.get("titulo"))
+
+
+def data_mais_proxima(prazo, tarefas, hoje):
+    """Menor data aberta do caso a partir de hoje: o prazo do caso e as tarefas de anotação abertas."""
+    ds = [t["lembrar_em"] for t in tarefas if t.get("lembrar_em") and not t.get("concluida_em") and not t.get("titulo")
+          and t["lembrar_em"] >= max(hoje, ANOTACAO_DESDE)]
+    if prazo and prazo >= hoje:
+        ds.append(prazo)
+    return min(ds) if ds else None
+
+
+def historico(gc, listas, hoje):
+    """F984 · leva ao histórico da tarefa do caso a anotação que marcou tarefa e acerta o "Concluir em"."""
+    import escrever_todo as et
+    novas = _rest("GET", "/rest/v1/andamento_tarefas?titulo=is.null&concluida_em=is.null&todo_lembrar=is.null"
+                  f"&lembrar_em=gte.{max(hoje, ANOTACAO_DESDE)}&limit=200"
+                  "&select=id,caso_id,lembrar_em,todo_task_id,todo_list_id,"
+                  "andamentos(id,texto,criado_em,ao_todo,todo_sync,colaboradores!andamentos_autor_id_fkey(inicial)),"
+                  "casos(id,prazo,todo_task_id,origem_lista)") or []
+    r = collections.Counter()
+    for s in novas:
+        k, a = s.get("casos") or {}, s.get("andamentos") or {}
+        try:
+            if s.get("todo_task_id") and s.get("todo_list_id"):   # tarefa própria criada pela F983: sai do To Do
+                gc._req("DELETE", f"/me/todo/lists/{s['todo_list_id']}/tasks/{s['todo_task_id']}")
+                _rest("PATCH", f"/rest/v1/andamento_tarefas?id=eq.{s['id']}", {"todo_task_id": None, "todo_list_id": None},
+                      prefer="return=minimal")
+                r["tarefa_propria_apagada"] += 1
+            lid, tid = listas.get(k.get("origem_lista")), k.get("todo_task_id")
+            if not (lid and tid):
+                r["caso_sem_tarefa_no_todo"] += 1
+                continue
+            corpo = (gc.get_task(lid, tid).get("body") or {}).get("content") or ""
+            ini = (a.get("colaboradores") or {}).get("inicial")
+            if a.get("id") and not a.get("todo_sync"):            # anotação ainda fora do To Do: entra com a data
+                linha = et.formatar_bloco(a["criado_em"], ini, et.com_datas(a["texto"], [s]))
+                _rest("PATCH", f"/rest/v1/andamentos?id=eq.{a['id']}", {"ao_todo": True, "todo_sync": True},
+                      prefer="return=minimal")
+            else:                                                  # já estava no histórico: acrescenta a data
+                d = s["lembrar_em"]
+                linha = et.formatar_bloco(datetime.date.today().isoformat(), ini,
+                                          f"Tarefa {d[8:10]}/{d[5:7]}: " + re.sub(r"^[^\w\[]*(\[[^\]]*\]\s*)?", "", (a.get("texto") or "").splitlines()[0]))
+            gc.update_task_body(lid, tid, et.prepend_corpo(corpo, linha))
+            abertas = _rest("GET", f"/rest/v1/andamento_tarefas?caso_id=eq.{s['caso_id']}&select=lembrar_em,titulo,concluida_em") or []
+            perto = data_mais_proxima(k.get("prazo"), abertas, hoje)
+            if perto:
+                gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{tid}", {"dueDateTime": _due(perto)})
+                # todo_prazo = a data gravada: a sincronização não a toma por mudança feita à mão no To Do
+                _rest("PATCH", f"/rest/v1/casos?id=eq.{s['caso_id']}",
+                      {"todo_prazo": perto, **({} if k.get("prazo") else {"prazo": perto})}, prefer="return=minimal")
+            _rest("PATCH", f"/rest/v1/andamento_tarefas?id=eq.{s['id']}", {"todo_lembrar": s["lembrar_em"]},
+                  prefer="return=minimal")
+            r["levada_ao_historico"] += 1
+        except Exception as e:  # noqa: BLE001  uma falha não para as demais
+            r["falhou_historico"] += 1
+            print("falha no histórico:", type(e).__name__)
+    return r
 
 
 def titulo_todo(sub):
@@ -93,7 +155,8 @@ def main():
     subs = [x for x in subs if entra(x)]
     r = collections.Counter()
     agora = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    listas = {l.get("displayName"): l["id"] for l in gc.list_lists()} if subs else {}
+    listas = {l.get("displayName"): l["id"] for l in gc.list_lists()}
+    r_hist = historico(gc, listas, datetime.date.today().isoformat())
     for s in subs:
         # casos.todo_list_id não é preenchido; a lista do caso vem pelo nome (origem_lista), como nas outras pontes
         lid = s.get("todo_list_id") or listas.get((s.get("casos") or {}).get("origem_lista"))
@@ -134,6 +197,7 @@ def main():
         except Exception as e:  # noqa: BLE001  uma falha não para as demais
             r["falhou"] += 1
             print("falha:", acao, type(e).__name__)
+    r.update(r_hist)
     for k, v in sorted(r.items()):
         print(f"{k}: {v}")
 

@@ -4489,3 +4489,5 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .app.celular .aq-ev-por{display:none}
 </style>
 </head>
+/* F984 · Meu Dia: prazos fatais a confirmar */
+.pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
