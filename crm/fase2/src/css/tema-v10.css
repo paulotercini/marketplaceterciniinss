@@ -868,6 +868,7 @@ html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
 html[data-tema="v10"] span.db-logo{cursor:default}
 html[data-tema="v10"] .db-desp .db-corpo{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+html[data-tema="v10"] .db-desp .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db-quem{width:22px;height:22px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--p-branco);font-size:12px;font-weight:700;margin-top:2px}
 html[data-tema="v10"] .db-autor{font-size:12px;color:var(--db-cinza);margin-bottom:2px}
 html[data-tema="v10"] .db-txt{font-size:15px;line-height:1.5;white-space:pre-line;margin:0}
