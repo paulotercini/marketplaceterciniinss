@@ -21,8 +21,10 @@ jobs:
           # funções chamadas por webhook ou pela ponte, sem JWT de usuário
           SEM_JWT=" zap_push mcp-crm zap_plantao zap_triagem zap_confirmacao zap_anotacao zap_agenda "
           for f in $FUNCOES; do
-            [[ "$f" =~ ^[a-z0-9_-]+$ && -f "crm/fase2/$f/index.ts" ]] || { echo "::error::função inválida: $f"; exit 1; }
-            mkdir -p supabase/functions && cp -r "crm/fase2/$f" "supabase/functions/$f"
+            # o conector do Claude publica como mcp-crm, mas mora em crm/fase2/mcp
+            dir="crm/fase2/$f"; [[ "$f" == "mcp-crm" ]] && dir="crm/fase2/mcp"
+            [[ "$f" =~ ^[a-z0-9_-]+$ && -f "$dir/index.ts" ]] || { echo "::error::função inválida: $f"; exit 1; }
+            mkdir -p supabase/functions && cp -r "$dir" "supabase/functions/$f"
             flag=""; [[ "$SEM_JWT" == *" $f "* ]] && flag="--no-verify-jwt"
             supabase functions deploy "$f" --project-ref bhdyatqaebpzufridwkh $flag --use-api
           done

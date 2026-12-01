@@ -142,13 +142,17 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("ficha_cliente", {
     title: "Ficha do cliente",
-    description: "Dados civis do cliente e todos os casos dele: benefício, espécie, fase, etapa, processos, NBs, protocolos, NUPs do CRPS, exigência do INSS, prazo fatal e as datas (DER, DIB, DCB e prorrogação, decisão, DII, DAT, DID, consolidação, CAT, óbito, prisão, parto, 1º pagamento, CadÚnico, distribuição, recursos). Campo vazio vem null. Não traz senhas.",
+    description: "Dados civis do cliente e todos os casos dele: benefício, espécie, fase, etapa, processos, NBs, protocolos, NUPs do CRPS, exigência do INSS, prazo fatal (só o anotado no CRM), data do Microsoft To Do (retorno à fila, nunca prazo fatal) e as datas (DER, DIB, DCB e prorrogação, decisão, DII, DAT, DID, consolidação, CAT, óbito, prisão, parto, 1º pagamento, CadÚnico, distribuição, recursos). Campo vazio vem null. Não traz senhas.",
     inputSchema: z.object({ cliente_id: ID }),
     annotations: leitura,
   }, async ({ cliente_id }) => {
     const [c] = await db(`clientes?select=${COL_CLIENTE}&id=eq.${cliente_id}`);
     if (!c) return texto("Cliente não encontrado.");
     const casos = await db(`casos?select=${COL_CASO}&cliente_id=eq.${cliente_id}&order=criado_em.desc`);
+    // F980 · prazo fatal é só a tarefa "fatal" anotada no CRM; o casos.prazo é o "Concluir em" do To Do (decisão do Paulo),
+    // e chamá-lo de prazo fatal levava o Claude a acusar divergência com a contagem do expediente
+    const fatais = casos.length ? await db(`andamento_tarefas?select=caso_id,lembrar_em&natureza=eq.fatal&concluida_em=is.null&caso_id=in.${lista(casos.map((k: any) => k.id))}&order=lembrar_em`) : [];
+    const fatalDe = (id: string) => (fatais.find((t: any) => t.caso_id === id) || {}).lembrar_em || null;
     const campos = c.campos || {};
     return texto({
       nome: c.nome, cpf: c.cpf, nascimento: c.dn ? `${c.dn.slice(0, 2)}/${c.dn.slice(2, 4)}/${c.dn.slice(4)}` : null,
@@ -159,7 +163,8 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       representante_legal: campos.representante ?? null, cliente_desde: br(String(c.criado_em).slice(0, 10)),
       casos: casos.map((k: any) => ({ ...Object.fromEntries(Object.entries(k).map(([c, v]) => [c, DATAS_FICHA.has(c) && v ? br(String(v)) : v])),
         // teste 11.88, DAD-14: sem prazo vai null (era ""), o caso encerrado não tem prazo fatal e a exigência vem sem HTML
-        prazo_fatal: k.prazo && k.fase !== "encerrado" ? br(k.prazo) : null,
+        prazo_fatal: fatalDe(k.id) && k.fase !== "encerrado" ? br(fatalDe(k.id)) : null,
+        data_do_todo: k.prazo && k.fase !== "encerrado" ? br(k.prazo) : null,   // "Concluir em" do To Do: volta à fila, não é prazo
         exigencia_descricao: k.exigencia_descricao ? String(k.exigencia_descricao).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim() : null,
         prazo: undefined, cliente_id: undefined })),
     });
@@ -185,7 +190,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("agenda", {
     title: "Agenda e prazos",
-    description: "O que tem data num período: tarefas abertas (de quem e o que fazer, com o tarefa_id para concluir ou reagendar), prazos fatais dos casos e perícias, audiências e julgamentos agendados. Por padrão, as tarefas de quem pergunta, de hoje a 7 dias, incluindo as vencidas. Traz até 200 tarefas, das mais antigas para as mais novas: para as vencidas recentes, use desde.",
+    description: "O que tem data num período: tarefas abertas (de quem e o que fazer, com o tarefa_id para concluir ou reagendar), prazos fatais anotados no CRM, as datas do Microsoft To Do (retorno à fila, nunca prazo fatal) e perícias, audiências e julgamentos agendados. Por padrão, as tarefas de quem pergunta, de hoje a 7 dias, incluindo as vencidas. Traz até 200 tarefas, das mais antigas para as mais novas: para as vencidas recentes, use desde.",
     inputSchema: z.object({
       dias: z.number().int().min(0).max(90).default(7).describe("quantos dias à frente"),
       quem: z.string().default("eu").describe("'eu', 'todos' ou o nome ou a inicial de um colaborador"),
@@ -213,11 +218,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const itens: any[] = [];
     for (const t of tfs) {
       const k = casos.get(t.caso_id);
-      itens.push({ data: t.lembrar_em, tipo: t.papel === "revisa" ? "revisar" : (t.natureza || "compromisso"),
+      itens.push({ data: t.lembrar_em, tipo: t.papel === "revisa" ? "revisar" : t.natureza === "fatal" ? "PRAZO FATAL" : (t.natureza || "compromisso"),
         cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", quem: await nomeCol(t.colaborador_id),
         o_que: String(textos.get(t.andamento_id) || "").slice(0, 240), caso_id: t.caso_id, tarefa_id: t.id });
     }
-    for (const k of pzs) itens.push({ data: k.prazo, tipo: "PRAZO FATAL", cliente: clientes.get(k.cliente_id) || "",
+    for (const k of pzs) itens.push({ data: k.prazo, tipo: "Data do To Do (não é prazo fatal)", cliente: clientes.get(k.cliente_id) || "",
       caso: k.titulo, o_que: k.lembrar_motivo || "", caso_id: k.id });
     for (const e of evs) {
       const k = casos.get(e.caso_id);

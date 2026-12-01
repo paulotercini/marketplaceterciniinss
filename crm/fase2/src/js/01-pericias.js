@@ -901,7 +901,12 @@ function avisoEtapa(k){
     return `<small class="lc-jan et-velha" title="${cat?"o portal do cliente não publica etapa de outra fase":"etapa escrita à mão: não vai ao portal do cliente"}">${cat?"etapa de outra fase":"etapa fora do catálogo"}</small>${
       p ? sugestaoEtapa(k, p) : `<button class="lc-jan et-aceitar" onclick="escolherEtapa('${k.id}')" title="escolher a etapa"><span aria-hidden="true">Escolher</span><span class="sr-only">escolher a etapa</span></button>`}`;
   }
-  sincronizarEtapaVelha(k, p);
+  // F980 · a decisão atualiza sozinha uma vez por sessão; desfeita, volta a ser só a sugestão com a marca para o portal
+  const chDec = `dec|${k.id}|${k.etapa}|${p ? p.etapa : ""}`;
+  if(etapaPorDecisao(p) && !_velhaVista.has(chDec)){
+    _velhaVista.add(chDec);
+    setTimeout(async () => { const f = await aplicarDecisaoNaEtapa(k, p); avisarDecisoesNaEtapa(f ? [f] : []); }, 0);
+  } else sincronizarEtapaVelha(k, p);
   if(!p) return "";
   return `${p.velha?`<small class="lc-jan et-velha" title="um fato oficial mais novo diz outra coisa; o portal do cliente não publica a etapa desatualizada">etapa desatualizada</small>`:""}${sugestaoEtapa(k, p)}`;
 }
@@ -937,13 +942,52 @@ async function marcarEtapasVelhas(ids){
   try{ for(let i=0; i<alvos.length; i+=60) ands.push(...await todas("andamentos",
       `select=id,caso_id,texto,origem,origem_id,criado_em&origem=in.(pat,pje,crps)&caso_id=in.(${alvos.slice(i,i+60).map(k=>k.id).join(",")})`)); }
   catch(e){ return 0; }
-  let n = 0;
+  let n = 0; const feitos = [];
   for(const k of alvos){
     const p = propostaDeEtapa(k, ands), m = trilhaDe(k).velha;
+    if(etapaPorDecisao(p)){ const f = await aplicarDecisaoNaEtapa(k, p); if(f){ feitos.push(f); n++; continue; } }
     if(p && p.velha && !p.fora && !(m && m.etapa===k.etapa && m.proposta===p.etapa)){
       await marcarEtapaVelha(k, {etapa:k.etapa, proposta:p.etapa, data:p.data}); n++; }
   }
+  avisarDecisoesNaEtapa(feitos);
   return n;
+}
+// F980 · a decisão nova (INSS decidido, acórdão do CRPS, sentença) atualiza a etapa sozinha, com o andamento curto e o
+// Desfazer (pedido do Paulo de 01.12.2026: "CRPS em pauta" ficava com o acórdão de 26/11, "perícia designada" com a sentença).
+// O resto continua só como sugestão (F119): apenas a decisão é fato que não admite outra leitura da etapa.
+const ETAPA_DECISAO = new Set(["decidido","julgado","sentença publicada"]);
+const etapaPorDecisao = p => !!(p && p.velha && !p.fora && !p.mover && ETAPA_DECISAO.has(p.etapa));
+async function aplicarDecisaoNaEtapa(k, p){
+  const antes = {etapa:k.etapa||null, trilha:k.trilha||null, resultado:k.resultado||null, decisao_em:k.decisao_em||null};
+  const tr = {...(trilhaSegueEtapa(k, p.etapa) || trilhaDe(k))}; delete tr.velha;
+  const c = {etapa:p.etapa, trilha:tr};
+  if(p.etapa==="decidido" && p.fase==="inss"){   // como o Aceitar: a decisão do INSS leva o resultado e a data
+    if(p.resultado && (!k.resultado || (k.decisao_em||"") < p.data)) c.resultado = p.resultado;
+    if(!k.decisao_em || k.decisao_em < p.data) c.decisao_em = p.data;
+  }
+  try{ await patchCaso(k.id, c); Object.assign(k, c); }catch(e){ return null; }
+  let andId = null;
+  try{ const [a] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:`Etapa: ${rotuloProposta(p)} (${porDaProposta(p)}; atualizada pela decisão)`, publico:false})}) || [];
+    if(a){ andId = a.id; if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(a); } }catch(e){}
+  return {k, antes, andId};
+}
+function avisarDecisoesNaEtapa(feitos){
+  if(!feitos.length) return;
+  montarSidebar(); render(); if(clienteAberto) repintarFicha();
+  const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
+  avisoDesfazer(`Etapa atualizada pela decisão: ${quem}`, async () => {
+    for(const f of feitos){
+      Object.assign(f.k, f.antes); await patchCaso(f.k.id, f.antes).catch(()=>{});
+      if(f.andId){ await api(`/rest/v1/andamentos?id=eq.${f.andId}`,{method:"DELETE"}).catch(()=>{});
+        if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(x=>x.id!==f.andId); }
+    }
+    montarSidebar(); render(); if(clienteAberto) repintarFicha(); aviso("A etapa voltou como estava", false);
+  }, 20000);
+}
+// F980 · as etapas já marcadas como desatualizadas por decisão (coletas anteriores) se atualizam ao abrir o CRM
+function etapasPelaDecisao(){
+  return marcarEtapasVelhas(D.casos.filter(k => ETAPA_DECISAO.has((trilhaDe(k).velha||{}).proposta)).map(k=>k.id));
 }
 function casosDoPlanoPat(pl){
   const ids = [...(pl.atualizar||[]), ...(pl.eventos||[]), ...(pl.comentarios||[]), ...(pl.atualizacoes||[])].map(x=>x.caso_id);

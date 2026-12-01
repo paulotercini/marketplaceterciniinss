@@ -301,7 +301,7 @@ function faseEfetiva(k){
   const de = (k.ronda||{}).prazo_de || k.origem_lista || "";
   const f = (LISTAS_MOVER.find(([l])=>l===de)||[])[1];
   if(f && f!=="outro") return f;
-  // F980 · o MS impetrado para destravar o recurso não tira o caso do Conselho: com recurso no CRPS e apenas mandado de
+  // F981 · o MS impetrado para destravar o recurso não tira o caso do Conselho: com recurso no CRPS e apenas mandado de
   // segurança, a fase é o Conselho e o MS corre como trilha paralela (quadro do CRPS e cartão Judicial do MS)
   const rec = crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em, ps = processosDoCaso(k);
   if(ps.length && !(rec && ps.every(p=>p.papel==="ms"))) return "judicial";

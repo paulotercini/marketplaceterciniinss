@@ -105,8 +105,8 @@ const SUPA = "https://ficticio.supabase.co";
   await p.evaluate(([caso]) => { const i = segRegistrar(caso, "Sentença improcedente publicada.", null); abrirSeguimento(i); }, [CASO1]);
   await p.waitForSelector("#seg-cat");
   // F384 · 25 entradas (REsp/RE, AREsp/ARE, agravo interno e ED, reclamação e agravo do CRPS); F415 · 26, com a reanálise documental
-  conf("o catálogo aparece ao lado do prazo fatal, com as 26 entradas",
-    await p.evaluate(() => document.querySelectorAll("#seg-cat option").length === PRAZOS_CATALOGO.length + 1 && PRAZOS_CATALOGO.length === 26));
+  conf("o catálogo aparece ao lado do prazo fatal, com as 27 entradas",
+    await p.evaluate(() => document.querySelectorAll("#seg-cat option").length === PRAZOS_CATALOGO.length + 1 && PRAZOS_CATALOGO.length === 27));
   await p.evaluate(() => {
     document.getElementById("seg-de").value = "2027-03-01";
     const sel = document.getElementById("seg-cat"); sel.value = "ri"; sel.dispatchEvent(new Event("change"));
