@@ -1416,4 +1416,5 @@ RX_SUBPROC passa a reconhecer as siglas do PJe (CumSenFaz, CumSen, AI) e RPV/pre
 
 - F979 (01.12.2026): navegador sem configuração guardada usa o banco do escritório (endereço e chave anon), sem a tela Configurar.
 
+- F981 (01.12.2026): caso com recurso no CRPS e apenas mandado de segurança fica na fase Conselho, com o quadro do CRPS e o cartão Judicial do MS; o número do MS regravado pelo To Do não muda mais a fase.
 - F980 (01.12.2026, v14.74): propostas 3, 4 e 5 da análise dos vídeos. A decisão nova (INSS decidido, acórdão do CRPS, sentença publicada) atualiza a etapa desatualizada sozinha, com andamento "atualizada pela decisão" e Desfazer, na coleta, ao abrir a ficha e ao abrir o CRM (administrador). Resumo do caso sem gerar diz "Ainda não gerado. O Gerar lê o pedido do/da ...". Conector do Claude (mcp-crm): prazo_fatal é só a tarefa fatal anotada no CRM; casos.prazo vira data_do_todo e, na agenda, "Data do To Do (não é prazo fatal)". Catálogo: manifestação sobre os esclarecimentos do perito (5 dias úteis, art. 218, § 3º, do CPC, salvo prazo do juízo).
