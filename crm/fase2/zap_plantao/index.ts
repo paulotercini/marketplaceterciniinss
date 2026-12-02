@@ -91,6 +91,7 @@ export type Contexto = {
   sessao?: { id: string; em: string; ate: string; v?: string } | null;
   cliente: { nome: string; mesmo_telefone: boolean; casos: Caso[] } | null;
   andamentos?: { em: string; beneficio: string; texto: string }[];
+  processos?: string[];   // F-NUMPROC · números dos processos abertos, só para o telefone principal da ficha
   anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
@@ -545,7 +546,13 @@ export function contexto(x: Contexto) {
   const ficha = !x.cliente ? "O número não está ligado a nenhuma ficha de cliente do escritório."
     : `O número é de ${x.cliente.nome}, cliente do escritório.` + (x.cliente.mesmo_telefone
       ? ` Casos abertos: ${x.cliente.casos.map((k) => `${k.beneficio || "caso"} (fase ${k.fase}${k.etapa ? `, etapa: ${k.etapa}` : ""})`).join("; ") || "nenhum"}.`
-      : " O número não é o telefone principal da ficha: não fale da situação de processo nenhum; os atendimentos agendados o Agendador consulta normalmente.")
+      + (x.processos?.length ? (x.relacao
+          ? " Quem escreve não é o(a) cliente: não informe número de processo; se pedir, use acao \"equipe\"."
+          : ` Números dos processos: ${x.processos.join("; ")}. Se a pessoa pedir o número do processo, informe-o com acao "responder" (regra do Paulo de 02.12.2026: o número só vai ao próprio cliente). ` +
+            `Junto, ensine onde consultar: processo na Justiça em primeiro grau, consulta pública do PJe do 1º grau (https://pje1g.trf3.jus.br/pje/ConsultaPublica/listView.seam), digitando o número; ` +
+            `em recurso na Turma Recursal ou no Tribunal (segundo grau), PJe do 2º grau (https://pje2g.trf3.jus.br/pje/ConsultaPublica/listView.seam); ` +
+            `recurso administrativo (número do CRPS), Meu INSS (https://meu.inss.gov.br), em "Consultar Pedidos", com o acesso pela conta gov.br da própria pessoa. Nunca informe nem peça senha.`) : "")
+      : " O número não é o telefone principal da ficha: não fale da situação de processo nenhum nem informe número de processo; os atendimentos agendados o Agendador consulta normalmente.")
       + (!x.relacao && x.contato && primeiro(x.contato) && primeiro(x.contato) !== primeiro(x.cliente.nome)
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
       + (x.relacao && x.contato ? ` Quem escreve é ${nomeDeTratamento(x.contato) || "um familiar"} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "");
@@ -899,6 +906,18 @@ async function atendenteDe(conversa?: string | null): Promise<(Atendente & { off
 export function marcadoDe(conf: Record<string, any> | null | undefined, hoje: string): string | null {
   if (!conf?.data || !conf.rotulo || conf.data < hoje || ["cancelado", "remarcando"].includes(conf.estado)) return null;
   return `${conf.rotulo}${conf.estado === "confirmado" ? " (confirmado)" : ""}`;
+}
+// F-NUMPROC · números de processo (judicial e CRPS) dos casos abertos do cliente da conversa
+export function numerosDosCasos(cs: { processo?: string | null; processos?: { numero?: string; nosso?: boolean }[] | null; crps_nup?: string | null }[]) {
+  const n = cs.flatMap((k) => [k.processo, ...(k.processos || []).filter((p) => p.nosso !== false).map((p) => p.numero), k.crps_nup]);
+  return [...new Set(n.map((v) => String(v || "").trim()).filter(Boolean))];
+}
+async function processosDaConversa(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=cliente_id`, { headers: h })).json();
+  const cli = c?.[0]?.cliente_id; if (!cli) return [];
+  const cs = await (await fetch(`${URL_SB}/rest/v1/casos?cliente_id=eq.${cli}&encerrado_em=is.null&select=processo,processos,crps_nup`, { headers: h })).json();
+  return numerosDosCasos(Array.isArray(cs) ? cs : []);
 }
 async function marcadoDaConversa(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
@@ -1855,6 +1874,7 @@ if (typeof Deno !== "undefined") {
       if (x.cliente?.mesmo_telefone) {
         const ap = await rpc("zap_andamento_pegar", { p_msg: msg }).catch(() => null);
         x.andamentos = andamentosPublicos(ap); x.anotacoes = anotacoesEquipe(ap);
+        if (x.conversa_id) x.processos = await processosDaConversa(x.conversa_id).catch(() => []);
       }
       // F521 · a agenda pedida neste Offline a IA responde pelo escritório; F561 · fora dela, o Offline vira sugestão (zap_plantao_aplicar)
       if (x.atendente?.offline && x.atendente.iaAgenda) x.atendente = null;

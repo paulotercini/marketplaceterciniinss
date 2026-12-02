@@ -1013,3 +1013,14 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     assert.deepEqual(feitas, [{ atendimentoId: "a1", novoEventoId: "v9" }]);
   }
 }
+{
+  // número do processo só ao próprio cliente (02.12.2026)
+  const { numerosDosCasos } = await import("../../zap_plantao/index.ts");
+  assert.deepEqual(numerosDosCasos([{ processo: "A", processos: [{ numero: "A", nosso: true }, { numero: "B", nosso: false }], crps_nup: null }, { processo: null, processos: [], crps_nup: "C" }]), ["A", "C"]);
+  const base = { contato: "Cliente Teste", advogado: null, advogados: null, modo: "", respostas: 0, horario: true, agenda: false, agora: "x", mensagens: [], processos: ["5000000-00.2025.4.03.0000"] };
+  const dono = promptPlantao({ ...base, cliente: { nome: "Cliente Teste", mesmo_telefone: true, casos: [] } });
+  assert.ok(dono.includes("Números dos processos: 5000000-00.2025.4.03.0000"));
+  assert.ok(dono.includes("pje1g.trf3.jus.br") && dono.includes("Nunca informe nem peça senha"));
+  const filho = promptPlantao({ ...base, relacao: "filho", cliente: { nome: "Cliente Teste", mesmo_telefone: true, casos: [] } });
+  assert.ok(!filho.includes("5000000-00") && filho.includes("não informe número de processo"));
+}
