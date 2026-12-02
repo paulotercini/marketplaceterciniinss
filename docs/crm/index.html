@@ -13131,7 +13131,7 @@ function gruposDoCaso(k, ands, fase){
   if(fase==="judicial"){
     const ch0 = a=>{ const c = classeDoAndPje(a), x = `${soDig(numDoAndPje(a)||"")}|${c}`; return RX_SUBPROC.test(c) && !RX_NAO_SUB.test(c) && !desf.has(x) ? x : ""; };
     const subs = [...new Set(andamentosPje(ands).map(ch0).filter(Boolean))];
-    // F992 · o 1º grau do principal anuncia o cumprimento ("Execução/Cumprimento de Sentença Iniciada") com a classe do
+    // F993 · o 1º grau do principal anuncia o cumprimento ("Execução/Cumprimento de Sentença Iniciada") com a classe do
     // principal; esse movimento é do cumprimento, e não pode puxar o cartão principal do 2º grau para o 1º (caso relatado pelo Paulo, 02.12.2026)
     const ch = a=>{ const x = ch0(a); if(x) return x; if(!/cumprimento|execu[cç][aã]o/i.test(String(a.texto||"").split(" — ")[0])) return "";
       const n = soDig(numDoAndPje(a)||""); return subs.find(s=>s.startsWith(`${n}|`) && /cumprimento|execu/i.test(s)) || ""; };
