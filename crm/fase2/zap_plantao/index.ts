@@ -548,10 +548,7 @@ export function contexto(x: Contexto) {
       ? ` Casos abertos: ${x.cliente.casos.map((k) => `${k.beneficio || "caso"} (fase ${k.fase}${k.etapa ? `, etapa: ${k.etapa}` : ""})`).join("; ") || "nenhum"}.`
       + (x.processos?.length ? (x.relacao
           ? " Quem escreve não é o(a) cliente: não informe número de processo; se pedir, use acao \"equipe\"."
-          : ` Números dos processos: ${x.processos.join("; ")}. Se a pessoa pedir o número do processo, informe-o com acao "responder" (regra do Paulo de 02.12.2026: o número só vai ao próprio cliente). ` +
-            `Junto, ensine onde consultar: processo na Justiça em primeiro grau, consulta pública do PJe do 1º grau (https://pje1g.trf3.jus.br/pje/ConsultaPublica/listView.seam), digitando o número; ` +
-            `em recurso na Turma Recursal ou no Tribunal (segundo grau), PJe do 2º grau (https://pje2g.trf3.jus.br/pje/ConsultaPublica/listView.seam); ` +
-            `recurso administrativo (número do CRPS), Meu INSS (https://meu.inss.gov.br), em "Consultar Pedidos", com o acesso pela conta gov.br da própria pessoa. Nunca informe nem peça senha.`) : "")
+          : ` Números dos processos: ${x.processos.join("; ")}. Se a pessoa pedir o número do processo, informe-o com acao "responder" (regra do Paulo de 02.12.2026: o número só vai ao próprio cliente).  Junto, ensine a consultar no site indicado entre parênteses, digitando o número; no INSS e no CRPS o acesso é pela conta gov.br da própria pessoa. Nunca informe nem peça senha.`) : "")
       : " O número não é o telefone principal da ficha: não fale da situação de processo nenhum nem informe número de processo; os atendimentos agendados o Agendador consulta normalmente.")
       + (!x.relacao && x.contato && primeiro(x.contato) && primeiro(x.contato) !== primeiro(x.cliente.nome)
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
@@ -907,16 +904,33 @@ export function marcadoDe(conf: Record<string, any> | null | undefined, hoje: st
   if (!conf?.data || !conf.rotulo || conf.data < hoje || ["cancelado", "remarcando"].includes(conf.estado)) return null;
   return `${conf.rotulo}${conf.estado === "confirmado" ? " (confirmado)" : ""}`;
 }
-// F-NUMPROC · números de processo (judicial e CRPS) dos casos abertos do cliente da conversa
-export function numerosDosCasos(cs: { processo?: string | null; processos?: { numero?: string; nosso?: boolean }[] | null; crps_nup?: string | null }[]) {
-  const n = cs.flatMap((k) => [k.processo, ...(k.processos || []).filter((p) => p.nosso !== false).map((p) => p.numero), k.crps_nup]);
-  return [...new Set(n.map((v) => String(v || "").trim()).filter(Boolean))];
+// F-NUMPROC · números de processo dos casos abertos, cada um com o site de consulta pública (sistema e grau pelo pje_link)
+const CONSULTA: [RegExp, string][] = [
+  [/pje2g\.trf3/, "PJe 2º grau, https://pje2g.trf3.jus.br/pje/ConsultaPublica/listView.seam"],
+  [/pje1g\.trf3/, "PJe 1º grau, https://pje1g.trf3.jus.br/pje/ConsultaPublica/listView.seam"],
+  [/esaj\.tjsp\.jus\.br\/cposg/, "e-SAJ 2º grau, https://esaj.tjsp.jus.br/cposg/open.do"],
+  [/esaj\.tjsp/, "e-SAJ 1º grau, https://esaj.tjsp.jus.br/cpopg/open.do"],
+  [/eproc2g/, "eproc 2º grau, https://eproc2g.tjsp.jus.br/eproc/externo_controlador.php?acao=processo_consulta_publica"],
+  [/eproc1g/, "eproc 1º grau, https://eproc1g.tjsp.jus.br/eproc/externo_controlador.php?acao=processo_consulta_publica"],
+  [/\.4\.03\./, "PJe 1º grau, https://pje1g.trf3.jus.br/pje/ConsultaPublica/listView.seam"],
+  [/\.8\.26\./, "e-SAJ 1º grau, https://esaj.tjsp.jus.br/cpopg/open.do"],
+];
+type CasoNum = { fase?: string | null; pje_link?: string | null; processo?: string | null; processos?: { numero?: string; nosso?: boolean }[] | null; crps_nup?: string | null };
+export function numerosDosCasos(cs: CasoNum[]) {
+  const out = cs.flatMap((k) => {
+    const ns = [k.processo, ...(k.processos || []).filter((p) => p.nosso !== false).map((p) => p.numero)].map((v) => String(v || "").trim()).filter(Boolean);
+    const site = (n: string) => CONSULTA.find(([r]) => r.test(k.pje_link || "") || r.test(n))?.[1] || "consulta do tribunal";
+    return [...ns.map((n) => `${n} (${site(n)})`),
+      ...(k.crps_nup ? [`${k.crps_nup} (recurso administrativo no CRPS, https://consultaprocessos.inss.gov.br/, acesso pela conta gov.br)`] : []),
+      ...(!ns.length && !k.crps_nup && k.fase === "inss" ? ["pedido no INSS (Meu INSS, https://meu.inss.gov.br, em Consultar Pedidos, acesso pela conta gov.br)"] : [])];
+  });
+  return [...new Set(out)];
 }
 async function processosDaConversa(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=cliente_id`, { headers: h })).json();
   const cli = c?.[0]?.cliente_id; if (!cli) return [];
-  const cs = await (await fetch(`${URL_SB}/rest/v1/casos?cliente_id=eq.${cli}&encerrado_em=is.null&select=processo,processos,crps_nup`, { headers: h })).json();
+  const cs = await (await fetch(`${URL_SB}/rest/v1/casos?cliente_id=eq.${cli}&encerrado_em=is.null&select=fase,pje_link,processo,processos,crps_nup`, { headers: h })).json();
   return numerosDosCasos(Array.isArray(cs) ? cs : []);
 }
 async function marcadoDaConversa(conversa: string) {
