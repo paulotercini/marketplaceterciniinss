@@ -100,6 +100,9 @@ function lcGestao(k){
       <button class="chip-acomp ${k.gratuidade==="concedida"?"on":""}" onclick="mudarGratuidade('${k.id}','concedida')" title="a justiça gratuita foi deferida">Concedida</button>
       <button class="chip-acomp ${k.gratuidade==="negada"?"on":""}" onclick="mudarGratuidade('${k.id}','negada')" title="indeferida ou não pedida: a linha do caso passa a mostrar Sem gratuidade, em vermelho">Não concedida</button>
       <span class="lc-vazio">${k.gratuidade?"clique de novo para limpar":"não informada"}</span></div>`:""}
+    <div class="lc-linha"><span class="lc-k">Cartões</span>${(()=>{ const mao = trilhaDe(k).cartoes||{};
+      return CARTOES_CASO.map(([f, r])=>`<button class="chip-acomp ${mao[f]===true?"on":""}" onclick="alternarCartao('${k.id}','${f}')"
+        title="clique para alternar entre automático, ligado e desligado">${r}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}</button>`).join(""); })()}</div>
     <div class="lc-linha"><span class="lc-k">Comentário fixo</span>${fx.texto
       ? `<span class="lc-fixo-txt">${esc(fx.texto)}</span>${fx.lembrar_em?`<span class="lc-papel">lembrar ${fmtBarra(fx.lembrar_em)}</span>`:""}
          <button class="btn-mini" onclick="lcEditarFixo('${k.id}')">✎ editar</button>`

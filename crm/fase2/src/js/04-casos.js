@@ -205,13 +205,41 @@ async function dbSubDesfazer(id, chave){
   const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
   await patchCaso(id, {ronda}); k.ronda = ronda; repintarFicha();
 }
+// F987 · no cumprimento do acórdão o INSS volta a agir (novo protocolo, NB, implantação): o caso no Conselho com
+// decisão do CRPS e movimento do Meu INSS depois dela mostra também o cartão do INSS (pedido do Paulo, 02.12.2026)
+function cumprimentoNoInss(k, ands){
+  if(faseEfetiva(k)!=="conselho") return false;
+  let dec = "";
+  for(const b of crpsBlocos(k)) for(const e of (b.eventos||[])){
+    const t = dsa(e.bruto||e.resumo||"");
+    if(/provimento|conhecer d|nao conhec|monocrat|cumprimento de acordao/.test(t)){ const d = isoCrps(e.data)||""; if(d && (!dec || d<dec)) dec = d; }
+  }
+  return !!dec && (ands||[]).some(a=>!a.excluir && a.origem==="pat" && String(dataDoDb(a)||"").slice(0,10) > dec);
+}
+// F987 · os cartões ligados ou desligados à mão na Gestão do caso prevalecem sobre a escolha automática
+const CARTOES_CASO = [["inss","INSS"],["conselho","CRPS"],["judicial","Judicial"]];
+function cartoesDoCaso(k, ands){
+  const fase = faseEfetiva(k), auto = {[fase]:true};
+  if(trilhaParalela(k) && fase!=="judicial") auto.judicial = "par";
+  if(cumprimentoNoInss(k, ands)) auto.inss = true;
+  const mao = trilhaDe(k).cartoes || {};
+  return {fase, auto, liga: f => f in mao ? mao[f] : !!auto[f]};
+}
 function dashboardPe(k, ands){
-  const fase = faseEfetiva(k);
-  let and = dbAndGrupos(k, ands, fase, false);
+  const {fase, auto, liga} = cartoesDoCaso(k, ands);
+  let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
+  if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
   if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
-  const par = trilhaParalela(k) && fase!=="judicial" ? dbAndGrupos(k, ands, "judicial", true) : "";
-  return and || par ? `<div class="db-dash db-pe">${and}${par}</div>` : "";
+  return and ? `<div class="db-dash db-pe">${and}</div>` : "";
+}
+async function alternarCartao(id, f){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const mao = {...(trilhaDe(k).cartoes||{})};
+  // automático → ligado → desligado → automático
+  if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
+  const trilha = {...trilhaDe(k), cartoes:mao};
+  await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
