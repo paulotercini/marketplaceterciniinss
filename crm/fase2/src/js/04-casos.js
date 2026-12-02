@@ -411,6 +411,7 @@ function renderBase(){
   if(visao==="novidades") return renderNovidades();
   if(visao==="acervo") return renderAcervo();
   if(visao==="patinss") return renderImportarPat();
+  if(visao==="portais") return souAdmin() ? renderPortais() : renderMeuDia();   // F988
   if(visao==="config") return souAdmin() ? renderConfig() : renderMeuDia();
   if(visao==="auditoria") return souAdmin() ? renderAuditoria() : renderMeuDia();
   if(visao==="parcerias") return renderParcerias();

@@ -1,0 +1,48 @@
+// F988 · as duas funções de página do login, numa página fingida.
+const { test } = require('node:test');
+const assert = require('node:assert');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const MOD = pathToFileURL(path.join(__dirname, '..', 'login.js')).href;
+
+// campo mínimo: o que as funções leem de um <input>/<button>
+function pagina(campos, captcha = false) {
+  const form = { requestSubmit() { form.enviado = true; } };
+  const els = campos.map(c => ({ type: 'text', id: '', name: '', placeholder: '', autocomplete: '', value: '', visivel: true, form,
+    getAttribute: () => null, dispatchEvent() {}, click() { form.clicado = this.id; },
+    getBoundingClientRect() { return this.visivel ? { width: 200, height: 30 } : { width: 0, height: 0 }; }, ...c }));
+  const sel = s => /captcha/.test(s) ? (captcha ? [{ getBoundingClientRect: () => ({ width: 300, height: 80 }) }] : [])
+    : /^input$/.test(s) ? els.filter(e => !e.botao) : els.filter(e => e.botao);
+  form.querySelectorAll = sel;
+  globalThis.document = { querySelectorAll: sel };
+  globalThis.Event = class { constructor(t) { this.type = t; } };
+  globalThis.window = { HTMLInputElement: { prototype: {} } };
+  Object.defineProperty(window.HTMLInputElement.prototype, 'value', { configurable: true, set(v) { this.valor = v; } });
+  return { form, els };
+}
+const ESAJ = [{ id: 'usernameForm' }, { id: 'passwordForm', type: 'password' }, { id: 'pbEntrar', type: 'submit', botao: true },
+  { id: 'tokenInformado', visivel: false }];
+
+test('tela de senha: o campo de código escondido do e-SAJ não conta', async () => {
+  const { telaDeLogin } = await import(MOD);
+  pagina(ESAJ);
+  assert.deepStrictEqual(telaDeLogin(), { senha: true, codigo: false, captcha: false });
+});
+test('tela do segundo fator (Keycloak #otp) e captcha à vista', async () => {
+  const { telaDeLogin } = await import(MOD);
+  pagina([{ id: 'otp', name: 'otp' }]);
+  assert.deepStrictEqual(telaDeLogin(), { senha: false, codigo: true, captcha: false });
+  pagina(ESAJ, true);
+  assert.strictEqual(telaDeLogin().captcha, true);
+});
+test('preenche usuário e senha e clica no Entrar; o código vai só no campo dele', async () => {
+  const { preencherLogin } = await import(MOD);
+  let p = pagina(ESAJ);
+  assert.ok(preencherLogin({ usuario: '00000000000', senha: 's3nha' }));
+  assert.deepStrictEqual([p.els[0].valor, p.els[1].valor, p.els[3].valor, p.form.clicado], ['00000000000', 's3nha', undefined, 'pbEntrar']);
+  p = pagina([{ id: 'otp' }, { id: 'kc-login', type: 'submit', botao: true }]);
+  assert.ok(preencherLogin({ codigo: '123456' }));
+  assert.deepStrictEqual([p.els[0].valor, p.form.clicado], ['123456', 'kc-login']);
+  pagina([{ id: 'busca' }]);
+  assert.strictEqual(preencherLogin({ codigo: '123456' }), false);      // sem campo de código, não escreve em campo nenhum
+});
