@@ -20,7 +20,7 @@ const SUPA = "https://ficticio.supabase.co";
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   const r = await p.evaluate(() => {
     const k = {id:"x", fase:"conselho", ronda:{}, processos:[], crps_nups:["44230000000202600"], trilha:{},
-      crps:[{nup:"44230000000202600", eventos:[{data:"10/06/2026 10:00:00", bruto:"Dar provimento ao recurso - Acórdão"}]}]};
+      crps:[{nup:"44230000000202600", eventos:[{data:"10/06/2026 10:00:00", bruto:"Conhecer do recurso e dar-lhe provimento - Acórdão"}]}]};
     const pat = d => [{origem:"pat", origem_id:`atualizacao:1:${d}120000`, texto:"INSS"}];
     const antes = cartoesDoCaso(k, pat("20260601")).liga("inss"), depois = cartoesDoCaso(k, pat("20260701")).liga("inss");
     k.trilha = {cartoes:{inss:false, judicial:true}};
