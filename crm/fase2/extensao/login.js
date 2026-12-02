@@ -20,7 +20,8 @@ export function telaDeLogin() {
   const rot = e => [e.id, e.name, e.placeholder, e.getAttribute('aria-label'), e.autocomplete].join(' ');
   const campos = [...document.querySelectorAll('input')].filter(e => !['hidden', 'submit', 'button', 'checkbox', 'radio'].includes(e.type) && visivel(e));
   const codigo = campos.some(e => e.autocomplete === 'one-time-code' || RX_COD.test(rot(e)));
-  const senha = campos.some(e => e.type === 'password' && !RX_COD.test(rot(e)));
+  // eproc do TJSP (02.12.2026): a senha visível é texto mascarado por CSS, id="password"; o type=password fica oculto
+  const senha = campos.some(e => (e.type === 'password' || /^(password|senha|pwd)/i.test(e.id || e.name || '')) && !RX_COD.test(rot(e)));
   const captcha = [...document.querySelectorAll('iframe[src*="captcha"], .g-recaptcha, .h-captcha')]
     .some(e => { const r = e.getBoundingClientRect(); return r.width > 100 && r.height > 40; });
   return { senha, codigo: codigo && !senha, captcha };
@@ -44,12 +45,14 @@ export function preencherLogin(d) {
     if (!alvo) return false;
     escrever(alvo, d.codigo);
   } else {
-    alvo = campos.find(e => e.type === 'password' && !eCod(e));
+    alvo = campos.find(e => e.type === 'password' && !eCod(e)) || campos.find(e => /^(password|senha|pwd)/i.test(e.id || e.name || '') && !eCod(e));
     if (!alvo) return false;
     const doForm = e => !alvo.form || e.form === alvo.form;
-    const usuario = campos.find(e => ['text', 'email', 'tel'].includes(e.type) && !eCod(e) && doForm(e));
+    const usuario = campos.find(e => e !== alvo && ['text', 'email', 'tel'].includes(e.type) && !eCod(e) && doForm(e));
     if (usuario) escrever(usuario, d.usuario);
     escrever(alvo, d.senha);
+    const oculto = alvo.form && alvo.type !== 'password' && alvo.form.querySelector('input[type=password]');
+    if (oculto) escrever(oculto, d.senha);           // caso a página copie apenas no keyup
   }
   const perto = alvo.form || document;
   const botao = [...perto.querySelectorAll('button, input[type=submit], input[type=button]')].filter(visivel)
