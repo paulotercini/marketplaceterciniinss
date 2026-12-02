@@ -327,7 +327,7 @@ function ligarCartoes(){
   document.querySelectorAll("[data-estrela-cli]").forEach(b=>b.onclick=async e=>{   // F464 · sem caso na linha
     e.stopPropagation();
     await estrelaFicha(b.dataset.estrelaCli);
-    b.classList.toggle("on", ativos().some(x=>x.cliente_id===b.dataset.estrelaCli && x.importante));
+    b.classList.toggle("on", estrelaCliAcesa(b.dataset.estrelaCli));
   });
   document.querySelectorAll("[data-fogo]").forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
@@ -490,7 +490,8 @@ function renderBase(){
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
     if(visao==="importante" && matrizImp) meio.innerHTML = chipsCol + matrizImportante(filtroColab); else
-    meio.innerHTML = chipsCol + (visao==="importante" ? blocoSinalizados() + blocoNovidadesTopo() : "")
+    meio.innerHTML = chipsCol + (visao==="importante" ? blocoSinalizados() + blocoNovidadesTopo()
+        + (cs=>cs.length?`<h3 class="secao">Clientes sem caso (${cs.length})</h3>`+cs.map(c=>cartaoCliente(c,[])).join(""):"")(clientesImportantesSemCaso()) : "")
       + (emAtend.length?`<h3 class="secao">🟡 Em atendimento — buscando documentos (${emAtend.length})</h3>`
           + emAtend.map(c=>cartaoCliente(c,[])).join(""):"")
       + ((visao==="fase:escritorio" && casosSel.length)

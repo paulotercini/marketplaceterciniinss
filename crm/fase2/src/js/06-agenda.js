@@ -857,7 +857,7 @@ function estrelaDaLinha(k, t, cli){
   if(k) return `<button class="acao-card ${k.importante?"on":""}" title="Importante" data-estrela="${k.id}">${svg}</button>`;
   if(t && !t.virtual) return `<button class="acao-card ${t.importante?"on":""}" title="Importante" data-estrela-t="${t.id}">${svg}</button>`;
   const ks = cli ? ativos().filter(x=>x.cliente_id===cli.id) : [];
-  if(ks.length) return `<button class="acao-card ${ks.some(x=>x.importante)?"on":""}" title="Importante: todos os casos deste cliente" data-estrela-cli="${cli.id}">${svg}</button>`;
+  if(cli) return `<button class="acao-card ${estrelaCliAcesa(cli.id)?"on":""}" title="Importante${ks.length?": todos os casos deste cliente":""}" data-estrela-cli="${cli.id}">${svg}</button>`;
   return `<button class="acao-card" title="Importante: nada a marcar nesta linha" aria-disabled="true" disabled>${svg}</button>`;
 }
 let limAg = {};

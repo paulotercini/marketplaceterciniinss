@@ -1185,7 +1185,7 @@ function montarSidebar(){
     ["agendaq","📅 Agenda", contadorAgenda()],
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length
+    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
         + tudoSinalizado().length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],

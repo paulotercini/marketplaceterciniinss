@@ -816,13 +816,29 @@ function copiarTrf3(casoId){
 // ponte_despacho.py espelha na tarefa do To Do. A ⭐ da anotação é outra e não muda.
 function botaoEstrelaFicha(cliId){
   const ks = ativos().filter(k=>k.cliente_id===cliId);
-  if(!ks.length || !podeGravarCaso()) return "";
-  const on = ks.some(k=>k.importante);
-  const t = on ? "Importante: desmarcar todos os casos deste cliente" : "Importante: marcar todos os casos deste cliente";
+  if(!podeGravarCaso()) return "";
+  const on = estrelaCliAcesa(cliId);
+  const t = !ks.length ? (on ? "Importante: desmarcar este cliente" : "Importante: marcar este cliente")
+    : on ? "Importante: desmarcar todos os casos deste cliente" : "Importante: marcar todos os casos deste cliente";
   return `<button class="det-imp ${on?"on":""}" onclick="estrelaFicha('${cliId}')" title="${t}" aria-label="${t}" aria-pressed="${on}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="20" height="20"')}</button>`;
 }
+// F991 · cliente sem caso formado (pedido do Paulo, 02.12.2026): a ⭐ fica em clientes.campos.importante
+function estrelaCliAcesa(cliId){
+  const ks = ativos().filter(k=>k.cliente_id===cliId);
+  if(ks.length) return ks.some(k=>k.importante);
+  const c = D.cliPorId.get(cliId); return !!(c && (c.campos||{}).importante);
+}
+const clientesImportantesSemCaso = () => D.clientes.filter(c=>(c.campos||{}).importante && !ativos().some(k=>k.cliente_id===c.id));
 async function estrelaFicha(cliId){
-  const ks = ativos().filter(k=>k.cliente_id===cliId); if(!ks.length) return;
+  const ks = ativos().filter(k=>k.cliente_id===cliId);
+  if(!ks.length){
+    const c = D.cliPorId.get(cliId); if(!c) return;
+    const v = !(c.campos||{}).importante;
+    if(!await gravarCamposCli(c, {importante:v})) return;
+    aviso(v ? "⭐ Importante" : "Importante removido");
+    montarSidebar(); if(clienteAberto===cliId) repintarFicha(); if(visao==="importante") render();
+    return;
+  }
   const v = !ks.some(k=>k.importante), muda = ks.filter(k=>!!k.importante!==v);
   try{ await api(`/rest/v1/casos?id=in.(${muda.map(k=>k.id).join(",")})`,{method:"PATCH",
     headers:{Prefer:"return=minimal"}, body:JSON.stringify({importante:v})}); }
