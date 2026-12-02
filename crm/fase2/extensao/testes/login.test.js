@@ -14,6 +14,7 @@ function pagina(campos, captcha = false) {
   const sel = s => /captcha/.test(s) ? (captcha ? [{ getBoundingClientRect: () => ({ width: 300, height: 80 }) }] : [])
     : /^input$/.test(s) ? els.filter(e => !e.botao) : els.filter(e => e.botao);
   form.querySelectorAll = sel;
+  form.querySelector = s => /password/.test(s) ? els.find(e => e.type === 'password') : null;
   globalThis.document = { querySelectorAll: sel };
   globalThis.Event = class { constructor(t) { this.type = t; } };
   globalThis.window = { HTMLInputElement: { prototype: {} } };
@@ -45,6 +46,16 @@ test('preenche usuário e senha e clica no Entrar; o código vai só no campo de
   assert.deepStrictEqual([p.els[0].valor, p.form.clicado], ['123456', 'kc-login']);
   pagina([{ id: 'busca' }]);
   assert.strictEqual(preencherLogin({ codigo: '123456' }), false);      // sem campo de código, não escreve em campo nenhum
+});
+
+test('eproc do TJSP: senha em campo de texto mascarado, com o type=password oculto', async () => {
+  const { telaDeLogin, preencherLogin } = await import(MOD);
+  const { form, els } = pagina([{ id: 'username', name: 'username' }, { name: 'password', type: 'password', autocomplete: 'one-time-code', visivel: false },
+    { id: 'password', autocomplete: 'off' }, { id: 'kc-login', type: 'submit', botao: true }]);
+  assert.deepStrictEqual(telaDeLogin(), { senha: true, codigo: false, captcha: false });
+  assert.ok(preencherLogin({ usuario: '00000000000', senha: 's3nha' }));
+  assert.deepStrictEqual(els.map(e => e.valor), ['00000000000', 's3nha', 's3nha', undefined]);
+  assert.strictEqual(form.clicado, 'kc-login');
 });
 
 test('e-mail do e-SAJ: abre a mensagem certa e lê o código do corpo', async () => {
