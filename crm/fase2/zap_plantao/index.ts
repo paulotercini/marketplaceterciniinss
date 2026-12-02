@@ -548,7 +548,10 @@ export function contexto(x: Contexto) {
       ? ` Casos abertos: ${x.cliente.casos.map((k) => `${k.beneficio || "caso"} (fase ${k.fase}${k.etapa ? `, etapa: ${k.etapa}` : ""})`).join("; ") || "nenhum"}.`
       + (x.processos?.length ? (x.relacao
           ? " Quem escreve não é o(a) cliente: não informe número de processo; se pedir, use acao \"equipe\"."
-          : ` Números dos processos: ${x.processos.join("; ")}. Se a pessoa pedir o número do processo, informe-o com acao "responder" (regra do Paulo de 02.12.2026: o número só vai ao próprio cliente).`) : "")
+          : ` Números dos processos: ${x.processos.join("; ")}. Se a pessoa pedir o número do processo, informe-o com acao "responder" (regra do Paulo de 02.12.2026: o número só vai ao próprio cliente). ` +
+            `Junto, ensine onde consultar: processo na Justiça em primeiro grau, consulta pública do PJe do 1º grau (https://pje1g.trf3.jus.br/pje/ConsultaPublica/listView.seam), digitando o número; ` +
+            `em recurso na Turma Recursal ou no Tribunal (segundo grau), PJe do 2º grau (https://pje2g.trf3.jus.br/pje/ConsultaPublica/listView.seam); ` +
+            `recurso administrativo (número do CRPS), Meu INSS (https://meu.inss.gov.br), em "Consultar Pedidos", com o acesso pela conta gov.br da própria pessoa. Nunca informe nem peça senha.`) : "")
       : " O número não é o telefone principal da ficha: não fale da situação de processo nenhum nem informe número de processo; os atendimentos agendados o Agendador consulta normalmente.")
       + (!x.relacao && x.contato && primeiro(x.contato) && primeiro(x.contato) !== primeiro(x.cliente.nome)
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
