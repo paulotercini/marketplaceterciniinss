@@ -212,7 +212,9 @@ function cumprimentoNoInss(k, ands){
   let dec = "";
   for(const b of crpsBlocos(k)) for(const e of (b.eventos||[])){
     const t = dsa(e.bruto||e.resumo||"");
-    if(/provimento|conhecer d|nao conhec|monocrat|cumprimento de acordao/.test(t)){ const d = isoCrps(e.data)||""; if(d && (!dec || d<dec)) dec = d; }
+    // F988 · só o acórdão favorável (total ou parcial) ou o envio para cumprimento obrigam o INSS a cumprir; a negativa
+    // não, e o movimento do Meu INSS depois dela é de outro pedido (observação do Paulo, 02.12.2026)
+    if(/\bdar(-lhe)? provimento|deu provimento|provimento parcial|cumprimento de acordao|acordao cumprido|analise de acordao/.test(t) && !/negar|nego\b/.test(t)){ const d = isoCrps(e.data)||""; if(d && (!dec || d<dec)) dec = d; }
   }
   return !!dec && (ands||[]).some(a=>!a.excluir && a.origem==="pat" && String(dataDoDb(a)||"").slice(0,10) > dec);
 }

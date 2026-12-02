@@ -1427,3 +1427,5 @@ RX_SUBPROC passa a reconhecer as siglas do PJe (CumSenFaz, CumSen, AI) e RPV/pre
 - F986 (01.12.2026, v14.79): Andamentos do Escritório mostram até as 3 últimas anotações (menos quando longas, teto de 900 caracteres somados; ao menos 1), cada uma com a resposta, e "Ver anotações anteriores (N)" abaixo. Pedido do Paulo; ordem da coluna: Escrever, Prazos e tarefas, Andamentos.
 
 - F987 (02.12.2026): caso no Conselho com decisão do CRPS e movimento do Meu INSS posterior mostra também o cartão do INSS (cumprimento do acórdão); Gestão do caso ganha liga e desliga dos cartões INSS, CRPS e Judicial (automático, ligado, desligado).
+
+- F988 (02.12.2026): o cartão do INSS no Conselho exige acórdão favorável (total ou parcial) ou envio para cumprimento; a negativa não liga o cartão, porque o movimento do Meu INSS posterior é de outro pedido.
