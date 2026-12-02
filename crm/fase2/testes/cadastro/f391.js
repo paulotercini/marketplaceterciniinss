@@ -101,7 +101,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   });
   conf("aberto, Tipo, as três chaves e os ícones numa barra só", barra.umaLinha && barra.tipoNaBarra);
   conf("as chaves e os ícones ficam sem borda", barra.semBorda);
-  conf("a chave do prazo diz uma palavra: Prazo", barra.prazo === "Prazo");
+  conf("a chave do prazo diz + Prazo fatal (F990)", barra.prazo === "+ Prazo fatal");
   const pe = await p.evaluate(() => { const f = document.querySelector(".esc-v12 .esc-fim"), y = e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; };
     const it = [f.querySelector(".esc-frase"), f.querySelector(".tipo-sr"), f.querySelector(".tipo-pc"), f.querySelector(".sug-abrir"), f.querySelector(".esc-reg")];
     return it.map(e => e && [e.className, e.offsetParent ? Math.round(y(e)) : null]); });
@@ -113,7 +113,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("com o Prazo ligado, o pé fica com Ao registrar e o Registrar", !(await vis(p, ".esc-fim .tipo-sr")) && !(await vis(p, ".esc-fim .sug-abrir")));
   await p.locator(".escrever.esc-v12").screenshot({ path: OUT + "/prazo.png" });
   await p.evaluate(() => document.querySelector(".esc-tg-pz").click());
-  await p.evaluate(() => document.querySelector('.tf-nt[data-nat="compromisso"]').click()); await p.waitForTimeout(250);
+  await p.waitForTimeout(250);
   const grade = await p.evaluate(() => { const q = document.getElementById("esc-pnl-tf"), [a, b] = q.querySelectorAll(".rotulo-rap"), [pa, pb] = q.querySelectorAll(".esc-pes");
     const L = e => e.getBoundingClientRect().left; return getComputedStyle(q).display === "grid" && Math.abs(L(a) - L(b)) < 2 && Math.abs(L(pa) - L(pb)) < 2; });
   conf("na Tarefa, Quem faz e Quando ficam alinhados em grade", grade);

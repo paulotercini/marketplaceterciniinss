@@ -83,7 +83,29 @@ function carimboCatalogo(p, prazo){
   const c=catPrazo[p]; if(!c || !prazo || c.fatal!==prazo) return "";
   return `${c.rot} — ${c.n} dias${c.uteis?" úteis":" corridos"} (${c.base}), intimação de ${fmt(c.de)}. `;
 }
+// F990 · as outras providências da mesma anotação: texto e data, com a atribuição do caso
+function provNova(){
+  const b = document.getElementById("esc-provs"); if(!b) return;
+  b.insertAdjacentHTML("beforeend", `<div class="esc-prov"><input type="text" class="esc-prov-t" maxlength="200" placeholder="Outra providência…" aria-label="Providência" oninput="pintarFrase()"><input type="date" class="esc-prov-d" min="${hoje()}" aria-label="Data da providência" onchange="pintarFrase()"><button type="button" class="esc-ic" title="Retirar" aria-label="Retirar a providência" onclick="this.parentNode.remove();pintarFrase()">✕</button></div>`);
+  b.lastElementChild.firstElementChild.focus(); pintarFrase();
+}
+const provsLer = () => [...document.querySelectorAll("#esc-provs .esc-prov")]
+  .map(l=>({txt:l.querySelector(".esc-prov-t").value.trim(), d:l.querySelector(".esc-prov-d").value})).filter(p=>p.txt || p.d);
+// a atribuição é única, como no To Do: quem recebe fica, os demais saem
+async function atribuirSo(casoId, id){
+  const antes = D.atrDoCaso.get(casoId) || [];
+  if(antes.length===1 && antes[0]===id) return;
+  if(!antes.includes(id)) try{ await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:casoId, colaborador_id:id})}); }catch(e){ if(e.status!==409) throw e; }
+  await api(`/rest/v1/atribuicoes?caso_id=eq.${casoId}&colaborador_id=neq.${id}`,{method:"DELETE"});
+  D.atrDoCaso.set(casoId, [id]);
+}
 function tfPessoa(id, btn){
+  if(btn.closest("#esc-pnl-tf")){   // F990 · uma pessoa só
+    tfQuem = [id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = "compromisso";
+    document.querySelectorAll("#esc-pnl-tf .tf-eq").forEach(b=>{ b.classList.toggle("on", b===btn); b.setAttribute("aria-pressed", b===btn); });
+    return pintarFrase();
+  }
   if(!Array.isArray(tfQuem)) tfQuem=[];
   tfQuem = tfQuem.includes(id) ? tfQuem.filter(x=>x!==id) : [...tfQuem, id];
   btn.classList.toggle("on");
@@ -104,7 +126,8 @@ function tfTodos(){
   const nix=document.getElementById("tf-ninguem"); if(nix) nix.classList.remove("on");
 }
 function tfDia(qual, el){
-  if(qual==="sem" && tfQuem && tfQuem.length)
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
+  if(qual==="sem" && tfQuem && tfQuem.length && !painel)
     // tarefa para alguém precisa de data: o "sem lembrete" só vale sem gente
     return aviso("Tarefa para alguém precisa de data — escolha quando lembrar");
   document.querySelectorAll("#tf-box .tf-dt.on").forEach(b=>b.classList.remove("on"));
@@ -119,6 +142,8 @@ function tfDia(qual, el){
   if(el===inp && bt){ bt.classList.add("on"); bt.textContent = fmt(qual); }
   else if(inp && el!==inp){ inp.style.display="none"; inp.value="";
     if(bt) bt.textContent="Escolher a data"; }
+  // F990 · a data faz a tarefa de quem tem a atribuição; sem ninguém, é lembrete de quem anota
+  if(painel){ tfNatureza = !tfData ? null : tfQuem && tfQuem.length ? "compromisso" : "lembrete"; tfTocado = true; pintarFrase(); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -296,6 +321,11 @@ async function novoAndamento(casoUnico){
   const texto=semEstrela(inp.value);
   if(!texto) return;
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
+  // F990 · a atribuição escolhida e as outras providências, lidas antes de a trava zerar a escolha
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
+  const quemSel = painel && Array.isArray(tfQuem) && tfQuem[0] || null, atrNova = tfAtrMudou ? quemSel : null;
+  const provs = painel ? provsLer() : [];
+  if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
     if(document.getElementById("esc-pnl-tf")){
@@ -318,8 +348,9 @@ async function novoAndamento(casoUnico){
   const prazoData=((document.getElementById("and-prazo-data")||{}).value)||"";
   if(prazoCk && prazoCk.checked && !prazoData)
     return aviso("Tarefa com prazo precisa da DATA FATAL — preencha o campo ao lado do ⏰");
-  const textoFinal = (prazoCk && prazoCk.checked)
-    ? `⏰ [PRAZO ${fmt(prazoData)}] ${carimboCatalogo("and", prazoData)}${texto}` : texto;
+  const textoFinal = ((prazoCk && prazoCk.checked)
+    ? `⏰ [PRAZO ${fmt(prazoData)}] ${carimboCatalogo("and", prazoData)}${texto}` : texto)
+    + provs.map(p=>`\n• ${p.txt} (${fmtBarra(p.d).slice(0,5)})`).join("");
   let and;
   // F135 · o botão responde no clique e não aceita segundo clique enquanto
   // grava. ponytail: retorno no botão, não inserção otimista na linha do
@@ -351,9 +382,19 @@ async function novoAndamento(casoUnico){
     const repetir = tfNatureza && tfData ? regraRepetir((document.getElementById("tf-rep")||{}).value, (document.getElementById("tf-rep-apos")||{}).checked) : null;
     try{ await criarTarefasDe(and.id, casoId, pessoas, revisor, tfData, tfNatureza, repetir); }
     catch(e){ aviso("⚠ a tarefa do lembrete não gravou: "+String(e.message||e).slice(0,80)); }
+    // F990 · cada providência é resposta da anotação, com a tarefa dela; a linha do To Do é a da anotação principal
+    for(const [i, p] of provs.entries()) try{
+      const [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:and.id, todo_sync:true})});
+      // shortcut: sem Retorno na principal, a primeira providência leva a data ao "Concluir em" (a ponte acrescenta uma linha)
+      tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:quemSel || eu.id, atribuido_por:eu.id,
+        lembrar_em:p.d, natureza:"compromisso", ...(tfData || i ? {todo_lembrar:p.d} : {})}));
+    }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
+    if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
+    const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";
     tfQuem=null; tfData=undefined; tfNatureza="compromisso";
   }
-  tfTocado = false;
+  tfTocado = tfAtrMudou = false;
   // quem está ATRIBUÍDO ao caso fica sabendo (é essa a função do Atribuído a),
   // além de quem for citado com @ no texto
   await Promise.all([
@@ -378,12 +419,12 @@ async function novoAndamento(casoUnico){
   } else if(prazoDetectado && k && !prazoCancelado && and){
     if(!tfCriouLembrete){
       try{
-        const faz = capE.quem ? capE.quem.id : eu.id;
+        const faz = capE.quem ? capE.quem.id : (quemSel || eu.id);   // F990 · a data lida no texto é de quem tem a atribuição
         const [tf]=await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
           body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz,
                                atribuido_por:eu.id, lembrar_em:prazoDetectado, natureza:faz===eu.id ? "lembrete" : "compromisso"})});
         tarefaNaMemoria(tf);
-        lembrou=faz===eu.id ? ` · 🗓 lembrete para ${fmt(prazoDetectado)}` : ` · tarefa de ${capE.quem.nome} para ${fmt(prazoDetectado)}`;
+        lembrou=faz===eu.id ? ` · 🗓 lembrete para ${fmt(prazoDetectado)}` : ` · tarefa de ${((D.colPorId.get(faz)||{}).nome||"").split(" ")[0]} para ${fmt(prazoDetectado)}`;
       }catch(e){}
     }
   }

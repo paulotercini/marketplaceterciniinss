@@ -1113,7 +1113,7 @@ function dbDespacho(k, ands){
   }
   const nota = vis[0], aberto = !!_dbAnt.get(k.id);
   const umaNota = (x, i) => {
-    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id);
+    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id && !/^↳ /.test(a.texto||""));   // F990 · a providência já está no texto da anotação
     return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
         <p class="db-txt">${dbDataHora(x.criado_em)}${esc(String(x.texto||"").slice(0, i ? 600 : 1000))}</p>

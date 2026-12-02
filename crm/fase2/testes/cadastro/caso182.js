@@ -143,10 +143,11 @@ const DADOS = {
     tgs: [...document.querySelectorAll("#tf-box .esc-tgs .esc-tg")].map(b => b.textContent.trim()),
     pnl: !document.getElementById("esc-pnl-tf").hidden, frase: document.getElementById("esc-frase").textContent }));
   // teste 11.88, REC-06: a Tarefa nasce desligada; ligada, a frase diz o que falta
-  conf("as três chaves: Tarefa, Prazo fatal e Lembrete, com a Tarefa desligada", comp.tgs.join("|") === "Tarefa|Prazo fatal|Lembrete" && !comp.pnl && /^Ao registrar: anota no Escritório$/.test(comp.frase));
-  await p.evaluate(() => document.querySelector('.tf-nt[data-nat="compromisso"]').click());
-  conf("ligada a Tarefa, a frase diz o que falta antes de registrar", await p.evaluate(() => !document.getElementById("esc-pnl-tf").hidden &&
-    /^Ao registrar: anota no Escritório, cria tarefa \(falta quem faz\)/.test(document.getElementById("esc-frase").textContent)));
+  conf("as três chaves: Tarefa, Prazo fatal e Lembrete, com a Tarefa desligada", comp.tgs.join("|") === "+ Providência|+ Prazo fatal" && comp.pnl && /^Ao anotar: anota no Escritório$/.test(comp.frase));
+  await p.evaluate(() => provNova());
+  conf("a providência sem texto e sem data aparece na frase como incompleta (F990)", await p.evaluate(() => { const l = document.querySelector("#esc-provs .esc-prov");
+    l.querySelector(".esc-prov-t").value = "Pedir prontuário"; l.querySelector(".esc-prov-t").dispatchEvent(new Event("input", { bubbles: true }));
+    const f = /cria 1 providência \(falta o texto ou a data\)/.test(document.getElementById("esc-frase").textContent); l.querySelector("button").click(); return f && !provsLer().length; }));
   await p.evaluate(() => { const t = document.getElementById("and-texto"); t.value = "[CONTATO] Cliente orientado"; t.dispatchEvent(new Event("input", { bubbles: true })); });
   await p.evaluate(() => document.querySelector('#tf-box .tf-eq').click());
   await p.evaluate(() => document.querySelector('#tf-box [data-tfd="3"]').click());
@@ -154,13 +155,14 @@ const DADOS = {
   await p.evaluate(v => { const i = document.getElementById("and-prazo-data"); i.value = v; i.dispatchEvent(new Event("change", { bubbles: true })); }, d(10));
   await p.waitForTimeout(100);
   const fr = await p.evaluate(() => ({ f: document.getElementById("esc-frase").textContent, pz: !document.getElementById("esc-pnl-pz").hidden }));
-  conf("com tipo, pessoa, data e prazo a frase conta tudo", /anota como contato, cria tarefa para Paulo em \d\d\/\d\d, marca prazo fatal em \d\d\/\d\d\/\d{4}/.test(fr.f) && fr.pz);
+  conf("com tipo, pessoa, data e prazo a frase conta tudo", /anota como contato, atribui o caso a Paulo, cria tarefa para Paulo em \d\d\/\d\d, marca prazo fatal em \d\d\/\d\d\/\d{4}/.test(fr.f) && fr.pz);
   // desligar a Tarefa e o prazo: a anotação grava sem tarefa
-  await p.evaluate(() => { document.querySelector('.tf-nt[data-nat="compromisso"]').click(); document.querySelector(".esc-tg-pz").click(); });
-  conf("desligada a Tarefa, o quadro fecha e a frase só anota", await p.evaluate(() => document.getElementById("esc-pnl-tf").hidden && tfNatureza === null && /^Ao registrar: anota como contato$/.test(document.getElementById("esc-frase").textContent)));
+  await p.evaluate(() => { document.querySelector('#tf-box [data-tfd="sem"]').click(); document.querySelector(".esc-tg-pz").click(); });
+  conf("sem data, não há tarefa e a frase anota e atribui", await p.evaluate(() => tfNatureza === null && /^Ao anotar: anota como contato, atribui o caso a Paulo$/.test(document.getElementById("esc-frase").textContent)));
   escritos.length = 0;
-  await p.evaluate(id => novoAndamento(id), CASO1); await p.waitForTimeout(500);
+  await p.evaluate(id => { D.atrDoCaso.set(id, []); return novoAndamento(id); }, CASO1); await p.waitForTimeout(500);
   conf("registra sem tarefa e sem prazo", escritos.some(e => e.t === "andamentos" && e.m === "POST" && /Cliente orientado/.test(e.corpo)) && !escritos.some(e => e.t === "andamento_tarefas" && e.m === "POST"));
+  conf("a atribuição escolhida grava no caso (F990)", escritos.some(e => e.t === "atribuicoes" && e.m === "POST"));
 
   for (const [nome, v] of ok) console.log(`${v ? "PASSOU" : "FALHOU"}  ${nome}`);
   console.log(`erros de console: ${erros.length ? erros.join(" | ") : "nenhum"}`);

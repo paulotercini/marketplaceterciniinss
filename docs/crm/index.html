@@ -7511,7 +7511,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .tq{border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);overflow:hidden;margin:8px 0}
 .tq-cab{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--p-vermelho-21);color:var(--p-branco);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
 .tq-n{margin-left:auto;background:color-mix(in srgb,var(--p-branco) 22%,transparent);border-radius:4px;padding:0 6px;font-variant-numeric:tabular-nums}
-.tq-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--borda)}
+.tq-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--borda)}
 .tq-cab+.tq-it{border-top:0}
 .tq-selo{font-size:12px;font-weight:500;border-radius:4px;padding:2px 6px;text-align:center;white-space:nowrap;border:1px solid var(--borda);color:var(--cinza)}
 .tq-selo.fatal{background:var(--p-vermelho-21);border-color:var(--p-vermelho-21);color:var(--p-branco)}
@@ -7530,7 +7530,16 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .tq-feita{opacity:.55}.tq-feita :is(.tq-desc,.tq-data){text-decoration:line-through}
 .tq-foco{background:var(--p-ambar-5)!important;transition:background .6s}
 @media (prefers-reduced-motion:reduce){.tq-foco{transition:none}}
-@media (max-width:480px){.tq-it{grid-template-columns:minmax(0,1fr) auto auto}.tq-selo{grid-column:1/-1;justify-self:start}}
+/* F990 · Escrever com Atribuir a e Retorno à vista, as providências e o ⋯ de repetir e revisar */
+html[data-tema="v10"] .esc-v12 .esc-rep{grid-column:1/-1}
+html[data-tema="v10"] .esc-v12 .esc-rep>summary{display:inline-flex;align-items:center;list-style:none;cursor:pointer}
+html[data-tema="v10"] .esc-v12 .esc-rep>summary::-webkit-details-marker{display:none}
+html[data-tema="v10"] .esc-v12 .esc-rep[open]>.esc-pes{margin-top:8px}
+html[data-tema="v10"] .esc-v12 .esc-provs{display:flex;flex-direction:column;gap:6px}
+html[data-tema="v10"] .esc-v12 .esc-provs:empty{display:none}
+html[data-tema="v10"] .esc-v12 .esc-prov{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;border:1px solid var(--borda);border-radius:6px;background:var(--branco);color:var(--texto);font:inherit;font-size:13px}
+@media (max-width:480px){.tq-it{grid-template-columns:minmax(0,1fr) auto auto auto}.tq-selo{grid-column:1/-1;justify-self:start}}
 /* destaque do atendimento agendado no canto direito da barra Responder/Nota interna/Indicar à IA */
 .ze-modos-linha{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .ze-agend-dest{margin-left:auto;margin-bottom:6px;padding:2px 10px;border-radius:8px;background:var(--p-azul-3);color:var(--p-azul-43);font-size:12px;font-weight:500}
@@ -7558,7 +7567,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.80</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.81</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12729,7 +12738,7 @@ function dbDespacho(k, ands){
   }
   const nota = vis[0], aberto = !!_dbAnt.get(k.id);
   const umaNota = (x, i) => {
-    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id);
+    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id && !/^↳ /.test(a.texto||""));   // F990 · a providência já está no texto da anotação
     return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
         <p class="db-txt">${dbDataHora(x.criado_em)}${esc(String(x.texto||"").slice(0, i ? 600 : 1000))}</p>
@@ -47229,36 +47238,36 @@ function composerCaso(k){
   // do clique o que vai nascer. Tarefa e Lembrete são as duas naturezas da
   // F116 (uma exclui a outra); desligadas as duas, a anotação vai sem tarefa.
   // teste 11.88, REC-06: no compositor de chaves a Tarefa nasce desligada, e a anotação simples grava sem clique a mais
-  if(v10 && !tfTocado){ tfNatureza = null; tfQuem = []; tfData = null; }
-  const tg = (nat, rot, dica) => `<button class="esc-tg tf-nt ${tfNatureza===nat?"on":""}" data-nat="${nat}"
-          aria-pressed="${tfNatureza===nat}" onclick="tfNat('${nat}',this)" title="${dica}">${rot}</button>`;
+  // F990 · Atribuir a e Retorno sempre à vista (decisão do Paulo de 01.12.2026): a atribuição do caso vem acesa, e a data faz a tarefa
+  if(v10 && !tfTocado){ tfNatureza = null; tfQuem = equipe.slice(0,1); tfData = null; tfAtrMudou = false; }
   const prazoTg = listaDe(k)!=="🗓 Tarefas com Prazo"
     ? `<label class="esc-tg esc-tg-pz" title="prazo fatal: o dia em que o direito morre. O caso vai para 🗓 Tarefas com Prazo, ordenado pela data fatal">
-          <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">Prazo<span class="sr-only"> fatal</span></label>`
+          <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">+ Prazo fatal</label>`
     : prazoRow;
-  const pessoas = `${equipeAtiva().map(co=>`<button class="esc-pill fx-av tf-eq"
-          data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="${esc(co.nome)}"
-          onclick="tfPessoa('${co.id}',this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
-        <button class="esc-pill tf-todos" id="tf-todos" onclick="tfTodos()" title="a equipe inteira: uma tarefa para cada colaborador ativo">todos</button>
-        ${seletorRevisor("tf-rev")}`;
+  const pessoas = equipeAtiva().map(co=>{ const on = (tfQuem||[]).includes(co.id);
+    return `<button class="esc-pill fx-av tf-eq${on?" on":""}" aria-pressed="${on}"
+          data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="atribuir a ${esc(co.nome)}"
+          onclick="tfPessoa('${co.id}',this)">${esc(co.nome.split(" ")[0])}</button>`; }).join("");
   const quando = [["hoje","Hoje"],["amanha","Amanhã"],["3","+3 dias"],["7","+7 dias"]].map(([q,r])=>
           `<button class="esc-pill btn-rap tf-dt" data-tfd="${q}" onclick="tfDia('${q}',this)">${r}</button>`).join("")
         + `<button class="esc-pill btn-rap tf-dt" id="tf-escolher" onclick="tfEscolherData(this)" title="escolher a data no calendário">Escolher</button>
-        <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">`;
+        <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">
+        <button class="esc-pill btn-rap tf-dt" data-tfd="sem" onclick="tfDia('sem',this)" title="anotar sem data de retorno">sem data</button>`;
   const escrever = v10
     ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12">
       ${area}${encerrado ? "" : botaoGravarCaso(k)}
       <div class="esc-barra" id="tf-box">
-        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span>${tg("compromisso","Tarefa","trabalho marcado para alguém num dia")}${prazoTg}${tg("lembrete","Lembrete","só um aviso no dia, por padrão para você")}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
-        <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf"${tfNatureza?"":" hidden"}>
-          <span class="rotulo-rap">Quem faz</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Quando</span><span class="esc-pes">${quando}</span>
-          <span class="rotulo-rap">Repetir</span><span class="esc-pes"><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
-          <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label></span></div>
+        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
+        <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
+          <span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Retorno</span><span class="esc-pes">${quando}</span>
+          <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
+          <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
+        <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
         <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Tarefa · Prazo · Lembrete</span></div>
-          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Registrar</button></div>
+          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Retorno · Prazo</span></div>
+          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
       </div>
       <div id="and-prazo-chip"></div>
       ${caixas}
@@ -53114,7 +53123,7 @@ async function salvarProrrog(casoId, pedida){
 let tfQuem = null, tfData;
 // F116 · a natureza da data escolhida no compositor. Compromisso é trabalho
 // marcado; lembrete é aviso. O prazo fatal não passa por aqui, ele tem o ⏰.
-let tfNatureza = "compromisso", tfTocado = false;
+let tfNatureza = "compromisso", tfTocado = false, tfAtrMudou = false;
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,
@@ -53188,8 +53197,12 @@ function fraseRegistro(){
   const lista = xs => xs.length>1 ? xs.slice(0,-1).join(", ")+" e "+xs[xs.length-1] : xs[0]||"";
   const dia = tfData ? fmtBarra(tfData).slice(0,5) : "";
   const p = [respondeA ? "responde ao comentário marcado" : m ? `anota como ${m[1].toLowerCase()}` : "anota no Escritório"];
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");   // F990 · Atribuir a e Retorno sempre à vista
+  if(painel && tfAtrMudou && tfQuem && tfQuem.length) p.push(`atribui o caso a ${nomes(tfQuem)[0]}`);
   if(tfNatureza==="compromisso")
     p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta quando)"}` : "cria tarefa (falta quem faz)");
+  const pv = provsLer();
+  if(pv.length) p.push(`cria ${pv.length} providência${pv.length>1?"s":""}${pv.some(x=>!x.txt||!x.d) ? " (falta o texto ou a data)" : ` (${pv.map(x=>fmtBarra(x.d).slice(0,5)).join(", ")})`}`);
   if(tfNatureza==="lembrete")
     p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta quando)"}`);
   const ck = document.getElementById("and-prazo-ck"), pd = (document.getElementById("and-prazo-data")||{}).value;
@@ -53204,7 +53217,7 @@ function fraseRegistro(){
 }
 function pintarFrase(){
   const el = document.getElementById("esc-frase");
-  if(el) el.innerHTML = `Ao registrar: <b>${esc(fraseRegistro())}</b>`;
+  if(el) el.innerHTML = `${document.querySelector("#esc-pnl-tf .tf-eq") ? "Ao anotar" : "Ao registrar"}: <b>${esc(fraseRegistro())}</b>`;
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)
 function proxDiaUtil(iso){
@@ -53369,7 +53382,29 @@ function carimboCatalogo(p, prazo){
   const c=catPrazo[p]; if(!c || !prazo || c.fatal!==prazo) return "";
   return `${c.rot} — ${c.n} dias${c.uteis?" úteis":" corridos"} (${c.base}), intimação de ${fmt(c.de)}. `;
 }
+// F990 · as outras providências da mesma anotação: texto e data, com a atribuição do caso
+function provNova(){
+  const b = document.getElementById("esc-provs"); if(!b) return;
+  b.insertAdjacentHTML("beforeend", `<div class="esc-prov"><input type="text" class="esc-prov-t" maxlength="200" placeholder="Outra providência…" aria-label="Providência" oninput="pintarFrase()"><input type="date" class="esc-prov-d" min="${hoje()}" aria-label="Data da providência" onchange="pintarFrase()"><button type="button" class="esc-ic" title="Retirar" aria-label="Retirar a providência" onclick="this.parentNode.remove();pintarFrase()">✕</button></div>`);
+  b.lastElementChild.firstElementChild.focus(); pintarFrase();
+}
+const provsLer = () => [...document.querySelectorAll("#esc-provs .esc-prov")]
+  .map(l=>({txt:l.querySelector(".esc-prov-t").value.trim(), d:l.querySelector(".esc-prov-d").value})).filter(p=>p.txt || p.d);
+// a atribuição é única, como no To Do: quem recebe fica, os demais saem
+async function atribuirSo(casoId, id){
+  const antes = D.atrDoCaso.get(casoId) || [];
+  if(antes.length===1 && antes[0]===id) return;
+  if(!antes.includes(id)) try{ await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:casoId, colaborador_id:id})}); }catch(e){ if(e.status!==409) throw e; }
+  await api(`/rest/v1/atribuicoes?caso_id=eq.${casoId}&colaborador_id=neq.${id}`,{method:"DELETE"});
+  D.atrDoCaso.set(casoId, [id]);
+}
 function tfPessoa(id, btn){
+  if(btn.closest("#esc-pnl-tf")){   // F990 · uma pessoa só
+    tfQuem = [id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = "compromisso";
+    document.querySelectorAll("#esc-pnl-tf .tf-eq").forEach(b=>{ b.classList.toggle("on", b===btn); b.setAttribute("aria-pressed", b===btn); });
+    return pintarFrase();
+  }
   if(!Array.isArray(tfQuem)) tfQuem=[];
   tfQuem = tfQuem.includes(id) ? tfQuem.filter(x=>x!==id) : [...tfQuem, id];
   btn.classList.toggle("on");
@@ -53390,7 +53425,8 @@ function tfTodos(){
   const nix=document.getElementById("tf-ninguem"); if(nix) nix.classList.remove("on");
 }
 function tfDia(qual, el){
-  if(qual==="sem" && tfQuem && tfQuem.length)
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
+  if(qual==="sem" && tfQuem && tfQuem.length && !painel)
     // tarefa para alguém precisa de data: o "sem lembrete" só vale sem gente
     return aviso("Tarefa para alguém precisa de data — escolha quando lembrar");
   document.querySelectorAll("#tf-box .tf-dt.on").forEach(b=>b.classList.remove("on"));
@@ -53405,6 +53441,8 @@ function tfDia(qual, el){
   if(el===inp && bt){ bt.classList.add("on"); bt.textContent = fmt(qual); }
   else if(inp && el!==inp){ inp.style.display="none"; inp.value="";
     if(bt) bt.textContent="Escolher a data"; }
+  // F990 · a data faz a tarefa de quem tem a atribuição; sem ninguém, é lembrete de quem anota
+  if(painel){ tfNatureza = !tfData ? null : tfQuem && tfQuem.length ? "compromisso" : "lembrete"; tfTocado = true; pintarFrase(); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -53582,6 +53620,11 @@ async function novoAndamento(casoUnico){
   const texto=semEstrela(inp.value);
   if(!texto) return;
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
+  // F990 · a atribuição escolhida e as outras providências, lidas antes de a trava zerar a escolha
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
+  const quemSel = painel && Array.isArray(tfQuem) && tfQuem[0] || null, atrNova = tfAtrMudou ? quemSel : null;
+  const provs = painel ? provsLer() : [];
+  if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
     if(document.getElementById("esc-pnl-tf")){
@@ -53604,8 +53647,9 @@ async function novoAndamento(casoUnico){
   const prazoData=((document.getElementById("and-prazo-data")||{}).value)||"";
   if(prazoCk && prazoCk.checked && !prazoData)
     return aviso("Tarefa com prazo precisa da DATA FATAL — preencha o campo ao lado do ⏰");
-  const textoFinal = (prazoCk && prazoCk.checked)
-    ? `⏰ [PRAZO ${fmt(prazoData)}] ${carimboCatalogo("and", prazoData)}${texto}` : texto;
+  const textoFinal = ((prazoCk && prazoCk.checked)
+    ? `⏰ [PRAZO ${fmt(prazoData)}] ${carimboCatalogo("and", prazoData)}${texto}` : texto)
+    + provs.map(p=>`\n• ${p.txt} (${fmtBarra(p.d).slice(0,5)})`).join("");
   let and;
   // F135 · o botão responde no clique e não aceita segundo clique enquanto
   // grava. ponytail: retorno no botão, não inserção otimista na linha do
@@ -53637,9 +53681,19 @@ async function novoAndamento(casoUnico){
     const repetir = tfNatureza && tfData ? regraRepetir((document.getElementById("tf-rep")||{}).value, (document.getElementById("tf-rep-apos")||{}).checked) : null;
     try{ await criarTarefasDe(and.id, casoId, pessoas, revisor, tfData, tfNatureza, repetir); }
     catch(e){ aviso("⚠ a tarefa do lembrete não gravou: "+String(e.message||e).slice(0,80)); }
+    // F990 · cada providência é resposta da anotação, com a tarefa dela; a linha do To Do é a da anotação principal
+    for(const [i, p] of provs.entries()) try{
+      const [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:and.id, todo_sync:true})});
+      // shortcut: sem Retorno na principal, a primeira providência leva a data ao "Concluir em" (a ponte acrescenta uma linha)
+      tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:quemSel || eu.id, atribuido_por:eu.id,
+        lembrar_em:p.d, natureza:"compromisso", ...(tfData || i ? {todo_lembrar:p.d} : {})}));
+    }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
+    if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
+    const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";
     tfQuem=null; tfData=undefined; tfNatureza="compromisso";
   }
-  tfTocado = false;
+  tfTocado = tfAtrMudou = false;
   // quem está ATRIBUÍDO ao caso fica sabendo (é essa a função do Atribuído a),
   // além de quem for citado com @ no texto
   await Promise.all([
@@ -53664,12 +53718,12 @@ async function novoAndamento(casoUnico){
   } else if(prazoDetectado && k && !prazoCancelado && and){
     if(!tfCriouLembrete){
       try{
-        const faz = capE.quem ? capE.quem.id : eu.id;
+        const faz = capE.quem ? capE.quem.id : (quemSel || eu.id);   // F990 · a data lida no texto é de quem tem a atribuição
         const [tf]=await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
           body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz,
                                atribuido_por:eu.id, lembrar_em:prazoDetectado, natureza:faz===eu.id ? "lembrete" : "compromisso"})});
         tarefaNaMemoria(tf);
-        lembrou=faz===eu.id ? ` · 🗓 lembrete para ${fmt(prazoDetectado)}` : ` · tarefa de ${capE.quem.nome} para ${fmt(prazoDetectado)}`;
+        lembrou=faz===eu.id ? ` · 🗓 lembrete para ${fmt(prazoDetectado)}` : ` · tarefa de ${((D.colPorId.get(faz)||{}).nome||"").split(" ")[0]} para ${fmt(prazoDetectado)}`;
       }catch(e){}
     }
   }
@@ -63791,6 +63845,7 @@ function tqLinha(casoId, r, feita){
       <div class="tq-desc">${esc(r.desc)}</div></div>
     ${tqAvatar(r.colaborador_id)}
     ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
+    ${podeGravarCaso() ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
   </div>`;
 }
 
@@ -63803,6 +63858,21 @@ function tqDesenhar(casoId){
     ${q.abertas.map(r=>tqLinha(casoId, r)).join("")}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
+}
+// F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
+async function tqConcluir(casoId, id, feita){
+  if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
+  const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id);
+  const grava = async v => {
+    await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
+    const t = (D.tarefasPorCaso.get(casoId)||[]).find(x=>x.id===id); if(t) t.concluida_em = v;
+    if(k) await tqCarregar(k);
+  };
+  try{
+    if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
+    await grava(feita ? new Date().toISOString() : null);
+    if(feita) avisoDesfazer("Providência concluída", ()=>grava(null).catch(()=>aviso("Não foi possível desfazer")));
+  }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 
