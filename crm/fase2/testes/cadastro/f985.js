@@ -104,6 +104,20 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(".tq-rod .tq-link").click();
   conf("ver concluídas (1) mostra a concluída riscada", await p.locator(".tq .tq-feita").count() === 1 && /ocultar/.test(await p.locator(".tq-rod").innerText()));
   await p.screenshot({ path: path.join(OUT, "concluidas.png") });
+  // F990 · Concluir em cada linha, com Desfazer na concluída; a providência nasce no Escrever
+  const tM = T.andamento_tarefas[1];
+  await p.locator(`.tq-it[data-tq="${tM.id}"] button`, { hasText: "Concluir" }).click(); await p.waitForTimeout(400);
+  conf("F990 · Concluir na linha grava a conclusão e a linha vai para as concluídas", !!tM.concluida_em && await p.locator(`.tq-it.tq-feita[data-tq="${tM.id}"]`).count() <= 1 && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 0);
+  await p.evaluate(([k, t]) => tqConcluir(k, t, false), [k1.id, tM.id]); await p.waitForTimeout(400);
+  conf("F990 · Desfazer reabre a tarefa", tM.concluida_em === null && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 1);
+  await p.click("#and-texto"); await p.waitForTimeout(200);
+  const nAnd = T.andamentos.length, nTar = T.andamento_tarefas.length;
+  await p.evaluate(([k, d]) => { const t = document.getElementById("and-texto"); t.value = "Laudo juntado"; t.dispatchEvent(new Event("input", { bubbles: true }));
+    provNova(); const l = document.querySelector("#esc-provs .esc-prov"); l.querySelector(".esc-prov-t").value = "Pedir prontuário"; l.querySelector(".esc-prov-d").value = d;
+    return novoAndamento(k); }, [k1.id, iso(5)]); await p.waitForTimeout(600);
+  const novas = T.andamentos.slice(nAnd), filha = novas.find(a => /^↳ Pedir prontuário/.test(a.texto || "")), mae = novas.find(a => /Laudo juntado/.test(a.texto || ""));
+  const tarP = T.andamento_tarefas.slice(nTar).find(t => filha && t.andamento_id === filha.id);
+  conf("F990 · a providência grava como resposta da anotação, com tarefa e data próprias", !!mae && /• Pedir prontuário/.test(mae.texto) && !!filha && filha.responde_a === mae.id && !!tarP && tarP.lembrar_em === iso(5) && tarP.colaborador_id === PAULO);
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c2, k2));
   await p.waitForTimeout(500);

@@ -61,6 +61,7 @@ function tqLinha(casoId, r, feita){
       <div class="tq-desc">${esc(r.desc)}</div></div>
     ${tqAvatar(r.colaborador_id)}
     ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
+    ${podeGravarCaso() ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
   </div>`;
 }
 
@@ -73,6 +74,21 @@ function tqDesenhar(casoId){
     ${q.abertas.map(r=>tqLinha(casoId, r)).join("")}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
+}
+// F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
+async function tqConcluir(casoId, id, feita){
+  if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
+  const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id);
+  const grava = async v => {
+    await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
+    const t = (D.tarefasPorCaso.get(casoId)||[]).find(x=>x.id===id); if(t) t.concluida_em = v;
+    if(k) await tqCarregar(k);
+  };
+  try{
+    if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
+    await grava(feita ? new Date().toISOString() : null);
+    if(feita) avisoDesfazer("Providência concluída", ()=>grava(null).catch(()=>aviso("Não foi possível desfazer")));
+  }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 

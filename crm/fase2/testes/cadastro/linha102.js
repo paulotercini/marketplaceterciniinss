@@ -244,17 +244,17 @@ FIX.andamento_tarefas = [{ id: "t0000000-0000-0000-0000-0000000f1021", andamento
   conf("F244 · fechado: fica à vista só o campo (os tipos e o Sugestões aparecem ao clicar nele)", !fechado.sug && fechado.campo && !fechado.prazo);
   await p.click("#and-texto"); await p.waitForTimeout(250);
   // teste 11.88, REC-06: a Tarefa nasce desligada; o quadro Quem faz/Quando abre ao ligá-la
-  const semTarefa = await p.evaluate(`(() => { ${VIS} return !vis("#esc-pnl-tf"); })()`);
-  conf("aberto, a Tarefa nasce desligada e o quadro Quem faz/Quando fica fechado", semTarefa);
-  await p.evaluate(() => document.querySelector('.tf-nt[data-nat="compromisso"]').click()); await p.waitForTimeout(250);
+  // F990 · Atribuir a e Retorno ficam à vista, sem chave; a tarefa nasce da data
+  const semTarefa = await p.evaluate(`(() => { ${VIS} return vis("#esc-pnl-tf") && tfNatureza === null && !document.querySelector(".tf-nt"); })()`);
+  conf("aberto, Atribuir a e Retorno ficam à vista e nenhuma tarefa nasce sem data (F990)", semTarefa);
   const aberto = await p.evaluate(`(() => { ${VIS}
     const linhas = [...document.querySelectorAll("#tf-box .esc-linha")];
     const y = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
     const mesmaLinha = (a, b) => Math.abs(y(document.querySelector(a)) - y(document.querySelector(b))) < 10;
     return { barra: vis("#tf-box"), linhas: linhas.length,
       // F182 · linha 1 = as chaves Tarefa, Prazo fatal e Lembrete com as ferramentas; linha 2 = a frase "Ao registrar" e o Registrar
-      l1: linhas[0] && /Prazo fatal/.test(linhas[0].textContent) && linhas[0].querySelectorAll(".tf-nt").length === 2 && !!linhas[0].querySelector(".esc-ic"),
-      l2: linhas[1] && /^Ao registrar/.test(linhas[1].textContent.trim()) && !!linhas[1].querySelector(".esc-reg"),
+      l1: linhas[0] && /Prazo fatal/.test(linhas[0].textContent) && /Providência/.test(linhas[0].textContent) && !!linhas[0].querySelector(".esc-ic"),
+      l2: linhas[1] && /^Ao anotar/.test(linhas[1].textContent.trim()) && !!linhas[1].querySelector(".esc-reg"),
       quem: vis("#esc-pnl-tf"),
       icone: getComputedStyle(document.querySelector(".esc-ic svg")).width }; })()`);
   conf("aberto: linha 1 = as chaves e as ferramentas; o quadro Quem faz/Quando aberto pela Tarefa; linha 2 = Ao registrar e o Registrar", aberto.barra && aberto.linhas === 2 && aberto.l1 && aberto.l2 && aberto.quem);
@@ -469,10 +469,7 @@ FIX.andamento_tarefas = [{ id: "t0000000-0000-0000-0000-0000000f1021", andamento
   await p.waitForTimeout(250);
   conf("o compositor separa as três naturezas: o ⏰ é o PRAZO FATAL, e ao lado se escolhe compromisso ou lembrete", await p.evaluate(() =>
     /Prazo fatal/.test(document.querySelector(".esc-linha .esc-tg-pz").textContent)
-    && [...document.querySelectorAll(".tf-nt")].map(b => b.dataset.nat).join("|") === "compromisso|lembrete"));
-  await p.evaluate(() => document.querySelector('.tf-nt[data-nat="lembrete"]').click());
-  conf("escolher lembrete acende só ele", await p.evaluate(() => tfNatureza === "lembrete"
-    && !document.querySelector('.tf-nt[data-nat="compromisso"]').classList.contains("on")));
+    && !document.querySelector(".tf-nt") && /Atribuir a/.test(document.getElementById("esc-pnl-tf").textContent)));
   await p.click("#and-texto");
   await p.evaluate(() => { const t = document.getElementById("and-texto");
     t.value = "Voltar a olhar a aposentadoria futura"; t.dispatchEvent(new Event("input")); });
@@ -480,6 +477,7 @@ FIX.andamento_tarefas = [{ id: "t0000000-0000-0000-0000-0000000f1021", andamento
   await p.evaluate(() => { tfQuem = []; tfDia("7", document.querySelector('#tf-box [data-tfd="7"]')); });
   conf("a barra do compositor está aberta para registrar", await p.evaluate(() =>
     !!document.getElementById("tf-box") && typeof tfData === "string"));
+  conf("sem atribuição, a data vira lembrete de quem anota (F990)", await p.evaluate(() => tfNatureza === "lembrete"));
   await p.evaluate(() => novoAndamento(casoSel)); await p.waitForTimeout(600);
   const tf = escritos.filter(e => e.t === "andamento_tarefas" && e.m === "POST").map(e => JSON.parse(e.corpo)).pop();
   // a data é a que o próprio botão "+7 dias" produz: maisDias() pula para o
