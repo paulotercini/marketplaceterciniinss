@@ -679,6 +679,7 @@ async function iniciar(){
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
     ponto(); setInterval(ponto, 60000); }

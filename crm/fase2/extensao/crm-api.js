@@ -361,3 +361,19 @@ export async function gastarTentativas(ps) {
   for (const p of ps || []) for (const k of [...(p.pend || []), p.ini].filter(Boolean)) tent[k] = (tent[k] || 0) + 1;
   await chrome.storage.local.set({ pje_tentativas: tent });
 }
+
+// F989 · a fila do "entrar nos portais" (tabela portais_pedidos): o CRM pede a
+// rodada e responde o código do segundo fator; a extensão lê e dá o resultado
+export async function pedidos(consulta = '', metodo = 'GET', corpo = null) {
+  const { url } = await config();
+  const r = await fetchTeimoso(`${url}/rest/v1/portais_pedidos${consulta}`, { method: metodo,
+    headers: { ...await cabecalhos(), Prefer: 'return=representation' }, body: corpo ? JSON.stringify(corpo) : undefined });
+  if (!r.ok) throw new Error(`fila dos portais (${r.status})`);
+  return r.json();
+}
+
+// F989 · aviso no celular do Paulo (push do CRM) quando um portal espera o código do token
+export async function avisarCelular(portal) {
+  const { url } = await config();
+  await fetch(`${url}/functions/v1/zap_push`, { method: 'POST', headers: await cabecalhos(), body: JSON.stringify({ portal }) });
+}

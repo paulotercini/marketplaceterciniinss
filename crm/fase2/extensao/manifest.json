@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CRM Tercini — atualizar",
-  "version": "1.41.0",
+  "version": "1.42.0",
   "description": "Traz para o CRM o que mudou no INSS (PAT/GERID), nos recursos (e-Recursos), no PJe do TRF3 e no eproc e e-SAJ do TJSP (1º e 2º grau), pela sua própria sessão logada.",
   "permissions": [
     "storage",
@@ -18,6 +18,10 @@
     "https://pje2g.trf3.jus.br/*",
     "https://*.tjsp.jus.br/*",
     "https://esaj.tjsp.jus.br/*",
+    "https://sso.cloud.pje.jus.br/*",
+    "https://outlook.live.com/*",
+    "https://*.inss.gov.br/*",
+    "https://*.dataprev.gov.br/*",
     "https://*.supabase.co/*"
   ],
   "background": {

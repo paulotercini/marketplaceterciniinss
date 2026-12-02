@@ -135,7 +135,7 @@ async function origemOk(req: Request) {
 if (typeof Deno !== "undefined") Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ erro: "use POST" }, 405);
-  let p: { mensagem_id?: string; mencao_id?: string; resumo?: boolean; lembretes?: boolean; preparar?: boolean; teste?: boolean };
+  let p: { mensagem_id?: string; mencao_id?: string; resumo?: boolean; lembretes?: boolean; preparar?: boolean; teste?: boolean; portal?: string };
   try { p = await req.json(); } catch { return json({ erro: "pedido inválido" }, 400); }
   try {
     if (p.preparar) return json({ publica: (await chaves()).publica });
@@ -144,6 +144,14 @@ if (typeof Deno !== "undefined") Deno.serve(async (req) => {
       if (!eu) return json({ erro: "sem permissão" }, 401);
       const r = await sb(`/rest/v1/push_inscricoes?select=*&colaborador_id=eq.${eu}`);
       const n = await enviar(r.ok ? await r.json() : [], { title: "WhatsApp · CRM", body: "Teste: o aviso chega neste aparelho.", tag: "crm-zap-teste", data: { crm: "zap" } });
+      return json({ enviados: n });
+    }
+    // F989 · a extensão de coletas, logada como o colaborador, avisa o celular DELE de que um portal espera o código
+    if (p.portal) {
+      const eu = await quemPede(req);
+      if (!eu) return json({ erro: "sem permissão" }, 401);
+      const r = await sb(`/rest/v1/push_inscricoes?select=*&colaborador_id=eq.${eu}`);
+      const n = await enviar(r.ok ? await r.json() : [], { title: "Portais · CRM", body: `${String(p.portal).slice(0, 40)} aguarda o código do token.`, tag: "crm-portais", data: { crm: "portais" } });
       return json({ enviados: n });
     }
     // F515 · preparar e teste vêm do navegador; daqui para baixo quem chama é o banco
