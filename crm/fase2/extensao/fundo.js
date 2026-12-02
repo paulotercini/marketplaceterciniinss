@@ -1,6 +1,6 @@
 import * as API from './crm-api.js';
 import { sessaoCaida } from './sessao.js';
-import { telaDeLogin, preencherLogin } from './login.js';
+import { telaDeLogin, preencherLogin, codigosNoOutlook } from './login.js';
 
 // O botão do popup fala com a aba certa. Nada acontece sem clique.
 const ALVO = {
@@ -602,17 +602,40 @@ async function pedirCodigo(rotulo) {
   await API.pedidos(`?id=eq.${p.id}`, 'PATCH', { estado: 'vencido' }).catch(() => {});
   return null;
 }
+// O código do e-SAJ chega por e-mail (Outlook na web, com a sessão já aberta neste navegador; nenhuma senha
+// de e-mail é guardada). Lê-se a lista ANTES de enviar a senha e depois: o código que não estava lá é o novo.
+// Sem a lista na tela (e-mail deslogado) devolve null e o código volta a ser pedido no CRM.
+async function codigosDoEmail() {
+  try {
+    let [aba] = await chrome.tabs.query({ url: 'https://outlook.live.com/*' });
+    if (aba) await chrome.tabs.reload(aba.id);
+    else aba = (await chrome.windows.create({ url: 'https://outlook.live.com/mail/0/', focused: false, state: 'normal', width: 1200, height: 900 })).tabs[0];
+    await esperarAba(aba.id);
+    await pausa(4000);                                  // a lista de mensagens chega depois do "complete"
+    const l = await naPagina(aba.id, codigosNoOutlook);
+    return l.length ? l.flat() : null;
+  } catch (e) { return null; }
+}
+async function codigoNovoDoEmail(antes) {
+  for (let i = 0; i < 8; i++) {                         // cerca de 1min30
+    const novo = ((await codigosDoEmail()) || []).find(c => !antes.includes(c));
+    if (novo) return novo;
+    await pausa(5000);
+  }
+  return null;
+}
 // devolve o motivo da falha, ou null quando entrou. UMA tentativa de senha e UMA
 // de código por pedido: senha recusada fica marcada e não é repetida até ser
 // salva de novo em ⚙, para a conta não ser bloqueada por tentativas
 async function entrarNoPortal(fonte, rotulo, tabId, cred) {
-  let st = await ateQue(tabId, (a, t) => t.senha || t.codigo || dentro(a, t));
+  let st = await ateQue(tabId, (a, t) => t.senha || t.codigo || dentro(a, t)), emailAntes = null;
   if (!st) return 'a tela de login não respondeu: entre à mão';
   if (dentro(st.aba, st.tela)) return null;
   if (st.tela.senha) {
     if (st.tela.captcha) return 'o portal pediu captcha: entre à mão';
     if (!cred || !cred.senha) return 'sem senha guardada na extensão (⚙)';
     if (cred.recusada) return 'a senha foi recusada da última vez: confira em ⚙';
+    if (fonte === 'esaj') emailAntes = await codigosDoEmail();
     await naPagina(tabId, preencherLogin, [{ usuario: cred.usuario, senha: cred.senha }]);
     st = await ateQue(tabId, (a, t) => t.codigo || dentro(a, t));
     if (!st) {
@@ -623,7 +646,7 @@ async function entrarNoPortal(fonte, rotulo, tabId, cred) {
     }
   }
   if (st.tela.codigo) {
-    const codigo = await pedirCodigo(rotulo);
+    const codigo = (emailAntes && await codigoNovoDoEmail(emailAntes)) || await pedirCodigo(rotulo);
     if (!codigo) return 'o código não chegou em 5 minutos';
     await naPagina(tabId, preencherLogin, [{ codigo }]);
     if (!await ateQue(tabId, dentro)) return 'o código não foi aceito';

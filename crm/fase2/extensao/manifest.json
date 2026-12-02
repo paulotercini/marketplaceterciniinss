@@ -19,6 +19,7 @@
     "https://*.tjsp.jus.br/*",
     "https://esaj.tjsp.jus.br/*",
     "https://sso.cloud.pje.jus.br/*",
+    "https://outlook.live.com/*",
     "https://*.inss.gov.br/*",
     "https://*.dataprev.gov.br/*",
     "https://*.supabase.co/*"

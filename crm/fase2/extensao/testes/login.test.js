@@ -46,3 +46,13 @@ test('preenche usuário e senha e clica no Entrar; o código vai só no campo de
   pagina([{ id: 'busca' }]);
   assert.strictEqual(preencherLogin({ codigo: '123456' }), false);      // sem campo de código, não escreve em campo nenhum
 });
+
+test('código do e-SAJ na lista do Outlook: só de mensagem do TJSP; sem lista, null', async () => {
+  const { codigosNoOutlook } = await import(MOD);
+  const linha = (rotulo, texto = '') => ({ getAttribute: () => rotulo, textContent: texto });
+  globalThis.document = { querySelectorAll: () => [linha('Portal e-SAJ Código de verificação', 'Seu código é 482913'),
+    linha('Banco', 'código 111222'), linha('TJSP processo 1000000-00.2026.8.26.0000', '')] };
+  assert.deepStrictEqual(codigosNoOutlook(), ['482913']);
+  globalThis.document = { querySelectorAll: () => [] };
+  assert.strictEqual(codigosNoOutlook(), null);
+});

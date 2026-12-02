@@ -57,3 +57,14 @@ export function preencherLogin(d) {
   if (botao) botao.click(); else if (alvo.form) alvo.form.requestSubmit();
   return true;
 }
+
+// o código do e-SAJ chega por e-mail: lê os códigos de 6 dígitos das mensagens do TJSP que a lista do
+// Outlook na web mostra. null = a lista não está na tela (sem login no e-mail), e aí nada se conclui.
+// shortcut: reconhece a mensagem por "TJSP/e-SAJ" no remetente, assunto ou prévia, formato não conferido
+// numa mensagem real; se o primeiro teste não achar o código, ajustar aqui
+export function codigosNoOutlook() {
+  const linhas = [...document.querySelectorAll('[role="option"]')];
+  if (!linhas.length) return null;
+  return linhas.map(e => (e.getAttribute('aria-label') || '') + ' ' + (e.textContent || ''))
+    .filter(t => /tjsp|e-?saj|tribunal de justi/i.test(t)).flatMap(t => t.match(/\b\d{6}\b/g) || []);
+}
