@@ -8,7 +8,7 @@
 //
 // A EXTENSÃO NÃO PASSA POR CIMA DE NADA. Não gera nem reaproveita token de
 // reCAPTCHA, não faz login no gov.br, não clica em "Buscar" por você.
-// F988 · exceção pedida pelo Paulo (01.12.2026): nos portais de senha própria
+// F989 · exceção pedida pelo Paulo (01.12.2026): nos portais de senha própria
 // (PJe, eproc, e-SAJ, PAT) ela preenche a senha DELE, guardada só nesta máquina,
 // e o código que ele digita no CRM (login.js). Captcha encerra a tentativa.
 //

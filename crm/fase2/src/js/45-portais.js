@@ -1,4 +1,4 @@
-// F988 · 🔑 PORTAIS: pede à extensão de coletas do notebook que entre nos portais (PJe, eproc, e-SAJ, PAT) e
+// F989 · 🔑 PORTAIS: pede à extensão de coletas do notebook que entre nos portais (PJe, eproc, e-SAJ, PAT) e
 // colete. A senha de cada portal mora na extensão; aqui só passa o código do segundo fator, que a extensão
 // apaga do banco ao ler. Fila: tabela portais_pedidos, lida pela extensão a cada minuto.
 let portaisLinhas = null, portaisRelogio = null;

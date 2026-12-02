@@ -1,6 +1,6 @@
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
-// F988 · tela 🔑 Portais: o Entrar grava o pedido, o pedido de código da extensão aparece e o código digitado
+// F989 · tela 🔑 Portais: o Entrar grava o pedido, o pedido de código da extensão aparece e o código digitado
 // vai só para o pedido pendente. Dados fictícios.
 const DIR = path.join(__dirname, "..", "..");
 const { FIX, SESSAO } = require(DIR + "/testes/cadastro/fixturas");
@@ -36,6 +36,6 @@ const SUPA = "https://ficticio.supabase.co";
   const semCodigo = await p.$("#portais-codigo") === null;
   await nav.close(); s.close();
   const esp = JSON.stringify([["POST", "", '{"tipo":"entrar"}'], ["PATCH", "?id=eq.c1&estado=eq.pendente", '{"codigo":"123456"}']]);
-  if (JSON.stringify(escritas) !== esp || !semCodigo) { console.error("F988 falhou:", escritas, semCodigo); process.exit(1); }
-  console.log("F988 ok");
+  if (JSON.stringify(escritas) !== esp || !semCodigo) { console.error("F989 falhou:", escritas, semCodigo); process.exit(1); }
+  console.log("F989 ok");
 })();

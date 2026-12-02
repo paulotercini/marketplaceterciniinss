@@ -1,4 +1,4 @@
--- F988 · fila do "entrar nos portais" (02.12.2026, pedido do Paulo). O CRM grava o pedido ('entrar') e a
+-- F989 · fila do "entrar nos portais" (02.12.2026, pedido do Paulo). O CRM grava o pedido ('entrar') e a
 -- extensão de coletas do notebook o lê a cada minuto; quando o portal pede o segundo fator, a extensão grava
 -- uma linha 'codigo', o Paulo digita o código no CRM e a extensão o apaga ao ler. 'auto' é o resumo da
 -- rodada automática. Nenhuma senha passa por aqui: elas ficam no computador da extensão.

@@ -209,7 +209,7 @@ async function acervoECompletar(fonte, antes) {
 const judicialAoMesmoTempo = antes =>
   Promise.all(['pje', 'eproc'].map(f => acervoECompletar(f, antes))).then(l => l.flat());
 // 1.28 · sem os prazos dos tribunais (pedido do Paulo, 30.10.2026: não eram úteis)
-// F988 · `semPat`: a rodada a distância não traz o PAT para a frente, porque ninguém está lá para o "Buscar"
+// F989 · `semPat`: a rodada a distância não traz o PAT para a frente, porque ninguém está lá para o "Buscar"
 async function rodarTudo(semPat = false) {
   const antes = await chrome.storage.local.get(Object.values(CHAVE_ULTIMA));
   // o PAT não segura a largada das outras: a aba dele carrega enquanto elas já rodam
@@ -552,7 +552,7 @@ chrome.alarms.onAlarm.addListener(async a => {
 });
 
 // ═════════════════════════════════════════════════════════════════════
-// F988 · RODADA A DISTÂNCIA (ver login.js). A cada minuto a extensão lê a fila
+// F989 · RODADA A DISTÂNCIA (ver login.js). A cada minuto a extensão lê a fila
 // `portais_pedidos` do CRM: o "Entrar" que o Paulo toca no celular faz o login
 // em cada portal (senha guardada nesta máquina; o código do segundo fator ele
 // digita no CRM) e roda a coleta. Sem pedido, a coleta roda sozinha a cada 2 h,

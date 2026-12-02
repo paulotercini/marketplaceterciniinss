@@ -1,4 +1,4 @@
-// F988 · as duas funções de página do login, numa página fingida.
+// F989 · as duas funções de página do login, numa página fingida.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('path');

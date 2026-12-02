@@ -1,4 +1,4 @@
-// F988 · ENTRAR NOS PORTAIS A PEDIDO DO CRM (o Paulo, pelo celular).
+// F989 · ENTRAR NOS PORTAIS A PEDIDO DO CRM (o Paulo, pelo celular).
 //
 // Muda a regra antiga do comum.js em UM ponto, por pedido dele (01.12.2026): a
 // extensão passa a preencher o usuário e a senha DELE, guardados só nesta

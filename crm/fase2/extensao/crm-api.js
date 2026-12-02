@@ -362,7 +362,7 @@ export async function gastarTentativas(ps) {
   await chrome.storage.local.set({ pje_tentativas: tent });
 }
 
-// F988 · a fila do "entrar nos portais" (tabela portais_pedidos): o CRM pede a
+// F989 · a fila do "entrar nos portais" (tabela portais_pedidos): o CRM pede a
 // rodada e responde o código do segundo fator; a extensão lê e dá o resultado
 export async function pedidos(consulta = '', metodo = 'GET', corpo = null) {
   const { url } = await config();

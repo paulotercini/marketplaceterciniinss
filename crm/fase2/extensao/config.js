@@ -42,7 +42,7 @@ $('sair').onclick = async () => {
   mostrarQuem(null);
 };
 
-// F988 · senhas dos portais: só no chrome.storage.local desta máquina
+// F989 · senhas dos portais: só no chrome.storage.local desta máquina
 const PORTAIS = [['pje', 'PJe (TRF3)'], ['eproc', 'eproc (TJSP)'], ['esaj', 'e-SAJ (TJSP)'], ['pat', 'INSS (PAT)']];
 $('portais').innerHTML = PORTAIS.map(([f, n]) => `<label>${n}</label>
   <input id="u-${f}" placeholder="usuário (CPF)" autocomplete="off">
