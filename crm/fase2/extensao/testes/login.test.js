@@ -47,12 +47,21 @@ test('preenche usuário e senha e clica no Entrar; o código vai só no campo de
   assert.strictEqual(preencherLogin({ codigo: '123456' }), false);      // sem campo de código, não escreve em campo nenhum
 });
 
-test('código do e-SAJ na lista do Outlook: só de mensagem do TJSP; sem lista, null', async () => {
-  const { codigosNoOutlook } = await import(MOD);
-  const linha = (rotulo, texto = '') => ({ getAttribute: () => rotulo, textContent: texto });
-  globalThis.document = { querySelectorAll: () => [linha('Portal e-SAJ Código de verificação', 'Seu código é 482913'),
-    linha('Banco', 'código 111222'), linha('TJSP processo 1000000-00.2026.8.26.0000', '')] };
-  assert.deepStrictEqual(codigosNoOutlook(), ['482913']);
-  globalThis.document = { querySelectorAll: () => [] };
-  assert.strictEqual(codigosNoOutlook(), null);
+test('e-mail do e-SAJ: abre a mensagem certa e lê o código do corpo', async () => {
+  const { abrirEmailEsaj, codigoNoEmailAberto } = await import(MOD);
+  let clicada = null;
+  const linha = rotulo => ({ getAttribute: () => rotulo, textContent: '', click() { clicada = rotulo; } });
+  globalThis.document = { querySelectorAll: () => [linha('Banco código 111222'), linha('e-SAJ Portal e-SAJ - Validação de identificação Prezado(a)')],
+    body: { innerText: 'Pedido 998877\nPara validarmos o acesso ao Portal e-SAJ com segurança, informe o código abaixo diretamente na tela.\n\n102133\n\nCaso você' } };
+  assert.strictEqual(abrirEmailEsaj(), true);
+  assert.match(clicada, /Validação de identificação/);
+  assert.strictEqual(codigoNoEmailAberto(), '102133');
+  globalThis.document = { querySelectorAll: () => [], body: { innerText: 'nada' } };
+  assert.strictEqual(abrirEmailEsaj(), null);
+  assert.strictEqual(codigoNoEmailAberto(), '');
+});
+test('TOTP confere com o vetor da RFC 6238 (SHA-1, T=59 s)', async () => {
+  const { totp } = await import(MOD);
+  assert.strictEqual(await totp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 59000), '287082');
+  assert.strictEqual(await totp('gezd gnbv gy3t qojq gezd gnbv gy3t qojq', 1111111109000), '081804');
 });

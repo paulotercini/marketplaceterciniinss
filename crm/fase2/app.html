@@ -8360,6 +8360,7 @@ async function iniciar(){
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
     ponto(); setInterval(ponto, 60000); }
@@ -24085,6 +24086,7 @@ async function notificarLembrete(t, c, txt){
 function cliqueNoAviso(d){
   if(d && d.crm==="zap"){ if(d.conversa) abrirConversaDaMencao(d.conversa, d.acao, d.mensagem); else { visao="whatsapp"; render(); } return; }
   if(d && d.crm==="mencao"){ irPara("mencoes"); return; }
+  if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);
   else if(d.acao==="adiar") sonecaTarefa(d.tarefa, 60);

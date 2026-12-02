@@ -80,10 +80,11 @@ self.addEventListener("notificationclick", e => {
     const cls = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     // F335 · o aviso do WhatsApp abre a conversa: na janela aberta, ou numa nova com ?zap=
     // F396 · Responder põe o cursor no campo; Ouvir toca o áudio do aviso; a menção abre as Menções
-    if (d.crm === "zap" || d.crm === "mencao") {
+    if (d.crm === "zap" || d.crm === "mencao" || d.crm === "portais") {   // F989 · o aviso do código abre a tela Portais
       const q = { ...d, acao: e.action || "" };
       if (cls[0]) { cls[0].postMessage(q); return cls[0].focus(); }
       if (d.crm === "mencao") return self.clients.openWindow("./?mencoes=1");
+      if (d.crm === "portais") return self.clients.openWindow("./?portais=1");
       return self.clients.openWindow(d.conversa ? "./?zap=" + d.conversa + (q.acao ? "&acao=" + q.acao + "&m=" + (d.mensagem || "") : "") : "./");
     }
     if (cls[0]) {

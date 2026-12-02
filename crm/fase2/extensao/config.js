@@ -46,12 +46,14 @@ $('sair').onclick = async () => {
 const PORTAIS = [['pje', 'PJe (TRF3)'], ['eproc', 'eproc (TJSP)'], ['esaj', 'e-SAJ (TJSP)'], ['pat', 'INSS (PAT)']];
 $('portais').innerHTML = PORTAIS.map(([f, n]) => `<label>${n}</label>
   <input id="u-${f}" placeholder="usuário (CPF)" autocomplete="off">
-  <input id="s-${f}" type="password" placeholder="senha" autocomplete="new-password" style="margin-top:6px">`).join('');
+  <input id="s-${f}" type="password" placeholder="senha" autocomplete="new-password" style="margin-top:6px">
+  <input id="t-${f}" type="password" placeholder="semente do autenticador (opcional)" autocomplete="off" style="margin-top:6px">`).join('');
 chrome.storage.local.get(['portais_cred', 'auto_rodada']).then(c => {
   for (const [f] of PORTAIS) {
     const p = (c.portais_cred || {})[f] || {};
     $('u-' + f).value = p.usuario || '';
     $('s-' + f).value = p.senha || '';
+    $('t-' + f).value = p.semente || '';
     if (p.recusada) $('s-' + f).style.borderColor = '#B3261E';      // recusada pelo portal: conferir
   }
   $('auto').checked = c.auto_rodada !== false;
@@ -59,7 +61,7 @@ chrome.storage.local.get(['portais_cred', 'auto_rodada']).then(c => {
 $('salvar-portais').onclick = async () => {
   // salvar de novo libera a senha que o portal tinha recusado
   const portais_cred = Object.fromEntries(PORTAIS.map(([f]) =>
-    [f, { usuario: $('u-' + f).value.trim(), senha: $('s-' + f).value }]).filter(([, p]) => p.senha));
+    [f, { usuario: $('u-' + f).value.trim(), senha: $('s-' + f).value, semente: $('t-' + f).value.trim() }]).filter(([, p]) => p.senha));
   await chrome.storage.local.set({ portais_cred, auto_rodada: $('auto').checked });
   $('ok-portais').textContent = '✔ guardado neste computador';
 };

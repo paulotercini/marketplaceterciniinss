@@ -1,6 +1,6 @@
 import * as API from './crm-api.js';
 import { sessaoCaida } from './sessao.js';
-import { telaDeLogin, preencherLogin, codigosNoOutlook } from './login.js';
+import { telaDeLogin, preencherLogin, abrirEmailEsaj, codigoNoEmailAberto, totp } from './login.js';
 
 // O botão do popup fala com a aba certa. Nada acontece sem clique.
 const ALVO = {
@@ -591,6 +591,7 @@ async function ateQue(tabId, cond, tetoMs = 30000) {
 // código é apagado do banco assim que lido
 async function pedirCodigo(rotulo) {
   const [p] = await API.pedidos('', 'POST', { tipo: 'codigo', portal: rotulo });
+  API.avisarCelular(rotulo).catch(() => {});            // o aviso é cortesia: sem ele o pedido segue na tela
   for (let t = 0; t < 5 * 60000; t += 2000) {
     await pausa(2000);
     const [l] = await API.pedidos(`?id=eq.${p.id}&select=codigo`).catch(() => []);
@@ -603,23 +604,26 @@ async function pedirCodigo(rotulo) {
   return null;
 }
 // O código do e-SAJ chega por e-mail (Outlook na web, com a sessão já aberta neste navegador; nenhuma senha
-// de e-mail é guardada). Lê-se a lista ANTES de enviar a senha e depois: o código que não estava lá é o novo.
-// Sem a lista na tela (e-mail deslogado) devolve null e o código volta a ser pedido no CRM.
-async function codigosDoEmail() {
+// de e-mail é guardada). Lê-se o código da mensagem mais recente ANTES de enviar a senha e depois: o que
+// mudou é o novo. Sem a lista na tela (e-mail deslogado) devolve null e o código é pedido no CRM.
+async function codigoDoEmail() {
   try {
     let [aba] = await chrome.tabs.query({ url: 'https://outlook.live.com/*' });
     if (aba) await chrome.tabs.reload(aba.id);
     else aba = (await chrome.windows.create({ url: 'https://outlook.live.com/mail/0/', focused: false, state: 'normal', width: 1200, height: 900 })).tabs[0];
     await esperarAba(aba.id);
     await pausa(4000);                                  // a lista de mensagens chega depois do "complete"
-    const l = await naPagina(aba.id, codigosNoOutlook);
-    return l.length ? l.flat() : null;
+    const abriu = (await chrome.scripting.executeScript({ target: { tabId: aba.id }, func: abrirEmailEsaj }))[0].result;
+    if (abriu === null) return null;                    // sem a lista: e-mail deslogado
+    if (!abriu) return '';                              // lista sem mensagem do e-SAJ
+    await pausa(2500);                                  // o painel de leitura abre depois do clique
+    return (await naPagina(aba.id, codigoNoEmailAberto))[0] || '';
   } catch (e) { return null; }
 }
 async function codigoNovoDoEmail(antes) {
   for (let i = 0; i < 8; i++) {                         // cerca de 1min30
-    const novo = ((await codigosDoEmail()) || []).find(c => !antes.includes(c));
-    if (novo) return novo;
+    const c = await codigoDoEmail();
+    if (c && c !== antes) return c;
     await pausa(5000);
   }
   return null;
@@ -627,7 +631,8 @@ async function codigoNovoDoEmail(antes) {
 // devolve o motivo da falha, ou null quando entrou. UMA tentativa de senha e UMA
 // de código por pedido: senha recusada fica marcada e não é repetida até ser
 // salva de novo em ⚙, para a conta não ser bloqueada por tentativas
-async function entrarNoPortal(fonte, rotulo, tabId, cred) {
+// `sozinha` (rodada automática): só entra onde o código sai sem o Paulo (semente do autenticador ou e-mail)
+async function entrarNoPortal(fonte, rotulo, tabId, cred, sozinha = false) {
   let st = await ateQue(tabId, (a, t) => t.senha || t.codigo || dentro(a, t)), emailAntes = null;
   if (!st) return 'a tela de login não respondeu: entre à mão';
   if (dentro(st.aba, st.tela)) return null;
@@ -635,7 +640,8 @@ async function entrarNoPortal(fonte, rotulo, tabId, cred) {
     if (st.tela.captcha) return 'o portal pediu captcha: entre à mão';
     if (!cred || !cred.senha) return 'sem senha guardada na extensão (⚙)';
     if (cred.recusada) return 'a senha foi recusada da última vez: confira em ⚙';
-    if (fonte === 'esaj') emailAntes = await codigosDoEmail();
+    if (fonte === 'esaj' && !cred.semente) emailAntes = await codigoDoEmail();
+    if (sozinha && !cred.semente && emailAntes === null) return 'sessão caída: toque em Entrar no CRM';
     await naPagina(tabId, preencherLogin, [{ usuario: cred.usuario, senha: cred.senha }]);
     st = await ateQue(tabId, (a, t) => t.codigo || dentro(a, t));
     if (!st) {
@@ -646,28 +652,42 @@ async function entrarNoPortal(fonte, rotulo, tabId, cred) {
     }
   }
   if (st.tela.codigo) {
-    const codigo = (emailAntes && await codigoNovoDoEmail(emailAntes)) || await pedirCodigo(rotulo);
-    if (!codigo) return 'o código não chegou em 5 minutos';
+    const codigo = cred && cred.semente ? await totp(cred.semente)
+      : (emailAntes !== null && await codigoNovoDoEmail(emailAntes)) || (sozinha ? null : await pedirCodigo(rotulo));
+    if (!codigo) return sozinha ? 'sessão caída: toque em Entrar no CRM' : 'o código não chegou em 5 minutos';
     await naPagina(tabId, preencherLogin, [{ codigo }]);
     if (!await ateQue(tabId, dentro)) return 'o código não foi aceito';
   }
   return null;
 }
-async function rodadaRemota(comLogin) {
+async function rodadaRemota(comPedido) {
   const antes = new Set((await chrome.tabs.query({})).map(a => a.id));
   const avisos = [];
-  if (comLogin) {
-    for (const [fonte, rotulo, url] of PORTAIS) {
-      const { portais_cred = {} } = await chrome.storage.local.get(['portais_cred']);
-      const host = new URL(url).host;
-      let aba = (await chrome.tabs.query({ url: DOMINIOS[fonte] })).find(a => new URL(a.url).host === host);
-      // a aba aberta pode ter a sessão morta e ainda mostrar o painel: só recarregando se sabe
-      if (aba) await chrome.tabs.reload(aba.id);
-      else aba = (await chrome.windows.create({ url, focused: false, state: 'normal', width: 1200, height: 900 })).tabs[0];
-      await esperarAba(aba.id);
-      const erro = await entrarNoPortal(fonte, rotulo, aba.id, portais_cred[fonte]).catch(e => String(e.message || e));
-      if (erro) avisos.push({ rotulo: rotulo + ' (login)', erro });
+  for (const [fonte, rotulo, url] of PORTAIS) {
+    const { portais_cred = {} } = await chrome.storage.local.get(['portais_cred']);
+    const cred = portais_cred[fonte];
+    // sem pedido, só o portal que entra sem o Paulo: código pela semente ou, no e-SAJ, pelo e-mail
+    if (!comPedido && !(cred && cred.senha && (cred.semente || fonte === 'esaj'))) continue;
+    const host = new URL(url).host;
+    let aba = (await chrome.tabs.query({ url: DOMINIOS[fonte] })).find(a => new URL(a.url).host === host);
+    if (!aba) aba = (await chrome.windows.create({ url, focused: false, state: 'normal', width: 1200, height: 900 })).tabs[0];
+    else {
+      // a aba em uso NÃO é recarregada (pode haver trabalho nela): a sessão é conferida por fora, como na
+      // vigia. O PAT vive de token e só a página sabe: com pedido do Paulo, recarrega; sem pedido, fica.
+      let caiu = sessaoCaida(aba.url);
+      if (!caiu && fonte === 'pat') { if (!comPedido) continue; await chrome.tabs.reload(aba.id); }
+      else if (!caiu) {
+        try {
+          const r = await fetch(aba.url, { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(15000) });
+          caiu = sessaoCaida(r.url, await r.text());
+        } catch (e) {}
+        if (!caiu) continue;
+        await chrome.tabs.update(aba.id, { url });
+      } else await chrome.tabs.update(aba.id, { url });
     }
+    await esperarAba(aba.id);
+    const erro = await entrarNoPortal(fonte, rotulo, aba.id, cred, !comPedido).catch(e => String(e.message || e));
+    if (erro) avisos.push({ rotulo: rotulo + ' (login)', erro });
   }
   const r = await rodarTudo(true);
   // a janela que a rodada abriu e parou no login não fica acumulando a cada 2 h
@@ -683,6 +703,12 @@ chrome.runtime.onInstalled.addListener(armarRemoto);
 chrome.runtime.onStartup.addListener(armarRemoto);
 chrome.alarms.onAlarm.addListener(async a => {
   if (a.name !== 'remoto' || rodadaEmCurso) return;
+  // a tarefa agendada do notebook faz o git pull; os arquivos no disco mudam e a extensão carregada, não.
+  // O manifesto lido do disco com versão diferente da carregada pede a recarga (fora de rodada).
+  try {
+    const noDisco = await (await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' })).json();
+    if (noDisco.version !== chrome.runtime.getManifest().version) return chrome.runtime.reload();
+  } catch (e) {}
   let pedido;
   // pedido com mais de 10 min não roda: o notebook ligado no dia seguinte não é surpreendido
   try { [pedido] = await API.pedidos(`?tipo=eq.entrar&estado=eq.pendente&criado=gte.${haDias(10 / 1440)}&order=criado.desc&limit=1`); }

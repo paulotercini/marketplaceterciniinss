@@ -371,3 +371,9 @@ export async function pedidos(consulta = '', metodo = 'GET', corpo = null) {
   if (!r.ok) throw new Error(`fila dos portais (${r.status})`);
   return r.json();
 }
+
+// F989 · aviso no celular do Paulo (push do CRM) quando um portal espera o código do token
+export async function avisarCelular(portal) {
+  const { url } = await config();
+  await fetch(`${url}/functions/v1/zap_push`, { method: 'POST', headers: await cabecalhos(), body: JSON.stringify({ portal }) });
+}

@@ -58,13 +58,32 @@ export function preencherLogin(d) {
   return true;
 }
 
-// o código do e-SAJ chega por e-mail: lê os códigos de 6 dígitos das mensagens do TJSP que a lista do
-// Outlook na web mostra. null = a lista não está na tela (sem login no e-mail), e aí nada se conclui.
-// shortcut: reconhece a mensagem por "TJSP/e-SAJ" no remetente, assunto ou prévia, formato não conferido
-// numa mensagem real; se o primeiro teste não achar o código, ajustar aqui
-export function codigosNoOutlook() {
+// O código do e-SAJ chega por e-mail (formato visto em 01.12.2026: assunto "Portal e-SAJ - Validação de
+// identificação", código de 6 dígitos só no CORPO, depois de "informe o código abaixo"). A lista do Outlook
+// não mostra o corpo: abre-se a mensagem mais recente e lê-se o painel de leitura.
+// null = a lista não está na tela (e-mail deslogado); false = nenhuma mensagem do e-SAJ.
+export function abrirEmailEsaj() {
   const linhas = [...document.querySelectorAll('[role="option"]')];
   if (!linhas.length) return null;
-  return linhas.map(e => (e.getAttribute('aria-label') || '') + ' ' + (e.textContent || ''))
-    .filter(t => /tjsp|e-?saj|tribunal de justi/i.test(t)).flatMap(t => t.match(/\b\d{6}\b/g) || []);
+  const l = linhas.find(e => /e-?SAJ\s*-\s*Valida[cç][aã]o de identifica/i.test((e.getAttribute('aria-label') || '') + ' ' + (e.textContent || '')));
+  if (l) l.click();
+  return !!l;
+}
+export function codigoNoEmailAberto() {
+  const m = (document.body.innerText || '').match(/acesso ao Portal e-SAJ[\s\S]{0,300}?\b(\d{6})\b/i);
+  return m ? m[1] : '';
+}
+
+// F989 · código do autenticador (TOTP, RFC 6238: SHA-1, 30 s, 6 dígitos) a partir da semente em base32,
+// para o portal cujo segundo fator é um aplicativo autenticador. A semente fica só nesta máquina.
+export async function totp(semente, agora = Date.now()) {
+  const bits = [...String(semente).toUpperCase().replace(/[^A-Z2-7]/g, '')]
+    .map(c => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const chave = new Uint8Array((bits.match(/.{8}/g) || []).map(b => parseInt(b, 2)));
+  const passo = new DataView(new ArrayBuffer(8));
+  passo.setUint32(4, Math.floor(agora / 30000));
+  const k = await crypto.subtle.importKey('raw', chave, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, passo.buffer));
+  const o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, '0');
 }
