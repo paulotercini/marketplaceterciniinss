@@ -13140,7 +13140,7 @@ async function dbSubDesfazer(id, chave){
   const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
   await patchCaso(id, {ronda}); k.ronda = ronda; repintarFicha();
 }
-// F982 · no cumprimento do acórdão o INSS volta a agir (novo protocolo, NB, implantação): o caso no Conselho com
+// F987 · no cumprimento do acórdão o INSS volta a agir (novo protocolo, NB, implantação): o caso no Conselho com
 // decisão do CRPS e movimento do Meu INSS depois dela mostra também o cartão do INSS (pedido do Paulo, 02.12.2026)
 function cumprimentoNoInss(k, ands){
   if(faseEfetiva(k)!=="conselho") return false;
@@ -13151,7 +13151,7 @@ function cumprimentoNoInss(k, ands){
   }
   return !!dec && (ands||[]).some(a=>!a.excluir && a.origem==="pat" && String(dataDoDb(a)||"").slice(0,10) > dec);
 }
-// F982 · os cartões ligados ou desligados à mão na Gestão do caso prevalecem sobre a escolha automática
+// F987 · os cartões ligados ou desligados à mão na Gestão do caso prevalecem sobre a escolha automática
 const CARTOES_CASO = [["inss","INSS"],["conselho","CRPS"],["judicial","Judicial"]];
 function cartoesDoCaso(k, ands){
   const fase = faseEfetiva(k), auto = {[fase]:true};
