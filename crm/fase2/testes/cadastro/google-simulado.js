@@ -59,6 +59,8 @@ function criarGoogle({ eventos = [], tokens = {}, outras = {} } = {}){
     Logger: { log(){} },
   });
   vm.runInContext(fs.readFileSync(CODE, "utf8"), ctx, { filename: "Code.gs" });
+  // as datas dos testes são relativas a hoje: o recesso (CONFIG.FECHADO_DESDE) fica fora daqui e tem prova própria em recesso.js
+  vm.runInContext("CONFIG.FECHADO_DESDE = ''", ctx);
   return {
     eventos: evs, conta,
     post: body => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).texto),
