@@ -7570,7 +7570,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.85</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.86</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13130,7 +13130,7 @@ function dashboardDoCaso(k, ands){
 // os embargos e o cumprimento do e-SAJ usam o MESMO número do principal, então o cartão separa pela classe que
 // fecha o texto do movimento; no CRPS, um cartão por NUP; no INSS, um por protocolo. Desfazer junta ao principal.
 // F975 · inclui as siglas do PJe (CumSenFaz, CumSen, AI) e os incidentes de pagamento (RPV, precatório)
-const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat/i;
+const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat|embargos de declara/i; // F997 · embargos de declaração ficam no cartão principal (decisão do Paulo, 02.12.2026)
 // o número que FECHA o texto (o do processo da classe); numDoAndPje pega o primeiro, que pode ser o do incidente citado no corpo
 function numFimDoAndPje(a){ return soDig((String((a&&a.texto)||"").match(/(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\s*$/)||[])[1]||"") || soDig(numDoAndPje(a)||""); }
 function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
@@ -18980,7 +18980,7 @@ async function atualizarEstadoZap(){
   if(document.getElementById("zx-painel")) pintarConexaoZap();
 }
 const zapComProblema = () => estadoPonte().txt!=="WhatsApp conectado";
-// F997 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
+// F998 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
 // alarme da ponte (fora do ar ou ligada sem receber, F996) estiver aceso
 async function faixaZapGeral(){
   await atualizarEstadoZap();
@@ -19059,7 +19059,7 @@ function estadoPonte(){
   // deixar todo mundo achando que ninguém escreveu hoje
   const morta = !visto || (Date.now() - new Date(visto).getTime() > 120000);
   if(st==="ligado" && !morta && String(cfgApp("zap_surda_em")||"").startsWith("avisado|"))
-    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F997
+    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F998
   if(st==="ligado" && !morta) return {cor:"#0a7d43", txt:"WhatsApp conectado"};
   if(st.includes("QR")) return {cor:"#b06000", txt:"esperando leitura do QR"};
   if(!st) return {cor:"#b00020", txt:"WhatsApp desconectado"}   // F684 · vermelho e sem jargão: ao lado do "Online" o cinza parecia estar tudo bem;

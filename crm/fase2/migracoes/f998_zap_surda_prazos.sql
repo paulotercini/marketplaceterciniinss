@@ -1,4 +1,4 @@
--- F997 · prazos medidos (30 dias, expediente): mediana de 1 min entre mensagens recebidas, p99 de 50 min.
+-- F998 · prazos medidos (30 dias, expediente): mediana de 1 min entre mensagens recebidas, p99 de 50 min.
 create or replace function zap_alarme_surda(p_boa boolean) returns void
 language plpgsql security definer set search_path to 'public' as $$
 declare v_ultima timestamptz; v_surda text; v_desde timestamptz; v_avisou boolean;

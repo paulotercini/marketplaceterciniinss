@@ -48,7 +48,7 @@ create trigger zap_t_andamento_ins after insert or update of texto on zap_mensag
 create function zap_no_horario(p timestamptz default now()) returns boolean language sql as
   $$ select coalesce((select valor from config_app where chave = '_horario'), 't')::boolean $$;
 \i crm/fase2/migracoes/f996_zap_ponte_surda.sql
-\i crm/fase2/migracoes/f997_zap_surda_prazos.sql
+\i crm/fase2/migracoes/f998_zap_surda_prazos.sql
 
 create temp table r(k text, v boolean);
 insert into r select 'job do relógio agendado uma vez', count(*) = 1 from cron.job where jobname = 'zap-relogio';

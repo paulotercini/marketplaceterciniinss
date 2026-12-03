@@ -191,7 +191,7 @@ async function conectar() {
   });
 
   sock.ev.on("creds.update", () => seguirGravacao(saveCreds()));
-  // F997 · o WhatsApp passou a mandar os status (stories) dos contatos como <status>
+  // F998 · o WhatsApp passou a mandar os status (stories) dos contatos como <status>
   // de topo, que o Baileys não confirma: 50 min depois o servidor derruba a conexão
   // ("Stream Errored (ack)", código 500). Confirmar o recebimento evita a queda
   // (Baileys, issue 2858; o mesmo que o whatsmeow faz).

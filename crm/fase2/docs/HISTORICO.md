@@ -1447,6 +1447,8 @@ O cartão principal separa os movimentos pelo número que fecha o texto do e-SAJ
 ## F996 · Alarme da ponte "surda" (03/12/2026)
 Em 02/12 a ponte ficou conectada, sem receber mensagens, das 10h29 às 17h17; os reinícios de hora em hora (código 500) não resolveram, só a nova leitura do QR. `zap_alarme_surda` (cron zap-alarme-ponte, 5 min): no expediente, 60 min sem mensagem recebida pede um reinício; 30 min depois, ainda sem nada, avisa admin e gestores para ler o QR; avisa quando volta. Diagnóstico da ponte ganhou resumo por hora e janela do log, sem as chaves de sessão.
 
-## F997 · Faixa vermelha do WhatsApp para toda a equipe e prazos medidos (03/12/2026)
+## F997 · Embargos de declaração no cartão principal (03.12.2026, v14.86)
+Por decisão do Paulo, os embargos de declaração deixam de gerar cartão próprio e voltam ao cartão do processo principal.
+## F998 · Faixa vermelha do WhatsApp para toda a equipe e prazos medidos (03/12/2026)
 Faixa vermelha, sublinhada e fixa no alto de todas as telas (`faixaZapGeral`, a cada 60 s) enquanto o alarme da ponte estiver aceso (fora do ar ou ligada sem receber), com o botão Corrigir agora. Prazos da F996 medidos em 30 dias de expediente (mediana de 1 min entre mensagens recebidas, p99 de 50 min): reinício após 30 min sem mensagem e aviso 20 min depois.
-Ponte (F997): confirma o recebimento dos `<status>` de topo (stories dos contatos), que o Baileys 7 não confirma; sem isso o WhatsApp derrubava a conexão a cada 50 min com o código 500 (Baileys, issue 2858). A queda passa a registrar no log qual confirmação o servidor cobrou.
+Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contatos), que o Baileys 7 não confirma; sem isso o WhatsApp derrubava a conexão a cada 50 min com o código 500 (Baileys, issue 2858). A queda passa a registrar no log qual confirmação o servidor cobrou.

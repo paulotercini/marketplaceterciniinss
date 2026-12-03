@@ -997,7 +997,7 @@ async function atualizarEstadoZap(){
   if(document.getElementById("zx-painel")) pintarConexaoZap();
 }
 const zapComProblema = () => estadoPonte().txt!=="WhatsApp conectado";
-// F997 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
+// F998 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
 // alarme da ponte (fora do ar ou ligada sem receber, F996) estiver aceso
 async function faixaZapGeral(){
   await atualizarEstadoZap();
@@ -1076,7 +1076,7 @@ function estadoPonte(){
   // deixar todo mundo achando que ninguém escreveu hoje
   const morta = !visto || (Date.now() - new Date(visto).getTime() > 120000);
   if(st==="ligado" && !morta && String(cfgApp("zap_surda_em")||"").startsWith("avisado|"))
-    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F997
+    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F998
   if(st==="ligado" && !morta) return {cor:"#0a7d43", txt:"WhatsApp conectado"};
   if(st.includes("QR")) return {cor:"#b06000", txt:"esperando leitura do QR"};
   if(!st) return {cor:"#b00020", txt:"WhatsApp desconectado"}   // F684 · vermelho e sem jargão: ao lado do "Online" o cinza parecia estar tudo bem;
