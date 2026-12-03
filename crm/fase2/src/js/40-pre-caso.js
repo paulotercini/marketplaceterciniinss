@@ -126,7 +126,7 @@ async function salvarAnotacaoRapida(){
     if(selCaso && selCaso.value){
       const casoId=selCaso.value, k=D.casoPorId.get(casoId);
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F999 · a anotação rápida vai ao To Do
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
       const lem = arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
       const faz = cap.quem ? cap.quem.id : eu.id;   // F446 · o @ diz quem faz
