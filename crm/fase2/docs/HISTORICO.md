@@ -1482,7 +1482,15 @@ Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.c
 - F999 (03.12.2026, v14.87, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
 ## F1003 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.90)
 Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letras ou 12 linhas recolhem com "Ver mais"); "Ver anotações anteriores" abre no próprio cartão a partir da 4ª, de 10 em 10 ("Ver mais 10", "Recolher"), separadas por dia e no mesmo formato; a linha do tempo antiga deixa de abrir por esse link. Saem Anotar, Responder e Prorrogar do cartão (o Escrever no alto da coluna faz isso). Proposta: https://claude.ai/artifact/74BSnD3nUpaQDBMBsCNZZe
-## F1005 · Importante no formato do Microsoft To Do (03.12.2026, v14.91)
+
+## F1005 · Lei de Jakob, itens 13 a 19 (03.12.2026, v14.91)
+- WhatsApp: a janela do envio programado chama-se "Programar o envio", com o botão Programar ("Agendar" fica para o atendimento).
+- Aviso de desfazer: botão "Desfazer" com inicial maiúscula e tempo único de 30 s (antes 8 s ou 30 s conforme a ação).
+- Quadro: coluna "Sem dono" vira "Sem atribuição".
+- Menu: "Simular" vira "Ver como colaborador" / "Voltar".
+- Esqueleto (.sk-caixa) no lugar de "Carregando…" em Avisos de perícia, WhatsApp e painel lateral.
+- Botão do som (🔔) com aria-label. Itens 15 (atalho N) e do QR já estavam resolvidos (F1004 e sr-only existente).
+## F1006 · Importante no formato do Microsoft To Do (03.12.2026, v14.92)
 Pedido do Paulo, com imagem do To Do: uma linha por caso marcado com ⭐, em ordem alfabética, título "Nome #CPF #espécie", embaixo Meu Dia · lista · data (Hoje/Amanhã/Ontem, vencida em vermelho), à direita a inicial do atribuído e a ⭐; chip "Classificado por ordem alfabética"; sem os filtros de pessoa e espécie. Cliente sem caso marcado aparece com "Sem caso". Anotações marcadas continuam abaixo.
 
 - Painel lateral do cliente (pedido do Paulo, 03.12): a ⭐ fica entre o nome e o WhatsApp (.pcl-imp, data-pc="estrela"), usa estrelaFicha e vale também para cliente sem caso.

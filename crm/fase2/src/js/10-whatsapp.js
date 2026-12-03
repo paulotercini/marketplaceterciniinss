@@ -586,9 +586,9 @@ function agendarZap(){
   if(!txt) return aviso("Escreva a mensagem antes de agendar");
   if(barraAssumir(zapConvs.find(x=>x.id===zapAberta))) return;
   const amanha = new Date(Date.now()+864e5).toLocaleDateString("sv");
-  caixa(`<h3>🗓 Agendar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
+  caixa(`<h3>🗓 Programar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
     <div class="form-linha"><input type="date" id="za-dia" value="${amanha}"><input type="time" id="za-hora" value="09:00"></div>
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">agendar</button></div>`);
+    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">Programar</button></div>`);
   document.getElementById("za-ok").onclick = async()=>{
     const d = document.getElementById("za-dia").value, h = document.getElementById("za-hora").value||"09:00";
     const quando = new Date(`${d}T${h}:00-03:00`);

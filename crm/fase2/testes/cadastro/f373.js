@@ -114,7 +114,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => { fecharFicha(); visao = "importante"; render(); });
   await p.waitForTimeout(400);
   conf("o cliente sem caso entra na lista ⭐ Importante", await p.evaluate(id => !!document.querySelector(`[data-cli="${id}"]`), cC.id));
-  // F1005 · a ⭐ no painel lateral, entre o nome e o WhatsApp
+  // F1006 · a ⭐ no painel lateral, entre o nome e o WhatsApp
   await p.evaluate(id => abrirPainelCli(document.querySelector(`.cartao[data-cli="${id}"]`)), cC.id);
   await p.waitForSelector("#pcli .pcl-imp");
   conf("painel lateral: a ⭐ vem logo depois do nome, acesa", await p.evaluate(() => { const b = document.querySelector("#pcli .pcl-imp"); return b.classList.contains("on") && b.closest(".pcl-nl").contains(b) && !b.previousElementSibling; }));

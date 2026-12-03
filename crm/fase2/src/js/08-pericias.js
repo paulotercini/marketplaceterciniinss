@@ -535,7 +535,7 @@ async function renderPericiasAviso(){
   if(!document.getElementById("per5-css")){ const st = document.createElement("style"); st.id = "per5-css"; st.textContent = PER_CSS; document.head.appendChild(st); }
   const meio = document.getElementById("conteudo-meio");
   if(!_perAvisos){
-    meio.innerHTML = `<p class="meio-sub">Carregando…</p>`;
+    meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
     try{ _perAvisos = new Map((await api(`/rest/v1/pericia_avisos?select=*`)).map(a=>[a.evento_id, a])); }
     catch(_){ _perAvisos = new Map(); }
     if(visao!=="periciasaviso") return;
@@ -763,7 +763,7 @@ function renderQuadroN(n){
     html += `<div class="kanban kq">`+hz.map(([id,rot,f])=>{ const g=ps.filter(p=>f(p.data));
       return `<div class="coluna" data-hz="${id}"><h4>${semEmoji(rot)}<span>${g.length}</span></h4>${g.map(kcardProv).join("")}</div>`; }).join("")+`</div>`;
   } else if(n===2){
-    const cols = [...eq, {id:null, nome:"Sem dono", inicial:"—", cor:"#9AA0B0"}].filter(c=>!quadroColab || c.id===quadroColab);
+    const cols = [...eq, {id:null, nome:"Sem atribuição", inicial:"—", cor:"#9AA0B0"}].filter(c=>!quadroColab || c.id===quadroColab);
     const de = (c, g) => g.filter(p=> c.id ? p.donos.includes(c.id) : !p.donos.length);
     html += `<div class="kq kq2" style="grid-template-columns:120px repeat(${cols.length},minmax(170px,1fr))">`
       + `<div></div>` + cols.map(c=>`<div class="cab"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome.split(" ")[0])}</div>`).join("")
@@ -774,7 +774,7 @@ function renderQuadroN(n){
   } else {
     html += `<div class="kanban kq">`+hz.map(([id,rot,f])=>{ const g=ps.filter(p=>f(p.data));
       const faixas = [...eq.filter(c=>!quadroColab || c.id===quadroColab).map(c=>[c, g.filter(p=>p.donos.includes(c.id))]),
-                      [{nome:"Sem dono", inicial:"—", cor:"#9AA0B0"}, quadroColab?[]:g.filter(p=>!p.donos.length)]]
+                      [{nome:"Sem atribuição", inicial:"—", cor:"#9AA0B0"}, quadroColab?[]:g.filter(p=>!p.donos.length)]]
         .filter(([,x])=>x.length);
       return `<div class="coluna" data-hz="${id}"><h4>${semEmoji(rot)}<span>${g.length}</span></h4>`
         + faixas.map(([c,x])=>`<div class="faixa"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome.split(" ")[0])} <span class="meio-sub">${x.length}</span></div>${x.map(kcardProv).join("")}`).join("")

@@ -4511,7 +4511,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .app.celular .aq-ev-por{display:none}
 /* F984 · Meu Dia: prazos fatais a confirmar */
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
-/* F1005 · Importante no formato do Microsoft To Do */
+/* F1006 · Importante no formato do Microsoft To Do */
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
 html[data-tema="v10"] .imp-tag{color:var(--sist);font-size:13px}

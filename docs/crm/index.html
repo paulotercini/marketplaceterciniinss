@@ -7564,7 +7564,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .app.celular .aq-ev-por{display:none}
 /* F984 · Meu Dia: prazos fatais a confirmar */
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
-/* F1005 · Importante no formato do Microsoft To Do */
+/* F1006 · Importante no formato do Microsoft To Do */
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
 html[data-tema="v10"] .imp-tag{color:var(--sist);font-size:13px}
@@ -7587,7 +7587,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.91</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.92</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -7631,10 +7631,10 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
     </div>
     <div class="usuario"><span class="avatar" id="u-avatar"></span>
       <div><strong id="u-nome"></strong><div class="u-papel txt" id="u-papel"></div></div>
-      <button id="btn-som" title="ligar/desligar o som de conclusão"
+      <button id="btn-som" title="ligar/desligar o som de conclusão" aria-label="Som de conclusão"
         style="border:none;background:none;font-size:15px;cursor:pointer;opacity:.75">🔔</button>
       <button id="btn-vercomo" class="sair" onclick="alternarVerComo()" style="display:none"
-        title="mostra a barra exatamente como o colaborador a vê; clique de novo para voltar"><span aria-hidden="true">Simular</span><span class="sr-only">ver como colaborador</span></button>
+        title="mostra a barra exatamente como o colaborador a vê; clique de novo para voltar"><span aria-hidden="true">Ver como colaborador</span></button>
       <button id="btn-niveis" class="sair" onclick="abrirTransicao()" style="display:none"
         title="a transição do To Do: o nível de cada colaborador e a onda dos recursos">níveis</button>
       <button class="sair" onclick="sair()">sair</button></div>
@@ -8062,13 +8062,14 @@ function aviso(msg, som=true, naColeta=false){
 // no círculo; aqui a faixa fica oito segundos com o botão, e some sozinha.
 // Oito e não três: o tempo de perceber o engano é o tempo de ler o que mudou.
 let _desfazer = null, _desfazerTimer = null;
-function avisoDesfazer(msg, voltar, ms = 8000){
+function avisoDesfazer(msg, voltar){
+  const ms = 30000;   // F1005 · tempo único, como o Gmail; o maior dos dois de antes, para dar tempo de ler
   const el = document.getElementById("aviso");
   if(!el || typeof voltar !== "function") return aviso(msg, false);
   clearTimeout(_desfazerTimer);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
-  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
+  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
@@ -10369,7 +10370,7 @@ function montarSidebar(){
   if(temaV10()) montarConta();   // também na visão do colaborador (nível 0 e 1), senão o menu da conta não abre
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
-    bVer.textContent = visaoColab() ? "voltar" : "ver como colaborador"; }
+    bVer.textContent = visaoColab() ? "Voltar" : "Ver como colaborador"; }
   const bNv=document.getElementById("btn-niveis"); if(bNv) bNv.style.display = souAdmin() ? "" : "none";   // F249
   aplicarNivel();
   document.getElementById("u-papel").textContent = visaoColab() && souAdmin() ? "visão do colaborador"
@@ -12887,7 +12888,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1005 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="Importante" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1006 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="Importante" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -12902,7 +12903,7 @@ async function pcliMontar(){
     ${k || cli ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===(k ? atr[0] : (cli.campos||{}).atribuido) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
     <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
-      <div class="pcl-tl"><div class="pcl-ult">Carregando…</div></div>
+      <div class="pcl-tl"><div class="pcl-ult"><div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div></div></div>
       <button type="button" class="ae-mais" data-pc="ant">Ver anotações anteriores</button><div class="pcl-ant"></div></section>`
     // F1003 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
     : `<section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no atendimento…" aria-label="Escrever no atendimento"></textarea>
@@ -13521,7 +13522,7 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    // F999/F1005 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma linha por caso marcado,
+    // F999/F1006 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma linha por caso marcado,
     // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
     // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
@@ -14332,7 +14333,7 @@ function ultimasDatasPje(momentos){
 }
 
 
-// F1005 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
+// F1006 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
 function linhaImportanteTodo(c, k){
   const hj = hoje(), dig = String(c.cpf||"").replace(/\D/g,"");
   const tags = [dig ? "#"+dig : "", k && k.especie ? "#"+k.especie : ""].filter(Boolean).map(t=>`<span class="imp-tag">${esc(t)}</span>`).join(" ");
@@ -18603,7 +18604,7 @@ async function renderPericiasAviso(){
   if(!document.getElementById("per5-css")){ const st = document.createElement("style"); st.id = "per5-css"; st.textContent = PER_CSS; document.head.appendChild(st); }
   const meio = document.getElementById("conteudo-meio");
   if(!_perAvisos){
-    meio.innerHTML = `<p class="meio-sub">Carregando…</p>`;
+    meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
     try{ _perAvisos = new Map((await api(`/rest/v1/pericia_avisos?select=*`)).map(a=>[a.evento_id, a])); }
     catch(_){ _perAvisos = new Map(); }
     if(visao!=="periciasaviso") return;
@@ -18831,7 +18832,7 @@ function renderQuadroN(n){
     html += `<div class="kanban kq">`+hz.map(([id,rot,f])=>{ const g=ps.filter(p=>f(p.data));
       return `<div class="coluna" data-hz="${id}"><h4>${semEmoji(rot)}<span>${g.length}</span></h4>${g.map(kcardProv).join("")}</div>`; }).join("")+`</div>`;
   } else if(n===2){
-    const cols = [...eq, {id:null, nome:"Sem dono", inicial:"—", cor:"#9AA0B0"}].filter(c=>!quadroColab || c.id===quadroColab);
+    const cols = [...eq, {id:null, nome:"Sem atribuição", inicial:"—", cor:"#9AA0B0"}].filter(c=>!quadroColab || c.id===quadroColab);
     const de = (c, g) => g.filter(p=> c.id ? p.donos.includes(c.id) : !p.donos.length);
     html += `<div class="kq kq2" style="grid-template-columns:120px repeat(${cols.length},minmax(170px,1fr))">`
       + `<div></div>` + cols.map(c=>`<div class="cab"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome.split(" ")[0])}</div>`).join("")
@@ -18842,7 +18843,7 @@ function renderQuadroN(n){
   } else {
     html += `<div class="kanban kq">`+hz.map(([id,rot,f])=>{ const g=ps.filter(p=>f(p.data));
       const faixas = [...eq.filter(c=>!quadroColab || c.id===quadroColab).map(c=>[c, g.filter(p=>p.donos.includes(c.id))]),
-                      [{nome:"Sem dono", inicial:"—", cor:"#9AA0B0"}, quadroColab?[]:g.filter(p=>!p.donos.length)]]
+                      [{nome:"Sem atribuição", inicial:"—", cor:"#9AA0B0"}, quadroColab?[]:g.filter(p=>!p.donos.length)]]
         .filter(([,x])=>x.length);
       return `<div class="coluna" data-hz="${id}"><h4>${semEmoji(rot)}<span>${g.length}</span></h4>`
         + faixas.map(([c,x])=>`<div class="faixa"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome.split(" ")[0])} <span class="meio-sub">${x.length}</span></div>${x.map(kcardProv).join("")}`).join("")
@@ -20536,7 +20537,7 @@ async function agendarSugAnot(casoId, id){
 async function renderSugestoesDia(){
   tituloLista("💡 Sugestões do dia");
   const meio = document.getElementById("conteudo-meio");
-  meio.innerHTML = `<p class="meio-sub">Carregando…</p>`;
+  meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
   let itens = [], ia = [], colab = [];
   try{ [itens, colab, ia] = await Promise.all([
     api(`/rest/v1/sugestoes_rotina?select=id,texto,motivo,conversa_id,cliente_id,caso_id,criado_em&tipo=eq.mensagem&estado=eq.aberta&order=criado_em.asc&limit=100`),
@@ -21212,9 +21213,9 @@ function agendarZap(){
   if(!txt) return aviso("Escreva a mensagem antes de agendar");
   if(barraAssumir(zapConvs.find(x=>x.id===zapAberta))) return;
   const amanha = new Date(Date.now()+864e5).toLocaleDateString("sv");
-  caixa(`<h3>🗓 Agendar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
+  caixa(`<h3>🗓 Programar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
     <div class="form-linha"><input type="date" id="za-dia" value="${amanha}"><input type="time" id="za-hora" value="09:00"></div>
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">agendar</button></div>`);
+    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">Programar</button></div>`);
   document.getElementById("za-ok").onclick = async()=>{
     const d = document.getElementById("za-dia").value, h = document.getElementById("za-hora").value||"09:00";
     const quando = new Date(`${d}T${h}:00-03:00`);

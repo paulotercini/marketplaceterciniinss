@@ -518,7 +518,7 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    // F999/F1005 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma linha por caso marcado,
+    // F999/F1006 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma linha por caso marcado,
     // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
     // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
@@ -1329,7 +1329,7 @@ function ultimasDatasPje(momentos){
 }
 
 
-// F1005 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
+// F1006 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
 function linhaImportanteTodo(c, k){
   const hj = hoje(), dig = String(c.cpf||"").replace(/\D/g,"");
   const tags = [dig ? "#"+dig : "", k && k.especie ? "#"+k.especie : ""].filter(Boolean).map(t=>`<span class="imp-tag">${esc(t)}</span>`).join(" ");
