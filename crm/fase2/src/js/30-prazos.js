@@ -321,7 +321,7 @@ async function responderInline(andId){
   let and;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:a.caso_id, autor_id:eu.id, texto:corpo, responde_a:andId})});
+      body:JSON.stringify({caso_id:a.caso_id, autor_id:eu.id, texto:corpo, responde_a:andId, ao_todo:true})});   // F1000 · vai ao To Do
   }catch(e){ return aviso("Não foi possível registrar a resposta: "+String(e.message||e).slice(0,120)); }
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
@@ -746,7 +746,7 @@ function arqInfo(k, chave){ return ((k&&k.arquivados)||{})[chave] || null; }
 // nos dois sentidos, e desfaz-se do mesmo jeito.
 // Mora em casos.arquivados, no mesmo mapa do 🗄, com a chave "aba:<qual>" —
 // coluna nova nenhuma.
-const ROT_ABA = {pat:"Andamentos INSS", crps:"Recurso (CRPS)", cnj:"Andamentos do CNJ"};
+const ROT_ABA = {pat:"Andamentos INSS", crps:"CRPS", cnj:"Andamentos do CNJ"};
 // ══════════════════════════════════════════════════════════════════════════
 // QUAIS SUB-ABAS ESTE CASO TEM
 // ══════════════════════════════════════════════════════════════════════════
@@ -838,7 +838,7 @@ function seloArquivo(k, chave){
         title="marcar ESTE processo como arquivado — fica registrado quem e quando">🗄 arquivar</button>`;
 }
 
-// o quadro, nos moldes da aba 🖥 Recurso (CRPS): o oficial em zebra própria,
+// o quadro, nos moldes da aba 🖥 CRPS: o oficial em zebra própria,
 // com a data à esquerda, sem misturar com o que o escritório escreve. O texto
 // já vem gravado com quem falou na frente ("INSS · " ou "Escritório · ") —
 // aqui isso vira etiqueta, porque é o que muda o que se faz a seguir.
@@ -1025,7 +1025,7 @@ function itensDoProcesso(k, x){
   } else if(x.aba==="crps"){
     x.t.eventos.forEach(e=>{ const dia = isoCrps(e.data)||e.data, rot = e.bruto||e.resumo||"";
       if((e.arquivos||[]).length) e.arquivos.forEach(a=>{ const d = porCam.get(a.storage) || {nome:a.nome, caminho:a.storage||null};
-        doc(d, dia, e.tipo==="decisao" || a.decide, "Conselho", a.nome||"documento", rot); });
+        doc(d, dia, e.tipo==="decisao" || a.decide, "CRPS", a.nome||"documento", rot); });
       else and(dia, rot, e.tipo==="decisao", ""); });
   } else {
     x.docs.forEach(d=>doc(d, d.data, RX_PECA_DEC.test(rotPeca(d)), origemPeca(d)));
@@ -1140,7 +1140,7 @@ function claudeDoProcesso(casoId, aba, i){
   if(!docs.length) return aviso("Nenhum documento guardado neste processo");
   menuClaudeDocs(k.id, docs.map(chaveDoc), aba==="cnj" ? "processo" : undefined);
 }
-const ROT_FASE = {inss:"INSS", crps:"Conselho", cnj:"Judicial"};
+const ROT_FASE = {inss:"INSS", crps:"CRPS", cnj:"Judicial"};
 // F395 · a proposta A inteira (04.11.2026): a árvore à esquerda e o documento escolhido à direita, no leitor
 // da própria aba, com ↑ ↓, o zoom e Abrir; a situação e os processos ligados numa faixa só. Na coluna
 // estreita (celular, WhatsApp aberto) o leitor some e o documento abre no leitor de tela cheia.

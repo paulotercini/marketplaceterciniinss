@@ -643,7 +643,7 @@ function abrirPainelPrazo(i, fonte){
   const acompanha2 = gq ? "" : `<section class="ppz-sec ppz-acomp" aria-labelledby="ppz-hist">${rot('<span id="ppz-hist">Acompanhamento</span>')}
       ${x.casoId ? `<div class="ppz-com"><label for="pp-com" class="sr-only">Anotar neste prazo</label>
         <textarea id="pp-com" rows="2" placeholder="Anote o que foi feito ou o que falta"
-          onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();comentarNoPrazo('${x.casoId}','${x.andId||""}')}"></textarea>
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();comentarNoPrazo('${x.casoId}','${x.andId||""}')}"></textarea>
         <span class="ppz-com-bts">${tEt ? `<button type="button" class="pp-add" onclick="novaEtapaTarefa('${tEt.id}')">+ Etapa</button><button type="button" class="pp-add" onclick="modeloEtapas('${tEt.id}')" title="acrescentar as etapas de um modelo do escritório">Modelo</button>` : ""}<button type="button" class="ppz-bt pp-com-bt" onclick="comentarNoPrazo('${x.casoId}','${x.andId||""}')">Anotar</button></span></div>` : ""}
       ${itens.length ? `<ol class="ppz-hist ppz-ets">${itens.slice(0, 30).map(o=>`<li>${avPz(o.id) || `<span class="pz-av pz-av-sis" aria-hidden="true">·</span>`}<div>${o.html
         ? `${o.html}<small>${esc(o.meta)}${o.q!=="9" && o.q ? ` · ${o.id ? `${esc(nome(o.id))} · ` : ""}${esc(quandoPz(o.q))}` : ""}</small>`
@@ -662,19 +662,19 @@ function abrirPainelPrazo(i, fonte){
       <div><button type="button" class="pp-add" onclick="${fechar};casoSel='${x.casoId}';abaAtiva=2;subAba='escritorio';respInline=null;abrirRespInline('${x.andId}', true)" title="Responder à anotação com um prazo adicional">+ Prazo</button></div>
     </section>`;
   // O PÉ: "Cumpri o prazo" (o prazo fatal do caso) ou "Concluir a minha tarefa"; as ações da linha; "Abrir o caso"; o ⋯
-  const principal = x.cumprir ? `<button type="button" class="pp-pri" onclick="${fechar};${x.cumprir}" title="Registrar que o prazo foi cumprido">${IC_OK_PZ}Cumprido</button>`
+  const principal = x.cumprir ? `<button type="button" class="pp-pri" onclick="${fechar};${x.cumprir}" title="Registrar que o prazo foi cumprido">${IC_OK_PZ}Concluir</button>`
     : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a minha tarefa">${IC_OK_PZ}Concluir</button>` : "";
   // o ✔ feito e o ✎ escrever da linha repetiam o "Concluir a minha tarefa": com ele, o escrever vai ao ⋯
   // os demais botões da linha (✔ cumprida da exigência, Ouvidoria) ficam
   const acaoPe = x.cumprir ? "" : String(x.acao || "").replace(principal ? /<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?(?:✔ feito|✎ escrever)<\/button>/g : /$^/, "")
-    .replace(/onclick="/g, `onclick="${fechar};`).replace(/>\s*✔ feito\s*</g, ">Feito<").replace(/>\s*✎ escrever\s*</g, ">Escrever<");   // F427 · uma palavra, sem símbolo
+    .replace(/onclick="/g, `onclick="${fechar};`).replace(/>\s*✔ feito\s*</g, ">Concluir<").replace(/>\s*✎ escrever\s*</g, ">Escrever<");   // F427 · uma palavra, sem símbolo
   const abrirCaso = k && (sobre || celular()) ? `<button type="button" class="ppz-bt ppz-caso" onclick="${fechar};casoSel='${k.id}';abaAtiva=2;subAba='escritorio';repintarFicha()" title="Abrir o caso"><span aria-hidden="true">Caso</span><span class="sr-only">Abrir o caso</span></button>` : "";
   const extra = gq ? `<button type="button" class="ppz-bt" onclick="verQualidade('${cliId}')" title="Contribuições a pagar">Contribuições</button>${(cn => cn ? `<button type="button" class="ppz-bt" onclick="abrirAnexo('${cn.id}')" title="Abrir o CNIS">CNIS</button>` : "")(docsDoDossie(cliId).filter(d=>/CNIS completo/i.test(fonteDoDossie(d)[1])).sort((p, q)=>String(q.criado_em||"").localeCompare(String(p.criado_em||"")))[0])}` : "";
   const mais = menuMais([
     x.edita ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="prazoSaberMais(${i}${src})" title="Corrigir a data">Corrigir</button>` : "",
     x.cumprir && k && k.prazo===x.data ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};naoSeAplica('${k.id}','${x.andId||""}')" title="O prazo não se aplica ao caso">Dispensar</button>` : "",
-    minha && !gq && !x.cumprir ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};concluirTarefa('${minha.id}')" title="Concluir escrevendo o que foi feito">Anotar</button>` : "",
-    minha && nat!=="fatal" ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};adiarTarefa('${minha.id}')">Adiar</button>` : "",
+    minha && !gq && !x.cumprir ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};concluirTarefa('${minha.id}')" title="Concluir escrevendo o que foi feito">Concluir…</button>` : "",
+    minha && nat!=="fatal" ? `<button class="tl-mais-it pp-sec-bt" role="menuitem" onclick="${fechar};adiarTarefa('${minha.id}')" title="Reagendar a tarefa">Reagendar</button>` : "",
     abrirCaso && celular() ? abrirCaso.replace('class="ppz-bt ppz-caso"', 'class="tl-mais-it pp-sec-bt" role="menuitem"') : ""]);
   let el;
   if(esq){
@@ -1101,7 +1101,7 @@ function alternarAcompanhar(casoId, numero){
 function ramoRecurso(k, nup, i){
   const b=(crpsBlocos(k)||[]).find(x=>soDig(x.nup)===soDig(nup)) || {};
   const dec=(b.eventos||[]).filter(e=>decideOCaso(e)).slice(-1)[0];
-  return `<div class="ramo" onclick="irSubAba('crps')" title="abrir a sub-aba Recurso (CRPS)">
+  return `<div class="ramo" onclick="irSubAba('crps')" title="abrir a sub-aba CRPS">
     <span class="ramo-tipo">Recurso</span>
     <span class="ramo-num">${esc(formatarNup(nup))}</span>
     ${b.situacao?`<span class="chip neutro">${esc(b.situacao)}</span>`:""}

@@ -103,35 +103,62 @@ function indicarIaZap(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c || barraAssumir(c)) return;
   caixa(`<strong>Indicar à IA</strong>
     <p class="meio-sub">Escreva o conteúdo da resposta. A assistente virtual redige no tom dela e envia ao cliente, sem a sua assinatura. Ela não acrescenta nada ao que você indicar.</p>
-    <label style="display:block">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data"></textarea></label>
+    <label style="display:block">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data">${esc(lerRascunho("ia:"+c.id))}</textarea></label>
     <label style="display:block;margin-top:6px"><input type="checkbox" id="ia-indica-ver"> Ver antes de enviar</label>
-    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="enviarIndicacaoZap()">Enviar<span class="sr-only"> pela assistente virtual</span></button></div>`);
+    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" id="ia-indica-env" onclick="enviarIndicacaoZap()">Enviar<span class="sr-only"> pela assistente virtual</span></button>
+      <span id="ia-indica-and" class="meio-sub" role="status" aria-live="polite"></span></div>`);
   setTimeout(()=>document.getElementById("ia-indica")?.focus(), 30);
 }
+// F1002 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
+// o envio direto espera a confirmação do WhatsApp e a conversa encerrada volta a aberta
 async function enviarIndicacaoZap(){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
   const texto = (document.getElementById("ia-indica")?.value || "").trim();
   const ver = !!document.getElementById("ia-indica-ver")?.checked;
   if(!texto) return aviso("Escreva o que a IA deve responder");
-  fecharCaixa(); aviso("A assistente está redigindo…", false);
+  guardarRascunho("ia:"+conv, texto);
+  const bt = document.getElementById("ia-indica-env"), and = document.getElementById("ia-indica-and"), t0 = Date.now();
+  const andamento = m => { if(and) and.textContent = m; };
+  if(bt) bt.disabled = true;
+  const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
+  andamento("A assistente está redigindo…");
   let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto})}); }
   catch(e){ r = {erro: msgErro(e)}; }
-  if(!r || !r.texto) return aviso("A IA não redigiu: " + ((r&&r.erro) || "sem resposta"));
+  clearInterval(relogio);
+  const falha = m => { if(bt) bt.disabled = false; andamento(m); aviso(m); };
+  if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta") + ". O texto continua na caixa.");
   if(ver){
     const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar"};
     try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
-    catch(e){ return aviso(msgErro(e)); }
+    catch(e){ return falha(msgErro(e)); }
     c.sugestao_ia = sug; const atual = zapConvs.find(x=>x.id===conv); if(atual) atual.sugestao_ia = sug;
+    limparRascunho("ia:"+conv); fecharCaixa();
     aviso("Texto da assistente pronto acima do campo de escrever");
     if(zapAberta===conv) pintarConversaGuardando();
     return;
   }
-  const dest = await destinoComAgendada(conv); if(!dest) return;
-  try{ await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
+  andamento("Enviando…");
+  const dest = await destinoComAgendada(conv); if(!dest) return aviso("Envio cancelado. O texto indicado fica guardado no Indicar à IA.");
+  let m;
+  try{ [m] = await api(`/rest/v1/zap_mensagens?select=id,status`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, por_bot:true, texto:r.texto, ...dest})}); }
-  catch(e){ return aviso(msgErro(e)); }
-  aviso("Enviada pela assistente virtual");
+  catch(e){ return falha(msgErro(e)); }
+  limparRascunho("ia:"+conv);
+  if(c.status==="resolvida"){
+    await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"aberta"})}).catch(()=>{});
+    c.status = "aberta";
+  }
   if(zapAberta===conv) pintarConversaGuardando();
+  if(dest.status!=="fila" || !m) return fecharCaixa(), aviso("Mensagem da assistente agendada");
+  andamento("Aguardando a confirmação do WhatsApp…");
+  let st = m.status;
+  for(let i=0; i<15 && (st==="fila" || st==="enviando"); i++){
+    await new Promise(ok=>setTimeout(ok, 2000));
+    st = ((await api(`/rest/v1/zap_mensagens?id=eq.${m.id}&select=status`).catch(()=>[]))[0]||{}).status || st;
+  }
+  fecharCaixa();
+  aviso(/^(enviada|entregue|lida)$/.test(st) ? "Enviada pela assistente virtual e confirmada pelo WhatsApp"
+    : st==="erro" ? "O WhatsApp recusou a mensagem da assistente. Confira na conversa." : "Mensagem na fila de envio. Confira o sinal de entrega na conversa.");
 }
 // F580 · a próxima providência do Aprofundar abre o campo de escrever do caso já preenchido; nada se grava sem o Registrar
 const PROV_ROT = {prazo: "Prazo", lembrete: "Lembrete", tarefa: "Tarefa"};
@@ -356,7 +383,7 @@ function frasesZap(){
   const grupos = new Map();
   ms.forEach(m=>{ const g=m.contexto||"geral";
                   if(!grupos.has(g)) grupos.set(g,[]); grupos.get(g).push(m); });
-  caixa(`<h3>📨 Mensagens para o cliente</h3>
+  caixa(`<h3>📨 Respostas rápidas</h3>
     <p class="meio-sub">Já saem com o nome (e o benefício, quando é um só) preenchidos.
        Entram no campo para você conferir antes de mandar.</p>
     ${[...grupos].map(([g,list])=>`<h4 class="zap-gr">${CTX_ROTULO[g]||g}</h4>
@@ -559,9 +586,9 @@ function agendarZap(){
   if(!txt) return aviso("Escreva a mensagem antes de agendar");
   if(barraAssumir(zapConvs.find(x=>x.id===zapAberta))) return;
   const amanha = new Date(Date.now()+864e5).toLocaleDateString("sv");
-  caixa(`<h3>🗓 Agendar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
+  caixa(`<h3>🗓 Programar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
     <div class="form-linha"><input type="date" id="za-dia" value="${amanha}"><input type="time" id="za-hora" value="09:00"></div>
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">agendar</button></div>`);
+    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">Programar</button></div>`);
   document.getElementById("za-ok").onclick = async()=>{
     const d = document.getElementById("za-dia").value, h = document.getElementById("za-hora").value||"09:00";
     const quando = new Date(`${d}T${h}:00-03:00`);

@@ -531,11 +531,11 @@ async function perLigar(evId, ligar, prof, quando){
 }
 async function perRecarregar(){ _perAvisos = null; await renderPericiasAviso(); }
 async function renderPericiasAviso(){
-  tituloLista("🩺 Perícias");
+  tituloLista("🩺 Avisos de perícia");
   if(!document.getElementById("per5-css")){ const st = document.createElement("style"); st.id = "per5-css"; st.textContent = PER_CSS; document.head.appendChild(st); }
   const meio = document.getElementById("conteudo-meio");
   if(!_perAvisos){
-    meio.innerHTML = `<p class="meio-sub">Carregando…</p>`;
+    meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
     try{ _perAvisos = new Map((await api(`/rest/v1/pericia_avisos?select=*`)).map(a=>[a.evento_id, a])); }
     catch(_){ _perAvisos = new Map(); }
     if(visao!=="periciasaviso") return;
@@ -763,7 +763,7 @@ function renderQuadroN(n){
     html += `<div class="kanban kq">`+hz.map(([id,rot,f])=>{ const g=ps.filter(p=>f(p.data));
       return `<div class="coluna" data-hz="${id}"><h4>${semEmoji(rot)}<span>${g.length}</span></h4>${g.map(kcardProv).join("")}</div>`; }).join("")+`</div>`;
   } else if(n===2){
-    const cols = [...eq, {id:null, nome:"Sem dono", inicial:"—", cor:"#9AA0B0"}].filter(c=>!quadroColab || c.id===quadroColab);
+    const cols = [...eq, {id:null, nome:"Sem atribuição", inicial:"—", cor:"#9AA0B0"}].filter(c=>!quadroColab || c.id===quadroColab);
     const de = (c, g) => g.filter(p=> c.id ? p.donos.includes(c.id) : !p.donos.length);
     html += `<div class="kq kq2" style="grid-template-columns:120px repeat(${cols.length},minmax(170px,1fr))">`
       + `<div></div>` + cols.map(c=>`<div class="cab"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome.split(" ")[0])}</div>`).join("")
@@ -774,7 +774,7 @@ function renderQuadroN(n){
   } else {
     html += `<div class="kanban kq">`+hz.map(([id,rot,f])=>{ const g=ps.filter(p=>f(p.data));
       const faixas = [...eq.filter(c=>!quadroColab || c.id===quadroColab).map(c=>[c, g.filter(p=>p.donos.includes(c.id))]),
-                      [{nome:"Sem dono", inicial:"—", cor:"#9AA0B0"}, quadroColab?[]:g.filter(p=>!p.donos.length)]]
+                      [{nome:"Sem atribuição", inicial:"—", cor:"#9AA0B0"}, quadroColab?[]:g.filter(p=>!p.donos.length)]]
         .filter(([,x])=>x.length);
       return `<div class="coluna" data-hz="${id}"><h4>${semEmoji(rot)}<span>${g.length}</span></h4>`
         + faixas.map(([c,x])=>`<div class="faixa"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome.split(" ")[0])} <span class="meio-sub">${x.length}</span></div>${x.map(kcardProv).join("")}`).join("")
@@ -997,6 +997,20 @@ async function atualizarEstadoZap(){
   if(document.getElementById("zx-painel")) pintarConexaoZap();
 }
 const zapComProblema = () => estadoPonte().txt!=="WhatsApp conectado";
+// F998 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
+// alarme da ponte (fora do ar ou ligada sem receber, F996) estiver aceso
+async function faixaZapGeral(){
+  await atualizarEstadoZap();
+  const surda = String(cfgApp("zap_surda_em")||"").startsWith("avisado|");
+  const acesa = surda || !!cfgApp("zap_alarme_em");
+  let el = document.getElementById("faixa-zap-geral");
+  if(!acesa){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "faixa-zap-geral"; el.setAttribute("role","alert"); document.body.prepend(el); }
+  const txt = surda ? "o WhatsApp está ligado, mas nenhuma mensagem de cliente está entrando no CRM"
+                    : `${estadoPonte().txt}: mensagens não entram nem saem`;
+  el.innerHTML = `<b>⚠ ATENÇÃO: ${esc(txt)}.</b> Clientes ficam sem resposta.
+    <button onclick="abrirConexaoZap()">Corrigir agora</button>`;
+}
 
 // F185 · Corrigir a conexão de dentro do CRM. O CRM não fala com o WhatsApp:
 // grava o pedido em zap_comando e a ponte (que lê a cada 10 s) obedece.
@@ -1061,6 +1075,8 @@ function estadoPonte(){
   // 2 minutos sem bater ponto: a ponte morreu, e é melhor dizer isso do que
   // deixar todo mundo achando que ninguém escreveu hoje
   const morta = !visto || (Date.now() - new Date(visto).getTime() > 120000);
+  if(st==="ligado" && !morta && String(cfgApp("zap_surda_em")||"").startsWith("avisado|"))
+    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F998
   if(st==="ligado" && !morta) return {cor:"#0a7d43", txt:"WhatsApp conectado"};
   if(st.includes("QR")) return {cor:"#b06000", txt:"esperando leitura do QR"};
   if(!st) return {cor:"#b00020", txt:"WhatsApp desconectado"}   // F684 · vermelho e sem jargão: ao lado do "Online" o cinza parecia estar tudo bem;

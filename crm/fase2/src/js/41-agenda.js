@@ -45,9 +45,12 @@ const dataBR = iso => `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}`;
 const DIA_EXTENSO = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const diaExt = iso => DIA_EXTENSO[new Date(iso+"T12:00:00").getDay()];
 const siglaData = iso => `${SIGLA_DIA[new Date(iso+"T12:00:00").getDay()]} ${iso.slice(8,10)}/${iso.slice(5,7)}`;
-function msgAgendaWhats(nome, data, inicio, tipo, prof){
+// F1011 · a mensagem diz se é presencial (com o endereço) ou por vídeo (pedido do Paulo, 03.12.2026)
+const localAtend = mod => mod==="remoto" ? "por chamada de vídeo pelo WhatsApp, neste número"
+  : "presencial, no escritório na Rua Rui Barbosa, 663, Centro, Monte Alto, em frente à agência do INSS";
+function msgAgendaWhats(nome, data, inicio, tipo, prof, mod){
   const dur = tipo==="001" ? 45 : 30;
-  return `Olá, ${String(nome||"").trim().split(" ")[0]}. Seu atendimento com ${tratamentoProf(prof||"paulo")} está agendado para ${diaExt(data)}, ${dataBR(data)}, às ${hmTxt(inicio)}, com duração prevista de ${dur} minutos.\n\n`
+  return `Olá, ${String(nome||"").trim().split(" ")[0]}. Seu atendimento com ${tratamentoProf(prof||"paulo")} está agendado para ${diaExt(data)}, ${dataBR(data)}, às ${hmTxt(inicio)}, ${localAtend(mod)}, com duração prevista de ${dur} minutos.\n\n`
     + (prof==="marcos" ? "" : `Pedimos que traga a senha do Meu INSS (conta gov.br) atualizada.\n\n`)   // F422af · o atendimento do Dr. Marcos não pede a senha
     + `O horário é reservado exclusivamente para você. Se outra pessoa da família também precisar de atendimento, é necessário agendar um horário próprio para ela.\n\n`
     + `Em caso de imprevisto, pedimos que nos avise com antecedência.`;
@@ -739,7 +742,7 @@ async function acaoEventoAgenda(acao, ev){
       await abrirFicha(c.id); return chegouAtendimento(c.id);
     }
     else if(acao==="abrir"){ const c = clienteDoEvento(ev); return c ? abrirFicha(c.id) : aviso("Não achei este cliente no CRM pelo nome do evento."); }
-    else if(acao==="whats"){ try{ await navigator.clipboard.writeText(msgAgendaWhats(ev.nome, ev.data, ev.inicio, ev.tipo, ev.profissional)); }catch(e){} aviso("Mensagem copiada", false); return; }
+    else if(acao==="whats"){ try{ await navigator.clipboard.writeText(msgAgendaWhats(ev.nome, ev.data, ev.inicio, ev.tipo, ev.profissional, ev.modalidade)); }catch(e){} aviso("Mensagem copiada", false); return; }
   }catch(e){ aviso(e.message); }
   await carregarAgenda(); if(agq.prof!=="paulo") await carregarAgenda("paulo"); montarSidebar(); if(visao==="agendaq") pintarAgenda();
 }
@@ -943,6 +946,7 @@ function pintarFluxo(){
         ? `<div class="aq-msg" id="aq-aviso002">Lembre o cliente: trazer a senha do Meu INSS atualizada. O atendimento é individual; outra pessoa com assunto próprio precisa de horário separado.</div>`
         : `<label class="aq-ck"><input type="checkbox" id="aq-o1" ${f.o1?"checked":""}> Orientei o cliente a trazer a senha do Meu INSS (conta gov.br) atualizada.</label>
       <label class="aq-ck"><input type="checkbox" id="aq-o2" ${f.o2?"checked":""}> Informei que o agendamento é individual e que outra pessoa com assunto próprio precisa de horário separado.</label>`}
+      <div class="aq-bts" role="group" aria-label="Modalidade"><button class="btn-rap ${f.mod==="remoto"?"":"forte"}" data-aqmod="presencial" aria-pressed="${f.mod!=="remoto"}">Presencial</button><button class="btn-rap ${f.mod==="remoto"?"forte":""}" data-aqmod="remoto" aria-pressed="${f.mod==="remoto"}">Vídeo</button></div>
       <label class="aq-campo">Observações (opcional)<textarea id="aq-obs" rows="2" class="aq-inp">${esc(f.obs)}</textarea></label>
       <div class="aq-bts"><button class="btn-rap" data-aqvolta="1">Voltar</button><button class="btn-rap forte" id="aq-gravar" ${orientou(f)?"":"disabled"}>Agendar</button></div>`;
   }
@@ -951,7 +955,7 @@ function pintarFluxo(){
 }
 const orientou = f => f.tipo==="002" || (f.o1 && f.o2);
 function sucessoFluxo(){
-  const f = fluxo, e = f.feito, msg = msgAgendaWhats(f.nome, e.data, e.inicio, f.tipo, f.prof);
+  const f = fluxo, e = f.feito, msg = msgAgendaWhats(f.nome, e.data, e.inicio, f.tipo, f.prof, e.modalidade||f.mod);
   return `<h3>${f.remarcar?"Atendimento remarcado":"Atendimento agendado"}</h3>
     <p class="aq-resumo"><b>${esc(f.nome)}</b> · com ${esc(nomeProf(f.prof))} · ${diaExt(e.data)}, ${dataBR(e.data)} às ${hmTxt(e.inicio)} · ${f.tipo} · ${f.tipo==="001"?45:30} minutos</p>
     <pre class="aq-whats">${esc(msg)}</pre>
@@ -1014,10 +1018,11 @@ function ligarFluxo(){
   if(o1) o1.onchange=()=>{ f.o1=o1.checked; $("aq-gravar").disabled=!orientou(f); };
   if(o2) o2.onchange=()=>{ f.o2=o2.checked; $("aq-gravar").disabled=!orientou(f); };
   if(obs) obs.oninput=()=>{ f.obs=obs.value; };
+  document.querySelectorAll("[data-aqmod]").forEach(b=>b.onclick=()=>{ f.mod=b.dataset.aqmod; pintarFluxo(); });
   on("aq-gravar", ()=>gravarFluxo());
   on("aq-espera", ()=>{ const g = {cli:f.cli||f.preCli, nome:f.nome, tel:f.tel, tipo:f.tipo, prof:f.prof}; fluxo=null; fecharCaixa(); incluirEspera(g); });
-  on("aq-copiar", async ()=>{ try{ await navigator.clipboard.writeText(msgAgendaWhats(f.nome, f.feito.data, f.feito.inicio, f.tipo, f.prof)); }catch(e){} aviso("Mensagem copiada", false); });
-  on("aq-naconversa", ()=>{ const t = $("zap-txt"); if(!t) return; t.value = msgAgendaWhats(f.nome, f.feito.data, f.feito.inicio, f.tipo, f.prof);
+  on("aq-copiar", async ()=>{ try{ await navigator.clipboard.writeText(msgAgendaWhats(f.nome, f.feito.data, f.feito.inicio, f.tipo, f.prof, f.feito.modalidade||f.mod)); }catch(e){} aviso("Mensagem copiada", false); });
+  on("aq-naconversa", ()=>{ const t = $("zap-txt"); if(!t) return; t.value = msgAgendaWhats(f.nome, f.feito.data, f.feito.inicio, f.tipo, f.prof, f.feito.modalidade||f.mod);
     t.dispatchEvent(new Event("input", {bubbles:true})); fecharCaixa(); t.focus(); });
   on("aq-segunda", ()=>{ const e=f.feito; fecharCaixa(); abrirFluxoAgenda({data:e.data, prof:f.prof, sugerir:{depoisDe:e.fim}}); });
 }
@@ -1039,7 +1044,7 @@ async function gravarFluxo(){
       }
       const cli = f.cli || f.preCli;
       r = await agendaApi("agendar", {profissional:f.prof, tipo:f.tipo, nome:f.nome, telefone:f.tel, clienteId:cli?cli.id:"",
-        data:f.data, inicio:f.inicio, eventoId:f.eventoId||"", observacoes:f.obs, orientacoesConfirmadas: orientou(f), foraDaVaga:!!f.livre, sobrepor:!!f.sobrepor});
+        data:f.data, inicio:f.inicio, eventoId:f.eventoId||"", observacoes:f.obs, modalidade:f.mod==="remoto"?"remoto":"presencial", orientacoesConfirmadas: orientou(f), foraDaVaga:!!f.livre, sobrepor:!!f.sobrepor});
     }
     const ev = r.evento; f.feito = ev; f.msg = "";
     // F422af · agendado para o mesmo dia já fica confirmado na agenda (pedido do Paulo, 09.11.2026)
@@ -1049,7 +1054,7 @@ async function gravarFluxo(){
       if(o.length) o[o.length-1] = {...o[o.length-1], resposta:"aceitou", resp_em:new Date().toISOString()};
       await mudarEspera(f.espera, {estado:"agendado", ofertas:o}).catch(()=>{}); }
     const c = f.cli || f.preCli || clienteDoEvento(ev);
-    if(c) await registrarAgendaNoCliente(c, `Atendimento presencial com ${nomeProf(f.prof)} ${f.remarcar?"remarcado para":"agendado para"} ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${f.tipo}), por ${(eu.nome||"").split(" ")[0]}.`,
+    if(c) await registrarAgendaNoCliente(c, `Atendimento ${(ev.modalidade||f.mod)==="remoto"?"por vídeo":"presencial"} com ${nomeProf(f.prof)} ${f.remarcar?"remarcado para":"agendado para"} ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${f.tipo}), por ${(eu.nome||"").split(" ")[0]}.`,
       {eventId:ev.id, data:ev.data, inicio:ev.inicio, tipo:f.tipo, profissional:f.prof});
     if(agq.prof===f.prof) agq.sel = ev.data;
   }catch(e){
@@ -1066,7 +1071,7 @@ async function gravarFluxo(){
 }
 
 // ── atalhos de teclado ────────────────────────────────────────────────────
-// Ctrl+F (ou ⌘F) e "/" levam à pesquisa; Esc fecha o que estiver aberto.
+// "/" leva à pesquisa; Esc fecha o que estiver aberto.
 function irParaPesquisa(){
   const app=document.getElementById("app");
   app.classList.add("busca-aberta"); aplicarMenu();
@@ -1080,9 +1085,6 @@ document.addEventListener("keydown",e=>{
   const busca=document.getElementById("busca");
   // 11.92 · VCP-02: o item do menu (div com role="button") abre com Enter e Espaço, como um botão
   if((e.key==="Enter" || e.key===" ") && e.target.matches && e.target.matches('.lista-item[role="button"]')){ e.preventDefault(); return e.target.click(); }
-  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f" && busca){
-    e.preventDefault(); return irParaPesquisa();          // no lugar do localizar do navegador
-  }
   if(e.key==="/" && !e.ctrlKey && !e.altKey && !e.metaKey && !digitando() && busca){
     e.preventDefault(); return irParaPesquisa();
   }
@@ -1142,13 +1144,14 @@ function minhaTarefaDoCartao(cliId){
   return minhas.length===1 ? minhas[0] : null;
 }
 function atalhoDeLista(e){
-  if(e.ctrlKey || e.metaKey || e.altKey) return false;
+  const ctrlEnter = e.key==="Enter" && (e.ctrlKey || e.metaKey);   // F1004 · Ctrl+Enter abre a ficha; Enter abre o painel, como o clique
+  if(!ctrlEnter && (e.ctrlKey || e.metaKey || e.altKey)) return false;
   if(e.key==="ArrowDown"){ e.preventDefault(); return moverCursor(1); }
   if(e.key==="ArrowUp"){ e.preventDefault(); return moverCursor(-1); }
   const cs = cartoesDaLista();
   if(!cs.length || cursorLista < 0 || !cs[cursorLista]) return false;
   const cliId = cs[cursorLista].dataset.cli;
-  if(e.key==="Enter"){ e.preventDefault(); abrirFicha(cliId); return true; }
+  if(e.key==="Enter"){ e.preventDefault(); ctrlEnter ? abrirFicha(cliId) : cs[cursorLista].click(); return true; }
   if(e.key===" "){
     e.preventDefault();
     const t = minhaTarefaDoCartao(cliId);
@@ -1159,9 +1162,9 @@ function atalhoDeLista(e){
   return false;
 }
 function janelaAtalhos(){
-  const linhas=[["↑ ↓","andar pelos cartões da lista"],["Enter","abrir a ficha do cartão"],
-    ["Espaço","concluir a sua tarefa daquele caso"],["N","escrever na linha de acrescentar"],
-    ["/ ou Ctrl+F","ir para a pesquisa"],["Ctrl+K","paleta: listas, ações e clientes"],
+  const linhas=[["↑ ↓","andar pelos cartões da lista"],["Enter","abrir o painel do cartão"],["Ctrl+Enter","abrir a ficha do cartão"],
+    ["Espaço","concluir a sua tarefa daquele caso"],
+    ["/","ir para a pesquisa"],["Ctrl+K","paleta: listas, ações e clientes"],
     ["N","anotação rápida (com a ficha aberta, para este cliente)"],
     ["G e D","ir ao Meu Dia"],["G e P","ir ao Planejado"],["Esc","fechar o que estiver aberto"],
     ["?","esta lista"]];

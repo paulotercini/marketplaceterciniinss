@@ -44,6 +44,12 @@ create trigger zap_t_andamento_ins after insert or update of texto on zap_mensag
 -- a migração roda duas vezes sem erro e sem dobrar o job
 \i crm/fase2/migracoes/f516_zap_saude.sql
 \i crm/fase2/migracoes/f591_plantao_substituida.sql
+-- dublê do expediente: config _horario = 'f' simula fora do expediente
+create function zap_no_horario(p timestamptz default now()) returns boolean language sql as
+  $$ select coalesce((select valor from config_app where chave = '_horario'), 't')::boolean $$;
+\i crm/fase2/migracoes/f996_zap_ponte_surda.sql
+\i crm/fase2/migracoes/f998_zap_surda_prazos.sql
+\i crm/fase2/migracoes/f1009_zap_surda_expediente.sql
 
 create temp table r(k text, v boolean);
 insert into r select 'job do relógio agendado uma vez', count(*) = 1 from cron.job where jobname = 'zap-relogio';
@@ -80,6 +86,42 @@ update config_app set valor = (now() - interval '7 minutes')::text where chave =
 select zap_alarme_ponte();
 insert into r select 'sem sinal avisa', (select count(*) from mencoes where texto like '%sem sinal desde%') = 2;
 truncate mencoes;
+
+-- ── 1b · F996: ligada, mas surda ──
+-- expediente aberto há 2 h (F1009 conta o silêncio a partir da abertura)
+insert into config_app values ('zap_hora_inicio', to_char((now() at time zone 'America/Sao_Paulo') - interval '2 hours', 'HH24:MI'));
+update config_app set valor = now()::text where chave = 'zap_visto_em';
+select zap_alarme_ponte(); truncate mencoes;
+insert into zap_mensagens(direcao, criado_em) values ('entrada', now() - interval '20 minutes');
+select zap_alarme_ponte();
+insert into r select 'recebendo: não reinicia', coalesce((select valor from config_app where chave = 'zap_comando'), '') = '';
+update zap_mensagens set criado_em = now() - interval '31 minutes' where direcao = 'entrada';
+insert into config_app values ('_horario', 'f');
+select zap_alarme_ponte();
+insert into r select 'fora do expediente: não reinicia', coalesce((select valor from config_app where chave = 'zap_comando'), '') = '';
+update config_app set valor = 't' where chave = '_horario';
+select zap_alarme_ponte();
+insert into r select '60 min surda: pede reinício, sem aviso', (select valor from config_app where chave = 'zap_comando') like 'reconectar|%'
+  and (select count(*) from mencoes) = 0;
+select zap_alarme_ponte();
+insert into r select 'antes de 30 min não avisa', (select count(*) from mencoes) = 0;
+update config_app set valor = 'reiniciada|' || (now() - interval '21 minutes')::text where chave = 'zap_surda_em';
+select zap_alarme_ponte(); select zap_alarme_ponte();
+insert into r select 'surda após reinício avisa uma vez os dois', (select count(*) from mencoes where texto like '%nenhuma mensagem%') = 2;
+insert into zap_mensagens(direcao) values ('entrada');
+select zap_alarme_ponte();
+insert into r select 'voltou a receber avisa e limpa', (select count(*) from mencoes where texto like '%voltaram%') = 2
+  and (select valor from config_app where chave = 'zap_surda_em') = '';
+delete from zap_mensagens; truncate mencoes; update config_app set valor = '' where chave = 'zap_comando';
+-- F1009: noite sem mensagem e expediente aberto há 10 min não é surdez
+insert into zap_mensagens(direcao, criado_em) values ('entrada', now() - interval '10 hours');
+update config_app set valor = to_char((now() at time zone 'America/Sao_Paulo') - interval '10 minutes', 'HH24:MI') where chave = 'zap_hora_inicio';
+select zap_alarme_ponte();
+insert into r select 'abertura do expediente: noite silenciosa não reinicia', coalesce((select valor from config_app where chave = 'zap_comando'), '') = '';
+update config_app set valor = to_char((now() at time zone 'America/Sao_Paulo') - interval '31 minutes', 'HH24:MI') where chave = 'zap_hora_inicio';
+select zap_alarme_ponte();
+insert into r select '31 min de expediente sem mensagem reinicia', (select valor from config_app where chave = 'zap_comando') like 'reconectar|%';
+delete from zap_mensagens; update config_app set valor = '' where chave in ('zap_comando', 'zap_surda_em');
 
 -- ── 2 · o relógio não roda em dobro ──
 insert into zap_conversas(id, telefone, nome_perfil, atendente_id) values

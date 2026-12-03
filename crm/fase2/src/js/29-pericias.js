@@ -74,7 +74,7 @@ function editarFato(casoId, campo, pref){
   inp.onblur = guardar;
   if(inp.tagName==="SELECT") inp.onchange = guardar;
   inp.onkeydown = e=>{ if(e.key==="Enter"){e.preventDefault();guardar();}
-                       if(e.key==="Escape"){salvo=true;abrirFicha(clienteAberto);} };
+                       if(e.key==="Escape"){ const era=salvo; salvo=true; escCampo(e, ()=>abrirFicha(clienteAberto)).then(()=>{ if(document.activeElement===inp) salvo=era; }); } };
 }
 
 // F102 · a mesma janela dos outros números (era um prompt() do navegador)
@@ -179,7 +179,7 @@ function composerCaso(k){
         ${(temaV10() && k.prazo && !origemDoPrazo(k))?`<button class="btn-mini" onclick="explicarPrazo('${k.id}')"
           title="este prazo não tem anotação dizendo do que é — escreva, e ele vira quadro de prazo"><span aria-hidden="true">✎ Explicar</span><span class="sr-only">✎ explicar o prazo</span></button>`:""}
         <button class="btn-mini" onclick="janelaPrazoCumprido('${k.id}')"
-          title="cumpriu o prazo: devolve o caso à lista de onde veio (dá para trocar)"><span aria-hidden="true">✔ Cumprido</span><span class="sr-only">✔ prazo cumprido</span></button>`;
+          title="cumpriu o prazo: devolve o caso à lista de onde veio (dá para trocar)"><span aria-hidden="true">✔ Concluir</span><span class="sr-only">✔ prazo cumprido</span></button>`;
   const sugBt = `<button class="sug-abrir" id="sug-abrir" onclick="alternarSugestoes('${k.id}')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.3 17.5h5.4M10 20.5h4M12 3.5a5.5 5.5 0 0 0-3.2 10c.5.4.8 1 .8 1.6h4.8c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 3.5Z"/></svg> ${v10?"Sugestões":"Sugestões de anotações"}</button>`;
   const caixas = `<div id="sug-box" class="sugestoes" style="display:none"></div>

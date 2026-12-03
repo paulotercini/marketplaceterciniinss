@@ -185,7 +185,9 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   // leitura das 200 conversas reais e decisão do Paulo de 08.11.2026
   `- Valor do atendimento, quando a pessoa perguntar: o atendimento custa R$ 100,00, com qualquer advogado, e não é cobrado de quem avalia o escritório no Google. ` +
   `Não fale de honorários do processo (porcentagem ou valor): o advogado explica no atendimento.\n` +
-  `- Cancelar: antes de cancelar, pergunte uma vez se a pessoa deseja remarcar. Se ela não quiser, cancele e encerre com cordialidade, dizendo que o escritório fica à disposição. ` +
+  // F1002 · pedido de desmarcar se cumpre na hora; a nova data vem depois (Paulo, 01.12.2026)
+  `- Cancelar: quando a pessoa pede para desmarcar ou cancelar, o Agendador cancela o atendimento neste turno (cancelar_atendimento), o que o retira da agenda; ` +
+  `só depois a resposta diz que foi cancelado e pergunta, em uma frase, se deseja agendar outra data. Se ela não quiser, encerre com cordialidade, dizendo que o escritório fica à disposição. ` +
   `Ao confirmar o agendamento, pergunte se alguém virá junto; quem vier para ser atendido também precisa de horário próprio.\n` +
   // F552 · leitura das conversas de 08 a 12.11.2026, aprovada pelo Paulo em 12.11.2026
   `- Segunda negativa: se a pessoa já disse que não poderá comparecer, foi perguntada uma vez se deseja remarcar e responde de novo que não pode ` +
@@ -223,7 +225,14 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   // F674 · leitura das conversas de 16 a 21.11.2026, ajustes pedidos pelo Paulo em 21.11.2026
   `\n- Despedida: depois que você já encerrou (agradeceu, desejou bom dia, disse "aguardamos"), nova despedida da pessoa ("pra você também", "até amanhã", "combinado", "ok, obrigada") é acao "nada".\n` +
   `- Remetente automático (empresa, loja, banco, imobiliária, propaganda, notificação ou resposta automática de outro robô): acao "nada", sem resposta.\n` +
-  `- Andamento: nunca copie o nome do ato do portal ("Certidão de...", "Juntada de...", "Conclusos"); diga em palavras simples o que aconteceu e o que se aguarda.\n` +
+  `- Andamento: nunca copie o nome do ato do portal ("Certidão de...", "Juntada de...", "Conclusos"); diga em palavras simples o que aconteceu e o que se aguarda. ` +
+  // F1002 · leitura dos vídeos de 01.12.2026, aprovada pelo Paulo em 01.12.2026
+  `Expediente interno (certidão de não leitura, intimação ao escritório, juntada de petição, remessa) fica fora da resposta.\n` +
+  `- Data de pagamento: nunca pela regra geral do calendário do INSS (segundo dia útil, final do benefício); somente a da carta de concessão ou do histórico de créditos ` +
+  `que esteja nos andamentos ou nas mensagens do escritório. Sem ela, diga que o advogado vai conferir a data.\n` +
+  `- Interlocutor: responda sempre a quem escreve; pessoa citada na conversa (filho, criança, parente) não é o interlocutor e não recebe a mensagem. ` +
+  `Flexione o tratamento pelo gênero de quem escreve; na dúvida, use frase sem flexão.\n` +
+  `- Recusa: se a pessoa disse que não pode ou não quer agendar, não repita o pedido nem ofereça horário de novo; diga que o escritório fica à disposição quando ela quiser.\n` +
   `- Atendimento confirmado pelo sistema ("está confirmado" na conversa): não repita a confirmação.\n` +
   `- Agendamento pedido por outra pessoa (advogado parceiro, parente) para quem será atendido: peça o telefone com WhatsApp da pessoa atendida, para a confirmação ir a ela; sem esse telefone, diga que a confirmação irá a este número.\n` +
   `- A equipe fez uma pergunta ao cliente e ele respondeu: acao "nada"; quem perguntou continua a conversa.`;
@@ -708,7 +717,8 @@ export function andamentosPublicos(a: { casos?: AndCaso[] } | null, agora = new 
   // F838 · os prazos ainda abertos no PJe vêm à frente: o "Decorrido prazo" dos andamentos é de prazo encerrado
   const exps = (a?.casos || []).flatMap((k) => (k.expedientes || []).map((e) => ({ em: agora.toISOString(),
     beneficio: k.beneficio || "caso", texto: `prazo ainda aberto no processo judicial: ${linhaExpediente(e)}` })));
-  return exps.concat((a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => !ORIGEM_AND[x.origem])
+  // F1002 · a certidão de não leitura é expediente interno do processo eletrônico e não interessa ao cliente
+  return exps.concat((a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => !ORIGEM_AND[x.origem] && !/certid[aã]o de n[aã]o leitura/i.test(String(x.texto || "")))
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 12));
 }

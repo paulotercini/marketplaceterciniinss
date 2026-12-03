@@ -352,13 +352,14 @@ function aviso(msg, som=true, naColeta=false){
 // no círculo; aqui a faixa fica oito segundos com o botão, e some sozinha.
 // Oito e não três: o tempo de perceber o engano é o tempo de ler o que mudou.
 let _desfazer = null, _desfazerTimer = null;
-function avisoDesfazer(msg, voltar, ms = 8000){
+function avisoDesfazer(msg, voltar){
+  const ms = 30000;   // F1005 · tempo único, como o Gmail; o maior dos dois de antes, para dar tempo de ler
   const el = document.getElementById("aviso");
   if(!el || typeof voltar !== "function") return aviso(msg, false);
   clearTimeout(_desfazerTimer);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
-  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
+  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
@@ -366,6 +367,16 @@ function avisoDesfazer(msg, voltar, ms = 8000){
   el.onmouseenter = el.onfocusin = pausa; el.onmouseleave = el.onfocusout = segue;
   _desfazerTimer = setTimeout(esconderDesfazer, ms);
   plim("suave");
+}
+// F1002 · Esc na edição em linha pergunta antes de perder o texto alterado (Gmail e Notion guardam o rascunho)
+function campoAlterado(el){
+  const box = (el && el.closest("div,form,td,li")) || el;
+  return !!box && [...box.querySelectorAll("input,textarea")].some(i=>i.type!=="checkbox" && i.value!==i.defaultValue);
+}
+async function escCampo(e, descartar){
+  e.preventDefault(); e.stopPropagation();
+  if(!campoAlterado(e.target) || await confirmar("Descartar a alteração?")) return descartar();
+  e.target.focus();
 }
 // F876 · lista vazia diz uma frase e oferece a próxima ação em botão de uma palavra
 function vazioAcao(txt, rot, js){
@@ -675,6 +686,7 @@ async function iniciar(){
     if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
+  if(!window._faixaZap){ window._faixaZap = setInterval(()=>faixaZapGeral().catch(()=>{}), 60000); faixaZapGeral().catch(()=>{}); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);

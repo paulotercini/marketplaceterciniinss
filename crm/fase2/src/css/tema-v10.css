@@ -862,7 +862,7 @@ html[data-tema="v10"] .db .btn-mini:active,html[data-tema="v10"] .db .db-logo:ac
 html[data-tema="v10"] .db-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 html[data-tema="v10"] .db-cab h3{margin:0;font-size:12px;font-weight:600;color:var(--db-cinza)}
 html[data-tema="v10"] .db-when{font-size:12px;color:var(--db-cinza)}
-html[data-tema="v10"] .db-ant{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
+html[data-tema="v10"] .db-ant,html[data-tema="v10"] .db-meu{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
 html[data-tema="v10"] .db-logo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--db-borda);border-radius:8px;background:var(--p-branco);padding:0;cursor:pointer;flex:none;text-decoration:none;color:inherit}
 html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px;height:20px}
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
@@ -874,6 +874,12 @@ html[data-tema="v10"] .db-autor{font-size:12px;color:var(--db-cinza);margin-bott
 html[data-tema="v10"] .db-txt{font-size:15px;line-height:1.5;white-space:pre-line;margin:0}
 html[data-tema="v10"] .db-dh{font-weight:600;color:var(--db-cinza);font-variant-numeric:tabular-nums}
 html[data-tema="v10"] .db-resp{margin:8px 0 0 10px;padding-left:10px;border-left:2px solid var(--db-borda);font-size:13px;color:var(--db-cinza);white-space:pre-line}
+html[data-tema="v10"] .db-txt.db-longo{max-height:18em;overflow:hidden}
+html[data-tema="v10"] .db-vermais{margin:4px 0 0}
+html[data-tema="v10"] .db-sem-bt{display:flex;justify-content:flex-end;margin-top:12px}
+html[data-tema="v10"] .db-antigas{margin-top:4px}
+html[data-tema="v10"] .db-antigas .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
+html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--db-cinza)}
 html[data-tema="v10"] .db-vazio{margin:0;font-size:14px;color:var(--db-cinza)}
 html[data-tema="v10"] .db .ae-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db .ae-acoes .btn-mini{padding:6px 14px;min-height:32px;font-size:13px}
@@ -948,7 +954,7 @@ html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-co
 .app.celular .db-cab .db-logo{grid-row:1/3}
 .db-bts .db-ant,.db-acoes .db-ant{color:color-mix(in srgb,var(--db-cor,var(--db-acc)) 80%,var(--p-cinza-44));align-self:center}
 .app.celular :is(.db-bts,.db-acoes) .db-ant{flex:1 1 100%;text-align:right}
-.app.celular .db-ant{min-height:44px}
+.app.celular :is(.db-ant,.db-meu){min-height:44px}
 .app.celular .db-n{padding:10px 4px;min-height:44px}
 html[data-tema="v10"] .ag-txt .ag-oque{font-weight:400;color:var(--cinza,var(--p-cinza-34))}
 html[data-tema="v10"] .ag-res{color:var(--cinza)}
@@ -4505,5 +4511,33 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .app.celular .aq-ev-por{display:none}
 /* F984 · Meu Dia: prazos fatais a confirmar */
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
+html[data-tema="v10"] .db-meu+.db-meu{margin-left:12px}
+.app.celular .db-meu{min-width:44px}
+/* F1006 · cartões do pré-caso à direita: Formação do Caso, Análise de Direito, Documentos de Representação */
+html[data-tema="v10"] .db.pcf-form{--db-cor:var(--db-crps)}
+html[data-tema="v10"] .db.pcf .pc-quadro{margin:0;border:0;padding:0;background:none;box-shadow:none}
+html[data-tema="v10"] .pcf-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+html[data-tema="v10"] .pcf-dl dt{color:var(--p-cinza-33);font-weight:600}
+html[data-tema="v10"] .pcf-dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+html[data-tema="v10"] .pcf-ctx{margin:8px 0 0;font-size:13px;color:var(--p-cinza-33);white-space:pre-wrap}
+html[data-tema="v10"] .pcf-h4{margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--p-cinza-33)}
+html[data-tema="v10"] .pcf-pend{margin:0;padding-left:16px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+html[data-tema="v10"] .pcf-pend li.crit::marker{color:var(--p-vermelho-19)}
+html[data-tema="v10"] .pcf-pend li.warn::marker{color:var(--p-ambar-3)}
+html[data-tema="v10"] .pcf-docs-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+html[data-tema="v10"] .pcf-docs-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html[data-tema="v10"] .pcf-doc{flex:1 1 160px;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--p-azul-2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-top:10px}
+/* F1007 · Importante no formato do Microsoft To Do */
+html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
+html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+html[data-tema="v10"] .imp-tag{color:var(--sist);font-size:13px}
+html[data-tema="v10"] .imp-sub{font-size:12px;color:var(--cinza);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-tema="v10"] .imp-data.venc{color:var(--venc)}
+html[data-tema="v10"] .imp-ord{cursor:default}
+html[data-tema="v10"] #pcli .pcl-imp{color:var(--cinza)}
+html[data-tema="v10"] #pcli .pcl-imp.on{color:var(--azul)}
+html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 </style>
 </head>
+

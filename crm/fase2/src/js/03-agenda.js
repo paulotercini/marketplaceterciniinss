@@ -830,7 +830,7 @@ const esconderUltAnot = () => { const p = document.getElementById("ult-anot"); i
 // Cada mudança tem Desfazer de 30 s. No navegador automatizado a linha abre a ficha, como as provas antigas esperam,
 // salvo com crm_ext_linha = 1.
 const extLigada = () => podeGravarCaso() && (!navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_ext_linha")==="1"; }catch(e){ return false; } })());
-const abrirDaLinha = el => el.dataset.pc ? abrirAtendimentoDe(el.dataset.cli, el.dataset.pc) : abrirFicha(el.dataset.cli);   // F227 · o pré-caso abre o atendimento
+const abrirDaLinha = el => el.dataset.pc ? abrirPreCasoDe(el.dataset.cli, el.dataset.pc) : abrirFicha(el.dataset.cli);   // F227 · o pré-caso abre o atendimento
 let _ext = null;   // {ch, painel, txt}: a extensão aberta, para reabrir depois do render
 function itemDaLinha(el){
   const it = el.dataset.sel && _agIt.get(el.dataset.sel);
@@ -975,7 +975,7 @@ function painelExt(x, qual, txt){
   x.querySelector(".ae-acoes").hidden = true; p.hidden = false;
   const f = p.querySelector("textarea, .esp-it"); if(f && !txt) f.focus();
 }
-function repintaExt(k){ _ext = null; montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); }
+function repintaExt(k){ _ext = null; montarSidebar(); render(); if(k && clienteAberto===k.cliente_id) repintarFicha(); }
 async function notaNoCaso(k, texto){
   const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F862 · vai ao corpo da tarefa do To Do
@@ -1053,26 +1053,8 @@ function itemDoCaso(k){
 }
 // no navegador automatizado as provas antigas esperam a linha do tempo à vista; a nova liga com crm_dash_caso=1
 const dashLigado = () => temaV10() && (!navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_dash_caso")==="1"; }catch(e){ return false; } })());
-const _dbAnt = new Map();   // caso id → "Ver anotações anteriores" aberto
-function dbVerAnt(id){ _dbAnt.set(id, !_dbAnt.get(id)); repintarFicha(); }
-function dbClique(e, x, id){
-  const b = e.target.closest("[data-ae]"); if(!b) return;
-  e.stopPropagation();
-  const k = D.casoPorId.get(id); if(!k) return;
-  _ext = null;
-  if(!x._it){ x._it = itemDoCaso(k); x._el = x; x._atual = (D.atrDoCaso.get(k.id)||[])[0] || ""; }
-  const a = b.dataset.ae;
-  if(a==="responder") return dbResponder(k, b.dataset.and);
-  return acaoExt(x, a, b);
-}
-// F621 · Responder: com tarefa ou prazo da anotação, abre a janela lateral (que tem o Concluir);
-// sem tarefa, abre a resposta presa à anotação (pedido do Paulo, 16.11.2026)
-function dbResponder(k, andId){
-  const ids = new Set([andId, ...(D._andsFicha||[]).filter(y=>y.responde_a===andId).map(y=>y.id)]);
-  const i = faixaAtual.findIndex(x=>x.casoId===k.id && x.andId && ids.has(x.andId));
-  if(i>=0) return abrirPainelPrazo(i);
-  _dbAnt.set(k.id, true); abrirRespInline(andId);
-}
+const _dbAnt = new Map();   // caso id → quantas anotações anteriores estão abertas no cartão (F1003)
+function dbVerAnt(id, n){ _dbAnt.set(id, n|0); repintarFicha(); }
 // o ícone do AdvPrev (o mesmo da tela de início), ao lado de docs/crm/index.html (F467, pedido do Paulo de 09.11.2026)
 const DB_LOGO_ADV = `<img src="icone-192.png" alt="">`;
 // F671 · "Último há 2 dias" no cabeçalho e a data e hora antes de cada anotação (pedido do Paulo de 21.11.2026)
@@ -1101,39 +1083,37 @@ function dbNumeros(k){
     return `<span class="db-num">${r} <button type="button" class="db-n" data-cop="${esc(f)}" data-cop-msg="${r} copiado" title="Copiar">${esc(f)}</button></span>`; }));
   return h.length ? `<div class="db-lista">${h.join("")}</div>` : "";
 }
+// F1008 · a anotação do próprio colaborador se edita e se apaga no cartão; a dos outros, não (pedido do Paulo, 03.12.2026)
+function dbMinhaAcoes(x){
+  if(!(x.autor_id===eu.id && (x.origem==="app"||x.origem==="zap_resumo"))) return "";
+  return `<div class="db-acoes db-sem-bt"><button type="button" class="db-meu" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
+    + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
+}
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  // F986 · até as 3 últimas anotações (pedido do Paulo de 01.12.2026), menos quando são longas: para em ~900 letras
-  const topo = notas.filter(a=>!a.responde_a), vis = [];
-  for(let i=0, soma=0; i<topo.length && vis.length<3; i++){
-    const n = String(topo[i].texto||"").length;
-    if(vis.length && soma + n > 900) break;
-    vis.push(topo[i]); soma += n;
-  }
-  const nota = vis[0], aberto = !!_dbAnt.get(k.id);
-  const umaNota = (x, i) => {
+  // F1003 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
+  // cartão a partir da 4ª, de 10 em 10, no mesmo formato; sem Anotar/Responder/Prorrogar (pedido do Paulo, 02.12.2026)
+  const topo = notas.filter(a=>!a.responde_a), vis = topo.slice(0, 3);
+  const nAnt = _dbAnt.get(k.id)|0, ants = topo.slice(3, 3 + nAnt), aberto = nAnt > 0;
+  const nota = vis[0];
+  const umaNota = x => {
     const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id && !/^↳ /.test(a.texto||""));   // F990 · a providência já está no texto da anotação
+    const t = String(x.texto||""), longo = t.length > 900 || t.split("\n").length > 12;
     return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
-        <p class="db-txt">${dbDataHora(x.criado_em)}${esc(String(x.texto||"").slice(0, i ? 600 : 1000))}</p>
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`;
+        <p class="db-txt${longo ? " db-longo" : ""}">${dbDataHora(x.criado_em)}${esc(t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
+        ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>`;
   };
-  const corpo = nota
-    ? vis.map(umaNota).join("")
-    : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
-  // Prorrogar só com data a mover, o retorno ou a volta à fila (F473, pedido do Paulo de 09.11.2026); sem ela, só o Anotar
-  const prorroga = !!k.prazo && reagendavel(itemDoCaso(k));
-  // F546 · "Ver anotações anteriores" no canto direito da linha do Anotar (pedido do Paulo de 12.11.2026)
-  const ant = dbAnteriores(k, Math.max(0, topo.length-vis.length), "anotações", aberto, `dbVerAnt('${k.id}')`);
-  const acoes = podeGravarCaso() ? `<div class="ae-acoes db-acoes">
-      <button type="button" class="btn-mini pri" data-ae="anotar">Anotar</button>
-      ${nota ? `<button type="button" class="btn-mini" data-ae="responder" data-and="${nota.id}" title="Responder a esta anotação ou seguir a tarefa dela">Responder</button>` : ""}
-      ${prorroga ? `<button type="button" class="btn-mini" data-ae="reagendar" title="Mudar a data do retorno">Prorrogar</button>` : ""}${ant}</div><div class="ae-painel" hidden></div>`
-    : `<div class="ae-acoes db-acoes">${ant}</div>`;
-  return `<section class="db db-desp" aria-label="Andamentos do Escritório" onclick="dbClique(event,this,'${k.id}')">
+  let lista = "", dia = "";
+  for(const x of ants){ const d = dataSP(x.criado_em); if(d!==dia){ lista += `<div class="db-dia">${fmtBarra(d)}</div>`; dia = d; } lista += umaNota(x); }
+  const corpo = nota ? vis.map(umaNota).join("") : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
+  const resto = topo.length - 3 - ants.length;
+  const ant = `<button type="button" class="db-ant" aria-expanded="${aberto}" onclick="dbVerAnt('${k.id}', ${aberto ? 0 : 10})">${aberto ? "Recolher" : `Ver anotações anteriores${topo.length>3 ? ` (${topo.length-3})` : ""}`}</button>`;
+  const mais = aberto && resto > 0 ? `<button type="button" class="db-ant" onclick="dbVerAnt('${k.id}', ${nAnt+10})">Ver mais ${Math.min(10, resto)}</button>` : "";
+  return `<section class="db db-desp" aria-label="Andamentos do Escritório">
     <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>Andamentos do Escritório</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
-    ${corpo}${acoes}${aberto ? dbNumeros(k) : ""}</section>`;
+    ${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;
 }
 // F492 · a data do andamento, e não a da importação: o PJe guarda a do movimento
 // no origem_id (mov:<num>:2025-03-05T15:33) e o PAT a do portal (atualizacao:<prot>:20251014225036)
@@ -1228,7 +1208,7 @@ function abrirPainelCli(el){
   // F685 · o painel não abre sobre a ficha de outro cliente: a ficha aberta fecha e a lista volta à largura inteira
   if(clienteAberto) fecharFicha(false);
   fecharExt(); _ext = null; clearTimeout(el._ult); esconderUltAnot();
-  _pcli = {el, cliId:el.dataset.cli, casos:el.dataset.casos||"", sel:el.dataset.sel||""};
+  _pcli = {el, cliId:el.dataset.cli||"", casos:el.dataset.casos||"", sel:el.dataset.sel||""};
   pcliMontar(); setTimeout(armarVoltar, 0);   // F828 · o voltar fecha o painel
 }
 function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0); _pcli = null; document.body.classList.remove("pcli-aberto"); document.getElementById("pcli")?.remove(); document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); }
@@ -1237,6 +1217,7 @@ async function pcliMontar(){
   // a linha pode ter sido redesenhada depois de uma ação: procura a mesma de novo
   const el = [...document.querySelectorAll(".cartao[data-cli]")].find(x=>x.dataset.cli===_pcli.cliId && (x.dataset.sel||"")===_pcli.sel && (x.dataset.casos||"")===_pcli.casos) || _pcli.el;
   _pcli.el = el;
+  if(!_pcli.cliId) return pcliTarefa(el);
   const cli = D.cliPorId.get(_pcli.cliId); if(!cli) return fecharPainelCli();
   const it = document.body.contains(el) ? itemDaLinha(el) : itemDoCaso(_pcli.casos.split(",").map(id=>D.casoPorId.get(id)).find(Boolean));
   const k = it && it.k, ks = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
@@ -1253,7 +1234,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="Importante" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -1264,11 +1245,16 @@ async function pcliMontar(){
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
     ${k && datasTodoHtml(k) ? `<section class="pcl-cx pcl-todo"><h3>Microsoft To Do</h3>${datasTodoHtml(k)}</section>` : ""}
-    ${k ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===atr[0] ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
+    ${!it ? `<section class="pcl-cx"><h3>Prazo</h3><p class="pcl-venc">Sem prazo</p></section>` : ""}
+    ${k || cli ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===(k ? atr[0] : (cli.campos||{}).atribuido) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
     <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
-      <div class="pcl-tl"><div class="pcl-ult">Carregando…</div></div>
-      <button type="button" class="ae-mais" data-pc="ant">Ver anotações anteriores</button><div class="pcl-ant"></div></section>` : ""}`;
+      <div class="pcl-tl"><div class="pcl-ult"><div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div></div></div>
+      <button type="button" class="ae-mais" data-pc="ant">Ver anotações anteriores</button><div class="pcl-ant"></div></section>`
+    // F1003 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
+    : `<section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no atendimento…" aria-label="Escrever no atendimento"></textarea>
+      <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
+      <div class="pcl-tl">${(n=>n.length ? n.map(a=>`<div class="pcl-ult">${pclNota({texto:a.texto, criado_em:a.em, autor_id:a.autor_id}, 1000)}</div>`).join("") : `<div class="pcl-ult">Sem anotação da equipe.</div>`)(((cli.campos||{}).atendimento||[]).slice(-5).reverse())}</div></section>`}`;
   Object.assign(p, {_it:it, _el:el, _atual:atr[0]||""});
   ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
   p.onclick = e => { const b = e.target.closest("[data-pc]"); if(b){ e.stopPropagation(); pcliAcao(p, b, cli); } };
@@ -1287,6 +1273,37 @@ async function pcliMontar(){
     t.outerHTML = r.map(a=>`<div class="pcl-ult">${pclNota(a, 1000)}</div>`).join("");
   });
 }
+// F1003 · a tarefa pessoal no mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, e Anotações (tarefas.anotacoes)
+function pcliTarefa(el){
+  el = [...document.querySelectorAll(".cartao[data-tarefa]")].find(x=>(x.dataset.sel||"")===_pcli.sel) || el; _pcli.el = el;
+  const it = el.dataset.sel && _agIt.get(el.dataset.sel), t = it && it.t; if(!t) return fecharPainelCli();
+  document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); el.classList.add("pcli-on");
+  let p = document.getElementById("pcli");
+  if(!p){ p = document.createElement("aside"); p.id = "pcli"; p.setAttribute("aria-label","Painel da tarefa"); document.body.appendChild(p); }
+  document.body.classList.add("pcli-aberto");
+  const venc = it.data && it.data < hoje(), mov = reagendavel(it), notas = (t.anotacoes||[]).slice(-5).reverse();
+  const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
+  p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
+    <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span></div>
+      <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span></div></section>
+    <section class="pcl-cx"><h3>Prazo<span class="pcl-tipo">Tarefa do escritório</span></h3>
+      <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
+      ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
+    <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever na tarefa…" aria-label="Escrever na tarefa"></textarea>
+      <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
+      <div class="pcl-tl">${notas.length ? notas.map(a=>`<div class="pcl-ult">${pclNota({texto:a.texto, criado_em:a.em, autor_id:a.autor_id}, 1000)}</div>`).join("") : `<div class="pcl-ult">Sem anotação.</div>`}</div></section>`;
+  Object.assign(p, {_it:it, _el:el});
+  ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
+  p.onclick = async e => { const b = e.target.closest("[data-pc]"); if(!b) return; e.stopPropagation(); const a = b.dataset.pc;
+    if(a==="fechar") return fecharPainelCli();
+    if(a==="outra") return p.classList.toggle("pcl-cal-on");
+    if(a==="dia") return pcliReagendar(p, b.dataset.data);
+    if(a==="anotar"){ const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(); if(!txt) return aviso("Escreva a anotação");
+      const antes = t.anotacoes||[], grava = v => api(`/rest/v1/tarefas?id=eq.${t.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotacoes:v})});
+      t.anotacoes = [...antes, {em:new Date().toISOString(), autor_id:eu.id, texto:txt}];
+      try{ await grava(t.anotacoes); }catch(err){ t.anotacoes = antes; return aviso("Não gravou: tente de novo"); }
+      pcliMontar(); return avisoDesfazer("Anotado", async ()=>{ t.anotacoes = antes; await grava(antes); pcliMontar(); aviso("Anotação desfeita", false); }, 30000); } };
+}
 // F663 · proposta A (19.11.2026): anotação em linha do tempo com a inicial quadrada do autor na cor dele
 function pclNota(a, max){ const au = a.autor_id && D.colPorId.get(a.autor_id), t = a.texto||"";
   return `${au ? `<span class="pcl-au" style="--av:${au.cor}" title="${esc(au.nome.split(" ")[0])}">${esc(au.inicial||au.nome[0])}</span>` : ""}<span class="ae-cab">${esc(fmtBarra(dataSP(a.criado_em)))}${au ? " · "+esc(au.nome.split(" ")[0]) : ""}</span>${esc(max ? t.slice(0,max) : t)}`; }
@@ -1294,6 +1311,7 @@ async function pcliAcao(p, b, cli){
   const a = b.dataset.pc;
   if(a==="fechar") return fecharPainelCli();
   if(a==="nome") return copiar(cli.nome, "Nome copiado");
+  if(a==="estrela"){ await estrelaFicha(cli.id); if(visao!=="importante") render(); return pcliMontar(); }
   if(a==="ant"){ const box = p.querySelector(".pcl-ant"); if(box.innerHTML){ box.innerHTML = ""; b.textContent = "Ver anotações anteriores"; return; }
     b.textContent = "Ocultar anotações anteriores"; box.textContent = "Carregando…";
     const r = await api(`/rest/v1/andamentos?select=texto,criado_em,autor_id&caso_id=in.(${_pcli.casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&offset=5&limit=50`).catch(()=>null);
@@ -1307,11 +1325,22 @@ async function pcliAcao(p, b, cli){
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra") return p.classList.toggle("pcl-cal-on"); // F664 · no celular o calendário só abre pelo Outra
   if(a==="dia") return pcliReagendar(p, b.dataset.data);
+  if(a==="para" && !(p._it && p._it.k)){   // F1003 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
+    const antes = cli.campos||{}, para = b.dataset.id===antes.atribuido ? null : b.dataset.id;
+    const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
+    cli.campos = {...antes, atribuido:para};
+    try{ await grava(cli.campos); }catch(e){ cli.campos = antes; return aviso("Não gravou: tente de novo"); }
+    pcliMontar(); return avisoDesfazer(para ? `Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}` : "Atribuição retirada", async ()=>{ cli.campos = antes; await grava(antes); pcliMontar(); }, 30000); }
   if(a==="para"){ const k = p._it && p._it.k, de = p._atual, para = b.dataset.id; if(!k || para===de) return;
     const u = await passarComDesfazer(k, para, de).catch(()=>null); if(!u) return aviso("Não gravou: tente de novo");
     repintaExt(k); pcliMontar(); return avisoDesfazer(`Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`, async ()=>{ await u(); repintaExt(k); pcliMontar(); }, 30000); }
   if(a==="anotar"){
-    const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt || !k) return aviso("Escreva a anotação");
+    const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
+    if(!k){ const antes = cli.campos||{}, nota = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:txt};
+      const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
+      cli.campos = {...antes, atendimento:[...(antes.atendimento||[]), nota]};
+      try{ await grava(cli.campos); }catch(e){ cli.campos = antes; return aviso("Não gravou: tente de novo"); }
+      pcliMontar(); return avisoDesfazer("Anotado", async ()=>{ cli.campos = antes; await grava(antes); pcliMontar(); aviso("Anotação desfeita", false); }, 30000); }
     let undo; try{ undo = await notaNoCaso(k, txt); }catch(e){ return aviso("Não gravou: tente de novo"); }
     ta.value = ""; repintaExt(k); pcliMontar();
     avisoDesfazer("Anotado", async ()=>{ await undo(); repintaExt(k); pcliMontar(); aviso("Anotação desfeita", false); }, 30000);

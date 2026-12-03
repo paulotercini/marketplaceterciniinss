@@ -329,7 +329,7 @@ const casoDe = id => T.casos.find(k => k.id === id);
     await p.evaluate(([id, d]) => { const r = decisaoDoInss(D.casoPorId.get(id)); return !!r && r.data === d && r.resultado === "indeferido"; }, [H2.id, dia(-8)]));
   await abrir(D1);
   const jnD = await p.evaluate(() => [...document.querySelectorAll(".jn-l .jn-b")].map(b => b.textContent.replace(/\s+/g, " ").trim()));
-  conf("H4 na petição inicial, o Conselho que não houve diz 'não houve', e não 'a vir'", jnD.some(t => /^Conselho\s*não houve/.test(t)) && jnD.some(t => /^Judicial\s*a vir/.test(t)));
+  conf("H4 na petição inicial, o CRPS que não houve diz 'não houve', e não 'a vir'", jnD.some(t => /^CRPS\s*não houve/.test(t)) && jnD.some(t => /^Judicial\s*a vir/.test(t)));
   await p.evaluate(async cli => { await abrirFicha(cli); const m = document.getElementById("modal"); if (m) m.style.display = "none"; _atendAberto.add(cli); }, H3.cli);
   await p.waitForTimeout(300);
   await p.evaluate(cli => desfechoCaso(cli, true, true), H3.cli); await p.waitForTimeout(500);

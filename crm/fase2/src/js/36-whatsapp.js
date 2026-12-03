@@ -153,7 +153,11 @@ function abrirExplorer(cliId){
   const c=D.cliPorId.get(cliId);
   // F862 · a pasta do escritório é Processos\<letra>\<Nome> #<CPF>: o CPF acha a pasta mesmo com o nome escrito diferente
   location.href="crmpasta:"+encodeURIComponent(c.nome+(c.cpf?" #"+soDig(c.cpf):""));
-  aviso("Abrindo no Explorer… (precisa do atalho instalado nesta máquina — ver crm/fase2/atalho-explorer)");
+  // sem o protocolo registrado o navegador não reage: no primeiro clique em cada computador o CRM baixa o instalador
+  let novo=false; try{ novo=!localStorage.getItem("atalhoExplorer"); localStorage.setItem("atalhoExplorer","1"); }catch(e){}
+  if(novo){ const a=document.createElement("a"); a.href="instalar-atalho.bat"; a.download="instalar-atalho.bat"; a.click();
+    aviso("Se a pasta não abrir, execute o instalar-atalho.bat que acabou de ser baixado (uma vez por computador)."); }
+  else aviso("Abrindo no Explorer…");
 }
 async function salvarPasta(cliId){
   const c=D.cliPorId.get(cliId), v=document.getElementById("pd-url").value.trim();
@@ -310,7 +314,7 @@ function editarCad(campo, cliId){
   const inp = document.getElementById("cad-ed");
   inp.focus(); if(inp.select) inp.select();
   inp.onkeydown = e => { if(e.key==="Enter") guardarCad(campo, cliId);
-                         if(e.key==="Escape") abrirFicha(cliId); };
+                         if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
   if(cfg.tipo==="opcao") inp.onchange = () => guardarCad(campo, cliId);
 }
 async function guardarCad(campo, cliId){
@@ -564,11 +568,11 @@ function editarEndereco(cliId){
   cep.focus(); cep.select();
   // Enter no CEP busca; Enter em qualquer outro campo guarda
   cep.onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); buscarCep(cliId); }
-                         if(e.key==="Escape") abrirFicha(cliId); };
+                         if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
   ["end-logradouro","end-numero","end-complemento","end-bairro","end-cidade"].forEach(id=>{
     const el = document.getElementById(id);
     el.onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); guardarEndereco(cliId); }
-                          if(e.key==="Escape") abrirFicha(cliId); };
+                          if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
   });
 }
 // A consulta é por BOTÃO, não a cada tecla (decisão do Paulo): sai o CEP e
@@ -720,7 +724,7 @@ function editarRepresentante(cliId){
   ["rep-nome","rep-cpf","rep-qual"].forEach(id=>{
     document.getElementById(id).onkeydown = e => {
       if(e.key==="Enter"){ e.preventDefault(); guardarRepresentante(cliId); }
-      if(e.key==="Escape") abrirFicha(cliId); };
+      if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
   });
 }
 async function guardarRepresentante(cliId, tirar){

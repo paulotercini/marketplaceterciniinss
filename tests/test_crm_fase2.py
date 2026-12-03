@@ -1438,8 +1438,72 @@ def test_modo_anotacoes_nao_cria_nem_move_tarefa(monkeypatch):
     monkeypatch.setenv("ESCREVER_TODO", "anotacoes")
     chamado = []
     monkeypatch.setattr(escrever_todo, "escrever_anotacoes", lambda: chamado.append(1))
+    monkeypatch.setattr(escrever_todo, "levar_transcricoes", lambda: chamado.append(2))
     escrever_todo.main()
-    assert chamado == [1]
+    assert chamado == [1, 2]
+
+
+# ── F1003 · o resumo da gravação de atendimento sem caso vai ao To Do ──────
+class _GCT(_GC):
+    def __init__(self, corpo=""):
+        super().__init__(corpo); self.criadas = []
+    def list_lists(self):
+        return [{"displayName": "🙋 Escritório", "id": "LE"}]
+    def create_task(self, lid, titulo, corpo):
+        self.criadas.append((lid, titulo, corpo)); return {"id": "NOVA"}
+
+
+def _transc():
+    return {"id": "x1", "criado_em": "2026-12-02T10:56:00-03:00", "texto": "Transcrição...", "cliente_id": "c1",
+            "colaboradores": {"inicial": "P"},
+            "clientes": {"nome": "Cliente Teste", "cpf": "00000000000",
+                         "campos": {"atendimento": [{"texto": "Resumo do atendimento.", "anexos": [{"id": "x1"}]}]}}}
+
+
+def test_f1003_transcricao_sem_tarefa_cria_no_escritorio_e_liga_o_pre_caso():
+    patches, gc = [], _GCT()
+    rest = _rest_fake({"anexos?origem": [_transc()], "casos?cliente_id": [{"id": "abcdef12-0000", "todo_task_id": None}]}, patches)
+    escrever_todo.levar_transcricoes(rest, gc)
+    assert gc.criadas == [("LE", "Cliente Teste #00000000000", "02.12.2026 (P): Resumo do atendimento.\n\nCRM · caso abcdef12")]
+    assert ("/rest/v1/casos?id=eq.abcdef12-0000", {"todo_task_id": "NOVA", "todo_list_id": "LE", "origem_lista": "🙋 Escritório"}) in patches
+    assert ("/rest/v1/anexos?id=eq.x1", {"todo_sync": True}) in patches
+
+
+def test_f1003_transcricao_com_tarefa_do_escritorio_entra_no_topo():
+    patches, gc = [], _GCT("01.12.2026 (P): Antiga.")
+    rest = _rest_fake({"anexos?origem": [_transc()],
+                       "casos?cliente_id": [{"id": "k1", "todo_task_id": "T9", "origem_lista": "🙋 Escritório"}]}, patches)
+    escrever_todo.levar_transcricoes(rest, gc)
+    assert gc.criadas == [] and gc.corpo == "02.12.2026 (P): Resumo do atendimento.\n\n01.12.2026 (P): Antiga."
+
+
+class _GCL(_GCT):
+    """To Do com Escritório e Aposentadorias Futuras; tarefas concluídas em `feitas`."""
+    def __init__(self, corpo="", feitas=()):
+        super().__init__(corpo); self.feitas, self.alvos = set(feitas), []
+    def list_lists(self):
+        return [{"displayName": "🙋 Escritório", "id": "LE"}, {"displayName": "🙏 Aposentadorias Futuras", "id": "LA"}]
+    def get_task(self, lid, tid):
+        return {"status": "completed" if tid in self.feitas else "notStarted", "body": {"content": self.corpo}}
+    def update_task_body(self, lid, tid, novo):
+        self.alvos.append((lid, tid)); super().update_task_body(lid, tid, novo)
+
+
+def test_f1012_transcricao_anota_no_lembrete_aberto_sem_criar_tarefa():
+    patches, gc = [], _GCL("Lembrete antigo.")
+    rest = _rest_fake({"anexos?origem": [_transc()], "lembretes?cliente_id": [{"detalhes": {"todo_task_id": "TL"}}]}, patches)
+    escrever_todo.levar_transcricoes(rest, gc)
+    assert gc.criadas == [] and gc.alvos == [("LA", "TL")]
+    assert gc.corpo.startswith("02.12.2026 (P): Resumo do atendimento.")
+
+
+def test_f1012_caso_aberto_de_outra_fase_vale_e_tarefa_concluida_e_pulada():
+    patches, gc = [], _GCL("x", feitas={"T1"})
+    rest = _rest_fake({"anexos?origem": [_transc()], "casos?cliente_id": [
+        {"id": "k1", "fase": "escritorio", "todo_task_id": "T1", "origem_lista": "🙋 Escritório"},
+        {"id": "k2", "fase": "pagamento", "todo_task_id": "T2", "todo_list_id": "LP"}]}, patches)
+    escrever_todo.levar_transcricoes(rest, gc)
+    assert gc.criadas == [] and gc.alvos == [("LP", "T2")]
 
 
 def test_cpf_do_instituidor_nao_vira_cpf_do_cliente():

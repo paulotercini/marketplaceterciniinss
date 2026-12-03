@@ -100,7 +100,8 @@ function clienteDaLinha(c){
 // o nome do WhatsApp não é o do cliente e ninguém disse quem conversa: pergunta
 function nomeDiferente(c){
   const cli = clienteDaConversa(c), p = dsa(c.nome_perfil||"").split(/\s+/)[0];
-  return !!cli && !ehContato(cli) && !c.contato_nome && p.length>=3 && !dsa(cli.nome).split(/\s+/).includes(p);
+  // F1002 · grafia próxima do mesmo nome (letra trocada, falta ou sobra) não é outra pessoa
+  return !!cli && !ehContato(cli) && !c.contato_nome && p.length>=3 && !dsa(cli.nome).split(/\s+/).some(w=>w===p || termoPerto(p, w));
 }
 function quemConversa(){
   const c = zapConvs.find(x=>x.id===zapAberta); const cli = clienteDaConversa(c); if(!c) return;
@@ -419,7 +420,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
        ${c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
           <button class="zl-link" onclick="naoEhAutomatica()" title="Não é automática"><span aria-hidden="true">Humana</span><span class="sr-only">Não é automática</span></button></p>`:""}
        ${nomeDiferente(c)?`<p class="zt-pergunta">No WhatsApp o contato se chama “${esc(c.nome_perfil)}”, e o cliente é ${esc(cli.nome)}.
-          É outra pessoa que fala por ele? <button class="zl-link" onclick="quemConversa()" title="Informar quem conversa"><span aria-hidden="true">Identificar</span><span class="sr-only">Informar quem conversa</span></button></p>`:""}
+          É outra pessoa que fala por ${civilDe(cli).sexo==="F"?"ela":"ele"}? <button class="zl-link" onclick="quemConversa()" title="Informar quem conversa"><span aria-hidden="true">Identificar</span><span class="sr-only">Informar quem conversa</span></button></p>`:""}
        <div class="zt-l2">${dz.l2}</div>
      </div>
      ${zapBuscaConv?`<div class="zap-busca" role="search">
@@ -486,13 +487,13 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
              <button onclick="this.closest('details').open=false;iaSugestaoZap('aprofundar')" title="Sugestão com consulta completa">Aprofundar<span class="sr-only"> a sugestão</span></button>`}
              <button onclick="this.closest('details').open=false;indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
              <button onclick="this.closest('details').open=false;agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda">Atendimento<span class="sr-only"> presencial</span></button>
-             <button onclick="this.closest('details').open=false;frasesZap()" title="Mensagens prontas"><span aria-hidden="true">Modelos</span><span class="sr-only">Mensagens prontas</span></button>
+             <button onclick="this.closest('details').open=false;frasesZap()" title="Respostas rápidas (ou digite / no campo)"><span aria-hidden="true">Respostas</span><span class="sr-only">Respostas rápidas</span></button>
              <button onclick="this.closest('details').open=false;agendarZap()" title="Agendar o envio">Programar<span class="sr-only"> o envio</span></button>`}
            </div></details>
          <div class="ze-caixa">
            <textarea id="zap-txt" rows="1" placeholder="${zapNota?"Nota para a equipe":"Mensagem"}" title="${zapNota
              ? "Anotação para a equipe, o cliente não vê. Avisa quem atende e o advogado do cliente; @nome avisa outra pessoa."
-             : "Digite / para as mensagens prontas"}"></textarea>
+             : "Digite / para as respostas rápidas"}"></textarea>
            <div class="ze-ferr">
              <input type="file" id="zap-arq" hidden onchange="mandarArquivoZap()">
              <details class="ze-emo"${emoAberto?" open":""}><summary class="zap-icone" title="emojis" aria-label="Emojis">${zic("emoji")}</summary>
@@ -501,7 +502,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
              <button class="zap-icone ze-so-pc" id="zap-corrigir" onclick="corrigirZap()" title="corrigir com a IA o que está escrito, sem enviar" aria-label="Corrigir o texto com a IA">${zic("corrigir")}</button>
              ${zapNota?"":`<button class="zap-icone" onclick="document.getElementById('zap-arq').click()"
                title="mandar foto, PDF ou áudio" aria-label="Anexar arquivo">${zic("clipe")}</button>
-             <button class="zap-icone ze-so-pc" onclick="frasesZap()" title="mensagens prontas (ou digite / no campo)" aria-label="Mensagens prontas">${zic("frases")}</button>
+             <button class="zap-icone ze-so-pc" onclick="frasesZap()" title="Respostas rápidas (ou digite / no campo)" aria-label="Respostas rápidas">${zic("frases")}</button>
              <button class="zap-icone ze-so-pc" onclick="agendarZap()" title="agendar o envio para outro dia e hora" aria-label="Agendar envio">${zic("agenda")}</button>
              ${c.sugestao_ia&&c.sugestao_ia.texto?"":`<button class="zap-icone ze-so-pc" id="zap-sugerir" onclick="iaSugestaoZap('outra')" title="pedir uma sugestão de resposta à IA, sem enviar" aria-label="Pedir sugestão de resposta">${zic("ideia")}</button>
              <button class="zap-icone ze-so-pc" id="zap-aprofundar" onclick="iaSugestaoZap('aprofundar')" title="sugestão com consulta completa (anotações, andamentos, prazos, perícias, agenda e mensagens), sem enviar" aria-label="Pedir sugestão aprofundada">${zic("lupa2")}</button>`}`}
@@ -1190,7 +1191,7 @@ async function agendarSugAnot(casoId, id){
 async function renderSugestoesDia(){
   tituloLista("💡 Sugestões do dia");
   const meio = document.getElementById("conteudo-meio");
-  meio.innerHTML = `<p class="meio-sub">Carregando…</p>`;
+  meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
   let itens = [], ia = [], colab = [];
   try{ [itens, colab, ia] = await Promise.all([
     api(`/rest/v1/sugestoes_rotina?select=id,texto,motivo,conversa_id,cliente_id,caso_id,criado_em&tipo=eq.mensagem&estado=eq.aberta&order=criado_em.asc&limit=100`),

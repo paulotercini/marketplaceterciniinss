@@ -184,7 +184,7 @@ const FASES = [
   ["peticao_inicial","💡 Petições Iniciais"],
   ["aposentadoria_futura","🙏 Aposentadorias Futuras"],
 ];
-const NOME_FASE = {escritorio:"Escritório", inss:"INSS", conselho:"Conselho", judicial:"Judicial",
+const NOME_FASE = {escritorio:"Escritório", inss:"INSS", conselho:"CRPS", judicial:"Judicial",
   pagamento:"Pagamento", aposentadoria_futura:"Apos. Futura",
   peticao_inicial:"Petições Iniciais", outro:"Outros", encerrado:"Encerrado"};
 
@@ -1177,6 +1177,9 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
+    // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
+    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
+        + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", D.mencoes.length],
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
@@ -1185,8 +1188,6 @@ function montarSidebar(){
     ["agendaq","📅 Agenda", contadorAgenda()],
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
-        + tudoSinalizado().length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
@@ -1263,7 +1264,7 @@ function montarSidebar(){
     ["docmodelos","📄 Modelos", D.docModelos.length],
     ["quadro","📌 Quadro", null],
     ["tabela","▦ Tabela", null],
-    ["periciasaviso","🩺 Perícias", periciasDoAviso().length||null],   // F549
+    ["periciasaviso","🩺 Avisos de perícia", periciasDoAviso().length||null],   // F549
     ["sugestoesdia","💡 Sugestões do dia", null],   // F574
     // F132 · os Quadros 1, 2 e 3 saíram do menu: o "Agrupar por" do 📌 Quadro faz o mesmo numa tela só (F255)
     ["vendas","💼 Vendas", D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length],
@@ -1272,7 +1273,7 @@ function montarSidebar(){
     ["parcerias","🤝 Parcerias", ativos().filter(k=>k.parceria).length||null],
     ["marketing","📣 Marketing", null],
     // F236 · o número de 💰 Recebimentos é o dinheiro vencido (antes contava os casos da fase Pagamentos)
-    ["recebimentos","💰 Recebimentos", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
+    ["recebimentos","💰 Honorários", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
     ["dashboard","📊 Dashboard", null],
     ["patinss","📥 Importar do INSS", null],
     ...(souAdmin() ? [["portais","🔑 Portais", null], ["config","⚙️ Configurações", null]] : []),
@@ -1290,6 +1291,7 @@ function montarSidebar(){
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
       item("meudia","☀️ Meu Dia",nMd, nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
+      + item("importante",dd.importante[1],dd.importante[2])
       + item("mencoes","📥 Menções",D.mencoes.length)
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
@@ -1311,7 +1313,7 @@ function montarSidebar(){
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
       + item("direito","⚖️ Análise de Direito",nDir)
       ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
-    const mais = ["importante","particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
+    const mais = ["particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">🔒 só você</span>`:""); }).join("")
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;
@@ -1327,7 +1329,7 @@ function montarSidebar(){
   if(temaV10()) montarConta();   // também na visão do colaborador (nível 0 e 1), senão o menu da conta não abre
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
-    bVer.textContent = visaoColab() ? "voltar" : "ver como colaborador"; }
+    bVer.textContent = visaoColab() ? "Voltar" : "Ver como colaborador"; }
   const bNv=document.getElementById("btn-niveis"); if(bNv) bNv.style.display = souAdmin() ? "" : "none";   // F249
   aplicarNivel();
   document.getElementById("u-papel").textContent = visaoColab() && souAdmin() ? "visão do colaborador"

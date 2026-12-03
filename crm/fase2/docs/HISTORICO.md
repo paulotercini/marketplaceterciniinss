@@ -1432,6 +1432,7 @@ RX_SUBPROC passa a reconhecer as siglas do PJe (CumSenFaz, CumSen, AI) e RPV/pre
 
 - F989 (02.12.2026, v14.80, extensão 1.42.0, pedido do Paulo): entrar nos portais a distância. Tela 🔑 Portais (só administrador) grava o pedido em portais_pedidos; a extensão o lê a cada minuto, entra no PJe 1º e 2º graus, eproc, e-SAJ e PAT com a senha guardada só no notebook (⚙ da extensão) e pede pelo CRM o código do segundo fator, apagado do banco ao ser lido. Sem pedido, a coleta roda sozinha a cada 2 h das 7h às 20h, sem login. Limites mantidos: captcha encerra a tentativa, gov.br (e-Recursos) não é tocado, e o "Buscar" do PAT continua manual. Senha recusada fica marcada e não é repetida até ser salva de novo. O código do e-SAJ, que chega por e-mail, é lido pela extensão na lista do Outlook na web aberto no notebook (só mensagens do TJSP; sem a lista, volta a ser pedido no CRM). Complementos aprovados em 02.12: o código do e-SAJ é lido do corpo do e-mail no Outlook da web aberto no notebook; semente opcional do autenticador por portal gera o código no próprio notebook (RFC 6238); a rodada automática entra sozinha onde não depende do Paulo; portal que espera código avisa o celular (zap_push, modo portal) e o toque abre a tela Portais; a extensão se recarrega quando o manifest em disco muda de versão.
 
+- F999 (03.12.2026, v14.87, pedido do Paulo): a lista ⭐ Importante fica logo abaixo do Meu Dia no menu lateral (saiu do "Mais" do administrador), e a tela segue o Importante do Microsoft To Do: lista corrida em ordem alfabética, clientes sem caso entre os demais, anotações marcadas abaixo; saíram as Novidades do topo e a matriz importante × urgente.
 - F992 (02.12.2026, v14.83, pedido do Paulo): a lista ⭐ Importante aparece para todos os colaboradores do nível 2 (listasDoColab).
 - F991 (02.12.2026, v14.82, pedido do Paulo): ⭐ Importante também no cliente sem caso formado. A ⭐ do cabeçalho da ficha e a da linha das listas gravam clientes.campos.importante quando não há caso aberto (com caso, seguem marcando todos os casos, F373/F464); a lista ⭐ Importante ganha o bloco "Clientes sem caso" e o contador os soma.
 - F990 (02.12.2026, v14.81, pedido do Paulo): novo Escrever do caso. "Atribuir a" (única, espelho do To Do) e "Retorno" ficam sempre à vista, sem as chaves Tarefa e Lembrete; data sem atribuição vira lembrete de quem anota; "+ Providência" cria subtarefa de um nível (resposta "↳" da anotação, com tarefa e data próprias, mesma atribuição); "+ Prazo fatal"; Repetir e Revisa no "⋯"; botão único Anotar; o @ no texto segue igual e não há campo Avisar. Cartão Prazos e tarefas ganha Concluir em cada linha, com Desfazer. Migração f990 aceita natureza 'fatal' em andamento_tarefas (a tarefa do prazo fatal era recusada pelo banco). Limite conhecido: a atribuição trocada no CRM não chega ao To Do.
@@ -1443,4 +1444,72 @@ O movimento "Execução/Cumprimento de Sentença Iniciada" que o e-SAJ registra 
 
 ## F995 · Cartão do subprocesso com o número e as cópias próprios (03.12.2026, v14.85)
 O cartão principal separa os movimentos pelo número que fecha o texto do e-SAJ, e não pelo primeiro número citado. O cartão do incidente mostra o número próprio (ex.: cumprimento provisório citado no mandado de segurança), que entra em `casos.processos` com `pai` e `auto` para a extensão coletar as cópias dele; até a coleta, o cartão não oferece Ler nem Baixar, que mostravam as cópias do principal. Desfazer retira o registro.
-- F1010 (03.12): grupo "Documentos novos nas últimas 24 h" nasce recolhido e mantém a escolha do usuário entre atualizações da tela.
+
+## F996 · Alarme da ponte "surda" (03/12/2026)
+Em 02/12 a ponte ficou conectada, sem receber mensagens, das 10h29 às 17h17; os reinícios de hora em hora (código 500) não resolveram, só a nova leitura do QR. `zap_alarme_surda` (cron zap-alarme-ponte, 5 min): no expediente, 60 min sem mensagem recebida pede um reinício; 30 min depois, ainda sem nada, avisa admin e gestores para ler o QR; avisa quando volta. Diagnóstico da ponte ganhou resumo por hora e janela do log, sem as chaves de sessão.
+
+## F997 · Embargos de declaração no cartão principal (03.12.2026, v14.86)
+Por decisão do Paulo, os embargos de declaração deixam de gerar cartão próprio e voltam ao cartão do processo principal.
+## F998 · Faixa vermelha do WhatsApp para toda a equipe e prazos medidos (03/12/2026)
+Faixa vermelha, sublinhada e fixa no alto de todas as telas (`faixaZapGeral`, a cada 60 s) enquanto o alarme da ponte estiver aceso (fora do ar ou ligada sem receber), com o botão Corrigir agora. Prazos da F996 medidos em 30 dias de expediente (mediana de 1 min entre mensagens recebidas, p99 de 50 min): reinício após 30 min sem mensagem e aviso 20 min depois.
+Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contatos), que o Baileys 7 não confirma; sem isso o WhatsApp derrubava a conexão a cada 50 min com o código 500 (Baileys, issue 2858). A queda passa a registrar no log qual confirmação o servidor cobrou.
+
+- F1000 (03.12.2026, v14.88, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
+
+## F1002 · Lei de Jakob, itens 1 a 5 (03.12.2026, v14.89)
+- Pedido do Paulo em 02.12 ("faça na ordem sugerida"), análise https://claude.ai/artifact/4iZQnMGu3GBNeDrpYWBAj1.
+- Concluir único: "Cumprido" e "Feito" viram Concluir; o "Anotar" que concluía no painel do prazo vira "Concluir…".
+- Reagendar único: "Adiar" do painel do prazo e "Data" da seleção múltipla viram Reagendar ("Corrigir" a data registrada e "Prorrogar" ficam).
+- Enter envia na anotação do prazo e na Análise de Direito (antes Ctrl+Enter); Shift+Enter quebra a linha.
+- Esc na edição em linha pergunta "Descartar a alteração?" quando o texto mudou (escCampo, 00-inicio.js).
+- CRPS em aba, cartão, fase e funil; listas do To Do e mensagens ao cliente mantêm "Conselho de Recursos".
+
+## F1001 · Painel lateral igual para cliente sem caso e tarefa pessoal (03.12.2026)
+Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.campos.atribuido) e Anotações (clientes.campos.atendimento), com Desfazer. Tarefa pessoal abre o mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, Anotações em tarefas.anotacoes (migração f1001).
+
+- F1003 (03.12.2026, v14.90, decisão do Paulo de 02.12): a gravação de atendimento vai ao To Do. Com caso, o resumo vira anotação marcada (ao_todo). Sem caso, escrever_todo.levar_transcricoes leva o resumo (anexos.origem transcricao, todo_sync) ao topo da tarefa do pré-caso do Escritório; sem tarefa, cria "Nome #CPF" na lista Escritório com o resumo e a marca "CRM · caso" do pré-caso. Migração f1003 (anexos.todo_sync; transcrições anteriores a 02/12 não vão).
+
+- F1002 (v14.89, 02.12.2026) · propostas 13 a 18 da análise dos vídeos de 01.12, aprovadas pelo Paulo. Indicar à IA: a caixa fica aberta até a resposta, com o tempo à vista; o texto indicado fica guardado se a IA falhar ou o envio for cancelado; o envio direto aguarda a confirmação do WhatsApp; conversa encerrada volta a aberta (o Paulo dispensou a redação literal). zap_assistente e zap_plantao: data de pagamento somente pela carta de concessão, pelo HISCRE ou pela indicação da equipe; andamento sem o nome do ato e sem expediente interno (certidão de não leitura fora dos andamentos da IA); desmarcar se cumpre na hora e a nova data vem depois; resposta a quem escreve, nunca à pessoa citada; recusa de agendamento não é repetida; sugestões flexionadas pelo sexo da ficha. Faixa "outra pessoa fala por ele" tolera grafia próxima do nome e usa "ela" para cliente mulher. Teste: testes/cadastro/f1002.js.
+
+## F1004 · Lei de Jakob, itens 6 a 12 (03.12.2026, v14.90)
+- Enter na lista abre o painel, como o clique; Ctrl+Enter abre a ficha. Enter na busca continua a abrir a ficha (decisão de 28.11, PR 627).
+- Ctrl+F volta ao localizar do navegador; a pesquisa fica em "/" e Ctrl+K. Janela "?" sem o "N" duplicado.
+- Menu e título "💰 Recebimentos" viram "💰 Honorários"; a fase "Pagamento" do caso fica (é outro conceito).
+- WhatsApp: "Modelos" e "Mensagens prontas" passam a "Respostas rápidas" ("/" no campo já abria).
+- Pré-caso, card e lembrete: "Gerar" o caso vira "Criar"; "Gerar os documentos" fica.
+- Menu "🩺 Perícias" vira "🩺 Avisos de perícia", para não se confundir com a aba Perícias do Planejado.
+- Item 12 (Novo Cliente duplicado) já estava resolvido no tema v10, que esconde #btn-novo-cli.
+- F999 (03.12.2026, v14.87, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
+## F1003 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.90)
+Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letras ou 12 linhas recolhem com "Ver mais"); "Ver anotações anteriores" abre no próprio cartão a partir da 4ª, de 10 em 10 ("Ver mais 10", "Recolher"), separadas por dia e no mesmo formato; a linha do tempo antiga deixa de abrir por esse link. Saem Anotar, Responder e Prorrogar do cartão (o Escrever no alto da coluna faz isso). Proposta: https://claude.ai/artifact/74BSnD3nUpaQDBMBsCNZZe
+
+- F1009 (03.12.2026, v14.94, relato do Paulo: cartão Prazos e tarefas não aparecia): o cartão mostrava apenas tarefas criadas no CRM e o prazo fatal carimbado; desde o F990 nenhuma tarefa nova foi criada, e o cartão sumia em quase todos os casos. Agora o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha "To Do", sem Concluir, quando nenhuma tarefa do CRM tem a mesma data.
+
+## F1008 · editar e apagar a própria anotação no cartão e no atendimento (03.12.2026, v14.93)
+Andamentos do Escritório (cartão F999/F1003): Editar e Apagar abaixo da anotação do próprio autor (origem app/zap_resumo), pelas funções editarAndamento e apagarAndamento. Anotações do primeiro atendimento: botão Editar ao lado do apagar, só para o autor (editarNotaAtendimento).
+
+## F1005 · Lei de Jakob, itens 13 a 19 (03.12.2026, v14.91)
+- WhatsApp: a janela do envio programado chama-se "Programar o envio", com o botão Programar ("Agendar" fica para o atendimento).
+- Aviso de desfazer: botão "Desfazer" com inicial maiúscula e tempo único de 30 s (antes 8 s ou 30 s conforme a ação).
+- Quadro: coluna "Sem dono" vira "Sem atribuição".
+- Menu: "Simular" vira "Ver como colaborador" / "Voltar".
+- Esqueleto (.sk-caixa) no lugar de "Carregando…" em Avisos de perícia, WhatsApp e painel lateral.
+- Botão do som (🔔) com aria-label. Itens 15 (atalho N) e do QR já estavam resolvidos (F1004 e sr-only existente).
+
+- F1010 (03.12.2026, v14.94, relato do Paulo): a gravação interrompida de um cliente não se emenda mais com o atendimento de outro. Na ficha ou no caso de outro cliente, o botão Gravar mostra "Transcrever" e transcreve antes a gravação pendente, na ficha de quem foi gravado (em 02.12, quatro atendimentos viraram uma transcrição de 160 min na ficha do primeiro cliente).
+
+## F1006 · Pré-caso aberto como caso (03.12.2026, v14.92)
+- Ordem expressa do Paulo de 03.12.2026. O pré-caso abre na tela do caso: à esquerda, Escrever, Prazos e tarefas e Andamentos do Escritório; à direita (`dashboardPe` → `cartoesPreCaso`), os cartões **Formação do Caso** (o `quadroEmFormacao`, com "Abrir atendimento" no lugar de "Continuar atendimento"), **Análise de Direito** (`cartaoAnalisePc`: benefício, análise do pré-caso por `analiseDoPc`, melhor cenário e pendências do `problemasDoPA`) e **Documentos de Representação** (`cartaoDocsRepPc`, `DOCS_REPRESENTACAO`). Com os cartões, o quadro não se repete no alto.
+- O nome do documento abre no editor (`editarDocEscritorio`, `htmlEditorDoc`: folha contenteditable, botão Imprimir, sem impressão automática); Imprimir segue `gerarDocEscritorio` (conferência das lacunas e registro).
+- Menu do cliente: "Cadastro" passou a "Identificação"; o item **Pré-caso** aparece em todo cliente (exceto no primeiro acesso e para quem não atende sem pré-caso) e abre o pré-caso vivo ou cria um (`abrirPreCasoDoMenu`). Casos ▾, listas (`abrirDaLinha`) e aba Prazos abrem o pré-caso por `abrirPreCasoDe`; futuro e legado sem linha seguem no atendimento.
+- Prova: `testes/cadastro/f1006.js`. Sem migração.
+## F1007 · Importante no formato do Microsoft To Do (03.12.2026, v14.95)
+Pedido do Paulo, com imagem do To Do: uma linha por caso marcado com ⭐, em ordem alfabética, título "Nome #CPF #espécie", embaixo Meu Dia · lista · data (Hoje/Amanhã/Ontem, vencida em vermelho), à direita a inicial do atribuído e a ⭐; chip "Classificado por ordem alfabética"; sem os filtros de pessoa e espécie. Cliente sem caso marcado aparece com "Sem caso". Anotações marcadas continuam abaixo.
+
+- Painel lateral do cliente (pedido do Paulo, 03.12): a ⭐ fica entre o nome e o WhatsApp (.pcl-imp, data-pc="estrela"), usa estrelaFicha e vale também para cliente sem caso.
+
+## F1009 · Alarme do WhatsApp não dispara na abertura do expediente (03/12/2026)
+Em 03/12 às 07h30 o alarme da ponte "surda" avisou sem falha real: a última mensagem fora às 06h39 e o expediente abre às 07h. O silêncio passa a contar a partir da abertura mais recente do expediente (config zap_hora_inicio).
+- F1011 (03.12.2026, v14.96, relato do Paulo): agendamento e confirmação informam a modalidade. Agenda do CRM ganha Presencial/Vídeo (padrão presencial), gravado no evento (privado.modalidade e linha Modalidade na descrição; evento antigo lido da descrição por online/vídeo/remoto). Mensagem do agendamento, confirmação e resposta ao SIM dizem "presencial, no escritório na Rua Rui Barbosa, 663..." ou "por chamada de vídeo pelo WhatsApp" ({local} em zap_conf_texto/zap_conf_sim, migração f1011).
+- F1012 (03.12.2026, crm-sync, relato do Paulo): o resumo da gravação de cliente sem caso entra no topo da tarefa já aberta do cliente em qualquer lista do To Do (caso aberto com tarefa, Escritório primeiro; sem caso, lembrete ativo de Aposentadorias Futuras), pulando tarefa concluída ou apagada. Apenas sem nenhuma tarefa aberta o CRM cria "Nome #CPF", agora com o CPF apenas em dígitos (F1003 gravava 000.000.000-00).
+- F1011 (03.12): grupo "Documentos novos nas últimas 24 h" nasce recolhido e mantém a escolha do usuário entre atualizações da tela.

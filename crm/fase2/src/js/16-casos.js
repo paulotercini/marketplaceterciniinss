@@ -473,7 +473,7 @@ function inadimplenciaHtml(pags, hj){
 // Vencidos primeiro, do mais antigo; depois a vencer; sem data e "conferir valor" por último, fora dos totais. Quem
 // cobra são os atribuídos do caso da parcela. Sem filtro por pessoa: o dinheiro é do escritório.
 function renderRecebimentos(){
-  tituloLista("💰 Recebimentos");
+  tituloLista("💰 Honorários");
   document.getElementById("sub-lista").textContent = "Cada parcela em aberto, do vencido mais antigo ao próximo; o clique abre a aba Honorários da ficha.";
   const hj = hoje(), cliDe = p => D.cliPorId.get(p.cliente_id || (D.casoPorId.get(p.caso_id)||{}).cliente_id);
   const ab = (D.pagamentos||[]).filter(p=>p.status==="aberto" && cliDe(p)), ok = ab.filter(p=>!valorSuspeito(p));
@@ -994,8 +994,8 @@ function menuProcessos(ev, ks){
   if(tog) tog.onclick = e=>{ e.stopPropagation(); const ab = tog.getAttribute("aria-expanded")!=="true";
     tog.setAttribute("aria-expanded", String(ab)); tog.querySelector("small").textContent = ab ? "ocultar" : "ver";
     m.querySelectorAll(".mp-pc-arq").forEach(x=>x.hidden = !ab); };
-  m.querySelectorAll("[data-mp-pc]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); abrirAtendimentoDe(cli.id, it.dataset.mpPc); });
-  m.querySelectorAll("[data-mp-novopc]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); novoAtendimento(cli.id); });
+  m.querySelectorAll("[data-mp-pc]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); abrirPreCasoDe(cli.id, it.dataset.mpPc); });
+  m.querySelectorAll("[data-mp-novopc]").forEach(it=>it.onclick=async ()=>{ fecharMenuProcessos(); await novoPreCaso(cli.id); const n = preCasoAberto(D.cliPorId.get(cli.id)||cli); if(n) abrirPreCasoDe(cli.id, n.id); });
   m.querySelectorAll("[data-mp]").forEach(it=>it.onclick=()=>{
     const v=it.dataset.mp;
     fecharMenuProcessos();

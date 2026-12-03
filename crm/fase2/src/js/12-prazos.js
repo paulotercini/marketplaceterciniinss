@@ -282,7 +282,7 @@ function metricasDash(col, dias){
   const conc = D.casos.filter(k=>k.resultado==="deferido" && dataDoResultado(k));
   const concMes = m => conc.filter(k=>mesDe(dataDoResultado(k))===m).length;
   const mAtual = mesDe(hj), mAnt = mesesAtras(1);
-  const FUNIL = [["escritorio","Escritório"],["peticao_inicial","Petições iniciais"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"],["pagamento","Pagamento"]];
+  const FUNIL = [["escritorio","Escritório"],["peticao_inicial","Petições iniciais"],["inss","INSS"],["conselho","CRPS"],["judicial","Judicial"],["pagamento","Pagamento"]];
   const funil = FUNIL.map(([f,rot])=>({f, rot, n:casos.filter(k=>k.fase===f).length}));
   const comRes = D.casos.filter(k=>["deferido","indeferido","acordo"].includes(k.resultado));
   const exito = l => { const r=l.filter(k=>["deferido","indeferido","acordo"].includes(k.resultado));

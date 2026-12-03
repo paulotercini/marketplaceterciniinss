@@ -98,7 +98,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     alto: !e.previousElementSibling || !e.closest(".painel").textContent.trim().startsWith(e.textContent.trim()) ? e.getBoundingClientRect().top : e.getBoundingClientRect().top } : null; });
   conf("a ficha abre o caso com o quadro Caso em formação", !!q && /Caso em formação/.test(q.t) && /Em formação/.test(q.t));
   conf("o quadro marca o passo atual (Identificação)", !!q && /Identificação/.test(q.at));
-  conf("o quadro tem Continuar atendimento e a lista do To Do", !!q && /Continuar atendimento/.test(q.t) && /Lista no To Do: 🙋 Escritório/.test(q.t));
+  conf("o quadro tem Abrir atendimento e a lista do To Do", !!q && /Abrir atendimento/.test(q.t) && /Lista no To Do: 🙋 Escritório/.test(q.t));
   conf("o quadro vem antes dos andamentos do caso", await p.evaluate(() => { const e = document.querySelector(".pc-quadro"), o = document.querySelector(".caso-2col");
     return !!e && (!o || !!(e.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
   await p.screenshot({ path: path.join(OUT, "b-quadro.png") });

@@ -160,6 +160,7 @@ function botaoGravarFicha(cliId){
   const g = atendGravado;
   const [rot, frase] = atendEnviando ? ["Transcrevendo", "transcrevendo a gravação"]
     : atendRec ? ["Parar", "parar a gravação e transcrever"]
+    : gravDeOutro(cliId) ? ["Transcrever", "transcrever antes a gravação pendente de outro cliente"]
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e transcrever"];
@@ -170,13 +171,25 @@ function botaoGravarCaso(k){
   if(!k || !podeGravarCaso()) return "";
   const g = atendGravado, [rot, frase] = atendEnviando ? ["Transcrevendo", "transcrevendo a gravação"]
     : atendRec ? ["Parar", "parar a gravação e transcrever"]
+    : gravDeOutro(k.cliente_id) ? ["Transcrever", "transcrever antes a gravação pendente de outro cliente"]
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e salvar o resumo neste caso"];
-  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_MIC}</button>`;
+  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(gravPendenteDeOutro('${k.cliente_id}'))return;if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_MIC}</button>`;
 }
 // F543 · no topo da ficha a gravação pergunta antes em qual caso salvar (pedido do Paulo, 11.11.2026)
+// F1010 · a gravação pendente (interrompida ou com falha) de um cliente não se emenda com o atendimento de outro:
+// na ficha de outro cliente o botão transcreve antes a pendente, na ficha de quem foi gravado (02.12: quatro atendimentos viraram um)
+function gravDeOutro(cliId){ const g = atendGravado; return !!(g && !atendRec && g.cli && cliId && g.cli !== cliId); }
+function gravPendenteDeOutro(cliId){
+  if(!gravDeOutro(cliId)) return false;
+  const c = D.cliPorId.get(atendGravado.cli);
+  aviso(`Há uma gravação pendente de ${c ? c.nome : "outro cliente"}. Transcrevo e salvo na ficha dela; depois toque em Gravar para este cliente`, false);
+  transcreverAtendimento();
+  return true;
+}
 async function gravarDaFicha(cliId){
+  if(gravPendenteDeOutro(cliId)) return;
   if(!atendRec && !atendEnviando && !atendGravado){
     const r = await escolherCasoGravacao(cliId); if(r === undefined) return;
     atendCli = cliId; atendCaso = r;
@@ -304,7 +317,7 @@ async function gravarTranscricao(cliId, casoId, resumo, texto, cab, dia){
   let and = null;
   if(k){   // F543: com caso, o resumo é anotação do caso
     try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", texto:nota})}) || []; }catch(e){}
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", texto:nota, ao_todo:true})}) || []; }catch(e){}   // F1003 · o resumo da gravação vai ao To Do
     if(!and) return false;
     api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
       body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});

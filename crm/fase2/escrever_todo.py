@@ -93,7 +93,8 @@ def main():
     # repositório de mesmo nome, que o workflow lê).
     modo = os.environ.get("ESCREVER_TODO")
     if modo == "anotacoes":
-        return escrever_anotacoes()
+        escrever_anotacoes()
+        return levar_transcricoes()
     if modo != "1":
         print("escrita CRM -> To Do desligada (defina ESCREVER_TODO=1 para ligar). Nada foi enviado.")
         return
@@ -340,6 +341,84 @@ def escrever_anotacoes(rest=None, gc=None):
                 print(f"  erro em {tid}: {type(e).__name__}")
                 feito["erros"] += 1
     print("anotações ao To Do: " + ", ".join(f"{k}={v}" for k, v in feito.items()))
+
+
+def _cpf_fmt(cpf):
+    """CPF do título "Nome #12345678901": apenas dígitos, como as tarefas do escritório (F1012)."""
+    d = "".join(ch for ch in str(cpf or "") if ch.isdigit())
+    return d if len(d) == 11 else ""
+
+
+def _tarefa_aberta(rest, gc, listas, cliente_id):
+    """F1012 · tarefa do To Do já aberta do cliente, em qualquer lista: caso aberto com tarefa (Escritório
+    primeiro, depois o mais recente) e, sem caso, o lembrete ativo de Aposentadorias Futuras. Tarefa
+    concluída ou apagada no To Do é pulada. Devolve (lista_id, tarefa_id, tarefa) ou (None, None, None)."""
+    casos = rest("GET", f"/rest/v1/casos?cliente_id=eq.{cliente_id}&todo_task_id=not.is.null&fase=neq.encerrado"
+                        "&encerrado_em=is.null&order=criado_em.desc&select=id,fase,todo_task_id,todo_list_id,origem_lista") or []
+    casos.sort(key=lambda k: k.get("fase") != "escritorio")      # estável: mantém o mais recente primeiro
+    cands = [(k.get("todo_list_id") or listas.get(k.get("origem_lista")), k["todo_task_id"]) for k in casos]
+    lembs = rest("GET", f"/rest/v1/lembretes?cliente_id=eq.{cliente_id}&ativo=eq.true&select=detalhes") or []
+    cands += [(listas.get(FASE_LISTA["aposentadoria_futura"]), (l.get("detalhes") or {}).get("todo_task_id"))
+              for l in lembs]
+    for lid, tid in cands:
+        if not (lid and tid):
+            continue
+        try:
+            t = gc.get_task(lid, tid)
+        except Exception:           # noqa: BLE001 — apagada ou movida no To Do: tenta a próxima
+            continue
+        if t and t.get("status") != "completed":
+            return lid, tid, t
+    return None, None, None
+
+
+def levar_transcricoes(rest=None, gc=None):
+    """F1003 · o resumo da gravação de atendimento de cliente sem caso (anexos.origem = 'transcricao', sem caso)
+    vai ao To Do (decisão do Paulo, 02.12.2026). Com tarefa já aberta do cliente em qualquer lista, entra no
+    topo dela (F1012); sem nenhuma, o CRM cria a tarefa "Nome #CPF" na lista Escritório com o resumo no corpo. Pré-caso sem tarefa
+    recebe o id da nova tarefa e a marca "CRM · caso"; cliente sem pré-caso ganha o caso pela importação seguinte."""
+    rest = rest or _rest
+    fila = rest("GET", "/rest/v1/anexos?origem=eq.transcricao&caso_id=is.null&todo_sync=eq.false"
+                       f"&order=criado_em.asc&limit={LIMITE}&select=id,criado_em,texto,cliente_id,"
+                       "clientes(nome,cpf,campos),colaboradores!anexos_autor_id_fkey(inicial)") or []
+    if not fila:
+        print("transcrições ao To Do: nada a levar.")
+        return
+    if gc is None:
+        import graph_client as gc
+    listas = {l.get("displayName"): l["id"] for l in gc.list_lists()}
+    lid_esc = listas.get(FASE_LISTA["escritorio"])
+    feito = {"no_topo": 0, "criadas": 0, "erros": 0}
+    for x in fila:
+        c = x.get("clientes") or {}
+        resumo = next((e.get("texto") for e in (c.get("campos") or {}).get("atendimento") or []
+                       if any(str(n.get("id")) == x["id"] for n in e.get("anexos") or [])), None)
+        resumo = resumo or (x.get("texto") or "").split("\n\n", 2)[-1][:1500]
+        bloco = formatar_bloco(x["criado_em"], (x.get("colaboradores") or {}).get("inicial"), resumo)
+        try:
+            lid, tid, tarefa = _tarefa_aberta(rest, gc, listas, x["cliente_id"])
+            if tarefa:
+                corpo = (tarefa.get("body") or {}).get("content") or ""
+                gc.update_task_body(lid, tid, prepend_corpo(corpo, bloco))
+                feito["no_topo"] += 1
+            else:
+                if not lid_esc:
+                    raise RuntimeError("lista Escritório não encontrada")
+                pres = rest("GET", f"/rest/v1/casos?cliente_id=eq.{x['cliente_id']}&fase=eq.escritorio"
+                                   "&todo_task_id=is.null&order=criado_em.desc&select=id") or []
+                pre = pres[0] if pres else None
+                titulo = (c.get("nome") or "Cliente") + (f" #{_cpf_fmt(c.get('cpf'))}" if _cpf_fmt(c.get("cpf")) else "")
+                corpo = bloco + (f"\n\nCRM · caso {pre['id'][:8]}" if pre else "")
+                nova = gc.create_task(lid_esc, titulo, corpo)
+                if pre:
+                    rest("PATCH", f"/rest/v1/casos?id=eq.{pre['id']}", {"todo_task_id": nova["id"], "todo_list_id": lid_esc,
+                         "origem_lista": FASE_LISTA["escritorio"]}, prefer="return=minimal")
+                feito["criadas"] += 1
+            rest("PATCH", f"/rest/v1/anexos?id=eq.{x['id']}", {"todo_sync": True}, prefer="return=minimal")
+        except Exception as e:      # noqa: BLE001 — uma tarefa com problema não trava a fila
+            print(f"  erro na transcrição {x['id'][:8]}: {type(e).__name__}")
+            feito["erros"] += 1
+    print("transcrições ao To Do: " + ", ".join(f"{k}={v}" for k, v in feito.items()))
 
 
 if __name__ == "__main__":

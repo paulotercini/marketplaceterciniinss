@@ -121,7 +121,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a janela abre por cima da aba, com o véu, em 480 px", jan.sobre && jan.veu && jan.larg === 480);
   conf("o título é o do catálogo e o quanto falta vem em dias úteis", /Recurso ao CRPS/.test(jan.h2) && jan.uteis);
   conf("a conta do catálogo explica a data", /30 dias corridos/.test(jan.conta));
-  conf("o principal é Cumpri o prazo", /Cumprido/.test(jan.pri));
+  conf("o principal é Cumpri o prazo", /Concluir/.test(jan.pri));
   conf("a tarefa de quem faz traz o estado e as etapas", jan.tarefa && jan.etapas === 2);
   conf("o histórico traz a anotação, a tarefa e a etapa", jan.hist >= 3);
   await foto("02-janela");

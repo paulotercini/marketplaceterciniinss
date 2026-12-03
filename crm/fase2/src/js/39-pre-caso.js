@@ -764,6 +764,29 @@ async function apagarNotaAtendimento(cliId, idx){
       body:JSON.stringify({campos:c.campos})}).catch(()=>{});
     repintarFicha(); });
 }
+// F1008 · quem escreveu também edita a anotação do atendimento (pedido do Paulo, 03.12.2026)
+function editarNotaAtendimento(cliId, idx){
+  const c=D.cliPorId.get(cliId), n=c && ((c.campos||{}).atendimento||[])[idx]; if(!n) return;
+  if(n.autor_id ? n.autor_id!==eu.id : n.quem!==(eu.nome||"").split(" ")[0]) return aviso("Só quem escreveu edita");
+  caixa(`<h3 style="margin:0 0 8px">Editar anotação</h3>
+    <textarea id="ed-nat" rows="6" aria-label="texto da anotação" style="width:100%;box-sizing:border-box">${esc(n.texto||"")}</textarea>
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px">
+      <button class="btn-mini" onclick="fecharCaixa()">Cancelar</button>
+      <button class="btn-mini pri" onclick="gravarNotaAtendimento('${cliId}',${idx})">Salvar</button></div>`);
+  setTimeout(()=>{ const t=document.getElementById("ed-nat"); if(t) t.focus(); }, 0);
+}
+async function gravarNotaAtendimento(cliId, idx){
+  const c=D.cliPorId.get(cliId); if(!c) return;
+  const notas=[...((c.campos||{}).atendimento||[])], n=notas[idx]; if(!n) return;
+  const texto=((document.getElementById("ed-nat")||{}).value||"").trim();
+  if(!texto) return aviso("Escreva o texto ou use Apagar");
+  if(texto===n.texto){ fecharCaixa(); return; }
+  notas[idx]={...n, texto, editado_em:new Date().toISOString()};
+  const campos={...(c.campos||{}), atendimento:notas};
+  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
+  catch(e){ return aviso("Não editou: tente de novo"); }
+  c.campos=campos; fecharCaixa(); aviso("Anotação editada", false); repintarFicha();
+}
 // checklist dentro da anotação: itens marcáveis, com autor no risco
 async function notaChecklistItem(cliId, idx){
   const el=document.getElementById("nck-"+idx);
@@ -841,7 +864,7 @@ const AJUDA = {
     <p>À direita fica a ficha de quem fala e dos clientes que essa pessoa representa.</p>`],
   parcerias: ["Parcerias", `<p>São os casos que vieram de parceiros, com o que cabe a cada um.</p>`],
   marketing: ["Marketing", `<p>Reúne as ações de divulgação do escritório e os números delas.</p>`],
-  recebimentos: ["Recebimentos", `<p>Lista os honorários parcela por parcela, com o vencido mais antigo primeiro. Registre o recebimento na própria parcela; valor marcado "conferir valor" fica fora dos totais até ser corrigido.</p>`],
+  recebimentos: ["Honorários", `<p>Lista os honorários parcela por parcela, com o vencido mais antigo primeiro. Registre o recebimento na própria parcela; valor marcado "conferir valor" fica fora dos totais até ser corrigido.</p>`],
   agenda: ["Perícias e Audiências", `<p>Lista as perícias, audiências e julgamentos marcados. Depois da data, o CRM pergunta <b>Compareceu?</b>: responda para registrar o andamento e seguir a etapa do caso.</p>`],
   dashboard: ["Dashboard", `<p>Mostra os números do escritório: casos por fase, entradas, concessões e recebimentos.</p>`],
   patinss: ["Importar", `<p>Recebe o que as extensões coletaram nos portais (Meu INSS, PJe, e-SAJ, eproc, e-Recursos). Confira cada coleta e aplique: os andamentos entram nos casos certos. Com várias coletas, use "conferir e aplicar todas".</p>`],

@@ -451,7 +451,7 @@ async function marcarRevisado(ids){
 function avisoCRPS(){
   if((cfgApp("crps_estado")||"")!=="vencido") return "";
   return `<div class="sem-acao" style="background:#FDECEA;border-color:#F5C6C0">
-    <b>🖥 Recurso (CRPS): crachá vencido.</b> O robô parou de atualizar os recursos.
+    <b>🖥 CRPS: crachá vencido.</b> O robô parou de atualizar os recursos.
     <button class="btn-mini" onclick="visao='config';render()" title="renovar o crachá"><span aria-hidden="true">Renovar</span><span class="sr-only">renovar o crachá</span></button></div>`;
 }
 function blocoSemAcao(){

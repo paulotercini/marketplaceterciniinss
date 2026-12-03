@@ -76,7 +76,7 @@ FIX.colaboradores.push({ id: COL2, nome: "Amanda Ficticia", inicial: "A", cor: "
     [...document.querySelectorAll(".mt")].map(b => b.innerText.trim().split("\n")[0]));
   // F277 · as Aposentadorias futuras saíram do menu: viraram o quadro Aposentadoria do Cadastro
   conf(`sem caso, o menu tem só o Cadastro (${abas.join(" · ")})`,
-    abas.some(x => /Cadastro/.test(x)) && !abas.some(x => /Aposentadorias futuras|Casos|Perícias|Honorários/.test(x)));
+    abas.some(x => /Identificação/.test(x)) && !abas.some(x => /Aposentadorias futuras|Casos|Perícias|Honorários/.test(x)));
   conf("e a ficha abriu no Cadastro (a aba 2 não existe para ele)",
     (await p.evaluate(() => abaAtiva)) === 0);
 
