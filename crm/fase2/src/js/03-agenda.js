@@ -1243,7 +1243,7 @@ async function pcliMontar(){
     ${k || cli ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===(k ? atr[0] : (cli.campos||{}).atribuido) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
     <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
-      <div class="pcl-tl"><div class="pcl-ult">Carregando…</div></div>
+      <div class="pcl-tl"><div class="pcl-ult"><div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div></div></div>
       <button type="button" class="ae-mais" data-pc="ant">Ver anotações anteriores</button><div class="pcl-ant"></div></section>`
     // F1003 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
     : `<section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no atendimento…" aria-label="Escrever no atendimento"></textarea>

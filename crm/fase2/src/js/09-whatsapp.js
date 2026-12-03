@@ -1191,7 +1191,7 @@ async function agendarSugAnot(casoId, id){
 async function renderSugestoesDia(){
   tituloLista("💡 Sugestões do dia");
   const meio = document.getElementById("conteudo-meio");
-  meio.innerHTML = `<p class="meio-sub">Carregando…</p>`;
+  meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
   let itens = [], ia = [], colab = [];
   try{ [itens, colab, ia] = await Promise.all([
     api(`/rest/v1/sugestoes_rotina?select=id,texto,motivo,conversa_id,cliente_id,caso_id,criado_em&tipo=eq.mensagem&estado=eq.aberta&order=criado_em.asc&limit=100`),
