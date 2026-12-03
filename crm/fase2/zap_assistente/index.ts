@@ -234,6 +234,34 @@ export const ESQUEMA_DOC = {
   },
 };
 
+// F1012 · campos da Identificação que o Drive pode completar (os mesmos CAD_DO_DOSSIE do CRM)
+export const CAMPOS_IDENT = ["dn", "nome_mae", "sexo", "pis_nit", "rg", "rg_orgao", "logradouro", "bairro", "cidade", "uf", "cep"];
+export const ESQUEMA_IDENT = {
+  type: "object", additionalProperties: false, required: CAMPOS_IDENT,
+  properties: Object.fromEntries(CAMPOS_IDENT.map((k) => [k, { type: "string" }])),
+};
+export function promptIdentificacao(nome: string, docs: string) {
+  return `Documentos da pasta do cliente ${nome} (texto extraído de PDFs). Extraia os dados cadastrais DESTA pessoa, não de terceiros (filhos, cônjuge, empregador, advogado).
+Campos: dn (data de nascimento, AAAA-MM-DD), nome_mae, sexo ("M" ou "F"), pis_nit (só dígitos), rg (número), rg_orgao (ex.: SSP/SP), logradouro (rua com número), bairro, cidade, uf (2 letras), cep (só dígitos).
+Prefira o documento mais recente para o endereço. Campo que não constar com segurança nos textos: "". Não deduza nem invente.
+
+${docs}`;
+}
+export function limparIdent(o: Record<string, unknown>) {
+  const out: Record<string, string> = {};
+  for (const k of CAMPOS_IDENT) {
+    let v = String(o?.[k] ?? "").trim();
+    if (k === "dn" && !/^\d{4}-\d{2}-\d{2}$/.test(v)) v = "";
+    if (k === "sexo" && !/^[MF]$/.test(v)) v = "";
+    if (k === "uf") v = /^[A-Za-z]{2}$/.test(v) ? v.toUpperCase() : "";
+    if (k === "pis_nit" || k === "cep") v = v.replace(/\D/g, "");
+    if (k === "pis_nit" && v.length !== 11) v = "";
+    if (k === "cep" && v.length !== 8) v = "";
+    if (v) out[k] = v.slice(0, 200);
+  }
+  return out;
+}
+
 async function claude(conteudo: unknown[], formato?: unknown, effort = "low") {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -251,11 +279,11 @@ async function claude(conteudo: unknown[], formato?: unknown, effort = "low") {
 }
 
 // F890 · leitor do Drive (Apps Script em drive_leitor/Code.gs); sem os segredos ou com falha, segue sem o Drive
-async function docsDoDrive(cpf: unknown, nome: unknown): Promise<{ nome?: string; modificado?: string; texto?: string }[]> {
+async function docsDoDrive(cpf: unknown, nome: unknown, prioridade = ""): Promise<{ nome?: string; modificado?: string; texto?: string }[]> {
   const url = env("DRIVE_LEITOR_URL"), token = env("DRIVE_LEITOR_TOKEN");
   if (!url || !token || (!cpf && !nome)) return [];
   try {
-    const r = await fetch(url, { method: "POST", body: JSON.stringify({ token, cpf: String(cpf || ""), nome: String(nome || "") }), signal: AbortSignal.timeout(25000) });
+    const r = await fetch(url, { method: "POST", body: JSON.stringify({ token, cpf: String(cpf || ""), nome: String(nome || ""), prioridade }), signal: AbortSignal.timeout(25000) });
     const d = await r.json();
     return Array.isArray(d?.documentos) ? d.documentos.slice(0, 6) : [];
   } catch { return []; }
@@ -285,6 +313,20 @@ if (typeof Deno !== "undefined") {
     const [lig] = ["corrigir", "outra", "aprofundar", "indicar"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
     if (!lig || lig.valor !== "sim") return json({ erro: "a IA da equipe está desligada nas Configurações do WhatsApp" }, 403);
     const uuid = (s: unknown) => /^[0-9a-f-]{36}$/i.test(String(s || ""));
+    // F1012 · Atualizar da Identificação sem dossiê da extensão: lê os PDFs da pasta do cliente no Drive
+    // (todas as subpastas, CNIS e documentos pessoais primeiro) e devolve os dados cadastrais achados
+    if (m.acao === "identificacao") {
+      if (!uuid(m.cliente_id)) return json({ erro: "cliente_id inválido" }, 400);
+      const [cli] = await ler(`clientes?select=nome,cpf&id=eq.${m.cliente_id}`);
+      if (!cli) return json({ erro: "cliente não encontrado" }, 404);
+      const docs = await docsDoDrive(cli.cpf, cli.nome, "cnis|rg|identidade|cnh|documento|pessoa|cadastr|resid|endere|certid|procura");
+      if (!docs.length) return json({ documentos: 0, campos: {} });
+      const txt = docs.map((d) => `### ${d.nome} (${d.modificado})\n${d.texto}`).join("\n\n");
+      const r = await claude([{ type: "text", text: promptIdentificacao(cli.nome, txt) }], { type: "json_schema", schema: ESQUEMA_IDENT });
+      let campos: Record<string, string> = {};
+      try { campos = limparIdent(JSON.parse(r)); } catch { /* resposta fora do esquema: nada a preencher */ }
+      return json({ documentos: docs.length, campos });
+    }
     try {
       let convId = m.conversa_id, msg: Record<string, any> | null = null;
       if (m.acao === "documento") {
