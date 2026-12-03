@@ -1455,6 +1455,9 @@ Faixa vermelha, sublinhada e fixa no alto de todas as telas (`faixaZapGeral`, a 
 Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contatos), que o Baileys 7 não confirma; sem isso o WhatsApp derrubava a conexão a cada 50 min com o código 500 (Baileys, issue 2858). A queda passa a registrar no log qual confirmação o servidor cobrou.
 
 - F1000 (03.12.2026, v14.88, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
+
+## F1001 · Painel lateral igual para cliente sem caso e tarefa pessoal (03.12.2026)
+Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.campos.atribuido) e Anotações (clientes.campos.atendimento), com Desfazer. Tarefa pessoal abre o mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, Anotações em tarefas.anotacoes (migração f1001).
 - F999 (03.12.2026, v14.87, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
-## F1001 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.89)
+## F1002 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.89)
 Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letras ou 12 linhas recolhem com "Ver mais"); "Ver anotações anteriores" abre no próprio cartão a partir da 4ª, de 10 em 10 ("Ver mais 10", "Recolher"), separadas por dia e no mesmo formato; a linha do tempo antiga deixa de abrir por esse link. Saem Anotar, Responder e Prorrogar do cartão (o Escrever no alto da coluna faz isso). Proposta: https://claude.ai/artifact/74BSnD3nUpaQDBMBsCNZZe

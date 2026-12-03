@@ -133,7 +133,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("os cartões dizem o lugar do andamento (F486)", /^Andamentos do Escritório$/.test((await p.locator(".db-desp h3").textContent()).trim()) && /^Andamentos do INSS$/.test((await p.locator(".db-and h3").textContent()).trim()));
   conf("o Último despacho mostra a última anotação da equipe e a resposta", /Aguardar a perícia/.test(await p.locator(".db-desp .db-txt").first().textContent()) && /Marcos: Exames separados/.test(await p.locator(".db-desp .db-resp").textContent()));
   conf("o cabeçalho diz quando; as duas anotações curtas aparecem e não sobra anterior (F986)", /Último (ontem|há 2 dias)/.test(await p.locator(".db-desp .db-when").textContent()) && await p.locator(".db-desp .db-corpo").count() === 2 && /pedido protocolado/.test(await p.locator(".db-desp .db-txt").nth(1).textContent()) && /^Ver anotações anteriores$/.test((await p.locator(".db-desp .db-ant").textContent()).trim()));
-  conf("o cartão não tem Anotar, Responder nem Prorrogar (F1001)", await p.locator(".db-desp .btn-mini, .db-desp [data-ae]").count() === 0);
+  conf("o cartão não tem Anotar, Responder nem Prorrogar (F1002)", await p.locator(".db-desp .btn-mini, .db-desp [data-ae]").count() === 0);
   conf("o ícone do despacho é o do AdvPrev", await p.locator('.db-desp .db-logo img[src="icone-192.png"]').count() === 1);
   conf("o Último andamento fica ao lado do Escritório (F499)", await p.evaluate(() => { const a = document.querySelector(".db-col-dir .db-and"), d = document.querySelector(".db-col-esq .db-desp"); if(!a||!d) return false; const ra = a.getBoundingClientRect(), rd = d.getBoundingClientRect(); return ra.left >= rd.right && Math.abs(ra.top - rd.top) < 200; }));
   conf("o campo de escrever fica acima do Escritório e só na coluna dele (F985)", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea, .db-col-esq [contenteditable]"), d = document.querySelector(".db-col-esq .db-desp"); return !!e && !!d && e.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 1 && !document.querySelector(".db-col-dir textarea"); }));
@@ -149,7 +149,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`no computador todo alvo tem 32 px ou mais (${Math.min(...alvos)})`, alvos.length && Math.min(...alvos) >= 32);
   await p.screenshot({ path: path.join(OUT, "pc-fechado.png") });
   await p.locator(".db-desp .db-ant").click(); await p.waitForTimeout(400);
-  conf("Ver anotações anteriores abre no próprio cartão, sem a linha do tempo antiga, e mostra os números (F1001)", !(await vis(p, ".caso-dir .timeline")) && await p.locator(".db-n").count() >= 3 && /Recolher/.test(await p.locator(".db-desp .db-ant").textContent()));
+  conf("Ver anotações anteriores abre no próprio cartão, sem a linha do tempo antiga, e mostra os números (F1002)", !(await vis(p, ".caso-dir .timeline")) && await p.locator(".db-n").count() >= 3 && /Recolher/.test(await p.locator(".db-desp .db-ant").textContent()));
   conf("o número copia ao clique (data-cop)", await p.locator(".db-n[data-cop]").count() === await p.locator(".db-n").count() && /1700000801/.test(await p.locator(".db-n").first().getAttribute("data-cop")));
   await p.screenshot({ path: path.join(OUT, "pc-aberto.png") });
   await p.locator(".db-desp .db-ant").click(); await p.waitForTimeout(300);
@@ -217,7 +217,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("sem anotação, o Último despacho diz isso", /Sem anotação da equipe/.test(await p.locator(".db-desp .db-vazio").textContent()) && !/\(\d+\)/.test(await p.locator(".db-desp .db-ant").textContent()));
   conf("sem andamento de portal não há cartão de andamento", await p.locator(".db-and").count() === 0);
   conf("sem processo ativo o Escritório ocupa a largura toda (F499)", await p.locator(".db-col-dir").count() === 0 && await p.locator(".db-grade-in.com-lado").count() === 0);
-  conf("sem anotação o cartão segue sem botões de ação (F1001)", await p.locator(".db-desp [data-ae]").count() === 0);
+  conf("sem anotação o cartão segue sem botões de ação (F1002)", await p.locator(".db-desp [data-ae]").count() === 0);
   await ctx.close();
 
   // ── 4 · celular ──
