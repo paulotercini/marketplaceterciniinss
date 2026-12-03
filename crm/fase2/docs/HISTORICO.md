@@ -1458,3 +1458,5 @@ Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contato
 
 ## F1001 · Painel lateral igual para cliente sem caso e tarefa pessoal (03.12.2026)
 Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.campos.atribuido) e Anotações (clientes.campos.atendimento), com Desfazer. Tarefa pessoal abre o mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, Anotações em tarefas.anotacoes (migração f1001).
+
+- F1002 (03.12.2026, v14.89, decisão do Paulo de 02.12): a gravação de atendimento vai ao To Do. Com caso, o resumo vira anotação marcada (ao_todo). Sem caso, escrever_todo.levar_transcricoes leva o resumo (anexos.origem transcricao, todo_sync) ao topo da tarefa do pré-caso do Escritório; sem tarefa, cria "Nome #CPF" na lista Escritório com o resumo e a marca "CRM · caso" do pré-caso. Migração f1002 (anexos.todo_sync; transcrições anteriores a 02/12 não vão).
