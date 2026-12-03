@@ -10253,6 +10253,7 @@ function montarSidebar(){
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
+    ["extensoes","🧩 Extensões e Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json)
   ];
   // rótulo = "☀️ Meu Dia" -> ícone + texto separados (o texto some no menu recolhido)
   // ícone e texto em CÉLULAS SEPARADAS. Recolhido, só o ícone fica — e ele
@@ -13481,6 +13482,7 @@ function renderBase(){
   if(visao==="marketing") return renderMarketing();
 
   if(visao==="rotinas") return renderRotinas();
+  if(visao==="extensoes") return renderExtensoes();
   if(visao==="planejado") return renderPlanejado();
   if(visao==="agendaq") return renderAgendaQuarta();
   if(visao==="recebimentos") return renderRecebimentos();   // F236 · o dinheiro, parcela por parcela, sem filtro por pessoa
@@ -15503,14 +15505,14 @@ const visaoColab = () => !souAdmin() || ler("crm_ver_como")==="colab" || soIdent
 // F187 · o atendente precisa do WhatsApp e das Menções (aviso de transferência e @)
 const LISTAS_COLAB = ["meudia","mencoes","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares","rotinas",
   "fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial",
-  "novocliente","contatos"];
+  "novocliente","contatos","extensoes"];
 // F220 · a barra por CARGO: o "Atribuídas a mim" é de todos (é por ele que a
 // divisão de tarefas chega a quem faz); o advogado vê também as aposentadorias
 // futuras, a Análise de Direito e as perícias; a recepção vê o que atende
 // (cadastro, Escritório, agenda, perícias), sem as listas de processo
 const LISTAS_POR_CARGO = {
   advogado: [...LISTAS_COLAB, "minhas", "fase:aposentadoria_futura", "contribuicoes", "direito", "agenda"],
-  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","rotinas","fase:escritorio","fase:prazo","agenda","novocliente","contatos"],
+  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","rotinas","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
 };
 // F660 · versão de leitura do colaborador: só as listas fixas, sem anotar nem mexer em prazo (o banco também recusa)
 const soLeitura = () => !!eu && eu.papel==="colaborador" && eu.so_leitura===true;
@@ -24540,6 +24542,28 @@ function renderRotinas(){
         <button onclick="novaRotina()">Criar</button>
       </div>
     </div>`;
+}
+
+// F1019 · Extensões e Manuais: a lista mora em docs/crm/extensoes.json, ao lado do CRM;
+// thread nova só acrescenta entrada lá
+async function renderExtensoes(){
+  tituloLista("🧩 Extensões e Manuais");
+  document.getElementById("sub-lista").textContent = "Extensões, atualizações e manuais de uso do CRM.";
+  const meio = document.getElementById("conteudo-meio");
+  meio.innerHTML = "<p class='meio-sub'>Carregando…</p>";
+  let itens;
+  try { itens = await (await fetch("extensoes.json", {cache:"no-store"})).json(); }
+  catch(e){ meio.innerHTML = "<p class='meio-sub'>Não foi possível ler a lista.</p>"; return; }
+  if(visao!=="extensoes") return;
+  const url = u => /^https:\/\//.test(u) || /^[\w.-]+$/.test(u) ? u : "#";   // só https ou arquivo ao lado
+  meio.innerHTML = itens.map(x=>`<div class="rotina">
+      <div class="rot-txt">
+        <div class="rot-tit">${esc(x.nome)}</div>
+        <div class="meio-sub">${esc(x.tipo)}${x.versao?` · versão ${esc(x.versao)}`:""}${x.data?` · ${esc(x.data.split("-").reverse().join("/"))}`:""}${x.descricao?` · ${esc(x.descricao)}`:""}</div>
+      </div>
+      ${x.arquivo?`<a class="btn-mini" href="${esc(url(x.arquivo))}" download>Baixar</a>`:""}
+      ${x.manual?`<a class="btn-mini" href="${esc(url(x.manual))}" target="_blank" rel="noopener">Manual</a>`:""}
+    </div>`).join("") || "<p class='meio-sub'>Nenhum item publicado.</p>";
 }
 async function novaRotina(){
   const titulo=document.getElementById("rt-titulo").value.trim();

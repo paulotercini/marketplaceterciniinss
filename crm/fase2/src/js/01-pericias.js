@@ -1191,6 +1191,7 @@ function montarSidebar(){
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
+    ["extensoes","🧩 Extensões e Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json)
   ];
   // rótulo = "☀️ Meu Dia" -> ícone + texto separados (o texto some no menu recolhido)
   // ícone e texto em CÉLULAS SEPARADAS. Recolhido, só o ícone fica — e ele

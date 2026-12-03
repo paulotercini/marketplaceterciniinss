@@ -450,6 +450,7 @@ function renderBase(){
   if(visao==="marketing") return renderMarketing();
 
   if(visao==="rotinas") return renderRotinas();
+  if(visao==="extensoes") return renderExtensoes();
   if(visao==="planejado") return renderPlanejado();
   if(visao==="agendaq") return renderAgendaQuarta();
   if(visao==="recebimentos") return renderRecebimentos();   // F236 · o dinheiro, parcela por parcela, sem filtro por pessoa
