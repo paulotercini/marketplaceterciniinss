@@ -1177,7 +1177,7 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
-    // F997 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
+    // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
     ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
         + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
