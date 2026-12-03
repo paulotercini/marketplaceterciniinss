@@ -2104,6 +2104,10 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .zp-card{background:var(--branco);border:1px solid var(--borda);border-radius:10px;padding:12px}
   .zp-card h3{margin:0;font:600 16px var(--f-tit,inherit);color:var(--texto)}
   .zp-card h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--cinza-claro,var(--cinza))}
+  /* F1017 · Anotar pelo WhatsApp */
+  .zp-anot select,.zp-anot textarea,.zp-anot input[type=date]{width:100%;font:inherit;margin:2px 0 8px;padding:6px;border:1px solid var(--borda);border-radius:8px;background:var(--branco);color:var(--texto)}
+  .zp-anot .zp-anot-bt{background:var(--p-verde);color:var(--p-branco);border-color:var(--p-verde)}
+  .zap-anot-ck{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--cinza)}
   .zp-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
   .zp-sub{font-size:12px;color:var(--cinza);margin:2px 0 8px}
   .zp-ult{font-size:12px;margin-top:6px;line-height:1.35;overflow-wrap:anywhere}
@@ -20029,6 +20033,7 @@ function pintarPainelZap(c){
       ${outros.length?`<div class="zp-kv"><span>Outros números</span><span>${outros.map(t=>esc(foneZap(t.numero))+(t.obs&&t.obs!=="principal"?` · ${esc(t.obs)}`:"")).join("<br>")}</span></div>`:""}
     </section>
     ${ks.map((k, n)=>caso(k, n+1)).join("")}
+    ${cardAnotZap(c, ks)}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
     ${_zpPrazos.length?`<section class="zp-card zp-prazos"><h4>Prazos</h4>
       ${_zpPrazos.slice(0,8).map((x, i)=>`<button class="zp-pz ${x.data<hoje()?"venc":"prox"}" onclick="prazoComZap('${cli.id}',${i})" title="${esc(x.curto||x.rotulo||"Prazo")}">${dmaZap(x.data)}</button>`).join("")}
@@ -20305,7 +20310,7 @@ function bolhaZap(m, cli, seguida){
   const reac = zapReacoes.get(m.id)||[];
   return `<div class="zap-b ${m.direcao} ${m.por_bot?"bot":""} ${m.status==="erro"?"ruim":""} ${m.apagada_em?"apagada":""}
       ${m.status==="rascunho"?"rascunho":""} ${m.status==="agendada"?"agendada":""} ${seguida?"seguida":""}" id="zb-${m.id}">
-    ${quem?`<div class="autor">${esc(m.aviso_chave?"aviso automático":quem)}${m.encaminhada_de?" · ↪ encaminhada":""}</div>`:""}
+    ${ckAnotZap(m)}${quem?`<div class="autor">${esc(m.aviso_chave?"aviso automático":quem)}${m.encaminhada_de?" · ↪ encaminhada":""}</div>`:""}
     ${m.encaminhada?`<div class="zap-enc">↪ ${m.encaminhada>=4?"Encaminhada com frequência":"Encaminhada"}</div>`:""}
     ${citada?`<div class="zap-cit" onclick="irParaMsg('${citada.id}')">${esc(textoCurto(citada))}</div>`
       : m.responde_a||m.responde_externo?`<div class="zap-cit">mensagem citada (antiga)</div>`:""}
@@ -21965,6 +21970,79 @@ function colocarNoCampo(campo, texto){
   campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length);
   if(campo.oninput) campo.oninput();
   campo.dispatchEvent(new Event("input", {bubbles: true}));
+}
+// F1017 · ANOTAR PELO WHATSAPP (aprovado pelo Paulo, 03.12.2026): a equipe marca as mensagens, a IA redige o resumo no
+// padrão das anotações e sugere o caso e o retorno; nada grava sem o Anotar. Com data, vira tarefa como no Escrever;
+// as mensagens anotadas ficam fora do resumo automático das 22h (zap_mensagens.anotada_em)
+let zapAnot = null;   // {conv, sel:Set, fase:"sel"|"res"|"ia", r}
+const anotavelZap = m => (m.direcao==="entrada" || m.direcao==="saida") && !m.apagada_em && !["rascunho","agendada"].includes(m.status);
+function ckAnotZap(m){
+  if(!zapAnot || zapAnot.fase==="res" || zapAnot.conv!==m.conversa_id || !anotavelZap(m)) return "";
+  const on = zapAnot.sel.has(m.id);
+  return `<label class="zap-anot-ck"><input type="checkbox" ${on?"checked":""} onchange="togAnotZap('${m.id}')" aria-label="Marcar para a anotação">${m.anotada_em?`<small>já anotada</small>`:""}</label>`;
+}
+function cardAnotZap(c, ks){
+  if(!ks.length || !podeGravarCaso()) return "";
+  const a = zapAnot && zapAnot.conv===c.id ? zapAnot : null;
+  if(!a) return `<section class="zp-card zp-anot"><button class="zt-btn zp-anot-bt" onclick="iniciarAnotZap()" title="Resumir as mensagens escolhidas numa anotação do caso">Anotar</button></section>`;
+  if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
+    <p class="zp-sub">${a.fase==="ia"?"Resumindo…":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
+    <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
+      <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Resumir</button></div></section>`;
+  const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
+  return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
+    <label class="zp-sub" for="za-caso">Caso</label>
+    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
+    <label class="zp-sub" for="za-txt">Resumo</label>
+    <textarea id="za-txt" rows="6" oninput="zapAnot.r.texto=this.value">${esc(r.texto)}</textarea>
+    <label class="zp-sub" for="za-data">Retorno (sem data, fica apenas a anotação)</label>
+    <input type="date" id="za-data" value="${r.retorno||""}" min="${hoje()}" onchange="zapAnot.r.retorno=this.value;document.getElementById('za-atr-l').hidden=!this.value">
+    <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
+      <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
+    <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
+      <button class="btn-mini forte zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
+}
+function repintarAnotZap(){ pintarConversaGuardando(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
+async function iniciarAnotZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta); if(!c || !c.cliente_id) return;
+  const ks = (D.casosDoCliente.get(c.cliente_id)||[]).filter(k=>k.fase!=="encerrado");
+  // pré-marca o que veio depois da última anotação do caso (o resumo automático não conta)
+  let desde = "";
+  try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=neq.zap_resumo&excluir=is.false&order=criado_em.desc&limit=1`) || [];
+       desde = (u && u.criado_em) || ""; }catch(e){}
+  const ms = zapMsgs.filter(m=>anotavelZap(m) && !m.anotada_em && (m.quando_wa||m.criado_em) > desde).slice(-40);
+  zapAnot = {conv:c.id, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
+  repintarAnotZap();
+}
+function togAnotZap(id){ if(!zapAnot) return; zapAnot.sel.has(id) ? zapAnot.sel.delete(id) : zapAnot.sel.add(id); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
+function cancelarAnotZap(){ zapAnot = null; repintarAnotZap(); }
+async function resumirAnotZap(){
+  const a = zapAnot; if(!a || !a.sel.size) return;
+  a.fase = "ia"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"anotar", conversa_id:a.conv, mensagens:[...a.sel]})}); }
+  catch(e){ r = {erro: msgErro(e)}; }
+  if(zapAnot!==a) return;
+  if(!r || r.erro){ a.fase = "sel"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }
+  a.r = r; a.fase = "res"; repintarAnotZap();
+}
+async function gravarAnotZap(){
+  const a = zapAnot; if(!a || !a.r) return;
+  const casoId = a.r.caso_id, texto = String(a.r.texto||"").trim(), data = a.r.retorno || "";
+  if(!texto) return aviso("O resumo está vazio");
+  const quem = data ? (document.getElementById("za-atr")||{}).value || eu.id : null;
+  let and;
+  try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true})}) || []; }   // vai ao To Do, como o Escrever
+  catch(e){ return aviso("Não foi possível anotar: "+msgErro(e)); }
+  if(data && and){
+    try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
+    try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
+  }
+  const ids = [...a.sel], em = new Date().toISOString();
+  api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}).catch(()=>{});
+  zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
+  zapAnot = null; repintarAnotZap();
+  aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
 }
 // F367 · no iPhone, o teclado rola a página inteira para mostrar o campo e, fechado, a deixa rolada: o CRM, da altura
 // da tela, sobe, o topo some e a metade de baixo fica em branco. No celular a página não rola, quem rola são as colunas

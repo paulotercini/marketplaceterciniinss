@@ -12,6 +12,7 @@
 //   documento (onda 4) a foto ou o PDF recebido: que documento é e a qual caso
 //             aberto vai; a juntada é do CRM, no clique de quem confere
 //   outra     (F563) outra sugestão de resposta, em sentido diverso da anterior, com a orientação opcional
+//   anotar    (F1017) as mensagens marcadas viram anotação em resumo, com caso e retorno sugeridos
 //   indicar   (F892) o advogado indica o conteúdo e a assistente redige no tom dela; o CRM envia como robô (sem assinatura)
 //   aprofundar (F563) a consulta completa, só no clique: conversa, casos, anotações do escritório, últimos
 //             andamentos do PAT, do e-SISREC e do PJe, perícias e audiências, agenda e prazos (do CRM);
@@ -262,6 +263,37 @@ export function limparIdent(o: Record<string, unknown>) {
   return out;
 }
 
+// F1017 · Anotar pelo WhatsApp: as mensagens marcadas viram resumo no padrão das anotações, com retorno sugerido
+export const ESQUEMA_ANOTAR = {
+  type: "object", additionalProperties: false, required: ["texto", "caso_id", "retorno"],
+  properties: {
+    texto: { type: "string", description: "a anotação, uma ou mais frases" },
+    caso_id: { type: "string", description: "id do caso de que a conversa trata" },
+    retorno: { type: "string", description: "AAAA-MM-DD da providência pendente, ou vazio" },
+  },
+};
+export type MsgAnotar = { direcao: string; por_bot: boolean; tipo: string; texto: string | null; midia_nome?: string | null; criado_em: string };
+export function linhasAnotar(msgs: MsgAnotar[]) {
+  return msgs.filter((m) => m.direcao === "entrada" || m.direcao === "saida").map((m) => {
+    const quem = m.direcao === "entrada" ? "Cliente" : m.por_bot ? "Assistente automático" : "Escritório";
+    const arq = m.tipo && m.tipo !== "texto" ? `[${m.tipo === "audio" ? "áudio" : m.tipo}${m.midia_nome ? ` ${m.midia_nome}` : ""}] ` : "";
+    return `${m.criado_em.slice(0, 16).replace("T", " ")} ${quem}: ${arq}${mascarar(m.texto || "").slice(0, 1500)}`.trim();
+  }).join("\n");
+}
+export function promptAnotar(nome: string, casos: Caso[], conversa: string, hoje: string) {
+  return `${REGRAS}\n\nRedija a anotação do caso, no padrão do escritório, a partir das mensagens de WhatsApp escolhidas pela equipe. Hoje é ${hoje}.\n` +
+    `Cliente: ${nome || "não identificado"}.\nCasos abertos (id: descrição; o primeiro é o mais recente):\n${casos.map((k) => `- ${k.id}: ${linhaDoCaso(k)}`).join("\n") || "(nenhum)"}\n\n` +
+    `<conversa>\n${conversa}\n</conversa>\n\n` +
+    `Regras:\n- Resumo, nunca cópia das mensagens. Apenas fatos que a conversa traz; descarte cumprimento, agradecimento e "ok".\n` +
+    `- O que o Escritório escreveu vai na primeira pessoa do singular ("Informei à cliente que...", "Solicitei o laudo atualizado."). ` +
+    `O que o cliente fez vai na terceira pessoa, sem sujeito ("Informou que...", "Enviou o laudo do ortopedista.", "Irá trazer a carteira de trabalho.").\n` +
+    `- Áudio entra pelo conteúdo transcrito. Arquivo entra em uma frase com o nome do documento.\n` +
+    `- Data em dd/mm; sem CPF, senha, telefone, e-mail, emoji, travessão ou título.\n` +
+    `- caso_id: o caso de que a conversa trata; na dúvida, o mais recente.\n` +
+    `- retorno: somente quando a conversa deixa providência pendente do escritório ou do cliente com data dita ou clara ` +
+    `(documento a receber, retorno combinado, perícia a preparar); a data é a do retorno, posterior a hoje. Sem pendência clara, vazio. Nunca prazo processual.`;
+}
+
 async function claude(conteudo: unknown[], formato?: unknown, effort = "low") {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -310,7 +342,7 @@ if (typeof Deno !== "undefined") {
     const m = await req.json().catch(() => ({}));
     // F479 · a correção do texto da própria equipe vale sem a chave (pedido do Paulo de 09.11.2026)
     // F563 · outra e aprofundar, pedidos no clique, também valem sem a chave
-    const [lig] = ["corrigir", "outra", "aprofundar", "indicar"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
+    const [lig] = ["corrigir", "outra", "aprofundar", "indicar", "anotar"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
     if (!lig || lig.valor !== "sim") return json({ erro: "a IA da equipe está desligada nas Configurações do WhatsApp" }, 403);
     const uuid = (s: unknown) => /^[0-9a-f-]{36}$/i.test(String(s || ""));
     // F1014 · Atualizar da Identificação sem dossiê da extensão: lê os PDFs da pasta do cliente no Drive
@@ -348,7 +380,7 @@ if (typeof Deno !== "undefined") {
       }
       const [cli] = cliId ? await ler(`clientes?select=nome,cpf,campos&id=eq.${cliId}`) : [];
       const casos: Caso[] = cliId
-        ? await ler(`casos?select=id,beneficio,titulo,fase,etapa&cliente_id=eq.${cliId}&fase=neq.encerrado`) : [];
+        ? await ler(`casos?select=id,beneficio,titulo,fase,etapa&cliente_id=eq.${cliId}&fase=neq.encerrado&order=criado_em.desc`) : [];
 
       if (m.acao === "corrigir") {
         const texto = String(m.texto || "").trim();
@@ -369,6 +401,20 @@ if (typeof Deno !== "undefined") {
         const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
         if (nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`))) return json({ erro: "a IA perdeu um número da indicação; nada foi enviado" }, 422);
         return json({ texto: devolverNumeros(r, nums) });
+      }
+
+      if (m.acao === "anotar") {
+        const ids = (Array.isArray(m.mensagens) ? m.mensagens : []).filter(uuid).slice(0, 80);
+        if (!ids.length) return json({ erro: "nenhuma mensagem marcada" }, 400);
+        if (!casos.length) return json({ erro: "cliente sem caso aberto" }, 400);
+        const msgs: MsgAnotar[] = await ler(`zap_mensagens?select=direcao,por_bot,tipo,texto,midia_nome,criado_em&conversa_id=eq.${convId}&id=in.(${ids.join(",")})&order=seq.asc`);
+        const conversa = linhasAnotar(msgs);
+        if (!conversa) return json({ erro: "mensagens sem conteúdo" }, 400);
+        const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+        const r = JSON.parse(await claude([{ type: "text", text: promptAnotar(nomeComSexo(cli), casos, conversa, hoje) }], { type: "json_schema", schema: ESQUEMA_ANOTAR }));
+        const caso_id = casos.some((k) => k.id === r.caso_id) ? r.caso_id : casos[0].id;
+        const retorno = /^\d{4}-\d{2}-\d{2}$/.test(r.retorno || "") && r.retorno > hoje ? r.retorno : "";
+        return json({ texto: String(r.texto || "").replace(/[—–]/g, ",").trim(), caso_id, retorno });
       }
 
       const retornos = () => ler(`zap_sugestao_retorno?select=modo,sugestao,enviado,acao&acao=in.(editada,descartada)&em=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&order=em.desc&limit=8`)
