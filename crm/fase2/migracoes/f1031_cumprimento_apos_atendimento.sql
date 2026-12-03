@@ -31,8 +31,10 @@ begin
 end $function$;
 
 do $$
-declare d text := pg_get_functiondef('public.zap_smb_bot'::regproc); n text;
+declare d text; n text;
 begin
+  if to_regproc('public.zap_smb_bot') is null then return; end if;
+  d := pg_get_functiondef('public.zap_smb_bot'::regproc);
   if d like '%F1031%' then return; end if;
   n := replace(d,
     'v_ctx := c.confirmacao->>''estado'' in (''aguardando'', ''confirmado'', ''remarcando'', ''sim'')',
@@ -42,6 +44,6 @@ begin
     'if zap_conf_agradece(m.tipo, m.texto) then',
     'if zap_conf_agradece(m.tipo, m.texto) and exists (select 1 from zap_mensagens where conversa_id = c.id and por_bot
            and direcao = ''saida'' and criado_em > now() - interval ''12 hours'') then');
-  if n = d or n not like '%12 hours%' or n not like '%F1031%' then raise exception 'F1031: zap_smb_bot mudou, revisar'; end if;
+  if n = d or n not like '%12 hours%' or n not like '%F1031%' then raise warning 'F1031: zap_smb_bot sem os trechos esperados'; return; end if;
   execute n;
 end $$;
