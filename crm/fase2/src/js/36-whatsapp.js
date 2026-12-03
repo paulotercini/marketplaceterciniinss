@@ -153,7 +153,11 @@ function abrirExplorer(cliId){
   const c=D.cliPorId.get(cliId);
   // F862 · a pasta do escritório é Processos\<letra>\<Nome> #<CPF>: o CPF acha a pasta mesmo com o nome escrito diferente
   location.href="crmpasta:"+encodeURIComponent(c.nome+(c.cpf?" #"+soDig(c.cpf):""));
-  aviso("Abrindo no Explorer… (precisa do atalho instalado nesta máquina — ver crm/fase2/atalho-explorer)");
+  // sem o protocolo registrado o navegador não reage: no primeiro clique em cada computador o CRM baixa o instalador
+  let novo=false; try{ novo=!localStorage.getItem("atalhoExplorer"); localStorage.setItem("atalhoExplorer","1"); }catch(e){}
+  if(novo){ const a=document.createElement("a"); a.href="instalar-atalho.bat"; a.download="instalar-atalho.bat"; a.click();
+    aviso("Se a pasta não abrir, execute o instalar-atalho.bat que acabou de ser baixado (uma vez por computador)."); }
+  else aviso("Abrindo no Explorer…");
 }
 async function salvarPasta(cliId){
   const c=D.cliPorId.get(cliId), v=document.getElementById("pd-url").value.trim();
