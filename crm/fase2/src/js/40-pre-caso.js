@@ -539,7 +539,8 @@ function caixaAtendimento(c, ks){
               onkeydown="if(event.key==='Enter'){event.preventDefault();notaChecklistItem('${c.id}',${idx});}"></span>
             ${(n.autor_id ? n.autor_id===eu.id : n.quem===(eu.nome||"").split(" ")[0])?`<button class="cad-lap" style="float:right"
               title="anotação sua, escrita por engano? apaga (a regra da volta)"
-              onclick="apagarNotaAtendimento('${c.id}',${idx})">${CAD_IC.fechar}</button>`:""}
+              onclick="apagarNotaAtendimento('${c.id}',${idx})">${CAD_IC.fechar}</button><button class="btn-mini" style="float:right"
+              title="editar esta anotação sua" onclick="editarNotaAtendimento('${c.id}',${idx})">Editar</button>`:""}
           </span></li>`;}).join("")}
       </ul>`:""}
     </div>
