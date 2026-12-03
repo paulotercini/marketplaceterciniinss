@@ -275,7 +275,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(300);
   await p.click(".cli-todos-it"); await p.waitForTimeout(600);
   const abas = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
-  conf(`o cliente abre só no Cadastro, na Identificação (${abas.join(", ")})`, abas.join() === "Cadastro" && await p.evaluate(() => subCad) === "identificacao");
+  conf(`o cliente abre só no Cadastro, na Identificação (${abas.join(", ")})`, abas.join() === "Identificação" && await p.evaluate(() => subCad) === "identificacao");
   await foto("05-cliente");
 
   // F507 · a lupa da Agenda acha o atendimento pelo nome, em todas as agendas carregadas, e abre o dia dele

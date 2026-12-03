@@ -253,6 +253,7 @@ function cartoesDoCaso(k, ands){
   return {fase, auto, liga: f => f in mao ? mao[f] : !!auto[f]};
 }
 function dashboardPe(k, ands){
+  if(ehPreCaso(k)) return `<div class="db-dash db-pe">${cartoesPreCaso(k)}</div>`;   // F1006
   const {fase, auto, liga} = cartoesDoCaso(k, ands);
   let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
   if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
