@@ -1535,3 +1535,4 @@ Item 🧩 Extensões e Manuais no menu esquerdo (titular e colaboradores). Lê `
 - F1020 (03.12.2026): pedido de falar com o advogado recebe resposta fixa conforme o expediente (Paulo 9-17, Marcos 11-17, Amanda 7-15), próximo dia útil com feriados e recesso; antes ficava em silêncio pela F893.
 ## F1020 · Atendente e agendado na barra de baixo do WhatsApp (03/12/2026)
 Pedido do Paulo: "Atendendo: nome" sai do topo da conversa e vai, em destaque, para a barra de baixo ao lado do Agendar; o "Agendado" deixa de aparecer em duplicidade no topo. No celular a barra fica oculta, e o topo continua a mostrar os dois.
+- F1021 (03.12.2026): a IA não promete prazo de resposta ("ainda hoje"); diz que o advogado foi comunicado e responderá com a maior brevidade possível.
