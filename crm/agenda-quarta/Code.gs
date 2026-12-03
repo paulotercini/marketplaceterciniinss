@@ -304,8 +304,15 @@ function resumo_(ev) {
     telefone: p.telefone || null, agendadoPor: p.agendadoPor || null, agendadoEm: p.agendadoEm || null,
     // F406 · quem mexeu por último (confirmou, editou, remarcou) e, na vaga devolvida, quem a liberou
     alteradoPor: p.alteradoPor || null, alteradoEm: p.alteradoEm || null, alteracao: p.alteracao || null,
-    liberadoPor: p.liberadoPor || null, liberadoEm: p.liberadoEm || null
+    liberadoPor: p.liberadoPor || null, liberadoEm: p.liberadoEm || null,
+    // F1011 · presencial ou por vídeo; evento antigo ou lançado no Google: lido da descrição
+    modalidade: modalidadeDe_(p, ev.description)
   };
+}
+
+function modalidadeDe_(p, descricao) {
+  if (p.modalidade === 'remoto' || p.modalidade === 'presencial') return p.modalidade;
+  return /modalidade:\s*remot|\bonline\b|v[íi]deo|remot/i.test(String(descricao || '')) ? 'remoto' : 'presencial';
 }
 
 function horariosLivres_(data, tipo, ocupados, user, agora, prof) {
@@ -445,17 +452,19 @@ function agendar_(user, r) {
     const ini = vaga ? new Date(vaga.start.dateTime) : dt_(r.data, r.inicio);
     const fim = vaga ? new Date(vaga.end.dateTime) : new Date(ini.getTime() + CONFIG.DURACAO[tipo] * 60000);
     const autorEm = r.autor ? (r.autorEm || '') : agora_();
+    const modalidade = r.modalidade === 'remoto' ? 'remoto' : 'presencial';
     const descricao = [
       'Telefone: ' + tel,
       'Tipo: ' + (tipo === '001' ? 'Primeiro atendimento' : 'Cliente do escritório'),
       'Com: ' + prof.nome,
+      'Modalidade: ' + (modalidade === 'remoto' ? 'remoto (por vídeo)' : 'presencial'),
       'Agendado por: ' + (r.autor || user.nome) + (autorEm ? ' em ' + autorEm : ''),
       r.autor ? 'Remarcado por: ' + user.nome + ' em ' + agora_() : '',
       'Orientações dadas: senha do Meu INSS atualizada; agendamento individual.',
       r.observacoes ? 'Observações: ' + String(r.observacoes).trim() : ''
     ].filter(Boolean).join('\n');
 
-    const privado = { origem: 'crm-agenda', tipo, nome, telefone: tel, profissional: prof.id,
+    const privado = { origem: 'crm-agenda', modalidade, tipo, nome, telefone: tel, profissional: prof.id,
       clienteId: r.clienteId ? String(r.clienteId) : '', agendadoPor: r.autor || user.nome, agendadoEm: autorEm,
       // na remarcação o autor da inclusão continua o mesmo, e quem remarcou fica como a alteração
       alteradoPor: r.autor ? user.nome : '', alteradoEm: r.autor ? agora_() : '', alteracao: r.autor ? 'remarcou' : '',
@@ -544,6 +553,7 @@ function remarcar_(user, r) {
     tipo: p.tipo || r.tipo, nome: p.nome || r.nome, telefone: p.telefone || r.telefone,
     clienteId: p.clienteId || r.clienteId, data: r.data, inicio: r.inicio, eventoId: r.eventoId, foraDaVaga: r.foraDaVaga, sobrepor: r.sobrepor, ignorar: antigo.id,
     observacoes: r.observacoes, orientacoesConfirmadas: true,
+    modalidade: r.modalidade || modalidadeDe_(p, antigo.description),
     autor: p.agendadoPor || '(lançado no Google)', autorEm: p.agendadoEm || ''
   });
   liberar_(antigo, user, 'Remarcado');
