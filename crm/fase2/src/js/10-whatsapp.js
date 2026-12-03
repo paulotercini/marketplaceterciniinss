@@ -109,7 +109,7 @@ function indicarIaZap(){
       <span id="ia-indica-and" class="meio-sub" role="status" aria-live="polite"></span></div>`);
   setTimeout(()=>document.getElementById("ia-indica")?.focus(), 30);
 }
-// F1001 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
+// F1002 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
 // o envio direto espera a confirmação do WhatsApp e a conversa encerrada volta a aberta
 async function enviarIndicacaoZap(){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
