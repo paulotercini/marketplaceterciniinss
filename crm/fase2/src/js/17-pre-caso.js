@@ -381,11 +381,12 @@ function copiarMsgCadunico(cliId, casoId){
 // A ponte (zap_conversas) traz a conversa inteira: aí a ficha mostra a última
 // mensagem e leva direto à conversa. O SMBot fica como plano B.
 function ultimoZap(){
-  const p=(D.zapFicha||[])[0];
-  if(p) return `<div class="zap-ping">💬 WhatsApp${p.ultima_em?` em ${fmtTS(p.ultima_em)} às ${horaSP(p.ultima_em)}`:""}`
+  // F1015 · uma linha por número que conversa com o escritório (cliente e quem fala por ele); Mensagens reúne todas
+  const zs=D.zapFicha||[];
+  if(zs.length) return zs.map((p,i)=>`<div class="zap-ping">💬 WhatsApp${zs.length>1?` ${esc(foneZap(p.telefone||""))}${p.contato_nome?` (${esc(p.contato_nome)})`:""}`:""}${p.ultima_em?` em ${fmtTS(p.ultima_em)} às ${horaSP(p.ultima_em)}`:""}`
     + (p.ultimo_texto?`: “${esc(p.ultimo_texto.slice(0,70))}${p.ultimo_texto.length>70?"…":""}”`:"")
     + (p.nao_lidas?` <span class="chip">${p.nao_lidas} não lida${p.nao_lidas>1?"s":""}</span>`:"")
-    + ` <button class="btn-mini" onclick="verZapCliente(clienteAberto)" title="ler mensagens"><span aria-hidden="true">Mensagens</span><span class="sr-only">ler mensagens</span></button></div>`;
+    + (i?"":` <button class="btn-mini" onclick="verZapCliente(clienteAberto)" title="ler as mensagens de todos os números"><span aria-hidden="true">Mensagens</span><span class="sr-only">ler mensagens</span></button>`)+`</div>`).join("");
   const z=(D.convFicha||[])[0];
   if(!z) return "";
   const quando=`${fmtTS(z.criado_em)} às ${horaSP(z.criado_em)}`;
