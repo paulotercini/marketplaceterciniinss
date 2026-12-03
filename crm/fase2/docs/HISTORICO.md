@@ -1443,3 +1443,6 @@ O movimento "Execução/Cumprimento de Sentença Iniciada" que o e-SAJ registra 
 
 ## F995 · Cartão do subprocesso com o número e as cópias próprios (03.12.2026, v14.85)
 O cartão principal separa os movimentos pelo número que fecha o texto do e-SAJ, e não pelo primeiro número citado. O cartão do incidente mostra o número próprio (ex.: cumprimento provisório citado no mandado de segurança), que entra em `casos.processos` com `pai` e `auto` para a extensão coletar as cópias dele; até a coleta, o cartão não oferece Ler nem Baixar, que mostravam as cópias do principal. Desfazer retira o registro.
+
+## F996 · Alarme da ponte "surda" (03/12/2026)
+Em 02/12 a ponte ficou conectada, sem receber mensagens, das 10h29 às 17h17; os reinícios de hora em hora (código 500) não resolveram, só a nova leitura do QR. `zap_alarme_surda` (cron zap-alarme-ponte, 5 min): no expediente, 60 min sem mensagem recebida pede um reinício; 30 min depois, ainda sem nada, avisa admin e gestores para ler o QR; avisa quando volta. Diagnóstico da ponte ganhou resumo por hora e janela do log, sem as chaves de sessão.
