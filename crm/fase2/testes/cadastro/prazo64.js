@@ -119,7 +119,7 @@ Object.assign(FIX.casos[0], { prazo: FATAL, fase: "outro",
   conf("o aviso conta que o prazo foi baixado junto, com o desfazer à mão",
     await p.evaluate(() => { const a = document.getElementById("aviso");
       return a && /prazo fatal .* baixado junto/.test(a.textContent) &&
-        /desfazer/.test(a.textContent); }));
+        /desfazer/i.test(a.textContent); }));
 
   // 3) o desfazer devolve TUDO: tarefa aberta, prazo, fase e lista
   escritos.length = 0;
