@@ -7576,7 +7576,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.89</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.90</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12691,7 +12691,7 @@ function itemDoCaso(k){
 }
 // no navegador automatizado as provas antigas esperam a linha do tempo à vista; a nova liga com crm_dash_caso=1
 const dashLigado = () => temaV10() && (!navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_dash_caso")==="1"; }catch(e){ return false; } })());
-const _dbAnt = new Map();   // caso id → quantas anotações anteriores estão abertas no cartão (F1002)
+const _dbAnt = new Map();   // caso id → quantas anotações anteriores estão abertas no cartão (F1003)
 function dbVerAnt(id, n){ _dbAnt.set(id, n|0); repintarFicha(); }
 // o ícone do AdvPrev (o mesmo da tela de início), ao lado de docs/crm/index.html (F467, pedido do Paulo de 09.11.2026)
 const DB_LOGO_ADV = `<img src="icone-192.png" alt="">`;
@@ -12724,7 +12724,7 @@ function dbNumeros(k){
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  // F1002 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
+  // F1003 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
   // cartão a partir da 4ª, de 10 em 10, no mesmo formato; sem Anotar/Responder/Prorrogar (pedido do Paulo, 02.12.2026)
   const topo = notas.filter(a=>!a.responde_a), vis = topo.slice(0, 3);
   const nAnt = _dbAnt.get(k.id)|0, ants = topo.slice(3, 3 + nAnt), aberto = nAnt > 0;
@@ -12883,7 +12883,7 @@ async function pcliMontar(){
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl"><div class="pcl-ult">Carregando…</div></div>
       <button type="button" class="ae-mais" data-pc="ant">Ver anotações anteriores</button><div class="pcl-ant"></div></section>`
-    // F1002 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
+    // F1003 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
     : `<section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no atendimento…" aria-label="Escrever no atendimento"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl">${(n=>n.length ? n.map(a=>`<div class="pcl-ult">${pclNota({texto:a.texto, criado_em:a.em, autor_id:a.autor_id}, 1000)}</div>`).join("") : `<div class="pcl-ult">Sem anotação da equipe.</div>`)(((cli.campos||{}).atendimento||[]).slice(-5).reverse())}</div></section>`}`;
@@ -12905,7 +12905,7 @@ async function pcliMontar(){
     t.outerHTML = r.map(a=>`<div class="pcl-ult">${pclNota(a, 1000)}</div>`).join("");
   });
 }
-// F1002 · a tarefa pessoal no mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, e Anotações (tarefas.anotacoes)
+// F1003 · a tarefa pessoal no mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, e Anotações (tarefas.anotacoes)
 function pcliTarefa(el){
   el = [...document.querySelectorAll(".cartao[data-tarefa]")].find(x=>(x.dataset.sel||"")===_pcli.sel) || el; _pcli.el = el;
   const it = el.dataset.sel && _agIt.get(el.dataset.sel), t = it && it.t; if(!t) return fecharPainelCli();
@@ -12956,7 +12956,7 @@ async function pcliAcao(p, b, cli){
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra") return p.classList.toggle("pcl-cal-on"); // F664 · no celular o calendário só abre pelo Outra
   if(a==="dia") return pcliReagendar(p, b.dataset.data);
-  if(a==="para" && !(p._it && p._it.k)){   // F1002 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
+  if(a==="para" && !(p._it && p._it.k)){   // F1003 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
     const antes = cli.campos||{}, para = b.dataset.id===antes.atribuido ? null : b.dataset.id;
     const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
     cli.campos = {...antes, atribuido:para};
@@ -19401,7 +19401,8 @@ function clienteDaLinha(c){
 // o nome do WhatsApp não é o do cliente e ninguém disse quem conversa: pergunta
 function nomeDiferente(c){
   const cli = clienteDaConversa(c), p = dsa(c.nome_perfil||"").split(/\s+/)[0];
-  return !!cli && !ehContato(cli) && !c.contato_nome && p.length>=3 && !dsa(cli.nome).split(/\s+/).includes(p);
+  // F1002 · grafia próxima do mesmo nome (letra trocada, falta ou sobra) não é outra pessoa
+  return !!cli && !ehContato(cli) && !c.contato_nome && p.length>=3 && !dsa(cli.nome).split(/\s+/).some(w=>w===p || termoPerto(p, w));
 }
 function quemConversa(){
   const c = zapConvs.find(x=>x.id===zapAberta); const cli = clienteDaConversa(c); if(!c) return;
@@ -19720,7 +19721,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
        ${c.automatica?`<p class="zt-pergunta">Mensagem automática de outra empresa: a conversa fica fora da fila e o robô não responde.
           <button class="zl-link" onclick="naoEhAutomatica()" title="Não é automática"><span aria-hidden="true">Humana</span><span class="sr-only">Não é automática</span></button></p>`:""}
        ${nomeDiferente(c)?`<p class="zt-pergunta">No WhatsApp o contato se chama “${esc(c.nome_perfil)}”, e o cliente é ${esc(cli.nome)}.
-          É outra pessoa que fala por ele? <button class="zl-link" onclick="quemConversa()" title="Informar quem conversa"><span aria-hidden="true">Identificar</span><span class="sr-only">Informar quem conversa</span></button></p>`:""}
+          É outra pessoa que fala por ${civilDe(cli).sexo==="F"?"ela":"ele"}? <button class="zl-link" onclick="quemConversa()" title="Informar quem conversa"><span aria-hidden="true">Identificar</span><span class="sr-only">Informar quem conversa</span></button></p>`:""}
        <div class="zt-l2">${dz.l2}</div>
      </div>
      ${zapBuscaConv?`<div class="zap-busca" role="search">
@@ -20684,35 +20685,62 @@ function indicarIaZap(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c || barraAssumir(c)) return;
   caixa(`<strong>Indicar à IA</strong>
     <p class="meio-sub">Escreva o conteúdo da resposta. A assistente virtual redige no tom dela e envia ao cliente, sem a sua assinatura. Ela não acrescenta nada ao que você indicar.</p>
-    <label style="display:block">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data"></textarea></label>
+    <label style="display:block">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data">${esc(lerRascunho("ia:"+c.id))}</textarea></label>
     <label style="display:block;margin-top:6px"><input type="checkbox" id="ia-indica-ver"> Ver antes de enviar</label>
-    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="enviarIndicacaoZap()">Enviar<span class="sr-only"> pela assistente virtual</span></button></div>`);
+    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" id="ia-indica-env" onclick="enviarIndicacaoZap()">Enviar<span class="sr-only"> pela assistente virtual</span></button>
+      <span id="ia-indica-and" class="meio-sub" role="status" aria-live="polite"></span></div>`);
   setTimeout(()=>document.getElementById("ia-indica")?.focus(), 30);
 }
+// F1002 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
+// o envio direto espera a confirmação do WhatsApp e a conversa encerrada volta a aberta
 async function enviarIndicacaoZap(){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
   const texto = (document.getElementById("ia-indica")?.value || "").trim();
   const ver = !!document.getElementById("ia-indica-ver")?.checked;
   if(!texto) return aviso("Escreva o que a IA deve responder");
-  fecharCaixa(); aviso("A assistente está redigindo…", false);
+  guardarRascunho("ia:"+conv, texto);
+  const bt = document.getElementById("ia-indica-env"), and = document.getElementById("ia-indica-and"), t0 = Date.now();
+  const andamento = m => { if(and) and.textContent = m; };
+  if(bt) bt.disabled = true;
+  const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
+  andamento("A assistente está redigindo…");
   let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto})}); }
   catch(e){ r = {erro: msgErro(e)}; }
-  if(!r || !r.texto) return aviso("A IA não redigiu: " + ((r&&r.erro) || "sem resposta"));
+  clearInterval(relogio);
+  const falha = m => { if(bt) bt.disabled = false; andamento(m); aviso(m); };
+  if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta") + ". O texto continua na caixa.");
   if(ver){
     const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar"};
     try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
-    catch(e){ return aviso(msgErro(e)); }
+    catch(e){ return falha(msgErro(e)); }
     c.sugestao_ia = sug; const atual = zapConvs.find(x=>x.id===conv); if(atual) atual.sugestao_ia = sug;
+    limparRascunho("ia:"+conv); fecharCaixa();
     aviso("Texto da assistente pronto acima do campo de escrever");
     if(zapAberta===conv) pintarConversaGuardando();
     return;
   }
-  const dest = await destinoComAgendada(conv); if(!dest) return;
-  try{ await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
+  andamento("Enviando…");
+  const dest = await destinoComAgendada(conv); if(!dest) return aviso("Envio cancelado. O texto indicado fica guardado no Indicar à IA.");
+  let m;
+  try{ [m] = await api(`/rest/v1/zap_mensagens?select=id,status`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, por_bot:true, texto:r.texto, ...dest})}); }
-  catch(e){ return aviso(msgErro(e)); }
-  aviso("Enviada pela assistente virtual");
+  catch(e){ return falha(msgErro(e)); }
+  limparRascunho("ia:"+conv);
+  if(c.status==="resolvida"){
+    await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"aberta"})}).catch(()=>{});
+    c.status = "aberta";
+  }
   if(zapAberta===conv) pintarConversaGuardando();
+  if(dest.status!=="fila" || !m) return fecharCaixa(), aviso("Mensagem da assistente agendada");
+  andamento("Aguardando a confirmação do WhatsApp…");
+  let st = m.status;
+  for(let i=0; i<15 && (st==="fila" || st==="enviando"); i++){
+    await new Promise(ok=>setTimeout(ok, 2000));
+    st = ((await api(`/rest/v1/zap_mensagens?id=eq.${m.id}&select=status`).catch(()=>[]))[0]||{}).status || st;
+  }
+  fecharCaixa();
+  aviso(/^(enviada|entregue|lida)$/.test(st) ? "Enviada pela assistente virtual e confirmada pelo WhatsApp"
+    : st==="erro" ? "O WhatsApp recusou a mensagem da assistente. Confira na conversa." : "Mensagem na fila de envio. Confira o sinal de entrega na conversa.");
 }
 // F580 · a próxima providência do Aprofundar abre o campo de escrever do caso já preenchido; nada se grava sem o Registrar
 const PROV_ROT = {prazo: "Prazo", lembrete: "Lembrete", tarefa: "Tarefa"};
@@ -56151,7 +56179,11 @@ function abrirExplorer(cliId){
   const c=D.cliPorId.get(cliId);
   // F862 · a pasta do escritório é Processos\<letra>\<Nome> #<CPF>: o CPF acha a pasta mesmo com o nome escrito diferente
   location.href="crmpasta:"+encodeURIComponent(c.nome+(c.cpf?" #"+soDig(c.cpf):""));
-  aviso("Abrindo no Explorer… (precisa do atalho instalado nesta máquina — ver crm/fase2/atalho-explorer)");
+  // sem o protocolo registrado o navegador não reage: no primeiro clique em cada computador o CRM baixa o instalador
+  let novo=false; try{ novo=!localStorage.getItem("atalhoExplorer"); localStorage.setItem("atalhoExplorer","1"); }catch(e){}
+  if(novo){ const a=document.createElement("a"); a.href="instalar-atalho.bat"; a.download="instalar-atalho.bat"; a.click();
+    aviso("Se a pasta não abrir, execute o instalar-atalho.bat que acabou de ser baixado (uma vez por computador)."); }
+  else aviso("Abrindo no Explorer…");
 }
 async function salvarPasta(cliId){
   const c=D.cliPorId.get(cliId), v=document.getElementById("pd-url").value.trim();
