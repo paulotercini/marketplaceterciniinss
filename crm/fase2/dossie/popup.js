@@ -59,7 +59,14 @@ const COLETORES = {
     const linha = document.createElement('p');
     if (chrome.runtime.lastError || !r) {
       linha.className = 'erro';
-      linha.textContent = 'Drive: programa não instalado — os arquivos vão para Downloads/Dossie (rode host/instalar.ps1).';
+      linha.textContent = 'Drive: programa não instalado; os arquivos vão para Downloads/Dossie. ';
+      const b = document.createElement('a');
+      b.href = '#'; b.textContent = 'Baixar o instalador';
+      // a extensão não executa programas: baixa o .bat, e o usuário o abre (uma vez por computador)
+      b.onclick = e => { e.preventDefault(); chrome.downloads.download({ saveAs: false, filename: 'instalar-dossie.bat',
+        url: 'https://raw.githubusercontent.com/paulotercini/marketplaceterciniinss/main/docs/crm/instalar-dossie.bat' });
+        linha.textContent = 'Abra o instalar-dossie.bat baixado (se o navegador avisar, escolha Manter) e depois recarregue a extensão.'; };
+      linha.append(b);
     } else linha.textContent = r.existe ? `Drive: ${r.raiz}` : `Drive: ${r.raiz} não está acessível agora (o Google Drive está aberto?)`;
     $('crm').after(linha);
   });
