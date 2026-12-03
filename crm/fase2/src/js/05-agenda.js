@@ -1122,14 +1122,14 @@ const visaoColab = () => !souAdmin() || ler("crm_ver_como")==="colab" || soIdent
 // F187 · o atendente precisa do WhatsApp e das Menções (aviso de transferência e @)
 const LISTAS_COLAB = ["meudia","mencoes","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares","rotinas",
   "fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial",
-  "novocliente","contatos"];
+  "novocliente","contatos","extensoes"];
 // F220 · a barra por CARGO: o "Atribuídas a mim" é de todos (é por ele que a
 // divisão de tarefas chega a quem faz); o advogado vê também as aposentadorias
 // futuras, a Análise de Direito e as perícias; a recepção vê o que atende
 // (cadastro, Escritório, agenda, perícias), sem as listas de processo
 const LISTAS_POR_CARGO = {
   advogado: [...LISTAS_COLAB, "minhas", "fase:aposentadoria_futura", "contribuicoes", "direito", "agenda"],
-  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","rotinas","fase:escritorio","fase:prazo","agenda","novocliente","contatos"],
+  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","rotinas","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
 };
 // F660 · versão de leitura do colaborador: só as listas fixas, sem anotar nem mexer em prazo (o banco também recusa)
 const soLeitura = () => !!eu && eu.papel==="colaborador" && eu.so_leitura===true;
