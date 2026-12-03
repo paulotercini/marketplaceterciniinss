@@ -862,7 +862,7 @@ html[data-tema="v10"] .db .btn-mini:active,html[data-tema="v10"] .db .db-logo:ac
 html[data-tema="v10"] .db-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 html[data-tema="v10"] .db-cab h3{margin:0;font-size:12px;font-weight:600;color:var(--db-cinza)}
 html[data-tema="v10"] .db-when{font-size:12px;color:var(--db-cinza)}
-html[data-tema="v10"] .db-ant{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
+html[data-tema="v10"] .db-ant,html[data-tema="v10"] .db-meu{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
 html[data-tema="v10"] .db-logo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--db-borda);border-radius:8px;background:var(--p-branco);padding:0;cursor:pointer;flex:none;text-decoration:none;color:inherit}
 html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px;height:20px}
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
@@ -4513,3 +4513,4 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
 </style>
 </head>
+html[data-tema="v10"] .db-meu+.db-meu{margin-left:12px}
