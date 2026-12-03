@@ -1169,12 +1169,12 @@ function linhasDeDatas(cliId){
         if(lim >= hj) pz.push({fatal:lim, texto:`pedir ${ce.obito ? "a pensão por morte" : "o auxílio-reclusão"} até ${fmtBarra(lim)} (90 dias ${ce.obito ? "do óbito" : "da prisão"})`}); }
       for(const p of pz) linhas.push({data:p.fatal, ico:"🙋", natureza:"lembrete", cru:true, rotulo:"Pré-caso", curto:"Pré-caso",
         resumo:p.texto, rot:`<b>Pré-caso: ${esc(p.texto)}</b>`, edita:"",
-        acao:`<button class="btn-mini" onclick="abrirAtendimentoDe('${cliId}','${pv.id}')">Abrir</button>`}); }
+        acao:`<button class="btn-mini" onclick="abrirPreCasoDe('${cliId}','${pv.id}')">Abrir</button>`}); }
     // F606 · a data de retorno de cada pré-caso vivo, gravada só no CRM
     for(const p of (c.id ? pcDaFicha(c).lista : [])){ const r = p.retorno||{}; if(!r.data) continue;
       linhas.push({data:r.data, ico:"🙋", natureza:"lembrete", cru:true, rotulo:"Retorno do pré-caso", curto:"Retorno do pré-caso",
         resumo:r.motivo||"retorno do pré-caso", rot:`<b>Retorno do pré-caso${r.motivo?`: ${esc(r.motivo)}`:""}</b>`, edita:"",
-        acao:p.id!=="legado"&&!p.so_lembrete?`<button class="btn-mini" onclick="abrirAtendimentoDe('${cliId}','${p.id}')">Abrir</button>`:""}); }
+        acao:p.id!=="legado"&&!p.so_lembrete?`<button class="btn-mini" onclick="abrirPreCasoDe('${cliId}','${p.id}')">Abrir</button>`:""}); }
   }catch(e){}
   const ksCli = (D.casosDoCliente.get(cliId))||[];
   try{ for(const {ca, dec, ate} of decadenciasDoCliente(cliId)){

@@ -4511,5 +4511,20 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .app.celular .aq-ev-por{display:none}
 /* F984 · Meu Dia: prazos fatais a confirmar */
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
+/* F1005 · cartões do pré-caso à direita: Formação do Caso, Análise de Direito, Documentos de Representação */
+html[data-tema="v10"] .db.pcf-form{--db-cor:var(--db-crps)}
+html[data-tema="v10"] .db.pcf .pc-quadro{margin:0;border:0;padding:0;background:none;box-shadow:none}
+html[data-tema="v10"] .pcf-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+html[data-tema="v10"] .pcf-dl dt{color:var(--p-cinza-33);font-weight:600}
+html[data-tema="v10"] .pcf-dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+html[data-tema="v10"] .pcf-ctx{margin:8px 0 0;font-size:13px;color:var(--p-cinza-33);white-space:pre-wrap}
+html[data-tema="v10"] .pcf-h4{margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--p-cinza-33)}
+html[data-tema="v10"] .pcf-pend{margin:0;padding-left:16px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+html[data-tema="v10"] .pcf-pend li.crit::marker{color:var(--p-vermelho-19)}
+html[data-tema="v10"] .pcf-pend li.warn::marker{color:var(--p-ambar-3)}
+html[data-tema="v10"] .pcf-docs-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+html[data-tema="v10"] .pcf-docs-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html[data-tema="v10"] .pcf-doc{flex:1 1 160px;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--p-azul-2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-top:10px}
 </style>
 </head>

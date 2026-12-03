@@ -583,7 +583,7 @@ function pintarFicha(){
       ${/* abas em pivot claro (espec. 7.2): texto limpo, sem emoji de ícone */""}
       ${/* Documentos saiu do menu (08.98): ele é passo do atendimento, e o
            atendimento começa no Cadastro — o botão está lá dentro */""}
-      <button class="mt ${abaAtiva===0?"on":""}" data-vv="0">Cadastro${pontoAba(casoSel && D.casoPorId.get(casoSel), "cad")}</button>
+      <button class="mt ${abaAtiva===0?"on":""}" data-vv="0">Identificação${pontoAba(casoSel && D.casoPorId.get(casoSel), "cad")}</button>
       ${/* ⚖️ F48 · sempre visível: cliente sem análise vê o convite a fazer
            a primeira — é assim que o histórico começa a existir */""}
       ${/* F171 · a Análise de Direito mudou-se para dentro do Cadastro */""}
@@ -597,8 +597,8 @@ function pintarFicha(){
            menos lugar para se perder. */""}
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
-      ${!ksR.length && !pcDaFicha(c).n && podeAtender() ? `<button class="mt mt-novopc" id="btn-novo-pc" title="Novo pré-caso">＋ Pré-caso</button>` : ""}
-      ${ksR.length || pcDaFicha(c).n ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
+      ${/* F1005 · todo cliente tem o item Pré-caso (a lista 🙋 Escritório do To Do): abre o vivo ou, sem ele, cria */""}${!soIdentificacao() && (podeAtender() || pcDaFicha(c).lista.some(x=>!x.so_lembrete)) ? `<button class="mt mt-novopc${abaAtiva===2 && ehPreCaso(casoSel && D.casoPorId.get(casoSel)) ? " on" : ""}" id="btn-novo-pc" title="Abrir o pré-caso">Pré-caso</button>` : ""}
+      ${ksR.length || pcDaFicha(c).n ? `<button class="mt mt-proc ${abaAtiva===2 && !ehPreCaso(casoSel && D.casoPorId.get(casoSel))?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
           (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
@@ -637,7 +637,7 @@ function pintarFicha(){
       }
       // Ordem da tela: o sub-menu decide O QUE olhar; o cartão de fatos diz
       // DE QUE processo se trata; e só então vem o trabalho (escrever/ler).
-      return `${quadroEmFormacao(c, k)}${(()=>{
+      return `${/* F1005 · com os cartões à direita, a Formação do Caso mora lá */ ehPreCaso(k) && temaV10() && !celular() && dashLigado() ? "" : quadroEmFormacao(c, k)}${(()=>{
           // ══════════════════════════════════════════════════════════════════
           // ABA SÓ APARECE COM O QUE MOSTRAR
           // ══════════════════════════════════════════════════════════════════
@@ -736,7 +736,9 @@ function pintarFicha(){
   // com o menu dinâmico o botão Casos pode nem existir (cliente sem caso)
   const btnProc=document.getElementById("btn-processos");
   if(btnProc) btnProc.onclick=ev=>menuProcessos(ev, ksR);
-  document.querySelectorAll("#btn-novo-pc,[data-pc-novo]").forEach(b=>b.onclick=()=>novoAtendimento(cliId));
+  document.querySelectorAll("#btn-novo-pc").forEach(b=>b.onclick=()=>abrirPreCasoDoMenu(cliId));
+  document.querySelectorAll("[data-pc-novo]").forEach(b=>b.onclick=()=>novoAtendimento(cliId));
+  document.querySelectorAll("[data-doc-editar]").forEach(b=>b.onclick=()=>editarDocEscritorio(b.dataset.docEditar, cliId));
   document.querySelectorAll("[data-pc-abrir]").forEach(b=>b.onclick=()=>abrirAtendimentoDe(cliId, b.dataset.pcAbrir));
   document.querySelectorAll("[data-pc-ret-salvar]").forEach(b=>b.onclick=()=>{ const id = b.dataset.pcRetSalvar, q = s => document.querySelector(`[${s}="${id}"]`);
     gravarRetornoPc(id, (q("data-pc-ret")||{}).value, (q("data-pc-ret-mot")||{}).value); });

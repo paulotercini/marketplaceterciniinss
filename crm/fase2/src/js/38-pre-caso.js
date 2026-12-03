@@ -1091,11 +1091,73 @@ function quadroEmFormacao(c, k){
     <div class="pcq-corpo">${passos}
       ${fora ? `<div>${esc(d.motivo||"sem motivo registrado")}${d.em||d.quem?` · ${esc(quemQuandoPc(d))}`:""}</div>`
         : `<div>Lista no To Do: <b>${esc(listaDe(k)!=="—" ? listaDe(k) : q.so_lembrete ? "🙏 Aposentadorias Futuras" : "🙋 Escritório")}</b>${q.data_direito?` · direito provável em ${fmt(q.data_direito)}`:""}</div>`}
-      ${!fora && !q.so_lembrete && podeAtender() ? `<div><button class="btn-mini pcq-cont" data-pc-abrir="${esc(q.id)}">Continuar atendimento</button></div>${gerarPcHtml(k)}` : ""}
+      ${!fora && !q.so_lembrete && podeAtender() ? `<div><button class="btn-mini pcq-cont" data-pc-abrir="${esc(q.id)}">Abrir atendimento</button></div>${gerarPcHtml(k)}` : ""}
       ${botoesMoverPc(q, fora)}</div>
     ${retornoPcHtml(q, k, fora)}
     ${procAnteriorHtml(q, k, fora)}
     ${(ts=>ts.length?`<details class="pc-notas"${fora?"":" open"}><summary>Anotações do Microsoft To Do (${ts.length})</summary>${notasTodoHtml(ts)}</details>`:"")(notasTodoDoPc(c, q))}
+  </section>`;
+}
+// F1005 · O PRÉ-CASO ABRE COMO CASO (pedido do Paulo, 03.12.2026): Escritório à esquerda (Escrever, Prazos e tarefas,
+// Andamentos) e, à direita, Formação do Caso, Análise de Direito e Documentos de Representação. O Primeiro atendimento,
+// em tela cheia, abre apenas pelo botão Abrir atendimento.
+async function abrirPreCasoDe(cliId, pcId){
+  const c = D.cliPorId.get(cliId), p = c && precasosDe(c).find(x=>x.id===pcId);
+  const k = p && p.caso_id && D.casoPorId.get(p.caso_id);
+  if(!k || !ehPreCaso(k)) return abrirAtendimentoDe(cliId, pcId);   // o futuro e o legado sem linha seguem no atendimento
+  trocarPreCaso(cliId, pcId);
+  return abrirCasoDaMencao(cliId, k.id);
+}
+// o item Pré-caso do menu: abre o pré-caso vivo (o da lista 🙋 Escritório); sem nenhum, o advogado cria um
+async function abrirPreCasoDoMenu(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  const vivo = () => pcDaFicha(D.cliPorId.get(cliId)||c).lista.find(x=>!x.so_lembrete && x.caso_id);
+  let p = vivo();
+  if(!p){
+    if(!podeAtender()) return aviso("O pré-caso é aberto pelo advogado: a recepção faz o cadastro");
+    await novoPreCaso(cliId); p = vivo();
+  }
+  if(p) return abrirPreCasoDe(cliId, p.id);
+}
+const DOCS_REPRESENTACAO = ["proc_adm","termo","contrato","beneficiario","proc_judicial","pobreza"];
+function cartoesPreCaso(k){
+  const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
+  return `<section class="db pcf pcf-form" aria-label="Formação do Caso"><div class="db-cab"><h3>Formação do Caso</h3></div>${quadroEmFormacao(c, k)}</section>`
+    + cartaoAnalisePc(c, k) + cartaoDocsRepPc(c);
+}
+// a análise deste pré-caso: a que a etapa gravou, a marcada com o id dele ou, sem marca, a feita depois que ele nasceu
+function analiseDoPc(c, k){
+  const pc = k.precaso||{}, pid = pc.id||k.id, aid = ((pc.etapas||{}).analise||{}).analise_id, as = analisesDe(c.id);
+  return as.find(a=>a.id===aid || (a.detalhes||{}).precaso_id===pid)
+    || as.find(a=>!(a.detalhes||{}).precaso_id && (a.data_analise||"") >= String(pc.em||"").slice(0,10)) || null;
+}
+// o resumo estruturado do que o Primeiro atendimento e a Análise de Direito gravaram
+function cartaoAnalisePc(c, k){
+  const a = analiseDoPc(c, k), m = a && cenMelhor(a), au = a && (D.colPorId.get(a.autor_id)||{}).nome;
+  let os = [], ps = [];
+  try{ os = opcoesSel(c); }catch(e){}
+  try{ ps = problemasDoPA(c, D.casosDoCliente.get(c.id)||[]); }catch(e){}
+  const linhas = [
+    ["Benefício", os.length ? os.map(o=>o.rot).join(", ") : (k.beneficio || "não escolhido")],
+    ["Análise", a ? `${fmt(a.data_analise)}${au ? ` · ${au.split(" ")[0]}` : ""}` : "não registrada"],
+    m ? ["Melhor cenário", [m.regra||"sem regra", m.data ? `${m.data<=hoje() ? "direito desde" : "direito em"} ${fmt(m.data)}` : "", m.valor ? moedaBR(m.valor) : ""].filter(Boolean).join(" · ")] : null,
+  ].filter(Boolean);
+  const ctx = a && a.contexto ? String(a.contexto) : "";
+  return `<section class="db pcf pcf-an" aria-label="Análise de Direito"><div class="db-cab"><h3>Análise de Direito</h3></div>
+    <dl class="pcf-dl">${linhas.map(([r, v])=>`<dt>${r}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    ${ctx ? `<p class="pcf-ctx">${esc(ctx.length > 320 ? ctx.slice(0, 320) + "…" : ctx)}</p>` : ""}
+    <h4 class="pcf-h4">${ps.length ? `Pendências (${ps.length})` : "Sem pendências no Primeiro atendimento"}</h4>
+    ${ps.length ? `<ul class="pcf-pend">${ps.slice(0, 5).map(x=>`<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`).join("")}</ul>${ps.length > 5 ? `<p class="meio-sub">e mais ${ps.length - 5} no atendimento</p>` : ""}` : ""}
+  </section>`;
+}
+// os documentos para o cliente assinar: o nome abre no editor; Imprimir sai com a conferência das lacunas (F11)
+function cartaoDocsRepPc(c){
+  const feito = docFeitoDe(c, false);
+  const lin = ch => { const d = DOCS_ESCRITORIO[ch], f = feito(ch); if(!d) return "";
+    return `<li><button type="button" class="pcf-doc" data-doc-editar="${ch}" title="Abrir no editor">${esc(d.rot)}</button>${f ? `<small class="doc-ja-feito">${f.assinado ? "assinado" : "gerado"} ${fmtBarra(f.em).slice(0,5)}</small>` : ""}<button type="button" class="btn-mini" onclick="gerarDocEscritorio('${ch}','${c.id}')">Imprimir</button></li>`; };
+  return `<section class="db pcf pcf-docs" aria-label="Documentos de Representação"><div class="db-cab"><h3>Documentos de Representação</h3></div>
+    <ul class="pcf-docs-l">${DOCS_REPRESENTACAO.map(lin).join("")}</ul>
+    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir todos</button></div>
   </section>`;
 }
 // F604 · o processo judicial anterior, de outro escritório (pedido do Paulo de 15.11.2026): fica no pré-caso,

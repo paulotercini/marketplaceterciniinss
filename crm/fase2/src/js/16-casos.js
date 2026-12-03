@@ -994,8 +994,8 @@ function menuProcessos(ev, ks){
   if(tog) tog.onclick = e=>{ e.stopPropagation(); const ab = tog.getAttribute("aria-expanded")!=="true";
     tog.setAttribute("aria-expanded", String(ab)); tog.querySelector("small").textContent = ab ? "ocultar" : "ver";
     m.querySelectorAll(".mp-pc-arq").forEach(x=>x.hidden = !ab); };
-  m.querySelectorAll("[data-mp-pc]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); abrirAtendimentoDe(cli.id, it.dataset.mpPc); });
-  m.querySelectorAll("[data-mp-novopc]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); novoAtendimento(cli.id); });
+  m.querySelectorAll("[data-mp-pc]").forEach(it=>it.onclick=()=>{ fecharMenuProcessos(); abrirPreCasoDe(cli.id, it.dataset.mpPc); });
+  m.querySelectorAll("[data-mp-novopc]").forEach(it=>it.onclick=async ()=>{ fecharMenuProcessos(); await novoPreCaso(cli.id); const n = preCasoAberto(D.cliPorId.get(cli.id)||cli); if(n) abrirPreCasoDe(cli.id, n.id); });
   m.querySelectorAll("[data-mp]").forEach(it=>it.onclick=()=>{
     const v=it.dataset.mp;
     fecharMenuProcessos();

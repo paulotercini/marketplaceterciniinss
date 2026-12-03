@@ -830,7 +830,7 @@ const esconderUltAnot = () => { const p = document.getElementById("ult-anot"); i
 // Cada mudança tem Desfazer de 30 s. No navegador automatizado a linha abre a ficha, como as provas antigas esperam,
 // salvo com crm_ext_linha = 1.
 const extLigada = () => podeGravarCaso() && (!navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_ext_linha")==="1"; }catch(e){ return false; } })());
-const abrirDaLinha = el => el.dataset.pc ? abrirAtendimentoDe(el.dataset.cli, el.dataset.pc) : abrirFicha(el.dataset.cli);   // F227 · o pré-caso abre o atendimento
+const abrirDaLinha = el => el.dataset.pc ? abrirPreCasoDe(el.dataset.cli, el.dataset.pc) : abrirFicha(el.dataset.cli);   // F227 · o pré-caso abre o atendimento
 let _ext = null;   // {ch, painel, txt}: a extensão aberta, para reabrir depois do render
 function itemDaLinha(el){
   const it = el.dataset.sel && _agIt.get(el.dataset.sel);
