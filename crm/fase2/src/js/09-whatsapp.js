@@ -322,7 +322,7 @@ function dadosDaConversaZap(c){
              ${zapAgendHtml(c)}
              ${advDaConversa(c)?`<span>Adv. <b>${esc(advDaConversa(c))}</b></span>`:""}
              ${c.bot_ativo&&c.bot_passo?`<span class="zt-robo" title="o passo do robô nesta conversa">Robô: <b>${esc(rotPasso(c.bot_passo))}</b>${c.bot_desde?` desde ${diaZap(c.bot_desde)} ${horaSP(c.bot_desde)}`:""}</span>`:""}
-             ${at?(v=>`<span>Atendendo: <b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
+             ${at?(v=>`<span class="zt-atend">Atendendo: <b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
                    ?` <span class="zt-viu">· viu às ${horaSP(c.atendente_viu_em)}</span>`
                    :` <span class="zt-viu nao">· ainda não abriu a mensagem das ${horaSP(c.ultima_entrada_em)}</span>`):""}</span>`)(vistoZap(c))
                  :`<span class="zt-ninguem">Atendendo: <b>ninguém</b></span>`}
@@ -475,6 +475,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
            <button type="button" class="ze-agendar" onclick="agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda para o cliente desta conversa">Agendar<span class="sr-only"> atendimento</span></button>`}
        </div>
+       ${at&&!fim?`<span class="ze-atend-dest" role="status" title="a conversa está aberta com ${esc(at.nome)}">Atendendo: <b>${esc(at.nome)}</b></span>`:""}
        ${zapAgendHtml(c,"zapbarra")}</div>
        ${desfazerZapHtml()}
        <div class="ze-linha ze-vazio">

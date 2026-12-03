@@ -4500,6 +4500,10 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .ze-modos-linha{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .ze-agend-dest{margin-left:auto;margin-bottom:6px;padding:2px 10px;border-radius:8px;background:var(--p-azul-3);color:var(--p-azul-43);font-size:12px;font-weight:500}
 .ze-agend-dest.vazio{display:none}
+/* F1019 · o atendente e o agendado ficam na barra de baixo, ao lado do Agendar; no computador saem do topo (no celular a barra fica oculta) */
+.ze-atend-dest{margin-left:auto;margin-bottom:6px;padding:2px 10px;border-radius:8px;background:var(--p-vermelho-3);color:var(--p-vermelho-21);font-size:12px;font-weight:500}
+.ze-atend-dest+.ze-agend-dest{margin-left:8px}
+.app:not(.celular) .zap-topo .zt-agend,.app:not(.celular) .zap-topo .zt-atend{display:none}
 .app.celular .ze-modos-linha{display:none}   /* no celular a barra fica oculta e o topo já mostra o Agendado */
 .zag-tit{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 /* F905: no celular o nome do cliente vem primeiro; horário em uma linha e o selo vira um quadradinho colorido */
