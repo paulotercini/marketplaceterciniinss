@@ -349,7 +349,7 @@ def _cpf_fmt(cpf):
 
 
 def levar_transcricoes(rest=None, gc=None):
-    """F1002 · o resumo da gravação de atendimento de cliente sem caso (anexos.origem = 'transcricao', sem caso)
+    """F1003 · o resumo da gravação de atendimento de cliente sem caso (anexos.origem = 'transcricao', sem caso)
     vai ao To Do (decisão do Paulo, 02.12.2026). Com pré-caso do Escritório que tem tarefa, entra no topo dela;
     sem tarefa, o CRM cria a tarefa "Nome #CPF" na lista Escritório com o resumo no corpo. Pré-caso sem tarefa
     recebe o id da nova tarefa e a marca "CRM · caso"; cliente sem pré-caso ganha o caso pela importação seguinte."""

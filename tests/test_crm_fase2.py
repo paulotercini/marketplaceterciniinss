@@ -1443,7 +1443,7 @@ def test_modo_anotacoes_nao_cria_nem_move_tarefa(monkeypatch):
     assert chamado == [1, 2]
 
 
-# ── F1002 · o resumo da gravação de atendimento sem caso vai ao To Do ──────
+# ── F1003 · o resumo da gravação de atendimento sem caso vai ao To Do ──────
 class _GCT(_GC):
     def __init__(self, corpo=""):
         super().__init__(corpo); self.criadas = []
@@ -1460,7 +1460,7 @@ def _transc():
                          "campos": {"atendimento": [{"texto": "Resumo do atendimento.", "anexos": [{"id": "x1"}]}]}}}
 
 
-def test_f1002_transcricao_sem_tarefa_cria_no_escritorio_e_liga_o_pre_caso():
+def test_f1003_transcricao_sem_tarefa_cria_no_escritorio_e_liga_o_pre_caso():
     patches, gc = [], _GCT()
     rest = _rest_fake({"anexos?origem": [_transc()], "casos?cliente_id": [{"id": "abcdef12-0000", "todo_task_id": None}]}, patches)
     escrever_todo.levar_transcricoes(rest, gc)
@@ -1469,7 +1469,7 @@ def test_f1002_transcricao_sem_tarefa_cria_no_escritorio_e_liga_o_pre_caso():
     assert ("/rest/v1/anexos?id=eq.x1", {"todo_sync": True}) in patches
 
 
-def test_f1002_transcricao_com_tarefa_do_escritorio_entra_no_topo():
+def test_f1003_transcricao_com_tarefa_do_escritorio_entra_no_topo():
     patches, gc = [], _GCT("01.12.2026 (P): Antiga.")
     rest = _rest_fake({"anexos?origem": [_transc()],
                        "casos?cliente_id": [{"id": "k1", "todo_task_id": "T9", "origem_lista": "🙋 Escritório"}]}, patches)
