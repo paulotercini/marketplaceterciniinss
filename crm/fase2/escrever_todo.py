@@ -93,7 +93,8 @@ def main():
     # repositório de mesmo nome, que o workflow lê).
     modo = os.environ.get("ESCREVER_TODO")
     if modo == "anotacoes":
-        return escrever_anotacoes()
+        escrever_anotacoes()
+        return levar_transcricoes()
     if modo != "1":
         print("escrita CRM -> To Do desligada (defina ESCREVER_TODO=1 para ligar). Nada foi enviado.")
         return
@@ -340,6 +341,61 @@ def escrever_anotacoes(rest=None, gc=None):
                 print(f"  erro em {tid}: {type(e).__name__}")
                 feito["erros"] += 1
     print("anotações ao To Do: " + ", ".join(f"{k}={v}" for k, v in feito.items()))
+
+
+def _cpf_fmt(cpf):
+    d = "".join(ch for ch in str(cpf or "") if ch.isdigit())
+    return f"{d[:3]}.{d[3:6]}.{d[6:9]}-{d[9:]}" if len(d) == 11 else ""
+
+
+def levar_transcricoes(rest=None, gc=None):
+    """F1003 · o resumo da gravação de atendimento de cliente sem caso (anexos.origem = 'transcricao', sem caso)
+    vai ao To Do (decisão do Paulo, 02.12.2026). Com pré-caso do Escritório que tem tarefa, entra no topo dela;
+    sem tarefa, o CRM cria a tarefa "Nome #CPF" na lista Escritório com o resumo no corpo. Pré-caso sem tarefa
+    recebe o id da nova tarefa e a marca "CRM · caso"; cliente sem pré-caso ganha o caso pela importação seguinte."""
+    rest = rest or _rest
+    fila = rest("GET", "/rest/v1/anexos?origem=eq.transcricao&caso_id=is.null&todo_sync=eq.false"
+                       f"&order=criado_em.asc&limit={LIMITE}&select=id,criado_em,texto,cliente_id,"
+                       "clientes(nome,cpf,campos),colaboradores!anexos_autor_id_fkey(inicial)") or []
+    if not fila:
+        print("transcrições ao To Do: nada a levar.")
+        return
+    if gc is None:
+        import graph_client as gc
+    listas = {l.get("displayName"): l["id"] for l in gc.list_lists()}
+    lid_esc = listas.get(FASE_LISTA["escritorio"])
+    feito = {"no_topo": 0, "criadas": 0, "erros": 0}
+    for x in fila:
+        c = x.get("clientes") or {}
+        resumo = next((e.get("texto") for e in (c.get("campos") or {}).get("atendimento") or []
+                       if any(str(n.get("id")) == x["id"] for n in e.get("anexos") or [])), None)
+        resumo = resumo or (x.get("texto") or "").split("\n\n", 2)[-1][:1500]
+        bloco = formatar_bloco(x["criado_em"], (x.get("colaboradores") or {}).get("inicial"), resumo)
+        try:
+            pres = rest("GET", f"/rest/v1/casos?cliente_id=eq.{x['cliente_id']}&fase=eq.escritorio"
+                               "&order=criado_em.desc&select=id,todo_task_id,origem_lista") or []
+            alvo = next((k for k in pres if k.get("todo_task_id")), None)
+            lid = alvo and listas.get(alvo.get("origem_lista"))
+            if alvo and lid:
+                corpo = (gc.get_task(lid, alvo["todo_task_id"]).get("body") or {}).get("content") or ""
+                gc.update_task_body(lid, alvo["todo_task_id"], prepend_corpo(corpo, bloco))
+                feito["no_topo"] += 1
+            else:
+                if not lid_esc:
+                    raise RuntimeError("lista Escritório não encontrada")
+                pre = pres[0] if pres else None
+                titulo = (c.get("nome") or "Cliente") + (f" #{_cpf_fmt(c.get('cpf'))}" if _cpf_fmt(c.get("cpf")) else "")
+                corpo = bloco + (f"\n\nCRM · caso {pre['id'][:8]}" if pre else "")
+                nova = gc.create_task(lid_esc, titulo, corpo)
+                if pre:
+                    rest("PATCH", f"/rest/v1/casos?id=eq.{pre['id']}", {"todo_task_id": nova["id"], "todo_list_id": lid_esc,
+                         "origem_lista": FASE_LISTA["escritorio"]}, prefer="return=minimal")
+                feito["criadas"] += 1
+            rest("PATCH", f"/rest/v1/anexos?id=eq.{x['id']}", {"todo_sync": True}, prefer="return=minimal")
+        except Exception as e:      # noqa: BLE001 — uma tarefa com problema não trava a fila
+            print(f"  erro na transcrição {x['id'][:8]}: {type(e).__name__}")
+            feito["erros"] += 1
+    print("transcrições ao To Do: " + ", ".join(f"{k}={v}" for k, v in feito.items()))
 
 
 if __name__ == "__main__":

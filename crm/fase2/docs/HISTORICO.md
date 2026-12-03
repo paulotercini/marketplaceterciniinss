@@ -1467,6 +1467,8 @@ Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contato
 ## F1001 · Painel lateral igual para cliente sem caso e tarefa pessoal (03.12.2026)
 Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.campos.atribuido) e Anotações (clientes.campos.atendimento), com Desfazer. Tarefa pessoal abre o mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, Anotações em tarefas.anotacoes (migração f1001).
 
+- F1003 (03.12.2026, v14.90, decisão do Paulo de 02.12): a gravação de atendimento vai ao To Do. Com caso, o resumo vira anotação marcada (ao_todo). Sem caso, escrever_todo.levar_transcricoes leva o resumo (anexos.origem transcricao, todo_sync) ao topo da tarefa do pré-caso do Escritório; sem tarefa, cria "Nome #CPF" na lista Escritório com o resumo e a marca "CRM · caso" do pré-caso. Migração f1003 (anexos.todo_sync; transcrições anteriores a 02/12 não vão).
+
 - F1002 (v14.89, 02.12.2026) · propostas 13 a 18 da análise dos vídeos de 01.12, aprovadas pelo Paulo. Indicar à IA: a caixa fica aberta até a resposta, com o tempo à vista; o texto indicado fica guardado se a IA falhar ou o envio for cancelado; o envio direto aguarda a confirmação do WhatsApp; conversa encerrada volta a aberta (o Paulo dispensou a redação literal). zap_assistente e zap_plantao: data de pagamento somente pela carta de concessão, pelo HISCRE ou pela indicação da equipe; andamento sem o nome do ato e sem expediente interno (certidão de não leitura fora dos andamentos da IA); desmarcar se cumpre na hora e a nova data vem depois; resposta a quem escreve, nunca à pessoa citada; recusa de agendamento não é repetida; sugestões flexionadas pelo sexo da ficha. Faixa "outra pessoa fala por ele" tolera grafia próxima do nome e usa "ela" para cliente mulher. Teste: testes/cadastro/f1002.js.
 
 ## F1004 · Lei de Jakob, itens 6 a 12 (03.12.2026, v14.90)
@@ -1477,3 +1479,6 @@ Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.c
 - Pré-caso, card e lembrete: "Gerar" o caso vira "Criar"; "Gerar os documentos" fica.
 - Menu "🩺 Perícias" vira "🩺 Avisos de perícia", para não se confundir com a aba Perícias do Planejado.
 - Item 12 (Novo Cliente duplicado) já estava resolvido no tema v10, que esconde #btn-novo-cli.
+- F999 (03.12.2026, v14.87, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
+## F1003 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.90)
+Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letras ou 12 linhas recolhem com "Ver mais"); "Ver anotações anteriores" abre no próprio cartão a partir da 4ª, de 10 em 10 ("Ver mais 10", "Recolher"), separadas por dia e no mesmo formato; a linha do tempo antiga deixa de abrir por esse link. Saem Anotar, Responder e Prorrogar do cartão (o Escrever no alto da coluna faz isso). Proposta: https://claude.ai/artifact/74BSnD3nUpaQDBMBsCNZZe
