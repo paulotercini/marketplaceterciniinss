@@ -1453,3 +1453,5 @@ Por decisão do Paulo, os embargos de declaração deixam de gerar cartão próp
 ## F998 · Faixa vermelha do WhatsApp para toda a equipe e prazos medidos (03/12/2026)
 Faixa vermelha, sublinhada e fixa no alto de todas as telas (`faixaZapGeral`, a cada 60 s) enquanto o alarme da ponte estiver aceso (fora do ar ou ligada sem receber), com o botão Corrigir agora. Prazos da F996 medidos em 30 dias de expediente (mediana de 1 min entre mensagens recebidas, p99 de 50 min): reinício após 30 min sem mensagem e aviso 20 min depois.
 Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contatos), que o Baileys 7 não confirma; sem isso o WhatsApp derrubava a conexão a cada 50 min com o código 500 (Baileys, issue 2858). A queda passa a registrar no log qual confirmação o servidor cobrou.
+
+- F999 (03.12.2026, v14.87, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
