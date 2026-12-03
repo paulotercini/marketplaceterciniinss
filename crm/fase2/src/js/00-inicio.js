@@ -670,15 +670,18 @@ async function iniciar(){
       // sem rede o recarregarZap trocaria a lista pela mensagem de "banco sem tabelas"
       if(visao==="whatsapp" && navigator.onLine && typeof recarregarZap==="function") recarregarZap(true).catch(()=>{}); });
     vigiarLembretes(); setInterval(vigiarLembretes, 30000);
+    ligarTempoReal();   // F993
     setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500);
     if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
+  if(!window._faixaZap){ window._faixaZap = setInterval(()=>faixaZapGeral().catch(()=>{}), 60000); faixaZapGeral().catch(()=>{}); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
     ponto(); setInterval(ponto, 60000); }
@@ -1235,7 +1238,7 @@ const CARGA_1 = {
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")

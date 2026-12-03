@@ -100,7 +100,7 @@ function clienteDaLinha(c){
 // o nome do WhatsApp não é o do cliente e ninguém disse quem conversa: pergunta
 function nomeDiferente(c){
   const cli = clienteDaConversa(c), p = dsa(c.nome_perfil||"").split(/\s+/)[0];
-  // F983 · grafia próxima do mesmo nome (letra trocada, falta ou sobra) não é outra pessoa
+  // F1001 · grafia próxima do mesmo nome (letra trocada, falta ou sobra) não é outra pessoa
   return !!cli && !ehContato(cli) && !c.contato_nome && p.length>=3 && !dsa(cli.nome).split(/\s+/).some(w=>w===p || termoPerto(p, w));
 }
 function quemConversa(){

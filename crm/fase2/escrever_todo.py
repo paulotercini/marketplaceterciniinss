@@ -47,6 +47,12 @@ def formatar_bloco(data_iso, inicial, texto):
     return f"{data}{autor}: {texto.strip()}"
 
 
+def com_datas(texto, tarefas):
+    """F984 · a anotação que marcou tarefa leva a data dela na mesma linha ("· tarefa 04/12")."""
+    ds = sorted({t["lembrar_em"] for t in tarefas or [] if t.get("lembrar_em") and not t.get("titulo") and not t.get("concluida_em")})
+    return texto.strip() + "".join(f" · tarefa {d[8:10]}/{d[5:7]}" for d in ds)
+
+
 def prepend_corpo(corpo_atual, bloco):
     """Insere o bloco no topo, preservando o resto do corpo."""
     corpo_atual = (corpo_atual or "").strip("\n")
@@ -283,7 +289,7 @@ def escrever_anotacoes(rest=None, gc=None):
     rest = rest or _rest
     if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_SERVICE_KEY"):
         sys.exit("Defina SUPABASE_URL e SUPABASE_SERVICE_KEY.")
-    sel = "&select=id,texto,todo_texto_antes,criado_em,casos(todo_task_id,origem_lista),colaboradores!andamentos_autor_id_fkey(inicial)"
+    sel = "&select=id,texto,todo_texto_antes,criado_em,casos(todo_task_id,origem_lista),andamento_tarefas(lembrar_em,titulo,concluida_em),colaboradores!andamentos_autor_id_fkey(inicial)"
     novas = rest("GET", "/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.false&excluir=eq.false"
                         f"&order=criado_em.asc&limit={LIMITE}" + sel) or []
     apagadas = rest("GET", f"/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.true&excluir=eq.true&limit={LIMITE}" + sel) or []
@@ -315,7 +321,7 @@ def escrever_anotacoes(rest=None, gc=None):
                     continue
                 corpo = (gc.get_task(lid, tid).get("body") or {}).get("content") or ""
                 if grupo == "novas":
-                    gc.update_task_body(lid, tid, prepend_corpo(corpo, bloco(a, a["texto"])))
+                    gc.update_task_body(lid, tid, prepend_corpo(corpo, bloco(a, com_datas(a["texto"], a.get("andamento_tarefas")))))
                     muda = {"todo_sync": True, "todo_texto_antes": None}
                 elif grupo == "apagadas":
                     velho = bloco(a, a.get("todo_texto_antes") or a["texto"])

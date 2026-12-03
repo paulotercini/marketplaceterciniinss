@@ -285,7 +285,7 @@ async function salvarAnotacaoNoCaso(lembId, i, casoId){
   try{
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", publico:false,
-        criado_em:(a.data||hoje())+"T12:00:00-03:00", texto})});
+        criado_em:(a.data||hoje())+"T12:00:00-03:00", texto, ao_todo:true})});   // F1000 · vai ao To Do
     anots[i]={...a, caso_id:casoId};
     det.anotacoes=anots;
     await api(`/rest/v1/lembretes?id=eq.${lembId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},

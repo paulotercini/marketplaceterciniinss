@@ -41,7 +41,7 @@ export const mascarar = (s: unknown) => String(s ?? "")
 // F895 · data (01/12/2026) não é número sigiloso: a máscara apagava a data do crédito
 const RX_DATAS = /^\d{2}\/\d{2}\/\d{4}( \d{2}\/\d{2}\/\d{4})*$/;
 export const primeiroNome = (s: unknown) => String(s ?? "").trim().split(/\s+/)[0] || "";
-// F983 · o sexo da ficha flexiona o tratamento ("atendê-la"), sem depender do palpite pelo nome
+// F1001 · o sexo da ficha flexiona o tratamento ("atendê-la"), sem depender do palpite pelo nome
 export const nomeComSexo = (c: { nome?: string; campos?: any } | undefined) => {
   const n = primeiroNome(c?.nome), sx = String(c?.campos?.civil?.sexo || "").toUpperCase();
   return !n ? "" : sx === "F" ? `${n} (mulher: flexione no feminino, como "atendê-la")` : sx === "M" ? `${n} (homem: flexione no masculino)` : n;
@@ -110,7 +110,7 @@ export function promptCorrigir(texto: string, nome: string, nota = false) {
 export const quemEscreve = (nome: string, cargo: string) =>
   `Quem vai enviar é ${nome || "um colaborador"}${cargo ? ` (${cargo})` : ""}: escreva na primeira pessoa do singular dessa pessoa ` +
   `("verifiquei", "fico à disposição"), sem "nós", sem citar o nome dela em terceira pessoa e sem assinatura.`;
-// F983 · data de pagamento só pelo documento (carta de concessão, HISCRE) e andamento sem o nome do ato (Paulo, 01.12.2026)
+// F1001 · data de pagamento só pelo documento (carta de concessão, HISCRE) e andamento sem o nome do ato (Paulo, 01.12.2026)
 export const PAGAMENTO_E_ATO = `Data de pagamento: informe somente a que a equipe indicou ou a que constar da carta de concessão ou do histórico de créditos (HISCRE) nos dados, ` +
   `nunca a regra geral do calendário do INSS (segundo dia útil, final do benefício); sem esses documentos, diga que vai conferir a data e retorna. ` +
   `Andamento: nunca copie o nome do ato do portal ("Certidão de...", "Intimação", "Juntada de...", "Conclusos"); expediente interno ` +

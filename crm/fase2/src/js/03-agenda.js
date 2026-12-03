@@ -1104,18 +1104,28 @@ function dbNumeros(k){
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  const nota = notas.find(a=>!a.responde_a), resp = nota && notas.find(a=>a.responde_a===nota.id);
-  const au = nota && D.colPorId.get(nota.autor_id), aberto = !!_dbAnt.get(k.id);
-  const corpo = nota
-    ? `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
+  // F986 · até as 3 últimas anotações (pedido do Paulo de 01.12.2026), menos quando são longas: para em ~900 letras
+  const topo = notas.filter(a=>!a.responde_a), vis = [];
+  for(let i=0, soma=0; i<topo.length && vis.length<3; i++){
+    const n = String(topo[i].texto||"").length;
+    if(vis.length && soma + n > 900) break;
+    vis.push(topo[i]); soma += n;
+  }
+  const nota = vis[0], aberto = !!_dbAnt.get(k.id);
+  const umaNota = (x, i) => {
+    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id && !/^↳ /.test(a.texto||""));   // F990 · a providência já está no texto da anotação
+    return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
-        <p class="db-txt">${dbDataHora(nota.criado_em)}${esc(String(nota.texto||"").slice(0,1000))}</p>
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`
+        <p class="db-txt">${dbDataHora(x.criado_em)}${esc(String(x.texto||"").slice(0, i ? 600 : 1000))}</p>
+        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`;
+  };
+  const corpo = nota
+    ? vis.map(umaNota).join("")
     : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
   // Prorrogar só com data a mover, o retorno ou a volta à fila (F473, pedido do Paulo de 09.11.2026); sem ela, só o Anotar
   const prorroga = !!k.prazo && reagendavel(itemDoCaso(k));
   // F546 · "Ver anotações anteriores" no canto direito da linha do Anotar (pedido do Paulo de 12.11.2026)
-  const ant = dbAnteriores(k, Math.max(0, notas.filter(a=>!a.responde_a).length-1), "anotações", aberto, `dbVerAnt('${k.id}')`);
+  const ant = dbAnteriores(k, Math.max(0, topo.length-vis.length), "anotações", aberto, `dbVerAnt('${k.id}')`);
   const acoes = podeGravarCaso() ? `<div class="ae-acoes db-acoes">
       <button type="button" class="btn-mini pri" data-ae="anotar">Anotar</button>
       ${nota ? `<button type="button" class="btn-mini" data-ae="responder" data-and="${nota.id}" title="Responder a esta anotação ou seguir a tarefa dela">Responder</button>` : ""}
@@ -1178,8 +1188,9 @@ function dbAndamento(k, ands, fase, par, grp){
       ant:()=>dbListaDias(evs.slice(3).map(lin), 0, true).html, bts:f=>dbBotoes(k, "crps", soDig(x.nup||""), "", f)};
   } else if(fase==="judicial"){
     let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); if(grp) pj = pj.filter(grp.f); const a = pj[0]; if(!a) return "";
-    const num = numDoAndPje(a), dig = num ? soDig(num) : "";
-    if(dig) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
+    // F995 · no cartão de subprocesso o grupo já separa os movimentos; o número é o próprio do incidente, quando citado
+    const sub = !!(grp && grp.auto), num = sub && grp.num ? grp.num : sub ? numFimDoAndPje(a) : numDoAndPje(a), dig = num ? soDig(num) : "";
+    if(dig && !sub) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
     const sis = sisCurtoDoMov(a), href = linkPjeDoAndamento(a, k) || linkPjeDoCaso(k);
     // F523 · proposta A (escolha do Paulo de 11.11.2026): a situação, a fila do TRF3 e só os dois movimentos relevantes.
     // F529 · tudo do grau do último movimento: o processo na Turma Recursal não mostra o órgão nem os movimentos do 1º grau
@@ -1191,7 +1202,7 @@ function dbAndamento(k, ands, fase, par, grp){
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
       href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
       // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
-      bts:f=>dbBotoes(k, "cnj", dig, sis, (href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
+      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`

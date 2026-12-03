@@ -91,6 +91,7 @@ export type Contexto = {
   sessao?: { id: string; em: string; ate: string; v?: string } | null;
   cliente: { nome: string; mesmo_telefone: boolean; casos: Caso[] } | null;
   andamentos?: { em: string; beneficio: string; texto: string }[];
+  processos?: string[];   // F-NUMPROC · números dos processos abertos, só para o telefone principal da ficha
   anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
@@ -184,7 +185,7 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   // leitura das 200 conversas reais e decisão do Paulo de 08.11.2026
   `- Valor do atendimento, quando a pessoa perguntar: o atendimento custa R$ 100,00, com qualquer advogado, e não é cobrado de quem avalia o escritório no Google. ` +
   `Não fale de honorários do processo (porcentagem ou valor): o advogado explica no atendimento.\n` +
-  // F983 · pedido de desmarcar se cumpre na hora; a nova data vem depois (Paulo, 01.12.2026)
+  // F1001 · pedido de desmarcar se cumpre na hora; a nova data vem depois (Paulo, 01.12.2026)
   `- Cancelar: quando a pessoa pede para desmarcar ou cancelar, o Agendador cancela o atendimento neste turno (cancelar_atendimento), o que o retira da agenda; ` +
   `só depois a resposta diz que foi cancelado e pergunta, em uma frase, se deseja agendar outra data. Se ela não quiser, encerre com cordialidade, dizendo que o escritório fica à disposição. ` +
   `Ao confirmar o agendamento, pergunte se alguém virá junto; quem vier para ser atendido também precisa de horário próprio.\n` +
@@ -225,7 +226,7 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `\n- Despedida: depois que você já encerrou (agradeceu, desejou bom dia, disse "aguardamos"), nova despedida da pessoa ("pra você também", "até amanhã", "combinado", "ok, obrigada") é acao "nada".\n` +
   `- Remetente automático (empresa, loja, banco, imobiliária, propaganda, notificação ou resposta automática de outro robô): acao "nada", sem resposta.\n` +
   `- Andamento: nunca copie o nome do ato do portal ("Certidão de...", "Juntada de...", "Conclusos"); diga em palavras simples o que aconteceu e o que se aguarda. ` +
-  // F983 · leitura dos vídeos de 01.12.2026, aprovada pelo Paulo em 01.12.2026
+  // F1001 · leitura dos vídeos de 01.12.2026, aprovada pelo Paulo em 01.12.2026
   `Expediente interno (certidão de não leitura, intimação ao escritório, juntada de petição, remessa) fica fora da resposta.\n` +
   `- Data de pagamento: nunca pela regra geral do calendário do INSS (segundo dia útil, final do benefício); somente a da carta de concessão ou do histórico de créditos ` +
   `que esteja nos andamentos ou nas mensagens do escritório. Sem ela, diga que o advogado vai conferir a data.\n` +
@@ -554,7 +555,10 @@ export function contexto(x: Contexto) {
   const ficha = !x.cliente ? "O número não está ligado a nenhuma ficha de cliente do escritório."
     : `O número é de ${x.cliente.nome}, cliente do escritório.` + (x.cliente.mesmo_telefone
       ? ` Casos abertos: ${x.cliente.casos.map((k) => `${k.beneficio || "caso"} (fase ${k.fase}${k.etapa ? `, etapa: ${k.etapa}` : ""})`).join("; ") || "nenhum"}.`
-      : " O número não é o telefone principal da ficha: não fale da situação de processo nenhum; os atendimentos agendados o Agendador consulta normalmente.")
+      + (x.processos?.length ? (x.relacao
+          ? " Quem escreve não é o(a) cliente: não informe número de processo; se pedir, use acao \"equipe\"."
+          : ` Números dos processos: ${x.processos.join("; ")}. Se a pessoa pedir o número do processo, informe-o com acao "responder" (regra do Paulo de 02.12.2026: o número só vai ao próprio cliente).  Junto, ensine a consultar no site indicado entre parênteses, digitando o número; no INSS e no CRPS o acesso é pela conta gov.br da própria pessoa. Nunca informe nem peça senha.`) : "")
+      : " O número não é o telefone principal da ficha: não fale da situação de processo nenhum nem informe número de processo; os atendimentos agendados o Agendador consulta normalmente.")
       + (!x.relacao && x.contato && primeiro(x.contato) && primeiro(x.contato) !== primeiro(x.cliente.nome)
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
       + (x.relacao && x.contato ? ` Quem escreve é ${nomeDeTratamento(x.contato) || "um familiar"} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "");
@@ -713,7 +717,7 @@ export function andamentosPublicos(a: { casos?: AndCaso[] } | null, agora = new 
   // F838 · os prazos ainda abertos no PJe vêm à frente: o "Decorrido prazo" dos andamentos é de prazo encerrado
   const exps = (a?.casos || []).flatMap((k) => (k.expedientes || []).map((e) => ({ em: agora.toISOString(),
     beneficio: k.beneficio || "caso", texto: `prazo ainda aberto no processo judicial: ${linhaExpediente(e)}` })));
-  // F983 · a certidão de não leitura é expediente interno do processo eletrônico e não interessa ao cliente
+  // F1001 · a certidão de não leitura é expediente interno do processo eletrônico e não interessa ao cliente
   return exps.concat((a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => !ORIGEM_AND[x.origem] && !/certid[aã]o de n[aã]o leitura/i.test(String(x.texto || "")))
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 12));
@@ -909,6 +913,35 @@ async function atendenteDe(conversa?: string | null): Promise<(Atendente & { off
 export function marcadoDe(conf: Record<string, any> | null | undefined, hoje: string): string | null {
   if (!conf?.data || !conf.rotulo || conf.data < hoje || ["cancelado", "remarcando"].includes(conf.estado)) return null;
   return `${conf.rotulo}${conf.estado === "confirmado" ? " (confirmado)" : ""}`;
+}
+// F-NUMPROC · números de processo dos casos abertos, cada um com o site de consulta pública (sistema e grau pelo pje_link)
+const CONSULTA: [RegExp, string][] = [
+  [/pje2g\.trf3/, "PJe 2º grau, https://pje2g.trf3.jus.br/pje/ConsultaPublica/listView.seam"],
+  [/pje1g\.trf3/, "PJe 1º grau, https://pje1g.trf3.jus.br/pje/ConsultaPublica/listView.seam"],
+  [/esaj\.tjsp\.jus\.br\/cposg/, "e-SAJ 2º grau, https://esaj.tjsp.jus.br/cposg/open.do"],
+  [/esaj\.tjsp/, "e-SAJ 1º grau, https://esaj.tjsp.jus.br/cpopg/open.do"],
+  [/eproc2g/, "eproc 2º grau, https://eproc2g.tjsp.jus.br/eproc/externo_controlador.php?acao=processo_consulta_publica"],
+  [/eproc1g/, "eproc 1º grau, https://eproc1g.tjsp.jus.br/eproc/externo_controlador.php?acao=processo_consulta_publica"],
+  [/\.4\.03\./, "PJe 1º grau, https://pje1g.trf3.jus.br/pje/ConsultaPublica/listView.seam"],
+  [/\.8\.26\./, "e-SAJ 1º grau, https://esaj.tjsp.jus.br/cpopg/open.do"],
+];
+type CasoNum = { fase?: string | null; pje_link?: string | null; processo?: string | null; processos?: { numero?: string; nosso?: boolean }[] | null; crps_nup?: string | null };
+export function numerosDosCasos(cs: CasoNum[]) {
+  const out = cs.flatMap((k) => {
+    const ns = [k.processo, ...(k.processos || []).filter((p) => p.nosso !== false).map((p) => p.numero)].map((v) => String(v || "").trim()).filter(Boolean);
+    const site = (n: string) => CONSULTA.find(([r]) => r.test(k.pje_link || "") || r.test(n))?.[1] || "consulta do tribunal";
+    return [...ns.map((n) => `${n} (${site(n)})`),
+      ...(k.crps_nup ? [`${k.crps_nup} (recurso administrativo no CRPS, https://consultaprocessos.inss.gov.br/, acesso pela conta gov.br)`] : []),
+      ...(!ns.length && !k.crps_nup && k.fase === "inss" ? ["pedido no INSS (Meu INSS, https://meu.inss.gov.br, em Consultar Pedidos, acesso pela conta gov.br)"] : [])];
+  });
+  return [...new Set(out)];
+}
+async function processosDaConversa(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=cliente_id`, { headers: h })).json();
+  const cli = c?.[0]?.cliente_id; if (!cli) return [];
+  const cs = await (await fetch(`${URL_SB}/rest/v1/casos?cliente_id=eq.${cli}&encerrado_em=is.null&select=fase,pje_link,processo,processos,crps_nup`, { headers: h })).json();
+  return numerosDosCasos(Array.isArray(cs) ? cs : []);
 }
 async function marcadoDaConversa(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
@@ -1865,6 +1898,7 @@ if (typeof Deno !== "undefined") {
       if (x.cliente?.mesmo_telefone) {
         const ap = await rpc("zap_andamento_pegar", { p_msg: msg }).catch(() => null);
         x.andamentos = andamentosPublicos(ap); x.anotacoes = anotacoesEquipe(ap);
+        if (x.conversa_id) x.processos = await processosDaConversa(x.conversa_id).catch(() => []);
       }
       // F521 · a agenda pedida neste Offline a IA responde pelo escritório; F561 · fora dela, o Offline vira sugestão (zap_plantao_aplicar)
       if (x.atendente?.offline && x.atendente.iaAgenda) x.atendente = null;

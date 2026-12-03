@@ -1,4 +1,4 @@
-// F983 · propostas 13 e 17 da análise dos vídeos de 01.12.2026: o Indicar à IA mantém a caixa aberta até a resposta,
+// F1001 · propostas 13 e 17 da análise dos vídeos de 01.12.2026: o Indicar à IA mantém a caixa aberta até a resposta,
 // guarda o texto se falhar, confirma o envio e reabre a conversa encerrada; a faixa "outra pessoa fala por ele"
 // tolera a grafia próxima do mesmo nome
 const { chromium } = require("playwright");
@@ -26,7 +26,7 @@ const escritas = [];
     const u = rota.request().url(), m = rota.request().method();
     if (/\/auth\/v1\//.test(u)) return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SESSAO) });
     const t = (u.match(/\/rest\/v1\/([a-z_]+)/) || [])[1];
-    if (m !== "GET") { escritas.push(m + " " + t); return rota.fulfill({ status: 200, contentType: "application/json", body: m === "POST" ? JSON.stringify([{ id: "and-f983", texto: "x" }]) : "[]" }); }
+    if (m !== "GET") { escritas.push(m + " " + t); return rota.fulfill({ status: 200, contentType: "application/json", body: m === "POST" ? JSON.stringify([{ id: "and-f1001", texto: "x" }]) : "[]" }); }
     let corpo = FIX[t] || [];
     const f = u.match(/cliente_id=eq\.([0-9a-f-]+)/);
     if (f) corpo = corpo.filter(x => x.cliente_id === f[1]);

@@ -1059,7 +1059,7 @@ async function salvarProrrog(casoId, pedida){
 let tfQuem = null, tfData;
 // F116 · a natureza da data escolhida no compositor. Compromisso é trabalho
 // marcado; lembrete é aviso. O prazo fatal não passa por aqui, ele tem o ⏰.
-let tfNatureza = "compromisso", tfTocado = false;
+let tfNatureza = "compromisso", tfTocado = false, tfAtrMudou = false;
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,
@@ -1133,8 +1133,12 @@ function fraseRegistro(){
   const lista = xs => xs.length>1 ? xs.slice(0,-1).join(", ")+" e "+xs[xs.length-1] : xs[0]||"";
   const dia = tfData ? fmtBarra(tfData).slice(0,5) : "";
   const p = [respondeA ? "responde ao comentário marcado" : m ? `anota como ${m[1].toLowerCase()}` : "anota no Escritório"];
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");   // F990 · Atribuir a e Retorno sempre à vista
+  if(painel && tfAtrMudou && tfQuem && tfQuem.length) p.push(`atribui o caso a ${nomes(tfQuem)[0]}`);
   if(tfNatureza==="compromisso")
     p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta quando)"}` : "cria tarefa (falta quem faz)");
+  const pv = provsLer();
+  if(pv.length) p.push(`cria ${pv.length} providência${pv.length>1?"s":""}${pv.some(x=>!x.txt||!x.d) ? " (falta o texto ou a data)" : ` (${pv.map(x=>fmtBarra(x.d).slice(0,5)).join(", ")})`}`);
   if(tfNatureza==="lembrete")
     p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta quando)"}`);
   const ck = document.getElementById("and-prazo-ck"), pd = (document.getElementById("and-prazo-data")||{}).value;
@@ -1149,7 +1153,7 @@ function fraseRegistro(){
 }
 function pintarFrase(){
   const el = document.getElementById("esc-frase");
-  if(el) el.innerHTML = `Ao registrar: <b>${esc(fraseRegistro())}</b>`;
+  if(el) el.innerHTML = `${document.querySelector("#esc-pnl-tf .tf-eq") ? "Ao anotar" : "Ao registrar"}: <b>${esc(fraseRegistro())}</b>`;
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)
 function proxDiaUtil(iso){

@@ -2511,6 +2511,9 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .app:not(.celular) .zt-menu .zt-cel.zt-lupa{display:none}
   .app:not(.celular) .zt-acoes>.zt-btn.zt-desler{display:inline-flex}
   .app:not(.celular) .zt-menu .zt-cel.zt-desler{display:none}
+  #faixa-zap-geral{position:sticky;top:0;z-index:calc(var(--z-painel) + 30);background:var(--p-vermelho-20);color:var(--p-branco);
+    padding:10px 16px;font-size:15px;text-decoration:underline;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #faixa-zap-geral button{background:var(--p-branco);color:var(--p-vermelho-20);border:0;border-radius:6px;padding:4px 12px;font-weight:700;cursor:pointer}
   .zl-faixa{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:4px 12px;border:0;
     border-radius:8px;background:var(--prox-f,var(--p-laranja-2));color:var(--prox,var(--p-laranja-43));font:inherit;font-size:12px;font-weight:500;cursor:pointer;text-align:left}
   .zl-faixa i{flex:none;background:var(--prox,var(--p-laranja-43))}
@@ -3918,6 +3921,7 @@ html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
 html[data-tema="v10"] span.db-logo{cursor:default}
 html[data-tema="v10"] .db-desp .db-corpo{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+html[data-tema="v10"] .db-desp .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db-quem{width:22px;height:22px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--p-branco);font-size:12px;font-weight:700;margin-top:2px}
 html[data-tema="v10"] .db-autor{font-size:12px;color:var(--db-cinza);margin-bottom:2px}
 html[data-tema="v10"] .db-txt{font-size:15px;line-height:1.5;white-space:pre-line;margin:0}
@@ -7506,24 +7510,39 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .busca input:focus-visible,.nova input:focus-visible,#paleta input:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
 @media (pointer:coarse){html[data-tema="v10"] .seg-colab button,.mcal-g button,#pcli .mcal-g button,.lo-seg button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.det-imp.det-grav.gravando,.escrever .esc-grav.gravando{animation:none}}
-/* F881 · quadro Tarefas do caso */
-.tq{border:1px solid var(--borda);border-radius:10px;background:var(--p-branco);padding:10px 12px;margin:8px 0}
-.tq-cab{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.tq-cab h3{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza);margin:0}
-.tq-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--borda)}
-.tq-n2{padding-left:24px}.tq-n3{padding-left:48px}
-.tq-feita .tq-tit{text-decoration:line-through;color:var(--cinza)}
-.tq-tit{flex:1;min-width:0}
-.tq-cnt,.tq-todo{font-size:12px;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 4px}
-.tq-dt{position:relative;font-size:12px;color:var(--cinza);white-space:nowrap;cursor:pointer}
-.tq-dt input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.tq-av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--cor-eq);color:var(--p-branco);font-size:12px;font-weight:500}
-.tq-mais{border:0;background:none;color:var(--azul);font-weight:500;cursor:pointer;padding:0 4px}
-.tq-nova,.tq-nova-sub{display:flex;align-items:center;gap:8px;padding:6px 0}
-.tq-nova-sub{padding-left:24px}
-.tq-in{flex:1;border:0;border-bottom:1px dashed var(--borda);background:none;font:inherit;padding:4px 0;color:var(--texto)}
-.tq-previa{font-size:12px;color:var(--azul)}
-.tq-vazio{color:var(--cinza);margin:0}
+/* F985 · cartão Prazos e tarefas (artefato aprovado em 01.12.2026) */
+.tq{border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);overflow:hidden;margin:8px 0}
+.tq-cab{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--p-vermelho-21);color:var(--p-branco);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.tq-n{margin-left:auto;background:color-mix(in srgb,var(--p-branco) 22%,transparent);border-radius:4px;padding:0 6px;font-variant-numeric:tabular-nums}
+.tq-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--borda)}
+.tq-cab+.tq-it{border-top:0}
+.tq-selo{font-size:12px;font-weight:500;border-radius:4px;padding:2px 6px;text-align:center;white-space:nowrap;border:1px solid var(--borda);color:var(--cinza)}
+.tq-selo.fatal{background:var(--p-vermelho-21);border-color:var(--p-vermelho-21);color:var(--p-branco)}
+.tq-txt{min-width:0}
+.tq-data{font-weight:500;font-variant-numeric:tabular-nums}
+.tq-conta{font-weight:500;color:var(--cinza);margin-left:6px}
+.tq-conta.urg{color:var(--p-vermelho-21)}.tq-conta.venc{color:var(--p-vermelho-21);font-weight:500}
+.tq-desc{color:var(--cinza);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tq-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--cor-eq);color:var(--p-branco);font-size:12px;font-weight:500}
+.tq-orig{grid-column:1/-1;background:var(--fundo);border:1px solid var(--borda);border-radius:6px;padding:10px 12px;font-size:13px}
+.tq-meta{display:flex;gap:8px;align-items:center;color:var(--cinza);font-size:12px;margin-bottom:4px}
+.tq-orig-txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.tq-orig mark{background:var(--p-ambar-6);color:inherit;border-radius:2px;padding:0 2px}
+.tq-link{border:0;background:none;padding:0;margin-top:6px;color:var(--sist);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer}
+.tq-rod{padding:8px 12px;border-top:1px solid var(--borda)}.tq-rod .tq-link{margin-top:0}
+.tq-feita{opacity:.55}.tq-feita :is(.tq-desc,.tq-data){text-decoration:line-through}
+.tq-foco{background:var(--p-ambar-5)!important;transition:background .6s}
+@media (prefers-reduced-motion:reduce){.tq-foco{transition:none}}
+/* F990 · Escrever com Atribuir a e Retorno à vista, as providências e o ⋯ de repetir e revisar */
+html[data-tema="v10"] .esc-v12 .esc-rep{grid-column:1/-1}
+html[data-tema="v10"] .esc-v12 .esc-rep>summary{display:inline-flex;align-items:center;list-style:none;cursor:pointer}
+html[data-tema="v10"] .esc-v12 .esc-rep>summary::-webkit-details-marker{display:none}
+html[data-tema="v10"] .esc-v12 .esc-rep[open]>.esc-pes{margin-top:8px}
+html[data-tema="v10"] .esc-v12 .esc-provs{display:flex;flex-direction:column;gap:6px}
+html[data-tema="v10"] .esc-v12 .esc-provs:empty{display:none}
+html[data-tema="v10"] .esc-v12 .esc-prov{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;border:1px solid var(--borda);border-radius:6px;background:var(--branco);color:var(--texto);font:inherit;font-size:13px}
+@media (max-width:480px){.tq-it{grid-template-columns:minmax(0,1fr) auto auto auto}.tq-selo{grid-column:1/-1;justify-self:start}}
 /* destaque do atendimento agendado no canto direito da barra Responder/Nota interna/Indicar à IA */
 .ze-modos-linha{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .ze-agend-dest{margin-left:auto;margin-bottom:6px;padding:2px 10px;border-radius:8px;background:var(--p-azul-3);color:var(--p-azul-43);font-size:12px;font-weight:500}
@@ -7537,6 +7556,8 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .app.celular .aq-ev-h .aq-selo{font-size:0;width:8px;height:8px;padding:0;flex:none;border-radius:2px;background:var(--p-laranja-43)}
 .app.celular .aq-ev-h .aq-selo.ok{background:var(--p-verde-32)}
 .app.celular .aq-ev-por{display:none}
+/* F984 · Meu Dia: prazos fatais a confirmar */
+.pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
 </style>
 </head>
 <body>
@@ -7549,7 +7570,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.76</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.89</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8342,15 +8363,18 @@ async function iniciar(){
       // sem rede o recarregarZap trocaria a lista pela mensagem de "banco sem tabelas"
       if(visao==="whatsapp" && navigator.onLine && typeof recarregarZap==="function") recarregarZap(true).catch(()=>{}); });
     vigiarLembretes(); setInterval(vigiarLembretes, 30000);
+    ligarTempoReal();   // F993
     setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500);
     if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
+  if(!window._faixaZap){ window._faixaZap = setInterval(()=>faixaZapGeral().catch(()=>{}), 60000); faixaZapGeral().catch(()=>{}); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
     ponto(); setInterval(ponto, 60000); }
@@ -8907,7 +8931,7 @@ const CARGA_1 = {
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")
@@ -10166,6 +10190,9 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
+    // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
+    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
+        + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", D.mencoes.length],
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
@@ -10174,8 +10201,6 @@ function montarSidebar(){
     ["agendaq","📅 Agenda", contadorAgenda()],
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length
-        + tudoSinalizado().length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
@@ -10264,7 +10289,7 @@ function montarSidebar(){
     ["recebimentos","💰 Recebimentos", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
     ["dashboard","📊 Dashboard", null],
     ["patinss","📥 Importar do INSS", null],
-    ...(souAdmin() ? [["config","⚙️ Configurações", null]] : []),
+    ...(souAdmin() ? [["portais","🔑 Portais", null], ["config","⚙️ Configurações", null]] : []),
   ].map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`).join("");
   }
   // F144 · a barra do visual novo, como no mock do Paulo (27.09.2026): HOJE
@@ -10279,6 +10304,7 @@ function montarSidebar(){
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
       item("meudia","☀️ Meu Dia",nMd, nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
+      + item("importante",dd.importante[1],dd.importante[2])
       + item("mencoes","📥 Menções",D.mencoes.length)
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
@@ -10300,7 +10326,7 @@ function montarSidebar(){
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
       + item("direito","⚖️ Análise de Direito",nDir)
       ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
-    const mais = ["importante","particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
+    const mais = ["particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">🔒 só você</span>`:""); }).join("")
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;
@@ -12710,18 +12736,28 @@ function dbNumeros(k){
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  const nota = notas.find(a=>!a.responde_a), resp = nota && notas.find(a=>a.responde_a===nota.id);
-  const au = nota && D.colPorId.get(nota.autor_id), aberto = !!_dbAnt.get(k.id);
-  const corpo = nota
-    ? `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
+  // F986 · até as 3 últimas anotações (pedido do Paulo de 01.12.2026), menos quando são longas: para em ~900 letras
+  const topo = notas.filter(a=>!a.responde_a), vis = [];
+  for(let i=0, soma=0; i<topo.length && vis.length<3; i++){
+    const n = String(topo[i].texto||"").length;
+    if(vis.length && soma + n > 900) break;
+    vis.push(topo[i]); soma += n;
+  }
+  const nota = vis[0], aberto = !!_dbAnt.get(k.id);
+  const umaNota = (x, i) => {
+    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id && !/^↳ /.test(a.texto||""));   // F990 · a providência já está no texto da anotação
+    return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
-        <p class="db-txt">${dbDataHora(nota.criado_em)}${esc(String(nota.texto||"").slice(0,1000))}</p>
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`
+        <p class="db-txt">${dbDataHora(x.criado_em)}${esc(String(x.texto||"").slice(0, i ? 600 : 1000))}</p>
+        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`;
+  };
+  const corpo = nota
+    ? vis.map(umaNota).join("")
     : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
   // Prorrogar só com data a mover, o retorno ou a volta à fila (F473, pedido do Paulo de 09.11.2026); sem ela, só o Anotar
   const prorroga = !!k.prazo && reagendavel(itemDoCaso(k));
   // F546 · "Ver anotações anteriores" no canto direito da linha do Anotar (pedido do Paulo de 12.11.2026)
-  const ant = dbAnteriores(k, Math.max(0, notas.filter(a=>!a.responde_a).length-1), "anotações", aberto, `dbVerAnt('${k.id}')`);
+  const ant = dbAnteriores(k, Math.max(0, topo.length-vis.length), "anotações", aberto, `dbVerAnt('${k.id}')`);
   const acoes = podeGravarCaso() ? `<div class="ae-acoes db-acoes">
       <button type="button" class="btn-mini pri" data-ae="anotar">Anotar</button>
       ${nota ? `<button type="button" class="btn-mini" data-ae="responder" data-and="${nota.id}" title="Responder a esta anotação ou seguir a tarefa dela">Responder</button>` : ""}
@@ -12784,8 +12820,9 @@ function dbAndamento(k, ands, fase, par, grp){
       ant:()=>dbListaDias(evs.slice(3).map(lin), 0, true).html, bts:f=>dbBotoes(k, "crps", soDig(x.nup||""), "", f)};
   } else if(fase==="judicial"){
     let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); if(grp) pj = pj.filter(grp.f); const a = pj[0]; if(!a) return "";
-    const num = numDoAndPje(a), dig = num ? soDig(num) : "";
-    if(dig) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
+    // F995 · no cartão de subprocesso o grupo já separa os movimentos; o número é o próprio do incidente, quando citado
+    const sub = !!(grp && grp.auto), num = sub && grp.num ? grp.num : sub ? numFimDoAndPje(a) : numDoAndPje(a), dig = num ? soDig(num) : "";
+    if(dig && !sub) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
     const sis = sisCurtoDoMov(a), href = linkPjeDoAndamento(a, k) || linkPjeDoCaso(k);
     // F523 · proposta A (escolha do Paulo de 11.11.2026): a situação, a fila do TRF3 e só os dois movimentos relevantes.
     // F529 · tudo do grau do último movimento: o processo na Turma Recursal não mostra o órgão nem os movimentos do 1º grau
@@ -12797,7 +12834,7 @@ function dbAndamento(k, ands, fase, par, grp){
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
       href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
       // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
-      bts:f=>dbBotoes(k, "cnj", dig, sis, (href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
+      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
@@ -13095,14 +13132,26 @@ function dashboardDoCaso(k, ands){
 // os embargos e o cumprimento do e-SAJ usam o MESMO número do principal, então o cartão separa pela classe que
 // fecha o texto do movimento; no CRPS, um cartão por NUP; no INSS, um por protocolo. Desfazer junta ao principal.
 // F975 · inclui as siglas do PJe (CumSenFaz, CumSen, AI) e os incidentes de pagamento (RPV, precatório)
-const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat/i;
+const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat|embargos de declara/i; // F999 · embargos de declaração ficam no cartão principal (decisão do Paulo, 02.12.2026)
+// o número que FECHA o texto (o do processo da classe); numDoAndPje pega o primeiro, que pode ser o do incidente citado no corpo
+function numFimDoAndPje(a){ return soDig((String((a&&a.texto)||"").match(/(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\s*$/)||[])[1]||"") || soDig(numDoAndPje(a)||""); }
 function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
 function gruposDoCaso(k, ands, fase){
   const desf = new Set(((k.ronda||{}).subs_desfeitos)||[]);
   if(fase==="judicial"){
-    const ch = a=>{ const c = classeDoAndPje(a), x = `${soDig(numDoAndPje(a)||"")}|${c}`; return RX_SUBPROC.test(c) && !RX_NAO_SUB.test(c) && !desf.has(x) ? x : ""; };
-    const subs = [...new Set(andamentosPje(ands).map(ch).filter(Boolean))];
-    return subs.length ? [{chave:"", f:a=>!ch(a)}, ...subs.map(s=>({chave:s, rot:s.split("|")[1], auto:true, f:a=>ch(a)===s}))] : [null];
+    const ch0 = a=>{ const c = classeDoAndPje(a), x = `${numFimDoAndPje(a)}|${c}`; return RX_SUBPROC.test(c) && !RX_NAO_SUB.test(c) && !desf.has(x) ? x : ""; };
+    const subs = [...new Set(andamentosPje(ands).map(ch0).filter(Boolean))];
+    // F994 · o 1º grau do principal anuncia o cumprimento ("Execução/Cumprimento de Sentença Iniciada") com a classe do
+    // principal; esse movimento é do cumprimento, e não pode puxar o cartão principal do 2º grau para o 1º (caso relatado pelo Paulo, 02.12.2026)
+    const ch = a=>{ const x = ch0(a); if(x) return x; if(!/cumprimento|execu[cç][aã]o/i.test(String(a.texto||"").split(" — ")[0])) return "";
+      const n = numFimDoAndPje(a); return subs.find(s=>s.startsWith(`${n}|`) && /cumprimento|execu/i.test(s)) || ""; };
+    // F995 · o e-SAJ dá ao incidente o número do principal, mas cita o próprio ("0001299-67.2026... - Cumprimento Provisório")
+    // num movimento do principal; esse número vai ao título e aos botões Ler, Baixar e Detalhes do cartão
+    const txts = andamentosPje(ands).map(a=>String(a.texto||""));
+    const numProprio = c=>{ const rx = new RegExp(`(\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4})\\s*-\\s*${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+      for(const t of txts){ const m = t.match(rx); if(m) return m[1]; } return ""; };
+    return subs.length ? [{chave:"", f:a=>!ch(a)}, ...subs.map(s=>{ const c = s.split("|")[1], n = numProprio(c) || "";
+      return {chave:s, rot: n ? `${c} ${n}` : c, num: n, auto:true, f:a=>ch(a)===s}; })] : [null];
   }
   if(fase==="conselho"){
     const nups = [...new Map(crpsBlocos(k).filter(b=>soDig(b.nup||"")).map(b=>[soDig(b.nup), b.nup])).values()];
@@ -13115,25 +13164,68 @@ function gruposDoCaso(k, ands, fase){
   }
   return [null];
 }
-function dbAndGrupos(k, ands, fase, par){ return gruposDoCaso(k, ands, fase).map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
+// F995 · o número próprio do incidente entra em casos.processos (com o pai) para que a extensão colete as cópias dele;
+// até lá o cartão não oferece Ler nem Baixar, que mostrariam as cópias do principal. Desfazer retira o registro.
+const _subRegistrado = new Set();
+function registrarSubs(k, gs){
+  const tem = new Set((Array.isArray(k.processos) ? k.processos : []).map(p=>soDig((p&&p.numero)||p)).concat(soDig(k.processo||"")));
+  const novos = gs.filter(g=>g && g.auto && g.num && !tem.has(soDig(g.num)) && !_subRegistrado.has(`${k.id}|${soDig(g.num)}`));
+  if(!novos.length || typeof patchCaso!=="function") return;
+  novos.forEach(g=>_subRegistrado.add(`${k.id}|${soDig(g.num)}`));
+  const processos = [...(Array.isArray(k.processos) ? k.processos : []), ...novos.map(g=>({numero:g.num, classe:g.chave.split("|")[1], pai:k.processo||"", auto:true}))];
+  patchCaso(k.id, {processos}).then(()=>{ k.processos = processos; }).catch(()=>novos.forEach(g=>_subRegistrado.delete(`${k.id}|${soDig(g.num)}`)));
+}
+function dbAndGrupos(k, ands, fase, par){ const gs = gruposDoCaso(k, ands, fase); if(fase==="judicial") registrarSubs(k, gs);
+  return gs.map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
 async function dbSubDesfazer(id, chave){
   const k = (D.casos||[]).find(x=>x.id===id); if(!k) return;
   const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
-  await patchCaso(id, {ronda}); k.ronda = ronda; repintarFicha();
+  const cls = chave.split("|")[1], processos = (Array.isArray(k.processos) ? k.processos : []).filter(p=>!(p && p.auto && p.pai && p.classe===cls));
+  await patchCaso(id, {ronda, processos}); k.ronda = ronda; k.processos = processos; repintarFicha();
+}
+// F987 · no cumprimento do acórdão o INSS volta a agir (novo protocolo, NB, implantação): o caso no Conselho com
+// decisão do CRPS e movimento do Meu INSS depois dela mostra também o cartão do INSS (pedido do Paulo, 02.12.2026)
+function cumprimentoNoInss(k, ands){
+  if(faseEfetiva(k)!=="conselho") return false;
+  let dec = "";
+  for(const b of crpsBlocos(k)) for(const e of (b.eventos||[])){
+    const t = dsa(e.bruto||e.resumo||"");
+    // F988 · só o acórdão favorável (total ou parcial) ou o envio para cumprimento obrigam o INSS a cumprir; a negativa
+    // não, e o movimento do Meu INSS depois dela é de outro pedido (observação do Paulo, 02.12.2026)
+    if(/\bdar(-lhe)? provimento|deu provimento|provimento parcial|cumprimento de acordao|acordao cumprido|analise de acordao/.test(t) && !/negar|nego\b/.test(t)){ const d = isoCrps(e.data)||""; if(d && (!dec || d<dec)) dec = d; }
+  }
+  return !!dec && (ands||[]).some(a=>!a.excluir && a.origem==="pat" && String(dataDoDb(a)||"").slice(0,10) > dec);
+}
+// F987 · os cartões ligados ou desligados à mão na Gestão do caso prevalecem sobre a escolha automática
+const CARTOES_CASO = [["inss","INSS"],["conselho","CRPS"],["judicial","Judicial"]];
+function cartoesDoCaso(k, ands){
+  const fase = faseEfetiva(k), auto = {[fase]:true};
+  if(trilhaParalela(k) && fase!=="judicial") auto.judicial = "par";
+  if(cumprimentoNoInss(k, ands)) auto.inss = true;
+  const mao = trilhaDe(k).cartoes || {};
+  return {fase, auto, liga: f => f in mao ? mao[f] : !!auto[f]};
 }
 function dashboardPe(k, ands){
-  const fase = faseEfetiva(k);
-  let and = dbAndGrupos(k, ands, fase, false);
+  const {fase, auto, liga} = cartoesDoCaso(k, ands);
+  let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
+  if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
   if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
-  const par = trilhaParalela(k) && fase!=="judicial" ? dbAndGrupos(k, ands, "judicial", true) : "";
-  return and || par ? `<div class="db-dash db-pe">${and}${par}</div>` : "";
+  return and ? `<div class="db-dash db-pe">${and}</div>` : "";
+}
+async function alternarCartao(id, f){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const mao = {...(trilhaDe(k).cartoes||{})};
+  // automático → ligado → desligado → automático
+  if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
+  const trilha = {...trilhaDe(k), cartoes:mao};
+  await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands)}${composerCaso(k)}${quadroTarefas(k)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${composerCaso(k)}${quadroTarefas(k)}${dashboardDoCaso(k, ands)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
 // F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
 // e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.
@@ -13213,7 +13305,7 @@ function ligarCartoes(){
   document.querySelectorAll("[data-estrela-cli]").forEach(b=>b.onclick=async e=>{   // F464 · sem caso na linha
     e.stopPropagation();
     await estrelaFicha(b.dataset.estrelaCli);
-    b.classList.toggle("on", ativos().some(x=>x.cliente_id===b.dataset.estrelaCli && x.importante));
+    b.classList.toggle("on", estrelaCliAcesa(b.dataset.estrelaCli));
   });
   document.querySelectorAll("[data-fogo]").forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
@@ -13299,6 +13391,7 @@ function renderBase(){
   if(visao==="novidades") return renderNovidades();
   if(visao==="acervo") return renderAcervo();
   if(visao==="patinss") return renderImportarPat();
+  if(visao==="portais") return souAdmin() ? renderPortais() : renderMeuDia();   // F989
   if(visao==="config") return souAdmin() ? renderConfig() : renderMeuDia();
   if(visao==="auditoria") return souAdmin() ? renderAuditoria() : renderMeuDia();
   if(visao==="parcerias") return renderParcerias();
@@ -13313,7 +13406,7 @@ function renderBase(){
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante);
-    subt="As anotações marcadas ⭐/⚡, os processos importantes e, no topo, o que os portais trouxeram e ninguém leu ainda."; }
+    subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
@@ -13344,7 +13437,7 @@ function renderBase(){
       `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
       `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
     +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>` + chipsEsp;
++`</div>` + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -13374,8 +13467,16 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    if(visao==="importante" && matrizImp) meio.innerHTML = chipsCol + matrizImportante(filtroColab); else
-    meio.innerHTML = chipsCol + (visao==="importante" ? blocoSinalizados() + blocoNovidadesTopo() : "")
+    // F999 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma lista corrida, em ordem
+    // alfabética, com os clientes sem caso entre os demais; as anotações marcadas ficam abaixo; as Novidades e a matriz saíram
+    if(visao==="importante"){
+      const gs = [...grupoClientes(casosSel), ...clientesImportantesSemCaso().filter(c=>!filtroColab).map(c=>[c,[]])];
+      if(!ler("crm_ordem:importante")) gs.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const sin = blocoSinalizados();
+      meio.innerHTML = chipsCol + (gs.map(([c,ks])=>cartaoCliente(c,ks)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+        + sin;
+    } else
+    meio.innerHTML = chipsCol
       + (emAtend.length?`<h3 class="secao">🟡 Em atendimento — buscando documentos (${emAtend.length})</h3>`
           + emAtend.map(c=>cartaoCliente(c,[])).join(""):"")
       + ((visao==="fase:escritorio" && casosSel.length)
@@ -15313,7 +15414,7 @@ const semAnotar = () => soLeitura() || (!!eu && eu.papel==="colaborador" && meuN
 const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "fase:escritorio" : "meudia";
 // F660 · na leitura, o que o colaborador já tinha continua (WhatsApp, Agenda), sem Meu Dia, Importante e Planejado, e com as listas fixas
 const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o nível 2 (e o admin que o olha) também vê as listas fixas
-const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
+const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes","importante",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
 const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "mencoes", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
   : LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"];
 // F355 · o nível 1 (WhatsApp) conversa e marca horário, mas não grava no caso: andamento, documento e tarefa são do nível 2
@@ -16276,10 +16377,43 @@ function estrelaDaLinha(k, t, cli){
   if(k) return `<button class="acao-card ${k.importante?"on":""}" title="Importante" data-estrela="${k.id}">${svg}</button>`;
   if(t && !t.virtual) return `<button class="acao-card ${t.importante?"on":""}" title="Importante" data-estrela-t="${t.id}">${svg}</button>`;
   const ks = cli ? ativos().filter(x=>x.cliente_id===cli.id) : [];
-  if(ks.length) return `<button class="acao-card ${ks.some(x=>x.importante)?"on":""}" title="Importante: todos os casos deste cliente" data-estrela-cli="${cli.id}">${svg}</button>`;
+  if(cli) return `<button class="acao-card ${estrelaCliAcesa(cli.id)?"on":""}" title="Importante${ks.length?": todos os casos deste cliente":""}" data-estrela-cli="${cli.id}">${svg}</button>`;
   return `<button class="acao-card" title="Importante: nada a marcar nesta linha" aria-disabled="true" disabled>${svg}</button>`;
 }
 let limAg = {};
+// F984 · BAIXA DO PRAZO FATAL PELA DATA DO TO DO (Paulo, 01.12.2026). O "Concluir em" que passou do prazo fatal
+// conclui o prazo apenas com juntada de petição no PJe (aviso com Desfazer); sem ela, o prazo fica e a pergunta
+// "Cumprido?" aparece aqui. O gatilho caso_cumprimento_pelo_todo grava casos.ronda.cumprido.
+function secaoCumprido(){
+  const ks = ativos().filter(k=>(k.ronda||{}).cumprido);
+  if(!ks.length) return "";
+  return `<section class="pl-grupo" data-tom="venc"><h3 class="secao">Prazos fatais a confirmar <span class="pl-n">${ks.length}</span></h3>`
+    + ks.map(k=>{ const c = k.ronda.cumprido, cli = D.cliPorId.get(k.cliente_id) || {};
+      const nome = `<a href="#" onclick="event.preventDefault();abrirFicha('${k.cliente_id}')">${esc(cli.nome||"Cliente")}</a>`;
+      return c.por==="pje"
+        ? `<div class="pc-cumpr">${nome}: prazo fatal de ${fmtBarra(c.prazo)} dado por cumprido pela juntada no PJe (${esc(c.juntada||"")}).
+            <button class="btn-mini" onclick="cumprido('${k.id}','ok')">Ciente</button>
+            <button class="btn-mini" onclick="cumprido('${k.id}','desfazer')">Desfazer</button></div>`
+        : `<div class="pc-cumpr">${nome}: o To Do passou para ${fmtBarra(c.todo)}, depois do prazo fatal de ${fmtBarra(c.prazo)}. Cumprido?
+            <button class="btn-mini forte" onclick="cumprido('${k.id}','sim')">Sim</button>
+            <button class="btn-mini" onclick="cumprido('${k.id}','nao')">Não</button></div>`;
+    }).join("") + `</section>`;
+}
+async function cumprido(casoId, resp){
+  const k = D.casoPorId.get(casoId); if(!k || !(k.ronda||{}).cumprido) return;
+  const c = k.ronda.cumprido, ronda = {...k.ronda}; delete ronda.cumprido;
+  const campos = {ronda};
+  if(resp==="sim") campos.prazo = c.todo;
+  if(resp==="desfazer") campos.prazo = c.prazo;
+  try{ await patchCaso(casoId, campos); }catch(e){ return aviso("Não gravou: "+String(e.message||e).slice(0,90)); }
+  Object.assign(k, campos);
+  if(resp==="sim" || resp==="desfazer") api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto: resp==="sim"
+      ? `Prazo fatal de ${fmtBarra(c.prazo)} cumprido (confirmado no Meu Dia).`
+      : `Baixa automática do prazo fatal de ${fmtBarra(c.prazo)} desfeita: o prazo segue aberto.`})}).catch(()=>{});
+  aviso(resp==="nao" ? `Prazo fatal de ${fmtBarra(c.prazo)} mantido` : "Registrado");
+  render();
+}
 function renderAgendaV10(qual){
   const planej = qual==="planejado"; _agIt.clear();
   tituloLista(planej ? "Planejado" : "Meu Dia");
@@ -16372,7 +16506,7 @@ function renderAgendaV10(qual){
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
       + mencs.slice(0,8).map(linhaMencaoDia).join("")
       + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
-  + (meuDia ? secaoSugeridas() : "")
+  + (meuDia ? secaoCumprido() + secaoSugeridas() : "")
   + secoes.slice(2).map(secao).join("")
   + (adic.length ? `<section class="pl-grupo"><h3 class="secao">Adicionados ao dia <span class="pl-n">${adic.length}</span></h3>`
       + adic.map(([c,ks])=>cartaoCliente(c,ks)).join("") + `</section>` : "")
@@ -17727,7 +17861,7 @@ async function responderMencao(id, txt){
   const texto = de && de.id!==eu.id ? `@${de.nome.split(" ")[0]} ${txt}` : txt;
   let and;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:m.caso_id, autor_id:eu.id, texto, ...(m.andamento_id?{responde_a:m.andamento_id}:{})})}) || []; }
+      body:JSON.stringify({caso_id:m.caso_id, autor_id:eu.id, texto, ao_todo:true, ...(m.andamento_id?{responde_a:m.andamento_id}:{})})}) || []; }   // F1000 · vai ao To Do
   catch(e){ return aviso("A resposta não gravou — tente de novo"); }
   if(and && Array.isArray(D._andsFicha) && k && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   if(de && de.id!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -18855,6 +18989,20 @@ async function atualizarEstadoZap(){
   if(document.getElementById("zx-painel")) pintarConexaoZap();
 }
 const zapComProblema = () => estadoPonte().txt!=="WhatsApp conectado";
+// F998 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
+// alarme da ponte (fora do ar ou ligada sem receber, F996) estiver aceso
+async function faixaZapGeral(){
+  await atualizarEstadoZap();
+  const surda = String(cfgApp("zap_surda_em")||"").startsWith("avisado|");
+  const acesa = surda || !!cfgApp("zap_alarme_em");
+  let el = document.getElementById("faixa-zap-geral");
+  if(!acesa){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "faixa-zap-geral"; el.setAttribute("role","alert"); document.body.prepend(el); }
+  const txt = surda ? "o WhatsApp está ligado, mas nenhuma mensagem de cliente está entrando no CRM"
+                    : `${estadoPonte().txt}: mensagens não entram nem saem`;
+  el.innerHTML = `<b>⚠ ATENÇÃO: ${esc(txt)}.</b> Clientes ficam sem resposta.
+    <button onclick="abrirConexaoZap()">Corrigir agora</button>`;
+}
 
 // F185 · Corrigir a conexão de dentro do CRM. O CRM não fala com o WhatsApp:
 // grava o pedido em zap_comando e a ponte (que lê a cada 10 s) obedece.
@@ -18919,6 +19067,8 @@ function estadoPonte(){
   // 2 minutos sem bater ponto: a ponte morreu, e é melhor dizer isso do que
   // deixar todo mundo achando que ninguém escreveu hoje
   const morta = !visto || (Date.now() - new Date(visto).getTime() > 120000);
+  if(st==="ligado" && !morta && String(cfgApp("zap_surda_em")||"").startsWith("avisado|"))
+    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F998
   if(st==="ligado" && !morta) return {cor:"#0a7d43", txt:"WhatsApp conectado"};
   if(st.includes("QR")) return {cor:"#b06000", txt:"esperando leitura do QR"};
   if(!st) return {cor:"#b00020", txt:"WhatsApp desconectado"}   // F684 · vermelho e sem jargão: ao lado do "Online" o cinza parecia estar tudo bem;
@@ -19219,7 +19369,7 @@ function clienteDaLinha(c){
 // o nome do WhatsApp não é o do cliente e ninguém disse quem conversa: pergunta
 function nomeDiferente(c){
   const cli = clienteDaConversa(c), p = dsa(c.nome_perfil||"").split(/\s+/)[0];
-  // F983 · grafia próxima do mesmo nome (letra trocada, falta ou sobra) não é outra pessoa
+  // F1001 · grafia próxima do mesmo nome (letra trocada, falta ou sobra) não é outra pessoa
   return !!cli && !ehContato(cli) && !c.contato_nome && p.length>=3 && !dsa(cli.nome).split(/\s+/).some(w=>w===p || termoPerto(p, w));
 }
 function quemConversa(){
@@ -20509,7 +20659,7 @@ function indicarIaZap(){
       <span id="ia-indica-and" class="meio-sub" role="status" aria-live="polite"></span></div>`);
   setTimeout(()=>document.getElementById("ia-indica")?.focus(), 30);
 }
-// F983 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
+// F1001 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
 // o envio direto espera a confirmação do WhatsApp e a conversa encerrada volta a aberta
 async function enviarIndicacaoZap(){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
@@ -24030,6 +24180,7 @@ async function notificarLembrete(t, c, txt){
 function cliqueNoAviso(d){
   if(d && d.crm==="zap"){ if(d.conversa) abrirConversaDaMencao(d.conversa, d.acao, d.mensagem); else { visao="whatsapp"; render(); } return; }
   if(d && d.crm==="mencao"){ irPara("mencoes"); return; }
+  if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);
   else if(d.acao==="adiar") sonecaTarefa(d.tarefa, 60);
@@ -30798,7 +30949,7 @@ async function salvarAnotacaoNoCaso(lembId, i, casoId){
   try{
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", publico:false,
-        criado_em:(a.data||hoje())+"T12:00:00-03:00", texto})});
+        criado_em:(a.data||hoje())+"T12:00:00-03:00", texto, ao_todo:true})});   // F1000 · vai ao To Do
     anots[i]={...a, caso_id:casoId};
     det.anotacoes=anots;
     await api(`/rest/v1/lembretes?id=eq.${lembId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
@@ -45682,6 +45833,9 @@ function lcGestao(k){
       <button class="chip-acomp ${k.gratuidade==="concedida"?"on":""}" onclick="mudarGratuidade('${k.id}','concedida')" title="a justiça gratuita foi deferida">Concedida</button>
       <button class="chip-acomp ${k.gratuidade==="negada"?"on":""}" onclick="mudarGratuidade('${k.id}','negada')" title="indeferida ou não pedida: a linha do caso passa a mostrar Sem gratuidade, em vermelho">Não concedida</button>
       <span class="lc-vazio">${k.gratuidade?"clique de novo para limpar":"não informada"}</span></div>`:""}
+    <div class="lc-linha"><span class="lc-k">Cartões</span>${(()=>{ const mao = trilhaDe(k).cartoes||{};
+      return CARTOES_CASO.map(([f, r])=>`<button class="chip-acomp ${mao[f]===true?"on":""}" onclick="alternarCartao('${k.id}','${f}')"
+        title="clique para alternar entre automático, ligado e desligado">${r}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}</button>`).join(""); })()}</div>
     <div class="lc-linha"><span class="lc-k">Comentário fixo</span>${fx.texto
       ? `<span class="lc-fixo-txt">${esc(fx.texto)}</span>${fx.lembrar_em?`<span class="lc-papel">lembrar ${fmtBarra(fx.lembrar_em)}</span>`:""}
          <button class="btn-mini" onclick="lcEditarFixo('${k.id}')">✎ editar</button>`
@@ -47169,36 +47323,36 @@ function composerCaso(k){
   // do clique o que vai nascer. Tarefa e Lembrete são as duas naturezas da
   // F116 (uma exclui a outra); desligadas as duas, a anotação vai sem tarefa.
   // teste 11.88, REC-06: no compositor de chaves a Tarefa nasce desligada, e a anotação simples grava sem clique a mais
-  if(v10 && !tfTocado){ tfNatureza = null; tfQuem = []; tfData = null; }
-  const tg = (nat, rot, dica) => `<button class="esc-tg tf-nt ${tfNatureza===nat?"on":""}" data-nat="${nat}"
-          aria-pressed="${tfNatureza===nat}" onclick="tfNat('${nat}',this)" title="${dica}">${rot}</button>`;
+  // F990 · Atribuir a e Retorno sempre à vista (decisão do Paulo de 01.12.2026): a atribuição do caso vem acesa, e a data faz a tarefa
+  if(v10 && !tfTocado){ tfNatureza = null; tfQuem = equipe.slice(0,1); tfData = null; tfAtrMudou = false; }
   const prazoTg = listaDe(k)!=="🗓 Tarefas com Prazo"
     ? `<label class="esc-tg esc-tg-pz" title="prazo fatal: o dia em que o direito morre. O caso vai para 🗓 Tarefas com Prazo, ordenado pela data fatal">
-          <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">Prazo<span class="sr-only"> fatal</span></label>`
+          <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">+ Prazo fatal</label>`
     : prazoRow;
-  const pessoas = `${equipeAtiva().map(co=>`<button class="esc-pill fx-av tf-eq"
-          data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="${esc(co.nome)}"
-          onclick="tfPessoa('${co.id}',this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
-        <button class="esc-pill tf-todos" id="tf-todos" onclick="tfTodos()" title="a equipe inteira: uma tarefa para cada colaborador ativo">todos</button>
-        ${seletorRevisor("tf-rev")}`;
+  const pessoas = equipeAtiva().map(co=>{ const on = (tfQuem||[]).includes(co.id);
+    return `<button class="esc-pill fx-av tf-eq${on?" on":""}" aria-pressed="${on}"
+          data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="atribuir a ${esc(co.nome)}"
+          onclick="tfPessoa('${co.id}',this)">${esc(co.nome.split(" ")[0])}</button>`; }).join("");
   const quando = [["hoje","Hoje"],["amanha","Amanhã"],["3","+3 dias"],["7","+7 dias"]].map(([q,r])=>
           `<button class="esc-pill btn-rap tf-dt" data-tfd="${q}" onclick="tfDia('${q}',this)">${r}</button>`).join("")
         + `<button class="esc-pill btn-rap tf-dt" id="tf-escolher" onclick="tfEscolherData(this)" title="escolher a data no calendário">Escolher</button>
-        <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">`;
+        <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">
+        <button class="esc-pill btn-rap tf-dt" data-tfd="sem" onclick="tfDia('sem',this)" title="anotar sem data de retorno">sem data</button>`;
   const escrever = v10
     ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12">
       ${area}${encerrado ? "" : botaoGravarCaso(k)}
       <div class="esc-barra" id="tf-box">
-        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span>${tg("compromisso","Tarefa","trabalho marcado para alguém num dia")}${prazoTg}${tg("lembrete","Lembrete","só um aviso no dia, por padrão para você")}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
-        <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf"${tfNatureza?"":" hidden"}>
-          <span class="rotulo-rap">Quem faz</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Quando</span><span class="esc-pes">${quando}</span>
-          <span class="rotulo-rap">Repetir</span><span class="esc-pes"><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
-          <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label></span></div>
+        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
+        <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
+          <span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Retorno</span><span class="esc-pes">${quando}</span>
+          <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
+          <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
+        <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
         <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Tarefa · Prazo · Lembrete</span></div>
-          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Registrar</button></div>
+          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Retorno · Prazo</span></div>
+          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
       </div>
       <div id="and-prazo-chip"></div>
       ${caixas}
@@ -48587,7 +48741,7 @@ async function responderInline(andId){
   let and;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:a.caso_id, autor_id:eu.id, texto:corpo, responde_a:andId})});
+      body:JSON.stringify({caso_id:a.caso_id, autor_id:eu.id, texto:corpo, responde_a:andId, ao_todo:true})});   // F1000 · vai ao To Do
   }catch(e){ return aviso("Não foi possível registrar a resposta: "+String(e.message||e).slice(0,120)); }
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
@@ -51546,13 +51700,29 @@ function copiarTrf3(casoId){
 // ponte_despacho.py espelha na tarefa do To Do. A ⭐ da anotação é outra e não muda.
 function botaoEstrelaFicha(cliId){
   const ks = ativos().filter(k=>k.cliente_id===cliId);
-  if(!ks.length || !podeGravarCaso()) return "";
-  const on = ks.some(k=>k.importante);
-  const t = on ? "Importante: desmarcar todos os casos deste cliente" : "Importante: marcar todos os casos deste cliente";
+  if(!podeGravarCaso()) return "";
+  const on = estrelaCliAcesa(cliId);
+  const t = !ks.length ? (on ? "Importante: desmarcar este cliente" : "Importante: marcar este cliente")
+    : on ? "Importante: desmarcar todos os casos deste cliente" : "Importante: marcar todos os casos deste cliente";
   return `<button class="det-imp ${on?"on":""}" onclick="estrelaFicha('${cliId}')" title="${t}" aria-label="${t}" aria-pressed="${on}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="20" height="20"')}</button>`;
 }
+// F991 · cliente sem caso formado (pedido do Paulo, 02.12.2026): a ⭐ fica em clientes.campos.importante
+function estrelaCliAcesa(cliId){
+  const ks = ativos().filter(k=>k.cliente_id===cliId);
+  if(ks.length) return ks.some(k=>k.importante);
+  const c = D.cliPorId.get(cliId); return !!(c && (c.campos||{}).importante);
+}
+const clientesImportantesSemCaso = () => D.clientes.filter(c=>(c.campos||{}).importante && !ativos().some(k=>k.cliente_id===c.id));
 async function estrelaFicha(cliId){
-  const ks = ativos().filter(k=>k.cliente_id===cliId); if(!ks.length) return;
+  const ks = ativos().filter(k=>k.cliente_id===cliId);
+  if(!ks.length){
+    const c = D.cliPorId.get(cliId); if(!c) return;
+    const v = !(c.campos||{}).importante;
+    if(!await gravarCamposCli(c, {importante:v})) return;
+    aviso(v ? "⭐ Importante" : "Importante removido");
+    montarSidebar(); if(clienteAberto===cliId) repintarFicha(); if(visao==="importante") render();
+    return;
+  }
   const v = !ks.some(k=>k.importante), muda = ks.filter(k=>!!k.importante!==v);
   try{ await api(`/rest/v1/casos?id=in.(${muda.map(k=>k.id).join(",")})`,{method:"PATCH",
     headers:{Prefer:"return=minimal"}, body:JSON.stringify({importante:v})}); }
@@ -53054,7 +53224,7 @@ async function salvarProrrog(casoId, pedida){
 let tfQuem = null, tfData;
 // F116 · a natureza da data escolhida no compositor. Compromisso é trabalho
 // marcado; lembrete é aviso. O prazo fatal não passa por aqui, ele tem o ⏰.
-let tfNatureza = "compromisso", tfTocado = false;
+let tfNatureza = "compromisso", tfTocado = false, tfAtrMudou = false;
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,
@@ -53128,8 +53298,12 @@ function fraseRegistro(){
   const lista = xs => xs.length>1 ? xs.slice(0,-1).join(", ")+" e "+xs[xs.length-1] : xs[0]||"";
   const dia = tfData ? fmtBarra(tfData).slice(0,5) : "";
   const p = [respondeA ? "responde ao comentário marcado" : m ? `anota como ${m[1].toLowerCase()}` : "anota no Escritório"];
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");   // F990 · Atribuir a e Retorno sempre à vista
+  if(painel && tfAtrMudou && tfQuem && tfQuem.length) p.push(`atribui o caso a ${nomes(tfQuem)[0]}`);
   if(tfNatureza==="compromisso")
     p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta quando)"}` : "cria tarefa (falta quem faz)");
+  const pv = provsLer();
+  if(pv.length) p.push(`cria ${pv.length} providência${pv.length>1?"s":""}${pv.some(x=>!x.txt||!x.d) ? " (falta o texto ou a data)" : ` (${pv.map(x=>fmtBarra(x.d).slice(0,5)).join(", ")})`}`);
   if(tfNatureza==="lembrete")
     p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta quando)"}`);
   const ck = document.getElementById("and-prazo-ck"), pd = (document.getElementById("and-prazo-data")||{}).value;
@@ -53144,7 +53318,7 @@ function fraseRegistro(){
 }
 function pintarFrase(){
   const el = document.getElementById("esc-frase");
-  if(el) el.innerHTML = `Ao registrar: <b>${esc(fraseRegistro())}</b>`;
+  if(el) el.innerHTML = `${document.querySelector("#esc-pnl-tf .tf-eq") ? "Ao anotar" : "Ao registrar"}: <b>${esc(fraseRegistro())}</b>`;
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)
 function proxDiaUtil(iso){
@@ -53309,7 +53483,29 @@ function carimboCatalogo(p, prazo){
   const c=catPrazo[p]; if(!c || !prazo || c.fatal!==prazo) return "";
   return `${c.rot} — ${c.n} dias${c.uteis?" úteis":" corridos"} (${c.base}), intimação de ${fmt(c.de)}. `;
 }
+// F990 · as outras providências da mesma anotação: texto e data, com a atribuição do caso
+function provNova(){
+  const b = document.getElementById("esc-provs"); if(!b) return;
+  b.insertAdjacentHTML("beforeend", `<div class="esc-prov"><input type="text" class="esc-prov-t" maxlength="200" placeholder="Outra providência…" aria-label="Providência" oninput="pintarFrase()"><input type="date" class="esc-prov-d" min="${hoje()}" aria-label="Data da providência" onchange="pintarFrase()"><button type="button" class="esc-ic" title="Retirar" aria-label="Retirar a providência" onclick="this.parentNode.remove();pintarFrase()">✕</button></div>`);
+  b.lastElementChild.firstElementChild.focus(); pintarFrase();
+}
+const provsLer = () => [...document.querySelectorAll("#esc-provs .esc-prov")]
+  .map(l=>({txt:l.querySelector(".esc-prov-t").value.trim(), d:l.querySelector(".esc-prov-d").value})).filter(p=>p.txt || p.d);
+// a atribuição é única, como no To Do: quem recebe fica, os demais saem
+async function atribuirSo(casoId, id){
+  const antes = D.atrDoCaso.get(casoId) || [];
+  if(antes.length===1 && antes[0]===id) return;
+  if(!antes.includes(id)) try{ await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:casoId, colaborador_id:id})}); }catch(e){ if(e.status!==409) throw e; }
+  await api(`/rest/v1/atribuicoes?caso_id=eq.${casoId}&colaborador_id=neq.${id}`,{method:"DELETE"});
+  D.atrDoCaso.set(casoId, [id]);
+}
 function tfPessoa(id, btn){
+  if(btn.closest("#esc-pnl-tf")){   // F990 · uma pessoa só
+    tfQuem = [id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = "compromisso";
+    document.querySelectorAll("#esc-pnl-tf .tf-eq").forEach(b=>{ b.classList.toggle("on", b===btn); b.setAttribute("aria-pressed", b===btn); });
+    return pintarFrase();
+  }
   if(!Array.isArray(tfQuem)) tfQuem=[];
   tfQuem = tfQuem.includes(id) ? tfQuem.filter(x=>x!==id) : [...tfQuem, id];
   btn.classList.toggle("on");
@@ -53330,7 +53526,8 @@ function tfTodos(){
   const nix=document.getElementById("tf-ninguem"); if(nix) nix.classList.remove("on");
 }
 function tfDia(qual, el){
-  if(qual==="sem" && tfQuem && tfQuem.length)
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
+  if(qual==="sem" && tfQuem && tfQuem.length && !painel)
     // tarefa para alguém precisa de data: o "sem lembrete" só vale sem gente
     return aviso("Tarefa para alguém precisa de data — escolha quando lembrar");
   document.querySelectorAll("#tf-box .tf-dt.on").forEach(b=>b.classList.remove("on"));
@@ -53345,6 +53542,8 @@ function tfDia(qual, el){
   if(el===inp && bt){ bt.classList.add("on"); bt.textContent = fmt(qual); }
   else if(inp && el!==inp){ inp.style.display="none"; inp.value="";
     if(bt) bt.textContent="Escolher a data"; }
+  // F990 · a data faz a tarefa de quem tem a atribuição; sem ninguém, é lembrete de quem anota
+  if(painel){ tfNatureza = !tfData ? null : tfQuem && tfQuem.length ? "compromisso" : "lembrete"; tfTocado = true; pintarFrase(); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -53522,6 +53721,11 @@ async function novoAndamento(casoUnico){
   const texto=semEstrela(inp.value);
   if(!texto) return;
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
+  // F990 · a atribuição escolhida e as outras providências, lidas antes de a trava zerar a escolha
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
+  const quemSel = painel && Array.isArray(tfQuem) && tfQuem[0] || null, atrNova = tfAtrMudou ? quemSel : null;
+  const provs = painel ? provsLer() : [];
+  if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
     if(document.getElementById("esc-pnl-tf")){
@@ -53544,8 +53748,9 @@ async function novoAndamento(casoUnico){
   const prazoData=((document.getElementById("and-prazo-data")||{}).value)||"";
   if(prazoCk && prazoCk.checked && !prazoData)
     return aviso("Tarefa com prazo precisa da DATA FATAL — preencha o campo ao lado do ⏰");
-  const textoFinal = (prazoCk && prazoCk.checked)
-    ? `⏰ [PRAZO ${fmt(prazoData)}] ${carimboCatalogo("and", prazoData)}${texto}` : texto;
+  const textoFinal = ((prazoCk && prazoCk.checked)
+    ? `⏰ [PRAZO ${fmt(prazoData)}] ${carimboCatalogo("and", prazoData)}${texto}` : texto)
+    + provs.map(p=>`\n• ${p.txt} (${fmtBarra(p.d).slice(0,5)})`).join("");
   let and;
   // F135 · o botão responde no clique e não aceita segundo clique enquanto
   // grava. ponytail: retorno no botão, não inserção otimista na linha do
@@ -53577,9 +53782,19 @@ async function novoAndamento(casoUnico){
     const repetir = tfNatureza && tfData ? regraRepetir((document.getElementById("tf-rep")||{}).value, (document.getElementById("tf-rep-apos")||{}).checked) : null;
     try{ await criarTarefasDe(and.id, casoId, pessoas, revisor, tfData, tfNatureza, repetir); }
     catch(e){ aviso("⚠ a tarefa do lembrete não gravou: "+String(e.message||e).slice(0,80)); }
+    // F990 · cada providência é resposta da anotação, com a tarefa dela; a linha do To Do é a da anotação principal
+    for(const [i, p] of provs.entries()) try{
+      const [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:and.id, todo_sync:true})});
+      // shortcut: sem Retorno na principal, a primeira providência leva a data ao "Concluir em" (a ponte acrescenta uma linha)
+      tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:quemSel || eu.id, atribuido_por:eu.id,
+        lembrar_em:p.d, natureza:"compromisso", ...(tfData || i ? {todo_lembrar:p.d} : {})}));
+    }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
+    if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
+    const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";
     tfQuem=null; tfData=undefined; tfNatureza="compromisso";
   }
-  tfTocado = false;
+  tfTocado = tfAtrMudou = false;
   // quem está ATRIBUÍDO ao caso fica sabendo (é essa a função do Atribuído a),
   // além de quem for citado com @ no texto
   await Promise.all([
@@ -53604,12 +53819,12 @@ async function novoAndamento(casoUnico){
   } else if(prazoDetectado && k && !prazoCancelado && and){
     if(!tfCriouLembrete){
       try{
-        const faz = capE.quem ? capE.quem.id : eu.id;
+        const faz = capE.quem ? capE.quem.id : (quemSel || eu.id);   // F990 · a data lida no texto é de quem tem a atribuição
         const [tf]=await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
           body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz,
                                atribuido_por:eu.id, lembrar_em:prazoDetectado, natureza:faz===eu.id ? "lembrete" : "compromisso"})});
         tarefaNaMemoria(tf);
-        lembrou=faz===eu.id ? ` · 🗓 lembrete para ${fmt(prazoDetectado)}` : ` · tarefa de ${capE.quem.nome} para ${fmt(prazoDetectado)}`;
+        lembrou=faz===eu.id ? ` · 🗓 lembrete para ${fmt(prazoDetectado)}` : ` · tarefa de ${((D.colPorId.get(faz)||{}).nome||"").split(" ")[0]} para ${fmt(prazoDetectado)}`;
       }catch(e){}
     }
   }
@@ -60963,7 +61178,7 @@ async function salvarAnotacaoRapida(){
     if(selCaso && selCaso.value){
       const casoId=selCaso.value, k=D.casoPorId.get(casoId);
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t})})||[];
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
       const lem = arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
       const faz = cap.quem ? cap.quem.id : eu.id;   // F446 · o @ diz quem faz
@@ -63669,162 +63884,237 @@ for(const n of ["novoPgto", "confirmarRecebido", "registrarMovimento", "semNovid
   };
 }
 // ════════════════════════════════════════════════════════════════════════
-// F881 · QUADRO "TAREFAS DO CASO" (plano "modelo Todoist", aprovado pelo Paulo em 29.11.2026; estudo
-// https://claude.ai/artifact/A9EGDjB7jo7WamBvM1R4ws). Fica abaixo do Escrever e acima das anotações do
-// Escritório. Tarefa com título em andamento_tarefas; pai_id faz a subtarefa (até três níveis).
-// Tarefa com data vira tarefa própria no Microsoft To Do (ponte_subtarefas.py, na sincronização), com a
-// marca "CRM · caso X · tarefa Y"; conclusão e data voltam do To Do pela mesma ponte.
-// Até 31/12 estas tarefas não entram no Meu Dia (tarefasAnd filtra titulo=is.null).
+// F985 · CARTÃO "PRAZOS E TAREFAS" (artefato https://claude.ai/artifact/YGpnNchYPesyMxFyZVZ91C, aprovado pelo
+// Paulo em 01.12.2026; substitui o quadro da F881). Fica abaixo do Escrever e acima dos Andamentos do Escritório.
+// Apenas mostra: tarefa e prazo nascem no Escrever. Cada linha tem selo (Prazo fatal / Tarefa), data com contagem,
+// responsável e "Ver", que abre a anotação de origem com a data marcada e "Ir à anotação".
+// O prazo fatal é o casos.prazo com carimbo [PRAZO dd.mm.aaaa] numa anotação (F530) ou a tarefa de natureza fatal.
+// Sem pendências, o cartão some; as concluídas ficam no rodapé.
 // ════════════════════════════════════════════════════════════════════════
-const TQ_NIVEIS = 3;
-const _TQ = new Map();   // caso_id -> linhas
+const _TQ = new Map();   // caso_id -> {abertas, feitas}
 
 function quadroTarefas(k){
   if(!k || !k.id) return "";
-  setTimeout(()=>tqCarregar(k.id), 0);
-  return `<section class="tq" id="tq-${k.id}" aria-label="Tarefas do caso"><p class="tq-vazio">Carregando tarefas…</p></section>`;
+  setTimeout(()=>tqCarregar(k), 0);
+  return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas" hidden></section>`;
 }
 
-async function tqCarregar(casoId){
+async function tqCarregar(k){
+  const sel = "select=*,andamentos(id,texto,criado_em,autor_id)";
+  let rows = [], fatal = null;
   try{
-    const rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${casoId}&titulo=not.is.null&select=*&order=criado_em`);
-    _TQ.set(casoId, rows || []);
-  }catch(e){ _TQ.set(casoId, []); }
-  tqDesenhar(casoId);
+    rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${k.id}&or=(titulo.not.is.null,lembrar_em.not.is.null)&${sel}&order=lembrar_em`) || [];
+    if(k.prazo){
+      const [a] = await api(`/rest/v1/andamentos?caso_id=eq.${k.id}&excluir=not.is.true&texto=like.*${encodeURIComponent(`[PRAZO ${fmt(k.prazo)}]`)}*&select=id,texto,criado_em,autor_id&order=criado_em.desc&limit=1`) || [];
+      if(a && !rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo))
+        fatal = {id:`fatal-${k.id}`, natureza:"fatal", lembrar_em:k.prazo, colaborador_id:a.autor_id, andamentos:a};
+    }
+  }catch(e){ rows = []; }
+  const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r)});
+  const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : []).map(lin)
+    .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
+  const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
+  _TQ.set(k.id, {abertas, feitas, verFeitas:false});
+  tqDesenhar(k.id);
 }
 
-function tqFilhas(rows, paiId){ return rows.filter(r=>(r.pai_id||null)===paiId); }
-function tqContador(rows, paiId){
-  const f = tqFilhas(rows, paiId);
-  return f.length ? `<span class="tq-cnt" title="concluídas / total">${f.filter(r=>r.concluida_em).length}/${f.length}</span>` : "";
+// a anotação de origem sem o ícone e o selo [PRAZO ...] do início
+function tqDaAnotacao(r){
+  const t = ((r.andamentos && r.andamentos.texto) || "").split("\n")[0].replace(/^[^\p{L}\p{N}\[]*(\[[^\]]*\]\s*)?/u, "").trim();
+  return (t.split(/(?<=[.;!?])\s/)[0].replace(/[.;]$/, "") || "Tarefa da anotação").slice(0, 120);   // a primeira frase
 }
-function tqDataCurta(iso){
-  if(!iso) return "";
+function tqDataLinha(iso){
   const d = new Date(iso+"T12:00:00");
-  return d.toLocaleDateString("pt-BR",{weekday:"short", day:"2-digit", month:"2-digit"}).replace(".","");
+  return `${iso.slice(8,10)}/${iso.slice(5,7)} · ${d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")}`;
 }
-function tqAvatar(r){
-  const co = (typeof equipeAtiva==="function" ? equipeAtiva() : []).find(c=>c.id===r.colaborador_id);
-  return co ? `<span class="tq-av" style="--cor-eq:${co.cor}" title="${esc(co.nome)}">${esc(co.nome[0])}</span>` : "";
+function tqConta(iso){
+  const n = Math.round((new Date(iso+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5);
+  if(n < 0) return `<span class="tq-conta venc">Vencido há ${-n} dia${n<-1?"s":""}</span>`;
+  if(n === 0) return `<span class="tq-conta venc">Hoje</span>`;
+  return `<span class="tq-conta${n<=3?" urg":""}">em ${n} dia${n>1?"s":""}</span>`;
+}
+function tqAvatar(id){
+  const co = equipeAtiva().find(c=>c.id===id);
+  return co ? `<span class="tq-av" style="--cor-eq:${co.cor}" title="${esc(co.nome)}">${esc(co.inicial)}</span>` : `<span></span>`;
 }
 
-function tqLinhas(rows, paiId, nivel, casoId){
-  return tqFilhas(rows, paiId).map(r=>{
-    const feito = !!r.concluida_em;
-    return `<div class="tq-row tq-n${nivel}${feito?" tq-feita":""}">
-      <input type="checkbox" class="tq-ck" ${feito?"checked":""} aria-label="Concluir ${esc(r.titulo)}" onchange="tqConcluir('${casoId}','${r.id}',this.checked)">
-      <span class="tq-tit">${esc(r.titulo)}</span>${tqContador(rows, r.id)}
-      ${r.todo_task_id ? `<span class="tq-todo" title="também no Microsoft To Do">To Do</span>` : ""}
-      <label class="tq-dt" title="data (vai ao Concluir em do To Do)">${r.lembrar_em ? tqDataCurta(r.lembrar_em) : "sem data"}
-        <input type="date" value="${r.lembrar_em||""}" onchange="tqData('${casoId}','${r.id}',this.value)" aria-label="Data de ${esc(r.titulo)}"></label>
-      ${tqAvatar(r)}
-      ${nivel < TQ_NIVEIS && !feito ? `<button class="tq-mais" title="subtarefa" aria-label="Subtarefa de ${esc(r.titulo)}" onclick="tqNovaAbrir('${casoId}','${r.id}')">+</button>` : ""}
-    </div>
-    <div class="tq-nova-sub" id="tq-nova-${r.id}" hidden></div>
-    ${tqLinhas(rows, r.id, nivel+1, casoId)}`;
-  }).join("");
+function tqLinha(casoId, r, feita){
+  const fat = r.natureza==="fatal";
+  return `<div class="tq-it${feita?" tq-feita":""}" data-tq="${r.id}">
+    <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":"Tarefa"}</span>
+    <div class="tq-txt"><span class="tq-data">${r.lembrar_em ? tqDataLinha(r.lembrar_em) : "sem data"}</span>${!feita && r.lembrar_em ? tqConta(r.lembrar_em) : ""}
+      <div class="tq-desc">${esc(r.desc)}</div></div>
+    ${tqAvatar(r.colaborador_id)}
+    ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
+    ${podeGravarCaso() ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
+  </div>`;
 }
 
 function tqDesenhar(casoId){
-  const el = document.getElementById(`tq-${casoId}`);
-  if(!el) return;
-  const rows = _TQ.get(casoId) || [];
-  el.innerHTML = `<div class="tq-cab"><h3>Tarefas do caso</h3>${tqContador(rows, null)}</div>
-    ${tqLinhas(rows, null, 1, casoId)}
-    <div class="tq-nova">${tqCampo(casoId, "")}</div>`;
+  const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
+  if(!el || !q) return;
+  el.hidden = !q.abertas.length;
+  if(el.hidden) return;
+  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>
+    ${q.abertas.map(r=>tqLinha(casoId, r)).join("")}
+    ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
+    ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
 }
-
-function tqCampo(casoId, paiId){
-  return `<input class="tq-in" type="text" placeholder="${paiId ? "+ Subtarefa" : "+ Tarefa"}  (ex.: Protocolar o recurso sexta)"
-    aria-label="${paiId ? "Nova subtarefa" : "Nova tarefa"}" onkeydown="if(event.key==='Enter'){tqCriar('${casoId}','${paiId}',this)}"
-    oninput="tqPrevia(this)"><span class="tq-previa" aria-live="polite"></span>`;
-}
-function tqNovaAbrir(casoId, paiId){
-  const box = document.getElementById(`tq-nova-${paiId}`);
-  if(!box) return;
-  box.hidden = !box.hidden;
-  if(!box.hidden){ box.innerHTML = tqCampo(casoId, paiId); box.querySelector("input").focus(); }
-}
-
-// data em linguagem natural: hoje, amanhã, sexta, 14/12, em 15 dias, dia 18 (no fim do texto)
-const TQ_SEMANA = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
-function tqIso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
-function tqLerData(texto, hoje = new Date()){
-  const t = texto.trim(), base = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-  let m;
-  if((m = t.match(/\s+(hoje)$/i))) return [t.slice(0,m.index), tqIso(base)];
-  if((m = t.match(/\s+(amanh[ãa])$/i))){ base.setDate(base.getDate()+1); return [t.slice(0,m.index), tqIso(base)]; }
-  if((m = t.match(/\s+em\s+(\d{1,3})\s+dias?$/i))){ base.setDate(base.getDate()+ +m[1]); return [t.slice(0,m.index), tqIso(base)]; }
-  if((m = t.match(/\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/))){
-    let a = m[3] ? +m[3] : base.getFullYear(); if(a < 100) a += 2000;
-    const d = new Date(a, +m[2]-1, +m[1]);
-    if(!m[3] && d < base) d.setFullYear(a+1);
-    return [t.slice(0,m.index), tqIso(d)];
-  }
-  if((m = t.match(/\s+dia\s+(\d{1,2})$/i))){
-    const d = new Date(base.getFullYear(), base.getMonth(), +m[1]);
-    if(d < base) d.setMonth(d.getMonth()+1);
-    return [t.slice(0,m.index), tqIso(d)];
-  }
-  const ult = norm(t.split(/\s+/).pop()||"").replace(/-feira$/,"");
-  const i = TQ_SEMANA.map(norm).indexOf(ult);
-  if(i >= 0 && t.split(/\s+/).length > 1){
-    const d = new Date(base); let n = (i - d.getDay() + 7) % 7; if(n===0) n = 7; d.setDate(d.getDate()+n);
-    return [t.slice(0, t.lastIndexOf(" ")), tqIso(d)];
-  }
-  return [t, null];
-}
-function tqPrevia(inp){
-  const [, d] = tqLerData(inp.value);
-  inp.nextElementSibling.textContent = d ? tqDataCurta(d) : "";
-}
-
-async function tqCriar(casoId, paiId, inp){
-  const [titulo, data] = tqLerData(inp.value);
-  if(!titulo.trim()) return;
-  const corpo = {caso_id:casoId, titulo:titulo.trim(), pai_id:paiId||null, lembrar_em:data,
-                 colaborador_id:eu.id, atribuido_por:eu.id, natureza:"compromisso"};
-  inp.disabled = true;
+// F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
+async function tqConcluir(casoId, id, feita){
+  if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
+  const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id);
+  const grava = async v => {
+    await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
+    const t = (D.tarefasPorCaso.get(casoId)||[]).find(x=>x.id===id); if(t) t.concluida_em = v;
+    if(k) await tqCarregar(k);
+  };
   try{
-    const [r] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
-    _TQ.get(casoId)?.push(r);
-    tqDesenhar(casoId);
-  }catch(e){ aviso("Não foi possível criar a tarefa.", true); inp.disabled = false; }
+    if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
+    await grava(feita ? new Date().toISOString() : null);
+    if(feita) avisoDesfazer("Providência concluída", ()=>grava(null).catch(()=>aviso("Não foi possível desfazer")));
+  }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
+function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 
-function tqDescendentes(rows, id){
-  const f = tqFilhas(rows, id);
-  return f.concat(...f.map(x=>tqDescendentes(rows, x.id)));
+// marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])
+function tqMarcar(texto, iso){
+  const t = esc(texto);
+  if(!iso) return t;
+  const d = iso.slice(8,10), m = iso.slice(5,7), a = iso.slice(0,4);
+  const rx = new RegExp(`\\[PRAZO ${d}\\.${m}\\.${a}\\]|\\b0?${+d}/0?${+m}(/(${a}|${a.slice(2)}))?\\b`, "g");
+  return t.replace(rx, s=>`<mark>${s}</mark>`);
 }
-async function tqConcluir(casoId, id, marcar){
-  const rows = _TQ.get(casoId) || [];
-  const r = rows.find(x=>x.id===id); if(!r) return;
-  // concluir a mãe conclui as filhas abertas; concluir todas as filhas não conclui a mãe
-  const alvo = marcar ? [r, ...tqDescendentes(rows, id).filter(x=>!x.concluida_em)] : [r];
-  const antes = alvo.map(x=>[x, x.concluida_em]);
-  const quando = marcar ? new Date().toISOString() : null;
-  alvo.forEach(x=>x.concluida_em = quando);
-  tqDesenhar(casoId);
-  try{
-    await api(`/rest/v1/andamento_tarefas?id=in.(${alvo.map(x=>x.id).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({concluida_em:quando})});
-  }catch(e){ antes.forEach(([x,v])=>x.concluida_em = v); tqDesenhar(casoId); return aviso("Não foi possível gravar.", true); }
-  if(marcar) avisoDesfazer(alvo.length > 1 ? `Concluída com ${alvo.length-1} subtarefa(s).` : "Tarefa concluída.", async ()=>{
-    for(const [x,v] of antes){
-      await api(`/rest/v1/andamento_tarefas?id=eq.${x.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})}).catch(()=>{});
-      x.concluida_em = v;
-    }
-    tqDesenhar(casoId);
-  });
+function tqVer(casoId, id, btn){
+  const it = btn.closest(".tq-it"), aberto = it.querySelector(".tq-orig");
+  if(aberto){ aberto.remove(); btn.textContent = "Ver"; btn.setAttribute("aria-expanded","false"); return; }
+  const r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id), a = r && r.andamentos;
+  if(!a) return;
+  const quando = new Date(a.criado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(",", " ·");
+  it.insertAdjacentHTML("beforeend", `<div class="tq-orig"><div class="tq-meta">${tqAvatar(a.autor_id)}${quando}</div>
+    <div class="tq-orig-txt">${tqMarcar(a.texto||"", r.lembrar_em)}</div>
+    <button type="button" class="tq-link" onclick="tqIr('${casoId}','${a.id}')">Ir à anotação</button></div>`);
+  btn.textContent = "Fechar"; btn.setAttribute("aria-expanded","true");
 }
-
-async function tqData(casoId, id, iso){
-  const r = (_TQ.get(casoId)||[]).find(x=>x.id===id); if(!r) return;
-  const antes = r.lembrar_em; r.lembrar_em = iso || null; tqDesenhar(casoId);
+// rola até a anotação, se estiver à vista, ou até o cartão dos Andamentos do Escritório, e a destaca
+function tqIr(casoId, andId){
+  const raiz = document.getElementById(`tq-${casoId}`)?.closest(".db-col-esq, .caso-dir") || document;
+  const alvo = raiz.querySelector(`[data-and="${andId}"]:not(button)`) || raiz.querySelector(".db-desp");
+  if(!alvo) return;
+  alvo.scrollIntoView({behavior:"smooth", block:"center"});
+  alvo.classList.add("tq-foco");
+  setTimeout(()=>alvo.classList.remove("tq-foco"), 1600);
+}
+// F989 · 🔑 PORTAIS: pede à extensão de coletas do notebook que entre nos portais (PJe, eproc, e-SAJ, PAT) e
+// colete. A senha de cada portal mora na extensão; aqui só passa o código do segundo fator, que a extensão
+// apaga do banco ao ler. Fila: tabela portais_pedidos, lida pela extensão a cada minuto.
+let portaisLinhas = null, portaisRelogio = null;
+const portaisRecente = (p, min) => Date.now() - new Date(p.criado) < min*60000;
+async function portaisLer(){
+  portaisLinhas = await api("/rest/v1/portais_pedidos?select=*&order=criado.desc&limit=8").catch(()=>portaisLinhas||[]);
+  if(visao!=="portais"){ clearInterval(portaisRelogio); portaisRelogio = null; return; }
+  // quem está digitando o código não perde o que digitou na repintura
+  const c = document.getElementById("portais-codigo");
+  if(!(c && document.activeElement===c && portaisLinhas.some(p=>p.id===c.dataset.id && p.estado==="pendente"))) renderPortais();
+}
+async function portaisEntrar(){
+  await api("/rest/v1/portais_pedidos",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({tipo:"entrar"})});
+  await portaisLer();
+}
+async function portaisCodigo(id){
+  const codigo = (document.getElementById("portais-codigo").value||"").replace(/\D/g,"");
+  if(!/^\d{4,8}$/.test(codigo)) return aviso("Digite o código do token, só os números.");
+  document.getElementById("portais-codigo").blur();
+  // só responde o pedido ainda pendente: o código não fica gravado num pedido que a extensão já abandonou
+  await api(`/rest/v1/portais_pedidos?id=eq.${id}&estado=eq.pendente`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({codigo})});
+  await portaisLer();
+}
+function renderPortais(){
+  tituloLista("🔑 Portais");
+  document.getElementById("sub-lista").textContent =
+    "O notebook do escritório entra nos portais e coleta os andamentos. Ele precisa estar ligado, com o navegador aberto.";
+  if(portaisLinhas===null){ portaisLer(); portaisLinhas = []; }
+  const l = portaisLinhas;
+  const emCurso = l.find(p=>p.tipo==="entrar" && ["pendente","rodando"].includes(p.estado) && portaisRecente(p, 40));
+  const cod = l.find(p=>p.tipo==="codigo" && p.estado==="pendente" && !p.codigo && portaisRecente(p, 5));
+  // enquanto há pedido em curso a tela se atualiza sozinha: o pedido de código aparece sem recarregar
+  if(emCurso && !portaisRelogio) portaisRelogio = setInterval(portaisLer, 3000);
+  if(!emCurso && portaisRelogio){ clearInterval(portaisRelogio); portaisRelogio = null; }
+  const ROT = {entrar:"Pedido", codigo:"Código", auto:"Automática"};
+  document.getElementById("conteudo-meio").innerHTML = `
+    ${cod?`<div class="exig"><strong>${esc(cod.portal||"Portal")} aguarda o código do token.</strong>
+      <input id="portais-codigo" data-id="${cod.id}" inputmode="numeric" autocomplete="one-time-code" maxlength="8" size="8" aria-label="Código do token"
+        onkeydown="if(event.key==='Enter')portaisCodigo('${cod.id}')">
+      <button class="btn-rap forte" onclick="portaisCodigo('${cod.id}')">Enviar</button></div>`:""}
+    <p><button class="btn-rap forte" onclick="portaisEntrar()" ${emCurso?"disabled":""}>Entrar</button>
+      <span class="meio-sub">${emCurso ? (emCurso.estado==="rodando" ? " O notebook está entrando nos portais e coletando." : " Pedido enviado. O notebook responde em até 1 minuto.")
+        : " Entra em cada portal e roda a coleta. O resultado aparece nas Novidades."}</span></p>
+    ${l.length?`<p class="meio-sub">Últimas rodadas</p>`:""}
+    ${l.filter(p=>p.tipo!=="codigo").map(p=>`<p class="meio-sub">${esc(fmt(dataSP(p.criado)).slice(0,5))} ${esc(horaSP(p.criado))} · ${ROT[p.tipo]} · ${
+      esc(p.estado==="feito" ? (p.detalhe||"concluída") : p.estado==="rodando" ? "em andamento" : portaisRecente(p,10) ? "aguardando o notebook" : "o notebook não respondeu")}</p>`).join("")}`;
+}
+// F993 · tela que se atualiza sozinha: o Supabase Realtime avisa quando andamentos, anexos, casos e eventos mudam
+// (a extensão, as rotinas do servidor, a transcrição do áudio) e a tela busca de novo só o que é dela. Sem polling novo.
+let _rtWs = null, _rtRef = 0, _rtBeat = null, _rtT = null, _rtPend = {ficha:false, lista:false, novid:false}, _rtEspera = 1000;
+const RT_TABELAS = ["andamentos", "anexos", "casos", "eventos"];
+function ligarTempoReal(){
+  if(_rtWs || !sessao || !window.WebSocket || navigator.webdriver) return;
+  const url = CONFIG.SUPABASE_URL.replace(/^http/, "ws").replace(/\/$/, "") + `/realtime/v1/websocket?apikey=${CONFIG.ANON_KEY}&vsn=1.0.0`;
+  const ws = _rtWs = new WebSocket(url);
+  const mandar = (topic, event, payload) => ws.readyState===1 && ws.send(JSON.stringify({topic, event, payload, ref: String(++_rtRef)}));
+  ws.onopen = () => {
+    _rtEspera = 1000;
+    mandar("realtime:crm", "phx_join", {config:{postgres_changes: RT_TABELAS.map(table=>({event:"*", schema:"public", table}))},
+      access_token: sessao && sessao.access_token});
+    _rtBeat = setInterval(()=>{ mandar("phoenix", "heartbeat", {});
+      // o token renovado vale também para o canal (sem ele, o RLS deixa de entregar depois de 1 h)
+      if(sessao) mandar("realtime:crm", "access_token", {access_token: sessao.access_token}); }, 25000);
+  };
+  ws.onmessage = ev => { let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.event === "postgres_changes" && m.payload && m.payload.data) mudouNoBanco(m.payload.data); };
+  ws.onclose = () => { clearInterval(_rtBeat); _rtWs = null;
+    setTimeout(ligarTempoReal, _rtEspera); _rtEspera = Math.min(_rtEspera * 2, 60000); };
+}
+function mudouNoBanco(d){
+  const r = d.record || d.old_record || {};
+  // a própria anotação feita nesta tela já está nela
+  if(d.table==="andamentos" && r.origem==="app" && eu && r.autor_id===eu.id && d.type==="INSERT") return;
+  const k = r.caso_id && D && D.casoPorId && D.casoPorId.get(r.caso_id);
+  const cli = r.cliente_id || (k && k.cliente_id) || (d.table==="casos" && r.cliente_id);
+  if(clienteAberto && cli===clienteAberto) _rtPend.ficha = true;
+  else _rtPend.lista = true;
+  if(d.table==="andamentos" && ["pat","crps","dou","pje"].includes(r.origem)) _rtPend.novid = true;
+  clearTimeout(_rtT); _rtT = setTimeout(aplicarTempoReal, 2500);   // uma rajada da extensão vira uma busca só
+}
+function fichaOcupada(){
+  const foco = document.activeElement;
+  if(foco && foco.matches && foco.matches("input,textarea,select,[contenteditable]")) return true;
+  if(document.querySelector("#ad-novo[data-mexido]")) return true;
+  const m = document.getElementById("modal"); return !!(m && m.style.display!=="none" && m.innerHTML);
+}
+async function aplicarTempoReal(){
+  if(document.hidden){ _rtT = setTimeout(aplicarTempoReal, 5000); return; }
+  const p = _rtPend; _rtPend = {ficha:false, lista:false, novid:false};
   try{
-    await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lembrar_em:r.lembrar_em})});
-  }catch(e){ r.lembrar_em = antes; tqDesenhar(casoId); aviso("Não foi possível gravar a data.", true); }
+    if(p.novid && D && CARGA_2.novid){
+      const nv = await CARGA_2.novid();
+      if(Array.isArray(nv)){ D.novid = nv; if(D._bruto2) D._bruto2.novid = nv; if(D.casoPorId) retraduzirCrps(D.novid);
+        montarSidebar(); if(visao==="novidades" && !clienteAberto && !telaOcupada()) render(); } }
+    if(p.ficha && clienteAberto){
+      if(fichaOcupada()){ _rtPend.ficha = true; _rtT = setTimeout(aplicarTempoReal, 10000); }   // espera o texto ser gravado
+      else await reBuscarFicha(clienteAberto); }
+    if(p.lista) await vigiarMudancas();
+  }catch(e){ console.warn("[tempo real]", e); }
+}
+// busca de novo os dados da ficha aberta e repinta mantendo aba, rolagem e o que estava aberto
+async function reBuscarFicha(cliId){
+  const ks = D.casosDoCliente.get(cliId)||[];
+  const [ands, creds, vincs, anexos, convs, tarefasF, zapsF, cliRow] = await buscarFicha(cliId, ks.map(k=>k.id).join(","));
+  if(clienteAberto!==cliId || fichaOcupada()){ _rtPend.ficha = true; return; }
+  D.anexos = anexos; fundirClienteDoBanco(cliId, (cliRow||[])[0]);
+  D.convFicha = convs; D.zapFicha = zapsF; D.tarefasFicha = tarefasF; D._andsFicha = ands; D._ficha = {cliId, creds, vincs};
+  retraduzirCrps(ands); _ultAnot.clear();
+  repintarFicha();
 }
 </script>
 </body>
