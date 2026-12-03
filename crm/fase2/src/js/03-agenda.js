@@ -405,7 +405,8 @@ async function aplicarPatDeVerdade(){
   for(const det of ((arquivoPat&&arquivoPat.detalhes)||[])){
     if(!(det.em_exigencia || det.situacao==="Em exigência")) continue;
     const p = digitos(det.protocolo);
-    const k = p && D.casos.find(x=>!x.exigencia_prazo && (x.protocolos||[]).some(y=>digitos(y)===p));
+    const doProt = p ? D.casos.filter(x=>(x.protocolos||[]).some(y=>digitos(y)===p)) : [];
+    const k = [...doProt.filter(x=>x.fase!=="encerrado"), ...doProt.filter(x=>x.fase==="encerrado")].find(x=>!x.exigencia_prazo);   // F982 · o caso aberto primeiro
     const ato = k && atoDaExigencia(det);
     if(!ato) continue;
     const prazo = prazoDaExigencia(ato.data);
@@ -1103,18 +1104,28 @@ function dbNumeros(k){
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  const nota = notas.find(a=>!a.responde_a), resp = nota && notas.find(a=>a.responde_a===nota.id);
-  const au = nota && D.colPorId.get(nota.autor_id), aberto = !!_dbAnt.get(k.id);
-  const corpo = nota
-    ? `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
+  // F986 · até as 3 últimas anotações (pedido do Paulo de 01.12.2026), menos quando são longas: para em ~900 letras
+  const topo = notas.filter(a=>!a.responde_a), vis = [];
+  for(let i=0, soma=0; i<topo.length && vis.length<3; i++){
+    const n = String(topo[i].texto||"").length;
+    if(vis.length && soma + n > 900) break;
+    vis.push(topo[i]); soma += n;
+  }
+  const nota = vis[0], aberto = !!_dbAnt.get(k.id);
+  const umaNota = (x, i) => {
+    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id && !/^↳ /.test(a.texto||""));   // F990 · a providência já está no texto da anotação
+    return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
-        <p class="db-txt">${dbDataHora(nota.criado_em)}${esc(String(nota.texto||"").slice(0,1000))}</p>
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`
+        <p class="db-txt">${dbDataHora(x.criado_em)}${esc(String(x.texto||"").slice(0, i ? 600 : 1000))}</p>
+        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`;
+  };
+  const corpo = nota
+    ? vis.map(umaNota).join("")
     : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
   // Prorrogar só com data a mover, o retorno ou a volta à fila (F473, pedido do Paulo de 09.11.2026); sem ela, só o Anotar
   const prorroga = !!k.prazo && reagendavel(itemDoCaso(k));
   // F546 · "Ver anotações anteriores" no canto direito da linha do Anotar (pedido do Paulo de 12.11.2026)
-  const ant = dbAnteriores(k, Math.max(0, notas.filter(a=>!a.responde_a).length-1), "anotações", aberto, `dbVerAnt('${k.id}')`);
+  const ant = dbAnteriores(k, Math.max(0, topo.length-vis.length), "anotações", aberto, `dbVerAnt('${k.id}')`);
   const acoes = podeGravarCaso() ? `<div class="ae-acoes db-acoes">
       <button type="button" class="btn-mini pri" data-ae="anotar">Anotar</button>
       ${nota ? `<button type="button" class="btn-mini" data-ae="responder" data-and="${nota.id}" title="Responder a esta anotação ou seguir a tarefa dela">Responder</button>` : ""}
@@ -1143,10 +1154,11 @@ function dbListaDias(itens, max, desc){
     return partes.length===1 ? `<li>${dia} ${esc(partes[0])}</li>` : `<li>${dia}<ul>${partes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></li>`; });
   return {html: `<ul class="db-mov db-movs">${lis.join("")}</ul>`, usados};
 }
-function dbAndamento(k, ands, fase, par){
+function dbAndamento(k, ands, fase, par, grp){
   let it = null;
   if(fase==="inss"){
-    const pats = (ands||[]).filter(a=>!a.excluir && a.origem==="pat").sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1);
+    let pats = (ands||[]).filter(a=>!a.excluir && a.origem==="pat").sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1);
+    if(grp) pats = pats.filter(grp.f);
     const a = pats[0]; if(!a) return "";
     const sit = pats.map(x=>String(x.origem_id||"")).find(o=>o.startsWith("situacao:"));
     const prot = protocolosDe(k)[0];
@@ -1164,7 +1176,8 @@ function dbAndamento(k, ands, fase, par){
     // F547 · os três últimos andamentos como estão na tela do e-SISREC (o status cru), do mais novo
     // ao mais antigo, agrupados por dia como no cartão do PJe (pedido do Paulo de 12.11.2026)
     const ts = e => { const d = String(e.data||""); return /^\d{4}-/.test(d) ? d : (CRPS.dataParaISO(d)||""); };
-    const evs = crpsBlocos(k).flatMap(b=>(b.eventos||[]).map(e=>({e, nup:b.nup, t:ts(e)}))).sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+    let evs = crpsBlocos(k).flatMap(b=>(b.eventos||[]).map(e=>({e, nup:b.nup, t:ts(e)}))).sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+    if(grp) evs = evs.filter(grp.f);
     const x = evs[0]; if(!x) return "";
     const lin = y=>({d:isoCrps(y.e.data)||"", partes:[y.e.bruto||y.e.resumo||""]});
     const tres = evs.slice(0,3), doc = tres.flatMap(y=>y.e.arquivos||[]).find(a=>a.storage);
@@ -1174,9 +1187,10 @@ function dbAndamento(k, ands, fase, par){
       abrir: x.nup ? `window.open('${escJs(linkERecursos(x.nup))}','_blank','noopener')` : "", n:evs.length-3, aba:"crps", rot:"andamentos",
       ant:()=>dbListaDias(evs.slice(3).map(lin), 0, true).html, bts:f=>dbBotoes(k, "crps", soDig(x.nup||""), "", f)};
   } else if(fase==="judicial"){
-    let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); const a = pj[0]; if(!a) return "";
-    const num = numDoAndPje(a), dig = num ? soDig(num) : "";
-    if(dig) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
+    let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); if(grp) pj = pj.filter(grp.f); const a = pj[0]; if(!a) return "";
+    // F995 · no cartão de subprocesso o grupo já separa os movimentos; o número é o próprio do incidente, quando citado
+    const sub = !!(grp && grp.auto), num = sub && grp.num ? grp.num : sub ? numFimDoAndPje(a) : numDoAndPje(a), dig = num ? soDig(num) : "";
+    if(dig && !sub) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
     const sis = sisCurtoDoMov(a), href = linkPjeDoAndamento(a, k) || linkPjeDoCaso(k);
     // F523 · proposta A (escolha do Paulo de 11.11.2026): a situação, a fila do TRF3 e só os dois movimentos relevantes.
     // F529 · tudo do grau do último movimento: o processo na Turma Recursal não mostra o órgão nem os movimentos do 1º grau
@@ -1188,16 +1202,18 @@ function dbAndamento(k, ands, fase, par){
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
       href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
       // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
-      bts:f=>dbBotoes(k, "cnj", dig, sis, (href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
+      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
     : `<span class="db-logo" aria-hidden="true">${it.logo}</span>`;
-  const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${it.aba}`);
+  const cAnt = it.aba + (grp && grp.chave ? `:${grp.chave}` : ""), rotG = grp && grp.rot ? ` · ${esc(grp.rot)}` : "";
+  const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${cAnt}`);
+  const desf = grp && grp.auto ? `<button type="button" class="db-ant" onclick="dbSubDesfazer('${k.id}','${escJs(grp.chave)}')" title="Juntar este cartão ao do processo principal">Desfazer</button>` : "";
   const quando = dbUltimo(it.iso);
   return `<section class="db db-and ${it.cls}" aria-label="Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}">
-    <div class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}</h3><span class="db-when">${quando}</span>${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</div>${lcHtml(k, it.aba)}
-    ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${it.aba}')` : `irSubAba('${it.aba}')`))}
+    <div class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</div>${lcHtml(k, it.aba)}
+    ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${escJs(cAnt)}')` : `irSubAba('${it.aba}')`))}
     ${abre ? `<div class="db-pn" role="region" aria-label="${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores no ${esc(it.onde)}"><h4>${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores</h4>${it.ant()}</div>` : ""}</section>`;
 }
 // F645 · O PAINEL LATERAL DO CLIENTE (protótipo "Painel do Cliente Tercini", pedido do Paulo de 18.11.2026). O clique no
@@ -1255,7 +1271,7 @@ async function pcliMontar(){
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl"><div class="pcl-ult">Carregando…</div></div>
       <button type="button" class="ae-mais" data-pc="ant">Ver anotações anteriores</button><div class="pcl-ant"></div></section>`
-    // F974 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
+    // F1001 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
     : `<section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no atendimento…" aria-label="Escrever no atendimento"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl">${(n=>n.length ? n.map(a=>`<div class="pcl-ult">${pclNota({texto:a.texto, criado_em:a.em, autor_id:a.autor_id}, 1000)}</div>`).join("") : `<div class="pcl-ult">Sem anotação da equipe.</div>`)(((cli.campos||{}).atendimento||[]).slice(-5).reverse())}</div></section>`}`;
@@ -1277,7 +1293,7 @@ async function pcliMontar(){
     t.outerHTML = r.map(a=>`<div class="pcl-ult">${pclNota(a, 1000)}</div>`).join("");
   });
 }
-// F974 · a tarefa pessoal no mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, e Anotações (tarefas.anotacoes)
+// F1001 · a tarefa pessoal no mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, e Anotações (tarefas.anotacoes)
 function pcliTarefa(el){
   el = [...document.querySelectorAll(".cartao[data-tarefa]")].find(x=>(x.dataset.sel||"")===_pcli.sel) || el; _pcli.el = el;
   const it = el.dataset.sel && _agIt.get(el.dataset.sel), t = it && it.t; if(!t) return fecharPainelCli();
@@ -1328,7 +1344,7 @@ async function pcliAcao(p, b, cli){
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra") return p.classList.toggle("pcl-cal-on"); // F664 · no celular o calendário só abre pelo Outra
   if(a==="dia") return pcliReagendar(p, b.dataset.data);
-  if(a==="para" && !(p._it && p._it.k)){   // F974 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
+  if(a==="para" && !(p._it && p._it.k)){   // F1001 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
     const antes = cli.campos||{}, para = b.dataset.id===antes.atribuido ? null : b.dataset.id;
     const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
     cli.campos = {...antes, atribuido:para};

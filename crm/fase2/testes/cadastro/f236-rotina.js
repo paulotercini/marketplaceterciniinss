@@ -209,7 +209,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F304 · lida a linha que ficou, a repetida escondida fica lida também", lidoJunto);
   const lat = await paulo.evaluate(() => ({ hoje: [...document.querySelectorAll("#grupo-dinamicas .lista-item")].map(e => e.dataset.v).join(","),
     imp: (document.querySelector('#grupo-visoes [data-v="patinss"] .cont') || {}).textContent || "" }));
-  conf("as Novidades saem do Mais e entram na faixa do dia do administrador", /meudia,mencoes,novidades/.test(lat.hoje));
+  conf("as Novidades saem do Mais e entram na faixa do dia do administrador", /meudia,importante,mencoes,novidades/.test(lat.hoje));
   conf(`F420 · o Importar não mostra contagem na barra (${lat.imp})`, lat.imp === "");
   const ult = await paulo.evaluate(async () => { visao = "patinss"; render(); await new Promise(r => setTimeout(r, 500));
     return (document.querySelector(".ult-coletas") || {}).textContent || ""; });

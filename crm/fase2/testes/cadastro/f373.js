@@ -105,10 +105,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(500);
   conf("o clique desmarca todos", !kt(kA1).importante && !kt(kA2).importante);
 
-  // 4 · sem caso aberto, sem botão; no nível 1, sem botão
+  // 4 · F991 · sem caso aberto, a ⭐ grava no cliente e ele entra na lista ⭐ Importante
   await p.evaluate(async c => { await abrirFicha(c); }, cC.id);
-  await p.waitForTimeout(300);
-  conf("sem caso aberto, não há ⭐", !(await p.$(".det-imp:not(.det-notas,.det-grav,.det-pasta)")));
+  await p.waitForSelector(".det-imp:not(.det-notas,.det-grav,.det-pasta)");
+  await p.click(".det-imp:not(.det-notas,.det-grav,.det-pasta)");
+  await p.waitForTimeout(500);
+  conf("sem caso aberto, a ⭐ marca o cliente", await p.evaluate(id => !!(D.cliPorId.get(id).campos||{}).importante, cC.id));
+  await p.evaluate(() => { fecharFicha(); visao = "importante"; render(); });
+  await p.waitForTimeout(400);
+  conf("o cliente sem caso entra na lista ⭐ Importante", await p.evaluate(id => !!document.querySelector(`[data-cli="${id}"]`), cC.id));
   await p.evaluate(async c => { await abrirFicha(c); }, cB.id);
   await p.waitForSelector(".det-imp.on:not(.det-notas,.det-grav,.det-pasta)");
   conf("caso único marcado: ⭐ acesa", true);

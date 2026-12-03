@@ -79,11 +79,13 @@ jobs:
             cp -p "$bkp"/* ~/ponte/
             [ -f "$bkp/package-lock.json" ] || rm -f ~/ponte/package-lock.json
             if [ "$mudou_pacote" = 1 ]; then npm install --omit=dev --no-audit --no-fund || true; fi
+            pm2 stop ponte-zap >/dev/null || true  # em "waiting restart" o restart direto falha (already exists)
             pm2 restart ponte-zap --update-env
             exit 1
           }
           cp -p ~/ponte_novo/* ~/ponte/
           if [ "$mudou_pacote" = 1 ]; then npm ci --omit=dev --no-audit --no-fund || voltar "o npm ci falhou"; fi
+          pm2 stop ponte-zap >/dev/null || true  # em "waiting restart" o restart direto falha (already exists)
           pm2 restart ponte-zap --update-env
           sleep 30
           estado=$(pm2ponte)

@@ -125,7 +125,7 @@ conf("a ficha traz casos, origem e NB", ficha.includes("B41") && ficha.includes(
 const notas = await call("anotacoes_caso", { caso_id: CASO });
 conf("a linha do tempo traz o autor", notas.includes("Paulo Tercini") && notas.includes("notas de produtor"));
 const ag = await call("agenda", {});
-conf("a agenda traz a tarefa e o prazo fatal de hoje", ag.includes("compromisso") && ag.includes("PRAZO FATAL") && ag.includes("notas de produtor"));
+conf("a agenda traz a tarefa e a data do To Do de hoje, sem chamá-la de prazo fatal", ag.includes("compromisso") && ag.includes("Data do To Do (não é prazo fatal)") && !ag.includes("PRAZO FATAL") && ag.includes("notas de produtor"));
 const nov = await call("novidades", { dias: 3 });
 conf("novidades traz o movimento do PAT", nov.includes("exigência emitida") && !nov.includes("notas de produtor"));
 conf("nenhuma chamada tocou a tabela de credenciais", !pedidos.some((p) => p.includes("credenciais")) && !(busca + ficha + notas + ag + nov).includes("SENHA"));

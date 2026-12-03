@@ -295,6 +295,11 @@ function blocoNovidadesTopo(){
         : "");
 }
 
+// F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele
+const docsNoTexto = ds => { const ns = [...new Set((ds||[]).map(d=>consertarAcentos(String((d&&d.nome)||"").trim())).filter(Boolean))];
+  return ns.length ? ` · 📎 ${ns.slice(0,3).join(" · ")}${ns.length>3?` e mais ${ns.length-3}`:""}` : ""; };
+// o andamento gravado antes de F982 acha o nome pelos documentos das últimas 24 h ligados a ele
+const docsDaNovidade = a => /📎/.test(a.texto||"") ? "" : docsNoTexto((_docsNovos||[]).filter(d=>d.andamento_id && d.andamento_id===a.id));
 // uma linha da caixa de entrada, usada na lista 📣 e no topo do ⭐
 function linhaNovidade(a){
   const k = D.casoPorId.get(a.caso_id) || {};
@@ -307,7 +312,7 @@ function linhaNovidade(a){
         ${c.nome?`<button class="olho" title="copiar o nome"
           onclick="event.stopPropagation();copiar('${escJs(c.nome)}','Nome copiado')">📋</button>`:""}
         ${k.beneficio?`<span class="u-papel" style="text-transform:none">· ${esc(k.beneficio)}</span>`:""}</div>
-      <div class="nov-txt">${esc(a.origem==="pat"?limparHtmlPat(a.texto):a.texto)}</div>
+      <div class="nov-txt">${esc(a.origem==="pat"?limparHtmlPat(a.texto):a.texto)}${esc(docsDaNovidade(a))}</div>
     </div>
     ${/* o link segue o GRAU do próprio andamento: um caso tem os dois, e abrir
          o 1º grau numa novidade do 2º era o defeito que se via na tela */""}
@@ -379,7 +384,7 @@ async function resolverPat(acao, protocolo){
 let _docsNovos = null, _docsNovosEm = 0;
 async function carregarDocsNovos(){
   const desde = new Date(Date.now()-864e5).toISOString();
-  _docsNovos = await api(`/rest/v1/anexos?select=id,nome,caso_id,cliente_id,origem,criado_em&origem=in.(pje,esaj,eproc,pat,crps)&criado_em=gte.${desde}&order=criado_em.desc&limit=500`).catch(()=>null) || [];
+  _docsNovos = await api(`/rest/v1/anexos?select=id,nome,caso_id,cliente_id,andamento_id,origem,criado_em&origem=in.(pje,esaj,eproc,pat,crps)&criado_em=gte.${desde}&order=criado_em.desc&limit=500`).catch(()=>null) || [];
   _docsNovosEm = Date.now();
 }
 function secaoDocsNovos(){
@@ -394,7 +399,7 @@ function secaoDocsNovos(){
     return `<div class="nov"><div class="nov-corpo"><div class="nov-cli" data-cli="${esc(cid)}"><span class="nov-nome">${esc(c.nome||"cliente sem ficha")}</span></div>`
       + [...casos].map(([kid, docs])=>{ const k = D.casoPorId.get(kid) || {};
         return `<div class="nov-txt"><b>${esc(k.beneficio||"sem caso")}</b> · ${docs.length} documento${docs.length>1?"s":""}: ${
-          esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${String(d.nome||"").slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
+          esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${consertarAcentos(String(d.nome||"")).slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
       + `</div></div>`; }).join("");
   return `<details class="docs-novos" open><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
 }
@@ -409,7 +414,9 @@ function renderNovidades(){
     : "Nada novo. Tudo o que os portais trouxeram já foi lido.";
   if(!ns.length){
     document.getElementById("conteudo-meio").innerHTML = (semCaso ||
-      "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>") + secaoDocsNovos();
+      ((_docsNovos||[]).length   // F982 · com documentos novos abaixo, o cabeçalho não diz que a caixa está vazia
+        ? "<p class='meio-sub'>Nenhum andamento novo para ler. Abaixo, os documentos que os portais baixaram nas últimas 24 horas.</p>"
+        : "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>")) + secaoDocsNovos();
     document.querySelectorAll(".nov-cli[data-cli]").forEach(el=>el.onclick=()=>{
       if(el.dataset.cli) abrirFicha(el.dataset.cli); });
     return;
@@ -850,10 +857,43 @@ function estrelaDaLinha(k, t, cli){
   if(k) return `<button class="acao-card ${k.importante?"on":""}" title="Importante" data-estrela="${k.id}">${svg}</button>`;
   if(t && !t.virtual) return `<button class="acao-card ${t.importante?"on":""}" title="Importante" data-estrela-t="${t.id}">${svg}</button>`;
   const ks = cli ? ativos().filter(x=>x.cliente_id===cli.id) : [];
-  if(ks.length) return `<button class="acao-card ${ks.some(x=>x.importante)?"on":""}" title="Importante: todos os casos deste cliente" data-estrela-cli="${cli.id}">${svg}</button>`;
+  if(cli) return `<button class="acao-card ${estrelaCliAcesa(cli.id)?"on":""}" title="Importante${ks.length?": todos os casos deste cliente":""}" data-estrela-cli="${cli.id}">${svg}</button>`;
   return `<button class="acao-card" title="Importante: nada a marcar nesta linha" aria-disabled="true" disabled>${svg}</button>`;
 }
 let limAg = {};
+// F984 · BAIXA DO PRAZO FATAL PELA DATA DO TO DO (Paulo, 01.12.2026). O "Concluir em" que passou do prazo fatal
+// conclui o prazo apenas com juntada de petição no PJe (aviso com Desfazer); sem ela, o prazo fica e a pergunta
+// "Cumprido?" aparece aqui. O gatilho caso_cumprimento_pelo_todo grava casos.ronda.cumprido.
+function secaoCumprido(){
+  const ks = ativos().filter(k=>(k.ronda||{}).cumprido);
+  if(!ks.length) return "";
+  return `<section class="pl-grupo" data-tom="venc"><h3 class="secao">Prazos fatais a confirmar <span class="pl-n">${ks.length}</span></h3>`
+    + ks.map(k=>{ const c = k.ronda.cumprido, cli = D.cliPorId.get(k.cliente_id) || {};
+      const nome = `<a href="#" onclick="event.preventDefault();abrirFicha('${k.cliente_id}')">${esc(cli.nome||"Cliente")}</a>`;
+      return c.por==="pje"
+        ? `<div class="pc-cumpr">${nome}: prazo fatal de ${fmtBarra(c.prazo)} dado por cumprido pela juntada no PJe (${esc(c.juntada||"")}).
+            <button class="btn-mini" onclick="cumprido('${k.id}','ok')">Ciente</button>
+            <button class="btn-mini" onclick="cumprido('${k.id}','desfazer')">Desfazer</button></div>`
+        : `<div class="pc-cumpr">${nome}: o To Do passou para ${fmtBarra(c.todo)}, depois do prazo fatal de ${fmtBarra(c.prazo)}. Cumprido?
+            <button class="btn-mini forte" onclick="cumprido('${k.id}','sim')">Sim</button>
+            <button class="btn-mini" onclick="cumprido('${k.id}','nao')">Não</button></div>`;
+    }).join("") + `</section>`;
+}
+async function cumprido(casoId, resp){
+  const k = D.casoPorId.get(casoId); if(!k || !(k.ronda||{}).cumprido) return;
+  const c = k.ronda.cumprido, ronda = {...k.ronda}; delete ronda.cumprido;
+  const campos = {ronda};
+  if(resp==="sim") campos.prazo = c.todo;
+  if(resp==="desfazer") campos.prazo = c.prazo;
+  try{ await patchCaso(casoId, campos); }catch(e){ return aviso("Não gravou: "+String(e.message||e).slice(0,90)); }
+  Object.assign(k, campos);
+  if(resp==="sim" || resp==="desfazer") api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto: resp==="sim"
+      ? `Prazo fatal de ${fmtBarra(c.prazo)} cumprido (confirmado no Meu Dia).`
+      : `Baixa automática do prazo fatal de ${fmtBarra(c.prazo)} desfeita: o prazo segue aberto.`})}).catch(()=>{});
+  aviso(resp==="nao" ? `Prazo fatal de ${fmtBarra(c.prazo)} mantido` : "Registrado");
+  render();
+}
 function renderAgendaV10(qual){
   const planej = qual==="planejado"; _agIt.clear();
   tituloLista(planej ? "Planejado" : "Meu Dia");
@@ -946,7 +986,7 @@ function renderAgendaV10(qual){
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
       + mencs.slice(0,8).map(linhaMencaoDia).join("")
       + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
-  + (meuDia ? secaoSugeridas() : "")
+  + (meuDia ? secaoCumprido() + secaoSugeridas() : "")
   + secoes.slice(2).map(secao).join("")
   + (adic.length ? `<section class="pl-grupo"><h3 class="secao">Adicionados ao dia <span class="pl-n">${adic.length}</span></h3>`
       + adic.map(([c,ks])=>cartaoCliente(c,ks)).join("") + `</section>` : "")

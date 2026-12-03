@@ -1013,6 +1013,7 @@ async function notificarLembrete(t, c, txt){
 function cliqueNoAviso(d){
   if(d && d.crm==="zap"){ if(d.conversa) abrirConversaDaMencao(d.conversa, d.acao, d.mensagem); else { visao="whatsapp"; render(); } return; }
   if(d && d.crm==="mencao"){ irPara("mencoes"); return; }
+  if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);
   else if(d.acao==="adiar") sonecaTarefa(d.tarefa, 60);

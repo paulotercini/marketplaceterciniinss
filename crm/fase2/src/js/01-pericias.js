@@ -385,6 +385,20 @@ const LISTAS_MOVER=[
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
   ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
+// F982 · o número da lista segue a regra do To Do: caso aberto com tarefa no To Do, naquela lista. O que existe apenas no CRM
+// (cliente em atendimento, pré-caso, caso sem tarefa no To Do, caso de outra lista) aparece no título do contador
+const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro").map(([l,f])=>[f,l]));
+const casosNaListaDoTodo = lista => ativos().filter(k=>k.todo_task_id && listaDe(k)===lista);
+function contagemDaLista(f){
+  const ks = casosDaFase(f), at = f==="escritorio" ? clientesEmAtendimento().length : 0, lista = LISTA_DA_FASE[f];
+  if(!lista) return {n: ks.length + at, tit: ""};
+  const n = casosNaListaDoTodo(lista).length;
+  const pre = ks.filter(ehPreCaso).length, sem = ks.filter(k=>!ehPreCaso(k) && !k.todo_task_id).length,
+        outra = ks.filter(k=>k.todo_task_id && listaDe(k)!==lista).length;
+  const so = [at && `${at} cliente(s) em atendimento`, pre && `${pre} pré-caso(s)`, sem && `${sem} caso(s) sem tarefa no To Do`,
+    outra && `${outra} caso(s) desta fase em outra lista do To Do`].filter(Boolean);
+  return {n, tit: `${n} no To Do${so.length ? `. A tela mostra também, apenas do CRM: ${so.join(", ")}` : ""}`};
+}
 function fecharMenuMover(){ const m=document.getElementById("menu-mover"); if(m) m.remove(); }
 function menuMover(ev, cliId, linha){
   ev.preventDefault(); fecharMenuMover();
@@ -901,7 +915,12 @@ function avisoEtapa(k){
     return `<small class="lc-jan et-velha" title="${cat?"o portal do cliente não publica etapa de outra fase":"etapa escrita à mão: não vai ao portal do cliente"}">${cat?"etapa de outra fase":"etapa fora do catálogo"}</small>${
       p ? sugestaoEtapa(k, p) : `<button class="lc-jan et-aceitar" onclick="escolherEtapa('${k.id}')" title="escolher a etapa"><span aria-hidden="true">Escolher</span><span class="sr-only">escolher a etapa</span></button>`}`;
   }
-  sincronizarEtapaVelha(k, p);
+  // F980 · a decisão atualiza sozinha uma vez por sessão; desfeita, volta a ser só a sugestão com a marca para o portal
+  const chDec = `dec|${k.id}|${k.etapa}|${p ? p.etapa : ""}`;
+  if(etapaPorDecisao(p) && !_velhaVista.has(chDec)){
+    _velhaVista.add(chDec);
+    setTimeout(async () => { const f = await aplicarDecisaoNaEtapa(k, p); avisarDecisoesNaEtapa(f ? [f] : []); }, 0);
+  } else sincronizarEtapaVelha(k, p);
   if(!p) return "";
   return `${p.velha?`<small class="lc-jan et-velha" title="um fato oficial mais novo diz outra coisa; o portal do cliente não publica a etapa desatualizada">etapa desatualizada</small>`:""}${sugestaoEtapa(k, p)}`;
 }
@@ -937,13 +956,52 @@ async function marcarEtapasVelhas(ids){
   try{ for(let i=0; i<alvos.length; i+=60) ands.push(...await todas("andamentos",
       `select=id,caso_id,texto,origem,origem_id,criado_em&origem=in.(pat,pje,crps)&caso_id=in.(${alvos.slice(i,i+60).map(k=>k.id).join(",")})`)); }
   catch(e){ return 0; }
-  let n = 0;
+  let n = 0; const feitos = [];
   for(const k of alvos){
     const p = propostaDeEtapa(k, ands), m = trilhaDe(k).velha;
+    if(etapaPorDecisao(p)){ const f = await aplicarDecisaoNaEtapa(k, p); if(f){ feitos.push(f); n++; continue; } }
     if(p && p.velha && !p.fora && !(m && m.etapa===k.etapa && m.proposta===p.etapa)){
       await marcarEtapaVelha(k, {etapa:k.etapa, proposta:p.etapa, data:p.data}); n++; }
   }
+  avisarDecisoesNaEtapa(feitos);
   return n;
+}
+// F980 · a decisão nova (INSS decidido, acórdão do CRPS, sentença) atualiza a etapa sozinha, com o andamento curto e o
+// Desfazer (pedido do Paulo de 01.12.2026: "CRPS em pauta" ficava com o acórdão de 26/11, "perícia designada" com a sentença).
+// O resto continua só como sugestão (F119): apenas a decisão é fato que não admite outra leitura da etapa.
+const ETAPA_DECISAO = new Set(["decidido","julgado","sentença publicada"]);
+const etapaPorDecisao = p => !!(p && p.velha && !p.fora && !p.mover && ETAPA_DECISAO.has(p.etapa));
+async function aplicarDecisaoNaEtapa(k, p){
+  const antes = {etapa:k.etapa||null, trilha:k.trilha||null, resultado:k.resultado||null, decisao_em:k.decisao_em||null};
+  const tr = {...(trilhaSegueEtapa(k, p.etapa) || trilhaDe(k))}; delete tr.velha;
+  const c = {etapa:p.etapa, trilha:tr};
+  if(p.etapa==="decidido" && p.fase==="inss"){   // como o Aceitar: a decisão do INSS leva o resultado e a data
+    if(p.resultado && (!k.resultado || (k.decisao_em||"") < p.data)) c.resultado = p.resultado;
+    if(!k.decisao_em || k.decisao_em < p.data) c.decisao_em = p.data;
+  }
+  try{ await patchCaso(k.id, c); Object.assign(k, c); }catch(e){ return null; }
+  let andId = null;
+  try{ const [a] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:`Etapa: ${rotuloProposta(p)} (${porDaProposta(p)}; atualizada pela decisão)`, publico:false})}) || [];
+    if(a){ andId = a.id; if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(a); } }catch(e){}
+  return {k, antes, andId};
+}
+function avisarDecisoesNaEtapa(feitos, tit = "Etapa atualizada pela decisão"){
+  if(!feitos.length) return;
+  montarSidebar(); render(); if(clienteAberto) repintarFicha();
+  const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
+  avisoDesfazer(`${tit}: ${quem}`, async () => {
+    for(const f of feitos){
+      Object.assign(f.k, f.antes); await patchCaso(f.k.id, f.antes).catch(()=>{});
+      if(f.andId){ await api(`/rest/v1/andamentos?id=eq.${f.andId}`,{method:"DELETE"}).catch(()=>{});
+        if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(x=>x.id!==f.andId); }
+    }
+    montarSidebar(); render(); if(clienteAberto) repintarFicha(); aviso("A etapa voltou como estava", false);
+  }, 20000);
+}
+// F980 · as etapas já marcadas como desatualizadas por decisão (coletas anteriores) se atualizam ao abrir o CRM
+function etapasPelaDecisao(){
+  return marcarEtapasVelhas(D.casos.filter(k => ETAPA_DECISAO.has((trilhaDe(k).velha||{}).proposta)).map(k=>k.id));
 }
 function casosDoPlanoPat(pl){
   const ids = [...(pl.atualizar||[]), ...(pl.eventos||[]), ...(pl.comentarios||[]), ...(pl.atualizacoes||[])].map(x=>x.caso_id);
@@ -1119,6 +1177,9 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
+    // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
+    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
+        + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", D.mencoes.length],
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
@@ -1127,8 +1188,6 @@ function montarSidebar(){
     ["agendaq","📅 Agenda", contadorAgenda()],
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length
-        + tudoSinalizado().length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
@@ -1174,16 +1233,16 @@ function montarSidebar(){
       din.filter(([id])=>["particulares","rotinas"].includes(id) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
         `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">🔒 só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
       + fasesColab.map(f=>{ const rot=(FASES.find(x=>x[0]===f)||[f, f==="marcos" ? "☕ Marcos" : "🙏 Aposentadorias futuras"])[1];
-          const n = f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
-          return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
+          const cl = f==="aposentadoria_futura" ? {n:cardsApos().length, tit:""} : contagemDaLista(f), n = cl.n;
+          return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${cl.tit?` title="${esc(cl.tit)}"`:""}>${n}</span>`:""}</div>`
             + (f==="aposentadoria_futura" ? itemContrib(rotu) : ""); }).join("");
     document.getElementById("grupo-visoes").innerHTML = "";
     document.getElementById("grupo-visoes").parentElement.style.display = "none";
   } else {
   document.getElementById("grupo-visoes").parentElement.style.display = "";
   document.getElementById("grupo-fases").innerHTML = ordemDasFases().map(([f,rot])=>{   // F867 · Tarefas com Prazo volta ao menu (Paulo, 29.11.2026); segue também no Planejado
-    const n = casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
-    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
+    const {n, tit} = contagemDaLista(f);
+    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${tit?` title="${esc(tit)}"`:""}>${n}</span>`:""}</div>`
       + (f==="aposentadoria_futura" ? itemContrib(rotu) : "");
   }).join("")
   // F68 · os casos de acompanhamento MANUAL têm a lista própria de checagem
@@ -1217,7 +1276,7 @@ function montarSidebar(){
     ["recebimentos","💰 Recebimentos", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
     ["dashboard","📊 Dashboard", null],
     ["patinss","📥 Importar do INSS", null],
-    ...(souAdmin() ? [["config","⚙️ Configurações", null]] : []),
+    ...(souAdmin() ? [["portais","🔑 Portais", null], ["config","⚙️ Configurações", null]] : []),
   ].map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`).join("");
   }
   // F144 · a barra do visual novo, como no mock do Paulo (27.09.2026): HOJE
@@ -1232,6 +1291,7 @@ function montarSidebar(){
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
       item("meudia","☀️ Meu Dia",nMd, nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
+      + item("importante",dd.importante[1],dd.importante[2])
       + item("mencoes","📥 Menções",D.mencoes.length)
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
@@ -1240,7 +1300,7 @@ function montarSidebar(){
       + item("minhas","👤 Atribuídas a mim",dd.minhas[2]);
     const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
-    const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);   // F218
+    const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982
     document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>visiveis.includes(f))
       .map(([f,rot])=>item("fase:"+f, rotV[f]||rot, nFase(f)) + (f==="aposentadoria_futura" ? itemContrib(rotu) : "")).join("");   // F602
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
@@ -1253,7 +1313,7 @@ function montarSidebar(){
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
       + item("direito","⚖️ Análise de Direito",nDir)
       ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
-    const mais = ["importante","particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
+    const mais = ["particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">🔒 só você</span>`:""); }).join("")
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;

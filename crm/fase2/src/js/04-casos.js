@@ -175,19 +175,104 @@ function dashboardDoCaso(k, ands){
   return `<div class="db-dash">${dbDespacho(k, ands)}</div>`;
 }
 // F467: o Último andamento do portal fica abaixo das anotações do escritório (pedido do Paulo de 09.11.2026)
+// F974 · CARTÕES POR SUBPROCESSO (pedido do Paulo de 01.12.2026; criação automática com Desfazer): o agravo interno,
+// os embargos e o cumprimento do e-SAJ usam o MESMO número do principal, então o cartão separa pela classe que
+// fecha o texto do movimento; no CRPS, um cartão por NUP; no INSS, um por protocolo. Desfazer junta ao principal.
+// F975 · inclui as siglas do PJe (CumSenFaz, CumSen, AI) e os incidentes de pagamento (RPV, precatório)
+const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat|embargos de declara/i; // F999 · embargos de declaração ficam no cartão principal (decisão do Paulo, 02.12.2026)
+// o número que FECHA o texto (o do processo da classe); numDoAndPje pega o primeiro, que pode ser o do incidente citado no corpo
+function numFimDoAndPje(a){ return soDig((String((a&&a.texto)||"").match(/(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\s*$/)||[])[1]||"") || soDig(numDoAndPje(a)||""); }
+function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
+function gruposDoCaso(k, ands, fase){
+  const desf = new Set(((k.ronda||{}).subs_desfeitos)||[]);
+  if(fase==="judicial"){
+    const ch0 = a=>{ const c = classeDoAndPje(a), x = `${numFimDoAndPje(a)}|${c}`; return RX_SUBPROC.test(c) && !RX_NAO_SUB.test(c) && !desf.has(x) ? x : ""; };
+    const subs = [...new Set(andamentosPje(ands).map(ch0).filter(Boolean))];
+    // F994 · o 1º grau do principal anuncia o cumprimento ("Execução/Cumprimento de Sentença Iniciada") com a classe do
+    // principal; esse movimento é do cumprimento, e não pode puxar o cartão principal do 2º grau para o 1º (caso relatado pelo Paulo, 02.12.2026)
+    const ch = a=>{ const x = ch0(a); if(x) return x; if(!/cumprimento|execu[cç][aã]o/i.test(String(a.texto||"").split(" — ")[0])) return "";
+      const n = numFimDoAndPje(a); return subs.find(s=>s.startsWith(`${n}|`) && /cumprimento|execu/i.test(s)) || ""; };
+    // F995 · o e-SAJ dá ao incidente o número do principal, mas cita o próprio ("0001299-67.2026... - Cumprimento Provisório")
+    // num movimento do principal; esse número vai ao título e aos botões Ler, Baixar e Detalhes do cartão
+    const txts = andamentosPje(ands).map(a=>String(a.texto||""));
+    const numProprio = c=>{ const rx = new RegExp(`(\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4})\\s*-\\s*${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+      for(const t of txts){ const m = t.match(rx); if(m) return m[1]; } return ""; };
+    return subs.length ? [{chave:"", f:a=>!ch(a)}, ...subs.map(s=>{ const c = s.split("|")[1], n = numProprio(c) || "";
+      return {chave:s, rot: n ? `${c} ${n}` : c, num: n, auto:true, f:a=>ch(a)===s}; })] : [null];
+  }
+  if(fase==="conselho"){
+    const nups = [...new Map(crpsBlocos(k).filter(b=>soDig(b.nup||"")).map(b=>[soDig(b.nup), b.nup])).values()];
+    return nups.length>1 ? nups.map(n=>({chave:soDig(n), rot:`NUP ${n}`, f:y=>soDig(y.nup||"")===soDig(n)})) : [null];
+  }
+  if(fase==="inss"){
+    const prot = a=>(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||"";
+    const ps = [...new Set((ands||[]).filter(a=>!a.excluir && a.origem==="pat").map(prot).filter(Boolean))];
+    return ps.length>1 ? ps.map((p,i)=>({chave:p, rot:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
+  }
+  return [null];
+}
+// F995 · o número próprio do incidente entra em casos.processos (com o pai) para que a extensão colete as cópias dele;
+// até lá o cartão não oferece Ler nem Baixar, que mostrariam as cópias do principal. Desfazer retira o registro.
+const _subRegistrado = new Set();
+function registrarSubs(k, gs){
+  const tem = new Set((Array.isArray(k.processos) ? k.processos : []).map(p=>soDig((p&&p.numero)||p)).concat(soDig(k.processo||"")));
+  const novos = gs.filter(g=>g && g.auto && g.num && !tem.has(soDig(g.num)) && !_subRegistrado.has(`${k.id}|${soDig(g.num)}`));
+  if(!novos.length || typeof patchCaso!=="function") return;
+  novos.forEach(g=>_subRegistrado.add(`${k.id}|${soDig(g.num)}`));
+  const processos = [...(Array.isArray(k.processos) ? k.processos : []), ...novos.map(g=>({numero:g.num, classe:g.chave.split("|")[1], pai:k.processo||"", auto:true}))];
+  patchCaso(k.id, {processos}).then(()=>{ k.processos = processos; }).catch(()=>novos.forEach(g=>_subRegistrado.delete(`${k.id}|${soDig(g.num)}`)));
+}
+function dbAndGrupos(k, ands, fase, par){ const gs = gruposDoCaso(k, ands, fase); if(fase==="judicial") registrarSubs(k, gs);
+  return gs.map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
+async function dbSubDesfazer(id, chave){
+  const k = (D.casos||[]).find(x=>x.id===id); if(!k) return;
+  const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
+  const cls = chave.split("|")[1], processos = (Array.isArray(k.processos) ? k.processos : []).filter(p=>!(p && p.auto && p.pai && p.classe===cls));
+  await patchCaso(id, {ronda, processos}); k.ronda = ronda; k.processos = processos; repintarFicha();
+}
+// F987 · no cumprimento do acórdão o INSS volta a agir (novo protocolo, NB, implantação): o caso no Conselho com
+// decisão do CRPS e movimento do Meu INSS depois dela mostra também o cartão do INSS (pedido do Paulo, 02.12.2026)
+function cumprimentoNoInss(k, ands){
+  if(faseEfetiva(k)!=="conselho") return false;
+  let dec = "";
+  for(const b of crpsBlocos(k)) for(const e of (b.eventos||[])){
+    const t = dsa(e.bruto||e.resumo||"");
+    // F988 · só o acórdão favorável (total ou parcial) ou o envio para cumprimento obrigam o INSS a cumprir; a negativa
+    // não, e o movimento do Meu INSS depois dela é de outro pedido (observação do Paulo, 02.12.2026)
+    if(/\bdar(-lhe)? provimento|deu provimento|provimento parcial|cumprimento de acordao|acordao cumprido|analise de acordao/.test(t) && !/negar|nego\b/.test(t)){ const d = isoCrps(e.data)||""; if(d && (!dec || d<dec)) dec = d; }
+  }
+  return !!dec && (ands||[]).some(a=>!a.excluir && a.origem==="pat" && String(dataDoDb(a)||"").slice(0,10) > dec);
+}
+// F987 · os cartões ligados ou desligados à mão na Gestão do caso prevalecem sobre a escolha automática
+const CARTOES_CASO = [["inss","INSS"],["conselho","CRPS"],["judicial","Judicial"]];
+function cartoesDoCaso(k, ands){
+  const fase = faseEfetiva(k), auto = {[fase]:true};
+  if(trilhaParalela(k) && fase!=="judicial") auto.judicial = "par";
+  if(cumprimentoNoInss(k, ands)) auto.inss = true;
+  const mao = trilhaDe(k).cartoes || {};
+  return {fase, auto, liga: f => f in mao ? mao[f] : !!auto[f]};
+}
 function dashboardPe(k, ands){
-  const fase = faseEfetiva(k);
-  let and = dbAndamento(k, ands, fase, false);
+  const {fase, auto, liga} = cartoesDoCaso(k, ands);
+  let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
+  if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
-  if(!and && fase==="pagamento") and = dbAndamento(k, ands, "judicial", false);
-  const par = trilhaParalela(k) && fase!=="judicial" ? dbAndamento(k, ands, "judicial", true) : "";
-  return and || par ? `<div class="db-dash db-pe">${and}${par}</div>` : "";
+  if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
+  return and ? `<div class="db-dash db-pe">${and}</div>` : "";
+}
+async function alternarCartao(id, f){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const mao = {...(trilhaDe(k).cartoes||{})};
+  // automático → ligado → desligado → automático
+  if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
+  const trilha = {...trilhaDe(k), cartoes:mao};
+  await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands)}${composerCaso(k)}${quadroTarefas(k)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${composerCaso(k)}${quadroTarefas(k)}${dashboardDoCaso(k, ands)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
 // F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
 // e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.
@@ -215,7 +300,7 @@ function quadroAnalises(k, ands){
 }
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
-  // F974 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
+  // F1001 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
   document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli])").forEach(el=>{
     el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check")) return; if(pcliLigado()) abrirPainelCli(el); };
   });
@@ -271,7 +356,7 @@ function ligarCartoes(){
   document.querySelectorAll("[data-estrela-cli]").forEach(b=>b.onclick=async e=>{   // F464 · sem caso na linha
     e.stopPropagation();
     await estrelaFicha(b.dataset.estrelaCli);
-    b.classList.toggle("on", ativos().some(x=>x.cliente_id===b.dataset.estrelaCli && x.importante));
+    b.classList.toggle("on", estrelaCliAcesa(b.dataset.estrelaCli));
   });
   document.querySelectorAll("[data-fogo]").forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
@@ -357,6 +442,7 @@ function renderBase(){
   if(visao==="novidades") return renderNovidades();
   if(visao==="acervo") return renderAcervo();
   if(visao==="patinss") return renderImportarPat();
+  if(visao==="portais") return souAdmin() ? renderPortais() : renderMeuDia();   // F989
   if(visao==="config") return souAdmin() ? renderConfig() : renderMeuDia();
   if(visao==="auditoria") return souAdmin() ? renderAuditoria() : renderMeuDia();
   if(visao==="parcerias") return renderParcerias();
@@ -371,7 +457,7 @@ function renderBase(){
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante);
-    subt="As anotações marcadas ⭐/⚡, os processos importantes e, no topo, o que os portais trouxeram e ninguém leu ainda."; }
+    subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
@@ -402,7 +488,7 @@ function renderBase(){
       `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
       `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
     +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>` + chipsEsp;
++`</div>` + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -432,8 +518,16 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    if(visao==="importante" && matrizImp) meio.innerHTML = chipsCol + matrizImportante(filtroColab); else
-    meio.innerHTML = chipsCol + (visao==="importante" ? blocoSinalizados() + blocoNovidadesTopo() : "")
+    // F999 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma lista corrida, em ordem
+    // alfabética, com os clientes sem caso entre os demais; as anotações marcadas ficam abaixo; as Novidades e a matriz saíram
+    if(visao==="importante"){
+      const gs = [...grupoClientes(casosSel), ...clientesImportantesSemCaso().filter(c=>!filtroColab).map(c=>[c,[]])];
+      if(!ler("crm_ordem:importante")) gs.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const sin = blocoSinalizados();
+      meio.innerHTML = chipsCol + (gs.map(([c,ks])=>cartaoCliente(c,ks)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+        + sin;
+    } else
+    meio.innerHTML = chipsCol
       + (emAtend.length?`<h3 class="secao">🟡 Em atendimento — buscando documentos (${emAtend.length})</h3>`
           + emAtend.map(c=>cartaoCliente(c,[])).join(""):"")
       + ((visao==="fase:escritorio" && casosSel.length)
@@ -794,7 +888,7 @@ async function conferirPje(coletaId){
         // a data do movimento, o que era mais velho nascia invisível. A data
         // verdadeira do movimento vai no texto.
         plano.andamentos.push({ caso_id:k.id, numero:p.numero, origem_id:oid,
-          texto:`${prefixoPje(dados)}${dados.grau?` (${dados.grau})`:""}: ${m.texto} — em ${fmt(m.data)} ${m.hora} — ${p.classe||"processo"} ${p.numero}` });
+          texto:`${prefixoPje(dados)}${dados.grau?` (${dados.grau})`:""}: ${m.texto}${docsNoTexto(m.docs)} — em ${fmt(m.data)} ${m.hora} — ${p.classe||"processo"} ${p.numero}` });
         plano.resumo.movimentos++; novos++;
       }
       if(!novos) plano.resumo.sem_mudanca++;

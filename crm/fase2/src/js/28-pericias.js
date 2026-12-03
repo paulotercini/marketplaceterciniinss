@@ -100,6 +100,9 @@ function lcGestao(k){
       <button class="chip-acomp ${k.gratuidade==="concedida"?"on":""}" onclick="mudarGratuidade('${k.id}','concedida')" title="a justiça gratuita foi deferida">Concedida</button>
       <button class="chip-acomp ${k.gratuidade==="negada"?"on":""}" onclick="mudarGratuidade('${k.id}','negada')" title="indeferida ou não pedida: a linha do caso passa a mostrar Sem gratuidade, em vermelho">Não concedida</button>
       <span class="lc-vazio">${k.gratuidade?"clique de novo para limpar":"não informada"}</span></div>`:""}
+    <div class="lc-linha"><span class="lc-k">Cartões</span>${(()=>{ const mao = trilhaDe(k).cartoes||{};
+      return CARTOES_CASO.map(([f, r])=>`<button class="chip-acomp ${mao[f]===true?"on":""}" onclick="alternarCartao('${k.id}','${f}')"
+        title="clique para alternar entre automático, ligado e desligado">${r}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}</button>`).join(""); })()}</div>
     <div class="lc-linha"><span class="lc-k">Comentário fixo</span>${fx.texto
       ? `<span class="lc-fixo-txt">${esc(fx.texto)}</span>${fx.lembrar_em?`<span class="lc-papel">lembrar ${fmtBarra(fx.lembrar_em)}</span>`:""}
          <button class="btn-mini" onclick="lcEditarFixo('${k.id}')">✎ editar</button>`
@@ -1347,7 +1350,13 @@ function linhaTempoCaso(k){
   const pg = (D.pagamentos||[]).filter(p=>p.caso_id===k.id);
   const pago = pg.filter(p=>p.status!=="aberto" && p.pago_em).map(p=>p.pago_em).sort();
   const impl = !!k.dib || /^(pagamento|encerrado)$/.test(k.fase||"");
-  const cli = D.cliPorId.get(k.cliente_id) || {}, ini = andsDoCaso(k).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
+  // F982 · depois de fusão ou de número levado, o início é o mais antigo entre este caso, os casos fundidos nele e os que
+  // dividem com ele um número (NB, protocolo, NUP, processo); a DER também é contato
+  const prim = x => andsDoCaso(x).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0];
+  const meus = new Set(Object.values(numerosDoCaso(k)).flat().map(soDig).filter(Boolean));
+  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
+    || Object.values(numerosDoCaso(x)).flat().some(n=>meus.has(soDig(n)))));
+  const cli = D.cliPorId.get(k.cliente_id) || {}, ini = [prim(k), k.der, ...ligados.flatMap(x=>[prim(x), x.criado_em, x.der])].filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
     || [cli.criado_em, k.criado_em].filter(Boolean).sort()[0];
   const a0 = {escritorio:ini, inss:k.der, conselho:k.ro_protocolado_em, judicial:k.ajuizado_em};
   const segs = [

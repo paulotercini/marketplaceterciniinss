@@ -197,36 +197,36 @@ function composerCaso(k){
   // do clique o que vai nascer. Tarefa e Lembrete são as duas naturezas da
   // F116 (uma exclui a outra); desligadas as duas, a anotação vai sem tarefa.
   // teste 11.88, REC-06: no compositor de chaves a Tarefa nasce desligada, e a anotação simples grava sem clique a mais
-  if(v10 && !tfTocado){ tfNatureza = null; tfQuem = []; tfData = null; }
-  const tg = (nat, rot, dica) => `<button class="esc-tg tf-nt ${tfNatureza===nat?"on":""}" data-nat="${nat}"
-          aria-pressed="${tfNatureza===nat}" onclick="tfNat('${nat}',this)" title="${dica}">${rot}</button>`;
+  // F990 · Atribuir a e Retorno sempre à vista (decisão do Paulo de 01.12.2026): a atribuição do caso vem acesa, e a data faz a tarefa
+  if(v10 && !tfTocado){ tfNatureza = null; tfQuem = equipe.slice(0,1); tfData = null; tfAtrMudou = false; }
   const prazoTg = listaDe(k)!=="🗓 Tarefas com Prazo"
     ? `<label class="esc-tg esc-tg-pz" title="prazo fatal: o dia em que o direito morre. O caso vai para 🗓 Tarefas com Prazo, ordenado pela data fatal">
-          <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">Prazo<span class="sr-only"> fatal</span></label>`
+          <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">+ Prazo fatal</label>`
     : prazoRow;
-  const pessoas = `${equipeAtiva().map(co=>`<button class="esc-pill fx-av tf-eq"
-          data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="${esc(co.nome)}"
-          onclick="tfPessoa('${co.id}',this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
-        <button class="esc-pill tf-todos" id="tf-todos" onclick="tfTodos()" title="a equipe inteira: uma tarefa para cada colaborador ativo">todos</button>
-        ${seletorRevisor("tf-rev")}`;
+  const pessoas = equipeAtiva().map(co=>{ const on = (tfQuem||[]).includes(co.id);
+    return `<button class="esc-pill fx-av tf-eq${on?" on":""}" aria-pressed="${on}"
+          data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="atribuir a ${esc(co.nome)}"
+          onclick="tfPessoa('${co.id}',this)">${esc(co.nome.split(" ")[0])}</button>`; }).join("");
   const quando = [["hoje","Hoje"],["amanha","Amanhã"],["3","+3 dias"],["7","+7 dias"]].map(([q,r])=>
           `<button class="esc-pill btn-rap tf-dt" data-tfd="${q}" onclick="tfDia('${q}',this)">${r}</button>`).join("")
         + `<button class="esc-pill btn-rap tf-dt" id="tf-escolher" onclick="tfEscolherData(this)" title="escolher a data no calendário">Escolher</button>
-        <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">`;
+        <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">
+        <button class="esc-pill btn-rap tf-dt" data-tfd="sem" onclick="tfDia('sem',this)" title="anotar sem data de retorno">sem data</button>`;
   const escrever = v10
     ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12">
       ${area}${encerrado ? "" : botaoGravarCaso(k)}
       <div class="esc-barra" id="tf-box">
-        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span>${tg("compromisso","Tarefa","trabalho marcado para alguém num dia")}${prazoTg}${tg("lembrete","Lembrete","só um aviso no dia, por padrão para você")}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
-        <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf"${tfNatureza?"":" hidden"}>
-          <span class="rotulo-rap">Quem faz</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Quando</span><span class="esc-pes">${quando}</span>
-          <span class="rotulo-rap">Repetir</span><span class="esc-pes"><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
-          <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label></span></div>
+        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
+        <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
+          <span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Retorno</span><span class="esc-pes">${quando}</span>
+          <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
+          <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
+        <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
         <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Tarefa · Prazo · Lembrete</span></div>
-          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Registrar</button></div>
+          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Retorno · Prazo</span></div>
+          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
       </div>
       <div id="and-prazo-chip"></div>
       ${caixas}

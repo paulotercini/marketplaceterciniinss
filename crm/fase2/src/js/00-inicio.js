@@ -40,9 +40,29 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
   if(!faltaConfig()) return;
   try{
     const g=JSON.parse(ler("crm_cfg")||"null");
-    if(g && g.url && g.key){ CONFIG.SUPABASE_URL=g.url; CONFIG.ANON_KEY=g.key; }
+    if(g && g.url && g.key){ CONFIG.SUPABASE_URL=g.url; CONFIG.ANON_KEY=g.key; return; }
   }catch(e){}
+  // F979 · sem configuração guardada, o banco do escritório (decisão do Paulo, 01.12.2026): a chave anon é
+  // pública e quem protege os dados é o RLS. O CONFIG acima segue em branco para a trava do publicar.py.
+  CONFIG.SUPABASE_URL = "https://bhdyatqaebpzufridwkh.supabase.co";
+  CONFIG.ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoZHlhdHFhZWJwenVmcmlkd2toIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTM2OTcsImV4cCI6MjEwMTIyOTY5N30.JuGvGSbe25ilADjOvSznUna9dFgJwaKedgrJEpytYSI";
 })();
+// F976 · erro de tela vai ao banco (erros_tela), para localizar travamentos que o servidor não vê.
+// shortcut: até 20 por carga da página, sem fila offline; ampliar se o volume exigir.
+let errosEnviados = 0;
+function registrarErroTela(msg, onde){
+  if(faltaConfig() || errosEnviados >= 20) return;
+  errosEnviados++;
+  try{
+    fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
+      headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
+        Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
+      body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
+        tela:location.hash.slice(0,200), navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+  }catch(e){}
+}
+window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
+window.addEventListener("unhandledrejection", e => registrarErroTela(e.reason && e.reason.message || e.reason, e.reason && e.reason.stack));
 function guardarConfig(){
   const url=(document.getElementById("cfg-url").value||"").trim().replace(/\/+$/,"");
   const key=(document.getElementById("cfg-key").value||"").trim();
@@ -138,6 +158,23 @@ function termosBusca(txt){
   const fortes = termos.filter(t=>!LIGACOES.has(t));
   return (fortes.length ? fortes : termos);
 }
+// F982 · o termo casa com a palavra do nome com até 1 letra de diferença (2 a partir de 8 letras), inteira ou no começo dela
+function termoPerto(t, w){
+  if(w.includes(t)) return true;
+  if(t.length < 4 || /\d/.test(t)) return false;
+  const k = t.length >= 8 ? 2 : 1;
+  return distLetras(t, w) <= k || distLetras(t, w.slice(0, t.length)) <= k;
+}
+function distLetras(a, b){   // Levenshtein com troca de letras vizinhas
+  if(Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length:a.length+1}, (_, i)=>[i, ...Array(b.length).fill(0)]);
+  for(let j=1; j<=b.length; j++) d[0][j] = j;
+  for(let i=1; i<=a.length; i++) for(let j=1; j<=b.length; j++){
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
 function pesquisar(txt){
   const termos = termosBusca(txt);
   if(!termos.length) return [];
@@ -145,6 +182,11 @@ function pesquisar(txt){
   let achados = D.clientes.filter(c=>{ if(fichaJuntada(c)) return false; if(c._ix==null) reindexarCliente(c); return termos.every(t=>c._ix.includes(t)); });
   // F447 · o telefone copiado do WhatsApp (+55) ou sem o nono dígito: vale pelos 8 últimos dígitos
   if(!achados.length && termos.length===1 && /^\d{8,13}$/.test(termos[0])) achados = clientesDoTelefone(termos[0]).filter(c=>!fichaJuntada(c));
+  // F982 · uma letra trocada, faltando ou sobrando no nome ainda acha o cliente, apenas quando a busca exata não traz ninguém
+  if(!achados.length && termos.some(t=>/[a-z]/.test(t))){
+    const perto = c => { const ws = (c._nome_ix||"").split(/[^a-z0-9]+/); return termos.every(t=>ws.some(w=>termoPerto(t, w))); };
+    achados = D.clientes.filter(c=>!fichaJuntada(c) && perto(c));   // a busca exata acima já indexou todos
+  }
   // quem casa pelo NOME aparece primeiro; depois, nome mais curto (mais exato)
   const noNome = c => termos.every(t=>(c._nome_ix||"").includes(t));
   return achados.sort((a,b)=>{
@@ -628,14 +670,18 @@ async function iniciar(){
       // sem rede o recarregarZap trocaria a lista pela mensagem de "banco sem tabelas"
       if(visao==="whatsapp" && navigator.onLine && typeof recarregarZap==="function") recarregarZap(true).catch(()=>{}); });
     vigiarLembretes(); setInterval(vigiarLembretes, 30000);
-    setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500); }   // F537: a gravação interrompida volta com Continuar
+    ligarTempoReal();   // F993
+    setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500);
+    if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
+  if(!window._faixaZap){ window._faixaZap = setInterval(()=>faixaZapGeral().catch(()=>{}), 60000); faixaZapGeral().catch(()=>{}); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
     ponto(); setInterval(ponto, 60000); }
@@ -1084,7 +1130,7 @@ function renderAuditoria(){
     return `<div class="caso aud-lista">
       <button class="aud-cab" onclick="abrirListaAuditoria('${escJs(nome)}')" aria-expanded="${aberta}">
         <b>${esc(nome)}</b>
-        <span class="meio-sub">${x.abertas||0} aberta(s) no To Do, ${x.com_data||0} com data</span>
+        <span class="meio-sub">${x.abertas||0} aberta(s) no To Do, ${x.com_data||0} com data · ${casosNaListaDoTodo(nome).length} no CRM agora</span>
         <span class="aud-n${x.divergencias?"":" ok"}">${x.divergencias ? x.divergencias+" diferença(s)" : "igual"}</span>
       </button>
       ${tipos?`<div class="aud-tipos">${tipos}</div>`:""}
@@ -1192,7 +1238,7 @@ const CARGA_1 = {
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")

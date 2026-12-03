@@ -106,6 +106,8 @@ function escolherProcesso(cliId, ativos){
     const per = r&&(r.ini||r.dcb) ? (r.ini && (!r.dcb || r.ini<=r.dcb) ? `${fmtBarra(r.ini)} a ${r.dcb?fmtBarra(r.dcb):"hoje"}` : `DCB ${fmtBarra(r.dcb)}`) : "";
     return {nb:g.nb, tit:[esp&&(nomeDaEspecie(esp)||esp), per, r&&r.sit].filter(Boolean).join(" · ")}; };
   let i = 0;
+  // F982 · fusão assistida: o que o Organizar já sabe propor aparece no botão, para o cliente com casos repetidos
+  const nOrg = (()=>{ try{ return planoOrganizar(cliId).passos.length; }catch(e){ return 0; } })();
   document.getElementById("modal").innerHTML=`
     <div class="modal-fundo" onclick="event.stopPropagation()">
       <div class="modal-cx esc-cx" role="dialog" aria-labelledby="esc-t">
@@ -115,8 +117,8 @@ function escolherProcesso(cliId, ativos){
           <button class="btn-mini" onclick="fecharEscolha()" title="voltar para a lista">✕</button>
         </div>
         <div class="esc-cols">${lista.map(g=>{ const nb = nbDe(g); return g.ks.map(k=>cartaoEscolha(cliId, k, i++, minhas.get(k.id) || null, meuId===k.id, nb)).join(""); }).join("")}</div>
-        <div class="proc-org"><span class="meio-sub">${ordem.length<10?`Teclas 1 a ${ordem.length} escolhem o caso.`:""}</span><button class="btn-mini" onclick="fecharEscolha();abrirOrganizar('${cliId}')"
-          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar<span class="sr-only"> os números destes casos</span></button></div>
+        <div class="proc-org"><span class="meio-sub">${ordem.length<10?`Teclas 1 a ${ordem.length} escolhem o caso.`:""}</span><button class="btn-mini${nOrg?" forte":""}" onclick="fecharEscolha();abrirOrganizar('${cliId}')"
+          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar${nOrg?`: ${nOrg} sugestão(ões)`:""}<span class="sr-only"> os números destes casos</span></button></div>
       </div>
     </div>`;
   document.getElementById("modal").style.display="block";

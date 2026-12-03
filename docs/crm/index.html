@@ -2511,6 +2511,9 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .app:not(.celular) .zt-menu .zt-cel.zt-lupa{display:none}
   .app:not(.celular) .zt-acoes>.zt-btn.zt-desler{display:inline-flex}
   .app:not(.celular) .zt-menu .zt-cel.zt-desler{display:none}
+  #faixa-zap-geral{position:sticky;top:0;z-index:calc(var(--z-painel) + 30);background:var(--p-vermelho-20);color:var(--p-branco);
+    padding:10px 16px;font-size:15px;text-decoration:underline;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #faixa-zap-geral button{background:var(--p-branco);color:var(--p-vermelho-20);border:0;border-radius:6px;padding:4px 12px;font-weight:700;cursor:pointer}
   .zl-faixa{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:4px 12px;border:0;
     border-radius:8px;background:var(--prox-f,var(--p-laranja-2));color:var(--prox,var(--p-laranja-43));font:inherit;font-size:12px;font-weight:500;cursor:pointer;text-align:left}
   .zl-faixa i{flex:none;background:var(--prox,var(--p-laranja-43))}
@@ -3918,6 +3921,7 @@ html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
 html[data-tema="v10"] span.db-logo{cursor:default}
 html[data-tema="v10"] .db-desp .db-corpo{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+html[data-tema="v10"] .db-desp .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db-quem{width:22px;height:22px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--p-branco);font-size:12px;font-weight:700;margin-top:2px}
 html[data-tema="v10"] .db-autor{font-size:12px;color:var(--db-cinza);margin-bottom:2px}
 html[data-tema="v10"] .db-txt{font-size:15px;line-height:1.5;white-space:pre-line;margin:0}
@@ -7506,24 +7510,39 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .busca input:focus-visible,.nova input:focus-visible,#paleta input:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
 @media (pointer:coarse){html[data-tema="v10"] .seg-colab button,.mcal-g button,#pcli .mcal-g button,.lo-seg button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.det-imp.det-grav.gravando,.escrever .esc-grav.gravando{animation:none}}
-/* F881 · quadro Tarefas do caso */
-.tq{border:1px solid var(--borda);border-radius:10px;background:var(--p-branco);padding:10px 12px;margin:8px 0}
-.tq-cab{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.tq-cab h3{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza);margin:0}
-.tq-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--borda)}
-.tq-n2{padding-left:24px}.tq-n3{padding-left:48px}
-.tq-feita .tq-tit{text-decoration:line-through;color:var(--cinza)}
-.tq-tit{flex:1;min-width:0}
-.tq-cnt,.tq-todo{font-size:12px;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 4px}
-.tq-dt{position:relative;font-size:12px;color:var(--cinza);white-space:nowrap;cursor:pointer}
-.tq-dt input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.tq-av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--cor-eq);color:var(--p-branco);font-size:12px;font-weight:500}
-.tq-mais{border:0;background:none;color:var(--azul);font-weight:500;cursor:pointer;padding:0 4px}
-.tq-nova,.tq-nova-sub{display:flex;align-items:center;gap:8px;padding:6px 0}
-.tq-nova-sub{padding-left:24px}
-.tq-in{flex:1;border:0;border-bottom:1px dashed var(--borda);background:none;font:inherit;padding:4px 0;color:var(--texto)}
-.tq-previa{font-size:12px;color:var(--azul)}
-.tq-vazio{color:var(--cinza);margin:0}
+/* F985 · cartão Prazos e tarefas (artefato aprovado em 01.12.2026) */
+.tq{border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);overflow:hidden;margin:8px 0}
+.tq-cab{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--p-vermelho-21);color:var(--p-branco);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.tq-n{margin-left:auto;background:color-mix(in srgb,var(--p-branco) 22%,transparent);border-radius:4px;padding:0 6px;font-variant-numeric:tabular-nums}
+.tq-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--borda)}
+.tq-cab+.tq-it{border-top:0}
+.tq-selo{font-size:12px;font-weight:500;border-radius:4px;padding:2px 6px;text-align:center;white-space:nowrap;border:1px solid var(--borda);color:var(--cinza)}
+.tq-selo.fatal{background:var(--p-vermelho-21);border-color:var(--p-vermelho-21);color:var(--p-branco)}
+.tq-txt{min-width:0}
+.tq-data{font-weight:500;font-variant-numeric:tabular-nums}
+.tq-conta{font-weight:500;color:var(--cinza);margin-left:6px}
+.tq-conta.urg{color:var(--p-vermelho-21)}.tq-conta.venc{color:var(--p-vermelho-21);font-weight:500}
+.tq-desc{color:var(--cinza);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tq-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--cor-eq);color:var(--p-branco);font-size:12px;font-weight:500}
+.tq-orig{grid-column:1/-1;background:var(--fundo);border:1px solid var(--borda);border-radius:6px;padding:10px 12px;font-size:13px}
+.tq-meta{display:flex;gap:8px;align-items:center;color:var(--cinza);font-size:12px;margin-bottom:4px}
+.tq-orig-txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.tq-orig mark{background:var(--p-ambar-6);color:inherit;border-radius:2px;padding:0 2px}
+.tq-link{border:0;background:none;padding:0;margin-top:6px;color:var(--sist);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer}
+.tq-rod{padding:8px 12px;border-top:1px solid var(--borda)}.tq-rod .tq-link{margin-top:0}
+.tq-feita{opacity:.55}.tq-feita :is(.tq-desc,.tq-data){text-decoration:line-through}
+.tq-foco{background:var(--p-ambar-5)!important;transition:background .6s}
+@media (prefers-reduced-motion:reduce){.tq-foco{transition:none}}
+/* F990 · Escrever com Atribuir a e Retorno à vista, as providências e o ⋯ de repetir e revisar */
+html[data-tema="v10"] .esc-v12 .esc-rep{grid-column:1/-1}
+html[data-tema="v10"] .esc-v12 .esc-rep>summary{display:inline-flex;align-items:center;list-style:none;cursor:pointer}
+html[data-tema="v10"] .esc-v12 .esc-rep>summary::-webkit-details-marker{display:none}
+html[data-tema="v10"] .esc-v12 .esc-rep[open]>.esc-pes{margin-top:8px}
+html[data-tema="v10"] .esc-v12 .esc-provs{display:flex;flex-direction:column;gap:6px}
+html[data-tema="v10"] .esc-v12 .esc-provs:empty{display:none}
+html[data-tema="v10"] .esc-v12 .esc-prov{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;border:1px solid var(--borda);border-radius:6px;background:var(--branco);color:var(--texto);font:inherit;font-size:13px}
+@media (max-width:480px){.tq-it{grid-template-columns:minmax(0,1fr) auto auto auto}.tq-selo{grid-column:1/-1;justify-self:start}}
 /* destaque do atendimento agendado no canto direito da barra Responder/Nota interna/Indicar à IA */
 .ze-modos-linha{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .ze-agend-dest{margin-left:auto;margin-bottom:6px;padding:2px 10px;border-radius:8px;background:var(--p-azul-3);color:var(--p-azul-43);font-size:12px;font-weight:500}
@@ -7537,6 +7556,8 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
 .app.celular .aq-ev-h .aq-selo{font-size:0;width:8px;height:8px;padding:0;flex:none;border-radius:2px;background:var(--p-laranja-43)}
 .app.celular .aq-ev-h .aq-selo.ok{background:var(--p-verde-32)}
 .app.celular .aq-ev-por{display:none}
+/* F984 · Meu Dia: prazos fatais a confirmar */
+.pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
 </style>
 </head>
 <body>
@@ -7549,7 +7570,7 @@ html[data-tema="v10"] .ltc .ltc-y.ltc-sd{color:var(--p-cinza-20);font-weight:400
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.73</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.88</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -7712,9 +7733,29 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
   if(!faltaConfig()) return;
   try{
     const g=JSON.parse(ler("crm_cfg")||"null");
-    if(g && g.url && g.key){ CONFIG.SUPABASE_URL=g.url; CONFIG.ANON_KEY=g.key; }
+    if(g && g.url && g.key){ CONFIG.SUPABASE_URL=g.url; CONFIG.ANON_KEY=g.key; return; }
   }catch(e){}
+  // F979 · sem configuração guardada, o banco do escritório (decisão do Paulo, 01.12.2026): a chave anon é
+  // pública e quem protege os dados é o RLS. O CONFIG acima segue em branco para a trava do publicar.py.
+  CONFIG.SUPABASE_URL = "https://bhdyatqaebpzufridwkh.supabase.co";
+  CONFIG.ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoZHlhdHFhZWJwenVmcmlkd2toIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTM2OTcsImV4cCI6MjEwMTIyOTY5N30.JuGvGSbe25ilADjOvSznUna9dFgJwaKedgrJEpytYSI";
 })();
+// F976 · erro de tela vai ao banco (erros_tela), para localizar travamentos que o servidor não vê.
+// shortcut: até 20 por carga da página, sem fila offline; ampliar se o volume exigir.
+let errosEnviados = 0;
+function registrarErroTela(msg, onde){
+  if(faltaConfig() || errosEnviados >= 20) return;
+  errosEnviados++;
+  try{
+    fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
+      headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
+        Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
+      body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
+        tela:location.hash.slice(0,200), navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+  }catch(e){}
+}
+window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
+window.addEventListener("unhandledrejection", e => registrarErroTela(e.reason && e.reason.message || e.reason, e.reason && e.reason.stack));
 function guardarConfig(){
   const url=(document.getElementById("cfg-url").value||"").trim().replace(/\/+$/,"");
   const key=(document.getElementById("cfg-key").value||"").trim();
@@ -7810,6 +7851,23 @@ function termosBusca(txt){
   const fortes = termos.filter(t=>!LIGACOES.has(t));
   return (fortes.length ? fortes : termos);
 }
+// F982 · o termo casa com a palavra do nome com até 1 letra de diferença (2 a partir de 8 letras), inteira ou no começo dela
+function termoPerto(t, w){
+  if(w.includes(t)) return true;
+  if(t.length < 4 || /\d/.test(t)) return false;
+  const k = t.length >= 8 ? 2 : 1;
+  return distLetras(t, w) <= k || distLetras(t, w.slice(0, t.length)) <= k;
+}
+function distLetras(a, b){   // Levenshtein com troca de letras vizinhas
+  if(Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length:a.length+1}, (_, i)=>[i, ...Array(b.length).fill(0)]);
+  for(let j=1; j<=b.length; j++) d[0][j] = j;
+  for(let i=1; i<=a.length; i++) for(let j=1; j<=b.length; j++){
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
 function pesquisar(txt){
   const termos = termosBusca(txt);
   if(!termos.length) return [];
@@ -7817,6 +7875,11 @@ function pesquisar(txt){
   let achados = D.clientes.filter(c=>{ if(fichaJuntada(c)) return false; if(c._ix==null) reindexarCliente(c); return termos.every(t=>c._ix.includes(t)); });
   // F447 · o telefone copiado do WhatsApp (+55) ou sem o nono dígito: vale pelos 8 últimos dígitos
   if(!achados.length && termos.length===1 && /^\d{8,13}$/.test(termos[0])) achados = clientesDoTelefone(termos[0]).filter(c=>!fichaJuntada(c));
+  // F982 · uma letra trocada, faltando ou sobrando no nome ainda acha o cliente, apenas quando a busca exata não traz ninguém
+  if(!achados.length && termos.some(t=>/[a-z]/.test(t))){
+    const perto = c => { const ws = (c._nome_ix||"").split(/[^a-z0-9]+/); return termos.every(t=>ws.some(w=>termoPerto(t, w))); };
+    achados = D.clientes.filter(c=>!fichaJuntada(c) && perto(c));   // a busca exata acima já indexou todos
+  }
   // quem casa pelo NOME aparece primeiro; depois, nome mais curto (mais exato)
   const noNome = c => termos.every(t=>(c._nome_ix||"").includes(t));
   return achados.sort((a,b)=>{
@@ -8300,14 +8363,18 @@ async function iniciar(){
       // sem rede o recarregarZap trocaria a lista pela mensagem de "banco sem tabelas"
       if(visao==="whatsapp" && navigator.onLine && typeof recarregarZap==="function") recarregarZap(true).catch(()=>{}); });
     vigiarLembretes(); setInterval(vigiarLembretes, 30000);
-    setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500); }   // F537: a gravação interrompida volta com Continuar
+    ligarTempoReal();   // F993
+    setTimeout(()=>verGravacaoGuardada().catch(()=>{}), 1500);
+    if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
+  if(!window._faixaZap){ window._faixaZap = setInterval(()=>faixaZapGeral().catch(()=>{}), 60000); faixaZapGeral().catch(()=>{}); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
   if(zq){ history.replaceState(null, "", location.pathname); abrirConversaDaMencao(zq, qs.get("acao"), qs.get("m")); }
   else if(qs.get("mencoes")){ history.replaceState(null, "", location.pathname); irPara("mencoes"); }
+  else if(qs.get("portais")){ history.replaceState(null, "", location.pathname); irPara("portais"); }   // F989
   if(!presencaLigada){ presencaLigada = true;
     const ponto = () => api(`/rest/v1/rpc/zap_presenca`,{method:"POST", body:"{}"}).catch(()=>{});
     ponto(); setInterval(ponto, 60000); }
@@ -8756,7 +8823,7 @@ function renderAuditoria(){
     return `<div class="caso aud-lista">
       <button class="aud-cab" onclick="abrirListaAuditoria('${escJs(nome)}')" aria-expanded="${aberta}">
         <b>${esc(nome)}</b>
-        <span class="meio-sub">${x.abertas||0} aberta(s) no To Do, ${x.com_data||0} com data</span>
+        <span class="meio-sub">${x.abertas||0} aberta(s) no To Do, ${x.com_data||0} com data · ${casosNaListaDoTodo(nome).length} no CRM agora</span>
         <span class="aud-n${x.divergencias?"":" ok"}">${x.divergencias ? x.divergencias+" diferença(s)" : "igual"}</span>
       </button>
       ${tipos?`<div class="aud-tipos">${tipos}</div>`:""}
@@ -8864,7 +8931,7 @@ const CARGA_1 = {
     listaPref: ()=>todas("lista_pref","select=*").catch(()=>[]),
     cfgs: ()=>todas("config_app","select=*").catch(()=>[]),
     seguidores: ()=>todas("caso_seguidores",`select=caso_id,colaborador_id&colaborador_id=eq.${eu.id}`).catch(()=>[]),   // F441
-    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null").catch(()=>[]),
+    tarefasAnd: ()=>todas("andamento_tarefas","select=*&concluida_em=is.null&titulo=is.null&todo_task_id=is.null").catch(()=>[]),
       // 🔔 lembretes do cliente, com o histórico de avisos embutido — a
       // tabela pode nem existir num banco atrasado, daí o catch,
     lembs: ()=>todas("lembretes","select=*,lembrete_avisos(colaborador_id,em,canal)&ativo=is.true&order=proximo_em")
@@ -9331,6 +9398,20 @@ const LISTAS_MOVER=[
   ["🙏 Aposentadorias Futuras","aposentadoria_futura"], ["💵 Pagamentos","pagamento"],
   ["☕ Marcos","outro"],   // F857 · a lista Marcos também recebe tarefa movida
 ];
+// F982 · o número da lista segue a regra do To Do: caso aberto com tarefa no To Do, naquela lista. O que existe apenas no CRM
+// (cliente em atendimento, pré-caso, caso sem tarefa no To Do, caso de outra lista) aparece no título do contador
+const LISTA_DA_FASE = Object.fromEntries(LISTAS_MOVER.filter(([,f])=>f!=="outro").map(([l,f])=>[f,l]));
+const casosNaListaDoTodo = lista => ativos().filter(k=>k.todo_task_id && listaDe(k)===lista);
+function contagemDaLista(f){
+  const ks = casosDaFase(f), at = f==="escritorio" ? clientesEmAtendimento().length : 0, lista = LISTA_DA_FASE[f];
+  if(!lista) return {n: ks.length + at, tit: ""};
+  const n = casosNaListaDoTodo(lista).length;
+  const pre = ks.filter(ehPreCaso).length, sem = ks.filter(k=>!ehPreCaso(k) && !k.todo_task_id).length,
+        outra = ks.filter(k=>k.todo_task_id && listaDe(k)!==lista).length;
+  const so = [at && `${at} cliente(s) em atendimento`, pre && `${pre} pré-caso(s)`, sem && `${sem} caso(s) sem tarefa no To Do`,
+    outra && `${outra} caso(s) desta fase em outra lista do To Do`].filter(Boolean);
+  return {n, tit: `${n} no To Do${so.length ? `. A tela mostra também, apenas do CRM: ${so.join(", ")}` : ""}`};
+}
 function fecharMenuMover(){ const m=document.getElementById("menu-mover"); if(m) m.remove(); }
 function menuMover(ev, cliId, linha){
   ev.preventDefault(); fecharMenuMover();
@@ -9847,7 +9928,12 @@ function avisoEtapa(k){
     return `<small class="lc-jan et-velha" title="${cat?"o portal do cliente não publica etapa de outra fase":"etapa escrita à mão: não vai ao portal do cliente"}">${cat?"etapa de outra fase":"etapa fora do catálogo"}</small>${
       p ? sugestaoEtapa(k, p) : `<button class="lc-jan et-aceitar" onclick="escolherEtapa('${k.id}')" title="escolher a etapa"><span aria-hidden="true">Escolher</span><span class="sr-only">escolher a etapa</span></button>`}`;
   }
-  sincronizarEtapaVelha(k, p);
+  // F980 · a decisão atualiza sozinha uma vez por sessão; desfeita, volta a ser só a sugestão com a marca para o portal
+  const chDec = `dec|${k.id}|${k.etapa}|${p ? p.etapa : ""}`;
+  if(etapaPorDecisao(p) && !_velhaVista.has(chDec)){
+    _velhaVista.add(chDec);
+    setTimeout(async () => { const f = await aplicarDecisaoNaEtapa(k, p); avisarDecisoesNaEtapa(f ? [f] : []); }, 0);
+  } else sincronizarEtapaVelha(k, p);
   if(!p) return "";
   return `${p.velha?`<small class="lc-jan et-velha" title="um fato oficial mais novo diz outra coisa; o portal do cliente não publica a etapa desatualizada">etapa desatualizada</small>`:""}${sugestaoEtapa(k, p)}`;
 }
@@ -9883,13 +9969,52 @@ async function marcarEtapasVelhas(ids){
   try{ for(let i=0; i<alvos.length; i+=60) ands.push(...await todas("andamentos",
       `select=id,caso_id,texto,origem,origem_id,criado_em&origem=in.(pat,pje,crps)&caso_id=in.(${alvos.slice(i,i+60).map(k=>k.id).join(",")})`)); }
   catch(e){ return 0; }
-  let n = 0;
+  let n = 0; const feitos = [];
   for(const k of alvos){
     const p = propostaDeEtapa(k, ands), m = trilhaDe(k).velha;
+    if(etapaPorDecisao(p)){ const f = await aplicarDecisaoNaEtapa(k, p); if(f){ feitos.push(f); n++; continue; } }
     if(p && p.velha && !p.fora && !(m && m.etapa===k.etapa && m.proposta===p.etapa)){
       await marcarEtapaVelha(k, {etapa:k.etapa, proposta:p.etapa, data:p.data}); n++; }
   }
+  avisarDecisoesNaEtapa(feitos);
   return n;
+}
+// F980 · a decisão nova (INSS decidido, acórdão do CRPS, sentença) atualiza a etapa sozinha, com o andamento curto e o
+// Desfazer (pedido do Paulo de 01.12.2026: "CRPS em pauta" ficava com o acórdão de 26/11, "perícia designada" com a sentença).
+// O resto continua só como sugestão (F119): apenas a decisão é fato que não admite outra leitura da etapa.
+const ETAPA_DECISAO = new Set(["decidido","julgado","sentença publicada"]);
+const etapaPorDecisao = p => !!(p && p.velha && !p.fora && !p.mover && ETAPA_DECISAO.has(p.etapa));
+async function aplicarDecisaoNaEtapa(k, p){
+  const antes = {etapa:k.etapa||null, trilha:k.trilha||null, resultado:k.resultado||null, decisao_em:k.decisao_em||null};
+  const tr = {...(trilhaSegueEtapa(k, p.etapa) || trilhaDe(k))}; delete tr.velha;
+  const c = {etapa:p.etapa, trilha:tr};
+  if(p.etapa==="decidido" && p.fase==="inss"){   // como o Aceitar: a decisão do INSS leva o resultado e a data
+    if(p.resultado && (!k.resultado || (k.decisao_em||"") < p.data)) c.resultado = p.resultado;
+    if(!k.decisao_em || k.decisao_em < p.data) c.decisao_em = p.data;
+  }
+  try{ await patchCaso(k.id, c); Object.assign(k, c); }catch(e){ return null; }
+  let andId = null;
+  try{ const [a] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:`Etapa: ${rotuloProposta(p)} (${porDaProposta(p)}; atualizada pela decisão)`, publico:false})}) || [];
+    if(a){ andId = a.id; if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(a); } }catch(e){}
+  return {k, antes, andId};
+}
+function avisarDecisoesNaEtapa(feitos, tit = "Etapa atualizada pela decisão"){
+  if(!feitos.length) return;
+  montarSidebar(); render(); if(clienteAberto) repintarFicha();
+  const quem = feitos.length===1 ? `“${feitos[0].k.etapa}”` : `${feitos.length} casos`;
+  avisoDesfazer(`${tit}: ${quem}`, async () => {
+    for(const f of feitos){
+      Object.assign(f.k, f.antes); await patchCaso(f.k.id, f.antes).catch(()=>{});
+      if(f.andId){ await api(`/rest/v1/andamentos?id=eq.${f.andId}`,{method:"DELETE"}).catch(()=>{});
+        if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(x=>x.id!==f.andId); }
+    }
+    montarSidebar(); render(); if(clienteAberto) repintarFicha(); aviso("A etapa voltou como estava", false);
+  }, 20000);
+}
+// F980 · as etapas já marcadas como desatualizadas por decisão (coletas anteriores) se atualizam ao abrir o CRM
+function etapasPelaDecisao(){
+  return marcarEtapasVelhas(D.casos.filter(k => ETAPA_DECISAO.has((trilhaDe(k).velha||{}).proposta)).map(k=>k.id));
 }
 function casosDoPlanoPat(pl){
   const ids = [...(pl.atualizar||[]), ...(pl.eventos||[]), ...(pl.comentarios||[]), ...(pl.atualizacoes||[])].map(x=>x.caso_id);
@@ -10065,6 +10190,9 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
+    // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
+    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
+        + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", D.mencoes.length],
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
@@ -10073,8 +10201,6 @@ function montarSidebar(){
     ["agendaq","📅 Agenda", contadorAgenda()],
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length
-        + tudoSinalizado().length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
@@ -10120,16 +10246,16 @@ function montarSidebar(){
       din.filter(([id])=>["particulares","rotinas"].includes(id) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
         `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">🔒 só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
       + fasesColab.map(f=>{ const rot=(FASES.find(x=>x[0]===f)||[f, f==="marcos" ? "☕ Marcos" : "🙏 Aposentadorias futuras"])[1];
-          const n = f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
-          return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
+          const cl = f==="aposentadoria_futura" ? {n:cardsApos().length, tit:""} : contagemDaLista(f), n = cl.n;
+          return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${cl.tit?` title="${esc(cl.tit)}"`:""}>${n}</span>`:""}</div>`
             + (f==="aposentadoria_futura" ? itemContrib(rotu) : ""); }).join("");
     document.getElementById("grupo-visoes").innerHTML = "";
     document.getElementById("grupo-visoes").parentElement.style.display = "none";
   } else {
   document.getElementById("grupo-visoes").parentElement.style.display = "";
   document.getElementById("grupo-fases").innerHTML = ordemDasFases().map(([f,rot])=>{   // F867 · Tarefas com Prazo volta ao menu (Paulo, 29.11.2026); segue também no Planejado
-    const n = casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);
-    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`
+    const {n, tit} = contagemDaLista(f);
+    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${tit?` title="${esc(tit)}"`:""}>${n}</span>`:""}</div>`
       + (f==="aposentadoria_futura" ? itemContrib(rotu) : "");
   }).join("")
   // F68 · os casos de acompanhamento MANUAL têm a lista própria de checagem
@@ -10163,7 +10289,7 @@ function montarSidebar(){
     ["recebimentos","💰 Recebimentos", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
     ["dashboard","📊 Dashboard", null],
     ["patinss","📥 Importar do INSS", null],
-    ...(souAdmin() ? [["config","⚙️ Configurações", null]] : []),
+    ...(souAdmin() ? [["portais","🔑 Portais", null], ["config","⚙️ Configurações", null]] : []),
   ].map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont">${n}</span>`:""}</div>`).join("");
   }
   // F144 · a barra do visual novo, como no mock do Paulo (27.09.2026): HOJE
@@ -10178,6 +10304,7 @@ function montarSidebar(){
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
       item("meudia","☀️ Meu Dia",nMd, nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
+      + item("importante",dd.importante[1],dd.importante[2])
       + item("mencoes","📥 Menções",D.mencoes.length)
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
@@ -10186,7 +10313,7 @@ function montarSidebar(){
       + item("minhas","👤 Atribuídas a mim",dd.minhas[2]);
     const visiveis = ["prazo","escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura"];
     const rotV = {};   // F236 · os nomes das listas são os mesmos para todos (os da barra do colaborador)
-    const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : casosDaFase(f).length + (f==="escritorio"?clientesEmAtendimento().length:0);   // F218
+    const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982
     document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>visiveis.includes(f))
       .map(([f,rot])=>item("fase:"+f, rotV[f]||rot, nFase(f)) + (f==="aposentadoria_futura" ? itemContrib(rotu) : "")).join("");   // F602
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
@@ -10199,7 +10326,7 @@ function montarSidebar(){
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
       + item("direito","⚖️ Análise de Direito",nDir)
       ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
-    const mais = ["importante","particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
+    const mais = ["particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">🔒 só você</span>`:""); }).join("")
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;
@@ -10841,7 +10968,10 @@ const ESPECIE_POR_CODIGO = {
   // sufixo _PREVIDENCIARIO é a resposta que o nome do serviço não dava. O
   // acidentário (B94) ainda não apareceu — quando aparecer, entra aqui.
   AUXILIO_ACIDENTE_PREVIDENCIARIO: 'B36',
+  PENSAO_POR_MORTE_PREVIDENCIARIA: 'B21',   // F982 · apareceu nas coletas de 11.2026
 };
+// F982 · o acidentário segue o mesmo padrão de nome do INSS (sufixo _ACIDENTARIO): auxílio-acidente acidentário é B94
+const especiePorCodigo = c => ESPECIE_POR_CODIGO[c] || (/^AUXILIO_ACIDENTE_ACIDENTARI/.test(c) ? 'B94' : null);
 
 const CANAIS = {
   ENTIDADE_CONVENIADA: 'Protocolado pelo escritório (convênio OAB)',
@@ -10872,7 +11002,7 @@ function especieDe(tarefa) {
   const s = SERVICOS[limpo(t.siglaServico)];
   // a sigla diz o TIPO e os marcadores; o código do INSS, quando vem, tem a
   // última palavra sobre a espécie
-  const porCodigo = ESPECIE_POR_CODIGO[limpo(t.especieBeneficio)] || null;
+  const porCodigo = especiePorCodigo(limpo(t.especieBeneficio));
   if (!s) {
     if (porCodigo)
       return { tipo: 'beneficio', especie: porCodigo, beneficio: null,
@@ -11907,7 +12037,8 @@ async function aplicarPatDeVerdade(){
   for(const det of ((arquivoPat&&arquivoPat.detalhes)||[])){
     if(!(det.em_exigencia || det.situacao==="Em exigência")) continue;
     const p = digitos(det.protocolo);
-    const k = p && D.casos.find(x=>!x.exigencia_prazo && (x.protocolos||[]).some(y=>digitos(y)===p));
+    const doProt = p ? D.casos.filter(x=>(x.protocolos||[]).some(y=>digitos(y)===p)) : [];
+    const k = [...doProt.filter(x=>x.fase!=="encerrado"), ...doProt.filter(x=>x.fase==="encerrado")].find(x=>!x.exigencia_prazo);   // F982 · o caso aberto primeiro
     const ato = k && atoDaExigencia(det);
     if(!ato) continue;
     const prazo = prazoDaExigencia(ato.data);
@@ -12605,18 +12736,28 @@ function dbNumeros(k){
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  const nota = notas.find(a=>!a.responde_a), resp = nota && notas.find(a=>a.responde_a===nota.id);
-  const au = nota && D.colPorId.get(nota.autor_id), aberto = !!_dbAnt.get(k.id);
-  const corpo = nota
-    ? `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
+  // F986 · até as 3 últimas anotações (pedido do Paulo de 01.12.2026), menos quando são longas: para em ~900 letras
+  const topo = notas.filter(a=>!a.responde_a), vis = [];
+  for(let i=0, soma=0; i<topo.length && vis.length<3; i++){
+    const n = String(topo[i].texto||"").length;
+    if(vis.length && soma + n > 900) break;
+    vis.push(topo[i]); soma += n;
+  }
+  const nota = vis[0], aberto = !!_dbAnt.get(k.id);
+  const umaNota = (x, i) => {
+    const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id && !/^↳ /.test(a.texto||""));   // F990 · a providência já está no texto da anotação
+    return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
-        <p class="db-txt">${dbDataHora(nota.criado_em)}${esc(String(nota.texto||"").slice(0,1000))}</p>
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`
+        <p class="db-txt">${dbDataHora(x.criado_em)}${esc(String(x.texto||"").slice(0, i ? 600 : 1000))}</p>
+        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||"").slice(0,400))}</div>` : ""}</div></div>`;
+  };
+  const corpo = nota
+    ? vis.map(umaNota).join("")
     : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
   // Prorrogar só com data a mover, o retorno ou a volta à fila (F473, pedido do Paulo de 09.11.2026); sem ela, só o Anotar
   const prorroga = !!k.prazo && reagendavel(itemDoCaso(k));
   // F546 · "Ver anotações anteriores" no canto direito da linha do Anotar (pedido do Paulo de 12.11.2026)
-  const ant = dbAnteriores(k, Math.max(0, notas.filter(a=>!a.responde_a).length-1), "anotações", aberto, `dbVerAnt('${k.id}')`);
+  const ant = dbAnteriores(k, Math.max(0, topo.length-vis.length), "anotações", aberto, `dbVerAnt('${k.id}')`);
   const acoes = podeGravarCaso() ? `<div class="ae-acoes db-acoes">
       <button type="button" class="btn-mini pri" data-ae="anotar">Anotar</button>
       ${nota ? `<button type="button" class="btn-mini" data-ae="responder" data-and="${nota.id}" title="Responder a esta anotação ou seguir a tarefa dela">Responder</button>` : ""}
@@ -12645,10 +12786,11 @@ function dbListaDias(itens, max, desc){
     return partes.length===1 ? `<li>${dia} ${esc(partes[0])}</li>` : `<li>${dia}<ul>${partes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></li>`; });
   return {html: `<ul class="db-mov db-movs">${lis.join("")}</ul>`, usados};
 }
-function dbAndamento(k, ands, fase, par){
+function dbAndamento(k, ands, fase, par, grp){
   let it = null;
   if(fase==="inss"){
-    const pats = (ands||[]).filter(a=>!a.excluir && a.origem==="pat").sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1);
+    let pats = (ands||[]).filter(a=>!a.excluir && a.origem==="pat").sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1);
+    if(grp) pats = pats.filter(grp.f);
     const a = pats[0]; if(!a) return "";
     const sit = pats.map(x=>String(x.origem_id||"")).find(o=>o.startsWith("situacao:"));
     const prot = protocolosDe(k)[0];
@@ -12666,7 +12808,8 @@ function dbAndamento(k, ands, fase, par){
     // F547 · os três últimos andamentos como estão na tela do e-SISREC (o status cru), do mais novo
     // ao mais antigo, agrupados por dia como no cartão do PJe (pedido do Paulo de 12.11.2026)
     const ts = e => { const d = String(e.data||""); return /^\d{4}-/.test(d) ? d : (CRPS.dataParaISO(d)||""); };
-    const evs = crpsBlocos(k).flatMap(b=>(b.eventos||[]).map(e=>({e, nup:b.nup, t:ts(e)}))).sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+    let evs = crpsBlocos(k).flatMap(b=>(b.eventos||[]).map(e=>({e, nup:b.nup, t:ts(e)}))).sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+    if(grp) evs = evs.filter(grp.f);
     const x = evs[0]; if(!x) return "";
     const lin = y=>({d:isoCrps(y.e.data)||"", partes:[y.e.bruto||y.e.resumo||""]});
     const tres = evs.slice(0,3), doc = tres.flatMap(y=>y.e.arquivos||[]).find(a=>a.storage);
@@ -12676,9 +12819,10 @@ function dbAndamento(k, ands, fase, par){
       abrir: x.nup ? `window.open('${escJs(linkERecursos(x.nup))}','_blank','noopener')` : "", n:evs.length-3, aba:"crps", rot:"andamentos",
       ant:()=>dbListaDias(evs.slice(3).map(lin), 0, true).html, bts:f=>dbBotoes(k, "crps", soDig(x.nup||""), "", f)};
   } else if(fase==="judicial"){
-    let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); const a = pj[0]; if(!a) return "";
-    const num = numDoAndPje(a), dig = num ? soDig(num) : "";
-    if(dig) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
+    let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); if(grp) pj = pj.filter(grp.f); const a = pj[0]; if(!a) return "";
+    // F995 · no cartão de subprocesso o grupo já separa os movimentos; o número é o próprio do incidente, quando citado
+    const sub = !!(grp && grp.auto), num = sub && grp.num ? grp.num : sub ? numFimDoAndPje(a) : numDoAndPje(a), dig = num ? soDig(num) : "";
+    if(dig && !sub) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
     const sis = sisCurtoDoMov(a), href = linkPjeDoAndamento(a, k) || linkPjeDoCaso(k);
     // F523 · proposta A (escolha do Paulo de 11.11.2026): a situação, a fila do TRF3 e só os dois movimentos relevantes.
     // F529 · tudo do grau do último movimento: o processo na Turma Recursal não mostra o órgão nem os movimentos do 1º grau
@@ -12690,16 +12834,18 @@ function dbAndamento(k, ands, fase, par){
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
       href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
       // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
-      bts:f=>dbBotoes(k, "cnj", dig, sis, (href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
+      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
     : `<span class="db-logo" aria-hidden="true">${it.logo}</span>`;
-  const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${it.aba}`);
+  const cAnt = it.aba + (grp && grp.chave ? `:${grp.chave}` : ""), rotG = grp && grp.rot ? ` · ${esc(grp.rot)}` : "";
+  const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${cAnt}`);
+  const desf = grp && grp.auto ? `<button type="button" class="db-ant" onclick="dbSubDesfazer('${k.id}','${escJs(grp.chave)}')" title="Juntar este cartão ao do processo principal">Desfazer</button>` : "";
   const quando = dbUltimo(it.iso);
   return `<section class="db db-and ${it.cls}" aria-label="Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}">
-    <div class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}</h3><span class="db-when">${quando}</span>${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</div>${lcHtml(k, it.aba)}
-    ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${it.aba}')` : `irSubAba('${it.aba}')`))}
+    <div class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</div>${lcHtml(k, it.aba)}
+    ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${escJs(cAnt)}')` : `irSubAba('${it.aba}')`))}
     ${abre ? `<div class="db-pn" role="region" aria-label="${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores no ${esc(it.onde)}"><h4>${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores</h4>${it.ant()}</div>` : ""}</section>`;
 }
 // F645 · O PAINEL LATERAL DO CLIENTE (protótipo "Painel do Cliente Tercini", pedido do Paulo de 18.11.2026). O clique no
@@ -12757,7 +12903,7 @@ async function pcliMontar(){
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl"><div class="pcl-ult">Carregando…</div></div>
       <button type="button" class="ae-mais" data-pc="ant">Ver anotações anteriores</button><div class="pcl-ant"></div></section>`
-    // F974 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
+    // F1001 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
     : `<section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no atendimento…" aria-label="Escrever no atendimento"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl">${(n=>n.length ? n.map(a=>`<div class="pcl-ult">${pclNota({texto:a.texto, criado_em:a.em, autor_id:a.autor_id}, 1000)}</div>`).join("") : `<div class="pcl-ult">Sem anotação da equipe.</div>`)(((cli.campos||{}).atendimento||[]).slice(-5).reverse())}</div></section>`}`;
@@ -12779,7 +12925,7 @@ async function pcliMontar(){
     t.outerHTML = r.map(a=>`<div class="pcl-ult">${pclNota(a, 1000)}</div>`).join("");
   });
 }
-// F974 · a tarefa pessoal no mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, e Anotações (tarefas.anotacoes)
+// F1001 · a tarefa pessoal no mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, e Anotações (tarefas.anotacoes)
 function pcliTarefa(el){
   el = [...document.querySelectorAll(".cartao[data-tarefa]")].find(x=>(x.dataset.sel||"")===_pcli.sel) || el; _pcli.el = el;
   const it = el.dataset.sel && _agIt.get(el.dataset.sel), t = it && it.t; if(!t) return fecharPainelCli();
@@ -12830,7 +12976,7 @@ async function pcliAcao(p, b, cli){
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra") return p.classList.toggle("pcl-cal-on"); // F664 · no celular o calendário só abre pelo Outra
   if(a==="dia") return pcliReagendar(p, b.dataset.data);
-  if(a==="para" && !(p._it && p._it.k)){   // F974 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
+  if(a==="para" && !(p._it && p._it.k)){   // F1001 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
     const antes = cli.campos||{}, para = b.dataset.id===antes.atribuido ? null : b.dataset.id;
     const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
     cli.campos = {...antes, atribuido:para};
@@ -13030,19 +13176,104 @@ function dashboardDoCaso(k, ands){
   return `<div class="db-dash">${dbDespacho(k, ands)}</div>`;
 }
 // F467: o Último andamento do portal fica abaixo das anotações do escritório (pedido do Paulo de 09.11.2026)
+// F974 · CARTÕES POR SUBPROCESSO (pedido do Paulo de 01.12.2026; criação automática com Desfazer): o agravo interno,
+// os embargos e o cumprimento do e-SAJ usam o MESMO número do principal, então o cartão separa pela classe que
+// fecha o texto do movimento; no CRPS, um cartão por NUP; no INSS, um por protocolo. Desfazer junta ao principal.
+// F975 · inclui as siglas do PJe (CumSenFaz, CumSen, AI) e os incidentes de pagamento (RPV, precatório)
+const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat|embargos de declara/i; // F999 · embargos de declaração ficam no cartão principal (decisão do Paulo, 02.12.2026)
+// o número que FECHA o texto (o do processo da classe); numDoAndPje pega o primeiro, que pode ser o do incidente citado no corpo
+function numFimDoAndPje(a){ return soDig((String((a&&a.texto)||"").match(/(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\s*$/)||[])[1]||"") || soDig(numDoAndPje(a)||""); }
+function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
+function gruposDoCaso(k, ands, fase){
+  const desf = new Set(((k.ronda||{}).subs_desfeitos)||[]);
+  if(fase==="judicial"){
+    const ch0 = a=>{ const c = classeDoAndPje(a), x = `${numFimDoAndPje(a)}|${c}`; return RX_SUBPROC.test(c) && !RX_NAO_SUB.test(c) && !desf.has(x) ? x : ""; };
+    const subs = [...new Set(andamentosPje(ands).map(ch0).filter(Boolean))];
+    // F994 · o 1º grau do principal anuncia o cumprimento ("Execução/Cumprimento de Sentença Iniciada") com a classe do
+    // principal; esse movimento é do cumprimento, e não pode puxar o cartão principal do 2º grau para o 1º (caso relatado pelo Paulo, 02.12.2026)
+    const ch = a=>{ const x = ch0(a); if(x) return x; if(!/cumprimento|execu[cç][aã]o/i.test(String(a.texto||"").split(" — ")[0])) return "";
+      const n = numFimDoAndPje(a); return subs.find(s=>s.startsWith(`${n}|`) && /cumprimento|execu/i.test(s)) || ""; };
+    // F995 · o e-SAJ dá ao incidente o número do principal, mas cita o próprio ("0001299-67.2026... - Cumprimento Provisório")
+    // num movimento do principal; esse número vai ao título e aos botões Ler, Baixar e Detalhes do cartão
+    const txts = andamentosPje(ands).map(a=>String(a.texto||""));
+    const numProprio = c=>{ const rx = new RegExp(`(\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4})\\s*-\\s*${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+      for(const t of txts){ const m = t.match(rx); if(m) return m[1]; } return ""; };
+    return subs.length ? [{chave:"", f:a=>!ch(a)}, ...subs.map(s=>{ const c = s.split("|")[1], n = numProprio(c) || "";
+      return {chave:s, rot: n ? `${c} ${n}` : c, num: n, auto:true, f:a=>ch(a)===s}; })] : [null];
+  }
+  if(fase==="conselho"){
+    const nups = [...new Map(crpsBlocos(k).filter(b=>soDig(b.nup||"")).map(b=>[soDig(b.nup), b.nup])).values()];
+    return nups.length>1 ? nups.map(n=>({chave:soDig(n), rot:`NUP ${n}`, f:y=>soDig(y.nup||"")===soDig(n)})) : [null];
+  }
+  if(fase==="inss"){
+    const prot = a=>(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||"";
+    const ps = [...new Set((ands||[]).filter(a=>!a.excluir && a.origem==="pat").map(prot).filter(Boolean))];
+    return ps.length>1 ? ps.map((p,i)=>({chave:p, rot:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
+  }
+  return [null];
+}
+// F995 · o número próprio do incidente entra em casos.processos (com o pai) para que a extensão colete as cópias dele;
+// até lá o cartão não oferece Ler nem Baixar, que mostrariam as cópias do principal. Desfazer retira o registro.
+const _subRegistrado = new Set();
+function registrarSubs(k, gs){
+  const tem = new Set((Array.isArray(k.processos) ? k.processos : []).map(p=>soDig((p&&p.numero)||p)).concat(soDig(k.processo||"")));
+  const novos = gs.filter(g=>g && g.auto && g.num && !tem.has(soDig(g.num)) && !_subRegistrado.has(`${k.id}|${soDig(g.num)}`));
+  if(!novos.length || typeof patchCaso!=="function") return;
+  novos.forEach(g=>_subRegistrado.add(`${k.id}|${soDig(g.num)}`));
+  const processos = [...(Array.isArray(k.processos) ? k.processos : []), ...novos.map(g=>({numero:g.num, classe:g.chave.split("|")[1], pai:k.processo||"", auto:true}))];
+  patchCaso(k.id, {processos}).then(()=>{ k.processos = processos; }).catch(()=>novos.forEach(g=>_subRegistrado.delete(`${k.id}|${soDig(g.num)}`)));
+}
+function dbAndGrupos(k, ands, fase, par){ const gs = gruposDoCaso(k, ands, fase); if(fase==="judicial") registrarSubs(k, gs);
+  return gs.map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
+async function dbSubDesfazer(id, chave){
+  const k = (D.casos||[]).find(x=>x.id===id); if(!k) return;
+  const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
+  const cls = chave.split("|")[1], processos = (Array.isArray(k.processos) ? k.processos : []).filter(p=>!(p && p.auto && p.pai && p.classe===cls));
+  await patchCaso(id, {ronda, processos}); k.ronda = ronda; k.processos = processos; repintarFicha();
+}
+// F987 · no cumprimento do acórdão o INSS volta a agir (novo protocolo, NB, implantação): o caso no Conselho com
+// decisão do CRPS e movimento do Meu INSS depois dela mostra também o cartão do INSS (pedido do Paulo, 02.12.2026)
+function cumprimentoNoInss(k, ands){
+  if(faseEfetiva(k)!=="conselho") return false;
+  let dec = "";
+  for(const b of crpsBlocos(k)) for(const e of (b.eventos||[])){
+    const t = dsa(e.bruto||e.resumo||"");
+    // F988 · só o acórdão favorável (total ou parcial) ou o envio para cumprimento obrigam o INSS a cumprir; a negativa
+    // não, e o movimento do Meu INSS depois dela é de outro pedido (observação do Paulo, 02.12.2026)
+    if(/\bdar(-lhe)? provimento|deu provimento|provimento parcial|cumprimento de acordao|acordao cumprido|analise de acordao/.test(t) && !/negar|nego\b/.test(t)){ const d = isoCrps(e.data)||""; if(d && (!dec || d<dec)) dec = d; }
+  }
+  return !!dec && (ands||[]).some(a=>!a.excluir && a.origem==="pat" && String(dataDoDb(a)||"").slice(0,10) > dec);
+}
+// F987 · os cartões ligados ou desligados à mão na Gestão do caso prevalecem sobre a escolha automática
+const CARTOES_CASO = [["inss","INSS"],["conselho","CRPS"],["judicial","Judicial"]];
+function cartoesDoCaso(k, ands){
+  const fase = faseEfetiva(k), auto = {[fase]:true};
+  if(trilhaParalela(k) && fase!=="judicial") auto.judicial = "par";
+  if(cumprimentoNoInss(k, ands)) auto.inss = true;
+  const mao = trilhaDe(k).cartoes || {};
+  return {fase, auto, liga: f => f in mao ? mao[f] : !!auto[f]};
+}
 function dashboardPe(k, ands){
-  const fase = faseEfetiva(k);
-  let and = dbAndamento(k, ands, fase, false);
+  const {fase, auto, liga} = cartoesDoCaso(k, ands);
+  let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
+  if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
-  if(!and && fase==="pagamento") and = dbAndamento(k, ands, "judicial", false);
-  const par = trilhaParalela(k) && fase!=="judicial" ? dbAndamento(k, ands, "judicial", true) : "";
-  return and || par ? `<div class="db-dash db-pe">${and}${par}</div>` : "";
+  if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
+  return and ? `<div class="db-dash db-pe">${and}</div>` : "";
+}
+async function alternarCartao(id, f){
+  const k = D.casoPorId.get(id); if(!k) return;
+  const mao = {...(trilhaDe(k).cartoes||{})};
+  // automático → ligado → desligado → automático
+  if(!(f in mao)) mao[f] = true; else if(mao[f]) mao[f] = false; else delete mao[f];
+  const trilha = {...trilhaDe(k), cartoes:mao};
+  await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands)}${composerCaso(k)}${quadroTarefas(k)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${composerCaso(k)}${quadroTarefas(k)}${dashboardDoCaso(k, ands)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
 // F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
 // e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.
@@ -13070,7 +13301,7 @@ function quadroAnalises(k, ands){
 }
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
-  // F974 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
+  // F1001 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
   document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli])").forEach(el=>{
     el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check")) return; if(pcliLigado()) abrirPainelCli(el); };
   });
@@ -13126,7 +13357,7 @@ function ligarCartoes(){
   document.querySelectorAll("[data-estrela-cli]").forEach(b=>b.onclick=async e=>{   // F464 · sem caso na linha
     e.stopPropagation();
     await estrelaFicha(b.dataset.estrelaCli);
-    b.classList.toggle("on", ativos().some(x=>x.cliente_id===b.dataset.estrelaCli && x.importante));
+    b.classList.toggle("on", estrelaCliAcesa(b.dataset.estrelaCli));
   });
   document.querySelectorAll("[data-fogo]").forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
@@ -13212,6 +13443,7 @@ function renderBase(){
   if(visao==="novidades") return renderNovidades();
   if(visao==="acervo") return renderAcervo();
   if(visao==="patinss") return renderImportarPat();
+  if(visao==="portais") return souAdmin() ? renderPortais() : renderMeuDia();   // F989
   if(visao==="config") return souAdmin() ? renderConfig() : renderMeuDia();
   if(visao==="auditoria") return souAdmin() ? renderAuditoria() : renderMeuDia();
   if(visao==="parcerias") return renderParcerias();
@@ -13226,7 +13458,7 @@ function renderBase(){
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante);
-    subt="As anotações marcadas ⭐/⚡, os processos importantes e, no topo, o que os portais trouxeram e ninguém leu ainda."; }
+    subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
@@ -13257,7 +13489,7 @@ function renderBase(){
       `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
       `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
     +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>` + chipsEsp;
++`</div>` + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -13287,8 +13519,16 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    if(visao==="importante" && matrizImp) meio.innerHTML = chipsCol + matrizImportante(filtroColab); else
-    meio.innerHTML = chipsCol + (visao==="importante" ? blocoSinalizados() + blocoNovidadesTopo() : "")
+    // F999 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma lista corrida, em ordem
+    // alfabética, com os clientes sem caso entre os demais; as anotações marcadas ficam abaixo; as Novidades e a matriz saíram
+    if(visao==="importante"){
+      const gs = [...grupoClientes(casosSel), ...clientesImportantesSemCaso().filter(c=>!filtroColab).map(c=>[c,[]])];
+      if(!ler("crm_ordem:importante")) gs.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const sin = blocoSinalizados();
+      meio.innerHTML = chipsCol + (gs.map(([c,ks])=>cartaoCliente(c,ks)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+        + sin;
+    } else
+    meio.innerHTML = chipsCol
       + (emAtend.length?`<h3 class="secao">🟡 Em atendimento — buscando documentos (${emAtend.length})</h3>`
           + emAtend.map(c=>cartaoCliente(c,[])).join(""):"")
       + ((visao==="fase:escritorio" && casosSel.length)
@@ -13649,7 +13889,7 @@ async function conferirPje(coletaId){
         // a data do movimento, o que era mais velho nascia invisível. A data
         // verdadeira do movimento vai no texto.
         plano.andamentos.push({ caso_id:k.id, numero:p.numero, origem_id:oid,
-          texto:`${prefixoPje(dados)}${dados.grau?` (${dados.grau})`:""}: ${m.texto} — em ${fmt(m.data)} ${m.hora} — ${p.classe||"processo"} ${p.numero}` });
+          texto:`${prefixoPje(dados)}${dados.grau?` (${dados.grau})`:""}: ${m.texto}${docsNoTexto(m.docs)} — em ${fmt(m.data)} ${m.hora} — ${p.classe||"processo"} ${p.numero}` });
         plano.resumo.movimentos++; novos++;
       }
       if(!novos) plano.resumo.sem_mudanca++;
@@ -14107,7 +14347,7 @@ let planoPjeProcAtual = null;
 function docsDoMovimento(lista, k, origem, docs, oid, momento){
   for(const d of (docs||[])) if(d && d.caminho)
     lista.push({caso_id:k.id, cliente_id:k.cliente_id||null, origem, caminho:d.caminho,
-                nome:d.nome||"documento", andamento_oid:oid, momento:momento||null});
+                nome:consertarAcentos(String(d.nome||"documento")), andamento_oid:oid, momento:momento||null});
 }
 // o texto do documento guardado: PDF pelo pdf.js (linhas na ordem da folha),
 // HTML pelo próprio navegador. PDF digitalizado devolve null — sem OCR.
@@ -14249,7 +14489,7 @@ async function gravarDocsDaColeta(docs){
       const an = ands.get(ch);
       ja.set(d.caminho, {caso_id:d.caso_id});   // o mesmo arquivo em dois movimentos entra uma vez
       novos.push({caso_id:d.caso_id, cliente_id:d.cliente_id, autor_id:eu.id,
-        nome:d.nome, caminho:d.caminho, tipo:null, tamanho:null,
+        nome:consertarAcentos(String(d.nome||"documento")), caminho:d.caminho, tipo:null, tamanho:null,   // F982
         origem:d.origem, andamento_id:an?an.id:null, texto:null,
         // sem andamento (movimento antigo que nunca virou andamento), a data
         // do documento é a do movimento, lida do momento (processo:dataThora)
@@ -15226,7 +15466,7 @@ const semAnotar = () => soLeitura() || (!!eu && eu.papel==="colaborador" && meuN
 const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "fase:escritorio" : "meudia";
 // F660 · na leitura, o que o colaborador já tinha continua (WhatsApp, Agenda), sem Meu Dia, Importante e Planejado, e com as listas fixas
 const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o nível 2 (e o admin que o olha) também vê as listas fixas
-const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
+const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes","importante",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
 const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "mencoes", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
   : LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"];
 // F355 · o nível 1 (WhatsApp) conversa e marca horário, mas não grava no caso: andamento, documento e tarefa são do nível 2
@@ -15627,6 +15867,11 @@ function blocoNovidadesTopo(){
         : "");
 }
 
+// F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele
+const docsNoTexto = ds => { const ns = [...new Set((ds||[]).map(d=>consertarAcentos(String((d&&d.nome)||"").trim())).filter(Boolean))];
+  return ns.length ? ` · 📎 ${ns.slice(0,3).join(" · ")}${ns.length>3?` e mais ${ns.length-3}`:""}` : ""; };
+// o andamento gravado antes de F982 acha o nome pelos documentos das últimas 24 h ligados a ele
+const docsDaNovidade = a => /📎/.test(a.texto||"") ? "" : docsNoTexto((_docsNovos||[]).filter(d=>d.andamento_id && d.andamento_id===a.id));
 // uma linha da caixa de entrada, usada na lista 📣 e no topo do ⭐
 function linhaNovidade(a){
   const k = D.casoPorId.get(a.caso_id) || {};
@@ -15639,7 +15884,7 @@ function linhaNovidade(a){
         ${c.nome?`<button class="olho" title="copiar o nome"
           onclick="event.stopPropagation();copiar('${escJs(c.nome)}','Nome copiado')">📋</button>`:""}
         ${k.beneficio?`<span class="u-papel" style="text-transform:none">· ${esc(k.beneficio)}</span>`:""}</div>
-      <div class="nov-txt">${esc(a.origem==="pat"?limparHtmlPat(a.texto):a.texto)}</div>
+      <div class="nov-txt">${esc(a.origem==="pat"?limparHtmlPat(a.texto):a.texto)}${esc(docsDaNovidade(a))}</div>
     </div>
     ${/* o link segue o GRAU do próprio andamento: um caso tem os dois, e abrir
          o 1º grau numa novidade do 2º era o defeito que se via na tela */""}
@@ -15711,7 +15956,7 @@ async function resolverPat(acao, protocolo){
 let _docsNovos = null, _docsNovosEm = 0;
 async function carregarDocsNovos(){
   const desde = new Date(Date.now()-864e5).toISOString();
-  _docsNovos = await api(`/rest/v1/anexos?select=id,nome,caso_id,cliente_id,origem,criado_em&origem=in.(pje,esaj,eproc,pat,crps)&criado_em=gte.${desde}&order=criado_em.desc&limit=500`).catch(()=>null) || [];
+  _docsNovos = await api(`/rest/v1/anexos?select=id,nome,caso_id,cliente_id,andamento_id,origem,criado_em&origem=in.(pje,esaj,eproc,pat,crps)&criado_em=gte.${desde}&order=criado_em.desc&limit=500`).catch(()=>null) || [];
   _docsNovosEm = Date.now();
 }
 function secaoDocsNovos(){
@@ -15726,7 +15971,7 @@ function secaoDocsNovos(){
     return `<div class="nov"><div class="nov-corpo"><div class="nov-cli" data-cli="${esc(cid)}"><span class="nov-nome">${esc(c.nome||"cliente sem ficha")}</span></div>`
       + [...casos].map(([kid, docs])=>{ const k = D.casoPorId.get(kid) || {};
         return `<div class="nov-txt"><b>${esc(k.beneficio||"sem caso")}</b> · ${docs.length} documento${docs.length>1?"s":""}: ${
-          esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${String(d.nome||"").slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
+          esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${consertarAcentos(String(d.nome||"")).slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
       + `</div></div>`; }).join("");
   return `<details class="docs-novos" open><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
 }
@@ -15741,7 +15986,9 @@ function renderNovidades(){
     : "Nada novo. Tudo o que os portais trouxeram já foi lido.";
   if(!ns.length){
     document.getElementById("conteudo-meio").innerHTML = (semCaso ||
-      "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>") + secaoDocsNovos();
+      ((_docsNovos||[]).length   // F982 · com documentos novos abaixo, o cabeçalho não diz que a caixa está vazia
+        ? "<p class='meio-sub'>Nenhum andamento novo para ler. Abaixo, os documentos que os portais baixaram nas últimas 24 horas.</p>"
+        : "<p class='meio-sub'>Caixa vazia. 👏 Rode a extensão para buscar o que mudou hoje.</p>")) + secaoDocsNovos();
     document.querySelectorAll(".nov-cli[data-cli]").forEach(el=>el.onclick=()=>{
       if(el.dataset.cli) abrirFicha(el.dataset.cli); });
     return;
@@ -16182,10 +16429,43 @@ function estrelaDaLinha(k, t, cli){
   if(k) return `<button class="acao-card ${k.importante?"on":""}" title="Importante" data-estrela="${k.id}">${svg}</button>`;
   if(t && !t.virtual) return `<button class="acao-card ${t.importante?"on":""}" title="Importante" data-estrela-t="${t.id}">${svg}</button>`;
   const ks = cli ? ativos().filter(x=>x.cliente_id===cli.id) : [];
-  if(ks.length) return `<button class="acao-card ${ks.some(x=>x.importante)?"on":""}" title="Importante: todos os casos deste cliente" data-estrela-cli="${cli.id}">${svg}</button>`;
+  if(cli) return `<button class="acao-card ${estrelaCliAcesa(cli.id)?"on":""}" title="Importante${ks.length?": todos os casos deste cliente":""}" data-estrela-cli="${cli.id}">${svg}</button>`;
   return `<button class="acao-card" title="Importante: nada a marcar nesta linha" aria-disabled="true" disabled>${svg}</button>`;
 }
 let limAg = {};
+// F984 · BAIXA DO PRAZO FATAL PELA DATA DO TO DO (Paulo, 01.12.2026). O "Concluir em" que passou do prazo fatal
+// conclui o prazo apenas com juntada de petição no PJe (aviso com Desfazer); sem ela, o prazo fica e a pergunta
+// "Cumprido?" aparece aqui. O gatilho caso_cumprimento_pelo_todo grava casos.ronda.cumprido.
+function secaoCumprido(){
+  const ks = ativos().filter(k=>(k.ronda||{}).cumprido);
+  if(!ks.length) return "";
+  return `<section class="pl-grupo" data-tom="venc"><h3 class="secao">Prazos fatais a confirmar <span class="pl-n">${ks.length}</span></h3>`
+    + ks.map(k=>{ const c = k.ronda.cumprido, cli = D.cliPorId.get(k.cliente_id) || {};
+      const nome = `<a href="#" onclick="event.preventDefault();abrirFicha('${k.cliente_id}')">${esc(cli.nome||"Cliente")}</a>`;
+      return c.por==="pje"
+        ? `<div class="pc-cumpr">${nome}: prazo fatal de ${fmtBarra(c.prazo)} dado por cumprido pela juntada no PJe (${esc(c.juntada||"")}).
+            <button class="btn-mini" onclick="cumprido('${k.id}','ok')">Ciente</button>
+            <button class="btn-mini" onclick="cumprido('${k.id}','desfazer')">Desfazer</button></div>`
+        : `<div class="pc-cumpr">${nome}: o To Do passou para ${fmtBarra(c.todo)}, depois do prazo fatal de ${fmtBarra(c.prazo)}. Cumprido?
+            <button class="btn-mini forte" onclick="cumprido('${k.id}','sim')">Sim</button>
+            <button class="btn-mini" onclick="cumprido('${k.id}','nao')">Não</button></div>`;
+    }).join("") + `</section>`;
+}
+async function cumprido(casoId, resp){
+  const k = D.casoPorId.get(casoId); if(!k || !(k.ronda||{}).cumprido) return;
+  const c = k.ronda.cumprido, ronda = {...k.ronda}; delete ronda.cumprido;
+  const campos = {ronda};
+  if(resp==="sim") campos.prazo = c.todo;
+  if(resp==="desfazer") campos.prazo = c.prazo;
+  try{ await patchCaso(casoId, campos); }catch(e){ return aviso("Não gravou: "+String(e.message||e).slice(0,90)); }
+  Object.assign(k, campos);
+  if(resp==="sim" || resp==="desfazer") api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto: resp==="sim"
+      ? `Prazo fatal de ${fmtBarra(c.prazo)} cumprido (confirmado no Meu Dia).`
+      : `Baixa automática do prazo fatal de ${fmtBarra(c.prazo)} desfeita: o prazo segue aberto.`})}).catch(()=>{});
+  aviso(resp==="nao" ? `Prazo fatal de ${fmtBarra(c.prazo)} mantido` : "Registrado");
+  render();
+}
 function renderAgendaV10(qual){
   const planej = qual==="planejado"; _agIt.clear();
   tituloLista(planej ? "Planejado" : "Meu Dia");
@@ -16278,7 +16558,7 @@ function renderAgendaV10(qual){
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
       + mencs.slice(0,8).map(linhaMencaoDia).join("")
       + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
-  + (meuDia ? secaoSugeridas() : "")
+  + (meuDia ? secaoCumprido() + secaoSugeridas() : "")
   + secoes.slice(2).map(secao).join("")
   + (adic.length ? `<section class="pl-grupo"><h3 class="secao">Adicionados ao dia <span class="pl-n">${adic.length}</span></h3>`
       + adic.map(([c,ks])=>cartaoCliente(c,ks)).join("") + `</section>` : "")
@@ -16839,7 +17119,7 @@ let filtroPlan="todas", filtroPlanColab=null;   // Planejado abre mostrando tudo
 // o número da barra lateral tem de ser o mesmo que a tela conta, senão o menu
 // promete uma agenda e a tela entrega outra
 function quantosNoPlanejado(){
-  if(temaV10()) return itensAgenda(null).length;
+  if(temaV10()) return itensAgenda(null).filter(i=>!PZ_SO_TODO || vencidaDoTodo(i)).length;   // F982 · a mesma regra da tela (F872)
   return ativos().filter(k=>k.prazo || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em)
                               || prorrogarEm(k)).length
     + D.tarefas.filter(t=>!t.concluida && t.prazo).length
@@ -17633,7 +17913,7 @@ async function responderMencao(id, txt){
   const texto = de && de.id!==eu.id ? `@${de.nome.split(" ")[0]} ${txt}` : txt;
   let and;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:m.caso_id, autor_id:eu.id, texto, ...(m.andamento_id?{responde_a:m.andamento_id}:{})})}) || []; }
+      body:JSON.stringify({caso_id:m.caso_id, autor_id:eu.id, texto, ao_todo:true, ...(m.andamento_id?{responde_a:m.andamento_id}:{})})}) || []; }   // F1000 · vai ao To Do
   catch(e){ return aviso("A resposta não gravou — tente de novo"); }
   if(and && Array.isArray(D._andsFicha) && k && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   if(de && de.id!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -18761,6 +19041,20 @@ async function atualizarEstadoZap(){
   if(document.getElementById("zx-painel")) pintarConexaoZap();
 }
 const zapComProblema = () => estadoPonte().txt!=="WhatsApp conectado";
+// F998 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
+// alarme da ponte (fora do ar ou ligada sem receber, F996) estiver aceso
+async function faixaZapGeral(){
+  await atualizarEstadoZap();
+  const surda = String(cfgApp("zap_surda_em")||"").startsWith("avisado|");
+  const acesa = surda || !!cfgApp("zap_alarme_em");
+  let el = document.getElementById("faixa-zap-geral");
+  if(!acesa){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "faixa-zap-geral"; el.setAttribute("role","alert"); document.body.prepend(el); }
+  const txt = surda ? "o WhatsApp está ligado, mas nenhuma mensagem de cliente está entrando no CRM"
+                    : `${estadoPonte().txt}: mensagens não entram nem saem`;
+  el.innerHTML = `<b>⚠ ATENÇÃO: ${esc(txt)}.</b> Clientes ficam sem resposta.
+    <button onclick="abrirConexaoZap()">Corrigir agora</button>`;
+}
 
 // F185 · Corrigir a conexão de dentro do CRM. O CRM não fala com o WhatsApp:
 // grava o pedido em zap_comando e a ponte (que lê a cada 10 s) obedece.
@@ -18825,6 +19119,8 @@ function estadoPonte(){
   // 2 minutos sem bater ponto: a ponte morreu, e é melhor dizer isso do que
   // deixar todo mundo achando que ninguém escreveu hoje
   const morta = !visto || (Date.now() - new Date(visto).getTime() > 120000);
+  if(st==="ligado" && !morta && String(cfgApp("zap_surda_em")||"").startsWith("avisado|"))
+    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F998
   if(st==="ligado" && !morta) return {cor:"#0a7d43", txt:"WhatsApp conectado"};
   if(st.includes("QR")) return {cor:"#b06000", txt:"esperando leitura do QR"};
   if(!st) return {cor:"#b00020", txt:"WhatsApp desconectado"}   // F684 · vermelho e sem jargão: ao lado do "Online" o cinza parecia estar tudo bem;
@@ -19301,7 +19597,7 @@ function zapMostrarDesde(i){ _zapJan.de = zapMsgs[Math.max(0,i)]?.id ?? null; pi
 function zapAnteriores(){
   const cx = document.getElementById("zap-msgs"), h = cx ? cx.scrollHeight - cx.scrollTop : 0;
   zapMostrarDesde(_zapJan.vis - ZAP_JAN);
-  const c2 = document.getElementById("zap-msgs"); if(c2) c2.scrollTop = c2.scrollHeight - h;   // a leitura fica onde estava
+  const c2 = document.getElementById("zap-msgs"); if(c2){ _zapColado = false; c2.scrollTop = c2.scrollHeight - h; }   // a leitura fica onde estava
 }
 function pintarConversaGuardando(){
   const t = document.getElementById("zap-txt"), txt = t ? t.value : "", foco = document.activeElement===t;
@@ -19315,9 +19611,21 @@ function pintarConversaGuardando(){
     const b = [...document.querySelectorAll("#zap-msgs .zap-player")].find(x=>x.dataset.p===a.dataset.p);
     if(b) b.replaceWith(a);
   }
-  const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim) cx2.scrollTop = y;
+  const cx2 = document.getElementById("zap-msgs"); if(cx2 && !noFim){ _zapColado = false; cx2.scrollTop = y; }
   const t2 = document.getElementById("zap-txt");
   if(t2 && txt){ t2.value = txt; travaZap(); if(foco) t2.focus(); }
+}
+// F982 · fotos, vídeos e prévias de link carregam depois do desenho e empurravam a conversa para mensagens antigas.
+// Até a pessoa rolar, buscar ou ir a uma mensagem, a conversa acompanha a última mensagem.
+let _zapColado = false;
+function colarNoFimZap(cx){
+  _zapColado = true;
+  const fim = () => { if(_zapColado && cx.isConnected) cx.scrollTop = cx.scrollHeight; };
+  const mo = new MutationObserver(fim); mo.observe(cx, {childList:true, subtree:true});
+  cx.addEventListener("load", fim, true); cx.addEventListener("loadedmetadata", fim, true);
+  const solta = () => { _zapColado = false; };
+  for(const ev of ["wheel","touchmove","mousedown","keydown"]) cx.addEventListener(ev, solta, {passive:true});
+  setTimeout(()=>mo.disconnect(), 20000);
 }
 const SELO = {rascunho:"rascunho", agendada:"agendada", fila:"na fila", enviando:"enviando", enviada:"enviada", entregue:"entregue", lida:"lida", erro:"não enviou"};
 const seloZap = m => m.direcao==="saida" ? (SELO[m.status]||"") : "";
@@ -19554,6 +19862,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
   };
   document.getElementById("app").classList.add("zap-conv-aberta"); armarVoltar();
   const cx = document.getElementById("zap-msgs"); cx.scrollTop = cx.scrollHeight;
+  colarNoFimZap(cx);
   carregarMinis(cx); carregarPrevias(cx);
   if(zapBuscaConv) ligarBuscaZap(bqAtivo);
   // F270 · como no WhatsApp: rolou para cima, aparece o botão que desce à última mensagem
@@ -19839,7 +20148,7 @@ function marcarBuscaZap(rolar){
   if(zapBuscaConv.i < 0 || zapBuscaConv.i >= ach.length) zapBuscaConv.i = ach.length - 1;
   ach.forEach(b=>b.classList.add("achou"));
   const atual = ach[zapBuscaConv.i];
-  if(atual){ atual.classList.add("achou-atual"); if(rolar) atual.scrollIntoView({block:"center"}); }
+  if(atual){ atual.classList.add("achou-atual"); if(rolar){ _zapColado = false; atual.scrollIntoView({block:"center"}); } }
   if(n) n.textContent = semAcentoZap(zapBuscaConv.q).trim().length < 2 ? "" : ach.length ? `${zapBuscaConv.i+1} de ${ach.length}` : "nenhuma";
 }
 function navBuscaZap(d){
@@ -20090,7 +20399,7 @@ function baixarZapComo(fmt){
 const textoCurto = m => !m ? "" : ((m.tipo&&m.tipo!=="texto"?"["+m.tipo+"] ":"") + (m.texto||"")).replace(/\s+/g," ").slice(0,90);
 function irParaMsg(id){ let el=document.getElementById("zb-"+id);
   if(!el){ const i = zapMsgs.findIndex(m=>m.id==id); if(i>=0){ zapMostrarDesde(Math.min(i, _zapJan.vis) - 5); el = document.getElementById("zb-"+id); } }
-  if(el){ el.scrollIntoView({block:"center"}); el.style.outline="2px solid #4a9b6f"; setTimeout(()=>el.style.outline="",1500); } }
+  if(el){ _zapColado = false; el.scrollIntoView({block:"center"}); el.style.outline="2px solid #4a9b6f"; setTimeout(()=>el.style.outline="",1500); } }
 
 // Rascunho é aviso automático que a regra mandou conferir antes. Soltar é
 // virar pedido de envio; descartar apaga — e a chave única impede que o
@@ -23895,6 +24204,7 @@ async function notificarLembrete(t, c, txt){
 function cliqueNoAviso(d){
   if(d && d.crm==="zap"){ if(d.conversa) abrirConversaDaMencao(d.conversa, d.acao, d.mensagem); else { visao="whatsapp"; render(); } return; }
   if(d && d.crm==="mencao"){ irPara("mencoes"); return; }
+  if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);
   else if(d.acao==="adiar") sonecaTarefa(d.tarefa, 60);
@@ -24184,6 +24494,8 @@ function escolherProcesso(cliId, ativos){
     const per = r&&(r.ini||r.dcb) ? (r.ini && (!r.dcb || r.ini<=r.dcb) ? `${fmtBarra(r.ini)} a ${r.dcb?fmtBarra(r.dcb):"hoje"}` : `DCB ${fmtBarra(r.dcb)}`) : "";
     return {nb:g.nb, tit:[esp&&(nomeDaEspecie(esp)||esp), per, r&&r.sit].filter(Boolean).join(" · ")}; };
   let i = 0;
+  // F982 · fusão assistida: o que o Organizar já sabe propor aparece no botão, para o cliente com casos repetidos
+  const nOrg = (()=>{ try{ return planoOrganizar(cliId).passos.length; }catch(e){ return 0; } })();
   document.getElementById("modal").innerHTML=`
     <div class="modal-fundo" onclick="event.stopPropagation()">
       <div class="modal-cx esc-cx" role="dialog" aria-labelledby="esc-t">
@@ -24193,8 +24505,8 @@ function escolherProcesso(cliId, ativos){
           <button class="btn-mini" onclick="fecharEscolha()" title="voltar para a lista">✕</button>
         </div>
         <div class="esc-cols">${lista.map(g=>{ const nb = nbDe(g); return g.ks.map(k=>cartaoEscolha(cliId, k, i++, minhas.get(k.id) || null, meuId===k.id, nb)).join(""); }).join("")}</div>
-        <div class="proc-org"><span class="meio-sub">${ordem.length<10?`Teclas 1 a ${ordem.length} escolhem o caso.`:""}</span><button class="btn-mini" onclick="fecharEscolha();abrirOrganizar('${cliId}')"
-          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar<span class="sr-only"> os números destes casos</span></button></div>
+        <div class="proc-org"><span class="meio-sub">${ordem.length<10?`Teclas 1 a ${ordem.length} escolhem o caso.`:""}</span><button class="btn-mini${nOrg?" forte":""}" onclick="fecharEscolha();abrirOrganizar('${cliId}')"
+          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar${nOrg?`: ${nOrg} sugestão(ões)`:""}<span class="sr-only"> os números destes casos</span></button></div>
       </div>
     </div>`;
   document.getElementById("modal").style.display="block";
@@ -30661,7 +30973,7 @@ async function salvarAnotacaoNoCaso(lembId, i, casoId){
   try{
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", publico:false,
-        criado_em:(a.data||hoje())+"T12:00:00-03:00", texto})});
+        criado_em:(a.data||hoje())+"T12:00:00-03:00", texto, ao_todo:true})});   // F1000 · vai ao To Do
     anots[i]={...a, caso_id:casoId};
     det.anotacoes=anots;
     await api(`/rest/v1/lembretes?id=eq.${lembId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
@@ -41349,6 +41661,26 @@ const CAMPOS_CLI = {
   dn:       {rot:"Nascimento",    tipo:"date"},
   endereco: {rot:"Endereço",      tipo:"text"},
 };
+// F982 · o nascimento do CNIS (dossiê) diferente do cadastro aparece no campo, com Usar. Compara em ISO: há fichas em DDMMAAAA e em AAAA-MM-DD
+function dnDoCnis(c){
+  const cad = ((c.dossie||{}).meuinss||{}).cadastro || {};
+  let v = dnIso(cad.dn);
+  if(!v){ try{ v = dnIso(cadastroDoDossie(docsDoDossie(c.id).map(a=>({fonte:String(a.nome||"").split(" · ")[0], texto:a.texto||""}))).nascimento); }catch(e){ v = null; } }
+  return v || "";
+}
+function avisoDnCnis(c){
+  const v = dnDoCnis(c), dn = dnIso(c.dn);
+  if(!v || !dn || v===dn) return "";
+  return `<div class="num-fora" role="note" onclick="event.stopPropagation()"><span>CNIS: ${v.slice(8,10)}.${v.slice(5,7)}.${v.slice(0,4)}</span>
+    <button type="button" class="btn-mini" onclick="usarDnCnis('${c.id}')">Usar</button></div>`;
+}
+async function usarDnCnis(cliId){
+  const c = D.cliPorId.get(cliId), v = c && dnDoCnis(c); if(!v) return;
+  const dn = v.slice(8,10)+v.slice(5,7)+v.slice(0,4);   // o cadastro guarda DDMMAAAA
+  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({dn})}); }
+  catch(e){ return aviso("Não foi possível guardar; tente de novo"); }
+  c.dn = dn; repintarFicha(); aviso("Nascimento igual ao do CNIS", false);
+}
 function editarCampo(campo, cliId){
   if(semCadastro()) return;   // F425 · o clique no campo também abria o editor nos níveis 0 e 1
   const c=D.cliPorId.get(cliId), cx=document.getElementById("campo-"+campo);
@@ -41407,7 +41739,7 @@ function reindexarCliente(c){
   // todos os números do caso: o segundo processo, o NB extra e o NUP do CRPS também (teste 11.88, REC-03)
   const nums = k => { try{ return Object.values(numerosDoCaso(k)).flat().join(" "); }catch(e){ return ""; } };
   const texto = dsa([c.nome,c.cpf,c.telefone,telefonesDe(c).map(t=>t.numero).join(" "),ks.map(k=>k.titulo+" "+(k.processo||"")+" "+(k.nb||"")+" "+
-    (k.beneficio||"")+" "+rotuloDoPedido(k)+" "+(k.parceria||"")+" "+((s=>s?`suspenso tema ${s.tema} ${s.trib} ${s.assunto||""}`:"")(suspensaoDe(k)))+" "+((k.protocolos||[]).join(" "))+" "+nums(k)).join(" ")].join(" "));
+    (k.beneficio||"")+" "+rotuloDoPedido(k)+" "+(k.parceria||"")+" "+((s=>s?`suspenso tema ${s.tema} ${s.trib} ${s.assunto||""}`:"")(suspensaoDe(k)))+" "+((Array.isArray(k.protocolos)?k.protocolos:[]).join(" "))+" "+nums(k)).join(" ")].join(" "));
   // guarda também só os dígitos: acha o processo tanto por "0000001-14" quanto por "000000114"
   c._ix = texto + " " + texto.replace(/\D/g, "");
   c._nome_ix = dsa(c.nome);
@@ -41568,6 +41900,7 @@ function rsBarra(ps, leg){
     ${leg ? `<div class="rs5-leg">${nats.map(n=>`<span><i class="rs5-pt" style="background:${rsCor(n)}"></i>${esc(maiusc1(n))}</span>`).join("")}</div>` : ""}`;
 }
 const maiusc1 = s => { s = String(s||""); return s.charAt(0).toUpperCase() + s.slice(1); };
+const rsArt = rot => /^Recurso/.test(String(rot||"")) ? "do" : "da";   // as fontes do resumo: recurso ordinário/especial (masc.) ou petição inicial (fem.)
 const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
 // F570 · o quadro segue a variação 4 do protótipo aprovado (c-280.html): cabeçalho com o link na cor da fase,
 // o pedido, a linha do tempo com o eixo e, aberto, uma linha por período e a fonte com Copiar, Editar e Atualizar
@@ -41584,7 +41917,8 @@ function quadroResumo(k){
   const cx = corpo => `<section class="rs5" style="--rs-fase:${cor}" aria-label="Resumo do caso"><div class="rs5-cab"><b>Resumo do caso</b>${lk}</div>${corpo}</section>`;
   if(_rsGerando.has(id)) return cx(`<p class="rs5-falta">Lendo o pedido da peça…</p>`);
   if(velho) return cx(`<p class="rs5-falta">${f && gera ? "O resumo era de outra espécie; gere de novo pela espécie atual." : "Ainda não gerado."}</p>`);
-  if(!tem) return cx(`<p class="rs5-falta">${f ? (gera ? `Pelo pedido da ${esc(f.rot.toLowerCase())}.` : "Ainda não gerado.") : "Sem documento do pedido no CRM."}</p>`);
+  // F980 · a frase antiga lia como texto quebrado e com artigo errado: diz o que falta e de onde o Gerar lê
+  if(!tem) return cx(`<p class="rs5-falta">${f ? (gera ? `Ainda não gerado. O Gerar lê o pedido ${rsArt(f.rot)} ${esc(f.rot.toLowerCase())}.` : "Ainda não gerado.") : "Sem documento do pedido no CRM."}</p>`);
   const ps = (r.periodos||[]).filter(p=>p.ini && p.fim_iso).sort((a,b)=>a.ini.localeCompare(b.ini));
   // F605 · revisão, DII pedida (com as alternativas) e pedido acessório: uma linha cada, fora da linha do tempo
   const revs = (r.objetos||[]).filter(o=>(o.natureza==="revisao" && o.motivo) || o.natureza==="outro" && o.motivo || (o.natureza==="incapacidade" && o.inicio && (o.subsidiario || !o.fim)));
@@ -41595,7 +41929,7 @@ function quadroResumo(k){
     const lins = ps.map(p=>`<li><i class="rs5-pt" style="background:${rsCor(p.natureza)}"></i><span>${rsMes(p.ini)} a ${rsMes(p.fim_iso)}</span><span class="rs5-dur">${esc(p.dur)} ${esc(p.natureza)}</span>${p.local||p.motivo ? `<span class="rs5-sub">${esc([p.local, p.motivo].filter(Boolean).join(" · "))}</span>` : ""}</li>`)
       .concat(revs.map((o, i)=>{ const inc = o.natureza==="incapacidade", sub = o.subsidiario || (o.natureza==="revisao" && revs.slice(0, i).some(x=>x.natureza==="revisao"));
         return `<li><i class="rs5-pt" style="background:var(--rs-fase)"></i><span>${esc(inc ? `Incapacidade ${o.fim ? `com início entre ${o.inicio} e ${o.fim}` : `desde ${o.inicio}`}` : maiusc1(o.motivo))}</span><span class="rs5-dur">${sub ? "subsidiário" : "pedido"}</span>${inc ? (o.motivo ? `<span class="rs5-sub">${esc(o.motivo)}</span>` : "") : o.inicio ? `<span class="rs5-sub">desde ${esc(o.inicio)}</span>` : ""}</li>`; })).join("");
-    const rot = r.fonte ? String(r.fonte.rot||"") : "", art = /^Recurso/.test(rot) ? "do" : "da";
+    const rot = r.fonte ? String(r.fonte.rot||"") : "", art = rsArt(rot);
     aberto = `${lins ? `<ul class="rs5-lins">${lins}</ul>` : ""}<div id="rs5-frase-${id}"></div>
       ${(r.faltas||[]).length ? `<p class="rs5-falta">Não localizado: ${esc(r.faltas.join("; "))}.</p>` : ""}
       ${(r.avisos||[]).map(a=>`<p class="rs5-aviso">${esc(a)}</p>`).join("")}
@@ -41663,7 +41997,21 @@ function documentosDoCaso(k){
       docs.push({ nome:f.nome||"acórdão", caminho:f.storage, tipo:"application/pdf", tamanho:f.bytes||null,
                   texto:null, origem:"crps", data:isoCrps(e.data)||e.data||null });
   marcarIniciais(docs);
-  return docs.sort((a,b)=>ordemPeca(b, a));
+  return pecasSemDuplicata(docs).sort((a,b)=>ordemPeca(b, a));
+}
+// F982 · o mesmo arquivo guardado duas vezes aparece uma vez, com o nome legível: mesmo texto lido (qualquer origem), ou,
+// no e-Recursos, o mesmo nome e a mesma data (o caminho leva o nome, e o nome com acento quebrado virava outro arquivo)
+function pecasSemDuplicata(docs){
+  const vistos = new Set(), quebrado = s => /Ã[\u0080-¿]|Â[ -¿]/.test(s||"");
+  const ordem = [...docs].sort((a,b)=>quebrado(a.nome)-quebrado(b.nome));   // fica a cópia com o nome legível
+  const fica = new Set();
+  for(const d of ordem){
+    const chs = [d.texto && d.texto.length>200 ? "t:"+hashDjb(d.texto) : "",
+      d.origem==="crps" ? `n:${dsa(consertarAcentos(String(d.nome||"")))}|${String(d.data||"").slice(0,10)}` : ""].filter(Boolean);
+    if(chs.some(c=>vistos.has(c))) continue;
+    chs.forEach(c=>vistos.add(c)); fica.add(d);
+  }
+  return docs.filter(d=>fica.has(d)).map(d=>quebrado(d.nome) ? {...d, nome:consertarAcentos(d.nome)} : d);
 }
 // F386 · a ordem da juntada no mesmo dia vem do número do documento no
 // tribunal (fim do caminho), e não do nome: "Documentos Diversos" vinha antes
@@ -42302,7 +42650,7 @@ async function pacoteClaude(casoId, soSel){
   const md = [
     `# ${cliente}${titulo?` — ${titulo}`:""}`, "",
     `- Espécie: ${k.especie||"—"}  `, `- Benefício: ${k.beneficio||"—"}  `,
-    `- Processo(s): ${proc||"—"}  `, `- Protocolo(s) INSS: ${(k.protocolos||[]).join(", ")||"—"}  `,
+    `- Processo(s): ${proc||"—"}  `, `- Protocolo(s) INSS: ${(Array.isArray(k.protocolos)?k.protocolos:[]).join(", ")||"—"}  `,
     `- Gerado pelo CRM em ${new Date().toLocaleString("pt-BR")}`, "",
     "## Como ler este pacote", "",
     "- O texto de cada documento é **cópia literal** da camada de texto do arquivo original (nada foi resumido ou reescrito). Ainda assim, confira no original qualquer ponto decisivo antes de usá-lo em peça.",
@@ -42865,8 +43213,11 @@ function faseEfetiva(k){
   const de = (k.ronda||{}).prazo_de || k.origem_lista || "";
   const f = (LISTAS_MOVER.find(([l])=>l===de)||[])[1];
   if(f && f!=="outro") return f;
-  if(k.processo || (k.processos||[]).length) return "judicial";
-  if(crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em) return "conselho";
+  // F981 · o MS impetrado para destravar o recurso não tira o caso do Conselho: com recurso no CRPS e apenas mandado de
+  // segurança, a fase é o Conselho e o MS corre como trilha paralela (quadro do CRPS e cartão Judicial do MS)
+  const rec = crpsNups(k).length || k.ro_protocolado_em || k.re_protocolado_em, ps = processosDoCaso(k);
+  if(ps.length && !(rec && ps.every(p=>p.papel==="ms"))) return "judicial";
+  if(rec) return "conselho";
   if((k.protocolos||[]).length || k.der) return "inss";
   return "outro";
 }
@@ -43272,6 +43623,12 @@ async function adotarDcbDosAutos(cliId){
 // em adotarDcbDosAutos.
 const CAMPOS_QUADRO = ["nb","especie","der","dib","dcb"];
 const espDoCnis = e => /^\d{1,2}$/.test(String(e||"")) ? "B"+String(e).padStart(2,"0") : "";
+// F982 · a espécie que as novidades oficiais do caso (PAT, PJe, e-Recursos) escrevem, quando todas dizem a mesma
+function especieDasNovidades(k){
+  const esps = new Set((D._andsFicha||[]).filter(a=>a.caso_id===k.id && /^(pat|pje|crps)$/.test(a.origem||""))
+    .flatMap(a=>[...String(a.texto||"").matchAll(/\besp[ée]cie\s*:?\s*(\d{2})\b|\bB(\d{2})\b/gi)].map(m=>"B"+(m[1]||m[2]))));
+  return esps.size===1 ? [...esps][0] : "";
+}
 function candidatosDoQuadro(k, ks, f){
   const c = {}, por = (campo, v, fonte) => { if(v && !c[campo]) c[campo] = {v, fonte}; };
   // o NB: cada número do caso que aponta, com folga, o mesmo NB, e NB que não é de outro caso aberto
@@ -43281,7 +43638,9 @@ function candidatosDoQuadro(k, ks, f){
   if(achados.size===1){ const nb = [...achados][0]; if(!outros.has(soDig(nb))) por("nb", soDig(nb), "documentos do processo"); }
   const nbs = new Set([...nbsDoCaso(k), k.nb || (c.nb||{}).v].filter(Boolean).map(soDig));
   const j = datasDosJulgados(k);   // F321b · depois da carta e do CNIS, que falam do benefício implantado
-  if(!nbs.size){ for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte); return c; }
+  if(!nbs.size){ for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte);
+    const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
+    return c; }
   const meu = nb => nbs.has(soDig(nb));
   const carta = (f.cartas||[]).find(x=>meu(x.nb));
   if(carta){ por("der", isoBr(carta.der), "carta de concessão"); por("dib", isoBr(carta.dib), "carta de concessão"); }
@@ -43289,6 +43648,7 @@ function candidatosDoQuadro(k, ks, f){
   if(b){ por("especie", espDoCnis(b.especie), "CNIS"); por("dib", b.de, "CNIS");
     if(!b.ativo && /^(31|91)$/.test(b.especie)) por("dcb", b.ate, "CNIS"); }
   for(const campo of ["der","dib"]) if(j[campo]) por(campo, j[campo].v, j[campo].fonte);
+  const en = especieDasNovidades(k); if(en) por("especie", en, "novidades do caso");   // F982
   // a DCB do laudo e da comunicação do dossiê fica no clique do Mapa e da Análise de Direito, que grava o andamento da origem
   return c;
 }
@@ -45497,6 +45857,9 @@ function lcGestao(k){
       <button class="chip-acomp ${k.gratuidade==="concedida"?"on":""}" onclick="mudarGratuidade('${k.id}','concedida')" title="a justiça gratuita foi deferida">Concedida</button>
       <button class="chip-acomp ${k.gratuidade==="negada"?"on":""}" onclick="mudarGratuidade('${k.id}','negada')" title="indeferida ou não pedida: a linha do caso passa a mostrar Sem gratuidade, em vermelho">Não concedida</button>
       <span class="lc-vazio">${k.gratuidade?"clique de novo para limpar":"não informada"}</span></div>`:""}
+    <div class="lc-linha"><span class="lc-k">Cartões</span>${(()=>{ const mao = trilhaDe(k).cartoes||{};
+      return CARTOES_CASO.map(([f, r])=>`<button class="chip-acomp ${mao[f]===true?"on":""}" onclick="alternarCartao('${k.id}','${f}')"
+        title="clique para alternar entre automático, ligado e desligado">${r}: ${f in mao ? (mao[f] ? "ligado" : "desligado") : "automático"}</button>`).join(""); })()}</div>
     <div class="lc-linha"><span class="lc-k">Comentário fixo</span>${fx.texto
       ? `<span class="lc-fixo-txt">${esc(fx.texto)}</span>${fx.lembrar_em?`<span class="lc-papel">lembrar ${fmtBarra(fx.lembrar_em)}</span>`:""}
          <button class="btn-mini" onclick="lcEditarFixo('${k.id}')">✎ editar</button>`
@@ -46744,7 +47107,13 @@ function linhaTempoCaso(k){
   const pg = (D.pagamentos||[]).filter(p=>p.caso_id===k.id);
   const pago = pg.filter(p=>p.status!=="aberto" && p.pago_em).map(p=>p.pago_em).sort();
   const impl = !!k.dib || /^(pagamento|encerrado)$/.test(k.fase||"");
-  const cli = D.cliPorId.get(k.cliente_id) || {}, ini = andsDoCaso(k).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
+  // F982 · depois de fusão ou de número levado, o início é o mais antigo entre este caso, os casos fundidos nele e os que
+  // dividem com ele um número (NB, protocolo, NUP, processo); a DER também é contato
+  const prim = x => andsDoCaso(x).filter(a=>!a.excluir).map(a=>a.criado_em).filter(Boolean).sort()[0];
+  const meus = new Set(Object.values(numerosDoCaso(k)).flat().map(soDig).filter(Boolean));
+  const ligados = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && ((((x.arquivados||{}).fundido||{}).para===k.id)
+    || Object.values(numerosDoCaso(x)).flat().some(n=>meus.has(soDig(n)))));
+  const cli = D.cliPorId.get(k.cliente_id) || {}, ini = [prim(k), k.der, ...ligados.flatMap(x=>[prim(x), x.criado_em, x.der])].filter(Boolean).sort()[0]   // F670b · o início é a primeira anotação
     || [cli.criado_em, k.criado_em].filter(Boolean).sort()[0];
   const a0 = {escritorio:ini, inss:k.der, conselho:k.ro_protocolado_em, judicial:k.ajuizado_em};
   const segs = [
@@ -46978,36 +47347,36 @@ function composerCaso(k){
   // do clique o que vai nascer. Tarefa e Lembrete são as duas naturezas da
   // F116 (uma exclui a outra); desligadas as duas, a anotação vai sem tarefa.
   // teste 11.88, REC-06: no compositor de chaves a Tarefa nasce desligada, e a anotação simples grava sem clique a mais
-  if(v10 && !tfTocado){ tfNatureza = null; tfQuem = []; tfData = null; }
-  const tg = (nat, rot, dica) => `<button class="esc-tg tf-nt ${tfNatureza===nat?"on":""}" data-nat="${nat}"
-          aria-pressed="${tfNatureza===nat}" onclick="tfNat('${nat}',this)" title="${dica}">${rot}</button>`;
+  // F990 · Atribuir a e Retorno sempre à vista (decisão do Paulo de 01.12.2026): a atribuição do caso vem acesa, e a data faz a tarefa
+  if(v10 && !tfTocado){ tfNatureza = null; tfQuem = equipe.slice(0,1); tfData = null; tfAtrMudou = false; }
   const prazoTg = listaDe(k)!=="🗓 Tarefas com Prazo"
     ? `<label class="esc-tg esc-tg-pz" title="prazo fatal: o dia em que o direito morre. O caso vai para 🗓 Tarefas com Prazo, ordenado pela data fatal">
-          <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">Prazo<span class="sr-only"> fatal</span></label>`
+          <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">+ Prazo fatal</label>`
     : prazoRow;
-  const pessoas = `${equipeAtiva().map(co=>`<button class="esc-pill fx-av tf-eq"
-          data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="${esc(co.nome)}"
-          onclick="tfPessoa('${co.id}',this)">${esc(co.nome.split(" ")[0])}</button>`).join("")}
-        <button class="esc-pill tf-todos" id="tf-todos" onclick="tfTodos()" title="a equipe inteira: uma tarefa para cada colaborador ativo">todos</button>
-        ${seletorRevisor("tf-rev")}`;
+  const pessoas = equipeAtiva().map(co=>{ const on = (tfQuem||[]).includes(co.id);
+    return `<button class="esc-pill fx-av tf-eq${on?" on":""}" aria-pressed="${on}"
+          data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="atribuir a ${esc(co.nome)}"
+          onclick="tfPessoa('${co.id}',this)">${esc(co.nome.split(" ")[0])}</button>`; }).join("");
   const quando = [["hoje","Hoje"],["amanha","Amanhã"],["3","+3 dias"],["7","+7 dias"]].map(([q,r])=>
           `<button class="esc-pill btn-rap tf-dt" data-tfd="${q}" onclick="tfDia('${q}',this)">${r}</button>`).join("")
         + `<button class="esc-pill btn-rap tf-dt" id="tf-escolher" onclick="tfEscolherData(this)" title="escolher a data no calendário">Escolher</button>
-        <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">`;
+        <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">
+        <button class="esc-pill btn-rap tf-dt" data-tfd="sem" onclick="tfDia('sem',this)" title="anotar sem data de retorno">sem data</button>`;
   const escrever = v10
     ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12">
       ${area}${encerrado ? "" : botaoGravarCaso(k)}
       <div class="esc-barra" id="tf-box">
-        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span>${tg("compromisso","Tarefa","trabalho marcado para alguém num dia")}${prazoTg}${tg("lembrete","Lembrete","só um aviso no dia, por padrão para você")}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
-        <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf"${tfNatureza?"":" hidden"}>
-          <span class="rotulo-rap">Quem faz</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Quando</span><span class="esc-pes">${quando}</span>
-          <span class="rotulo-rap">Repetir</span><span class="esc-pes"><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
-          <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label></span></div>
+        <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
+        <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
+          <span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Retorno</span><span class="esc-pes">${quando}</span>
+          <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
+          <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
+        <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
         <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Tarefa · Prazo · Lembrete</span></div>
-          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Registrar</button></div>
+          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Retorno · Prazo</span></div>
+          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
       </div>
       <div id="and-prazo-chip"></div>
       ${caixas}
@@ -48396,7 +48765,7 @@ async function responderInline(andId){
   let and;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:a.caso_id, autor_id:eu.id, texto:corpo, responde_a:andId})});
+      body:JSON.stringify({caso_id:a.caso_id, autor_id:eu.id, texto:corpo, responde_a:andId, ao_todo:true})});   // F1000 · vai ao To Do
   }catch(e){ return aviso("Não foi possível registrar a resposta: "+String(e.message||e).slice(0,120)); }
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
@@ -49677,7 +50046,7 @@ function copiarCasoCompleto(casoId){
   const cab=[`CASO: ${tituloCaso(k)} — ${c.nome||""}`,
     k.especie?`Espécie: ${k.especie}`:"", k.nb?`NB: ${k.nb}`:"",
     k.processo?`Processo: ${k.processo}`:"",
-    (k.protocolos||[]).length?`Protocolo(s): ${(k.protocolos||[]).join(", ")}`:"",
+    (Array.isArray(k.protocolos)?k.protocolos:[]).length?`Protocolo(s): ${(Array.isArray(k.protocolos)?k.protocolos:[]).join(", ")}`:"",
     k.der?`DER: ${fmt(k.der)}`:"", `Fase: ${NOME_FASE[k.fase]||k.fase}`,
   ].filter(Boolean).join("\n");
   const corpo=itens.map(x=>`${x.resposta?"      ↳ ":x.marco?"⭐ ":"   "}${fmt((x.q||"").slice(0,10))} [${x.chip.replace(/^\S+\s/,"")}${x.quem?` · ${x.quem}`:""}] ${x.texto}`).join("\n");
@@ -51355,13 +51724,29 @@ function copiarTrf3(casoId){
 // ponte_despacho.py espelha na tarefa do To Do. A ⭐ da anotação é outra e não muda.
 function botaoEstrelaFicha(cliId){
   const ks = ativos().filter(k=>k.cliente_id===cliId);
-  if(!ks.length || !podeGravarCaso()) return "";
-  const on = ks.some(k=>k.importante);
-  const t = on ? "Importante: desmarcar todos os casos deste cliente" : "Importante: marcar todos os casos deste cliente";
+  if(!podeGravarCaso()) return "";
+  const on = estrelaCliAcesa(cliId);
+  const t = !ks.length ? (on ? "Importante: desmarcar este cliente" : "Importante: marcar este cliente")
+    : on ? "Importante: desmarcar todos os casos deste cliente" : "Importante: marcar todos os casos deste cliente";
   return `<button class="det-imp ${on?"on":""}" onclick="estrelaFicha('${cliId}')" title="${t}" aria-label="${t}" aria-pressed="${on}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="20" height="20"')}</button>`;
 }
+// F991 · cliente sem caso formado (pedido do Paulo, 02.12.2026): a ⭐ fica em clientes.campos.importante
+function estrelaCliAcesa(cliId){
+  const ks = ativos().filter(k=>k.cliente_id===cliId);
+  if(ks.length) return ks.some(k=>k.importante);
+  const c = D.cliPorId.get(cliId); return !!(c && (c.campos||{}).importante);
+}
+const clientesImportantesSemCaso = () => D.clientes.filter(c=>(c.campos||{}).importante && !ativos().some(k=>k.cliente_id===c.id));
 async function estrelaFicha(cliId){
-  const ks = ativos().filter(k=>k.cliente_id===cliId); if(!ks.length) return;
+  const ks = ativos().filter(k=>k.cliente_id===cliId);
+  if(!ks.length){
+    const c = D.cliPorId.get(cliId); if(!c) return;
+    const v = !(c.campos||{}).importante;
+    if(!await gravarCamposCli(c, {importante:v})) return;
+    aviso(v ? "⭐ Importante" : "Importante removido");
+    montarSidebar(); if(clienteAberto===cliId) repintarFicha(); if(visao==="importante") render();
+    return;
+  }
   const v = !ks.some(k=>k.importante), muda = ks.filter(k=>!!k.importante!==v);
   try{ await api(`/rest/v1/casos?id=in.(${muda.map(k=>k.id).join(",")})`,{method:"PATCH",
     headers:{Prefer:"return=minimal"}, body:JSON.stringify({importante:v})}); }
@@ -52863,7 +53248,7 @@ async function salvarProrrog(casoId, pedida){
 let tfQuem = null, tfData;
 // F116 · a natureza da data escolhida no compositor. Compromisso é trabalho
 // marcado; lembrete é aviso. O prazo fatal não passa por aqui, ele tem o ⏰.
-let tfNatureza = "compromisso", tfTocado = false;
+let tfNatureza = "compromisso", tfTocado = false, tfAtrMudou = false;
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,
@@ -52937,8 +53322,12 @@ function fraseRegistro(){
   const lista = xs => xs.length>1 ? xs.slice(0,-1).join(", ")+" e "+xs[xs.length-1] : xs[0]||"";
   const dia = tfData ? fmtBarra(tfData).slice(0,5) : "";
   const p = [respondeA ? "responde ao comentário marcado" : m ? `anota como ${m[1].toLowerCase()}` : "anota no Escritório"];
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");   // F990 · Atribuir a e Retorno sempre à vista
+  if(painel && tfAtrMudou && tfQuem && tfQuem.length) p.push(`atribui o caso a ${nomes(tfQuem)[0]}`);
   if(tfNatureza==="compromisso")
     p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta quando)"}` : "cria tarefa (falta quem faz)");
+  const pv = provsLer();
+  if(pv.length) p.push(`cria ${pv.length} providência${pv.length>1?"s":""}${pv.some(x=>!x.txt||!x.d) ? " (falta o texto ou a data)" : ` (${pv.map(x=>fmtBarra(x.d).slice(0,5)).join(", ")})`}`);
   if(tfNatureza==="lembrete")
     p.push(`agenda lembrete para ${tfQuem&&tfQuem.length?lista(nomes(tfQuem)):"você"}${dia?` em ${dia}`:" (falta quando)"}`);
   const ck = document.getElementById("and-prazo-ck"), pd = (document.getElementById("and-prazo-data")||{}).value;
@@ -52953,7 +53342,7 @@ function fraseRegistro(){
 }
 function pintarFrase(){
   const el = document.getElementById("esc-frase");
-  if(el) el.innerHTML = `Ao registrar: <b>${esc(fraseRegistro())}</b>`;
+  if(el) el.innerHTML = `${document.querySelector("#esc-pnl-tf .tf-eq") ? "Ao anotar" : "Ao registrar"}: <b>${esc(fraseRegistro())}</b>`;
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)
 function proxDiaUtil(iso){
@@ -53000,6 +53389,8 @@ const PRAZOS_CATALOGO = [
   {id:"ai",    rot:"Agravo de instrumento",               n:15,  uteis:true,  base:"art. 1.003, § 5º, do CPC"},
   {id:"rep",   rot:"Réplica à contestação",               n:15,  uteis:true,  base:"arts. 350 e 351 do CPC"},
   {id:"laudo", rot:"Manifestação sobre o laudo pericial", n:15,  uteis:true,  base:"art. 477, § 1º, do CPC"},
+  // F980 · digitado à mão no vídeo de 01.12.2026; sem prazo na lei, vale o do juízo e, na falta dele, 5 dias (art. 218, § 3º)
+  {id:"escl",  rot:"Manifestação sobre os esclarecimentos do perito", n:5, uteis:true, base:"art. 218, § 3º, do CPC, salvo prazo fixado pelo juízo"},
   {id:"ques",  rot:"Quesitos e assistente técnico",       n:15,  uteis:true,  base:"art. 465, § 1º, do CPC"},
   {id:"quesj", rot:"Quesitos e assistente técnico (JEF)", n:10,  uteis:true,  base:"art. 12, § 2º, da Lei 10.259/2001; art. 12-A da Lei 9.099/95"},   // F236
   {id:"emen",  rot:"Emenda da inicial",                   n:15,  uteis:true,  base:"art. 321 do CPC"},
@@ -53116,7 +53507,29 @@ function carimboCatalogo(p, prazo){
   const c=catPrazo[p]; if(!c || !prazo || c.fatal!==prazo) return "";
   return `${c.rot} — ${c.n} dias${c.uteis?" úteis":" corridos"} (${c.base}), intimação de ${fmt(c.de)}. `;
 }
+// F990 · as outras providências da mesma anotação: texto e data, com a atribuição do caso
+function provNova(){
+  const b = document.getElementById("esc-provs"); if(!b) return;
+  b.insertAdjacentHTML("beforeend", `<div class="esc-prov"><input type="text" class="esc-prov-t" maxlength="200" placeholder="Outra providência…" aria-label="Providência" oninput="pintarFrase()"><input type="date" class="esc-prov-d" min="${hoje()}" aria-label="Data da providência" onchange="pintarFrase()"><button type="button" class="esc-ic" title="Retirar" aria-label="Retirar a providência" onclick="this.parentNode.remove();pintarFrase()">✕</button></div>`);
+  b.lastElementChild.firstElementChild.focus(); pintarFrase();
+}
+const provsLer = () => [...document.querySelectorAll("#esc-provs .esc-prov")]
+  .map(l=>({txt:l.querySelector(".esc-prov-t").value.trim(), d:l.querySelector(".esc-prov-d").value})).filter(p=>p.txt || p.d);
+// a atribuição é única, como no To Do: quem recebe fica, os demais saem
+async function atribuirSo(casoId, id){
+  const antes = D.atrDoCaso.get(casoId) || [];
+  if(antes.length===1 && antes[0]===id) return;
+  if(!antes.includes(id)) try{ await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:casoId, colaborador_id:id})}); }catch(e){ if(e.status!==409) throw e; }
+  await api(`/rest/v1/atribuicoes?caso_id=eq.${casoId}&colaborador_id=neq.${id}`,{method:"DELETE"});
+  D.atrDoCaso.set(casoId, [id]);
+}
 function tfPessoa(id, btn){
+  if(btn.closest("#esc-pnl-tf")){   // F990 · uma pessoa só
+    tfQuem = [id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = "compromisso";
+    document.querySelectorAll("#esc-pnl-tf .tf-eq").forEach(b=>{ b.classList.toggle("on", b===btn); b.setAttribute("aria-pressed", b===btn); });
+    return pintarFrase();
+  }
   if(!Array.isArray(tfQuem)) tfQuem=[];
   tfQuem = tfQuem.includes(id) ? tfQuem.filter(x=>x!==id) : [...tfQuem, id];
   btn.classList.toggle("on");
@@ -53137,7 +53550,8 @@ function tfTodos(){
   const nix=document.getElementById("tf-ninguem"); if(nix) nix.classList.remove("on");
 }
 function tfDia(qual, el){
-  if(qual==="sem" && tfQuem && tfQuem.length)
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
+  if(qual==="sem" && tfQuem && tfQuem.length && !painel)
     // tarefa para alguém precisa de data: o "sem lembrete" só vale sem gente
     return aviso("Tarefa para alguém precisa de data — escolha quando lembrar");
   document.querySelectorAll("#tf-box .tf-dt.on").forEach(b=>b.classList.remove("on"));
@@ -53152,6 +53566,8 @@ function tfDia(qual, el){
   if(el===inp && bt){ bt.classList.add("on"); bt.textContent = fmt(qual); }
   else if(inp && el!==inp){ inp.style.display="none"; inp.value="";
     if(bt) bt.textContent="Escolher a data"; }
+  // F990 · a data faz a tarefa de quem tem a atribuição; sem ninguém, é lembrete de quem anota
+  if(painel){ tfNatureza = !tfData ? null : tfQuem && tfQuem.length ? "compromisso" : "lembrete"; tfTocado = true; pintarFrase(); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -53329,6 +53745,11 @@ async function novoAndamento(casoUnico){
   const texto=semEstrela(inp.value);
   if(!texto) return;
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
+  // F990 · a atribuição escolhida e as outras providências, lidas antes de a trava zerar a escolha
+  const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
+  const quemSel = painel && Array.isArray(tfQuem) && tfQuem[0] || null, atrNova = tfAtrMudou ? quemSel : null;
+  const provs = painel ? provsLer() : [];
+  if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
     if(document.getElementById("esc-pnl-tf")){
@@ -53351,8 +53772,9 @@ async function novoAndamento(casoUnico){
   const prazoData=((document.getElementById("and-prazo-data")||{}).value)||"";
   if(prazoCk && prazoCk.checked && !prazoData)
     return aviso("Tarefa com prazo precisa da DATA FATAL — preencha o campo ao lado do ⏰");
-  const textoFinal = (prazoCk && prazoCk.checked)
-    ? `⏰ [PRAZO ${fmt(prazoData)}] ${carimboCatalogo("and", prazoData)}${texto}` : texto;
+  const textoFinal = ((prazoCk && prazoCk.checked)
+    ? `⏰ [PRAZO ${fmt(prazoData)}] ${carimboCatalogo("and", prazoData)}${texto}` : texto)
+    + provs.map(p=>`\n• ${p.txt} (${fmtBarra(p.d).slice(0,5)})`).join("");
   let and;
   // F135 · o botão responde no clique e não aceita segundo clique enquanto
   // grava. ponytail: retorno no botão, não inserção otimista na linha do
@@ -53384,9 +53806,19 @@ async function novoAndamento(casoUnico){
     const repetir = tfNatureza && tfData ? regraRepetir((document.getElementById("tf-rep")||{}).value, (document.getElementById("tf-rep-apos")||{}).checked) : null;
     try{ await criarTarefasDe(and.id, casoId, pessoas, revisor, tfData, tfNatureza, repetir); }
     catch(e){ aviso("⚠ a tarefa do lembrete não gravou: "+String(e.message||e).slice(0,80)); }
+    // F990 · cada providência é resposta da anotação, com a tarefa dela; a linha do To Do é a da anotação principal
+    for(const [i, p] of provs.entries()) try{
+      const [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:and.id, todo_sync:true})});
+      // shortcut: sem Retorno na principal, a primeira providência leva a data ao "Concluir em" (a ponte acrescenta uma linha)
+      tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:quemSel || eu.id, atribuido_por:eu.id,
+        lembrar_em:p.d, natureza:"compromisso", ...(tfData || i ? {todo_lembrar:p.d} : {})}));
+    }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
+    if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
+    const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";
     tfQuem=null; tfData=undefined; tfNatureza="compromisso";
   }
-  tfTocado = false;
+  tfTocado = tfAtrMudou = false;
   // quem está ATRIBUÍDO ao caso fica sabendo (é essa a função do Atribuído a),
   // além de quem for citado com @ no texto
   await Promise.all([
@@ -53411,12 +53843,12 @@ async function novoAndamento(casoUnico){
   } else if(prazoDetectado && k && !prazoCancelado && and){
     if(!tfCriouLembrete){
       try{
-        const faz = capE.quem ? capE.quem.id : eu.id;
+        const faz = capE.quem ? capE.quem.id : (quemSel || eu.id);   // F990 · a data lida no texto é de quem tem a atribuição
         const [tf]=await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
           body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz,
                                atribuido_por:eu.id, lembrar_em:prazoDetectado, natureza:faz===eu.id ? "lembrete" : "compromisso"})});
         tarefaNaMemoria(tf);
-        lembrou=faz===eu.id ? ` · 🗓 lembrete para ${fmt(prazoDetectado)}` : ` · tarefa de ${capE.quem.nome} para ${fmt(prazoDetectado)}`;
+        lembrou=faz===eu.id ? ` · 🗓 lembrete para ${fmt(prazoDetectado)}` : ` · tarefa de ${((D.colPorId.get(faz)||{}).nome||"").split(" ")[0]} para ${fmt(prazoDetectado)}`;
       }catch(e){}
     }
   }
@@ -54375,6 +54807,8 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   for(const f of ["nb","processo","especie","beneficio","der","dib","dii","dat","dcb",
                   "parceria","processo_link","situacao_inss","cadunico","resultado","gratuidade"])
     if(!d[f] && a[f]) corpo[f]=a[f];
+  // F982 · a exigência viva do PAT vai ao caso que continua aberto; a casca encerrada fica sem ela
+  if(a.exigencia_prazo && !d.exigencia_prazo){ corpo.exigencia_prazo = a.exigencia_prazo; corpo.exigencia_descricao = a.exigencia_descricao||null; }
   corpo.protocolos=[...new Set([...(d.protocolos||[]),...(a.protocolos||[])])];
   // F220 · os NBs e os processos do incorporado não se perdem quando o destino
   // já tem os seus, e o protocolo que só ele tinha ganha a marca que a
@@ -54413,7 +54847,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     delete corpo.arquivados;   // banco sem a coluna (schema atrasado)
     await t("campos", ()=>patchCaso(destinoId, corpo));
   }
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+  if(!opts.semNota) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({caso_id:destinoId, autor_id:eu.id,
       texto:`⇄ Fundido: "${tituloCaso(a)}" (${listaDe(a)!=="—"?listaDe(a):NOME_FASE[a.fase]||""}) foi incorporado a este caso — é a continuação do mesmo pedido.`})}).catch(()=>{});
 
@@ -54422,6 +54856,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
     // F220 · a marca "fundido" faz a sincronização manter a casca encerrada
     const agora=new Date().toISOString();
     const cs={fase:"encerrado", encerrado_em:agora, encerrado_por:eu.id,
+      ...(corpo.exigencia_prazo ? {exigencia_prazo:null, exigencia_descricao:null} : {}),   // F982
       arquivados:{...(a.arquivados||{}), fundido:{para:d.id, por:eu.id, em:agora}}};
     try{ await patchCaso(a.id, cs); }
     catch(e){ delete cs.encerrado_por;
@@ -54777,7 +55212,13 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
   let nEv = 0;
   if(evs.length && (opts.eventos===true || (opts.eventos!==false && semNumero))) nEv = await levarEventos(evs, paraId);
   const rot = `${TIPO_NUM[tipo]} ${fmtNum(tipo, d)}`;
-  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify([
+  // F982 · a exigência viva do protocolo levado vai com ele, quando o destino não tem outra
+  if(tipo==="prot" && de.exigencia_prazo && !para.exigencia_prazo){
+    const ex = {exigencia_prazo:de.exigencia_prazo, exigencia_descricao:de.exigencia_descricao||null};
+    try{ await patchCaso(paraId, ex); Object.assign(para, ex);
+         await patchCaso(deId, {exigencia_prazo:null, exigencia_descricao:null}); Object.assign(de, {exigencia_prazo:null, exigencia_descricao:null}); }catch(e){}
+  }
+  if(!opts.semNota) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify([
     {caso_id:deId, autor_id:eu.id, texto:`⇄ ${rot} foi levado ao caso "${tituloCaso(para)}"${ids.length?`, com ${ids.length} andamento(s)`:""}${nEv?` e ${nEv} agendamento(s)`:""}.`},
     {caso_id:paraId, autor_id:eu.id, texto:`⇄ ${rot} veio do caso "${tituloCaso(de)}"${ids.length?`, com ${ids.length} andamento(s)`:""}.`}])}).catch(()=>{});
   if(opts.quieto) return true;
@@ -55006,16 +55447,34 @@ function planoOrganizar(cliId){
   passos.sort((a,b)=>ordem[a.acao]-ordem[b.acao] || (a.tipo==="nb"?-1:0)-(b.tipo==="nb"?-1:0));
   return {passos, duvidas};
 }
+// F982 · a organização grava uma anotação por caso de destino (e uma no de origem que continua aberto),
+// e não uma por número levado: o lote repetia "levado ao caso / veio do caso" a cada protocolo
+async function notaDaOrganizacao(feitos){
+  const pares = new Map();
+  for(const f of feitos.filter(f=>f.acao==="mover" || f.acao==="juntar")){
+    const ch = f.de+"|"+f.para; if(!pares.has(ch)) pares.set(ch, {de:f.de, para:f.para, nums:[], juntou:false});
+    const x = pares.get(ch); if(f.acao==="juntar") x.juntou = true; else x.nums.push(`${TIPO_NUM[f.tipo]} ${fmtNum(f.tipo, f.d)}`);
+  }
+  const notas = [];
+  for(const x of pares.values()){
+    const de = D.casoPorId.get(x.de), para = D.casoPorId.get(x.para); if(!para) continue;
+    const tDe = de ? tituloCaso(de) : "outro caso", oque = [x.juntou && "o caso inteiro", x.nums.length && x.nums.join(", ")].filter(Boolean).join(" e ");
+    notas.push({caso_id:x.para, autor_id:eu.id, texto:`⇄ Organização: veio do caso "${tDe}" ${oque}.`});
+    if(de && !x.juntou && de.fase!=="encerrado") notas.push({caso_id:x.de, autor_id:eu.id, texto:`⇄ Organização: ${x.nums.join(", ")} foi levado ao caso "${tituloCaso(para)}".`});
+  }
+  if(notas.length) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(notas)}).catch(()=>{});
+}
 async function aplicarPlano(cliId, passos, aoAndar){
   const feitos = [];
   for(const p of passos){
     let ok = false, reg = null;
     if(p.acao==="nb") ok = await anotarNbNoCaso(p.para, p.nb, {quieto:true});
-    else if(p.acao==="mover") ok = await moverNumero(p.tipo, p.d, p.de, p.para, {quieto:true});
-    else if(p.acao==="juntar"){ reg = await fundirCasos(p.de, p.para, {quieto:true}); ok = !!reg; }
+    else if(p.acao==="mover") ok = await moverNumero(p.tipo, p.d, p.de, p.para, {quieto:true, semNota:true});
+    else if(p.acao==="juntar"){ reg = await fundirCasos(p.de, p.para, {quieto:true, semNota:true}); ok = !!reg; }
     if(ok) feitos.push({acao:p.acao, tipo:p.tipo, d:p.d, nb:p.nb, de:p.de, para:p.para, ...(reg?{reg}:{})});
     if(aoAndar) aoAndar();
   }
+  await notaDaOrganizacao(feitos);
   const c = D.cliPorId.get(cliId);
   if(feitos.length && c){
     const log = {em:new Date().toISOString(), por:eu.id, passos:feitos};
@@ -55204,6 +55663,25 @@ function grupoDaEtapa(k, ands, hj){
   if(p.velha || p.fora) return {g:"B", p, motivo: p.fora ? "etapa atual de outra fase" : `etapa atual “${k.etapa}” contrariada`};
   const d = duvidaDaProposta(k, p, hj);
   return d ? {g:"B", p, motivo:d} : {g:"A", p, motivo:""};
+}
+// F982 · caso aberto sem etapa com fato oficial da mesma fase e sem dúvida (o grupo A do lote) recebe a etapa ao abrir o CRM,
+// uma vez por sessão, com Desfazer; os grupos B, C e D seguem no lote, para conferência
+async function etapasVaziasPeloLote(){
+  const ks = casosDoLoteEtapa().filter(k=>!k.etapa); if(!ks.length) return;
+  const ands = new Map();
+  for(let i=0; i<ks.length; i+=80){
+    const ids = ks.slice(i, i+80).map(k=>k.id).join(",");
+    const r = await todas("andamentos", `select=id,caso_id,origem,origem_id,texto,criado_em,excluir&caso_id=in.(${ids})`
+      + `&or=(origem.in.(pat,pje,crps),texto.ilike.*exig*)`).catch(()=>null);
+    if(r===null) return;
+    for(const a of r){ const l = ands.get(a.caso_id); l ? l.push(a) : ands.set(a.caso_id, [a]); }
+  }
+  const hj = hoje(), feitos = [];
+  for(const k of ks){
+    const x = grupoDaEtapa(k, ands.get(k.id)||[], hj);
+    if(x.g==="A" && !k.etapa) feitos.push(await gravarPropostaEtapa(k, x.p).catch(()=>null));
+  }
+  avisarDecisoesNaEtapa(feitos.filter(Boolean), "Etapa preenchida pelos andamentos oficiais");
 }
 let _loteEt = null;   // {itens:[{k, g, p, motivo}], ands:Map(caso_id → andamentos), gravados:[{k, antes, andId}]}
 async function etapasEmLote(){
@@ -56558,6 +57036,7 @@ function fichaIdentificacao(c, creds){
           <label>Nascimento <button class="cad-lap" title="alterar">${CAD_IC.lapis}</button></label>
           <div class="cad-v" id="campo-dn">${c.dn?`${(dnIso(c.dn)||"").slice(8,10)}.${(dnIso(c.dn)||"").slice(5,7)}.${(dnIso(c.dn)||"").slice(0,4)}
             ${idade==null?"":`<span class="cad-apoio">${idade} anos</span>`}`:'<button type="button" class="cad-preencher">preencher</button>'}</div>
+          ${avisoDnCnis(c)}
         </div>
         ${cadCampo(c, "sexo", 4)}
         ${cadCampo(c, "estado_civil", 4)}
@@ -60723,7 +61202,7 @@ async function salvarAnotacaoRapida(){
     if(selCaso && selCaso.value){
       const casoId=selCaso.value, k=D.casoPorId.get(casoId);
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t})})||[];
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
       const lem = arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
       const faz = cap.quem ? cap.quem.id : eu.id;   // F446 · o @ diz quem faz
@@ -62993,9 +63472,9 @@ const caixaAberta = () => { const m = document.getElementById("modal"); return !
 const podeRapida = () => !!document.getElementById("fab-rapida")?.getClientRects().length;   // fixo: offsetParent é sempre nulo   // o nível que não tem o ⚡ não tem o N
 function atalhoGeral(e){
   if(celular()) return false;
-  if((e.ctrlKey||e.metaKey) && !e.altKey && e.key.toLowerCase()==="k"){ e.preventDefault(); abrirPaleta(); return true; }
+  if((e.ctrlKey||e.metaKey) && !e.altKey && (e.key||"").toLowerCase()==="k"){ e.preventDefault(); abrirPaleta(); return true; }
   if(e.ctrlKey || e.metaKey || e.altKey || digitando() || caixaAberta() || document.getElementById("paleta")) return false;
-  const t = e.key.toLowerCase();
+  const t = (e.key||"").toLowerCase();
   if(_gEm && Date.now()-_gEm < 1200 && (t==="d" || t==="p")){ _gEm = 0; e.preventDefault(); irPara(t==="d" ? "meudia" : "planejado"); return true; }
   _gEm = t==="g" ? Date.now() : 0;
   if(t==="g"){ e.preventDefault(); return true; }
@@ -63015,6 +63494,7 @@ function itensPaleta(q){
   const casa = i => !qq || n(i.rot).includes(qq);
   const clientes = qq.length < 2 && dq.length < 3 ? [] : (D.clientes||[]).filter(c=>ehClienteDaLista(c) && (n(c.nome).includes(qq) || (dq.length>=3 && soDig(c.cpf).includes(dq))))
     .slice(0, 8).map(c=>({tipo:"Cliente", rot:c.nome, ir:()=>abrirFicha(c.id)}));
+  if(!clientes.length && qq.length >= 4) clientes.push(...pesquisar(q).filter(ehClienteDaLista).slice(0, 8).map(c=>({tipo:"Cliente", rot:c.nome, ir:()=>abrirFicha(c.id)})));   // F982 · letra trocada
   return [...acoes.filter(casa), ...listas.filter(casa), ...clientes].slice(0, 14);
 }
 let _palIt = [], _palI = 0;
@@ -63428,162 +63908,237 @@ for(const n of ["novoPgto", "confirmarRecebido", "registrarMovimento", "semNovid
   };
 }
 // ════════════════════════════════════════════════════════════════════════
-// F881 · QUADRO "TAREFAS DO CASO" (plano "modelo Todoist", aprovado pelo Paulo em 29.11.2026; estudo
-// https://claude.ai/artifact/A9EGDjB7jo7WamBvM1R4ws). Fica abaixo do Escrever e acima das anotações do
-// Escritório. Tarefa com título em andamento_tarefas; pai_id faz a subtarefa (até três níveis).
-// Tarefa com data vira tarefa própria no Microsoft To Do (ponte_subtarefas.py, na sincronização), com a
-// marca "CRM · caso X · tarefa Y"; conclusão e data voltam do To Do pela mesma ponte.
-// Até 31/12 estas tarefas não entram no Meu Dia (tarefasAnd filtra titulo=is.null).
+// F985 · CARTÃO "PRAZOS E TAREFAS" (artefato https://claude.ai/artifact/YGpnNchYPesyMxFyZVZ91C, aprovado pelo
+// Paulo em 01.12.2026; substitui o quadro da F881). Fica abaixo do Escrever e acima dos Andamentos do Escritório.
+// Apenas mostra: tarefa e prazo nascem no Escrever. Cada linha tem selo (Prazo fatal / Tarefa), data com contagem,
+// responsável e "Ver", que abre a anotação de origem com a data marcada e "Ir à anotação".
+// O prazo fatal é o casos.prazo com carimbo [PRAZO dd.mm.aaaa] numa anotação (F530) ou a tarefa de natureza fatal.
+// Sem pendências, o cartão some; as concluídas ficam no rodapé.
 // ════════════════════════════════════════════════════════════════════════
-const TQ_NIVEIS = 3;
-const _TQ = new Map();   // caso_id -> linhas
+const _TQ = new Map();   // caso_id -> {abertas, feitas}
 
 function quadroTarefas(k){
   if(!k || !k.id) return "";
-  setTimeout(()=>tqCarregar(k.id), 0);
-  return `<section class="tq" id="tq-${k.id}" aria-label="Tarefas do caso"><p class="tq-vazio">Carregando tarefas…</p></section>`;
+  setTimeout(()=>tqCarregar(k), 0);
+  return `<section class="tq" id="tq-${k.id}" aria-label="Prazos e tarefas" hidden></section>`;
 }
 
-async function tqCarregar(casoId){
+async function tqCarregar(k){
+  const sel = "select=*,andamentos(id,texto,criado_em,autor_id)";
+  let rows = [], fatal = null;
   try{
-    const rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${casoId}&titulo=not.is.null&select=*&order=criado_em`);
-    _TQ.set(casoId, rows || []);
-  }catch(e){ _TQ.set(casoId, []); }
-  tqDesenhar(casoId);
+    rows = await api(`/rest/v1/andamento_tarefas?caso_id=eq.${k.id}&or=(titulo.not.is.null,lembrar_em.not.is.null)&${sel}&order=lembrar_em`) || [];
+    if(k.prazo){
+      const [a] = await api(`/rest/v1/andamentos?caso_id=eq.${k.id}&excluir=not.is.true&texto=like.*${encodeURIComponent(`[PRAZO ${fmt(k.prazo)}]`)}*&select=id,texto,criado_em,autor_id&order=criado_em.desc&limit=1`) || [];
+      if(a && !rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo))
+        fatal = {id:`fatal-${k.id}`, natureza:"fatal", lembrar_em:k.prazo, colaborador_id:a.autor_id, andamentos:a};
+    }
+  }catch(e){ rows = []; }
+  const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r)});
+  const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : []).map(lin)
+    .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
+  const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
+  _TQ.set(k.id, {abertas, feitas, verFeitas:false});
+  tqDesenhar(k.id);
 }
 
-function tqFilhas(rows, paiId){ return rows.filter(r=>(r.pai_id||null)===paiId); }
-function tqContador(rows, paiId){
-  const f = tqFilhas(rows, paiId);
-  return f.length ? `<span class="tq-cnt" title="concluídas / total">${f.filter(r=>r.concluida_em).length}/${f.length}</span>` : "";
+// a anotação de origem sem o ícone e o selo [PRAZO ...] do início
+function tqDaAnotacao(r){
+  const t = ((r.andamentos && r.andamentos.texto) || "").split("\n")[0].replace(/^[^\p{L}\p{N}\[]*(\[[^\]]*\]\s*)?/u, "").trim();
+  return (t.split(/(?<=[.;!?])\s/)[0].replace(/[.;]$/, "") || "Tarefa da anotação").slice(0, 120);   // a primeira frase
 }
-function tqDataCurta(iso){
-  if(!iso) return "";
+function tqDataLinha(iso){
   const d = new Date(iso+"T12:00:00");
-  return d.toLocaleDateString("pt-BR",{weekday:"short", day:"2-digit", month:"2-digit"}).replace(".","");
+  return `${iso.slice(8,10)}/${iso.slice(5,7)} · ${d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")}`;
 }
-function tqAvatar(r){
-  const co = (typeof equipeAtiva==="function" ? equipeAtiva() : []).find(c=>c.id===r.colaborador_id);
-  return co ? `<span class="tq-av" style="--cor-eq:${co.cor}" title="${esc(co.nome)}">${esc(co.nome[0])}</span>` : "";
+function tqConta(iso){
+  const n = Math.round((new Date(iso+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5);
+  if(n < 0) return `<span class="tq-conta venc">Vencido há ${-n} dia${n<-1?"s":""}</span>`;
+  if(n === 0) return `<span class="tq-conta venc">Hoje</span>`;
+  return `<span class="tq-conta${n<=3?" urg":""}">em ${n} dia${n>1?"s":""}</span>`;
+}
+function tqAvatar(id){
+  const co = equipeAtiva().find(c=>c.id===id);
+  return co ? `<span class="tq-av" style="--cor-eq:${co.cor}" title="${esc(co.nome)}">${esc(co.inicial)}</span>` : `<span></span>`;
 }
 
-function tqLinhas(rows, paiId, nivel, casoId){
-  return tqFilhas(rows, paiId).map(r=>{
-    const feito = !!r.concluida_em;
-    return `<div class="tq-row tq-n${nivel}${feito?" tq-feita":""}">
-      <input type="checkbox" class="tq-ck" ${feito?"checked":""} aria-label="Concluir ${esc(r.titulo)}" onchange="tqConcluir('${casoId}','${r.id}',this.checked)">
-      <span class="tq-tit">${esc(r.titulo)}</span>${tqContador(rows, r.id)}
-      ${r.todo_task_id ? `<span class="tq-todo" title="também no Microsoft To Do">To Do</span>` : ""}
-      <label class="tq-dt" title="data (vai ao Concluir em do To Do)">${r.lembrar_em ? tqDataCurta(r.lembrar_em) : "sem data"}
-        <input type="date" value="${r.lembrar_em||""}" onchange="tqData('${casoId}','${r.id}',this.value)" aria-label="Data de ${esc(r.titulo)}"></label>
-      ${tqAvatar(r)}
-      ${nivel < TQ_NIVEIS && !feito ? `<button class="tq-mais" title="subtarefa" aria-label="Subtarefa de ${esc(r.titulo)}" onclick="tqNovaAbrir('${casoId}','${r.id}')">+</button>` : ""}
-    </div>
-    <div class="tq-nova-sub" id="tq-nova-${r.id}" hidden></div>
-    ${tqLinhas(rows, r.id, nivel+1, casoId)}`;
-  }).join("");
+function tqLinha(casoId, r, feita){
+  const fat = r.natureza==="fatal";
+  return `<div class="tq-it${feita?" tq-feita":""}" data-tq="${r.id}">
+    <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":"Tarefa"}</span>
+    <div class="tq-txt"><span class="tq-data">${r.lembrar_em ? tqDataLinha(r.lembrar_em) : "sem data"}</span>${!feita && r.lembrar_em ? tqConta(r.lembrar_em) : ""}
+      <div class="tq-desc">${esc(r.desc)}</div></div>
+    ${tqAvatar(r.colaborador_id)}
+    ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
+    ${podeGravarCaso() ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
+  </div>`;
 }
 
 function tqDesenhar(casoId){
-  const el = document.getElementById(`tq-${casoId}`);
-  if(!el) return;
-  const rows = _TQ.get(casoId) || [];
-  el.innerHTML = `<div class="tq-cab"><h3>Tarefas do caso</h3>${tqContador(rows, null)}</div>
-    ${tqLinhas(rows, null, 1, casoId)}
-    <div class="tq-nova">${tqCampo(casoId, "")}</div>`;
+  const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
+  if(!el || !q) return;
+  el.hidden = !q.abertas.length;
+  if(el.hidden) return;
+  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>
+    ${q.abertas.map(r=>tqLinha(casoId, r)).join("")}
+    ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
+    ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
 }
-
-function tqCampo(casoId, paiId){
-  return `<input class="tq-in" type="text" placeholder="${paiId ? "+ Subtarefa" : "+ Tarefa"}  (ex.: Protocolar o recurso sexta)"
-    aria-label="${paiId ? "Nova subtarefa" : "Nova tarefa"}" onkeydown="if(event.key==='Enter'){tqCriar('${casoId}','${paiId}',this)}"
-    oninput="tqPrevia(this)"><span class="tq-previa" aria-live="polite"></span>`;
-}
-function tqNovaAbrir(casoId, paiId){
-  const box = document.getElementById(`tq-nova-${paiId}`);
-  if(!box) return;
-  box.hidden = !box.hidden;
-  if(!box.hidden){ box.innerHTML = tqCampo(casoId, paiId); box.querySelector("input").focus(); }
-}
-
-// data em linguagem natural: hoje, amanhã, sexta, 14/12, em 15 dias, dia 18 (no fim do texto)
-const TQ_SEMANA = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
-function tqIso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
-function tqLerData(texto, hoje = new Date()){
-  const t = texto.trim(), base = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-  let m;
-  if((m = t.match(/\s+(hoje)$/i))) return [t.slice(0,m.index), tqIso(base)];
-  if((m = t.match(/\s+(amanh[ãa])$/i))){ base.setDate(base.getDate()+1); return [t.slice(0,m.index), tqIso(base)]; }
-  if((m = t.match(/\s+em\s+(\d{1,3})\s+dias?$/i))){ base.setDate(base.getDate()+ +m[1]); return [t.slice(0,m.index), tqIso(base)]; }
-  if((m = t.match(/\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/))){
-    let a = m[3] ? +m[3] : base.getFullYear(); if(a < 100) a += 2000;
-    const d = new Date(a, +m[2]-1, +m[1]);
-    if(!m[3] && d < base) d.setFullYear(a+1);
-    return [t.slice(0,m.index), tqIso(d)];
-  }
-  if((m = t.match(/\s+dia\s+(\d{1,2})$/i))){
-    const d = new Date(base.getFullYear(), base.getMonth(), +m[1]);
-    if(d < base) d.setMonth(d.getMonth()+1);
-    return [t.slice(0,m.index), tqIso(d)];
-  }
-  const ult = norm(t.split(/\s+/).pop()||"").replace(/-feira$/,"");
-  const i = TQ_SEMANA.map(norm).indexOf(ult);
-  if(i >= 0 && t.split(/\s+/).length > 1){
-    const d = new Date(base); let n = (i - d.getDay() + 7) % 7; if(n===0) n = 7; d.setDate(d.getDate()+n);
-    return [t.slice(0, t.lastIndexOf(" ")), tqIso(d)];
-  }
-  return [t, null];
-}
-function tqPrevia(inp){
-  const [, d] = tqLerData(inp.value);
-  inp.nextElementSibling.textContent = d ? tqDataCurta(d) : "";
-}
-
-async function tqCriar(casoId, paiId, inp){
-  const [titulo, data] = tqLerData(inp.value);
-  if(!titulo.trim()) return;
-  const corpo = {caso_id:casoId, titulo:titulo.trim(), pai_id:paiId||null, lembrar_em:data,
-                 colaborador_id:eu.id, atribuido_por:eu.id, natureza:"compromisso"};
-  inp.disabled = true;
+// F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
+async function tqConcluir(casoId, id, feita){
+  if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
+  const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id);
+  const grava = async v => {
+    await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
+    const t = (D.tarefasPorCaso.get(casoId)||[]).find(x=>x.id===id); if(t) t.concluida_em = v;
+    if(k) await tqCarregar(k);
+  };
   try{
-    const [r] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
-    _TQ.get(casoId)?.push(r);
-    tqDesenhar(casoId);
-  }catch(e){ aviso("Não foi possível criar a tarefa.", true); inp.disabled = false; }
+    if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
+    await grava(feita ? new Date().toISOString() : null);
+    if(feita) avisoDesfazer("Providência concluída", ()=>grava(null).catch(()=>aviso("Não foi possível desfazer")));
+  }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
+function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 
-function tqDescendentes(rows, id){
-  const f = tqFilhas(rows, id);
-  return f.concat(...f.map(x=>tqDescendentes(rows, x.id)));
+// marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])
+function tqMarcar(texto, iso){
+  const t = esc(texto);
+  if(!iso) return t;
+  const d = iso.slice(8,10), m = iso.slice(5,7), a = iso.slice(0,4);
+  const rx = new RegExp(`\\[PRAZO ${d}\\.${m}\\.${a}\\]|\\b0?${+d}/0?${+m}(/(${a}|${a.slice(2)}))?\\b`, "g");
+  return t.replace(rx, s=>`<mark>${s}</mark>`);
 }
-async function tqConcluir(casoId, id, marcar){
-  const rows = _TQ.get(casoId) || [];
-  const r = rows.find(x=>x.id===id); if(!r) return;
-  // concluir a mãe conclui as filhas abertas; concluir todas as filhas não conclui a mãe
-  const alvo = marcar ? [r, ...tqDescendentes(rows, id).filter(x=>!x.concluida_em)] : [r];
-  const antes = alvo.map(x=>[x, x.concluida_em]);
-  const quando = marcar ? new Date().toISOString() : null;
-  alvo.forEach(x=>x.concluida_em = quando);
-  tqDesenhar(casoId);
-  try{
-    await api(`/rest/v1/andamento_tarefas?id=in.(${alvo.map(x=>x.id).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({concluida_em:quando})});
-  }catch(e){ antes.forEach(([x,v])=>x.concluida_em = v); tqDesenhar(casoId); return aviso("Não foi possível gravar.", true); }
-  if(marcar) avisoDesfazer(alvo.length > 1 ? `Concluída com ${alvo.length-1} subtarefa(s).` : "Tarefa concluída.", async ()=>{
-    for(const [x,v] of antes){
-      await api(`/rest/v1/andamento_tarefas?id=eq.${x.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})}).catch(()=>{});
-      x.concluida_em = v;
-    }
-    tqDesenhar(casoId);
-  });
+function tqVer(casoId, id, btn){
+  const it = btn.closest(".tq-it"), aberto = it.querySelector(".tq-orig");
+  if(aberto){ aberto.remove(); btn.textContent = "Ver"; btn.setAttribute("aria-expanded","false"); return; }
+  const r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id), a = r && r.andamentos;
+  if(!a) return;
+  const quando = new Date(a.criado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(",", " ·");
+  it.insertAdjacentHTML("beforeend", `<div class="tq-orig"><div class="tq-meta">${tqAvatar(a.autor_id)}${quando}</div>
+    <div class="tq-orig-txt">${tqMarcar(a.texto||"", r.lembrar_em)}</div>
+    <button type="button" class="tq-link" onclick="tqIr('${casoId}','${a.id}')">Ir à anotação</button></div>`);
+  btn.textContent = "Fechar"; btn.setAttribute("aria-expanded","true");
 }
-
-async function tqData(casoId, id, iso){
-  const r = (_TQ.get(casoId)||[]).find(x=>x.id===id); if(!r) return;
-  const antes = r.lembrar_em; r.lembrar_em = iso || null; tqDesenhar(casoId);
+// rola até a anotação, se estiver à vista, ou até o cartão dos Andamentos do Escritório, e a destaca
+function tqIr(casoId, andId){
+  const raiz = document.getElementById(`tq-${casoId}`)?.closest(".db-col-esq, .caso-dir") || document;
+  const alvo = raiz.querySelector(`[data-and="${andId}"]:not(button)`) || raiz.querySelector(".db-desp");
+  if(!alvo) return;
+  alvo.scrollIntoView({behavior:"smooth", block:"center"});
+  alvo.classList.add("tq-foco");
+  setTimeout(()=>alvo.classList.remove("tq-foco"), 1600);
+}
+// F989 · 🔑 PORTAIS: pede à extensão de coletas do notebook que entre nos portais (PJe, eproc, e-SAJ, PAT) e
+// colete. A senha de cada portal mora na extensão; aqui só passa o código do segundo fator, que a extensão
+// apaga do banco ao ler. Fila: tabela portais_pedidos, lida pela extensão a cada minuto.
+let portaisLinhas = null, portaisRelogio = null;
+const portaisRecente = (p, min) => Date.now() - new Date(p.criado) < min*60000;
+async function portaisLer(){
+  portaisLinhas = await api("/rest/v1/portais_pedidos?select=*&order=criado.desc&limit=8").catch(()=>portaisLinhas||[]);
+  if(visao!=="portais"){ clearInterval(portaisRelogio); portaisRelogio = null; return; }
+  // quem está digitando o código não perde o que digitou na repintura
+  const c = document.getElementById("portais-codigo");
+  if(!(c && document.activeElement===c && portaisLinhas.some(p=>p.id===c.dataset.id && p.estado==="pendente"))) renderPortais();
+}
+async function portaisEntrar(){
+  await api("/rest/v1/portais_pedidos",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({tipo:"entrar"})});
+  await portaisLer();
+}
+async function portaisCodigo(id){
+  const codigo = (document.getElementById("portais-codigo").value||"").replace(/\D/g,"");
+  if(!/^\d{4,8}$/.test(codigo)) return aviso("Digite o código do token, só os números.");
+  document.getElementById("portais-codigo").blur();
+  // só responde o pedido ainda pendente: o código não fica gravado num pedido que a extensão já abandonou
+  await api(`/rest/v1/portais_pedidos?id=eq.${id}&estado=eq.pendente`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({codigo})});
+  await portaisLer();
+}
+function renderPortais(){
+  tituloLista("🔑 Portais");
+  document.getElementById("sub-lista").textContent =
+    "O notebook do escritório entra nos portais e coleta os andamentos. Ele precisa estar ligado, com o navegador aberto.";
+  if(portaisLinhas===null){ portaisLer(); portaisLinhas = []; }
+  const l = portaisLinhas;
+  const emCurso = l.find(p=>p.tipo==="entrar" && ["pendente","rodando"].includes(p.estado) && portaisRecente(p, 40));
+  const cod = l.find(p=>p.tipo==="codigo" && p.estado==="pendente" && !p.codigo && portaisRecente(p, 5));
+  // enquanto há pedido em curso a tela se atualiza sozinha: o pedido de código aparece sem recarregar
+  if(emCurso && !portaisRelogio) portaisRelogio = setInterval(portaisLer, 3000);
+  if(!emCurso && portaisRelogio){ clearInterval(portaisRelogio); portaisRelogio = null; }
+  const ROT = {entrar:"Pedido", codigo:"Código", auto:"Automática"};
+  document.getElementById("conteudo-meio").innerHTML = `
+    ${cod?`<div class="exig"><strong>${esc(cod.portal||"Portal")} aguarda o código do token.</strong>
+      <input id="portais-codigo" data-id="${cod.id}" inputmode="numeric" autocomplete="one-time-code" maxlength="8" size="8" aria-label="Código do token"
+        onkeydown="if(event.key==='Enter')portaisCodigo('${cod.id}')">
+      <button class="btn-rap forte" onclick="portaisCodigo('${cod.id}')">Enviar</button></div>`:""}
+    <p><button class="btn-rap forte" onclick="portaisEntrar()" ${emCurso?"disabled":""}>Entrar</button>
+      <span class="meio-sub">${emCurso ? (emCurso.estado==="rodando" ? " O notebook está entrando nos portais e coletando." : " Pedido enviado. O notebook responde em até 1 minuto.")
+        : " Entra em cada portal e roda a coleta. O resultado aparece nas Novidades."}</span></p>
+    ${l.length?`<p class="meio-sub">Últimas rodadas</p>`:""}
+    ${l.filter(p=>p.tipo!=="codigo").map(p=>`<p class="meio-sub">${esc(fmt(dataSP(p.criado)).slice(0,5))} ${esc(horaSP(p.criado))} · ${ROT[p.tipo]} · ${
+      esc(p.estado==="feito" ? (p.detalhe||"concluída") : p.estado==="rodando" ? "em andamento" : portaisRecente(p,10) ? "aguardando o notebook" : "o notebook não respondeu")}</p>`).join("")}`;
+}
+// F993 · tela que se atualiza sozinha: o Supabase Realtime avisa quando andamentos, anexos, casos e eventos mudam
+// (a extensão, as rotinas do servidor, a transcrição do áudio) e a tela busca de novo só o que é dela. Sem polling novo.
+let _rtWs = null, _rtRef = 0, _rtBeat = null, _rtT = null, _rtPend = {ficha:false, lista:false, novid:false}, _rtEspera = 1000;
+const RT_TABELAS = ["andamentos", "anexos", "casos", "eventos"];
+function ligarTempoReal(){
+  if(_rtWs || !sessao || !window.WebSocket || navigator.webdriver) return;
+  const url = CONFIG.SUPABASE_URL.replace(/^http/, "ws").replace(/\/$/, "") + `/realtime/v1/websocket?apikey=${CONFIG.ANON_KEY}&vsn=1.0.0`;
+  const ws = _rtWs = new WebSocket(url);
+  const mandar = (topic, event, payload) => ws.readyState===1 && ws.send(JSON.stringify({topic, event, payload, ref: String(++_rtRef)}));
+  ws.onopen = () => {
+    _rtEspera = 1000;
+    mandar("realtime:crm", "phx_join", {config:{postgres_changes: RT_TABELAS.map(table=>({event:"*", schema:"public", table}))},
+      access_token: sessao && sessao.access_token});
+    _rtBeat = setInterval(()=>{ mandar("phoenix", "heartbeat", {});
+      // o token renovado vale também para o canal (sem ele, o RLS deixa de entregar depois de 1 h)
+      if(sessao) mandar("realtime:crm", "access_token", {access_token: sessao.access_token}); }, 25000);
+  };
+  ws.onmessage = ev => { let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.event === "postgres_changes" && m.payload && m.payload.data) mudouNoBanco(m.payload.data); };
+  ws.onclose = () => { clearInterval(_rtBeat); _rtWs = null;
+    setTimeout(ligarTempoReal, _rtEspera); _rtEspera = Math.min(_rtEspera * 2, 60000); };
+}
+function mudouNoBanco(d){
+  const r = d.record || d.old_record || {};
+  // a própria anotação feita nesta tela já está nela
+  if(d.table==="andamentos" && r.origem==="app" && eu && r.autor_id===eu.id && d.type==="INSERT") return;
+  const k = r.caso_id && D && D.casoPorId && D.casoPorId.get(r.caso_id);
+  const cli = r.cliente_id || (k && k.cliente_id) || (d.table==="casos" && r.cliente_id);
+  if(clienteAberto && cli===clienteAberto) _rtPend.ficha = true;
+  else _rtPend.lista = true;
+  if(d.table==="andamentos" && ["pat","crps","dou","pje"].includes(r.origem)) _rtPend.novid = true;
+  clearTimeout(_rtT); _rtT = setTimeout(aplicarTempoReal, 2500);   // uma rajada da extensão vira uma busca só
+}
+function fichaOcupada(){
+  const foco = document.activeElement;
+  if(foco && foco.matches && foco.matches("input,textarea,select,[contenteditable]")) return true;
+  if(document.querySelector("#ad-novo[data-mexido]")) return true;
+  const m = document.getElementById("modal"); return !!(m && m.style.display!=="none" && m.innerHTML);
+}
+async function aplicarTempoReal(){
+  if(document.hidden){ _rtT = setTimeout(aplicarTempoReal, 5000); return; }
+  const p = _rtPend; _rtPend = {ficha:false, lista:false, novid:false};
   try{
-    await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lembrar_em:r.lembrar_em})});
-  }catch(e){ r.lembrar_em = antes; tqDesenhar(casoId); aviso("Não foi possível gravar a data.", true); }
+    if(p.novid && D && CARGA_2.novid){
+      const nv = await CARGA_2.novid();
+      if(Array.isArray(nv)){ D.novid = nv; if(D._bruto2) D._bruto2.novid = nv; if(D.casoPorId) retraduzirCrps(D.novid);
+        montarSidebar(); if(visao==="novidades" && !clienteAberto && !telaOcupada()) render(); } }
+    if(p.ficha && clienteAberto){
+      if(fichaOcupada()){ _rtPend.ficha = true; _rtT = setTimeout(aplicarTempoReal, 10000); }   // espera o texto ser gravado
+      else await reBuscarFicha(clienteAberto); }
+    if(p.lista) await vigiarMudancas();
+  }catch(e){ console.warn("[tempo real]", e); }
+}
+// busca de novo os dados da ficha aberta e repinta mantendo aba, rolagem e o que estava aberto
+async function reBuscarFicha(cliId){
+  const ks = D.casosDoCliente.get(cliId)||[];
+  const [ands, creds, vincs, anexos, convs, tarefasF, zapsF, cliRow] = await buscarFicha(cliId, ks.map(k=>k.id).join(","));
+  if(clienteAberto!==cliId || fichaOcupada()){ _rtPend.ficha = true; return; }
+  D.anexos = anexos; fundirClienteDoBanco(cliId, (cliRow||[])[0]);
+  D.convFicha = convs; D.zapFicha = zapsF; D.tarefasFicha = tarefasF; D._andsFicha = ands; D._ficha = {cliId, creds, vincs};
+  retraduzirCrps(ands); _ultAnot.clear();
+  repintarFicha();
 }
 </script>
 </body>

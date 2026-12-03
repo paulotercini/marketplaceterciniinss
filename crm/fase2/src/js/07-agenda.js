@@ -285,7 +285,7 @@ let filtroPlan="todas", filtroPlanColab=null;   // Planejado abre mostrando tudo
 // o número da barra lateral tem de ser o mesmo que a tela conta, senão o menu
 // promete uma agenda e a tela entrega outra
 function quantosNoPlanejado(){
-  if(temaV10()) return itensAgenda(null).length;
+  if(temaV10()) return itensAgenda(null).filter(i=>!PZ_SO_TODO || vencidaDoTodo(i)).length;   // F982 · a mesma regra da tela (F872)
   return ativos().filter(k=>k.prazo || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.lembrar_em)
                               || prorrogarEm(k)).length
     + D.tarefas.filter(t=>!t.concluida && t.prazo).length
@@ -1079,7 +1079,7 @@ async function responderMencao(id, txt){
   const texto = de && de.id!==eu.id ? `@${de.nome.split(" ")[0]} ${txt}` : txt;
   let and;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:m.caso_id, autor_id:eu.id, texto, ...(m.andamento_id?{responde_a:m.andamento_id}:{})})}) || []; }
+      body:JSON.stringify({caso_id:m.caso_id, autor_id:eu.id, texto, ao_todo:true, ...(m.andamento_id?{responde_a:m.andamento_id}:{})})}) || []; }   // F1000 · vai ao To Do
   catch(e){ return aviso("A resposta não gravou — tente de novo"); }
   if(and && Array.isArray(D._andsFicha) && k && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   if(de && de.id!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},

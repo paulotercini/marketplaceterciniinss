@@ -66,6 +66,26 @@ const CAMPOS_CLI = {
   dn:       {rot:"Nascimento",    tipo:"date"},
   endereco: {rot:"Endereço",      tipo:"text"},
 };
+// F982 · o nascimento do CNIS (dossiê) diferente do cadastro aparece no campo, com Usar. Compara em ISO: há fichas em DDMMAAAA e em AAAA-MM-DD
+function dnDoCnis(c){
+  const cad = ((c.dossie||{}).meuinss||{}).cadastro || {};
+  let v = dnIso(cad.dn);
+  if(!v){ try{ v = dnIso(cadastroDoDossie(docsDoDossie(c.id).map(a=>({fonte:String(a.nome||"").split(" · ")[0], texto:a.texto||""}))).nascimento); }catch(e){ v = null; } }
+  return v || "";
+}
+function avisoDnCnis(c){
+  const v = dnDoCnis(c), dn = dnIso(c.dn);
+  if(!v || !dn || v===dn) return "";
+  return `<div class="num-fora" role="note" onclick="event.stopPropagation()"><span>CNIS: ${v.slice(8,10)}.${v.slice(5,7)}.${v.slice(0,4)}</span>
+    <button type="button" class="btn-mini" onclick="usarDnCnis('${c.id}')">Usar</button></div>`;
+}
+async function usarDnCnis(cliId){
+  const c = D.cliPorId.get(cliId), v = c && dnDoCnis(c); if(!v) return;
+  const dn = v.slice(8,10)+v.slice(5,7)+v.slice(0,4);   // o cadastro guarda DDMMAAAA
+  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({dn})}); }
+  catch(e){ return aviso("Não foi possível guardar; tente de novo"); }
+  c.dn = dn; repintarFicha(); aviso("Nascimento igual ao do CNIS", false);
+}
 function editarCampo(campo, cliId){
   if(semCadastro()) return;   // F425 · o clique no campo também abria o editor nos níveis 0 e 1
   const c=D.cliPorId.get(cliId), cx=document.getElementById("campo-"+campo);
@@ -124,7 +144,7 @@ function reindexarCliente(c){
   // todos os números do caso: o segundo processo, o NB extra e o NUP do CRPS também (teste 11.88, REC-03)
   const nums = k => { try{ return Object.values(numerosDoCaso(k)).flat().join(" "); }catch(e){ return ""; } };
   const texto = dsa([c.nome,c.cpf,c.telefone,telefonesDe(c).map(t=>t.numero).join(" "),ks.map(k=>k.titulo+" "+(k.processo||"")+" "+(k.nb||"")+" "+
-    (k.beneficio||"")+" "+rotuloDoPedido(k)+" "+(k.parceria||"")+" "+((s=>s?`suspenso tema ${s.tema} ${s.trib} ${s.assunto||""}`:"")(suspensaoDe(k)))+" "+((k.protocolos||[]).join(" "))+" "+nums(k)).join(" ")].join(" "));
+    (k.beneficio||"")+" "+rotuloDoPedido(k)+" "+(k.parceria||"")+" "+((s=>s?`suspenso tema ${s.tema} ${s.trib} ${s.assunto||""}`:"")(suspensaoDe(k)))+" "+((Array.isArray(k.protocolos)?k.protocolos:[]).join(" "))+" "+nums(k)).join(" ")].join(" "));
   // guarda também só os dígitos: acha o processo tanto por "0000001-14" quanto por "000000114"
   c._ix = texto + " " + texto.replace(/\D/g, "");
   c._nome_ix = dsa(c.nome);
@@ -285,6 +305,7 @@ function rsBarra(ps, leg){
     ${leg ? `<div class="rs5-leg">${nats.map(n=>`<span><i class="rs5-pt" style="background:${rsCor(n)}"></i>${esc(maiusc1(n))}</span>`).join("")}</div>` : ""}`;
 }
 const maiusc1 = s => { s = String(s||""); return s.charAt(0).toUpperCase() + s.slice(1); };
+const rsArt = rot => /^Recurso/.test(String(rot||"")) ? "do" : "da";   // as fontes do resumo: recurso ordinário/especial (masc.) ou petição inicial (fem.)
 const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
 // F570 · o quadro segue a variação 4 do protótipo aprovado (c-280.html): cabeçalho com o link na cor da fase,
 // o pedido, a linha do tempo com o eixo e, aberto, uma linha por período e a fonte com Copiar, Editar e Atualizar
@@ -301,7 +322,8 @@ function quadroResumo(k){
   const cx = corpo => `<section class="rs5" style="--rs-fase:${cor}" aria-label="Resumo do caso"><div class="rs5-cab"><b>Resumo do caso</b>${lk}</div>${corpo}</section>`;
   if(_rsGerando.has(id)) return cx(`<p class="rs5-falta">Lendo o pedido da peça…</p>`);
   if(velho) return cx(`<p class="rs5-falta">${f && gera ? "O resumo era de outra espécie; gere de novo pela espécie atual." : "Ainda não gerado."}</p>`);
-  if(!tem) return cx(`<p class="rs5-falta">${f ? (gera ? `Pelo pedido da ${esc(f.rot.toLowerCase())}.` : "Ainda não gerado.") : "Sem documento do pedido no CRM."}</p>`);
+  // F980 · a frase antiga lia como texto quebrado e com artigo errado: diz o que falta e de onde o Gerar lê
+  if(!tem) return cx(`<p class="rs5-falta">${f ? (gera ? `Ainda não gerado. O Gerar lê o pedido ${rsArt(f.rot)} ${esc(f.rot.toLowerCase())}.` : "Ainda não gerado.") : "Sem documento do pedido no CRM."}</p>`);
   const ps = (r.periodos||[]).filter(p=>p.ini && p.fim_iso).sort((a,b)=>a.ini.localeCompare(b.ini));
   // F605 · revisão, DII pedida (com as alternativas) e pedido acessório: uma linha cada, fora da linha do tempo
   const revs = (r.objetos||[]).filter(o=>(o.natureza==="revisao" && o.motivo) || o.natureza==="outro" && o.motivo || (o.natureza==="incapacidade" && o.inicio && (o.subsidiario || !o.fim)));
@@ -312,7 +334,7 @@ function quadroResumo(k){
     const lins = ps.map(p=>`<li><i class="rs5-pt" style="background:${rsCor(p.natureza)}"></i><span>${rsMes(p.ini)} a ${rsMes(p.fim_iso)}</span><span class="rs5-dur">${esc(p.dur)} ${esc(p.natureza)}</span>${p.local||p.motivo ? `<span class="rs5-sub">${esc([p.local, p.motivo].filter(Boolean).join(" · "))}</span>` : ""}</li>`)
       .concat(revs.map((o, i)=>{ const inc = o.natureza==="incapacidade", sub = o.subsidiario || (o.natureza==="revisao" && revs.slice(0, i).some(x=>x.natureza==="revisao"));
         return `<li><i class="rs5-pt" style="background:var(--rs-fase)"></i><span>${esc(inc ? `Incapacidade ${o.fim ? `com início entre ${o.inicio} e ${o.fim}` : `desde ${o.inicio}`}` : maiusc1(o.motivo))}</span><span class="rs5-dur">${sub ? "subsidiário" : "pedido"}</span>${inc ? (o.motivo ? `<span class="rs5-sub">${esc(o.motivo)}</span>` : "") : o.inicio ? `<span class="rs5-sub">desde ${esc(o.inicio)}</span>` : ""}</li>`; })).join("");
-    const rot = r.fonte ? String(r.fonte.rot||"") : "", art = /^Recurso/.test(rot) ? "do" : "da";
+    const rot = r.fonte ? String(r.fonte.rot||"") : "", art = rsArt(rot);
     aberto = `${lins ? `<ul class="rs5-lins">${lins}</ul>` : ""}<div id="rs5-frase-${id}"></div>
       ${(r.faltas||[]).length ? `<p class="rs5-falta">Não localizado: ${esc(r.faltas.join("; "))}.</p>` : ""}
       ${(r.avisos||[]).map(a=>`<p class="rs5-aviso">${esc(a)}</p>`).join("")}
@@ -380,7 +402,21 @@ function documentosDoCaso(k){
       docs.push({ nome:f.nome||"acórdão", caminho:f.storage, tipo:"application/pdf", tamanho:f.bytes||null,
                   texto:null, origem:"crps", data:isoCrps(e.data)||e.data||null });
   marcarIniciais(docs);
-  return docs.sort((a,b)=>ordemPeca(b, a));
+  return pecasSemDuplicata(docs).sort((a,b)=>ordemPeca(b, a));
+}
+// F982 · o mesmo arquivo guardado duas vezes aparece uma vez, com o nome legível: mesmo texto lido (qualquer origem), ou,
+// no e-Recursos, o mesmo nome e a mesma data (o caminho leva o nome, e o nome com acento quebrado virava outro arquivo)
+function pecasSemDuplicata(docs){
+  const vistos = new Set(), quebrado = s => /Ã[\u0080-¿]|Â[ -¿]/.test(s||"");
+  const ordem = [...docs].sort((a,b)=>quebrado(a.nome)-quebrado(b.nome));   // fica a cópia com o nome legível
+  const fica = new Set();
+  for(const d of ordem){
+    const chs = [d.texto && d.texto.length>200 ? "t:"+hashDjb(d.texto) : "",
+      d.origem==="crps" ? `n:${dsa(consertarAcentos(String(d.nome||"")))}|${String(d.data||"").slice(0,10)}` : ""].filter(Boolean);
+    if(chs.some(c=>vistos.has(c))) continue;
+    chs.forEach(c=>vistos.add(c)); fica.add(d);
+  }
+  return docs.filter(d=>fica.has(d)).map(d=>quebrado(d.nome) ? {...d, nome:consertarAcentos(d.nome)} : d);
 }
 // F386 · a ordem da juntada no mesmo dia vem do número do documento no
 // tribunal (fim do caminho), e não do nome: "Documentos Diversos" vinha antes
@@ -1019,7 +1055,7 @@ async function pacoteClaude(casoId, soSel){
   const md = [
     `# ${cliente}${titulo?` — ${titulo}`:""}`, "",
     `- Espécie: ${k.especie||"—"}  `, `- Benefício: ${k.beneficio||"—"}  `,
-    `- Processo(s): ${proc||"—"}  `, `- Protocolo(s) INSS: ${(k.protocolos||[]).join(", ")||"—"}  `,
+    `- Processo(s): ${proc||"—"}  `, `- Protocolo(s) INSS: ${(Array.isArray(k.protocolos)?k.protocolos:[]).join(", ")||"—"}  `,
     `- Gerado pelo CRM em ${new Date().toLocaleString("pt-BR")}`, "",
     "## Como ler este pacote", "",
     "- O texto de cada documento é **cópia literal** da camada de texto do arquivo original (nada foi resumido ou reescrito). Ainda assim, confira no original qualquer ponto decisivo antes de usá-lo em peça.",

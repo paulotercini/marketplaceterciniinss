@@ -19,7 +19,7 @@ let planoPjeProcAtual = null;
 function docsDoMovimento(lista, k, origem, docs, oid, momento){
   for(const d of (docs||[])) if(d && d.caminho)
     lista.push({caso_id:k.id, cliente_id:k.cliente_id||null, origem, caminho:d.caminho,
-                nome:d.nome||"documento", andamento_oid:oid, momento:momento||null});
+                nome:consertarAcentos(String(d.nome||"documento")), andamento_oid:oid, momento:momento||null});
 }
 // o texto do documento guardado: PDF pelo pdf.js (linhas na ordem da folha),
 // HTML pelo próprio navegador. PDF digitalizado devolve null — sem OCR.
@@ -161,7 +161,7 @@ async function gravarDocsDaColeta(docs){
       const an = ands.get(ch);
       ja.set(d.caminho, {caso_id:d.caso_id});   // o mesmo arquivo em dois movimentos entra uma vez
       novos.push({caso_id:d.caso_id, cliente_id:d.cliente_id, autor_id:eu.id,
-        nome:d.nome, caminho:d.caminho, tipo:null, tamanho:null,
+        nome:consertarAcentos(String(d.nome||"documento")), caminho:d.caminho, tipo:null, tamanho:null,   // F982
         origem:d.origem, andamento_id:an?an.id:null, texto:null,
         // sem andamento (movimento antigo que nunca virou andamento), a data
         // do documento é a do movimento, lida do momento (processo:dataThora)
@@ -1138,7 +1138,7 @@ const semAnotar = () => soLeitura() || (!!eu && eu.papel==="colaborador" && meuN
 const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "fase:escritorio" : "meudia";
 // F660 · na leitura, o que o colaborador já tinha continua (WhatsApp, Agenda), sem Meu Dia, Importante e Planejado, e com as listas fixas
 const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o nível 2 (e o admin que o olha) também vê as listas fixas
-const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
+const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes","importante",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
 const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "mencoes", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
   : LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"];
 // F355 · o nível 1 (WhatsApp) conversa e marca horário, mas não grava no caso: andamento, documento e tarefa são do nível 2

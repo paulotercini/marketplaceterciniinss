@@ -9,7 +9,7 @@ const ler = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const src = ler('fundo.js');
 
 test('1.28 · rodarTudo: o completar não espera o e-SAJ e os prazos saíram', () => {
-  const f = src.slice(src.indexOf('async function rodarTudo()')).split('\n}')[0];
+  const f = src.slice(src.indexOf('async function rodarTudo(')).split('\n}')[0];
   assert.ok(!/rodarPrazos|prazos: true/.test(src), 'sem a busca dos prazos');
   assert.match(f, /tarefas\.push\(judicialAoMesmoTempo\(antes\)\)/);
   assert.ok(!/completarPje|completarEproc/.test(f), 'o completar vem de cada tribunal, não do fim da rodada');
