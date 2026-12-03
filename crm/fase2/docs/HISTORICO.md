@@ -1536,3 +1536,6 @@ Item 🧩 Extensões e Manuais no menu esquerdo (titular e colaboradores). Lê `
 ## F1020 · Atendente e agendado na barra de baixo do WhatsApp (03/12/2026)
 Pedido do Paulo: "Atendendo: nome" sai do topo da conversa e vai, em destaque, para a barra de baixo ao lado do Agendar; o "Agendado" deixa de aparecer em duplicidade no topo. No celular a barra fica oculta, e o topo continua a mostrar os dois.
 - F1021 (03.12.2026): a IA não promete prazo de resposta ("ainda hoje"); diz que o advogado foi comunicado e responderá com a maior brevidade possível.
+
+## F1022 · Excluir cadastro e caso (03/12/2026)
+Botão Excluir no caso (acoesDoCaso) e na ficha do cliente, apenas administrador e gestor. Exclusão lógica: casos.excluido e clientes.campos.excluido = {em, quem}; separarExcluidos() no montarD tira das listas e da pesquisa (caso de cliente excluído sai junto). Desfazer por 30 s e lista Excluídos na ficha, com Restaurar. To Do, WhatsApp e agenda não mudam. Módulo js/47-excluir.js; migração f1022_excluir_caso.sql.
