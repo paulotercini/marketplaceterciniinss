@@ -1511,3 +1511,6 @@ Pedido do Paulo, com imagem do To Do: uma linha por caso marcado com ⭐, em ord
 ## F1009 · Alarme do WhatsApp não dispara na abertura do expediente (03/12/2026)
 Em 03/12 às 07h30 o alarme da ponte "surda" avisou sem falha real: a última mensagem fora às 06h39 e o expediente abre às 07h. O silêncio passa a contar a partir da abertura mais recente do expediente (config zap_hora_inicio).
 - F1011 (03.12.2026, v14.96, relato do Paulo): agendamento e confirmação informam a modalidade. Agenda do CRM ganha Presencial/Vídeo (padrão presencial), gravado no evento (privado.modalidade e linha Modalidade na descrição; evento antigo lido da descrição por online/vídeo/remoto). Mensagem do agendamento, confirmação e resposta ao SIM dizem "presencial, no escritório na Rua Rui Barbosa, 663..." ou "por chamada de vídeo pelo WhatsApp" ({local} em zap_conf_texto/zap_conf_sim, migração f1011).
+
+## F1008b · Editar e Apagar em toda anotação do próprio autor no cartão (03.12.2026, v14.97)
+O cartão Andamentos do Escritório deixa de exigir origem app/zap_resumo: basta o autor ser o colaborador logado (o cartão já exclui robô e portal).
