@@ -49,4 +49,5 @@ js/42-whatsapp.js
 js/44-tarefas-caso.js
 js/45-portais.js
 js/46-tempo-real.js
+js/47-excluir.js
 html/fim.html

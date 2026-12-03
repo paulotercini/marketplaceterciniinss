@@ -138,8 +138,10 @@ function completarD(r){
   D._bruto2 = Object.fromEntries(Object.keys(CARGA_2).map(k=>[k, r[k]]));
 }
 function montarD(r){
-  const {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
-  D = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
+  let {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
+  D = {excluidos:{clientes:[],casos:[]}};
+  [clientes, casos] = separarExcluidos(clientes||[], casos||[]);   // F1022
+  D = {excluidos:D.excluidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
   D._bruto1 = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, qualid:r.qualid, seguidores:r.seguidores};
   D.seguidores = r.seguidores||[];   // F441
   D.lembretes = lembs||[];
