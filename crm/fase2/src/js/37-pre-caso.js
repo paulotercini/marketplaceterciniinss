@@ -418,6 +418,23 @@ function htmlImpressao(titulo, folhas){
   </style></head><body>${folhas}
   <script>window.print()<\/script></body></html>`;
 }
+// F1006 · o documento abre num EDITOR: a mesma folha do escritório, editável, com Imprimir no alto (não sai na impressão)
+function editarDocEscritorio(chave, cliId){
+  const c=D.cliPorId.get(cliId); if(!c) return;
+  const d=corpoDoDoc(chave, c, especieDoContrato(c, D.casosDoCliente.get(cliId)||[])); if(!d) return;
+  const w=window.open("","_blank");
+  if(!w) return aviso("O navegador bloqueou a janela — libere os pop-ups deste site");
+  w.document.write(htmlEditorDoc(`${d.rot} — ${c.nome}`, folhaDoc(d, c)));
+  w.document.close();
+}
+function htmlEditorDoc(titulo, folhas){
+  const barra = `<style>.ed-barra{position:sticky;top:0;z-index:1;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;background:#f5f5f2;border-bottom:1px solid #ccc;font:14px system-ui,sans-serif}
+    .ed-barra button{font:inherit;padding:6px 16px;cursor:pointer}section[contenteditable]:focus{outline:none}@media print{.ed-barra{display:none}}</style>
+    <div class="ed-barra"><span>Edite o texto diretamente na folha.</span><button type="button" onclick="window.print()">Imprimir</button></div>`;
+  return htmlImpressao(titulo, folhas).replace("<body>", "<body>" + barra)
+    .split("<section>").join('<section contenteditable="true" spellcheck="true">')
+    .replace("<script>window.print()<\/script>", "");
+}
 // F11 · NADA SAI COM LACUNA SEM ALGUÉM SABER
 // Antes, faltando RG e endereço, a procuração imprimia com a linha em branco
 // e ninguém era avisado: o defeito só aparecia na hora da assinatura, com o

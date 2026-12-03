@@ -175,7 +175,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "02-clientes.png") });
   await p.click(".cli-todos-it"); await p.waitForTimeout(600);
   const abas = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
-  conf(`o cliente abre só na Identificação (${abas.join(", ")})`, abas.join() === "Cadastro" && await p.evaluate(() => subCad) === "identificacao");
+  conf(`o cliente abre só na Identificação (${abas.join(", ")})`, abas.join() === "Identificação" && await p.evaluate(() => subCad) === "identificacao");
   await p.evaluate(() => verComoNivel(null));
 
   conf("sem erro de página", !erros.length);

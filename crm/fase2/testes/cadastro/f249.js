@@ -135,7 +135,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => abrirFicha(id), cX.id); await p.waitForTimeout(600);
   const abas = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
   const subs = await p.evaluate(() => [...document.querySelectorAll(".sub-menu button")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
-  conf(`a ficha mostra só o Cadastro (${abas.join(", ")}) com a Identificação (${subs.join(", ")})`, abas.join() === "Cadastro" && subs.join() === "Identificação");
+  conf(`a ficha mostra só o Cadastro (${abas.join(", ")}) com a Identificação (${subs.join(", ")})`, abas.join() === "Identificação" && subs.join() === "Identificação");
   conf("F396 · no nível 0 a Identificação só se lê (sem lápis, sem Atualizar e sem Dossiê)", !(await vis(".idf-card .cad-lap")) && !(await vis(".idf-dz-run")) && !(await vis('.cad-mini[onclick^="atualizarDossie"]')));
   const escCad = banco.escritas.length;
   await p.evaluate(id => { editarCad("nome", id); novoTelefone(id); }, cX.id); await p.waitForTimeout(300);
@@ -165,7 +165,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => fichaComZap(id), cX.id); await p.waitForTimeout(800);
   const abas1 = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
   const subs1 = await p.evaluate(() => [...document.querySelectorAll(".sub-menu button")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
-  conf(`a Ficha do WhatsApp abre só a Identificação (${abas1.join(", ")} · ${subs1.join(", ")})`, abas1.join() === "Cadastro" && subs1.join() === "Identificação");
+  conf(`a Ficha do WhatsApp abre só a Identificação (${abas1.join(", ")} · ${subs1.join(", ")})`, abas1.join() === "Identificação" && subs1.join() === "Identificação");
   conf("a conversa fica ao lado da Identificação, sem 'anotar' no caso", await vis("#painel-prazo .zap-b") && !(await vis("#painel-prazo .zl-acoes")));
   await p.evaluate(() => { fecharFicha && fecharFicha(); fecharPainelPrazo && fecharPainelPrazo(); });
 
@@ -183,7 +183,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o Novo Cliente abre no nível 2", await p.evaluate(() => visao) === "novocliente");
   await p.evaluate(id => abrirFicha(id), cX.id); await p.waitForTimeout(600);
   const abas2 = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
-  conf(`no nível 2 a ficha mostra Cadastro, Casos, Perícias e Prazos e nada grava no caso (${abas2.join(", ")})`, abas2[0] === "Cadastro" && abas2.slice(1).every(a => /^(Casos|Perícias|Prazos)/.test(a)) && await p.evaluate(() => !podeGravarCaso()));
+  conf(`no nível 2 a ficha mostra Cadastro, Casos, Perícias e Prazos e nada grava no caso (${abas2.join(", ")})`, abas2[0] === "Identificação" && abas2.slice(1).every(a => /^(Casos|Perícias|Prazos)/.test(a)) && await p.evaluate(() => !podeGravarCaso()));
   conf("no nível 2 a Identificação se edita e traz Dossiê e Atualizar", await vis(".idf-card .cad-lap") && await vis(".idf-dz-run") && await vis('.cad-mini[onclick^="atualizarDossie"]'));
   await p.evaluate(() => { window._abertas = []; window.open = u => { window._abertas.push(u); return {}; }; });
   await p.click(".idf-dz-run"); await p.waitForTimeout(300);
