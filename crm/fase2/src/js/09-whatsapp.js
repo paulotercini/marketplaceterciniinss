@@ -659,6 +659,7 @@ function pintarPainelZap(c){
       ${outros.length?`<div class="zp-kv"><span>Outros números</span><span>${outros.map(t=>esc(foneZap(t.numero))+(t.obs&&t.obs!=="principal"?` · ${esc(t.obs)}`:"")).join("<br>")}</span></div>`:""}
     </section>
     ${ks.map((k, n)=>caso(k, n+1)).join("")}
+    ${cardAnotZap(c, ks)}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
     ${_zpPrazos.length?`<section class="zp-card zp-prazos"><h4>Prazos</h4>
       ${_zpPrazos.slice(0,8).map((x, i)=>`<button class="zp-pz ${x.data<hoje()?"venc":"prox"}" onclick="prazoComZap('${cli.id}',${i})" title="${esc(x.curto||x.rotulo||"Prazo")}">${dmaZap(x.data)}</button>`).join("")}
@@ -935,7 +936,7 @@ function bolhaZap(m, cli, seguida){
   const reac = zapReacoes.get(m.id)||[];
   return `<div class="zap-b ${m.direcao} ${m.por_bot?"bot":""} ${m.status==="erro"?"ruim":""} ${m.apagada_em?"apagada":""}
       ${m.status==="rascunho"?"rascunho":""} ${m.status==="agendada"?"agendada":""} ${seguida?"seguida":""}" id="zb-${m.id}">
-    ${quem?`<div class="autor">${esc(m.aviso_chave?"aviso automático":quem)}${m.encaminhada_de?" · ↪ encaminhada":""}</div>`:""}
+    ${ckAnotZap(m)}${quem?`<div class="autor">${esc(m.aviso_chave?"aviso automático":quem)}${m.encaminhada_de?" · ↪ encaminhada":""}</div>`:""}
     ${m.encaminhada?`<div class="zap-enc">↪ ${m.encaminhada>=4?"Encaminhada com frequência":"Encaminhada"}</div>`:""}
     ${citada?`<div class="zap-cit" onclick="irParaMsg('${citada.id}')">${esc(textoCurto(citada))}</div>`
       : m.responde_a||m.responde_externo?`<div class="zap-cit">mensagem citada (antiga)</div>`:""}
