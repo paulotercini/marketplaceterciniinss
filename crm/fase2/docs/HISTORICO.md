@@ -1515,3 +1515,4 @@ Em 03/12 às 07h30 o alarme da ponte "surda" avisou sem falha real: a última me
 ## F1008b · Editar e Apagar em toda anotação do próprio autor no cartão (03.12.2026, v14.97)
 O cartão Andamentos do Escritório deixa de exigir origem app/zap_resumo: basta o autor ser o colaborador logado (o cartão já exclui robô e portal).
 - F1012 (03.12.2026, crm-sync, relato do Paulo): o resumo da gravação de cliente sem caso entra no topo da tarefa já aberta do cliente em qualquer lista do To Do (caso aberto com tarefa, Escritório primeiro; sem caso, lembrete ativo de Aposentadorias Futuras), pulando tarefa concluída ou apagada. Apenas sem nenhuma tarefa aberta o CRM cria "Nome #CPF", agora com o CPF apenas em dígitos (F1003 gravava 000.000.000-00).
+- F1013 (03.12): grupo "Documentos novos nas últimas 24 h" nasce recolhido e mantém a escolha do usuário entre atualizações da tela.
