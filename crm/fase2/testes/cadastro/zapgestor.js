@@ -132,12 +132,11 @@ const PAINEL = { totais: { online: 2, novas: 1, ativos: 3, pendentes: 1, retorno
   const topo = await p.textContent(".zap-topo");
   conf("atendente: na conversa de outra pessoa não há Transferir nem Encerrar", !topo.includes("Transferir") && !topo.includes("Encerrar"));
   // F265 · atendimento compartilhado: quem não atende também responde, e a nota interna continua à mão
-  // pedido do Paulo (06.11.2026): o colaborador assume antes de responder; na conversa de outra pessoa, pede a transferência
-  conf("atendente: na conversa de outra pessoa o aviso manda pedir a transferência e esconde o campo", (await p.textContent(".zap-escrever")).includes("está com Amanda")
-    && (await p.textContent(".zap-escrever")).includes("peça a transferência") && !(await p.isVisible("#zap-txt")));
+  // F1016 (03.12.2026): na conversa de outra pessoa o colaborador responde sem pedir a transferência
+  conf("atendente: na conversa de outra pessoa o campo fica livre, sem aviso de transferência", !(await p.textContent(".zap-escrever")).includes("peça a transferência") && await p.isVisible("#zap-txt"));
   await p.evaluate(() => { document.getElementById("zap-txt").value = "oi"; enviarZap(); });
   await p.waitForTimeout(300);
-  conf("e a resposta forçada não sai", !escritas.some(e => /zap_mensagens/.test(e.u) && e.b && e.b.direcao === "saida"));
+  conf("e a resposta sai ao cliente", escritas.some(e => /zap_mensagens/.test(e.u) && e.b && e.b.direcao === "saida"));
   await p.evaluate(id => abrirConversa(id), PENDENTE);
   await p.waitForSelector(".ze-assumir-aviso");
   conf("na conversa sem atendente, o Assumir fica no lugar do campo", (await p.textContent(".ze-assumir-aviso")).includes("assuma a conversa") && !(await p.isVisible("#zap-txt")));
