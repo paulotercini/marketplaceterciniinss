@@ -1439,8 +1439,9 @@ def test_modo_anotacoes_nao_cria_nem_move_tarefa(monkeypatch):
     chamado = []
     monkeypatch.setattr(escrever_todo, "escrever_anotacoes", lambda: chamado.append(1))
     monkeypatch.setattr(escrever_todo, "levar_transcricoes", lambda: chamado.append(2))
+    monkeypatch.setattr(escrever_todo, "levar_notas_cliente", lambda: chamado.append(3))
     escrever_todo.main()
-    assert chamado == [1, 2]
+    assert chamado == [1, 2, 3]
 
 
 # ── F1003 · o resumo da gravação de atendimento sem caso vai ao To Do ──────
@@ -1504,6 +1505,71 @@ def test_f1012_caso_aberto_de_outra_fase_vale_e_tarefa_concluida_e_pulada():
         {"id": "k2", "fase": "pagamento", "todo_task_id": "T2", "todo_list_id": "LP"}]}, patches)
     escrever_todo.levar_transcricoes(rest, gc)
     assert gc.criadas == [] and gc.alvos == [("LP", "T2")]
+
+
+class _GCN(_GCL):
+    def __init__(self, corpo=""):
+        super().__init__(corpo); self.reqs = []
+    def _req(self, metodo, caminho, corpo=None):
+        self.reqs.append((metodo, caminho, corpo))
+
+
+def _rest_notas(filas, chamadas):
+    def rest(metodo, caminho, corpo=None, prefer=None):
+        chamadas.append((metodo, caminho, corpo))
+        if metodo != "GET":
+            return None
+        for chave, fila in filas.items():
+            if chave in caminho:
+                return fila
+        return []
+    return rest
+
+
+def _cli_nota(**campos):
+    return {"id": "c1", "nome": "Cliente Teste", "cpf": "00000000000", "campos": campos}
+
+
+def test_f1022_nota_da_ficha_sem_caso_vai_a_tarefa_aberta_uma_vez():
+    nota = {"em": "2026-12-03T01:30:00Z", "quem": "Paulo", "texto": "Trouxe a ficha.", "origem": "rapida"}
+    velha = {"em": "2026-11-20T10:00:00Z", "quem": "Paulo", "texto": "Antiga.", "origem": "rapida"}
+    grav = {"em": "2026-12-03T10:00:00Z", "quem": "Paulo", "texto": "Resumo.", "origem": "rapida", "gravacao": True}
+    chamadas, gc = [], _GCN("Corpo.")
+    rest = _rest_notas({"atendimento=cs.": [_cli_nota(atendimento=[velha, nota, grav])],
+                        "lembretes?cliente_id": [{"detalhes": {"todo_task_id": "TL"}}]}, chamadas)
+    escrever_todo.levar_notas_cliente(rest, gc)
+    assert gc.alvos == [("LA", "TL")] and gc.corpo == "02.12.2026 (P): Trouxe a ficha.\n\nCorpo."
+    assert ("POST", "/rest/v1/todo_notas_cliente", {"cliente_id": "c1", "chave": "nota:2026-12-03T01:30:00Z"}) in chamadas
+    chamadas2, gc2 = [], _GCN("x")
+    rest2 = _rest_notas({"atendimento=cs.": [_cli_nota(atendimento=[nota])],
+                         "todo_notas_cliente?select": [{"cliente_id": "c1", "chave": "nota:2026-12-03T01:30:00Z"}]}, chamadas2)
+    escrever_todo.levar_notas_cliente(rest2, gc2)
+    assert gc2.alvos == [] and gc2.criadas == []
+
+
+def test_f1022_estrela_do_cliente_sem_caso_vira_importancia_e_desmarca():
+    chamadas, gc = [], _GCN()
+    rest = _rest_notas({"importante=eq.true": [_cli_nota(importante=True)],
+                        "lembretes?cliente_id": [{"detalhes": {"todo_task_id": "TL"}}]}, chamadas)
+    escrever_todo.levar_notas_cliente(rest, gc)
+    assert gc.reqs == [("PATCH", "/me/todo/lists/LA/tasks/TL", {"importance": "high"})]
+    assert ("POST", "/rest/v1/todo_notas_cliente", {"cliente_id": "c1", "chave": "importante"}) in chamadas
+    chamadas, gc = [], _GCN()
+    rest = _rest_notas({"todo_notas_cliente?select": [{"cliente_id": "c1", "chave": "importante"}],
+                        "clientes?id=in.": [_cli_nota(importante=False)],
+                        "lembretes?cliente_id": [{"detalhes": {"todo_task_id": "TL"}}]}, chamadas)
+    escrever_todo.levar_notas_cliente(rest, gc)
+    assert gc.reqs == [("PATCH", "/me/todo/lists/LA/tasks/TL", {"importance": "normal"})]
+    assert any(m == "DELETE" for m, *_ in chamadas)
+
+
+def test_f1022_anotacao_de_caso_sem_tarefa_vai_a_tarefa_aberta_do_cliente(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co"); monkeypatch.setenv("SUPABASE_SERVICE_KEY", "c")
+    patches, gc = [], _GCL("Corpo.")
+    a = _and(casos={"cliente_id": "c1", "todo_task_id": None, "origem_lista": "🙋 Escritório"})
+    rest = _rest_fake({"todo_sync=eq.false&excluir=eq.false": [a], "lembretes?cliente_id": [{"detalhes": {"todo_task_id": "TL"}}]}, patches)
+    escrever_todo.escrever_anotacoes(rest, gc)
+    assert gc.alvos == [("LA", "TL")] and gc.corpo.startswith("29.11.2026 (P): Liguei")
 
 
 def test_cpf_do_instituidor_nao_vira_cpf_do_cliente():

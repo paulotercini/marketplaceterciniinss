@@ -308,7 +308,7 @@ async function semResposta(casoId, canal){
   const texto = `[CONTATO] Sem resposta (${n}ª tentativa, ${canal||"telefone"}). Tentar de novo em ${fmtBarra(quando)}.`;
   let and = null, tf = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto})}); }
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})}); }   // F1022 · vai ao To Do
   catch(e){ return aviso("Não gravou — tente de novo"); }
   if(!and) return;
   fecharCaixa();
@@ -375,7 +375,7 @@ async function gravarPedidoAoCliente(casoId){
     await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:{...(c.campos||{}), docs_pedidos:pedidos}})});
     c.campos = {...(c.campos||{}), docs_pedidos:pedidos};
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto})});
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})});   // F1022 · vai ao To Do
   }catch(e){ return aviso("Não gravou o pedido — tente de novo"); }
   fecharCaixa();
   if(and && Array.isArray(D._andsFicha)) D._andsFicha.unshift(and);
@@ -398,7 +398,7 @@ async function anotarUmClique(casoId, texto, o={}){
   const k = D.casoPorId.get(casoId); if(!k) return null;
   let and = null, tf = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ...(o.responde_a?{responde_a:o.responde_a}:{}), ...(o.importante?{importante:true}:{})})}); }
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true, ...(o.responde_a?{responde_a:o.responde_a}:{}), ...(o.importante?{importante:true}:{})})}); }
   catch(e){ aviso("Não gravou — tente de novo"); return null; }
   if(!and) return null;
   fecharCaixa();
