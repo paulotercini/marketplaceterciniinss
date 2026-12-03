@@ -7581,8 +7581,19 @@ html[data-tema="v10"] .pcf-docs-l{list-style:none;margin:0;padding:0;display:fle
 html[data-tema="v10"] .pcf-docs-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html[data-tema="v10"] .pcf-doc{flex:1 1 160px;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--p-azul-2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-top:10px}
+/* F1007 · Importante no formato do Microsoft To Do */
+html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
+html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+html[data-tema="v10"] .imp-tag{color:var(--sist);font-size:13px}
+html[data-tema="v10"] .imp-sub{font-size:12px;color:var(--cinza);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-tema="v10"] .imp-data.venc{color:var(--venc)}
+html[data-tema="v10"] .imp-ord{cursor:default}
+html[data-tema="v10"] #pcli .pcl-imp{color:var(--cinza)}
+html[data-tema="v10"] #pcli .pcl-imp.on{color:var(--azul)}
+html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 </style>
 </head>
+
 <body>
 
 <div class="login" id="tela-login">
@@ -7593,7 +7604,11 @@ html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-to
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
+<<<<<<< HEAD
     <h1>AdvPrev <span class="versao">· versão 14.94</span></h1>
+=======
+    <h1>AdvPrev <span class="versao">· versão 14.96</span></h1>
+>>>>>>> origin/main
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12900,7 +12915,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="Importante" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -12977,6 +12992,7 @@ async function pcliAcao(p, b, cli){
   const a = b.dataset.pc;
   if(a==="fechar") return fecharPainelCli();
   if(a==="nome") return copiar(cli.nome, "Nome copiado");
+  if(a==="estrela"){ await estrelaFicha(cli.id); if(visao!=="importante") render(); return pcliMontar(); }
   if(a==="ant"){ const box = p.querySelector(".pcl-ant"); if(box.innerHTML){ box.innerHTML = ""; b.textContent = "Ver anotações anteriores"; return; }
     b.textContent = "Ocultar anotações anteriores"; box.textContent = "Carregando…";
     const r = await api(`/rest/v1/andamentos?select=texto,criado_em,autor_id&caso_id=in.(${_pcli.casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&offset=5&limit=50`).catch(()=>null);
@@ -13534,13 +13550,16 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    // F999 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma lista corrida, em ordem
-    // alfabética, com os clientes sem caso entre os demais; as anotações marcadas ficam abaixo; as Novidades e a matriz saíram
+    // F999/F1007 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma linha por caso marcado,
+    // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
+    // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
-      const gs = [...grupoClientes(casosSel), ...clientesImportantesSemCaso().filter(c=>!filtroColab).map(c=>[c,[]])];
-      if(!ler("crm_ordem:importante")) gs.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const itens = [...ativos().filter(k=>k.importante).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
+        ...clientesImportantesSemCaso().map(c=>[c, null])];
+      itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
       const sin = blocoSinalizados();
-      meio.innerHTML = chipsCol + (gs.map(([c,ks])=>cartaoCliente(c,ks)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+      meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
+        + (itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
         + sin;
     } else
     meio.innerHTML = chipsCol
@@ -14341,6 +14360,25 @@ function ultimasDatasPje(momentos){
   return ult;
 }
 
+
+// F1007 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
+function linhaImportanteTodo(c, k){
+  const hj = hoje(), dig = String(c.cpf||"").replace(/\D/g,"");
+  const tags = [dig ? "#"+dig : "", k && k.especie ? "#"+k.especie : ""].filter(Boolean).map(t=>`<span class="imp-tag">${esc(t)}</span>`).join(" ");
+  const data = k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : null;
+  const lista = k ? listaDe(k) : "";
+  const sub = [k && (D.meudia||[]).some(m=>m.caso_id===k.id) ? "Meu Dia" : "",
+    lista && lista!=="—" ? esc(lista) : (k ? "" : "Sem caso"),
+    data ? `<span class="imp-data${data<=hj?" venc":""}">${esc(dataRelativa(data))}</span>` : ""].filter(Boolean).join(" · ");
+  const quem = k ? (D.atrDoCaso.get(k.id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean).slice(0,2) : [];
+  const svg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg>`;
+  return `<div class="cartao ag-linha imp-todo" data-cli="${c.id}" data-casos="${k?k.id:""}">
+    <div class="ag-txt"><b>${esc(c.nome)}</b> ${tags}${sub?`<div class="imp-sub">${sub}</div>`:""}</div>
+    <span class="ag-selos">${k && k.acompanhamento==="manual" ? `<span class="ag-tipo lc-manual" title="checagem manual">Manual</span>` : ""}</span>
+    <span class="avatares">${quem.map(x=>`<span class="avatar mini" style="background:${x.cor}" title="${esc(x.nome)}">${esc(x.inicial)}</span>`).join("")}</span>
+    <span class="acoes"><button class="acao-card on" title="Importante" ${k?`data-estrela="${k.id}"`:`data-estrela-cli="${c.id}"`}>${svg}</button></span>
+  </div>`;
+}
 // ── ⚖️ o PROCESSO COMPLETO (coleta 'pje-processo') ───────────────────────
 // A janela do processo no PJe tem a cronologia INTEIRA — e a extensão agora
 // entrega ela toda, para preencher o passado de um caso que acabou de chegar.
@@ -62504,9 +62542,12 @@ const dataBR = iso => `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}`;
 const DIA_EXTENSO = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const diaExt = iso => DIA_EXTENSO[new Date(iso+"T12:00:00").getDay()];
 const siglaData = iso => `${SIGLA_DIA[new Date(iso+"T12:00:00").getDay()]} ${iso.slice(8,10)}/${iso.slice(5,7)}`;
-function msgAgendaWhats(nome, data, inicio, tipo, prof){
+// F1011 · a mensagem diz se é presencial (com o endereço) ou por vídeo (pedido do Paulo, 03.12.2026)
+const localAtend = mod => mod==="remoto" ? "por chamada de vídeo pelo WhatsApp, neste número"
+  : "presencial, no escritório na Rua Rui Barbosa, 663, Centro, Monte Alto, em frente à agência do INSS";
+function msgAgendaWhats(nome, data, inicio, tipo, prof, mod){
   const dur = tipo==="001" ? 45 : 30;
-  return `Olá, ${String(nome||"").trim().split(" ")[0]}. Seu atendimento com ${tratamentoProf(prof||"paulo")} está agendado para ${diaExt(data)}, ${dataBR(data)}, às ${hmTxt(inicio)}, com duração prevista de ${dur} minutos.\n\n`
+  return `Olá, ${String(nome||"").trim().split(" ")[0]}. Seu atendimento com ${tratamentoProf(prof||"paulo")} está agendado para ${diaExt(data)}, ${dataBR(data)}, às ${hmTxt(inicio)}, ${localAtend(mod)}, com duração prevista de ${dur} minutos.\n\n`
     + (prof==="marcos" ? "" : `Pedimos que traga a senha do Meu INSS (conta gov.br) atualizada.\n\n`)   // F422af · o atendimento do Dr. Marcos não pede a senha
     + `O horário é reservado exclusivamente para você. Se outra pessoa da família também precisar de atendimento, é necessário agendar um horário próprio para ela.\n\n`
     + `Em caso de imprevisto, pedimos que nos avise com antecedência.`;
@@ -63198,7 +63239,7 @@ async function acaoEventoAgenda(acao, ev){
       await abrirFicha(c.id); return chegouAtendimento(c.id);
     }
     else if(acao==="abrir"){ const c = clienteDoEvento(ev); return c ? abrirFicha(c.id) : aviso("Não achei este cliente no CRM pelo nome do evento."); }
-    else if(acao==="whats"){ try{ await navigator.clipboard.writeText(msgAgendaWhats(ev.nome, ev.data, ev.inicio, ev.tipo, ev.profissional)); }catch(e){} aviso("Mensagem copiada", false); return; }
+    else if(acao==="whats"){ try{ await navigator.clipboard.writeText(msgAgendaWhats(ev.nome, ev.data, ev.inicio, ev.tipo, ev.profissional, ev.modalidade)); }catch(e){} aviso("Mensagem copiada", false); return; }
   }catch(e){ aviso(e.message); }
   await carregarAgenda(); if(agq.prof!=="paulo") await carregarAgenda("paulo"); montarSidebar(); if(visao==="agendaq") pintarAgenda();
 }
@@ -63402,6 +63443,7 @@ function pintarFluxo(){
         ? `<div class="aq-msg" id="aq-aviso002">Lembre o cliente: trazer a senha do Meu INSS atualizada. O atendimento é individual; outra pessoa com assunto próprio precisa de horário separado.</div>`
         : `<label class="aq-ck"><input type="checkbox" id="aq-o1" ${f.o1?"checked":""}> Orientei o cliente a trazer a senha do Meu INSS (conta gov.br) atualizada.</label>
       <label class="aq-ck"><input type="checkbox" id="aq-o2" ${f.o2?"checked":""}> Informei que o agendamento é individual e que outra pessoa com assunto próprio precisa de horário separado.</label>`}
+      <div class="aq-bts" role="group" aria-label="Modalidade"><button class="btn-rap ${f.mod==="remoto"?"":"forte"}" data-aqmod="presencial" aria-pressed="${f.mod!=="remoto"}">Presencial</button><button class="btn-rap ${f.mod==="remoto"?"forte":""}" data-aqmod="remoto" aria-pressed="${f.mod==="remoto"}">Vídeo</button></div>
       <label class="aq-campo">Observações (opcional)<textarea id="aq-obs" rows="2" class="aq-inp">${esc(f.obs)}</textarea></label>
       <div class="aq-bts"><button class="btn-rap" data-aqvolta="1">Voltar</button><button class="btn-rap forte" id="aq-gravar" ${orientou(f)?"":"disabled"}>Agendar</button></div>`;
   }
@@ -63410,7 +63452,7 @@ function pintarFluxo(){
 }
 const orientou = f => f.tipo==="002" || (f.o1 && f.o2);
 function sucessoFluxo(){
-  const f = fluxo, e = f.feito, msg = msgAgendaWhats(f.nome, e.data, e.inicio, f.tipo, f.prof);
+  const f = fluxo, e = f.feito, msg = msgAgendaWhats(f.nome, e.data, e.inicio, f.tipo, f.prof, e.modalidade||f.mod);
   return `<h3>${f.remarcar?"Atendimento remarcado":"Atendimento agendado"}</h3>
     <p class="aq-resumo"><b>${esc(f.nome)}</b> · com ${esc(nomeProf(f.prof))} · ${diaExt(e.data)}, ${dataBR(e.data)} às ${hmTxt(e.inicio)} · ${f.tipo} · ${f.tipo==="001"?45:30} minutos</p>
     <pre class="aq-whats">${esc(msg)}</pre>
@@ -63473,10 +63515,11 @@ function ligarFluxo(){
   if(o1) o1.onchange=()=>{ f.o1=o1.checked; $("aq-gravar").disabled=!orientou(f); };
   if(o2) o2.onchange=()=>{ f.o2=o2.checked; $("aq-gravar").disabled=!orientou(f); };
   if(obs) obs.oninput=()=>{ f.obs=obs.value; };
+  document.querySelectorAll("[data-aqmod]").forEach(b=>b.onclick=()=>{ f.mod=b.dataset.aqmod; pintarFluxo(); });
   on("aq-gravar", ()=>gravarFluxo());
   on("aq-espera", ()=>{ const g = {cli:f.cli||f.preCli, nome:f.nome, tel:f.tel, tipo:f.tipo, prof:f.prof}; fluxo=null; fecharCaixa(); incluirEspera(g); });
-  on("aq-copiar", async ()=>{ try{ await navigator.clipboard.writeText(msgAgendaWhats(f.nome, f.feito.data, f.feito.inicio, f.tipo, f.prof)); }catch(e){} aviso("Mensagem copiada", false); });
-  on("aq-naconversa", ()=>{ const t = $("zap-txt"); if(!t) return; t.value = msgAgendaWhats(f.nome, f.feito.data, f.feito.inicio, f.tipo, f.prof);
+  on("aq-copiar", async ()=>{ try{ await navigator.clipboard.writeText(msgAgendaWhats(f.nome, f.feito.data, f.feito.inicio, f.tipo, f.prof, f.feito.modalidade||f.mod)); }catch(e){} aviso("Mensagem copiada", false); });
+  on("aq-naconversa", ()=>{ const t = $("zap-txt"); if(!t) return; t.value = msgAgendaWhats(f.nome, f.feito.data, f.feito.inicio, f.tipo, f.prof, f.feito.modalidade||f.mod);
     t.dispatchEvent(new Event("input", {bubbles:true})); fecharCaixa(); t.focus(); });
   on("aq-segunda", ()=>{ const e=f.feito; fecharCaixa(); abrirFluxoAgenda({data:e.data, prof:f.prof, sugerir:{depoisDe:e.fim}}); });
 }
@@ -63498,7 +63541,7 @@ async function gravarFluxo(){
       }
       const cli = f.cli || f.preCli;
       r = await agendaApi("agendar", {profissional:f.prof, tipo:f.tipo, nome:f.nome, telefone:f.tel, clienteId:cli?cli.id:"",
-        data:f.data, inicio:f.inicio, eventoId:f.eventoId||"", observacoes:f.obs, orientacoesConfirmadas: orientou(f), foraDaVaga:!!f.livre, sobrepor:!!f.sobrepor});
+        data:f.data, inicio:f.inicio, eventoId:f.eventoId||"", observacoes:f.obs, modalidade:f.mod==="remoto"?"remoto":"presencial", orientacoesConfirmadas: orientou(f), foraDaVaga:!!f.livre, sobrepor:!!f.sobrepor});
     }
     const ev = r.evento; f.feito = ev; f.msg = "";
     // F422af · agendado para o mesmo dia já fica confirmado na agenda (pedido do Paulo, 09.11.2026)
@@ -63508,7 +63551,7 @@ async function gravarFluxo(){
       if(o.length) o[o.length-1] = {...o[o.length-1], resposta:"aceitou", resp_em:new Date().toISOString()};
       await mudarEspera(f.espera, {estado:"agendado", ofertas:o}).catch(()=>{}); }
     const c = f.cli || f.preCli || clienteDoEvento(ev);
-    if(c) await registrarAgendaNoCliente(c, `Atendimento presencial com ${nomeProf(f.prof)} ${f.remarcar?"remarcado para":"agendado para"} ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${f.tipo}), por ${(eu.nome||"").split(" ")[0]}.`,
+    if(c) await registrarAgendaNoCliente(c, `Atendimento ${(ev.modalidade||f.mod)==="remoto"?"por vídeo":"presencial"} com ${nomeProf(f.prof)} ${f.remarcar?"remarcado para":"agendado para"} ${dataBR(ev.data)} às ${hmTxt(ev.inicio)} (${f.tipo}), por ${(eu.nome||"").split(" ")[0]}.`,
       {eventId:ev.id, data:ev.data, inicio:ev.inicio, tipo:f.tipo, profissional:f.prof});
     if(agq.prof===f.prof) agq.sel = ev.data;
   }catch(e){

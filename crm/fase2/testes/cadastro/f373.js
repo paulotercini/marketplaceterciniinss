@@ -114,6 +114,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => { fecharFicha(); visao = "importante"; render(); });
   await p.waitForTimeout(400);
   conf("o cliente sem caso entra na lista ⭐ Importante", await p.evaluate(id => !!document.querySelector(`[data-cli="${id}"]`), cC.id));
+  // F1007 · a ⭐ no painel lateral, entre o nome e o WhatsApp
+  await p.evaluate(id => abrirPainelCli(document.querySelector(`.cartao[data-cli="${id}"]`)), cC.id);
+  await p.waitForSelector("#pcli .pcl-imp");
+  conf("painel lateral: a ⭐ vem logo depois do nome, acesa", await p.evaluate(() => { const b = document.querySelector("#pcli .pcl-imp"); return b.classList.contains("on") && b.closest(".pcl-nl").contains(b) && !b.previousElementSibling; }));
+  await p.click("#pcli .pcl-imp"); await p.waitForTimeout(500);
+  conf("painel lateral: o clique desmarca o cliente", await p.evaluate(id => !(D.cliPorId.get(id).campos||{}).importante && !document.querySelector("#pcli .pcl-imp.on"), cC.id));
+  await p.click("#pcli .pcl-imp"); await p.waitForTimeout(500);
+  await p.evaluate(() => fecharPainelCli());
   await p.evaluate(async c => { await abrirFicha(c); }, cB.id);
   await p.waitForSelector(".det-imp.on:not(.det-notas,.det-grav,.det-pasta)");
   conf("caso único marcado: ⭐ acesa", true);
