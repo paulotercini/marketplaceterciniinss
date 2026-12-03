@@ -60,6 +60,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 (async () => {
   const s = http.createServer((q, r) => {
     const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
+    if (!fs.existsSync(a)) { r.writeHead(404); return r.end(); }   // F1019 · extensoes.json e outros arquivos que o app pede
     r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(a));
   }).listen(0, "127.0.0.1");
   await new Promise(r => s.on("listening", r));
