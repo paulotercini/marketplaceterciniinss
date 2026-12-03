@@ -675,6 +675,7 @@ async function iniciar(){
     if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
+  if(!window._faixaZap){ window._faixaZap = setInterval(()=>faixaZapGeral().catch(()=>{}), 60000); faixaZapGeral().catch(()=>{}); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);

@@ -48,6 +48,7 @@ create trigger zap_t_andamento_ins after insert or update of texto on zap_mensag
 create function zap_no_horario(p timestamptz default now()) returns boolean language sql as
   $$ select coalesce((select valor from config_app where chave = '_horario'), 't')::boolean $$;
 \i crm/fase2/migracoes/f996_zap_ponte_surda.sql
+\i crm/fase2/migracoes/f997_zap_surda_prazos.sql
 
 create temp table r(k text, v boolean);
 insert into r select 'job do relógio agendado uma vez', count(*) = 1 from cron.job where jobname = 'zap-relogio';
@@ -91,7 +92,7 @@ select zap_alarme_ponte(); truncate mencoes;
 insert into zap_mensagens(direcao, criado_em) values ('entrada', now() - interval '20 minutes');
 select zap_alarme_ponte();
 insert into r select 'recebendo: não reinicia', coalesce((select valor from config_app where chave = 'zap_comando'), '') = '';
-update zap_mensagens set criado_em = now() - interval '61 minutes' where direcao = 'entrada';
+update zap_mensagens set criado_em = now() - interval '31 minutes' where direcao = 'entrada';
 insert into config_app values ('_horario', 'f');
 select zap_alarme_ponte();
 insert into r select 'fora do expediente: não reinicia', coalesce((select valor from config_app where chave = 'zap_comando'), '') = '';
@@ -101,7 +102,7 @@ insert into r select '60 min surda: pede reinício, sem aviso', (select valor fr
   and (select count(*) from mencoes) = 0;
 select zap_alarme_ponte();
 insert into r select 'antes de 30 min não avisa', (select count(*) from mencoes) = 0;
-update config_app set valor = 'reiniciada|' || (now() - interval '31 minutes')::text where chave = 'zap_surda_em';
+update config_app set valor = 'reiniciada|' || (now() - interval '21 minutes')::text where chave = 'zap_surda_em';
 select zap_alarme_ponte(); select zap_alarme_ponte();
 insert into r select 'surda após reinício avisa uma vez os dois', (select count(*) from mencoes where texto like '%nenhuma mensagem%') = 2;
 insert into zap_mensagens(direcao) values ('entrada');

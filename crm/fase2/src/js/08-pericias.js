@@ -997,6 +997,20 @@ async function atualizarEstadoZap(){
   if(document.getElementById("zx-painel")) pintarConexaoZap();
 }
 const zapComProblema = () => estadoPonte().txt!=="WhatsApp conectado";
+// F997 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
+// alarme da ponte (fora do ar ou ligada sem receber, F996) estiver aceso
+async function faixaZapGeral(){
+  await atualizarEstadoZap();
+  const surda = String(cfgApp("zap_surda_em")||"").startsWith("avisado|");
+  const acesa = surda || !!cfgApp("zap_alarme_em");
+  let el = document.getElementById("faixa-zap-geral");
+  if(!acesa){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "faixa-zap-geral"; el.setAttribute("role","alert"); document.body.prepend(el); }
+  const txt = surda ? "o WhatsApp está ligado, mas nenhuma mensagem de cliente está entrando no CRM"
+                    : `${estadoPonte().txt}: mensagens não entram nem saem`;
+  el.innerHTML = `<b>⚠ ATENÇÃO: ${esc(txt)}.</b> Clientes ficam sem resposta.
+    <button onclick="abrirConexaoZap()">Corrigir agora</button>`;
+}
 
 // F185 · Corrigir a conexão de dentro do CRM. O CRM não fala com o WhatsApp:
 // grava o pedido em zap_comando e a ponte (que lê a cada 10 s) obedece.
@@ -1061,6 +1075,8 @@ function estadoPonte(){
   // 2 minutos sem bater ponto: a ponte morreu, e é melhor dizer isso do que
   // deixar todo mundo achando que ninguém escreveu hoje
   const morta = !visto || (Date.now() - new Date(visto).getTime() > 120000);
+  if(st==="ligado" && !morta && String(cfgApp("zap_surda_em")||"").startsWith("avisado|"))
+    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F997
   if(st==="ligado" && !morta) return {cor:"#0a7d43", txt:"WhatsApp conectado"};
   if(st.includes("QR")) return {cor:"#b06000", txt:"esperando leitura do QR"};
   if(!st) return {cor:"#b00020", txt:"WhatsApp desconectado"}   // F684 · vermelho e sem jargão: ao lado do "Online" o cinza parecia estar tudo bem;

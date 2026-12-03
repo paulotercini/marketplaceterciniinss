@@ -2502,6 +2502,9 @@
   .app:not(.celular) .zt-menu .zt-cel.zt-lupa{display:none}
   .app:not(.celular) .zt-acoes>.zt-btn.zt-desler{display:inline-flex}
   .app:not(.celular) .zt-menu .zt-cel.zt-desler{display:none}
+  #faixa-zap-geral{position:sticky;top:0;z-index:calc(var(--z-painel) + 30);background:var(--p-vermelho-20);color:var(--p-branco);
+    padding:10px 16px;font-size:15px;text-decoration:underline;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #faixa-zap-geral button{background:var(--p-branco);color:var(--p-vermelho-20);border:0;border-radius:6px;padding:4px 12px;font-weight:700;cursor:pointer}
   .zl-faixa{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:4px 12px;border:0;
     border-radius:8px;background:var(--prox-f,var(--p-laranja-2));color:var(--prox,var(--p-laranja-43));font:inherit;font-size:12px;font-weight:500;cursor:pointer;text-align:left}
   .zl-faixa i{flex:none;background:var(--prox,var(--p-laranja-43))}

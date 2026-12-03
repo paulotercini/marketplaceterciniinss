@@ -2511,6 +2511,9 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .app:not(.celular) .zt-menu .zt-cel.zt-lupa{display:none}
   .app:not(.celular) .zt-acoes>.zt-btn.zt-desler{display:inline-flex}
   .app:not(.celular) .zt-menu .zt-cel.zt-desler{display:none}
+  #faixa-zap-geral{position:sticky;top:0;z-index:calc(var(--z-painel) + 30);background:var(--p-vermelho-20);color:var(--p-branco);
+    padding:10px 16px;font-size:15px;text-decoration:underline;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #faixa-zap-geral button{background:var(--p-branco);color:var(--p-vermelho-20);border:0;border-radius:6px;padding:4px 12px;font-weight:700;cursor:pointer}
   .zl-faixa{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:4px 12px;border:0;
     border-radius:8px;background:var(--prox-f,var(--p-laranja-2));color:var(--prox,var(--p-laranja-43));font:inherit;font-size:12px;font-weight:500;cursor:pointer;text-align:left}
   .zl-faixa i{flex:none;background:var(--prox,var(--p-laranja-43))}
@@ -8365,6 +8368,7 @@ async function iniciar(){
     if(souAdmin() && !navigator.webdriver) setTimeout(()=>etapasPelaDecisao().catch(()=>{}).then(()=>etapasVaziasPeloLote()).catch(()=>{}), 5000); }   // F980, F982   // F537: a gravação interrompida volta com Continuar
   // F187 · "online agora" no painel do gestor: um ponto por minuto
   if(!zapSomLigado){ zapSomLigado = true; vigiarZapSom(); setInterval(vigiarZapSom, 20000); }
+  if(!window._faixaZap){ window._faixaZap = setInterval(()=>faixaZapGeral().catch(()=>{}), 60000); faixaZapGeral().catch(()=>{}); }
   // F335 · o toque na notificação com o CRM fechado abre ?zap=<conversa>
   const zq = new URLSearchParams(location.search).get("zap");
   const qs = new URLSearchParams(location.search);
@@ -18976,6 +18980,20 @@ async function atualizarEstadoZap(){
   if(document.getElementById("zx-painel")) pintarConexaoZap();
 }
 const zapComProblema = () => estadoPonte().txt!=="WhatsApp conectado";
+// F997 · faixa vermelha no alto de todas as telas, para toda a equipe, enquanto o
+// alarme da ponte (fora do ar ou ligada sem receber, F996) estiver aceso
+async function faixaZapGeral(){
+  await atualizarEstadoZap();
+  const surda = String(cfgApp("zap_surda_em")||"").startsWith("avisado|");
+  const acesa = surda || !!cfgApp("zap_alarme_em");
+  let el = document.getElementById("faixa-zap-geral");
+  if(!acesa){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "faixa-zap-geral"; el.setAttribute("role","alert"); document.body.prepend(el); }
+  const txt = surda ? "o WhatsApp está ligado, mas nenhuma mensagem de cliente está entrando no CRM"
+                    : `${estadoPonte().txt}: mensagens não entram nem saem`;
+  el.innerHTML = `<b>⚠ ATENÇÃO: ${esc(txt)}.</b> Clientes ficam sem resposta.
+    <button onclick="abrirConexaoZap()">Corrigir agora</button>`;
+}
 
 // F185 · Corrigir a conexão de dentro do CRM. O CRM não fala com o WhatsApp:
 // grava o pedido em zap_comando e a ponte (que lê a cada 10 s) obedece.
@@ -19040,6 +19058,8 @@ function estadoPonte(){
   // 2 minutos sem bater ponto: a ponte morreu, e é melhor dizer isso do que
   // deixar todo mundo achando que ninguém escreveu hoje
   const morta = !visto || (Date.now() - new Date(visto).getTime() > 120000);
+  if(st==="ligado" && !morta && String(cfgApp("zap_surda_em")||"").startsWith("avisado|"))
+    return {cor:"#b00020", txt:"WhatsApp sem receber mensagens"};   // F997
   if(st==="ligado" && !morta) return {cor:"#0a7d43", txt:"WhatsApp conectado"};
   if(st.includes("QR")) return {cor:"#b06000", txt:"esperando leitura do QR"};
   if(!st) return {cor:"#b00020", txt:"WhatsApp desconectado"}   // F684 · vermelho e sem jargão: ao lado do "Online" o cinza parecia estar tudo bem;
