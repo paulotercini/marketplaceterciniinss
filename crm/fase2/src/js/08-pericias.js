@@ -925,12 +925,12 @@ function zapVisivel(c){
   return !c.setor_id || !meus.length || meus.includes(c.setor_id);
 }
 const podeAgirZap = c => !!c && (zapGestor() || !c.atendente_id || c.atendente_id===eu.id);
-// o colaborador assume a conversa antes de responder ao cliente; o gestor responde sem assumir (pedido do Paulo, 06.11.2026)
-const precisaAssumir = c => !!c && !zapGestor() && c.atendente_id !== eu.id && !cobrindoZap(c);
+// o colaborador assume a conversa sem dono antes de responder; o gestor responde sem assumir (pedido do Paulo, 06.11.2026)
+// F1016 · conversa com outro colaborador: qualquer um responde sem pedir transferência; o atendente continua o mesmo e é avisado (03.12.2026)
+const precisaAssumir = c => !!c && !zapGestor() && !c.atendente_id && !cobrindoZap(c);
 function barraAssumir(c){
   if(!precisaAssumir(c)) return false;
-  const at = c.atendente_id && D.colPorId.get(c.atendente_id);
-  aviso(at ? `A conversa está com ${at.nome}. Peça a transferência para responder.` : "Assuma a conversa para responder");
+  aviso("Assuma a conversa para responder");
   return true;
 }
 // o banco explica a recusa em "message": é isso que vai para o aviso

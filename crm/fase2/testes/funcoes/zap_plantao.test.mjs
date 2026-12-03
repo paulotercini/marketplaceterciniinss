@@ -1027,3 +1027,42 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   const filho = promptPlantao({ ...base, relacao: "filho", cliente: { nome: "Cliente Teste", mesmo_telefone: true, casos: [] } });
   assert.ok(!filho.includes("5000000-00") && filho.includes("não informe número de processo"));
 }
+{
+  // F1018 · imagem recente vai à checagem de legibilidade; o aviso entra no contexto
+  const { imagensRecentes, contexto } = await import("../../zap_plantao/index.ts");
+  const agora = Date.parse("2026-12-03T10:00:00Z");
+  const ms = [
+    { direcao: "entrada", tipo: "texto", texto: "14:15 obrigado", criado_em: "2026-12-03T09:59:00Z" },
+    { direcao: "entrada", tipo: "imagem", texto: null, midia_url: "a.jpg", criado_em: "2026-12-03T09:58:00Z" },
+    { direcao: "entrada", tipo: "imagem", texto: null, midia_url: "b.jpg", criado_em: "2026-12-03T06:00:00Z" },
+  ];
+  assert.deepEqual(imagensRecentes(ms, agora).map((m) => m.midia_url), ["a.jpg"]);
+  const base = { agora: "x", horario: true, mensagens: [], cliente: null };
+  assert.ok(contexto({ ...base, imagemIlegivel: true }).includes("nova fotografia"));
+  assert.ok(!contexto(base).includes("nova fotografia"));
+}
+{
+  // F1020 · pedido de falar com o advogado, conforme o expediente
+  const { pedeAdvogado, respostaFalarAdvogado: f, diaUtil } = await import("../../zap_plantao/index.ts");
+  const advs = ["*Dr. Paulo Tercini:*", "*Dr. Marcos:*", "*Dra. Amanda Garcez:*"];
+  assert.ok(pedeAdvogado("Gostaria de falar com doutora amanda"));
+  assert.ok(pedeAdvogado("quero falar com o advogado"));
+  assert.ok(!pedeAdvogado("quero passar com o Dr. Paulo"));
+  const em = (h) => new Date(`2026-12-03T${h}:00-03:00`);   // quinta-feira
+  const d = f("Gostaria de falar com doutora amanda", null, advs, em("14:56"));
+  assert.equal(d.assinatura, "*Dra. Amanda Garcez:*");
+  assert.match(d.resposta, /transferir a sua conversa para a Dra. Amanda/);
+  assert.match(f("falar com o Dr. Marcos", null, advs, em("09:30")).resposta, /não está disponível no momento, mas já foi comunicado/);
+  assert.match(f("falar com a Dra. Amanda", null, advs, em("16:00")).resposta, /somente amanhã.*3242-2908.*equipe/);
+  assert.match(f("falar com o advogado", "*Dr. Paulo Tercini:*", advs, new Date("2026-12-04T18:00:00-03:00")).resposta, /segunda-feira, 07\/12/);
+  assert.match(f("falar com o Dr. Paulo", null, advs, new Date("2026-12-23T18:00:00-03:00")).resposta, /segunda-feira, 04\/01/);
+  assert.equal(f("falar com o advogado", null, advs, em("10:00")), null, "sem advogado conhecido, segue a IA");
+  assert.ok(!diaUtil("2027-02-08") && !diaUtil("2026-12-25") && diaUtil("2026-12-07"));
+}
+console.log("F1020 ok");
+{
+  const { regras } = await import("../../zap_plantao/index.ts");
+  assert.match(regras(), /nunca prometa "ainda hoje"/, "F1021 · sem prazo de resposta");
+  assert.doesNotMatch(regras(), /no expediente, assim que possível/);
+  console.log("F1021 ok");
+}

@@ -36,6 +36,9 @@ const CONFIG = {
   // F250h · o escritório marca à mão no Google os horários livres: só a vaga é oferecida, e o dia sem vaga não tem horário.
   // O cálculo antigo (os horários vagos de 15 em 15 minutos) volta para quem tiver soVagas: false nos AJUSTES.
   SO_VAGAS: true,
+  // F-recesso · ordem do Paulo (03.12.2026): último atendimento em 23/12/2026; recesso de 24/12 a 03/01 e 2027 fechado até nova ordem.
+  // Todo dia a partir desta data fica bloqueado para os três (IA, Agendar, lista de espera e Agenda). Para reabrir, troque a data ou use ''.
+  FECHADO_DESDE: '2026-12-24',
   // dia inteiro nestas agendas bloqueia o dia de quem está na lista
   CALENDARIOS_BLOQUEIO_DIA_INTEIRO: [
     { id: 'e83gr2c3gb344uo2nkll6geaac@group.calendar.google.com', quem: ['paulo'] },                    // Férias
@@ -219,7 +222,9 @@ function proximosDias_(prof, n, desde) {
   return res;
 }
 
+function fechado_(data) { return !!CONFIG.FECHADO_DESDE && String(data) >= CONFIG.FECHADO_DESDE; }
 function diaBloqueado_(data, prof) {
+  if (fechado_(data)) return true;
   const timeMin = dt_(data, '00:00').toISOString();
   const timeMax = dt_(data, '23:59').toISOString();
   return CONFIG.CALENDARIOS_BLOQUEIO_DIA_INTEIRO.some(c => {
@@ -274,6 +279,7 @@ function eventosDoPeriodo_(datas) {
 /** F250g · as datas bloqueadas (férias, feriado) do profissional no período, uma consulta por agenda de bloqueio. */
 function bloqueadosDoPeriodo_(prof, datas) {
   const set = {};
+  datas.forEach(d => { if (fechado_(d)) set[d] = true; });
   if (!datas.length) return set;
   const timeMin = dt_(datas[0], '00:00').toISOString(), timeMax = dt_(datas[datas.length - 1], '23:59').toISOString();
   CONFIG.CALENDARIOS_BLOQUEIO_DIA_INTEIRO.forEach(c => {

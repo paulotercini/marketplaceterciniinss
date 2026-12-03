@@ -2104,6 +2104,10 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .zp-card{background:var(--branco);border:1px solid var(--borda);border-radius:10px;padding:12px}
   .zp-card h3{margin:0;font:600 16px var(--f-tit,inherit);color:var(--texto)}
   .zp-card h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--cinza-claro,var(--cinza))}
+  /* F1017 · Anotar pelo WhatsApp */
+  .zp-anot select,.zp-anot textarea,.zp-anot input[type=date]{width:100%;font:inherit;margin:2px 0 8px;padding:6px;border:1px solid var(--borda);border-radius:8px;background:var(--branco);color:var(--texto)}
+  .zp-anot .zp-anot-bt{background:var(--p-verde);color:var(--p-branco);border-color:var(--p-verde)}
+  .zap-anot-ck{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--cinza)}
   .zp-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
   .zp-sub{font-size:12px;color:var(--cinza);margin:2px 0 8px}
   .zp-ult{font-size:12px;margin-top:6px;line-height:1.35;overflow-wrap:anywhere}
@@ -7553,6 +7557,10 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .ze-modos-linha{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .ze-agend-dest{margin-left:auto;margin-bottom:6px;padding:2px 10px;border-radius:8px;background:var(--p-azul-3);color:var(--p-azul-43);font-size:12px;font-weight:500}
 .ze-agend-dest.vazio{display:none}
+/* F1020 · o atendente e o agendado ficam na barra de baixo, ao lado do Agendar; no computador saem do topo (no celular a barra fica oculta) */
+.ze-atend-dest{margin-left:auto;margin-bottom:6px;padding:2px 10px;border-radius:8px;background:var(--p-vermelho-3);color:var(--p-vermelho-21);font-size:12px;font-weight:500}
+.ze-atend-dest+.ze-agend-dest{margin-left:8px}
+.app:not(.celular) .zap-topo .zt-agend,.app:not(.celular) .zap-topo .zt-atend{display:none}
 .app.celular .ze-modos-linha{display:none}   /* no celular a barra fica oculta e o topo já mostra o Agendado */
 .zag-tit{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 /* F905: no celular o nome do cliente vem primeiro; horário em uma linha e o selo vira um quadradinho colorido */
@@ -7604,11 +7612,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-<<<<<<< HEAD
-    <h1>AdvPrev <span class="versao">· versão 14.94</span></h1>
-=======
-    <h1>AdvPrev <span class="versao">· versão 14.96</span></h1>
->>>>>>> origin/main
+    <h1>AdvPrev <span class="versao">· versão 14.98</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -10253,6 +10257,7 @@ function montarSidebar(){
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
+    ["extensoes","🧩 Extensões e Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json)
   ];
   // rótulo = "☀️ Meu Dia" -> ícone + texto separados (o texto some no menu recolhido)
   // ícone e texto em CÉLULAS SEPARADAS. Recolhido, só o ícone fica — e ele
@@ -10375,7 +10380,7 @@ function montarSidebar(){
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
       + item("direito","⚖️ Análise de Direito",nDir)
       ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
-    const mais = ["particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
+    const mais = ["particulares","rotinas","acervo","extensoes"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">🔒 só você</span>`:""); }).join("")
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;
@@ -12766,7 +12771,7 @@ function dbNumeros(k){
 }
 // F1008 · a anotação do próprio colaborador se edita e se apaga no cartão; a dos outros, não (pedido do Paulo, 03.12.2026)
 function dbMinhaAcoes(x){
-  if(!(x.autor_id===eu.id && (x.origem==="app"||x.origem==="zap_resumo"))) return "";
+  if(!eu || x.autor_id!==eu.id) return "";   // o cartão já exclui robô e portal: toda anotação do próprio autor se edita
   return `<div class="db-acoes db-sem-bt"><button type="button" class="db-meu" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
     + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
 }
@@ -13481,6 +13486,7 @@ function renderBase(){
   if(visao==="marketing") return renderMarketing();
 
   if(visao==="rotinas") return renderRotinas();
+  if(visao==="extensoes") return renderExtensoes();
   if(visao==="planejado") return renderPlanejado();
   if(visao==="agendaq") return renderAgendaQuarta();
   if(visao==="recebimentos") return renderRecebimentos();   // F236 · o dinheiro, parcela por parcela, sem filtro por pessoa
@@ -15503,14 +15509,14 @@ const visaoColab = () => !souAdmin() || ler("crm_ver_como")==="colab" || soIdent
 // F187 · o atendente precisa do WhatsApp e das Menções (aviso de transferência e @)
 const LISTAS_COLAB = ["meudia","mencoes","whatsapp","calendario","planejado","pessoas","agendaq","importante","particulares","rotinas",
   "fase:prazo","fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial",
-  "novocliente","contatos"];
+  "novocliente","contatos","extensoes"];
 // F220 · a barra por CARGO: o "Atribuídas a mim" é de todos (é por ele que a
 // divisão de tarefas chega a quem faz); o advogado vê também as aposentadorias
 // futuras, a Análise de Direito e as perícias; a recepção vê o que atende
 // (cadastro, Escritório, agenda, perícias), sem as listas de processo
 const LISTAS_POR_CARGO = {
   advogado: [...LISTAS_COLAB, "minhas", "fase:aposentadoria_futura", "contribuicoes", "direito", "agenda"],
-  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","rotinas","fase:escritorio","fase:prazo","agenda","novocliente","contatos"],
+  recepcao: ["meudia","mencoes","whatsapp","planejado","calendario","pessoas","agendaq","minhas","particulares","rotinas","fase:escritorio","fase:prazo","agenda","novocliente","contatos","extensoes"],
 };
 // F660 · versão de leitura do colaborador: só as listas fixas, sem anotar nem mexer em prazo (o banco também recusa)
 const soLeitura = () => !!eu && eu.papel==="colaborador" && eu.so_leitura===true;
@@ -16026,7 +16032,7 @@ function secaoDocsNovos(){
         return `<div class="nov-txt"><b>${esc(k.beneficio||"sem caso")}</b> · ${docs.length} documento${docs.length>1?"s":""}: ${
           esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${consertarAcentos(String(d.nome||"")).slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
       + `</div></div>`; }).join("");
-  return `<details class="docs-novos" open><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
+  return `<details class="docs-novos"${window._docsNovosAberto?" open":""} ontoggle="window._docsNovosAberto=this.open"><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
 }
 function renderNovidades(){
   tituloLista("📣 Novidades");
@@ -19022,12 +19028,12 @@ function zapVisivel(c){
   return !c.setor_id || !meus.length || meus.includes(c.setor_id);
 }
 const podeAgirZap = c => !!c && (zapGestor() || !c.atendente_id || c.atendente_id===eu.id);
-// o colaborador assume a conversa antes de responder ao cliente; o gestor responde sem assumir (pedido do Paulo, 06.11.2026)
-const precisaAssumir = c => !!c && !zapGestor() && c.atendente_id !== eu.id && !cobrindoZap(c);
+// o colaborador assume a conversa sem dono antes de responder; o gestor responde sem assumir (pedido do Paulo, 06.11.2026)
+// F1016 · conversa com outro colaborador: qualquer um responde sem pedir transferência; o atendente continua o mesmo e é avisado (03.12.2026)
+const precisaAssumir = c => !!c && !zapGestor() && !c.atendente_id && !cobrindoZap(c);
 function barraAssumir(c){
   if(!precisaAssumir(c)) return false;
-  const at = c.atendente_id && D.colPorId.get(c.atendente_id);
-  aviso(at ? `A conversa está com ${at.nome}. Peça a transferência para responder.` : "Assuma a conversa para responder");
+  aviso("Assuma a conversa para responder");
   return true;
 }
 // o banco explica a recusa em "message": é isso que vai para o aviso
@@ -19696,7 +19702,7 @@ function dadosDaConversaZap(c){
              ${zapAgendHtml(c)}
              ${advDaConversa(c)?`<span>Adv. <b>${esc(advDaConversa(c))}</b></span>`:""}
              ${c.bot_ativo&&c.bot_passo?`<span class="zt-robo" title="o passo do robô nesta conversa">Robô: <b>${esc(rotPasso(c.bot_passo))}</b>${c.bot_desde?` desde ${diaZap(c.bot_desde)} ${horaSP(c.bot_desde)}`:""}</span>`:""}
-             ${at?(v=>`<span>Atendendo: <b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
+             ${at?(v=>`<span class="zt-atend">Atendendo: <b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
                    ?` <span class="zt-viu">· viu às ${horaSP(c.atendente_viu_em)}</span>`
                    :` <span class="zt-viu nao">· ainda não abriu a mensagem das ${horaSP(c.ultima_entrada_em)}</span>`):""}</span>`)(vistoZap(c))
                  :`<span class="zt-ninguem">Atendendo: <b>ninguém</b></span>`}
@@ -19849,6 +19855,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          ${zapNota?"":`<button type="button" class="ze-indicar" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
            <button type="button" class="ze-agendar" onclick="agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda para o cliente desta conversa">Agendar<span class="sr-only"> atendimento</span></button>`}
        </div>
+       ${at&&!fim?`<span class="ze-atend-dest" role="status" title="a conversa está aberta com ${esc(at.nome)}">Atendendo: <b>${esc(at.nome)}</b></span>`:""}
        ${zapAgendHtml(c,"zapbarra")}</div>
        ${desfazerZapHtml()}
        <div class="ze-linha ze-vazio">
@@ -20033,6 +20040,7 @@ function pintarPainelZap(c){
       ${outros.length?`<div class="zp-kv"><span>Outros números</span><span>${outros.map(t=>esc(foneZap(t.numero))+(t.obs&&t.obs!=="principal"?` · ${esc(t.obs)}`:"")).join("<br>")}</span></div>`:""}
     </section>
     ${ks.map((k, n)=>caso(k, n+1)).join("")}
+    ${cardAnotZap(c, ks)}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
     ${_zpPrazos.length?`<section class="zp-card zp-prazos"><h4>Prazos</h4>
       ${_zpPrazos.slice(0,8).map((x, i)=>`<button class="zp-pz ${x.data<hoje()?"venc":"prox"}" onclick="prazoComZap('${cli.id}',${i})" title="${esc(x.curto||x.rotulo||"Prazo")}">${dmaZap(x.data)}</button>`).join("")}
@@ -20309,7 +20317,7 @@ function bolhaZap(m, cli, seguida){
   const reac = zapReacoes.get(m.id)||[];
   return `<div class="zap-b ${m.direcao} ${m.por_bot?"bot":""} ${m.status==="erro"?"ruim":""} ${m.apagada_em?"apagada":""}
       ${m.status==="rascunho"?"rascunho":""} ${m.status==="agendada"?"agendada":""} ${seguida?"seguida":""}" id="zb-${m.id}">
-    ${quem?`<div class="autor">${esc(m.aviso_chave?"aviso automático":quem)}${m.encaminhada_de?" · ↪ encaminhada":""}</div>`:""}
+    ${ckAnotZap(m)}${quem?`<div class="autor">${esc(m.aviso_chave?"aviso automático":quem)}${m.encaminhada_de?" · ↪ encaminhada":""}</div>`:""}
     ${m.encaminhada?`<div class="zap-enc">↪ ${m.encaminhada>=4?"Encaminhada com frequência":"Encaminhada"}</div>`:""}
     ${citada?`<div class="zap-cit" onclick="irParaMsg('${citada.id}')">${esc(textoCurto(citada))}</div>`
       : m.responde_a||m.responde_externo?`<div class="zap-cit">mensagem citada (antiga)</div>`:""}
@@ -21969,6 +21977,79 @@ function colocarNoCampo(campo, texto){
   campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length);
   if(campo.oninput) campo.oninput();
   campo.dispatchEvent(new Event("input", {bubbles: true}));
+}
+// F1017 · ANOTAR PELO WHATSAPP (aprovado pelo Paulo, 03.12.2026): a equipe marca as mensagens, a IA redige o resumo no
+// padrão das anotações e sugere o caso e o retorno; nada grava sem o Anotar. Com data, vira tarefa como no Escrever;
+// as mensagens anotadas ficam fora do resumo automático das 22h (zap_mensagens.anotada_em)
+let zapAnot = null;   // {conv, sel:Set, fase:"sel"|"res"|"ia", r}
+const anotavelZap = m => (m.direcao==="entrada" || m.direcao==="saida") && !m.apagada_em && !["rascunho","agendada"].includes(m.status);
+function ckAnotZap(m){
+  if(!zapAnot || zapAnot.fase==="res" || zapAnot.conv!==m.conversa_id || !anotavelZap(m)) return "";
+  const on = zapAnot.sel.has(m.id);
+  return `<label class="zap-anot-ck"><input type="checkbox" ${on?"checked":""} onchange="togAnotZap('${m.id}')" aria-label="Marcar para a anotação">${m.anotada_em?`<small>já anotada</small>`:""}</label>`;
+}
+function cardAnotZap(c, ks){
+  if(!ks.length || !podeGravarCaso()) return "";
+  const a = zapAnot && zapAnot.conv===c.id ? zapAnot : null;
+  if(!a) return `<section class="zp-card zp-anot"><button class="zt-btn zp-anot-bt" onclick="iniciarAnotZap()" title="Resumir as mensagens escolhidas numa anotação do caso">Anotar</button></section>`;
+  if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
+    <p class="zp-sub">${a.fase==="ia"?"Resumindo…":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
+    <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
+      <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Resumir</button></div></section>`;
+  const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
+  return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
+    <label class="zp-sub" for="za-caso">Caso</label>
+    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
+    <label class="zp-sub" for="za-txt">Resumo</label>
+    <textarea id="za-txt" rows="6" oninput="zapAnot.r.texto=this.value">${esc(r.texto)}</textarea>
+    <label class="zp-sub" for="za-data">Retorno (sem data, fica apenas a anotação)</label>
+    <input type="date" id="za-data" value="${r.retorno||""}" min="${hoje()}" onchange="zapAnot.r.retorno=this.value;document.getElementById('za-atr-l').hidden=!this.value">
+    <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
+      <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
+    <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
+      <button class="btn-mini forte zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
+}
+function repintarAnotZap(){ pintarConversaGuardando(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
+async function iniciarAnotZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta); if(!c || !c.cliente_id) return;
+  const ks = (D.casosDoCliente.get(c.cliente_id)||[]).filter(k=>k.fase!=="encerrado");
+  // pré-marca o que veio depois da última anotação do caso (o resumo automático não conta)
+  let desde = "";
+  try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=neq.zap_resumo&excluir=is.false&order=criado_em.desc&limit=1`) || [];
+       desde = (u && u.criado_em) || ""; }catch(e){}
+  const ms = zapMsgs.filter(m=>anotavelZap(m) && !m.anotada_em && (m.quando_wa||m.criado_em) > desde).slice(-40);
+  zapAnot = {conv:c.id, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
+  repintarAnotZap();
+}
+function togAnotZap(id){ if(!zapAnot) return; zapAnot.sel.has(id) ? zapAnot.sel.delete(id) : zapAnot.sel.add(id); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
+function cancelarAnotZap(){ zapAnot = null; repintarAnotZap(); }
+async function resumirAnotZap(){
+  const a = zapAnot; if(!a || !a.sel.size) return;
+  a.fase = "ia"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"anotar", conversa_id:a.conv, mensagens:[...a.sel]})}); }
+  catch(e){ r = {erro: msgErro(e)}; }
+  if(zapAnot!==a) return;
+  if(!r || r.erro){ a.fase = "sel"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }
+  a.r = r; a.fase = "res"; repintarAnotZap();
+}
+async function gravarAnotZap(){
+  const a = zapAnot; if(!a || !a.r) return;
+  const casoId = a.r.caso_id, texto = String(a.r.texto||"").trim(), data = a.r.retorno || "";
+  if(!texto) return aviso("O resumo está vazio");
+  const quem = data ? (document.getElementById("za-atr")||{}).value || eu.id : null;
+  let and;
+  try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true})}) || []; }   // vai ao To Do, como o Escrever
+  catch(e){ return aviso("Não foi possível anotar: "+msgErro(e)); }
+  if(data && and){
+    try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
+    try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
+  }
+  const ids = [...a.sel], em = new Date().toISOString();
+  api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}).catch(()=>{});
+  zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
+  zapAnot = null; repintarAnotZap();
+  aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
 }
 // F367 · no iPhone, o teclado rola a página inteira para mostrar o campo e, fechado, a deixa rolada: o CRM, da altura
 // da tela, sobe, o topo some e a metade de baixo fica em branco. No celular a página não rola, quem rola são as colunas
@@ -24467,6 +24548,28 @@ function renderRotinas(){
       </div>
     </div>`;
 }
+
+// F1019 · Extensões e Manuais: a lista mora em docs/crm/extensoes.json, ao lado do CRM;
+// thread nova só acrescenta entrada lá
+async function renderExtensoes(){
+  tituloLista("🧩 Extensões e Manuais");
+  document.getElementById("sub-lista").textContent = "Extensões, atualizações e manuais de uso do CRM.";
+  const meio = document.getElementById("conteudo-meio");
+  meio.innerHTML = "<p class='meio-sub'>Carregando…</p>";
+  let itens;
+  try { itens = await (await fetch("extensoes.json", {cache:"no-store"})).json(); }
+  catch(e){ meio.innerHTML = "<p class='meio-sub'>Não foi possível ler a lista.</p>"; return; }
+  if(visao!=="extensoes") return;
+  const url = u => /^https:\/\//.test(u) || /^[\w.-]+$/.test(u) ? u : "#";   // só https ou arquivo ao lado
+  meio.innerHTML = itens.map(x=>`<div class="rotina">
+      <div class="rot-txt">
+        <div class="rot-tit">${esc(x.nome)}</div>
+        <div class="meio-sub">${esc(x.tipo)}${x.versao?` · versão ${esc(x.versao)}`:""}${x.data?` · ${esc(x.data.split("-").reverse().join("/"))}`:""}${x.descricao?` · ${esc(x.descricao)}`:""}</div>
+      </div>
+      ${x.arquivo?`<a class="btn-mini" href="${esc(url(x.arquivo))}" download>Baixar</a>`:""}
+      ${x.manual?`<a class="btn-mini" href="${esc(url(x.manual))}" target="_blank" rel="noopener">Manual</a>`:""}
+    </div>`).join("") || "<p class='meio-sub'>Nenhum item publicado.</p>";
+}
 async function novaRotina(){
   const titulo=document.getElementById("rt-titulo").value.trim();
   if(!titulo) return aviso("Escreva o que precisa ser feito");
@@ -24779,6 +24882,16 @@ async function atualizarDossie(cliId){
   await abrirFicha(cliId);
   const cad = ((c.dossie||{}).meuinss||{}).cadastro || {}, novo = {};
   for(const k of CAD_DO_DOSSIE) if(!c[k] && cad[k]) novo[k] = cad[k];
+  // F1014 · sem dossiê da extensão (ou com campo ainda vazio), lê a pasta do cliente no Drive e todas as subpastas
+  let nDrive = 0;
+  if(CAD_DO_DOSSIE.some(k=>!c[k] && !novo[k])){
+    aviso("Lendo a pasta do cliente no Drive…", false);
+    try{
+      const r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"identificacao", cliente_id:cliId})});
+      nDrive = (r&&r.documentos)||0;
+      for(const [k,v] of Object.entries((r&&r.campos)||{})) if(CAD_DO_DOSSIE.includes(k) && !c[k] && !novo[k] && v) novo[k] = v;
+    }catch(e){ console.warn("identificação: Drive não lido", e); }
+  }
   // F425 · o CNIS traz a rua com o número; a peça lê clientes.endereco (F9.3), que ficava em branco e o cadastro nunca se completava
   if(novo.logradouro && !c.endereco){
     const [rua, num] = enderecoArrumado(novo.logradouro, c.numero);
@@ -24794,9 +24907,12 @@ async function atualizarDossie(cliId){
     }catch(e){ console.warn("dossiê: cadastro não completado", e); }
   }
   const docs = docsDoDossie(cliId).length, portais = Object.keys(c.dossie||{}).length;
+  const campos = n ? ` e ${n} campo${n===1?"":"s"} do cadastro preenchido${n===1?"":"s"}` : "";
   aviso(docs || portais
-    ? `Dossiê atualizado: ${docs} documento${docs===1?"":"s"}${n?` e ${n} campo${n===1?"":"s"} do cadastro preenchido${n===1?"":"s"}`:""}.`
-    : "Nenhum dossiê deste CPF no CRM. Se a extensão rodou sem o login do CRM, os arquivos ficaram só no Drive: faça o login na extensão e rode o dossiê de novo.");
+    ? `Dossiê atualizado: ${docs} documento${docs===1?"":"s"}${campos}.`
+    : nDrive
+      ? `Pasta do Drive lida: ${nDrive} documento${nDrive===1?"":"s"}${campos || ", nenhum campo vazio a completar"}.`
+      : "Nada encontrado: sem dossiê deste CPF no CRM e sem PDF legível na pasta do cliente no Drive (a pasta é achada por #CPF no nome).");
 }
 const preFicha = new Map();   // cliId -> {p, em, escritas}
 function preCarregarFicha(cliId){
@@ -29965,11 +30081,12 @@ function copiarMsgCadunico(cliId, casoId){
 // A ponte (zap_conversas) traz a conversa inteira: aí a ficha mostra a última
 // mensagem e leva direto à conversa. O SMBot fica como plano B.
 function ultimoZap(){
-  const p=(D.zapFicha||[])[0];
-  if(p) return `<div class="zap-ping">💬 WhatsApp${p.ultima_em?` em ${fmtTS(p.ultima_em)} às ${horaSP(p.ultima_em)}`:""}`
+  // F1015 · uma linha por número que conversa com o escritório (cliente e quem fala por ele); Mensagens reúne todas
+  const zs=D.zapFicha||[];
+  if(zs.length) return zs.map((p,i)=>`<div class="zap-ping">💬 WhatsApp${zs.length>1?` ${esc(foneZap(p.telefone||""))}${p.contato_nome?` (${esc(p.contato_nome)})`:""}`:""}${p.ultima_em?` em ${fmtTS(p.ultima_em)} às ${horaSP(p.ultima_em)}`:""}`
     + (p.ultimo_texto?`: “${esc(p.ultimo_texto.slice(0,70))}${p.ultimo_texto.length>70?"…":""}”`:"")
     + (p.nao_lidas?` <span class="chip">${p.nao_lidas} não lida${p.nao_lidas>1?"s":""}</span>`:"")
-    + ` <button class="btn-mini" onclick="verZapCliente(clienteAberto)" title="ler mensagens"><span aria-hidden="true">Mensagens</span><span class="sr-only">ler mensagens</span></button></div>`;
+    + (i?"":` <button class="btn-mini" onclick="verZapCliente(clienteAberto)" title="ler as mensagens de todos os números"><span aria-hidden="true">Mensagens</span><span class="sr-only">ler mensagens</span></button>`)+`</div>`).join("");
   const z=(D.convFicha||[])[0];
   if(!z) return "";
   const quando=`${fmtTS(z.criado_em)} às ${horaSP(z.criado_em)}`;
@@ -57153,8 +57270,12 @@ function fichaIdentificacao(c, creds){
           ${tels.map((t,i)=>`<div class="cad-tel">
             <span class="cad-tel-n">${esc(foneZap(t.numero))}</span>
             <button class="cad-lap" title="editar o telefone" aria-label="editar ${esc(foneZap(t.numero))}" onclick="editarTelefone('${c.id}',${i})">${CAD_IC.lapis}</button>
-            ${t.zap?`<span class="cad-tag">WhatsApp</span>`
-              :`<button class="cad-mini" title="marcar como o WhatsApp do cliente" onclick="marcarZap('${c.id}',${i})">${CAD_IC.zap}é o WhatsApp</button>`}
+            ${/* F1015 · o cliente pode conversar por mais de um número (o marido agendou pela conversa dele): o marcado é o principal,
+                 os outros com conversa também aparecem como WhatsApp */""}
+            ${t.zap?`<span class="cad-tag">WhatsApp${tels.length>1?" principal":""}</span>`
+              :(D.zapFicha||[]).some(z=>fim8(z.telefone)===fim8(t.numero))
+                ?`<span class="cad-tag">WhatsApp</span><button class="cad-mini" title="tornar este o WhatsApp principal do cliente" onclick="marcarZap('${c.id}',${i})">principal</button>`
+                :`<button class="cad-mini" title="marcar como o WhatsApp principal do cliente" onclick="marcarZap('${c.id}',${i})">${CAD_IC.zap}é o WhatsApp</button>`}
             ${t.obs?`<span class="cad-tel-obs">${esc(t.obs)}</span>`:""}
             ${t.de?`<span class="cad-tel-obs cad-tel-de">Este telefone é de: ${esc(telDeTexto(t))}</span>`:""}
             <button class="cad-mini" style="margin-left:auto" title="abrir a conversa no WhatsApp do CRM" onclick="zapDoTelefone('${c.id}',${i})"><span aria-hidden="true">Conversa</span><span class="sr-only">abrir conversa no WhatsApp do CRM</span></button>

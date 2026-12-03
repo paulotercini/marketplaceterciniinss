@@ -95,6 +95,7 @@ export type Contexto = {
   anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
+  imagemIlegivel?: boolean;   // F1018 · foto de documento recente que não se lê
   marcado?: string | null;   // F899 · atendimento já agendado e confirmado (zap_conversas.confirmacao)
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
   pericia?: { tipo: string; data: string; hora: string; local: string | null; profissional: string; ate_hora: string; limite_presenca: string; telefone_em: string; atendido?: string | null } | null;
@@ -121,8 +122,8 @@ export function regras(instrucoes = "") {
     `com as instruções do escritório abaixo; diga em que etapa o processo está quando o contexto trouxer a etapa; ` +
     `pergunte o que falta para entender o que a pessoa quer; ofereça o atendimento com a equipe quando ela quiser tratar do caso.\n` +
     `- "responder": o assunto pede o advogado (parecer, documento a conferir, andamento que o contexto não traz, pedido de ` +
-    `falar com ele). Diga que a mensagem foi recebida e que o advogado indicado vai responder (no expediente, assim que possível; ` +
-    `fora dele, no próximo dia útil). Se mandou documento, foto ou áudio, confirme o recebimento e diga que o advogado vai conferir. ` +
+    `falar com ele). Diga que a mensagem foi recebida e que o advogado indicado foi comunicado e responderá com a maior brevidade possível; ` +
+    `nunca prometa prazo nem diga "ainda hoje", "hoje" ou "amanhã" (F1021, Paulo, 03.12.2026). Se mandou documento, foto ou áudio, confirme o recebimento e diga que o advogado vai conferir. ` +
     `No modo plantão é a ação comum. Uma resposta só, curta.\n` +
     `- "lead": pessoa que procura o escritório por um caso novo. Acolha e faça no máximo uma pergunta sobre o caso; ` +
     `com o assunto, passe ao agendamento.\n` +
@@ -157,6 +158,7 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `não o peça, nem para concluir, e não diga ao Agendador que falta o nome.\n` +
   `- Ação "nada" somente para agradecimento, "ok", emoji, despedida ou conversa que não é de cliente. Pergunta, pedido ou relato ` +
   `(falecimento, doença, pedido para falar com advogado, insistência num advogado) sempre recebe resposta.\n` +
+  `- Prazo de resposta do advogado ou da equipe (F1021): nunca prometa "ainda hoje", "hoje", "amanhã" nem outro prazo; diga que foi comunicado e responderá com a maior brevidade possível.\n` +
   `- Advogado: o assunto previdenciário (aposentadoria, benefício do INSS, BPC, pensão, revisão) é sempre com a Dra. Amanda e o Dr. Paulo, ` +
   `mesmo que a pessoa peça o Dr. Marcos; explique em uma frase que o Dr. Marcos atende os demais assuntos. ${MARCOS} Quem pede a Dra. Amanda recebe as datas dela. ` +
   `Dois assuntos de áreas diferentes (por exemplo, aposentadoria e inventário) são dois atendimentos, cada um com o advogado do assunto.\n` +
@@ -478,6 +480,51 @@ export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string 
   return RX_GOLPE.test(`${r.assunto || ""} ${r.resposta || ""} ${cliente}`);
 }
 
+// F1020 · pedido de falar com o advogado: a IA avisa a transferência conforme o expediente dele (Paulo, 03.12.2026)
+const EXPEDIENTE: Record<string, { trat: string; ini: number; fim: number; fem: boolean }> = {
+  paulo: { trat: "o Dr. Paulo", ini: 9 * 60, fim: 17 * 60, fem: false },
+  marcos: { trat: "o Dr. Marcos", ini: 11 * 60, fim: 17 * 60, fem: false },
+  amanda: { trat: "a Dra. Amanda", ini: 7 * 60, fim: 15 * 60, fem: true },
+};
+const RX_FALAR_ADV = /\b(falar|conversar|fala)\b.{0,25}\b(dr\.?|dra\.?|doutor[a]?|advogad[oa]|paulo|marcos|amanda)\b/i;
+export function pedeAdvogado(texto: string | null | undefined): boolean { return RX_FALAR_ADV.test(String(texto || "")); }
+function pascoa(a: number) {
+  const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((c + 8) / 25), h = Math.floor((c - g + 1) / 3);
+  const i = (19 * b + c - e - h + 15) % 30, k = Math.floor(d / 4), l = (32 + 2 * f + 2 * k - i - (d % 4)) % 7, m = Math.floor((b + 11 * i + 22 * l) / 451);
+  const mes = Math.floor((i + l - 7 * m + 114) / 31), dia = ((i + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(a, mes - 1, dia);
+}
+// dia útil do escritório: sem fim de semana, feriado nacional (com Carnaval e Corpus Christi) nem o recesso de 24/12 a 03/01
+export function diaUtil(iso: string): boolean {
+  const t = Date.parse(iso + "T00:00:00Z"), w = new Date(t).getUTCDay(), md = iso.slice(5);
+  if (w === 0 || w === 6 || md >= "12-24" || md <= "01-03") return false;
+  if (["04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20"].includes(md)) return false;
+  const p = pascoa(+iso.slice(0, 4)), D = 864e5;
+  return ![p - 48 * D, p - 47 * D, p - 2 * D, p + 60 * D].includes(t);
+}
+// agora: Date; devolve o texto da resposta e quem recebe
+export function respostaFalarAdvogado(texto: string, advogado: string | null, advogados: string[], agora = new Date()) {
+  const nome = (texto.match(/paulo|marcos|amanda/i)?.[0] || advogado?.match(/paulo|marcos|amanda/i)?.[0] || "").toLowerCase();
+  const e = EXPEDIENTE[nome];
+  if (!e) return null;
+  const assinatura = advogados.find((a) => a.toLowerCase().includes(nome)) || advogado || "";
+  const sp = new Date(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+  const hoje = `${sp.getFullYear()}-${String(sp.getMonth() + 1).padStart(2, "0")}-${String(sp.getDate()).padStart(2, "0")}`;
+  const min = sp.getHours() * 60 + sp.getMinutes();
+  const Ele = e.trat[0].toUpperCase() + e.trat.slice(1);
+  if (diaUtil(hoje) && min >= e.ini && min < e.fim)
+    return { assinatura, resposta: `Vou transferir a sua conversa para ${e.trat}. Aguarde, por favor.` };
+  if (diaUtil(hoje) && min < e.ini && min < 12 * 60)
+    return { assinatura, resposta: `${Ele} não está disponível no momento, mas já foi ${e.fem ? "comunicada" : "comunicado"} e responderá com a maior brevidade possível.` };
+  let d = Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()), prox = "";
+  do { d += 864e5; prox = new Date(d).toISOString().slice(0, 10); } while (!diaUtil(prox));
+  const SEM = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  const quando = d - Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()) === 864e5 ? "amanhã"
+    : `no próximo dia útil, ${SEM[new Date(d).getUTCDay()]}, ${prox.slice(8)}/${prox.slice(5, 7)}`;
+  return { assinatura, resposta: `${Ele} responderá somente ${quando}. Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ` +
+    `ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
+}
+
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
 // o nome da pessoa no máximo uma vez, como na conversa com a recepção (pedido do Paulo de 07.11.2026)
@@ -544,6 +591,8 @@ export function retomada(msgs: Msg[] = []) {
 }
 
 const primeiro = (s?: string | null) => String(s || "").trim().split(/\s+/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// F1021 · vai em todo turno, porque o texto do agente no Console só muda pelo ligar
+const PRAZO_F1021 = "Prazo de resposta do advogado ou da equipe: nunca prometa \"ainda hoje\", \"hoje\", \"amanhã\" nem outro prazo; diga que foi comunicado e responderá com a maior brevidade possível.\n";
 export function contexto(x: Contexto) {
   // F689 · advogado em férias: a IA não o nomeia como quem vai responder nem oferece as datas dele (Paulo, 23.11.2026)
   const ferias = (x.ferias || []).map((f) => `${f.nome} está ausente do WhatsApp até ${f.ate}: não diga que vai encaminhar a ele nem que ele vai responder ` +
@@ -563,7 +612,10 @@ export function contexto(x: Contexto) {
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
       + (x.relacao && x.contato ? ` Quem escreve é ${nomeDeTratamento(x.contato) || "um familiar"} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "");
   const trato = nomeDeTratamento(x.contato, x.cliente?.nome, x.relacao);
-  return ferias + marcado + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+  // F1018 · a foto ilegível é pedida de novo pela própria IA, sem encaminhar à equipe
+  const ileg = x.imagemIlegivel ? `Uma foto de documento enviada pelo cliente há pouco está ilegível. Responda o restante do pedido normalmente ` +
+    `(se ele escolheu um horário oferecido, agende) e, na mesma resposta, peça uma nova fotografia do documento, nítida, com boa luz e o documento inteiro.\n` : "";
+  return ferias + marcado + ileg + PRAZO_F1021 + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +
@@ -862,6 +914,33 @@ async function ultimaESaida(conversa: string) {
   const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
     `&select=direcao&order=criado_em.desc&limit=1`, { headers: h })).json();
   return Array.isArray(r) && r[0]?.direcao === "saida";
+}
+// F1018 · imagens do cliente das últimas 2 horas (até 3, entre as 10 mensagens mais novas)
+export function imagensRecentes(ms: (MsgImg & { criado_em?: string })[], agora = Date.now()) {
+  return ms.filter((m) => m.direcao === "entrada" && m.tipo === "imagem" && m.midia_url &&
+    (!m.criado_em || agora - Date.parse(m.criado_em) < 2 * 3600_000)).slice(0, 3);
+}
+export const ESQ_LEGIVEL = { type: "object", properties: { ilegivel: { type: "boolean" } }, required: ["ilegivel"], additionalProperties: false };
+export const PROMPT_LEGIVEL = "O cliente de um escritório de advocacia enviou as imagens acima pelo WhatsApp. ilegivel = true se alguma imagem é foto " +
+  "de documento (RG, CNH, carteira de trabalho, carta, laudo, exame, receita, comprovante) cujo texto principal não se consegue ler: borrada, " +
+  "tremida, escura, cortada ou distante. ilegivel = false se todos os documentos se leem ou se não há documento.";
+async function imagemIlegivel(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const ms = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
+    `&select=direcao,tipo,texto,midia_url,midia_mime,criado_em&order=criado_em.desc&limit=10`, { headers: h })).json();
+  const imgs = imagensRecentes(Array.isArray(ms) ? ms : []);
+  if (!imgs.length) return false;
+  const blocos: unknown[] = [];
+  for (const m of imgs) {
+    const r = await fetch(`${URL_SB}/storage/v1/object/authenticated/anexos/${m.midia_url}`, { headers: h });
+    const tipo = String(m.midia_mime || r.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const u = r.ok ? new Uint8Array(await r.arrayBuffer()) : new Uint8Array();
+    if (!MIME_IMG.includes(tipo) || !u.length || u.length > 4_500_000) continue;
+    blocos.push({ type: "image", source: { type: "base64", media_type: tipo, data: base64(u) } });
+  }
+  if (!blocos.length) return false;
+  blocos.push({ type: "text", text: PROMPT_LEGIVEL });
+  return (await claude(blocos, ESQ_LEGIVEL)).ilegivel === true;
 }
 async function imagemSemRelacao(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
@@ -1909,6 +1988,7 @@ if (typeof Deno !== "undefined") {
           p_assunto: "imagem sem relação com o escritório", p_relato: "", p_nome: "" });
         return json({ acao: "nada", imagem: "sem relação" });
       }
+      if (x.conversa_id) x.imagemIlegivel = await imagemIlegivel(x.conversa_id).catch((e) => { console.error("zap_plantao legível:", String(e)); return false; });
       if (!x.remarcar && semPedido(x.mensagens)) {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
@@ -1972,12 +2052,16 @@ if (typeof Deno !== "undefined") {
       // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       if (acao === "equipe" && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
+      // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
+      const fa = ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !ehGolpe({ ...r, acao }, x.mensagens)
+        ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || []) : null;
+      if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline
       const ultima = String((x.mensagens || []).filter((m: Msg) => m.direcao === "entrada" && m.texto).slice(-1)[0]?.texto || "");
       if (acao !== "equipe" && /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|pix para liberar/i.test(ultima)) { acao = "equipe"; r.urgente = true; r.assunto = r.assunto || "possível golpe"; }
       // F642 · mensagem que o CRM não lê (botões, modelo de empresa): a IA pergunta uma vez; da segunda em diante vai à equipe,
       // e não repete o aviso se o escritório já disse que um colaborador vai verificar (Paulo, 17.11.2026)
-      const ilegivel = (m: Msg) => m.direcao === "entrada" && (!m.texto || /veja no celular\]/.test(m.texto));
+      const ilegivel = (m: Msg) => m.direcao === "entrada" && ((!m.texto && m.tipo !== "imagem") || /veja no celular\]/.test(m.texto || ""));
       if ((x.mensagens || []).filter(ilegivel).length >= 2 && ilegivel((x.mensagens || []).slice(-1)[0] || {} as Msg)) {
         const jaAvisou = (x.mensagens || []).some((m: Msg) => m.direcao === "saida" && /colaborador/i.test(m.texto || ""));
         acao = jaAvisou ? "nada" : "equipe";

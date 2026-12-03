@@ -310,6 +310,16 @@ async function atualizarDossie(cliId){
   await abrirFicha(cliId);
   const cad = ((c.dossie||{}).meuinss||{}).cadastro || {}, novo = {};
   for(const k of CAD_DO_DOSSIE) if(!c[k] && cad[k]) novo[k] = cad[k];
+  // F1014 · sem dossiê da extensão (ou com campo ainda vazio), lê a pasta do cliente no Drive e todas as subpastas
+  let nDrive = 0;
+  if(CAD_DO_DOSSIE.some(k=>!c[k] && !novo[k])){
+    aviso("Lendo a pasta do cliente no Drive…", false);
+    try{
+      const r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"identificacao", cliente_id:cliId})});
+      nDrive = (r&&r.documentos)||0;
+      for(const [k,v] of Object.entries((r&&r.campos)||{})) if(CAD_DO_DOSSIE.includes(k) && !c[k] && !novo[k] && v) novo[k] = v;
+    }catch(e){ console.warn("identificação: Drive não lido", e); }
+  }
   // F425 · o CNIS traz a rua com o número; a peça lê clientes.endereco (F9.3), que ficava em branco e o cadastro nunca se completava
   if(novo.logradouro && !c.endereco){
     const [rua, num] = enderecoArrumado(novo.logradouro, c.numero);
@@ -325,9 +335,12 @@ async function atualizarDossie(cliId){
     }catch(e){ console.warn("dossiê: cadastro não completado", e); }
   }
   const docs = docsDoDossie(cliId).length, portais = Object.keys(c.dossie||{}).length;
+  const campos = n ? ` e ${n} campo${n===1?"":"s"} do cadastro preenchido${n===1?"":"s"}` : "";
   aviso(docs || portais
-    ? `Dossiê atualizado: ${docs} documento${docs===1?"":"s"}${n?` e ${n} campo${n===1?"":"s"} do cadastro preenchido${n===1?"":"s"}`:""}.`
-    : "Nenhum dossiê deste CPF no CRM. Se a extensão rodou sem o login do CRM, os arquivos ficaram só no Drive: faça o login na extensão e rode o dossiê de novo.");
+    ? `Dossiê atualizado: ${docs} documento${docs===1?"":"s"}${campos}.`
+    : nDrive
+      ? `Pasta do Drive lida: ${nDrive} documento${nDrive===1?"":"s"}${campos || ", nenhum campo vazio a completar"}.`
+      : "Nada encontrado: sem dossiê deste CPF no CRM e sem PDF legível na pasta do cliente no Drive (a pasta é achada por #CPF no nome).");
 }
 const preFicha = new Map();   // cliId -> {p, em, escritas}
 function preCarregarFicha(cliId){

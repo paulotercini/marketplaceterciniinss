@@ -80,3 +80,25 @@ console.log("F890 ok");
 // F892 · indicação do advogado: a assistente transmite só o indicado, na voz dela, sem assinatura
 const pi = promptIndicar("Maria", [], "x", "perícia remarcada ⟦1⟧");
 assert.ok(pi.includes("<indicacao>") && pi.includes("Não acrescente informação") && pi.includes("sem assinatura") && pi.includes("⟦1⟧") && pi.includes("Não prometa resultado"));
+
+// F1014 · campos da Identificação lidos do Drive: só valor bem formado passa
+{
+  const { limparIdent, promptIdentificacao } = await import("../../zap_assistente/index.ts");
+  assert.deepEqual(limparIdent({ dn: "1970-05-02", sexo: "F", uf: "sp", cep: "15.910-000", pis_nit: "123.45678.90-1", rg: "", cidade: " Monte Alto " }),
+    { dn: "1970-05-02", sexo: "F", uf: "SP", cep: "15910000", pis_nit: "12345678901", cidade: "Monte Alto" });
+  assert.deepEqual(limparIdent({ dn: "02/05/1970", sexo: "feminino", cep: "123", pis_nit: "1" }), {});
+  assert.ok(promptIdentificacao("Cliente Teste", "x").includes("Não deduza nem invente"));
+}
+// F1017 · Anotar pelo WhatsApp: áudio pelo texto transcrito, arquivo pelo nome, nota interna fora, número mascarado
+{
+  const { linhasAnotar, promptAnotar } = await import("../../zap_assistente/index.ts");
+  const l = linhasAnotar([
+    { direcao: "entrada", por_bot: false, tipo: "audio", texto: "vou levar o laudo", criado_em: "2026-12-03T10:00:00Z" },
+    { direcao: "entrada", por_bot: false, tipo: "documento", texto: null, midia_nome: "laudo.pdf", criado_em: "2026-12-03T10:01:00Z" },
+    { direcao: "interna", por_bot: false, tipo: "texto", texto: "nota", criado_em: "2026-12-03T10:02:00Z" },
+    { direcao: "saida", por_bot: false, tipo: "texto", texto: "CPF 123.456.789-09", criado_em: "2026-12-03T10:03:00Z" },
+  ]);
+  assert.ok(l.includes("Cliente: [áudio] vou levar o laudo") && l.includes("[documento laudo.pdf]") && !l.includes("nota") && l.includes("[número]"));
+  const p = promptAnotar("Maria", [{ id: "k1", beneficio: "B41", fase: "inss" }], l, "2026-12-03");
+  assert.ok(p.includes("k1: B41") && p.includes("Hoje é 2026-12-03") && p.includes("Nunca prazo processual"));
+}
