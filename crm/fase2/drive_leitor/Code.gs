@@ -25,7 +25,10 @@ function doPost(e) {
     if (!pasta) return out_({ pasta: null, documentos: [] });
     const arqs = [];
     varrer_(pasta, arqs, 0);
-    arqs.sort((a, b) => b.getLastUpdated() - a.getLastUpdated());
+    // F1014 · "prioridade" (ex.: cnis|rg|identidade) põe primeiro os PDFs cujo nome casa; depois, os mais recentes
+    const pri = p.prioridade ? new RegExp(String(p.prioridade).slice(0, 200), 'i') : null;
+    const casa = f => (pri && pri.test(f.getName())) ? 1 : 0;
+    arqs.sort((a, b) => (casa(b) - casa(a)) || (b.getLastUpdated() - a.getLastUpdated()));
     const docs = arqs.slice(0, MAX_DOCS).map(f => ({
       nome: f.getName(),
       modificado: Utilities.formatDate(f.getLastUpdated(), 'America/Sao_Paulo', 'yyyy-MM-dd'),

@@ -80,3 +80,12 @@ console.log("F890 ok");
 // F892 · indicação do advogado: a assistente transmite só o indicado, na voz dela, sem assinatura
 const pi = promptIndicar("Maria", [], "x", "perícia remarcada ⟦1⟧");
 assert.ok(pi.includes("<indicacao>") && pi.includes("Não acrescente informação") && pi.includes("sem assinatura") && pi.includes("⟦1⟧") && pi.includes("Não prometa resultado"));
+
+// F1014 · campos da Identificação lidos do Drive: só valor bem formado passa
+{
+  const { limparIdent, promptIdentificacao } = await import("../../zap_assistente/index.ts");
+  assert.deepEqual(limparIdent({ dn: "1970-05-02", sexo: "F", uf: "sp", cep: "15.910-000", pis_nit: "123.45678.90-1", rg: "", cidade: " Monte Alto " }),
+    { dn: "1970-05-02", sexo: "F", uf: "SP", cep: "15910000", pis_nit: "12345678901", cidade: "Monte Alto" });
+  assert.deepEqual(limparIdent({ dn: "02/05/1970", sexo: "feminino", cep: "123", pis_nit: "1" }), {});
+  assert.ok(promptIdentificacao("Cliente Teste", "x").includes("Não deduza nem invente"));
+}
