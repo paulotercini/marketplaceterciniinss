@@ -7605,9 +7605,9 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        explica o que fazer. -->
   <div class="cx-login">
 <<<<<<< HEAD
-    <h1>AdvPrev <span class="versao">· versão 14.94</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.97</span></h1>
 =======
-    <h1>AdvPrev <span class="versao">· versão 14.96</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.97</span></h1>
 >>>>>>> origin/main
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
@@ -12766,7 +12766,7 @@ function dbNumeros(k){
 }
 // F1008 · a anotação do próprio colaborador se edita e se apaga no cartão; a dos outros, não (pedido do Paulo, 03.12.2026)
 function dbMinhaAcoes(x){
-  if(!(x.autor_id===eu.id && (x.origem==="app"||x.origem==="zap_resumo"))) return "";
+  if(!eu || x.autor_id!==eu.id) return "";   // o cartão já exclui robô e portal: toda anotação do próprio autor se edita
   return `<div class="db-acoes db-sem-bt"><button type="button" class="db-meu" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
     + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
 }
