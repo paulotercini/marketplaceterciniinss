@@ -7576,7 +7576,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.90</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.91</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12731,6 +12731,12 @@ function dbNumeros(k){
     return `<span class="db-num">${r} <button type="button" class="db-n" data-cop="${esc(f)}" data-cop-msg="${r} copiado" title="Copiar">${esc(f)}</button></span>`; }));
   return h.length ? `<div class="db-lista">${h.join("")}</div>` : "";
 }
+// F1008 · a anotação do próprio colaborador se edita e se apaga no cartão; a dos outros, não (pedido do Paulo, 03.12.2026)
+function dbMinhaAcoes(x){
+  if(!(x.autor_id===eu.id && (x.origem==="app"||x.origem==="zap_resumo"))) return "";
+  return `<div class="db-acoes db-sem-bt"><button type="button" class="db-ant" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
+    + `<button type="button" class="db-ant" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
+}
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
@@ -12745,7 +12751,7 @@ function dbDespacho(k, ands){
     return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
         <p class="db-txt${longo ? " db-longo" : ""}">${dbDataHora(x.criado_em)}${esc(t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>`;
+        ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>`;
   };
   let lista = "", dia = "";
   for(const x of ants){ const d = dataSP(x.criado_em); if(d!==dia){ lista += `<div class="db-dia">${fmtBarra(d)}</div>`; dia = d; } lista += umaNota(x); }
@@ -60640,6 +60646,29 @@ async function apagarNotaAtendimento(cliId, idx){
       body:JSON.stringify({campos:c.campos})}).catch(()=>{});
     repintarFicha(); });
 }
+// F1008 · quem escreveu também edita a anotação do atendimento (pedido do Paulo, 03.12.2026)
+function editarNotaAtendimento(cliId, idx){
+  const c=D.cliPorId.get(cliId), n=c && ((c.campos||{}).atendimento||[])[idx]; if(!n) return;
+  if(n.autor_id ? n.autor_id!==eu.id : n.quem!==(eu.nome||"").split(" ")[0]) return aviso("Só quem escreveu edita");
+  caixa(`<h3 style="margin:0 0 8px">Editar anotação</h3>
+    <textarea id="ed-nat" rows="6" aria-label="texto da anotação" style="width:100%;box-sizing:border-box">${esc(n.texto||"")}</textarea>
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px">
+      <button class="btn-mini" onclick="fecharCaixa()">Cancelar</button>
+      <button class="btn-mini pri" onclick="gravarNotaAtendimento('${cliId}',${idx})">Salvar</button></div>`);
+  setTimeout(()=>{ const t=document.getElementById("ed-nat"); if(t) t.focus(); }, 0);
+}
+async function gravarNotaAtendimento(cliId, idx){
+  const c=D.cliPorId.get(cliId); if(!c) return;
+  const notas=[...((c.campos||{}).atendimento||[])], n=notas[idx]; if(!n) return;
+  const texto=((document.getElementById("ed-nat")||{}).value||"").trim();
+  if(!texto) return aviso("Escreva o texto ou use Apagar");
+  if(texto===n.texto){ fecharCaixa(); return; }
+  notas[idx]={...n, texto, editado_em:new Date().toISOString()};
+  const campos={...(c.campos||{}), atendimento:notas};
+  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
+  catch(e){ return aviso("Não editou: tente de novo"); }
+  c.campos=campos; fecharCaixa(); aviso("Anotação editada", false); repintarFicha();
+}
 // checklist dentro da anotação: itens marcáveis, com autor no risco
 async function notaChecklistItem(cliId, idx){
   const el=document.getElementById("nck-"+idx);
@@ -61637,7 +61666,8 @@ function caixaAtendimento(c, ks){
               onkeydown="if(event.key==='Enter'){event.preventDefault();notaChecklistItem('${c.id}',${idx});}"></span>
             ${(n.autor_id ? n.autor_id===eu.id : n.quem===(eu.nome||"").split(" ")[0])?`<button class="cad-lap" style="float:right"
               title="anotação sua, escrita por engano? apaga (a regra da volta)"
-              onclick="apagarNotaAtendimento('${c.id}',${idx})">${CAD_IC.fechar}</button>`:""}
+              onclick="apagarNotaAtendimento('${c.id}',${idx})">${CAD_IC.fechar}</button><button class="btn-mini" style="float:right"
+              title="editar esta anotação sua" onclick="editarNotaAtendimento('${c.id}',${idx})">Editar</button>`:""}
           </span></li>`;}).join("")}
       </ul>`:""}
     </div>

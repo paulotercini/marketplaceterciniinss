@@ -1083,6 +1083,12 @@ function dbNumeros(k){
     return `<span class="db-num">${r} <button type="button" class="db-n" data-cop="${esc(f)}" data-cop-msg="${r} copiado" title="Copiar">${esc(f)}</button></span>`; }));
   return h.length ? `<div class="db-lista">${h.join("")}</div>` : "";
 }
+// F1008 · a anotação do próprio colaborador se edita e se apaga no cartão; a dos outros, não (pedido do Paulo, 03.12.2026)
+function dbMinhaAcoes(x){
+  if(!(x.autor_id===eu.id && (x.origem==="app"||x.origem==="zap_resumo"))) return "";
+  return `<div class="db-acoes db-sem-bt"><button type="button" class="db-ant" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
+    + `<button type="button" class="db-ant" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
+}
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
@@ -1097,7 +1103,7 @@ function dbDespacho(k, ands){
     return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
         <p class="db-txt${longo ? " db-longo" : ""}">${dbDataHora(x.criado_em)}${esc(t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>`;
+        ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>`;
   };
   let lista = "", dia = "";
   for(const x of ants){ const d = dataSP(x.criado_em); if(d!==dia){ lista += `<div class="db-dia">${fmtBarra(d)}</div>`; dia = d; } lista += umaNota(x); }

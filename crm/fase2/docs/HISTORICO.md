@@ -1482,3 +1482,6 @@ Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.c
 - F999 (03.12.2026, v14.87, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
 ## F1003 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.90)
 Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letras ou 12 linhas recolhem com "Ver mais"); "Ver anotações anteriores" abre no próprio cartão a partir da 4ª, de 10 em 10 ("Ver mais 10", "Recolher"), separadas por dia e no mesmo formato; a linha do tempo antiga deixa de abrir por esse link. Saem Anotar, Responder e Prorrogar do cartão (o Escrever no alto da coluna faz isso). Proposta: https://claude.ai/artifact/74BSnD3nUpaQDBMBsCNZZe
+
+## F1008 · editar e apagar a própria anotação no cartão e no atendimento (03.12.2026, v14.91)
+Andamentos do Escritório (cartão F999/F1003): Editar e Apagar abaixo da anotação do próprio autor (origem app/zap_resumo), pelas funções editarAndamento e apagarAndamento. Anotações do primeiro atendimento: botão Editar ao lado do apagar, só para o autor (editarNotaAtendimento).
