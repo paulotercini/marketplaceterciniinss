@@ -15,6 +15,9 @@ cada PDF também é anexado ao cliente (origem `dossie`).
 1. `chrome://extensions` (ou no Comet) → **Modo do desenvolvedor** → **Carregar sem compactação** →
    esta pasta (`dossie`).
 2. Programa que grava no Drive (precisa de Python 3 e do Google Drive para computador):
+   **Sem clone (colaboradores):** abra no navegador o endereço do CRM terminado em `/instalar-dossie.bat` e execute o arquivo.
+   Ele copia a extensão e o programa para `%LOCALAPPDATA%\CRMTercini\dossie` (carregue a extensão dessa pasta) e registra o programa;
+   rodar de novo atualiza os dois. Com clone:
    ```
    powershell -ExecutionPolicy Bypass -File host\instalar.ps1
    ```
