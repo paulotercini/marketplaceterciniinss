@@ -180,17 +180,25 @@ function dashboardDoCaso(k, ands){
 // fecha o texto do movimento; no CRPS, um cartão por NUP; no INSS, um por protocolo. Desfazer junta ao principal.
 // F975 · inclui as siglas do PJe (CumSenFaz, CumSen, AI) e os incidentes de pagamento (RPV, precatório)
 const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat/i;
+// o número que FECHA o texto (o do processo da classe); numDoAndPje pega o primeiro, que pode ser o do incidente citado no corpo
+function numFimDoAndPje(a){ return soDig((String((a&&a.texto)||"").match(/(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\s*$/)||[])[1]||"") || soDig(numDoAndPje(a)||""); }
 function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
 function gruposDoCaso(k, ands, fase){
   const desf = new Set(((k.ronda||{}).subs_desfeitos)||[]);
   if(fase==="judicial"){
-    const ch0 = a=>{ const c = classeDoAndPje(a), x = `${soDig(numDoAndPje(a)||"")}|${c}`; return RX_SUBPROC.test(c) && !RX_NAO_SUB.test(c) && !desf.has(x) ? x : ""; };
+    const ch0 = a=>{ const c = classeDoAndPje(a), x = `${numFimDoAndPje(a)}|${c}`; return RX_SUBPROC.test(c) && !RX_NAO_SUB.test(c) && !desf.has(x) ? x : ""; };
     const subs = [...new Set(andamentosPje(ands).map(ch0).filter(Boolean))];
     // F994 · o 1º grau do principal anuncia o cumprimento ("Execução/Cumprimento de Sentença Iniciada") com a classe do
     // principal; esse movimento é do cumprimento, e não pode puxar o cartão principal do 2º grau para o 1º (caso relatado pelo Paulo, 02.12.2026)
     const ch = a=>{ const x = ch0(a); if(x) return x; if(!/cumprimento|execu[cç][aã]o/i.test(String(a.texto||"").split(" — ")[0])) return "";
-      const n = soDig(numDoAndPje(a)||""); return subs.find(s=>s.startsWith(`${n}|`) && /cumprimento|execu/i.test(s)) || ""; };
-    return subs.length ? [{chave:"", f:a=>!ch(a)}, ...subs.map(s=>({chave:s, rot:s.split("|")[1], auto:true, f:a=>ch(a)===s}))] : [null];
+      const n = numFimDoAndPje(a); return subs.find(s=>s.startsWith(`${n}|`) && /cumprimento|execu/i.test(s)) || ""; };
+    // F995 · o e-SAJ dá ao incidente o número do principal, mas cita o próprio ("0001299-67.2026... - Cumprimento Provisório")
+    // num movimento do principal; esse número vai ao título e aos botões Ler, Baixar e Detalhes do cartão
+    const txts = andamentosPje(ands).map(a=>String(a.texto||""));
+    const numProprio = c=>{ const rx = new RegExp(`(\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4})\\s*-\\s*${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+      for(const t of txts){ const m = t.match(rx); if(m) return m[1]; } return ""; };
+    return subs.length ? [{chave:"", f:a=>!ch(a)}, ...subs.map(s=>{ const c = s.split("|")[1], n = numProprio(c) || "";
+      return {chave:s, rot: n ? `${c} ${n}` : c, num: n, auto:true, f:a=>ch(a)===s}; })] : [null];
   }
   if(fase==="conselho"){
     const nups = [...new Map(crpsBlocos(k).filter(b=>soDig(b.nup||"")).map(b=>[soDig(b.nup), b.nup])).values()];
@@ -203,11 +211,24 @@ function gruposDoCaso(k, ands, fase){
   }
   return [null];
 }
-function dbAndGrupos(k, ands, fase, par){ return gruposDoCaso(k, ands, fase).map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
+// F995 · o número próprio do incidente entra em casos.processos (com o pai) para que a extensão colete as cópias dele;
+// até lá o cartão não oferece Ler nem Baixar, que mostrariam as cópias do principal. Desfazer retira o registro.
+const _subRegistrado = new Set();
+function registrarSubs(k, gs){
+  const tem = new Set((Array.isArray(k.processos) ? k.processos : []).map(p=>soDig((p&&p.numero)||p)).concat(soDig(k.processo||"")));
+  const novos = gs.filter(g=>g && g.auto && g.num && !tem.has(soDig(g.num)) && !_subRegistrado.has(`${k.id}|${soDig(g.num)}`));
+  if(!novos.length || typeof patchCaso!=="function") return;
+  novos.forEach(g=>_subRegistrado.add(`${k.id}|${soDig(g.num)}`));
+  const processos = [...(Array.isArray(k.processos) ? k.processos : []), ...novos.map(g=>({numero:g.num, classe:g.chave.split("|")[1], pai:k.processo||"", auto:true}))];
+  patchCaso(k.id, {processos}).then(()=>{ k.processos = processos; }).catch(()=>novos.forEach(g=>_subRegistrado.delete(`${k.id}|${soDig(g.num)}`)));
+}
+function dbAndGrupos(k, ands, fase, par){ const gs = gruposDoCaso(k, ands, fase); if(fase==="judicial") registrarSubs(k, gs);
+  return gs.map(g=>dbAndamento(k, ands, fase, par, g)).join(""); }
 async function dbSubDesfazer(id, chave){
   const k = (D.casos||[]).find(x=>x.id===id); if(!k) return;
   const ronda = {...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), chave])]};
-  await patchCaso(id, {ronda}); k.ronda = ronda; repintarFicha();
+  const cls = chave.split("|")[1], processos = (Array.isArray(k.processos) ? k.processos : []).filter(p=>!(p && p.auto && p.pai && p.classe===cls));
+  await patchCaso(id, {ronda, processos}); k.ronda = ronda; k.processos = processos; repintarFicha();
 }
 // F987 · no cumprimento do acórdão o INSS volta a agir (novo protocolo, NB, implantação): o caso no Conselho com
 // decisão do CRPS e movimento do Meu INSS depois dela mostra também o cartão do INSS (pedido do Paulo, 02.12.2026)

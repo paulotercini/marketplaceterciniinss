@@ -1188,8 +1188,9 @@ function dbAndamento(k, ands, fase, par, grp){
       ant:()=>dbListaDias(evs.slice(3).map(lin), 0, true).html, bts:f=>dbBotoes(k, "crps", soDig(x.nup||""), "", f)};
   } else if(fase==="judicial"){
     let pj = andamentosPje(ands).sort((a,b)=>dataDoDb(a)<dataDoDb(b)?1:-1); if(grp) pj = pj.filter(grp.f); const a = pj[0]; if(!a) return "";
-    const num = numDoAndPje(a), dig = num ? soDig(num) : "";
-    if(dig) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
+    // F995 · no cartão de subprocesso o grupo já separa os movimentos; o número é o próprio do incidente, quando citado
+    const sub = !!(grp && grp.auto), num = sub && grp.num ? grp.num : sub ? numFimDoAndPje(a) : numDoAndPje(a), dig = num ? soDig(num) : "";
+    if(dig && !sub) pj = pj.filter(x=>soDig(numDoAndPje(x)||"")===dig);
     const sis = sisCurtoDoMov(a), href = linkPjeDoAndamento(a, k) || linkPjeDoCaso(k);
     // F523 · proposta A (escolha do Paulo de 11.11.2026): a situação, a fila do TRF3 e só os dois movimentos relevantes.
     // F529 · tudo do grau do último movimento: o processo na Turma Recursal não mostra o órgão nem os movimentos do 1º grau
@@ -1201,7 +1202,7 @@ function dbAndamento(k, ands, fase, par, grp){
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
       href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
       // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
-      bts:f=>dbBotoes(k, "cnj", dig, sis, (href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
+      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
