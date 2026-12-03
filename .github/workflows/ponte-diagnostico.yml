@@ -20,5 +20,13 @@ jobs:
           ls -la ~/ponte/sessao | head -3; ls ~/ponte/sessao | wc -l
           pgrep -af "node.*ponte" | cut -c1-80
           pm2 logs ponte-zap --lines 400 --nostream --no-color 2>&1 \
-            | grep -iE "caiu|reinici|erro|error|conectado|subindo|falhou|exit|conflict|replaced|Bad MAC" | tail -40 | cut -c1-200
+            | grep -iE "caiu|reinici|erro|error|conectado|subindo|falhou|exit|conflict|replaced|Bad MAC" | grep -v "Bad MAC Error: Bad MAC" | tail -40 | cut -c1-200
+          # resumo por hora dos últimos 3 dias: quedas por código, reinícios, Bad MAC e vigia
+          for f in ~/.pm2/logs/ponte-zap-out.log ~/.pm2/logs/ponte-zap-error.log; do
+            echo "== $f ($(du -h "$f" | cut -f1))"
+            grep -aE "^$(date -d '-2 day' +%Y-%m-%d)|^$(date -d '-1 day' +%Y-%m-%d)|^$(date +%Y-%m-%d)" "$f" \
+              | grep -aoE "^[0-9-]{10}T[0-9]{2}|caiu [0-9]*|vigia|Bad MAC|subindo|guardada no servidor|desconectado|Timed Out|Connection Closed|ECONN[A-Z]*|ENOTFOUND" \
+              | awk '/^[0-9]/{h=$0;next}{c[h" "$0]++}END{for(k in c)print k, c[k]}' | sort | tail -150
+          done
+          wc -l ~/ponte/pendentes.jsonl 2>/dev/null
           REMOTO
