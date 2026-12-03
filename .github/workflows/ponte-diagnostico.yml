@@ -1,7 +1,12 @@
 # Mostra por que a ponte do WhatsApp cai, sem entrar no servidor: lista do pm2 e as
 # linhas de queda/erro do log. Números são mascarados (repositório público).
 name: Diagnóstico da ponte do WhatsApp
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      janela:
+        description: "prefixo de data/hora do log a listar, ex. 2026-12-02T1"
+        required: false
 jobs:
   diagnostico:
     runs-on: ubuntu-latest
@@ -14,7 +19,7 @@ jobs:
         run: |
           mkdir -p ~/.ssh && printf '%s\n' "$PONTE_SSH_KEY" > ~/.ssh/ponte && chmod 600 ~/.ssh/ponte
           ssh-keyscan -T 20 "${HOST#*@}" >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/ponte -o BatchMode=yes "$HOST" bash -s <<'REMOTO' | sed -E 's/[0-9]{8,}/<num>/g'
+          ssh -i ~/.ssh/ponte -o BatchMode=yes "$HOST" JANELA="${{ inputs.janela }}" bash -s <<'REMOTO' | sed -E 's/[0-9]{8,}/<num>/g'
           uptime; free -m | head -2; df -h ~ | tail -1
           pm2 list --no-color | grep ponte
           ls -la ~/ponte/sessao | head -3; ls ~/ponte/sessao | wc -l
@@ -28,5 +33,7 @@ jobs:
               | grep -aoE "^[0-9-]{10}T[0-9]{2}|caiu [0-9]*|vigia|Bad MAC|subindo|guardada no servidor|desconectado|Timed Out|Connection Closed|ECONN[A-Z]*|ENOTFOUND" \
               | awk '/^[0-9]/{h=$0;next}{c[h" "$0]++}END{for(k in c)print k, c[k]}' | sort | tail -150
           done
+          echo "== janela"; grep -aE "^${JANELA:-xxxx}" ~/.pm2/logs/ponte-zap-out.log | grep -av "Bad MAC" | cut -c1-160 | sed -E 's/(←|→) *[0-9]+/\1 <n>/' | head -150
+          echo "== erros na janela"; grep -aE "^${JANELA:-xxxx}" ~/.pm2/logs/ponte-zap-error.log | cut -c1-160 | sort | uniq -c | sort -rn | head -20
           wc -l ~/ponte/pendentes.jsonl 2>/dev/null
           REMOTO
