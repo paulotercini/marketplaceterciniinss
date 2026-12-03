@@ -1483,7 +1483,10 @@ Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.c
 ## F1003 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.90)
 Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letras ou 12 linhas recolhem com "Ver mais"); "Ver anotações anteriores" abre no próprio cartão a partir da 4ª, de 10 em 10 ("Ver mais 10", "Recolher"), separadas por dia e no mesmo formato; a linha do tempo antiga deixa de abrir por esse link. Saem Anotar, Responder e Prorrogar do cartão (o Escrever no alto da coluna faz isso). Proposta: https://claude.ai/artifact/74BSnD3nUpaQDBMBsCNZZe
 
-- F1007 (03.12.2026, v14.93, relato do Paulo: cartão Prazos e tarefas não aparecia): o cartão mostrava apenas tarefas criadas no CRM e o prazo fatal carimbado; desde o F990 nenhuma tarefa nova foi criada, e o cartão sumia em quase todos os casos. Agora o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha "To Do", sem Concluir, quando nenhuma tarefa do CRM tem a mesma data.
+- F1009 (03.12.2026, v14.94, relato do Paulo: cartão Prazos e tarefas não aparecia): o cartão mostrava apenas tarefas criadas no CRM e o prazo fatal carimbado; desde o F990 nenhuma tarefa nova foi criada, e o cartão sumia em quase todos os casos. Agora o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha "To Do", sem Concluir, quando nenhuma tarefa do CRM tem a mesma data.
+
+## F1008 · editar e apagar a própria anotação no cartão e no atendimento (03.12.2026, v14.93)
+Andamentos do Escritório (cartão F999/F1003): Editar e Apagar abaixo da anotação do próprio autor (origem app/zap_resumo), pelas funções editarAndamento e apagarAndamento. Anotações do primeiro atendimento: botão Editar ao lado do apagar, só para o autor (editarNotaAtendimento).
 
 ## F1005 · Lei de Jakob, itens 13 a 19 (03.12.2026, v14.91)
 - WhatsApp: a janela do envio programado chama-se "Programar o envio", com o botão Programar ("Agendar" fica para o atendimento).
@@ -1493,7 +1496,7 @@ Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letr
 - Esqueleto (.sk-caixa) no lugar de "Carregando…" em Avisos de perícia, WhatsApp e painel lateral.
 - Botão do som (🔔) com aria-label. Itens 15 (atalho N) e do QR já estavam resolvidos (F1004 e sr-only existente).
 
-- F1008 (03.12.2026, v14.93, relato do Paulo): a gravação interrompida de um cliente não se emenda mais com o atendimento de outro. Na ficha ou no caso de outro cliente, o botão Gravar mostra "Transcrever" e transcreve antes a gravação pendente, na ficha de quem foi gravado (em 02.12, quatro atendimentos viraram uma transcrição de 160 min na ficha do primeiro cliente).
+- F1010 (03.12.2026, v14.94, relato do Paulo): a gravação interrompida de um cliente não se emenda mais com o atendimento de outro. Na ficha ou no caso de outro cliente, o botão Gravar mostra "Transcrever" e transcreve antes a gravação pendente, na ficha de quem foi gravado (em 02.12, quatro atendimentos viraram uma transcrição de 160 min na ficha do primeiro cliente).
 
 ## F1006 · Pré-caso aberto como caso (03.12.2026, v14.92)
 - Ordem expressa do Paulo de 03.12.2026. O pré-caso abre na tela do caso: à esquerda, Escrever, Prazos e tarefas e Andamentos do Escritório; à direita (`dashboardPe` → `cartoesPreCaso`), os cartões **Formação do Caso** (o `quadroEmFormacao`, com "Abrir atendimento" no lugar de "Continuar atendimento"), **Análise de Direito** (`cartaoAnalisePc`: benefício, análise do pré-caso por `analiseDoPc`, melhor cenário e pendências do `problemasDoPA`) e **Documentos de Representação** (`cartaoDocsRepPc`, `DOCS_REPRESENTACAO`). Com os cartões, o quadro não se repete no alto.

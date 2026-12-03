@@ -178,7 +178,7 @@ function botaoGravarCaso(k){
   return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(gravPendenteDeOutro('${k.cliente_id}'))return;if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_MIC}</button>`;
 }
 // F543 · no topo da ficha a gravação pergunta antes em qual caso salvar (pedido do Paulo, 11.11.2026)
-// F1008 · a gravação pendente (interrompida ou com falha) de um cliente não se emenda com o atendimento de outro:
+// F1010 · a gravação pendente (interrompida ou com falha) de um cliente não se emenda com o atendimento de outro:
 // na ficha de outro cliente o botão transcreve antes a pendente, na ficha de quem foi gravado (02.12: quatro atendimentos viraram um)
 function gravDeOutro(cliId){ const g = atendGravado; return !!(g && !atendRec && g.cli && cliId && g.cli !== cliId); }
 function gravPendenteDeOutro(cliId){

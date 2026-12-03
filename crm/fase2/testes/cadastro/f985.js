@@ -130,7 +130,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it");
-  conf("F1007 · o Concluir em do To Do aparece como linha To Do, sem Concluir", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-selo").innerText())
+  conf("F1009 · o Concluir em do To Do aparece como linha To Do, sem Concluir", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-selo").innerText())
     && (await lt.innerText()).includes(br(4).slice(0, 5)) && !/Concluir\b/.test(await lt.locator("button").allInnerTexts().then(x => x.join(" "))));
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));
