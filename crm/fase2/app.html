@@ -7570,7 +7570,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.89</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.90</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -10287,7 +10287,7 @@ function montarSidebar(){
     ["docmodelos","📄 Modelos", D.docModelos.length],
     ["quadro","📌 Quadro", null],
     ["tabela","▦ Tabela", null],
-    ["periciasaviso","🩺 Perícias", periciasDoAviso().length||null],   // F549
+    ["periciasaviso","🩺 Avisos de perícia", periciasDoAviso().length||null],   // F549
     ["sugestoesdia","💡 Sugestões do dia", null],   // F574
     // F132 · os Quadros 1, 2 e 3 saíram do menu: o "Agrupar por" do 📌 Quadro faz o mesmo numa tela só (F255)
     ["vendas","💼 Vendas", D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length],
@@ -10296,7 +10296,7 @@ function montarSidebar(){
     ["parcerias","🤝 Parcerias", ativos().filter(k=>k.parceria).length||null],
     ["marketing","📣 Marketing", null],
     // F236 · o número de 💰 Recebimentos é o dinheiro vencido (antes contava os casos da fase Pagamentos)
-    ["recebimentos","💰 Recebimentos", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
+    ["recebimentos","💰 Honorários", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
     ["dashboard","📊 Dashboard", null],
     ["patinss","📥 Importar do INSS", null],
     ...(souAdmin() ? [["portais","🔑 Portais", null], ["config","⚙️ Configurações", null]] : []),
@@ -18585,7 +18585,7 @@ async function perLigar(evId, ligar, prof, quando){
 }
 async function perRecarregar(){ _perAvisos = null; await renderPericiasAviso(); }
 async function renderPericiasAviso(){
-  tituloLista("🩺 Perícias");
+  tituloLista("🩺 Avisos de perícia");
   if(!document.getElementById("per5-css")){ const st = document.createElement("style"); st.id = "per5-css"; st.textContent = PER_CSS; document.head.appendChild(st); }
   const meio = document.getElementById("conteudo-meio");
   if(!_perAvisos){
@@ -19818,13 +19818,13 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
              <button onclick="this.closest('details').open=false;iaSugestaoZap('aprofundar')" title="Sugestão com consulta completa">Aprofundar<span class="sr-only"> a sugestão</span></button>`}
              <button onclick="this.closest('details').open=false;indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige no tom dela e envia, sem a sua assinatura">Indicar à IA</button>
              <button onclick="this.closest('details').open=false;agendarAtendZap()" title="Agendar atendimento presencial: abre as vagas livres da agenda">Atendimento<span class="sr-only"> presencial</span></button>
-             <button onclick="this.closest('details').open=false;frasesZap()" title="Mensagens prontas"><span aria-hidden="true">Modelos</span><span class="sr-only">Mensagens prontas</span></button>
+             <button onclick="this.closest('details').open=false;frasesZap()" title="Respostas rápidas (ou digite / no campo)"><span aria-hidden="true">Respostas</span><span class="sr-only">Respostas rápidas</span></button>
              <button onclick="this.closest('details').open=false;agendarZap()" title="Agendar o envio">Programar<span class="sr-only"> o envio</span></button>`}
            </div></details>
          <div class="ze-caixa">
            <textarea id="zap-txt" rows="1" placeholder="${zapNota?"Nota para a equipe":"Mensagem"}" title="${zapNota
              ? "Anotação para a equipe, o cliente não vê. Avisa quem atende e o advogado do cliente; @nome avisa outra pessoa."
-             : "Digite / para as mensagens prontas"}"></textarea>
+             : "Digite / para as respostas rápidas"}"></textarea>
            <div class="ze-ferr">
              <input type="file" id="zap-arq" hidden onchange="mandarArquivoZap()">
              <details class="ze-emo"${emoAberto?" open":""}><summary class="zap-icone" title="emojis" aria-label="Emojis">${zic("emoji")}</summary>
@@ -19833,7 +19833,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
              <button class="zap-icone ze-so-pc" id="zap-corrigir" onclick="corrigirZap()" title="corrigir com a IA o que está escrito, sem enviar" aria-label="Corrigir o texto com a IA">${zic("corrigir")}</button>
              ${zapNota?"":`<button class="zap-icone" onclick="document.getElementById('zap-arq').click()"
                title="mandar foto, PDF ou áudio" aria-label="Anexar arquivo">${zic("clipe")}</button>
-             <button class="zap-icone ze-so-pc" onclick="frasesZap()" title="mensagens prontas (ou digite / no campo)" aria-label="Mensagens prontas">${zic("frases")}</button>
+             <button class="zap-icone ze-so-pc" onclick="frasesZap()" title="Respostas rápidas (ou digite / no campo)" aria-label="Respostas rápidas">${zic("frases")}</button>
              <button class="zap-icone ze-so-pc" onclick="agendarZap()" title="agendar o envio para outro dia e hora" aria-label="Agendar envio">${zic("agenda")}</button>
              ${c.sugestao_ia&&c.sugestao_ia.texto?"":`<button class="zap-icone ze-so-pc" id="zap-sugerir" onclick="iaSugestaoZap('outra')" title="pedir uma sugestão de resposta à IA, sem enviar" aria-label="Pedir sugestão de resposta">${zic("ideia")}</button>
              <button class="zap-icone ze-so-pc" id="zap-aprofundar" onclick="iaSugestaoZap('aprofundar')" title="sugestão com consulta completa (anotações, andamentos, prazos, perícias, agenda e mensagens), sem enviar" aria-label="Pedir sugestão aprofundada">${zic("lupa2")}</button>`}`}
@@ -20995,7 +20995,7 @@ function frasesZap(){
   const grupos = new Map();
   ms.forEach(m=>{ const g=m.contexto||"geral";
                   if(!grupos.has(g)) grupos.set(g,[]); grupos.get(g).push(m); });
-  caixa(`<h3>📨 Mensagens para o cliente</h3>
+  caixa(`<h3>📨 Respostas rápidas</h3>
     <p class="meio-sub">Já saem com o nome (e o benefício, quando é um só) preenchidos.
        Entram no campo para você conferir antes de mandar.</p>
     ${[...grupos].map(([g,list])=>`<h4 class="zap-gr">${CTX_ROTULO[g]||g}</h4>
@@ -28528,7 +28528,7 @@ function inadimplenciaHtml(pags, hj){
 // Vencidos primeiro, do mais antigo; depois a vencer; sem data e "conferir valor" por último, fora dos totais. Quem
 // cobra são os atribuídos do caso da parcela. Sem filtro por pessoa: o dinheiro é do escritório.
 function renderRecebimentos(){
-  tituloLista("💰 Recebimentos");
+  tituloLista("💰 Honorários");
   document.getElementById("sub-lista").textContent = "Cada parcela em aberto, do vencido mais antigo ao próximo; o clique abre a aba Honorários da ficha.";
   const hj = hoje(), cliDe = p => D.cliPorId.get(p.cliente_id || (D.casoPorId.get(p.caso_id)||{}).cliente_id);
   const ab = (D.pagamentos||[]).filter(p=>p.status==="aberto" && cliDe(p)), ok = ab.filter(p=>!valorSuspeito(p));
@@ -30774,7 +30774,7 @@ async function levarCardAoCriarCaso(cliId, pcId, lid){
   if(pc && lid && pc.lembrete_id!==lid && !await mudarPreCasoCampos(cliId, pcId, p=>{ p.lembrete_id = lid; })) return;
   // teste 11.88, TRI-08: o card passa pelo mesmo Criar caso do atendimento (início, número, procuração e contrato),
   // e não mais direto ao gerarCasoDoPre, que fazia o caso nascer sem protocolo e sem as perguntas
-  if(!podeAtender()) return aviso("Gerar o caso é do advogado");
+  if(!podeAtender()) return aviso("Criar o caso é do advogado");
   _pcSel.set(cliId, pcId); _atendAberto.add(cliId); abaAtiva = 0;
   if(clienteAberto!==cliId) await abrirFicha(cliId);
   irDesfecho();
@@ -30793,7 +30793,7 @@ function cabCard(l, c){
     <span class="card-acoes">
       ${kCaso ? `<button class="btn-mini forte" onclick="irAoCaso('${kCaso.id}')" title="o pré-caso deste card virou caso: abre o caso">Abrir<span class="sr-only"> o caso</span></button>` : ""}
       ${vivo && !al ? `<button class="btn-mini${["pronto","documentacao"].includes(et) ? " forte" : ""}" onclick="abrirAtendimentoDoCard('${c.id}','${l.id}')" title="abre o atendimento ligado a este card, na Identificação em tela cheia">${pcLig ? "Continuar o atendimento" : "Abrir atendimento"}</button>` : ""}
-      ${vivo && d.origem!=="precaso" ? `<button class="btn-mini" onclick="gerarCasoDoCard('${c.id}','${l.id}')" title="escolhe a espécie no catálogo, cria o caso e desliga este card">Gerar<span class="sr-only"> o caso</span></button>` : ""}
+      ${vivo && d.origem!=="precaso" ? `<button class="btn-mini" onclick="gerarCasoDoCard('${c.id}','${l.id}')" title="escolhe a espécie no catálogo, cria o caso e desliga este card">Criar<span class="sr-only"> o caso</span></button>` : ""}
       ${vivo ? `<select class="card-arquivar" aria-label="Arquivar o card" onchange="if(this.value){arquivarCard('${l.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select>` : ""}
     </span>
     ${cl.length ? `<ul class="card-check">${cl.map(i=>`<li class="${i.feito?"feito":""}">${i.feito?"☑":"☐"} ${esc(i.texto)}</li>`).join("")}</ul>` : ""}
@@ -30848,7 +30848,7 @@ function painelLembretes(c, naJanela){
           onclick="voltarLembreteParaMesa('${c.id}','${esc((l.detalhes||{}).precaso_id||"")}')"><span aria-hidden="true">↺ Voltar</span><span class="sr-only">↺ voltar ao atendimento</span></button>
         <button class="btn-mini"
           title="o cliente resolveu assinar? Gera o caso direto daqui: o pré-caso vira caso, este lembrete se desativa e a ficha abre nos documentos para imprimir"
-          onclick="gerarCasoDoLembrete('${c.id}','${esc((l.detalhes||{}).precaso_id||"")}')">Gerar<span class="sr-only"> o caso</span></button>`:""}
+          onclick="gerarCasoDoLembrete('${c.id}','${esc((l.detalhes||{}).precaso_id||"")}')">Criar<span class="sr-only"> o caso</span></button>`:""}
         <span class="chip ${venc?"urg":"neutro"}">${l.proximo_em?(venc?"⏰ venceu em ":"próximo: ")+fmt(l.proximo_em):"sem data"}</span>
         ${resp?`<span class="avatar mini" style="background:${resp.cor}" title="responsável: ${esc(resp.nome)}">${esc(resp.inicial)}</span>`:""}
       </div>
@@ -58838,18 +58838,18 @@ async function desfechoCaso(cliId, forcar, ciente, espOk){
   // F235 · nenhum benefício escolhido cabe (o seguro-defeso de quem trabalhou entre os defesos): pergunta antes de gerar o caso
   const nada = desfechoPorBenef(c).filter(l=>l.acao==="nada");
   if(!ciente && nada.length && nada.length===opcoesSel(c).length)
-    return caixa(`<div class="adr-modal" role="dialog" aria-labelledby="desf-nada"><h3 id="desf-nada">Gerar o caso sem direito?</h3>
+    return caixa(`<div class="adr-modal" role="dialog" aria-labelledby="desf-nada"><h3 id="desf-nada">Criar o caso sem direito?</h3>
       <p class="meio-sub desf-alerta" style="margin:0">${esc(nada.map(l=>`${l.o.rot}: ${l.txt}`).join(" "))}</p>
       <div class="adr-modal-bts"><button type="button" class="adr-bt adr-primario" onclick="fecharCaixa()">Voltar</button>
-      <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',${!!forcar},true)" title="Gerar o caso assim mesmo">Gerar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
+      <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',${!!forcar},true)" title="Criar o caso assim mesmo">Criar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
   // o caso nasce com a procuração e o contrato: sem eles, pergunta antes
   const g = docsGeradosDo(cliId);
   if(!forcar && !(g.proc && g.contr)){
     const falta = [!g.proc && "a procuração", !g.contr && "o contrato"].filter(Boolean).join(" e ");
-    return caixa(`<div class="adr-modal" role="dialog" aria-labelledby="desf-sem"><h3 id="desf-sem">Gerar o caso sem ${falta}?</h3>
+    return caixa(`<div class="adr-modal" role="dialog" aria-labelledby="desf-sem"><h3 id="desf-sem">Criar o caso sem ${falta}?</h3>
       <p class="meio-sub" style="margin:0">Falta gerar ${falta} em Documentos, no primeiro quadro. O caso nasce com eles assinados.</p>
       <div class="adr-modal-bts"><button type="button" class="adr-bt adr-primario" onclick="fecharCaixa();irSubCad('documentos');setTimeout(()=>{const q=document.getElementById('dq-assinar');if(q)q.scrollIntoView({block:'start'})},60)">Gerar os documentos</button>
-      <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',true,true)" title="Gerar o caso assim mesmo">Gerar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
+      <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',true,true)" title="Criar o caso assim mesmo">Criar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
   }
   const a = analisesDaVez(D.cliPorId.get(cliId)||{id:cliId})[0], sv = a && (a.detalhes||{}).servico;
   if(!pc.especie && sv) await mudarPreCasoCampos(cliId, pc.id, p=>{ p.especie = sv.nome; p.cod = sv.cod; p.sub = sv.sub && sv.sub!==sv.cod ? sv.sub : null; });
@@ -59683,7 +59683,7 @@ function pcDaFicha(c){
   return {lista:vivos, arq, vivos:vivos.filter(p=>!p.so_lembrete).length, n:vivos.length+arq.length};
 }
 const PC_MOVER_LIGADO = false;
-const PC_ESTADOS = [["ativo","Ativo"],["futuro","Futuro"],["arquivo","Arquivo"],["caso","Gerar caso"]];
+const PC_ESTADOS = [["ativo","Ativo"],["futuro","Futuro"],["arquivo","Arquivo"],["caso","Criar caso"]];
 function estadoPc(p, fora){ return fora ? "arquivo" : p.so_lembrete ? "futuro" : "ativo"; }
 // F668 · onda 1 do caso em formação (aprovada pelo Paulo em 21.11.2026): a aba Pré-caso saiu do menu; o pré-caso
 // é o próprio caso, com o selo "Em formação" no Casos ▾ e este quadro no alto da tela do caso
@@ -59697,7 +59697,7 @@ function gerarPcHtml(k){
   const as = (k.precaso||{}).assinados||{}, ok = as.proc && as.contr;
   const caixa = (q, r) => `<label class="pcq-ass"><input type="checkbox" data-pc-ass="${esc(k.id)}|${q}"${as[q]?" checked":""}> ${r}${as[q]?` <span class="meio-sub">${esc(quemQuandoPc(as[q]))}</span>`:""}</label>`;
   return `<div class="pcq-gerar">${caixa("proc", "Procuração assinada")}${caixa("contr", "Contrato assinado")}
-    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Gerar<span class="sr-only"> o caso</span></button>
+    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
     <button class="btn-mini" data-pc-encerrar="${esc(k.id)}" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>`;
 }
 async function marcarAssinadoPc(casoId, qual, on){
@@ -59835,9 +59835,9 @@ async function moverPreCaso(cliId, casoId, estado){
       precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:PC_MOVER_PARA.arquivo};
     msg = `Pré-caso encerrado: ${motivo}`;
   } else if(estado==="caso"){
-    const v = await pedirPc("Gerar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
+    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}">${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
-      <label>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO.inss)}"></label>`, "Gerar");
+      <label>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO.inss)}"></label>`, "Criar");
     if(!v) return;
     if(p.so_lembrete || p.arquivo || k.fase!=="escritorio"){
       const ativo = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p)};
@@ -60737,7 +60737,7 @@ const AJUDA = {
     <p>À direita fica a ficha de quem fala e dos clientes que essa pessoa representa.</p>`],
   parcerias: ["Parcerias", `<p>São os casos que vieram de parceiros, com o que cabe a cada um.</p>`],
   marketing: ["Marketing", `<p>Reúne as ações de divulgação do escritório e os números delas.</p>`],
-  recebimentos: ["Recebimentos", `<p>Lista os honorários parcela por parcela, com o vencido mais antigo primeiro. Registre o recebimento na própria parcela; valor marcado "conferir valor" fica fora dos totais até ser corrigido.</p>`],
+  recebimentos: ["Honorários", `<p>Lista os honorários parcela por parcela, com o vencido mais antigo primeiro. Registre o recebimento na própria parcela; valor marcado "conferir valor" fica fora dos totais até ser corrigido.</p>`],
   agenda: ["Perícias e Audiências", `<p>Lista as perícias, audiências e julgamentos marcados. Depois da data, o CRM pergunta <b>Compareceu?</b>: responda para registrar o andamento e seguir a etapa do caso.</p>`],
   dashboard: ["Dashboard", `<p>Mostra os números do escritório: casos por fase, entradas, concessões e recebimentos.</p>`],
   patinss: ["Importar", `<p>Recebe o que as extensões coletaram nos portais (Meu INSS, PJe, e-SAJ, eproc, e-Recursos). Confira cada coleta e aplique: os andamentos entram nos casos certos. Com várias coletas, use "conferir e aplicar todas".</p>`],
@@ -63402,7 +63402,7 @@ async function gravarFluxo(){
 }
 
 // ── atalhos de teclado ────────────────────────────────────────────────────
-// Ctrl+F (ou ⌘F) e "/" levam à pesquisa; Esc fecha o que estiver aberto.
+// "/" leva à pesquisa; Esc fecha o que estiver aberto.
 function irParaPesquisa(){
   const app=document.getElementById("app");
   app.classList.add("busca-aberta"); aplicarMenu();
@@ -63416,9 +63416,6 @@ document.addEventListener("keydown",e=>{
   const busca=document.getElementById("busca");
   // 11.92 · VCP-02: o item do menu (div com role="button") abre com Enter e Espaço, como um botão
   if((e.key==="Enter" || e.key===" ") && e.target.matches && e.target.matches('.lista-item[role="button"]')){ e.preventDefault(); return e.target.click(); }
-  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f" && busca){
-    e.preventDefault(); return irParaPesquisa();          // no lugar do localizar do navegador
-  }
   if(e.key==="/" && !e.ctrlKey && !e.altKey && !e.metaKey && !digitando() && busca){
     e.preventDefault(); return irParaPesquisa();
   }
@@ -63478,13 +63475,14 @@ function minhaTarefaDoCartao(cliId){
   return minhas.length===1 ? minhas[0] : null;
 }
 function atalhoDeLista(e){
-  if(e.ctrlKey || e.metaKey || e.altKey) return false;
+  const ctrlEnter = e.key==="Enter" && (e.ctrlKey || e.metaKey);   // F1004 · Ctrl+Enter abre a ficha; Enter abre o painel, como o clique
+  if(!ctrlEnter && (e.ctrlKey || e.metaKey || e.altKey)) return false;
   if(e.key==="ArrowDown"){ e.preventDefault(); return moverCursor(1); }
   if(e.key==="ArrowUp"){ e.preventDefault(); return moverCursor(-1); }
   const cs = cartoesDaLista();
   if(!cs.length || cursorLista < 0 || !cs[cursorLista]) return false;
   const cliId = cs[cursorLista].dataset.cli;
-  if(e.key==="Enter"){ e.preventDefault(); abrirFicha(cliId); return true; }
+  if(e.key==="Enter"){ e.preventDefault(); ctrlEnter ? abrirFicha(cliId) : cs[cursorLista].click(); return true; }
   if(e.key===" "){
     e.preventDefault();
     const t = minhaTarefaDoCartao(cliId);
@@ -63495,9 +63493,9 @@ function atalhoDeLista(e){
   return false;
 }
 function janelaAtalhos(){
-  const linhas=[["↑ ↓","andar pelos cartões da lista"],["Enter","abrir a ficha do cartão"],
-    ["Espaço","concluir a sua tarefa daquele caso"],["N","escrever na linha de acrescentar"],
-    ["/ ou Ctrl+F","ir para a pesquisa"],["Ctrl+K","paleta: listas, ações e clientes"],
+  const linhas=[["↑ ↓","andar pelos cartões da lista"],["Enter","abrir o painel do cartão"],["Ctrl+Enter","abrir a ficha do cartão"],
+    ["Espaço","concluir a sua tarefa daquele caso"],
+    ["/","ir para a pesquisa"],["Ctrl+K","paleta: listas, ações e clientes"],
     ["N","anotação rápida (com a ficha aberta, para este cliente)"],
     ["G e D","ir ao Meu Dia"],["G e P","ir ao Planejado"],["Esc","fechar o que estiver aberto"],
     ["?","esta lista"]];

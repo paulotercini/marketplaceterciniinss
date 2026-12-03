@@ -159,7 +159,7 @@ function conf(peso, nome, ok) {
   const perguntou = await paulo.evaluate(() => !!document.getElementById("desf-sem"));
   conf(4, "3.2 sem procuração e contrato gerados, o CRM pergunta antes de criar o caso", perguntou && banco.t.casos.filter(k => k.cliente_id === cli.id).length === casosAntes);
   await foto(paulo, "paulo-pergunta-documentos");
-  await paulo.click("button:has-text('Gerar o caso assim mesmo')");
+  await paulo.click("button:has-text('Criar o caso assim mesmo')");
   await paulo.waitForTimeout(2200);
   const caso = banco.t.casos.find(k => k.cliente_id === cli.id);
   const andCaso = caso ? banco.t.andamentos.filter(a => a.caso_id === caso.id) : [];

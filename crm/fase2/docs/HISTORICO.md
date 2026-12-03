@@ -1468,3 +1468,12 @@ Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contato
 Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.campos.atribuido) e Anotações (clientes.campos.atendimento), com Desfazer. Tarefa pessoal abre o mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, Anotações em tarefas.anotacoes (migração f1001).
 
 - F1002 (v14.89, 02.12.2026) · propostas 13 a 18 da análise dos vídeos de 01.12, aprovadas pelo Paulo. Indicar à IA: a caixa fica aberta até a resposta, com o tempo à vista; o texto indicado fica guardado se a IA falhar ou o envio for cancelado; o envio direto aguarda a confirmação do WhatsApp; conversa encerrada volta a aberta (o Paulo dispensou a redação literal). zap_assistente e zap_plantao: data de pagamento somente pela carta de concessão, pelo HISCRE ou pela indicação da equipe; andamento sem o nome do ato e sem expediente interno (certidão de não leitura fora dos andamentos da IA); desmarcar se cumpre na hora e a nova data vem depois; resposta a quem escreve, nunca à pessoa citada; recusa de agendamento não é repetida; sugestões flexionadas pelo sexo da ficha. Faixa "outra pessoa fala por ele" tolera grafia próxima do nome e usa "ela" para cliente mulher. Teste: testes/cadastro/f1002.js.
+
+## F1004 · Lei de Jakob, itens 6 a 12 (03.12.2026, v14.90)
+- Enter na lista abre o painel, como o clique; Ctrl+Enter abre a ficha. Enter na busca continua a abrir a ficha (decisão de 28.11, PR 627).
+- Ctrl+F volta ao localizar do navegador; a pesquisa fica em "/" e Ctrl+K. Janela "?" sem o "N" duplicado.
+- Menu e título "💰 Recebimentos" viram "💰 Honorários"; a fase "Pagamento" do caso fica (é outro conceito).
+- WhatsApp: "Modelos" e "Mensagens prontas" passam a "Respostas rápidas" ("/" no campo já abria).
+- Pré-caso, card e lembrete: "Gerar" o caso vira "Criar"; "Gerar os documentos" fica.
+- Menu "🩺 Perícias" vira "🩺 Avisos de perícia", para não se confundir com a aba Perícias do Planejado.
+- Item 12 (Novo Cliente duplicado) já estava resolvido no tema v10, que esconde #btn-novo-cli.

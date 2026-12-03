@@ -531,7 +531,7 @@ async function perLigar(evId, ligar, prof, quando){
 }
 async function perRecarregar(){ _perAvisos = null; await renderPericiasAviso(); }
 async function renderPericiasAviso(){
-  tituloLista("🩺 Perícias");
+  tituloLista("🩺 Avisos de perícia");
   if(!document.getElementById("per5-css")){ const st = document.createElement("style"); st.id = "per5-css"; st.textContent = PER_CSS; document.head.appendChild(st); }
   const meio = document.getElementById("conteudo-meio");
   if(!_perAvisos){
