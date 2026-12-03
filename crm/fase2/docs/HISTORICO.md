@@ -1456,10 +1456,31 @@ Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contato
 
 - F1000 (03.12.2026, v14.88, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
 
+## F1002 · Lei de Jakob, itens 1 a 5 (03.12.2026, v14.89)
+- Pedido do Paulo em 02.12 ("faça na ordem sugerida"), análise https://claude.ai/artifact/4iZQnMGu3GBNeDrpYWBAj1.
+- Concluir único: "Cumprido" e "Feito" viram Concluir; o "Anotar" que concluía no painel do prazo vira "Concluir…".
+- Reagendar único: "Adiar" do painel do prazo e "Data" da seleção múltipla viram Reagendar ("Corrigir" a data registrada e "Prorrogar" ficam).
+- Enter envia na anotação do prazo e na Análise de Direito (antes Ctrl+Enter); Shift+Enter quebra a linha.
+- Esc na edição em linha pergunta "Descartar a alteração?" quando o texto mudou (escCampo, 00-inicio.js).
+- CRPS em aba, cartão, fase e funil; listas do To Do e mensagens ao cliente mantêm "Conselho de Recursos".
+
 ## F1001 · Painel lateral igual para cliente sem caso e tarefa pessoal (03.12.2026)
 Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.campos.atribuido) e Anotações (clientes.campos.atendimento), com Desfazer. Tarefa pessoal abre o mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, Anotações em tarefas.anotacoes (migração f1001).
 
+- F1003 (03.12.2026, v14.90, decisão do Paulo de 02.12): a gravação de atendimento vai ao To Do. Com caso, o resumo vira anotação marcada (ao_todo). Sem caso, escrever_todo.levar_transcricoes leva o resumo (anexos.origem transcricao, todo_sync) ao topo da tarefa do pré-caso do Escritório; sem tarefa, cria "Nome #CPF" na lista Escritório com o resumo e a marca "CRM · caso" do pré-caso. Migração f1003 (anexos.todo_sync; transcrições anteriores a 02/12 não vão).
+
 - F1002 (v14.89, 02.12.2026) · propostas 13 a 18 da análise dos vídeos de 01.12, aprovadas pelo Paulo. Indicar à IA: a caixa fica aberta até a resposta, com o tempo à vista; o texto indicado fica guardado se a IA falhar ou o envio for cancelado; o envio direto aguarda a confirmação do WhatsApp; conversa encerrada volta a aberta (o Paulo dispensou a redação literal). zap_assistente e zap_plantao: data de pagamento somente pela carta de concessão, pelo HISCRE ou pela indicação da equipe; andamento sem o nome do ato e sem expediente interno (certidão de não leitura fora dos andamentos da IA); desmarcar se cumpre na hora e a nova data vem depois; resposta a quem escreve, nunca à pessoa citada; recusa de agendamento não é repetida; sugestões flexionadas pelo sexo da ficha. Faixa "outra pessoa fala por ele" tolera grafia próxima do nome e usa "ela" para cliente mulher. Teste: testes/cadastro/f1002.js.
 
-## F1003 · Importante no formato do Microsoft To Do (03.12.2026, v14.90)
+## F1004 · Lei de Jakob, itens 6 a 12 (03.12.2026, v14.90)
+- Enter na lista abre o painel, como o clique; Ctrl+Enter abre a ficha. Enter na busca continua a abrir a ficha (decisão de 28.11, PR 627).
+- Ctrl+F volta ao localizar do navegador; a pesquisa fica em "/" e Ctrl+K. Janela "?" sem o "N" duplicado.
+- Menu e título "💰 Recebimentos" viram "💰 Honorários"; a fase "Pagamento" do caso fica (é outro conceito).
+- WhatsApp: "Modelos" e "Mensagens prontas" passam a "Respostas rápidas" ("/" no campo já abria).
+- Pré-caso, card e lembrete: "Gerar" o caso vira "Criar"; "Gerar os documentos" fica.
+- Menu "🩺 Perícias" vira "🩺 Avisos de perícia", para não se confundir com a aba Perícias do Planejado.
+- Item 12 (Novo Cliente duplicado) já estava resolvido no tema v10, que esconde #btn-novo-cli.
+- F999 (03.12.2026, v14.87, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
+## F1003 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.90)
+Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letras ou 12 linhas recolhem com "Ver mais"); "Ver anotações anteriores" abre no próprio cartão a partir da 4ª, de 10 em 10 ("Ver mais 10", "Recolher"), separadas por dia e no mesmo formato; a linha do tempo antiga deixa de abrir por esse link. Saem Anotar, Responder e Prorrogar do cartão (o Escrever no alto da coluna faz isso). Proposta: https://claude.ai/artifact/74BSnD3nUpaQDBMBsCNZZe
+## F1005 · Importante no formato do Microsoft To Do (03.12.2026, v14.91)
 Pedido do Paulo, com imagem do To Do: uma linha por caso marcado com ⭐, em ordem alfabética, título "Nome #CPF #espécie", embaixo Meu Dia · lista · data (Hoje/Amanhã/Ontem, vencida em vermelho), à direita a inicial do atribuído e a ⭐; chip "Classificado por ordem alfabética"; sem os filtros de pessoa e espécie. Cliente sem caso marcado aparece com "Sem caso". Anotações marcadas continuam abaixo.

@@ -874,6 +874,12 @@ html[data-tema="v10"] .db-autor{font-size:12px;color:var(--db-cinza);margin-bott
 html[data-tema="v10"] .db-txt{font-size:15px;line-height:1.5;white-space:pre-line;margin:0}
 html[data-tema="v10"] .db-dh{font-weight:600;color:var(--db-cinza);font-variant-numeric:tabular-nums}
 html[data-tema="v10"] .db-resp{margin:8px 0 0 10px;padding-left:10px;border-left:2px solid var(--db-borda);font-size:13px;color:var(--db-cinza);white-space:pre-line}
+html[data-tema="v10"] .db-txt.db-longo{max-height:18em;overflow:hidden}
+html[data-tema="v10"] .db-vermais{margin:4px 0 0}
+html[data-tema="v10"] .db-sem-bt{display:flex;justify-content:flex-end;margin-top:12px}
+html[data-tema="v10"] .db-antigas{margin-top:4px}
+html[data-tema="v10"] .db-antigas .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
+html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--db-cinza)}
 html[data-tema="v10"] .db-vazio{margin:0;font-size:14px;color:var(--db-cinza)}
 html[data-tema="v10"] .db .ae-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db .ae-acoes .btn-mini{padding:6px 14px;min-height:32px;font-size:13px}
@@ -4505,7 +4511,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .app.celular .aq-ev-por{display:none}
 /* F984 · Meu Dia: prazos fatais a confirmar */
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
-/* F1003 · Importante no formato do Microsoft To Do */
+/* F1005 · Importante no formato do Microsoft To Do */
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
 html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
 html[data-tema="v10"] .imp-tag{color:var(--sist);font-size:13px}

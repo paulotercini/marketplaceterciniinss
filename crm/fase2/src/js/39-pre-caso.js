@@ -841,7 +841,7 @@ const AJUDA = {
     <p>À direita fica a ficha de quem fala e dos clientes que essa pessoa representa.</p>`],
   parcerias: ["Parcerias", `<p>São os casos que vieram de parceiros, com o que cabe a cada um.</p>`],
   marketing: ["Marketing", `<p>Reúne as ações de divulgação do escritório e os números delas.</p>`],
-  recebimentos: ["Recebimentos", `<p>Lista os honorários parcela por parcela, com o vencido mais antigo primeiro. Registre o recebimento na própria parcela; valor marcado "conferir valor" fica fora dos totais até ser corrigido.</p>`],
+  recebimentos: ["Honorários", `<p>Lista os honorários parcela por parcela, com o vencido mais antigo primeiro. Registre o recebimento na própria parcela; valor marcado "conferir valor" fica fora dos totais até ser corrigido.</p>`],
   agenda: ["Perícias e Audiências", `<p>Lista as perícias, audiências e julgamentos marcados. Depois da data, o CRM pergunta <b>Compareceu?</b>: responda para registrar o andamento e seguir a etapa do caso.</p>`],
   dashboard: ["Dashboard", `<p>Mostra os números do escritório: casos por fase, entradas, concessões e recebimentos.</p>`],
   patinss: ["Importar", `<p>Recebe o que as extensões coletaram nos portais (Meu INSS, PJe, e-SAJ, eproc, e-Recursos). Confira cada coleta e aplique: os andamentos entram nos casos certos. Com várias coletas, use "conferir e aplicar todas".</p>`],

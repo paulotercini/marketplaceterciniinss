@@ -383,7 +383,7 @@ function frasesZap(){
   const grupos = new Map();
   ms.forEach(m=>{ const g=m.contexto||"geral";
                   if(!grupos.has(g)) grupos.set(g,[]); grupos.get(g).push(m); });
-  caixa(`<h3>📨 Mensagens para o cliente</h3>
+  caixa(`<h3>📨 Respostas rápidas</h3>
     <p class="meio-sub">Já saem com o nome (e o benefício, quando é um só) preenchidos.
        Entram no campo para você conferir antes de mandar.</p>
     ${[...grupos].map(([g,list])=>`<h4 class="zap-gr">${CTX_ROTULO[g]||g}</h4>

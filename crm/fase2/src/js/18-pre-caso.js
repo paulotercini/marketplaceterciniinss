@@ -48,7 +48,7 @@ async function levarCardAoCriarCaso(cliId, pcId, lid){
   if(pc && lid && pc.lembrete_id!==lid && !await mudarPreCasoCampos(cliId, pcId, p=>{ p.lembrete_id = lid; })) return;
   // teste 11.88, TRI-08: o card passa pelo mesmo Criar caso do atendimento (início, número, procuração e contrato),
   // e não mais direto ao gerarCasoDoPre, que fazia o caso nascer sem protocolo e sem as perguntas
-  if(!podeAtender()) return aviso("Gerar o caso é do advogado");
+  if(!podeAtender()) return aviso("Criar o caso é do advogado");
   _pcSel.set(cliId, pcId); _atendAberto.add(cliId); abaAtiva = 0;
   if(clienteAberto!==cliId) await abrirFicha(cliId);
   irDesfecho();
@@ -67,7 +67,7 @@ function cabCard(l, c){
     <span class="card-acoes">
       ${kCaso ? `<button class="btn-mini forte" onclick="irAoCaso('${kCaso.id}')" title="o pré-caso deste card virou caso: abre o caso">Abrir<span class="sr-only"> o caso</span></button>` : ""}
       ${vivo && !al ? `<button class="btn-mini${["pronto","documentacao"].includes(et) ? " forte" : ""}" onclick="abrirAtendimentoDoCard('${c.id}','${l.id}')" title="abre o atendimento ligado a este card, na Identificação em tela cheia">${pcLig ? "Continuar o atendimento" : "Abrir atendimento"}</button>` : ""}
-      ${vivo && d.origem!=="precaso" ? `<button class="btn-mini" onclick="gerarCasoDoCard('${c.id}','${l.id}')" title="escolhe a espécie no catálogo, cria o caso e desliga este card">Gerar<span class="sr-only"> o caso</span></button>` : ""}
+      ${vivo && d.origem!=="precaso" ? `<button class="btn-mini" onclick="gerarCasoDoCard('${c.id}','${l.id}')" title="escolhe a espécie no catálogo, cria o caso e desliga este card">Criar<span class="sr-only"> o caso</span></button>` : ""}
       ${vivo ? `<select class="card-arquivar" aria-label="Arquivar o card" onchange="if(this.value){arquivarCard('${l.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select>` : ""}
     </span>
     ${cl.length ? `<ul class="card-check">${cl.map(i=>`<li class="${i.feito?"feito":""}">${i.feito?"☑":"☐"} ${esc(i.texto)}</li>`).join("")}</ul>` : ""}
@@ -122,7 +122,7 @@ function painelLembretes(c, naJanela){
           onclick="voltarLembreteParaMesa('${c.id}','${esc((l.detalhes||{}).precaso_id||"")}')"><span aria-hidden="true">↺ Voltar</span><span class="sr-only">↺ voltar ao atendimento</span></button>
         <button class="btn-mini"
           title="o cliente resolveu assinar? Gera o caso direto daqui: o pré-caso vira caso, este lembrete se desativa e a ficha abre nos documentos para imprimir"
-          onclick="gerarCasoDoLembrete('${c.id}','${esc((l.detalhes||{}).precaso_id||"")}')">Gerar<span class="sr-only"> o caso</span></button>`:""}
+          onclick="gerarCasoDoLembrete('${c.id}','${esc((l.detalhes||{}).precaso_id||"")}')">Criar<span class="sr-only"> o caso</span></button>`:""}
         <span class="chip ${venc?"urg":"neutro"}">${l.proximo_em?(venc?"⏰ venceu em ":"próximo: ")+fmt(l.proximo_em):"sem data"}</span>
         ${resp?`<span class="avatar mini" style="background:${resp.cor}" title="responsável: ${esc(resp.nome)}">${esc(resp.inicial)}</span>`:""}
       </div>
@@ -1094,7 +1094,7 @@ function quadroAndamentos(c){
       <label for="ad-anot" class="sr-so">Novo andamento</label>
       <div id="ad-anot-sug" class="meio-sub" style="order:2"></div>
       <textarea id="ad-anot" rows="2" placeholder="Novo andamento" oninput="sugerirRetorno('ad-anot','ad-anot-sug','${c.id}')"
-        onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();anotarNoDireito('${c.id}');}"></textarea>
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();anotarNoDireito('${c.id}');}"></textarea>
       <button type="button" class="btn-mini forte adr-bt adr-primario" style="align-self:flex-end" onclick="anotarNoDireito('${c.id}')">Anotar</button>
       ${anot.length ? `<ul class="ad-feed">${anot.map(f=>`<li class="anot">${esc(f.texto)}<span class="ad-quem">${f.quem?esc(f.quem):"—"}${f.em?` · ${esc(fmt(f.em))}`:""}</span></li>`).join("")}</ul>`
         : (kc=>kc ? `<p class="meio-sub" style="margin:0">As anotações do caso ficam na aba Casos. <button type="button" class="adr-link" onclick="irAoCaso('${kc.id}')" title="Abrir o caso">Abrir<span class="sr-only"> o caso</span></button></p>`

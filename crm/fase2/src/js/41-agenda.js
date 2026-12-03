@@ -1066,7 +1066,7 @@ async function gravarFluxo(){
 }
 
 // ── atalhos de teclado ────────────────────────────────────────────────────
-// Ctrl+F (ou ⌘F) e "/" levam à pesquisa; Esc fecha o que estiver aberto.
+// "/" leva à pesquisa; Esc fecha o que estiver aberto.
 function irParaPesquisa(){
   const app=document.getElementById("app");
   app.classList.add("busca-aberta"); aplicarMenu();
@@ -1080,9 +1080,6 @@ document.addEventListener("keydown",e=>{
   const busca=document.getElementById("busca");
   // 11.92 · VCP-02: o item do menu (div com role="button") abre com Enter e Espaço, como um botão
   if((e.key==="Enter" || e.key===" ") && e.target.matches && e.target.matches('.lista-item[role="button"]')){ e.preventDefault(); return e.target.click(); }
-  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f" && busca){
-    e.preventDefault(); return irParaPesquisa();          // no lugar do localizar do navegador
-  }
   if(e.key==="/" && !e.ctrlKey && !e.altKey && !e.metaKey && !digitando() && busca){
     e.preventDefault(); return irParaPesquisa();
   }
@@ -1142,13 +1139,14 @@ function minhaTarefaDoCartao(cliId){
   return minhas.length===1 ? minhas[0] : null;
 }
 function atalhoDeLista(e){
-  if(e.ctrlKey || e.metaKey || e.altKey) return false;
+  const ctrlEnter = e.key==="Enter" && (e.ctrlKey || e.metaKey);   // F1004 · Ctrl+Enter abre a ficha; Enter abre o painel, como o clique
+  if(!ctrlEnter && (e.ctrlKey || e.metaKey || e.altKey)) return false;
   if(e.key==="ArrowDown"){ e.preventDefault(); return moverCursor(1); }
   if(e.key==="ArrowUp"){ e.preventDefault(); return moverCursor(-1); }
   const cs = cartoesDaLista();
   if(!cs.length || cursorLista < 0 || !cs[cursorLista]) return false;
   const cliId = cs[cursorLista].dataset.cli;
-  if(e.key==="Enter"){ e.preventDefault(); abrirFicha(cliId); return true; }
+  if(e.key==="Enter"){ e.preventDefault(); ctrlEnter ? abrirFicha(cliId) : cs[cursorLista].click(); return true; }
   if(e.key===" "){
     e.preventDefault();
     const t = minhaTarefaDoCartao(cliId);
@@ -1159,9 +1157,9 @@ function atalhoDeLista(e){
   return false;
 }
 function janelaAtalhos(){
-  const linhas=[["↑ ↓","andar pelos cartões da lista"],["Enter","abrir a ficha do cartão"],
-    ["Espaço","concluir a sua tarefa daquele caso"],["N","escrever na linha de acrescentar"],
-    ["/ ou Ctrl+F","ir para a pesquisa"],["Ctrl+K","paleta: listas, ações e clientes"],
+  const linhas=[["↑ ↓","andar pelos cartões da lista"],["Enter","abrir o painel do cartão"],["Ctrl+Enter","abrir a ficha do cartão"],
+    ["Espaço","concluir a sua tarefa daquele caso"],
+    ["/","ir para a pesquisa"],["Ctrl+K","paleta: listas, ações e clientes"],
     ["N","anotação rápida (com a ficha aberta, para este cliente)"],
     ["G e D","ir ao Meu Dia"],["G e P","ir ao Planejado"],["Esc","fechar o que estiver aberto"],
     ["?","esta lista"]];

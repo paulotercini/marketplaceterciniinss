@@ -184,7 +184,7 @@ const FASES = [
   ["peticao_inicial","💡 Petições Iniciais"],
   ["aposentadoria_futura","🙏 Aposentadorias Futuras"],
 ];
-const NOME_FASE = {escritorio:"Escritório", inss:"INSS", conselho:"Conselho", judicial:"Judicial",
+const NOME_FASE = {escritorio:"Escritório", inss:"INSS", conselho:"CRPS", judicial:"Judicial",
   pagamento:"Pagamento", aposentadoria_futura:"Apos. Futura",
   peticao_inicial:"Petições Iniciais", outro:"Outros", encerrado:"Encerrado"};
 
@@ -1264,7 +1264,7 @@ function montarSidebar(){
     ["docmodelos","📄 Modelos", D.docModelos.length],
     ["quadro","📌 Quadro", null],
     ["tabela","▦ Tabela", null],
-    ["periciasaviso","🩺 Perícias", periciasDoAviso().length||null],   // F549
+    ["periciasaviso","🩺 Avisos de perícia", periciasDoAviso().length||null],   // F549
     ["sugestoesdia","💡 Sugestões do dia", null],   // F574
     // F132 · os Quadros 1, 2 e 3 saíram do menu: o "Agrupar por" do 📌 Quadro faz o mesmo numa tela só (F255)
     ["vendas","💼 Vendas", D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length],
@@ -1273,7 +1273,7 @@ function montarSidebar(){
     ["parcerias","🤝 Parcerias", ativos().filter(k=>k.parceria).length||null],
     ["marketing","📣 Marketing", null],
     // F236 · o número de 💰 Recebimentos é o dinheiro vencido (antes contava os casos da fase Pagamentos)
-    ["recebimentos","💰 Recebimentos", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
+    ["recebimentos","💰 Honorários", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
     ["dashboard","📊 Dashboard", null],
     ["patinss","📥 Importar do INSS", null],
     ...(souAdmin() ? [["portais","🔑 Portais", null], ["config","⚙️ Configurações", null]] : []),

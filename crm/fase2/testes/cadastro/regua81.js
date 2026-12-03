@@ -83,7 +83,7 @@ FIX.atribuicoes.push({ caso_id: C2, colaborador_id: EU }, { caso_id: C3, colabor
   conf("INSS: os protocolos não poluem a linha (ficam na gestão)", inss && !/9988776655/.test(inss.topo + inss.nums));
   conf("a DER copia no clique", inss && inss.cops.includes("14/03/2025"));
   const cr = await linha(C2);
-  conf("Conselho: a tramitação é Conselho de Recursos", cr && cr.tram === "Conselho de Recursos");
+  conf("Conselho: a tramitação é CRPS", cr && cr.tram === "CRPS");
   conf("Conselho: o e-Sisrec formatado está nos números", cr && /E-SISREC 44233\.100482\/2026-11/i.test(cr.nums));
   conf("Conselho: sem NB, o ➕ oferece incluir NB", cr && /Incluir \+ NB/i.test(cr.nums));
   const ju = await linha(C3);
