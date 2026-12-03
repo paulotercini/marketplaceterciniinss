@@ -1443,3 +1443,4 @@ O movimento "Execução/Cumprimento de Sentença Iniciada" que o e-SAJ registra 
 
 ## F995 · Cartão do subprocesso com o número e as cópias próprios (03.12.2026, v14.85)
 O cartão principal separa os movimentos pelo número que fecha o texto do e-SAJ, e não pelo primeiro número citado. O cartão do incidente mostra o número próprio (ex.: cumprimento provisório citado no mandado de segurança), que entra em `casos.processos` com `pai` e `auto` para a extensão coletar as cópias dele; até a coleta, o cartão não oferece Ler nem Baixar, que mostravam as cópias do principal. Desfazer retira o registro.
+- F1010 (03.12): grupo "Documentos novos nas últimas 24 h" nasce recolhido e mantém a escolha do usuário entre atualizações da tela.
