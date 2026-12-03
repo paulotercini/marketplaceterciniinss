@@ -161,3 +161,9 @@ insert into r select 'd1 desligado não envia', zap_amparo_vez('2026-11-12 15:00
 
 select k, case when v then 'ok' else 'FALHOU' end as resultado from r order by k;
 select count(*) filter (where not v) as falhas from r;
+
+-- F1031 · cumprimento sozinho não é agradecimento
+do $$ begin
+  assert not zap_conf_agradece('texto', 'Boa tarde tudo bem'), 'F1031: cumprimento lido como agradecimento';
+  assert zap_conf_agradece('texto', 'Bom dia, obrigado'), 'F1031: agradecimento perdido';
+end $$;
