@@ -67,7 +67,13 @@ export function primeiroNome(nome: string) {
 export function nomeDoTitulo(titulo: string) {
   return String(titulo || "").replace(/^\s*00[12]\s*-\s*/, "").replace(/\s*-\s*(n[ãa]o confirmado|confirmado)\s*$/i, "").trim();
 }
-export function textoConfirmacao(modelo: string, govbr: string, x: { nome: string; data: string; inicio: string; tratamento: string; profissional: string }) {
+// F1011 · a confirmação diz onde é o atendimento (pedido do Paulo, 03.12.2026: cliente esperou vídeo de atendimento presencial)
+export function localDe(modalidade?: string | null) {
+  return modalidade === "remoto"
+    ? ", por chamada de vídeo pelo WhatsApp, neste número"
+    : ", presencial, no escritório na Rua Rui Barbosa, 663, Centro, Monte Alto, em frente à agência do INSS";
+}
+export function textoConfirmacao(modelo: string, govbr: string, x: { nome: string; data: string; inicio: string; tratamento: string; profissional: string; modalidade?: string | null }) {
   const [, m, d] = x.data.split("-");
   const [h, mi] = x.inicio.split(":");
   return modelo
@@ -76,12 +82,13 @@ export function textoConfirmacao(modelo: string, govbr: string, x: { nome: strin
     .replaceAll("{data}", `${d}/${m}/${x.data.slice(0, 4)}`)
     .replaceAll("{hora}", `${Number(h)}h${mi}`)
     .replaceAll("{advogado}", x.tratamento)
+    .replaceAll("{local}", localDe(x.modalidade))
     .replaceAll("{govbr}", COM_GOVBR.includes(x.profissional) ? govbr : "")
     .replace(/\s+\.$/, ".");
 }
 
 type Ev = { id: string; titulo: string; data: string; inicio: string; atendimento: boolean; confirmado: boolean;
-  profissional: string; telefone: string | null; nome: string | null; clienteId: string | null };
+  profissional: string; telefone: string | null; nome: string | null; clienteId: string | null; modalidade?: string | null };
 
 async function enviar(terca: string) {
   const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
@@ -114,9 +121,9 @@ async function enviar(terca: string) {
         const rotulo = `${SEMANA[dia(data).getUTCDay()]}, ${data.slice(8)}/${data.slice(5, 7)}, às ${ev.inicio}, com ${prof?.nome || id}`;
         if (tel.length < 10) { semTelefone.push(`${nome} (${rotulo})`); continue; }
         const texto = textoConfirmacao(cfg.zap_conf_texto || "", cfg.zap_conf_govbr || "",
-          { nome, data, inicio: ev.inicio, tratamento: prof?.tratamento || prof?.nome || id, profissional: id });
+          { nome, data, inicio: ev.inicio, tratamento: prof?.tratamento || prof?.nome || id, profissional: id, modalidade: ev.modalidade });
         const r = await rpc("zap_conf_enviar", { p_telefone: tel.length <= 11 ? "55" + tel : tel, p_nome: nome, p_texto: texto,
-          p_dados: { evento: ev.id, data, hora: ev.inicio, profissional: prof?.nome || id, rotulo } });
+          p_dados: { evento: ev.id, data, hora: ev.inicio, profissional: prof?.nome || id, rotulo, local: localDe(ev.modalidade) } });
         if (r === "enviada") enviadas++; else ja++;
       }
     }
