@@ -7581,8 +7581,19 @@ html[data-tema="v10"] .pcf-docs-l{list-style:none;margin:0;padding:0;display:fle
 html[data-tema="v10"] .pcf-docs-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html[data-tema="v10"] .pcf-doc{flex:1 1 160px;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--p-azul-2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-top:10px}
+/* F1007 · Importante no formato do Microsoft To Do */
+html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
+html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+html[data-tema="v10"] .imp-tag{color:var(--sist);font-size:13px}
+html[data-tema="v10"] .imp-sub{font-size:12px;color:var(--cinza);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-tema="v10"] .imp-data.venc{color:var(--venc)}
+html[data-tema="v10"] .imp-ord{cursor:default}
+html[data-tema="v10"] #pcli .pcl-imp{color:var(--cinza)}
+html[data-tema="v10"] #pcli .pcl-imp.on{color:var(--azul)}
+html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 </style>
 </head>
+
 <body>
 
 <div class="login" id="tela-login">
@@ -7593,7 +7604,7 @@ html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-to
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.94</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.95</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12900,7 +12911,7 @@ async function pcliMontar(){
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
-      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
+      ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="Importante" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
@@ -12977,6 +12988,7 @@ async function pcliAcao(p, b, cli){
   const a = b.dataset.pc;
   if(a==="fechar") return fecharPainelCli();
   if(a==="nome") return copiar(cli.nome, "Nome copiado");
+  if(a==="estrela"){ await estrelaFicha(cli.id); if(visao!=="importante") render(); return pcliMontar(); }
   if(a==="ant"){ const box = p.querySelector(".pcl-ant"); if(box.innerHTML){ box.innerHTML = ""; b.textContent = "Ver anotações anteriores"; return; }
     b.textContent = "Ocultar anotações anteriores"; box.textContent = "Carregando…";
     const r = await api(`/rest/v1/andamentos?select=texto,criado_em,autor_id&caso_id=in.(${_pcli.casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&offset=5&limit=50`).catch(()=>null);
@@ -13534,13 +13546,16 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    // F999 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma lista corrida, em ordem
-    // alfabética, com os clientes sem caso entre os demais; as anotações marcadas ficam abaixo; as Novidades e a matriz saíram
+    // F999/F1007 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma linha por caso marcado,
+    // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
+    // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
-      const gs = [...grupoClientes(casosSel), ...clientesImportantesSemCaso().filter(c=>!filtroColab).map(c=>[c,[]])];
-      if(!ler("crm_ordem:importante")) gs.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const itens = [...ativos().filter(k=>k.importante).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
+        ...clientesImportantesSemCaso().map(c=>[c, null])];
+      itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
       const sin = blocoSinalizados();
-      meio.innerHTML = chipsCol + (gs.map(([c,ks])=>cartaoCliente(c,ks)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+      meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
+        + (itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
         + sin;
     } else
     meio.innerHTML = chipsCol
@@ -14341,6 +14356,25 @@ function ultimasDatasPje(momentos){
   return ult;
 }
 
+
+// F1007 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
+function linhaImportanteTodo(c, k){
+  const hj = hoje(), dig = String(c.cpf||"").replace(/\D/g,"");
+  const tags = [dig ? "#"+dig : "", k && k.especie ? "#"+k.especie : ""].filter(Boolean).map(t=>`<span class="imp-tag">${esc(t)}</span>`).join(" ");
+  const data = k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : null;
+  const lista = k ? listaDe(k) : "";
+  const sub = [k && (D.meudia||[]).some(m=>m.caso_id===k.id) ? "Meu Dia" : "",
+    lista && lista!=="—" ? esc(lista) : (k ? "" : "Sem caso"),
+    data ? `<span class="imp-data${data<=hj?" venc":""}">${esc(dataRelativa(data))}</span>` : ""].filter(Boolean).join(" · ");
+  const quem = k ? (D.atrDoCaso.get(k.id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean).slice(0,2) : [];
+  const svg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg>`;
+  return `<div class="cartao ag-linha imp-todo" data-cli="${c.id}" data-casos="${k?k.id:""}">
+    <div class="ag-txt"><b>${esc(c.nome)}</b> ${tags}${sub?`<div class="imp-sub">${sub}</div>`:""}</div>
+    <span class="ag-selos">${k && k.acompanhamento==="manual" ? `<span class="ag-tipo lc-manual" title="checagem manual">Manual</span>` : ""}</span>
+    <span class="avatares">${quem.map(x=>`<span class="avatar mini" style="background:${x.cor}" title="${esc(x.nome)}">${esc(x.inicial)}</span>`).join("")}</span>
+    <span class="acoes"><button class="acao-card on" title="Importante" ${k?`data-estrela="${k.id}"`:`data-estrela-cli="${c.id}"`}>${svg}</button></span>
+  </div>`;
+}
 // ── ⚖️ o PROCESSO COMPLETO (coleta 'pje-processo') ───────────────────────
 // A janela do processo no PJe tem a cronologia INTEIRA — e a extensão agora
 // entrega ela toda, para preencher o passado de um caso que acabou de chegar.

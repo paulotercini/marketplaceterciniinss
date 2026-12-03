@@ -4528,5 +4528,16 @@ html[data-tema="v10"] .pcf-docs-l{list-style:none;margin:0;padding:0;display:fle
 html[data-tema="v10"] .pcf-docs-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html[data-tema="v10"] .pcf-doc{flex:1 1 160px;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--p-azul-2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-top:10px}
+/* F1007 · Importante no formato do Microsoft To Do */
+html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo{min-height:54px;padding-top:6px;padding-bottom:6px}
+html[data-tema="v10"] #conteudo-meio .ag-linha.imp-todo .ag-txt{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+html[data-tema="v10"] .imp-tag{color:var(--sist);font-size:13px}
+html[data-tema="v10"] .imp-sub{font-size:12px;color:var(--cinza);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-tema="v10"] .imp-data.venc{color:var(--venc)}
+html[data-tema="v10"] .imp-ord{cursor:default}
+html[data-tema="v10"] #pcli .pcl-imp{color:var(--cinza)}
+html[data-tema="v10"] #pcli .pcl-imp.on{color:var(--azul)}
+html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 </style>
 </head>
+
