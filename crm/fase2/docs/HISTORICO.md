@@ -1492,3 +1492,5 @@ Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letr
 - Menu: "Simular" vira "Ver como colaborador" / "Voltar".
 - Esqueleto (.sk-caixa) no lugar de "Carregando…" em Avisos de perícia, WhatsApp e painel lateral.
 - Botão do som (🔔) com aria-label. Itens 15 (atalho N) e do QR já estavam resolvidos (F1004 e sr-only existente).
+
+- F1007 (03.12.2026, v14.92, relato do Paulo): a gravação interrompida de um cliente não se emenda mais com o atendimento de outro. Na ficha ou no caso de outro cliente, o botão Gravar mostra "Transcrever" e transcreve antes a gravação pendente, na ficha de quem foi gravado (em 02.12, quatro atendimentos viraram uma transcrição de 160 min na ficha do primeiro cliente).
