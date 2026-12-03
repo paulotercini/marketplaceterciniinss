@@ -1507,3 +1507,6 @@ Andamentos do Escritório (cartão F999/F1003): Editar e Apagar abaixo da anota�
 Pedido do Paulo, com imagem do To Do: uma linha por caso marcado com ⭐, em ordem alfabética, título "Nome #CPF #espécie", embaixo Meu Dia · lista · data (Hoje/Amanhã/Ontem, vencida em vermelho), à direita a inicial do atribuído e a ⭐; chip "Classificado por ordem alfabética"; sem os filtros de pessoa e espécie. Cliente sem caso marcado aparece com "Sem caso". Anotações marcadas continuam abaixo.
 
 - Painel lateral do cliente (pedido do Paulo, 03.12): a ⭐ fica entre o nome e o WhatsApp (.pcl-imp, data-pc="estrela"), usa estrelaFicha e vale também para cliente sem caso.
+
+## F1009 · Alarme do WhatsApp não dispara na abertura do expediente (03/12/2026)
+Em 03/12 às 07h30 o alarme da ponte "surda" avisou sem falha real: a última mensagem fora às 06h39 e o expediente abre às 07h. O silêncio passa a contar a partir da abertura mais recente do expediente (config zap_hora_inicio).

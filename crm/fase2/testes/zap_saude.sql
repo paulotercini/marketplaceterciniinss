@@ -49,6 +49,7 @@ create function zap_no_horario(p timestamptz default now()) returns boolean lang
   $$ select coalesce((select valor from config_app where chave = '_horario'), 't')::boolean $$;
 \i crm/fase2/migracoes/f996_zap_ponte_surda.sql
 \i crm/fase2/migracoes/f998_zap_surda_prazos.sql
+\i crm/fase2/migracoes/f1009_zap_surda_expediente.sql
 
 create temp table r(k text, v boolean);
 insert into r select 'job do relógio agendado uma vez', count(*) = 1 from cron.job where jobname = 'zap-relogio';
@@ -87,6 +88,8 @@ insert into r select 'sem sinal avisa', (select count(*) from mencoes where text
 truncate mencoes;
 
 -- ── 1b · F996: ligada, mas surda ──
+-- expediente aberto há 2 h (F1009 conta o silêncio a partir da abertura)
+insert into config_app values ('zap_hora_inicio', to_char((now() at time zone 'America/Sao_Paulo') - interval '2 hours', 'HH24:MI'));
 update config_app set valor = now()::text where chave = 'zap_visto_em';
 select zap_alarme_ponte(); truncate mencoes;
 insert into zap_mensagens(direcao, criado_em) values ('entrada', now() - interval '20 minutes');
@@ -110,6 +113,15 @@ select zap_alarme_ponte();
 insert into r select 'voltou a receber avisa e limpa', (select count(*) from mencoes where texto like '%voltaram%') = 2
   and (select valor from config_app where chave = 'zap_surda_em') = '';
 delete from zap_mensagens; truncate mencoes; update config_app set valor = '' where chave = 'zap_comando';
+-- F1009: noite sem mensagem e expediente aberto há 10 min não é surdez
+insert into zap_mensagens(direcao, criado_em) values ('entrada', now() - interval '10 hours');
+update config_app set valor = to_char((now() at time zone 'America/Sao_Paulo') - interval '10 minutes', 'HH24:MI') where chave = 'zap_hora_inicio';
+select zap_alarme_ponte();
+insert into r select 'abertura do expediente: noite silenciosa não reinicia', coalesce((select valor from config_app where chave = 'zap_comando'), '') = '';
+update config_app set valor = to_char((now() at time zone 'America/Sao_Paulo') - interval '31 minutes', 'HH24:MI') where chave = 'zap_hora_inicio';
+select zap_alarme_ponte();
+insert into r select '31 min de expediente sem mensagem reinicia', (select valor from config_app where chave = 'zap_comando') like 'reconectar|%';
+delete from zap_mensagens; update config_app set valor = '' where chave in ('zap_comando', 'zap_surda_em');
 
 -- ── 2 · o relógio não roda em dobro ──
 insert into zap_conversas(id, telefone, nome_perfil, atendente_id) values
