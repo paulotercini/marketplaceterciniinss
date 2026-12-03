@@ -1060,3 +1060,9 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.ok(!diaUtil("2027-02-08") && !diaUtil("2026-12-25") && diaUtil("2026-12-07"));
 }
 console.log("F1020 ok");
+{
+  const { regras } = await import("../../zap_plantao/index.ts");
+  assert.match(regras(), /nunca prometa "ainda hoje"/, "F1021 · sem prazo de resposta");
+  assert.doesNotMatch(regras(), /no expediente, assim que possível/);
+  console.log("F1021 ok");
+}

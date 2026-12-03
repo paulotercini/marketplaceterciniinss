@@ -122,8 +122,8 @@ export function regras(instrucoes = "") {
     `com as instruções do escritório abaixo; diga em que etapa o processo está quando o contexto trouxer a etapa; ` +
     `pergunte o que falta para entender o que a pessoa quer; ofereça o atendimento com a equipe quando ela quiser tratar do caso.\n` +
     `- "responder": o assunto pede o advogado (parecer, documento a conferir, andamento que o contexto não traz, pedido de ` +
-    `falar com ele). Diga que a mensagem foi recebida e que o advogado indicado vai responder (no expediente, assim que possível; ` +
-    `fora dele, no próximo dia útil). Se mandou documento, foto ou áudio, confirme o recebimento e diga que o advogado vai conferir. ` +
+    `falar com ele). Diga que a mensagem foi recebida e que o advogado indicado foi comunicado e responderá com a maior brevidade possível; ` +
+    `nunca prometa prazo nem diga "ainda hoje", "hoje" ou "amanhã" (F1021, Paulo, 03.12.2026). Se mandou documento, foto ou áudio, confirme o recebimento e diga que o advogado vai conferir. ` +
     `No modo plantão é a ação comum. Uma resposta só, curta.\n` +
     `- "lead": pessoa que procura o escritório por um caso novo. Acolha e faça no máximo uma pergunta sobre o caso; ` +
     `com o assunto, passe ao agendamento.\n` +
@@ -158,6 +158,7 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `não o peça, nem para concluir, e não diga ao Agendador que falta o nome.\n` +
   `- Ação "nada" somente para agradecimento, "ok", emoji, despedida ou conversa que não é de cliente. Pergunta, pedido ou relato ` +
   `(falecimento, doença, pedido para falar com advogado, insistência num advogado) sempre recebe resposta.\n` +
+  `- Prazo de resposta do advogado ou da equipe (F1021): nunca prometa "ainda hoje", "hoje", "amanhã" nem outro prazo; diga que foi comunicado e responderá com a maior brevidade possível.\n` +
   `- Advogado: o assunto previdenciário (aposentadoria, benefício do INSS, BPC, pensão, revisão) é sempre com a Dra. Amanda e o Dr. Paulo, ` +
   `mesmo que a pessoa peça o Dr. Marcos; explique em uma frase que o Dr. Marcos atende os demais assuntos. ${MARCOS} Quem pede a Dra. Amanda recebe as datas dela. ` +
   `Dois assuntos de áreas diferentes (por exemplo, aposentadoria e inventário) são dois atendimentos, cada um com o advogado do assunto.\n` +
@@ -590,6 +591,8 @@ export function retomada(msgs: Msg[] = []) {
 }
 
 const primeiro = (s?: string | null) => String(s || "").trim().split(/\s+/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// F1021 · vai em todo turno, porque o texto do agente no Console só muda pelo ligar
+const PRAZO_F1021 = "Prazo de resposta do advogado ou da equipe: nunca prometa \"ainda hoje\", \"hoje\", \"amanhã\" nem outro prazo; diga que foi comunicado e responderá com a maior brevidade possível.\n";
 export function contexto(x: Contexto) {
   // F689 · advogado em férias: a IA não o nomeia como quem vai responder nem oferece as datas dele (Paulo, 23.11.2026)
   const ferias = (x.ferias || []).map((f) => `${f.nome} está ausente do WhatsApp até ${f.ate}: não diga que vai encaminhar a ele nem que ele vai responder ` +
@@ -612,7 +615,7 @@ export function contexto(x: Contexto) {
   // F1018 · a foto ilegível é pedida de novo pela própria IA, sem encaminhar à equipe
   const ileg = x.imagemIlegivel ? `Uma foto de documento enviada pelo cliente há pouco está ilegível. Responda o restante do pedido normalmente ` +
     `(se ele escolheu um horário oferecido, agende) e, na mesma resposta, peça uma nova fotografia do documento, nítida, com boa luz e o documento inteiro.\n` : "";
-  return ferias + marcado + ileg + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+  return ferias + marcado + ileg + PRAZO_F1021 + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +

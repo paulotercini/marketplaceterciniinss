@@ -1533,3 +1533,4 @@ Caso real: a IA ofereceu 14h15 ou 16h45, o cliente enviou duas fotos e escolheu 
 
 Item 🧩 Extensões e Manuais no menu esquerdo (titular e colaboradores). Lê `docs/crm/extensoes.json` (nome, tipo, versao, data AAAA-MM-DD, descricao, arquivo ao lado do CRM, manual https). Thread nova acrescenta entrada no JSON, sem mexer no código.
 - F1020 (03.12.2026): pedido de falar com o advogado recebe resposta fixa conforme o expediente (Paulo 9-17, Marcos 11-17, Amanda 7-15), próximo dia útil com feriados e recesso; antes ficava em silêncio pela F893.
+- F1021 (03.12.2026): a IA não promete prazo de resposta ("ainda hoje"); diz que o advogado foi comunicado e responderá com a maior brevidade possível.
