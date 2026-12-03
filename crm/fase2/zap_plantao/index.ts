@@ -479,6 +479,51 @@ export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string 
   return RX_GOLPE.test(`${r.assunto || ""} ${r.resposta || ""} ${cliente}`);
 }
 
+// F1020 · pedido de falar com o advogado: a IA avisa a transferência conforme o expediente dele (Paulo, 03.12.2026)
+const EXPEDIENTE: Record<string, { trat: string; ini: number; fim: number; fem: boolean }> = {
+  paulo: { trat: "o Dr. Paulo", ini: 9 * 60, fim: 17 * 60, fem: false },
+  marcos: { trat: "o Dr. Marcos", ini: 11 * 60, fim: 17 * 60, fem: false },
+  amanda: { trat: "a Dra. Amanda", ini: 7 * 60, fim: 15 * 60, fem: true },
+};
+const RX_FALAR_ADV = /\b(falar|conversar|fala)\b.{0,25}\b(dr\.?|dra\.?|doutor[a]?|advogad[oa]|paulo|marcos|amanda)\b/i;
+export function pedeAdvogado(texto: string | null | undefined): boolean { return RX_FALAR_ADV.test(String(texto || "")); }
+function pascoa(a: number) {
+  const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((c + 8) / 25), h = Math.floor((c - g + 1) / 3);
+  const i = (19 * b + c - e - h + 15) % 30, k = Math.floor(d / 4), l = (32 + 2 * f + 2 * k - i - (d % 4)) % 7, m = Math.floor((b + 11 * i + 22 * l) / 451);
+  const mes = Math.floor((i + l - 7 * m + 114) / 31), dia = ((i + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(a, mes - 1, dia);
+}
+// dia útil do escritório: sem fim de semana, feriado nacional (com Carnaval e Corpus Christi) nem o recesso de 24/12 a 03/01
+export function diaUtil(iso: string): boolean {
+  const t = Date.parse(iso + "T00:00:00Z"), w = new Date(t).getUTCDay(), md = iso.slice(5);
+  if (w === 0 || w === 6 || md >= "12-24" || md <= "01-03") return false;
+  if (["04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20"].includes(md)) return false;
+  const p = pascoa(+iso.slice(0, 4)), D = 864e5;
+  return ![p - 48 * D, p - 47 * D, p - 2 * D, p + 60 * D].includes(t);
+}
+// agora: Date; devolve o texto da resposta e quem recebe
+export function respostaFalarAdvogado(texto: string, advogado: string | null, advogados: string[], agora = new Date()) {
+  const nome = (texto.match(/paulo|marcos|amanda/i)?.[0] || advogado?.match(/paulo|marcos|amanda/i)?.[0] || "").toLowerCase();
+  const e = EXPEDIENTE[nome];
+  if (!e) return null;
+  const assinatura = advogados.find((a) => a.toLowerCase().includes(nome)) || advogado || "";
+  const sp = new Date(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+  const hoje = `${sp.getFullYear()}-${String(sp.getMonth() + 1).padStart(2, "0")}-${String(sp.getDate()).padStart(2, "0")}`;
+  const min = sp.getHours() * 60 + sp.getMinutes();
+  const Ele = e.trat[0].toUpperCase() + e.trat.slice(1);
+  if (diaUtil(hoje) && min >= e.ini && min < e.fim)
+    return { assinatura, resposta: `Vou transferir a sua conversa para ${e.trat}. Aguarde, por favor.` };
+  if (diaUtil(hoje) && min < e.ini && min < 12 * 60)
+    return { assinatura, resposta: `${Ele} não está disponível no momento, mas já foi ${e.fem ? "comunicada" : "comunicado"} e responderá com a maior brevidade possível.` };
+  let d = Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()), prox = "";
+  do { d += 864e5; prox = new Date(d).toISOString().slice(0, 10); } while (!diaUtil(prox));
+  const SEM = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  const quando = d - Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()) === 864e5 ? "amanhã"
+    : `no próximo dia útil, ${SEM[new Date(d).getUTCDay()]}, ${prox.slice(8)}/${prox.slice(5, 7)}`;
+  return { assinatura, resposta: `${Ele} responderá somente ${quando}. Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ` +
+    `ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
+}
+
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
 // o nome da pessoa no máximo uma vez, como na conversa com a recepção (pedido do Paulo de 07.11.2026)
@@ -2004,6 +2049,10 @@ if (typeof Deno !== "undefined") {
       // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       if (acao === "equipe" && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
+      // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
+      const fa = ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !ehGolpe({ ...r, acao }, x.mensagens)
+        ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || []) : null;
+      if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline
       const ultima = String((x.mensagens || []).filter((m: Msg) => m.direcao === "entrada" && m.texto).slice(-1)[0]?.texto || "");
       if (acao !== "equipe" && /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|pix para liberar/i.test(ultima)) { acao = "equipe"; r.urgente = true; r.assunto = r.assunto || "possível golpe"; }
