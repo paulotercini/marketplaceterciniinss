@@ -597,7 +597,7 @@ function pintarFicha(){
            menos lugar para se perder. */""}
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
-      ${/* F1005 · todo cliente tem o item Pré-caso (a lista 🙋 Escritório do To Do): abre o vivo ou, sem ele, cria */""}${!soIdentificacao() && (podeAtender() || pcDaFicha(c).lista.some(x=>!x.so_lembrete)) ? `<button class="mt mt-novopc${abaAtiva===2 && ehPreCaso(casoSel && D.casoPorId.get(casoSel)) ? " on" : ""}" id="btn-novo-pc" title="Abrir o pré-caso">Pré-caso</button>` : ""}
+      ${/* F1006 · todo cliente tem o item Pré-caso (a lista 🙋 Escritório do To Do): abre o vivo ou, sem ele, cria */""}${!soIdentificacao() && (podeAtender() || pcDaFicha(c).lista.some(x=>!x.so_lembrete)) ? `<button class="mt mt-novopc${abaAtiva===2 && ehPreCaso(casoSel && D.casoPorId.get(casoSel)) ? " on" : ""}" id="btn-novo-pc" title="Abrir o pré-caso">Pré-caso</button>` : ""}
       ${ksR.length || pcDaFicha(c).n ? `<button class="mt mt-proc ${abaAtiva===2 && !ehPreCaso(casoSel && D.casoPorId.get(casoSel))?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
           (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
@@ -637,7 +637,7 @@ function pintarFicha(){
       }
       // Ordem da tela: o sub-menu decide O QUE olhar; o cartão de fatos diz
       // DE QUE processo se trata; e só então vem o trabalho (escrever/ler).
-      return `${/* F1005 · com os cartões à direita, a Formação do Caso mora lá */ ehPreCaso(k) && temaV10() && !celular() && dashLigado() ? "" : quadroEmFormacao(c, k)}${(()=>{
+      return `${/* F1006 · com os cartões à direita, a Formação do Caso mora lá */ ehPreCaso(k) && temaV10() && !celular() && dashLigado() ? "" : quadroEmFormacao(c, k)}${(()=>{
           // ══════════════════════════════════════════════════════════════════
           // ABA SÓ APARECE COM O QUE MOSTRAR
           // ══════════════════════════════════════════════════════════════════

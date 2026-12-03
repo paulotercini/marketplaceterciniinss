@@ -1098,7 +1098,7 @@ function quadroEmFormacao(c, k){
     ${(ts=>ts.length?`<details class="pc-notas"${fora?"":" open"}><summary>Anotações do Microsoft To Do (${ts.length})</summary>${notasTodoHtml(ts)}</details>`:"")(notasTodoDoPc(c, q))}
   </section>`;
 }
-// F1005 · O PRÉ-CASO ABRE COMO CASO (pedido do Paulo, 03.12.2026): Escritório à esquerda (Escrever, Prazos e tarefas,
+// F1006 · O PRÉ-CASO ABRE COMO CASO (pedido do Paulo, 03.12.2026): Escritório à esquerda (Escrever, Prazos e tarefas,
 // Andamentos) e, à direita, Formação do Caso, Análise de Direito e Documentos de Representação. O Primeiro atendimento,
 // em tela cheia, abre apenas pelo botão Abrir atendimento.
 async function abrirPreCasoDe(cliId, pcId){

@@ -1,4 +1,4 @@
-// F1005 · o pré-caso abre como caso (pedido do Paulo, 03.12.2026): Escritório à esquerda; Formação do Caso, Análise de Direito
+// F1006 · o pré-caso abre como caso (pedido do Paulo, 03.12.2026): Escritório à esquerda; Formação do Caso, Análise de Direito
 // e Documentos de Representação à direita; o atendimento abre pelo botão; o documento abre num editor; o menu tem
 // Identificação e Pré-caso. Base: f601.
 // (origem) F601 e F668 · o pré-caso como caso em formação (onda 1, aprovada em 21.11.2026): a aba Pré-caso saiu; o Casos ▾ traz
@@ -13,7 +13,7 @@ const path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1005";
+const OUT = process.argv[2] || "/tmp/f1006";
 fs.mkdirSync(OUT, { recursive: true });
 
 const dados = {};

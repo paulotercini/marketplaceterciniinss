@@ -1329,7 +1329,7 @@ function montarSidebar(){
   if(temaV10()) montarConta();   // também na visão do colaborador (nível 0 e 1), senão o menu da conta não abre
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
-    bVer.textContent = visaoColab() ? "voltar" : "ver como colaborador"; }
+    bVer.textContent = visaoColab() ? "Voltar" : "Ver como colaborador"; }
   const bNv=document.getElementById("btn-niveis"); if(bNv) bNv.style.display = souAdmin() ? "" : "none";   // F249
   aplicarNivel();
   document.getElementById("u-papel").textContent = visaoColab() && souAdmin() ? "visão do colaborador"

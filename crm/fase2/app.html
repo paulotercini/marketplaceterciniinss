@@ -7564,7 +7564,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .app.celular .aq-ev-por{display:none}
 /* F984 · Meu Dia: prazos fatais a confirmar */
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
-/* F1005 · cartões do pré-caso à direita: Formação do Caso, Análise de Direito, Documentos de Representação */
+/* F1006 · cartões do pré-caso à direita: Formação do Caso, Análise de Direito, Documentos de Representação */
 html[data-tema="v10"] .db.pcf-form{--db-cor:var(--db-crps)}
 html[data-tema="v10"] .db.pcf .pc-quadro{margin:0;border:0;padding:0;background:none;box-shadow:none}
 html[data-tema="v10"] .pcf-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
@@ -7591,7 +7591,7 @@ html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-to
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.91</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.92</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -7635,10 +7635,10 @@ html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-to
     </div>
     <div class="usuario"><span class="avatar" id="u-avatar"></span>
       <div><strong id="u-nome"></strong><div class="u-papel txt" id="u-papel"></div></div>
-      <button id="btn-som" title="ligar/desligar o som de conclusão"
+      <button id="btn-som" title="ligar/desligar o som de conclusão" aria-label="Som de conclusão"
         style="border:none;background:none;font-size:15px;cursor:pointer;opacity:.75">🔔</button>
       <button id="btn-vercomo" class="sair" onclick="alternarVerComo()" style="display:none"
-        title="mostra a barra exatamente como o colaborador a vê; clique de novo para voltar"><span aria-hidden="true">Simular</span><span class="sr-only">ver como colaborador</span></button>
+        title="mostra a barra exatamente como o colaborador a vê; clique de novo para voltar"><span aria-hidden="true">Ver como colaborador</span></button>
       <button id="btn-niveis" class="sair" onclick="abrirTransicao()" style="display:none"
         title="a transição do To Do: o nível de cada colaborador e a onda dos recursos">níveis</button>
       <button class="sair" onclick="sair()">sair</button></div>
@@ -8066,13 +8066,14 @@ function aviso(msg, som=true, naColeta=false){
 // no círculo; aqui a faixa fica oito segundos com o botão, e some sozinha.
 // Oito e não três: o tempo de perceber o engano é o tempo de ler o que mudou.
 let _desfazer = null, _desfazerTimer = null;
-function avisoDesfazer(msg, voltar, ms = 8000){
+function avisoDesfazer(msg, voltar){
+  const ms = 30000;   // F1005 · tempo único, como o Gmail; o maior dos dois de antes, para dar tempo de ler
   const el = document.getElementById("aviso");
   if(!el || typeof voltar !== "function") return aviso(msg, false);
   clearTimeout(_desfazerTimer);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
-  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
+  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
@@ -10373,7 +10374,7 @@ function montarSidebar(){
   if(temaV10()) montarConta();   // também na visão do colaborador (nível 0 e 1), senão o menu da conta não abre
   const bVer=document.getElementById("btn-vercomo");
   if(bVer){ bVer.style.display = souAdmin() ? "" : "none"; bVer.classList.toggle("on", visaoColab());
-    bVer.textContent = visaoColab() ? "voltar" : "ver como colaborador"; }
+    bVer.textContent = visaoColab() ? "Voltar" : "Ver como colaborador"; }
   const bNv=document.getElementById("btn-niveis"); if(bNv) bNv.style.display = souAdmin() ? "" : "none";   // F249
   aplicarNivel();
   document.getElementById("u-papel").textContent = visaoColab() && souAdmin() ? "visão do colaborador"
@@ -12906,7 +12907,7 @@ async function pcliMontar(){
     ${k || cli ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===(k ? atr[0] : (cli.campos||{}).atribuido) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
     <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
-      <div class="pcl-tl"><div class="pcl-ult">Carregando…</div></div>
+      <div class="pcl-tl"><div class="pcl-ult"><div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div></div></div>
       <button type="button" class="ae-mais" data-pc="ant">Ver anotações anteriores</button><div class="pcl-ant"></div></section>`
     // F1003 · cliente sem caso formado: o mesmo quadro, gravando nas anotações do atendimento (pedido do Paulo, 01.12.2026)
     : `<section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever no atendimento…" aria-label="Escrever no atendimento"></textarea>
@@ -13259,7 +13260,7 @@ function cartoesDoCaso(k, ands){
   return {fase, auto, liga: f => f in mao ? mao[f] : !!auto[f]};
 }
 function dashboardPe(k, ands){
-  if(ehPreCaso(k)) return `<div class="db-dash db-pe">${cartoesPreCaso(k)}</div>`;   // F1005
+  if(ehPreCaso(k)) return `<div class="db-dash db-pe">${cartoesPreCaso(k)}</div>`;   // F1006
   const {fase, auto, liga} = cartoesDoCaso(k, ands);
   let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
   if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
@@ -18585,7 +18586,7 @@ async function renderPericiasAviso(){
   if(!document.getElementById("per5-css")){ const st = document.createElement("style"); st.id = "per5-css"; st.textContent = PER_CSS; document.head.appendChild(st); }
   const meio = document.getElementById("conteudo-meio");
   if(!_perAvisos){
-    meio.innerHTML = `<p class="meio-sub">Carregando…</p>`;
+    meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
     try{ _perAvisos = new Map((await api(`/rest/v1/pericia_avisos?select=*`)).map(a=>[a.evento_id, a])); }
     catch(_){ _perAvisos = new Map(); }
     if(visao!=="periciasaviso") return;
@@ -18813,7 +18814,7 @@ function renderQuadroN(n){
     html += `<div class="kanban kq">`+hz.map(([id,rot,f])=>{ const g=ps.filter(p=>f(p.data));
       return `<div class="coluna" data-hz="${id}"><h4>${semEmoji(rot)}<span>${g.length}</span></h4>${g.map(kcardProv).join("")}</div>`; }).join("")+`</div>`;
   } else if(n===2){
-    const cols = [...eq, {id:null, nome:"Sem dono", inicial:"—", cor:"#9AA0B0"}].filter(c=>!quadroColab || c.id===quadroColab);
+    const cols = [...eq, {id:null, nome:"Sem atribuição", inicial:"—", cor:"#9AA0B0"}].filter(c=>!quadroColab || c.id===quadroColab);
     const de = (c, g) => g.filter(p=> c.id ? p.donos.includes(c.id) : !p.donos.length);
     html += `<div class="kq kq2" style="grid-template-columns:120px repeat(${cols.length},minmax(170px,1fr))">`
       + `<div></div>` + cols.map(c=>`<div class="cab"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome.split(" ")[0])}</div>`).join("")
@@ -18824,7 +18825,7 @@ function renderQuadroN(n){
   } else {
     html += `<div class="kanban kq">`+hz.map(([id,rot,f])=>{ const g=ps.filter(p=>f(p.data));
       const faixas = [...eq.filter(c=>!quadroColab || c.id===quadroColab).map(c=>[c, g.filter(p=>p.donos.includes(c.id))]),
-                      [{nome:"Sem dono", inicial:"—", cor:"#9AA0B0"}, quadroColab?[]:g.filter(p=>!p.donos.length)]]
+                      [{nome:"Sem atribuição", inicial:"—", cor:"#9AA0B0"}, quadroColab?[]:g.filter(p=>!p.donos.length)]]
         .filter(([,x])=>x.length);
       return `<div class="coluna" data-hz="${id}"><h4>${semEmoji(rot)}<span>${g.length}</span></h4>`
         + faixas.map(([c,x])=>`<div class="faixa"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome.split(" ")[0])} <span class="meio-sub">${x.length}</span></div>${x.map(kcardProv).join("")}`).join("")
@@ -20518,7 +20519,7 @@ async function agendarSugAnot(casoId, id){
 async function renderSugestoesDia(){
   tituloLista("💡 Sugestões do dia");
   const meio = document.getElementById("conteudo-meio");
-  meio.innerHTML = `<p class="meio-sub">Carregando…</p>`;
+  meio.innerHTML = `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
   let itens = [], ia = [], colab = [];
   try{ [itens, colab, ia] = await Promise.all([
     api(`/rest/v1/sugestoes_rotina?select=id,texto,motivo,conversa_id,cliente_id,caso_id,criado_em&tipo=eq.mensagem&estado=eq.aberta&order=criado_em.asc&limit=100`),
@@ -21194,9 +21195,9 @@ function agendarZap(){
   if(!txt) return aviso("Escreva a mensagem antes de agendar");
   if(barraAssumir(zapConvs.find(x=>x.id===zapAberta))) return;
   const amanha = new Date(Date.now()+864e5).toLocaleDateString("sv");
-  caixa(`<h3>🗓 Agendar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
+  caixa(`<h3>🗓 Programar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
     <div class="form-linha"><input type="date" id="za-dia" value="${amanha}"><input type="time" id="za-hora" value="09:00"></div>
-    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">agendar</button></div>`);
+    <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">Programar</button></div>`);
   document.getElementById("za-ok").onclick = async()=>{
     const d = document.getElementById("za-dia").value, h = document.getElementById("za-hora").value||"09:00";
     const quando = new Date(`${d}T${h}:00-03:00`);
@@ -25019,7 +25020,7 @@ function pintarFicha(){
            menos lugar para se perder. */""}
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
-      ${/* F1005 · todo cliente tem o item Pré-caso (a lista 🙋 Escritório do To Do): abre o vivo ou, sem ele, cria */""}${!soIdentificacao() && (podeAtender() || pcDaFicha(c).lista.some(x=>!x.so_lembrete)) ? `<button class="mt mt-novopc${abaAtiva===2 && ehPreCaso(casoSel && D.casoPorId.get(casoSel)) ? " on" : ""}" id="btn-novo-pc" title="Abrir o pré-caso">Pré-caso</button>` : ""}
+      ${/* F1006 · todo cliente tem o item Pré-caso (a lista 🙋 Escritório do To Do): abre o vivo ou, sem ele, cria */""}${!soIdentificacao() && (podeAtender() || pcDaFicha(c).lista.some(x=>!x.so_lembrete)) ? `<button class="mt mt-novopc${abaAtiva===2 && ehPreCaso(casoSel && D.casoPorId.get(casoSel)) ? " on" : ""}" id="btn-novo-pc" title="Abrir o pré-caso">Pré-caso</button>` : ""}
       ${ksR.length || pcDaFicha(c).n ? `<button class="mt mt-proc ${abaAtiva===2 && !ehPreCaso(casoSel && D.casoPorId.get(casoSel))?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
           (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
@@ -25059,7 +25060,7 @@ function pintarFicha(){
       }
       // Ordem da tela: o sub-menu decide O QUE olhar; o cartão de fatos diz
       // DE QUE processo se trata; e só então vem o trabalho (escrever/ler).
-      return `${/* F1005 · com os cartões à direita, a Formação do Caso mora lá */ ehPreCaso(k) && temaV10() && !celular() && dashLigado() ? "" : quadroEmFormacao(c, k)}${(()=>{
+      return `${/* F1006 · com os cartões à direita, a Formação do Caso mora lá */ ehPreCaso(k) && temaV10() && !celular() && dashLigado() ? "" : quadroEmFormacao(c, k)}${(()=>{
           // ══════════════════════════════════════════════════════════════════
           // ABA SÓ APARECE COM O QUE MOSTRAR
           // ══════════════════════════════════════════════════════════════════
@@ -57733,7 +57734,7 @@ function htmlImpressao(titulo, folhas){
   </style></head><body>${folhas}
   <script>window.print()<\/script></body></html>`;
 }
-// F1005 · o documento abre num EDITOR: a mesma folha do escritório, editável, com Imprimir no alto (não sai na impressão)
+// F1006 · o documento abre num EDITOR: a mesma folha do escritório, editável, com Imprimir no alto (não sai na impressão)
 function editarDocEscritorio(chave, cliId){
   const c=D.cliPorId.get(cliId); if(!c) return;
   const d=corpoDoDoc(chave, c, especieDoContrato(c, D.casosDoCliente.get(cliId)||[])); if(!d) return;
@@ -59760,7 +59761,7 @@ function quadroEmFormacao(c, k){
     ${(ts=>ts.length?`<details class="pc-notas"${fora?"":" open"}><summary>Anotações do Microsoft To Do (${ts.length})</summary>${notasTodoHtml(ts)}</details>`:"")(notasTodoDoPc(c, q))}
   </section>`;
 }
-// F1005 · O PRÉ-CASO ABRE COMO CASO (pedido do Paulo, 03.12.2026): Escritório à esquerda (Escrever, Prazos e tarefas,
+// F1006 · O PRÉ-CASO ABRE COMO CASO (pedido do Paulo, 03.12.2026): Escritório à esquerda (Escrever, Prazos e tarefas,
 // Andamentos) e, à direita, Formação do Caso, Análise de Direito e Documentos de Representação. O Primeiro atendimento,
 // em tela cheia, abre apenas pelo botão Abrir atendimento.
 async function abrirPreCasoDe(cliId, pcId){

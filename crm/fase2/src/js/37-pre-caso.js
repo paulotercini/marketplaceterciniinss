@@ -418,7 +418,7 @@ function htmlImpressao(titulo, folhas){
   </style></head><body>${folhas}
   <script>window.print()<\/script></body></html>`;
 }
-// F1005 · o documento abre num EDITOR: a mesma folha do escritório, editável, com Imprimir no alto (não sai na impressão)
+// F1006 · o documento abre num EDITOR: a mesma folha do escritório, editável, com Imprimir no alto (não sai na impressão)
 function editarDocEscritorio(chave, cliId){
   const c=D.cliPorId.get(cliId); if(!c) return;
   const d=corpoDoDoc(chave, c, especieDoContrato(c, D.casosDoCliente.get(cliId)||[])); if(!d) return;
