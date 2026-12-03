@@ -7570,7 +7570,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.86</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.87</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -10190,6 +10190,9 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
+    // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
+    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
+        + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", D.mencoes.length],
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
@@ -10198,8 +10201,6 @@ function montarSidebar(){
     ["agendaq","📅 Agenda", contadorAgenda()],
     ["minhas","👤 Atribuídas a mim", ativos().filter(k=>(D.atrDoCaso.get(k.id)||[]).includes(eu.id)
         || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)).length],
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
-        + tudoSinalizado().length],
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
@@ -10303,6 +10304,7 @@ function montarSidebar(){
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
       item("meudia","☀️ Meu Dia",nMd, nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
+      + item("importante",dd.importante[1],dd.importante[2])
       + item("mencoes","📥 Menções",D.mencoes.length)
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
@@ -10324,7 +10326,7 @@ function montarSidebar(){
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
       + item("direito","⚖️ Análise de Direito",nDir)
       ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
-    const mais = ["importante","particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
+    const mais = ["particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">🔒 só você</span>`:""); }).join("")
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;
@@ -13130,7 +13132,7 @@ function dashboardDoCaso(k, ands){
 // os embargos e o cumprimento do e-SAJ usam o MESMO número do principal, então o cartão separa pela classe que
 // fecha o texto do movimento; no CRPS, um cartão por NUP; no INSS, um por protocolo. Desfazer junta ao principal.
 // F975 · inclui as siglas do PJe (CumSenFaz, CumSen, AI) e os incidentes de pagamento (RPV, precatório)
-const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat|embargos de declara/i; // F997 · embargos de declaração ficam no cartão principal (decisão do Paulo, 02.12.2026)
+const RX_SUBPROC = /agravo|embargos|cumprimento|^cumsen|^ai$|incidente|impugna|execu[cç]|recurso (especial|extraordin)|conflito|habilita|requisi|precat[oó]rio\b|pagamento/i, RX_NAO_SUB = /pena\b|penal|carta precat|embargos de declara/i; // F999 · embargos de declaração ficam no cartão principal (decisão do Paulo, 02.12.2026)
 // o número que FECHA o texto (o do processo da classe); numDoAndPje pega o primeiro, que pode ser o do incidente citado no corpo
 function numFimDoAndPje(a){ return soDig((String((a&&a.texto)||"").match(/(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})\s*$/)||[])[1]||"") || soDig(numDoAndPje(a)||""); }
 function classeDoAndPje(a){ const m = String((a&&a.texto)||"").match(/— ([^—]+?) \d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\s*$/); return m ? m[1].trim() : ""; }
@@ -13404,7 +13406,7 @@ function renderBase(){
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante);
-    subt="As anotações marcadas ⭐/⚡, os processos importantes e, no topo, o que os portais trouxeram e ninguém leu ainda."; }
+    subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
@@ -13435,7 +13437,7 @@ function renderBase(){
       `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
       `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
     +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>` + chipsEsp;
++`</div>` + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -13465,9 +13467,16 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    if(visao==="importante" && matrizImp) meio.innerHTML = chipsCol + matrizImportante(filtroColab); else
-    meio.innerHTML = chipsCol + (visao==="importante" ? blocoSinalizados() + blocoNovidadesTopo()
-        + (cs=>cs.length?`<h3 class="secao">Clientes sem caso (${cs.length})</h3>`+cs.map(c=>cartaoCliente(c,[])).join(""):"")(clientesImportantesSemCaso()) : "")
+    // F999 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma lista corrida, em ordem
+    // alfabética, com os clientes sem caso entre os demais; as anotações marcadas ficam abaixo; as Novidades e a matriz saíram
+    if(visao==="importante"){
+      const gs = [...grupoClientes(casosSel), ...clientesImportantesSemCaso().filter(c=>!filtroColab).map(c=>[c,[]])];
+      if(!ler("crm_ordem:importante")) gs.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const sin = blocoSinalizados();
+      meio.innerHTML = chipsCol + (gs.map(([c,ks])=>cartaoCliente(c,ks)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+        + sin;
+    } else
+    meio.innerHTML = chipsCol
       + (emAtend.length?`<h3 class="secao">🟡 Em atendimento — buscando documentos (${emAtend.length})</h3>`
           + emAtend.map(c=>cartaoCliente(c,[])).join(""):"")
       + ((visao==="fase:escritorio" && casosSel.length)
