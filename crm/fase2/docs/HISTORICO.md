@@ -1449,3 +1449,4 @@ Em 02/12 a ponte ficou conectada, sem receber mensagens, das 10h29 às 17h17; os
 
 ## F997 · Faixa vermelha do WhatsApp para toda a equipe e prazos medidos (03/12/2026)
 Faixa vermelha, sublinhada e fixa no alto de todas as telas (`faixaZapGeral`, a cada 60 s) enquanto o alarme da ponte estiver aceso (fora do ar ou ligada sem receber), com o botão Corrigir agora. Prazos da F996 medidos em 30 dias de expediente (mediana de 1 min entre mensagens recebidas, p99 de 50 min): reinício após 30 min sem mensagem e aviso 20 min depois.
+Ponte (F997): confirma o recebimento dos `<status>` de topo (stories dos contatos), que o Baileys 7 não confirma; sem isso o WhatsApp derrubava a conexão a cada 50 min com o código 500 (Baileys, issue 2858). A queda passa a registrar no log qual confirmação o servidor cobrou.
