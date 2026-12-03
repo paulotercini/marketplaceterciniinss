@@ -187,7 +187,7 @@ async function abrir(nav, porta, viewport, extra) {
   await p.waitForFunction(() => clienteAberto, null, { timeout: 5000 }).catch(() => {});
   await p.waitForTimeout(400);
   const abasF = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
-  conf(`a ficha da conversa abre só na Identificação (${abasF.join(", ")})`, abasF.length === 1 && /^Cadastro/.test(abasF[0]) && await p.evaluate(() => subCad === "identificacao"));
+  conf(`a ficha da conversa abre só na Identificação (${abasF.join(", ")})`, abasF.length === 1 && /^Identificação/.test(abasF[0]) && await p.evaluate(() => subCad === "identificacao"));
   conf("a conversa fica ao lado da ficha", await p.evaluate(() => !!document.querySelector("#zap-txt, .zap-tela")));
   const txtF = await p.textContent("#detalhe").catch(() => "");
   conf("a Identificação mostra o nome e o CPF da cliente", /Ana Fictícia Colab/.test(txtF) && /529\.982\.247-25/.test(txtF));

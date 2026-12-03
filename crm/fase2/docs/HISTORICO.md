@@ -1490,7 +1490,12 @@ Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letr
 - Menu: "Simular" vira "Ver como colaborador" / "Voltar".
 - Esqueleto (.sk-caixa) no lugar de "Carregando…" em Avisos de perícia, WhatsApp e painel lateral.
 - Botão do som (🔔) com aria-label. Itens 15 (atalho N) e do QR já estavam resolvidos (F1004 e sr-only existente).
-## F1006 · Importante no formato do Microsoft To Do (03.12.2026, v14.92)
+## F1006 · Pré-caso aberto como caso (03.12.2026, v14.92)
+- Ordem expressa do Paulo de 03.12.2026. O pré-caso abre na tela do caso: à esquerda, Escrever, Prazos e tarefas e Andamentos do Escritório; à direita (`dashboardPe` → `cartoesPreCaso`), os cartões **Formação do Caso** (o `quadroEmFormacao`, com "Abrir atendimento" no lugar de "Continuar atendimento"), **Análise de Direito** (`cartaoAnalisePc`: benefício, análise do pré-caso por `analiseDoPc`, melhor cenário e pendências do `problemasDoPA`) e **Documentos de Representação** (`cartaoDocsRepPc`, `DOCS_REPRESENTACAO`). Com os cartões, o quadro não se repete no alto.
+- O nome do documento abre no editor (`editarDocEscritorio`, `htmlEditorDoc`: folha contenteditable, botão Imprimir, sem impressão automática); Imprimir segue `gerarDocEscritorio` (conferência das lacunas e registro).
+- Menu do cliente: "Cadastro" passou a "Identificação"; o item **Pré-caso** aparece em todo cliente (exceto no primeiro acesso e para quem não atende sem pré-caso) e abre o pré-caso vivo ou cria um (`abrirPreCasoDoMenu`). Casos ▾, listas (`abrirDaLinha`) e aba Prazos abrem o pré-caso por `abrirPreCasoDe`; futuro e legado sem linha seguem no atendimento.
+- Prova: `testes/cadastro/f1006.js`. Sem migração.
+## F1007 · Importante no formato do Microsoft To Do (03.12.2026, v14.93)
 Pedido do Paulo, com imagem do To Do: uma linha por caso marcado com ⭐, em ordem alfabética, título "Nome #CPF #espécie", embaixo Meu Dia · lista · data (Hoje/Amanhã/Ontem, vencida em vermelho), à direita a inicial do atribuído e a ⭐; chip "Classificado por ordem alfabética"; sem os filtros de pessoa e espécie. Cliente sem caso marcado aparece com "Sem caso". Anotações marcadas continuam abaixo.
 
 - Painel lateral do cliente (pedido do Paulo, 03.12): a ⭐ fica entre o nome e o WhatsApp (.pcl-imp, data-pc="estrela"), usa estrelaFicha e vale também para cliente sem caso.
