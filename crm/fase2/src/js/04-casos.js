@@ -518,13 +518,16 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    // F999 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma lista corrida, em ordem
-    // alfabética, com os clientes sem caso entre os demais; as anotações marcadas ficam abaixo; as Novidades e a matriz saíram
+    // F999/F1003 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma linha por caso marcado,
+    // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
+    // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
-      const gs = [...grupoClientes(casosSel), ...clientesImportantesSemCaso().filter(c=>!filtroColab).map(c=>[c,[]])];
-      if(!ler("crm_ordem:importante")) gs.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const itens = [...ativos().filter(k=>k.importante).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
+        ...clientesImportantesSemCaso().map(c=>[c, null])];
+      itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
       const sin = blocoSinalizados();
-      meio.innerHTML = chipsCol + (gs.map(([c,ks])=>cartaoCliente(c,ks)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+      meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
+        + (itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
         + sin;
     } else
     meio.innerHTML = chipsCol
@@ -1325,3 +1328,22 @@ function ultimasDatasPje(momentos){
   return ult;
 }
 
+
+// F1003 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
+function linhaImportanteTodo(c, k){
+  const hj = hoje(), dig = String(c.cpf||"").replace(/\D/g,"");
+  const tags = [dig ? "#"+dig : "", k && k.especie ? "#"+k.especie : ""].filter(Boolean).map(t=>`<span class="imp-tag">${esc(t)}</span>`).join(" ");
+  const data = k && k.prazo && (!PZ_SO_TODO || prazoDoTodo(k)) ? k.prazo : null;
+  const lista = k ? listaDe(k) : "";
+  const sub = [k && (D.meudia||[]).some(m=>m.caso_id===k.id) ? "Meu Dia" : "",
+    lista && lista!=="—" ? esc(lista) : (k ? "" : "Sem caso"),
+    data ? `<span class="imp-data${data<=hj?" venc":""}">${esc(dataRelativa(data))}</span>` : ""].filter(Boolean).join(" · ");
+  const quem = k ? (D.atrDoCaso.get(k.id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean).slice(0,2) : [];
+  const svg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg>`;
+  return `<div class="cartao ag-linha imp-todo" data-cli="${c.id}" data-casos="${k?k.id:""}">
+    <div class="ag-txt"><b>${esc(c.nome)}</b> ${tags}${sub?`<div class="imp-sub">${sub}</div>`:""}</div>
+    <span class="ag-selos">${k && k.acompanhamento==="manual" ? `<span class="ag-tipo lc-manual" title="checagem manual">Manual</span>` : ""}</span>
+    <span class="avatares">${quem.map(x=>`<span class="avatar mini" style="background:${x.cor}" title="${esc(x.nome)}">${esc(x.inicial)}</span>`).join("")}</span>
+    <span class="acoes"><button class="acao-card on" title="Importante" ${k?`data-estrela="${k.id}"`:`data-estrela-cli="${c.id}"`}>${svg}</button></span>
+  </div>`;
+}
