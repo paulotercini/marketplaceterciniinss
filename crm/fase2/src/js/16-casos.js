@@ -473,7 +473,7 @@ function inadimplenciaHtml(pags, hj){
 // Vencidos primeiro, do mais antigo; depois a vencer; sem data e "conferir valor" por último, fora dos totais. Quem
 // cobra são os atribuídos do caso da parcela. Sem filtro por pessoa: o dinheiro é do escritório.
 function renderRecebimentos(){
-  tituloLista("💰 Recebimentos");
+  tituloLista("💰 Honorários");
   document.getElementById("sub-lista").textContent = "Cada parcela em aberto, do vencido mais antigo ao próximo; o clique abre a aba Honorários da ficha.";
   const hj = hoje(), cliDe = p => D.cliPorId.get(p.cliente_id || (D.casoPorId.get(p.caso_id)||{}).cliente_id);
   const ab = (D.pagamentos||[]).filter(p=>p.status==="aberto" && cliDe(p)), ok = ab.filter(p=>!valorSuspeito(p));
