@@ -26,7 +26,7 @@ async function tqCarregar(k){
     }
   }catch(e){ rows = []; }
   const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r)});
-  // F1005 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
+  // F1006 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
   const todo = k.todo_task_id && k.todo_prazo && k.fase!=="encerrado" && !rows.some(r=>!r.concluida_em && r.lembrar_em===k.todo_prazo) && !(fatal && fatal.lembrar_em===k.todo_prazo)
     ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:k.todo_prazo, colaborador_id:(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])[0], titulo:"Concluir em do Microsoft To Do"} : null;
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)

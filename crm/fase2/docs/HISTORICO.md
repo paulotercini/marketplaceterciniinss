@@ -1483,4 +1483,12 @@ Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.c
 ## F1003 · Andamentos do Escritório na íntegra e anteriores no próprio cartão (03.12.2026, v14.90)
 Pedido do Paulo: as 3 últimas anotações aparecem inteiras (acima de ~900 letras ou 12 linhas recolhem com "Ver mais"); "Ver anotações anteriores" abre no próprio cartão a partir da 4ª, de 10 em 10 ("Ver mais 10", "Recolher"), separadas por dia e no mesmo formato; a linha do tempo antiga deixa de abrir por esse link. Saem Anotar, Responder e Prorrogar do cartão (o Escrever no alto da coluna faz isso). Proposta: https://claude.ai/artifact/74BSnD3nUpaQDBMBsCNZZe
 
-- F1005 (03.12.2026, v14.91, relato do Paulo: cartão Prazos e tarefas não aparecia): o cartão mostrava apenas tarefas criadas no CRM e o prazo fatal carimbado; desde o F990 nenhuma tarefa nova foi criada, e o cartão sumia em quase todos os casos. Agora o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha "To Do", sem Concluir, quando nenhuma tarefa do CRM tem a mesma data.
+- F1006 (03.12.2026, v14.92, relato do Paulo: cartão Prazos e tarefas não aparecia): o cartão mostrava apenas tarefas criadas no CRM e o prazo fatal carimbado; desde o F990 nenhuma tarefa nova foi criada, e o cartão sumia em quase todos os casos. Agora o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha "To Do", sem Concluir, quando nenhuma tarefa do CRM tem a mesma data.
+
+## F1005 · Lei de Jakob, itens 13 a 19 (03.12.2026, v14.91)
+- WhatsApp: a janela do envio programado chama-se "Programar o envio", com o botão Programar ("Agendar" fica para o atendimento).
+- Aviso de desfazer: botão "Desfazer" com inicial maiúscula e tempo único de 30 s (antes 8 s ou 30 s conforme a ação).
+- Quadro: coluna "Sem dono" vira "Sem atribuição".
+- Menu: "Simular" vira "Ver como colaborador" / "Voltar".
+- Esqueleto (.sk-caixa) no lugar de "Carregando…" em Avisos de perícia, WhatsApp e painel lateral.
+- Botão do som (🔔) com aria-label. Itens 15 (atalho N) e do QR já estavam resolvidos (F1004 e sr-only existente).

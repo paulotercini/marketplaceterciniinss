@@ -47,7 +47,7 @@ const k2 = base(c2, { origem_lista: "👪 Judicial", beneficio: "Auxílio por in
 T.casos.push(k2); T.atribuicoes.push({ caso_id: k2.id, colaborador_id: PAULO });
 and(k2, -1, "Retorno sem carimbo de prazo.");
 const c3 = cli("Cliente Teste Com To Do");
-const k3 = base(c3, { origem_lista: "👪 Judicial", beneficio: "Auxílio por incapacidade", especie: "B31", fase: "judicial", prazo: iso(4), todo_prazo: iso(4), todo_task_id: "TD-F1005" });
+const k3 = base(c3, { origem_lista: "👪 Judicial", beneficio: "Auxílio por incapacidade", especie: "B31", fase: "judicial", prazo: iso(4), todo_prazo: iso(4), todo_task_id: "TD-F1006" });
 T.casos.push(k3); T.atribuicoes.push({ caso_id: k3.id, colaborador_id: PAULO });
 and(k3, -1, "Anotação sem tarefa no CRM.");
 
@@ -130,7 +130,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it");
-  conf("F1005 · o Concluir em do To Do aparece como linha To Do, sem Concluir", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-selo").innerText())
+  conf("F1006 · o Concluir em do To Do aparece como linha To Do, sem Concluir", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-selo").innerText())
     && (await lt.innerText()).includes(br(4).slice(0, 5)) && !/Concluir\b/.test(await lt.locator("button").allInnerTexts().then(x => x.join(" "))));
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));
