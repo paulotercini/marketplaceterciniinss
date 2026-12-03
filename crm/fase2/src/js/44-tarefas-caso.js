@@ -26,7 +26,10 @@ async function tqCarregar(k){
     }
   }catch(e){ rows = []; }
   const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r)});
-  const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : []).map(lin)
+  // F1005 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
+  const todo = k.todo_task_id && k.todo_prazo && k.fase!=="encerrado" && !rows.some(r=>!r.concluida_em && r.lembrar_em===k.todo_prazo) && !(fatal && fatal.lembrar_em===k.todo_prazo)
+    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:k.todo_prazo, colaborador_id:(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])[0], titulo:"Concluir em do Microsoft To Do"} : null;
+  const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
   _TQ.set(k.id, {abertas, feitas, verFeitas:false});
@@ -56,12 +59,12 @@ function tqAvatar(id){
 function tqLinha(casoId, r, feita){
   const fat = r.natureza==="fatal";
   return `<div class="tq-it${feita?" tq-feita":""}" data-tq="${r.id}">
-    <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":"Tarefa"}</span>
+    <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":r.natureza==="todo"?"To Do":"Tarefa"}</span>
     <div class="tq-txt"><span class="tq-data">${r.lembrar_em ? tqDataLinha(r.lembrar_em) : "sem data"}</span>${!feita && r.lembrar_em ? tqConta(r.lembrar_em) : ""}
       <div class="tq-desc">${esc(r.desc)}</div></div>
     ${tqAvatar(r.colaborador_id)}
     ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
-    ${podeGravarCaso() ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
+    ${podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
   </div>`;
 }
 
