@@ -409,7 +409,7 @@ FIX.colaboradores = [...FIX.colaboradores,
   // F167 · a Análise de Direito só depois da triagem: cliente novo vê só Cadastro
   conf("F167 · cliente novo vê no menu de cima só o Cadastro",
     await p.evaluate(() => { const mt = [...document.querySelectorAll(".menu-topo .mt:not(.mt-novopc)")].map(b => b.textContent.trim());
-      return mt.length === 1 && /^Cadastro/.test(mt[0]); }));
+      return mt.length === 1 && /^Identificação/.test(mt[0]); }));
   // o + atendimento abre a Triagem, e o relato do balcão está dentro dela
   await p.click(".sub-menu .atend-novo");
   await p.waitForTimeout(500);
