@@ -1195,3 +1195,25 @@ function renderRotinas(){
       </div>
     </div>`;
 }
+
+// F1019 · Extensões e Manuais: a lista mora em docs/crm/extensoes.json, ao lado do CRM;
+// thread nova só acrescenta entrada lá
+async function renderExtensoes(){
+  tituloLista("🧩 Extensões e Manuais");
+  document.getElementById("sub-lista").textContent = "Extensões, atualizações e manuais de uso do CRM.";
+  const meio = document.getElementById("conteudo-meio");
+  meio.innerHTML = "<p class='meio-sub'>Carregando…</p>";
+  let itens;
+  try { itens = await (await fetch("extensoes.json", {cache:"no-store"})).json(); }
+  catch(e){ meio.innerHTML = "<p class='meio-sub'>Não foi possível ler a lista.</p>"; return; }
+  if(visao!=="extensoes") return;
+  const url = u => /^https:\/\//.test(u) || /^[\w.-]+$/.test(u) ? u : "#";   // só https ou arquivo ao lado
+  meio.innerHTML = itens.map(x=>`<div class="rotina">
+      <div class="rot-txt">
+        <div class="rot-tit">${esc(x.nome)}</div>
+        <div class="meio-sub">${esc(x.tipo)}${x.versao?` · versão ${esc(x.versao)}`:""}${x.data?` · ${esc(x.data.split("-").reverse().join("/"))}`:""}${x.descricao?` · ${esc(x.descricao)}`:""}</div>
+      </div>
+      ${x.arquivo?`<a class="btn-mini" href="${esc(url(x.arquivo))}" download>Baixar</a>`:""}
+      ${x.manual?`<a class="btn-mini" href="${esc(url(x.manual))}" target="_blank" rel="noopener">Manual</a>`:""}
+    </div>`).join("") || "<p class='meio-sub'>Nenhum item publicado.</p>";
+}

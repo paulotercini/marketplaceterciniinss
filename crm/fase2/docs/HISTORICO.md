@@ -1528,4 +1528,8 @@ Pedido do Paulo (aprovado em 03/12): na tela do WhatsApp, o botão Anotar do pai
 ## F1018 · IA segue o agendamento com o responsável Offline e pede nova foto ilegível (03/12/2026)
 
 Caso real: a IA ofereceu 14h15 ou 16h45, o cliente enviou duas fotos e escolheu 14h15; as fotos caíram na regra F642 ("colaborador vai verificar"), a conversa foi ao responsável Offline e a escolha recebeu o aviso de ausência. Correções: imagem não conta como mensagem ilegível da F642 (vai à IA); `zap_offline_gatilho` mantém a conversa com a IA quando a última mensagem do escritório é da IA há menos de 2 horas (migração f1018); foto de documento das últimas 2 horas passa por checagem de legibilidade e, se ilegível, a IA responde o pedido e pede nova fotografia. Encaminhar à equipe fica como última etapa (Paulo).
-- F1019 (03.12.2026): pedido de falar com o advogado recebe resposta fixa conforme o expediente (Paulo 9-17, Marcos 11-17, Amanda 7-15), próximo dia útil com feriados e recesso; antes ficava em silêncio pela F893.
+
+## F1019 · Lista Extensões e Manuais no menu lateral (03/12/2026)
+
+Item 🧩 Extensões e Manuais no menu esquerdo (titular e colaboradores). Lê `docs/crm/extensoes.json` (nome, tipo, versao, data AAAA-MM-DD, descricao, arquivo ao lado do CRM, manual https). Thread nova acrescenta entrada no JSON, sem mexer no código.
+- F1020 (03.12.2026): pedido de falar com o advogado recebe resposta fixa conforme o expediente (Paulo 9-17, Marcos 11-17, Amanda 7-15), próximo dia útil com feriados e recesso; antes ficava em silêncio pela F893.

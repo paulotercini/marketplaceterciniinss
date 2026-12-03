@@ -1191,6 +1191,7 @@ function montarSidebar(){
     ["particulares","📋 Minhas Tarefas", "🔒"],
     ["rotinas","🔁 Organizacional", (D.rotinas||[]).filter(r=>r.ativo!==false).length],
     ["acervo","🧹 Cuidar do acervo", quantosNoAcervo()],
+    ["extensoes","🧩 Extensões e Manuais", null],   // F1019 · downloads e manuais (docs/crm/extensoes.json)
   ];
   // rótulo = "☀️ Meu Dia" -> ícone + texto separados (o texto some no menu recolhido)
   // ícone e texto em CÉLULAS SEPARADAS. Recolhido, só o ícone fica — e ele
@@ -1313,7 +1314,7 @@ function montarSidebar(){
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
       + item("direito","⚖️ Análise de Direito",nDir)
       ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
-    const mais = ["particulares","rotinas","acervo"].map(id=>{ const x=dd[id];
+    const mais = ["particulares","rotinas","acervo","extensoes"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">🔒 só você</span>`:""); }).join("")
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;

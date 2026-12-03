@@ -479,7 +479,7 @@ export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string 
   return RX_GOLPE.test(`${r.assunto || ""} ${r.resposta || ""} ${cliente}`);
 }
 
-// F1019 · pedido de falar com o advogado: a IA avisa a transferência conforme o expediente dele (Paulo, 03.12.2026)
+// F1020 · pedido de falar com o advogado: a IA avisa a transferência conforme o expediente dele (Paulo, 03.12.2026)
 const EXPEDIENTE: Record<string, { trat: string; ini: number; fim: number; fem: boolean }> = {
   paulo: { trat: "o Dr. Paulo", ini: 9 * 60, fim: 17 * 60, fem: false },
   marcos: { trat: "o Dr. Marcos", ini: 11 * 60, fim: 17 * 60, fem: false },
@@ -2049,7 +2049,7 @@ if (typeof Deno !== "undefined") {
       // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       if (acao === "equipe" && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
-      // F1019 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
+      // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
       const fa = ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !ehGolpe({ ...r, acao }, x.mensagens)
         ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || []) : null;
       if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }

@@ -1042,7 +1042,7 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.ok(!contexto(base).includes("nova fotografia"));
 }
 {
-  // F1019 · pedido de falar com o advogado, conforme o expediente
+  // F1020 · pedido de falar com o advogado, conforme o expediente
   const { pedeAdvogado, respostaFalarAdvogado: f, diaUtil } = await import("../../zap_plantao/index.ts");
   const advs = ["*Dr. Paulo Tercini:*", "*Dr. Marcos:*", "*Dra. Amanda Garcez:*"];
   assert.ok(pedeAdvogado("Gostaria de falar com doutora amanda"));
@@ -1059,4 +1059,4 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.equal(f("falar com o advogado", null, advs, em("10:00")), null, "sem advogado conhecido, segue a IA");
   assert.ok(!diaUtil("2027-02-08") && !diaUtil("2026-12-25") && diaUtil("2026-12-07"));
 }
-console.log("F1019 ok");
+console.log("F1020 ok");
