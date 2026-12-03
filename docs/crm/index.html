@@ -16022,7 +16022,7 @@ function secaoDocsNovos(){
         return `<div class="nov-txt"><b>${esc(k.beneficio||"sem caso")}</b> · ${docs.length} documento${docs.length>1?"s":""}: ${
           esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${consertarAcentos(String(d.nome||"")).slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
       + `</div></div>`; }).join("");
-  return `<details class="docs-novos" open><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
+  return `<details class="docs-novos"${window._docsNovosAberto?" open":""} ontoggle="window._docsNovosAberto=this.open"><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
 }
 function renderNovidades(){
   tituloLista("📣 Novidades");
@@ -24775,7 +24775,7 @@ async function atualizarDossie(cliId){
   await abrirFicha(cliId);
   const cad = ((c.dossie||{}).meuinss||{}).cadastro || {}, novo = {};
   for(const k of CAD_DO_DOSSIE) if(!c[k] && cad[k]) novo[k] = cad[k];
-  // F1013 · sem dossiê da extensão (ou com campo ainda vazio), lê a pasta do cliente no Drive e todas as subpastas
+  // F1014 · sem dossiê da extensão (ou com campo ainda vazio), lê a pasta do cliente no Drive e todas as subpastas
   let nDrive = 0;
   if(CAD_DO_DOSSIE.some(k=>!c[k] && !novo[k])){
     aviso("Lendo a pasta do cliente no Drive…", false);
