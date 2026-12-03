@@ -234,7 +234,7 @@ export const ESQUEMA_DOC = {
   },
 };
 
-// F1012 · campos da Identificação que o Drive pode completar (os mesmos CAD_DO_DOSSIE do CRM)
+// F1013 · campos da Identificação que o Drive pode completar (os mesmos CAD_DO_DOSSIE do CRM)
 export const CAMPOS_IDENT = ["dn", "nome_mae", "sexo", "pis_nit", "rg", "rg_orgao", "logradouro", "bairro", "cidade", "uf", "cep"];
 export const ESQUEMA_IDENT = {
   type: "object", additionalProperties: false, required: CAMPOS_IDENT,
@@ -313,7 +313,7 @@ if (typeof Deno !== "undefined") {
     const [lig] = ["corrigir", "outra", "aprofundar", "indicar"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
     if (!lig || lig.valor !== "sim") return json({ erro: "a IA da equipe está desligada nas Configurações do WhatsApp" }, 403);
     const uuid = (s: unknown) => /^[0-9a-f-]{36}$/i.test(String(s || ""));
-    // F1012 · Atualizar da Identificação sem dossiê da extensão: lê os PDFs da pasta do cliente no Drive
+    // F1013 · Atualizar da Identificação sem dossiê da extensão: lê os PDFs da pasta do cliente no Drive
     // (todas as subpastas, CNIS e documentos pessoais primeiro) e devolve os dados cadastrais achados
     if (m.acao === "identificacao") {
       if (!uuid(m.cliente_id)) return json({ erro: "cliente_id inválido" }, 400);

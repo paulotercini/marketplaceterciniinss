@@ -81,7 +81,7 @@ console.log("F890 ok");
 const pi = promptIndicar("Maria", [], "x", "perícia remarcada ⟦1⟧");
 assert.ok(pi.includes("<indicacao>") && pi.includes("Não acrescente informação") && pi.includes("sem assinatura") && pi.includes("⟦1⟧") && pi.includes("Não prometa resultado"));
 
-// F1012 · campos da Identificação lidos do Drive: só valor bem formado passa
+// F1013 · campos da Identificação lidos do Drive: só valor bem formado passa
 {
   const { limparIdent, promptIdentificacao } = await import("../../zap_assistente/index.ts");
   assert.deepEqual(limparIdent({ dn: "1970-05-02", sexo: "F", uf: "sp", cep: "15.910-000", pis_nit: "123.45678.90-1", rg: "", cidade: " Monte Alto " }),
