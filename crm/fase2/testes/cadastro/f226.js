@@ -109,7 +109,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(300);
   await p.click(`#conteudo-meio .cartao[data-pc="pc_a1"]`);
   await p.waitForTimeout(900);
-  conf("o cartão do pré-caso abre o atendimento dele", await p.evaluate(a => (preCasoAberto(D.cliPorId.get(a)) || {}).id === "pc_a1" && _atendAberto.has(a), A));
+  // F1005 · o cartão abre o pré-caso como caso; o atendimento abre pelo botão Abrir atendimento
+  conf("o cartão do pré-caso abre o pré-caso dele como caso", await p.evaluate(a => (preCasoAberto(D.cliPorId.get(a)) || {}).id === "pc_a1" && abaAtiva === 2, A));
+  await p.click(".pcq-cont"); await p.waitForTimeout(700);
+  conf("Abrir atendimento abre o atendimento dele", await p.evaluate(a => (preCasoAberto(D.cliPorId.get(a)) || {}).id === "pc_a1" && _atendAberto.has(a), A));
   await p.evaluate(() => irSubCad("direito"));
   await p.waitForTimeout(600);
   const esc = await p.evaluate(() => [...document.querySelectorAll(".pc-escolha .pc-esc-bt")].map(b => [b.textContent, b.classList.contains("on")]));
