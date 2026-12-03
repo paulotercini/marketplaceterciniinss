@@ -191,6 +191,11 @@ async function conectar() {
   });
 
   sock.ev.on("creds.update", () => seguirGravacao(saveCreds()));
+  // F998 · o WhatsApp passou a mandar os status (stories) dos contatos como <status>
+  // de topo, que o Baileys não confirma: 50 min depois o servidor derruba a conexão
+  // ("Stream Errored (ack)", código 500). Confirmar o recebimento evita a queda
+  // (Baileys, issue 2858; o mesmo que o whatsmeow faz).
+  sock.ws.on("CB:status", node => { sock.sendMessageAck(node).catch(e => log("✗ ack do status:", e.message)); });
 
   sock.ev.on("connection.update", async u => {
     const { connection, lastDisconnect, qr } = u;
@@ -221,6 +226,9 @@ async function conectar() {
       // (440 = outra conexão usa a sessão) se diagnostica sem entrar no servidor
       await anotar("zap_status", deslogado ? "desconectado — precisa ler o QR de novo"
                                            : `reconectando (código ${cod || "?"})`);
+      const motivo = lastDisconnect && lastDisconnect.error && lastDisconnect.error.data
+        && (lastDisconnect.error.data.content || [])[0];   // qual confirmação o servidor cobrou
+      if (motivo && motivo.tag) log("motivo da queda:", motivo.tag, JSON.stringify(motivo.attrs || {}).replace(/"id":"[^"]*"/, '"id":"…"'));
       log("caiu", cod || "", deslogado ? "(sessão encerrada no celular)" : "— reconectando");
       if (deslogado) {
         // sessão morta: apagar as credenciais, senão ele tenta para sempre
