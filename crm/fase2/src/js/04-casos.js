@@ -453,7 +453,7 @@ function renderBase(){
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
   else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante);
-    subt="As anotações marcadas ⭐/⚡, os processos importantes e, no topo, o que os portais trouxeram e ninguém leu ainda."; }
+    subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
     // F38 · Tarefas com Prazo ordena pela DATA FATAL: o mais urgente no topo,
@@ -484,7 +484,7 @@ function renderBase(){
       `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
       `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
     +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-    +(visao==="importante" ? `<button class="fchip ${matrizImp?"on":""}" id="chip-matriz" aria-pressed="${matrizImp}" style="margin-left:auto">▦ Matriz importante × urgente</button>` : "")+`</div>` + chipsEsp;
++`</div>` + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -514,9 +514,16 @@ function renderBase(){
     // só depois os casos antigos que a lista ainda carrega
     // F236 · com o filtro por pessoa, o bloco mostra os atendimentos dela, em vez de sumir
     const emAtend = visao==="fase:escritorio" ? clientesEmAtendimento().filter(c=>!filtroColab || doAtendimentoDe(c, filtroColab)) : [];
-    if(visao==="importante" && matrizImp) meio.innerHTML = chipsCol + matrizImportante(filtroColab); else
-    meio.innerHTML = chipsCol + (visao==="importante" ? blocoSinalizados() + blocoNovidadesTopo()
-        + (cs=>cs.length?`<h3 class="secao">Clientes sem caso (${cs.length})</h3>`+cs.map(c=>cartaoCliente(c,[])).join(""):"")(clientesImportantesSemCaso()) : "")
+    // F997 · o Importante segue o do Microsoft To Do (pedido do Paulo, 02.12.2026): uma lista corrida, em ordem
+    // alfabética, com os clientes sem caso entre os demais; as anotações marcadas ficam abaixo; as Novidades e a matriz saíram
+    if(visao==="importante"){
+      const gs = [...grupoClientes(casosSel), ...clientesImportantesSemCaso().filter(c=>!filtroColab).map(c=>[c,[]])];
+      if(!ler("crm_ordem:importante")) gs.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const sin = blocoSinalizados();
+      meio.innerHTML = chipsCol + (gs.map(([c,ks])=>cartaoCliente(c,ks)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+        + sin;
+    } else
+    meio.innerHTML = chipsCol
       + (emAtend.length?`<h3 class="secao">🟡 Em atendimento — buscando documentos (${emAtend.length})</h3>`
           + emAtend.map(c=>cartaoCliente(c,[])).join(""):"")
       + ((visao==="fase:escritorio" && casosSel.length)
