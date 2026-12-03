@@ -1053,7 +1053,7 @@ function itemDoCaso(k){
 }
 // no navegador automatizado as provas antigas esperam a linha do tempo à vista; a nova liga com crm_dash_caso=1
 const dashLigado = () => temaV10() && (!navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_dash_caso")==="1"; }catch(e){ return false; } })());
-const _dbAnt = new Map();   // caso id → quantas anotações anteriores estão abertas no cartão (F999)
+const _dbAnt = new Map();   // caso id → quantas anotações anteriores estão abertas no cartão (F1000)
 function dbVerAnt(id, n){ _dbAnt.set(id, n|0); repintarFicha(); }
 // o ícone do AdvPrev (o mesmo da tela de início), ao lado de docs/crm/index.html (F467, pedido do Paulo de 09.11.2026)
 const DB_LOGO_ADV = `<img src="icone-192.png" alt="">`;
@@ -1086,7 +1086,7 @@ function dbNumeros(k){
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
-  // F999 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
+  // F1000 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
   // cartão a partir da 4ª, de 10 em 10, no mesmo formato; sem Anotar/Responder/Prorrogar (pedido do Paulo, 02.12.2026)
   const topo = notas.filter(a=>!a.responde_a), vis = topo.slice(0, 3);
   const nAnt = _dbAnt.get(k.id)|0, ants = topo.slice(3, 3 + nAnt), aberto = nAnt > 0;
