@@ -466,14 +466,14 @@ function comentarioDoEvento(e, ctx = {}) {
   // ctx.alcada: "certa", "provavel" ou nada (alcadaJunta, no CRM)
   const ef = efeitoDecisao(e);
   const passo = !orgao || !orgao.instancia
-    ? 'Confira o acórdão na aba 🖥 Recurso (CRPS).'
+    ? 'Confira o acórdão na aba 🖥 CRPS.'
     : orgao.instancia === 2
       ? `Decisão de Câmara: fim da via administrativa.${ef === 'favoravel' ? '' : ' Avaliar ação judicial.'}`
-      : ef === 'favoravel' ? 'Recurso provido: o INSS deve cumprir o acórdão. Confira na aba 🖥 Recurso (CRPS).'
-      : ef === 'embargos' ? 'Confira o acórdão dos embargos na aba 🖥 Recurso (CRPS).'
+      : ef === 'favoravel' ? 'Recurso provido: o INSS deve cumprir o acórdão. Confira na aba 🖥 CRPS.'
+      : ef === 'embargos' ? 'Confira o acórdão dos embargos na aba 🖥 CRPS.'
       : ctx.alcada === 'certa' ? 'Matéria médica, alçada da Junta (Regimento do CRPS, art. 89, § 3º): decisão definitiva, sem recurso especial. Avaliar ação judicial.'
-      : ctx.alcada ? 'Se a decisão se funda só em matéria médica, é definitiva (alçada da Junta, Regimento do CRPS, art. 89, § 3º); senão, cabe Recurso Especial em 30 dias da ciência. Confira o acórdão na aba 🖥 Recurso (CRPS).'
-      : 'Da Junta cabe Recurso Especial em 30 dias da ciência. Confira o acórdão na aba 🖥 Recurso (CRPS).';
+      : ctx.alcada ? 'Se a decisão se funda só em matéria médica, é definitiva (alçada da Junta, Regimento do CRPS, art. 89, § 3º); senão, cabe Recurso Especial em 30 dias da ciência. Confira o acórdão na aba 🖥 CRPS.'
+      : 'Da Junta cabe Recurso Especial em 30 dias da ciência. Confira o acórdão na aba 🖥 CRPS.';
   return `${cabeca}\n⚠ ${passo}`;
 }
 

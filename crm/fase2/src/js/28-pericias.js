@@ -1,4 +1,4 @@
-const TRAMITA = {escritorio:"Escritório", inss:"INSS", conselho:"Conselho de Recursos", judicial:"Judicial",
+const TRAMITA = {escritorio:"Escritório", inss:"INSS", conselho:"CRPS", judicial:"Judicial",
   pagamento:"Pagamento", encerrado:"Encerrado", aposentadoria_futura:"Aposentadoria futura"};
 const lcCop = (v, rot) => `<span class="cop lc-num" data-cop="${esc(v)}" data-cop-msg="${esc(rot)} copiado" title="clique para copiar">${esc(v)}</span>`;
 function lcNumeros(k){
@@ -472,7 +472,7 @@ function linhaCaso(k){
 const COR_FASE = {
   escritorio:{n:"Escritório", c:"#0E5C58", f:"#E6F0EF", t:"#0B4744"},
   inss:      {n:"INSS",       c:"#4F78B0", f:"#E9F0F8", t:"#2B4C7A"},
-  conselho:  {n:"Conselho",   c:"#8A5A1E", f:"#F5EEE4", t:"#6B4517"},
+  conselho:  {n:"CRPS",   c:"#8A5A1E", f:"#F5EEE4", t:"#6B4517"},
   judicial:  {n:"Judicial",   c:"#6B3FA0", f:"#F0EAF7", t:"#4E2D78"}};
 const COR_EXEC = {c:"#6B3FA0", f:"#F0EAF7", t:"#4E2D78"};
 const DOCS_AGUARDO = ["relatório médico","PPP e LTCAT da empresa","prontuário médico","documento do RH ou empregador",

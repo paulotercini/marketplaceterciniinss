@@ -102,7 +102,7 @@ function editarCampo(campo, cliId){
   const inp=document.getElementById("ed-campo");
   inp.focus(); inp.select();
   inp.onkeydown=e=>{ if(e.key==="Enter") salvarCampo(campo, cliId);
-                     if(e.key==="Escape") abrirFicha(cliId); };
+                     if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
 }
 async function salvarCampo(campo, cliId){
   const c=D.cliPorId.get(cliId), inp=document.getElementById("ed-campo");
@@ -218,7 +218,7 @@ const tamArq = n => n==null ? "" : n>=1048576 ? (n/1048576).toFixed(1).replace("
 // originais e o PACOTE PARA O CLAUDE, um .md único com o texto de tudo.
 // ══════════════════════════════════════════════════════════════════════════
 const ORIGEM_DOC = { pje:"Judicial · PJe", eproc:"Judicial · eproc", esaj:"Judicial · e-SAJ",
-                     pat:"INSS", crps:"Recurso (CRPS)", escritorio:"Escritório", dossie:"Dossiê do cliente",
+                     pat:"INSS", crps:"CRPS", escritorio:"Escritório", dossie:"Dossiê do cliente",
                      gerado:"Gerado pelo escritório", assinado:"Assinado pelo cliente" };   // F219
 // todos os documentos do caso, num formato só: {nome, caminho, tipo, tamanho,
 // texto, data, origem, id?} — id existe para os de `anexos`; o acórdão do

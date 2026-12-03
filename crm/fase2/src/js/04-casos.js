@@ -23,7 +23,7 @@ function corrigirLinhaCurta(casoId, ch){
   if(!l || !el || !podeGravarCaso()) return;
   el.innerHTML = `<input id="lc-ed-${casoId}-${ch}" aria-label="Linha curta" maxlength="200" value="${esc(l.texto)}"><button type="button" class="db-lc-bt" onclick="salvarLinhaCurta('${casoId}','${ch}')">Salvar</button><button type="button" class="db-lc-bt" onclick="repintarFicha()">Cancelar</button>`;
   const i = document.getElementById(`lc-ed-${casoId}-${ch}`); i.focus();
-  i.onkeydown = e=>{ if(e.key==="Enter") salvarLinhaCurta(casoId, ch); else if(e.key==="Escape") repintarFicha(); };
+  i.onkeydown = e=>{ if(e.key==="Enter") salvarLinhaCurta(casoId, ch); else if(e.key==="Escape") escCampo(e, repintarFicha); };
 }
 async function salvarLinhaCurta(casoId, ch){
   const k = D.casoPorId.get(casoId), l = k && lcDe(k, ch), t = String((document.getElementById(`lc-ed-${casoId}-${ch}`)||{}).value||"").trim();

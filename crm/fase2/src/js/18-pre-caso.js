@@ -1094,7 +1094,7 @@ function quadroAndamentos(c){
       <label for="ad-anot" class="sr-so">Novo andamento</label>
       <div id="ad-anot-sug" class="meio-sub" style="order:2"></div>
       <textarea id="ad-anot" rows="2" placeholder="Novo andamento" oninput="sugerirRetorno('ad-anot','ad-anot-sug','${c.id}')"
-        onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();anotarNoDireito('${c.id}');}"></textarea>
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();anotarNoDireito('${c.id}');}"></textarea>
       <button type="button" class="btn-mini forte adr-bt adr-primario" style="align-self:flex-end" onclick="anotarNoDireito('${c.id}')">Anotar</button>
       ${anot.length ? `<ul class="ad-feed">${anot.map(f=>`<li class="anot">${esc(f.texto)}<span class="ad-quem">${f.quem?esc(f.quem):"—"}${f.em?` · ${esc(fmt(f.em))}`:""}</span></li>`).join("")}</ul>`
         : (kc=>kc ? `<p class="meio-sub" style="margin:0">As anotações do caso ficam na aba Casos. <button type="button" class="adr-link" onclick="irAoCaso('${kc.id}')" title="Abrir o caso">Abrir<span class="sr-only"> o caso</span></button></p>`
