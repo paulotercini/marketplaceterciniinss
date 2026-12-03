@@ -862,7 +862,7 @@ html[data-tema="v10"] .db .btn-mini:active,html[data-tema="v10"] .db .db-logo:ac
 html[data-tema="v10"] .db-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 html[data-tema="v10"] .db-cab h3{margin:0;font-size:12px;font-weight:600;color:var(--db-cinza)}
 html[data-tema="v10"] .db-when{font-size:12px;color:var(--db-cinza)}
-html[data-tema="v10"] .db-ant{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
+html[data-tema="v10"] .db-ant,html[data-tema="v10"] .db-meu{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
 html[data-tema="v10"] .db-logo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--db-borda);border-radius:8px;background:var(--p-branco);padding:0;cursor:pointer;flex:none;text-decoration:none;color:inherit}
 html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px;height:20px}
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
@@ -954,7 +954,7 @@ html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-co
 .app.celular .db-cab .db-logo{grid-row:1/3}
 .db-bts .db-ant,.db-acoes .db-ant{color:color-mix(in srgb,var(--db-cor,var(--db-acc)) 80%,var(--p-cinza-44));align-self:center}
 .app.celular :is(.db-bts,.db-acoes) .db-ant{flex:1 1 100%;text-align:right}
-.app.celular .db-ant{min-height:44px}
+.app.celular :is(.db-ant,.db-meu){min-height:44px}
 .app.celular .db-n{padding:10px 4px;min-height:44px}
 html[data-tema="v10"] .ag-txt .ag-oque{font-weight:400;color:var(--cinza,var(--p-cinza-34))}
 html[data-tema="v10"] .ag-res{color:var(--cinza)}
@@ -4511,6 +4511,8 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .app.celular .aq-ev-por{display:none}
 /* F984 · Meu Dia: prazos fatais a confirmar */
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
+html[data-tema="v10"] .db-meu+.db-meu{margin-left:12px}
+.app.celular .db-meu{min-width:44px}
 /* F1006 · cartões do pré-caso à direita: Formação do Caso, Análise de Direito, Documentos de Representação */
 html[data-tema="v10"] .db.pcf-form{--db-cor:var(--db-crps)}
 html[data-tema="v10"] .db.pcf .pc-quadro{margin:0;border:0;padding:0;background:none;box-shadow:none}

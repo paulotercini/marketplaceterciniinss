@@ -3915,7 +3915,7 @@ html[data-tema="v10"] .db .btn-mini:active,html[data-tema="v10"] .db .db-logo:ac
 html[data-tema="v10"] .db-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 html[data-tema="v10"] .db-cab h3{margin:0;font-size:12px;font-weight:600;color:var(--db-cinza)}
 html[data-tema="v10"] .db-when{font-size:12px;color:var(--db-cinza)}
-html[data-tema="v10"] .db-ant{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
+html[data-tema="v10"] .db-ant,html[data-tema="v10"] .db-meu{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
 html[data-tema="v10"] .db-logo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--db-borda);border-radius:8px;background:var(--p-branco);padding:0;cursor:pointer;flex:none;text-decoration:none;color:inherit}
 html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px;height:20px}
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
@@ -4007,7 +4007,7 @@ html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-co
 .app.celular .db-cab .db-logo{grid-row:1/3}
 .db-bts .db-ant,.db-acoes .db-ant{color:color-mix(in srgb,var(--db-cor,var(--db-acc)) 80%,var(--p-cinza-44));align-self:center}
 .app.celular :is(.db-bts,.db-acoes) .db-ant{flex:1 1 100%;text-align:right}
-.app.celular .db-ant{min-height:44px}
+.app.celular :is(.db-ant,.db-meu){min-height:44px}
 .app.celular .db-n{padding:10px 4px;min-height:44px}
 html[data-tema="v10"] .ag-txt .ag-oque{font-weight:400;color:var(--cinza,var(--p-cinza-34))}
 html[data-tema="v10"] .ag-res{color:var(--cinza)}
@@ -7564,6 +7564,8 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
 .app.celular .aq-ev-por{display:none}
 /* F984 · Meu Dia: prazos fatais a confirmar */
 .pc-cumpr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda)}
+html[data-tema="v10"] .db-meu+.db-meu{margin-left:12px}
+.app.celular .db-meu{min-width:44px}
 /* F1006 · cartões do pré-caso à direita: Formação do Caso, Análise de Direito, Documentos de Representação */
 html[data-tema="v10"] .db.pcf-form{--db-cor:var(--db-crps)}
 html[data-tema="v10"] .db.pcf .pc-quadro{margin:0;border:0;padding:0;background:none;box-shadow:none}
@@ -7591,7 +7593,7 @@ html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-to
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.92</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.93</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12747,6 +12749,12 @@ function dbNumeros(k){
     return `<span class="db-num">${r} <button type="button" class="db-n" data-cop="${esc(f)}" data-cop-msg="${r} copiado" title="Copiar">${esc(f)}</button></span>`; }));
   return h.length ? `<div class="db-lista">${h.join("")}</div>` : "";
 }
+// F1008 · a anotação do próprio colaborador se edita e se apaga no cartão; a dos outros, não (pedido do Paulo, 03.12.2026)
+function dbMinhaAcoes(x){
+  if(!(x.autor_id===eu.id && (x.origem==="app"||x.origem==="zap_resumo"))) return "";
+  return `<div class="db-acoes db-sem-bt"><button type="button" class="db-meu" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
+    + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
+}
 function dbDespacho(k, ands){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
@@ -12761,7 +12769,7 @@ function dbDespacho(k, ands){
     return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
         <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
         <p class="db-txt${longo ? " db-longo" : ""}">${dbDataHora(x.criado_em)}${esc(t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
-        ${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>`;
+        ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>`;
   };
   let lista = "", dia = "";
   for(const x of ants){ const d = dataSP(x.criado_em); if(d!==dia){ lista += `<div class="db-dia">${fmtBarra(d)}</div>`; dia = d; } lista += umaNota(x); }
@@ -60738,6 +60746,29 @@ async function apagarNotaAtendimento(cliId, idx){
       body:JSON.stringify({campos:c.campos})}).catch(()=>{});
     repintarFicha(); });
 }
+// F1008 · quem escreveu também edita a anotação do atendimento (pedido do Paulo, 03.12.2026)
+function editarNotaAtendimento(cliId, idx){
+  const c=D.cliPorId.get(cliId), n=c && ((c.campos||{}).atendimento||[])[idx]; if(!n) return;
+  if(n.autor_id ? n.autor_id!==eu.id : n.quem!==(eu.nome||"").split(" ")[0]) return aviso("Só quem escreveu edita");
+  caixa(`<h3 style="margin:0 0 8px">Editar anotação</h3>
+    <textarea id="ed-nat" rows="6" aria-label="texto da anotação" style="width:100%;box-sizing:border-box">${esc(n.texto||"")}</textarea>
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px">
+      <button class="btn-mini" onclick="fecharCaixa()">Cancelar</button>
+      <button class="btn-mini pri" onclick="gravarNotaAtendimento('${cliId}',${idx})">Salvar</button></div>`);
+  setTimeout(()=>{ const t=document.getElementById("ed-nat"); if(t) t.focus(); }, 0);
+}
+async function gravarNotaAtendimento(cliId, idx){
+  const c=D.cliPorId.get(cliId); if(!c) return;
+  const notas=[...((c.campos||{}).atendimento||[])], n=notas[idx]; if(!n) return;
+  const texto=((document.getElementById("ed-nat")||{}).value||"").trim();
+  if(!texto) return aviso("Escreva o texto ou use Apagar");
+  if(texto===n.texto){ fecharCaixa(); return; }
+  notas[idx]={...n, texto, editado_em:new Date().toISOString()};
+  const campos={...(c.campos||{}), atendimento:notas};
+  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
+  catch(e){ return aviso("Não editou: tente de novo"); }
+  c.campos=campos; fecharCaixa(); aviso("Anotação editada", false); repintarFicha();
+}
 // checklist dentro da anotação: itens marcáveis, com autor no risco
 async function notaChecklistItem(cliId, idx){
   const el=document.getElementById("nck-"+idx);
@@ -61735,7 +61766,8 @@ function caixaAtendimento(c, ks){
               onkeydown="if(event.key==='Enter'){event.preventDefault();notaChecklistItem('${c.id}',${idx});}"></span>
             ${(n.autor_id ? n.autor_id===eu.id : n.quem===(eu.nome||"").split(" ")[0])?`<button class="cad-lap" style="float:right"
               title="anotação sua, escrita por engano? apaga (a regra da volta)"
-              onclick="apagarNotaAtendimento('${c.id}',${idx})">${CAD_IC.fechar}</button>`:""}
+              onclick="apagarNotaAtendimento('${c.id}',${idx})">${CAD_IC.fechar}</button><button class="btn-mini" style="float:right"
+              title="editar esta anotação sua" onclick="editarNotaAtendimento('${c.id}',${idx})">Editar</button>`:""}
           </span></li>`;}).join("")}
       </ul>`:""}
     </div>
