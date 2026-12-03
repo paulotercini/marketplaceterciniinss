@@ -1027,3 +1027,17 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   const filho = promptPlantao({ ...base, relacao: "filho", cliente: { nome: "Cliente Teste", mesmo_telefone: true, casos: [] } });
   assert.ok(!filho.includes("5000000-00") && filho.includes("não informe número de processo"));
 }
+{
+  // F1018 · imagem recente vai à checagem de legibilidade; o aviso entra no contexto
+  const { imagensRecentes, contexto } = await import("../../zap_plantao/index.ts");
+  const agora = Date.parse("2026-12-03T10:00:00Z");
+  const ms = [
+    { direcao: "entrada", tipo: "texto", texto: "14:15 obrigado", criado_em: "2026-12-03T09:59:00Z" },
+    { direcao: "entrada", tipo: "imagem", texto: null, midia_url: "a.jpg", criado_em: "2026-12-03T09:58:00Z" },
+    { direcao: "entrada", tipo: "imagem", texto: null, midia_url: "b.jpg", criado_em: "2026-12-03T06:00:00Z" },
+  ];
+  assert.deepEqual(imagensRecentes(ms, agora).map((m) => m.midia_url), ["a.jpg"]);
+  const base = { agora: "x", horario: true, mensagens: [], cliente: null };
+  assert.ok(contexto({ ...base, imagemIlegivel: true }).includes("nova fotografia"));
+  assert.ok(!contexto(base).includes("nova fotografia"));
+}

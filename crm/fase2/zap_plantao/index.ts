@@ -95,6 +95,7 @@ export type Contexto = {
   anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
+  imagemIlegivel?: boolean;   // F1018 · foto de documento recente que não se lê
   marcado?: string | null;   // F899 · atendimento já agendado e confirmado (zap_conversas.confirmacao)
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
   pericia?: { tipo: string; data: string; hora: string; local: string | null; profissional: string; ate_hora: string; limite_presenca: string; telefone_em: string; atendido?: string | null } | null;
@@ -563,7 +564,10 @@ export function contexto(x: Contexto) {
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
       + (x.relacao && x.contato ? ` Quem escreve é ${nomeDeTratamento(x.contato) || "um familiar"} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "");
   const trato = nomeDeTratamento(x.contato, x.cliente?.nome, x.relacao);
-  return ferias + marcado + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
+  // F1018 · a foto ilegível é pedida de novo pela própria IA, sem encaminhar à equipe
+  const ileg = x.imagemIlegivel ? `Uma foto de documento enviada pelo cliente há pouco está ilegível. Responda o restante do pedido normalmente ` +
+    `(se ele escolheu um horário oferecido, agende) e, na mesma resposta, peça uma nova fotografia do documento, nítida, com boa luz e o documento inteiro.\n` : "";
+  return ferias + marcado + ileg + `Nome de tratamento de quem escreve: ${trato || "nenhum; escreva sem nome"}.\n` + `Agora: ${x.agora} (horário de Brasília). ${x.horario ? "O escritório está no horário de atendimento." : "O escritório está fora do horário de atendimento."}\n` +
     `Modo: ${x.interativa ? "conversa na hora (ninguém da equipe está na conversa)" : "plantão (a equipe está na conversa e ainda não respondeu)"}.\n` +
     `Advogados: ${advs}. As estagiárias (Ingrid, Meissa) também respondem, mas quem é avisado é o advogado.\n` +
     `Advogado indicado para esta conversa: ${x.advogado || "a equipe"}.\n${ficha}\n` +
@@ -862,6 +866,33 @@ async function ultimaESaida(conversa: string) {
   const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
     `&select=direcao&order=criado_em.desc&limit=1`, { headers: h })).json();
   return Array.isArray(r) && r[0]?.direcao === "saida";
+}
+// F1018 · imagens do cliente das últimas 2 horas (até 3, entre as 10 mensagens mais novas)
+export function imagensRecentes(ms: (MsgImg & { criado_em?: string })[], agora = Date.now()) {
+  return ms.filter((m) => m.direcao === "entrada" && m.tipo === "imagem" && m.midia_url &&
+    (!m.criado_em || agora - Date.parse(m.criado_em) < 2 * 3600_000)).slice(0, 3);
+}
+export const ESQ_LEGIVEL = { type: "object", properties: { ilegivel: { type: "boolean" } }, required: ["ilegivel"], additionalProperties: false };
+export const PROMPT_LEGIVEL = "O cliente de um escritório de advocacia enviou as imagens acima pelo WhatsApp. ilegivel = true se alguma imagem é foto " +
+  "de documento (RG, CNH, carteira de trabalho, carta, laudo, exame, receita, comprovante) cujo texto principal não se consegue ler: borrada, " +
+  "tremida, escura, cortada ou distante. ilegivel = false se todos os documentos se leem ou se não há documento.";
+async function imagemIlegivel(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const ms = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=in.(entrada,saida)` +
+    `&select=direcao,tipo,texto,midia_url,midia_mime,criado_em&order=criado_em.desc&limit=10`, { headers: h })).json();
+  const imgs = imagensRecentes(Array.isArray(ms) ? ms : []);
+  if (!imgs.length) return false;
+  const blocos: unknown[] = [];
+  for (const m of imgs) {
+    const r = await fetch(`${URL_SB}/storage/v1/object/authenticated/anexos/${m.midia_url}`, { headers: h });
+    const tipo = String(m.midia_mime || r.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const u = r.ok ? new Uint8Array(await r.arrayBuffer()) : new Uint8Array();
+    if (!MIME_IMG.includes(tipo) || !u.length || u.length > 4_500_000) continue;
+    blocos.push({ type: "image", source: { type: "base64", media_type: tipo, data: base64(u) } });
+  }
+  if (!blocos.length) return false;
+  blocos.push({ type: "text", text: PROMPT_LEGIVEL });
+  return (await claude(blocos, ESQ_LEGIVEL)).ilegivel === true;
 }
 async function imagemSemRelacao(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
@@ -1909,6 +1940,7 @@ if (typeof Deno !== "undefined") {
           p_assunto: "imagem sem relação com o escritório", p_relato: "", p_nome: "" });
         return json({ acao: "nada", imagem: "sem relação" });
       }
+      if (x.conversa_id) x.imagemIlegivel = await imagemIlegivel(x.conversa_id).catch((e) => { console.error("zap_plantao legível:", String(e)); return false; });
       if (!x.remarcar && semPedido(x.mensagens)) {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
@@ -1977,7 +2009,7 @@ if (typeof Deno !== "undefined") {
       if (acao !== "equipe" && /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|pix para liberar/i.test(ultima)) { acao = "equipe"; r.urgente = true; r.assunto = r.assunto || "possível golpe"; }
       // F642 · mensagem que o CRM não lê (botões, modelo de empresa): a IA pergunta uma vez; da segunda em diante vai à equipe,
       // e não repete o aviso se o escritório já disse que um colaborador vai verificar (Paulo, 17.11.2026)
-      const ilegivel = (m: Msg) => m.direcao === "entrada" && (!m.texto || /veja no celular\]/.test(m.texto));
+      const ilegivel = (m: Msg) => m.direcao === "entrada" && ((!m.texto && m.tipo !== "imagem") || /veja no celular\]/.test(m.texto || ""));
       if ((x.mensagens || []).filter(ilegivel).length >= 2 && ilegivel((x.mensagens || []).slice(-1)[0] || {} as Msg)) {
         const jaAvisou = (x.mensagens || []).some((m: Msg) => m.direcao === "saida" && /colaborador/i.test(m.texto || ""));
         acao = jaAvisou ? "nada" : "equipe";
