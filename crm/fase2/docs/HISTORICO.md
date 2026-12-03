@@ -1455,3 +1455,11 @@ Faixa vermelha, sublinhada e fixa no alto de todas as telas (`faixaZapGeral`, a 
 Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contatos), que o Baileys 7 não confirma; sem isso o WhatsApp derrubava a conexão a cada 50 min com o código 500 (Baileys, issue 2858). A queda passa a registrar no log qual confirmação o servidor cobrou.
 
 - F1000 (03.12.2026, v14.88, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
+
+## F1001 · Lei de Jakob, itens 1 a 5 (03.12.2026, v14.89)
+- Pedido do Paulo em 02.12 ("faça na ordem sugerida"), análise https://claude.ai/artifact/4iZQnMGu3GBNeDrpYWBAj1.
+- Concluir único: "Cumprido" e "Feito" viram Concluir; o "Anotar" que concluía no painel do prazo vira "Concluir…".
+- Reagendar único: "Adiar" do painel do prazo e "Data" da seleção múltipla viram Reagendar ("Corrigir" a data registrada e "Prorrogar" ficam).
+- Enter envia na anotação do prazo e na Análise de Direito (antes Ctrl+Enter); Shift+Enter quebra a linha.
+- Esc na edição em linha pergunta "Descartar a alteração?" quando o texto mudou (escCampo, 00-inicio.js).
+- CRPS em aba, cartão, fase e funil; listas do To Do e mensagens ao cliente mantêm "Conselho de Recursos".

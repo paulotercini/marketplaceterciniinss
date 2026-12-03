@@ -63,7 +63,7 @@ FIX.tarefas = [{ id: "t-f441", titulo: "Tarefa pessoal fictícia", concluida: fa
   const barra = p.locator("#sel-barra");
   conf("a barra diz quantas estão selecionadas", /2 selecionadas/.test(await barra.innerText()));
   const rot = await barra.locator('button [aria-hidden="true"]').allTextContents();
-  conf(`a barra tem Concluir, Passar, Estrela e Data, uma palavra cada (${rot})`, rot.join(",") === "Concluir,Passar,Estrela,Data");
+  conf(`a barra tem Concluir, Passar, Estrela e Reagendar, uma palavra cada (${rot})`, rot.join(",") === "Concluir,Passar,Estrela,Reagendar");
   await p.screenshot({ path: "f443-barra.png" });
   await p.evaluate(() => render()); await p.waitForTimeout(200);
   conf("a seleção sobrevive ao render", await p.locator(".cartao.sel").count() === 2);

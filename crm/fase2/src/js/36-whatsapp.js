@@ -310,7 +310,7 @@ function editarCad(campo, cliId){
   const inp = document.getElementById("cad-ed");
   inp.focus(); if(inp.select) inp.select();
   inp.onkeydown = e => { if(e.key==="Enter") guardarCad(campo, cliId);
-                         if(e.key==="Escape") abrirFicha(cliId); };
+                         if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
   if(cfg.tipo==="opcao") inp.onchange = () => guardarCad(campo, cliId);
 }
 async function guardarCad(campo, cliId){
@@ -564,11 +564,11 @@ function editarEndereco(cliId){
   cep.focus(); cep.select();
   // Enter no CEP busca; Enter em qualquer outro campo guarda
   cep.onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); buscarCep(cliId); }
-                         if(e.key==="Escape") abrirFicha(cliId); };
+                         if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
   ["end-logradouro","end-numero","end-complemento","end-bairro","end-cidade"].forEach(id=>{
     const el = document.getElementById(id);
     el.onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); guardarEndereco(cliId); }
-                          if(e.key==="Escape") abrirFicha(cliId); };
+                          if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
   });
 }
 // A consulta é por BOTÃO, não a cada tecla (decisão do Paulo): sai o CEP e
@@ -720,7 +720,7 @@ function editarRepresentante(cliId){
   ["rep-nome","rep-cpf","rep-qual"].forEach(id=>{
     document.getElementById(id).onkeydown = e => {
       if(e.key==="Enter"){ e.preventDefault(); guardarRepresentante(cliId); }
-      if(e.key==="Escape") abrirFicha(cliId); };
+      if(e.key==="Escape") escCampo(e, ()=>abrirFicha(cliId)); };
   });
 }
 async function guardarRepresentante(cliId, tirar){

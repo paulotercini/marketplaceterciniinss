@@ -367,6 +367,16 @@ function avisoDesfazer(msg, voltar, ms = 8000){
   _desfazerTimer = setTimeout(esconderDesfazer, ms);
   plim("suave");
 }
+// F1001 · Esc na edição em linha pergunta antes de perder o texto alterado (Gmail e Notion guardam o rascunho)
+function campoAlterado(el){
+  const box = (el && el.closest("div,form,td,li")) || el;
+  return !!box && [...box.querySelectorAll("input,textarea")].some(i=>i.type!=="checkbox" && i.value!==i.defaultValue);
+}
+async function escCampo(e, descartar){
+  e.preventDefault(); e.stopPropagation();
+  if(!campoAlterado(e.target) || await confirmar("Descartar a alteração?")) return descartar();
+  e.target.focus();
+}
 // F876 · lista vazia diz uma frase e oferece a próxima ação em botão de uma palavra
 function vazioAcao(txt, rot, js){
   return `<div class="vazio-acao"><p class="meio-sub">${txt}</p>${rot?`<button type="button" class="vazio-bt" onclick="${js}">${esc(rot)}</button>`:""}</div>`;

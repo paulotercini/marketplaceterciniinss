@@ -184,7 +184,7 @@ const FASES = [
   ["peticao_inicial","💡 Petições Iniciais"],
   ["aposentadoria_futura","🙏 Aposentadorias Futuras"],
 ];
-const NOME_FASE = {escritorio:"Escritório", inss:"INSS", conselho:"Conselho", judicial:"Judicial",
+const NOME_FASE = {escritorio:"Escritório", inss:"INSS", conselho:"CRPS", judicial:"Judicial",
   pagamento:"Pagamento", aposentadoria_futura:"Apos. Futura",
   peticao_inicial:"Petições Iniciais", outro:"Outros", encerrado:"Encerrado"};
 
