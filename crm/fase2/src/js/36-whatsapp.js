@@ -1039,8 +1039,12 @@ function fichaIdentificacao(c, creds){
           ${tels.map((t,i)=>`<div class="cad-tel">
             <span class="cad-tel-n">${esc(foneZap(t.numero))}</span>
             <button class="cad-lap" title="editar o telefone" aria-label="editar ${esc(foneZap(t.numero))}" onclick="editarTelefone('${c.id}',${i})">${CAD_IC.lapis}</button>
-            ${t.zap?`<span class="cad-tag">WhatsApp</span>`
-              :`<button class="cad-mini" title="marcar como o WhatsApp do cliente" onclick="marcarZap('${c.id}',${i})">${CAD_IC.zap}é o WhatsApp</button>`}
+            ${/* F1015 · o cliente pode conversar por mais de um número (o marido agendou pela conversa dele): o marcado é o principal,
+                 os outros com conversa também aparecem como WhatsApp */""}
+            ${t.zap?`<span class="cad-tag">WhatsApp${tels.length>1?" principal":""}</span>`
+              :(D.zapFicha||[]).some(z=>fim8(z.telefone)===fim8(t.numero))
+                ?`<span class="cad-tag">WhatsApp</span><button class="cad-mini" title="tornar este o WhatsApp principal do cliente" onclick="marcarZap('${c.id}',${i})">principal</button>`
+                :`<button class="cad-mini" title="marcar como o WhatsApp principal do cliente" onclick="marcarZap('${c.id}',${i})">${CAD_IC.zap}é o WhatsApp</button>`}
             ${t.obs?`<span class="cad-tel-obs">${esc(t.obs)}</span>`:""}
             ${t.de?`<span class="cad-tel-obs cad-tel-de">Este telefone é de: ${esc(telDeTexto(t))}</span>`:""}
             <button class="cad-mini" style="margin-left:auto" title="abrir a conversa no WhatsApp do CRM" onclick="zapDoTelefone('${c.id}',${i})"><span aria-hidden="true">Conversa</span><span class="sr-only">abrir conversa no WhatsApp do CRM</span></button>
