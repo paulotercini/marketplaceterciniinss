@@ -7570,7 +7570,7 @@ html[data-tema="v10"] .esc-v12 .esc-prov input{min-height:30px;padding:0 8px;bor
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.89</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.90</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -25937,7 +25937,7 @@ async function gravarTranscricao(cliId, casoId, resumo, texto, cab, dia){
   let and = null;
   if(k){   // F543: com caso, o resumo é anotação do caso
     try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", texto:nota})}) || []; }catch(e){}
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", texto:nota, ao_todo:true})}) || []; }catch(e){}   // F1003 · o resumo da gravação vai ao To Do
     if(!and) return false;
     api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
       body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});

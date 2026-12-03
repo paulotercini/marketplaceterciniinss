@@ -304,7 +304,7 @@ async function gravarTranscricao(cliId, casoId, resumo, texto, cab, dia){
   let and = null;
   if(k){   // F543: com caso, o resumo é anotação do caso
     try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", texto:nota})}) || []; }catch(e){}
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", texto:nota, ao_todo:true})}) || []; }catch(e){}   // F1003 · o resumo da gravação vai ao To Do
     if(!and) return false;
     api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
       body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
