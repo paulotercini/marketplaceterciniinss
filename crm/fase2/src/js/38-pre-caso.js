@@ -191,18 +191,18 @@ async function desfechoCaso(cliId, forcar, ciente, espOk){
   // F235 · nenhum benefício escolhido cabe (o seguro-defeso de quem trabalhou entre os defesos): pergunta antes de gerar o caso
   const nada = desfechoPorBenef(c).filter(l=>l.acao==="nada");
   if(!ciente && nada.length && nada.length===opcoesSel(c).length)
-    return caixa(`<div class="adr-modal" role="dialog" aria-labelledby="desf-nada"><h3 id="desf-nada">Gerar o caso sem direito?</h3>
+    return caixa(`<div class="adr-modal" role="dialog" aria-labelledby="desf-nada"><h3 id="desf-nada">Criar o caso sem direito?</h3>
       <p class="meio-sub desf-alerta" style="margin:0">${esc(nada.map(l=>`${l.o.rot}: ${l.txt}`).join(" "))}</p>
       <div class="adr-modal-bts"><button type="button" class="adr-bt adr-primario" onclick="fecharCaixa()">Voltar</button>
-      <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',${!!forcar},true)" title="Gerar o caso assim mesmo">Gerar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
+      <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',${!!forcar},true)" title="Criar o caso assim mesmo">Criar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
   // o caso nasce com a procuração e o contrato: sem eles, pergunta antes
   const g = docsGeradosDo(cliId);
   if(!forcar && !(g.proc && g.contr)){
     const falta = [!g.proc && "a procuração", !g.contr && "o contrato"].filter(Boolean).join(" e ");
-    return caixa(`<div class="adr-modal" role="dialog" aria-labelledby="desf-sem"><h3 id="desf-sem">Gerar o caso sem ${falta}?</h3>
+    return caixa(`<div class="adr-modal" role="dialog" aria-labelledby="desf-sem"><h3 id="desf-sem">Criar o caso sem ${falta}?</h3>
       <p class="meio-sub" style="margin:0">Falta gerar ${falta} em Documentos, no primeiro quadro. O caso nasce com eles assinados.</p>
       <div class="adr-modal-bts"><button type="button" class="adr-bt adr-primario" onclick="fecharCaixa();irSubCad('documentos');setTimeout(()=>{const q=document.getElementById('dq-assinar');if(q)q.scrollIntoView({block:'start'})},60)">Gerar os documentos</button>
-      <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',true,true)" title="Gerar o caso assim mesmo">Gerar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
+      <button type="button" class="adr-bt" onclick="fecharCaixa();desfechoCaso('${cliId}',true,true)" title="Criar o caso assim mesmo">Criar<span class="sr-only"> o caso assim mesmo</span></button></div></div>`);
   }
   const a = analisesDaVez(D.cliPorId.get(cliId)||{id:cliId})[0], sv = a && (a.detalhes||{}).servico;
   if(!pc.especie && sv) await mudarPreCasoCampos(cliId, pc.id, p=>{ p.especie = sv.nome; p.cod = sv.cod; p.sub = sv.sub && sv.sub!==sv.cod ? sv.sub : null; });
@@ -1036,7 +1036,7 @@ function pcDaFicha(c){
   return {lista:vivos, arq, vivos:vivos.filter(p=>!p.so_lembrete).length, n:vivos.length+arq.length};
 }
 const PC_MOVER_LIGADO = false;
-const PC_ESTADOS = [["ativo","Ativo"],["futuro","Futuro"],["arquivo","Arquivo"],["caso","Gerar caso"]];
+const PC_ESTADOS = [["ativo","Ativo"],["futuro","Futuro"],["arquivo","Arquivo"],["caso","Criar caso"]];
 function estadoPc(p, fora){ return fora ? "arquivo" : p.so_lembrete ? "futuro" : "ativo"; }
 // F668 · onda 1 do caso em formação (aprovada pelo Paulo em 21.11.2026): a aba Pré-caso saiu do menu; o pré-caso
 // é o próprio caso, com o selo "Em formação" no Casos ▾ e este quadro no alto da tela do caso
@@ -1050,7 +1050,7 @@ function gerarPcHtml(k){
   const as = (k.precaso||{}).assinados||{}, ok = as.proc && as.contr;
   const caixa = (q, r) => `<label class="pcq-ass"><input type="checkbox" data-pc-ass="${esc(k.id)}|${q}"${as[q]?" checked":""}> ${r}${as[q]?` <span class="meio-sub">${esc(quemQuandoPc(as[q]))}</span>`:""}</label>`;
   return `<div class="pcq-gerar">${caixa("proc", "Procuração assinada")}${caixa("contr", "Contrato assinado")}
-    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Gerar<span class="sr-only"> o caso</span></button>
+    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
     <button class="btn-mini" data-pc-encerrar="${esc(k.id)}" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>`;
 }
 async function marcarAssinadoPc(casoId, qual, on){
@@ -1250,9 +1250,9 @@ async function moverPreCaso(cliId, casoId, estado){
       precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:PC_MOVER_PARA.arquivo};
     msg = `Pré-caso encerrado: ${motivo}`;
   } else if(estado==="caso"){
-    const v = await pedirPc("Gerar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
+    const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}">${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
-      <label>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO.inss)}"></label>`, "Gerar");
+      <label>Número <input type="text" data-pcm="numero" placeholder="${esc(ROT_NUM_INICIO.inss)}"></label>`, "Criar");
     if(!v) return;
     if(p.so_lembrete || p.arquivo || k.fase!=="escritorio"){
       const ativo = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p)};
