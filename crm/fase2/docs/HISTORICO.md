@@ -1455,3 +1455,6 @@ Faixa vermelha, sublinhada e fixa no alto de todas as telas (`faixaZapGeral`, a 
 Ponte (F998): confirma o recebimento dos `<status>` de topo (stories dos contatos), que o Baileys 7 não confirma; sem isso o WhatsApp derrubava a conexão a cada 50 min com o código 500 (Baileys, issue 2858). A queda passa a registrar no log qual confirmação o servidor cobrou.
 
 - F1000 (03.12.2026, v14.88, pedido do Paulo): anotação rápida, resposta na linha, resposta à menção e anotação levada do lembrete ao caso passam a ir ao To Do (ao_todo), como o Escrever. Motivo: a anotação de atendimento de 02/12 feita pela anotação rápida não sincronizou.
+
+## F1001 · Painel lateral igual para cliente sem caso e tarefa pessoal (03.12.2026)
+Cliente sem caso abre o painel com Prazo ("Sem prazo"), Atribuição (clientes.campos.atribuido) e Anotações (clientes.campos.atendimento), com Desfazer. Tarefa pessoal abre o mesmo painel: título, Prazo com Hoje/Amanhã/Outra e o mês, Anotações em tarefas.anotacoes (migração f1001).
