@@ -367,7 +367,7 @@ function avisoDesfazer(msg, voltar, ms = 8000){
   _desfazerTimer = setTimeout(esconderDesfazer, ms);
   plim("suave");
 }
-// F1001 · Esc na edição em linha pergunta antes de perder o texto alterado (Gmail e Notion guardam o rascunho)
+// F1002 · Esc na edição em linha pergunta antes de perder o texto alterado (Gmail e Notion guardam o rascunho)
 function campoAlterado(el){
   const box = (el && el.closest("div,form,td,li")) || el;
   return !!box && [...box.querySelectorAll("input,textarea")].some(i=>i.type!=="checkbox" && i.value!==i.defaultValue);
