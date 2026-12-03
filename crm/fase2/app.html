@@ -7593,7 +7593,7 @@ html[data-tema="v10"] .pcf-acoes{display:flex;justify-content:flex-end;margin-to
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.93</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 14.94</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -25800,6 +25800,7 @@ function botaoGravarFicha(cliId){
   const g = atendGravado;
   const [rot, frase] = atendEnviando ? ["Transcrevendo", "transcrevendo a gravação"]
     : atendRec ? ["Parar", "parar a gravação e transcrever"]
+    : gravDeOutro(cliId) ? ["Transcrever", "transcrever antes a gravação pendente de outro cliente"]
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e transcrever"];
@@ -25810,13 +25811,25 @@ function botaoGravarCaso(k){
   if(!k || !podeGravarCaso()) return "";
   const g = atendGravado, [rot, frase] = atendEnviando ? ["Transcrevendo", "transcrevendo a gravação"]
     : atendRec ? ["Parar", "parar a gravação e transcrever"]
+    : gravDeOutro(k.cliente_id) ? ["Transcrever", "transcrever antes a gravação pendente de outro cliente"]
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e salvar o resumo neste caso"];
-  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_MIC}</button>`;
+  return `<button type="button" id="caso-gravar" data-caso="${k.id}" class="esc-ic esc-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="if(gravPendenteDeOutro('${k.cliente_id}'))return;if(!atendRec&&!atendGravado){atendCli='${k.cliente_id}';atendCaso='${k.id}'}gravarAtendimento()">${IC_MIC}</button>`;
 }
 // F543 · no topo da ficha a gravação pergunta antes em qual caso salvar (pedido do Paulo, 11.11.2026)
+// F1010 · a gravação pendente (interrompida ou com falha) de um cliente não se emenda com o atendimento de outro:
+// na ficha de outro cliente o botão transcreve antes a pendente, na ficha de quem foi gravado (02.12: quatro atendimentos viraram um)
+function gravDeOutro(cliId){ const g = atendGravado; return !!(g && !atendRec && g.cli && cliId && g.cli !== cliId); }
+function gravPendenteDeOutro(cliId){
+  if(!gravDeOutro(cliId)) return false;
+  const c = D.cliPorId.get(atendGravado.cli);
+  aviso(`Há uma gravação pendente de ${c ? c.nome : "outro cliente"}. Transcrevo e salvo na ficha dela; depois toque em Gravar para este cliente`, false);
+  transcreverAtendimento();
+  return true;
+}
 async function gravarDaFicha(cliId){
+  if(gravPendenteDeOutro(cliId)) return;
   if(!atendRec && !atendEnviando && !atendGravado){
     const r = await escolherCasoGravacao(cliId); if(r === undefined) return;
     atendCli = cliId; atendCaso = r;
@@ -64085,7 +64098,10 @@ async function tqCarregar(k){
     }
   }catch(e){ rows = []; }
   const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r)});
-  const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : []).map(lin)
+  // F1009 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
+  const todo = k.todo_task_id && k.todo_prazo && k.fase!=="encerrado" && !rows.some(r=>!r.concluida_em && r.lembrar_em===k.todo_prazo) && !(fatal && fatal.lembrar_em===k.todo_prazo)
+    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:k.todo_prazo, colaborador_id:(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])[0], titulo:"Concluir em do Microsoft To Do"} : null;
+  const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
   _TQ.set(k.id, {abertas, feitas, verFeitas:false});
@@ -64115,12 +64131,12 @@ function tqAvatar(id){
 function tqLinha(casoId, r, feita){
   const fat = r.natureza==="fatal";
   return `<div class="tq-it${feita?" tq-feita":""}" data-tq="${r.id}">
-    <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":"Tarefa"}</span>
+    <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":r.natureza==="todo"?"To Do":"Tarefa"}</span>
     <div class="tq-txt"><span class="tq-data">${r.lembrar_em ? tqDataLinha(r.lembrar_em) : "sem data"}</span>${!feita && r.lembrar_em ? tqConta(r.lembrar_em) : ""}
       <div class="tq-desc">${esc(r.desc)}</div></div>
     ${tqAvatar(r.colaborador_id)}
     ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
-    ${podeGravarCaso() ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
+    ${podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
   </div>`;
 }
 
