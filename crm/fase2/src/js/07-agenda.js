@@ -1079,7 +1079,7 @@ async function responderMencao(id, txt){
   const texto = de && de.id!==eu.id ? `@${de.nome.split(" ")[0]} ${txt}` : txt;
   let and;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:m.caso_id, autor_id:eu.id, texto, ao_todo:true, ...(m.andamento_id?{responde_a:m.andamento_id}:{})})}) || []; }   // F999 · vai ao To Do
+      body:JSON.stringify({caso_id:m.caso_id, autor_id:eu.id, texto, ao_todo:true, ...(m.andamento_id?{responde_a:m.andamento_id}:{})})}) || []; }   // F1000 · vai ao To Do
   catch(e){ return aviso("A resposta não gravou — tente de novo"); }
   if(and && Array.isArray(D._andsFicha) && k && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   if(de && de.id!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
