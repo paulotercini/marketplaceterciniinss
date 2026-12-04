@@ -174,6 +174,10 @@ insert into r select 'p28 áudio sem texto espera', pg_temp.ia((select id from l
 update zap_mensagens set texto = 'transcrição do áudio' where id = (select id from l9);
 select zap_plantao_vencidas();
 insert into r select 'p29 com a transcrição, a IA é chamada', pg_temp.ia((select id from l9)) = 'plantao:pedida';
+-- F1043 · a foto sem legenda espera o texto que vem junto
+update zap_conversas set plantao = '{"modo":"lead","n":1}', bot_passo = null, bot_dados = null where id = (select id from y);
+create temp table l10 as select pg_temp.entra((select id from y), null, 'imagem') id;
+insert into r select 'p30 foto sem texto espera', pg_temp.ia((select id from l10)) = 'plantao:agora';
 
 -- 'todos': o caso novo avisa os três advogados e a recepção; o caso com advogado, só ele e a recepção
 update config_app set valor = 'todos' where chave = 'zap_plantao_lead';
