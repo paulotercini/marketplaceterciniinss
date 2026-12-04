@@ -1325,14 +1325,18 @@ function ckAnotZap(m){
   const on = zapAnot.sel.has(m.id);
   return `<label class="zap-anot-ck"><input type="checkbox" ${on?"checked":""} onchange="togAnotZap('${m.id}')" aria-label="Marcar para a anotação">${m.anotada_em?`<small>já anotada</small>`:""}</label>`;
 }
-function cardAnotZap(c, ks){
-  if(!ks.length || !podeGravarCaso()) return "";
-  const a = zapAnot && zapAnot.conv===c.id ? zapAnot : null;
-  if(!a) return `<section class="zp-card zp-anot"><button class="zt-btn zp-anot-bt" onclick="iniciarAnotZap()" title="Resumir as mensagens escolhidas numa anotação do caso">Anotar</button></section>`;
+// pedido do Paulo (03.12): o botão fica em cada caso, para a anotação ir ao caso escolhido
+function botaoAnotZap(c, k){
+  return !podeGravarCaso() || (zapAnot && zapAnot.conv===c.id) ? ""
+    : `<button class="zt-btn zt-assumir zp-anot-bt" onclick="iniciarAnotZap('${k.id}')" title="Resumir mensagens do WhatsApp numa anotação deste caso">Resumir</button>`;
+}
+function cardAnotZap(c, ks, k){
+  const a = zapAnot && zapAnot.conv===c.id && zapAnot.caso===k.id ? zapAnot : null;
+  if(!a || !podeGravarCaso()) return "";
   if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <p class="zp-sub">${a.fase==="ia"?"Resumindo…":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
-      <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Resumir</button></div></section>`;
+      <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></section>`;
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
   return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <label class="zp-sub" for="za-caso">Caso</label>
@@ -1344,18 +1348,18 @@ function cardAnotZap(c, ks){
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
-      <button class="btn-mini forte zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
+      <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
 }
 function repintarAnotZap(){ pintarConversaGuardando(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
-async function iniciarAnotZap(){
+async function iniciarAnotZap(casoId){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c || !c.cliente_id) return;
-  const ks = (D.casosDoCliente.get(c.cliente_id)||[]).filter(k=>k.fase!=="encerrado");
+  const ks = [D.casoPorId.get(casoId)].filter(Boolean);
   // pré-marca o que veio depois da última anotação do caso (o resumo automático não conta)
   let desde = "";
   try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=neq.zap_resumo&excluir=is.false&order=criado_em.desc&limit=1`) || [];
        desde = (u && u.criado_em) || ""; }catch(e){}
   const ms = zapMsgs.filter(m=>anotavelZap(m) && !m.anotada_em && (m.quando_wa||m.criado_em) > desde).slice(-40);
-  zapAnot = {conv:c.id, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
+  zapAnot = {conv:c.id, caso:casoId, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
   repintarAnotZap();
 }
 function togAnotZap(id){ if(!zapAnot) return; zapAnot.sel.has(id) ? zapAnot.sel.delete(id) : zapAnot.sel.add(id); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
@@ -1367,7 +1371,7 @@ async function resumirAnotZap(){
   catch(e){ r = {erro: msgErro(e)}; }
   if(zapAnot!==a) return;
   if(!r || r.erro){ a.fase = "sel"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }
-  a.r = r; a.fase = "res"; repintarAnotZap();
+  a.r = {...r, caso_id:a.caso}; a.fase = "res"; repintarAnotZap();   // o caso é o do botão clicado
 }
 async function gravarAnotZap(){
   const a = zapAnot; if(!a || !a.r) return;
