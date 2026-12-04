@@ -58,6 +58,14 @@ chrome.storage.local.get(['portais_cred', 'auto_rodada']).then(c => {
   }
   $('auto').checked = c.auto_rodada !== false;
 });
+// F989 · o backup da extensão Authenticator preenche as sementes de PAT (GERID), PJe (PDPJ) e eproc
+$('backup').onchange = async e => {
+  const { sementesDoBackup } = await import('./login.js');
+  const s = sementesDoBackup(await e.target.files[0].text());
+  const achou = Object.entries(s).filter(([, v]) => v);
+  for (const [f, v] of achou) $('t-' + f).value = v;
+  $('ok-portais').textContent = achou.length ? `✔ ${achou.length} semente(s) lida(s); confira e salve` : 'nenhuma conta GERID, PDPJ ou Eproc/TJSP no arquivo';
+};
 $('salvar-portais').onclick = async () => {
   // salvar de novo libera a senha que o portal tinha recusado
   const portais_cred = Object.fromEntries(PORTAIS.map(([f]) =>
