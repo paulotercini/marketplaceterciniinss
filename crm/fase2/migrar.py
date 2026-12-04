@@ -1313,6 +1313,27 @@ def data_do_item(texto):
     return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else None
 
 
+# F1065f · texto livre que é cadastro, e não parcela (04.12.2026: 227 linhas abertas assim viravam cobrança na iniciativa)
+RE_NAO_HON_FORTE = re.compile(r"^(?:protocolo|processo(?:\s+judicial)?\s*(?:n[º°o]\.?)?\s*:?\s*\d|proc\.|tjsp|trf\d|https?://|rg\b|matr[íi]cula|chave web|cnpj|bo\s+\w*\d)", re.I)
+RE_NAO_HON = re.compile(
+    r"^(?:(?:ex-?)?espos[ao]|marido|filh[oa]|m[ãa]e|pai|irm[ãa]o?|sogr[oa]|amig[oa]|menor sob guarda|telefone|contato com|ligar\b"
+    r"|rua\b|margem\b|certid[ãa]o|portal da oab|ver pelo portal|acesso pelo|n[ãa]o cadastrado|n[ãa]o salvei|tem pasta"
+    r"|documentos usados|vai fazer requerimento|benef[íi]cio assistencial para|b\d{1,3}$|@|\d{3}\.\d{3}\.\d{3}-\d{2}|\(?\d[\d\s()\-\u202c]{7,})"
+    r"|\banos de idade\b", re.I)
+RE_HON = re.compile(r"honor|parcela|pag|R\$|receb|saldo|entrada|valor|reais|quit|acerto|contrat|acordo|devendo|deve\b|pix|boleto|cobr|%", re.I)
+
+
+def nao_honorario(texto):
+    """'protocolo', 'cadastro' ou None: o item do checklist de 💵 Pagamentos é dado do cliente
+    (protocolo, processo, parente, telefone, endereço, idade), e não parcela."""
+    t = (texto or "").strip()
+    if RE_NAO_HON_FORTE.match(t):
+        return "protocolo"
+    if RE_NAO_HON.search(t) and not RE_HON.search(t):
+        return "cadastro"
+    return None
+
+
 def e_parcela(texto, cpf_cliente=None):
     """O item do checklist de 💵 Pagamentos é parcela, ou dado do cliente?
 
@@ -1324,6 +1345,8 @@ def e_parcela(texto, cpf_cliente=None):
     t = (texto or "").strip()
     if re.fullmatch(r"R\$\s*[\d.]+(?:,\d{2})?", t):
         return True
+    if nao_honorario(t):
+        return False
     tipo, _ = classificar_item_checklist(t, cpf_cliente)
     if tipo in ("dado", "protocolo") and re.fullmatch(r"[\d\s./\-]+", t):
         return bool(valor_do_item(t) or data_do_item(t))
