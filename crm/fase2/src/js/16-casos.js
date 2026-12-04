@@ -592,7 +592,7 @@ function mensagemCobranca(c, p){
 
 O escritório de advocacia previdenciária Paulo Roberto Tercini Filho informa que a parcela de honorários advocatícios (${origem}), no valor de ${moedaTxt(p.valor)}, ${venceu?"venceu":"vence"} em ${fmtBarra(p.vencimento)}.
 
-O pagamento pode ser feito por [FORMA DE PAGAMENTO]. Caso já o tenha efetuado, pedimos a gentileza de desconsiderar esta mensagem e, se possível, enviar o comprovante.
+O pagamento pode ser feito por ${cfgApp("forma_pagamento")||"[FORMA DE PAGAMENTO]"}. Caso já o tenha efetuado, pedimos a gentileza de desconsiderar esta mensagem e, se possível, enviar o comprovante.
 
 Permanecemos à disposição.
 Atenciosamente,
@@ -603,7 +603,7 @@ function abrirCobranca(pgId){
   const c=D.cliPorId.get(p.cliente_id||(D.casoPorId.get(p.caso_id)||{}).cliente_id||clienteAberto)||D.cliPorId.get(clienteAberto);   // F236 · também fora da ficha
   const tel=zapDe(c);
   caixa(`<h3 style="margin:0 0 8px">Mensagem de cobrança</h3>
-    <p class="adr-nota" style="margin-bottom:8px">Confira e troque o [FORMA DE PAGAMENTO] antes de enviar. Nada sai sozinho.</p>
+    <p class="adr-nota" style="margin-bottom:8px">${cfgApp("forma_pagamento") ? "Confira" : "Confira e troque o [FORMA DE PAGAMENTO] antes de enviar (cadastre-a em Configurações)"}. Nada sai sozinho.</p>
     <label class="adr-campo">Texto<textarea id="cob-txt" rows="12" style="width:100%;min-width:min(520px,80vw);font:inherit;font-weight:400;color:var(--texto,#1f1f1f);padding:8px;box-sizing:border-box">${esc(mensagemCobranca(c, p))}</textarea></label>
     <div class="form-linha" style="margin-top:10px">
       <button class="adr-bt" onclick="copiar(document.getElementById('cob-txt').value,'Mensagem copiada')">copiar</button>
@@ -946,8 +946,6 @@ function painelMensagensFicha(c, ks, evs){
     </div>`;
 }
 
-// muda a aba ativa da ficha por código (ex.: atalho "ver na aba Honorários")
-function irAba(i){ abaAtiva=i; repintarFicha(); }
 
 // pop-up "⚖️ Processos": escolher o processo certo sem errar o destino
 function fecharMenuProcessos(){ const m=document.getElementById("menu-processos"); if(m) m.remove(); }

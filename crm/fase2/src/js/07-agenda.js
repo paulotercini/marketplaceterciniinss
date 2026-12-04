@@ -216,7 +216,7 @@ function barraPlanejado(){
   const pode = visaoColab() ? listasDoColab() : null;
   const abas = PLAN_ABAS.filter(([v])=>!pode || pode.includes(v));
   const h = document.getElementById("titulo-lista"); if(h) h.textContent = "Planejado";
-  const m = document.getElementById("conteudo-meio"); if(!m || m.querySelector(":scope > .plan-abas")) return;
+  const m = document.getElementById("conteudo-meio"); if(!m || m.querySelector(":scope > .plan-abas [data-plan-aba]")) return;   // o Mês tem a própria .plan-abas (Hoje, 3 dias, Mês)
   m.insertAdjacentHTML("afterbegin", `<div class="plan-abas" role="tablist" aria-label="Visões do Planejado">${abas.map(([v,r,t])=>
     `<button role="tab" aria-selected="${v===visao}" class="${v===visao?"on":""}" data-plan-aba="${v}" title="${esc(t)}">${r}</button>`).join("")}</div>`);
   m.querySelectorAll("[data-plan-aba]").forEach(b=>b.onclick=()=>{ if(b.dataset.planAba!==visao) irPara(b.dataset.planAba); });
@@ -957,7 +957,7 @@ async function criarCliente(){
     logradouro: rua?rua[1]:ruaTxt.split("—")[0].trim(), numero:num, complemento:"",
     // rua digitada fora da lista: bairro e CEP do Cadastro do Meu INSS, se é a mesma rua
     bairro: rua?rua[2]:(mesmaRuaCad ? tituloOrgao(_ncl.cad.bairro||"") : ""), cidade: rua?"Monte Alto":cidTxt, uf: rua?"SP":ufTxt,
-    cep: rua?soDigitos(rua[0]):(mesmaRuaCad ? _ncl.cad.cep||"" : "")});
+    cep: rua?soDig(rua[0]):(mesmaRuaCad ? _ncl.cad.cep||"" : "")});
   const avisados=await avisarClienteNovo(id);
   // F127 · o CNIS escolhido no cadastro é lido agora, já com o cliente gravado
   const cnisArq=(document.getElementById("ncl-cnis")||{}).files; const cnis=cnisArq&&cnisArq[0];

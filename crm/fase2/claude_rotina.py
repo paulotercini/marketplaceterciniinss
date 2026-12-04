@@ -52,8 +52,33 @@ def eh_abertura_de_exigencia(texto):
     return bool(RE_EXIGENCIA.search(texto or "")) and not RE_EXIG_RESOLVIDA.search(texto or "")
 
 
+# espelho de FERIADOS_FIXOS (33-prazos.js) e de proxDiaUtilAdm (34-prazos.js): o prazo sugerido
+# precisa bater com o que a tela calcula
+FERIADOS_FIXOS = ["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"]
+
+
+def pascoa(ano):
+    a, b, c = ano % 19, ano // 100, ano % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 19 * l) // 433
+    mes = (h + l - 7 * m + 90) // 25
+    return datetime.date(ano, mes, (h + l - 7 * m + 33 * mes + 19) % 32)
+
+
+def eh_dia_util_adm(d):
+    # carnaval e Corpus Christi são ponto facultativo e não prorrogam o prazo administrativo
+    return (d.weekday() < 5 and d.strftime("%m-%d") not in FERIADOS_FIXOS
+            and d != pascoa(d.year) - datetime.timedelta(days=2))
+
+
 def prazo_legal(data_iso, dias=30):
     d = datetime.date.fromisoformat(data_iso[:10]) + datetime.timedelta(days=dias)
+    while not eh_dia_util_adm(d):
+        d += datetime.timedelta(days=1)
     return d.isoformat()
 
 

@@ -130,7 +130,7 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
     const conf = [...m.querySelectorAll(".evento.confirmar")].map(e => e.textContent.replace(/\s+/g, " "));
     const pass = [...m.querySelectorAll(".evento.passado:not(.confirmar)")];
     return { secoes, conf, risco: pass.map(e => getComputedStyle(e.querySelector(".oque strong")).textDecorationLine),
-      avisarPassado: pass.some(e => /avisar cliente/.test(e.textContent)) }; });
+      avisarPassado: pass.some(e => /avisar cliente/i.test(e.textContent)) }; });
   conf("a lista abre com a perícia marcada só no processo, para agendar", /Marcadas nos processos, sem agendamento \(1\)/.test(ag.secoes[0] || "") && ag.conf.some(t => /Claudinei/.test(t) && /agendar com aviso/.test(t)), ag.secoes);
   conf("as que passaram sem confirmação ficam à parte, com as três respostas", ag.secoes.some(t => /Aconteceu\? Confirme \(4\)/.test(t))
     && ["Sueli", "Benedita", "Glória", "Herminda"].every(n => ag.conf.some(t => t.includes(n) && /não compareceu/.test(t) && /remarcada/.test(t))), ag);

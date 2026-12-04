@@ -725,7 +725,7 @@ async function piImagens(){
     for(const [i, d] of pecas.entries()){
       const base = `${String(i+1).padStart(3,"0")} ${nomeSeguro(rotPeca(d))}`;
       try{
-        const r = await fetch(await linkArquivo(d.caminho, 300)); if(!r.ok) throw new Error(r.status);
+        const r = await baixarArquivo(d.caminho, 300);
         if(!/pdf/.test(d.tipo||"")){ zip.file(`${base}.${/png/.test(d.tipo)?"png":"jpg"}`, await r.blob()); n++; continue; }
         const lib = await carregarPdfJs();
         const pdf = await lib.getDocument({data: new Uint8Array(await r.arrayBuffer())}).promise;
@@ -968,8 +968,7 @@ async function baixarDocsZip(casoId, soSel, lista, extras=[]){
     let falhas = 0;
     for(const d of docs){
       try{
-        const r = await fetch(await linkArquivo(d.caminho, 300));
-        if(!r.ok) throw new Error(r.status);
+        const r = await baixarArquivo(d.caminho, 300);
         const tipo = d.tipo || (r.headers.get("content-type")||"").split(";")[0];   // F590 · sem tipo até a leitura do texto
         const ext = /pdf/.test(tipo) ? ".pdf" : /^text\//.test(tipo) ? ".html"
                   : /jpe?g/.test(tipo) ? ".jpg" : /png/.test(tipo) ? ".png" : "";
@@ -1114,8 +1113,7 @@ async function digitalizadosClaude(casoId, soSel){
       const tipo = p.d.tipo||"";
       let bin;
       try{
-        const r = await fetch(await linkArquivo(p.d.caminho, 300));
-        if(!r.ok) throw new Error(r.status);
+        const r = await baixarArquivo(p.d.caminho, 300);
         bin = new Uint8Array(await r.arrayBuffer());
       }catch(e){ falhas++; continue; }
       let origem = null, nPag = 1;

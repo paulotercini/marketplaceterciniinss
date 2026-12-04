@@ -1213,6 +1213,9 @@ function pedirPc(titulo, corpo, ok){
     caixa(`<div class="adr-modal" role="dialog" aria-label="${esc(titulo)}"><h3>${esc(titulo)}</h3>${corpo}
       <div class="adr-modal-bts"><button class="adr-bt" id="pcm-nao">Cancelar</button><button class="adr-bt adr-primario" id="pcm-ok">${esc(ok)}</button></div></div>`);
     const fim = v => { fecharCaixa(); res(v); };
+    // fechar pelo ✕, Esc ou outra caixa por cima conta como Cancelar (sem isso quem espera fica preso)
+    const obs = new MutationObserver(()=>{ if(!document.getElementById("pcm-ok")){ obs.disconnect(); res(null); } });
+    obs.observe(document.getElementById("modal"), {childList:true, subtree:true});
     document.getElementById("pcm-nao").onclick = ()=>fim(null);
     document.getElementById("pcm-ok").onclick = ()=>{
       const vals = {}; document.querySelectorAll("[data-pcm]").forEach(i=>vals[i.dataset.pcm] = i.value.trim());

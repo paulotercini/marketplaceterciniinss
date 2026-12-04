@@ -363,8 +363,7 @@ function perProximoEnvio(){
   const hj = hoje(), h = horaSP(new Date().toISOString());
   if(ehDiaUtil(hj) && h < "08:30") return {dia:hj, hora:"08:30"};
   if(ehDiaUtil(hj) && h < "16:00") return {dia:hj, hora:"16:00"};
-  let d = somaDias(hj, 1); while(!ehDiaUtil(d)) d = somaDias(d, 1);
-  return {dia:d, hora:"08:30"};
+  return {dia:proxDiaUtil(somaDias(hj, 1)), hora:"08:30"};
 }
 const perEnvioTxt = p => (p.dia===hoje() ? "hoje" : perDm(p.dia)+" ("+perSem(p.dia)+")")+", "+p.hora;
 function perDados({e, k}){
@@ -399,7 +398,7 @@ function perDetalhe(p){
 }
 // F562 · o atendimento presencial futuro do cliente (agendamentosFuturos e a agenda carregada, F554)
 const perAtend = (p, modo) => p.cli ? htmlAtend(atendimentosDe({id:p.cli.id, nome:p.cli.nome}), modo) : "";
-function perProxUtil(d){ let x = somaDias(d, 1); while(!ehDiaUtil(x)) x = somaDias(x, 1); return x; }
+const perProxUtil = d => proxDiaUtil(somaDias(d, 1));
 function perAdvSel(p, extra){
   return `<span class="adv${extra||""}" role="group" aria-label="Advogado do atendimento">`+["paulo","amanda"].map(k=>{
     const v = PER_ADV[k];
@@ -840,7 +839,7 @@ function renderVendas(){
       const id=e.dataTransfer.getData("text/lead"); if(!id) return;
       const l=D.leads.find(x=>x.id===id); if(!l || l.etapa===col.dataset.etapa) return;
       l.etapa=col.dataset.etapa;
-      if(l.etapa==="perdido") l.motivo_perda=prompt("Motivo da perda (opcional):")||null;
+      if(l.etapa==="perdido") l.motivo_perda=((await pedirPc("Motivo da perda", `<label>Motivo (opcional) <input type="text" data-pcm="m"></label>`, "Gravar"))||{}).m||null;
       await api(`/rest/v1/leads?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({etapa:l.etapa, motivo_perda:l.motivo_perda||null,
           atualizado_em:new Date().toISOString()})});

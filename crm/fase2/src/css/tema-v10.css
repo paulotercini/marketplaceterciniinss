@@ -458,9 +458,12 @@ html[data-tema="v10"] .tl-banner{background:var(--azul-fundo);color:var(--azul-e
 html[data-tema="v10"] .timeline .tl-lido{margin-left:6px;font-size:12px;color:var(--feito);font-weight:500;vertical-align:middle}
 html[data-tema="v10"] .timeline .tl-li{margin-left:6px;vertical-align:middle;font-size:12px;padding:2px 6px}
 /* ── perícias, prazos, avatares do sistema ──────────────────────────────── */
-html[data-tema="v10"] .evento .data-box{border-radius:6px;font-family:var(--f-mono);font-weight:500}
-html[data-tema="v10"] .evento.futuro .data-box{background:var(--sist)}
-html[data-tema="v10"] .evento.futuro .oque strong{color:var(--sist)}
+/* VIS-04 · perícia agendada é do escritório, não do sistema: uma cor só (a da perícia), título neutro e a data numa linha */
+html[data-tema="v10"] .evento .data-box{border-radius:6px;font-family:var(--f-ui);font-weight:500;white-space:nowrap}
+html[data-tema="v10"] .evento .data-box small{display:inline;font-size:inherit}
+html[data-tema="v10"] .evento .data-box small:first-of-type::before{content:"."}
+html[data-tema="v10"] .evento .data-box small+small::before{content:" · "}
+html[data-tema="v10"] .evento.futuro .oque strong{color:var(--texto);font-weight:500}
 html[data-tema="v10"] .avatar{font-family:var(--f-ui);font-weight:600}
 html[data-tema="v10"] .meio-sub{color:var(--cinza)}
 html[data-tema="v10"] input,html[data-tema="v10"] select,html[data-tema="v10"] textarea,html[data-tema="v10"] button{font-family:inherit}
@@ -667,7 +670,7 @@ html[data-tema="v10"] .painel[data-p="2"] .timeline .quando .avatar.av-fonte:has
 /* F378 · as abas do Planejado (Lista, Mês, Perícias, Casos) */
 .plan-abas{display:flex;gap:2px;border-bottom:1px solid var(--borda);margin:0 0 12px;overflow-x:auto}
 .plan-abas button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:6px 14px;color:var(--cinza);font-weight:500;cursor:pointer;margin-bottom:-1px;white-space:nowrap}
-.plan-abas button.on{color:var(--azul);border-bottom-color:var(--azul);font-weight:600}
+.plan-abas button.on{color:var(--azul);border-bottom-color:var(--azul);font-weight:500}
 @media (hover:hover){.plan-abas button:not(.on):hover{color:var(--texto)}}
 .plan-nat{margin-bottom:10px}
 /* F436 · ideias do Tiimo: a conta do dia, o Hoje por período e as sugeridas */
@@ -862,7 +865,8 @@ html[data-tema="v10"] .db .btn-mini:active,html[data-tema="v10"] .db .db-logo:ac
 html[data-tema="v10"] .db-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 html[data-tema="v10"] .db-cab h3{margin:0;font-size:12px;font-weight:600;color:var(--db-cinza)}
 html[data-tema="v10"] .db-when{font-size:12px;color:var(--db-cinza)}
-html[data-tema="v10"] .db-ant,html[data-tema="v10"] .db-meu{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
+/* VIS-18 · com a cara do btn-mini do mesmo cartão (Concluir, Tudo), em vez de link sublinhado */
+html[data-tema="v10"] .db-ant,html[data-tema="v10"] .db-meu{margin-left:auto;background:var(--p-branco);border:1px solid var(--borda);border-radius:6px;padding:4px 10px;min-height:32px;font:inherit;font-size:13px;font-weight:500;color:var(--db-acc);text-decoration:none;cursor:pointer;white-space:nowrap}
 html[data-tema="v10"] .db-logo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--db-borda);border-radius:8px;background:var(--p-branco);padding:0;cursor:pointer;flex:none;text-decoration:none;color:inherit}
 html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px;height:20px}
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
@@ -879,7 +883,7 @@ html[data-tema="v10"] .db-vermais{margin:4px 0 0}
 html[data-tema="v10"] .db-sem-bt{display:flex;justify-content:flex-end;margin-top:12px}
 html[data-tema="v10"] .db-antigas{margin-top:4px}
 html[data-tema="v10"] .db-antigas .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
-html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--db-cinza)}
+html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--db-cinza)}
 html[data-tema="v10"] .db-vazio{margin:0;font-size:14px;color:var(--db-cinza)}
 html[data-tema="v10"] .db .ae-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db .ae-acoes .btn-mini{padding:6px 14px;min-height:32px;font-size:13px}
@@ -3693,14 +3697,14 @@ html[data-tema="v10"] .jn-tudo.on{background:var(--p-cinza-43);border-color:var(
 html[data-tema="v10"] .jn-tudo:focus-visible,html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .jn-tudo:not(.on):hover,html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-3col > .caso-dir{position:relative}
-html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-17px;top:8px;z-index:calc(var(--z-pagina) + 1);width:16px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
+html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.esq-oculta{grid-template-columns:minmax(0,1fr);grid-template-areas:"dir";grid-template-rows:auto}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta > .caso-esq{display:none}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta > .caso-dir{padding-left:26px}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta .caso-esq-alca{left:0}
 /* F435 · a flecha que recolhe a coluna dos andamentos (pedido do Paulo, 07.11.2026): aponta para a coluna que some */
 html[data-tema="v10"] .app:not(.celular) .caso-3col{position:relative}
-html[data-tema="v10"] .caso-dir-alca{all:unset;cursor:pointer;box-sizing:border-box;grid-area:dir;justify-self:start;align-self:start;margin:48px 0 0 -17px;z-index:calc(var(--z-pagina) + 1);width:16px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
+html[data-tema="v10"] .caso-dir-alca{all:unset;cursor:pointer;box-sizing:border-box;grid-area:dir;justify-self:start;align-self:start;margin:48px 0 0 -18px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .caso-dir-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-dir-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.dir-oculta{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pz esq";grid-template-rows:auto;padding-right:26px}

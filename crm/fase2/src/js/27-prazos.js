@@ -556,6 +556,7 @@ function abrirPainelPrazo(i, fonte){
         <div class="ppz-q-d"><b>${esc(`${SIGLA_DIA[new Date(x.data+"T12:00:00").getDay()]}., ${fmtBarra(x.data)}`)}</b><span>${ultimo}</span></div></div>
       ${barraPz(ini, x, "ppz", gq ? `Mantida até · ${fmtBarra(gq.mantidaAte)}` : "")}
       ${cont ? `<p class="ppz-conta">${esc(cont.txt)}</p>` : ""}
+      ${!gq && k && nat==="fatal" && k.prazo===x.data ? `<p class="ppz-conta"><label for="ppz-ini-d" class="sr-only">Data de início</label><input type="date" id="ppz-ini-d" value="${esc(k.prazo_inicio||"")}" max="${esc(x.data)}"> <button type="button" class="ppz-link" onclick="gravarInicioPrazo('${k.id}',document.getElementById('ppz-ini-d').value)" title="Gravar quando começar este prazo">Começar</button></p>` : ""}
     </section>`;
   // DE ONDE VEM: a anotação que criou o prazo (com quem e quando), ou a explicação da linha; o documento, se houver
   const doc = a && (D.anexos||[]).find(y=>y.andamento_id===a.id);

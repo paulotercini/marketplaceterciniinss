@@ -349,13 +349,16 @@ async function gerarCasoDoPre(cliId, pcId){
   const unico = pcs.length===1;
   const vao = notas.filter(n=>n.precaso_id===pcId || (unico && !n.precaso_id));
   const foram = [];
+  // F1032 · nota de colaborador vai ao To Do; a rápida e a do pré-caso o escrever_todo já leva pela ficha
+  // (levar_notas_cliente, desde NOTAS_DESDE), e a anterior a essa data fica fora para não encher o topo da tarefa
+  const aoTodo = n => !n.gravacao && String(n.em||"") >= "2026-12-02" && n.origem!=="rapida" && !n.precaso_id;
   for(const n of vao){
     const co = (n.autor_id && D.colPorId.get(n.autor_id)) || D.colaboradores.find(x=>(x.nome||"").split(" ")[0]===n.quem);
     const ck = (n.checklist||[]).map(i=>`${i.feito?"☑":"☐"} ${i.texto||i.nome||i.t||""}`).join("\n");
     try{
       const [an] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:k.id, autor_id:(co&&co.id)||eu.id, texto:n.texto + (ck ? "\n"+ck : ""), criado_em:n.em,
-          ...(n.importante?{importante:true}:{}), ...(n.urgente?{urgente:true}:{})})}) || [];
+          ...(n.importante?{importante:true}:{}), ...(n.urgente?{urgente:true}:{}), ...(aoTodo(n)?{ao_todo:true}:{})})}) || [];
       foram.push(n);
       if(an && ehNotaPendente(n)) for(const q of ((n.atribuidos||[]).length ? n.atribuidos : [(co&&co.id)||eu.id])){
         try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},

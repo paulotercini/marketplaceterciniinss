@@ -118,7 +118,7 @@ function escolherProcesso(cliId, ativos){
         </div>
         <div class="esc-cols">${lista.map(g=>{ const nb = nbDe(g); return g.ks.map(k=>cartaoEscolha(cliId, k, i++, minhas.get(k.id) || null, meuId===k.id, nb)).join(""); }).join("")}</div>
         <div class="proc-org"><span class="meio-sub">${ordem.length<10?`Teclas 1 a ${ordem.length} escolhem o caso.`:""}</span><button class="btn-mini${nOrg?" forte":""}" onclick="fecharEscolha();abrirOrganizar('${cliId}')"
-          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar${nOrg?`: ${nOrg} sugestão(ões)`:""}<span class="sr-only"> os números destes casos</span></button></div>
+          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar${nOrg?`: ${nOrg} ${nOrg===1?"sugestão":"sugestões"}`:""}<span class="sr-only"> os números destes casos</span></button></div>
       </div>
     </div>`;
   document.getElementById("modal").style.display="block";

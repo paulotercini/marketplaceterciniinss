@@ -1587,6 +1587,16 @@ def test_f1032_nota_da_ficha_sem_caso_vai_a_tarefa_aberta_uma_vez():
     assert gc2.alvos == [] and gc2.criadas == []
 
 
+def test_f1050_nota_do_atendimento_do_pre_caso_vai_a_tarefa_aberta():
+    nota = {"em": "2026-12-04T13:00:00Z", "quem": "Paulo", "texto": "Pedir o CNIS.", "precaso_id": "p1"}
+    solta = {"em": "2026-12-04T14:00:00Z", "quem": "Paulo", "texto": "Sem pré-caso."}
+    chamadas, gc = [], _GCN("Corpo.")
+    rest = _rest_notas({"atendimento=like.": [_cli_nota(atendimento=[nota, solta])],
+                        "lembretes?cliente_id": [{"detalhes": {"todo_task_id": "TL"}}]}, chamadas)
+    escrever_todo.levar_notas_cliente(rest, gc)
+    assert gc.alvos == [("LA", "TL")] and gc.corpo == "04.12.2026 (P): Pedir o CNIS.\n\nCorpo."
+
+
 def test_f1032_estrela_do_cliente_sem_caso_vira_importancia_e_desmarca():
     chamadas, gc = [], _GCN()
     rest = _rest_notas({"importante=eq.true": [_cli_nota(importante=True)],

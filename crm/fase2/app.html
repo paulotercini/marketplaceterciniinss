@@ -371,7 +371,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .modelo .cab{display:flex;gap:8px;align-items:center}
   .modelo .cab strong{flex:1}
   .modelo .previa{font-size:13px;color:var(--cinza);margin-top:6px;white-space:pre-wrap}
-  .btn-mini{border:1px solid var(--borda);background:var(--branco);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--azul);white-space:nowrap}
+  .btn-mini{border:1px solid var(--borda);background:var(--branco);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--azul);white-space:nowrap;text-decoration:none}
   .exig{background:var(--p-vermelho-2);border:1px solid var(--p-vermelho-9);border-radius:8px;padding:8px 12px;margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
   .exig strong{color:var(--vermelho)}
   .chip.exig-chip{background:var(--p-vermelho-2);color:var(--vermelho)}
@@ -1193,11 +1193,6 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .cal-leg.on{border-color:var(--azul);color:var(--azul);font-weight:600;background:var(--branco)}
   .cal-leg.limpar{color:var(--vermelho)}
   .cal-leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
-  .cal-abas{display:flex;gap:6px;margin-bottom:10px}
-  .cal-aba{border:1px solid var(--borda);background:rgba(255,255,255,.75);color:var(--cinza);
-    border-radius:16px;padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer}
-  @media (hover:hover) and (pointer:fine){.cal-aba:hover{background:var(--branco)}}
-  .cal-aba.on{background:var(--azul);border-color:var(--azul);color:var(--p-branco)}
   .cal-topo select{padding:6px 8px;border:1px solid var(--borda);border-radius:8px;
     background:var(--branco);font:inherit;font-size:14px;cursor:pointer}
   /* Hoje / próximos 3 dias: um bloco por dia */
@@ -2024,7 +2019,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .zt-btn.ic{width:32px;padding:0;justify-content:center;color:var(--cinza)}
   .zt-btn.pri{background:var(--azul);border-color:var(--azul);color:var(--p-branco)}
   /* F361 · ninguém atende: o Assumir é o primeiro botão do topo, verde e com a palavra também no celular */
-  .zt-btn.zt-assumir{background:var(--p-verde-24);border-color:var(--p-verde-24);color:var(--p-branco);font-weight:700;padding-inline:14px;box-shadow:0 0 0 3px rgba(30,126,52,.18)}
+  .zt-btn.zt-assumir{background:var(--p-verde-24);border-color:var(--p-verde-24);color:var(--p-branco);font-weight:500;padding-inline:14px;box-shadow:0 0 0 3px color-mix(in srgb,var(--p-verde-24) 18%,transparent)}
   .zt-btn.zt-assumir span{display:inline!important}
   .zt-btn.zt-assumir span.sr-only{position:absolute!important}
   @media (hover:hover) and (pointer:fine){.zt-btn.zt-assumir:hover{background:var(--p-verde-34)}}
@@ -2102,6 +2097,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .zap-escrever .btn-rap.ze-enviar{height:40px;padding:0 18px;border-radius:8px;background:var(--azul);border:1px solid var(--azul);color:var(--p-branco)}
   .zap-escrever.modo-nota .btn-rap.ze-enviar{background:var(--prox,var(--p-laranja-43));border-color:var(--prox,var(--p-laranja-43))}
   .zp-card{background:var(--branco);border:1px solid var(--borda);border-radius:10px;padding:12px}
+  .zp-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
   .zp-card h3{margin:0;font:600 16px var(--f-tit,inherit);color:var(--texto)}
   .zp-card h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--cinza-claro,var(--cinza))}
   /* F1017 · Anotar pelo WhatsApp */
@@ -2254,7 +2250,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   /* 29.10.2026 · a lista sem letra sobre letra, também na coluna estreita (~290 px) e no celular: a fila mostra o número
      embaixo do nome, os filtros ficam numa linha que rola de lado, e a linha do nome leva só o nome e a hora (o advogado
      desce para a linha de baixo) */
-  .zl-filas button{height:auto;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  .zl-filas button{height:auto;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
     gap:1px;line-height:1.15;padding:4px 2px;min-width:0;overflow:hidden}
   .zl-filas .n{font-size:12px;font-variant-numeric:tabular-nums}
   .zl-filas.cinco button{font-size:12px;letter-spacing:-.02em;padding:4px 0}   /* F834 · cinco filas a 12px: "Pendentes" cabia a 11px */
@@ -2548,6 +2544,9 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     box-shadow:var(--sombra-janela);opacity:0;transition:opacity .15s,transform .15s;
     pointer-events:none;z-index:calc(var(--z-painel) + 39)}
   .aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* o aviso (e o Desfazer, que aceita clique por 30 s) não tapa o botão do modal nem o campo de escrever do WhatsApp */
+  body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto}
+  body:has(.app.zap-conv-aberta:not(.celular)) .aviso{bottom:136px}   /* sem "~ .aviso": esse molde é o do celular (f376) */
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
   .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
@@ -3514,9 +3513,12 @@ html[data-tema="v10"] .tl-banner{background:var(--azul-fundo);color:var(--azul-e
 html[data-tema="v10"] .timeline .tl-lido{margin-left:6px;font-size:12px;color:var(--feito);font-weight:500;vertical-align:middle}
 html[data-tema="v10"] .timeline .tl-li{margin-left:6px;vertical-align:middle;font-size:12px;padding:2px 6px}
 /* ── perícias, prazos, avatares do sistema ──────────────────────────────── */
-html[data-tema="v10"] .evento .data-box{border-radius:6px;font-family:var(--f-mono);font-weight:500}
-html[data-tema="v10"] .evento.futuro .data-box{background:var(--sist)}
-html[data-tema="v10"] .evento.futuro .oque strong{color:var(--sist)}
+/* VIS-04 · perícia agendada é do escritório, não do sistema: uma cor só (a da perícia), título neutro e a data numa linha */
+html[data-tema="v10"] .evento .data-box{border-radius:6px;font-family:var(--f-ui);font-weight:500;white-space:nowrap}
+html[data-tema="v10"] .evento .data-box small{display:inline;font-size:inherit}
+html[data-tema="v10"] .evento .data-box small:first-of-type::before{content:"."}
+html[data-tema="v10"] .evento .data-box small+small::before{content:" · "}
+html[data-tema="v10"] .evento.futuro .oque strong{color:var(--texto);font-weight:500}
 html[data-tema="v10"] .avatar{font-family:var(--f-ui);font-weight:600}
 html[data-tema="v10"] .meio-sub{color:var(--cinza)}
 html[data-tema="v10"] input,html[data-tema="v10"] select,html[data-tema="v10"] textarea,html[data-tema="v10"] button{font-family:inherit}
@@ -3723,7 +3725,7 @@ html[data-tema="v10"] .painel[data-p="2"] .timeline .quando .avatar.av-fonte:has
 /* F378 · as abas do Planejado (Lista, Mês, Perícias, Casos) */
 .plan-abas{display:flex;gap:2px;border-bottom:1px solid var(--borda);margin:0 0 12px;overflow-x:auto}
 .plan-abas button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:6px 14px;color:var(--cinza);font-weight:500;cursor:pointer;margin-bottom:-1px;white-space:nowrap}
-.plan-abas button.on{color:var(--azul);border-bottom-color:var(--azul);font-weight:600}
+.plan-abas button.on{color:var(--azul);border-bottom-color:var(--azul);font-weight:500}
 @media (hover:hover){.plan-abas button:not(.on):hover{color:var(--texto)}}
 .plan-nat{margin-bottom:10px}
 /* F436 · ideias do Tiimo: a conta do dia, o Hoje por período e as sugeridas */
@@ -3918,7 +3920,8 @@ html[data-tema="v10"] .db .btn-mini:active,html[data-tema="v10"] .db .db-logo:ac
 html[data-tema="v10"] .db-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 html[data-tema="v10"] .db-cab h3{margin:0;font-size:12px;font-weight:600;color:var(--db-cinza)}
 html[data-tema="v10"] .db-when{font-size:12px;color:var(--db-cinza)}
-html[data-tema="v10"] .db-ant,html[data-tema="v10"] .db-meu{margin-left:auto;background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:13px;color:var(--db-acc);text-decoration:underline;cursor:pointer;white-space:nowrap}
+/* VIS-18 · com a cara do btn-mini do mesmo cartão (Concluir, Tudo), em vez de link sublinhado */
+html[data-tema="v10"] .db-ant,html[data-tema="v10"] .db-meu{margin-left:auto;background:var(--p-branco);border:1px solid var(--borda);border-radius:6px;padding:4px 10px;min-height:32px;font:inherit;font-size:13px;font-weight:500;color:var(--db-acc);text-decoration:none;cursor:pointer;white-space:nowrap}
 html[data-tema="v10"] .db-logo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--db-borda);border-radius:8px;background:var(--p-branco);padding:0;cursor:pointer;flex:none;text-decoration:none;color:inherit}
 html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px;height:20px}
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
@@ -3935,7 +3938,7 @@ html[data-tema="v10"] .db-vermais{margin:4px 0 0}
 html[data-tema="v10"] .db-sem-bt{display:flex;justify-content:flex-end;margin-top:12px}
 html[data-tema="v10"] .db-antigas{margin-top:4px}
 html[data-tema="v10"] .db-antigas .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
-html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--db-cinza)}
+html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--db-cinza)}
 html[data-tema="v10"] .db-vazio{margin:0;font-size:14px;color:var(--db-cinza)}
 html[data-tema="v10"] .db .ae-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db .ae-acoes .btn-mini{padding:6px 14px;min-height:32px;font-size:13px}
@@ -6749,14 +6752,14 @@ html[data-tema="v10"] .jn-tudo.on{background:var(--p-cinza-43);border-color:var(
 html[data-tema="v10"] .jn-tudo:focus-visible,html[data-tema="v10"] .caso-esq-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .jn-tudo:not(.on):hover,html[data-tema="v10"] .caso-esq-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-3col > .caso-dir{position:relative}
-html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-17px;top:8px;z-index:calc(var(--z-pagina) + 1);width:16px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
+html[data-tema="v10"] .caso-esq-alca{all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:-18px;top:8px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.esq-oculta{grid-template-columns:minmax(0,1fr);grid-template-areas:"dir";grid-template-rows:auto}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta > .caso-esq{display:none}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta > .caso-dir{padding-left:26px}
 html[data-tema="v10"] .app:not(.celular) .caso-3col.esq-oculta .caso-esq-alca{left:0}
 /* F435 · a flecha que recolhe a coluna dos andamentos (pedido do Paulo, 07.11.2026): aponta para a coluna que some */
 html[data-tema="v10"] .app:not(.celular) .caso-3col{position:relative}
-html[data-tema="v10"] .caso-dir-alca{all:unset;cursor:pointer;box-sizing:border-box;grid-area:dir;justify-self:start;align-self:start;margin:48px 0 0 -17px;z-index:calc(var(--z-pagina) + 1);width:16px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
+html[data-tema="v10"] .caso-dir-alca{all:unset;cursor:pointer;box-sizing:border-box;grid-area:dir;justify-self:start;align-self:start;margin:48px 0 0 -18px;z-index:calc(var(--z-pagina) + 1);width:24px;height:34px;display:grid;place-items:center;border:1px solid var(--borda);border-radius:6px;background:var(--p-branco);color:var(--p-cinza-34);font-size:15px;line-height:1}
 html[data-tema="v10"] .caso-dir-alca:focus-visible{outline:2px solid var(--p-cinza-43);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .caso-dir-alca:hover{background:var(--p-ambar-3)}}
 html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col.dir-oculta{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pz esq";grid-template-rows:auto;padding-right:26px}
@@ -7611,7 +7614,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.02</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.10</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8198,19 +8201,29 @@ async function api(caminho, opcoes={}, tentativa=0){
 // laudo médico e CNIS não podem ficar num endereço que funciona para sempre.
 const BUCKET = "anexos";
 async function subirArquivo(caminho, arquivo, bucket=BUCKET, upsert=false){
-  const r = await fetch(`${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/${bucket}/${caminho}`,{
+  const enviar = () => fetch(`${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/${bucket}/${caminho}`,{
     method:"POST",
     headers:{ apikey: CONFIG.ANON_KEY,
               Authorization: "Bearer " + (sessao ? sessao.access_token : CONFIG.ANON_KEY),
               "Content-Type": arquivo.type || "application/octet-stream", ...(upsert ? {"x-upsert":"true"} : {}) },
     body: arquivo });
-  if(!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0,200)}`);
+  let r = await enviar(), corpo = r.ok ? "" : await r.text();
+  // o Storage responde ao token vencido com 400/401/403 e "jwt expired"/"InvalidJWT", não só com 401 como o api()
+  if([400,401,403].includes(r.status) && sessao && /jwt|token|unauthori/i.test(corpo) && await renovar()){
+    r = await enviar(); corpo = r.ok ? "" : await r.text(); }
+  if(!r.ok) throw new Error(`${r.status}: ${corpo.slice(0,200)}`);
   return true;
 }
 async function linkArquivo(caminho, segundos=120, bucket=BUCKET){
   const d = await api(`/storage/v1/object/sign/${bucket}/${caminho}`,
     {method:"POST", body:JSON.stringify({expiresIn:segundos})});
   return CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/storage/v1" + d.signedURL;
+}
+// o corpo de erro do Storage (JSON) não pode seguir como arquivo: falha antes de usá-lo
+async function baixarArquivo(caminho, segundos=120, bucket=BUCKET){
+  const r = await fetch(await linkArquivo(caminho, segundos, bucket));
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r;
 }
 async function abrirAnexo(id, lista){
   const a=(lista||D.anexos||[]).find(x=>x.id===id); if(!a) return;
@@ -8223,7 +8236,8 @@ async function abrirAnexo(id, lista){
     // script). Abre num visualizador próprio, com o documento num iframe
     // SANDBOX — o script que o PJe embute não roda, e nada dele alcança o CRM
     if(/^text\//.test(a.tipo||"")){
-      const html = await (await fetch(url)).text();
+      const r = await fetch(url); if(!r.ok) throw new Error("HTTP "+r.status);
+      const html = await r.text();
       if(/^\s*</.test(html)){
         const pag = `<!doctype html><meta charset="utf-8"><title>${esc(a.nome||"documento")}</title>`
           + `<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style>`
@@ -8659,9 +8673,9 @@ async function sincronizarToDoAgora(){
   if(syncRodando) return;
   let tok = (cfgApp("gh_token")||"").trim();
   if(!tok){
-    tok = (prompt("Cole o token do GitHub para disparar a sincronização.\n\n"
-      +"Criar em github.com → Settings → Developer settings → Fine-grained tokens:\n"
-      +"só o repositório marketplaceterciniinss, permissão Actions: Read and write.")||"").trim();
+    tok = ((await pedirPc("Token do GitHub", `<p class="meio-sub">Criar em github.com → Settings → Developer settings → Fine-grained tokens:
+      só o repositório marketplaceterciniinss, permissão Actions: Read and write.</p>
+      <label>Token <input type="password" autocomplete="off" data-pcm="tok" required></label>`, "Guardar"))||{}).tok||"";
     if(!tok) return;
     await guardarCfgApp("gh_token", tok);
   }
@@ -9546,10 +9560,12 @@ async function trazerParaHoje(){
   const ks = casosDeDiasAnteriores(null); if(!ks.length) return;
   try{
     // um a um: o índice único do dia devolve 409 para o que outra aba já trouxe, e esse se ignora
-    await Promise.all(ks.map(k=>api(`/rest/v1/meu_dia`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({colaborador_id:eu.id, caso_id:k.id, dia:hoje()})}).catch(()=>{})));
+    const r = await Promise.allSettled(ks.map(k=>api(`/rest/v1/meu_dia`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({colaborador_id:eu.id, caso_id:k.id, dia:hoje()})}).catch(e=>{ if(e.status!==409) throw e; })));
     D.meudia = await todas("meu_dia",`select=*&dia=eq.${hoje()}`);
-    aviso(`${ks.length} trazido${ks.length>1?"s":""} para o seu Meu Dia ☀️`);
+    const ok = r.filter(x=>x.status==="fulfilled").length;
+    if(ok<ks.length) aviso(ok ? `${ok} de ${ks.length} trazidos. Não foi possível trazer os outros` : "Não foi possível trazer para o Meu Dia");
+    else aviso(`${ks.length} trazido${ks.length>1?"s":""} para o seu Meu Dia ☀️`);
   }catch(e){ aviso("Não foi possível trazer para o Meu Dia"); }
   montarSidebar(); render();
 }
@@ -9558,8 +9574,11 @@ async function moverCaso(casoId, lista){
   const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===lista) return fecharMenuMover();
   const fase=(LISTAS_MOVER.find(([l])=>l===lista)||[])[1];
   const limpaEtapa = fase && fase!==k.fase && k.etapa && !etapasAceitas(fase).includes(k.etapa);
-  k.mover_para=lista; if(fase) k.fase=fase; if(limpaEtapa) k.etapa=null;
-  await patchCaso(casoId, {mover_para:lista, ...(fase?{fase}:{}), ...(limpaEtapa?{etapa:null}:{})});
+  // grava antes de mudar a memória: falha não deixa a tela com o caso movido até o F5
+  const campos = {mover_para:lista, ...(fase?{fase}:{}), ...(limpaEtapa?{etapa:null}:{})};
+  try{ await patchCaso(casoId, campos); }
+  catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
+  Object.assign(k, campos);
   fecharMenuMover();
   aviso(`Movido para ${lista} — a sincronização do To Do não desfaz a mudança`);
   montarSidebar(); render();
@@ -11763,7 +11782,7 @@ function linhaUltimasColetas(){
     const ch = c.fonte==="pje-processo" || (c.fonte==="crps" && c.login==="cliente") ? null : c.fonte==="pje" ? `pje:${c.host||""}:${c.grau||""}` : c.fonte==="prazos" ? `prazos:${c.sistema||""}:${c.host||""}` : c.fonte;
     if(ch && !vistas.has(ch)) vistas.set(ch, c);
   }
-  let limite = somaDias(hoje(),-1); while(!ehDiaUtil(limite)) limite = somaDias(limite,-1);
+  const limite = ultimoDiaUtil();
   return `<p class="meio-sub ult-coletas">Última leitura de cada portal: ${[...vistas.values()].map(c=>{ const d = dataSP(c.criado_em), velha = d<limite;
     const nome = c.fonte==="pat" ? "🌻 INSS" : c.fonte==="pje" ? `${rotuloSistemaPje(c)}${c.grau?` · ${c.grau}`:""}` : c.fonte==="prazos" ? `⏰ Prazos · ${rotuloSistemaPje(c)}` : "🖥 Recursos";
     return `<span${velha?` style="color:var(--vermelho)" title="mais de um dia útil sem coleta: rode a extensão"`:""}>${esc(nome)} ${esc(fmt(d).slice(0,5))} ${esc(horaSP(c.criado_em))}</span>`; }).join(" · ")}</p>`;
@@ -12796,7 +12815,7 @@ function dbDespacho(k, ands){
   for(const x of ants){ const d = dataSP(x.criado_em); if(d!==dia){ lista += `<div class="db-dia">${fmtBarra(d)}</div>`; dia = d; } lista += umaNota(x); }
   const corpo = nota ? vis.map(umaNota).join("") : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
   const resto = topo.length - 3 - ants.length;
-  const ant = `<button type="button" class="db-ant" aria-expanded="${aberto}" onclick="dbVerAnt('${k.id}', ${aberto ? 0 : 10})">${aberto ? "Recolher" : `Ver anotações anteriores${topo.length>3 ? ` (${topo.length-3})` : ""}`}</button>`;
+  const ant = `<button type="button" class="db-ant" aria-expanded="${aberto}" onclick="dbVerAnt('${k.id}', ${aberto ? 0 : 10})">${aberto ? "Recolher" : `Anteriores${topo.length>3 ? ` (${topo.length-3})` : ""}<span class="sr-only">: ver anotações anteriores</span>`}</button>`;
   const mais = aberto && resto > 0 ? `<button type="button" class="db-ant" onclick="dbVerAnt('${k.id}', ${nAnt+10})">Ver mais ${Math.min(10, resto)}</button>` : "";
   return `<section class="db db-desp" aria-label="Andamentos do Escritório">
     <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>Andamentos do Escritório</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
@@ -13399,8 +13418,10 @@ function ligarCartoes(){
   document.querySelectorAll("[data-fogo]").forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const k = D.casoPorId.get(b.dataset.fogo); if(!k) return;
-    k.urgente = !k.urgente;
-    await patchCaso(k.id, {urgente:k.urgente});
+    const v = !k.urgente;
+    try{ await patchCaso(k.id, {urgente:v}); }
+    catch(_){ return aviso("Não foi possível marcar"); }
+    k.urgente = v;
     b.classList.toggle("on", k.urgente);
     aviso(k.urgente?"🔥 Marcado como URGENTE":"Urgência removida");
   });
@@ -13591,27 +13612,9 @@ function renderBase(){
   }
   document.querySelectorAll("[data-fcol]").forEach(b=>b.onclick=()=>{ filtroColab=b.dataset.fcol||null; render(); });
   document.querySelectorAll("[data-fesp]").forEach(b=>b.onclick=()=>{ const e=b.dataset.fesp; if(!e) filtroEsp.clear(); else filtroEsp.has(e)?filtroEsp.delete(e):filtroEsp.add(e); render(); });
-  const cm = document.getElementById("chip-matriz"); if(cm) cm.onclick = () => { matrizImp = !matrizImp; render(); };
   ligarCartoes();
   // F236 · a linha diz o próximo passo: o texto da tarefa vem do banco na primeira vez
   buscarTextosAgenda(casosSel.map(k=>(agendaPorCaso().get(k.id)||{}).andId).filter(Boolean));
-}
-
-// F295 · a matriz importante × urgente (Onda D do fluxo do To Do): a ⭐ e o ⚡ do caso em quatro quadros. O quarto
-// (nem ⭐ nem ⚡) é o acervo inteiro, por isso só conta
-let matrizImp = false;
-function matrizImportante(col){
-  const ks = ativos().filter(k=>(k.importante || k.urgente) && (!col || ehDoColab(k, col)));
-  const q = (tit, sub, f, tom) => { const g = ks.filter(f);
-    return `<section class="mz-q" data-tom="${tom}"><h3 class="secao">${tit} <span class="pl-n">${g.length}</span></h3><p class="meio-sub">${sub}</p>`
-      + (grupoClientes(g).map(([c,x])=>cartaoCliente(c,x)).join("") || `<p class="meio-sub">Nenhum.</p>`) + `</section>`; };
-  const resto = ativos().filter(k=>!k.importante && !k.urgente && (!col || ehDoColab(k, col))).length;
-  return `<div class="mz-grade">`
-    + q("⭐⚡ Importante e urgente", "Fazer hoje.", k=>k.importante && k.urgente, "venc")
-    + q("⚡ Urgente, sem ⭐", "Resolver rápido ou passar a outra pessoa.", k=>k.urgente && !k.importante, "hoje")
-    + q("⭐ Importante, sem urgência", "Marcar a data de volta.", k=>k.importante && !k.urgente, "")
-    + `<section class="mz-q"><h3 class="secao">Nem ⭐ nem ⚡ <span class="pl-n">${resto}</span></h3><p class="meio-sub">Seguem nas listas pela data de volta.</p></section>`
-    + `</div>`;
 }
 
 // ── Meu Dia (com filtro por colaborador) ──────────────────────────────────
@@ -14412,8 +14415,7 @@ function docsDoMovimento(lista, k, origem, docs, oid, momento){
 // o texto do documento guardado: PDF pelo pdf.js (linhas na ordem da folha),
 // HTML pelo próprio navegador. PDF digitalizado devolve null — sem OCR.
 async function textoDoDocumento(caminho, semErroDoPdf){
-  const r = await fetch(await linkArquivo(caminho, 300));
-  if(!r.ok) throw new Error("HTTP "+r.status);
+  const r = await baixarArquivo(caminho, 300);
   const tipo = (r.headers.get("content-type")||"").split(";")[0];
   const blob = await r.blob();
   // o Storage devolve HTML como text/plain: reconhece pelo conteúdo, e tira
@@ -15041,7 +15043,6 @@ async function aplicarPrazos(coletaId){
   if(!c) return aviso("Não achei essa coleta");
   const d = c.dados || {};
   const origem = `${d.sistema||""}:${d.host||""}`;
-  const soDig = x => String(x||"").replace(/\D/g,"");
   const casaNum = (x, dig) => soDig(x.processo)===dig
     || (Array.isArray(x.processos) && x.processos.some(q=>soDig(q && (q.numero||q))===dig));
   const casoDe = dig => D.casos.find(x=>!x.encerrado_em && casaNum(x, dig)) || D.casos.find(x=>casaNum(x, dig)) || null;
@@ -15325,10 +15326,9 @@ function eventoNoTexto(texto){
 // saem da terminação do tipo (Julgamento/agendamento → masculino)
 const evFem = tipo => !/o$/i.test(String(tipo||"").trim());
 function diasUteisAntes(iso, n){
-  const d = new Date(iso+"T12:00:00"); let c = 0;
-  while(c < n){ d.setDate(d.getDate()-1); const w = d.getDay(); if(w!==0 && w!==6) c++; }
-  const s = d.toLocaleDateString("sv");
-  return s < hoje() ? hoje() : s;          // perícia depois de amanhã: avisa hoje
+  let d = iso, c = 0;                      // feriado não conta, como em uteisAntesPer (perícias)
+  while(c < n){ d = somaDias(d, -1); if(ehDiaUtil(d)) c++; }
+  return d < hoje() ? hoje() : d;          // perícia depois de amanhã: avisa hoje
 }
 const evJaAgendado = (casoId, data) =>
   (D.eventos||[]).some(e=>e.caso_id===casoId && dataSP(e.data_hora)===data && e.status!=="cancelada");
@@ -15911,20 +15911,6 @@ function blocoSinalizados(){
           ${a.botoes}
         </div>`;
       }).join("");
-}
-
-// as primeiras novidades, para caber no topo de outra lista sem tomar conta
-function blocoNovidadesTopo(){
-  const ns = novidades().slice().sort((a,b)=>(novPede(b)?1:0)-(novPede(a)?1:0));   // F236 · prazo e perícia antes do informativo
-  if(!ns.length) return "";
-  const mostra = ns.slice(0,5);
-  // F236 · o atalho só aparece para quem tem a tela das Novidades (a barra do colaborador é a do To Do)
-  const abre = !visaoColab() || listasDoColab().includes("novidades");
-  return `<h3 class="secao">📣 Novidades dos portais (${ns.length})</h3>`
-    + mostra.map(a=>linhaNovidade(a)).join("")
-    + (ns.length>mostra.length && abre
-        ? `<p class="meio-sub"><a href="#" id="ver-novidades">ver as ${ns.length} novidades ↗</a></p>`
-        : "");
 }
 
 // F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele
@@ -16546,7 +16532,7 @@ function renderAgendaV10(qual){
   }
   // F236 · O MEU DIA COMEÇA PELO ATRASADO DA PESSOA e mostra o próximo dia útil (no sábado, até a
   // segunda): a perícia de amanhã e o prazo de segunda não esperam alguém abrir o Planejado
-  const util = (()=>{ let d=em(1); while(!ehDiaUtil(d)) d=somaDias(d,1); return d; })();
+  const util = proxDiaUtil(em(1));
   const rotUtil = util===em(1) ? "Amanhã" : `Até ${SIGLA_DIA[new Date(util+"T12:00:00").getDay()]}, ${util.slice(8,10)}/${util.slice(5,7)}`;
   const nV = itens.filter(i=>i.data<hj).length, nH = itens.filter(i=>i.data===hj).length,
         n7 = itens.filter(i=>i.data>hj && i.data<=em(7)).length, nU = itens.filter(i=>i.data>hj && i.data<=util).length;
@@ -16612,7 +16598,9 @@ function renderAgendaV10(qual){
   };
   const nDegNL = deleg.filter(i=>i.extra).length;
   if(meuDia && agrL==="data" && !celular()) document.getElementById("sub-lista").insertAdjacentHTML("beforeend", contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id));
-  const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), linhaAgenda) : (meuDia ? (celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "") + blocoOntem() : "")
+  // no celular a conta vai fora do corpo, como no #sub-lista do computador: dentro, ela escondia o "Nada vence hoje"
+  const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
+  const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), linhaAgenda) : (meuDia ? blocoOntem() : "")
   + (itens.length ? `<div class="ag-th" aria-hidden="true"><span>Cliente</span><span>Lista</span><span>Etapa</span><span>Tipo</span><span>Prazo</span></div>` : "")
   + secoes.slice(0,2).map(secao).join("")
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
@@ -16631,9 +16619,9 @@ function renderAgendaV10(qual){
       + (deleg.length>(limAg["Delegadas por mim"]||50)?`<button class="btn-rap mais-plan" data-mais="Delegadas por mim">Mostrar mais ${Math.min(200,deleg.length-(limAg["Delegadas por mim"]||50))} de ${deleg.length-(limAg["Delegadas por mim"]||50)}</button>`:"")
       + `</details>` : "");
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + avisoSeMeuDia(planej) + (corpo
-    || `<p class="meio-sub">${planej?"Nada com data, agenda limpa.":`Nada vence hoje. Para pôr um cliente no dia, ${
-      celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`}</p>`);
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + avisoSeMeuDia(planej) + contaMob + (corpo
+    || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
+      celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
   document.querySelectorAll("[data-agcol]").forEach(b=>b.onclick=()=>{
     if(planej) filtroPlanColab=b.dataset.agcol||null; else filtroDia=b.dataset.agcol||null;
     limAg={}; render(); });
@@ -16869,7 +16857,7 @@ function porClienteDia(g){
 function avisoSeMeuDia(planej){ return planej ? "" : avisoCRPS() + blocoDecadenciaDia(filtroDia); }   // F831
 // F295 · o resumo de ontem (Onda D do fluxo do To Do): no último dia útil, quantas anotações eu fiz, em quantos
 // clientes, e quem eu despachei, com a data de volta. Recolhido; abre no clique
-function ultimoDiaUtil(){ let d = somaDias(hoje(), -1); while(!ehDiaUtil(d)) d = somaDias(d, -1); return d; }
+const ultimoDiaUtil = () => diaUtilAntes(somaDias(hoje(), -1));
 function resumoOntem(quem, dia){
   const ands = (D.and30||[]).filter(a=>a.autor_id===quem && !ORIGENS_ROBO.includes(a.origem) && dataSP(a.criado_em)===dia);
   const cliDe = id => { const k = D.casoPorId.get(id); return k && k.cliente_id; };
@@ -17110,7 +17098,7 @@ function barraPlanejado(){
   const pode = visaoColab() ? listasDoColab() : null;
   const abas = PLAN_ABAS.filter(([v])=>!pode || pode.includes(v));
   const h = document.getElementById("titulo-lista"); if(h) h.textContent = "Planejado";
-  const m = document.getElementById("conteudo-meio"); if(!m || m.querySelector(":scope > .plan-abas")) return;
+  const m = document.getElementById("conteudo-meio"); if(!m || m.querySelector(":scope > .plan-abas [data-plan-aba]")) return;   // o Mês tem a própria .plan-abas (Hoje, 3 dias, Mês)
   m.insertAdjacentHTML("afterbegin", `<div class="plan-abas" role="tablist" aria-label="Visões do Planejado">${abas.map(([v,r,t])=>
     `<button role="tab" aria-selected="${v===visao}" class="${v===visao?"on":""}" data-plan-aba="${v}" title="${esc(t)}">${r}</button>`).join("")}</div>`);
   m.querySelectorAll("[data-plan-aba]").forEach(b=>b.onclick=()=>{ if(b.dataset.planAba!==visao) irPara(b.dataset.planAba); });
@@ -17851,7 +17839,7 @@ async function criarCliente(){
     logradouro: rua?rua[1]:ruaTxt.split("—")[0].trim(), numero:num, complemento:"",
     // rua digitada fora da lista: bairro e CEP do Cadastro do Meu INSS, se é a mesma rua
     bairro: rua?rua[2]:(mesmaRuaCad ? tituloOrgao(_ncl.cad.bairro||"") : ""), cidade: rua?"Monte Alto":cidTxt, uf: rua?"SP":ufTxt,
-    cep: rua?soDigitos(rua[0]):(mesmaRuaCad ? _ncl.cad.cep||"" : "")});
+    cep: rua?soDig(rua[0]):(mesmaRuaCad ? _ncl.cad.cep||"" : "")});
   const avisados=await avisarClienteNovo(id);
   // F127 · o CNIS escolhido no cadastro é lido agora, já com o cliente gravado
   const cnisArq=(document.getElementById("ncl-cnis")||{}).files; const cnis=cnisArq&&cnisArq[0];
@@ -18467,8 +18455,7 @@ function perProximoEnvio(){
   const hj = hoje(), h = horaSP(new Date().toISOString());
   if(ehDiaUtil(hj) && h < "08:30") return {dia:hj, hora:"08:30"};
   if(ehDiaUtil(hj) && h < "16:00") return {dia:hj, hora:"16:00"};
-  let d = somaDias(hj, 1); while(!ehDiaUtil(d)) d = somaDias(d, 1);
-  return {dia:d, hora:"08:30"};
+  return {dia:proxDiaUtil(somaDias(hj, 1)), hora:"08:30"};
 }
 const perEnvioTxt = p => (p.dia===hoje() ? "hoje" : perDm(p.dia)+" ("+perSem(p.dia)+")")+", "+p.hora;
 function perDados({e, k}){
@@ -18503,7 +18490,7 @@ function perDetalhe(p){
 }
 // F562 · o atendimento presencial futuro do cliente (agendamentosFuturos e a agenda carregada, F554)
 const perAtend = (p, modo) => p.cli ? htmlAtend(atendimentosDe({id:p.cli.id, nome:p.cli.nome}), modo) : "";
-function perProxUtil(d){ let x = somaDias(d, 1); while(!ehDiaUtil(x)) x = somaDias(x, 1); return x; }
+const perProxUtil = d => proxDiaUtil(somaDias(d, 1));
 function perAdvSel(p, extra){
   return `<span class="adv${extra||""}" role="group" aria-label="Advogado do atendimento">`+["paulo","amanda"].map(k=>{
     const v = PER_ADV[k];
@@ -18944,7 +18931,7 @@ function renderVendas(){
       const id=e.dataTransfer.getData("text/lead"); if(!id) return;
       const l=D.leads.find(x=>x.id===id); if(!l || l.etapa===col.dataset.etapa) return;
       l.etapa=col.dataset.etapa;
-      if(l.etapa==="perdido") l.motivo_perda=prompt("Motivo da perda (opcional):")||null;
+      if(l.etapa==="perdido") l.motivo_perda=((await pedirPc("Motivo da perda", `<label>Motivo (opcional) <input type="text" data-pcm="m"></label>`, "Gravar"))||{}).m||null;
       await api(`/rest/v1/leads?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({etapa:l.etapa, motivo_perda:l.motivo_perda||null,
           atualizado_em:new Date().toISOString()})});
@@ -20015,8 +20002,8 @@ function pintarPainelZap(c){
   // F358 · leitura rápida (pedido do Paulo, 01.11.2026): a ficha, os casos numerados com Abrir e as datas dos prazos
   const caso = (k, n) => `<section class="zp-card zp-caso"><h4>Caso ${n}</h4>
       <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
-      <button class="zl-link" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
-      ${botaoAnotZap(c, k)}
+      <div class="zp-acoes"><button class="btn-mini" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
+      ${botaoAnotZap(c, k)}</div>
     </section>${cardAnotZap(c, ks, k)}`;
   _zpPrazos = (()=>{ try{ return prazosDoCliente(cli.id).lista; }catch{ return []; } })();
   const reps = representadosDe(cli, chave);
@@ -20645,7 +20632,7 @@ async function renderSugestoesDia(){
 async function reenviarConfZap(id){
   const c = zapConvs.find(x=>x.id===zapAberta), cli = clienteDaConversa(c);
   const zap = (cli && (cli.telefones||[]).find(t=>t.zap)) || {};
-  const tel = prompt("Reenviar a confirmação para qual número?", zap.numero || (cli&&cli.telefone) || "");
+  const tel = ((await pedirPc("Reenviar a confirmação", `<label>Número <input type="tel" data-pcm="tel" required value="${esc(zap.numero || (cli&&cli.telefone) || "")}"></label>`, "Reenviar"))||{}).tel;
   if(!tel) return;
   try{
     const r = await api(`/rest/v1/rpc/zap_conf_reenviar`,{method:"POST", body:JSON.stringify({p_msg:id, p_telefone:tel})});
@@ -21164,18 +21151,20 @@ function encerrarConversa(){
   caixa(`<h3>Encerrar o atendimento</h3>
     <textarea id="ze-obs" rows="3" style="width:100%" placeholder="observação (opcional): o que foi resolvido"></textarea>
     ${ks.length===1?`<label style="display:block;margin-top:6px;font-size:13px"><input type="checkbox" id="ze-caso">
-       registrar a observação no histórico de ${esc(ks[0].titulo||"processo")}</label>`:""}
+       registrar a observação no histórico de ${esc(ks[0].titulo||"processo")}</label>`
+      : ks.length>1?`<label style="display:block;margin-top:6px;font-size:13px">registrar a observação no histórico de
+       <select id="ze-proc"><option value="">nenhum processo</option>${ks.map(k=>`<option value="${k.id}">${esc(k.titulo||k.beneficio||"processo")}${k.processo?` · ${esc(k.processo)}`:""}</option>`).join("")}</select></label>`:""}
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="ze-ok">✔ encerrar</button></div>`);
   document.getElementById("ze-ok").onclick = async()=>{
     const obs = (document.getElementById("ze-obs").value||"").trim();
-    const noCaso = document.getElementById("ze-caso")?.checked;
+    const casoId = document.getElementById("ze-caso")?.checked ? ks[0].id : document.getElementById("ze-proc")?.value || null;
     fecharCaixa();
     const num = await api(`/rest/v1/rpc/zap_encerrar`,{method:"POST",
       body:JSON.stringify({p_conversa:zapAberta, p_obs:obs||null, p_autor:eu.id})}).catch(e=>{ aviso("Não foi possível encerrar: "+e.message); return undefined; });
     if(num===undefined) return;
-    if(obs && noCaso) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:ks[0].id, autor_id:eu.id, origem:"whatsapp",
-        texto:`Atendimento pelo WhatsApp${num?` #${num}`:""} encerrado: ${obs}`})}).catch(()=>{});
+    if(obs && casoId) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"whatsapp", ao_todo:true,   // vai ao To Do, como o Escrever
+        texto:`Atendimento pelo WhatsApp${num?` #${num}`:""} encerrado: ${obs}`})}).catch(()=>aviso("Não foi possível registrar no histórico"));
     aviso(`Atendimento${num?` #${num}`:""} encerrado ✔`);
     await recarregarZap();
   };
@@ -21368,6 +21357,7 @@ function menuBalaoZap(id){
       ${m.texto?`<button role="menuitem" data-zm="c">Copiar</button>`:""}
       ${tem('[onclick^="encaminharMsg"]')?`<button role="menuitem" data-zm="e">↪ Encaminhar</button>`:""}
       ${tem('[onclick^="virarAndamento"]')?`<button role="menuitem" data-zm="a" title="Registrar como andamento">Registrar<span class="sr-only"> como andamento</span></button>`:""}
+      ${m.texto && podeGravarCaso() && (m.direcao==="entrada"||m.direcao==="saida")?`<button role="menuitem" data-zm="t" title="Levar ao campo de escrever do caso, que lê a data">Tarefa</button>`:""}
       ${minha?`<button role="menuitem" data-zm="x" title="Tirar reação"><span aria-hidden="true">Remover</span><span class="sr-only">Tirar reação</span></button>`:""}
       ${m.direcao!=="interna"?`<button role="menuitem" data-zm="f">${m.favorita_em?"Tirar dos favoritos":"★ Favoritar"}</button>`:""}
       ${podeAlterarZap(m,"editar")?`<button role="menuitem" data-zm="ed" title="Editar para todos (até 15 minutos depois do envio)">Editar</button>`:""}
@@ -21380,6 +21370,7 @@ function menuBalaoZap(id){
     else if(k==="c") navigator.clipboard.writeText(m.texto).then(()=>aviso("Texto copiado"), ()=>aviso("Não foi possível copiar", true));
     else if(k==="e") encaminharMsg(id);
     else if(k==="a") virarAndamento(id);
+    else if(k==="t") tarefaDoBalaoZap(id);
     else if(k==="x") reagirCom(id, "");
     else if(k==="f") favoritarMsg(id);
     else if(k==="ed") editarMsgZap(id);
@@ -21801,18 +21792,32 @@ async function identificarDocZap(msgId){
 }
 async function virarAndamento(msgId){
   if(!podeGravarCaso()) return;   // F355 · o nível 1 conversa, mas não grava no caso
-  const c = zapConvs.find(x=>x.id===zapAberta);
-  const cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
-  if(!cli) return aviso("Só dá para registrar no histórico de quem já é cliente");
-  const ks = processosDe(D.casosDoCliente.get(cli.id)||[]);
-  if(!ks.length) return aviso("Este cliente ainda não tem processo");
-  const gravar = async casoId => {
+  processoDaConversaZap(async casoId => {
     fecharCaixa();
     try{ await api(`/rest/v1/rpc/zap_virar_andamento`,{method:"POST",
       body:JSON.stringify({p_mensagem:msgId, p_caso:casoId, p_autor:eu.id})}); }
     catch(e){ return aviso("Não foi possível registrar: "+msgErro(e)); }
     aviso("Registrado no histórico do processo ✔");
-  };
+  });
+}
+// a mensagem vai ao campo de escrever do caso escolhido (que lê a data), como o "Tarefa" do painel ao lado da ficha
+function tarefaDoBalaoZap(msgId){
+  if(!podeGravarCaso()) return;
+  const m = zapMsgs.find(x=>x.id===msgId); if(!m || !m.texto) return;
+  processoDaConversaZap(async (casoId, cli) => {
+    await casoComZap(cli.id, casoId);
+    _zapLado.set(m.id, {texto: m.texto, q: m.quando_wa||m.criado_em, dir: m.direcao});
+    tarefaDaMsgZap(m.id);
+  });
+}
+// o processo do cliente da conversa aberta: pergunta qual quando há mais de um
+function processoDaConversaZap(fn){
+  const c = zapConvs.find(x=>x.id===zapAberta);
+  const cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+  if(!cli) return aviso("Só dá para registrar no histórico de quem já é cliente");
+  const ks = processosDe(D.casosDoCliente.get(cli.id)||[]);
+  if(!ks.length) return aviso("Este cliente ainda não tem processo");
+  const gravar = casoId => { fecharCaixa(); return fn(casoId, cli); };
   if(ks.length===1) return gravar(ks[0].id);
   caixa(`<h3>Em qual processo?</h3>
     <p class="meio-sub">${esc(cli.nome)} tem mais de um — o histórico é de cada processo.</p>
@@ -21992,7 +21997,7 @@ function ckAnotZap(m){
 // pedido do Paulo (03.12): o botão fica em cada caso, para a anotação ir ao caso escolhido
 function botaoAnotZap(c, k){
   return !podeGravarCaso() || (zapAnot && zapAnot.conv===c.id) ? ""
-    : `<button class="zt-btn zt-assumir zp-anot-bt" onclick="iniciarAnotZap('${k.id}')" title="Resumir mensagens do WhatsApp numa anotação deste caso">Resumir</button>`;
+    : `<button class="btn-mini zp-anot-bt" onclick="iniciarAnotZap('${k.id}')" title="Resumir mensagens do WhatsApp numa anotação deste caso">Resumir</button>`;
 }
 function cardAnotZap(c, ks, k){
   const a = zapAnot && zapAnot.conv===c.id && zapAnot.caso===k.id ? zapAnot : null;
@@ -22051,10 +22056,13 @@ async function gravarAnotZap(){
     try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
   }
   const ids = [...a.sel], em = new Date().toISOString();
-  api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}).catch(()=>{});
-  zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
+  let marcou = true;
+  try{ await api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}); }
+  catch(_){ marcou = false; }
+  if(marcou) zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
   zapAnot = null; repintarAnotZap();
-  aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
+  if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
+  else aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
 }
 // F367 · no iPhone, o teclado rola a página inteira para mostrar o campo e, fechado, a deixa rolada: o CRM, da altura
 // da tela, sobe, o topo some e a metade de baixo fica em branco. No celular a página não rola, quem rola são as colunas
@@ -22374,27 +22382,6 @@ function ajudaQR(){ abrirConexaoZap(); }
 
 
 // ── 💰 Quando o benefício cai na conta ────────────────────────────────────
-// O final é o último algarismo do NB ANTES do traço: o dígito depois do hífen
-// é verificador e não entra na conta. Em 0104-7, o final é 4.
-//
-// Como o NB nem sempre vem com o hífen, a regra é: tira tudo que não é
-// número, joga fora o último (o verificador) e pega o último que sobrou. E o
-// sistema MOSTRA qual dígito usou — assim quem conferir vê na hora se o
-// número foi cadastrado sem o verificador.
-function finalDoNB(nb){
-  const d = String(nb||"").replace(/\D/g,"");
-  if(d.length < 2) return null;
-  return +d.slice(0,-1).slice(-1);
-}
-// próximos N pagamentos daquele final, a partir de hoje
-function pagamentosDoNB(nb, acima, quantos=3){
-  const f = finalDoNB(nb); if(f===null) return null;
-  const faixa = acima ? "acima" : "ate";
-  return (D.inssCal||[])
-    .filter(x=>x.faixa===faixa && x.final===f && x.pagamento>=hoje())
-    .sort((a,b)=>a.pagamento<b.pagamento?-1:1)
-    .slice(0,quantos);
-}
 // até onde a tabela cadastrada alcança — passou disso, ninguém chuta data.
 // São duas pontas diferentes: a última competência coberta e o último dia em
 // que ainda cai dinheiro (que já é do ano seguinte).
@@ -22402,14 +22389,6 @@ const ultimaCompetencia = () => (D.inssCal||[]).reduce((m,x)=>x.competencia>m?x.
 const ultimoPagamento   = () => (D.inssCal||[]).reduce((m,x)=>x.pagamento>m?x.pagamento:m,"");
 const mesPorExtenso = iso => new Date(iso+"T12:00:00")
   .toLocaleDateString(IDIOMA,{month:"long",year:"numeric"});
-
-async function salvarFaixaRenda(casoId, acima){
-  await patchCaso(casoId, {renda_acima_minimo:acima});
-  const k = D.casoPorId.get(casoId); if(k) k.renda_acima_minimo = acima;
-  aviso(acima?"Passa a usar o calendário de quem recebe acima do mínimo"
-             :"Volta para o calendário de até 1 salário mínimo", false);
-  if(clienteAberto) abrirFicha(clienteAberto);
-}
 
 // ── ⚙️ Configurações: o que antes só se mudava no banco ───────────────────
 // Tudo aqui é do ESCRITÓRIO, não de cada um: quem mexe, mexe para todo mundo.
@@ -22582,6 +22561,10 @@ async function renderConfig(){
              📅 feriados locais (contagem de prazos):
              <input id="cf-feriados" placeholder="ex.: 09/07, 20/01, 15/08/2026" style="flex:1;min-width:240px"
                value="${esc(cfgApp("feriados_extra")||"")}"></label>
+           <label class="cfg-ck" style="flex-basis:100%" title="entra no lugar de [FORMA DE PAGAMENTO] na mensagem de cobrança de honorários">
+             💰 forma de pagamento (cobrança):
+             <input id="cf-forma-pgto" placeholder="ex.: PIX do escritório ou conta bancária" style="flex:1;min-width:240px"
+               value="${esc(cfgApp("forma_pagamento")||"")}"></label>
          </div>
        </div>`
 
@@ -22783,6 +22766,7 @@ function ligarConfig(){
     }catch(e){ aviso("Não foi possível guardar o crachá"); }
   };
   cfgSalva("cf-ini","zap_hora_inicio", el=>el.value||"08:00");
+  cfgSalva("cf-forma-pgto","forma_pagamento", el=>el.value.trim());
   cfgSalva("cf-fim","zap_hora_fim",    el=>el.value||"18:00");
   cfgSalva("cf-pausa","zap_pausa_bot", el=>String(Math.max(0, +el.value||0)));
   cfgSalva("cf-volta-min","zap_volta_min", el=>String(Math.max(0, Math.round(+el.value||0))));
@@ -23136,7 +23120,7 @@ function renderAgenda(){
       ${pend ? botoesDoPassado(e, "event.stopPropagation();")
         : passou || e.status!=="agendada" || !pedeAviso(e) ? ""
         : evAvisado(e) ? `<span class="chip neutro" title="o cliente já foi avisado deste agendamento">📞 avisado ✓</span>`
-        : c&&c.telefone?`<a class="chip per" href="https://wa.me/55${c.telefone.replace(/\D/g,"")}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 avisar cliente</a>`:""}
+        : c&&c.telefone?`<a class="btn-mini" href="https://wa.me/55${c.telefone.replace(/\D/g,"")}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="avisar o cliente pelo WhatsApp">Avisar<span class="sr-only"> cliente pelo WhatsApp</span></a>`:""}
     </div>`;
   };
   const blocoProc=({a, k, ev})=>{ const c=D.cliPorId.get(k.cliente_id);
@@ -23149,9 +23133,9 @@ function renderAgenda(){
     </div>`; };
   document.getElementById("conteudo-meio").innerHTML =
     (proc.length?`<h3 class="secao">Marcadas nos processos, sem agendamento (${proc.length})</h3>`+proc.map(blocoProc).join(""):"")
-    +`<h3 class="secao">Próximas (${fut.length})</h3>`+(fut.map(bloco).join("")||"<p class='meio-sub'>Nenhuma futura.</p>")
+    +`<h3 class="secao">Próximas (${fut.length})</h3>`+(fut.map(bloco).join("")||vazioAcao("Nenhuma futura.","",""))
     +(conf.length?`<h3 class="secao">Aconteceu? Confirme (${conf.length})</h3>`+conf.map(bloco).join(""):"")
-    +`<h3 class="secao">Passadas recentes</h3>`+pas.map(bloco).join("");
+    +(pas.length?`<h3 class="secao">Passadas recentes</h3>`+pas.map(bloco).join(""):"");
   document.querySelectorAll(".evento[data-cli]").forEach(el=>el.onclick=()=>{ if(el.dataset.cli) abrirFicha(el.dataset.cli); });
 }
 
@@ -23271,8 +23255,8 @@ function renderCalendario(){
     `<button class="cal-leg ${calFiltro===id?"on":""}" onclick="filtrarCal('${id}')"
       title="ver só ${esc(t.nome.toLowerCase())}"><i style="background:${t.cor}"></i>${t.icone} ${t.nome}</button>`).join("")
     + (calFiltro?`<button class="cal-leg limpar" onclick="filtrarCal('${calFiltro}')" title="✕ ver tudo"><span aria-hidden="true">✕ Tudo</span><span class="sr-only">✕ ver tudo</span></button>`:"");
-  const abas=[["hoje","Hoje"],["3dias","Próximos 3 dias"],["mes","Mês"]].map(([v,r])=>
-    `<button class="cal-aba ${calVisao===v?"on":""}" onclick="irVisaoCal('${v}')">${r}</button>`).join("");
+  const abas=[["hoje","Hoje"],["3dias","3 dias"],["mes","Mês"]].map(([v,r])=>
+    `<button type="button" role="tab" aria-selected="${calVisao===v}" class="${calVisao===v?"on":""}" onclick="irVisaoCal('${v}')">${r}</button>`).join("");
 
   let corpo="", barra="", quantos=0;
   _calIt = [];
@@ -23343,9 +23327,9 @@ function renderCalendario(){
           title="existe mesmo — confirma e para de desconfiar"><span aria-hidden="true">✔ Real</span><span class="sr-only">✔ é real</span></button>
       </div>`; }).join("")}</div>`;
   document.getElementById("conteudo-meio").innerHTML=`
-    <div class="cal-abas">${abas}</div>
+    <div class="plan-abas" role="tablist" aria-label="Período da agenda">${abas}</div>
     <div class="cal-topo">${barra}
-      <span class="meio-sub" style="margin-left:auto">${quantos} compromisso(s)${
+      <span class="meio-sub" style="margin-left:auto">${quantos} ${quantos===1?"compromisso":"compromissos"}${
         calFiltro?` · só ${esc(TIPOS_CAL[calFiltro].nome.toLowerCase())}`:""}</span>
     </div>
     <div class="cal-legenda">${legenda}</div>
@@ -23437,11 +23421,7 @@ async function subirFundo(chave){
   const caminho=`${chave.replace(/[^a-z0-9]+/gi,"-")}-${Date.now()}-${nomeSeguro(arq.name)}`;
   aviso("Enviando a imagem…", false);
   try{
-    const r=await fetch(`${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/fundos/${caminho}`,{
-      method:"POST", headers:{apikey:CONFIG.ANON_KEY,
-        Authorization:"Bearer "+(sessao?sessao.access_token:CONFIG.ANON_KEY),
-        "Content-Type":arq.type||"application/octet-stream"}, body:arq});
-    if(!r.ok) throw new Error(await r.text());
+    await subirArquivo(caminho, arq, "fundos");
     await salvarFundo(chave, `${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/public/fundos/${caminho}`);
   }catch(e){ aviso("Não foi possível enviar a imagem"); }
 }
@@ -24147,7 +24127,7 @@ async function concluirDeVez(id, txt, prot){
   const [and]=await api(`/rest/v1/andamentos`,{method:"POST",
     headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:t.caso_id, autor_id:eu.id, texto:corpo,
-                         responde_a:t.andamento_id})}).catch(()=>[]);
+                         responde_a:t.andamento_id, ao_todo:true})}).catch(()=>[]);   // F1032 · vai ao To Do
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -24695,7 +24675,7 @@ function escolherProcesso(cliId, ativos){
         </div>
         <div class="esc-cols">${lista.map(g=>{ const nb = nbDe(g); return g.ks.map(k=>cartaoEscolha(cliId, k, i++, minhas.get(k.id) || null, meuId===k.id, nb)).join(""); }).join("")}</div>
         <div class="proc-org"><span class="meio-sub">${ordem.length<10?`Teclas 1 a ${ordem.length} escolhem o caso.`:""}</span><button class="btn-mini${nOrg?" forte":""}" onclick="fecharEscolha();abrirOrganizar('${cliId}')"
-          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar${nOrg?`: ${nOrg} sugestão(ões)`:""}<span class="sr-only"> os números destes casos</span></button></div>
+          title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício">⇄ Organizar${nOrg?`: ${nOrg} ${nOrg===1?"sugestão":"sugestões"}`:""}<span class="sr-only"> os números destes casos</span></button></div>
       </div>
     </div>`;
   document.getElementById("modal").style.display="block";
@@ -28826,7 +28806,7 @@ function mensagemCobranca(c, p){
 
 O escritório de advocacia previdenciária Paulo Roberto Tercini Filho informa que a parcela de honorários advocatícios (${origem}), no valor de ${moedaTxt(p.valor)}, ${venceu?"venceu":"vence"} em ${fmtBarra(p.vencimento)}.
 
-O pagamento pode ser feito por [FORMA DE PAGAMENTO]. Caso já o tenha efetuado, pedimos a gentileza de desconsiderar esta mensagem e, se possível, enviar o comprovante.
+O pagamento pode ser feito por ${cfgApp("forma_pagamento")||"[FORMA DE PAGAMENTO]"}. Caso já o tenha efetuado, pedimos a gentileza de desconsiderar esta mensagem e, se possível, enviar o comprovante.
 
 Permanecemos à disposição.
 Atenciosamente,
@@ -28837,7 +28817,7 @@ function abrirCobranca(pgId){
   const c=D.cliPorId.get(p.cliente_id||(D.casoPorId.get(p.caso_id)||{}).cliente_id||clienteAberto)||D.cliPorId.get(clienteAberto);   // F236 · também fora da ficha
   const tel=zapDe(c);
   caixa(`<h3 style="margin:0 0 8px">Mensagem de cobrança</h3>
-    <p class="adr-nota" style="margin-bottom:8px">Confira e troque o [FORMA DE PAGAMENTO] antes de enviar. Nada sai sozinho.</p>
+    <p class="adr-nota" style="margin-bottom:8px">${cfgApp("forma_pagamento") ? "Confira" : "Confira e troque o [FORMA DE PAGAMENTO] antes de enviar (cadastre-a em Configurações)"}. Nada sai sozinho.</p>
     <label class="adr-campo">Texto<textarea id="cob-txt" rows="12" style="width:100%;min-width:min(520px,80vw);font:inherit;font-weight:400;color:var(--texto,#1f1f1f);padding:8px;box-sizing:border-box">${esc(mensagemCobranca(c, p))}</textarea></label>
     <div class="form-linha" style="margin-top:10px">
       <button class="adr-bt" onclick="copiar(document.getElementById('cob-txt').value,'Mensagem copiada')">copiar</button>
@@ -29180,8 +29160,6 @@ function painelMensagensFicha(c, ks, evs){
     </div>`;
 }
 
-// muda a aba ativa da ficha por código (ex.: atalho "ver na aba Honorários")
-function irAba(i){ abaAtiva=i; repintarFicha(); }
 
 // pop-up "⚖️ Processos": escolher o processo certo sem errar o destino
 function fecharMenuProcessos(){ const m=document.getElementById("menu-processos"); if(m) m.remove(); }
@@ -29769,16 +29747,10 @@ function menosMeses(iso, meses){
   if(dt.getDate()!==d) dt.setDate(0);        // 31 num mês de 30 dias
   return dt.toLocaleDateString("sv");
 }
-// lembrete em fim de semana não é lembrete: ninguém abre o sistema no
-// sábado. Puxa para a sexta anterior — antecipar mantém a antecedência,
+// lembrete em fim de semana ou feriado não é lembrete: ninguém abre o sistema.
+// Puxa para o dia útil anterior — antecipar mantém a antecedência,
 // adiar comeria o prazo que o aviso existe para dar.
-function diaUtilAntes(iso){
-  const dt=new Date(iso+"T12:00:00");
-  const dow=dt.getDay();
-  if(dow===6) dt.setDate(dt.getDate()-1);          // sábado -> sexta
-  else if(dow===0) dt.setDate(dt.getDate()-2);     // domingo -> sexta
-  return dt.toLocaleDateString("sv");
-}
+function diaUtilAntes(iso){ let d = iso; while(!ehDiaUtil(d)) d = somaDias(d, -1); return d; }
 // a data do aviso de uma aposentadoria: três meses antes, em dia útil
 function avisoApos(data){ return diaUtilAntes(menosMeses(data, MESES_AVISO)); }
 // idade completa hoje, para mostrar junto do nascimento
@@ -30419,6 +30391,7 @@ function msgLembrete(l, c){
 //   contribuições depois de uma perda da qualidade (§ 4º)
 const GRACA_FONTE = "Lei 8.213/91, art. 15, e Decreto 3.048/99, arts. 13, 14 e 216, II";
 // o dia em que a qualidade se perde, para a competência-limite da graça
+// só o feriado nacional: o local (feriados_extra) não fecha a rede bancária que recebe o recolhimento
 const diaBancario = iso => { const w = new Date(iso+"T12:00:00").getDay(); return w!==0 && w!==6 && !feriadosNacionais(+iso.slice(0,4)).has(iso); };
 function perdaDaQualidade(fimComp){
   const c = competenciaMais(fimComp, 2);   // vence no mês seguinte ao da competência fim+1
@@ -33870,9 +33843,7 @@ async function abrirAcertoCnis(cliId){
 // do dossiê só substitui o CNIS lido quando é mais novo; o CPF do documento é
 // conferido com o da ficha antes de gravar.
 async function pdfDoAnexo(a){
-  const r = await fetch(await linkArquivo(a.caminho, 300));
-  if(!r.ok) throw new Error("HTTP "+r.status);
-  return r.blob();
+  return (await baixarArquivo(a.caminho, 300)).blob();
 }
 let _lendoLeitores = null;
 const _leitoresTentados = new Set();
@@ -42538,7 +42509,7 @@ async function piImagens(){
     for(const [i, d] of pecas.entries()){
       const base = `${String(i+1).padStart(3,"0")} ${nomeSeguro(rotPeca(d))}`;
       try{
-        const r = await fetch(await linkArquivo(d.caminho, 300)); if(!r.ok) throw new Error(r.status);
+        const r = await baixarArquivo(d.caminho, 300);
         if(!/pdf/.test(d.tipo||"")){ zip.file(`${base}.${/png/.test(d.tipo)?"png":"jpg"}`, await r.blob()); n++; continue; }
         const lib = await carregarPdfJs();
         const pdf = await lib.getDocument({data: new Uint8Array(await r.arrayBuffer())}).promise;
@@ -42781,8 +42752,7 @@ async function baixarDocsZip(casoId, soSel, lista, extras=[]){
     let falhas = 0;
     for(const d of docs){
       try{
-        const r = await fetch(await linkArquivo(d.caminho, 300));
-        if(!r.ok) throw new Error(r.status);
+        const r = await baixarArquivo(d.caminho, 300);
         const tipo = d.tipo || (r.headers.get("content-type")||"").split(";")[0];   // F590 · sem tipo até a leitura do texto
         const ext = /pdf/.test(tipo) ? ".pdf" : /^text\//.test(tipo) ? ".html"
                   : /jpe?g/.test(tipo) ? ".jpg" : /png/.test(tipo) ? ".png" : "";
@@ -42927,8 +42897,7 @@ async function digitalizadosClaude(casoId, soSel){
       const tipo = p.d.tipo||"";
       let bin;
       try{
-        const r = await fetch(await linkArquivo(p.d.caminho, 300));
-        if(!r.ok) throw new Error(r.status);
+        const r = await baixarArquivo(p.d.caminho, 300);
         bin = new Uint8Array(await r.arrayBuffer());
       }catch(e){ falhas++; continue; }
       let origem = null, nPag = 1;
@@ -45255,6 +45224,7 @@ function abrirPainelPrazo(i, fonte){
         <div class="ppz-q-d"><b>${esc(`${SIGLA_DIA[new Date(x.data+"T12:00:00").getDay()]}., ${fmtBarra(x.data)}`)}</b><span>${ultimo}</span></div></div>
       ${barraPz(ini, x, "ppz", gq ? `Mantida até · ${fmtBarra(gq.mantidaAte)}` : "")}
       ${cont ? `<p class="ppz-conta">${esc(cont.txt)}</p>` : ""}
+      ${!gq && k && nat==="fatal" && k.prazo===x.data ? `<p class="ppz-conta"><label for="ppz-ini-d" class="sr-only">Data de início</label><input type="date" id="ppz-ini-d" value="${esc(k.prazo_inicio||"")}" max="${esc(x.data)}"> <button type="button" class="ppz-link" onclick="gravarInicioPrazo('${k.id}',document.getElementById('ppz-ini-d').value)" title="Gravar quando começar este prazo">Começar</button></p>` : ""}
     </section>`;
   // DE ONDE VEM: a anotação que criou o prazo (com quem e quando), ou a explicação da linha; o documento, se houver
   const doc = a && (D.anexos||[]).find(y=>y.andamento_id===a.id);
@@ -51344,10 +51314,9 @@ function perguntarNovoCaso(k, nup){
       </div>`);
     document.getElementById("pnc-ok").onclick = ()=>{ fecharCaixa(); resolve({modo:"junto"}); };
     document.getElementById("pnc-sep").onclick = ()=>{ fecharCaixa(); resolve({modo:"separado"}); };
-    // fechar de qualquer outro jeito conta como desistir
-    setTimeout(()=>{ const obs = setInterval(()=>{
-      if(!document.getElementById("pnc-ok")){ clearInterval(obs); resolve({modo:null}); }
-    }, 250); }, 300);
+    // fechar de qualquer outro jeito (✕, Esc, outra caixa por cima) conta como desistir
+    const obs = new MutationObserver(()=>{ if(!document.getElementById("pnc-ok")){ obs.disconnect(); resolve({modo:null}); } });
+    obs.observe(document.getElementById("modal"), {childList:true, subtree:true});
   });
 }
 async function criarCasoDoRecurso(k, nup){
@@ -51896,16 +51865,6 @@ function mesAno(iso){
   const d=new Date(iso+"T12:00:00");
   return `${MESES_PT[d.getMonth()]} de ${d.getFullYear()}`;
 }
-function projecaoTrf3(t){
-  const p=t.projecao; if(!p) return "";
-  const base = p.metodo==="producao"
-    ? `o gabinete julgou ${Number(p.julgados_ano||0).toLocaleString(IDIOMA)} processos no último ano fechado (~${p.ritmo_mes}/mês, painel Justiça em Números do CNJ)`
-    : `ritmo observado de ~${p.ritmo_mes} posições/mês nos últimos ${p.base_dias} dias`;
-  const media = p.dias_medios
-    ? `<div style="margin-top:2px">⏱️ <b>Tempo médio de julgamento neste órgão:</b> ${p.dias_medios} dias <span class="meio-sub">(indicador oficial do CNJ)</span></div>` : "";
-  return `<div style="margin-top:4px">📈 <b>Previsão estimada:</b> ~${esc(mesAno(p.previsao))}
-    <span class="meio-sub">(${esc(base)} — estimativa nossa, não é data designada pelo tribunal)</span></div>${media}`;
-}
 function copiarPrevisao(casoId){
   const k=D.casoPorId.get(casoId); const t=k&&k.trf3, p=t&&t.projecao; if(!p) return;
   let msg;
@@ -52182,21 +52141,12 @@ async function aplicarDespacho(k, s, nota, lote){
     if(and && /@\p{L}/u.test(nota)) criarMencoes(nota, k.id, and.id).catch(()=>{});
   }catch(e){ aviso("A anotação não gravou — o resto foi feito"); }
   // passar a outra pessoa: como trocar o "Atribuído a" do To Do, ela entra e quem passou sai
-  const atrAntes = [...(D.atrDoCaso.get(k.id)||[])];
-  let passou = null;
-  if(s.para && s.para!==eu.id){
-    passou = D.colPorId.get(s.para);
-    if(!atrAntes.includes(s.para)) try{ await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:k.id, colaborador_id:s.para})}); }catch(e){ if(e.status!==409) passou = null; }
-    if(passou && atrAntes.includes(eu.id))
-      await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${eu.id}`,{method:"DELETE"}).catch(()=>{});
-    if(passou){
-      D.atrDoCaso.set(k.id, [...new Set([...atrAntes.filter(x=>x!==eu.id), s.para])]);
-      api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({de_id:eu.id, para_id:s.para, caso_id:k.id, ...(and?{andamento_id:and.id}:{}),
-          texto:`👤 ${(eu.nome||"").split(" ")[0]} passou a você o cliente ${cli.nome||""}, para ${fmtBarra(s.data)}${nota?`: ${nota.slice(0,140)}`:""}`})}).catch(()=>{});
-    }
-  }
+  const desfazPasse = s.para && s.para!==eu.id ? await passarComDesfazer(k, s.para) : null;
+  const passou = desfazPasse ? D.colPorId.get(s.para) : null;
+  if(passou)
+    api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({de_id:eu.id, para_id:s.para, caso_id:k.id, ...(and?{andamento_id:and.id}:{}),
+        texto:`👤 ${(eu.nome||"").split(" ")[0]} passou a você o cliente ${cli.nome||""}, para ${fmtBarra(s.data)}${nota?`: ${nota.slice(0,140)}`:""}`})}).catch(()=>{});
   const repinta = () => { montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); };
   const desfaz = async calado=>{
     const volta = {prazo:antes.prazo, ronda:antes.ronda};
@@ -52205,12 +52155,7 @@ async function aplicarDespacho(k, s, nota, lote){
       body:JSON.stringify({colaborador_id:eu.id, caso_id:k.id, dia:x.dia||hoje()})}) || []; if(m) D.meudia.push(m); }catch(e){} }
     if(and){ await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
       if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a.id!==and.id); }
-    if(passou){
-      if(!atrAntes.includes(s.para)) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${s.para}`,{method:"DELETE"}).catch(()=>{});
-      if(atrAntes.includes(eu.id)) await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({caso_id:k.id, colaborador_id:eu.id})}).catch(()=>{});
-      D.atrDoCaso.set(k.id, atrAntes);
-    }
+    if(desfazPasse) await desfazPasse();
     if(!calado){ repinta(); aviso("Desfeito: o cliente voltou à fila", false); }
   };
   if(lote) return desfaz;   // F443 · o lote repinta e desfaz de uma vez
@@ -54495,7 +54440,7 @@ async function cancelarEvento(id){
 async function registrarDoEvento(e, texto, dia){
   const k = D.casoPorId.get(e.caso_id)||{};
   const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:e.caso_id, autor_id:eu.id, origem:"app", publico:false, texto})}).catch(()=>[])||[];
+    body:JSON.stringify({caso_id:e.caso_id, autor_id:eu.id, origem:"app", publico:false, texto, ao_todo:true})}).catch(()=>[])||[];   // F1032 · vai ao To Do
   if(novo && dia) await criarTarefasDe(novo.id, e.caso_id, [quemDoCaso(k)], "", dia).catch(()=>{});
   return novo;
 }
@@ -56723,8 +56668,7 @@ const UF_NOME = {AC:"Acre",AL:"Alagoas",AM:"Amazonas",AP:"Amapá",BA:"Bahia",CE:
   RR:"Roraima",RS:"Rio Grande do Sul",SC:"Santa Catarina",SE:"Sergipe",
   SP:"São Paulo",TO:"Tocantins"};
 const UFS = Object.keys(UF_NOME).sort();
-const soDigitos = s => String(s||"").replace(/\D/g,"");
-const fmtCep = s => { const d=soDigitos(s); return d.length===8 ? d.slice(0,5)+"-"+d.slice(5) : (s||""); };
+const fmtCep = s => { const d=soDig(s); return d.length===8 ? d.slice(0,5)+"-"+d.slice(5) : (s||""); };
 // o que vai para <ENDERECO>: rua, número e complemento, na ordem da qualificação
 function enderecoMontado(v){
   const rua = [v.logradouro, v.numero?`nº ${v.numero}`:""].filter(Boolean).join(", ");
@@ -56816,7 +56760,7 @@ function editarEndereco(cliId){
 async function buscarCep(cliId){
   const el = document.getElementById("end-cep"), recado = document.getElementById("end-recado");
   if(!el) return;
-  const d = soDigitos(el.value);
+  const d = soDig(el.value);
   if(d.length !== 8){ recado.textContent = "o CEP tem 8 dígitos"; return; }
   recado.textContent = "buscando…";
   try{
@@ -56898,7 +56842,7 @@ async function guardarEndereco(cliId){
   const val = id => ((document.getElementById(id)||{}).value||"").trim();
   const dados = {logradouro:val("end-logradouro"), numero:val("end-numero"),
                  complemento:val("end-complemento"), bairro:val("end-bairro"),
-                 cidade:val("end-cidade"), uf:val("end-uf"), cep:soDigitos(val("end-cep"))};
+                 cidade:val("end-cidade"), uf:val("end-uf"), cep:soDig(val("end-cep"))};
   if(dados.cep && dados.cep.length!==8) return aviso("O CEP tem 8 dígitos");
   if(!await gravarEnderecoCli(cliId, dados))
     return aviso("Não foi possível guardar o endereço — tente de novo");
@@ -56966,7 +56910,7 @@ function editarRepresentante(cliId){
 async function guardarRepresentante(cliId, tirar){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const val = id => ((document.getElementById(id)||{}).value||"").trim();
-  const nome = tirar ? "" : val("rep-nome"), cpf = soDigitos(val("rep-cpf")), qualidade = val("rep-qual");
+  const nome = tirar ? "" : val("rep-nome"), cpf = soDig(val("rep-cpf")), qualidade = val("rep-qual");
   if(!tirar && !nome) return aviso("Escreva o nome de quem assina pelo cliente");
   if(!tirar && cpf && cpf.length!==11) return aviso("O CPF tem 11 dígitos");
   const campos = {...(c.campos||{})};
@@ -57012,11 +56956,11 @@ function conferirImportacao(){
   txt.split(/\r?\n/).forEach(linha=>{
     if(!linha.trim()) return;
     const cel = linha.split(/\t|;/).map(x=>x.trim());
-    const cpf = soDigitos(cel[0]);
+    const cpf = soDig(cel[0]);
     if(cpf.length !== 11) return;            // cabeçalho e lixo saem daqui
     const dados = {};
     IMP_COLUNAS.slice(1).forEach((nome,i)=>{ dados[nome] = cel[i+1] || ""; });
-    dados.cep = soDigitos(dados.cep);
+    dados.cep = soDig(dados.cep);
     dados.uf = (dados.uf||"").toUpperCase();
     const c = D.clientes.find(x=>digitosCpf(x.cpf)===cpf);
     let estado = "ok";
@@ -57158,7 +57102,7 @@ async function definirParceriaCliente(cliId, nome){
   const c = D.cliPorId.get(cliId); if(!c) return;
   nome = (nome||"").trim();
   if(nome === "__outro"){
-    nome = (prompt("Nome do advogado parceiro")||"").trim();
+    nome = ((await pedirPc("Advogado parceiro", `<label>Nome <input type="text" data-pcm="nome" required></label>`, "Gravar"))||{}).nome||"";
     if(!nome) return repintarFicha();
     const lista = parceiros();
     if(!lista.includes(nome)){ try{ await guardarCfgApp("parceiros", lista.concat([nome])); }catch(e){} }
@@ -58049,10 +57993,10 @@ async function docAoZap(id){
     fecharCaixa(); aviso("Preparando o documento…", false);
     try{
       const cid = conv ? conv.id : await api(`/rest/v1/rpc/zap_abrir`,{method:"POST", body:JSON.stringify({p_telefone:fone, p_nome:null})});
-      const url = await linkArquivo(a.caminho);
+      const r = await baixarArquivo(a.caminho);
       let blob, nome = nomeSeguro(nomeDoc).slice(0,80);
-      if(/^text\//.test(a.tipo||"") || a.origem==="gerado"){ blob = await pdfDoGerado(await (await fetch(url)).text()); nome += ".pdf"; }
-      else { blob = await (await fetch(url)).blob(); const ext=(a.caminho.match(/\.[a-z0-9]{2,5}$/i)||[""])[0]; if(ext && !nome.endsWith(ext)) nome += ext; }
+      if(/^text\//.test(a.tipo||"") || a.origem==="gerado"){ blob = await pdfDoGerado(await r.text()); nome += ".pdf"; }
+      else { blob = await r.blob(); const ext=(a.caminho.match(/\.[a-z0-9]{2,5}$/i)||[""])[0]; if(ext && !nome.endsWith(ext)) nome += ext; }
       const caminho=`zap/${cid}/enviados/${Date.now()}-${nome}`;
       await subirArquivo(caminho, blob);
       await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -60061,6 +60005,9 @@ function pedirPc(titulo, corpo, ok){
     caixa(`<div class="adr-modal" role="dialog" aria-label="${esc(titulo)}"><h3>${esc(titulo)}</h3>${corpo}
       <div class="adr-modal-bts"><button class="adr-bt" id="pcm-nao">Cancelar</button><button class="adr-bt adr-primario" id="pcm-ok">${esc(ok)}</button></div></div>`);
     const fim = v => { fecharCaixa(); res(v); };
+    // fechar pelo ✕, Esc ou outra caixa por cima conta como Cancelar (sem isso quem espera fica preso)
+    const obs = new MutationObserver(()=>{ if(!document.getElementById("pcm-ok")){ obs.disconnect(); res(null); } });
+    obs.observe(document.getElementById("modal"), {childList:true, subtree:true});
     document.getElementById("pcm-nao").onclick = ()=>fim(null);
     document.getElementById("pcm-ok").onclick = ()=>{
       const vals = {}; document.querySelectorAll("[data-pcm]").forEach(i=>vals[i.dataset.pcm] = i.value.trim());
@@ -60508,13 +60455,16 @@ async function gerarCasoDoPre(cliId, pcId){
   const unico = pcs.length===1;
   const vao = notas.filter(n=>n.precaso_id===pcId || (unico && !n.precaso_id));
   const foram = [];
+  // F1032 · nota de colaborador vai ao To Do; a rápida e a do pré-caso o escrever_todo já leva pela ficha
+  // (levar_notas_cliente, desde NOTAS_DESDE), e a anterior a essa data fica fora para não encher o topo da tarefa
+  const aoTodo = n => !n.gravacao && String(n.em||"") >= "2026-12-02" && n.origem!=="rapida" && !n.precaso_id;
   for(const n of vao){
     const co = (n.autor_id && D.colPorId.get(n.autor_id)) || D.colaboradores.find(x=>(x.nome||"").split(" ")[0]===n.quem);
     const ck = (n.checklist||[]).map(i=>`${i.feito?"☑":"☐"} ${i.texto||i.nome||i.t||""}`).join("\n");
     try{
       const [an] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:k.id, autor_id:(co&&co.id)||eu.id, texto:n.texto + (ck ? "\n"+ck : ""), criado_em:n.em,
-          ...(n.importante?{importante:true}:{}), ...(n.urgente?{urgente:true}:{})})}) || [];
+          ...(n.importante?{importante:true}:{}), ...(n.urgente?{urgente:true}:{}), ...(aoTodo(n)?{ao_todo:true}:{})})}) || [];
       foram.push(n);
       if(an && ehNotaPendente(n)) for(const q of ((n.atribuidos||[]).length ? n.atribuidos : [(co&&co.id)||eu.id])){
         try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -62346,12 +62296,6 @@ async function solicitarDocsAnotacao(casoId){
   fecharCaixa(); plim();
   aviso(`📄 ${sel.length} documento(s) na anotação${novos?` · ${novos} novo(s) no checklist`:""} — termine e clique Registrar`, false);
 }
-function imprimirDocs(casoId){
-  const k=D.casoPorId.get(casoId), doc=docDe(k.beneficio);
-  if(!doc) return aviso("Sem lista cadastrada para este benefício");
-  imprimirListaDocs(D.cliPorId.get(k.cliente_id), k.beneficio,
-    (doc.itens||"").split("\n").filter(x=>x.trim()&&!x.startsWith("▸ ")), doc.observacoes);
-}
 function imprimirListaDocs(c, beneficio, itens, obs){
   const hojeBr=fmt(hoje());
   const w=window.open("","_blank");
@@ -62377,14 +62321,6 @@ function imprimirListaDocs(c, beneficio, itens, obs){
   <footer>Dúvidas? Fale conosco pelo WhatsApp. Pode enviar fotos dos documentos por lá, desde que legíveis.</footer>
   <script>window.print()<\/script></body></html>`);
   w.document.close();
-}
-async function salvarDocs(casoId){
-  const k=D.casoPorId.get(casoId), doc=docDe(k.beneficio);
-  doc.itens=document.getElementById("doc-txt-"+casoId).value;
-  doc.observacoes=document.getElementById("doc-obs-"+casoId).value||null;
-  await api(`/rest/v1/documentos_beneficio?id=eq.${doc.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({itens:doc.itens, observacoes:doc.observacoes})});
-  aviso("Lista de documentos atualizada 📋"); abrirFicha(clienteAberto);
 }
 // F140 · o tom da inicial do cliente sai do próprio nome: o mesmo cliente tem
 // sempre a mesma cor, e dois clientes abertos em seguida não se confundem.
@@ -62664,7 +62600,7 @@ function contadorAgenda(){
 }
 const hmMin = hm => { const [h,m] = String(hm).split(":").map(Number); return h*60+m; };
 const hmTxt = hm => String(hm).replace(":","h");
-const dataBR = iso => `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}`;
+const dataBR = fmtBarra;   // nulo vira "" em vez de quebrar a tela
 const DIA_EXTENSO = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const diaExt = iso => DIA_EXTENSO[new Date(iso+"T12:00:00").getDay()];
 const siglaData = iso => `${SIGLA_DIA[new Date(iso+"T12:00:00").getDay()]} ${iso.slice(8,10)}/${iso.slice(5,7)}`;

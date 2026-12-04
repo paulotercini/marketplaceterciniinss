@@ -362,8 +362,10 @@ function ligarCartoes(){
   document.querySelectorAll("[data-fogo]").forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const k = D.casoPorId.get(b.dataset.fogo); if(!k) return;
-    k.urgente = !k.urgente;
-    await patchCaso(k.id, {urgente:k.urgente});
+    const v = !k.urgente;
+    try{ await patchCaso(k.id, {urgente:v}); }
+    catch(_){ return aviso("Não foi possível marcar"); }
+    k.urgente = v;
     b.classList.toggle("on", k.urgente);
     aviso(k.urgente?"🔥 Marcado como URGENTE":"Urgência removida");
   });
@@ -554,27 +556,9 @@ function renderBase(){
   }
   document.querySelectorAll("[data-fcol]").forEach(b=>b.onclick=()=>{ filtroColab=b.dataset.fcol||null; render(); });
   document.querySelectorAll("[data-fesp]").forEach(b=>b.onclick=()=>{ const e=b.dataset.fesp; if(!e) filtroEsp.clear(); else filtroEsp.has(e)?filtroEsp.delete(e):filtroEsp.add(e); render(); });
-  const cm = document.getElementById("chip-matriz"); if(cm) cm.onclick = () => { matrizImp = !matrizImp; render(); };
   ligarCartoes();
   // F236 · a linha diz o próximo passo: o texto da tarefa vem do banco na primeira vez
   buscarTextosAgenda(casosSel.map(k=>(agendaPorCaso().get(k.id)||{}).andId).filter(Boolean));
-}
-
-// F295 · a matriz importante × urgente (Onda D do fluxo do To Do): a ⭐ e o ⚡ do caso em quatro quadros. O quarto
-// (nem ⭐ nem ⚡) é o acervo inteiro, por isso só conta
-let matrizImp = false;
-function matrizImportante(col){
-  const ks = ativos().filter(k=>(k.importante || k.urgente) && (!col || ehDoColab(k, col)));
-  const q = (tit, sub, f, tom) => { const g = ks.filter(f);
-    return `<section class="mz-q" data-tom="${tom}"><h3 class="secao">${tit} <span class="pl-n">${g.length}</span></h3><p class="meio-sub">${sub}</p>`
-      + (grupoClientes(g).map(([c,x])=>cartaoCliente(c,x)).join("") || `<p class="meio-sub">Nenhum.</p>`) + `</section>`; };
-  const resto = ativos().filter(k=>!k.importante && !k.urgente && (!col || ehDoColab(k, col))).length;
-  return `<div class="mz-grade">`
-    + q("⭐⚡ Importante e urgente", "Fazer hoje.", k=>k.importante && k.urgente, "venc")
-    + q("⚡ Urgente, sem ⭐", "Resolver rápido ou passar a outra pessoa.", k=>k.urgente && !k.importante, "hoje")
-    + q("⭐ Importante, sem urgência", "Marcar a data de volta.", k=>k.importante && !k.urgente, "")
-    + `<section class="mz-q"><h3 class="secao">Nem ⭐ nem ⚡ <span class="pl-n">${resto}</span></h3><p class="meio-sub">Seguem nas listas pela data de volta.</p></section>`
-    + `</div>`;
 }
 
 // ── Meu Dia (com filtro por colaborador) ──────────────────────────────────
