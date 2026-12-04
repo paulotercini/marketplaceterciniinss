@@ -78,6 +78,8 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
     && await p.$eval("#zap-painel", e => getComputedStyle(e).display === "none"));
   await p.click(".zt-id h2");
   await p.waitForSelector("#zap-painel .zp-anot-bt");
+  conf("cada caso tem o botão Resumir", (await p.$$eval("#zap-painel .zp-caso .zp-anot-bt", e => e.length)) === 2);
+  conf("o botão Anotar é visível (fundo colorido)", await p.$eval("#zap-painel .zp-anot-bt", e => !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)));
   await p.click("#zap-painel .zp-anot-bt");
   await p.waitForSelector(".zap-anot-ck input");
   conf("as duas mensagens vêm pré-marcadas", (await p.$$eval(".zap-anot-ck input:checked", e => e.length)) === 2);

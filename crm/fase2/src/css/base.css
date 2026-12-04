@@ -2097,7 +2097,6 @@
   .zp-card h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--cinza-claro,var(--cinza))}
   /* F1017 · Anotar pelo WhatsApp */
   .zp-anot select,.zp-anot textarea,.zp-anot input[type=date]{width:100%;font:inherit;margin:2px 0 8px;padding:6px;border:1px solid var(--borda);border-radius:8px;background:var(--branco);color:var(--texto)}
-  .zp-anot .zp-anot-bt{background:var(--p-verde);color:var(--p-branco);border-color:var(--p-verde)}
   .zap-anot-ck{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--cinza)}
   .zp-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
   .zp-sub{font-size:12px;color:var(--cinza);margin:2px 0 8px}
