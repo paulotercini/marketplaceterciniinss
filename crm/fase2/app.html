@@ -62633,9 +62633,42 @@ function juntarCompleta(){
   if(!partes.length){ if(agq.prof==="todos") agq.disp = null; return null; }
   const dias = juntarDias(partes);
   agq.cache.todos = {...partes[0], profissional:"todos", dias, alerta:null};
-  if(agq.prof==="todos"){ agq.disp = agq.cache.todos;
+  if(agq.prof==="todos" && !agq.mes){ agq.disp = agq.cache.todos;
     if(!agq.sel || !dias.some(d=>d.data===agq.sel)) agq.sel = (dias.find(d=>!d.bloqueado)||dias[0]||{}).data || null; }
   return agq.cache.todos;
+}
+// F1033 · a Completa por mês (pedido do Paulo, 03.12.2026): todos os dias do mês escolhido, e os meses seguintes pelas setas
+const MESES_AQ = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const mesAtualAq = () => hoje().slice(0,7);
+const mesSomar = (m, n) => { const d = new Date(+m.slice(0,4), +m.slice(5,7)-1+n, 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; };
+async function carregarMes(mes){
+  const desde = mes===mesAtualAq() ? hoje() : mes+"-01";
+  // shortcut: 23 dias úteis do Marcos e da Amanda e 5 quartas do Paulo cobrem um mês; o Apps Script limita a 30
+  const rs = await Promise.all(PROFS_AGENDA.map(pr=>agendaApi("disponibilidade", {profissional:pr, desde, dias: pr==="paulo" ? 5 : 23})));
+  if(agq.mes!==mes) return;
+  const doMes = rs.map(r=>({...r, dias:r.dias.filter(d=>d.data.startsWith(mes))}));
+  agq.mesPor = Object.fromEntries(PROFS_AGENDA.map((pr, i)=>[pr, doMes[i]]));
+  agq.disp = {...doMes[0], profissional:"todos", dias:juntarDias(doMes.filter(r=>r.dias.length)), alerta:null};
+  if(!agq.disp.dias.some(d=>d.data===agq.sel)) agq.sel = (agq.disp.dias.find(d=>!d.bloqueado)||agq.disp.dias[0]||{}).data || null;
+}
+async function irMesAgenda(n){
+  // dos próximos dias, a seta › abre o mês corrente inteiro; voltar antes do mês corrente devolve os próximos dias
+  const alvo = n===0 ? null : agq.mes ? mesSomar(agq.mes, n) : (n>0 ? mesAtualAq() : null);
+  agq.mes = alvo && alvo >= mesAtualAq() ? alvo : null;
+  if(!agq.mes){ juntarCompleta(); pintarAgenda(); return; }
+  document.getElementById("conteudo-meio").innerHTML = esqueletoLista(8);
+  try{ await carregarMes(agq.mes); }catch(e){ agq.erro = e; agq.mes = null; juntarCompleta(); }
+  if(visao==="agendaq") pintarAgenda();
+}
+function navMesAgenda(r){
+  if(agq.prof!=="todos") return "";
+  const m = agq.mes;
+  return `<div class="aq-alerta" role="group" aria-label="Mês da agenda Completa">
+    <button class="btn-mini" onclick="irMesAgenda(-1)" ${agq.mes?"":"disabled"} aria-label="mês anterior">‹</button>
+    <b>${m ? `${MESES_AQ[+m.slice(5,7)-1]} de ${m.slice(0,4)}` : "Próximos dias"}</b>
+    <button class="btn-mini" onclick="irMesAgenda(1)" aria-label="${m?"próximo mês":"mês inteiro"}">›</button>
+    ${agq.mes?`<button class="btn-mini" onclick="irMesAgenda(0)">Próximos dias</button>`:""}
+    ${r.dias.length?"":`<span>Nenhum dia de atendimento neste mês.</span>`}</div>`;
 }
 function juntarDias(partes){
   const datas = [...new Set(partes.flatMap(r=>r.dias.map(d=>d.data)))].sort();
@@ -62768,6 +62801,7 @@ function renderAgendaQuarta(){
     if(visao!=="agendaq"){ clearInterval(agq.timer); return; }
     if(document.visibilityState!=="visible") return;
     await carregarAgenda(); if(agq.prof!=="paulo") await carregarAgenda("paulo");
+    if(agq.mes) await carregarMes(agq.mes).catch(()=>{});
     if(visao==="agendaq"){ montarSidebar(); pintarAgenda(); }
   }, 60000);
 }
@@ -62778,7 +62812,7 @@ function pintarTopoAgenda(){
     ${((agq.disp||agq.cache.paulo||{}).papel==="admin")?`<button class="btn-rap" onclick="abrirDiasAgenda()">Dias de atendimento</button>`:""}
     <button class="btn-rap aq-pesq" onclick="pesquisarAgenda()" title="Pesquisar atendimento pelo nome ou telefone" aria-label="Pesquisar atendimento"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="aq-agendar" onclick="abrirFluxoAgenda()">+ Agendar</button></div>`;
-  document.querySelectorAll("[data-aqprof]").forEach(b=>b.onclick=async()=>{ agq.prof=b.dataset.aqprof;
+  document.querySelectorAll("[data-aqprof]").forEach(b=>b.onclick=async()=>{ agq.prof=b.dataset.aqprof; agq.mes=null;
     if(agq.prof==="todos" && PROFS_AGENDA.every(pr=>agq.cache[pr])) juntarCompleta();   // F250g · a Completa sai do que já está guardado
     agq.disp=agq.cache[agq.prof]||null; agq.sel=null; pintarTopoAgenda();
     if(!agq.disp){ document.getElementById("conteudo-meio").innerHTML = esqueletoLista(8); await carregarAgenda(); } else carregarAgenda().then(()=>visao==="agendaq"&&pintarAgenda());
@@ -62960,6 +62994,7 @@ function pintarAgenda(){
       <span>${d.bloqueado?"Feriado ou férias":semVagas(d)?"Sem vagas":d.limite?`${d.atendimentos}/${capDia(d)}${lotDia(d)?" · lotado":""}`:`${d.atendimentos} ${d.atendimentos===1?"atendimento":"atendimentos"}${lotDia(d)?" · lotado":""}`}</span>${(n=>n?`<span class="aq-dia-livres">${n} ${n===1?"vaga":"vagas"}</span>`:"")(vagasDoDia(d).length)}</button>`).join("");
   alvo.innerHTML = `<div class="aq">
     ${r.alerta?`<div class="aq-alerta" role="alert">${esc(r.alerta)}</div>`:""}
+    ${navMesAgenda(r)}
     <div class="aq-faixa" role="tablist" aria-label="Próximos dias de atendimento de ${esc(nomeProf(agq.prof))}">${faixa}</div>
     ${faixaLiberada()}
     ${dia ? listaVagas(dia) : ""}
@@ -63136,6 +63171,10 @@ async function retirarEspera(id){
 }
 function agendarNaVaga(dia, eventoId){
   const s = vagasDoDia(dia).find(x=>x.eventoId===eventoId); if(!s) return;
+  // o dia do mês adiante entra na agenda do profissional, de onde o passo do horário lê os dias (como agendarPeloZap)
+  const pr = s.profissional || (agq.prof==="todos" ? "paulo" : agq.prof), dPr = agq.mes && agq.mesPor && agq.mesPor[pr] && agq.mesPor[pr].dias.find(d=>d.data===dia.data);
+  if(dPr && agq.cache[pr] && !agq.cache[pr].dias.some(d=>d.data===dia.data))
+    agq.cache[pr] = {...agq.cache[pr], dias:[...agq.cache[pr].dias, dPr].sort((a, b)=>a.data<b.data?-1:1)};
   abrirFluxoAgenda({data:dia.data, inicio:s.inicio, prof:s.profissional || (agq.prof==="todos" ? "paulo" : agq.prof), vaga:{eventoId, tipo:s.tipoFixo===false ? null : s.tipo}});
 }
 // F281 · A AGENDA NO WHATSAPP (pedido do Paulo, 26.10.2026): no canto de baixo à direita da tela do WhatsApp, os dias
