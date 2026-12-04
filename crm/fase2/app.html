@@ -7614,7 +7614,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.10</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.11</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -17067,7 +17067,7 @@ function secaoSugeridas(){
 // F295 · o aviso das 8h: uma vez por dia útil, a partir das 8h, o que vence hoje e o que está vencido no meu dia
 function avisoDas8(agora = agoraSP()){
   const hj = hoje();
-  if(!ehDiaUtil(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
+  if(!ehDiaUtilEscritorio(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
   const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
@@ -17871,10 +17871,16 @@ function renderClaude(){
       <div class="acoes">
         <button class="aceitar" onclick="decidirSugestao('${s.id}','aceita')">✔ Aceitar</button>
         <button class="descartar" onclick="decidirSugestao('${s.id}','descartada')">✕ Descartar</button>
+        ${c && (s.dados||{}).mensagem ? btEnviarZap(c.id, `'${s.id}'`, "btn-mini", "enviarSugestao") : ""}
       </div></div>`;
   }).join("") || `<p class="meio-sub">Nenhuma sugestão pendente. A rotina roda todo dia útil de manhã.</p>`;
 }
-async function decidirSugestao(id, status){
+// F1060 · enviada pelo WhatsApp do CRM, a sugestão sai da lista (aceita sem copiar), para não ser enviada duas vezes
+async function enviarSugestao(cliId, id){
+  const s=D.sugestoes.find(x=>x.id===id); if(!s) return;
+  if(await enviarZapCliente(cliId, (s.dados||{}).mensagem)) decidirSugestao(id, "aceita", true);
+}
+async function decidirSugestao(id, status, enviada=false){
   const s=D.sugestoes.find(x=>x.id===id);
   if(status==="aceita" && s){
     const dados=s.dados||{};
@@ -17886,7 +17892,7 @@ async function decidirSugestao(id, status){
       await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({caso_id:s.caso_id, autor_id:claude?claude.id:null, texto:dados.andamento})});
     }
-    if(dados.mensagem) await copiar(dados.mensagem,"Mensagem copiada — cole no WhatsApp 💬");
+    if(dados.mensagem && !enviada) await copiar(dados.mensagem,"Mensagem copiada — cole no WhatsApp 💬");
   }
   await api(`/rest/v1/sugestoes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({status, decidido_por:eu.id, decidido_em:new Date().toISOString()})});
@@ -21282,6 +21288,31 @@ async function destinoComAgendada(conv){
     document.getElementById("zg-so").onclick = ()=>{ fecharCaixa(); res({status:"fila"}); };
   });
 }
+// F1060 · lembrete, cobrança e mensagem pronta saem pelo WhatsApp do CRM, com o mesmo registro do campo de escrever
+// (saída, autor, fila). A conversa é a mais recente do cliente, fora a automática, como na pericia_conversa; sem ela,
+// o telefone principal abre uma pelo zap_abrir, como o Novo contato
+const podeEnviarZap = () => !!eu && (!visaoColab() || listasDoColab().includes("whatsapp"));
+const btEnviarZap = (cliId, expr, cls = "btn-mini", fn = "enviarZapCliente") => podeEnviarZap() && cliId
+  ? `<button class="${cls}" onclick="${esc(`${fn}('${cliId}', ${expr})`)}" title="Enviar pelo WhatsApp do CRM">Enviar<span class="sr-only"> pelo WhatsApp do CRM</span></button>` : "";
+async function enviarZapCliente(cliId, texto){
+  texto = String(texto||"").trim();
+  if(!texto || !cliId) return false;
+  if(!podeEnviarZap()){ aviso("Enviar pelo WhatsApp do CRM é de quem atende o WhatsApp"); return false; }
+  if(/\{[a-z_]+\}|\[[A-ZÇÃÕÁÉÍÓÚÂÊÔ ]{4,}\]/.test(texto)){ aviso("Há dado sem preencher na mensagem"); return false; }
+  try{
+    const [c] = await api(`/rest/v1/zap_conversas?cliente_id=eq.${cliId}&automatica=is.false&select=id,telefone&order=ultima_em.desc.nullslast&limit=1`) || [];
+    const fone = c ? c.telefone : foneZapNovo(zapDe(D.cliPorId.get(cliId)));
+    if(!fone){ aviso("Não foi possível enviar: o cliente não tem telefone para o WhatsApp"); return false; }
+    const d = String(fone).replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+    if(!await confirmar(`Enviar pelo WhatsApp do CRM para ${fmtTelBR(d)}?\n\n${texto}`)) return false;
+    const conv = c ? c.id : await abrirContatoZap(fone, null);
+    const dest = await destinoComAgendada(conv); if(!dest) return false;
+    await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, texto, ...dest})});
+  }catch(e){ aviso("Não foi possível enviar: " + msgErro(e)); return false; }
+  aviso("Mensagem na fila do WhatsApp do CRM. Confira a entrega na conversa.", false);
+  return true;
+}
 // F869 · editar: o texto volta ao campo e a agendada é cancelada, para compor e agendar de novo
 async function editarAgendada(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
@@ -22568,6 +22599,11 @@ async function renderConfig(){
              💰 forma de pagamento (cobrança):
              <input id="cf-forma-pgto" placeholder="ex.: PIX do escritório ou conta bancária" style="flex:1;min-width:240px"
                value="${esc(cfgApp("forma_pagamento")||"")}"></label>
+           ${/* F1060 · o recesso do escritório: as rotinas que falam com o cliente (banco, IA e lembretes) não saem nesses dias;
+                perícia e prazo do INSS seguem. Sem "até", fechado até nova ordem */""}
+           <label class="cfg-ck" title="nesses dias nada automático sai ao cliente e o atendimento não conta como expediente; perícia e prazo do INSS seguem">
+             🏖️ Recesso de <input type="date" id="cf-recesso-de" value="${esc(cfgApp("escritorio_fechado_desde")||"")}"></label>
+           <label class="cfg-ck">até <input type="date" id="cf-recesso-ate" value="${esc(cfgApp("escritorio_fechado_ate")||"")}"></label>
          </div>
        </div>`
 
@@ -22770,6 +22806,8 @@ function ligarConfig(){
   };
   cfgSalva("cf-ini","zap_hora_inicio", el=>el.value||"08:00");
   cfgSalva("cf-forma-pgto","forma_pagamento", el=>el.value.trim());
+  cfgSalva("cf-recesso-de","escritorio_fechado_desde", el=>el.value||"");
+  cfgSalva("cf-recesso-ate","escritorio_fechado_ate", el=>el.value||"");
   cfgSalva("cf-fim","zap_hora_fim",    el=>el.value||"18:00");
   cfgSalva("cf-pausa","zap_pausa_bot", el=>String(Math.max(0, +el.value||0)));
   cfgSalva("cf-volta-min","zap_volta_min", el=>String(Math.max(0, Math.round(+el.value||0))));
@@ -28171,6 +28209,7 @@ function painelPericiasFicha(c, ks, evs){
           :e.status==="agendada"?`<button class="btn-mini" onclick="janelaAvisado('${e.id}')"
             title="registrar que o cliente foi avisado — e se agendou o atendimento presencial de preparação">📞 avisado</button>`:""}
         <button class="btn-mini" onclick="copiarLembrete('${e.id}')" title="💬 copiar lembrete"><span aria-hidden="true">💬 Copiar</span><span class="sr-only">💬 copiar lembrete</span></button>
+        ${btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`)}
         ${c.telefone?`<a class="btn-mini" target="_blank" rel="noopener" href="#" onclick="event.preventDefault();zapLembrete('${e.id}')" style="text-decoration:none" title="mandar o lembrete pelo WhatsApp">${iconeFonte("zap")}</a>`:""}
         <a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none"
            href="${gcal(e.tipo+" — "+esc(c.nome), dataSP(e.data_hora), horaSP(e.data_hora), 90, "", e.local||"")}" title="pôr no Google Agenda">${iconeFonte("gcal")}</a>
@@ -28828,6 +28867,7 @@ function abrirCobranca(pgId){
         href="https://wa.me/${tel}?text=${encodeURIComponent(mensagemCobranca(c, p))}"
         onclick="this.href='https://wa.me/${tel}?text='+encodeURIComponent(document.getElementById('cob-txt').value)" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir</a>`
         :`<span class="adr-nota">Sem telefone cadastrado para o WhatsApp.</span>`}
+      ${tel ? btEnviarZap(c.id, `document.getElementById('cob-txt').value`, "adr-bt adr-primario") : ""}
     </div>`);
 }
 // lembrete "geral" 3 dias antes de cada vencimento em aberto. Os já criados
@@ -29147,7 +29187,8 @@ function painelMensagensFicha(c, ks, evs){
       const pronto = preencher(m.texto, c, ev, exigK&&exigK.exigencia_prazo);
       return `<div class="modelo"><div class="cab"><strong>${esc(m.titulo)}</strong>
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(pronto))},'Mensagem copiada')"><span class="ic-bt">${CAD_IC.copiar}</span>copiar</button>
-        ${c.telefone?`<button class="btn-mini" onclick="window.open('https://wa.me/55${c.telefone.replace(/\D/g,"")}?text='+encodeURIComponent(${esc(JSON.stringify(pronto))}),'_blank')">${iconeFonte("zap")}</button>`:""}</div>
+        ${c.telefone?`<button class="btn-mini" onclick="window.open('https://wa.me/55${c.telefone.replace(/\D/g,"")}?text='+encodeURIComponent(${esc(JSON.stringify(pronto))}),'_blank')">${iconeFonte("zap")}</button>`:""}
+        ${c.telefone ? btEnviarZap(c.id, JSON.stringify(pronto)) : ""}</div>
         <div class="previa">${esc(pronto)}</div></div>`;
     }).join("")}
     <p class="meio-sub" style="margin-top:14px">Documentos para imprimir (preenchidos com os dados do cliente):</p>
@@ -30000,7 +30041,7 @@ function caixaCadunico(k, cli){
         : `<span class="meio-sub">informe a data para o sistema lembrar</span>`}
       ${tel ? `<a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none"
         href="https://wa.me/55${tel}?text=${encodeURIComponent(msgCadunico(cli,k))}"
-        title="abre o WhatsApp com a mensagem pronta">💬 avisar do CadÚnico</a>`
+        title="abre o WhatsApp com a mensagem pronta">💬 avisar do CadÚnico</a>${btEnviarZap(cli.id, JSON.stringify(msgCadunico(cli,k)))}`
         : `<button class="btn-mini" onclick="copiarMsgCadunico('${cli.id}','${k.id}')" title="💬 copiar mensagem"><span aria-hidden="true">💬 Copiar</span><span class="sr-only">💬 copiar mensagem</span></button>`}
     </div>
   </div>`;
@@ -30260,7 +30301,7 @@ function blocoCadunico(){
           ${k.fase==="encerrado"?`<span class="chip neutro">caso encerrado</span>`:""}
           ${c.telefone?`<a class="chip per" target="_blank" rel="noopener" onclick="event.stopPropagation()"
              href="https://wa.me/55${c.telefone.replace(/\D/g,"")}?text=${encodeURIComponent(msgCadunico(c,k))}"
-             >💬 avisar</a>`:""}</div>
+             >💬 avisar</a>${btEnviarZap(c.id, JSON.stringify(msgCadunico(c,k)), "chip per", "event.stopPropagation();enviarZapCliente")}`:""}</div>
       </div></div>`).join("");
 }
 // ── 🔔 Lembretes do cliente ──────────────────────────────────────────────
@@ -31014,6 +31055,7 @@ function painelLembretes(c, naJanela){
         <button class="btn-mini" onclick="lembreteAvisado('${l.id}','manual')"
           title="${l.intervalo_meses?`registra o aviso e rearma para daqui a ${l.intervalo_meses} mês(es)`:"registra e desliga (aviso único)"}"><span aria-hidden="true">✔ Avisado</span><span class="sr-only">✔ avisado hoje</span></button>
         ${c.telefone?`<button class="btn-mini" onclick="zapAvisoLembrete('${l.id}')" title="abre o WhatsApp com a mensagem pronta e registra o aviso">${iconeFonte("zap")}</button>`:""}
+        ${c.telefone ? btEnviarZap(c.id, `'${l.id}'`, "btn-mini", "enviarAvisoLembrete") : ""}
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="📋 copiar msg"><span aria-hidden="true">📋 Copiar</span><span class="sr-only">📋 copiar msg</span></button>
         <span class="lembrar-caixa">🗓 adiar para <input type="date" min="${hoje()}" onchange="adiarLembrete('${l.id}',this.value)"></span>
         <button class="btn-mini" style="margin-left:auto" onclick="desligarLembrete('${l.id}')"
@@ -31113,6 +31155,11 @@ async function lembreteAvisado(id, canal){
   aviso(l.ativo===false?"✔ Registrado — era aviso único, desligado"
                        :`✔ Registrado — volta em ${fmt(l.proximo_em)}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+}
+// F1060 · enviado pelo WhatsApp do CRM, o aviso fica registrado como no ícone do WhatsApp
+async function enviarAvisoLembrete(cliId, id){
+  const l=(D.lembretes||[]).find(x=>x.id===id), c=D.cliPorId.get(cliId); if(!l||!c) return;
+  if(await enviarZapCliente(cliId, msgLembrete(l,c))) lembreteAvisado(id,"zap");
 }
 function zapAvisoLembrete(id){
   const l=(D.lembretes||[]).find(x=>x.id===id); if(!l) return;
@@ -41582,11 +41629,11 @@ function qualidadeProximos(q, k, desde){
   }
   return out;
 }
-// o aviso do WhatsApp: o primeiro dia útil do mês do vencimento, sem sábado, domingo e feriado nacional (fixo ou
-// móvel), a mesma regra de qualidade_primeiro_util no banco
+// o aviso do WhatsApp: o primeiro dia de expediente do mês do vencimento, sem sábado, domingo, feriado e recesso
+// (F1060), a mesma regra de qualidade_primeiro_util no banco
 function qualidadeAviso(venc){
   let d = venc.slice(0,7)+"-01";
-  while([0,6].includes(new Date(d+"T12:00:00").getDay()) || feriadosNacionais(+d.slice(0,4)).has(d)) d = somaDias(d, 1);
+  while(!ehDiaUtilEscritorio(d)) d = somaDias(d, 1);
   return d;
 }
 const qualValor = v => v==null || v==="" ? "" : `R$ ${Number(v).toFixed(2).replace(".", ",")}`;
@@ -47946,6 +47993,7 @@ function msgCliente(casoId, fonte, texto, data, pronto){
       <button class="tl-bt" onclick="fecharCaixa()">Cancelar</button>
       ${tel?`<a class="tl-bt tl-link" id="msg-wa" style="margin-left:auto" target="_blank" rel="noopener" href="${esc(wa(txt))}" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir ${IC_SVG.ir}</a>`:""}
       <button class="tl-bt forte" ${tel?"":`style="margin-left:auto"`} onclick="copiar(document.getElementById('msg-and').value,'Mensagem copiada');fecharCaixa()">Copiar</button>
+      ${btEnviarZap(c.id, `document.getElementById('msg-and').value`, "tl-bt")}
     </div>`);
   const ta = document.getElementById("msg-and"); if(ta) ta.focus();
 }
@@ -48326,6 +48374,7 @@ function cartaoPericia(e){
   const menu = menuMais([
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, horaSP(e.data_hora), 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? `<button class="tl-mais-it" role="menuitem" onclick="copiarLembrete('${e.id}')" title="Copiar o lembrete">Copiar<span class="sr-only"> o lembrete</span></button>` : "",
+    ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
     ag ? `<button class="tl-mais-it perigo" role="menuitem" onclick="cancelarEvento('${e.id}')">Cancelar ${evFem(e.tipo)?"a":"o"} ${esc((e.tipo||"perícia").toLowerCase())}</button>` : ""]);
   const barra = (acoes||menu) ? `<span class="tl-barra tl-barra-of">${acoes}<span class="tl-barra-fim">${menu}</span></span>` : "";
   return `<li class="tl-card tl-of tl-oficial tl-pericia${e.status==="cancelada"?" per-cancelada":""}" data-ev="${e.id}"><span class="texto">${cab}${corpo}${laudo}${pj ? pj.html : ""}${barra}</span></li>`;
@@ -52601,7 +52650,18 @@ async function registrarMovimento(casoId, i){
       return aviso("A anotação foi gravada, mas o caso NÃO foi atualizado. Registre o movimento de novo."); }
   // a data da perícia ou da pauta vira lembrete do advogado responsável, nesse dia
   let semLembrete = "";   // vai na faixa do Desfazer: um aviso() aqui seria coberto por ela no mesmo instante
-  if(data && efeito==="data") try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+  // F1060 · a perícia com data vai à agenda pelo caminho do 📌 (Perícias, avisos, véspera); o evento já marca o dia,
+  // então o lembrete do dia só fica quando não há evento (data passada ou falha)
+  let evPer = null, temEvento = false, tsPer = new Set();
+  if(data && efeito==="data" && /^Perícia/.test(rot)){
+    const n0 = (D.eventos||[]).length, nT = ((D.tarefasPorCaso && D.tarefasPorCaso.get(casoId))||[]).length;
+    const r = await aplicarPericia({casoId, texto:`${rot} para ${fmtBarra(data)} ${det}`, andId:and.id})
+      .catch(e=>{ semLembrete = ". A perícia NÃO foi à agenda: agende pelo 📌"; return null; });
+    temEvento = !!r;
+    if(r && r!=="já agendada" && D.eventos.length>n0) evPer = D.eventos[D.eventos.length-1];
+    if(evPer) tsPer = new Set(((D.tarefasPorCaso && D.tarefasPorCaso.get(casoId))||[]).slice(nT).map(t=>t.id));   // o aviso e a véspera, para o Desfazer
+  }
+  if(data && efeito==="data" && !temEvento) try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:advId || eu.id, atribuido_por:eu.id, lembrar_em:data, natureza:"lembrete"})}); tarefaNaMemoria(tf); }catch(e){ semLembrete = ". O lembrete da data não foi gravado: "+String(e.message||e).slice(0,80); }
   if(advId && advId!==eu.id) criarMencoes(texto, casoId, and.id, [advId]).catch(()=>{});
   montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha();
@@ -52609,10 +52669,12 @@ async function registrarMovimento(casoId, i){
   avisoDesfazer(`${rot}${adv && adv.id!==eu.id ? ` · ${adv.nome.split(" ")[0]} avisado` : ""}${semLembrete}`, async ()=>{
     Object.assign(k, antes);
     if(Object.keys(antes).length) await patchCaso(casoId, antes).catch(()=>{});
+    if(evPer){ await api(`/rest/v1/eventos?id=eq.${evPer.id}`,{method:"DELETE"}).catch(()=>{}); D.eventos = D.eventos.filter(x=>x.id!==evPer.id);
+      await api(`/rest/v1/andamentos?responde_a=eq.${and.id}`,{method:"DELETE"}).catch(()=>{}); }   // os avisos do agendamento
     await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a.id!==and.id);
     D.sinalizados = (D.sinalizados||[]).filter(a=>a.id!==and.id);
-    const ts = D.tarefasPorCaso.get(casoId); if(ts) D.tarefasPorCaso.set(casoId, ts.filter(t=>t.andamento_id!==and.id));
+    const ts = D.tarefasPorCaso.get(casoId); if(ts) D.tarefasPorCaso.set(casoId, ts.filter(t=>t.andamento_id!==and.id && !tsPer.has(t.id)));
     aviso("Desfeito"); montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha();
   });
 }
@@ -52690,7 +52752,8 @@ async function semResposta(casoId, canal){
   if(n>=3 && tel) caixa(`<h3 style="margin:0 0 6px">${n}ª tentativa sem resposta</h3>
     <p class="meio-sub" style="margin:0 0 10px">Mande a mensagem pronta pelo WhatsApp:</p>
     <p class="sr-msg" style="background:var(--fundo2,#f5f5f2);padding:10px;border-radius:8px;margin:0 0 10px">${esc(msgRetorno(c))}</p>
-    <a class="btn-rap sr-zap" target="_blank" rel="noopener" onclick="fecharCaixa()" href="https://wa.me/55${tel}?text=${encodeURIComponent(msgRetorno(c))}" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir</a>`);
+    <a class="btn-rap sr-zap" target="_blank" rel="noopener" onclick="fecharCaixa()" href="https://wa.me/55${tel}?text=${encodeURIComponent(msgRetorno(c))}" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir</a>
+    ${btEnviarZap(c.id, JSON.stringify(msgRetorno(c)), "btn-rap forte")}`);
 }
 function semRespostaMenu(casoId){
   const n = tentativasSemResposta(casoId);
@@ -53605,6 +53668,11 @@ function ehFeriado(iso){
   return feriadosExtra().some(f=>f===dm || f===dm+"/"+iso.slice(0,4));
 }
 const ehDiaUtil = iso => { const w=new Date(iso+"T12:00:00").getDay(); return w!==0 && w!==6 && !ehFeriado(iso); };
+// F1060 · expediente do escritório (atendimento, lembrete ao cliente): o dia útil fora do recesso de Configurações, como
+// dia_util_escritorio no banco. Sem "até", fechado até nova ordem. O prazo processual e a perícia seguem o ehDiaUtil
+const escritorioFechado = iso => { const de = cfgApp("escritorio_fechado_desde")||"", ate = cfgApp("escritorio_fechado_ate")||"";
+  return !!de && iso >= de && (!ate || iso <= ate); };
+const ehDiaUtilEscritorio = iso => ehDiaUtil(iso) && !escritorioFechado(iso);
 // 02.11.2026 · no prazo administrativo (INSS e CRPS) o ponto facultativo NÃO prorroga: carnaval e Corpus Christi não
 // são feriado em lei federal (Lei 9.093/1995), e o vencimento que cai neles vale no próprio dia. A conta judicial segue
 // o ehDiaUtil, porque o tribunal não tem expediente nesses dias
@@ -59617,7 +59685,7 @@ function quadroProvidenciar(c){
   // F236 · nem do prazo do caso, do tribunal, da exigência ou da perícia marcada (limitesDaEntrega), e cai em dia útil
   const lim = limitesDaEntrega(c, kV)[0] || null, hjE = hoje();
   let entrega = lim && lim.d <= somaDias(hjE, 15) ? somaDias(lim.d, -1) : somaDias(hjE, 15);
-  while(entrega > hjE && !ehDiaUtil(entrega)) entrega = somaDias(entrega, -1);
+  while(entrega > hjE && !ehDiaUtilEscritorio(entrega)) entrega = somaDias(entrega, -1);
   if(entrega < hjE) entrega = hjE;
   // F235 · nas aposentadorias urbanas, a lista para o cliente segue o dossiê: a CTPS vai marcada a quem foi empregado (no tempo de
   // contribuição, só com vínculo pendente), e as seções e os papéis de autônomo, empresa, rural, especial, deficiência, servidor, acerto
@@ -63563,6 +63631,7 @@ function sucessoFluxo(){
     <div class="aq-bts"><button class="btn-rap" id="aq-copiar">Copiar</button>
       ${visao==="whatsapp" && zapAberta ? `<button class="btn-rap forte" id="aq-naconversa" title="Pôr na conversa"><span aria-hidden="true">Inserir</span><span class="sr-only">Pôr na conversa</span></button>` : ""}
       ${f.tel && !(visao==="whatsapp" && zapAberta)?`<a class="btn-rap" target="_blank" rel="noopener" href="https://wa.me/55${String(f.tel).replace(/\D/g,"")}?text=${encodeURIComponent(msg)}" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir</a>`:""}
+      ${f.cli && !(visao==="whatsapp" && zapAberta) ? btEnviarZap(f.cli.id, JSON.stringify(msg), "btn-rap") : ""}
       ${f.acomp==="sim"?`<button class="btn-rap forte" id="aq-segunda" title="Agendar a segunda pessoa">Agendar<span class="sr-only"> a segunda pessoa</span></button>`:""}
       <button class="btn-rap" onclick="fecharCaixa()">Fechar</button></div>`;
 }

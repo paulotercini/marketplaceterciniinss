@@ -628,6 +628,31 @@ async function destinoComAgendada(conv){
     document.getElementById("zg-so").onclick = ()=>{ fecharCaixa(); res({status:"fila"}); };
   });
 }
+// F1060 · lembrete, cobrança e mensagem pronta saem pelo WhatsApp do CRM, com o mesmo registro do campo de escrever
+// (saída, autor, fila). A conversa é a mais recente do cliente, fora a automática, como na pericia_conversa; sem ela,
+// o telefone principal abre uma pelo zap_abrir, como o Novo contato
+const podeEnviarZap = () => !!eu && (!visaoColab() || listasDoColab().includes("whatsapp"));
+const btEnviarZap = (cliId, expr, cls = "btn-mini", fn = "enviarZapCliente") => podeEnviarZap() && cliId
+  ? `<button class="${cls}" onclick="${esc(`${fn}('${cliId}', ${expr})`)}" title="Enviar pelo WhatsApp do CRM">Enviar<span class="sr-only"> pelo WhatsApp do CRM</span></button>` : "";
+async function enviarZapCliente(cliId, texto){
+  texto = String(texto||"").trim();
+  if(!texto || !cliId) return false;
+  if(!podeEnviarZap()){ aviso("Enviar pelo WhatsApp do CRM é de quem atende o WhatsApp"); return false; }
+  if(/\{[a-z_]+\}|\[[A-ZÇÃÕÁÉÍÓÚÂÊÔ ]{4,}\]/.test(texto)){ aviso("Há dado sem preencher na mensagem"); return false; }
+  try{
+    const [c] = await api(`/rest/v1/zap_conversas?cliente_id=eq.${cliId}&automatica=is.false&select=id,telefone&order=ultima_em.desc.nullslast&limit=1`) || [];
+    const fone = c ? c.telefone : foneZapNovo(zapDe(D.cliPorId.get(cliId)));
+    if(!fone){ aviso("Não foi possível enviar: o cliente não tem telefone para o WhatsApp"); return false; }
+    const d = String(fone).replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+    if(!await confirmar(`Enviar pelo WhatsApp do CRM para ${fmtTelBR(d)}?\n\n${texto}`)) return false;
+    const conv = c ? c.id : await abrirContatoZap(fone, null);
+    const dest = await destinoComAgendada(conv); if(!dest) return false;
+    await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, texto, ...dest})});
+  }catch(e){ aviso("Não foi possível enviar: " + msgErro(e)); return false; }
+  aviso("Mensagem na fila do WhatsApp do CRM. Confira a entrega na conversa.", false);
+  return true;
+}
 // F869 · editar: o texto volta ao campo e a agendada é cancelada, para compor e agendar de novo
 async function editarAgendada(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});

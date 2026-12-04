@@ -15,6 +15,11 @@ function ehFeriado(iso){
   return feriadosExtra().some(f=>f===dm || f===dm+"/"+iso.slice(0,4));
 }
 const ehDiaUtil = iso => { const w=new Date(iso+"T12:00:00").getDay(); return w!==0 && w!==6 && !ehFeriado(iso); };
+// F1060 · expediente do escritório (atendimento, lembrete ao cliente): o dia útil fora do recesso de Configurações, como
+// dia_util_escritorio no banco. Sem "até", fechado até nova ordem. O prazo processual e a perícia seguem o ehDiaUtil
+const escritorioFechado = iso => { const de = cfgApp("escritorio_fechado_desde")||"", ate = cfgApp("escritorio_fechado_ate")||"";
+  return !!de && iso >= de && (!ate || iso <= ate); };
+const ehDiaUtilEscritorio = iso => ehDiaUtil(iso) && !escritorioFechado(iso);
 // 02.11.2026 · no prazo administrativo (INSS e CRPS) o ponto facultativo NÃO prorroga: carnaval e Corpus Christi não
 // são feriado em lei federal (Lei 9.093/1995), e o vencimento que cai neles vale no próprio dia. A conta judicial segue
 // o ehDiaUtil, porque o tribunal não tem expediente nesses dias

@@ -499,6 +499,11 @@ async function renderConfig(){
              💰 forma de pagamento (cobrança):
              <input id="cf-forma-pgto" placeholder="ex.: PIX do escritório ou conta bancária" style="flex:1;min-width:240px"
                value="${esc(cfgApp("forma_pagamento")||"")}"></label>
+           ${/* F1060 · o recesso do escritório: as rotinas que falam com o cliente (banco, IA e lembretes) não saem nesses dias;
+                perícia e prazo do INSS seguem. Sem "até", fechado até nova ordem */""}
+           <label class="cfg-ck" title="nesses dias nada automático sai ao cliente e o atendimento não conta como expediente; perícia e prazo do INSS seguem">
+             🏖️ Recesso de <input type="date" id="cf-recesso-de" value="${esc(cfgApp("escritorio_fechado_desde")||"")}"></label>
+           <label class="cfg-ck">até <input type="date" id="cf-recesso-ate" value="${esc(cfgApp("escritorio_fechado_ate")||"")}"></label>
          </div>
        </div>`
 
@@ -701,6 +706,8 @@ function ligarConfig(){
   };
   cfgSalva("cf-ini","zap_hora_inicio", el=>el.value||"08:00");
   cfgSalva("cf-forma-pgto","forma_pagamento", el=>el.value.trim());
+  cfgSalva("cf-recesso-de","escritorio_fechado_desde", el=>el.value||"");
+  cfgSalva("cf-recesso-ate","escritorio_fechado_ate", el=>el.value||"");
   cfgSalva("cf-fim","zap_hora_fim",    el=>el.value||"18:00");
   cfgSalva("cf-pausa","zap_pausa_bot", el=>String(Math.max(0, +el.value||0)));
   cfgSalva("cf-volta-min","zap_volta_min", el=>String(Math.max(0, Math.round(+el.value||0))));

@@ -132,6 +132,7 @@ function painelLembretes(c, naJanela){
         <button class="btn-mini" onclick="lembreteAvisado('${l.id}','manual')"
           title="${l.intervalo_meses?`registra o aviso e rearma para daqui a ${l.intervalo_meses} mês(es)`:"registra e desliga (aviso único)"}"><span aria-hidden="true">✔ Avisado</span><span class="sr-only">✔ avisado hoje</span></button>
         ${c.telefone?`<button class="btn-mini" onclick="zapAvisoLembrete('${l.id}')" title="abre o WhatsApp com a mensagem pronta e registra o aviso">${iconeFonte("zap")}</button>`:""}
+        ${c.telefone ? btEnviarZap(c.id, `'${l.id}'`, "btn-mini", "enviarAvisoLembrete") : ""}
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="📋 copiar msg"><span aria-hidden="true">📋 Copiar</span><span class="sr-only">📋 copiar msg</span></button>
         <span class="lembrar-caixa">🗓 adiar para <input type="date" min="${hoje()}" onchange="adiarLembrete('${l.id}',this.value)"></span>
         <button class="btn-mini" style="margin-left:auto" onclick="desligarLembrete('${l.id}')"
@@ -231,6 +232,11 @@ async function lembreteAvisado(id, canal){
   aviso(l.ativo===false?"✔ Registrado — era aviso único, desligado"
                        :`✔ Registrado — volta em ${fmt(l.proximo_em)}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+}
+// F1060 · enviado pelo WhatsApp do CRM, o aviso fica registrado como no ícone do WhatsApp
+async function enviarAvisoLembrete(cliId, id){
+  const l=(D.lembretes||[]).find(x=>x.id===id), c=D.cliPorId.get(cliId); if(!l||!c) return;
+  if(await enviarZapCliente(cliId, msgLembrete(l,c))) lembreteAvisado(id,"zap");
 }
 function zapAvisoLembrete(id){
   const l=(D.lembretes||[]).find(x=>x.id===id); if(!l) return;

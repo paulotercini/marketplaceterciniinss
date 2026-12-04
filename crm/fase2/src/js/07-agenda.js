@@ -182,7 +182,7 @@ function secaoSugeridas(){
 // F295 · o aviso das 8h: uma vez por dia útil, a partir das 8h, o que vence hoje e o que está vencido no meu dia
 function avisoDas8(agora = agoraSP()){
   const hj = hoje();
-  if(!ehDiaUtil(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
+  if(!ehDiaUtilEscritorio(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
   const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
@@ -986,10 +986,16 @@ function renderClaude(){
       <div class="acoes">
         <button class="aceitar" onclick="decidirSugestao('${s.id}','aceita')">✔ Aceitar</button>
         <button class="descartar" onclick="decidirSugestao('${s.id}','descartada')">✕ Descartar</button>
+        ${c && (s.dados||{}).mensagem ? btEnviarZap(c.id, `'${s.id}'`, "btn-mini", "enviarSugestao") : ""}
       </div></div>`;
   }).join("") || `<p class="meio-sub">Nenhuma sugestão pendente. A rotina roda todo dia útil de manhã.</p>`;
 }
-async function decidirSugestao(id, status){
+// F1060 · enviada pelo WhatsApp do CRM, a sugestão sai da lista (aceita sem copiar), para não ser enviada duas vezes
+async function enviarSugestao(cliId, id){
+  const s=D.sugestoes.find(x=>x.id===id); if(!s) return;
+  if(await enviarZapCliente(cliId, (s.dados||{}).mensagem)) decidirSugestao(id, "aceita", true);
+}
+async function decidirSugestao(id, status, enviada=false){
   const s=D.sugestoes.find(x=>x.id===id);
   if(status==="aceita" && s){
     const dados=s.dados||{};
@@ -1001,7 +1007,7 @@ async function decidirSugestao(id, status){
       await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({caso_id:s.caso_id, autor_id:claude?claude.id:null, texto:dados.andamento})});
     }
-    if(dados.mensagem) await copiar(dados.mensagem,"Mensagem copiada — cole no WhatsApp 💬");
+    if(dados.mensagem && !enviada) await copiar(dados.mensagem,"Mensagem copiada — cole no WhatsApp 💬");
   }
   await api(`/rest/v1/sugestoes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({status, decidido_por:eu.id, decidido_em:new Date().toISOString()})});

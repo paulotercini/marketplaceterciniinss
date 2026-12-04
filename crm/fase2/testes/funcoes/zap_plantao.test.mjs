@@ -1068,6 +1068,23 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
 }
 console.log("F1020 ok");
 {
+  // F1060 · o fechamento vem de config_app; sem ele, o recesso fixo
+  const { respostaFalarAdvogado: f, diaUtil } = await import("../../zap_plantao/index.ts");
+  const advs = ["*Dr. Paulo Tercini:*"];
+  const fe = { desde: "2026-12-24", ate: "2027-01-03", abertaDesde: "", extra: ["09/07", "14/08/2026"] };
+  assert.ok(!diaUtil("2026-12-28", fe) && diaUtil("2027-01-04", fe) && !diaUtil("2027-01-01", fe));
+  assert.ok(!diaUtil("2027-07-09", fe) && !diaUtil("2026-08-14", fe) && diaUtil("2027-08-13", fe), "feriados locais");
+  assert.ok(diaUtil("2026-12-28", { ...fe, desde: "" }), "sem recesso configurado, a segunda do fim de ano é útil");
+  assert.ok(!diaUtil("2026-12-28") && !diaUtil("2027-01-01"), "sem a leitura, o recesso fixo");
+  const tarde = new Date("2026-12-23T18:00:00-03:00");
+  assert.match(f("falar com o Dr. Paulo", null, advs, tarde, fe).resposta, /maior brevidade possível.*3242-2908/, "agenda sem data aberta");
+  assert.doesNotMatch(f("falar com o Dr. Paulo", null, advs, tarde, fe).resposta, /próximo dia útil|amanhã/);
+  assert.match(f("falar com o Dr. Paulo", null, advs, tarde, { ...fe, abertaDesde: "2027-01-04" }).resposta, /segunda-feira, 04\/01/);
+  assert.match(f("falar com o Dr. Paulo", null, advs, new Date("2026-12-04T18:00:00-03:00"), fe).resposta, /segunda-feira, 07\/12/);
+  assert.match(f("falar com o Dr. Paulo", null, advs, tarde, { ...fe, ate: "" }).resposta, /maior brevidade/, "fechado até nova ordem não trava");
+  console.log("F1060 ok");
+}
+{
   const { regras } = await import("../../zap_plantao/index.ts");
   assert.match(regras(), /nunca prometa "ainda hoje"/, "F1021 · sem prazo de resposta");
   assert.doesNotMatch(regras(), /no expediente, assim que possível/);

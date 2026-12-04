@@ -822,7 +822,7 @@ function quadroProvidenciar(c){
   // F236 · nem do prazo do caso, do tribunal, da exigência ou da perícia marcada (limitesDaEntrega), e cai em dia útil
   const lim = limitesDaEntrega(c, kV)[0] || null, hjE = hoje();
   let entrega = lim && lim.d <= somaDias(hjE, 15) ? somaDias(lim.d, -1) : somaDias(hjE, 15);
-  while(entrega > hjE && !ehDiaUtil(entrega)) entrega = somaDias(entrega, -1);
+  while(entrega > hjE && !ehDiaUtilEscritorio(entrega)) entrega = somaDias(entrega, -1);
   if(entrega < hjE) entrega = hjE;
   // F235 · nas aposentadorias urbanas, a lista para o cliente segue o dossiê: a CTPS vai marcada a quem foi empregado (no tempo de
   // contribuição, só com vínculo pendente), e as seções e os papéis de autônomo, empresa, rural, especial, deficiência, servidor, acerto

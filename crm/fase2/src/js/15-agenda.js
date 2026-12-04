@@ -1163,6 +1163,7 @@ function painelPericiasFicha(c, ks, evs){
           :e.status==="agendada"?`<button class="btn-mini" onclick="janelaAvisado('${e.id}')"
             title="registrar que o cliente foi avisado — e se agendou o atendimento presencial de preparação">📞 avisado</button>`:""}
         <button class="btn-mini" onclick="copiarLembrete('${e.id}')" title="💬 copiar lembrete"><span aria-hidden="true">💬 Copiar</span><span class="sr-only">💬 copiar lembrete</span></button>
+        ${btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`)}
         ${c.telefone?`<a class="btn-mini" target="_blank" rel="noopener" href="#" onclick="event.preventDefault();zapLembrete('${e.id}')" style="text-decoration:none" title="mandar o lembrete pelo WhatsApp">${iconeFonte("zap")}</a>`:""}
         <a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none"
            href="${gcal(e.tipo+" — "+esc(c.nome), dataSP(e.data_hora), horaSP(e.data_hora), 90, "", e.local||"")}" title="pôr no Google Agenda">${iconeFonte("gcal")}</a>
