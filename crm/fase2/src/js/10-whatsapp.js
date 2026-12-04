@@ -69,15 +69,24 @@ function iaSugestaoZap(acao){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
   const fundo = acao==="aprofundar";
   caixa(`<strong>${fundo?"Aprofundar a sugestão":"Outra sugestão"}</strong>
-    <p class="meio-sub">${fundo?"A IA consulta as anotações, os andamentos do INSS, do CRPS e do Judicial, os prazos, as perícias, a agenda e as mensagens. Leva mais tempo.":"A IA escreve outra resposta, sem repetir a sugestão atual."} Nada é enviado ao cliente.</p>
+    <p class="meio-sub">${fundo?"A sugestão aprofundada já nasce ao abrir a conversa. Aqui ela é refeita com a sua orientação, consultando de novo o caso. Leva mais tempo.":"A IA escreve outra resposta, sem repetir a sugestão atual."} Nada é enviado ao cliente.</p>
     <div class="ia-atalhos" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${IA_ATALHOS.map(([r,o])=>`<button class="btn-mini" title="${esc(o)}" onclick="document.getElementById('ia-orient').value=${esc(JSON.stringify(o))};pedirSugestaoZap('${fundo?"aprofundar":"outra"}')">${r}</button>`).join("")}</div>
     <label style="display:block">Orientação (opcional)<textarea id="ia-orient" rows="2" style="width:100%" placeholder="Ex.: mais curta, explicar a perícia"></textarea></label>
     <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="pedirSugestaoZap('${fundo?"aprofundar":"outra"}')">Pedir<span class="sr-only"> a sugestão</span></button></div>`);
   setTimeout(()=>document.getElementById("ia-orient")?.focus(), 30);
 }
-async function pedirSugestaoZap(acao){
+// F1062 · decisão do Paulo (04.12.2026): a sugestão aprofundada nasce ao abrir a conversa com mensagem do cliente
+// sem resposta, uma vez por mensagem; não substitui sugestão pedida pela equipe. O Aprofundar refaz com a orientação.
+const _zapAprofAuto = new Set();
+function aprofundarAoAbrirZap(c, ult){
+  if(!ult || ult.direcao!=="entrada" || c.status==="resolvida") return;
+  if(["aprofundar","outra","indicar"].includes(c.sugestao_ia?.modo)) return;
+  const chave = c.id+"|"+ult.id; if(_zapAprofAuto.has(chave)) return;
+  _zapAprofAuto.add(chave); pedirSugestaoZap("aprofundar", true);
+}
+async function pedirSugestaoZap(acao, auto){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
-  const orientacao = (document.getElementById("ia-orient")?.value || "").trim(); fecharCaixa();
+  const orientacao = auto ? "" : (document.getElementById("ia-orient")?.value || "").trim(); if(!auto) fecharCaixa();
   const corpo = {acao, conversa_id: conv, anterior: c.sugestao_ia?.texto || "", orientacao};
   const cli = clienteDaConversa(c);
   if(acao==="aprofundar" && cli){
@@ -85,16 +94,18 @@ async function pedirSugestaoZap(acao){
       if(a && !a.carregando) corpo.agenda = [...(a.fut||[]).map(e=>"agendado: "+linhaAtendTxt(e)), ...(a.ant||[]).slice(0,3).map(e=>"já veio: "+linhaAtendTxt(e))]; }catch(e){}
     try{ corpo.prazos = prazosDoCliente(cli.id).lista.filter(x=>x.data>=hoje()).slice(0,8).map(x=>`${dataBR(x.data)}: ${tituloDaLinha(x)}`); }catch(e){}
   }
-  aviso(acao==="aprofundar" ? "Consultando o caso para a sugestão…" : "Pedindo outra sugestão…", false);
+  if(!auto) aviso(acao==="aprofundar" ? "Consultando o caso para a sugestão…" : "Pedindo outra sugestão…", false);
   let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify(corpo)}); }
   catch(e){ r = {erro: msgErro(e)}; }
-  if(!r || !r.texto) return aviso("A IA não sugeriu: " + ((r&&r.erro) || "sem resposta"));
+  if(!r || !r.texto) return auto ? null : aviso("A IA não sugeriu: " + ((r&&r.erro) || "sem resposta"));
+  // na espera, alguém pediu outra sugestão ou indicou à IA: a automática não a substitui
+  if(auto && ["outra","indicar"].includes(zapConvs.find(x=>x.id===conv)?.sugestao_ia?.modo)) return;
   const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: acao, bases: r.bases || [], pendencias: r.pendencias || [], providencia: r.providencia || null};
   try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
   catch(e){ return aviso(msgErro(e)); }
   // F882 · a lista é recarregada durante a espera da IA: grava no objeto atual, não no antigo
   c.sugestao_ia = sug; const atual = zapConvs.find(x=>x.id===conv); if(atual) atual.sugestao_ia = sug;
-  aviso("Sugestão pronta acima do campo de escrever");
+  if(!auto) aviso("Sugestão pronta acima do campo de escrever");
   if(zapAberta===conv) pintarConversaGuardando();
 }
 // F892 · o advogado indica o conteúdo; a assistente redige no tom dela e envia como robô (sem assinatura).

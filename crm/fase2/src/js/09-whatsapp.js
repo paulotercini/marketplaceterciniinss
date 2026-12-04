@@ -236,6 +236,7 @@ async function abrirConversa(id, ler){
   if(cache || mesma) pintarConversaGuardando(); else pintarConversa();
   pintarAgendaZap();
   aplicarZapDoAviso(id);
+  if(!mesma) aprofundarAoAbrirZap(c, ult);
 }
 async function recarregarMsgs(){
   if(!zapAberta) return;
