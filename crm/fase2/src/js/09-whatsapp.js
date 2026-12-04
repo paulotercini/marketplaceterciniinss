@@ -588,10 +588,10 @@ async function carregarExtraZap(cli, ks){
   const ids = ks.map(k=>k.id).join(",");
   const [creds, ands] = await Promise.all([
     api(`/rest/v1/credenciais?select=id,valor&cliente_id=eq.${cli.id}&tipo=eq.meu_inss&limit=1`).catch(()=>[]),
-    ids ? api(`/rest/v1/andamentos?select=caso_id,texto,criado_em,autor_id&caso_id=in.(${ids})&order=criado_em.desc&limit=60`).catch(()=>[]) : []]);
+    ids ? api(`/rest/v1/andamentos?select=caso_id,texto,criado_em,autor_id,origem,origem_id&caso_id=in.(${ids})&order=criado_em.desc&limit=200`).catch(()=>[]) : []]);
   const cr = (creds||[])[0], ult = new Map();
   for(const a of ands||[]) if(!ult.has(a.caso_id)) ult.set(a.caso_id, a);
-  _zpExtra.set(cli.id, {senha: cr ? cr.valor : null, credId: cr ? cr.id : null, ult});
+  _zpExtra.set(cli.id, {senha: cr ? cr.valor : null, credId: cr ? cr.id : null, ult, ands:ands||[]});
   if(cr) api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},   // ver fica registrado, como no "ver" da ficha
     body:JSON.stringify({credencial_id:cr.id, colaborador_id:eu.id})}).catch(()=>{});
   const aberta = zapConvs.find(x=>x.id===zapAberta);
@@ -634,7 +634,7 @@ function pintarPainelZap(c){
   // F358 · leitura rápida (pedido do Paulo, 01.11.2026): a ficha, os casos numerados com Abrir e as datas dos prazos
   const caso = (k, n) => `<section class="zp-card zp-caso"><h4>Caso ${n}</h4>
       <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
-      <button class="zl-link" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
+      <button class="zl-link" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>${andZapHtml(k, ex)}
     </section>`;
   _zpPrazos = (()=>{ try{ return prazosDoCliente(cli.id).lista; }catch{ return []; } })();
   const reps = representadosDe(cli, chave);
@@ -666,6 +666,20 @@ function pintarPainelZap(c){
       ${_zpPrazos.slice(0,8).map((x, i)=>`<button class="zp-pz ${x.data<hoje()?"venc":"prox"}" onclick="prazoComZap('${cli.id}',${i})" title="${esc(x.curto||x.rotulo||"Prazo")}">${dmaZap(x.data)}</button>`).join("")}
     </section>`:""}
     ${ks.length&&_zpPrazos.length?"":`<p class="zp-sub zp-vazio">${!ks.length&&!_zpPrazos.length?"Sem caso nem prazo em aberto.":!ks.length?"Sem caso aberto.":"Sem prazo em aberto."}</p>`}`;
+}
+// F1033 · no cartão do caso, o último andamento do escritório e o de cada cartão ativo (INSS, CRPS, Judicial),
+// em até 3 linhas, com Ver mais (pedido do Paulo, 04.12.2026); o portal usa a linha curta do quadro (F619)
+function andZapHtml(k, ex){
+  if(!ex || ex.carregando || ehPreCaso(k)) return "";
+  const ands = (ex.ands||[]).filter(a=>a.caso_id===k.id);
+  const esc2 = ORIGENS_ROBO.concat(ORIGENS_OFICIAIS);
+  const nota = ands.find(a=>!esc2.includes(a.origem) && !/^↳ /.test(a.texto||""));
+  const lin = (rot, txt, quando) => `<div class="zp-and"><b>${rot}${quando?` · ${esc(quando)}`:""}</b><p class="zp-and-t">${esc(txt)}</p>`
+    + `<button type="button" class="zl-link zp-and-mais" onclick="this.previousElementSibling.classList.add('aberto');this.remove()">Ver mais</button></div>`;
+  let h = nota ? lin("Escritório", String(nota.texto||""), dataBR(dataSP(nota.criado_em))) : "";
+  const {liga} = cartoesDoCaso(k, ands), CH = {inss:"inss", conselho:"crps", judicial:"judicial"};
+  for(const [f, rot] of CARTOES_CASO) if(liga(f)){ const l = lcDe(k, CH[f]); if(l) h += lin(rot, l.texto, l.c && l.c.data ? dataBR(l.c.data) : ""); }
+  return h;
 }
 // F358 · os atalhos do painel levam à ficha, ao caso ou ao prazo e deixam a conversa ao lado
 let _zpPrazos = [];

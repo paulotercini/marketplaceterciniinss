@@ -5,7 +5,7 @@ function linhaCurtaDe(k){
   const m = _lc.get(k.id); if(m) return m;
   const novo = {d:{}}; _lc.set(k.id, novo);
   api(`/rest/v1/rpc/linha_curta`,{method:"POST", body:JSON.stringify({p_caso:k.id})})
-    .then(r=>{ novo.d = r||{}; if(Object.keys(novo.d).length) repintarFicha(); }).catch(()=>{});
+    .then(r=>{ novo.d = r||{}; if(Object.keys(novo.d).length){ repintarFicha(); if(typeof zapAberta!=="undefined" && zapAberta && typeof pintarPainelZap==="function") pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); } }).catch(()=>{});
   return novo;
 }
 function lcDe(k, ch){

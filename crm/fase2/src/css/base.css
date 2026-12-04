@@ -2104,6 +2104,9 @@
   .zp-ult{font-size:12px;margin-top:6px;line-height:1.35;overflow-wrap:anywhere}
   .zp-ult>span{display:block;color:var(--cinza)}
   .zp-tit{font-weight:600;font-size:13px}
+  .zp-and{margin-top:6px;font-size:12px}.zp-and b{font-weight:600;color:var(--p-cinza-13)}
+  .zp-and-t{margin:2px 0 0;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .zp-and-t.aberto{display:block;-webkit-line-clamp:unset}
   .zap-mini{display:block;width:240px;max-width:100%;height:180px;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#0000000d;margin-bottom:4px}
   .zap-mini.zap-vid{height:auto;cursor:auto;max-height:320px;background:var(--p-cinza-44);object-fit:contain}
   .zap-mini.zap-fig{width:140px;height:140px;object-fit:contain;background:none;border-radius:0}
