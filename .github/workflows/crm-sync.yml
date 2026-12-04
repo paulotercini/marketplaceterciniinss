@@ -100,11 +100,14 @@ jobs:
       # F862 · ESCRITA ESTREITA LIGADA (ordem do Paulo de 29.11.2026): só a anotação escrita por uma pessoa no
       # CRM (andamentos.ao_todo) vai ao topo do corpo da tarefa, até 60 por rodada. Não cria tarefa nem move de
       # lista: isso continua no modo completo (ESCREVER_TODO = 1). Desliga com a variável ESCRITA_TODO = 0.
+      # F1040 (ordem do Paulo de 03.12.2026, "Ligar apenas o mover"): o "Mover para…" do CRM também roda aqui e
+      # leva a tarefa à lista nova; desliga só o mover com a variável MOVER_TODO = 0. Criar tarefa segue no modo completo.
       - name: Anotações do CRM -> To Do
         if: steps.seg.outputs.tem == 'true' && (vars.ESCRITA_TODO || '1') != '0'
         continue-on-error: true
         env:
           ESCREVER_TODO: ${{ vars.ESCREVER_TODO == '1' && '1' || 'anotacoes' }}
+          MOVER_TODO: ${{ vars.MOVER_TODO || '1' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python crm/fase2/escrever_todo.py
