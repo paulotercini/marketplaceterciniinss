@@ -1541,5 +1541,5 @@ Pedido do Paulo: "Atendendo: nome" sai do topo da conversa e vai, em destaque, p
 Botão Excluir no caso (acoesDoCaso) e na ficha do cliente, apenas administrador e gestor. Exclusão lógica: casos.excluido e clientes.campos.excluido = {em, quem}; separarExcluidos() no montarD tira das listas e da pesquisa (caso de cliente excluído sai junto). Desfazer por 30 s e lista Excluídos na ficha, com Restaurar. To Do, WhatsApp e agenda não mudam. Módulo js/47-excluir.js; migração f1022_excluir_caso.sql.
 - F1031 (03.12.2026): cumprimento sozinho deixa de ser lido como agradecimento; confirmação vencida não é contexto; agradecimento silencioso exige mensagem do escritório nas últimas 12 h (migração f999z_f1031).
 
-## F1032 · Anotações do To Do no painel lateral da tarefa pessoal (04.12.2026)
-A sincronização grava o corpo da tarefa pessoal do Microsoft To Do em tarefas.anotacoes_todo (migração f1032); o painel lateral junta essas anotações às feitas no CRM, as 5 mais recentes.
+## F1033 · Anotações do To Do no painel lateral da tarefa pessoal (04.12.2026)
+A sincronização grava o corpo da tarefa pessoal do Microsoft To Do em tarefas.anotacoes_todo (migração f999z_f1033); o painel lateral junta essas anotações às feitas no CRM, as 5 mais recentes.
