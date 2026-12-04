@@ -36,6 +36,8 @@ let escritas = [], seq = 0;
   p.on("pageerror", e => erros.push("pageerror: " + e.message));
   await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
   await p.waitForSelector("#app.logado", { timeout: 15000 });
+  // #app.logado aparece antes de a carga montar os índices (D.casoPorId): espera a carga
+  await p.waitForFunction(() => typeof D !== "undefined" && D.casoPorId && D.tarefasPorCaso, null, { timeout: 15000 });
   const caso = FIX.casos[0].id;
   const ok = []; const conf = (n, v) => ok.push([n, !!v]);
   const registrar = async (data, det) => {
