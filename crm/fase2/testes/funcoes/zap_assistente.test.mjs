@@ -112,6 +112,7 @@ assert.equal(hojeDe("2027-01-12"), "12/01/2027, terça-feira");
 assert.match(INSTRUCAO_INICIATIVA("2027-01-12", "pedir laudo"), /Hoje é 12\/01\/2027, terça-feira.*motivo: pedir laudo/s);
 assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /recurso, petição/);
 assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /nunca apelido/);
+assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /aguardar até.*Na dúvida entre um pendente do cliente e nada, true/s); // F1065
 assert.deepEqual(ESQUEMA_INIC.required.slice(0, 2), ["retomar", "pendente_do_cliente"]);
 assert.equal(Object.keys(ESQUEMA_INIC.properties)[0], "retomar");
 const pIni = promptAprofundar("Ana", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [] }, "x", "", "", "", INSTRUCAO_INICIATIVA("2027-01-12", ""));
