@@ -1,4 +1,4 @@
--- F1022 · anotação da ficha (sem caso) e ⭐ do cliente sem caso já levadas ao To Do pelo crm-sync
+-- F1032 · anotação da ficha (sem caso) e ⭐ do cliente sem caso já levadas ao To Do pelo crm-sync
 create table if not exists public.todo_notas_cliente (
   cliente_id uuid not null references public.clientes(id) on delete cascade,
   chave      text not null,            -- 'nota:<em da anotação>' ou 'importante'

@@ -587,7 +587,7 @@ function pintarFicha(){
       <span class="det-mais-col">${botaoGravarFicha(cliId)}${botaoRapidas(c)}${botaoPastaFicha(c)}${botaoEstrelaFicha(cliId)}</span>
       ${/* F274 · a situação do cliente e o ✕ andam juntos no canto direito, mesmo quando a linha quebra */""}
       <span class="det-canto">${temaV10() && !celular() ? "" : `${chipAlarme}${alCli && !ativosCli.length ? "" : stCli}`}
-      ${chipAgendaCliente(c)}
+      ${chipAgendaCliente(c)}${botaoExcluirFicha(cliId)}
       <button class="fechar nao-cel" onclick="fecharFicha()" title="fechar a ficha" aria-label="fechar a ficha">✕</button></span></div>
     ${/* abaixo do nome só o que a equipe usa o tempo todo: CPF e a senha do
          Meu INSS. O resto do cadastro fica na aba 📇, sem poluir aqui. */""}

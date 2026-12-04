@@ -1530,7 +1530,7 @@ def _cli_nota(**campos):
     return {"id": "c1", "nome": "Cliente Teste", "cpf": "00000000000", "campos": campos}
 
 
-def test_f1022_nota_da_ficha_sem_caso_vai_a_tarefa_aberta_uma_vez():
+def test_f1032_nota_da_ficha_sem_caso_vai_a_tarefa_aberta_uma_vez():
     nota = {"em": "2026-12-03T01:30:00Z", "quem": "Paulo", "texto": "Trouxe a ficha.", "origem": "rapida"}
     velha = {"em": "2026-11-20T10:00:00Z", "quem": "Paulo", "texto": "Antiga.", "origem": "rapida"}
     grav = {"em": "2026-12-03T10:00:00Z", "quem": "Paulo", "texto": "Resumo.", "origem": "rapida", "gravacao": True}
@@ -1547,7 +1547,7 @@ def test_f1022_nota_da_ficha_sem_caso_vai_a_tarefa_aberta_uma_vez():
     assert gc2.alvos == [] and gc2.criadas == []
 
 
-def test_f1022_estrela_do_cliente_sem_caso_vira_importancia_e_desmarca():
+def test_f1032_estrela_do_cliente_sem_caso_vira_importancia_e_desmarca():
     chamadas, gc = [], _GCN()
     rest = _rest_notas({"importante=eq.true": [_cli_nota(importante=True)],
                         "lembretes?cliente_id": [{"detalhes": {"todo_task_id": "TL"}}]}, chamadas)
@@ -1563,7 +1563,7 @@ def test_f1022_estrela_do_cliente_sem_caso_vira_importancia_e_desmarca():
     assert any(m == "DELETE" for m, *_ in chamadas)
 
 
-def test_f1022_anotacao_de_caso_sem_tarefa_vai_a_tarefa_aberta_do_cliente(monkeypatch):
+def test_f1032_anotacao_de_caso_sem_tarefa_vai_a_tarefa_aberta_do_cliente(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co"); monkeypatch.setenv("SUPABASE_SERVICE_KEY", "c")
     patches, gc = [], _GCL("Corpo.")
     a = _and(casos={"cliente_id": "c1", "todo_task_id": None, "origem_lista": "🙋 Escritório"})

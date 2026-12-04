@@ -308,7 +308,7 @@ def escrever_anotacoes(rest=None, gc=None):
     def tarefa(a):
         c = a.get("casos") or {}
         tid, lid = c.get("todo_task_id"), listas.get(c.get("origem_lista"))
-        if (not tid or not lid) and c.get("cliente_id"):   # F1022 · caso sem tarefa: vai à tarefa aberta do cliente
+        if (not tid or not lid) and c.get("cliente_id"):   # F1032 · caso sem tarefa: vai à tarefa aberta do cliente
             lid, tid, _t = _tarefa_aberta(rest, gc, listas, c["cliente_id"])
         return tid, lid
 
@@ -430,11 +430,11 @@ def levar_transcricoes(rest=None, gc=None):
     print("transcrições ao To Do: " + ", ".join(f"{k}={v}" for k, v in feito.items()))
 
 
-NOTAS_DESDE = "2026-12-02"     # F1022 · a regra vale a partir da F1000; notas anteriores ficam fora
+NOTAS_DESDE = "2026-12-02"     # F1032 · a regra vale a partir da F1000; notas anteriores ficam fora
 
 
 def levar_notas_cliente(rest=None, gc=None):
-    """F1022 · ordem do Paulo (03.12.2026): toda anotação de colaborador vai ao To Do. A anotação rápida feita
+    """F1032 · ordem do Paulo (03.12.2026): toda anotação de colaborador vai ao To Do. A anotação rápida feita
     na ficha sem escolher caso (campos.atendimento, origem 'rapida', sem gravação) entra no topo da tarefa
     aberta do cliente, ou cria "Nome #CPF" no Escritório; a ⭐ do cliente sem caso (campos.importante) vira
     importância alta na tarefa aberta. O que já foi levado fica em todo_notas_cliente (cliente_id, chave)."""

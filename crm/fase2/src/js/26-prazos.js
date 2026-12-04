@@ -452,7 +452,7 @@ async function retomarTema(trib, tema){
 }
 async function anotarSuspensao(k, texto){
   try{ const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F1022 · vai ao To Do
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F1032 · vai ao To Do
     if(and && Array.isArray(D._andsFicha) && k.cliente_id===clienteAberto) D._andsFicha.unshift(and); }catch(e){}
 }
 // F419 · a suspensão lida dos movimentos do PJe, do e-SAJ e do eproc (decisão do Paulo, 06.11.2026: grava

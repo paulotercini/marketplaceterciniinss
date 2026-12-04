@@ -211,7 +211,7 @@ async function registrarCumprimento(casoId, o){
   try{
     if(Object.keys(corpo).length){ await patchCaso(k.id, corpo); Object.assign(k, corpo); }
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id: k.id, autor_id: eu.id, texto, ao_todo:true, ...(og ? {responde_a: og.id} : {})})});   // F1022 · vai ao To Do
+      body:JSON.stringify({caso_id: k.id, autor_id: eu.id, texto, ao_todo:true, ...(og ? {responde_a: og.id} : {})})});   // F1032 · vai ao To Do
   }catch(e){ return aviso("Não foi possível registrar: " + String(e.message||e).slice(0, 80)); }
   if(and){ (D._andsFicha = D._andsFicha || []).unshift(and);
     api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},

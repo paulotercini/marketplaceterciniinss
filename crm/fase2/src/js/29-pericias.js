@@ -1,7 +1,7 @@
 // F102 · as ações do caso (fundir / não é caso / encerrar / reabrir) servem
 // ao cartão e à linha do caso — um lugar só para os quatro botões
 function acoesDoCaso(k){
-  return `${((D.casosDoCliente.get(k.cliente_id)||[]).length>1 && k.fase!=="encerrado")
+  return `${podeExcluir()?`<button class="btn-mini" onclick="excluirCaso('${k.id}')" title="Excluir este caso (volta pelo Desfazer ou por Excluídos, na ficha do cliente)">Excluir<span class="sr-only"> caso</span></button>`:""}${((D.casosDoCliente.get(k.cliente_id)||[]).length>1 && k.fase!=="encerrado")
       ?`<button class="btn-mini" onclick="janelaFundir('${k.id}')"
           title="pedido → recurso → judicial é uma sequência só: incorpora outro caso a este, com todo o histórico">⇄ fundir</button>`:""}
     ${k.fase!=="encerrado" && !ehPreCaso(k)

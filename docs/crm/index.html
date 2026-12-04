@@ -7612,7 +7612,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 14.99</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.02</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -9204,8 +9204,10 @@ function completarD(r){
   D._bruto2 = Object.fromEntries(Object.keys(CARGA_2).map(k=>[k, r[k]]));
 }
 function montarD(r){
-  const {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
-  D = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
+  let {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs} = r;
+  D = {excluidos:{clientes:[],casos:[]}};
+  [clientes, casos] = separarExcluidos(clientes||[], casos||[]);   // F1022
+  D = {excluidos:D.excluidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
   D._bruto1 = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, qualid:r.qualid, seguidores:r.seguidores};
   D.seguidores = r.seguidores||[];   // F441
   D.lembretes = lembs||[];
@@ -25159,7 +25161,7 @@ function pintarFicha(){
       <span class="det-mais-col">${botaoGravarFicha(cliId)}${botaoRapidas(c)}${botaoPastaFicha(c)}${botaoEstrelaFicha(cliId)}</span>
       ${/* F274 · a situação do cliente e o ✕ andam juntos no canto direito, mesmo quando a linha quebra */""}
       <span class="det-canto">${temaV10() && !celular() ? "" : `${chipAlarme}${alCli && !ativosCli.length ? "" : stCli}`}
-      ${chipAgendaCliente(c)}
+      ${chipAgendaCliente(c)}${botaoExcluirFicha(cliId)}
       <button class="fechar nao-cel" onclick="fecharFicha()" title="fechar a ficha" aria-label="fechar a ficha">✕</button></span></div>
     ${/* abaixo do nome só o que a equipe usa o tempo todo: CPF e a senha do
          Meu INSS. O resto do cadastro fica na aba 📇, sem poluir aqui. */""}
@@ -43577,7 +43579,7 @@ async function retomarTema(trib, tema){
 }
 async function anotarSuspensao(k, texto){
   try{ const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F1022 · vai ao To Do
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F1032 · vai ao To Do
     if(and && Array.isArray(D._andsFicha) && k.cliente_id===clienteAberto) D._andsFicha.unshift(and); }catch(e){}
 }
 // F419 · a suspensão lida dos movimentos do PJe, do e-SAJ e do eproc (decisão do Paulo, 06.11.2026: grava
@@ -45163,7 +45165,7 @@ async function comentarNoPrazo(casoId, andId){
   if(!casoId) return aviso("Este prazo é do cliente, sem caso: anote no caso a que ele se refere");
   try{
     const [a] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto, ao_todo:true, ...(andId ? {responde_a: andId} : {})})});   // F1022 · vai ao To Do
+      body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto, ao_todo:true, ...(andId ? {responde_a: andId} : {})})});   // F1032 · vai ao To Do
     if(a){ (D._andsFicha = D._andsFicha || []).unshift(a); await criarMencoes(texto, casoId, a.id, []).catch(()=>{}); }
     aviso("Comentário registrado no caso", false);
   }catch(e){ return aviso("Não foi possível registrar o comentário"); }
@@ -47364,7 +47366,7 @@ function linhaTempoCaso(k){
 // F102 · as ações do caso (fundir / não é caso / encerrar / reabrir) servem
 // ao cartão e à linha do caso — um lugar só para os quatro botões
 function acoesDoCaso(k){
-  return `${((D.casosDoCliente.get(k.cliente_id)||[]).length>1 && k.fase!=="encerrado")
+  return `${podeExcluir()?`<button class="btn-mini" onclick="excluirCaso('${k.id}')" title="Excluir este caso (volta pelo Desfazer ou por Excluídos, na ficha do cliente)">Excluir<span class="sr-only"> caso</span></button>`:""}${((D.casosDoCliente.get(k.cliente_id)||[]).length>1 && k.fase!=="encerrado")
       ?`<button class="btn-mini" onclick="janelaFundir('${k.id}')"
           title="pedido → recurso → judicial é uma sequência só: incorpora outro caso a este, com todo o histórico">⇄ fundir</button>`:""}
     ${k.fase!=="encerrado" && !ehPreCaso(k)
@@ -52285,7 +52287,7 @@ async function gravarSeparar(){
   let and, tf;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})}) || [];   // F1022 · vai ao To Do
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})}) || [];   // F1032 · vai ao To Do
     [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:k.id, colaborador_id:s.para, atribuido_por:eu.id, lembrar_em:s.ate, natureza:"compromisso"})}) || [];
     tarefaNaMemoria(tf);
@@ -52710,7 +52712,7 @@ async function semResposta(casoId, canal){
   const texto = `[CONTATO] Sem resposta (${n}ª tentativa, ${canal||"telefone"}). Tentar de novo em ${fmtBarra(quando)}.`;
   let and = null, tf = null;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})}); }   // F1022 · vai ao To Do
+    body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})}); }   // F1032 · vai ao To Do
   catch(e){ return aviso("Não gravou — tente de novo"); }
   if(!and) return;
   fecharCaixa();
@@ -52777,7 +52779,7 @@ async function gravarPedidoAoCliente(casoId){
     await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:{...(c.campos||{}), docs_pedidos:pedidos}})});
     c.campos = {...(c.campos||{}), docs_pedidos:pedidos};
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})});   // F1022 · vai ao To Do
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})});   // F1032 · vai ao To Do
   }catch(e){ return aviso("Não gravou o pedido — tente de novo"); }
   fecharCaixa();
   if(and && Array.isArray(D._andsFicha)) D._andsFicha.unshift(and);
@@ -53848,7 +53850,7 @@ async function registrarCumprimento(casoId, o){
   try{
     if(Object.keys(corpo).length){ await patchCaso(k.id, corpo); Object.assign(k, corpo); }
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id: k.id, autor_id: eu.id, texto, ao_todo:true, ...(og ? {responde_a: og.id} : {})})});   // F1022 · vai ao To Do
+      body:JSON.stringify({caso_id: k.id, autor_id: eu.id, texto, ao_todo:true, ...(og ? {responde_a: og.id} : {})})});   // F1032 · vai ao To Do
   }catch(e){ return aviso("Não foi possível registrar: " + String(e.message||e).slice(0, 80)); }
   if(and){ (D._andsFicha = D._andsFicha || []).unshift(and);
     api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
@@ -64469,6 +64471,67 @@ async function reBuscarFicha(cliId){
   D.convFicha = convs; D.zapFicha = zapsF; D.tarefasFicha = tarefasF; D._andsFicha = ands; D._ficha = {cliId, creds, vincs};
   retraduzirCrps(ands); _ultAnot.clear();
   repintarFicha();
+}
+// F1022 · Excluir cadastro e caso (pedido do Paulo, 03.12.2026). Exclusão lógica: o registro ganha
+// {em, quem} (clientes.campos.excluido; casos.excluido) e sai de listas e pesquisa no montarD.
+// Nada se apaga do banco, nem a tarefa do To Do, as conversas do WhatsApp ou a agenda.
+// Volta pelo Desfazer ou pela lista Excluídos (botão na ficha). Apenas administrador e gestor.
+const podeExcluir = () => !!eu && (eu.papel==="admin" || !!eu.gestor_zap);
+const marcaExclusao = () => ({em:new Date().toISOString(), quem:eu.id});
+const cliExcluido = c => !!(c && c.campos && c.campos.excluido);
+// separa o que foi excluído antes de montar os índices; caso de cliente excluído sai junto
+function separarExcluidos(clientes, casos){
+  const fora = new Set(clientes.filter(cliExcluido).map(c=>c.id));
+  D.excluidos = {clientes: clientes.filter(c=>fora.has(c.id)), casos: casos.filter(k=>k.excluido && !fora.has(k.cliente_id))};
+  return [clientes.filter(c=>!fora.has(c.id)), casos.filter(k=>!k.excluido && !fora.has(k.cliente_id))];
+}
+async function recarregarExclusao(){ await carregar(); montarSidebar(); render(); }
+async function gravarExcluidoCaso(id, valor){
+  await api(`/rest/v1/casos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluido:valor})});
+}
+async function gravarExcluidoCli(c, valor){
+  await gravarCamposBalcao(c, x=>{ if(valor) x.excluido = valor; else delete x.excluido; return x; });
+}
+async function excluirCaso(casoId){
+  const k = D.casoPorId.get(casoId); if(!k || !podeExcluir()) return;
+  if(!await confirmar(`Excluir o caso "${tituloCaso(k)}"?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. A tarefa no To Do, o WhatsApp e a agenda não mudam.`)) return;
+  try{ await gravarExcluidoCaso(k.id, marcaExclusao()); }
+  catch(e){ return aviso("Não foi possível excluir o caso. Tente de novo."); }
+  casoSel = null; await recarregarExclusao();
+  avisoDesfazer("Caso excluído.", async()=>{ await gravarExcluidoCaso(k.id, null); await recarregarExclusao(); });
+}
+async function excluirCliente(cliId){
+  const c = D.cliPorId.get(cliId); if(!c || !podeExcluir()) return;
+  const n = (D.casosDoCliente.get(cliId)||[]).length;
+  if(!await confirmar(`Excluir o cadastro de ${c.nome||"cliente"}${n?` e os ${n} caso(s) dele`:""}?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. A tarefa no To Do, o WhatsApp e a agenda não mudam.`)) return;
+  try{ await gravarExcluidoCli(c, marcaExclusao()); }
+  catch(e){ return aviso("Não foi possível excluir o cadastro. Tente de novo."); }
+  fecharCaixa(); casoSel = null; await recarregarExclusao();
+  avisoDesfazer("Cadastro excluído.", async()=>{ await gravarExcluidoCli(c, null); await recarregarExclusao(); });
+}
+async function restaurarExcluido(tipo, id){
+  const ex = D.excluidos||{clientes:[],casos:[]};
+  try{
+    if(tipo==="cli"){ const c = ex.clientes.find(x=>x.id===id); if(c) await gravarExcluidoCli(c, null); }
+    else await gravarExcluidoCaso(id, null);
+  }catch(e){ return aviso("Não foi possível restaurar. Tente de novo."); }
+  fecharCaixa(); await recarregarExclusao(); aviso("Restaurado.");
+}
+function botaoExcluirFicha(cliId){
+  if(!podeExcluir()) return "";
+  return `<button class="btn-mini" onclick="excluirCliente('${cliId}')" title="Excluir este cadastro e os casos dele (volta pelo Desfazer ou por Excluídos)">Excluir<span class="sr-only"> cadastro</span></button>`
+    + `<button class="btn-mini" onclick="verExcluidos()" title="Cadastros e casos excluídos, com quem excluiu e quando">Excluídos</button>`;
+}
+function verExcluidos(){
+  const ex = D.excluidos||{clientes:[],casos:[]};
+  const quem = x => { const co = D.colPorId.get(x.quem); return `${co?esc(co.nome.split(" ")[0]):"—"} · ${fmtTS(x.em)}`; };
+  const linha = (tipo, id, nome, x) => `<li>${esc(nome)} <span class="meio-sub">${quem(x||{})}</span>
+    <button class="btn-mini" onclick="restaurarExcluido('${tipo}','${id}')" title="Restaurar: volta às listas e à pesquisa">Restaurar</button></li>`;
+  const cl = ex.clientes.map(c=>linha("cli", c.id, c.nome||"Cliente", c.campos.excluido)).join("");
+  const ks = ex.casos.map(k=>linha("caso", k.id, `${(D.cliPorId.get(k.cliente_id)||{}).nome||""} · ${tituloCaso(k)}`, k.excluido)).join("");
+  caixa(`<h3 style="margin:0 0 6px">Excluídos</h3>
+    <h4 style="margin:8px 0 4px">Cadastros</h4>${cl?`<ul>${cl}</ul>`:`<p class="meio-sub">Nenhum.</p>`}
+    <h4 style="margin:8px 0 4px">Casos</h4>${ks?`<ul>${ks}</ul>`:`<p class="meio-sub">Nenhum.</p>`}`);
 }
 </script>
 </body>

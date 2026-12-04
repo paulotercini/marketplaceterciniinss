@@ -469,7 +469,7 @@ async function comentarNoPrazo(casoId, andId){
   if(!casoId) return aviso("Este prazo é do cliente, sem caso: anote no caso a que ele se refere");
   try{
     const [a] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto, ao_todo:true, ...(andId ? {responde_a: andId} : {})})});   // F1022 · vai ao To Do
+      body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto, ao_todo:true, ...(andId ? {responde_a: andId} : {})})});   // F1032 · vai ao To Do
     if(a){ (D._andsFicha = D._andsFicha || []).unshift(a); await criarMencoes(texto, casoId, a.id, []).catch(()=>{}); }
     aviso("Comentário registrado no caso", false);
   }catch(e){ return aviso("Não foi possível registrar o comentário"); }
