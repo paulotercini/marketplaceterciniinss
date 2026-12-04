@@ -45,7 +45,7 @@ export const INSTRUCAO_INICIATIVA = (dia: string, motivo: string) =>
   `Em "pendente_do_cliente", escreva o pendente em poucas palavras, ou vazio.\n\n` +
   `Com retomar true, "texto" começa por "Bom dia, " e o primeiro nome do cliente da ficha (nunca apelido, diminutivo ou nome do perfil do WhatsApp), ` +
   `retoma o pendente com a data em que foi pedido (o cumprimento vale mesmo com a conversa já começada: é contato novo) e pergunta se ele já o tem; honorário vencido entra com o valor e o vencimento, em tom cordial. ` +
-  `Trate o cliente por "o senhor" ou "a senhora", conforme o sexo indicado ou, na falta, o nome, nunca por "você"; sem ponto de exclamação. Trate apenas do pendente do caso deste retorno e do honorário vencido: não traga assunto de outro caso nem prometa verificar ou retornar sobre outro tema. ` +
+  `Trate o cliente por "o senhor" ou "a senhora", conforme o sexo indicado ou, na falta, o nome, nunca por "você"; sem ponto de exclamação. Trate apenas do pendente do caso deste retorno e do honorário vencido: não traga assunto de outro caso nem prometa verificar ou retornar sobre outro tema. Não atribua o pendente a pessoa, empresa ou instituição que as anotações e a conversa não nomeiam. ` +
   `Até 4 frases, sem "Tudo bem?", sem "Fico à disposição", sem lista e sem expressão relativa de tempo (amanhã, ontem, semana que vem): use a data. ` +
   `Com retomar false, "texto" é exatamente "nada a retomar".`;
 export const nadaARetomar = (t: string) => /^\W*nada a retomar\W*$/i.test(String(t || "").trim());
@@ -500,7 +500,7 @@ if (typeof Deno !== "undefined") {
         ]) : [[], [], [], [], []];
         const drive = await docsDoDrive(cli?.cpf, cli?.nome);
         // F1063c · honorário em aberto e vencido entra no dossiê, para a sugestão lembrar o cliente quando couber
-        const pags = cliId ? await ler(`pagamentos?select=descricao,valor,vencimento&cliente_id=eq.${cliId}&status=eq.aberto&vencimento=lt.${new Date().toISOString().slice(0, 10)}&order=vencimento&limit=5`).catch(() => []) : [];
+        const pags = cliId ? await ler(`pagamentos?select=descricao,valor,vencimento&cliente_id=eq.${cliId}&status=eq.aberto&or=(vencimento.lt.${new Date().toISOString().slice(0, 10)},vencimento.is.null)&order=vencimento.nullslast&limit=5`).catch(() => []) : [];
         if (ids && !(guardado && Date.now() - guardado.em < TTL_DOSSIE)) CACHE_DOSSIE.set(chave, { em: Date.now(), v: [det, notas, portais, evs, docs] });
         const porCaso: Record<string, number> = {};
         const lista = (x: unknown) => (Array.isArray(x) ? x : []).map(String).slice(0, 15);
@@ -512,7 +512,7 @@ if (typeof Deno !== "undefined") {
           eventos: evs.map((e: Record<string, any>) => `${e.tipo} em ${dt(e.data_hora)} ${String(e.data_hora || "").slice(11, 16)}${e.local ? ` · ${e.local}` : ""}${e.status ? ` · ${e.status}` : ""}`),
           agenda: lista(m.agenda), prazos: lista(m.prazos),
           drive: drive.map(linhaDrive), citado,
-          honorarios: (Array.isArray(pags) ? pags : []).map((p: Record<string, any>) => `${p.descricao || "honorário"}: R$ ${Number(p.valor || 0).toFixed(2).replace(".", ",")}, vencido em ${dt(p.vencimento)}`),
+          honorarios: (Array.isArray(pags) ? pags : []).map((p: Record<string, any>) => `${p.descricao || "honorário"}: R$ ${Number(p.valor || 0).toFixed(2).replace(".", ",")}, ${p.vencimento ? `vencido em ${dt(p.vencimento)}` : "sem vencimento registrado (cobre apenas se as anotações mostram data combinada já passada)"}`),
           documentos: (Array.isArray(docs) ? docs : []).filter((a: Record<string, any>) => RX_DOC_DECISIVO.test(a.nome || "") && String(a.texto || "").trim()).map(linhaDoc),
         };
         const t = await claude([{ type: "text", text: promptAprofundar(nomeComSexo(cli), d, conversa, quem, anterior, orientacao,
