@@ -20,7 +20,8 @@ jobs:
           mkdir -p ~/.ssh && printf '%s\n' "$PONTE_SSH_KEY" > ~/.ssh/ponte && chmod 600 ~/.ssh/ponte
           ssh-keyscan -T 20 "${HOST#*@}" >> ~/.ssh/known_hosts
           ssh -i ~/.ssh/ponte -o BatchMode=yes "$HOST" JANELA="${{ inputs.janela }}" bash -s <<'REMOTO' | sed -E 's/[0-9]{8,}/<num>/g'
-          uptime; free -m | head -2; df -h ~ | tail -1
+          curl -s -H 'Authorization: Bearer Oracle' http://169.254.169.254/opc/v2/instance/ | python3 -c 'import json,sys;d=json.load(sys.stdin);print("forma",d.get("shape"),d.get("shapeConfig"),d.get("timeCreated"))'
+          nproc; lsblk -d -o NAME,SIZE | head; uptime; free -m | head -2; df -h ~ | tail -1
           pm2 list --no-color | grep ponte
           ls -la ~/ponte/sessao | head -3; ls ~/ponte/sessao | wc -l
           pgrep -af "node.*ponte" | cut -c1-80
