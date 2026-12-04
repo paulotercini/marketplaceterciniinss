@@ -1164,7 +1164,7 @@ async function gravarSeparar(){
   let and, tf;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto})}) || [];
+      body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})}) || [];   // F1032 · vai ao To Do
     [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:k.id, colaborador_id:s.para, atribuido_por:eu.id, lembrar_em:s.ate, natureza:"compromisso"})}) || [];
     tarefaNaMemoria(tf);
