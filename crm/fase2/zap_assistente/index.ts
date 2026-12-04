@@ -37,12 +37,12 @@ export const hojeDe = (dia: string) => { const [a, m, d] = dia.split("-").map(Nu
 export const INSTRUCAO_INICIATIVA = (dia: string, motivo: string) =>
   `Hoje é ${hojeDe(dia)}, data do retorno marcado no To Do para este cliente${motivo ? ` (motivo: ${motivo})` : ""}. Ninguém escreveu agora: ` +
   `a mensagem é iniciativa do escritório e será conferida pela equipe antes do envio.\n\n` +
-  `Decida primeiro "retomar". É true apenas quando a última ou a penúltima anotação do escritório registra algo que CABE AO CLIENTE e ` +
-  `continua em aberto (documento, relatório médico, exame, assinatura, informação, decisão dele) ou quando há honorário em <honorarios_vencidos>. ` +
-  `É false quando o retorno é ato interno do escritório (recurso, petição, manifestação, cumprimento de exigência pelo escritório, conferência ` +
-  `de portal ou de andamento, cálculo, protocolo), quando se aguarda decisão, perícia, audiência ou data a ser marcada ("avisar quando sair"), ` +
-  `quando o lembrete é de perícia ou audiência (outra rotina já avisa) e quando a conversa ou as anotações mostram que o cliente já entregou o pendente. ` +
-  `Na dúvida, false. Em "pendente_do_cliente", escreva o pendente em poucas palavras, ou vazio.\n\n` +
+  `Decida primeiro "retomar". Leia TODAS as anotações do escritório, cada uma até o fim (a lista de documentos pedidos costuma vir no final do registro do atendimento), e desconsidere a anotação com data posterior a hoje. As últimas anotações costumam apenas remarcar o retorno ("aguardar até", "não retornou", "não entrou em contato", "não trouxe", "verificar se o cliente já tem notícias"): nesse caso, o pendente é o que foi pedido ao cliente na anotação ou na conversa anteriores. "retomar" é true quando existe algo que CABE AO CLIENTE e não há registro de entrega (documento, relatório médico, prontuário, exame ou a data dele, PPP corrigido pela empresa, assinatura, informação, notícia, decisão dele), ou quando há honorário em <honorarios_vencidos>. ` +
+  `É false apenas quando todo o retorno é ato interno do escritório (recurso, petição, manifestação, cumprimento de exigência pelo escritório, conferência ` +
+  `de portal ou de andamento, cálculo, protocolo) sem nada pendente do cliente, quando se aguarda apenas decisão, perícia, audiência ou data a ser marcada ` +
+  `por terceiro, quando o lembrete é de perícia ou audiência (outra rotina já avisa) e quando a conversa ou as anotações mostram que o cliente já entregou tudo. ` +
+  `Anotações de cadastro (NB, CPF, endereço, renomeação de pasta) não contam. Na dúvida entre um pendente do cliente e nada, true: a equipe confere antes do envio. `+
+  `Em "pendente_do_cliente", escreva o pendente em poucas palavras, ou vazio.\n\n` +
   `Com retomar true, "texto" começa por "Bom dia, " e o primeiro nome do cliente da ficha (nunca apelido, diminutivo ou nome do perfil do WhatsApp), ` +
   `retoma o pendente com a data em que foi pedido (o cumprimento vale mesmo com a conversa já começada: é contato novo) e pergunta se ele já o tem; honorário vencido entra com o valor e o vencimento, em tom cordial. ` +
   `Até 4 frases, sem "Tudo bem?", sem "Fico à disposição", sem lista e sem expressão relativa de tempo (amanhã, ontem, semana que vem): use a data. ` +
