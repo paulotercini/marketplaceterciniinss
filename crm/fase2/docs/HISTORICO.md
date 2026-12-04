@@ -1555,3 +1555,4 @@ Leitura das conversas de 27.11 a 03.12.2026, ajustes aprovados pelo Paulo. Migra
 
 ## F1041 · Anotações do To Do no painel lateral da tarefa pessoal (04.12.2026, v15.04)
 A sincronização grava o corpo da tarefa pessoal do Microsoft To Do em tarefas.anotacoes_todo (migração f999z_f1041); o painel lateral junta essas anotações às feitas no CRM, as 5 mais recentes.
+- F1033 (04.12.2026, pedido do Paulo): agenda Completa por mês; setas ‹ › abrem o mês inteiro e os seguintes (carregarMes, 23 dias úteis Marcos/Amanda e 5 quartas do Paulo por mês); "Próximos dias" volta à visão padrão.
