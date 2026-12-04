@@ -79,11 +79,7 @@ async function subirFundo(chave){
   const caminho=`${chave.replace(/[^a-z0-9]+/gi,"-")}-${Date.now()}-${nomeSeguro(arq.name)}`;
   aviso("Enviando a imagem…", false);
   try{
-    const r=await fetch(`${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/fundos/${caminho}`,{
-      method:"POST", headers:{apikey:CONFIG.ANON_KEY,
-        Authorization:"Bearer "+(sessao?sessao.access_token:CONFIG.ANON_KEY),
-        "Content-Type":arq.type||"application/octet-stream"}, body:arq});
-    if(!r.ok) throw new Error(await r.text());
+    await subirArquivo(caminho, arq, "fundos");
     await salvarFundo(chave, `${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/public/fundos/${caminho}`);
   }catch(e){ aviso("Não foi possível enviar a imagem"); }
 }
@@ -789,7 +785,7 @@ async function concluirDeVez(id, txt, prot){
   const [and]=await api(`/rest/v1/andamentos`,{method:"POST",
     headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:t.caso_id, autor_id:eu.id, texto:corpo,
-                         responde_a:t.andamento_id})}).catch(()=>[]);
+                         responde_a:t.andamento_id, ao_todo:true})}).catch(()=>[]);   // F1032 · vai ao To Do
   if(and) await api(`/rest/v1/andamentos_lidos`,{method:"POST",
     headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});

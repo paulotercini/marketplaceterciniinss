@@ -24,8 +24,7 @@ function docsDoMovimento(lista, k, origem, docs, oid, momento){
 // o texto do documento guardado: PDF pelo pdf.js (linhas na ordem da folha),
 // HTML pelo próprio navegador. PDF digitalizado devolve null — sem OCR.
 async function textoDoDocumento(caminho, semErroDoPdf){
-  const r = await fetch(await linkArquivo(caminho, 300));
-  if(!r.ok) throw new Error("HTTP "+r.status);
+  const r = await baixarArquivo(caminho, 300);
   const tipo = (r.headers.get("content-type")||"").split(";")[0];
   const blob = await r.blob();
   // o Storage devolve HTML como text/plain: reconhece pelo conteúdo, e tira
@@ -653,7 +652,6 @@ async function aplicarPrazos(coletaId){
   if(!c) return aviso("Não achei essa coleta");
   const d = c.dados || {};
   const origem = `${d.sistema||""}:${d.host||""}`;
-  const soDig = x => String(x||"").replace(/\D/g,"");
   const casaNum = (x, dig) => soDig(x.processo)===dig
     || (Array.isArray(x.processos) && x.processos.some(q=>soDig(q && (q.numero||q))===dig));
   const casoDe = dig => D.casos.find(x=>!x.encerrado_em && casaNum(x, dig)) || D.casos.find(x=>casaNum(x, dig)) || null;
@@ -937,10 +935,9 @@ function eventoNoTexto(texto){
 // saem da terminação do tipo (Julgamento/agendamento → masculino)
 const evFem = tipo => !/o$/i.test(String(tipo||"").trim());
 function diasUteisAntes(iso, n){
-  const d = new Date(iso+"T12:00:00"); let c = 0;
-  while(c < n){ d.setDate(d.getDate()-1); const w = d.getDay(); if(w!==0 && w!==6) c++; }
-  const s = d.toLocaleDateString("sv");
-  return s < hoje() ? hoje() : s;          // perícia depois de amanhã: avisa hoje
+  let d = iso, c = 0;                      // feriado não conta, como em uteisAntesPer (perícias)
+  while(c < n){ d = somaDias(d, -1); if(ehDiaUtil(d)) c++; }
+  return d < hoje() ? hoje() : d;          // perícia depois de amanhã: avisa hoje
 }
 const evJaAgendado = (casoId, data) =>
   (D.eventos||[]).some(e=>e.caso_id===casoId && dataSP(e.data_hora)===data && e.status!=="cancelada");

@@ -853,7 +853,7 @@ async function cancelarEvento(id){
 async function registrarDoEvento(e, texto, dia){
   const k = D.casoPorId.get(e.caso_id)||{};
   const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:e.caso_id, autor_id:eu.id, origem:"app", publico:false, texto})}).catch(()=>[])||[];
+    body:JSON.stringify({caso_id:e.caso_id, autor_id:eu.id, origem:"app", publico:false, texto, ao_todo:true})}).catch(()=>[])||[];   // F1032 · vai ao To Do
   if(novo && dia) await criarTarefasDe(novo.id, e.caso_id, [quemDoCaso(k)], "", dia).catch(()=>{});
   return novo;
 }

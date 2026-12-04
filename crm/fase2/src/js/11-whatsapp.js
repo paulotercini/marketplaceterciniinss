@@ -316,27 +316,6 @@ function ajudaQR(){ abrirConexaoZap(); }
 
 
 // ── 💰 Quando o benefício cai na conta ────────────────────────────────────
-// O final é o último algarismo do NB ANTES do traço: o dígito depois do hífen
-// é verificador e não entra na conta. Em 0104-7, o final é 4.
-//
-// Como o NB nem sempre vem com o hífen, a regra é: tira tudo que não é
-// número, joga fora o último (o verificador) e pega o último que sobrou. E o
-// sistema MOSTRA qual dígito usou — assim quem conferir vê na hora se o
-// número foi cadastrado sem o verificador.
-function finalDoNB(nb){
-  const d = String(nb||"").replace(/\D/g,"");
-  if(d.length < 2) return null;
-  return +d.slice(0,-1).slice(-1);
-}
-// próximos N pagamentos daquele final, a partir de hoje
-function pagamentosDoNB(nb, acima, quantos=3){
-  const f = finalDoNB(nb); if(f===null) return null;
-  const faixa = acima ? "acima" : "ate";
-  return (D.inssCal||[])
-    .filter(x=>x.faixa===faixa && x.final===f && x.pagamento>=hoje())
-    .sort((a,b)=>a.pagamento<b.pagamento?-1:1)
-    .slice(0,quantos);
-}
 // até onde a tabela cadastrada alcança — passou disso, ninguém chuta data.
 // São duas pontas diferentes: a última competência coberta e o último dia em
 // que ainda cai dinheiro (que já é do ano seguinte).
@@ -344,14 +323,6 @@ const ultimaCompetencia = () => (D.inssCal||[]).reduce((m,x)=>x.competencia>m?x.
 const ultimoPagamento   = () => (D.inssCal||[]).reduce((m,x)=>x.pagamento>m?x.pagamento:m,"");
 const mesPorExtenso = iso => new Date(iso+"T12:00:00")
   .toLocaleDateString(IDIOMA,{month:"long",year:"numeric"});
-
-async function salvarFaixaRenda(casoId, acima){
-  await patchCaso(casoId, {renda_acima_minimo:acima});
-  const k = D.casoPorId.get(casoId); if(k) k.renda_acima_minimo = acima;
-  aviso(acima?"Passa a usar o calendário de quem recebe acima do mínimo"
-             :"Volta para o calendário de até 1 salário mínimo", false);
-  if(clienteAberto) abrirFicha(clienteAberto);
-}
 
 // ── ⚙️ Configurações: o que antes só se mudava no banco ───────────────────
 // Tudo aqui é do ESCRITÓRIO, não de cada um: quem mexe, mexe para todo mundo.
@@ -524,6 +495,10 @@ async function renderConfig(){
              📅 feriados locais (contagem de prazos):
              <input id="cf-feriados" placeholder="ex.: 09/07, 20/01, 15/08/2026" style="flex:1;min-width:240px"
                value="${esc(cfgApp("feriados_extra")||"")}"></label>
+           <label class="cfg-ck" style="flex-basis:100%" title="entra no lugar de [FORMA DE PAGAMENTO] na mensagem de cobrança de honorários">
+             💰 forma de pagamento (cobrança):
+             <input id="cf-forma-pgto" placeholder="ex.: PIX do escritório ou conta bancária" style="flex:1;min-width:240px"
+               value="${esc(cfgApp("forma_pagamento")||"")}"></label>
          </div>
        </div>`
 
@@ -725,6 +700,7 @@ function ligarConfig(){
     }catch(e){ aviso("Não foi possível guardar o crachá"); }
   };
   cfgSalva("cf-ini","zap_hora_inicio", el=>el.value||"08:00");
+  cfgSalva("cf-forma-pgto","forma_pagamento", el=>el.value.trim());
   cfgSalva("cf-fim","zap_hora_fim",    el=>el.value||"18:00");
   cfgSalva("cf-pausa","zap_pausa_bot", el=>String(Math.max(0, +el.value||0)));
   cfgSalva("cf-volta-min","zap_volta_min", el=>String(Math.max(0, Math.round(+el.value||0))));
@@ -1078,7 +1054,7 @@ function renderAgenda(){
       ${pend ? botoesDoPassado(e, "event.stopPropagation();")
         : passou || e.status!=="agendada" || !pedeAviso(e) ? ""
         : evAvisado(e) ? `<span class="chip neutro" title="o cliente já foi avisado deste agendamento">📞 avisado ✓</span>`
-        : c&&c.telefone?`<a class="chip per" href="https://wa.me/55${c.telefone.replace(/\D/g,"")}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 avisar cliente</a>`:""}
+        : c&&c.telefone?`<a class="btn-mini" href="https://wa.me/55${c.telefone.replace(/\D/g,"")}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="avisar o cliente pelo WhatsApp">Avisar<span class="sr-only"> cliente pelo WhatsApp</span></a>`:""}
     </div>`;
   };
   const blocoProc=({a, k, ev})=>{ const c=D.cliPorId.get(k.cliente_id);
@@ -1091,9 +1067,9 @@ function renderAgenda(){
     </div>`; };
   document.getElementById("conteudo-meio").innerHTML =
     (proc.length?`<h3 class="secao">Marcadas nos processos, sem agendamento (${proc.length})</h3>`+proc.map(blocoProc).join(""):"")
-    +`<h3 class="secao">Próximas (${fut.length})</h3>`+(fut.map(bloco).join("")||"<p class='meio-sub'>Nenhuma futura.</p>")
+    +`<h3 class="secao">Próximas (${fut.length})</h3>`+(fut.map(bloco).join("")||vazioAcao("Nenhuma futura.","",""))
     +(conf.length?`<h3 class="secao">Aconteceu? Confirme (${conf.length})</h3>`+conf.map(bloco).join(""):"")
-    +`<h3 class="secao">Passadas recentes</h3>`+pas.map(bloco).join("");
+    +(pas.length?`<h3 class="secao">Passadas recentes</h3>`+pas.map(bloco).join(""):"");
   document.querySelectorAll(".evento[data-cli]").forEach(el=>el.onclick=()=>{ if(el.dataset.cli) abrirFicha(el.dataset.cli); });
 }
 
@@ -1213,8 +1189,8 @@ function renderCalendario(){
     `<button class="cal-leg ${calFiltro===id?"on":""}" onclick="filtrarCal('${id}')"
       title="ver só ${esc(t.nome.toLowerCase())}"><i style="background:${t.cor}"></i>${t.icone} ${t.nome}</button>`).join("")
     + (calFiltro?`<button class="cal-leg limpar" onclick="filtrarCal('${calFiltro}')" title="✕ ver tudo"><span aria-hidden="true">✕ Tudo</span><span class="sr-only">✕ ver tudo</span></button>`:"");
-  const abas=[["hoje","Hoje"],["3dias","Próximos 3 dias"],["mes","Mês"]].map(([v,r])=>
-    `<button class="cal-aba ${calVisao===v?"on":""}" onclick="irVisaoCal('${v}')">${r}</button>`).join("");
+  const abas=[["hoje","Hoje"],["3dias","3 dias"],["mes","Mês"]].map(([v,r])=>
+    `<button type="button" role="tab" aria-selected="${calVisao===v}" class="${calVisao===v?"on":""}" onclick="irVisaoCal('${v}')">${r}</button>`).join("");
 
   let corpo="", barra="", quantos=0;
   _calIt = [];
@@ -1285,9 +1261,9 @@ function renderCalendario(){
           title="existe mesmo — confirma e para de desconfiar"><span aria-hidden="true">✔ Real</span><span class="sr-only">✔ é real</span></button>
       </div>`; }).join("")}</div>`;
   document.getElementById("conteudo-meio").innerHTML=`
-    <div class="cal-abas">${abas}</div>
+    <div class="plan-abas" role="tablist" aria-label="Período da agenda">${abas}</div>
     <div class="cal-topo">${barra}
-      <span class="meio-sub" style="margin-left:auto">${quantos} compromisso(s)${
+      <span class="meio-sub" style="margin-left:auto">${quantos} ${quantos===1?"compromisso":"compromissos"}${
         calFiltro?` · só ${esc(TIPOS_CAL[calFiltro].nome.toLowerCase())}`:""}</span>
     </div>
     <div class="cal-legenda">${legenda}</div>

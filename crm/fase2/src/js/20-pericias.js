@@ -518,9 +518,7 @@ async function abrirAcertoCnis(cliId){
 // do dossiê só substitui o CNIS lido quando é mais novo; o CPF do documento é
 // conferido com o da ficha antes de gravar.
 async function pdfDoAnexo(a){
-  const r = await fetch(await linkArquivo(a.caminho, 300));
-  if(!r.ok) throw new Error("HTTP "+r.status);
-  return r.blob();
+  return (await baixarArquivo(a.caminho, 300)).blob();
 }
 let _lendoLeitores = null;
 const _leitoresTentados = new Set();

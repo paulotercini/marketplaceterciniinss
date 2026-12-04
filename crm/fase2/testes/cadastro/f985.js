@@ -96,7 +96,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("sem campo de criar tarefa no cartão", await p.locator(".tq input, .tq textarea").count() === 0);
   conf("o cartão fica abaixo do Escrever e acima dos Andamentos do Escritório", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea"), t = document.querySelector(".tq"), d = document.querySelector(".db-col-esq .db-desp");
     return e.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1 && t.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 1; }));
-  conf("os Andamentos do Escritório mostram as 3 últimas e contam 2 anteriores (F986)", await p.locator(".db-desp .db-corpo").count() === 3 && /Ver anotações anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").textContent()));
+  conf("os Andamentos do Escritório mostram as 3 últimas e contam 2 anteriores (F986)", await p.locator(".db-desp .db-corpo").count() === 3 && /Anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").textContent()));
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Ver" }).click();
   conf("Ver abre a anotação de origem com a data marcada", /Manifestar sobre o laudo/.test(await p.locator(".tq-orig").innerText()) && /PRAZO/.test(await p.locator(".tq-orig mark").first().innerText()));

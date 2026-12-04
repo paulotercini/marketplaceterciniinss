@@ -548,10 +548,10 @@ async function docAoZap(id){
     fecharCaixa(); aviso("Preparando o documento…", false);
     try{
       const cid = conv ? conv.id : await api(`/rest/v1/rpc/zap_abrir`,{method:"POST", body:JSON.stringify({p_telefone:fone, p_nome:null})});
-      const url = await linkArquivo(a.caminho);
+      const r = await baixarArquivo(a.caminho);
       let blob, nome = nomeSeguro(nomeDoc).slice(0,80);
-      if(/^text\//.test(a.tipo||"") || a.origem==="gerado"){ blob = await pdfDoGerado(await (await fetch(url)).text()); nome += ".pdf"; }
-      else { blob = await (await fetch(url)).blob(); const ext=(a.caminho.match(/\.[a-z0-9]{2,5}$/i)||[""])[0]; if(ext && !nome.endsWith(ext)) nome += ext; }
+      if(/^text\//.test(a.tipo||"") || a.origem==="gerado"){ blob = await pdfDoGerado(await r.text()); nome += ".pdf"; }
+      else { blob = await r.blob(); const ext=(a.caminho.match(/\.[a-z0-9]{2,5}$/i)||[""])[0]; if(ext && !nome.endsWith(ext)) nome += ext; }
       const caminho=`zap/${cid}/enviados/${Date.now()}-${nome}`;
       await subirArquivo(caminho, blob);
       await api(`/rest/v1/zap_mensagens`,{method:"POST",headers:{Prefer:"return=minimal"},

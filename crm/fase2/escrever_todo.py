@@ -461,6 +461,9 @@ def levar_notas_cliente(rest=None, gc=None):
     # shortcut: lê todo cliente com anotação rápida; se passar de algumas centenas, filtrar por data no banco
     clis = {c["id"]: c for c in (rest("GET", '/rest/v1/clientes?campos->atendimento=cs.' + urllib.parse.quote('[{"origem":"rapida"}]')
                                             + "&select=id,nome,cpf,campos") or [])}
+    # a nota do atendimento do pré-caso (precaso_id, sem origem) também é de colaborador e ainda não tem caso com tarefa
+    clis.update({c["id"]: c for c in (rest("GET", "/rest/v1/clientes?campos->>atendimento=like.*precaso_id*"
+                                                 "&select=id,nome,cpf,campos") or [])})
     clis.update({c["id"]: c for c in (rest("GET", "/rest/v1/clientes?campos->>importante=eq.true"
                                                  "&select=id,nome,cpf,campos") or [])})
     feitos = {(r["cliente_id"], r["chave"]) for r in (rest("GET", "/rest/v1/todo_notas_cliente?select=cliente_id,chave") or [])}
@@ -477,7 +480,7 @@ def levar_notas_cliente(rest=None, gc=None):
                 dia = (datetime.datetime.fromisoformat(em.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).date().isoformat()
             except ValueError:
                 dia = em[:10]
-            if (e.get("origem") == "rapida" and not e.get("gravacao") and em >= NOTAS_DESDE
+            if ((e.get("origem") == "rapida" or e.get("precaso_id")) and not e.get("gravacao") and em >= NOTAS_DESDE
                     and (c["id"], f"nota:{em}") not in feitos and (e.get("texto") or "").strip()):
                 autor = (e.get("quem") or "")[:1].upper() or None
                 tarefas.append((c, f"nota:{em}", formatar_bloco(dia, autor, e["texto"].strip()), None))

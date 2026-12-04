@@ -487,8 +487,7 @@ const UF_NOME = {AC:"Acre",AL:"Alagoas",AM:"Amazonas",AP:"Amapá",BA:"Bahia",CE:
   RR:"Roraima",RS:"Rio Grande do Sul",SC:"Santa Catarina",SE:"Sergipe",
   SP:"São Paulo",TO:"Tocantins"};
 const UFS = Object.keys(UF_NOME).sort();
-const soDigitos = s => String(s||"").replace(/\D/g,"");
-const fmtCep = s => { const d=soDigitos(s); return d.length===8 ? d.slice(0,5)+"-"+d.slice(5) : (s||""); };
+const fmtCep = s => { const d=soDig(s); return d.length===8 ? d.slice(0,5)+"-"+d.slice(5) : (s||""); };
 // o que vai para <ENDERECO>: rua, número e complemento, na ordem da qualificação
 function enderecoMontado(v){
   const rua = [v.logradouro, v.numero?`nº ${v.numero}`:""].filter(Boolean).join(", ");
@@ -580,7 +579,7 @@ function editarEndereco(cliId){
 async function buscarCep(cliId){
   const el = document.getElementById("end-cep"), recado = document.getElementById("end-recado");
   if(!el) return;
-  const d = soDigitos(el.value);
+  const d = soDig(el.value);
   if(d.length !== 8){ recado.textContent = "o CEP tem 8 dígitos"; return; }
   recado.textContent = "buscando…";
   try{
@@ -662,7 +661,7 @@ async function guardarEndereco(cliId){
   const val = id => ((document.getElementById(id)||{}).value||"").trim();
   const dados = {logradouro:val("end-logradouro"), numero:val("end-numero"),
                  complemento:val("end-complemento"), bairro:val("end-bairro"),
-                 cidade:val("end-cidade"), uf:val("end-uf"), cep:soDigitos(val("end-cep"))};
+                 cidade:val("end-cidade"), uf:val("end-uf"), cep:soDig(val("end-cep"))};
   if(dados.cep && dados.cep.length!==8) return aviso("O CEP tem 8 dígitos");
   if(!await gravarEnderecoCli(cliId, dados))
     return aviso("Não foi possível guardar o endereço — tente de novo");
@@ -730,7 +729,7 @@ function editarRepresentante(cliId){
 async function guardarRepresentante(cliId, tirar){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const val = id => ((document.getElementById(id)||{}).value||"").trim();
-  const nome = tirar ? "" : val("rep-nome"), cpf = soDigitos(val("rep-cpf")), qualidade = val("rep-qual");
+  const nome = tirar ? "" : val("rep-nome"), cpf = soDig(val("rep-cpf")), qualidade = val("rep-qual");
   if(!tirar && !nome) return aviso("Escreva o nome de quem assina pelo cliente");
   if(!tirar && cpf && cpf.length!==11) return aviso("O CPF tem 11 dígitos");
   const campos = {...(c.campos||{})};
@@ -776,11 +775,11 @@ function conferirImportacao(){
   txt.split(/\r?\n/).forEach(linha=>{
     if(!linha.trim()) return;
     const cel = linha.split(/\t|;/).map(x=>x.trim());
-    const cpf = soDigitos(cel[0]);
+    const cpf = soDig(cel[0]);
     if(cpf.length !== 11) return;            // cabeçalho e lixo saem daqui
     const dados = {};
     IMP_COLUNAS.slice(1).forEach((nome,i)=>{ dados[nome] = cel[i+1] || ""; });
-    dados.cep = soDigitos(dados.cep);
+    dados.cep = soDig(dados.cep);
     dados.uf = (dados.uf||"").toUpperCase();
     const c = D.clientes.find(x=>digitosCpf(x.cpf)===cpf);
     let estado = "ok";
@@ -922,7 +921,7 @@ async function definirParceriaCliente(cliId, nome){
   const c = D.cliPorId.get(cliId); if(!c) return;
   nome = (nome||"").trim();
   if(nome === "__outro"){
-    nome = (prompt("Nome do advogado parceiro")||"").trim();
+    nome = ((await pedirPc("Advogado parceiro", `<label>Nome <input type="text" data-pcm="nome" required></label>`, "Gravar"))||{}).nome||"";
     if(!nome) return repintarFicha();
     const lista = parceiros();
     if(!lista.includes(nome)){ try{ await guardarCfgApp("parceiros", lista.concat([nome])); }catch(e){} }

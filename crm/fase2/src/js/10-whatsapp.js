@@ -500,18 +500,20 @@ function encerrarConversa(){
   caixa(`<h3>Encerrar o atendimento</h3>
     <textarea id="ze-obs" rows="3" style="width:100%" placeholder="observação (opcional): o que foi resolvido"></textarea>
     ${ks.length===1?`<label style="display:block;margin-top:6px;font-size:13px"><input type="checkbox" id="ze-caso">
-       registrar a observação no histórico de ${esc(ks[0].titulo||"processo")}</label>`:""}
+       registrar a observação no histórico de ${esc(ks[0].titulo||"processo")}</label>`
+      : ks.length>1?`<label style="display:block;margin-top:6px;font-size:13px">registrar a observação no histórico de
+       <select id="ze-proc"><option value="">nenhum processo</option>${ks.map(k=>`<option value="${k.id}">${esc(k.titulo||k.beneficio||"processo")}${k.processo?` · ${esc(k.processo)}`:""}</option>`).join("")}</select></label>`:""}
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="ze-ok">✔ encerrar</button></div>`);
   document.getElementById("ze-ok").onclick = async()=>{
     const obs = (document.getElementById("ze-obs").value||"").trim();
-    const noCaso = document.getElementById("ze-caso")?.checked;
+    const casoId = document.getElementById("ze-caso")?.checked ? ks[0].id : document.getElementById("ze-proc")?.value || null;
     fecharCaixa();
     const num = await api(`/rest/v1/rpc/zap_encerrar`,{method:"POST",
       body:JSON.stringify({p_conversa:zapAberta, p_obs:obs||null, p_autor:eu.id})}).catch(e=>{ aviso("Não foi possível encerrar: "+e.message); return undefined; });
     if(num===undefined) return;
-    if(obs && noCaso) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:ks[0].id, autor_id:eu.id, origem:"whatsapp",
-        texto:`Atendimento pelo WhatsApp${num?` #${num}`:""} encerrado: ${obs}`})}).catch(()=>{});
+    if(obs && casoId) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"whatsapp", ao_todo:true,   // vai ao To Do, como o Escrever
+        texto:`Atendimento pelo WhatsApp${num?` #${num}`:""} encerrado: ${obs}`})}).catch(()=>aviso("Não foi possível registrar no histórico"));
     aviso(`Atendimento${num?` #${num}`:""} encerrado ✔`);
     await recarregarZap();
   };
@@ -704,6 +706,7 @@ function menuBalaoZap(id){
       ${m.texto?`<button role="menuitem" data-zm="c">Copiar</button>`:""}
       ${tem('[onclick^="encaminharMsg"]')?`<button role="menuitem" data-zm="e">↪ Encaminhar</button>`:""}
       ${tem('[onclick^="virarAndamento"]')?`<button role="menuitem" data-zm="a" title="Registrar como andamento">Registrar<span class="sr-only"> como andamento</span></button>`:""}
+      ${m.texto && podeGravarCaso() && (m.direcao==="entrada"||m.direcao==="saida")?`<button role="menuitem" data-zm="t" title="Levar ao campo de escrever do caso, que lê a data">Tarefa</button>`:""}
       ${minha?`<button role="menuitem" data-zm="x" title="Tirar reação"><span aria-hidden="true">Remover</span><span class="sr-only">Tirar reação</span></button>`:""}
       ${m.direcao!=="interna"?`<button role="menuitem" data-zm="f">${m.favorita_em?"Tirar dos favoritos":"★ Favoritar"}</button>`:""}
       ${podeAlterarZap(m,"editar")?`<button role="menuitem" data-zm="ed" title="Editar para todos (até 15 minutos depois do envio)">Editar</button>`:""}
@@ -716,6 +719,7 @@ function menuBalaoZap(id){
     else if(k==="c") navigator.clipboard.writeText(m.texto).then(()=>aviso("Texto copiado"), ()=>aviso("Não foi possível copiar", true));
     else if(k==="e") encaminharMsg(id);
     else if(k==="a") virarAndamento(id);
+    else if(k==="t") tarefaDoBalaoZap(id);
     else if(k==="x") reagirCom(id, "");
     else if(k==="f") favoritarMsg(id);
     else if(k==="ed") editarMsgZap(id);
@@ -1137,18 +1141,32 @@ async function identificarDocZap(msgId){
 }
 async function virarAndamento(msgId){
   if(!podeGravarCaso()) return;   // F355 · o nível 1 conversa, mas não grava no caso
-  const c = zapConvs.find(x=>x.id===zapAberta);
-  const cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
-  if(!cli) return aviso("Só dá para registrar no histórico de quem já é cliente");
-  const ks = processosDe(D.casosDoCliente.get(cli.id)||[]);
-  if(!ks.length) return aviso("Este cliente ainda não tem processo");
-  const gravar = async casoId => {
+  processoDaConversaZap(async casoId => {
     fecharCaixa();
     try{ await api(`/rest/v1/rpc/zap_virar_andamento`,{method:"POST",
       body:JSON.stringify({p_mensagem:msgId, p_caso:casoId, p_autor:eu.id})}); }
     catch(e){ return aviso("Não foi possível registrar: "+msgErro(e)); }
     aviso("Registrado no histórico do processo ✔");
-  };
+  });
+}
+// a mensagem vai ao campo de escrever do caso escolhido (que lê a data), como o "Tarefa" do painel ao lado da ficha
+function tarefaDoBalaoZap(msgId){
+  if(!podeGravarCaso()) return;
+  const m = zapMsgs.find(x=>x.id===msgId); if(!m || !m.texto) return;
+  processoDaConversaZap(async (casoId, cli) => {
+    await casoComZap(cli.id, casoId);
+    _zapLado.set(m.id, {texto: m.texto, q: m.quando_wa||m.criado_em, dir: m.direcao});
+    tarefaDaMsgZap(m.id);
+  });
+}
+// o processo do cliente da conversa aberta: pergunta qual quando há mais de um
+function processoDaConversaZap(fn){
+  const c = zapConvs.find(x=>x.id===zapAberta);
+  const cli = c && c.cliente_id && D.cliPorId.get(c.cliente_id);
+  if(!cli) return aviso("Só dá para registrar no histórico de quem já é cliente");
+  const ks = processosDe(D.casosDoCliente.get(cli.id)||[]);
+  if(!ks.length) return aviso("Este cliente ainda não tem processo");
+  const gravar = casoId => { fecharCaixa(); return fn(casoId, cli); };
   if(ks.length===1) return gravar(ks[0].id);
   caixa(`<h3>Em qual processo?</h3>
     <p class="meio-sub">${esc(cli.nome)} tem mais de um — o histórico é de cada processo.</p>
@@ -1328,7 +1346,7 @@ function ckAnotZap(m){
 // pedido do Paulo (03.12): o botão fica em cada caso, para a anotação ir ao caso escolhido
 function botaoAnotZap(c, k){
   return !podeGravarCaso() || (zapAnot && zapAnot.conv===c.id) ? ""
-    : `<button class="zt-btn zt-assumir zp-anot-bt" onclick="iniciarAnotZap('${k.id}')" title="Resumir mensagens do WhatsApp numa anotação deste caso">Resumir</button>`;
+    : `<button class="btn-mini zp-anot-bt" onclick="iniciarAnotZap('${k.id}')" title="Resumir mensagens do WhatsApp numa anotação deste caso">Resumir</button>`;
 }
 function cardAnotZap(c, ks, k){
   const a = zapAnot && zapAnot.conv===c.id && zapAnot.caso===k.id ? zapAnot : null;
@@ -1387,8 +1405,11 @@ async function gravarAnotZap(){
     try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
   }
   const ids = [...a.sel], em = new Date().toISOString();
-  api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}).catch(()=>{});
-  zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
+  let marcou = true;
+  try{ await api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}); }
+  catch(_){ marcou = false; }
+  if(marcou) zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
   zapAnot = null; repintarAnotZap();
-  aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
+  if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
+  else aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
 }

@@ -942,12 +942,6 @@ async function solicitarDocsAnotacao(casoId){
   fecharCaixa(); plim();
   aviso(`📄 ${sel.length} documento(s) na anotação${novos?` · ${novos} novo(s) no checklist`:""} — termine e clique Registrar`, false);
 }
-function imprimirDocs(casoId){
-  const k=D.casoPorId.get(casoId), doc=docDe(k.beneficio);
-  if(!doc) return aviso("Sem lista cadastrada para este benefício");
-  imprimirListaDocs(D.cliPorId.get(k.cliente_id), k.beneficio,
-    (doc.itens||"").split("\n").filter(x=>x.trim()&&!x.startsWith("▸ ")), doc.observacoes);
-}
 function imprimirListaDocs(c, beneficio, itens, obs){
   const hojeBr=fmt(hoje());
   const w=window.open("","_blank");
@@ -973,14 +967,6 @@ function imprimirListaDocs(c, beneficio, itens, obs){
   <footer>Dúvidas? Fale conosco pelo WhatsApp. Pode enviar fotos dos documentos por lá, desde que legíveis.</footer>
   <script>window.print()<\/script></body></html>`);
   w.document.close();
-}
-async function salvarDocs(casoId){
-  const k=D.casoPorId.get(casoId), doc=docDe(k.beneficio);
-  doc.itens=document.getElementById("doc-txt-"+casoId).value;
-  doc.observacoes=document.getElementById("doc-obs-"+casoId).value||null;
-  await api(`/rest/v1/documentos_beneficio?id=eq.${doc.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({itens:doc.itens, observacoes:doc.observacoes})});
-  aviso("Lista de documentos atualizada 📋"); abrirFicha(clienteAberto);
 }
 // F140 · o tom da inicial do cliente sai do próprio nome: o mesmo cliente tem
 // sempre a mesma cor, e dois clientes abertos em seguida não se confundem.

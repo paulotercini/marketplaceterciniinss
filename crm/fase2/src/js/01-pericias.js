@@ -481,10 +481,12 @@ async function trazerParaHoje(){
   const ks = casosDeDiasAnteriores(null); if(!ks.length) return;
   try{
     // um a um: o índice único do dia devolve 409 para o que outra aba já trouxe, e esse se ignora
-    await Promise.all(ks.map(k=>api(`/rest/v1/meu_dia`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({colaborador_id:eu.id, caso_id:k.id, dia:hoje()})}).catch(()=>{})));
+    const r = await Promise.allSettled(ks.map(k=>api(`/rest/v1/meu_dia`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({colaborador_id:eu.id, caso_id:k.id, dia:hoje()})}).catch(e=>{ if(e.status!==409) throw e; })));
     D.meudia = await todas("meu_dia",`select=*&dia=eq.${hoje()}`);
-    aviso(`${ks.length} trazido${ks.length>1?"s":""} para o seu Meu Dia ☀️`);
+    const ok = r.filter(x=>x.status==="fulfilled").length;
+    if(ok<ks.length) aviso(ok ? `${ok} de ${ks.length} trazidos. Não foi possível trazer os outros` : "Não foi possível trazer para o Meu Dia");
+    else aviso(`${ks.length} trazido${ks.length>1?"s":""} para o seu Meu Dia ☀️`);
   }catch(e){ aviso("Não foi possível trazer para o Meu Dia"); }
   montarSidebar(); render();
 }
@@ -493,8 +495,11 @@ async function moverCaso(casoId, lista){
   const k=D.casoPorId.get(casoId); if(!k || listaDe(k)===lista) return fecharMenuMover();
   const fase=(LISTAS_MOVER.find(([l])=>l===lista)||[])[1];
   const limpaEtapa = fase && fase!==k.fase && k.etapa && !etapasAceitas(fase).includes(k.etapa);
-  k.mover_para=lista; if(fase) k.fase=fase; if(limpaEtapa) k.etapa=null;
-  await patchCaso(casoId, {mover_para:lista, ...(fase?{fase}:{}), ...(limpaEtapa?{etapa:null}:{})});
+  // grava antes de mudar a memória: falha não deixa a tela com o caso movido até o F5
+  const campos = {mover_para:lista, ...(fase?{fase}:{}), ...(limpaEtapa?{etapa:null}:{})};
+  try{ await patchCaso(casoId, campos); }
+  catch(_){ fecharMenuMover(); return aviso("Não foi possível mover"); }
+  Object.assign(k, campos);
   fecharMenuMover();
   aviso(`Movido para ${lista} — a sincronização do To Do não desfaz a mudança`);
   montarSidebar(); render();

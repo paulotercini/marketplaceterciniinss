@@ -634,8 +634,8 @@ function pintarPainelZap(c){
   // F358 · leitura rápida (pedido do Paulo, 01.11.2026): a ficha, os casos numerados com Abrir e as datas dos prazos
   const caso = (k, n) => `<section class="zp-card zp-caso"><h4>Caso ${n}</h4>
       <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
-      <button class="zl-link" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
-      ${botaoAnotZap(c, k)}
+      <div class="zp-acoes"><button class="btn-mini" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
+      ${botaoAnotZap(c, k)}</div>
     </section>${cardAnotZap(c, ks, k)}`;
   _zpPrazos = (()=>{ try{ return prazosDoCliente(cli.id).lista; }catch{ return []; } })();
   const reps = representadosDe(cli, chave);
@@ -1264,7 +1264,7 @@ async function renderSugestoesDia(){
 async function reenviarConfZap(id){
   const c = zapConvs.find(x=>x.id===zapAberta), cli = clienteDaConversa(c);
   const zap = (cli && (cli.telefones||[]).find(t=>t.zap)) || {};
-  const tel = prompt("Reenviar a confirmação para qual número?", zap.numero || (cli&&cli.telefone) || "");
+  const tel = ((await pedirPc("Reenviar a confirmação", `<label>Número <input type="tel" data-pcm="tel" required value="${esc(zap.numero || (cli&&cli.telefone) || "")}"></label>`, "Reenviar"))||{}).tel;
   if(!tel) return;
   try{
     const r = await api(`/rest/v1/rpc/zap_conf_reenviar`,{method:"POST", body:JSON.stringify({p_msg:id, p_telefone:tel})});

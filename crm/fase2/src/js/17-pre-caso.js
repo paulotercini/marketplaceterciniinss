@@ -64,16 +64,10 @@ function menosMeses(iso, meses){
   if(dt.getDate()!==d) dt.setDate(0);        // 31 num mês de 30 dias
   return dt.toLocaleDateString("sv");
 }
-// lembrete em fim de semana não é lembrete: ninguém abre o sistema no
-// sábado. Puxa para a sexta anterior — antecipar mantém a antecedência,
+// lembrete em fim de semana ou feriado não é lembrete: ninguém abre o sistema.
+// Puxa para o dia útil anterior — antecipar mantém a antecedência,
 // adiar comeria o prazo que o aviso existe para dar.
-function diaUtilAntes(iso){
-  const dt=new Date(iso+"T12:00:00");
-  const dow=dt.getDay();
-  if(dow===6) dt.setDate(dt.getDate()-1);          // sábado -> sexta
-  else if(dow===0) dt.setDate(dt.getDate()-2);     // domingo -> sexta
-  return dt.toLocaleDateString("sv");
-}
+function diaUtilAntes(iso){ let d = iso; while(!ehDiaUtil(d)) d = somaDias(d, -1); return d; }
 // a data do aviso de uma aposentadoria: três meses antes, em dia útil
 function avisoApos(data){ return diaUtilAntes(menosMeses(data, MESES_AVISO)); }
 // idade completa hoje, para mostrar junto do nascimento
@@ -714,6 +708,7 @@ function msgLembrete(l, c){
 //   contribuições depois de uma perda da qualidade (§ 4º)
 const GRACA_FONTE = "Lei 8.213/91, art. 15, e Decreto 3.048/99, arts. 13, 14 e 216, II";
 // o dia em que a qualidade se perde, para a competência-limite da graça
+// só o feriado nacional: o local (feriados_extra) não fecha a rede bancária que recebe o recolhimento
 const diaBancario = iso => { const w = new Date(iso+"T12:00:00").getDay(); return w!==0 && w!==6 && !feriadosNacionais(+iso.slice(0,4)).has(iso); };
 function perdaDaQualidade(fimComp){
   const c = competenciaMais(fimComp, 2);   // vence no mês seguinte ao da competência fim+1

@@ -74,7 +74,7 @@ function contadorAgenda(){
 }
 const hmMin = hm => { const [h,m] = String(hm).split(":").map(Number); return h*60+m; };
 const hmTxt = hm => String(hm).replace(":","h");
-const dataBR = iso => `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}`;
+const dataBR = fmtBarra;   // nulo vira "" em vez de quebrar a tela
 const DIA_EXTENSO = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const diaExt = iso => DIA_EXTENSO[new Date(iso+"T12:00:00").getDay()];
 const siglaData = iso => `${SIGLA_DIA[new Date(iso+"T12:00:00").getDay()]} ${iso.slice(8,10)}/${iso.slice(5,7)}`;

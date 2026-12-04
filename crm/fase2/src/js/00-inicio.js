@@ -464,19 +464,29 @@ async function api(caminho, opcoes={}, tentativa=0){
 // laudo médico e CNIS não podem ficar num endereço que funciona para sempre.
 const BUCKET = "anexos";
 async function subirArquivo(caminho, arquivo, bucket=BUCKET, upsert=false){
-  const r = await fetch(`${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/${bucket}/${caminho}`,{
+  const enviar = () => fetch(`${CONFIG.SUPABASE_URL.replace(/\/$/,"")}/storage/v1/object/${bucket}/${caminho}`,{
     method:"POST",
     headers:{ apikey: CONFIG.ANON_KEY,
               Authorization: "Bearer " + (sessao ? sessao.access_token : CONFIG.ANON_KEY),
               "Content-Type": arquivo.type || "application/octet-stream", ...(upsert ? {"x-upsert":"true"} : {}) },
     body: arquivo });
-  if(!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0,200)}`);
+  let r = await enviar(), corpo = r.ok ? "" : await r.text();
+  // o Storage responde ao token vencido com 400/401/403 e "jwt expired"/"InvalidJWT", não só com 401 como o api()
+  if([400,401,403].includes(r.status) && sessao && /jwt|token|unauthori/i.test(corpo) && await renovar()){
+    r = await enviar(); corpo = r.ok ? "" : await r.text(); }
+  if(!r.ok) throw new Error(`${r.status}: ${corpo.slice(0,200)}`);
   return true;
 }
 async function linkArquivo(caminho, segundos=120, bucket=BUCKET){
   const d = await api(`/storage/v1/object/sign/${bucket}/${caminho}`,
     {method:"POST", body:JSON.stringify({expiresIn:segundos})});
   return CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/storage/v1" + d.signedURL;
+}
+// o corpo de erro do Storage (JSON) não pode seguir como arquivo: falha antes de usá-lo
+async function baixarArquivo(caminho, segundos=120, bucket=BUCKET){
+  const r = await fetch(await linkArquivo(caminho, segundos, bucket));
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r;
 }
 async function abrirAnexo(id, lista){
   const a=(lista||D.anexos||[]).find(x=>x.id===id); if(!a) return;
@@ -489,7 +499,8 @@ async function abrirAnexo(id, lista){
     // script). Abre num visualizador próprio, com o documento num iframe
     // SANDBOX — o script que o PJe embute não roda, e nada dele alcança o CRM
     if(/^text\//.test(a.tipo||"")){
-      const html = await (await fetch(url)).text();
+      const r = await fetch(url); if(!r.ok) throw new Error("HTTP "+r.status);
+      const html = await r.text();
       if(/^\s*</.test(html)){
         const pag = `<!doctype html><meta charset="utf-8"><title>${esc(a.nome||"documento")}</title>`
           + `<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style>`
@@ -925,9 +936,9 @@ async function sincronizarToDoAgora(){
   if(syncRodando) return;
   let tok = (cfgApp("gh_token")||"").trim();
   if(!tok){
-    tok = (prompt("Cole o token do GitHub para disparar a sincronização.\n\n"
-      +"Criar em github.com → Settings → Developer settings → Fine-grained tokens:\n"
-      +"só o repositório marketplaceterciniinss, permissão Actions: Read and write.")||"").trim();
+    tok = ((await pedirPc("Token do GitHub", `<p class="meio-sub">Criar em github.com → Settings → Developer settings → Fine-grained tokens:
+      só o repositório marketplaceterciniinss, permissão Actions: Read and write.</p>
+      <label>Token <input type="password" autocomplete="off" data-pcm="tok" required></label>`, "Guardar"))||{}).tok||"";
     if(!tok) return;
     await guardarCfgApp("gh_token", tok);
   }

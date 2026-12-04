@@ -218,10 +218,9 @@ function perguntarNovoCaso(k, nup){
       </div>`);
     document.getElementById("pnc-ok").onclick = ()=>{ fecharCaixa(); resolve({modo:"junto"}); };
     document.getElementById("pnc-sep").onclick = ()=>{ fecharCaixa(); resolve({modo:"separado"}); };
-    // fechar de qualquer outro jeito conta como desistir
-    setTimeout(()=>{ const obs = setInterval(()=>{
-      if(!document.getElementById("pnc-ok")){ clearInterval(obs); resolve({modo:null}); }
-    }, 250); }, 300);
+    // fechar de qualquer outro jeito (✕, Esc, outra caixa por cima) conta como desistir
+    const obs = new MutationObserver(()=>{ if(!document.getElementById("pnc-ok")){ obs.disconnect(); resolve({modo:null}); } });
+    obs.observe(document.getElementById("modal"), {childList:true, subtree:true});
   });
 }
 async function criarCasoDoRecurso(k, nup){
@@ -770,16 +769,6 @@ function mesAno(iso){
   const d=new Date(iso+"T12:00:00");
   return `${MESES_PT[d.getMonth()]} de ${d.getFullYear()}`;
 }
-function projecaoTrf3(t){
-  const p=t.projecao; if(!p) return "";
-  const base = p.metodo==="producao"
-    ? `o gabinete julgou ${Number(p.julgados_ano||0).toLocaleString(IDIOMA)} processos no último ano fechado (~${p.ritmo_mes}/mês, painel Justiça em Números do CNJ)`
-    : `ritmo observado de ~${p.ritmo_mes} posições/mês nos últimos ${p.base_dias} dias`;
-  const media = p.dias_medios
-    ? `<div style="margin-top:2px">⏱️ <b>Tempo médio de julgamento neste órgão:</b> ${p.dias_medios} dias <span class="meio-sub">(indicador oficial do CNJ)</span></div>` : "";
-  return `<div style="margin-top:4px">📈 <b>Previsão estimada:</b> ~${esc(mesAno(p.previsao))}
-    <span class="meio-sub">(${esc(base)} — estimativa nossa, não é data designada pelo tribunal)</span></div>${media}`;
-}
 function copiarPrevisao(casoId){
   const k=D.casoPorId.get(casoId); const t=k&&k.trf3, p=t&&t.projecao; if(!p) return;
   let msg;
@@ -1056,21 +1045,12 @@ async function aplicarDespacho(k, s, nota, lote){
     if(and && /@\p{L}/u.test(nota)) criarMencoes(nota, k.id, and.id).catch(()=>{});
   }catch(e){ aviso("A anotação não gravou — o resto foi feito"); }
   // passar a outra pessoa: como trocar o "Atribuído a" do To Do, ela entra e quem passou sai
-  const atrAntes = [...(D.atrDoCaso.get(k.id)||[])];
-  let passou = null;
-  if(s.para && s.para!==eu.id){
-    passou = D.colPorId.get(s.para);
-    if(!atrAntes.includes(s.para)) try{ await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({caso_id:k.id, colaborador_id:s.para})}); }catch(e){ if(e.status!==409) passou = null; }
-    if(passou && atrAntes.includes(eu.id))
-      await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${eu.id}`,{method:"DELETE"}).catch(()=>{});
-    if(passou){
-      D.atrDoCaso.set(k.id, [...new Set([...atrAntes.filter(x=>x!==eu.id), s.para])]);
-      api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({de_id:eu.id, para_id:s.para, caso_id:k.id, ...(and?{andamento_id:and.id}:{}),
-          texto:`👤 ${(eu.nome||"").split(" ")[0]} passou a você o cliente ${cli.nome||""}, para ${fmtBarra(s.data)}${nota?`: ${nota.slice(0,140)}`:""}`})}).catch(()=>{});
-    }
-  }
+  const desfazPasse = s.para && s.para!==eu.id ? await passarComDesfazer(k, s.para) : null;
+  const passou = desfazPasse ? D.colPorId.get(s.para) : null;
+  if(passou)
+    api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({de_id:eu.id, para_id:s.para, caso_id:k.id, ...(and?{andamento_id:and.id}:{}),
+        texto:`👤 ${(eu.nome||"").split(" ")[0]} passou a você o cliente ${cli.nome||""}, para ${fmtBarra(s.data)}${nota?`: ${nota.slice(0,140)}`:""}`})}).catch(()=>{});
   const repinta = () => { montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha(); };
   const desfaz = async calado=>{
     const volta = {prazo:antes.prazo, ronda:antes.ronda};
@@ -1079,12 +1059,7 @@ async function aplicarDespacho(k, s, nota, lote){
       body:JSON.stringify({colaborador_id:eu.id, caso_id:k.id, dia:x.dia||hoje()})}) || []; if(m) D.meudia.push(m); }catch(e){} }
     if(and){ await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
       if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a.id!==and.id); }
-    if(passou){
-      if(!atrAntes.includes(s.para)) await api(`/rest/v1/atribuicoes?caso_id=eq.${k.id}&colaborador_id=eq.${s.para}`,{method:"DELETE"}).catch(()=>{});
-      if(atrAntes.includes(eu.id)) await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({caso_id:k.id, colaborador_id:eu.id})}).catch(()=>{});
-      D.atrDoCaso.set(k.id, atrAntes);
-    }
+    if(desfazPasse) await desfazPasse();
     if(!calado){ repinta(); aviso("Desfeito: o cliente voltou à fila", false); }
   };
   if(lote) return desfaz;   // F443 · o lote repinta e desfaz de uma vez

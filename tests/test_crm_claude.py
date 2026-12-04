@@ -26,6 +26,14 @@ def test_prazo_legal_30_dias():
     assert cr.prazo_legal("2026-08-02T12:00:00-03:00") == "2026-09-01"
 
 
+def test_prazo_legal_vai_ao_dia_util_administrativo():
+    assert cr.pascoa(2026).isoformat() == "2026-04-05"
+    assert cr.prazo_legal("2026-07-04") == "2026-08-03"   # cai no sábado 01.08
+    assert cr.prazo_legal("2026-03-04") == "2026-04-06"   # sexta santa 03.04, fim de semana
+    assert cr.prazo_legal("2026-10-16") == "2026-11-16"   # domingo 15.11 (feriado)
+    assert cr.prazo_legal("2026-01-16") == "2026-02-16"   # segunda de carnaval não prorroga
+
+
 # ── preenchimento de modelos de mensagem ──────────────────────────────────
 
 def test_preencher_modelo_de_pericia():

@@ -76,7 +76,7 @@ function linhaUltimasColetas(){
     const ch = c.fonte==="pje-processo" || (c.fonte==="crps" && c.login==="cliente") ? null : c.fonte==="pje" ? `pje:${c.host||""}:${c.grau||""}` : c.fonte==="prazos" ? `prazos:${c.sistema||""}:${c.host||""}` : c.fonte;
     if(ch && !vistas.has(ch)) vistas.set(ch, c);
   }
-  let limite = somaDias(hoje(),-1); while(!ehDiaUtil(limite)) limite = somaDias(limite,-1);
+  const limite = ultimoDiaUtil();
   return `<p class="meio-sub ult-coletas">Última leitura de cada portal: ${[...vistas.values()].map(c=>{ const d = dataSP(c.criado_em), velha = d<limite;
     const nome = c.fonte==="pat" ? "🌻 INSS" : c.fonte==="pje" ? `${rotuloSistemaPje(c)}${c.grau?` · ${c.grau}`:""}` : c.fonte==="prazos" ? `⏰ Prazos · ${rotuloSistemaPje(c)}` : "🖥 Recursos";
     return `<span${velha?` style="color:var(--vermelho)" title="mais de um dia útil sem coleta: rode a extensão"`:""}>${esc(nome)} ${esc(fmt(d).slice(0,5))} ${esc(horaSP(c.criado_em))}</span>`; }).join(" · ")}</p>`;
@@ -1109,7 +1109,7 @@ function dbDespacho(k, ands){
   for(const x of ants){ const d = dataSP(x.criado_em); if(d!==dia){ lista += `<div class="db-dia">${fmtBarra(d)}</div>`; dia = d; } lista += umaNota(x); }
   const corpo = nota ? vis.map(umaNota).join("") : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
   const resto = topo.length - 3 - ants.length;
-  const ant = `<button type="button" class="db-ant" aria-expanded="${aberto}" onclick="dbVerAnt('${k.id}', ${aberto ? 0 : 10})">${aberto ? "Recolher" : `Ver anotações anteriores${topo.length>3 ? ` (${topo.length-3})` : ""}`}</button>`;
+  const ant = `<button type="button" class="db-ant" aria-expanded="${aberto}" onclick="dbVerAnt('${k.id}', ${aberto ? 0 : 10})">${aberto ? "Recolher" : `Anteriores${topo.length>3 ? ` (${topo.length-3})` : ""}<span class="sr-only">: ver anotações anteriores</span>`}</button>`;
   const mais = aberto && resto > 0 ? `<button type="button" class="db-ant" onclick="dbVerAnt('${k.id}', ${nAnt+10})">Ver mais ${Math.min(10, resto)}</button>` : "";
   return `<section class="db db-desp" aria-label="Andamentos do Escritório">
     <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>Andamentos do Escritório</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>

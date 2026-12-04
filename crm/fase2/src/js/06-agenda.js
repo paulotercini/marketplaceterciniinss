@@ -281,20 +281,6 @@ function blocoSinalizados(){
       }).join("");
 }
 
-// as primeiras novidades, para caber no topo de outra lista sem tomar conta
-function blocoNovidadesTopo(){
-  const ns = novidades().slice().sort((a,b)=>(novPede(b)?1:0)-(novPede(a)?1:0));   // F236 · prazo e perícia antes do informativo
-  if(!ns.length) return "";
-  const mostra = ns.slice(0,5);
-  // F236 · o atalho só aparece para quem tem a tela das Novidades (a barra do colaborador é a do To Do)
-  const abre = !visaoColab() || listasDoColab().includes("novidades");
-  return `<h3 class="secao">📣 Novidades dos portais (${ns.length})</h3>`
-    + mostra.map(a=>linhaNovidade(a)).join("")
-    + (ns.length>mostra.length && abre
-        ? `<p class="meio-sub"><a href="#" id="ver-novidades">ver as ${ns.length} novidades ↗</a></p>`
-        : "");
-}
-
 // F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele
 const docsNoTexto = ds => { const ns = [...new Set((ds||[]).map(d=>consertarAcentos(String((d&&d.nome)||"").trim())).filter(Boolean))];
   return ns.length ? ` · 📎 ${ns.slice(0,3).join(" · ")}${ns.length>3?` e mais ${ns.length-3}`:""}` : ""; };
@@ -914,7 +900,7 @@ function renderAgendaV10(qual){
   }
   // F236 · O MEU DIA COMEÇA PELO ATRASADO DA PESSOA e mostra o próximo dia útil (no sábado, até a
   // segunda): a perícia de amanhã e o prazo de segunda não esperam alguém abrir o Planejado
-  const util = (()=>{ let d=em(1); while(!ehDiaUtil(d)) d=somaDias(d,1); return d; })();
+  const util = proxDiaUtil(em(1));
   const rotUtil = util===em(1) ? "Amanhã" : `Até ${SIGLA_DIA[new Date(util+"T12:00:00").getDay()]}, ${util.slice(8,10)}/${util.slice(5,7)}`;
   const nV = itens.filter(i=>i.data<hj).length, nH = itens.filter(i=>i.data===hj).length,
         n7 = itens.filter(i=>i.data>hj && i.data<=em(7)).length, nU = itens.filter(i=>i.data>hj && i.data<=util).length;
@@ -980,7 +966,9 @@ function renderAgendaV10(qual){
   };
   const nDegNL = deleg.filter(i=>i.extra).length;
   if(meuDia && agrL==="data" && !celular()) document.getElementById("sub-lista").insertAdjacentHTML("beforeend", contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id));
-  const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), linhaAgenda) : (meuDia ? (celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "") + blocoOntem() : "")
+  // no celular a conta vai fora do corpo, como no #sub-lista do computador: dentro, ela escondia o "Nada vence hoje"
+  const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
+  const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), linhaAgenda) : (meuDia ? blocoOntem() : "")
   + (itens.length ? `<div class="ag-th" aria-hidden="true"><span>Cliente</span><span>Lista</span><span>Etapa</span><span>Tipo</span><span>Prazo</span></div>` : "")
   + secoes.slice(0,2).map(secao).join("")
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
@@ -999,9 +987,9 @@ function renderAgendaV10(qual){
       + (deleg.length>(limAg["Delegadas por mim"]||50)?`<button class="btn-rap mais-plan" data-mais="Delegadas por mim">Mostrar mais ${Math.min(200,deleg.length-(limAg["Delegadas por mim"]||50))} de ${deleg.length-(limAg["Delegadas por mim"]||50)}</button>`:"")
       + `</details>` : "");
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + avisoSeMeuDia(planej) + (corpo
-    || `<p class="meio-sub">${planej?"Nada com data, agenda limpa.":`Nada vence hoje. Para pôr um cliente no dia, ${
-      celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`}</p>`);
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + avisoSeMeuDia(planej) + contaMob + (corpo
+    || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
+      celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
   document.querySelectorAll("[data-agcol]").forEach(b=>b.onclick=()=>{
     if(planej) filtroPlanColab=b.dataset.agcol||null; else filtroDia=b.dataset.agcol||null;
     limAg={}; render(); });
@@ -1237,7 +1225,7 @@ function porClienteDia(g){
 function avisoSeMeuDia(planej){ return planej ? "" : avisoCRPS() + blocoDecadenciaDia(filtroDia); }   // F831
 // F295 · o resumo de ontem (Onda D do fluxo do To Do): no último dia útil, quantas anotações eu fiz, em quantos
 // clientes, e quem eu despachei, com a data de volta. Recolhido; abre no clique
-function ultimoDiaUtil(){ let d = somaDias(hoje(), -1); while(!ehDiaUtil(d)) d = somaDias(d, -1); return d; }
+const ultimoDiaUtil = () => diaUtilAntes(somaDias(hoje(), -1));
 function resumoOntem(quem, dia){
   const ands = (D.and30||[]).filter(a=>a.autor_id===quem && !ORIGENS_ROBO.includes(a.origem) && dataSP(a.criado_em)===dia);
   const cliDe = id => { const k = D.casoPorId.get(id); return k && k.cliente_id; };
