@@ -93,6 +93,8 @@ def main():
     # repositório de mesmo nome, que o workflow lê).
     modo = os.environ.get("ESCREVER_TODO")
     if modo == "anotacoes":
+        if os.environ.get("MOVER_TODO") != "0":
+            mover_listas()
         escrever_anotacoes()
         levar_transcricoes()
         return levar_notas_cliente()
@@ -134,50 +136,7 @@ def main():
         print(f"tarefas criadas no To Do para clientes novos: {criados}")
 
     # 1b) "Mover para…" pedido no app -> mover a tarefa de lista no To Do.
-    # O Graph não tem endpoint de mover: recria a tarefa na lista nova
-    # (título, corpo, prazo, importância e checklist) e apaga a antiga.
-    movs = _rest("GET", "/rest/v1/casos"
-                        "?mover_para=not.is.null"
-                        "&select=id,titulo,mover_para,origem_lista,todo_task_id") or []
-    movidos = 0
-    for k in movs:
-        destino_id = listas_map.get(k["mover_para"])
-        if not destino_id:
-            print(f"  lista destino inexistente no To Do: {k['mover_para']}")
-            continue
-        origem_id = listas_map.get(k.get("origem_lista"))
-        task_id = k.get("todo_task_id")
-        try:
-            if task_id and origem_id:
-                antiga = graph_client.get_task(origem_id, task_id)
-                nova = graph_client.create_task(
-                    destino_id, antiga.get("title") or k["titulo"],
-                    body_content=((antiga.get("body") or {}).get("content") or ""),
-                    importance=antiga.get("importance") or "normal",
-                    due_date_iso=((antiga.get("dueDateTime") or {}).get("dateTime")))
-                itens = (graph_client._req(
-                    "GET", f"/me/todo/lists/{origem_id}/tasks/{task_id}/checklistItems")
-                    or {}).get("value", [])
-                for it in itens:
-                    graph_client._req(
-                        "POST",
-                        f"/me/todo/lists/{destino_id}/tasks/{nova['id']}/checklistItems",
-                        {"displayName": it.get("displayName", ""),
-                         "isChecked": bool(it.get("isChecked"))})
-                graph_client._req("DELETE", f"/me/todo/lists/{origem_id}/tasks/{task_id}")
-                _rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}",
-                      {"todo_task_id": nova["id"], "origem_lista": k["mover_para"],
-                       "mover_para": None}, prefer="return=minimal")
-            else:
-                # caso ainda sem tarefa no To Do: basta trocar a lista de origem
-                _rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}",
-                      {"origem_lista": k["mover_para"], "mover_para": None},
-                      prefer="return=minimal")
-            movidos += 1
-        except Exception as e:      # não travar os demais por uma tarefa com problema
-            print(f"  erro ao mover {k.get('titulo')!r}: {e}")
-    if movidos:
-        print(f"tarefas movidas de lista no To Do: {movidos}")
+    mover_listas(gc=graph_client)
 
     # 1c) comentários apagados pelo autor no app -> tirar o bloco do To Do e sumir
     try:
@@ -278,6 +237,66 @@ def main():
             print(f"  erro em {task_id}: {e}")
             erros += 1
     print(f"replicados={ok} sem_tarefa_todo={sem_task} erros={erros}")
+
+
+def mover_listas(rest=None, gc=None):
+    """F1040 · "Mover para…" do CRM leva a tarefa à lista nova no To Do (ordem do Paulo de 03.12.2026:
+    "Ligar apenas o mover"). Roda também no modo estreito; desliga com MOVER_TODO=0. Não cria tarefa
+    para caso feito só no CRM. A sincronização reconhece a tarefa recriada pelo todo_task_id gravado aqui
+    e pela marca "CRM · caso" que segue no corpo copiado."""
+    rest = rest or _rest
+    if gc is None:
+        import graph_client as gc
+    listas_map = {l.get("displayName"): l["id"] for l in gc.list_lists()}
+    # O Graph não tem endpoint de mover: recria a tarefa na lista nova
+    # (título, corpo, prazo, importância e checklist) e apaga a antiga.
+    movs = rest("GET", "/rest/v1/casos"
+                        "?mover_para=not.is.null&fase=neq.encerrado&encerrado_em=is.null"
+                        "&select=id,titulo,mover_para,origem_lista,todo_task_id"
+                        f"&limit={LIMITE}") or []
+    movidos = 0
+    for k in movs:
+        destino_id = listas_map.get(k["mover_para"])
+        if not destino_id:
+            print(f"  lista destino inexistente no To Do: {k['mover_para']}")
+            continue
+        origem_id = listas_map.get(k.get("origem_lista"))
+        task_id = k.get("todo_task_id")
+        if task_id and not origem_id:     # sem a lista de origem a tarefa não é achada; trocar só no banco a desfaria
+            print(f"  lista de origem inexistente no To Do: {k.get('origem_lista')}")
+            continue
+        try:
+            if task_id:
+                antiga = gc.get_task(origem_id, task_id)
+                nova = gc.create_task(
+                    destino_id, antiga.get("title") or k["titulo"],
+                    body_content=((antiga.get("body") or {}).get("content") or ""),
+                    importance=antiga.get("importance") or "normal",
+                    due_date_iso=((antiga.get("dueDateTime") or {}).get("dateTime")))
+                itens = (gc._req(
+                    "GET", f"/me/todo/lists/{origem_id}/tasks/{task_id}/checklistItems")
+                    or {}).get("value", [])
+                for it in itens:
+                    gc._req(
+                        "POST",
+                        f"/me/todo/lists/{destino_id}/tasks/{nova['id']}/checklistItems",
+                        {"displayName": it.get("displayName", ""),
+                         "isChecked": bool(it.get("isChecked"))})
+                gc._req("DELETE", f"/me/todo/lists/{origem_id}/tasks/{task_id}")
+                rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}",
+                      {"todo_task_id": nova["id"], "origem_lista": k["mover_para"],
+                       "mover_para": None}, prefer="return=minimal")
+            else:
+                # caso ainda sem tarefa no To Do: basta trocar a lista de origem
+                rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}",
+                      {"origem_lista": k["mover_para"], "mover_para": None},
+                      prefer="return=minimal")
+            movidos += 1
+        except Exception as e:      # não travar os demais por uma tarefa com problema
+            print(f"  erro ao mover {k.get('titulo')!r}: {e}")
+    if movidos:
+        print(f"tarefas movidas de lista no To Do: {movidos}")
+    return movidos
 
 
 LIMITE = 60     # por rodada: um engano não se espalha pela lista inteira
