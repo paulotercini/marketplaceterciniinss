@@ -1434,14 +1434,54 @@ def test_anotacao_apagada_sai_do_todo_e_a_linha_fica(monkeypatch):
     assert patches[0][1]["todo_sync"] is False
 
 
-def test_modo_anotacoes_nao_cria_nem_move_tarefa(monkeypatch):
+def test_modo_anotacoes_move_mas_nao_cria_tarefa(monkeypatch):
     monkeypatch.setenv("ESCREVER_TODO", "anotacoes")
+    monkeypatch.delenv("MOVER_TODO", raising=False)
     chamado = []
+    monkeypatch.setattr(escrever_todo, "mover_listas", lambda: chamado.append(0))
     monkeypatch.setattr(escrever_todo, "escrever_anotacoes", lambda: chamado.append(1))
     monkeypatch.setattr(escrever_todo, "levar_transcricoes", lambda: chamado.append(2))
     monkeypatch.setattr(escrever_todo, "levar_notas_cliente", lambda: chamado.append(3))
     escrever_todo.main()
+    assert chamado == [0, 1, 2, 3]
+    chamado.clear(); monkeypatch.setenv("MOVER_TODO", "0")
+    escrever_todo.main()
     assert chamado == [1, 2, 3]
+
+
+# ── F1040 · "Mover para…" do CRM leva a tarefa à lista nova no To Do ──────
+class _GCM:
+    def __init__(self):
+        self.chamadas = []
+    def list_lists(self):
+        return [{"displayName": "👪 Judicial", "id": "LJ"}, {"displayName": "💵 Pagamentos", "id": "LP"}]
+    def get_task(self, lid, tid):
+        return {"title": "Cliente Teste #00000000000", "body": {"content": "CRM · caso abcd1234"}, "importance": "high",
+                "dueDateTime": {"dateTime": "2026-12-10T12:00:00"}}
+    def create_task(self, lid, titulo, **k):
+        self.chamadas.append(("criar", lid, titulo, k)); return {"id": "T2"}
+    def _req(self, metodo, caminho, corpo=None):
+        self.chamadas.append((metodo, caminho)); return {"value": [{"displayName": "item", "isChecked": True}]} if metodo == "GET" else {}
+
+
+def test_mover_recria_na_lista_nova_apaga_a_antiga_e_grava_o_id(monkeypatch):
+    patches, gc = [], _GCM()
+    caso = {"id": "c1", "titulo": "Cliente Teste", "mover_para": "💵 Pagamentos", "origem_lista": "👪 Judicial", "todo_task_id": "T1"}
+    rest = _rest_fake({"mover_para=not.is.null&fase=neq.encerrado": [caso]}, patches)
+    assert escrever_todo.mover_listas(rest, gc) == 1
+    criar = gc.chamadas[0]
+    assert criar[1] == "LP" and criar[3]["body_content"] == "CRM · caso abcd1234" and criar[3]["importance"] == "high"
+    assert ("DELETE", "/me/todo/lists/LJ/tasks/T1") in gc.chamadas
+    assert any(c[0] == "POST" and "/LP/tasks/T2/checklistItems" in c[1] for c in gc.chamadas)
+    assert patches == [("/rest/v1/casos?id=eq.c1", {"todo_task_id": "T2", "origem_lista": "💵 Pagamentos", "mover_para": None})]
+
+
+def test_mover_sem_lista_de_origem_nao_toca_em_nada(monkeypatch):
+    patches, gc = [], _GCM()
+    caso = {"id": "c1", "titulo": "Cliente Teste", "mover_para": "💵 Pagamentos", "origem_lista": "Lista Sumida", "todo_task_id": "T1"}
+    rest = _rest_fake({"mover_para=not.is.null": [caso]}, patches)
+    assert escrever_todo.mover_listas(rest, gc) == 0
+    assert patches == [] and gc.chamadas == []
 
 
 # ── F1003 · o resumo da gravação de atendimento sem caso vai ao To Do ──────

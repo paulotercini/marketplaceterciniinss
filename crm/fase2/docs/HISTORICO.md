@@ -1543,4 +1543,9 @@ Botão Excluir no caso (acoesDoCaso) e na ficha do cliente, apenas administrador
 Correção (04/12): o botão Anotar estava invisível (variável de cor inexistente); passou a usar o estilo verde do Assumir.
 Ajuste (04/12, pedido do Paulo): o botão passou a cada cartão de caso, com o nome Resumir; o caso da anotação é o do botão.
 - F1032 (03.12.2026, v15.02, ordem do Paulo: "toda anotação de colaborador no CRM, seja anotação ou colocar no importante, deve ir para o to do"): passam a gravar ao_todo a anotação de um clique (inclui a marcada Importante), o comentário no prazo, o registro de cumprimento, o "Trouxe" do balcão, o pedido de documentos, o "sem resposta", o "separar para retirar" e a suspensão por tema. Anotação de caso sem tarefa vai à tarefa aberta do cliente. A anotação rápida feita na ficha sem caso e a ⭐ do cliente sem caso vão pelo crm-sync (levar_notas_cliente) à tarefa aberta do cliente, ou à tarefa nova "Nome #CPF" no Escritório; o já levado fica em todo_notas_cliente (migração f1032). Vale a partir de 02.12.2026.
+
+
+### F1040 · "Mover para…" do CRM move a tarefa no To Do (03.12.2026)
+
+Ordem do Paulo ("Ligar apenas o mover"): `escrever_todo.mover_listas()` passa a rodar também no modo estreito do crm-sync. Recria a tarefa na lista nova (título, corpo com a marca "CRM · caso", data, importância e checklist), apaga a antiga e grava o novo `todo_task_id`, que a sincronização reconhece. Até 60 por rodada; apenas caso aberto; sem lista de origem não toca em nada. Desliga com a variável MOVER_TODO = 0. Criar tarefa para caso feito só no CRM continua no modo completo (ESCREVER_TODO = 1), desligado.
 - F1033 (04.12.2026, pedido do Paulo): agenda Completa por mês; setas ‹ › abrem o mês inteiro e os seguintes (carregarMes, 23 dias úteis Marcos/Amanda e 5 quartas do Paulo por mês); "Próximos dias" volta à visão padrão.
