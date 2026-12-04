@@ -194,7 +194,8 @@ function lerConversaZap(c){
   if(!c) return;
   // F493 · quem atende, ao abrir, deixa marcado que viu (o gestor e quem transferiu sabem que chegou)
   const minha = eu && c.atendente_id===eu.id, corpo = {};
-  if(c.nao_lidas) corpo.nao_lidas = 0;
+  // F1066 · abrir conversa assumida por outro não a tira das Novas de quem atende
+  if(c.nao_lidas && (minha || !c.atendente_id)) corpo.nao_lidas = 0;
   if(minha) corpo.atendente_viu_em = new Date().toISOString();
   if(!Object.keys(corpo).length) return;
   api(`/rest/v1/zap_conversas?id=eq.${c.id}`,{method:"PATCH",

@@ -1594,3 +1594,4 @@ Avaliação independente da 2ª rodada dos 50 testes: o modelo devolveu "nada" e
 ### F1065b (04.12.2026) · iniciativa em tratamento formal e restrita ao caso do retorno
 A 3ª rodada mostrou "você", ponto de exclamação e promessas sobre outros assuntos ("vou verificar e retorno"). A instrução passa a exigir "o senhor"/"a senhora", sem exclamação, e apenas o pendente do caso do retorno e o honorário vencido.
 Avaliação independente da 2ª rodada (50 casos): 35 decisões certas, 9 omissões, nenhuma mensagem indevida e 6 casos duvidosos. Entram ainda o honorário em aberto sem vencimento registrado (cobrado apenas quando as anotações mostram data combinada já passada) e a proibição de atribuir o pendente a pessoa ou instituição não nomeada.
+- F1066 (04.12.2026): abrir conversa do WhatsApp assumida por outro colaborador não zera nao_lidas; apenas o responsável, ou qualquer um sem responsável, marca como lida.
