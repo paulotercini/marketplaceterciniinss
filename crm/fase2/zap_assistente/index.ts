@@ -462,7 +462,8 @@ if (typeof Deno !== "undefined") {
       if (m.acao === "outra" || m.acao === "aprofundar") {
         const fundo = m.acao === "aprofundar";
         const msgs: Msg[] = (await ler(`zap_mensagens?select=direcao,por_bot,tipo,texto,encaminhada,criado_em&conversa_id=eq.${convId}&order=seq.desc&limit=${fundo ? 60 : 40}`)).reverse();
-        const conversa = transcricao(msgs);
+        // a iniciativa pode abrir conversa nova (cliente sem WhatsApp no CRM): a mensagem é a primeira
+        const conversa = transcricao(msgs) || (inic ? "(nenhuma mensagem anterior no WhatsApp do escritório; esta será a primeira)" : "");
         if (!conversa) return json({ erro: "conversa sem mensagens" }, 400);
         const quem = quemEscreve(primeiroNome(eu!.nome), String(eu!.cargo || ""));
         const anterior = String(m.anterior || ""), orientacao = String(m.orientacao || "");

@@ -1,5 +1,5 @@
 -- F1063d (pedido do Paulo de 04.12.2026): às 05:00 de Brasília, todo dia, a mensagem de iniciativa nasce pronta
--- para cada cliente com retorno do To Do (casos.prazo) no dia e conversa no WhatsApp do CRM. A Edge Function
+-- para cada cliente com retorno do To Do (casos.prazo) no dia e telefone na ficha (a conversa é aberta se faltar). A Edge Function
 -- zap_assistente (acao "iniciativa", esforço médio) lê as anotações, os andamentos e os honorários vencidos e
 -- devolve "nada a retomar" quando o retorno é ato interno (recurso, petição); senão grava por rotina_sugerir,
 -- que põe o texto em zap_conversas.sugestao_ia (modo iniciativa) quando o campo está livre. Nada é enviado.
@@ -12,6 +12,13 @@ returns integer language plpgsql security definer set search_path to 'public' as
 declare v_dia date := coalesce(p_dia, (now() at time zone 'America/Sao_Paulo')::date); v_n int := 0; r record;
 begin
   if coalesce((select valor from config_app where chave = 'zap_iniciativa_ligada'), 'nao') <> 'sim' then return 0; end if;
+  -- cliente com telefone na ficha e sem conversa no CRM ganha a conversa (vazia) para receber a sugestão
+  for r in select distinct cl.telefone from casos k join clientes cl on cl.id = k.cliente_id
+           where k.prazo = v_dia and k.encerrado_em is null and k.excluido is null and coalesce(k.pre_caso, false) = false
+             and length(coalesce(fone_chave(cl.telefone), '')) >= 8
+             and not exists (select 1 from zap_conversas z where z.cliente_id = k.cliente_id) loop
+    begin perform zap_abrir(r.telefone, null); exception when others then null; end;
+  end loop;
   -- um caso por cliente (o de criação mais recente); quem já tem a sugestão do dia não é chamado de novo
   for r in select distinct on (k.cliente_id) k.id from casos k
            where k.prazo = v_dia and k.encerrado_em is null and k.excluido is null and coalesce(k.pre_caso, false) = false
