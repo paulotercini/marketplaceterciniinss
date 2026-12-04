@@ -86,7 +86,7 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   conf("a senha do Meu INSS aparece e o ver fica registrado", painel.includes("Senha@Ficticia1") && escritas.some(e => /credencial_vis/.test(e.u)));
   // F358 · leitura rápida: casos numerados com Abrir, prazos só com a data, sem o andamento nem o aguardando
   conf("os casos vêm numerados, com o título e o Abrir", /Caso 1/.test(painel) && /Caso 2/.test(painel)
-    && await p.$$eval("#zap-painel .zp-caso button", es => es.length >= 2 && es.every(b => /Abrir/.test(b.textContent))));
+    && await p.$$eval("#zap-painel .zp-caso button:not(.zp-and-mais):not(.zp-anot-bt)", es => es.length >= 2 && es.every(b => /Abrir/.test(b.textContent))));
   conf("o pré-caso se identifica pelo título", /\(pré-caso\)/.test(painel));
   conf("o painel não traz o último andamento nem o aguardando do cliente", !/Último andamento|Aguardando do cliente/.test(painel));
   conf("o nome do cliente é clicável", await p.$eval("#zap-painel .zp-nome", e => e.tagName === "BUTTON"));

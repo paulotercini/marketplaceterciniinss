@@ -1543,6 +1543,7 @@ Botão Excluir no caso (acoesDoCaso) e na ficha do cliente, apenas administrador
 Correção (04/12): o botão Anotar estava invisível (variável de cor inexistente); passou a usar o estilo verde do Assumir.
 Ajuste (04/12, pedido do Paulo): o botão passou a cada cartão de caso, com o nome Resumir; o caso da anotação é o do botão.
 - F1032 (03.12.2026, v15.02, ordem do Paulo: "toda anotação de colaborador no CRM, seja anotação ou colocar no importante, deve ir para o to do"): passam a gravar ao_todo a anotação de um clique (inclui a marcada Importante), o comentário no prazo, o registro de cumprimento, o "Trouxe" do balcão, o pedido de documentos, o "sem resposta", o "separar para retirar" e a suspensão por tema. Anotação de caso sem tarefa vai à tarefa aberta do cliente. A anotação rápida feita na ficha sem caso e a ⭐ do cliente sem caso vão pelo crm-sync (levar_notas_cliente) à tarefa aberta do cliente, ou à tarefa nova "Nome #CPF" no Escritório; o já levado fica em todo_notas_cliente (migração f1032). Vale a partir de 02.12.2026.
+- F1033 (04.12.2026, v15.03, pedido do Paulo): no painel direito do WhatsApp, o cartão de cada caso mostra a última anotação do escritório e a linha curta de cada cartão ativo (INSS, CRPS, Judicial), em até 3 linhas com Ver mais (andZapHtml em 09-whatsapp.js).
 
 
 ### F1040 · "Mover para…" do CRM move a tarefa no To Do (03.12.2026)
