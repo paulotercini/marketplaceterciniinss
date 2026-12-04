@@ -174,7 +174,7 @@ export function promptAprofundar(nome: string, d: Dossie, conversa: string, quem
     (d.citado ? `A conversa é com um terceiro (parente ou conhecido) que fala da cliente ${d.citado}; os dados acima são dela. Responda ao terceiro sem expor dado sensível além do que ele já trouxe.\n\n` : "") +
     `<conversa>\n${conversa}\n</conversa>\n\nEscreva a melhor próxima mensagem do escritório ao cliente, cordial e clara (até 6 frases), ` +
     `respondendo ao que ele perguntou por último com o que os dados mostram de fato, em linguagem simples e com a data do fato ` +
-    `quando ajudar. Prefira o andamento e a anotação mais recentes, e, quando houver documento decisivo, o que o texto dele diz ` +
+    `quando ajudar. Quando a última fala do cliente for saudação, agradecimento ou não trouxer pergunta, a mensagem cumprimenta (bom dia, boa tarde ou boa noite, pelo horário de Brasília da última mensagem) e retoma o pendente que a última ou a penúltima anotação do escritório registra (documento, relatório médico, honorário, providência do cliente), perguntando se ele já o tem; na pergunta direta, responde a ela e acrescenta o pendente ao final. Prefira o andamento e a anotação mais recentes, e, quando houver documento decisivo, o que o texto dele diz ` +
     `(o resultado, o motivo, a data); os documentos recentes do Drive (carta de concessão, histórico de créditos, extrato) são a fonte mais atual: ` +
     `confira-os antes de dizer que algo falta, e prefira o de data mais recente quando divergir de anotação ou andamento; nunca deduza o conteúdo de um documento pelo título; não cite número de processo, protocolo ou CPF. ${PROIBE} ${quem}` +
     DIVERSO(anterior, orientacao) +

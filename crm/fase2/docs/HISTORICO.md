@@ -1576,3 +1576,5 @@ F1061b (04.12.2026, ok do Paulo): `consultar_vagas` devolve `aviso_2027` até 31
 ## F1062 · sugestão aprofundada ao abrir a conversa do WhatsApp (04.12.2026)
 
 Decisão do Paulo: ao abrir conversa cuja última mensagem é do cliente, o CRM pede a sugestão aprofundada (zap_assistente `aprofundar`), uma vez por mensagem, sem aviso; não substitui sugestão pedida pela equipe (Outra, Indicar). O botão Aprofundar refaz a sugestão com a orientação do colaborador.
+
+F1062b: o Aprofundar, diante de saudação ou fala sem pergunta, cumprimenta e retoma o pendente da última ou penúltima anotação do escritório; na pergunta direta, acrescenta o pendente ao final (pedido do Paulo, 04.12.2026).
