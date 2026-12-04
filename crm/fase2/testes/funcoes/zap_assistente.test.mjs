@@ -1,6 +1,6 @@
 // node --experimental-strip-types testes/funcoes/zap_assistente.test.mjs
 import assert from "node:assert/strict";
-import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, INSTRUCAO_INICIATIVA, ESQUEMA_INIC, hojeDe, nadaARetomar, segredoConfere } from "../../zap_assistente/index.ts";
+import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, eHonorario, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, INSTRUCAO_INICIATIVA, ESQUEMA_INIC, hojeDe, nadaARetomar, segredoConfere } from "../../zap_assistente/index.ts";
 
 assert.equal(mascarar("meu CPF 123.456.789-09 e NB 1234567890"), "meu CPF [número] e NB [número]");
 assert.equal(mascarar("crédito em 01/12/2026, período 27/09/2026 31/10/2026"), "crédito em 01/12/2026, período 27/09/2026 31/10/2026");
@@ -122,4 +122,9 @@ assert.ok(pIni.includes("Decida primeiro") && !pIni.includes("Escreva a melhor p
 assert.ok(segredoConfere("abc", "abc") && !segredoConfere("abd", "abc") && !segredoConfere("", "") && !segredoConfere("ab", "abc"));
 // F1065d · a anotação longa do atendimento chega inteira (a lista de documentos pedidos fica no fim)
 { const longa = "x".repeat(1500) + " DOCUMENTOS PEDIDOS: prontuário"; assert.ok(promptAprofundar("Ana", { casos: [], anotacoes: [longa], andamentos: [], eventos: [], agenda: [], prazos: [] }, "x", "").includes("DOCUMENTOS PEDIDOS: prontuário")); }
+// F1065e · item de cadastro importado como pagamento não vira cobrança
+assert.ok(!eHonorario({ descricao: "64 anos de idade - completa 65 anos em 18/09/2026.", valor: "65.00" }));
+assert.ok(!eHonorario({ descricao: "Esposa Cliente Teste #00000000000", valor: null }));
+assert.ok(!eHonorario({ descricao: "64 anos de idade.", valor: "640.00" }));
+assert.ok(eHonorario({ descricao: "Saldo dos honorários", valor: "50.00" }) && eHonorario({ descricao: "2ª parcela", valor: "810.00" }));
 console.log("F1063 iniciativa ok");
