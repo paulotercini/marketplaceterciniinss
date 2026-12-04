@@ -16,7 +16,7 @@ ciclo de importação (na máquina que tem graph_tokens.json):
 Exige env SUPABASE_URL e SUPABASE_SERVICE_KEY. O anti-eco do migrar.py
 garante que o texto replicado não volte duplicado na importação seguinte.
 """
-import datetime, json, os, pathlib, sys, urllib.request
+import datetime, json, os, pathlib, sys, urllib.parse, urllib.request
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(RAIZ))
@@ -94,7 +94,8 @@ def main():
     modo = os.environ.get("ESCREVER_TODO")
     if modo == "anotacoes":
         escrever_anotacoes()
-        return levar_transcricoes()
+        levar_transcricoes()
+        return levar_notas_cliente()
     if modo != "1":
         print("escrita CRM -> To Do desligada (defina ESCREVER_TODO=1 para ligar). Nada foi enviado.")
         return
@@ -290,7 +291,7 @@ def escrever_anotacoes(rest=None, gc=None):
     rest = rest or _rest
     if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_SERVICE_KEY"):
         sys.exit("Defina SUPABASE_URL e SUPABASE_SERVICE_KEY.")
-    sel = "&select=id,texto,todo_texto_antes,criado_em,casos(todo_task_id,origem_lista),andamento_tarefas(lembrar_em,titulo,concluida_em),colaboradores!andamentos_autor_id_fkey(inicial)"
+    sel = "&select=id,texto,todo_texto_antes,criado_em,casos(cliente_id,todo_task_id,origem_lista),andamento_tarefas(lembrar_em,titulo,concluida_em),colaboradores!andamentos_autor_id_fkey(inicial)"
     novas = rest("GET", "/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.false&excluir=eq.false"
                         f"&order=criado_em.asc&limit={LIMITE}" + sel) or []
     apagadas = rest("GET", f"/rest/v1/andamentos?ao_todo=eq.true&todo_sync=eq.true&excluir=eq.true&limit={LIMITE}" + sel) or []
@@ -306,7 +307,10 @@ def escrever_anotacoes(rest=None, gc=None):
 
     def tarefa(a):
         c = a.get("casos") or {}
-        return c.get("todo_task_id"), listas.get(c.get("origem_lista"))
+        tid, lid = c.get("todo_task_id"), listas.get(c.get("origem_lista"))
+        if (not tid or not lid) and c.get("cliente_id"):   # F1032 · caso sem tarefa: vai à tarefa aberta do cliente
+            lid, tid, _t = _tarefa_aberta(rest, gc, listas, c["cliente_id"])
+        return tid, lid
 
     def bloco(a, texto):
         return formatar_bloco(a["criado_em"], (a.get("colaboradores") or {}).get("inicial"), texto)
@@ -372,6 +376,21 @@ def _tarefa_aberta(rest, gc, listas, cliente_id):
     return None, None, None
 
 
+def _criar_no_escritorio(rest, gc, lid_esc, cliente_id, c, bloco):
+    """Cliente sem nenhuma tarefa aberta: cria "Nome #CPF" no Escritório e liga o pré-caso sem tarefa."""
+    if not lid_esc:
+        raise RuntimeError("lista Escritório não encontrada")
+    pres = rest("GET", f"/rest/v1/casos?cliente_id=eq.{cliente_id}&fase=eq.escritorio"
+                       "&todo_task_id=is.null&order=criado_em.desc&select=id") or []
+    pre = pres[0] if pres else None
+    titulo = (c.get("nome") or "Cliente") + (f" #{_cpf_fmt(c.get('cpf'))}" if _cpf_fmt(c.get("cpf")) else "")
+    corpo = bloco + (f"\n\nCRM · caso {pre['id'][:8]}" if pre else "")
+    nova = gc.create_task(lid_esc, titulo, corpo)
+    if pre:
+        rest("PATCH", f"/rest/v1/casos?id=eq.{pre['id']}", {"todo_task_id": nova["id"], "todo_list_id": lid_esc,
+             "origem_lista": FASE_LISTA["escritorio"]}, prefer="return=minimal")
+
+
 def levar_transcricoes(rest=None, gc=None):
     """F1003 · o resumo da gravação de atendimento de cliente sem caso (anexos.origem = 'transcricao', sem caso)
     vai ao To Do (decisão do Paulo, 02.12.2026). Com tarefa já aberta do cliente em qualquer lista, entra no
@@ -402,23 +421,83 @@ def levar_transcricoes(rest=None, gc=None):
                 gc.update_task_body(lid, tid, prepend_corpo(corpo, bloco))
                 feito["no_topo"] += 1
             else:
-                if not lid_esc:
-                    raise RuntimeError("lista Escritório não encontrada")
-                pres = rest("GET", f"/rest/v1/casos?cliente_id=eq.{x['cliente_id']}&fase=eq.escritorio"
-                                   "&todo_task_id=is.null&order=criado_em.desc&select=id") or []
-                pre = pres[0] if pres else None
-                titulo = (c.get("nome") or "Cliente") + (f" #{_cpf_fmt(c.get('cpf'))}" if _cpf_fmt(c.get("cpf")) else "")
-                corpo = bloco + (f"\n\nCRM · caso {pre['id'][:8]}" if pre else "")
-                nova = gc.create_task(lid_esc, titulo, corpo)
-                if pre:
-                    rest("PATCH", f"/rest/v1/casos?id=eq.{pre['id']}", {"todo_task_id": nova["id"], "todo_list_id": lid_esc,
-                         "origem_lista": FASE_LISTA["escritorio"]}, prefer="return=minimal")
+                _criar_no_escritorio(rest, gc, lid_esc, x["cliente_id"], c, bloco)
                 feito["criadas"] += 1
             rest("PATCH", f"/rest/v1/anexos?id=eq.{x['id']}", {"todo_sync": True}, prefer="return=minimal")
         except Exception as e:      # noqa: BLE001 — uma tarefa com problema não trava a fila
             print(f"  erro na transcrição {x['id'][:8]}: {type(e).__name__}")
             feito["erros"] += 1
     print("transcrições ao To Do: " + ", ".join(f"{k}={v}" for k, v in feito.items()))
+
+
+NOTAS_DESDE = "2026-12-02"     # F1032 · a regra vale a partir da F1000; notas anteriores ficam fora
+
+
+def levar_notas_cliente(rest=None, gc=None):
+    """F1032 · ordem do Paulo (03.12.2026): toda anotação de colaborador vai ao To Do. A anotação rápida feita
+    na ficha sem escolher caso (campos.atendimento, origem 'rapida', sem gravação) entra no topo da tarefa
+    aberta do cliente, ou cria "Nome #CPF" no Escritório; a ⭐ do cliente sem caso (campos.importante) vira
+    importância alta na tarefa aberta. O que já foi levado fica em todo_notas_cliente (cliente_id, chave)."""
+    rest = rest or _rest
+    # shortcut: lê todo cliente com anotação rápida; se passar de algumas centenas, filtrar por data no banco
+    clis = {c["id"]: c for c in (rest("GET", '/rest/v1/clientes?campos->atendimento=cs.' + urllib.parse.quote('[{"origem":"rapida"}]')
+                                            + "&select=id,nome,cpf,campos") or [])}
+    clis.update({c["id"]: c for c in (rest("GET", "/rest/v1/clientes?campos->>importante=eq.true"
+                                                 "&select=id,nome,cpf,campos") or [])})
+    feitos = {(r["cliente_id"], r["chave"]) for r in (rest("GET", "/rest/v1/todo_notas_cliente?select=cliente_id,chave") or [])}
+    sem_estrela = [cid for cid, ch in feitos if ch == "importante" and cid not in clis]
+    if sem_estrela:
+        clis.update({c["id"]: c for c in (rest("GET", f"/rest/v1/clientes?id=in.({','.join(sem_estrela)})"
+                                                     "&select=id,nome,cpf,campos") or [])})
+    tarefas = []          # (cliente, chave, bloco ou None, importante ou None)
+    for c in clis.values():
+        campos = c.get("campos") or {}
+        for e in campos.get("atendimento") or []:
+            em = str(e.get("em") or "")
+            try:    # a ficha grava em UTC; a data do bloco é a de Brasília
+                dia = (datetime.datetime.fromisoformat(em.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).date().isoformat()
+            except ValueError:
+                dia = em[:10]
+            if (e.get("origem") == "rapida" and not e.get("gravacao") and em >= NOTAS_DESDE
+                    and (c["id"], f"nota:{em}") not in feitos and (e.get("texto") or "").strip()):
+                autor = (e.get("quem") or "")[:1].upper() or None
+                tarefas.append((c, f"nota:{em}", formatar_bloco(dia, autor, e["texto"].strip()), None))
+        quer, tem = bool(campos.get("importante")), (c["id"], "importante") in feitos
+        if quer != tem:
+            tarefas.append((c, "importante", None, quer))
+    if not tarefas:
+        print("notas da ficha ao To Do: nada a levar.")
+        return
+    if gc is None:
+        import graph_client as gc
+    listas = {l.get("displayName"): l["id"] for l in gc.list_lists()}
+    feito = {"no_topo": 0, "criadas": 0, "estrelas": 0, "sem_tarefa": 0, "erros": 0}
+    for c, chave, bloco, imp in tarefas:
+        try:
+            lid, tid, tarefa = _tarefa_aberta(rest, gc, listas, c["id"])
+            if bloco is not None:
+                if tarefa:
+                    gc.update_task_body(lid, tid, prepend_corpo((tarefa.get("body") or {}).get("content") or "", bloco))
+                    feito["no_topo"] += 1
+                else:
+                    _criar_no_escritorio(rest, gc, listas.get(FASE_LISTA["escritorio"]), c["id"], c, bloco)
+                    feito["criadas"] += 1
+            elif not tarefa:
+                feito["sem_tarefa"] += 1       # ⭐ sem tarefa aberta: tenta de novo quando houver
+                continue
+            else:
+                gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{tid}", {"importance": "high" if imp else "normal"})
+                feito["estrelas"] += 1
+                if not imp:
+                    rest("DELETE", f"/rest/v1/todo_notas_cliente?cliente_id=eq.{c['id']}&chave=eq.importante",
+                         prefer="return=minimal")
+                    continue
+            rest("POST", "/rest/v1/todo_notas_cliente", {"cliente_id": c["id"], "chave": chave},
+                 prefer="return=minimal,resolution=ignore-duplicates")
+        except Exception as e:      # noqa: BLE001 — uma nota com problema não trava a fila
+            print(f"  erro na nota do cliente {c['id'][:8]}: {type(e).__name__}")
+            feito["erros"] += 1
+    print("notas da ficha ao To Do: " + ", ".join(f"{k}={v}" for k, v in feito.items()))
 
 
 if __name__ == "__main__":

@@ -766,7 +766,7 @@ async function registrarTrouxe(){
       + (pz ? ` Prazo do caso: ${fmtBarra(pz)}.` : "")
       + (adv && adv.id!==eu.id ? ` @${adv.nome.split(" ")[0]}` : "");
     let and = null;
-    try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto})}); }catch(e){}
+    try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto, ao_todo:true})}); }catch(e){}
     if(!and) continue;
     juntadas.push({k, and});
     if(adv && adv.id!==eu.id) criarMencoes(texto, casoId, and.id, [adv.id]).catch(()=>{});
@@ -778,7 +778,7 @@ async function registrarTrouxe(){
     if(k0){ const adv = D.colPorId.get(advId);
       const texto = `A classificar: ${lista(naosei)}, entregue${naosei.length>1?"s":""} pela cliente no balcão. De qual caso é?${adv && adv.id!==eu.id ? ` @${adv.nome.split(" ")[0]}` : ""}`;
       let and = null;
-      try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:k0.id, autor_id:eu.id, texto, importante:true})}); }catch(e){}
+      try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({caso_id:k0.id, autor_id:eu.id, texto, importante:true, ao_todo:true})}); }catch(e){}
       if(and){ juntadas.push({k:k0, and, classificar:true});
         if(adv && adv.id!==eu.id) criarMencoes(texto, k0.id, and.id, [adv.id]).catch(()=>{});
         const lst = [...(((c.campos||{}).a_classificar)||[]), {and_id:and.id, nomes:naosei, em:hj, quem:(eu.nome||"").split(" ")[0]}];
