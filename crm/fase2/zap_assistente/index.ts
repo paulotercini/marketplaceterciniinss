@@ -227,6 +227,8 @@ export const ESQUEMA_APROF = {
     },
   },
 };
+// F1065e · a importação do To Do de 27/11/2026 gravou como "pagamento" itens de cadastro ("64 anos de idade", parentes com CPF): só vale registro com valor e com cara de honorário
+export const eHonorario = (p: Record<string, any>) => Number(p?.valor) > 0 && (Number(p.valor) >= 100 || /honor|parcela|pag|R\$|contrat|acordo|boleto|pix|saldo|entrada|consulta|atendimento/i.test(String(p.descricao || ""))) && !/anos de idade|#\d{11}/i.test(String(p.descricao || ""));
 export const ESQUEMA_INIC = {
   ...ESQUEMA_APROF, required: ["retomar", "pendente_do_cliente", ...ESQUEMA_APROF.required],
   properties: { retomar: { type: "boolean", description: "há pendente do cliente ou honorário vencido a retomar" },
@@ -500,7 +502,7 @@ if (typeof Deno !== "undefined") {
         ]) : [[], [], [], [], []];
         const drive = await docsDoDrive(cli?.cpf, cli?.nome);
         // F1063c · honorário em aberto e vencido entra no dossiê, para a sugestão lembrar o cliente quando couber
-        const pags = cliId ? await ler(`pagamentos?select=descricao,valor,vencimento&cliente_id=eq.${cliId}&status=eq.aberto&or=(vencimento.lt.${new Date().toISOString().slice(0, 10)},vencimento.is.null)&order=vencimento.nullslast&limit=5`).catch(() => []) : [];
+        const pags = cliId ? await ler(`pagamentos?select=descricao,valor,vencimento&cliente_id=eq.${cliId}&status=eq.aberto&or=(vencimento.lt.${new Date().toISOString().slice(0, 10)},vencimento.is.null)&order=vencimento.nullslast&limit=15`).then((r: unknown) => (Array.isArray(r) ? r : []).filter(eHonorario).slice(0, 5)).catch(() => []) : [];
         if (ids && !(guardado && Date.now() - guardado.em < TTL_DOSSIE)) CACHE_DOSSIE.set(chave, { em: Date.now(), v: [det, notas, portais, evs, docs] });
         const porCaso: Record<string, number> = {};
         // F1065c · com mais de um caso, cada anotação diz de qual caso é (a iniciativa confundia o arquivamento de um caso com o pendente de outro)
