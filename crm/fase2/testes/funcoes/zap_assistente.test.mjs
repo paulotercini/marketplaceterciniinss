@@ -47,6 +47,7 @@ assert.deepEqual(ESQUEMA_APROF.required, ["texto", "bases", "pendencias", "provi
   assert.equal(providenciaDe({ tipo: "tarefa", rotulo: "x", data: "05/12/2029", caso: 1 }, ids, h), null, "mais de 2 anos");
   assert.match(promptAprofundar("Ana", { casos: ["caso 1: B31"], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [] }, "c", "q"), /providencia/);
   assert.match(promptAprofundar("Ana", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [] }, "c", "q"), /retoma o pendente que a última ou a penúltima anotação/);
+  assert.match(promptAprofundar("Ana", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [], honorarios: ["parcela 2: R$ 500,00, vencido em 01/12/2026"] }, "c", "q"), /honorarios_vencidos[\s\S]*R\$ 500,00/);
 }
 // F578 · continuidade e fontes datadas
 assert.ok(o.includes("Continue a conversa") && a.includes("dd/mm/aaaa"));

@@ -1578,3 +1578,5 @@ F1061b (04.12.2026, ok do Paulo): `consultar_vagas` devolve `aviso_2027` até 31
 Decisão do Paulo: ao abrir conversa cuja última mensagem é do cliente, o CRM pede a sugestão aprofundada (zap_assistente `aprofundar`), uma vez por mensagem, sem aviso; não substitui sugestão pedida pela equipe (Outra, Indicar). O botão Aprofundar refaz a sugestão com a orientação do colaborador.
 
 F1062b: o Aprofundar, diante de saudação ou fala sem pergunta, cumprimenta e retoma o pendente da última ou penúltima anotação do escritório; na pergunta direta, acrescenta o pendente ao final (pedido do Paulo, 04.12.2026).
+
+F1062c: com a última mensagem do escritório e retorno do cliente com data de hoje ou dos 7 dias anteriores, ao abrir a conversa nasce a sugestão de iniciativa que retoma o pendente da anotação (sem pendente, nada aparece); o dossiê do Aprofundar inclui honorários em aberto e vencidos. Diagnóstico: a rotina de iniciativa das 05:00 (F574) não grava desde 16.11.2026.
