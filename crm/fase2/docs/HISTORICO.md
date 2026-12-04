@@ -1604,3 +1604,6 @@ Causa das omissões restantes nos testes da iniciativa: cada anotação era cort
 
 ### F1065e (04.12.2026) · iniciativa só cobra honorário verdadeiro
 A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou a IA cobrando "R$ 65,00 vencido em 18/09/2026", que era o item de cadastro "64 anos de idade - completa 65 anos" importado do To Do como pagamento em 27/11/2026 (227 registros abertos suspeitos dessa importação). `eHonorario()` exige valor, descarta descrição de idade ou com CPF e, abaixo de R$ 100, pede termo de honorário na descrição. A limpeza dos registros fica para decisão do Paulo.
+
+### F1065f (04.12.2026) · cadastro do checklist de Pagamentos deixa de ser parcela
+`migrar.nao_honorario()` separa do texto livre do 💵 Pagamentos o que é dado do cliente: protocolo, processo numerado, parente, telefone, endereço, idade, certidão. `e_parcela` passa a recusá-lo, a sincronização o leva ao campo próprio, e `honorarios_lote.py` (passada 6, com aprovação do Paulo em 04.12.2026) cancela as linhas abertas assim, com motivo e cópia em `_bkp_san`. "Processo com a Fulana" (parceria) e combinação de honorário em texto livre ("1 salário mínimo") continuam parcela.

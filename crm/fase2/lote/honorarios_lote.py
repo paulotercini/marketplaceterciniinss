@@ -21,7 +21,7 @@ import migrar  # noqa: E402
 URL, CHAVE = os.environ.get("SUPABASE_URL", ""), os.environ.get("SUPABASE_SERVICE_KEY", "")
 ESCREVER = os.environ.get("ESCREVER") == "1"
 LOTE = os.environ.get("LOTE") or "honorarios-" + datetime.date.today().strftime("%Y%m%d")
-MOTIVO = "Saneamento dos cadastros (28.11.2026): o item do checklist não é honorário ({tipo}); o dado segue na descrição"
+MOTIVO = "Saneamento dos cadastros (" + datetime.date.today().strftime("%d.%m.%Y") + "): o item do checklist não é honorário ({tipo}); o dado segue na descrição"
 
 
 def candidatos(pgs, cpfs):
@@ -35,7 +35,8 @@ def candidatos(pgs, cpfs):
         cpf = cpfs.get(p.get("cliente_id"))
         if migrar.e_parcela(p.get("descricao"), cpf):
             continue
-        out.append((p, migrar.classificar_item_checklist(p.get("descricao"), cpf)[0]))
+        tipo = migrar.classificar_item_checklist(p.get("descricao"), cpf)[0]
+        out.append((p, (migrar.nao_honorario(p.get("descricao")) or tipo) if tipo in ("tarefa", "nome") else tipo))
     return out
 
 
