@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: 'criar, conferir, limpar (teste) analisar ou simular (leitura), gravar[:lote] (marca no corpo, padrão 60)'
+        description: 'criar, conferir, limpar (teste) analisar ou simular (leitura), gravar[:lote] (marca no corpo, padrão 60), duplicadas:listar|excluir:ids'
         required: true
         default: 'conferir'
 concurrency:
@@ -33,4 +33,5 @@ jobs:
       - name: Teste
         run: |
           case "${{ inputs.modo }}" in analisar|simular|gravar*) python crm/fase2/marca_caso_todo.py "${{ inputs.modo }}";;
+          duplicadas:*) IFS=: read -r _ acao ids <<< "${{ inputs.modo }}"; python crm/fase2/excluir_duplicadas.py "$acao" "$ids";;
           *) python crm/fase2/teste_marca_todo.py "${{ inputs.modo }}";; esac
