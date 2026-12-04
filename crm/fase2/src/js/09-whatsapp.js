@@ -669,7 +669,8 @@ function pintarPainelZap(c){
 }
 // F1033 · no cartão do caso, o último andamento do escritório e o de cada cartão ativo (INSS, CRPS, Judicial),
 // em até 3 linhas, com Ver mais (pedido do Paulo, 04.12.2026); o portal usa a linha curta do quadro (F619)
-function andZapHtml(k, ex){
+function andZapHtml(k, ex){ try{ return andZapHtml0(k, ex); }catch(e){ console.warn('andZapHtml', e); return ""; } }
+function andZapHtml0(k, ex){
   if(!ex || ex.carregando || ehPreCaso(k)) return "";
   const ands = (ex.ands||[]).filter(a=>a.caso_id===k.id);
   const esc2 = ORIGENS_ROBO.concat(ORIGENS_OFICIAIS);
