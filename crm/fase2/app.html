@@ -20736,10 +20736,10 @@ function iaSugestaoZap(acao){
     <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="pedirSugestaoZap('${fundo?"aprofundar":"outra"}')">Pedir<span class="sr-only"> a sugestão</span></button></div>`);
   setTimeout(()=>document.getElementById("ia-orient")?.focus(), 30);
 }
-// F1062 · decisão do Paulo (04.12.2026): a sugestão aprofundada nasce ao abrir a conversa com mensagem do cliente
+// F1063 · decisão do Paulo (04.12.2026): a sugestão aprofundada nasce ao abrir a conversa com mensagem do cliente
 // sem resposta, uma vez por mensagem; não substitui sugestão pedida pela equipe. O Aprofundar refaz com a orientação.
 const _zapAprofAuto = new Set();
-// F1062c · última mensagem do escritório e retorno do cliente com data de hoje ou dos 7 dias anteriores: a sugestão
+// F1063c · última mensagem do escritório e retorno do cliente com data de hoje ou dos 7 dias anteriores: a sugestão
 // nasce como iniciativa, retomando o pendente da anotação (ex.: cobrança de documentos no dia marcado no To Do)
 const ZAP_INICIATIVA = "Iniciativa do escritório: o retorno marcado para este cliente chegou. Escreva a mensagem que cumprimenta e retoma o pendente registrado na última ou na penúltima anotação do escritório (documento, relatório médico, honorário em atraso), perguntando se ele já o tem. Se as anotações não mostrarem pendente do cliente, escreva apenas 'nada a retomar'.";
 function retornoVencendoZap(c){

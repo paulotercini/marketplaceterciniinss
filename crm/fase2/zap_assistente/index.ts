@@ -447,7 +447,7 @@ if (typeof Deno !== "undefined") {
           ler(`anexos?select=nome,criado_em,texto&caso_id=in.(${ids})&texto=not.is.null&or=(nome.ilike.*laudo*,nome.ilike.*decis*,nome.ilike.*senten*,nome.ilike.*acord*,nome.ilike.*acórd*,nome.ilike.*concess*)&order=criado_em.desc&limit=3`).catch(() => []),
         ]) : [[], [], [], [], []];
         const drive = await docsDoDrive(cli?.cpf, cli?.nome);
-        // F1062c · honorário em aberto e vencido entra no dossiê, para a sugestão lembrar o cliente quando couber
+        // F1063c · honorário em aberto e vencido entra no dossiê, para a sugestão lembrar o cliente quando couber
         const pags = cliId ? await ler(`pagamentos?select=descricao,valor,vencimento&cliente_id=eq.${cliId}&status=eq.aberto&vencimento=lt.${new Date().toISOString().slice(0, 10)}&order=vencimento&limit=5`).catch(() => []) : [];
         if (ids && !(guardado && Date.now() - guardado.em < TTL_DOSSIE)) CACHE_DOSSIE.set(chave, { em: Date.now(), v: [det, notas, portais, evs, docs] });
         const porCaso: Record<string, number> = {};

@@ -1573,10 +1573,10 @@ Pedido do Paulo: a agenda de 2027 continua fechada; quem precisa de atendimento 
 
 F1061b (04.12.2026, ok do Paulo): `consultar_vagas` devolve `aviso_2027` até 31/12/2026 (vagas até 23/12 a todos; quem quer apenas 2027 ouve a justificação do sistema novo e do treinamento); `entrar_na_espera` com observação "2027" ou `ate` em 2027 grava em `agenda_2027` pela `agenda_2027_incluir_ia`, sem mudar o agente do Console.
 
-## F1062 · sugestão aprofundada ao abrir a conversa do WhatsApp (04.12.2026)
+## F1063 · sugestão aprofundada ao abrir a conversa do WhatsApp (04.12.2026)
 
 Decisão do Paulo: ao abrir conversa cuja última mensagem é do cliente, o CRM pede a sugestão aprofundada (zap_assistente `aprofundar`), uma vez por mensagem, sem aviso; não substitui sugestão pedida pela equipe (Outra, Indicar). O botão Aprofundar refaz a sugestão com a orientação do colaborador.
 
-F1062b: o Aprofundar, diante de saudação ou fala sem pergunta, cumprimenta e retoma o pendente da última ou penúltima anotação do escritório; na pergunta direta, acrescenta o pendente ao final (pedido do Paulo, 04.12.2026).
+F1063b: o Aprofundar, diante de saudação ou fala sem pergunta, cumprimenta e retoma o pendente da última ou penúltima anotação do escritório; na pergunta direta, acrescenta o pendente ao final (pedido do Paulo, 04.12.2026).
 
-F1062c: com a última mensagem do escritório e retorno do cliente com data de hoje ou dos 7 dias anteriores, ao abrir a conversa nasce a sugestão de iniciativa que retoma o pendente da anotação (sem pendente, nada aparece); o dossiê do Aprofundar inclui honorários em aberto e vencidos. Diagnóstico: a rotina de iniciativa das 05:00 (F574) não grava desde 16.11.2026.
+F1063c: com a última mensagem do escritório e retorno do cliente com data de hoje ou dos 7 dias anteriores, ao abrir a conversa nasce a sugestão de iniciativa que retoma o pendente da anotação (sem pendente, nada aparece); o dossiê do Aprofundar inclui honorários em aberto e vencidos. Diagnóstico: a rotina de iniciativa das 05:00 (F574) não grava desde 16.11.2026.
