@@ -1552,4 +1552,7 @@ Ordem do Paulo ("Ligar apenas o mover"): `escrever_todo.mover_listas()` passa a 
 ### F1043 · IA do WhatsApp: foto espera o texto, sem aviso duplicado e sem resposta a cortesia (03.12.2026)
 
 Leitura das conversas de 27.11 a 03.12.2026, ajustes aprovados pelo Paulo. Migração `f1043_zap_midia_espera_texto.sql`: foto ou documento sem legenda fica em `plantao:agora` e vai à IA após 1 minuto, ou junto com o texto que chegar antes (`zap_plantao_gatilho`, `zap_offline_gatilho`, `zap_plantao_vencidas`); com leitura da IA pendente nos últimos 3 minutos, o texto segue para a IA e o aviso do Offline e o "Encaminhei" não saem. `zap_plantao`: `cortesia()` aceita "maravilha", "para nós todos", "você também" e risadas; prompt manda acao "nada" para quem contratou outro advogado, convite em massa e cortesia após o agendamento, não passa adiante o "já deu certo" e responde primeiro à data pedida. Testes: `zap_plantao.test.mjs` e p30 em `testes/zap_plantao.sql`.
+
+## F1041 · Anotações do To Do no painel lateral da tarefa pessoal (04.12.2026, v15.04)
+A sincronização grava o corpo da tarefa pessoal do Microsoft To Do em tarefas.anotacoes_todo (migração f999z_f1041); o painel lateral junta essas anotações às feitas no CRM, as 5 mais recentes.
 - F1033 (04.12.2026, pedido do Paulo): agenda Completa por mês; setas ‹ › abrem o mês inteiro e os seguintes (carregarMes, 23 dias úteis Marcos/Amanda e 5 quartas do Paulo por mês); "Próximos dias" volta à visão padrão.
