@@ -635,7 +635,8 @@ function pintarPainelZap(c){
   const caso = (k, n) => `<section class="zp-card zp-caso"><h4>Caso ${n}</h4>
       <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
       <button class="zl-link" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
-    </section>`;
+      ${botaoAnotZap(c, k)}
+    </section>${cardAnotZap(c, ks, k)}`;
   _zpPrazos = (()=>{ try{ return prazosDoCliente(cli.id).lista; }catch{ return []; } })();
   const reps = representadosDe(cli, chave);
   const repCard = ({x, por}) => {
@@ -660,7 +661,6 @@ function pintarPainelZap(c){
       ${outros.length?`<div class="zp-kv"><span>Outros números</span><span>${outros.map(t=>esc(foneZap(t.numero))+(t.obs&&t.obs!=="principal"?` · ${esc(t.obs)}`:"")).join("<br>")}</span></div>`:""}
     </section>
     ${ks.map((k, n)=>caso(k, n+1)).join("")}
-    ${cardAnotZap(c, ks)}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
     ${_zpPrazos.length?`<section class="zp-card zp-prazos"><h4>Prazos</h4>
       ${_zpPrazos.slice(0,8).map((x, i)=>`<button class="zp-pz ${x.data<hoje()?"venc":"prox"}" onclick="prazoComZap('${cli.id}',${i})" title="${esc(x.curto||x.rotulo||"Prazo")}">${dmaZap(x.data)}</button>`).join("")}

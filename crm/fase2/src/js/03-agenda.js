@@ -1282,7 +1282,7 @@ function pcliTarefa(el){
   if(!p){ p = document.createElement("aside"); p.id = "pcli"; p.setAttribute("aria-label","Painel da tarefa"); document.body.appendChild(p); }
   document.body.classList.add("pcli-aberto");
   const venc = it.data && it.data < hoje(), mov = reagendavel(it), notas = [...(t.anotacoes||[]),
-    // F1033 · o corpo da tarefa no To Do (data ISO e inicial de quem anotou, sync_todo.py) entra na mesma linha do tempo
+    // F1041 · o corpo da tarefa no To Do (data ISO e inicial de quem anotou, sync_todo.py) entra na mesma linha do tempo
     ...(t.anotacoes_todo||[]).map(a=>({texto:a.texto, em:a.data||"",
       autor_id:((D.colaboradores||[]).find(c=>c.inicial===a.inicial)||{}).id}))].sort((x,y)=>(y.em||"").localeCompare(x.em||"")).slice(0,5);
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];

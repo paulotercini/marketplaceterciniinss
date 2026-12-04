@@ -598,7 +598,7 @@ def mapear(dados, cpf_por_nome=None):
         "casos": list(casos.values()),
         "andamentos": list(andamentos.values()),
         "eventos": list(eventos.values()),
-        # F1033 · chave uniforme (o insert usa as chaves da 1ª linha); só a tarefa pessoal traz notas do To Do
+        # F1041 · chave uniforme (o insert usa as chaves da 1ª linha); só a tarefa pessoal traz notas do To Do
         "tarefas": [{**x, "anotacoes_todo": x.get("anotacoes_todo", [])} for x in tarefas.values()],
         "credenciais": list(credenciais.values()),
         "vinculos": list(vinculos.values()),
@@ -660,7 +660,7 @@ def remapear_casos(mapa, task_para_id_existente):
 
 
 def _notas_todo(t):
-    """F1033 · o corpo da tarefa pessoal do To Do (as anotações), para o painel lateral do CRM."""
+    """F1041 · o corpo da tarefa pessoal do To Do (as anotações), para o painel lateral do CRM."""
     return [{"data": a["data"], "inicial": a["inicial"], "texto": a["texto"]} for a in t.get("andamentos") or []]
 
 

@@ -2106,7 +2106,6 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .zp-card h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--cinza-claro,var(--cinza))}
   /* F1017 · Anotar pelo WhatsApp */
   .zp-anot select,.zp-anot textarea,.zp-anot input[type=date]{width:100%;font:inherit;margin:2px 0 8px;padding:6px;border:1px solid var(--borda);border-radius:8px;background:var(--branco);color:var(--texto)}
-  .zp-anot .zp-anot-bt{background:var(--p-verde);color:var(--p-branco);border-color:var(--p-verde)}
   .zap-anot-ck{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--cinza)}
   .zp-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
   .zp-sub{font-size:12px;color:var(--cinza);margin:2px 0 8px}
@@ -7612,7 +7611,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.03</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.04</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -12970,7 +12969,7 @@ function pcliTarefa(el){
   if(!p){ p = document.createElement("aside"); p.id = "pcli"; p.setAttribute("aria-label","Painel da tarefa"); document.body.appendChild(p); }
   document.body.classList.add("pcli-aberto");
   const venc = it.data && it.data < hoje(), mov = reagendavel(it), notas = [...(t.anotacoes||[]),
-    // F1033 · o corpo da tarefa no To Do (data ISO e inicial de quem anotou, sync_todo.py) entra na mesma linha do tempo
+    // F1041 · o corpo da tarefa no To Do (data ISO e inicial de quem anotou, sync_todo.py) entra na mesma linha do tempo
     ...(t.anotacoes_todo||[]).map(a=>({texto:a.texto, em:a.data||"",
       autor_id:((D.colaboradores||[]).find(c=>c.inicial===a.inicial)||{}).id}))].sort((x,y)=>(y.em||"").localeCompare(x.em||"")).slice(0,5);
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))]];
@@ -20020,7 +20019,8 @@ function pintarPainelZap(c){
   const caso = (k, n) => `<section class="zp-card zp-caso"><h4>Caso ${n}</h4>
       <div class="zp-tit">${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?` <span class="zp-sub">(pré-caso)</span>`:""}</div>
       <button class="zl-link" onclick="casoComZap('${cli.id}','${k.id}')" title="Abrir o caso com o WhatsApp ao lado"><span aria-hidden="true">Abrir</span><span class="sr-only">Abrir o caso com o WhatsApp ao lado</span></button>
-    </section>`;
+      ${botaoAnotZap(c, k)}
+    </section>${cardAnotZap(c, ks, k)}`;
   _zpPrazos = (()=>{ try{ return prazosDoCliente(cli.id).lista; }catch{ return []; } })();
   const reps = representadosDe(cli, chave);
   const repCard = ({x, por}) => {
@@ -20045,7 +20045,6 @@ function pintarPainelZap(c){
       ${outros.length?`<div class="zp-kv"><span>Outros números</span><span>${outros.map(t=>esc(foneZap(t.numero))+(t.obs&&t.obs!=="principal"?` · ${esc(t.obs)}`:"")).join("<br>")}</span></div>`:""}
     </section>
     ${ks.map((k, n)=>caso(k, n+1)).join("")}
-    ${cardAnotZap(c, ks)}
     ${reps.length ? `<h4 class="zp-rep-tit">Clientes que ${esc(String(cli.nome||"").split(" ")[0])} representa (${reps.length})</h4>${reps.map(repCard).join("")}` : ""}
     ${_zpPrazos.length?`<section class="zp-card zp-prazos"><h4>Prazos</h4>
       ${_zpPrazos.slice(0,8).map((x, i)=>`<button class="zp-pz ${x.data<hoje()?"venc":"prox"}" onclick="prazoComZap('${cli.id}',${i})" title="${esc(x.curto||x.rotulo||"Prazo")}">${dmaZap(x.data)}</button>`).join("")}
@@ -21993,14 +21992,18 @@ function ckAnotZap(m){
   const on = zapAnot.sel.has(m.id);
   return `<label class="zap-anot-ck"><input type="checkbox" ${on?"checked":""} onchange="togAnotZap('${m.id}')" aria-label="Marcar para a anotação">${m.anotada_em?`<small>já anotada</small>`:""}</label>`;
 }
-function cardAnotZap(c, ks){
-  if(!ks.length || !podeGravarCaso()) return "";
-  const a = zapAnot && zapAnot.conv===c.id ? zapAnot : null;
-  if(!a) return `<section class="zp-card zp-anot"><button class="zt-btn zp-anot-bt" onclick="iniciarAnotZap()" title="Resumir as mensagens escolhidas numa anotação do caso">Anotar</button></section>`;
+// pedido do Paulo (03.12): o botão fica em cada caso, para a anotação ir ao caso escolhido
+function botaoAnotZap(c, k){
+  return !podeGravarCaso() || (zapAnot && zapAnot.conv===c.id) ? ""
+    : `<button class="zt-btn zt-assumir zp-anot-bt" onclick="iniciarAnotZap('${k.id}')" title="Resumir mensagens do WhatsApp numa anotação deste caso">Resumir</button>`;
+}
+function cardAnotZap(c, ks, k){
+  const a = zapAnot && zapAnot.conv===c.id && zapAnot.caso===k.id ? zapAnot : null;
+  if(!a || !podeGravarCaso()) return "";
   if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <p class="zp-sub">${a.fase==="ia"?"Resumindo…":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
-      <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Resumir</button></div></section>`;
+      <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></section>`;
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
   return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <label class="zp-sub" for="za-caso">Caso</label>
@@ -22012,18 +22015,18 @@ function cardAnotZap(c, ks){
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
-      <button class="btn-mini forte zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
+      <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
 }
 function repintarAnotZap(){ pintarConversaGuardando(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
-async function iniciarAnotZap(){
+async function iniciarAnotZap(casoId){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c || !c.cliente_id) return;
-  const ks = (D.casosDoCliente.get(c.cliente_id)||[]).filter(k=>k.fase!=="encerrado");
+  const ks = [D.casoPorId.get(casoId)].filter(Boolean);
   // pré-marca o que veio depois da última anotação do caso (o resumo automático não conta)
   let desde = "";
   try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=neq.zap_resumo&excluir=is.false&order=criado_em.desc&limit=1`) || [];
        desde = (u && u.criado_em) || ""; }catch(e){}
   const ms = zapMsgs.filter(m=>anotavelZap(m) && !m.anotada_em && (m.quando_wa||m.criado_em) > desde).slice(-40);
-  zapAnot = {conv:c.id, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
+  zapAnot = {conv:c.id, caso:casoId, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
   repintarAnotZap();
 }
 function togAnotZap(id){ if(!zapAnot) return; zapAnot.sel.has(id) ? zapAnot.sel.delete(id) : zapAnot.sel.add(id); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
@@ -22035,7 +22038,7 @@ async function resumirAnotZap(){
   catch(e){ r = {erro: msgErro(e)}; }
   if(zapAnot!==a) return;
   if(!r || r.erro){ a.fase = "sel"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }
-  a.r = r; a.fase = "res"; repintarAnotZap();
+  a.r = {...r, caso_id:a.caso}; a.fase = "res"; repintarAnotZap();   // o caso é o do botão clicado
 }
 async function gravarAnotZap(){
   const a = zapAnot; if(!a || !a.r) return;
