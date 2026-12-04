@@ -77,6 +77,7 @@ html[data-tema="v10"] #grupo-dinamicas::before{content:"Hoje";display:block;font
 html[data-tema="v10"] .app.mini-lateral #grupo-dinamicas::before{content:none}
 html[data-tema="v10"] .sep{border-top-color:var(--borda)}
 html[data-tema="v10"] .lista-item .cont.venc{color:var(--venc);font-weight:600}
+html[data-tema="v10"] .lista-item .div-todo{color:var(--venc);font-size:12px;font-weight:600;margin-left:4px}
 html[data-tema="v10"] .lista-item.ativa .cont.venc{color:var(--venc)}
 html[data-tema="v10"] .app.mini-lateral .sidebar .cont.venc{background:var(--venc);color:var(--p-branco)}
 /* ── coluna do meio: cartões sem sombra pesada, borda fina ───────────────── */
