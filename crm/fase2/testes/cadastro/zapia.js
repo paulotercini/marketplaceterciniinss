@@ -97,6 +97,12 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
 
   await p.evaluate(id => abrirConversa(id), CONV);
   await p.waitForSelector(".zap-topo");
+  await p.waitForTimeout(400);
+  // F1063 · última mensagem do cliente: a sugestão aprofundada nasce ao abrir, sem orientação, e não se repete ao reabrir
+  const auto = escritas.filter(e => /zap_assistente/.test(e.u) && e.b.acao === "aprofundar");
+  conf("F1063 · abrir a conversa pede a sugestão aprofundada sozinha", auto.length === 1 && auto[0].b.conversa_id === CONV && !auto[0].b.orientacao);
+  conf("F1063 · e ela fica acima do campo", (await p.textContent(".ze-sug-ia").catch(() => "")).includes("A perícia do INSS está agendada"));
+  await p.evaluate(() => descartarSugestaoZap());
   const topo = await p.textContent(".zap-topo");
   conf("com a IA ligada, o topo tem Resumo e Rascunho", topo.includes("Resumo") && topo.includes("Rascunho"));
   await p.evaluate(() => iaZap("resumo"));
@@ -145,7 +151,7 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   await p.click('.ze-sug-bts button:has-text("Aprofundar")');
   await p.click('button:has-text("Pedir")');
   await p.waitForTimeout(400);
-  const ap = escritas.find(e => /zap_assistente/.test(e.u) && e.b.acao === "aprofundar");
+  const ap = escritas.filter(e => /zap_assistente/.test(e.u) && e.b.acao === "aprofundar").pop();
   conf("F563 · Aprofundar leva a sugestão anterior", ap && ap.b.anterior === "Bom dia. Conferimos e retornamos ainda hoje.");
   conf("F563 · e mostra em que se baseou", (await p.textContent(".ze-sug-base").catch(() => "")).includes("andamento do PAT de 05/11/2026"));
   conf("F580 · a próxima providência vira o botão Prazo 05/12", !!(await p.$('.ze-sug-bts button[onclick="providenciaZap()"]:has-text("Prazo 05/12")')));
