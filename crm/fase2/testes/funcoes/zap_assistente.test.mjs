@@ -120,4 +120,6 @@ assert.equal(Object.keys(ESQUEMA_INIC.properties)[0], "retomar");
 const pIni = promptAprofundar("Ana", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [] }, "x", "", "", "", INSTRUCAO_INICIATIVA("2027-01-12", ""));
 assert.ok(pIni.includes("Decida primeiro") && !pIni.includes("Escreva a melhor próxima mensagem"));
 assert.ok(segredoConfere("abc", "abc") && !segredoConfere("abd", "abc") && !segredoConfere("", "") && !segredoConfere("ab", "abc"));
+// F1065d · a anotação longa do atendimento chega inteira (a lista de documentos pedidos fica no fim)
+{ const longa = "x".repeat(1500) + " DOCUMENTOS PEDIDOS: prontuário"; assert.ok(promptAprofundar("Ana", { casos: [], anotacoes: [longa], andamentos: [], eventos: [], agenda: [], prazos: [] }, "x", "").includes("DOCUMENTOS PEDIDOS: prontuário")); }
 console.log("F1063 iniciativa ok");
