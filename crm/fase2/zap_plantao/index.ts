@@ -227,6 +227,11 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   // F674 · leitura das conversas de 16 a 21.11.2026, ajustes pedidos pelo Paulo em 21.11.2026
   `\n- Despedida: depois que você já encerrou (agradeceu, desejou bom dia, disse "aguardamos"), nova despedida da pessoa ("pra você também", "até amanhã", "combinado", "ok, obrigada") é acao "nada".\n` +
   `- Remetente automático (empresa, loja, banco, imobiliária, propaganda, notificação ou resposta automática de outro robô): acao "nada", sem resposta.\n` +
+  // F1043 · leitura das conversas de 27.11 a 03.12.2026, ajustes aprovados pelo Paulo em 03.12.2026
+  `- Aviso de que contratou outro advogado ou desistiu do atendimento, e convite ou divulgação de evento enviada a muitos: acao "nada".\n` +
+  `- Relato de que o problema se resolveu ("já deu certo"), sem pergunta nem pedido: agradeça em uma frase e não passe adiante.\n` +
+  `- Depois de confirmado o agendamento, mensagem curta que não pede nada (risada, "maravilha", "para nós todos", "nem sei por que falei") é acao "nada".\n` +
+  `- Data ou horário pedido pela pessoa ("dia 10", "à noite", "de manhã"): diga primeiro se há vaga nele; se não houver, diga isso em uma frase e ofereça os dois horários livres mais próximos do pedido.\n` +
   `- Andamento: nunca copie o nome do ato do portal ("Certidão de...", "Juntada de...", "Conclusos"); diga em palavras simples o que aconteceu e o que se aguarda. ` +
   // F1002 · leitura dos vídeos de 01.12.2026, aprovada pelo Paulo em 01.12.2026
   `Expediente interno (certidão de não leitura, intimação ao escritório, juntada de petição, remessa) fica fora da resposta.\n` +
@@ -1082,14 +1087,16 @@ export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritór
 // As palavras são as de zap_conf_agradece (F422ab/F819); o cumprimento sozinho segue para a IA.
 const CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado certo ta tá bom está esta até ate lá la show perfeito isso sim amém amem " +
   "deus abençoe abencoe graças gracas a o e confirmado entendi entendido doutor doutora dr dra então entao tchau dia tarde noite boa vou estarei eu " +
-  "tudo bem ótimo otimo legal joia jóia tranquilo abraço abraços abraco abracos de nada pela pelo atenção atencao").split(" "));
+  "tudo bem ótimo otimo legal joia jóia tranquilo abraço abraços abraco abracos de nada pela pelo atenção atencao " +
+  // F1043 · "Maravilha combinado", "Para nós todos", "Obrigada você também" (conversa de 03.12.2026)
+  "maravilha igualmente também tambem você voce vc pra para nós nos todos ótima otima").split(" "));
 const SAUDA = new Set(["bom", "boa", "dia", "tarde", "noite", "doutor", "doutora", "dr", "dra", "a", "o", "e"]);
 export function cortesia(texto: string | null | undefined): "ola" | "fim" | null {
   const t = String(texto || "").toLowerCase().trim();
   if (!t || t.length > 40 || t.includes("?")) return null;
   const ws = t.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
   if (!ws.length) return "fim";   // só emoji ("👍")
-  if (!ws.every((w) => CORTES.has(w) || /^(grat|agradec|obrigad|brigad)/.test(w))) return null;
+  if (!ws.every((w) => CORTES.has(w) || /^(grat|agradec|obrigad|brigad)/.test(w) || /^(k{3,}|(ha){2,}h?|rs+)$/.test(w))) return null;
   if (ws.every((w) => SAUDA.has(w))) return null;   // "Bom dia" sozinho abre conversa
   return /\b(bom dia|boa tarde|boa noite)\b/.test(ws.join(" ")) ? "ola" : "fim";
 }
