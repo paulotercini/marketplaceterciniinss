@@ -1604,3 +1604,5 @@ Causa das omissões restantes nos testes da iniciativa: cada anotação era cort
 
 ### F1065e (04.12.2026) · iniciativa só cobra honorário verdadeiro
 A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou a IA cobrando "R$ 65,00 vencido em 18/09/2026", que era o item de cadastro "64 anos de idade - completa 65 anos" importado do To Do como pagamento em 27/11/2026 (227 registros abertos suspeitos dessa importação). `eHonorario()` exige valor, descarta descrição de idade ou com CPF e, abaixo de R$ 100, pede termo de honorário na descrição. A limpeza dos registros fica para decisão do Paulo.
+
+- F1067 (04.12.2026): índice parcial zap_msg_enviando; a varredura da ponte por mensagens presas lia zap_mensagens inteira a cada 30 s.
