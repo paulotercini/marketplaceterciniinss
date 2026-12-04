@@ -1611,3 +1611,5 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1067 (04.12.2026): índice parcial zap_msg_enviando; a varredura da ponte por mensagens presas lia zap_mensagens inteira a cada 30 s.
 
 - F1068 (04.12.2026): cron zap-relogio retirado; a ponte já chama zap_relogio a cada 30 s.
+
+- F1069 (04.12.2026): faxina diária do histórico do cron (mais de 7 dias), aprovada pelo Paulo.
