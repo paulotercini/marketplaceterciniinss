@@ -605,6 +605,7 @@ function msgCliente(casoId, fonte, texto, data, pronto){
       <button class="tl-bt" onclick="fecharCaixa()">Cancelar</button>
       ${tel?`<a class="tl-bt tl-link" id="msg-wa" style="margin-left:auto" target="_blank" rel="noopener" href="${esc(wa(txt))}" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir ${IC_SVG.ir}</a>`:""}
       <button class="tl-bt forte" ${tel?"":`style="margin-left:auto"`} onclick="copiar(document.getElementById('msg-and').value,'Mensagem copiada');fecharCaixa()">Copiar</button>
+      ${btEnviarZap(c.id, `document.getElementById('msg-and').value`, "tl-bt")}
     </div>`);
   const ta = document.getElementById("msg-and"); if(ta) ta.focus();
 }
@@ -985,6 +986,7 @@ function cartaoPericia(e){
   const menu = menuMais([
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, horaSP(e.data_hora), 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? `<button class="tl-mais-it" role="menuitem" onclick="copiarLembrete('${e.id}')" title="Copiar o lembrete">Copiar<span class="sr-only"> o lembrete</span></button>` : "",
+    ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
     ag ? `<button class="tl-mais-it perigo" role="menuitem" onclick="cancelarEvento('${e.id}')">Cancelar ${evFem(e.tipo)?"a":"o"} ${esc((e.tipo||"perícia").toLowerCase())}</button>` : ""]);
   const barra = (acoes||menu) ? `<span class="tl-barra tl-barra-of">${acoes}<span class="tl-barra-fim">${menu}</span></span>` : "";
   return `<li class="tl-card tl-of tl-oficial tl-pericia${e.status==="cancelada"?" per-cancelada":""}" data-ev="${e.id}"><span class="texto">${cab}${corpo}${laudo}${pj ? pj.html : ""}${barra}</span></li>`;

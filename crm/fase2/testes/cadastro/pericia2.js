@@ -70,7 +70,7 @@ const SUPA = "https://ficticio.supabase.co";
   conf("o formulário de agendar fica atrás do + perícia", ab.form);
   conf(`as futuras vêm primeiro, depois as anteriores (${ab.ordem})`, ab.ordem === "ev-fut,ev-avis,ev-pass,ev-canc");
   const menu = await p.evaluate(() => [...document.querySelectorAll('li.tl-pericia[data-ev="ev-fut"] .tl-mais-it')].map(b => b.textContent.trim()));
-  conf(`o ⋯ guarda Google Agenda, copiar e cancelar (${menu.join(" · ")})`, menu.length === 3 && /Google Agenda/.test(menu[0]) && /Cancelar/.test(menu[2]));
+  conf(`o ⋯ guarda Google Agenda, copiar, enviar e cancelar (${menu.join(" · ")})`, menu.length === 4 && /Google Agenda/.test(menu[0]) && /^Enviar/.test(menu[2]) && /Cancelar/.test(menu[3]));   // F1060
   if (process.env.SHOTS) await (await p.$('.painel[data-p="3"]')).screenshot({ path: path.join(process.env.SHOTS, "pericias.png") });
 
   // Preparar abre o seguimento com o roteiro da perícia

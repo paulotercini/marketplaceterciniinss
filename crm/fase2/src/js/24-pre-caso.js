@@ -1005,11 +1005,11 @@ function qualidadeProximos(q, k, desde){
   }
   return out;
 }
-// o aviso do WhatsApp: o primeiro dia útil do mês do vencimento, sem sábado, domingo e feriado nacional (fixo ou
-// móvel), a mesma regra de qualidade_primeiro_util no banco
+// o aviso do WhatsApp: o primeiro dia de expediente do mês do vencimento, sem sábado, domingo, feriado e recesso
+// (F1060), a mesma regra de qualidade_primeiro_util no banco
 function qualidadeAviso(venc){
   let d = venc.slice(0,7)+"-01";
-  while([0,6].includes(new Date(d+"T12:00:00").getDay()) || feriadosNacionais(+d.slice(0,4)).has(d)) d = somaDias(d, 1);
+  while(!ehDiaUtilEscritorio(d)) d = somaDias(d, 1);
   return d;
 }
 const qualValor = v => v==null || v==="" ? "" : `R$ ${Number(v).toFixed(2).replace(".", ",")}`;

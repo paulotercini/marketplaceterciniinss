@@ -499,16 +499,24 @@ function pascoa(a: number) {
   const mes = Math.floor((i + l - 7 * m + 114) / 31), dia = ((i + l - 7 * m + 114) % 31) + 1;
   return Date.UTC(a, mes - 1, dia);
 }
-// dia útil do escritório: sem fim de semana, feriado nacional (com Carnaval e Corpus Christi) nem o recesso de 24/12 a 03/01
-export function diaUtil(iso: string): boolean {
+// F1060 · o recesso e os feriados locais vêm de config_app (lerFechamento); sem a leitura, vale o recesso fixo de 24/12 a 03/01
+export type Fechamento = { desde: string; ate: string; abertaDesde: string; extra: string[] };
+// dia útil do escritório: sem fim de semana, feriado nacional (com Carnaval e Corpus Christi), feriado local nem o recesso
+export function diaUtil(iso: string, f: Fechamento | null = null): boolean {
   const t = Date.parse(iso + "T00:00:00Z"), w = new Date(t).getUTCDay(), md = iso.slice(5);
-  if (w === 0 || w === 6 || md >= "12-24" || md <= "01-03") return false;
-  if (["04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20"].includes(md)) return false;
+  if (w === 0 || w === 6) return false;
+  if (f ? !!f.desde && iso >= f.desde && (!f.ate || iso <= f.ate) : md >= "12-24" || md <= "01-03") return false;
+  if (["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"].includes(md)) return false;
+  const dm = `${iso.slice(8)}/${iso.slice(5, 7)}`;
+  if (f?.extra.some((x) => x === dm || x === `${dm}/${iso.slice(0, 4)}`)) return false;
   const p = pascoa(+iso.slice(0, 4)), D = 864e5;
   return ![p - 48 * D, p - 47 * D, p - 2 * D, p + 60 * D].includes(t);
 }
+// a agenda não tem data aberta: dentro do fechamento e antes de agenda_aberta_desde (vazia = até nova ordem)
+const agendaSemData = (iso: string, f: Fechamento | null) => !!f?.desde && iso >= f.desde && !(f.abertaDesde && iso >= f.abertaDesde);
 // agora: Date; devolve o texto da resposta e quem recebe
-export function respostaFalarAdvogado(texto: string, advogado: string | null, advogados: string[], agora = new Date()) {
+export function respostaFalarAdvogado(texto: string, advogado: string | null, advogados: string[], agora = new Date(),
+  f: Fechamento | null = null) {
   const nome = (texto.match(/paulo|marcos|amanda/i)?.[0] || advogado?.match(/paulo|marcos|amanda/i)?.[0] || "").toLowerCase();
   const e = EXPEDIENTE[nome];
   if (!e) return null;
@@ -517,12 +525,16 @@ export function respostaFalarAdvogado(texto: string, advogado: string | null, ad
   const hoje = `${sp.getFullYear()}-${String(sp.getMonth() + 1).padStart(2, "0")}-${String(sp.getDate()).padStart(2, "0")}`;
   const min = sp.getHours() * 60 + sp.getMinutes();
   const Ele = e.trat[0].toUpperCase() + e.trat.slice(1);
-  if (diaUtil(hoje) && min >= e.ini && min < e.fim)
+  if (diaUtil(hoje, f) && min >= e.ini && min < e.fim)
     return { assinatura, resposta: `Vou transferir a sua conversa para ${e.trat}. Aguarde, por favor.` };
-  if (diaUtil(hoje) && min < e.ini && min < 12 * 60)
+  if (diaUtil(hoje, f) && min < e.ini && min < 12 * 60)
     return { assinatura, resposta: `${Ele} não está disponível no momento, mas já foi ${e.fem ? "comunicada" : "comunicado"} e responderá com a maior brevidade possível.` };
   let d = Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()), prox = "";
-  do { d += 864e5; prox = new Date(d).toISOString().slice(0, 10); } while (!diaUtil(prox));
+  let i = 0;   // fechado sem "até" não acaba: para em 400 dias, e o agendaSemData responde
+  do { d += 864e5; prox = new Date(d).toISOString().slice(0, 10); } while (!diaUtil(prox, f) && ++i < 400);
+  if (agendaSemData(prox, f))
+    return { assinatura, resposta: `${Ele} já foi ${e.fem ? "comunicada" : "comunicado"} e o retorno será dado com a maior brevidade possível. ` +
+      `Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
   const SEM = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
   const quando = d - Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()) === 864e5 ? "amanhã"
     : `no próximo dia útil, ${SEM[new Date(d).getUTCDay()]}, ${prox.slice(8)}/${prox.slice(5, 7)}`;
@@ -1546,6 +1558,18 @@ export async function anteciparDia(data: string, chamar = agenda, banco = rpc, a
   return { feitas };
 }
 
+// F1060 · null quando a leitura falha ou a migração não chegou: o diaUtil usa o recesso fixo
+async function lerFechamento(): Promise<Fechamento | null> {
+  try {
+    const r = await fetch(`${URL_SB}/rest/v1/config_app?chave=in.(escritorio_fechado_desde,escritorio_fechado_ate,agenda_aberta_desde,feriados_extra)&select=chave,valor`,
+      { headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` } });
+    if (!r.ok) return null;
+    const v = new Map<string, string>(((await r.json()) as { chave: string; valor: string }[]).map((x) => [x.chave, String(x.valor ?? "").trim()]));
+    if (!v.has("escritorio_fechado_desde")) return null;
+    return { desde: v.get("escritorio_fechado_desde")!, ate: v.get("escritorio_fechado_ate") || "", abertaDesde: v.get("agenda_aberta_desde") || "",
+      extra: (v.get("feriados_extra") || "").split(/[,;\s]+/).filter(Boolean) };
+  } catch { return null; }
+}
 async function cfg(chave: string) {
   const r = await fetch(`${URL_SB}/rest/v1/config_app?chave=eq.${chave}&select=valor`, { headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` } });
   return String((await r.json().catch(() => []))?.[0]?.valor ?? "");
@@ -2061,7 +2085,7 @@ if (typeof Deno !== "undefined") {
       if (acao === "equipe" && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
       // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
       const fa = ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !ehGolpe({ ...r, acao }, x.mensagens)
-        ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || []) : null;
+        ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || [], new Date(), await lerFechamento()) : null;
       if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline
       const ultima = String((x.mensagens || []).filter((m: Msg) => m.direcao === "entrada" && m.texto).slice(-1)[0]?.texto || "");

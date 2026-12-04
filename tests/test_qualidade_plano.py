@@ -51,9 +51,15 @@ def test_f283_pagar_ate_ancora_o_calendario_e_anual():
 def test_f283_aviso_no_primeiro_dia_util_do_mes():
     app = APP.read_text("utf-8")
     ini = app.index("const FERIADOS_FIXOS")
-    js = "\n".join([app[ini:app.index("\n", ini)], "const _feriadosAno = new Map();", _funcao("somaDias"), _funcao("pascoa"),
-                    _funcao("feriadosNacionais"), _funcao("qualidadeAviso")]) + (
-        "\nconsole.log(JSON.stringify(['2026-11-15','2027-05-20','2027-01-10','2025-03-20'].map(qualidadeAviso)))")
+    # F1060 · o aviso sai no primeiro dia de expediente: o calendário do escritório (feriados extras e recesso de Configurações)
+    cal = app.index("const feriadosExtra")
+    cfg = ("const cfgApp = k => ({escritorio_fechado_desde: '2027-12-24', escritorio_fechado_ate: '2028-01-04',"
+           " feriados_extra: '01/03'})[k];")
+    js = "\n".join([app[ini:app.index("\n", ini)], "const _feriadosAno = new Map();", cfg, _funcao("somaDias"), _funcao("pascoa"),
+                    _funcao("feriadosNacionais"), app[cal:app.index("\n", app.index("const ehDiaUtilEscritorio", cal))],
+                    _funcao("qualidadeAviso")]) + (
+        "\nconsole.log(JSON.stringify(['2026-11-15','2027-05-20','2027-01-10','2025-03-20','2028-01-15','2027-03-09'].map(qualidadeAviso)))")
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-    # 01/11/2026 é domingo e 02/11 é Finados; 1º/5 é feriado; 1º/1 é feriado e 2-3 fim de semana; Carnaval de 2025 em 03-04/03
-    assert out == ["2026-11-03", "2027-05-03", "2027-01-04", "2025-03-05"]
+    # 01/11/2026 é domingo e 02/11 é Finados; 1º/5 é feriado; 1º/1 é feriado e 2-3 fim de semana; Carnaval de 2025 em 03-04/03;
+    # recesso até 04/01/2028 (terça); 01/03/2027 (segunda) é feriado extra
+    assert out == ["2026-11-03", "2027-05-03", "2027-01-04", "2025-03-05", "2028-01-05", "2027-03-02"]

@@ -314,7 +314,7 @@ function caixaCadunico(k, cli){
         : `<span class="meio-sub">informe a data para o sistema lembrar</span>`}
       ${tel ? `<a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none"
         href="https://wa.me/55${tel}?text=${encodeURIComponent(msgCadunico(cli,k))}"
-        title="abre o WhatsApp com a mensagem pronta">💬 avisar do CadÚnico</a>`
+        title="abre o WhatsApp com a mensagem pronta">💬 avisar do CadÚnico</a>${btEnviarZap(cli.id, JSON.stringify(msgCadunico(cli,k)))}`
         : `<button class="btn-mini" onclick="copiarMsgCadunico('${cli.id}','${k.id}')" title="💬 copiar mensagem"><span aria-hidden="true">💬 Copiar</span><span class="sr-only">💬 copiar mensagem</span></button>`}
     </div>
   </div>`;
@@ -574,7 +574,7 @@ function blocoCadunico(){
           ${k.fase==="encerrado"?`<span class="chip neutro">caso encerrado</span>`:""}
           ${c.telefone?`<a class="chip per" target="_blank" rel="noopener" onclick="event.stopPropagation()"
              href="https://wa.me/55${c.telefone.replace(/\D/g,"")}?text=${encodeURIComponent(msgCadunico(c,k))}"
-             >💬 avisar</a>`:""}</div>
+             >💬 avisar</a>${btEnviarZap(c.id, JSON.stringify(msgCadunico(c,k)), "chip per", "event.stopPropagation();enviarZapCliente")}`:""}</div>
       </div></div>`).join("");
 }
 // ── 🔔 Lembretes do cliente ──────────────────────────────────────────────

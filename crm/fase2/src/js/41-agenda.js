@@ -1001,6 +1001,7 @@ function sucessoFluxo(){
     <div class="aq-bts"><button class="btn-rap" id="aq-copiar">Copiar</button>
       ${visao==="whatsapp" && zapAberta ? `<button class="btn-rap forte" id="aq-naconversa" title="Pôr na conversa"><span aria-hidden="true">Inserir</span><span class="sr-only">Pôr na conversa</span></button>` : ""}
       ${f.tel && !(visao==="whatsapp" && zapAberta)?`<a class="btn-rap" target="_blank" rel="noopener" href="https://wa.me/55${String(f.tel).replace(/\D/g,"")}?text=${encodeURIComponent(msg)}" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir</a>`:""}
+      ${f.cli && !(visao==="whatsapp" && zapAberta) ? btEnviarZap(f.cli.id, JSON.stringify(msg), "btn-rap") : ""}
       ${f.acomp==="sim"?`<button class="btn-rap forte" id="aq-segunda" title="Agendar a segunda pessoa">Agendar<span class="sr-only"> a segunda pessoa</span></button>`:""}
       <button class="btn-rap" onclick="fecharCaixa()">Fechar</button></div>`;
 }

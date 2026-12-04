@@ -611,6 +611,7 @@ function abrirCobranca(pgId){
         href="https://wa.me/${tel}?text=${encodeURIComponent(mensagemCobranca(c, p))}"
         onclick="this.href='https://wa.me/${tel}?text='+encodeURIComponent(document.getElementById('cob-txt').value)" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir</a>`
         :`<span class="adr-nota">Sem telefone cadastrado para o WhatsApp.</span>`}
+      ${tel ? btEnviarZap(c.id, `document.getElementById('cob-txt').value`, "adr-bt adr-primario") : ""}
     </div>`);
 }
 // lembrete "geral" 3 dias antes de cada vencimento em aberto. Os já criados
@@ -930,7 +931,8 @@ function painelMensagensFicha(c, ks, evs){
       const pronto = preencher(m.texto, c, ev, exigK&&exigK.exigencia_prazo);
       return `<div class="modelo"><div class="cab"><strong>${esc(m.titulo)}</strong>
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(pronto))},'Mensagem copiada')"><span class="ic-bt">${CAD_IC.copiar}</span>copiar</button>
-        ${c.telefone?`<button class="btn-mini" onclick="window.open('https://wa.me/55${c.telefone.replace(/\D/g,"")}?text='+encodeURIComponent(${esc(JSON.stringify(pronto))}),'_blank')">${iconeFonte("zap")}</button>`:""}</div>
+        ${c.telefone?`<button class="btn-mini" onclick="window.open('https://wa.me/55${c.telefone.replace(/\D/g,"")}?text='+encodeURIComponent(${esc(JSON.stringify(pronto))}),'_blank')">${iconeFonte("zap")}</button>`:""}
+        ${c.telefone ? btEnviarZap(c.id, JSON.stringify(pronto)) : ""}</div>
         <div class="previa">${esc(pronto)}</div></div>`;
     }).join("")}
     <p class="meio-sub" style="margin-top:14px">Documentos para imprimir (preenchidos com os dados do cliente):</p>

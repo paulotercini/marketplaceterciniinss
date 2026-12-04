@@ -246,7 +246,18 @@ async function registrarMovimento(casoId, i){
       return aviso("A anotação foi gravada, mas o caso NÃO foi atualizado. Registre o movimento de novo."); }
   // a data da perícia ou da pauta vira lembrete do advogado responsável, nesse dia
   let semLembrete = "";   // vai na faixa do Desfazer: um aviso() aqui seria coberto por ela no mesmo instante
-  if(data && efeito==="data") try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+  // F1060 · a perícia com data vai à agenda pelo caminho do 📌 (Perícias, avisos, véspera); o evento já marca o dia,
+  // então o lembrete do dia só fica quando não há evento (data passada ou falha)
+  let evPer = null, temEvento = false, tsPer = new Set();
+  if(data && efeito==="data" && /^Perícia/.test(rot)){
+    const n0 = (D.eventos||[]).length, nT = ((D.tarefasPorCaso && D.tarefasPorCaso.get(casoId))||[]).length;
+    const r = await aplicarPericia({casoId, texto:`${rot} para ${fmtBarra(data)} ${det}`, andId:and.id})
+      .catch(e=>{ semLembrete = ". A perícia NÃO foi à agenda: agende pelo 📌"; return null; });
+    temEvento = !!r;
+    if(r && r!=="já agendada" && D.eventos.length>n0) evPer = D.eventos[D.eventos.length-1];
+    if(evPer) tsPer = new Set(((D.tarefasPorCaso && D.tarefasPorCaso.get(casoId))||[]).slice(nT).map(t=>t.id));   // o aviso e a véspera, para o Desfazer
+  }
+  if(data && efeito==="data" && !temEvento) try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:advId || eu.id, atribuido_por:eu.id, lembrar_em:data, natureza:"lembrete"})}); tarefaNaMemoria(tf); }catch(e){ semLembrete = ". O lembrete da data não foi gravado: "+String(e.message||e).slice(0,80); }
   if(advId && advId!==eu.id) criarMencoes(texto, casoId, and.id, [advId]).catch(()=>{});
   montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha();
@@ -254,10 +265,12 @@ async function registrarMovimento(casoId, i){
   avisoDesfazer(`${rot}${adv && adv.id!==eu.id ? ` · ${adv.nome.split(" ")[0]} avisado` : ""}${semLembrete}`, async ()=>{
     Object.assign(k, antes);
     if(Object.keys(antes).length) await patchCaso(casoId, antes).catch(()=>{});
+    if(evPer){ await api(`/rest/v1/eventos?id=eq.${evPer.id}`,{method:"DELETE"}).catch(()=>{}); D.eventos = D.eventos.filter(x=>x.id!==evPer.id);
+      await api(`/rest/v1/andamentos?responde_a=eq.${and.id}`,{method:"DELETE"}).catch(()=>{}); }   // os avisos do agendamento
     await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>a.id!==and.id);
     D.sinalizados = (D.sinalizados||[]).filter(a=>a.id!==and.id);
-    const ts = D.tarefasPorCaso.get(casoId); if(ts) D.tarefasPorCaso.set(casoId, ts.filter(t=>t.andamento_id!==and.id));
+    const ts = D.tarefasPorCaso.get(casoId); if(ts) D.tarefasPorCaso.set(casoId, ts.filter(t=>t.andamento_id!==and.id && !tsPer.has(t.id)));
     aviso("Desfeito"); montarSidebar(); render(); if(clienteAberto===k.cliente_id) repintarFicha();
   });
 }
@@ -335,7 +348,8 @@ async function semResposta(casoId, canal){
   if(n>=3 && tel) caixa(`<h3 style="margin:0 0 6px">${n}ª tentativa sem resposta</h3>
     <p class="meio-sub" style="margin:0 0 10px">Mande a mensagem pronta pelo WhatsApp:</p>
     <p class="sr-msg" style="background:var(--fundo2,#f5f5f2);padding:10px;border-radius:8px;margin:0 0 10px">${esc(msgRetorno(c))}</p>
-    <a class="btn-rap sr-zap" target="_blank" rel="noopener" onclick="fecharCaixa()" href="https://wa.me/55${tel}?text=${encodeURIComponent(msgRetorno(c))}" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir</a>`);
+    <a class="btn-rap sr-zap" target="_blank" rel="noopener" onclick="fecharCaixa()" href="https://wa.me/55${tel}?text=${encodeURIComponent(msgRetorno(c))}" aria-label="Abrir no WhatsApp">${iconeFonte("zap")} Abrir</a>
+    ${btEnviarZap(c.id, JSON.stringify(msgRetorno(c)), "btn-rap forte")}`);
 }
 function semRespostaMenu(casoId){
   const n = tentativasSemResposta(casoId);
