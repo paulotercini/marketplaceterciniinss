@@ -848,7 +848,8 @@ function cadCampoSenha(c, tipo, rot, cr, colunas, extra){
     <div class="cad-v">${cr?`<span class="cad-segredo" id="cred-${cr.id}">••••••••</span>
       <button class="cad-mini" title="copiar — fica registrado quem copiou" onclick="copiarCred('${cr.id}')">${CAD_IC.copiar}copiar</button>
       <button class="cad-mini" title="ver — fica registrado" onclick="verCred('${cr.id}')">${CAD_IC.olho}ver</button>
-      <button class="cad-mini" title="guardar uma senha nova no lugar desta" onclick="trocarSenha('${c.id}','${tipo}','${cr.id}')">${CAD_IC.lapis}trocar</button>`
+      <button class="cad-mini" title="guardar uma senha nova no lugar desta" onclick="trocarSenha('${c.id}','${tipo}','${cr.id}')">${CAD_IC.lapis}trocar</button>
+      <button class="cad-mini" title="excluir esta senha" onclick="excluirLinha('credenciais','${cr.id}','esta senha',(D._ficha||{}).creds,repintarFicha)">Excluir</button>`
     :'<button type="button" class="cad-preencher">preencher</button>'}${tipo==="meu_inss" && (c.campos||{}).gov ? `<span class="cad-apoio">${esc(govTxt(c.campos.gov))}</span>` : ""}</div>
   </div>`;
 }

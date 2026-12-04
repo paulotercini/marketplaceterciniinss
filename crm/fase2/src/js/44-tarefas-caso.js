@@ -64,7 +64,7 @@ function tqLinha(casoId, r, feita){
       <div class="tq-desc">${esc(r.desc)}</div></div>
     ${tqAvatar(r.colaborador_id)}
     ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
-    ${podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
+    ${podeGravarCaso() && r.natureza!=="todo" ? `<span style="display:inline-flex;gap:6px"><button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>${fat ? "" : `<button type="button" class="btn-mini" onclick="tqExcluir('${casoId}','${r.id}')" title="Excluir esta tarefa (a anotação continua)">Excluir</button>`}</span>` : `<span></span>`}
   </div>`;
 }
 

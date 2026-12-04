@@ -18044,7 +18044,8 @@ function renderModelosDoc(){
     D.docModelos.map(m=>`<div class="modelo">
       <div class="cab"><strong>${esc(m.titulo)}</strong>
         <span class="chip neutro">${esc(m.categoria)}</span>
-        <button class="btn-mini" onclick="editarModeloDoc('${m.id}')">✏ editar</button></div>
+        <button class="btn-mini" onclick="editarModeloDoc('${m.id}')">✏ editar</button>
+        <button class="btn-mini" onclick="excluirLinha('modelos_documento','${m.id}','o modelo de documento',D.docModelos,()=>{montarSidebar();renderModelosDoc();})" title="Excluir este modelo de documento">Excluir</button></div>
       <div class="previa">${esc(m.conteudo.slice(0,220))}${m.conteudo.length>220?"…":""}</div>
       <div id="ed-doc-${m.id}"></div>
     </div>`).join("")
@@ -18931,6 +18932,8 @@ function renderVendas(){
           ${l.telefone?`<div class="acao"><a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/55${l.telefone.replace(/\D/g,"")}">💬 chamar</a></div>`:""}
           ${e==="fechado"&&!l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="leadParaCliente('${l.id}')" title="→ virar cliente"><span aria-hidden="true">→ Cadastrar</span><span class="sr-only">→ virar cliente</span></button></div>`:""}
           ${e==="fechado"&&l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="abrirFicha('${l.cliente_id}')" title="ficha do cliente"><span aria-hidden="true">Ficha</span><span class="sr-only">ficha do cliente</span></button></div>`:""}
+          <div class="acao"><button class="btn-mini" onclick="alterarLead('${l.id}')" title="Alterar nome, telefone e benefício">Alterar</button>
+            <button class="btn-mini" onclick="excluirLinha('leads','${l.id}','o prospecto ${esc(l.nome||"")}',D.leads,renderVendas)" title="Excluir este prospecto">Excluir</button></div>
         </div>`).join("")}</div>`;
     }).join("")+`</div>`;
   document.getElementById("nl-nome").onkeydown=e=>{ if(e.key==="Enter") novoLead(); };
@@ -22495,6 +22498,7 @@ async function renderConfig(){
            <input data-stnome="${st.id}" value="${esc(st.nome)}" style="min-width:160px">
            <label class="cfg-ck">ordem <input type="number" data-stordem="${st.id}" value="${st.ordem||0}" style="width:60px"></label>
            <label class="cfg-ck"><input type="checkbox" data-stativo="${st.id}" ${st.ativo?"checked":""}> ativo</label>
+           <button type="button" class="btn-mini" onclick="excluirLinha('zap_setores','${st.id}','o setor ${esc(st.nome||"")}',cfgSetores,renderConfig)" title="Excluir este setor (se houver conversas nele, use Ativo desligado)">Excluir</button>
          </div>`).join("")}
          <div class="cfg-linha"><input id="cf-setor-novo" placeholder="novo setor (ex.: Perícias)" style="min-width:220px">
            <button class="btn-mini" id="cf-setor-criar" title="＋ criar setor"><span aria-hidden="true">＋ Setor</span><span class="sr-only">＋ criar setor</span></button></div>
@@ -29162,6 +29166,8 @@ function painelMensagensFicha(c, ks, evs){
       return `<div class="modelo"><div class="cab"><strong>${esc(m.titulo)}</strong>
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(pronto))},'Mensagem copiada')"><span class="ic-bt">${CAD_IC.copiar}</span>copiar</button>
         ${c.telefone?`<button class="btn-mini" onclick="window.open('https://wa.me/55${c.telefone.replace(/\D/g,"")}?text='+encodeURIComponent(${esc(JSON.stringify(pronto))}),'_blank')">${iconeFonte("zap")}</button>`:""}</div>
+        <button class="btn-mini" onclick="alterarModeloMsg('${m.id}')" title="Alterar o título e o texto deste modelo">Alterar</button>
+        <button class="btn-mini" onclick="excluirLinha('modelos_mensagem','${m.id}','o modelo de mensagem',D.modelos,repintarFicha)" title="Excluir este modelo de mensagem">Excluir</button>
         <div class="previa">${esc(pronto)}</div></div>`;
     }).join("")}
     <p class="meio-sub" style="margin-top:14px">Documentos para imprimir (preenchidos com os dados do cliente):</p>
@@ -57081,7 +57087,8 @@ function cadCampoSenha(c, tipo, rot, cr, colunas, extra){
     <div class="cad-v">${cr?`<span class="cad-segredo" id="cred-${cr.id}">••••••••</span>
       <button class="cad-mini" title="copiar — fica registrado quem copiou" onclick="copiarCred('${cr.id}')">${CAD_IC.copiar}copiar</button>
       <button class="cad-mini" title="ver — fica registrado" onclick="verCred('${cr.id}')">${CAD_IC.olho}ver</button>
-      <button class="cad-mini" title="guardar uma senha nova no lugar desta" onclick="trocarSenha('${c.id}','${tipo}','${cr.id}')">${CAD_IC.lapis}trocar</button>`
+      <button class="cad-mini" title="guardar uma senha nova no lugar desta" onclick="trocarSenha('${c.id}','${tipo}','${cr.id}')">${CAD_IC.lapis}trocar</button>
+      <button class="cad-mini" title="excluir esta senha" onclick="excluirLinha('credenciais','${cr.id}','esta senha',(D._ficha||{}).creds,repintarFicha)">Excluir</button>`
     :'<button type="button" class="cad-preencher">preencher</button>'}${tipo==="meu_inss" && (c.campos||{}).gov ? `<span class="cad-apoio">${esc(govTxt(c.campos.gov))}</span>` : ""}</div>
   </div>`;
 }
@@ -64302,7 +64309,7 @@ function tqLinha(casoId, r, feita){
       <div class="tq-desc">${esc(r.desc)}</div></div>
     ${tqAvatar(r.colaborador_id)}
     ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
-    ${podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : `<span></span>`}
+    ${podeGravarCaso() && r.natureza!=="todo" ? `<span style="display:inline-flex;gap:6px"><button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>${fat ? "" : `<button type="button" class="btn-mini" onclick="tqExcluir('${casoId}','${r.id}')" title="Excluir esta tarefa (a anotação continua)">Excluir</button>`}</span>` : `<span></span>`}
   </div>`;
 }
 
@@ -64532,6 +64539,47 @@ function verExcluidos(){
   caixa(`<h3 style="margin:0 0 6px">Excluídos</h3>
     <h4 style="margin:8px 0 4px">Cadastros</h4>${cl?`<ul>${cl}</ul>`:`<p class="meio-sub">Nenhum.</p>`}
     <h4 style="margin:8px 0 4px">Casos</h4>${ks?`<ul>${ks}</ul>`:`<p class="meio-sub">Nenhum.</p>`}`);
+}
+// F1032 · Excluir nas demais telas (pedido do Paulo, 03.12.2026): apaga a linha e guarda a cópia para o Desfazer.
+// lista: o array local que a tela pinta; repintar: a função que redesenha a tela.
+async function excluirLinha(tabela, id, nome, lista, repintar){
+  if(!await confirmar(`Excluir ${nome}?`)) return;
+  let row;
+  try{ [row] = await api(`/rest/v1/${tabela}?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=representation"}}) || []; }
+  catch(e){ return aviso("Não foi possível excluir. Tente de novo."); }
+  const i = (lista||[]).findIndex(x=>x.id===id); if(i>=0) lista.splice(i,1);
+  repintar && repintar();
+  if(row) avisoDesfazer("Excluído.", async()=>{
+    await api(`/rest/v1/${tabela}`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});
+    if(lista) lista.push(row); repintar && repintar(); });
+}
+// Alterar um texto em caixa própria; salvar(valores) grava e repinta.
+function caixaAlterar(titulo, campos, salvar){
+  window._altSalvar = async()=>{
+    const v = {}; campos.forEach((c,i)=>v[c.k]=document.getElementById("alt-"+i).value.trim());
+    if(campos.some((c,i)=>!c.opc && !v[c.k])) return aviso("Preencha todos os campos.");
+    try{ await salvar(v); }catch(e){ return aviso("Não foi possível alterar. Tente de novo."); }
+    fecharCaixa(); aviso("Alterado.");
+  };
+  caixa(`<h3 style="margin:0 0 6px">${esc(titulo)}</h3>${campos.map((c,i)=>`<label class="meio-sub">${esc(c.rot)}</label>
+    ${c.area?`<textarea id="alt-${i}" style="width:100%;min-height:120px">${esc(c.v||"")}</textarea>`:`<input id="alt-${i}" value="${esc(c.v||"")}" style="width:100%">`}`).join("")}
+    <div class="form-linha"><button class="btn-rap forte" onclick="_altSalvar()" title="Salvar a alteração">Salvar</button></div>`);
+}
+const _patch = (tabela, id, corpo) => api(`/rest/v1/${tabela}?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
+function alterarModeloMsg(id){
+  const m = D.modelos.find(x=>x.id===id); if(!m) return;
+  caixaAlterar("Alterar modelo de mensagem", [{k:"titulo",rot:"Título",v:m.titulo},{k:"texto",rot:"Texto",v:m.texto,area:true}],
+    async v=>{ await _patch("modelos_mensagem", id, v); Object.assign(m, v); repintarFicha(); });
+}
+function alterarLead(id){
+  const l = D.leads.find(x=>x.id===id); if(!l) return;
+  caixaAlterar("Alterar prospecto", [{k:"nome",rot:"Nome",v:l.nome},{k:"telefone",rot:"Telefone",v:l.telefone,opc:1},{k:"beneficio_interesse",rot:"Benefício",v:l.beneficio_interesse,opc:1}],
+    async v=>{ for(const k of ["telefone","beneficio_interesse"]) v[k] = v[k]||null; await _patch("leads", id, v); Object.assign(l, v); renderVendas(); });
+}
+// a tarefa do caso (andamento_tarefas) sai; a anotação e a tarefa do To Do não mudam
+function tqExcluir(casoId, id){
+  const k = D.casoPorId.get(casoId), t = D.tarefasPorCaso.get(casoId);
+  excluirLinha("andamento_tarefas", id, "esta tarefa", t, ()=>k && tqCarregar(k));
 }
 </script>
 </body>
