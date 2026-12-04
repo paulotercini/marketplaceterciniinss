@@ -78,25 +78,16 @@ function iaSugestaoZap(acao){
 // F1063 · decisão do Paulo (04.12.2026): a sugestão aprofundada nasce ao abrir a conversa com mensagem do cliente
 // sem resposta, uma vez por mensagem; não substitui sugestão pedida pela equipe. O Aprofundar refaz com a orientação.
 const _zapAprofAuto = new Set();
-// F1063c · última mensagem do escritório e retorno do cliente com data de hoje ou dos 7 dias anteriores: a sugestão
-// nasce como iniciativa, retomando o pendente da anotação (ex.: cobrança de documentos no dia marcado no To Do)
-const ZAP_INICIATIVA = "Iniciativa do escritório: o retorno marcado para este cliente chegou. Escreva a mensagem que cumprimenta e retoma o pendente registrado na última ou na penúltima anotação do escritório (documento, relatório médico, honorário em atraso), perguntando se ele já o tem. Se as anotações não mostrarem pendente do cliente, escreva apenas 'nada a retomar'.";
-function retornoVencendoZap(c){
-  const cli = clienteDaConversa(c); if(!cli) return false;
-  const hj = hoje(), d7 = _FMT_DATA.format(new Date(Date.now()-7*864e5));
-  try{ return prazosDoCliente(cli.id).lista.some(x=>x.data<=hj && x.data>=d7); }catch(e){ return false; }
-}
+// a iniciativa (última mensagem do escritório) nasce na rotina das 05:00 (F1063d), não ao abrir
 function aprofundarAoAbrirZap(c, ult){
-  if(!ult || c.status==="resolvida" || ult.direcao==="interna") return;
-  if(["aprofundar","outra","indicar","iniciativa"].includes(c.sugestao_ia?.modo)) return;
-  const inic = ult.direcao!=="entrada";
-  if(inic && !retornoVencendoZap(c)) return;
+  if(!ult || ult.direcao!=="entrada" || c.status==="resolvida") return;
+  if(["aprofundar","outra","indicar"].includes(c.sugestao_ia?.modo)) return;
   const chave = c.id+"|"+ult.id; if(_zapAprofAuto.has(chave)) return;
-  _zapAprofAuto.add(chave); pedirSugestaoZap("aprofundar", true, inic ? ZAP_INICIATIVA : "");
+  _zapAprofAuto.add(chave); pedirSugestaoZap("aprofundar", true);
 }
-async function pedirSugestaoZap(acao, auto, orientAuto){
+async function pedirSugestaoZap(acao, auto){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
-  const orientacao = auto ? (orientAuto||"") : (document.getElementById("ia-orient")?.value || "").trim(); if(!auto) fecharCaixa();
+  const orientacao = auto ? "" : (document.getElementById("ia-orient")?.value || "").trim(); if(!auto) fecharCaixa();
   const corpo = {acao, conversa_id: conv, anterior: c.sugestao_ia?.texto || "", orientacao};
   const cli = clienteDaConversa(c);
   if(acao==="aprofundar" && cli){
@@ -110,7 +101,6 @@ async function pedirSugestaoZap(acao, auto, orientAuto){
   if(!r || !r.texto) return auto ? null : aviso("A IA não sugeriu: " + ((r&&r.erro) || "sem resposta"));
   // na espera, alguém pediu outra sugestão ou indicou à IA: a automática não a substitui
   if(auto && ["outra","indicar"].includes(zapConvs.find(x=>x.id===conv)?.sugestao_ia?.modo)) return;
-  if(auto && /^\W*nada a retomar\W*$/i.test(r.texto.trim())) return;
   const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: acao, bases: r.bases || [], pendencias: r.pendencias || [], providencia: r.providencia || null};
   try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
   catch(e){ return aviso(msgErro(e)); }

@@ -19,7 +19,7 @@ jobs:
           FUNCOES: ${{ inputs.funcoes }}
         run: |
           # funções chamadas por webhook ou pela ponte, sem JWT de usuário
-          SEM_JWT=" zap_push mcp-crm zap_plantao zap_triagem zap_confirmacao zap_anotacao zap_agenda "
+          SEM_JWT=" zap_push mcp-crm zap_plantao zap_triagem zap_confirmacao zap_anotacao zap_agenda zap_assistente "
           for f in $FUNCOES; do
             # o conector do Claude publica como mcp-crm, mas mora em crm/fase2/mcp
             dir="crm/fase2/$f"; [[ "$f" == "mcp-crm" ]] && dir="crm/fase2/mcp"

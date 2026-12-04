@@ -29,6 +29,19 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const ANON = env("SUPABASE_ANON_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
+const SERVICO = env("SUPABASE_SERVICE_ROLE_KEY");
+// F1063d · mensagem de iniciativa da rotina das 05:00: a triagem fica com o modelo, que devolve "nada a retomar"
+// quando o retorno é ato interno do escritório (recurso, petição, conferência) e nada cabe ao cliente
+export const orientacaoIniciativa = (motivo: string) =>
+  `Iniciativa do escritório: hoje é a data do retorno marcado no To Do para este cliente${motivo ? ` (motivo do retorno: ${motivo})` : ""}. ` +
+  `Escreva a mensagem que cumprimenta e retoma o pendente que CABE AO CLIENTE registrado na última ou na penúltima anotação do escritório ` +
+  `(documento, relatório médico, exame, assinatura, informação, honorário em atraso), perguntando se ele já o tem. ` +
+  `Se o retorno for ato interno do escritório (recurso, petição, manifestação, conferência de portal, cálculo, protocolo) ou se as anotações ` +
+  `não mostrarem pendente do cliente nem honorário vencido, o campo texto é exatamente "nada a retomar".`;
+export const nadaARetomar = (t: string) => /^\W*nada a retomar\W*$/i.test(String(t || "").trim());
+export function segredoConfere(recebido: string, segredo: string) {
+  return !!segredo && recebido.length === segredo.length && [...recebido].reduce((d, ch, i) => d | (ch.charCodeAt(0) ^ segredo.charCodeAt(i)), 0) === 0;
+}
 const MODELO = env("ZAP_ASSISTENTE_MODELO") || "claude-opus-5-5";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
@@ -332,14 +345,31 @@ if (typeof Deno !== "undefined") {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (!CHAVE_IA) return json({ erro: "falta o segredo ANTHROPIC_API_KEY na função" }, 500);
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    const auth = { apikey: ANON, Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
-    const ler = async (caminho: string) => (await (await fetch(`${URL_SB}/rest/v1/${caminho}`, { headers: auth })).json().catch(() => [])) || [];
-    const u = await fetch(`${URL_SB}/auth/v1/user`, { headers: auth });
-    if (!u.ok) return json({ erro: "sessão vencida — entre de novo no CRM" }, 401);
-    const user = await u.json();
-    const [eu] = await ler(`colaboradores?select=id,ativo,nome,cargo&auth_id=eq.${user.id}`);
-    if (!eu || eu.ativo === false) return json({ erro: "só colaborador ativo do escritório" }, 403);
     const m = await req.json().catch(() => ({}));
+    const inic = m.acao === "iniciativa";
+    const auth = inic ? { apikey: SERVICO, Authorization: `Bearer ${SERVICO}`, "Content-Type": "application/json" }
+      : { apikey: ANON, Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+    const ler = async (caminho: string) => (await (await fetch(`${URL_SB}/rest/v1/${caminho}`, { headers: auth })).json().catch(() => [])) || [];
+    let eu: Record<string, any> | undefined, inicCaso: Record<string, any> | undefined;
+    if (inic) {
+      // F1063d · rotina das 05:00 (zap_iniciativa_vez, pg_cron): sem JWT, a origem se prova pelo x-crm-segredo
+      const [s] = SERVICO ? await ler("funcoes_segredo?select=segredo&id=eq.1") : [];
+      if (!segredoConfere(req.headers.get("x-crm-segredo") || "", String(s?.segredo || ""))) return json({ erro: "origem não autorizada" }, 401);
+      if (!/^[0-9a-f-]{36}$/i.test(String(m.caso_id || "")) || !/^\d{4}-\d{2}-\d{2}$/.test(String(m.dia || ""))) return json({ erro: "caso_id ou dia inválido" }, 400);
+      [inicCaso] = await ler(`casos?select=id,cliente_id,lembrar_motivo&id=eq.${m.caso_id}`);
+      if (!inicCaso?.cliente_id) return json({ nada: "caso sem cliente" });
+      const [c] = await ler(`zap_conversas?select=id&cliente_id=eq.${inicCaso.cliente_id}&order=ultima_em.desc.nullslast&limit=1`);
+      if (!c) return json({ nada: "cliente sem conversa no WhatsApp" });
+      [eu] = await ler("colaboradores?select=id,ativo,nome,cargo&papel=eq.assistente_ia&limit=1");
+      eu = { ...(eu || {}), nome: "", cargo: "" };
+      Object.assign(m, { acao: "aprofundar", conversa_id: c.id, anterior: "", orientacao: orientacaoIniciativa(String(inicCaso.lembrar_motivo || "")) });
+    } else {
+      const u = await fetch(`${URL_SB}/auth/v1/user`, { headers: auth });
+      if (!u.ok) return json({ erro: "sessão vencida — entre de novo no CRM" }, 401);
+      const user = await u.json();
+      [eu] = await ler(`colaboradores?select=id,ativo,nome,cargo&auth_id=eq.${user.id}`);
+      if (!eu || eu.ativo === false) return json({ erro: "só colaborador ativo do escritório" }, 403);
+    }
     // F479 · a correção do texto da própria equipe vale sem a chave (pedido do Paulo de 09.11.2026)
     // F563 · outra e aprofundar, pedidos no clique, também valem sem a chave
     const [lig] = ["corrigir", "outra", "aprofundar", "indicar", "anotar"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
@@ -434,7 +464,7 @@ if (typeof Deno !== "undefined") {
         const msgs: Msg[] = (await ler(`zap_mensagens?select=direcao,por_bot,tipo,texto,encaminhada,criado_em&conversa_id=eq.${convId}&order=seq.desc&limit=${fundo ? 60 : 40}`)).reverse();
         const conversa = transcricao(msgs);
         if (!conversa) return json({ erro: "conversa sem mensagens" }, 400);
-        const quem = quemEscreve(primeiroNome(eu.nome), String(eu.cargo || ""));
+        const quem = quemEscreve(primeiroNome(eu!.nome), String(eu!.cargo || ""));
         const anterior = String(m.anterior || ""), orientacao = String(m.orientacao || "");
         if (!fundo) return json({ texto: await claude([{ type: "text", text: promptOutra(nomeComSexo(cli), casos.map(linhaDoCaso), conversa, quem, anterior, orientacao) + await retornos() }]) });
         const ids = casos.map((k) => k.id).join(",");
@@ -464,10 +494,19 @@ if (typeof Deno !== "undefined") {
           documentos: (Array.isArray(docs) ? docs : []).filter((a: Record<string, any>) => RX_DOC_DECISIVO.test(a.nome || "") && String(a.texto || "").trim()).map(linhaDoc),
         };
         const t = await claude([{ type: "text", text: promptAprofundar(nomeComSexo(cli), d, conversa, quem, anterior, orientacao) + await retornos() }],
-          { type: "json_schema", schema: ESQUEMA_APROF }, "high");
+          { type: "json_schema", schema: ESQUEMA_APROF }, inic ? "medium" : "high");
         const r = JSON.parse(t);
+        if (inic) {
+          const bases = (Array.isArray(r.bases) ? r.bases : []).map(String).slice(0, 5);
+          if (nadaARetomar(r.texto)) return json({ nada: "nada a retomar", bases });
+          if (m.simular) return json({ texto: String(r.texto || ""), bases, conversa_id: convId });
+          const g = await fetch(`${URL_SB}/rest/v1/rpc/rotina_sugerir`, { method: "POST", headers: auth, body: JSON.stringify({ p: {
+            tipo: "mensagem", origem: "rotina", chave: `iniciativa:${inicCaso!.id}:${m.dia}`, cliente_id: inicCaso!.cliente_id, caso_id: inicCaso!.id,
+            conversa_id: convId, texto: String(r.texto || ""), motivo: bases.join("; ").slice(0, 900) } }) });
+          return json({ gravada: g.ok, texto: String(r.texto || ""), bases });
+        }
         // registro de quem pediu (RLS: o próprio colaborador); a falha do registro não perde a resposta
-        await fetch(`${URL_SB}/rest/v1/zap_ia_aprofundar`, { method: "POST", headers: { ...auth, Prefer: "return=minimal" }, body: JSON.stringify({ conversa_id: convId, colaborador_id: eu.id }) }).catch(() => null);
+        await fetch(`${URL_SB}/rest/v1/zap_ia_aprofundar`, { method: "POST", headers: { ...auth, Prefer: "return=minimal" }, body: JSON.stringify({ conversa_id: convId, colaborador_id: eu!.id }) }).catch(() => null);
         return json({ texto: String(r.texto || ""), bases: (Array.isArray(r.bases) ? r.bases : []).map(String).slice(0, 5),
           pendencias: (Array.isArray(r.pendencias) ? r.pendencias : []).map(String).slice(0, 5),
           providencia: providenciaDe(r.providencia, det.map((k: Record<string, any>) => String(k.id))) });

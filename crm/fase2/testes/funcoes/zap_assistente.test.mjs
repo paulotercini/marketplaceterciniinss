@@ -1,6 +1,6 @@
 // node --experimental-strip-types testes/funcoes/zap_assistente.test.mjs
 import assert from "node:assert/strict";
-import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias } from "../../zap_assistente/index.ts";
+import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, orientacaoIniciativa, nadaARetomar, segredoConfere } from "../../zap_assistente/index.ts";
 
 assert.equal(mascarar("meu CPF 123.456.789-09 e NB 1234567890"), "meu CPF [número] e NB [número]");
 assert.equal(mascarar("crédito em 01/12/2026, período 27/09/2026 31/10/2026"), "crédito em 01/12/2026, período 27/09/2026 31/10/2026");
@@ -104,3 +104,10 @@ assert.ok(pi.includes("<indicacao>") && pi.includes("Não acrescente informaçã
   const p = promptAnotar("Maria", [{ id: "k1", beneficio: "B41", fase: "inss" }], l, "2026-12-03");
   assert.ok(p.includes("k1: B41") && p.includes("Hoje é 2026-12-03") && p.includes("Nunca prazo processual"));
 }
+
+// F1063d · iniciativa da rotina das 05:00
+assert.ok(nadaARetomar("nada a retomar") && nadaARetomar(" Nada a retomar. ") && !nadaARetomar("Bom dia! Conseguiu o relatório?"));
+assert.match(orientacaoIniciativa("pedir laudo"), /motivo do retorno: pedir laudo/);
+assert.match(orientacaoIniciativa(""), /recurso, petição/);
+assert.ok(segredoConfere("abc", "abc") && !segredoConfere("abd", "abc") && !segredoConfere("", "") && !segredoConfere("ab", "abc"));
+console.log("F1063 iniciativa ok");

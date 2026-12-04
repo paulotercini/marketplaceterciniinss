@@ -1579,4 +1579,6 @@ Decisão do Paulo: ao abrir conversa cuja última mensagem é do cliente, o CRM 
 
 F1063b: o Aprofundar, diante de saudação ou fala sem pergunta, cumprimenta e retoma o pendente da última ou penúltima anotação do escritório; na pergunta direta, acrescenta o pendente ao final (pedido do Paulo, 04.12.2026).
 
-F1063c: com a última mensagem do escritório e retorno do cliente com data de hoje ou dos 7 dias anteriores, ao abrir a conversa nasce a sugestão de iniciativa que retoma o pendente da anotação (sem pendente, nada aparece); o dossiê do Aprofundar inclui honorários em aberto e vencidos. Diagnóstico: a rotina de iniciativa das 05:00 (F574) não grava desde 16.11.2026.
+F1063c: o dossiê do Aprofundar inclui honorários em aberto e vencidos (pedido e de acordo do Paulo, 04.12.2026).
+
+F1063d: rotina das 05:00 (pg_cron zap-iniciativa → zap_iniciativa_vez → zap_assistente acao iniciativa, esforço médio): para cada cliente com retorno do To Do no dia e conversa no WhatsApp, a sugestão de iniciativa retoma o pendente da última ou penúltima anotação; retorno de ato interno (recurso, petição) devolve "nada a retomar" e não grava. zap_assistente passa a --no-verify-jwt (confere a sessão por /auth/v1/user ou o x-crm-segredo). A rotina F574 do claude.ai não grava desde 16.11.2026.
