@@ -34,18 +34,18 @@ const SERVICO = env("SUPABASE_SERVICE_ROLE_KEY");
 // recurso e petição). O modelo decide primeiro em "retomar", pelo esquema; ato interno do escritório não gera mensagem
 const SEMANA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 export const hojeDe = (dia: string) => { const [a, m, d] = dia.split("-").map(Number); return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${a}, ${SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()]}`; };
-export const INSTRUCAO_INICIATIVA = (dia: string, motivo: string) =>
-  `Hoje é ${hojeDe(dia)}, data do retorno marcado no To Do para este cliente${motivo ? ` (motivo: ${motivo})` : ""}. Ninguém escreveu agora: ` +
+export const INSTRUCAO_INICIATIVA = (dia: string, motivo: string, qual = "") =>
+  `Hoje é ${hojeDe(dia)}, data do retorno marcado no To Do para este cliente${qual ? `, no ${qual}` : ""}${motivo ? ` (motivo: ${motivo})` : ""}. Ninguém escreveu agora: ` +
   `a mensagem é iniciativa do escritório e será conferida pela equipe antes do envio.\n\n` +
   `Decida primeiro "retomar". Leia TODAS as anotações do escritório, cada uma até o fim (a lista de documentos pedidos costuma vir no final do registro do atendimento), e desconsidere a anotação com data posterior a hoje. As últimas anotações costumam apenas remarcar o retorno ("aguardar até", "não retornou", "não entrou em contato", "não trouxe", "verificar se o cliente já tem notícias"): nesse caso, o pendente é o que foi pedido ao cliente na anotação ou na conversa anteriores. "retomar" é true quando existe algo que CABE AO CLIENTE e não há registro de entrega (documento, relatório médico, prontuário, exame ou a data dele, PPP corrigido pela empresa, assinatura, informação, notícia, decisão dele), ou quando há honorário em <honorarios_vencidos>. ` +
   `É false apenas quando todo o retorno é ato interno do escritório (recurso, petição, manifestação, cumprimento de exigência pelo escritório, conferência ` +
   `de portal ou de andamento, cálculo, protocolo) sem nada pendente do cliente, quando se aguarda apenas decisão, perícia, audiência ou data a ser marcada ` +
   `por terceiro, quando o lembrete é de perícia ou audiência (outra rotina já avisa) e quando a conversa ou as anotações mostram que o cliente já entregou tudo. ` +
-  `Anotações de cadastro (NB, CPF, endereço, renomeação de pasta) não contam. Na dúvida entre um pendente do cliente e nada, true: a equipe confere antes do envio. `+
+  `Anotações de cadastro (NB, CPF, endereço, renomeação de pasta) não contam, e andamento de outro caso do cliente não encerra o pendente deste. Quando o retorno manda relembrar o cliente de algo ou agendar atendimento com ele, também é true. Na dúvida entre um pendente do cliente e nada, true: a equipe confere antes do envio. `+
   `Em "pendente_do_cliente", escreva o pendente em poucas palavras, ou vazio.\n\n` +
   `Com retomar true, "texto" começa por "Bom dia, " e o primeiro nome do cliente da ficha (nunca apelido, diminutivo ou nome do perfil do WhatsApp), ` +
-  `retoma o pendente com a data em que foi pedido (o cumprimento vale mesmo com a conversa já começada: é contato novo) e pergunta se ele já o tem; honorário vencido entra com o valor e o vencimento, em tom cordial. ` +
-  `Trate o cliente por "o senhor" ou "a senhora", conforme o sexo indicado ou, na falta, o nome, nunca por "você"; sem ponto de exclamação. Trate apenas do pendente do caso deste retorno e do honorário vencido: não traga assunto de outro caso nem prometa verificar ou retornar sobre outro tema. Não atribua o pendente a pessoa, empresa ou instituição que as anotações e a conversa não nomeiam. ` +
+  `retoma o pendente com a data em que foi pedido, citando cada item que o cliente deve de forma resumida (o documento ou exame pelo nome, nunca "alguma novidade") (o cumprimento vale mesmo com a conversa já começada: é contato novo) e pergunta se ele já o tem; honorário vencido entra com o valor e o vencimento, em tom cordial. ` +
+  `Trate o cliente por "o senhor" ou "a senhora", conforme o sexo indicado ou, na falta, o nome, nunca por "você"; sem ponto de exclamação. Trate apenas do pendente do caso deste retorno e do honorário vencido: não traga assunto de outro caso nem prometa verificar ou retornar sobre outro tema. Não atribua o pendente a pessoa, empresa ou instituição que as anotações e a conversa não nomeiam, e não conte ao cliente registro técnico do sistema ("mídia não baixada", erro de envio). ` +
   `Até 4 frases, sem "Tudo bem?", sem "Fico à disposição", sem lista e sem expressão relativa de tempo (amanhã, ontem, semana que vem): use a data. ` +
   `Com retomar false, "texto" é exatamente "nada a retomar".`;
 export const nadaARetomar = (t: string) => /^\W*nada a retomar\W*$/i.test(String(t || "").trim());
@@ -493,7 +493,7 @@ if (typeof Deno !== "undefined") {
         const chave = `${convId}|${ids}`, guardado = CACHE_DOSSIE.get(chave);
         const [det, notas, portais, evs, docs] = guardado && Date.now() - guardado.em < TTL_DOSSIE ? guardado.v : ids ? await Promise.all([
           ler(`casos?select=id,beneficio,titulo,fase,etapa,der,dib,dcb,exigencia_prazo,exigencia_descricao&id=in.(${ids})`),
-          ler(`andamentos?select=origem,criado_em,texto&caso_id=in.(${ids})&origem=in.(app,todo,whatsapp)&order=criado_em.desc&limit=12`),
+          ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${ids})&origem=in.(app,todo,whatsapp)&order=criado_em.desc&limit=12`),
           ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${ids})&origem=in.(pat,crps,pje)&order=criado_em.desc&limit=60`),
           ler(`eventos?select=tipo,data_hora,local,status&caso_id=in.(${ids})&data_hora=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&order=data_hora.asc&limit=10`),
           ler(`anexos?select=nome,criado_em,texto&caso_id=in.(${ids})&texto=not.is.null&or=(nome.ilike.*laudo*,nome.ilike.*decis*,nome.ilike.*senten*,nome.ilike.*acord*,nome.ilike.*acórd*,nome.ilike.*concess*)&order=criado_em.desc&limit=3`).catch(() => []),
@@ -503,12 +503,15 @@ if (typeof Deno !== "undefined") {
         const pags = cliId ? await ler(`pagamentos?select=descricao,valor,vencimento&cliente_id=eq.${cliId}&status=eq.aberto&or=(vencimento.lt.${new Date().toISOString().slice(0, 10)},vencimento.is.null)&order=vencimento.nullslast&limit=5`).catch(() => []) : [];
         if (ids && !(guardado && Date.now() - guardado.em < TTL_DOSSIE)) CACHE_DOSSIE.set(chave, { em: Date.now(), v: [det, notas, portais, evs, docs] });
         const porCaso: Record<string, number> = {};
+        // F1065c · com mais de um caso, cada anotação diz de qual caso é (a iniciativa confundia o arquivamento de um caso com o pendente de outro)
+        const nCaso = (id: string) => det.findIndex((k: Record<string, any>) => k.id === id) + 1;
+        const doCaso = (id: string) => det.length > 1 && nCaso(id) ? `[caso ${nCaso(id)}] ` : "";
         const lista = (x: unknown) => (Array.isArray(x) ? x : []).map(String).slice(0, 15);
         const d: Dossie = {
           casos: det.map((k: Record<string, any>, i: number) => `caso ${i + 1}: ` + linhaDoCaso(k as Caso) + [["DER", k.der], ["DIB", k.dib], ["DCB", k.dcb]].filter((c) => c[1]).map((c) => ` · ${c[0]} ${dt(c[1])}`).join("") +
             (k.exigencia_prazo ? ` · exigência até ${dt(k.exigencia_prazo)}${k.exigencia_descricao ? `: ${k.exigencia_descricao}` : ""}` : "")),
-          anotacoes: notas.map(linhaAnd),
-          andamentos: portais.filter((a: Record<string, any>) => (porCaso[a.caso_id] = (porCaso[a.caso_id] || 0) + 1) <= 6).map(linhaAnd),
+          anotacoes: notas.map((a: Record<string, any>) => doCaso(a.caso_id) + linhaAnd(a)),
+          andamentos: portais.filter((a: Record<string, any>) => (porCaso[a.caso_id] = (porCaso[a.caso_id] || 0) + 1) <= 6).map((a: Record<string, any>) => doCaso(a.caso_id) + linhaAnd(a)),
           eventos: evs.map((e: Record<string, any>) => `${e.tipo} em ${dt(e.data_hora)} ${String(e.data_hora || "").slice(11, 16)}${e.local ? ` · ${e.local}` : ""}${e.status ? ` · ${e.status}` : ""}`),
           agenda: lista(m.agenda), prazos: lista(m.prazos),
           drive: drive.map(linhaDrive), citado,
@@ -516,7 +519,7 @@ if (typeof Deno !== "undefined") {
           documentos: (Array.isArray(docs) ? docs : []).filter((a: Record<string, any>) => RX_DOC_DECISIVO.test(a.nome || "") && String(a.texto || "").trim()).map(linhaDoc),
         };
         const t = await claude([{ type: "text", text: promptAprofundar(nomeComSexo(cli), d, conversa, quem, anterior, orientacao,
-          inic ? INSTRUCAO_INICIATIVA(String(m.dia), String(inicCaso!.lembrar_motivo || "")) : "") + await retornos() }],
+          inic ? INSTRUCAO_INICIATIVA(String(m.dia), String(inicCaso!.lembrar_motivo || ""), det.length > 1 && nCaso(inicCaso!.id) ? `caso ${nCaso(inicCaso!.id)}` : "") : "") + await retornos() }],
           { type: "json_schema", schema: inic ? ESQUEMA_INIC : ESQUEMA_APROF }, inic ? "medium" : "high");
         const r = JSON.parse(t);
         if (inic) {
