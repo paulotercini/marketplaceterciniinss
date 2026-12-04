@@ -409,6 +409,14 @@ export const AG_ESPERA = `\n\nLista de espera: ofereça somente quando consultar
   `substitui o agendamento. Depois pergunte, em uma frase, se deseja entrar na lista de espera para ser avisada pelo WhatsApp se surgir horário ` +
   `mais cedo; com o sim, chame entrar_na_espera com os profissionais e, se a pessoa disser, os períodos e a data limite. Nunca prometa vaga. ` +
   `Não inclua sem o sim da pessoa, nem quem acabou de agendar ou remarcar para a data livre mais próxima: diga que essa já é a data mais cedo.`;   // teste de 30 conversas, 11.11.2026
+// F1061 · agenda de 2027 fechada (pedido do Paulo, 04.12.2026): vagas até 23/12 a todos; quem quer apenas 2027 entra na lista
+// Atendimento 2027 pela mesma ferramenta entrar_na_espera (com para_2027), sem mudar o agente do Console
+// shortcut: vale até 31/12/2026; ao abrir a agenda de 2027, apagar este bloco e o desvio em entrar_na_espera
+export const AVISO_2027 = "Agenda de 2027 ainda fechada: ofereça normalmente as vagas livres até 23/12/2026 a quem tiver interesse. " +
+  "Se a pessoa quiser ou precisar do atendimento somente em 2027, explique que o escritório está implantando um sistema novo e, em razão disso " +
+  "e do treinamento necessário, estará agendando somente no início de 2027, e pergunte se deseja que o nome fique anotado para o contato. " +
+  "Com o sim, chame entrar_na_espera com profissionais e observacao começando por \"2027\". Não ofereça data de 2027 nem prometa dia.";
+export const quer2027 = (i: Record<string, any>) => /^\s*2027/.test(String(i.observacao || "")) || (/^\d{4}-\d{2}-\d{2}$/.test(String(i.ate || "")) && String(i.ate) >= "2027-01-01");
 export const FER_ESPERA = {
   type: "custom", name: "entrar_na_espera",
   description: "Inclui na lista de espera da agenda quem pediu data mais cedo; o atendimento já agendado continua. O telefone sai da conversa.",
@@ -1289,7 +1297,8 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       const t = tipo(c, i.tipo), para = t === "002" ? c.nome_ficha || c.nome_numero : null;
       const escreve = t === "001" && c.cliente_numero && quem ? { quem_escreve: quem } : {};
       const espera = await banco("agenda_espera_ligada", {}).catch(() => null) === true;   // F527
-      return { tipo: t, ...(para ? { para } : {}), ...escreve, ...(espera ? { espera: true } : {}), ...(tipos(c).length > 1 ? { aviso: `tipo 002 é para ${c.nome_numero || "a pessoa da ficha"}; para quem escreve ou outra pessoa, consulte com tipo 001` } : {}),
+      const em2026 = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) < "2027-01-01";   // F1061
+      return { tipo: t, ...(em2026 ? { aviso_2027: AVISO_2027 } : {}), ...(para ? { para } : {}), ...escreve, ...(espera ? { espera: true } : {}), ...(tipos(c).length > 1 ? { aviso: `tipo 002 é para ${c.nome_numero || "a pessoa da ficha"}; para quem escreve ou outra pessoa, consulte com tipo 001` } : {}),
         vagas, atendimentos_marcados: ja.map(doMarcado) };
     },
     async marcar_atendimento(i: Record<string, any>) {
@@ -1361,6 +1370,15 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
     // F527 · quem pede data mais cedo entra na lista de espera; o atendimento já agendado continua
     async entrar_na_espera(i: Record<string, any>) {
       const c = await conv();
+      if (quer2027(i)) {   // F1061
+        const nome = (tipo(c, i.tipo) === "002" ? c.nome_ficha || c.nome_numero : null) || String(i.nome || "").trim() || (c.cliente_numero ? quem || "" : "");
+        if (!nome) return { erro: "falta o nome de quem será atendido" };
+        const r = await banco("agenda_2027_incluir_ia", { p_conversa: conversa, p_nome: nome,
+          p_cliente: tipo(c, i.tipo) === "002" ? c.cliente_id || c.cliente_numero || null : null, p_obs: String(i.observacao || "").slice(0, 300) });
+        if (!r || r.erro) return { erro: String(r?.erro || "não foi possível anotar o nome para 2027") };
+        return { incluido: true, ...(r.ja_estava ? { ja_estava: true } : {}),
+          aviso: "diga em uma frase que o nome ficou anotado e que o escritório entrará em contato no início de 2027 para agendar; não prometa data" };
+      }
       if (await banco("agenda_espera_ligada", {}).catch(() => null) !== true) return { erro: "a lista de espera está desligada: não a ofereça" };
       const t = tipo(c, i.tipo);
       const nome = (t === "002" ? c.nome_ficha || c.nome_numero : null) || String(i.nome || "").trim() || (c.cliente_numero ? quem || "" : "");

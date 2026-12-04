@@ -706,6 +706,11 @@ console.log("formal: ok");
     assert.deepEqual([inc.p_tipo, inc.p_profs, inc.p_periodos, inc.p_ate, inc.p_marcado], ["001", ["amanda"], ["manha"], null, "2099-12-01"]);
     const [, b2] = banco({ zap_plantao_agenda: { ligada: true }, agenda_espera_ligada: false });
     assert.ok((await m.ferramentasDaConversa("cv", ag, b2).entrar_na_espera({ nome: "x", profissionais: ["paulo"] })).erro, "desligada, não inclui");
+    // F1061 · quem quer apenas 2027 vai à lista Atendimento 2027, mesmo com a lista de espera desligada
+    const [f27, b27] = banco({ zap_plantao_agenda: { telefone: "5500000000003", ligada: true }, agenda_espera_ligada: false, agenda_2027_incluir_ia: { incluido: true } });
+    const r27 = await m.ferramentasDaConversa("cv", ag, b27).entrar_na_espera({ nome: "Cliente Teste", profissionais: ["paulo"], observacao: "2027, prefere janeiro" });
+    assert.ok(r27.incluido && /2027/.test(r27.aviso) && f27.some((f) => f[0] === "agenda_2027_incluir_ia" && f[1].p_nome === "Cliente Teste"));
+    assert.ok(!f27.some((f) => f[0] === "agenda_espera_incluir_ia"), "não vai à lista de espera");
     // teste de 30 conversas (11.11.2026): limite até amanhã não tem data mais cedo, não inclui
     const [feitos3, b3] = banco({ zap_plantao_agenda: { telefone: "5500000000002", ligada: true }, agenda_espera_ligada: true, agenda_espera_incluir_ia: { incluido: true } });
     const amanha = new Date(Date.now() + 86400e3).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });

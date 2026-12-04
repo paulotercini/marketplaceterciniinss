@@ -1570,3 +1570,5 @@ Itens 4 e 5. **Enviar** (`enviarZapCliente`, `btEnviarZap`): lembrete de períci
 ## F1061 · lista Atendimento 2027 na agenda (04.12.2026)
 
 Pedido do Paulo: a agenda de 2027 continua fechada; quem precisa de atendimento apenas em 2027 entra na lista e o escritório entra em contato no início do ano. Tabela `agenda_2027` (aguardando, contatado, agendado, retirado; origem crm ou ia), política so_colaborador_ativo, RPC `agenda_2027_incluir_ia` para a assistente. Quadro na Agenda abaixo da lista de espera (`quadro2027`, `incluir2027`, `mudar2027`), botões Incluir, WhatsApp, Contatado, Agendado e retirar.
+
+F1061b (04.12.2026, ok do Paulo): `consultar_vagas` devolve `aviso_2027` até 31/12/2026 (vagas até 23/12 a todos; quem quer apenas 2027 ouve a justificação do sistema novo e do treinamento); `entrar_na_espera` com observação "2027" ou `ate` em 2027 grava em `agenda_2027` pela `agenda_2027_incluir_ia`, sem mudar o agente do Console.
