@@ -114,6 +114,7 @@ assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /recurso, petição/);
 assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /nunca apelido/);
 assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /aguardar até.*Na dúvida entre um pendente do cliente e nada, true/s); // F1065
 assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /nunca por "você"; sem ponto de exclamação/); // F1065b
+assert.match(INSTRUCAO_INICIATIVA("2026-12-07", "", "caso 2"), /no caso 2.*outro caso do cliente não encerra.*mídia não baixada/s); // F1065c
 assert.deepEqual(ESQUEMA_INIC.required.slice(0, 2), ["retomar", "pendente_do_cliente"]);
 assert.equal(Object.keys(ESQUEMA_INIC.properties)[0], "retomar");
 const pIni = promptAprofundar("Ana", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [] }, "x", "", "", "", INSTRUCAO_INICIATIVA("2027-01-12", ""));
