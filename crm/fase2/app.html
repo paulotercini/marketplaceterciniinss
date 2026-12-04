@@ -20052,7 +20052,7 @@ function pintarPainelZap(c){
     </section>`:""}
     ${ks.length&&_zpPrazos.length?"":`<p class="zp-sub zp-vazio">${!ks.length&&!_zpPrazos.length?"Sem caso nem prazo em aberto.":!ks.length?"Sem caso aberto.":"Sem prazo em aberto."}</p>`}`;
 }
-// F1032 · no cartão do caso, o último andamento do escritório e o de cada cartão ativo (INSS, CRPS, Judicial),
+// F1033 · no cartão do caso, o último andamento do escritório e o de cada cartão ativo (INSS, CRPS, Judicial),
 // em até 3 linhas, com Ver mais (pedido do Paulo, 04.12.2026); o portal usa a linha curta do quadro (F619)
 function andZapHtml(k, ex){
   if(!ex || ex.carregando || ehPreCaso(k)) return "";
