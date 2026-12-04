@@ -19,7 +19,9 @@ export function telaDeLogin() {
   const RX_COD = /otp|totp|token|c[oó]digo|2fa|verifica|autentica/i;
   const rot = e => [e.id, e.name, e.placeholder, e.getAttribute('aria-label'), e.autocomplete].join(' ');
   const campos = [...document.querySelectorAll('input')].filter(e => !['hidden', 'submit', 'button', 'checkbox', 'radio'].includes(e.type) && visivel(e));
-  const codigo = campos.some(e => e.autocomplete === 'one-time-code' || RX_COD.test(rot(e)));
+  // GERID (vídeo de 01.12.2026): "Código numérico" vem só no rótulo, fora dos atributos do campo
+  const perto = e => e.type === 'password' ? '' : ((e.labels && [...e.labels].map(l => l.textContent).join(' ')) || ((e.parentElement || {}).textContent || '').slice(0, 80));
+  const codigo = campos.some(e => e.autocomplete === 'one-time-code' || RX_COD.test(rot(e)) || RX_COD.test(perto(e)));
   // eproc do TJSP (02.12.2026): a senha visível é texto mascarado por CSS, id="password"; o type=password fica oculto
   const senha = campos.some(e => (e.type === 'password' || /^(password|senha|pwd)/i.test(e.id || e.name || '')) && !RX_COD.test(rot(e)));
   const captcha = [...document.querySelectorAll('iframe[src*="captcha"], .g-recaptcha, .h-captcha')]
@@ -41,7 +43,8 @@ export function preencherLogin(d) {
   const eCod = e => e.autocomplete === 'one-time-code' || RX_COD.test(rot(e));
   let alvo;
   if (d.codigo) {
-    alvo = campos.find(eCod);
+    const perto = e => e.type === 'password' ? '' : ((e.labels && [...e.labels].map(l => l.textContent).join(' ')) || ((e.parentElement || {}).textContent || '').slice(0, 80));
+    alvo = campos.find(eCod) || campos.find(e => RX_COD.test(perto(e)));
     if (!alvo) return false;
     escrever(alvo, d.codigo);
   } else {
@@ -89,4 +92,44 @@ export async function totp(semente, agora = Date.now()) {
   const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, passo.buffer));
   const o = h[19] & 15;
   return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, '0');
+}
+
+// PAT (vídeo de 01.12.2026): depois do GERID vem "LOGIN - PAT" com Abrangência e Papel e o botão Autorizo.
+// Escolhe o papel da OAB (ENTIDADE_CONVENIADA_OAB) e a abrangência que vier com ele. 'clicou' | 'nada'.
+export function consentirPat() {
+  const sels = [...document.querySelectorAll('select')];
+  const botao = [...document.querySelectorAll('button, input[type=submit]')]
+    .find(b => /^\s*autorizo\s*$/i.test(b.value || b.textContent || ''));
+  if (!botao || sels.length < 2) return 'nada';
+  const marcar = (s, rx) => {
+    const ops = [...s.options].filter(o => o.value && !/selecione/i.test(o.textContent));
+    const o = ops.find(o => rx.test(o.textContent)) || ops[0];
+    if (!o) return false;
+    Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(s, o.value);
+    for (const t of ['input', 'change']) s.dispatchEvent(new Event(t, { bubbles: true }));
+    return true;
+  };
+  const rot = s => (s.closest('div, label, td') || s).textContent + ' ' + s.id + ' ' + s.name;
+  const papel = sels.find(s => /papel/i.test(rot(s))) || sels[1];
+  const abr = sels.find(s => s !== papel && /abrang/i.test(rot(s))) || sels.find(s => s !== papel);
+  if (!marcar(abr, /cnpj/i)) return 'nada';
+  marcar(papel, /oab/i);       // a lista de papéis depende da abrangência escolhida
+  setTimeout(() => { marcar(papel, /oab/i); botao.disabled || botao.click(); }, 800);
+  return 'clicou';
+}
+
+// Sementes a partir do backup da extensão Authenticator do navegador (vídeo de 01.12.2026: contas
+// "GERID", "PDPJ", "Eproc/TJSP"). Aceita as linhas otpauth:// e o arquivo .json sem senha.
+export function sementesDoBackup(texto) {
+  const contas = [];
+  for (const m of String(texto).matchAll(/otpauth:\/\/totp\/([^?\s]*)\?([^\s"]+)/gi)) {
+    const q = new URLSearchParams(m[2]);
+    contas.push({ nome: decodeURIComponent(m[1]) + ' ' + (q.get('issuer') || ''), secret: q.get('secret') || '' });
+  }
+  try {
+    const j = JSON.parse(texto);
+    for (const c of Array.isArray(j) ? j : Object.values(j)) if (c && c.secret) contas.push({ nome: `${c.issuer || ''} ${c.account || ''}`, secret: c.secret });
+  } catch (e) { /* texto de linhas otpauth */ }
+  const achar = rx => (contas.find(c => rx.test(c.nome)) || {}).secret || '';
+  return { pat: achar(/gerid/i), pje: achar(/pdpj|pje/i), eproc: achar(/eproc\W*tjsp/i) };
 }
