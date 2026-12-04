@@ -1598,3 +1598,6 @@ Avaliação independente da 2ª rodada (50 casos): 35 decisões certas, 9 omiss�
 
 ### F1065c (04.12.2026) · iniciativa distingue os casos do cliente e cobra o pendente por inteiro
 3ª rodada dos 50 testes, com avaliação independente e árbitro nas divergências: 46 de 48 decisões certas (eram 35 de 44), nenhuma mensagem indevida, nota média 7,9 (era 7,2). As duas omissões vieram de anotação de outro caso do mesmo cliente e de retorno que manda relembrar o cliente ou agendar com ele. Cada anotação passa a levar o número do caso quando o cliente tem mais de um, a instrução diz de qual caso é o retorno, manda citar cada item pendente pelo nome e proíbe contar ao cliente registro técnico do sistema ("mídia não baixada").
+
+### F1065d (04.12.2026) · anotação do escritório chega inteira à IA
+Causa das omissões restantes nos testes da iniciativa: cada anotação era cortada em 600 caracteres antes de ir ao modelo, e o registro do atendimento traz a lista de documentos pedidos no fim. O corte passa a 2.500 caracteres por anotação, o que vale também para a sugestão aprofundada ao abrir a conversa.
