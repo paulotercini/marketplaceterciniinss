@@ -23,7 +23,7 @@ const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "inss_calendario", "andamento_tarefas", "lembretes",
   "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados",
-  "zap_reacoes", "zap_transferencias", "zap_atendimentos", "zap_setores", "zap_etiquetas", "zap_conversa_etiquetas", "zap_retornos"]) dados[t] = [];
+  "zap_reacoes", "zap_transferencias", "zap_atendimentos", "zap_setores", "zap_etiquetas", "zap_conversa_etiquetas", "zap_retornos", "agenda_2027"]) dados[t] = [];
 Object.assign(dados, {
   colaboradores: [...FIX.colaboradores, { id: INGRID, auth_id: AUTH_I, nome: "Ingrid Fictícia", inicial: "I", cor: "#8a4b00",
     papel: "colaborador", ativo: true, cargo: "recepcao" }],

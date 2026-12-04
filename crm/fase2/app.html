@@ -62797,6 +62797,7 @@ function renderAgendaQuarta(){
   const alvo = document.getElementById("conteudo-meio");
   pintarTopoAgenda();
   carregarEspera(true).then(()=>{ if(visao==="agendaq" && agq.disp) pintarAgenda(); });   // F456
+  carregar2027().then(()=>{ if(visao==="agendaq" && agq.disp) pintarAgenda(); });   // F1061
   agq.disp = agq.cache[agq.prof] || null;
   if(!agq.disp){
     alvo.innerHTML = `<div class="aq" aria-busy="true"><div class="aq-faixa">${Array.from({length:6},()=>`<span class="aq-dia sk-caixa">${skl("60%",11)}${skl("40%",10)}</span>`).join("")}</div>${esqueletoLista(8)}</div>`;
@@ -63006,6 +63007,7 @@ function pintarAgenda(){
     ${faixaLiberada()}
     ${dia ? listaVagas(dia) : ""}
     ${quadroEspera(dia)}
+    ${quadro2027()}
     ${dia ? linhaDoTempoAgenda(dia, r) : ""}
     <p class="meio-sub">Conectado como ${esc(r.usuario||"")} (${esc(r.papel||"")}). A agenda se atualiza sozinha a cada minuto.
       <a href="#" onclick="event.preventDefault();document.getElementById('conteudo-meio').innerHTML=cardLigarAgenda()">trocar token</a></p>
@@ -63175,6 +63177,52 @@ async function retirarEspera(id){
   const e = (agq.espera||[]).find(x=>x.id===id); if(!e) return;
   if(!await confirmar(`Tirar ${e.nome} da lista de espera?`)) return;
   try{ await mudarEspera(id, {estado:"retirado"}); aviso("Retirado da lista", false); }catch(err){ aviso(msgErro(err)); }
+}
+// F1061 · LISTA "ATENDIMENTO 2027" (pedido do Paulo, 04.12.2026): a agenda de 2027 continua fechada; quem precisa de
+// atendimento apenas em 2027 entra aqui, e no início de 2027 o escritório entra em contato para agendar.
+const EST2027 = {aguardando:"aguarda contato", contatado:"contatado", agendado:"agendado"};
+async function carregar2027(){
+  try{ agq.l2027 = await api(`/rest/v1/agenda_2027?estado=in.(aguardando,contatado,agendado)&order=criado_em.asc`); agq.erro2027 = null; }
+  catch(e){ agq.l2027 = []; agq.erro2027 = msgErro(e); }
+}
+function quadro2027(){
+  const l = agq.l2027; if(!l) return "";
+  const falta = l.filter(e=>e.estado==="aguardando").length;
+  const linha = (e, i) => `<div class="aq-esp-it${e.estado==="agendado"?" venc":""}"><span class="aq-esp-o">${i+1}</span>
+      <span><b>${esc(e.nome)}</b>${e.telefone?` · ${esc(fmtTelBR(e.telefone))}`:""}<small>desde ${dataBR((e.criado_em||"").slice(0,10))}${e.origem==="ia"?" · incluído pela assistente virtual":""}${e.obs?` · ${esc(e.obs)}`:""}</small></span>
+      <span class="aq-esp-bts"><span class="aq-esp-pill${e.estado==="aguardando"?" of":""}">${EST2027[e.estado]}</span>
+        ${e.telefone?`<button class="btn-mini" onclick="zapDoNumero('${esc(e.telefone)}')" title="abrir a conversa de ${esc(e.nome)} no WhatsApp">WhatsApp</button>`:""}
+        ${e.estado==="aguardando"?`<button class="btn-mini" onclick="mudar2027('${e.id}','contatado')" title="o escritório já entrou em contato">Contatado</button>`:""}
+        ${e.estado!=="agendado"?`<button class="btn-mini" onclick="mudar2027('${e.id}','agendado')" title="o atendimento já foi agendado">Agendado</button>`:""}
+        <button class="btn-mini" onclick="mudar2027('${e.id}','retirado')" title="tirar ${esc(e.nome)} da lista" aria-label="Retirar ${esc(e.nome)} da lista">✕</button></span></div>`;
+  return `<section class="aq-esp" aria-label="Atendimento 2027"><div class="aq-esp-cab"><h4>Atendimento 2027 · ${falta} aguardam contato</h4>
+    <button class="btn-rap" onclick="incluir2027()" title="incluir quem precisa de atendimento apenas em 2027">Incluir<span class="sr-only"> na lista Atendimento 2027</span></button></div>
+    ${agq.erro2027?`<p class="aq-esp-vazio">${esc(agq.erro2027)}</p>`:l.length?l.map(linha).join(""):`<p class="aq-esp-vazio">Ninguém na lista. Inclua quem precisa de atendimento apenas em 2027; o escritório entra em contato no início do ano.</p>`}</section>`;
+}
+function incluir2027(){
+  caixa(`<div class="aq-fluxo aq-esp-form"><h3>Incluir em Atendimento 2027</h3>
+    <label class="aq-campo">Nome<input id="a27-nome" class="aq-inp"></label>
+    <label class="aq-campo">Telefone com DDD<input id="a27-tel" class="aq-inp" inputmode="tel" oninput="mascararTel(this)"></label>
+    <label class="aq-campo">Observação (opcional)<input id="a27-obs" class="aq-inp"></label>
+    <div class="aq-bts"><button class="btn-rap" onclick="fecharCaixa()">Cancelar</button><button class="btn-rap forte" id="a27-salvar">Incluir</button></div></div>`);
+  document.getElementById("a27-salvar").onclick = async ()=>{
+    const v = id => document.getElementById(id).value.trim(), nome = v("a27-nome").replace(/\s+/g," "), tel = v("a27-tel").replace(/\D/g,"");
+    if(nome.length<3) return aviso("Informe o nome.");
+    if(tel.length<10) return aviso("Informe o telefone com o DDD, para o contato em 2027.");
+    const achados = D.clientes.filter(x=>dsa(x.nome).trim()===dsa(nome));
+    const corpo = {nome, telefone:tel, cliente_id:achados.length===1?achados[0].id:null, obs:v("a27-obs")||null, criado_por:eu.id};
+    try{ await api(`/rest/v1/agenda_2027`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify(corpo)}); }
+    catch(e){ return aviso("Não incluí na lista: "+msgErro(e)); }
+    fecharCaixa(); aviso(`${nome} entrou na lista Atendimento 2027`, false);
+    await carregar2027(); if(visao==="agendaq") pintarAgenda();
+  };
+}
+async function mudar2027(id, estado){
+  const e = (agq.l2027||[]).find(x=>x.id===id); if(!e) return;
+  if(estado==="retirado" && !await confirmar(`Tirar ${e.nome} da lista Atendimento 2027?`)) return;
+  try{ await api(`/rest/v1/agenda_2027?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({estado, atualizado_em:new Date().toISOString()})}); }
+  catch(err){ return aviso(msgErro(err)); }
+  await carregar2027(); if(visao==="agendaq") pintarAgenda();
 }
 function agendarNaVaga(dia, eventoId){
   const s = vagasDoDia(dia).find(x=>x.eventoId===eventoId); if(!s) return;

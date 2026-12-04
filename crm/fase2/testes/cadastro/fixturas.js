@@ -48,6 +48,7 @@ const FIX = {
     { id: "f0000000-0000-0000-0000-000000000001", titulo: "Procuração",
       categoria: "geral", conteudo: "Eu, {nome}, CPF {cpf}, residente em {endereco}…" },
   ],
+  agenda_2027: [],   // F1061
   config_app: [{ chave: "todo_sync_em", valor: new Date().toISOString(), atualizado: new Date().toISOString() }],
 };
 
