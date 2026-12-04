@@ -1,6 +1,6 @@
 // node --experimental-strip-types testes/funcoes/zap_assistente.test.mjs
 import assert from "node:assert/strict";
-import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, orientacaoIniciativa, nadaARetomar, segredoConfere } from "../../zap_assistente/index.ts";
+import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, INSTRUCAO_INICIATIVA, ESQUEMA_INIC, hojeDe, nadaARetomar, segredoConfere } from "../../zap_assistente/index.ts";
 
 assert.equal(mascarar("meu CPF 123.456.789-09 e NB 1234567890"), "meu CPF [número] e NB [número]");
 assert.equal(mascarar("crédito em 01/12/2026, período 27/09/2026 31/10/2026"), "crédito em 01/12/2026, período 27/09/2026 31/10/2026");
@@ -107,7 +107,14 @@ assert.ok(pi.includes("<indicacao>") && pi.includes("Não acrescente informaçã
 
 // F1063d · iniciativa da rotina das 05:00
 assert.ok(nadaARetomar("nada a retomar") && nadaARetomar(" Nada a retomar. ") && !nadaARetomar("Bom dia! Conseguiu o relatório?"));
-assert.match(orientacaoIniciativa("pedir laudo"), /motivo do retorno: pedir laudo/);
-assert.match(orientacaoIniciativa(""), /recurso, petição/);
+// F1064 · a iniciativa decide "retomar" primeiro, com a data de hoje e sem expressão relativa de tempo
+assert.equal(hojeDe("2027-01-12"), "12/01/2027, terça-feira");
+assert.match(INSTRUCAO_INICIATIVA("2027-01-12", "pedir laudo"), /Hoje é 12\/01\/2027, terça-feira.*motivo: pedir laudo/s);
+assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /recurso, petição/);
+assert.match(INSTRUCAO_INICIATIVA("2026-12-05", ""), /nunca apelido/);
+assert.deepEqual(ESQUEMA_INIC.required.slice(0, 2), ["retomar", "pendente_do_cliente"]);
+assert.equal(Object.keys(ESQUEMA_INIC.properties)[0], "retomar");
+const pIni = promptAprofundar("Ana", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [] }, "x", "", "", "", INSTRUCAO_INICIATIVA("2027-01-12", ""));
+assert.ok(pIni.includes("Decida primeiro") && !pIni.includes("Escreva a melhor próxima mensagem"));
 assert.ok(segredoConfere("abc", "abc") && !segredoConfere("abd", "abc") && !segredoConfere("", "") && !segredoConfere("ab", "abc"));
 console.log("F1063 iniciativa ok");

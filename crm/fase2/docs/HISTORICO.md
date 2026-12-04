@@ -1582,3 +1582,8 @@ F1063b: o Aprofundar, diante de saudação ou fala sem pergunta, cumprimenta e r
 F1063c: o dossiê do Aprofundar inclui honorários em aberto e vencidos (pedido e de acordo do Paulo, 04.12.2026).
 
 F1063d: rotina das 05:00 (pg_cron zap-iniciativa → zap_iniciativa_vez → zap_assistente acao iniciativa, esforço médio): para cada cliente com retorno do To Do no dia e conversa no WhatsApp, a sugestão de iniciativa retoma o pendente da última ou penúltima anotação; retorno de ato interno (recurso, petição) devolve "nada a retomar" e não grava. zap_assistente passa a --no-verify-jwt (confere a sessão por /auth/v1/user ou o x-crm-segredo). A rotina F574 do claude.ai não grava desde 16.11.2026.
+
+## F1064 · iniciativa das 05:00 em lotes e com triagem decidida antes do texto (04.12.2026)
+- 50 testes simulados com casos reais (sem gravar nem enviar) mostraram: 17 erros 429 com as chamadas simultâneas; nenhum "nada a retomar" em 33 respostas, inclusive em retorno de recurso, petição e conferência de portal; apelido do perfil, "Tudo bem?" e "amanhã" com data errada.
+- zap_assistente: na iniciativa, o esquema exige primeiro `retomar` e `pendente_do_cliente`; ato interno, espera de decisão/perícia e lembrete de perícia dão "nada a retomar". A instrução traz a data de hoje com o dia da semana, o primeiro nome da ficha e proíbe expressão relativa de tempo, "Tudo bem?" e "Fico à disposição". `claude()` repete a chamada em 429 e 529 (até 4 vezes).
+- Migração f1064: lotes de 6 a cada 5 minutos, das 05:00 às 06:55; tabela `zap_iniciativa_tentativas` registra uma tentativa por caso e dia.
