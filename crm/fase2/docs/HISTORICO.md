@@ -1572,3 +1572,13 @@ Itens 4 e 5. **Enviar** (`enviarZapCliente`, `btEnviarZap`): lembrete de períci
 Pedido do Paulo: a agenda de 2027 continua fechada; quem precisa de atendimento apenas em 2027 entra na lista e o escritório entra em contato no início do ano. Tabela `agenda_2027` (aguardando, contatado, agendado, retirado; origem crm ou ia), política so_colaborador_ativo, RPC `agenda_2027_incluir_ia` para a assistente. Quadro na Agenda abaixo da lista de espera (`quadro2027`, `incluir2027`, `mudar2027`), botões Incluir, WhatsApp, Contatado, Agendado e retirar.
 
 F1061b (04.12.2026, ok do Paulo): `consultar_vagas` devolve `aviso_2027` até 31/12/2026 (vagas até 23/12 a todos; quem quer apenas 2027 ouve a justificação do sistema novo e do treinamento); `entrar_na_espera` com observação "2027" ou `ate` em 2027 grava em `agenda_2027` pela `agenda_2027_incluir_ia`, sem mudar o agente do Console.
+
+## F1063 · sugestão aprofundada ao abrir a conversa do WhatsApp (04.12.2026)
+
+Decisão do Paulo: ao abrir conversa cuja última mensagem é do cliente, o CRM pede a sugestão aprofundada (zap_assistente `aprofundar`), uma vez por mensagem, sem aviso; não substitui sugestão pedida pela equipe (Outra, Indicar). O botão Aprofundar refaz a sugestão com a orientação do colaborador.
+
+F1063b: o Aprofundar, diante de saudação ou fala sem pergunta, cumprimenta e retoma o pendente da última ou penúltima anotação do escritório; na pergunta direta, acrescenta o pendente ao final (pedido do Paulo, 04.12.2026).
+
+F1063c: o dossiê do Aprofundar inclui honorários em aberto e vencidos (pedido e de acordo do Paulo, 04.12.2026).
+
+F1063d: rotina das 05:00 (pg_cron zap-iniciativa → zap_iniciativa_vez → zap_assistente acao iniciativa, esforço médio): para cada cliente com retorno do To Do no dia e conversa no WhatsApp, a sugestão de iniciativa retoma o pendente da última ou penúltima anotação; retorno de ato interno (recurso, petição) devolve "nada a retomar" e não grava. zap_assistente passa a --no-verify-jwt (confere a sessão por /auth/v1/user ou o x-crm-segredo). A rotina F574 do claude.ai não grava desde 16.11.2026.
