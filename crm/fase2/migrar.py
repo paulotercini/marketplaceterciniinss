@@ -355,6 +355,7 @@ def mapear(dados, cpf_por_nome=None):
                 "concluida": t["concluida"],
                 "concluida_em": t["concluida_em"] and t["concluida_em"] + "T12:00:00" + TZ,
                 "particular_de": ("__INICIAL__", DONO_PARTICULAR),
+                "anotacoes_todo": _notas_todo(t),
             }
             continue
 
@@ -373,6 +374,7 @@ def mapear(dados, cpf_por_nome=None):
                 "concluida": t["concluida"],
                 "concluida_em": t["concluida_em"] and t["concluida_em"] + "T12:00:00" + TZ,
                 "particular_de": ("__INICIAL__", DONO_MARCOS),
+                "anotacoes_todo": _notas_todo(t),
             }
             continue
         tipo, chave = ("cpf", achado) if achado else _cliente_key(t)
@@ -596,7 +598,8 @@ def mapear(dados, cpf_por_nome=None):
         "casos": list(casos.values()),
         "andamentos": list(andamentos.values()),
         "eventos": list(eventos.values()),
-        "tarefas": list(tarefas.values()),
+        # F1041 · chave uniforme (o insert usa as chaves da 1ª linha); só a tarefa pessoal traz notas do To Do
+        "tarefas": [{**x, "anotacoes_todo": x.get("anotacoes_todo", [])} for x in tarefas.values()],
         "credenciais": list(credenciais.values()),
         "vinculos": list(vinculos.values()),
         "pagamentos": list(pagamentos.values()),
@@ -654,6 +657,11 @@ def remapear_casos(mapa, task_para_id_existente):
         for pg in mapa.get("pagamentos", []):
             pg["caso_id"] = troca.get(pg["caso_id"], pg["caso_id"])
     return len(troca)
+
+
+def _notas_todo(t):
+    """F1041 · o corpo da tarefa pessoal do To Do (as anotações), para o painel lateral do CRM."""
+    return [{"data": a["data"], "inicial": a["inicial"], "texto": a["texto"]} for a in t.get("andamentos") or []]
 
 
 APOS_LISTAS = ("🙏 Aposentadorias Futuras", "Aposentadorias Futuras")
@@ -1409,7 +1417,7 @@ def gerar_sql(mapa):
         _sql_insert("tarefas", mapa["tarefas"],
                     # F868 · a tarefa pessoal do To Do (sem caso) segue a data do To Do, inclusive a data apagada
                     update_cols=("prazo = case when excluded.caso_id is null then excluded.prazo "
-                                 "else coalesce(excluded.prazo, tarefas.prazo) end", "concluida", "concluida_em")),
+                                 "else coalesce(excluded.prazo, tarefas.prazo) end", "concluida", "concluida_em", "anotacoes_todo")),
         # só o item marcado mexe no status: aberto -> recebido, nunca o contrário
         _sql_insert("pagamentos", mapa.get("pagamentos", []), chave="todo_item_id",
                     update_cols=("descricao", "valor",
