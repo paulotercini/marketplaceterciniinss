@@ -45,6 +45,7 @@ export const INSTRUCAO_INICIATIVA = (dia: string, motivo: string) =>
   `Em "pendente_do_cliente", escreva o pendente em poucas palavras, ou vazio.\n\n` +
   `Com retomar true, "texto" começa por "Bom dia, " e o primeiro nome do cliente da ficha (nunca apelido, diminutivo ou nome do perfil do WhatsApp), ` +
   `retoma o pendente com a data em que foi pedido (o cumprimento vale mesmo com a conversa já começada: é contato novo) e pergunta se ele já o tem; honorário vencido entra com o valor e o vencimento, em tom cordial. ` +
+  `Trate o cliente por "o senhor" ou "a senhora", conforme o sexo indicado ou, na falta, o nome, nunca por "você"; sem ponto de exclamação. Trate apenas do pendente do caso deste retorno e do honorário vencido: não traga assunto de outro caso nem prometa verificar ou retornar sobre outro tema. ` +
   `Até 4 frases, sem "Tudo bem?", sem "Fico à disposição", sem lista e sem expressão relativa de tempo (amanhã, ontem, semana que vem): use a data. ` +
   `Com retomar false, "texto" é exatamente "nada a retomar".`;
 export const nadaARetomar = (t: string) => /^\W*nada a retomar\W*$/i.test(String(t || "").trim());

@@ -1590,3 +1590,6 @@ F1063d: rotina das 05:00 (pg_cron zap-iniciativa → zap_iniciativa_vez → zap_
 
 ### F1065 (04.12.2026) · iniciativa lê todas as anotações antes de dizer "nada a retomar"
 Avaliação independente da 2ª rodada dos 50 testes: o modelo devolveu "nada" em casos com pendente do cliente escondido atrás de anotações que apenas remarcam o retorno ("aguardar até", "não retornou", "verificar se já tem notícias") ou no fim do registro do atendimento (lista de documentos). A instrução manda ler todas as anotações até o fim, ignorar as de data posterior ao dia e as de cadastro, buscar o pendente na anotação anterior e, na dúvida, sugerir: a equipe confere antes do envio.
+
+### F1065b (04.12.2026) · iniciativa em tratamento formal e restrita ao caso do retorno
+A 3ª rodada mostrou "você", ponto de exclamação e promessas sobre outros assuntos ("vou verificar e retorno"). A instrução passa a exigir "o senhor"/"a senhora", sem exclamação, e apenas o pendente do caso do retorno e o honorário vencido.
