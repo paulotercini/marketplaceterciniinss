@@ -76,3 +76,12 @@ test('TOTP confere com o vetor da RFC 6238 (SHA-1, T=59 s)', async () => {
   assert.strictEqual(await totp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 59000), '287082');
   assert.strictEqual(await totp('gezd gnbv gy3t qojq gezd gnbv gy3t qojq', 1111111109000), '081804');
 });
+
+test('backup do Authenticator: GERID vai ao PAT, PDPJ ao PJe e Eproc/TJSP ao eproc', async () => {
+  const { sementesDoBackup } = await import(MOD);
+  const txt = 'otpauth://totp/GERID:00000000000?secret=AAAA&issuer=GERID\notpauth://totp/Eproc%2FTNU:Fulano?secret=BBBB\n' +
+    'otpauth://totp/Eproc%2FTJSP:Fulano?secret=CCCC\notpauth://totp/PDPJ:00000000000?secret=DDDD';
+  assert.deepStrictEqual(sementesDoBackup(txt), { pat: 'AAAA', pje: 'DDDD', eproc: 'CCCC' });
+  const json = JSON.stringify({ a: { issuer: 'PDPJ', account: 'x', secret: 'EEEE' } });
+  assert.deepStrictEqual(sementesDoBackup(json), { pat: '', pje: 'EEEE', eproc: '' });
+});

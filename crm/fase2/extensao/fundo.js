@@ -1,6 +1,6 @@
 import * as API from './crm-api.js';
 import { sessaoCaida } from './sessao.js';
-import { telaDeLogin, preencherLogin, abrirEmailEsaj, codigoNoEmailAberto, totp } from './login.js';
+import { telaDeLogin, preencherLogin, abrirEmailEsaj, codigoNoEmailAberto, totp, consentirPat } from './login.js';
 
 // O botão do popup fala com a aba certa. Nada acontece sem clique.
 const ALVO = {
@@ -633,6 +633,18 @@ async function codigoNovoDoEmail(antes) {
 // salva de novo em ⚙, para a conta não ser bloqueada por tentativas
 // `sozinha` (rodada automática): só entra onde o código sai sem o Paulo (semente do autenticador ou e-mail)
 async function entrarNoPortal(fonte, rotulo, tabId, cred, sozinha = false) {
+  const motivo = await entrarNoPortal1(fonte, rotulo, tabId, cred, sozinha);
+  if (!motivo && fonte === 'pat') await autorizarPat(tabId);
+  return motivo;
+}
+// o "LOGIN - PAT" (Abrangência, Papel, Autorizo) aparece depois do GERID e não tem senha nem código
+async function autorizarPat(tabId) {
+  for (let i = 0; i < 6; i++) {
+    if ((await naPagina(tabId, consentirPat)).includes('clicou')) { await pausa(4000); return; }
+    await pausa(1500);
+  }
+}
+async function entrarNoPortal1(fonte, rotulo, tabId, cred, sozinha = false) {
   let st = await ateQue(tabId, (a, t) => t.senha || t.codigo || dentro(a, t)), emailAntes = null;
   if (!st) return 'a tela de login não respondeu: entre à mão';
   if (dentro(st.aba, st.tela)) return null;
