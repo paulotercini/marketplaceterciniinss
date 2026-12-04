@@ -908,6 +908,13 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.equal(cortesia("Obrigada!"), "fim");
   assert.equal(cortesia("👍"), "fim");
   assert.equal(cortesia("Bom dia"), null);
+  // F1043 · cortesia depois do agendamento
+  assert.equal(cortesia("Maravilha combinado"), "fim");
+  assert.equal(cortesia("Para nos todos !"), "fim");
+  assert.equal(cortesia("Obrigada você também"), "fim");
+  assert.equal(cortesia("kkkk"), "fim");
+  assert.equal(cortesia("Pode manter"), null);
+  assert.equal(cortesia("Vc tem horário dia 10?"), null);
   assert.equal(cortesia("ok, mas quero remarcar"), null);
   assert.equal(cortesia("obrigada, e o processo?"), null);
   assert.ok(transcricao([m("entrada", "audio", "quero saber da perícia")]).includes("[áudio transcrito] quero saber da perícia"));
