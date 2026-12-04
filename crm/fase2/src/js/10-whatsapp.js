@@ -1328,7 +1328,7 @@ function ckAnotZap(m){
 function cardAnotZap(c, ks){
   if(!ks.length || !podeGravarCaso()) return "";
   const a = zapAnot && zapAnot.conv===c.id ? zapAnot : null;
-  if(!a) return `<section class="zp-card zp-anot"><button class="zt-btn zp-anot-bt" onclick="iniciarAnotZap()" title="Resumir as mensagens escolhidas numa anotação do caso">Anotar</button></section>`;
+  if(!a) return `<section class="zp-card zp-anot"><button class="zt-btn zt-assumir zp-anot-bt" onclick="iniciarAnotZap()" title="Resumir as mensagens escolhidas numa anotação do caso">Anotar</button></section>`;
   if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <p class="zp-sub">${a.fase==="ia"?"Resumindo…":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
@@ -1344,7 +1344,7 @@ function cardAnotZap(c, ks){
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
-      <button class="btn-mini forte zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
+      <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
 }
 function repintarAnotZap(){ pintarConversaGuardando(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
 async function iniciarAnotZap(){

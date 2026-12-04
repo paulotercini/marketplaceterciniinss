@@ -2106,7 +2106,6 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .zp-card h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--cinza-claro,var(--cinza))}
   /* F1017 · Anotar pelo WhatsApp */
   .zp-anot select,.zp-anot textarea,.zp-anot input[type=date]{width:100%;font:inherit;margin:2px 0 8px;padding:6px;border:1px solid var(--borda);border-radius:8px;background:var(--branco);color:var(--texto)}
-  .zp-anot .zp-anot-bt{background:var(--p-verde);color:var(--p-branco);border-color:var(--p-verde)}
   .zap-anot-ck{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--cinza)}
   .zp-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
   .zp-sub{font-size:12px;color:var(--cinza);margin:2px 0 8px}
@@ -21993,7 +21992,7 @@ function ckAnotZap(m){
 function cardAnotZap(c, ks){
   if(!ks.length || !podeGravarCaso()) return "";
   const a = zapAnot && zapAnot.conv===c.id ? zapAnot : null;
-  if(!a) return `<section class="zp-card zp-anot"><button class="zt-btn zp-anot-bt" onclick="iniciarAnotZap()" title="Resumir as mensagens escolhidas numa anotação do caso">Anotar</button></section>`;
+  if(!a) return `<section class="zp-card zp-anot"><button class="zt-btn zt-assumir zp-anot-bt" onclick="iniciarAnotZap()" title="Resumir as mensagens escolhidas numa anotação do caso">Anotar</button></section>`;
   if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <p class="zp-sub">${a.fase==="ia"?"Resumindo…":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
@@ -22009,7 +22008,7 @@ function cardAnotZap(c, ks){
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
-      <button class="btn-mini forte zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
+      <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></section>`;
 }
 function repintarAnotZap(){ pintarConversaGuardando(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
 async function iniciarAnotZap(){

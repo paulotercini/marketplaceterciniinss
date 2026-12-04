@@ -1540,3 +1540,4 @@ Pedido do Paulo: "Atendendo: nome" sai do topo da conversa e vai, em destaque, p
 ## F1022 · Excluir cadastro e caso (03/12/2026)
 Botão Excluir no caso (acoesDoCaso) e na ficha do cliente, apenas administrador e gestor. Exclusão lógica: casos.excluido e clientes.campos.excluido = {em, quem}; separarExcluidos() no montarD tira das listas e da pesquisa (caso de cliente excluído sai junto). Desfazer por 30 s e lista Excluídos na ficha, com Restaurar. To Do, WhatsApp e agenda não mudam. Módulo js/47-excluir.js; migração f1022_excluir_caso.sql.
 - F1031 (03.12.2026): cumprimento sozinho deixa de ser lido como agradecimento; confirmação vencida não é contexto; agradecimento silencioso exige mensagem do escritório nas últimas 12 h (migração f999z_f1031).
+Correção (04/12): o botão Anotar estava invisível (variável de cor inexistente); passou a usar o estilo verde do Assumir.
