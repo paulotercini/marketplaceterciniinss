@@ -46,7 +46,6 @@ begin
     exception when others then null;
     end;
   end loop;
-  delete from zap_iniciativa_tentativas where em < now() - interval '60 days';
   return v_n;
 end $$;
 revoke execute on function public.zap_iniciativa_vez(date, int) from public, anon, authenticated;
