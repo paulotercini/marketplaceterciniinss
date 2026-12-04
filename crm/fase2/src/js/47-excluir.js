@@ -59,3 +59,44 @@ function verExcluidos(){
     <h4 style="margin:8px 0 4px">Cadastros</h4>${cl?`<ul>${cl}</ul>`:`<p class="meio-sub">Nenhum.</p>`}
     <h4 style="margin:8px 0 4px">Casos</h4>${ks?`<ul>${ks}</ul>`:`<p class="meio-sub">Nenhum.</p>`}`);
 }
+// F1032 · Excluir nas demais telas (pedido do Paulo, 03.12.2026): apaga a linha e guarda a cópia para o Desfazer.
+// lista: o array local que a tela pinta; repintar: a função que redesenha a tela.
+async function excluirLinha(tabela, id, nome, lista, repintar){
+  if(!await confirmar(`Excluir ${nome}?`)) return;
+  let row;
+  try{ [row] = await api(`/rest/v1/${tabela}?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=representation"}}) || []; }
+  catch(e){ return aviso("Não foi possível excluir. Tente de novo."); }
+  const i = (lista||[]).findIndex(x=>x.id===id); if(i>=0) lista.splice(i,1);
+  repintar && repintar();
+  if(row) avisoDesfazer("Excluído.", async()=>{
+    await api(`/rest/v1/${tabela}`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});
+    if(lista) lista.push(row); repintar && repintar(); });
+}
+// Alterar um texto em caixa própria; salvar(valores) grava e repinta.
+function caixaAlterar(titulo, campos, salvar){
+  window._altSalvar = async()=>{
+    const v = {}; campos.forEach((c,i)=>v[c.k]=document.getElementById("alt-"+i).value.trim());
+    if(campos.some((c,i)=>!c.opc && !v[c.k])) return aviso("Preencha todos os campos.");
+    try{ await salvar(v); }catch(e){ return aviso("Não foi possível alterar. Tente de novo."); }
+    fecharCaixa(); aviso("Alterado.");
+  };
+  caixa(`<h3 style="margin:0 0 6px">${esc(titulo)}</h3>${campos.map((c,i)=>`<label class="meio-sub">${esc(c.rot)}</label>
+    ${c.area?`<textarea id="alt-${i}" style="width:100%;min-height:120px">${esc(c.v||"")}</textarea>`:`<input id="alt-${i}" value="${esc(c.v||"")}" style="width:100%">`}`).join("")}
+    <div class="form-linha"><button class="btn-rap forte" onclick="_altSalvar()" title="Salvar a alteração">Salvar</button></div>`);
+}
+const _patch = (tabela, id, corpo) => api(`/rest/v1/${tabela}?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
+function alterarModeloMsg(id){
+  const m = D.modelos.find(x=>x.id===id); if(!m) return;
+  caixaAlterar("Alterar modelo de mensagem", [{k:"titulo",rot:"Título",v:m.titulo},{k:"texto",rot:"Texto",v:m.texto,area:true}],
+    async v=>{ await _patch("modelos_mensagem", id, v); Object.assign(m, v); repintarFicha(); });
+}
+function alterarLead(id){
+  const l = D.leads.find(x=>x.id===id); if(!l) return;
+  caixaAlterar("Alterar prospecto", [{k:"nome",rot:"Nome",v:l.nome},{k:"telefone",rot:"Telefone",v:l.telefone,opc:1},{k:"beneficio_interesse",rot:"Benefício",v:l.beneficio_interesse,opc:1}],
+    async v=>{ for(const k of ["telefone","beneficio_interesse"]) v[k] = v[k]||null; await _patch("leads", id, v); Object.assign(l, v); renderVendas(); });
+}
+// a tarefa do caso (andamento_tarefas) sai; a anotação e a tarefa do To Do não mudam
+function tqExcluir(casoId, id){
+  const k = D.casoPorId.get(casoId), t = D.tarefasPorCaso.get(casoId);
+  excluirLinha("andamento_tarefas", id, "esta tarefa", t, ()=>k && tqCarregar(k));
+}

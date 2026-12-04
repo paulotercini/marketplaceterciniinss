@@ -440,6 +440,7 @@ async function renderConfig(){
            <input data-stnome="${st.id}" value="${esc(st.nome)}" style="min-width:160px">
            <label class="cfg-ck">ordem <input type="number" data-stordem="${st.id}" value="${st.ordem||0}" style="width:60px"></label>
            <label class="cfg-ck"><input type="checkbox" data-stativo="${st.id}" ${st.ativo?"checked":""}> ativo</label>
+           <button type="button" class="btn-mini" onclick="excluirLinha('zap_setores','${st.id}','o setor ${esc(st.nome||"")}',cfgSetores,renderConfig)" title="Excluir este setor (se houver conversas nele, use Ativo desligado)">Excluir</button>
          </div>`).join("")}
          <div class="cfg-linha"><input id="cf-setor-novo" placeholder="novo setor (ex.: Perícias)" style="min-width:220px">
            <button class="btn-mini" id="cf-setor-criar" title="＋ criar setor"><span aria-hidden="true">＋ Setor</span><span class="sr-only">＋ criar setor</span></button></div>

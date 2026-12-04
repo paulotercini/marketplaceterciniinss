@@ -826,6 +826,8 @@ function renderVendas(){
           ${l.telefone?`<div class="acao"><a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/55${l.telefone.replace(/\D/g,"")}">💬 chamar</a></div>`:""}
           ${e==="fechado"&&!l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="leadParaCliente('${l.id}')" title="→ virar cliente"><span aria-hidden="true">→ Cadastrar</span><span class="sr-only">→ virar cliente</span></button></div>`:""}
           ${e==="fechado"&&l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="abrirFicha('${l.cliente_id}')" title="ficha do cliente"><span aria-hidden="true">Ficha</span><span class="sr-only">ficha do cliente</span></button></div>`:""}
+          <div class="acao"><button class="btn-mini" onclick="alterarLead('${l.id}')" title="Alterar nome, telefone e benefício">Alterar</button>
+            <button class="btn-mini" onclick="excluirLinha('leads','${l.id}','o prospecto ${esc(l.nome||"")}',D.leads,renderVendas)" title="Excluir este prospecto">Excluir</button></div>
         </div>`).join("")}</div>`;
     }).join("")+`</div>`;
   document.getElementById("nl-nome").onkeydown=e=>{ if(e.key==="Enter") novoLead(); };

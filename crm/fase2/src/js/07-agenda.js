@@ -1149,7 +1149,8 @@ function renderModelosDoc(){
     D.docModelos.map(m=>`<div class="modelo">
       <div class="cab"><strong>${esc(m.titulo)}</strong>
         <span class="chip neutro">${esc(m.categoria)}</span>
-        <button class="btn-mini" onclick="editarModeloDoc('${m.id}')">✏ editar</button></div>
+        <button class="btn-mini" onclick="editarModeloDoc('${m.id}')">✏ editar</button>
+        <button class="btn-mini" onclick="excluirLinha('modelos_documento','${m.id}','o modelo de documento',D.docModelos,()=>{montarSidebar();renderModelosDoc();})" title="Excluir este modelo de documento">Excluir</button></div>
       <div class="previa">${esc(m.conteudo.slice(0,220))}${m.conteudo.length>220?"…":""}</div>
       <div id="ed-doc-${m.id}"></div>
     </div>`).join("")

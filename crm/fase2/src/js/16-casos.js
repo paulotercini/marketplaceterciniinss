@@ -931,6 +931,8 @@ function painelMensagensFicha(c, ks, evs){
       return `<div class="modelo"><div class="cab"><strong>${esc(m.titulo)}</strong>
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(pronto))},'Mensagem copiada')"><span class="ic-bt">${CAD_IC.copiar}</span>copiar</button>
         ${c.telefone?`<button class="btn-mini" onclick="window.open('https://wa.me/55${c.telefone.replace(/\D/g,"")}?text='+encodeURIComponent(${esc(JSON.stringify(pronto))}),'_blank')">${iconeFonte("zap")}</button>`:""}</div>
+        <button class="btn-mini" onclick="alterarModeloMsg('${m.id}')" title="Alterar o título e o texto deste modelo">Alterar</button>
+        <button class="btn-mini" onclick="excluirLinha('modelos_mensagem','${m.id}','o modelo de mensagem',D.modelos,repintarFicha)" title="Excluir este modelo de mensagem">Excluir</button>
         <div class="previa">${esc(pronto)}</div></div>`;
     }).join("")}
     <p class="meio-sub" style="margin-top:14px">Documentos para imprimir (preenchidos com os dados do cliente):</p>
