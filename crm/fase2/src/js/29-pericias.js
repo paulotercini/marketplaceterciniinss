@@ -1049,7 +1049,7 @@ function linhaPericia(e){
     ag ? it(`Cancelar ${o} ${esc((e.tipo||"perícia").toLowerCase())}`, `cancelarEvento('${e.id}')`, "", " perigo") : ""]);
   const tit = `${e.tipo||"Perícia"} · ${[h==="00:00" ? "hora não informada" : h, e.local].filter(Boolean).join(", ")}`;   // a hora antes do local, que pode ser longo
   return `<li class="pzc-lin per-lin tl-pericia pzc-c-${chip[1]==="retorno" ? "ret" : chip[1]==="compromisso" ? "comp" : "lemb"}${conf ? " per-venc" : ""}${vivo ? "" : " per-cancelada"}" data-ev="${e.id}">
-    <span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>
     <span class="pzc-o"><b class="pzc-t" title="${esc(tit)}">${esc(tit)}</b><span class="pzc-sub" title="${esc(sub)}">${esc(sub)}</span></span>
     <span class="pzc-nat"><span class="pz-pill pz-pill-${chip[1]} per-chip"><i aria-hidden="true"></i>${chip[0]}</span></span>
     <span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
@@ -1065,7 +1065,7 @@ function linhaDoProcesso({a, k, ev}){
   const sub = `No processo, sem agendamento · movimento de ${fmtBarra((movimentoJudicial(a.texto)||{}).data||dataSP(a.criado_em)).slice(0,5)} · ${tituloCaso(k)}`;
   const menu = menuMais([portal ? `<a class="tl-mais-it tl-link" role="menuitem" href="${urlOk(portal.href)}" target="_blank" rel="noopener">Abrir no ${esc(portal.rot||"processo")} ${IC_SVG.ir}</a>` : ""]);
   return `<li class="pzc-lin per-lin tl-pericia pzc-c-ret" data-proc="${a.id}">
-    <span class="pzc-dia" title="${esc(fmtBarra(ev.data))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-dia" title="${esc(fmtBarra(ev.data))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>
     <span class="pzc-o"><b class="pzc-t" title="${esc(tit)}">${esc(tit)}</b><span class="pzc-sub" title="${esc(sub)}">${esc(sub)}</span></span>
     <span class="pzc-nat"><span class="pz-pill pz-pill-retorno per-chip"><i aria-hidden="true"></i>A agendar</span></span>
     <span class="pzc-quem">${avPz(quemDoCaso(k))}</span>

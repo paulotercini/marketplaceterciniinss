@@ -4774,5 +4774,11 @@ html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{
 .ia-barra input{flex:1;min-width:0;font:inherit;font-size:14px;border:0;background:transparent;padding:8px 0;outline:none}
 .app.celular .ia-barra{margin:0 0 8px;padding-left:10px}
 .app.celular .ia-barra .tl-bt{min-height:44px}
+/* F1093 · a aba Identificação perdia o fundo novo: #detalhe.id-bege pintava o painel de bege; os cartões da ficha recebem a mesma sombra curta.
+   O Escrever passa a morar dentro do cartão Andamentos do Escritório, logo abaixo do título */
+html[data-tema="v10"]:not([data-theme="dark"]) #detalhe.id-bege .painel[data-p="0"]{background:transparent}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.idf-card,.idf-comp,.idf-grade>.idf-nome){box-shadow:var(--fd-sombra)}
+html[data-tema="v10"] .db-escrever{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--borda)}
+html[data-tema="v10"] .db-escrever .escrever{margin:0}
 </style>
 </head>

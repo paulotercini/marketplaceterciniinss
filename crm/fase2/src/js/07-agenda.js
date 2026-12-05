@@ -225,7 +225,7 @@ function secaoMensagens(){
   let ms = []; try{ ms = mensagensProntas(eu.id); }catch(e){} if(!ms.length) return "";
   const lim = limAg["Mensagens prontas"]||6;
   return `<section class="pl-grupo md-msg" data-tom="msg"><h3 class="secao dica-tit" title="Textos prontos do escritório para conferir. Nada sai sem o seu clique, uma conversa por vez.">Mensagens prontas <span class="pl-n">${ms.length}</span></h3>
-    <ul class="pzc-lista">${ms.slice(0, lim).map(m=>`<li class="pzc-lin pzc-c-fatal"><span class="pzc-dia"><b>${m.data.slice(8,10)}</b><small>${MES_CURTO[+m.data.slice(5,7)-1]}</small></span>
+    <ul class="pzc-lista">${ms.slice(0, lim).map(m=>`<li class="pzc-lin pzc-c-fatal"><span class="pzc-dia"><b>${m.data.slice(8,10)}</b><small>${mesCurtoAno(m.data)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(m.cli.nome)}</b><span class="pzc-sub">${esc(m.txt)}</span></span>
       <span class="pzc-nat"><span class="hon-sit hon-cinza">WhatsApp</span></span>
       <button type="button" class="btn-mini" onclick="${m.acao}" title="abrir o texto pronto para conferir e enviar a ${esc(m.cli.nome)}">Enviar</button></li>`).join("")}</ul>`
