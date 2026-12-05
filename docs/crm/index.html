@@ -7463,8 +7463,8 @@ html[data-tema="v10"] .ltc-v .ltc-r{border:0;background:var(--p-cinza-2)}
 .app.detalhe-aberto:not(.celular) .meio-topo .topo-mais{margin-left:0}
 /* abaixo de 1181px e com o WhatsApp ao lado a lista já some: a faixa não entra */
 @media (min-width:1181px){
-body:not(.zap-aberto) .app.detalhe-aberto.lista-faixa:not(:has(#conteudo-meio .cfg-cx)):not(.celular){grid-template-columns:300px 216px minmax(560px,1fr)}
-body:not(.zap-aberto) .app.detalhe-aberto.lista-faixa:not(:has(#conteudo-meio .cfg-cx)).mini-lateral:not(.celular){grid-template-columns:64px 216px minmax(560px,1fr)}
+body:not(.zap-aberto) .app.detalhe-aberto.lista-faixa:not(:has(#conteudo-meio .cfg-cx)):not(.celular){grid-template-columns:300px 300px minmax(560px,1fr)}
+body:not(.zap-aberto) .app.detalhe-aberto.lista-faixa:not(:has(#conteudo-meio .cfg-cx)).mini-lateral:not(.celular){grid-template-columns:64px 300px minmax(560px,1fr)}
 }
 .app.detalhe-aberto.lista-faixa:not(:has(#conteudo-meio .cfg-cx)):not(.celular) .meio{min-width:0;padding-left:12px;padding-right:12px}
 html[data-tema="v10"] .app.detalhe-aberto.lista-faixa:not(:has(#conteudo-meio .cfg-cx)):not(.celular) #conteudo-meio .ag-linha .ag-txt{flex:1 1 0;max-width:none;min-width:0}
@@ -7840,6 +7840,13 @@ html[data-tema="v10"] .db-escrever .escrever{margin:0}
 .ia-resp{margin:-4px 0 10px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--p-azul-20) 30%,var(--p-branco));border-radius:12px;background:var(--p-branco)}
 .ia-resp-q{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .ia-resp-t{white-space:pre-wrap;max-height:40vh;overflow:auto;line-height:1.5}
+/* F1096 · com a ficha aberta a faixa tem 300px (Paulo, 05.12.2026, opção A): nome em uma linha, lista · espécie, inicial e estrela */
+@container (max-width:440px){
+  .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) 22px auto}
+  .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin>.pzc-quem{display:inline-flex}
+  .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 </head>
 <body>
@@ -7852,7 +7859,7 @@ html[data-tema="v10"] .db-escrever .escrever{margin:0}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.33</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.34</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
