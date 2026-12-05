@@ -1191,10 +1191,12 @@ function dbAndamento(k, ands, fase, par, grp){
   const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${cAnt}`);
   const desf = grp && grp.auto ? `<button type="button" class="db-ant" onclick="dbSubDesfazer('${k.id}','${escJs(grp.chave)}')" title="Juntar este cartão ao do processo principal">Desfazer</button>` : "";
   const quando = dbUltimo(it.iso);
-  return `<section class="db db-and ${it.cls}" aria-label="Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}">
-    <div class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</div>${lcHtml(k, it.aba)}
+  // F1080 · o cartão sem movimento há mais de 30 dias fica em uma linha e abre ao toque (a escolha vale até fechar o CRM)
+  const chD = `and|${k.id}|${cAnt}`, parado = !!it.iso && String(it.iso).slice(0,10) < somaDias(hoje(), -30), cabTag = parado ? "summary" : "div";
+  return `<section class="db db-and ${it.cls}" aria-label="Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}">${parado ? `<details class="pcf-dt"${_pcfAb.get(chD) ? " open" : ""} ontoggle="_pcfAb.set('${escJs(chD)}',this.open)">` : ""}
+    <${cabTag} class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</${cabTag}>${lcHtml(k, it.aba)}
     ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${escJs(cAnt)}')` : `irSubAba('${it.aba}')`))}
-    ${abre ? `<div class="db-pn" role="region" aria-label="${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores no ${esc(it.onde)}"><h4>${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores</h4>${it.ant()}</div>` : ""}</section>`;
+    ${abre ? `<div class="db-pn" role="region" aria-label="${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores no ${esc(it.onde)}"><h4>${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores</h4>${it.ant()}</div>` : ""}${parado ? "</details>" : ""}</section>`;
 }
 // F645 · O PAINEL LATERAL DO CLIENTE (protótipo "Painel do Cliente Tercini", pedido do Paulo de 18.11.2026). O clique no
 // NOME do cliente nas listas abre à direita, sem sair da lista: nome (copia), espécie e lista, Abrir ficha; CPF, senha do

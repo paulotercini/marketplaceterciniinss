@@ -1127,6 +1127,12 @@ function cartoesPreCaso(k){
 }
 // F1077 · Documentos a buscar: as pendências do Primeiro atendimento num cartão próprio, uma por linha; sem nenhuma, "Em ordem"
 // F1078 · e os documentos pedidos ao cliente (campos.docs_pedidos) ainda não entregues, com a baixa na linha e a cobrança pronta
+// F1080 · os cartões do pré-caso em uma linha que abre ao toque; o que tem pendência nasce aberto e a escolha vale até fechar o CRM
+const _pcfAb = new Map();
+function pcfDobra(cls, rot, sub, corpo, aberto){
+  const ab = _pcfAb.has(cls) ? _pcfAb.get(cls) : aberto;
+  return `<section class="db pcf ${cls}" aria-label="${rot}"><details class="pcf-dt"${ab ? " open" : ""} ontoggle="_pcfAb.set('${cls}',this.open)"><summary class="db-cab"><h3>${rot}</h3><span class="db-sub">${sub}</span></summary>${corpo}</details></section>`;
+}
 function docsPendentesPc(c){
   return ((c.campos||{}).docs_pedidos||[]).flatMap((pd, pi)=>(pd.itens||[]).map((it, ii)=>({pi, ii, nome:it.nome, entregue:it.entregue}))).filter(x=>!x.entregue);
 }
@@ -1135,12 +1141,11 @@ function cartaoBuscarPc(c){
   try{ ps = problemasDoPA(c, D.casosDoCliente.get(c.id)||[]); }catch(e){}
   const dp = docsPendentesPc(c), n = ps.length + dp.length;
   const li = x => `<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`;
-  return `<section class="db pcf pcf-busca" aria-label="Documentos a buscar"><div class="db-cab"><h3>Documentos a buscar</h3><span class="db-sub">${n ? `${n} a corrigir` : "Em ordem"}</span></div>
+  return pcfDobra("pcf-busca", "Documentos a buscar", n ? `${n} a corrigir` : "Em ordem", `
     ${dp.length ? `<ul class="pcf-docs-ped">${dp.map(x=>`<li><label><input type="checkbox" onchange="docEntregue('${c.id}',${x.pi},${x.ii})"> ${esc(x.nome)}</label></li>`).join("")}</ul>
       <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="cobrarDocsPc('${c.id}')" title="Mensagem pronta ao cliente, para conferir e enviar">Cobrar</button></div>` : ""}
     ${ps.length ? `<ul class="pcf-pend">${ps.slice(0, 6).map(li).join("")}</ul>${ps.length > 6 ? `<details class="pcf-mais"><summary>Mais ${ps.length - 6}</summary><ul class="pcf-pend">${ps.slice(6).map(li).join("")}</ul></details>` : ""}` : ""}
-    ${n ? "" : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}
-  </section>`;
+    ${n ? "" : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}`, n > 0);
 }
 // a cobrança dos documentos: o texto nasce pronto e sai apenas pelo botão do colaborador (quem ainda não contratou não recebe mensagem automática)
 function mensagemDocsPc(c){
@@ -1174,10 +1179,9 @@ function cartaoAnalisePc(c, k){
     m ? ["Melhor cenário", [m.regra||"sem regra", m.data ? `${m.data<=hoje() ? "direito desde" : "direito em"} ${fmt(m.data)}` : "", m.valor ? moedaBR(m.valor) : ""].filter(Boolean).join(" · ")] : null,
   ].filter(Boolean);
   const ctx = a && a.contexto ? String(a.contexto) : "";
-  return `<section class="db pcf pcf-an" aria-label="Análise de Direito"><div class="db-cab"><h3>Análise de Direito</h3></div>
+  return pcfDobra("pcf-an", "Análise de Direito", a ? esc(linhas[0][1]) : "não registrada", `
     <dl class="pcf-dl">${linhas.map(([r, v])=>`<dt>${r}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-    ${ctx ? `<p class="pcf-ctx">${esc(ctx.length > 320 ? ctx.slice(0, 320) + "…" : ctx)}</p>` : ""}
-  </section>`;
+    ${ctx ? `<p class="pcf-ctx">${esc(ctx.length > 320 ? ctx.slice(0, 320) + "…" : ctx)}</p>` : ""}`, false);
 }
 // os documentos para o cliente assinar: o nome abre no editor; Imprimir sai com a conferência das lacunas (F11)
 function cartaoDocsRepPc(c){
@@ -1185,10 +1189,9 @@ function cartaoDocsRepPc(c){
   const lin = ch => { const d = DOCS_ESCRITORIO[ch], f = feito(ch); if(!d) return "";
     return `<li><button type="button" class="pcf-doc" data-doc-editar="${ch}" title="Abrir no editor">${esc(d.rot)}</button>${f ? `<small class="doc-ja-feito">${f.assinado ? "assinado" : "gerado"} ${fmtBarra(f.em).slice(0,5)}</small>` : ""}<button type="button" class="btn-mini" onclick="gerarDocEscritorio('${ch}','${c.id}')">Imprimir</button></li>`; };
   const nAss = DOCS_REPRESENTACAO.filter(ch=>(feito(ch)||{}).assinado).length;   // F1077 · o cartão diz quanto falta assinar
-  return `<section class="db pcf pcf-docs" aria-label="Assinaturas"><div class="db-cab"><h3>Assinaturas</h3><span class="db-sub">${nAss} de ${DOCS_REPRESENTACAO.length} assinados</span></div>
+  return pcfDobra("pcf-docs", "Assinaturas", `${nAss} de ${DOCS_REPRESENTACAO.length} assinados`, `
     <ul class="pcf-docs-l">${DOCS_REPRESENTACAO.map(lin).join("")}</ul>
-    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir todos</button></div>
-  </section>`;
+    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir todos</button></div>`, false);
 }
 // F604 · o processo judicial anterior, de outro escritório (pedido do Paulo de 15.11.2026): fica no pré-caso,
 // em casos.precaso.proc_anterior, só no CRM; serve à conferência de litispendência e coisa julgada
