@@ -4557,5 +4557,16 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 .per-exc.tem{color:var(--venc);font-weight:600}
 .ma-px-bt{margin-left:8px;border:0;background:none;color:var(--azul);font:inherit;font-size:12px;cursor:pointer;padding:4px 8px;min-height:24px}
 .pcf-docs-ped{list-style:none;margin:0 0 8px;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
+/* F1079 · celular: o conteúdo antes dos botões. Excluir sai do cabeçalho, o Próximo passo sobe e o fato vazio só aparece em "Números do caso e gestão" */
+.fx-px{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 0;font-size:14px}
+.fx-px:empty{display:none}
+.cel-excl{display:flex;gap:8px;margin:16px 0}
+html[data-tema="v10"] .app.celular .det-topo .det-canto > .btn-mini{display:none}
+.app.celular .caso-esq{display:flex;flex-direction:column}
+.app.celular .caso-esq > .ma{order:-1}
+html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa > .lc-f:has(.lc-vazio){display:none}
+html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa{border:0}
+.app.celular .pzc-chip:disabled{display:none}
+.app.celular .pzc-grade > .pzm{order:1}
 </style>
 </head>

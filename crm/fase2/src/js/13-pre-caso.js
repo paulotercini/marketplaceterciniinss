@@ -629,11 +629,15 @@ function pintarFicha(){
     <button class="cel-tudo" onclick="fichaTudo()" title="⋯ mostrar tudo da ficha"><span aria-hidden="true">⋯ Tudo</span><span class="sr-only">⋯ mostrar tudo da ficha</span></button>
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,
       evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
+    ${/* F1079 · o Próximo passo no alto de toda a ficha; no Caso e em Lembretes ele já está na tela */""}
+    ${abaAtiva!==2 && abaAtiva!==5 && !soIdentificacao() ? `<div class="fx-px">${(()=>{ try{ return maProximo(cliId); }catch(e){ return ""; } })()}</div>` : ""}
   </div>
 
   <div class="painel ${abaAtiva===0?"ativo":""}" data-p="0">
     ${temaV10() && celular() ? celPrincipalHtml(c, creds) : ""}
     ${painelCadastroFicha(c, ks, creds, vincs, evs)}
+    ${/* F1079 · no celular, Excluir e Excluídos saem do cabeçalho e ficam ao pé da Identificação */""}
+    ${temaV10() && celular() ? `<p class="cel-excl">${botaoExcluirFicha(cliId)}</p>` : ""}
   </div>
 
   <div class="painel ${abaAtiva===2?"ativo":""}" data-p="2">

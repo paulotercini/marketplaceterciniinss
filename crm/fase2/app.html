@@ -7612,6 +7612,17 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 .per-exc.tem{color:var(--venc);font-weight:600}
 .ma-px-bt{margin-left:8px;border:0;background:none;color:var(--azul);font:inherit;font-size:12px;cursor:pointer;padding:4px 8px;min-height:24px}
 .pcf-docs-ped{list-style:none;margin:0 0 8px;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
+/* F1079 · celular: o conteúdo antes dos botões. Excluir sai do cabeçalho, o Próximo passo sobe e o fato vazio só aparece em "Números do caso e gestão" */
+.fx-px{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 0;font-size:14px}
+.fx-px:empty{display:none}
+.cel-excl{display:flex;gap:8px;margin:16px 0}
+html[data-tema="v10"] .app.celular .det-topo .det-canto > .btn-mini{display:none}
+.app.celular .caso-esq{display:flex;flex-direction:column}
+.app.celular .caso-esq > .ma{order:-1}
+html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa > .lc-f:has(.lc-vazio){display:none}
+html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa{border:0}
+.app.celular .pzc-chip:disabled{display:none}
+.app.celular .pzc-grade > .pzm{order:1}
 </style>
 </head>
 <body>
@@ -7624,7 +7635,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.19</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.20</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8016,8 +8027,8 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   const nNov = k ? (D.novid||[]).filter(a=>a.caso_id===k.id).length : 0;
   // F326 · a aba Prazos do celular é a do cliente (todos os casos), com o número dos vencidos em vermelho
   const z = (()=>{ try{ return prazosDoCliente(c.id); }catch(e){ return {total:0, venc:0}; } })();
-  const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], ["cad", "Cadastro"],
-    (z.total || abaAtiva===5) && ["pz", `Prazos${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
+  const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], ["cad", "Identificação"],
+    (z.total || abaAtiva===5) && ["pz", `Lembretes${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
     nPer && ["per", "Perícias"], temHon && ["hon", "Honorários"]].filter(Boolean);
   return `<nav class="cel-abas" role="tablist" aria-label="Partes da ficha">${it.map(([q, r])=>
     `<button role="tab" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1)">${r}</button>`).join("")}</nav>`;
@@ -25320,11 +25331,15 @@ function pintarFicha(){
     <button class="cel-tudo" onclick="fichaTudo()" title="⋯ mostrar tudo da ficha"><span aria-hidden="true">⋯ Tudo</span><span class="sr-only">⋯ mostrar tudo da ficha</span></button>
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,
       evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
+    ${/* F1079 · o Próximo passo no alto de toda a ficha; no Caso e em Lembretes ele já está na tela */""}
+    ${abaAtiva!==2 && abaAtiva!==5 && !soIdentificacao() ? `<div class="fx-px">${(()=>{ try{ return maProximo(cliId); }catch(e){ return ""; } })()}</div>` : ""}
   </div>
 
   <div class="painel ${abaAtiva===0?"ativo":""}" data-p="0">
     ${temaV10() && celular() ? celPrincipalHtml(c, creds) : ""}
     ${painelCadastroFicha(c, ks, creds, vincs, evs)}
+    ${/* F1079 · no celular, Excluir e Excluídos saem do cabeçalho e ficam ao pé da Identificação */""}
+    ${temaV10() && celular() ? `<p class="cel-excl">${botaoExcluirFicha(cliId)}</p>` : ""}
   </div>
 
   <div class="painel ${abaAtiva===2?"ativo":""}" data-p="2">

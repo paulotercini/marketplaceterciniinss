@@ -130,7 +130,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await m.evaluate(([cid, kid]) => { abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }); }, [cA.id, kA.id]);
   await m.waitForSelector(".cel-abas"); await m.waitForTimeout(500);
   const abas = await m.$$eval(".cel-abas button", a => a.map(b => b.textContent.trim().replace(/\s*\d+$/, "")));
-  conf(`no celular, as abas do topo (${abas.join(", ")})`, abas[0] === "Casos" && abas[1] === "Cadastro" && !abas.some(x => /Andamentos|^Caso$/.test(x)));
+  conf(`no celular, as abas do topo (${abas.join(", ")})`, abas[0] === "Casos" && abas[1] === "Identificação" && !abas.some(x => /Andamentos|^Caso$/.test(x)));
   const and = await m.$$eval(".caso-dir .menu-andamentos button", a => a.filter(b => b.offsetParent).map(b => b.textContent.trim().replace(/\s*\d+$/, "")));
   // F330 · sem andamento nem número, INSS, CRPS e Judicial não aparecem; o número da gestão do caso os faz nascer
   const abasAnd = () => m.$$eval(".caso-dir .menu-andamentos button", a => a.filter(b => b.offsetParent).map(b => b.textContent.trim().replace(/\s*\d+$/, "")));
