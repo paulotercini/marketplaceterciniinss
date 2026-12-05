@@ -1,5 +1,5 @@
-// F1098 · o cartão do caso: espécie, Gestão do caso, feixe na cor da fase, etapas e resumo num cartão só; Prazos e tarefas à esquerda;
-// sem Próximo passo; Pedir à IA; Excluir na Gestão; chip conferir; Corrigir no To Do. Banco simulado e dados fictícios. Uso: node f1098.js [fotos]
+// F1099 · o cartão do caso: espécie, Gestão do caso, feixe na cor da fase, etapas e resumo num cartão só; Prazos e tarefas à esquerda;
+// sem Próximo passo; Pedir à IA; Excluir na Gestão; chip conferir; Corrigir no To Do. Banco simulado e dados fictícios. Uso: node f1099.js [fotos]
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -7,7 +7,7 @@ const path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1098";
+const OUT = process.argv[2] || "/tmp/f1099";
 fs.mkdirSync(OUT, { recursive: true });
 
 const PAULO = FIX.colaboradores[0].id, MARCOS = "22222222-2222-2222-2222-222222222222";
@@ -127,7 +127,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(".cx-topo").screenshot({ path: path.join(OUT, "celular.png") });
   await ctx.close();
 
-  console.log("=== F1098 · cartão do caso ===");
+  console.log("=== F1099 · cartão do caso ===");
   console.log("erros de console:", erros.length ? erros : "nenhum");
   const ruins = ok.filter(x => !x[1]).length + erros.length;
   console.log(`${ok.length - ok.filter(x => !x[1]).length}/${ok.length} passaram`);

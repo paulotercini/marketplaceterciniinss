@@ -4795,7 +4795,7 @@ html[data-tema="v10"] .db-escrever .escrever{margin:0}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
-/* F1098 · o cartão do caso (pedido do Paulo, 05.12.2026): espécie, dados principais e Gestão do caso em cima, o feixe de luz
+/* F1099 · o cartão do caso (pedido do Paulo, 05.12.2026): espécie, dados principais e Gestão do caso em cima, o feixe de luz
    na cor da fase (opção 7), as etapas e o resumo, num cartão só. .cx-topo.cx-topo vence as regras .lc5.lc5.lc5 do F1090 */
 html[data-tema="v10"] .cx-topo.cx-topo{position:relative;margin:0 0 12px;background:var(--p-branco);border:1px solid var(--borda);border-radius:12px;box-shadow:var(--fd-sombra,none);overflow:hidden}
 html[data-tema="v10"] .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5{width:auto;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent}

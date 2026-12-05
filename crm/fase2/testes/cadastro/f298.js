@@ -111,7 +111,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   await p.screenshot({ path: OUT + "/cel-fechada.png" });
   await p.tap(".linha-caso .lc-gestao-bt"); await p.waitForTimeout(400);
-  conf("o toque na Gestão do caso abre a gestão (F1098)", await vis(".linha-caso .lc-gestao"));
+  conf("o toque na Gestão do caso abre a gestão (F1099)", await vis(".linha-caso .lc-gestao"));
   await p.tap(".linha-caso .lc-gestao-bt"); await p.waitForTimeout(300);
   await p.evaluate(() => celIr("and")); await p.waitForTimeout(400);
   const m = await box(".det-notas");
