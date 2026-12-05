@@ -143,7 +143,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     return { d: m(".pzc-dia"), n: m(".pzc-o"), f: m(":scope > .btn-mini"), nat: vis(".pzc-nat"), quem: vis(".pzc-quem"), mais: vis(".md-mais"), sec: vis(".md-sec"),
       dL: l.querySelector(".pzc-dia").getBoundingClientRect().left - card.left, h: card.height, segR: seg.right, cardR: card.right }; });
   conf("data, título e ação na mesma linha, a data à esquerda (F458, E3.1f)", al && [al.d, al.f].every(y => Math.abs(y - al.n) < 6) && al.dL < 30 && al.h <= 80);   // revisão E1.2 · o título pode ocupar duas linhas no celular (o "o que é" não some)
-  conf("natureza, quem age, ⋯ e apoio escondidos na linha do celular (E3.1f)", al && !al.nat && !al.quem && !al.mais && !al.sec);
+  conf("natureza, ⋯ e apoio escondidos; a inicial do responsável à vista na linha do celular (E3.1f, F462)", al && !al.nat && al.quem && !al.mais && !al.sec);
   conf("o filtro por pessoa não passa da margem", al && al.segR <= al.cardR + 1);
   { const pq = await PEQ(); conf("no Meu Dia, nenhum alvo de toque abaixo de 24 px", !pq.length) || console.log(JSON.stringify(pq)); }
   const cm = colunaOk(await FABS(), true);
