@@ -46,6 +46,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
     localStorage.setItem("crm_sessao", JSON.stringify(ss));
     localStorage.setItem("crm_tema", "v10");
+    localStorage.setItem("crm_claude_onde", "web");   // F1090: estes testes conferem o pedido que vai ao claude.ai
   }, [SUPA, SESSAO]);
   await instalarBanco(ctx, { SUPA, SESSAO, banco });
   // sem rede: PDFJS_DIR=<pasta build do pdfjs-dist 3.11.174> serve o pdf.js daqui
@@ -127,6 +128,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
     localStorage.setItem("crm_sessao", JSON.stringify(ss));
     localStorage.setItem("crm_tema", "v10");
+    localStorage.setItem("crm_claude_onde", "web");   // F1090: estes testes conferem o pedido que vai ao claude.ai
     localStorage.setItem("crm_pi_zoom", "0.5");   // zoom pequeno guardado de antes
   }, [SUPA, SESSAO]);
   await instalarBanco(cel, { SUPA, SESSAO, banco });
