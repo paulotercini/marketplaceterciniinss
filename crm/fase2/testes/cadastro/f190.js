@@ -195,7 +195,7 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
   conf("marcar abre a barra dos selecionados", /1 selecionado/.test(await txt(".docs-sel-barra")) && /Pedir ao Claude com estes/.test(await txt(".docs-sel-barra")));
   await p.evaluate(() => [...document.querySelectorAll(".docs-sel-barra button")].find(b => /Pedir ao Claude/.test(b.textContent)).click()); await p.waitForTimeout(200);
   conf("o menu do Claude oferece os pedidos prontos", /Manifestação sobre o laudo pericial/.test(await txt("#modal")) && /Recurso ao CRPS/.test(await txt("#modal")));
-  await p.evaluate(() => abrirClaudeDocs("resumo")); await p.waitForTimeout(300);
+  await p.evaluate(() => { guardar("crm_claude_onde", "web"); return abrirClaudeDocs("resumo"); }); await p.waitForTimeout(300);
   const url = decodeURIComponent((abrirsJanela.find(u => /claude\.ai\/new/.test(u)) || "").split("q=")[1] || "");
   conf("o pedido leva o identificador do documento para o conector", /ler_documento/.test(url) && /anexo:a0000000-0000-0000-0000-000000000001/.test(url) && !/a0000000-0000-0000-0000-000000000002/.test(url));
   const chaves = await p.evaluate(id => docsEscolhidos(D.casoPorId.get(id), true).map(chaveDoc), CASO1);
@@ -203,8 +203,25 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
   // o digitalizado sem texto baixa o PDF quando vai para o Claude
   conf("pedir ao Claude com um digitalizado baixa o PDF dele", await p.evaluate(async id => { let chamou = null; const orig = window.digitalizadosClaude; const antes = docsSel.size;
     window.digitalizadosClaude = async (c, so) => { chamou = [c, so, [...docsSel]]; };
-    menuClaudeDocs(id, ["anexo:a0000000-0000-0000-0000-000000000002"]); await abrirClaudeDocs("resumo"); window.digitalizadosClaude = orig;
+    guardar("crm_claude_onde", "web"); menuClaudeDocs(id, ["anexo:a0000000-0000-0000-0000-000000000002"]); await abrirClaudeDocs("resumo"); window.digitalizadosClaude = orig;
     return !!chamou && chamou[1] === true && chamou[2].length === 1 && /000000000002/.test(chamou[2][0]) && docsSel.size === antes; }, CASO1));
+  // F1090 · aqui no CRM: a pergunta vai à função caso_claude; a encomenda vai com fila; a conversa aparece na caixa
+  const chamadas = [];
+  await p.route(SUPA + "/functions/v1/caso_claude", r => { chamadas.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: "application/json", body: '{"id":"x","pergunta_id":"y"}' }); });
+  DADOS.caso_claude_msgs = [
+    { id: "m1", papel: "pergunta", titulo: "Resumo do processo", texto: "…", estado: "pronto", criado_em: hj + "T12:00:00Z" },
+    { id: "m2", papel: "resposta", titulo: null, texto: "**Conclusão.** O processo está na fase de sentença (fls. 10).", estado: "pronto", criado_em: hj + "T12:01:00Z" },
+    { id: "m3", papel: "pedido", titulo: "Minuta da próxima peça", texto: "…", estado: "na_fila", criado_em: hj + "T12:02:00Z" }];
+  const crm = await p.evaluate(async id => { guardar("crm_claude_onde", "crm"); menuClaudeDocs(id, [], "processo");
+    await new Promise(r => setTimeout(r, 300)); const radio = !!document.querySelector('input[name="cl-onde"][value="crm"]:checked');
+    await abrirClaudeDocs("p_resumo"); await abrirClaudeDocs("p_minuta");
+    document.getElementById("cl-livre").value = "Qual a DER?"; await abrirClaudeDocs("livre", true);
+    await new Promise(r => setTimeout(r, 300)); const c = document.getElementById("cl-conversa");
+    const out = { radio, html: c ? c.innerHTML : "", aberta: !!document.getElementById("cl-livre") }; fecharCaixa(); return out; }, CASO1);
+  conf("aqui no CRM é o padrão e a pergunta vai à função com o caso", crm.radio && chamadas.length === 3 && chamadas[0].caso_id === CASO1 && chamadas[0].fila === false && new RegExp(CASO1).test(chamadas[0].pedido));
+  conf("Minuta e Encomendar vão à fila do Colaborador Claude", chamadas[1].fila === true && chamadas[2].fila === true && chamadas[2].titulo === "Qual a DER?");
+  conf("a conversa do caso aparece na caixa, com negrito e a encomenda na fila", crm.aberta && /<b>Conclusão\.<\/b>/.test(crm.html) && /na fila do Colaborador Claude/.test(crm.html));
+  delete DADOS.caso_claude_msgs;
   // trocar de cliente zera filtro e seleção
   conf("trocar de cliente zera o filtro e a seleção", await p.evaluate(async ([a1, b1]) => { filtroTudo = "docs"; docsSel.add("anexo:x"); await abrirFicha(b1); const ok1 = filtroTudo === "tudo" && docsSel.size === 0; await abrirFicha(a1); return ok1; }, [CLI_CHEIO, "c0000000-0000-0000-0000-000000000002"]));
   await p.evaluate(id => { casoSel = id; abaAtiva = 2; subAba = "tudo"; repintarFicha(); }, CASO1);

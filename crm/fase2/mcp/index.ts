@@ -354,6 +354,34 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     return texto(out.length ? out : "Nenhuma análise da IA gravada para este cliente.");
   });
 
+  // F1090 · pedidos de peça ou parecer feitos no painel Claude do caso
+  server.registerTool("pedidos_crm", {
+    title: "Pedidos de peça ou parecer feitos no CRM",
+    description: "Os pedidos de peça ou parecer que os colaboradores deixaram no painel Claude do caso e ainda esperam entrega, do mais antigo ao mais novo, com caso_id, cliente_id e o texto do pedido. Execute cada um com as skills do escritório e entregue o produto acabado com entregar_pedido_crm.",
+    inputSchema: z.object({ limite: z.number().int().min(1).max(20).default(10) }),
+    annotations: leitura,
+  }, async ({ limite }) => {
+    const ps = await db(`caso_claude_msgs?select=id,caso_id,titulo,texto,autor_id,criado_em&papel=eq.pedido&estado=eq.na_fila&order=criado_em.asc&limit=${limite}`);
+    const out = [];
+    for (const p of ps) out.push({ pedido_id: p.id, caso_id: p.caso_id, cliente_id: (await casoComCliente(p.caso_id))?.cliente_id,
+      feito_em: br(p.criado_em), por: await nomeCol(p.autor_id), titulo: p.titulo, pedido: p.texto });
+    return texto(out.length ? out : "Nenhum pedido do CRM na fila.");
+  });
+
+  server.registerTool("entregar_pedido_crm", {
+    title: "Entregar pedido feito no CRM",
+    description: "Entrega no painel Claude do caso a peça ou o parecer pedido (pedido_id de pedidos_crm), com o texto completo. O pedido sai da fila e o colaborador lê a entrega na ficha do caso.",
+    inputSchema: z.object({ pedido_id: ID, texto: z.string().min(20).max(100000) }),
+    annotations: escrita,
+  }, async ({ pedido_id, texto: t }) => {
+    const [p] = await db(`caso_claude_msgs?select=id,caso_id,estado&id=eq.${pedido_id}&papel=eq.pedido`);
+    if (!p) return texto("Pedido não encontrado.");
+    if (p.estado !== "na_fila") return texto("Este pedido já foi entregue.");
+    await db("caso_claude_msgs", { caso_id: p.caso_id, autor_id: eu.id, papel: "resposta", texto: t, pai_id: p.id });
+    await db(`caso_claude_msgs?id=eq.${p.id}`, { estado: "entregue" }, "PATCH");
+    return texto("Entregue no painel Claude do caso.");
+  });
+
   server.registerTool("criar_tarefa", {
     title: "Criar tarefa no caso",
     description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'.",
