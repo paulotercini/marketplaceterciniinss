@@ -4555,4 +4555,4 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 .idf-mais>summary{cursor:pointer;color:var(--cinza);font-size:13px;padding:4px 0}
 .idf-outros{grid-column:1/-1}
 .per-antigas>summary{cursor:pointer;list-style:revert}
-.per-seq{color:var(--cinza)}
+.per-seq{display:block;font-size:13px;color:var(--cinza)}

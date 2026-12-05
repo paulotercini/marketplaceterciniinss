@@ -964,7 +964,7 @@ function cartaoPericia(e){
     <span class="tl-hora">${fmt(d)} · ${horaSP(e.data_hora)==="00:00"?"hora não informada":horaSP(e.data_hora)}</span><span class="per-est ${estado[1]}">${estado[0]}</span>${pj ? pj.chip : ""}</span>`;
   const prova = ag && !futura ? provaDoComparecimento(e, !!(la||lx)) : "";
   // F1076 · a sequência automática à vista: aviso, atendimento no dia útil anterior e lembrete da véspera
-  const seq = ag && futura && pedeAviso(e) ? `<span class="tl-disp per-seq">Aviso ${av ? "feito" : "pendente"} · atendimento ${fmtBarra(perDiaAtend({dia:d})).slice(0,5)} · lembrete ${fmtBarra(somaDias(d, -1)).slice(0,5)}</span>` : "";
+  const seq = ag && futura && pedeAviso(e) ? `<span class="per-seq">Aviso ${av ? "feito" : "pendente"} · atendimento ${fmtBarra(perDiaAtend({dia:d})).slice(0,5)} · lembrete ${fmtBarra(somaDias(d, -1)).slice(0,5)}</span>` : "";
   const corpo = `<span class="tl-corpo">${esc([e.local, tituloCaso(k)].filter(Boolean).join(" · "))}</span>`
     + (prova ? `<span class="tl-disp per-prova">${esc(capital(prova))}.</span>` : "") + seq;
   const laudo = la ? `<span class="tl-disp per-laudo"><b>Laudo juntado em ${fmt(dataSP(la.criado_em))}</b> · ${esc(andLimpo(la, k).texto.slice(0,140))}</span>`
