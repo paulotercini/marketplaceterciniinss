@@ -952,11 +952,13 @@ function cartaoPericia(e){
   // F236 · o estado diz o que falta: avisar (ou quem avisou, mesmo anotado só no To Do), "aconteceu?" depois da
   // data, ou como terminou; o julgamento do CRPS não pede aviso nem preparação
   const av = ag && futura && pedeAviso(e) ? avisoDoEvento(e) : null, o = evFem(e.tipo) ? "a" : "o";
-  const estado = e.status==="cancelada" ? (/não compareceu/.test(e.obs||"") ? ["não compareceu","venc"] : /remarcad/.test(e.obs||"") ? [`remarcad${o}`,"cinza"] : ["cancelada","cinza"])
-    : e.status==="realizada" ? [julg ? "aconteceu" : "compareceu","ok"]
-    : !futura ? ["aconteceu? confirme","venc"] : julg ? ["sessão marcada","prox"] : !pedeAviso(e) ? ["marcado","prox"]
-    : av ? [`cliente avisado${av.quem?` · ${av.quem}${av.em?`, ${fmtBarra(av.em).slice(0,5)}`:""}`:""}`,"ok"] : ["avisar o cliente","prox"];
   const la = laudoDaPericia(e), lx = la ? null : laudoAnexoDaPericia(e);
+  // E2.4 · a realizada há até 60 dias sem laudo vira o chip âmbar "Sem laudo", o mesmo corte da faixa Corrigir
+  const semLaudo = e.status==="realizada" && !julg && d>=somaDias(hoje(), -60) && !la && !lx;
+  const estado = e.status==="cancelada" ? (/não compareceu/.test(e.obs||"") ? ["não compareceu","venc"] : /remarcad/.test(e.obs||"") ? [`remarcad${o}`,"cinza"] : ["cancelada","cinza"])
+    : semLaudo ? ["Sem laudo","prox"] : e.status==="realizada" ? [julg ? "aconteceu" : "compareceu","ok"]
+    : !futura ? ["aconteceu? confirme","venc"] : julg ? ["sessão marcada","prox"] : !pedeAviso(e) ? ["marcado","prox"]
+    : av ? [`cliente avisado${av.quem?` · ${av.quem}${av.em?`, ${fmtBarra(av.em).slice(0,5)}`:""}`:""}`,"ok"] : ["Sem aviso","prox"];
   const pzSug = la ? prazoSugeridoHtml(la, segRegistrar(la.caso_id, la.texto, la.id)) : "";
   // F832 · a perícia judicial que passou: o laudo, a manifestação e os quesitos complementares no mesmo cartão
   const pj = ["judicial","pagamento"].includes(k.fase) && e.status!=="cancelada" && !futura && !julg ? laudoJudicial(e, k, la, lx, pzSug) : null;
@@ -975,17 +977,18 @@ function cartaoPericia(e){
   const portal = portalDaPericia(k);
   const bt = (rot, js, forte, tit) => `<button class="tl-bt${forte?" forte":""}" onclick="${js}"${tit?` title="${esc(tit)}"`:""}>${rot}</button>`;
   let acoes = "";
-  if(ag && futura && pedeAviso(e)) acoes = (av ? "" : bt("Avisar cliente", `janelaAvisado('${e.id}')`, true, "registrar que o cliente foi avisado e se marcou o atendimento de preparação"))
-      + bt("Preparar", `prepararPericia('${e.id}')`, !!av, "roteiro da perícia: quesitos (na judicial), atendimento de preparação, lembrete da véspera e estudo do processo");
+  // E2.4 · UMA ação à vista (Avisar; depois do aviso, Preparar); o resto vai ao ⋯
+  const prep = `prepararPericia('${e.id}')`, prepTit = "roteiro da perícia: quesitos (na judicial), atendimento de preparação, lembrete da véspera e estudo do processo";
+  if(ag && futura && pedeAviso(e)) acoes = av ? bt("Preparar", prep, true, prepTit) : bt("Avisar", `janelaAvisado('${e.id}')`, true, "registrar que o cliente foi avisado e se marcou o atendimento de preparação");
   else if(ag && !futura) acoes = bt(julg ? "Aconteceu" : "Compareceu", `compareceuEvento('${e.id}')`, true, julg ? "a sessão aconteceu" : "o cliente foi: registra no caso, marca a etapa e agenda a conferência do resultado")
       + (julg ? "" : bt("Não compareceu", `naoCompareceuEvento('${e.id}')`, false, "o cliente faltou: registra no caso e cria a tarefa de pedir nova data"))
       + bt(`Remarcad${o}`, `remarcarEvento('${e.id}')`, false, "ganhou outra data: a de agora fica no histórico e nasce a nova");
   if(pj) acoes += pj.acoes;
-  if(e.status!=="cancelada"){
-    if(portal) acoes += `<a class="tl-bt tl-link" href="${urlOk(portal.href)}" target="_blank" rel="noopener">Abrir no ${esc(portal.rot)} ${IC_SVG.ir}</a>`;
-    if(ag && futura) acoes += bt("Mensagem ao cliente", `msgPericia('${e.id}')`, false, "o lembrete pronto, para conferir e enviar");
-  }
+  const vivo = e.status!=="cancelada";
   const menu = menuMais([
+    ag && futura && pedeAviso(e) && !av ? `<button class="tl-mais-it" role="menuitem" onclick="${prep}" title="${prepTit}">Preparar</button>` : "",
+    vivo && portal ? `<a class="tl-mais-it tl-link" role="menuitem" href="${urlOk(portal.href)}" target="_blank" rel="noopener">Abrir no ${esc(portal.rot)} ${IC_SVG.ir}</a>` : "",
+    vivo && ag && futura ? `<button class="tl-mais-it" role="menuitem" onclick="msgPericia('${e.id}')" title="o lembrete pronto ao cliente, para conferir e enviar">Mensagem</button>` : "",
     ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, horaSP(e.data_hora), 90, "", e.local||"")}">Google Agenda</a>` : "",
     ag && futura ? `<button class="tl-mais-it" role="menuitem" onclick="copiarLembrete('${e.id}')" title="Copiar o lembrete">Copiar<span class="sr-only"> o lembrete</span></button>` : "",
     ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",

@@ -170,8 +170,8 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   conf("o prazo aparece no quadro Prazos do caso", v.quadro, v.quadroTxt);
   conf("o prazo aparece no Meu Dia de quem faz, como prazo fatal", v.meuDia === 1, v);
   await abrirCaso(5);
-  await p.waitForSelector(".pzc-hero", { timeout: 5000 }).catch(() => {});
-  const hero = await p.evaluate(() => (document.querySelector(".pzc-hero h2") || {}).textContent || "");
+  await p.waitForSelector(".pzc-hero:not(.md-fatal)", { timeout: 5000 }).catch(() => {});
+  const hero = await p.evaluate(() => (document.querySelector(".pzc-hero:not(.md-fatal) h2") || {}).textContent || "");
   conf("a aba Prazos abre por este prazo", hero.length > 3 && nota.texto.includes(hero.trim()), hero);
   await foto("05-aba-prazos");
 
@@ -203,8 +203,8 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
 
   // ── 6. Cumpri o prazo pela janela da aba e desfazer pelo aviso ──────────
   await abrirCaso(5);
-  await p.waitForSelector(".pzc-hero .pzc-pri");
-  await p.click(".pzc-hero .pzc-pri");
+  await p.waitForSelector(".pzc-hero:not(.md-fatal) .pzc-pri");   // E3.1b · o Meu Dia ao fundo tem a sua faixa
+  await p.click(".pzc-hero:not(.md-fatal) .pzc-pri");
   await p.waitForSelector("#painel-prazo.aberto"); await espera(300);
   const btC = await p.evaluate(() => { const b = [...document.querySelectorAll("#painel-prazo button.pp-pri")].find(x => /Concluir/.test(x.textContent)); if (b) b.click(); return !!b; });
   await p.waitForSelector("#pz-txt", { timeout: 4000 }).catch(() => {});

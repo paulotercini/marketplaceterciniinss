@@ -86,7 +86,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o filtro do modo só To Do deixa de fora o Retorno do pré-caso", await p.evaluate(() => !doTodoPz({ rotulo: "Retorno do pré-caso" }) && !doTodoPz({ rotulo: "Volta à fila" }) && doTodoPz({ todo: true })));
 
   // ── 2 · Recebido ou A receber, escolhido ──────────────────────────────────────────
-  const abrirHon = () => p.evaluate(c => abrirFicha(c).then(() => { abaAtiva = 4; repintarFicha(); }), cH.id);
+  // E2.6 · os lançamentos ficam recolhidos em "Em ordem"; a prova abre a tabela
+  const abrirHon = () => p.evaluate(c => { _pcfAb.set("hon-lanc", true); return abrirFicha(c).then(() => { abaAtiva = 4; repintarFicha(); }); }, cH.id);
   await abrirHon();
   await p.waitForSelector('.painel[data-p="4"].ativo .hon-novo', { state: "attached" });
   conf("o lançamento traz Recebido e A receber, nenhum marcado", await p.evaluate(() => {

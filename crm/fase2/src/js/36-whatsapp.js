@@ -982,7 +982,7 @@ function fichaIdentificacao(c, creds){
   // uma linha por campo: rótulo à esquerda, valor ou ação à direita.
   return `<div class="cad-cartao idf">
     <section class="idf-comp" aria-label="Cadastro completo?">
-      <span class="cad-cont${falta.length?"":" cad-ok"}">${falta.length?`Cadastro ${pct}% completo · ${falta.length===1?"falta 1 dado":`faltam ${falta.length} dados`} para as peças`:"Cadastro completo"}</span>
+      <span class="cad-cont${falta.length?"":" cad-ok"}">${falta.length?`Cadastro ${pct}% completo · Corrigir: ${falta.length===1?"1 dado":`${falta.length} dados`} para as peças`:"Cadastro completo"}</span>
       <span class="adr-barra" role="progressbar" aria-label="cadastro preenchido" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
       ${falta.length?`<span class="idf-chips">${chipsFalta.map(([k, rot, tit])=>`<button type="button" class="idf-chip" data-falta="${k}"${tit ? ` title="${esc(tit)}"` : ""}
         onclick="abrirCampoFaltando('${k}','${c.id}')">${esc(rot)}</button>`).join("")}</span>`:""}
@@ -1025,7 +1025,7 @@ function fichaIdentificacao(c, creds){
         ${cadCampo(c, "sexo", 4)}
         ${cadCampo(c, "estado_civil", 4)}
         ${/* F1074 · plano da ficha (05.12.2026): o dado raro sai da vista, em Mais dados */""}
-        <details class="idf-mais"${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "" : " open"}><summary>Mais dados</summary>
+        <details class="idf-mais"${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "" : " open"}><summary>${/* E2.1 · "Em ordem" só quando os quatro estão preenchidos (aí nasce recolhido) */""}${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "Em ordem: 4 dados · " : ""}Mais dados</summary>
         ${cadCampo(c, "pis_nit", 4, undefined, {rot:"PIS / NIT (todos)"})}
         ${cadCampo(c, "profissao", 4)}
         ${cadCampo(c, "nome_mae", 4)}
@@ -1098,7 +1098,8 @@ function blocoParentes(c, vincs, pref){
   const lig = vincs.map(v=>{
     const outroId = v.cliente_id===c.id ? v.ligado_a : v.cliente_id;
     const o = D.cliPorId.get(outroId); if(!o) return "";
-    return `<span class="chip neutro" style="cursor:pointer" onclick="abrirFicha('${o.id}')" title="cliente do escritório — abre a ficha">${CAD_IC.pessoa} ${esc(o.nome)}${v.relacao?" · "+esc(v.relacao):""}</span>
+    return `<span class="chip neutro" title="cliente do escritório">${CAD_IC.pessoa} ${esc(o.nome)}${v.relacao?" · "+esc(v.relacao):""}</span>
+      <button type="button" class="btn-mini" onclick="abrirFicha('${o.id}')" aria-label="Abrir a ficha de ${esc(o.nome)}">Abrir</button>
       <button class="cad-lap" title="desvincular" onclick="removerVinculo('${v.id}')">${CAD_IC.fechar}</button>`;
   }).join(" ");
   const livres = parentesDe(c).map((p,i)=>`<span class="chip neutro" title="anotado à mão${p.quem?` por ${esc(p.quem)}`:""}">${esc(p.nome)}${p.relacao?" · "+esc(p.relacao):""}${p.telefone?" · "+esc(p.telefone):""}</span>

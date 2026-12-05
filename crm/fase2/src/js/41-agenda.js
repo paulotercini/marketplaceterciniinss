@@ -375,7 +375,8 @@ function pintarAgenda(){
     ${navMesAgenda(r)}
     <div class="aq-faixa" role="tablist" aria-label="Próximos dias de atendimento de ${esc(nomeProf(agq.prof))}">${faixa}</div>
     ${faixaLiberada()}
-    ${dia ? listaVagas(dia) : ""}
+    ${listaSemanaAgenda(r)}
+    ${dia ? periciasDaAgenda(dia.data) : ""}
     ${quadroEspera(dia)}
     ${quadro2027()}
     ${dia ? linhaDoTempoAgenda(dia, r) : ""}
@@ -384,7 +385,10 @@ function pintarAgenda(){
   </div>`;
   alvo.querySelectorAll("[data-aqdia]").forEach(b=>b.onclick=()=>{ agq.sel=b.dataset.aqdia; pintarAgenda(); });
   alvo.querySelectorAll("[data-aqev]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); menuEventoAgenda(b, dia.eventos.find(x=>x.id===b.dataset.aqev)); });
-  alvo.querySelectorAll("[data-aqvaga]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); agendarNaVaga(dia, b.dataset.aqvaga); });
+  // E3.3 · a vaga da lista da semana leva o próprio dia (data-aqsem); a da grade, o dia escolhido
+  const diaDe = b => r.dias.find(d=>d.data===b.dataset.aqsem) || dia;
+  alvo.querySelectorAll("[data-aqvaga]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); agendarNaVaga(diaDe(b), b.dataset.aqvaga); });
+  alvo.querySelectorAll("[data-aqabrir]").forEach(b=>b.onclick=()=>acaoEventoAgenda("abrir", diaDe(b).eventos.find(x=>x.id===b.dataset.aqabrir)));
 }
 // F250 · A VAGA DO GOOGLE AGENDA. O escritório deixa no Google Agenda os horários disponíveis com o título do tipo
 // ("001", 45 minutos, ou "002", 30 minutos) e quem agenda troca esse título pelo nome do cliente. O Apps Script
@@ -403,11 +407,43 @@ const minDoTipo = t => t==="001" ? 45 : 30;
 // F250f · o rótulo da vaga: com código, "001 · 45 min"; a "LIVRE" do Marcos e da Amanda, "Livre · 30 min" (o tipo vem do cliente)
 const minDaVaga = s => hmMin(s.fim) - hmMin(s.inicio);
 const rotVaga = s => s.tipoFixo===false ? `Livre · ${minDaVaga(s)} min` : `${s.tipo} · ${minDoTipo(s.tipo)} min`;
-function listaVagas(dia){
-  const v = vagasDoDia(dia); if(!v.length) return "";
-  return `<section class="aq-vagas" aria-label="Vagas livres"><h4>Vagas livres · ${v.length}</h4>
-    <div class="aq-vagas-l">${v.map(s=>`<button type="button" class="aq-vaga p-${s.profissional||agq.prof} t${s.tipo}" data-aqvaga="${esc(s.eventoId)}" title="agendar o cliente neste horário${agq.prof==="todos"?` · ${esc(nomeProf(s.profissional||"paulo"))}`:""}">
-      <b>${s.inicio}</b><span>${rotVaga(s)}${agq.prof==="todos"?` · ${esc(nomeProf(s.profissional||"paulo"))}`:""}</span></button>`).join("")}</div></section>`;
+// E3.3 · a semana numa lista agrupada por dia ("Segunda, 07/12"), na linha única: hora | cliente · situação, modalidade · pessoa |
+// chip da vaga (001/002) | quem atende | Abrir. A vaga livre entra na mesma lista, com o chip verde Livre e Agendar. No fim, o recesso.
+function listaSemanaAgenda(r){
+  const prof = x => x.profissional || (agq.prof==="todos" ? "paulo" : agq.prof);
+  const av = x => `<span class="pzc-quem" title="${esc(nomeProf(prof(x)))}"><span class="pz-av pz-av-sis" aria-hidden="true">${esc(nomeProf(prof(x)).charAt(0))}</span></span>`;
+  const dias = r.dias.filter(d=>!d.bloqueado).map(d=>{
+    const itens = [...d.eventos.filter(e=>e.atendimento && !e.vaga), ...vagasDoDia(d).map(s=>({...s, _livre:true}))].sort((a, b)=>hmMin(a.inicio)-hmMin(b.inicio));
+    if(!itens.length) return "";
+    const nomeDia = diaExt(d.data).split("-")[0];
+    return `<h4>${nomeDia.charAt(0).toUpperCase()+nomeDia.slice(1)}, ${dataBR(d.data).slice(0,5)}</h4><ul class="pzc-lista">${itens.map(x=>x._livre
+      ? `<li class="pzc-lin pzc-c-lemb"><span class="pzc-dia"><b>${x.inicio}</b></span>
+          <span class="pzc-o"><b class="pzc-t">Vaga livre · ${rotVaga(x)}</b><span class="pzc-sub">${esc(nomeProf(prof(x)))}</span></span>
+          <span class="pzc-nat"><span class="hon-sit hon-ok">Livre</span></span>${av(x)}
+          <button type="button" class="aq-vaga p-${prof(x)} t${x.tipo}" data-aqvaga="${esc(x.eventoId)}" data-aqsem="${d.data}" title="agendar o cliente neste horário">Agendar<span class="sr-only"> ${x.inicio} · ${rotVaga(x)} · ${esc(nomeProf(prof(x)))}</span></button></li>`
+      : `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b>${x.inicio}</b></span>
+          <span class="pzc-o"><b class="pzc-t">${esc(nomeDoEvento(x))} · ${x.confirmado ? "confirmado" : "a confirmar"}</b><span class="pzc-sub">${x.modalidade==="remoto" ? "Por vídeo" : "Presencial"} · ${esc(nomeProf(prof(x)))}</span></span>
+          <span class="pzc-nat"><span class="pz-pill pz-pill-compromisso">${esc(x.tipo||"")}</span></span>${av(x)}
+          <button type="button" class="btn-mini" data-aqabrir="${esc(x.id)}" data-aqsem="${d.data}" title="Abrir o cliente">Abrir</button></li>`).join("")}</ul>`;
+  }).join("");
+  return `<section class="aq-sem" aria-label="Atendimentos da semana">${dias || `<p class="meio-sub">Nenhum atendimento nem vaga livre nos próximos dias.</p>`}${recessoAgenda()}</section>`;
+}
+// o recesso vem da configuração (escritorio_fechado_desde/ate); o último atendimento é o último dia útil antes dele
+function recessoAgenda(){
+  const de = cfgApp("escritorio_fechado_desde"), ate = cfgApp("escritorio_fechado_ate") || de;
+  if(!de || ate < hoje()) return "";
+  let u = somaDias(de, -1); for(let i=0; i<15 && !ehDiaUtilEscritorio(u); i++) u = somaDias(u, -1);
+  return `<p class="aq-recesso">Recesso de ${dataBR(de).slice(0,5)} a ${dataBR(ate).slice(0,5)} · último atendimento ${dataBR(u).slice(0,5)}</p>`;
+}
+// E3.5a · a perícia marcada no CRM aparece no dia da Agenda só para leitura (fora das vagas e da lotação do Google)
+function periciasDaAgenda(data){
+  const es = (D.eventos||[]).filter(e=>e.status==="agendada" && dataSP(e.data_hora)===data).sort((a,b)=>String(a.data_hora).localeCompare(String(b.data_hora)));
+  if(!es.length) return "";
+  return `<section class="aq-per" aria-label="Perícias do dia"><h4>Perícias do dia · ${es.length}</h4><ul class="pzc-lista">${es.map(e=>{
+    const k = D.casoPorId.get(e.caso_id) || {}, c = D.cliPorId.get(k.cliente_id);
+    return `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b>${horaSP(e.data_hora)}</b></span>
+      <span class="pzc-o"><b class="pzc-t">${esc(c ? c.nome : "Cliente")} · ${esc(e.tipo||"Perícia")}</b>${e.local ? `<span class="pzc-sub">${esc(e.local)}</span>` : ""}</span>
+      ${c ? `<button type="button" class="btn-mini" onclick="abrirFicha('${c.id}')">Abrir</button>` : ""}</li>`; }).join("")}</ul></section>`;
 }
 // F456 · LISTA DE ESPERA DA AGENDA (projeto aprovado pelo Paulo em 08.11.2026, onda 1, https://claude.ai/artifact/4bMHJrsaQjtVULDSdZxC1x):
 // quem quer horário mais cedo ou não achou vaga entra na lista; a vaga liberada (cancelar ou remarcar) é oferecida, pelo

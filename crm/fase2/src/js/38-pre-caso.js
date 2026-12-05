@@ -1123,7 +1123,16 @@ const DOCS_REPRESENTACAO = ["proc_adm","termo","contrato","beneficiario","proc_j
 function cartoesPreCaso(k){
   const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
   return `<section class="db pcf pcf-form" aria-label="Formação do Caso"><div class="db-cab"><h3>Formação do Caso</h3></div>${quadroEmFormacao(c, k)}</section>`
-    + cartaoBuscarPc(c) + cartaoAnalisePc(c, k) + cartaoDocsRepPc(c);
+    + cartaoBuscarPc(c) + cartaoAnalisePc(c, k) + cartaoDocsRepPc(c) + cartaoAnotPc(c, k);
+}
+// E2.2 · a quarta linha: as anotações do pré-caso (as do escritório no caso e as da mesa do atendimento), a mais recente no resumo
+function cartaoAnotPc(c, k){
+  const fora = new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS]);
+  const ns = [...(D._andsFicha||[]).filter(a=>a.caso_id===k.id && !a.excluir && !fora.has(a.origem)).map(a=>({em:a.criado_em, t:a.texto})),
+    ...(((c.campos||{}).atendimento)||[]).filter(n=>!n.and_id && (!n.precaso_id || n.precaso_id===((k.precaso||{}).id||k.id))).map(n=>({em:n.em, t:n.texto}))].filter(n=>n.em).sort((a, b)=>String(b.em).localeCompare(String(a.em)));
+  const d = ns.length ? -diasAte(String(ns[0].em).slice(0,10)) : null;
+  return pcfDobra("pcf-anot", "Anotações", d==null ? "nenhuma" : `Última ${d<=0 ? "hoje" : d===1 ? "há 1 dia" : `há ${d} dias`}`,
+    ns.length ? `<ul class="pcf-pend">${ns.slice(0, 3).map(n=>`<li><b>${fmt(String(n.em).slice(0,10))}</b> ${esc(String(n.t||"").slice(0, 200))}</li>`).join("")}</ul>` : `<p class="meio-sub">Nenhuma anotação neste pré-caso.</p>`, false);
 }
 // F1077 · Documentos a buscar: as pendências do Primeiro atendimento num cartão próprio, uma por linha; sem nenhuma, "Em ordem"
 // F1078 · e os documentos pedidos ao cliente (campos.docs_pedidos) ainda não entregues, com a baixa na linha e a cobrança pronta
@@ -1133,9 +1142,10 @@ function pcfDobra(cls, rot, sub, corpo, aberto){
   const ab = _pcfAb.has(cls) ? _pcfAb.get(cls) : aberto;
   return `<section class="db pcf ${cls}" aria-label="${rot}"><details class="pcf-dt"${ab ? " open" : ""} ontoggle="_pcfAb.set('${cls}',this.open)"><summary class="db-cab"><h3>${rot}</h3><span class="db-sub">${sub}</span></summary>${corpo}</details></section>`;
 }
-function docsPendentesPc(c){
-  return ((c.campos||{}).docs_pedidos||[]).flatMap((pd, pi)=>(pd.itens||[]).map((it, ii)=>({pi, ii, nome:it.nome, entregue:it.entregue}))).filter(x=>!x.entregue);
-}
+// E1.3 · o bloco "Em ordem: N itens ▸", recolhido, ao fim de toda tela
+const emOrdem = (n, rot, corpo) => `<details class="em-ordem"><summary>Em ordem: ${n} ${rot}</summary>${corpo}</details>`;
+const docsPedidosPc = c => ((c.campos||{}).docs_pedidos||[]).flatMap((pd, pi)=>(pd.itens||[]).map((it, ii)=>({pi, ii, nome:it.nome, entregue:it.entregue})));
+function docsPendentesPc(c){ return docsPedidosPc(c).filter(x=>!x.entregue); }
 function cartaoBuscarPc(c){
   let ps = [];
   try{ ps = problemasDoPA(c, D.casosDoCliente.get(c.id)||[]); }catch(e){}
@@ -1145,18 +1155,19 @@ function cartaoBuscarPc(c){
     ${dp.length ? `<ul class="pcf-docs-ped">${dp.map(x=>`<li><label><input type="checkbox" onchange="docEntregue('${c.id}',${x.pi},${x.ii})"> ${esc(x.nome)}</label></li>`).join("")}</ul>
       <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="cobrarDocsPc('${c.id}')" title="Mensagem pronta ao cliente, para conferir e enviar">Cobrar</button></div>` : ""}
     ${ps.length ? `<ul class="pcf-pend">${ps.slice(0, 6).map(li).join("")}</ul>${ps.length > 6 ? `<details class="pcf-mais"><summary>Mais ${ps.length - 6}</summary><ul class="pcf-pend">${ps.slice(6).map(li).join("")}</ul></details>` : ""}` : ""}
-    ${n ? "" : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}`, n > 0);
+    ${n ? "" : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}
+    ${(rec => rec.length ? emOrdem(rec.length, rec.length===1 ? "documento recebido" : "documentos recebidos", `<ul class="pcf-docs-ped">${rec.map(x=>`<li>${esc(x.nome)}</li>`).join("")}</ul>`) : "")(docsPedidosPc(c).filter(x=>x.entregue))}`, n > 0);
 }
 // a cobrança dos documentos: o texto nasce pronto e sai apenas pelo botão do colaborador (quem ainda não contratou não recebe mensagem automática)
 function mensagemDocsPc(c){
   return `Prezado(a) ${primeiroNomeDe(c)},\n\nPara dar andamento ao seu atendimento, o escritório de advocacia previdenciária Paulo Roberto Tercini Filho aguarda os seguintes documentos:\n\n${docsPendentesPc(c).map(x=>`• ${x.nome}`).join("\n")}\n\nOs documentos podem ser enviados por foto legível neste WhatsApp ou entregues no escritório.\n\nPermanecemos à disposição.\nAtenciosamente,\nEscritório Paulo Roberto Tercini Filho`;
 }
-function cobrarDocsPc(cliId){
+function cobrarDocsPc(cliId, casoId){   // com casoId (Mensagens prontas): os pendentes do checklist do caso, na mesma caixa de conferência
   const c = D.cliPorId.get(cliId); if(!c) return;
-  const tel = zapDe(c);
+  const tel = zapDe(c), k = casoId && D.casoPorId.get(casoId);
   caixa(`<h3 style="margin:0 0 8px">Cobrança de documentos</h3>
     <p class="adr-nota" style="margin-bottom:8px">Confira antes de enviar. Nada sai sozinho.</p>
-    <label class="adr-campo">Texto<textarea id="cobdoc-txt" rows="12" style="width:100%;min-width:min(520px,80vw);font:inherit;padding:8px;box-sizing:border-box">${esc(mensagemDocsPc(c))}</textarea></label>
+    <label class="adr-campo">Texto<textarea id="cobdoc-txt" rows="12" style="width:100%;min-width:min(520px,80vw);font:inherit;padding:8px;box-sizing:border-box">${esc(k ? msgCobrancaDocs(c, docsPendentes(cliId, casoId), k) : mensagemDocsPc(c))}</textarea></label>
     <div class="form-linha" style="margin-top:10px">
       <button class="adr-bt" onclick="copiar(document.getElementById('cobdoc-txt').value,'Mensagem copiada')">Copiar</button>
       ${tel ? btEnviarZap(c.id, `document.getElementById('cobdoc-txt').value`, "adr-bt adr-primario") : `<span class="adr-nota">Sem telefone cadastrado para o WhatsApp.</span>`}
@@ -1179,7 +1190,7 @@ function cartaoAnalisePc(c, k){
     m ? ["Melhor cenário", [m.regra||"sem regra", m.data ? `${m.data<=hoje() ? "direito desde" : "direito em"} ${fmt(m.data)}` : "", m.valor ? moedaBR(m.valor) : ""].filter(Boolean).join(" · ")] : null,
   ].filter(Boolean);
   const ctx = a && a.contexto ? String(a.contexto) : "";
-  return pcfDobra("pcf-an", "Análise de Direito", a ? esc(linhas[0][1]) : "não registrada", `
+  return pcfDobra("pcf-an", "Análise de Direito", a ? `<span class="hon-sit hon-ok">${esc(linhas[0][1])}</span>` : "não registrada", `
     <dl class="pcf-dl">${linhas.map(([r, v])=>`<dt>${r}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${ctx ? `<p class="pcf-ctx">${esc(ctx.length > 320 ? ctx.slice(0, 320) + "…" : ctx)}</p>` : ""}`, false);
 }
@@ -1191,7 +1202,7 @@ function cartaoDocsRepPc(c){
   const nAss = DOCS_REPRESENTACAO.filter(ch=>(feito(ch)||{}).assinado).length;   // F1077 · o cartão diz quanto falta assinar
   return pcfDobra("pcf-docs", "Assinaturas", `${nAss} de ${DOCS_REPRESENTACAO.length} assinados`, `
     <ul class="pcf-docs-l">${DOCS_REPRESENTACAO.map(lin).join("")}</ul>
-    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir todos</button></div>`, false);
+    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir</button></div>`, false);
 }
 // F604 · o processo judicial anterior, de outro escritório (pedido do Paulo de 15.11.2026): fica no pré-caso,
 // em casos.precaso.proc_anterior, só no CRM; serve à conferência de litispendência e coisa julgada

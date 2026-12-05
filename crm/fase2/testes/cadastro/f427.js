@@ -134,7 +134,7 @@ const conf = (nome, v, peso, info) => { pts.push([nome, !!v, peso]); console.log
         ln.titC.length && !ln.titC.some(t => /Prazo fatal|Diga do que é/i.test(t)), 3, ln.titC);
     }
 
-    const hero = await p.evaluate(() => (document.querySelector(".pzc-hero-txt") || document.querySelector("[class*='pzc-hero']") || {}).textContent || "");
+    const hero = await p.evaluate(() => (document.querySelector(".pzc-hero:not(.md-fatal) .pzc-hero-txt") || document.querySelector("[class*='pzc-hero']") || {}).textContent || "");
     conf(P + "o destaque da aba Prazos é o prazo fatal do CRM, e não a data do To Do", /Apresentar réplica/.test(hero) && !/intimados/.test(hero), 3, hero.slice(0, 160));
     conf(P + "os nomes da linha dos próximos 30 dias não se encavalam", await semEncavalar(), 3);
     await foto("02-aba-prazos");

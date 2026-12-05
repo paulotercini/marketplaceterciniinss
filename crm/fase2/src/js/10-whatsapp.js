@@ -216,6 +216,13 @@ function usarSugestaoZap(){
   const t = document.getElementById("zap-txt"); if(!t) return;
   t.value = txt; t.dispatchEvent(new Event("input")); t.focus();
 }
+// E3.2 · Enviar da sugestão: um clique, só para esta conversa, pelo mesmo caminho do campo (assinatura e retorno da sugestão)
+function enviarSugestaoZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta); if(!c || barraAssumir(c)) return;
+  usarSugestaoZap(); enviarZap();
+}
+// E3.2 · o "Próximo passo" da conversa abre a ficha do cliente em Lembretes, com a conversa ao lado
+async function proxZap(cliId, iso){ await fichaComZap(cliId); if(clienteAberto===cliId) maDia(iso); }
 async function enviarZap(){
   const t = document.getElementById("zap-txt"), txt = (t.value||"").trim();
   const conv = zapAberta;   // F517 · a conversa do início vale até o fim, mesmo que a tela mude durante a gravação

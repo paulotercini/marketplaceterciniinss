@@ -292,6 +292,7 @@ function celPrincipalHtml(c, creds, k){
       <div class="cel-dado"><span class="cel-rot">CPF</span><b class="cel-val">${c.cpf ? fmtCpf(c.cpf) : "não informado"}</b>${c.cpf ? `<button class="btn-mini" onclick="copiar('${escJs(c.cpf)}','CPF copiado')">Copiar</button>` : ""}</div>
       <div class="cel-dado"><span class="cel-rot">Meu INSS</span><b class="cel-val cel-txt">${cr ? "••••••" : "sem senha"}</b>${cr ? `<button class="btn-mini" onclick="copiarCred('${cr.id}')" title="Copiar senha">Copiar<span class="sr-only"> senha</span></button>` : ""}${c.cpf ? `<button class="btn-mini" onclick="entrarMeuInss('${c.id}')">Abrir ↗</button>` : ""}</div>
       <div class="cel-dado"><span class="cel-rot">Telefone</span><b class="cel-val">${c.telefone ? esc(fmtTelBR(c.telefone)) : "não informado"}</b>${c.telefone ? `<a class="btn-mini" href="tel:${esc(soDig(c.telefone))}">Ligar</a>` : ""}</div>
+      ${/* E2.1 · no celular o Principal também diz quantos dados faltam para as peças */""}${(n => n ? `<div class="cel-dado cel-falta"><span class="cel-rot">Cadastro</span><b class="cel-val cel-txt">Corrigir: ${n===1 ? "1 dado" : `${n} dados`} para as peças</b><button type="button" class="btn-mini" onclick="celCadIr('mais')">Corrigir</button></div>` : "")(cadFaltandoChaves(c).length)}
     </div>
     <p class="meio-sub cel-rodape">Advogado responsável: <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')">${esc(adv ? adv.nome : "escolher")}</button> · ${ativos ? "Cliente ativo" : "Sem caso em andamento"}</p>
   </div>`;

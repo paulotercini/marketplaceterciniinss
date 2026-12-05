@@ -259,6 +259,10 @@ function dashboardPe(k, ands){
   if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
   if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
+  // E2.3 · a fase que não existe também é uma linha, com a situação em chip (fora da contagem de .db-and)
+  if(and){ const v = abasVisiveis(k, ands);
+    and += [["conselho","CRPS","crps","Sem recurso"],["judicial","Judicial","cnj","Não ajuizado"]].filter(([f,,a])=>!liga(f) && f!==fase && !v[a])
+      .map(([,rot,,sit])=>`<section class="db db-fase-vazia" aria-label="${rot}"><div class="db-cab"><h3>${rot}</h3><span class="hon-sit hon-cinza">${sit}</span></div></section>`).join(""); }
   return and ? `<div class="db-dash db-pe">${and}</div>` : "";
 }
 async function alternarCartao(id, f){

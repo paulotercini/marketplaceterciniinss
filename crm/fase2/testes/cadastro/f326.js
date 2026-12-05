@@ -98,8 +98,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // ── 1. a aba Prazos ──────────────────────────────────────────────────────
   await abrir(2);
   await p.click('.mt[data-vv="5"]');
-  await p.waitForSelector(".pzc-hero");
-  const aba = await p.evaluate(() => ({ hero: document.querySelector(".pzc-hero h2").textContent, n: document.querySelector(".pzc-hero-n b").textContent,
+  await p.waitForSelector(".pzc-hero:not(.md-fatal)");
+  const aba = await p.evaluate(() => ({ hero: document.querySelector(".pzc-hero:not(.md-fatal) h2").textContent, n: document.querySelector(".pzc-hero:not(.md-fatal) .pzc-hero-n b").textContent,
     venc: document.querySelector(".pzc-g-venc .pzc-gn") && document.querySelector(".pzc-g-venc .pzc-gn").textContent,
     grupos: [...document.querySelectorAll(".pzc-gt > span:first-child")].map(x => x.textContent), linhas: document.querySelectorAll(".pzc-lin").length }));
   conf("a aba abre pelo próximo prazo fatal, em número grande", /Recurso ao CRPS/.test(aba.hero) && /^\d+$/.test(aba.n));
@@ -111,7 +111,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => pzNat("todos"));
 
   // ── 2. a janela do prazo, por cima da aba ────────────────────────────────
-  await p.click(".pzc-hero .pzc-pri");
+  await p.click(".pzc-hero:not(.md-fatal) .pzc-pri");
   await p.waitForSelector("#painel-prazo.aberto.pp-prazo"); await p.waitForTimeout(350);
   const jan = await p.evaluate(() => { const el = document.getElementById("painel-prazo");
     return { sobre: el.classList.contains("pp-sobre"), veu: !!document.getElementById("pp-veu"), h2: el.querySelector("h2").textContent,
@@ -218,9 +218,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await abrir(5);
   await p.waitForSelector(".pzc-lin");
   const cel = await p.evaluate(() => { const l = document.querySelector(".pzc-lin"), a = l.querySelector(".pzc-abrir").getBoundingClientRect(), r = l.getBoundingClientRect();
-    return { seg: getComputedStyle(document.querySelector(".pzc-seg")).display, cobre: Math.abs(a.width - r.width) < 3 && Math.abs(a.height - r.height) < 3,
+    return { seg: getComputedStyle(document.querySelector(".pzc-seg")).display, acao: getComputedStyle(l.querySelector(".pzc-abrir")).opacity === "1" && a.height >= 44 && a.right <= r.right,
+      nat: getComputedStyle(l.querySelector(".pzc-nat")).display === "none",
       caso: getComputedStyle(l.querySelector(".pzc-caso")).display !== "none", rola: document.documentElement.scrollWidth <= 390 }; });
-  conf("no celular a lista vira cartões que se tocam inteiros", cel.seg === "none" && cel.cobre && cel.caso);
+  // E1.2 · no celular ficam a data, o título e a ação à vista (44 px); o chip de natureza some
+  conf("no celular a linha mostra data, título e o Abrir à vista, sem o chip de natureza", cel.seg === "none" && cel.acao && cel.nat && cel.caso);
   conf("no celular a aba não rola de lado", cel.rola);
   conf("a revisão que fica depois do cumprido é compromisso, e não prazo fatal", await p.evaluate(() =>
     [...document.querySelectorAll('.pzc-lin[data-nat="compromisso"]')].some(l => /revisa/i.test(l.textContent))

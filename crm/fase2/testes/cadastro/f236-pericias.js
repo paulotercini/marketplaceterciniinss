@@ -236,8 +236,8 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
     txt: l.textContent.replace(/\s+/g, " "), forte: (l.querySelector(".tl-bt.forte") || {}).textContent })));
   const perD = cardD.filter(c => c.ev === ED.id || c.ev === ED2.id), atD = cardD.find(c => c.ev === EAT.id);
   conf("'Perícia' e 'Perícia médica' do mesmo dia são uma perícia só (a do PAT, com o local)", perD.length === 1 && perD[0].ev === ED.id && /APS Centro/.test(perD[0].txt), cardD);
-  conf("o aviso anotado no To Do vale: 'cliente avisado · Amanda', sem o botão Avisar cliente", perD[0] && /^cliente avisado · Amanda, \d\d\/\d\d$/.test(perD[0].est) && !/Avisar cliente/.test(perD[0].txt) && perD[0].forte === "Preparar", perD[0]);
-  conf("o atendimento de preparação não pede aviso nem roteiro", atD && atD.est === "marcado" && !/Avisar cliente|Preparar/.test(atD.txt), atD);
+  conf("o aviso anotado no To Do vale: 'cliente avisado · Amanda', sem o botão Avisar", perD[0] && /^cliente avisado · Amanda, \d\d\/\d\d$/.test(perD[0].est) && !/Avisar/.test(perD[0].txt) && perD[0].forte === "Preparar", perD[0]);
+  conf("o atendimento de preparação não pede aviso nem roteiro", atD && atD.est === "marcado" && !/Avisar|Preparar/.test(atD.txt), atD);
   await p.evaluate(() => { abaAtiva = 2; repintarFicha(); }); await espera(150);
   const cD = await cartoes();
   /* F666 · o quadro de Prazos saiu do Caso */ false && conf("Prazos e compromissos: 'Perícia · avisado' e o atendimento sem 'avisar'", cD.some(c => c.tipo === "Perícia · avisado" && c.data === br(iso(9))) && cD.some(c => c.tipo === "Atendimento pré-perícia" && c.data === br(iso(6))), cD);
@@ -261,7 +261,7 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   conf("e Nas outras abas também", /Julgamento \d\d\/\d\d às 09:00/.test(await p.evaluate(() => (document.querySelector(".outras-abas") || {}).textContent || "")));
   await p.evaluate(() => { abaAtiva = 3; repintarFicha(); }); await espera(150);
   const cardE = await p.evaluate(id => { const l = document.querySelector(`li.tl-pericia[data-ev="${id}"]`); return l ? { est: l.querySelector(".per-est").textContent, txt: l.textContent } : null; }, EE.id);
-  conf("o cartão do julgamento não pede aviso nem preparação", cardE && cardE.est === "sessão marcada" && !/Avisar cliente|Preparar/.test(cardE.txt), cardE);
+  conf("o cartão do julgamento não pede aviso nem preparação", cardE && cardE.est === "sessão marcada" && !/Avisar|Preparar/.test(cardE.txt), cardE);
   const msgE = await p.evaluate(id => lembreteDoEvento(id).texto, EE.id);
   conf("e o recado ao cliente fala da sessão de julgamento, sem 'leve documento'", /sessão de julgamento do seu recurso/.test(msgE) && !/documento com foto|exames/.test(msgE), msgE);
 

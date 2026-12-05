@@ -1257,6 +1257,13 @@ function linhasDeDatas(cliId){
       edita:`onchange="gravarPrazoDoc('${t.id}',this.value)"`,
       acao:`<button class="btn-mini" onclick="concluirTarefaSolta('${t.id}')">✔ ${doc?"recebido":"feito"}</button>`});
   });
+  // E3.5c · o documento pedido no pré-caso (cliente ainda sem caso) também é data do cliente, com o Cobrar da aba Pré-caso
+  docsPreCasoComData().filter(t=>t.cliente_id===cliId).forEach(t=>{
+    const nome = semEmoji(t.titulo).trim();
+    linhas.push({data:t.prazo, ico:"📄", natureza:"compromisso", cru:true, rotulo:"Documento pedido", resumo:cortaFrase(nome, 70),
+      rot:`<b>${esc(nome)}</b> <small class="qd-de">Pedido ao cliente no pré-caso: entrega até esta data</small>`, edita:"",
+      acao:`<button class="btn-mini" onclick="cobrarDocsPc('${cliId}')" title="mensagem pronta ao cliente, para conferir e enviar">Cobrar</button>`});
+  });
   ((D.casosDoCliente.get(cliId))||[]).forEach(x=>{
     if(x.fase==="encerrado") return;
     // F236 · as datas que cobram ação valem nos DOIS visuais. O clássico, o padrão da equipe, não via a exigência, o
@@ -1545,7 +1552,7 @@ function linhasDeDatas(cliId){
       linhas.push({data:pg.vencimento, ico:"💰", natureza:"compromisso", casoId:x.id, cru:true, rotulo:venceu?"Honorários a cobrar":"Honorários",
         rot:`<b>Honorários${venceu?" a cobrar":""} · ${pgSemValor(pg)?"a calcular":moedaBR(pg.valor)}</b> <small class="qd-de">${esc(origemPgto(pg))} · ${esc(tituloCaso(x))}${x.fase==="encerrado"?" (encerrado)":""}</small>`,
         clique:`onclick="abaAtiva=4;repintarFicha()"`, edita:"",
-        acao: venceu && cobravel(pg) ? `<button class="btn-mini" onclick="abrirCobranca('${pg.id}')" title="mensagem de cobrança pronta">💬 cobrar</button>` : ""});
+        acao: venceu && cobravel(pg) ? `<button class="btn-mini" onclick="abrirCobranca('${pg.id}')" title="mensagem de cobrança pronta">Cobrar</button>` : ""});
     });
   // F62 · o prazo fatal ADOTA o lembrete decorrente (pedido do Paulo: a
   // anotação com prazo cria duas datas — lembrar antes + data fatal — e as

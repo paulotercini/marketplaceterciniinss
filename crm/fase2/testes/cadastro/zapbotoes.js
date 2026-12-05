@@ -186,10 +186,10 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     conf("as mensagens ocupam ao menos 75 % da tela", await p.$eval("#zap-msgs", e => e.getBoundingClientRect().height / innerHeight) >= 0.75);
     conf("a hora fica na linha do texto da mensagem curta", await p.evaluate(() => { const b = document.querySelector("#zb-m4");
       return b.getBoundingClientRect().height < 36; }));
-    // F361 · ninguém atende: o Assumir fica no topo, verde e com a palavra, também no celular
+    // F361 · ninguém atende: o Assumir fica no topo, com a palavra, também no celular; E1.1 · na cor da ação (cobalto), não em verde
     conf("o Assumir fica em destaque no topo da conversa", await vis(".zap-topo .zt-assumir")
       && (await p.$eval(".zap-topo .zt-assumir", e => e.innerText)).includes("Assumir")
-      && await p.$eval(".zap-topo .zt-assumir", e => getComputedStyle(e).backgroundColor === "rgb(30, 126, 52)")
+      && await p.$eval(".zap-topo .zt-assumir", e => { const t = document.createElement("i"); t.style.background = "var(--azul)"; document.body.appendChild(t); const az = getComputedStyle(t).backgroundColor; t.remove(); return getComputedStyle(e).backgroundColor === az; })
       && await p.$eval(".zap-topo .zt-assumir", e => e.scrollWidth <= e.clientWidth + 1));   // a palavra não se corta
     await p.tap(".zap-topo .zt-assumir"); await p.waitForTimeout(300);
     await p.tap(".zt-id h2"); await p.waitForTimeout(150);
