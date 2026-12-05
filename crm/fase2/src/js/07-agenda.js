@@ -1017,11 +1017,23 @@ async function decidirSugestao(id, status, enviada=false){
 }
 
 // ── 📥 Menções (caixa de entrada) ─────────────────────────────────────────
+// F1070 · o contador e a tela tratam os últimos 30 dias; as não lidas mais antigas ficam num grupo com "Resolver as antigas"
+const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim); };
+async function resolverMencoesAntigas(){
+  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id)).map(m=>m.id);
+  for(let i=0; i<ids.length; i+=150)
+    await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({lida_em:new Date().toISOString()})});
+  D.mencoes = D.mencoes.filter(m=>rec.has(m.id)); aviso(`${ids.length} menções antigas resolvidas`, false); montarSidebar(); render();
+}
 function renderMencoes(){
   tituloLista("📥 Menções");
   document.getElementById("sub-lista").textContent=
     "Pendências em que alguém citou você: @ num andamento, caso novo ou cliente novo da recepção aguardando o primeiro atendimento.";
-  document.getElementById("conteudo-meio").innerHTML = D.mencoes.map(m=>{
+  const rec = mencoesRecentes(), nAnt = D.mencoes.length - rec.length;
+  document.getElementById("conteudo-meio").innerHTML = (nAnt ? `<div class="mencao"><div class="texto">${nAnt} menção(ões) sem leitura com mais de 30 dias. Não entram no contador.</div>
+      <div class="acoes"><button class="btn-mini" onclick="resolverMencoesAntigas()">Resolver as antigas</button></div></div>` : "")
+    + rec.map(m=>{
     const de=D.colPorId.get(m.de_id), k=m.caso_id&&D.casoPorId.get(m.caso_id),
           c=(k&&D.cliPorId.get(k.cliente_id)) || (m.cliente_id&&D.cliPorId.get(m.cliente_id)) || null;
     return `<div class="mencao">

@@ -142,7 +142,7 @@ function montarD(r){
   D = {excluidos:{clientes:[],casos:[]}};
   [clientes, casos] = separarExcluidos(clientes||[], casos||[]);   // F1022
   D = {excluidos:D.excluidos, colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref};
-  D._bruto1 = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, qualid:r.qualid, seguidores:r.seguidores};
+  D._bruto1 = {colaboradores, clientes, casos, atribuicoes, tarefas, eventos, pagamentos, meudia, mencoes, apos, listaPref, cfgs, tarefasAnd, lembs, atrTodo:r.atrTodo, qualid:r.qualid, seguidores:r.seguidores};
   D.seguidores = r.seguidores||[];   // F441
   D.lembretes = lembs||[];
   D.qualidade = r.qualid===undefined ? [] : r.qualid;   // F282 · null: rodar o schema_qualidade.sql
@@ -150,6 +150,7 @@ function montarD(r){
   completarD(r);
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
+  D.atrTodo = r.atrTodo || null;
   // a cor do colaborador entra crua em dezenas de style="background:..." —
   // sanear UMA vez aqui protege todos os pontos de render de uma vez
   for(const co of D.colaboradores||[])
@@ -1181,6 +1182,28 @@ function tituloLista(rot){
 // F827 · o menu conta o mesmo que a aba Novas (pintarListaZap): minhas ou que cubro, abertas, com não lida, fora da IA
 function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" && !comIaZap(z) && z.nao_lidas>0
     && (z.atendente_id===eu.id || cobrindoZap(z))).length; }
+// F1070 · os números do Microsoft To Do, gravados pela sincronização (config_app todo_contagem) e pela rotina do
+// computador do escritório (todo_meu_dia, todo_atribuicoes). null = sem o número do To Do: vale o do CRM.
+function todoCfg(ch){ try{ return JSON.parse(D.config.get(ch)||"null"); }catch(e){ return null; } }
+function contTodo(id){
+  if(id==="meudia"){ const m=todoCfg("todo_meu_dia"); return m && m.dia===hoje() && Array.isArray(m.ids) ? m.ids.length : null; }
+  if(id==="minhas") return D.atrTodo ? new Set(D.atrTodo.map(x=>x.todo_task_id)).size : null;
+  const c = todoCfg("todo_contagem"); if(!c) return null;
+  if(id==="importante" || id==="planejado") return c[id] ?? null;
+  if(id.startsWith("lista:")) return c.listas && id.slice(6) in c.listas ? c.listas[id.slice(6)] : null;
+  const f = id.startsWith("fase:") ? id.slice(5) : null;
+  const l = f==="prazo" ? "🗓 Tarefas com Prazo" : f==="marcos" ? "☕ Marcos" : LISTA_DA_FASE[f];
+  return l && c.listas && l in c.listas ? c.listas[l] : null;
+}
+// o número do To Do e, se o CRM contar outro, o aviso ≠ com os dois no título
+function contadorTodo(id, nCrm){
+  const t = contTodo(id);
+  if(t==null) return nCrm ? `<span class="cont">${nCrm}</span>` : "";
+  // Importante e Atribuídas a mim contam outra coisa no CRM (estrela do CRM, casos): o número dele vai ao título, sem ≠
+  const proprio = {importante:"com estrela do CRM", minhas:"casos atribuídos no CRM"}[id];
+  const dif = !proprio && (nCrm||0)!==t ? `<span class="div-todo" title="${esc(`Divergência. To Do: ${t} · CRM: ${nCrm||0}`)}">≠</span>` : "";
+  return `<span class="cont" title="${esc(`${t} no Microsoft To Do${proprio ? ` · ${nCrm||0} ${proprio}` : ""}`)}">${t}</span>${dif}`;
+}
 function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
@@ -1188,7 +1211,7 @@ function montarSidebar(){
     ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
         + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
-    ["mencoes","📥 Menções", D.mencoes.length],
+    ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
     ["planejado","🗓️ Planejado", quantosNoPlanejado()],
     // F151 · a ocupação da próxima quarta ("9/14"), quando a agenda está ligada
@@ -1250,13 +1273,16 @@ function montarSidebar(){
   document.getElementById("grupo-visoes").parentElement.style.display = "";
   document.getElementById("grupo-fases").innerHTML = ordemDasFases().map(([f,rot])=>{   // F867 · Tarefas com Prazo volta ao menu (Paulo, 29.11.2026); segue também no Planejado
     const {n, tit} = contagemDaLista(f);
-    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${tit?` title="${esc(tit)}"`:""}>${n}</span>`:""}</div>`
+    return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${contTodo("fase:"+f)!=null ? contadorTodo("fase:"+f, n) : n?`<span class="cont"${tit?` title="${esc(tit)}"`:""}>${n}</span>`:""}</div>`
       + (f==="aposentadoria_futura" ? itemContrib(rotu) : "");
   }).join("")
   // F68 · os casos de acompanhamento MANUAL têm a lista própria de checagem
   + (m=>`<div class="lista-item" role="button" tabindex="0" data-v="checagem" aria-label="Checagem manual">${
       rotu("🔎 Checagem manual")}${m?`<span class="cont">${m}</span>`:""}</div>`)(
       ativos().filter(k=>k.acompanhamento==="manual").length);
+  // F1070 · Pagamentos e Marcos também na barra antiga (as mesmas listas do To Do nos dois temas)
+  document.getElementById("grupo-fases").innerHTML += [["pagamento","💵 Pagamentos"],["marcos","☕ Marcos"]].map(([f,rot])=>
+    `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${contadorTodo("fase:"+f, casosDaFase(f).length)}</div>`).join("");
   // F857 · relatório de divergência: só aparece quando há caso movido no CRM que o To Do ainda não acompanhou
   { const nm = casosDaFase("movidos").length;
     if(nm) document.getElementById("grupo-fases").innerHTML += `<div class="lista-item" role="button" tabindex="0" data-v="fase:movidos" aria-label="Movidos no CRM">${
@@ -1294,13 +1320,15 @@ function montarSidebar(){
   gm.innerHTML = "";
   if(temaV10() && !visaoColab()){
     const item = (id,rot,n,extra="") => `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${
-      extra || (n?`<span class="cont">${n}</span>`:"")}</div>`;
+      extra || contadorTodo(id, n)}</div>`;   // F1070
     const nMd = quantosNoMeuDia();
     const dd = Object.fromEntries(din.map(x=>[x[0],x]));
     document.getElementById("grupo-dinamicas").innerHTML =
-      item("meudia","☀️ Meu Dia",nMd, nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
+      item("meudia","☀️ Meu Dia",nMd, contTodo("meudia")!=null   // F1070 · o número é o Meu Dia do To Do; vencidas em vermelho ao lado
+          ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
+          : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])
-      + item("mencoes","📥 Menções",D.mencoes.length)
+      + item("mencoes","📥 Menções",mencoesRecentes().length)   // F1070
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
@@ -1311,6 +1339,10 @@ function montarSidebar(){
     const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982
     document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>visiveis.includes(f))
       .map(([f,rot])=>item("fase:"+f, rotV[f]||rot, nFase(f)) + (f==="aposentadoria_futura" ? itemContrib(rotu) : "")).join("");   // F602
+    // F1070 · as listas do To Do que faltavam no menu, com o número dele: Pagamentos, Marcos e Tarefas (esta abre as Minhas Tarefas)
+    document.getElementById("grupo-fases").innerHTML += item("fase:pagamento","💵 Pagamentos",casosDaFase("pagamento").length)
+      + item("fase:marcos","☕ Marcos",casosDaFase("marcos").length)
+      + (contTodo("lista:Tarefas")!=null ? item("particulares","✅ Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
     const vis = document.getElementById("grupo-visoes");
     const tmp = document.createElement("div"); tmp.innerHTML = vis.innerHTML;

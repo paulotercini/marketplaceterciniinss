@@ -2390,6 +2390,12 @@ def main(argv=None):
             subir_rest(mapa)
         except BancoRecusou as e:
             sys.exit(str(e))
+        if dados.get("contagem"):   # F1070 · contadores do To Do; falha aqui não derruba a sincronização
+            try:
+                _cfg_gravar(os.environ["SUPABASE_URL"].strip(), os.environ["SUPABASE_SERVICE_KEY"].strip(),
+                            "todo_contagem", dados["contagem"])
+            except Exception as e:                          # noqa: BLE001
+                print(f"  aviso: contagem do To Do não gravada ({e})")
         print("importação concluída.")
 
 

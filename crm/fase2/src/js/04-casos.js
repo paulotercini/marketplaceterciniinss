@@ -475,6 +475,15 @@ function renderBase(){
     subt="Casos marcados como acompanhamento MANUAL (ex.: E-SISREC com a senha do cliente). O ✓ no cartão do caso registra a checagem — nunca checados primeiro, depois os mais antigos."; }
   else { titulo=visao; casosSel=[]; }
   tituloLista(titulo); sub.textContent=subt;
+  // F1070 · filtro por origem: o que está no To Do (mesma lista ou ⭐ do To Do) e o que existe apenas no CRM
+  if(visao==="importante" || visao.startsWith("fase:")){
+    const f = visao.slice(5), l = f==="prazo" ? "🗓 Tarefas com Prazo" : f==="marcos" ? null : LISTA_DA_FASE[f];
+    const doTodo = k => !!k.todo_task_id && (visao==="importante" ? !!k.todo_importante : !l || listaDe(k)===l);
+    const o = ler("crm_origem") || "";
+    if(o) casosSel = casosSel.filter(k=>o==="todo" ? doTodo(k) : !doTodo(k));
+    const b = (v,t) => `<button class="btn-mini${o===v?" forte":""}" onclick="guardar('crm_origem','${v}');render()">${t}</button>`;
+    sub.insertAdjacentHTML("beforeend", ` <span class="filtro-origem">${b("","Todos")}${b("todo","Só To Do")}${b("crm","Apenas do CRM")}</span>`);
+  }
   // F236 · as listas abrem na pessoa (decisão do Paulo, 17.10.2026); filtradas, dizem quantas mostram de quantas
   // e segue a regra única de "de quem é" (ehDoColab), com a conta do que ficou de fora
   const nTodos = casosSel.length;

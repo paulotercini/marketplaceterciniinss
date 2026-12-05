@@ -294,6 +294,15 @@ def carregar_graph():
     return pares
 
 
+def contagem_todo(abertas, nomes_listas):
+    por = {n: 0 for n in nomes_listas}
+    for t in abertas:
+        por[t["lista"]] = por.get(t["lista"], 0) + 1
+    return {"listas": por, "importante": sum(1 for t in abertas if t["importante"]),
+            "planejado": sum(1 for t in abertas if t["prazo"]),
+            "em": datetime.datetime.now().isoformat(timespec="seconds")}
+
+
 def montar(pares):
     tarefas = []
     for lista_nome, brutas in pares:
@@ -319,8 +328,11 @@ def montar(pares):
     listas = [n for n in LISTAS_PRINCIPAIS if n in nomes_listas]
     listas += sorted(n for n in nomes_listas if n not in LISTAS_PRINCIPAIS)
 
+    abertas = [t for t in tarefas if not t["concluida"]]
     return {
         "gerado_em": datetime.datetime.now().isoformat(timespec="seconds"),
+        # F1070 · os números que o To Do mostra, para o CRM conferir os contadores das listas
+        "contagem": contagem_todo(abertas, nomes_listas),
         "colaboradores": COLABORADORES,
         "listas_principais": [n for n in LISTAS_PRINCIPAIS if n in nomes_listas],
         "listas": listas,

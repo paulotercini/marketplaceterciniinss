@@ -5,7 +5,7 @@ com a tabela `assignments`. Este script lê uma CÓPIA desse banco (o original n
 tarefas abertas atribuídas a todo_atribuicoes_aplicar() no Supabase. Nada se escreve no To Do.
 Exige SUPABASE_URL e SUPABASE_SERVICE_KEY no ambiente (ou no arquivo .env ao lado deste script).
 """
-import glob, json, os, pathlib, shutil, sqlite3, sys, tempfile, urllib.request
+import datetime, glob, json, os, pathlib, shutil, sqlite3, sys, tempfile, urllib.request
 
 AQUI = pathlib.Path(__file__).resolve().parent
 SQL = """select t.online_id, coalesce(m.display_name, a.assignee_display_name)
@@ -15,13 +15,24 @@ SQL = """select t.online_id, coalesce(m.display_name, a.assignee_display_name)
           group by 1, 2"""
 
 
-def ler(caminho):
+def meu_dia(con, hoje):
+    """F1070 · tarefas abertas no "Meu Dia" do To Do (a Graph não expõe). O app grava o dia em tasks.committed_day."""
+    cols = {c[1] for c in con.execute("pragma table_info(tasks)")}
+    if "committed_day" not in cols:
+        return None
+    return [t for (t,) in con.execute(
+        "select online_id from tasks where deleted = 0 and status != 'Completed' and online_id is not null"
+        " and substr(committed_day, 1, 10) = ?", (hoje,))]
+
+
+def ler(caminho, hoje=None):
     with tempfile.TemporaryDirectory() as d:
         copia = os.path.join(d, "td.db")
         shutil.copy2(caminho, copia)
         con = sqlite3.connect(copia)
         try:
-            return [{"t": t, "r": r} for t, r in con.execute(SQL) if r]
+            return ([{"t": t, "r": r} for t, r in con.execute(SQL) if r],
+                    meu_dia(con, hoje or datetime.date.today().isoformat()))
         finally:
             con.close()
 
@@ -43,15 +54,28 @@ def env():
     return os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_KEY"]
 
 
-def main():
-    linhas = ler(banco())
-    if not linhas:  # banco vazio ou app desconectado: não apagar as atribuições do CRM por engano
-        sys.exit("nenhuma atribuição lida; nada enviado")
-    url, chave = env()
-    req = urllib.request.Request(url + "/rest/v1/rpc/todo_atribuicoes_aplicar", json.dumps({"p": linhas}).encode(),
-                                 {"apikey": chave, "Authorization": "Bearer " + chave, "Content-Type": "application/json"})
+def enviar(url, chave, caminho, corpo, prefer=None):
+    cab = {"apikey": chave, "Authorization": "Bearer " + chave, "Content-Type": "application/json"}
+    if prefer:
+        cab["Prefer"] = prefer
+    req = urllib.request.Request(url + caminho, json.dumps(corpo).encode(), cab)
     with urllib.request.urlopen(req, timeout=60) as r:
         print(r.read().decode())
+
+
+def main():
+    linhas, md = ler(banco())
+    url, chave = env()
+    if md is not None:   # F1070 · Meu Dia do To Do vai a config_app (todo_meu_dia), lido pelo contador do CRM
+        enviar(url, chave, "/rest/v1/config_app", [{"chave": "todo_meu_dia", "valor": json.dumps(
+            {"dia": datetime.date.today().isoformat(), "ids": md,
+             "em": datetime.datetime.now().isoformat(timespec="seconds")})}],
+            "resolution=merge-duplicates,return=minimal")
+    else:
+        print("aviso: o banco do To Do não tem committed_day; Meu Dia não enviado")
+    if not linhas:  # banco vazio ou app desconectado: não apagar as atribuições do CRM por engano
+        sys.exit("nenhuma atribuição lida; nada enviado")
+    enviar(url, chave, "/rest/v1/rpc/todo_atribuicoes_aplicar", {"p": linhas})
 
 
 if __name__ == "__main__":
