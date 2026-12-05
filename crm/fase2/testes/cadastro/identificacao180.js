@@ -88,9 +88,7 @@ const RETRATO = process.env.RETRATO_DIR;
   conf("telefone com a marca WhatsApp, abrir conversa e + telefone",
     await p.evaluate(() => { const t = document.querySelector(".idf-card .cad-tel"); return /WhatsApp/.test(t.textContent) && /abrir conversa/.test(t.textContent)
       && /telefone/.test(document.querySelector('.idf-card button[onclick^="novoTelefone"]').textContent); }));
-  conf("Parentes ou amigos continua recolhido atrás do +",
-    await p.evaluate(() => { const b = [...document.querySelectorAll("button.cad-mini")].find(x => /Parentes ou amigos/.test(x.textContent));
-      return b && b.getAttribute("aria-expanded") === "false" && ![...document.querySelectorAll(".cad-tit")].some(x => /Parentes ou Amigos/i.test(x.textContent)); }));
+  conf("F1074 · a Família e contatos fica à vista", await p.evaluate(() => [...document.querySelectorAll(".cad-tit")].some(x => /Família e contatos/.test(x.textContent))));
   if (RETRATO) await p.screenshot({ path: path.join(RETRATO, "identificacao180.png"), fullPage: true });
   await p.click('.idf-chip[data-falta="endereco"]');
   await p.waitForTimeout(300);

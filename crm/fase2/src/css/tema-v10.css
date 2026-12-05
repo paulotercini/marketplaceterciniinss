@@ -4550,3 +4550,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 </style>
 </head>
 
+/* F1074 · Mais dados e o que não é identificação, recolhidos */
+.idf-mais{margin-top:8px}
+.idf-mais>summary{cursor:pointer;color:var(--cinza);font-size:13px;padding:4px 0}
+.idf-outros{grid-column:1/-1}

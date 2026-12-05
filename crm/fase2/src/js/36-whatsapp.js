@@ -1008,7 +1008,6 @@ function fichaIdentificacao(c, creds){
             ${c.cpf?`<button class="cad-mini" onclick="event.stopPropagation();copiar('${c.cpf}','CPF copiado')">${CAD_IC.copiar}copiar</button>`:""}</div>
         </div>
         ${cadCampoSenha(c, "meu_inss", "Senha Meu INSS", credInss, 4)}
-        ${cadCampo(c, "pis_nit", 4, undefined, {rot:"PIS / NIT (todos)"})}
         ${cadCampoCnis(c)}
         ${outrasCreds.map(cr=>cadCampoSenha(c, cr.tipo, "Senha "+esc(cr.tipo.replace("_"," ")), cr)).join("")}
         ${cadCampoPasta(c)}
@@ -1025,10 +1024,13 @@ function fichaIdentificacao(c, creds){
         </div>
         ${cadCampo(c, "sexo", 4)}
         ${cadCampo(c, "estado_civil", 4)}
+        ${/* F1074 · plano da ficha (05.12.2026): o dado raro sai da vista, em Mais dados */""}
+        <details class="idf-mais"${[c.pis_nit, c.profissao, c.nome_mae, c.origem].every(Boolean) ? "" : " open"}><summary>Mais dados</summary>
+        ${cadCampo(c, "pis_nit", 4, undefined, {rot:"PIS / NIT (todos)"})}
         ${cadCampo(c, "profissao", 4)}
         ${cadCampo(c, "nome_mae", 4)}
-        ${/* F163 · o representante legal subiu para o cartão do nome */""}
         ${cadCampo(c, "origem", 4)}
+        </details>
       </section>
 
       <section class="idf-card" aria-labelledby="idf-con">
@@ -1060,11 +1062,14 @@ function fichaIdentificacao(c, creds){
         </div>
         ${cadCampoEndereco(c)}
       </section>
+      ${/* F1074 · o que não é identificação fica recolhido */""}
+      <details class="idf-mais idf-outros"><summary>Atendimentos, notas e qualidade</summary>
       ${caixaAposCadastro(c)}
       ${caixaAtendimentos(c)}
       ${caixaNotasTodo(c)}
       ${caixaTranscricoes(c)}
       ${caixaQualidade(c)}
+      </details>
       ${/* onda 0 · o dossiê também na Identificação, que está sempre à vista */""}
       <div class="idf-dossie">${caixaDossie(c)}
         <button class="cad-mini idf-dz-run" style="margin-top:6px" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
