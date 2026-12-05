@@ -89,7 +89,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c1, k1);
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const linhas = await p.locator(".tq .tq-it").evaluateAll(es => es.map(e => e.innerText.replace(/\s+/g, " ")));
-  conf("cabeçalho vermelho Prazos e tarefas com a contagem", /Prazos e tarefas\s*3/i.test(await p.locator(".tq .tq-cab").innerText()) && await p.evaluate(() => getComputedStyle(document.querySelector(".tq-cab")).backgroundColor === "rgb(180, 35, 24)"));
+  // F1089: cabeçalho rosa com texto vermelho escuro e linha vermelha embaixo (mescla aprovada pelo Paulo, 05.12)
+  conf("cabeçalho rosa Prazos e tarefas com a contagem e linha vermelha", /Prazos e tarefas\s*3/i.test(await p.locator(".tq .tq-cab").innerText()) && await p.evaluate(() => { const s = getComputedStyle(document.querySelector(".tq-cab")); return s.backgroundColor === "rgb(252, 238, 237)" && s.color === "rgb(140, 29, 24)" && s.borderBottomColor === "rgb(179, 38, 30)"; }));
   conf("três linhas em ordem de data, a tarefa, o prazo fatal e a do Marcos", linhas.length === 3 && /^Tarefa/.test(linhas[0]) && /^Prazo fatal/.test(linhas[1]) && /M/.test(linhas[2]));
   conf("contagem em dias, em vermelho até 3 dias", /em 3 dias/.test(linhas[0]) && await p.locator(".tq .tq-it").first().locator(".tq-conta.urg").count() === 1 && /em 6 dias/.test(linhas[1]));
   conf("a descrição vem da anotação, sem o carimbo", /Manifestar sobre o laudo pericial/.test(linhas[1]) && !/\[PRAZO/.test(linhas[1]));
