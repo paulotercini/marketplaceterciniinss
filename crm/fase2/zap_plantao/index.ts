@@ -1100,7 +1100,12 @@ export const semPedido = (msgs: Msg[] = []) => {
   let j = i;
   while (j >= 0 && msgs[j].direcao === "entrada") j--;
   const r = msgs.slice(j + 1, i + 1);
-  return r.length > 0 && r.every((m) => (m.encaminhada && m.tipo !== "texto" && !String(m.texto || "").trim()) || RX_AUTOMATICA.test(String(m.texto || "")));
+  const midiaEnc = (m: Msg) => m.encaminhada && m.tipo !== "texto" && !String(m.texto || "").trim();
+  // F1084 · imagem de saudação encaminhada com emoji ou "bom dia" solto (05.12.2026) também não recebe resposta
+  const solto = (m: Msg) => m.tipo === "texto" && !m.encaminhada && (cortesia(m.texto) !== null ||
+    String(m.texto || "").toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).every((w) => SAUDA.has(w)));
+  return r.length > 0 && r.some(midiaEnc) && r.every((m) => midiaEnc(m) || solto(m) || RX_AUTOMATICA.test(String(m.texto || "")))
+    || r.length > 0 && r.every((m) => midiaEnc(m) || RX_AUTOMATICA.test(String(m.texto || "")));
 };
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
