@@ -110,7 +110,7 @@ const conf = (nome, v, peso, info) => { pts.push([nome, !!v, peso]); console.log
   const naTela = aid => p.evaluate(x => !!document.querySelector(`[onclick*="'${x}'"]`), aid);
   const patchPrazo = k => banco.escritas.some(e => e.m === "PATCH" && e.t === "casos" && e.ids.includes(k.id) && "prazo" in e.corpo);
   const linhasDia = async c => { await p.evaluate(() => { visao = "planejado"; render(); }); await p.waitForTimeout(500);
-    return p.evaluate(x => [...document.querySelectorAll(`.md-lin[data-cli="${x}"]`)].map(l => l.textContent + " " + ((l.querySelector(".pzc-t")||{}).title||""))   // F1089: o que é a tarefa ficou só no título, c.id); };
+    return p.evaluate(x => [...document.querySelectorAll(`.md-lin[data-cli="${x}"]`)].map(l => l.textContent + " " + ((l.querySelector(".pzc-t")||{}).title||"")), c.id); };   // F1089: o que é a tarefa ficou apenas no título
 
   // ── 1. quem pode apagar (5) ─────────────────────────────────────────────
   await abrir(c1);
