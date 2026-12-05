@@ -7822,6 +7822,12 @@ html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5
 html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5::after{display:none}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5{background:color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco))}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{background:color-mix(in srgb,var(--lc-cor) 16%,var(--p-branco));color:color-mix(in srgb,var(--lc-cor) 70%,var(--p-cinza-44))}
+/* F1092 · a aba Identificação perdia o fundo novo: #detalhe.id-bege pintava o painel de bege; os cartões da ficha recebem a mesma sombra curta.
+   O Escrever passa a morar dentro do cartão Andamentos do Escritório, logo abaixo do título */
+html[data-tema="v10"]:not([data-theme="dark"]) #detalhe.id-bege .painel[data-p="0"]{background:transparent}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.idf-card,.idf-comp,.idf-grade>.idf-nome){box-shadow:var(--fd-sombra)}
+html[data-tema="v10"] .db-escrever{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--borda)}
+html[data-tema="v10"] .db-escrever .escrever{margin:0}
 </style>
 </head>
 <body>
@@ -7834,7 +7840,7 @@ html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.28</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.30</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13068,7 +13074,7 @@ function dbMinhaAcoes(x){
   return `<div class="db-acoes db-sem-bt"><button type="button" class="db-meu" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
     + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
 }
-function dbDespacho(k, ands){
+function dbDespacho(k, ands, comp){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
   // F1003 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
@@ -13092,7 +13098,7 @@ function dbDespacho(k, ands){
   const mais = aberto && resto > 0 ? `<button type="button" class="db-ant" onclick="dbVerAnt('${k.id}', ${nAnt+10})">Ver mais ${Math.min(10, resto)}</button>` : "";
   return `<section class="db db-desp" aria-label="Andamentos do Escritório">
     <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>Andamentos do Escritório</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
-    ${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;
+    ${comp ? `<div class="db-escrever">${comp}</div>` : ""}${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;
 }
 // F492 · a data do andamento, e não a da importação: o PJe guarda a do movimento
 // no origem_id (mov:<num>:2025-03-05T15:33) e o PAT a do portal (atualizacao:<prot>:20251014225036)
@@ -13505,8 +13511,8 @@ function dbDetalhes(k, x){
        <p class="meio-sub">Os demais dados do cabeçalho chegam na próxima leitura do processo pela extensão.</p>`;
   return `<div class="db-pn" role="region" aria-label="Detalhes de ${esc(x.id)}"><h4>Detalhes do processo</h4>${corpo}</div>`;
 }
-function dashboardDoCaso(k, ands){
-  return `<div class="db-dash">${dbDespacho(k, ands)}</div>`;
+function dashboardDoCaso(k, ands, comp){
+  return `<div class="db-dash">${dbDespacho(k, ands, comp)}</div>`;
 }
 // F467: o Último andamento do portal fica abaixo das anotações do escritório (pedido do Paulo de 09.11.2026)
 // F974 · CARTÕES POR SUBPROCESSO (pedido do Paulo de 01.12.2026; criação automática com Desfazer): o agravo interno,
@@ -13607,11 +13613,13 @@ async function alternarCartao(id, f){
   const trilha = {...trilhaDe(k), cartoes:mao};
   await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
+// F1092 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
+// a anotação vai para esse cartão; Prazos e tarefas fica acima dele.
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${composerCaso(k)}${quadroTarefas(k)}${dashboardDoCaso(k, ands)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${quadroTarefas(k)}${dashboardDoCaso(k, ands, composerCaso(k))}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
 // F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
 // e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.

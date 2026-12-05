@@ -171,8 +171,8 @@ function dbDetalhes(k, x){
        <p class="meio-sub">Os demais dados do cabeçalho chegam na próxima leitura do processo pela extensão.</p>`;
   return `<div class="db-pn" role="region" aria-label="Detalhes de ${esc(x.id)}"><h4>Detalhes do processo</h4>${corpo}</div>`;
 }
-function dashboardDoCaso(k, ands){
-  return `<div class="db-dash">${dbDespacho(k, ands)}</div>`;
+function dashboardDoCaso(k, ands, comp){
+  return `<div class="db-dash">${dbDespacho(k, ands, comp)}</div>`;
 }
 // F467: o Último andamento do portal fica abaixo das anotações do escritório (pedido do Paulo de 09.11.2026)
 // F974 · CARTÕES POR SUBPROCESSO (pedido do Paulo de 01.12.2026; criação automática com Desfazer): o agravo interno,
@@ -273,11 +273,13 @@ async function alternarCartao(id, f){
   const trilha = {...trilhaDe(k), cartoes:mao};
   await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
+// F1092 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
+// a anotação vai para esse cartão; Prazos e tarefas fica acima dele.
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${composerCaso(k)}${quadroTarefas(k)}${dashboardDoCaso(k, ands)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${quadroTarefas(k)}${dashboardDoCaso(k, ands, composerCaso(k))}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
 // F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
 // e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.

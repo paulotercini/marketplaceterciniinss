@@ -136,7 +136,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o cartão não tem Anotar, Responder nem Prorrogar (F1003)", await p.locator(".db-desp .btn-mini, .db-desp [data-ae]").count() === 0);
   conf("o ícone do despacho é o do AdvPrev", await p.locator('.db-desp .db-logo img[src="icone-192.png"]').count() === 1);
   conf("o Último andamento fica ao lado do Escritório (F499)", await p.evaluate(() => { const a = document.querySelector(".db-col-dir .db-and"), d = document.querySelector(".db-col-esq .db-desp"); if(!a||!d) return false; const ra = a.getBoundingClientRect(), rd = d.getBoundingClientRect(); return ra.left >= rd.right && Math.abs(ra.top - rd.top) < 200; }));
-  conf("o campo de escrever fica acima do Escritório e só na coluna dele (F985)", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea, .db-col-esq [contenteditable]"), d = document.querySelector(".db-col-esq .db-desp"); return !!e && !!d && e.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 1 && !document.querySelector(".db-col-dir textarea"); }));
+  conf("o campo de escrever fica dentro do Escritório, abaixo do título, e só na coluna dele (F1092)", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea, .db-col-esq [contenteditable]"), d = document.querySelector(".db-col-esq .db-desp"); return !!e && !!d && d.contains(e) && !document.querySelector(".db-col-dir textarea"); }));
   conf("os números não aparecem fechados", await p.locator(".db-n").count() === 0);
   conf("a linha do tempo fica escondida enquanto o Dashboard está fechado", !(await vis(p, ".caso-dir .timeline")));
   conf("o cartão do INSS mostra o último comentário, com a situação (F546)", await p.locator(".db-and").count() === 1 && /Comentário do escritório: Laudo anexado/.test(await p.locator(".db-and .db-mov").textContent()) && !/Perícia médica/.test(await p.locator(".db-and .db-mov").textContent()) && /Em análise/.test(await p.locator(".db-and .db-sub").textContent()) && await p.locator(".db-and .db-logo[aria-label='Abrir no Meu INSS']").count() === 1);
@@ -145,7 +145,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const a = document.querySelector(l + " > .db-ant"), u = [...document.querySelectorAll(l + " " + b)].pop(); if(!a) return false;
     const ra = a.getBoundingClientRect(), rl = document.querySelector(l).getBoundingClientRect(), ru = u ? u.getBoundingClientRect() : null;
     return (!ru || ra.left > ru.right || ra.top >= ru.bottom - 1) && rl.right - ra.right < 4; })) && await p.locator(".db-cab .db-ant").count() === 0);
-  const alvos = await p.evaluate(() => [...document.querySelectorAll(".db button, .db a")].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+  const alvos = await p.evaluate(() => [...document.querySelectorAll(".db button:not(.db-escrever *), .db a:not(.db-escrever *)")].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
   conf(`no computador todo alvo tem 32 px ou mais (${Math.min(...alvos)})`, alvos.length && Math.min(...alvos) >= 32);
   await p.screenshot({ path: path.join(OUT, "pc-fechado.png") });
   await p.locator(".db-desp .db-ant").click(); await p.waitForTimeout(400);
@@ -222,7 +222,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // ── 4 · celular ──
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, cA, kA));
-  const m = await p.evaluate(() => { const alvos = [...document.querySelectorAll(".db button, .db a")].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); });
+  const m = await p.evaluate(() => { const alvos = [...document.querySelectorAll(".db button:not(.db-escrever *), .db a:not(.db-escrever *)")].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); });
     const d = document.querySelector(".caso-dir"); return { alvo: Math.min(...alvos), larg: d.scrollWidth <= d.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1 }; });
   conf(`no celular todo alvo tem 44 px ou mais (${m.alvo})`, m.alvo >= 44);
   conf("no celular nada passa da tela", m.larg);

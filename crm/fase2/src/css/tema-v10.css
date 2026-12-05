@@ -4767,5 +4767,11 @@ html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5
 html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5::after{display:none}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5{background:color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco))}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{background:color-mix(in srgb,var(--lc-cor) 16%,var(--p-branco));color:color-mix(in srgb,var(--lc-cor) 70%,var(--p-cinza-44))}
+/* F1092 · a aba Identificação perdia o fundo novo: #detalhe.id-bege pintava o painel de bege; os cartões da ficha recebem a mesma sombra curta.
+   O Escrever passa a morar dentro do cartão Andamentos do Escritório, logo abaixo do título */
+html[data-tema="v10"]:not([data-theme="dark"]) #detalhe.id-bege .painel[data-p="0"]{background:transparent}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.idf-card,.idf-comp,.idf-grade>.idf-nome){box-shadow:var(--fd-sombra)}
+html[data-tema="v10"] .db-escrever{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--borda)}
+html[data-tema="v10"] .db-escrever .escrever{margin:0}
 </style>
 </head>
