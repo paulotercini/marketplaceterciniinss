@@ -635,6 +635,7 @@ function pintarFicha(){
 
   <div class="painel ${abaAtiva===0?"ativo":""}" data-p="0">
     ${temaV10() && celular() ? celPrincipalHtml(c, creds) : ""}
+    ${barraCliIA(cliId, casoSel, "cadastro")}
     ${painelCadastroFicha(c, ks, creds, vincs, evs)}
     ${/* F1079 · no celular, Excluir e Excluídos saem do cabeçalho e ficam ao pé da Identificação */""}
     ${temaV10() && celular() ? `<p class="cel-excl">${botaoExcluirFicha(cliId)}</p>` : ""}
@@ -714,14 +715,16 @@ function pintarFicha(){
   </div>
 
   <div class="painel ${abaAtiva===5?"ativo":""}" data-p="5">
-    ${abaAtiva===5 ? painelPrazosCliente(cliId) + `<div class="pz-rodape">${pzConcluidos()}${formNovoLembrete(c)}</div>` : ""}
+    ${abaAtiva===5 ? barraCliIA(cliId, casoSel, "lembretes") + painelPrazosCliente(cliId) + `<div class="pz-rodape">${pzConcluidos()}${formNovoLembrete(c)}</div>` : ""}
   </div>
 
   <div class="painel ${abaAtiva===3?"ativo":""}" data-p="3">
+    ${barraCliIA(cliId, casoSel, "pericias")}
     ${painelPericiasFicha(c, ks, evs)}
   </div>
 
   <div class="painel ${abaAtiva===4?"ativo":""}" data-p="4">
+    ${barraCliIA(cliId, casoSel, "honorarios")}
     ${painelPagamentosFicha(ks, ands, pgs, pagK, c)}
   </div>
 
