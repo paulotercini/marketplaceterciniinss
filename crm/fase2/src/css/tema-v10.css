@@ -4729,5 +4729,20 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
 .md-est{display:flex;justify-content:center}
 .pzc-dia.pzc-sem{background:transparent;border-left-color:transparent}
 html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margin:6px 0;border:1px solid var(--borda);border-radius:10px}
+/* F1089 · fundo da tela e dos cartões (mescla escolhida pelo Paulo, 05.12): tela com pontos sutis, ficha levemente
+   tingida, cartões brancos com sombra curta, filete da cor da fase no cartão do caso e cobalto nos grupos das listas,
+   espécie tingida pela fase, Prazos e tarefas em rosa com linha vermelha, Escrever em azul claro, menu branco */
+html[data-tema="v10"]:not([data-theme="dark"]){--fundo:#F4F5F6;--lateral:#FFFFFF;--fd-pontos:#D5DAE1;--fd-ficha:#F6F8FB;--fd-sombra:0 1px 3px rgba(16,24,40,.08);
+  --fd-prazo:#FCEEED;--fd-prazo-tx:#8C1D18;--fd-prazo-linha:#B3261E;--fd-escrever:#F5F8FF;--fd-escrever-bd:#C9D9FB;--fd-grupo-tx:#1F5BD0}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(body,.meio){background-color:var(--fundo);background-image:radial-gradient(var(--fd-pontos) 1px,transparent 1px);background-size:16px 16px}
+html[data-tema="v10"]:not([data-theme="dark"]) .det-rolagem{background:var(--fd-ficha)}
+html[data-tema="v10"]:not([data-theme="dark"]) .det-topo{background:var(--p-branco)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.tr-faixa,.incap,.linha-caso,.ma,.rs5,.tq,.tl-card,.pl-grupo,.md-ontem){border-color:var(--borda);box-shadow:var(--fd-sombra)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.md-ontem){border-left:3px solid var(--sist)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo h3.secao,.md-ontem summary){background:var(--p-branco);color:var(--fd-grupo-tx);border-bottom:1px solid var(--borda)}
+html[data-tema="v10"]:not([data-theme="dark"]) .tq-cab{background:var(--fd-prazo);color:var(--fd-prazo-tx);border-bottom:2px solid var(--fd-prazo-linha)}
+html[data-tema="v10"]:not([data-theme="dark"]) .escrever{background:var(--fd-escrever);border-color:var(--fd-escrever-bd)}
+html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5{background:color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco));border-left:3px solid var(--lc-cor)}
+html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{background:color-mix(in srgb,var(--lc-cor) 16%,var(--p-branco));color:color-mix(in srgb,var(--lc-cor) 70%,var(--p-cinza-44))}
 </style>
 </head>
