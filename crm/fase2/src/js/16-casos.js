@@ -771,8 +771,10 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     ${vencidos.length ? `<section class="hon-vencidos" aria-label="Honorários vencidos">
       <div class="hon-venc-cab"><b>Vencido: ${moeda(soma(vencidos))}</b>
         <span>${vencidos.length===1?"1 lançamento":`${vencidos.length} lançamentos`}, o mais antigo há ${ha(vencidos[0].vencimento)}: cobrar hoje</span></div>
-      <ul>${vencidos.map(p=>`<li><span>${esc(origemPgto(p))}${esc(deCaso(p))}</span><b>${moeda(p.valor)}</b>
-        <span class="hon-sit hon-venc">venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>
+      ${/* F1081 · o vencido na mesma linha da aba Lembretes: dia, o que é, há quanto tempo e a ação */""}
+      <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${MES_CURTO[+String(p.vencimento||"").slice(5,7)-1]||""}</small></span>
+        <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${moeda(p.valor)}</b></span></span>
+        <span class="pzc-falta hon-sit hon-venc">venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>
         ${cobravel(p) ? `<button class="adr-bt" onclick="abrirCobranca('${p.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrança</span><span class="sr-only">Mensagem de cobrança</span></button>`
           : `<small class="hon-nota">${natPgto(p)!=="contrato" ? "quem paga é o tribunal: confira o depósito" : "valor estimado: confira no extrato antes de cobrar"}</small>`}</li>`).join("")}</ul>
     </section>` : ""}

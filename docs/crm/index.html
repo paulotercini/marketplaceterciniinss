@@ -7636,6 +7636,11 @@ html[data-tema="v10"] .db>.pcf-dt>.db-cab .db-when{color:var(--p-cinza-33)}
 html[data-tema="v10"] .db>.pcf-dt:not([open])>.db-cab{margin-bottom:-14px;border-bottom:0;border-radius:11px}
 .fx-px b{white-space:nowrap}
 .app.celular .painel:is([data-p="3"],[data-p="4"]) .faixa-caso:not(:has(.fc-caso ~ .fc-caso)){display:none}
+/* F1081 · Honorários: o vencido na mesma linha de Lembretes */
+.hon-vencidos ul.pzc-lista{gap:0}
+.hon-vencidos li.pzc-lin{display:grid}
+.app.celular .hon-vencidos li.pzc-lin{grid-template-columns:48px minmax(0,1fr)}
+.app.celular .hon-vencidos li.pzc-lin > :is(.pzc-falta,.adr-bt,.hon-nota){grid-column:2;justify-self:start}
 </style>
 </head>
 <body>
@@ -7648,7 +7653,7 @@ html[data-tema="v10"] .db>.pcf-dt:not([open])>.db-cab{margin-bottom:-14px;border
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.21</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.22</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -29141,8 +29146,10 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     ${vencidos.length ? `<section class="hon-vencidos" aria-label="Honorários vencidos">
       <div class="hon-venc-cab"><b>Vencido: ${moeda(soma(vencidos))}</b>
         <span>${vencidos.length===1?"1 lançamento":`${vencidos.length} lançamentos`}, o mais antigo há ${ha(vencidos[0].vencimento)}: cobrar hoje</span></div>
-      <ul>${vencidos.map(p=>`<li><span>${esc(origemPgto(p))}${esc(deCaso(p))}</span><b>${moeda(p.valor)}</b>
-        <span class="hon-sit hon-venc">venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>
+      ${/* F1081 · o vencido na mesma linha da aba Lembretes: dia, o que é, há quanto tempo e a ação */""}
+      <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${MES_CURTO[+String(p.vencimento||"").slice(5,7)-1]||""}</small></span>
+        <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${moeda(p.valor)}</b></span></span>
+        <span class="pzc-falta hon-sit hon-venc">venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>
         ${cobravel(p) ? `<button class="adr-bt" onclick="abrirCobranca('${p.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrança</span><span class="sr-only">Mensagem de cobrança</span></button>`
           : `<small class="hon-nota">${natPgto(p)!=="contrato" ? "quem paga é o tribunal: confira o depósito" : "valor estimado: confira no extrato antes de cobrar"}</small>`}</li>`).join("")}</ul>
     </section>` : ""}

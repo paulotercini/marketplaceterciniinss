@@ -4581,5 +4581,10 @@ html[data-tema="v10"] .db>.pcf-dt>.db-cab .db-when{color:var(--p-cinza-33)}
 html[data-tema="v10"] .db>.pcf-dt:not([open])>.db-cab{margin-bottom:-14px;border-bottom:0;border-radius:11px}
 .fx-px b{white-space:nowrap}
 .app.celular .painel:is([data-p="3"],[data-p="4"]) .faixa-caso:not(:has(.fc-caso ~ .fc-caso)){display:none}
+/* F1081 · Honorários: o vencido na mesma linha de Lembretes */
+.hon-vencidos ul.pzc-lista{gap:0}
+.hon-vencidos li.pzc-lin{display:grid}
+.app.celular .hon-vencidos li.pzc-lin{grid-template-columns:48px minmax(0,1fr)}
+.app.celular .hon-vencidos li.pzc-lin > :is(.pzc-falta,.adr-bt,.hon-nota){grid-column:2;justify-self:start}
 </style>
 </head>
