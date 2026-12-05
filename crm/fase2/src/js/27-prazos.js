@@ -145,7 +145,7 @@ function pzConteudo(cliId){
   const linha = x => {
     const i = _pzCli.indexOf(x), f = x._f, k = x.casoId && D.casoPorId.get(x.casoId), qid = quemDaLinha(x, cliId), q = D.colPorId.get(qid), d = new Date(x.data+"T12:00:00");
     return `<li class="pzc-lin pzc-c-${corPz(x)} pzc-u-${f.urg}${pend(x) ? " pzc-venc" : ""}" data-nat="${x._nat}" data-data="${x.data}">
-      <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[d.getMonth()]}</small></span>
+      <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
       <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
       <button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
@@ -352,7 +352,7 @@ function faixaPrazos(k){
     const cq = D.colPorId.get(quemDaLinha(x, k.cliente_id));
     const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Quem faz: ${esc(cq.nome)}</span>` : "";
     return `<div class="${cls}" ${dados}>
-      <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${MES_CURTO[+mm-1]}</small></span>
+      <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${mesCurtoAno(x.data)}</small></span>
       <span class="fp5-txt"><b class="fp3-tit" aria-hidden="true">${esc(rot)}</b><span class="sr-only">${esc(sobre)} ${esc(titulo)}, ${esc(f.txt)}, ${esc(diaCurtoPz(x.data))}</span></span>
       <span class="fp5-chip fp3-n${verm?" verm":""}" aria-hidden="true">${esc(chip)}</span>${av}
       <button type="button" class="fp2-mais pz-mais${destaque?" fp3-pri":""}" onclick="abrirPainelPrazo(${i})" aria-label="Abrir: ${esc(titulo)}">Abrir</button>

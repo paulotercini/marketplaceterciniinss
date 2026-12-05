@@ -7785,7 +7785,62 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
 .pzc-dia.pzc-sem{background:transparent;border-left-color:transparent}
 html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margin:6px 0;border:1px solid var(--borda);border-radius:10px}
 .md-lin>.pzc-nat .pz-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* F1090 · com a ficha aberta a faixa tem 300px (Paulo, 05.12.2026, opção A): nome em uma linha, lista · espécie, inicial e estrela */
+/* F1090 · fundo da tela e dos cartões (mescla escolhida pelo Paulo, 05.12): tela com pontos sutis, ficha levemente
+   tingida, cartões brancos com sombra curta, filete da cor da fase no cartão do caso e cobalto nos grupos das listas,
+   espécie tingida pela fase, Prazos e tarefas em rosa com linha vermelha, Escrever em azul claro, menu branco */
+html[data-tema="v10"]:not([data-theme="dark"]){--fd-pontos:#D5DAE1;--fd-ficha:#F6F8FB;--fd-sombra:0 1px 3px rgba(16,24,40,.08);
+  --fd-prazo:#FCEEED;--fd-prazo-tx:#8C1D18;--fd-prazo-linha:#B3261E;--fd-escrever:#F2F6FF;--fd-escrever-bd:#D6E2FB;--fd-grupo-tx:#1F5BD0;--fd-menc:#B54708}
+html[data-tema="v10"]:not([data-theme="dark"]) .sidebar{--lateral:var(--p-branco)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(body,.meio){background-color:var(--fundo);background-image:radial-gradient(var(--fd-pontos) 1px,transparent 1px);background-size:16px 16px}
+/* :is(*,:has(…)) só soma especificidade para vencer o branco de .det-rolagem:has(.painel[data-p="2"].ativo .caso-2col) */
+html[data-tema="v10"]:not([data-theme="dark"]) .det-rolagem:is(*,:has(.painel[data-p="2"].ativo .caso-2col)){background:var(--fd-ficha)}
+html[data-tema="v10"]:not([data-theme="dark"]) .det-topo{background:var(--p-branco)}
+/* com a ficha aberta, a coluna da lista de clientes fica lisa (os pontos competiam com o filtro A a Z) */
+html[data-tema="v10"]:not([data-theme="dark"]) .app.detalhe-aberto .meio{background:var(--fundo)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.tr-faixa,.incap,.linha-caso,.ma,.tq,.pl-grupo,.md-ontem,.nov){border-color:var(--borda);box-shadow:var(--fd-sombra)}
+html[data-tema="v10"]:not([data-theme="dark"]) .cli-todos-l{background:var(--p-branco);border-radius:12px;box-shadow:0 0 0 1px var(--borda),var(--fd-sombra)}
+/* cor do filete: cobalto; cor de sentido nos grupos vencidos, de hoje e de menções */
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo{--fd-filete-cor:var(--fd-grupo-tx)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="venc"]{--fd-filete-cor:var(--venc-tinta)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="hoje"]{--fd-filete-cor:var(--hoje-tinta)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="menc"]{--fd-filete-cor:var(--fd-menc)}
+/* no celular o cartão encosta na borda e perde o filete: corpo branco para separá-lo da ficha tingida */
+html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5{background:var(--p-branco);box-shadow:var(--fd-sombra)}
+/* .tl-card.tl-card vence .painel[data-p="2"] .timeline li.tl-card, que zera a sombra na linha do tempo do caso */
+html[data-tema="v10"]:not([data-theme="dark"]) .painel[data-p="2"] .timeline li.tl-card.tl-card{box-shadow:var(--fd-sombra)}
+/* cabeçalho branco em todos os grupos; o sentido (vencido, hoje, menções) fica no texto e no filete. :is(*,[data-tom]) vence .pl-grupo:is([data-tom="venc"],[data-tom="hoje"]) h3.secao (cinza) e .pl-grupo[data-tom="venc"|"hoje"|"menc"] h3.secao (fundos de tom) */
+/* o cabeçalho é sticky e cobre o ::after: o filete é repetido nele por sombra interna */
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo:is(*,[data-tom]) h3.secao{background:var(--p-branco);color:var(--fd-filete-cor);border-bottom-color:var(--borda);box-shadow:inset 3px 0 0 var(--fd-filete-cor)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo h3.secao .pl-n{color:var(--cinza)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom] h3.secao .pl-n{color:var(--fd-filete-cor)}
+html[data-tema="v10"]:not([data-theme="dark"]) .tq-cab{background:var(--fd-prazo);color:var(--fd-prazo-tx);box-shadow:inset 0 -2px 0 var(--fd-prazo-linha)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.escrever,.painel[data-p="2"] .escrever.esc-v12){background:var(--fd-escrever);border-color:var(--fd-escrever-bd)}
+html[data-tema="v10"]:not([data-theme="dark"]) .escrever :is(textarea,input,[contenteditable])::placeholder{color:var(--cinza)}
+/* filete reto de 3px por ::after, pintado acima dos filhos e recortado pelo raio do cartão. .lc5.lc5.lc5 iguala a regra base do cartão do caso e vem depois */
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5.lc5){position:relative}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5.lc5)::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--fd-filete-cor,var(--lc-cor));pointer-events:none}
+html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5::after{display:none}
+html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5{background:color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco))}
+html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{background:color-mix(in srgb,var(--lc-cor) 16%,var(--p-branco));color:color-mix(in srgb,var(--lc-cor) 70%,var(--p-cinza-44))}
+/* F1092 · Pergunte à IA: a barra acima das etapas do caso, com o violeta da IA para se distinguir do resto da ficha */
+.ia-barra{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 14px;border:1px solid color-mix(in srgb,var(--p-azul-20) 45%,var(--p-branco));border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--p-azul-20) 10%,var(--p-branco)),var(--p-azul-1))}
+.ia-barra:focus-within{border-color:var(--p-azul-20);box-shadow:0 0 0 2px color-mix(in srgb,var(--p-azul-20) 20%,transparent)}
+.ia-barra .ia-ic{color:var(--p-azul-20);display:flex}
+.ia-barra input{flex:1;min-width:0;font:inherit;font-size:14px;border:0;background:transparent;padding:8px 0;outline:none}
+.app.celular .ia-barra{margin:0 0 8px;padding-left:10px}
+.app.celular .ia-barra .tl-bt{min-height:44px}
+/* F1093 · a aba Identificação perdia o fundo novo: #detalhe.id-bege pintava o painel de bege; os cartões da ficha recebem a mesma sombra curta.
+   O Escrever passa a morar dentro do cartão Andamentos do Escritório, logo abaixo do título */
+html[data-tema="v10"]:not([data-theme="dark"]) #detalhe.id-bege .painel[data-p="0"]{background:transparent}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.idf-card,.idf-comp,.idf-grade>.idf-nome){box-shadow:var(--fd-sombra)}
+html[data-tema="v10"] .db-escrever{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--borda)}
+html[data-tema="v10"] .db-escrever .escrever{margin:0}
+/* F1095 · a resposta da IA logo abaixo da barra */
+.ia-resp:empty{display:none}
+.ia-resp{margin:-4px 0 10px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--p-azul-20) 30%,var(--p-branco));border-radius:12px;background:var(--p-branco)}
+.ia-resp-q{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ia-resp-t{white-space:pre-wrap;max-height:40vh;overflow:auto;line-height:1.5}
+/* F1096 · com a ficha aberta a faixa tem 300px (Paulo, 05.12.2026, opção A): nome em uma linha, lista · espécie, inicial e estrela */
 @container (max-width:440px){
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) 22px auto}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin>.pzc-quem{display:inline-flex}
@@ -7804,7 +7859,7 @@ html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margi
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.28</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.34</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13038,7 +13093,7 @@ function dbMinhaAcoes(x){
   return `<div class="db-acoes db-sem-bt"><button type="button" class="db-meu" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
     + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
 }
-function dbDespacho(k, ands){
+function dbDespacho(k, ands, comp){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
   // F1003 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
@@ -13062,7 +13117,7 @@ function dbDespacho(k, ands){
   const mais = aberto && resto > 0 ? `<button type="button" class="db-ant" onclick="dbVerAnt('${k.id}', ${nAnt+10})">Ver mais ${Math.min(10, resto)}</button>` : "";
   return `<section class="db db-desp" aria-label="Andamentos do Escritório">
     <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>Andamentos do Escritório</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
-    ${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;
+    ${comp ? `<div class="db-escrever">${comp}</div>` : ""}${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;
 }
 // F492 · a data do andamento, e não a da importação: o PJe guarda a do movimento
 // no origem_id (mov:<num>:2025-03-05T15:33) e o PAT a do portal (atualizacao:<prot>:20251014225036)
@@ -13475,8 +13530,8 @@ function dbDetalhes(k, x){
        <p class="meio-sub">Os demais dados do cabeçalho chegam na próxima leitura do processo pela extensão.</p>`;
   return `<div class="db-pn" role="region" aria-label="Detalhes de ${esc(x.id)}"><h4>Detalhes do processo</h4>${corpo}</div>`;
 }
-function dashboardDoCaso(k, ands){
-  return `<div class="db-dash">${dbDespacho(k, ands)}</div>`;
+function dashboardDoCaso(k, ands, comp){
+  return `<div class="db-dash">${dbDespacho(k, ands, comp)}</div>`;
 }
 // F467: o Último andamento do portal fica abaixo das anotações do escritório (pedido do Paulo de 09.11.2026)
 // F974 · CARTÕES POR SUBPROCESSO (pedido do Paulo de 01.12.2026; criação automática com Desfazer): o agravo interno,
@@ -13577,11 +13632,13 @@ async function alternarCartao(id, f){
   const trilha = {...trilhaDe(k), cartoes:mao};
   await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
+// F1093 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
+// a anotação vai para esse cartão; Prazos e tarefas fica acima dele.
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${composerCaso(k)}${quadroTarefas(k)}${dashboardDoCaso(k, ands)}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${quadroTarefas(k)}${dashboardDoCaso(k, ands, composerCaso(k))}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
 // F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
 // e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.
@@ -16762,7 +16819,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    ${d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
+    ${d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
@@ -17426,7 +17483,7 @@ function secaoMensagens(){
   let ms = []; try{ ms = mensagensProntas(eu.id); }catch(e){} if(!ms.length) return "";
   const lim = limAg["Mensagens prontas"]||6;
   return `<section class="pl-grupo md-msg" data-tom="msg"><h3 class="secao dica-tit" title="Textos prontos do escritório para conferir. Nada sai sem o seu clique, uma conversa por vez.">Mensagens prontas <span class="pl-n">${ms.length}</span></h3>
-    <ul class="pzc-lista">${ms.slice(0, lim).map(m=>`<li class="pzc-lin pzc-c-fatal"><span class="pzc-dia"><b>${m.data.slice(8,10)}</b><small>${MES_CURTO[+m.data.slice(5,7)-1]}</small></span>
+    <ul class="pzc-lista">${ms.slice(0, lim).map(m=>`<li class="pzc-lin pzc-c-fatal"><span class="pzc-dia"><b>${m.data.slice(8,10)}</b><small>${mesCurtoAno(m.data)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(m.cli.nome)}</b><span class="pzc-sub">${esc(m.txt)}</span></span>
       <span class="pzc-nat"><span class="hon-sit hon-cinza">WhatsApp</span></span>
       <button type="button" class="btn-mini" onclick="${m.acao}" title="abrir o texto pronto para conferir e enviar a ${esc(m.cli.nome)}">Enviar</button></li>`).join("")}</ul>`
@@ -24032,6 +24089,9 @@ function mesDe(iso){ return String(iso||"").slice(0,7); }
 function mesesAtras(n){ const d=new Date(hoje()+"T12:00:00"); d.setDate(1); d.setMonth(d.getMonth()-n); return d.toLocaleDateString("sv").slice(0,7); }
 const MES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const rotMes = m => MES_CURTO[+m.slice(5,7)-1];
+// F1093 · o mês leva o ano quando não é o ano corrente ("jan/28"): 03/01/2028 não se confunde com 2027 (pedido do Paulo, 05.12.2026)
+const mesCurtoAno = d => { if(!d) return ""; const s = typeof d==="string" ? d.slice(0,10) : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+  const y = +s.slice(0,4), m = MES_CURTO[+s.slice(5,7)-1] || ""; return m && y && y !== new Date().getFullYear() ? `${m}/${String(y).slice(2)}` : m; };
 const reais = v => Number(v||0).toLocaleString(IDIOMA,{style:"currency",currency:"BRL",maximumFractionDigits:0});
 // natureza da linha da agenda: é ela que pinta a régua de prazos
 function natDoItem(it){
@@ -25714,7 +25774,7 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${linhaTempoCaso(k)}${faixaFixo(k)}${faixaIncapacidade(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${linhaCaso(k)}${miniAgenda(k)}${quadroResumo(k)}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+        ? `${barraPergunteIA(k)}${linhaTempoCaso(k)}${faixaFixo(k)}${faixaIncapacidade(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${linhaCaso(k)}${miniAgenda(k)}${quadroResumo(k)}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
            <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k) + quadroTarefas(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
@@ -29444,7 +29504,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <div class="hon-venc-cab"><b>Vencido: ${moeda(soma(vencidos))}</b>
         <span>${vencidos.length===1?"1 lançamento":`${vencidos.length} lançamentos`}, o mais antigo há ${ha(vencidos[0].vencimento)}: cobrar hoje</span></div>
       ${/* F1081 · o vencido na mesma linha da aba Lembretes: dia, o que é, há quanto tempo e a ação */""}
-      <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${MES_CURTO[+String(p.vencimento||"").slice(5,7)-1]||""}</small></span>
+      <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${mesCurtoAno(String(p.vencimento||""))}</small></span>
         <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${moeda(p.valor)}</b><span>venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>${cobravel(p) ? ""
           : `<span class="hon-nota">${natPgto(p)!=="contrato" ? "quem paga é o tribunal: confira o depósito" : "valor estimado: confira no extrato antes de cobrar"}</span>`}</span></span>
         <span class="pzc-nat"><span class="pz-pill pz-pill-fatal"><i aria-hidden="true"></i>Vencido</span></span>${quemPg(p)}
@@ -29471,7 +29531,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     ${/* E2.6 · o que está em aberto e não venceu, na mesma linha do vencido: A receber com Concluir; o que depende de RPV,
          sucumbência ou cálculo vira o chip âmbar Êxito (não há campo próprio: é inferido da natureza e da estimativa) */""}
     ${(ab => ab.length ? `<section class="hon-abertos" aria-label="Honorários a receber"><ul class="pzc-lista">${ab.map(p=>{ const ex = natPgto(p)!=="contrato" || pgEstimado(p) || pgSemValor(p);   // natPgto já lê a natureza Êxito; a Parcela (padrão) não apaga a inferência
-      return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${MES_CURTO[+p.vencimento.slice(5,7)-1]||""}</small>` : "<b>—</b>"}</span>
+      return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${mesCurtoAno(p.vencimento)}</small>` : "<b>—</b>"}</span>
         <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${pgSemValor(p) ? (p.natureza==="exito" ? "A calcular no recebimento" : "a calcular") : `${pgEstimado(p) ? "≈ " : ""}${moeda(p.valor)}`}</b>${p.vencimento ? `<span>${p.vencimento<hj ? "data prevista" : "vence em"} ${fmt(p.vencimento)}</span>` : ""}</span></span>
         <span class="pzc-nat"><span class="hon-sit ${ex ? "hon-prox" : "hon-cinza"}">${ex ? "Êxito" : "A receber"}</span></span>${quemPg(p)}
         <button type="button" class="adr-bt hon-acao" data-recebe="${p.id}" title="Registrar o recebimento">Concluir</button></li>`; }).join("")}</ul></section>` : "")(
@@ -42766,7 +42826,7 @@ function menuClaudeDocs(casoId, chaves, modo){
     : modo==="doc" ? PEDIDOS_DOC1.filter(x=>x[0]!=="d_laudo" || /laudo/i.test((lista[0]||{}).nome||""))
     : PEDIDOS_DOCS;
   const semTexto = lista.filter(d=>!d.texto && !["crps","escritorio"].includes(d.origem));
-  const onde = ler("crm_claude_onde") || "web";
+  const onde = ler("crm_claude_onde") || "crm";
   caixa(`<h3 style="margin:0 0 4px">Pedir ao Claude</h3>
     <p class="meio-sub" style="margin:0 0 8px">${lista.length===1?`Documento: <b>${esc(lista[0].nome||"documento")}</b>.`:modo==="processo"?`${lista.length} peça${lista.length>1?"s":""} do processo, com as fls.`:`${lista.length} documento${lista.length>1?"s":""} do caso.`}
       O Claude lê pelo conector do CRM. Revise o pedido antes de enviar; nada volta ao CRM sem a sua confirmação.</p>
@@ -42776,11 +42836,88 @@ function menuClaudeDocs(casoId, chaves, modo){
       <textarea id="cl-livre" rows="2" style="width:100%;font:inherit;padding:8px;border:1px solid var(--borda);border-radius:8px;margin-top:4px" placeholder="ex.: o laudo responde ao quesito sobre a data de início da incapacidade?"></textarea></label>
     <div class="form-linha" style="margin-top:8px">
       <span class="cl-onde" role="radiogroup" aria-label="onde abrir">
+        <label><input type="radio" name="cl-onde" value="crm" ${onde==="crm"?"checked":""} onchange="guardar('crm_claude_onde','crm')"> aqui no CRM</label>
         <label><input type="radio" name="cl-onde" value="web" ${onde==="web"?"checked":""} onchange="guardar('crm_claude_onde','web')"> no navegador</label>
         <label><input type="radio" name="cl-onde" value="app" ${onde==="app"?"checked":""} onchange="guardar('crm_claude_onde','app')"> no aplicativo de mesa</label>
       </span>
       <button class="tl-bt forte" style="margin-left:auto" onclick="abrirClaudeDocs('livre')">Perguntar</button>
-    </div>`);
+    </div>
+    <div id="cl-conversa"></div>`);
+  pintarConversaClaude(casoId);
+}
+// F1091 · CLAUDE DENTRO DO CASO. "aqui no CRM": a pergunta vai à função caso_claude, que lê o
+// processo pelo conector com o login de quem perguntou e responde em segundo plano; a conversa
+// fica gravada no caso. Encomenda ao Colaborador Claude retirada por decisão do Paulo (05.12).
+const mdLeve = t => esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#{1,4} (.+)$/gm,"<b>$1</b>");
+async function pintarConversaClaude(casoId){
+  const el = document.getElementById("cl-conversa"); if(!el) return;
+  let ms = [];
+  try{ ms = await api(`/rest/v1/caso_claude_msgs?select=id,papel,titulo,texto,estado,pai_id,criado_em&caso_id=eq.${casoId}&order=criado_em.desc&limit=12`); }catch(e){ return; }
+  if(!document.getElementById("cl-conversa")) return;
+  ms = ms.reverse();
+  const pend = ms.some(m=>m.estado==="pendente");
+  el.innerHTML = ms.length ? `<div class="meio-sub" style="font-weight:600;margin:12px 0 4px">Conversa do caso</div>
+    <div class="cl-conversa" style="max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:8px">${ms.map(m=>{
+      const quando = fmtTS(m.criado_em);
+      if(m.papel==="resposta") return `<div class="caso" style="white-space:pre-wrap;margin:0">${m.estado==="pendente"?`<span class="meio-sub">O Claude está lendo o processo…</span>`
+        : m.estado==="erro"?`<span style="color:var(--prox)">Falhou: ${esc(m.texto)}</span>` : mdLeve(m.texto)}
+        ${m.estado==="pronto"?`<div class="form-linha" style="margin-top:6px"><button class="tl-bt" onclick="copiarClaude('${m.id}')">Copiar</button></div>`:""}</div>`;
+      return `<div class="meio-sub"><b>Pergunta</b> · ${quando} · ${esc(m.titulo||"")}</div>`;
+    }).join("")}</div>` : "";
+  const box = el.querySelector(".cl-conversa"); if(box) box.scrollTop = box.scrollHeight;
+  if(pend) setTimeout(()=>pintarConversaClaude(casoId), 4000);
+}
+// F1092 · PERGUNTE À IA. A barra acima das etapas do caso (pedido do Paulo, 05.12): a pergunta vai
+// direto à função caso_claude, sobre o processo inteiro, e a conversa abre na caixa do Claude.
+// F1095 · a resposta aparece logo abaixo da barra (Paulo, 05.12); a conversa inteira segue no Claude do caso
+let _iaResp = null;   // {casoId, q, id, texto, estado}
+function barraPergunteIA(k){
+  const r = _iaResp && _iaResp.casoId===k.id ? _iaResp : null;
+  return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${k.id}',this.q.value)">
+    <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
+    <input name="q" autocomplete="off" placeholder="Pergunte à IA sobre este caso" aria-label="Pergunte à IA sobre este caso">
+    <button type="submit" class="tl-bt forte">Perguntar</button></form>
+    <div class="ia-resp" id="ia-resp" aria-live="polite">${r ? respostaIA(r) : ""}</div>`;
+}
+function respostaIA(r){
+  return `<div class="ia-resp-q"><b>${esc(r.q)}</b>
+      <span style="margin-left:auto;display:flex;gap:8px">${r.estado==="pronto"?`<button class="tl-bt" onclick="copiarClaude('${r.id}')">Copiar</button>`:""}
+      <button class="tl-bt" onclick="menuClaudeDocs('${r.casoId}',[],'processo')">Conversa</button>
+      <button class="tl-bt" onclick="_iaResp=null;document.getElementById('ia-resp').innerHTML=''" aria-label="fechar a resposta">✕</button></span></div>
+    <div class="ia-resp-t">${r.estado==="pendente" ? `<span class="meio-sub">Lendo o processo…</span>`
+      : r.estado==="erro" ? `<span style="color:var(--prox)">Falhou: ${esc(r.texto)}</span>` : mdLeve(r.texto)}</div>`;
+}
+async function perguntarIA(casoId, q){
+  q = String(q||"").trim();
+  if(!q) return menuClaudeDocs(casoId, [], "processo");
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  const chaves = documentosDoCaso(k).map(chaveDoc);
+  document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
+  const r = _iaResp = {casoId, q, id:null, texto:"", estado:"pendente"};
+  const pinta = ()=>{ const el = document.getElementById("ia-resp"); if(el && _iaResp===r) el.innerHTML = respostaIA(r); };
+  pinta();
+  let x;
+  try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, titulo:q.slice(0,120), pedido:pedidoClaudeDocs(k, chaves, q, "processo"), rapido:true})}); }
+  catch(e){ x = {erro: e.message||"Falha ao falar com o Claude"}; }
+  if(!x || x.erro){ r.estado = "erro"; r.texto = (x&&x.erro)||"sem resposta"; return pinta(); }
+  r.id = x.id;
+  for(let i=0; i<100 && r.estado==="pendente" && _iaResp===r; i++){
+    await new Promise(ok=>setTimeout(ok, 2000));
+    try{ const [m] = await api(`/rest/v1/caso_claude_msgs?select=texto,estado&id=eq.${r.id}`); if(m && m.estado!=="pendente"){ r.estado = m.estado; r.texto = m.texto; } }catch(e){}
+  }
+  pinta();
+}
+async function copiarClaude(id){
+  const [m] = await api(`/rest/v1/caso_claude_msgs?select=texto&id=eq.${id}`);
+  try{ await navigator.clipboard.writeText(m.texto); aviso("Copiado"); }catch(e){ aviso("Não foi possível copiar"); }
+}
+async function claudeNoCrm(k, titulo, pedido){
+  let r;
+  try{ r = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, titulo, pedido})}); }
+  catch(e){ return aviso(e.message||"Falha ao falar com o Claude"); }
+  if(r && r.erro) return aviso(r.erro);
+  const t = document.getElementById("cl-livre"); if(t) t.value = "";
+  pintarConversaClaude(k.id);
 }
 function pedidoClaudeDocs(k, chaves, instrucao, modo){
   if(modo==="processo") return `Use o conector CRM Tercini. No processo do caso ${k.id} (cliente_id ${k.cliente_id}), leia com ler_documento (caso_id ${k.id}) as peças abaixo, em ordem cronológica, com a folha que o CRM contou para cada uma:
@@ -42800,10 +42937,12 @@ ${CLAUDE_ESTILO}`;
 async function abrirClaudeDocs(pedido){
   const s = _docsClaude; if(!s) return;
   const k = D.casoPorId.get(s.casoId); if(!k) return;
-  const instr = pedido==="livre" ? ((document.getElementById("cl-livre")||{}).value||"").trim()
-    : ([...PEDIDOS_DOCS, ...PEDIDOS_PROCESSO, ...PEDIDOS_DOC1].find(x=>x[0]===pedido)||[])[2];
+  const item = [...PEDIDOS_DOCS, ...PEDIDOS_PROCESSO, ...PEDIDOS_DOC1].find(x=>x[0]===pedido)||[];
+  const instr = pedido==="livre" ? ((document.getElementById("cl-livre")||{}).value||"").trim() : item[2];
   if(!instr) return aviso("Escreva a pergunta");
-  const onde = ler("crm_claude_onde") || "web";
+  const onde = ler("crm_claude_onde") || "crm";
+  if(onde==="crm")
+    return claudeNoCrm(k, pedido==="livre" ? instr.slice(0,120) : item[1], pedidoClaudeDocs(k, s.chaves, instr, s.modo));
   const url = (onde==="app" ? "claude://claude.ai/new?q=" : "https://claude.ai/new?q=") + encodeURIComponent(pedidoClaudeDocs(k, s.chaves, instr, s.modo));
   fecharCaixa();
   if(onde==="app") location.href = url; else window.open(url, "_blank", "noopener");
@@ -45308,7 +45447,7 @@ function pzConteudo(cliId){
   const linha = x => {
     const i = _pzCli.indexOf(x), f = x._f, k = x.casoId && D.casoPorId.get(x.casoId), qid = quemDaLinha(x, cliId), q = D.colPorId.get(qid), d = new Date(x.data+"T12:00:00");
     return `<li class="pzc-lin pzc-c-${corPz(x)} pzc-u-${f.urg}${pend(x) ? " pzc-venc" : ""}" data-nat="${x._nat}" data-data="${x.data}">
-      <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[d.getMonth()]}</small></span>
+      <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
       <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
       <button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
@@ -45515,7 +45654,7 @@ function faixaPrazos(k){
     const cq = D.colPorId.get(quemDaLinha(x, k.cliente_id));
     const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Quem faz: ${esc(cq.nome)}</span>` : "";
     return `<div class="${cls}" ${dados}>
-      <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${MES_CURTO[+mm-1]}</small></span>
+      <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${mesCurtoAno(x.data)}</small></span>
       <span class="fp5-txt"><b class="fp3-tit" aria-hidden="true">${esc(rot)}</b><span class="sr-only">${esc(sobre)} ${esc(titulo)}, ${esc(f.txt)}, ${esc(diaCurtoPz(x.data))}</span></span>
       <span class="fp5-chip fp3-n${verm?" verm":""}" aria-hidden="true">${esc(chip)}</span>${av}
       <button type="button" class="fp2-mais pz-mais${destaque?" fp3-pri":""}" onclick="abrirPainelPrazo(${i})" aria-label="Abrir: ${esc(titulo)}">Abrir</button>
@@ -48882,7 +49021,7 @@ function linhaPericia(e){
     ag ? it(`Cancelar ${o} ${esc((e.tipo||"perícia").toLowerCase())}`, `cancelarEvento('${e.id}')`, "", " perigo") : ""]);
   const tit = `${e.tipo||"Perícia"} · ${[h==="00:00" ? "hora não informada" : h, e.local].filter(Boolean).join(", ")}`;   // a hora antes do local, que pode ser longo
   return `<li class="pzc-lin per-lin tl-pericia pzc-c-${chip[1]==="retorno" ? "ret" : chip[1]==="compromisso" ? "comp" : "lemb"}${conf ? " per-venc" : ""}${vivo ? "" : " per-cancelada"}" data-ev="${e.id}">
-    <span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>
     <span class="pzc-o"><b class="pzc-t" title="${esc(tit)}">${esc(tit)}</b><span class="pzc-sub" title="${esc(sub)}">${esc(sub)}</span></span>
     <span class="pzc-nat"><span class="pz-pill pz-pill-${chip[1]} per-chip"><i aria-hidden="true"></i>${chip[0]}</span></span>
     <span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
@@ -48898,7 +49037,7 @@ function linhaDoProcesso({a, k, ev}){
   const sub = `No processo, sem agendamento · movimento de ${fmtBarra((movimentoJudicial(a.texto)||{}).data||dataSP(a.criado_em)).slice(0,5)} · ${tituloCaso(k)}`;
   const menu = menuMais([portal ? `<a class="tl-mais-it tl-link" role="menuitem" href="${urlOk(portal.href)}" target="_blank" rel="noopener">Abrir no ${esc(portal.rot||"processo")} ${IC_SVG.ir}</a>` : ""]);
   return `<li class="pzc-lin per-lin tl-pericia pzc-c-ret" data-proc="${a.id}">
-    <span class="pzc-dia" title="${esc(fmtBarra(ev.data))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-dia" title="${esc(fmtBarra(ev.data))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>
     <span class="pzc-o"><b class="pzc-t" title="${esc(tit)}">${esc(tit)}</b><span class="pzc-sub" title="${esc(sub)}">${esc(sub)}</span></span>
     <span class="pzc-nat"><span class="pz-pill pz-pill-retorno per-chip"><i aria-hidden="true"></i>A agendar</span></span>
     <span class="pzc-quem">${avPz(quemDoCaso(k))}</span>

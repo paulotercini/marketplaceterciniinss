@@ -89,13 +89,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c1, k1);
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const linhas = await p.locator(".tq .tq-it").evaluateAll(es => es.map(e => e.innerText.replace(/\s+/g, " ")));
-  conf("cabeçalho vermelho Prazos e tarefas com a contagem", /Prazos e tarefas\s*3/i.test(await p.locator(".tq .tq-cab").innerText()) && await p.evaluate(() => getComputedStyle(document.querySelector(".tq-cab")).backgroundColor === "rgb(180, 35, 24)"));
+  // F1090: cabeçalho rosa com texto vermelho escuro e linha vermelha interna embaixo (mescla aprovada pelo Paulo, 05.12)
+  conf("cabeçalho rosa Prazos e tarefas com a contagem e linha vermelha", /Prazos e tarefas\s*3/i.test(await p.locator(".tq .tq-cab").innerText()) && await p.evaluate(() => { const s = getComputedStyle(document.querySelector(".tq-cab")); return s.backgroundColor === "rgb(252, 238, 237)" && s.color === "rgb(140, 29, 24)" && s.boxShadow.includes("rgb(179, 38, 30)"); }));
   conf("três linhas em ordem de data, a tarefa, o prazo fatal e a do Marcos", linhas.length === 3 && /^Tarefa/.test(linhas[0]) && /^Prazo fatal/.test(linhas[1]) && /M/.test(linhas[2]));
   conf("contagem em dias, em vermelho até 3 dias", /em 3 dias/.test(linhas[0]) && await p.locator(".tq .tq-it").first().locator(".tq-conta.urg").count() === 1 && /em 6 dias/.test(linhas[1]));
   conf("a descrição vem da anotação, sem o carimbo", /Manifestar sobre o laudo pericial/.test(linhas[1]) && !/\[PRAZO/.test(linhas[1]));
   conf("sem campo de criar tarefa no cartão", await p.locator(".tq input, .tq textarea").count() === 0);
-  conf("o cartão fica abaixo do Escrever e acima dos Andamentos do Escritório", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea"), t = document.querySelector(".tq"), d = document.querySelector(".db-col-esq .db-desp");
-    return e.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1 && t.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 1; }));
+  // F1093: o Escrever mora dentro do cartão Andamentos do Escritório, abaixo do título; Prazos e tarefas fica acima do cartão
+  conf("o cartão fica acima dos Andamentos do Escritório, que trazem o Escrever logo abaixo do título", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea"), t = document.querySelector(".tq"), d = document.querySelector(".db-col-esq .db-desp");
+    return !!e && d.contains(e) && t.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 1 && d.querySelector(".db-cab").getBoundingClientRect().bottom <= e.getBoundingClientRect().top + 1; }));
   conf("os Andamentos do Escritório mostram as 3 últimas e contam 2 anteriores (F986)", await p.locator(".db-desp .db-corpo").count() === 3 && /Anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").textContent()));
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Ver" }).click();

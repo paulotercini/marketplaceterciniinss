@@ -234,6 +234,9 @@ function mesDe(iso){ return String(iso||"").slice(0,7); }
 function mesesAtras(n){ const d=new Date(hoje()+"T12:00:00"); d.setDate(1); d.setMonth(d.getMonth()-n); return d.toLocaleDateString("sv").slice(0,7); }
 const MES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const rotMes = m => MES_CURTO[+m.slice(5,7)-1];
+// F1093 · o mês leva o ano quando não é o ano corrente ("jan/28"): 03/01/2028 não se confunde com 2027 (pedido do Paulo, 05.12.2026)
+const mesCurtoAno = d => { if(!d) return ""; const s = typeof d==="string" ? d.slice(0,10) : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+  const y = +s.slice(0,4), m = MES_CURTO[+s.slice(5,7)-1] || ""; return m && y && y !== new Date().getFullYear() ? `${m}/${String(y).slice(2)}` : m; };
 const reais = v => Number(v||0).toLocaleString(IDIOMA,{style:"currency",currency:"BRL",maximumFractionDigits:0});
 // natureza da linha da agenda: é ela que pinta a régua de prazos
 function natDoItem(it){
