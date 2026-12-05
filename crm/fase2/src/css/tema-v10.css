@@ -4576,6 +4576,8 @@ html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa{border:0}
 html[data-tema="v10"] .db>.pcf-dt>.db-cab{row-gap:0;margin:-14px -16px 12px;padding:4px 16px;border-radius:11px 11px 0 0;background:color-mix(in srgb,var(--db-cor) 8%,var(--p-branco));border-bottom:2px solid var(--db-cor)}
 html[data-tema="v10"] .db>.pcf-dt>.db-cab h3{letter-spacing:.04em;color:color-mix(in srgb,var(--db-cor) 80%,var(--p-cinza-44))}
 html[data-tema="v10"] .db>.pcf-dt>.db-cab .db-sub{margin-left:auto}
+html[data-tema="v10"] .db>.pcf-dt>.db-cab :is(.db-ant,.db-par){color:color-mix(in srgb,var(--db-cor) 80%,var(--p-cinza-44))}
+html[data-tema="v10"] .db>.pcf-dt>.db-cab .db-when{color:var(--p-cinza-33)}
 html[data-tema="v10"] .db>.pcf-dt:not([open])>.db-cab{margin-bottom:-14px;border-bottom:0;border-radius:11px}
 .fx-px b{white-space:nowrap}
 .app.celular .painel:is([data-p="3"],[data-p="4"]) .faixa-caso:not(:has(.fc-caso ~ .fc-caso)){display:none}
