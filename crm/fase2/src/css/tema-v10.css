@@ -4740,7 +4740,7 @@ html[data-tema="v10"]:not([data-theme="dark"]) :is(body,.meio){background-color:
 html[data-tema="v10"]:not([data-theme="dark"]) .det-rolagem:is(*,:has(.painel[data-p="2"].ativo .caso-2col)){background:var(--fd-ficha)}
 html[data-tema="v10"]:not([data-theme="dark"]) .det-topo{background:var(--p-branco)}
 /* com a ficha aberta, a coluna da lista de clientes fica lisa (os pontos competiam com o filtro A a Z) */
-html[data-tema="v10"]:not([data-theme="dark"]) .meio:has(.det-rolagem){background:var(--fundo)}
+html[data-tema="v10"]:not([data-theme="dark"]) .app.detalhe-aberto .meio{background:var(--fundo)}
 html[data-tema="v10"]:not([data-theme="dark"]) :is(.tr-faixa,.incap,.linha-caso,.ma,.tq,.pl-grupo,.md-ontem,.nov){border-color:var(--borda);box-shadow:var(--fd-sombra)}
 html[data-tema="v10"]:not([data-theme="dark"]) .cli-todos-l{background:var(--p-branco);border-radius:12px;box-shadow:0 0 0 1px var(--borda),var(--fd-sombra)}
 /* cor do filete: cobalto; cor de sentido nos grupos vencidos, de hoje e de menções */
