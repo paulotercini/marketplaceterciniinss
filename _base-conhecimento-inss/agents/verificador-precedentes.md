@@ -65,6 +65,10 @@ Relatório em markdown, um bloco por item, no formato compatível com o CATALOGO
 
 Ao final, um resumo com a contagem por classificação e a lista dos portais que bloquearam na rodada.
 
+## Referência médica
+
+Item que for referência médica (artigo, revisão, diretriz) não se classifica pelas quatro categorias de precedente: segue a `claude-science:citation-check` (DOI, autor, ano e ausência de retratação), na forma de `auditoria-citacoes`, seção "Referência médica". Referência lida apenas pelo resumo não sustenta número no corpo da peça.
+
 ## Regras invioláveis
 
 Primeira, NUNCA inventar redação de tese, número de processo, relator ou data. Lacuna se declara, não se preenche.

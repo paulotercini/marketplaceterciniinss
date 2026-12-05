@@ -57,13 +57,23 @@ Em processo administrativo de incapacidade ou de auxílio-acidente, LOCALIZAR a 
 
 Laudo pericial, PPP e documentos rurais passam por auditoria ponto a ponto ANTES de qualquer peça.
 
-## 6. Cálculo é do Prévius
+## 6. Cálculo é do Prévius e do Claude Science
 
 Cálculo de tempo, RMI e valor da causa é do Prévius. Não estimar, não improvisar.
 
 Sem CNIS completo, NÃO calcular. Apontar o que falta.
 
 Antes de pedir o print do Prévius, PROCURAR na pasta do cliente. Pedir o que já está na pasta gera retrabalho.
+
+**Cálculo e leitura técnica (Claude Science, 05/12/2026).** O Prévius continua a fonte do cálculo oficial de tempo, RMI e valor da causa que entra na peça. Toda outra conta sobre dados do cliente roda no Claude Science, que executa o cálculo em código e guarda o registro de cada número, e nunca no texto da resposta.
+
+- Toda conta sobre dados do cliente (média de salários, tempo, ruído, atrasados) roda no Claude Science, nunca no texto da resposta.
+- Antes de calcular, transcrever a tabela-fonte (memória de cálculo, CNIS, PPP, laudo) para arquivo, com a fonte e a folha.
+- Conferir a soma e o divisor declarados no documento do INSS antes de qualquer cenário alternativo.
+- Gráfico e tabela saem como arquivo e são anexados ao CRM pela `registrar_analise`.
+- O Claude Science não funciona em Projeto com threads. A parte de cálculo se faz em chat novo, fora do Projeto.
+
+O uso fica restrito a cálculo, leitura de documento técnico extenso e pesquisa em literatura médica. Tese, peça e precedente continuam com as skills `base-` e `ponte-`. Este é o lugar único da regra; as skills de cálculo, laudo, ruído, fibromialgia, citações e triagem trazem apenas o roteiro próprio e remetem a esta seção. O mesmo bloco vai ao CLAUDE.md da pasta de trabalho, que fica fora do repositório.
 
 ## 7. Skills centrais, acionamento obrigatório
 

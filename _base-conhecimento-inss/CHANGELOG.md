@@ -2,6 +2,10 @@
 
 Histórico das versões, transferido da descrição do `plugin.json` na Onda 187. O texto anterior a 1.178.0 está transcrito sem alteração.
 
+## 1.179.0 (Onda 188)
+
+Claude Science no cálculo e na leitura técnica. Regra geral em lugar único (`base-protocolo-operacional-escritorio`, seção 6), com o Prévius mantido para o cálculo oficial. Conferência da memória de cálculo da carta de concessão em sete passos com tabela de cenários (`base-calculo-rmi-ec103`, com remissão em `base-cnis-acerto-indicadores` e `analista-cnis`). Varredura estruturada de quesitos antes do Modo 3 em `auditoria-laudo-pericial` e tabela de quesitos no `estudo-pre-pericia`. Recorte do ruído por faixa de limite, origem da medição, Tema 1083/STJ conferido e enquadramento da vulcanização por chumbo, benzeno ou código 1.0.19 (`base-especial-ruido`, com remissão em `auditoria-ppp` e `jurista-tempo-especial`). Literatura sobre fibromialgia com DOI e regra de uso da referência médica (`base-pcd-fibromialgia-lei15176`, `medico-reumatologista`, `auditoria-citacoes`, `verificador-precedentes`). Conferência semanal do resultado no CRM pela `triagem`, condição de 30% para a taxa de êxito em `base-juizo-catanduva` e `juiz-catanduva`.
+
 ## 1.178.0 (Onda 187)
 
 Precedência única entre preferências do titular, CLAUDE.md da pasta de trabalho e skill. Texto único de pesquisa nas MCPs em `base-legislacao-fontes-primarias`, com remissão em 261 skills e agentes pelo `scripts/onda-187-mcps.py`. Protocolo operacional e padrão de escrita reescritos em remissão às preferências. Registro da análise no CRM por `registrar_analise` nas skills de triagem, inicial e transcrição, com o Microsoft To Do em transição. Modelos Ouro 3.0. Pesquisa sem SearXNG, crawl4ai e Firecrawl, com conferência pelo Obscura. Caminhos de máquina residuais substituídos pelo MCP `normas` e pelo corpus do plugin. Relatório da revisão aprofundada no chat limitado a 250 palavras.

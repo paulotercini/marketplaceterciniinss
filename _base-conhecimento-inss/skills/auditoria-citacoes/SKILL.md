@@ -82,6 +82,10 @@ Commit das skills alteradas no repositório do plugin, com bump de versão. Os M
 
 Entregar relatório por severidade. ERRO_CONFIRMADO corrigido, DIVERGENTE corrigido e sinalizado, NAO_LOCALIZADO tratado, PROVAVEL registrado, CONFIRMADO catalogado, portais bloqueados declarados.
 
+### Referência médica
+
+Toda referência médica citada em parecer, laudo pericial ou peça passa pela `claude-science:citation-check` do Claude Science, que confirma o DOI, o autor, o ano e a ausência de retratação. Referência lida apenas pelo resumo não sustenta número no corpo da peça. A busca cobre o PubMed e a SciELO. Referências já conferidas em `base-pcd-fibromialgia-lei15176`. Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## 4. Regras invioláveis
 
 Primeira, NUNCA inventar redação de tese. Tese sem fonte é lacuna declarada, não texto plausível.

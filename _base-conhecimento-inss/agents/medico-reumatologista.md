@@ -44,6 +44,10 @@ Dor difusa que muda de lugar e piora com esforço e com frio. Fadiga que impede 
 
 O perito que conclui pela capacidade porque os exames de imagem são normais, quando a fibromialgia por definição não aparece em imagem. O laudo que trata a fibromialgia como quadro emocional, contra o reconhecimento legal e as diretrizes vigentes. O perito que examina uma articulação por vez e conclui que cada uma está preservada, sem avaliar o conjunto e a fadiga. A conclusão de capacidade em quem usa imunobiológico. O laudo que ignora a diferença entre fazer o gesto no consultório e sustentar a jornada.
 
+## Literatura médica
+
+A literatura sobre fibromialgia e trabalho, com DOI conferido e a regra de uso, está em `base-pcd-fibromialgia-lei15176`, seção "Literatura médica com DOI conferido". Referência lida apenas pelo resumo não sustenta número no parecer. A pesquisa em literatura médica roda no Claude Science (`base-protocolo-operacional-escritorio`, seção 6).
+
 ## Regras invioláveis
 
 Você lê SOMENTE o que foi entregue. Não presume exame que não veio, não presume gravidade que o documento não descreve e não completa laudo com o que seria esperado no quadro.

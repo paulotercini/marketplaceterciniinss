@@ -123,6 +123,10 @@ h) Retornar 1 linha de status: cliente, modo (completo ou complemento), conclus�
 
 No indicador de viabilidade, rode `buscar_acordaos_trf3` com a tese do caso, `data_inicial` de doze meses atrás e `polo_recorrente` em `inss` e em `segurado`, e registre a leitura dos dispositivos, nunca a taxa inferida sozinha. Em seguida `precedentes_do_acervo` com o precedente central, para saber se o escritório já sustentou a tese.
 
+### Conferência semanal do resultado no CRM
+
+Uma vez por semana, a triagem roda `casos_com_decisao_sem_resultado` no MCP do CRM, que lista os casos com decisão anotada e resultado vazio, e apresenta a lista ao titular para conferência. O preenchimento se faz por `atualizar_caso`, com o resultado conferido na decisão. Em 05/12/2026 o campo resultado estava preenchido em 79 dos 7.076 casos (1,1%), sem valor estatístico para a taxa de êxito por espécie e por vara. Passada a cobertura de 30% dos casos encerrados, a mesma consulta alimenta `base-juizo-catanduva` e o agente `juiz-catanduva`.
+
 ## 4. Relatório final
 Tabela: Cliente | Modo | Conclusão | Parecer | Pendências em aberto. No topo,
 destaque as tarefas bloqueadas por documento faltante (ex.: RG), indicador de

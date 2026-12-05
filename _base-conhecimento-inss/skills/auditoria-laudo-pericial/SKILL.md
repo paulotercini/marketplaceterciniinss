@@ -52,6 +52,18 @@ Quando o usuário fornece apenas o laudo pericial, sem documentos médicos de co
 ### Modo 2. Cruzamento Completo (laudo + documentos médicos)
 Quando o usuário fornece o laudo pericial E documentos médicos particulares (atestados, laudos de especialistas, exames complementares, prontuários). A auditoria inclui tudo do Modo 1, acrescido do confronto entre as conclusões do perito e a prova documental médica.
 
+### Varredura estruturada (antes do Modo 3)
+
+Etapa obrigatória antes do Modo 3. Laudo de até 30 páginas se lê na íntegra; laudo de mais de 30 páginas ou o processo inteiro se varre pelo `sci-core-pdf-explore` do Claude Science (Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.).
+
+- Extrair em tabela cada quesito, a resposta e o status (respondido, indeferido, em branco).
+- Listar as respostas contraditórias dentro do próprio laudo pericial (exemplo: incapacidade pretérita negada em um quesito e afirmada em outro).
+- Confrontar a data de início da incapacidade fixada com o período entre a cessação administrativa e o novo requerimento.
+- Confrontar o achado do exame físico (paresia, Lasègue, claudicação) com a conclusão de incapacidade temporária.
+- Registrar os quesitos do escritório indeferidos pelo juízo, com a folha, para o pedido de esclarecimentos ou para a alegação de cerceamento (Modo 3-A).
+
+A tabela de quesitos é a mesma do `estudo-pre-pericia`, de modo que a manifestação sobre o laudo pericial parte dela.
+
 ### Modo 3. Impugnação Dirigida em 9 Blocos
 Modo padrão sempre que o objetivo declarado for impugnar o laudo, pedir esclarecimentos, complementação ou nova perícia. Executa o roteiro operacional completo de `references/ROTEIRO-IMPUGNACAO-9-BLOCOS.md`, em dupla camada (assistente técnico conforme a natureza do laudo e advogado previdenciário do segurado), na ordem fixa. Falhas metodológicas com página exata, contradições internas no formato trecho A contra trecho B, confronto documental por ID, padrão técnico com norma nomeável por número, ano e órgão (sem certeza, "não localizado, verificar em fonte primária"), vícios jurídicos traduzidos para o CPC com marcação [CONFERIDO] ou [NÃO CONFIRMADO], verificações obrigatórias de carência, qualidade de segurado e DII, cinco a oito quesitos cirúrgicos vinculados às falhas, estrutura da peça com alternativa para cada negativa do juiz, e análise de risco com a resposta esperada do INSS. A saída segue as regras do roteiro (sem travessão, sem dois-pontos introduzindo lista, sem a estrutura "não é X, é Y", parágrafos de três a quatro linhas, linha final de auditoria anti-IA). Este modo se combina com o Modo 2 quando houver documentos médicos e com os critérios de Teleperícia quando o laudo for remoto.
 

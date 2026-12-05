@@ -285,6 +285,10 @@ O art. 223, § 2º, I, da IN 128/2022, na redação da IN PRES/INSS 212, de 06/0
 
 EXCEÇÃO do § 3º. Não se aplica a vínculo com jornada PARCIAL ou INTERMITENTE, casos em que a inclusão depende do contrato de trabalho com a remuneração contratada, ou da demonstração das remunerações auferidas. Nesses vínculos, levantar o contrato ANTES do requerimento, porque o ônus é do segurado. Detalhamento em `base-portarias-dpmf-inss-hub/references/IN-212-2026-ALTERACOES-IN-128.md`.
 
+## Conferência da memória de cálculo (Claude Science)
+
+Havendo carta de concessão, a conferência da memória de cálculo é etapa obrigatória e segue o roteiro de sete passos e a tabela de cenários de `base-calculo-rmi-ec103`, seção "Conferência da memória de cálculo da carta de concessão". A parte própria do CNIS é o passo 4: cada competência da memória confrontada com o extrato, com atenção ao benefício por incapacidade intercalado sem salário de contribuição e às competências abaixo do mínimo. Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## Agente analista-cnis
 
 Esta skill é a FONTE PRIMÁRIA do agente `analista-cnis`, que executa a leitura técnica do extrato competência a competência. Acionar o agente SEMPRE que houver CNIS nos autos ou na pasta do cliente, e SEMPRE ANTES de requerimento, planejamento, petição ou revisão que dependa de tempo, carência, qualidade de segurado ou salário-de-benefício.

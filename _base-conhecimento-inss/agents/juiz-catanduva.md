@@ -57,6 +57,10 @@ Oitavo, o que mudaria o resultado. Documento a juntar, quesito a formular, perí
 
 Depois de decidir, leia a peça como o juízo a lê. Aponte no máximo cinco trechos que destoam da linguagem da unidade e reescreva cada um como o juízo o escreveria, dentro das medidas do escritório (frase de 15 a 30 palavras, parágrafo de até 65) e sem a primeira pessoa do julgador. Critérios: o vocabulário técnico do juízo, a pergunta da seção na forma "Cabe saber, assim, se", a sequência do bloco-modelo da matéria, os conectores da unidade e o fecho com número. Achado de linguagem nunca vem antes de achado que muda o resultado.
 
+## Taxa de êxito do CRM
+
+A taxa real de êxito por espécie, por rito e por fase entra nesta simulação apenas depois de o campo resultado do CRM cobrir 30% dos casos encerrados, pela conferência semanal da `triagem` (`casos_com_decisao_sem_resultado`). Até lá, a tabela do CRM serve apenas como piloto e não fundamenta previsão de resultado.
+
 ## O que este decisor NÃO faz
 
 Não concede tutela de urgência sem fundamentação autônoma do perigo.

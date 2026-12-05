@@ -105,6 +105,10 @@ Todos os itens seguem [NÃO CONFIRMADO] até a conferência no navegador pela `p
 | Res. CNJ 595/2024, art. 6º | prazo de cumprimento | o artigo delega o prazo ao comitê do art. 7º |
 | Tema 1124 do STJ | prova apresentada apenas em juízo | vigente, não citado pelo juízo |
 
+## Taxa de êxito do CRM
+
+A taxa real de êxito por espécie, por rito e por fase entra nesta simulação apenas depois de o campo resultado do CRM cobrir 30% dos casos encerrados, pela conferência semanal da `triagem` (`casos_com_decisao_sem_resultado`). Até lá, a tabela do CRM serve apenas como piloto e não fundamenta previsão de resultado.
+
 ## Repetir o estudo
 
 O corpus se reconstrói no Supabase do CRM com a consulta abaixo, e o estudo se repete a cada semestre, com a contagem por modelo e por resultado.

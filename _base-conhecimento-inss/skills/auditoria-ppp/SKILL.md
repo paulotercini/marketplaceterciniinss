@@ -91,6 +91,10 @@ Se o usuário apresentar mais de um PPP do mesmo segurado, a análise deve segui
 
 **Cancerígenos do Grupo 1 da LINACH** (Portaria Interministerial 9/2014). Avaliação qualitativa e EPI irrelevante (Tema 170 da TNU). Na via administrativa, a IN 128/2022, art. 298, aplica a avaliação qualitativa aos agentes com CAS e constantes do Anexo IV, para períodos desde 08/10/2014 (§ 1º), e admite a descaracterização por medidas de controle para períodos desde 01/07/2020 (inciso III e § 2º). Ponto controvertido a enfrentar com o Tema 170.
 
+## Recorte do ruído por faixa de limite (Claude Science)
+
+Período de ruído se recorta pelas faixas de limite (até 05/03/1997, 06/03/1997 a 18/11/2003, desde 19/11/2003) antes do enquadramento, com tabela por subperíodo, origem de cada medição, metodologia e NEN, na forma de `base-especial-ruido`, seção "Recorte por faixa de limite". Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## Checklist Rápido por Tipo de Agente
 
 **Agentes químicos**, consultar `base-especial-agentes-quimicos` e, para tolueno, `base-tolueno-tema-382-tnu-via-cutanea`. Verificar nome técnico no campo 15.3 (Tema 298/TNU exige especificação), via de absorção (cutânea = Anexo 13 NR-15 = qualitativo), classificação LINACH (Grupo 1 = qualitativo + EPI irrelevante), intensidade no campo 15.4 já descontada a atenuação do EPI (vício de registro), técnica no campo 15.5.

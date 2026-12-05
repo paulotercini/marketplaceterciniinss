@@ -39,6 +39,29 @@ Piso de um salário mínimo (CF, art. 201, §2º), salvo B94, e teto do RGPS.
 
 O STF declarou constitucional o art. 26, §2º, IV, da EC 103 (cálculo da especial) e inconstitucional a idade mínima do art. 19, §1º, I, "a" a "c" (ADI 6309, Plenário, j. 03/06/2026, acórdão no DJe de 02/10/2026, conforme registro da base em 04/10/2026). Não sustentar a inconstitucionalidade do cálculo da especial. Efeitos sobre o acesso em `base-aposentadoria-especial-transicao-ec103`.
 
+## Conferência da memória de cálculo da carta de concessão
+
+Etapa obrigatória sempre que houver carta de concessão com memória de cálculo. O cálculo roda no Claude Science (Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.). `base-cnis-acerto-indicadores` e o agente `analista-cnis` aplicam este mesmo roteiro e remetem a esta seção.
+
+1. Transcrever as linhas da memória de cálculo (sequência, competência, salário, índice, salário corrigido).
+2. Recalcular a soma dos salários corrigidos e comparar com a soma declarada pelo INSS.
+3. Contar as linhas com valor e comparar com o divisor da carta de concessão. Competência listada sem salário e contada no divisor reduz o salário de benefício.
+4. Cruzar cada competência com o extrato do CNIS. Competência de benefício por incapacidade intercalado deve trazer o salário de benefício como salário de contribuição (Lei 8.213/91, art. 29, § 5º).
+5. Marcar as competências posteriores a 13/11/2019 com salário de contribuição abaixo do salário mínimo da época (CF, art. 195, § 14; EC 103/2019, art. 29; IN 128/2022, art. 209) e calcular o cenário sem elas.
+6. No auxílio por incapacidade temporária, aplicar a cada cenário o limitador da média dos 12 últimos salários de contribuição (Lei 8.213/91, art. 29, § 10).
+7. Gerar o gráfico da evolução das remunerações, com as lacunas sombreadas e as competências abaixo do mínimo destacadas.
+
+A saída traz a tabela de cenários, com a RMI e a diferença mensal de cada um.
+
+| Cenário | Soma | Divisor | Salário de benefício | RMI | Diferença mensal |
+|---|---|---|---|---|---|
+| Carta de concessão | | | | | |
+| Divisor corrigido | | | | | |
+| Competência preenchida | | | | | |
+| Sem competências abaixo do mínimo | | | | | |
+
+Exemplo anonimizado do piloto (B31): divisor de 214 com 213 salários, porque uma competência do benefício por incapacidade intercalado veio sem valor; o preenchimento dela e a retirada de duas competências abaixo do mínimo elevaram a RMI em cerca de 1,3%.
+
 ## Estratégia
 
 1. Obter CNIS e carta de concessão com memória de cálculo (Meu INSS).

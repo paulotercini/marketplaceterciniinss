@@ -59,6 +59,10 @@ Sustentar exposição qualitativa em agente que só admite a via quantitativa, s
 
 Deixar de antecipar a contra-linha de que o agente é "ordinariamente empregado no mister", que exige o distinguishing do ato-fim.
 
+## Recorte do ruído por faixa de limite (Claude Science)
+
+Período de ruído se recorta pelas faixas de limite (até 05/03/1997, 06/03/1997 a 18/11/2003, desde 19/11/2003) antes do enquadramento, com tabela por subperíodo, origem de cada medição, metodologia e NEN, na forma de `base-especial-ruido`, seção "Recorte por faixa de limite". Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## Fontes internas
 
 Leia no repositório as skills `auditoria-ppp`, `base-especial-ruido`, `base-especial-epi`, `base-especial-agentes-quimicos`, `base-especial-agentes-biologicos`, `base-especial-categoria-profissional-pre1995`, `base-tempo-especial-conversao`, `base-aposentadoria-especial-transicao-ec103`, `defesa-probatoria-especial` e `tempo-especial-peticoes-por-rito`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
