@@ -7602,13 +7602,14 @@ html[data-tema="v10"] .imp-ord{cursor:default}
 html[data-tema="v10"] #pcli .pcl-imp{color:var(--cinza)}
 html[data-tema="v10"] #pcli .pcl-imp.on{color:var(--azul)}
 html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
-</style>
-</head>
-
 /* F1074 · Mais dados e o que não é identificação, recolhidos */
 .idf-mais{margin-top:8px}
 .idf-mais>summary{cursor:pointer;color:var(--cinza);font-size:13px;padding:4px 0}
 .idf-outros{grid-column:1/-1}
+.per-antigas>summary{cursor:pointer;list-style:revert}
+.per-seq{display:block;font-size:13px;color:var(--cinza)}
+</style>
+</head>
 <body>
 
 <div class="login" id="tela-login">
@@ -7619,7 +7620,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.16</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.17</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -28261,6 +28262,8 @@ function painelPericiasFicha(c, ks, evs){
     // F236 · a que passou e segue "agendada" pergunta "aconteceu?" num bloco próprio; a que só o processo conhece vem no alto
     const pede = e => e.status==="agendada" && (D.casoPorId.get(e.caso_id)||{}).fase!=="encerrado";   // caso encerrado não pergunta
     const conf = pas.filter(pede), ant = pas.filter(e=>!pede(e));
+    // F1076 · a tela mostra a exceção: o último mês à vista (laudo e manifestação), o resto recolhido
+    const corte = somaDias(h, -30), antRec = ant.filter(e=>dataSP(e.data_hora)>=corte), antVelha = ant.filter(e=>dataSP(e.data_hora)<corte);
     const proc = periciasDoProcesso((D._andsFicha||[]).filter(a=>ks.some(k=>k.id===a.caso_id)), true);
     const nAg = fut.filter(e=>e.status==="agendada").length;
     return `${faixaDoCaso(ks)}<div class="per-topo"><div><h2 class="adr-h">Perícias e audiências</h2>
@@ -28269,7 +28272,8 @@ function painelPericiasFicha(c, ks, evs){
       ${proc.length?`<h3 class="per-sub">Marcada no processo, sem agendamento</h3><ul class="timeline tl-per">${proc.map(cartaoDoProcesso).join("")}</ul>`:""}
       ${fut.length?`<ul class="timeline tl-per">${fut.map(cartaoPericia).join("")}</ul>`:proc.length||conf.length?"":`<p class="meio-sub">Nenhuma perícia ou audiência marcada.</p>`}
       ${conf.length?`<h3 class="per-sub">Aconteceu? Confirme</h3><ul class="timeline tl-per">${conf.map(cartaoPericia).join("")}</ul>`:""}
-      ${ant.length?`<h3 class="per-sub">Anteriores</h3><ul class="timeline tl-per">${ant.map(cartaoPericia).join("")}</ul>`:""}`;
+      ${antRec.length?`<h3 class="per-sub">Anteriores</h3><ul class="timeline tl-per">${antRec.map(cartaoPericia).join("")}</ul>`:""}
+      ${antVelha.length?`<details class="per-antigas"><summary class="per-sub">Mais antigas (${antVelha.length})</summary><ul class="timeline tl-per">${antVelha.map(cartaoPericia).join("")}</ul></details>`:""}`;
   }
   return `
     ${evs.map(e=>`<div class="evento ${dataSP(e.data_hora)<hoje()?"passado":"futuro"}${dataSP(e.data_hora)<hoje()&&e.status==="agendada"?" confirmar":""}${e.status==="cancelada"?" cancelada":""}">
@@ -48424,8 +48428,10 @@ function cartaoPericia(e){
   const cab = `<span class="tl-cab"><span class="avatar mini tl-av av-fonte">${svgIc("🩺",12)||"🩺"}</span><b class="autor-nome">${esc(e.tipo||"Perícia")}</b>
     <span class="tl-hora">${fmt(d)} · ${horaSP(e.data_hora)==="00:00"?"hora não informada":horaSP(e.data_hora)}</span><span class="per-est ${estado[1]}">${estado[0]}</span>${pj ? pj.chip : ""}</span>`;
   const prova = ag && !futura ? provaDoComparecimento(e, !!(la||lx)) : "";
+  // F1076 · a sequência automática à vista: aviso, atendimento no dia útil anterior e lembrete da véspera
+  const seq = ag && futura && pedeAviso(e) ? `<span class="per-seq">Aviso ${av ? "feito" : "pendente"} · atendimento ${fmtBarra(perDiaAtend({dia:d})).slice(0,5)} · lembrete ${fmtBarra(somaDias(d, -1)).slice(0,5)}</span>` : "";
   const corpo = `<span class="tl-corpo">${esc([e.local, tituloCaso(k)].filter(Boolean).join(" · "))}</span>`
-    + (prova ? `<span class="tl-disp per-prova">${esc(capital(prova))}.</span>` : "");
+    + (prova ? `<span class="tl-disp per-prova">${esc(capital(prova))}.</span>` : "") + seq;
   const laudo = la ? `<span class="tl-disp per-laudo"><b>Laudo juntado em ${fmt(dataSP(la.criado_em))}</b> · ${esc(andLimpo(la, k).texto.slice(0,140))}</span>`
       + docsDoCartao(la) + pzSug + feitoDoCartao(la)
     // F236 · o laudo do PAT chega como documento, sem andamento: a conclusão e o CID vêm à vista
