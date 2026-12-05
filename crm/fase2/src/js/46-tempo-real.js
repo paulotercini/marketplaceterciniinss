@@ -2,7 +2,15 @@
 // (a extensão, as rotinas do servidor, a transcrição do áudio) e a tela busca de novo só o que é dela. Sem polling novo.
 let _rtWs = null, _rtRef = 0, _rtBeat = null, _rtT = null, _rtPend = {ficha:false, lista:false, novid:false}, _rtEspera = 1000;
 const RT_TABELAS = ["andamentos", "anexos", "casos", "eventos"];
+// F1085 · instantâneo só no expediente (seg-sex, 7h-17h30): fora dele o canal fecha e vale a vigia de 3 min.
+// O Realtime consulta o banco o tempo todo enquanto há alguém inscrito: era o maior consumo do banco.
+function rtNoExpediente(){
+  const a = agoraSP(), m = a.getHours()*60 + a.getMinutes(), d = a.getDay();
+  return d >= 1 && d <= 5 && m >= 420 && m < 1050;
+}
+setInterval(()=>{ if(rtNoExpediente()) ligarTempoReal(); else if(_rtWs) _rtWs.close(); }, 60000);
 function ligarTempoReal(){
+  if(!rtNoExpediente()) return;
   if(_rtWs || !sessao || !window.WebSocket || navigator.webdriver) return;
   const url = CONFIG.SUPABASE_URL.replace(/^http/, "ws").replace(/\/$/, "") + `/realtime/v1/websocket?apikey=${CONFIG.ANON_KEY}&vsn=1.0.0`;
   const ws = _rtWs = new WebSocket(url);

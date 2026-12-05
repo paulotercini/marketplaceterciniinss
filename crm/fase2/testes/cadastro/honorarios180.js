@@ -105,7 +105,7 @@ const PG = [
   const t0 = await p.textContent('.painel[data-p="4"].ativo .hon-resumo .adr-tile');
   conf("com ajuste no pré-caso, o Contratado mostra o ajuste", /Ajuste combinado/.test(t0) && /25% dos atrasados/.test(t0));
 
-  // F1085 · a natureza Êxito: chip âmbar, "A calcular no recebimento" sem valor, fora do vencido e sem Cobrar
+  // F1087 · a natureza Êxito: chip âmbar, "A calcular no recebimento" sem valor, fora do vencido e sem Cobrar
   await p.evaluate(([cli, cs]) => { D.pagamentos = [
     { id: "f1850000-0000-0000-0000-000000000001", caso_id: cs, cliente_id: cli, descricao: "Honorários de êxito", valor: 0, natureza: "exito", status: "aberto", vencimento: null, conferencias: [] },
     { id: "f1850000-0000-0000-0000-000000000002", caso_id: cs, cliente_id: cli, descricao: "Êxito da RPV", valor: 500, natureza: "exito", status: "aberto", vencimento: "2020-01-10", conferencias: [] }];

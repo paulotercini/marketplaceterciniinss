@@ -220,7 +220,7 @@ function mensagensProntas(quem){
   return out.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
 }
 function secaoMensagens(){
-  // F1085 · ligadas também na transição do To Do (decisão do Paulo, 05.12.2026)
+  // F1087 · ligadas também na transição do To Do (decisão do Paulo, 05.12.2026)
   let ms = []; try{ ms = mensagensProntas(eu.id); }catch(e){} if(!ms.length) return "";
   const lim = limAg["Mensagens prontas"]||6;
   return `<section class="pl-grupo md-msg" data-tom="msg"><h3 class="secao dica-tit" title="Textos prontos do escritório para conferir. Nada sai sem o seu clique, uma conversa por vez.">Mensagens prontas <span class="pl-n">${ms.length}</span></h3>

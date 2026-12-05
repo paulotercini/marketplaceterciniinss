@@ -7792,7 +7792,7 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.24</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.25</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -17405,7 +17405,7 @@ function mensagensProntas(quem){
   return out.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
 }
 function secaoMensagens(){
-  // F1085 · ligadas também na transição do To Do (decisão do Paulo, 05.12.2026)
+  // F1087 · ligadas também na transição do To Do (decisão do Paulo, 05.12.2026)
   let ms = []; try{ ms = mensagensProntas(eu.id); }catch(e){} if(!ms.length) return "";
   const lim = limAg["Mensagens prontas"]||6;
   return `<section class="pl-grupo md-msg" data-tom="msg"><h3 class="secao dica-tit" title="Textos prontos do escritório para conferir. Nada sai sem o seu clique, uma conversa por vez.">Mensagens prontas <span class="pl-n">${ms.length}</span></h3>
@@ -28701,7 +28701,7 @@ async function conferirValor(pgId){
   if(await gravarCamposCli(c, {valor_conferido:{...(((c.campos||{}).valor_conferido)||{}), [p.id]:+p.valor}})){ aviso("Valor conferido", false); repintarFicha(); }
 }
 // F236 · de quem é o dinheiro: a sucumbência é do advogado (EAOAB, art. 23) e não abate o que o cliente deve
-// F1085 · a coluna natureza (pode nem existir antes da migração) manda no êxito; sem ela, a inferência de sempre
+// F1087 · a coluna natureza (pode nem existir antes da migração) manda no êxito; sem ela, a inferência de sempre
 const natPgto = p => (p||{}).natureza==="exito" ? "exito" : /sucumb/i.test((p||{}).descricao||"") ? "sucumbencia" : /destaque|destacad/i.test((p||{}).descricao||"") ? "destaque" : "contrato";
 // F236 · a conta da estimativa e o "a calcular" moram na própria descrição, depois de " — ": ficam com o lançamento e
 // não vão à mensagem ao cliente
@@ -29391,7 +29391,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
   // F236 · todo total é de valor que pode ser verdade ("conferir valor" fica fora); o estimado e o "a calcular" à parte
   const soma = l => l.filter(p=>!valorSuspeito(p)).reduce((t,p)=>t+(Number(p.valor)||0), 0);
   const estimados = abertos.filter(p=>pgEstimado(p) && !pgSemValor(p)), aCalcular = abertos.filter(pgSemValor);
-  const vencidos = abertos.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p) && !valorSuspeito(p) && natPgto(p)!=="exito")   // F1085 · êxito aguarda (âmbar), não vence
+  const vencidos = abertos.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p) && !valorSuspeito(p) && natPgto(p)!=="exito")   // F1087 · êxito aguarda (âmbar), não vence
     .sort((x,y)=>x.vencimento.localeCompare(y.vencimento));
   // F236 · "próximo vencimento" é só o que ainda não venceu: o vencido tem quadro próprio, em vermelho (antes ele
   // aparecia como "próximo" quando não havia data futura, e sumia atrás do próximo quando havia)
@@ -55254,7 +55254,7 @@ async function novoPgto(){
   // F236 · o caso é opcional, como o campo diz: o dinheiro é do cliente
   if(!casoId && !clienteAberto) return aviso("Abra a ficha do cliente para lançar");
   const natureza=(document.getElementById("np-nat")||{}).value||"contrato";
-  // F1085 · o êxito pode entrar sem valor: calcula-se no recebimento
+  // F1087 · o êxito pode entrar sem valor: calcula-se no recebimento
   const valor=document.getElementById("np-valor").value || (natureza==="exito" ? 0 : "");
   if(valor==="") return aviso("Informe o valor");
   const data=document.getElementById("np-data").value||hoje();
@@ -55276,7 +55276,7 @@ async function novoPgto(){
   const gravar = l => api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify(l)});
   try{ [novo]=await gravar(linha)||[]; }
   catch(e){
-    // F1085 · sem a migração a coluna natureza não existe: grava sem ela (o êxito sem valor ainda se infere "a calcular")
+    // F1087 · sem a migração a coluna natureza não existe: grava sem ela (o êxito sem valor ainda se infere "a calcular")
     if(!/natureza/.test(e.message||"")) return aviso("Não gravei o lançamento — tente de novo");
     delete linha.natureza;
     try{ [novo]=await gravar(linha)||[]; }catch(e2){ return aviso("Não gravei o lançamento — tente de novo"); }
@@ -65141,7 +65141,15 @@ function renderPortais(){
 // (a extensão, as rotinas do servidor, a transcrição do áudio) e a tela busca de novo só o que é dela. Sem polling novo.
 let _rtWs = null, _rtRef = 0, _rtBeat = null, _rtT = null, _rtPend = {ficha:false, lista:false, novid:false}, _rtEspera = 1000;
 const RT_TABELAS = ["andamentos", "anexos", "casos", "eventos"];
+// F1085 · instantâneo só no expediente (seg-sex, 7h-17h30): fora dele o canal fecha e vale a vigia de 3 min.
+// O Realtime consulta o banco o tempo todo enquanto há alguém inscrito: era o maior consumo do banco.
+function rtNoExpediente(){
+  const a = agoraSP(), m = a.getHours()*60 + a.getMinutes(), d = a.getDay();
+  return d >= 1 && d <= 5 && m >= 420 && m < 1050;
+}
+setInterval(()=>{ if(rtNoExpediente()) ligarTempoReal(); else if(_rtWs) _rtWs.close(); }, 60000);
 function ligarTempoReal(){
+  if(!rtNoExpediente()) return;
   if(_rtWs || !sessao || !window.WebSocket || navigator.webdriver) return;
   const url = CONFIG.SUPABASE_URL.replace(/^http/, "ws").replace(/\/$/, "") + `/realtime/v1/websocket?apikey=${CONFIG.ANON_KEY}&vsn=1.0.0`;
   const ws = _rtWs = new WebSocket(url);

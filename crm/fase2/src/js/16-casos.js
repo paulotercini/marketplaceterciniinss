@@ -48,7 +48,7 @@ async function conferirValor(pgId){
   if(await gravarCamposCli(c, {valor_conferido:{...(((c.campos||{}).valor_conferido)||{}), [p.id]:+p.valor}})){ aviso("Valor conferido", false); repintarFicha(); }
 }
 // F236 · de quem é o dinheiro: a sucumbência é do advogado (EAOAB, art. 23) e não abate o que o cliente deve
-// F1085 · a coluna natureza (pode nem existir antes da migração) manda no êxito; sem ela, a inferência de sempre
+// F1087 · a coluna natureza (pode nem existir antes da migração) manda no êxito; sem ela, a inferência de sempre
 const natPgto = p => (p||{}).natureza==="exito" ? "exito" : /sucumb/i.test((p||{}).descricao||"") ? "sucumbencia" : /destaque|destacad/i.test((p||{}).descricao||"") ? "destaque" : "contrato";
 // F236 · a conta da estimativa e o "a calcular" moram na própria descrição, depois de " — ": ficam com o lançamento e
 // não vão à mensagem ao cliente
@@ -738,7 +738,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
   // F236 · todo total é de valor que pode ser verdade ("conferir valor" fica fora); o estimado e o "a calcular" à parte
   const soma = l => l.filter(p=>!valorSuspeito(p)).reduce((t,p)=>t+(Number(p.valor)||0), 0);
   const estimados = abertos.filter(p=>pgEstimado(p) && !pgSemValor(p)), aCalcular = abertos.filter(pgSemValor);
-  const vencidos = abertos.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p) && !valorSuspeito(p) && natPgto(p)!=="exito")   // F1085 · êxito aguarda (âmbar), não vence
+  const vencidos = abertos.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p) && !valorSuspeito(p) && natPgto(p)!=="exito")   // F1087 · êxito aguarda (âmbar), não vence
     .sort((x,y)=>x.vencimento.localeCompare(y.vencimento));
   // F236 · "próximo vencimento" é só o que ainda não venceu: o vencido tem quadro próprio, em vermelho (antes ele
   // aparecia como "próximo" quando não havia data futura, e sumia atrás do próximo quando havia)

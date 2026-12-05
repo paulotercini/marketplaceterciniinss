@@ -1229,6 +1229,22 @@ export async function remarcarEscolhida(mensagens: Msg[], fer: Record<string, an
   const r = await fer.remarcar_atendimento({ atendimentoId: c.atendimentos_marcados[0].atendimentoId, novoEventoId: v.eventoId });
   return r?.remarcado ? String(r.novo) : null;
 }
+// F1086 · botão Agendar com dia e horário: o "Sim" do cliente à pergunta do escritório grava o atendimento nesse horário,
+// sem conferência da equipe (decisão do Paulo, 05.12.2026; o "Sim" de 28/11 não fechou o agendamento)
+const ACEITE = new Set(["sim", "s", "pode", "ok", "okay", "certo", "combinado", "confirmo", "confirmado", "confirmada", "claro", "perfeito",
+  "beleza", "otimo", "ser", "agendar", "esta", "ta", "bom", "isso", "por", "favor", "posso", "consigo", "vou", "estarei", "la", "dr", "dra",
+  "doutor", "doutora", "senhor", "senhora", "obrigado", "obrigada", "grato", "grata", "muito", "bom", "dia", "boa", "tarde", "noite", "e", "pode-se"]);
+export function aceiteDoHorario(mensagens: Msg[]) {
+  const ms = mensagens || [];
+  const k = ms.map((m) => m.direcao === "saida").lastIndexOf(true);
+  if (k < 0 || !/Podemos agendar o seu atendimento nesse horário\?/.test(String(ms[k].texto || ""))) return false;
+  const depois = ms.slice(k + 1).filter((m) => m.direcao === "entrada");
+  if (!depois.length || depois.some((m) => m.tipo !== "texto")) return false;
+  const ws = depois.map((m) => String(m.texto || "")).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  return ws.length > 0 && ws.length <= 12 && ws.some((w) => ["sim", "s", "pode", "ok", "okay", "certo", "combinado", "confirmo", "confirmado", "confirmada", "claro", "perfeito", "beleza", "consigo", "estarei"].includes(w))
+    && ws.every((w) => ACEITE.has(w));
+}
 export const foneAgenda = (t: string) => { const d = String(t || "").replace(/\D/g, ""); return (d.length === 12 || d.length === 13) && d.startsWith("55") ? d.slice(2) : d; };
 
 // F527 · a vaga que voltou a ser livre vai à lista de espera (o banco ignora com a chave desligada)
@@ -1317,11 +1333,13 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       const ficha = c.nome_ficha || c.nome_numero;
       const outro = (c.cliente_id || c.cliente_numero) && ficha && nomeDito && primeiro(nomeDito) !== primeiro(ficha);
       const pedido = outro ? "001" : i.tipo;
-      const v = await vaga(c, String(i.eventoId || ""), [i.profissional], pedido);
+      // F1086 · o horário reservado pelo advogado no botão Agendar vale mesmo fora das vagas "Livre"
+      const v = i.reservado ? { profissional: i.profissional, data: String(i.reservado.data), inicio: String(i.reservado.inicio), tipo: tipo(c, pedido) }
+        : await vaga(c, String(i.eventoId || ""), [i.profissional], pedido);
       if (!v) return { erro: "esta vaga não está mais livre: consulte de novo e ofereça outra" };
       const r = await chamar("agendar", {
         profissional: v.profissional, tipo: v.tipo, nome: (v.tipo === "002" ? c.nome_ficha || c.nome_numero : null) || nomeDito, telefone: foneAgenda(c.telefone),
-        data: v.data, inicio: v.inicio, eventoId: i.eventoId, clienteId: v.tipo === "002" ? c.cliente_id || c.cliente_numero || undefined : undefined, orientacoesConfirmadas: true,
+        data: v.data, inicio: v.inicio, eventoId: i.eventoId || undefined, foraDaVaga: !i.eventoId && !!i.reservado, clienteId: v.tipo === "002" ? c.cliente_id || c.cliente_numero || undefined : undefined, orientacoesConfirmadas: true,
         observacoes: `Marcado pela assistente virtual do WhatsApp. Modalidade: ${i.modalidade === "remoto" ? "remoto" : "presencial"}.` +
           `${i.acompanhante ? " Outra pessoa será atendida junto." : ""} Assunto: ${String(i.assunto || "").slice(0, 300)}`,
       });
@@ -2068,6 +2086,22 @@ if (typeof Deno !== "undefined") {
           return json({ acao: "nada", intencao });
         }
         x.remarcar.duvida = intencao === "outro";
+      }
+      // F1086 · "Sim" ao horário reservado pelo advogado: grava na vaga Livre desse horário, se houver, ou fora da vaga
+      if (x.agendar?.quando === "data" && x.agendar.data && x.agendar.hora && x.conversa_id && !x.atendente && !x.remarcar && aceiteDoHorario(x.mensagens)) {
+        const fer = ferramentasDaConversa(x.conversa_id);
+        const a = x.agendar, prof = String(a.prof), inicio = String(a.hora).slice(0, 5);
+        const c = await fer.consultar_vagas({ profissionais: [prof] }).catch(() => null);
+        const livre = (Array.isArray(c?.vagas?.[prof]) ? c.vagas[prof] : []).find((v: any) => v.data === a.data && v.inicio === inicio);
+        const m = c && !(c.atendimentos_marcados || []).length ? await fer.marcar_atendimento({ profissional: prof, modalidade: "presencial",
+          assunto: String(a.motivo || ""), ...(livre ? { eventoId: livre.eventoId } : { reservado: { data: a.data, inicio } }) })
+          .catch((e: unknown) => ({ erro: String(e) })) : null;
+        if (m?.marcado) {
+          await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
+            p_assunto: "aceitou o horário reservado pelo escritório", p_relato: "", p_nome: "" });
+          return json({ acao: "nada", agendado: `${a.data} ${inicio}` });
+        }
+        console.error("zap_plantao horário reservado:", JSON.stringify(m || c?.atendimentos_marcados || "sem consulta"));
       }
       let r: Record<string, any>;
       // F819 · "Ok gratidão Bom dia": cumprimento do horário ou nada, nunca o menu

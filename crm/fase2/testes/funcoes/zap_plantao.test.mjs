@@ -1101,3 +1101,25 @@ console.log("F1020 ok");
   assert.doesNotMatch(regras(), /no expediente, assim que possível/);
   console.log("F1021 ok");
 }
+{
+  // F1086 · "Sim" ao horário reservado pelo advogado no botão Agendar grava o atendimento, mesmo fora das vagas
+  const { aceiteDoHorario, ferramentasDaConversa } = await import("../../zap_plantao/index.ts");
+  const of = { direcao: "saida", por_bot: true, tipo: "texto", momento: "", texto: "O horário reservado é o dia 10/12, às 14h00. Podemos agendar o seu atendimento nesse horário?" };
+  const cli = (t) => ({ direcao: "entrada", por_bot: false, tipo: "texto", momento: "", texto: t });
+  assert.equal(aceiteDoHorario([of, cli("Sim")]), true);
+  assert.equal(aceiteDoHorario([of, cli("Pode sim, obrigada Dr.")]), true);
+  assert.equal(aceiteDoHorario([of, cli("Ok 👍")]), true);
+  assert.equal(aceiteDoHorario([of, cli("Sim, mas pode ser às 15h?")]), false, "contraproposta vai ao agente");
+  assert.equal(aceiteDoHorario([of, cli("Não posso")]), false);
+  assert.equal(aceiteDoHorario([cli("Sim")]), false, "sem a pergunta do escritório");
+  const chamadas = [];
+  const chamar = async (acao, corpo) => { chamadas.push([acao, corpo]); return acao === "agendar" ? { ok: true, evento: { id: "e1" } } : { ok: true }; };
+  const banco = async (f) => f === "zap_plantao_agenda" ? { ligada: true, cliente_id: "c1", nome_ficha: "Cliente Teste", telefone: "5500000000001" } : null;
+  const fer = ferramentasDaConversa("conv1", chamar, banco);
+  const m = await fer.marcar_atendimento({ profissional: "paulo", modalidade: "presencial", assunto: "x", reservado: { data: "2026-12-10", inicio: "14:00" } });
+  assert.equal(m.marcado, true);
+  const ag = chamadas.find((c) => c[0] === "agendar")[1];
+  assert.equal(ag.foraDaVaga, true); assert.equal(ag.eventoId, undefined); assert.equal(ag.tipo, "002");
+  assert.equal(ag.data, "2026-12-10"); assert.equal(ag.inicio, "14:00");
+  console.log("F1086 ok");
+}

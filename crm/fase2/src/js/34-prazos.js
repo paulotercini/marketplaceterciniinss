@@ -1065,7 +1065,7 @@ async function novoPgto(){
   // F236 · o caso é opcional, como o campo diz: o dinheiro é do cliente
   if(!casoId && !clienteAberto) return aviso("Abra a ficha do cliente para lançar");
   const natureza=(document.getElementById("np-nat")||{}).value||"contrato";
-  // F1085 · o êxito pode entrar sem valor: calcula-se no recebimento
+  // F1087 · o êxito pode entrar sem valor: calcula-se no recebimento
   const valor=document.getElementById("np-valor").value || (natureza==="exito" ? 0 : "");
   if(valor==="") return aviso("Informe o valor");
   const data=document.getElementById("np-data").value||hoje();
@@ -1087,7 +1087,7 @@ async function novoPgto(){
   const gravar = l => api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify(l)});
   try{ [novo]=await gravar(linha)||[]; }
   catch(e){
-    // F1085 · sem a migração a coluna natureza não existe: grava sem ela (o êxito sem valor ainda se infere "a calcular")
+    // F1087 · sem a migração a coluna natureza não existe: grava sem ela (o êxito sem valor ainda se infere "a calcular")
     if(!/natureza/.test(e.message||"")) return aviso("Não gravei o lançamento — tente de novo");
     delete linha.natureza;
     try{ [novo]=await gravar(linha)||[]; }catch(e2){ return aviso("Não gravei o lançamento — tente de novo"); }
