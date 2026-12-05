@@ -1126,12 +1126,36 @@ function cartoesPreCaso(k){
     + cartaoBuscarPc(c) + cartaoAnalisePc(c, k) + cartaoDocsRepPc(c);
 }
 // F1077 · Documentos a buscar: as pendências do Primeiro atendimento num cartão próprio, uma por linha; sem nenhuma, "Em ordem"
+// F1078 · e os documentos pedidos ao cliente (campos.docs_pedidos) ainda não entregues, com a baixa na linha e a cobrança pronta
+function docsPendentesPc(c){
+  return ((c.campos||{}).docs_pedidos||[]).flatMap((pd, pi)=>(pd.itens||[]).map((it, ii)=>({pi, ii, nome:it.nome, entregue:it.entregue}))).filter(x=>!x.entregue);
+}
 function cartaoBuscarPc(c){
   let ps = [];
   try{ ps = problemasDoPA(c, D.casosDoCliente.get(c.id)||[]); }catch(e){}
-  return `<section class="db pcf pcf-busca" aria-label="Documentos a buscar"><div class="db-cab"><h3>Documentos a buscar</h3><span class="db-sub">${ps.length ? `${ps.length} a corrigir` : "Em ordem"}</span></div>
-    ${ps.length ? `<ul class="pcf-pend">${ps.slice(0, 6).map(x=>`<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`).join("")}</ul>${ps.length > 6 ? `<details class="pcf-mais"><summary>Mais ${ps.length - 6}</summary><ul class="pcf-pend">${ps.slice(6).map(x=>`<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`).join("")}</ul></details>` : ""}` : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}
+  const dp = docsPendentesPc(c), n = ps.length + dp.length;
+  const li = x => `<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`;
+  return `<section class="db pcf pcf-busca" aria-label="Documentos a buscar"><div class="db-cab"><h3>Documentos a buscar</h3><span class="db-sub">${n ? `${n} a corrigir` : "Em ordem"}</span></div>
+    ${dp.length ? `<ul class="pcf-docs-ped">${dp.map(x=>`<li><label><input type="checkbox" onchange="docEntregue('${c.id}',${x.pi},${x.ii})"> ${esc(x.nome)}</label></li>`).join("")}</ul>
+      <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="cobrarDocsPc('${c.id}')" title="Mensagem pronta ao cliente, para conferir e enviar">Cobrar</button></div>` : ""}
+    ${ps.length ? `<ul class="pcf-pend">${ps.slice(0, 6).map(li).join("")}</ul>${ps.length > 6 ? `<details class="pcf-mais"><summary>Mais ${ps.length - 6}</summary><ul class="pcf-pend">${ps.slice(6).map(li).join("")}</ul></details>` : ""}` : ""}
+    ${n ? "" : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}
   </section>`;
+}
+// a cobrança dos documentos: o texto nasce pronto e sai apenas pelo botão do colaborador (quem ainda não contratou não recebe mensagem automática)
+function mensagemDocsPc(c){
+  return `Prezado(a) ${primeiroNomeDe(c)},\n\nPara dar andamento ao seu atendimento, o escritório de advocacia previdenciária Paulo Roberto Tercini Filho aguarda os seguintes documentos:\n\n${docsPendentesPc(c).map(x=>`• ${x.nome}`).join("\n")}\n\nOs documentos podem ser enviados por foto legível neste WhatsApp ou entregues no escritório.\n\nPermanecemos à disposição.\nAtenciosamente,\nEscritório Paulo Roberto Tercini Filho`;
+}
+function cobrarDocsPc(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  const tel = zapDe(c);
+  caixa(`<h3 style="margin:0 0 8px">Cobrança de documentos</h3>
+    <p class="adr-nota" style="margin-bottom:8px">Confira antes de enviar. Nada sai sozinho.</p>
+    <label class="adr-campo">Texto<textarea id="cobdoc-txt" rows="12" style="width:100%;min-width:min(520px,80vw);font:inherit;padding:8px;box-sizing:border-box">${esc(mensagemDocsPc(c))}</textarea></label>
+    <div class="form-linha" style="margin-top:10px">
+      <button class="adr-bt" onclick="copiar(document.getElementById('cobdoc-txt').value,'Mensagem copiada')">Copiar</button>
+      ${tel ? btEnviarZap(c.id, `document.getElementById('cobdoc-txt').value`, "adr-bt adr-primario") : `<span class="adr-nota">Sem telefone cadastrado para o WhatsApp.</span>`}
+    </div>`);
 }
 // a análise deste pré-caso: a que a etapa gravou, a marcada com o id dele ou, sem marca, a feita depois que ele nasceu
 function analiseDoPc(c, k){

@@ -4553,5 +4553,9 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
 .idf-outros{grid-column:1/-1}
 .per-antigas>summary{cursor:pointer;list-style:revert}
 .per-seq{display:block;font-size:13px;color:var(--cinza)}
+.per-exc{margin:4px 0 12px;font-size:13px;color:var(--cinza)}
+.per-exc.tem{color:var(--venc);font-weight:600}
+.ma-px-bt{margin-left:8px;border:0;background:none;color:var(--azul);font:inherit;font-size:12px;cursor:pointer;padding:4px 8px;min-height:24px}
+.pcf-docs-ped{list-style:none;margin:0 0 8px;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
