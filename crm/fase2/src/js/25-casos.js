@@ -537,19 +537,43 @@ async function pintarConversaClaude(casoId){
 }
 // F1092 · PERGUNTE À IA. A barra acima das etapas do caso (pedido do Paulo, 05.12): a pergunta vai
 // direto à função caso_claude, sobre o processo inteiro, e a conversa abre na caixa do Claude.
+// F1095 · a resposta aparece logo abaixo da barra (Paulo, 05.12); a conversa inteira segue no Claude do caso
+let _iaResp = null;   // {casoId, q, id, texto, estado}
 function barraPergunteIA(k){
+  const r = _iaResp && _iaResp.casoId===k.id ? _iaResp : null;
   return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${k.id}',this.q.value)">
     <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
     <input name="q" autocomplete="off" placeholder="Pergunte à IA sobre este caso" aria-label="Pergunte à IA sobre este caso">
-    <button type="submit" class="tl-bt forte">Perguntar</button></form>`;
+    <button type="submit" class="tl-bt forte">Perguntar</button></form>
+    <div class="ia-resp" id="ia-resp" aria-live="polite">${r ? respostaIA(r) : ""}</div>`;
+}
+function respostaIA(r){
+  return `<div class="ia-resp-q"><b>${esc(r.q)}</b>
+      <span style="margin-left:auto;display:flex;gap:8px">${r.estado==="pronto"?`<button class="tl-bt" onclick="copiarClaude('${r.id}')">Copiar</button>`:""}
+      <button class="tl-bt" onclick="menuClaudeDocs('${r.casoId}',[],'processo')">Conversa</button>
+      <button class="tl-bt" onclick="_iaResp=null;document.getElementById('ia-resp').innerHTML=''" aria-label="fechar a resposta">✕</button></span></div>
+    <div class="ia-resp-t">${r.estado==="pendente" ? `<span class="meio-sub">Lendo o processo…</span>`
+      : r.estado==="erro" ? `<span style="color:var(--prox)">Falhou: ${esc(r.texto)}</span>` : mdLeve(r.texto)}</div>`;
 }
 async function perguntarIA(casoId, q){
   q = String(q||"").trim();
-  menuClaudeDocs(casoId, [], "processo");
-  const k = D.casoPorId.get(casoId), s = _docsClaude;
-  if(!q || !k || !s) return;
+  if(!q) return menuClaudeDocs(casoId, [], "processo");
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  const chaves = documentosDoCaso(k).map(chaveDoc);
   document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
-  await claudeNoCrm(k, q.slice(0,120), pedidoClaudeDocs(k, s.chaves, q, "processo"));
+  const r = _iaResp = {casoId, q, id:null, texto:"", estado:"pendente"};
+  const pinta = ()=>{ const el = document.getElementById("ia-resp"); if(el && _iaResp===r) el.innerHTML = respostaIA(r); };
+  pinta();
+  let x;
+  try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, titulo:q.slice(0,120), pedido:pedidoClaudeDocs(k, chaves, q, "processo"), rapido:true})}); }
+  catch(e){ x = {erro: e.message||"Falha ao falar com o Claude"}; }
+  if(!x || x.erro){ r.estado = "erro"; r.texto = (x&&x.erro)||"sem resposta"; return pinta(); }
+  r.id = x.id;
+  for(let i=0; i<100 && r.estado==="pendente" && _iaResp===r; i++){
+    await new Promise(ok=>setTimeout(ok, 2000));
+    try{ const [m] = await api(`/rest/v1/caso_claude_msgs?select=texto,estado&id=eq.${r.id}`); if(m && m.estado!=="pendente"){ r.estado = m.estado; r.texto = m.texto; } }catch(e){}
+  }
+  pinta();
 }
 async function copiarClaude(id){
   const [m] = await api(`/rest/v1/caso_claude_msgs?select=texto&id=eq.${id}`);

@@ -4780,5 +4780,10 @@ html[data-tema="v10"]:not([data-theme="dark"]) #detalhe.id-bege .painel[data-p="
 html[data-tema="v10"]:not([data-theme="dark"]) :is(.idf-card,.idf-comp,.idf-grade>.idf-nome){box-shadow:var(--fd-sombra)}
 html[data-tema="v10"] .db-escrever{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--borda)}
 html[data-tema="v10"] .db-escrever .escrever{margin:0}
+/* F1095 · a resposta da IA logo abaixo da barra */
+.ia-resp:empty{display:none}
+.ia-resp{margin:-4px 0 10px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--p-azul-20) 30%,var(--p-branco));border-radius:12px;background:var(--p-branco)}
+.ia-resp-q{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ia-resp-t{white-space:pre-wrap;max-height:40vh;overflow:auto;line-height:1.5}
 </style>
 </head>
