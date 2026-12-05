@@ -39,10 +39,8 @@ function lcNumeros(k){
   if(casosParaOrganizar(k.cliente_id).length>1) partes.push(`<div class="lc-linha"><span class="lc-k">Outros casos</span>
     <button class="btn-mini" onclick="organizarCasos('${k.cliente_id}')" title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício"><span aria-hidden="true">⇄ Organizar</span><span class="sr-only">⇄ organizar os números dos casos</span></button></div>`);
   // F287 · aberto, o cartão se lê em seções com título, rótulo à esquerda e valor à direita (pedido do Paulo, 27.10.2026)
-  const g2 = lcNivel(k.id)===2;
-  return `<div class="lc-numeros" id="lc-numeros-${k.id}"><h4 class="lc-sec">Números do caso</h4>${partes.join("")}
-    <button type="button" class="lc-mais lc-mais2" onclick="lcAbrir('${k.id}',${g2?1:2})" aria-expanded="${g2}"
-      title="protocolos, verificação, comentário fixo e ações do caso">Gestão do caso${setaAlca(!g2)}</button></div>`;
+  // F1099 · a Gestão do caso abre tudo de uma vez pelo botão do cabeçalho; o segundo botão saiu
+  return `<div class="lc-numeros" id="lc-numeros-${k.id}"><h4 class="lc-sec">Números do caso</h4>${partes.join("")}</div>`;
 }
 const lcFichaAberta = new Set();
 // F114 · todas as datas do caso, na ordem da leitura. A linha mostra as
@@ -116,6 +114,7 @@ function lcGestao(k){
     })()}
       <button class="lc-add" onclick="lcNovaData('${k.id}')" title="informar outra data do caso" aria-label="informar outra data do caso">+</button></div>
     <div class="lc-linha"><span class="lc-k">Ações</span>${acoesDoCaso(k)}</div>
+    ${(b=>b ? `<div class="lc-linha"><span class="lc-k">Cadastro</span>${b}</div>` : "")(botaoExcluirFicha(k.cliente_id))}
     <details class="lc-ficha" ${lcFichaAberta.has(k.id)?"open":""} ontoggle="this.open?lcFichaAberta.add('${k.id}'):lcFichaAberta.delete('${k.id}')">
       <summary>Ficha completa do caso — natureza, datas, incapacidade, documentos solicitados</summary>
       ${blocoFatos(k)}
@@ -399,6 +398,12 @@ async function gravarArea(casoId, area){
   k.area = area; fecharCaixa(); repintarSusp();
   avisoDesfazer(`Matéria: ${AREAS[area]}`, async ()=>{ k.area = antes; await patchCaso(casoId, {area:antes}).catch(()=>{}); aviso("Desfeito"); repintarSusp(); });
 }
+// F1099 · O CARTÃO DO CASO (pedido do Paulo, 05.12.2026): a espécie, os dados principais e a Gestão do caso em cima,
+// um feixe de luz na cor da fase, as etapas e o resumo, num cartão só que atravessa a tela.
+function cartaoDoCaso(k){
+  const lt = linhaTempoCaso(k), rs = quadroResumo(k);
+  return `<section class="cx-topo" style="--fase:${lcLugar(k)[0]}">${linhaCaso(k)}${lt || rs ? `<div class="cx-fio" aria-hidden="true"><i></i><i></i></div>` : ""}${lt}${rs}</section>`;
+}
 function linhaCaso(k){
   const n = lcNivel(k.id), prev = ehPrev(k);
   const [cor, lugar, dica] = lcLugar(k);
@@ -421,6 +426,8 @@ function linhaCaso(k){
         <div class="lc-cab"><b class="lc-ben ${(k.especie||k.beneficio||tituloProprio(k))?"":"lc-vazio"}" title="${esc(k.especie?`${k.especie} · `:"")}${esc((k.especie||k.beneficio) ? tituloCaso(k) : tituloProprio(k) || tituloCaso(k))}. Clique na canetinha para trocar">${
           !prev ? esc(tituloProprio(k) || `Caso ${AREAS[areaDe(k)].toLowerCase()}`) : (k.especie||k.beneficio) ? esc(tituloCaso(k)) : tituloProprio(k) ? esc(tituloProprio(k)) : "definir o pedido"}</b></div>
         <span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${esc(lugar)}</span>
+        ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
+          title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
         
         ${menuMais([
           `<button class="tl-mais-it lc-claude" role="menuitem" onclick="menuClaude('${k.id}')" title="pedir ao Claude sobre este caso (abre o Claude com o pedido escrito)"><span aria-hidden="true">✦ Claude</span><span class="sr-only">✦ Pedir ao Claude</span></button>`,
@@ -443,11 +450,9 @@ function linhaCaso(k){
       ${pr ? `<span class="lc-f lc-prot"><span class="lc-k">Protocolo</span>${lcCop(pr,"Protocolo")}</span>` : ""}
       ${filaTrf3(k)}
       ${recursoParado(k)}
-      ${avisoQuadro(k)}
+      ${n ? avisoQuadro(k) : (q=>q ? `<button type="button" class="chip lc-conferir" onclick="lcAbrir('${k.id}',2)" title="há dado do caso a conferir: abre a Gestão do caso com Aceitar, Apagar ou Manter">conferir</button>` : "")(avisoQuadro(k))}
       ${chipsAtrasados(k)}`}
       </div>
-      <button type="button" class="lc-mais lc-mais-pe lc-dobra" onclick="lcAbrir('${k.id}',${n?0:1})" aria-expanded="${n?"true":"false"}"
-        title="${n?"fechar":"tramitação, etapa, números do caso (NB, e-Sisrec, processo judicial) e a gestão do caso"}"><span>Números do caso e gestão</span>${setaAlca(!n)}</button>
     </div>
     ${n>=1?lcNumeros(k):""}
     ${n>=2?lcGestao(k):""}
