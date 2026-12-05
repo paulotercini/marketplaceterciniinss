@@ -88,7 +88,8 @@ for(const b of blocos){
 
 // --- header / footer ---
 const A=(text,o={})=>new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:0,after:0,line:o.line||240,lineRule:o.exact?'exact':'auto'},children:[new TextRun({text,font:o.font||'Arial Unicode MS',size:o.size||SZ,bold:!!o.bold})]});
-const logoCell=logo&&fs.existsSync(logo)?[new Paragraph({alignment:AlignmentType.RIGHT,spacing:{before:0,after:0},children:[new ImageRun({data:fs.readFileSync(logo),transformation:{width:83,height:75},type:'png'})]})]:[new Paragraph({children:[]})];
+if(!logo||!fs.existsSync(logo))console.error(`aviso: logo ${logo?'não encontrada em '+logo:'não informada (--logo)'}; peça gerada sem logo`);
+const logoCell=logo&&fs.existsSync(logo)?[new Paragraph({alignment:AlignmentType.RIGHT,spacing:{before:0,after:0},children:[new ImageRun({data:fs.readFileSync(logo),transformation:{width:96,height:75},type:'png'})]})]:[new Paragraph({children:[]})];
 const headerTable=new Table({width:{size:9288,type:WidthType.DXA},columnWidths:[1668,7620],borders:noBorders,rows:[new TableRow({height:{value:993,rule:'atLeast'},children:[
   new TableCell({width:{size:1668,type:WidthType.DXA},borders:noBorders,children:logoCell}),
   new TableCell({width:{size:7620,type:WidthType.DXA},borders:noBorders,verticalAlign:VerticalAlign.CENTER,children:[A(' ',{font:'Bell MT',size:16}),A('ADVOCACIA PREVIDENCIÁRIA',{font:'Bell MT',size:48,bold:true}),A('DR. PAULO ROBERTO TERCINI FILHO',{exact:true}),A('OAB/SP 331.110',{exact:true})]})]})]});
