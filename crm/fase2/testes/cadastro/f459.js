@@ -69,22 +69,25 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.goto(`http://127.0.0.1:${s.address().port}/app.html?tema=v10`);
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(() => irPara("meudia")); await p.waitForTimeout(1200);
-  const linha = p.locator(`.cartao.ag-linha[data-casos="${k.id}"]`).first();
+  // E3.1f · o Corrigir hoje passou à linha única (E1.2): data, "cliente · o que é" com o apoio embaixo e uma ação; no celular
+  // a natureza, quem age e o ⋯ somem (o toque longo abre o menu com a ⭐)
+  const linha = p.locator(`.cartao.md-lin[data-casos="${k.id}"]`).first();
   conf("a linha do caso está no Meu Dia", await linha.count() === 1);
   const vis = await linha.evaluate(el => [...el.children].filter(x => x.getBoundingClientRect().width && getComputedStyle(x).display !== "none")
     .map(x => ({ c: x.className.split(" ")[0], t: x.getBoundingClientRect().top, b: x.getBoundingClientRect().bottom, l: x.getBoundingClientRect().left })));
   const classes = vis.map(x => x.c);
-  conf("na linha ficam a data, o texto, a inicial do responsável e a estrela (F462)", classes.join(",") === "ag-data,ag-txt,avatares,acoes") || console.log(classes);
-  conf("a inicial do responsável está à esquerda da estrela", await linha.evaluate(el => { const a = el.querySelector(".avatares .avatar"), e = el.querySelector(".acoes"); return a && a.textContent === "P" && a.getBoundingClientRect().right <= e.getBoundingClientRect().left; }));
+  conf("na linha ficam a data, o texto, a inicial do responsável (F462) e uma ação (E3.1f)", classes.join(",") === "pzc-dia,pzc-o,pzc-quem,btn-mini") || console.log(classes);
+  conf("a ⭐ e a inicial de quem age seguem na linha, para o menu e o computador", await linha.evaluate(el => !!el.querySelector(".md-sec [data-estrela]") && (el.querySelector(".pzc-quem .pz-av") || {}).textContent === "P"));
   if(!conf("tudo na mesma altura, a data no canto esquerdo", vis.every(x => Math.abs((x.t + x.b) / 2 - (vis[0].t + vis[0].b) / 2) < 10) && vis[0].l < 30)) console.log(JSON.stringify(vis));
-  const txt = await linha.locator(".ag-txt").innerText();
-  conf("o texto traz só o nome, sem a anotação nem a espécie (F465)", /Marcia Fictícia Lyra/.test(txt) && !/avisar a cliente/i.test(txt) && !/B31/.test(txt)) || console.log(txt);
-  const l2 = p.locator(`.cartao.ag-linha[data-casos="${k2.id}"]`).first();
+  const txt = await linha.locator(".pzc-t").innerText();
+  // revisão E1.2 · no celular o título vai a até duas linhas, para o "o que é" não sumir atrás do nome
+  conf("o título traz o nome e o que é, em até duas linhas (E3.1f)", /^Marcia Fictícia Lyra · /.test(txt) && await linha.locator(".pzc-t").evaluate(e => getComputedStyle(e).webkitLineClamp === "2")) || console.log(txt);
+  const l2 = p.locator(`.cartao.md-lin[data-casos="${k2.id}"]`).first();
   await p.waitForTimeout(800);
   const txt2 = await l2.innerText().catch(() => "");
-  conf("o retorno do To Do mostra o nome e a inicial, sem a anotação do caso (F462)", /Osvaldo/.test(txt2) && !/aguardar a análise/i.test(txt2) && await l2.locator(".avatares .avatar").count() === 1) || console.log(txt2);
+  conf("o retorno do To Do mostra o nome e a ação Concluir (E3.1f)", /Osvaldo/.test(txt2) && /Concluir/.test(txt2)) || console.log(txt2);
   const alt = await linha.evaluate(el => el.getBoundingClientRect().height);
-  conf("a linha tem uma altura só (até 48 px)", alt <= 48) || console.log(alt);
+  conf("a linha tem uma altura só (até 80 px, com o título em duas linhas)", alt <= 80) || console.log(alt);
   await p.screenshot({ path: OUT + "/linha.png" });
   await linha.tap(); await p.waitForTimeout(900);
   const ext = p.locator(".ag-ext");

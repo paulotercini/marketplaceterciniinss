@@ -104,9 +104,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F464 · toda linha tem a ⭐, e a inicial e a ⭐ ficam em linha reta (pedido do Paulo, 09.11.2026)
   const reta = await p.evaluate(() => { const ls = [...document.querySelectorAll("#conteudo-meio .ag-linha")].filter(e => e.offsetParent);
     const xs = sel => [...new Set(ls.map(l => { const e = l.querySelector(sel); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().left) : null; }).filter(x => x !== null))];
-    return { n: ls.length, semEstrela: ls.filter(l => !l.querySelector(".acoes .acao-card:not(.fogo)")).length, xEst: xs(".acoes .acao-card:not(.fogo)"), xAv: xs(".avatares .avatar.mini") }; });
+    // E3.1f · no Corrigir hoje (linha única) a ⭐ mora no menu da linha: o apoio escondido (.md-sec) tem de trazê-la
+    const md = [...document.querySelectorAll("#conteudo-meio .md-lin")].filter(e => e.offsetParent);
+    return { n: ls.length + md.length, semEstrela: ls.filter(l => !l.querySelector(".acoes .acao-card:not(.fogo)")).length
+      + md.filter(l => !l.querySelector(".md-sec :is([data-estrela],[data-estrela-t],[data-estrela-cli])")).length, xEst: xs(".acoes .acao-card:not(.fogo)"), xAv: xs(".avatares .avatar.mini") }; });
   conf("toda linha tem a ⭐ (F464)", reta.n > 3 && reta.semEstrela === 0) || console.log(JSON.stringify(reta));
-  conf("a inicial e a ⭐ em linha reta (F464)", reta.xEst.length === 1 && reta.xAv.length <= 1) || console.log(JSON.stringify(reta));
+  conf("a inicial e a ⭐ em linha reta (F464)", reta.xEst.length <= 1 && reta.xAv.length <= 1) || console.log(JSON.stringify(reta));
     const oqueVis = await p.evaluate(() => [...document.querySelectorAll("#conteudo-meio .ag-linha .ag-oque")].filter(e => e.offsetParent).length);
     conf("nenhum texto depois do nome no celular (F465)", oqueVis === 0) || console.log(oqueVis);
   conf("o filtro por pessoa está no ⋯ e saiu do alto (F463)", borda && borda.noMais && !borda.fora && borda.topoVazio) || console.log(JSON.stringify(borda));

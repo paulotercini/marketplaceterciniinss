@@ -103,17 +103,18 @@ const conf = (nome, v, peso, info) => { pts.push([nome, !!v, peso]); console.log
 
     // ── 1. Meu Dia ───────────────────────────────────────────────────────────
     await p.evaluate(() => irPara("meudia"));
-    await p.waitForSelector(`.ag-linha[data-cli="${cB.id}"]`, { timeout: 5000 }).catch(() => {});
+    await p.waitForSelector(`.md-lin[data-cli="${cB.id}"]`, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(500);
+    // E3.1f · o Corrigir hoje na linha única: "cliente · o que é" no título (.md-oque) e o caso ou a lista no apoio (.pzc-sub)
     const md = await p.evaluate(([b, a]) => ({
-      bruno: [...document.querySelectorAll(`.ag-linha[data-cli="${b}"]`)].map(l => ({ oque: (l.querySelector(".ag-oque") || {}).textContent || "", txt: l.textContent, esp: (l.querySelector(".ag-esp") || {}).textContent || "",
-        cabe: (t => !t || t.scrollWidth <= l.getBoundingClientRect().width + 1)(l.querySelector(".ag-txt")) })),
-      ana: [...document.querySelectorAll(`.ag-linha[data-cli="${a}"]`)].map(l => ((l.querySelector(".ag-oque") || {}).textContent || "")),
-      esps: [...document.querySelectorAll(".ag-linha .ag-esp")].map(e => e.textContent) }), [cB.id, cA.id]);
+      bruno: [...document.querySelectorAll(`.md-lin[data-cli="${b}"]`)].map(l => ({ oque: (l.querySelector(".md-oque") || {}).textContent || "", txt: l.textContent, esp: (l.querySelector(".pzc-sub") || {}).textContent || "",
+        cabe: (t => !t || t.getBoundingClientRect().right <= l.getBoundingClientRect().right + 1)(l.querySelector(".pzc-o")) })),
+      ana: [...document.querySelectorAll(`.md-lin[data-cli="${a}"]`)].map(l => ((l.querySelector(".md-oque") || {}).textContent || "")),
+      esps: [...document.querySelectorAll(".md-lin .pzc-sub")].map(e => e.textContent) }), [cB.id, cA.id]);
     conf(P + "a data do To Do de hoje é Retorno no Meu Dia, sem a frase do To Do e sem Prazo fatal (F429)",
       md.bruno.length && md.bruno.some(x => /Prazo do Microsoft To Do/.test(x.txt)) && !md.bruno.some(x => /Prazo fatal/.test(x.txt)), 4, md.bruno);   // F461: no celular a anotação do To Do pode ser a atribuição
     conf(P + "o prazo fatal vencido diz do que é na linha do Meu Dia", md.ana.some(t => /manifestação sobre o laudo social/i.test(t)), 3, md.ana);
-    conf(P + "a linha do caso da lista Tarefas com Prazo diz a fase verdadeira (Judicial), e nenhuma diz Outros", md.bruno.some(x => x.esp === "B41 · Judicial") && !md.esps.some(t => /Outros/.test(t)), 3, md.esps);
+    conf(P + "a linha do caso da lista Tarefas com Prazo diz a fase verdadeira (Judicial), e nenhuma diz Outros", md.bruno.some(x => x.esp.includes("B41 · Judicial")) && !md.esps.some(t => /Outros/.test(t)), 3, md.esps);
     if (nome === "cel") conf("celular · a linha do Meu Dia não passa da borda do cartão", md.bruno.length && md.bruno.every(x => x.cabe), 2, md.bruno);
     await foto("01-meudia");
 
@@ -140,7 +141,7 @@ const conf = (nome, v, peso, info) => { pts.push([nome, !!v, peso]); console.log
     await foto("02-aba-prazos");
 
     // ── 4. a janela do prazo ────────────────────────────────────────────────
-    const abreLinha = rx => p.evaluate(rx => { const l = [...document.querySelectorAll(".pzc-lin")].find(x => new RegExp(rx).test(x.textContent)); const b = l && l.querySelector(".pzc-abrir");
+    const abreLinha = rx => p.evaluate(rx => { const l = [...document.querySelectorAll(".pzc-lin:not(.md-lin)")].find(x => new RegExp(rx).test(x.textContent)); const b = l && l.querySelector(".pzc-abrir");
       if (b) b.click(); return !!b; }, rx);
     const abriu = await abreLinha("Apresentar réplica");
     await p.waitForSelector("#painel-prazo.aberto", { timeout: 3000 }).catch(() => {});

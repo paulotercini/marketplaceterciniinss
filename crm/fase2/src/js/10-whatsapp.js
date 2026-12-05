@@ -177,7 +177,7 @@ const PROV_ROT = {prazo: "Prazo", lembrete: "Lembrete", tarefa: "Tarefa"};
 function botaoProvidencia(p){
   if(!p || !PROV_ROT[p.tipo] || !D.casoPorId.get(p.caso_id)) return "";
   const frase = `${p.tipo==="prazo"?"Criar prazo":p.tipo==="lembrete"?"Criar lembrete":"Criar tarefa"} até ${dataBR(p.data)}: ${p.rotulo}`;
-  return `<button class="btn-rap" onclick="providenciaZap()" title="${esc(frase)}. Abre o caso com o campo de escrever preenchido para conferir e registrar."><span aria-hidden="true">${PROV_ROT[p.tipo]} ${esc(dataBR(p.data).slice(0,5))}</span><span class="sr-only">${esc(frase)}</span></button>`;
+  return `<button class="tl-mais-it" role="menuitem" onclick="providenciaZap()" title="${esc(frase)}. Abre o caso com o campo de escrever preenchido para conferir e registrar."><span aria-hidden="true">${PROV_ROT[p.tipo]} ${esc(dataBR(p.data).slice(0,5))}</span><span class="sr-only">${esc(frase)}</span></button>`;
 }
 async function providenciaZap(){
   const c = zapConvs.find(x=>x.id===zapAberta), p = c?.sugestao_ia?.providencia, cli = c && clienteDaConversa(c);

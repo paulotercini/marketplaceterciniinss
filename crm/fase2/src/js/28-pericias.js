@@ -1087,7 +1087,7 @@ function linhasOutrasAbas(k){
   const abCli = (D.pagamentos||[]).filter(p=>p.status==="aberto" && !valorSuspeito(p) && (p.cliente_id===c.id || ks.some(x=>x.id===p.caso_id)));
   const somaV = l => l.reduce((t,p)=>t+(+p.valor||0), 0), valTxt = p => pgSemValor(p) ? "a calcular" : moedaBR(p.valor);
   const meus = abCli.filter(p=>casoDoPgto(p)===k.id);
-  const vencP = meus.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p)).sort((a,b)=>a.vencimento<b.vencimento?-1:1);
+  const vencP = meus.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p) && natPgto(p)!=="exito").sort((a,b)=>a.vencimento<b.vencimento?-1:1);
   const futP = meus.filter(p=>p.vencimento && p.vencimento>=hj).sort((a,b)=>a.vencimento<b.vencimento?-1:1);
   if(vencP.length) linhas.push(["honorarios","Honorários", `${moedaBR(somaV(vencP))} vencido${vencP.length>1?"s":""} há ${-diasAte(vencP[0].vencimento)} d · ${origemPgto(vencP[0])}${futP[0]?` · próxima ${valTxt(futP[0])} em ${dCurta(futP[0].vencimento)}`:""}`, "var(--venc)"]);
   else if(futP.length) linhas.push(["honorarios","Honorários", `próximo vencimento ${dCurta(futP[0].vencimento)} · ${valTxt(futP[0])}`, "#B7791F"]);

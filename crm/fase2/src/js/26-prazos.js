@@ -1547,7 +1547,7 @@ function linhasDeDatas(cliId){
   const idsCli = new Set(((D.casosDoCliente.get(cliId))||[]).map(y=>y.id));
   (D.pagamentos||[]).filter(pg=>pg.status==="aberto" && pg.vencimento && !valorSuspeito(pg) && (pg.cliente_id===cliId || idsCli.has(pg.caso_id)))
     .forEach(pg=>{
-      const x = D.casoPorId.get(casoDoPgto(pg)); if(!x) return;
+      const x = D.casoPorId.get(casoDoPgto(pg)); if(!x || (pg.vencimento<hj && natPgto(pg)==="exito")) return;   // o êxito com a data prevista passada aguarda o resultado: não vence
       const venceu = pg.vencimento<hj;
       linhas.push({data:pg.vencimento, ico:"💰", natureza:"compromisso", casoId:x.id, cru:true, rotulo:venceu?"Honorários a cobrar":"Honorários",
         rot:`<b>Honorários${venceu?" a cobrar":""} · ${pgSemValor(pg)?"a calcular":moedaBR(pg.valor)}</b> <small class="qd-de">${esc(origemPgto(pg))} · ${esc(tituloCaso(x))}${x.fase==="encerrado"?" (encerrado)":""}</small>`,

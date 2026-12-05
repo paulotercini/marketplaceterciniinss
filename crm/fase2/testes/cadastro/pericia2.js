@@ -23,13 +23,15 @@ const SUPA = "https://ficticio.supabase.co";
     localStorage.setItem("crm_tema", "v10");
     window.__abertos = []; window.open = (u) => { window.__abertos.push(u); return null; };
   }, [SUPA, SESSAO]);
+  const posts = [];
   await ctx.route(SUPA + "/**", rota => {
     const u = rota.request().url();
     if (/\/auth\/v1\//.test(u)) return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SESSAO) });
     if (rota.request().method() === "POST" && /\/rest\/v1\/andamentos\b/.test(u)) {
-      const b = JSON.parse(rota.request().postData() || "{}");
+      const b = JSON.parse(rota.request().postData() || "{}"); posts.push(b);
       return rota.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify([{ id: "and-novo", criado_em: new Date().toISOString(), ...b }]) });
     }
+    if (rota.request().method() === "PATCH" && /\/rest\/v1\/eventos\b/.test(u)) posts.push({ patch: u, ...JSON.parse(rota.request().postData() || "{}") });
     if (rota.request().method() !== "GET") return rota.fulfill({ status: 204, body: "" });
     const t = (u.match(/\/rest\/v1\/([a-z_]+)/) || [])[1];
     let corpo = FIX[t] || [];
@@ -59,18 +61,19 @@ const SUPA = "https://ficticio.supabase.co";
   }, CLI_CHEIO);
   await p.waitForTimeout(300);
   const ab = await p.evaluate(() => { const P = document.querySelector('.painel[data-p="3"]');
-    const card = id => { const l = P.querySelector(`li.tl-pericia[data-ev="${id}"]`); return l ? { bar: (l.querySelector(".tl-barra") || {}).textContent || "", txt: l.textContent.replace(/\s+/g, " "), forte: (l.querySelector(".tl-bt.forte") || {}).textContent || "" } : null; };
+    const card = id => { const l = P.querySelector(`li.tl-pericia[data-ev="${id}"]`); return l ? { bar: [...l.querySelectorAll(".tl-mais-it")].map(b => b.textContent.trim()).join(" · "), txt: l.textContent.replace(/\s+/g, " "), sub: (l.querySelector(".pzc-sub") || {}).textContent || "",
+      chip: (l.querySelector(".per-chip") || {}).textContent || "", forte: (l.querySelector(".per-acao") || {}).textContent || "", acoes: l.querySelectorAll(".per-acao").length, linha: l.classList.contains("pzc-lin") && !!l.querySelector(".pzc-dia") && !!l.querySelector(".pzc-quem .pz-av") } : null; };
     return { fut: card("ev-fut"), avis: card("ev-avis"), pass: card("ev-pass"), canc: card("ev-canc"),
       form: !!P.querySelector("details.per-novo:not([open]) #ne-data"), velho: !!P.querySelector(".data-box"), ordem: [...P.querySelectorAll("li.tl-pericia")].map(l => l.dataset.ev).join(",") }; });
-  conf("a aba Perícias usa o cartão oficial, sem o bloco roxo antigo", ab.fut && !ab.velho);
-  conf("perícia futura sem aviso: Avisar é o botão cheio, com Preparar, portal e mensagem no ⋯", ab.fut && ab.fut.forte === "Avisar" && /Preparar/.test(ab.fut.bar) && /Abrir no/.test(ab.fut.bar) && /Mensagem/.test(ab.fut.bar) && /Sem aviso/.test(ab.fut.txt));   // E2.4 · o estado virou o chip "Sem aviso"
-  conf("depois do aviso, Preparar passa a ser o botão cheio", ab.avis && ab.avis.forte === "Preparar" && !/Avisar/.test(ab.avis.bar) && /cliente avisado/.test(ab.avis.txt));
-  conf("perícia que passou pede Compareceu e mostra o laudo juntado com o documento do processo", ab.pass && ab.pass.forte === "Compareceu" && /Laudo juntado em/.test(ab.pass.txt));
-  conf("cancelada fica no histórico, sem ações e sem o laudo da outra", ab.canc && !ab.canc.bar && /cancelada/.test(ab.canc.txt) && !/Laudo/.test(ab.canc.txt));
+  conf("a aba Perícias usa a linha única (data, título, chip, quem age, uma ação), sem o bloco roxo antigo", ab.fut && ab.fut.linha && !ab.velho && [ab.fut, ab.avis, ab.pass, ab.canc].every(c => c && c.acoes === 1));
+  conf("perícia futura sem aviso: Avisar é o botão cheio, com Preparar, portal e mensagem no ⋯", ab.fut && ab.fut.forte === "Avisar" && /Preparar/.test(ab.fut.bar) && /Abrir no/.test(ab.fut.bar) && /Mensagem/.test(ab.fut.bar) && ab.fut.chip === "Sem aviso" && /^Aviso pendente · atendimento/.test(ab.fut.sub));   // E2.4 · o estado virou o chip "Sem aviso"
+  conf("depois do aviso, a ação é Abrir, com Preparar no ⋯ e o chip Agendada", ab.avis && ab.avis.forte === "Abrir" && /Preparar/.test(ab.avis.bar) && !/Avisar/.test(ab.avis.bar) && ab.avis.chip === "Agendada" && /^Aviso feito/.test(ab.avis.sub));
+  conf("perícia que passou: Compareceu, Não compareceu e Remarcada no ⋯, e mostra o laudo juntado com o documento do processo", ab.pass && ab.pass.forte === "Resultado" && /Compareceu · Não compareceu · Remarcada/.test(ab.pass.bar) && ab.pass.chip === "A confirmar" && /laudo juntado em/.test(ab.pass.sub) && /Laudo juntado em/.test(ab.pass.txt));
+  conf("cancelada fica no histórico, só com Abrir e sem o laudo da outra", ab.canc && !ab.canc.bar && ab.canc.forte === "Abrir" && ab.canc.chip === "Cancelada" && !/Laudo/i.test(ab.canc.txt));
   conf("o formulário de agendar fica atrás do + perícia", ab.form);
   conf(`as futuras vêm primeiro, depois as anteriores (${ab.ordem})`, ab.ordem === "ev-fut,ev-avis,ev-pass,ev-canc");
   const menu = await p.evaluate(() => [...document.querySelectorAll('li.tl-pericia[data-ev="ev-fut"] .tl-mais-it')].map(b => b.textContent.trim()));
-  conf(`o ⋯ guarda Preparar, portal, mensagem, Google Agenda, copiar, enviar e cancelar (${menu.join(" · ")})`, menu.length === 7 && menu[0] === "Preparar" && /^Abrir no/.test(menu[1]) && menu[2] === "Mensagem" && /Google Agenda/.test(menu[3]) && /^Enviar/.test(menu[5]) && /Cancelar/.test(menu[6]));   // F1060 · E2.4 · uma ação à vista
+  conf(`o ⋯ guarda Preparar, portal, mensagem, Google Agenda, copiar, enviar e cancelar (${menu.join(" · ")})`, menu.length === 8 && menu[0] === "Abrir" && menu[1] === "Preparar" && /^Abrir no/.test(menu[2]) && menu[3] === "Mensagem" && /Google Agenda/.test(menu[4]) && /^Enviar/.test(menu[6]) && /Cancelar/.test(menu[7]));   // F1060 · E2.4 · uma ação à vista
   if (process.env.SHOTS) await (await p.$('.painel[data-p="3"]')).screenshot({ path: path.join(process.env.SHOTS, "pericias.png") });
 
   // Preparar abre o seguimento com o roteiro da perícia
@@ -91,6 +94,25 @@ const SUPA = "https://ficticio.supabase.co";
   const ac = await p.evaluate(() => [...document.querySelectorAll('.painel[data-p="2"] li.tl-pericia')].map(l => l.dataset.ev).sort().join(","));
   conf(`Pede ação conta a perícia sem aviso e a que passou sem confirmação (${ac})`, ac === "ev-fut,ev-pass");
   await p.evaluate(() => { filtroTudo = "tudo"; repintarFicha(); });
+
+  // E1.2 · a realizada sem laudo: chip âmbar Sem laudo e a ação Resultado, que grava a anotação [PERÍCIA] no caso
+  await p.evaluate(id => { const d = new Date(); d.setDate(d.getDate() - 5);
+    D.eventos.push({ id: "ev-real", caso_id: id, tipo: "Perícia", status: "realizada", data_hora: d.toLocaleDateString("sv") + "T09:00:00-03:00", local: "JEF fictício", obs: null });
+    casoSel = id; abaAtiva = 3; repintarFicha(); }, K.id); await p.waitForTimeout(250);
+  const re = await p.evaluate(() => { const l = document.querySelector('.painel[data-p="3"] li.tl-pericia[data-ev="ev-real"]');
+    return l ? { chip: (l.querySelector(".per-chip") || {}).textContent, acao: (l.querySelector(".per-acao") || {}).textContent } : null; });
+  conf(`realizada sem laudo: chip Sem laudo e a ação Resultado (${JSON.stringify(re)})`, re && re.chip === "Sem laudo" && re.acao === "Resultado");
+  await p.evaluate(() => document.querySelector('.painel[data-p="3"] li.tl-pericia[data-ev="ev-real"] .per-acao').click()); await p.waitForTimeout(150);
+  const cx = await p.evaluate(() => ({ ops: [...document.querySelectorAll('input[name="per-res"]')].map(i => i.value), txt: (document.getElementById("per-res-txt") || {}).value || "" }));
+  conf("Resultado abre a caixa com Favorável, Desfavorável e Aguardando laudo, e o molde [PERÍCIA]", cx.ops.join("|") === "Favorável|Desfavorável|Aguardando laudo" && /O que o perito considerou:/.test(cx.txt));
+  await p.evaluate(() => { document.querySelector('input[name="per-res"][value="Favorável"]').checked = true;
+    const t = document.getElementById("per-res-txt"); t.value = t.value.replace("O que o perito considerou: ", "O que o perito considerou: capacidade reduzida"); });
+  await p.evaluate(() => salvarResultadoPericia("ev-real")); await p.waitForTimeout(400);
+  const an = posts.find(b => /^\[PERÍCIA\] Resultado: Favorável/.test(b.texto || "")), pt = posts.find(b => b.patch && /ev-real/.test(b.patch));
+  conf("grava a anotação no caso, só com as linhas preenchidas", an && /O que o perito considerou: capacidade reduzida/.test(an.texto) && !/Próximo passo:/.test(an.texto) && an.publico === false);
+  conf("e o resultado no evento (obs), que tira a perícia de Sem laudo", pt && /⚖ resultado: favorável/.test(pt.obs) && await p.evaluate(() => {
+    const e = D.eventos.find(x => x.id === "ev-real"), u = document.createElement("ul"); if (!e) return false; u.innerHTML = linhaPericia(e);
+    return /favorável/.test(e.obs) && u.querySelector(".per-chip").textContent === "Concluída" && /resultado favorável/.test(u.querySelector(".pzc-sub").textContent); }));
 
   for (const [nome, v] of ok) console.log(`${v ? "PASSOU" : "FALHOU"}  ${nome}`);
   console.log(`erros de console: ${erros.length ? erros.join(" | ") : "nenhum"}`);

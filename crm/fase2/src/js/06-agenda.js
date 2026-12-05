@@ -676,7 +676,7 @@ function itensAgendaTodos(){
   // F236 · o honorário vencido vai a quem cobra: o advogado do caso da parcela (ou do cliente). O de
   // caso encerrado fica no 💰 Recebimentos, para a lista do dia não virar o arquivo morto
   for(const pg of (D.pagamentos||[])){
-    if(pg.status!=="aberto" || !pg.vencimento || pg.vencimento>hj) continue;
+    if(pg.status!=="aberto" || !pg.vencimento || pg.vencimento>hj || natPgto(pg)==="exito") continue;   // o êxito aguarda o resultado: não se cobra
     const k = pg.caso_id ? D.casoPorId.get(pg.caso_id) : null;
     if(k && (k.fase==="encerrado" || foraDoFluxo(k))) continue;
     const cliId = pg.cliente_id || (k && k.cliente_id), cli = D.cliPorId.get(cliId);
@@ -837,6 +837,49 @@ function linhaAgenda(it){
       `:""}${estrelaDaLinha(k, t, cli)}</span>
   </div>`;
 }
+// E3.1f · CORRIGIR HOJE NA LINHA ÚNICA (E1.2, a mesma de Lembretes): data | "cliente · o que é" e, em cinza, o caso ou a
+// lista | natureza | quem age | uma ação (Concluir; Avisar na perícia sem aviso). O apoio (Sem novidade, Movimentou,
+// Urgente, Importante, registrar o aviso) fica escondido na linha e o ⋯ o mostra no menu da linha (menuMover)
+const ulDia = h => h ? `<ul class="pzc-lista md-lista">${h}</ul>` : "";
+const NAT_COR = {fatal:"fatal", compromisso:"comp", retorno:"ret", lembrete:"lemb"};
+function linhaDia(it){
+  const {k, cli, t, tc, l, ev} = it, d = it.data, hj = hoje(), dd = new Date(d+"T12:00:00");
+  const resumo = it.resumo || (it.andId ? resumoAgenda(textoDoAndamento(it.andId), tc && D.colPorId.get(tc.colaborador_id)) : "") || (k?tituloCaso(k):"");
+  const oque = cli ? it.motivo || resumo || it.selo || "" : "";
+  const fe = k && k.fase==="outro" ? faseEfetiva(k) : k && k.fase, lst = k && k.fase==="outro" ? semEmoji(listaDe(k)).trim() : "";
+  const esp = k ? [k.especie, fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe]].filter(Boolean).join(" · ") : "";
+  const doc = t && /^📄/.test(t.titulo||"") && cli;   // o documento pedido: âmbar, e a ação é cobrar
+  const sub = [it.selo && it.selo!==oque && !it.avisar ? it.selo : "", esp, d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
+    tc && tc.iniciada_em && !tc.concluida_em ? "em andamento" : "", tc && Array.isArray(tc.etapas) && tc.etapas.length ? `etapas ${tc.etapas.filter(e=>e.feito).length}/${tc.etapas.length}` : "",
+    tc && tc.papel==="revisa" ? "revisa" : "", it.extra||""].filter(Boolean).join(" · ");
+  const nat0 = it.fatal ? "fatal" : tc && tc.natureza ? tc.natureza : ev || it.evPassado || it.avisar || it.novEv ? "compromisso"
+    : /Retorno|Volta|To Do/.test(it.selo||"") ? "retorno" : "lembrete", nat = NAT_COR[nat0] ? nat0 : "lembrete";
+  const bt = (attr, rot, tit) => `<button type="button" class="btn-mini md-acao" ${attr} title="${tit}">${rot}</button>`;
+  const acao = it.avisar ? bt(`onclick="event.stopPropagation();msgPericia('${it.avisar.id}')"`, "Avisar", "mensagem pronta ao cliente, para conferir e enviar")
+    : doc ? bt(`onclick="event.stopPropagation();cobrarDocsPc('${cli.id}'${k ? `,'${k.id}'` : ""})"`, "Cobrar", "mensagem pronta com os documentos pendentes, para conferir e enviar")
+    : t ? (t.virtual ? "" : bt(`data-conclui="${t.id}"`, "Concluir", "concluir a tarefa"))
+    : tc ? bt(`data-conclui-and="${tc.id}"`, "Concluir", "concluir a tarefa")
+    : l ? bt(`data-avisado="${l.id}"`, "Concluir", "registrar o aviso")
+    : it.rotina ? bt(`data-rotina="${it.rotina.id}"`, "Concluir", "já fiz — volta no próximo dia programado")
+    : it.evPassado ? bt(`data-resultado-ev="${it.evPassado.id}"`, "Resultado", "compareceu, não compareceu ou remarcada")
+    : it.novEv ? bt(`data-agendar-nov="${it.novEv.id}"`, "Criar", "agendar na aba Perícias, com o aviso ao cliente")
+    : it.novLer ? bt(`data-li-nov="${it.novLer.id}"`, "Concluir", "li — sai do seu Meu Dia")
+    : it.pg ? bt(`onclick="event.stopPropagation();abrirCobranca('${it.pg.id}')"`, "Cobrar", "abrir a cobrança pronta para conferir")
+    : k && !ev && k.fase!=="encerrado" && !ehPreCaso(k) ? bt(`onclick="despachar('${k.id}',event)"`, "Concluir", "Concluir por hoje: escolher quando o cliente volta à fila") : "";
+  const sec = (k && d<=hj ? botoesConferir(k, "") : "")
+    + (it.avisar ? `<button type="button" data-avisar="${it.avisar.id}" aria-label="Registrar que o cliente foi avisado"></button>` : "")
+    + (k ? `<button type="button" class="${k.urgente?"on":""}" data-fogo="${k.id}" aria-label="Urgente"></button>` : "") + estrelaDaLinha(k, t, cli);
+  const selK = t ? "t"+t.id : tc ? "tc"+tc.id : k ? `k${k.id}|${it.selo||""}|${d}` : "";
+  if(selK) _agIt.set(selK, it);
+  const q = it.quem[0];
+  return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
+    <span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}${oque ? `<span class="md-oque"> · ${esc(oque)}</span>` : ""}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
+    <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
+    ${acao || "<span></span>"}<button type="button" class="md-mais" aria-label="Mais ações" title="Mais ações" onclick="event.stopPropagation();const l=this.closest('li');menuMover(event,l.dataset.cli||'',l)">⋯</button>
+    <span class="md-sec" hidden>${sec}</span>
+  </li>`;
+}
 // F464 · a ⭐ em todas as linhas (pedido do Paulo, 09.11.2026): o caso, a tarefa pessoal (tarefas.importante) ou,
 // sem caso na linha, todos os casos abertos do cliente; sem nada a marcar, a ⭐ fica apagada no mesmo lugar
 function estrelaDaLinha(k, t, cli){
@@ -926,9 +969,12 @@ function renderAgendaV10(qual){
   const podePlan = !planej && (!visaoColab() || listasDoColab().includes("planejado"));
   // E3.1a · o Meu Dia diz o total; o detalhe (vencidas, hoje, amanhã) fica no title do número
   const fraseTxt = frase.replace(/<[^>]+>/g, "");
+  const nItens = `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1))}">${nV+nH} ${nV+nH===1?"item":"itens"}</b>`;
+  // E3.1f · no celular o #sub-lista fica oculto: o dia e o total vão numa linha curta acima da faixa do prazo fatal
+  const cabMob = !planej && celular() ? `<p class="md-cab">${dia[0].toUpperCase()+dia.slice(1)}. ${nItens}.</p>` : "";
   document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
     ? (frase.startsWith("<") ? frase : frase[0].toUpperCase()+frase.slice(1))
-    : `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1))}">${nV+nH} ${nV+nH===1?"item":"itens"}</b>`}.${
+    : nItens}.${
     podePlan ? ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
   document.getElementById("topo-extra").innerHTML = `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">`
@@ -964,7 +1010,7 @@ function renderAgendaV10(qual){
     const nSem = tom==="venc" || tom==="hoje" ? casosSemMov(g).length : 0;   // F862 · Sem novidade em lote
     if(nSem) _semMovLote[tom] = casosSemMov(g);
     return `<section class="pl-grupo"${tom?` data-tom="${tom}"`:""}><h3 class="secao">${tit} <span class="pl-n">${g.length+at.length}</span>${nSem ? `<button type="button" class="reag-bt" onclick="semNovidadeLote('${tom}')" title="Nenhum portal trouxe movimento em ${nSem} ${nSem===1?"caso":"casos"}: anotar a conferência e a nova data de uma vez">Sem novidade (${nSem})</button>` : ""}${nReag ? `<button type="button" class="reag-bt" onclick="reagendarVencidas()" title="Levar de uma vez a outra data os ${nReag} retornos, voltas à fila e lembretes vencidos (prazo fatal e perícia ficam)"><span aria-hidden="true">Reagendar</span><span class="sr-only">Reagendar os ${nReag} vencidos que não são prazo fatal</span></button>` : ""}</h3>`
-      + (tom==="hoje" ? hojePorPeriodo(g.slice(0,lim), at, planej) : planej ? g.slice(0,lim).map(linhaAgenda).join("") : porClienteDia(g.slice(0,lim)))
+      + (tom==="hoje" ? hojePorPeriodo(g.slice(0,lim), at, planej) : planej ? g.slice(0,lim).map(linhaAgenda).join("") : ulDia(g.slice(0,lim).map(linhaDia).join("")))
       + (g.length>lim?`<button class="btn-rap mais-plan" data-mais="${esc(tit)}">Mostrar mais ${Math.min(200,g.length-lim)} de ${g.length-lim}</button>`:"")
       + `</section>`;
   };
@@ -973,8 +1019,8 @@ function renderAgendaV10(qual){
   // no celular a conta vai fora do corpo, como no #sub-lista do computador: dentro, ela escondia o "Nada vence hoje"
   const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
   const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), linhaAgenda) : (meuDia ? blocoOntem() : "")
-  + (th => planej ? th + secoes.slice(0,2).map(secao).join("") : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.length+ats.length}</span></h3>${th}${h}</section>` : th)(secoes.slice(0,2).map(secao).join("")))   // E3.1c
-    (itens.length ? `<div class="ag-th" aria-hidden="true"><span>Cliente</span><span>Lista</span><span>Etapa</span><span>Tipo</span><span>Prazo</span></div>` : "")
+  + (planej ? (itens.length ? `<div class="ag-th" aria-hidden="true"><span>Cliente</span><span>Lista</span><span>Etapa</span><span>Tipo</span><span>Prazo</span></div>` : "") + secoes.slice(0,2).map(secao).join("")
+    : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.length+ats.length}</span></h3>${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
       + mencs.slice(0,8).map(linhaMencaoDia).join("")
       + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
@@ -992,7 +1038,7 @@ function renderAgendaV10(qual){
       + `</details>` : "")
   + (meuDia && agrL==="data" ? emOrdemDoDia(eu.id) : "");
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + avisoSeMeuDia(planej) + (planej ? "" : faixaFatalDia(col, hj)) + contaMob + (corpo
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + avisoSeMeuDia(planej) + (planej ? "" : faixaFatalDia(col, hj)) + contaMob + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
   document.querySelectorAll("[data-agcol]").forEach(b=>b.onclick=()=>{
@@ -1004,6 +1050,8 @@ function renderAgendaV10(qual){
   document.querySelectorAll("[data-avisado]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); lembreteAvisado(b.dataset.avisado,"manual"); });
   // F236 · a caixa de cada origem nova: a rotina feita, a perícia que aconteceu, o cliente avisado, a menção lida
   document.querySelectorAll("[data-rotina]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); marcarRotina(b.dataset.rotina, 0); });
+  // a perícia que passou: a escolha Compareceu / Não compareceu / Remarcada, a mesma do ⋯ da aba Perícias
+  document.querySelectorAll("[data-resultado-ev]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); escolhaDoPassado(b.dataset.resultadoEv); });
   document.querySelectorAll("[data-compareceu]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); compareceuEvento(b.dataset.compareceu); });
   document.querySelectorAll("[data-avisar]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); janelaAvisado(b.dataset.avisar); });
   document.querySelectorAll("[data-menc-lida]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); lerMencao(b.dataset.mencLida); });

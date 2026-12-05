@@ -149,11 +149,11 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   const horaTodo = await p.evaluate(id => { const li = [...document.querySelectorAll(".timeline li")].find(l => /foi à perícia ontem/.test(l.textContent)); return li ? li.querySelector(".tl-hora").textContent : null; }, NOTA_A.id);
   conf("a anotação do To Do não mostra a hora falsa 12:00", horaTodo !== null && !/12:00/.test(horaTodo), horaTodo);
   await p.evaluate(() => { abaAtiva = 3; repintarFicha(); }); await espera(200);
-  const cardA = await p.evaluate(id => { const l = document.querySelector(`li.tl-pericia[data-ev="${id}"]`); return l ? { est: l.querySelector(".per-est").textContent,
-    prova: (l.querySelector(".per-prova") || {}).textContent || "", bts: [...l.querySelectorAll(".tl-barra .tl-bt")].map(b => b.textContent.trim()), forte: (l.querySelector(".tl-bt.forte") || {}).textContent,
+  const cardA = await p.evaluate(id => { const l = document.querySelector(`.painel[data-p="3"] li.tl-pericia[data-ev="${id}"]`); return l ? { est: l.querySelector(".per-chip").textContent, sub: l.querySelector(".pzc-sub").textContent,
+    prova: (l.querySelector(".per-prova") || {}).textContent || "", bts: [...l.querySelectorAll(".tl-mais-it")].map(b => b.textContent.trim()), forte: (l.querySelector(".per-acao") || {}).textContent,
     sec: [...document.querySelectorAll('.painel[data-p="3"] h3.per-sub')].map(h => h.textContent) } : null; }, EA.id);
-  conf("na aba, o cartão diz 'aconteceu? confirme', mostra a prova e oferece Compareceu, Não compareceu e Remarcada", cardA && cardA.est === "aconteceu? confirme" && /André anotou/.test(cardA.prova)
-    && cardA.forte === "Compareceu" && cardA.bts.includes("Não compareceu") && cardA.bts.includes("Remarcada") && cardA.sec.includes("Aconteceu? Confirme"), cardA);
+  conf("na aba, a linha diz 'A confirmar', mostra a prova e oferece Compareceu, Não compareceu e Remarcada no ⋯", cardA && cardA.est === "A confirmar" && /André anotou/.test(cardA.prova) && /^Aconteceu\? Confirme · André anotou/.test(cardA.sub)
+    && cardA.forte === "Resultado" && cardA.bts.includes("Compareceu") && cardA.bts.includes("Não compareceu") && cardA.bts.includes("Remarcada") && cardA.sec.includes("Aconteceu? Confirme"), cardA);
   await p.evaluate(id => compareceuEvento(id), EA.id); await espera(700);
   const andA = T.andamentos.filter(a => a.caso_id === A.k.id && /compareceu/.test(a.texto || "") && a.origem === "app").pop();
   const proxA = await p.evaluate(() => proxDiaUtil(hoje()));
@@ -181,7 +181,7 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   conf("e o andamento pede nova data pelo Meu INSS ou pela 135, com a tarefa para hoje", andB && /Meu INSS ou pela Central 135/.test(andB.texto)
     && T.andamento_tarefas.some(t => t.andamento_id === andB.id && t.lembrar_em === hj && t.colaborador_id === ANDRE), andB && andB.texto);
   await p.evaluate(() => { abaAtiva = 3; repintarFicha(); }); await espera(150);
-  conf("o cartão diz 'não compareceu'", await p.evaluate(id => ((document.querySelector(`li.tl-pericia[data-ev="${id}"] .per-est`) || {}).textContent || "") === "não compareceu", EB.id));
+  conf("a linha diz 'Não compareceu'", await p.evaluate(id => ((document.querySelector(`.painel[data-p="3"] li.tl-pericia[data-ev="${id}"] .per-chip`) || {}).textContent || "") === "Não compareceu", EB.id));
 
   // ── H · Remarcada ───────────────────────────────────────────────────────
   await ficha(H.c.id, H.k.id);
@@ -207,9 +207,9 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   conf("no cartão do movimento, 'Agendar perícia com aviso' é o botão principal (e saiu do ⋯)", mov && mov.forte.join("|") === "Agendar perícia com aviso" && !/forte/.test(mov.criar) && !mov.menu.some(t => /com aviso/.test(t)), mov);
   conf("o ato ordinatório mostra o trecho (quesitos e assistente técnico)", mov && /quesitos e indicarem assistente técnico/.test(mov.ato), mov && mov.ato);
   await p.evaluate(() => { abaAtiva = 3; repintarFicha(); }); await espera(150);
-  conf("na aba, o cartão da perícia do processo oferece agendar com aviso", await p.evaluate(() => { const l = document.querySelector('.painel[data-p="3"] li.tl-pericia[data-proc]');
-    return !!l && /no processo, sem agendamento/.test(l.textContent) && /Agendar perícia com aviso/.test((l.querySelector(".tl-bt.forte") || {}).textContent || ""); }));
-  await p.evaluate(() => document.querySelector('.painel[data-p="3"] li.tl-pericia[data-proc] .tl-bt.forte').click()); await espera(1200);
+  conf("na aba, a linha da perícia do processo oferece Criar com aviso", await p.evaluate(() => { const l = document.querySelector('.painel[data-p="3"] li.tl-pericia[data-proc]');
+    return !!l && /No processo, sem agendamento/.test(l.textContent) && l.querySelector(".per-chip").textContent === "A agendar" && /^Criar perícia com aviso$/.test((l.querySelector(".per-acao") || {}).textContent || ""); }));
+  await p.evaluate(() => document.querySelector('.painel[data-p="3"] li.tl-pericia[data-proc] .per-acao').click()); await espera(1200);
   const evC = T.eventos.find(e => e.caso_id === C.k.id && e.data_hora === ts(iso(14), "13:40"));
   conf("um clique agenda com o local do movimento", evC && evC.status === "agendada" && evC.local === "ORTOPEDIA - Dr. Fábio Ficto Mendes - sala de perícias do Juizado Especial Federal de Ribeirão Preto, 1º andar", evC);
   const msgC = evC ? await p.evaluate(id => lembreteDoEvento(id).texto, evC.id) : "";
@@ -232,12 +232,12 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
 
   // ── D · a perícia futura: uma só (Perícia = Perícia médica), avisada pelo To Do; o roteiro do INSS sem quesitos ──
   await ficha(DD.c.id, DD.k.id, 3);
-  const cardD = await p.evaluate(() => [...document.querySelectorAll('.painel[data-p="3"] li.tl-pericia')].map(l => ({ ev: l.dataset.ev, est: l.querySelector(".per-est").textContent,
-    txt: l.textContent.replace(/\s+/g, " "), forte: (l.querySelector(".tl-bt.forte") || {}).textContent })));
+  const cardD = await p.evaluate(() => [...document.querySelectorAll('.painel[data-p="3"] li.tl-pericia')].map(l => ({ ev: l.dataset.ev, est: l.querySelector(".per-chip").textContent, sub: l.querySelector(".pzc-sub").textContent,
+    txt: l.textContent.replace(/\s+/g, " "), forte: (l.querySelector(".per-acao") || {}).textContent })));
   const perD = cardD.filter(c => c.ev === ED.id || c.ev === ED2.id), atD = cardD.find(c => c.ev === EAT.id);
   conf("'Perícia' e 'Perícia médica' do mesmo dia são uma perícia só (a do PAT, com o local)", perD.length === 1 && perD[0].ev === ED.id && /APS Centro/.test(perD[0].txt), cardD);
-  conf("o aviso anotado no To Do vale: 'cliente avisado · Amanda', sem o botão Avisar", perD[0] && /^cliente avisado · Amanda, \d\d\/\d\d$/.test(perD[0].est) && !/Avisar/.test(perD[0].txt) && perD[0].forte === "Preparar", perD[0]);
-  conf("o atendimento de preparação não pede aviso nem roteiro", atD && atD.est === "marcado" && !/Avisar|Preparar/.test(atD.txt), atD);
+  conf("o aviso anotado no To Do vale: 'Aviso feito · Amanda', sem o botão Avisar", perD[0] && /^Aviso feito · Amanda, \d\d\/\d\d · atendimento/.test(perD[0].sub) && perD[0].est === "Agendada" && !/Avisar/.test(perD[0].txt) && perD[0].forte === "Abrir" && /Preparar/.test(perD[0].txt), perD[0]);
+  conf("o atendimento de preparação não pede aviso nem roteiro", atD && atD.est === "Agendada" && !/Avisar|Preparar|Aviso/.test(atD.txt), atD);
   await p.evaluate(() => { abaAtiva = 2; repintarFicha(); }); await espera(150);
   const cD = await cartoes();
   /* F666 · o quadro de Prazos saiu do Caso */ false && conf("Prazos e compromissos: 'Perícia · avisado' e o atendimento sem 'avisar'", cD.some(c => c.tipo === "Perícia · avisado" && c.data === br(iso(9))) && cD.some(c => c.tipo === "Atendimento pré-perícia" && c.data === br(iso(6))), cD);
@@ -260,14 +260,14 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   /* F666 · o quadro de Prazos saiu do Caso */ false && conf("Prazos e compromissos chama o julgamento de julgamento", cE.some(c => c.tipo === "Julgamento" && c.data === br(iso(5))) && !cE.some(c => /Perícia/.test(c.tipo)), cE);
   conf("e Nas outras abas também", /Julgamento \d\d\/\d\d às 09:00/.test(await p.evaluate(() => (document.querySelector(".outras-abas") || {}).textContent || "")));
   await p.evaluate(() => { abaAtiva = 3; repintarFicha(); }); await espera(150);
-  const cardE = await p.evaluate(id => { const l = document.querySelector(`li.tl-pericia[data-ev="${id}"]`); return l ? { est: l.querySelector(".per-est").textContent, txt: l.textContent } : null; }, EE.id);
-  conf("o cartão do julgamento não pede aviso nem preparação", cardE && cardE.est === "sessão marcada" && !/Avisar|Preparar/.test(cardE.txt), cardE);
+  const cardE = await p.evaluate(id => { const l = document.querySelector(`.painel[data-p="3"] li.tl-pericia[data-ev="${id}"]`); return l ? { est: l.querySelector(".per-chip").textContent, txt: l.textContent } : null; }, EE.id);
+  conf("a linha do julgamento não pede aviso nem preparação", cardE && cardE.est === "Agendado" && !/Avisar|Preparar/.test(cardE.txt), cardE);
   const msgE = await p.evaluate(id => lembreteDoEvento(id).texto, EE.id);
   conf("e o recado ao cliente fala da sessão de julgamento, sem 'leve documento'", /sessão de julgamento do seu recurso/.test(msgE) && !/documento com foto|exames/.test(msgE), msgE);
 
   // ── F · o laudo do PAT chega como documento: a conclusão e o CID no cartão ──
   await ficha(F.c.id, F.k.id, 3);
-  const cardF = await p.evaluate(id => { const l = document.querySelector(`li.tl-pericia[data-ev="${id}"]`); return l ? { txt: l.textContent.replace(/\s+/g, " "), doc: !!l.querySelector(".tl-doc") } : null; }, EF.id);
+  const cardF = await p.evaluate(id => { const l = document.querySelector(`.painel[data-p="3"] li.tl-pericia[data-ev="${id}"]`); return l ? { txt: l.textContent.replace(/\s+/g, " "), doc: !!l.querySelector(".tl-doc") } : null; }, EF.id);
   conf("o laudo do PAT aparece no cartão da perícia, com a conclusão e o CID", cardF && /Laudo de/.test(cardF.txt) && /sem incapacidade \(capaz\)/.test(cardF.txt) && /CID M75\.1/.test(cardF.txt) && cardF.doc, cardF);
 
   // ── o catálogo ─────────────────────────────────────────────────────────────

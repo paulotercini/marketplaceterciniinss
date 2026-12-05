@@ -249,8 +249,8 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   conf("a promessa da recepção, anterior ao agendamento, não dá a perícia por avisada: 'Perícia · avisar'",
     lL.some(x => x.rotulo === "Perícia · avisar" && x.data === dia(5)) && await paulo.evaluate(id => avisoDoEvento(D.eventos.find(e => e.id === id)) === null, EL.id), lL.map(x => x.rotulo));
   await paulo.evaluate(() => { abaAtiva = 3; repintarFicha(); }); await espera(paulo, 200);
-  const cardL = await paulo.evaluate(id => { const l = document.querySelector(`li.tl-pericia[data-ev="${id}"]`); return l ? l.querySelector(".per-est").textContent : null; }, EL.id);
-  conf("o cartão da perícia pede o aviso (não diz 'cliente avisado · Rita')", cardL === "Sem aviso", cardL);
+  const cardL = await paulo.evaluate(id => { const l = document.querySelector(`.painel[data-p="3"] li.tl-pericia[data-ev="${id}"]`); return l ? [l.querySelector(".per-chip").textContent, l.querySelector(".per-acao").textContent, l.querySelector(".pzc-sub").textContent].join("|") : null; }, EL.id);
+  conf("a linha da perícia pede o aviso (não diz 'Aviso feito · Rita')", /^Sem aviso\|Avisar\|Aviso pendente/.test(cardL || ""), cardL);
   await ficha(paulo, J.c.id, J.k.id);
   const lJ = await linhas(paulo, J.k);
   const avJ = await paulo.evaluate(id => avisoDoEvento(D.eventos.find(e => e.id === id)), EJ.id);
