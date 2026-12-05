@@ -1630,3 +1630,5 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1081 (05.12.2026, v15.22): Honorários: o lançamento vencido aparece na mesma linha da aba Lembretes (dia, o que é, valor, há quanto tempo e Cobrança).
 
 - F1070 (05.12.2026): migrar.py não reenvia eventos cujo id já existe; eliminava ~2.300 erros diários de chave primária no Postgres.
+
+- F1082 (05.12.2026): Ponte do WhatsApp guarda o messageSecret das mensagens recebidas (segredos.json no servidor, 5.000 mais recentes) e decifra a edição cifrada (secretEncryptedMessage), gravando o texto editado; sem o segredo, mantém a marca de editada.

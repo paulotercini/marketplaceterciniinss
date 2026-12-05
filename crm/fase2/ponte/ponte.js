@@ -425,10 +425,25 @@ async function contarNaoAbriu() {
   await anotar("zap_nao_abriu", `${dia}|${naoAbriram.n}`);
 }
 
+// F1082 · segredo (messageSecret) de cada mensagem recebida, para abrir a edição cifrada que chegar
+// depois. Arquivo do servidor (não o banco), com as 5.000 mais recentes.
+const SEGREDOS = process.env.PONTE_SEGREDOS || path.join(__dirname, "segredos.json");
+const segredos = new Map((() => { try { return Object.entries(JSON.parse(fs.readFileSync(SEGREDOS, "utf8"))); } catch { return []; } })());
+let segredosMudou = false;
+setInterval(() => {
+  if (!segredosMudou) return;
+  while (segredos.size > 5000) segredos.delete(segredos.keys().next().value);
+  try { fs.writeFileSync(SEGREDOS, JSON.stringify(Object.fromEntries(segredos))); segredosMudou = false; }
+  catch (e) { log("segredos:", e.message); }
+}, 60000).unref();
+const decodificarMensagem = b => require("@whiskeysockets/baileys").proto.Message.decode(b);
+
 async function entrou(m, baixar) {
   const reacao = N.reacaoDe(m);
   if (reacao) return guardarReacao(m, reacao);
-  const alt = N.alteracaoDe(m);
+  const seg = N.segredoDe(m);
+  if (seg && m.key && m.key.id && !segredos.has(m.key.id)) { segredos.set(m.key.id, seg); segredosMudou = true; }
+  const alt = N.alteracaoDe(m, undefined, id => segredos.get(id), decodificarMensagem);
   if (alt) return guardarAlteracao(alt);
   // F478: o número sai antes do descarte, para o @lid da mensagem que não abriu (sem conteúdo) ficar no mapa
   const fone = N.foneDaMensagem(m, lidParaFone);

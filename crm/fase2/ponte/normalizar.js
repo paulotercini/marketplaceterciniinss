@@ -290,7 +290,33 @@ const textoEditado = e => (e && (e.conversation || (e.extendedTextMessage && e.e
   || (e.imageMessage && e.imageMessage.caption) || (e.videoMessage && e.videoMessage.caption))) || "";
 // idEditada: o messages.update do Baileys 6.7 já entrega a edição desembrulhada
 // ({editedMessage: {message: <conteúdo novo>}}), com o id da original na chave do aviso
-function alteracaoDe(m, idEditada) {
+// F1082 · a edição cifrada (secretEncryptedMessage) se abre com o messageSecret da original:
+// chave = HKDF-SHA256(segredo, info = id da original + autor da original + autor da edição + "Message Edit"),
+// AES-256-GCM sem dados adicionais, como no whatsmeow. O autor pode vir como número ou @lid: tenta os dois.
+const segredoDe = m => {
+  const s = m && m.message && m.message.messageContextInfo && m.message.messageContextInfo.messageSecret;
+  return s && s.length ? Buffer.from(s).toString("base64") : "";
+};
+const semAparelho = j => String(j || "").replace(/:\d+@/, "@");
+const autoresDe = m => [...new Set([m.key.participant, m.key.participantAlt, m.key.remoteJid, m.key.remoteJidAlt]
+  .filter(j => j && !String(j).endsWith("@g.us")).map(semAparelho))];
+function decifrarEdicao(se, segredo64, autores, decodificar) {
+  const crypto = require("crypto");
+  const enc = Buffer.from(se.encPayload || []), iv = Buffer.from(se.encIv || []), id = se.targetMessageKey.id;
+  if (enc.length <= 16 || !segredo64) return null;
+  for (const orig of autores) for (const mod of autores) {
+    try {
+      const info = Buffer.from(id + orig + mod + "Message Edit");
+      const chave = Buffer.from(crypto.hkdfSync("sha256", Buffer.from(segredo64, "base64"), Buffer.alloc(0), info, 32));
+      const d = crypto.createDecipheriv("aes-256-gcm", chave, iv);
+      d.setAuthTag(enc.subarray(enc.length - 16));
+      return decodificar(Buffer.concat([d.update(enc.subarray(0, enc.length - 16)), d.final()]));
+    } catch { /* outro par de autores */ }
+  }
+  return null;
+}
+
+function alteracaoDe(m, idEditada, segredoDaOriginal, decodificar) {
   let c = (m && m.message) || {};
   if (c.editedMessage) c = c.editedMessage.message || {};
   // F627 · o Baileys 7 entrega a edição de alguns aparelhos cifrada (secretEncryptedMessage,
@@ -298,7 +324,12 @@ function alteracaoDe(m, idEditada) {
   const se = c.secretEncryptedMessage;
   if (se && se.targetMessageKey && se.targetMessageKey.id) {
     const t = se.secretEncType;
-    return (t === 2 || t === "MESSAGE_EDIT") ? { id: se.targetMessageKey.id, editadaSemTexto: true } : null;
+    if (t !== 2 && t !== "MESSAGE_EDIT") return null;
+    const seg = segredoDaOriginal && segredoDaOriginal(se.targetMessageKey.id);
+    const msg = seg && decodificar && m.key ? decifrarEdicao(se, seg, autoresDe(m), decodificar) : null;
+    const texto = msg ? textoEditado(msg.editedMessage ? msg.editedMessage.message
+      : msg.protocolMessage && msg.protocolMessage.editedMessage ? msg.protocolMessage.editedMessage : msg) : "";
+    return texto ? { id: se.targetMessageKey.id, texto } : { id: se.targetMessageKey.id, editadaSemTexto: true };
   }
   const p = c.protocolMessage;
   if (!p || !p.key || !p.key.id) {
@@ -345,4 +376,4 @@ const variantesFone = t => {
 
 module.exports = { variantesFone, soDigitos, chaveFone, ehGrupo, ehStatus, jidParaFone, foneDaMensagem, foneDaLigacao, agruparHistorico,
                    miolo, tipoDaMensagem, tipoSemTraducao, textoDaMensagem, deveIgnorar,
-                   nomeSeguro, quandoWa, numerosDoVcard, linhaContato, citacaoDe, encaminhadaDe, reacaoDe, alteracaoDe, chaveDaMensagem, recente, naoAbriu };
+                   nomeSeguro, quandoWa, numerosDoVcard, linhaContato, citacaoDe, encaminhadaDe, reacaoDe, alteracaoDe, segredoDe, decifrarEdicao, chaveDaMensagem, recente, naoAbriu };
