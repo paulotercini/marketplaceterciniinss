@@ -4568,5 +4568,16 @@ html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa > .lc-f:has
 html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa{border:0}
 .app.celular .pzc-chip:disabled{display:none}
 .app.celular .pzc-grade > .pzm{order:1}
+/* F1080 · pré-caso em linhas que abrem ao toque; celular sem a faixa de caso único e sem quebra no Próximo passo */
+.pcf-dt > summary{list-style:none;cursor:pointer}
+.pcf-dt > summary::-webkit-details-marker{display:none}
+.pcf-dt > summary::after{content:"▾";margin-left:8px;color:var(--cinza-claro,var(--p-cinza-26))}
+.pcf-dt[open] > summary::after{content:"▴"}
+html[data-tema="v10"] .db>.pcf-dt>.db-cab{row-gap:0;margin:-14px -16px 12px;padding:4px 16px;border-radius:11px 11px 0 0;background:color-mix(in srgb,var(--db-cor) 8%,var(--p-branco));border-bottom:2px solid var(--db-cor)}
+html[data-tema="v10"] .db>.pcf-dt>.db-cab h3{letter-spacing:.04em;color:color-mix(in srgb,var(--db-cor) 80%,var(--p-cinza-44))}
+html[data-tema="v10"] .db>.pcf-dt>.db-cab .db-sub{margin-left:auto}
+html[data-tema="v10"] .db>.pcf-dt:not([open])>.db-cab{margin-bottom:-14px;border-bottom:0;border-radius:11px}
+.fx-px b{white-space:nowrap}
+.app.celular .painel:is([data-p="3"],[data-p="4"]) .faixa-caso:not(:has(.fc-caso ~ .fc-caso)){display:none}
 </style>
 </head>

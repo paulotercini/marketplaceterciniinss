@@ -7623,6 +7623,17 @@ html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa > .lc-f:has
 html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa{border:0}
 .app.celular .pzc-chip:disabled{display:none}
 .app.celular .pzc-grade > .pzm{order:1}
+/* F1080 · pré-caso em linhas que abrem ao toque; celular sem a faixa de caso único e sem quebra no Próximo passo */
+.pcf-dt > summary{list-style:none;cursor:pointer}
+.pcf-dt > summary::-webkit-details-marker{display:none}
+.pcf-dt > summary::after{content:"▾";margin-left:8px;color:var(--cinza-claro,var(--p-cinza-26))}
+.pcf-dt[open] > summary::after{content:"▴"}
+html[data-tema="v10"] .db>.pcf-dt>.db-cab{row-gap:0;margin:-14px -16px 12px;padding:4px 16px;border-radius:11px 11px 0 0;background:color-mix(in srgb,var(--db-cor) 8%,var(--p-branco));border-bottom:2px solid var(--db-cor)}
+html[data-tema="v10"] .db>.pcf-dt>.db-cab h3{letter-spacing:.04em;color:color-mix(in srgb,var(--db-cor) 80%,var(--p-cinza-44))}
+html[data-tema="v10"] .db>.pcf-dt>.db-cab .db-sub{margin-left:auto}
+html[data-tema="v10"] .db>.pcf-dt:not([open])>.db-cab{margin-bottom:-14px;border-bottom:0;border-radius:11px}
+.fx-px b{white-space:nowrap}
+.app.celular .painel:is([data-p="3"],[data-p="4"]) .faixa-caso:not(:has(.fc-caso ~ .fc-caso)){display:none}
 </style>
 </head>
 <body>
@@ -7635,7 +7646,7 @@ html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa{border:0}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.20</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.21</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -28286,13 +28297,13 @@ function painelPericiasFicha(c, ks, evs){
     const proc = periciasDoProcesso((D._andsFicha||[]).filter(a=>ks.some(k=>k.id===a.caso_id)), true);
     const nAg = fut.filter(e=>e.status==="agendada").length;
     // F1078 · as exceções no alto: perícia marcada sem aviso ao cliente e perícia realizada há até 60 dias sem laudo
-    const semAviso = fut.filter(e=>e.status==="agendada" && pedeAviso(e) && !avisoDoEvento(e)).length;
+    const semAvisoEv = fut.filter(e=>e.status==="agendada" && pedeAviso(e) && !avisoDoEvento(e)), semAviso = semAvisoEv.length;
     const semLaudo = pas.filter(e=>e.status==="realizada" && !ehJulgamentoEv(e) && dataSP(e.data_hora)>=somaDias(h, -60) && !laudoDaPericia(e) && !laudoAnexoDaPericia(e)).length;
     const exc = [semAviso && `${semAviso} sem aviso ao cliente`, conf.length && `${conf.length} a confirmar`, semLaudo && `${semLaudo} sem laudo`].filter(Boolean);
     return `${faixaDoCaso(ks)}<div class="per-topo"><div><h2 class="adr-h">Perícias e audiências</h2>
         <span class="adr-sub">${nAg} agendada${nAg===1?"":"s"}${conf.length?` · ${conf.length} a confirmar`:""}${proc.length?` · ${proc.length} no processo, a agendar`:""} · ${ant.length} anterior${ant.length===1?"":"es"}</span></div>
         <details class="per-novo"${evs.length||proc.length?"":" open"}><summary class="adr-bt adr-primario">+ perícia</summary>${form}</details></div>
-      <p class="per-exc${exc.length ? " tem" : ""}" role="status">${exc.length ? `Corrigir: ${exc.join(" · ")}` : "Em ordem"}</p>
+      <p class="per-exc${exc.length ? " tem" : ""}" role="status">${exc.length ? `Corrigir: ${exc.join(" · ")}` : "Em ordem"}${/* F1080 · a exceção com a ação ao lado */""}${semAviso ? ` <button type="button" class="btn-mini" onclick="janelaAvisado('${semAvisoEv[0].id}')" title="Registrar que o cliente foi avisado">Avisar</button>` : ""}</p>
       ${proc.length?`<h3 class="per-sub">Marcada no processo, sem agendamento</h3><ul class="timeline tl-per">${proc.map(cartaoDoProcesso).join("")}</ul>`:""}
       ${fut.length?`<ul class="timeline tl-per">${fut.map(cartaoPericia).join("")}</ul>`:proc.length||conf.length?"":`<p class="meio-sub">Nenhuma perícia ou audiência marcada.</p>`}
       ${conf.length?`<h3 class="per-sub">Aconteceu? Confirme</h3><ul class="timeline tl-per">${conf.map(cartaoPericia).join("")}</ul>`:""}
@@ -60098,6 +60109,12 @@ function cartoesPreCaso(k){
 }
 // F1077 · Documentos a buscar: as pendências do Primeiro atendimento num cartão próprio, uma por linha; sem nenhuma, "Em ordem"
 // F1078 · e os documentos pedidos ao cliente (campos.docs_pedidos) ainda não entregues, com a baixa na linha e a cobrança pronta
+// F1080 · os cartões do pré-caso em uma linha que abre ao toque; o que tem pendência nasce aberto e a escolha vale até fechar o CRM
+const _pcfAb = new Map();
+function pcfDobra(cls, rot, sub, corpo, aberto){
+  const ab = _pcfAb.has(cls) ? _pcfAb.get(cls) : aberto;
+  return `<section class="db pcf ${cls}" aria-label="${rot}"><details class="pcf-dt"${ab ? " open" : ""} ontoggle="_pcfAb.set('${cls}',this.open)"><summary class="db-cab"><h3>${rot}</h3><span class="db-sub">${sub}</span></summary>${corpo}</details></section>`;
+}
 function docsPendentesPc(c){
   return ((c.campos||{}).docs_pedidos||[]).flatMap((pd, pi)=>(pd.itens||[]).map((it, ii)=>({pi, ii, nome:it.nome, entregue:it.entregue}))).filter(x=>!x.entregue);
 }
@@ -60106,12 +60123,11 @@ function cartaoBuscarPc(c){
   try{ ps = problemasDoPA(c, D.casosDoCliente.get(c.id)||[]); }catch(e){}
   const dp = docsPendentesPc(c), n = ps.length + dp.length;
   const li = x => `<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`;
-  return `<section class="db pcf pcf-busca" aria-label="Documentos a buscar"><div class="db-cab"><h3>Documentos a buscar</h3><span class="db-sub">${n ? `${n} a corrigir` : "Em ordem"}</span></div>
+  return pcfDobra("pcf-busca", "Documentos a buscar", n ? `${n} a corrigir` : "Em ordem", `
     ${dp.length ? `<ul class="pcf-docs-ped">${dp.map(x=>`<li><label><input type="checkbox" onchange="docEntregue('${c.id}',${x.pi},${x.ii})"> ${esc(x.nome)}</label></li>`).join("")}</ul>
       <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="cobrarDocsPc('${c.id}')" title="Mensagem pronta ao cliente, para conferir e enviar">Cobrar</button></div>` : ""}
     ${ps.length ? `<ul class="pcf-pend">${ps.slice(0, 6).map(li).join("")}</ul>${ps.length > 6 ? `<details class="pcf-mais"><summary>Mais ${ps.length - 6}</summary><ul class="pcf-pend">${ps.slice(6).map(li).join("")}</ul></details>` : ""}` : ""}
-    ${n ? "" : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}
-  </section>`;
+    ${n ? "" : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}`, n > 0);
 }
 // a cobrança dos documentos: o texto nasce pronto e sai apenas pelo botão do colaborador (quem ainda não contratou não recebe mensagem automática)
 function mensagemDocsPc(c){
@@ -60145,10 +60161,9 @@ function cartaoAnalisePc(c, k){
     m ? ["Melhor cenário", [m.regra||"sem regra", m.data ? `${m.data<=hoje() ? "direito desde" : "direito em"} ${fmt(m.data)}` : "", m.valor ? moedaBR(m.valor) : ""].filter(Boolean).join(" · ")] : null,
   ].filter(Boolean);
   const ctx = a && a.contexto ? String(a.contexto) : "";
-  return `<section class="db pcf pcf-an" aria-label="Análise de Direito"><div class="db-cab"><h3>Análise de Direito</h3></div>
+  return pcfDobra("pcf-an", "Análise de Direito", a ? esc(linhas[0][1]) : "não registrada", `
     <dl class="pcf-dl">${linhas.map(([r, v])=>`<dt>${r}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-    ${ctx ? `<p class="pcf-ctx">${esc(ctx.length > 320 ? ctx.slice(0, 320) + "…" : ctx)}</p>` : ""}
-  </section>`;
+    ${ctx ? `<p class="pcf-ctx">${esc(ctx.length > 320 ? ctx.slice(0, 320) + "…" : ctx)}</p>` : ""}`, false);
 }
 // os documentos para o cliente assinar: o nome abre no editor; Imprimir sai com a conferência das lacunas (F11)
 function cartaoDocsRepPc(c){
@@ -60156,10 +60171,9 @@ function cartaoDocsRepPc(c){
   const lin = ch => { const d = DOCS_ESCRITORIO[ch], f = feito(ch); if(!d) return "";
     return `<li><button type="button" class="pcf-doc" data-doc-editar="${ch}" title="Abrir no editor">${esc(d.rot)}</button>${f ? `<small class="doc-ja-feito">${f.assinado ? "assinado" : "gerado"} ${fmtBarra(f.em).slice(0,5)}</small>` : ""}<button type="button" class="btn-mini" onclick="gerarDocEscritorio('${ch}','${c.id}')">Imprimir</button></li>`; };
   const nAss = DOCS_REPRESENTACAO.filter(ch=>(feito(ch)||{}).assinado).length;   // F1077 · o cartão diz quanto falta assinar
-  return `<section class="db pcf pcf-docs" aria-label="Assinaturas"><div class="db-cab"><h3>Assinaturas</h3><span class="db-sub">${nAss} de ${DOCS_REPRESENTACAO.length} assinados</span></div>
+  return pcfDobra("pcf-docs", "Assinaturas", `${nAss} de ${DOCS_REPRESENTACAO.length} assinados`, `
     <ul class="pcf-docs-l">${DOCS_REPRESENTACAO.map(lin).join("")}</ul>
-    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir todos</button></div>
-  </section>`;
+    <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir todos</button></div>`, false);
 }
 // F604 · o processo judicial anterior, de outro escritório (pedido do Paulo de 15.11.2026): fica no pré-caso,
 // em casos.precaso.proc_anterior, só no CRM; serve à conferência de litispendência e coisa julgada
