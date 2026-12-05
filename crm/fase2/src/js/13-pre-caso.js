@@ -1007,36 +1007,19 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
     ${qualificacaoCaixa(c)}
     ${fichaIdentificacao(c, creds)}
     ${(()=>{
-      const prots = [...new Set(ks.flatMap(k=>k.protocolos||[]))];
       return `
     ${/* segundo cartão: quem este cliente é para o INSS e a quem ele se liga.
          Eram três blocos soltos, cada um com moldura própria, empilhados
          abaixo do cartão. Agora falam a mesma língua visual do de cima. */""}
     ${/* F164 · o cartão inteiro só abre no ＋ (pedido do Paulo: tela limpa) */""}
-    ${!parentesAbertos.has(c.id) ? `<button class="cad-mini" style="margin-top:10px" aria-expanded="false"
-        onclick="parentesAbertos.add('${c.id}');repintarFicha()">${CAD_IC.mais}Parentes ou amigos</button>` : `
+    ${/* F1074 · plano da ficha (05.12.2026): a Família fica sempre à vista; o protocolo mora no caso */""}
     <div class="cad-cartao">
-      <div class="cad-tit"><span class="cad-ic">${CAD_IC.duplas}</span>Parentes ou Amigos
-        <button class="cad-mini" style="margin-left:auto" aria-expanded="true" title="recolher"
-          onclick="parentesAbertos.delete('${c.id}');repintarFicha()">− recolher</button></div>
-      ${/* O protocolo NÃO mora mais aqui. Ele é do CASO, não do cliente: cada
-           protocolo é um requerimento, com a sua DER, o seu benefício e o seu
-           desfecho. Achatados numa fileira só, três protocolos de três casos
-           viravam três números sem dono, e ninguém sabia qual era de qual.
-           Onde eles vivem agora, os dois com propósito: na trilha do processo
-           ("De onde partiu"), ao lado do NB e da DER daquele caso; e no passo
-           Requerimentos anteriores da Triagem, consolidados, que é onde a
-           conferência do Tema 350 acontece. A pesquisa continua achando o
-           cliente pelo protocolo — ela lê o campo do caso, não este cartão. */""}
-      ${prots.length?`<div class="id-secao"><label>Protocolos no INSS <small>(${prots.length} — moram no processo a que pertencem)</small></label>
-        <span style="font-size:13px;color:var(--cinza)">Cada protocolo está na aba
-          <b>Casos</b> do processo dele, em "De onde partiu", e todos juntos na
-          <b>Triagem</b>, no passo "Requerimentos anteriores".</span></div>`:""}
+      <div class="cad-tit"><span class="cad-ic">${CAD_IC.duplas}</span>Família e contatos</div>
       ${/* F169 · a parceria saiu daqui: já está no canto direito do nome */""}
       <div class="id-secao"><label>Parentes ou amigos <small>(cliente da base abre a ficha; outra pessoa fica anotada)</small></label>
         ${blocoParentes(c, vincs, "cad")}
       </div>
-    </div>`}
+    </div>
     <details id="mais-opcoes" style="margin-top:14px"><summary style="cursor:pointer;color:var(--cinza)"><span class="cad-ic">${CAD_IC.engren}</span> Mais opções: cadastrar outra credencial, vincular pasta, agendar atendimento</summary>
       ${/* F23 · a credencial saiu daqui (a senha do Meu INSS já se cadastra no
            próprio campo da grade). No lugar, o registro avulso: a observação

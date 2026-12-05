@@ -65,8 +65,8 @@ const RETRATO = process.env.RETRATO_DIR;
   // F554 · o quadro Atendimentos presenciais também fica fora da contagem
   conf("quadro Atendimentos presenciais presente", !!(await p.$(".idf-atend")));
   const tem = (i, rx) => cartoes[i].rots.some(r => rx.test(r));
-  conf("Documentos e acesso: CPF, Senha Meu INSS, PIS/NIT, CNIS, Pasta",
-    [/^CPF/, /Senha Meu INSS/, /PIS \/ NIT/, /^CNIS/, /Pasta do cliente/].every(rx => tem(0, rx)));
+  conf("Documentos e acesso: CPF, Senha Meu INSS, CNIS, Pasta; PIS/NIT em Mais dados",
+    [/^CPF/, /Senha Meu INSS/, /^CNIS/, /Pasta do cliente/].every(rx => tem(0, rx)) && [/PIS \/ NIT/].every(rx => tem(1, rx)));   // F1074 · PIS/NIT foi a Mais dados
   conf("Dados pessoais: Nascimento, Sexo, Estado civil, Profissão, Nome da mãe, Origem",
     [/Nascimento/, /^Sexo/, /Estado civil/, /Profissão/, /Nome da mãe/, /^Origem/].every(rx => tem(1, rx)));
   conf("Contato: Telefones e Endereço", tem(2, /Telefones/) && tem(2, /Endereço/));
@@ -88,9 +88,7 @@ const RETRATO = process.env.RETRATO_DIR;
   conf("telefone com a marca WhatsApp, abrir conversa e + telefone",
     await p.evaluate(() => { const t = document.querySelector(".idf-card .cad-tel"); return /WhatsApp/.test(t.textContent) && /abrir conversa/.test(t.textContent)
       && /telefone/.test(document.querySelector('.idf-card button[onclick^="novoTelefone"]').textContent); }));
-  conf("Parentes ou amigos continua recolhido atrás do +",
-    await p.evaluate(() => { const b = [...document.querySelectorAll("button.cad-mini")].find(x => /Parentes ou amigos/.test(x.textContent));
-      return b && b.getAttribute("aria-expanded") === "false" && ![...document.querySelectorAll(".cad-tit")].some(x => /Parentes ou Amigos/i.test(x.textContent)); }));
+  conf("F1074 · a Família e contatos fica à vista", await p.evaluate(() => [...document.querySelectorAll(".cad-tit")].some(x => /Família e contatos/.test(x.textContent))));
   if (RETRATO) await p.screenshot({ path: path.join(RETRATO, "identificacao180.png"), fullPage: true });
   await p.click('.idf-chip[data-falta="endereco"]');
   await p.waitForTimeout(300);
