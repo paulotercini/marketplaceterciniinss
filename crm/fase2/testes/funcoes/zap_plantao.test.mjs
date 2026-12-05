@@ -959,6 +959,12 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.equal(semPedido([m({ texto: "Chegará antes das 17h10. Esta mensagem é automática e não precisa ser respondida." })]), true);
   assert.equal(semPedido([m({ tipo: "video", encaminhada: 1 }), m({ texto: "Doutor, isso vale para o meu caso?" })]), false);
   assert.equal(semPedido([m({ tipo: "video" })]), false);
+  // F1084 · imagem de saudação encaminhada com emoji ou "bom dia" solto
+  assert.equal(semPedido([m({ tipo: "imagem", encaminhada: 1 }), m({ texto: "🙏😘" })]), true);
+  assert.equal(semPedido([m({ tipo: "imagem", encaminhada: 1 }), m({ texto: "Bom dia" })]), true);
+  assert.equal(semPedido([m({ tipo: "imagem", encaminhada: 1 }), m({ texto: "Bom dia, quero agendar" })]), false);
+  assert.equal(semPedido([m({ tipo: "imagem" }), m({ texto: "🙏" })]), false);
+  assert.equal(semPedido([m({ texto: "🙏" })]), false);
   assert.equal(semPedido([m({ texto: "quero agendar" })]), false);
   // F865 · fatura de operadora e robô de pesquisa de satisfação
   assert.equal(semPedido([m({ texto: "Olá,\nSua fatura está próxima do vencimento.\n\nCaso deseje mais economia, confira.\nOpções: Conferir mais detalhes" })]), true);
