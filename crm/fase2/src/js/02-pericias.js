@@ -12,6 +12,7 @@ function montarConta(){
   const op = (acao, rot, sub="") => `<button role="menuitem" data-conta="${acao}">${rot}${sub?`<small>${sub}</small>`:""}</button>`;
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
+      + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
       + op("config","Configurações") + `<hr>` : "")
     + op("som", somLigado()?"Desligar o som":"Ligar o som")
     + op("mdvence", "Meu Dia com o que vence hoje", mdMostraVence()?"ligado":"desligado: só o que eu pus no dia")
@@ -24,6 +25,7 @@ function montarConta(){
   m.querySelectorAll("[data-conta]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); fechar();
     ({ sync: ()=>sincronizarToDoAgora(),
        config: ()=>irPara("config"),
+       desfazeraud: ()=>desfazerCorrecaoAuditoria(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        som: ()=>document.getElementById("btn-som").click(),
        mdvence: ()=>{ guardar("crm_md_vence", mdMostraVence()?"0":"1"); montarConta(); montarSidebar(); render(); },
@@ -1218,4 +1220,17 @@ async function montarPlanoPat(arquivo){
   plano.resumo.provaveis = plano.possiveisDuplicados.filter(x=>x.provavel).length;
   plano.erro = conferirPlanoPat(arquivo, plano);
   return plano;
+}
+
+// F1072 · a correção automática da auditoria guarda o valor anterior em config_app.auditoria_desfazer; este botão o devolve
+function audDesfazer(){ try{ return JSON.parse(cfgApp("auditoria_desfazer")||"null"); }catch(e){ return null; } }
+async function desfazerCorrecaoAuditoria(){
+  const d = audDesfazer(); if(!d || d.desfeito) return;
+  for(const it of d.itens||[])
+    await api(`/rest/v1/casos?id=eq.${it.caso_id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({[it.campo]: it.antes})});
+  const v = JSON.stringify({...d, desfeito: new Date().toISOString()});
+  await api(`/rest/v1/config_app`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{chave:"auditoria_desfazer",valor:v}])});
+  D.config.set("auditoria_desfazer", v);
+  aviso(`Correção desfeita: ${(d.itens||[]).length} item(ns) voltaram ao valor anterior.`, false);
+  await carregar(); montarSidebar(); render();
 }
