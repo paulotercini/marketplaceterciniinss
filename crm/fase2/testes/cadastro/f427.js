@@ -109,12 +109,12 @@ const conf = (nome, v, peso, info) => { pts.push([nome, !!v, peso]); console.log
     const md = await p.evaluate(([b, a]) => ({
       bruno: [...document.querySelectorAll(`.md-lin[data-cli="${b}"]`)].map(l => ({ oque: (l.querySelector(".md-oque") || {}).textContent || "", txt: l.textContent, esp: (l.querySelector(".pzc-sub") || {}).textContent || "",
         cabe: (t => !t || t.getBoundingClientRect().right <= l.getBoundingClientRect().right + 1)(l.querySelector(".pzc-o")) })),
-      ana: [...document.querySelectorAll(`.md-lin[data-cli="${a}"]`)].map(l => ((l.querySelector(".md-oque") || {}).textContent || "")),
+      ana: [...document.querySelectorAll(`.md-lin[data-cli="${a}"]`)].map(l => ((l.querySelector(".pzc-t") || {}).title || "")),
       esps: [...document.querySelectorAll(".md-lin .pzc-sub")].map(e => e.textContent) }), [cB.id, cA.id]);
     conf(P + "a data do To Do de hoje é Retorno no Meu Dia, sem a frase do To Do e sem Prazo fatal (F429)",
       md.bruno.length && md.bruno.some(x => /Prazo do Microsoft To Do/.test(x.txt)) && !md.bruno.some(x => /Prazo fatal/.test(x.txt)), 4, md.bruno);   // F461: no celular a anotação do To Do pode ser a atribuição
     conf(P + "o prazo fatal vencido diz do que é na linha do Meu Dia", md.ana.some(t => /manifestação sobre o laudo social/i.test(t)), 3, md.ana);
-    conf(P + "a linha do caso da lista Tarefas com Prazo diz a fase verdadeira (Judicial), e nenhuma diz Outros", md.bruno.some(x => x.esp.includes("B41 · Judicial")) && !md.esps.some(t => /Outros/.test(t)), 3, md.esps);
+    conf(P + "a linha do caso da lista Tarefas com Prazo diz a fase verdadeira (Judicial), e nenhuma diz Outros", md.bruno.some(x => x.esp.includes("Judicial · B41")) && !md.esps.some(t => /Outros/.test(t)), 3, md.esps);
     if (nome === "cel") conf("celular · a linha do Meu Dia não passa da borda do cartão", md.bruno.length && md.bruno.every(x => x.cabe), 2, md.bruno);
     await foto("01-meudia");
 
