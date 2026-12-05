@@ -86,7 +86,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F836 · com a ficha aberta a lista do meio vira faixa; a alça devolve a largura
   const larg = () => p.evaluate(() => Math.round(document.querySelector(".meio").getBoundingClientRect().width));
   const lf = await larg(); await p.click("#lista-alca"); const ll = await larg(); await p.click("#lista-alca");
-  conf("F836: lista em faixa de 216px e alça que devolve os 380px", lf === 216 && ll === 380 && await larg() === 216);
+  conf("F836: lista em faixa de 300px (F1090) e alça que devolve os 380px", lf === 300 && ll === 380 && await larg() === 300);
   conf("dia do prazo marcado na mini agenda", r2.marcado.includes(String(+iso(dRet).slice(8))));
   conf("índice traz a data e o tipo", r2.leg.includes(iso(dRet).slice(8) + "/" + iso(dRet).slice(5, 7)) && /Prazo do Microsoft To Do/.test(r2.leg));
   await p.screenshot({ path: path.join(OUT, "mini-agenda.png"), clip: { x: 0, y: 0, width: 720, height: 900 } });

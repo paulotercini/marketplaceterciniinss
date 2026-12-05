@@ -1642,3 +1642,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 
 - F1088 (05.12.2026, v15.26): linha única em todas as listas (pedido do Paulo): Meu Dia, Planejado, Delegadas, Importante, listas do escritório e Atribuídas usam linhaDia; sem Concluir e sem ⋯, com a ⭐ visível; Avisar, Cobrar, Resultado e Criar ficam. Tema antigo inalterado.
 - F1089 (05.12.2026, v15.27): linha única refinada (Paulo): data, apenas o nome do cliente, embaixo lista · espécie (e Pré-caso, Manual); à direita o tipo de lembrete (Prazo do Microsoft To Do, Prazo fatal etc.), a inicial e a ⭐. Avisar, Cobrar, Resultado e Criar saíram da linha e ficam no menu do botão direito.
+- F1090 (05.12.2026, v15.28): com a ficha aberta a lista em faixa passa de 216 para 300 px (opção A escolhida pelo Paulo): nome em uma linha com reticências, lista · espécie, inicial e estrela; menu continua em ícones.
