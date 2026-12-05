@@ -4566,5 +4566,7 @@ html[data-tema="v10"] .app.celular .det-topo .det-canto > .btn-mini{display:none
 .app.celular .caso-esq > .ma{order:-1}
 html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa > .lc-f:has(.lc-vazio){display:none}
 html[data-tema="v10"] .app.celular .linha-caso[data-n="0"] .lc-placa{border:0}
+.app.celular .pzc-chip:disabled{display:none}
+.app.celular .pzc-grade > .pzm{order:1}
 </style>
 </head>
