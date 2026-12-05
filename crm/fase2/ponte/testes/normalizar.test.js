@@ -186,6 +186,18 @@ t.test("F332: apagada e editada no WhatsApp", () => {
   const sec = t => ({ message: { secretEncryptedMessage: { targetMessageKey: { id: "X5" }, secretEncType: t, encPayload: "x", encIv: "y" } } });
   a.deepEqual(N.alteracaoDe(sec(2)), { id: "X5", editadaSemTexto: true });
   a.equal(N.alteracaoDe(sec(1)), null);
+  // F1082 · com o segredo da original, a edição cifrada se abre (cifrada aqui como o celular cifra)
+  { const crypto = require("crypto"), segredo = crypto.randomBytes(32), iv = crypto.randomBytes(12);
+    const autor = "5500000000001@s.whatsapp.net", lid = "123@lid";
+    const chave = Buffer.from(crypto.hkdfSync("sha256", segredo, Buffer.alloc(0), Buffer.from("X6" + autor + autor + "Message Edit"), 32));
+    const c = crypto.createCipheriv("aes-256-gcm", chave, iv);
+    const enc = Buffer.concat([c.update(Buffer.from("novo texto")), c.final(), c.getAuthTag()]);
+    const m = { key: { id: "E1", remoteJid: lid, remoteJidAlt: autor },
+      message: { secretEncryptedMessage: { targetMessageKey: { id: "X6" }, secretEncType: 2, encPayload: enc, encIv: iv } } };
+    const dec = b => ({ conversation: b.toString() });
+    a.equal(N.segredoDe({ message: { messageContextInfo: { messageSecret: segredo } } }), segredo.toString("base64"));
+    a.deepEqual(N.alteracaoDe(m, undefined, id => id === "X6" ? segredo.toString("base64") : "", dec), { id: "X6", texto: "novo texto" });
+    a.deepEqual(N.alteracaoDe(m, undefined, () => crypto.randomBytes(32).toString("base64"), dec), { id: "X6", editadaSemTexto: true }); }
   a.equal(N.textoDaMensagem(sec(2)), "");
   a.equal(N.tipoDaMensagem(sec(1)), null);
   a.equal(N.alteracaoDe({ message: { conversation: "oi" } }), null);
