@@ -847,22 +847,22 @@ function linhaDia(it){
   const resumo = it.resumo || (it.andId ? resumoAgenda(textoDoAndamento(it.andId), tc && D.colPorId.get(tc.colaborador_id)) : "") || (k?tituloCaso(k):"");
   const oque = cli ? it.motivo || resumo || it.selo || "" : "";
   const fe = k && k.fase==="outro" ? faseEfetiva(k) : k && k.fase, lst = k && k.fase==="outro" ? semEmoji(listaDe(k)).trim() : "";
-  const esp = k ? [k.especie, fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe]].filter(Boolean).join(" · ") : "";
+  const esp = k ? [fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe], k.especie].filter(Boolean).join(" · ") : "";   // F1089 · a lista e depois a espécie
   const doc = t && /^📄/.test(t.titulo||"") && cli;   // o documento pedido: âmbar, e a ação é cobrar
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
-  const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", it.selo && it.selo!==oque && !it.avisar ? it.selo : "", esp, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
+  const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", esp, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
     tc && tc.iniciada_em && !tc.concluida_em ? "em andamento" : "", tc && Array.isArray(tc.etapas) && tc.etapas.length ? `etapas ${tc.etapas.filter(e=>e.feito).length}/${tc.etapas.length}` : "",
     tc && tc.papel==="revisa" ? "revisa" : "", it.extra||""].filter(Boolean).join(" · ");
   const nat0 = it.fatal ? "fatal" : tc && tc.natureza ? tc.natureza : ev || it.evPassado || it.avisar || it.novEv ? "compromisso"
     : /Retorno|Volta|To Do/.test(it.selo||"") ? "retorno" : "lembrete", nat = NAT_COR[nat0] ? nat0 : "lembrete";
   const bt = (attr, rot, tit) => `<button type="button" class="btn-mini md-acao" ${attr} title="${tit}">${rot}</button>`;
-  // F1088 · a linha única de todas as listas (Paulo, 05.12.2026): sem Concluir e sem ⋯; ficam as ações que não são concluir
+  // F1089 · Avisar, Cobrar, Resultado e Criar saíram da linha (Paulo, 05.12.2026) e ficam no menu do botão direito
   const acao = it.avisar ? bt(`onclick="event.stopPropagation();msgPericia('${it.avisar.id}')"`, "Avisar", "mensagem pronta ao cliente, para conferir e enviar")
     : doc ? bt(`onclick="event.stopPropagation();cobrarDocsPc('${cli.id}'${k ? `,'${k.id}'` : ""})"`, "Cobrar", "mensagem pronta com os documentos pendentes, para conferir e enviar")
     : it.evPassado ? bt(`data-resultado-ev="${it.evPassado.id}"`, "Resultado", "compareceu, não compareceu ou remarcada")
     : it.novEv ? bt(`data-agendar-nov="${it.novEv.id}"`, "Criar", "agendar na aba Perícias, com o aviso ao cliente")
     : it.pg ? bt(`onclick="event.stopPropagation();abrirCobranca('${it.pg.id}')"`, "Cobrar", "abrir a cobrança pronta para conferir") : "";
-  const sec = (k && d<=hj ? botoesConferir(k, "") : "")
+  const sec = acao + (k && d<=hj ? botoesConferir(k, "") : "")
     + (it.avisar ? `<button type="button" data-avisar="${it.avisar.id}" aria-label="Registrar que o cliente foi avisado"></button>` : "")
     + (k ? `<button type="button" class="${k.urgente?"on":""}" data-fogo="${k.id}" aria-label="Urgente"></button>` : "");
   const selK = t ? "t"+t.id : tc ? "tc"+tc.id : k ? `k${k.id}|${it.selo||""}|${d}` : "";
@@ -870,9 +870,9 @@ function linhaDia(it){
   const q = it.quem[0];
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
     ${d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
-    <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}${oque ? `<span class="md-oque"> · ${esc(oque)}</span>` : ""}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
-    <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
-    ${acao || "<span></span>"}<span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
+    <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
+    <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
+    <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
     <span class="md-sec" hidden>${sec}</span>
   </li>`;
 }

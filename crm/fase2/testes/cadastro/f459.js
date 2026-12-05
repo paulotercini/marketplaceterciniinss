@@ -81,7 +81,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   if(!conf("tudo na mesma altura, a data no canto esquerdo", vis.every(x => Math.abs((x.t + x.b) / 2 - (vis[0].t + vis[0].b) / 2) < 10) && vis[0].l < 30)) console.log(JSON.stringify(vis));
   const txt = await linha.locator(".pzc-t").innerText();
   // revisão E1.2 · no celular o título vai a até duas linhas, para o "o que é" não sumir atrás do nome
-  conf("o título traz o nome e o que é, em até duas linhas (E3.1f)", /^Marcia Fictícia Lyra · /.test(txt) && await linha.locator(".pzc-t").evaluate(e => getComputedStyle(e).webkitLineClamp === "2")) || console.log(txt);
+  conf("o título traz apenas o nome, em até duas linhas (F1089)", /^Marcia Fictícia Lyra$/.test(txt.trim()) && await linha.locator(".pzc-t").evaluate(e => getComputedStyle(e).webkitLineClamp === "2")) || console.log(txt);
   const l2 = p.locator(`.cartao.md-lin[data-casos="${k2.id}"]`).first();
   await p.waitForTimeout(800);
   const txt2 = await l2.innerText().catch(() => "");

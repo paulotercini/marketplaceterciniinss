@@ -33,14 +33,14 @@ FIX.eventos = [{ id: "e9990000-0000-0000-0000-000000000001", caso_id: FIX.casos[
     await p.evaluate(() => { irPara("meudia"); }); await p.waitForTimeout(800);
     const md = await p.evaluate(() => ({ sub: document.getElementById("sub-lista").innerText,
       fatal: !!document.querySelector(".md-fatal"), corr: (document.querySelector(".md-corr-tit")||{}).innerText, msg: [...document.querySelectorAll(".md-msg li")].map(l => l.innerText.replace(/\s+/g, " ")),
-      avisar: [...document.querySelectorAll(".md-lin button.btn-mini")].map(b => b.textContent),
+      avisar: [...document.querySelectorAll(".md-lin .md-sec button.btn-mini")].map(b => b.textContent), visivel: [...document.querySelectorAll(".md-lin > button.btn-mini")].length,
       ordem: [...document.querySelectorAll("#conteudo-meio .md-fatal, #conteudo-meio .md-corr, #conteudo-meio .md-msg")].map(e => e.className.split(" ").find(c => /^md-/.test(c))) }));
     conf(`${nome} · o alto diz o dia por extenso e o total de itens`, /^\p{L}+(-feira)?, \d+ de \p{L}+\. \d+ ite(m|ns)\./u.test(md.sub), md.sub);
     conf(`${nome} · a faixa do prazo fatal vem antes do Corrigir hoje e das Mensagens prontas`, md.fatal && md.ordem.join() === "md-fatal,md-corr,md-msg", md.ordem);
     conf(`${nome} · o grupo Corrigir hoje conta os itens`, /^Corrigir hoje \d+$/.test((md.corr || "").trim()), md.corr);
     conf(`${nome} · Mensagens prontas: a parcela vencida e os documentos do pré-caso, cada uma com Enviar`,
       md.msg.length === 2 && /cobrança de R\$ 1\.500,00/.test(md.msg[0]) && /2 documentos/.test(md.msg[1]) && md.msg.every(m => /Enviar$/.test(m)), md.msg);
-    if (!cel) conf("a perícia sem aviso traz o botão Avisar (a recepção falta: vai ao advogado)", md.avisar.includes("Avisar"), md.avisar);
+    if (!cel) conf("a perícia sem aviso guarda o Avisar no menu, fora da linha (F1089)", md.avisar.includes("Avisar") && md.visivel === 0, md);
     if (!cel) {
       await p.evaluate(() => [...document.querySelectorAll(".md-msg .btn-mini")][0].click()); await p.waitForTimeout(300);
       conf("Enviar abre a cobrança pronta para conferir, sem enviar nada", await p.evaluate(() => /Mensagem de cobrança/.test(document.body.innerText) && !!document.getElementById("cob-txt")));
