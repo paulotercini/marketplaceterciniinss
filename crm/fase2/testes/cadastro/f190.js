@@ -205,27 +205,27 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
     window.digitalizadosClaude = async (c, so) => { chamou = [c, so, [...docsSel]]; };
     guardar("crm_claude_onde", "web"); menuClaudeDocs(id, ["anexo:a0000000-0000-0000-0000-000000000002"]); await abrirClaudeDocs("resumo"); window.digitalizadosClaude = orig;
     return !!chamou && chamou[1] === true && chamou[2].length === 1 && /000000000002/.test(chamou[2][0]) && docsSel.size === antes; }, CASO1));
-  // F1091 · aqui no CRM: a pergunta vai à função caso_claude; a encomenda vai com fila; a conversa aparece na caixa
+  // F1091 · aqui no CRM: a pergunta e a minuta vão à função caso_claude; a conversa aparece na caixa (sem Encomendar desde 05.12)
   const chamadas = [];
   await p.route(SUPA + "/functions/v1/caso_claude", r => { chamadas.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: "application/json", body: '{"id":"x","pergunta_id":"y"}' }); });
   DADOS.caso_claude_msgs = [
     { id: "m1", papel: "pergunta", titulo: "Resumo do processo", texto: "…", estado: "pronto", criado_em: hj + "T12:00:00Z" },
     { id: "m2", papel: "resposta", titulo: null, texto: "**Conclusão.** O processo está na fase de sentença (fls. 10).", estado: "pronto", criado_em: hj + "T12:01:00Z" },
-    { id: "m3", papel: "pedido", titulo: "Minuta da próxima peça", texto: "…", estado: "na_fila", criado_em: hj + "T12:02:00Z" }];
+  ];
   const crm = await p.evaluate(async id => { guardar("crm_claude_onde", "crm"); menuClaudeDocs(id, [], "processo");
     await new Promise(r => setTimeout(r, 300)); const radio = !!document.querySelector('input[name="cl-onde"][value="crm"]:checked');
     await abrirClaudeDocs("p_resumo"); await abrirClaudeDocs("p_minuta");
-    document.getElementById("cl-livre").value = "Qual a DER?"; await abrirClaudeDocs("livre", true);
+    document.getElementById("cl-livre").value = "Qual a DER?"; await abrirClaudeDocs("livre");
     await new Promise(r => setTimeout(r, 300)); const c = document.getElementById("cl-conversa");
-    const out = { radio, html: c ? c.innerHTML : "", aberta: !!document.getElementById("cl-livre") }; fecharCaixa(); return out; }, CASO1);
-  conf("aqui no CRM é o padrão e a pergunta vai à função com o caso", crm.radio && chamadas.length === 3 && chamadas[0].caso_id === CASO1 && chamadas[0].fila === false && new RegExp(CASO1).test(chamadas[0].pedido));
-  conf("Minuta e Encomendar vão à fila do Colaborador Claude", chamadas[1].fila === true && chamadas[2].fila === true && chamadas[2].titulo === "Qual a DER?");
-  conf("a conversa do caso aparece na caixa, com negrito e a encomenda na fila", crm.aberta && /<b>Conclusão\.<\/b>/.test(crm.html) && /na fila do Colaborador Claude/.test(crm.html));
+    const out = { radio, html: c ? c.innerHTML : "", aberta: !!document.getElementById("cl-livre"), semBotao: !/Encomendar/.test(document.getElementById("modal").textContent) }; fecharCaixa(); return out; }, CASO1);
+  conf("aqui no CRM é o padrão e a pergunta vai à função com o caso", crm.radio && chamadas.length === 3 && chamadas[0].caso_id === CASO1 && new RegExp(CASO1).test(chamadas[0].pedido));
+  conf("a Minuta e a pergunta livre respondem na hora, sem Encomendar", chamadas.every(c => !("fila" in c)) && chamadas[1].titulo === "Minuta da próxima peça" && chamadas[2].titulo === "Qual a DER?" && crm.semBotao);
+  conf("a conversa do caso aparece na caixa, com negrito", crm.aberta && /<b>Conclusão\.<\/b>/.test(crm.html));
   // F1092 · a barra Pergunte à IA fica no alto do caso e manda a pergunta direto
   const barra = await p.evaluate(async () => { const f = document.querySelector(".ia-barra"); if (!f) return { tem: false };
     f.q.value = "Qual o prazo do recurso?"; f.requestSubmit(); await new Promise(r => setTimeout(r, 400));
     const aberta = !!document.getElementById("cl-conversa"); fecharCaixa(); return { tem: true, aberta }; });
-  conf("a barra Pergunte à IA existe no caso e manda a pergunta à função", barra.tem && barra.aberta && chamadas.length === 4 && chamadas[3].titulo === "Qual o prazo do recurso?" && chamadas[3].fila === false);
+  conf("a barra Pergunte à IA existe no caso e manda a pergunta à função", barra.tem && barra.aberta && chamadas.length === 4 && chamadas[3].titulo === "Qual o prazo do recurso?");
   delete DADOS.caso_claude_msgs;
   // trocar de cliente zera filtro e seleção
   conf("trocar de cliente zera o filtro e a seleção", await p.evaluate(async ([a1, b1]) => { filtroTudo = "docs"; docsSel.add("anexo:x"); await abrirFicha(b1); const ok1 = filtroTudo === "tudo" && docsSel.size === 0; await abrirFicha(a1); return ok1; }, [CLI_CHEIO, "c0000000-0000-0000-0000-000000000002"]));

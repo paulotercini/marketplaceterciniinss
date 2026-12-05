@@ -7847,7 +7847,7 @@ html[data-tema="v10"] .db-escrever .escrever{margin:0}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.31</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.32</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -42828,16 +42828,14 @@ function menuClaudeDocs(casoId, chaves, modo){
         <label><input type="radio" name="cl-onde" value="web" ${onde==="web"?"checked":""} onchange="guardar('crm_claude_onde','web')"> no navegador</label>
         <label><input type="radio" name="cl-onde" value="app" ${onde==="app"?"checked":""} onchange="guardar('crm_claude_onde','app')"> no aplicativo de mesa</label>
       </span>
-      <button class="tl-bt" style="margin-left:auto" onclick="abrirClaudeDocs('livre',true)" title="peça ou parecer completo: vai ao Colaborador Claude, que entrega aqui no caso">Encomendar</button>
-      <button class="tl-bt forte" onclick="abrirClaudeDocs('livre')">Perguntar</button>
+      <button class="tl-bt forte" style="margin-left:auto" onclick="abrirClaudeDocs('livre')">Perguntar</button>
     </div>
     <div id="cl-conversa"></div>`);
   pintarConversaClaude(casoId);
 }
 // F1091 · CLAUDE DENTRO DO CASO. "aqui no CRM": a pergunta vai à função caso_claude, que lê o
 // processo pelo conector com o login de quem perguntou e responde em segundo plano; a conversa
-// fica gravada no caso. Peça ou parecer (Encomendar, Minuta) vai ao Colaborador Claude.
-const PEDIDOS_FILA = new Set(["p_minuta"]);
+// fica gravada no caso. Encomenda ao Colaborador Claude retirada por decisão do Paulo (05.12).
 const mdLeve = t => esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#{1,4} (.+)$/gm,"<b>$1</b>");
 async function pintarConversaClaude(casoId){
   const el = document.getElementById("cl-conversa"); if(!el) return;
@@ -42852,8 +42850,7 @@ async function pintarConversaClaude(casoId){
       if(m.papel==="resposta") return `<div class="caso" style="white-space:pre-wrap;margin:0">${m.estado==="pendente"?`<span class="meio-sub">O Claude está lendo o processo…</span>`
         : m.estado==="erro"?`<span style="color:var(--prox)">Falhou: ${esc(m.texto)}</span>` : mdLeve(m.texto)}
         ${m.estado==="pronto"?`<div class="form-linha" style="margin-top:6px"><button class="tl-bt" onclick="copiarClaude('${m.id}')">Copiar</button></div>`:""}</div>`;
-      return `<div class="meio-sub"><b>${m.papel==="pedido"?"Encomenda":"Pergunta"}</b> · ${quando} · ${esc(m.titulo||"")}${
-        m.papel==="pedido"?(m.estado==="na_fila"?" · na fila do Colaborador Claude":" · entregue"):""}</div>`;
+      return `<div class="meio-sub"><b>Pergunta</b> · ${quando} · ${esc(m.titulo||"")}</div>`;
     }).join("")}</div>` : "";
   const box = el.querySelector(".cl-conversa"); if(box) box.scrollTop = box.scrollHeight;
   if(pend) setTimeout(()=>pintarConversaClaude(casoId), 4000);
@@ -42872,19 +42869,18 @@ async function perguntarIA(casoId, q){
   const k = D.casoPorId.get(casoId), s = _docsClaude;
   if(!q || !k || !s) return;
   document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
-  await claudeNoCrm(k, q.slice(0,120), pedidoClaudeDocs(k, s.chaves, q, "processo"), false);
+  await claudeNoCrm(k, q.slice(0,120), pedidoClaudeDocs(k, s.chaves, q, "processo"));
 }
 async function copiarClaude(id){
   const [m] = await api(`/rest/v1/caso_claude_msgs?select=texto&id=eq.${id}`);
   try{ await navigator.clipboard.writeText(m.texto); aviso("Copiado"); }catch(e){ aviso("Não foi possível copiar"); }
 }
-async function claudeNoCrm(k, titulo, pedido, fila){
+async function claudeNoCrm(k, titulo, pedido){
   let r;
-  try{ r = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, titulo, pedido, fila:!!fila})}); }
+  try{ r = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, titulo, pedido})}); }
   catch(e){ return aviso(e.message||"Falha ao falar com o Claude"); }
   if(r && r.erro) return aviso(r.erro);
   const t = document.getElementById("cl-livre"); if(t) t.value = "";
-  if(fila) aviso("Encomenda na fila do Colaborador Claude; a entrega aparece aqui no caso");
   pintarConversaClaude(k.id);
 }
 function pedidoClaudeDocs(k, chaves, instrucao, modo){
@@ -42902,15 +42898,15 @@ ${instrucao}
 
 ${CLAUDE_ESTILO}`;
 }
-async function abrirClaudeDocs(pedido, encomenda){
+async function abrirClaudeDocs(pedido){
   const s = _docsClaude; if(!s) return;
   const k = D.casoPorId.get(s.casoId); if(!k) return;
   const item = [...PEDIDOS_DOCS, ...PEDIDOS_PROCESSO, ...PEDIDOS_DOC1].find(x=>x[0]===pedido)||[];
   const instr = pedido==="livre" ? ((document.getElementById("cl-livre")||{}).value||"").trim() : item[2];
   if(!instr) return aviso("Escreva a pergunta");
   const onde = ler("crm_claude_onde") || "crm";
-  if(onde==="crm" || encomenda)
-    return claudeNoCrm(k, pedido==="livre" ? instr.slice(0,120) : item[1], pedidoClaudeDocs(k, s.chaves, instr, s.modo), encomenda || PEDIDOS_FILA.has(pedido));
+  if(onde==="crm")
+    return claudeNoCrm(k, pedido==="livre" ? instr.slice(0,120) : item[1], pedidoClaudeDocs(k, s.chaves, instr, s.modo));
   const url = (onde==="app" ? "claude://claude.ai/new?q=" : "https://claude.ai/new?q=") + encodeURIComponent(pedidoClaudeDocs(k, s.chaves, instr, s.modo));
   fecharCaixa();
   if(onde==="app") location.href = url; else window.open(url, "_blank", "noopener");
