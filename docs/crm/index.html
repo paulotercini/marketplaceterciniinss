@@ -7900,7 +7900,7 @@ html .tl-mais.mais-baixo.pedir-ia .tl-mais-menu{left:0;right:auto;white-space:no
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.37</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.38</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -42920,20 +42920,22 @@ async function pintarConversaClaude(casoId){
 let _iaConv = {casoId:null, itens:[]};   // itens: {q, texto, estado}
 // F1098 · a mesma barra nas outras abas da ficha (Paulo, 05.12); a conversa é uma só por cliente
 const IA_TEMA = {cadastro:"os dados cadastrais", pericias:"as perícias", honorarios:"os honorários", lembretes:"os lembretes"};
-function barraPergunteIA(k, tema=""){
-  const itens = _iaConv.casoId===k.id ? _iaConv.itens : [];
+// F1100 · cliente sem caso também tem a barra; a chave da conversa passa a ser "cli:<id>"
+function barraPergunteIA(k, tema="", cliId=""){
+  const chave = k ? k.id : "cli:" + cliId;
+  const itens = _iaConv.casoId===chave ? _iaConv.itens : [];
   const ph = `Pergunte à IA sobre ${IA_TEMA[tema] || "este caso"}`;
-  return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${k.id}',this.q.value,'${tema}')">
+  return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${chave}',this.q.value,'${tema}')">
     <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
     <input name="q" autocomplete="off" placeholder="${ph}" aria-label="${ph}">
     <button type="submit" class="tl-bt forte">Perguntar</button>
     <div class="ia-resp" aria-live="polite">${conversaIA(itens)}</div></form>`;
 }
-// nas abas do cliente a barra usa o caso aberto ou o primeiro; cliente sem caso fica sem a barra
+// nas abas do cliente a barra usa o caso aberto ou o primeiro ativo; sem caso, fala pelo cliente
 function barraCliIA(cliId, casoSel, tema){
   const ks = D.casosDoCliente.get(cliId) || [];
   const k = (casoSel && ks.find(x=>x.id===casoSel)) || ks.find(x=>x.fase!=="encerrado") || ks[0];
-  return k ? barraPergunteIA(k, tema) : "";
+  return barraPergunteIA(k, tema, cliId);
 }
 function conversaIA(itens){
   if(!itens.length) return "";
@@ -42944,8 +42946,9 @@ function conversaIA(itens){
 }
 async function perguntarIA(casoId, q, tema=""){
   q = String(q||"").trim();
-  if(!q) return menuClaudeDocs(casoId, [], "processo");
-  const k = D.casoPorId.get(casoId); if(!k) return;
+  const k = D.casoPorId.get(casoId), cliId = k ? k.cliente_id : String(casoId).replace(/^cli:/, "");
+  if(!q) return k ? menuClaudeDocs(casoId, [], "processo") : undefined;
+  if(!k && !tema) return;
   if(_iaConv.casoId!==casoId) _iaConv = {casoId, itens:[]};
   const conv = _iaConv;
   document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
@@ -42953,20 +42956,17 @@ async function perguntarIA(casoId, q, tema=""){
   const pinta = ()=>{ if(_iaConv===conv) document.querySelectorAll(".ia-resp").forEach(el=>{ el.innerHTML = conversaIA(conv.itens); }); };
   pinta();
   // shortcut: a ficha do caso vai na mensagem para dispensar a leitura pelo conector; até 6 mil caracteres
-  const ficha = JSON.stringify(k, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length) ? undefined : v).slice(0, 6000);
-  const cli = D.cliPorId.get(k.cliente_id);
-  const limpo = (o,n)=>JSON.stringify(o, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length)||/senha|token|segredo/i.test(c) ? undefined : v).slice(0, n);
-  const pedido = tema ? `Cliente ${k.cliente_id}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(k.cliente_id)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
+  const ficha = JSON.stringify(k||{}, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length) ? undefined : v).slice(0, 6000);
+  const cli = D.cliPorId.get(cliId);
+  const limpo = (o,n)=>(JSON.stringify(o, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length)||/senha|token|segredo/i.test(c) ? undefined : v)||"").slice(0, n);
+  const pedido = tema ? `Cliente ${cliId}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(cliId)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
     : `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
+  // F1100 · a resposta volta na própria chamada e nada fica gravado (Paulo, 05.12)
   let x;
-  try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, titulo:q.slice(0,120), pedido, rapido:true})}); }
+  try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({...(k ? {caso_id:k.id} : {cliente_id:cliId}), pedido, rapido:true})}); }
   catch(e){ x = {erro: e.message||"Falha ao falar com a IA"}; }
-  if(!x || x.erro){ r.estado = "erro"; r.texto = (x&&x.erro)||"sem resposta"; return pinta(); }
-  for(let i=0; i<150 && r.estado==="pendente"; i++){
-    await new Promise(ok=>setTimeout(ok, 1000));
-    try{ const [m] = await api(`/rest/v1/caso_claude_msgs?select=texto,estado&id=eq.${x.id}`); if(m && m.estado!=="pendente"){ r.estado = m.estado; r.texto = m.texto; } }catch(e){}
-  }
-  if(r.estado==="pendente"){ r.estado = "erro"; r.texto = "sem resposta; tente de novo"; }
+  if(!x || x.erro || !x.texto){ r.estado = "erro"; r.texto = (x&&x.erro)||"sem resposta; tente de novo"; }
+  else { r.estado = "pronto"; r.texto = x.texto; }
   pinta();
 }
 async function copiarClaude(id){
