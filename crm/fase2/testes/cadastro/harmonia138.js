@@ -112,7 +112,7 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
       semCpf: !/#\d{3}\.\d{3}/.test(document.getElementById("conteudo-meio").textContent) };
     abrirFicha(l.dataset.cli); await new Promise(r => setTimeout(r, 900));
     const ls = [...document.querySelectorAll("#conteudo-meio .md-lin")];
-    r.umaLinha = ls.length > 0 && ls.every(x => x.getBoundingClientRect().height <= 80);
+    r.umaLinha = ls.length > 0 && ls.every(x => x.getBoundingClientRect().height <= 96);   // título em até três linhas na coluna estreita
     fecharFicha(false); visao = "planejado"; render();
     return r;
   });
