@@ -251,6 +251,46 @@ def _rest(metodo, caminho, corpo=None, prefer=None):
     return migrar._rest(url, chave, metodo, caminho, corpo, prefer)
 
 
+ROTULOS = {   # os mesmos de TIPOS_AUDITORIA no CRM (00-inicio.js), em forma curta
+    "caso_ausente": "tarefa sem caso no CRM", "fase": "concluída num e aberta no outro", "lista": "lista diferente",
+    "retorno": "data diferente", "importante": "importância diferente", "anotacoes": "anotações diferentes",
+    "subtarefas": "subtarefas diferentes", "parcela_ausente": "parcela ausente no CRM",
+    "parcela_situacao": "parcela paga num e aberta no outro", "parcela_a_mais": "parcela a mais no CRM",
+    "lembrete_ausente": "Aposentadoria Futura sem lembrete", "lembrete_ativo": "lembrete ligado num e desligado no outro",
+    "lembrete_data": "data do lembrete diferente", "lembrete_anotacoes": "anotações do lembrete diferentes",
+    "particular_ausente": "tarefa particular ausente", "particular_concluida": "tarefa particular concluída num só",
+    "particular_data": "data da tarefa particular diferente", "so_no_crm": "caso aberto só no CRM",
+    "tarefa_sumiu": "tarefa que sumiu do To Do",
+}
+INFORMATIVOS = {"sem_caso_por_regra"}
+
+
+def historico(hist, dia, resumo, limite=30):
+    """F1071 · uma linha por dia (a última rodada do dia vence), no máximo 30 dias."""
+    hist = [h for h in (hist or []) if h.get("dia") != dia]
+    hist.append({"dia": dia, "total": resumo["total"], "tipos": dict(resumo["tipos"])})
+    return sorted(hist, key=lambda h: h["dia"])[-limite:]
+
+
+def relatorio(resumo, hist):
+    """F1071 · o texto da menção diária: total real, variação desde o dia anterior, tipos e listas que mais divergem."""
+    real = {t: n for t, n in resumo["tipos"].items() if t not in INFORMATIVOS}
+    total = sum(real.values())
+    ant = next((h for h in reversed(hist[:-1])), None)
+    var = ""
+    if ant:
+        d = total - sum(n for t, n in ant["tipos"].items() if t not in INFORMATIVOS)
+        var = f" ({'+' if d > 0 else ''}{d} desde {ant['dia'][8:10]}/{ant['dia'][5:7]})" if d else " (sem variação)"
+    if not total:
+        return f"Auditoria To Do × CRM: nenhuma diferença{var}."
+    tipos = "; ".join(f"{ROTULOS.get(t, t)}: {n}" for t, n in sorted(real.items(), key=lambda x: -x[1])[:5])
+    listas = sorted(((l, v["divergencias"]) for l, v in resumo["listas"].items() if v["divergencias"]),
+                    key=lambda x: -x[1])[:3]
+    return (f"Auditoria To Do × CRM: {total} diferença(s){var}. {tipos}."
+            + (f" Listas: {', '.join(f'{l} ({n})' for l, n in listas)}." if listas else "")
+            + " Detalhe no menu da conta, Auditoria To Do.")
+
+
 def main():
     if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_SERVICE_KEY"):
         sys.exit("Defina SUPABASE_URL e SUPABASE_SERVICE_KEY.")
@@ -271,6 +311,15 @@ def main():
     # só depois da nova gravada sai a anterior: o painel nunca fica vazio
     _rest("DELETE", f"/rest/v1/todo_auditoria?rodada=lt.{rodada.replace('+', '%2B')}", prefer="return=minimal")
     resumo["em"] = rodada
+    # F1071 · histórico de 30 dias e menção diária ao Paulo (só na primeira rodada do dia; nada se corrige aqui)
+    url, chave = os.environ["SUPABASE_URL"].strip(), os.environ["SUPABASE_SERVICE_KEY"].strip()
+    dia = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat()
+    hist_ant = migrar._cfg_ler(url, chave, "auditoria_hist") or []
+    primeira = not any(h.get("dia") == dia for h in hist_ant)
+    hist = historico(hist_ant, dia, resumo)
+    migrar._cfg_gravar(url, chave, "auditoria_hist", hist)
+    if primeira:
+        migrar._mencionar(url, chave, migrar._paulo_id(url, chave), relatorio(resumo, hist))
     _rest("POST", "/rest/v1/config_app",
           [{"chave": "auditoria_todo", "valor": json.dumps(resumo, ensure_ascii=False)}],
           prefer="resolution=merge-duplicates,return=minimal")
