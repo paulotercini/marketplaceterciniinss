@@ -540,22 +540,31 @@ async function pintarConversaClaude(casoId){
 // F1095 · a resposta aparece logo abaixo da barra (Paulo, 05.12); a conversa inteira segue no Claude do caso
 // F1097 · resposta de uma linha dentro do próprio quadro roxo, em forma de conversa (Paulo, 05.12)
 let _iaConv = {casoId:null, itens:[]};   // itens: {q, texto, estado}
-function barraPergunteIA(k){
+// F1098 · a mesma barra nas outras abas da ficha (Paulo, 05.12); a conversa é uma só por cliente
+const IA_TEMA = {cadastro:"os dados cadastrais", pericias:"as perícias", honorarios:"os honorários", lembretes:"os lembretes"};
+function barraPergunteIA(k, tema=""){
   const itens = _iaConv.casoId===k.id ? _iaConv.itens : [];
-  return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${k.id}',this.q.value)">
+  const ph = `Pergunte à IA sobre ${IA_TEMA[tema] || "este caso"}`;
+  return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${k.id}',this.q.value,'${tema}')">
     <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
-    <input name="q" autocomplete="off" placeholder="Pergunte à IA sobre este caso" aria-label="Pergunte à IA sobre este caso">
+    <input name="q" autocomplete="off" placeholder="${ph}" aria-label="${ph}">
     <button type="submit" class="tl-bt forte">Perguntar</button>
-    <div class="ia-resp" id="ia-resp" aria-live="polite">${conversaIA(itens)}</div></form>`;
+    <div class="ia-resp" aria-live="polite">${conversaIA(itens)}</div></form>`;
+}
+// nas abas do cliente a barra usa o caso aberto ou o primeiro; cliente sem caso fica sem a barra
+function barraCliIA(cliId, casoSel, tema){
+  const ks = D.casosDoCliente.get(cliId) || [];
+  const k = (casoSel && ks.find(x=>x.id===casoSel)) || ks.find(x=>x.fase!=="encerrado") || ks[0];
+  return k ? barraPergunteIA(k, tema) : "";
 }
 function conversaIA(itens){
   if(!itens.length) return "";
   return itens.slice(-3).map(r=>`<div class="ia-par"><span class="ia-q">${esc(r.q)}</span>
     <span class="ia-a">${r.estado==="pendente" ? `<span class="meio-sub">…</span>`
       : r.estado==="erro" ? `<span style="color:var(--prox)">Falhou: ${esc(r.texto)}</span>` : esc(r.texto)}</span></div>`).join("")
-    + `<button type="button" class="tl-bt ia-fechar" onclick="_iaConv.itens=[];document.getElementById('ia-resp').innerHTML=''" aria-label="limpar a conversa">✕</button>`;
+    + `<button type="button" class="tl-bt ia-fechar" onclick="_iaConv.itens=[];document.querySelectorAll('.ia-resp').forEach(e=>e.innerHTML='')" aria-label="limpar a conversa">✕</button>`;
 }
-async function perguntarIA(casoId, q){
+async function perguntarIA(casoId, q, tema=""){
   q = String(q||"").trim();
   if(!q) return menuClaudeDocs(casoId, [], "processo");
   const k = D.casoPorId.get(casoId); if(!k) return;
@@ -563,11 +572,14 @@ async function perguntarIA(casoId, q){
   const conv = _iaConv;
   document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
   const r = {q, texto:"", estado:"pendente"}; conv.itens.push(r);
-  const pinta = ()=>{ const el = document.getElementById("ia-resp"); if(el && _iaConv===conv) el.innerHTML = conversaIA(conv.itens); };
+  const pinta = ()=>{ if(_iaConv===conv) document.querySelectorAll(".ia-resp").forEach(el=>{ el.innerHTML = conversaIA(conv.itens); }); };
   pinta();
   // shortcut: a ficha do caso vai na mensagem para dispensar a leitura pelo conector; até 6 mil caracteres
   const ficha = JSON.stringify(k, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length) ? undefined : v).slice(0, 6000);
-  const pedido = `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
+  const cli = D.cliPorId.get(k.cliente_id);
+  const limpo = (o,n)=>JSON.stringify(o, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length)||/senha|token|segredo/i.test(c) ? undefined : v).slice(0, n);
+  const pedido = tema ? `Cliente ${k.cliente_id}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(k.cliente_id)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
+    : `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
   let x;
   try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, titulo:q.slice(0,120), pedido, rapido:true})}); }
   catch(e){ x = {erro: e.message||"Falha ao falar com a IA"}; }

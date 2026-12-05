@@ -223,12 +223,21 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
   conf("a conversa do caso aparece na caixa, com negrito", crm.aberta && /<b>Conclusão\.<\/b>/.test(crm.html));
   // F1092 · a barra Pergunte à IA fica no alto do caso e manda a pergunta direto
   DADOS.caso_claude_msgs = [{ id: "x", papel: "resposta", texto: "27/01/2027.", estado: "pronto", criado_em: hj + "T12:03:00Z" }];
-  const barra = await p.evaluate(async () => { const f = document.querySelector(".ia-barra"); if (!f) return { tem: false };
+  const barra = await p.evaluate(async () => { const f = document.querySelector('.painel[data-p="2"] .ia-barra'); if (!f) return { tem: false };
     f.q.value = "Qual o prazo do recurso?"; f.requestSubmit(); await new Promise(r => setTimeout(r, 2800));
-    const el = document.getElementById("ia-resp");
+    const el = f.querySelector(".ia-resp");
     return { tem: true, modal: !!document.getElementById("cl-conversa"), html: el ? el.innerHTML : "", dentro: !!(el && f.contains(el)) }; });
   conf("a barra Pergunte à IA pede resposta rápida e responde em uma linha dentro do quadro", barra.tem && !barra.modal && barra.dentro && chamadas.length === 4 && chamadas[3].titulo === "Qual o prazo do recurso?" && chamadas[3].rapido === true
     && /Pergunta: Qual o prazo do recurso\?/.test(chamadas[3].pedido) && /class="ia-q">Qual o prazo do recurso\?/.test(barra.html) && /class="ia-a">27\/01\/2027\./.test(barra.html));
+  // F1098 · a barra também nas abas do cliente; na Identificação, sobre os dados cadastrais, sem senha na mensagem
+  const cad = await p.evaluate(async () => { const f = document.querySelector('.painel[data-p="0"] .ia-barra');
+    const outras = ["3", "4"].map(n => !!document.querySelector(`.painel[data-p="${n}"] .ia-barra`));
+    if (!f) return { tem: false, outras };
+    const ph = f.q.placeholder; f.q.value = "Qual o CPF?"; f.requestSubmit(); await new Promise(r => setTimeout(r, 2800));
+    return { tem: true, ph, outras, html: f.querySelector(".ia-resp").innerHTML }; });
+  conf("Identificação, Perícias e Honorários têm a barra; a da Identificação pergunta sobre os dados cadastrais",
+    cad.tem && cad.outras.every(Boolean) && cad.ph === "Pergunte à IA sobre os dados cadastrais" && chamadas.length === 5
+    && /Tela aberta: os dados cadastrais/.test(chamadas[4].pedido) && !/senha/i.test(chamadas[4].pedido) && /Qual o CPF\?/.test(cad.html));
   delete DADOS.caso_claude_msgs;
   // trocar de cliente zera filtro e seleção
   conf("trocar de cliente zera o filtro e a seleção", await p.evaluate(async ([a1, b1]) => { filtroTudo = "docs"; docsSel.add("anexo:x"); await abrirFicha(b1); const ok1 = filtroTudo === "tudo" && docsSel.size === 0; await abrirFicha(a1); return ok1; }, [CLI_CHEIO, "c0000000-0000-0000-0000-000000000002"]));
