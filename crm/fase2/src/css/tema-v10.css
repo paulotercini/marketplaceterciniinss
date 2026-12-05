@@ -4736,19 +4736,26 @@ html[data-tema="v10"]:not([data-theme="dark"]){--fd-pontos:#D5DAE1;--fd-ficha:#F
   --fd-prazo:#FCEEED;--fd-prazo-tx:#8C1D18;--fd-prazo-linha:#B3261E;--fd-escrever:#EAF1FF;--fd-escrever-bd:#C9D9FB;--fd-grupo-tx:#1F5BD0}
 html[data-tema="v10"]:not([data-theme="dark"]) .sidebar{--lateral:var(--p-branco)}
 html[data-tema="v10"]:not([data-theme="dark"]) :is(body,.meio){background-color:var(--fundo);background-image:radial-gradient(var(--fd-pontos) 1px,transparent 1px);background-size:16px 16px}
+/* :is(*,:has(…)) só soma especificidade para vencer o branco de .det-rolagem:has(.painel[data-p="2"].ativo .caso-2col) */
 html[data-tema="v10"]:not([data-theme="dark"]) .det-rolagem:is(*,:has(.painel[data-p="2"].ativo .caso-2col)){background:var(--fd-ficha)}
 html[data-tema="v10"]:not([data-theme="dark"]) .det-topo{background:var(--p-branco)}
-html[data-tema="v10"]:not([data-theme="dark"]) :is(.tr-faixa,.incap,.linha-caso,.ma,.tq,.tl-card,.pl-grupo,.md-ontem,.nov){border-color:var(--borda);box-shadow:var(--fd-sombra)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.tr-faixa,.incap,.linha-caso,.ma,.tq,.pl-grupo,.md-ontem,.nov){border-color:var(--borda);box-shadow:var(--fd-sombra)}
 html[data-tema="v10"]:not([data-theme="dark"]) .cli-todos-l{background:var(--p-branco);border-radius:12px;box-shadow:0 0 0 1px var(--borda),var(--fd-sombra)}
 /* filete reto de 3px desenhado por ::after (a borda grossa afinava nas quinas arredondadas); cor de sentido nos grupos vencidos, de hoje e de menções */
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo{--fd-filete-cor:var(--fd-grupo-tx)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="venc"]{--fd-filete-cor:var(--venc-tinta)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="hoje"]{--fd-filete-cor:var(--hoje-tinta)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="menc"]{--fd-filete-cor:var(--p-laranja-42)}
+/* .lc5.lc5.lc5 iguala a regra base do cartão do caso (html[data-tema] .linha-caso.lc5.lc5.lc5) e vem depois */
 html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5.lc5){position:relative}
 html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5.lc5)::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--fd-filete-cor,var(--lc-cor));pointer-events:none}
 html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5::after{display:none}
-html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo:not([data-tom="venc"],[data-tom="hoje"],[data-tom="menc"]) h3.secao{background:var(--p-branco);color:var(--fd-filete-cor);border-bottom:1px solid var(--borda)}
+/* no celular o cartão encosta na borda e perde o filete: corpo branco para separá-lo da ficha tingida */
+html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5{background:var(--p-branco)}
+/* a linha do tempo do caso zera a sombra em .painel[data-p="2"] .timeline li.tl-card */
+html[data-tema="v10"]:not([data-theme="dark"]) .painel[data-p="2"] .timeline li.tl-card.tl-card{box-shadow:var(--fd-sombra)}
+/* cabeçalho branco em todos os grupos; o sentido (vencido, hoje, menções) fica no texto e no filete. :is(*,[data-tom]) vence tema-v10 .pl-grupo:is([data-tom=…]) h3.secao (cinza) e os tons das linhas 717, 728 e 989 */
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo:is(*,[data-tom]) h3.secao{background:var(--p-branco);color:var(--fd-filete-cor);border-bottom:1px solid var(--borda)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo h3.secao .pl-n{color:var(--cinza)}
 html[data-tema="v10"]:not([data-theme="dark"]) .md-ontem:not([open]) h3.secao{border-bottom-color:transparent}
 html[data-tema="v10"]:not([data-theme="dark"]) .tq{border-radius:12px}
