@@ -94,7 +94,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "02-acesa.png"), clip: { x: 0, y: 0, width: 1500, height: 160 } });
   await p.evaluate(() => { fecharFicha(); visao = "importante"; render(); });
   await p.waitForTimeout(400);
-  conf("o cliente entra na lista ⭐ Importante", !!(await p.$(`.ag-linha[data-cli="${cA.id}"]`)));
+  conf("o cliente entra na lista ⭐ Importante", !!(await p.$(`.md-lin[data-cli="${cA.id}"]`)));
 
   // 3 · com um caso só marcado, a ⭐ aparece acesa e o clique desmarca todos
   T.casos.find(x => x.id === kA1.id).importante = false;

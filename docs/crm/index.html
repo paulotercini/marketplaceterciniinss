@@ -7767,14 +7767,14 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
 .hon-vencidos .pzc-sub>*,.hon-abertos .pzc-sub>*{flex:none}
 .hon-vencidos .pzc-sub>.hon-nota{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @container (max-width:440px){
-  .app #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) auto}
-  #conteudo-meio .md-lin>:is(.pzc-nat,.pzc-quem,.md-mais){display:none}
-  .app.celular #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) 22px auto}
+  .app #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) auto auto}
+  #conteudo-meio .md-lin>:is(.pzc-nat,.pzc-quem,.md-mais,span:empty){display:none}
+  .app.celular #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) 22px auto auto}
   .app.celular #conteudo-meio .md-lin>.pzc-quem{display:inline-flex}
   #conteudo-meio .md-lin .pzc-t{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
 @container (max-width:300px){
-  .app #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr)}
+  .app #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) auto}
   #conteudo-meio .md-lin>.md-acao{grid-column:2;justify-self:start}
   #conteudo-meio .md-lin>.pzc-quem{display:none}
   #conteudo-meio .md-lin .pzc-t{-webkit-line-clamp:3}

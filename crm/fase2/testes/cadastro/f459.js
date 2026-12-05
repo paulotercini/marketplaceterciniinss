@@ -76,8 +76,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const vis = await linha.evaluate(el => [...el.children].filter(x => x.getBoundingClientRect().width && getComputedStyle(x).display !== "none")
     .map(x => ({ c: x.className.split(" ")[0], t: x.getBoundingClientRect().top, b: x.getBoundingClientRect().bottom, l: x.getBoundingClientRect().left })));
   const classes = vis.map(x => x.c);
-  conf("na linha ficam a data, o texto, a inicial do responsável (F462) e uma ação (E3.1f)", classes.join(",") === "pzc-dia,pzc-o,pzc-quem,btn-mini") || console.log(classes);
-  conf("a ⭐ e a inicial de quem age seguem na linha, para o menu e o computador", await linha.evaluate(el => !!el.querySelector(".md-sec [data-estrela]") && (el.querySelector(".pzc-quem .pz-av") || {}).textContent === "P"));
+  conf("na linha ficam a data, o texto, a inicial do responsável e a ⭐, sem Concluir nem ⋯ (F1088)", classes.join(",") === "pzc-dia,pzc-o,pzc-quem,md-est") || console.log(classes);
+  conf("a ⭐ e a inicial de quem age seguem na linha, para o menu e o computador", await linha.evaluate(el => !!el.querySelector(".md-est [data-estrela]") && (el.querySelector(".pzc-quem .pz-av") || {}).textContent === "P"));
   if(!conf("tudo na mesma altura, a data no canto esquerdo", vis.every(x => Math.abs((x.t + x.b) / 2 - (vis[0].t + vis[0].b) / 2) < 10) && vis[0].l < 30)) console.log(JSON.stringify(vis));
   const txt = await linha.locator(".pzc-t").innerText();
   // revisão E1.2 · no celular o título vai a até duas linhas, para o "o que é" não sumir atrás do nome
@@ -85,7 +85,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const l2 = p.locator(`.cartao.md-lin[data-casos="${k2.id}"]`).first();
   await p.waitForTimeout(800);
   const txt2 = await l2.innerText().catch(() => "");
-  conf("o retorno do To Do mostra o nome e a ação Concluir (E3.1f)", /Osvaldo/.test(txt2) && /Concluir/.test(txt2)) || console.log(txt2);
+  conf("o retorno do To Do mostra o nome, sem o botão Concluir (F1088)", /Osvaldo/.test(txt2) && !/Concluir/.test(txt2)) || console.log(txt2);
   const alt = await linha.evaluate(el => el.getBoundingClientRect().height);
   conf("a linha tem uma altura só (até 80 px, com o título em duas linhas)", alt <= 80) || console.log(alt);
   await p.screenshot({ path: OUT + "/linha.png" });
