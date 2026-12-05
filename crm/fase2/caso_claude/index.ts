@@ -28,9 +28,15 @@ Lê o processo pelo conector do CRM e responde ao colaborador que perguntou. Reg
 - Português formal do Brasil, conclusão primeiro, parágrafos curtos, sem travessão e sem emoji.
 - Você apenas lê. Não diga que gravou, anotou ou enviou algo.`;
 
+// F1097 · a barra Pergunte à IA: resposta de uma linha, para o colaborador ler com o cliente à frente (Paulo, 05.12)
+export const SISTEMA_RAPIDO = `Você responde, dentro do CRM de um escritório de advocacia previdenciária, à pergunta rápida de um colaborador sobre um caso.
+Responda em UMA linha, apenas o dado pedido, na forma da pergunta. Exemplo: "Quando solicitamos esse benefício?" → "25/04/2025."
+Procure primeiro nos dados do caso enviados na mensagem; consulte o conector do CRM só se o dado não estiver lá.
+Se não encontrar, responda exatamente "Não sei." Sem explicação, sem fonte, sem markdown, sem travessão.`;
+
 export function corpo(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido = false) {
   const msgs: { role: string; content: string }[] = [];
-  for (const h of historico) {
+  for (const h of rapido ? [] : historico) {
     const role = h.papel === "resposta" ? "assistant" : "user";
     if (!h.texto) continue;
     if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += "\n\n" + h.texto;
@@ -40,9 +46,9 @@ export function corpo(pedido: string, historico: { papel: string; texto: string 
   if (msgs.length && msgs[msgs.length - 1].role === "user") msgs.pop(); // pergunta sem resposta não volta
   msgs.push({ role: "user", content: pedido });
   return {
-    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 8000 : 16000, fallbacks: "default",
-    thinking: { type: "adaptive" }, output_config: { effort: rapido ? "low" : "medium" },
-    system: SISTEMA,
+    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 2000 : 16000, fallbacks: "default",
+    ...(rapido ? {} : { thinking: { type: "adaptive" } }), output_config: { effort: rapido ? "low" : "medium" },
+    system: rapido ? SISTEMA_RAPIDO : SISTEMA,
     mcp_servers: [{ type: "url", url: `${URL_SB}/functions/v1/mcp-crm`, name: "crm", authorization_token: token }],
     tools: [{ type: "mcp_toolset", mcp_server_name: "crm", default_config: { enabled: false },
       configs: Object.fromEntries(LEITURA.map((n) => [n, { enabled: true }])) }],
