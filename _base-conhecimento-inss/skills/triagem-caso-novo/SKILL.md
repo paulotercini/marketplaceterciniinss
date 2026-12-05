@@ -15,6 +15,8 @@ Quando a triagem envolver leitura de pasta de cliente no Drive ou houver mais de
 
 ## Protocolo de Coleta de Dados
 
+**Fase 0-CRM (Onda 189, 05.12.2026).** Antes de pedir qualquer anexo ao titular, ler o caso pelo conector "CRM Tercini (assistente)" na ordem fixada em `base-protocolo-operacional-escritorio`, seção 1, Fase 0-CRM (`buscar_clientes`, `ficha_cliente`, `tarefas_caso` e `anotacoes_caso`, `processo_inteiro`, `documentos_caso` e `ler_documento`). Ao titular pede-se apenas o documento que o conector não devolver, pelo nome. Sem o conector na sessão, dizê-lo em uma linha e então pedir o anexo. Na triagem de caso novo, conferir no CRM se o cliente já existe e se há pré-caso, antes de perguntar os dados mínimos abaixo. O dado que o CRM devolver não se pergunta de novo.
+
 ### Dados mínimos obrigatórios
 
 Antes de classificar o caso, coletar os seguintes dados. Se o usuário não fornecer algum, perguntar objetivamente. Não prosseguir com a classificação sem os itens marcados como críticos.

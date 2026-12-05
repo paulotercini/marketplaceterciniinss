@@ -17,6 +17,21 @@ Cada assunto tem um lugar único. Escrita, extensão, rigor, postura e gatilhos 
 
 **Leitura livre.** O CRM se lê sem pedido, pelo MCP `crm` (`buscar_clientes` e `ficha_cliente` para localizar, `analises_caso`, `anotacoes_caso`, `tarefas_caso`, `agenda`, `documentos_caso`, `ler_documento` e `processo_inteiro` para o caso). Antes de processar um cliente, ler todas as tarefas e anotações dele. Um cliente com vários pedidos simultâneos tem tarefas distintas, e isso é intencional.
 
+**Fase 0-CRM (Onda 189, 05.12.2026).** Antes de pedir qualquer anexo ao titular, leia o caso pelo conector "CRM Tercini (assistente)", nesta ordem:
+1. `buscar_clientes` pelo nome do Projeto, pelo nome ou pelo CPF.
+2. `ficha_cliente`.
+3. `tarefas_caso` e `anotacoes_caso`, para os prazos e o último despacho.
+4. `processo_inteiro`, para os autos judiciais.
+5. `documentos_caso` e `ler_documento`, para CNIS, PPP, laudo, carta de concessão e HISCRE.
+
+Peça ao titular apenas o que o conector não devolver, com o nome do documento que falta. Se o conector não estiver disponível na sessão, diga isso em uma linha e então peça o anexo. Este é o texto único da regra; `triagem`, `triagem-caso-novo`, `peticao-previdenciaria`, `inicial`, `inicial-inss`, `requerimento-administrativo-inss`, `ponte-orquestrador-previdenciario` e `auditoria-ppp` apenas remetem a ele.
+
+**Data e prazo só com fonte (Onda 189, 05.12.2026).** Toda data citada em peça, e-mail, mensagem ou parecer tem uma de duas origens:
+- o prazo registrado no CRM (`tarefas_caso`, campo de exigência ou prazo fatal anotado), citado como tal;
+- a contagem mostrada passo a passo, com o termo inicial, a regra (dias úteis ou corridos, art. 219 do CPC, art. 224 do CPC, calendário do escritório) e o termo final.
+
+Quando a data contada divergir da registrada no CRM, o texto não segue: aponte as duas e peça a conferência. Nunca afirme cópia, anexo, destinatário ou protocolo sem ter visto o documento original. Sem o original, escreva "Não localizado". A `base-revisao-peticao-aprofundada` aplica esta regra na Regra Zero e na Camada 3.
+
 **Análise jurídica.** A análise jurídica de cliente identificado se grava no CRM por `registrar_analise` ao final, sem pedido, na forma das preferências do titular (cliente localizado por `buscar_clientes` pelo nome do Projeto, pelo nome ou pelo CPF, caso se houver, título curto e texto completo, `feita_em` para análise antiga). Antes de gravar, ler `analises_caso` para complementar e não duplicar. Conversa sem cliente identificado não se grava. Gravou, conferir que gravou.
 
 **Fechamento de peça no CRM (29/11/2026).** Concluída a peça, registrar no caso, pelo MCP do CRM (`registrar_anotacao` e `atualizar_caso`), a anotação da providência e o prazo calculado como Prazo da IA, nunca fatal. Antes de gravar, ler o prazo existente do caso. Havendo divergência de data, informar as duas datas ao Paulo na resposta e não sobrescrever o prazo fatal. A anotação feita no CRM e a nova data seguem ao Microsoft To Do pela sincronização, de modo que não se digita a mesma data duas vezes.

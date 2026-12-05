@@ -11,6 +11,8 @@ Acionar SEMPRE que o usuário pedir o roteiro de execução, o passo a passo do 
 
 ## 2. Lógica de orquestração
 
+**Fase 0-CRM (Onda 189, 05.12.2026).** Antes de pedir qualquer anexo ao titular, ler o caso pelo conector "CRM Tercini (assistente)" na ordem fixada em `base-protocolo-operacional-escritorio`, seção 1, Fase 0-CRM (`buscar_clientes`, `ficha_cliente`, `tarefas_caso` e `anotacoes_caso`, `processo_inteiro`, `documentos_caso` e `ler_documento`). Ao titular pede-se apenas o documento que o conector não devolver, pelo nome. Sem o conector na sessão, dizê-lo em uma linha e então pedir o anexo. Todo pipeline abaixo começa por ela, antes da Fase 1.
+
 A skill `triagem-caso-novo` decide qual benefício e qual estratégia processual. Esta skill assume que a triagem já foi feita ou faz triagem mínima e devolve a sequência exata de skills a acionar, em ordem cronológica de execução.
 
 Cada pipeline cobre cinco fases. Fase 1, ingestão e auditoria documental. Fase 2, fundamentação normativa via skills base-*. Fase 3, definição de rito e competência. Fase 4, redação da peça. Fase 5, revisão automática.
