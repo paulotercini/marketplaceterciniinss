@@ -4767,5 +4767,12 @@ html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5
 html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5::after{display:none}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5{background:color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco))}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{background:color-mix(in srgb,var(--lc-cor) 16%,var(--p-branco));color:color-mix(in srgb,var(--lc-cor) 70%,var(--p-cinza-44))}
+/* F1092 · Pergunte à IA: a barra acima das etapas do caso, com o violeta da IA para se distinguir do resto da ficha */
+.ia-barra{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 14px;border:1px solid color-mix(in srgb,var(--p-azul-20) 45%,var(--p-branco));border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--p-azul-20) 10%,var(--p-branco)),var(--p-azul-1))}
+.ia-barra:focus-within{border-color:var(--p-azul-20);box-shadow:0 0 0 2px color-mix(in srgb,var(--p-azul-20) 20%,transparent)}
+.ia-barra .ia-ic{color:var(--p-azul-20);display:flex}
+.ia-barra input{flex:1;min-width:0;font:inherit;font-size:14px;border:0;background:transparent;padding:8px 0;outline:none}
+.app.celular .ia-barra{margin:0 0 8px;padding-left:10px}
+.app.celular .ia-barra .tl-bt{min-height:44px}
 </style>
 </head>

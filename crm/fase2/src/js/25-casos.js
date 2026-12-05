@@ -538,6 +538,22 @@ async function pintarConversaClaude(casoId){
   const box = el.querySelector(".cl-conversa"); if(box) box.scrollTop = box.scrollHeight;
   if(pend) setTimeout(()=>pintarConversaClaude(casoId), 4000);
 }
+// F1092 · PERGUNTE À IA. A barra acima das etapas do caso (pedido do Paulo, 05.12): a pergunta vai
+// direto à função caso_claude, sobre o processo inteiro, e a conversa abre na caixa do Claude.
+function barraPergunteIA(k){
+  return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${k.id}',this.q.value)">
+    <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
+    <input name="q" autocomplete="off" placeholder="Pergunte à IA sobre este caso" aria-label="Pergunte à IA sobre este caso">
+    <button type="submit" class="tl-bt forte">Perguntar</button></form>`;
+}
+async function perguntarIA(casoId, q){
+  q = String(q||"").trim();
+  menuClaudeDocs(casoId, [], "processo");
+  const k = D.casoPorId.get(casoId), s = _docsClaude;
+  if(!q || !k || !s) return;
+  document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
+  await claudeNoCrm(k, q.slice(0,120), pedidoClaudeDocs(k, s.chaves, q, "processo"), false);
+}
 async function copiarClaude(id){
   const [m] = await api(`/rest/v1/caso_claude_msgs?select=texto&id=eq.${id}`);
   try{ await navigator.clipboard.writeText(m.texto); aviso("Copiado"); }catch(e){ aviso("Não foi possível copiar"); }

@@ -221,6 +221,11 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
   conf("aqui no CRM é o padrão e a pergunta vai à função com o caso", crm.radio && chamadas.length === 3 && chamadas[0].caso_id === CASO1 && chamadas[0].fila === false && new RegExp(CASO1).test(chamadas[0].pedido));
   conf("Minuta e Encomendar vão à fila do Colaborador Claude", chamadas[1].fila === true && chamadas[2].fila === true && chamadas[2].titulo === "Qual a DER?");
   conf("a conversa do caso aparece na caixa, com negrito e a encomenda na fila", crm.aberta && /<b>Conclusão\.<\/b>/.test(crm.html) && /na fila do Colaborador Claude/.test(crm.html));
+  // F1092 · a barra Pergunte à IA fica no alto do caso e manda a pergunta direto
+  const barra = await p.evaluate(async () => { const f = document.querySelector(".ia-barra"); if (!f) return { tem: false };
+    f.q.value = "Qual o prazo do recurso?"; f.requestSubmit(); await new Promise(r => setTimeout(r, 400));
+    const aberta = !!document.getElementById("cl-conversa"); fecharCaixa(); return { tem: true, aberta }; });
+  conf("a barra Pergunte à IA existe no caso e manda a pergunta à função", barra.tem && barra.aberta && chamadas.length === 4 && chamadas[3].titulo === "Qual o prazo do recurso?" && chamadas[3].fila === false);
   delete DADOS.caso_claude_msgs;
   // trocar de cliente zera filtro e seleção
   conf("trocar de cliente zera o filtro e a seleção", await p.evaluate(async ([a1, b1]) => { filtroTudo = "docs"; docsSel.add("anexo:x"); await abrirFicha(b1); const ok1 = filtroTudo === "tudo" && docsSel.size === 0; await abrirFicha(a1); return ok1; }, [CLI_CHEIO, "c0000000-0000-0000-0000-000000000002"]));
