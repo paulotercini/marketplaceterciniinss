@@ -222,7 +222,7 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
   conf("a Minuta e a pergunta livre respondem na hora, sem Encomendar", chamadas.every(c => !("fila" in c)) && chamadas[1].titulo === "Minuta da próxima peça" && chamadas[2].titulo === "Qual a DER?" && crm.semBotao);
   conf("a conversa do caso aparece na caixa, com negrito", crm.aberta && /<b>Conclusão\.<\/b>/.test(crm.html));
   // F1092 · a barra Pergunte à IA fica no alto do caso e manda a pergunta direto
-  delete DADOS.caso_claude_msgs;   // F1099 · a barra não grava nem lê o banco
+  delete DADOS.caso_claude_msgs;   // F1100 · a barra não grava nem lê o banco
   const barra = await p.evaluate(async () => { const f = document.querySelector('.painel[data-p="2"] .ia-barra'); if (!f) return { tem: false };
     f.q.value = "Qual o prazo do recurso?"; f.requestSubmit(); await new Promise(r => setTimeout(r, 2800));
     const el = f.querySelector(".ia-resp");
@@ -238,7 +238,7 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
   conf("Identificação, Perícias e Honorários têm a barra; a da Identificação pergunta sobre os dados cadastrais",
     cad.tem && cad.outras.every(Boolean) && cad.ph === "Pergunte à IA sobre os dados cadastrais" && chamadas.length === 5
     && /Tela aberta: os dados cadastrais/.test(chamadas[4].pedido) && !/senha/i.test(chamadas[4].pedido) && /Qual o CPF\?/.test(cad.html) && /27\/01\/2027/.test(cad.html));
-  // F1099 · cliente sem caso também pergunta; a conversa vai pelo cliente e nada é gravado
+  // F1100 · cliente sem caso também pergunta; a conversa vai pelo cliente e nada é gravado
   const semCaso = await p.evaluate(async () => { const id = "00000000-0000-0000-0000-0000000000c9";
     const d = document.createElement("div"); d.innerHTML = barraCliIA(id, null, "cadastro"); document.body.appendChild(d);
     const f = d.querySelector(".ia-barra"); if (!f) return { tem: false };

@@ -96,14 +96,14 @@ if (typeof Deno !== "undefined") {
     if (!eu[0] || eu[0].ativo === false) return json({ erro: "só colaborador ativo do escritório" }, 403);
     const m = await req.json().catch(() => ({}));
     const caso = String(m.caso_id || "");
-    const cli = String(m.cliente_id || "");   // F1099 · a barra rápida aceita cliente sem caso
+    const cli = String(m.cliente_id || "");   // F1100 · a barra rápida aceita cliente sem caso
     const pedido = String(m.pedido || "").trim().slice(0, 20000);
     const titulo = String(m.titulo || "").trim().slice(0, 200) || pedido.slice(0, 120);
     const uuid = /^[0-9a-f-]{36}$/i;
     if (!uuid.test(caso) && !(m.rapido && uuid.test(cli))) return json({ erro: "caso inválido" }, 400);
     if (pedido.length < 3) return json({ erro: "escreva o pedido" }, 400);
     if (!CHAVE_IA) return json({ erro: "falta o segredo ANTHROPIC_API_KEY na função" }, 500);
-    // F1099 · a barra Pergunte à IA responde na hora e nada fica gravado (Paulo, 05.12)
+    // F1100 · a barra Pergunte à IA responde na hora e nada fica gravado (Paulo, 05.12)
     if (m.rapido) {
       try { return json({ texto: await perguntar(pedido, [], token, true) }); }
       catch (e) { return json({ erro: String(e).slice(0, 300) }, 502); }

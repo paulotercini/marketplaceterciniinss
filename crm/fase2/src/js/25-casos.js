@@ -542,7 +542,7 @@ async function pintarConversaClaude(casoId){
 let _iaConv = {casoId:null, itens:[]};   // itens: {q, texto, estado}
 // F1098 · a mesma barra nas outras abas da ficha (Paulo, 05.12); a conversa é uma só por cliente
 const IA_TEMA = {cadastro:"os dados cadastrais", pericias:"as perícias", honorarios:"os honorários", lembretes:"os lembretes"};
-// F1099 · cliente sem caso também tem a barra; a chave da conversa passa a ser "cli:<id>"
+// F1100 · cliente sem caso também tem a barra; a chave da conversa passa a ser "cli:<id>"
 function barraPergunteIA(k, tema="", cliId=""){
   const chave = k ? k.id : "cli:" + cliId;
   const itens = _iaConv.casoId===chave ? _iaConv.itens : [];
@@ -583,7 +583,7 @@ async function perguntarIA(casoId, q, tema=""){
   const limpo = (o,n)=>(JSON.stringify(o, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length)||/senha|token|segredo/i.test(c) ? undefined : v)||"").slice(0, n);
   const pedido = tema ? `Cliente ${cliId}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(cliId)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
     : `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
-  // F1099 · a resposta volta na própria chamada e nada fica gravado (Paulo, 05.12)
+  // F1100 · a resposta volta na própria chamada e nada fica gravado (Paulo, 05.12)
   let x;
   try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({...(k ? {caso_id:k.id} : {cliente_id:cliId}), pedido, rapido:true})}); }
   catch(e){ x = {erro: e.message||"Falha ao falar com a IA"}; }
