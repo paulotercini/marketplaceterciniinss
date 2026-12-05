@@ -4725,9 +4725,9 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
   #conteudo-meio .md-lin .pzc-t{-webkit-line-clamp:3}
 }
 .app.celular .per-lin :is(.pzc-t,.pzc-sub){display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-</style>
-</head>
 /* F1088 · linha única: a ⭐ no lugar do ⋯; a linha sem data guarda o espaço do dia */
 .md-est{display:flex;justify-content:center}
 .pzc-dia.pzc-sem{background:transparent;border-left-color:transparent}
 html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margin:6px 0;border:1px solid var(--borda);border-radius:10px}
+</style>
+</head>
