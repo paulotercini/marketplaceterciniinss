@@ -65,6 +65,21 @@ Instrumentos FIQR, FSQ e CSI transcritos por domínio, com data, e aplicações 
 
 Precedente vinculante sobre o art. 1º-C da Lei 14.705/2023: Não localizado. A TNU, no MS 5000247-39.2026.4.90.0000 (j. 27/10/2026), denegou a segurança contra decisão da Presidência que não admitiu o incidente em caso de fibromialgia sem impedimento apurado em perícia, após a Lei 15.176/2025 (reexame de prova, Súmula 42 TNU). O julgado indica que o diagnóstico sozinho não basta, sem firmar tese de mérito; por isso a prova deve demonstrar as limitações e as barreiras. A corrente das Turmas Recursais de SP após a Lei 15.176/2025 segue a mesma linha e nega o benefício quando a perícia não apura impedimento de longo prazo (15ª TR, RecInoCiv 5008657-53.2025.4.03.6302, BPC, j. 25/09/2026) ou incapacidade (15ª TR, RecInoCiv 5004233-24.2024.4.03.6327, j. 22/05/2026).
 
+## Literatura médica com DOI conferido
+
+Referências para parecer, quesito e peça. Os DOIs de Palstam, Amris e Kivimäki foram conferidos no PubMed em 05/12/2026; os demais constam como conferidos pelo titular na revisão de 05/12/2026, sem retratação. A pesquisa usou apenas o PubMed; acrescentar a SciELO para a literatura brasileira.
+
+| Referência | O que sustenta | Leitura |
+|---|---|---|
+| [Palstam 2017](https://doi.org/10.2174/1573397113666170502152955) | Revisão de 34 estudos: trabalho braçal pesado prediz incapacidade laboral | integral |
+| [Amris 2024](https://doi.org/10.1136/rmdopen-2023-003904) | Coorte dinamarquesa de 9.712 casos: 50% em aposentadoria por incapacidade após 10 anos, contra 11% dos controles | integral |
+| [Kivimäki 2007](https://doi.org/10.1136/ard.2006.053819) | Risco de afastamento 1,85 vez maior, independente de comorbidades | resumo |
+| [Munguía-Izquierdo 2012](https://doi.org/10.1016/j.apmr.2012.02.007) | Resistência muscular a cargas leves quatro vezes menor que a de controles | resumo |
+| [Wolfe 2016](https://doi.org/10.1016/j.semarthrit.2016.08.012) | Critérios ACR revisados, sem contagem de pontos dolorosos | resumo |
+| [Helfenstein 2012](https://doi.org/10.1016/S0104-4230%2812%2970208-7) | Posição contrária: incapacidade rara; refutar em parágrafo próprio | resumo |
+
+**Regra de uso.** Toda referência médica citada em parecer, laudo pericial ou peça passa pela `claude-science:citation-check` (DOI, autor, ano e ausência de retratação), na forma de `auditoria-citacoes`. Referência lida apenas pelo resumo não sustenta número no corpo da peça. A posição contrária entra apenas para ser refutada. Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## Integração
 
 Aposentadoria PCD em `aposentadoria-deficiencia`; IF-BrA em `base-pcd-if-bra-metodologia`; BPC em `analise-bpc-loas`; DID em `base-pcd-did-retroativa` e `formacao-documentacao-did-pcd`; perspectiva de gênero em `perspectiva-genero-previdenciario`; auditoria do laudo em `auditoria-laudo-pericial`; portarias em `base-portarias-dpmf-inss-hub`; peça em `peticao-previdenciaria`.

@@ -59,6 +59,10 @@ Fontes de dados paralelas ao CNIS. GFIP, eSocial com os eventos de vínculo, rem
 
 **Etapa 8, alertas obrigatórios.** Decadência quando houver benefício concedido. Prescrição das parcelas. Trava do reingresso na carência. E, quando houver documento decisivo ainda não apresentado ao INSS, o alerta do Tema 1124 do STJ sobre efeitos financeiros.
 
+## Conferência da memória de cálculo (Claude Science)
+
+Havendo carta de concessão, a conferência da memória de cálculo é etapa obrigatória e segue o roteiro de sete passos e a tabela de cenários de `base-calculo-rmi-ec103`, seção "Conferência da memória de cálculo da carta de concessão". A parte própria do CNIS é o passo 4: cada competência da memória confrontada com o extrato, com atenção ao benefício por incapacidade intercalado sem salário de contribuição e às competências abaixo do mínimo. Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## Fontes internas
 
 Sua fonte primária é `base-cnis-acerto-indicadores`, que traz o catálogo de indicadores, os formulários de RAC e o cruzamento com RAIS e eSocial. Leia também `base-salario-contribuicao-limites`, `contribuinte-individual-in128`, `base-facultativo-baixa-renda`, `contribuicoes-complementacao-ec103`, `indenizacao-contribuicoes-atraso`, `base-carencia-por-especie-art27a`, `periodo-graca-qualidade-segurado`, `base-contagem-reciproca-rgps-rpps`, `base-reclamatoria-trabalhista-prova-previdenciaria`, `base-portarias-dpmf-inss-hub`, `base-documentos-comprobatorios-in128` e `base-siglas-inss`. Precedente citado se confere contra `base-precedentes-catalogo-vinculantes`, e o que ficar suspeito se despacha ao `verificador-precedentes`.

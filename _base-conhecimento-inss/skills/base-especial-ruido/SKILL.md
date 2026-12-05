@@ -19,6 +19,15 @@ Referência para sustentar a tese do segurado exposto a ruído. A auditoria do P
 
 O Decreto 83.080/79 previa 90 dB, mas os dois decretos coexistiram até 05/03/1997 e prevalece o limite de 80 dB, como a própria IN 128/2022 admite. O limite de 85 dB não retroage a 1997 (Tema 694 do STJ). O Enunciado 13 do CRPS adota os mesmos três limites.
 
+## Recorte por faixa de limite (Claude Science)
+
+Antes de enquadrar, cada período se recorta pelas três faixas da tabela acima. O enquadramento por período inteiro esconde o trecho que fica abaixo do limite, como o vínculo medido em 86 dB que atravessa 06/03/1997 e perde o trecho até 18/11/2003. O cálculo roda no Claude Science (Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.). `auditoria-ppp` e o agente `jurista-tempo-especial` aplicam este recorte e remetem a esta seção.
+
+- Gerar tabela com empresa, subperíodo, nível medido, limite, enquadramento e dias, e somar o acréscimo da conversão (1,4 homem, 1,2 mulher) apenas sobre o período até 13/11/2019 (EC 103/2019, art. 25, § 2º).
+- Marcar a origem de cada medição: medida pelo perito no local, medição extemporânea (feita anos depois do período) ou prova emprestada de outro processo.
+- Verificar se o laudo técnico informa a metodologia (NHO-01 ou NR-15) e o NEN para o período posterior a 18/11/2003. Na ausência do NEN, o Tema 1083 do STJ admite o nível máximo (pico de ruído), desde que a perícia técnica judicial comprove a habitualidade e a permanência da exposição [CONFERIDO no MCP `superiores` e em `base-precedentes-catalogo-vinculantes`, em 05/12/2026]. A omissão da metodologia é o ataque previsível do INSS e se enfrenta pelas Teses 1 a 3.
+- Vulcanização: o enquadramento pelo chumbo exige litargírio ou outro composto de chumbo identificado no laudo técnico (Decreto 83.080/79, Anexo I, código 1.2.4; Decreto 2.172/97 e Decreto 3.048/99, Anexo IV, código 1.0.8, alínea h). A partir de 06/03/1997 a fabricação e a vulcanização de artefatos de borracha se enquadram também pelo benzeno (código 1.0.3, alínea f) e pelo Grupo I do código 1.0.19, sem exigência de chumbo. Conferir qual agente o laudo técnico identifica.
+
 ## Teses estruturais
 
 ### Tese 1. Metodologia após 19/11/2003 (Tema 174 da TNU)

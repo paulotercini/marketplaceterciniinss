@@ -74,6 +74,10 @@ ESTUDO PRÉ-PERÍCIA. [NOME DO CLIENTE]
 - [alertas do caso, fragilidade a monitorar, o que observar no laudo depois]
 ```
 
+## Tabela de quesitos
+
+O estudo traz a tabela de quesitos (quesito, resposta, status: respondido, indeferido ou em branco), no formato da varredura estruturada de `auditoria-laudo-pericial`. Depois da perícia, a mesma tabela recebe as respostas do perito, e a manifestação sobre o laudo pericial parte dela. Quesito do escritório indeferido pelo juízo se registra com a folha. Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## Mapa do ponto decisivo por benefício
 
 ### Incapacidade (B31, B32, B91, B92)
