@@ -7615,7 +7615,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.12</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.13</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -25282,7 +25282,7 @@ function pintarFicha(){
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
           (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
-      ${(z=>(z.total||abaAtiva===5) ? `<button class="mt ${abaAtiva===5?"on":""}" data-vv="5">Prazos${z.total?` <span class="mt-pzn">${z.total}</span>`:""}${z.venc?` <span class="mt-pzv">${z.venc} vencido${z.venc>1?"s":""}</span>`:""}</button>` : "")((()=>{ try{ return prazosDoCliente(cliId); }catch(e){ return {total:0, venc:0}; } })())}
+      ${(z=>`<button class="mt ${abaAtiva===5?"on":""}" data-vv="5">Lembretes${z.total?` <span class="mt-pzn">${z.total}</span>`:""}${z.venc?` <span class="mt-pzv">${z.venc} vencido${z.venc>1?"s":""}</span>`:""}</button>`)((()=>{ try{ return prazosDoCliente(cliId); }catch(e){ return {total:0, venc:0}; } })())}
       ${/* F170 · Perícias só com perícia AGENDADA (de hoje em diante, não
            cancelada). A anotação do caso "perícia agendada para 05/10 às
            9h40" já cria o agendamento (extrairEvento), e a aba aparece */""}
@@ -25377,7 +25377,7 @@ function pintarFicha(){
   </div>
 
   <div class="painel ${abaAtiva===5?"ativo":""}" data-p="5">
-    ${abaAtiva===5 ? painelPrazosCliente(cliId) : ""}
+    ${abaAtiva===5 ? painelPrazosCliente(cliId) + formNovoLembrete(c) : ""}
   </div>
 
   <div class="painel ${abaAtiva===3?"ativo":""}" data-p="3">
@@ -31165,7 +31165,11 @@ function painelLembretes(c, naJanela){
       "avisar de tempos em tempos": contribuição do INSS, cadastro para renovar, retomar contato.</p>`}
     ${/* o formulário era uma parede de seis campos, sempre aberta, entre os
          lembretes e o resto. Agora é um botão; as opções são as mesmas. */""}
-    <details class="lb-novo">
+    ${formNovoLembrete(c)}
+    ${blocoContas(c)}`;
+}
+// F1072 · o formulário do lembrete também abre na aba Lembretes da ficha
+function formNovoLembrete(c){ return `<details class="lb-novo">
       <summary>＋ novo lembrete</summary>
       <div class="form-linha" style="margin-top:6px">
         <select id="lb-tipo" onchange="document.getElementById('lb-gps').style.display=this.value==='contribuicao'?'flex':'none';
@@ -31191,9 +31195,7 @@ function painelLembretes(c, naJanela){
         <span class="meio-sub">entram na mensagem pronta de WhatsApp</span>
       </div>
       <div class="form-linha"><button onclick="criarLembrete('${c.id}')" title="🔔 Criar lembrete"><span aria-hidden="true">🔔 Lembrete</span><span class="sr-only">🔔 Criar lembrete</span></button></div>
-    </details>
-    ${blocoContas(c)}`;
-}
+    </details>`; }
 async function criarLembrete(cliId){
   const v=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};
   const tipo=v("lb-tipo")||"geral", titulo=v("lb-titulo");
@@ -44821,7 +44823,7 @@ function quadroDatas(k){
 function prazosDoCliente(cliId){
   const {soltas} = linhasDeDatas(cliId), grupos = new Map();
   for(const x of soltas){ const g = x.casoId || ""; if(!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(x); }
-  const vis = PZ_SO_TODO ? soltas.filter(doTodoPz) : soltas;   // F849 · o contador da aba conta só o que a aba mostra
+  const vis = soltas;   // F1072 · a aba Lembretes mostra todas as naturezas (plano de 05.12.2026); F849 · o contador da aba conta só o que a aba mostra
   const hj = hoje(), venc = vis.filter(x=>x.data<hj && !x.aConfirmar).length;
   const lista = soltas.slice().sort((a, b)=>a.data<b.data?-1:a.data>b.data?1:(natDaLinha(a)==="fatal"?-1:0)-(natDaLinha(b)==="fatal"?-1:0));
   return {grupos, total: vis.length, venc, lista};
@@ -44898,18 +44900,18 @@ function calendarioPz(){
 function pzConteudo(cliId){
   const hj = hoje(), em = n => somaDias(hj, n);
   _pzCliId = cliId;
-  _pzCli = prazosDoCliente(cliId).lista.filter(x=>!PZ_SO_TODO || doTodoPz(x));
+  _pzCli = prazosDoCliente(cliId).lista;   // F1072 · todas as naturezas na aba Lembretes
   _pzCli.forEach((x, i)=>prepPz(x, i, "cli"));
   if(painelPz && painelPz.fonte==="cli"){ const j = _pzCli.findIndex(x=>x.data===painelPz.data && (x.andId||"")===painelPz.andId && (x.rotulo||"")===painelPz.rotulo);
     if(j>=0) setTimeout(()=>abrirPainelPrazo(j, "cli")); }
-  if(!_pzCli.length) return `<div class="pzc-vazio"><b>Sem prazos em aberto</b><span>O prazo fatal nasce da anotação com a chave Prazo fatal; o lembrete, da anotação com data.</span></div>`;
+  if(!_pzCli.length) return `<div class="pzc-vazio"><b>Sem lembretes em aberto</b><span>Crie abaixo, ou anote no caso com data. O prazo fatal nasce da anotação com a chave Prazo fatal.</span></div>`;
   const pend = x => x.data<hj && !x.aConfirmar;
   const nNat = v => _pzCli.filter(x=>v==="todos" || natFiltroPz(x)===v).length;
   if(!nNat(_pzNat)) _pzNat = "todos";
   const fatais = _pzCli.filter(x=>x._nat==="fatal" && !x.aConfirmar);
   const heroX = fatais.find(x=>x.data>=hj) || fatais.find(pend) || null;
   const ferr = `<div class="pzc-ferr">
-    <div class="pzc-chips" role="group" aria-label="Filtrar pela natureza">${(PZ_SO_TODO ? [["todos","Microsoft To Do"]] : [["todos","Todos"],["fatal","Prazo fatal"],["compromisso","Compromisso"],["lembrete","Lembrete"],["retorno","Prazo do Microsoft To Do"]]).map(([v, r])=>
+    <div class="pzc-chips" role="group" aria-label="Filtrar pela natureza">${([["todos","Todos"],["fatal","Prazo fatal"],["compromisso","Compromisso"],["lembrete","Lembrete"],["retorno","Prazo do Microsoft To Do"]]).map(([v, r])=>
       `<button type="button" aria-pressed="${_pzNat===v}" class="pzc-chip${_pzNat===v?" on":""}" onclick="pzNat('${v}')"${!nNat(v) && v!=="todos" ? " disabled" : ""}>${r} <span>${nNat(v)}</span></button>`).join("")}</div>
     <div class="pzc-seg" role="group" aria-label="Agrupar os prazos">${[["data","Por data"],["caso","Por caso"]].map(([v, r])=>
       `<button type="button" aria-pressed="${_pzVer===v}" class="${_pzVer===v?"on":""}" onclick="pzVer('${v}')">${r}</button>`).join("")}</div>
