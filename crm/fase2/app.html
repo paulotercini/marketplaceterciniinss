@@ -7788,24 +7788,26 @@ html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margi
    tingida, cartões brancos com sombra curta, filete da cor da fase no cartão do caso e cobalto nos grupos das listas,
    espécie tingida pela fase, Prazos e tarefas em rosa com linha vermelha, Escrever em azul claro, menu branco */
 html[data-tema="v10"]:not([data-theme="dark"]){--fd-pontos:#D5DAE1;--fd-ficha:#F6F8FB;--fd-sombra:0 1px 3px rgba(16,24,40,.08);
-  --fd-prazo:#FCEEED;--fd-prazo-tx:#8C1D18;--fd-prazo-linha:#B3261E;--fd-escrever:#F2F6FF;--fd-escrever-bd:#D6E2FB;--fd-grupo-tx:#1F5BD0}
+  --fd-prazo:#FCEEED;--fd-prazo-tx:#8C1D18;--fd-prazo-linha:#B3261E;--fd-escrever:#F2F6FF;--fd-escrever-bd:#D6E2FB;--fd-grupo-tx:#1F5BD0;--fd-menc:#B54708}
 html[data-tema="v10"]:not([data-theme="dark"]) .sidebar{--lateral:var(--p-branco)}
 html[data-tema="v10"]:not([data-theme="dark"]) :is(body,.meio){background-color:var(--fundo);background-image:radial-gradient(var(--fd-pontos) 1px,transparent 1px);background-size:16px 16px}
 /* :is(*,:has(…)) só soma especificidade para vencer o branco de .det-rolagem:has(.painel[data-p="2"].ativo .caso-2col) */
 html[data-tema="v10"]:not([data-theme="dark"]) .det-rolagem:is(*,:has(.painel[data-p="2"].ativo .caso-2col)){background:var(--fd-ficha)}
 html[data-tema="v10"]:not([data-theme="dark"]) .det-topo{background:var(--p-branco)}
+/* com a ficha aberta, a coluna da lista de clientes fica lisa (os pontos competiam com o filtro A a Z) */
+html[data-tema="v10"]:not([data-theme="dark"]) .meio:has(.det-rolagem){background:var(--fundo)}
 html[data-tema="v10"]:not([data-theme="dark"]) :is(.tr-faixa,.incap,.linha-caso,.ma,.tq,.pl-grupo,.md-ontem,.nov){border-color:var(--borda);box-shadow:var(--fd-sombra)}
 html[data-tema="v10"]:not([data-theme="dark"]) .cli-todos-l{background:var(--p-branco);border-radius:12px;box-shadow:0 0 0 1px var(--borda),var(--fd-sombra)}
 /* cor do filete: cobalto; cor de sentido nos grupos vencidos, de hoje e de menções */
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo{--fd-filete-cor:var(--fd-grupo-tx)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="venc"]{--fd-filete-cor:var(--venc-tinta)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="hoje"]{--fd-filete-cor:var(--hoje-tinta)}
-html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="menc"]{--fd-filete-cor:var(--p-laranja-42)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="menc"]{--fd-filete-cor:var(--fd-menc)}
 /* no celular o cartão encosta na borda e perde o filete: corpo branco para separá-lo da ficha tingida */
-html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5{background:var(--p-branco)}
-/* a linha do tempo do caso zera a sombra em .painel[data-p="2"] .timeline li.tl-card */
+html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5{background:var(--p-branco);box-shadow:var(--fd-sombra)}
+/* .tl-card.tl-card vence .painel[data-p="2"] .timeline li.tl-card, que zera a sombra na linha do tempo do caso */
 html[data-tema="v10"]:not([data-theme="dark"]) .painel[data-p="2"] .timeline li.tl-card.tl-card{box-shadow:var(--fd-sombra)}
-/* cabeçalho branco em todos os grupos; o sentido (vencido, hoje, menções) fica no texto e no filete. :is(*,[data-tom]) vence tema-v10 .pl-grupo:is([data-tom=…]) h3.secao (cinza) e os tons das linhas 717, 728 e 989 */
+/* cabeçalho branco em todos os grupos; o sentido (vencido, hoje, menções) fica no texto e no filete. :is(*,[data-tom]) vence .pl-grupo:is([data-tom="venc"],[data-tom="hoje"]) h3.secao (cinza) e .pl-grupo[data-tom="venc"|"hoje"|"menc"] h3.secao (fundos de tom) */
 /* o cabeçalho é sticky e cobre o ::after: o filete é repetido nele por sombra interna */
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo:is(*,[data-tom]) h3.secao{background:var(--p-branco);color:var(--fd-filete-cor);border-bottom-color:var(--borda);box-shadow:inset 3px 0 0 var(--fd-filete-cor)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo h3.secao .pl-n{color:var(--cinza)}
