@@ -130,7 +130,7 @@ FIX.documentos_beneficio = [
   // F226 · o card sai do objeto do pré-caso, que mora na linha de casos
   // com a máquina carregada, a recarga da análise pode chegar depois: tira o card e repinta até o botão valer
   await esperar(() => p.evaluate(cli => { linhasPreCaso(cli).forEach(k => { if (k.precaso) delete k.precaso.lembrete_id; }); repintarFicha();
-    const b = [...document.querySelectorAll("#desfecho .adr-bt")].find(x => /Enviar a Aposentadorias futuras/.test(x.textContent)); return !!b && !b.disabled; }, CLI_CHEIO), 20000);
+    const b = [...document.querySelectorAll("#desfecho .adr-bt")].find(x => /Criar aposentadoria futura/.test(x.textContent)); return !!b && !b.disabled; }, CLI_CHEIO), 20000);
   const regB = reg.length;
   await p.click("#desfecho .adr-bt:has-text('Criar aposentadoria futura')");
   await esperar(async () => reg.slice(regB).some(x => x.t === "lembretes" && x.m === "POST") && !!(((await pcAtual())[0] || {}).desfecho));
