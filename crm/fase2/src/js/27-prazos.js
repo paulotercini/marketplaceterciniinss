@@ -34,7 +34,7 @@ function quadroDatas(k){
 function prazosDoCliente(cliId){
   const {soltas} = linhasDeDatas(cliId), grupos = new Map();
   for(const x of soltas){ const g = x.casoId || ""; if(!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(x); }
-  const vis = PZ_SO_TODO ? soltas.filter(doTodoPz) : soltas;   // F849 · o contador da aba conta só o que a aba mostra
+  const vis = soltas;   // F1073 · a aba Lembretes mostra todas as naturezas (plano de 05.12.2026); F849 · o contador da aba conta só o que a aba mostra
   const hj = hoje(), venc = vis.filter(x=>x.data<hj && !x.aConfirmar).length;
   const lista = soltas.slice().sort((a, b)=>a.data<b.data?-1:a.data>b.data?1:(natDaLinha(a)==="fatal"?-1:0)-(natDaLinha(b)==="fatal"?-1:0));
   return {grupos, total: vis.length, venc, lista};
@@ -111,18 +111,18 @@ function calendarioPz(){
 function pzConteudo(cliId){
   const hj = hoje(), em = n => somaDias(hj, n);
   _pzCliId = cliId;
-  _pzCli = prazosDoCliente(cliId).lista.filter(x=>!PZ_SO_TODO || doTodoPz(x));
+  _pzCli = prazosDoCliente(cliId).lista;   // F1073 · todas as naturezas na aba Lembretes
   _pzCli.forEach((x, i)=>prepPz(x, i, "cli"));
   if(painelPz && painelPz.fonte==="cli"){ const j = _pzCli.findIndex(x=>x.data===painelPz.data && (x.andId||"")===painelPz.andId && (x.rotulo||"")===painelPz.rotulo);
     if(j>=0) setTimeout(()=>abrirPainelPrazo(j, "cli")); }
-  if(!_pzCli.length) return `<div class="pzc-vazio"><b>Sem prazos em aberto</b><span>O prazo fatal nasce da anotação com a chave Prazo fatal; o lembrete, da anotação com data.</span></div>`;
+  if(!_pzCli.length) return `<div class="pzc-vazio"><b>Sem lembretes em aberto</b><span>Crie abaixo, ou anote no caso com data. O prazo fatal nasce da anotação com a chave Prazo fatal.</span></div>`;
   const pend = x => x.data<hj && !x.aConfirmar;
   const nNat = v => _pzCli.filter(x=>v==="todos" || natFiltroPz(x)===v).length;
   if(!nNat(_pzNat)) _pzNat = "todos";
   const fatais = _pzCli.filter(x=>x._nat==="fatal" && !x.aConfirmar);
   const heroX = fatais.find(x=>x.data>=hj) || fatais.find(pend) || null;
   const ferr = `<div class="pzc-ferr">
-    <div class="pzc-chips" role="group" aria-label="Filtrar pela natureza">${(PZ_SO_TODO ? [["todos","Microsoft To Do"]] : [["todos","Todos"],["fatal","Prazo fatal"],["compromisso","Compromisso"],["lembrete","Lembrete"],["retorno","Prazo do Microsoft To Do"]]).map(([v, r])=>
+    <div class="pzc-chips" role="group" aria-label="Filtrar pela natureza">${([["todos","Todos"],["fatal","Prazo fatal"],["compromisso","Compromisso"],["lembrete","Lembrete"],["retorno","Prazo do Microsoft To Do"]]).map(([v, r])=>
       `<button type="button" aria-pressed="${_pzNat===v}" class="pzc-chip${_pzNat===v?" on":""}" onclick="pzNat('${v}')"${!nNat(v) && v!=="todos" ? " disabled" : ""}>${r} <span>${nNat(v)}</span></button>`).join("")}</div>
     <div class="pzc-seg" role="group" aria-label="Agrupar os prazos">${[["data","Por data"],["caso","Por caso"]].map(([v, r])=>
       `<button type="button" aria-pressed="${_pzVer===v}" class="${_pzVer===v?"on":""}" onclick="pzVer('${v}')">${r}</button>`).join("")}</div>

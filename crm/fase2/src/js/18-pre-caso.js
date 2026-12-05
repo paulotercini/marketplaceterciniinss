@@ -173,7 +173,11 @@ function painelLembretes(c, naJanela){
       "avisar de tempos em tempos": contribuição do INSS, cadastro para renovar, retomar contato.</p>`}
     ${/* o formulário era uma parede de seis campos, sempre aberta, entre os
          lembretes e o resto. Agora é um botão; as opções são as mesmas. */""}
-    <details class="lb-novo">
+    ${formNovoLembrete(c)}
+    ${blocoContas(c)}`;
+}
+// F1073 · o formulário do lembrete também abre na aba Lembretes da ficha
+function formNovoLembrete(c){ return `<details class="lb-novo">
       <summary>＋ novo lembrete</summary>
       <div class="form-linha" style="margin-top:6px">
         <select id="lb-tipo" onchange="document.getElementById('lb-gps').style.display=this.value==='contribuicao'?'flex':'none';
@@ -199,9 +203,7 @@ function painelLembretes(c, naJanela){
         <span class="meio-sub">entram na mensagem pronta de WhatsApp</span>
       </div>
       <div class="form-linha"><button onclick="criarLembrete('${c.id}')" title="🔔 Criar lembrete"><span aria-hidden="true">🔔 Lembrete</span><span class="sr-only">🔔 Criar lembrete</span></button></div>
-    </details>
-    ${blocoContas(c)}`;
-}
+    </details>`; }
 async function criarLembrete(cliId){
   const v=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};
   const tipo=v("lb-tipo")||"geral", titulo=v("lb-titulo");

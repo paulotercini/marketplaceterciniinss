@@ -74,7 +74,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const pz = await p.$eval("#detalhe", e => e.textContent).catch(() => "");
   // F829 · no modo só To Do (até 31/12/2026) o retorno do pré-caso, que é do CRM, sai da aba Prazos
   const soTodo = await p.evaluate(() => PZ_SO_TODO);
-  conf(soTodo ? "no modo só To Do, não aparece na aba Prazos" : "aparece na aba Prazos", /Retorno do pré-caso/.test(pz) !== soTodo);
+  conf("F1073 · aparece na aba Lembretes", /Retorno do pré-caso/.test(pz));
   await p.screenshot({ path: path.join(OUT, "b-prazos.png") });
   // apagar
   await p.click("#btn-processos"); await p.click("#menu-processos .mp-pc"); await p.waitForTimeout(400);

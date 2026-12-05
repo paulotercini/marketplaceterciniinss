@@ -77,7 +77,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(300);
   console.log(await p.evaluate(() => [abaAtiva, [...document.querySelectorAll(".mt")].map(b => b.dataset.vv + ":" + b.textContent.trim().slice(0,20))]));
   const bt = await p.$('.mt[data-vv="5"]');
-  conf("o menu da ficha tem a aba Prazos com a contagem", bt && /^Prazos \d+/.test((await bt.textContent()).trim()) && !!(await p.$('.mt[data-vv="5"] .mt-pzn')));
+  conf("o menu da ficha tem a aba Lembretes com a contagem", bt && /^Lembretes \d+/.test((await bt.textContent()).trim()) && !!(await p.$('.mt[data-vv="5"] .mt-pzn')));
   await bt.click();
   await p.waitForSelector(".pz-cli");
   conf("F324 · a aba abre por data, com o próximo prazo fatal no alto", !!(await p.$(".pzc-hero")) && !(await p.$(".pz-cli-g")));
@@ -96,7 +96,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   await p.evaluate(async c => { await abrirFicha(c); const m = document.getElementById("modal"); if (m) m.style.display = "none"; abaAtiva = 2; repintarFicha(); }, cB.id);
   await p.waitForTimeout(300);
-  conf("cliente sem data não tem a aba", !(await p.$('.mt[data-vv="5"]')));
+  conf("F1073 · cliente sem data tem a aba Lembretes, sem contagem", !!(await p.$('.mt[data-vv="5"]')) && !(await p.$('.mt[data-vv="5"] .mt-pzn')));
 
   conf("sem erro de página", !erros.length);
   if (erros.length) console.log(erros);
