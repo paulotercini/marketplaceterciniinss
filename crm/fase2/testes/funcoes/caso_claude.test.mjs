@@ -1,0 +1,33 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+const m = await import("../../caso_claude/index.ts");
+
+test("corpo liga o conector do CRM apenas com ferramentas de leitura", () => {
+  const c = m.corpo("Resuma o processo.", [], "tok");
+  assert.equal(c.mcp_servers[0].authorization_token, "tok");
+  assert.match(c.mcp_servers[0].url, /\/functions\/v1\/mcp-crm$/);
+  const t = c.tools[0];
+  assert.equal(t.mcp_server_name, "crm");
+  assert.deepEqual(t.default_config, { enabled: false });
+  for (const n of ["registrar_anotacao", "criar_tarefa", "atualizar_caso", "entregar_pedido_crm"]) assert.ok(!t.configs[n], n);
+  assert.ok(t.configs.ler_documento.enabled);
+  assert.deepEqual(c.messages, [{ role: "user", content: "Resuma o processo." }]);
+});
+
+test("histórico alterna papéis e descarta pergunta sem resposta", () => {
+  const c = m.corpo("e agora?", [
+    { papel: "resposta", texto: "órfã" },
+    { papel: "pergunta", texto: "p1" }, { papel: "resposta", texto: "r1" },
+    { papel: "pergunta", texto: "sem resposta" },
+  ], "tok");
+  assert.deepEqual(c.messages.map((x) => x.role), ["user", "assistant", "user"]);
+  assert.equal(c.messages[0].content, "p1");
+  assert.equal(c.messages[2].content, "e agora?");
+});
+
+test("textoDa trata recusa, vazio e corte", () => {
+  assert.throws(() => m.textoDa({ stop_reason: "refusal", content: [] }), /recusou/);
+  assert.throws(() => m.textoDa({ stop_reason: "end_turn", content: [{ type: "mcp_tool_use" }] }), /não devolveu/);
+  assert.match(m.textoDa({ stop_reason: "max_tokens", content: [{ type: "text", text: "abc" }] }), /cortada/);
+  assert.equal(m.textoDa({ stop_reason: "end_turn", content: [{ type: "text", text: " ok " }] }), "ok");
+});
