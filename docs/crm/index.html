@@ -10361,6 +10361,9 @@ function montarSidebar(){
   + (m=>`<div class="lista-item" role="button" tabindex="0" data-v="checagem" aria-label="Checagem manual">${
       rotu("🔎 Checagem manual")}${m?`<span class="cont">${m}</span>`:""}</div>`)(
       ativos().filter(k=>k.acompanhamento==="manual").length);
+  // F1070 · Pagamentos e Marcos também na barra antiga (as mesmas listas do To Do nos dois temas)
+  document.getElementById("grupo-fases").innerHTML += [["pagamento","💵 Pagamentos"],["marcos","☕ Marcos"]].map(([f,rot])=>
+    `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${contadorTodo("fase:"+f, casosDaFase(f).length)}</div>`).join("");
   // F857 · relatório de divergência: só aparece quando há caso movido no CRM que o To Do ainda não acompanhou
   { const nm = casosDaFase("movidos").length;
     if(nm) document.getElementById("grupo-fases").innerHTML += `<div class="lista-item" role="button" tabindex="0" data-v="fase:movidos" aria-label="Movidos no CRM">${
