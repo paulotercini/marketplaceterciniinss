@@ -306,6 +306,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.click(".aq-pq-ant-bt"); await p.waitForSelector("#aq-pq-ant .aq-pq-ficha");
   await p.click("#aq-pq-ant .aq-pq-ficha"); await p.waitForTimeout(800);
   conf("F554 · o atendimento anterior de quem tem ficha abre a ficha", await p.evaluate(id => clienteAberto === id, MI));
+  await p.evaluate(() => document.querySelectorAll("details.idf-outros").forEach(d => d.open = true));   // F1074 · o que não é identificação fica recolhido
   await p.waitForSelector(".idf-atend h4");
   const quadro = await p.textContent(".idf-atend");
   const br = d => d.split("-").reverse().join("/");

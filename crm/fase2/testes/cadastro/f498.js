@@ -136,6 +136,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && /^Informou que trabalhou na roça/.test(ult().texto) && !/Falante/.test(ult().texto) && ult().anexos[0].id === ultT().id
     && !T.andamentos.some(a => a.caso_id === K2));
   conf("a Identificação tem o quadro Transcrições de Atendimentos", await p.evaluate(N => { const q = document.querySelector(".idf-transc"); return !!q && new RegExp(`Transcrições de Atendimentos \\(${N}\\)`).test(q.textContent); }, transc().length));
+  await p.evaluate(() => document.querySelectorAll("details.idf-outros").forEach(d => d.open = true));   // F1074
   await p.click(".idf-transc button"); await p.waitForTimeout(300);
   conf("o Abrir mostra a transcrição inteira", await p.evaluate(() => /Falante 2: Trabalhei/.test((document.querySelector(".transc-txt") || {}).textContent || "")));
   await p.keyboard.press("Escape"); await p.waitForTimeout(200);

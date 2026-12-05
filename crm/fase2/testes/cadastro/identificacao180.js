@@ -65,8 +65,8 @@ const RETRATO = process.env.RETRATO_DIR;
   // F554 · o quadro Atendimentos presenciais também fica fora da contagem
   conf("quadro Atendimentos presenciais presente", !!(await p.$(".idf-atend")));
   const tem = (i, rx) => cartoes[i].rots.some(r => rx.test(r));
-  conf("Documentos e acesso: CPF, Senha Meu INSS, PIS/NIT, CNIS, Pasta",
-    [/^CPF/, /Senha Meu INSS/, /PIS \/ NIT/, /^CNIS/, /Pasta do cliente/].every(rx => tem(0, rx)));
+  conf("Documentos e acesso: CPF, Senha Meu INSS, CNIS, Pasta; PIS/NIT em Mais dados",
+    [/^CPF/, /Senha Meu INSS/, /^CNIS/, /Pasta do cliente/].every(rx => tem(0, rx)) && [/PIS \/ NIT/].every(rx => tem(1, rx)));   // F1074 · PIS/NIT foi a Mais dados
   conf("Dados pessoais: Nascimento, Sexo, Estado civil, Profissão, Nome da mãe, Origem",
     [/Nascimento/, /^Sexo/, /Estado civil/, /Profissão/, /Nome da mãe/, /^Origem/].every(rx => tem(1, rx)));
   conf("Contato: Telefones e Endereço", tem(2, /Telefones/) && tem(2, /Endereço/));

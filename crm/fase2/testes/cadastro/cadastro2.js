@@ -193,8 +193,7 @@ FIX.credenciais = [{ id: "cr1", cliente_id: CLI_CHEIO, tipo: "meu_inss",
   const ident = await p.innerText('.painel[data-p="0"].ativo');
   conf("o número do protocolo não é mais listado na Identificação",
     !/1234567890/.test(ident) && !/9876543210/.test(ident));
-  conf("mas a tela diz onde ele passou a morar",
-    /De onde partiu/.test(ident) && /Requerimentos anteriores/.test(ident));
+  conf("F1074 · a Identificação não repete o aviso dos protocolos (mora no caso)", !/De onde partiu/.test(ident));
   // a pesquisa continua achando o cliente pelo protocolo
   const achou = await p.evaluate(() => pesquisar("9876543210").map(c => c.id));
   conf(`a pesquisa continua achando o cliente pelo protocolo (${achou.length})`,
