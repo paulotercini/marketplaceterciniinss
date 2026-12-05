@@ -1,4 +1,4 @@
-// F1092 · a placa de data mostra o ano quando não é o ano corrente ("jan/28"), para 03/01/2028 não parecer 2027. Uso: node f1092.js
+// F1093 · a placa de data mostra o ano quando não é o ano corrente ("jan/28"), para 03/01/2028 não parecer 2027. Uso: node f1093.js
 const fs = require("fs"), path = require("path");
 const js = fs.readFileSync(path.join(__dirname, "../../src/js/12-prazos.js"), "utf8");
 const fn = js.match(/const MES_CURTO = [^\n]+\n/)[0] + js.match(/const mesCurtoAno = [\s\S]*?\n[^\n]*\};/)[0];

@@ -273,7 +273,7 @@ async function alternarCartao(id, f){
   const trilha = {...trilhaDe(k), cartoes:mao};
   await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
-// F1092 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
+// F1093 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
 // a anotação vai para esse cartão; Prazos e tarefas fica acima dele.
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)

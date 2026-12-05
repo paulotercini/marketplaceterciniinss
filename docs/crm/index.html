@@ -7822,7 +7822,14 @@ html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5
 html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5::after{display:none}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5{background:color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco))}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{background:color-mix(in srgb,var(--lc-cor) 16%,var(--p-branco));color:color-mix(in srgb,var(--lc-cor) 70%,var(--p-cinza-44))}
-/* F1092 · a aba Identificação perdia o fundo novo: #detalhe.id-bege pintava o painel de bege; os cartões da ficha recebem a mesma sombra curta.
+/* F1092 · Pergunte à IA: a barra acima das etapas do caso, com o violeta da IA para se distinguir do resto da ficha */
+.ia-barra{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 14px;border:1px solid color-mix(in srgb,var(--p-azul-20) 45%,var(--p-branco));border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--p-azul-20) 10%,var(--p-branco)),var(--p-azul-1))}
+.ia-barra:focus-within{border-color:var(--p-azul-20);box-shadow:0 0 0 2px color-mix(in srgb,var(--p-azul-20) 20%,transparent)}
+.ia-barra .ia-ic{color:var(--p-azul-20);display:flex}
+.ia-barra input{flex:1;min-width:0;font:inherit;font-size:14px;border:0;background:transparent;padding:8px 0;outline:none}
+.app.celular .ia-barra{margin:0 0 8px;padding-left:10px}
+.app.celular .ia-barra .tl-bt{min-height:44px}
+/* F1093 · a aba Identificação perdia o fundo novo: #detalhe.id-bege pintava o painel de bege; os cartões da ficha recebem a mesma sombra curta.
    O Escrever passa a morar dentro do cartão Andamentos do Escritório, logo abaixo do título */
 html[data-tema="v10"]:not([data-theme="dark"]) #detalhe.id-bege .painel[data-p="0"]{background:transparent}
 html[data-tema="v10"]:not([data-theme="dark"]) :is(.idf-card,.idf-comp,.idf-grade>.idf-nome){box-shadow:var(--fd-sombra)}
@@ -7840,7 +7847,7 @@ html[data-tema="v10"] .db-escrever .escrever{margin:0}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.30</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.31</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13613,7 +13620,7 @@ async function alternarCartao(id, f){
   const trilha = {...trilhaDe(k), cartoes:mao};
   await patchCaso(id, {trilha}); k.trilha = trilha; repintarFicha();
 }
-// F1092 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
+// F1093 · o Escrever mora dentro do cartão Andamentos do Escritório, logo abaixo do título (pedido do Paulo, 05.12.2026):
 // a anotação vai para esse cartão; Prazos e tarefas fica acima dele.
 // F499 · o Escritório à esquerda, com o campo de escrever acima e as anotações anteriores abrindo para baixo,
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
@@ -24070,7 +24077,7 @@ function mesDe(iso){ return String(iso||"").slice(0,7); }
 function mesesAtras(n){ const d=new Date(hoje()+"T12:00:00"); d.setDate(1); d.setMonth(d.getMonth()-n); return d.toLocaleDateString("sv").slice(0,7); }
 const MES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const rotMes = m => MES_CURTO[+m.slice(5,7)-1];
-// F1092 · o mês leva o ano quando não é o ano corrente ("jan/28"): 03/01/2028 não se confunde com 2027 (pedido do Paulo, 05.12.2026)
+// F1093 · o mês leva o ano quando não é o ano corrente ("jan/28"): 03/01/2028 não se confunde com 2027 (pedido do Paulo, 05.12.2026)
 const mesCurtoAno = d => { if(!d) return ""; const s = typeof d==="string" ? d.slice(0,10) : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
   const y = +s.slice(0,4), m = MES_CURTO[+s.slice(5,7)-1] || ""; return m && y && y !== new Date().getFullYear() ? `${m}/${String(y).slice(2)}` : m; };
 const reais = v => Number(v||0).toLocaleString(IDIOMA,{style:"currency",currency:"BRL",maximumFractionDigits:0});
@@ -25755,7 +25762,7 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${linhaTempoCaso(k)}${faixaFixo(k)}${faixaIncapacidade(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${linhaCaso(k)}${miniAgenda(k)}${quadroResumo(k)}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+        ? `${barraPergunteIA(k)}${linhaTempoCaso(k)}${faixaFixo(k)}${faixaIncapacidade(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${linhaCaso(k)}${miniAgenda(k)}${quadroResumo(k)}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
            <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k) + quadroTarefas(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
@@ -42850,6 +42857,22 @@ async function pintarConversaClaude(casoId){
     }).join("")}</div>` : "";
   const box = el.querySelector(".cl-conversa"); if(box) box.scrollTop = box.scrollHeight;
   if(pend) setTimeout(()=>pintarConversaClaude(casoId), 4000);
+}
+// F1092 · PERGUNTE À IA. A barra acima das etapas do caso (pedido do Paulo, 05.12): a pergunta vai
+// direto à função caso_claude, sobre o processo inteiro, e a conversa abre na caixa do Claude.
+function barraPergunteIA(k){
+  return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${k.id}',this.q.value)">
+    <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
+    <input name="q" autocomplete="off" placeholder="Pergunte à IA sobre este caso" aria-label="Pergunte à IA sobre este caso">
+    <button type="submit" class="tl-bt forte">Perguntar</button></form>`;
+}
+async function perguntarIA(casoId, q){
+  q = String(q||"").trim();
+  menuClaudeDocs(casoId, [], "processo");
+  const k = D.casoPorId.get(casoId), s = _docsClaude;
+  if(!q || !k || !s) return;
+  document.querySelectorAll(".ia-barra input").forEach(i=>{ i.value = ""; });
+  await claudeNoCrm(k, q.slice(0,120), pedidoClaudeDocs(k, s.chaves, q, "processo"), false);
 }
 async function copiarClaude(id){
   const [m] = await api(`/rest/v1/caso_claude_msgs?select=texto&id=eq.${id}`);
