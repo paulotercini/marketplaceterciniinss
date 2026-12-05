@@ -80,9 +80,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o modo só To Do está ligado na tela sem PZ_TODOS_TIPOS", await p.evaluate(() => PZ_SO_TODO === true));
   const hT = await p.evaluate(c => painelPrazosCliente(c), cT.id);
   conf("na aba, o item do To Do aparece", /Microsoft To Do/.test(hT));
-  conf("a legenda do mês no modo só To Do não fala de Compromisso nem Lembrete", /pzm-leg/.test(hT) && !/pzm-comp/.test(hT) && !/pzm-lemb"><\/i>Lembrete/.test(hT));
+  conf("a legenda do mês aparece na aba", /pzm-leg/.test(hT));
   const hV = await p.evaluate(c => painelPrazosCliente(c), cV.id);
-  conf("no modo só To Do, a Volta à fila sai da aba", !/Volta à fila/.test(hV) && /Sem prazos em aberto/.test(hV));
+  conf("F1072 · a aba Lembretes mostra também a Volta à fila do CRM", /Volta à fila/.test(hV));
   conf("o filtro do modo só To Do deixa de fora o Retorno do pré-caso", await p.evaluate(() => !doTodoPz({ rotulo: "Retorno do pré-caso" }) && !doTodoPz({ rotulo: "Volta à fila" }) && doTodoPz({ todo: true })));
 
   // ── 2 · Recebido ou A receber, escolhido ──────────────────────────────────────────

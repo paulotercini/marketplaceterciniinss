@@ -407,9 +407,9 @@ FIX.colaboradores = [...FIX.colaboradores,
     await p.evaluate(() => !document.querySelector(".tri-lista") && !!document.querySelector(".sub-menu button.on")
       && /^Identificação/.test(document.querySelector(".sub-menu button.on").textContent.trim())));
   // F167 · a Análise de Direito só depois da triagem: cliente novo vê só Cadastro
-  conf("F167 · cliente novo vê no menu de cima só o Cadastro",
+  conf("F167 · cliente novo vê no menu de cima só a Identificação e Lembretes (F1072)",
     await p.evaluate(() => { const mt = [...document.querySelectorAll(".menu-topo .mt:not(.mt-novopc)")].map(b => b.textContent.trim());
-      return mt.length === 1 && /^Identificação/.test(mt[0]); }));
+      return mt.length === 2 && /^Identificação/.test(mt[0]) && /^Lembretes/.test(mt[1]); }));
   // o + atendimento abre a Triagem, e o relato do balcão está dentro dela
   await p.click(".sub-menu .atend-novo");
   await p.waitForTimeout(500);
