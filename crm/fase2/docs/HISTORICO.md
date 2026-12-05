@@ -1614,4 +1614,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 
 - F1069 (04.12.2026): faxina diária do histórico do cron (mais de 7 dias), aprovada pelo Paulo.
 
-- F1070 (04.12.2026, v15.12): contadores das listas iguais aos do To Do. sync_todo.py conta abertas por lista, Importante e Planejado (config_app todo_contagem, gravada pelo migrar.py); atribuicoes_todo/ler.py envia o Meu Dia do app (tasks.committed_day, config_app todo_meu_dia); Atribuídas a mim conta as tarefas de todo_atribuicoes. Menu mostra o número do To Do e ≠ quando a lista do CRM diverge.
+- F1070 (04.12.2026, v15.12): contadores das listas iguais aos do To Do. sync_todo.py conta abertas por lista, Importante e Planejado (config_app todo_contagem, gravada pelo migrar.py); atribuicoes_todo/ler.py envia o Meu Dia do app (tasks.committed_day, config_app todo_meu_dia); Atribuídas a mim conta as tarefas de todo_atribuicoes. Menu mostra o número do To Do e ≠ quando a lista do CRM diverge; Pagamentos, Marcos e Tarefas no menu; Menções contam 30 dias, com "Resolver as antigas"; filtro Todos, Só To Do e Apenas do CRM em Importante e nas listas.

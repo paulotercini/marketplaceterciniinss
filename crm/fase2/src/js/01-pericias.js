@@ -1190,6 +1190,7 @@ function contTodo(id){
   if(id==="minhas") return D.atrTodo ? new Set(D.atrTodo.map(x=>x.todo_task_id)).size : null;
   const c = todoCfg("todo_contagem"); if(!c) return null;
   if(id==="importante" || id==="planejado") return c[id] ?? null;
+  if(id.startsWith("lista:")) return c.listas && id.slice(6) in c.listas ? c.listas[id.slice(6)] : null;
   const f = id.startsWith("fase:") ? id.slice(5) : null;
   const l = f==="prazo" ? "🗓 Tarefas com Prazo" : f==="marcos" ? "☕ Marcos" : LISTA_DA_FASE[f];
   return l && c.listas && l in c.listas ? c.listas[l] : null;
@@ -1210,7 +1211,7 @@ function montarSidebar(){
     ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
         + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
-    ["mencoes","📥 Menções", D.mencoes.length],
+    ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
     ["planejado","🗓️ Planejado", quantosNoPlanejado()],
     // F151 · a ocupação da próxima quarta ("9/14"), quando a agenda está ligada
@@ -1324,7 +1325,7 @@ function montarSidebar(){
           ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
           : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])
-      + item("mencoes","📥 Menções",D.mencoes.length)
+      + item("mencoes","📥 Menções",mencoesRecentes().length)   // F1070
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
@@ -1335,6 +1336,10 @@ function montarSidebar(){
     const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982
     document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>visiveis.includes(f))
       .map(([f,rot])=>item("fase:"+f, rotV[f]||rot, nFase(f)) + (f==="aposentadoria_futura" ? itemContrib(rotu) : "")).join("");   // F602
+    // F1070 · as listas do To Do que faltavam no menu, com o número dele: Pagamentos, Marcos e Tarefas (esta abre as Minhas Tarefas)
+    document.getElementById("grupo-fases").innerHTML += item("fase:pagamento","💵 Pagamentos",casosDaFase("pagamento").length)
+      + item("fase:marcos","☕ Marcos",casosDaFase("marcos").length)
+      + (contTodo("lista:Tarefas")!=null ? item("particulares","✅ Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
     const vis = document.getElementById("grupo-visoes");
     const tmp = document.createElement("div"); tmp.innerHTML = vis.innerHTML;

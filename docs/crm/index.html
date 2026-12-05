@@ -10271,6 +10271,7 @@ function contTodo(id){
   if(id==="minhas") return D.atrTodo ? new Set(D.atrTodo.map(x=>x.todo_task_id)).size : null;
   const c = todoCfg("todo_contagem"); if(!c) return null;
   if(id==="importante" || id==="planejado") return c[id] ?? null;
+  if(id.startsWith("lista:")) return c.listas && id.slice(6) in c.listas ? c.listas[id.slice(6)] : null;
   const f = id.startsWith("fase:") ? id.slice(5) : null;
   const l = f==="prazo" ? "🗓 Tarefas com Prazo" : f==="marcos" ? "☕ Marcos" : LISTA_DA_FASE[f];
   return l && c.listas && l in c.listas ? c.listas[l] : null;
@@ -10291,7 +10292,7 @@ function montarSidebar(){
     ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
         + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
-    ["mencoes","📥 Menções", D.mencoes.length],
+    ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
     ["planejado","🗓️ Planejado", quantosNoPlanejado()],
     // F151 · a ocupação da próxima quarta ("9/14"), quando a agenda está ligada
@@ -10405,7 +10406,7 @@ function montarSidebar(){
           ? `<span class="cont" title="${esc(`${contTodo("meudia")} no Meu Dia do To Do · ${nMd} de hoje no CRM`)}">${contTodo("meudia")}</span>${nVenc?`<span class="div-todo" title="${nVenc} vencida${nVenc>1?"s":""} pelo prazo">${nVenc}</span>`:""}`
           : nVenc?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${nMd} hoje">${nVenc}${nMd?` · ${nMd}`:""}</span>`:"")
       + item("importante",dd.importante[1],dd.importante[2])
-      + item("mencoes","📥 Menções",D.mencoes.length)
+      + item("mencoes","📥 Menções",mencoesRecentes().length)   // F1070
       // F236 · as Novidades saem do "Mais": é por elas que os prazos e as perícias entram no escritório
       + ((ns, np)=>item("novidades","📣 Novidades", ns.length, np ? `<span class="cont venc" title="${np} pede${np>1?"m":""} ação (perícia, audiência ou julgamento a agendar) · ${ns.length} ao todo">${np} · ${ns.length}</span>` : ""))(novidades(), novidades().filter(a=>novPede(a)).length)   // F236 · o que pede ação à frente do total
       + item("planejado","🗓️ Planejado",dd.planejado[2])
@@ -10416,6 +10417,10 @@ function montarSidebar(){
     const nFase = f => f==="aposentadoria_futura" ? cardsApos().length : contagemDaLista(f).n;   // F218, F982
     document.getElementById("grupo-fases").innerHTML = ordemDasFases().filter(([f])=>visiveis.includes(f))
       .map(([f,rot])=>item("fase:"+f, rotV[f]||rot, nFase(f)) + (f==="aposentadoria_futura" ? itemContrib(rotu) : "")).join("");   // F602
+    // F1070 · as listas do To Do que faltavam no menu, com o número dele: Pagamentos, Marcos e Tarefas (esta abre as Minhas Tarefas)
+    document.getElementById("grupo-fases").innerHTML += item("fase:pagamento","💵 Pagamentos",casosDaFase("pagamento").length)
+      + item("fase:marcos","☕ Marcos",casosDaFase("marcos").length)
+      + (contTodo("lista:Tarefas")!=null ? item("particulares","✅ Tarefas",null,contadorTodo("lista:Tarefas",contTodo("lista:Tarefas"))) : "");
     // o que já estava montado em Visões vai inteiro para o "Mais", menos as duas da vista
     const vis = document.getElementById("grupo-visoes");
     const tmp = document.createElement("div"); tmp.innerHTML = vis.innerHTML;
@@ -13560,6 +13565,15 @@ function renderBase(){
     subt="Casos marcados como acompanhamento MANUAL (ex.: E-SISREC com a senha do cliente). O ✓ no cartão do caso registra a checagem — nunca checados primeiro, depois os mais antigos."; }
   else { titulo=visao; casosSel=[]; }
   tituloLista(titulo); sub.textContent=subt;
+  // F1070 · filtro por origem: o que está no To Do (mesma lista ou ⭐ do To Do) e o que existe apenas no CRM
+  if(visao==="importante" || visao.startsWith("fase:")){
+    const f = visao.slice(5), l = f==="prazo" ? "🗓 Tarefas com Prazo" : f==="marcos" ? null : LISTA_DA_FASE[f];
+    const doTodo = k => !!k.todo_task_id && (visao==="importante" ? !!k.todo_importante : !l || listaDe(k)===l);
+    const o = ler("crm_origem") || "";
+    if(o) casosSel = casosSel.filter(k=>o==="todo" ? doTodo(k) : !doTodo(k));
+    const b = (v,t) => `<button class="btn-mini${o===v?" forte":""}" onclick="guardar('crm_origem','${v}');render()">${t}</button>`;
+    sub.insertAdjacentHTML("beforeend", ` <span class="filtro-origem">${b("","Todos")}${b("todo","Só To Do")}${b("crm","Apenas do CRM")}</span>`);
+  }
   // F236 · as listas abrem na pessoa (decisão do Paulo, 17.10.2026); filtradas, dizem quantas mostram de quantas
   // e segue a regra única de "de quem é" (ehDoColab), com a conta do que ficou de fora
   const nTodos = casosSel.length;
@@ -17928,11 +17942,23 @@ async function decidirSugestao(id, status, enviada=false){
 }
 
 // ── 📥 Menções (caixa de entrada) ─────────────────────────────────────────
+// F1070 · o contador e a tela tratam os últimos 30 dias; as não lidas mais antigas ficam num grupo com "Resolver as antigas"
+const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim); };
+async function resolverMencoesAntigas(){
+  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id)).map(m=>m.id);
+  for(let i=0; i<ids.length; i+=150)
+    await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({lida_em:new Date().toISOString()})});
+  D.mencoes = D.mencoes.filter(m=>rec.has(m.id)); aviso(`${ids.length} menções antigas resolvidas`, false); montarSidebar(); render();
+}
 function renderMencoes(){
   tituloLista("📥 Menções");
   document.getElementById("sub-lista").textContent=
     "Pendências em que alguém citou você: @ num andamento, caso novo ou cliente novo da recepção aguardando o primeiro atendimento.";
-  document.getElementById("conteudo-meio").innerHTML = D.mencoes.map(m=>{
+  const rec = mencoesRecentes(), nAnt = D.mencoes.length - rec.length;
+  document.getElementById("conteudo-meio").innerHTML = (nAnt ? `<div class="mencao"><div class="texto">${nAnt} menção(ões) sem leitura com mais de 30 dias. Não entram no contador.</div>
+      <div class="acoes"><button class="btn-mini" onclick="resolverMencoesAntigas()">Resolver as antigas</button></div></div>` : "")
+    + rec.map(m=>{
     const de=D.colPorId.get(m.de_id), k=m.caso_id&&D.casoPorId.get(m.caso_id),
           c=(k&&D.cliPorId.get(k.cliente_id)) || (m.cliente_id&&D.cliPorId.get(m.cliente_id)) || null;
     return `<div class="mencao">
