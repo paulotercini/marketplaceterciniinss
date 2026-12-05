@@ -265,6 +265,32 @@ ROTULOS = {   # os mesmos de TIPOS_AUDITORIA no CRM (00-inicio.js), em forma cur
 INFORMATIVOS = {"sem_caso_por_regra"}
 
 
+# F1072 · correção automática (decisão do Paulo, 05.12.2026: "Claude confere e corrige"), com as travas:
+# nunca apaga; apenas data, lista e importância, que seguem o To Do; só a divergência que já estava igual na
+# rodada anterior (o CRM não mexeu no campo desde então); no máximo 20 por rodada; cópia para Desfazer;
+# simulação até CORRIGIR_DESDE.
+CORRIGE = {"retorno": "prazo", "lista": "origem_lista", "importante": "importante"}
+LIMITE = 20
+CORRIGIR_DESDE = "2026-12-19"
+
+
+def correcoes(linhas, anteriores):
+    """Divergências corrigíveis e estáveis desde a rodada anterior: [(caso_id, campo, antes, depois)]."""
+    vistas = {(a.get("caso_id"), a.get("tipo"), a.get("no_crm"), a.get("no_todo")) for a in anteriores or []}
+    out = []
+    for l in linhas:
+        campo = CORRIGE.get(l["tipo"])
+        if not campo or not l.get("caso_id") or (l["caso_id"], l["tipo"], l["no_crm"], l["no_todo"]) not in vistas:
+            continue
+        depois = l["no_todo"]
+        if campo == "importante":
+            depois = depois == "True"
+        elif campo == "origem_lista" and not depois:
+            continue   # nunca esvaziar a lista
+        out.append((l["caso_id"], campo, l["no_crm"], depois))
+    return out
+
+
 def historico(hist, dia, resumo, limite=30):
     """F1071 · uma linha por dia (a última rodada do dia vence), no máximo 30 dias."""
     hist = [h for h in (hist or []) if h.get("dia") != dia]
@@ -291,6 +317,13 @@ def relatorio(resumo, hist):
             + " Detalhe no menu da conta, Auditoria To Do.")
 
 
+def claude_id(url, chave):
+    for c in migrar._rest(url, chave, "GET", "/rest/v1/colaboradores?select=id,papel,ativo") or []:
+        if c.get("ativo") and c.get("papel") == "assistente_ia":
+            return c["id"]
+    return migrar._paulo_id(url, chave)
+
+
 def main():
     if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_SERVICE_KEY"):
         sys.exit("Defina SUPABASE_URL e SUPABASE_SERVICE_KEY.")
@@ -299,6 +332,10 @@ def main():
         # leitura incompleta do To Do não pode virar "o CRM tem tudo a mais"
         sys.exit("leitura do To Do incompleta: auditoria não gravada")
     ext = _rest("POST", "/rest/v1/rpc/crm_auditoria_extrato", {})
+    # a divergência precisa ter sido vista há 12 horas ou mais: tempo para a escrita do CRM chegar ao To Do
+    limite_ant = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=12)).isoformat(timespec="seconds")
+    anteriores = _rest("GET", "/rest/v1/todo_auditoria?select=caso_id,tipo,no_crm,no_todo"
+                       f"&tipo=in.(retorno,lista,importante)&rodada=lt.{limite_ant.replace('+', '%2B')}") or []
     linhas, resumo = comparar(dados, ext)
     rodada = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     for l in linhas:
@@ -318,8 +355,25 @@ def main():
     primeira = not any(h.get("dia") == dia for h in hist_ant)
     hist = historico(hist_ant, dia, resumo)
     migrar._cfg_gravar(url, chave, "auditoria_hist", hist)
-    if primeira:
-        migrar._mencionar(url, chave, migrar._paulo_id(url, chave), relatorio(resumo, hist))
+    cs = correcoes(linhas, anteriores)
+    modo = "corrigir" if dia >= CORRIGIR_DESDE else "simular"
+    nota = ""
+    if len(cs) > LIMITE:
+        nota = f" Correção suspensa: {len(cs)} itens passam do limite de {LIMITE} por rodada."
+    elif cs and modo == "corrigir":
+        for caso_id, campo, _a, depois in cs:
+            _rest("PATCH", f"/rest/v1/casos?id=eq.{caso_id}", {campo: depois}, prefer="return=minimal")
+        migrar._cfg_gravar(url, chave, "auditoria_desfazer", {"rodada": rodada, "itens": [
+            {"caso_id": c, "campo": f, "antes": (a == "True") if f == "importante" else a} for c, f, a, _d in cs]})
+        nota = f" Corrigidos {len(cs)} itens (data, lista ou importância pelo To Do), com Desfazer."
+    elif cs:
+        nota = f" Simulação: {len(cs)} itens seriam corrigidos (correção liga em {CORRIGIR_DESDE[8:]}/{CORRIGIR_DESDE[5:7]})."
+    resumo["correcao"] = {"modo": modo, "itens": len(cs), "limite": len(cs) > LIMITE}
+    print(f"  correção ({modo}): {len(cs)} item(ns)")
+    if primeira or len(cs) > LIMITE:
+        # o relatório vai ao colaborador Claude; ao Paulo apenas quando o limite trava a correção
+        para = migrar._paulo_id(url, chave) if len(cs) > LIMITE else claude_id(url, chave)
+        migrar._mencionar(url, chave, para, relatorio(resumo, hist) + nota)
     _rest("POST", "/rest/v1/config_app",
           [{"chave": "auditoria_todo", "valor": json.dumps(resumo, ensure_ascii=False)}],
           prefer="resolution=merge-duplicates,return=minimal")

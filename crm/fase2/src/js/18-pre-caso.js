@@ -176,7 +176,7 @@ function painelLembretes(c, naJanela){
     ${formNovoLembrete(c)}
     ${blocoContas(c)}`;
 }
-// F1072 · o formulário do lembrete também abre na aba Lembretes da ficha
+// F1073 · o formulário do lembrete também abre na aba Lembretes da ficha
 function formNovoLembrete(c){ return `<details class="lb-novo">
       <summary>＋ novo lembrete</summary>
       <div class="form-linha" style="margin-top:6px">

@@ -7615,7 +7615,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.13</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.14</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -10531,6 +10531,7 @@ function montarConta(){
   const op = (acao, rot, sub="") => `<button role="menuitem" data-conta="${acao}">${rot}${sub?`<small>${sub}</small>`:""}</button>`;
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
+      + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
       + op("config","Configurações") + `<hr>` : "")
     + op("som", somLigado()?"Desligar o som":"Ligar o som")
     + op("mdvence", "Meu Dia com o que vence hoje", mdMostraVence()?"ligado":"desligado: só o que eu pus no dia")
@@ -10543,6 +10544,7 @@ function montarConta(){
   m.querySelectorAll("[data-conta]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); fechar();
     ({ sync: ()=>sincronizarToDoAgora(),
        config: ()=>irPara("config"),
+       desfazeraud: ()=>desfazerCorrecaoAuditoria(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        som: ()=>document.getElementById("btn-som").click(),
        mdvence: ()=>{ guardar("crm_md_vence", mdMostraVence()?"0":"1"); montarConta(); montarSidebar(); render(); },
@@ -11737,6 +11739,19 @@ async function montarPlanoPat(arquivo){
   plano.resumo.provaveis = plano.possiveisDuplicados.filter(x=>x.provavel).length;
   plano.erro = conferirPlanoPat(arquivo, plano);
   return plano;
+}
+
+// F1073 · a correção automática da auditoria guarda o valor anterior em config_app.auditoria_desfazer; este botão o devolve
+function audDesfazer(){ try{ return JSON.parse(cfgApp("auditoria_desfazer")||"null"); }catch(e){ return null; } }
+async function desfazerCorrecaoAuditoria(){
+  const d = audDesfazer(); if(!d || d.desfeito) return;
+  for(const it of d.itens||[])
+    await api(`/rest/v1/casos?id=eq.${it.caso_id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({[it.campo]: it.antes})});
+  const v = JSON.stringify({...d, desfeito: new Date().toISOString()});
+  await api(`/rest/v1/config_app`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{chave:"auditoria_desfazer",valor:v}])});
+  D.config.set("auditoria_desfazer", v);
+  aviso(`Correção desfeita: ${(d.itens||[]).length} item(ns) voltaram ao valor anterior.`, false);
+  await carregar(); montarSidebar(); render();
 }
 // F98 · o cadastro a partir do requerimento: a ficha nasce com o que o PAT
 // trouxe (nome, CPF, nascimento, nome da mãe, celular) e o plano é refeito —
@@ -31168,7 +31183,7 @@ function painelLembretes(c, naJanela){
     ${formNovoLembrete(c)}
     ${blocoContas(c)}`;
 }
-// F1072 · o formulário do lembrete também abre na aba Lembretes da ficha
+// F1073 · o formulário do lembrete também abre na aba Lembretes da ficha
 function formNovoLembrete(c){ return `<details class="lb-novo">
       <summary>＋ novo lembrete</summary>
       <div class="form-linha" style="margin-top:6px">
@@ -44823,7 +44838,7 @@ function quadroDatas(k){
 function prazosDoCliente(cliId){
   const {soltas} = linhasDeDatas(cliId), grupos = new Map();
   for(const x of soltas){ const g = x.casoId || ""; if(!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(x); }
-  const vis = soltas;   // F1072 · a aba Lembretes mostra todas as naturezas (plano de 05.12.2026); F849 · o contador da aba conta só o que a aba mostra
+  const vis = soltas;   // F1073 · a aba Lembretes mostra todas as naturezas (plano de 05.12.2026); F849 · o contador da aba conta só o que a aba mostra
   const hj = hoje(), venc = vis.filter(x=>x.data<hj && !x.aConfirmar).length;
   const lista = soltas.slice().sort((a, b)=>a.data<b.data?-1:a.data>b.data?1:(natDaLinha(a)==="fatal"?-1:0)-(natDaLinha(b)==="fatal"?-1:0));
   return {grupos, total: vis.length, venc, lista};
@@ -44900,7 +44915,7 @@ function calendarioPz(){
 function pzConteudo(cliId){
   const hj = hoje(), em = n => somaDias(hj, n);
   _pzCliId = cliId;
-  _pzCli = prazosDoCliente(cliId).lista;   // F1072 · todas as naturezas na aba Lembretes
+  _pzCli = prazosDoCliente(cliId).lista;   // F1073 · todas as naturezas na aba Lembretes
   _pzCli.forEach((x, i)=>prepPz(x, i, "cli"));
   if(painelPz && painelPz.fonte==="cli"){ const j = _pzCli.findIndex(x=>x.data===painelPz.data && (x.andId||"")===painelPz.andId && (x.rotulo||"")===painelPz.rotulo);
     if(j>=0) setTimeout(()=>abrirPainelPrazo(j, "cli")); }

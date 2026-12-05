@@ -34,7 +34,7 @@ function quadroDatas(k){
 function prazosDoCliente(cliId){
   const {soltas} = linhasDeDatas(cliId), grupos = new Map();
   for(const x of soltas){ const g = x.casoId || ""; if(!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(x); }
-  const vis = soltas;   // F1072 · a aba Lembretes mostra todas as naturezas (plano de 05.12.2026); F849 · o contador da aba conta só o que a aba mostra
+  const vis = soltas;   // F1073 · a aba Lembretes mostra todas as naturezas (plano de 05.12.2026); F849 · o contador da aba conta só o que a aba mostra
   const hj = hoje(), venc = vis.filter(x=>x.data<hj && !x.aConfirmar).length;
   const lista = soltas.slice().sort((a, b)=>a.data<b.data?-1:a.data>b.data?1:(natDaLinha(a)==="fatal"?-1:0)-(natDaLinha(b)==="fatal"?-1:0));
   return {grupos, total: vis.length, venc, lista};
@@ -111,7 +111,7 @@ function calendarioPz(){
 function pzConteudo(cliId){
   const hj = hoje(), em = n => somaDias(hj, n);
   _pzCliId = cliId;
-  _pzCli = prazosDoCliente(cliId).lista;   // F1072 · todas as naturezas na aba Lembretes
+  _pzCli = prazosDoCliente(cliId).lista;   // F1073 · todas as naturezas na aba Lembretes
   _pzCli.forEach((x, i)=>prepPz(x, i, "cli"));
   if(painelPz && painelPz.fonte==="cli"){ const j = _pzCli.findIndex(x=>x.data===painelPz.data && (x.andId||"")===painelPz.andId && (x.rotulo||"")===painelPz.rotulo);
     if(j>=0) setTimeout(()=>abrirPainelPrazo(j, "cli")); }

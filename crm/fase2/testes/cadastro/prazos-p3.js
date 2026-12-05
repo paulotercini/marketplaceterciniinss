@@ -96,7 +96,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   await p.evaluate(async c => { await abrirFicha(c); const m = document.getElementById("modal"); if (m) m.style.display = "none"; abaAtiva = 2; repintarFicha(); }, cB.id);
   await p.waitForTimeout(300);
-  conf("F1072 · cliente sem data tem a aba Lembretes, sem contagem", !!(await p.$('.mt[data-vv="5"]')) && !(await p.$('.mt[data-vv="5"] .mt-pzn')));
+  conf("F1073 · cliente sem data tem a aba Lembretes, sem contagem", !!(await p.$('.mt[data-vv="5"]')) && !(await p.$('.mt[data-vv="5"] .mt-pzn')));
 
   conf("sem erro de página", !erros.length);
   if (erros.length) console.log(erros);

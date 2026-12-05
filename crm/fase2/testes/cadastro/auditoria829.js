@@ -82,7 +82,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("na aba, o item do To Do aparece", /Microsoft To Do/.test(hT));
   conf("a legenda do mês aparece na aba", /pzm-leg/.test(hT));
   const hV = await p.evaluate(c => painelPrazosCliente(c), cV.id);
-  conf("F1072 · a aba Lembretes mostra também a Volta à fila do CRM", /Volta à fila/.test(hV));
+  conf("F1073 · a aba Lembretes mostra também a Volta à fila do CRM", /Volta à fila/.test(hV));
   conf("o filtro do modo só To Do deixa de fora o Retorno do pré-caso", await p.evaluate(() => !doTodoPz({ rotulo: "Retorno do pré-caso" }) && !doTodoPz({ rotulo: "Volta à fila" }) && doTodoPz({ todo: true })));
 
   // ── 2 · Recebido ou A receber, escolhido ──────────────────────────────────────────
