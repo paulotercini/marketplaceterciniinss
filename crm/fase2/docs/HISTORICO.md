@@ -1651,3 +1651,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1096 (05.12.2026, v15.34): com a ficha aberta a lista em faixa passa de 216 para 300 px (opção A escolhida pelo Paulo): nome em uma linha com reticências, lista · espécie, inicial e estrela; menu continua em ícones.
 - F1097 (05.12.2026, v15.35): Pergunte à IA responde em uma linha dentro do próprio quadro roxo, em forma de conversa (últimas três perguntas); a ficha do caso segue na mensagem, sem histórico e sem raciocínio estendido no modelo rápido; sem o dado, responde "Não sei."
 - F1098 (05.12.2026, v15.36): barra Pergunte à IA também nas abas Identificação (sobre os dados cadastrais), Perícias, Honorários e Lembretes; usa o caso aberto ou o primeiro ativo, conversa única por cliente; senha fora da mensagem.
+- F1099 (05.12.2026, v15.37): nas listas, duplo clique na linha abre a ficha completa; o clique simples continua abrindo o painel lateral, após 250 ms (pedido do Paulo).

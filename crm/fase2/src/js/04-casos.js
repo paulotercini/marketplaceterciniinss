@@ -324,7 +324,10 @@ function ligarCartoes(){
       if(e.shiftKey || (_sel.size && el._toque)){ e.preventDefault(); return alternarSel(el); }   // F443 · seleção múltipla
       clearTimeout(el._ult); esconderUltAnot();
       if((e.ctrlKey || e.metaKey) && voltarLigado()) return void window.open(linkFicha(el.dataset.cli), "_blank");   // F828 · a ficha em outra aba
-      if(!e.ctrlKey && !e.metaKey && pcliLigado()) return abrirPainelCli(el);   // F647 · o clique na linha de qualquer lista abre o painel lateral (a extensão F455 saiu)
+      // F1099 · duplo clique abre a ficha completa; o clique simples espera 250 ms para não abrir o painel antes (Paulo, 05.12.2026)
+      clearTimeout(el._umClique);
+      if(e.detail===2 && !el._toque){ if(typeof fecharPainelCli==="function") fecharPainelCli(); return abrirDaLinha(el); }
+      if(!e.ctrlKey && !e.metaKey && pcliLigado()) return void (el._toque ? abrirPainelCli(el) : el._umClique=setTimeout(()=>abrirPainelCli(el), 250));   // F647 · o clique na linha de qualquer lista abre o painel lateral (a extensão F455 saiu)
       if(el.dataset.casos && extLigada() && !e.ctrlKey && !e.metaKey) return alternarExt(el);   // F455 · a linha se estende
       abrirDaLinha(el);
     };
