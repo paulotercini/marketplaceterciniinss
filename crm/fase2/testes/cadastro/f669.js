@@ -82,7 +82,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     return { marcado: [...m.querySelectorAll(".ma-tem")].map(e => e.textContent), leg: (m.querySelector(".ma-leg") || {}).textContent || "" }; });
   // F835 · a mini agenda abre recolhida, com o próximo prazo na linha de cima
   const px = await p.evaluate(() => { const d = document.querySelector(".ma details.ma-dt"); return d && { aberta: d.open, txt: d.querySelector("summary").textContent }; });
-  conf("F835: mini agenda recolhida com a linha Próximo prazo", px && !px.aberta && /Próximo prazo/.test(px.txt) && /\d\d\/\d\d|hoje/.test(px.txt));
+  conf("F1075: mini agenda recolhida com a linha Próximo passo", px && !px.aberta && /Próximo passo/.test(px.txt) && /\d\d\/\d\d|hoje/.test(px.txt));
   // F836 · com a ficha aberta a lista do meio vira faixa; a alça devolve a largura
   const larg = () => p.evaluate(() => Math.round(document.querySelector(".meio").getBoundingClientRect().width));
   const lf = await larg(); await p.click("#lista-alca"); const ll = await larg(); await p.click("#lista-alca");

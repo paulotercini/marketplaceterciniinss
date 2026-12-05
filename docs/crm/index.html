@@ -7619,7 +7619,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.15</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.16</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -46031,18 +46031,18 @@ function miniAgenda(k){
   if(!k || !k.cliente_id) return "";
   if(k.cliente_id!==_pzCliId){ _pzCliId = k.cliente_id; _pzMes = null; _pzDia = null; }
   // F835 · a mini agenda abre recolhida numa linha "Próximo prazo"; o mês inteiro fica a um clique e a escolha vale até fechar o CRM
-  return `<section class="ma" aria-label="Agenda do cliente"><details class="ma-dt"${_maAberta ? " open" : ""} ontoggle="_maAberta=this.open"><summary>${maProximo(k.cliente_id)}</summary><div id="ma-cli">${maConteudo(k.cliente_id)}</div></details></section>`;
+  return `<section class="ma" aria-label="Agenda do cliente"><details class="ma-dt"${_maAberta ? " open" : ""} ontoggle="_maAberta=this.open"><summary>${maProximo(k.cliente_id, k.id)}</summary><div id="ma-cli">${maConteudo(k.cliente_id)}</div></details></section>`;
 }
 let _maAberta = false;
-function maProximo(cliId){
-  const todas = prazosDoCliente(cliId).lista.filter(x=>!x.aConfirmar && (!PZ_SO_TODO || doTodoPz(x))).sort((a, b)=>a.data<b.data ? -1 : a.data>b.data ? 1 : 0);
-  const hj = hoje(), x = todas.find(x=>x.data>=hj), v = todas[0];
-  // F849 · sem prazo futuro, o vencido mais antigo aparece em vez de "nenhum marcado"
-  if(!x && v) return `<span class="ma-px-r">Próximo prazo</span><b class="venc">vencido ${fmtBarra(v.data).slice(0,5)}</b>`;
-  if(!x) return `<span class="ma-px-r">Próximo prazo</span><span class="ma-px-n">nenhum marcado</span>`;
+// F1075 · plano da ficha (05.12.2026): a linha vira "Próximo passo": o item aberto mais urgente deste caso (ou do cliente),
+// o que é e quem age. O vencido mais antigo vem antes do futuro. Todas as naturezas, como na aba Lembretes.
+function maProximo(cliId, casoId){
+  const todas = prazosDoCliente(cliId).lista.filter(x=>!x.aConfirmar && (!casoId || !x.casoId || x.casoId===casoId)).sort((a, b)=>a.data<b.data ? -1 : a.data>b.data ? 1 : 0);
+  const hj = hoje(), x = todas[0] && todas[0].data<hj ? todas[0] : todas.find(x=>x.data>=hj);
+  if(!x) return `<span class="ma-px-r">Próximo passo</span><span class="ma-px-n">nenhum marcado</span>`;
   prepPz(x, 0);
-  const quando = x.data===hj ? "hoje" : fmtBarra(x.data).slice(0,5);
-  return `<span class="ma-px-r">Próximo prazo</span><b>${quando}</b><span class="ma-px-t">${esc(doTodoPz(x) ? "To Do" : ehRetornoPz(x) ? x.rotulo : NAT_ROT[x._nat] || "Lembrete")}</span>`;
+  const venc = x.data<hj, quando = x.data===hj ? "hoje" : fmtBarra(x.data).slice(0,5), q = D.colPorId.get(quemDaLinha(x, cliId));
+  return `<span class="ma-px-r">Próximo passo</span>${venc ? `<b class="venc">vencido ${quando}</b>` : `<b>${quando}</b>`}<span class="ma-px-t">${esc(x._titulo || NAT_ROT[x._nat] || "Lembrete")}${q ? ` · ${esc(q.nome.split(" ")[0])}` : ""}</span>`;
 }
 function maMes(n){
   const d = new Date((_pzMes || hoje().slice(0,7))+"-15T12:00:00"); d.setMonth(d.getMonth()+n); _pzMes = d.toISOString().slice(0,7);
