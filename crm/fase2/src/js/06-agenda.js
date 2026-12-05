@@ -849,7 +849,8 @@ function linhaDia(it){
   const fe = k && k.fase==="outro" ? faseEfetiva(k) : k && k.fase, lst = k && k.fase==="outro" ? semEmoji(listaDe(k)).trim() : "";
   const esp = k ? [k.especie, fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe]].filter(Boolean).join(" · ") : "";
   const doc = t && /^📄/.test(t.titulo||"") && cli;   // o documento pedido: âmbar, e a ação é cobrar
-  const sub = [it.selo && it.selo!==oque && !it.avisar ? it.selo : "", esp, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
+  const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
+  const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", it.selo && it.selo!==oque && !it.avisar ? it.selo : "", esp, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
     tc && tc.iniciada_em && !tc.concluida_em ? "em andamento" : "", tc && Array.isArray(tc.etapas) && tc.etapas.length ? `etapas ${tc.etapas.filter(e=>e.feito).length}/${tc.etapas.length}` : "",
     tc && tc.papel==="revisa" ? "revisa" : "", it.extra||""].filter(Boolean).join(" · ");
   const nat0 = it.fatal ? "fatal" : tc && tc.natureza ? tc.natureza : ev || it.evPassado || it.avisar || it.novEv ? "compromisso"
@@ -867,7 +868,7 @@ function linhaDia(it){
   const selK = t ? "t"+t.id : tc ? "tc"+tc.id : k ? `k${k.id}|${it.selo||""}|${d}` : "";
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
-  return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
+  return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
     ${d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}${oque ? `<span class="md-oque"> · ${esc(oque)}</span>` : ""}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
