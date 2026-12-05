@@ -38,3 +38,12 @@ test("rápido usa o modelo rápido com esforço baixo", () => {
   assert.equal(c.output_config.effort, "low");
   assert.equal(m.corpo("p", [], "tok").model, "claude-opus-5-5");
 });
+
+test("rápido responde em uma linha, sem histórico e sem raciocínio estendido", () => {
+  const c = m.corpo("p", [{ papel: "pergunta", texto: "a" }, { papel: "resposta", texto: "b" }], "tok", true);
+  assert.equal(c.system, m.SISTEMA_RAPIDO);
+  assert.match(c.system, /UMA linha/);
+  assert.match(c.system, /Não sei/);
+  assert.equal(c.thinking, undefined);
+  assert.deepEqual(c.messages, [{ role: "user", content: "p" }]);
+});
