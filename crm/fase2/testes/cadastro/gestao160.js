@@ -109,7 +109,7 @@ FIX.leads = [{ id: "l1", nome: "Prospecto Fictício Alves", telefone: "(16) 9999
   const deleg = await p.evaluate(() => {
     // F236 · Delegadas por mim virou seção recolhida (<details class="pl-grupo">) no pé do Meu Dia
     const sec = [...document.querySelectorAll(".pl-grupo")].find(x => /Delegadas por mim/.test(x.textContent));
-    return { n: sec.querySelector(".pl-n").textContent.trim(), linhas: sec.querySelectorAll(".ag-linha").length,
+    return { n: sec.querySelector(".pl-n").textContent.trim(), linhas: sec.querySelectorAll(".md-lin").length,
       txt: (sec.textContent + " " + [...sec.querySelectorAll("[title]")].map(e => e.title).join(" ")).replace(/\s+/g, " "), revisa: !!document.querySelector(".ag-revisa") || [...document.querySelectorAll(".md-lin .pzc-sub")].some(e => /(^| · )revisa( · |$)/.test(e.textContent)) };   // E3.1f · na linha única o "revisa" vai no apoio
   });
   conf("o Meu Dia lista a tarefa que delegou à Amanda, vencida, e só ela", deleg.n === "1" && deleg.linhas === 1 && /Aurélia Ficta/.test(deleg.txt) && /réplica/.test(deleg.txt));

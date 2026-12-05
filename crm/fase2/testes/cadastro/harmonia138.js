@@ -66,13 +66,13 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
     const seg = document.querySelector(".seg-colab");
     const l0 = cs[0];
     return { n: cs.length, colados: cs.every(c => c.closest(".pl-grupo") && getComputedStyle(c).borderRadius === "0px"),
-      dataPrimeiro: !!(l0 && l0.querySelector(".ag-data") && l0.querySelector(".ag-txt").getBoundingClientRect().left < l0.querySelector(".ag-data").getBoundingClientRect().left && l0.lastElementChild.classList.contains("acoes")),
-      espMono: !!(document.querySelector(".ag-esp") && /^"?Inter/i.test(getComputedStyle(document.querySelector(".ag-esp")).fontFamily)),
+      dataPrimeiro: !!(l0 && l0.querySelector(".pzc-dia") && l0.querySelector(".pzc-dia").getBoundingClientRect().left < l0.querySelector(".pzc-o").getBoundingClientRect().left && l0.querySelector(".md-est")),
+      espMono: !!(document.querySelector(".md-lin .pzc-sub") && /^"?Inter/i.test(getComputedStyle(document.querySelector(".md-lin .pzc-sub")).fontFamily)),
       segLinha: !!(seg && new Set([...seg.children].map(b => Math.round(b.getBoundingClientRect().top))).size === 1),
       sub: document.getElementById("sub-lista").textContent };
   });
   conf(`cada seção é um bloco, com as linhas separadas por um fio (${plan.n})`, plan.n >= 4 && plan.colados);
-  conf("F437 · o nome abre a linha, a data vem depois e a ⭐ fecha a linha", plan.dataPrimeiro);
+  conf("F1088 · a data abre a linha, o nome vem depois e a ⭐ fecha a linha", plan.dataPrimeiro);
   conf("F144 · a espécie com a lista vai em selo (F304: na letra da interface, a mono é só do número que se copia)", plan.espMono);
   conf("F144 · o filtro por pessoa cabe numa linha só", plan.segLinha);
   conf("F144 · a frase do topo diz o dia e o que vence", /\d+ (vencidas?|para hoje)/.test(plan.sub) && /de \p{L}+\./u.test(plan.sub));
@@ -108,17 +108,16 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   const lista = await p.evaluate(async () => {
     visao = "fase:inss"; render(); await new Promise(r => setTimeout(r, 200));
     const l = document.querySelector("#conteudo-meio .cartao[data-cli]");
-    const r = { agenda: !!(l && l.classList.contains("ag-linha") && l.querySelector(".ag-data") && l.lastElementChild.classList.contains("acoes")),
+    const r = { agenda: !!(l && l.classList.contains("md-lin") && l.querySelector(".pzc-dia") && l.querySelector(".md-est")),
       semCpf: !/#\d{3}\.\d{3}/.test(document.getElementById("conteudo-meio").textContent) };
     abrirFicha(l.dataset.cli); await new Promise(r => setTimeout(r, 900));
-    const ls = [...document.querySelectorAll("#conteudo-meio .ag-linha")];
-    r.umaLinha = ls.length > 0 && ls.every(x => x.getBoundingClientRect().height <= 44)
-      && ls.every(x => getComputedStyle(x.querySelector(".ag-selos")).display === "none");
+    const ls = [...document.querySelectorAll("#conteudo-meio .md-lin")];
+    r.umaLinha = ls.length > 0 && ls.every(x => x.getBoundingClientRect().height <= 96);   // título em até três linhas na coluna estreita
     fecharFicha(false); visao = "planejado"; render();
     return r;
   });
-  conf("F147 · as listas usam a linha da agenda e não mostram o #CPF", lista.agenda && lista.semCpf);
-  conf("F147 · com a ficha aberta, cada item cabe numa linha só", lista.umaLinha);
+  conf("F1088 · as listas usam a linha do Meu Dia e não mostram o #CPF", lista.agenda && lista.semCpf);
+  conf("F1088 · com a ficha aberta, cada item mantém a altura da linha única", lista.umaLinha);
 
   // F140 · o círculo de concluir a tarefa era um <span> vazio de 0×0 px
   await p.evaluate(() => { visao = "particulares"; render(); }); await p.waitForTimeout(300);

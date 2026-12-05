@@ -55,7 +55,7 @@ FIX.tarefas = [{ id: "t-f441", titulo: "Tarefa pessoal fictícia", concluida: fa
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(() => { filtroPlanColab = null; filtroPlanNat = ""; visao = "planejado"; render(); });
   await p.waitForTimeout(300);
-  const linha = id => p.locator(`.cartao.ag-linha[data-casos="${id}"]`).first();
+  const linha = id => p.locator(`.cartao.md-lin[data-casos="${id}"]`).first();
   await linha(RET).click({ modifiers: ["Shift"] });
   await linha(FAT).click({ modifiers: ["Shift"] });
   conf("o Shift+clique marca as linhas", await p.locator(".cartao.sel").count() === 2);

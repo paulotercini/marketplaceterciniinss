@@ -1222,7 +1222,7 @@ async function montarPlanoPat(arquivo){
   return plano;
 }
 
-// F1073 · a correção automática da auditoria guarda o valor anterior em config_app.auditoria_desfazer; este botão o devolve
+// F1088 · a correção automática da auditoria guarda o valor anterior em config_app.auditoria_desfazer; este botão o devolve
 function audDesfazer(){ try{ return JSON.parse(cfgApp("auditoria_desfazer")||"null"); }catch(e){ return null; } }
 async function desfazerCorrecaoAuditoria(){
   const d = audDesfazer(); if(!d || d.desfeito) return;

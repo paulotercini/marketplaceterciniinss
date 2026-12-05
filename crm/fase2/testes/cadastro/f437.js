@@ -61,23 +61,22 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   const ab = () => p.evaluate(() => { const d = document.getElementById("topo-mais"); d.open = true; });
   const clic = (q, v) => p.evaluate(([q, v]) => document.querySelector(`[data-lopc="${q}"][data-v="${v}"]`).click(), [q, v]);
   await p.evaluate(() => { visao = "planejado"; render(); }); await p.waitForTimeout(300);
-  const l = await p.evaluate(() => { const c = document.querySelector("#conteudo-meio .ag-linha[data-cli]"); if (!c) return null;
+  // F1088 · a linha única do Meu Dia em todas as listas: a data abre a linha, a ⭐ a fecha, sem Concluir, sem ⋯ e sem cabeçalho de tabela
+  const l = await p.evaluate(() => { const c = document.querySelector("#conteudo-meio .md-lin[data-cli]"); if (!c) return null;
     const x = s => c.querySelector(s) && c.querySelector(s).getBoundingClientRect().left;
-    return { txt: x(".ag-txt"), data: x(".ag-data"), av: x(".avatares"), slot: x(".ag-slot"), est: x(".acoes [data-estrela]"),
-      ultima: c.lastElementChild.classList.contains("acoes") }; });
-  conf("o nome abre a linha, antes da data", l && l.txt < l.data);
-  conf("a ⭐ fecha a linha, à direita do responsável e do concluir", l && l.ultima && l.est > l.av && l.est >= l.slot);
-  // F444 · no computador, colunas iguais em todas as linhas, o cabeçalho e a ⭐ à vista sem passar o mouse
+    return { txt: x(".pzc-o"), data: x(".pzc-dia"), av: x(".pzc-quem"), est: x(".md-est [data-estrela]"),
+      sem: !c.querySelector(".md-mais") && !/Concluir/.test(c.innerText) }; });
+  conf("a data abre a linha, antes do nome", l && l.data < l.txt);
+  conf("a ⭐ fecha a linha, à direita do responsável, sem Concluir nem ⋯", l && l.est > l.av && l.sem);
   await p.mouse.move(5, 5);
-  const col = await p.evaluate(() => { const ls = [...document.querySelectorAll("#conteudo-meio .ag-linha")];
+  const col = await p.evaluate(() => { const ls = [...document.querySelectorAll("#conteudo-meio .md-lin")];
     const xs = s => new Set(ls.map(c => c.querySelector(s)).filter(Boolean).map(e => Math.round(e.getBoundingClientRect().left)));
-    const e = document.querySelector("#conteudo-meio .ag-linha [data-estrela]");
-    return { n: ls.length, data: xs(".ag-data").size, est: xs(".acoes").size, op: e && getComputedStyle(e).opacity,
-      th: [...document.querySelectorAll("#conteudo-meio .ag-th span")].map(x => x.textContent).join(),
-      lista: (document.querySelector("#conteudo-meio .ag-linha .ag-c-lista") || {}).offsetWidth }; });
+    const e = document.querySelector("#conteudo-meio .md-lin [data-estrela]");
+    return { n: ls.length, data: xs(".pzc-dia").size, est: xs(".md-est").size, op: e && getComputedStyle(e).opacity,
+      th: !!document.querySelector("#conteudo-meio .ag-th") }; });
   conf(`F444: data e ⭐ na mesma coluna em ${col.n} linhas (${col.data}, ${col.est})`, col.n > 2 && col.data === 1 && col.est === 1);
   conf(`F444: a ⭐ à vista sem o mouse (${col.op})`, col.op === "1");
-  conf(`F444: cabeçalho Cliente, Lista, Etapa, Tipo, Prazo e coluna da lista (${col.th})`, col.th === "Cliente,Lista,Etapa,Tipo,Prazo" && col.lista > 0);
+  conf("F1088: sem o cabeçalho de tabela", !col.th);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   await ab();
   const menu = await p.evaluate(() => [...document.querySelectorAll("#lista-opc .lo-ln > span")].map(e => e.textContent));
@@ -87,12 +86,12 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   conf(`agrupar por espécie põe uma seção por espécie (${g})`, g.includes("B21") && !g.includes("Hoje") && g.at(-1) === "esp");
   await ab(); await clic("agrupar", "data");
   await ab(); await clic("ordem", "alfa"); await p.waitForTimeout(200);
-  const nomes = await p.evaluate(() => [...document.querySelectorAll('#conteudo-meio .pl-grupo[data-tom="venc"] .ag-linha .ag-txt b')].map(b => b.textContent));
+  const nomes = await p.evaluate(() => [...document.querySelectorAll('#conteudo-meio .pl-grupo[data-tom="venc"] .md-lin .pzc-t')].map(b => b.firstChild.textContent));
   conf(`ordenar por nome põe as vencidas em ordem alfabética (${nomes.length})`, nomes.length > 1 && nomes.every((n, i) => !i || nomes[i - 1].localeCompare(n, "pt") <= 0));
   await ab(); await clic("ordem", "prazo");
   await ab(); await clic("vis", "cartoes"); await p.waitForTimeout(200);
   conf("Visualizar Cartões põe cada linha num quadro", await p.evaluate(() => document.getElementById("conteudo-meio").classList.contains("vis-cartoes")
-    && getComputedStyle(document.querySelector("#conteudo-meio .ag-linha")).borderTopLeftRadius === "10px"));
+    && getComputedStyle(document.querySelector("#conteudo-meio .md-lin")).borderTopLeftRadius === "10px"));
   await p.screenshot({ path: "f437-cartoes.png" });
   await ab(); await clic("vis", "compacta");
   await ab(); await clic("per", "nao");
@@ -118,7 +117,7 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
   // F438 · o mouse parado sobre a linha mostra a última anotação; o clique continua abrindo a ficha
   await p.evaluate(() => { document.getElementById("topo-mais").open = false; visao = "planejado"; render(); });
   await p.waitForTimeout(200);
-  const lin = p.locator("#conteudo-meio .ag-linha[data-casos]").first();
+  const lin = p.locator("#conteudo-meio .md-lin[data-casos]").first();
   await lin.hover({ position: { x: 60, y: 10 } }); await p.waitForTimeout(800);
   const ua = await p.evaluate(() => { const e = document.getElementById("ult-anot"); return e && e.classList.contains("on") ? e.innerText : ""; });
   conf(`o mouse sobre a linha mostra a última anotação (${ua.replace(/\n/g, " | ")})`, /Última anotação/.test(ua) && /Registro fictício/.test(ua));

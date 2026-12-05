@@ -107,7 +107,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     // E3.1f · no Corrigir hoje (linha única) a ⭐ mora no menu da linha: o apoio escondido (.md-sec) tem de trazê-la
     const md = [...document.querySelectorAll("#conteudo-meio .md-lin")].filter(e => e.offsetParent);
     return { n: ls.length + md.length, semEstrela: ls.filter(l => !l.querySelector(".acoes .acao-card:not(.fogo)")).length
-      + md.filter(l => !l.querySelector(".md-sec :is([data-estrela],[data-estrela-t],[data-estrela-cli])")).length, xEst: xs(".acoes .acao-card:not(.fogo)"), xAv: xs(".avatares .avatar.mini") }; });
+      + md.filter(l => !l.querySelector(".md-est :is([data-estrela],[data-estrela-t],[data-estrela-cli])")).length, xEst: xs(".acoes .acao-card:not(.fogo)"), xAv: xs(".avatares .avatar.mini") }; });
   conf("toda linha tem a ⭐ (F464)", reta.n > 3 && reta.semEstrela === 0) || console.log(JSON.stringify(reta));
   conf("a inicial e a ⭐ em linha reta (F464)", reta.xEst.length <= 1 && reta.xAv.length <= 1) || console.log(JSON.stringify(reta));
     const oqueVis = await p.evaluate(() => [...document.querySelectorAll("#conteudo-meio .ag-linha .ag-oque")].filter(e => e.offsetParent).length);
