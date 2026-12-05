@@ -66,7 +66,7 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   };
   const { p, ctx } = await abrir(1440);
   const linha = id => p.locator(`.cartao[data-casos="${id}"]`).first();
-  await linha(RET).locator(".ag-txt b").click(); await p.waitForTimeout(400);
+  await linha(RET).locator(".pzc-t").click(); await p.waitForTimeout(400);
   const pc = p.locator("#pcli");
   conf("o nome abre o painel", await pc.count() === 1 && await pc.isVisible());
   conf("a lista continua à vista", await linha(RET).isVisible());
@@ -92,11 +92,11 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   await p.screenshot({ path: "f645-painel.png" });
   await p.keyboard.press("Escape"); await p.waitForTimeout(100);
   conf("Esc fecha", await p.locator("#pcli").count() === 0);
-  await linha(RET).locator(".ag-data").click(); await p.waitForTimeout(300);
+  await linha(RET).locator(".pzc-dia").click(); await p.waitForTimeout(300);
   conf("o resto da linha também abre o painel, sem a extensão", await p.locator("#pcli").count() === 1 && await p.locator(".ag-ext").count() === 0);
   await ctx.close();
   const c2 = await abrir(390);
-  await c2.p.locator(`.cartao[data-casos="${RET}"] .ag-txt b`).first().click(); await c2.p.waitForTimeout(400);
+  await c2.p.locator(`.cartao[data-casos="${RET}"] .pzc-t`).first().click(); await c2.p.waitForTimeout(400);
   const larg = await c2.p.evaluate(() => document.getElementById("pcli")?.getBoundingClientRect().width || 0);
   conf("no celular ocupa a tela", larg >= 380);
   await c2.p.screenshot({ path: "f645-celular.png" });
