@@ -11,7 +11,7 @@ Esta skill realiza auditoria técnico-jurídica de Perfis Profissiográficos Pre
 
 ## Fluxo de Trabalho
 
-1. Receba o PPP (PDF ou texto colado na conversa).
+1. Receba o PPP (PDF ou texto colado na conversa). Antes de pedir o arquivo, busque-o pelo conector do CRM (`documentos_caso` e `ler_documento`), na forma da Fase 0-CRM de `base-protocolo-operacional-escritorio`, seção 1 (Onda 189, 05.12.2026). Pede-se o anexo apenas quando o CRM não o devolver.
 2. Havendo vários PPPs do mesmo segurado, analise-os em ordem cronológica.
 3. Execute a auditoria período a período, pelos sete eixos abaixo.
 4. Para cada agente, consulte a skill própria (seção "Checklist rápido por tipo de agente").
@@ -58,10 +58,17 @@ A análise apresentada ao usuário deve conter, obrigatoriamente, as seguintes s
 Nome, CPF, empresa, CNPJ, data de admissão, data de saída (ou vínculo ativo), data de emissão do PPP.
 
 ### 2. SÍNTESE DOS PERÍODOS
-Quadro-resumo de todos os períodos declarados no PPP, com cargo, função, setor, agente nocivo e intensidade.
+Tabela obrigatória (Onda 189, 05.12.2026), logo depois da identificação, com uma linha por período e por agente, nestas colunas:
+
+| Período | Setor e cargo | Agente (código do Anexo IV) | Intensidade ou concentração (campo 15.4) | Técnica (campo 15.5: NHO 01, NEN, NR-15 Anexo n) | Limite de tolerância vigente no período | Acima do limite? | EPI eficaz declarado | Responsável técnico no período | Resultado provável |
+|---|---|---|---|---|---|---|---|---|---|
+
+O limite de tolerância segue a norma do período. Para ruído, acima de 80 dB(A) até 05/03/1997, acima de 90 dB(A) de 06/03/1997 a 18/11/2003 e NEN acima de 85 dB(A) desde 19/11/2003, com NHO 01 ou NR-15 e NEN a partir de 19/11/2003 (Tema 174/TNU) [CONFERIDO em `base-especial-ruido`, tabela de limites, e no Anexo IV do Decreto 3.048/99, código 2.0.1, redação do Decreto 4.882/2003]. Antes de aplicar o limite de outro agente, conferi-lo na skill própria do agente e marcar [CONFERIDO]; sem conferência, a célula traz "Não localizado".
+
+O "Resultado provável" de cada linha é "sim", "não" ou "duvidoso". No relatório no chat a tabela é admitida, porque as preferências do titular permitem tabela para comparar valores e períodos.
 
 ### 3. ANÁLISE PERÍODO A PERÍODO
-Para cada período, em subseções separadas, apresentar os sete eixos obrigatórios descritos acima. O eixo da metodologia nunca pode ser omitido, mesmo quando o enquadramento se dá por outra via (como categoria profissional).
+Desde a Onda 189, esta seção aprofunda apenas as linhas da tabela da seção 2 com resultado "não" ou "duvidoso"; a linha "sim" fica na tabela. Para cada período aprofundado, em subseções separadas, apresentar os sete eixos obrigatórios descritos acima. O eixo da metodologia nunca pode ser omitido, mesmo quando o enquadramento se dá por outra via (como categoria profissional).
 
 ### 4. ANÁLISE DE EPI/EPC
 Seção consolidada sobre a eficácia declarada de equipamentos de proteção, incluindo a aplicação do Tema 555/STF e a identificação de preenchimento ambíguo.

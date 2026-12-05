@@ -15,6 +15,7 @@ Judiciario. Muda a subpasta, a numeracao/ordem dos arquivos e a peca (peticao
 administrativa de 1 folha, sem lei/decreto).
 
 ## 1. Acesso e carregamento
+- **Fase 0-CRM (Onda 189, 05.12.2026).** Antes de pedir qualquer anexo ao titular, ler o caso pelo conector "CRM Tercini (assistente)" na ordem fixada em `base-protocolo-operacional-escritorio`, seção 1, Fase 0-CRM (`buscar_clientes`, `ficha_cliente`, `tarefas_caso` e `anotacoes_caso`, `processo_inteiro`, `documentos_caso` e `ler_documento`). Ao titular pede-se apenas o documento que o conector não devolver, pelo nome. Sem o conector na sessão, dizê-lo em uma linha e então pedir o anexo.
 - Leia o caso no CRM antes do To Do: `buscar_clientes` (nome ou CPF), `ficha_cliente`, `analises_caso` e `anotacoes_caso`. O To Do segue em transição como histórico, na forma da regra 1 de `base-protocolo-operacional-escritorio`.
 - `python3 graph_bootstrap.py`.
 - Localize a tarefa do cliente no To Do (por nome/CPF) com `graph_client`; use a

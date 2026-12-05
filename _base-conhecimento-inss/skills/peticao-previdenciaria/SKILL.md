@@ -1,13 +1,17 @@
 ---
 name: peticao-previdenciaria
-description: "Criação de petições previdenciárias no padrão do escritório Paulo Roberto Tercini Filho (OAB/SP 331.110), incluindo política de tutela de urgência e liminar. Use SEMPRE que pedir para redigir, criar, gerar ou montar qualquer petição, recurso, réplica, embargos, agravo, pedido de uniformização, recurso administrativo, recurso especial ao CRPS, mandado de segurança ou qualquer peça processual previdenciária. Use quando mencionar petição inicial, recurso inominado, embargos de declaração, agravo interno, pedido TNU, recurso ordinário, recurso especial CRPS, ação de concessão, ação de restabelecimento, pensão por morte, aposentadoria, auxílio-doença, BPC/LOAS, tutela de urgência, tutela antecipada, liminar, antecipação de tutela, medida liminar. Fase 0, consultar o MCP acervo, vedado reaproveitar texto de um cliente em peça de outro. NÃO use para análise de casos, pareceres ou respostas que não resultem em documento formal. Toda peça segue o Método Tercini (Onda 174), em Markdown medido e convertido."
+description: "Criação de petições previdenciárias no padrão do escritório Paulo Roberto Tercini Filho (OAB/SP 331.110), incluindo política de tutela de urgência e liminar. Use SEMPRE que pedir para redigir, criar, gerar ou montar qualquer petição, recurso, réplica, embargos, agravo, pedido de uniformização, recurso administrativo, recurso especial ao CRPS, mandado de segurança ou qualquer peça processual previdenciária. Use quando mencionar petição inicial, recurso inominado, embargos de declaração, agravo interno, pedido TNU, recurso ordinário, recurso especial CRPS, ação de concessão, ação de restabelecimento, pensão por morte, aposentadoria, auxílio-doença, BPC/LOAS, tutela de urgência, tutela antecipada, liminar, antecipação de tutela, medida liminar. Fase 0-CRM, ler o caso no CRM antes de pedir anexo; Fase 0-B, consultar o MCP acervo, vedado reaproveitar texto de um cliente em peça de outro. NÃO use para análise de casos, pareceres ou respostas que não resultem em documento formal. Toda peça segue o Método Tercini (Onda 174), em Markdown medido e convertido."
 ---
 
 # Petições Previdenciárias do Escritório Paulo Tercini
 
 Toda peça sai em .docx no padrão visual do escritório, com cabeçalho timbrado e títulos em tabela preta. A partir da Onda 140 a redação e a formatação são etapas SEPARADAS, porque escrever prosa dentro de código docx-js degradava o texto, e as regras de estilo se perdiam entre milhares de palavras de mecânica.
 
-## Fase 0, consultar o acervo do escritório (Onda 149)
+## Fase 0-CRM, ler o caso no CRM (Onda 189, 05.12.2026)
+
+**Fase 0-CRM (Onda 189, 05.12.2026).** Antes de pedir qualquer anexo ao titular, ler o caso pelo conector "CRM Tercini (assistente)" na ordem fixada em `base-protocolo-operacional-escritorio`, seção 1, Fase 0-CRM (`buscar_clientes`, `ficha_cliente`, `tarefas_caso` e `anotacoes_caso`, `processo_inteiro`, `documentos_caso` e `ler_documento`). Ao titular pede-se apenas o documento que o conector não devolver, pelo nome. Sem o conector na sessão, dizê-lo em uma linha e então pedir o anexo. A Fase 0-CRM vem antes da Fase 0-B.
+
+## Fase 0-B, consultar o acervo do escritório (Onda 149, renomeada na Onda 189)
 
 Antes de escrever a primeira linha, consulta-se o MCP `acervo` para ver como o escritório já sustentou a tese. É passo do fluxo, não sugestão. A busca começa por `buscar_tese_acervo` pelo termo da tese e SEM filtro de benefício, que é o campo fraco, e o trecho encontrado se lê inteiro por `obter_trecho_acervo`, porque o resultado da busca vem cortado no meio da frase. Consulta que zera pede uma palavra a menos antes de virar conclusão sobre o acervo.
 
@@ -21,11 +25,15 @@ A forma de pesquisar, os filtros confiáveis e os que não são, e o que foi med
 
 **Fase 1, redigir em Markdown.** A peça inteira é escrita como texto, num arquivo `peca.md`, com a gramática mínima da seção seguinte. Nesta fase a única preocupação é o que se diz e como se diz. Nenhuma linha de JavaScript.
 
-**Fase 2, medir.** Rodar `python3 scripts/medir_peca.py peca.md --tipo inicial` (ou `inominado`, `laudo`, `crps`, `embargos`, `comum`, `memorial`, `ms`). O script devolve PASSA ou FALHA com a lista exata dos parágrafos fora do padrão. Peça que FALHA não segue. Reescreve-se o que o script apontou e mede-se de novo, quantas vezes for preciso. O relatório final da peça transcreve a última medição.
+**Extensão desde a primeira versão (Onda 189, 05.12.2026).** A primeira versão já nasce na extensão de referência do tipo de peça (inicial cerca de 7 páginas e 6 seções; recurso inominado e apelação cerca de 4 páginas e 5 seções; mandado de segurança cerca de 5 páginas e 4 seções; embargos cerca de 2 páginas, uma seção por vício; recurso ao CRPS e manifestação sobre laudo cerca de 3 páginas; petição comum 1 a 2 páginas). A extensão é referência e não autoriza cortar fato, prova ou raciocínio necessário.
+
+**Fase 2, medir.** Rodar `python3 scripts/medir_peca.py peca.md --tipo inicial` (ou `inominado`, `laudo`, `crps`, `embargos`, `comum`, `memorial`, `ms`). O script devolve PASSA ou FALHA com a lista exata dos parágrafos fora do padrão. Peça que FALHA não segue. Reescreve-se o que o script apontou e mede-se de novo, quantas vezes for preciso. O relatório final da peça transcreve a última medição. **Extensão (Onda 189, 05.12.2026).** O script informa a estimativa de páginas e a referência do tipo, e acusa FALHA quando a peça excede a referência em mais de 20%. Nesse caso, o enxugamento ocorre antes da Fase 2-A, pela passada da Camada 6 da `base-revisao-peticao-aprofundada`, retirando repetição e fundamento acessório, nunca fato, prova ou raciocínio.
 
 **Fase 2-A, cadeia de cada pedido e linguagem do juízo (regra permanente de 12/10/2026, execução obrigatória desde a Onda 180).** Antes de converter, despachar o `peca.md`, o inventário de provas com IDs e, quando houver, o CNIS e a planilha ao agente `base-conhecimento-inss:revisor-cadeia-do-pedido`, que lê a peça sem tê-la redigido e aplica o mandato do titular pelo protocolo de `base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md`. Em peça endereçada a Catanduva, despachar na mesma mensagem o agente `base-conhecimento-inss:juiz-catanduva`. Cada correção pontual devolvida (trecho atual e trecho corrigido) se aplica no `peca.md`, sem reescrever a peça, e mede-se de novo. Elo que depende de documento ausente vira pendência de juntada. Os blocos devolvidos se gravam em `peca.cadeia.md`, ao lado do `peca.md`, com o título LINGUAGEM DO JUÍZO para o bloco de linguagem do `juiz-catanduva`. O `md2docx.js` não converte sem esse arquivo e sai com código 3. Na entrega, a mensagem ao titular diz em uma frase quantos pedidos foram conferidos, quantas correções entraram e qual pendência restou, e o `peca.cadeia.md` segue anexo.
 
 **Fase 3, converter.** Rodar `node scripts/md2docx.js peca.md saida.docx --logo <caminho da logo>`, que exige o `peca.cadeia.md` da Fase 2-A (`--sem-cadeia` apenas em documento que não seja peça) (na primeira vez, `npm install` dentro de `scripts/`, que instala o `docx`) (com `--crps` para recuo de 4 cm nas peças administrativas). O script aplica cabeçalho, logo, fonte, margens, títulos pretos, citações recuadas, tabelas e o fecho com local, data e assinatura. Depois, converter em PDF e abrir a primeira página para conferência visual, como sempre.
+
+**Revisão aprofundada sem pedido (Onda 189, 05.12.2026).** Concluída a Fase 3, a skill aciona `base-revisao-peticao-aprofundada` sem pedido do titular, com a revisão adversarial das Etapas 6 e 7. A entrega não termina antes do relatório de revisão.
 
 **Primeira versão completa (29/11/2026).** A peça sai da primeira conversão já com o negrito nas partes principais e no dado decisivo de cada seção, como manda o padrão de escrita (item 1.6), e com a data do fecho escrita como `@fecho DD/MM/AAAA` quando o protocolo não for no dia da geração. Nos vídeos de trabalho o titular pediu "colocar negrito" cerca de seis vezes numa mesma peça, e cada pedido custou uma releitura integral no Word.
 
@@ -293,7 +301,7 @@ Antes de gerar qualquer petição, esta skill aciona automaticamente as skills c
 - `mandado-seguranca-previdenciario` + `ms-competencia-autoridade-coatora`, em MS
 - `auditoria-laudo-pericial`, `auditoria-ppp`, quando houver laudo/PPP para auditar
 - `printscreen-impacto`, para inserção de documentos reais com destaque
-- MCP `acervo`, na Fase 0, para ler o que o escritório já sustentou, e MCP `normas` pela `base-legislacao-fontes-primarias` quando for citar dispositivo
+- MCP `acervo`, na Fase 0-B, para ler o que o escritório já sustentou, e MCP `normas` pela `base-legislacao-fontes-primarias` quando for citar dispositivo
 - `reafirmacao-der` e `base-cpc-tutela-provisoria-previdenciaria`, conforme a política de tutela acima
 
 Os alertas que se conferem antes de redigir, prévio requerimento administrativo (Tema 350/STF), efeitos financeiros (Tema 1124/STJ), decadência do art. 103 da Lei 8.213/91 e competência, estão em um único lugar, a seção VERIFICAÇÕES AUTOMÁTICAS OBRIGATÓRIAS da `base-revisao-peticao-aprofundada`.

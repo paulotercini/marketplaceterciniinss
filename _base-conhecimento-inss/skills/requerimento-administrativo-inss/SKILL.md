@@ -5,6 +5,10 @@ description: "Skill de requerimentos administrativos ao INSS (requerimento de be
 
 # Skill de Requerimentos Administrativos ao INSS
 
+## Fase 0-CRM
+
+**Fase 0-CRM (Onda 189, 05.12.2026).** Antes de pedir qualquer anexo ao titular, ler o caso pelo conector "CRM Tercini (assistente)" na ordem fixada em `base-protocolo-operacional-escritorio`, seção 1, Fase 0-CRM (`buscar_clientes`, `ficha_cliente`, `tarefas_caso` e `anotacoes_caso`, `processo_inteiro`, `documentos_caso` e `ler_documento`). Ao titular pede-se apenas o documento que o conector não devolver, pelo nome. Sem o conector na sessão, dizê-lo em uma linha e então pedir o anexo.
+
 ## Princípio Fundamental
 
 Requerimento administrativo não é petição judicial. O destinatário é o servidor do INSS, vinculado a normas internas (instruções normativas, portarias, manuais e checklists), que aplica o entendimento consolidado do órgão.

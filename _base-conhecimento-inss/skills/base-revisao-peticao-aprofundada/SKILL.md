@@ -32,19 +32,21 @@ Etapa 2. `analista-cnis`, apenas em peça cuja causa de pedir dependa de tempo, 
 Etapa 3. Camadas 1 a 5 desta skill, formal, normativa, fática, argumentativa e integridade probatória, e a cadeia de cada pedido (Camada 5-A).
 Etapa 4. Juristas Conferentes, de um a três pelo tema, mais o transversal quando cabível, disparados em paralelo.
 Etapa 5. Processualistas Conferentes, de um a três pela fase, disparados na mesma mensagem da Etapa 4. Na mesma mensagem segue o `conferente-tema-1124` em toda peça que fixe ou discuta o termo inicial dos efeitos financeiros (Onda 178).
-Etapa 6. `red-team-peticao`, a contestação do INSS.
+Etapa 6. `red-team-peticao`, a contestação do INSS. Desde a Onda 189 (05.12.2026), as Etapas 6 e 7 rodam em toda peça, sem pedido do titular, e substituem o prompt de três fases de revisão adversarial que o titular colava à mão.
 Etapa 7. `julgador-opositor`, o julgador que procura razão para não acolher, recebendo o relatório da Etapa 6.
 Etapa 7-A. `juiz-catanduva`, na mesma mensagem da Etapa 7, em toda peça dirigida à Subseção de Catanduva (Onda 179). Simula a sentença com os critérios e as fórmulas reais do juízo e aponta os trechos fora da linguagem da unidade.
 Etapa 8. Decisor administrativo simulado, apenas em peça dirigida ao INSS ou ao CRPS.
 Etapa 9. `black-team`, apenas em peça de ALTO RISCO ou por pedido expresso, recebendo todos os relatórios anteriores.
-Etapa 10. Camada 6, aferição de extensão e passada de enxugamento sem meta, depois de recebidos todos os pareceres, porque o pipeline é aditivo e o enxugamento vem por último.
-Etapa 11. Relatório consolidado no chat em até 250 palavras, com o detalhe em arquivo, com recepção dos achados pela disciplina da Onda 99 e fluxo pós-revisão.
+Etapa 10. Camada 6, aferição de extensão e passada de enxugamento sem meta, depois de recebidos todos os pareceres, porque o pipeline é aditivo e o enxugamento vem por último. A Etapa 10 compara a extensão final com a referência do tipo (Onda 189, 05.12.2026). Excedido o limite de 20% sobre a referência, a skill entrega a versão enxuta e a lista do que retirou, sem perguntar.
+Etapa 11. Relatório consolidado no chat em até 250 palavras, aberto pela extensão final ("N páginas, referência M") (Onda 189, 05.12.2026), com o detalhe em arquivo, com recepção dos achados pela disciplina da Onda 99 e fluxo pós-revisão.
 
 ## REGRA ZERO - PROTOCOLO ANTI-ALUCINAÇÃO DE 5 NÍVEIS
 
 Esta verificação é TRANSVERSAL e prevalece sobre as cinco camadas. Aplica-se a TODA citação de lei, decreto, IN, portaria, EC, LC, súmula, tema repetitivo, repercussão geral, enunciado CRPS, doutrina ou dado objetivo.
 
 Nenhuma citação é considerada correta por presunção. Cada uma é tratada como suspeita até confirmação em FONTE PRIMÁRIA OFICIAL.
+
+**Data e prazo só com fonte (Onda 189, 05.12.2026).** A Regra Zero alcança toda data e todo prazo da peça, do e-mail, da mensagem ou do parecer, na forma de `base-protocolo-operacional-escritorio`, seção 1: prazo registrado no CRM, citado como tal, ou contagem mostrada passo a passo. Data contada que diverge da registrada no CRM trava o texto. Cópia, anexo, destinatário ou protocolo sem o documento original visto se escreve "Não localizado".
 
 ## PROTOCOLO DE VERIFICAÇÃO DINÂMICA EM 4 NÍVEIS (Onda 36)
 
@@ -256,6 +258,7 @@ Verificações.
 - Datas, vínculos, valores e períodos consistentes.
 - Documentos relevantes ignorados pela petição.
 - Contradições entre afirmação da petição e documento.
+- Cada data da peça conferida contra o CRM (`tarefas_caso`, `anotacoes_caso` e prazo fatal anotado) (Onda 189, 05.12.2026). Divergência entre a data da peça e a registrada no CRM é achado CRÍTICO.
 
 **Validação rigorosa da classificação de fatos incontroversos.** Quando a petição contiver tabela de fatos (Componente Visual Law 3), verificar se cada fato classificado como "incontroverso" atende ao critério processual estrito.
 
@@ -341,11 +344,11 @@ Este é o único lugar da base com a tabela por tipo de peça. As demais skills 
 | Petição comum e memorial | cerca de 2 | |
 | Jurisprudência somada em toda a peça | 1, com até 15 linhas por precedente | |
 
-Desde 17/10/2026, por determinação do titular, essas medidas são **referência preferencial, e não limite obrigatório**. O teto obrigatório e a meta de corte de 20% produziam peças com fato, prova ou raciocínio retirados, que o juiz não conseguia compreender. A peça tem a extensão que a compreensão de cada pedido exige. Peça que resolve a matéria em menos páginas está certa e não se completa, e peça que precisa de mais páginas não se corta para caber.
+Desde 17/10/2026, por determinação do titular, essas medidas são **referência preferencial, e não limite obrigatório**. O teto obrigatório e a meta de corte de 20% produziam peças com fato, prova ou raciocínio retirados, que o juiz não conseguia compreender. A peça tem a extensão que a compreensão de cada pedido exige. Peça que resolve a matéria em menos páginas está certa e não se completa, e peça que precisa de mais páginas não se corta para caber. A folga sobre a referência é de 20% (Onda 189, 05.12.2026): acima dela, a peça passa pela passada de enxugamento antes da Fase 2-A da `peticao-previdenciaria` e de novo na Etapa 10, sempre sem retirar fato, prova ou raciocínio.
 
 #### Como aferir
 
-A extensão se mede sobre o arquivo gerado e se informa no relatório, antes e depois da revisão, sem gerar achado por si.
+A extensão se mede sobre o arquivo gerado e se informa no relatório, antes e depois da revisão. Dentro da folga de 20% sobre a referência, a medida apenas se informa. Acima dela (Onda 189, 05.12.2026), a passada de enxugamento abaixo se aplica sem perguntar, e o relatório entrega a versão enxuta com a lista do que saiu, por seção, retirando apenas o que a passada autoriza.
 
 ```bash
 soffice --headless --convert-to pdf "<arquivo.docx>" --outdir /tmp
@@ -393,7 +396,7 @@ Falha em qualquer ponto gera achado, com o parágrafo transcrito e a reescrita s
 
 #### Severidade dos achados desta camada
 
-Extensão acima da referência não gera achado, apenas informação no relatório (Onda 181). Gera achado a prolixidade concreta, isto é, a repetição de fundamento ou a fórmula vazia, como MENOR. Gera achado IMPORTANTE o corte que retirou fato, prova, cálculo, explicação de norma ou transição necessária à compreensão de um pedido.
+Extensão acima da referência, dentro da folga de 20%, não gera achado, apenas informação no relatório (Onda 181). Acima da folga (Onda 189, 05.12.2026), gera achado IMPORTANTE, o mesmo do `medir_peca.py`, resolvido pela versão enxuta entregue com a lista do que saiu. Gera achado a prolixidade concreta, isto é, a repetição de fundamento ou a fórmula vazia, como MENOR. Gera achado IMPORTANTE o corte que retirou fato, prova, cálculo, explicação de norma ou transição necessária à compreensão de um pedido.
 
 Falha sistêmica de legibilidade, dois ou mais dos três parágrafos sorteados, IMPORTANTE.
 

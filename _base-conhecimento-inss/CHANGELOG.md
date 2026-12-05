@@ -2,6 +2,10 @@
 
 Histórico das versões, transferido da descrição do `plugin.json` na Onda 187. O texto anterior a 1.178.0 está transcrito sem alteração.
 
+## 1.180.0 (Onda 189)
+
+Propostas 29 a 32 da análise dos vídeos de trabalho de 01/12/2026. Peça enxuta desde a primeira versão, com o `medir_peca.py` acusando FALHA acima de 20% da referência do tipo e a revisão aprofundada acionada sem pedido, com red-team e julgador opositor em toda peça. Fase 0-CRM em texto único no protocolo operacional, com remissão em triagem, triagem-caso-novo, peticao-previdenciaria (Fase 0 do acervo renomeada para 0-B), inicial, inicial-inss, requerimento-administrativo-inss, ponte-orquestrador-previdenciario e auditoria-ppp. Data e prazo apenas com fonte (CRM ou contagem mostrada), conferidos na Regra Zero e na Camada 3 da revisão aprofundada. Auditoria do PPP em tabela obrigatória por período e agente, com limites de ruído conferidos.
+
 ## 1.179.0 (Onda 188)
 
 Claude Science no cálculo e na leitura técnica. Regra geral em lugar único (`base-protocolo-operacional-escritorio`, seção 6), com o Prévius mantido para o cálculo oficial. Conferência da memória de cálculo da carta de concessão em sete passos com tabela de cenários (`base-calculo-rmi-ec103`, com remissão em `base-cnis-acerto-indicadores` e `analista-cnis`). Varredura estruturada de quesitos antes do Modo 3 em `auditoria-laudo-pericial` e tabela de quesitos no `estudo-pre-pericia`. Recorte do ruído por faixa de limite, origem da medição, Tema 1083/STJ conferido e enquadramento da vulcanização por chumbo, benzeno ou código 1.0.19 (`base-especial-ruido`, com remissão em `auditoria-ppp` e `jurista-tempo-especial`). Literatura sobre fibromialgia com DOI e regra de uso da referência médica (`base-pcd-fibromialgia-lei15176`, `medico-reumatologista`, `auditoria-citacoes`, `verificador-precedentes`). Conferência semanal do resultado no CRM pela `triagem`, condição de 30% para a taxa de êxito em `base-juizo-catanduva` e `juiz-catanduva`.

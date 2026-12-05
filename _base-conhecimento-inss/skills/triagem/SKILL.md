@@ -35,6 +35,8 @@ Grava `triagem_hoje.json`, leia-o.
   `checklist`, `anexos`.
 
 ## 3. Processar CADA tarefa (gravação automática, sem aprovação prévia)
+**Fase 0-CRM (Onda 189, 05.12.2026).** Antes de pedir qualquer anexo ao titular, ler o caso pelo conector "CRM Tercini (assistente)" na ordem fixada em `base-protocolo-operacional-escritorio`, seção 1, Fase 0-CRM (`buscar_clientes`, `ficha_cliente`, `tarefas_caso` e `anotacoes_caso`, `processo_inteiro`, `documentos_caso` e `ler_documento`). Ao titular pede-se apenas o documento que o conector não devolver, pelo nome. Sem o conector na sessão, dizê-lo em uma linha e então pedir o anexo. Na triagem, cada cliente se lê primeiro pelo conector, e a pasta do Drive passa a ser a segunda fonte, aberta apenas para o que o CRM não devolver. Instrua o agente `triagem-caso` nesse sentido.
+
 Para não sobrecarregar o contexto e impedir vazamento de dados entre clientes,
 delegue cada cliente ao agente do plugin
 `base-conhecimento-inss:triagem-caso`, um despacho por tarefa,

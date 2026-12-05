@@ -47,3 +47,11 @@ assert any('artigos transcritos' in x for x in achados(duas))
 uma='## 3. DO BENEFÍCIO\n\n> **Art. 42.** Texto.\n\n> **§ 2º** Texto.\n\nA Parte Autora preenche os requisitos porque o laudo registra a incapacidade total desde a data do requerimento administrativo.'
 assert not any('artigos transcritos' in x for x in achados(uma))
 print('ok 5')
+# Onda 189: extensão mais de 20% acima da referência reprova; dentro da folga apenas informa
+par='A Parte Autora trabalhou exposta a ruído acima do limite, porque o perfil profissiográfico previdenciário registra a medição pela NHO 01 em todo o período, de modo que o tempo é especial nos termos do art. 57 da Lei 8.213/91.'
+def peca(n): return '## 1. DO TEMPO ESPECIAL\n\n'+'\n\n'.join([par]*n)
+n_par=len(par.split())
+assert any('mais de 20% acima' in x for x in achados(peca(int(2*300*1.3/n_par)+1),'embargos'))
+dentro=achados(peca(int(2*300*1.1/n_par)),'embargos')
+assert not any('mais de 20% acima' in x for x in dentro) and any('dentro da folga' in x for x in dentro), dentro
+print('ok 6')

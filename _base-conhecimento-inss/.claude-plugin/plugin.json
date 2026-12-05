@@ -1,6 +1,6 @@
 {
   "name": "base-conhecimento-inss",
-  "version": "1.179.0",
+  "version": "1.180.0",
   "description": "Base de conhecimento previdenciario do escritorio Paulo Roberto Tercini Filho, pro-segurado, com skills tematicas por beneficio, agentes conferentes e os MCPs normas, superiores, trf3, acervo e crm. Versao 1.178.0 (Onda 187): precedencia unica (preferencias do titular, CLAUDE.md da pasta, skill), texto unico de pesquisa nas MCPs em base-legislacao-fontes-primarias com remissao nas demais skills e agentes, registro da analise no CRM por registrar_analise com o To Do em transicao, Modelos Ouro 3.0, pesquisa sem SearXNG e Firecrawl com conferencia pelo Obscura, e medidas pelas preferencias do titular. Historico em CHANGELOG.md.",
   "author": {
     "name": "Paulo Roberto Tercini Filho",
