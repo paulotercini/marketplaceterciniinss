@@ -322,7 +322,7 @@ function dadosDaConversaZap(c){
              ${at?(v=>`<span class="zt-atend zt-sit">Atendendo: <b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
                    ?` <span class="zt-viu">· viu às ${horaSP(c.atendente_viu_em)}</span>`
                    :` <span class="zt-viu nao">· ainda não abriu a mensagem das ${horaSP(c.ultima_entrada_em)}</span>`):""}</span>`)(vistoZap(c))
-                 :`<span class="zt-ninguem zt-sit">Sem atendente${(m=>m?` · IA respondeu ${diaZap(m.criado_em)==="hoje"?"":diaZap(m.criado_em)+" "}às ${horaSP(m.criado_em)}`:"")(c.id===zapAberta && zapMsgs.findLast(m=>m.direcao==="saida" && m.por_bot))}</span>`}
+                 :`<span class="zt-ninguem zt-sit">${(m=>m?`<span class="zt-ia-l">Sem atendente · </span>IA <span class="zt-ia-l">respondeu </span>${diaZap(m.criado_em)==="hoje"?"":diaZap(m.criado_em)+" "}às ${horaSP(m.criado_em)}`:"Sem atendente")(c.id===zapAberta && zapMsgs.findLast(m=>m.direcao==="saida" && m.por_bot))}</span>`}
              <span class="mono">${esc(foneZap(c.telefone))}</span>
              ${(t=>t?`<span class="zt-telde">Este telefone é de: <b>${esc(t)}</b></span>`:"")(telDeTexto(telDe(cli, c.telefone)))}
              ${zapAgendHtml(c)}
@@ -466,8 +466,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          <div class="ze-sug-bts"><button class="btn-mini forte" onclick="enviarSugestaoZap()" title="Enviar a sugestão a este cliente, como está">Enviar<span class="sr-only"> a sugestão</span></button>
            <button class="btn-mini" onclick="usarSugestaoZap()" title="Levar a sugestão ao campo de escrever para conferir e alterar">Editar<span class="sr-only"> a sugestão no campo de escrever</span></button>
            <button class="btn-mini" onclick="indicarIaZap()" title="Você indica o conteúdo; a assistente virtual redige e envia">Indicar<span class="sr-only"> à IA</span></button>
-           ${botaoProvidencia(c.sugestao_ia.providencia)}
-           ${/* E3.2 · à vista só Enviar, Editar e Indicar; o resto no ⋯ */""}${menuMais([
+           ${/* E3.2 · à vista só Enviar, Editar e Indicar; o resto, a providência inclusive, no ⋯ */""}${menuMais([
+             botaoProvidencia(c.sugestao_ia.providencia),
              `<button class="tl-mais-it" role="menuitem" onclick="descartarSugestaoZap()" title="Descartar a sugestão">Descartar</button>`,
              `<button class="tl-mais-it" role="menuitem" onclick="iaSugestaoZap('outra')" title="Pedir outra sugestão, em sentido diverso desta">Outra</button>`,
              `<button class="tl-mais-it" role="menuitem" onclick="iaSugestaoZap('aprofundar')" title="Consulta completa: anotações, andamentos, prazos, perícias, agenda e mensagens">Aprofundar</button>`])}</div>

@@ -406,15 +406,18 @@ function fecharMenuMover(){ const m=document.getElementById("menu-mover"); if(m)
 function menuMover(ev, cliId, linha){
   ev.preventDefault(); fecharMenuMover();
   const ks=(D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado");
-  if(!ks.length) return;
+  // E3.1f · a linha única do Meu Dia guarda as ações de apoio escondidas (.md-sec): o menu as oferece e clica a original
+  const sec = linha ? [...linha.querySelectorAll(".md-sec > button:not(:disabled), .md-sec > .conf-bts > button")] : [];
+  if(!ks.length && !sec.length) return;
   const m=document.createElement("div"); m.id="menu-mover";
   // o ☀️ saiu da linha (era mais um ícone competindo com o nome), mas o Meu
   // Dia continua: a ação mora aqui, no menu que o botão direito já abria
   const noDia = D.meudia.some(x=>x.colaborador_id===eu.id && ks.some(k=>k.id===x.caso_id));
-  m.innerHTML = (linha ? `<div class="mm-it" data-selecionar>${_sel.has(chaveSel(linha)) ? "☐ Tirar da seleção" : "☑ Selecionar"}</div>` : "")   // F443
-    + `<div class="mm-it destaque" data-dia="${ks[0].id}">${
+  m.innerHTML = sec.map((b, i)=>`<div class="mm-it" data-msec="${i}">${esc((b.getAttribute("aria-label")||b.textContent.trim()||b.title||"").replace(/^\w/, c=>c.toUpperCase()))}${b.classList.contains("on")?" ✓":""}</div>`).join("")
+    + (linha ? `<div class="mm-it" data-selecionar>${_sel.has(chaveSel(linha)) ? "☐ Tirar da seleção" : "☑ Selecionar"}</div>` : "")   // F443
+    + (ks.length ? `<div class="mm-it destaque" data-dia="${ks[0].id}">${
       noDia?"☀️ Tirar do Meu Dia":"☀️ Adicionar ao Meu Dia"}</div>`
-    + `<div class="mm-tit">Mover para…</div>` + ks.map(k=>
+    + `<div class="mm-tit">Mover para…</div>` : "") + ks.map(k=>
     (ks.length>1?`<div class="mm-caso">${esc(tituloCaso(k))}</div>`:"") +
     LISTAS_MOVER.map(([l])=>{
       const atual = listaDe(k)===l;
@@ -429,6 +432,7 @@ function menuMover(ev, cliId, linha){
   });
   const bd = m.querySelector("[data-dia]");
   if(bd) bd.onclick=()=>{ fecharMenuMover(); alternarMeuDia(bd.dataset.dia); };
+  m.querySelectorAll("[data-msec]").forEach(it=>it.onclick=e=>{ fecharMenuMover(); sec[+it.dataset.msec].click(); });
   const bs = m.querySelector("[data-selecionar]");
   if(bs) bs.onclick=()=>{ fecharMenuMover(); alternarSel(linha); };
   setTimeout(()=>document.addEventListener("click", fecharMenuMover, {once:true}));
@@ -1307,7 +1311,7 @@ function montarSidebar(){
     ["parcerias","🤝 Parcerias", ativos().filter(k=>k.parceria).length||null],
     ["marketing","📣 Marketing", null],
     // F236 · o número de 💰 Recebimentos é o dinheiro vencido (antes contava os casos da fase Pagamentos)
-    ["recebimentos","💰 Honorários", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length || null],
+    ["recebimentos","💰 Honorários", (D.pagamentos||[]).filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p) && natPgto(p)!=="exito").length || null],
     ["dashboard","📊 Dashboard", null],
     ["patinss","📥 Importar do INSS", null],
     ...(souAdmin() ? [["portais","🔑 Portais", null], ["config","⚙️ Configurações", null]] : []),

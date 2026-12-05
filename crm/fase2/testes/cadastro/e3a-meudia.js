@@ -33,7 +33,7 @@ FIX.eventos = [{ id: "e9990000-0000-0000-0000-000000000001", caso_id: FIX.casos[
     await p.evaluate(() => { irPara("meudia"); }); await p.waitForTimeout(800);
     const md = await p.evaluate(() => ({ sub: document.getElementById("sub-lista").innerText,
       fatal: !!document.querySelector(".md-fatal"), corr: (document.querySelector(".md-corr-tit")||{}).innerText, msg: [...document.querySelectorAll(".md-msg li")].map(l => l.innerText.replace(/\s+/g, " ")),
-      avisar: [...document.querySelectorAll(".ag-linha button.btn-mini")].map(b => b.textContent),
+      avisar: [...document.querySelectorAll(".md-lin button.btn-mini")].map(b => b.textContent),
       ordem: [...document.querySelectorAll("#conteudo-meio .md-fatal, #conteudo-meio .md-corr, #conteudo-meio .md-msg")].map(e => e.className.split(" ").find(c => /^md-/.test(c))) }));
     conf(`${nome} · o alto diz o dia por extenso e o total de itens`, /^\p{L}+(-feira)?, \d+ de \p{L}+\. \d+ ite(m|ns)\./u.test(md.sub), md.sub);
     conf(`${nome} · a faixa do prazo fatal vem antes do Corrigir hoje e das Mensagens prontas`, md.fatal && md.ordem.join() === "md-fatal,md-corr,md-msg", md.ordem);

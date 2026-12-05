@@ -1150,7 +1150,7 @@ function painelPericiasFicha(c, ks, evs){
     const nAg = fut.filter(e=>e.status==="agendada").length;
     // F1078 · as exceções no alto: perícia marcada sem aviso ao cliente e perícia realizada há até 60 dias sem laudo
     const semAvisoEv = fut.filter(e=>e.status==="agendada" && pedeAviso(e) && !avisoDoEvento(e)), semAviso = semAvisoEv.length;
-    const semLaudoF = e=>e.status==="realizada" && !ehJulgamentoEv(e) && dataSP(e.data_hora)>=somaDias(h, -60) && !laudoDaPericia(e) && !laudoAnexoDaPericia(e);
+    const semLaudoF = e=>periciaSemLaudo(e);
     const semLaudo = pas.filter(semLaudoF).length;
     // E2.4 · a anterior sem laudo é exceção e fica à vista; as demais do último mês vão para "Em ordem"
     const antExc = antRec.filter(semLaudoF), antOk = antRec.filter(e=>!semLaudoF(e));
@@ -1159,12 +1159,12 @@ function painelPericiasFicha(c, ks, evs){
         <span class="adr-sub">${nAg} agendada${nAg===1?"":"s"}${conf.length?` · ${conf.length} a confirmar`:""}${proc.length?` · ${proc.length} no processo, a agendar`:""} · ${ant.length} anterior${ant.length===1?"":"es"}</span></div>
         <details class="per-novo"${evs.length||proc.length?"":" open"}><summary class="adr-bt adr-primario" aria-label="Criar perícia ou audiência">Criar</summary>${form}</details></div>
       ${exc.length ? `<p class="per-exc tem" role="status">Corrigir: ${exc.join(" · ")}</p>` : ""}
-      ${proc.length?`<h3 class="per-sub">Marcada no processo, sem agendamento</h3><ul class="timeline tl-per">${proc.map(cartaoDoProcesso).join("")}</ul>`:""}
-      ${fut.length?`<ul class="timeline tl-per">${fut.map(cartaoPericia).join("")}</ul>`:proc.length||conf.length?"":`<p class="meio-sub">Nenhuma perícia ou audiência marcada.</p>`}
-      ${conf.length?`<h3 class="per-sub">Aconteceu? Confirme</h3><ul class="timeline tl-per">${conf.map(cartaoPericia).join("")}</ul>`:""}
-      ${antExc.length?`<ul class="timeline tl-per">${antExc.map(cartaoPericia).join("")}</ul>`:""}
-      ${antOk.length?emOrdem(antOk.length, antOk.length===1 ? "perícia anterior" : "perícias anteriores", `<ul class="timeline tl-per">${antOk.map(cartaoPericia).join("")}</ul>`):""}
-      ${antVelha.length?`<details class="per-antigas"><summary class="per-sub">Mais antigas (${antVelha.length})</summary><ul class="timeline tl-per">${antVelha.map(cartaoPericia).join("")}</ul></details>`:""}`;
+      ${proc.length?`<h3 class="per-sub">Marcada no processo, sem agendamento</h3><ul class="pzc-lista per-lista">${proc.map(linhaDoProcesso).join("")}</ul>`:""}
+      ${fut.length?`<ul class="pzc-lista per-lista">${fut.map(linhaPericia).join("")}</ul>`:proc.length||conf.length?"":`<p class="meio-sub">Nenhuma perícia ou audiência marcada.</p>`}
+      ${conf.length?`<h3 class="per-sub">Aconteceu? Confirme</h3><ul class="pzc-lista per-lista">${conf.map(linhaPericia).join("")}</ul>`:""}
+      ${antExc.length?`<ul class="pzc-lista per-lista">${antExc.map(linhaPericia).join("")}</ul>`:""}
+      ${antOk.length?emOrdem(antOk.length, antOk.length===1 ? "perícia anterior" : "perícias anteriores", `<ul class="pzc-lista per-lista">${antOk.map(linhaPericia).join("")}</ul>`):""}
+      ${antVelha.length?`<details class="per-antigas"><summary class="per-sub">Mais antigas (${antVelha.length})</summary><ul class="pzc-lista per-lista">${antVelha.map(linhaPericia).join("")}</ul></details>`:""}`;
   }
   return `
     ${evs.map(e=>`<div class="evento ${dataSP(e.data_hora)<hoje()?"passado":"futuro"}${dataSP(e.data_hora)<hoje()&&e.status==="agendada"?" confirmar":""}${e.status==="cancelada"?" cancelada":""}">

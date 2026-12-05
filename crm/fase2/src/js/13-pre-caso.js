@@ -624,7 +624,7 @@ function pintarFicha(){
         f:evs.filter(e=>dataSP(e.data_hora)>=hoje()&&e.status!=="cancelada").length,
         c:evs.filter(e=>dataSP(e.data_hora)<hoje()&&e.status==="agendada"&&(D.casoPorId.get(e.caso_id)||{}).fase!=="encerrado").length,
         p:periciasDoProcesso(ands, true).length})}
-      ${(ks.length || pagK.length || pgs.length) ? `<button class="mt ${abaAtiva===4?"on":""}" data-vv="4">Honorários${(n=>n?` (${n})`:"")(pgs.filter(p=>p.status==="aberto").length)}${/* F236 · o vencido na própria aba */""}${(v=>v?` <span class="mt-venc">· ${v} vencido${v>1?"s":""}</span>`:"")(pgs.filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p)).length)}${pontoAba(casoSel && D.casoPorId.get(casoSel), "hon")}</button>` : ""}
+      ${(ks.length || pagK.length || pgs.length) ? `<button class="mt ${abaAtiva===4?"on":""}" data-vv="4">Honorários${(n=>n?` (${n})`:"")(pgs.filter(p=>p.status==="aberto").length)}${/* F236 · o vencido na própria aba */""}${(v=>v?` <span class="mt-venc">· ${v} vencido${v>1?"s":""}</span>`:"")(pgs.filter(p=>p.status==="aberto" && p.vencimento && p.vencimento<hoje() && !pgSemValor(p) && !valorSuspeito(p) && natPgto(p)!=="exito").length)}${pontoAba(casoSel && D.casoPorId.get(casoSel), "hon")}</button>` : ""}
     </div>
     <button class="cel-tudo" onclick="fichaTudo()" title="⋯ mostrar tudo da ficha"><span aria-hidden="true">⋯ Tudo</span><span class="sr-only">⋯ mostrar tudo da ficha</span></button>
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,

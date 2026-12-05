@@ -920,14 +920,10 @@ function botoesDoPassado(e, pre=""){
     + (ehJulgamentoEv(e) ? "" : b("✕ não compareceu", "naoCompareceuEvento", "registra no caso e cria a tarefa de pedir nova data"))
     + b(`↻ remarcad${evFem(e.tipo)?"a":"o"}`, "remarcarEvento", "ganhou outra data: a de agora fica no histórico e nasce a nova");
 }
-// o cartão da perícia que o processo marcou e o CRM ainda não agendou
-function cartaoDoProcesso({a, k, ev}){
-  const portal = portalDoAndamento(a, k), local = localNoTexto(a.texto);
-  return `<li class="tl-card tl-of tl-oficial tl-pericia" data-proc="${a.id}"><span class="texto"><span class="tl-cab"><span class="avatar mini tl-av av-fonte">${svgIc("🩺",12)||"🩺"}</span><b class="autor-nome">${esc(ev.tipo)}</b>
-    <span class="tl-hora">${fmt(ev.data)} · ${ev.hora}</span><span class="per-est venc">no processo, sem agendamento</span></span>
-    <span class="tl-corpo">${esc([local, tituloCaso(k)].filter(Boolean).join(" · "))}</span>
-    <span class="tl-disp">Movimento de ${fmt((movimentoJudicial(a.texto)||{}).data||dataSP(a.criado_em))}: ${esc(andLimpo(a, k).texto.slice(0,160))}</span>
-    <span class="tl-barra tl-barra-of"><button class="tl-bt forte" onclick="periciaRapida(${segRegistrar(a.caso_id, a.texto, a.id)})" title="agenda na aba Perícias, com o aviso ao cliente hoje e a véspera, e abre o roteiro">Agendar<span class="sr-only"> ${esc(tipoEv(ev.tipo).toLowerCase())} com aviso</span></button>${portal?`<a class="tl-bt tl-link" href="${urlOk(portal.href)}" target="_blank" rel="noopener">Abrir no ${esc(portal.rot)} ${IC_SVG.ir}</a>`:""}</span></span></li>`;
+// a ação Resultado da que passou e não foi confirmada (Meu Dia e aba Perícias): a escolha entre as três respostas
+function escolhaDoPassado(id){
+  const e = (D.eventos||[]).find(x=>x.id===id); if(!e) return;
+  caixa(`<h3 class="per-res-h">${esc(e.tipo||"Perícia")} de ${fmt(dataSP(e.data_hora))}</h3><div class="form-linha">${botoesDoPassado(e)}</div>`);
 }
 function portalDaPericia(k){
   if(k.fase==="judicial" || k.fase==="pagamento"){ const l = linkPjeMaisAlto(k); return l ? {href:l, rot:nomeSistemaDoLink(l)} : null; }
@@ -946,7 +942,8 @@ function msgPericia(evId){
   const l = lembreteDoEvento(evId), e = D.eventos.find(x=>x.id===evId); if(!l || !e) return;
   msgCliente(e.caso_id, "", "", "", l.texto);
 }
-function cartaoPericia(e){
+// o estado da perícia, comum ao cartão (Tudo do caso) e à linha (aba Perícias)
+function periciaInfo(e){
   const k = D.casoPorId.get(e.caso_id) || {}, c = D.cliPorId.get(k.cliente_id) || {};
   const d = dataSP(e.data_hora), futura = d >= hoje(), ag = e.status==="agendada", julg = ehJulgamentoEv(e);
   // F236 · o estado diz o que falta: avisar (ou quem avisou, mesmo anotado só no To Do), "aconteceu?" depois da
@@ -954,7 +951,7 @@ function cartaoPericia(e){
   const av = ag && futura && pedeAviso(e) ? avisoDoEvento(e) : null, o = evFem(e.tipo) ? "a" : "o";
   const la = laudoDaPericia(e), lx = la ? null : laudoAnexoDaPericia(e);
   // E2.4 · a realizada há até 60 dias sem laudo vira o chip âmbar "Sem laudo", o mesmo corte da faixa Corrigir
-  const semLaudo = e.status==="realizada" && !julg && d>=somaDias(hoje(), -60) && !la && !lx;
+  const semLaudo = periciaSemLaudo(e, la, lx);
   const estado = e.status==="cancelada" ? (/não compareceu/.test(e.obs||"") ? ["não compareceu","venc"] : /remarcad/.test(e.obs||"") ? [`remarcad${o}`,"cinza"] : ["cancelada","cinza"])
     : semLaudo ? ["Sem laudo","prox"] : e.status==="realizada" ? [julg ? "aconteceu" : "compareceu","ok"]
     : !futura ? ["aconteceu? confirme","venc"] : julg ? ["sessão marcada","prox"] : !pedeAviso(e) ? ["marcado","prox"]
@@ -962,8 +959,6 @@ function cartaoPericia(e){
   const pzSug = la ? prazoSugeridoHtml(la, segRegistrar(la.caso_id, la.texto, la.id)) : "";
   // F832 · a perícia judicial que passou: o laudo, a manifestação e os quesitos complementares no mesmo cartão
   const pj = ["judicial","pagamento"].includes(k.fase) && e.status!=="cancelada" && !futura && !julg ? laudoJudicial(e, k, la, lx, pzSug) : null;
-  const cab = `<span class="tl-cab"><span class="avatar mini tl-av av-fonte">${svgIc("🩺",12)||"🩺"}</span><b class="autor-nome">${esc(e.tipo||"Perícia")}</b>
-    <span class="tl-hora">${fmt(d)} · ${horaSP(e.data_hora)==="00:00"?"hora não informada":horaSP(e.data_hora)}</span><span class="per-est ${estado[1]}">${estado[0]}</span>${pj ? pj.chip : ""}</span>`;
   const prova = ag && !futura ? provaDoComparecimento(e, !!(la||lx)) : "";
   // F1076 · a sequência automática à vista: aviso, atendimento no dia útil anterior e lembrete da véspera
   const seq = ag && futura && pedeAviso(e) ? `<span class="per-seq">Aviso ${av ? "feito" : "pendente"} · atendimento ${fmtBarra(perDiaAtend({dia:d})).slice(0,5)} · lembrete ${fmtBarra(somaDias(d, -1)).slice(0,5)}</span>` : "";
@@ -975,6 +970,12 @@ function cartaoPericia(e){
     : lx ? `<span class="tl-disp per-laudo"><b>Laudo de ${fmt(dataSP(lx.criado_em))}</b>${esc(resumoDoLaudo(lx))}</span>`
       + docRow(lx.nome, `${lx.paginas?`${lx.paginas} pág. · `:""}${lx.texto?"com texto":lx.tipo?"digitalizado":"texto em leitura"}`, `abrirAnexo('${escJs(lx.id)}')`, `menuClaudeDocs('${escJs(e.caso_id)}',['anexo:${escJs(lx.id)}'])`, lx.texto ? lx.id : null) : "";
   const portal = portalDaPericia(k);
+  return {k, c, d, futura, ag, julg, av, o, la, lx, semLaudo, estado, pzSug, pj, prova, seq, corpo, laudo, portal};
+}
+function cartaoPericia(e){
+  const {k, c, d, futura, ag, julg, av, o, la, lx, estado, pzSug, pj, prova, corpo, laudo, portal} = periciaInfo(e);
+  const cab = `<span class="tl-cab"><span class="avatar mini tl-av av-fonte">${svgIc("🩺",12)||"🩺"}</span><b class="autor-nome">${esc(e.tipo||"Perícia")}</b>
+    <span class="tl-hora">${fmt(d)} · ${horaSP(e.data_hora)==="00:00"?"hora não informada":horaSP(e.data_hora)}</span><span class="per-est ${estado[1]}">${estado[0]}</span>${pj ? pj.chip : ""}</span>`;
   const bt = (rot, js, forte, tit) => `<button class="tl-bt${forte?" forte":""}" onclick="${js}"${tit?` title="${esc(tit)}"`:""}>${rot}</button>`;
   let acoes = "";
   // E2.4 · UMA ação à vista (Avisar; depois do aviso, Preparar); o resto vai ao ⋯
@@ -995,6 +996,108 @@ function cartaoPericia(e){
     ag ? `<button class="tl-mais-it perigo" role="menuitem" onclick="cancelarEvento('${e.id}')">Cancelar ${evFem(e.tipo)?"a":"o"} ${esc((e.tipo||"perícia").toLowerCase())}</button>` : ""]);
   const barra = (acoes||menu) ? `<span class="tl-barra tl-barra-of">${acoes}<span class="tl-barra-fim">${menu}</span></span>` : "";
   return `<li class="tl-card tl-of tl-oficial tl-pericia${e.status==="cancelada"?" per-cancelada":""}" data-ev="${e.id}"><span class="texto">${cab}${corpo}${laudo}${pj ? pj.html : ""}${barra}</span></li>`;
+}
+// o resultado registrado pela ação Resultado: fica na anotação [PERÍCIA] do caso e, curto, no obs do evento
+const resultadoDaPericia = e => ((/⚖ resultado: ([^·]+)/.exec((e && e.obs) || "") || [])[1] || "").trim();
+// E2.4 · a realizada há até 60 dias sem laudo (nem resultado registrado) é a exceção âmbar "Sem laudo"
+function periciaSemLaudo(e, la, lx){
+  if(e.status!=="realizada" || ehJulgamentoEv(e) || dataSP(e.data_hora)<somaDias(hoje(), -60)) return false;
+  const r = resultadoDaPericia(e), tem = arguments.length > 1 ? la || lx : laudoDaPericia(e) || laudoAnexoDaPericia(e);
+  return !tem && (!r || /aguard/i.test(r));
+}
+// E1.2 · a perícia na aba Perícias da ficha, na linha única de Lembretes: data | "Perícia médica · local, hora" e a
+// situação em cinza | chip | quem age | UMA ação (Avisar, Resultado ou Abrir). O resto vai ao ⋯; o detalhe
+// (laudo, prova do comparecimento, manifestação) abre com Abrir, embaixo da linha
+function linhaPericia(e){
+  const {k, c, d, futura, ag, julg, av, o, la, lx, semLaudo, pj, prova, corpo, laudo, portal} = periciaInfo(e);
+  const h = horaSP(e.data_hora), dd = new Date(d+"T12:00:00"), conf = ag && !futura, semAviso = ag && futura && pedeAviso(e) && !av;
+  const res = resultadoDaPericia(e);
+  const laudoTx = la ? `laudo juntado em ${fmtBarra(dataSP(la.criado_em)).slice(0,5)}` : lx ? `laudo de ${fmtBarra(dataSP(lx.criado_em)).slice(0,5)}` : "";
+  const chip = e.status==="cancelada" ? [/não compareceu/.test(e.obs||"") ? "Não compareceu" : /remarcad/.test(e.obs||"") ? `Remarcad${o}` : "Cancelad"+o, "lembrete"]
+    : semLaudo ? ["Sem laudo","retorno"] : e.status==="realizada" ? [`Concluíd${o}`,"lembrete"] : conf ? ["A confirmar","retorno"]
+    : semAviso ? ["Sem aviso","retorno"] : [`Agendad${o}`,"compromisso"];
+  const sit = ag && futura && pedeAviso(e) ? [av ? `Aviso feito${av.quem ? ` · ${av.quem}${av.em ? `, ${fmtBarra(av.em).slice(0,5)}` : ""}` : ""}` : "Aviso pendente",
+      `atendimento ${fmtBarra(perDiaAtend({dia:d})).slice(0,5)}`, `lembrete ${fmtBarra(somaDias(d, -1)).slice(0,5)}`]
+    : conf ? ["Aconteceu? Confirme", prova ? capital(prova) : "", laudoTx]
+    : e.status==="realizada" ? [julg ? "Aconteceu" : "Compareceu", res ? `resultado ${res.toLowerCase()}` : "", laudoTx || (semLaudo && !pj ? "sem laudo" : ""),
+        pj ? pj.chip.replace(/<[^>]+>/g, "").toLowerCase() : ""]
+    : [String(e.obs||"").split(" · ").filter(x=>/remarcad|não compareceu/.test(x)).pop() || ""];
+  const sub = [...sit, tituloCaso(k)].filter(Boolean).join(" · ");
+  const quem = semLaudo ? advogadoDoCaso(k) : quemDoCaso(k), q = D.colPorId.get(quem);
+  const prep = `prepararPericia('${e.id}')`, prepTit = "roteiro da perícia: quesitos (na judicial), atendimento de preparação, lembrete da véspera e estudo do processo";
+  const bt = (rot, js, tit) => `<button type="button" class="pzc-abrir per-acao" onclick="${js}" title="${esc(tit)}">${rot}</button>`;
+  const abrir = `perAbrir(this.closest('li'))`;
+  const acao = semAviso ? bt("Avisar", `janelaAvisado('${e.id}')`, "registrar que o cliente foi avisado e se marcou o atendimento de preparação")
+    : semLaudo ? bt("Resultado", `resultadoPericia('${e.id}')`, "registrar o resultado da perícia no caso")
+    : conf ? bt("Resultado", `escolhaDoPassado('${e.id}')`, julg ? "aconteceu ou remarcado" : "compareceu, não compareceu ou remarcada")
+    : bt("Abrir", abrir, "ver o detalhe: local, laudo e documentos");
+  const it = (rot, js, tit, cls="") => `<button class="tl-mais-it${cls}" role="menuitem" onclick="this.closest('details').open=false;${js}"${tit ? ` title="${esc(tit)}"` : ""}>${rot}</button>`;
+  const vivo = e.status!=="cancelada";
+  const menu = menuMais([
+    !/>Abrir</.test(acao) ? it("Abrir", abrir, "ver o detalhe: local, laudo e documentos") : "",
+    ag && futura && pedeAviso(e) ? it("Preparar", prep, prepTit) : "",
+    conf ? it(julg ? "Aconteceu" : "Compareceu", `compareceuEvento('${e.id}')`, julg ? "a sessão aconteceu" : "o cliente foi: registra no caso, marca a etapa e agenda a conferência do resultado") : "",
+    conf && !julg ? it("Não compareceu", `naoCompareceuEvento('${e.id}')`, "o cliente faltou: registra no caso e cria a tarefa de pedir nova data") : "",
+    conf ? it(`Remarcad${o}`, `remarcarEvento('${e.id}')`, "ganhou outra data: a de agora fica no histórico e nasce a nova") : "",
+    e.status==="realizada" && !julg && !semLaudo ? it("Resultado", `resultadoPericia('${e.id}')`, "registrar o resultado da perícia no caso") : "",
+    pj ? pj.acoes.replace(/class="tl-bt"/g, `class="tl-mais-it" role="menuitem"`) : "",
+    vivo && portal ? `<a class="tl-mais-it tl-link" role="menuitem" href="${urlOk(portal.href)}" target="_blank" rel="noopener">Abrir no ${esc(portal.rot)} ${IC_SVG.ir}</a>` : "",
+    vivo && ag && futura ? it("Mensagem", `msgPericia('${e.id}')`, "o lembrete pronto ao cliente, para conferir e enviar") : "",
+    ag && futura ? `<a class="tl-mais-it" role="menuitem" target="_blank" rel="noopener" href="${gcal((e.tipo||"Perícia")+" — "+esc(c.nome||""), d, h, 90, "", e.local||"")}">Google Agenda</a>` : "",
+    ag && futura ? it("Copiar<span class=\"sr-only\"> o lembrete</span>", `copiarLembrete('${e.id}')`, "Copiar o lembrete") : "",
+    ag && futura ? btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`, "tl-mais-it").replace("<button ", `<button role="menuitem" `) : "",
+    ag ? it(`Cancelar ${o} ${esc((e.tipo||"perícia").toLowerCase())}`, `cancelarEvento('${e.id}')`, "", " perigo") : ""]);
+  const tit = `${e.tipo||"Perícia"} · ${[h==="00:00" ? "hora não informada" : h, e.local].filter(Boolean).join(", ")}`;   // a hora antes do local, que pode ser longo
+  return `<li class="pzc-lin per-lin tl-pericia pzc-c-${chip[1]==="retorno" ? "ret" : chip[1]==="compromisso" ? "comp" : "lemb"}${conf ? " per-venc" : ""}${vivo ? "" : " per-cancelada"}" data-ev="${e.id}">
+    <span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-o"><b class="pzc-t" title="${esc(tit)}">${esc(tit)}</b><span class="pzc-sub" title="${esc(sub)}">${esc(sub)}</span></span>
+    <span class="pzc-nat"><span class="pz-pill pz-pill-${chip[1]} per-chip"><i aria-hidden="true"></i>${chip[0]}</span></span>
+    <span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
+    ${acao}<span class="per-mais">${menu}</span>
+    <div class="per-det" hidden>${corpo}${laudo}${pj ? pj.html : ""}</div>
+  </li>`;
+}
+function perAbrir(li){ const d = li && li.querySelector(".per-det"); if(d) d.hidden = !d.hidden; }
+// a perícia que só o processo conhece, na mesma linha: Criar agenda com o aviso ao cliente
+function linhaDoProcesso({a, k, ev}){
+  const portal = portalDoAndamento(a, k), local = localNoTexto(a.texto), dd = new Date(ev.data+"T12:00:00");
+  const tit = `${ev.tipo} · ${[local, ev.hora].filter(Boolean).join(", ")}`;
+  const sub = `No processo, sem agendamento · movimento de ${fmtBarra((movimentoJudicial(a.texto)||{}).data||dataSP(a.criado_em)).slice(0,5)} · ${tituloCaso(k)}`;
+  const menu = menuMais([portal ? `<a class="tl-mais-it tl-link" role="menuitem" href="${urlOk(portal.href)}" target="_blank" rel="noopener">Abrir no ${esc(portal.rot||"processo")} ${IC_SVG.ir}</a>` : ""]);
+  return `<li class="pzc-lin per-lin tl-pericia pzc-c-ret" data-proc="${a.id}">
+    <span class="pzc-dia" title="${esc(fmtBarra(ev.data))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-o"><b class="pzc-t" title="${esc(tit)}">${esc(tit)}</b><span class="pzc-sub" title="${esc(sub)}">${esc(sub)}</span></span>
+    <span class="pzc-nat"><span class="pz-pill pz-pill-retorno per-chip"><i aria-hidden="true"></i>A agendar</span></span>
+    <span class="pzc-quem">${avPz(quemDoCaso(k))}</span>
+    <button type="button" class="pzc-abrir per-acao" onclick="periciaRapida(${segRegistrar(a.caso_id, a.texto, a.id)})" title="agenda na aba Perícias, com o aviso ao cliente hoje e a véspera, e abre o roteiro">Criar<span class="sr-only"> ${esc(tipoEv(ev.tipo).toLowerCase())} com aviso</span></button><span class="per-mais">${menu}</span>
+  </li>`;
+}
+// a ação Resultado: o molde [PERÍCIA] do compositor do caso, com o resultado escolhido, vira anotação no caso
+const RESULTADOS_PERICIA = ["Favorável","Desfavorável","Aguardando laudo"];
+function resultadoPericia(evId){
+  const e = (D.eventos||[]).find(x=>x.id===evId); if(!e) return;
+  const t = e.tipo||"Perícia", molde = (TIPOS_ANOTACAO.find(x=>x[0]==="pericia")||[])[3] || "[PERÍCIA] Resultado: ";
+  caixa(`<h3 class="per-res-h">Resultado ${evFem(t)?"da":"do"} ${esc(t.toLowerCase())} de ${fmt(dataSP(e.data_hora))}</h3>
+    <div class="per-res-op" role="radiogroup" aria-label="Resultado">${RESULTADOS_PERICIA.map((r,i)=>`<label><input type="radio" name="per-res" value="${r}"${i===2?" checked":""}> ${r}</label>`).join("")}</div>
+    <textarea id="per-res-txt" class="per-res-txt" rows="5" aria-label="Anotação no caso">${esc(molde.replace(/^\[PERÍCIA\] Resultado: [^\n]*\n?/, ""))}</textarea>
+    <div class="form-linha per-res-bts"><button class="btn-sec" onclick="fecharCaixa()">Voltar</button>
+      <button class="adr-bt adr-primario" onclick="salvarResultadoPericia('${e.id}')" title="gravar a anotação [PERÍCIA] no caso">Concluir</button></div>`);
+}
+async function salvarResultadoPericia(evId){
+  const e = (D.eventos||[]).find(x=>x.id===evId); if(!e) return;
+  const r = (document.querySelector('input[name="per-res"]:checked')||{}).value || "Aguardando laudo";
+  const resto = String((document.getElementById("per-res-txt")||{}).value||"").split("\n").filter(l=>!/:\s*$/.test(l) && l.trim()).join("\n");
+  const texto = `[PERÍCIA] Resultado: ${r} (${e.tipo||"Perícia"} de ${fmt(dataSP(e.data_hora))})${resto ? "\n"+resto : ""}`;
+  try{
+    await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({caso_id:e.caso_id, autor_id:eu.id, origem:"app", publico:false, texto})});
+    // a tabela eventos não tem coluna de resultado: o obs guarda o curto, como já guarda "📞 avisado"
+    const obs = String(e.obs||"").split(" · ").filter(x=>x && !/^⚖ resultado:/.test(x)).concat(`⚖ resultado: ${r.toLowerCase()}`).join(" · ");
+    await api(`/rest/v1/eventos?id=eq.${evId}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({obs})}).catch(()=>{});
+    e.obs = obs;
+    fecharCaixa(); aviso(`Resultado ${evFem(e.tipo)?"da":"do"} ${(e.tipo||"perícia").toLowerCase()} anotado no caso: ${r.toLowerCase()}`, false);
+    if(clienteAberto) abrirFicha(clienteAberto); else render();
+  }catch(err){ aviso("Não foi possível gravar o resultado: "+String(err.message||err).slice(0,120)); }
 }
 // o que o cartão oficial precisa saber, venha de uma linha de `andamentos`
 // (PAT, PJe, e-SAJ, eproc, aviso do CRPS) ou de um espelho sem linha (evento

@@ -1064,26 +1064,34 @@ async function novoPgto(){
   const casoId=document.getElementById("np-caso").value;
   // F236 · o caso é opcional, como o campo diz: o dinheiro é do cliente
   if(!casoId && !clienteAberto) return aviso("Abra a ficha do cliente para lançar");
-  const valor=document.getElementById("np-valor").value;
-  if(!valor) return aviso("Informe o valor");
+  const natureza=(document.getElementById("np-nat")||{}).value||"contrato";
+  // F1085 · o êxito pode entrar sem valor: calcula-se no recebimento
+  const valor=document.getElementById("np-valor").value || (natureza==="exito" ? 0 : "");
+  if(valor==="") return aviso("Informe o valor");
   const data=document.getElementById("np-data").value||hoje();
   const desc=document.getElementById("np-desc").value.trim();
   // 27.11.2026 · ordem do Paulo: Recebido ou A receber, escolhido sempre (antes a data de hoje gravava recebido em silêncio)
   const sit = (document.querySelector('input[name="np-sit"]:checked')||{}).value;
   if(!sit) return aviso("Marque Recebido ou A receber");
   const recebido = sit==="recebido";
+  if(recebido && !(+valor>0)) return aviso("Recebido pede o valor que entrou");
   if(recebido && data>hoje()) return aviso("Recebido não tem data futura: marque A receber");
   // o dinheiro é do cliente: o caso é opcional (cliente sem processo lança
   // honorários do mesmo jeito), mas o cliente sempre acompanha a linha
   const linha={caso_id:casoId||null, cliente_id:clienteAberto||null,
-    descricao:desc||"Recebimento", valor,
+    descricao:desc||(natureza==="exito"?"Honorários de êxito":"Recebimento"), valor, natureza,
     status:recebido?"recebido":"aberto",
     pago_em:recebido?data:null, vencimento:recebido?null:data,
     conferencias:recebido?[{c:eu.id,em:new Date().toISOString()}]:[]};
   let novo;
-  try{ [novo]=await api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify(linha)})||[]; }
-  catch(e){ return aviso("Não gravei o lançamento — tente de novo"); }
+  const gravar = l => api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify(l)});
+  try{ [novo]=await gravar(linha)||[]; }
+  catch(e){
+    // F1085 · sem a migração a coluna natureza não existe: grava sem ela (o êxito sem valor ainda se infere "a calcular")
+    if(!/natureza/.test(e.message||"")) return aviso("Não gravei o lançamento — tente de novo");
+    delete linha.natureza;
+    try{ [novo]=await gravar(linha)||[]; }catch(e2){ return aviso("Não gravei o lançamento — tente de novo"); }
+  }
   if(!novo) return aviso("Não gravei o lançamento — tente de novo");
   D.pagamentos.push(novo);
   aviso(recebido?"Recebimento registrado 💵 — você consta como quem recebeu":"Lançado a receber 💰");

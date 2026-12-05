@@ -101,13 +101,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector(".pzc-hero:not(.md-fatal)");
   const aba = await p.evaluate(() => ({ hero: document.querySelector(".pzc-hero:not(.md-fatal) h2").textContent, n: document.querySelector(".pzc-hero:not(.md-fatal) .pzc-hero-n b").textContent,
     venc: document.querySelector(".pzc-g-venc .pzc-gn") && document.querySelector(".pzc-g-venc .pzc-gn").textContent,
-    grupos: [...document.querySelectorAll(".pzc-gt > span:first-child")].map(x => x.textContent), linhas: document.querySelectorAll(".pzc-lin").length }));
+    grupos: [...document.querySelectorAll(".pzc-gt > span:first-child")].map(x => x.textContent), linhas: document.querySelectorAll(".pzc-lin:not(.md-lin)").length }));
   conf("a aba abre pelo próximo prazo fatal, em número grande", /Recurso ao CRPS/.test(aba.hero) && /^\d+$/.test(aba.n));
   conf("o grupo dos vencidos conta o vencido", aba.venc === "1");
   conf("os prazos vêm por data, com o grupo dos vencidos primeiro", aba.grupos[0] === "Vencidos" && aba.linhas >= 2);
   await foto("01-aba");
   await p.evaluate(() => pzNat("fatal"));
-  conf("o filtro da natureza deixa só os prazos fatais", await p.evaluate(() => [...document.querySelectorAll(".pzc-lin")].every(l => l.dataset.nat === "fatal")));
+  conf("o filtro da natureza deixa só os prazos fatais", await p.evaluate(() => [...document.querySelectorAll(".pzc-lin:not(.md-lin)")].every(l => l.dataset.nat === "fatal")));
   await p.evaluate(() => pzNat("todos"));
 
   // ── 2. a janela do prazo, por cima da aba ────────────────────────────────
@@ -216,8 +216,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // ── 6. o celular ─────────────────────────────────────────────────────────
   await p.setViewportSize({ width: 390, height: 844 });
   await abrir(5);
-  await p.waitForSelector(".pzc-lin");
-  const cel = await p.evaluate(() => { const l = document.querySelector(".pzc-lin"), a = l.querySelector(".pzc-abrir").getBoundingClientRect(), r = l.getBoundingClientRect();
+  await p.waitForSelector(".pzc-lin:not(.md-lin)");
+  const cel = await p.evaluate(() => { const l = document.querySelector(".pzc-lin:not(.md-lin)"), a = l.querySelector(".pzc-abrir").getBoundingClientRect(), r = l.getBoundingClientRect();
     return { seg: getComputedStyle(document.querySelector(".pzc-seg")).display, acao: getComputedStyle(l.querySelector(".pzc-abrir")).opacity === "1" && a.height >= 44 && a.right <= r.right,
       nat: getComputedStyle(l.querySelector(".pzc-nat")).display === "none",
       caso: getComputedStyle(l.querySelector(".pzc-caso")).display !== "none", rola: document.documentElement.scrollWidth <= 390 }; });
@@ -225,17 +225,17 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("no celular a linha mostra data, título e o Abrir à vista, sem o chip de natureza", cel.seg === "none" && cel.acao && cel.nat && cel.caso);
   conf("no celular a aba não rola de lado", cel.rola);
   conf("a revisão que fica depois do cumprido é compromisso, e não prazo fatal", await p.evaluate(() =>
-    [...document.querySelectorAll('.pzc-lin[data-nat="compromisso"]')].some(l => /revisa/i.test(l.textContent))
-    && ![...document.querySelectorAll('.pzc-lin[data-nat="fatal"]')].some(l => /revisa/i.test(l.textContent))));
+    [...document.querySelectorAll('.pzc-lin:not(.md-lin)[data-nat="compromisso"]')].some(l => /revisa/i.test(l.textContent))
+    && ![...document.querySelectorAll('.pzc-lin:not(.md-lin)[data-nat="fatal"]')].some(l => /revisa/i.test(l.textContent))));
   await foto("08-celular-aba");
-  await p.evaluate(() => document.querySelector(".pzc-lin .pzc-abrir").click());
+  await p.evaluate(() => document.querySelector(".pzc-lin:not(.md-lin) .pzc-abrir").click());
   await p.waitForSelector("#painel-prazo.aberto"); await p.waitForTimeout(350);
   const celJ = await p.evaluate(() => { const el = document.getElementById("painel-prazo");
     return { larg: Math.round(el.getBoundingClientRect().width), volta: getComputedStyle(el.querySelector(".ppz-volta")).display !== "none" }; });
   conf("no celular a janela ocupa a tela e volta por ‹ Prazos", celJ.larg === 390 && celJ.volta);
   await foto("09-celular-janela");
   await p.evaluate(() => fecharPainelPrazo());
-  await p.evaluate(() => [...document.querySelectorAll(".pzc-lin")].find(l => /prazo adicional/i.test(l.textContent)).querySelector(".pzc-abrir").click());
+  await p.evaluate(() => [...document.querySelectorAll(".pzc-lin:not(.md-lin)")].find(l => /prazo adicional/i.test(l.textContent)).querySelector(".pzc-abrir").click());
   await p.waitForSelector("#painel-prazo.aberto"); await p.waitForTimeout(350);
   const peAd = await p.evaluate(() => { const el = document.getElementById("painel-prazo"), pe = el.querySelector(".ppz-pe");
     const vis = [...pe.children].filter(b => b.offsetParent && b.textContent.trim());
@@ -253,8 +253,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && await p.evaluate(() => !document.querySelector("#painel-prazo.aberto")));
 
   // ── 7. cada botão da janela do prazo, no celular ────────────────────────
-  const abrirCel = async () => { await abrir(5); await p.waitForSelector(".pzc-lin");
-    await p.evaluate(() => [...document.querySelectorAll(".pzc-lin")].find(l => /exig/i.test(l.textContent)).querySelector(".pzc-abrir").click());
+  const abrirCel = async () => { await abrir(5); await p.waitForSelector(".pzc-lin:not(.md-lin)");
+    await p.evaluate(() => [...document.querySelectorAll(".pzc-lin:not(.md-lin)")].find(l => /exig/i.test(l.textContent)).querySelector(".pzc-abrir").click());
     await p.waitForSelector("#painel-prazo.aberto"); await p.waitForTimeout(350); };
   const noAlto = sel => p.evaluate(sel => { const el = document.querySelector(sel); if (!el || !el.offsetParent) return false;
     const r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 20)); return !!t && (el === t || el.contains(t)); }, sel);

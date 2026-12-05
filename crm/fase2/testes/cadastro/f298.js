@@ -134,15 +134,16 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // F303 · a linha do Meu Dia alinhada e o filtro por pessoa dentro da margem
   await p.evaluate(() => irPara("meudia")); await p.waitForTimeout(1000);
-  // F458 · no celular a linha é uma só: data, nome e ⭐ na mesma altura; responsável, selos e caixa escondidos
-  const al = await p.evaluate(() => { const l = [...document.querySelectorAll("#conteudo-meio .ag-linha")].find(e => e.querySelector(".acoes .acao-card[data-estrela]") && e.querySelector(".avatares .avatar")); if (!l) return null;
+  // F458 · no celular a linha é uma só; E3.1f · agora a linha única (pzc-lin): data, título e a ação na mesma faixa;
+  // a natureza e quem age somem, e a ação de apoio fica no menu (o ⋯ some e o toque longo o abre)
+  const al = await p.evaluate(() => { const l = [...document.querySelectorAll("#conteudo-meio .md-lin")].find(e => e.querySelector(":scope > .btn-mini")); if (!l) return null;
     const m = s => { const b = l.querySelector(s).getBoundingClientRect(); return (b.top + b.bottom) / 2; };
     const seg = document.querySelector(".seg-colab").getBoundingClientRect(), card = l.getBoundingClientRect();
     const vis = s => [...l.querySelectorAll(s)].some(e => e.offsetParent);
-    return { d: m(".ag-data"), n: m(".ag-txt b"), f: m(".acoes .acao-card[data-estrela]"), av: vis(".avatares"), selos: vis(".ag-selos"), slot: vis(".ag-slot"),
-      dL: l.querySelector(".ag-data").getBoundingClientRect().left - card.left, h: card.height, segR: seg.right, cardR: card.right }; });
-  conf("data, nome e estrela na mesma linha, a data à esquerda (F458)", al && [al.d, al.f].every(y => Math.abs(y - al.n) < 6) && al.dL < 30 && al.h <= 56);
-  conf("selos e caixa escondidos, o responsável à vista na linha do celular (F458, F462)", al && al.av && !al.selos && !al.slot);
+    return { d: m(".pzc-dia"), n: m(".pzc-o"), f: m(":scope > .btn-mini"), nat: vis(".pzc-nat"), quem: vis(".pzc-quem"), mais: vis(".md-mais"), sec: vis(".md-sec"),
+      dL: l.querySelector(".pzc-dia").getBoundingClientRect().left - card.left, h: card.height, segR: seg.right, cardR: card.right }; });
+  conf("data, título e ação na mesma linha, a data à esquerda (F458, E3.1f)", al && [al.d, al.f].every(y => Math.abs(y - al.n) < 6) && al.dL < 30 && al.h <= 80);   // revisão E1.2 · o título pode ocupar duas linhas no celular (o "o que é" não some)
+  conf("natureza, quem age, ⋯ e apoio escondidos na linha do celular (E3.1f)", al && !al.nat && !al.quem && !al.mais && !al.sec);
   conf("o filtro por pessoa não passa da margem", al && al.segR <= al.cardR + 1);
   { const pq = await PEQ(); conf("no Meu Dia, nenhum alvo de toque abaixo de 24 px", !pq.length) || console.log(JSON.stringify(pq)); }
   const cm = colunaOk(await FABS(), true);

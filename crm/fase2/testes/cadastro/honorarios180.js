@@ -105,6 +105,25 @@ const PG = [
   const t0 = await p.textContent('.painel[data-p="4"].ativo .hon-resumo .adr-tile');
   conf("com ajuste no pré-caso, o Contratado mostra o ajuste", /Ajuste combinado/.test(t0) && /25% dos atrasados/.test(t0));
 
+  // F1085 · a natureza Êxito: chip âmbar, "A calcular no recebimento" sem valor, fora do vencido e sem Cobrar
+  await p.evaluate(([cli, cs]) => { D.pagamentos = [
+    { id: "f1850000-0000-0000-0000-000000000001", caso_id: cs, cliente_id: cli, descricao: "Honorários de êxito", valor: 0, natureza: "exito", status: "aberto", vencimento: null, conferencias: [] },
+    { id: "f1850000-0000-0000-0000-000000000002", caso_id: cs, cliente_id: cli, descricao: "Êxito da RPV", valor: 500, natureza: "exito", status: "aberto", vencimento: "2020-01-10", conferencias: [] }];
+    return abrirFicha(cli).then(() => { abaAtiva = 4; repintarFicha(); }); }, [CLI_CHEIO, CASO1]);
+  await p.waitForSelector('.painel[data-p="4"].ativo .hon-abertos');
+  const ex = await p.$$eval(".hon-abertos li", ls => ls.map(l => ({ t: l.textContent, chip: l.querySelector(".hon-sit").className, bts: [...l.querySelectorAll("button")].map(b => b.textContent.trim()) })));
+  conf("êxito: chip âmbar, A calcular no recebimento, uma ação e nenhum Cobrar",
+    ex.length === 2 && ex.every(l => /hon-prox/.test(l.chip) && /Êxito/.test(l.t) && l.bts.join() === "Concluir")
+    && /A calcular no recebimento/.test(ex.find(l => /Honorários de êxito/.test(l.t)).t) && !(await p.$(".hon-vencidos")));
+  escritos.length = 0;
+  await p.evaluate(() => { document.querySelector(".hon-novo").open = true; });
+  await p.selectOption("#np-nat", "exito");
+  await p.check('input[name="np-sit"][value="aberto"]');
+  await p.evaluate(() => novoPgto());
+  await p.waitForTimeout(500);
+  const post = escritos.find(x => x.m === "POST" && x.t === "pagamentos");
+  conf("o formulário grava a natureza Êxito, sem valor (calcula no recebimento)", post && post.corpo.natureza === "exito" && +post.corpo.valor === 0);
+
   for (const [nome, v] of ok) console.log(`${v ? "PASSOU" : "FALHOU"}  ${nome}`);
   console.log(`erros de console: ${erros.length ? erros.join(" | ") : "nenhum"}`);
   const falhas = ok.filter(([, v]) => !v).length + erros.length;

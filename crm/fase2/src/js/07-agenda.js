@@ -13,10 +13,12 @@ function atendimentosHoje(quem){
   return ((d && d.eventos)||[]).filter(e=>e.atendimento && !e.vaga).map(e=>({atend:true, hora:e.inicio||"", tipo:e.tipo, cli:clienteDoEvento(e),
     nome:String(e.nome||e.titulo||"").replace(/^\s*00[12]\s*-\s*/,"")}));
 }
-function linhaAtendimento(a){
-  return `<div class="cartao ag-linha md-atend"${a.cli?` data-cli="${a.cli.id}"`:""}><span class="ag-slot"></span><span class="ag-data hoje">${esc(a.hora)}</span>
-    <div class="ag-txt"><b>${esc(a.cli ? a.cli.nome : a.nome || "Atendimento")}</b><span class="ag-res"> · atendimento ${esc(a.tipo||"")}</span></div>
-    <span class="ag-selos"><span class="ag-tipo">Atendimento</span></span><span class="acoes">${estrelaDaLinha(null, null, a.cli)}</span></div>`;
+function linhaAtendimento(a){   // E3.1f · na linha única do Corrigir hoje, com a hora no lugar da data
+  return `<li class="cartao pzc-lin md-lin md-atend pzc-c-comp"${a.cli?` data-cli="${a.cli.id}"`:""}><span class="pzc-dia"><b>${esc(a.hora)}</b></span>
+    <span class="pzc-o"><b class="pzc-t">${esc(a.cli ? a.cli.nome : a.nome || "Atendimento")}<span class="md-oque"> · atendimento ${esc(a.tipo||"")}</span></b><span class="pzc-sub">Agenda</span></span>
+    <span class="pzc-nat">${pillNat("compromisso")}</span><span class="pzc-quem" title="${esc(eu.nome||"")}">${avPz(eu.id)}</span><span></span>
+    <button type="button" class="md-mais" aria-label="Mais ações" title="Mais ações" onclick="event.stopPropagation();const l=this.closest('li');menuMover(event,l.dataset.cli||'',l)">⋯</button>
+    <span class="md-sec" hidden>${estrelaDaLinha(null, null, a.cli)}</span></li>`;
 }
 const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(it.ev.data_hora) : "";
 // "Manhã e tarde" ou "Sem divisão": a escolha fica no navegador (crm_periodos) e o menu ⋯ da lista a troca
@@ -94,13 +96,14 @@ function emGrupos(lista, chave, pinta){
     `<section class="pl-grupo"><h3 class="secao">${esc(c)} <span class="pl-n">${xs.length}</span></h3>${xs.map(pinta).join("")}</section>`).join("");
 }
 function hojePorPeriodo(g, ats, planej){
-  const solto = l => planej ? l.map(linhaAgenda).join("") : porClienteDia(l);
+  // E3.1f · no Meu Dia, a linha única (linhaDia) numa lista; o Planejado segue na tabela
+  const ul = planej ? h => h : ulDia, um = planej ? linhaAgenda : linhaDia, solto = l => l.map(um).join("");
   const m = [], t = [], q = [];
   [...g, ...ats].forEach(it=>{ const h = horaDoItem(it); (!h ? q : h<"12:00" ? m : t).push(it); });
-  if(!periodosLigados() || (!m.length && !t.length)) return solto(g) + ats.map(linhaAtendimento).join("");
-  const lin = l => l.sort((a,b)=>horaDoItem(a).localeCompare(horaDoItem(b))).map(x=>x.atend ? linhaAtendimento(x) : linhaAgenda(x)).join("");
+  if(!periodosLigados() || (!m.length && !t.length)) return ul(solto(g) + ats.map(linhaAtendimento).join(""));
+  const lin = l => ul(l.sort((a,b)=>horaDoItem(a).localeCompare(horaDoItem(b))).map(x=>x.atend ? linhaAtendimento(x) : um(x)).join(""));
   return [["Manhã", m], ["Tarde", t]].filter(([,l])=>l.length).map(([r,l])=>`<h4 class="md-per">${r}</h4>${lin(l)}`).join("")
-    + (q.length ? `<h4 class="md-per">A qualquer hora</h4>${solto(q)}` : "");
+    + (q.length ? `<h4 class="md-per">A qualquer hora</h4>${ul(solto(q))}` : "");
 }
 // 4 · o tempo estimado pela natureza do item e a conta do dia; a tabela se ajusta nas Configurações (config_app.dur_tarefas)
 const DUR_TAREFAS = [["conferir","Conferir ou em análise",5,/confer|em an[aá]lise|verificar/i], ["juntada","Juntada",15,/junt/i],
@@ -217,7 +220,7 @@ function mensagensProntas(quem){
   return out.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
 }
 function secaoMensagens(){
-  if(PZ_SO_TODO) return "";   // F872/F972 · na transição o Meu Dia é o do To Do, sem honorário nem cobrança do CRM
+  // F1085 · ligadas também na transição do To Do (decisão do Paulo, 05.12.2026)
   let ms = []; try{ ms = mensagensProntas(eu.id); }catch(e){} if(!ms.length) return "";
   const lim = limAg["Mensagens prontas"]||6;
   return `<section class="pl-grupo md-msg" data-tom="msg"><h3 class="secao dica-tit" title="Textos prontos do escritório para conferir. Nada sai sem o seu clique, uma conversa por vez.">Mensagens prontas <span class="pl-n">${ms.length}</span></h3>

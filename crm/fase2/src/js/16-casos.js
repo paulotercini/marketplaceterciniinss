@@ -48,7 +48,8 @@ async function conferirValor(pgId){
   if(await gravarCamposCli(c, {valor_conferido:{...(((c.campos||{}).valor_conferido)||{}), [p.id]:+p.valor}})){ aviso("Valor conferido", false); repintarFicha(); }
 }
 // F236 · de quem é o dinheiro: a sucumbência é do advogado (EAOAB, art. 23) e não abate o que o cliente deve
-const natPgto = p => /sucumb/i.test((p||{}).descricao||"") ? "sucumbencia" : /destaque|destacad/i.test((p||{}).descricao||"") ? "destaque" : "contrato";
+// F1085 · a coluna natureza (pode nem existir antes da migração) manda no êxito; sem ela, a inferência de sempre
+const natPgto = p => (p||{}).natureza==="exito" ? "exito" : /sucumb/i.test((p||{}).descricao||"") ? "sucumbencia" : /destaque|destacad/i.test((p||{}).descricao||"") ? "destaque" : "contrato";
 // F236 · a conta da estimativa e o "a calcular" moram na própria descrição, depois de " — ": ficam com o lançamento e
 // não vão à mensagem ao cliente
 const NOTA_PGTO = /\s+—\s+(?=≈|a calcular|data provável|data a confirmar)/;
@@ -737,7 +738,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
   // F236 · todo total é de valor que pode ser verdade ("conferir valor" fica fora); o estimado e o "a calcular" à parte
   const soma = l => l.filter(p=>!valorSuspeito(p)).reduce((t,p)=>t+(Number(p.valor)||0), 0);
   const estimados = abertos.filter(p=>pgEstimado(p) && !pgSemValor(p)), aCalcular = abertos.filter(pgSemValor);
-  const vencidos = abertos.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p) && !valorSuspeito(p))
+  const vencidos = abertos.filter(p=>p.vencimento && p.vencimento<hj && !pgSemValor(p) && !valorSuspeito(p) && natPgto(p)!=="exito")   // F1085 · êxito aguarda (âmbar), não vence
     .sort((x,y)=>x.vencimento.localeCompare(y.vencimento));
   // F236 · "próximo vencimento" é só o que ainda não venceu: o vencido tem quadro próprio, em vermelho (antes ele
   // aparecia como "próximo" quando não havia data futura, e sumia atrás do próximo quando havia)
@@ -762,6 +763,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
   const ccSel = kSel && concessaoDoCaso(kSel), pagoSel = !!(ccSel && ccSel.paga);
   const dstProc = c && kSel && (dst||{}).st!=="deferido" ? destaqueDoProcesso(kSel) : null;
   const deCaso = p => { const k = varios && D.casoPorId.get(casoDoPgto(p)); return k ? ` · ${tituloCaso(k)}${k.fase==="encerrado"?" (encerrado)":""}` : ""; };
+  const quemPg = p => { const q = c && advogadoDoCliente(c.id, D.casoPorId.get(casoDoPgto(p)))[0], o = q && D.colPorId.get(q); return `<span class="pzc-quem"${o ? ` title="${esc(o.nome)}"` : ""}>${q ? avPz(q) : ""}</span>`; };
   const ha = iso => { const d = -diasAte(iso); return `${d} dia${d===1?"":"s"}`; };
   const outrosCt = c ? reais.filter(k=>k!==kSel && abertos.some(p=>casoDoPgto(p)===k.id)).map(k=>{ const o = contratoDoCliente(c, ks, k);
     return o ? `<div class="hon-ct-outro"><b>${esc(tituloCaso(k))}${k.fase==="encerrado"?" (encerrado)":""}</b><dl class="hon-dl">
@@ -773,10 +775,10 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
         <span>${vencidos.length===1?"1 lançamento":`${vencidos.length} lançamentos`}, o mais antigo há ${ha(vencidos[0].vencimento)}: cobrar hoje</span></div>
       ${/* F1081 · o vencido na mesma linha da aba Lembretes: dia, o que é, há quanto tempo e a ação */""}
       <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${MES_CURTO[+String(p.vencimento||"").slice(5,7)-1]||""}</small></span>
-        <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${moeda(p.valor)}</b></span></span>
-        <span class="pzc-falta hon-sit hon-venc">venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>
-        ${cobravel(p) ? `<button class="adr-bt" onclick="abrirCobranca('${p.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrar</span><span class="sr-only">Mensagem de cobrança</span></button>`
-          : `<small class="hon-nota">${natPgto(p)!=="contrato" ? "quem paga é o tribunal: confira o depósito" : "valor estimado: confira no extrato antes de cobrar"}</small>`}</li>`).join("")}</ul>
+        <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${moeda(p.valor)}</b><span>venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>${cobravel(p) ? ""
+          : `<span class="hon-nota">${natPgto(p)!=="contrato" ? "quem paga é o tribunal: confira o depósito" : "valor estimado: confira no extrato antes de cobrar"}</span>`}</span></span>
+        <span class="pzc-nat"><span class="pz-pill pz-pill-fatal"><i aria-hidden="true"></i>Vencido</span></span>${quemPg(p)}
+        ${cobravel(p) ? `<button class="adr-bt hon-acao" onclick="abrirCobranca('${p.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrar</span><span class="sr-only">Mensagem de cobrança</span></button>` : "<span></span>"}</li>`).join("")}</ul>
     </section>` : ""}
     <section class="hon-resumo" aria-label="Resumo dos honorários">
       <div class="adr-tile adr-t-texto"><span class="adr-tile-rot">Contratado${varios&&kSel?` · ${esc(tituloCaso(kSel))}`:""}</span>
@@ -798,11 +800,11 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     ${reais.filter(k=>k.fase!=="encerrado" && (["judicial","pagamento"].includes(k.fase) || reqsDoCaso(k).length)).map(cartaoRequisicoes).join("")}
     ${/* E2.6 · o que está em aberto e não venceu, na mesma linha do vencido: A receber com Concluir; o que depende de RPV,
          sucumbência ou cálculo vira o chip âmbar Êxito (não há campo próprio: é inferido da natureza e da estimativa) */""}
-    ${(ab => ab.length ? `<section class="hon-abertos" aria-label="Honorários a receber"><ul class="pzc-lista">${ab.map(p=>{ const ex = natPgto(p)!=="contrato" || pgEstimado(p) || pgSemValor(p);
+    ${(ab => ab.length ? `<section class="hon-abertos" aria-label="Honorários a receber"><ul class="pzc-lista">${ab.map(p=>{ const ex = natPgto(p)!=="contrato" || pgEstimado(p) || pgSemValor(p);   // natPgto já lê a natureza Êxito; a Parcela (padrão) não apaga a inferência
       return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${MES_CURTO[+p.vencimento.slice(5,7)-1]||""}</small>` : "<b>—</b>"}</span>
-        <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${pgSemValor(p) ? "a calcular" : `${pgEstimado(p) ? "≈ " : ""}${moeda(p.valor)}`}</b>${p.vencimento ? `<span>vence em ${fmt(p.vencimento)}</span>` : ""}</span></span>
-        <span class="pzc-nat"><span class="hon-sit ${ex ? "hon-prox" : "hon-cinza"}">${ex ? "Êxito" : "A receber"}</span></span>
-        <button type="button" class="adr-bt" data-recebe="${p.id}" title="Registrar o recebimento">Concluir</button></li>`; }).join("")}</ul></section>` : "")(
+        <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${pgSemValor(p) ? (p.natureza==="exito" ? "A calcular no recebimento" : "a calcular") : `${pgEstimado(p) ? "≈ " : ""}${moeda(p.valor)}`}</b>${p.vencimento ? `<span>${p.vencimento<hj ? "data prevista" : "vence em"} ${fmt(p.vencimento)}</span>` : ""}</span></span>
+        <span class="pzc-nat"><span class="hon-sit ${ex ? "hon-prox" : "hon-cinza"}">${ex ? "Êxito" : "A receber"}</span></span>${quemPg(p)}
+        <button type="button" class="adr-bt hon-acao" data-recebe="${p.id}" title="Registrar o recebimento">Concluir</button></li>`; }).join("")}</ul></section>` : "")(
       abertos.filter(p=>!vencidos.includes(p)).sort((x,y)=>(x.vencimento||"9").localeCompare(y.vencimento||"9")))}
     <div class="adr-colunas">
       <section class="adr-card adr-col-larga hon-lanc" aria-labelledby="hon-lanc-t">
@@ -847,6 +849,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
           })()}
             <label class="adr-campo">Data<input type="date" id="np-data" value="${hoje()}"></label>
             <label class="adr-campo">Valor<input id="np-valor" type="number" step="0.01" placeholder="R$" style="width:120px"></label>
+            <label class="adr-campo">Natureza<select id="np-nat" title="Parcela do contrato ou honorário de êxito (calculado no recebimento)"><option value="contrato">Parcela</option><option value="exito">Êxito</option></select></label>
             <label class="adr-campo" style="flex:1;min-width:160px">Origem<input id="np-desc" placeholder="RPV, honorários, 1ª parcela…"></label>
             <span role="radiogroup" aria-label="Situação do lançamento" style="display:flex;gap:12px">
               <label class="conta-ck" style="display:flex;align-items:center;gap:6px;min-height:40px" title="o dinheiro já entrou: a data é o dia do recebimento">
