@@ -5,13 +5,15 @@
 // perguntou e apenas as ferramentas de leitura; nada grava no caso. O CRM consulta a linha até 'pronto'.
 // Somente colaborador ativo (verify_jwt = true).
 //
-// Pedido: POST { caso_id, titulo, pedido } · Resposta: { id, pergunta_id } · { erro }
+// Pedido: POST { caso_id, titulo, pedido, rapido? } · Resposta: { id, pergunta_id } · { erro }
 
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const ANON = env("SUPABASE_ANON_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
 const MODELO = env("CASO_CLAUDE_MODELO") || "claude-opus-5-5";
+// F1095 · a barra Pergunte à IA pede resposta rápida (Paulo, 05.12): modelo rápido e esforço baixo
+const MODELO_RAPIDO = env("CASO_CLAUDE_MODELO_RAPIDO") || "claude-haiku-5-5";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 
@@ -26,7 +28,7 @@ Lê o processo pelo conector do CRM e responde ao colaborador que perguntou. Reg
 - Português formal do Brasil, conclusão primeiro, parágrafos curtos, sem travessão e sem emoji.
 - Você apenas lê. Não diga que gravou, anotou ou enviou algo.`;
 
-export function corpo(pedido: string, historico: { papel: string; texto: string }[], token: string) {
+export function corpo(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido = false) {
   const msgs: { role: string; content: string }[] = [];
   for (const h of historico) {
     const role = h.papel === "resposta" ? "assistant" : "user";
@@ -38,8 +40,8 @@ export function corpo(pedido: string, historico: { papel: string; texto: string 
   if (msgs.length && msgs[msgs.length - 1].role === "user") msgs.pop(); // pergunta sem resposta não volta
   msgs.push({ role: "user", content: pedido });
   return {
-    model: MODELO, max_tokens: 16000, fallbacks: "default",
-    thinking: { type: "adaptive" }, output_config: { effort: "medium" },
+    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 8000 : 16000, fallbacks: "default",
+    thinking: { type: "adaptive" }, output_config: { effort: rapido ? "low" : "medium" },
     system: SISTEMA,
     mcp_servers: [{ type: "url", url: `${URL_SB}/functions/v1/mcp-crm`, name: "crm", authorization_token: token }],
     tools: [{ type: "mcp_toolset", mcp_server_name: "crm", default_config: { enabled: false },
@@ -55,13 +57,13 @@ export function textoDa(d: { stop_reason?: string; content?: { type: string; tex
   return d.stop_reason === "max_tokens" ? t + "\n\n(Resposta cortada no limite de tamanho.)" : t;
 }
 
-async function responder(db: (p: string, o?: RequestInit) => Promise<unknown>, id: string, pedido: string, historico: { papel: string; texto: string }[], token: string) {
+async function responder(db: (p: string, o?: RequestInit) => Promise<unknown>, id: string, pedido: string, historico: { papel: string; texto: string }[], token: string, rapido: boolean) {
   let texto = "", estado = "pronto";
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "mcp-client-2025-11-20,server-side-fallback-2026-07-01", "content-type": "application/json" },
-      body: JSON.stringify(corpo(pedido, historico, token)),
+      body: JSON.stringify(corpo(pedido, historico, token, rapido)),
     });
     if (!r.ok) throw new Error(`Claude: ${r.status} ${(await r.text()).slice(0, 300)}`);
     texto = textoDa(await r.json());
@@ -95,7 +97,7 @@ if (typeof Deno !== "undefined") {
       const historico = (await db(`caso_claude_msgs?select=papel,texto&caso_id=eq.${caso}&papel=neq.pedido&estado=eq.pronto&order=criado_em.desc&limit=6`) as { papel: string; texto: string }[]).reverse();
       const [q] = (await db("caso_claude_msgs", { method: "POST", body: JSON.stringify({ caso_id: caso, autor_id: eu[0].id, papel: "pergunta", titulo, texto: pedido }) })) as { id: string }[];
       const [a] = (await db("caso_claude_msgs", { method: "POST", body: JSON.stringify({ caso_id: caso, papel: "resposta", estado: "pendente", pai_id: q.id }) })) as { id: string }[];
-      const tarefa = responder(db, a.id, pedido, historico, token);
+      const tarefa = responder(db, a.id, pedido, historico, token, !!m.rapido);
       // deno-lint-ignore no-explicit-any
       const rt = (globalThis as any).EdgeRuntime;
       if (rt?.waitUntil) rt.waitUntil(tarefa); else await tarefa;

@@ -31,3 +31,10 @@ test("textoDa trata recusa, vazio e corte", () => {
   assert.match(m.textoDa({ stop_reason: "max_tokens", content: [{ type: "text", text: "abc" }] }), /cortada/);
   assert.equal(m.textoDa({ stop_reason: "end_turn", content: [{ type: "text", text: " ok " }] }), "ok");
 });
+
+test("rápido usa o modelo rápido com esforço baixo", () => {
+  const c = m.corpo("p", [], "tok", true);
+  assert.equal(c.model, "claude-haiku-5-5");
+  assert.equal(c.output_config.effort, "low");
+  assert.equal(m.corpo("p", [], "tok").model, "claude-opus-5-5");
+});
