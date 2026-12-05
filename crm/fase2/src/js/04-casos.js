@@ -544,7 +544,7 @@ function renderBase(){
       itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
       const sin = blocoSinalizados();
       meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
-        + (temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+        + ((temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
         + sin;
     } else
     meio.innerHTML = chipsCol
