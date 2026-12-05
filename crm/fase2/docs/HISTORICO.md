@@ -1636,3 +1636,5 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1084 (05.12.2026): zap_plantao semPedido() cala imagem de saudação encaminhada acompanhada de emoji ou cumprimento solto.
 
 - F1085 (05.12.2026, v15.24): Realtime da tela só no expediente (seg-sex 7h-17h30); fora dele vale a vigia de 3 min. Maior consumo do banco.
+
+- F1086 (05.12.2026): botão Agendar com dia e horário; o "Sim" do cliente à pergunta do escritório grava o atendimento nesse horário (vaga Livre do horário ou fora da vaga), sem a equipe; contraproposta ou atendimento já agendado seguem ao agente.
