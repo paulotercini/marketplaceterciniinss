@@ -85,7 +85,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     quadroDir: !!document.querySelector(".db-col-dir .pc-quadro"), quadroFora: !!document.querySelector(".pc-quadro:not(.db-col-dir .pc-quadro)") }));
   conf("o Pré-caso abre a tela do caso, não o atendimento", t.aba === 2 && t.sel === KB && !t.atend);
   conf("à esquerda, o Escrever do caso", t.esq);
-  conf(`à direita, os três cartões (${t.dir.join(", ")})`, t.dir.join("|") === "Formação do Caso|Análise de Direito|Documentos de Representação");
+  conf(`à direita, os quatro cartões (F1077) (${t.dir.join(", ")})`, t.dir.join("|") === "Formação do Caso|Documentos a buscar|Análise de Direito|Assinaturas");
   conf("a Formação do Caso traz o quadro, e ele não se repete no alto", t.quadroDir && !t.quadroFora);
   conf("o botão Pré-caso fica aceso", await p.evaluate(() => document.getElementById("btn-novo-pc").classList.contains("on")));
   const docs = await p.evaluate(() => [...document.querySelectorAll(".pcf-docs .pcf-doc")].map(b => b.textContent));

@@ -7620,7 +7620,7 @@ html[data-tema="v10"] #pcli .pcl-imp.on svg path{fill:currentColor}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.17</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.18</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -60046,7 +60046,7 @@ function quadroEmFormacao(c, k){
   </section>`;
 }
 // F1006 · O PRÉ-CASO ABRE COMO CASO (pedido do Paulo, 03.12.2026): Escritório à esquerda (Escrever, Prazos e tarefas,
-// Andamentos) e, à direita, Formação do Caso, Análise de Direito e Documentos de Representação. O Primeiro atendimento,
+// Andamentos) e, à direita, Formação do Caso, Documentos a buscar (F1077), Análise de Direito e Assinaturas (F1077). O Primeiro atendimento,
 // em tela cheia, abre apenas pelo botão Abrir atendimento.
 async function abrirPreCasoDe(cliId, pcId){
   const c = D.cliPorId.get(cliId), p = c && precasosDe(c).find(x=>x.id===pcId);
@@ -60070,7 +60070,15 @@ const DOCS_REPRESENTACAO = ["proc_adm","termo","contrato","beneficiario","proc_j
 function cartoesPreCaso(k){
   const c = D.cliPorId.get(k.cliente_id); if(!c) return "";
   return `<section class="db pcf pcf-form" aria-label="Formação do Caso"><div class="db-cab"><h3>Formação do Caso</h3></div>${quadroEmFormacao(c, k)}</section>`
-    + cartaoAnalisePc(c, k) + cartaoDocsRepPc(c);
+    + cartaoBuscarPc(c) + cartaoAnalisePc(c, k) + cartaoDocsRepPc(c);
+}
+// F1077 · Documentos a buscar: as pendências do Primeiro atendimento num cartão próprio, uma por linha; sem nenhuma, "Em ordem"
+function cartaoBuscarPc(c){
+  let ps = [];
+  try{ ps = problemasDoPA(c, D.casosDoCliente.get(c.id)||[]); }catch(e){}
+  return `<section class="db pcf pcf-busca" aria-label="Documentos a buscar"><div class="db-cab"><h3>Documentos a buscar</h3><span class="db-sub">${ps.length ? `${ps.length} a corrigir` : "Em ordem"}</span></div>
+    ${ps.length ? `<ul class="pcf-pend">${ps.slice(0, 6).map(x=>`<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`).join("")}</ul>${ps.length > 6 ? `<details class="pcf-mais"><summary>Mais ${ps.length - 6}</summary><ul class="pcf-pend">${ps.slice(6).map(x=>`<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`).join("")}</ul></details>` : ""}` : `<p class="meio-sub">Nada pendente no Primeiro atendimento.</p>`}
+  </section>`;
 }
 // a análise deste pré-caso: a que a etapa gravou, a marcada com o id dele ou, sem marca, a feita depois que ele nasceu
 function analiseDoPc(c, k){
@@ -60081,9 +60089,8 @@ function analiseDoPc(c, k){
 // o resumo estruturado do que o Primeiro atendimento e a Análise de Direito gravaram
 function cartaoAnalisePc(c, k){
   const a = analiseDoPc(c, k), m = a && cenMelhor(a), au = a && (D.colPorId.get(a.autor_id)||{}).nome;
-  let os = [], ps = [];
+  let os = [];
   try{ os = opcoesSel(c); }catch(e){}
-  try{ ps = problemasDoPA(c, D.casosDoCliente.get(c.id)||[]); }catch(e){}
   const linhas = [
     ["Benefício", os.length ? os.map(o=>o.rot).join(", ") : (k.beneficio || "não escolhido")],
     ["Análise", a ? `${fmt(a.data_analise)}${au ? ` · ${au.split(" ")[0]}` : ""}` : "não registrada"],
@@ -60093,8 +60100,6 @@ function cartaoAnalisePc(c, k){
   return `<section class="db pcf pcf-an" aria-label="Análise de Direito"><div class="db-cab"><h3>Análise de Direito</h3></div>
     <dl class="pcf-dl">${linhas.map(([r, v])=>`<dt>${r}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${ctx ? `<p class="pcf-ctx">${esc(ctx.length > 320 ? ctx.slice(0, 320) + "…" : ctx)}</p>` : ""}
-    <h4 class="pcf-h4">${ps.length ? `Pendências (${ps.length})` : "Sem pendências no Primeiro atendimento"}</h4>
-    ${ps.length ? `<ul class="pcf-pend">${ps.slice(0, 5).map(x=>`<li class="${x.est==="crit" ? "crit" : "warn"}"><b>${esc(x.quem||"")}</b> ${esc(x.acao||x.txt||"")}</li>`).join("")}</ul>${ps.length > 5 ? `<p class="meio-sub">e mais ${ps.length - 5} no atendimento</p>` : ""}` : ""}
   </section>`;
 }
 // os documentos para o cliente assinar: o nome abre no editor; Imprimir sai com a conferência das lacunas (F11)
@@ -60102,7 +60107,8 @@ function cartaoDocsRepPc(c){
   const feito = docFeitoDe(c, false);
   const lin = ch => { const d = DOCS_ESCRITORIO[ch], f = feito(ch); if(!d) return "";
     return `<li><button type="button" class="pcf-doc" data-doc-editar="${ch}" title="Abrir no editor">${esc(d.rot)}</button>${f ? `<small class="doc-ja-feito">${f.assinado ? "assinado" : "gerado"} ${fmtBarra(f.em).slice(0,5)}</small>` : ""}<button type="button" class="btn-mini" onclick="gerarDocEscritorio('${ch}','${c.id}')">Imprimir</button></li>`; };
-  return `<section class="db pcf pcf-docs" aria-label="Documentos de Representação"><div class="db-cab"><h3>Documentos de Representação</h3></div>
+  const nAss = DOCS_REPRESENTACAO.filter(ch=>(feito(ch)||{}).assinado).length;   // F1077 · o cartão diz quanto falta assinar
+  return `<section class="db pcf pcf-docs" aria-label="Assinaturas"><div class="db-cab"><h3>Assinaturas</h3><span class="db-sub">${nAss} de ${DOCS_REPRESENTACAO.length} assinados</span></div>
     <ul class="pcf-docs-l">${DOCS_REPRESENTACAO.map(lin).join("")}</ul>
     <div class="pcf-acoes"><button type="button" class="btn-mini" onclick="gerarTodosDocs('${c.id}',${JSON.stringify(DOCS_REPRESENTACAO).replace(/"/g, "'")})">Imprimir todos</button></div>
   </section>`;
