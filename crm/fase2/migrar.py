@@ -1803,6 +1803,14 @@ def subir_rest(mapa):
     n_sh = sem_hora and sem_hora_ja_no_banco(mapa, banco_ev)
     if n_sh:
         print(f"  eventos sem hora já no banco no mesmo dia (não gravados): {n_sh}")
+    # F1070 · o evento cujo id já existe (remarcado no CRM) só é "ignorado" após o banco recusar a chave
+    # primária: eram cerca de 2.300 erros por dia no Postgres. A gravação só insere, então ele não vai.
+    ev_ids = [e["id"] for e in mapa.get("eventos") or [] if e.get("id")]
+    ja_ids = set()
+    for i in range(0, len(ev_ids), 100):
+        ja_ids |= {r["id"] for r in _rest_todas(url, chave, "/rest/v1/eventos?select=id&id=in.("
+                                                + ",".join(ev_ids[i:i + 100]) + ")")}
+    mapa["eventos"] = [e for e in mapa.get("eventos") or [] if e.get("id") not in ja_ids]
     n_desp = respeitar_despacho(mapa, _rest_todas(
         url, chave, "/rest/v1/casos?todo_task_id=not.is.null&ronda->despacho=not.is.null"
                     "&ronda->despacho->>todo=is.null&select=id,ronda"))
