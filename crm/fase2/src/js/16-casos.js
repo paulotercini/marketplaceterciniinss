@@ -774,7 +774,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <div class="hon-venc-cab"><b>Vencido: ${moeda(soma(vencidos))}</b>
         <span>${vencidos.length===1?"1 lançamento":`${vencidos.length} lançamentos`}, o mais antigo há ${ha(vencidos[0].vencimento)}: cobrar hoje</span></div>
       ${/* F1081 · o vencido na mesma linha da aba Lembretes: dia, o que é, há quanto tempo e a ação */""}
-      <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${MES_CURTO[+String(p.vencimento||"").slice(5,7)-1]||""}</small></span>
+      <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${mesCurtoAno(String(p.vencimento||""))}</small></span>
         <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${moeda(p.valor)}</b><span>venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>${cobravel(p) ? ""
           : `<span class="hon-nota">${natPgto(p)!=="contrato" ? "quem paga é o tribunal: confira o depósito" : "valor estimado: confira no extrato antes de cobrar"}</span>`}</span></span>
         <span class="pzc-nat"><span class="pz-pill pz-pill-fatal"><i aria-hidden="true"></i>Vencido</span></span>${quemPg(p)}
@@ -801,7 +801,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     ${/* E2.6 · o que está em aberto e não venceu, na mesma linha do vencido: A receber com Concluir; o que depende de RPV,
          sucumbência ou cálculo vira o chip âmbar Êxito (não há campo próprio: é inferido da natureza e da estimativa) */""}
     ${(ab => ab.length ? `<section class="hon-abertos" aria-label="Honorários a receber"><ul class="pzc-lista">${ab.map(p=>{ const ex = natPgto(p)!=="contrato" || pgEstimado(p) || pgSemValor(p);   // natPgto já lê a natureza Êxito; a Parcela (padrão) não apaga a inferência
-      return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${MES_CURTO[+p.vencimento.slice(5,7)-1]||""}</small>` : "<b>—</b>"}</span>
+      return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${mesCurtoAno(p.vencimento)}</small>` : "<b>—</b>"}</span>
         <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${pgSemValor(p) ? (p.natureza==="exito" ? "A calcular no recebimento" : "a calcular") : `${pgEstimado(p) ? "≈ " : ""}${moeda(p.valor)}`}</b>${p.vencimento ? `<span>${p.vencimento<hj ? "data prevista" : "vence em"} ${fmt(p.vencimento)}</span>` : ""}</span></span>
         <span class="pzc-nat"><span class="hon-sit ${ex ? "hon-prox" : "hon-cinza"}">${ex ? "Êxito" : "A receber"}</span></span>${quemPg(p)}
         <button type="button" class="adr-bt hon-acao" data-recebe="${p.id}" title="Registrar o recebimento">Concluir</button></li>`; }).join("")}</ul></section>` : "")(

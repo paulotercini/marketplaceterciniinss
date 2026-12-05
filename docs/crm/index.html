@@ -16800,7 +16800,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    ${d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
+    ${d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
@@ -17464,7 +17464,7 @@ function secaoMensagens(){
   let ms = []; try{ ms = mensagensProntas(eu.id); }catch(e){} if(!ms.length) return "";
   const lim = limAg["Mensagens prontas"]||6;
   return `<section class="pl-grupo md-msg" data-tom="msg"><h3 class="secao dica-tit" title="Textos prontos do escritório para conferir. Nada sai sem o seu clique, uma conversa por vez.">Mensagens prontas <span class="pl-n">${ms.length}</span></h3>
-    <ul class="pzc-lista">${ms.slice(0, lim).map(m=>`<li class="pzc-lin pzc-c-fatal"><span class="pzc-dia"><b>${m.data.slice(8,10)}</b><small>${MES_CURTO[+m.data.slice(5,7)-1]}</small></span>
+    <ul class="pzc-lista">${ms.slice(0, lim).map(m=>`<li class="pzc-lin pzc-c-fatal"><span class="pzc-dia"><b>${m.data.slice(8,10)}</b><small>${mesCurtoAno(m.data)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(m.cli.nome)}</b><span class="pzc-sub">${esc(m.txt)}</span></span>
       <span class="pzc-nat"><span class="hon-sit hon-cinza">WhatsApp</span></span>
       <button type="button" class="btn-mini" onclick="${m.acao}" title="abrir o texto pronto para conferir e enviar a ${esc(m.cli.nome)}">Enviar</button></li>`).join("")}</ul>`
@@ -24070,6 +24070,9 @@ function mesDe(iso){ return String(iso||"").slice(0,7); }
 function mesesAtras(n){ const d=new Date(hoje()+"T12:00:00"); d.setDate(1); d.setMonth(d.getMonth()-n); return d.toLocaleDateString("sv").slice(0,7); }
 const MES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const rotMes = m => MES_CURTO[+m.slice(5,7)-1];
+// F1092 · o mês leva o ano quando não é o ano corrente ("jan/28"): 03/01/2028 não se confunde com 2027 (pedido do Paulo, 05.12.2026)
+const mesCurtoAno = d => { if(!d) return ""; const s = typeof d==="string" ? d.slice(0,10) : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+  const y = +s.slice(0,4), m = MES_CURTO[+s.slice(5,7)-1] || ""; return m && y && y !== new Date().getFullYear() ? `${m}/${String(y).slice(2)}` : m; };
 const reais = v => Number(v||0).toLocaleString(IDIOMA,{style:"currency",currency:"BRL",maximumFractionDigits:0});
 // natureza da linha da agenda: é ela que pinta a régua de prazos
 function natDoItem(it){
@@ -29482,7 +29485,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <div class="hon-venc-cab"><b>Vencido: ${moeda(soma(vencidos))}</b>
         <span>${vencidos.length===1?"1 lançamento":`${vencidos.length} lançamentos`}, o mais antigo há ${ha(vencidos[0].vencimento)}: cobrar hoje</span></div>
       ${/* F1081 · o vencido na mesma linha da aba Lembretes: dia, o que é, há quanto tempo e a ação */""}
-      <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${MES_CURTO[+String(p.vencimento||"").slice(5,7)-1]||""}</small></span>
+      <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${mesCurtoAno(String(p.vencimento||""))}</small></span>
         <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${moeda(p.valor)}</b><span>venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>${cobravel(p) ? ""
           : `<span class="hon-nota">${natPgto(p)!=="contrato" ? "quem paga é o tribunal: confira o depósito" : "valor estimado: confira no extrato antes de cobrar"}</span>`}</span></span>
         <span class="pzc-nat"><span class="pz-pill pz-pill-fatal"><i aria-hidden="true"></i>Vencido</span></span>${quemPg(p)}
@@ -29509,7 +29512,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     ${/* E2.6 · o que está em aberto e não venceu, na mesma linha do vencido: A receber com Concluir; o que depende de RPV,
          sucumbência ou cálculo vira o chip âmbar Êxito (não há campo próprio: é inferido da natureza e da estimativa) */""}
     ${(ab => ab.length ? `<section class="hon-abertos" aria-label="Honorários a receber"><ul class="pzc-lista">${ab.map(p=>{ const ex = natPgto(p)!=="contrato" || pgEstimado(p) || pgSemValor(p);   // natPgto já lê a natureza Êxito; a Parcela (padrão) não apaga a inferência
-      return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${MES_CURTO[+p.vencimento.slice(5,7)-1]||""}</small>` : "<b>—</b>"}</span>
+      return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${mesCurtoAno(p.vencimento)}</small>` : "<b>—</b>"}</span>
         <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${pgSemValor(p) ? (p.natureza==="exito" ? "A calcular no recebimento" : "a calcular") : `${pgEstimado(p) ? "≈ " : ""}${moeda(p.valor)}`}</b>${p.vencimento ? `<span>${p.vencimento<hj ? "data prevista" : "vence em"} ${fmt(p.vencimento)}</span>` : ""}</span></span>
         <span class="pzc-nat"><span class="hon-sit ${ex ? "hon-prox" : "hon-cinza"}">${ex ? "Êxito" : "A receber"}</span></span>${quemPg(p)}
         <button type="button" class="adr-bt hon-acao" data-recebe="${p.id}" title="Registrar o recebimento">Concluir</button></li>`; }).join("")}</ul></section>` : "")(
@@ -45346,7 +45349,7 @@ function pzConteudo(cliId){
   const linha = x => {
     const i = _pzCli.indexOf(x), f = x._f, k = x.casoId && D.casoPorId.get(x.casoId), qid = quemDaLinha(x, cliId), q = D.colPorId.get(qid), d = new Date(x.data+"T12:00:00");
     return `<li class="pzc-lin pzc-c-${corPz(x)} pzc-u-${f.urg}${pend(x) ? " pzc-venc" : ""}" data-nat="${x._nat}" data-data="${x.data}">
-      <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[d.getMonth()]}</small></span>
+      <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(d)}</small></span>
       <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
       <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
       <button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
@@ -45553,7 +45556,7 @@ function faixaPrazos(k){
     const cq = D.colPorId.get(quemDaLinha(x, k.cliente_id));
     const av = cq ? `<span class="pz-av fp5-av" style="background:${cq.cor}" title="${esc(cq.nome)}" aria-hidden="true">${esc(cq.inicial)}</span><span class="sr-only">Quem faz: ${esc(cq.nome)}</span>` : "";
     return `<div class="${cls}" ${dados}>
-      <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${MES_CURTO[+mm-1]}</small></span>
+      <span class="fp5-dia fp2-data" aria-hidden="true"><b>${+dd}</b><small>${mesCurtoAno(x.data)}</small></span>
       <span class="fp5-txt"><b class="fp3-tit" aria-hidden="true">${esc(rot)}</b><span class="sr-only">${esc(sobre)} ${esc(titulo)}, ${esc(f.txt)}, ${esc(diaCurtoPz(x.data))}</span></span>
       <span class="fp5-chip fp3-n${verm?" verm":""}" aria-hidden="true">${esc(chip)}</span>${av}
       <button type="button" class="fp2-mais pz-mais${destaque?" fp3-pri":""}" onclick="abrirPainelPrazo(${i})" aria-label="Abrir: ${esc(titulo)}">Abrir</button>
@@ -48920,7 +48923,7 @@ function linhaPericia(e){
     ag ? it(`Cancelar ${o} ${esc((e.tipo||"perícia").toLowerCase())}`, `cancelarEvento('${e.id}')`, "", " perigo") : ""]);
   const tit = `${e.tipo||"Perícia"} · ${[h==="00:00" ? "hora não informada" : h, e.local].filter(Boolean).join(", ")}`;   // a hora antes do local, que pode ser longo
   return `<li class="pzc-lin per-lin tl-pericia pzc-c-${chip[1]==="retorno" ? "ret" : chip[1]==="compromisso" ? "comp" : "lemb"}${conf ? " per-venc" : ""}${vivo ? "" : " per-cancelada"}" data-ev="${e.id}">
-    <span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>
     <span class="pzc-o"><b class="pzc-t" title="${esc(tit)}">${esc(tit)}</b><span class="pzc-sub" title="${esc(sub)}">${esc(sub)}</span></span>
     <span class="pzc-nat"><span class="pz-pill pz-pill-${chip[1]} per-chip"><i aria-hidden="true"></i>${chip[0]}</span></span>
     <span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
@@ -48936,7 +48939,7 @@ function linhaDoProcesso({a, k, ev}){
   const sub = `No processo, sem agendamento · movimento de ${fmtBarra((movimentoJudicial(a.texto)||{}).data||dataSP(a.criado_em)).slice(0,5)} · ${tituloCaso(k)}`;
   const menu = menuMais([portal ? `<a class="tl-mais-it tl-link" role="menuitem" href="${urlOk(portal.href)}" target="_blank" rel="noopener">Abrir no ${esc(portal.rot||"processo")} ${IC_SVG.ir}</a>` : ""]);
   return `<li class="pzc-lin per-lin tl-pericia pzc-c-ret" data-proc="${a.id}">
-    <span class="pzc-dia" title="${esc(fmtBarra(ev.data))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[dd.getMonth()]}</small></span>
+    <span class="pzc-dia" title="${esc(fmtBarra(ev.data))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>
     <span class="pzc-o"><b class="pzc-t" title="${esc(tit)}">${esc(tit)}</b><span class="pzc-sub" title="${esc(sub)}">${esc(sub)}</span></span>
     <span class="pzc-nat"><span class="pz-pill pz-pill-retorno per-chip"><i aria-hidden="true"></i>A agendar</span></span>
     <span class="pzc-quem">${avPz(quemDoCaso(k))}</span>
