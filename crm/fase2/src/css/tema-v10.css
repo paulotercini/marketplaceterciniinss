@@ -4668,7 +4668,7 @@ html[data-tema="v10"] .md-msg .pzc-lista{border:0;border-radius:0}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin{margin:0;padding:8px 14px;border:0;border-top:1px solid var(--placa);border-radius:0;box-shadow:none}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin:first-child{border-top:0}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-venc{background:var(--p-vermelho-2)}
-.app:not(.celular) #conteudo-meio .md-lista>.md-lin{grid-template-columns:48px minmax(0,1fr) 116px 24px 88px 28px;grid-auto-flow:row}
+.app:not(.celular) #conteudo-meio .md-lista>.md-lin{grid-template-columns:48px minmax(0,1fr) 190px 24px 28px;grid-auto-flow:row}
 .app:not(.celular) .md-lin>.btn-mini{justify-self:start}
 .md-lin .md-oque{font-weight:400}
 .md-lin .pzc-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4729,5 +4729,6 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
 .md-est{display:flex;justify-content:center}
 .pzc-dia.pzc-sem{background:transparent;border-left-color:transparent}
 html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margin:6px 0;border:1px solid var(--borda);border-radius:10px}
+.md-lin>.pzc-nat .pz-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
