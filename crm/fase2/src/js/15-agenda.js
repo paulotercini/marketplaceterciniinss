@@ -1144,6 +1144,8 @@ function painelPericiasFicha(c, ks, evs){
     // F236 · a que passou e segue "agendada" pergunta "aconteceu?" num bloco próprio; a que só o processo conhece vem no alto
     const pede = e => e.status==="agendada" && (D.casoPorId.get(e.caso_id)||{}).fase!=="encerrado";   // caso encerrado não pergunta
     const conf = pas.filter(pede), ant = pas.filter(e=>!pede(e));
+    // F1076 · a tela mostra a exceção: o último mês à vista (laudo e manifestação), o resto recolhido
+    const corte = somaDias(h, -30), antRec = ant.filter(e=>dataSP(e.data_hora)>=corte), antVelha = ant.filter(e=>dataSP(e.data_hora)<corte);
     const proc = periciasDoProcesso((D._andsFicha||[]).filter(a=>ks.some(k=>k.id===a.caso_id)), true);
     const nAg = fut.filter(e=>e.status==="agendada").length;
     return `${faixaDoCaso(ks)}<div class="per-topo"><div><h2 class="adr-h">Perícias e audiências</h2>
@@ -1152,7 +1154,8 @@ function painelPericiasFicha(c, ks, evs){
       ${proc.length?`<h3 class="per-sub">Marcada no processo, sem agendamento</h3><ul class="timeline tl-per">${proc.map(cartaoDoProcesso).join("")}</ul>`:""}
       ${fut.length?`<ul class="timeline tl-per">${fut.map(cartaoPericia).join("")}</ul>`:proc.length||conf.length?"":`<p class="meio-sub">Nenhuma perícia ou audiência marcada.</p>`}
       ${conf.length?`<h3 class="per-sub">Aconteceu? Confirme</h3><ul class="timeline tl-per">${conf.map(cartaoPericia).join("")}</ul>`:""}
-      ${ant.length?`<h3 class="per-sub">Anteriores</h3><ul class="timeline tl-per">${ant.map(cartaoPericia).join("")}</ul>`:""}`;
+      ${antRec.length?`<h3 class="per-sub">Anteriores</h3><ul class="timeline tl-per">${antRec.map(cartaoPericia).join("")}</ul>`:""}
+      ${antVelha.length?`<details class="per-antigas"><summary class="per-sub">Mais antigas (${antVelha.length})</summary><ul class="timeline tl-per">${antVelha.map(cartaoPericia).join("")}</ul></details>`:""}`;
   }
   return `
     ${evs.map(e=>`<div class="evento ${dataSP(e.data_hora)<hoje()?"passado":"futuro"}${dataSP(e.data_hora)<hoje()&&e.status==="agendada"?" confirmar":""}${e.status==="cancelada"?" cancelada":""}">
