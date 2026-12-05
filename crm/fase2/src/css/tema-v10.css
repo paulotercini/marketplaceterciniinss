@@ -4755,12 +4755,12 @@ html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.
 /* a linha do tempo do caso zera a sombra em .painel[data-p="2"] .timeline li.tl-card */
 html[data-tema="v10"]:not([data-theme="dark"]) .painel[data-p="2"] .timeline li.tl-card.tl-card{box-shadow:var(--fd-sombra)}
 /* cabeçalho branco em todos os grupos; o sentido (vencido, hoje, menções) fica no texto e no filete. :is(*,[data-tom]) vence tema-v10 .pl-grupo:is([data-tom=…]) h3.secao (cinza) e os tons das linhas 717, 728 e 989 */
-html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo:is(*,[data-tom]) h3.secao{background:var(--p-branco);color:var(--fd-filete-cor);border-bottom:1px solid var(--borda)}
+/* o cabeçalho é sticky e cobre o ::after: o filete é repetido nele por sombra interna */
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo:is(*,[data-tom]) h3.secao{background:var(--p-branco);color:var(--fd-filete-cor);border-bottom-color:var(--borda);box-shadow:inset 3px 0 0 var(--fd-filete-cor)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo h3.secao .pl-n{color:var(--cinza)}
-html[data-tema="v10"]:not([data-theme="dark"]) .md-ontem:not([open]) h3.secao{border-bottom-color:transparent}
-html[data-tema="v10"]:not([data-theme="dark"]) .tq{border-radius:12px}
-html[data-tema="v10"]:not([data-theme="dark"]) .tq-cab{background:var(--fd-prazo);color:var(--fd-prazo-tx);border-bottom:2px solid var(--fd-prazo-linha)}
+html[data-tema="v10"]:not([data-theme="dark"]) .tq-cab{background:var(--fd-prazo);color:var(--fd-prazo-tx);box-shadow:inset 0 -2px 0 var(--fd-prazo-linha)}
 html[data-tema="v10"]:not([data-theme="dark"]) :is(.escrever,.painel[data-p="2"] .escrever.esc-v12){background:var(--fd-escrever);border-color:var(--fd-escrever-bd)}
+html[data-tema="v10"]:not([data-theme="dark"]) .escrever :is(textarea,input,[contenteditable])::placeholder{color:var(--cinza)}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5{background:color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco))}
 html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{background:color-mix(in srgb,var(--lc-cor) 16%,var(--p-branco));color:color-mix(in srgb,var(--lc-cor) 70%,var(--p-cinza-44))}
 </style>
