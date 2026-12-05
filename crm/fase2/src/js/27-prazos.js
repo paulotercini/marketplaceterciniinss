@@ -58,7 +58,7 @@ const PZ_SO_TODO = !window.PZ_TODOS_TIPOS; // as provas da aba ligam PZ_TODOS_TI
 const doTodoPz = x => !!x.todo || x.rotulo==="Prazo do Microsoft To Do";
 const natFiltroPz = x => ehRetornoPz(x) ? "retorno" : x._nat;
 const corPz = x => ehRetornoPz(x) ? "ret" : x._nat==="fatal" ? "fatal" : x._nat==="compromisso" ? "comp" : "lemb";
-const pillPz = x => ehRetornoPz(x) ? `<span class="pz-pill pz-pill-lembrete"><i aria-hidden="true"></i>${esc(x.rotulo)}</span>${pillTodo(x)}` : pillNat(x._nat) + pillTodo(x);
+const pillPz = x => ehRetornoPz(x) || x.rotulo==="Documento pedido" ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>${esc(x.rotulo==="Documento pedido" ? "Documento" : x.rotulo)}</span>${pillTodo(x)}` : pillNat(x._nat) + pillTodo(x);   // E1.2 · o documento pedido é âmbar
 const MES_LONGO = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 function barraPz(ini, x, cls, fimLab){
   const hj = hoje();
@@ -74,7 +74,7 @@ function pzHero(x){
   const pct = ini && x.data>ini.data ? Math.max(0, Math.min(100, Math.round(100*diasEntreIso(ini.data, hoje())/diasEntreIso(ini.data, x.data)))) : null;
   const meta = [k ? casoCurtoPz(k) : "Do cliente", ini && ini.rot!=="Anotado" ? `${ini.rot==="Intimação" ? "Intimação" : ini.rot==="Contado de" ? "Contado de" : "Ciência em"} ${fmtBarra(ini.data)}`.replace(/^(Intimação|Contado de) /, "$1 em ").replace("Contado de em", "Contado de") : "",
     `${venc ? "Venceu" : "Vence"} em ${fmtBarra(x.data)}, ${DIA_EXT[new Date(x.data+"T12:00:00").getDay()]}`];
-  return `<section class="pzc-hero pzc-u-${f.urg}" aria-label="${venc ? "Prazo fatal vencido" : "Próximo prazo fatal"}">
+  return `<section class="pzc-hero faixa-fatal pzc-u-${f.urg}" aria-label="${venc ? "Prazo fatal vencido" : "Próximo prazo fatal"}">
     <div class="pzc-hero-n">${f.pre && f.pre!=="vence" ? `<small>${esc(f.pre)}</small>` : ""}<b>${esc(String(f.n))}</b><span>${esc(f.un)}</span></div>
     <div class="pzc-hero-txt"><span class="pzc-sobre">${venc ? "Prazo fatal vencido" : "Próximo prazo fatal"}</span>
       <h2>${esc(x._titulo)}</h2>
@@ -146,8 +146,8 @@ function pzConteudo(cliId){
     const i = _pzCli.indexOf(x), f = x._f, k = x.casoId && D.casoPorId.get(x.casoId), qid = quemDaLinha(x, cliId), q = D.colPorId.get(qid), d = new Date(x.data+"T12:00:00");
     return `<li class="pzc-lin pzc-c-${corPz(x)} pzc-u-${f.urg}${pend(x) ? " pzc-venc" : ""}" data-nat="${x._nat}" data-data="${x.data}">
       <span class="pzc-dia" title="${esc(diaLongoPz(x.data))}"><b>${String(d.getDate()).padStart(2,"0")}</b><small>${MES_CURTO[d.getMonth()]}</small></span>
-      <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub">${pillPz(x)}<span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span>${q ? `<span class="pzc-quem" title="${esc(q.nome)}">${avPz(qid)}</span>` : ""}</span></span>
-      <span class="pzc-falta">${esc(f.txt)}</span>
+      <span class="pzc-o"><b class="pzc-t">${esc(x._titulo)}</b><span class="pzc-sub"><span class="pzc-caso" title="${esc(k ? `${tituloCaso(k)} · ${NOME_FASE[faseEfetiva(k)]||""}` : "Do cliente")}">${esc(casoCurtoPz(k))}</span><span class="pzc-falta">${esc(f.txt)}</span></span></span>
+      <span class="pzc-nat">${pillPz(x)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(qid) : ""}</span>
       <button type="button" class="pzc-abrir" onclick="abrirPainelPrazo(${i},'cli')" aria-label="Abrir o prazo: ${esc(x._titulo)}">Abrir</button>
     </li>`;
   };
@@ -168,7 +168,7 @@ function pzConteudo(cliId){
 // ══════════════════════════════════════════════════════════════════════════
 let faixaAtual = [];
 // F116 · as três naturezas da data, com os nomes que o escritório usa
-const NAT_ROT = {fatal:"Prazo fatal", compromisso:"Compromisso", lembrete:"Lembrete"};
+const NAT_ROT = {fatal:"Prazo fatal", compromisso:"Compromisso", lembrete:"Lembrete", retorno:"Retorno"};   // E1.2 · Retorno é âmbar, Lembrete é cinza
 const natDaLinha = x => x.natureza || (x.ehPrazo ? "fatal" : "lembrete");
 // F236 · o tipo da linha (o que é) e o resumo (o que fazer, o ato, a tarefa), para o cartão e para o resumo do topo
 const tipoDaLinha = x => x.rotulo || (x.ico==="🩺" && !x.ehPrazo ? "Perícia" : x.ico==="📌" ? "Comentário fixo"

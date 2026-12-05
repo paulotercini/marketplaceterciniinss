@@ -250,7 +250,7 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
     lL.some(x => x.rotulo === "Perícia · avisar" && x.data === dia(5)) && await paulo.evaluate(id => avisoDoEvento(D.eventos.find(e => e.id === id)) === null, EL.id), lL.map(x => x.rotulo));
   await paulo.evaluate(() => { abaAtiva = 3; repintarFicha(); }); await espera(paulo, 200);
   const cardL = await paulo.evaluate(id => { const l = document.querySelector(`li.tl-pericia[data-ev="${id}"]`); return l ? l.querySelector(".per-est").textContent : null; }, EL.id);
-  conf("o cartão da perícia pede o aviso (não diz 'cliente avisado · Rita')", cardL === "avisar o cliente", cardL);
+  conf("o cartão da perícia pede o aviso (não diz 'cliente avisado · Rita')", cardL === "Sem aviso", cardL);
   await ficha(paulo, J.c.id, J.k.id);
   const lJ = await linhas(paulo, J.k);
   const avJ = await paulo.evaluate(id => avisoDoEvento(D.eventos.find(e => e.id === id)), EJ.id);

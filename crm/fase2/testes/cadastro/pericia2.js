@@ -63,14 +63,14 @@ const SUPA = "https://ficticio.supabase.co";
     return { fut: card("ev-fut"), avis: card("ev-avis"), pass: card("ev-pass"), canc: card("ev-canc"),
       form: !!P.querySelector("details.per-novo:not([open]) #ne-data"), velho: !!P.querySelector(".data-box"), ordem: [...P.querySelectorAll("li.tl-pericia")].map(l => l.dataset.ev).join(",") }; });
   conf("a aba Perícias usa o cartão oficial, sem o bloco roxo antigo", ab.fut && !ab.velho);
-  conf("perícia futura sem aviso: Avisar cliente é o botão cheio, com Preparar, portal e mensagem", ab.fut && ab.fut.forte === "Avisar cliente" && /Preparar/.test(ab.fut.bar) && /Abrir no/.test(ab.fut.bar) && /Mensagem ao cliente/.test(ab.fut.bar) && /avisar o cliente/.test(ab.fut.txt));
-  conf("depois do aviso, Preparar passa a ser o botão cheio", ab.avis && ab.avis.forte === "Preparar" && !/Avisar cliente/.test(ab.avis.bar) && /cliente avisado/.test(ab.avis.txt));
+  conf("perícia futura sem aviso: Avisar é o botão cheio, com Preparar, portal e mensagem no ⋯", ab.fut && ab.fut.forte === "Avisar" && /Preparar/.test(ab.fut.bar) && /Abrir no/.test(ab.fut.bar) && /Mensagem/.test(ab.fut.bar) && /Sem aviso/.test(ab.fut.txt));   // E2.4 · o estado virou o chip "Sem aviso"
+  conf("depois do aviso, Preparar passa a ser o botão cheio", ab.avis && ab.avis.forte === "Preparar" && !/Avisar/.test(ab.avis.bar) && /cliente avisado/.test(ab.avis.txt));
   conf("perícia que passou pede Compareceu e mostra o laudo juntado com o documento do processo", ab.pass && ab.pass.forte === "Compareceu" && /Laudo juntado em/.test(ab.pass.txt));
   conf("cancelada fica no histórico, sem ações e sem o laudo da outra", ab.canc && !ab.canc.bar && /cancelada/.test(ab.canc.txt) && !/Laudo/.test(ab.canc.txt));
   conf("o formulário de agendar fica atrás do + perícia", ab.form);
   conf(`as futuras vêm primeiro, depois as anteriores (${ab.ordem})`, ab.ordem === "ev-fut,ev-avis,ev-pass,ev-canc");
   const menu = await p.evaluate(() => [...document.querySelectorAll('li.tl-pericia[data-ev="ev-fut"] .tl-mais-it')].map(b => b.textContent.trim()));
-  conf(`o ⋯ guarda Google Agenda, copiar, enviar e cancelar (${menu.join(" · ")})`, menu.length === 4 && /Google Agenda/.test(menu[0]) && /^Enviar/.test(menu[2]) && /Cancelar/.test(menu[3]));   // F1060
+  conf(`o ⋯ guarda Preparar, portal, mensagem, Google Agenda, copiar, enviar e cancelar (${menu.join(" · ")})`, menu.length === 7 && menu[0] === "Preparar" && /^Abrir no/.test(menu[1]) && menu[2] === "Mensagem" && /Google Agenda/.test(menu[3]) && /^Enviar/.test(menu[5]) && /Cancelar/.test(menu[6]));   // F1060 · E2.4 · uma ação à vista
   if (process.env.SHOTS) await (await p.$('.painel[data-p="3"]')).screenshot({ path: path.join(process.env.SHOTS, "pericias.png") });
 
   // Preparar abre o seguimento com o roteiro da perícia

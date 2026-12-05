@@ -176,9 +176,17 @@ function painelLembretes(c, naJanela){
     ${formNovoLembrete(c)}
     ${blocoContas(c)}`;
 }
+// E2.5 · o rodapé da aba Lembretes: as tarefas da ficha já concluídas, recolhidas (o prazo fatal cumprido mora no caso e não entra)
+function pzConcluidos(){
+  const ts = (D.tarefasFicha||[]).filter(t=>t.concluida_em).sort((a, b)=>String(b.concluida_em).localeCompare(String(a.concluida_em)));
+  if(!ts.length) return "";
+  const tit = t => t.titulo || (((D._andsFicha||[]).find(a=>a.id===t.andamento_id)||{}).texto||"Tarefa").split("\n")[0].replace(/<[^>]*>/g, "").slice(0, 80);
+  return emOrdem(ts.length, ts.length===1 ? "item concluído" : "itens concluídos",
+    `<ul class="pz-feitos">${ts.map(t=>`<li><span>${esc(tit(t))}</span> <small>concluído em ${fmt(String(t.concluida_em).slice(0,10))}</small></li>`).join("")}</ul>`);
+}
 // F1073 · o formulário do lembrete também abre na aba Lembretes da ficha
 function formNovoLembrete(c){ return `<details class="lb-novo">
-      <summary>＋ novo lembrete</summary>
+      <summary>+ Lembrete</summary>
       <div class="form-linha" style="margin-top:6px">
         <select id="lb-tipo" onchange="document.getElementById('lb-gps').style.display=this.value==='contribuicao'?'flex':'none';
           var t=document.getElementById('lb-titulo'); if(!t.value||t.dataset.auto){t.value=this.options[this.selectedIndex].text.replace(/^\\S+\\s/,'');t.dataset.auto=1;}">

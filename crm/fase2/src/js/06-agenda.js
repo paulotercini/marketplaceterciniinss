@@ -727,14 +727,14 @@ function itensAgendaTodos(){
     por({data:hj, cli:null, rotina:r, resumo:r.titulo}, r.responsavel_id ? [r.responsavel_id] : null);
   // F236 · a fila da recepção: avisar o cliente das perícias da semana e os atendimentos presenciais
   const recep = equipeAtiva().filter(c=>c.cargo==="recepcao").map(c=>c.id);
-  if(recep.length) for(const e of (D.eventos||[])){
+  for(const e of (D.eventos||[])){   // E3.5a · sem recepção, o aviso vai ao advogado do cliente
     const d = dataSP(e.data_hora), k = D.casoPorId.get(e.caso_id);
     if(e.status!=="agendada" || d<hj || d>d7 || !RX_EV_PALAVRA.test(e.tipo||"") || !k || k.fase==="encerrado" || evAvisado(e)) continue;
     // F236 · a perícia que já tem o "📞 Avisar" aberto para alguém não entra: era o mesmo aviso com dois donos
     if(avisoEmAberto(e)) continue;
     const cli = D.cliPorId.get(k.cliente_id); if(!cli) continue;
     por({data:hj, k, cli, avisar:e, selo:"Avisar",
-      resumo:`avisar da ${(e.tipo||"perícia").toLowerCase()} de ${fmt(d).slice(0,5)} às ${horaSP(e.data_hora)}`}, recep);
+      resumo:`avisar da ${(e.tipo||"perícia").toLowerCase()} de ${fmt(d).slice(0,5)} às ${horaSP(e.data_hora)}`}, recep.length ? recep : advogadoDoCliente(cli.id, k));
   }
   for(const c of (D.clientes||[])){
     const a = (c.campos||{}).agenda_quarta;
@@ -823,7 +823,8 @@ function linhaAgenda(it){
     <span class="ag-c-lista">${esc(k ? (fe!=="outro" ? NOME_FASE[fe]||"" : lst && lst!=="—" ? lst : NOME_FASE[fe]||"") : "")}</span>
     <span class="ag-c-etapa">${k && k.etapa ? seloEtapaLista(k) : ""}</span>
     <span class="ag-selos">${it.fatal?`<span class="ag-fatal">Prazo fatal</span>`:""}${it.tc && it.tc.iniciada_em && !it.tc.concluida_em?`<span class="ag-tipo">em andamento</span>`:""}${it.tc && Array.isArray(it.tc.etapas) && it.tc.etapas.length?`<span class="ag-tipo">etapas ${it.tc.etapas.filter(e=>e.feito).length}/${it.tc.etapas.length}</span>`:""}${
-      it.selo?`<span class="${it.prazo?"ag-prazo":"ag-tipo"}">${esc(it.selo)}</span>`:""}${
+      it.avisar?`<button type="button" class="btn-mini" onclick="event.stopPropagation();msgPericia('${it.avisar.id}')" title="mensagem pronta ao cliente, para conferir e enviar">Avisar</button>`   // E3.1c · o selo da perícia sem aviso é a própria ação
+      : it.selo?`<span class="${it.prazo?"ag-prazo":"ag-tipo"}">${esc(it.selo)}</span>`:""}${
       it.extra?`<span class="ag-tipo" title="a menção que acompanha a tarefa ainda não foi lida">${esc(it.extra)}</span>`:""}${
       tc&&tc.papel==="revisa"?`<span class="ag-tipo ag-revisa" title="revisa o que o executor fez">revisa</span>`:""}${
       esp?`<span class="ag-esp">${esc(esp)}</span>`:""}</span>
@@ -923,8 +924,11 @@ function renderAgendaV10(qual){
   const frase = partes.length>1 ? partes.slice(0,-1).join(", ")+" e "+partes.at(-1) : (partes[0]||"agenda limpa");
   // F236 · o atalho leva ao Planejado já filtrado na mesma pessoa, e só aparece para quem tem o Planejado
   const podePlan = !planej && (!visaoColab() || listasDoColab().includes("planejado"));
-  document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${
-    frase.startsWith("<") ? frase : frase[0].toUpperCase()+frase.slice(1)}.${
+  // E3.1a · o Meu Dia diz o total; o detalhe (vencidas, hoje, amanhã) fica no title do número
+  const fraseTxt = frase.replace(/<[^>]+>/g, "");
+  document.getElementById("sub-lista").innerHTML = `${dia[0].toUpperCase()+dia.slice(1)}. ${planej
+    ? (frase.startsWith("<") ? frase : frase[0].toUpperCase()+frase.slice(1))
+    : `<b class="${nV?"ag-venc":"ag-n"}" title="${esc(fraseTxt[0].toUpperCase()+fraseTxt.slice(1))}">${nV+nH} ${nV+nH===1?"item":"itens"}</b>`}.${
     podePlan ? ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
   document.getElementById("topo-extra").innerHTML = `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">`
@@ -969,12 +973,12 @@ function renderAgendaV10(qual){
   // no celular a conta vai fora do corpo, como no #sub-lista do computador: dentro, ela escondia o "Nada vence hoje"
   const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
   const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), linhaAgenda) : (meuDia ? blocoOntem() : "")
-  + (itens.length ? `<div class="ag-th" aria-hidden="true"><span>Cliente</span><span>Lista</span><span>Etapa</span><span>Tipo</span><span>Prazo</span></div>` : "")
-  + secoes.slice(0,2).map(secao).join("")
+  + (th => planej ? th + secoes.slice(0,2).map(secao).join("") : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.length+ats.length}</span></h3>${th}${h}</section>` : th)(secoes.slice(0,2).map(secao).join("")))   // E3.1c
+    (itens.length ? `<div class="ag-th" aria-hidden="true"><span>Cliente</span><span>Lista</span><span>Etapa</span><span>Tipo</span><span>Prazo</span></div>` : "")
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
       + mencs.slice(0,8).map(linhaMencaoDia).join("")
       + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
-  + (meuDia ? secaoCumprido() + secaoSugeridas() : "")
+  + (meuDia ? secaoCumprido() + secaoMensagens() + secaoSugeridas() : "")
   + secoes.slice(2).map(secao).join("")
   + (adic.length ? `<section class="pl-grupo"><h3 class="secao">Adicionados ao dia <span class="pl-n">${adic.length}</span></h3>`
       + adic.map(([c,ks])=>cartaoCliente(c,ks)).join("") + `</section>` : "")
@@ -985,9 +989,10 @@ function renderAgendaV10(qual){
   + (deleg.length ? `<details class="pl-grupo pl-dobra" data-tom="deleg"><summary><h3 class="secao">Delegadas por mim <span class="pl-n">${deleg.length}${nDegNL?` · ${nDegNL} sem leitura`:""}</span></h3></summary>`
       + deleg.slice(0,limAg["Delegadas por mim"]||50).map(linhaAgenda).join("")
       + (deleg.length>(limAg["Delegadas por mim"]||50)?`<button class="btn-rap mais-plan" data-mais="Delegadas por mim">Mostrar mais ${Math.min(200,deleg.length-(limAg["Delegadas por mim"]||50))} de ${deleg.length-(limAg["Delegadas por mim"]||50)}</button>`:"")
-      + `</details>` : "");
+      + `</details>` : "")
+  + (meuDia && agrL==="data" ? emOrdemDoDia(eu.id) : "");
   document.querySelector(".meio").classList.add("lista-opc");
-  document.getElementById("conteudo-meio").innerHTML = chipsNat + avisoSeMeuDia(planej) + contaMob + (corpo
+  document.getElementById("conteudo-meio").innerHTML = chipsNat + avisoSeMeuDia(planej) + (planej ? "" : faixaFatalDia(col, hj)) + contaMob + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
   document.querySelectorAll("[data-agcol]").forEach(b=>b.onclick=()=>{
@@ -1216,7 +1221,8 @@ function porClienteDia(g){
   g.forEach((it, i)=>{ const ch = it.cli ? it.cli.id : "_"+i; if(!grupos.has(ch)) grupos.set(ch, []); grupos.get(ch).push(it); });
   // F335 · um de cada vez (pedido do Paulo, 01.11.2026): do cliente fica à vista o próximo (a primeira data; no empate,
   // o prazo fatal), e os demais ficam em "+N", fechado
-  const pri = its => its.reduce((a,b)=> b.data<a.data || (b.data===a.data && b.fatal && !a.fatal) ? b : a);
+  // E3.1c · a perícia sem aviso fica à vista, com o Avisar, e não no "+N" fechado
+  const pri = its => its.find(x=>x.avisar) || its.reduce((a,b)=> b.data<a.data || (b.data===a.data && b.fatal && !a.fatal) ? b : a);
   return [...grupos.values()].map(its=>{ if(its.length<2) return linhaAgenda(its[0]);
     const p = pri(its), resto = its.filter(x=>x!==p);
     return `<div class="ag-grupo-cli"><div class="ag-cli-cab cartao" data-cli="${its[0].cli.id}"><b>${esc(its[0].cli.nome)}</b> <span class="pl-n">${its.length}</span></div>`

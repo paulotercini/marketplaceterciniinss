@@ -767,20 +767,20 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     return o ? `<div class="hon-ct-outro"><b>${esc(tituloCaso(k))}${k.fase==="encerrado"?" (encerrado)":""}</b><dl class="hon-dl">
       <dt>Contratado</dt><dd>${esc(o.ajuste ? `ajuste combinado: ${o.ajuste}` : o.padrao)}</dd>
       <dt>Destaque</dt><dd>${esc(textoDestaque(destaqueDe(c, k)))}</dd></dl></div>` : ""; }).join("") : "";
-  return `<div class="adr hon">${faixaDoCaso(ks)}${c && (!c.cpf || !dnIso(c.dn)) ? `<p class="meio-sub hon-cad">⚠ Sem ${[!c.cpf && "CPF", !dnIso(c.dn) && "nascimento"].filter(Boolean).join(" e ")} no cadastro: o recibo e a mensagem de cobrança saem sem ${!c.cpf && !dnIso(c.dn) ? "eles" : "ele"}. <button type="button" class="btn-mini" onclick="irPreencherCadastro('${c.id}')">Completar</button></p>` : ""}
-    ${vencidos.length ? `<section class="hon-vencidos" aria-label="Honorários vencidos">
+  return `<div class="adr hon">${faixaDoCaso(ks)}${c && (!c.cpf || !dnIso(c.dn)) ? `<p class="meio-sub hon-cad">⚠ Sem ${[!c.cpf && "CPF", !dnIso(c.dn) && "nascimento"].filter(Boolean).join(" e ")} no cadastro: o recibo e a mensagem de cobrança saem sem ${!c.cpf && !dnIso(c.dn) ? "eles" : "ele"}. <button type="button" class="btn-mini" onclick="irPreencherCadastro('${c.id}')">Corrigir</button></p>` : ""}
+    ${vencidos.length ? `<section class="hon-vencidos faixa-fatal" aria-label="Honorários vencidos">
       <div class="hon-venc-cab"><b>Vencido: ${moeda(soma(vencidos))}</b>
         <span>${vencidos.length===1?"1 lançamento":`${vencidos.length} lançamentos`}, o mais antigo há ${ha(vencidos[0].vencimento)}: cobrar hoje</span></div>
       ${/* F1081 · o vencido na mesma linha da aba Lembretes: dia, o que é, há quanto tempo e a ação */""}
       <ul class="pzc-lista">${vencidos.map(p=>`<li class="pzc-lin pzc-venc pzc-c-fatal"><span class="pzc-dia"><b>${String(p.vencimento||"").slice(8,10)}</b><small>${MES_CURTO[+String(p.vencimento||"").slice(5,7)-1]||""}</small></span>
         <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${moeda(p.valor)}</b></span></span>
         <span class="pzc-falta hon-sit hon-venc">venceu em ${fmt(p.vencimento)}, há ${ha(p.vencimento)}</span>
-        ${cobravel(p) ? `<button class="adr-bt" onclick="abrirCobranca('${p.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrança</span><span class="sr-only">Mensagem de cobrança</span></button>`
+        ${cobravel(p) ? `<button class="adr-bt" onclick="abrirCobranca('${p.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrar</span><span class="sr-only">Mensagem de cobrança</span></button>`
           : `<small class="hon-nota">${natPgto(p)!=="contrato" ? "quem paga é o tribunal: confira o depósito" : "valor estimado: confira no extrato antes de cobrar"}</small>`}</li>`).join("")}</ul>
     </section>` : ""}
     <section class="hon-resumo" aria-label="Resumo dos honorários">
       <div class="adr-tile adr-t-texto"><span class="adr-tile-rot">Contratado${varios&&kSel?` · ${esc(tituloCaso(kSel))}`:""}</span>
-        <span class="adr-tile-val">${ct ? (ct.ajuste ? "Ajuste combinado" : "Padrão do escritório") : "—"}</span>
+        <span class="adr-tile-val">${ct ? (ct.ajuste ? "Ajuste combinado" : "Padrão do escritório") : "—"}</span>${assin ? `<span class="hon-sit hon-ok">Contrato assinado</span>` : ""}
         <span class="adr-tile-sub">${ct ? esc(ct.ajuste || ct.padrao) : "sem contrato registrado"}</span></div>
       <div class="adr-tile hon-t-rec"><span class="adr-tile-rot">Recebido</span>
         <span class="adr-tile-val">${moeda(soma(recebidos) - sucRec)}</span>
@@ -796,10 +796,19 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     </section>
     ${props.map(cartaoProposta).join("")}
     ${reais.filter(k=>k.fase!=="encerrado" && (["judicial","pagamento"].includes(k.fase) || reqsDoCaso(k).length)).map(cartaoRequisicoes).join("")}
+    ${/* E2.6 · o que está em aberto e não venceu, na mesma linha do vencido: A receber com Concluir; o que depende de RPV,
+         sucumbência ou cálculo vira o chip âmbar Êxito (não há campo próprio: é inferido da natureza e da estimativa) */""}
+    ${(ab => ab.length ? `<section class="hon-abertos" aria-label="Honorários a receber"><ul class="pzc-lista">${ab.map(p=>{ const ex = natPgto(p)!=="contrato" || pgEstimado(p) || pgSemValor(p);
+      return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${MES_CURTO[+p.vencimento.slice(5,7)-1]||""}</small>` : "<b>—</b>"}</span>
+        <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${pgSemValor(p) ? "a calcular" : `${pgEstimado(p) ? "≈ " : ""}${moeda(p.valor)}`}</b>${p.vencimento ? `<span>vence em ${fmt(p.vencimento)}</span>` : ""}</span></span>
+        <span class="pzc-nat"><span class="hon-sit ${ex ? "hon-prox" : "hon-cinza"}">${ex ? "Êxito" : "A receber"}</span></span>
+        <button type="button" class="adr-bt" data-recebe="${p.id}" title="Registrar o recebimento">Concluir</button></li>`; }).join("")}</ul></section>` : "")(
+      abertos.filter(p=>!vencidos.includes(p)).sort((x,y)=>(x.vencimento||"9").localeCompare(y.vencimento||"9")))}
     <div class="adr-colunas">
       <section class="adr-card adr-col-larga hon-lanc" aria-labelledby="hon-lanc-t">
         <div class="adr-cab"><h3 class="adr-h" id="hon-lanc-t">Lançamentos</h3></div>
-        ${linhas.length ? `<div class="hon-tab-cx"><table class="hon-tab">
+        ${/* E2.6 · a tabela inteira (conferir, editar, desfazer) fica recolhida em "Em ordem"; a escolha vale até fechar o CRM */""}
+        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}</summary><div class="hon-tab-cx"><table class="hon-tab">
           <thead><tr><th scope="col">Data</th><th scope="col">Origem</th><th scope="col" class="hon-num">Valor</th>
             <th scope="col">Situação</th><th scope="col"><span class="sr-so">Ação</span></th></tr></thead>
           <tbody>${linhas.map(p=>{
@@ -821,7 +830,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
               <td><span class="hon-sit hon-${cor}">${sit}</span></td>
               <td class="hon-acao">${p.status==="aberto"?`<button class="adr-bt" data-recebe="${p.id}">recebido</button><button class="adr-bt" onclick="editarPgto('${p.id}')" title="corrigir o valor ou o vencimento">Editar</button><button class="adr-bt" onclick="cancelarPgto('${p.id}')" title="cancelar este lançamento, com o motivo (ele fica riscado)">Cancelar</button>`:
                 canc ? "" : `${!jaConferi?`<button class="adr-bt" data-confere="${p.id}">conferi</button>`:""}<button class="adr-bt" onclick="desfazerPgto('${p.id}')" title="${cfs.length>1 && cfs[cfs.length-1].c===eu.id ? "desfazer a sua conferência" : "desfazer o recebido: o lançamento volta a receber"}">Desfazer</button>`}</td>
-            </tr>`;}).join("")}</tbody></table></div>`
+            </tr>`;}).join("")}</tbody></table></div></details>`
           : "<p class='meio-sub'>Nenhum recebimento registrado ainda.</p>"}
         <details class="hon-novo" ${linhas.length?"":"open"}>
           <summary class="adr-bt adr-primario">+ lançamento</summary>
@@ -884,7 +893,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
           <h3 class="adr-h" id="hon-cob-t">Cobrança</h3>
           ${cob ? `<p class="hon-cob-item"><b>${esc(origemPgto(cob))}</b>${esc(deCaso(cob))} · ${moeda(cob.valor)}<br>
               <span class="hon-sit hon-${cob.vencimento<hoje()?"venc":"prox"}">${cob.vencimento<hoje()?"venceu":"vence"} em ${fmt(cob.vencimento)}</span></p>
-            <button class="adr-bt adr-primario" style="width:max-content" onclick="abrirCobranca('${cob.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrança</span><span class="sr-only">Mensagem de cobrança</span></button>`
+            <button class="adr-bt adr-primario" style="width:max-content" onclick="abrirCobranca('${cob.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrar</span><span class="sr-only">Mensagem de cobrança</span></button>`
             : `<p class="adr-nota">${abertos.some(p=>p.vencimento && !cobravel(p) && !valorSuspeito(p)) ? "Nada a cobrar do cliente agora: o que está em aberto com data se confere (o depósito do tribunal ou a estimativa no extrato)." : "Nenhum lançamento em aberto com vencimento."}</p>`}
           <label class="conta-ck hon-cob-lemb" style="display:flex;align-items:center;gap:8px;min-height:40px;margin-top:8px">
             <input type="checkbox" id="hon-cob-lemb" style="width:20px;height:20px" ${(((c.campos||{}).cobranca)||{}).lembrar?"checked":""}

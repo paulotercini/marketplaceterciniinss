@@ -49,7 +49,7 @@ const SUPA = "https://ficticio.supabase.co";
   });
   await pinta();
   const a = await p.evaluate(() => ({
-    hero: (document.querySelector(".pzc-hero h2") || {}).textContent, n: (document.querySelector(".pzc-hero-n b") || {}).textContent,
+    hero: (document.querySelector(".pzc-hero:not(.md-fatal) h2") || {}).textContent, n: (document.querySelector(".pzc-hero:not(.md-fatal) .pzc-hero-n b") || {}).textContent,
     chips: [...document.querySelectorAll(".pzc-chip")].map(b => b.textContent.replace(/\s+/g, " ").trim()),
     grupos: [...document.querySelectorAll(".pzc-gt > span:first-child")].map(x => x.textContent),
     reag: !!document.querySelector(".pzc-g-venc .pzc-lk"), mes: !!document.querySelector(".pzc-grade .pzm"),

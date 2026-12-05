@@ -2010,7 +2010,7 @@
   .zt-btn.ic{width:32px;padding:0;justify-content:center;color:var(--cinza)}
   .zt-btn.pri{background:var(--azul);border-color:var(--azul);color:var(--p-branco)}
   /* F361 · ninguém atende: o Assumir é o primeiro botão do topo, verde e com a palavra também no celular */
-  .zt-btn.zt-assumir{background:var(--p-verde-24);border-color:var(--p-verde-24);color:var(--p-branco);font-weight:500;padding-inline:14px;box-shadow:0 0 0 3px color-mix(in srgb,var(--p-verde-24) 18%,transparent)}
+  .zt-btn.zt-assumir{background:var(--azul);border-color:var(--azul);color:var(--p-branco);font-weight:500;padding-inline:14px;box-shadow:0 0 0 3px color-mix(in srgb,var(--azul) 18%,transparent)}
   .zt-btn.zt-assumir span{display:inline!important}
   .zt-btn.zt-assumir span.sr-only{position:absolute!important}
   @media (hover:hover) and (pointer:fine){.zt-btn.zt-assumir:hover{background:var(--p-verde-34)}}
@@ -2691,7 +2691,7 @@
     .app.celular .timeline .quando{width:auto;flex-direction:row;align-items:center}
     /* no celular a linha vira coluna — o fio ficaria no lugar errado */
     .app.celular .timeline::before,.app.celular .timeline li::after{display:none}
-    .app.celular .btn-mini,.app.celular .cop{padding:8px 14px;font-size:14px;min-height:38px}
+    .app.celular .btn-mini,.app.celular .cop{padding:8px 14px;font-size:14px;min-height:44px}
     .app.celular .rotina{flex-wrap:wrap;padding:10px 12px}
     .app.celular .rotina .btn-mini{margin-left:auto}
     .app.celular .modal-cx{width:96vw;padding:14px}

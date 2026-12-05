@@ -89,7 +89,7 @@ const PG = [
   if (RETRATO) await p.screenshot({ path: path.join(RETRATO, "honorarios180.png"), fullPage: true });
 
   escritos.length = 0;
-  await p.click('.hon-tab button[data-recebe="f1800000-0000-0000-0000-000000000002"]');
+  await p.click('.hon-abertos button[data-recebe="f1800000-0000-0000-0000-000000000002"]');   // E2.6 · o Concluir da linha a receber
   // F236 · o "recebido" pergunta o dia e o valor que entrou antes de gravar
   await p.click('#modal button:has-text("Confirmar")');
   await p.waitForTimeout(700);

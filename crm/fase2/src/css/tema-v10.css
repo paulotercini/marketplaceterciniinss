@@ -12,7 +12,8 @@
      cinza-placa = dado fixo que se consulta (fatos do caso)
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-tema="v10"]{
-  --azul:#0E5C58; --azul-escuro:#0B4744; --azul-fundo:#E6F0EF; --azul-claro:#0E5C58;
+  /* E1.1 · o cobalto é a cor da ação (botão, link, aba ativa); o petróleo saiu */
+  --azul:var(--sist); --azul-escuro:#1A56C7; --azul-fundo:var(--sist-f); --azul-claro:var(--sist);
   /* F143 · papel quente (referência: sistema do Claude no Refero Styles), com o
      petróleo mantido como a cor da ação do escritório. O cinza terciário é
      #686660 e não o #7B7974 da referência: este dá 4,1:1 sobre o fundo, abaixo
@@ -44,7 +45,7 @@ html[data-tema="v10"] .id-min b,html[data-tema="v10"] .fx dt,html[data-tema="v10
    claro do tema escuro sumia nele (branco sobre papel na aba ativa) */
 html[data-tema="v10"] .barra-cel{border-top-color:var(--borda)!important}
 html[data-tema="v10"] .barra-cel button{color:var(--cinza)}
-html[data-tema="v10"] .barra-cel button.on{color:var(--azul);font-weight:600}
+html[data-tema="v10"] .barra-cel button.on{color:var(--azul-escuro);font-weight:600}
 html[data-tema="v10"] .sidebar{background:var(--lateral);border-right:1px solid var(--borda);color:var(--texto)}
 html[data-tema="v10"] #btn-lateral,html[data-tema="v10"] .usuario .sair,html[data-tema="v10"] .sidebar .usuario div div{color:var(--cinza)!important}
 @media (hover:hover) and (pointer:fine){html[data-tema="v10"] .usuario .sair:hover{color:var(--texto)}}
@@ -857,7 +858,7 @@ html[data-tema="v10"] #conteudo-meio .ag-ext{grid-column:1/-1;background:var(--p
 :is(.ag-ext,.db) .ae-resp+.ae-todo::before{content:" · "}
 @media (max-width:760px){:is(.ag-ext,.db) .ae-acoes .btn-mini{flex:1 1 40%}:is(.ag-ext,.db) .ae-resp{display:none}:is(.ag-ext,.db) .ae-resp+.ae-todo::before{content:none}}
 /* F466 · o Dashboard do caso (ditado pelo Paulo em 09.11.2026): Último despacho e Último andamento acima do campo de escrever */
-html[data-tema="v10"] .db{--db-acc:#0E5C58;--db-cinza:#6B7070;--db-borda:#E6E6E2;--db-inss:#4F78B0;--db-crps:#8A5A1E;--db-jud:#6B3FA0;background:var(--p-branco);border:1px solid var(--db-borda);border-radius:12px;padding:14px 16px;min-width:0;font-variant-numeric:tabular-nums;color:var(--texto)}
+html[data-tema="v10"] .db{--db-acc:var(--azul);--db-cinza:#6B7070;--db-borda:#E6E6E2;--db-inss:#4F78B0;--db-crps:#8A5A1E;--db-jud:#6B3FA0;background:var(--p-branco);border:1px solid var(--db-borda);border-radius:12px;padding:14px 16px;min-width:0;font-variant-numeric:tabular-nums;color:var(--texto)}
 html[data-tema="v10"] .db .db-txt,html[data-tema="v10"] .db .db-mov{text-wrap:pretty;overflow-wrap:anywhere}
 html[data-tema="v10"] .db :is(button,a):focus-visible{outline:2px solid var(--db-acc);outline-offset:2px}
 html[data-tema="v10"] .db .btn-mini,html[data-tema="v10"] .db .db-logo,html[data-tema="v10"] .db .db-ant,html[data-tema="v10"] .db .db-n{transition:transform 120ms ease,background-color 120ms ease}
@@ -1548,7 +1549,7 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .atend-cab .avatar{width:40px;height:40px;font-size:18px}
 .atend-nome{font-size:20px;font-weight:600}.atend-chip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--p-petroleo-2);color:var(--p-petroleo-12);vertical-align:middle;white-space:nowrap;display:inline-block}
 .atend-dados{margin-top:2px;color:var(--p-cinza-34)}.atend-acoes{margin-left:auto;display:flex;gap:8px}
-.atend-passos{--pa-t:#0E5C58;--pa-c1:#4A4944;--pa-c2:#686660;--pa-b:#E7E6E1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.atend-passos{--pa-t:var(--azul);--pa-c1:#4A4944;--pa-c2:#686660;--pa-b:#E7E6E1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
 /* F220 · no celular o cabeçalho quebra em linhas: nome e dados em cima, as ações embaixo, e os passos em duas colunas */
 @media (max-width:720px){
   #detalhe.atend-tela{padding:12px 16px}
@@ -1638,7 +1639,7 @@ html[data-tema="v10"] button.cli-st.alarme{background:var(--p-vermelho-2);color:
 .doc-ja-feito{font-size:12px;color:var(--p-verde-32);margin:0 6px 0 -2px;align-self:center}
 .dq-pend-caso{margin-top:6px}.dq-pend-caso + .dq-pend-caso{border-top:1px dashed var(--borda);padding-top:6px}
 .dq-exig{margin:4px 0;padding:6px 10px;border-radius:6px;background:var(--p-laranja-2);color:var(--p-laranja-53)}
-.pa{background:var(--p-ambar-3);padding:18px;border-radius:14px;--pa-t:#0E5C58;--pa-crit:#B3261E;--pa-warn:#8F5400;--pa-ok:#1B6E38;--pa-info:#3A6491;--pa-b:#E7E6E1;--pa-c1:#4A4944;--pa-c2:#686660;color:var(--p-cinza-43);font-size:13px;line-height:1.45}
+.pa{background:var(--p-ambar-3);padding:18px;border-radius:14px;--pa-t:var(--azul);--pa-crit:#B3261E;--pa-warn:#8F5400;--pa-ok:#1B6E38;--pa-info:#3A6491;--pa-b:#E7E6E1;--pa-c1:#4A4944;--pa-c2:#686660;color:var(--p-cinza-43);font-size:13px;line-height:1.45}
 .pa .mono{font-family:var(--f-mono,ui-monospace,Consolas,monospace);font-weight:500}
 .pa-passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--pa-b);margin-bottom:14px}
 /* F227 · a escolha do pré-caso no modo atendimento */
@@ -2013,7 +2014,7 @@ html[data-tema="v10"] .tr-compacta{margin-bottom:10px}
 .mes-b>summary::-webkit-details-marker{display:none}.mes-b>summary .ar{transition:transform .15s}.mes-b[open]>summary .ar{transform:rotate(90deg)}
 .mes-b>summary .nm{font-weight:600}.mes-b>summary .qt{margin-left:auto;color:var(--cinza);font-size:12px}
 @media (prefers-reduced-motion:reduce){.mes-b>summary .ar{transition:none}}
-.doc-quadros.tp-raiz,.adx-main.tp-raiz{--pa-t:#0E5C58;--pa-crit:#B3261E;--pa-b:#E7E6E1;--pa-c1:#4A4944;--pa-c2:#686660}
+.doc-quadros.tp-raiz,.adx-main.tp-raiz{--pa-t:var(--azul);--pa-crit:#B3261E;--pa-b:#E7E6E1;--pa-c1:#4A4944;--pa-c2:#686660}
 .doc-quadros .tp-rola,.adx-main .tp-rola{margin:0 0 12px;padding:6px 0;background:var(--fundo,var(--p-branco))}
 .adx-main .tp-trilha button{border:1px solid transparent}
 .tp-pe{position:sticky;bottom:0;z-index:calc(var(--z-pagina) + 1);display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;justify-content:flex-end;margin-top:12px;padding:10px 12px;background:var(--p-branco);border:1px solid var(--pa-b);border-radius:10px;box-shadow:0 -4px 12px rgba(0,0,0,.05)}
@@ -2023,7 +2024,7 @@ html[data-tema="v10"] .tr-compacta{margin-bottom:10px}
 .adr-desf-ir{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}.adr-desf-ir p{margin:0}
 @media (max-width:640px){.tp-rola{position:static}.tp-nav{justify-content:flex-start}}
 /* F234 · a Análise de Direito por benefício: o quadrado dos escolhidos e, logo abaixo, os requisitos do aberto */
-.adq,.adb{--pa-t:#0E5C58;--pa-crit:#B3261E;--pa-warn:#8F5400;--pa-ok:#1B6E38;--pa-info:#3A6491;--pa-b:#E7E6E1;--pa-c1:#4A4944;--pa-c2:#686660;background:var(--p-branco);border:1px solid var(--p-cinza-2);border-radius:12px;padding:14px 16px;margin:0 0 14px;min-width:0}
+.adq,.adb{--pa-t:var(--azul);--pa-crit:#B3261E;--pa-warn:#8F5400;--pa-ok:#1B6E38;--pa-info:#3A6491;--pa-b:#E7E6E1;--pa-c1:#4A4944;--pa-c2:#686660;background:var(--p-branco);border:1px solid var(--p-cinza-2);border-radius:12px;padding:14px 16px;margin:0 0 14px;min-width:0}
 .adq-cab,.adb-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .adq h3,.adb h3{margin:0;font-family:var(--f-tit,Georgia,serif);font-weight:600;font-size:18px}
 .adq-bts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:10px 0 4px}
@@ -4586,5 +4587,82 @@ html[data-tema="v10"] .db>.pcf-dt:not([open])>.db-cab{margin-bottom:-14px;border
 .hon-vencidos li.pzc-lin{display:grid}
 .app.celular .hon-vencidos li.pzc-lin{grid-template-columns:48px minmax(0,1fr)}
 .app.celular .hon-vencidos li.pzc-lin > :is(.pzc-falta,.adr-bt,.hon-nota){grid-column:2;justify-self:start}
+/* E1 · sistema visual único: cobalto só na ação, vermelho só no fatal e no vencido, âmbar no que aguarda, cinza no apoio */
+html[data-tema="v10"] body{font-size:14px}
+html[data-tema="v10"] .cli-st.inativo{background:var(--placa);color:var(--cinza)}
+html[data-tema="v10"] .sub-menu button.on{border-bottom-color:var(--azul)}
+html[data-tema="v10"] :is(.lc-papel.ins,.chip.per,.timeline .av-fonte){background:var(--placa);color:var(--cinza)}
+html[data-tema="v10"] :is(.timeline li.tl-of .autor-nome,.timeline li.tl-sys .texto,.lc-placa .lc-tram){color:var(--cinza)}
+html[data-tema="v10"] .chip.exig-chip{background:var(--prox-f);color:var(--prox)}
+.per-exc.tem{color:var(--prox)}
+.pzc-c-comp .pzc-dia{border-left-color:var(--sist)}.pzc-c-lemb .pzc-dia{border-left-color:var(--cinza-claro)}.pzc-c-ret .pzc-dia{border-left-color:var(--prox)}
+.pzm-comp{background:var(--sist)}.pzm-lemb{background:var(--cinza-claro)}.pzm-ret{background:var(--prox)}
+/* E1.2 · a linha única: data 48px | título numa linha e apoio cinza 12px | natureza | quem age | uma ação */
+.pzc-lin{grid-template-columns:48px minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto}
+.pzc-lin.pzc-venc{background:var(--p-vermelho-2)}
+.pzc-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pzc-sub{flex-wrap:nowrap;gap:8px;font-size:12px;color:var(--cinza)}
+.pzc-sub .pzc-caso{height:auto;line-height:inherit;padding:0;background:none;min-width:0}
+.pzc-sub .pzc-falta{font-size:12px;flex:none}
+.pzc-quem:empty{width:22px}
+.pz-pill-fatal{background:var(--venc);color:var(--p-branco)}.pz-pill-fatal i{background:var(--p-branco)}
+.pz-pill-compromisso{background:var(--sist-f);color:var(--sist)}.pz-pill-compromisso i{background:var(--sist)}
+.pz-pill-lembrete{background:var(--placa);color:var(--cinza)}.pz-pill-lembrete i{background:var(--cinza-claro)}
+.pz-pill-retorno{background:var(--prox-f);color:var(--prox)}.pz-pill-retorno i{background:var(--prox)}
+.app.celular .pzc-lin{grid-template-columns:48px minmax(0,1fr) auto;grid-auto-flow:row}
+.app.celular .pzc-lin :is(.pzc-nat,.pzc-quem){display:none}
+.app.celular .pzc-lin .pzc-abrir{position:static;width:auto;height:auto;min-height:44px;opacity:1;border-radius:8px}
+/* E1.3 · a exceção em faixa vermelha clara com o chip Prazo fatal; "Em ordem" recolhido */
+.faixa-fatal,.pzc-hero.faixa-fatal{background:var(--p-vermelho-2);border-color:var(--p-vermelho-6);border-left-color:var(--venc)}
+.pzc-trilho i{background:var(--cinza-claro)}
+.faixa-fatal .pzc-sobre{display:inline-block;width:max-content;padding:0 8px;border-radius:12px;background:var(--venc);color:var(--p-branco)}
+.em-ordem{margin-top:16px}
+.em-ordem>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:500;color:var(--feito);padding:4px 0}
+.em-ordem>summary::-webkit-details-marker{display:none}
+.em-ordem>summary::after{content:" ▸"}.em-ordem[open]>summary::after{content:" ▾"}
+/* E1.4 · títulos de aba 17px, alvo de toque 28px no computador e 44px no celular */
+.adr-h{font-size:17px}
+html[data-tema="v10"] .per-sub{color:var(--texto)}
+:where(.app:not(.celular)) :where(.btn-mini,.adr-bt,.pzc-abrir,.ma-px-bt,.pz-mais){min-height:28px}
+.app.celular :is(.btn-mini,.adr-bt,.pzc-abrir,.ma-px-bt,.pz-mais,.em-ordem>summary){min-height:44px}
+/* E2 · ficha aba por aba: a fase que não existe numa linha; o rodapé de Lembretes; as parcelas a receber */
+html[data-tema="v10"] .db.db-fase-vazia{padding:0}
+html[data-tema="v10"] .db.db-fase-vazia>.db-cab{margin:0;padding:8px 16px;border:0;border-radius:11px;background:none}
+html[data-tema="v10"] .db.db-fase-vazia>.db-cab h3{color:var(--texto)}
+.pz-rodape{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 16px;margin-top:16px}
+.pz-rodape .em-ordem{margin-top:0}
+.pz-feitos{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:var(--cinza)}
+.pz-feitos li{padding:4px 0}
+.hon-abertos{margin:0 0 16px}
+.hon-abertos .pzc-sub{display:flex;gap:8px}
+.app.celular .hon-abertos .pzc-lin{grid-template-columns:48px minmax(0,1fr) auto}
+/* E3.1 · Meu Dia: a faixa do prazo fatal, o grupo Corrigir hoje e as Mensagens prontas; E3.5a · as perícias no dia da Agenda */
+.md-fatal{margin:0 0 16px}
+.md-fatal h2{margin:0;font-size:16px;font-weight:500;line-height:1.3;color:var(--texto)}
+.md-corr{margin:0 0 20px}
+html[data-tema="v10"] .md-corr>h3.md-corr-tit{margin:0 0 8px;padding:0;font-size:17px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--texto)}
+html[data-tema="v10"] .md-corr>.pl-grupo{margin:0 0 12px}
+html[data-tema="v10"] .md-msg .pzc-lista{border:0;border-radius:0}
+.per-exc.tem{padding:8px 12px;border:1px solid var(--prox);border-radius:8px;background:var(--prox-f)}   /* E2.4 · a faixa âmbar */
+.aq-per{margin:8px 0 12px}
+.aq-per h4{margin:0 0 8px;font-size:12px}
+@container (max-width:440px){ .md-fatal{position:relative;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px} .md-fatal .pzc-pri{position:absolute;inset:0;width:100%;height:100%;opacity:0} .md-msg .pzc-nat{display:none} .md-msg .pzc-lin{grid-template-columns:48px minmax(0,1fr);grid-auto-flow:row;gap:4px 8px;padding:8px} .md-msg .pzc-lin>.btn-mini{grid-column:2;justify-self:start} }
+.md-msg .pzc-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* E3.2 · conversa: a situação também no topo do celular; o Próximo passo do cliente; a sugestão da IA em cobalto claro */
+.app:not(.celular) .zap-topo .zt-sub>.zt-sit{display:inline;flex:none}
+.app.celular .zap-topo .zt-sub{display:flex;gap:8px;min-width:0}
+.app.celular .zap-topo .zt-sub>.zt-sit{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app.celular .zap-topo .zt-sub>.zt-curto{flex:0 1000 auto;min-width:32px;max-width:40%}   /* a situação tem a vez; o nome encolhe primeiro */
+.app.celular .zap-topo .zt-ninguem{font-size:12px}
+.zt-px{padding:4px 12px;font-size:12px;border-bottom:1px solid var(--borda)}
+.ze-sug-ia{border:1px solid var(--sist);background:var(--sist-f);color:var(--texto)}
+.ze-sug-ia .ze-sug-cab span{color:var(--cinza)}
+/* E3.3 · Agenda: a semana em lista por dia; a vaga livre com Agendar; o recesso no fim */
+.aq-sem{margin:8px 0 16px}
+.aq-sem h4{margin:16px 0 8px;font-size:14px;font-weight:500;color:var(--texto)}
+.aq-sem h4:first-child{margin-top:0}
+.aq-sem .aq-vaga{flex-direction:row;min-width:0;padding:4px 12px;border-radius:8px;font-size:12px;font-weight:500}
+.aq-recesso{margin:16px 0 0;font-size:12px;color:var(--cinza)}
+.app.celular .aq-sem .aq-vaga{min-height:44px}
 </style>
 </head>

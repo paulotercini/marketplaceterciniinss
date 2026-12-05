@@ -147,7 +147,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await m.evaluate(() => celIr("cad")); await m.waitForTimeout(400);
   const cad = await m.evaluate(() => { const v = e => !!(e && e.offsetParent); const ds = [...document.querySelectorAll(".cel-dado")].filter(v);
     return { rot: ds.map(d => d.querySelector(".cel-rot").textContent), cop: ds[0] && /Copiar/.test(ds[0].textContent), tel: !!document.querySelector('.cel-dado a[href^="tel:"]'), ident: v(document.querySelector('.painel[data-p="0"] .id-quadros, .painel[data-p="0"] form, .painel[data-p="0"] .cad-sec')) }; });
-  conf(`o Cadastro abre no Principal: CPF, Meu INSS e telefone (${cad.rot.join(", ")})`, cad.rot.join() === "CPF,Meu INSS,Telefone" && cad.cop && cad.tel);
+  // E2.1 · com dado faltando para as peças, o Principal ganha a linha "Cadastro · Corrigir: N dados"
+  conf(`o Cadastro abre no Principal: CPF, Meu INSS e telefone (${cad.rot.join(", ")})`, cad.rot.join().replace(/,Cadastro$/, "") === "CPF,Meu INSS,Telefone" && cad.cop && cad.tel);
   await m.click('.cel-cad-seg [data-cc="mais"]'); await m.waitForTimeout(200);
   conf("Mais dados troca para o resto do cadastro, sem repintar", await m.evaluate(() => document.querySelector(".det-principal").dataset.celCad === "mais" && ![...document.querySelectorAll(".cel-dado")].some(e => e.offsetParent)));
   await m.screenshot({ path: OUT + "/cel-cadastro.png" });

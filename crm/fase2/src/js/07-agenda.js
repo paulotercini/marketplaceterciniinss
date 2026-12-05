@@ -179,6 +179,64 @@ function secaoSugeridas(){
       <span class="acoes">${s.regra ? `<button class="btn-mini" data-sug-regra="${esc(s.regra)}" data-sug-caso="${s.k.id}" title="Criar a tarefa da regra desta etapa">Criar</button>` : `<button class="btn-mini" data-sug-add="${esc(s.ch)}" data-sug-caso="${s.k ? s.k.id : ""}" data-sug-cli="${s.cli.id}" title="${s.k ? "Pôr este caso no meu Meu Dia" : "Abrir a ficha"}">${s.k ? "Adicionar" : "Abrir"}</button>`}<button class="btn-mini md-sug-x" data-sug-fora="${esc(s.ch)}" aria-label="Dispensar a sugestão" title="Dispensar">✕</button>${estrelaDaLinha(s.k, null, s.cli)}</span></div>`).join("")
     + (ss.length>lim ? `<button class="btn-rap mais-plan" data-mais="Sugeridas">Mostrar mais ${ss.length-lim}</button>` : "") + `</section>`;
 }
+// E3.1b · a faixa do prazo fatal mais próximo no alto do Meu Dia, com as classes da faixa da ficha (pzHero); Abrir leva à ficha
+function faixaFatalDia(col, hj){
+  if(!mdMostraVence()) return "";
+  const x = itensAgenda(col).filter(i=>i.fatal && i.cli && contaNoDia(i, hj)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0)[0];
+  if(!x) return "";
+  const n = diasAte(x.data), venc = n<0, urg = venc ? "venc" : n===0 ? "hoje" : n<=3 ? "perto" : "medio";
+  const num = venc ? `<small>há</small><b>${-n}</b><span>${n===-1?"dia":"dias"}</span>` : n===0 ? `<b>hoje</b>` : `<small>em</small><b>${n}</b><span>${n===1?"dia":"dias"}</span>`;
+  const oque = x.motivo || x.resumo || (x.k ? tituloCaso(x.k) : "");
+  return `<section class="pzc-hero faixa-fatal md-fatal pzc-u-${urg}" aria-label="${venc ? "Prazo fatal vencido" : "Próximo prazo fatal"}">
+    <div class="pzc-hero-n">${num}</div>
+    <div class="pzc-hero-txt"><span class="pzc-sobre">Prazo fatal</span><h2>${esc(x.cli.nome)}</h2>
+      <p>${oque ? `<span>${esc(oque)}</span>` : ""}<span>${venc ? "Venceu" : "Vence"} em ${fmtBarra(x.data)}</span></p></div>
+    <button type="button" class="pzc-pri" onclick="abrirFicha('${x.cli.id}')" title="Abrir a ficha de ${esc(x.cli.nome)}">Abrir</button>
+  </section>`;
+}
+// E3.1d · MENSAGENS PRONTAS: a parcela vencida e os documentos pedidos e vencidos dos meus clientes, com o texto já redigido
+// (os modelos do escritório, mensagemCobranca e msgCobrancaDocs). Enviar abre a caixa daquela conversa: nada sai sem o clique
+function mensagensProntas(quem){
+  const hj = hoje(), out = [], meu = (cliId, k) => (advogadoDoCliente(cliId, k)||[]).includes(quem);
+  for(const pg of (D.pagamentos||[])){
+    if(pg.status!=="aberto" || !pg.vencimento || pg.vencimento>=hj || !cobravel(pg)) continue;
+    const k = pg.caso_id ? D.casoPorId.get(pg.caso_id) : null; if(k && k.fase==="encerrado") continue;
+    const cli = D.cliPorId.get(pg.cliente_id || (k && k.cliente_id));
+    if(cli && meu(cli.id, k)) out.push({data:pg.vencimento, cli, txt:`cobrança de ${moedaBR(pg.valor)}`, acao:`abrirCobranca('${pg.id}')`});
+  }
+  // os documentos: um item por caso (o checklist 📄) ou por cliente sem caso (o pedido do pré-caso)
+  const docs = new Map();
+  for(const t of [...(D.tarefas||[]).filter(t=>!t.concluida && t.caso_id && t.prazo && /^📄/.test(t.titulo||"")), ...docsPreCasoComData()]){
+    if(!(t.prazo<hj)) continue;
+    const k = t.caso_id ? D.casoPorId.get(t.caso_id) : null, cliId = t.cliente_id || (k && k.cliente_id), cli = D.cliPorId.get(cliId);
+    if(!cli || (k && k.fase==="encerrado") || !meu(cliId, k)) continue;
+    const ch = k ? k.id : cliId, x = docs.get(ch) || {data:t.prazo, cli, n:0, acao: k ? `cobrarDocsPc('${cliId}','${k.id}')` : `cobrarDocsPc('${cliId}')`};
+    x.n += k ? 1 : String(t.titulo).split(";").length; if(t.prazo<x.data) x.data = t.prazo; docs.set(ch, x);
+  }
+  docs.forEach(x=>out.push({...x, txt:`${x.n} ${x.n===1?"documento":"documentos"}`}));
+  return out.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
+}
+function secaoMensagens(){
+  if(PZ_SO_TODO) return "";   // F872/F972 · na transição o Meu Dia é o do To Do, sem honorário nem cobrança do CRM
+  let ms = []; try{ ms = mensagensProntas(eu.id); }catch(e){} if(!ms.length) return "";
+  const lim = limAg["Mensagens prontas"]||6;
+  return `<section class="pl-grupo md-msg" data-tom="msg"><h3 class="secao dica-tit" title="Textos prontos do escritório para conferir. Nada sai sem o seu clique, uma conversa por vez.">Mensagens prontas <span class="pl-n">${ms.length}</span></h3>
+    <ul class="pzc-lista">${ms.slice(0, lim).map(m=>`<li class="pzc-lin pzc-c-fatal"><span class="pzc-dia"><b>${m.data.slice(8,10)}</b><small>${MES_CURTO[+m.data.slice(5,7)-1]}</small></span>
+      <span class="pzc-o"><b class="pzc-t">${esc(m.cli.nome)}</b><span class="pzc-sub">${esc(m.txt)}</span></span>
+      <span class="pzc-nat"><span class="hon-sit hon-cinza">WhatsApp</span></span>
+      <button type="button" class="btn-mini" onclick="${m.acao}" title="abrir o texto pronto para conferir e enviar a ${esc(m.cli.nome)}">Enviar</button></li>`).join("")}</ul>`
+    + (ms.length>lim ? `<button class="btn-rap mais-plan" data-mais="Mensagens prontas">Mostrar mais ${ms.length-lim}</button>` : "") + `</section>`;
+}
+// E3.1e · "Em ordem: N concluídos hoje", recolhido no fim do Meu Dia; o concluído em outro aparelho só entra na conta
+function emOrdemDoDia(quem){
+  const n = feitosHoje(quem); if(!n) return "";
+  const hj = hoje(), ls = [], nomeK = k => esc(((k && D.cliPorId.get(k.cliente_id)) || {}).nome || "Cliente");
+  for(const [kid, ts] of D.tarefasPorCaso) ts.forEach(t=>{ if(t.colaborador_id===quem && t.concluida_em && dataSP(t.concluida_em)===hj){
+    const k = D.casoPorId.get(t.caso_id || kid); ls.push(`<li><b>${nomeK(k)}</b> · ${esc(resumoAgenda(textoDoAndamento(t.andamento_id)) || (k ? tituloCaso(k) : "tarefa"))}</li>`); } });
+  ativos().forEach(k=>{ const d = (k.ronda||{}).despacho; if(d && d.por===quem && d.em && dataSP(d.em)===hj) ls.push(`<li><b>${nomeK(k)}</b> · caso concluído por hoje</li>`); });
+  const fora = n - ls.length;
+  return emOrdem(n, n===1 ? "concluído hoje" : "concluídos hoje", `<ul class="pz-feitos">${ls.join("")}${fora>0 ? `<li>e ${fora} em outro aparelho</li>` : ""}</ul>`);
+}
 // F295 · o aviso das 8h: uma vez por dia útil, a partir das 8h, o que vence hoje e o que está vencido no meu dia
 function avisoDas8(agora = agoraSP()){
   const hj = hoje();

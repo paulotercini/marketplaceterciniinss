@@ -148,6 +148,7 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   conf("F563 · Outra chama a função com a orientação", ou && ou.b.orientacao === "mais curta" && ou.b.conversa_id === CONV);
   conf("F563 · a sugestão fica acima do campo, com Outra e Aprofundar", (await p.textContent(".ze-sug-ia").catch(() => "")).includes("Conferimos e retornamos")
     && !!(await p.$('.ze-sug-bts button:has-text("Aprofundar")')));
+  await p.click('.ze-sug-bts .tl-mais > summary');   // E3.2 · Outra e Aprofundar ficam no ⋯
   await p.click('.ze-sug-bts button:has-text("Aprofundar")');
   await p.click('button:has-text("Pedir")');
   await p.waitForTimeout(400);
