@@ -514,7 +514,7 @@ function menuClaudeDocs(casoId, chaves, modo){
     <div id="cl-conversa"></div>`);
   pintarConversaClaude(casoId);
 }
-// F1090 · CLAUDE DENTRO DO CASO. "aqui no CRM": a pergunta vai à função caso_claude, que lê o
+// F1091 · CLAUDE DENTRO DO CASO. "aqui no CRM": a pergunta vai à função caso_claude, que lê o
 // processo pelo conector com o login de quem perguntou e responde em segundo plano; a conversa
 // fica gravada no caso. Peça ou parecer (Encomendar, Minuta) vai ao Colaborador Claude.
 const PEDIDOS_FILA = new Set(["p_minuta"]);

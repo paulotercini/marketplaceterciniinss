@@ -7785,6 +7785,43 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
 .pzc-dia.pzc-sem{background:transparent;border-left-color:transparent}
 html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margin:6px 0;border:1px solid var(--borda);border-radius:10px}
 .md-lin>.pzc-nat .pz-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* F1090 · fundo da tela e dos cartões (mescla escolhida pelo Paulo, 05.12): tela com pontos sutis, ficha levemente
+   tingida, cartões brancos com sombra curta, filete da cor da fase no cartão do caso e cobalto nos grupos das listas,
+   espécie tingida pela fase, Prazos e tarefas em rosa com linha vermelha, Escrever em azul claro, menu branco */
+html[data-tema="v10"]:not([data-theme="dark"]){--fd-pontos:#D5DAE1;--fd-ficha:#F6F8FB;--fd-sombra:0 1px 3px rgba(16,24,40,.08);
+  --fd-prazo:#FCEEED;--fd-prazo-tx:#8C1D18;--fd-prazo-linha:#B3261E;--fd-escrever:#F2F6FF;--fd-escrever-bd:#D6E2FB;--fd-grupo-tx:#1F5BD0;--fd-menc:#B54708}
+html[data-tema="v10"]:not([data-theme="dark"]) .sidebar{--lateral:var(--p-branco)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(body,.meio){background-color:var(--fundo);background-image:radial-gradient(var(--fd-pontos) 1px,transparent 1px);background-size:16px 16px}
+/* :is(*,:has(…)) só soma especificidade para vencer o branco de .det-rolagem:has(.painel[data-p="2"].ativo .caso-2col) */
+html[data-tema="v10"]:not([data-theme="dark"]) .det-rolagem:is(*,:has(.painel[data-p="2"].ativo .caso-2col)){background:var(--fd-ficha)}
+html[data-tema="v10"]:not([data-theme="dark"]) .det-topo{background:var(--p-branco)}
+/* com a ficha aberta, a coluna da lista de clientes fica lisa (os pontos competiam com o filtro A a Z) */
+html[data-tema="v10"]:not([data-theme="dark"]) .app.detalhe-aberto .meio{background:var(--fundo)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.tr-faixa,.incap,.linha-caso,.ma,.tq,.pl-grupo,.md-ontem,.nov){border-color:var(--borda);box-shadow:var(--fd-sombra)}
+html[data-tema="v10"]:not([data-theme="dark"]) .cli-todos-l{background:var(--p-branco);border-radius:12px;box-shadow:0 0 0 1px var(--borda),var(--fd-sombra)}
+/* cor do filete: cobalto; cor de sentido nos grupos vencidos, de hoje e de menções */
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo{--fd-filete-cor:var(--fd-grupo-tx)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="venc"]{--fd-filete-cor:var(--venc-tinta)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="hoje"]{--fd-filete-cor:var(--hoje-tinta)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom="menc"]{--fd-filete-cor:var(--fd-menc)}
+/* no celular o cartão encosta na borda e perde o filete: corpo branco para separá-lo da ficha tingida */
+html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5{background:var(--p-branco);box-shadow:var(--fd-sombra)}
+/* .tl-card.tl-card vence .painel[data-p="2"] .timeline li.tl-card, que zera a sombra na linha do tempo do caso */
+html[data-tema="v10"]:not([data-theme="dark"]) .painel[data-p="2"] .timeline li.tl-card.tl-card{box-shadow:var(--fd-sombra)}
+/* cabeçalho branco em todos os grupos; o sentido (vencido, hoje, menções) fica no texto e no filete. :is(*,[data-tom]) vence .pl-grupo:is([data-tom="venc"],[data-tom="hoje"]) h3.secao (cinza) e .pl-grupo[data-tom="venc"|"hoje"|"menc"] h3.secao (fundos de tom) */
+/* o cabeçalho é sticky e cobre o ::after: o filete é repetido nele por sombra interna */
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo:is(*,[data-tom]) h3.secao{background:var(--p-branco);color:var(--fd-filete-cor);border-bottom-color:var(--borda);box-shadow:inset 3px 0 0 var(--fd-filete-cor)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo h3.secao .pl-n{color:var(--cinza)}
+html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom] h3.secao .pl-n{color:var(--fd-filete-cor)}
+html[data-tema="v10"]:not([data-theme="dark"]) .tq-cab{background:var(--fd-prazo);color:var(--fd-prazo-tx);box-shadow:inset 0 -2px 0 var(--fd-prazo-linha)}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.escrever,.painel[data-p="2"] .escrever.esc-v12){background:var(--fd-escrever);border-color:var(--fd-escrever-bd)}
+html[data-tema="v10"]:not([data-theme="dark"]) .escrever :is(textarea,input,[contenteditable])::placeholder{color:var(--cinza)}
+/* filete reto de 3px por ::after, pintado acima dos filhos e recortado pelo raio do cartão. .lc5.lc5.lc5 iguala a regra base do cartão do caso e vem depois */
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5.lc5){position:relative}
+html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5.lc5)::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--fd-filete-cor,var(--lc-cor));pointer-events:none}
+html[data-tema="v10"]:not([data-theme="dark"]) .app.celular .linha-caso.lc5.lc5.lc5::after{display:none}
+html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5{background:color-mix(in srgb,var(--lc-cor) 5%,var(--p-branco))}
+html[data-tema="v10"]:not([data-theme="dark"]) .linha-caso.lc5.lc5.lc5 .lc5-cab{background:color-mix(in srgb,var(--lc-cor) 16%,var(--p-branco));color:color-mix(in srgb,var(--lc-cor) 70%,var(--p-cinza-44))}
 </style>
 </head>
 <body>
@@ -7797,7 +7834,7 @@ html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margi
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.28</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.29</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -42779,7 +42816,7 @@ function menuClaudeDocs(casoId, chaves, modo){
     <div id="cl-conversa"></div>`);
   pintarConversaClaude(casoId);
 }
-// F1090 · CLAUDE DENTRO DO CASO. "aqui no CRM": a pergunta vai à função caso_claude, que lê o
+// F1091 · CLAUDE DENTRO DO CASO. "aqui no CRM": a pergunta vai à função caso_claude, que lê o
 // processo pelo conector com o login de quem perguntou e responde em segundo plano; a conversa
 // fica gravada no caso. Peça ou parecer (Encomendar, Minuta) vai ao Colaborador Claude.
 const PEDIDOS_FILA = new Set(["p_minuta"]);

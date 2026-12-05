@@ -354,7 +354,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     return texto(out.length ? out : "Nenhuma análise da IA gravada para este cliente.");
   });
 
-  // F1090 · pedidos de peça ou parecer feitos no painel Claude do caso
+  // F1091 · pedidos de peça ou parecer feitos no painel Claude do caso
   server.registerTool("pedidos_crm", {
     title: "Pedidos de peça ou parecer feitos no CRM",
     description: "Os pedidos de peça ou parecer que os colaboradores deixaram no painel Claude do caso e ainda esperam entrega, do mais antigo ao mais novo, com caso_id, cliente_id e o texto do pedido. Execute cada um com as skills do escritório e entregue o produto acabado com entregar_pedido_crm.",

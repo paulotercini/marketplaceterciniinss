@@ -1,4 +1,4 @@
-// CLAUDE DENTRO DO CASO · Edge Function `caso_claude` (F1090, decisão do Paulo em 05.12.2026)
+// CLAUDE DENTRO DO CASO · Edge Function `caso_claude` (F1091, decisão do Paulo em 05.12.2026)
 //
 // Pergunta ou leitura: grava a pergunta e uma resposta 'pendente' em caso_claude_msgs, devolve o id e
 // responde em segundo plano. O Claude lê o processo pelo conector do CRM (mcp-crm), com o token de quem

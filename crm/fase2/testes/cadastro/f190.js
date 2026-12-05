@@ -205,7 +205,7 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
     window.digitalizadosClaude = async (c, so) => { chamou = [c, so, [...docsSel]]; };
     guardar("crm_claude_onde", "web"); menuClaudeDocs(id, ["anexo:a0000000-0000-0000-0000-000000000002"]); await abrirClaudeDocs("resumo"); window.digitalizadosClaude = orig;
     return !!chamou && chamou[1] === true && chamou[2].length === 1 && /000000000002/.test(chamou[2][0]) && docsSel.size === antes; }, CASO1));
-  // F1090 · aqui no CRM: a pergunta vai à função caso_claude; a encomenda vai com fila; a conversa aparece na caixa
+  // F1091 · aqui no CRM: a pergunta vai à função caso_claude; a encomenda vai com fila; a conversa aparece na caixa
   const chamadas = [];
   await p.route(SUPA + "/functions/v1/caso_claude", r => { chamadas.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: "application/json", body: '{"id":"x","pergunta_id":"y"}' }); });
   DADOS.caso_claude_msgs = [

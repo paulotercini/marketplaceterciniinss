@@ -1,4 +1,4 @@
--- F1090 · Claude dentro do caso (05.12.2026, decisão do Paulo: "As duas, separadas por tipo").
+-- F1091 · Claude dentro do caso (05.12.2026, decisão do Paulo: "As duas, separadas por tipo").
 -- Cada linha é uma fala da conversa do caso com o Claude. Pergunta e leitura têm resposta imediata pela
 -- função caso_claude ('pendente' até a resposta chegar). Pedido de peça ou parecer fica 'na_fila' até o
 -- Colaborador Claude entregar pelo conector (pedidos_crm e entregar_pedido_crm).
