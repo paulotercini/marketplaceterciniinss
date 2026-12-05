@@ -97,7 +97,8 @@ function emGrupos(lista, chave, pinta){
 }
 function hojePorPeriodo(g, ats, planej){
   // E3.1f · no Meu Dia, a linha única (linhaDia) numa lista; o Planejado segue na tabela
-  const ul = planej ? h => h : ulDia, um = planej ? linhaAgenda : linhaDia, solto = l => l.map(um).join("");
+  const ul = ulDia, um = linhaDia,   // F1088 · o Planejado também na linha única
+  solto = l => l.map(um).join("");
   const m = [], t = [], q = [];
   [...g, ...ats].forEach(it=>{ const h = horaDoItem(it); (!h ? q : h<"12:00" ? m : t).push(it); });
   if(!periodosLigados() || (!m.length && !t.length)) return ul(solto(g) + ats.map(linhaAtendimento).join(""));

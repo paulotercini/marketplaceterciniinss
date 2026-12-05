@@ -520,10 +520,10 @@ function renderBase(){
     </div>`;
     meio.innerHTML = chipsCol + chipExigencia
       + `<h3 class="secao" style="color:var(--vermelho)">⚠ Em exigência — prazo de 30 dias (${emExig.length})</h3>`
-      + (grupoClientes(emExig).map(([c,ks])=>cartaoCliente(c,ks)).join("")
+      + ((temaV10() ? listaUnica(grupoClientes(emExig)) : grupoClientes(emExig).map(([c,ks])=>cartaoCliente(c,ks)).join(""))
          || "<p class='meio-sub'>Nenhuma exigência aberta. 👏</p>")
       + (soExigencia ? "" : `<h3 class="secao">Demais requerimentos (${resto.length})</h3>`
-        + grupoClientes(resto).map(([c,ks])=>cartaoCliente(c,ks)).join(""));
+        + (temaV10() ? listaUnica(grupoClientes(resto)) : grupoClientes(resto).map(([c,ks])=>cartaoCliente(c,ks)).join("")));
     const ce = document.getElementById("chip-exig");
     if(ce) ce.onclick = () => { soExigencia = !soExigencia; render(); };
   } else {
@@ -544,19 +544,19 @@ function renderBase(){
       itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
       const sin = blocoSinalizados();
       meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
-        + (itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("") || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
+        + (temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
         + sin;
     } else
     meio.innerHTML = chipsCol
       + (emAtend.length?`<h3 class="secao">🟡 Em atendimento — buscando documentos (${emAtend.length})</h3>`
-          + emAtend.map(c=>cartaoCliente(c,[])).join(""):"")
+          + (temaV10() ? listaUnica(emAtend.map(c=>[c,[]])) : emAtend.map(c=>cartaoCliente(c,[])).join("")):"")
       + ((visao==="fase:escritorio" && casosSel.length)
           ?`<h3 class="secao">Pré-casos no escritório (${casosSel.length})</h3>`:"")
       + ((gs=>{ const agr = opcLista("agrupar");
           // F437 · o ⋯ agrupa por lista, responsável ou espécie; "Data" é a lista corrida de antes
           if(agr!=="data" && !(agr==="lista" && visao.startsWith("fase:"))) return emGrupos(gs, ([c,ks])=>chaveGrupo(agr, ks[0],
             (D.atrDoCaso.get(ks[0].id)||[]).map(id=>D.colPorId.get(id)).filter(Boolean)), ([c,ks])=>cartaoCliente(c,ks));
-          return gs.map(([c,ks])=>cartaoCliente(c,ks)).join(""); })((gs=>{ if(visao==="fase:prazo" && opcLista("ordem")==="prazo") gs.sort((x,y)=>{
+          return temaV10() ? listaUnica(gs) : gs.map(([c,ks])=>cartaoCliente(c,ks)).join(""); })((gs=>{ if(visao==="fase:prazo" && opcLista("ordem")==="prazo") gs.sort((x,y)=>{
             const m=ks=>ks.map(k=>k.prazo).filter(Boolean).sort()[0]||"9999";
             return m(x[1]).localeCompare(m(y[1])); }); return gs; })(grupoClientes(casosSel)))
       || (emAtend.length?"":vazioAcao("Nenhum cliente aqui.", document.getElementById("btn-novo-cli")?"Novo":"", "document.getElementById('btn-novo-cli').click()")));

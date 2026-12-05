@@ -184,7 +184,7 @@ function pzConcluidos(){
   return emOrdem(ts.length, ts.length===1 ? "item concluído" : "itens concluídos",
     `<ul class="pz-feitos">${ts.map(t=>`<li><span>${esc(tit(t))}</span> <small>concluído em ${fmt(String(t.concluida_em).slice(0,10))}</small></li>`).join("")}</ul>`);
 }
-// F1073 · o formulário do lembrete também abre na aba Lembretes da ficha
+// F1088 · o formulário do lembrete também abre na aba Lembretes da ficha
 function formNovoLembrete(c){ return `<details class="lb-novo">
       <summary>+ Lembrete</summary>
       <div class="form-linha" style="margin-top:6px">
