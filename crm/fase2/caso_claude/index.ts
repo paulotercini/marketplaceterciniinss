@@ -3,10 +3,9 @@
 // Pergunta ou leitura: grava a pergunta e uma resposta 'pendente' em caso_claude_msgs, devolve o id e
 // responde em segundo plano. O Claude lê o processo pelo conector do CRM (mcp-crm), com o token de quem
 // perguntou e apenas as ferramentas de leitura; nada grava no caso. O CRM consulta a linha até 'pronto'.
-// Pedido de peça ou parecer (fila: true): grava 'na_fila' para o Colaborador Claude, sem chamar a IA.
 // Somente colaborador ativo (verify_jwt = true).
 //
-// Pedido: POST { caso_id, titulo, pedido, fila? } · Resposta: { id, pergunta_id } · { erro }
+// Pedido: POST { caso_id, titulo, pedido } · Resposta: { id, pergunta_id } · { erro }
 
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
@@ -92,10 +91,6 @@ if (typeof Deno !== "undefined") {
     if (!/^[0-9a-f-]{36}$/i.test(caso)) return json({ erro: "caso inválido" }, 400);
     if (pedido.length < 3) return json({ erro: "escreva o pedido" }, 400);
     try {
-      if (m.fila) {
-        const [p] = (await db("caso_claude_msgs", { method: "POST", body: JSON.stringify({ caso_id: caso, autor_id: eu[0].id, papel: "pedido", titulo, texto: pedido, estado: "na_fila" }) })) as { id: string }[];
-        return json({ id: p.id, pergunta_id: p.id });
-      }
       if (!CHAVE_IA) return json({ erro: "falta o segredo ANTHROPIC_API_KEY na função" }, 500);
       const historico = (await db(`caso_claude_msgs?select=papel,texto&caso_id=eq.${caso}&papel=neq.pedido&estado=eq.pronto&order=criado_em.desc&limit=6`) as { papel: string; texto: string }[]).reverse();
       const [q] = (await db("caso_claude_msgs", { method: "POST", body: JSON.stringify({ caso_id: caso, autor_id: eu[0].id, papel: "pergunta", titulo, texto: pedido }) })) as { id: string }[];
