@@ -4795,5 +4795,43 @@ html[data-tema="v10"] .db-escrever .escrever{margin:0}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* F1098 · o cartão do caso (pedido do Paulo, 05.12.2026): espécie, dados principais e Gestão do caso em cima, o feixe de luz
+   na cor da fase (opção 7), as etapas e o resumo, num cartão só. .cx-topo.cx-topo vence as regras .lc5.lc5.lc5 do F1090 */
+html[data-tema="v10"] .cx-topo.cx-topo{position:relative;margin:0 0 12px;background:var(--p-branco);border:1px solid var(--borda);border-radius:12px;box-shadow:var(--fd-sombra,none);overflow:hidden}
+html[data-tema="v10"] .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5{width:auto;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+html[data-tema="v10"] .cx-topo.cx-topo .linha-caso.lc5.lc5.lc5::after{display:none}
+html[data-tema="v10"] .cx-topo.cx-topo :is(.ltc,.rs5,.tr-faixa){margin:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+html[data-tema="v10"] .cx-topo.cx-topo .rs5{padding:6px 16px 12px}
+html[data-tema="v10"] .cx-topo.cx-topo .lc-placa.lc5-grade{padding-bottom:12px}
+/* sugestão A: com a Gestão fechada, apenas os campos preenchidos */
+html[data-tema="v10"] .cx-topo .linha-caso[data-n="0"] .lc5-grade>.lc-f:has(.lc-vazio){display:none}
+/* Gestão do caso no canto direito do cabeçalho da espécie */
+html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--lc-cor) 35%,var(--p-branco));border-radius:8px;background:var(--p-branco);color:color-mix(in srgb,var(--lc-cor) 80%,var(--p-cinza-44));font:600 13px/1 var(--f-ui);white-space:nowrap;cursor:pointer}
+html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt[aria-expanded="true"]{background:color-mix(in srgb,var(--lc-cor) 12%,var(--p-branco))}
+html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .cx-topo.cx-topo .lc5-cab .lc-gestao-bt:hover{border-color:var(--lc-cor)}}
+/* sugestão B: o aviso de dado a conferir vira chip; Aceitar, Apagar e Manter ficam na Gestão */
+html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{align-self:center;justify-self:start;width:auto;min-height:28px;padding:0 10px;border:1px solid var(--p-ambar-10);border-radius:999px;background:var(--p-ambar-4);color:var(--p-ambar-12);font:600 12px/1 var(--f-ui);cursor:pointer}
+/* o feixe de luz na cor da fase */
+.cx-fio{position:relative;height:8px;margin:0 16px}
+.cx-fio::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fase) 55%,var(--p-branco)) 12%,var(--fase) 50%,color-mix(in srgb,var(--fase) 55%,var(--p-branco)) 88%,transparent)}
+.cx-fio::after{content:"";position:absolute;top:calc(50% - 1px);left:0;width:90px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--fase),transparent);box-shadow:0 0 8px color-mix(in srgb,var(--fase) 50%,transparent);animation:cxCorre 4.5s cubic-bezier(.45,0,.2,1) infinite}
+.cx-fio i{position:absolute;top:calc(50% - 3px);width:6px;height:6px;box-sizing:border-box;border-radius:50%;background:var(--p-branco);border:1px solid var(--fase);box-shadow:0 0 0 3px color-mix(in srgb,var(--fase) 15%,transparent)}
+.cx-fio i:first-child{left:-2px}
+.cx-fio i:last-child{right:-2px}
+@keyframes cxCorre{from{left:0}to{left:calc(100% - 90px)}}
+@media (prefers-reduced-motion:reduce){.cx-fio::after{animation:none;left:calc(50% - 45px)}}
+/* no celular o cabeçalho quebra a linha e a fase já está no topo da ficha */
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab{flex-wrap:wrap;row-gap:6px}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-lugar{display:none}
+html[data-tema="v10"] .app.celular .cx-topo.cx-topo .lc5-cab .lc-gestao-bt{min-height:44px}
+/* Prazos e tarefas na coluna estreita: o selo sobe para a linha de cima */
+html[data-tema="v10"] .caso-esq .tq-it{grid-template-columns:minmax(0,1fr) auto auto auto}
+html[data-tema="v10"] .caso-esq .tq-selo{grid-column:1/-1;justify-self:start}
+/* Pedir à IA: menu no cabeçalho do cliente */
+.pedir-ia{position:relative;display:inline-block}
+.pedir-ia>summary{list-style:none;cursor:pointer}
+.pedir-ia>summary::-webkit-details-marker{display:none}
+html .tl-mais.mais-baixo.pedir-ia .tl-mais-menu{left:0;right:auto;white-space:nowrap}
 </style>
 </head>

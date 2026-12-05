@@ -56,7 +56,9 @@ const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. A
 const profDoColab = id => { const n = String((D.colPorId.get(id)||{}).nome||"").split(" ")[0].toLowerCase(); return PROF_AG.some(([k])=>k===n) ? n : ""; };
 function botaoAgendarIA(cliId){
   if(cfgApp("zap_ia_agendar_botao")!=="sim") return "";
-  return `<button class="btn-mini" onclick="abrirAgendarIA('${cliId}')" title="Pedir à assistente virtual que agende atendimento com este cliente pelo WhatsApp"><span aria-hidden="true">Agendar</span><span class="sr-only">Pedir à assistente virtual que agende atendimento</span></button>`;
+  // F1098 · Agendar virou "Pedir à IA", um menu que vai receber outros pedidos (pedido do Paulo, 05.12.2026)
+  return `<details class="tl-mais mais-baixo pedir-ia"><summary class="btn-mini" title="Pedir à assistente virtual">Pedir à IA</summary>
+    <span class="tl-mais-menu" role="menu"><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;abrirAgendarIA('${cliId}')" title="A assistente virtual agenda o atendimento com este cliente pelo WhatsApp">Agendar atendimento presencial</button></span></details>`;
 }
 function abrirAgendarIA(cliId){
   const c = D.cliPorId.get(cliId); if(!c) return;

@@ -151,10 +151,10 @@ FIX.casos.forEach(k => { if (k.prazo && k.todo_prazo === undefined) k.todo_prazo
       primeira: abas[0] && abas[0].textContent.trim(), ultima: abas.at(-1) && abas.at(-1).textContent.trim(),
       esq: (e => e && !!e.querySelector(".lc-placa") && !!document.querySelector(".caso-pz .faixa-prazos") && document.querySelector(".caso-pz").getBoundingClientRect().right <= document.querySelector(".caso-dir").getBoundingClientRect().left + 1)(document.querySelector(".caso-esq")),   // F320 · duas colunas: placa e prazos à esquerda   // F278 · os prazos na coluna da direita
       dir: (e => !!(e && e.firstElementChild.classList.contains("caso-esq-alca") && !e.querySelector(".menu-andamentos") && e.querySelector(".caso-acoes ~ .fatos")))(document.querySelector(".caso-dir")),   // F405 · sem as abas: a seta de recolher, o campo de escrever e os andamentos
-      placa2: (e => e && getComputedStyle(e).display === "grid" && [...e.querySelectorAll(":scope > .lc-f:has(.lc-k)")].every(f => getComputedStyle(f).flexDirection === "column"))(document.querySelector(".caso-esq .lc-placa")),   // F504 · grade de duas colunas, rótulo em cima do valor, como no Lovable
+      placa2: (e => e && getComputedStyle(e).display === "grid" && [...e.querySelectorAll(":scope > .lc-f:has(.lc-k)")].every(f => getComputedStyle(f).flexDirection === "column"))(document.querySelector(".cx-topo .lc-placa")),   // F1098 · a placa mora no cartão do caso; F504 · grade de duas colunas, rótulo em cima do valor, como no Lovable
       pzDesc: (d => d.every((x, i) => !i || d[i-1] <= x))([...document.querySelectorAll(".caso-esq .pz:not(.fp2-fatal)")].map(b => b.dataset.data)),
       pzFina: [...document.querySelectorAll(".caso-esq .pz:not(.fp2-fatal)")].every(e => e.getBoundingClientRect().height <= 64),
-      verifNeutra: !document.querySelector(".caso-esq .lc-placa .lc-verif"),   // F504 · a Verificação saiu do quadro de detalhes
+      verifNeutra: !document.querySelector(".cx-topo .lc-placa .lc-verif"),   // F504 · a Verificação saiu do quadro de detalhes
       peq: peq.length };
   });
   conf(`a ficha usa só a fonte do tema (${f.plex} em Inter, ${f.segoe} em Segoe UI)`, f.segoe === 0 && f.plex > 20);

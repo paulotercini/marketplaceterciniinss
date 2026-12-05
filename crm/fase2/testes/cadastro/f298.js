@@ -110,9 +110,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     return { eixo, vao, aj, ok: eixo && vao && aj && col.length === (comRaio ? 3 : 2), f }; };
 
   await p.screenshot({ path: OUT + "/cel-fechada.png" });
-  await p.tap(".linha-caso .lc-mais-pe"); await p.waitForTimeout(400);
-  conf("o toque na flecha abre a placa do caso", await vis(".linha-caso .lc-placa"));
-  await p.tap(".linha-caso .lc-mais-pe"); await p.waitForTimeout(300);
+  await p.tap(".linha-caso .lc-gestao-bt"); await p.waitForTimeout(400);
+  conf("o toque na Gestão do caso abre a gestão (F1098)", await vis(".linha-caso .lc-gestao"));
+  await p.tap(".linha-caso .lc-gestao-bt"); await p.waitForTimeout(300);
   await p.evaluate(() => celIr("and")); await p.waitForTimeout(400);
   const m = await box(".det-notas");
   conf("o botão Anotações fica dentro da tela (F403)", m.l >= 0 && m.r <= 390);
