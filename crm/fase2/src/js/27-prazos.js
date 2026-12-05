@@ -1251,7 +1251,7 @@ function maProximo(cliId, casoId){
   if(!x) return `<span class="ma-px-r">Próximo passo</span><span class="ma-px-n">nenhum marcado</span>`;
   prepPz(x, 0);
   const venc = x.data<hj, quando = x.data===hj ? "hoje" : fmtBarra(x.data).slice(0,5), q = D.colPorId.get(quemDaLinha(x, cliId));
-  return `<span class="ma-px-r">Próximo passo</span>${venc ? `<b class="venc">vencido ${quando}</b>` : `<b>${quando}</b>`}<span class="ma-px-t">${esc(x._titulo || NAT_ROT[x._nat] || "Lembrete")}${q ? ` · ${esc(q.nome.split(" ")[0])}` : ""}</span>`;
+  return `<span class="ma-px-r">Próximo passo</span>${venc ? `<b class="venc">vencido ${quando}</b>` : `<b>${quando}</b>`}<span class="ma-px-t">${esc(x._titulo || NAT_ROT[x._nat] || "Lembrete")}${q ? ` · ${esc(q.nome.split(" ")[0])}` : ""}</span><button type="button" class="ma-px-bt" onclick="event.preventDefault();event.stopPropagation();maDia('${x.data}')" title="Abrir este item em Lembretes">Corrigir</button>`;
 }
 function maMes(n){
   const d = new Date((_pzMes || hoje().slice(0,7))+"-15T12:00:00"); d.setMonth(d.getMonth()+n); _pzMes = d.toISOString().slice(0,7);
