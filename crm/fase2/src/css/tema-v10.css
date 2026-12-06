@@ -4837,5 +4837,11 @@ html .tl-mais.mais-baixo.pedir-ia .tl-mais-menu{left:0;right:auto;white-space:no
 .rs5 .rs5-texto p{margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--texto)}
 .rs5 .rs5-texto p:last-child{margin-bottom:4px}
 .rs5 .rs5-rodape{margin:0;text-align:right;font-size:12px;color:var(--cinza)}
+/* F1104 · atendimento presencial em vermelho no cabeçalho; resumo recolhido em duas linhas e meia com seta (pedido do Paulo, 06.12.2026) */
+html[data-tema] .aq-chip{background:var(--p-vermelho-19);border-color:var(--p-vermelho-19);color:var(--p-branco);font-weight:600}
+html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(--p-vermelho-17)}
+.rs5 .rs5-texto.rs5-dobra{max-height:calc(14px * 1.55 * 3);overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,var(--p-cinza-44) 62%,transparent);mask-image:linear-gradient(to bottom,var(--p-cinza-44) 62%,transparent)}
+.rs5 .rs5-seta{display:flex;margin:0 auto;padding:2px 12px;border:0;background:none;color:var(--cinza);cursor:pointer;border-radius:6px}
+.rs5 .rs5-seta:hover{color:var(--texto);background:var(--p-branco)}
 </style>
 </head>
