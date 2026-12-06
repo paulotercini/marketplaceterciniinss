@@ -84,7 +84,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const linha = sel => p.locator(`.tq-it[data-tq="${sel}"]`);
   const lTodo = p.locator(".tq .tq-it", { hasText: "To Do" });
   conf("a linha do Microsoft To Do aparece sem botão", await lTodo.count() === 1 && await lTodo.locator("button").count() === 0);
-  conf("a tarefa vencida mostra Vencido e apenas Abrir", /Vencido há 23 dias/.test(await linha(tCR.id).innerText()) && (await linha(tCR.id).locator("button").allInnerTexts()).join("|") === "Abrir");
+  conf("a tarefa vencida mostra Vencido e apenas Abrir", /Vencido há 23 dias/.test(await linha(tCR.id).innerText()) && (await linha(tCR.id).locator("button:not(.tq-imp)").allInnerTexts()).join("|") === "Abrir");
 
   // 1 · abrir: a ficha à direita com a anotação da tarefa em destaque
   await linha(tCR.id).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
@@ -121,8 +121,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("5 · a lista muda para INSS e o botão fica marcado", k1.mover_para === "🌻 INSS" && await p.locator("#pcli [data-pc=lista][aria-pressed=true]", { hasText: "INSS" }).count() === 1);
 
   // 6 · atribuir a outra pessoa
-  await p.locator(`#pcli [data-pc=para][data-id="${MARCOS}"]`).click(); await p.waitForTimeout(600);
-  conf("6 · a atribuição passa ao Dr. Marcos", T.atribuicoes.some(a => a.caso_id === k1.id && a.colaborador_id === MARCOS));
+  await p.locator(`#pcli [data-pc=tqpara][data-id="${MARCOS}"]`).click(); await p.waitForTimeout(600);   // F1107 · a atribuição é da tarefa
+  conf("6 · a tarefa passa a ter também o Dr. Marcos", T.andamento_tarefas.some(t => t.andamento_id === aCR.id && t.colaborador_id === MARCOS && !t.concluida_em));
   await p.screenshot({ path: path.join(OUT, "6-acoes.png") });
 
   // 7 · concluir pelo Responder, com o que foi feito, e desfazer no cartão

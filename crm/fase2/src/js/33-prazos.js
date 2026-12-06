@@ -1148,7 +1148,6 @@ function fraseRegistro(){
   const dia = tfData ? fmtBarra(tfData).slice(0,5) : "";
   const p = [respondeA ? "responde ao comentário marcado" : m ? `anota como ${m[1].toLowerCase()}` : "anota no Escritório"];
   const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");   // F990 · Atribuir a e Retorno sempre à vista
-  if(painel && tfAtrMudou && tfQuem && tfQuem.length) p.push(`atribui o caso a ${nomes(tfQuem)[0]}`);
   if(tfNatureza==="compromisso")
     p.push(tfQuem&&tfQuem.length ? `cria tarefa para ${lista(nomes(tfQuem))}${dia?` em ${dia}`:" (falta quando)"}` : "cria tarefa (falta quem faz)");
   const pv = provsLer();

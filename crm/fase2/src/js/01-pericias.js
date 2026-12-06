@@ -1212,7 +1212,7 @@ function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
     // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante).length + clientesImportantesSemCaso().length
+    ["importante","⭐ Importante", ativos().filter(k=>k.importante || tarefaImportante(k)).length + clientesImportantesSemCaso().length
         + tudoSinalizado().length],
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
