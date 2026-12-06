@@ -1325,9 +1325,9 @@
   .app.celular ~ .fab-ajuda{bottom:120px}
   .app.celular.detalhe-aberto ~ .fab-ajuda{bottom:130px;right:64px}
   .app.celular.zap-conv-aberta ~ .fab-ajuda{display:none}
-  .ajuda-bt{flex:none;width:24px;height:24px;padding:0;margin:0 0 0 6px;border-radius:50%;border:1px solid var(--p-azul-16);background:var(--p-petroleo-1);
-    color:var(--p-azul-37);font-size:12px;font-weight:500;line-height:22px;text-align:center;cursor:pointer;vertical-align:middle;align-self:center}
-  @media (hover:hover) and (pointer:fine){.ajuda-bt:hover,.fab-ajuda:hover{background:var(--p-azul-37);color:var(--p-branco)}}
+  .ajuda-bt{flex:none;width:24px;height:24px;padding:0;margin:0 0 0 6px;border-radius:50%;border:1px solid var(--p-azul-16);background:var(--p-branco);
+    color:var(--azul);font-size:12px;font-weight:500;line-height:22px;text-align:center;cursor:pointer;vertical-align:middle;align-self:center}
+  @media (hover:hover) and (pointer:fine){.ajuda-bt:hover,.fab-ajuda:hover{background:var(--azul);color:var(--p-branco)}}
   .ajuda-txt p,.ajuda-txt ul{margin:0 0 8px} .ajuda-txt li{margin:2px 0}
   .ajuda-outros summary{cursor:pointer;font-weight:600;margin-top:6px}
   .ajuda-lista{display:flex;flex-wrap:wrap;gap:4px} .ajuda-lista .on{font-weight:700;text-decoration:underline}

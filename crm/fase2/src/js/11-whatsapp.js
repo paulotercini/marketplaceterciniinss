@@ -1089,7 +1089,7 @@ function renderAgenda(){
 // de uma pendência: é oportunidade, não prazo.
 const TIPOS_CAL = {
   apos:    {cor:"#1E6F50", fundo:"#E8F4EC", icone:"🎂", nome:"Aposentadoria"},
-  lembre:  {cor:"#2B5FC7", fundo:"#E7EEFB", icone:"🗓", nome:"Lembrete do processo"},
+  lembre:  {cor:"#266DF0", fundo:"#E4EDFF", icone:"🗓", nome:"Lembrete do processo"},
   evento:  {cor:"#5C2E91", fundo:"#F0E9F8", icone:"🩺", nome:"Perícia / audiência"},
   tarefa:  {cor:"#5B6069", fundo:"#ECEDEF", icone:"📋", nome:"Tarefa"},
   exig:    {cor:"#B3261E", fundo:"#FBE9E9", icone:"⚠", nome:"Exigência do INSS"},
