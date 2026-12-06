@@ -94,10 +94,10 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   conf("Esc fecha", await p.locator("#pcli").count() === 0);
   await linha(RET).locator(".pzc-dia").click(); await p.waitForTimeout(300);
   conf("o resto da linha também abre o painel, sem a extensão", await p.locator("#pcli").count() === 1 && await p.locator(".ag-ext").count() === 0);
-  // F1100 · duplo clique abre a ficha completa, sem o painel
+  // F1101 · duplo clique abre a ficha completa, sem o painel
   await p.keyboard.press("Escape"); await p.waitForTimeout(200); await p.evaluate(() => { visao = "planejado"; render(); }); await p.waitForTimeout(300);
   await linha(RET).locator(".pzc-t").dblclick(); await p.waitForTimeout(600);
-  conf("duplo clique abre a ficha completa, sem o painel (F1100)", await p.locator("#app.detalhe-aberto").count() === 1 && !(await p.locator("#pcli").isVisible().catch(() => false)));
+  conf("duplo clique abre a ficha completa, sem o painel (F1101)", await p.locator("#app.detalhe-aberto").count() === 1 && !(await p.locator("#pcli").isVisible().catch(() => false)));
   await ctx.close();
   const c2 = await abrir(390);
   await c2.p.locator(`.cartao[data-casos="${RET}"] .pzc-t`).first().click(); await c2.p.waitForTimeout(400);
