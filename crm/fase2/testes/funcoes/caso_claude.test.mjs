@@ -61,3 +61,8 @@ test("a chave da pergunta rápida ignora acento, maiúscula e pontuação", () =
   assert.equal(m.chaveDe("c1", "Quando foi a Sentença?"), m.chaveDe("c1", "quando foi a sentenca"));
   assert.notEqual(m.chaveDe("c1", "Quando foi a sentença?"), m.chaveDe("c2", "Quando foi a sentença?"));
 });
+
+test("F1102 · limpaResumo corta nota ao leitor e abre por 'O caso trata de'", () => {
+  assert.equal(m.limpaResumo("Em 15/06 houve exigência.\n\nO caso trata de B94.\n\nEm 26/07 indeferiu.\n\n---\n\nO resumo ficou curto. Confira:"),
+    "O caso trata de B94.\n\nEm 15/06 houve exigência.\n\nEm 26/07 indeferiu.");
+});
