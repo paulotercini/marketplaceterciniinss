@@ -7904,7 +7904,7 @@ html .tl-mais.mais-baixo.pedir-ia .tl-mais-menu{left:0;right:auto;white-space:no
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.40</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.41</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -42852,7 +42852,8 @@ function barraCliIA(cliId, casoSel, tema){
 }
 function conversaIA(itens){
   if(!itens.length) return "";
-  return itens.slice(-3).map(r=>`<div class="ia-par"><span class="ia-q">${esc(r.q)}</span>
+  // F1103 · na tela fica apenas a última resposta, sem a pergunta (Paulo, 06.12); o histórico fica no banco
+  return itens.slice(-1).map(r=>`<div class="ia-par" title="${esc(r.q)}">
     <span class="ia-a">${r.estado==="pendente" ? `<span class="meio-sub">…</span>`
       : r.estado==="erro" ? `<span style="color:var(--prox)">Falhou: ${esc(r.texto)}</span>` : esc(r.texto)}</span></div>`).join("")
     + `<button type="button" class="tl-bt ia-fechar" onclick="_iaConv.itens=[];document.querySelectorAll('.ia-resp').forEach(e=>e.innerHTML='')" aria-label="limpar a conversa">✕</button>`;
@@ -42874,9 +42875,9 @@ async function perguntarIA(casoId, q, tema=""){
   const limpo = (o,n)=>(JSON.stringify(o, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length)||/senha|token|segredo/i.test(c) ? undefined : v)||"").slice(0, n);
   const pedido = tema ? `Cliente ${cliId}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(cliId)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
     : `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
-  // F1100 · a resposta volta na própria chamada e nada fica gravado (Paulo, 05.12)
+  // F1100 · a resposta volta na própria chamada; F1103 · a função guarda a pergunta e a resposta em ia_perguntas
   let x;
-  try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({...(k ? {caso_id:k.id} : {cliente_id:cliId}), pedido, rapido:true})}); }
+  try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({...(k ? {caso_id:k.id} : {cliente_id:cliId}), pergunta:q, pedido, rapido:true})}); }
   catch(e){ x = {erro: e.message||"Falha ao falar com a IA"}; }
   if(!x || x.erro || !x.texto){ r.estado = "erro"; r.texto = (x&&x.erro)||"sem resposta; tente de novo"; }
   else { r.estado = "pronto"; r.texto = x.texto; }
