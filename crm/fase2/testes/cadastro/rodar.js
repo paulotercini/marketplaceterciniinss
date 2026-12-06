@@ -31,7 +31,8 @@ const COPIA = path.join(AQUI, "app.html");
 // F666 · o quadro de Prazos saiu do Caso: as provas que só conferiam o quadro ficam aposentadas
 // f621.js aposentada pela F1003: o Responder saiu do cartão do Escritório (pedido do Paulo, 02.12.2026)
 // f669.js aposentada pela F1099: a mini agenda e o Próximo passo saíram do caso (pedido do Paulo, 05.12.2026)
-const APOSENTADAS = ["acao84.js","f241.js","f245.js","f247.js","f291.js","f333.js","f388.js","f504.js","f621.js","f669.js","linha102.js","natureza87.js","prazo85.js","prazo168.js"];
+// f567.js aposentada pela F1102: o resumo do pedido virou texto corrido gerado pela IA (pedido do Paulo, 06.12.2026)
+const APOSENTADAS = ["acao84.js","f241.js","f245.js","f247.js","f291.js","f333.js","f388.js","f504.js","f567.js","f621.js","f669.js","linha102.js","natureza87.js","prazo85.js","prazo168.js"];
 const NAO_SAO_PROVAS = new Set([...APOSENTADAS, "req-harness.js", "fixturas.js", "fixt-pdf.js", "rodar.js", "agendagas.js", "acesso-colab.js"]);
 
 // teto por prova. As mais pesadas (desempenho.js pinta 7.000 tarefas) levam

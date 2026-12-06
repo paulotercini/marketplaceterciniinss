@@ -239,150 +239,56 @@ function dataDoMovimento(and){
   const m = String(and.origem_id||"").match(/:(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
   return m ? `${m[1]}T${m[2]}:00` : (and.criado_em || "");
 }
-// F567 · Resumo do Caso (planejamento de 11.11.2026, variação 4 de 12.11.2026): o que o caso pede, com cada período, lido da peça
-// do escritório. Aparece só fora do pré-caso e nas fases Conselho (recurso), Judicial e Pagamento (petição inicial); INSS fica sem.
-// F570 · sem /i: o "do pedido de revisão" do corpo do pedido virava a última âncora e o recorte perdia os períodos
-const RS_ANCORA = /DOS\s+PEDIDOS|DO\s+PEDIDO\b|DOS\s+REQUERIMENTOS|\bREQUERIMENTOS?\b(?!\s+ADMINISTRATIV)|\b(?:[Aa]nte|ANTE)\s+[oO]\s+(?:exposto|EXPOSTO)|\b(?:[Dd]iante|DIANTE)\s+(?:do|DO)\s+(?:exposto|EXPOSTO)/g;
-// o rodapé de cada folha do e-SAJ e do PJe cai no meio do pedido
-const rsLimpo = t => String(t||"").replace(/Este documento [ée] c[óo]pia do original[\s\S]{0,400}?c[óo]digo\s+\S+(?:\s*fls\.?\s*\d+)?/gi, " ")
-  .replace(/^[^\S\n]*fls\.?\s*\d+[^\S\n]*$/gim, "").replace(/^[^\S\n]*\d{1,3}[^\S\n]*$/gm, "")
-  .replace(/^.*Num\.\s*\d+\s*-\s*P[áa]g\.\s*\d+.*$/gim, "").replace(/^.*Assinado eletronicamente por.*$/gim, "").replace(/\n{3,}/g, "\n\n");
-const RS_FASES = ["conselho", "judicial", "pagamento"];
-const rsLigado = k => !!k && !k.pre_caso && ehPrev(k) && RS_FASES.includes(faseEfetiva(k));
-const rsAssinada = d => d && typeof d.texto==="string" && d.texto.length>400 && /331[.\s]?110/.test(d.texto) && (RS_ANCORA.lastIndex=0, RS_ANCORA.test(d.texto))
-  && !/processo administrativo integral|outros documentos/i.test(d.nome||"");
-function fonteDoResumo(k){
-  if(!rsLigado(k)) return null;
-  const docs = documentosDoCaso(k).filter(rsAssinada), topo = d => d.texto.slice(0, 4000);
-  if(faseEfetiva(k)==="conselho"){
-    const d = docs.find(d=>/RECURSO ESPECIAL|C[âa]mara de Julgamento/i.test(topo(d))) || docs.find(d=>/RECURSO ORDIN[ÁA]RIO|Junta de Recursos/i.test(topo(d)));
-    return d ? {docs:[d], id:d.id, nome:d.nome, data:d.data, rot:/RECURSO ESPECIAL|C[âa]mara/i.test(topo(d)) ? "Recurso especial" : "Recurso ordinário"} : null;
-  }
-  const naoInicial = /contrarraz|recurso|embargos|manifesta|r[ée]plica|impugna/i;
-  const ini = docs.find(d=>d.inicial) || [...docs].reverse().find(d=>/EXCELENT/i.test(topo(d)) && !naoInicial.test(d.nome||"") && !naoInicial.test(d.texto.slice(0, 1500)));
-  if(!ini) return null;
-  const emendas = docs.filter(d=>d!==ini && (/emenda/i.test(d.nome||"") || /emenda/i.test(d.texto.slice(0, 1500))));
-  return {docs:[ini, ...emendas], id:ini.id, nome:ini.nome, data:ini.data, rot:"Petição inicial" + (emendas.length ? " e emenda" : "")};
-}
-function recorteDoPedido(t){
-  t = rsLimpo(t); RS_ANCORA.lastIndex = 0; // o test() de rsAssinada deixa o lastIndex adiante e o matchAll o copia
-  const ms = [...t.matchAll(RS_ANCORA)]; if(!ms.length) return "";
-  let ini = ms[ms.length-1].index;
-  const antes = t.slice(Math.max(0, ini-3000), ini), cab = [...antes.matchAll(/(?:\b[IVX\d]{1,4}\s*[.)–-]\s*)?(?:DOS\s+PEDIDOS|DOS\s+REQUERIMENTOS|\bREQUERIMENTOS\b)/g)].pop();
-  if(cab) ini = ini - antes.length + cab.index;
-  const resto = t.slice(ini), fecho = resto.search(/Pede\s+deferimento|Nestes\s+termos|Termos\s+em\s+que/i);
-  let fim = resto.length;
-  if(fecho>=0){ const ass = resto.slice(fecho).search(/331[.\s]?110/); fim = ass>=0 ? fecho + ass + 7 : fecho + 200; }
-  const ped = resto.slice(0, Math.min(fim, 9000));
-  return t.slice(0, 500) + "\n[…]\n" + rsContexto(t.slice(0, ini), ped, 500) + ped;
-}
-// F570 · o pedido diz só as datas; a empresa e o agente estão na fundamentação, no trecho que cita a mesma data
-function rsContexto(corpo, ped, desde = 0){
-  const datas = [...new Set([...ped.matchAll(/\b\d{2}[./]\d{2}[./]\d{4}\b/g)].map(m=>m[0]))], jan = [];
-  for(const d of datas){
-    const rx = new RegExp(d.replace(/[./]/g, "[./]"), "g"); let m;
-    while((m = rx.exec(corpo))){ if(m.index+550>desde) jan.push([Math.max(desde, m.index-250), Math.min(corpo.length, m.index+550)]); if(jan.length>40) break; }
-  }
-  jan.sort((a,b)=>a[0]-b[0]);
-  const junt = []; for(const j of jan){ const u = junt[junt.length-1]; if(u && j[0]<=u[1]) u[1] = Math.max(u[1], j[1]); else junt.push([...j]); }
-  let out = "", n = 0;
-  for(const [a,b] of junt){ if(n + b - a > 6000) break; out += "[fundamentação] …" + corpo.slice(a, b) + "…\n"; n += b - a; }
-  return out ? out + "[pedido]\n" : "";
-}
-let _rsAberto = (()=>{ try{ return localStorage.getItem("crm_resumo_aberto")==="1"; }catch(e){ return false; } })();
-const _rsGerando = new Set();
-function rsAlternar(){ _rsAberto = !_rsAberto; try{ localStorage.setItem("crm_resumo_aberto", _rsAberto ? "1" : "0"); }catch(e){} repintarFicha(); }
-const rsCor = n => `var(--rs-${["rural","especial","comum","deficiencia","incapacidade"].includes(n) ? n : "outro"})`;
-const rsMes = s => { const [a, m] = String(s||"").split("-"); return a ? `${m}/${a}` : ""; };
-function rsBarra(ps, leg){
-  if(!ps.length) return "";
-  const t = s => Date.parse(s+"T00:00:00Z"), a = Math.min(...ps.map(p=>t(p.ini))), b = Math.max(...ps.map(p=>t(p.fim_iso))), tot = Math.max(b-a, 1);
-  const segs = ps.map(p=>`<span class="rs5-seg" style="left:${((t(p.ini)-a)/tot*100).toFixed(2)}%;width:${((t(p.fim_iso)-t(p.ini))/tot*100).toFixed(2)}%;background:${rsCor(p.natureza)}" title="${esc(`${rsMes(p.ini)} a ${rsMes(p.fim_iso)} · ${p.dur} ${p.natureza}`)}"></span>`).join("");
-  const y1 = new Date(a).getUTCFullYear(), y2 = new Date(b).getUTCFullYear(), meio = y2-y1>=2 ? `<span>${Math.round((y1+y2)/2)}</span>` : "";
-  const nats = [...new Set(ps.map(p=>p.natureza))];
-  return `<div class="rs5-barra" role="img" aria-label="${esc(ps.map(p=>`${p.dur} ${p.natureza}`).join("; "))}">${segs}</div>
-    <div class="rs5-eixo" aria-hidden="true"><span>${y1}</span>${meio}<span>${y2}</span></div>
-    ${leg ? `<div class="rs5-leg">${nats.map(n=>`<span><i class="rs5-pt" style="background:${rsCor(n)}"></i>${esc(maiusc1(n))}</span>`).join("")}</div>` : ""}`;
-}
-const maiusc1 = s => { s = String(s||""); return s.charAt(0).toUpperCase() + s.slice(1); };
-const rsArt = rot => /^Recurso/.test(String(rot||"")) ? "do" : "da";   // as fontes do resumo: recurso ordinário/especial (masc.) ou petição inicial (fem.)
-const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
-// F570 · o quadro segue a variação 4 do protótipo aprovado (c-280.html): cabeçalho com o link na cor da fase,
-// o pedido, a linha do tempo com o eixo e, aberto, uma linha por período e a fonte com Copiar, Editar e Atualizar
-// F612 · espécie de serviço que não é revisão do benefício (isenção de IR, CTC…): o resumo segue a espécie, e não vira "Ação de revisão"
-const RS_SERVICO = ["CNIS","CTC","COPIA","JA","IIR","GPS","SD"];
-const rsServico = k => RS_SERVICO.includes(k.especie) ? nomeDaEspecie(k.especie) : "";
+// F1102 · RESUMO DO CASO EM TEXTO CORRIDO (pedido do Paulo, 06.12.2026; substitui o resumo do pedido da F567).
+// O Gerar manda à IA tudo o que o CRM tem do caso (dados, andamentos do escritório, do INSS, do CRPS e do Judicial,
+// prazos e tarefas) com o resumo anterior; ela mantém o anterior e acrescenta o que há de novo, um parágrafo por evento.
 const rsEspecie = k => k.especie || k.beneficio || "";
-const rsVelho = (k, r) => !!(r && r.texto) && (r.especie !== undefined ? r.especie !== rsEspecie(k) : !!rsServico(k) && r.tipo === "Ação de revisão");
+const rsLigado = k => !!k && !k.pre_caso && !ehPreCaso(k) && ehPrev(k);
+const _rsGerando = new Set();
+const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
 function quadroResumo(k){
   if(!rsLigado(k)) return "";
-  const r = k.resumo, f = fonteDoResumo(k), gera = podeGravarCaso(), id = k.id, velho = rsVelho(k, r), tem = !!(r && r.texto) && !velho;
-  const cor = (LC_FASE[faseEfetiva(k)] || LC_FASE.judicial)[0];
-  const lk = _rsGerando.has(id) ? "" : tem ? rsLink(_rsAberto ? "Recolher" : "Abrir", "rsAlternar()", `aria-expanded="${_rsAberto}"`) : f && gera ? rsLink("Gerar", `gerarResumo('${id}')`) : "";
-  const cx = corpo => `<section class="rs5" style="--rs-fase:${cor}" aria-label="Resumo do caso"><div class="rs5-cab"><b>Resumo do caso</b>${lk}</div>${corpo}</section>`;
-  if(_rsGerando.has(id)) return cx(`<p class="rs5-falta">Lendo o pedido da peça…</p>`);
-  if(velho) return cx(`<p class="rs5-falta">${f && gera ? "O resumo era de outra espécie; gere de novo pela espécie atual." : "Ainda não gerado."}</p>`);
-  // F980 · a frase antiga lia como texto quebrado e com artigo errado: diz o que falta e de onde o Gerar lê
-  if(!tem) return cx(`<p class="rs5-falta">${f ? (gera ? `Ainda não gerado. O Gerar lê o pedido ${rsArt(f.rot)} ${esc(f.rot.toLowerCase())}.` : "Ainda não gerado.") : "Sem documento do pedido no CRM."}</p>`);
-  const ps = (r.periodos||[]).filter(p=>p.ini && p.fim_iso).sort((a,b)=>a.ini.localeCompare(b.ini));
-  // F605 · revisão, DII pedida (com as alternativas) e pedido acessório: uma linha cada, fora da linha do tempo
-  const revs = (r.objetos||[]).filter(o=>(o.natureza==="revisao" && o.motivo) || o.natureza==="outro" && o.motivo || (o.natureza==="incapacidade" && o.inicio && (o.subsidiario || !o.fim)));
-  const ped = [r.tipo==="Ação de revisão" ? "Revisão" : "", maiusc1(r.beneficio), r.der ? `DER ${r.der}` : ""].filter(Boolean).join(" · ");
-  const novo = f && r.fonte && f.id!==r.fonte.id && !(r.recusou||[]).includes(f.id) && !r.proposta;
-  let aberto = "";
-  if(_rsAberto){
-    const lins = ps.map(p=>`<li><i class="rs5-pt" style="background:${rsCor(p.natureza)}"></i><span>${rsMes(p.ini)} a ${rsMes(p.fim_iso)}</span><span class="rs5-dur">${esc(p.dur)} ${esc(p.natureza)}</span>${p.local||p.motivo ? `<span class="rs5-sub">${esc([p.local, p.motivo].filter(Boolean).join(" · "))}</span>` : ""}</li>`)
-      .concat(revs.map((o, i)=>{ const inc = o.natureza==="incapacidade", sub = o.subsidiario || (o.natureza==="revisao" && revs.slice(0, i).some(x=>x.natureza==="revisao"));
-        return `<li><i class="rs5-pt" style="background:var(--rs-fase)"></i><span>${esc(inc ? `Incapacidade ${o.fim ? `com início entre ${o.inicio} e ${o.fim}` : `desde ${o.inicio}`}` : maiusc1(o.motivo))}</span><span class="rs5-dur">${sub ? "subsidiário" : "pedido"}</span>${inc ? (o.motivo ? `<span class="rs5-sub">${esc(o.motivo)}</span>` : "") : o.inicio ? `<span class="rs5-sub">desde ${esc(o.inicio)}</span>` : ""}</li>`; })).join("");
-    const rot = r.fonte ? String(r.fonte.rot||"") : "", art = rsArt(rot);
-    aberto = `${lins ? `<ul class="rs5-lins">${lins}</ul>` : ""}<div id="rs5-frase-${id}"></div>
-      ${(r.faltas||[]).length ? `<p class="rs5-falta">Não localizado: ${esc(r.faltas.join("; "))}.</p>` : ""}
-      ${(r.avisos||[]).map(a=>`<p class="rs5-aviso">${esc(a)}</p>`).join("")}
-      <div class="rs5-fonte">${r.fonte ? `Lido ${art} <button type="button" class="rs5-doc" onclick="abrirAnexo('${esc(r.fonte.id)}')">${esc(rot.toLowerCase())}</button>${r.fonte.data ? `, ${esc(dataBR(String(r.fonte.data).slice(0,10)))}` : ""}${r.travado ? `, editado por ${esc(r.autor||"")}` : ""} · ` : ""}${rsLink("Copiar texto", `copiarResumo('${id}')`)}${podeAtender() ? ` · ${rsLink("Editar", `editarResumoCaso('${id}')`)}` : ""}${novo && gera ? ` · ${rsLink("Atualizar", `gerarResumo('${id}', true)`, 'title="Há peça mais nova: gerar uma proposta"')}` : ""}</div>`;
-  }
-  const prop = r.proposta ? `<div class="rs5-prop"><b>Proposta pela peça nova:</b> ${esc(r.proposta.texto)}<div class="rs5-acoes">${rsLink("Aceitar", `aceitarResumo('${id}')`)}${rsLink("Manter", `manterResumo('${id}')`)}</div></div>` : "";
-  return cx(`<div class="rs5-ped">${esc(ped || "Pedido não localizado")}</div>${rsBarra(ps, !_rsAberto)}${aberto}${prop}`);
+  const r = k.resumo || {}, id = k.id, cor = (LC_FASE[faseEfetiva(k)] || LC_FASE.judicial)[0], gerando = _rsGerando.has(id);
+  const lk = gerando || !podeGravarCaso() ? "" : rsLink("Gerar", `gerarResumo('${id}')`, `title="Atualizar o resumo com o que há de novo no caso"`);
+  const corpo = gerando ? `<p class="rs5-falta">Lendo o caso inteiro…</p>`
+    : r.narrativa && r.texto ? `<div class="rs5-texto">${String(r.texto).split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+      <p class="rs5-rodape">Resumo gerado em ${fmtBarra(dataSP(r.em))}${r.autor ? ` por ${esc(r.autor)}` : ""}</p>`
+    : `<p class="rs5-falta">Ainda não gerado.</p>`;
+  return `<section class="rs5" style="--rs-fase:${cor}" aria-label="Resumo do caso"><div class="rs5-cab"><b>Resumo do caso</b>${lk}</div>${corpo}</section>`;
 }
-async function rsGravar(k, resumo){ k.resumo = resumo; try{ await patchCaso(k.id, {resumo}); }catch(e){ aviso("Não gravei o resumo: " + msgErro(e), true); } repintarFicha(); }
-async function gerarResumo(casoId, comoProposta){
-  const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso()) return;
-  const f = fonteDoResumo(k); if(!f) return aviso("Sem documento do pedido no CRM.", true);
-  const recorte = f.docs.map(d=>recorteDoPedido(d.texto)).filter(Boolean).join("\n\n=== emenda ===\n\n");
+// o que vai à IA: os dados do caso, o resumo anterior, os andamentos em ordem e os prazos do cartão Prazos e tarefas
+function pedidoDoResumo(k){
+  const r = k.resumo || {};
+  const anterior = r.narrativa ? r.texto : r.texto ? JSON.stringify({texto:r.texto, beneficio:r.beneficio, der:r.der, periodos:r.periodos, objetos:r.objetos}) : "";
+  const {resumo, ...dados} = k;
+  const ficha = JSON.stringify(dados, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length)||/senha|token|segredo/i.test(c) ? undefined : v).slice(0, 8000);
+  const dia = a => String(dataDoMovimento(a)||"").slice(0, 10);
+  let ands = (D._andsFicha||[]).filter(a=>a.caso_id===k.id && !a.excluir).sort((a,b)=>dia(a).localeCompare(dia(b)))
+    .map(a=>`${fmtBarra(dia(a))} · ${a.origem==="app" || !a.origem ? "escritório" : a.origem} · ${String(a.texto||"").replace(/\s+/g, " ").slice(0, 1500)}`);
+  // shortcut: acima de 60 mil caracteres ficam os andamentos mais recentes; o resumo anterior cobre os antigos
+  while(ands.join("\n").length > 60000) ands.shift();
+  const tq = _TQ.get(k.id), prazos = tq ? tq.abertas.map(t=>`${fmtBarra(t.lembrar_em)} · ${t.natureza==="fatal" ? "prazo fatal" : t.natureza==="todo" ? "To Do" : "tarefa"} · ${t.desc||""}`) : [];
+  return `Caso ${k.id} (cliente_id ${k.cliente_id}). Hoje é ${fmtBarra(hoje())}.
+Resumo anterior: ${anterior || "nenhum"}
+Dados do caso no CRM: ${ficha}
+Andamentos do caso (data · origem · texto):
+${ands.join("\n") || "nenhum"}
+Prazos e tarefas em aberto:
+${prazos.join("\n") || "nenhum"}`;
+}
+async function gerarResumo(casoId){
+  const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso() || _rsGerando.has(casoId)) return;
   _rsGerando.add(casoId); repintarFicha();
-  let r; try{ r = await api("/functions/v1/caso_resumo", {method:"POST", body:JSON.stringify({recorte, hoje:hoje(), fase:faseEfetiva(k), der_caso:k.der||"", beneficio_caso:k.beneficio||""})}); }
-  catch(e){ r = {erro: msgErro(e)}; }
+  let x; try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, pedido:pedidoDoResumo(k), resumo:true})}); }
+  catch(e){ x = {erro: msgErro(e)}; }
   _rsGerando.delete(casoId);
-  if(!r || r.erro){ repintarFicha(); return aviso("Não gerei o resumo: " + ((r && r.erro) || "sem resposta"), true); }
-  const sv = rsServico(k), objs = (r.objetos||[]).filter(o=>["revisao","incapacidade","outro"].includes(o.natureza)).map(o=>sv && o.natureza==="revisao" ? {...o, natureza:"outro"} : o);
-  const fonte = {id:f.id, nome:f.nome, data:f.data, rot:f.rot}, base = {texto:r.texto, periodos:r.periodos||[], objetos:objs, beneficio:sv || r.beneficio, der:r.der, tipo:sv || r.tipo, especie:rsEspecie(k), faltas:r.faltas||[], avisos:r.avisos||[], fonte};
-  const atual = k.resumo;
-  if(atual && atual.texto && (comoProposta || atual.travado)) return rsGravar(k, {...atual, proposta:{...base, em:new Date().toISOString()}});
-  rsGravar(k, {...base, autor:eu && eu.nome, em:new Date().toISOString(), travado:false, versoes:(atual && atual.versoes)||[], recusou:(atual && atual.recusou)||[]});
-}
-function aceitarResumo(casoId){
-  const k = D.casoPorId.get(casoId), r = k && k.resumo; if(!r || !r.proposta) return;
-  const antes = JSON.parse(JSON.stringify(r)), {em, ...p} = r.proposta;
-  rsGravar(k, {...r, ...p, proposta:null, travado:false, autor:eu && eu.nome, em:new Date().toISOString(), versoes:[...(r.versoes||[]), {texto:r.texto, em:r.em, autor:r.autor}].slice(-10)});
-  avisoDesfazer("Resumo atualizado pela peça nova.", ()=>rsGravar(k, antes));
-}
-function manterResumo(casoId){
-  const k = D.casoPorId.get(casoId), r = k && k.resumo; if(!r || !r.proposta) return;
-  rsGravar(k, {...r, proposta:null, recusou:[...new Set([...(r.recusou||[]), r.proposta.fonte && r.proposta.fonte.id].filter(Boolean))]});
-}
-function copiarResumo(casoId){
-  const r = (D.casoPorId.get(casoId)||{}).resumo; if(!r) return;
-  navigator.clipboard.writeText(r.texto).then(()=>aviso("Texto copiado"), ()=>aviso("Não foi possível copiar", true));
-}
-function editarResumoCaso(casoId){
-  const k = D.casoPorId.get(casoId), r = k && k.resumo; if(!r || !podeAtender()) return;
-  const el = document.getElementById("rs5-frase-"+casoId); if(!el) return;
-  el.outerHTML = `<div class="rs5-frase"><textarea id="rs5-ed-${casoId}" aria-label="Texto do resumo">${esc(r.texto)}</textarea><div class="rs5-acoes">${rsLink("Salvar", `salvarResumoCaso('${casoId}')`)}${rsLink("Cancelar", "repintarFicha()")}</div></div>`;
-  document.getElementById("rs5-ed-"+casoId).focus();
-}
-function salvarResumoCaso(casoId){
-  const k = D.casoPorId.get(casoId), r = k && k.resumo, t = (document.getElementById("rs5-ed-"+casoId)||{}).value;
-  if(!r || !t || !t.trim() || t.trim()===r.texto) return repintarFicha();
-  rsGravar(k, {...r, texto:t.trim(), travado:true, autor:eu && eu.nome, em:new Date().toISOString(), versoes:[...(r.versoes||[]), {texto:r.texto, em:r.em, autor:r.autor}].slice(-10)});
+  if(!x || x.erro || !x.texto){ repintarFicha(); return aviso("Não gerei o resumo: " + ((x && x.erro) || "sem resposta"), true); }
+  const r = k.resumo || {}, antes = k.resumo || null;
+  const novo = {narrativa:true, texto:String(x.texto).trim(), em:new Date().toISOString(), autor:eu ? String(eu.nome||"").split(" ")[0] : "",
+    versoes:[...(r.versoes||[]), ...(r.texto ? [{texto:r.texto, em:r.em, autor:r.autor}] : [])].slice(-10)};
+  k.resumo = novo;
+  try{ await patchCaso(k.id, {resumo:novo}); }catch(e){ k.resumo = antes; aviso("Não gravei o resumo: " + msgErro(e), true); }
+  repintarFicha();
 }
 function documentosDoCaso(k){
   const andPorId = new Map((D._andsFicha||[]).map(a=>[a.id, a]));

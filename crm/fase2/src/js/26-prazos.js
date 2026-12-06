@@ -69,7 +69,7 @@ async function gravarEspecie(casoId, cod, chave, livre){
   }
   // F612 · trocou a espécie: o resumo antigo vai às versões e o quadro pede o novo
   const r = k.resumo, nova = corpo.especie || corpo.beneficio;
-  if(r && r.texto && nova !== rsEspecie(k)) corpo.resumo = {versoes:[...(r.versoes||[]), {texto:r.texto, em:r.em, autor:r.autor}].slice(-10), recusou:r.recusou||[]};
+  if(r && r.texto && !r.narrativa && nova !== rsEspecie(k)) corpo.resumo = {versoes:[...(r.versoes||[]), {texto:r.texto, em:r.em, autor:r.autor}].slice(-10), recusou:r.recusou||[]};
   try{ await patchCaso(casoId, corpo); }
   catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_linha_caso.sql no Supabase — falta a coluna subespecie" : "Não gravou — tente de novo"); }
   Object.assign(k, corpo); fecharCaixa();

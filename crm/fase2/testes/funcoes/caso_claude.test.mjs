@@ -47,3 +47,12 @@ test("rápido responde em uma linha, sem histórico e sem raciocínio estendido"
   assert.equal(c.thinking, undefined);
   assert.deepEqual(c.messages, [{ role: "user", content: "p" }]);
 });
+
+test("F1102 · resumo do caso: sistema próprio, sem histórico e sem raciocínio estendido", () => {
+  const c = m.corpo("dados do caso", [{ papel: "pergunta", texto: "p1" }, { papel: "resposta", texto: "r1" }], "tok", false, true);
+  assert.equal(c.system, m.SISTEMA_RESUMO);
+  assert.match(c.system, /O caso trata de/);
+  assert.deepEqual(c.messages, [{ role: "user", content: "dados do caso" }]);
+  assert.equal(c.thinking, undefined);
+  assert.equal(c.output_config.effort, "low");
+});
