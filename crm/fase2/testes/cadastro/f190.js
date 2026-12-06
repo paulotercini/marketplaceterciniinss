@@ -228,7 +228,7 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
     const el = f.querySelector(".ia-resp");
     return { tem: true, modal: !!document.getElementById("cl-conversa"), html: el ? el.innerHTML : "", dentro: !!(el && f.contains(el)) }; });
   conf("a barra Pergunte à IA pede resposta rápida e responde em uma linha dentro do quadro", barra.tem && !barra.modal && barra.dentro && chamadas.length === 4 && chamadas[3].rapido === true && !("titulo" in chamadas[3])
-    && /Pergunta: Qual o prazo do recurso\?/.test(chamadas[3].pedido) && /class="ia-q">Qual o prazo do recurso\?/.test(barra.html) && /class="ia-a">27\/01\/2027\./.test(barra.html));
+    && /Pergunta: Qual o prazo do recurso\?/.test(chamadas[3].pedido) && !/class="ia-q"/.test(barra.html) && chamadas[3].pergunta === "Qual o prazo do recurso?" && /class="ia-a">27\/01\/2027\./.test(barra.html));
   // F1098 · a barra também nas abas do cliente; na Identificação, sobre os dados cadastrais, sem senha na mensagem
   const cad = await p.evaluate(async () => { const f = document.querySelector('.painel[data-p="0"] .ia-barra');
     const outras = ["3", "4"].map(n => !!document.querySelector(`.painel[data-p="${n}"] .ia-barra`));
@@ -237,7 +237,7 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
     return { tem: true, ph, outras, html: f.querySelector(".ia-resp").innerHTML }; });
   conf("Identificação, Perícias e Honorários têm a barra; a da Identificação pergunta sobre os dados cadastrais",
     cad.tem && cad.outras.every(Boolean) && cad.ph === "Pergunte à IA sobre os dados cadastrais" && chamadas.length === 5
-    && /Tela aberta: os dados cadastrais/.test(chamadas[4].pedido) && !/senha/i.test(chamadas[4].pedido) && /Qual o CPF\?/.test(cad.html) && /27\/01\/2027/.test(cad.html));
+    && /Tela aberta: os dados cadastrais/.test(chamadas[4].pedido) && !/senha/i.test(chamadas[4].pedido) && /27\/01\/2027/.test(cad.html));
   // F1100 · cliente sem caso também pergunta; a conversa vai pelo cliente e nada é gravado
   const semCaso = await p.evaluate(async () => { const id = "00000000-0000-0000-0000-0000000000c9";
     const d = document.createElement("div"); d.innerHTML = barraCliIA(id, null, "cadastro"); document.body.appendChild(d);
@@ -245,7 +245,7 @@ const caso = extra => ({ ...FIX.casos[0], fase: "judicial", especie: "B42", proc
     f.q.value = "Qual o endereço?"; f.requestSubmit(); await new Promise(r => setTimeout(r, 2800));
     const html = f.querySelector(".ia-resp").innerHTML; d.remove(); return { tem: true, html }; });
   conf("cliente sem caso tem a barra e pergunta pelo cliente, sem gravar a conversa", semCaso.tem && chamadas.length === 6 && chamadas[5].cliente_id === "00000000-0000-0000-0000-0000000000c9"
-    && !("caso_id" in chamadas[5]) && /Qual o endereço\?/.test(semCaso.html) && /27\/01\/2027/.test(semCaso.html));
+    && !("caso_id" in chamadas[5]) && /27\/01\/2027/.test(semCaso.html));
   delete DADOS.caso_claude_msgs;
   // trocar de cliente zera filtro e seleção
   conf("trocar de cliente zera o filtro e a seleção", await p.evaluate(async ([a1, b1]) => { filtroTudo = "docs"; docsSel.add("anexo:x"); await abrirFicha(b1); const ok1 = filtroTudo === "tudo" && docsSel.size === 0; await abrirFicha(a1); return ok1; }, [CLI_CHEIO, "c0000000-0000-0000-0000-000000000002"]));

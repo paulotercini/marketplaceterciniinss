@@ -45,6 +45,11 @@ Regras:
 - Datas em DD/MM/AAAA. Nunca invente dado; use apenas os dados enviados e, se faltar dado essencial, o conector do CRM.
 - Português formal do Brasil, voz ativa, sem títulos, listas, markdown, travessão ou emoji. Devolva apenas o texto, com os parágrafos separados por linha em branco.`;
 
+// a mesma pergunta escrita de outro jeito (maiúsculas, acento, pontuação) cai na mesma chave
+export function chaveDe(dono: string, q: string) {
+  return dono + ":" + q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
 export function corpo(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido = false, resumo = false) {
   const msgs: { role: string; content: string }[] = [];
   for (const h of rapido || resumo ? [] : historico) {
@@ -115,8 +120,21 @@ if (typeof Deno !== "undefined") {
     if (pedido.length < 3) return json({ erro: "escreva o pedido" }, 400);
     if (!CHAVE_IA) return json({ erro: "falta o segredo ANTHROPIC_API_KEY na função" }, 500);
     // F1100 · a barra Pergunte à IA responde na hora e nada fica gravado (Paulo, 05.12)
-    if (m.rapido || m.resumo) {
-      try { return json({ texto: await perguntar(pedido, [], token, !!m.rapido, !!m.resumo) }); }
+    // F1103 · a pergunta rápida fica no banco (ia_perguntas); a mesma, no mesmo caso ou cliente, em 24 h, reaproveita
+    if (m.rapido) {
+      const dono = uuid.test(caso) ? { caso_id: caso } : { cliente_id: cli };
+      const chave = chaveDe(Object.values(dono)[0], String(m.pergunta || pedido));
+      try {
+        const desde = new Date(Date.now() - 864e5).toISOString();
+        const [ja] = (await db(`ia_perguntas?select=resposta&chave=eq.${encodeURIComponent(chave)}&criado_em=gte.${desde}&order=criado_em.desc&limit=1`).catch(() => [])) as { resposta: string }[];
+        if (ja) return json({ texto: ja.resposta, guardada: true });
+        const texto = await perguntar(pedido, [], token, true, false);
+        if (texto !== "Não sei.") await db("ia_perguntas", { method: "POST", body: JSON.stringify({ ...dono, autor_id: eu[0].id, chave, pergunta: String(m.pergunta || pedido).slice(0, 500), resposta: texto }) }).catch(() => {});
+        return json({ texto });
+      } catch (e) { return json({ erro: String(e).slice(0, 300) }, 502); }
+    }
+    if (m.resumo) {
+      try { return json({ texto: await perguntar(pedido, [], token, false, true) }); }
       catch (e) { return json({ erro: String(e).slice(0, 300) }, 502); }
     }
     try {
