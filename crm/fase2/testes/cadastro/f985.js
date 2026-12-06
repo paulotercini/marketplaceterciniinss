@@ -100,20 +100,28 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     return !!e && d.contains(e) && !!t.closest(".caso-esq") && t.getBoundingClientRect().right <= d.getBoundingClientRect().left + 1 && d.querySelector(".db-cab").getBoundingClientRect().bottom <= e.getBoundingClientRect().top + 1; }));
   conf("os Andamentos do Escritório mostram as 3 últimas e contam 2 anteriores (F986)", await p.locator(".db-desp .db-corpo").count() === 3 && /Anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").textContent()));
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
-  await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Ver" }).click();
-  conf("Ver abre a anotação de origem com a data marcada", /Manifestar sobre o laudo/.test(await p.locator(".tq-orig").innerText()) && /PRAZO/.test(await p.locator(".tq-orig mark").first().innerText()));
-  await p.screenshot({ path: path.join(OUT, "ver.png") });
-  await p.locator(".tq-orig .tq-link").click();
-  conf("Ir à anotação destaca os Andamentos do Escritório", await p.locator(".tq-foco").count() === 1);
-  await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Fechar" }).click();
-  conf("Fechar recolhe a anotação", await p.locator(".tq-orig").count() === 0);
+  // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
+  conf("cada linha tem apenas o botão Abrir", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => [...x.querySelectorAll("button")].map(b => b.textContent.trim()).join("|")))).every(t => t === "Abrir"));
+  await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
+  conf("Abrir mostra a ficha à direita sem fechar o caso", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto) && await p.locator(".tq").count() === 1);
+  conf("a anotação do prazo vem em destaque com a data marcada", /Manifestar sobre o laudo/.test(await p.locator("#pcli .pcl-orig").innerText()) && /PRAZO/.test(await p.locator("#pcli .pcl-orig mark").first().innerText()));
+  conf("Responder apenas na anotação do prazo", await p.locator("#pcli button", { hasText: "Responder" }).count() === 1 && await p.locator("#pcli .pcl-orig button", { hasText: "Responder" }).count() === 1);
+  await p.locator("#pcli .pcl-rsp-bt").click();
+  conf("Responder abre Anotar e Concluir", await p.locator("#pcli .pcl-rsp button", { hasText: "Anotar" }).isVisible() && await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).isVisible());
+  await p.screenshot({ path: path.join(OUT, "abrir.png") });
+  const nR = T.andamentos.length, origId = T.andamentos.find(x => /Manifestar sobre o laudo/.test(x.texto || "")).id;
+  await p.fill("#pcli .pcl-rsp-tx", "Prazo em andamento, laudo lido."); await p.locator("#pcli .pcl-rsp button", { hasText: "Anotar" }).click(); await p.waitForTimeout(500);
+  const resp = T.andamentos.slice(nR).find(x => /laudo lido/.test(x.texto || ""));
+  conf("Anotar grava a resposta ligada à anotação do prazo", !!resp && resp.responde_a === origId);
+  await p.locator("#pcli .pcl-x").click(); await p.waitForTimeout(200);
   await p.locator(".tq-rod .tq-link").click();
   conf("ver concluídas (1) mostra a concluída riscada", await p.locator(".tq .tq-feita").count() === 1 && /ocultar/.test(await p.locator(".tq-rod").innerText()));
   await p.screenshot({ path: path.join(OUT, "concluidas.png") });
   // F990 · Concluir em cada linha, com Desfazer na concluída; a providência nasce no Escrever
   const tM = T.andamento_tarefas[1];
-  await p.locator(`.tq-it[data-tq="${tM.id}"] button`, { hasText: "Concluir" }).click(); await p.waitForTimeout(400);
-  conf("F990 · Concluir na linha grava a conclusão e a linha vai para as concluídas", !!tM.concluida_em && await p.locator(`.tq-it.tq-feita[data-tq="${tM.id}"]`).count() <= 1 && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 0);
+  await p.locator(`.tq-it[data-tq="${tM.id}"] button`, { hasText: "Abrir" }).click(); await p.waitForTimeout(400);
+  await p.locator("#pcli .pcl-rsp-bt").click(); await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForTimeout(600);
+  conf("F990 · Concluir pelo Responder grava a conclusão e a linha vai para as concluídas", !!tM.concluida_em && await p.locator(`.tq-it.tq-feita[data-tq="${tM.id}"]`).count() <= 1 && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 0);
   await p.evaluate(([k, t]) => tqConcluir(k, t, false), [k1.id, tM.id]); await p.waitForTimeout(400);
   conf("F990 · Desfazer reabre a tarefa", tM.concluida_em === null && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 1);
   await p.click("#and-texto"); await p.waitForTimeout(200);
@@ -132,8 +140,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it");
-  conf("F1009 · o Concluir em do To Do aparece como linha To Do, sem Concluir", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-selo").innerText())
-    && (await lt.innerText()).includes(br(4).slice(0, 5)) && !/Concluir\b/.test(await lt.locator("button").allInnerTexts().then(x => x.join(" "))));
+  conf("F1009 · o Concluir em do To Do aparece como linha To Do, sem botão (F1105: sem Abrir)", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-selo").innerText())
+    && (await lt.innerText()).includes(br(4).slice(0, 5)) && await lt.locator("button").count() === 0);
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
