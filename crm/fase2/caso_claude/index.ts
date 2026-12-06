@@ -43,7 +43,8 @@ Regras (Paulo, 06.12: somente o essencial):
 - Fora do resumo: providência interna (digitalização, pedido de documento, e-mail, carga, cadastro), conversa com o cliente, contrarrazões e distribuição de rotina, nome de servidor, perito, conselheiro ou terceiro, telefone, e-mail e erro de cadastro.
 - Parta do resumo anterior: mantenha o essencial dele, condense-o se for longo e acrescente apenas o que há de novo; corrija apenas o que os dados novos desmentirem.
 - Datas em DD/MM/AAAA. Nunca invente dado; use apenas os dados enviados e, se faltar dado essencial, o conector do CRM.
-- Português formal do Brasil, voz ativa, sem títulos, listas, markdown, travessão ou emoji. Devolva apenas o texto, com os parágrafos separados por linha em branco.`;
+- O primeiro parágrafo é o que abre por "O caso trata de"; os demais seguem a ordem cronológica.
+- Português formal do Brasil, voz ativa, sem títulos, listas, markdown, travessão ou emoji. Não acrescente nota, ressalva ou comentário ao leitor. Devolva apenas o texto, com os parágrafos separados por linha em branco.`;
 
 // a mesma pergunta escrita de outro jeito (maiúsculas, acento, pontuação) cai na mesma chave
 export function chaveDe(dono: string, q: string) {
@@ -79,6 +80,14 @@ export function textoDa(d: { stop_reason?: string; content?: { type: string; tex
   return d.stop_reason === "max_tokens" ? t + "\n\n(Resposta cortada no limite de tamanho.)" : t;
 }
 
+// F1102 · o resumo é só o texto: corta nota ao leitor depois de "---" e põe à frente o parágrafo "O caso trata de"
+export function limpaResumo(t: string) {
+  const ps = t.split(/\n\s*-{3,}\s*\n/)[0].split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const i = ps.findIndex((p) => /^O caso trata de/.test(p));
+  if (i > 0) ps.unshift(...ps.splice(i, 1));
+  return ps.join("\n\n");
+}
+
 async function perguntar(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido: boolean, resumo = false) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -86,7 +95,8 @@ async function perguntar(pedido: string, historico: { papel: string; texto: stri
     body: JSON.stringify(corpo(pedido, historico, token, rapido, resumo)),
   });
   if (!r.ok) throw new Error(`Claude: ${r.status} ${(await r.text()).slice(0, 300)}`);
-  return textoDa(await r.json());
+  const t = textoDa(await r.json());
+  return resumo ? limpaResumo(t) : t;
 }
 
 async function responder(db: (p: string, o?: RequestInit) => Promise<unknown>, id: string, pedido: string, historico: { papel: string; texto: string }[], token: string) {
