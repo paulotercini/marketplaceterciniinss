@@ -63,10 +63,7 @@ const escritas = [];
   conf("o aviso diz que a decisão atualizou a etapa e oferece Desfazer", /Etapa atualizada pela decisão/.test(r3.aviso) && /desfazer/i.test(r3.aviso));
   conf("Desfazer devolve a etapa e a marca", r3.voltou === "em pauta" && r3.marcaVoltou && escritas.includes("DELETE andamentos"));
 
-  // proposta 4 · o resumo sem gerar não monta mais "Pelo pedido da recurso ordinário."
-  const r4 = await p.evaluate(() => [rsArt("Recurso ordinário"), rsArt("Recurso especial"), rsArt("Petição inicial e emenda"),
-    document.documentElement.innerHTML.includes("Pelo pedido da")]);
-  conf("o artigo segue a peça (do recurso, da petição)", r4[0] === "do" && r4[1] === "do" && r4[2] === "da" && !r4[3]);
+  // proposta 4 saiu com a F1102: o resumo do pedido virou texto corrido gerado pela IA (f1102.js)
 
   // proposta 5 · o catálogo tem a manifestação sobre os esclarecimentos do perito
   const r5 = await p.evaluate(() => PRAZOS_CATALOGO.find(x => x.id === "escl"));

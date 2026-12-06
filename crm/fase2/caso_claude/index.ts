@@ -5,7 +5,8 @@
 // perguntou e apenas as ferramentas de leitura; nada grava no caso. O CRM consulta a linha até 'pronto'.
 // Somente colaborador ativo (verify_jwt = true).
 //
-// Pedido: POST { caso_id, titulo, pedido } · rápido: { caso_id | cliente_id, pedido, rapido: true } → { texto }, sem gravar · Resposta: { id, pergunta_id } · { erro }
+// Pedido: POST { caso_id, titulo, pedido } · rápido: { caso_id | cliente_id, pedido, rapido: true } → { texto }, sem gravar
+// · resumo do caso (F1102): { caso_id, pedido, resumo: true } → { texto }; o CRM grava em casos.resumo · Resposta: { id, pergunta_id } · { erro }
 
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
@@ -34,9 +35,19 @@ Responda em UMA linha, apenas o dado pedido, na forma da pergunta. Exemplo: "Qua
 Procure primeiro nos dados do caso enviados na mensagem; consulte o conector do CRM só se o dado não estiver lá.
 Se não encontrar, responda exatamente "Não sei." Sem explicação, sem fonte, sem markdown, sem travessão.`;
 
-export function corpo(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido = false) {
+// F1102 · o resumo do caso em texto corrido (Paulo, 06.12.2026): parte do anterior e acrescenta o que há de novo
+export const SISTEMA_RESUMO = `Você redige o resumo de um caso previdenciário para a equipe do escritório, a partir do resumo anterior e de tudo o que o CRM tem do caso (dados, andamentos do escritório, do INSS, do CRPS e do Judicial, prazos e tarefas), enviados na mensagem.
+Regras:
+- Texto corrido, em ordem cronológica, aberto por "O caso trata de", com o benefício e a DER.
+- Um parágrafo por evento novo ou mudança de fase (por exemplo, do INSS para o Judicial). Dentro do parágrafo, frases encadeadas.
+- Mantenha o que o resumo anterior diz e acrescente apenas o que há de novo; corrija apenas o que os dados novos desmentirem.
+- Inclua o que decide o caso: requerimento, decisões, recursos, ação judicial e juízo, perícias, prazos em aberto e o que foi combinado com o cliente (aviso, atendimento agendado).
+- Datas em DD/MM/AAAA. Nunca invente dado; use apenas os dados enviados e, se faltar dado essencial, o conector do CRM.
+- Português formal do Brasil, voz ativa, sem títulos, listas, markdown, travessão ou emoji. Devolva apenas o texto, com os parágrafos separados por linha em branco.`;
+
+export function corpo(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido = false, resumo = false) {
   const msgs: { role: string; content: string }[] = [];
-  for (const h of rapido ? [] : historico) {
+  for (const h of rapido || resumo ? [] : historico) {
     const role = h.papel === "resposta" ? "assistant" : "user";
     if (!h.texto) continue;
     if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += "\n\n" + h.texto;
@@ -46,9 +57,9 @@ export function corpo(pedido: string, historico: { papel: string; texto: string 
   if (msgs.length && msgs[msgs.length - 1].role === "user") msgs.pop(); // pergunta sem resposta não volta
   msgs.push({ role: "user", content: pedido });
   return {
-    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 2000 : 16000, fallbacks: "default",
-    ...(rapido ? {} : { thinking: { type: "adaptive" } }), output_config: { effort: rapido ? "low" : "medium" },
-    system: rapido ? SISTEMA_RAPIDO : SISTEMA,
+    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 2000 : resumo ? 6000 : 16000, fallbacks: "default",
+    ...(rapido || resumo ? {} : { thinking: { type: "adaptive" } }), output_config: { effort: rapido || resumo ? "low" : "medium" },
+    system: rapido ? SISTEMA_RAPIDO : resumo ? SISTEMA_RESUMO : SISTEMA,
     mcp_servers: [{ type: "url", url: `${URL_SB}/functions/v1/mcp-crm`, name: "crm", authorization_token: token }],
     tools: [{ type: "mcp_toolset", mcp_server_name: "crm", default_config: { enabled: false },
       configs: Object.fromEntries(LEITURA.map((n) => [n, { enabled: true }])) }],
@@ -63,11 +74,11 @@ export function textoDa(d: { stop_reason?: string; content?: { type: string; tex
   return d.stop_reason === "max_tokens" ? t + "\n\n(Resposta cortada no limite de tamanho.)" : t;
 }
 
-async function perguntar(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido: boolean) {
+async function perguntar(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido: boolean, resumo = false) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "mcp-client-2025-11-20,server-side-fallback-2026-07-01", "content-type": "application/json" },
-    body: JSON.stringify(corpo(pedido, historico, token, rapido)),
+    body: JSON.stringify(corpo(pedido, historico, token, rapido, resumo)),
   });
   if (!r.ok) throw new Error(`Claude: ${r.status} ${(await r.text()).slice(0, 300)}`);
   return textoDa(await r.json());
@@ -97,15 +108,15 @@ if (typeof Deno !== "undefined") {
     const m = await req.json().catch(() => ({}));
     const caso = String(m.caso_id || "");
     const cli = String(m.cliente_id || "");   // F1100 · a barra rápida aceita cliente sem caso
-    const pedido = String(m.pedido || "").trim().slice(0, 20000);
+    const pedido = String(m.pedido || "").trim().slice(0, m.resumo ? 90000 : 20000);
     const titulo = String(m.titulo || "").trim().slice(0, 200) || pedido.slice(0, 120);
     const uuid = /^[0-9a-f-]{36}$/i;
     if (!uuid.test(caso) && !(m.rapido && uuid.test(cli))) return json({ erro: "caso inválido" }, 400);
     if (pedido.length < 3) return json({ erro: "escreva o pedido" }, 400);
     if (!CHAVE_IA) return json({ erro: "falta o segredo ANTHROPIC_API_KEY na função" }, 500);
     // F1100 · a barra Pergunte à IA responde na hora e nada fica gravado (Paulo, 05.12)
-    if (m.rapido) {
-      try { return json({ texto: await perguntar(pedido, [], token, true) }); }
+    if (m.rapido || m.resumo) {
+      try { return json({ texto: await perguntar(pedido, [], token, !!m.rapido, !!m.resumo) }); }
       catch (e) { return json({ erro: String(e).slice(0, 300) }, 502); }
     }
     try {
