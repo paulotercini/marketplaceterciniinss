@@ -85,7 +85,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // B · previdenciário intacto
   await abrir(cB.id, kB.id); await p.waitForTimeout(600);
   t = await cartao();
-  conf("previdenciário: espécie, DER e protocolo como antes", /B41/.test(t) && /DER/.test(t) && /Protocolo/.test(t) && !(await p.$(".linha-caso.lc5 .lc5-area")));
+  conf("previdenciário: espécie e DER no alto, protocolo na Gestão do caso (F1104)", /B41/.test(t) && /DER/.test(t) && !/Protocolo/.test(t) && !(await p.$(".linha-caso.lc5 .lc5-area")));
   conf("previdenciário: recorrer até e trilha continuam", await p.evaluate(k => { const x = D.casoPorId.get(k); return !!recorrerAte(x) && faseDaTrilha(x)==="inss"; }, kB.id));
 
   // C · lista Marcos sem espécie: matéria a escolher, dono Marcos
