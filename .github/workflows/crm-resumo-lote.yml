@@ -1,0 +1,27 @@
+name: CRM — gerar Resumo do caso em lote
+
+# F1102 · roda o Gerar do Resumo do caso (crm/fase2/lote/resumo_lote.mjs) nos casos indicados, só quando chamado à mão.
+# O log é público: só ids e contagens.
+on:
+  workflow_dispatch:
+    inputs:
+      casos:
+        description: "Ids dos casos, separados por vírgula"
+        required: true
+
+jobs:
+  resumo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Gera e grava os resumos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CASOS: ${{ inputs.casos }}
+        run: node --experimental-strip-types crm/fase2/lote/resumo_lote.mjs
