@@ -7906,6 +7906,8 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 #pcli .pcl-orig .pcl-orig-tx{position:relative;padding-left:30px;white-space:pre-wrap;font-size:14px;line-height:1.5;margin-bottom:10px}
 #pcli .pcl-orig mark{background:var(--p-azul-8);color:inherit;border-radius:4px;padding:0 2px;font-weight:600}
 #pcli .pcl-rsp{margin-top:8px}
+#pcli .pcl-listas{display:flex;flex-wrap:wrap;gap:6px}
+#pcli .pcl-listas .esp-it.on{background:var(--p-azul-23);border-color:var(--p-azul-23);color:var(--p-branco)}
 #pcli .pcl-rsp .pcl-fim{display:flex;gap:8px;justify-content:flex-end}
 </style>
 </head>
@@ -7919,7 +7921,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.43</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.44</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13311,6 +13313,7 @@ async function pcliMontar(){
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
     ${tq ? pclOrigem(tq) : ""}
+    ${tq && k && podeGravarCaso() ? `<section class="pcl-cx"><h3>Lista</h3><div class="pcl-listas" role="group" aria-label="Mover o caso para a lista">${LISTAS_MOVER.map(([l])=>`<button type="button" class="esp-it${listaDe(k)===l ? " on" : ""}" data-pc="lista" data-l="${esc(l)}" aria-pressed="${listaDe(k)===l}">${esc(l)}</button>`).join("")}</div></section>` : ""}
     ${k && datasTodoHtml(k) ? `<section class="pcl-cx pcl-todo"><h3>Microsoft To Do</h3>${datasTodoHtml(k)}</section>` : ""}
     ${!it ? `<section class="pcl-cx"><h3>Prazo</h3><p class="pcl-venc">Sem prazo</p></section>` : ""}
     ${k || cli ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===(k ? atr[0] : (cli.campos||{}).atribuido) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
@@ -13405,6 +13408,7 @@ async function pcliAcao(p, b, cli){
   if(a==="para"){ const k = p._it && p._it.k, de = p._atual, para = b.dataset.id; if(!k || para===de) return;
     const u = await passarComDesfazer(k, para, de).catch(()=>null); if(!u) return aviso("Não gravou: tente de novo");
     repintaExt(k); pcliMontar(); return avisoDesfazer(`Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`, async ()=>{ await u(); repintaExt(k); pcliMontar(); }, 30000); }
+  if(a==="lista"){ const k = p._it && p._it.k; if(!k || listaDe(k)===b.dataset.l) return; await moverCaso(k.id, b.dataset.l); if(clienteAberto===k.cliente_id) repintarFicha(); return pcliMontar(); }
   if(a==="resp"){ const box = p.querySelector(".pcl-rsp"); box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden)); if(!box.hidden) box.querySelector("textarea").focus(); return; }
   if(a==="resp-anotar" || a==="resp-concluir") return pcliResponder(p, a==="resp-concluir");
   if(a==="anotar"){
@@ -13452,7 +13456,7 @@ async function pcliResponder(p, concluir){
   const x = {_it:tq.it, _el:p._el, querySelector:()=>({value:txt})};
   fecharPainelCli(); await extConcluir(x); const kk = D.casoPorId.get(tq.casoId); if(kk) tqCarregar(kk);
 }
-async function pcliReagendar(p, d){ await extReagendar(p, d); pcliMontar(); }
+async function pcliReagendar(p, d){ await extReagendar(p, d); if(p._it && p._it.tc) p._it.data = p._it.tc.lembrar_em; pcliMontar(); }   // a data da tarefa mudou: o painel mostra a nova
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !modalAberto()) fecharPainelCli(); });
 // F619 · a linha curta de cada quadro (INSS, CRPS, Judicial), calculada no banco por linha_curta(); a correção
 // da equipe (casos.ronda.linha_curta.<aba>) vale enquanto a linha calculada for a mesma de quando se corrigiu

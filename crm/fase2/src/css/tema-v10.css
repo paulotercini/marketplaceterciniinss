@@ -4851,6 +4851,8 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 #pcli .pcl-orig .pcl-orig-tx{position:relative;padding-left:30px;white-space:pre-wrap;font-size:14px;line-height:1.5;margin-bottom:10px}
 #pcli .pcl-orig mark{background:var(--p-azul-8);color:inherit;border-radius:4px;padding:0 2px;font-weight:600}
 #pcli .pcl-rsp{margin-top:8px}
+#pcli .pcl-listas{display:flex;flex-wrap:wrap;gap:6px}
+#pcli .pcl-listas .esp-it.on{background:var(--p-azul-23);border-color:var(--p-azul-23);color:var(--p-branco)}
 #pcli .pcl-rsp .pcl-fim{display:flex;gap:8px;justify-content:flex-end}
 </style>
 </head>
