@@ -56,3 +56,8 @@ test("F1102 · resumo do caso: sistema próprio, sem histórico e sem raciocíni
   assert.equal(c.thinking, undefined);
   assert.equal(c.output_config.effort, "low");
 });
+
+test("a chave da pergunta rápida ignora acento, maiúscula e pontuação", () => {
+  assert.equal(m.chaveDe("c1", "Quando foi a Sentença?"), m.chaveDe("c1", "quando foi a sentenca"));
+  assert.notEqual(m.chaveDe("c1", "Quando foi a sentença?"), m.chaveDe("c2", "Quando foi a sentença?"));
+});
