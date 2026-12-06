@@ -114,9 +114,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it", { hasText: "To Do" }).first();
-  conf("Corrigir na linha do To Do abre Lembretes", await lt.locator("button", { hasText: "Corrigir" }).count() === 1);
-  await lt.locator("button", { hasText: "Corrigir" }).click(); await p.waitForTimeout(400);
-  conf("Corrigir leva à aba Lembretes", await p.evaluate(() => abaAtiva === 5));
+  conf("a linha do To Do fica sem botão (F1105: sem Corrigir nem Abrir)", await lt.locator("button").count() === 0);
   await ctx.close();
 
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));

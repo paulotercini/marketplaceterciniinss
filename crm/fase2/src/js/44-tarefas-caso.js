@@ -63,8 +63,10 @@ function tqLinha(casoId, r, feita){
     <div class="tq-txt"><span class="tq-data">${r.lembrar_em ? tqDataLinha(r.lembrar_em) : "sem data"}</span>${!feita && r.lembrar_em ? tqConta(r.lembrar_em) : ""}
       <div class="tq-desc">${esc(r.desc)}</div></div>
     ${tqAvatar(r.colaborador_id)}
-    ${!feita && r.andamentos ? `<button type="button" class="btn-mini" aria-expanded="false" onclick="tqVer('${casoId}','${r.id}',this)">Ver</button>` : `<span></span>`}
-    ${podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',${!feita})">${feita ? "Desfazer" : "Concluir"}</button>` : !feita && r.natureza==="todo" && r.lembrar_em ? `<button type="button" class="btn-mini tq-bt" onclick="maDia('${String(r.lembrar_em).slice(0,10)}')" title="Abrir este item em Lembretes para corrigir">Corrigir</button>` : `<span></span>`}
+    ${/* F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo e o Responder (pedido do Paulo, 06.12.2026) */""}${feita
+      ? (podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',false)">Desfazer</button>` : `<span></span>`)
+      : r.natureza==="todo" ? `<span></span>`   // a data do Microsoft To Do não é específica como a do CRM: sem Abrir (Paulo, 06.12.2026)
+      : `<button type="button" class="btn-mini" onclick="tqAbrir('${casoId}','${r.id}')" title="Abrir a ficha à direita com a anotação do prazo">Abrir</button>`}
   </div>`;
 }
 
@@ -92,6 +94,17 @@ async function tqConcluir(casoId, id, feita){
     await grava(feita ? new Date().toISOString() : null);
     if(feita) avisoDesfazer("Providência concluída", ()=>grava(null).catch(()=>aviso("Não foi possível desfazer")));
   }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
+}
+// F1105 · Abrir: o painel do cliente à direita, sem fechar a ficha, com a anotação que traz o prazo em destaque e o Responder
+function tqAbrir(casoId, id){
+  const k = D.casoPorId.get(casoId), r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id);
+  if(!k || !r || r.natureza==="todo") return;
+  const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
+  const it = String(id).startsWith("fatal-") ? {...base, fatal:true, andId:r.andamentos && r.andamentos.id}
+    : {...base, tc:r, fatal:r.natureza==="fatal", selo:"Tarefa"};
+  fecharExt(); _ext = null;
+  _pcli = {el:document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", tq:{it, r, casoId, a:r.andamentos||null}};
+  pcliMontar(); setTimeout(armarVoltar, 0);
 }
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 

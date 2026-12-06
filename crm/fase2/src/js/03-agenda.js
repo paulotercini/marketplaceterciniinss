@@ -976,9 +976,9 @@ function painelExt(x, qual, txt){
   const f = p.querySelector("textarea, .esp-it"); if(f && !txt) f.focus();
 }
 function repintaExt(k){ _ext = null; montarSidebar(); render(); if(k && clienteAberto===k.cliente_id) repintarFicha(); }
-async function notaNoCaso(k, texto){
+async function notaNoCaso(k, texto, respondeA){
   const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true})});   // F862 · vai ao corpo da tarefa do To Do
+    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true, ...(respondeA?{responde_a:respondeA}:{})})});   // F862 · vai ao corpo da tarefa do To Do
   if(!and) throw new Error("sem resposta");
   api(`/rest/v1/andamentos_lidos`,{method:"POST",headers:{Prefer:"return=minimal,resolution=merge-duplicates"},
     body:JSON.stringify({andamento_id:and.id, colaborador_id:eu.id})}).catch(()=>{});
@@ -1221,7 +1221,7 @@ async function pcliMontar(){
   _pcli.el = el;
   if(!_pcli.cliId) return pcliTarefa(el);
   const cli = D.cliPorId.get(_pcli.cliId); if(!cli) return fecharPainelCli();
-  const it = document.body.contains(el) ? itemDaLinha(el) : itemDoCaso(_pcli.casos.split(",").map(id=>D.casoPorId.get(id)).find(Boolean));
+  const tq = _pcli.tq, it = tq ? tq.it : document.body.contains(el) ? itemDaLinha(el) : itemDoCaso(_pcli.casos.split(",").map(id=>D.casoPorId.get(id)).find(Boolean));
   const k = it && it.k, ks = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
   document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); el.classList.add("pcli-on");
   let p = document.getElementById("pcli");
@@ -1246,6 +1246,7 @@ async function pcliMontar(){
     ${it ? `<section class="pcl-cx"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
+    ${tq ? pclOrigem(tq) : ""}
     ${k && datasTodoHtml(k) ? `<section class="pcl-cx pcl-todo"><h3>Microsoft To Do</h3>${datasTodoHtml(k)}</section>` : ""}
     ${!it ? `<section class="pcl-cx"><h3>Prazo</h3><p class="pcl-venc">Sem prazo</p></section>` : ""}
     ${k || cli ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===(k ? atr[0] : (cli.campos||{}).atribuido) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>
@@ -1258,6 +1259,7 @@ async function pcliMontar(){
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl">${(n=>n.length ? n.map(a=>`<div class="pcl-ult">${pclNota({texto:a.texto, criado_em:a.em, autor_id:a.autor_id}, 1000)}</div>`).join("") : `<div class="pcl-ult">Sem anotação da equipe.</div>`)(((cli.campos||{}).atendimento||[]).slice(-5).reverse())}</div></section>`}`;
   Object.assign(p, {_it:it, _el:el, _atual:atr[0]||""});
+  if(tq) pclBuscarOrigem(tq);
   ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
   p.onclick = e => { const b = e.target.closest("[data-pc]"); if(b){ e.stopPropagation(); pcliAcao(p, b, cli); } };
   const cid = cli.id;
@@ -1339,8 +1341,10 @@ async function pcliAcao(p, b, cli){
   if(a==="para"){ const k = p._it && p._it.k, de = p._atual, para = b.dataset.id; if(!k || para===de) return;
     const u = await passarComDesfazer(k, para, de).catch(()=>null); if(!u) return aviso("Não gravou: tente de novo");
     repintaExt(k); pcliMontar(); return avisoDesfazer(`Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`, async ()=>{ await u(); repintaExt(k); pcliMontar(); }, 30000); }
+  if(a==="resp"){ const box = p.querySelector(".pcl-rsp"); box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden)); if(!box.hidden) box.querySelector("textarea").focus(); return; }
+  if(a==="resp-anotar" || a==="resp-concluir") return pcliResponder(p, a==="resp-concluir");
   if(a==="anotar"){
-    const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
+    const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
     if(!k){ const antes = cli.campos||{}, nota = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:txt};
       const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
       cli.campos = {...antes, atendimento:[...(antes.atendimento||[]), nota]};
@@ -1350,6 +1354,39 @@ async function pcliAcao(p, b, cli){
     ta.value = ""; repintaExt(k); pcliMontar();
     avisoDesfazer("Anotado", async ()=>{ await undo(); repintaExt(k); pcliMontar(); aviso("Anotação desfeita", false); }, 30000);
   }
+}
+// F1105 · a anotação que traz o prazo, em destaque, com o Responder; o Responder anota em resposta a ela ou conclui (pedido do Paulo, 06.12.2026)
+function pclOrigem(tq){
+  const a = tq.a, iso = tq.it.data;
+  const corpo = a ? (au => `${au ? `<span class="pcl-au" style="--av:${au.cor}" title="${esc(au.nome.split(" ")[0])}">${esc(au.inicial||au.nome[0])}</span>` : ""}<span class="ae-cab">${esc(fmtBarra(dataSP(a.criado_em)))}${au ? " · "+esc(au.nome.split(" ")[0]) : ""}</span>${tqMarcar(a.texto||"", iso)}`)(a.autor_id && D.colPorId.get(a.autor_id))
+    : tq.buscou ? "Nenhuma anotação do caso traz esta data." : `<span class="sk" style="height:14px"></span>`;
+  return `<section class="pcl-cx pcl-orig"><h3>Anotação do prazo</h3><div class="pcl-orig-tx">${corpo}</div>
+    ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-rsp-bt" data-pc="resp" aria-expanded="false">Responder</button>
+    <div class="pcl-rsp" hidden><textarea class="ae-nota pcl-rsp-tx" rows="2" placeholder="Responder a esta anotação…" aria-label="Responder a esta anotação"></textarea>
+      <div class="pcl-fim"><button type="button" class="btn-mini" data-pc="resp-anotar" title="Gravar a resposta e manter a tarefa aberta">Anotar</button><button type="button" class="btn-mini forte" data-pc="resp-concluir" title="Gravar a resposta, se houver, e concluir a tarefa">Concluir</button></div></div>` : ""}</section>`;
+}
+// tarefa sem anotação ligada: vale a anotação mais recente do caso que traz a data (15/02 ou o carimbo [PRAZO 15.02.2027])
+async function pclBuscarOrigem(tq){
+  const iso = tq.it.data; if(tq.a || tq.buscou || !iso) return;
+  const d = iso.slice(8,10), m = iso.slice(5,7), y = iso.slice(0,4);
+  const r = await api(`/rest/v1/andamentos?select=id,texto,criado_em,autor_id&caso_id=eq.${tq.casoId}&excluir=not.is.true&or=(texto.like.*${d}/${m}*,texto.like.*${encodeURIComponent(`[PRAZO ${d}.${m}.${y}]`)}*)&order=criado_em.desc&limit=1`).catch(()=>null);
+  tq.buscou = true; tq.a = (r && r[0]) || null;
+  if(_pcli && _pcli.tq===tq) pcliMontar();
+}
+async function pcliResponder(p, concluir){
+  const tq = _pcli && _pcli.tq; if(!tq) return;
+  const k = tq.it.k, txt = p.querySelector(".pcl-rsp-tx").value.trim(), andId = tq.a && tq.a.id;
+  if(!concluir && !txt) return aviso("Escreva a resposta");
+  if(tq.it.tc){   // a tarefa do CRM: a resposta fica ligada à anotação e a tarefa se conclui pela linha do cartão (com Desfazer)
+    if(txt){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); } }
+    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true); }
+    else { aviso("Resposta anotada", false); repintaExt(k); pcliMontar(); }
+    return;
+  }
+  if(!concluir){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); } aviso("Resposta anotada", false); repintaExt(k); return pcliMontar(); }
+  // prazo fatal: o mesmo Concluir da linha das listas (registro do cumprimento)
+  const x = {_it:tq.it, _el:p._el, querySelector:()=>({value:txt})};
+  fecharPainelCli(); await extConcluir(x); const kk = D.casoPorId.get(tq.casoId); if(kk) tqCarregar(kk);
 }
 async function pcliReagendar(p, d){ await extReagendar(p, d); pcliMontar(); }
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !modalAberto()) fecharPainelCli(); });

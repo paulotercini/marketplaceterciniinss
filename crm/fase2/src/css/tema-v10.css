@@ -4843,5 +4843,14 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .rs5 .rs5-texto.rs5-dobra{max-height:calc(14px * 1.55 * 3);overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,var(--p-cinza-44) 62%,transparent);mask-image:linear-gradient(to bottom,var(--p-cinza-44) 62%,transparent)}
 .rs5 .rs5-seta{display:flex;margin:0 auto;padding:2px 12px;border:0;background:none;color:var(--cinza);cursor:pointer;border-radius:6px}
 .rs5 .rs5-seta:hover{color:var(--texto);background:var(--p-branco)}
+/* F1105 · ficha à direita aberta pelo Abrir do cartão Prazos e tarefas: a anotação do prazo em destaque, com Responder */
+#pcli .pcl-orig{background:var(--p-azul-1);border-color:var(--p-azul-11);box-shadow:inset 3px 0 0 var(--p-azul-23)}
+#pcli .pcl-orig-tx .pcl-au{left:0}
+#pcli .pcl-orig-tx .ae-cab{display:block;font-size:12px;color:var(--p-cinza-26);margin-bottom:4px}
+@media (min-width:1100px){body.pcli-aberto #detalhe{margin-right:460px}}
+#pcli .pcl-orig .pcl-orig-tx{position:relative;padding-left:30px;white-space:pre-wrap;font-size:14px;line-height:1.5;margin-bottom:10px}
+#pcli .pcl-orig mark{background:var(--p-azul-8);color:inherit;border-radius:4px;padding:0 2px;font-weight:600}
+#pcli .pcl-rsp{margin-top:8px}
+#pcli .pcl-rsp .pcl-fim{display:flex;gap:8px;justify-content:flex-end}
 </style>
 </head>
