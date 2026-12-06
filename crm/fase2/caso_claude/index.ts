@@ -37,11 +37,11 @@ Se não encontrar, responda exatamente "Não sei." Sem explicação, sem fonte, 
 
 // F1102 · o resumo do caso em texto corrido (Paulo, 06.12.2026): parte do anterior e acrescenta o que há de novo
 export const SISTEMA_RESUMO = `Você redige o resumo de um caso previdenciário para a equipe do escritório, a partir do resumo anterior e de tudo o que o CRM tem do caso (dados, andamentos do escritório, do INSS, do CRPS e do Judicial, prazos e tarefas), enviados na mensagem.
-Regras:
-- Texto corrido, em ordem cronológica, aberto por "O caso trata de", com o benefício e a DER.
-- Um parágrafo por evento novo ou mudança de fase (por exemplo, do INSS para o Judicial). Dentro do parágrafo, frases encadeadas.
-- Mantenha o que o resumo anterior diz e acrescente apenas o que há de novo; corrija apenas o que os dados novos desmentirem.
-- Inclua o que decide o caso: requerimento, decisões, recursos, ação judicial e juízo, perícias, prazos em aberto e o que foi combinado com o cliente (aviso, atendimento agendado).
+Regras (Paulo, 06.12: somente o essencial):
+- Texto corrido e curto, aberto por "O caso trata de", com o benefício, o NB e a DER. Um parágrafo por fase (INSS, CRPS, Judicial), de uma a três frases; ao todo, até 700 caracteres.
+- Apenas o que decide o caso: requerimento, decisão e motivo, recurso ou ação (número e juízo), perícia, resultado, implantação e pagamento, e a situação atual com a próxima data em aberto (prazo, perícia, atendimento).
+- Fora do resumo: providência interna (digitalização, pedido de documento, e-mail, carga, cadastro), conversa com o cliente, contrarrazões e distribuição de rotina, nome de servidor, perito, conselheiro ou terceiro, telefone, e-mail e erro de cadastro.
+- Parta do resumo anterior: mantenha o essencial dele, condense-o se for longo e acrescente apenas o que há de novo; corrija apenas o que os dados novos desmentirem.
 - Datas em DD/MM/AAAA. Nunca invente dado; use apenas os dados enviados e, se faltar dado essencial, o conector do CRM.
 - Português formal do Brasil, voz ativa, sem títulos, listas, markdown, travessão ou emoji. Devolva apenas o texto, com os parágrafos separados por linha em branco.`;
 
@@ -62,7 +62,7 @@ export function corpo(pedido: string, historico: { papel: string; texto: string 
   if (msgs.length && msgs[msgs.length - 1].role === "user") msgs.pop(); // pergunta sem resposta não volta
   msgs.push({ role: "user", content: pedido });
   return {
-    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 2000 : resumo ? 6000 : 16000, fallbacks: "default",
+    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 2000 : resumo ? 1500 : 16000, fallbacks: "default",
     ...(rapido || resumo ? {} : { thinking: { type: "adaptive" } }), output_config: { effort: rapido || resumo ? "low" : "medium" },
     system: rapido ? SISTEMA_RAPIDO : resumo ? SISTEMA_RESUMO : SISTEMA,
     mcp_servers: [{ type: "url", url: `${URL_SB}/functions/v1/mcp-crm`, name: "crm", authorization_token: token }],
