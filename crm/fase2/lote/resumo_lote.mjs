@@ -2,7 +2,9 @@
 // mesmo SISTEMA_RESUMO da caso_claude, grava casos.resumo com autor "Claude". Uso: CASOS=id,id node --experimental-strip-types resumo_lote.mjs
 // O log é público: só ids e contagens.
 import { corpo, textoDa } from "../caso_claude/index.ts";
-const SB = process.env.SUPABASE_URL.replace(/\/$/, ""), K = process.env.SUPABASE_SERVICE_KEY, IA = process.env.ANTHROPIC_API_KEY;
+const limpa = s => String(s || "").replace(/[^\x21-\x7e]|["']/g, ""); // segredo colado com aspas tipográficas
+const SB = limpa(process.env.SUPABASE_URL).replace(/\/$/, ""), K = limpa(process.env.SUPABASE_SERVICE_KEY), IA = limpa(process.env.ANTHROPIC_API_KEY);
+console.log(`chaves: banco ${K.length}, IA ${IA.length} (${IA.slice(0, 7)})`);
 const h = { apikey: K, Authorization: `Bearer ${K}`, "Content-Type": "application/json" };
 const db = async (p, o = {}) => { const r = await fetch(`${SB}/rest/v1/${p}`, { ...o, headers: { ...h, ...(o.headers || {}) } }); if (!r.ok) throw new Error(`banco ${r.status}`); return r.status === 204 ? [] : r.json(); };
 const br = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "";
