@@ -40,6 +40,9 @@ function lcNumeros(k){
     <button class="btn-mini" onclick="organizarCasos('${k.cliente_id}')" title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício"><span aria-hidden="true">⇄ Organizar</span><span class="sr-only">⇄ organizar os números dos casos</span></button></div>`);
   // F287 · aberto, o cartão se lê em seções com título, rótulo à esquerda e valor à direita (pedido do Paulo, 27.10.2026)
   // F1099 · a Gestão do caso abre tudo de uma vez pelo botão do cabeçalho; o segundo botão saiu
+  // F1104 · fila, recurso parado e atrasados saíram do alto do cartão (pedido do Paulo, 06.12.2026)
+  const extra = [filaTrf3(k), recursoParado(k), chipsAtrasados(k, "gestao")].join("").trim();
+  if(extra) partes.push(`<div class="lc-linha lc-gest-extra"><span class="lc-k">Andamento e valores</span>${extra}</div>`);
   return `<div class="lc-numeros" id="lc-numeros-${k.id}"><h4 class="lc-sec">Números do caso</h4>${partes.join("")}</div>`;
 }
 const lcFichaAberta = new Set();
@@ -400,6 +403,12 @@ async function gravarArea(casoId, area){
 }
 // F1099 · O CARTÃO DO CASO (pedido do Paulo, 05.12.2026): a espécie, os dados principais e a Gestão do caso em cima,
 // um feixe de luz na cor da fase, as etapas e o resumo, num cartão só que atravessa a tela.
+// F1104 · as fases com cartão ativo, a do caso primeiro ("CRPS e Judicial")
+function fasesAtivas(k, lugar){
+  const {liga} = cartoesDoCaso(k, (D._andsFicha||[]).filter(a=>a.caso_id===k.id));
+  const fs = [lugar, ...CARTOES_CASO.filter(([f])=>liga(f)).map(([,r])=>r)].filter((r,i,a)=>r && a.indexOf(r)===i);
+  return fs.length > 1 ? fs.slice(0,-1).join(", ") + " e " + fs[fs.length-1] : fs[0] || "";
+}
 function cartaoDoCaso(k){
   const lt = linhaTempoCaso(k), rs = quadroResumo(k);
   return `<section class="cx-topo" style="--fase:${lcLugar(k)[0]}">${linhaCaso(k)}${lt || rs ? `<div class="cx-fio" aria-hidden="true"><i></i><i></i></div>` : ""}${lt}${rs}</section>`;
@@ -407,13 +416,12 @@ function cartaoDoCaso(k){
 function linhaCaso(k){
   const n = lcNivel(k.id), prev = ehPrev(k);
   const [cor, lugar, dica] = lcLugar(k);
-  const pr = /^(inss|conselho)$/.test(faseEfetiva(k)) ? (k.protocolos||[]).map(String).filter(Boolean)[0] : "";
   const chips = [
     k.natureza?`<span class="chip nat-chip" title="natureza do pedido">${esc(rotNatureza(k.natureza))}</span>`:"",
     (s=>s?`<button type="button" class="chip lc-susp" onclick="suspenderCaso('${k.id}')" title="${esc(tituloSusp(s))}: clique para alterar ou retomar">⏸ Suspenso · ${esc(rotSusp(s))}</button>`:"")(suspensaoDe(k)),
     (c=>c && !suspensaoDe(k) && k.fase!=="encerrado" ? `<span class="chip lc-susp lc-susp-conf" title="o movimento do ${esc(c.fonte)} fala em suspensão, mas não traz o número do tema">⏸ Suspensão sem tema · <button type="button" class="btn-mini" onclick="suspenderCaso('${k.id}')" title="Informar o tema da suspensão">Suspender<span class="sr-only"> informando o tema</span></button> <button type="button" class="btn-mini" onclick="suspConferirNao('${k.id}')" title="O caso não está suspenso por tema">Não<span class="sr-only"> está suspenso por tema</span></button></span>` : "")((k.ronda||{}).susp_conferir),
     semGratuidade(k)?`<span class="chip lc-sem-grat" title="a gratuidade da justiça não foi concedida neste processo: custas e honorários de sucumbência podem ser cobrados">Sem gratuidade</span>`:"",
-    prev ? `${/* F684 · "Fase atual" só quando diz algo além do rótulo do cartão */ lugar && lugar!==NOME_FASE[faseEfetiva(k)] ? `<span class="lc5-fase">Fase atual: <b>${esc(lugar)}</b></span>` : ""}${k.etapa ? `<span class="lc5-etapa" role="button" tabindex="0" onclick="escolherEtapa('${k.id}')" title="etapa do caso: clique para mudar">${seloEtapaLista(k)}</span>` : ""}` : "",   // F666 · o quadro de etapas saiu do caso; a fase e a etapa ficam aqui
+    // F1104 · a etapa saiu do alto do cartão (fica na Gestão do caso) e a fase atual foi para o canto direito (pedido do Paulo, 06.12.2026)
 ].filter(Boolean).join("");
   return `<section class="linha-caso lc5" data-n="${n}" aria-label="O caso" style="--lc-cor:${cor}">
     <div class="lc-topo">
@@ -425,7 +433,7 @@ function linhaCaso(k){
         <button class="lapis" title="trocar a espécie ou o pedido deste caso" aria-label="trocar a espécie ou o pedido deste caso" onclick="escolherEspecie('${k.id}')">✎</button></div>`}
         <div class="lc-cab"><b class="lc-ben ${(k.especie||k.beneficio||tituloProprio(k))?"":"lc-vazio"}" title="${esc(k.especie?`${k.especie} · `:"")}${esc((k.especie||k.beneficio) ? tituloCaso(k) : tituloProprio(k) || tituloCaso(k))}. Clique na canetinha para trocar">${
           !prev ? esc(tituloProprio(k) || `Caso ${AREAS[areaDe(k)].toLowerCase()}`) : (k.especie||k.beneficio) ? esc(tituloCaso(k)) : tituloProprio(k) ? esc(tituloProprio(k)) : "definir o pedido"}</b></div>
-        <span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${esc(lugar)}</span>
+        <span class="lc5-lugar" title="${esc(dica ? `lista: ${dica}` : "onde o caso está agora")}">${prev ? `Fase atual: <b>${esc(fasesAtivas(k, lugar))}</b>` : esc(lugar)}</span>
         ${/* F1099 · Gestão do caso no canto direito do cartão, abre números, gestão e ações (pedido do Paulo, 05.12.2026) */""}<button type="button" class="lc-mais lc-dobra lc-gestao-bt" onclick="lcAbrir('${k.id}',${n?0:2})" aria-expanded="${n?"true":"false"}"
           title="${n?"fechar a gestão do caso":"tramitação, números do caso (NB, e-Sisrec, processo judicial), gestão, ações e cadastro"}"><span>Gestão do caso</span>${setaAlca(!n)}</button>
         
@@ -445,17 +453,15 @@ function linhaCaso(k){
       ${!prev ? lcGradeArea(k) : `${k.fase==="encerrado" && !k.der ? "" : `<span class="lc-f"><span class="lc-k">DER</span>${k.der
         ? `<span class="cop lc-num" data-cop="${fmtBarra(k.der)}" data-cop-msg="DER copiada" title="clique para copiar${esc(fonteQuadro(k,"der"))}">${fmtBarra(k.der)}</span>`
         : `<span class="lc-vazio">a informar</span>`}<button class="lapis" title="alterar a DER" onclick="editarFato('${k.id}','der')">✎</button></span>`}
-      ${camposEssenciais(k).map(c=>lcCampo(k,c)).join("")}
-      ${k.nb && !camposEssenciais(k).some(c=>soCampo(c)==="nb") ? `<span class="lc-f lc-nb"><span class="lc-k">NB</span>${lcCop(fmtNb(k.nb),"NB")}</span>` : ""}
-      ${pr ? `<span class="lc-f lc-prot"><span class="lc-k">Protocolo</span>${lcCop(pr,"Protocolo")}</span>` : ""}
-      ${filaTrf3(k)}
-      ${recursoParado(k)}
+      ${/* F1104 · no alto, apenas as datas principais; NB, protocolo, fila, atrasados e etapa ficam na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${k.ajuizado_em ? lcCampo(k,"?ajuizado_em").replace(">Distribuído em<",">Ajuizamento<") : ""}
+      ${camposEssenciais(k).filter(c=>(FATOS[soCampo(c)]||{}).tipo==="data" && soCampo(c)!=="ajuizado_em").map(c=>lcCampo(k,c)).join("")}
       ${n ? avisoQuadro(k) : (q=>q ? `<button type="button" class="chip lc-conferir" onclick="lcAbrir('${k.id}',2)" title="há dado do caso a conferir: abre a Gestão do caso com Aceitar, Apagar ou Manter">conferir</button>` : "")(avisoQuadro(k))}
-      ${chipsAtrasados(k)}`}
+      ${chipsAtrasados(k, "topo")}`}
       </div>
     </div>
     ${n>=1?lcNumeros(k):""}
     ${n>=2?lcGestao(k):""}
+    ${/* F1104 · a Linha da incapacidade mora na Gestão do caso (pedido do Paulo, 06.12.2026) */""}${n>=1?faixaIncapacidade(k):""}
   </section>`;
 }
 // ══════════════════════════════════════════════════════════════════════════

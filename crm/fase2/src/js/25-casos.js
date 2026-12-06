@@ -244,14 +244,18 @@ function dataDoMovimento(and){
 // prazos e tarefas) com o resumo anterior; ela mantém o anterior e acrescenta o que há de novo, um parágrafo por evento.
 const rsEspecie = k => k.especie || k.beneficio || "";
 const rsLigado = k => !!k && !k.pre_caso && !ehPreCaso(k) && ehPrev(k);
-const _rsGerando = new Set();
+const _rsGerando = new Set(), _rsAberto = new Set();
+function rsAbrir(id){ _rsAberto.has(id) ? _rsAberto.delete(id) : _rsAberto.add(id); repintarFicha(); }
 const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
 function quadroResumo(k){
   if(!rsLigado(k)) return "";
   const r = k.resumo || {}, id = k.id, cor = (LC_FASE[faseEfetiva(k)] || LC_FASE.judicial)[0], gerando = _rsGerando.has(id);
   const lk = gerando || !podeGravarCaso() ? "" : rsLink("Gerar", `gerarResumo('${id}')`, `title="Atualizar o resumo com o que há de novo no caso"`);
   const corpo = gerando ? `<p class="rs5-falta">Lendo o caso inteiro…</p>`
-    : r.narrativa && r.texto ? `<div class="rs5-texto">${String(r.texto).split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+    : r.narrativa && r.texto ? `${(ps=>{ const longo = ps.length > 1 || ps.join(" ").length > 220, ab = _rsAberto.has(id);
+      // F1104 · recolhido, mostra duas linhas e a terceira esmaecendo; a seta abre o restante (pedido do Paulo, 06.12.2026)
+      return `<div class="rs5-texto${longo && !ab ? " rs5-dobra" : ""}" id="rs5-tx-${id}">${ps.map(p=>`<p>${esc(p)}</p>`).join("")}</div>${longo
+        ? `<button type="button" class="rs5-seta" aria-expanded="${ab}" aria-controls="rs5-tx-${id}" onclick="rsAbrir('${id}')" title="${ab ? "recolher o resumo" : "ler o resumo inteiro"}">${setaAlca(!ab)}<span class="sr-only">${ab ? "Recolher o resumo" : "Ler o resumo inteiro"}</span></button>` : ""}`; })(String(r.texto).split(/\n+/).map(p=>p.trim()).filter(Boolean))}
       <p class="rs5-rodape">Resumo gerado em ${fmtBarra(dataSP(r.em))}${r.autor ? ` por ${esc(r.autor)}` : ""}</p>`
     : `<p class="rs5-falta">Ainda não gerado.</p>`;
   return `<section class="rs5" style="--rs-fase:${cor}" aria-label="Resumo do caso"><div class="rs5-cab"><b>Resumo do caso</b>${lk}</div>${corpo}</section>`;
