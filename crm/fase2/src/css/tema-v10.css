@@ -4854,5 +4854,11 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 #pcli .pcl-listas{display:flex;flex-wrap:wrap;gap:6px}
 #pcli .pcl-listas .esp-it.on{background:var(--p-azul-23);border-color:var(--p-azul-23);color:var(--p-branco)}
 #pcli .pcl-rsp .pcl-fim{display:flex;gap:8px;justify-content:flex-end}
+/* F1107 · cada tarefa com a estrela Importante e os seus atribuídos */
+.tq-imp{display:inline-grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:none;color:var(--cinza);cursor:pointer;padding:0}
+.tq-imp:hover{background:var(--fundo)}
+.tq-imp.on{color:var(--azul)}.tq-imp.on svg path{fill:currentColor}
+.tq-avs{display:inline-flex;gap:2px}
+@media (pointer:coarse){.tq-imp{width:44px;height:44px}}
 </style>
 </head>

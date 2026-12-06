@@ -101,7 +101,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("os Andamentos do Escritório mostram as 3 últimas e contam 2 anteriores (F986)", await p.locator(".db-desp .db-corpo").count() === 3 && /Anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").textContent()));
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
-  conf("cada linha tem apenas o botão Abrir", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => [...x.querySelectorAll("button")].map(b => b.textContent.trim()).join("|")))).every(t => t === "Abrir"));
+  conf("cada linha tem apenas o botão Abrir", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => [...x.querySelectorAll("button:not(.tq-imp)")].map(b => b.textContent.trim()).join("|")))).every(t => t === "Abrir"));
   await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
   conf("Abrir mostra a ficha à direita sem fechar o caso", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto) && await p.locator(".tq").count() === 1);
   conf("a anotação do prazo vem em destaque com a data marcada", /Manifestar sobre o laudo/.test(await p.locator("#pcli .pcl-orig").innerText()) && /PRAZO/.test(await p.locator("#pcli .pcl-orig mark").first().innerText()));

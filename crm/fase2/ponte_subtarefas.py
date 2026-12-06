@@ -63,8 +63,13 @@ def historico(gc, listas, hoje):
                   "andamentos(id,texto,criado_em,ao_todo,todo_sync,colaboradores!andamentos_autor_id_fkey(inicial)),"
                   "casos(id,prazo,todo_task_id,origem_lista)") or []
     r = collections.Counter()
+    vistas = set()
     for s in novas:
         k, a = s.get("casos") or {}, s.get("andamentos") or {}
+        chave = (a.get("id"), s.get("lembrar_em")) if a.get("id") and not s.get("todo_task_id") else s["id"]
+        if chave in vistas:   # F1107 · outra linha (outro atribuído) da mesma tarefa
+            continue
+        vistas.add(chave)
         try:
             if s.get("todo_task_id") and s.get("todo_list_id"):   # tarefa própria criada pela F983: sai do To Do
                 gc._req("DELETE", f"/me/todo/lists/{s['todo_list_id']}/tasks/{s['todo_task_id']}")
@@ -93,7 +98,10 @@ def historico(gc, listas, hoje):
                 # todo_prazo = a data gravada: a sincronização não a toma por mudança feita à mão no To Do
                 _rest("PATCH", f"/rest/v1/casos?id=eq.{s['caso_id']}",
                       {"todo_prazo": perto, **({} if k.get("prazo") else {"prazo": perto})}, prefer="return=minimal")
-            _rest("PATCH", f"/rest/v1/andamento_tarefas?id=eq.{s['id']}", {"todo_lembrar": s["lembrar_em"]},
+            # F1107 · a tarefa de vários atribuídos tem uma linha por pessoa: marca todas, para a anotação entrar uma vez só
+            alvo = (f"andamento_id=eq.{a['id']}&lembrar_em=eq.{s['lembrar_em']}&todo_lembrar=is.null&todo_task_id=is.null"
+                    if a.get("id") else f"id=eq.{s['id']}")
+            _rest("PATCH", f"/rest/v1/andamento_tarefas?{alvo}", {"todo_lembrar": s["lembrar_em"]},
                   prefer="return=minimal")
             r["levada_ao_historico"] += 1
         except Exception as e:  # noqa: BLE001  uma falha não para as demais

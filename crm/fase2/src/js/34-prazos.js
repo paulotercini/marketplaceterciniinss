@@ -106,9 +106,10 @@ async function atribuirSo(casoId, id){
   D.atrDoCaso.set(casoId, [id]);
 }
 function tfPessoa(id, btn){
-  if(btn.closest("#esc-pnl-tf")){   // F990 · uma pessoa só
-    tfQuem = [id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = "compromisso";
-    document.querySelectorAll("#esc-pnl-tf .tf-eq").forEach(b=>{ b.classList.toggle("on", b===btn); b.setAttribute("aria-pressed", b===btn); });
+  if(btn.closest("#esc-pnl-tf")){   // F1107 · a tarefa pode ter um ou mais atribuídos (pedido do Paulo, 06.12.2026)
+    const atual = Array.isArray(tfQuem) ? tfQuem : [];
+    tfQuem = atual.includes(id) ? atual.filter(x=>x!==id) : [...atual, id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = tfQuem.length ? "compromisso" : "lembrete";
+    btn.classList.toggle("on", tfQuem.includes(id)); btn.setAttribute("aria-pressed", tfQuem.includes(id));
     return pintarFrase();
   }
   if(!Array.isArray(tfQuem)) tfQuem=[];
@@ -328,7 +329,9 @@ async function novoAndamento(casoUnico){
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
   // F990 · a atribuição escolhida e as outras providências, lidas antes de a trava zerar a escolha
   const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
-  const quemSel = painel && Array.isArray(tfQuem) && tfQuem[0] || null, atrNova = tfAtrMudou ? quemSel : null;
+  const quemSel = painel && Array.isArray(tfQuem) && tfQuem[0] || null, quemTodos = painel && Array.isArray(tfQuem) && tfQuem.length ? [...tfQuem] : null;
+  // F1107 · a atribuição é da tarefa; o caso só recebe a primeira pessoa quando ainda não tem ninguém atribuído
+  const atrNova = tfAtrMudou && !(D.atrDoCaso.get(casoId)||[]).length ? quemSel : null;
   const provs = painel ? provsLer() : [];
   if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
@@ -392,8 +395,9 @@ async function novoAndamento(casoUnico){
       const [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:and.id, todo_sync:true})});
       // shortcut: sem Retorno na principal, a primeira providência leva a data ao "Concluir em" (a ponte acrescenta uma linha)
-      tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:quemSel || eu.id, atribuido_por:eu.id,
-        lembrar_em:p.d, natureza:"compromisso", ...(tfData || i ? {todo_lembrar:p.d} : {})}));
+      for(const [j, quem] of (quemTodos || [eu.id]).entries())   // F1107 · a providência vai a cada atribuído; só a primeira linha leva a data ao To Do
+        tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:quem, atribuido_por:eu.id,
+          lembrar_em:p.d, natureza:"compromisso", ...(tfData || i || j ? {todo_lembrar:p.d} : {})}));
     }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
     if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
     const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";

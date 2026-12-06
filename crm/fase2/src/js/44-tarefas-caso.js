@@ -25,7 +25,8 @@ async function tqCarregar(k){
         fatal = {id:`fatal-${k.id}`, natureza:"fatal", lembrar_em:k.prazo, colaborador_id:a.autor_id, andamentos:a};
     }
   }catch(e){ rows = []; }
-  const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r)});
+  const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r), ids: r.ids || [], quem: r.quem || [r.colaborador_id].filter(Boolean)});
+  rows = tqJuntar(rows);
   // F1009 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
   const todo = k.todo_task_id && k.todo_prazo && k.fase!=="encerrado" && !rows.some(r=>!r.concluida_em && r.lembrar_em===k.todo_prazo) && !(fatal && fatal.lembrar_em===k.todo_prazo)
     ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:k.todo_prazo, colaborador_id:(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])[0], titulo:"Concluir em do Microsoft To Do"} : null;
@@ -35,6 +36,33 @@ async function tqCarregar(k){
   _TQ.set(k.id, {abertas, feitas, verFeitas:false});
   tqDesenhar(k.id);
 }
+
+// F1107 · uma tarefa, vários atribuídos (pedido do Paulo, 06.12.2026): cada pessoa tem a sua linha em andamento_tarefas
+// (é ela que leva a tarefa às listas de quem faz); o cartão junta as linhas da mesma anotação, data e natureza numa tarefa só
+function tqJuntar(rows){
+  const m = new Map();
+  for(const r of rows){
+    const ch = r.andamento_id || r.titulo ? [r.andamento_id, r.titulo, r.lembrar_em, r.natureza, r.papel, !!r.concluida_em].join("|") : r.id;
+    const g = m.get(ch);
+    if(g){ g.ids.push(r.id); g.quem.push(r.colaborador_id); g.importante = g.importante || !!r.importante; }
+    else m.set(ch, {...r, ids:[r.id], quem:[r.colaborador_id], importante:!!r.importante});
+  }
+  return [...m.values()];
+}
+const tqFiltro = r => r.ids && r.ids.length > 1 ? `in.(${r.ids.join(",")})` : `eq.${r.id}`;
+// F1107 · a estrela de cada tarefa vale para toda a equipe, como o Importante do Microsoft To Do
+async function tqImportante(casoId, id){
+  const q = _TQ.get(casoId), r = q && q.abertas.find(x=>x.id===id || x.ids.includes(id));
+  if(!r || !r.ids.length) return;
+  const v = !r.importante;
+  try{ await api(`/rest/v1/andamento_tarefas?id=${tqFiltro(r)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({importante:v})}); }
+  catch(e){ return aviso("Não gravou: tente de novo"); }
+  r.importante = v;
+  (D.tarefasPorCaso.get(casoId)||[]).forEach(t=>{ if(r.ids.includes(t.id)) t.importante = v; });
+  const k = D.casoPorId.get(casoId); if(k) await tqCarregar(k); else tqDesenhar(casoId);
+  if(typeof visao!=="undefined" && visao==="importante") render();
+}
+function tarefaImportante(k){ return ((D.tarefasPorCaso && D.tarefasPorCaso.get(k.id))||[]).some(t=>t.importante && !t.concluida_em); }
 
 // a anotação de origem sem o ícone e o selo [PRAZO ...] do início
 function tqDaAnotacao(r){
@@ -62,7 +90,8 @@ function tqLinha(casoId, r, feita){
     <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":r.natureza==="todo"?"To Do":"Tarefa"}</span>
     <div class="tq-txt"><span class="tq-data">${r.lembrar_em ? tqDataLinha(r.lembrar_em) : "sem data"}</span>${!feita && r.lembrar_em ? tqConta(r.lembrar_em) : ""}
       <div class="tq-desc">${esc(r.desc)}</div></div>
-    ${tqAvatar(r.colaborador_id)}
+    ${!feita && r.ids.length ? `<button type="button" class="tq-imp${r.importante?" on":""}" onclick="tqImportante('${casoId}','${r.id}')" title="Importante" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA}</button>` : `<span></span>`}
+    <span class="tq-avs">${r.quem.map(tqAvatar).join("")}</span>
     ${/* F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo e o Responder (pedido do Paulo, 06.12.2026) */""}${feita
       ? (podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',false)">Desfazer</button>` : `<span></span>`)
       : r.natureza==="todo" ? `<span></span>`   // a data do Microsoft To Do não é específica como a do CRM: sem Abrir (Paulo, 06.12.2026)
@@ -83,10 +112,11 @@ function tqDesenhar(casoId){
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
 async function tqConcluir(casoId, id, feita){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
-  const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id);
+  const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id || (x.ids||[]).includes(id));
   const grava = async v => {
-    await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
-    const t = (D.tarefasPorCaso.get(casoId)||[]).find(x=>x.id===id); if(t) t.concluida_em = v;
+    // F1107 · a tarefa é uma só: quem concluir conclui para todos os atribuídos, como no Microsoft To Do
+    await api(`/rest/v1/andamento_tarefas?id=${r ? tqFiltro(r) : "eq."+id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
+    (D.tarefasPorCaso.get(casoId)||[]).forEach(t=>{ if(t.id===id || (r && r.ids.includes(t.id))) t.concluida_em = v; });
     if(k) await tqCarregar(k);
   };
   try{

@@ -466,7 +466,7 @@ function renderBase(){
   if(visao==="minhas"){ titulo="👤 Atribuídas a mim"; casosSel=ativos().filter(k=>
     (D.atrDoCaso.get(k.id)||[]).includes(eu.id)
     || (D.tarefasPorCaso.get(k.id)||[]).some(t=>t.colaborador_id===eu.id)); }
-  else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante);
+  else if(visao==="importante"){ titulo="⭐ Importante"; casosSel=ativos().filter(k=>k.importante || tarefaImportante(k));   // F1107 · também o caso com tarefa marcada
     subt="Tudo o que foi marcado com ⭐, em ordem alfabética, como no Importante do Microsoft To Do."; }
   else if(visao.startsWith("fase:")){ const f=visao.slice(5);
     titulo=(FASES.find(x=>x[0]===f)||[])[1] || NOME_FASE[f] || (f==="marcos" ? "☕ Marcos" : f==="movidos" ? "🔀 Movidos no CRM" : f); casosSel=casosDaFase(f);
@@ -541,7 +541,7 @@ function renderBase(){
     // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
     // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
-      const itens = [...ativos().filter(k=>k.importante).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
+      const itens = [...ativos().filter(k=>k.importante || tarefaImportante(k)).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
         ...clientesImportantesSemCaso().map(c=>[c, null])];
       itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
       const sin = blocoSinalizados();

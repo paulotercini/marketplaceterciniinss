@@ -149,16 +149,17 @@ const DADOS = {
     l.querySelector(".esc-prov-t").value = "Pedir prontuário"; l.querySelector(".esc-prov-t").dispatchEvent(new Event("input", { bubbles: true }));
     const f = /cria 1 providência \(falta o texto ou a data\)/.test(document.getElementById("esc-frase").textContent); l.querySelector("button").click(); return f && !provsLer().length; }));
   await p.evaluate(() => { const t = document.getElementById("and-texto"); t.value = "[CONTATO] Cliente orientado"; t.dispatchEvent(new Event("input", { bubbles: true })); });
-  await p.evaluate(() => document.querySelector('#tf-box .tf-eq').click());
+  // F1107 · o Atribuir a marca e desmarca (a tarefa pode ter várias pessoas): desmarca a pessoa já acesa e marca de novo
+  await p.evaluate(() => { const b = document.querySelector('#tf-box .tf-eq'); b.click(); b.click(); });
   await p.evaluate(() => document.querySelector('#tf-box [data-tfd="3"]').click());
   await p.evaluate(() => document.querySelector(".esc-tg-pz").click());
   await p.evaluate(v => { const i = document.getElementById("and-prazo-data"); i.value = v; i.dispatchEvent(new Event("change", { bubbles: true })); }, d(10));
   await p.waitForTimeout(100);
   const fr = await p.evaluate(() => ({ f: document.getElementById("esc-frase").textContent, pz: !document.getElementById("esc-pnl-pz").hidden }));
-  conf("com tipo, pessoa, data e prazo a frase conta tudo", /anota como contato, atribui o caso a Paulo, cria tarefa para Paulo em \d\d\/\d\d, marca prazo fatal em \d\d\/\d\d\/\d{4}/.test(fr.f) && fr.pz);
+  conf("com tipo, pessoa, data e prazo a frase conta tudo", /anota como contato, cria tarefa para Paulo em \d\d\/\d\d, marca prazo fatal em \d\d\/\d\d\/\d{4}/.test(fr.f) && fr.pz);
   // desligar a Tarefa e o prazo: a anotação grava sem tarefa
   await p.evaluate(() => { document.querySelector('#tf-box [data-tfd="sem"]').click(); document.querySelector(".esc-tg-pz").click(); });
-  conf("sem data, não há tarefa e a frase anota e atribui", await p.evaluate(() => tfNatureza === null && /^Ao anotar: anota como contato, atribui o caso a Paulo$/.test(document.getElementById("esc-frase").textContent)));
+  conf("sem data, não há tarefa e a frase apenas anota", await p.evaluate(() => tfNatureza === null && /^Ao anotar: anota como contato$/.test(document.getElementById("esc-frase").textContent)));
   escritos.length = 0;
   await p.evaluate(id => { D.atrDoCaso.set(id, []); return novoAndamento(id); }, CASO1); await p.waitForTimeout(500);
   conf("registra sem tarefa e sem prazo", escritos.some(e => e.t === "andamentos" && e.m === "POST" && /Cliente orientado/.test(e.corpo)) && !escritos.some(e => e.t === "andamento_tarefas" && e.m === "POST"));

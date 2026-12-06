@@ -1096,8 +1096,9 @@ function reagendarVencidas(lote){
 // ir ao To Do pela ponte, todo apagado; o retorno do To Do anda como no "Em análise": o To Do só o troca quando a data dele mudar)
 function moverData(i, data){
   const pat = (tab, id, c) => api(`/rest/v1/${tab}?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
-  if(i.tc){ const t = i.tc, antes = t.lembrar_em; t.lembrar_em = data;
-    return {p:pat("andamento_tarefas", t.id, {lembrar_em:data}), undo:()=>{ t.lembrar_em = antes; return pat("andamento_tarefas", t.id, {lembrar_em:antes}); }}; }
+  if(i.tc){ const t = i.tc, antes = t.lembrar_em, f = t.ids && t.ids.length > 1 ? t.ids : null; t.lembrar_em = data;   // F1107 · a tarefa de vários atribuídos muda a data de todos
+    const pt = c => f ? api(`/rest/v1/andamento_tarefas?id=in.(${f.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}) : pat("andamento_tarefas", t.id, c);
+    return {p:pt({lembrar_em:data}), undo:()=>{ t.lembrar_em = antes; return pt({lembrar_em:antes}); }}; }
   if(i.t){ const t = i.t, antes = t.prazo; t.prazo = data;
     return {p:pat("tarefas", t.id, {prazo:data}), undo:()=>{ t.prazo = antes; return pat("tarefas", t.id, {prazo:antes}); }}; }
   const k = i.k, antes = {prazo:k.prazo, ronda:k.ronda}, d = (k.ronda||{}).despacho;
