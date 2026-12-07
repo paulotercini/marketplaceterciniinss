@@ -1686,3 +1686,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1130 (07.12.2026): verificador (rodada 2): contradiz exige o fato conflitante; não aponta próximo passo, situação pendente, fatos do escritório nem o que o cliente contou.
 - F1131 (07.12.2026): verificador (rodada 3): confere cada afirmação apenas contra o caso de que trata; movimentação do INSS não é decisão.
 - F1132 (07.12.2026): simulação do verificador usa o momento real da mensagem (46 de 81 respostas eram importadas e recebiam fatos posteriores).
+- F1133 (07.12.2026): verificador: a sugestão de andamento responde em simulação às perguntas reais (zap_verificador_gerar) e o verificador confere; reação ao relato do cliente não é apontada.
