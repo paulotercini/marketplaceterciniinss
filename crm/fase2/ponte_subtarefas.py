@@ -90,7 +90,7 @@ def historico(gc, listas, hoje):
                 d = s["lembrar_em"]
                 linha = et.formatar_bloco(datetime.date.today().isoformat(), ini,
                                           f"Tarefa {d[8:10]}/{d[5:7]}: " + re.sub(r"^[^\w\[]*(\[[^\]]*\]\s*)?", "", (a.get("texto") or "").splitlines()[0]))
-            gc.update_task_body(lid, tid, et.prepend_corpo(corpo, linha))
+            gc.update_task_body(lid, tid, et.juntar_ao_dia(corpo, linha))   # F1109
             abertas = _rest("GET", f"/rest/v1/andamento_tarefas?caso_id=eq.{s['caso_id']}&select=lembrar_em,titulo,concluida_em") or []
             perto = data_mais_proxima(k.get("prazo"), abertas, hoje)
             if perto:

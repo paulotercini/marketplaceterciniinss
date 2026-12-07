@@ -3941,6 +3941,11 @@ html[data-tema="v10"] .db-sem-bt{display:flex;justify-content:flex-end;margin-to
 html[data-tema="v10"] .db-antigas{margin-top:4px}
 html[data-tema="v10"] .db-antigas .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--db-cinza)}
+/* F1109 · conversa do dia: data uma vez, falas em sequência sem divisória, dias separados por linha */
+html[data-tema="v10"] .db-desp .db-conversa+.db-conversa{margin-top:12px;padding-top:4px;border-top:1px solid var(--db-borda)}
+html[data-tema="v10"] .db-desp .db-conversa .db-dia{margin:8px 0}
+html[data-tema="v10"] .db-desp .db-corpo.db-fala{margin-top:8px;padding-top:0;border-top:0}
+html[data-tema="v10"] .db-autor .db-dh{margin-left:4px}
 html[data-tema="v10"] .db-vazio{margin:0;font-size:14px;color:var(--db-cinza)}
 html[data-tema="v10"] .db .ae-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db .ae-acoes .btn-mini{padding:6px 14px;min-height:32px;font-size:13px}
@@ -7929,7 +7934,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.52</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.53</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13167,28 +13172,49 @@ function dbMinhaAcoes(x){
   return `<div class="db-acoes db-sem-bt"><button type="button" class="db-meu" onclick="editarAndamento('${x.id}')" title="Editar esta anotação sua; a versão anterior fica no histórico">Editar</button>`
     + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
 }
+// F1109 · "pergunta (A): resposta (P): réplica" → falas; só inicial de colaborador conhecido abre fala
+function dbColPorInicial(ini){ return [...D.colPorId.values()].find(c=>String(c.inicial||"").toUpperCase()===ini); }
+function dbFalas(t, ini){
+  const out = []; let de = 0, quem = ini || "?";
+  for(const m of String(t).matchAll(/\s\(\s*([A-Za-z]{1,2})\s*\)\s*[:;]\s*/g)){
+    const i = m[1].toUpperCase(); if(!dbColPorInicial(i)) continue;
+    const tr = t.slice(de, m.index).trim(); if(tr) out.push({ini:quem, t:tr});
+    quem = i; de = m.index + m[0].length;
+  }
+  const tr = t.slice(de).trim(); if(tr || !out.length) out.push({ini:quem, t:tr});
+  return out;
+}
 function dbDespacho(k, ands, comp){
   const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
   // F1003 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
   // cartão a partir da 4ª, de 10 em 10, no mesmo formato; sem Anotar/Responder/Prorrogar (pedido do Paulo, 02.12.2026)
-  const topo = notas.filter(a=>!a.responde_a), vis = topo.slice(0, 3);
-  const nAnt = _dbAnt.get(k.id)|0, ants = topo.slice(3, 3 + nAnt), aberto = nAnt > 0;
-  const nota = vis[0];
-  const umaNota = x => {
+  // F1109 · conversa do dia (método do Paulo no To Do): as falas do mesmo dia formam um bloco, com a data
+  // uma vez e as falas em ordem; o cartão mostra os 3 últimos dias e abre os anteriores de 10 em 10 dias
+  const topo = notas.filter(a=>!a.responde_a), dias = [];
+  for(const x of topo){ const d = dataSP(x.criado_em); if(!dias.length || dias[dias.length-1].d!==d) dias.push({d, ns:[]}); dias[dias.length-1].ns.push(x); }
+  const nAnt = _dbAnt.get(k.id)|0, vis = dias.slice(0, 3), ants = dias.slice(3, 3 + nAnt), aberto = nAnt > 0;
+  const nota = topo[0], nAntes = dias.slice(3).reduce((s, g)=>s + g.ns.length, 0);
+  const umaNota = (x, seg) => {
     const au = D.colPorId.get(x.autor_id), resp = notas.find(a=>a.responde_a===x.id && !/^↳ /.test(a.texto||""));   // F990 · a providência já está no texto da anotação
     const t = String(x.texto||""), longo = t.length > 900 || t.split("\n").length > 12;
-    return `<div class="db-corpo"><span class="db-quem" style="background:${esc((au||{}).cor||"#6B7070")}" aria-hidden="true">${esc((au||{}).inicial||"?")}</span><div>
-        <div class="db-autor">${esc((au||{}).nome||"Equipe")}</div>
-        <p class="db-txt${longo ? " db-longo" : ""}">${dbDataHora(x.criado_em)}${esc(t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
-        ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>`;
+    const h = /T\d{2}:\d{2}/.test(String(x.criado_em||"")) && x.origem!=="todo" ? horaSP(x.criado_em) : "";
+    // a fala importada do To Do traz as respostas do dia na mesma linha: "(A): …" abre fala nova
+    const falas = dbFalas(t, (au||{}).inicial);
+    const quem = (ini, c) => `<span class="db-quem" style="background:${esc(c||"#6B7070")}" aria-hidden="true">${esc(ini||"?")}</span>`;
+    const extra = falas.slice(1).map(f => { const c = dbColPorInicial(f.ini);
+      return `<div class="db-corpo db-fala">${quem(f.ini, (c||{}).cor)}<div><div class="db-autor">${esc((c||{}).nome||f.ini)}</div><p class="db-txt">${esc(f.t)}</p></div></div>`; }).join("");
+    return `<div class="db-corpo${seg ? " db-fala" : ""}">${quem((au||{}).inicial, (au||{}).cor)}<div>
+        <div class="db-autor">${esc((au||{}).nome||"Equipe")}${h ? ` <span class="db-dh">${h}</span>` : ""}</div>
+        <p class="db-txt${longo ? " db-longo" : ""}">${esc(falas[0] ? falas[0].t : t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
+        ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>${extra}`;
   };
-  let lista = "", dia = "";
-  for(const x of ants){ const d = dataSP(x.criado_em); if(d!==dia){ lista += `<div class="db-dia">${fmtBarra(d)}</div>`; dia = d; } lista += umaNota(x); }
-  const corpo = nota ? vis.map(umaNota).join("") : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
-  const resto = topo.length - 3 - ants.length;
-  const ant = `<button type="button" class="db-ant" aria-expanded="${aberto}" onclick="dbVerAnt('${k.id}', ${aberto ? 0 : 10})">${aberto ? "Recolher" : `Anteriores${topo.length>3 ? ` (${topo.length-3})` : ""}<span class="sr-only">: ver anotações anteriores</span>`}</button>`;
-  const mais = aberto && resto > 0 ? `<button type="button" class="db-ant" onclick="dbVerAnt('${k.id}', ${nAnt+10})">Ver mais ${Math.min(10, resto)}</button>` : "";
+  const umDia = g => `<div class="db-conversa"><div class="db-dia">${fmtBarra(g.d)}</div>${g.ns.slice().reverse().map((x, i)=>umaNota(x, i>0)).join("")}</div>`;
+  const lista = ants.map(umDia).join("");
+  const corpo = nota ? vis.map(umDia).join("") : `<p class="db-vazio">Sem anotação da equipe neste caso.</p>`;
+  const resto = dias.length - 3 - ants.length;
+  const ant = `<button type="button" class="db-ant" aria-expanded="${aberto}" onclick="dbVerAnt('${k.id}', ${aberto ? 0 : 10})">${aberto ? "Recolher" : `Anteriores${nAntes ? ` (${nAntes})` : ""}<span class="sr-only">: ver anotações anteriores</span>`}</button>`;
+  const mais = aberto && resto > 0 ? `<button type="button" class="db-ant" onclick="dbVerAnt('${k.id}', ${nAnt+10})">Ver mais ${Math.min(10, resto)} dias</button>` : "";
   return `<section class="db db-desp" aria-label="Andamentos do Escritório">
     <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>Andamentos do Escritório</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
     ${comp ? `<div class="db-escrever">${comp}</div>` : ""}${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;

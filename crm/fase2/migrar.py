@@ -27,6 +27,14 @@ import argparse, datetime, hashlib, json, os, pathlib, re, sys, unicodedata, url
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ENTRADA = RAIZ / "data" / "crm.json"
 
+sys.path.insert(0, str(RAIZ))
+from sync_todo import falas_do_texto   # noqa: E402  F1109 · conversa do dia
+
+# F1109 · a partir desta data o bloco do dia do To Do é UMA linha que cresce (id pelo dia, texto
+# atualizado); antes dela fica o id pelo texto, para o histórico já importado não duplicar
+CONVERSA_DESDE = "2026-12-08"
+RE_SUFIXO_TAREFA = re.compile(r"(?: · tarefa \d{2}/\d{2})+\s*$")
+
 NS = uuid.UUID("5f0aa3f0-90a1-4a4e-9e6b-7a2b1c3d4e5f")  # namespace fixo do CRM
 
 LISTA_FASE = {
@@ -473,14 +481,20 @@ def mapear(dados, cpf_por_nome=None):
                     pagamentos[pg["todo_item_id"]] = pg
 
         for a in t["andamentos"]:
-            aid = uid("andamento", kid, a["data"], md5(a["texto"]))
+            dia = a["data"] >= CONVERSA_DESDE
+            aid = uid("andamento", kid, a["data"], "dia" if dia else md5(a["texto"]))
+            if dia and aid in andamentos:
+                # dois blocos com a mesma data (gravados antes da F1109): o de baixo é o mais antigo
+                ant = andamentos[aid]
+                a = dict(a, texto=a["texto"] + (f" ({ant['_inicial']}): " if ant["_inicial"] != "?" else " ") + ant["texto"])
             andamentos[aid] = {
                 "id": aid, "caso_id": kid,
                 "autor_id": ("__INICIAL__", a["inicial"]) if a["inicial"] != "?" else None,
                 "criado_em": a["data"] + "T12:00:00" + TZ,
                 "texto": a["texto"], "origem": "todo", "todo_sync": True,
                 # usados só pelo anti-eco, removidos antes do insert:
-                "_dia": a["data"], "_md5": md5(a["texto"]),
+                "_dia": a["data"], "_md5": md5(a["texto"]), "_conversa": dia,
+                "_inicial": a["inicial"],
             }
 
         # checklist do To Do ("0 de 4") -> cada item é classificado: dados
@@ -1253,8 +1267,22 @@ def anti_eco(linhas, existentes_app):
     """Remove blocos importados do To Do que são eco de andamentos criados no
     app (a escrita dupla devolve o texto ao To Do; sem isto, duplicaria).
     existentes_app: conjunto de (caso_id, dia, md5(texto))."""
-    return [a for a in linhas
-            if (a["caso_id"], a["_dia"], a["_md5"]) not in existentes_app]
+    out = []
+    for a in linhas:
+        if (a["caso_id"], a["_dia"], a["_md5"]) in existentes_app:
+            continue
+        # F1109 · no bloco do dia, cada fala escrita no CRM já é andamento próprio: sai do texto importado
+        ini = a.get("_inicial") if a.get("_inicial") not in (None, "?") else None
+        falas = falas_do_texto(ini, a["texto"])
+        resto = [(i, t) for i, t in falas
+                 if (a["caso_id"], a["_dia"], md5(RE_SUFIXO_TAREFA.sub("", t))) not in existentes_app]
+        if not resto:
+            continue
+        if len(resto) < len(falas):
+            a = dict(a, texto=" ".join((f"({i}): " if n else "") + t for n, (i, t) in enumerate(resto)),
+                     autor_id=("__INICIAL__", resto[0][0]) if resto[0][0] else None)
+        out.append(a)
+    return out
 
 
 def _limpar(a):
@@ -2095,6 +2123,7 @@ def subir_rest(mapa):
         # tarefa sem espécie reconhecível: o caso vai sem a coluna (ver abaixo)
         ("casos_sem_especie", "casos", "merge-duplicates", "id"),
         ("andamentos", "andamentos", "ignore-duplicates", "id"),
+        ("andamentos_dia", "andamentos", "merge-duplicates", "id"),
         ("eventos", "eventos", "ignore-duplicates", "caso_id,tipo,data_hora"),
         ("tarefas", "tarefas", "merge-duplicates", "id"),
         # P4 · a etapa do caso sem data no To Do vai sem a coluna: a data de entrega dada no CRM fica
@@ -2211,6 +2240,9 @@ def subir_rest(mapa):
     memo_arq = os.environ.get("SYNC_HASHES")
     memo, memo_em = ler_memo(memo_arq)
     memo_novo = {}
+    # F1109 · o bloco do dia (desde CONVERSA_DESDE) cresce ao longo do dia: mesma linha, texto atualizado
+    mapa["andamentos_dia"] = [a for a in mapa.get("andamentos") or [] if a.get("_conversa")]
+    mapa["andamentos"] = [a for a in mapa.get("andamentos") or [] if not a.get("_conversa")]
     for chave_mapa, tabela, res, conflito in ordem:
         linhas = resolver(mapa.get(chave_mapa, []))
         iguais = 0

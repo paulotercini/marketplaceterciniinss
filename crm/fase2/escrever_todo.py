@@ -59,11 +59,41 @@ def prepend_corpo(corpo_atual, bloco):
     return bloco + ("\n\n" + corpo_atual if corpo_atual else "")
 
 
+def juntar_ao_dia(corpo_atual, bloco):
+    """F1109 · conversa do dia (método do Paulo no To Do): se o bloco do topo já é de hoje, a fala entra
+    no fim dele ("07.12.2026 (P): pergunta (A): resposta"); senão, bloco novo no topo."""
+    corpo = (corpo_atual or "").strip("\n")
+    data, fala = bloco[:10], bloco[10:]
+    if not fala.startswith(" (") or not corpo.startswith(data + " ("):
+        return prepend_corpo(corpo_atual, bloco)
+    fim = corpo.find("\n\n")
+    fim = len(corpo) if fim < 0 else fim
+    return corpo[:fim].rstrip() + fala + corpo[fim:]
+
+
+def tirar_bloco(corpo, bloco):
+    """Retira a fala do corpo: o bloco inteiro, a fala de abertura (o dia fica com as seguintes) ou
+    uma fala do meio do dia (F1109). Devolve o corpo igual quando não acha."""
+    corpo = corpo or ""
+    data, fala = bloco[:10], bloco[10:]
+    if bloco + " (" in corpo:
+        return corpo.replace(bloco + " (", data + " (", 1)
+    if bloco in corpo:
+        return corpo.replace(bloco, "", 1).replace("\n\n\n", "\n\n").strip("\n")
+    if fala.startswith(" (") and fala in corpo:
+        return corpo.replace(fala, "", 1)
+    return corpo
+
+
 def trocar_bloco(corpo, velho, novo):
     """Troca no corpo da tarefa o bloco da versão anterior pelo da editada (F544).
     Devolve None quando o bloco antigo não está lá (o To Do já foi mexido à mão)."""
     corpo = corpo or ""
-    return corpo.replace(velho, novo, 1) if velho in corpo else None
+    if velho in corpo:
+        return corpo.replace(velho, novo, 1)
+    if velho[10:].startswith(" (") and velho[10:] in corpo:   # F1109 · fala no meio do bloco do dia
+        return corpo.replace(velho[10:], novo[10:], 1)
+    return None
 
 
 def _rest(metodo, caminho, corpo=None, prefer=None):
@@ -345,11 +375,10 @@ def escrever_anotacoes(rest=None, gc=None):
                     continue
                 corpo = (gc.get_task(lid, tid).get("body") or {}).get("content") or ""
                 if grupo == "novas":
-                    gc.update_task_body(lid, tid, prepend_corpo(corpo, bloco(a, com_datas(a["texto"], a.get("andamento_tarefas")))))
+                    gc.update_task_body(lid, tid, juntar_ao_dia(corpo, bloco(a, com_datas(a["texto"], a.get("andamento_tarefas")))))
                     muda = {"todo_sync": True, "todo_texto_antes": None}
                 elif grupo == "apagadas":
-                    velho = bloco(a, a.get("todo_texto_antes") or a["texto"])
-                    novo = corpo.replace(velho, "").replace("\n\n\n", "\n\n").strip("\n")
+                    novo = tirar_bloco(corpo, bloco(a, a.get("todo_texto_antes") or a["texto"]))
                     if novo != corpo:
                         gc.update_task_body(lid, tid, novo)
                     muda = {"todo_sync": False, "todo_texto_antes": None}   # restaurada, volta ao topo
