@@ -55963,13 +55963,15 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   if(a.importante && !d.importante) corpo.importante=true;
   if(!d.datajud && a.datajud) corpo.datajud=a.datajud;
   if(!d.trf3 && a.trf3) corpo.trf3=a.trf3;
+  // coleta do Meu INSS (PAT) por protocolo: a do incorporado não fica na casca
+  if(a.pat && typeof a.pat==="object") corpo.pat={...a.pat, ...(d.pat||{})};
   // as marcas de número levado ("mov:") e de fusão são do incorporado, não do destino
   const arqA = Object.fromEntries(Object.entries(a.arquivados||{}).filter(([ch])=>!/^mov:/.test(ch) && ch!=="fundido"));
   corpo.arquivados={...arqA,...(d.arquivados||{})};
   for(const p of protocolosDoCaso(a)) if(!protocolosDoCaso(d).includes(p)) corpo.arquivados[`add:prot:${p}`]={de:a.id, por:eu.id, em:new Date().toISOString()};
   // F221 · o que a fusão pôs no destino, para o desfazer tirar (campos herdados e itens somados às listas)
   const fora = (x, y) => (x||[]).filter(v=>!(y||[]).includes(v));
-  registro.volta = {herdou:Object.keys(corpo).filter(f=>!["protocolos","nbs","processos","datajud_multi","crps_nups","crps_nup","crps","marcadores","arquivados"].includes(f)),
+  registro.volta = {herdou:Object.keys(corpo).filter(f=>!["protocolos","nbs","processos","datajud_multi","crps_nups","crps_nup","crps","pat","marcadores","arquivados"].includes(f)),
     prot:fora(protocolosDoCaso(a), protocolosDoCaso(d)), nbs:nbsNovos.map(soDig), proc:procsNovos.map(p=>soDig(p.numero)),
     dj:fora(Object.keys(a.datajud_multi||{}), Object.keys(d.datajud_multi||{})), nup:fora(nupsDoCaso(a), nupsDoCaso(d)).map(soDig),
     marc:fora(a.marcadores, d.marcadores), arq:fora(Object.keys(corpo.arquivados), Object.keys(d.arquivados||{}))};
