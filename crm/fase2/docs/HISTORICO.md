@@ -1678,3 +1678,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 
 - F1123 (07.12.2026): zap_plantao e sugestão de andamento só afirmam ato processual (perícia, audiência, sentença) com andamento oficial; etapa e anotação não comprovam, e fato do INSS não se mistura com o judicial.
 - F1124 (07.12.2026, aprovada pelo Paulo): emoji no início de texto de tela (rótulos, títulos, botões, title/aria-label) retirado e travessão no texto de tela trocado por dois-pontos; preservados 📎, 📁, 🎤, ✓✔ e setas, que marcam estado ou conteúdo de mensagem; mensagens ao cliente não mudam.
+- F1125 (07.12.2026, v15.54): painel do cliente (lista Escritório e demais listas) não fica no esqueleto das Anotações: leitura com limite de 15 s (AbortSignal.timeout), "Não carregou" com botão Tentar de novo (data-pc="ult"), linha sem caso diz "Sem anotação da equipe.". Motivo: banco fora do ar às 17h13 deixava o quadro carregando para sempre. Prova f1125.
