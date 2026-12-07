@@ -7929,7 +7929,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.50</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.51</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -22852,7 +22852,7 @@ async function aplicarFichaIA(){
   const c = D.cliPorId.get(cliId), ks = D.casosDoCliente.get(cliId)||[];
   const campos = Object.fromEntries(acoes.filter(a=>a.tipo==="campo").map(a=>[a.campo, a.valor||null]));
   const antesCli = Object.fromEntries(Object.keys(campos).map(f=>[f, c[f]??null]));
-  const antesProc = new Map();
+  const antesProc = new Map(), andsFora = [];
   try{
     if(Object.keys(campos).length){
       await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(campos)});
@@ -22865,6 +22865,7 @@ async function aplicarFichaIA(){
       const fora = new Set(atos.filter(a=>a.tipo==="processo_remover").map(a=>soDig(a.numero)));
       const naoNosso = new Set(atos.filter(a=>a.tipo==="processo_nao_nosso").map(a=>soDig(a.numero)));
       await salvarProcessos(k.id, lista.filter(p=>!fora.has(soDig(p.numero))).map(p=>naoNosso.has(soDig(p.numero))?{...p, nosso:false}:p));
+      for(const n of fora) andsFora.push([k.id, n, await marcarAndamentosDoProcesso(k.id, n, true)]);   // F1115
     }
   }catch(e){ return aviso("Não foi possível gravar a correção"); }
   const k = ks.find(x=>x.fase!=="encerrado");
@@ -22878,6 +22879,7 @@ async function aplicarFichaIA(){
       Object.assign(c, antesCli);
     }
     for(const [id, lista] of antesProc) await salvarProcessos(id, lista);
+    for(const [id, n, ids] of andsFora) await marcarAndamentosDoProcesso(id, n, false, ids);
     nota(`Correção da ficha (IA) desfeita: ${resumo}`);
     repintarFicha();
   });
@@ -52529,10 +52531,25 @@ async function alternarNossoProcesso(casoId, numero){
 }
 async function removerProcesso(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  if(!await confirmar(`Tirar o processo ${fmtProc(numero)} deste caso?\n\nOs andamentos já gravados continuam no histórico.`)) return;
+  if(!await confirmar(`Tirar o processo ${fmtProc(numero)} deste caso?\n\nOs andamentos desse processo também serão retirados (com Desfazer).`)) return;
   const antes = processosDoCaso(k);
   await salvarProcessos(casoId, antes.filter(p=>soDig(p.numero)!==soDig(numero)));
-  avisoDesfazer(`Processo ${fmtProc(numero)} retirado do caso`, () => salvarProcessos(casoId, antes));   // F1112
+  const ids = await marcarAndamentosDoProcesso(casoId, numero, true);
+  avisoDesfazer(`Processo ${fmtProc(numero)} retirado do caso${ids.length?`, com ${ids.length} andamento(s)`:""}`,
+    async () => { await salvarProcessos(casoId, antes); await marcarAndamentosDoProcesso(casoId, numero, false, ids); });   // F1112
+}
+// F1115 · retirar o processo exclui (lógico, coluna excluir) os andamentos que citam o número; Desfazer devolve os mesmos ids
+async function marcarAndamentosDoProcesso(casoId, numero, excluir, ids){
+  const d = soDig(numero); if(d.length < 15) return [];
+  if(!ids){
+    const ands = await api(`/rest/v1/andamentos?caso_id=eq.${casoId}&excluir=is.false&origem=neq.app&select=id,texto`).catch(()=>[]) || [];
+    ids = ands.filter(a=>soDig(a.texto||"").includes(d)).map(a=>a.id);
+  }
+  if(!ids.length) return [];
+  await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir})}).catch(()=>{});
+  const set = new Set(ids);
+  for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(set.has(b.id)) b.excluir = excluir;
+  return ids;
 }
 // o quadro de gerência, nos moldes do que a aba 🖥 Recurso já faz com os NUPs
 function gerenciaProcessos(k){

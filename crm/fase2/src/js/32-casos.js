@@ -496,10 +496,25 @@ async function alternarNossoProcesso(casoId, numero){
 }
 async function removerProcesso(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  if(!await confirmar(`Tirar o processo ${fmtProc(numero)} deste caso?\n\nOs andamentos já gravados continuam no histórico.`)) return;
+  if(!await confirmar(`Tirar o processo ${fmtProc(numero)} deste caso?\n\nOs andamentos desse processo também serão retirados (com Desfazer).`)) return;
   const antes = processosDoCaso(k);
   await salvarProcessos(casoId, antes.filter(p=>soDig(p.numero)!==soDig(numero)));
-  avisoDesfazer(`Processo ${fmtProc(numero)} retirado do caso`, () => salvarProcessos(casoId, antes));   // F1112
+  const ids = await marcarAndamentosDoProcesso(casoId, numero, true);
+  avisoDesfazer(`Processo ${fmtProc(numero)} retirado do caso${ids.length?`, com ${ids.length} andamento(s)`:""}`,
+    async () => { await salvarProcessos(casoId, antes); await marcarAndamentosDoProcesso(casoId, numero, false, ids); });   // F1112
+}
+// F1115 · retirar o processo exclui (lógico, coluna excluir) os andamentos que citam o número; Desfazer devolve os mesmos ids
+async function marcarAndamentosDoProcesso(casoId, numero, excluir, ids){
+  const d = soDig(numero); if(d.length < 15) return [];
+  if(!ids){
+    const ands = await api(`/rest/v1/andamentos?caso_id=eq.${casoId}&excluir=is.false&origem=neq.app&select=id,texto`).catch(()=>[]) || [];
+    ids = ands.filter(a=>soDig(a.texto||"").includes(d)).map(a=>a.id);
+  }
+  if(!ids.length) return [];
+  await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir})}).catch(()=>{});
+  const set = new Set(ids);
+  for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(set.has(b.id)) b.excluir = excluir;
+  return ids;
 }
 // o quadro de gerência, nos moldes do que a aba 🖥 Recurso já faz com os NUPs
 function gerenciaProcessos(k){
