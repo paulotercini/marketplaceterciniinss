@@ -100,5 +100,9 @@ jobs:
           echo "ligada ao WhatsApp antes: ${antes:-sem leitura} · depois: ${agora:-sem leitura}"
           if [ "$antes" = sim ] && [ "$agora" = nao ]; then voltar "a ponte não voltou a ligar ao WhatsApp"; fi
           if [ "$mudou_transcricao" = 1 ]; then pm2 restart transcricao-audios --update-env || echo "transcricao-audios não reiniciou (confira no servidor)"; fi
+          # F1110 · rotação dos logs do pm2 (81 MB sem rotação em 06.12.2026); não reinicia a ponte
+          pm2 describe pm2-logrotate >/dev/null 2>&1 || pm2 install pm2-logrotate >/dev/null || echo "pm2-logrotate não instalou (confira no servidor)"
+          pm2 set pm2-logrotate:max_size 10M >/dev/null || true
+          pm2 set pm2-logrotate:retain 5 >/dev/null || true
           pm2 save >/dev/null
           REMOTO
