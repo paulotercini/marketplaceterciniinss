@@ -801,7 +801,8 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `Não aponte: fatos do próprio escritório (documento recebido, atendimento agendado, peça em preparo, cobrança feita pelo escritório); ` +
     `explicação de como o processo funciona e do próximo passo esperado ("agora vai para julgamento do juiz", "o juiz vai decidir se agenda ` +
     `nova perícia", "o processo sobe ao tribunal", "o laudo tem várias páginas"); situação pendente ("aguarda", "ainda não houve decisão", ` +
-    `"ainda não foi divulgado"), salvo se um fato oficial mostrar que o ato já aconteceu; o que o próprio cliente contou na pergunta; ` +
+    `"ainda não foi divulgado"), salvo se um fato oficial mostrar que o ato já aconteceu; o que o próprio cliente contou na pergunta e a ` +
+    `reação a isso ("que bom que o senhor saiu confiante da perícia"); ` +
     `tempo médio dito como média; "o escritório acompanha". Na dúvida sobre um ponto, não aponte.\n\n` +
     `<fatos>\n${fatosDoCaso(casos)}\n</fatos>\n\n<pergunta_do_cliente>\n${mascararMenosDatas(pergunta).slice(0, 800)}\n</pergunta_do_cliente>\n\n` +
     `<resposta>\n${mascararMenosDatas(String(resposta || "").split(/Atenção ao golpe/i)[0])}\n</resposta>`;
@@ -2078,12 +2079,22 @@ if (typeof Deno !== "undefined") {
       if (!CHAVE_IA) return json({ erro: "sem ANTHROPIC_API_KEY" }, 503);
       const v = corpo.verificar as Record<string, unknown>;
       if (!/^[0-9a-f-]{36}$/i.test(String(v.conversa || ""))) return json({ erro: "conversa inválida" }, 400);
-      const resposta = String(v.resposta || "");
-      if (!citaFato(resposta)) return json({ aprovada: true, chamou: false });
+      let resposta = String(v.resposta || "");
       try {
+        // F1133 · gerar: a sugestão de andamento (promptAndamento) responde à pergunta real com os fatos até a data
+        if (/^[0-9a-f-]{36}$/i.test(String(v.msg || ""))) {
+          const a: Andamento | null = await rpc("zap_andamento_pegar", { p_msg: v.msg });
+          if (!a) return json({ gerada: false, ref: v.ref ?? null });
+          const ate = Date.parse(String(v.ate || "")) || Date.now();
+          a.casos = (a.casos || []).map((k) => ({ ...k, expedientes: [], andamentos: (k.andamentos || []).filter((x) => Date.parse(x.em) <= ate) }));
+          const g = await claude(promptAndamento(a, new Date(ate)), ESQ_ANDAMENTO);
+          if (g.sugerir !== true || !String(g.mensagem || "").trim()) return json({ gerada: false, ref: v.ref ?? null });
+          resposta = String(g.mensagem).trim();
+        }
+        if (!citaFato(resposta)) return json({ aprovada: true, chamou: false, resposta, ref: v.ref ?? null });
         const casos = await rpc("zap_fatos_conversa", { p_conversa: v.conversa, p_ate: v.ate || new Date().toISOString() });
         const r = await claude(promptVerificar(resposta, casos, String(v.pergunta || "")), ESQ_VERIFICAR);
-        return json({ ...r, chamou: true, ref: v.ref ?? null });
+        return json({ ...r, chamou: true, resposta, ref: v.ref ?? null });
       } catch (e) { return json({ erro: String(e).slice(0, 500), ref: v.ref ?? null }, 500); }
     }
     if (typeof corpo.andamento === "string") {
