@@ -1670,4 +1670,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1115 (07.12.2026, v15.51): retirar processo do caso (✕ e Corrigir a ficha) exclui logicamente (andamentos.excluir) os andamentos que citam o número; Desfazer os devolve (pedido do Paulo).
 - F1116 (07.12.2026): sugestão aprofundada do WhatsApp lê os 6 últimos andamentos de portal de CADA caso do cliente (antes 60 no total) e só aponta pendência que nem o último andamento do caso responde.
 - F1117 (07.12.2026, v15.52): Corrigir a ficha registra ou passa NB, protocolo e NUP do CRPS entre casos, passa processo e andamento a outro caso; a IA localiza os números nos casos e andamentos do cliente (sem perguntar ao colaborador). Confirmação e Desfazer.
-- F1118 (07.12.2026): auditoria com as skills unslop, webapp-testing, ui-ux-pro-max e graphify; faixa do cartão Prazos e tarefas (.tq-cab) sem caixa alta, conforme a decisão da F874.
+- F1119 (07.12.2026): auditoria com as skills unslop, webapp-testing, ui-ux-pro-max e graphify; faixa do cartão Prazos e tarefas (.tq-cab) sem caixa alta, conforme a decisão da F874.
