@@ -7929,7 +7929,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.51</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.52</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -22821,7 +22821,7 @@ async function pedirIaZap(cliId, acao){
 function corrigirFichaIA(cliId){
   const c = D.cliPorId.get(cliId); if(!c) return;
   caixa(`<h3 style="margin:0 0 8px">Corrigir a ficha <small class="meio-sub">· ${esc(c.nome)}</small></h3>
-    <textarea id="cf-pedido" rows="3" style="width:100%" placeholder="ex.: retire o processo 5001234-56.2024.4.03.6314, que não é nosso; o bairro é Centro"></textarea>
+    <textarea id="cf-pedido" rows="3" style="width:100%" placeholder="ex.: retire o processo judicial que não é nosso; registre no caso o recurso do benefício pedido em 17/04/2025; o bairro é Centro"></textarea>
     <p class="meio-sub">A IA propõe as alterações; nada é gravado antes da sua confirmação.</p>
     <button class="btn-rap forte" id="cf-btn" onclick="propostaFichaIA('${cliId}')">Propor</button>`);
   setTimeout(()=>document.getElementById("cf-pedido")?.focus(), 0);
@@ -22840,7 +22840,13 @@ async function propostaFichaIA(cliId){
   catch(e){ if(b){ b.disabled = false; b.textContent = "Propor"; } return aviso("A IA não respondeu. Tente de novo."); }
   const acoes = (r&&r.acoes)||[];
   if(!acoes.length) return caixa(`<h3>Corrigir a ficha</h3><p>${esc((r&&r.resumo)||"A IA não encontrou alteração a fazer.")}</p>`);
+  const nomeK = id => { const k = D.casoPorId.get(id); return k ? esc(tituloCaso(k)) : "outro caso"; };
+  const LISTA = {nbs:"o NB", protocolos:"o protocolo", crps_nups:"o recurso (NUP)"};
   const linha = a => a.tipo==="campo" ? `${esc(a.campo)}: ${esc(c[a.campo]??"vazio")} → <b>${esc(a.valor??"vazio")}</b>`
+    : a.tipo==="numero_incluir" ? `Registrar ${LISTA[a.lista]} <b>${esc(a.numero)}</b> em ${nomeK(a.caso_id)}`
+    : a.tipo==="numero_mover" ? `Passar ${LISTA[a.lista]} <b>${esc(a.numero)}</b> de ${nomeK(a.caso_id)} para ${nomeK(a.para_caso)}`
+    : a.tipo==="processo_mover" ? `Passar o processo <b>${esc(fmtProc(a.numero))}</b> de ${nomeK(a.caso_id)} para ${nomeK(a.para_caso)}`
+    : a.tipo==="andamento_mover" ? `Passar um andamento de ${nomeK(a.caso_id)} para ${nomeK(a.para_caso)}`
     : `${a.tipo==="processo_remover"?"Retirar do caso":"Marcar como não nosso"} o processo <b>${esc(fmtProc(a.numero))}</b>`;
   window._cfAcoes = {cliId, acoes, resumo:r.resumo||pedido};
   caixa(`<h3 style="margin:0 0 8px">Confirmar a correção</h3><ul>${acoes.map(a=>`<li>${linha(a)}</li>`).join("")}</ul>
@@ -22852,16 +22858,37 @@ async function aplicarFichaIA(){
   const c = D.cliPorId.get(cliId), ks = D.casosDoCliente.get(cliId)||[];
   const campos = Object.fromEntries(acoes.filter(a=>a.tipo==="campo").map(a=>[a.campo, a.valor||null]));
   const antesCli = Object.fromEntries(Object.keys(campos).map(f=>[f, c[f]??null]));
-  const antesProc = new Map(), andsFora = [];
+  const antesProc = new Map(), andsFora = [], antesCaso = new Map(), andsMovidos = [];
   try{
     if(Object.keys(campos).length){
       await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(campos)});
       Object.assign(c, campos);
     }
+    // F1117 · números (NB, protocolo, NUP), processo e andamento entre casos do cliente; o antes de cada caso volta no Desfazer
+    for(const a of acoes.filter(x=>x.lista)){
+      for(const [id, add] of [[a.caso_id, a.tipo==="numero_incluir"], ...(a.tipo==="numero_mover"?[[a.para_caso, true]]:[])]){
+        const k = D.casoPorId.get(id); if(!k || !ks.includes(k)) continue;
+        const atual = Array.isArray(k[a.lista]) ? k[a.lista] : [];
+        if(!antesCaso.has(id)) antesCaso.set(id, {}); const ac = antesCaso.get(id); if(!(a.lista in ac)) ac[a.lista] = atual;
+        const novo = add ? [...new Set([...atual, a.numero])] : atual.filter(n=>soDig(n)!==a.numero);
+        await patchCaso(id, {[a.lista]:novo}); k[a.lista] = novo;
+      }
+    }
+    for(const a of acoes.filter(x=>x.tipo==="processo_mover")){
+      const de = D.casoPorId.get(a.caso_id), para = D.casoPorId.get(a.para_caso); if(!de || !para) continue;
+      const p = processosDoCaso(de).find(x=>soDig(x.numero)===soDig(a.numero)); if(!p) continue;
+      for(const k of [de, para]) if(!antesProc.has(k.id)) antesProc.set(k.id, processosDoCaso(k));
+      await salvarProcessos(de.id, processosDoCaso(de).filter(x=>soDig(x.numero)!==soDig(a.numero)));
+      await salvarProcessos(para.id, [...processosDoCaso(para), p]);
+    }
+    for(const a of acoes.filter(x=>x.tipo==="andamento_mover")){
+      await api(`/rest/v1/andamentos?id=eq.${a.andamento_id}&caso_id=eq.${a.caso_id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:a.para_caso})});
+      andsMovidos.push(a);
+    }
     for(const k of ks){
-      const atos = acoes.filter(a=>a.tipo!=="campo" && a.caso_id===k.id && processosDoCaso(k).some(p=>soDig(p.numero)===soDig(a.numero)));
+      const atos = acoes.filter(a=>(a.tipo==="processo_remover"||a.tipo==="processo_nao_nosso") && a.caso_id===k.id && processosDoCaso(k).some(p=>soDig(p.numero)===soDig(a.numero)));
       if(!atos.length) continue;
-      const lista = processosDoCaso(k); antesProc.set(k.id, lista);
+      const lista = processosDoCaso(k); if(!antesProc.has(k.id)) antesProc.set(k.id, lista);
       const fora = new Set(atos.filter(a=>a.tipo==="processo_remover").map(a=>soDig(a.numero)));
       const naoNosso = new Set(atos.filter(a=>a.tipo==="processo_nao_nosso").map(a=>soDig(a.numero)));
       await salvarProcessos(k.id, lista.filter(p=>!fora.has(soDig(p.numero))).map(p=>naoNosso.has(soDig(p.numero))?{...p, nosso:false}:p));
@@ -22880,6 +22907,8 @@ async function aplicarFichaIA(){
     }
     for(const [id, lista] of antesProc) await salvarProcessos(id, lista);
     for(const [id, n, ids] of andsFora) await marcarAndamentosDoProcesso(id, n, false, ids);
+    for(const [id, campos] of antesCaso){ await patchCaso(id, campos).catch(()=>{}); Object.assign(D.casoPorId.get(id)||{}, campos); }
+    for(const a of andsMovidos) await api(`/rest/v1/andamentos?id=eq.${a.andamento_id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:a.caso_id})}).catch(()=>{});
     nota(`Correção da ficha (IA) desfeita: ${resumo}`);
     repintarFicha();
   });

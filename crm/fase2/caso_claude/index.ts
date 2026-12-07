@@ -54,15 +54,25 @@ Responda SOMENTE um JSON, sem texto fora dele: {"acoes":[...],"resumo":"uma fras
 Ações permitidas:
 - {"tipo":"campo","campo":<um de ${CAMPOS_FICHA.join(", ")}>,"valor":"novo valor"} (data no formato DD/MM/AAAA, como na ficha);
 - {"tipo":"processo_remover","caso_id":"...","numero":"..."} para tirar um processo judicial do caso;
-- {"tipo":"processo_nao_nosso","caso_id":"...","numero":"..."} para manter o processo apenas em acompanhamento, como de outro advogado.
-Use somente caso_id e número que constem da ficha enviada. Quando o pedido disser que o processo "não é nosso" e pedir para tirar ou retirar, use processo_remover.
-Se o pedido não couber nessas ações ou for ambíguo, devolva {"acoes":[],"resumo":"explique em uma frase o que falta"}.`;
+- {"tipo":"processo_nao_nosso","caso_id":"...","numero":"..."} para manter o processo apenas em acompanhamento, como de outro advogado;
+- {"tipo":"processo_mover","caso_id":"<caso de origem>","para_caso":"...","numero":"..."} para passar um processo judicial a outro caso do cliente;
+- {"tipo":"numero_incluir","caso_id":"...","lista":"nbs"|"protocolos"|"crps_nups","numero":"só dígitos"} para registrar no caso um NB (nbs), um protocolo de requerimento do INSS (protocolos) ou o NUP de recurso administrativo ao CRPS (crps_nups);
+- {"tipo":"numero_mover","caso_id":"<origem>","para_caso":"...","lista":"nbs"|"protocolos"|"crps_nups","numero":"..."} para passar esse número a outro caso;
+- {"tipo":"andamento_mover","andamento_id":"...","caso_id":"<origem>","para_caso":"..."} para passar um andamento a outro caso.
+Use somente ids e números que constem da ficha ou dos dados do CRM enviados. Quando o pedido disser que o processo "não é nosso" e pedir para tirar ou retirar, use processo_remover.
+Localize você mesmo nos dados do CRM (casos, andamentos do INSS e do CRPS) o número, a data e o caso a que o pedido se refere: a DER identifica o requerimento, e o recurso administrativo é o NUP de 17 dígitos citado nos andamentos do CRPS ou do INSS. Nunca peça ao colaborador o que esses dados mostram.
+Se o pedido não couber nessas ações ou os dados não trouxerem o número, devolva {"acoes":[],"resumo":"explique em uma frase o que falta"}.`;
 
 export function acoesDe(t: string) {
   const j = JSON.parse((t.match(/\{[\s\S]*\}/) || ["{}"])[0]);
+  const id = (x: unknown) => /^[0-9a-f-]{36}$/i.test(String(x)), num = (x: unknown, n = 10) => String(x || "").replace(/\D/g, "").length >= n;
   const acoes = (Array.isArray(j.acoes) ? j.acoes : []).filter((a: Record<string, unknown>) =>
     (a.tipo === "campo" && CAMPOS_FICHA.includes(String(a.campo)) && typeof a.valor === "string")
-    || ((a.tipo === "processo_remover" || a.tipo === "processo_nao_nosso") && /^[0-9a-f-]{36}$/i.test(String(a.caso_id)) && String(a.numero || "").replace(/\D/g, "").length >= 10));
+    || ((a.tipo === "processo_remover" || a.tipo === "processo_nao_nosso") && id(a.caso_id) && num(a.numero))
+    || (a.tipo === "processo_mover" && id(a.caso_id) && id(a.para_caso) && num(a.numero))
+    || ((a.tipo === "numero_incluir" || (a.tipo === "numero_mover" && id(a.para_caso))) && id(a.caso_id) && ["nbs", "protocolos", "crps_nups"].includes(String(a.lista)) && num(a.numero, 8))
+    || (a.tipo === "andamento_mover" && id(a.andamento_id) && id(a.caso_id) && id(a.para_caso)));
+  for (const a of acoes) if (a.lista) a.numero = String(a.numero).replace(/\D/g, "");
   return { acoes, resumo: String(j.resumo || "").slice(0, 300) };
 }
 
@@ -163,7 +173,14 @@ if (typeof Deno !== "undefined") {
       } catch (e) { return json({ erro: String(e).slice(0, 300) }, 502); }
     }
     if (m.corrigir) {
-      try { return json(acoesDe(await perguntar(pedido, [], token, false, false, true))); }
+      try {
+        // F1117 · a IA localiza NB, protocolo e NUP nos casos e andamentos do cliente, sem perguntar ao colaborador
+        const ks = (await db(`casos?select=id,beneficio,titulo,fase,der,nb,nbs,protocolos,crps_nup,crps_nups,processo&cliente_id=eq.${cli}&excluido=is.null`)) as { id: string }[];
+        const ands = ks.length ? await db(`andamentos?select=id,caso_id,origem,criado_em,texto&caso_id=in.(${ks.map((k) => k.id).join(",")})&excluir=is.false&origem=in.(pat,crps,pje)&order=criado_em.desc&limit=120`) as Record<string, string>[] : [];
+        const dados = `\n\nDados do CRM (casos do cliente):\n${JSON.stringify(ks)}\n\nAndamentos (id, caso, data, texto):\n` +
+          ands.map((a) => `${a.id} | ${a.caso_id} | ${String(a.criado_em).slice(0, 10)} | ${String(a.texto).replace(/\s+/g, " ").slice(0, 220)}`).join("\n");
+        return json(acoesDe(await perguntar(pedido + dados, [], token, false, false, true)));
+      }
       catch (e) { return json({ erro: String(e).slice(0, 300) }, 502); }
     }
     if (m.resumo) {
