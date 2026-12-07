@@ -2099,6 +2099,9 @@ if (typeof Deno !== "undefined") {
           if (!a) return json({ gerada: false, ref: v.ref ?? null });
           const ate = Date.parse(String(v.ate || "")) || Date.now();
           a.casos = (a.casos || []).map((k) => ({ ...k, expedientes: [], andamentos: (k.andamentos || []).filter((x) => Date.parse(x.em) <= ate) }));
+          // F1138 · teste fora do roteiro: a pergunta inventada entra como a última mensagem do cliente
+          if (typeof v.pergunta_sim === "string" && v.pergunta_sim.trim()) a.mensagens = [...(a.mensagens || []),
+            { direcao: "entrada", por_bot: false, tipo: "texto", texto: v.pergunta_sim.slice(0, 1000), momento: new Date(ate).toISOString() }];
           const g = await claude(promptAndamento(a, new Date(ate)), ESQ_ANDAMENTO);
           if (g.sugerir !== true || !String(g.mensagem || "").trim()) return json({ gerada: false, ref: v.ref ?? null });
           resposta = String(g.mensagem).trim();
