@@ -1691,3 +1691,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1135 (07.12.2026): verificador: ato mais recente do mesmo tipo; situação pendente nunca é sem_fonte; fila do TRF3 sem data de registro.
 - F1136 (07.12.2026): verificador: data do ato pela anotação quando o ato é oficial; exame da parte não contradiz laudo pericial; fila do TRF3 é data de consulta.
 - F1137 (07.12.2026): verificador: problemas contra a fila do TRF3 e sem_fonte de situação pendente descartados por código (filtrarProblemas).
+- F1138 (07.12.2026): verificar aceita pergunta_sim (pergunta inventada para teste fora do roteiro, nada enviado).
