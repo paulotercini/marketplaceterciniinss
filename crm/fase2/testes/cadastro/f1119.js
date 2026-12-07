@@ -1,4 +1,4 @@
-// F1118 · Andamentos do Escritório como conversa do dia (método do Paulo no To Do). Banco simulado e dados fictícios.
+// F1119 · Andamentos do Escritório como conversa do dia (método do Paulo no To Do). Banco simulado e dados fictícios.
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -6,7 +6,7 @@ const path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1118";
+const OUT = process.argv[2] || "/tmp/f1119";
 fs.mkdirSync(OUT, { recursive: true });
 
 const PAULO = FIX.colaboradores[0].id, MARCOS = "22222222-2222-2222-2222-222222222222";
@@ -99,7 +99,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("no celular a página não rola de lado", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await ctx.close();
 
-  console.log("=== F1118 · Andamentos do Escritório como conversa do dia ===");
+  console.log("=== F1119 · Andamentos do Escritório como conversa do dia ===");
   console.log("erros de console:", erros.length ? erros : "nenhum");
   const ruins = ok.filter(x => !x[1]).length + erros.length;
   console.log(`${ok.length - ok.filter(x => !x[1]).length}/${ok.length} passaram`);
