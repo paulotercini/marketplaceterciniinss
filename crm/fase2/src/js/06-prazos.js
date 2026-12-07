@@ -292,7 +292,7 @@ function linhaNovidade(a){
   const c = D.cliPorId.get(k.cliente_id) || {};
   return `<div class="nov" data-and="${a.id}">
     <span class="nov-fonte">${esc(rotuloOrigem(a))}</span>
-    ${k.acompanhamento==="manual"?`<span class="nov-manual" title="este caso está marcado como acompanhamento MANUAL: a equipe precisa abrir o portal e checar, o robô não cobre">⚠ CASO MANUAL</span>`:""}
+    ${k.acompanhamento==="manual"?`<span class="nov-manual" title="este caso está marcado como acompanhamento MANUAL: a equipe precisa abrir o portal e checar, o robô não cobre">CASO MANUAL</span>`:""}
     <div class="nov-corpo">
       <div class="nov-cli" data-cli="${c.id||""}"><span class="nov-nome">${esc(c.nome||"cliente sem ficha")}</span>
         ${c.nome?`<button class="olho" title="copiar o nome"
@@ -309,7 +309,7 @@ function linhaNovidade(a){
           title="abre o recurso no e-Recursos e copia o NUP">${iconeFonte("crps")} ${(n=>n?esc(formatarNup(n)):"")(nupNoTexto(a.texto)||crpsNups(k)[0]||"")} ↗</button>`
       :k.processo_link?`<a class="btn-mini" href="${urlOk(k.processo_link)}" target="_blank" rel="noopener">abrir ↗</a>`:"")(grauDoAndamentoPje(a), a.origem==="pje"?linkPjeDoAndamento(a,k):null)}
     ${(i=>`${eventoDaNovidade(a)?`<button class="btn-mini" onclick="periciaRapida(${i})"
-      title="agenda na aba 🩺 e cria o aviso 3 dias úteis antes — um clique"><span aria-hidden="true">🩺 Agendar</span><span class="sr-only">🩺 agendar+aviso</span></button>`:""}${segBtnHtml(i, "📌 dar seguimento")}`)(
+      title="agenda na aba 🩺 e cria o aviso 3 dias úteis antes — um clique"><span aria-hidden="true">Agendar</span><span class="sr-only">agendar+aviso</span></button>`:""}${segBtnHtml(i, "📌 dar seguimento")}`)(
       segRegistrar(a.caso_id, a.texto, a.id, true))}
     ${seguimentoHtml(segNovidades.get(a.id), f=>((D.tarefasPorCaso&&D.tarefasPorCaso.get(f.caso_id))||[]).filter(t=>t.andamento_id===f.id))}
     <button class="btn-mini" data-ler="${a.id}">✔ li</button>
@@ -342,7 +342,7 @@ function novSemCaso(){
   const pjFora = new Set(pjeIgnorados());
   const js = Object.entries(pjeSemCaso()).filter(([d])=>!comCaso.has(d) && !pjFora.has(d)).map(([,x])=>x);
   if(!ps.length && !js.length) return "";
-  return `<h3 class="secao">📥 Sem caso no CRM (${ps.length+js.length})</h3>
+  return `<h3 class="secao">Sem caso no CRM (${ps.length+js.length})</h3>
     ${ps.map(x=>`<div class="nov-linha"><strong>INSS · ${esc(x.nome||"sem nome")}</strong> · protocolo ${esc(x.protocolo)}
       ${x.beneficio?` · ${esc(x.beneficio)}`:""} <span class="meio-sub">${esc(x.motivo||"")}</span>
       ${x.tipo==="sem"
@@ -387,7 +387,7 @@ function secaoDocsNovos(){
         return `<div class="nov-txt"><b>${esc(k.beneficio||"sem caso")}</b> · ${docs.length} documento${docs.length>1?"s":""}: ${
           esc(docs.slice(0,6).map(d=>`${({pje:"PJe",esaj:"e-SAJ",eproc:"eproc",pat:"PAT",crps:"e-Recursos"})[d.origem]||d.origem} ${consertarAcentos(String(d.nome||"")).slice(0,60)}`).join("; "))}${docs.length>6?` e mais ${docs.length-6}`:""}</div>`; }).join("")
       + `</div></div>`; }).join("");
-  return `<details class="docs-novos"${window._docsNovosAberto?" open":""} ontoggle="window._docsNovosAberto=this.open"><summary class="secao">📄 Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
+  return `<details class="docs-novos"${window._docsNovosAberto?" open":""} ontoggle="window._docsNovosAberto=this.open"><summary class="secao">Documentos novos nas últimas 24 h (${ds.length}, ${porCli.size} cliente${porCli.size>1?"s":""})</summary>${blocos}</details>`;
 }
 function renderNovidades(){
   tituloLista("📣 Novidades");
@@ -430,7 +430,7 @@ function renderNovidades(){
   document.getElementById("conteudo-meio").innerHTML =
     `<div class="filtros">${info.length?`<button class="fchip" id="ler-tudo" title="o que pede agenda continua na lista até alguém dar seguimento">✔ marcar as informativas como lidas (${info.length})</button>`:""}${
       nLinks?`<button class="fchip" id="abrir-tudo" title="abre o processo de cada novidade numa aba — PJe ou PAT, conforme a origem">↗ abrir todos os links (${nLinks})</button>`:""}${
-      nPer?`<button class="fchip" id="agendar-tudo" title="para cada perícia/audiência detectada: agenda na aba 🩺 e cria o aviso 3 dias úteis antes (seg–sex)">🩺 agendar ${nPer} perícia(s) + avisos</button>`:""}</div>`
+      nPer?`<button class="fchip" id="agendar-tudo" title="para cada perícia/audiência detectada: agenda na aba 🩺 e cria o aviso 3 dias úteis antes (seg–sex)">agendar ${nPer} perícia(s) + avisos</button>`:""}</div>`
     + semCaso + topo + corpo + secaoDocsNovos();
   const bAbrir=document.getElementById("abrir-tudo");
   if(bAbrir) bAbrir.onclick=abrirTodasNovidades;
@@ -493,7 +493,7 @@ function renderAcervo(){
   const corpo = blocoSuspensos() + blocoRotinas() + blocoCrpsManual() + blocoCadunico()
     + blocoPrecasoPares() + blocoMovimentosTodo() + blocoPrecasoLote() + blocoCardsPagamento() + blocoDocsSemData() + blocoCardsRever() + blocoRevisao() + blocoSemAcao() + blocoSemEndereco() + blocoVariosCasos() + blocoQuadrosLote() + blocoEtapasLote() + blocoSemCpf();
   document.getElementById("conteudo-meio").innerHTML = corpo
-    || "<p class='meio-sub'>Acervo em dia — nenhum processo parado nem sem próxima ação. 👏</p>";
+    || "<p class='meio-sub'>Acervo em dia: nenhum processo parado nem sem próxima ação. 👏</p>";
   document.querySelectorAll("[data-revks]").forEach(b=>b.onclick=e=>{
     e.stopPropagation(); marcarRevisado(b.dataset.revks.split(",")); });
   ligarCartoes(); ligarSecoes();

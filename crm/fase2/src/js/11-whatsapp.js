@@ -233,7 +233,7 @@ async function verZapCliente(cliId){
     // o arquivo continua no celular (a ponte grava "[mídia não baixada]")
     const semArq = !m.midia_url && m.tipo!=="texto";
     const resto = (m.texto||"").replace("[mídia não baixada]","").trim();
-    if(semArq) corpo = `<span class="meio-sub">${m.tipo==="audio"?"🎤 áudio":"📎 "+esc(m.tipo)} antigo, não baixado — só no celular</span>`
+    if(semArq) corpo = `<span class="meio-sub">${m.tipo==="audio"?"🎤 áudio":"📎 "+esc(m.tipo)} antigo, não baixado: só no celular</span>`
       + (resto?`<div>${esc(resto)}</div>`:"");
     else if(m.tipo==="audio") corpo = playerZap(m.midia_url)
       + (m.texto ? `<i>🎤 ${esc(m.texto)}</i>` : `<span class="meio-sub">🎤 transcrevendo…</span>`);
@@ -448,7 +448,7 @@ let cfgAvisos = [], cfgPassos = [], cfgSetores = [], cfgColabSet = [];
 
 // F436 · a tabela do tempo estimado da conta do Meu Dia, em minutos, para o escritório inteiro
 function cfgDuracoes(){
-  return `<h3 class="secao">⏱ Tempo estimado no Meu Dia</h3><p class="meio-sub">Minutos de cada natureza, somados na conta do dia.</p>
+  return `<h3 class="secao">Tempo estimado no Meu Dia</h3><p class="meio-sub">Minutos de cada natureza, somados na conta do dia.</p>
     <div class="cfg-cx">${durTabela().map(x=>`<label class="cfg-linha"><b style="min-width:190px">${esc(x.rot)}</b><input type="number" min="1" max="600" value="${x.min}" data-dur="${x.id}" style="width:80px" onchange="gravarDuracao(this)"> min</label>`).join("")}</div>`;
 }
 async function gravarDuracao(inp){
@@ -476,12 +476,12 @@ async function renderConfig(){
 
   meio.innerHTML =
     // F151 · a agenda de quarta: o endereço do Apps Script e o token do Paulo
-    `<h3 class="secao">📅 Agenda de atendimentos</h3>${agendaUrl() && agendaToken() ? cardLigarAgenda()   // F828 · sem ligar, o formulário fica recolhido
+    `<h3 class="secao">Agenda de atendimentos</h3>${agendaUrl() && agendaToken() ? cardLigarAgenda()   // F828 · sem ligar, o formulário fica recolhido
       : `<details class="aq-ligar-d"><summary class="meio-sub">Agenda do Google não ligada. Ligar</summary>${cardLigarAgenda()}</details>`}`
     + cfgDuracoes()
     + cfgRegrasModelos()
     +     // ── quem atende ──────────────────────────────────────────────────────
-    `<h3 class="secao">👥 Quem atende o WhatsApp</h3>
+    `<h3 class="secao">Quem atende o WhatsApp</h3>
      <p class="meio-sub">Não é cadastro novo: é a mesma equipe do CRM. Quem não
         estiver marcado nunca recebe conversa, e quem já cuida do cliente tem
         preferência sobre o setor.</p>
@@ -518,7 +518,7 @@ async function renderConfig(){
         </div>`).join("")}</div>`
 
     // ── F187 · setores do WhatsApp ───────────────────────────────────────
-    + `<h3 class="secao">🏷 Setores do WhatsApp</h3>
+    + `<h3 class="secao">Setores do WhatsApp</h3>
        <p class="meio-sub">Os setores da transferência e da fila. Quem faz parte do setor (marcado acima)
           vê as conversas pendentes dele e recebe o aviso quando chega uma.</p>
        <div class="cfg-cx">${cfgSetores.map(st=>`<div class="cfg-linha">
@@ -531,7 +531,7 @@ async function renderConfig(){
            <button class="btn-mini" id="cf-setor-criar" title="＋ criar setor"><span aria-hidden="true">＋ Setor</span><span class="sr-only">＋ criar setor</span></button></div>
        </div>`
     // ── horário e interruptores ──────────────────────────────────────────
-    + `<h3 class="secao">🕗 Horário e interruptores</h3>
+    + `<h3 class="secao">Horário e interruptores</h3>
        <div class="cfg-cx">
          <div class="cfg-linha">
            <b style="min-width:110px">Atendimento</b>
@@ -546,11 +546,11 @@ async function renderConfig(){
             responde no próximo dia útil, e nenhum aviso automático dispara.</p>
          <div class="cfg-linha">
            <label class="cfg-ck"><input type="checkbox" id="cf-bot"
-             ${(cfgApp("zap_bot_ligado")||"sim")==="sim"?"checked":""}> 🤖 robô ligado</label>
+             ${(cfgApp("zap_bot_ligado")||"sim")==="sim"?"checked":""}> robô ligado</label>
            <label class="cfg-ck" title="o robô de triagem do SMBot: pede o nome de quem não é cliente, mostra o mesmo menu de 5 opções e deixa a conversa na fila do setor (Agendamentos, Atendimento, Financeiro ou Jurídico), sem atendente; desmarcado, vale o robô do CRM"><input type="checkbox" id="cf-robo-smbot"
              ${cfgApp("zap_robo_modelo")==="smbot"?"checked":""}> robô igual ao do SMBot</label>
            <label class="cfg-ck"><input type="checkbox" id="cf-avisos"
-             ${(cfgApp("zap_avisos_ligado")||"sim")==="sim"?"checked":""}> 🔔 avisos automáticos ligados</label>
+             ${(cfgApp("zap_avisos_ligado")||"sim")==="sim"?"checked":""}> avisos automáticos ligados</label>
            <label class="cfg-ck" title="o robô responde a situação do processo com a etapa pública e manda o lembrete do menu sem resposta"><input type="checkbox" id="cf-robo-novo"
              ${cfgApp("zap_robo_novo")==="sim"?"checked":""}> robô responde a situação do processo e lembra quem não respondeu</label>
            <label class="cfg-ck" title="quando o cliente escreve no menu em vez de digitar o número, a IA escolhe a opção; exige a chave ANTHROPIC_API_KEY na função zap_triagem do Supabase"><input type="checkbox" id="cf-robo-ia"
@@ -585,7 +585,7 @@ async function renderConfig(){
              <textarea id="cf-ia-txt-rascunho" rows="3" style="width:100%">${esc(cfgApp("zap_ia_txt_rascunho")||"")}</textarea></label>
            <label class="cfg-ck"><input type="checkbox" id="cf-zap-visual"
              ${cfgApp("zap_visual")==="escritorio"?"":"checked"}> conversa com a aparência do WhatsApp</label>
-           <label class="cfg-ck">🔄 revisar o acervo a cada
+           <label class="cfg-ck">revisar o acervo a cada
              <input type="number" id="cf-rev-dias" min="15" max="365" style="width:64px"
                value="${esc(cfgApp("revisao_dias")||"90")}"> dias,</label>
            <label class="cfg-ck">em doses de
@@ -595,11 +595,11 @@ async function renderConfig(){
              <input type="number" id="cf-pausa" min="0" max="300" style="width:70px"
                value="${esc(cfgApp("zap_pausa_bot")||"15")}"> s</label>
            ${/* F578 · os dois tempos do WhatsApp, com a explicação à vista */""}
-           <label class="cfg-ck" style="flex-basis:100%;flex-wrap:wrap">⏱ mensagem do Offline depois de
+           <label class="cfg-ck" style="flex-basis:100%;flex-wrap:wrap">mensagem do Offline depois de
              <input type="number" id="cf-offline-min" min="0" max="1440" style="width:70px"
                value="${esc(cfgApp("zap_offline_min")||"15")}"> min sem a equipe
              <small style="flex-basis:100%;font-size:12px;color:var(--muted,#666)">Com o atendente Offline, a mensagem automática de ausência só sai se ninguém da equipe escreveu na conversa nesse prazo. Zero envia sempre.</small></label>
-           <label class="cfg-ck" style="flex-basis:100%;flex-wrap:wrap">🔁 conversa volta ao robô e à IA depois de
+           <label class="cfg-ck" style="flex-basis:100%;flex-wrap:wrap">conversa volta ao robô e à IA depois de
              <input type="number" id="cf-volta-min" min="0" max="1440" style="width:70px"
                value="${esc(cfgApp("zap_volta_min")||"30")}"> min
              <small style="flex-basis:100%;font-size:12px;color:var(--muted,#666)">Contados da última mensagem da equipe ou do encerramento. Antes disso, quem escreve continua com o atendente; depois, a conversa volta ao robô e à IA. Zero devolve na hora.</small></label>
@@ -623,7 +623,7 @@ async function renderConfig(){
        </div>`
 
     // ── avisos ───────────────────────────────────────────────────────────
-    + `<h3 class="secao">🔔 Avisos automáticos (${cfgAvisos.length})</h3>
+    + `<h3 class="secao">Avisos automáticos (${cfgAvisos.length})</h3>
        <p class="meio-sub">Use <code>{nome}</code>, <code>{data}</code>, <code>{hora}</code>,
           <code>{local}</code>: o sistema troca na hora de enviar. <b>Conferir antes</b>
           faz a mensagem virar rascunho em vez de sair: bom enquanto ninguém confia no robô.</p>
@@ -642,7 +642,7 @@ async function renderConfig(){
         </div>`).join("") || `<p class="meio-sub">Nenhuma regra. Rode o schema.sql.</p>`}`
 
     // ── o robô ───────────────────────────────────────────────────────────
-    + `<h3 class="secao">🤖 O que o robô diz (${cfgPassos.length})</h3>
+    + `<h3 class="secao">O que o robô diz (${cfgPassos.length})</h3>
        <p class="meio-sub">O robô só cumprimenta, pergunta do que se trata e chama alguém.
           Ele não responde pergunta jurídica, e isso é de propósito: robô opinando sobre
           direito sai caro para o cliente e para o escritório.</p>
@@ -657,7 +657,7 @@ async function renderConfig(){
         </div>`).join("")}`
 
     // ── a ponte ──────────────────────────────────────────────────────────
-    + `<h3 class="secao">🔌 A ponte do WhatsApp</h3>
+    + `<h3 class="secao">A ponte do WhatsApp</h3>
        <div class="cfg-cx">
          <div class="cfg-linha"><span class="zap-estado" style="margin:0">
            <i style="background:${p.cor}"></i>${esc(p.txt)}</span>
@@ -669,7 +669,7 @@ async function renderConfig(){
 
     // ── o robô dos recursos (CRPS) ───────────────────────────────────────
     + (()=>{ const e = estadoCRPS();
-      return `<h3 class="secao">🖥 Recurso administrativo (CRPS)</h3>
+      return `<h3 class="secao">Recurso administrativo (CRPS)</h3>
        <div class="cfg-cx">
          <div class="cfg-linha"><span class="zap-estado" style="margin:0">
            <i style="background:${e.cor}"></i>${esc(e.txt)}</span>
@@ -683,7 +683,7 @@ async function renderConfig(){
            <li>Entre no <b>gov.br</b> (consultaprocessos.inss.gov.br) e faça login.</li>
            <li>Clique no atalho <b>Copiar crachá do CRPS</b>: arraste este botão para a barra de
                favoritos uma vez: <a class="btn-mini" href="${BOOKMARKLET_CRPS}"
-               onclick="return false" style="cursor:grab">🔖 Copiar crachá do CRPS</a></li>
+               onclick="return false" style="cursor:grab">Copiar crachá do CRPS</a></li>
            <li>Volte aqui, cole no campo abaixo e salve.</li>
          </ol>
          <textarea id="cf-crps-cracha" rows="3" placeholder="cole aqui o crachá copiado"
@@ -904,7 +904,7 @@ function renderMarketing(){
         <div class="tubo" style="flex:1;height:10px;background:var(--fundo);border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:${n/max*100}%;background:var(--azul);border-radius:5px"></i></div>
         <span class="chip neutro">${n} andamentos/30d</span>
         <span class="chip fase">${cs.length} clientes ativos</span>
-        ${tels.length?`<button class="btn-mini" onclick="copiar(${esc(JSON.stringify(tels.join("\n")))},'${tels.length} telefones copiados, lista de transmissão 📣')">📋 telefones (${tels.length})</button>`:""}
+        ${tels.length?`<button class="btn-mini" onclick="copiar(${esc(JSON.stringify(tels.join("\n")))},'${tels.length} telefones copiados, lista de transmissão 📣')">telefones (${tels.length})</button>`:""}
       </div>`;
     }).join("") || "<p class='meio-sub'>Sem atividade registrada nos últimos 30 dias.</p>";
 }
@@ -1175,7 +1175,7 @@ function renderAgenda(){
         <span>${esc([e.local,e.obs].filter(Boolean).join(" · "))} · ${esc(pend?"aconteceu? confirme":nomeStatusEvento(e.status))}${/* F236 · faltam N dias */""}${!passou && e.status==="agendada" ? ` · ${(n=>n===0?"hoje":n===1?"amanhã":`faltam ${n} dias`)(diasAte(dataSP(e.data_hora)))}` : ""}</span></div>
       ${pend ? botoesDoPassado(e, "event.stopPropagation();")
         : passou || e.status!=="agendada" || !pedeAviso(e) ? ""
-        : evAvisado(e) ? `<span class="chip neutro" title="o cliente já foi avisado deste agendamento">📞 avisado ✓</span>`
+        : evAvisado(e) ? `<span class="chip neutro" title="o cliente já foi avisado deste agendamento">avisado ✓</span>`
         : c&&c.telefone?`<a class="btn-mini" href="https://wa.me/55${c.telefone.replace(/\D/g,"")}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="avisar o cliente pelo WhatsApp">Avisar<span class="sr-only"> cliente pelo WhatsApp</span></a>`:""}
     </div>`;
   };
@@ -1185,7 +1185,7 @@ function renderAgenda(){
       <div class="oque"><strong>${esc(ev.tipo)}: ${esc(c?c.nome:"?")}</strong>
         <span>${esc([localNoTexto(a.texto), "marcada no processo, ainda sem agendamento nem aviso ao cliente"].filter(Boolean).join(" · "))}</span></div>
       <button class="btn-mini" onclick="event.stopPropagation();periciaRapida(${segRegistrar(a.caso_id, a.texto, a.id)})"
-        title="agenda na aba 🩺, com o aviso ao cliente hoje e a mensagem da véspera"><span aria-hidden="true">🩺 Agendar</span><span class="sr-only">🩺 agendar com aviso</span></button>
+        title="agenda na aba 🩺, com o aviso ao cliente hoje e a mensagem da véspera"><span aria-hidden="true">Agendar</span><span class="sr-only">agendar com aviso</span></button>
     </div>`; };
   document.getElementById("conteudo-meio").innerHTML =
     (proc.length?`<h3 class="secao">Marcadas nos processos, sem agendamento (${proc.length})</h3>`+proc.map(blocoProc).join(""):"")
@@ -1368,7 +1368,7 @@ function renderCalendario(){
   // texto SEM palavra de agendamento — provável fantasma do leitor antigo
   const susp=evSuspeitos();
   const banner=!susp.length?"":`<div class="cal-susp">
-    <strong>🕵️ ${susp.length} agendamento(s) para conferir</strong> — nasceram
+    <strong>${susp.length} agendamento(s) para conferir</strong> — nasceram
     de um comentário que não fala em "agendada/marcada"; podem ser fantasmas
     do leitor antigo (ex.: data passada empurrada para o ano seguinte).
     ${susp.sort((a,b)=>a.data_hora<b.data_hora?-1:1).map(e=>{

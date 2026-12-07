@@ -15,7 +15,7 @@ function quadroManual(b, k){
   const ult = (c.checagens||[])[0];
   const ultCol = ult && D.colPorId.get(ult.por);
   return `<div class="caso man-cx ${atrasada?"vence":""}">
-    <div class="rotulo-caso">🔎 consulta manual · <span style="font-family:var(--f-mono,ui-monospace,Consolas,monospace)">${esc(b.nup||"")}</span></div>
+    <div class="rotulo-caso">consulta manual · <span style="font-family:var(--f-mono,ui-monospace,Consolas,monospace)">${esc(b.nup||"")}</span></div>
     <p class="meio-sub" style="margin:4px 0 0">Este recurso não está vinculado ao CPF do procurador, então o
       robô não enxerga: quem confere no e-Recursos é ${resp?esc(resp.nome):"<b>ninguém ainda</b>"}.</p>
     <div class="man-linha">
@@ -25,13 +25,13 @@ function quadroManual(b, k){
     </div>
     <div class="form-linha" style="margin-top:8px">
       <a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none"
-         href="${linkERecursos(b.nup)}">🌐 abrir o e-Recursos</a>
+         href="${linkERecursos(b.nup)}">abrir o e-Recursos</a>
       <button class="btn-mini" onclick="manualSemNovidade('${k.id}','${esc(b.nup||"")}')"
         title="registra que você olhou e nada mudou — não gera comentário"><span aria-hidden="true">✓ Inalterado</span><span class="sr-only">✓ conferido, sem novidade</span></button>
       <button class="btn-mini forte" onclick="manualComNovidade('${k.id}','${esc(b.nup||"")}')"
         title="houve movimentação — vira comentário na ficha"><span aria-hidden="true">✎ Andamento…</span><span class="sr-only">✎ teve andamento…</span></button>
       <button class="btn-mini" onclick="manualAjustar('${k.id}','${esc(b.nup||"")}')"
-        title="quem confere e de quanto em quanto tempo"><span aria-hidden="true">⚙️ Configurar</span><span class="sr-only">⚙️ quem e quando</span></button>
+        title="quem confere e de quanto em quanto tempo"><span aria-hidden="true">Configurar</span><span class="sr-only">quem e quando</span></button>
     </div>
   </div>`;
 }
@@ -121,7 +121,7 @@ function manualAjustar(casoId, nup){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const b = blocoDoNup(k, nup); if(!b) return;
   const c = b.consulta||{};
-  caixa(`<h3>⚙️ Quem confere este recurso, e quando</h3>
+  caixa(`<h3>Quem confere este recurso, e quando</h3>
     <p class="meio-sub">Vencendo, ele aparece no Meu Dia de quem for escolhido.</p>
     <div class="form-linha" style="margin-top:8px">${equipeAtiva().map(co=>
       `<button class="eq-ini ${c.responsavel_id===co.id?"on":""}" data-mnq="${co.id}"
@@ -264,9 +264,9 @@ function docsDoAndamentoHtml(andId){
                    && !/^\s*certid/i.test(x.nome||"");
     const disp = decide ? dispositivoDe(doTribunal(x) ? miolDoAto(x.texto) : x.texto) : "";
     return `<div style="margin:4px 0 6px;padding:6px 9px;border-left:3px solid #BFDCC2;background:#F5FAF6;border-radius:6px">
-      <button class="btn-mini" onclick="abrirAnexo('${x.id}')" title="abre o documento guardado (link que vence)">📄 ver ${esc(x.nome||"documento")}</button>
-      ${disp ? `<div class="meio-sub" style="margin-top:4px">⚖️ ${esc(disp)}</div>`
-        : !x.texto && /pdf/.test(x.tipo||"") ? `<span class="meio-sub">digitalizado, sem texto — abra o PDF</span>` : ""}
+      <button class="btn-mini" onclick="abrirAnexo('${x.id}')" title="abre o documento guardado (link que vence)">ver ${esc(x.nome||"documento")}</button>
+      ${disp ? `<div class="meio-sub" style="margin-top:4px">${esc(disp)}</div>`
+        : !x.texto && /pdf/.test(x.tipo||"") ? `<span class="meio-sub">digitalizado, sem texto: abra o PDF</span>` : ""}
     </div>`;
   }).join("");
 }
@@ -322,7 +322,7 @@ function caixaPje(k, movs){
   // andamento de um processo caiu na ficha de outro cliente)
   // etapa 3 · no tema a fonte já está no filtro: sem a caixa cinza e sem o rótulo repetido
   return `<div class="${temaV10()?"caixa-pje":"caso"}" style="margin-bottom:10px">
-    <div class="rotulo-caso${temaV10()?" sr-so":""}">⚡ coletas do ${nomeDaColeta(movs)} (${movs.length})</div>
+    <div class="rotulo-caso${temaV10()?" sr-so":""}">coletas do ${nomeDaColeta(movs)} (${movs.length})</div>
     ${tlOficial(limpos.map(({a, l})=>({
       q: l.q, texto: l.texto, and: a,
       // F146 · o sistema de cada movimento sai do número CNJ, não do rótulo da coleta;
@@ -332,7 +332,7 @@ function caixaPje(k, movs){
       em: temaV10() ? iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sisCurtoDoMov(a)]) : "⚖️",
       html: temaV10() ? "" : `${docsDoAndamentoHtml(a.id)}${seguimentoHtml((D._andsFicha||[]).filter(x=>x.responde_a===a.id), tarefasDe)}<span style="margin-left:6px;vertical-align:middle">${segBtnHtml(segRegistrar(k.id, a.texto||"", a.id))}
         <button class="btn-mini" onclick="pjeForaDoCaso('${a.id}','${k.id}')"
-          title="movimento de outro processo que caiu aqui por engano — remove e aponta a causa"><span aria-hidden="true">⚠ Desvincular</span><span class="sr-only">⚠ não é deste caso</span></button></span>`
+          title="movimento de outro processo que caiu aqui por engano — remove e aponta a causa"><span aria-hidden="true">Desvincular</span><span class="sr-only">não é deste caso</span></button></span>`
     })))}</div>`;
 }
 // F71 · remove o movimento intruso e DIAGNOSTICA: a coleta casa pelo número
@@ -533,8 +533,8 @@ function gerenciaProcessos(k){
           onclick="mudarPapelProcesso('${k.id}','${esc(p.numero)}','${v}')" title="${esc(x.dica)}">${x.curto}</button>`).join("")}</span>
       ${p.nosso
         ? `<button class="btn-mini" onclick="alternarNossoProcesso('${k.id}','${esc(p.numero)}')"
-             title="marcar como processo que NÃO é do escritório — fica só para acompanhar">🔭 não é nosso</button>`
-        : `<span class="chip neutro" title="processo do cliente com outro advogado — acompanhamos, não trabalhamos nele">🔭 só acompanho</span>
+             title="marcar como processo que NÃO é do escritório — fica só para acompanhar">não é nosso</button>`
+        : `<span class="chip neutro" title="processo do cliente com outro advogado — acompanhamos, não trabalhamos nele">só acompanho</span>
            <button class="btn-mini" onclick="alternarNossoProcesso('${k.id}','${esc(p.numero)}')">é nosso</button>`}
       <button class="btn-mini" onclick="removerProcesso('${k.id}','${esc(p.numero)}')" title="tirar este processo do caso">✕</button>
     </div>${(nb=>nb ? `<div class="proc-l3">${nb}</div>` : "")(chipNbNumero(k, "proc", soDig(p.numero)) + selLevarNumero(k, "proc", soDig(p.numero)))}</div>`).join("") || `<p class="meio-sub">Nenhum processo judicial neste caso.</p>`}
@@ -668,7 +668,7 @@ function painelCNJ(k, ands){
       <b>Último andamento:</b> ${esc(u.nome||"—")}${u.complemento?` (${esc(u.complemento)})`:""}
       em <b>${u.data?fmt(u.data):"—"}</b>
     </div>
-    ${u.claro?`<div class="meio-sub" style="margin-top:2px">💡 ${esc(u.claro)}</div>`:""}
+    ${u.claro?`<div class="meio-sub" style="margin-top:2px">${esc(u.claro)}</div>`:""}
     ${inst.decisao?`<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#EDF6EE;border:1px solid #BFDCC2;font-size:13px">
       ⚖️ <b>Última decisão:</b> ${esc(inst.decisao.nome||"")} em <b>${fmt(inst.decisao.data)}</b>
       ${inst.decisao.claro?`<div class="meio-sub" style="margin-top:2px">${esc(inst.decisao.claro)}</div>`:""}
@@ -707,16 +707,16 @@ function previsaoBox(k){
   const p=t.projecao;
   const total=t.total?` de <b>${Number(t.total).toLocaleString(IDIOMA)}</b>`:"";
   return `<div class="previsao-box">
-    <div class="rotulo-caso" style="color:#7A5A00">nossa estimativa — não é dado do tribunal</div>
+    <div class="rotulo-caso" style="color:#7A5A00">nossa estimativa: não é dado do tribunal</div>
     ${p?`<div style="font-size:15px;margin-top:2px">📈 <b>Previsão de julgamento: ~${esc(mesAno(p.previsao))}</b></div>`:""}
-    <div style="font-size:13px;margin-top:3px">⚖️ Posição <b>${t.ordem}º</b>${total} na fila de ${esc(t.orgao||"")}${t.turma?` (${esc(t.turma)})`:""}${t.prioridade==="S"?` <span class="chip ben">⚡ prioridade</span>`:""}</div>
+    <div style="font-size:13px;margin-top:3px">Posição <b>${t.ordem}º</b>${total} na fila de ${esc(t.orgao||"")}${t.turma?` (${esc(t.turma)})`:""}${t.prioridade==="S"?` <span class="chip ben">prioridade</span>`:""}</div>
     ${p?`<div class="meio-sub" style="margin-top:2px">${p.metodo==="producao"
         ? `o órgão julgou ${Number(p.julgados_ano||0).toLocaleString(IDIOMA)} processos no último ano fechado (~${p.ritmo_mes}/mês, painel Justiça em Números do CNJ)`
         : `ritmo observado de ~${p.ritmo_mes} posições/mês nos últimos ${p.base_dias} dias`}</div>`:""}
-    ${p&&p.dias_medios?`<div class="meio-sub">⏱️ tempo médio de julgamento neste órgão: ${p.dias_medios} dias (indicador oficial do CNJ)</div>`:""}
+    ${p&&p.dias_medios?`<div class="meio-sub">tempo médio de julgamento neste órgão: ${p.dias_medios} dias (indicador oficial do CNJ)</div>`:""}
     <div class="form-linha" style="margin-top:6px">
       <button class="${temaV10()?"tl-bt":"btn-mini"}" onclick="copiarTrf3('${k.id}')" title="Copiar posição na fila">${temaV10()?"":"💬 "}<span aria-hidden="true">Fila</span><span class="sr-only">Copiar posição na fila</span></button>
-      ${p?`<button class="btn-mini" onclick="copiarPrevisao('${k.id}')" title="📈 copiar previsão estimada"><span aria-hidden="true">📈 Previsão</span><span class="sr-only">📈 copiar previsão estimada</span></button>`:""}
+      ${p?`<button class="btn-mini" onclick="copiarPrevisao('${k.id}')" title="copiar previsão estimada"><span aria-hidden="true">Previsão</span><span class="sr-only">copiar previsão estimada</span></button>`:""}
     </div>
   </div>`;
 }
@@ -745,10 +745,10 @@ function marcoCaso(k){
   return `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#EDF6EE;border:1px solid #BFDCC2;font-size:13px">
     ${m.ico} <b>${esc(m.rotulo)}</b> em <b>${fmt(m.data)}</b>
     <span class="meio-sub">(movimento oficial “${esc(m.nome||"")}”)</span>
-    ${cobrar?`<span class="chip urg" style="background:#FFF4D6;color:#8A6100;border-color:#E9B44C">💰 honorários a cobrar</span>`:""}
+    ${cobrar?`<span class="chip urg" style="background:#FFF4D6;color:#8A6100;border-color:#E9B44C">honorários a cobrar</span>`:""}
     <div style="margin-top:4px">
       <button class="${temaV10()?"tl-bt":"btn-mini"}" onclick="copiarMarco('${k.id}')" title="Copiar situação para o cliente">${temaV10()?"":"💬 "}<span aria-hidden="true">Situação</span><span class="sr-only">Copiar situação para o cliente</span></button>
-      ${cobrar?`<button class="btn-mini" onclick="moverFase('${k.id}','pagamento')" title="💰 mover para Pagamentos"><span aria-hidden="true">💰 Pagamentos</span><span class="sr-only">💰 mover para Pagamentos</span></button>`:""}
+      ${cobrar?`<button class="btn-mini" onclick="moverFase('${k.id}','pagamento')" title="mover para Pagamentos"><span aria-hidden="true">Pagamentos</span><span class="sr-only">mover para Pagamentos</span></button>`:""}
     </div>
   </div>`;
 }
@@ -1175,7 +1175,7 @@ async function gravarSeparar(){
 // a ficha avisa o que está na pasta: quem atende o cliente no balcão vê e entrega
 function chipEntregar(c){
   const n = entregarDe(c).length; if(!n) return "";
-  return `<button type="button" class="chip-entregar" onclick="entregarAoCliente('${c.id}')" title="papéis separados na pasta para o cliente retirar">🖨 ${n} para entregar</button>`;
+  return `<button type="button" class="chip-entregar" onclick="entregarAoCliente('${c.id}')" title="papéis separados na pasta para o cliente retirar">${n} para entregar</button>`;
 }
 function entregarAoCliente(cliId){
   const c = D.cliPorId.get(cliId); if(!c) return;
@@ -1215,7 +1215,7 @@ function chipsParentes(c){
       .map(i=>`${i.data<hj?"vencido":i.data===hj?"hoje":fmtBarra(i.data).slice(0,5)}: ${i.selo?i.selo+", ":""}${i.resumo||""}`);
     const n = entregarDe(o).length; if(n) tem.push(`${n} papel(éis) para entregar no balcão`);
     return `<button type="button" class="chip-parente${tem.length?" tem":""}" onclick="abrirFicha('${o.id}')"
-      title="${esc(`${o.nome}${v.relacao?` (${v.relacao})`:""} também é cliente${tem.length?`. Aproveite a visita:\n• ${tem.slice(0,4).join("\n• ")}`:""}`)}">👪 ${esc(o.nome.split(" ")[0])}${v.relacao?` · ${esc(v.relacao)}`:""}${tem.length?` · também tem ${tem.length}`:""}</button>`;
+      title="${esc(`${o.nome}${v.relacao?` (${v.relacao})`:""} também é cliente${tem.length?`. Aproveite a visita:\n• ${tem.slice(0,4).join("\n• ")}`:""}`)}">${esc(o.nome.split(" ")[0])}${v.relacao?` · ${esc(v.relacao)}`:""}${tem.length?` · também tem ${tem.length}`:""}</button>`;
   }).join("");
 }
 // F293 · a consulta do dia no Meu INSS: o CPF vai à área de transferência e o portal abre no login do gov.br;

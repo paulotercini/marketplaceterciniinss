@@ -769,7 +769,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
     return o ? `<div class="hon-ct-outro"><b>${esc(tituloCaso(k))}${k.fase==="encerrado"?" (encerrado)":""}</b><dl class="hon-dl">
       <dt>Contratado</dt><dd>${esc(o.ajuste ? `ajuste combinado: ${o.ajuste}` : o.padrao)}</dd>
       <dt>Destaque</dt><dd>${esc(textoDestaque(destaqueDe(c, k)))}</dd></dl></div>` : ""; }).join("") : "";
-  return `<div class="adr hon">${faixaDoCaso(ks)}${c && (!c.cpf || !dnIso(c.dn)) ? `<p class="meio-sub hon-cad">⚠ Sem ${[!c.cpf && "CPF", !dnIso(c.dn) && "nascimento"].filter(Boolean).join(" e ")} no cadastro: o recibo e a mensagem de cobrança saem sem ${!c.cpf && !dnIso(c.dn) ? "eles" : "ele"}. <button type="button" class="btn-mini" onclick="irPreencherCadastro('${c.id}')">Corrigir</button></p>` : ""}
+  return `<div class="adr hon">${faixaDoCaso(ks)}${c && (!c.cpf || !dnIso(c.dn)) ? `<p class="meio-sub hon-cad">Sem ${[!c.cpf && "CPF", !dnIso(c.dn) && "nascimento"].filter(Boolean).join(" e ")} no cadastro: o recibo e a mensagem de cobrança saem sem ${!c.cpf && !dnIso(c.dn) ? "eles" : "ele"}. <button type="button" class="btn-mini" onclick="irPreencherCadastro('${c.id}')">Corrigir</button></p>` : ""}
     ${vencidos.length ? `<section class="hon-vencidos faixa-fatal" aria-label="Honorários vencidos">
       <div class="hon-venc-cab"><b>Vencido: ${moeda(soma(vencidos))}</b>
         <span>${vencidos.length===1?"1 lançamento":`${vencidos.length} lançamentos`}, o mais antigo há ${ha(vencidos[0].vencimento)}: cobrar hoje</span></div>
@@ -927,7 +927,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
               <input type="date" value="${k.prazo||""}" data-prazo="${k.id}"></label>
             <label class="adr-campo">Fase
               <select data-fase="${k.id}">${Object.entries(NOME_FASE).map(([f,n])=>`<option value="${f}" ${k.fase===f?"selected":""}>${n}</option>`).join("")}</select></label>
-            ${ult?`<div class="ult-and">Último andamento: ${fmtTS(ult.criado_em)}${uco?" ("+esc(uco.nome)+")":""} — ${esc(ult.texto)}</div>`:""}
+            ${ult?`<div class="ult-and">Último andamento: ${fmtTS(ult.criado_em)}${uco?" ("+esc(uco.nome)+")":""}: ${esc(ult.texto)}</div>`:""}
           </section>`;}).join("")}
       </aside>
     </div>
@@ -937,7 +937,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
 // aba 5 da ficha — extraída da pintarFicha (era um literal de 22 linhas)
 function painelMensagensFicha(c, ks, evs){
   return `${ultimoZap()}
-    <p class="meio-sub">Mensagens prontas, já preenchidas com os dados deste cliente — copie e cole no WhatsApp.</p>
+    <p class="meio-sub">Mensagens prontas, já preenchidas com os dados deste cliente: copie e cole no WhatsApp.</p>
     ${D.modelos.map(m=>{
       const ev = evs.find(e=>dataSP(e.data_hora)>=hoje() &&
         (m.contexto==="geral" || e.tipo.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").startsWith(m.contexto.slice(0,6))));
@@ -994,7 +994,7 @@ function menuProcessos(ev, ks){
   m.innerHTML =
     z.lista.map(p=>itPc(p, false)).join("")
     + ks.filter(k=>k.fase!=="encerrado").map(item).join("")
-    + (ks.length>1?`<div class="mp-it ${!casoSel?"sel":""}" data-mp=""><b>📚 Todos os processos</b><small>andamentos juntos</small></div>`:"")
+    + (ks.length>1?`<div class="mp-it ${!casoSel?"sel":""}" data-mp=""><b>Todos os processos</b><small>andamentos juntos</small></div>`:"")
     + ks.filter(k=>k.fase==="encerrado").map(item).join("")
     + (z.arq.length ? `<div class="mp-it mp-pc-tog" role="button" aria-expanded="false"><b>Pré-casos encerrados (${z.arq.length})</b><small>ver</small></div>${z.arq.map(p=>itPc(p, true)).join("")}` : "")
     + (ks.filter(k=>k.fase!=="encerrado").length>1 ? `<div class="mp-it mp-novo" data-mp="__org__">⇄ Organizar os casos</div>` : "")

@@ -516,12 +516,12 @@ function renderBase(){
     // INSS marcou e ainda não tiveram o prazo registrado aqui
     emExig.sort((a,b)=>(a.exigencia_prazo||"9999")<(b.exigencia_prazo||"9999")?-1:1);
     const chipExigencia = `<div class="filtros" style="margin-top:-4px">
-      <button class="fchip ${soExigencia?"on":""}" id="chip-exig">⚠ Só exigências (${emExig.length})</button>
+      <button class="fchip ${soExigencia?"on":""}" id="chip-exig">Só exigências (${emExig.length})</button>
       ${emExig.some(k=>!k.exigencia_prazo)?`<span class="meio-sub" style="align-self:center">
-        ${emExig.filter(k=>!k.exigencia_prazo).length} vieram do INSS sem prazo anotado — abra e registre a exigência</span>`:""}
+        ${emExig.filter(k=>!k.exigencia_prazo).length} vieram do INSS sem prazo anotado: abra e registre a exigência</span>`:""}
     </div>`;
     meio.innerHTML = chipsCol + chipExigencia
-      + `<h3 class="secao" style="color:var(--vermelho)">⚠ Em exigência — prazo de 30 dias (${emExig.length})</h3>`
+      + `<h3 class="secao" style="color:var(--vermelho)">Em exigência: prazo de 30 dias (${emExig.length})</h3>`
       + ((temaV10() ? listaUnica(grupoClientes(emExig)) : grupoClientes(emExig).map(([c,ks])=>cartaoCliente(c,ks)).join(""))
          || "<p class='meio-sub'>Nenhuma exigência aberta. 👏</p>")
       + (soExigencia ? "" : `<h3 class="secao">Demais requerimentos (${resto.length})</h3>`
@@ -550,7 +550,7 @@ function renderBase(){
         + sin;
     } else
     meio.innerHTML = chipsCol
-      + (emAtend.length?`<h3 class="secao">🟡 Em atendimento — buscando documentos (${emAtend.length})</h3>`
+      + (emAtend.length?`<h3 class="secao">Em atendimento: buscando documentos (${emAtend.length})</h3>`
           + (temaV10() ? listaUnica(emAtend.map(c=>[c,[]])) : emAtend.map(c=>cartaoCliente(c,[])).join("")):"")
       + ((visao==="fase:escritorio" && casosSel.length)
           ?`<h3 class="secao">Pré-casos no escritório (${casosSel.length})</h3>`:"")
@@ -608,7 +608,7 @@ function renderMeuDia(){
     .concat(equipeAtiva().map(c=>
       `<button class="fchip fchip-ini ${filtroColab===c.id?"on":""}" data-f="${c.id}" title="${esc(c.nome)}">`+
       `<span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span></button>`))
-    .concat([`<button class="fchip ${filtroVencidas?"on":""}" id="chip-vencidas" style="margin-left:auto">🔴 mostrar vencidas (${nVenc})</button>`]);
+    .concat([`<button class="fchip ${filtroVencidas?"on":""}" id="chip-vencidas" style="margin-left:auto">mostrar vencidas (${nVenc})</button>`]);
   // F123 · MEU DIA É O QUE VENCE HOJE, E NADA MAIS (decisão do Paulo,
   // 20.09.2026). Entram as três naturezas de data, prazo fatal, compromisso e
   // lembrete, numa LISTA SÓ. O aviso de aposentadoria e o lembrete do cliente
@@ -623,14 +623,14 @@ function renderMeuDia(){
   document.getElementById("conteudo-meio").innerHTML =
     `<div class="filtros">${chips.join("")}</div>`
     + avisoCRPS() + blocoDecadenciaDia(filtroColab)
-    + `<h3 class="secao">☀️ Adicionados ao dia (${casosDia.length})</h3>`
-    + (grupoClientes(casosDia).map(([c,ks])=>cartaoCliente(c,ks)).join("") || `<p class='meio-sub'>Nada adicionado — ${celular()?"toque e segure":"clique com o botão direito"} num cliente e escolha ☀️ Adicionar ao Meu Dia.</p>`)
+    + `<h3 class="secao">Adicionados ao dia (${casosDia.length})</h3>`
+    + (grupoClientes(casosDia).map(([c,ks])=>cartaoCliente(c,ks)).join("") || `<p class='meio-sub'>Nada adicionado: ${celular()?"toque e segure":"clique com o botão direito"} num cliente e escolha ☀️ Adicionar ao Meu Dia.</p>`)
     + secaoDiasAnteriores(filtroColab)
-    + (!mdMostraVence() ? "" : `<h3 class="secao">🟡 Vencem hoje (${nHoje})</h3>`
+    + (!mdMostraVence() ? "" : `<h3 class="secao">Vencem hoje (${nHoje})</h3>`
     + (grupoClientes(hojeK).map(([c,ks])=>cartaoCliente(c,ks)).join("")
        + tHoje.map(t=>cartaoTarefa(t)).join("")
        + apos.hoje.join("") + lemb.hoje.join("") || "<p class='meio-sub'>Nada vence hoje. 🎉</p>"))
-    + (filtroVencidas ? `<h3 class="secao">🔴 Vencidas (${nVenc})</h3>`
+    + (filtroVencidas ? `<h3 class="secao">Vencidas (${nVenc})</h3>`
        + (grupoClientes(vencK).map(([c,ks])=>cartaoCliente(c,ks)).join("")
           + tVenc.map(t=>cartaoTarefa(t)).join("")
           + apos.antes.join("") + lemb.antes.join("") || "<p class='meio-sub'>Nenhuma vencida. 👏</p>") : "");
@@ -941,7 +941,7 @@ function semCasoAntigos(dias=7){
 }
 function avisoSemCaso(){
   const l = semCasoAntigos(); if(!l.length) return "";
-  return `<div class="exig aviso-sem-caso"><strong>⚠ ${l.length} processo(s) do acervo sem caso no CRM há mais de 7 dias.</strong>
+  return `<div class="exig aviso-sem-caso"><strong>${l.length} processo(s) do acervo sem caso no CRM há mais de 7 dias.</strong>
     As peças dele não são baixadas até haver caso. Confira a coleta do tribunal para vincular, criar o caso ou ignorar.
     ${l.slice(0,30).map(x=>`<div class="meio-sub" style="margin-top:2px">${esc(x.numero)} — ${esc(x.partes||"")}
       · ${esc(x.sistema==="esaj"?"e-SAJ":x.sistema)} · sem caso desde ${esc(fmt(dataSP(x.desde)))}</div>`).join("")}
@@ -1177,7 +1177,7 @@ async function criarCasoPje(numero){
 function escolherCasoPje(numero){
   const p=((planoPjeAtual||{}).semCaso||[]).find(x=>x.numero===numero);
   if(!p) return;
-  caixa(`<h3 style="margin:0 0 2px">⚖️ ${esc(p.numero)}</h3>
+  caixa(`<h3 style="margin:0 0 2px">${esc(p.numero)}</h3>
     <p class="meio-sub" style="margin:0 0 8px">${esc((p.partes||"").slice(0,90))}</p>
     <input id="esc-pje-busca" placeholder="Nome do cliente" aria-label="Nome do cliente no CRM" autocomplete="off"
       style="width:100%;padding:7px 10px;border:1px solid var(--borda);border-radius:8px;font-size:14px"

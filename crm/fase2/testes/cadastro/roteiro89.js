@@ -77,7 +77,7 @@ const TEXTO = "Perícia médica judicial agendada para o dia 16/11/2026 às 13h2
   let c = await campos();
   conf("o roteiro abre junto com o agendamento", c.passos.length === 6);
   conf("e traz os passos do escritório, na ordem",
-    c.passos.join("|") === "📝 Quesitos|📅 Atendimento de preparação|📄 Documentos médicos novos|🗓 Mensagem de lembrete ao cliente|📖 Estudar o processo|⏰ Conclusão do caso");
+    c.passos.join("|") === "Quesitos|Atendimento de preparação|Documentos médicos novos|Mensagem de lembrete ao cliente|Estudar o processo|Conclusão do caso");
   conf("atendimento 3 dias úteis antes da perícia de 16/11 → 11/11", c.atend === "2026-11-11");
   conf("estudo 1 dia útil antes do atendimento → 10/11", c.estudo === "2026-11-10");
   conf("a conclusão do caso segue o dia do estudo → 10.11.2026", c.concl === "10.11.2026");

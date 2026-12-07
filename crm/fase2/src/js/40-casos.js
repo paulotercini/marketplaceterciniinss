@@ -224,7 +224,7 @@ function caixaAtendimento(c, ks){
           onclick="tirarPreCaso('${c.id}','${pc.id}')">${CAD_IC.fechar}</button>
       </div>
       ${ehIncap(pc.especie)?`<div class="pc-marcas" style="border:1px solid var(--borda);border-left:3px solid var(--laranja);border-radius:8px;padding:6px 10px">
-        <b>Benefício por incapacidade — qual a via?</b>
+        <b>Benefício por incapacidade: qual a via?</b>
         ${[["adm","somente administrativo"],["jud","judicial"]].map(([v,r])=>
           `<button class="tri-e${pc.via===v?" on ok":""}"
             onclick="mudarPreCaso('${c.id}','${pc.id}','via','${pc.via===v?"":v}')">${r}</button>`).join("")}
@@ -243,7 +243,7 @@ function caixaAtendimento(c, ks){
           `<label class="conta-ck"><input type="checkbox" ${marcas[m]?"checked":""}
             onchange="mudarPreCaso('${c.id}','${pc.id}','marc','${m}')">${r}</label>`).join("")}</div>`:""}
       ${topicos.length?`<ul class="pc-topicos">${topicos.map(t=>
-        `<li><b>${esc(t.r)}</b> — ${esc(t.d)}</li>`).join("")}</ul>`:""}
+        `<li><b>${esc(t.r)}</b>: ${esc(t.d)}</li>`).join("")}</ul>`:""}
       ${quem?`<div class="tri-assin">${esc(quem.nome)} · ${fmt(pc.em)}</div>`:""}
     </div>`;
   };
@@ -360,7 +360,7 @@ function caixaAtendimento(c, ks){
       if(nPend) faltas.push(`resolver ${nPend} pendência${nPend>1?"s":""} (passo 3)`);
       return faltas.length
         ?`<div class="mesa-guia falta"><b>Falta fazer:</b> ${faltas.join(" · ")}.</div>`
-        :`<div class="mesa-guia pronta"><b>Fluxo em ordem</b> — só resta a decisão final, no fim da página (E agora?).</div>`;
+        :`<div class="mesa-guia pronta"><b>Fluxo em ordem</b>: só resta a decisão final, no fim da página (E agora?).</div>`;
     })()}
     <p class="meio-sub" style="margin:2px 0 8px">${semCaso
       ? `Isto <b>não é um caso</b>: fica guardado no cadastro enquanto o cliente busca os documentos.`
@@ -372,7 +372,7 @@ function caixaAtendimento(c, ks){
         .filter(Boolean).join(" · ")).join("  |  ")}`, `
     <div class="pc-bloco mesa-bloco mesa-b1">
       <div class="rotulo-caso">1 · De que se trata${pcs.length>1?` (${pcs.length})`:""}</div>
-      ${pcs.map(card).join("") || `<p class="meio-sub">Nenhum atendimento aberto — acrescente pelo +.</p>`}
+      ${pcs.map(card).join("") || `<p class="meio-sub">Nenhum atendimento aberto: acrescente pelo +.</p>`}
       ${(lx=>lx&&lx.pc?`<p class="meio-sub" style="margin:4px 0"><button class="cad-mini"
         onclick="restaurarPreCaso('${c.id}')" title="a regra da volta: o que se tira se restaura">↺ restaurar o pré-caso
         removido</button> (${esc(lx.pc.especie||"sem espécie")} · tirado em ${fmt(lx.em)})</p>`:"")(campos.pc_lixeira)}
@@ -398,7 +398,7 @@ function caixaAtendimento(c, ks){
         competências, para avisar o cliente a cada vencimento.</p>
       <div class="form-linha" style="flex-wrap:wrap;align-items:center">
         <select id="at-gps"><option value="">categoria da GPS…</option>
-          ${GPS_CATEGORIAS.map(([v,r])=>`<option value="${v}">${v} — ${r}</option>`).join("")}</select>
+          ${GPS_CATEGORIAS.map(([v,r])=>`<option value="${v}">${v}: ${r}</option>`).join("")}</select>
         <input id="at-valor" type="number" step="0.01" placeholder="R$ por parcela" style="width:130px">
         <input id="at-dia" type="number" min="1" max="28" value="15" title="dia do vencimento" style="width:70px">
         <label style="font-size:12px;color:var(--cinza)">1ª competência
@@ -422,11 +422,11 @@ function caixaAtendimento(c, ks){
         esp&&(itens.length||extras.length)?` <span class="meio-sub" style="text-transform:none">— lista de ${itens.length+extras.length} itens${pedidos.length?` · já pedimos ${pedidos.reduce((n,p)=>n+(p.itens||[]).length,0)}`:""} (abre e fecha no toque)</span>`
         :` <span class="meio-sub" style="text-transform:none">— abre e fecha no toque</span>`}</summary>
       ${esp&&(itens.length||extras.length)?`
-        <p class="meio-sub" style="margin:2px 0 6px">Marque, imprima para o cliente levar — e fica registrado no CRM o que pedimos.</p>
+        <p class="meio-sub" style="margin:2px 0 6px">Marque, imprima para o cliente levar: e fica registrado no CRM o que pedimos.</p>
         <div id="at-docs" style="max-height:34vh;max-height:34dvh;overflow:auto">
           ${itens.map((it,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:2px 0;cursor:pointer">
             <input type="checkbox" class="at-doc" checked value="${esc(it)}" style="margin-top:3px"><span>${esc(it)}</span></label>`).join("")}
-          ${extras.length?`<div class="cc-tit" style="color:var(--laranja);padding:8px 0 3px">Conforme a atividade do cliente — marque o que se aplica</div>
+          ${extras.length?`<div class="cc-tit" style="color:var(--laranja);padding:8px 0 3px">Conforme a atividade do cliente: marque o que se aplica</div>
             ${extras.map(it=>`<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:2px 0;cursor:pointer">
               <input type="checkbox" class="at-doc" value="${esc(it)}" style="margin-top:3px"><span>${esc(it)}</span></label>`).join("")}`:""}
         </div>
@@ -450,7 +450,7 @@ function caixaAtendimento(c, ks){
       ${pedidos.length?`<div style="margin-top:8px">
         <div class="meio-sub" style="margin-bottom:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Já pedimos a ${esc(c.nome.split(" ")[0])}:
           ${pedidos.some(p=>(p.itens||[]).some(i=>!i.entregue))?`<button class="btn-mini" onclick="cobrarDocs('${c.id}','')"
-            title="mensagem pronta no WhatsApp com os pendentes; a cobrança fica nas anotações"><span aria-hidden="true">📲 Cobrar</span><span class="sr-only">📲 cobrar pendentes</span></button>`:""}</div>
+            title="mensagem pronta no WhatsApp com os pendentes; a cobrança fica nas anotações"><span aria-hidden="true">Cobrar</span><span class="sr-only">cobrar pendentes</span></button>`:""}</div>
         <ul class="mov-lista">
           ${pedidos.map((p,pi)=>(p.itens||[]).map((it,ii)=>`<li>
             <span class="mov-data">${p.em?fmt(p.em.slice(0,10)):"—"}</span>
@@ -481,15 +481,15 @@ function caixaAtendimento(c, ks){
         <div class="capsula"><span class="cap-perg">Como marcar?</span>
           <div class="cap-ctl">
             <label class="chip-marca"><input type="checkbox" id="at-imp" onchange="atualizarFraseNota()">⭐ importante</label>
-            <label class="chip-marca fogo"><input type="checkbox" id="at-urg" onchange="atualizarFraseNota()">🔥 urgente</label>
-            <label class="chip-marca" title="fica presa no quadro de pendências até alguém resolver"><input type="checkbox" id="at-pend" onchange="atualizarFraseNota()">⏳ pendência</label>
+            <label class="chip-marca fogo"><input type="checkbox" id="at-urg" onchange="atualizarFraseNota()">urgente</label>
+            <label class="chip-marca" title="fica presa no quadro de pendências até alguém resolver"><input type="checkbox" id="at-pend" onchange="atualizarFraseNota()">pendência</label>
           </div></div>
         <div class="capsula"><span class="cap-perg">Quem cuida disso?</span>
           <div class="cap-ctl">
             ${equipeAtiva().map(x=>`<button class="at-eq-nome at-eq" data-atq="${x.id}"
               title="atribuir a ${esc(x.nome)}"
               onclick="this.classList.toggle('on');atQuemToggle('${x.id}')"><span class="fx-av tf-eq" style="--cor-eq:${x.cor}">${esc(x.inicial)}</span>${esc(x.nome.split(" ")[0])}</button>`).join("")}
-            <button class="btn-rap" onclick="atQuemTodos()" title="a equipe inteira">👥 todos</button>
+            <button class="btn-rap" onclick="atQuemTodos()" title="a equipe inteira">todos</button>
           </div>
           <span class="cap-dica">sem ninguém marcado, fica com quem escreveu</span></div>
         <div class="capsula"><span class="cap-perg">Lembrar quando?</span>
@@ -500,7 +500,7 @@ function caixaAtendimento(c, ks){
             <input type="date" id="at-lembrar" min="${hoje()}" onchange="atualizarFraseNota()"
               title="cria o lembrete no Meu Dia dos responsáveis marcados">
           </div></div>
-        <div class="capsula"><span class="cap-perg">⏰ Prazo fatal?</span>
+        <div class="capsula"><span class="cap-perg">Prazo fatal?</span>
           <div class="cap-ctl"><input type="date" id="at-prazo" min="${hoje()}" onchange="atualizarFraseNota()"
             title="prazo processual: a anotação sai com [PRAZO] e o caso vai para 🗓 Tarefas com Prazo">
             ${catalogoPrazoHtml("at")}</div>
@@ -524,14 +524,14 @@ function caixaAtendimento(c, ks){
             /* F56 · a data de volta abre a linha com cor — futura em azul,
                vencida em vermelho; resolvida dispensa cobrança */
             n.lembrar_em&&!n.resolvida?(n.lembrar_em<hoje()
-              ?`<span class="chip venceu-chip">⏰ venceu ${fmt(n.lembrar_em)}</span> `
-              :`<span class="chip volta-chip">📅 volta ${fmt(n.lembrar_em)}</span> `):""}${
+              ?`<span class="chip venceu-chip">venceu ${fmt(n.lembrar_em)}</span> `
+              :`<span class="chip volta-chip">volta ${fmt(n.lembrar_em)}</span> `):""}${
             n.quem?`<b>${esc(n.quem)}:</b> `:""}${esc(n.texto||"")}
             ${n.resolvida?`<span class="chip verde" title="resolvida por ${esc(n.resolvida.quem||"")}">resolvida ${fmt(n.resolvida.em)}</span>`
               :ehNotaPendente(n)?`<span class="chip laranja">pendente</span>`:""}
             ${pcDe?`<span class="chip ben">${esc(pcDe.especie||"pré-caso")}</span>`:""}
             ${atrs.map(at=>`<span class="avatar mini" style="background:${at.cor}" title="atribuída a ${esc(at.nome)}">${esc(at.inicial)}</span>`).join("")}
-            ${n.lembrar_em&&n.resolvida?`<span class="chip neutro" title="tinha lembrete para esta data">🗓 ${fmt(n.lembrar_em)}</span>`:""}
+            ${n.lembrar_em&&n.resolvida?`<span class="chip neutro" title="tinha lembrete para esta data">${fmt(n.lembrar_em)}</span>`:""}
             ${(n.checklist||[]).length?`<span class="nck-lista">${(n.checklist||[]).map((ck,ci)=>
               `<label class="conta-ck"><input type="checkbox" ${ck.feito?"checked":""}
                 onchange="notaChecklistToggle('${c.id}',${idx},${ci})"><span style="${ck.feito?"text-decoration:line-through;color:var(--cinza-claro)":""}">${esc(ck.t)}</span></label>`).join("")}</span>`:""}
@@ -849,7 +849,7 @@ function gerarDocumento(modeloId, cliId){
   const w=window.open("","_blank");
   if(!w) return aviso("O navegador bloqueou a janela — libere os pop-ups deste site");
   w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-  <title>${esc(m.titulo)} — ${esc(c.nome)}</title><style>
+  <title>${esc(m.titulo)}: ${esc(c.nome)}</title><style>
     body{font-family:var(--f-tit,Georgia,serif);max-width:700px;margin:40px auto;color:#111;line-height:1.8;font-size:15px}
     pre{white-space:pre-wrap;font:inherit}
     @media print{body{margin:15mm}}
@@ -878,7 +878,7 @@ function janelaDocsAnotacao(){
   const itens = ((cat&&cat.itens)||"").split("\n").map(x=>x.trim())
     .filter(x=>x && !x.startsWith("▸ "));
   const ja = new Set(D.tarefas.filter(t=>t.caso_id===k.id).map(t=>dsa(t.titulo)));
-  caixa(`<h3 style="margin:0 0 4px">📄 Solicitar documentos — ${esc(tituloCaso(k))}</h3>
+  caixa(`<h3 style="margin:0 0 4px">Solicitar documentos: ${esc(tituloCaso(k))}</h3>
     <p class="meio-sub" style="margin:0 0 8px">O que marcar entra na anotação e no checklist do caso.
       ${itens.length?"Sugestão do catálogo do benefício:":"Sem catálogo para este benefício — acrescente à mão."}</p>
     <div id="jd-lista" style="max-height:44vh;max-height:44dvh;overflow:auto">
@@ -947,7 +947,7 @@ function imprimirListaDocs(c, beneficio, itens, obs){
   const w=window.open("","_blank");
   if(!w) return aviso("O navegador bloqueou a janela — libere os pop-ups deste site");
   w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-  <title>Documentos — ${esc(c.nome)}</title><style>
+  <title>Documentos: ${esc(c.nome)}</title><style>
     body{font-family:Georgia,serif;max-width:680px;margin:40px auto;color:#222;line-height:1.6}
     header{text-align:center;border-bottom:2px solid #1e4fa3;padding-bottom:12px;margin-bottom:24px}
     header h1{font-size:20px;color:#1e4fa3;margin:0}
@@ -958,12 +958,12 @@ function imprimirListaDocs(c, beneficio, itens, obs){
     footer{margin-top:34px;font-size:13px;color:#555;border-top:1px solid #ccc;padding-top:10px}
     @media print{body{margin:10mm}}
   </style></head><body>
-  <header><h1>Paulo R. Tercini Filho — Advocacia Previdenciária</h1>
+  <header><h1>Paulo R. Tercini Filho: Advocacia Previdenciária</h1>
   <p>Documentos necessários para o seu processo</p></header>
   <div class="cli"><b>Cliente:</b> ${esc(c.nome)}<br><b>Benefício:</b> ${esc(beneficio)}<br><b>Data:</b> ${hojeBr}</div>
   <h2>Providenciar e trazer ao escritório:</h2>
   <ul>${itens.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
-  ${obs?`<div class="obs">💡 ${esc(obs).replace(/\n/g,"<br>")}</div>`:""}
+  ${obs?`<div class="obs">${esc(obs).replace(/\n/g,"<br>")}</div>`:""}
   <footer>Dúvidas? Fale conosco pelo WhatsApp. Pode enviar fotos dos documentos por lá, desde que legíveis.</footer>
   <script>window.print()<\/script></body></html>`);
   w.document.close();

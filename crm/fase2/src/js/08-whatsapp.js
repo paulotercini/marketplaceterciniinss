@@ -32,7 +32,7 @@ function renderQuadro(){
     `<div class="kanban">`+colunasDoQuadro(modo).map(([id,rot,ks])=>
       `<div class="coluna${lim && ks.length>lim?" acima":""}" ${atr?`data-${atr}="${esc(id)}"`:""}><h4>${esc(semEmoji(rot))}<span${lim && ks.length>lim?` title="acima do limite de ${lim}"`:""}>${ks.length}</span></h4>
         ${ks.slice(0,60).map(kcardCaso).join("")}
-        ${ks.length>60?`<p class="meio-sub">+${ks.length-60} — use a pesquisa</p>`:""}</div>`).join("")+`</div>`;
+        ${ks.length>60?`<p class="meio-sub">+${ks.length-60}: use a pesquisa</p>`:""}</div>`).join("")+`</div>`;
   document.querySelectorAll("[data-agrupar]").forEach(b=>b.onclick=()=>{ guardar("crm_quadro_agrupar", b.dataset.agrupar); renderQuadro(); });
   document.querySelectorAll("[data-qfase]").forEach(b=>b.onclick=()=>{ guardar("crm_quadro_fase", b.dataset.qfase); renderQuadro(); });
   const qi = document.getElementById("q-lim"); if(qi) qi.onchange=()=>{ guardar("crm_quadro_lim", String(Math.max(0, Math.round(+qi.value)||0))); setTimeout(renderQuadro); };   // fora do blur, que roda no meio de outra pintura
@@ -173,9 +173,9 @@ async function seguirCaso(id){
 }
 // Configurações: as regras por etapa e os modelos de etapas
 function cfgRegrasModelos(){
-  return `<h3 class="secao">🔁 Regras por etapa</h3><p class="meio-sub">Quando o caso entra na etapa, o CRM propõe a tarefa nas Sugeridas para hoje. Nada é criado sem clique.</p>
+  return `<h3 class="secao">Regras por etapa</h3><p class="meio-sub">Quando o caso entra na etapa, o CRM propõe a tarefa nas Sugeridas para hoje. Nada é criado sem clique.</p>
     <div class="cfg-cx" id="cfg-regras">${linhasCfgRegras(regrasEtapa())}</div>
-    <h3 class="secao">☑ Modelos de etapas</h3><p class="meio-sub">Os passos que a tarefa recebe pelo botão Modelo, um por linha.</p>
+    <h3 class="secao">Modelos de etapas</h3><p class="meio-sub">Os passos que a tarefa recebe pelo botão Modelo, um por linha.</p>
     <div class="cfg-cx" id="cfg-modelos">${linhasCfgModelos(modelosEtapas())}</div>`;
 }
 function linhasCfgRegras(rs){
@@ -821,8 +821,8 @@ function renderVendas(){
           <div class="nome">${esc(l.nome)}</div>
           <div class="meta">${l.beneficio_interesse?`<span class="chip ben">${esc(l.beneficio_interesse)}</span>`:""}
             ${l.origem?`<span class="chip neutro">${esc(l.origem)}</span>`:""}
-            ${l.ultimo_contato?`<span class="chip per" title="quem chega pelo SMBot vem sem o texto: a conversa se lê no painel deles">💬 ${quandoFalou(l.ultimo_contato)}${l.contatos>1?` · ${l.contatos}×`:""}</span>`:""}</div>
-          ${l.telefone?`<div class="acao"><a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/55${l.telefone.replace(/\D/g,"")}">💬 chamar</a></div>`:""}
+            ${l.ultimo_contato?`<span class="chip per" title="quem chega pelo SMBot vem sem o texto: a conversa se lê no painel deles">${quandoFalou(l.ultimo_contato)}${l.contatos>1?` · ${l.contatos}×`:""}</span>`:""}</div>
+          ${l.telefone?`<div class="acao"><a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/55${l.telefone.replace(/\D/g,"")}">chamar</a></div>`:""}
           ${e==="fechado"&&!l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="leadParaCliente('${l.id}')" title="→ virar cliente"><span aria-hidden="true">→ Cadastrar</span><span class="sr-only">→ virar cliente</span></button></div>`:""}
           ${e==="fechado"&&l.cliente_id?`<div class="acao"><button class="btn-mini" onclick="abrirFicha('${l.cliente_id}')" title="ficha do cliente"><span aria-hidden="true">Ficha</span><span class="sr-only">ficha do cliente</span></button></div>`:""}
         </div>`).join("")}</div>`;
@@ -1007,7 +1007,7 @@ async function faixaZapGeral(){
   if(!el){ el = document.createElement("div"); el.id = "faixa-zap-geral"; el.setAttribute("role","alert"); document.body.prepend(el); }
   const txt = surda ? "o WhatsApp está ligado, mas nenhuma mensagem de cliente está entrando no CRM"
                     : `${estadoPonte().txt}: mensagens não entram nem saem`;
-  el.innerHTML = `<b>⚠ ATENÇÃO: ${esc(txt)}.</b> Clientes ficam sem resposta.
+  el.innerHTML = `<b>ATENÇÃO: ${esc(txt)}.</b> Clientes ficam sem resposta.
     <button onclick="abrirConexaoZap()">Corrigir agora</button>`;
 }
 
@@ -1247,8 +1247,8 @@ function pintarListaZap(){
              <button class="tl-mais-it zl-som" role="menuitem" onclick="alternarSomZap()" aria-pressed="${somZapLigado()}">${somZapLigado()?"🔔 Aviso sonoro ligado":"🔕 Aviso sonoro desligado"}</button>
              <button class="tl-mais-it zl-nav" role="menuitem" onclick="alternarNavZap()" aria-pressed="${navZapLigado() && window.Notification && Notification.permission==="granted"}" title="notificação do navegador quando chega mensagem, com o CRM aberto">${navZapLigado() && window.Notification && Notification.permission==="granted"?"🖥 Notificação no navegador ligada":"🖥 Notificar no navegador"}</button>
              <button class="tl-mais-it zl-push" role="menuitem" onclick="alternarPushZap()" aria-pressed="${pushZapLigado()}" title="notificação no celular ou no computador, também com o CRM fechado">${pushZapLigado()?"📱 Aviso neste aparelho ligado":"📱 Avisar neste aparelho"}</button>
-             <button class="tl-mais-it zl-hist" role="menuitem" onclick="historicoTodasZap()" title="pede ao celular as mensagens que faltam nas conversas dos últimos 3 dias">📥 Buscar histórico no celular</button>
-             <button class="tl-mais-it zl-hora" role="menuitem" onclick="horarioAvisos()" title="das quantas às quantas o aviso chega no aparelho">🕘 Horário dos avisos: ${horaAvisosTxt()}</button>
+             <button class="tl-mais-it zl-hist" role="menuitem" onclick="historicoTodasZap()" title="pede ao celular as mensagens que faltam nas conversas dos últimos 3 dias">Buscar histórico no celular</button>
+             <button class="tl-mais-it zl-hora" role="menuitem" onclick="horarioAvisos()" title="das quantas às quantas o aviso chega no aparelho">Horário dos avisos: ${horaAvisosTxt()}</button>
              <button class="tl-mais-it zl-link ${zapFiltro==="fim"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="fim">Encerradas${zapFiltro==="fim"?` (${cs.length})`:""}</button>
              ${visiveis.some(semResp24Zap)?`<button class="tl-mais-it zl-link ${zapFiltro==="24h"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="24h" title="a última mensagem é do cliente, há mais de 24 h; escolha o responsável no filtro de atendente (F819)">Sem resposta há mais de 24 h (${visiveis.filter(semResp24Zap).length})</button>`:""}
              ${visiveis.some(c=>c.automatica)?`<button class="tl-mais-it zl-link ${zapFiltro==="auto"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="auto" title="robô de outra empresa (F272)">Automáticas${zapFiltro==="auto"?` (${cs.length})`:""}</button>`:""}

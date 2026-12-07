@@ -516,7 +516,7 @@ function renderDireito(){
     return `<div class="cartao" data-cli="${g.c.id}" onclick="abrirDireitoDe('${g.c.id}')">
       <div class="info"><div class="nome">${esc(g.c.nome)}</div>
         <div class="meta">
-          <span class="chip per">⚖️ ${g.as.length} análise${g.as.length>1?"s":""}</span>
+          <span class="chip per">${g.as.length} análise${g.as.length>1?"s":""}</span>
           <span>última em <b>${fmt(ult.data_analise)}</b></span>
           ${m?`<span class="chip ${alcancou?"verde":"ben"}">${alcancou?((dD, kP)=>kP ? `✓ direito alcançado · pedido em ${fmt(kP.der)}`
             : `✓ direito alcançado em ${fmt(dD)}${-diasAte(dD) > 0 ? ` · ${-diasAte(dD)} dias sem pedido` : ""}`)(dataDoDireitoDe(ult), pedidoApos(g.c.id, dataDoDireitoDe(ult))):"melhor: "+esc(m.regra||"—")+(m.data?" em "+fmt(m.data):"")}</span>`:""}
@@ -551,23 +551,23 @@ function dashDireito(){
       ${tile(prox.length,"aposentam em até 12 meses","#E9B44C")}
       ${tile(velhas,"análises com 2+ anos — rever","var(--vermelho)")}
     </div>
-    ${alc.length?`<h3 class="secao">✓ Direito alcançado — comunicar (${alc.length})</h3>`+alc.map(x=>{
+    ${alc.length?`<h3 class="secao">✓ Direito alcançado: comunicar (${alc.length})</h3>`+alc.map(x=>{
       const cn=(x.analise.cenarios||[]).filter(c2=>c2.data&&c2.data<=h).sort((a2,b2)=>a2.data<b2.data?-1:1)[0];
       return `<div class="cartao" data-cli="${x.cliente.id}" onclick="abrirDireitoDe('${x.cliente.id}')">
         <div class="info"><div class="nome">${esc(x.cliente.nome)}</div>
           <div class="meta"><span class="chip verde">✓ ${esc(cn.regra||"—")} desde ${fmt(cn.data)}</span>${-diasAte(cn.data) > 0 ? `<span class="chip vermelho" title="dias desde o direito, sem pedido: a aposentadoria paga desde o pedido">${-diasAte(cn.data)} dias sem pedido</span>` : ""}
             ${cn.valor?`<span class="chip ben">${moedaBR(cn.valor)}</span>`:""}
             ${x.cliente.telefone?`<a class="chip per" href="https://wa.me/55${x.cliente.telefone.replace(/\D/g,"")}"
-              target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 chamar</a>`:""}</div></div></div>`;
+              target="_blank" rel="noopener" onclick="event.stopPropagation()">chamar</a>`:""}</div></div></div>`;
     }).join(""):""}
-    ${prox.length?`<h3 class="secao">🗓 Próximas aposentadorias (12 meses)</h3>`+prox.slice(0,20).map(x=>`
+    ${prox.length?`<h3 class="secao">Próximas aposentadorias (12 meses)</h3>`+prox.slice(0,20).map(x=>`
       <div class="cartao" data-cli="${x.c.id}" onclick="abrirDireitoDe('${x.c.id}')">
         <div class="info"><div class="nome">${esc(x.c.nome)}</div>
           <div class="meta"><span class="chip fase">${esc(x.cn.regra||"—")}</span>
             <span>direito em <b>${fmt(x.cn.data)}</b> (${(mm=>mm<=1?"1 mês":mm+" meses")(mesesAte(x.cn.data))})</span>
             ${x.cn.valor?`<span class="chip ben">${moedaBR(x.cn.valor)}</span>`:""}</div></div>
         <button class="btn-mini" style="flex:none" onclick="event.stopPropagation();avisarCenario('${x.c.id}','${x.cn.data}','${escJs(x.cn.regra||"")}')"
-          title="cria o aviso 🎂 que entra no Meu Dia ${MESES_AVISO} meses antes da data"><span aria-hidden="true">🎂 Avisar</span><span class="sr-only">🎂 avisar na época</span></button>
+          title="cria o aviso 🎂 que entra no Meu Dia ${MESES_AVISO} meses antes da data"><span aria-hidden="true">Avisar</span><span class="sr-only">avisar na época</span></button>
       </div>`).join(""):""}
     ${barras.length?`<h3 class="secao">Por regra (melhor caminho das análises mais recentes)</h3>
       <div class="caso">${barras.map(([r,n])=>`
@@ -600,7 +600,7 @@ function caixaDossie(cli){
   // F235 · o "não possui deficiência" cru soava como "o INSS negou a deficiência": sai com a tradução
   const naoTxt = x => /defici/i.test(x) ? CERT_PCD_NAO : x;
   return `<div class="apos-cx dossie-cx">
-    <div class="apos-cab"><strong>📂 Dossiê — o que os portais têm</strong></div>
+    <div class="apos-cab"><strong>📂 Dossiê: o que os portais têm</strong></div>
     ${portais.map(k=>{ const p=d[k]; const em=p.em?fmtTS(p.em):""; const n=(p.baixados||[]).length;
       // F590 · o resumo antecipado da extensão (parcial) não é a rodada inteira
       // F639 · consultado sem documento nem falha = "Não tem cadastro"
@@ -632,7 +632,7 @@ function verDocsDossie(cliId){
     ${[...grupos].map(([f, ds])=>`<div style="margin-top:10px">
       <div class="meio-sub" style="font-weight:600;margin-bottom:4px">${esc(f)} (${ds.length})</div>
       ${ds.map(([a, arq])=>`<div class="arq-it">
-        <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o documento">📄 ${esc(arq)}</button>
+        <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o documento">${esc(arq)}</button>
         <span class="meio-sub">${a.texto ? "com texto" : a.paginas!=null ? "digitalizado" : "em leitura"}</span></div>`).join("")}
     </div>`).join("")}`);
 }

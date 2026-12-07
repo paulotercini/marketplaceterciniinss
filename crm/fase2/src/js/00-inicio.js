@@ -1000,7 +1000,7 @@ function problemaDisparo(){
 async function saudeSync(){
   const tok=(cfgApp("gh_token")||"").trim();
   if(!tok) return aviso("Guarde o token do GitHub primeiro — clique no 🔄 e cole o token.");
-  caixa(`<h3 style="margin:0 0 6px">🩺 Rodadas da sincronização To Do</h3>
+  caixa(`<h3 style="margin:0 0 6px">Rodadas da sincronização To Do</h3>
     <div id="ss-corpo" class="meio-sub">consultando o GitHub…</div>
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" onclick="fecharCaixa()">fechar</button></div>`);
   const el=()=>document.getElementById("ss-corpo");
@@ -1059,10 +1059,10 @@ async function ssTestarChave(){
     const corpo=await resp.json().catch(()=>null);
     const digital=`${chave.length} caracteres, começa com "${chave.slice(0,10)}"`;
     r.innerHTML = !resp.ok
-      ? `❌ <b>Chave INVÁLIDA</b> (HTTP ${resp.status}) — o Supabase não reconhece (${digital}). Não é a chave deste projeto; volte ao painel e copie a <b>service_role</b> (eyJ…) ou a secreta nova (sb_secret_…).`
+      ? `❌ <b>Chave INVÁLIDA</b> (HTTP ${resp.status}): o Supabase não reconhece (${digital}). Não é a chave deste projeto; volte ao painel e copie a <b>service_role</b> (eyJ…) ou a secreta nova (sb_secret_…).`
       : (Array.isArray(corpo)&&corpo.length
         ? `✅ <b>Chave VÁLIDA e com força de service</b> (${digital}) — é ESSA que vai no segredo SUPABASE_SERVICE_KEY do GitHub.`
-        : `⚠ A chave é aceita mas parece a <b>anon/publishable</b> (sem força de service) — copie a <b>service_role</b> (eyJ…) ou a sb_secret_, não a pública.`);
+        : `⚠ A chave é aceita mas parece a <b>anon/publishable</b> (sem força de service): copie a <b>service_role</b> (eyJ…) ou a sb_secret_, não a pública.`);
   }catch(e){ r.textContent="Não foi possível testar: "+String(e.message||e).slice(0,80); }
   el.value="";   // some da tela: a chave não é gravada em lugar nenhum
 }
@@ -1095,7 +1095,7 @@ async function ssPasso(runId, bt){
     }
     bt.outerHTML = (passos.length
       ? `<b style="color:var(--vermelho)">falhou em: ${esc(passos.join(" · "))}</b>`
-      : `<span class="meio-sub">passo não identificado — abra no GitHub</span>`)
+      : `<span class="meio-sub">passo não identificado: abra no GitHub</span>`)
       + (trecho?`<pre class="ss-log" title="as últimas linhas do log do job — o motivo está aqui">${esc(trecho)}</pre>`:"");
   }catch(e){ bt.textContent="erro — abra no GitHub"; }
 }
@@ -1178,7 +1178,7 @@ function renderAuditoria(){
     `<div class="form-linha" style="margin-bottom:8px">${botao}
       <span class="meio-sub">A rodada leva uns 3 minutos; a tela se atualiza sozinha quando o resultado chega.</span></div>`
     + listas.map(linhaLista).join("")
-    + (r.parcelas_abertas_de_tarefa_concluida ? `<p class="meio-sub">💵 ${r.parcelas_abertas_de_tarefa_concluida} parcela(s) em aberto pertencem a tarefas já concluídas no To Do e entram na conta do "a receber" (decisão D6).</p>` : "")
+    + (r.parcelas_abertas_de_tarefa_concluida ? `<p class="meio-sub">${r.parcelas_abertas_de_tarefa_concluida} parcela(s) em aberto pertencem a tarefas já concluídas no To Do e entram na conta do "a receber" (decisão D6).</p>` : "")
     + (fora.length ? `<p class="meio-sub">Fora do CRM, por não terem CPF no título: ${fora.map(([l,n])=>`${esc(l)} (${n})`).join(", ")}.</p>` : "");
 }
 function linhasAuditoria(ls){

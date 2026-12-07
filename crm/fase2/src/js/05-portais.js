@@ -994,10 +994,10 @@ function roteiroPericiaHtml(ev, textoOrigem, k){
   const linha = (id, rot, extra, marcado=true) => `<label class="rot-li"><input type="checkbox" id="${id}"${marcado?" checked":""}>
     <span class="rot-rot">${rot}</span><span class="rot-campos">${extra}</span></label>`;
   return `<details class="rot-box" open>
-    <summary>📋 Roteiro d${a} ${tipo} — o que o escritório faz sempre</summary>
+    <summary>Roteiro d${a} ${tipo}: o que o escritório faz sempre</summary>
     <div class="rot-corpo">
       ${judicial?`<label class="rot-li"><input type="checkbox" id="rot-ques" checked>
-        <span class="rot-rot">📝 Quesitos</span>
+        <span class="rot-rot">Quesitos</span>
         <span class="rot-campos">
           <select id="rot-ques-tipo" onchange="rotSincronizar()">
             <option value="fazer"${jaFeitos?"":" selected"}>apresentar até</option>
@@ -1007,21 +1007,21 @@ function roteiroPericiaHtml(ev, textoOrigem, k){
           <select id="rot-ques-quem">${optQuem(advogadoDoCaso(k))}</select>
           <span class="meio-sub">e o assistente técnico${pq?` · prazo do ${esc(ROT_PRAZO[pq.sistema]||pq.sistema||"tribunal")}: ${fmt(pq.fim)}`:""}</span>
         </span></label>`:""}
-      ${linha("rot-atend", "📅 Atendimento de preparação",
+      ${linha("rot-atend", "Atendimento de preparação",
         `<input type="date" id="rot-atend-data" value="${atend}" onchange="rotSincronizar()">
          <select id="rot-atend-quem" onchange="rotLembrarQuem()">${optQuem(quemAt)}</select>`)}
-      ${med?linha("rot-docs", "📄 Documentos médicos novos",
+      ${med?linha("rot-docs", "Documentos médicos novos",
         `<span class="meio-sub">pedir ao cliente até ${fmt(ev.data)}, cobrar no atendimento</span>`):""}
-      ${linha("rot-vesp", "🗓 Mensagem de lembrete ao cliente",
+      ${linha("rot-vesp", "Mensagem de lembrete ao cliente",
         `<input type="date" id="rot-vesp-data" value="${diasUteisAntes(ev.data,3)}">
          <select id="rot-vesp-quem">${optQuem(quemAt)}</select>${temVesp?`<span class="meio-sub">já há uma véspera marcada no caso</span>`:""}`, !temVesp)}
-      ${linha("rot-estudo", "📖 Estudar o processo",
+      ${linha("rot-estudo", "Estudar o processo",
         `<input type="date" id="rot-estudo-data" value="${estudo}" onchange="this.dataset.mao=1;rotSincronizar()">
          <select id="rot-estudo-quem">${optQuem(colAdmin().id)}</select>`)}
-      ${linha("rot-concl", "⏰ Conclusão do caso",
+      ${linha("rot-concl", "Conclusão do caso",
         `<span class="meio-sub">passa para <b id="rot-concl-dia">${fmt(estudo)}</b>, o dia do estudo${k.prazo?` (o caso já tem prazo em ${fmt(k.prazo)})`:""}</span>`, judicial && !k.prazo)}
       <p class="meio-sub" style="margin:6px 0 0">As datas saem da data d${a} ${tipo}:
-        atendimento 3 dias úteis antes, estudo 1 dia útil antes do atendimento. Troque à vontade —
+        atendimento 3 dias úteis antes, estudo 1 dia útil antes do atendimento. Troque à vontade:
         o estudo e a conclusão acompanham o atendimento.</p>
     </div>
   </details>`;
@@ -1161,7 +1161,7 @@ function abrirSeguimento(i){
   segAberto = {...s, ev, quem:new Set(ehJulg?[colAdmin().id]:[])};
   delete catPrazo.seg;   // F92 · o cálculo de um modal não vaza para o próximo
   const nome1 = (c.nome||"o cliente").split(" ")[0];
-  caixa(`<h3 style="margin:0 0 2px">📌 Dar seguimento — ${esc(c.nome||"")}</h3>
+  caixa(`<h3 style="margin:0 0 2px">Dar seguimento: ${esc(c.nome||"")}</h3>
     <p class="meio-sub" style="margin:0 0 8px;max-height:64px;overflow:hidden">“${esc(s.texto.slice(0,180))}${s.texto.length>180?"…":""}”</p>
     ${ev?`<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:8px;${jaAg?"color:var(--cinza)":""}">
       <input type="checkbox" id="seg-evt" ${jaAg?"disabled":"checked"}>
@@ -1175,7 +1175,7 @@ function abrirSeguimento(i){
       <span class="cap-perg">Quem cuida disso?</span>
       ${equipeAtiva().map(co=>`<button class="btn-rap seg-quem${segAberto.quem.has(co.id)?" on":""}" data-col="${co.id}"
         style="padding:4px 10px${segAberto.quem.has(co.id)?";background:#E8F1FB":""}" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
-      <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">👥 todos</button>
+      <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">todos</button>
       ${/* F160 · quem revisa, ao lado de quem faz: a mesma linha, porque é a
            mesma pergunta — e quem não tem revisor não precisa mexer */""}
       ${seletorRevisor("seg-rev")}
@@ -1193,7 +1193,7 @@ function abrirSeguimento(i){
       <button class="btn-mini" onclick="document.getElementById('seg-data').value='${maisDias(7)}'">+1 semana</button>
     </div>
     <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">⏰ Prazo fatal?</span>
+      <span class="cap-perg">Prazo fatal?</span>
       <input type="date" id="seg-prazo" onchange="atualizarFraseSeg()">
       ${catalogoPrazoHtml("seg")}
       <span class="meio-sub" style="font-size:12px">só se for prazo processual — a anotação sai com
@@ -1234,7 +1234,7 @@ function abrirSeguimento(i){
     else if(sug.prazo){ const pz=document.getElementById("seg-prazo"); if(pz) pz.value = sug.prazo; }
     const base=document.getElementById("seg-cat-base");
     if(base) base.insertAdjacentHTML("beforebegin",
-      `<span class="meio-sub seg-sug">💡 sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</span>`);
+      `<span class="meio-sub seg-sug">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</span>`);
   }
   atualizarFraseSeg();
   const ta=document.getElementById("seg-txt"); ta.focus();

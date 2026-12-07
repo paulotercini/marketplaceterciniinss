@@ -519,7 +519,7 @@ function pintarFicha(){
   const lembCli = lembretesDo(cliId);
   // F236 · o card com o direito alcançado sobe ao alto da ficha, para quem estiver atendendo
   const alCli = lembCli.map(l=>[l, alarmeDireito(l, c)]).filter(x=>x[1]).sort((a, b)=>b[1].dias - a[1].dias)[0];
-  const chipAlarme = alCli ? `<button type="button" class="cli-st alarme" onclick="abaAtiva=9;repintarFicha()" title="${esc(`${alCli[0].titulo||"Aposentadoria"}: direito desde ${fmtBarra(alCli[1].desde)}; a aposentadoria começa no dia do pedido (Lei 8.213/91, art. 49) — abre o card`)}">⏰ Direito ${alCli[1].dias ? `há ${plu(alCli[1].dias, "dia", "dias")}` : "hoje"} · protocolar já</button>` : "";
+  const chipAlarme = alCli ? `<button type="button" class="cli-st alarme" onclick="abaAtiva=9;repintarFicha()" title="${esc(`${alCli[0].titulo||"Aposentadoria"}: direito desde ${fmtBarra(alCli[1].desde)}; a aposentadoria começa no dia do pedido (Lei 8.213/91, art. 49) — abre o card`)}">Direito ${alCli[1].dias ? `há ${plu(alCli[1].dias, "dia", "dias")}` : "hoje"} · protocolar já</button>` : "";
   // três estados a pedido do Paulo: verde = processo andando; amarelo = sem
   // processo, mas o escritório avisa (🔔 lembretes ativos — trabalho, só que
   // de outro tipo); vermelho = nada, nem aviso. Cinza é quem nunca teve caso.
@@ -530,11 +530,11 @@ function pintarFicha(){
         ? `⏸ Cliente ativo · suspenso${(t=>t.length===1?` · ${t[0]}`:"")([...new Set(suspCli.map(k=>rotSusp(suspensaoDe(k))))])}`
         : `Cliente ativo · ${ativosCli.length} caso${ativosCli.length>1?"s":""}${suspCli.length?` · ${suspCli.length} suspenso${suspCli.length>1?"s":""}`:""}`}</span>`
     : lembCli.length
-      ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">🟡 Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
+      ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
-        ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">🔴 Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
-        : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">🟡 Em formação — ${n} pré-caso${n>1?"s":""}</span>`
-               :`<span class="cli-st atend" title="cliente em atendimento — ainda não virou caso; as anotações e os documentos pedidos ficam na aba Cadastro">🟡 Em atendimento — buscando documentos</span>`)(precasosDe(c).filter(p=>!p.so_lembrete).length);
+        ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
+        : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">Em formação — ${n} pré-caso${n>1?"s":""}</span>`
+               :`<span class="cli-st atend" title="cliente em atendimento — ainda não virou caso; as anotações e os documentos pedidos ficam na aba Cadastro">Em atendimento: buscando documentos</span>`)(precasosDe(c).filter(p=>!p.so_lembrete).length);
   // F243 · no v10 o CPF, a senha do Meu INSS e o telefone vão na linha do nome, e o menu do cliente sobe (pedido do Paulo, 18.10.2026)
   const resumoIn = `      <span class="id-min"><b>CPF</b> ${c.cpf?`<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>
         <button class="olho" title="copiar CPF" onclick="copiar('${c.cpf}','CPF copiado')">📋</button>`:"—"}</span>
@@ -551,7 +551,7 @@ function pintarFicha(){
            que cobra ação já mora nos quadros de prazo do caso */""}
       ${temaV10()?"":(pd=>pd.venceu
         ?`<button class="volta-pilula venceu" onclick="irParaData('${pd.venceu.tipo}')"
-            title="${esc(pd.venceu.rotulo)} — esperando desde ${fmt(pd.venceu.data)}; clique para ir até lá">⏰ venceu ${fmt(pd.venceu.data)} · ${esc(pd.venceu.rotulo)}</button>`
+            title="${esc(pd.venceu.rotulo)} — esperando desde ${fmt(pd.venceu.data)}; clique para ir até lá">venceu ${fmt(pd.venceu.data)} · ${esc(pd.venceu.rotulo)}</button>`
         :pd.proxima
         ?`<button class="volta-pilula futura" onclick="irParaData('${pd.proxima.tipo}')"
             title="${esc(pd.proxima.rotulo)} — clique para ir até lá">📅 volta ${fmt(pd.proxima.data)} · ${esc(pd.proxima.rotulo)}</button>`
@@ -650,8 +650,8 @@ function pintarFicha(){
         // lista 💵 Pagamentos do To Do agora chega direto na aba, sem caso.
         if(!processosDe(ks).length && (pagK.length || pgs.length))
           return `<p class="meio-sub">Este cliente não tem processo em andamento — o que existe é
-            <strong>recebimento</strong>. Veja a aba <strong>💰 Honorários</strong> aqui em cima.</p>`;
-        return processosDe(ks).length>1?`<p class="meio-sub">Andamentos de todos os casos juntos — escolha um caso no menu ao lado para ver só o dele.</p>`:"";
+            <strong>recebimento</strong>. Veja a aba <strong>Honorários</strong> aqui em cima.</p>`;
+        return processosDe(ks).length>1?`<p class="meio-sub">Andamentos de todos os casos juntos: escolha um caso no menu ao lado para ver só o dele.</p>`:"";
       }
       // Ordem da tela: o sub-menu decide O QUE olhar; o cartão de fatos diz
       // DE QUE processo se trata; e só então vem o trabalho (escrever/ler).
@@ -681,7 +681,7 @@ function pintarFicha(){
           // "(sem dados)" quando ainda não chegou nada.
           // Ordem fixa combinada com o Paulo: Escritório, INSS, Recurso, CNJ.
           const rot=(tem,arq,fim)=> fim?" <span class='meio-sub'>✔ fase encerrada</span>"
-                              : arq?" <span class='meio-sub'>🗄 arquivado</span>"
+                              : arq?" <span class='meio-sub'>arquivado</span>"
                               : tem?"":" <span class='meio-sub'>(sem dados)</span>";
           const cls=(qual,fim)=>`${aba===qual?"on":""}${fim?" fase-fim":""}`;
           // F102/F103 · no tema v10 a ordem é: a LINHA DO CASO, o menu dos
@@ -1054,7 +1054,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
       </div>
       <div class="form-linha" style="align-items:center">
         <span style="font-size:13px;color:var(--cinza)">${CAD_IC.agenda} Agendar atendimento:</span>
-        <select id="ag-tipo"><option value="002">002 — cliente antigo</option><option value="001">001 — cliente novo</option></select>
+        <select id="ag-tipo"><option value="002">002: cliente antigo</option><option value="001">001: cliente novo</option></select>
         <input type="date" id="ag-data"><input type="time" id="ag-hora" value="09:00">
         <button onclick="agendarAtendimento('${c.id}')" aria-label="Abrir no Google Agenda">${iconeFonte("gcal")} Abrir</button>
         <button class="btn-mini" onclick="irSubCad('documentos')"

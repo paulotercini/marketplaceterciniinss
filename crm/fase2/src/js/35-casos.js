@@ -552,7 +552,7 @@ function blocoVariosCasos(){
   const linhas = clientesVariosCasos();
   if(!linhas.length) return "";
   const mostra = linhas.slice(0, 40);
-  return `<details class="sem-acao neutro" id="acervo-varios"><summary>Clientes com mais de um caso aberto (${linhas.length}) — cada caso deve juntar NB, recurso e processo do mesmo benefício</summary>
+  return `<details class="sem-acao neutro" id="acervo-varios"><summary>Clientes com mais de um caso aberto (${linhas.length}): cada caso deve juntar NB, recurso e processo do mesmo benefício</summary>
     <p class="meio-sub" style="margin:8px 0 4px">Os de número repetido vêm primeiro. O botão abre a ficha com a janela de organizar; marcado como organizado, o cliente sai daqui até ganhar caso novo.</p>
     <div class="form-linha" style="margin:4px 0 8px"><button class="btn-mini forte" onclick="organizarTodos()"
       title="lê os documentos de cada cliente, monta o plano e mostra antes de aplicar"><span aria-hidden="true">Organizar…</span><span class="sr-only">Organizar todos pelos documentos…</span></button>
@@ -578,7 +578,7 @@ function cardsComPagamento(){
 function blocoCardsPagamento(){
   if(D.qualidade===null) return "";
   const xs = cardsComPagamento(); if(!xs.length) return "";
-  return `<details class="sem-acao neutro" id="acervo-cardspg"><summary>Cards com pagamento a separar (${xs.length}) — o pagamento escrito no card vira plano de contribuições</summary>
+  return `<details class="sem-acao neutro" id="acervo-cardspg"><summary>Cards com pagamento a separar (${xs.length}): o pagamento escrito no card vira plano de contribuições</summary>
     <p class="meio-sub" style="margin:8px 0 4px">O plano lembra o cliente pelo WhatsApp e entra nos Prazos e no Meu Dia. A sugestão vem do texto do card; confira antes de guardar.</p>
     ${xs.slice(0, 60).map(({l, cli, tr})=>`<div class="semcpf-it cardpg" data-lemb="${l.id}"><b class="semcpf-nome" style="cursor:pointer" onclick="abrirFicha('${cli.id}')">${esc(cli.nome)}</b>
       <span class="meio-sub">${esc(cortaFrase(tr.join(" · "), 220))}</span>

@@ -111,7 +111,7 @@ function telaImportarPat(){
   const cx = n => `<div class="id-card"><strong style="font-size:20px">${n[1]}</strong>
     <div class="u-papel" style="text-transform:none">${n[0]}</div></div>`;
   return `<div class="pat-cx">
-    <h3>📥 Importar do PAT/GERID</h3>
+    <h3>Importar do PAT/GERID</h3>
     <p class="meio-sub">Solte aqui o arquivo <code>pat_AAAA-MM-DD.json</code> que o coletor baixou.
       Nada é gravado até você conferir e mandar aplicar.</p>
     ${linhaUltimasColetas()}
@@ -139,7 +139,7 @@ function telaImportarPat(){
     </div>`; })()}
     <input type="file" id="pat-arq" accept="application/json" style="margin:10px 0">
     ${!planoCrpsAtual ? "" : (()=>{ const q = planoCrpsAtual.resumo; return `
-      <h3 class="secao">🖥 Recursos — o que esta coleta vai escrever</h3>
+      <h3 class="secao">Recursos: o que esta coleta vai escrever</h3>
       <div class="id-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
         ${[["processos lidos", q.lidos], ["recursos atualizados", q.casos],
            ["movimentos novos", q.movimentos], ["com DECISÃO", q.decisoes],
@@ -147,7 +147,7 @@ function telaImportarPat(){
           `<div class="id-card"><strong style="font-size:20px">${n[1]}</strong>
             <div class="u-papel" style="text-transform:none">${n[0]}</div></div>`).join("")}
       </div>
-      ${q.decisoes?`<div class="exig"><strong>⚠ ${q.decisoes} decisão(ões).</strong>
+      ${q.decisoes?`<div class="exig"><strong>${q.decisoes} decisão(ões).</strong>
         Cada uma abre prazo: da Junta, 30 dias para o Recurso Especial; de Câmara,
         acaba a via administrativa. O texto do andamento já diz qual é o caso.</div>`:""}
       ${q.sem_caso?`<div class="exig"><strong>${q.sem_caso} recurso(s)</strong> sem caso com esse NUP no CRM —
@@ -163,11 +163,11 @@ function telaImportarPat(){
             :x.sugestao_novo?`<button class="btn-mini" onclick="criarCasoCrpsPara('${x.nup}','${x.sugestao_novo.cliente_id}')"
               title="o cliente existe, mas os casos dele já têm NUP — este é outro recurso">➕ criar caso p/ ${esc(x.sugestao_novo.cliente_nome.split(" ")[0])}</button>`:""}
           <button class="btn-mini" onclick="escolherCasoCrps('${x.nup}')"
-            title="busque o cliente e vincule ao caso certo (ou crie um novo)">🔍 escolher</button>
+            title="busque o cliente e vincule ao caso certo (ou crie um novo)">escolher</button>
           <button class="btn-mini" onclick="ignorarRecursoCrps('${x.nup}')"
             title="não é recurso nosso — para de aparecer em toda coleta">🚫</button></div>`).join("")}
-        ${q.sem_caso>60?`<div class="meio-sub">…e mais ${q.sem_caso-60}. Vincule estes e confira de novo — a lista encolhe.</div>`:""}</div>`:""}
-      ${(q.ignorados||crpsIgnorados().length)?`<p class="meio-sub" style="margin-top:6px">🚫 ${crpsIgnorados().length} recurso(s)
+        ${q.sem_caso>60?`<div class="meio-sub">…e mais ${q.sem_caso-60}. Vincule estes e confira de novo: a lista encolhe.</div>`:""}</div>`:""}
+      ${(q.ignorados||crpsIgnorados().length)?`<p class="meio-sub" style="margin-top:6px">${crpsIgnorados().length} recurso(s)
         ignorados de vez${q.ignorados?` (${q.ignorados} escondidos nesta conferência)`:""} —
         <a href="#" onclick="event.preventDefault();limparIgnoradosCrps()">limpar e voltar a perguntar</a></p>`:""}
       ${planoCrpsAtual.andamentos.length?`<table class="tab">
@@ -199,11 +199,11 @@ function telaImportarPat(){
             :p.sugestao_novo?`<button class="btn-mini" onclick="criarCasoPje('${p.numero}')"
               title="o cliente existe, mas os casos dele já têm número — este é um segundo processo">➕ criar caso p/ ${esc(p.sugestao_novo.cliente_nome.split(" ")[0])}</button>`:""}
           <button class="btn-mini" onclick="escolherCasoPje('${p.numero}')"
-            title="é caso nosso, mas o nome não casou sozinho — busque o cliente e vincule ao caso certo (ou crie um novo)">🔍 escolher</button>
+            title="é caso nosso, mas o nome não casou sozinho — busque o cliente e vincule ao caso certo (ou crie um novo)">escolher</button>
           <button class="btn-mini" onclick="ignorarProcessoPje('${p.numero}')"
             title="não é caso nosso (instrumental, de terceiro — ex.: só para uma certidão) — para de aparecer em toda coleta">🚫</button></div>`).join("")}
-        ${q.sem_caso>60?`<div class="meio-sub">…e mais ${q.sem_caso-60}. Vincule estes e confira de novo — a lista encolhe.</div>`:""}</div>`:""}
-      ${(q.ignorados||pjeIgnorados().length)?`<p class="meio-sub" style="margin-top:6px">🚫 ${pjeIgnorados().length} processo(s)
+        ${q.sem_caso>60?`<div class="meio-sub">…e mais ${q.sem_caso-60}. Vincule estes e confira de novo: a lista encolhe.</div>`:""}</div>`:""}
+      ${(q.ignorados||pjeIgnorados().length)?`<p class="meio-sub" style="margin-top:6px">${pjeIgnorados().length} processo(s)
         ignorados de vez${q.ignorados?` (${q.ignorados} escondidos nesta conferência)`:""} —
         <a href="#" onclick="event.preventDefault();limparIgnoradosPje()">limpar e voltar a perguntar</a></p>`:""}
       ${planoPjeAtual.andamentos.length?`<table class="tab">
@@ -216,7 +216,7 @@ function telaImportarPat(){
       <button class="novo-cli" style="width:auto;margin:12px 0 0;padding:10px 20px"
         onclick="aplicarPje('${planoPjeAtual.coleta_id}')">Aplicar ${q.movimentos} movimento(s)</button>`; })()}
     ${!planoPjeProcAtual ? "" : (()=>{ const q = planoPjeProcAtual.resumo, p = planoPjeProcAtual; return `
-      <h3 class="secao">⚖️ Processo completo ${esc(p.numero)}${p.grau?` · ${esc(p.grau)}`:""} — a cronologia inteira</h3>
+      <h3 class="secao">Processo completo ${esc(p.numero)}${p.grau?` · ${esc(p.grau)}`:""} — a cronologia inteira</h3>
       ${p.caso_id && (p.semCaso||[]).length?`<p class="meio-sub">${p.semCaso.length} processo(s) deste lote sem caso no CRM ficam de fora: ${esc(p.semCaso.join(", "))}</p>`:""}
       ${!p.caso_id?`<div class="exig"><strong>${(p.semCaso||[]).length>1?"Nenhum desses processos tem caso no CRM.":"Esse número não tem caso no CRM."}</strong>
         Preencha o campo "Processo (CNJ)" na ficha do cliente (lápis ✎) — ou vincule pela
@@ -273,7 +273,7 @@ function telaImportarPat(){
           <td><button class="btn-mini forte" onclick="cadastrarDoPat('${n.protocolo}')"
             title="cria a ficha com nome, CPF, nascimento, nome da mãe e celular que o PAT trouxe — e o requerimento entra como caso novo"><span aria-hidden="true">＋ Cadastrar</span><span class="sr-only">＋ cadastrar cliente</span></button></td>
         </tr>`).join("")}</table></div>` : ""}
-      ${r.apuracoes ? `<div class="exig"><strong>⚠ ${r.apuracoes} apuração de irregularidade.</strong>
+      ${r.apuracoes ? `<div class="exig"><strong>${r.apuracoes} apuração de irregularidade.</strong>
         É o INSS revendo benefício que já paga — pode suspender, cancelar e cobrar o recebido.
         Entram marcados como urgentes.</div>` : ""}
       ${planoPat.erro ? `<div class="exig"><strong>Não vou gravar:</strong> ${esc(planoPat.erro)}</div>`
@@ -286,12 +286,12 @@ function telaImportarPat(){
             <a href="${urlOk(n.link)}" target="_blank" rel="noopener">↗</a></td>
           <td>${esc(n.titulo_existente)}</td>
           <td>${n.provavel?`<span class="chip">provável</span> `:""}<span class="meio-sub">${esc(n.motivo||"")}</span></td>
-          <td><button class="btn-mini" onclick="juntarAoCaso('${n.protocolo}')" title="é o mesmo — juntar"><span aria-hidden="true">Juntar</span><span class="sr-only">é o mesmo — juntar</span></button>
-            <button class="btn-mini" onclick="criarMesmoAssim('${n.protocolo}')" title="é outro — criar"><span aria-hidden="true">Criar</span><span class="sr-only">é outro — criar</span></button>
+          <td><button class="btn-mini" onclick="juntarAoCaso('${n.protocolo}')" title="é o mesmo — juntar"><span aria-hidden="true">Juntar</span><span class="sr-only">é o mesmo: juntar</span></button>
+            <button class="btn-mini" onclick="criarMesmoAssim('${n.protocolo}')" title="é outro — criar"><span aria-hidden="true">Criar</span><span class="sr-only">é outro: criar</span></button>
             <button class="btn-mini" onclick="ignorarProtocolo('${n.protocolo}')"
-              title="nem juntar, nem criar — parar de perguntar por este protocolo em toda importação">🚫 ignorar</button></td></tr>`).join("")}
+              title="nem juntar, nem criar — parar de perguntar por este protocolo em toda importação">ignorar</button></td></tr>`).join("")}
         </table>` : ""}
-      ${patIgnorados().length ? `<p class="meio-sub" style="margin-top:6px">🚫 ${patIgnorados().length} protocolo(s)
+      ${patIgnorados().length ? `<p class="meio-sub" style="margin-top:6px">${patIgnorados().length} protocolo(s)
         ignorados de vez${planoPat.ignorados_de_vez?` (${planoPat.ignorados_de_vez} escondidos nesta conferência)`:""} —
         <a href="#" onclick="event.preventDefault();limparIgnoradosPat()">limpar e voltar a perguntar</a></p>` : ""}
       ${planoPat.novos.length ? `<h3 class="secao">Casos novos (${planoPat.novos.length})</h3>
@@ -673,8 +673,8 @@ function cartaoCliente(cli, casosMostrar){
         .map(p=>p.ate).sort()[0];
       const rot = pcs.length ? (pcs[0].especie||"em formação")+(pcs.length>1?` +${pcs.length-1}`:"")
                 : cp.especie ? cp.especie : "em atendimento";
-      return `<span class="chip laranja" title="pré-caso em formação — ainda não virou caso">🟡 ${esc(rot)}</span>`
-        + (pend?`<span class="dt${ate&&ate<hoje()?" venc":""}" title="documentos pedidos e ainda não entregues${ate?` — entrega até ${fmt(ate)}`:""}">📋 ${pend} doc(s)${
+      return `<span class="chip laranja" title="pré-caso em formação — ainda não virou caso">${esc(rot)}</span>`
+        + (pend?`<span class="dt${ate&&ate<hoje()?" venc":""}" title="documentos pedidos e ainda não entregues${ate?` — entrega até ${fmt(ate)}`:""}">${pend} doc(s)${
             ate?(ate<hoje()?` · venceu ${fmt(ate).slice(0,5)}`:` · até ${fmt(ate).slice(0,5)}`):""}</span>`:"");
     })(),
   ].filter(Boolean);

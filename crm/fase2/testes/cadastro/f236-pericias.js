@@ -244,7 +244,7 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   await p.evaluate(id => prepararPericia(id), ED.id); await espera(250);
   const rotD = await p.evaluate(() => ({ ques: !!document.getElementById("rot-ques"), concl: (document.getElementById("rot-concl") || {}).checked, vesp: (document.getElementById("rot-vesp") || {}).checked,
     passos: [...document.querySelectorAll(".rot-li .rot-rot")].map(e => e.textContent.trim()) }));
-  conf("o Preparar do INSS não traz quesitos nem troca o prazo do caso", !rotD.ques && rotD.concl === false && rotD.passos[0] === "📅 Atendimento de preparação", rotD);
+  conf("o Preparar do INSS não traz quesitos nem troca o prazo do caso", !rotD.ques && rotD.concl === false && rotD.passos[0] === "Atendimento de preparação", rotD);
   conf("e a ligação da véspera que o Marcos já pediu desmarca a mensagem da véspera", rotD.vesp === false, rotD);
   await p.evaluate(() => fecharCaixa());
   const antesD = T.eventos.filter(e => e.caso_id === DD.k.id).length;

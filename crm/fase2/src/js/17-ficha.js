@@ -234,9 +234,9 @@ function itensApos(){
       <div class="info"><div class="nome">${esc(a.cliente.nome)}</div>
         <div class="meta"><span class="chip fase">${esc(a.especie)}</span>
           <span>${a.data<=hoje()?"✓ <b>já tem direito</b> desde":"direito em"} <b>${fmt(a.data)}</b></span>
-          ${a.automatica?`<span class="chip neutro">automática — confira</span>`:""}
+          ${a.automatica?`<span class="chip neutro">automática: confira</span>`:""}
           ${a.cliente.telefone?`<a class="chip per" href="https://wa.me/55${a.cliente.telefone.replace(/\D/g,"")}"
-             target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 chamar</a>`:""}</div>
+             target="_blank" rel="noopener" onclick="event.stopPropagation()">chamar</a>`:""}</div>
       </div>
       ${/* as duas saídas desta lista, ali mesmo: adiar (volta na data) ou
            dizer que a pessoa JÁ se aposentou (sai de vez — caso da Marcia,
@@ -244,7 +244,7 @@ function itensApos(){
       <button class="btn-mini" style="flex:none" title="já se aposentou (ex.: por tempo de contribuição) — sai desta lista de vez; desfaz-se na ficha"
         onclick="event.stopPropagation();marcarAposentado('${a.cliente.id}',1)"><span aria-hidden="true">✔ Aposentado</span><span class="sr-only">✔ já aposentado</span></button>
       <span class="lembrar-caixa" onclick="event.stopPropagation()"
-        title="adiar: some daqui e volta na data escolhida">🗓 Lembrar em
+        title="adiar: some daqui e volta na data escolhida">Lembrar em
         <input type="date" min="${hoje()}" value="${a.lembrar_em||""}"
           onchange="lembrarApos('${a.cliente.id}','${a.id}','${a.data}','${esc(a.especie)}',this.value)"></span>
       </div>`;
@@ -314,8 +314,8 @@ function caixaCadunico(k, cli){
         : `<span class="meio-sub">informe a data para o sistema lembrar</span>`}
       ${tel ? `<a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none"
         href="https://wa.me/55${tel}?text=${encodeURIComponent(msgCadunico(cli,k))}"
-        title="abre o WhatsApp com a mensagem pronta">💬 avisar do CadÚnico</a>${btEnviarZap(cli.id, JSON.stringify(msgCadunico(cli,k)))}`
-        : `<button class="btn-mini" onclick="copiarMsgCadunico('${cli.id}','${k.id}')" title="💬 copiar mensagem"><span aria-hidden="true">💬 Copiar</span><span class="sr-only">💬 copiar mensagem</span></button>`}
+        title="abre o WhatsApp com a mensagem pronta">avisar do CadÚnico</a>${btEnviarZap(cli.id, JSON.stringify(msgCadunico(cli,k)))}`
+        : `<button class="btn-mini" onclick="copiarMsgCadunico('${cli.id}','${k.id}')" title="copiar mensagem"><span aria-hidden="true">Copiar</span><span class="sr-only">copiar mensagem</span></button>`}
     </div>
   </div>`;
 }
@@ -377,7 +377,7 @@ function copiarMsgCadunico(cliId, casoId){
 function ultimoZap(){
   // F1015 · uma linha por número que conversa com o escritório (cliente e quem fala por ele); Mensagens reúne todas
   const zs=D.zapFicha||[];
-  if(zs.length) return zs.map((p,i)=>`<div class="zap-ping">💬 WhatsApp${zs.length>1?` ${esc(foneZap(p.telefone||""))}${p.contato_nome?` (${esc(p.contato_nome)})`:""}`:""}${p.ultima_em?` em ${fmtTS(p.ultima_em)} às ${horaSP(p.ultima_em)}`:""}`
+  if(zs.length) return zs.map((p,i)=>`<div class="zap-ping">WhatsApp${zs.length>1?` ${esc(foneZap(p.telefone||""))}${p.contato_nome?` (${esc(p.contato_nome)})`:""}`:""}${p.ultima_em?` em ${fmtTS(p.ultima_em)} às ${horaSP(p.ultima_em)}`:""}`
     + (p.ultimo_texto?`: “${esc(p.ultimo_texto.slice(0,70))}${p.ultimo_texto.length>70?"…":""}”`:"")
     + (p.nao_lidas?` <span class="chip">${p.nao_lidas} não lida${p.nao_lidas>1?"s":""}</span>`:"")
     + (i?"":` <button class="btn-mini" onclick="verZapCliente(clienteAberto)" title="ler as mensagens de todos os números"><span aria-hidden="true">Mensagens</span><span class="sr-only">ler mensagens</span></button>`)+`</div>`).join("");
@@ -414,7 +414,7 @@ function blocoRevisao(){
   if(!fila.length) return "";
   const grupos = grupoClientes(fila);
   const doseG = grupos.slice(0, dose);
-  return `<h3 class="secao">🔄 Revisão do acervo: a dose de hoje (${doseG.length} de ${grupos.length} na fila)</h3>
+  return `<h3 class="secao">Revisão do acervo: a dose de hoje (${doseG.length} de ${grupos.length} na fila)</h3>
     <p class="meio-sub">Processos sem anotação da equipe nos últimos 30 dias e sem revisão nos últimos ${dias}, os mais parados primeiro.
        Abrir e comentar conta como revisão — ou marque que nada mudou.</p>
     ${doseG.map(([c,kk])=>`<div class="rev-par">${cartaoCliente(c,kk)}
@@ -446,7 +446,7 @@ async function marcarRevisado(ids){
 function avisoCRPS(){
   if((cfgApp("crps_estado")||"")!=="vencido") return "";
   return `<div class="sem-acao" style="background:#FDECEA;border-color:#F5C6C0">
-    <b>🖥 CRPS: crachá vencido.</b> O robô parou de atualizar os recursos.
+    <b>CRPS: crachá vencido.</b> O robô parou de atualizar os recursos.
     <button class="btn-mini" onclick="visao='config';render()" title="renovar o crachá"><span aria-hidden="true">Renovar</span><span class="sr-only">renovar o crachá</span></button></div>`;
 }
 function blocoSemAcao(){
@@ -454,7 +454,7 @@ function blocoSemAcao(){
     && !(D.tarefasPorCaso.get(k.id)||[]).length);
   if(!ks.length) return "";
   const grupos = grupoClientes(ks);
-  return `<details class="sem-acao"><summary>🧭 Sem próxima ação (${grupos.length} cliente${grupos.length>1?"s":""}):
+  return `<details class="sem-acao"><summary>Sem próxima ação (${grupos.length} cliente${grupos.length>1?"s":""}):
       processos sem tarefa aberta e sem lembrete</summary>
     ${grupos.slice(0,10).map(([c,kk])=>cartaoCliente(c,kk)).join("")}
     ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e registre um comentário com tarefa.</p>`:""}
@@ -525,7 +525,7 @@ function blocoCrpsManual(){
   if(!itens.length) return "";
   itens.sort((x,y)=>((x.c.proxima||"")<(y.c.proxima||"")?-1:1));
   return `<div class="caso man-dia">
-    <div class="rotulo-caso">🔎 Consultar no e-Recursos (${itens.length})
+    <div class="rotulo-caso">Consultar no e-Recursos (${itens.length})
       — recursos que o robô não enxerga</div>
     ${itens.map(({k,b,c,cli})=>{
       const co = c.responsavel_id && D.colPorId.get(c.responsavel_id);
@@ -535,11 +535,11 @@ function blocoCrpsManual(){
             :`<span class="avatar mini" style="background:#a19f9d" title="sem responsável">?</span>`}
         <button class="man-nome" onclick="abrirFicha('${k.cliente_id}')">${esc(cli?cli.nome:"cliente")}</button>
         <span class="meio-sub" style="font-family:var(--f-mono,ui-monospace,Consolas,monospace)">${esc(b.nup||"")}</span>
-        ${atras?`<span class="man-selo vence">⏰ desde ${fmt(c.proxima)}</span>`:""}
+        ${atras?`<span class="man-selo vence">desde ${fmt(c.proxima)}</span>`:""}
         ${c.total?`<span class="meio-sub">${c.total}× conferido</span>`:""}
         <span style="margin-left:auto;display:flex;gap:6px">
           <a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none"
-             href="${linkERecursos(b.nup)}">🌐 abrir</a>
+             href="${linkERecursos(b.nup)}">abrir</a>
           <button class="btn-mini" onclick="manualSemNovidade('${k.id}','${esc(b.nup||"")}')" title="✓ sem novidade"><span aria-hidden="true">✓ Inalterado</span><span class="sr-only">✓ sem novidade</span></button>
           <button class="btn-mini forte" onclick="manualComNovidade('${k.id}','${esc(b.nup||"")}')" title="✎ teve andamento"><span aria-hidden="true">✎ Andamento</span><span class="sr-only">✎ teve andamento</span></button>
         </span>
@@ -564,7 +564,7 @@ function blocoCadunico(){
   });
   if(!itens.length) return "";
   itens.sort((a,b)=>a.venc<b.venc?-1:1);
-  return `<h3 class="secao" style="color:#A5187F">🧓 CadÚnico a renovar (${itens.length})</h3>` +
+  return `<h3 class="secao" style="color:#A5187F">CadÚnico a renovar (${itens.length})</h3>` +
     itens.map(({c,k,venc,d})=>`<div class="cartao" data-cli="${c.id}">
       <span class="check" style="border-color:#A5187F"></span>
       <div class="info"><div class="nome">${esc(c.nome)}</div>
@@ -574,7 +574,7 @@ function blocoCadunico(){
           ${k.fase==="encerrado"?`<span class="chip neutro">caso encerrado</span>`:""}
           ${c.telefone?`<a class="chip per" target="_blank" rel="noopener" onclick="event.stopPropagation()"
              href="https://wa.me/55${c.telefone.replace(/\D/g,"")}?text=${encodeURIComponent(msgCadunico(c,k))}"
-             >💬 avisar</a>${btEnviarZap(c.id, JSON.stringify(msgCadunico(c,k)), "chip per", "event.stopPropagation();enviarZapCliente")}`:""}</div>
+             >avisar</a>${btEnviarZap(c.id, JSON.stringify(msgCadunico(c,k)), "chip per", "event.stopPropagation();enviarZapCliente")}`:""}</div>
       </div></div>`).join("");
 }
 // ── 🔔 Lembretes do cliente ──────────────────────────────────────────────
@@ -1014,7 +1014,7 @@ function alarmeCardHtml(l, c, al){
   const semSenha = !(((D._ficha||{}).cliId===c.id && (D._ficha||{}).creds)||[]).some(x=>x.tipo==="meu_inss");
   const falta = [...faltaParaDocs(c), ...(semSenha ? ["senha do Meu INSS (ou o pedido pelo 135)"] : [])];
   return `<div class="card-alarme" role="alert">
-    <b>⏰ Direito alcançado ${al.dias ? `há ${plu(al.dias, "dia", "dias")}` : "hoje"} (desde ${fmtBarra(al.desde)}): protocolar já.</b>
+    <b>Direito alcançado ${al.dias ? `há ${plu(al.dias, "dia", "dias")}` : "hoje"} (desde ${fmtBarra(al.desde)}): protocolar já.</b>
     <p>A aposentadoria começa no dia do pedido (Lei 8.213/91, arts. 49 e 54; quem é empregado e sai do emprego tem 90 dias): cada mês sem pedir são ${moedaBR(al.valor)} a menos${al.estimado ? " (estimado no salário mínimo)" : al.analise ? ` (valor da análise de ${fmt(al.analise.data_analise)})` : ""}, ${moedaBR(al.porDia)} por dia${al.dias ? `; desde ${fmtBarra(al.desde)} já são cerca de ${moedaBR(al.perdido)}` : ""}.</p>
     <p><b>Próximo passo, hoje (${fmtBarra(hoje())}):</b> ligar para ${esc((c.nome||"").split(" ")[0])}, abrir o atendimento por este card e protocolar no mesmo dia; a data do pedido é a que conta, e o documento que faltar o INSS pede por exigência.${falta.length ? ` Para protocolar, falta: ${esc(falta.join(", "))}.` : ""}</p>
     <span class="card-acoes"><button class="btn-mini forte" onclick="abrirAtendimentoDoCard('${c.id}','${l.id}')" title="abre o atendimento ligado a este card, na Identificação em tela cheia">${pcLig ? "Continuar o atendimento" : "Abrir atendimento"}</button>
@@ -1185,7 +1185,7 @@ async function desfazerLotePrecaso(){
 }
 function blocoCardsRever(){
   const xs = cardsARever(); if(!xs.length) return "";
-  return `<details class="sem-acao neutro" id="acervo-cardsrever"><summary>Aposentadorias futuras a rever (${xs.length}) — o lembrete venceu ou o card não tem data</summary>
+  return `<details class="sem-acao neutro" id="acervo-cardsrever"><summary>Aposentadorias futuras a rever (${xs.length}): o lembrete venceu ou o card não tem data</summary>
     <p class="meio-sub" style="margin:8px 0 4px">Dê a nova data de revisão, a data provável do direito ou arquive. O card que já alcançou o direito não está aqui: ele cobra no Meu Dia até virar caso.</p>
     ${xs.map(({l, cli, dd, px, motivo})=>`<div class="semcpf-it cardrever" data-lemb="${l.id}"><b class="semcpf-nome" style="cursor:pointer" onclick="abrirFicha('${cli.id}')">${esc(cli.nome)}</b>
       <span class="meio-sub">${esc(cortaFrase(l.titulo||"", 80))} · ${motivo==="sem data" ? "sem data" : `lembrete venceu em ${fmt(px)}`}${dd ? ` · direito provável em ${fmt(dd.data)}` : ""}</span>

@@ -1300,10 +1300,10 @@ function linhasDeDatas(cliId){
         resumo:`${estimado && !dilig?"estimado · ":""}${cortaFrase(o, 70)}`,
         rot:`<b>${rotulo}${nup?` · recurso ${esc(formatarNup(nup))}`:""}${o?` — ${esc(cortaFrase(dilig ? pedidoDaDiligencia(x) : o, dilig ? 600 : 220))}`:""}</b>
              <small class="qd-de">${dilig ? "Prazo da tarefa no Meu INSS, contado do ato no PAT: é a conta segura, porque os prazos do CRPS são contínuos e correm da ciência (Regimento do CRPS, art. 78), e uma ciência presumida posterior (art. 80, § 1º, II) pode deixar o prazo passar. Sem resposta, o recurso é julgado com o que está nos autos (art. 85, § 2º) e não cabe nova diligência sobre o mesmo ponto (art. 75, § 12)" : `${estimado?"Data estimada: 30 dias do ato no PAT, porque a ciência não vem do portal; o prazo conta da ciência (IN 128/2022, art. 566, caput): confira-a no Meu INSS. ":""}Prorrogável por igual período, a pedido justificado (art. 566, § 2º); enquanto a exigência está aberta, o prazo de análise do INSS fica suspenso (art. 566, § 9º)`} · ${tit}</small>`, edita:"",
-        acao:`<button class="btn-mini" onclick="copiarMsgExigencia('${x.id}')" title="mensagem pronta ao cliente sobre a ${dilig?"diligência":"exigência"}"><span aria-hidden="true">💬 Mensagem</span><span class="sr-only">💬 msg ao cliente</span></button>
+        acao:`<button class="btn-mini" onclick="copiarMsgExigencia('${x.id}')" title="mensagem pronta ao cliente sobre a ${dilig?"diligência":"exigência"}"><span aria-hidden="true">Mensagem</span><span class="sr-only">msg ao cliente</span></button>
               ${dilig ? ((D._andsFicha||[]).some(a=>a.caso_id===x.id && !a.excluir && /^📄 Diligência do CRPS/.test(a.texto||"")) ? ""
                 : `<button class="btn-mini" onclick="fecharCaixa();tarefasDaDiligencia('${x.id}')" title="cria para quem cuida do caso as tarefas de pedir os papéis à cliente e de protocolar a resposta"><span aria-hidden="true">＋ Diligência</span><span class="sr-only">＋ tarefas da diligência</span></button>`)
-                : `<button class="btn-mini" onclick="copiarPedidoProrrogacaoExig('${x.id}')" title="texto do pedido de prorrogação do prazo por igual período (IN 128/2022, art. 566, § 2º)"><span aria-hidden="true">📋 Prorrogação</span><span class="sr-only">📋 pedido de prorrogação</span></button>`}
+                : `<button class="btn-mini" onclick="copiarPedidoProrrogacaoExig('${x.id}')" title="texto do pedido de prorrogação do prazo por igual período (IN 128/2022, art. 566, § 2º)"><span aria-hidden="true">Prorrogação</span><span class="sr-only">pedido de prorrogação</span></button>`}
               <button class="btn-mini" onclick="cumprirExigencia('${x.id}')" title="registra a exigência como cumprida">✔ cumprida</button>`};
       if(igualA==="exig") tambem(l);
       linhas.push(l);
@@ -1412,7 +1412,7 @@ function linhasDeDatas(cliId){
       avs: janela ? bolinha(D.colPorId.get(donosDoCaso(x)[0])) : "",
       rot:`<b>Pedir a prorrogação${janela?` já — até ${fmt(fimJan)}`:` a partir de ${fmt(pe)}`}</b>
            <small class="qd-de">Cessação marcada para ${fmt(x.dcb)}${x.dcb_prorrogar_em?"":` · lembrete automático, ${DIAS_PRORROG} dias antes`}; o pedido se faz nos 15 dias que antecedem a DCB, pelo Meu INSS ou pela Central 135, com relatório médico atualizado · ${tit}</small>`,
-      edita:"", acao:`${janela && !tfPr ? `<button class="btn-mini" onclick="fecharCaixa();tarefaProrrogacao('${x.id}')" title="cria para quem cuida do caso a tarefa de pedir ao cliente o relatório atualizado e protocolar até a véspera da DCB"><span aria-hidden="true">＋ Prorrogação</span><span class="sr-only">＋ tarefa da prorrogação</span></button>` : ""}${janela ? `<button class="btn-mini" onclick="fecharCaixa();msgProrrogacao('${x.id}')" title="mensagem pronta ao cliente: o relatório atualizado e o prazo"><span aria-hidden="true">💬 Mensagem</span><span class="sr-only">💬 msg ao cliente</span></button>` : ""}<button class="btn-mini" onclick="salvarProrrog('${x.id}',true)" title="a prorrogação já foi pedida — desliga o alarme"><span aria-hidden="true">✔ Pedida</span><span class="sr-only">✔ prorrogação pedida</span></button>`});
+      edita:"", acao:`${janela && !tfPr ? `<button class="btn-mini" onclick="fecharCaixa();tarefaProrrogacao('${x.id}')" title="cria para quem cuida do caso a tarefa de pedir ao cliente o relatório atualizado e protocolar até a véspera da DCB"><span aria-hidden="true">＋ Prorrogação</span><span class="sr-only">＋ tarefa da prorrogação</span></button>` : ""}${janela ? `<button class="btn-mini" onclick="fecharCaixa();msgProrrogacao('${x.id}')" title="mensagem pronta ao cliente: o relatório atualizado e o prazo"><span aria-hidden="true">Mensagem</span><span class="sr-only">msg ao cliente</span></button>` : ""}<button class="btn-mini" onclick="salvarProrrog('${x.id}',true)" title="a prorrogação já foi pedida — desliga o alarme"><span aria-hidden="true">✔ Pedida</span><span class="sr-only">✔ prorrogação pedida</span></button>`});
     // F236 · concedido o benefício, o 1º pagamento tem prazo de 45 dias (BPC: Decreto 6.214/2007, Anexo, art. 20, e LOAS,
     // art. 37; os previdenciários: Decreto 3.048/1999, art. 174); some quando o 1º pagamento é anotado no caso
     const conc = !x.primeiro_pagamento_em && concessaoNoInss(x), ate1 = conc ? somaDias(conc, 45) : "";
@@ -1453,7 +1453,7 @@ function linhasDeDatas(cliId){
                <small class="qd-de">A equipe anotou a peça protocolada${resp.quem?` (${esc(resp.quem)})`:""} depois da ciência${p.ciencia_em?` de ${fmt(p.ciencia_em)}`:""}, dentro do prazo, que ia até ${fmt(p.fim)}; confira a juntada no processo · Prazo do ${esc(sis)} · ${esc(p.numero)}</small>`, edita:"", acao:""}
         : fav ? {data:dt, ico:"🔔", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Ciência (decisão favorável)", curto:"Ciência: favorável",
           resumo:fav.txt,
-          rot:`<b>Ciência: ${esc(fav.txt)} — sem providência nossa</b>
+          rot:`<b>Ciência: ${esc(fav.txt)}: sem providência nossa</b>
                <small class="qd-de">Prazo do ${esc(sis)} · ${esc(p.ato||"intimação")}${p.dias?` · ${p.dias} dias`:""}${p.ciencia_em?` · ciência em ${fmt(p.ciencia_em)}`:""}${p.fim?` · vence ${fmt(p.fim)}`:""}. A decisão é favorável: quem pode recorrer é o INSS (fora do JEF, em dobro, CPC, art. 183); vigie o recurso dele · ${esc(p.numero)}</small>`, edita:"", acao:""}
         // F531 · decisão do Paulo (11.11.2026): o expediente do tribunal é aviso, nunca prazo fatal; o prazo vem do To Do
         : (lau => ({data:dt, ico:"🔔", natureza:"lembrete", casoId:x.id, cru:true,
@@ -1531,15 +1531,15 @@ function linhasDeDatas(cliId){
              : diasM ? `<small class="qd-de">Feita a ${esc(t.toLowerCase())}, o INSS tem ${diasM} dias para decidir: até ${fmt(somaDias(d, diasM))} (acordo homologado no RE 1.171.152); o prazo só corre da perícia feita.</small>` : ""}`,
         clique:`onclick="abaAtiva=3;repintarFicha()"`, edita:"",
         acao: passou ? botoesDoPassado(e) : semAv ? ""
-          : `${av?"":`<button class="btn-mini" onclick="fecharCaixa();janelaAvisado('${e.id}')" title="registrar que o cliente foi avisado">📞 avisado</button>`}<button class="btn-mini" onclick="fecharCaixa();prepararPericia('${e.id}')" title="o roteiro da perícia">preparar</button>`});
+          : `${av?"":`<button class="btn-mini" onclick="fecharCaixa();janelaAvisado('${e.id}')" title="registrar que o cliente foi avisado">avisado</button>`}<button class="btn-mini" onclick="fecharCaixa();prepararPericia('${e.id}')" title="o roteiro da perícia">preparar</button>`});
     });
     if(parado && !parado.usado) linhas.push(linhaParado());   // a pergunta sem o evento na tela (não deveria acontecer)
     periciasDoProcesso((D._andsFicha||[]).filter(a=>a.caso_id===x.id)).forEach(({a, ev})=>linhas.push({data:ev.data, ico:"🩺", natureza:"compromisso", casoId:x.id, cru:true,
       rotulo:`${ev.tipo} a agendar`, curto:`${ev.tipo} a agendar`, resumo:`${fmtBarra(ev.data).slice(0,5)} às ${ev.hora}`, titulo:`${ev.tipo} do processo`,
-      rot:`<b>${esc(ev.tipo)} do processo em ${fmtBarra(ev.data).slice(0,5)} às ${ev.hora} — agendar?</b>
+      rot:`<b>${esc(ev.tipo)} do processo em ${fmtBarra(ev.data).slice(0,5)} às ${ev.hora}: agendar?</b>
            <small class="qd-de">${esc([localNoTexto(a.texto), `movimento de ${fmt((movimentoJudicial(a.texto)||{}).data||dataSP(a.criado_em))}, ainda sem evento na agenda nem aviso ao cliente`, tituloCaso(x)].filter(Boolean).join(" · "))}</small>`,
       clique:`onclick="abaAtiva=3;repintarFicha()"`, edita:"",
-      acao:`<button class="btn-mini" onclick="fecharCaixa();periciaRapida(${segRegistrar(x.id, a.texto, a.id)})" title="agenda na aba 🩺, com o aviso ao cliente hoje e a véspera, e abre o roteiro"><span aria-hidden="true">🩺 Agendar</span><span class="sr-only">🩺 agendar com aviso</span></button>`}));
+      acao:`<button class="btn-mini" onclick="fecharCaixa();periciaRapida(${segRegistrar(x.id, a.texto, a.id)})" title="agenda na aba 🩺, com o aviso ao cliente hoje e a véspera, e abre o roteiro"><span aria-hidden="true">Agendar</span><span class="sr-only">agendar com aviso</span></button>`}));
   });
   // F236 · o honorário em aberto com vencimento é compromisso do caso DELE, mesmo encerrado (o caso que fechou com
   // parcela vencida a mostra), e nos dois visuais; a parcela sem caso de quem tem dois ou mais casos fica só na aba

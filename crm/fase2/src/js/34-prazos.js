@@ -636,7 +636,7 @@ function lbRender(casoId){
   const grupos=[], porGrupo=new Map();
   vis.forEach(m=>{ if(!porGrupo.has(m.grupo)){porGrupo.set(m.grupo,[]); grupos.push(m.grupo);} porGrupo.get(m.grupo).push(m); });
   b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <strong style="font-size:13px">✎ Sugestões de andamento — o que a equipe costuma escrever</strong>
+      <strong style="font-size:13px">✎ Sugestões de andamento: o que a equipe costuma escrever</strong>
       <button class="btn-mini" onclick="lbEditar('${casoId}')">fechar</button>
     </div>
     <p class="meio-sub" style="margin:2px 0 6px">Clique num texto para alterá-lo, no ✕ para tirar da lista, ou crie um novo abaixo. Sem lista marcada = aparece em todas.</p>
@@ -746,7 +746,7 @@ function montarPreenchimento(texto){
   // a caixa "Complete a frase" SEM nenhum campo para completar.
   const partes=texto.split(/(__\/__\/____|__:__|__\/__|____|__)/);
   let n=0;
-  box.innerHTML = `<strong style="font-size:13px">⚡ Complete a frase:</strong>
+  box.innerHTML = `<strong style="font-size:13px">Complete a frase:</strong>
     <div style="margin:8px 0;line-height:2.1">` + partes.map(p=>{
       if(p==="__/__/____") return `<input type="date" class="pr-campo" data-t="data" id="pr-${n++}" style="padding:3px 6px;border:1px solid var(--borda);border-radius:6px">`;
       if(p==="__:__")      return `<input type="time" class="pr-campo" data-t="hora" id="pr-${n++}" style="padding:3px 6px;border:1px solid var(--borda);border-radius:6px">`;
@@ -949,7 +949,7 @@ const nomeStatusEvento = s => s==="realizada" ? "✔ compareceu" : s;
 function janelaAvisado(evId){
   const e=D.eventos.find(x=>x.id===evId); if(!e) return;
   const k=D.casoPorId.get(e.caso_id)||{}, c=D.cliPorId.get(k.cliente_id)||{};
-  caixa(`<h3 style="margin:0 0 4px">📞 ${esc((c.nome||"cliente").split(" ")[0])} avisado(a) da ${esc(e.tipo.toLowerCase())} de ${fmt(dataSP(e.data_hora))} às ${horaSP(e.data_hora)}</h3>
+  caixa(`<h3 style="margin:0 0 4px">${esc((c.nome||"cliente").split(" ")[0])} avisado(a) da ${esc(e.tipo.toLowerCase())} de ${fmt(dataSP(e.data_hora))} às ${horaSP(e.data_hora)}</h3>
     <p class="meio-sub" style="margin:0 0 8px">Agendou atendimento presencial de preparação (instruir sobre o ato pericial)?</p>
     <div class="form-linha" style="align-items:center">
       <input type="date" id="av-data" min="${hoje()}" max="${dataSP(e.data_hora)}">
@@ -1172,18 +1172,18 @@ function janelaEncerrar(casoId){
     <div id="jan-hon" style="display:none;margin-top:12px;border-top:1px solid var(--borda);padding-top:10px">
       <p class="meio-sub">O caso gerou honorários?</p>
       <div class="form-linha">
-        <button class="btn-res" id="hon-sim">💰 Gerou — enviar para Pagamentos</button>
+        <button class="btn-res" id="hon-sim">Gerou: enviar para Pagamentos</button>
         <button class="btn-res" id="hon-segue"
-          title="benefício concedido, honorários a receber, MAS o processo segue (cumprimento de sentença): lança a cobrança e o caso fica onde está">⚖️ Gerou — e o processo CONTINUA (cumprimento de sentença)</button>
-        <button class="btn-res" id="hon-nao">Não gerou — encerrar de vez</button>
+          title="benefício concedido, honorários a receber, MAS o processo segue (cumprimento de sentença): lança a cobrança e o caso fica onde está">Gerou: e o processo CONTINUA (cumprimento de sentença)</button>
+        <button class="btn-res" id="hon-nao">Não gerou: encerrar de vez</button>
       </div>
       <div id="jan-hon-campos" style="display:none;margin-top:10px">
-        <p class="meio-sub">O caso vai para a aba <b>💰 Pagamentos</b> e fica lá,
+        <p class="meio-sub">O caso vai para a aba <b>Pagamentos</b> e fica lá,
           vivo, até o dinheiro entrar — aí sim se encerra:</p>
         <div class="form-linha">
           <input id="hon-valor" type="number" step="0.01" placeholder="R$ honorários" style="width:140px">
           <input id="hon-venc" type="date" title="vencimento / previsão de recebimento">
-          <button id="hon-enviar" title="💰 Enviar para Pagamentos"><span aria-hidden="true">💰 Pagamentos</span><span class="sr-only">💰 Enviar para Pagamentos</span></button>
+          <button id="hon-enviar" title="Enviar para Pagamentos"><span aria-hidden="true">Pagamentos</span><span class="sr-only">Enviar para Pagamentos</span></button>
           <span class="meio-sub">sem valor ainda? envie assim mesmo e lance depois</span>
         </div>
       </div>

@@ -641,14 +641,14 @@ function checklistCaso(k){
   // F93 · cada pedido tem estado (pendente, vence hoje, vencido, recebido) e
   // data, e os pendentes se cobram num clique — a mensagem sai pronta
   return `<div style="margin-top:10px">
-    ${st.length?`<div class="meio-sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">📄 Checklist de Documentos Solicitados — ${feitas} de ${st.length}
+    ${st.length?`<div class="meio-sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Checklist de Documentos Solicitados — ${feitas} de ${st.length}
       ${abertas.length?`<button class="btn-mini" onclick="cobrarDocs('${k.cliente_id}','${k.id}')"
-        title="${c.telefone?"abre o WhatsApp com a lista dos pendentes e registra a cobrança no caso":"cliente sem telefone: copia a mensagem e registra a cobrança"}">📲 cobrar ${abertas.length} pendente${abertas.length>1?"s":""}</button>`:""}</div>`:""}
-    ${!st.length&&cklDe(k.beneficio)?`<button class="btn-mini" onclick='aplicarChecklistCaso(D.casoPorId.get("${k.id}")).then(()=>{abaAtiva=2;abrirFicha(clienteAberto);})'>📋 Aplicar checklist do benefício</button>`:""}
+        title="${c.telefone?"abre o WhatsApp com a lista dos pendentes e registra a cobrança no caso":"cliente sem telefone: copia a mensagem e registra a cobrança"}">cobrar ${abertas.length} pendente${abertas.length>1?"s":""}</button>`:""}</div>`:""}
+    ${!st.length&&cklDe(k.beneficio)?`<button class="btn-mini" onclick='aplicarChecklistCaso(D.casoPorId.get("${k.id}")).then(()=>{abaAtiva=2;abrirFicha(clienteAberto);})'>Aplicar checklist do benefício</button>`:""}
     ${abertas.map(t=>`<div class="cl"><span class="box" data-subt="${t.id}" style="cursor:pointer"></span><span>${esc(t.titulo)}</span>
       ${t.prazo?chipPrazo(t.prazo, "o cliente entrega até"):""}
       <button class="btn-mini" style="padding:1px 6px" onclick="prazoDoDoc('${t.id}')" title="${t.prazo?"trocar a data de entrega":"dar data de entrega: vencida, entra no Meu Dia para cobrar"}">📅</button></div>`).join("")}
-    ${feitas?`<details><summary style="cursor:pointer;color:var(--cinza);font-size:12px;padding:2px 0">✔ Concluídas (${feitas}) — clique na caixinha para desfazer</summary>
+    ${feitas?`<details><summary style="cursor:pointer;color:var(--cinza);font-size:12px;padding:2px 0">✔ Concluídas (${feitas}): clique na caixinha para desfazer</summary>
       ${st.filter(t=>t.concluida).map(t=>`<div class="cl feito"><span class="box" data-subt="${t.id}" style="cursor:pointer"></span><span>${esc(t.titulo)}</span></div>`).join("")}</details>`:""}
     <div class="form-linha"><input id="nsub-${k.id}" placeholder="＋ item do checklist deste caso" style="flex:1"
       onkeydown="if(event.key==='Enter')novaSubtarefa('${k.id}')">
@@ -689,7 +689,7 @@ function ligarChecklistFicha(){
 // ══════════════════════════════════════════════════════════════════════════
 async function prazoDoDoc(id){
   const t=D.tarefas.find(x=>x.id===id); if(!t) return;
-  caixa(`<h3 style="margin:0 0 4px">📅 Entrega de “${esc(t.titulo)}”</h3>
+  caixa(`<h3 style="margin:0 0 4px">Entrega de “${esc(t.titulo)}”</h3>
     <p class="meio-sub" style="margin:0 0 8px">Vencida a data, o pedido aparece no Meu Dia para cobrar.</p>
     <div class="form-linha" style="align-items:center">
       <input type="date" id="pd-data" value="${t.prazo||somaDias(hoje(),15)}">
@@ -789,7 +789,7 @@ function docsSemData(){
 }
 function blocoDocsSemData(){
   const xs = docsSemData(); if(!xs.length) return "";
-  return `<details class="sem-acao neutro" id="acervo-docsdata"><summary>Documentos pedidos sem data (${xs.length}) — sem data o pedido não cobra ninguém</summary>
+  return `<details class="sem-acao neutro" id="acervo-docsdata"><summary>Documentos pedidos sem data (${xs.length}): sem data o pedido não cobra ninguém</summary>
     <p class="meio-sub" style="margin:8px 0 4px">A data sugerida é de 15 dias para o papel que o cliente tem e de 30 para o que depende de empresa, hospital ou cartório. Com data, o pedido entra no quadro Prazos do caso e no Meu Dia.</p>
     <p><button class="btn-mini forte" onclick="datarDocs()">Dar a data sugerida aos ${xs.length}</button></p>
     ${xs.map(x=>`<div class="semcpf-it docdata" data-tarefa="${x.t.id}"><b class="semcpf-nome" style="cursor:pointer" onclick="abrirFicha('${x.cli.id}')">${esc(x.cli.nome)}</b>
@@ -1046,7 +1046,7 @@ function chipDcb(k){
   const d = diasAte(k.dcb);
   return `<span class="chip prazo ${d<=15?"venc":"ok"}"
     title="cessação programada do benefício${d<0?" — JÁ CESSOU e a prorrogação não foi pedida":
-           d<=15?" — hora de pedir a prorrogação":""}">⏳ DCB ${fmt(k.dcb).slice(0,5)}${
+           d<=15?" — hora de pedir a prorrogação":""}">DCB ${fmt(k.dcb).slice(0,5)}${
            d<0?" ⚠":""}</span>`;
 }
 async function salvarDCB(casoId, data){

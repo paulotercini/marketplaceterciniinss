@@ -54,7 +54,7 @@ function painelINSS(k, ands){
     </div>
     ${tlOficial(itens)}
     <div class="fatos-pe" style="justify-content:flex-end">
-      <span class="meio-sub">coletado do PAT — o mesmo que aparece no site do INSS</span>
+      <span class="meio-sub">coletado do PAT: o mesmo que aparece no site do INSS</span>
     </div>
   </div>`;
 }
@@ -325,7 +325,7 @@ function painelTudo(k, ands){
     <div class="fatos-topo">
       ${temaV10()
         ? `<h3 class="cc-conta">${mostra.length}${tudoSoMarcos&&marcos.length?` de ${itens.length}`:""} registros · todas as fontes</h3>`
-        : `<h3 style="font-size:14px">📖 Caso completo — ${mostra.length}${tudoSoMarcos&&marcos.length?` de ${itens.length}`:""} registros, todas as fontes</h3>`}
+        : `<h3 style="font-size:14px">Caso completo — ${mostra.length}${tudoSoMarcos&&marcos.length?` de ${itens.length}`:""} registros, todas as fontes</h3>`}
       <span style="margin-left:auto;display:inline-flex;gap:6px">
         ${marcos.length?`<button class="btn-mini" onclick="tudoSoMarcos=!tudoSoMarcos;repintarFicha()"
           title="sentença, acórdão, trânsito, perícia, alvará…">${tudoSoMarcos?"ver tudo":`<i class="cc-ponto"></i> só os marcos (${marcos.length})`}</button>`:""}
@@ -753,7 +753,7 @@ function seloOrgao(e, a, k){
     : alc==="certa" ? "Junta, matéria de alçada — decisão definitiva, sem recurso especial (art. 89, § 3º)"
     : alc ? "1ª instância — se a decisão for só médica, é definitiva (alçada, art. 89, § 3º); senão, cabe recurso especial"
     : "1ª instância — cabe recurso especial";
-  return `<span class="crps-org${o.instancia===2?" inst2":alc==="certa"?" alcada":""}" title="${esc(inst)}">⚖️ ${esc(o.nome)}
+  return `<span class="crps-org${o.instancia===2?" inst2":alc==="certa"?" alcada":""}" title="${esc(inst)}">${esc(o.nome)}
     <small>${o.instancia===2?"2ª inst.":alc==="certa"?"alçada":"1ª inst."}</small></span>`;
 }
 
@@ -857,7 +857,7 @@ function itemRecurso(t, e, casoId){
         </span>
         ${segBtnHtml(segRegistrar(casoId, String(e.resumo||e.bruto||""), null))}
         ${guardados.map(a=>`<button class="crps-pdf" title="${esc(a.nome)}"
-          onclick="abrirDecisao('${esc(a.storage)}')">📄 abrir ${/monocr/i.test(a.nome)?"decisão":"acórdão"}</button>`).join("")}
+          onclick="abrirDecisao('${esc(a.storage)}')">abrir ${/monocr/i.test(a.nome)?"decisão":"acórdão"}</button>`).join("")}
         ${e.docs?`<span class="meio-sub">📎 ${e.docs} documento${e.docs>1?"s":""}</span>`:""}
         ${guardados.map(a=>caixaResumo(casoId, t.nup, a)).join("")}` };
 }
@@ -886,7 +886,7 @@ function blocoRecurso(t, casoId){
     <div class="fx-sit">
       <span class="fx-rot">Situação</span> <b${cor}>${esc(st)}</b>
       ${ultima?seloOrgao(ultima, (ultima.arquivos||[]).find(a=>a.storage), k):""}
-      ${t.orgao_atual?`<div class="meio-sub" style="margin-top:3px">📍 onde está agora: ${esc(tituloOrgao(t.orgao_atual))}</div>`:""}
+      ${t.orgao_atual?`<div class="meio-sub" style="margin-top:3px">onde está agora: ${esc(tituloOrgao(t.orgao_atual))}</div>`:""}
       ${passosDoRecurso(k, t)}
     </div>
     ${tlOficial(cheios.map(linha), "Sem andamentos.")}
@@ -910,7 +910,7 @@ function linhaNumerosDasAbas(k){
     <div class="meio-sub" style="margin-bottom:6px">Os números que abrem as abas deste caso.</div>
 
     <div class="form-linha" style="align-items:center">
-      <span class="fx-rot" style="min-width:130px">🖥 Recurso (e-Sisrec)</span>
+      <span class="fx-rot" style="min-width:130px">Recurso (e-Sisrec)</span>
       ${nups.length
         ? nups.map(n=>`<span class="chip neutro" style="font-family:var(--f-mono,ui-monospace,Consolas,monospace)"
             title="copiar" onclick="copiar('${esc(n)}','Número do recurso copiado')">${esc(formatarNup(n))}</span>`).join(" ")
@@ -926,7 +926,7 @@ function linhaNumerosDasAbas(k){
 
     <dl class="fx-grade" style="margin:0">${campoFato(k,"processo")}</dl>
     <div class="meio-sub" style="margin-top:4px">Com o número do processo judicial a aba
-      <b>⚖️ Andamentos do CNJ</b> aparece, e a consulta diária passa a acompanhá-lo.</div>
+      <b>Andamentos do CNJ</b> aparece, e a consulta diária passa a acompanhá-lo.</div>
   </div>`;
 }
 
@@ -982,7 +982,7 @@ function telaEsisrec(t){
     ["Recorrido", t.recorrido], ["APS de origem", t.aps_origem], ["Órgão atual", t.orgao_atual]].filter(x=>x[1]);
   const evs = [...(t.eventos||[])].sort(porDataDesc);
   const doc = a => a.storage
-    ? `<button class="btn-mini" onclick="abrirDecisao('${escJs(a.storage)}')" title="abrir o documento guardado no CRM">📄 ${esc(a.nome||"documento")}</button>`
+    ? `<button class="btn-mini" onclick="abrirDecisao('${escJs(a.storage)}')" title="abrir o documento guardado no CRM">${esc(a.nome||"documento")}</button>`
     : `<span class="meio-sub" title="a extensão ainda não baixou este documento">${esc(a.nome||"documento")} (não baixado)</span>`;
   return `<div class="fatos" style="margin-bottom:12px">
     <div class="fatos-topo"><h3 style="font-size:14px">e-SISREC · ${esc(formatarNup(t.nup||"") || t.num_proc || "")}</h3></div>
@@ -1012,9 +1012,9 @@ function painelCRPS(k){
         onclick="copiar('${esc(formatarNup(n))}','Número do recurso copiado')">${esc(formatarNup(n))}</span>
       ${manual(n)
         ? `<button class="btn-mini" onclick="crpsAutomatico('${k.id}','${n}')"
-             title="o INSS vinculou o processo — devolver ao robô"><span aria-hidden="true">🤖 Automático</span><span class="sr-only">🤖 voltar ao automático</span></button>`
+             title="o INSS vinculou o processo — devolver ao robô"><span aria-hidden="true">Automático</span><span class="sr-only">voltar ao automático</span></button>`
         : `<button class="btn-mini" onclick="crpsManual('${k.id}','${n}')"
-             title="o robô não enxerga este recurso — alguém consulta no site"><span aria-hidden="true">🔎 Consultar</span><span class="sr-only">🔎 consulta manual</span></button>`}
+             title="o robô não enxerga este recurso — alguém consulta no site"><span aria-hidden="true">Consultar</span><span class="sr-only">consulta manual</span></button>`}
       <button class="btn-mini" onclick="removerCrpsNup('${k.id}','${n}')" title="tirar este número">✕</button>
       ${chipNbNumero(k, "nup", n)}${selLevarNumero(k, "nup", n)}
     </div>`).join("")}
@@ -1030,7 +1030,7 @@ function painelCRPS(k){
       <p class="meio-sub">${nups.length
         ? "Número guardado. O robô do CRPS vai consultar na próxima rodada e o histórico aparece aqui."
         : "Sem recurso vinculado. Cole o número do processo de recurso (o da URL do e-Recursos) para o robô acompanhar."}</p>
-      ${estadoCRPS().cor==="#c62828"?`<p class="meio-sub" style="color:#c62828;margin-top:6px">⚠ O crachá do gov.br venceu — renove em ⚙️ Configurações para o robô voltar a consultar.</p>`:""}
+      ${estadoCRPS().cor==="#c62828"?`<p class="meio-sub" style="color:#c62828;margin-top:6px">O crachá do gov.br venceu: renove em ⚙️ Configurações para o robô voltar a consultar.</p>`:""}
     </div>${gerNups}`;
   }
   // F103 · com mais de um recurso, a visão padrão é a de TODOS JUNTOS, em

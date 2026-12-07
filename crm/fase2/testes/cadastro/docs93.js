@@ -78,7 +78,7 @@ const EV_PT = EV_BR.replace(/\//g, ".");
   const ck = await p.evaluate(() => {
     const li = [...document.querySelectorAll(".cl")].find(e => /RG/.test(e.textContent));
     return { chip: !!li.querySelector(".chip.prazo"), botao: !!li.querySelector("button[onclick^='prazoDoDoc']"),
-      cobrar: !![...document.querySelectorAll("button")].find(b => /📲 cobrar 1 pendente/.test(b.textContent)) };
+      cobrar: !![...document.querySelectorAll("button")].find(b => /cobrar 1 pendente/.test(b.textContent)) };
   });
   conf("o item pendente mostra a data e o 📅 para trocá-la", ck.chip && ck.botao);
   conf("o cabeçalho do checklist oferece '📲 cobrar 1 pendente'", ck.cobrar);

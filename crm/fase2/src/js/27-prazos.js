@@ -729,7 +729,7 @@ function prazoSaberMais(i, fonte){
 function qdCaixaNota(c, n){
   const atrs=(n.atribuidos||[n.atribuido]).filter(Boolean)
     .map(id=>D.colPorId.get(id)).filter(Boolean);
-  caixa(`<h3 style="margin:0 0 6px">📝 Anotação de ${n.em?fmt(n.em.slice(0,10)):"—"}</h3>
+  caixa(`<h3 style="margin:0 0 6px">Anotação de ${n.em?fmt(n.em.slice(0,10)):"—"}</h3>
     <p style="white-space:pre-wrap;margin:0 0 8px">${n.quem?`<b>${esc(n.quem)}:</b> `:""}${esc(n.texto||"")}</p>
     <p class="meio-sub" style="margin:0 0 10px">${n.urgente?"🔥 urgente · ":""}${n.importante?"⭐ importante · ":""}${
       n.lembrar_em?`📅 lembrar em ${fmt(n.lembrar_em)} · `:""}${
@@ -770,7 +770,7 @@ function qdVerLembrete(id){
     .find(n=>`Anotação: ${(n.texto||"").slice(0,60)}`===l.titulo);
   if(nota) return qdCaixaNota(c, nota);
   const resp=D.colPorId.get(l.responsavel_id), quem=D.colPorId.get(l.criado_por);
-  caixa(`<h3 style="margin:0 0 6px">🔔 ${esc(l.titulo||"Lembrete")}</h3>
+  caixa(`<h3 style="margin:0 0 6px">${esc(l.titulo||"Lembrete")}</h3>
     <p class="meio-sub" style="margin:0 0 10px">para ${fmt(l.proximo_em)}${
       l.intervalo_meses?` · repete a cada ${l.intervalo_meses} mês(es)`:""}${
       resp?` · responsável: ${esc(resp.nome.split(" ")[0])}`:""}${
@@ -1037,7 +1037,7 @@ function avisoPedidoIgual(k){
   const irmaos = (D.casosDoCliente.get(k.cliente_id)||[])
     .filter(x=>x.id!==k.id && x.fase!=="encerrado" && pedidosIguais(k,x));
   if(!irmaos.length) return "";
-  return `<div class="marc-igual">⚠ Este cliente tem outro caso ativo com o
+  return `<div class="marc-igual">Este cliente tem outro caso ativo com o
     <b>mesmo pedido</b> (${esc(k.especie)}${marcadoresDe(k).length?" · "+marcadoresDe(k).map(s=>POR_SLUG.get(s).rot).join(" + "):""}).
     Se forem pedidos diferentes, marque o que muda entre eles; se for o mesmo, encerre um.</div>`;
 }
@@ -1139,7 +1139,7 @@ function trilhaProcessual(k){
   return `<div class="trilha-proc">
     <div class="trilha-rot">De onde partiu</div>
     <div class="trilha-raiz">${raiz.length?raiz.join(" ")
-      :`<span class="meio-sub">sem protocolo nem NB anotado — o pedido no INSS é a raiz deste caso</span>`}</div>
+      :`<span class="meio-sub">sem protocolo nem NB anotado: o pedido no INSS é a raiz deste caso</span>`}</div>
     ${ramos.length?`<div class="trilha-rot">No que ramificou (${ramos.length})</div>
       <div class="trilha-ramos">${ramos.join("")}</div>`
     :`<div class="trilha-rot">No que ramificou</div>

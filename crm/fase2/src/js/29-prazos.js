@@ -131,7 +131,7 @@ function composerCaso(k){
           data-tfp="${co.id}" style="--cor-eq:${co.cor}" title="${esc(co.nome)}"
           onclick="tfPessoa('${co.id}',this)">${esc(co.inicial)}</button>`).join("")}
         <button class="btn-rap tf-todos" id="tf-todos" onclick="tfTodos()"
-          title="a equipe inteira: uma tarefa para cada colaborador ativo">👥 todos</button>
+          title="a equipe inteira: uma tarefa para cada colaborador ativo">todos</button>
         ${seletorRevisor("tf-rev")}`;
   const lembrar = `<button class="btn-rap tf-dt" data-tfd="hoje" onclick="tfDia('hoje',this)">Hoje</button>
         <button class="btn-rap tf-dt" data-tfd="amanha" onclick="tfDia('amanha',this)">Amanhã</button>
@@ -173,7 +173,7 @@ function composerCaso(k){
           ⏰ PRAZO FATAL</label>
         <input type="date" id="and-prazo-data" min="${hoje()}" style="display:none" title="a data fatal do prazo">
         <span id="and-prazo-mais" style="display:none">${catalogoPrazoHtml("and","and-prazo-data")}</span>`
-    : `<span class="chip" style="background:#FDF3E7;color:#9C4607">⏰ em 🗓 Tarefas com Prazo${k.prazo?` · fatal ${fmt(k.prazo)}`:""}</span>
+    : `<span class="chip" style="background:#FDF3E7;color:#9C4607">em 🗓 Tarefas com Prazo${k.prazo?` · fatal ${fmt(k.prazo)}`:""}</span>
         ${/* F104 · prazo sem anotação de origem não vira quadro: o convite a
              explicá-lo mora aqui, ao lado da data fatal */""}
         ${(temaV10() && k.prazo && !origemDoPrazo(k))?`<button class="btn-mini" onclick="explicarPrazo('${k.id}')"
@@ -185,7 +185,7 @@ function composerCaso(k){
   const caixas = `<div id="sug-box" class="sugestoes" style="display:none"></div>
       <div id="preenche-box" style="display:none;border:1px solid var(--borda);border-radius:8px;background:var(--branco);margin-top:6px;padding:10px"></div>
       <div id="exig-box" style="display:none;border:1px solid #f0c36d;border-radius:8px;background:#fffaf0;margin-top:6px;padding:10px">
-        <strong style="font-size:13px">⚠ Registrar exigência do INSS</strong>
+        <strong style="font-size:13px">Registrar exigência do INSS</strong>
         <div class="form-linha" style="margin-top:6px">
           <input id="ex-desc" placeholder="o que o INSS exigiu?" style="flex:1;min-width:200px">
           <label style="font-size:12px;color:var(--cinza)">prazo final: <input type="date" id="ex-prazo"></label>
@@ -248,7 +248,7 @@ function composerCaso(k){
   return `${caixaCadunico(k, D.cliPorId.get(k.cliente_id))}
   <div class="caso-acoes">
     <div id="lembrar-box" style="display:none;border:1px solid #E9B44C;border-radius:8px;background:var(--branco);margin-top:8px;padding:10px"></div>
-    ${encerrado ? `<p class="meio-sub" style="margin:2px 0 0">✔ Processo encerrado — comentários desativados. <button class="btn-mini" onclick="reabrirCaso('${k.id}')"
+    ${encerrado ? `<p class="meio-sub" style="margin:2px 0 0">✔ Processo encerrado: comentários desativados. <button class="btn-mini" onclick="reabrirCaso('${k.id}')"
       title="reabre na lista de origem, com registro de quem reabriu">↺ Reabrir<span class="sr-only"> o caso</span></button> para voltar a comentar.</p>`
       : (k.fase==="encerrado" ? `<p class="meio-sub" style="margin:2px 0 4px">Caso encerrado com honorário em aberto: anote aqui a cobrança e a conversa sobre ela.</p>` : "") + escrever}
   </div>
