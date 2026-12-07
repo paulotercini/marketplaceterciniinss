@@ -1678,4 +1678,5 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 
 - F1123 (07.12.2026): zap_plantao e sugestão de andamento só afirmam ato processual (perícia, audiência, sentença) com andamento oficial; etapa e anotação não comprovam, e fato do INSS não se mistura com o judicial.
 - F1124 (07.12.2026, aprovada pelo Paulo): emoji no início de texto de tela (rótulos, títulos, botões, title/aria-label) retirado e travessão no texto de tela trocado por dois-pontos; preservados 📎, 📁, 🎤, ✓✔ e setas, que marcam estado ou conteúdo de mensagem; mensagens ao cliente não mudam.
-- F1125 (07.12.2026): regra .aviso-ico estava após </style> e aparecia como texto no topo da tela; volta ao bloco de estilo. Faixa do aviso de atribuição oculta na tela de login.
+- F1125 (07.12.2026): zap_plantao responde o que as informações do escritório permitem antes de passar ao advogado; fato fixo: processo judicial não suspende a perícia do INSS.
+- F1126 (07.12.2026): regra .aviso-ico estava após </style> e aparecia como texto no topo da tela; volta ao bloco de estilo. Faixa do aviso de atribuição oculta na tela de login.
