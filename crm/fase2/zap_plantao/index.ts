@@ -763,6 +763,41 @@ export const ATO_SEM_PROVA = `Ato do processo (perícia realizada, audiência, l
   `quando um andamento do portal da Justiça ou do INSS o comprovar. A etapa do caso e a anotação da equipe não comprovam ato processual: ` +
   `podem estar erradas ou tratar de outro processo (a perícia do INSS não é a perícia judicial). Sem esse andamento, não afirme o ato; ` +
   `diga que o escritório vai conferir e retornar. Nunca misture fatos do pedido no INSS com os do processo na Justiça.`;
+// F1128 · verificador (simulação): confere a resposta da IA contra os fatos do caso antes do envio (Paulo, 07.12.2026)
+// o fato é o ato com a fonte; a consequência (benefício garantido, chance, valor, qualidade de segurado, carência) é da equipe
+export const ESQ_VERIFICAR = {
+  type: "object", additionalProperties: false, required: ["aprovada", "problemas"],
+  properties: {
+    aprovada: { type: "boolean", description: "true quando nenhuma afirmação da resposta falha nas regras" },
+    problemas: { type: "array", items: { type: "object", additionalProperties: false, required: ["trecho", "motivo"],
+      properties: { trecho: { type: "string" }, motivo: { type: "string", enum: ["sem_fonte", "contradiz", "consequencia", "outro_processo"] } } } },
+  },
+};
+// shortcut: regex decide se a resposta cita ato, data ou resultado; sem isso o verificador não é chamado
+const RX_FATO = /(per[ií]cia|audi[eê]ncia|senten[cç]a|decis[aã]o|decidiu|ac[oó]rd[aã]o|laudo|implant|concedid|conced[eu]|deferid|indeferid|negad|julgad|julgamento|pauta|distribu[ií]d|concluso|com o juiz|recurso|\d{1,2}\/\d{1,2}\/\d{2,4})/i;
+export function citaFato(resposta: string) { return RX_FATO.test(String(resposta || "").split(/Atenção ao golpe/i)[0]); }
+type FatoCaso = { beneficio?: string | null; fase?: string | null; etapa?: string | null; fatos: { em: string; origem: string; texto: string }[] };
+export function fatosDoCaso(casos: FatoCaso[] | null | undefined) {
+  return (casos || []).map((k, i) => `Caso ${i + 1}: ${k.beneficio || "benefício não informado"}, fase ${k.fase || "?"}, etapa declarada "${k.etapa || "sem etapa"}"\n` +
+    ((k.fatos || []).map((x) => `  - ${String(x.em).slice(0, 10)} [${ORIGEM_AND[x.origem] ? "ANOTAÇÃO" : "OFICIAL " + x.origem}] ${mascararMenosDatas(String(x.texto || "")).slice(0, 600)}`).join("\n") || "  - sem fatos")).join("\n\n") || "Cliente sem caso.";
+}
+export function promptVerificar(resposta: string, casos: FatoCaso[] | null | undefined, pergunta = "") {
+  return `Você confere, antes do envio, a resposta que a IA de um escritório de advocacia previdenciária vai mandar ao cliente no WhatsApp. ` +
+    `Compare cada afirmação sobre o processo ou o pedido no INSS com os fatos abaixo e aponte apenas as que falham.\n` +
+    `Regras:\n` +
+    `1. sem_fonte: ato do processo ou do INSS (perícia realizada, audiência, laudo, sentença, decisão, acórdão, concessão, implantação, ` +
+    `indeferimento, recurso enviado, pauta, data de qualquer desses) afirmado sem fato OFICIAL que o comprove. Anotação sozinha não comprova ato. ` +
+    `O conteúdo de laudo ou decisão (favorável, prazo, data de cessação) é aceito quando um fato OFICIAL mostra a juntada do documento ` +
+    `e uma ANOTAÇÃO ou o próprio texto oficial traz o conteúdo.\n` +
+    `2. contradiz: a afirmação contradiz um fato oficial ou uma anotação, inclusive datas divergentes.\n` +
+    `3. consequencia: a resposta tira do fato uma consequência que só o juiz, o INSS ou o advogado podem dar: benefício garantido ou que ` +
+    `"vai sair", chance de ganhar, valor, data de pagamento, qualidade de segurado, carência. Laudo favorável não é benefício concedido.\n` +
+    `4. outro_processo: mistura o pedido no INSS com o processo na Justiça, ou fatos de casos diferentes.\n` +
+    `Não aponte: fatos do próprio escritório (documento recebido, atendimento agendado, peça em preparo), explicação geral de como o processo ` +
+    `funciona, tempo médio dito como média, "aguarda", "o escritório acompanha". Na dúvida sobre um ponto, não aponte.\n\n` +
+    `<fatos>\n${fatosDoCaso(casos)}\n</fatos>\n\n<pergunta_do_cliente>\n${mascararMenosDatas(pergunta).slice(0, 800)}\n</pergunta_do_cliente>\n\n` +
+    `<resposta>\n${mascararMenosDatas(String(resposta || "").split(/Atenção ao golpe/i)[0])}\n</resposta>`;
+}
 // F422ak · o cliente pergunta pelo andamento: a sugestão ao colaborador sai da ficha (fase, etapa e andamentos)
 export const ESQ_ANDAMENTO = {
   type: "object", additionalProperties: false, required: ["sugerir", "mensagem"],
@@ -2029,6 +2064,19 @@ if (typeof Deno !== "undefined") {
         const texto = ok && r.encaminhar === true ? ok + "\n\n" + AMPARO_ENCAMINHA : ok;
         return json({ enviada: await rpc("zap_amparo_gravar", { p_conversa: corpo.amparo, p_resposta: texto }), respondeu: !!texto });
       } catch (e) { return json({ erro: String(e).slice(0, 500) }, 500); }
+    }
+    if (corpo.verificar && typeof corpo.verificar === "object") {
+      // F1128 · simulação do verificador: lê os fatos da conversa até a data e devolve o veredito; nada é enviado
+      if (!CHAVE_IA) return json({ erro: "sem ANTHROPIC_API_KEY" }, 503);
+      const v = corpo.verificar as Record<string, unknown>;
+      if (!/^[0-9a-f-]{36}$/i.test(String(v.conversa || ""))) return json({ erro: "conversa inválida" }, 400);
+      const resposta = String(v.resposta || "");
+      if (!citaFato(resposta)) return json({ aprovada: true, chamou: false });
+      try {
+        const casos = await rpc("zap_fatos_conversa", { p_conversa: v.conversa, p_ate: v.ate || new Date().toISOString() });
+        const r = await claude(promptVerificar(resposta, casos, String(v.pergunta || "")), ESQ_VERIFICAR);
+        return json({ ...r, chamou: true, ref: v.ref ?? null });
+      } catch (e) { return json({ erro: String(e).slice(0, 500), ref: v.ref ?? null }, 500); }
     }
     if (typeof corpo.andamento === "string") {
       // F422ak · o gatilho zap_t_andamento_ins; a sugestão vai ao campo de escrever, nunca ao cliente
