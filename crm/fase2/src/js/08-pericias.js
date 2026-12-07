@@ -1160,6 +1160,24 @@ function despedidaZap(t){
 const semResp24Zap = c => c.status!=="resolvida" && !c.automatica && !!c.ultima_entrada_em
   && c.ultima_entrada_em > (c.ultima_resposta_em||"") && Date.now()-Date.parse(c.ultima_entrada_em) > 864e5 && !despedidaZap(c.ultimo_texto);
 let zapMaisAberto = false;   // F274 · o ⋯ da lista do WhatsApp continua aberto quando a lista se repinta
+// F1111 · uma dica por dia de recurso do WhatsApp do CRM (auditoria de 06.12.2026: Anotar e Responder depois sem uso); "Entendi" esconde até o dia seguinte
+const DICAS_ZAP = [
+  "Anotar: marque as mensagens importantes da conversa e toque em Anotar. O CRM gera a anotação no caso do cliente, editável antes de salvar.",
+  "Responder depois: no ⋯ da conversa, escolha dia, hora e quem responde. Na hora, o CRM avisa essa pessoa.",
+  "Sugestão de resposta: ao abrir a conversa, a IA propõe a resposta. Use, edite ou descarte; o Aprofundar refaz com a sua orientação.",
+  "Indicar à IA: diga em poucas palavras o que responder, e a IA redige a mensagem completa para o cliente.",
+  "Fila Pendentes: mostra as conversas em que a última mensagem é do cliente. Confira antes de encerrar o dia.",
+  "Responder citando: no menu da mensagem do cliente, use ↩ Responder para responder em cima dela.",
+  "Transferir: passe a conversa a outro colaborador com o motivo; ele recebe o aviso na hora.",
+  "Favoritos: no menu da mensagem, guarde a que traz documento ou dado importante para achá-la depois.",
+  "Programar o envio: escreva agora e escolha a hora de envio, por exemplo a manhã do dia útil seguinte."
+];
+function dicaZapHtml(){
+  const hoje = new Date().toLocaleDateString("sv-SE");
+  if(localStorage.getItem("zapDicaVista") === hoje) return "";
+  const n = Math.floor(Date.now() / 864e5) % DICAS_ZAP.length;
+  return `<p class="et-sug zl-dica" role="note"><b>Dica do dia.</b> ${esc(DICAS_ZAP[n])} <button class="tl-bt" onclick="localStorage.setItem('zapDicaVista','${hoje}');pintarListaZap()">Entendi</button></p>`;
+}
 function pintarListaZap(){
   if(!document.querySelector(".zap-lado")) return;   // a carga terminou depois de sair do WhatsApp
   const meu = c => c.atendente_id===eu.id || cobrindoZap(c);
@@ -1237,6 +1255,7 @@ function pintarListaZap(){
              ${gestor?`<button class="tl-mais-it zl-link ${zapPainelAberto?"on":""}" role="menuitem" onclick="abrirPainelZap()" title="Painel da equipe"><span aria-hidden="true">Equipe</span><span class="sr-only">Painel da equipe</span></button>`:""}
            </span></details></div>
        ${zapComProblema()?`<button class="zap-estado ruim zl-faixa" onclick="abrirConexaoZap()" title="conexão do WhatsApp: ${esc(p.txt)}"><i style="background:${p.cor}"></i><span>${esc(p.txt)}</span><b>${cfgApp("zap_qr")?"Ler QR code":"Corrigir conexão"}</b></button>`:""}
+       ${dicaZapHtml()}
        <label class="zl-busca">${zic("busca")}<input type="search" id="zl-busca" value="${esc(zapBusca)}"
          placeholder="Nome, telefone ou mensagem" aria-label="Buscar em todas as conversas"></label>
        <div class="zl-filas${filtros.length>4?" cinco":""}" role="tablist" aria-label="Filas" style="grid-template-columns:repeat(${filtros.length},${filtros.length>4?"auto":"minmax(0,1fr)"})">${filtros.map(([f,r])=>{
