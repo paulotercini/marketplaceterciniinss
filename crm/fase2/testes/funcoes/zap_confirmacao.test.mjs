@@ -25,6 +25,12 @@ assert.ok(!textoConfirmacao(modelo, "\n\nGov.", { nome: "a b", data: "2026-11-11
   assert.ok(textoConfirmacao(m, "", b).includes("presencial, no escritório na Rua Rui Barbosa, 663"), "sem modalidade: presencial");
   assert.ok(textoConfirmacao(m, "", { ...b, modalidade: "remoto" }).includes("às 16h15, por chamada de vídeo"), "remoto");
 }
+// 07.12.2026 · nenhum marcador {xxx} sai cru na mensagem ao cliente
+{
+  const t = textoConfirmacao("Olá, {nome}. Dia {data}, às {hora}{local}{desconhecido}. SIM?{govbr}", "", { nome: "a", data: "2026-12-09", inicio: "14:15", tratamento: "o Dr. Paulo", profissional: "paulo" });
+  assert.ok(!/\{[a-z_]+\}/i.test(t), `marcador cru: ${t}`);
+  assert.ok(t.includes("às 14h15, presencial"), t);
+}
 // F515 · o segredo do cabeçalho: exigência desligada passa; ligada, só o segredo igual
 {
   const { conferirSegredo } = await import("../../zap_confirmacao/index.ts");

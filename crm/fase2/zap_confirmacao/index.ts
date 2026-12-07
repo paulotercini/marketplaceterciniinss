@@ -84,6 +84,7 @@ export function textoConfirmacao(modelo: string, govbr: string, x: { nome: strin
     .replaceAll("{advogado}", x.tratamento)
     .replaceAll("{local}", localDe(x.modalidade))
     .replaceAll("{govbr}", COM_GOVBR.includes(x.profissional) ? govbr : "")
+    .replace(/\{[a-z_]+\}/g, "") // marcador sem valor não sai cru ao cliente (07.12.2026)
     .replace(/\s+\.$/, ".");
 }
 
