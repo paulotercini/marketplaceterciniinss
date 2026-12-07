@@ -204,7 +204,9 @@ export function promptAprofundar(nome: string, d: Dossie, conversa: string, quem
     `\n\nEm "bases", liste de 1 a 5 fatos que sustentam a resposta, cada um no formato "origem de dd/mm/aaaa: o fato em poucas palavras", ` +
     `como "andamento do PAT de 05/11/2026: exigência de documento médico"; a data é a do registro nos dados, nunca inventada. ` +
     `Se nada dos dados sustentar, escreva apenas "apenas a conversa".` +
-    `\n\nEm "pendencias", liste o que o cliente perguntou e os dados não mostram, cada item em poucas palavras ` +
+    `\n\nAntes de dizer que falta informação de um caso, leia o último andamento dele em <andamentos_dos_portais> (de todos os casos do cliente) e responda pelo que ele mostra, com a data ` +
+    `(ex.: depósito dos honorários do perito juntado em 22/10: aguardamos o juiz designar a perícia). ` +
+    `\n\nEm "pendencias", liste o que o cliente perguntou e nenhum dado mostra, nem o último andamento do caso, cada item em poucas palavras ` +
     `(como "resultado da perícia de 10/11 não registrado"); a mensagem não afirma nada sobre esses pontos e diz que o escritório vai verificar. ` +
     `Sem pendência, lista vazia.` +
     `\n\nEm "providencia", indique a próxima providência INTERNA do escritório que os dados impõem (um prazo a cumprir, um lembrete ` +
@@ -496,7 +498,8 @@ if (typeof Deno !== "undefined") {
         const [det, notas, portais, evs, docs] = guardado && Date.now() - guardado.em < TTL_DOSSIE ? guardado.v : ids ? await Promise.all([
           ler(`casos?select=id,beneficio,titulo,fase,etapa,der,dib,dcb,exigencia_prazo,exigencia_descricao&id=in.(${ids})`),
           ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${ids})&origem=in.(app,todo,whatsapp)&order=criado_em.desc&limit=12`),
-          ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${ids})&origem=in.(pat,crps,pje)&order=criado_em.desc&limit=60`),
+          // F1116 · por caso: um caso de muita movimentação não tira do dossiê o último andamento do outro
+          Promise.all(casos.map((k) => ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=eq.${k.id}&excluir=is.false&origem=in.(pat,crps,pje)&order=criado_em.desc&limit=6`))).then((r) => r.flat()),
           ler(`eventos?select=tipo,data_hora,local,status&caso_id=in.(${ids})&data_hora=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&order=data_hora.asc&limit=10`),
           ler(`anexos?select=nome,criado_em,texto&caso_id=in.(${ids})&texto=not.is.null&or=(nome.ilike.*laudo*,nome.ilike.*decis*,nome.ilike.*senten*,nome.ilike.*acord*,nome.ilike.*acórd*,nome.ilike.*concess*)&order=criado_em.desc&limit=3`).catch(() => []),
         ]) : [[], [], [], [], []];

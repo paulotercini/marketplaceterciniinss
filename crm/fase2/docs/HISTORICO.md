@@ -1668,3 +1668,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1113 (07.12.2026): ponte surda conta o silêncio 30 min depois da abertura do expediente (falso alarme às 07h30 de segunda-feira).
 - F1114 (07.12.2026, v15.50): Pedir à IA da ficha ganha Corrigir a ficha: pedido em uma frase, caso_claude (corrigir:true) devolve ações fechadas (campo, processo_remover, processo_nao_nosso); usuário confirma, grava, anota no caso e pode Desfazer.
 - F1115 (07.12.2026, v15.51): retirar processo do caso (✕ e Corrigir a ficha) exclui logicamente (andamentos.excluir) os andamentos que citam o número; Desfazer os devolve (pedido do Paulo).
+- F1116 (07.12.2026): sugestão aprofundada do WhatsApp lê os 6 últimos andamentos de portal de CADA caso do cliente (antes 60 no total) e só aponta pendência que nem o último andamento do caso responde.
