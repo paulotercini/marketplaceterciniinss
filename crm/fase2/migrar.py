@@ -2256,7 +2256,8 @@ def subir_rest(mapa):
     for chave_mapa, tabela, res, conflito in ordem:
         linhas = resolver(mapa.get(chave_mapa, []))
         iguais = 0
-        if res == "merge-duplicates" and "," not in conflito:
+        # F1126 · também no ignore-duplicates: os ~21 mil andamentos iam inteiros a cada 10 min e pesavam no banco MICRO
+        if "," not in conflito:
             todas = len(linhas)
             linhas, memo_novo[chave_mapa] = so_mudadas(linhas, conflito, memo.get(chave_mapa) or {})
             iguais = todas - len(linhas)
@@ -2268,8 +2269,11 @@ def subir_rest(mapa):
             memo_novo.pop(chave_mapa, None)
             print(f"  {chave_mapa}: 0 enviadas — {len(linhas)} esperando o schema")
         else:
-            if caiu:                            # a recusada vai de novo na rodada seguinte, com a tabela inteira
-                memo_novo.pop(chave_mapa, None)
+            if caiu:                            # a recusada vai de novo na rodada seguinte; as aceitas ficam memorizadas
+                if conflito != "id":
+                    memo_novo.pop(chave_mapa, None)
+                for _t, rid, _m in recusadas[antes:]:
+                    (memo_novo.get(chave_mapa) or {}).pop(str(rid), None)
             print(f"  {chave_mapa}: {len(linhas) - caiu} linhas enviadas"
                   + (f", {caiu} recusada(s)" if caiu else "")
                   + (f", {iguais} iguais à rodada anterior" if iguais else ""))
