@@ -66,3 +66,9 @@ test("F1102 · limpaResumo corta nota ao leitor e abre por 'O caso trata de'", (
   assert.equal(m.limpaResumo("Em 15/06 houve exigência.\n\nO caso trata de B94.\n\nEm 26/07 indeferiu.\n\n---\n\nO resumo ficou curto. Confira:"),
     "O caso trata de B94.\n\nEm 15/06 houve exigência.\n\nEm 26/07 indeferiu.");
 });
+test("F1114 · acoesDe aceita apenas ações válidas", () => {
+  const id = "11111111-2222-3333-4444-555555555555";
+  const r = m.acoesDe('```json\n{"acoes":[{"tipo":"campo","campo":"bairro","valor":"Centro"},{"tipo":"campo","campo":"cpf","valor":"x"},{"tipo":"processo_remover","caso_id":"'+id+'","numero":"5001234-56.2024.4.03.6314"},{"tipo":"apagar"}],"resumo":"ok"}\n```');
+  assert.equal(r.acoes.length, 2);
+  assert.equal(r.resumo, "ok");
+});

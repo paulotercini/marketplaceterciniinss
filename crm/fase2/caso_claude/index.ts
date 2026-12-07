@@ -47,11 +47,30 @@ Regras (Paulo, 06.12: somente o essencial):
 - Português formal do Brasil, voz ativa, sem títulos, listas, markdown, travessão ou emoji. Não acrescente nota, ressalva ou comentário ao leitor. Devolva apenas o texto, com os parágrafos separados por linha em branco.`;
 
 // a mesma pergunta escrita de outro jeito (maiúsculas, acento, pontuação) cai na mesma chave
+// F1114 · Corrigir a ficha: o pedido em uma frase vira uma lista fechada de alterações, que o CRM confirma, aplica e desfaz
+export const CAMPOS_FICHA = ["nome","dn","sexo","rg","rg_orgao","profissao","estado_civil","logradouro","numero","complemento","bairro","cidade","uf","cep","nome_mae","pis_nit","indicado_por"];
+export const SISTEMA_CORRIGIR = `Você converte o pedido de correção da ficha de um cliente, feito por um colaborador do escritório, em alterações.
+Responda SOMENTE um JSON, sem texto fora dele: {"acoes":[...],"resumo":"uma frase com o que muda"}.
+Ações permitidas:
+- {"tipo":"campo","campo":<um de ${CAMPOS_FICHA.join(", ")}>,"valor":"novo valor"} (data no formato DD/MM/AAAA, como na ficha);
+- {"tipo":"processo_remover","caso_id":"...","numero":"..."} para tirar um processo judicial do caso;
+- {"tipo":"processo_nao_nosso","caso_id":"...","numero":"..."} para manter o processo apenas em acompanhamento, como de outro advogado.
+Use somente caso_id e número que constem da ficha enviada. Quando o pedido disser que o processo "não é nosso" e pedir para tirar ou retirar, use processo_remover.
+Se o pedido não couber nessas ações ou for ambíguo, devolva {"acoes":[],"resumo":"explique em uma frase o que falta"}.`;
+
+export function acoesDe(t: string) {
+  const j = JSON.parse((t.match(/\{[\s\S]*\}/) || ["{}"])[0]);
+  const acoes = (Array.isArray(j.acoes) ? j.acoes : []).filter((a: Record<string, unknown>) =>
+    (a.tipo === "campo" && CAMPOS_FICHA.includes(String(a.campo)) && typeof a.valor === "string")
+    || ((a.tipo === "processo_remover" || a.tipo === "processo_nao_nosso") && /^[0-9a-f-]{36}$/i.test(String(a.caso_id)) && String(a.numero || "").replace(/\D/g, "").length >= 10));
+  return { acoes, resumo: String(j.resumo || "").slice(0, 300) };
+}
+
 export function chaveDe(dono: string, q: string) {
   return dono + ":" + q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-export function corpo(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido = false, resumo = false) {
+export function corpo(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido = false, resumo = false, corrigir = false) {
   const msgs: { role: string; content: string }[] = [];
   for (const h of rapido || resumo ? [] : historico) {
     const role = h.papel === "resposta" ? "assistant" : "user";
@@ -65,7 +84,7 @@ export function corpo(pedido: string, historico: { papel: string; texto: string 
   return {
     model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 2000 : resumo ? 1500 : 16000, fallbacks: "default",
     ...(rapido || resumo ? {} : { thinking: { type: "adaptive" } }), output_config: { effort: rapido || resumo ? "low" : "medium" },
-    system: rapido ? SISTEMA_RAPIDO : resumo ? SISTEMA_RESUMO : SISTEMA,
+    system: corrigir ? SISTEMA_CORRIGIR : rapido ? SISTEMA_RAPIDO : resumo ? SISTEMA_RESUMO : SISTEMA,
     mcp_servers: [{ type: "url", url: `${URL_SB}/functions/v1/mcp-crm`, name: "crm", authorization_token: token }],
     tools: [{ type: "mcp_toolset", mcp_server_name: "crm", default_config: { enabled: false },
       configs: Object.fromEntries(LEITURA.map((n) => [n, { enabled: true }])) }],
@@ -88,11 +107,11 @@ export function limpaResumo(t: string) {
   return ps.join("\n\n");
 }
 
-async function perguntar(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido: boolean, resumo = false) {
+async function perguntar(pedido: string, historico: { papel: string; texto: string }[], token: string, rapido: boolean, resumo = false, corrigir = false) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "mcp-client-2025-11-20,server-side-fallback-2026-07-01", "content-type": "application/json" },
-    body: JSON.stringify(corpo(pedido, historico, token, rapido, resumo)),
+    body: JSON.stringify(corpo(pedido, historico, token, rapido, resumo || corrigir, corrigir)),
   });
   if (!r.ok) throw new Error(`Claude: ${r.status} ${(await r.text()).slice(0, 300)}`);
   const t = textoDa(await r.json());
@@ -126,7 +145,7 @@ if (typeof Deno !== "undefined") {
     const pedido = String(m.pedido || "").trim().slice(0, m.resumo ? 90000 : 20000);
     const titulo = String(m.titulo || "").trim().slice(0, 200) || pedido.slice(0, 120);
     const uuid = /^[0-9a-f-]{36}$/i;
-    if (!uuid.test(caso) && !(m.rapido && uuid.test(cli))) return json({ erro: "caso inválido" }, 400);
+    if (!uuid.test(caso) && !((m.rapido || m.corrigir) && uuid.test(cli))) return json({ erro: "caso inválido" }, 400);
     if (pedido.length < 3) return json({ erro: "escreva o pedido" }, 400);
     if (!CHAVE_IA) return json({ erro: "falta o segredo ANTHROPIC_API_KEY na função" }, 500);
     // F1100 · a barra Pergunte à IA responde na hora e nada fica gravado (Paulo, 05.12)
@@ -142,6 +161,10 @@ if (typeof Deno !== "undefined") {
         if (texto !== "Não sei.") await db("ia_perguntas", { method: "POST", body: JSON.stringify({ ...dono, autor_id: eu[0].id, chave, pergunta: String(m.pergunta || pedido).slice(0, 500), resposta: texto }) }).catch(() => {});
         return json({ texto });
       } catch (e) { return json({ erro: String(e).slice(0, 300) }, 502); }
+    }
+    if (m.corrigir) {
+      try { return json(acoesDe(await perguntar(pedido, [], token, false, false, true))); }
+      catch (e) { return json({ erro: String(e).slice(0, 300) }, 502); }
     }
     if (m.resumo) {
       try { return json({ texto: await perguntar(pedido, [], token, false, true) }); }

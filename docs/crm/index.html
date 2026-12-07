@@ -7929,7 +7929,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.49</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.50</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -22798,7 +22798,7 @@ function botaoAgendarIA(cliId){
   if(cfgApp("zap_ia_agendar_botao")!=="sim") return "";
   // F1099 · Agendar virou "Pedir à IA", um menu que vai receber outros pedidos (pedido do Paulo, 05.12.2026)
   return `<details class="tl-mais mais-baixo pedir-ia"><summary class="btn-mini" title="Pedir à assistente virtual">Pedir à IA</summary>
-    <span class="tl-mais-menu" role="menu"><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;abrirAgendarIA('${cliId}')" title="A assistente virtual agenda o atendimento com este cliente pelo WhatsApp">Agendar atendimento presencial</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','documento')" title="A assistente redige e envia ao cliente o pedido do documento que você indicar">Pedir documento</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','honorarios')" title="A assistente redige e envia ao cliente a cobrança que você indicar">Cobrar honorários</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','anotar')" title="Abre a conversa e resume as mensagens escolhidas numa anotação do caso">Anotar a conversa</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','retorno')" title="Abre a conversa e agenda dia, hora e quem responde">Responder depois</button></span></details>`;
+    <span class="tl-mais-menu" role="menu"><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;abrirAgendarIA('${cliId}')" title="A assistente virtual agenda o atendimento com este cliente pelo WhatsApp">Agendar atendimento presencial</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','documento')" title="A assistente redige e envia ao cliente o pedido do documento que você indicar">Pedir documento</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','honorarios')" title="A assistente redige e envia ao cliente a cobrança que você indicar">Cobrar honorários</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','anotar')" title="Abre a conversa e resume as mensagens escolhidas numa anotação do caso">Anotar a conversa</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','retorno')" title="Abre a conversa e agenda dia, hora e quem responde">Responder depois</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;corrigirFichaIA('${cliId}')" title="Escreva a correção numa frase; a IA propõe, você confirma e pode desfazer">Corrigir a ficha</button></span></details>`;
 }
 // F1112 · os pedidos do Pedir à IA abrem a conversa do cliente e usam os recursos do WhatsApp que já existem
 const PEDIR_IA_TEXTO = {documento: "Pedir ao cliente o documento: ", honorarios: "Lembrar o cliente do pagamento dos honorários: "};
@@ -22816,6 +22816,71 @@ async function pedirIaZap(cliId, acao){
   indicarIaZap();
   const t = document.getElementById("ia-indica");
   if(t && !t.value) { t.value = PEDIR_IA_TEXTO[acao]||""; t.setSelectionRange(t.value.length, t.value.length); }
+}
+// F1114 · Corrigir a ficha: pedido em uma frase, a IA (caso_claude, corrigir) devolve ações fechadas; confirma, grava, anota e oferece Desfazer
+function corrigirFichaIA(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  caixa(`<h3 style="margin:0 0 8px">Corrigir a ficha <small class="meio-sub">· ${esc(c.nome)}</small></h3>
+    <textarea id="cf-pedido" rows="3" style="width:100%" placeholder="ex.: retire o processo 5001234-56.2024.4.03.6314, que não é nosso; o bairro é Centro"></textarea>
+    <p class="meio-sub">A IA propõe as alterações; nada é gravado antes da sua confirmação.</p>
+    <button class="btn-rap forte" id="cf-btn" onclick="propostaFichaIA('${cliId}')">Propor</button>`);
+  setTimeout(()=>document.getElementById("cf-pedido")?.focus(), 0);
+}
+async function propostaFichaIA(cliId){
+  const c = D.cliPorId.get(cliId), pedido = (document.getElementById("cf-pedido")?.value||"").trim();
+  if(!c || !pedido) return;
+  const b = document.getElementById("cf-btn"); if(b){ b.disabled = true; b.textContent = "Pensando…"; }
+  const CAMPOS = ["nome","dn","sexo","rg","rg_orgao","profissao","estado_civil","logradouro","numero","complemento","bairro","cidade","uf","cep","nome_mae","pis_nit","indicado_por"];
+  const ks = D.casosDoCliente.get(cliId)||[];
+  const ficha = {campos:Object.fromEntries(CAMPOS.map(f=>[f, c[f]??null])),
+    processos:ks.flatMap(k=>processosDoCaso(k).map(p=>({caso_id:k.id, numero:p.numero, nosso:p.nosso!==false})))};
+  let r;
+  try{ r = await api("/functions/v1/caso_claude",{method:"POST",body:JSON.stringify({corrigir:true, cliente_id:cliId,
+    pedido:`Pedido: ${pedido}\n\nFicha atual:\n${JSON.stringify(ficha)}`})}); }
+  catch(e){ if(b){ b.disabled = false; b.textContent = "Propor"; } return aviso("A IA não respondeu. Tente de novo."); }
+  const acoes = (r&&r.acoes)||[];
+  if(!acoes.length) return caixa(`<h3>Corrigir a ficha</h3><p>${esc((r&&r.resumo)||"A IA não encontrou alteração a fazer.")}</p>`);
+  const linha = a => a.tipo==="campo" ? `${esc(a.campo)}: ${esc(c[a.campo]??"vazio")} → <b>${esc(a.valor??"vazio")}</b>`
+    : `${a.tipo==="processo_remover"?"Retirar do caso":"Marcar como não nosso"} o processo <b>${esc(fmtProc(a.numero))}</b>`;
+  window._cfAcoes = {cliId, acoes, resumo:r.resumo||pedido};
+  caixa(`<h3 style="margin:0 0 8px">Confirmar a correção</h3><ul>${acoes.map(a=>`<li>${linha(a)}</li>`).join("")}</ul>
+    <button class="btn-rap forte" onclick="aplicarFichaIA()">Gravar</button>`);
+}
+async function aplicarFichaIA(){
+  const {cliId, acoes, resumo} = window._cfAcoes||{}; if(!cliId) return;
+  fecharCaixa();
+  const c = D.cliPorId.get(cliId), ks = D.casosDoCliente.get(cliId)||[];
+  const campos = Object.fromEntries(acoes.filter(a=>a.tipo==="campo").map(a=>[a.campo, a.valor||null]));
+  const antesCli = Object.fromEntries(Object.keys(campos).map(f=>[f, c[f]??null]));
+  const antesProc = new Map();
+  try{
+    if(Object.keys(campos).length){
+      await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(campos)});
+      Object.assign(c, campos);
+    }
+    for(const k of ks){
+      const atos = acoes.filter(a=>a.tipo!=="campo" && a.caso_id===k.id && processosDoCaso(k).some(p=>soDig(p.numero)===soDig(a.numero)));
+      if(!atos.length) continue;
+      const lista = processosDoCaso(k); antesProc.set(k.id, lista);
+      const fora = new Set(atos.filter(a=>a.tipo==="processo_remover").map(a=>soDig(a.numero)));
+      const naoNosso = new Set(atos.filter(a=>a.tipo==="processo_nao_nosso").map(a=>soDig(a.numero)));
+      await salvarProcessos(k.id, lista.filter(p=>!fora.has(soDig(p.numero))).map(p=>naoNosso.has(soDig(p.numero))?{...p, nosso:false}:p));
+    }
+  }catch(e){ return aviso("Não foi possível gravar a correção"); }
+  const k = ks.find(x=>x.fase!=="encerrado");
+  const nota = t => k && api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false, texto:t})}).catch(()=>{});
+  nota(`Correção da ficha (IA): ${resumo}`);
+  repintarFicha();
+  avisoDesfazer("Ficha corrigida", async () => {
+    if(Object.keys(antesCli).length){
+      await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(antesCli)});
+      Object.assign(c, antesCli);
+    }
+    for(const [id, lista] of antesProc) await salvarProcessos(id, lista);
+    nota(`Correção da ficha (IA) desfeita: ${resumo}`);
+    repintarFicha();
+  });
 }
 function abrirAgendarIA(cliId){
   const c = D.cliPorId.get(cliId); if(!c) return;
