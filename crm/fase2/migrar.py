@@ -481,7 +481,8 @@ def mapear(dados, cpf_por_nome=None):
                     pagamentos[pg["todo_item_id"]] = pg
 
         for a in t["andamentos"]:
-            dia = a["data"] >= CONVERSA_DESDE
+            # bloco com data futura (lembrete digitado no corpo) segue com o id pelo texto
+            dia = CONVERSA_DESDE <= a["data"] <= datetime.date.today().isoformat()
             aid = uid("andamento", kid, a["data"], "dia" if dia else md5(a["texto"]))
             if dia and aid in andamentos:
                 # dois blocos com a mesma data (gravados antes da F1109): o de baixo é o mais antigo
@@ -1261,6 +1262,15 @@ def tarefas_docs_de(andamentos):
                 "concluida_em": None, "particular_de": None,
             })
     return list(out.values())
+
+
+def _dia_sp(ts):
+    """F1119 · o bloco do To Do é datado em São Paulo; a anotação das 21h em diante já é o dia seguinte em UTC."""
+    try:
+        t = datetime.datetime.fromisoformat(str(ts).replace("Z", "+00:00").replace(" ", "T"))
+        return (t.astimezone(datetime.timezone(datetime.timedelta(hours=-3))) if t.tzinfo else t).date().isoformat()
+    except ValueError:
+        return str(ts)[:10]
 
 
 def anti_eco(linhas, existentes_app):
@@ -2102,14 +2112,14 @@ def subir_rest(mapa):
     # dia em que passarem de 1000 o corte silencioso duplicaria os blocos)
     app_rows = _rest_todas(url, chave,
                            "/rest/v1/andamentos?origem=eq.app&select=caso_id,criado_em,texto")
-    existentes = {(a["caso_id"], a["criado_em"][:10], md5(a["texto"])) for a in app_rows}
+    existentes = {(a["caso_id"], _dia_sp(a["criado_em"]), md5(a["texto"])) for a in app_rows}
     # F544 · a anotação editada no app: o To Do ainda tem o texto anterior até o escrever_todo.py trocar
     try:
         editadas = _rest_todas(url, chave, "/rest/v1/andamentos?origem=eq.app&todo_texto_antes=not.is.null"
                                            "&select=caso_id,criado_em,todo_texto_antes")
     except Exception:
         editadas = []      # coluna ainda não criada
-    existentes |= {(a["caso_id"], a["criado_em"][:10], md5(a["todo_texto_antes"])) for a in editadas}
+    existentes |= {(a["caso_id"], _dia_sp(a["criado_em"]), md5(a["todo_texto_antes"])) for a in editadas}
     mapa["andamentos"] = anti_eco(mapa["andamentos"], existentes)
     mapa["tarefas_docs"] = tarefas_docs_de(mapa["andamentos"])
 
