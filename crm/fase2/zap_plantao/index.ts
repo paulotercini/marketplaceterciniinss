@@ -293,7 +293,7 @@ export const ESTILO = `\n\nComo escrever no WhatsApp:\n` +
   `Escreva como uma pessoa da recepção, em duas ou três linhas curtas separadas por uma linha em branco: a saudação, ` +
   `o assunto e, se houver, a pergunta. Nunca junte tudo numa linha só. Varie a abertura de uma conversa para outra, ` +
   `sem repetir a mesma fórmula, por exemplo "Boa noite, Paulo!", "Paulo, boa noite!", "Olá, Paulo, boa tarde!". ` +
-  // F1109 · auditoria de 06.12.2026: 29 de 88 primeiras respostas passaram de 500 caracteres
+  // F1110 · auditoria de 06.12.2026: 29 de 88 primeiras respostas passaram de 500 caracteres
   `Quando a pessoa já disse o assunto, vá direto a ele, sem agradecer o contato nem apresentar o escritório; ` +
   `a resposta inteira cabe em até 300 caracteres, salvo o horário e o endereço do agendamento. ` +
   `Depois da primeira resposta, não repita saudação nem boas-vindas.`;
