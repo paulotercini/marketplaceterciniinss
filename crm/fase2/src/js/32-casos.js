@@ -497,7 +497,9 @@ async function alternarNossoProcesso(casoId, numero){
 async function removerProcesso(casoId, numero){
   const k = D.casoPorId.get(casoId); if(!k) return;
   if(!await confirmar(`Tirar o processo ${fmtProc(numero)} deste caso?\n\nOs andamentos já gravados continuam no histórico.`)) return;
-  await salvarProcessos(casoId, processosDoCaso(k).filter(p=>soDig(p.numero)!==soDig(numero)));
+  const antes = processosDoCaso(k);
+  await salvarProcessos(casoId, antes.filter(p=>soDig(p.numero)!==soDig(numero)));
+  avisoDesfazer(`Processo ${fmtProc(numero)} retirado do caso`, () => salvarProcessos(casoId, antes));   // F1112
 }
 // o quadro de gerência, nos moldes do que a aba 🖥 Recurso já faz com os NUPs
 function gerenciaProcessos(k){

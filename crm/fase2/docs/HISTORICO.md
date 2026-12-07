@@ -1664,3 +1664,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1110 (07.12.2026): auditoria do WhatsApp da semana; ponte-deploy instala pm2-logrotate (10 MB, 5 arquivos); zap_plantao tenta o agente de novo quando ele falha em menos de 30 s, antes da reserva "Recebi o seu pedido de agendamento". A abertura curta foi revertida a pedido do Paulo.
 - F1109 (07.12.2026, v15.47): aviso fixo no rodapé, até 31/12/2026, para repetir no Microsoft To Do toda troca de atribuição feita no CRM (pedido do Paulo).
 - F1111 (07.12.2026, v15.48): dica diária de recurso no topo da lista do WhatsApp (Entendi esconde até o dia seguinte); Responder depois volta ao ⋯ da conversa (não havia como criar retorno).
+- F1112 (07.12.2026, v15.49): Desfazer no ✕ do processo judicial do caso; Pedir à IA da ficha ganha Pedir documento, Cobrar honorários (Indicar à IA na conversa do cliente), Anotar a conversa e Responder depois.
