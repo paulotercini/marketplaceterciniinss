@@ -403,6 +403,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
                <button onclick="this.closest('details').open=false;baixarConversaZap()" title="baixar a conversa em MD ou PDF, inteira ou desde uma data">Baixar<span class="sr-only"> a conversa</span></button>
                <button class="zt-cel zt-desler" onclick="marcarNaoLida()" title="${c.nao_lidas?"Marcar como lida, sem responder":"Marcar como não lida"}"><span aria-hidden="true">${c.nao_lidas?"Lida":"Desler"}</span><span class="sr-only">${c.nao_lidas?"Marcar como lida":"Marcar como não lida"}</span></button>
                <button onclick="silenciarZap()" title="sem aviso desta conversa por um tempo">${silenciadaZap(c.id)?`🔕 Silenciada até ${new Date(zapSilencio.get(c.id)).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:"🔕 Silenciar"}</button>
+               <button onclick="novoRetorno()" title="F1111 · dia, hora e quem responde; na hora chega o aviso">Responder depois</button>
                <button onclick="alternarFixar()">${c.fixada?"Desafixar da lista":"Fixar no topo da lista"}</button>
                ${cfgApp("zap_cobertura")==="sim"?`<button onclick="semCoberturaZap(${!c.sem_cobertura})" title="Durante o Offline, o plantão recebe ou não esta conversa">${c.sem_cobertura?"Encaminhar ao plantão":"Não encaminhar ao plantão"}</button>`:""}
                ${pode?`<details class="zt-outras"><summary>Outras opções</summary>
