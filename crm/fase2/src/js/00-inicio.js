@@ -339,11 +339,24 @@ function limparRascunho(casoId){
   try{ sessionStorage.removeItem("rasc:"+casoId); }catch(e){}
 }
 let coletaSilenciosa = false;   // F482 · ver autoAplicarColetas
+// F1121 · auditoria unslop (aprovada pelo Paulo, 07.12.2026): o emoji do início do aviso vira ícone de traço do tema,
+// e o travessão logo após ele vira dois-pontos. Mensagens ao cliente não passam por aqui.
+const _AV_ICO = { cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  ok:'<path d="M20 6 9 17l-5-5"/>', alerta:'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
+  hora:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+const _AV_MAPA = { "🗓":"cal","📅":"cal","✔":"ok","✅":"ok","✓":"ok","⚠":"alerta","⏰":"hora" };
+function htmlAviso(msg){
+  const m = String(msg??"").match(/^(\p{Extended_Pictographic}|[✔✓✕➕])\uFE0F?\s*/u);
+  if(!m) return esc(msg);
+  const ico = _AV_ICO[_AV_MAPA[m[1]]];
+  const resto = String(msg).slice(m[0].length).replace(/^([^—]{1,40}) — /, "$1: ");
+  return (ico?`<svg class="aviso-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>`:"") + esc(resto);
+}
 function aviso(msg, som=true, naColeta=false){
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
   const el = document.getElementById("aviso");
   clearTimeout(_desfazerTimer); _desfazer = null;
-  el.textContent = msg; el.classList.remove("com-bt"); el.classList.add("on");
+  el.innerHTML = htmlAviso(msg); el.classList.remove("com-bt"); el.classList.add("on");
   el.style.pointerEvents = "none";
   setTimeout(()=>el.classList.remove("on"), 2600);
   if(som) plim("suave");
@@ -360,7 +373,7 @@ function avisoDesfazer(msg, voltar){
   clearTimeout(_desfazerTimer);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
-  el.innerHTML = `${esc(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
+  el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
   el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
