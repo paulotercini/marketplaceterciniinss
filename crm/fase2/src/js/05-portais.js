@@ -1007,21 +1007,21 @@ function roteiroPericiaHtml(ev, textoOrigem, k){
           <select id="rot-ques-quem">${optQuem(advogadoDoCaso(k))}</select>
           <span class="meio-sub">e o assistente técnico${pq?` · prazo do ${esc(ROT_PRAZO[pq.sistema]||pq.sistema||"tribunal")}: ${fmt(pq.fim)}`:""}</span>
         </span></label>`:""}
-      ${linha("rot-atend", "📅 Atendimento de preparação",
+      ${linha("rot-atend", "Atendimento de preparação",
         `<input type="date" id="rot-atend-data" value="${atend}" onchange="rotSincronizar()">
          <select id="rot-atend-quem" onchange="rotLembrarQuem()">${optQuem(quemAt)}</select>`)}
-      ${med?linha("rot-docs", "📄 Documentos médicos novos",
+      ${med?linha("rot-docs", "Documentos médicos novos",
         `<span class="meio-sub">pedir ao cliente até ${fmt(ev.data)}, cobrar no atendimento</span>`):""}
-      ${linha("rot-vesp", "🗓 Mensagem de lembrete ao cliente",
+      ${linha("rot-vesp", "Mensagem de lembrete ao cliente",
         `<input type="date" id="rot-vesp-data" value="${diasUteisAntes(ev.data,3)}">
          <select id="rot-vesp-quem">${optQuem(quemAt)}</select>${temVesp?`<span class="meio-sub">já há uma véspera marcada no caso</span>`:""}`, !temVesp)}
-      ${linha("rot-estudo", "📖 Estudar o processo",
+      ${linha("rot-estudo", "Estudar o processo",
         `<input type="date" id="rot-estudo-data" value="${estudo}" onchange="this.dataset.mao=1;rotSincronizar()">
          <select id="rot-estudo-quem">${optQuem(colAdmin().id)}</select>`)}
-      ${linha("rot-concl", "⏰ Conclusão do caso",
+      ${linha("rot-concl", "Conclusão do caso",
         `<span class="meio-sub">passa para <b id="rot-concl-dia">${fmt(estudo)}</b>, o dia do estudo${k.prazo?` (o caso já tem prazo em ${fmt(k.prazo)})`:""}</span>`, judicial && !k.prazo)}
       <p class="meio-sub" style="margin:6px 0 0">As datas saem da data d${a} ${tipo}:
-        atendimento 3 dias úteis antes, estudo 1 dia útil antes do atendimento. Troque à vontade —
+        atendimento 3 dias úteis antes, estudo 1 dia útil antes do atendimento. Troque à vontade:
         o estudo e a conclusão acompanham o atendimento.</p>
     </div>
   </details>`;
