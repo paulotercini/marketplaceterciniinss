@@ -1300,7 +1300,7 @@ async function pcliMontar(){
   // F665 · as 5 últimas anotações à vista; "Ver anotações anteriores" traz da sexta em diante (pedido do Paulo, 21.11.2026)
   pclCarregarUlt(p, cid);
 }
-// F1125 · o quadro de anotações nunca fica no esqueleto: sem caso diz isso; banco lento ou fora do ar desiste em 15 s e oferece Tentar de novo
+// F1126 · o quadro de anotações nunca fica no esqueleto: sem caso diz isso; banco lento ou fora do ar desiste em 15 s e oferece Tentar de novo
 function pclCarregarUlt(p, cid){
   const t0 = p.querySelector(".pcl-ult"); if(!t0 || !_pcli || _pcli.cliId!==cid) return;
   if(!_pcli.casos){ t0.textContent = "Sem anotação da equipe."; return; }

@@ -2256,7 +2256,7 @@ def subir_rest(mapa):
     for chave_mapa, tabela, res, conflito in ordem:
         linhas = resolver(mapa.get(chave_mapa, []))
         iguais = 0
-        # F1125 · também no ignore-duplicates: os ~21 mil andamentos iam inteiros a cada 10 min e pesavam no banco MICRO
+        # F1126 · também no ignore-duplicates: os ~21 mil andamentos iam inteiros a cada 10 min e pesavam no banco MICRO
         if "," not in conflito:
             todas = len(linhas)
             linhas, memo_novo[chave_mapa] = so_mudadas(linhas, conflito, memo.get(chave_mapa) or {})

@@ -1,6 +1,6 @@
-// F1125 · o quadro Anotações do painel do cliente (aberto pela lista) nunca fica no esqueleto: com o banco fora do ar
+// F1126 · o quadro Anotações do painel do cliente (aberto pela lista) nunca fica no esqueleto: com o banco fora do ar
 // desiste em 15 s, mostra "Não carregou" e Tentar de novo; recusa imediata também; sem caso diz que não há anotação.
-// Banco simulado e dados fictícios. Uso: node f1125.js
+// Banco simulado e dados fictícios. Uso: node f1126.js
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");

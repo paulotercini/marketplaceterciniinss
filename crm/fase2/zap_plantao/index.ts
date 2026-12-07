@@ -125,6 +125,8 @@ export function regras(instrucoes = "") {
     `falar com ele). Diga que a mensagem foi recebida e que o advogado indicado foi comunicado e responderá com a maior brevidade possível; ` +
     `nunca prometa prazo nem diga "ainda hoje", "hoje" ou "amanhã" (F1021, Paulo, 03.12.2026). Se mandou documento, foto ou áudio, confirme o recebimento e diga que o advogado vai conferir. ` +
     `No modo plantão é a ação comum. Uma resposta só, curta.\n` +
+    // F1125 · Paulo, 07.12.2026: a IA passou ao advogado uma pergunta que as informações do escritório respondiam
+    `Antes de passar ao advogado, responda o que o contexto e as informações do escritório já permitem; passe apenas a parte que falta ou que exige opinião sobre o caso, na dúvida.\n` +
     `- "lead": pessoa que procura o escritório por um caso novo. Acolha e faça no máximo uma pergunta sobre o caso; ` +
     `com o assunto, passe ao agendamento.\n` +
     `- "agendar": a pessoa quer marcar o atendimento, ou o caso novo já tem o nome completo e o assunto, ou você já respondeu ` +
@@ -268,6 +270,7 @@ export const FATOS = `\n\nInformações do escritório (use quando a pessoa perg
   // F484 · o cliente que quer pagar o escritório não é golpe (pedido do Paulo de 09.11.2026)
   `- O cliente que pede o PIX ou a conta para pagar o escritório (atendimento, honorários, parcela) não é golpe: responda com os dados de pagamento do contexto, exatamente como estão, com acao "responder", sem urgente e sem falar em valor; peça o comprovante depois do pagamento. Sem dados de pagamento no contexto, diga que o advogado responsável vai enviá-los.\n` +
   `- Valor do atendimento: R$ 100,00, com qualquer advogado, sem cobrança para quem avalia o escritório no Google.\n- Honorários do processo, valores a receber, data de pagamento e andamento que o contexto não traz: diga que o advogado responsável vai responder, sem informar valor nem prazo; se a pessoa recebeu mensagem ou carta do INSS, peça a fotografia dela para o advogado conferir.\n` +
+  `- O processo na Justiça não suspende nem substitui a perícia do INSS (prorrogação ou novo pedido): a pessoa comparece normalmente à perícia marcada no INSS, com os documentos médicos atualizados, e o escritório acompanha os dois.\n` +
   `- Assunto que não é previdenciário é atendido pelo Dr. Marcos. ${MARCOS}`;
 // o registro da recepção, sem a informalidade que aparece no histórico (pedido do Paulo de 07.11.2026)
 export const FORMAL = `\n\nRegistro: português formal e técnico, como numa carta do escritório. Trate por "o senhor" ou "a senhora" quando o nome deixar claro; na dúvida, escreva sem tratamento. ` +
