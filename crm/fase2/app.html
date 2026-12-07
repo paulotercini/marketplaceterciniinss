@@ -13467,7 +13467,7 @@ async function pcliAcao(p, b, cli){
   if(a==="ant"){ const box = p.querySelector(".pcl-ant"); if(box.innerHTML){ box.innerHTML = ""; b.textContent = "Ver anotações anteriores"; return; }
     b.textContent = "Ocultar anotações anteriores"; box.textContent = "Carregando…";
     if(!_pcli || !_pcli.casos){ box.textContent = "Sem anotações anteriores."; return; }
-    const r = await api(`/rest/v1/andamentos?select=texto,criado_em,autor_id,origem&caso_id=in.(${_pcli.casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&offset=5&limit=50`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
+    let r = await api(`/rest/v1/andamentos?select=texto,criado_em,autor_id,origem&caso_id=in.(${_pcli.casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&offset=5&limit=50`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
     if(!box.isConnected) return;
     box.classList.add("pcl-tl"); if(r) r = dbSemVersoes(r); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
     return; }
