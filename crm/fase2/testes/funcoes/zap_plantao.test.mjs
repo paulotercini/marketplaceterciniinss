@@ -1141,3 +1141,8 @@ console.log("F1020 ok");
   assert.equal(filtrarProblemas({ aprovada: false, problemas: [{ motivo: "sem_fonte", trecho: "ainda não tenho o resultado" }] }).aprovada, true);
   assert.equal(filtrarProblemas({ aprovada: false, problemas: [{ motivo: "contradiz", trecho: "julgou em 26/11", fato: "[OFICIAL pje] 24/11" }] }).aprovada, false);
   console.log("F1137 ok"); }
+
+{ const { filtrarProblemas } = await import("../../zap_plantao/index.ts");
+  const assert = (await import("node:assert")).default;
+  assert.equal(filtrarProblemas({ problemas: [{ motivo: "sem_fonte", trecho: "não tenho nenhuma decisão para informar" }] }).aprovada, true);
+  console.log("F1139 ok"); }
