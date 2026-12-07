@@ -25952,7 +25952,7 @@ function pintarFicha(){
             title="${esc(pd.venceu.rotulo)} — esperando desde ${fmt(pd.venceu.data)}; clique para ir até lá">venceu ${fmt(pd.venceu.data)} · ${esc(pd.venceu.rotulo)}</button>`
         :pd.proxima
         ?`<button class="volta-pilula futura" onclick="irParaData('${pd.proxima.tipo}')"
-            title="${esc(pd.proxima.rotulo)} — clique para ir até lá">volta ${fmt(pd.proxima.data)} · ${esc(pd.proxima.rotulo)}</button>`
+            title="${esc(pd.proxima.rotulo)} — clique para ir até lá">📅 volta ${fmt(pd.proxima.data)} · ${esc(pd.proxima.rotulo)}</button>`
         :`<span class="volta-pilula vazia" title="nenhuma data marcada para este cliente — sem lembrete, ninguém é cobrado de voltar aqui">📅 sem próxima data — marque nas Anotações</span>`)(proximaDataDe(cliId))}
 `;
   document.getElementById("detalhe").innerHTML=`
