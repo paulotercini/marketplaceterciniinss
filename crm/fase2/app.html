@@ -13187,11 +13187,13 @@ function dbMinhaAcoes(x){
     + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button></div>`;
 }
 // F1109 · "pergunta (A): resposta (P): réplica" → falas; só inicial de colaborador conhecido abre fala
+// as iniciais que o To Do conhece (crm/sync_todo.py, COLABORADORES), inclusive de quem saiu da equipe
+const DB_INICIAIS_TODO = ["P","A","M","D","AD","I","C","L","G","ME"];
 function dbColPorInicial(ini){ return [...D.colPorId.values()].find(c=>String(c.inicial||"").toUpperCase()===ini); }
 function dbFalas(t, ini){
   const out = []; let de = 0, quem = ini || "?";
   for(const m of String(t).matchAll(/\s\(\s*([A-Za-z]{1,2})\s*\)\s*[:;]\s*/g)){
-    const i = m[1].toUpperCase(); if(!dbColPorInicial(i)) continue;
+    const i = m[1].toUpperCase(); if(!dbColPorInicial(i) && !DB_INICIAIS_TODO.includes(i)) continue;
     const tr = t.slice(de, m.index).trim(); if(tr) out.push({ini:quem, t:tr});
     quem = i; de = m.index + m[0].length;
   }

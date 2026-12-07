@@ -26,6 +26,7 @@ SAIDA = pathlib.Path(__file__).resolve().parent / "data" / "crm.json"
 COLABORADORES = {
     "P": "Paulo", "A": "Amanda", "M": "Marcos", "D": "André",
     "AD": "André", "I": "Ingrid", "C": "Claude", "L": "L", "G": "G",
+    "ME": "ME",   # F1119 · inicial usada nas conversas do To Do (46 falas "(ME):" no banco em 07.12.2026)
 }
 
 # Listas que aparecem primeiro na coluna esquerda, na ordem do fluxo do
@@ -63,6 +64,8 @@ ESPECIES = {
 RE_ESPECIE = re.compile(r"#B(\d{2})\b", re.I)
 
 RE_AUTOR = re.compile(r"^\s*\(?\s*([A-Za-z]{1,2})\s*\)\s*[:;,.–-]?\s*")
+# F1119 · modelo de tarefa ("[TAREFA]: … HISTÓRICO: ———"): a anotação gravada acima dele levava o modelo junto
+RE_MODELO = re.compile(r"\n\s*\[TAREFA\]:.*?HISTÓRICO:\s*\n\s*—+\s*$", re.S)
 
 # aceita "12/08/2026", "12/08" (ano deduzido da data do bloco), "às 07h40",
 # "às 7h" e "07:40" — o formato real dos andamentos da equipe
@@ -231,7 +234,7 @@ def normalizar_tarefa(lista_nome, t):
     andamentos, eventos = [], []
     for data, texto in blocos:
         inicial, limpo = autor_do_bloco(texto)
-        limpo = limpo.strip()
+        limpo = RE_MODELO.sub("", limpo).strip()
         if not limpo:
             continue
         andamentos.append({
