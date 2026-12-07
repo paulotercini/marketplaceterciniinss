@@ -58,7 +58,24 @@ function botaoAgendarIA(cliId){
   if(cfgApp("zap_ia_agendar_botao")!=="sim") return "";
   // F1099 · Agendar virou "Pedir à IA", um menu que vai receber outros pedidos (pedido do Paulo, 05.12.2026)
   return `<details class="tl-mais mais-baixo pedir-ia"><summary class="btn-mini" title="Pedir à assistente virtual">Pedir à IA</summary>
-    <span class="tl-mais-menu" role="menu"><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;abrirAgendarIA('${cliId}')" title="A assistente virtual agenda o atendimento com este cliente pelo WhatsApp">Agendar atendimento presencial</button></span></details>`;
+    <span class="tl-mais-menu" role="menu"><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;abrirAgendarIA('${cliId}')" title="A assistente virtual agenda o atendimento com este cliente pelo WhatsApp">Agendar atendimento presencial</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','documento')" title="A assistente redige e envia ao cliente o pedido do documento que você indicar">Pedir documento</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','honorarios')" title="A assistente redige e envia ao cliente a cobrança que você indicar">Cobrar honorários</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','anotar')" title="Abre a conversa e resume as mensagens escolhidas numa anotação do caso">Anotar a conversa</button><button class="tl-mais-it" role="menuitem" onclick="this.closest('details').open=false;pedirIaZap('${cliId}','retorno')" title="Abre a conversa e agenda dia, hora e quem responde">Responder depois</button></span></details>`;
+}
+// F1112 · os pedidos do Pedir à IA abrem a conversa do cliente e usam os recursos do WhatsApp que já existem
+const PEDIR_IA_TEXTO = {documento: "Pedir ao cliente o documento: ", honorarios: "Lembrar o cliente do pagamento dos honorários: "};
+async function pedirIaZap(cliId, acao){
+  const conv = ((D.zapFicha||[])[0]||{}).id;
+  if(!conv) return aviso("Este cliente não tem conversa no WhatsApp");
+  const k = (D.casosDoCliente.get(cliId)||[]).find(x=>x.fase!=="encerrado");
+  if(acao==="anotar" && !k) return aviso("Este cliente não tem caso aberto para receber a anotação");
+  await recarregarZap(true).catch(()=>{});
+  fecharPainelPrazo();
+  if(visao!=="whatsapp") irPara("whatsapp");
+  await abrirConversa(conv, true);
+  if(acao==="anotar") return iniciarAnotZap(k.id);
+  if(acao==="retorno") return novoRetorno();
+  indicarIaZap();
+  const t = document.getElementById("ia-indica");
+  if(t && !t.value) { t.value = PEDIR_IA_TEXTO[acao]||""; t.setSelectionRange(t.value.length, t.value.length); }
 }
 function abrirAgendarIA(cliId){
   const c = D.cliPorId.get(cliId); if(!c) return;
