@@ -52,7 +52,7 @@ def eh_abertura_de_exigencia(texto):
     return bool(RE_EXIGENCIA.search(texto or "")) and not RE_EXIG_RESOLVIDA.search(texto or "")
 
 
-# espelho de FERIADOS_FIXOS (33-prazos.js) e de proxDiaUtilAdm (34-prazos.js): o prazo sugerido
+# espelho de FERIADOS_FIXOS (33-ficha.js) e de proxDiaUtilAdm (34-prazos.js): o prazo sugerido
 # precisa bater com o que a tela calcula
 FERIADOS_FIXOS = ["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"]
 
