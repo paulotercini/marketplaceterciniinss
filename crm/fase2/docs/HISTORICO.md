@@ -1689,3 +1689,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1133 (07.12.2026): verificador: a sugestão de andamento responde em simulação às perguntas reais (zap_verificador_gerar) e o verificador confere; reação ao relato do cliente não é apontada.
 - F1134 (07.12.2026): verificador: fila do TRF3 nos fatos; rotina e reação ao relato do cliente não são apontadas.
 - F1135 (07.12.2026): verificador: ato mais recente do mesmo tipo; situação pendente nunca é sem_fonte; fila do TRF3 sem data de registro.
+- F1136 (07.12.2026): verificador: data do ato pela anotação quando o ato é oficial; exame da parte não contradiz laudo pericial; fila do TRF3 é data de consulta.

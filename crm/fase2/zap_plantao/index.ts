@@ -789,13 +789,15 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `1. sem_fonte: ato do processo ou do INSS (perícia realizada, audiência, laudo, sentença, decisão, acórdão, concessão, implantação, ` +
     `indeferimento, recurso enviado, pauta, data de qualquer desses) afirmado sem fato OFICIAL que o comprove. Anotação sozinha não comprova ato. ` +
     `O conteúdo de laudo ou decisão (favorável, prazo, data de cessação) é aceito quando um fato OFICIAL mostra a juntada do documento ` +
-    `e uma ANOTAÇÃO ou o próprio texto oficial traz o conteúdo.\n` +
+    `e uma ANOTAÇÃO ou o próprio texto oficial traz o conteúdo; a data do ato também é aceita quando o fato OFICIAL mostra o ato ` +
+    `e uma ANOTAÇÃO traz a data.\n` +
     `2. contradiz: a afirmação é incompatível com um fato oficial ou uma anotação, inclusive data divergente do mesmo ato. Copie o fato ` +
     `que conflita no campo fato; se não conseguir apontar um fato que diga o contrário, não é contradiz.\n` +    `Escopo: o cliente pode ter vários casos e processos. Confira cada afirmação apenas contra o caso ou processo de que ela trata ` +
     `(pelo benefício, pela fase, pelo número ou pelo assunto da pergunta). Fato de outro caso nunca contradiz nem comprova. Se a resposta ` +
     `não deixa claro de qual caso fala e o cliente tem mais de um, não aponte contradiz. "Movimentação" ou "em análise" no INSS não é ` +
     `decisão nem alteração do pedido. Na mesma ação pode haver mais de uma perícia, laudo, decisão ou recurso: compare com o ato mais ` +
-    `recente do mesmo tipo (laudo juntado em agosto não contradiz "o laudo ainda não foi juntado" se houve nova perícia depois).\n` +
+    `recente do mesmo tipo (laudo juntado em agosto não contradiz "o laudo ainda não foi juntado" se houve nova perícia depois). ` +
+    `Exame, atestado ou documento médico juntado pela parte não é laudo pericial e não o contradiz.\n` +
     `3. consequencia: a resposta tira do fato uma consequência que só o juiz, o INSS ou o advogado podem dar: benefício garantido ou que ` +
     `"vai sair", chance de ganhar, valor, data de pagamento, qualidade de segurado, carência. Laudo favorável não é benefício concedido.\n` +
     `4. outro_processo: mistura o pedido no INSS com o processo na Justiça, ou fatos de casos diferentes.\n` +
@@ -805,7 +807,7 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `"ainda não foi divulgado", "ainda não tenho o resultado", "vou conferir"), que não é sem_fonte, salvo se um fato oficial mostrar que o ato já aconteceu; o que o próprio cliente contou na pergunta e a ` +
     `reação a isso ("que bom que o senhor saiu confiante da perícia", "que bom que deu tudo certo na perícia", quando o cliente contou ` +
     `como foi); movimentação de rotina (ato ordinatório, expedição, juntada de petição, decurso de prazo) descrita como rotina; ` +
-    `a fila de julgamento do TRF3 quando estiver nos fatos; ` +
+    `a posição e o mês da fila de julgamento do TRF3 quando a fila estiver nos fatos (a data da fila é a da consulta, não a de um ato); ` +
     `tempo médio dito como média; "o escritório acompanha". Na dúvida sobre um ponto, não aponte.\n\n` +
     `<fatos>\n${fatosDoCaso(casos)}\n</fatos>\n\n<pergunta_do_cliente>\n${mascararMenosDatas(pergunta).slice(0, 800)}\n</pergunta_do_cliente>\n\n` +
     `<resposta>\n${mascararMenosDatas(String(resposta || "").split(/Atenção ao golpe/i)[0])}\n</resposta>`;
