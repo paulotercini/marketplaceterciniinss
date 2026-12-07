@@ -769,8 +769,9 @@ export const ESQ_VERIFICAR = {
   type: "object", additionalProperties: false, required: ["aprovada", "problemas"],
   properties: {
     aprovada: { type: "boolean", description: "true quando nenhuma afirmação da resposta falha nas regras" },
-    problemas: { type: "array", items: { type: "object", additionalProperties: false, required: ["trecho", "motivo"],
-      properties: { trecho: { type: "string" }, motivo: { type: "string", enum: ["sem_fonte", "contradiz", "consequencia", "outro_processo"] } } } },
+    problemas: { type: "array", items: { type: "object", additionalProperties: false, required: ["trecho", "motivo", "fato"],
+      properties: { trecho: { type: "string" }, motivo: { type: "string", enum: ["sem_fonte", "contradiz", "consequencia", "outro_processo"] },
+        fato: { type: "string", description: "em contradiz e outro_processo, o fato que conflita, copiado; nos demais, vazio" } } } },
   },
 };
 // shortcut: regex decide se a resposta cita ato, data ou resultado; sem isso o verificador não é chamado
@@ -789,12 +790,16 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `indeferimento, recurso enviado, pauta, data de qualquer desses) afirmado sem fato OFICIAL que o comprove. Anotação sozinha não comprova ato. ` +
     `O conteúdo de laudo ou decisão (favorável, prazo, data de cessação) é aceito quando um fato OFICIAL mostra a juntada do documento ` +
     `e uma ANOTAÇÃO ou o próprio texto oficial traz o conteúdo.\n` +
-    `2. contradiz: a afirmação contradiz um fato oficial ou uma anotação, inclusive datas divergentes.\n` +
+    `2. contradiz: a afirmação é incompatível com um fato oficial ou uma anotação, inclusive data divergente do mesmo ato. Copie o fato ` +
+    `que conflita no campo fato; se não conseguir apontar um fato que diga o contrário, não é contradiz.\n` +
     `3. consequencia: a resposta tira do fato uma consequência que só o juiz, o INSS ou o advogado podem dar: benefício garantido ou que ` +
     `"vai sair", chance de ganhar, valor, data de pagamento, qualidade de segurado, carência. Laudo favorável não é benefício concedido.\n` +
     `4. outro_processo: mistura o pedido no INSS com o processo na Justiça, ou fatos de casos diferentes.\n` +
-    `Não aponte: fatos do próprio escritório (documento recebido, atendimento agendado, peça em preparo), explicação geral de como o processo ` +
-    `funciona, tempo médio dito como média, "aguarda", "o escritório acompanha". Na dúvida sobre um ponto, não aponte.\n\n` +
+    `Não aponte: fatos do próprio escritório (documento recebido, atendimento agendado, peça em preparo, cobrança feita pelo escritório); ` +
+    `explicação de como o processo funciona e do próximo passo esperado ("agora vai para julgamento do juiz", "o juiz vai decidir se agenda ` +
+    `nova perícia", "o processo sobe ao tribunal", "o laudo tem várias páginas"); situação pendente ("aguarda", "ainda não houve decisão", ` +
+    `"ainda não foi divulgado"), salvo se um fato oficial mostrar que o ato já aconteceu; o que o próprio cliente contou na pergunta; ` +
+    `tempo médio dito como média; "o escritório acompanha". Na dúvida sobre um ponto, não aponte.\n\n` +
     `<fatos>\n${fatosDoCaso(casos)}\n</fatos>\n\n<pergunta_do_cliente>\n${mascararMenosDatas(pergunta).slice(0, 800)}\n</pergunta_do_cliente>\n\n` +
     `<resposta>\n${mascararMenosDatas(String(resposta || "").split(/Atenção ao golpe/i)[0])}\n</resposta>`;
 }
