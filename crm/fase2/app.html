@@ -7927,7 +7927,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.45</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.46</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -16938,7 +16938,7 @@ function linhaDia(it){
   const resumo = it.resumo || (it.andId ? resumoAgenda(textoDoAndamento(it.andId), tc && D.colPorId.get(tc.colaborador_id)) : "") || (k?tituloCaso(k):"");
   const oque = cli ? it.motivo || resumo || it.selo || "" : "";
   const fe = k && k.fase==="outro" ? faseEfetiva(k) : k && k.fase, lst = k && k.fase==="outro" ? semEmoji(listaDe(k)).trim() : "";
-  const esp = k ? [fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe], k.especie].filter(Boolean).join(" · ") : "";   // F1089 · a lista e depois a espécie
+  const esp = k ? [fe!=="outro" ? NOME_FASE[fe] : lst && lst!=="—" ? lst : NOME_FASE[fe], k.especie, visao==="importante" && typeof tarefaImportante==="function" && tarefaImportante(k) ? "⭐ tarefa" : ""].filter(Boolean).join(" · ") : "";   // F1089 · a lista e depois a espécie; F1108 · no Importante, a estrela da tarefa aparece ao lado da do caso
   const doc = t && /^📄/.test(t.titulo||"") && cli;   // o documento pedido: âmbar, e a ação é cobrar
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
   const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", esp, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
