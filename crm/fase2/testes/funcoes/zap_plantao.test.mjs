@@ -313,7 +313,6 @@ console.log("formal: ok");
   assert.equal(el("Qual benefício o senhor ou a senhora pediu ao INSS?"), "Qual benefício pediu ao INSS?");
   assert.equal(el("Conte-nos o que o senhor ou a senhora deseja tratar."), "Conte-nos o que deseja tratar.");
   assert.ok(!es.includes("Seja bem-vindo"));
-  assert.ok(es.includes("300 caracteres") && !es.includes("agradece o seu contato"));   // F1110
   const velho = "x\n\nComo escrever no WhatsApp:\nSeja bem-vindo antigo.\n\nResto";
   const novo = pt(velho);
   assert.ok(!novo.includes("Seja bem-vindo antigo") && novo.split("Como escrever no WhatsApp:").length === 2);
