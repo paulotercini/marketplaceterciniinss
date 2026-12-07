@@ -43,7 +43,7 @@ function renderDocCatalogo(){
   const extras=(d.extras||"").split("\n").filter(x=>x.trim());
   alvo.innerHTML =
     base.map(l=>linha(l,true)).join("")
-    + (extras.length?`<div class="cc-tit" style="color:var(--laranja);padding:12px 0 3px">Conforme a atividade do cliente — marque o que se aplica</div>`
+    + (extras.length?`<div class="cc-tit" style="color:var(--laranja);padding:12px 0 3px">Conforme a atividade do cliente: marque o que se aplica</div>`
         + extras.map(l=>linha(l,false)).join(""):"")
     + ((d.observacoes)?`<p class="meio-sub" style="white-space:pre-wrap;margin-top:10px;background:var(--fundo);border-radius:8px;padding:10px">${esc(d.observacoes)}</p>`:"")
     + `<div class="form-linha" style="margin-top:10px">

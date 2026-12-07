@@ -801,7 +801,7 @@ function quadroTransparencia(c){
   const resumoBpc = bc ? `<p class="meio-sub">A ficha do CadÚnico dá ${moeda(fz.renda_por_pessoa)} por pessoa: é a conta do cadastro, com todos da casa e sem o Bolsa Família. A conta do BPC é outra: ${moeda(bc.pc)} por pessoa (${plu(bc.n, "pessoa", "pessoas")} no grupo da lei)${bc.pc <= bc.lim + 1e-9 ? `, dentro do limite de ${moeda(bc.lim)}` : `, acima do limite de ${moeda(bc.lim)}`}; a conta inteira está na Análise de Direito.</p>` : "";
   return `<div class="pa-transp"><div class="pa-det-cab"><h4>Integrantes no Portal da Transparência</h4><span class="pa-det-dir">
       <span class="meio-sub">${tr.em ? `consultado em ${esc(fmtBarra(String(tr.em).slice(0,10)))}` : "ainda não consultado"}</span>
-      <button type="button" class="btn-mini" id="pa-transp-bt" onclick="consultarTransparencia('${c.id}')" title="🔎 Consultar os integrantes">🔎 Consultar<span class="sr-only"> os integrantes</span></button></span></div>
+      <button type="button" class="btn-mini" id="pa-transp-bt" onclick="consultarTransparencia('${c.id}')" title="Consultar os integrantes">Consultar<span class="sr-only"> os integrantes</span></button></span></div>
     ${resumoBpc}
     <table class="pa-tabela"><thead><tr><th>Integrante</th><th>Parentesco com a responsável</th><th>Idade</th><th>Renda no CadÚnico</th><th>Na conta do BPC</th><th>CPF</th><th>NIS</th><th>Portal da Transparência</th></tr></thead>
     <tbody>${(fz.membros||[]).map(linha).join("")}</tbody></table></div>`;
@@ -897,7 +897,7 @@ function caixaApos(cli){
                  manual:"marcado à mão"}[cli.aposentado_fonte] || "";
   return `<div class="apos-cx" id="apos-cx">
     <div class="apos-cab">
-      <strong>🎂 Aposentadoria provável</strong>
+      <strong>Aposentadoria provável</strong>
       ${/* dizer "já se aposentou" não pode esperar a idade passar: quem se
            aposenta por tempo de contribuição se aposenta ANTES da data que
            o sistema projeta pela idade */""}
@@ -913,11 +913,11 @@ function caixaApos(cli){
     : lista.length ? lista.map(a=>`<div class="apos-it ${a.automatica?"auto":""}">
         <span class="apos-data">${fmt(a.data)}</span>
         <span class="apos-esp">${esc(a.especie)}</span>
-        ${(kA=>kA ? `<span class="apos-av ja">⚖️ em caso: ${esc(tituloCaso(kA))} · ${esc(NOME_FASE[kA.fase]||kA.fase||"")}</span>` : "")(casoAposAtivo(cli.id, true))}
+        ${(kA=>kA ? `<span class="apos-av ja">em caso: ${esc(tituloCaso(kA))} · ${esc(NOME_FASE[kA.fase]||kA.fase||"")}</span>` : "")(casoAposAtivo(cli.id, true))}
         ${casoAposAtivo(cli.id, true) ? "" : a.lembrar_em && a.lembrar_em>hoje()
-          ? `<span class="apos-av">🗓 adiado — lembra em ${fmt(a.lembrar_em)}</span>`
+          ? `<span class="apos-av">adiado: lembra em ${fmt(a.lembrar_em)}</span>`
           : a.data<=hoje() ? `<span class="apos-av ja">✓ já tem direito</span>`
-                           : `<span class="apos-av">🔔 avisa em ${fmt(avisoApos(a.data))}</span>`}
+                           : `<span class="apos-av">avisa em ${fmt(avisoApos(a.data))}</span>`}
         <input type="date" class="apos-lem" min="${hoje()}" value="${a.lembrar_em||""}"
           title="adiar o aviso: sai do Meu Dia e volta na data escolhida"
           onchange="lembrarApos('${cli.id}','${a.id}','${a.data}','${escJs(a.especie)}',this.value)">

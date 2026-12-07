@@ -402,13 +402,13 @@ function frasesZap(){
   const grupos = new Map();
   ms.forEach(m=>{ const g=m.contexto||"geral";
                   if(!grupos.has(g)) grupos.set(g,[]); grupos.get(g).push(m); });
-  caixa(`<h3>📨 Respostas rápidas</h3>
+  caixa(`<h3>Respostas rápidas</h3>
     <p class="meio-sub">Já saem com o nome (e o benefício, quando é um só) preenchidos.
        Entram no campo para você conferir antes de mandar.</p>
     ${[...grupos].map(([g,list])=>`<h4 class="zap-gr">${CTX_ROTULO[g]||g}</h4>
       <div class="form-linha">${list.map(m=>`<button class="btn-rap" data-mz="${m.id}"
         title="${esc(preencheZap(m.texto, undefined, m.contexto).slice(0,220))}">${esc(m.titulo)}</button>`).join("")}</div>`).join("")}
-    ${docs.length?`<h4 class="zap-gr">📄 Lista de documentos do benefício</h4>
+    ${docs.length?`<h4 class="zap-gr">Lista de documentos do benefício</h4>
       <select id="zap-doc" style="width:100%;padding:7px">
         <option value="">escolha o benefício…</option>
         ${docs.map((d,i)=>`<option value="${i}">${esc(d.beneficio)}</option>`).join("")}
@@ -552,7 +552,7 @@ function escolherSetor(){
 function editarEtiquetas(){
   if(!zapAux.etiquetas.length) return aviso("Nenhuma etiqueta cadastrada ainda");
   const tem = new Set(zapAux.convEtq.get(zapAberta)||[]);
-  caixa(`<h3>🏷 Etiquetas</h3><p class="meio-sub">Clique para pôr ou tirar.</p>
+  caixa(`<h3>Etiquetas</h3><p class="meio-sub">Clique para pôr ou tirar.</p>
     <div class="form-linha" style="flex-wrap:wrap;gap:6px">${zapAux.etiquetas.map(e=>
       `<button data-ze="${e.id}" class="zap-etq" style="background:${esc(e.cor)};border:0;cursor:pointer;opacity:${tem.has(e.id)?1:.35};font-size:12px;padding:3px 9px">${tem.has(e.id)?"✓ ":""}${esc(e.texto)}</button>`).join("")}</div>`);
   document.querySelectorAll("[data-ze]").forEach(b=>b.onclick=async()=>{
@@ -574,7 +574,7 @@ function novoRetorno(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
   const r = retornoDe(c);
   const amanha = new Date(Date.now()+864e5); const dia = amanha.toLocaleDateString("sv");
-  caixa(`<h3>⏰ Retorno</h3>
+  caixa(`<h3>Retorno</h3>
     ${r?`<p class="meio-sub">Marcado para ${fmtTS(r.quando)} às ${horaSP(r.quando)}${r.nota?` — ${esc(r.nota)}`:""}</p>`:""}
     <div class="form-linha"><input type="date" id="zr-dia" value="${r?String(r.quando).slice(0,10):dia}">
       <input type="time" id="zr-hora" value="${r?horaSP(r.quando):"09:00"}">
@@ -607,7 +607,7 @@ function agendarZap(){
   if(!txt) return aviso("Escreva a mensagem antes de agendar");
   if(barraAssumir(zapConvs.find(x=>x.id===zapAberta))) return;
   const amanha = new Date(Date.now()+864e5).toLocaleDateString("sv");
-  caixa(`<h3>🗓 Programar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
+  caixa(`<h3>Programar o envio</h3><p class="meio-sub">${esc(txt.slice(0,160))}</p>
     <div class="form-linha"><input type="date" id="za-dia" value="${amanha}"><input type="time" id="za-hora" value="09:00"></div>
     <div class="form-linha" style="margin-top:10px"><button class="btn-rap" id="za-ok">Programar</button></div>`);
   document.getElementById("za-ok").onclick = async()=>{
@@ -1213,7 +1213,7 @@ function processoDaConversaZap(fn){
   const gravar = casoId => { fecharCaixa(); return fn(casoId, cli); };
   if(ks.length===1) return gravar(ks[0].id);
   caixa(`<h3>Em qual processo?</h3>
-    <p class="meio-sub">${esc(cli.nome)} tem mais de um — o histórico é de cada processo.</p>
+    <p class="meio-sub">${esc(cli.nome)} tem mais de um: o histórico é de cada processo.</p>
     ${ks.map(k=>`<button class="btn-rap" data-zk="${k.id}" style="display:block;width:100%;margin:6px 0;text-align:left">
        ${esc(k.titulo||k.beneficio||"processo")} ${k.processo?`<span class="chip neutro">${esc(k.processo)}</span>`:""}
      </button>`).join("")}`);

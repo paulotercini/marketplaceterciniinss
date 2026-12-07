@@ -223,7 +223,7 @@ function comentario(a, resposta, reacoes, raiz){
     ${sinaisHtml(a)}
     ${vistos(a)}
     <span class="tl-acoes">
-      <button class="apaga" title="👍 ciente — um toque, sem texto" onclick="reagir('${a.id}','${a.caso_id}')">👍</button>
+      <button class="apaga" title="ciente — um toque, sem texto" onclick="reagir('${a.id}','${a.caso_id}')">👍</button>
       <button class="apaga resp-liga" title="responder a este comentário — a resposta fica grudada nele na linha do tempo"
         onclick="armarResposta('${a.id}')">↩</button>
       ${(a.autor_id===eu.id&&(a.origem==="app"||a.origem==="zap_resumo"))?`<button class="apaga" title="apagar este meu comentário" onclick="apagarAndamento('${a.id}',${a.todo_sync?1:0})">✕</button>`:""}
@@ -581,7 +581,7 @@ function menuArroba(ev){
   const eqs=equipeAtiva().filter(c=>c.id!==eu.id);
   if(!eqs.length) return aviso("Não há outro colaborador ativo para mencionar");
   const m=document.createElement("div"); m.id="menu-arroba";
-  m.innerHTML=`<div class="mm-tit">@ mencionar — recebe na caixa 📥</div>`+eqs.map(c=>
+  m.innerHTML=`<div class="mm-tit">@ mencionar: recebe na caixa 📥</div>`+eqs.map(c=>
     `<div class="mm-it" data-arr="${c.id}"><span class="avatar mini" style="background:${c.cor}">${esc(c.inicial)}</span>${esc(c.nome)}</div>`).join("");
   document.body.appendChild(m);
   const W=m.offsetWidth||240, H=m.offsetHeight||200;
@@ -695,7 +695,7 @@ function linhaDoTempo(ands){
     bannerTxt ? `<button class="btn-mini" onclick="liTudoNaFicha('${casoId}')" title="✔ marcar todas como lidas"><span aria-hidden="true">✔ Lidas</span><span class="sr-only">✔ marcar todas como lidas</span></button>` : ""}</div>` : "";
   const fixHtml = fixos.length ? `<ul class="timeline tl-fixos" aria-label="Prazos das anotações">${fixos.map(a=>li(a).replace('<li class="', '<li class="tl-fixo ')).join("")}</ul>` : "";
   return banner + fixHtml + `<ul class="timeline">${corpo || fixHtml ? corpo
-    : "<p class='meio-sub'>Sem andamentos ainda — escreva o primeiro no campo acima.</p>"}</ul>`;
+    : "<p class='meio-sub'>Sem andamentos ainda: escreva o primeiro no campo acima.</p>"}</ul>`;
 }
 const TL_VISIVEIS = 3, _tlAntigos = new Set();   // F241 · os casos em que se abriu a linha do tempo inteira, na sessão
 function tlVerAntigos(bt, casoId){
@@ -832,10 +832,10 @@ function seloArquivo(k, chave){
   const a=arqInfo(k, chave), co=a&&D.colPorId.get(a.por);
   return a
     ? `<span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px">
-        <span class="chip neutro" title="arquivado${co?" por "+esc(co.nome):""} em ${fmtTS(a.em)} ${horaSP(a.em)}">🗄 arquivado${co?` por ${esc(co.inicial)}`:""} · ${fmtTS(a.em)}</span>
+        <span class="chip neutro" title="arquivado${co?" por "+esc(co.nome):""} em ${fmtTS(a.em)} ${horaSP(a.em)}">arquivado${co?` por ${esc(co.inicial)}`:""} · ${fmtTS(a.em)}</span>
         <button class="btn-mini" onclick="alternarArquivo('${k.id}','${chave}')">reativar</button></span>`
     : `<button class="btn-mini" style="margin-left:auto" onclick="alternarArquivo('${k.id}','${chave}')"
-        title="marcar ESTE processo como arquivado — fica registrado quem e quando">🗄 arquivar</button>`;
+        title="marcar ESTE processo como arquivado — fica registrado quem e quando">arquivar</button>`;
 }
 
 // o quadro, nos moldes da aba 🖥 CRPS: o oficial em zebra própria,
@@ -907,7 +907,7 @@ function arvorePatRamos(b, p, guardados, abrir, integral){
       const ch = c ? `c${c.id}` : `e${String(a.dataCriacao||entrada).slice(0,10)}`;
       if(!m.has(ch)) m.set(ch, {iso: c ? String(c.dataCriacao||"") : String(a.dataCriacao||entrada), c, l: []});
       m.get(ch).l.push(a); });
-    const ramos = (integral ? `<li>📄 ${abrir(integral.caminho, integral.rot)}</li>` : "")
+    const ramos = (integral ? `<li>${abrir(integral.caminho, integral.rot)}</li>` : "")
       + [...m.values()].sort((x,y)=>y.iso<x.iso?-1:1).map(({iso, c, l})=>{
         const dia = dataPat(iso).slice(0,10);
         if(!c) return pasta(`${dia} · ${iso.slice(0,10)===entrada?"Entrada do requerimento":"Documentos juntados"}`, l.length, l.map(arq).join(""));
@@ -918,7 +918,7 @@ function arvorePatRamos(b, p, guardados, abrir, integral){
     return ramos ? `<ul class="pat-arv pat-raiz">${ramos}</ul>` : `<p class="meio-sub">Sem documentos neste requerimento.</p>`;
   }
   const ramos = [
-    integral ? `<li>📄 ${abrir(integral.caminho, integral.rot)}</li>` : "",
+    integral ? `<li>${abrir(integral.caminho, integral.rot)}</li>` : "",
     exig.length ? pasta("Respostas a exigências", exig.length, [...porGrupo(exig, a=>a.idComentario)].map(([id, l])=>pasta(rotExig(id), l.length, l.map(arq).join(""))).join("")) : "",
     inss.length ? pasta("Juntados pelo INSS", inss.length, inss.map(arq).join("")) : "",
     esc_.length ? pasta("Enviados pelo escritório", esc_.length, tipos.map(([t, l])=>pasta(t, l.length, l.map(arq).join(""))).join("")) : ""
@@ -928,7 +928,7 @@ function arvorePatRamos(b, p, guardados, abrir, integral){
 function telaPat(k, b){
   const p = soDig(b.protocolo);
   const guardados = new Map(docsDaOrigem(k, ["pat"]).map(d=>[d.caminho, d]));
-  const abrir = (caminho, rot) => `<button class="btn-mini" onclick="abrirDecisao('${escJs(caminho)}')" title="abrir o arquivo guardado no CRM">📄 ${esc(rot)}</button>`;
+  const abrir = (caminho, rot) => `<button class="btn-mini" onclick="abrirDecisao('${escJs(caminho)}')" title="abrir o arquivo guardado no CRM">${esc(rot)}</button>`;
   const integral = integralDoPat(guardados.keys(), p);
   const cab = [["Protocolo", b.protocolo], ["Serviço", b.nomeServico], ["Situação", situacaoDe(b.status) || rotuloPat(b.status)],
     ["Exigência", b.tipoExigencia && rotuloPat(b.tipoExigencia)], ["Data de entrada", dataPat(b.dataEntradaRequerimento)],

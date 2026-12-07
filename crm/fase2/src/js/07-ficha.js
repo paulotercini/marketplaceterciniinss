@@ -431,7 +431,7 @@ function renderPlanejado(){
           + (cartoes.length>lim ? `<button class="btn-rap mais-plan" data-mais="${esc(tit)}">Mostrar mais ${Math.min(200,cartoes.length-lim)} de ${cartoes.length-lim}</button>` : "")
           + `</section>`;
       }).join("")
-    + (total? "" : "<p class='meio-sub'>Nada por aqui — agenda limpa. ✨</p>");
+    + (total? "" : "<p class='meio-sub'>Nada por aqui: agenda limpa. ✨</p>");
   document.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{ filtroPlan=b.dataset.per; limPlan={}; render(); });
   document.querySelectorAll("[data-mais]").forEach(b=>b.onclick=()=>{ const t=b.dataset.mais; limPlan[t]=(limPlan[t]||50)+200; render(); });
   document.querySelectorAll("[data-pcol]").forEach(b=>b.onclick=()=>{ filtroPlanColab=b.dataset.pcol||null; render(); });
@@ -449,10 +449,10 @@ function cartaoTarefa(t){
     ${t.virtual?`<span class="check" style="visibility:hidden"></span>`:`<span class="check" data-conclui="${t.id}"></span>`}
     <div class="info"><div class="nome">${doc?`<a href="#" style="color:inherit" onclick="event.preventDefault();abrirFicha('${c.id}')">${esc(c.nome)}</a> · `:""}${esc(t.titulo)}</div>
       <div class="meta">
-        ${t.particular_de?`<span class="chip per">🔒 particular</span>`:""}
-        ${t.prazo?(t.concluida?`<span class="chip prazo">⏰ ${fmt(t.prazo)}</span>`:chipPrazo(t.prazo, doc?"o cliente entrega até":"")):""}
+        ${t.particular_de?`<span class="chip per">particular</span>`:""}
+        ${t.prazo?(t.concluida?`<span class="chip prazo">${fmt(t.prazo)}</span>`:chipPrazo(t.prazo, doc?"o cliente entrega até":"")):""}
         ${doc&&!t.concluida?`<button class="btn-mini" onclick="event.stopPropagation();cobrarDocs('${c.id}','${k?k.id:""}')"
-          title="mensagem pronta no WhatsApp com os pendentes; a cobrança fica registrada">📲 cobrar</button>`:""}
+          title="mensagem pronta no WhatsApp com os pendentes; a cobrança fica registrada">cobrar</button>`:""}
       </div></div></div>`;
 }
 function ligarTarefas(){
@@ -482,7 +482,7 @@ function renderParticulares(){
     `<div class="nova"><input id="nt-titulo" placeholder="＋ Adicionar tarefa… (entende 'amanhã', 'sexta', 'dia 15')">
      <input id="nt-prazo" type="date"><button onclick="novaTarefa()">Adicionar</button></div>`
     + abertas.map(cartaoTarefa).join("")
-    + (feitas.length?`<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--cinza);padding:6px 2px">✔ Concluídas (${feitas.length}) — concluiu por engano? Abra e clique na bolinha para desfazer</summary>
+    + (feitas.length?`<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--cinza);padding:6px 2px">✔ Concluídas (${feitas.length}): concluiu por engano? Abra e clique na bolinha para desfazer</summary>
         ${feitas.map(cartaoTarefa).join("")}</details>`:"");
   ligarTarefas();
   document.getElementById("nt-titulo").onkeydown=e=>{ if(e.key==="Enter") novaTarefa(); };
@@ -584,7 +584,7 @@ function renderNovoCliente(){
         do dossiê (🔁 Rodar todos os portais). O dossiê traz CNIS, RAIS, CAGED, seguro-desemprego, pedidos, laudos, exames e CNPJs, e a etapa 2 vira só conferência.
         <div class="form-linha" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="ncl-todos" onclick="nclTodosPortais()" title="Abrir as seis guias"><span aria-hidden="true">Portais</span><span class="sr-only">Abrir as seis guias</span></button>${NCL_PORTAIS.map(([r,u])=>
           `<a class="cad-mini ncl-portal" href="${u}" target="_blank" rel="noopener" onclick="return nclPortal()">Abrir ${r}</a>`).join("")}</div>
-        <span class="meio-sub" id="ncl-ficha-recado">${_ncl.id ? "Ficha criada ✔ — o dossiê baixado agora se prende a ela." : "O primeiro portal aberto já cria a ficha pelo CPF, para o dossiê se prender a ela. Sem a senha do gov.br, siga direto para a etapa 2."}</span>
+        <span class="meio-sub" id="ncl-ficha-recado">${_ncl.id ? "Ficha criada ✔: o dossiê baixado agora se prende a ela." : "O primeiro portal aberto já cria a ficha pelo CPF, para o dossiê se prender a ela. Sem a senha do gov.br, siga direto para a etapa 2."}</span>
       </div>
       <div class="form-linha" style="justify-content:flex-end"><button onclick="nclEtapa1()" title="Gravar e seguir para a etapa 2"><span aria-hidden="true">Seguir</span><span class="sr-only">Gravar e seguir para a etapa 2</span></button></div>
     </div>`;
@@ -806,7 +806,7 @@ async function conferirCpfNovo(){
   if(jaTem && !D.cliPorId.has(jaTem.id)){ D.clientes.push(jaTem); D.cliPorId.set(jaTem.id, jaTem); }
   if(jaTem){
     const ks=(D.casosDoCliente.get(jaTem.id)||[]).filter(k=>k.fase!=="encerrado");
-    el.innerHTML=`<span style="color:var(--laranja)">⚠ Este CPF já é de
+    el.innerHTML=`<span style="color:var(--laranja)">Este CPF já é de
       <b>${esc(jaTem.nome)}</b>${ks.length?` · ${ks.length} processo(s) em aberto`:""} —
       não cadastre de novo.</span>
       <button class="trilho-mais" onclick="abrirFicha('${jaTem.id}')" title="Abrir o cadastro"><span aria-hidden="true">Cadastro</span><span class="sr-only">Abrir o cadastro</span></button>`;
@@ -814,7 +814,7 @@ async function conferirCpfNovo(){
     el.innerHTML=`<span style="color:var(--laranja)">✗ CPF inválido — confira os números
       (ou apague e cadastre sem CPF, para completar depois).</span>`;
   } else {
-    el.innerHTML=`<span style="color:var(--verde)">✓ CPF livre — nenhum cadastro com este número.</span>`;
+    el.innerHTML=`<span style="color:var(--verde)">✓ CPF livre: nenhum cadastro com este número.</span>`;
   }
 }
 // a rua digitada contra a lista de CEPs: escolhida da lista ("Rua — Bairro")
@@ -868,7 +868,7 @@ function avisoCpfRepetido(cli, nomeDigitado){
     <div class="modal-fundo">
       <div class="modal-cx">
         <div class="modal-cab">
-          <div><strong>⚠ Este CPF já tem cadastro</strong>
+          <div><strong>Este CPF já tem cadastro</strong>
             <div class="meio-sub">Cadastrar de novo criaria duas fichas do mesmo cliente, com os
               andamentos divididos entre elas. Abra a ficha que já existe e acrescente o caso novo lá.</div></div>
           <button class="btn-mini" onclick="fecharEscolha()" title="voltar ao cadastro">✕</button>

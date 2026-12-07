@@ -40,8 +40,8 @@ function abrirFundos(){
     <div class="modal-fundo">
       <div class="modal-cx">
         <div class="modal-cab">
-          <div><strong>🎨 Fundo de ${esc(nome)}</strong>
-            <div class="meio-sub">Vale para todo o escritório — todos veem a mesma lista da mesma cor.</div></div>
+          <div><strong>Fundo de ${esc(nome)}</strong>
+            <div class="meio-sub">Vale para todo o escritório: todos veem a mesma lista da mesma cor.</div></div>
           <button class="btn-mini" onclick="fecharCaixa()">✕</button>
         </div>
         <div class="fundos-grade">
@@ -50,7 +50,7 @@ function abrirFundos(){
             style="background:${v||"var(--fundo)"}"><span>${esc(n)}</span></button>`).join("")}
         </div>
         <div class="form-linha" style="margin-top:14px;align-items:center">
-          <label class="btn-mini" style="cursor:pointer">🖼 Enviar uma imagem
+          <label class="btn-mini" style="cursor:pointer">Enviar uma imagem
             <input type="file" accept="image/*" style="display:none" onchange="subirFundo('${chave}')" id="fundo-arq"></label>
           ${atual&&/^https?:/.test(atual)?`<span class="meio-sub">imagem em uso</span>`:""}
           <button class="btn-mini" style="margin-left:auto" onclick="salvarFundo('${chave}','')" title="voltar ao padrão"><span aria-hidden="true">Restaurar</span><span class="sr-only">voltar ao padrão</span></button>
@@ -210,7 +210,7 @@ function renderParcerias(){
     .forEach(p=>{ (porParceiro[p]=porParceiro[p]||[]).push(k); }));
   const nomes = Object.keys(porParceiro).sort((a,b)=>porParceiro[b].length-porParceiro[a].length);
   document.getElementById("conteudo-meio").innerHTML =
-    nomes.map(n=>`<h3 class="secao">🤝 ${esc(n)} (${porParceiro[n].length})</h3>`
+    nomes.map(n=>`<h3 class="secao">${esc(n)} (${porParceiro[n].length})</h3>`
       + grupoClientes(porParceiro[n]).map(([c,ks])=>cartaoCliente(c,ks)).join("")).join("")
     || "<p class='meio-sub'>Nenhum caso com parceria. Marque com #Nome no título do To Do (ex.: #Laís) ou defina na ficha.</p>";
   ligarCartoes();
@@ -400,7 +400,7 @@ function blocoBeneficios(m){
           <span class="dk-htrilho"><i style="width:${(x.n/mo*100).toFixed(1)}%"></i></span><b>${x.n}</b>
           <span class="dk-exito">${Math.round(100*x.n/Math.max(1,m.novosClientes))}%</span></div>`).join("")
           || (m.novosClientes ? "" : `<p class="dk-vazio">Nenhum cliente novo no período.</p>`)}
-        ${m.semOrigem?`<p class="dk-vazio">${m.semOrigem} sem origem no cadastro${m.origens.length?"":" — preencha a Origem na Identificação"}.</p>`:""}</div>
+        ${m.semOrigem?`<p class="dk-vazio">${m.semOrigem} sem origem no cadastro${m.origens.length?"":": preencha a Origem na Identificação"}.</p>`:""}</div>
     </div></section>`;
 }
 function blocoExtras(m){
@@ -518,13 +518,13 @@ function renderDash(){
     <div class="card"><h4>Prazos próximos 7 dias</h4><div class="num" style="color:var(--laranja)">${at.filter(k=>k.prazo&&k.prazo>=hoje()&&k.prazo<=lim).length}</div></div>
     <div class="card"><h4>Prazos vencidos</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.prazo&&k.prazo<hoje()).length}</div></div>
     <div class="card"><h4>Perícias/audiências futuras</h4><div class="num" style="color:var(--roxo)">${D.eventos.filter(e=>e.status==="agendada"&&dataSP(e.data_hora)>=hoje()).length}</div></div>
-    <div class="card"><h4>⚠ Exigências INSS em aberto</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.exigencia_prazo).length}</div></div>
-    <div class="card"><h4>💼 Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
+    <div class="card"><h4>Exigências INSS em aberto</h4><div class="num" style="color:var(--vermelho)">${at.filter(k=>k.exigencia_prazo).length}</div></div>
+    <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
     <div class="card"><h4>✅ Concedidos</h4><div class="num" style="color:var(--verde)">${D.casos.filter(k=>k.resultado==="deferido").length}</div></div>
     <div class="card"><h4>Taxa de êxito (com resultado)</h4><div class="num">${(()=>{const r=D.casos.filter(k=>["deferido","indeferido","acordo"].includes(k.resultado));return r.length?Math.round(100*r.filter(k=>k.resultado!=="indeferido").length/r.length)+"%":"—";})()}</div></div>
-    <div class="card"><h4>📥 Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${D.mencoes.length}</div></div>
+    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${D.mencoes.length}</div></div>
     <div class="card"><h4>A receber (lançado)</h4><div class="num" style="color:var(--verde);font-size:22px">${moeda(recebiveis)}</div></div>
-    <div class="card" style="grid-column:1/-1"><h4>Andamentos por colaborador — últimos 30 dias</h4>
+    <div class="card" style="grid-column:1/-1"><h4>Andamentos por colaborador: últimos 30 dias</h4>
       ${barras(Object.entries(porAutor).sort((a,b)=>b[1]-a[1]))}</div>
     <div class="card" style="grid-column:1/-1"><h4>Casos ativos por fase</h4>
       ${barras(Object.entries(NOME_FASE).map(([f,n])=>[n,at.filter(k=>k.fase===f).length]).filter(p=>p[1]))}</div>
@@ -538,7 +538,7 @@ function renderDash(){
       ${barras(MARCADORES.map(m=>[`${m.icone} ${m.rot}`,
         at.filter(k=>marcadoresDe(k).includes(m.slug)).length]).filter(p=>p[1])
         .sort((a,b)=>b[1]-a[1]))
-        || "<p class='meio-sub'>Nenhum caso marcado ainda — marque na ficha, na linha PEDIDO.</p>"}
+        || "<p class='meio-sub'>Nenhum caso marcado ainda: marque na ficha, na linha PEDIDO.</p>"}
       ${(()=>{ const combi = at.filter(k=>marcadoresDe(k).length>1).length;
         return combi?`<p class="meio-sub" style="margin-top:6px">${combi} caso(s) somam mais de um pedido.</p>`:""; })()}</div>
   </div>`;
@@ -610,11 +610,11 @@ let ntSel = [], ntData = null;
 function novaTarefaComentario(andId, casoId){
   ntSel=[]; ntData=null;
   caixa(`<h3>➕ Mais uma tarefa neste comentário</h3>
-    <p class="meio-sub">Outra pessoa, outra data — sem escrever o assunto de novo.</p>
+    <p class="meio-sub">Outra pessoa, outra data: sem escrever o assunto de novo.</p>
     <div class="form-linha">${equipeAtiva().map(c=>
       `<button class="eq-ini" data-nt="${c.id}" style="--cor-eq:${c.cor}" title="${esc(c.nome)}"
         onclick="this.classList.toggle('on');ntToggle('${c.id}')">${esc(c.inicial)}</button>`).join("")}
-      <button class="btn-rap" onclick="ntTodos()" title="a equipe inteira">👥 todos</button>
+      <button class="btn-rap" onclick="ntTodos()" title="a equipe inteira">todos</button>
       ${seletorRevisor("nt-rev")}</div>
     <div class="form-linha" style="margin-top:8px;align-items:center">
       <button class="btn-rap tf-dt" onclick="ntDia(hoje(),this)">Hoje</button>
@@ -622,7 +622,7 @@ function novaTarefaComentario(andId, casoId){
       <button class="btn-rap tf-dt" onclick="ntDia(maisDias(7),this)">+7 dias</button>
       <input type="date" onchange="ntDia(this.value,this)">
       <button class="btn-rap" style="margin-left:auto" id="nt-salvar"
-        onclick="ntSalvar('${andId}','${casoId}')" title="📌 Criar tarefa"><span aria-hidden="true">📌 Tarefa</span><span class="sr-only">📌 Criar tarefa</span></button>
+        onclick="ntSalvar('${andId}','${casoId}')" title="Criar tarefa"><span aria-hidden="true">Tarefa</span><span class="sr-only">Criar tarefa</span></button>
     </div>`);
 }
 function ntToggle(id){ ntSel = ntSel.includes(id) ? ntSel.filter(x=>x!==id) : [...ntSel, id]; }
@@ -734,7 +734,7 @@ function concluirTarefa(id){
   const tt=(D.tarefasFicha||[]).find(x=>x.id===id), fd=feitoDe(tt);
   const pr = proximaRepeticao(tt);   // F449 · a regra já escolhe a próxima rodada; Parar encerra a repetição
   caixa(`<h3>✔ Concluir a sua parte</h3>
-    <p class="meio-sub">O que você fez vira um comentário no processo — o histórico continua.</p>
+    <p class="meio-sub">O que você fez vira um comentário no processo: o histórico continua.</p>
     <div class="form-linha">${(fd?[fd]:[]).concat(CONCLUIR_PRESETS).map(t=>
       `<button class="btn-rap" onclick="document.getElementById('ct-txt').value=this.textContent">${t}</button>`).join("")}</div>
     <textarea id="ct-txt" rows="2" placeholder="ou escreva o que foi feito…"
@@ -745,7 +745,7 @@ function concluirTarefa(id){
           style="width:220px"></label>
     </div>
     <div class="form-linha" style="margin-top:6px;align-items:center">
-      <span class="rotulo-rap">🔁 REPETIR EM:</span>
+      <span class="rotulo-rap">REPETIR EM:</span>
       ${pr ? `<button class="btn-rap ct-rep on" onclick="ctRepetir(null,this)" title="repete ${esc(rotRepetir(tt.repetir))}: próxima em ${fmt(pr)}"><span aria-hidden="true">Regra</span><span class="sr-only">pela regra, em ${fmt(pr)}</span></button>
       <button class="btn-rap ct-rep" onclick="ctRepetir(false,this)" title="encerrar a repetição"><span aria-hidden="true">Parar</span><span class="sr-only">parar de repetir</span></button>`
       : `<button class="btn-rap ct-rep on" onclick="ctRepetir(null,this)" title="não repetir"><span aria-hidden="true">Ignorar</span><span class="sr-only">não repetir</span></button>`}
@@ -883,7 +883,7 @@ function adiarTarefa(id){
       <button class="btn-rap" onclick="mudarLembrar('${id}', maisDias(1))">+1 dia útil</button>
       <button class="btn-rap" onclick="mudarLembrar('${id}', maisDias(7))">+1 semana</button>
     </div>${miniCal(hoje(), "")}
-    <h3>⏰ Avisar na hora</h3>
+    <h3>Avisar na hora</h3>
     <p class="meio-sub">Na data do lembrete, o CRM avisa no horário escolhido, mesmo com a aba escondida.</p>
     <div class="form-linha">
       <button class="btn-rap" onclick="sonecaTarefa('${id}', 60)">Daqui a 1 hora</button>
@@ -1038,7 +1038,7 @@ function atualizarBadge(){
 }
 function escolherBadge(){
   const atual = ler("crm_badge") || "meudia";
-  caixa(`<h3>🔢 Número no ícone do CRM</h3>
+  caixa(`<h3>Número no ícone do CRM</h3>
     <p class="meio-sub">Aparece no ícone de quem instalou o CRM como aplicativo.</p>
     <div class="form-linha">${BADGE_OPCOES.map(([v,r])=>
       `<button class="btn-rap${v===atual?" on":""}" onclick="guardar('crm_badge','${v}');fecharCaixa();atualizarBadge();aviso('Número do ícone: ${r}',false)">${r}</button>`).join("")}</div>`);
@@ -1115,7 +1115,7 @@ function blocoRotinas(){
   const rs = rotinasDoDia();
   if(!rs.length) return "";
   const pend = rs.filter(r=>!rotinaFeitaHoje(r));
-  return `<h3 class="secao">🔁 Rotina do escritório (${pend.length} para fazer)</h3>
+  return `<h3 class="secao">Rotina do escritório (${pend.length} para fazer)</h3>
     ${rs.map(r=>{
       const feita=rotinaFeitaHoje(r), co=D.colPorId.get(r.responsavel_id);
       return `<div class="rotina ${feita?"feita":""}">
@@ -1158,7 +1158,7 @@ function renderRotinas(){
     return `<div class="rotina">
       <div class="rot-txt">
         <div class="rot-tit">${esc(r.titulo)}</div>
-        <div class="meio-sub">🔁 ${esc(quandoRotina(r))}${r.detalhe?` · ${esc(r.detalhe)}`:""}
+        <div class="meio-sub">${esc(quandoRotina(r))}${r.detalhe?` · ${esc(r.detalhe)}`:""}
           ${rotinaVenceHoje(r)?` · <b>é hoje</b>`:""}</div>
       </div>
       ${co?`<span class="equipe-chip on"><span class="avatar mini" style="background:${co.cor}">${esc(co.inicial)}</span>${esc(co.nome)}</span>`
@@ -1177,7 +1177,7 @@ function renderRotinas(){
         </select>
       </div>
       <div class="form-linha" style="align-items:center">
-        <span class="rotulo-rap">🔁 QUANDO:</span>
+        <span class="rotulo-rap">QUANDO:</span>
         <select id="rt-quando" onchange="document.getElementById('rt-diames').style.display=this.value==='mes'?'':'none'">
           <option value="dia">todo dia</option>
           <option value="uteis" selected>todo dia útil</option>

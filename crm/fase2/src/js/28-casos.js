@@ -119,7 +119,7 @@ function lcGestao(k){
     <div class="lc-linha"><span class="lc-k">Ações</span>${acoesDoCaso(k)}</div>
     ${(b=>b ? `<div class="lc-linha"><span class="lc-k">Cadastro</span>${b}</div>` : "")(botaoExcluirFicha(k.cliente_id))}
     <details class="lc-ficha" ${lcFichaAberta.has(k.id)?"open":""} ontoggle="this.open?lcFichaAberta.add('${k.id}'):lcFichaAberta.delete('${k.id}')">
-      <summary>Ficha completa do caso — natureza, datas, incapacidade, documentos solicitados</summary>
+      <summary>Ficha completa do caso: natureza, datas, incapacidade, documentos solicitados</summary>
       ${blocoFatos(k)}
     </details>
   </div>`;
@@ -1295,16 +1295,16 @@ function blocoFatos(k){
       ${chipRevisao(k, D.cliPorId.get(k.cliente_id))}
       <span class="chip ben" title="a lista deste caso (a mesma do To Do)">${
         esc(listaDe(k)!=="—"?listaDe(k):(NOME_FASE[k.fase]||""))}</span>
-      ${(j=>!j?"":`${j.ms?`<span class="chip per" title="classe: ${esc(j.classe||"")}">⚡ Mandado de Segurança</span>`:""}${
+      ${(j=>!j?"":`${j.ms?`<span class="chip per" title="classe: ${esc(j.classe||"")}">Mandado de Segurança</span>`:""}${
         j.rito?`<span class="chip neutro" title="classe: ${esc(j.classe||"")} — a localização atual">${j.rito==="JEF"?"🏛 JEF":"📜 Rito comum"}</span>`:""}${
-        j.orgao?`<span class="chip neutro" title="órgão julgador: ${esc(tituloOrgao(j.orgao)||j.orgao)}">📍 ${esc((tituloOrgao(j.orgao)||j.orgao).split(" - ")[0])}</span>`:""}`)(dadosJudiciais(k))}
+        j.orgao?`<span class="chip neutro" title="órgão julgador: ${esc(tituloOrgao(j.orgao)||j.orgao)}">${esc((tituloOrgao(j.orgao)||j.orgao).split(" - ")[0])}</span>`:""}`)(dadosJudiciais(k))}
       ${botoesPjeDoCaso(k, "chip neutro", ' style="text-decoration:none"')}
       ${!k.beneficio?`<input id="ben-${k.id}" list="lista-beneficios" placeholder="qual é o benefício?"
         style="padding:4px 8px;border:1px solid var(--borda);border-radius:6px;font-size:13px">
         <button class="btn-mini" onclick="salvarBeneficio('${k.id}')">definir</button>`:""}
       ${chipExig(k)}
-      ${k.parceria?`<span class="chip ben">🤝 ${esc(k.parceria)}</span>`:""}
-      ${k.exigencia_prazo?`<button class="btn-mini" onclick="copiarMsgExigencia('${k.id}')" title="💬 msg ao cliente"><span aria-hidden="true">💬 Mensagem</span><span class="sr-only">💬 msg ao cliente</span></button>
+      ${k.parceria?`<span class="chip ben">${esc(k.parceria)}</span>`:""}
+      ${k.exigencia_prazo?`<button class="btn-mini" onclick="copiarMsgExigencia('${k.id}')" title="msg ao cliente"><span aria-hidden="true">Mensagem</span><span class="sr-only">msg ao cliente</span></button>
         <button class="btn-mini" onclick="cumprirExigencia('${k.id}')">✔ cumprida</button>`:""}
     </div>
     ${linhaNatureza(k)}

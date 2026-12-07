@@ -1171,10 +1171,10 @@ function painelPericiasFicha(c, ks, evs){
       <div class="data-box">${fmtTS(e.data_hora).slice(0,5)}<small>${dataSP(e.data_hora).slice(0,4)}</small><small>${horaSP(e.data_hora)}</small></div>
       <div class="oque"><strong>${esc(e.tipo)}</strong><span>${esc([e.local,e.obs].filter(Boolean).join(" · "))} · ${esc(nomeStatusEvento(e.status))}</span></div>
       ${dataSP(e.data_hora)>=hoje()?`
-        ${evAvisado(e)?`<span class="chip neutro" title="o cliente já foi avisado deste agendamento">📞 avisado ✓</span>`
+        ${evAvisado(e)?`<span class="chip neutro" title="o cliente já foi avisado deste agendamento">avisado ✓</span>`
           :e.status==="agendada"?`<button class="btn-mini" onclick="janelaAvisado('${e.id}')"
-            title="registrar que o cliente foi avisado — e se agendou o atendimento presencial de preparação">📞 avisado</button>`:""}
-        <button class="btn-mini" onclick="copiarLembrete('${e.id}')" title="💬 copiar lembrete"><span aria-hidden="true">💬 Copiar</span><span class="sr-only">💬 copiar lembrete</span></button>
+            title="registrar que o cliente foi avisado — e se agendou o atendimento presencial de preparação">avisado</button>`:""}
+        <button class="btn-mini" onclick="copiarLembrete('${e.id}')" title="copiar lembrete"><span aria-hidden="true">Copiar</span><span class="sr-only">copiar lembrete</span></button>
         ${btEnviarZap(c.id, `(lembreteDoEvento('${e.id}')||{}).texto`)}
         ${c.telefone?`<a class="btn-mini" target="_blank" rel="noopener" href="#" onclick="event.preventDefault();zapLembrete('${e.id}')" style="text-decoration:none" title="mandar o lembrete pelo WhatsApp">${iconeFonte("zap")}</a>`:""}
         <a class="btn-mini" target="_blank" rel="noopener" style="text-decoration:none"

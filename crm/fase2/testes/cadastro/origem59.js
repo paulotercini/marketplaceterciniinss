@@ -99,7 +99,7 @@ FIX.lembretes.push(
   await p.waitForTimeout(400);
   conf("o lembrete que nasceu de anotação abre a própria anotação",
     await p.evaluate(() => { const m = document.querySelector(".modal-cx");
-      return m && /📝 Anotação de/.test(m.textContent) &&
+      return m && /Anotação de/.test(m.textContent) &&
         /Separar os comprovantes fictícios de residência\./.test(m.textContent); }));
   await p.evaluate(() => fecharCaixa());
   await p.waitForTimeout(200);

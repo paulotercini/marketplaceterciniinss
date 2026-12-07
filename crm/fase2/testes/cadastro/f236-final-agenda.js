@@ -271,7 +271,7 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   await paulo.evaluate(() => { visao = "agenda"; fecharFicha(false); render(); }); await espera(paulo, 300);
   const ag = await paulo.evaluate(() => [...document.querySelectorAll("#conteudo-meio .evento")].map(e => e.textContent.replace(/\s+/g, " ")));
   conf("a lista 🩺 lê o aviso anotado (Joaquim: '📞 avisado ✓') e diz quantos dias faltam",
-    ag.some(t => /Joaquim/.test(t) && /📞 avisado ✓/.test(t) && /faltam 9 dias/.test(t)) && ag.some(t => /Luciana/.test(t) && !/avisado ✓/.test(t)), ag.filter(t => /Joaquim|Luciana/.test(t)));
+    ag.some(t => /Joaquim/.test(t) && /avisado ✓/.test(t) && /faltam 9 dias/.test(t)) && ag.some(t => /Luciana/.test(t) && !/avisado ✓/.test(t)), ag.filter(t => /Joaquim|Luciana/.test(t)));
 
   // ── 2 · a pauta que vale ──────────────────────────────────────────────────────────────────────────────────────
   const proc = await paulo.evaluate(k => periciasDoProcesso(D.novid || []).filter(x => x.k.id === k).map(x => x.ev.data), P.k.id);

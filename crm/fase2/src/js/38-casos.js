@@ -127,7 +127,7 @@ function quadroDesfecho(c){
   // F227 · as três saídas do pré-caso, sempre na mesma ordem: arquivar, Aposentadorias futuras, gerar o caso
   return `<section class="adx-sec desf" id="desfecho" aria-labelledby="desf-t"><div class="adm-cab"><h3 id="desf-t">Criar caso${pc.especie?` · ${esc(pc.especie)}`:""}</h3>
       <span class="meio-sub">${a ? `análise de ${fmt(a.data_analise)}` : "nenhuma análise registrada ainda"}</span></div>
-    <p class="desf-base"><b>${b.sug==="caso" ? "Caso" : b.sug==="lembrete" ? "Aposentadorias futuras" : "Sem desfecho sugerido"}</b> — ${esc(b.motivo)}.</p>
+    <p class="desf-base"><b>${b.sug==="caso" ? "Caso" : b.sug==="lembrete" ? "Aposentadorias futuras" : "Sem desfecho sugerido"}</b>: ${esc(b.motivo)}.</p>
     ${b.linhas.length ? `<ul class="desf-linhas">${b.linhas.map(l=>`<li class="desf-${l.acao||"falta"}"><b>${esc(l.o.rot)}:</b> ${esc(l.txt)}</li>`).join("")}</ul>` : ""}
     ${(t=>t.length ? `<p class="meio-sub desf-tarefas">Ao gerar o caso, ${t.length===1 ? "este prazo vira tarefa" : "estes prazos viram tarefas"} com data: ${t.map(x=>fmtBarra(x.prazo)).join(", ")}.</p>` : "")(tarefasDoDesfecho(c))}
     ${pc.etapas && pc.etapas.analise ? "" : `<p class="meio-sub">Registre a Análise de Direito: a espécie decidida nela desce ao pré-caso e ao caso.</p>`}
@@ -694,7 +694,7 @@ function quadroPendCaso(c, ks){
     if(!ts.length && !ex) return "";
     const ehDoc = t => /^📄/.test(t.titulo||""), nDocs = ts.filter(ehDoc).length;
     return `<div class="dq-pend-caso"><b>${esc(tituloCaso(k))}</b> <span class="meio-sub">· ${esc(NOME_FASE[k.fase]||k.fase||"")}</span>
-      ${nDocs ? `<button class="btn-mini" onclick="cobrarDocs('${c.id}','${k.id}')" title="mensagem pronta no WhatsApp com os documentos pendentes">📲 cobrar ${nDocs} pendente${nDocs>1?"s":""}</button>` : ""}
+      ${nDocs ? `<button class="btn-mini" onclick="cobrarDocs('${c.id}','${k.id}')" title="mensagem pronta no WhatsApp com os documentos pendentes">cobrar ${nDocs} pendente${nDocs>1?"s":""}</button>` : ""}
       ${ex}${ts.map(t=>`<div class="cl"><span class="box" data-subt="${t.id}" style="cursor:pointer" title="marcar como feito"></span><span>${esc(t.titulo)}</span>
         ${t.prazo ? chipPrazo(t.prazo, ehDoc(t) ? "o cliente entrega até" : "fazer até") : ""}
         ${ehDoc(t) ? `<button class="btn-mini" style="padding:1px 6px" onclick="prazoDoDoc('${t.id}')" title="${t.prazo ? "trocar a data de entrega" : "dar data de entrega: vencida, entra no Meu Dia para cobrar"}">📅</button>` : ""}</div>`).join("")}</div>`; }).filter(Boolean);
@@ -731,7 +731,7 @@ function painelDocumentosAtend(c, ks){
     <div class="tp-passo" data-passo="desfecho"${oc("desfecho")}><section class="doc-quadro" id="dq-desfecho">${quadroDesfecho(c)}</section></div>
     <div class="tp-pe">${tp.nav}</div>
     <details class="doc-quadro doc-ferr" id="dq-ferramentas"><summary>Ferramentas: catálogo completo de documentos, consultas com o CPF, anexos da IN 128 e site interno</summary>
-      <details class="doc-quadro doc-catalogo"><summary>Catálogo completo de documentos para o INSS — outro benefício, checklist do caso</summary>${catalogoNoCadastro(c, ks)}</details>
+      <details class="doc-quadro doc-catalogo"><summary>Catálogo completo de documentos para o INSS: outro benefício, checklist do caso</summary>${catalogoNoCadastro(c, ks)}</details>
       ${painelConsulta(c)}</details>
   </div>`;
   }
@@ -742,7 +742,7 @@ function painelDocumentosAtend(c, ks){
     ${quadroGuias(c)}
     ${quadroGerados(c)}
     ${pc ? `<section class="doc-quadro" id="dq-desfecho">${quadroDesfecho(c)}</section>` : ""}
-    <details class="doc-quadro doc-catalogo"><summary>Catálogo completo de documentos para o INSS — outro benefício, checklist do caso</summary>${catalogoNoCadastro(c, ks)}</details>
+    <details class="doc-quadro doc-catalogo"><summary>Catálogo completo de documentos para o INSS: outro benefício, checklist do caso</summary>${catalogoNoCadastro(c, ks)}</details>
     ${painelConsulta(c)}
   </div>`;
 }
@@ -751,7 +751,7 @@ function pedidosHtml(c, pedidos){
   return `<div style="margin-top:8px">
     <div class="meio-sub" style="margin-bottom:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Já pedimos a ${esc(c.nome.split(" ")[0])}:
       ${pedidos.some(p=>(p.itens||[]).some(i=>!i.entregue))?`<button class="btn-mini" onclick="cobrarDocs('${c.id}','')"
-        title="mensagem pronta no WhatsApp com os pendentes; a cobrança fica nas anotações"><span aria-hidden="true">📲 Cobrar</span><span class="sr-only">📲 cobrar pendentes</span></button>`:""}</div>
+        title="mensagem pronta no WhatsApp com os pendentes; a cobrança fica nas anotações"><span aria-hidden="true">Cobrar</span><span class="sr-only">cobrar pendentes</span></button>`:""}</div>
     <ul class="mov-lista">
       ${pedidos.map((p,pi)=>(p.itens||[]).map((it,ii)=>`<li>
         <span class="mov-data">${p.em?fmt(p.em.slice(0,10)):"—"}</span>
@@ -880,7 +880,7 @@ function quadroProvidenciar(c){
   const dilig = !!exigTxt && (faseEfetiva(kV)==="conselho" || /dilig[êe]ncia/i.test(exigTxt));
   const blocoExig = !exigTxt ? "" : `<div class="doc-pedidos"><b>O que ${dilig ? "a diligência do CRPS" : "a exigência do INSS"} pede</b> <small class="meio-sub">· marcado para a lista impressa</small>
     <label class="doc-it base"><input type="checkbox" class="at-doc" value="${esc(`${dilig ? "Diligência do CRPS" : "Exigência do INSS"}: ${exigTxt}`)}" checked><span>${esc(exigTxt)}</span></label>
-    ${dilig ? "" : `<label class="doc-it"><input type="checkbox" class="at-doc" value="Declaração do cliente de que não tem outros documentos"><span>Declaração do cliente de que não tem outros documentos — se não conseguir o que foi pedido: com ela, o INSS decide o mérito com o que há (IN 128, art. 566, §§ 3º e 5º)</span></label>`}</div>`;
+    ${dilig ? "" : `<label class="doc-it"><input type="checkbox" class="at-doc" value="Declaração do cliente de que não tem outros documentos"><span>Declaração do cliente de que não tem outros documentos: se não conseguir o que foi pedido: com ela, o INSS decide o mérito com o que há (IN 128, art. 566, §§ 3º e 5º)</span></label>`}</div>`;
   const linha = x => `<label class="doc-it${x.base?" base":""}" title="${esc(x.bens.join(" · "))}"><input type="checkbox" class="at-doc" value="${esc(x.l)}" ${x.base && !jaPedido.has(x.k) && !feitoEm && !distrib?"checked":""}><span>${esc(x.l)}${
     x.r.quem ? ` <small class="doc-quem">· ${esc(x.r.quem)}</small>` : ""}${x.negativo ? ` <small class="doc-neg">· o portal informou: ${esc(x.negativo)}</small>` : ""}${jaPedido.has(x.k) ? ` <small class="doc-ja">· já pedido</small>` : ""}</span></label>`;
   const base = cli.filter(x=>x.base), extras = cli.filter(x=>!x.base), nomes = cats.map(x=>x.beneficio).join(" · ");
@@ -889,8 +889,8 @@ function quadroProvidenciar(c){
     ${lim ? `<p class="doc-prazo">${esc(lim.txt)} (${faltamTxt(lim.d)}): a entrega dos documentos é antes dessa data${lim.ne ? `, e ${lim.ne} não espera por eles` : ""}.</p>` : ""}
     ${feitoEm || distrib ? `<p class="meio-sub">${distrib ? "A ação já foi distribuída" : `O pedido já foi feito${feitoEm!=="-" ? ` em ${fmtBarra(feitoEm)}` : ""}`}: a lista da espécie vem desmarcada; marque só o que ainda falta trazer.</p>` : ""}
     <div id="at-docs" class="doc-lista">${blocoExig}${ped.length ? `<div class="doc-pedidos"><b>${esc(tituloPed)}</b> <small class="meio-sub">· já marcados para a lista impressa</small>${ped.map(t=>`<label class="doc-it base"><input type="checkbox" class="at-doc" value="${esc(t)}" checked><span>${esc(t)}</span></label>`).join("")}</div>` : ""}${base.map(linha).join("")}${extras.length > 8
-      ? `<details class="doc-mais"><summary class="cc-tit" style="color:var(--laranja);padding:8px 0 3px;cursor:pointer">Conforme a atividade do cliente: mais ${extras.length} papéis que também servem — abra para marcar o que a pessoa tem</summary>${extras.map(linha).join("")}</details>`
-      : extras.length ? `<div class="cc-tit" style="color:var(--laranja);padding:8px 0 3px">Conforme a atividade do cliente — marque o que se aplica</div>${extras.map(linha).join("")}` : ""}</div>
+      ? `<details class="doc-mais"><summary class="cc-tit" style="color:var(--laranja);padding:8px 0 3px;cursor:pointer">Conforme a atividade do cliente: mais ${extras.length} papéis que também servem: abra para marcar o que a pessoa tem</summary>${extras.map(linha).join("")}</details>`
+      : extras.length ? `<div class="cc-tit" style="color:var(--laranja);padding:8px 0 3px">Conforme a atividade do cliente: marque o que se aplica</div>${extras.map(linha).join("")}` : ""}</div>
     <div class="form-linha" style="margin-top:6px;align-items:center">
       <input id="at-doc-extra" placeholder="outro documento — Enter acrescenta" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter'){event.preventDefault();docExtraAtendimento();}">
       <label class="meio-sub" title="vencida a data, o pedido aparece no Meu Dia para cobrar">entrega até <input type="date" id="at-doc-ate" min="${hoje()}" value="${entrega}"></label>

@@ -618,7 +618,7 @@ function fraseAcao({quem=[], lembrar="", prazo="", urg=false, pend=false}){
   const nomes = quem.map(id=>{const co=D.colPorId.get(id);return co?co.nome.split(" ")[0]:"";})
     .filter(Boolean);
   const p=["registra a anotação"];
-  if(urg) p.push("marca <b>🔥 urgente</b>");
+  if(urg) p.push("marca <b>urgente</b>");
   if(pend) p.push("prende no quadro de <b>pendências</b> até resolver");
   if(nomes.length) p.push(`avisa <b>${nomes.join(", ")}</b>`);
   if(lembrar) p.push(`cria lembrete para <b>${fmt(lembrar)}</b>${nomes.length?"":" (para quem escreveu)"}`);
@@ -738,8 +738,8 @@ function quadroPendencias(c){
     <ul class="mov-lista">${pend.map(({n,idx})=>`<li>
       <span class="mov-data">${n.em?fmt(n.em.slice(0,10)):"—"}</span>
       <span class="mov-txt">${n.urgente?"🔥 ":""}${n.lembrar_em?(n.lembrar_em<hoje()
-          ?`<span class="chip venceu-chip">⏰ venceu ${fmt(n.lembrar_em)}</span> `
-          :`<span class="chip volta-chip">📅 volta ${fmt(n.lembrar_em)}</span> `):""}${n.quem?`<b>${esc(n.quem)}:</b> `:""}${esc(n.texto||"")}
+          ?`<span class="chip venceu-chip">venceu ${fmt(n.lembrar_em)}</span> `
+          :`<span class="chip volta-chip">volta ${fmt(n.lembrar_em)}</span> `):""}${n.quem?`<b>${esc(n.quem)}:</b> `:""}${esc(n.texto||"")}
         ${(n.checklist||[]).some(i=>!i.feito)?`<span class="chip neutro">${(n.checklist||[]).filter(i=>!i.feito).length} item(ns) do checklist por fazer</span>`:""}</span>
       <button class="btn-mini" onclick="resolverNotaAtendimento('${c.id}',${idx})"
         title="marca como resolvida — sai daqui e ganha o selo na lista">Resolvida</button>
@@ -1123,7 +1123,7 @@ function arArquivos(el){
 function anotacaoRapida(pre, cliId){
   arCliSel=null; arLead=null; arNovo=null; capFora={};
   const aberto = !cliId && clienteAberto && D.cliPorId.get(clienteAberto);
-  caixa(`<h3 style="margin:0 0 6px">⚡ Anotação rápida</h3>
+  caixa(`<h3 style="margin:0 0 6px">Anotação rápida</h3>
     ${aberto ? `<button type="button" class="btn-mini ar-cli" style="margin-bottom:4px" onclick="arEscolher('${aberto.id}')" title="anotar para o cliente desta ficha">${esc(aberto.nome)}</button>` : ""}
     <input id="ar-busca" placeholder="cliente" autocomplete="off" style="width:100%"
       oninput="arProcurar(this.value)">

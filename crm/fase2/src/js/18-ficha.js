@@ -133,8 +133,8 @@ function painelLembretes(c, naJanela){
           title="${l.intervalo_meses?`registra o aviso e rearma para daqui a ${l.intervalo_meses} mês(es)`:"registra e desliga (aviso único)"}"><span aria-hidden="true">✔ Avisado</span><span class="sr-only">✔ avisado hoje</span></button>
         ${c.telefone?`<button class="btn-mini" onclick="zapAvisoLembrete('${l.id}')" title="abre o WhatsApp com a mensagem pronta e registra o aviso">${iconeFonte("zap")}</button>`:""}
         ${c.telefone ? btEnviarZap(c.id, `'${l.id}'`, "btn-mini", "enviarAvisoLembrete") : ""}
-        <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="📋 copiar msg"><span aria-hidden="true">📋 Copiar</span><span class="sr-only">📋 copiar msg</span></button>
-        <span class="lembrar-caixa">🗓 adiar para <input type="date" min="${hoje()}" onchange="adiarLembrete('${l.id}',this.value)"></span>
+        <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="copiar msg"><span aria-hidden="true">Copiar</span><span class="sr-only">copiar msg</span></button>
+        <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="adiarLembrete('${l.id}',this.value)"></span>
         <button class="btn-mini" style="margin-left:auto" onclick="desligarLembrete('${l.id}')"
           title="desliga sem apagar — o histórico de avisos fica guardado">✕ desligar</button>
       </div>
@@ -143,7 +143,7 @@ function painelLembretes(c, naJanela){
            caso — 08.90): ficam aqui para leitura, e a análise manual decide
            o que é andamento de verdade e transfere para um caso */""}
       ${(d.anotacoes||[]).length?`<div style="margin-top:6px;border-top:1px dashed var(--borda);padding-top:6px">
-        <div class="meio-sub" style="margin-bottom:3px">🗒 anotações do To Do — o que for andamento de verdade, transfira para um caso:</div>
+        <div class="meio-sub" style="margin-bottom:3px">anotações do To Do: o que for andamento de verdade, transfira para um caso:</div>
         <ul class="mov-lista">
           ${(d.anotacoes||[]).map((a,i)=>`<li>
             <span class="mov-data">${a.data?fmt(a.data):"—"}</span>
@@ -205,12 +205,12 @@ function formNovoLembrete(c){ return `<details class="lb-novo">
       </div>
       <div class="form-linha" id="lb-gps" style="display:flex">
         <select id="lb-cod"><option value="">categoria da GPS…</option>
-          ${GPS_CATEGORIAS.map(([v,r])=>`<option value="${v}">${v} — ${r}</option>`).join("")}</select>
+          ${GPS_CATEGORIAS.map(([v,r])=>`<option value="${v}">${v}: ${r}</option>`).join("")}</select>
         <input id="lb-valor" type="number" step="0.01" placeholder="R$ valor" style="width:110px">
         <input id="lb-dia" type="number" min="1" max="28" value="15" title="dia do vencimento" style="width:80px">
         <span class="meio-sub">entram na mensagem pronta de WhatsApp</span>
       </div>
-      <div class="form-linha"><button onclick="criarLembrete('${c.id}')" title="🔔 Criar lembrete"><span aria-hidden="true">🔔 Lembrete</span><span class="sr-only">🔔 Criar lembrete</span></button></div>
+      <div class="form-linha"><button onclick="criarLembrete('${c.id}')" title="Criar lembrete"><span aria-hidden="true">Lembrete</span><span class="sr-only">Criar lembrete</span></button></div>
     </details>`; }
 async function criarLembrete(cliId){
   const v=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};
@@ -290,7 +290,7 @@ function anotacaoViraAndamento(lembId, i){
   caixa(`<h3 style="margin:0 0 4px">→ Transferir para qual caso?</h3>
     <p class="meio-sub" style="margin:0 0 8px">“${esc(String(a.texto||"").slice(0,120))}${String(a.texto||"").length>120?"…":""}”</p>
     ${ks.map(k=>`<button class="btn-rap" style="display:block;width:100%;text-align:left;margin-top:6px"
-      onclick="salvarAnotacaoNoCaso('${lembId}',${i},'${k.id}')">⚖️ ${esc(tituloCaso(k))} <small class="meio-sub">· ${esc(NOME_FASE[k.fase]||k.fase)}</small></button>`).join("")}`);
+      onclick="salvarAnotacaoNoCaso('${lembId}',${i},'${k.id}')">${esc(tituloCaso(k))} <small class="meio-sub">· ${esc(NOME_FASE[k.fase]||k.fase)}</small></button>`).join("")}`);
 }
 async function salvarAnotacaoNoCaso(lembId, i, casoId){
   fecharCaixa();
@@ -381,7 +381,7 @@ function provavelRevisao(k, c){
 }
 function chipRevisao(k, c){
   return provavelRevisao(k, c)
-    ? `<span class="chip laranja" title="o cliente está marcado como já aposentado: um caso de aposentadoria aqui tende a ser REVISÃO do benefício que ele já recebe, não concessão nova — confira antes de redigir">⚠ provável revisão, não concessão</span>`
+    ? `<span class="chip laranja" title="o cliente está marcado como já aposentado: um caso de aposentadoria aqui tende a ser REVISÃO do benefício que ele já recebe, não concessão nova — confira antes de redigir">provável revisão, não concessão</span>`
     : "";
 }
 // ══════════════════════════════════════════════════════════════════════════
@@ -445,7 +445,7 @@ function cartaoCenario(cn, cliId){
     ${cn.obs?`<div class="meio-sub" style="margin-top:3px">${esc(cn.obs)}</div>`:""}
     ${cn.data && !passou ? `<button class="btn-mini" style="margin-top:5px"
       title="cria o aviso 🎂 (entra no Meu Dia ${MESES_AVISO} meses antes da data) para comunicar o cliente"
-      onclick="avisarCenario('${cliId}','${cn.data}','${escJs(cn.regra||"")}')"><span aria-hidden="true">🎂 Avisar</span><span class="sr-only">🎂 avisar na época</span></button>`:""}
+      onclick="avisarCenario('${cliId}','${cn.data}','${escJs(cn.regra||"")}')"><span aria-hidden="true">Avisar</span><span class="sr-only">avisar na época</span></button>`:""}
   </div>`;
 }
 function resumoAnalise(a, c){
@@ -478,7 +478,7 @@ function cartaoAnalise(a){
       ${a.contexto?`<div class="ad-contexto">${esc(a.contexto)}</div>`:""}
       ${cs.length?`<div class="ad-cens">${cs.map(x=>cartaoCenario(x, a.cliente_id)).join("")}</div>`:""}
       <div class="form-linha" style="margin-top:6px">
-        <button class="btn-mini" onclick="copiarAnalise('${a.id}')">📋 copiar</button>
+        <button class="btn-mini" onclick="copiarAnalise('${a.id}')">copiar</button>
         <button class="btn-mini" style="margin-left:auto" onclick="apagarAnalise('${a.id}')"
           title="apaga a análise (os comentários já gravados nos casos ficam)">🗑</button>
       </div>
@@ -1226,6 +1226,6 @@ function planejamentoDireito(c, ult){
       return `<li><span class="adr-data">${p.data?esc(fmt(p.data)):"—"}</span><span class="adr-plano-txt">${esc(p.texto||"")}</span>
         ${tem?`<span class="adr-chip ok">em Aposentadorias futuras</span>`
           :p.data?`<button type="button" class="adr-bt" onclick="planoParaLembrete('${c.id}','${ult.id}','${escJs(p.id)}')" title="levar a Aposentadorias futuras"><span aria-hidden="true">Aposentadorias</span><span class="sr-only">levar a Aposentadorias futuras</span></button>`:""}</li>`; }).join("")}</ul>`
-      : `<p class="meio-sub" style="margin:0">Nenhuma data planejada — registre no formulário da análise.</p>`}
+      : `<p class="meio-sub" style="margin:0">Nenhuma data planejada: registre no formulário da análise.</p>`}
   </section>`;
 }

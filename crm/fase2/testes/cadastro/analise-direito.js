@@ -185,7 +185,7 @@ FIX.lembretes = [{ id: "l0000000-0000-0000-0000-00000000f481", cliente_id: CLI_C
     await p.evaluate(() => [...document.querySelectorAll(".ad-tile")]
       .some(t => /já podem aposentar/.test(t.textContent) && /\b1\b/.test(t.querySelector("b").textContent))));
   conf("o dashboard tem a lista de comunicar e as barras por regra",
-    await p.evaluate(() => /Direito alcançado — comunicar/.test(document.getElementById("conteudo-meio").textContent) &&
+    await p.evaluate(() => /Direito alcançado: comunicar/.test(document.getElementById("conteudo-meio").textContent) &&
       !!document.querySelector(".ad-barra")));
 
   // 10) F49 · o trilho do PRIMEIRO atendimento: triagem → anotações → análise

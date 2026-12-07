@@ -994,10 +994,10 @@ function roteiroPericiaHtml(ev, textoOrigem, k){
   const linha = (id, rot, extra, marcado=true) => `<label class="rot-li"><input type="checkbox" id="${id}"${marcado?" checked":""}>
     <span class="rot-rot">${rot}</span><span class="rot-campos">${extra}</span></label>`;
   return `<details class="rot-box" open>
-    <summary>📋 Roteiro d${a} ${tipo} — o que o escritório faz sempre</summary>
+    <summary>Roteiro d${a} ${tipo}: o que o escritório faz sempre</summary>
     <div class="rot-corpo">
       ${judicial?`<label class="rot-li"><input type="checkbox" id="rot-ques" checked>
-        <span class="rot-rot">📝 Quesitos</span>
+        <span class="rot-rot">Quesitos</span>
         <span class="rot-campos">
           <select id="rot-ques-tipo" onchange="rotSincronizar()">
             <option value="fazer"${jaFeitos?"":" selected"}>apresentar até</option>
@@ -1161,7 +1161,7 @@ function abrirSeguimento(i){
   segAberto = {...s, ev, quem:new Set(ehJulg?[colAdmin().id]:[])};
   delete catPrazo.seg;   // F92 · o cálculo de um modal não vaza para o próximo
   const nome1 = (c.nome||"o cliente").split(" ")[0];
-  caixa(`<h3 style="margin:0 0 2px">📌 Dar seguimento — ${esc(c.nome||"")}</h3>
+  caixa(`<h3 style="margin:0 0 2px">Dar seguimento: ${esc(c.nome||"")}</h3>
     <p class="meio-sub" style="margin:0 0 8px;max-height:64px;overflow:hidden">“${esc(s.texto.slice(0,180))}${s.texto.length>180?"…":""}”</p>
     ${ev?`<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:8px;${jaAg?"color:var(--cinza)":""}">
       <input type="checkbox" id="seg-evt" ${jaAg?"disabled":"checked"}>
@@ -1175,7 +1175,7 @@ function abrirSeguimento(i){
       <span class="cap-perg">Quem cuida disso?</span>
       ${equipeAtiva().map(co=>`<button class="btn-rap seg-quem${segAberto.quem.has(co.id)?" on":""}" data-col="${co.id}"
         style="padding:4px 10px${segAberto.quem.has(co.id)?";background:#E8F1FB":""}" title="${esc(co.nome)}">${esc(co.nome.split(" ")[0])}</button>`).join("")}
-      <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">👥 todos</button>
+      <button class="btn-rap" id="seg-todos" style="padding:4px 10px" title="a equipe inteira">todos</button>
       ${/* F160 · quem revisa, ao lado de quem faz: a mesma linha, porque é a
            mesma pergunta — e quem não tem revisor não precisa mexer */""}
       ${seletorRevisor("seg-rev")}
@@ -1193,7 +1193,7 @@ function abrirSeguimento(i){
       <button class="btn-mini" onclick="document.getElementById('seg-data').value='${maisDias(7)}'">+1 semana</button>
     </div>
     <div class="form-linha" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
-      <span class="cap-perg">⏰ Prazo fatal?</span>
+      <span class="cap-perg">Prazo fatal?</span>
       <input type="date" id="seg-prazo" onchange="atualizarFraseSeg()">
       ${catalogoPrazoHtml("seg")}
       <span class="meio-sub" style="font-size:12px">só se for prazo processual — a anotação sai com
@@ -1234,7 +1234,7 @@ function abrirSeguimento(i){
     else if(sug.prazo){ const pz=document.getElementById("seg-prazo"); if(pz) pz.value = sug.prazo; }
     const base=document.getElementById("seg-cat-base");
     if(base) base.insertAdjacentHTML("beforebegin",
-      `<span class="meio-sub seg-sug">💡 sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</span>`);
+      `<span class="meio-sub seg-sug">sugerido pelo movimento de ${fmt(sug.de)}${sug.trib && sug.prazo?` (prazo do ${ROT_PRAZO[sug.trib.sistema]||"tribunal"}: ${sug.trib.ato||"intimação"}, vence ${fmt(sug.prazo)})`:sug.prazo?` (prazo citado no texto: ${fmt(sug.prazo)})`:""}${sug.favoravel?" (ato favorável: sem prazo nosso)":""} — confira antes de registrar</span>`);
   }
   atualizarFraseSeg();
   const ta=document.getElementById("seg-txt"); ta.focus();

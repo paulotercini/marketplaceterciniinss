@@ -446,7 +446,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
         <span class="txt">${esc(textoCurto(zapMsgs.find(m=>m.id===zapResponder)))}</span>
         <button class="btn-mini" onclick="zapResponder=null;pintarConversaGuardando()">✕</button></div>`:""}
      ${zapAudio && zapAudio.conversa===c.id?`<div class="zap-audio-prev">
-        <span>Áudio gravado — ouça antes de enviar</span>
+        <span>Áudio gravado: ouça antes de enviar</span>
         <audio controls src="${zapAudio.url}"></audio>
         <button class="btn-mini" onclick="descartarAudioZap();pintarConversaGuardando()">Descartar</button>
         <button class="btn-rap ze-enviar" onclick="enviarAudioZap()" title="Enviar áudio"><span aria-hidden="true">Enviar</span><span class="sr-only"> áudio</span></button></div>`:""}
@@ -934,7 +934,7 @@ function bolhaZap(m, cli, seguida){
       + (m.texto?`<div>${m.tipo==="audio"?"🎤 ":""}${esc(m.texto)}</div>`:"")
     : m.tipo==="contato" ? contatoZap(m.texto)
     : m.texto ? textoZap(m.texto)
-    : m.tipo==="audio" ? `<span class="meio-sub">🎤 áudio antigo, não baixado — só no celular</span>` : esc(`[${m.tipo}]`);
+    : m.tipo==="audio" ? `<span class="meio-sub">🎤 áudio antigo, não baixado: só no celular</span>` : esc(`[${m.tipo}]`);
   // F332 · apagada no WhatsApp: a equipe continua vendo o que foi escrito, riscado
   const apag = m.apagada_em ? `<div class="zap-apag">${zic("proibido",13)}${m.direcao==="entrada"?"O cliente apagou esta mensagem":m.alterar&&m.alterar.acao==="apagar"?`Apagada por ${esc((D.colPorId.get(m.alterar.por)||{}).nome||"escritório")}`:"Apagada no celular"} em ${diaZap(m.apagada_em)}, ${horaSP(m.apagada_em)}</div>` : "";
   const lk = !m.apagada_em && !m.midia_url && m.texto ? (m.texto.match(RX_LINK_ZAP)||[])[0] : null;
@@ -953,7 +953,7 @@ function bolhaZap(m, cli, seguida){
     ${lk?previaHtml(limpaLink(lk)):""}
     ${apag}<div class="txt">${corpo}</div>
     ${m.status==="rascunho"?`<div class="zap-rev">
-        <span>escrito pelo sistema — confira antes de mandar</span>
+        <span>escrito pelo sistema: confira antes de mandar</span>
         <button class="btn-mini" onclick="soltarRascunho('${m.id}')">enviar</button>
         <button class="btn-mini" onclick="descartarRascunho('${m.id}')">descartar</button>
       </div>`:""}
@@ -986,10 +986,10 @@ function contatoZap(txt){
   return linhas.map(l=>{
     const [nome, ...nums] = l.replace(/^👤\s*/,"").split(" · ");
     const num = (nums[0]||"").replace(/\D/g,"");
-    if(!num) return `<div class="zap-ct"><b>👤 ${esc(nome||"Contato")}</b><span class="meio-sub">Número não veio; veja no celular.</span></div>`;
+    if(!num) return `<div class="zap-ct"><b>${esc(nome||"Contato")}</b><span class="meio-sub">Número não veio; veja no celular.</span></div>`;
     const ficha = clientesDoTelefone(num)[0];
     return `<div class="zap-ct" data-ct-num="${num}" data-ct-nome="${esc(nome||"")}">
-      <b>👤 ${esc(nome||"Contato")}</b><span>${esc(foneZap(num))}${ficha?` · ficha de ${esc(ficha.nome)}`:""}</span>
+      <b>${esc(nome||"Contato")}</b><span>${esc(foneZap(num))}${ficha?` · ficha de ${esc(ficha.nome)}`:""}</span>
       <span class="zap-ct-bts">
         <button class="btn-mini" onclick="contatoAcao(this,'conv')" title="Conversar com este número no WhatsApp do CRM">Conversar</button>
         <button class="btn-mini" onclick="contatoAcao(this,'salvar')" title="${ficha?"Abrir a ficha deste número":"Salvar: cadastrar como cliente ou abrir conversa"}">${ficha?"Ficha":"Salvar"}</button>
@@ -1026,7 +1026,7 @@ async function favoritarMsg(id){
 }
 function verFavoritasZap(){
   const fs = zapMsgs.filter(m=>m.favorita_em);
-  caixa(`<h3>★ Mensagens favoritas</h3>${fs.length ? `<div class="zap-favs">${fs.map(m=>`<button class="zap-fav-it" onclick="fecharCaixa();irParaMsg('${m.id}')">
+  caixa(`<h3>Mensagens favoritas</h3>${fs.length ? `<div class="zap-favs">${fs.map(m=>`<button class="zap-fav-it" onclick="fecharCaixa();irParaMsg('${m.id}')">
       <span class="meio-sub">${m.direcao==="entrada"?"Cliente":"Escritório"} · ${diaZap(m.quando_wa||m.criado_em)}, ${horaSP(m.quando_wa||m.criado_em)}</span>
       <span>${esc(textoCurto(m))}</span></button>`).join("")}</div>`
     : `<p class="meio-sub">Nenhuma mensagem favorita nesta conversa. Segure o balão (ou passe o mouse) e toque em ★ para guardar uma.</p>`}`);
@@ -1167,7 +1167,7 @@ async function pintarSugAnot(casoId, forcar){
   el.innerHTML = (g.itens||[]).map(s=>{
     const ev = s.evento && s.evento.data ? s.evento : null;
     return `<div class="ze-sug-ia sug-anot-it" data-sug="${s.id}">
-      <div class="ze-sug-cab">💡 Anotação sugerida${s.origem==="whatsapp" ? " · da mensagem enviada ao cliente" : " · rotina das 05:00"}${s.motivo ? ` · <span class="meio-sub">${esc(s.motivo)}</span>` : ""}</div>
+      <div class="ze-sug-cab">Anotação sugerida${s.origem==="whatsapp" ? " · da mensagem enviada ao cliente" : " · rotina das 05:00"}${s.motivo ? ` · <span class="meio-sub">${esc(s.motivo)}</span>` : ""}</div>
       <div class="ze-sug-txt" style="white-space:pre-wrap">${esc(s.texto)}</div>
       <div class="ze-sug-bts"><button type="button" class="btn-mini" onclick="usarSugAnot('${casoId}','${s.id}')">Usar</button>${ev ? `<button type="button" class="btn-mini" title="${esc((ev.tipo||"Evento")+" em "+fmt(ev.data)+(ev.hora?" às "+ev.hora:""))}" onclick="agendarSugAnot('${casoId}','${s.id}')">Agendar</button>` : ""}<button type="button" class="btn-mini" onclick="decidirSugAnot('${casoId}','${s.id}','descartada')">Descartar</button></div></div>`;
   }).join("");

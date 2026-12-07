@@ -323,7 +323,7 @@ function diasAte(iso){ return Math.ceil((new Date(iso+"T12:00:00")-new Date(hoje
 function chipExig(k){
   if(!k.exigencia_prazo) return "";
   const d=diasAte(k.exigencia_prazo);
-  return `<span class="chip exig-chip">⚠ exigência · ${d<0?`VENCIDA há ${-d}d`:d===0?"vence HOJE":`faltam ${d}d`}</span>`;
+  return `<span class="chip exig-chip">exigência · ${d<0?`VENCIDA há ${-d}d`:d===0?"vence HOJE":`faltam ${d}d`}</span>`;
 }
 // preenche um modelo de mensagem com os dados do cliente/evento
 function preencher(texto, cli, ev, prazoExig){
@@ -479,7 +479,7 @@ function casosDeDiasAnteriores(col){
 function secaoDiasAnteriores(col){
   const ks = casosDeDiasAnteriores(col); if(!ks.length) return "";
   return `<section class="pl-grupo"><h3 class="secao dica-tit" title="Do último dia em que você usou o Meu Dia, ainda aberto.">De dias anteriores <span class="pl-n">${ks.length}</span></h3>`
-    + `<p class="meio-sub" style="display:flex;align-items:center;gap:10px;padding:8px 16px;margin:0"><button class="btn-mini" onclick="trazerParaHoje()" title="☀️ Trazer todos para hoje"><span aria-hidden="true">☀️ Hoje</span><span class="sr-only">☀️ Trazer todos para hoje</span></button></p>`
+    + `<p class="meio-sub" style="display:flex;align-items:center;gap:10px;padding:8px 16px;margin:0"><button class="btn-mini" onclick="trazerParaHoje()" title="Trazer todos para hoje"><span aria-hidden="true">Hoje</span><span class="sr-only">Trazer todos para hoje</span></button></p>`
     + grupoClientes(ks).map(([c,g])=>cartaoCliente(c,g)).join("") + `</section>`;
 }
 async function trazerParaHoje(){
@@ -1244,7 +1244,7 @@ function montarSidebar(){
   const nVenc = quantosVencidos();   // F83 · vencidas pintam o contador do Meu Dia
   document.getElementById("grupo-dinamicas").innerHTML = din.map(([id,rot,n])=>
     `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}`+
-    (n==="🔒"?`<span class="priv">🔒 só você</span>`
+    (n==="🔒"?`<span class="priv">só você</span>`
       // Meu Dia com vencidas e nada de hoje: o contador mostra as vencidas (em
       // vermelho no tema v10), porque prazo passado é o que mais cobra alguém
       :(id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""}">${n||nVenc}</span>`
@@ -1266,7 +1266,7 @@ function montarSidebar(){
         (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
     document.getElementById("grupo-fases").innerHTML =
       din.filter(([id])=>["particulares","rotinas"].includes(id) && !(soLeitura() && !pode.includes(id))).map(([id,rot,n])=>
-        `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">🔒 só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
+        `<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${n==="🔒"?`<span class="priv">só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("")
       + fasesColab.map(f=>{ const rot=(FASES.find(x=>x[0]===f)||[f, f==="marcos" ? "☕ Marcos" : "🙏 Aposentadorias futuras"])[1];
           const cl = f==="aposentadoria_futura" ? {n:cardsApos().length, tit:""} : contagemDaLista(f), n = cl.n;
           return `<div class="lista-item" role="button" tabindex="0" data-v="fase:${f}" aria-label="${soTexto(rot)}">${rotu(rot)}${n?`<span class="cont"${cl.tit?` title="${esc(cl.tit)}"`:""}>${n}</span>`:""}</div>`
@@ -1358,7 +1358,7 @@ function montarSidebar(){
       + item("direito","⚖️ Análise de Direito",nDir)
       ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
     const mais = ["particulares","rotinas","acervo","extensoes"].map(id=>{ const x=dd[id];
-        return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">🔒 só você</span>`:""); }).join("")
+        return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">só você</span>`:""); }).join("")
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;
     const nMais = (mais.match(/class="lista-item"/g)||[]).length;
@@ -1415,9 +1415,9 @@ function montarSidebar(){
     // F47 · disparo manual ao lado do carimbo — some enquanto roda
     // F130 · o disparo e o 🩺 usam o gh_token, que só o admin lê
     const btnSync = !souAdmin() ? "" : (syncRodando
-      ? `<span class="txt" style="color:#9AA0B0">⏳ sincronizando…</span>`
+      ? `<span class="txt" style="color:#9AA0B0">sincronizando…</span>`
       : `<button class="btn-mini" id="btn-sync-todo" onclick="sincronizarToDoAgora()"
-          title="dispara agora a sincronização To Do → CRM (a mesma que roda sozinha a cada 10 minutos; leva ~2 min)">🔄 agora</button>`)
+          title="dispara agora a sincronização To Do → CRM (a mesma que roda sozinha a cada 10 minutos; leva ~2 min)">agora</button>`)
       + ` <button class="btn-mini" onclick="saudeSync()"
           title="as últimas rodadas da sincronização no GitHub: quais deram certo, quais falharam e em qual passo">🩺</button>`;
     if(!t) st.innerHTML = btnSync;
