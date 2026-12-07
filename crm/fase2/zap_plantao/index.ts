@@ -654,6 +654,7 @@ export function contexto(x: Contexto) {
       `Exemplo do tom: "O acordo foi aprovado pelo juiz e, em 13/10/2026, o INSS recebeu a ordem para implantar o benefício, o que ainda não ocorreu. O escritório acompanha e avisa assim que for implantado." ` +
       `Uma ou duas datas que importam (a da decisão ou do acordo, a do envio ao INSS), sem cronologia completa. Nunca copie o texto do portal nem use termo técnico (certidão, juntada, conclusos, ofício, trânsito em julgado, homologação, ato ordinatório): diga o que significa. ` +
       `Ato de rotina não é o fato a contar: conte a última decisão ou o último fato decisivo. ` +
+      ATO_SEM_PROVA + ` ` +
       // F637 · caso do dia 17.11.2026: a IA misturou um pedido "concluído" do Meu INSS com o processo judicial e pediu print ao cliente
       `Conte um fato só, o do processo que importa: com processo na Justiça, não mencione pedido do Meu INSS, salvo concessão, implantação ou pagamento; registro sem resultado ("concluído", "em análise") nunca entra na resposta. ` +
       `"Concluso para decisão" quer dizer que o processo está com o juiz e se aguarda a decisão dele; se o andamento anterior mostrar o que ele vai decidir (por exemplo, marcar a nova perícia), diga isso. ` +
@@ -666,6 +667,7 @@ export function contexto(x: Contexto) {
       `Se os andamentos não responderem, use acao "equipe", sem afirmar nem negar o que a pessoa disse.\n` : "") +
     (x.anotacoes?.length ? `Anotações internas da equipe (as mais recentes; uso interno: nunca as cite, copie nem revele ao cliente):\n` +
       x.anotacoes.map((a) => `- ${hora(a.em)}, ${a.beneficio}: ${a.texto}`).join("\n") + `\n` +
+      `Elas não comprovam ato processual: ` + ATO_SEM_PROVA + ` ` +
       `Leia-as antes de responder para saber o que de fato está ocorrendo. Se mostrarem providência pendente de quem escreve (assinar, trazer ` +
       `documento, comparecer), a resposta retoma esse pendente com cordialidade; não responda como se o assunto estivesse encerrado.\n` : "") +
     retomada(x.mensagens) +
@@ -753,6 +755,11 @@ export function promptCobranca(c: Cobranca, agora = new Date()) {
     `Agora: ${hoje}. Quem escreve neste número: ${quem}.\n\n<conversa>\n${transcricao(c.mensagens || [])}\n</conversa>`;
 }
 
+// F1123 · caso de 07.12.2026: a IA afirmou perícia judicial realizada pela etapa e por anotação que tratava da perícia do INSS
+export const ATO_SEM_PROVA = `Ato do processo (perícia realizada, audiência, laudo, sentença, decisão, acórdão) só pode ser afirmado ao cliente ` +
+  `quando um andamento do portal da Justiça ou do INSS o comprovar. A etapa do caso e a anotação da equipe não comprovam ato processual: ` +
+  `podem estar erradas ou tratar de outro processo (a perícia do INSS não é a perícia judicial). Sem esse andamento, não afirme o ato; ` +
+  `diga que o escritório vai conferir e retornar. Nunca misture fatos do pedido no INSS com os do processo na Justiça.`;
 // F422ak · o cliente pergunta pelo andamento: a sugestão ao colaborador sai da ficha (fase, etapa e andamentos)
 export const ESQ_ANDAMENTO = {
   type: "object", additionalProperties: false, required: ["sugerir", "mensagem"],
@@ -836,6 +843,7 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `(a sentença prevalece sobre a liminar); o "Decorrido prazo" dos andamentos é de prazo já encerrado e não é o prazo atual. Exemplo: ` +
     `sentença intimada em 03/11 com prazo da autoridade até 02/12: diga que o prazo para implantar vai até 02/12, e não que o prazo terminou (F838). ` +
     `Perícia, audiência ou prazo com data: diga a data. Sem fato que permita dizer onde o processo está, escreva que vai conferir e retornar. ` +
+    ATO_SEM_PROVA + ` ` +
     `Nunca afirme que não há decisão, resultado ou recurso julgado: o caso pode não trazer tudo; se o cliente fala em decisão que os casos não mostram, ` +
     `ou se os casos divergem entre si, escreva que vai verificar e retornar (F674). Nunca prometa resultado nem valor.\n\n` +
     `Quem escreve: cumprimente a pessoa que escreve neste número, indicada abaixo, e não o cliente da ficha quando forem pessoas diferentes; ` +
