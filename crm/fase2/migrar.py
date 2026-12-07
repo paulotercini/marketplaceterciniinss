@@ -495,7 +495,7 @@ def mapear(dados, cpf_por_nome=None):
                 "texto": a["texto"], "origem": "todo", "todo_sync": True,
                 # usados só pelo anti-eco, removidos antes do insert:
                 "_dia": a["data"], "_md5": md5(a["texto"]), "_conversa": dia,
-                "_inicial": a["inicial"],
+                "_inicial": a["inicial"], "_kid": kid,
             }
 
         # checklist do To Do ("0 de 4") -> cada item é classificado: dados
@@ -625,6 +625,22 @@ def mapear(dados, cpf_por_nome=None):
         "notas_ficha": notas,
         "subtarefas_dado": sorted(set(subtarefas_dado)),
     }
+
+
+def reidentificar(linhas):
+    """F1127 · o bloco do To Do leva o id pelo caso FINAL, não pela tarefa.
+
+    Mover a tarefa de lista troca o id dela; o caso é adotado (casos_movidos, marca, fusão), mas o
+    andamento seguia com o id calculado pela tarefa nova e a rodada gravava de novo todo o histórico
+    (649 pares repetidos em 128 casos nos 30 dias até 07.12.2026). Caso não remapeado: id inalterado."""
+    out = {}
+    for a in linhas:
+        if a.get("_kid") and a["caso_id"] != a["_kid"]:
+            a["id"] = uid("andamento", a["caso_id"], a["_dia"], "dia" if a.get("_conversa") else a["_md5"])
+        b = out.get(a["id"])
+        if not b or len(a["texto"]) > len(b["texto"]):
+            out[a["id"]] = a
+    return list(out.values())
 
 
 def _nota(notas, cid, tipo, texto, kid=None):
@@ -2250,6 +2266,7 @@ def subir_rest(mapa):
     memo_arq = os.environ.get("SYNC_HASHES")
     memo, memo_em = ler_memo(memo_arq)
     memo_novo = {}
+    mapa["andamentos"] = reidentificar(mapa.get("andamentos") or [])
     # F1109 · o bloco do dia (desde CONVERSA_DESDE) cresce ao longo do dia: mesma linha, texto atualizado
     mapa["andamentos_dia"] = [a for a in mapa.get("andamentos") or [] if a.get("_conversa")]
     mapa["andamentos"] = [a for a in mapa.get("andamentos") or [] if not a.get("_conversa")]
