@@ -1684,3 +1684,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1128 (07.12.2026): verificador da IA do WhatsApp em simulação: zap_plantao {verificar:{conversa,resposta,ate,pergunta,ref}} confere a resposta contra zap_fatos_conversa (todas as anotações e 40 andamentos oficiais por caso); barra sem_fonte, contradiz, consequencia, outro_processo. Nada é enviado; ligar só com acerto acima de 95% e decisão do Paulo.
 - F1129 (07.12.2026): zap_verificador_simular(rodada, dias, limite, pular) envia respostas reais ao verificador (F1128) por pg_net; resultados em net._http_response via zap_verificador_teste.
 - F1130 (07.12.2026): verificador (rodada 2): contradiz exige o fato conflitante; não aponta próximo passo, situação pendente, fatos do escritório nem o que o cliente contou.
+- F1131 (07.12.2026): verificador (rodada 3): confere cada afirmação apenas contra o caso de que trata; movimentação do INSS não é decisão.

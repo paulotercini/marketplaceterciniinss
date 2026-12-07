@@ -791,7 +791,10 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `O conteúdo de laudo ou decisão (favorável, prazo, data de cessação) é aceito quando um fato OFICIAL mostra a juntada do documento ` +
     `e uma ANOTAÇÃO ou o próprio texto oficial traz o conteúdo.\n` +
     `2. contradiz: a afirmação é incompatível com um fato oficial ou uma anotação, inclusive data divergente do mesmo ato. Copie o fato ` +
-    `que conflita no campo fato; se não conseguir apontar um fato que diga o contrário, não é contradiz.\n` +
+    `que conflita no campo fato; se não conseguir apontar um fato que diga o contrário, não é contradiz.\n` +    `Escopo: o cliente pode ter vários casos e processos. Confira cada afirmação apenas contra o caso ou processo de que ela trata ` +
+    `(pelo benefício, pela fase, pelo número ou pelo assunto da pergunta). Fato de outro caso nunca contradiz nem comprova. Se a resposta ` +
+    `não deixa claro de qual caso fala e o cliente tem mais de um, não aponte contradiz. "Movimentação" ou "em análise" no INSS não é ` +
+    `decisão nem alteração do pedido.\n` +
     `3. consequencia: a resposta tira do fato uma consequência que só o juiz, o INSS ou o advogado podem dar: benefício garantido ou que ` +
     `"vai sair", chance de ganhar, valor, data de pagamento, qualidade de segurado, carência. Laudo favorável não é benefício concedido.\n` +
     `4. outro_processo: mistura o pedido no INSS com o processo na Justiça, ou fatos de casos diferentes.\n` +
