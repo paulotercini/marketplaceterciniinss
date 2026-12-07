@@ -1342,3 +1342,6 @@ const INCREMENTAIS = {
   lembs:      {t:"lembretes",  sel:"select=*,lembrete_avisos(colaborador_id,em,canal)",
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
+
+// F1109 · o aviso da atribuição no To Do some sozinho a partir de 01/01/2027
+if(new Date() >= new Date(2027,0,1)) document.getElementById("aviso-atrib-todo")?.remove();

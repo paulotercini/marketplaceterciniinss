@@ -7915,6 +7915,8 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .tq-imp.on{color:var(--azul)}.tq-imp.on svg path{fill:currentColor}
 .tq-avs{display:inline-flex;gap:2px}
 @media (pointer:coarse){.tq-imp{width:44px;height:44px}}
+  /* F1109 · aviso fixo até 31/12/2026 (pedido do Paulo, 07.12): atribuição do CRM não vai ao To Do */
+  #aviso-atrib-todo{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 1);pointer-events:none;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;background:var(--p-ambar-3);color:var(--p-vermelho-19);border-top:1px solid var(--p-vermelho-19)}
 </style>
 </head>
 <body>
@@ -7927,7 +7929,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.46</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.47</span></h1>
     <div id="sem-js">
       <strong>⚠ Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8047,6 +8049,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 <div class="zap-ag" id="zap-ag"></div>
 <button class="fab-juntos" id="fab-juntos" type="button" onclick="alternarFabs()" aria-expanded="false" aria-label="Atalhos" title="agenda, sugestões e anotação rápida">⋯</button>
 <div id="modal" style="display:none"></div>
+<div id="aviso-atrib-todo" role="note">Trocou a atribuição no CRM? Repita a troca no Microsoft To Do: a atribuição não é enviada ao To Do.</div>
 
 <script>
 // PRIMEIRA linha do script: se ele rodar, o aviso de "navegador não executa"
@@ -9392,6 +9395,9 @@ const INCREMENTAIS = {
   lembs:      {t:"lembretes",  sel:"select=*,lembrete_avisos(colaborador_id,em,canal)",
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
+
+// F1109 · o aviso da atribuição no To Do some sozinho a partir de 01/01/2027
+if(new Date() >= new Date(2027,0,1)) document.getElementById("aviso-atrib-todo")?.remove();
 const FOLGA_INCREMENTAL = 2*60000, CARGA_CHEIA_A_CADA = 7*864e5;
 const levar = async tabela => { const ks = Object.keys(tabela);
   const vs = await Promise.all(ks.map(k=>tabela[k]())); return Object.fromEntries(ks.map((k,i)=>[k,vs[i]])); };
