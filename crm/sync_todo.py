@@ -124,6 +124,27 @@ def beneficio_de(texto):
     return None
 
 
+# F1109 · conversa do dia: "07.12.2026 (P): pergunta (A): resposta (P): réplica" — cada "(X):" de
+# colaborador conhecido abre uma fala nova dentro do mesmo bloco
+RE_FALA = re.compile(r"\s\(\s*([A-Za-z]{1,2})\s*\)\s*[:;]\s*")
+
+
+def falas_do_texto(inicial, texto):
+    """('P', 'pergunta (A): resposta') -> [('P', 'pergunta'), ('A', 'resposta')]."""
+    out, ini, ini_pos = [], inicial, 0
+    for m in RE_FALA.finditer(texto or ""):
+        if m.group(1).upper() not in COLABORADORES:
+            continue
+        trecho = texto[ini_pos:m.start()].strip()
+        if trecho:
+            out.append((ini, trecho))
+        ini, ini_pos = m.group(1).upper(), m.end()
+    trecho = (texto or "")[ini_pos:].strip()
+    if trecho:
+        out.append((ini, trecho))
+    return out
+
+
 def autor_do_bloco(texto):
     """'(P); Petição protocolada' -> ('P', 'Petição protocolada')."""
     m = RE_AUTOR.match(texto or "")
