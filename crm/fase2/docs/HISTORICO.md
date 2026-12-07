@@ -1666,3 +1666,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1111 (07.12.2026, v15.48): dica diária de recurso no topo da lista do WhatsApp (Entendi esconde até o dia seguinte); Responder depois volta ao ⋯ da conversa (não havia como criar retorno).
 - F1112 (07.12.2026, v15.49): Desfazer no ✕ do processo judicial do caso; Pedir à IA da ficha ganha Pedir documento, Cobrar honorários (Indicar à IA na conversa do cliente), Anotar a conversa e Responder depois.
 - F1113 (07.12.2026): ponte surda conta o silêncio 30 min depois da abertura do expediente (falso alarme às 07h30 de segunda-feira).
+- F1114 (07.12.2026, v15.50): Pedir à IA da ficha ganha Corrigir a ficha: pedido em uma frase, caso_claude (corrigir:true) devolve ações fechadas (campo, processo_remover, processo_nao_nosso); usuário confirma, grava, anota no caso e pode Desfazer.
