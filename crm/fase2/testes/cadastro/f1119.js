@@ -42,7 +42,7 @@ and(k1, 0, "Taquaritinga é o pior lugar para essas perícias. Mantemos em Taqua
 // bloco do To Do importado com a conversa na mesma linha
 and(k1, -6, "Carta de exigência recebida. (P): Separar laudos e cumprir até sexta. (A): Ok.", { autor_id: AMANDA, origem: "todo", criado_em: `${iso(-6)}T12:00:00-03:00` });
 and(k1, -9, "Exigência cumprida pelo Meu INSS.", { autor_id: AMANDA });
-and(k1, -12, "Requerimento protocolado."); and(k1, -15, "Documentos recebidos.");
+and(k1, -12, "Imprimir a carta de concessão. (ME): Ok, já está pronto para a retirada. (P): Cliente avisado.", { origem: "todo", criado_em: `${iso(-12)}T12:00:00-03:00` }); and(k1, -15, "Documentos recebidos.");
 
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
@@ -88,6 +88,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("as falas de hoje formam uma conversa em ordem: P, A, P", dias[0].falas.map(f => f[0]).join("") === "PAP" && /Matão/.test(dias[0].falas[0][1]) && /Taquaritinga é o pior/.test(dias[0].falas[2][1]));
   conf("a fala seguinte do dia não repete a divisória", dias[0].falas[1][2] && dias[0].falas[2][2] && !dias[0].falas[0][2]);
   conf("o bloco do To Do com (P): e (A): vira três falas", dias[1].falas.map(f => f[0]).join("") === "APA" && dias[1].falas[2][1] === "Ok.");
+  await p.locator(".db-desp .db-ant").first().click(); await p.waitForTimeout(300);
+  const antigo = await p.locator(".db-desp .db-antigas .db-conversa").first().locator(".db-quem").allInnerTexts();
+  conf("a inicial (ME) do To Do, de quem não está na equipe do CRM, também abre fala", antigo.join(",") === "P,ME,P");
+  await p.locator(".db-desp .db-ant").first().click(); await p.waitForTimeout(300);
   conf("Anteriores conta as anotações dos dias fora da vista", /Anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").first().innerText()));
   conf("cada fala do CRM mostra a hora ao lado do autor", /09:10/.test(await p.locator(".db-desp .db-conversa").first().locator(".db-autor").first().innerText()));
   conf("o cartão continua sem Responder (F1003)", await p.locator(".db-desp [data-ae]").count() === 0);

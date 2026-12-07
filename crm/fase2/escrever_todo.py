@@ -16,7 +16,7 @@ ciclo de importação (na máquina que tem graph_tokens.json):
 Exige env SUPABASE_URL e SUPABASE_SERVICE_KEY. O anti-eco do migrar.py
 garante que o texto replicado não volte duplicado na importação seguinte.
 """
-import datetime, json, os, pathlib, sys, urllib.parse, urllib.request
+import re, datetime, json, os, pathlib, sys, urllib.parse, urllib.request
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(RAIZ))
@@ -59,7 +59,18 @@ def prepend_corpo(corpo_atual, bloco):
     return bloco + ("\n\n" + corpo_atual if corpo_atual else "")
 
 
+RE_HISTORICO = re.compile(r"HISTÓRICO:\s*\n\s*—+[ \t]*\n?")
+
+
 def juntar_ao_dia(corpo_atual, bloco):
+    """Tarefa com modelo ("[TAREFA]: … HISTÓRICO: ———"): a fala entra logo abaixo do HISTÓRICO (F1119)."""
+    m = RE_HISTORICO.search(corpo_atual or "")
+    if m:
+        return corpo_atual[:m.end()].rstrip("\n") + "\n" + _juntar(corpo_atual[m.end():], bloco)
+    return _juntar(corpo_atual, bloco)
+
+
+def _juntar(corpo_atual, bloco):
     """F1109 · conversa do dia (método do Paulo no To Do): se o bloco do topo já é de hoje, a fala entra
     no fim dele ("07.12.2026 (P): pergunta (A): resposta"); senão, bloco novo no topo."""
     corpo = (corpo_atual or "").strip("\n")

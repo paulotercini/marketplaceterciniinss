@@ -1689,3 +1689,27 @@ def test_anti_eco_retira_falas_do_crm_do_bloco_do_dia():
     assert migrar.anti_eco([linha], eco)[0]["texto"] == "Matão?"
     eco |= {("k", "2026-12-08", migrar.md5("Matão?"))}
     assert migrar.anti_eco([linha], eco) == []
+
+
+# F1119 · estrutura real do To Do (testes com o banco em 07.12.2026)
+def test_juntar_ao_dia_respeita_o_modelo_historico():
+    corpo = "[TAREFA]:\n[SISTEMA]: MEUINSS\n———————\nHISTÓRICO:\n———————\n07.12.2026 (P): Verificar."
+    novo = escrever_todo.juntar_ao_dia(corpo, "07.12.2026 (A): Feito.")
+    assert novo == "[TAREFA]:\n[SISTEMA]: MEUINSS\n———————\nHISTÓRICO:\n———————\n07.12.2026 (P): Verificar. (A): Feito."
+    novo = escrever_todo.juntar_ao_dia("[TAREFA]:\n———\nHISTÓRICO:\n———", "08.12.2026 (P): Novo.")
+    assert novo == "[TAREFA]:\n———\nHISTÓRICO:\n———\n08.12.2026 (P): Novo."
+
+
+def test_import_tira_o_modelo_e_reconhece_me():
+    import sync_todo
+    t = {"title": "Cliente Teste", "body": {"content": "06.12.2026 (P): Benefício indeferido. Verificar.\n\n[TAREFA]:\n[SISTEMA]: MEUINSS\n"
+                                             "———————\nHISTÓRICO:\n———————\n05.12.2026 (ME): Trouxe os documentos. (P): Ok."}}
+    ands = sync_todo.normalizar_tarefa("Lista", t)["andamentos"]
+    assert ands[0]["texto"] == "Benefício indeferido. Verificar."
+    assert ands[1]["inicial"] == "ME" and sync_todo.falas_do_texto("ME", ands[1]["texto"]) == [("ME", "Trouxe os documentos."), ("P", "Ok.")]
+
+
+def test_dia_sp_da_anotacao_noturna():
+    import migrar
+    assert migrar._dia_sp("2026-12-08T01:30:00+00:00") == "2026-12-07"
+    assert migrar._dia_sp("2026-12-07 15:00:00+00") == "2026-12-07"
