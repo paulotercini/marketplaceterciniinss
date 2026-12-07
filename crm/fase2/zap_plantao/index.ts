@@ -780,7 +780,7 @@ export function citaFato(resposta: string) { return RX_FATO.test(String(resposta
 type FatoCaso = { beneficio?: string | null; fase?: string | null; etapa?: string | null; fatos: { em: string; origem: string; texto: string }[] };
 export function fatosDoCaso(casos: FatoCaso[] | null | undefined) {
   return (casos || []).map((k, i) => `Caso ${i + 1}: ${k.beneficio || "benefício não informado"}, fase ${k.fase || "?"}, etapa declarada "${k.etapa || "sem etapa"}"\n` +
-    ((k.fatos || []).map((x) => `  - ${String(x.em).slice(0, 10)} [${ORIGEM_AND[x.origem] ? "ANOTAÇÃO" : "OFICIAL " + x.origem}] ${mascararMenosDatas(String(x.texto || "")).slice(0, 600)}`).join("\n") || "  - sem fatos")).join("\n\n") || "Cliente sem caso.";
+    ((k.fatos || []).map((x) => `  - ${x.origem === "trf3" ? "" : String(x.em).slice(0, 10) + " "}[${ORIGEM_AND[x.origem] ? "ANOTAÇÃO" : "OFICIAL " + x.origem}] ${mascararMenosDatas(String(x.texto || "")).slice(0, 600)}`).join("\n") || "  - sem fatos")).join("\n\n") || "Cliente sem caso.";
 }
 export function promptVerificar(resposta: string, casos: FatoCaso[] | null | undefined, pergunta = "") {
   return `Você confere, antes do envio, a resposta que a IA de um escritório de advocacia previdenciária vai mandar ao cliente no WhatsApp. ` +
@@ -794,14 +794,15 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `que conflita no campo fato; se não conseguir apontar um fato que diga o contrário, não é contradiz.\n` +    `Escopo: o cliente pode ter vários casos e processos. Confira cada afirmação apenas contra o caso ou processo de que ela trata ` +
     `(pelo benefício, pela fase, pelo número ou pelo assunto da pergunta). Fato de outro caso nunca contradiz nem comprova. Se a resposta ` +
     `não deixa claro de qual caso fala e o cliente tem mais de um, não aponte contradiz. "Movimentação" ou "em análise" no INSS não é ` +
-    `decisão nem alteração do pedido.\n` +
+    `decisão nem alteração do pedido. Na mesma ação pode haver mais de uma perícia, laudo, decisão ou recurso: compare com o ato mais ` +
+    `recente do mesmo tipo (laudo juntado em agosto não contradiz "o laudo ainda não foi juntado" se houve nova perícia depois).\n` +
     `3. consequencia: a resposta tira do fato uma consequência que só o juiz, o INSS ou o advogado podem dar: benefício garantido ou que ` +
     `"vai sair", chance de ganhar, valor, data de pagamento, qualidade de segurado, carência. Laudo favorável não é benefício concedido.\n` +
     `4. outro_processo: mistura o pedido no INSS com o processo na Justiça, ou fatos de casos diferentes.\n` +
     `Não aponte: fatos do próprio escritório (documento recebido, atendimento agendado, peça em preparo, cobrança feita pelo escritório); ` +
     `explicação de como o processo funciona e do próximo passo esperado ("agora vai para julgamento do juiz", "o juiz vai decidir se agenda ` +
     `nova perícia", "o processo sobe ao tribunal", "o laudo tem várias páginas"); situação pendente ("aguarda", "ainda não houve decisão", ` +
-    `"ainda não foi divulgado"), salvo se um fato oficial mostrar que o ato já aconteceu; o que o próprio cliente contou na pergunta e a ` +
+    `"ainda não foi divulgado", "ainda não tenho o resultado", "vou conferir"), que não é sem_fonte, salvo se um fato oficial mostrar que o ato já aconteceu; o que o próprio cliente contou na pergunta e a ` +
     `reação a isso ("que bom que o senhor saiu confiante da perícia", "que bom que deu tudo certo na perícia", quando o cliente contou ` +
     `como foi); movimentação de rotina (ato ordinatório, expedição, juntada de petição, decurso de prazo) descrita como rotina; ` +
     `a fila de julgamento do TRF3 quando estiver nos fatos; ` +
