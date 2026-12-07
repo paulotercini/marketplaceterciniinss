@@ -886,6 +886,11 @@ html[data-tema="v10"] .db-sem-bt{display:flex;justify-content:flex-end;margin-to
 html[data-tema="v10"] .db-antigas{margin-top:4px}
 html[data-tema="v10"] .db-antigas .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--db-cinza)}
+/* F1109 · conversa do dia: data uma vez, falas em sequência sem divisória, dias separados por linha */
+html[data-tema="v10"] .db-desp .db-conversa+.db-conversa{margin-top:12px;padding-top:4px;border-top:1px solid var(--db-borda)}
+html[data-tema="v10"] .db-desp .db-conversa .db-dia{margin:8px 0}
+html[data-tema="v10"] .db-desp .db-corpo.db-fala{margin-top:8px;padding-top:0;border-top:0}
+html[data-tema="v10"] .db-autor .db-dh{margin-left:4px}
 html[data-tema="v10"] .db-vazio{margin:0;font-size:14px;color:var(--db-cinza)}
 html[data-tema="v10"] .db .ae-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db .ae-acoes .btn-mini{padding:6px 14px;min-height:32px;font-size:13px}

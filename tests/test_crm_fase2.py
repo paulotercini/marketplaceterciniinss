@@ -1653,3 +1653,39 @@ def test_f879_marca_no_corpo():
     import sync_todo
     assert sync_todo.RE_MARCA_CASO.search("nota\n\nCRM · caso 1a2b3c4d").group(1) == "1a2b3c4d"
     assert sync_todo.RE_MARCA_CASO.search("CRM · caso 1a2b3c4d · tarefa 00000000") is None
+
+
+# F1109 · conversa do dia no corpo da tarefa do To Do
+def test_juntar_ao_dia_continua_o_bloco_de_hoje():
+    corpo = "07.12.2026 (P): Pode ir a Matão?\n\n01.12.2026 (A): Exigência cumprida."
+    novo = escrever_todo.juntar_ao_dia(corpo, "07.12.2026 (A): Prefere Taquaritinga.")
+    assert novo == "07.12.2026 (P): Pode ir a Matão? (A): Prefere Taquaritinga.\n\n01.12.2026 (A): Exigência cumprida."
+    assert escrever_todo.juntar_ao_dia(corpo, "08.12.2026 (P): Novo dia.").startswith("08.12.2026 (P): Novo dia.\n\n07.12")
+    assert escrever_todo.juntar_ao_dia("", "07.12.2026 (P): X.") == "07.12.2026 (P): X."
+    assert escrever_todo.juntar_ao_dia("07.12.2026 (P): A", "07.12.2026: sem autor") == "07.12.2026: sem autor\n\n07.12.2026 (P): A"
+
+
+def test_tirar_e_trocar_fala_do_dia():
+    corpo = "07.12.2026 (P): Pergunta. (A): Resposta. (P): Réplica.\n\n01.12.2026 (A): X."
+    assert escrever_todo.tirar_bloco(corpo, "07.12.2026 (A): Resposta.").startswith("07.12.2026 (P): Pergunta. (P): Réplica.")
+    assert escrever_todo.tirar_bloco(corpo, "07.12.2026 (P): Pergunta.").startswith("07.12.2026 (A): Resposta. (P): Réplica.")
+    assert escrever_todo.tirar_bloco(corpo, "01.12.2026 (A): X.") == "07.12.2026 (P): Pergunta. (A): Resposta. (P): Réplica."
+    assert escrever_todo.trocar_bloco(corpo, "07.12.2026 (A): Resposta.", "07.12.2026 (A): Resposta corrigida.") \
+        .startswith("07.12.2026 (P): Pergunta. (A): Resposta corrigida. (P)")
+    assert escrever_todo.trocar_bloco(corpo, "07.12.2026 (M): Nada.", "07.12.2026 (M): Y.") is None
+
+
+def test_falas_do_texto():
+    import sync_todo
+    assert sync_todo.falas_do_texto("P", "Matão? (A): Taquaritinga. (P): Mantemos? (CID): x") == \
+        [("P", "Matão?"), ("A", "Taquaritinga."), ("P", "Mantemos? (CID): x")]
+
+
+def test_anti_eco_retira_falas_do_crm_do_bloco_do_dia():
+    import migrar
+    linha = {"caso_id": "k", "_dia": "2026-12-08", "_md5": migrar.md5("Matão? (A): Taquaritinga."), "_inicial": "P",
+             "texto": "Matão? (A): Taquaritinga.", "autor_id": ("__INICIAL__", "P")}
+    eco = {("k", "2026-12-08", migrar.md5("Taquaritinga."))}
+    assert migrar.anti_eco([linha], eco)[0]["texto"] == "Matão?"
+    eco |= {("k", "2026-12-08", migrar.md5("Matão?"))}
+    assert migrar.anti_eco([linha], eco) == []
