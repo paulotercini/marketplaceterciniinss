@@ -812,6 +812,13 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `<fatos>\n${fatosDoCaso(casos)}\n</fatos>\n\n<pergunta_do_cliente>\n${mascararMenosDatas(pergunta).slice(0, 800)}\n</pergunta_do_cliente>\n\n` +
     `<resposta>\n${mascararMenosDatas(String(resposta || "").split(/Atenção ao golpe/i)[0])}\n</resposta>`;
 }
+// F1137 · o que o modelo ainda aponta contra as regras sai por código: fila do TRF3 (data de consulta) e situação pendente
+const RX_PENDENTE = /ainda n[ãa]o (tenho|temos|houve|saiu|foi (divulgad|publicad))|vou conferir|vou verificar|aguarda/i;
+export function filtrarProblemas(r: { aprovada?: boolean; problemas?: { motivo?: string; trecho?: string; fato?: string }[] }) {
+  const problemas = (r?.problemas || []).filter((p) => !/OFICIAL trf3/i.test(p.fato || "") &&
+    !(p.motivo === "sem_fonte" && RX_PENDENTE.test(p.trecho || "")));
+  return { ...r, problemas, aprovada: problemas.length === 0 };
+}
 // F422ak · o cliente pergunta pelo andamento: a sugestão ao colaborador sai da ficha (fase, etapa e andamentos)
 export const ESQ_ANDAMENTO = {
   type: "object", additionalProperties: false, required: ["sugerir", "mensagem"],
@@ -2099,7 +2106,7 @@ if (typeof Deno !== "undefined") {
         if (!citaFato(resposta)) return json({ aprovada: true, chamou: false, resposta, ref: v.ref ?? null });
         const casos = await rpc("zap_fatos_conversa", { p_conversa: v.conversa, p_ate: v.ate || new Date().toISOString() });
         const r = await claude(promptVerificar(resposta, casos, String(v.pergunta || "")), ESQ_VERIFICAR);
-        return json({ ...r, chamou: true, resposta, ref: v.ref ?? null });
+        return json({ ...filtrarProblemas(r), chamou: true, resposta, ref: v.ref ?? null });
       } catch (e) { return json({ erro: String(e).slice(0, 500), ref: v.ref ?? null }, 500); }
     }
     if (typeof corpo.andamento === "string") {

@@ -1134,3 +1134,10 @@ console.log("F1020 ok");
   assert.ok(p.includes("[OFICIAL pje] Juntada de laudo pericial") && p.includes("[ANOTAÇÃO] Laudo favorável") && p.includes("Laudo favorável não é benefício concedido"));
   assert.deepEqual(ESQ_VERIFICAR.required, ["aprovada", "problemas"]);
 }
+
+{ const { filtrarProblemas } = await import("../../zap_plantao/index.ts");
+  const assert = (await import("node:assert")).default;
+  assert.equal(filtrarProblemas({ aprovada: false, problemas: [{ motivo: "contradiz", trecho: "193º", fato: "[OFICIAL trf3] Fila" }] }).aprovada, true);
+  assert.equal(filtrarProblemas({ aprovada: false, problemas: [{ motivo: "sem_fonte", trecho: "ainda não tenho o resultado" }] }).aprovada, true);
+  assert.equal(filtrarProblemas({ aprovada: false, problemas: [{ motivo: "contradiz", trecho: "julgou em 26/11", fato: "[OFICIAL pje] 24/11" }] }).aprovada, false);
+  console.log("F1137 ok"); }
