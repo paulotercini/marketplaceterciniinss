@@ -112,7 +112,7 @@ async function aplicarFichaIA(){
   const c = D.cliPorId.get(cliId), ks = D.casosDoCliente.get(cliId)||[];
   const campos = Object.fromEntries(acoes.filter(a=>a.tipo==="campo").map(a=>[a.campo, a.valor||null]));
   const antesCli = Object.fromEntries(Object.keys(campos).map(f=>[f, c[f]??null]));
-  const antesProc = new Map();
+  const antesProc = new Map(), andsFora = [];
   try{
     if(Object.keys(campos).length){
       await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(campos)});
@@ -125,6 +125,7 @@ async function aplicarFichaIA(){
       const fora = new Set(atos.filter(a=>a.tipo==="processo_remover").map(a=>soDig(a.numero)));
       const naoNosso = new Set(atos.filter(a=>a.tipo==="processo_nao_nosso").map(a=>soDig(a.numero)));
       await salvarProcessos(k.id, lista.filter(p=>!fora.has(soDig(p.numero))).map(p=>naoNosso.has(soDig(p.numero))?{...p, nosso:false}:p));
+      for(const n of fora) andsFora.push([k.id, n, await marcarAndamentosDoProcesso(k.id, n, true)]);   // F1115
     }
   }catch(e){ return aviso("Não foi possível gravar a correção"); }
   const k = ks.find(x=>x.fase!=="encerrado");
@@ -138,6 +139,7 @@ async function aplicarFichaIA(){
       Object.assign(c, antesCli);
     }
     for(const [id, lista] of antesProc) await salvarProcessos(id, lista);
+    for(const [id, n, ids] of andsFora) await marcarAndamentosDoProcesso(id, n, false, ids);
     nota(`Correção da ficha (IA) desfeita: ${resumo}`);
     repintarFicha();
   });
