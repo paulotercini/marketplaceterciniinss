@@ -802,7 +802,9 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `explicação de como o processo funciona e do próximo passo esperado ("agora vai para julgamento do juiz", "o juiz vai decidir se agenda ` +
     `nova perícia", "o processo sobe ao tribunal", "o laudo tem várias páginas"); situação pendente ("aguarda", "ainda não houve decisão", ` +
     `"ainda não foi divulgado"), salvo se um fato oficial mostrar que o ato já aconteceu; o que o próprio cliente contou na pergunta e a ` +
-    `reação a isso ("que bom que o senhor saiu confiante da perícia"); ` +
+    `reação a isso ("que bom que o senhor saiu confiante da perícia", "que bom que deu tudo certo na perícia", quando o cliente contou ` +
+    `como foi); movimentação de rotina (ato ordinatório, expedição, juntada de petição, decurso de prazo) descrita como rotina; ` +
+    `a fila de julgamento do TRF3 quando estiver nos fatos; ` +
     `tempo médio dito como média; "o escritório acompanha". Na dúvida sobre um ponto, não aponte.\n\n` +
     `<fatos>\n${fatosDoCaso(casos)}\n</fatos>\n\n<pergunta_do_cliente>\n${mascararMenosDatas(pergunta).slice(0, 800)}\n</pergunta_do_cliente>\n\n` +
     `<resposta>\n${mascararMenosDatas(String(resposta || "").split(/Atenção ao golpe/i)[0])}\n</resposta>`;
