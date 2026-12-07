@@ -72,3 +72,15 @@ test("F1114 · acoesDe aceita apenas ações válidas", () => {
   assert.equal(r.acoes.length, 2);
   assert.equal(r.resumo, "ok");
 });
+test("F1117 · acoesDe aceita número, processo e andamento entre casos", () => {
+  const a = "11111111-2222-3333-4444-555555555555", b = "66666666-7777-8888-9999-000000000000";
+  const r = m.acoesDe(JSON.stringify({ acoes: [
+    { tipo: "numero_incluir", caso_id: a, lista: "crps_nups", numero: "44233.498962/2025-95" },
+    { tipo: "numero_incluir", caso_id: a, lista: "outra", numero: "123456789" },
+    { tipo: "numero_mover", caso_id: a, para_caso: b, lista: "nbs", numero: "2161975379" },
+    { tipo: "processo_mover", caso_id: a, para_caso: b, numero: "5001234-56.2024.4.03.6314" },
+    { tipo: "andamento_mover", andamento_id: b, caso_id: a, para_caso: b },
+  ], resumo: "ok" }));
+  assert.equal(r.acoes.length, 4);
+  assert.equal(r.acoes[0].numero, "44233498962202595");
+});
