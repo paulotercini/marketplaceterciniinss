@@ -1,6 +1,6 @@
-// F1126 · o quadro Anotações do painel do cliente (aberto pela lista) nunca fica no esqueleto: com o banco fora do ar
+// F1126 e F1127 · o quadro Anotações do painel do cliente (aberto pela lista) nunca fica no esqueleto: com o banco fora do ar
 // desiste em 15 s, mostra "Não carregou" e Tentar de novo; recusa imediata também; sem caso diz que não há anotação.
-// Banco simulado e dados fictícios. Uso: node f1126.js
+// Banco simulado e dados fictícios. Uso: node f1127.js
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -62,7 +62,7 @@ const conf = (nome, v, x) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  "
   const esqueleto = () => p.evaluate(() => !!document.querySelector("#pcli .pcl-ult .sk-caixa"));
   const abrir = async () => { await p.evaluate(() => { fecharPainelCli(); irPara("fase:inss"); }); await p.waitForTimeout(500);
     await p.click(`.cartao[data-cli="${cA.id}"]`); await p.waitForTimeout(300); };
-  const ANOT = /\/rest\/v1\/andamentos\?select=texto,criado_em,autor_id.*limit=5/;
+  const ANOT = /\/rest\/v1\/andamentos\?select=texto,criado_em,autor_id,origem&.*limit=15/;
 
   // 1 · banco que não responde: desiste em 15 s
   const presos = [];
@@ -86,6 +86,19 @@ const conf = (nome, v, x) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  "
   await p.evaluate(id => { fecharPainelCli(); const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = id; document.body.appendChild(el); abrirPainelCli(el); }, cA.id);
   await p.waitForTimeout(400);
   conf("sem caso, o quadro diz que não há anotação", !(await esqueleto()) && /Sem anotação/.test(await ult()), await ult());
+
+  // 4 · F1127 · versões do mesmo bloco do To Do (cada resposta do dia gravava linha nova): uma só, a mais completa
+  const vers = await p.evaluate(([kid, pid]) => {
+    const d = "2026-12-03T12:00:00-03:00", t = (id, texto, o) => ({ id, caso_id: kid, autor_id: pid, texto, origem: o || "todo", criado_em: d, excluir: false });
+    const ns = [t("a1", "Digitalizar os documentos. (I): Feito."), t("a2", "Digitalizar os documentos. (I): Feito. (P): Ok, montar a inicial."),
+      t("a3", "Digitalizar os documentos. (I): Feito. (P): Ok, montar a inicial."), t("b1", "ME): Trouxe o exame. (P): Ok."), t("b2", "Trouxe o exame. (P): Ok."),
+      t("c1", "Anotação do app.", "app")];
+    const fica = dbSemVersoes(ns).map(x => x.id).sort().join(",");
+    const h = document.createElement("div"); h.innerHTML = dbDespacho(D.casoPorId.get(kid), ns);
+    return { fica, falas: h.querySelectorAll(".db-corpo").length, txt: [...h.querySelectorAll(".db-txt")].map(e => e.textContent) };
+  }, [kA.id, PAULO]);
+  conf("versões repetidas do bloco somem: ficam a mais completa, a sem 'ME):' e a do app", vers.fica === "a2,b2,c1", vers);
+  conf("o cartão mostra 3 + 2 falas do To Do e 1 do app, sem repetir", vers.falas === 6 && new Set(vers.txt).size === 6, vers);
 
   presos.forEach(r => r.abort().catch(() => {}));
   conf("sem erro de página", !erros.length, erros);

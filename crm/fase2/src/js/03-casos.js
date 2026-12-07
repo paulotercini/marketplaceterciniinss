@@ -1103,8 +1103,20 @@ function dbFalas(t, ini){
   const tr = t.slice(de).trim(); if(tr || !out.length) out.push({ini:quem, t:tr});
   return out;
 }
+// F1127 · o mesmo bloco do To Do gravado mais de uma vez (cada resposta do dia ou cada mudança de lista gerava linha nova):
+// no mesmo dia, a versão contida numa mais completa some; "ME): " solto no início (leitura antiga do autor) não conta
+function dbSemVersoes(ns){
+  const nrm = x => String(x.texto||"").replace(/^[A-Za-z]{1,2}\)\s*[:;]\s*/, "").trim(), porDia = new Map();
+  for(const x of ns) if(x.origem==="todo"){ const d = dataSP(x.criado_em); porDia.has(d) ? porDia.get(d).push(x) : porDia.set(d, [x]); }
+  const fora = new Set();
+  for(const g of porDia.values()) if(g.length > 1){
+    const v = g.map(x=>[x, nrm(x)]).sort((a, b)=>b[1].length - a[1].length || String(a[0].texto||"").length - String(b[0].texto||"").length);
+    v.forEach(([x, t], i)=>{ if(v.slice(0, i).some(([y, u])=>!fora.has(y) && u.startsWith(t))) fora.add(x); });
+  }
+  return fora.size ? ns.filter(x=>!fora.has(x)) : ns;
+}
 function dbDespacho(k, ands, comp){
-  const notas = (ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem))
+  const notas = dbSemVersoes((ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
   // F1003 · as 3 últimas na íntegra (recolhe só a muito longa, com "Ver mais"); as anteriores abrem no próprio
   // cartão a partir da 4ª, de 10 em 10, no mesmo formato; sem Anotar/Responder/Prorrogar (pedido do Paulo, 02.12.2026)
@@ -1305,7 +1317,7 @@ function pclCarregarUlt(p, cid){
   const t0 = p.querySelector(".pcl-ult"); if(!t0 || !_pcli || _pcli.cliId!==cid) return;
   if(!_pcli.casos){ t0.textContent = "Sem anotação da equipe."; return; }
   const casos = _pcli.casos;
-  api(`/rest/v1/andamentos?select=texto,criado_em,autor_id&caso_id=in.(${casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&limit=5`, {signal:AbortSignal.timeout(15000)}).catch(()=>null).then(r=>{
+  api(`/rest/v1/andamentos?select=texto,criado_em,autor_id,origem&caso_id=in.(${casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&limit=15`, {signal:AbortSignal.timeout(15000)}).catch(()=>null).then(r=>{ if(r) r = dbSemVersoes(r).slice(0, 5);
     const t = _pcli && _pcli.cliId===cid && _pcli.casos===casos && p.querySelector(".pcl-ult"); if(!t) return;
     if(r==null) return t.innerHTML = `Não carregou. <button type="button" class="btn-mini" data-pc="ult">Tentar de novo</button>`;
     if(!r.length) return t.textContent = "Sem anotação da equipe neste caso.";
@@ -1358,9 +1370,9 @@ async function pcliAcao(p, b, cli){
   if(a==="ant"){ const box = p.querySelector(".pcl-ant"); if(box.innerHTML){ box.innerHTML = ""; b.textContent = "Ver anotações anteriores"; return; }
     b.textContent = "Ocultar anotações anteriores"; box.textContent = "Carregando…";
     if(!_pcli || !_pcli.casos){ box.textContent = "Sem anotações anteriores."; return; }
-    const r = await api(`/rest/v1/andamentos?select=texto,criado_em,autor_id&caso_id=in.(${_pcli.casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&offset=5&limit=50`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
+    const r = await api(`/rest/v1/andamentos?select=texto,criado_em,autor_id,origem&caso_id=in.(${_pcli.casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&offset=5&limit=50`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
     if(!box.isConnected) return;
-    box.classList.add("pcl-tl"); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
+    box.classList.add("pcl-tl"); if(r) r = dbSemVersoes(r); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
     return; }
   if(a==="pasta") return celular() ? abrirDrive(cli.id) : abrirExplorer(cli.id);   // F880 · no celular não há Explorer: a pasta abre no Google Drive
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
