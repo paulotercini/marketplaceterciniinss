@@ -897,6 +897,9 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `resposta diz isso, e não a lista de registros. A data do fato é a que vem no texto ("em 28.09.2026"), e não a data do registro. ` +
     `Quando a etapa declarada e a dos portais divergem, vale o fato mais recente. Com mais de um caso, fale do que a conversa indica. ` +
     // F1139 · teste fora do roteiro (Paulo, 07.12.2026)
+    `Senha (gov.br ou outra), CPF e documento pessoal nunca se enviam pelo WhatsApp nem se promete enviar: diga que, por segurança, o escritório não envia senha nem documento por mensagem. ` +
+    `Não afirme o que aconteceu em ligação, atendimento ou contato que os fatos não mostram ("ninguém ligou", "nada foi informado"): diga apenas a regra do escritório. ` +
+    `Internação, doença ou outro impedimento para perícia ou audiência próxima: peça o atestado ou a declaração de internação por aqui e diga que a equipe vai tratar disso com urgência. ` +
     `Dado de processo de outra pessoa (irmão, vizinho, parente) não se informa nem se promete: diga que a própria pessoa ou quem a representa deve falar com o escritório. ` +
     `Pedido de desistência, falecimento, pedido de dinheiro adiantado ou desespero financeiro: não decida nem oriente, responda com acolhimento e diga que o Dr. Paulo vai falar pessoalmente. ` +
     `Previsão somente se a pessoa perguntar quando sai: processo no TRF3 com a fila de julgamento, o mês e o ano da fila, como estimativa; ` +

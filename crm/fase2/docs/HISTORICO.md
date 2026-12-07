@@ -1693,3 +1693,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1137 (07.12.2026): verificador: problemas contra a fila do TRF3 e sem_fonte de situação pendente descartados por código (filtrarProblemas).
 - F1138 (07.12.2026): verificar aceita pergunta_sim (pergunta inventada para teste fora do roteiro, nada enviado).
 - F1139 (07.12.2026): sugestão de andamento não promete dado de processo de terceiro; desistência, falecimento, adiantamento e desespero vão ao Dr. Paulo; "não tenho decisão" é pendente.
+- F1140 (07.12.2026): sugestão de andamento: senha, CPF e documento nunca por mensagem; não afirma contato que os fatos não mostram; internação perto de perícia pede atestado e vai à equipe com urgência.
