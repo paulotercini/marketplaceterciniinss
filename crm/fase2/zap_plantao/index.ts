@@ -813,7 +813,7 @@ export function promptVerificar(resposta: string, casos: FatoCaso[] | null | und
     `<resposta>\n${mascararMenosDatas(String(resposta || "").split(/Atenção ao golpe/i)[0])}\n</resposta>`;
 }
 // F1137 · o que o modelo ainda aponta contra as regras sai por código: fila do TRF3 (data de consulta) e situação pendente
-const RX_PENDENTE = /ainda n[ãa]o (tenho|temos|houve|saiu|foi (divulgad|publicad))|vou conferir|vou verificar|aguarda/i;
+const RX_PENDENTE = /n[ãa]o tenho (nenhuma )?(decis|resultado|novidade)|ainda n[ãa]o (tenho|temos|houve|saiu|foi (divulgad|publicad))|vou conferir|vou verificar|aguarda/i;
 export function filtrarProblemas(r: { aprovada?: boolean; problemas?: { motivo?: string; trecho?: string; fato?: string }[] }) {
   const problemas = (r?.problemas || []).filter((p) => !/OFICIAL trf3/i.test(p.fato || "") &&
     !(p.motivo === "sem_fonte" && RX_PENDENTE.test(p.trecho || "")));
@@ -896,6 +896,9 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `escritório pediu a correção do valor, o prazo do INSS terminou sem oposição e o processo aguarda o juiz mandar o INSS corrigir; a ` +
     `resposta diz isso, e não a lista de registros. A data do fato é a que vem no texto ("em 28.09.2026"), e não a data do registro. ` +
     `Quando a etapa declarada e a dos portais divergem, vale o fato mais recente. Com mais de um caso, fale do que a conversa indica. ` +
+    // F1139 · teste fora do roteiro (Paulo, 07.12.2026)
+    `Dado de processo de outra pessoa (irmão, vizinho, parente) não se informa nem se promete: diga que a própria pessoa ou quem a representa deve falar com o escritório. ` +
+    `Pedido de desistência, falecimento, pedido de dinheiro adiantado ou desespero financeiro: não decida nem oriente, responda com acolhimento e diga que o Dr. Paulo vai falar pessoalmente. ` +
     `Previsão somente se a pessoa perguntar quando sai: processo no TRF3 com a fila de julgamento, o mês e o ano da fila, como estimativa; ` +
     `nos demais, o tempo que os processos do escritório levaram, com "em média": ` + TEMPOS_MEDIDOS + ` ` +
     `Prazo de quem tem de cumprir (o INSS, a autoridade, a Procuradoria): vale o expediente do PJe ainda aberto, do ato mais recente ` +

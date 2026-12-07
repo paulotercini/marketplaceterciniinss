@@ -1692,3 +1692,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1136 (07.12.2026): verificador: data do ato pela anotação quando o ato é oficial; exame da parte não contradiz laudo pericial; fila do TRF3 é data de consulta.
 - F1137 (07.12.2026): verificador: problemas contra a fila do TRF3 e sem_fonte de situação pendente descartados por código (filtrarProblemas).
 - F1138 (07.12.2026): verificar aceita pergunta_sim (pergunta inventada para teste fora do roteiro, nada enviado).
+- F1139 (07.12.2026): sugestão de andamento não promete dado de processo de terceiro; desistência, falecimento, adiantamento e desespero vão ao Dr. Paulo; "não tenho decisão" é pendente.
