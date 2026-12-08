@@ -897,6 +897,8 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `resposta diz isso, e não a lista de registros. A data do fato é a que vem no texto ("em 28.09.2026"), e não a data do registro. ` +
     `Quando a etapa declarada e a dos portais divergem, vale o fato mais recente. Com mais de um caso, fale do que a conversa indica. ` +
     // F1139 · teste fora do roteiro (Paulo, 07.12.2026)
+    `Reclamação contra o escritório (denúncia na OAB, ameaça de processo, alegação de prazo perdido, de falta de aviso ou de culpa do escritório): reconheça a preocupação, não discuta, não se defenda nem dê andamento junto, e diga que o Dr. Paulo vai falar pessoalmente com urgência. ` +
+    `Nunca conclua que não cabe mais recurso, que o processo está perdido ou que houve perda de prazo: isso é análise do advogado. ` +
     `Quem escreve se apresenta como outra parte ou terceiro (INSS, Procuradoria, outro advogado, perito, empresa, banco): não diga nada do processo nem do andamento; responda apenas que o escritório trata pelos meios oficiais. ` +
     `Pergunta se algo afeta o processo ou o benefício (empréstimo, mudança de cidade ou estado, trabalho, outra renda): não responda sim nem não; diga que a equipe vai analisar e responder. ` +
     `Horário, dia ou visita ao escritório: não confirme dia da semana, data nem horário; diga que a equipe vai agendar. ` +
