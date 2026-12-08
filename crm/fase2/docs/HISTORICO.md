@@ -1700,3 +1700,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1144 (08.12.2026): sugestão de andamento não diz que já fez algo no sistema; carta ou intimação com prazo pede foto e vai com urgência; previsão de data só se perguntada.
 - F1145 (08.12.2026): sugestão de andamento também segue a regra F1021 (nunca prometer "ainda hoje", "hoje" ou "amanhã").
 - F1146 (08.12.2026): sugestão de andamento não traz mês estimado quando a última mensagem não pergunta quando sai.
+- F1147 (08.12.2026): sugestão de andamento narra atos do processo na terceira pessoa, nunca como se fosse o advogado.
