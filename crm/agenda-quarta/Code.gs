@@ -507,7 +507,7 @@ function confirmar_(user, r) {
 function cancelar_(user, r) {
   const ev = Calendar.Events.get(CONFIG.CALENDAR_ID, String(r.eventId || ''));
   const origemCrm = ((ev.extendedProperties && ev.extendedProperties.private) || {}).origem === 'crm-agenda';
-  if (!(origemCrm || (user.papel === 'admin' && ehAtendimento_(ev)))) {
+  if (!(origemCrm || ehAtendimento_(ev))) {  // qualquer colaborador ativo cancela atendimento 001/002, inclusive o lançado à mão
     throw erro_('NAO_PERMITIDO', 'Somente agendamentos feitos pelo CRM podem ser cancelados por aqui.');
   }
   liberar_(ev, user, 'Cancelado');
