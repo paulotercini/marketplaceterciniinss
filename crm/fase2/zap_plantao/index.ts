@@ -1201,6 +1201,14 @@ const CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado certo 
   // F1043 · "Maravilha combinado", "Para nós todos", "Obrigada você também" (conversa de 03.12.2026)
   "maravilha igualmente também tambem você voce vc pra para nós nos todos ótima otima").split(" "));
 const SAUDA = new Set(["bom", "boa", "dia", "tarde", "noite", "doutor", "doutora", "dr", "dra", "a", "o", "e"]);
+// F1150 · agradecimento depois de resposta do escritório: a IA responde sozinha (Paulo, 08.12.2026); depois da própria cortesia, nada
+export function respostaCortesia(msgs: Msg[]): string {
+  const saida = [...(msgs || [])].reverse().find((m) => m.direcao === "saida");
+  const t = String(saida?.texto || "");
+  if (!t || /^Por nada!/.test(t)) return "";
+  const marcado = /agend|atendimento/i.test(t) && /\d{1,2}\/\d{1,2}/.test(t);
+  return "Por nada! " + (marcado ? "Lembre-se de trazer documento com foto e a senha do GOV.BR." : "Fico à disposição.");
+}
 export function cortesia(texto: string | null | undefined): "ola" | "fim" | null {
   const t = String(texto || "").toLowerCase().trim();
   if (!t || t.length > 40 || t.includes("?")) return null;
@@ -2222,7 +2230,8 @@ if (typeof Deno !== "undefined") {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
         r = cort === "ola" ? { acao: x.interativa ? "conversa" : "responder", resposta: `${ola}! Em que posso ajudar?`, advogado: "", urgente: false, assunto: "cumprimento", relato: "", nome: "" }
-          : { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "agradecimento", relato: "", nome: "" };
+          : ((t) => t ? { acao: "responder", resposta: t, advogado: "", urgente: false, assunto: "agradecimento", relato: "", nome: "" }
+            : { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "agradecimento", relato: "", nome: "" })(respostaCortesia(x.mensagens));
       } else if (x.motor === "agentes") {
         // o Managed Agents falhou: a chamada direta responde no lugar, ainda dentro dos 90 s
         try {

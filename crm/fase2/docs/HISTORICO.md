@@ -1703,4 +1703,5 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1147 (08.12.2026): sugestão de andamento narra atos do processo na terceira pessoa, nunca como se fosse o advogado.
 - F1148 (08.12.2026): sugestão de andamento fala com a própria pessoa, nunca "o cliente".
 - F1149 (08.12.2026): sugestão de andamento não confirma qual advogado cuida do caso nem dado ausente dos fatos.
-- F1150 (07.12.2026): regra .aviso-ico estava após </style> e aparecia como texto no topo da tela; volta ao bloco de estilo. Faixa do aviso de atribuição oculta na tela de login.
+- F1150 (08.12.2026): agradecimento simples depois de mensagem do escritório recebe resposta automática da IA ("Por nada!", com lembrete de documento e GOV.BR quando havia agendamento); a segunda cortesia fica sem resposta.
+- F1152 (07.12.2026): regra .aviso-ico estava após </style> e aparecia como texto no topo da tela; volta ao bloco de estilo. Faixa do aviso de atribuição oculta na tela de login.
