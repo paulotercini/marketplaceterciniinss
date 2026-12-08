@@ -1665,13 +1665,19 @@ export async function responderEspera(msg: string, chamar = agenda, banco = rpc,
 }
 
 // F973 · na véspera de cada dia de atendimento (dia útil, 14h), a vaga Livre sem ninguém da lista de espera é oferecida
-// apenas ao primeiro cliente agendado no próximo dia de atendimento do mesmo profissional, com a mesma numeração (Paulo, 30.11.2026)
+// ao primeiro cliente agendado do mesmo profissional nos 7 dias seguintes, de preferência com a mesma numeração 001/002
+// (Paulo, 30.11.2026; ampliado à semana seguinte em 08.12.2026)
 export async function anteciparDia(data: string, chamar = agenda, banco = rpc, agora = Date.now()) {
   const feitas: Record<string, unknown>[] = [];
   for (const prof of PROFS) {
     const dias = ((await chamar("disponibilidade", { profissional: prof, dias: 15 })).dias || []).filter((z: any) => !z.bloqueado);
-    const dia = dias.find((z: any) => z.data === data), prox = dias.find((z: any) => z.data > data && !z.foraDoPrograma);
-    if (!dia || !prox) continue;
+    const limite = new Date(Date.parse(data + "T12:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
+    const dia = dias.find((z: any) => z.data === data);
+    const prox = dias.filter((z: any) => z.data > data && z.data <= limite && !z.foraDoPrograma);
+    if (!dia || !prox.length) continue;
+    const agendados = prox.flatMap((d: any) => (d.eventos || []).filter((ev: any) => ev.atendimento && ev.nome && ev.telefone)
+      .map((ev: any) => ({ ...ev, dia: d.data })))
+      .sort((a: any, b: any) => a.dia.localeCompare(b.dia) || String(a.inicio).localeCompare(String(b.inicio)));
     const usados = new Set<string>();
     for (const t of ["001", "002"]) for (const l of dia.livres?.[t] || []) {
       if (!l.eventoId || !ofertavel({ data, inicio: l.inicio }, agora)) continue;
@@ -1679,13 +1685,13 @@ export async function anteciparDia(data: string, chamar = agenda, banco = rpc, a
       if (!id) continue;
       const lista = await oferecerEspera(id, chamar, banco, agora);
       if (lista.motivo !== "ninguém da lista cabe nesta vaga") { feitas.push({ vaga: l.eventoId, lista }); continue; }
-      const c = (prox.eventos || []).filter((ev: any) => ev.atendimento && ev.tipo === t && ev.nome && ev.telefone && !usados.has(ev.id))
-        .sort((a: any, b: any) => String(a.inicio).localeCompare(String(b.inicio)))[0];
+      const livres = agendados.filter((ev: any) => !usados.has(ev.id));
+      const c = livres.find((ev: any) => ev.tipo === t) || livres[0];
       if (!c) continue;
       usados.add(c.id);
       // o nome é o do evento (telefone de casal segue o nome agendado); Matão e quem já está na lista ficam de fora no banco
       const esp = await banco("agenda_antecipar_incluir", { p_liberada: id, p_nome: c.nome, p_telefone: c.telefone, p_cliente: c.clienteId || null,
-        p_tipo: t, p_prof: prof, p_marcado: prox.data, p_ate: data });
+        p_tipo: t, p_prof: prof, p_marcado: c.dia, p_ate: data });
       if (esp) feitas.push({ vaga: l.eventoId, antecipar: await oferecerEspera(id, chamar, banco, agora) });
     }
   }
