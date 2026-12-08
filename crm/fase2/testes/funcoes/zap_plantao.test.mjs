@@ -1123,3 +1123,26 @@ console.log("F1020 ok");
   assert.equal(ag.data, "2026-12-10"); assert.equal(ag.inicio, "14:00");
   console.log("F1086 ok");
 }
+{
+  // F1128 · verificador: só chamado quando a resposta cita ato ou data; o aviso do golpe não conta
+  const { citaFato, promptVerificar, ESQ_VERIFICAR } = await import("../../zap_plantao/index.ts");
+  assert.equal(citaFato("Recebemos o documento. Atenção ao golpe do falso advogado: não agendamos audiência por vídeo."), false);
+  assert.equal(citaFato("A perícia foi realizada e o processo está com o juiz."), true);
+  assert.equal(citaFato("Em 13/11/2026 o recurso entrou em pauta."), true);
+  const p = promptVerificar("O laudo foi favorável, o benefício vai sair.", [{ beneficio: "B31", fase: "judicial", etapa: "perícia",
+    fatos: [{ em: "2026-11-09T10:00:00Z", origem: "pje", texto: "Juntada de laudo pericial" }, { em: "2026-11-10T10:00:00Z", origem: "app", texto: "Laudo favorável" }] }]);
+  assert.ok(p.includes("[OFICIAL pje] Juntada de laudo pericial") && p.includes("[ANOTAÇÃO] Laudo favorável") && p.includes("Laudo favorável não é benefício concedido"));
+  assert.deepEqual(ESQ_VERIFICAR.required, ["aprovada", "problemas"]);
+}
+
+{ const { filtrarProblemas } = await import("../../zap_plantao/index.ts");
+  const assert = (await import("node:assert")).default;
+  assert.equal(filtrarProblemas({ aprovada: false, problemas: [{ motivo: "contradiz", trecho: "193º", fato: "[OFICIAL trf3] Fila" }] }).aprovada, true);
+  assert.equal(filtrarProblemas({ aprovada: false, problemas: [{ motivo: "sem_fonte", trecho: "ainda não tenho o resultado" }] }).aprovada, true);
+  assert.equal(filtrarProblemas({ aprovada: false, problemas: [{ motivo: "contradiz", trecho: "julgou em 26/11", fato: "[OFICIAL pje] 24/11" }] }).aprovada, false);
+  console.log("F1137 ok"); }
+
+{ const { filtrarProblemas } = await import("../../zap_plantao/index.ts");
+  const assert = (await import("node:assert")).default;
+  assert.equal(filtrarProblemas({ problemas: [{ motivo: "sem_fonte", trecho: "não tenho nenhuma decisão para informar" }] }).aprovada, true);
+  console.log("F1139 ok"); }

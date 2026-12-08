@@ -1713,3 +1713,18 @@ def test_dia_sp_da_anotacao_noturna():
     import migrar
     assert migrar._dia_sp("2026-12-08T01:30:00+00:00") == "2026-12-07"
     assert migrar._dia_sp("2026-12-07 15:00:00+00") == "2026-12-07"
+
+
+def test_reidentificar_id_pelo_caso_final():
+    """F1127 · tarefa movida de lista (id novo, caso adotado): o bloco volta ao id do caso, sem cópia."""
+    m = migrar
+    base = {"_dia": "2026-12-03", "_md5": m.md5("Texto"), "_conversa": False, "texto": "Texto"}
+    original = m.uid("andamento", "K1", "2026-12-03", m.md5("Texto"))
+    movido = dict(base, id=m.uid("andamento", "K2", "2026-12-03", m.md5("Texto")), caso_id="K1", _kid="K2")
+    parado = dict(base, id=m.uid("andamento", "K3", "2026-12-03", m.md5("Texto")), caso_id="K3", _kid="K3")
+    out = {a["caso_id"]: a for a in m.reidentificar([movido, parado])}
+    assert out["K1"]["id"] == original
+    assert out["K3"]["id"] == parado["id"]
+    # duas tarefas no mesmo caso com o mesmo bloco: uma linha
+    dup = dict(base, id=original, caso_id="K1", _kid="K1")
+    assert len(m.reidentificar([dict(movido), dup])) == 1

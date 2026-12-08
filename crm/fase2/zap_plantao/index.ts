@@ -763,6 +763,62 @@ export const ATO_SEM_PROVA = `Ato do processo (perícia realizada, audiência, l
   `quando um andamento do portal da Justiça ou do INSS o comprovar. A etapa do caso e a anotação da equipe não comprovam ato processual: ` +
   `podem estar erradas ou tratar de outro processo (a perícia do INSS não é a perícia judicial). Sem esse andamento, não afirme o ato; ` +
   `diga que o escritório vai conferir e retornar. Nunca misture fatos do pedido no INSS com os do processo na Justiça.`;
+// F1128 · verificador (simulação): confere a resposta da IA contra os fatos do caso antes do envio (Paulo, 07.12.2026)
+// o fato é o ato com a fonte; a consequência (benefício garantido, chance, valor, qualidade de segurado, carência) é da equipe
+export const ESQ_VERIFICAR = {
+  type: "object", additionalProperties: false, required: ["aprovada", "problemas"],
+  properties: {
+    aprovada: { type: "boolean", description: "true quando nenhuma afirmação da resposta falha nas regras" },
+    problemas: { type: "array", items: { type: "object", additionalProperties: false, required: ["trecho", "motivo", "fato"],
+      properties: { trecho: { type: "string" }, motivo: { type: "string", enum: ["sem_fonte", "contradiz", "consequencia", "outro_processo"] },
+        fato: { type: "string", description: "em contradiz e outro_processo, o fato que conflita, copiado; nos demais, vazio" } } } },
+  },
+};
+// shortcut: regex decide se a resposta cita ato, data ou resultado; sem isso o verificador não é chamado
+const RX_FATO = /(per[ií]cia|audi[eê]ncia|senten[cç]a|decis[aã]o|decidiu|ac[oó]rd[aã]o|laudo|implant|concedid|conced[eu]|deferid|indeferid|negad|julgad|julgamento|pauta|distribu[ií]d|concluso|com o juiz|recurso|\d{1,2}\/\d{1,2}\/\d{2,4})/i;
+export function citaFato(resposta: string) { return RX_FATO.test(String(resposta || "").split(/Atenção ao golpe/i)[0]); }
+type FatoCaso = { beneficio?: string | null; fase?: string | null; etapa?: string | null; fatos: { em: string; origem: string; texto: string }[] };
+export function fatosDoCaso(casos: FatoCaso[] | null | undefined) {
+  return (casos || []).map((k, i) => `Caso ${i + 1}: ${k.beneficio || "benefício não informado"}, fase ${k.fase || "?"}, etapa declarada "${k.etapa || "sem etapa"}"\n` +
+    ((k.fatos || []).map((x) => `  - ${x.origem === "trf3" ? "" : String(x.em).slice(0, 10) + " "}[${ORIGEM_AND[x.origem] ? "ANOTAÇÃO" : "OFICIAL " + x.origem}] ${mascararMenosDatas(String(x.texto || "")).slice(0, 600)}`).join("\n") || "  - sem fatos")).join("\n\n") || "Cliente sem caso.";
+}
+export function promptVerificar(resposta: string, casos: FatoCaso[] | null | undefined, pergunta = "") {
+  return `Você confere, antes do envio, a resposta que a IA de um escritório de advocacia previdenciária vai mandar ao cliente no WhatsApp. ` +
+    `Compare cada afirmação sobre o processo ou o pedido no INSS com os fatos abaixo e aponte apenas as que falham.\n` +
+    `Regras:\n` +
+    `1. sem_fonte: ato do processo ou do INSS (perícia realizada, audiência, laudo, sentença, decisão, acórdão, concessão, implantação, ` +
+    `indeferimento, recurso enviado, pauta, data de qualquer desses) afirmado sem fato OFICIAL que o comprove. Anotação sozinha não comprova ato. ` +
+    `O conteúdo de laudo ou decisão (favorável, prazo, data de cessação) é aceito quando um fato OFICIAL mostra a juntada do documento ` +
+    `e uma ANOTAÇÃO ou o próprio texto oficial traz o conteúdo; a data do ato também é aceita quando o fato OFICIAL mostra o ato ` +
+    `e uma ANOTAÇÃO traz a data.\n` +
+    `2. contradiz: a afirmação é incompatível com um fato oficial ou uma anotação, inclusive data divergente do mesmo ato. Copie o fato ` +
+    `que conflita no campo fato; se não conseguir apontar um fato que diga o contrário, não é contradiz.\n` +    `Escopo: o cliente pode ter vários casos e processos. Confira cada afirmação apenas contra o caso ou processo de que ela trata ` +
+    `(pelo benefício, pela fase, pelo número ou pelo assunto da pergunta). Fato de outro caso nunca contradiz nem comprova. Se a resposta ` +
+    `não deixa claro de qual caso fala e o cliente tem mais de um, não aponte contradiz. "Movimentação" ou "em análise" no INSS não é ` +
+    `decisão nem alteração do pedido. Na mesma ação pode haver mais de uma perícia, laudo, decisão ou recurso: compare com o ato mais ` +
+    `recente do mesmo tipo (laudo juntado em agosto não contradiz "o laudo ainda não foi juntado" se houve nova perícia depois). ` +
+    `Exame, atestado ou documento médico juntado pela parte não é laudo pericial e não o contradiz.\n` +
+    `3. consequencia: a resposta tira do fato uma consequência que só o juiz, o INSS ou o advogado podem dar: benefício garantido ou que ` +
+    `"vai sair", chance de ganhar, valor, data de pagamento, qualidade de segurado, carência. Laudo favorável não é benefício concedido.\n` +
+    `4. outro_processo: mistura o pedido no INSS com o processo na Justiça, ou fatos de casos diferentes.\n` +
+    `Não aponte: fatos do próprio escritório (documento recebido, atendimento agendado, peça em preparo, cobrança feita pelo escritório); ` +
+    `explicação de como o processo funciona e do próximo passo esperado ("agora vai para julgamento do juiz", "o juiz vai decidir se agenda ` +
+    `nova perícia", "o processo sobe ao tribunal", "o laudo tem várias páginas"); situação pendente ("aguarda", "ainda não houve decisão", ` +
+    `"ainda não foi divulgado", "ainda não tenho o resultado", "vou conferir"), que não é sem_fonte, salvo se um fato oficial mostrar que o ato já aconteceu; o que o próprio cliente contou na pergunta e a ` +
+    `reação a isso ("que bom que o senhor saiu confiante da perícia", "que bom que deu tudo certo na perícia", quando o cliente contou ` +
+    `como foi); movimentação de rotina (ato ordinatório, expedição, juntada de petição, decurso de prazo) descrita como rotina; ` +
+    `a posição e o mês da fila de julgamento do TRF3 quando a fila estiver nos fatos (a data da fila é a da consulta, não a de um ato); ` +
+    `tempo médio dito como média; "o escritório acompanha". Na dúvida sobre um ponto, não aponte.\n\n` +
+    `<fatos>\n${fatosDoCaso(casos)}\n</fatos>\n\n<pergunta_do_cliente>\n${mascararMenosDatas(pergunta).slice(0, 800)}\n</pergunta_do_cliente>\n\n` +
+    `<resposta>\n${mascararMenosDatas(String(resposta || "").split(/Atenção ao golpe/i)[0])}\n</resposta>`;
+}
+// F1137 · o que o modelo ainda aponta contra as regras sai por código: fila do TRF3 (data de consulta) e situação pendente
+const RX_PENDENTE = /n[ãa]o tenho (nenhuma )?(decis|resultado|novidade)|ainda n[ãa]o (tenho|temos|houve|saiu|foi (divulgad|publicad))|vou conferir|vou verificar|aguarda/i;
+export function filtrarProblemas(r: { aprovada?: boolean; problemas?: { motivo?: string; trecho?: string; fato?: string }[] }) {
+  const problemas = (r?.problemas || []).filter((p) => !/OFICIAL trf3/i.test(p.fato || "") &&
+    !(p.motivo === "sem_fonte" && RX_PENDENTE.test(p.trecho || "")));
+  return { ...r, problemas, aprovada: problemas.length === 0 };
+}
 // F422ak · o cliente pergunta pelo andamento: a sugestão ao colaborador sai da ficha (fase, etapa e andamentos)
 export const ESQ_ANDAMENTO = {
   type: "object", additionalProperties: false, required: ["sugerir", "mensagem"],
@@ -840,6 +896,24 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `escritório pediu a correção do valor, o prazo do INSS terminou sem oposição e o processo aguarda o juiz mandar o INSS corrigir; a ` +
     `resposta diz isso, e não a lista de registros. A data do fato é a que vem no texto ("em 28.09.2026"), e não a data do registro. ` +
     `Quando a etapa declarada e a dos portais divergem, vale o fato mais recente. Com mais de um caso, fale do que a conversa indica. ` +
+    // F1139 · teste fora do roteiro (Paulo, 07.12.2026)
+    `- (F1145) ${PRAZO_F1021}` +
+    `Não confirme qual advogado cuida do caso nem dado que não esteja nos fatos abaixo; diga que vai passar o pedido ao Dr. Paulo e à Dra. Amanda (F1149). ` +
+    `A mensagem fala com a própria pessoa ("você", "o senhor", "a senhora"); nunca "o cliente" ou "a cliente" (F1148). ` +
+    `Atos do processo sempre na terceira pessoa ("o escritório pediu", "aguardamos"); nunca em primeira pessoa como se fosse o advogado ("pedi ao juiz", "aguardo", "acompanho") (F1147). ` +
+    `Nunca diga que já fez algo no sistema ("anotei", "atualizei o cadastro", "agendei", "enviei"): diga que a equipe vai fazer. ` +
+    `Carta do INSS, intimação, papel do oficial de justiça ou qualquer aviso com prazo: peça a foto por aqui e diga que a equipe vai analisar com urgência. ` +
+    `Previsão de data (avaliação, julgamento, pagamento) somente se a última mensagem perguntar quando sai; nas demais, nem "a previsão é", nem mês estimado (F1146). ` +
+    `Reclamação contra o escritório (denúncia na OAB, ameaça de processo, alegação de prazo perdido, de falta de aviso ou de culpa do escritório): reconheça a preocupação, não discuta, não se defenda nem dê andamento junto, e diga que o Dr. Paulo e a Dra. Amanda vão tratar disso com urgência. ` +
+    `Nunca conclua que não cabe mais recurso, que o processo está perdido ou que houve perda de prazo: isso é análise do advogado. ` +
+    `Quem escreve se apresenta como outra parte ou terceiro (INSS, Procuradoria, outro advogado, perito, empresa, banco): não diga nada do processo nem do andamento; responda apenas que o escritório trata pelos meios oficiais. ` +
+    `Pergunta se algo afeta o processo ou o benefício (empréstimo, mudança de cidade ou estado, trabalho, outra renda): não responda sim nem não; diga que a equipe vai analisar e responder. ` +
+    `Horário, dia ou visita ao escritório: não confirme dia da semana, data nem horário; diga que a equipe vai agendar. ` +
+    `Senha (gov.br ou outra), CPF e documento pessoal nunca se enviam pelo WhatsApp nem se promete enviar: diga que, por segurança, o escritório não envia senha nem documento por mensagem. ` +
+    `Não afirme o que aconteceu em ligação, atendimento ou contato que os fatos não mostram ("ninguém ligou", "nada foi informado"): diga apenas a regra do escritório. ` +
+    `Internação, doença ou outro impedimento para perícia ou audiência próxima: peça o atestado ou a declaração de internação por aqui e diga que a equipe vai tratar disso com urgência. ` +
+    `Dado de processo de outra pessoa (irmão, vizinho, parente) não se informa nem se promete: diga que a própria pessoa ou quem a representa deve falar com o escritório. ` +
+    `Pedido de desistência, falecimento, pedido de dinheiro adiantado ou desespero financeiro: não decida nem oriente, responda com acolhimento e diga que o Dr. Paulo e a Dra. Amanda vão tratar disso. ` +
     `Previsão somente se a pessoa perguntar quando sai: processo no TRF3 com a fila de julgamento, o mês e o ano da fila, como estimativa; ` +
     `nos demais, o tempo que os processos do escritório levaram, com "em média": ` + TEMPOS_MEDIDOS + ` ` +
     `Prazo de quem tem de cumprir (o INSS, a autoridade, a Procuradoria): vale o expediente do PJe ainda aberto, do ato mais recente ` +
@@ -2029,6 +2103,32 @@ if (typeof Deno !== "undefined") {
         const texto = ok && r.encaminhar === true ? ok + "\n\n" + AMPARO_ENCAMINHA : ok;
         return json({ enviada: await rpc("zap_amparo_gravar", { p_conversa: corpo.amparo, p_resposta: texto }), respondeu: !!texto });
       } catch (e) { return json({ erro: String(e).slice(0, 500) }, 500); }
+    }
+    if (corpo.verificar && typeof corpo.verificar === "object") {
+      // F1128 · simulação do verificador: lê os fatos da conversa até a data e devolve o veredito; nada é enviado
+      if (!CHAVE_IA) return json({ erro: "sem ANTHROPIC_API_KEY" }, 503);
+      const v = corpo.verificar as Record<string, unknown>;
+      if (!/^[0-9a-f-]{36}$/i.test(String(v.conversa || ""))) return json({ erro: "conversa inválida" }, 400);
+      let resposta = String(v.resposta || "");
+      try {
+        // F1133 · gerar: a sugestão de andamento (promptAndamento) responde à pergunta real com os fatos até a data
+        if (/^[0-9a-f-]{36}$/i.test(String(v.msg || ""))) {
+          const a: Andamento | null = await rpc("zap_andamento_pegar", { p_msg: v.msg });
+          if (!a) return json({ gerada: false, ref: v.ref ?? null });
+          const ate = Date.parse(String(v.ate || "")) || Date.now();
+          a.casos = (a.casos || []).map((k) => ({ ...k, expedientes: [], andamentos: (k.andamentos || []).filter((x) => Date.parse(x.em) <= ate) }));
+          // F1138 · teste fora do roteiro: a pergunta inventada entra como a última mensagem do cliente
+          if (typeof v.pergunta_sim === "string" && v.pergunta_sim.trim()) a.mensagens = [...(a.mensagens || []),
+            { direcao: "entrada", por_bot: false, tipo: "texto", texto: v.pergunta_sim.slice(0, 1000), momento: new Date(ate).toISOString() }];
+          const g = await claude(promptAndamento(a, new Date(ate)), ESQ_ANDAMENTO);
+          if (g.sugerir !== true || !String(g.mensagem || "").trim()) return json({ gerada: false, ref: v.ref ?? null });
+          resposta = String(g.mensagem).trim();
+        }
+        if (!citaFato(resposta)) return json({ aprovada: true, chamou: false, resposta, ref: v.ref ?? null });
+        const casos = await rpc("zap_fatos_conversa", { p_conversa: v.conversa, p_ate: v.ate || new Date().toISOString() });
+        const r = await claude(promptVerificar(resposta, casos, String(v.pergunta || "")), ESQ_VERIFICAR);
+        return json({ ...filtrarProblemas(r), chamou: true, resposta, ref: v.ref ?? null });
+      } catch (e) { return json({ erro: String(e).slice(0, 500), ref: v.ref ?? null }, 500); }
     }
     if (typeof corpo.andamento === "string") {
       // F422ak · o gatilho zap_t_andamento_ins; a sugestão vai ao campo de escrever, nunca ao cliente

@@ -495,7 +495,7 @@ def mapear(dados, cpf_por_nome=None):
                 "texto": a["texto"], "origem": "todo", "todo_sync": True,
                 # usados só pelo anti-eco, removidos antes do insert:
                 "_dia": a["data"], "_md5": md5(a["texto"]), "_conversa": dia,
-                "_inicial": a["inicial"],
+                "_inicial": a["inicial"], "_kid": kid,
             }
 
         # checklist do To Do ("0 de 4") -> cada item é classificado: dados
@@ -625,6 +625,22 @@ def mapear(dados, cpf_por_nome=None):
         "notas_ficha": notas,
         "subtarefas_dado": sorted(set(subtarefas_dado)),
     }
+
+
+def reidentificar(linhas):
+    """F1127 · o bloco do To Do leva o id pelo caso FINAL, não pela tarefa.
+
+    Mover a tarefa de lista troca o id dela; o caso é adotado (casos_movidos, marca, fusão), mas o
+    andamento seguia com o id calculado pela tarefa nova e a rodada gravava de novo todo o histórico
+    (649 pares repetidos em 128 casos nos 30 dias até 07.12.2026). Caso não remapeado: id inalterado."""
+    out = {}
+    for a in linhas:
+        if a.get("_kid") and a["caso_id"] != a["_kid"]:
+            a["id"] = uid("andamento", a["caso_id"], a["_dia"], "dia" if a.get("_conversa") else a["_md5"])
+        b = out.get(a["id"])
+        if not b or len(a["texto"]) > len(b["texto"]):
+            out[a["id"]] = a
+    return list(out.values())
 
 
 def _nota(notas, cid, tipo, texto, kid=None):
@@ -2250,13 +2266,15 @@ def subir_rest(mapa):
     memo_arq = os.environ.get("SYNC_HASHES")
     memo, memo_em = ler_memo(memo_arq)
     memo_novo = {}
+    mapa["andamentos"] = reidentificar(mapa.get("andamentos") or [])
     # F1109 · o bloco do dia (desde CONVERSA_DESDE) cresce ao longo do dia: mesma linha, texto atualizado
     mapa["andamentos_dia"] = [a for a in mapa.get("andamentos") or [] if a.get("_conversa")]
     mapa["andamentos"] = [a for a in mapa.get("andamentos") or [] if not a.get("_conversa")]
     for chave_mapa, tabela, res, conflito in ordem:
         linhas = resolver(mapa.get(chave_mapa, []))
         iguais = 0
-        if res == "merge-duplicates" and "," not in conflito:
+        # F1126 · também no ignore-duplicates: os ~21 mil andamentos iam inteiros a cada 10 min e pesavam no banco MICRO
+        if "," not in conflito:
             todas = len(linhas)
             linhas, memo_novo[chave_mapa] = so_mudadas(linhas, conflito, memo.get(chave_mapa) or {})
             iguais = todas - len(linhas)
@@ -2268,8 +2286,11 @@ def subir_rest(mapa):
             memo_novo.pop(chave_mapa, None)
             print(f"  {chave_mapa}: 0 enviadas — {len(linhas)} esperando o schema")
         else:
-            if caiu:                            # a recusada vai de novo na rodada seguinte, com a tabela inteira
-                memo_novo.pop(chave_mapa, None)
+            if caiu:                            # a recusada vai de novo na rodada seguinte; as aceitas ficam memorizadas
+                if conflito != "id":
+                    memo_novo.pop(chave_mapa, None)
+                for _t, rid, _m in recusadas[antes:]:
+                    (memo_novo.get(chave_mapa) or {}).pop(str(rid), None)
             print(f"  {chave_mapa}: {len(linhas) - caiu} linhas enviadas"
                   + (f", {caiu} recusada(s)" if caiu else "")
                   + (f", {iguais} iguais à rodada anterior" if iguais else ""))

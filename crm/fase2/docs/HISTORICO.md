@@ -1678,5 +1678,29 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 
 - F1123 (07.12.2026): zap_plantao e sugestão de andamento só afirmam ato processual (perícia, audiência, sentença) com andamento oficial; etapa e anotação não comprovam, e fato do INSS não se mistura com o judicial.
 - F1124 (07.12.2026, aprovada pelo Paulo): emoji no início de texto de tela (rótulos, títulos, botões, title/aria-label) retirado e travessão no texto de tela trocado por dois-pontos; preservados 📎, 📁, 🎤, ✓✔ e setas, que marcam estado ou conteúdo de mensagem; mensagens ao cliente não mudam.
+- F1126 (07.12.2026, v15.54): painel do cliente (lista Escritório e demais listas) não fica no esqueleto das Anotações: leitura com limite de 15 s (AbortSignal.timeout), "Não carregou" com botão Tentar de novo (data-pc="ult"), linha sem caso diz "Sem anotação da equipe.". Motivo: banco fora do ar às 17h13 deixava o quadro carregando para sempre. Prova f1126. migrar.py: a memória da rodada (so_mudadas) vale também para ignore-duplicates, e a linha recusada sai só ela da memória: os 21 mil andamentos deixam de ir inteiros a cada 10 min.
 - F1125 (07.12.2026): zap_plantao responde o que as informações do escritório permitem antes de passar ao advogado; fato fixo: processo judicial não suspende a perícia do INSS.
-- F1126 (07.12.2026): regra .aviso-ico estava após </style> e aparecia como texto no topo da tela; volta ao bloco de estilo. Faixa do aviso de atribuição oculta na tela de login.
+- F1127 (07.12.2026, v15.55, teste real pedido pelo Paulo): anotações repetidas do To Do. Causa: o id do bloco dependia do id da tarefa; mover a tarefa de lista troca esse id e a rodada gravava de novo o histórico no caso adotado (186 de 683 casos abertos remapeados; 649 pares repetidos em 128 casos nos últimos 30 dias). migrar.reidentificar calcula o id pelo caso final (caso não remapeado mantém o id). Tela: dbSemVersoes esconde, no mesmo dia, a versão contida numa mais completa e a cópia com "ME): " solto (cartão Andamentos e painel do cliente). Nenhuma linha apagada do banco; limpeza das repetidas aguarda decisão do Paulo. Prova f1127 e pytest test_reidentificar.
+- F1128 (07.12.2026): verificador da IA do WhatsApp em simulação: zap_plantao {verificar:{conversa,resposta,ate,pergunta,ref}} confere a resposta contra zap_fatos_conversa (todas as anotações e 40 andamentos oficiais por caso); barra sem_fonte, contradiz, consequencia, outro_processo. Nada é enviado; ligar só com acerto acima de 95% e decisão do Paulo.
+- F1129 (07.12.2026): zap_verificador_simular(rodada, dias, limite, pular) envia respostas reais ao verificador (F1128) por pg_net; resultados em net._http_response via zap_verificador_teste.
+- F1130 (07.12.2026): verificador (rodada 2): contradiz exige o fato conflitante; não aponta próximo passo, situação pendente, fatos do escritório nem o que o cliente contou.
+- F1131 (07.12.2026): verificador (rodada 3): confere cada afirmação apenas contra o caso de que trata; movimentação do INSS não é decisão.
+- F1132 (07.12.2026): simulação do verificador usa o momento real da mensagem (46 de 81 respostas eram importadas e recebiam fatos posteriores).
+- F1133 (07.12.2026): verificador: a sugestão de andamento responde em simulação às perguntas reais (zap_verificador_gerar) e o verificador confere; reação ao relato do cliente não é apontada.
+- F1134 (07.12.2026): verificador: fila do TRF3 nos fatos; rotina e reação ao relato do cliente não são apontadas.
+- F1135 (07.12.2026): verificador: ato mais recente do mesmo tipo; situação pendente nunca é sem_fonte; fila do TRF3 sem data de registro.
+- F1136 (07.12.2026): verificador: data do ato pela anotação quando o ato é oficial; exame da parte não contradiz laudo pericial; fila do TRF3 é data de consulta.
+- F1137 (07.12.2026): verificador: problemas contra a fila do TRF3 e sem_fonte de situação pendente descartados por código (filtrarProblemas).
+- F1138 (07.12.2026): verificar aceita pergunta_sim (pergunta inventada para teste fora do roteiro, nada enviado).
+- F1139 (07.12.2026): sugestão de andamento não promete dado de processo de terceiro; desistência, falecimento, adiantamento e desespero vão ao Dr. Paulo; "não tenho decisão" é pendente.
+- F1140 (07.12.2026): sugestão de andamento: senha, CPF e documento nunca por mensagem; não afirma contato que os fatos não mostram; internação perto de perícia pede atestado e vai à equipe com urgência.
+- F1141 (08.12.2026): sugestão de andamento: terceiro que se diz INSS ou outra parte não recebe dado; "isso afeta o processo?" vai à equipe; não confirma dia nem horário de visita.
+- F1142 (08.12.2026): sugestão de andamento: reclamação contra o escritório (OAB, prazo perdido, falta de aviso) vai ao Dr. Paulo sem discussão; nunca conclui que não cabe recurso ou perda de prazo.
+- F1143 (08.12.2026): encaminhamentos das regras fora do roteiro citam o Dr. Paulo e a Dra. Amanda juntos (Paulo, 07.12).
+- F1144 (08.12.2026): sugestão de andamento não diz que já fez algo no sistema; carta ou intimação com prazo pede foto e vai com urgência; previsão de data só se perguntada.
+- F1145 (08.12.2026): sugestão de andamento também segue a regra F1021 (nunca prometer "ainda hoje", "hoje" ou "amanhã").
+- F1146 (08.12.2026): sugestão de andamento não traz mês estimado quando a última mensagem não pergunta quando sai.
+- F1147 (08.12.2026): sugestão de andamento narra atos do processo na terceira pessoa, nunca como se fosse o advogado.
+- F1148 (08.12.2026): sugestão de andamento fala com a própria pessoa, nunca "o cliente".
+- F1149 (08.12.2026): sugestão de andamento não confirma qual advogado cuida do caso nem dado ausente dos fatos.
+- F1150 (07.12.2026): regra .aviso-ico estava após </style> e aparecia como texto no topo da tela; volta ao bloco de estilo. Faixa do aviso de atribuição oculta na tela de login.
