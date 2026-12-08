@@ -897,6 +897,7 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `resposta diz isso, e não a lista de registros. A data do fato é a que vem no texto ("em 28.09.2026"), e não a data do registro. ` +
     `Quando a etapa declarada e a dos portais divergem, vale o fato mais recente. Com mais de um caso, fale do que a conversa indica. ` +
     // F1139 · teste fora do roteiro (Paulo, 07.12.2026)
+    `- (F1145) ${PRAZO_F1021}` +
     `Nunca diga que já fez algo no sistema ("anotei", "atualizei o cadastro", "agendei", "enviei"): diga que a equipe vai fazer. ` +
     `Carta do INSS, intimação, papel do oficial de justiça ou qualquer aviso com prazo: peça a foto por aqui e diga que a equipe vai analisar com urgência. ` +
     `Previsão de data (avaliação, julgamento, pagamento) somente se a pessoa perguntar quando sai. ` +
