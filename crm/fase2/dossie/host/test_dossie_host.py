@@ -69,3 +69,13 @@ def test_previus_lista_pdfs_da_pasta_e_subpastas_sem_criar(tmp_path):
     assert 'erro' in H.tratar({'acao': 'ler_previus', 'caminho': str(tmp_path.parent / 'previus.pdf')}, raiz)
     nada = H.tratar({'acao': 'previus', 'cpf': '99999999999', 'nome': 'Outra Pessoa'}, raiz)
     assert nada['caminhos'] == [] and not os.path.exists(os.path.join(raiz, 'O'))
+
+
+def test_salvar_com_antigo_remove_o_nome_anterior(tmp_path):
+    import base64
+    raiz = str(tmp_path); pasta = os.path.join(raiz, 'C', 'Cliente Teste #00000000000')
+    b64 = base64.b64encode(b'%PDF').decode()
+    H.tratar({'acao': 'salvar', 'pasta': pasta, 'fonte': 'Laudos', 'arquivo': 'Laudo medico NB 1.pdf', 'b64': b64}, raiz)
+    H.tratar({'acao': 'salvar', 'pasta': pasta, 'fonte': 'Laudos', 'arquivo': '2023-06-29 Laudo NB 1 CAPAZ.pdf', 'b64': b64,
+              'antigo': 'Laudo medico NB 1.pdf'}, raiz)
+    assert sorted(os.listdir(os.path.join(pasta, 'Dossie', 'Laudos'))) == ['2023-06-29 Laudo NB 1 CAPAZ.pdf']

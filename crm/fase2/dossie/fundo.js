@@ -39,7 +39,7 @@ async function noDrive(m, fonte) {
     if (/not found|não encontrado|Specified native messaging host/i.test(e.message)) return null;
     throw e;
   }
-  return (await nativo({ acao: 'salvar', pasta, fonte, arquivo: m.arquivo, b64: m.b64 })).caminho;
+  return (await nativo({ acao: 'salvar', pasta, fonte, arquivo: m.arquivo, b64: m.b64, antigo: m.antigo })).caminho;
 }
 
 async function salvar(m) {

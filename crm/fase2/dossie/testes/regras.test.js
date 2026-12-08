@@ -225,3 +225,16 @@ test('F639: Sem cadastro.txt só quando o portal nada tem', () => {
   assert.strictEqual(R.textoSemCadastro({ portal: 'mte', inexistentes: ['x'], falhas: ['y'] }), '');
   assert.strictEqual(R.textoSemCadastro({ portal: 'mte', inexistentes: ['x'], parcial: true }), '');
 });
+
+test('nome dos PDFs do INSS pelo conteúdo (laudo SABI com 2 perícias, laudo PMF, carta, extrato)', () => {
+  const sabi = 'SABI | Laudo Médico | NB: | 6400000001 | Dt Exame: | 06/06/2023 | Benefício: | Auxílio - Doença | Cessação do Benefício: | 25/06/2023 | CID: | J159 | Resultado: | Existe incapacidade laborativa.'
+    + ' | NB: | 6400000001 | Dt Exame: | 29/06/2023 | Benefício: | Auxílio - Doença | Cessação do | Benefício: | 30/11/2023 | CID: | J159 | Resultado: | Existe incapacidade laborativa.';
+  assert.equal(R.nomeInss('laudo', '6400000001', sabi), '2023-06-29 Laudo B31 NB 6400000001 INCAPAZ DCB 2023-11-30 J15.9 (2 pericias)');
+  const pmf = 'Protocolo PMF: | 1 | Espécie/NB: | --/7100000001 | CID Principal | F192 | Capacidade Laborativa | Não houve comprovação da incapacidade | MONTE ALTO - | SP, | 26 de Novembro de 2024.';
+  assert.equal(R.nomeInss('laudo', '7100000001', pmf), '2024-11-26 Laudo NB 7100000001 CAPAZ F19.2');
+  const carta = 'CONCEDIDO AUXILIO-DOENCA(31) | 645 REQUERIDO EM 19/09/2023 COM RENDA | INÍCIO DO PAGAMENTO A PARTIR DE 30/08/2023.';
+  assert.equal(R.nomeInss('carta', '6400000002', carta), '2023-08-30 Carta B31 NB 6400000002 DER 2023-09-19 DIB 2023-08-30');
+  const ext = 'EspÈcie: | 31 - AUX | SituaÆÂo: | CESSADO EM 28/10/2023 | Data de entrada do | requerimento: | 19/09/2023 | Data de inÌcio do | benefÌcio: | 30/08/2023';
+  assert.equal(R.nomeInss('extrato', '6400000002', ext), '2023-08-30 Extrato B31 NB 6400000002 CESSADO DCB 2023-10-28');
+  assert.equal(R.nomeInss('laudo', '1', 'texto sem perícia'), null);
+});
