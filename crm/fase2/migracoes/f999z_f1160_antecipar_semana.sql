@@ -50,12 +50,12 @@ begin
   update agenda_espera set estado = 'retirado', atualizado_em = now()
    where obs = 'Antecipação automática (F973)' and estado = 'aguardando' and atualizado_em < now() - interval '2 minutes';
   if coalesce((select valor from config_app where chave = 'zap_ia_antecipar'), 'nao') <> 'sim' or not agenda_espera_ligada()
-     or not pericia_util(hoje) or h not between 14 and 17
+     or not dia_util_escritorio(hoje) or h not between 14 and 17
      or coalesce((select valor from config_app where chave = 'zap_ia_antecipar_dia'), '') = marca then return; end if;
   insert into config_app (chave, valor) values ('zap_ia_antecipar_dia', marca)
     on conflict (chave) do update set valor = excluded.valor;
   d := hoje + 1;
-  while not pericia_util(d) loop d := d + 1; end loop;
+  while not dia_util_escritorio(d) loop d := d + 1; end loop;
   perform net.http_post(url := (select valor from config_app where chave = 'zap_plantao_url'),
     body := jsonb_build_object('antecipar', d::text), headers := zap_fn_cabecalho(), timeout_milliseconds := 120000);
 end $$;
