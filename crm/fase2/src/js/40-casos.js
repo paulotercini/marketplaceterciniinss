@@ -1054,10 +1054,12 @@ async function mostrarCredFicha(id){
 }
 async function verCred(id){
   const [cr]=await api(`/rest/v1/credenciais?id=eq.${id}&select=valor`);
-  document.getElementById("cred-"+id).textContent=cr.valor;
+  // F1154 · o cabeçalho da ficha também tem id "cred-"; o ver do Cadastro mexe só no seu campo
+  const alvo = () => document.getElementById("cred-cad-"+id) || document.getElementById("cred-"+id);
+  if(alvo()) alvo().textContent=cr.valor;
   api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({credencial_id:id,colaborador_id:eu.id})});
-  setTimeout(()=>{const el=document.getElementById("cred-"+id); if(el) el.textContent="••••••••";},15000);
+  setTimeout(()=>{const el=alvo(); if(el) el.textContent="••••••••";},15000);
 }
 
 // ── arranque ──────────────────────────────────────────────────────────────

@@ -228,12 +228,36 @@ async function criarLembrete(cliId){
   aviso("🔔 Lembrete criado", false);
   montarSidebar(); abrirFicha(cliId);
 }
+// F1154 · cronograma de pagamentos ao INSS do atendimento: um lembrete repetido que se desliga após a última competência
+async function criarCronogramaINSS(cliId){
+  const v=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};
+  const comp=v("at-comp"), qtd=Math.max(1,Math.min(60,+v("at-qtd")||1)), passo=+v("at-passo")||1;
+  const dia=String(Math.max(1,Math.min(28,+v("at-dia")||15))).padStart(2,"0");
+  if(!/^\d{4}-\d{2}$/.test(comp)) return aviso("Informe a 1ª competência");
+  // a GPS da competência vence no mês seguinte
+  const venc=c=>somaMeses(c+"-"+dia, 1);
+  const ultima=somaMeses(comp+"-01", (qtd-1)*passo).slice(0,7);
+  const nomes={1:"mensal",3:"trimestral",6:"semestral",12:"anual"};
+  const detalhes={codigo:v("at-gps")||null, valor:v("at-valor")||null, dia:+dia,
+    competencia_inicial:comp, competencia_final:ultima, parcelas:qtd, fim:venc(ultima)};
+  try{
+    const [l]=await api(`/rest/v1/lembretes`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({cliente_id:cliId, tipo:"contribuicao",
+        titulo:`Contribuição ${nomes[passo]||"periódica"}: ${qtd} ${qtd>1?"parcelas":"parcela"} até ${ultima.slice(5)}/${ultima.slice(0,4)}`,
+        detalhes, intervalo_meses:qtd>1?passo:null, proximo_em:venc(comp), responsavel_id:null, criado_por:eu.id})});
+    if(l) (D.lembretes=D.lembretes||[]).push(l);
+  }catch(e){ return aviso("Não foi possível criar o lembrete do cronograma"); }
+  aviso("Lembrete do cronograma criado", false);
+  montarSidebar(); abrirFicha(cliId);
+}
 async function lembreteAvisado(id, canal){
   const l=(D.lembretes||[]).find(x=>x.id===id); if(!l) return;
   try{
     await api(`/rest/v1/lembrete_avisos`,{method:"POST",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({lembrete_id:id, colaborador_id:eu.id, canal:canal||"manual"})});
-    const corpo = l.intervalo_meses ? {proximo_em:somaMeses(hoje(), l.intervalo_meses)} : {ativo:false};
+    let corpo = l.intervalo_meses ? {proximo_em:somaMeses(hoje(), l.intervalo_meses)} : {ativo:false};
+    // F1154 · cronograma com última competência: passado o último vencimento, o lembrete se desliga
+    if(corpo.proximo_em && l.detalhes && l.detalhes.fim && corpo.proximo_em > l.detalhes.fim) corpo = {ativo:false};
     await api(`/rest/v1/lembretes?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify(corpo)});
     Object.assign(l, corpo);
