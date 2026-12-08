@@ -510,7 +510,7 @@ async function renderConfig(){
             title="o mesmo e-mail cadastrado em Authentication → Users no Supabase; ao criar o usuário lá, o CRM liga sozinho"
             style="min-width:200px">
           <span class="meio-sub" title="${c.auth_id?"login ligado":"sem login ainda"}">${c.auth_id?"🔑":"—"}</span>
-          <select data-cargo="${c.id}">
+          <select data-cargo="${c.id}" aria-label="Cargo">
             <option value="">cargo…</option>
             ${[["advogado","advogado(a)"],["estagiario","estagiário(a)"],["recepcao","recepção"],["assistente","assistente (IA)"]]
               .map(([v,r])=>`<option value="${v}" ${c.cargo===v?"selected":""}>${r}</option>`).join("")}

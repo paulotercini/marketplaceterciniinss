@@ -3814,7 +3814,7 @@ html[data-tema="v10"] .busca-kbd{display:block;position:absolute;right:10px;top:
 html[data-tema="v10"] .busca:has(#busca:not(:placeholder-shown)) .busca-kbd{display:none}
 html[data-tema="v10"] .app:not(.mini-lateral) #grupo-fases .ic,html[data-tema="v10"] .app:not(.mini-lateral) #grupo-visoes .ic,
 html[data-tema="v10"] .app:not(.mini-lateral) #grupo-mais .ic{visibility:hidden}
-html[data-tema="v10"] .sidebar .lista-item.ativa{background:color-mix(in srgb,var(--azul) 12%,var(--lateral));color:var(--azul);font-weight:600}
+html[data-tema="v10"] .sidebar .lista-item.ativa{background:color-mix(in srgb,var(--azul) 12%,var(--lateral));color:var(--azul-escuro);font-weight:600}
 html[data-tema="v10"] #grupo-mais{display:block}
 html[data-tema="v10"] .mais-visoes{display:flex;align-items:center;gap:6px;width:100%;padding:6px 10px 6px 38px;border:0;background:none;
   font:inherit;font-size:13px;color:var(--cinza);cursor:pointer;border-radius:8px}
@@ -15798,12 +15798,6 @@ function abrirERecursos(casoId, andId){
   if(nup) copiar(formatarNup(nup), "NUP copiado 🖥");
   window.open(linkERecursos(nup), "_blank", "noopener");
 }
-function abrirSmbot(cliId){
-  const c=D.cliPorId.get(cliId)||{};
-  const tel=(c.telefone||"").replace(/\D/g,"");
-  if(tel) copiar(tel, "Telefone copiado — cole na busca do SMBot 💬");
-  window.open(cfgApp("smbot_url")||"https://www.smsolucoesdigital.com.br/", "_blank", "noopener");
-}
 // o costume do Paulo: viu a atualização, abre o processo. Este botão abre
 // TODOS de uma vez — e quando o navegador barrar as abas extras (pop-up),
 // diz exatamente onde clicar para liberar de vez.
@@ -23314,7 +23308,7 @@ async function renderConfig(){
             title="o mesmo e-mail cadastrado em Authentication → Users no Supabase; ao criar o usuário lá, o CRM liga sozinho"
             style="min-width:200px">
           <span class="meio-sub" title="${c.auth_id?"login ligado":"sem login ainda"}">${c.auth_id?"🔑":"—"}</span>
-          <select data-cargo="${c.id}">
+          <select data-cargo="${c.id}" aria-label="Cargo">
             <option value="">cargo…</option>
             ${[["advogado","advogado(a)"],["estagiario","estagiário(a)"],["recepcao","recepção"],["assistente","assistente (IA)"]]
               .map(([v,r])=>`<option value="${v}" ${c.cargo===v?"selected":""}>${r}</option>`).join("")}
@@ -46815,13 +46809,6 @@ function nbsDoCaso(k){
 // cliente marcados e, embaixo, o índice com a data e o tipo de cada prazo do mês. Mesmas datas da aba Prazos (na transição,
 // só o Microsoft To Do); nada escreve no To Do. As setas trocam o mês; o dia marcado com mais de um prazo lista todos.
 // F673 · a mini agenda e o Mês da aba Prazos andam juntos: o mesmo mês (_pzMes) e o dia clicado abre a aba nele
-function miniAgenda(k){
-  if(!k || !k.cliente_id) return "";
-  if(k.cliente_id!==_pzCliId){ _pzCliId = k.cliente_id; _pzMes = null; _pzDia = null; }
-  // F835 · a mini agenda abre recolhida numa linha "Próximo prazo"; o mês inteiro fica a um clique e a escolha vale até fechar o CRM
-  return `<section class="ma" aria-label="Agenda do cliente"><details class="ma-dt"${_maAberta ? " open" : ""} ontoggle="_maAberta=this.open"><summary>${maProximo(k.cliente_id, k.id)}</summary><div id="ma-cli">${maConteudo(k.cliente_id)}</div></details></section>`;
-}
-let _maAberta = false;
 // F1075 · plano da ficha (05.12.2026): a linha vira "Próximo passo": o item aberto mais urgente deste caso (ou do cliente),
 // o que é e quem age. O vencido mais antigo vem antes do futuro. Todas as naturezas, como na aba Lembretes.
 function maProximo(cliId, casoId){
@@ -48254,7 +48241,7 @@ function linhaTempoCaso(k){
   if(ini){ const d0 = new Date(ini), h = new Date(), m = (h.getFullYear()-d0.getFullYear())*12 + h.getMonth()-d0.getMonth() - (h.getDate()<d0.getDate()?1:0);
     const a = Math.floor(m/12), r = m%12;
     tot = [a ? `${a} ${a>1?"anos":"ano"}` : "", r ? `${r} ${r>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
-  const ltc = `<div class="ltc" aria-label="Linha do tempo do caso">${tot ? `<div class="ltc-k">Total desde o 1º contato</div><div class="ltc-t">${tot}</div>` : ""}<div class="ltc-bar jn-l" role="tablist" aria-label="Fases do caso">${bar}${tudo}</div></div>`;
+  const ltc = `<div class="ltc" aria-label="Linha do tempo do caso">${tot ? `<div class="ltc-k">Total desde o 1º contato</div><div class="ltc-t">${tot}</div>` : ""}<div class="ltc-bar jn-l" role="group" aria-label="Fases do caso">${bar}${tudo}</div></div>`;
   // a linha do tempo ocupa o lugar da fila das fases, dentro da mesma faixa (o resumo da etapa atual segue logo abaixo)
   return resto ? resto.replace(/<div class="jn-l"[^>]*>([\s\S]*?)<\/div>/, (m, sobra)=>ltc.replace("</div></div>", `${sobra.trim()}</div></div>`)).replace('class="tr-so-fases ', 'class="tr-so-fases ltc-faixa ') : `<section class="ltc-faixa">${ltc}</section>`;
 }
@@ -50358,8 +50345,8 @@ function linhaDoTempo(ands){
   const banner = bannerTxt || mencTxt ? `<div class="tl-banner tl-banner-um">${[bannerTxt, mencTxt].filter(Boolean).join(" <span class=\"tl-banner-sep\">·</span> ")}${
     bannerTxt ? `<button class="btn-mini" onclick="liTudoNaFicha('${casoId}')" title="✔ marcar todas como lidas"><span aria-hidden="true">✔ Lidas</span><span class="sr-only">✔ marcar todas como lidas</span></button>` : ""}</div>` : "";
   const fixHtml = fixos.length ? `<ul class="timeline tl-fixos" aria-label="Prazos das anotações">${fixos.map(a=>li(a).replace('<li class="', '<li class="tl-fixo ')).join("")}</ul>` : "";
-  return banner + fixHtml + `<ul class="timeline">${corpo || fixHtml ? corpo
-    : "<p class='meio-sub'>Sem andamentos ainda: escreva o primeiro no campo acima.</p>"}</ul>`;
+  return banner + fixHtml + `<ul class="timeline">${corpo}</ul>` + (corpo || fixHtml ? ""
+    : "<p class='meio-sub'>Sem andamentos ainda: escreva o primeiro no campo acima.</p>");
 }
 const TL_VISIVEIS = 3, _tlAntigos = new Set();   // F241 · os casos em que se abriu a linha do tempo inteira, na sessão
 function tlVerAntigos(bt, casoId){
@@ -65572,7 +65559,6 @@ function tqAbrir(casoId, id){
   pcliMontar(); setTimeout(armarVoltar, 0);
 }
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
-
 // marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])
 function tqMarcar(texto, iso){
   const t = esc(texto);
@@ -65580,26 +65566,6 @@ function tqMarcar(texto, iso){
   const d = iso.slice(8,10), m = iso.slice(5,7), a = iso.slice(0,4);
   const rx = new RegExp(`\\[PRAZO ${d}\\.${m}\\.${a}\\]|\\b0?${+d}/0?${+m}(/(${a}|${a.slice(2)}))?\\b`, "g");
   return t.replace(rx, s=>`<mark>${s}</mark>`);
-}
-function tqVer(casoId, id, btn){
-  const it = btn.closest(".tq-it"), aberto = it.querySelector(".tq-orig");
-  if(aberto){ aberto.remove(); btn.textContent = "Ver"; btn.setAttribute("aria-expanded","false"); return; }
-  const r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id), a = r && r.andamentos;
-  if(!a) return;
-  const quando = new Date(a.criado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(",", " ·");
-  it.insertAdjacentHTML("beforeend", `<div class="tq-orig"><div class="tq-meta">${tqAvatar(a.autor_id)}${quando}</div>
-    <div class="tq-orig-txt">${tqMarcar(a.texto||"", r.lembrar_em)}</div>
-    <button type="button" class="tq-link" onclick="tqIr('${casoId}','${a.id}')">Ir à anotação</button></div>`);
-  btn.textContent = "Fechar"; btn.setAttribute("aria-expanded","true");
-}
-// rola até a anotação, se estiver à vista, ou até o cartão dos Andamentos do Escritório, e a destaca
-function tqIr(casoId, andId){
-  const raiz = document.getElementById(`tq-${casoId}`)?.closest(".db-col-esq, .caso-dir") || document;
-  const alvo = raiz.querySelector(`[data-and="${andId}"]:not(button)`) || raiz.querySelector(".db-desp");
-  if(!alvo) return;
-  alvo.scrollIntoView({behavior:"smooth", block:"center"});
-  alvo.classList.add("tq-foco");
-  setTimeout(()=>alvo.classList.remove("tq-foco"), 1600);
 }
 // F989 · 🔑 PORTAIS: pede à extensão de coletas do notebook que entre nos portais (PJe, eproc, e-SAJ, PAT) e
 // colete. A senha de cada portal mora na extensão; aqui só passa o código do segundo fator, que a extensão

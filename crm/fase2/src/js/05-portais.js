@@ -878,12 +878,6 @@ function abrirERecursos(casoId, andId){
   if(nup) copiar(formatarNup(nup), "NUP copiado 🖥");
   window.open(linkERecursos(nup), "_blank", "noopener");
 }
-function abrirSmbot(cliId){
-  const c=D.cliPorId.get(cliId)||{};
-  const tel=(c.telefone||"").replace(/\D/g,"");
-  if(tel) copiar(tel, "Telefone copiado — cole na busca do SMBot 💬");
-  window.open(cfgApp("smbot_url")||"https://www.smsolucoesdigital.com.br/", "_blank", "noopener");
-}
 // o costume do Paulo: viu a atualização, abre o processo. Este botão abre
 // TODOS de uma vez — e quando o navegador barrar as abas extras (pop-up),
 // diz exatamente onde clicar para liberar de vez.

@@ -1236,13 +1236,6 @@ function nbsDoCaso(k){
 // cliente marcados e, embaixo, o índice com a data e o tipo de cada prazo do mês. Mesmas datas da aba Prazos (na transição,
 // só o Microsoft To Do); nada escreve no To Do. As setas trocam o mês; o dia marcado com mais de um prazo lista todos.
 // F673 · a mini agenda e o Mês da aba Prazos andam juntos: o mesmo mês (_pzMes) e o dia clicado abre a aba nele
-function miniAgenda(k){
-  if(!k || !k.cliente_id) return "";
-  if(k.cliente_id!==_pzCliId){ _pzCliId = k.cliente_id; _pzMes = null; _pzDia = null; }
-  // F835 · a mini agenda abre recolhida numa linha "Próximo prazo"; o mês inteiro fica a um clique e a escolha vale até fechar o CRM
-  return `<section class="ma" aria-label="Agenda do cliente"><details class="ma-dt"${_maAberta ? " open" : ""} ontoggle="_maAberta=this.open"><summary>${maProximo(k.cliente_id, k.id)}</summary><div id="ma-cli">${maConteudo(k.cliente_id)}</div></details></section>`;
-}
-let _maAberta = false;
 // F1075 · plano da ficha (05.12.2026): a linha vira "Próximo passo": o item aberto mais urgente deste caso (ou do cliente),
 // o que é e quem age. O vencido mais antigo vem antes do futuro. Todas as naturezas, como na aba Lembretes.
 function maProximo(cliId, casoId){
