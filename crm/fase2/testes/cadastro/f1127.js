@@ -83,7 +83,7 @@ const conf = (nome, v, x) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  "
   await ctx.unroute(ANOT);
 
   // 3 · linha sem caso: não espera nada
-  await p.evaluate(id => { fecharPainelCli(); const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = id; document.body.appendChild(el); abrirPainelCli(el); }, cA.id);
+  await p.evaluate(id => { fecharPainelCli(); D.casosDoCliente.delete(id); const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = id; document.body.appendChild(el); abrirPainelCli(el); }, cA.id);   // F1155 · tira os casos do cliente: com caso, o painel traz as anotações deles
   await p.waitForTimeout(400);
   conf("sem caso, o quadro diz que não há anotação", !(await esqueleto()) && /Sem anotação/.test(await ult()), await ult());
 
