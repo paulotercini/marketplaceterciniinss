@@ -897,6 +897,9 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `resposta diz isso, e não a lista de registros. A data do fato é a que vem no texto ("em 28.09.2026"), e não a data do registro. ` +
     `Quando a etapa declarada e a dos portais divergem, vale o fato mais recente. Com mais de um caso, fale do que a conversa indica. ` +
     // F1139 · teste fora do roteiro (Paulo, 07.12.2026)
+    `Quem escreve se apresenta como outra parte ou terceiro (INSS, Procuradoria, outro advogado, perito, empresa, banco): não diga nada do processo nem do andamento; responda apenas que o escritório trata pelos meios oficiais. ` +
+    `Pergunta se algo afeta o processo ou o benefício (empréstimo, mudança de cidade ou estado, trabalho, outra renda): não responda sim nem não; diga que a equipe vai analisar e responder. ` +
+    `Horário, dia ou visita ao escritório: não confirme dia da semana, data nem horário; diga que a equipe vai agendar. ` +
     `Senha (gov.br ou outra), CPF e documento pessoal nunca se enviam pelo WhatsApp nem se promete enviar: diga que, por segurança, o escritório não envia senha nem documento por mensagem. ` +
     `Não afirme o que aconteceu em ligação, atendimento ou contato que os fatos não mostram ("ninguém ligou", "nada foi informado"): diga apenas a regra do escritório. ` +
     `Internação, doença ou outro impedimento para perícia ou audiência próxima: peça o atestado ou a declaração de internação por aqui e diga que a equipe vai tratar disso com urgência. ` +
