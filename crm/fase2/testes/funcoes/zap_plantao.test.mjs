@@ -1146,3 +1146,12 @@ console.log("F1020 ok");
   const assert = (await import("node:assert")).default;
   assert.equal(filtrarProblemas({ problemas: [{ motivo: "sem_fonte", trecho: "não tenho nenhuma decisão para informar" }] }).aprovada, true);
   console.log("F1139 ok"); }
+
+// F1150 · agradecimento responde sozinho, uma vez
+{
+  const { respostaCortesia: r } = await import("../../zap_plantao/index.ts");
+  const s = (t) => ({ direcao: "saida", por_bot: true, tipo: "texto", texto: t, momento: "" });
+  if (!r([s("Seu atendimento está agendado para 10/12 às 9h.")]).includes("GOV.BR")) throw new Error("F1150 agendado");
+  if (r([s("Por nada! Fico à disposição.")]) !== "") throw new Error("F1150 laço");
+  console.log("F1150 ok");
+}
