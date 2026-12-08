@@ -714,6 +714,21 @@ console.log("formal: ok");
     assert.equal(inc[1].p_marcado, "2026-11-18");
     assert.equal(inc[2].p_telefone, "", "sem telefone no evento, o banco usa o da ficha");
   }
+  { // F973 ampliado (08.12.2026): busca na semana seguinte; sem 001 na semana, aceita 002; além de 7 dias fica de fora
+    const dias = [{ data: "2026-11-13", livres: { "001": [{ inicio: "10:30", eventoId: "vg1" }], "002": [] } },
+      { data: "2026-11-16", eventos: [] },
+      { data: "2026-11-18", eventos: [{ id: "b1", atendimento: true, tipo: "002", inicio: "09:00", nome: "Cliente Teste D", telefone: "5500000000005" }] },
+      { data: "2026-11-23", eventos: [{ id: "b2", atendimento: true, tipo: "001", inicio: "09:00", nome: "Cliente Teste E", telefone: "5500000000006" }] }];
+    const ag = async (a, p) => a === "disponibilidade" ? { ok: true, dias: p.profissional === "paulo" ? dias : [] } : { ok: true };
+    const feitos = [], b = async (nome, c) => { feitos.push([nome, c]);
+      if (nome === "agenda_antecipar_liberada") return "l1";
+      if (nome === "agenda_espera_pegar") return { liberada: { profissional: "paulo", data: "2026-11-13", evento_id: "vg1" }, candidatos: [] };
+      return null; };
+    await m.anteciparDia("2026-11-13", ag, b, agora);
+    const inc = feitos.find((f) => f[0] === "agenda_antecipar_incluir")[1];
+    assert.equal(inc.p_nome, "Cliente Teste D", "sem 001 em 7 dias, o 002 da semana");
+    assert.equal(inc.p_marcado, "2026-11-18");
+  }
   { // a ferramenta do Agendador
     const [feitos, b] = banco({ zap_plantao_agenda: { telefone: "5500000000002", cliente_id: null, nome_ficha: null, ligada: true }, agenda_espera_ligada: true, agenda_espera_incluir_ia: { incluido: true } });
     const ag = async (a, p) => a === "agendamentosFuturos" ? { ok: true, agendamentos: [{ id: "x", atendimento: true, data: "2099-12-01", inicio: "09:00", profissional: "paulo" }] } : { ok: true, dias: [] };
