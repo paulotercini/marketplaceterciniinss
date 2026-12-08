@@ -806,7 +806,7 @@ function menuEventoAgenda(el, ev){
   const por = autoriaAgenda(ev).longa;
   m.innerHTML = (por ? `<div class="aq-menu-por">${esc(por)}</div>` : "") + op("editar","Editar") + (ev.confirmado ? "" : op("confirmar","Confirmar"))
     + (podeMexer ? op("remarcar","Remarcar") : "")
-    + (podeMexer ? op("cancelar","Cancelar") : "")
+    + op("cancelar","Cancelar")
     + (podeCadastrar() ? op("chegou","Chegou para o atendimento") : "")
     + op("abrir","Abrir cliente")
     + (ev.origemCrm ? op("whats","Copiar mensagem de WhatsApp") : "");
