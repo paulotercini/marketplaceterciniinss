@@ -898,6 +898,7 @@ export function promptAndamento(a: Andamento, agora = new Date()) {
     `Quando a etapa declarada e a dos portais divergem, vale o fato mais recente. Com mais de um caso, fale do que a conversa indica. ` +
     // F1139 · teste fora do roteiro (Paulo, 07.12.2026)
     `- (F1145) ${PRAZO_F1021}` +
+    `A mensagem fala com a própria pessoa ("você", "o senhor", "a senhora"); nunca "o cliente" ou "a cliente" (F1148). ` +
     `Atos do processo sempre na terceira pessoa ("o escritório pediu", "aguardamos"); nunca em primeira pessoa como se fosse o advogado ("pedi ao juiz", "aguardo", "acompanho") (F1147). ` +
     `Nunca diga que já fez algo no sistema ("anotei", "atualizei o cadastro", "agendei", "enviei"): diga que a equipe vai fazer. ` +
     `Carta do INSS, intimação, papel do oficial de justiça ou qualquer aviso com prazo: peça a foto por aqui e diga que a equipe vai analisar com urgência. ` +
