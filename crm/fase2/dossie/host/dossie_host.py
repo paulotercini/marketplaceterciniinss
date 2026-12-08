@@ -109,6 +109,11 @@ def tratar(msg, raiz):
         os.makedirs(os.path.dirname(destino), exist_ok=True)
         with open(destino, 'wb') as f:
             f.write(base64.b64decode(msg['b64']))
+        # renomeação: o arquivo do nome antigo (mesmo documento) sai da mesma pasta
+        if msg.get('antigo'):
+            velho = os.path.join(os.path.dirname(destino), seguro(msg['antigo']))
+            if velho != destino and dentro(pasta, velho) and os.path.isfile(velho):
+                os.remove(velho)
         return {'ok': True, 'caminho': destino}
     if msg.get('acao') == 'previus':
         # só lê: a busca não cria pasta de cliente. Devolve os caminhos; o conteúdo vem um por mensagem

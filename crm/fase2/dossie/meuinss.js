@@ -60,7 +60,13 @@
           else falhas.push(`${fonte} · ${arquivo}: ${r.ok ? 'o portal não devolveu PDF' : `HTTP ${r.status}`}${msg ? ` — ${msg}` : ''}`);
           return;
         }
-        const s = await D.salvar(cliente, fonte, arquivo, u8);
+        // laudo, carta e extrato: nome pelo conteúdo (data, espécie, resultado); o nome antigo sai da pasta
+        let nome = arquivo, antigo = null;
+        if (opts && opts.nomear) {
+          try { nome = R.nomeInss(opts.nomear, opts.nb, await R.textoPdf(u8)) || arquivo; } catch (e) { nome = arquivo; }
+          if (nome !== arquivo) antigo = arquivo;
+        }
+        const s = await D.salvar(cliente, fonte, nome, u8, undefined, antigo);
         ok.push(`${fonte} · ${arquivo}${s.crm && s.crm !== 'ok' ? ` (CRM: ${s.crm})` : ''}`);
       } catch (e) { falhas.push(`${fonte} · ${arquivo}: ${e.message || e}`); }
     }
@@ -143,19 +149,19 @@
       procBenef: true, reprLegal: true, perMedica: true, compReclusao: true, dadosGerais: true,
       dtIniPer: null, dtFimPer: null, dtIniRecl: null, dtFimRecl: null };
     for (const nb of nbs) {
-      await pdf('Cartas de concessao', `Carta de concessao NB ${nb}`, `${API}calculoBeneficioServices/concalPdf/${nb}`);
-      await pdf('Laudos', `Laudo medico NB ${nb}`, `${API}laudomedicoservices/pdf/${nb}`);
+      await pdf('Cartas de concessao', `Carta de concessao NB ${nb}`, `${API}calculoBeneficioServices/concalPdf/${nb}`, { nomear: 'carta', nb });
+      await pdf('Laudos', `Laudo medico NB ${nb}`, `${API}laudomedicoservices/pdf/${nb}`, { nomear: 'laudo', nb });
       // Benefício antigo/cessado: com TODAS as opções o INSS responde 500 "parâmetros
       // informados" (5 de 7 NBs em 12.10.2026, justo os sem carta). Segunda tentativa
       // só com os dados gerais (o padrão da tela); se ainda não vier, é "não existe".
       const antesF = falhas.length;
       await pdf('Extrato do beneficio', `Extrato de informacoes do beneficio NB ${nb}`, `${API}formDinServices/gerarDossie/${nb}`,
-        { method: 'POST', headers: Object.assign({}, cab, { 'Content-Type': 'application/json' }), body: JSON.stringify(dossieTudo) });
+        { method: 'POST', headers: Object.assign({}, cab, { 'Content-Type': 'application/json' }), body: JSON.stringify(dossieTudo), nomear: 'extrato', nb });
       if (falhas.length > antesF && /HTTP 500/.test(falhas[falhas.length - 1])) {
         falhas.pop();
         const antesF2 = falhas.length;
         await pdf('Extrato do beneficio', `Extrato de informacoes do beneficio NB ${nb} (dados gerais)`, `${API}formDinServices/gerarDossie/${nb}`,
-          { method: 'POST', headers: Object.assign({}, cab, { 'Content-Type': 'application/json' }),
+          { method: 'POST', headers: Object.assign({}, cab, { 'Content-Type': 'application/json' }), nomear: 'extrato', nb,
             body: JSON.stringify(Object.assign({}, dossieTudo, { todos: false, valorBenef: false, pgtoBenef: false, instBenef: false,
               depBenef: false, revBenef: false, procBenef: false, reprLegal: false, perMedica: false, compReclusao: false })) });
         if (falhas.length > antesF2 && /HTTP 500/.test(falhas[falhas.length - 1])) {

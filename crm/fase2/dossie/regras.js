@@ -350,7 +350,88 @@
       + 'Nenhum documento disponivel. O portal informou:\n- ' + m.inexistentes.join('\n- ') + '\n';
   }
 
-  const API = { nomeSeguro, slug, pastaCliente, jwt, comoPdf, mensagemDoPortal, ehExameDeImagem, textoSeguroDesemprego, cadastroDoCnis, textoCadunico, textoTransparencia, b64, janela12Meses, nupsDaLista, clienteDoRecurso, filaDePedidos, SESSAO_CAIU, FONTE_PORTAL, textoSemCadastro };
+
+  // ── Nome dos PDFs do INSS pelo conteúdo (laudo, carta, extrato) ─────────
+  // Os PDFs do Meu INSS trazem o texto em Tj com WinAnsi; o extrato usa fonte
+  // Type0 com CID = código − 29 (conferido em 08.12.2026). Acento pode vir
+  // trocado: os padrões casam só o trecho ASCII. Falhou, devolve null e a
+  // extensão mantém o nome antigo.
+  async function textoPdf(u8) {
+    const bin = Array.from(u8, c => String.fromCharCode(c)).join('');
+    const toks = [];
+    const re = /stream\r?\n([\s\S]*?)endstream/g; let m;
+    while ((m = re.exec(bin))) {
+      let t;
+      try {
+        const bytes = Uint8Array.from(m[1], c => c.charCodeAt(0));
+        // lê pedaço a pedaço: o "\r\n" antes de endstream faz o fluxo acusar lixo no fim
+        const rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+        t = '';
+        try { for (let c; !(c = await rd.read()).done;) t += Array.from(c.value, x => String.fromCharCode(x)).join(''); } catch (e) { /* fim com lixo */ }
+      } catch (e) { continue; }
+      for (const x of t.matchAll(/\(((?:\\[\s\S]|[^\\)])*)\)\s*Tj/g)) {
+        let v = x[1].replace(/\\([nrtfb]|[\s\S])/g, (_, c) => ({ n: '\n', r: '\r', t: '\t', f: '\f', b: '\b' }[c] || c));
+        if (v.length % 2 === 0 && v.length && [...v].every((c, i) => i % 2 || c === '\0'))
+          v = [...v].filter((_, i) => i % 2).map(c => String.fromCharCode(c.charCodeAt(0) + 29)).join('');
+        if (v.trim()) toks.push(v.trim());
+      }
+    }
+    return toks.join(' | ');
+  }
+
+  const dIso = d => d ? d.split('/').reverse().join('-') : '';
+  const cidFmt = c => c ? c.replace(/^([A-Z]\d{2})(\d)$/, '$1.$2') : '';
+  const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const ESP_SABI = [[/acidente/i, 94], [/doen/i, 31], [/invalidez/i, 32], [/amparo|deficiente/i, 87]];
+  const D_ = '(\\d{2}/\\d{2}/\\d{4})';
+
+  // uma perícia (bloco do laudo) → { data, esp, res, dcb, cid }
+  function pericia(b) {
+    const g = r => (b.match(r) || [])[1] || '';
+    if (/Dt Exame:/.test(b)) {                                      // SABI (até 2024)
+      const ben = g(/Benef\S*cio: \| ([^|]+)/);
+      const esp = (ESP_SABI.find(([r]) => r.test(ben)) || [])[1] || '';
+      const r = g(/Resultado: \| ([^|]+)/);
+      return { data: dIso(g(new RegExp('Dt Exame: \\| ' + D_))), esp, cid: g(/CID: \| ([A-Z]\d{2,3})/),
+        res: /n\S*o existe incapacidade/i.test(r) ? 'CAPAZ' : /existe incapacidade/i.test(r) ? 'INCAPAZ' : '',
+        dcb: dIso(g(new RegExp('Cessa\\S* do ?(?: \\|)? Benef\\S*cio: \\| ' + D_))) };
+    }
+    const f = b.match(/(\d{1,2}) de ([A-Za-zÀ-ÿ]+) de (\d{4})\./);     // PMF: data no fecho
+    const mes = f ? MESES.indexOf(f[2].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')) + 1 : 0;
+    const cap = g(/Capacidade Laborativa \| ((?:N\S*o )?[Hh]ouve comprova\S* da incapacidade)/);
+    return { data: mes ? `${f[3]}-${String(mes).padStart(2, '0')}-${f[1].padStart(2, '0')}` : '',
+      esp: g(/Esp\S*cie\/NB: \| (\d{2})\//), cid: g(/CID Principal \| ([A-Z]\d{2,3})/),
+      res: /^n/i.test(cap) ? 'CAPAZ' : cap ? 'INCAPAZ' : '',
+      dcb: dIso(g(new RegExp('Data d[ae] Cessa\\S*[^|]*\\| ' + D_))) };
+  }
+
+  function nomeInss(tipo, nb, txt) {
+    if (!txt) return null;
+    const g = r => (txt.match(r) || [])[1] || '';
+    if (tipo === 'laudo') {
+      const blocos = txt.split(/(?=Dt Exame: \||Protocolo PMF: \|)/).filter(b => /^(Dt Exame|Protocolo PMF):/.test(b)).map(pericia).filter(p => p.data);
+      if (!blocos.length) return null;
+      blocos.sort((a, b) => a.data.localeCompare(b.data));
+      const u = blocos[blocos.length - 1];
+      const esp = u.esp || (blocos.find(p => p.esp) || {}).esp;
+      return [u.data, 'Laudo', esp && `B${esp}`, `NB ${nb}`, u.res, u.dcb && `DCB ${u.dcb}`, cidFmt(u.cid),
+        blocos.length > 1 && `(${blocos.length} pericias)`].filter(Boolean).join(' ');
+    }
+    if (tipo === 'carta') {
+      const der = dIso(g(new RegExp('REQUERIDO EM ' + D_))), dib = dIso(g(new RegExp('A PARTIR DE ' + D_)));
+      if (!der && !dib) return null;
+      return [dib || der, 'Carta', g(/\((\d{2})\)/) && `B${g(/\((\d{2})\)/)}`, `NB ${nb}`, der && `DER ${der}`, dib && `DIB ${dib}`].filter(Boolean).join(' ');
+    }
+    if (tipo === 'extrato') {
+      const esp = g(/Esp\S*cie: \| (\d{2}) -/), sit = g(/Situa\S*: \| ([A-Z]+)/);
+      const der = dIso(g(new RegExp('requerimento: \\| ' + D_))), dib = dIso(g(new RegExp('cio do \\| benef\\S*cio: \\| ' + D_)));
+      if (!esp && !sit) return null;
+      return [dib || der, 'Extrato', esp && `B${esp}`, `NB ${nb}`, sit, sit === 'CESSADO' && g(new RegExp('CESSADO EM ' + D_)) && `DCB ${dIso(g(new RegExp('CESSADO EM ' + D_)))}`].filter(Boolean).join(' ');
+    }
+    return null;
+  }
+
+  const API = { nomeSeguro, slug, pastaCliente, jwt, comoPdf, mensagemDoPortal, ehExameDeImagem, textoSeguroDesemprego, cadastroDoCnis, textoCadunico, textoTransparencia, b64, janela12Meses, nupsDaLista, clienteDoRecurso, filaDePedidos, SESSAO_CAIU, FONTE_PORTAL, textoSemCadastro, textoPdf, nomeInss };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else raiz.DOSSIE_REGRAS = API;
 })(typeof window !== 'undefined' ? window : globalThis);
