@@ -1245,7 +1245,7 @@ function abrirPainelCli(el){
   // F685 · o painel não abre sobre a ficha de outro cliente: a ficha aberta fecha e a lista volta à largura inteira
   if(clienteAberto) fecharFicha(false);
   fecharExt(); _ext = null; clearTimeout(el._ult); esconderUltAnot();
-  _pcli = {el, cliId:el.dataset.cli||"", casos:el.dataset.casos||"", sel:el.dataset.sel||""};
+  _pcli = {el, cliId:el.dataset.cli||"", casos:el.dataset.casos||(D.casosDoCliente.get(el.dataset.cli)||[]).map(k=>k.id).join(","), sel:el.dataset.sel||""};
   pcliMontar(); setTimeout(armarVoltar, 0);   // F828 · o voltar fecha o painel
 }
 function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0); _pcli = null; document.body.classList.remove("pcli-aberto"); document.getElementById("pcli")?.remove(); document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); }
