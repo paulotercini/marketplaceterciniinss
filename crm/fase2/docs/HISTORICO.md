@@ -1697,3 +1697,4 @@ A 4ª rodada dos 50 testes (47 de 50 decisões certas, nota média 7,92) mostrou
 - F1141 (08.12.2026): sugestão de andamento: terceiro que se diz INSS ou outra parte não recebe dado; "isso afeta o processo?" vai à equipe; não confirma dia nem horário de visita.
 - F1142 (08.12.2026): sugestão de andamento: reclamação contra o escritório (OAB, prazo perdido, falta de aviso) vai ao Dr. Paulo sem discussão; nunca conclui que não cabe recurso ou perda de prazo.
 - F1143 (08.12.2026): encaminhamentos das regras fora do roteiro citam o Dr. Paulo e a Dra. Amanda juntos (Paulo, 07.12).
+- F1144 (08.12.2026): sugestão de andamento não diz que já fez algo no sistema; carta ou intimação com prazo pede foto e vai com urgência; previsão de data só se perguntada.
