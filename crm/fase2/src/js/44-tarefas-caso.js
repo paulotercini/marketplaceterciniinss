@@ -137,7 +137,6 @@ function tqAbrir(casoId, id){
   pcliMontar(); setTimeout(armarVoltar, 0);
 }
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
-
 // marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])
 function tqMarcar(texto, iso){
   const t = esc(texto);
@@ -145,24 +144,4 @@ function tqMarcar(texto, iso){
   const d = iso.slice(8,10), m = iso.slice(5,7), a = iso.slice(0,4);
   const rx = new RegExp(`\\[PRAZO ${d}\\.${m}\\.${a}\\]|\\b0?${+d}/0?${+m}(/(${a}|${a.slice(2)}))?\\b`, "g");
   return t.replace(rx, s=>`<mark>${s}</mark>`);
-}
-function tqVer(casoId, id, btn){
-  const it = btn.closest(".tq-it"), aberto = it.querySelector(".tq-orig");
-  if(aberto){ aberto.remove(); btn.textContent = "Ver"; btn.setAttribute("aria-expanded","false"); return; }
-  const r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id), a = r && r.andamentos;
-  if(!a) return;
-  const quando = new Date(a.criado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(",", " ·");
-  it.insertAdjacentHTML("beforeend", `<div class="tq-orig"><div class="tq-meta">${tqAvatar(a.autor_id)}${quando}</div>
-    <div class="tq-orig-txt">${tqMarcar(a.texto||"", r.lembrar_em)}</div>
-    <button type="button" class="tq-link" onclick="tqIr('${casoId}','${a.id}')">Ir à anotação</button></div>`);
-  btn.textContent = "Fechar"; btn.setAttribute("aria-expanded","true");
-}
-// rola até a anotação, se estiver à vista, ou até o cartão dos Andamentos do Escritório, e a destaca
-function tqIr(casoId, andId){
-  const raiz = document.getElementById(`tq-${casoId}`)?.closest(".db-col-esq, .caso-dir") || document;
-  const alvo = raiz.querySelector(`[data-and="${andId}"]:not(button)`) || raiz.querySelector(".db-desp");
-  if(!alvo) return;
-  alvo.scrollIntoView({behavior:"smooth", block:"center"});
-  alvo.classList.add("tq-foco");
-  setTimeout(()=>alvo.classList.remove("tq-foco"), 1600);
 }

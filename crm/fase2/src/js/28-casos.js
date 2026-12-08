@@ -1398,7 +1398,7 @@ function linhaTempoCaso(k){
   if(ini){ const d0 = new Date(ini), h = new Date(), m = (h.getFullYear()-d0.getFullYear())*12 + h.getMonth()-d0.getMonth() - (h.getDate()<d0.getDate()?1:0);
     const a = Math.floor(m/12), r = m%12;
     tot = [a ? `${a} ${a>1?"anos":"ano"}` : "", r ? `${r} ${r>1?"meses":"mês"}` : ""].filter(Boolean).join(" e ") || "menos de um mês"; }
-  const ltc = `<div class="ltc" aria-label="Linha do tempo do caso">${tot ? `<div class="ltc-k">Total desde o 1º contato</div><div class="ltc-t">${tot}</div>` : ""}<div class="ltc-bar jn-l" role="tablist" aria-label="Fases do caso">${bar}${tudo}</div></div>`;
+  const ltc = `<div class="ltc" aria-label="Linha do tempo do caso">${tot ? `<div class="ltc-k">Total desde o 1º contato</div><div class="ltc-t">${tot}</div>` : ""}<div class="ltc-bar jn-l" role="group" aria-label="Fases do caso">${bar}${tudo}</div></div>`;
   // a linha do tempo ocupa o lugar da fila das fases, dentro da mesma faixa (o resumo da etapa atual segue logo abaixo)
   return resto ? resto.replace(/<div class="jn-l"[^>]*>([\s\S]*?)<\/div>/, (m, sobra)=>ltc.replace("</div></div>", `${sobra.trim()}</div></div>`)).replace('class="tr-so-fases ', 'class="tr-so-fases ltc-faixa ') : `<section class="ltc-faixa">${ltc}</section>`;
 }
