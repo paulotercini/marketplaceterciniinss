@@ -7922,9 +7922,10 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 @media (pointer:coarse){.tq-imp{width:44px;height:44px}}
   /* F1109 · aviso fixo até 31/12/2026 (pedido do Paulo, 07.12): atribuição do CRM não vai ao To Do */
   #aviso-atrib-todo{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 1);pointer-events:none;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;background:var(--p-ambar-3);color:var(--p-vermelho-19);border-top:1px solid var(--p-vermelho-19)}
+  body:has(#tela-login:not([style*="none"])) #aviso-atrib-todo{display:none}
+  .aviso-ico{vertical-align:-2px;margin-right:6px;flex:none}
 </style>
 </head>
-.aviso-ico{vertical-align:-2px;margin-right:6px;flex:none}
 <body>
 
 <div class="login" id="tela-login">
