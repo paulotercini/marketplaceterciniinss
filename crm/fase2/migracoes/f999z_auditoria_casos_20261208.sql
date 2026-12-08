@@ -27,7 +27,7 @@ update casos set encerrado_em=now(), arquivados=coalesce(arquivados,'{}')||jsonb
 update casos c set nb=v.nb from (values ('d3a25134','1928598177'),('7c36fce8','2335339006'),('fe537f99','7242495289'),('bf9d846e','2103671672'),('b4363a0b','2447300942'),('d1b5ec82','2128833048'),('b1339507','7185887080'),('0198d4b7','1751462380'),('6c74a0eb','1894912109'),('6ee852a0','1652745499'),('9dda8439','1652745499'),('9fe66915','7282802263'),('2be2717e','2411036080'),('a05eb31f','1968097284'),('1b56e869','2142126906')) v(p,nb)
  where c.id::text like v.p||'%' and coalesce(c.nb,'')='' and c.encerrado_em is null;
 insert into andamentos(caso_id,autor_id,texto,origem,origem_id,publico)
-select id,'774d9790-a100-47e8-bb4c-87084ad6bb6f','🔎 Auditoria de documentos trocados entre casos (08.12.2026, decisão do Paulo): '||m,'app','san:auditoria-20261208:'||id,false from (values
+select id,'774d9790-a100-47e8-bb4c-87084ad6bb6f'::uuid,'🔎 Auditoria de documentos trocados entre casos (08.12.2026, decisão do Paulo): '||m,'app','san:auditoria-20261208:'||id,false from (values
 ('7205fa57-d6c2-5c9e-8814-774691450861'::uuid,'andamentos do MS 5032313-29.2026 e do NUP 44236.965532/2025-62 foram levados ao caso que tem esses números; cópias já existentes lá ficaram aqui.'),
 ('8bd21864-dfa8-53b7-8434-d29556914e75','recebidos andamentos do MS 5032313-29.2026 que estavam no caso do outro recurso.'),
 ('e4d81e22-476f-5291-b65b-b838a7582005','sentença e tarefa do processo 5000015-21.2026 foram levadas ao caso judicial.'),
@@ -42,5 +42,5 @@ select id,'774d9790-a100-47e8-bb4c-87084ad6bb6f','🔎 Auditoria de documentos t
 ('6739b1de-c38f-5d44-afb1-f61c7fa855f9','retirado o CNJ 5000351-74.2026, que é a ação do caso judicial; o recurso segue o NUP 44233313900202512.'),
 ('855e85ca-a4d4-5012-83b0-a0853c736962','recebidos o processo 5000798-47.2025, o NB 717.669.252-2 e o conteúdo do caso duplicado 22bd884f.')
 ) v(id,m)
-union all select c.id,'774d9790-a100-47e8-bb4c-87084ad6bb6f','🔎 Auditoria de documentos trocados entre casos (08.12.2026, decisão do Paulo): NB de origem '||c.nb||' lançado, conferido no Drive ou no e-Recursos.','app','san:auditoria-20261208:nb:'||c.id,false
+union all select c.id,'774d9790-a100-47e8-bb4c-87084ad6bb6f'::uuid,'🔎 Auditoria de documentos trocados entre casos (08.12.2026, decisão do Paulo): NB de origem '||c.nb||' lançado, conferido no Drive ou no e-Recursos.','app','san:auditoria-20261208:nb:'||c.id,false
  from casos c where c.id::text like any(array['d3a25134%','7c36fce8%','fe537f99%','bf9d846e%','b4363a0b%','d1b5ec82%','b1339507%','0198d4b7%','6c74a0eb%','6ee852a0%','9dda8439%','9fe66915%','2be2717e%','a05eb31f%','1b56e869%']);
