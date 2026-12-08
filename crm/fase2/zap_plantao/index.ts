@@ -1664,14 +1664,19 @@ export async function responderEspera(msg: string, chamar = agenda, banco = rpc,
   return responder("aceitou");
 }
 
-// F973 · na véspera de cada dia de atendimento (dia útil, 14h), a vaga Livre sem ninguém da lista de espera é oferecida
-// apenas ao primeiro cliente agendado no próximo dia de atendimento do mesmo profissional, com a mesma numeração (Paulo, 30.11.2026)
+// F973 · na véspera de cada dia de atendimento (dia útil, 14h a 17h), a vaga Livre sem ninguém da lista de espera é oferecida
+// a um cliente agendado nos 7 dias seguintes com o mesmo profissional; F1160 (Paulo, 08.12.2026): busca na semana seguinte inteira,
+// de preferência a mesma numeração (001 com 001, 002 com 002), e passa ao próximo quando o primeiro não pode receber a oferta
 export async function anteciparDia(data: string, chamar = agenda, banco = rpc, agora = Date.now()) {
   const feitas: Record<string, unknown>[] = [];
+  const limite = new Date(Date.parse(data + "T12:00:00Z") + 7 * 86400e3).toISOString().slice(0, 10);
   for (const prof of PROFS) {
     const dias = ((await chamar("disponibilidade", { profissional: prof, dias: 15 })).dias || []).filter((z: any) => !z.bloqueado);
-    const dia = dias.find((z: any) => z.data === data), prox = dias.find((z: any) => z.data > data && !z.foraDoPrograma);
-    if (!dia || !prox) continue;
+    const dia = dias.find((z: any) => z.data === data);
+    const semana = dias.filter((z: any) => z.data > data && z.data <= limite)
+      .flatMap((z: any) => (z.eventos || []).map((ev: any) => ({ ...ev, data: z.data })))
+      .filter((ev: any) => ev.atendimento && ev.nome && (ev.telefone || ev.clienteId));
+    if (!dia || !semana.length) continue;
     const usados = new Set<string>();
     for (const t of ["001", "002"]) for (const l of dia.livres?.[t] || []) {
       if (!l.eventoId || !ofertavel({ data, inicio: l.inicio }, agora)) continue;
@@ -1679,14 +1684,16 @@ export async function anteciparDia(data: string, chamar = agenda, banco = rpc, a
       if (!id) continue;
       const lista = await oferecerEspera(id, chamar, banco, agora);
       if (lista.motivo !== "ninguém da lista cabe nesta vaga") { feitas.push({ vaga: l.eventoId, lista }); continue; }
-      const c = (prox.eventos || []).filter((ev: any) => ev.atendimento && ev.tipo === t && ev.nome && ev.telefone && !usados.has(ev.id))
-        .sort((a: any, b: any) => String(a.inicio).localeCompare(String(b.inicio)))[0];
-      if (!c) continue;
-      usados.add(c.id);
-      // o nome é o do evento (telefone de casal segue o nome agendado); Matão e quem já está na lista ficam de fora no banco
-      const esp = await banco("agenda_antecipar_incluir", { p_liberada: id, p_nome: c.nome, p_telefone: c.telefone, p_cliente: c.clienteId || null,
-        p_tipo: t, p_prof: prof, p_marcado: prox.data, p_ate: data });
-      if (esp) feitas.push({ vaga: l.eventoId, antecipar: await oferecerEspera(id, chamar, banco, agora) });
+      const ordem = (ev: any) => `${ev.tipo === t ? 0 : 1}${ev.data}${ev.inicio}`;
+      const fila = semana.filter((ev: any) => !usados.has(ev.id)).sort((a: any, b: any) => ordem(a).localeCompare(ordem(b)));
+      for (const c of fila) {
+        usados.add(c.id);
+        // nome do evento (telefone de casal segue o nome agendado); sem telefone no evento, o banco usa o da ficha;
+        // Matão, quem já está na lista e quem já recebeu oferta hoje ficam de fora no banco
+        const esp = await banco("agenda_antecipar_incluir", { p_liberada: id, p_nome: c.nome, p_telefone: c.telefone || "", p_cliente: c.clienteId || null,
+          p_tipo: t, p_prof: prof, p_marcado: c.data, p_ate: data });
+        if (esp) { feitas.push({ vaga: l.eventoId, antecipar: await oferecerEspera(id, chamar, banco, agora) }); break; }
+      }
     }
   }
   return { feitas };
