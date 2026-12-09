@@ -1,6 +1,6 @@
 // node --experimental-strip-types crm/fase2/testes/funcoes/atendimento_transcricao.test.mjs
 import assert from "node:assert/strict";
-const { falas, limparResumo, promptResumo, PADRAO } = await import("../../atendimento_transcricao/index.ts");
+const { falas, limparResumo, promptResumo, PADRAO, mascarar, contextoTexto, promptConferir, limparConferencia, PROMPT_CONFERIR } = await import("../../atendimento_transcricao/index.ts");
 
 const w = (text, speaker_id, start, type = "word") => ({ text, speaker_id, start, end: start + 0.4, type });
 const r = falas([
@@ -29,4 +29,26 @@ assert.match(PADRAO, /perícia por Matão/);
 assert.match(PADRAO, /contada do dia do atendimento/);
 // linha em branco só fica junto de lista, e uma só
 assert.equal(limparResumo("Tem 58 anos.\n\n\nSolicitei:\n- RG;\n- CTPS.\n\nVerificar em 15/12."), "Tem 58 anos.\nSolicitei:\n- RG;\n- CTPS.\n\nVerificar em 15/12.");
-console.log("atendimento_transcricao: 4 grupos ok");
+// F1162 · Conferir agora: números longos saem, datas ficam
+assert.equal(mascarar("CPF 700.100.201-33, NB 6123456780, tel 16 99999-0000, DER 02/12/2026, retorno 15/12."),
+  "CPF [número], NB [número], tel [número], DER 02/12/2026, retorno 15/12.");
+const ctx = { idade: 61, sexo: "F", profissao: "diarista", casos: [{ beneficio: "Aux. Incapacidade Temporária", fase: "escritorio", der: "02/12/2026", documentos_do_beneficio: "RG\nRelatório médico" }],
+  documentos: ["CNIS · CNIS completo.pdf"], anotacoes: ["Tem 61 anos. CPF 70010020133."] };
+const ct = contextoTexto(ctx);
+assert.match(ct, /^Cliente: 61 anos, F, diarista\./);
+assert.match(ct, /Caso: beneficio: Aux\. Incapacidade Temporária; fase: escritorio; der: 02\/12\/2026\./);
+assert.match(ct, /costuma pedir[\s\S]*Relatório médico/);
+assert.match(ct, /já guardados no CRM:\n- CNIS · CNIS completo\.pdf/);
+assert.doesNotMatch(ct, /70010020133/);
+assert.match(contextoTexto({}), /já guardados no CRM: nenhum\./);
+assert.match(promptConferir("[00:00] Falante 2: meu CPF é 700.100.201-33", ctx, "09/12/2026"), /09\/12\/2026, ainda em andamento[\s\S]*Dados do CRM[\s\S]*CPF é \[número\]/);
+// a resposta vira lista: só rótulos válidos, sem marcador nem negrito, sem repetir, até 3
+assert.deepEqual(limparConferencia("Pendências:\n- **Perguntar:** se já pediu no INSS.\n2) pedir: relatório do ortopedista — atual.\nComentário solto\nConferir: qualidade de segurado.\nPerguntar: se já pediu no INSS."),
+  ["Perguntar: se já pediu no INSS.", "Pedir: relatório do ortopedista, atual.", "Conferir: qualidade de segurado."]);
+assert.deepEqual(limparConferencia("Nada pendente até aqui."), []);
+assert.equal(limparConferencia(Array.from({ length: 12 }, (_, i) => `Pedir: documento ${i}`).join("\n")).length, 3);
+assert.match(PROMPT_CONFERIR, /no máximo 3/);
+assert.match(PROMPT_CONFERIR, /deixe de fora/);
+assert.match(PROMPT_CONFERIR, /Sem conclusão de direito/);
+assert.doesNotMatch(PROMPT_CONFERIR, /—/);
+console.log("atendimento_transcricao: 5 grupos ok");

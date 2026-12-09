@@ -4871,8 +4871,25 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
   #aviso-atrib-todo{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 1);pointer-events:none;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;background:var(--p-ambar-3);color:var(--p-vermelho-19);border-top:1px solid var(--p-vermelho-19)}
   body:has(#tela-login:not([style*="none"])) #aviso-atrib-todo{display:none}
   .aviso-ico{vertical-align:-2px;margin-right:6px;flex:none}
-</style>
-</head>
-
 /* os botões flutuantes (Sugestões, agenda do WhatsApp) cobriam o último Agendar e o Incluir da lista de espera */
 .aq{padding-bottom:72px}
+/* F1162 · Conferir agora: o botão ao lado do Parar e o quadro de pendências no canto da tela */
+.conf-bt{white-space:nowrap}
+.conf-ficha{margin-top:4px;padding:4px 8px;border:1px solid var(--borda);border-radius:999px;background:var(--p-branco);color:var(--azul);font:600 12px var(--f-ui,inherit);cursor:pointer}
+.conf-bt[disabled]{opacity:.6;cursor:wait}
+.conferir-painel{position:fixed;right:16px;bottom:16px;z-index:var(--z-janela);width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;
+  background:var(--p-branco);color:var(--texto);border:1px solid var(--borda);border-radius:var(--raio,8px);box-shadow:var(--sombra-janela,0 8px 24px rgba(28,40,64,.14));padding:12px 14px;font:13px/1.45 var(--f-ui,inherit)}
+.conferir-painel header{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.conferir-painel header small{color:var(--cinza);flex:1}
+.conf-fechar{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--cinza);padding:0 2px}
+.conferir-painel ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.conferir-painel li{display:flex;gap:8px;align-items:flex-start}
+.conf-rot{flex:none;min-width:70px;text-align:center;padding:1px 6px;border-radius:999px;font-size:12px;font-weight:600;background:var(--placa);color:var(--texto)}
+.conf-perguntar{background:var(--sist-f);color:var(--azul-escuro)}
+.conf-pedir{background:var(--prox-f);color:var(--prox)}
+.conf-conferir{background:var(--p-roxo-1);color:var(--p-roxo-10)}
+.conf-msg{margin:4px 0}
+.conf-erro{color:var(--venc)}
+.conf-nota{margin:8px 0 0;color:var(--cinza);font-size:12px}
+</style>
+</head>

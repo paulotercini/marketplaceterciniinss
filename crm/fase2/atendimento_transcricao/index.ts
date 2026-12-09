@@ -8,8 +8,13 @@
 // Não grava nada: o texto vai ao campo da anotação para a pessoa conferir e só fica no Anotar. O áudio não é
 // guardado no CRM. Somente colaborador ativo (verify_jwt = true). Segredos: ELEVENLABS_API_KEY, ANTHROPIC_API_KEY.
 //
+// F1162 (pedido do Paulo de 09.12.2026): o Conferir agora manda, no meio do atendimento, o texto já transcrito
+// e os dados do CRM (JSON com conferir: true); o Claude devolve as pendências para resolver com o cliente presente:
+// perguntas a fazer, documentos a pedir e pontos a conferir, sem conclusão de direito. Nada é gravado.
+//
 // Pedido: POST com o áudio no corpo (Content-Type audio/webm, audio/mp4…)
 // Resposta: { texto, resumo?, falantes, minutos } · { erro }
+// Pedido JSON: { texto } → { resumo } · { texto, conferir: true, contexto } → { pendencias: ["Perguntar: …", …] } (até 3)
 
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
@@ -197,6 +202,93 @@ export function limparResumo(t: string) {
     .join("\n").trim();
 }
 
+// F1162 · o CPF, o NB, o processo e o telefone saem antes de ir ao modelo; a data fica (como em caso_resumo)
+const RX_DATA = /\b\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}\b/g;
+export function mascarar(s: unknown) {
+  const datas: string[] = [];
+  const t = String(s ?? "").replace(RX_DATA, (m) => `\u0000${datas.push(m) - 1}\u0000`);
+  return t.replace(/\d[\d.\-/ ]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 8 ? "[número]" : m))
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => datas[Number(i)]);
+}
+
+export const PROMPT_CONFERIR = `Você ajuda o Dr. Paulo Tercini, advogado previdenciário que atua sempre pelo segurado, DURANTE um atendimento presencial que ainda está acontecendo. Você recebe a transcrição do que foi falado até agora e os dados que o CRM do escritório já tem do cliente. Aponte apenas o essencial: o que, se não for resolvido enquanto o cliente ainda está na sala, muda o resultado do caso ou obriga a chamá-lo de novo. O Dr. Paulo lerá isto no meio da conversa; cada linha a mais é trabalho a mais para ele.
+
+Responda só com linhas, no máximo 3, da mais importante para a menos importante, cada uma começando por um destes rótulos:
+Perguntar: dado que falta para decidir o benefício em discussão e que só o cliente sabe (exemplos: data da última contribuição, se já pediu no INSS e o resultado, desde quando não consegue trabalhar, com quem mora e a renda da casa, se houve acidente ou CAT, se trabalhou sem registro, se recebe outro benefício).
+Pedir: documento que o cliente deve trazer ou providenciar e que não aparece entre os documentos já guardados no CRM nem foi dito como entregue.
+Conferir: ponto que o Dr. Paulo deve olhar no CNIS, no processo ou no sistema antes de concluir (exemplos: qualidade de segurado diante da última contribuição citada, data de cessação ou prazo próximo, requerimento anterior, divergência entre o que o cliente disse e o que o CRM registra).
+
+Regras:
+- Só entra o que é decisivo para o benefício em discussão e precisa do cliente presente. O que pode ser pedido depois por mensagem, o que é rotina de todo caso e o que é apenas conveniente ficam de fora.
+- Nada que já foi respondido na conversa ou que o CRM já registra.
+- Cada linha com uma frase curta, de até 20 palavras, própria deste cliente; nada de orientação genérica que serviria a qualquer cliente.
+- Sem conclusão de direito: não diga que tem ou não tem direito, nem qual benefício cabe; não cite artigo de lei, súmula nem tema.
+- A conversa de acolhimento, o caso de outra pessoa e a hipótese usada como exemplo não geram pendência.
+- "Falante N" é só a ordem de quem falou; deduza pelo conteúdo quem é o advogado e quem é o cliente. Não mencione a gravação, a transcrição nem os falantes.
+- Não escreva CPF, número de benefício, telefone nem senha.
+- Na dúvida entre incluir e deixar de fora, deixe de fora. Se nada for essencial até aqui, responda apenas: Nada pendente até aqui.`;
+
+type CasoCtx = { beneficio?: string; especie?: string; fase?: string; etapa?: string; der?: string; dib?: string; dcb?: string; decisao?: string; resultado?: string; exigencia?: string; documentos_do_beneficio?: string };
+export type ContextoConferir = { idade?: number | string; sexo?: string; profissao?: string; casos?: CasoCtx[]; documentos?: string[]; anotacoes?: string[] };
+
+// os dados do CRM viram texto curto para o modelo, sem números longos
+export function contextoTexto(c: ContextoConferir = {}) {
+  const l: string[] = [];
+  const cli = [c.idade != null && c.idade !== "" ? `${c.idade} anos` : "", c.sexo || "", c.profissao || ""].filter(Boolean).join(", ");
+  if (cli) l.push(`Cliente: ${cli}.`);
+  for (const k of (c.casos || []).slice(0, 6)) {
+    const campos = Object.entries(k).filter(([n, v]) => v && n !== "documentos_do_beneficio").map(([n, v]) => `${n}: ${String(v).slice(0, 200)}`);
+    l.push(`Caso: ${campos.join("; ") || "sem dados"}.`);
+    if (k.documentos_do_beneficio) l.push(`Documentos que o escritório costuma pedir para esse benefício:\n${String(k.documentos_do_beneficio).slice(0, 2500)}`);
+  }
+  const ds = (c.documentos || []).slice(0, 80).map((d) => String(d).slice(0, 120));
+  l.push(ds.length ? `Documentos já guardados no CRM:\n- ${ds.join("\n- ")}` : "Documentos já guardados no CRM: nenhum.");
+  const an = (c.anotacoes || []).slice(0, 5).map((a) => String(a).slice(0, 800));
+  if (an.length) l.push(`Anotações anteriores do escritório:\n${an.join("\n---\n")}`);
+  return mascarar(l.join("\n"));
+}
+
+export function promptConferir(texto: string, ctx: ContextoConferir, dia: string) {
+  return `Atendimento de ${dia}, ainda em andamento.\n\nDados do CRM:\n${contextoTexto(ctx)}\n\nTranscrição até agora:\n${mascarar(texto)}`;
+}
+
+// o que volta do modelo: só as linhas com rótulo, sem marcador, negrito nem travessão, no máximo 3 (só o essencial, pedido do Paulo)
+export function limparConferencia(t: string) {
+  const ls = String(t || "").split("\n").map((l) => l.replace(/\*\*|__/g, "").replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").replace(/\s+[—–]\s+/g, ", ").replace(/[—–]/g, "-").trim());
+  if (ls.some((l) => /^nada pendente/i.test(l)) && !ls.some((l) => /^(perguntar|pedir|conferir)\s*:/i.test(l))) return [];
+  const vistos = new Set<string>(), out: string[] = [];
+  for (const l of ls) {
+    const m = l.match(/^(perguntar|pedir|conferir)\s*:\s*(.+)$/i);
+    if (!m) continue;
+    const linha = `${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}: ${m[2].trim()}`;
+    if (vistos.has(linha.toLowerCase())) continue;
+    vistos.add(linha.toLowerCase()); out.push(linha);
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
+async function conferir(texto: string, ctx: ContextoConferir, dia: string): Promise<string[] | null> {
+  if (!CHAVE_IA) { console.log("conferir: sem ANTHROPIC_API_KEY"); return null; }
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
+      body: JSON.stringify({
+        model: MODELO_IA, max_tokens: 4000, fallbacks: "default", output_config: { effort: "low" }, system: PROMPT_CONFERIR,
+        messages: [{ role: "user", content: [{ type: "text", text: promptConferir(texto, ctx, dia) }] }],
+      }),
+    });
+    if (!r.ok) { console.log("conferir: Claude", r.status); return null; }
+    const d = await r.json();
+    if (d.stop_reason === "refusal") return null;
+    return limparConferencia((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(""));
+  } catch (e) {
+    console.log("conferir:", String(e).slice(0, 200));
+    return null;
+  }
+}
+
 async function resumir(texto: string, dia: string) {
   if (!CHAVE_IA) { console.log("resumo: sem ANTHROPIC_API_KEY"); return ""; }
   try {
@@ -239,6 +331,10 @@ if (typeof Deno !== "undefined") {
       const b = await req.json().catch(() => ({}));
       const texto = String(b.texto || "").slice(0, 300000);
       if (!texto.trim()) return json({ erro: "sem texto para resumir" }, 400);
+      if (b.conferir) {   // F1162: as pendências do atendimento em curso
+        const pend = await conferir(texto, (b.contexto && typeof b.contexto === "object") ? b.contexto : {}, dia);
+        return pend ? json({ pendencias: pend }) : json({ erro: "a conferência falhou, tente de novo" }, 502);
+      }
       return json({ resumo: await resumir(texto, dia) });
     }
     if (!/^(audio|video)\//.test(tipo)) return json({ erro: "envie o áudio da gravação" }, 400);
