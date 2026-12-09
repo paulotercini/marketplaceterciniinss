@@ -1201,6 +1201,7 @@ async function carregarAgenda(prof){
   try{ agq.cache[prof] = await agendaApi("disponibilidade", {profissional:prof}); agq.erro = null; agq.em = Date.now(); }
   catch(e){ agq.erro = e; }
   finally{ agq.carregando[prof] = false; fim(agq.cache[prof]); }
+  if(agq.cache[prof] && D.clientes) conciliarMarcasAgenda(prof);   // F1162
   if(prof===agq.prof){ agq.disp = agq.cache[prof] || null;
     if(agq.disp && (!agq.sel || !agq.disp.dias.some(d=>d.data===agq.sel))) agq.sel = (agq.disp.dias.find(d=>!d.bloqueado)||agq.disp.dias[0]||{}).data || null; }
   return agq.cache[prof];

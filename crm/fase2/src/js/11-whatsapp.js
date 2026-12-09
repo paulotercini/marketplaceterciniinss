@@ -1244,7 +1244,7 @@ function itensDoCalendario(){
     (k.prazos_tribunal||[]).forEach(p=>{ const d=dataDoPrazo(p);
       if(d && !(p.fim && p.fim===k.prazo) && !respostaAoPrazo(k, p)) push(d,"prazo",`${c.nome}: ${ROT_PRAZO[p.sistema]||p.sistema||"tribunal"}: ${p.ato||"intimação"}${p.situacao==="findo"?" (venceu sem resposta)":""}`,c.id,pz); });
   });
-  (D.clientes||[]).forEach(c=>{ const a=(c.campos||{}).agenda_quarta;
+  (D.clientes||[]).forEach(c=>{ const a=marcaAtual(c);
     if(a && a.data) push(a.data,"atend",`${c.nome}: atendimento presencial`,c.id,{hora:a.inicio||""}); });
   (D.eventos||[]).filter(e=>e.status!=="cancelada").forEach(e=>{
     const k=D.casoPorId.get(e.caso_id), c=k&&D.cliPorId.get(k.cliente_id);

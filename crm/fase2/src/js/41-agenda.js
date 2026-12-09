@@ -947,8 +947,36 @@ async function alternarNaoAntecipar(cliId){
   aviso(nao ? "Este cliente não receberá oferta para antecipar o atendimento." : "Este cliente volta a receber oferta para antecipar o atendimento.");
   render();
 }
-function chipAgendaCliente(c){
+// F1162 · a marca campos.agenda_quarta só mudava pelo Agendar e pelo Cancelar do CRM: o atendimento remarcado ou
+// desmarcado direto no Google (ou por outra via) deixava na ficha a data antiga. A marca é conferida com a agenda
+// carregada: devolve a marca certa, null se o atendimento sumiu do dia, ou a própria marca quando não há como saber.
+function marcaAtual(c){
   const a = (c.campos||{}).agenda_quarta;
+  if(!a || !a.data) return a;
+  const r = agq.cache[a.profissional||"paulo"], dias = (r && r.dias) || [];
+  if(!dias.length || a.data > dias[dias.length-1].data) return a;
+  const doDia = dias.find(d=>d.data===a.data);
+  if(doDia && doDia.bloqueado) return a;   // o dia bloqueado vem sem eventos: não prova nada
+  const evs = dias.flatMap(d=>(d.eventos||[]).map(e=>({...e, data:e.data||d.data})))
+    .filter(e=>e.atendimento && !e.vaga && e.data>=hoje() && (e.id===a.eventId || eventoDaPessoa(e, {id:c.id, tel:c.telefone, nome:c.nome})))
+    .sort((x, y)=>(x.data+x.inicio).localeCompare(y.data+y.inicio));
+  const e = evs.find(x=>x.id===a.eventId) || evs[0];
+  if(!e) return doDia ? null : a;
+  if(e.id===a.eventId && e.data===a.data && e.inicio===a.inicio) return a;
+  return {...a, eventId:e.id, data:e.data, inicio:e.inicio, tipo:e.tipo||a.tipo, ...(e.modalidade?{modalidade:e.modalidade}:{})};
+}
+// grava a marca conferida nos clientes do profissional que acabou de carregar (só quando diverge)
+async function conciliarMarcasAgenda(prof){
+  for(const c of (D.clientes||[])){
+    const a = (c.campos||{}).agenda_quarta;
+    if(!a || !a.data || a.data<hoje() || (a.profissional||"paulo")!==prof) continue;
+    const n = marcaAtual(c);
+    if(n===a) continue;
+    try{ await gravarCamposBalcao(c, x=>{ if(n) x.agenda_quarta = n; else delete x.agenda_quarta; return x; }); }catch(e){}
+  }
+}
+function chipAgendaCliente(c){
+  const a = marcaAtual(c);
   if(!a || !a.data || a.data<hoje()) return "";
   return botaoNaoAntecipar(c) + `<button class="chip aq-chip" onclick="agq.prof='${a.profissional||"paulo"}';agq.disp=agq.cache[agq.prof]||null;agq.sel='${a.data}';irPara('agendaq')" title="abrir a agenda nesse dia">Atendimento ${a.modalidade==="online"?"Online":"Presencial"} ${siglaData(a.data)} às ${hmTxt(a.inicio)}${a.profissional?` · ${esc(nomeProf(a.profissional))}`:""}</button>`;
 }
