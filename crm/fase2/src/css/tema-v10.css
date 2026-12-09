@@ -4665,7 +4665,9 @@ html[data-tema="v10"] .md-msg .pzc-lista{border:0;border-radius:0}
 .aq-sem{margin:8px 0 16px}
 .aq-sem h4{margin:16px 0 8px;font-size:14px;font-weight:500;color:var(--texto)}
 .aq-sem h4:first-child{margin-top:0}
-.aq-sem .aq-vaga{flex-direction:row;min-width:0;padding:4px 12px;border-radius:8px;font-size:12px;font-weight:500}
+/* a hora cabia cortada na caixa de 48px (17px de fonte); na agenda, 14px com algarismos de largura fixa */
+.aq-sem .pzc-dia b{font-size:14px;font-variant-numeric:tabular-nums}
+.aq-sem .aq-vaga{flex-direction:row;align-items:center;justify-content:center;min-width:0;padding:4px 12px;border-radius:8px;font-size:12px;font-weight:500}
 .aq-recesso{margin:16px 0 0;font-size:12px;color:var(--cinza)}
 .app.celular .aq-sem .aq-vaga{min-height:44px}
 /* E3.1f · Corrigir hoje na linha única: a lista de Lembretes no Meu Dia; o ⋯ abre as ações de apoio; no celular, o dia e o total no alto */
@@ -4871,3 +4873,6 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
   .aviso-ico{vertical-align:-2px;margin-right:6px;flex:none}
 </style>
 </head>
+
+/* os botões flutuantes (Sugestões, agenda do WhatsApp) cobriam o último Agendar e o Incluir da lista de espera */
+.aq{padding-bottom:72px}
