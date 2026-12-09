@@ -7931,6 +7931,24 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 
 /* os botões flutuantes (Sugestões, agenda do WhatsApp) cobriam o último Agendar e o Incluir da lista de espera */
 .aq{padding-bottom:72px}
+/* F1162 · Conferir agora: o botão ao lado do Parar e o quadro de pendências no canto da tela */
+.conf-bt{white-space:nowrap}
+.conf-ficha{margin-top:4px;padding:3px 8px;border:1px solid var(--borda);border-radius:999px;background:var(--branco,var(--p-branco,#fff));color:var(--azul);font:600 11px var(--f-ui,inherit);cursor:pointer}
+.conf-bt[disabled]{opacity:.6;cursor:wait}
+.conferir-painel{position:fixed;right:16px;bottom:16px;z-index:9000;width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;
+  background:var(--branco,var(--p-branco,#fff));color:var(--texto);border:1px solid var(--borda);border-radius:var(--raio,8px);box-shadow:var(--sombra-janela,0 8px 24px rgba(28,40,64,.14));padding:12px 14px;font:13px/1.45 var(--f-ui,inherit)}
+.conferir-painel header{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.conferir-painel header small{color:var(--cinza);flex:1}
+.conf-fechar{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--cinza);padding:0 2px}
+.conferir-painel ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.conferir-painel li{display:flex;gap:8px;align-items:flex-start}
+.conf-rot{flex:none;min-width:70px;text-align:center;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600;background:var(--placa);color:var(--texto)}
+.conf-perguntar{background:var(--sist-f,#E4EDFF);color:var(--azul-escuro,#1A56C7)}
+.conf-pedir{background:var(--prox-f,#FBF1E0);color:var(--prox,#8F5400)}
+.conf-conferir{background:#F3E8FD;color:#6B2FA3}
+.conf-msg{margin:4px 0}
+.conf-erro{color:var(--venc,#B3261E)}
+.conf-nota{margin:8px 0 0;color:var(--cinza);font-size:11px}
 <body>
 
 <div class="login" id="tela-login">
@@ -26738,6 +26756,7 @@ function quadroProblemasPA(c, ks){
 // F537 · no celular: a tela fica acesa enquanto grava (Wake Lock) e cada trecho de 5 s fica guardado no aparelho (IndexedDB);
 // a gravação interrompida (saiu do app, recarregou a página) volta com Continuar, e os trechos vão juntos a um resumo só
 let atendRec = null, atendGravado = null, atendEnviando = false, atendParou = false, atendTela = null;
+let atendVivo = null, atendConferindo = false;   // F1162 · a gravação em curso, para o Conferir agora
 const GRAV_BANCO = "crm_gravacao";
 function gravBanco(){ return new Promise((ok, erro)=>{ const r = indexedDB.open(GRAV_BANCO, 1);
   r.onupgradeneeded = ()=>{ r.result.createObjectStore("partes", {autoIncrement:true}); r.result.createObjectStore("meta"); };
@@ -26775,10 +26794,17 @@ function botaoGravarAtend(){
     : ["Gravar", "gravar a conversa do atendimento e transcrever"];
   return `<button type="button" id="atend-gravar" class="adr-bt${atendRec?" gravando":""}" title="${frase}" ${atendEnviando?"disabled":""} onclick="if(!atendRec&&!atendGravado)atendCaso=null;gravarAtendimento()"><span aria-hidden="true">${rot}</span><span class="sr-only">${frase}</span></button>`
     + (cont && !atendEnviando && !atendRec ? `<button type="button" id="atend-transcrever" class="adr-bt" title="transcrever o que já foi gravado" onclick="transcreverAtendimento()">Transcrever</button>` : "")
-    + (g && !atendEnviando && !atendRec ? `<button type="button" id="atend-descartar" class="adr-bt" title="descartar a gravação" onclick="descartarGravacao()">Descartar</button>` : "");
+    + (g && !atendEnviando && !atendRec ? `<button type="button" id="atend-descartar" class="adr-bt" title="descartar a gravação" onclick="descartarGravacao()">Descartar</button>` : "")
+    + botaoConferirAtend();
 }
 function descartarGravacao(){ atendGravado = null; gravLimpar(); pintarGravarAtend(); }
+// F1162 · o Conferir agora, ao lado do Parar enquanto grava: as pendências do que foi falado até aqui, sem parar a gravação
+function botaoConferirAtend(){
+  if(!atendRec || !podeGravarCaso()) return "";
+  return `<button type="button" class="adr-bt conf-bt" title="conferir pendências do que foi falado até aqui, sem parar a gravação" ${atendConferindo?"disabled":""} onclick="conferirAgora()">${atendConferindo?"Conferindo":"Conferir agora"}</button>`;
+}
 function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever"].forEach(i=>document.getElementById(i)?.remove());
+  document.querySelectorAll(".conf-bt").forEach(e=>e.remove());
   const b = document.getElementById("atend-gravar"); if(b) b.outerHTML = botaoGravarAtend();
   const f = document.getElementById("ficha-gravar"); if(f) f.outerHTML = botaoGravarFicha(f.dataset.cli);
   const k = document.getElementById("caso-gravar"); if(k) k.outerHTML = botaoGravarCaso(D.casoPorId.get(k.dataset.caso)); }
@@ -26795,7 +26821,7 @@ function botaoGravarFicha(cliId){
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e transcrever"];
-  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_MIC}</button>`;
+  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_MIC}</button>` + botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"');
 }
 // F543 · o microfone ao lado de Escrever no caso grava direto naquele caso (pedido do Paulo, 11.11.2026)
 function botaoGravarCaso(k){
@@ -26856,13 +26882,14 @@ async function gravarAtendimento(){
   if(!ant) await gravLimpar();
   gravOp("meta", "readwrite", s=>s.put({inicio, cli, caso, nseg: seg + 1}, "atual"));
   atendGravado = null; atendCli = cli; atendCaso = caso;
+  atendVivo = {rec, antes, partes, tipoBlob, cli, caso};
   rec.ondataavailable = e=>{ if(e.data.size){ partes.push(e.data); gravOp("partes", "readwrite", s=>s.add({seg, data: e.data, tipo: tipoBlob})); } };
   const trilha = stream.getTracks()[0];
   if(trilha) trilha.onended = ()=>{ if(rec.state !== "inactive") rec.stop(); };   // o iPhone encerra o microfone ao sair do app
   rec.onerror = ()=>{ if(rec.state !== "inactive") rec.stop(); };
   rec.onstop = ()=>{
     stream.getTracks().forEach(t=>t.stop());
-    atendRec = null; telaSoltar();
+    atendRec = null; atendVivo = null; telaSoltar();
     const parou = atendParou; atendParou = false;
     const segs = antes.concat(new Blob(partes, {type: tipoBlob})).filter(b=>b.size >= 2000);
     if(!segs.length){ gravLimpar(); pintarGravarAtend(); return aviso("Gravação curta demais"); }
@@ -26888,20 +26915,74 @@ function ouvirMicrofone(stream, rec){
     if(++n === 12 && pico < 3) aviso("O microfone não está captando som. Confira a entrada de áudio do aparelho e toque em Parar", false);
   }, 500);
 }
+// o envio à função atendimento_transcricao, com a sessão renovada no 401
+async function postAtend(q, body, tipo){
+  const url = CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/functions/v1/atendimento_transcricao";
+  const enviar = ()=>fetch(url + q, {method:"POST", body, headers:{apikey:CONFIG.ANON_KEY,
+    Authorization:"Bearer " + (sessao ? sessao.access_token : CONFIG.ANON_KEY), "Content-Type": tipo}});
+  let r = await enviar();
+  if(r.status === 401 && sessao && await renovar()) r = await enviar();
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.erro || `erro ${r.status}`);
+  return d;
+}
+// F1162 · os dados do CRM que a conferência cruza com a conversa: idade, casos, documentos guardados e anotações recentes
+function contextoConferir(cliId, casoId){
+  const c = cliId && D.cliPorId.get(cliId); if(!c) return {};
+  const civ = typeof civilDe === "function" ? civilDe(c) : {};
+  const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado" && (!casoId || k.id===casoId || !k.pre_caso)).slice(0, 6);
+  const br = v=>v ? String(v).slice(0,10).split("-").reverse().join("/") : "";
+  const casos = ks.map(k=>({beneficio: k.beneficio || (typeof tituloCaso==="function" ? tituloCaso(k) : ""), especie: k.especie || "", fase: k.fase || "", etapa: k.etapa || "",
+    der: br(k.der), dib: br(k.dib), dcb: br(k.dcb), decisao: br(k.decisao_em), resultado: k.resultado || "", exigencia: typeof k.exigencia === "string" ? k.exigencia : "",
+    documentos_do_beneficio: (typeof docDe === "function" && (docDe(k.beneficio)||{}).itens) || ""}));
+  const documentos = (D.anexos||[]).filter(a=>a.cliente_id===cliId && a.origem!=="transcricao").map(a=>a.nome).filter(Boolean).slice(0, 80);
+  const notas = ((c.campos||{}).atendimento||[]).slice(-3).map(n=>n.texto).filter(Boolean);
+  const ands = clienteAberto===cliId && Array.isArray(D._andsFicha) ? D._andsFicha.filter(a=>a.texto && !a.excluir).slice(0, 4).map(a=>a.texto) : [];
+  return {idade: c.dn && typeof idadeDe === "function" ? idadeDe(c.dn) : "", sexo: c.sexo || "", profissao: c.profissao || civ.profissao || "",
+    casos, documentos, anotacoes: notas.concat(ands).slice(0, 5)};
+}
+async function conferirAgora(){
+  const v = atendVivo; if(!v || atendConferindo) return;
+  atendConferindo = true; pintarGravarAtend();
+  painelConferir({carregando:true});
+  try{
+    try{ v.rec.requestData(); }catch(e){}
+    await new Promise(r=>setTimeout(r, 600));   // o trecho em curso chega ao ondataavailable
+    const segs = v.antes.concat(new Blob(v.partes, {type: v.tipoBlob})).filter(b=>b.size >= 2000);
+    if(!segs.length) throw new Error("grave um pouco mais antes de conferir");
+    const textos = []; let seg = 0;
+    for(const b of segs){
+      let x; try{ x = await postAtend(`?resumo=nao&desde=${Math.round(seg)}`, b, b.type || "audio/webm"); }
+      catch(e){ if(/nenhuma fala|curta demais/.test(e.message)) continue; throw e; }
+      if(x.texto) textos.push(x.texto);
+      seg += x.segundos || (x.minutos || 0) * 60;
+    }
+    if(!textos.length) throw new Error("nenhuma fala reconhecida até aqui");
+    const d = await postAtend("", JSON.stringify({texto: textos.join("\n"), conferir: true, contexto: contextoConferir(v.cli || atendCli || clienteAberto, v.caso)}), "application/json");
+    painelConferir({itens: d.pendencias || [], minutos: Math.max(1, Math.round(seg / 60))});
+  }catch(e){
+    painelConferir({erro: String(e.message||e).slice(0, 160)});
+  }finally{ atendConferindo = false; pintarGravarAtend(); }
+}
+// o quadro fica no canto da tela, por cima de qualquer tela do CRM; nada é gravado
+function painelConferir(o){
+  let p = document.getElementById("conferir-painel");
+  if(!p){ p = document.createElement("aside"); p.id = "conferir-painel"; p.className = "conferir-painel"; p.setAttribute("role", "region"); p.setAttribute("aria-live", "polite"); document.body.appendChild(p); }
+  const hora = new Date().toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+  const corpo = o.carregando ? `<p class="conf-msg">Conferindo o que foi falado até aqui…</p>`
+    : o.erro ? `<p class="conf-msg conf-erro">A conferência falhou (${esc(o.erro)}). A gravação continua; toque em Conferir agora para tentar de novo.</p>`
+    : !o.itens.length ? `<p class="conf-msg">Nada pendente até aqui.</p>`
+    : `<ul>${o.itens.map(l=>{ const m = String(l).match(/^(Perguntar|Pedir|Conferir):\s*(.*)$/) || [null, "", l];
+        return `<li><span class="conf-rot conf-${esc(m[1].toLowerCase()||"x")}">${esc(m[1])}</span><span>${esc(m[2])}</span></li>`; }).join("")}</ul>`;
+  p.innerHTML = `<header><b>Pendências do atendimento</b><small>${o.carregando ? "" : `${hora}${o.minutos ? ` · ${o.minutos} min de conversa` : ""}`}</small>
+    <button type="button" class="conf-fechar" aria-label="Fechar as pendências" onclick="document.getElementById('conferir-painel').remove()">×</button></header>${corpo}
+    <p class="conf-nota">Sugestões para conferir com o cliente. Nada foi gravado no CRM.</p>`;
+}
 async function transcreverAtendimento(){
   const g = atendGravado; if(!g || atendEnviando) return;
   atendEnviando = true; pintarGravarAtend();
   try{
-    const url = CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/functions/v1/atendimento_transcricao";
-    const post = async (q, body, tipo)=>{
-      const enviar = ()=>fetch(url + q, {method:"POST", body, headers:{apikey:CONFIG.ANON_KEY,
-        Authorization:"Bearer " + (sessao ? sessao.access_token : CONFIG.ANON_KEY), "Content-Type": tipo}});
-      let r = await enviar();
-      if(r.status === 401 && sessao && await renovar()) r = await enviar();
-      const d = await r.json().catch(()=>({}));
-      if(!r.ok) throw new Error(d.erro || `erro ${r.status}`);
-      return d;
-    };
+    const post = postAtend;
     let d;
     // F644: a transcrição e o resumo vão em chamadas separadas; juntos, o atendimento longo passava dos 150 s da função (504)
     {   // F537: cada trecho da gravação interrompida se transcreve com o tempo contado do início, e o resumo sai do texto inteiro
