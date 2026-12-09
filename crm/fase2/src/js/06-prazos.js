@@ -737,7 +737,7 @@ function itensAgendaTodos(){
       resumo:`avisar da ${(e.tipo||"perícia").toLowerCase()} de ${fmt(d).slice(0,5)} às ${horaSP(e.data_hora)}`}, recep.length ? recep : advogadoDoCliente(cli.id, k));
   }
   for(const c of (D.clientes||[])){
-    const a = (c.campos||{}).agenda_quarta;
+    const a = marcaAtual(c);
     if(!a || !a.data || a.data<hj) continue;
     const prof = equipeAtiva().find(x=>dsa((x.nome||"").split(" ")[0])===dsa(a.profissional||"paulo"));
     const falta = [!c.cpf&&"CPF", !enderecoLinha(c)&&"endereço", !c.dn&&"nascimento"].filter(Boolean);
