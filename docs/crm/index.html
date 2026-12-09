@@ -7946,6 +7946,13 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .conf-msg{margin:4px 0}
 .conf-erro{color:var(--venc)}
 .conf-nota{margin:8px 0 0;color:var(--cinza);font-size:12px}
+/* F1163 · o bate-papo do quadro de pendências */
+.conf-chat{margin-top:10px;max-height:240px;overflow:auto;display:grid;gap:4px;border-top:1px solid var(--borda);padding-top:8px}
+.conf-q{margin:0;justify-self:end;max-width:90%;background:var(--sist-f);border-radius:8px;padding:4px 8px;font-weight:600}
+.conf-r{margin:0 0 4px;max-width:95%;white-space:pre-wrap}
+.conf-form{display:flex;gap:6px;margin-top:10px}
+.conf-form input{flex:1;min-width:0;min-height:36px;padding:0 10px;border:1px solid var(--borda);border-radius:8px;font:13px var(--f-ui,inherit);color:var(--texto);background:var(--p-branco)}
+.conf-form .adr-bt{min-height:36px}
 </style>
 </head>
 <body>
@@ -26878,7 +26885,7 @@ async function gravarAtendimento(){
   const inicio = ant ? ant.inicio : Date.now(), seg = ant ? ant.nseg : 0, antes = ant ? ant.segs : [], cli = ant ? (ant.cli || atendCli) : atendCli;
   const caso = ant ? ant.caso : atendCaso;
   const tipoBlob = (rec.mimeType || "audio/webm").split(";")[0];
-  if(!ant) await gravLimpar();
+  if(!ant){ await gravLimpar(); confZerar(); document.getElementById("conferir-painel")?.remove(); }
   gravOp("meta", "readwrite", s=>s.put({inicio, cli, caso, nseg: seg + 1}, "atual"));
   atendGravado = null; atendCli = cli; atendCaso = caso;
   atendVivo = {rec, antes, partes, tipoBlob, cli, caso};
@@ -26940,42 +26947,76 @@ function contextoConferir(cliId, casoId){
   return {idade: c.dn && typeof idadeDe === "function" ? idadeDe(c.dn) : "", sexo: c.sexo || "", profissao: c.profissao || civ.profissao || "",
     casos, documentos, anotacoes: notas.concat(ands).slice(0, 5)};
 }
+// F1163 · o quadro vira bate-papo: guarda a transcrição já feita, as pendências e as perguntas desta gravação
+let atendConf = {texto:"", n:-1, seg:0, cli:null, caso:null, pend:null, hist:[], estado:"", erro:""};
+function confZerar(){ atendConf = {texto:"", n:-1, seg:0, cli:null, caso:null, pend:null, hist:[], estado:"", erro:""}; }
+// o texto do que foi falado até aqui: transcreve de novo só quando a gravação andou desde a última vez
+async function textoAteAqui(v){
+  try{ v.rec.requestData(); }catch(e){}
+  await new Promise(r=>setTimeout(r, 600));   // o trecho em curso chega ao ondataavailable
+  const n = v.antes.length * 100000 + v.partes.length;
+  if(n === atendConf.n && atendConf.texto) return atendConf.texto;
+  const segs = v.antes.concat(new Blob(v.partes, {type: v.tipoBlob})).filter(b=>b.size >= 2000);
+  if(!segs.length) throw new Error("grave um pouco mais antes de conferir");
+  const textos = []; let seg = 0;
+  for(const b of segs){
+    let x; try{ x = await postAtend(`?resumo=nao&desde=${Math.round(seg)}`, b, b.type || "audio/webm"); }
+    catch(e){ if(/nenhuma fala|curta demais/.test(e.message)) continue; throw e; }
+    if(x.texto) textos.push(x.texto);
+    seg += x.segundos || (x.minutos || 0) * 60;
+  }
+  if(!textos.length) throw new Error("nenhuma fala reconhecida até aqui");
+  Object.assign(atendConf, {texto: textos.join("\n"), n, seg});
+  return atendConf.texto;
+}
 async function conferirAgora(){
   const v = atendVivo; if(!v || atendConferindo) return;
-  atendConferindo = true; pintarGravarAtend();
-  painelConferir({carregando:true});
+  if(atendConf.cli && atendConf.cli !== (v.cli || atendCli || clienteAberto)) confZerar();
+  Object.assign(atendConf, {cli: v.cli || atendCli || clienteAberto, caso: v.caso, estado:"conferindo", erro:""});
+  atendConferindo = true; pintarGravarAtend(); painelConferir();
   try{
-    try{ v.rec.requestData(); }catch(e){}
-    await new Promise(r=>setTimeout(r, 600));   // o trecho em curso chega ao ondataavailable
-    const segs = v.antes.concat(new Blob(v.partes, {type: v.tipoBlob})).filter(b=>b.size >= 2000);
-    if(!segs.length) throw new Error("grave um pouco mais antes de conferir");
-    const textos = []; let seg = 0;
-    for(const b of segs){
-      let x; try{ x = await postAtend(`?resumo=nao&desde=${Math.round(seg)}`, b, b.type || "audio/webm"); }
-      catch(e){ if(/nenhuma fala|curta demais/.test(e.message)) continue; throw e; }
-      if(x.texto) textos.push(x.texto);
-      seg += x.segundos || (x.minutos || 0) * 60;
-    }
-    if(!textos.length) throw new Error("nenhuma fala reconhecida até aqui");
-    const d = await postAtend("", JSON.stringify({texto: textos.join("\n"), conferir: true, contexto: contextoConferir(v.cli || atendCli || clienteAberto, v.caso)}), "application/json");
-    painelConferir({itens: d.pendencias || [], minutos: Math.max(1, Math.round(seg / 60))});
+    const texto = await textoAteAqui(v);
+    const d = await postAtend("", JSON.stringify({texto, conferir: true, contexto: contextoConferir(atendConf.cli, atendConf.caso)}), "application/json");
+    Object.assign(atendConf, {pend: d.pendencias || [], hora: new Date(), estado:""});
   }catch(e){
-    painelConferir({erro: String(e.message||e).slice(0, 160)});
-  }finally{ atendConferindo = false; pintarGravarAtend(); }
+    Object.assign(atendConf, {estado:"", erro: String(e.message||e).slice(0, 160)});
+  }finally{ atendConferindo = false; pintarGravarAtend(); painelConferir(); }
+}
+// F1163 · a pergunta do Dr. Paulo no quadro: vai com o que foi falado até aqui, os dados do CRM e as perguntas anteriores
+async function perguntarAgora(){
+  const i = document.getElementById("conf-perg"), q = (i && i.value || "").trim();
+  if(!q || atendConf.estado === "perguntando") return;
+  const t = {p: q, r: null}; atendConf.hist.push(t); atendConf.estado = "perguntando"; painelConferir();
+  try{
+    const v = atendVivo;
+    const texto = v ? await textoAteAqui(v) : atendConf.texto;
+    const d = await postAtend("", JSON.stringify({texto: texto || "(nada gravado ainda)", pergunta: q,
+      contexto: contextoConferir(atendConf.cli || (v && v.cli) || atendCli || clienteAberto, atendConf.caso),
+      historico: atendConf.hist.filter(x=>x.r && x !== t).slice(-4)}), "application/json");
+    t.r = d.resposta || "Sem resposta.";
+  }catch(e){ t.r = "A resposta falhou (" + String(e.message||e).slice(0, 120) + "). Tente de novo."; t.falha = true; }
+  finally{ atendConf.estado = ""; painelConferir(); const n = document.getElementById("conf-perg"); if(n) n.focus(); }
 }
 // o quadro fica no canto da tela, por cima de qualquer tela do CRM; nada é gravado
-function painelConferir(o){
+function painelConferir(){
+  const o = atendConf;
   let p = document.getElementById("conferir-painel");
   if(!p){ p = document.createElement("aside"); p.id = "conferir-painel"; p.className = "conferir-painel"; p.setAttribute("role", "region"); p.setAttribute("aria-live", "polite"); document.body.appendChild(p); }
-  const hora = new Date().toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
-  const corpo = o.carregando ? `<p class="conf-msg">Conferindo o que foi falado até aqui…</p>`
+  const rascunho = (document.getElementById("conf-perg") || {}).value || "";
+  const hora = o.hora ? o.hora.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) : "";
+  const pend = o.estado === "conferindo" ? `<p class="conf-msg">Conferindo o que foi falado até aqui…</p>`
     : o.erro ? `<p class="conf-msg conf-erro">A conferência falhou (${esc(o.erro)}). A gravação continua; toque em Conferir agora para tentar de novo.</p>`
-    : !o.itens.length ? `<p class="conf-msg">Nada pendente até aqui.</p>`
-    : `<ul>${o.itens.map(l=>{ const m = String(l).match(/^(Perguntar|Pedir|Conferir):\s*(.*)$/) || [null, "", l];
+    : !o.pend ? "" : !o.pend.length ? `<p class="conf-msg">Nada pendente até aqui.</p>`
+    : `<ul>${o.pend.map(l=>{ const m = String(l).match(/^(Perguntar|Pedir|Conferir):\s*(.*)$/) || [null, "", l];
         return `<li><span class="conf-rot conf-${esc(m[1].toLowerCase()||"x")}">${esc(m[1])}</span><span>${esc(m[2])}</span></li>`; }).join("")}</ul>`;
-  p.innerHTML = `<header><b>Pendências do atendimento</b><small>${o.carregando ? "" : `${hora}${o.minutos ? ` · ${o.minutos} min de conversa` : ""}`}</small>
-    <button type="button" class="conf-fechar" aria-label="Fechar as pendências" onclick="document.getElementById('conferir-painel').remove()">×</button></header>${corpo}
+  const conversa = o.hist.length ? `<div class="conf-chat">${o.hist.map(t=>`<p class="conf-q">${esc(t.p)}</p><p class="conf-r${t.falha?" conf-erro":""}">${t.r === null ? "Respondendo…" : esc(t.r)}</p>`).join("")}</div>` : "";
+  p.innerHTML = `<header><b>Pendências do atendimento</b><small>${hora}${o.seg ? ` · ${Math.max(1, Math.round(o.seg / 60))} min de conversa` : ""}</small>
+    <button type="button" class="conf-fechar" aria-label="Fechar as pendências" onclick="document.getElementById('conferir-painel').remove()">×</button></header>${pend}${conversa}
+    <form class="conf-form" onsubmit="event.preventDefault();perguntarAgora()"><input id="conf-perg" type="text" autocomplete="off" placeholder="Pergunte sobre este atendimento" aria-label="Pergunta sobre este atendimento" ${o.estado==="perguntando"?"disabled":""}>
+    <button type="submit" class="adr-bt" ${o.estado==="perguntando"?"disabled":""}>Perguntar</button></form>
     <p class="conf-nota">Sugestões para conferir com o cliente. Nada foi gravado no CRM.</p>`;
+  const ni = document.getElementById("conf-perg"); if(ni && rascunho && o.estado !== "perguntando") ni.value = rascunho;
+  const ch = p.querySelector(".conf-chat"); if(ch) ch.scrollTop = ch.scrollHeight;
 }
 async function transcreverAtendimento(){
   const g = atendGravado; if(!g || atendEnviando) return;

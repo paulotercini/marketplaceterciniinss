@@ -1,4 +1,4 @@
-// F1162 · o Conferir agora: no meio do atendimento gravado, manda o que foi falado até aqui à função
+// F1162 · o Conferir agora (e o bate-papo da F1163): no meio do atendimento gravado, manda o que foi falado até aqui à função
 // atendimento_transcricao (texto e dados do CRM, conferir: true) e mostra as pendências num quadro, sem parar
 // a gravação e sem gravar nada. Microfone e MediaRecorder simulados, banco simulado. Uso: node f1162.js
 const { chromium } = require("playwright");
@@ -56,6 +56,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await ctx.route(/functions\/v1\/atendimento_transcricao/, async r => {
     const tipo = r.request().headers()["content-type"] || "", corpo = /json/.test(tipo) ? JSON.parse(r.request().postData() || "{}") : null;
     pedidos.push({ tipo, tam: (r.request().postDataBuffer() || []).length, url: r.request().url(), corpo });
+    if (corpo && corpo.pergunta) return r.fulfill({ status: 200, contentType: "application/json",
+      body: JSON.stringify({ resposta: corpo.historico && corpo.historico.length ? "Segunda resposta." : "Não localizado na conversa nem no CRM. Conferir no CNIS." }) });
     if (corpo && corpo.conferir) {
       if (falharConf) return r.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ erro: "a conferência falhou, tente de novo" }) });
       return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ pendencias: ["Perguntar: desde quando não consegue trabalhar.", "Pedir: relatório do ortopedista atualizado."] }) });
@@ -90,6 +92,19 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`o quadro mostra as pendências com o rótulo (${JSON.stringify(it)})`, it.length === 2 && /^Perguntar ?desde quando/.test(it[0]) && /^Pedir ?relatório do ortopedista/.test(it[1]));
   conf("a gravação continua: o botão segue em Parar", await p.evaluate(() => !!atendRec && /Parar/.test(document.getElementById("atend-gravar").textContent)));
   conf("nada foi gravado no CRM", T.anexos.length === nAnexos && T.andamentos.length === nAnd && !((T.clientes.find(x => x.id === A).campos || {}).atendimento || []).length);
+  // F1163 · o quadro como bate-papo: a pergunta vai com o texto, o CRM e as perguntas anteriores
+  await p.fill("#conf-perg", "Qual a última contribuição?"); await p.click(".conf-form button"); await p.waitForTimeout(1500);
+  const perg = pedidos.filter(x => x.corpo && x.corpo.pergunta);
+  conf("F1163 · a pergunta vai com o que foi falado e os dados do CRM", perg.length === 1 && perg[0].corpo.pergunta === "Qual a última contribuição?"
+    && /Não consigo trabalhar/.test(perg[0].corpo.texto) && perg[0].corpo.contexto && (perg[0].corpo.historico || []).length === 0);
+  const chat = () => p.evaluate(() => [...document.querySelectorAll("#conferir-painel .conf-chat p")].map(x => x.textContent.trim()));
+  conf("F1163 · a pergunta e a resposta aparecem no quadro, abaixo das pendências", JSON.stringify(await chat()) === JSON.stringify(["Qual a última contribuição?", "Não localizado na conversa nem no CRM. Conferir no CNIS."])
+    && (await itens()).length === 2);
+  await p.fill("#conf-perg", "E a carência?"); await p.press("#conf-perg", "Enter"); await p.waitForTimeout(1500);
+  const perg2 = pedidos.filter(x => x.corpo && x.corpo.pergunta);
+  conf("F1163 · a segunda pergunta leva a troca anterior", perg2.length === 2 && perg2[1].corpo.historico.length === 1 && perg2[1].corpo.historico[0].p === "Qual a última contribuição?"
+    && (await chat()).length === 4 && (await chat())[3] === "Segunda resposta.");
+  conf("F1163 · perguntar não grava nada e a gravação continua", T.anexos.length === nAnexos && T.andamentos.length === nAnd && await p.evaluate(() => !!atendRec));
   falharConf = true;
   await p.click(".adr-bt.conf-bt"); await p.waitForTimeout(1500);
   conf("a falha aparece no quadro e a gravação continua", await p.evaluate(() => /A conferência falhou/.test(document.getElementById("conferir-painel").textContent) && !!atendRec));
@@ -97,7 +112,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const n0 = pedidos.length;
   await p.click("#atend-gravar"); await p.waitForTimeout(800);
   const fim = pedidos.slice(n0);
-  conf("o Parar segue transcrevendo e resumindo como antes, sem conferência", fim.length === 2 && !fim[0].corpo && fim[1].corpo && !fim[1].corpo.conferir);
+  conf("o Parar segue transcrevendo e resumindo como antes, sem conferência", fim.length === 2 && !fim[0].corpo && fim[1].corpo && !fim[1].corpo.conferir && !fim[1].corpo.pergunta);
+  const n1 = pedidos.length;
+  await p.fill("#conf-perg", "Depois de parar?"); await p.click(".conf-form button"); await p.waitForTimeout(800);
+  const dep = pedidos.slice(n1);
+  conf("F1163 · depois do Parar, a pergunta usa o texto já transcrito, sem reenviar o áudio", dep.length === 1 && dep[0].corpo && dep[0].corpo.pergunta === "Depois de parar?" && /Não consigo trabalhar/.test(dep[0].corpo.texto));
   conf("parado, o Conferir agora some", (await confBt()).length === 0);
   await p.click(".conf-fechar"); await p.waitForTimeout(100);
   conf("o × fecha o quadro", await p.$("#conferir-painel") === null);
