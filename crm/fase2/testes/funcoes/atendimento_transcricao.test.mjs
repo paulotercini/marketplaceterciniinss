@@ -42,11 +42,13 @@ assert.match(ct, /já guardados no CRM:\n- CNIS · CNIS completo\.pdf/);
 assert.doesNotMatch(ct, /70010020133/);
 assert.match(contextoTexto({}), /já guardados no CRM: nenhum\./);
 assert.match(promptConferir("[00:00] Falante 2: meu CPF é 700.100.201-33", ctx, "09/12/2026"), /09\/12\/2026, ainda em andamento[\s\S]*Dados do CRM[\s\S]*CPF é \[número\]/);
-// a resposta vira lista: só rótulos válidos, sem marcador nem negrito, sem repetir, até 8
+// a resposta vira lista: só rótulos válidos, sem marcador nem negrito, sem repetir, até 3
 assert.deepEqual(limparConferencia("Pendências:\n- **Perguntar:** se já pediu no INSS.\n2) pedir: relatório do ortopedista — atual.\nComentário solto\nConferir: qualidade de segurado.\nPerguntar: se já pediu no INSS."),
   ["Perguntar: se já pediu no INSS.", "Pedir: relatório do ortopedista, atual.", "Conferir: qualidade de segurado."]);
 assert.deepEqual(limparConferencia("Nada pendente até aqui."), []);
-assert.equal(limparConferencia(Array.from({ length: 12 }, (_, i) => `Pedir: documento ${i}`).join("\n")).length, 8);
+assert.equal(limparConferencia(Array.from({ length: 12 }, (_, i) => `Pedir: documento ${i}`).join("\n")).length, 3);
+assert.match(PROMPT_CONFERIR, /no máximo 3/);
+assert.match(PROMPT_CONFERIR, /deixe de fora/);
 assert.match(PROMPT_CONFERIR, /Sem conclusão de direito/);
 assert.doesNotMatch(PROMPT_CONFERIR, /—/);
 console.log("atendimento_transcricao: 5 grupos ok");

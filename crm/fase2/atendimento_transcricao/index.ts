@@ -14,7 +14,7 @@
 //
 // Pedido: POST com o áudio no corpo (Content-Type audio/webm, audio/mp4…)
 // Resposta: { texto, resumo?, falantes, minutos } · { erro }
-// Pedido JSON: { texto } → { resumo } · { texto, conferir: true, contexto } → { pendencias: ["Perguntar: …", …] }
+// Pedido JSON: { texto } → { resumo } · { texto, conferir: true, contexto } → { pendencias: ["Perguntar: …", …] } (até 3)
 
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
@@ -211,21 +211,22 @@ export function mascarar(s: unknown) {
     .replace(/\u0000(\d+)\u0000/g, (_, i) => datas[Number(i)]);
 }
 
-export const PROMPT_CONFERIR = `Você ajuda o Dr. Paulo Tercini, advogado previdenciário que atua sempre pelo segurado, DURANTE um atendimento presencial que ainda está acontecendo. Você recebe a transcrição do que foi falado até agora e os dados que o CRM do escritório já tem do cliente. Aponte o que falta resolver enquanto o cliente ainda está na sala.
+export const PROMPT_CONFERIR = `Você ajuda o Dr. Paulo Tercini, advogado previdenciário que atua sempre pelo segurado, DURANTE um atendimento presencial que ainda está acontecendo. Você recebe a transcrição do que foi falado até agora e os dados que o CRM do escritório já tem do cliente. Aponte apenas o essencial: o que, se não for resolvido enquanto o cliente ainda está na sala, muda o resultado do caso ou obriga a chamá-lo de novo. O Dr. Paulo lerá isto no meio da conversa; cada linha a mais é trabalho a mais para ele.
 
-Responda só com linhas, no máximo 8, da mais importante para a menos importante, cada uma começando por um destes rótulos:
+Responda só com linhas, no máximo 3, da mais importante para a menos importante, cada uma começando por um destes rótulos:
 Perguntar: dado que falta para decidir o benefício em discussão e que só o cliente sabe (exemplos: data da última contribuição, se já pediu no INSS e o resultado, desde quando não consegue trabalhar, com quem mora e a renda da casa, se houve acidente ou CAT, se trabalhou sem registro, se recebe outro benefício).
 Pedir: documento que o cliente deve trazer ou providenciar e que não aparece entre os documentos já guardados no CRM nem foi dito como entregue.
 Conferir: ponto que o Dr. Paulo deve olhar no CNIS, no processo ou no sistema antes de concluir (exemplos: qualidade de segurado diante da última contribuição citada, data de cessação ou prazo próximo, requerimento anterior, divergência entre o que o cliente disse e o que o CRM registra).
 
 Regras:
+- Só entra o que é decisivo para o benefício em discussão e precisa do cliente presente. O que pode ser pedido depois por mensagem, o que é rotina de todo caso e o que é apenas conveniente ficam de fora.
 - Nada que já foi respondido na conversa ou que o CRM já registra.
 - Cada linha com uma frase curta, de até 20 palavras, própria deste cliente; nada de orientação genérica que serviria a qualquer cliente.
 - Sem conclusão de direito: não diga que tem ou não tem direito, nem qual benefício cabe; não cite artigo de lei, súmula nem tema.
 - A conversa de acolhimento, o caso de outra pessoa e a hipótese usada como exemplo não geram pendência.
 - "Falante N" é só a ordem de quem falou; deduza pelo conteúdo quem é o advogado e quem é o cliente. Não mencione a gravação, a transcrição nem os falantes.
 - Não escreva CPF, número de benefício, telefone nem senha.
-- Se nada faltar até aqui, responda apenas: Nada pendente até aqui.`;
+- Na dúvida entre incluir e deixar de fora, deixe de fora. Se nada for essencial até aqui, responda apenas: Nada pendente até aqui.`;
 
 type CasoCtx = { beneficio?: string; especie?: string; fase?: string; etapa?: string; der?: string; dib?: string; dcb?: string; decisao?: string; resultado?: string; exigencia?: string; documentos_do_beneficio?: string };
 export type ContextoConferir = { idade?: number | string; sexo?: string; profissao?: string; casos?: CasoCtx[]; documentos?: string[]; anotacoes?: string[] };
@@ -251,7 +252,7 @@ export function promptConferir(texto: string, ctx: ContextoConferir, dia: string
   return `Atendimento de ${dia}, ainda em andamento.\n\nDados do CRM:\n${contextoTexto(ctx)}\n\nTranscrição até agora:\n${mascarar(texto)}`;
 }
 
-// o que volta do modelo: só as linhas com rótulo, sem marcador, negrito nem travessão, no máximo 8
+// o que volta do modelo: só as linhas com rótulo, sem marcador, negrito nem travessão, no máximo 3 (só o essencial, pedido do Paulo)
 export function limparConferencia(t: string) {
   const ls = String(t || "").split("\n").map((l) => l.replace(/\*\*|__/g, "").replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").replace(/\s+[—–]\s+/g, ", ").replace(/[—–]/g, "-").trim());
   if (ls.some((l) => /^nada pendente/i.test(l)) && !ls.some((l) => /^(perguntar|pedir|conferir)\s*:/i.test(l))) return [];
@@ -262,7 +263,7 @@ export function limparConferencia(t: string) {
     const linha = `${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}: ${m[2].trim()}`;
     if (vistos.has(linha.toLowerCase())) continue;
     vistos.add(linha.toLowerCase()); out.push(linha);
-    if (out.length === 8) break;
+    if (out.length === 3) break;
   }
   return out;
 }
