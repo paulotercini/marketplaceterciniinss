@@ -397,7 +397,8 @@ if (typeof Deno !== "undefined") {
     }
     // F479 · a correção do texto da própria equipe vale sem a chave (pedido do Paulo de 09.11.2026)
     // F563 · outra e aprofundar, pedidos no clique, também valem sem a chave
-    const [lig] = ["corrigir", "outra", "aprofundar", "indicar", "anotar"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
+    // identificacao (Atualizar da ficha) também é clique: com a chave desligada devolvia 403 e o botão dizia "Nada encontrado"
+    const [lig] = ["corrigir", "outra", "aprofundar", "indicar", "anotar", "identificacao"].includes(m.acao) ? [{ valor: "sim" }] : await ler(`config_app?select=valor&chave=eq.zap_ia_equipe`);
     if (!lig || lig.valor !== "sim") return json({ erro: "a IA da equipe está desligada nas Configurações do WhatsApp" }, 403);
     const uuid = (s: unknown) => /^[0-9a-f-]{36}$/i.test(String(s || ""));
     // F1014 · Atualizar da Identificação sem dossiê da extensão: lê os PDFs da pasta do cliente no Drive
