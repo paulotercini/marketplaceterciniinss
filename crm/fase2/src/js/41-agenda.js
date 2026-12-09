@@ -925,10 +925,23 @@ async function registrarAgendaNoCliente(c, texto, marca){
   }catch(e){ aviso("A agenda gravou, mas o registro no cliente falhou: "+String(e.message||e).slice(0,80)); }
 }
 // o próximo atendimento, na ficha do cliente
+// F1160c · o cliente marcado fica fora da oferta automática de antecipar o atendimento (campos.nao_antecipar)
+function botaoNaoAntecipar(c){
+  const nao = !!(c.campos||{}).nao_antecipar;
+  return `<button class="btn-mini" aria-pressed="${nao}" onclick="alternarNaoAntecipar('${c.id}')" title="${nao?"Não recebe oferta automática para antecipar o atendimento. Clique para voltar a receber.":"Recebe oferta automática quando surgir horário mais cedo. Clique para não oferecer."}">${nao?"Não antecipar":"Antecipar"}</button>`;
+}
+async function alternarNaoAntecipar(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  const nao = !(c.campos||{}).nao_antecipar;
+  try{ await gravarCamposBalcao(c, x=>{ if(nao) x.nao_antecipar = true; else delete x.nao_antecipar; return x; }); }
+  catch(e){ return aviso("Não foi possível gravar. Tente de novo."); }
+  aviso(nao ? "Este cliente não receberá oferta para antecipar o atendimento." : "Este cliente volta a receber oferta para antecipar o atendimento.");
+  render();
+}
 function chipAgendaCliente(c){
   const a = (c.campos||{}).agenda_quarta;
   if(!a || !a.data || a.data<hoje()) return "";
-  return `<button class="chip aq-chip" onclick="agq.prof='${a.profissional||"paulo"}';agq.disp=agq.cache[agq.prof]||null;agq.sel='${a.data}';irPara('agendaq')" title="abrir a agenda nesse dia">Atendimento ${a.modalidade==="online"?"Online":"Presencial"} ${siglaData(a.data)} às ${hmTxt(a.inicio)}${a.profissional?` · ${esc(nomeProf(a.profissional))}`:""}</button>`;
+  return botaoNaoAntecipar(c) + `<button class="chip aq-chip" onclick="agq.prof='${a.profissional||"paulo"}';agq.disp=agq.cache[agq.prof]||null;agq.sel='${a.data}';irPara('agendaq')" title="abrir a agenda nesse dia">Atendimento ${a.modalidade==="online"?"Online":"Presencial"} ${siglaData(a.data)} às ${hmTxt(a.inicio)}${a.profissional?` · ${esc(nomeProf(a.profissional))}`:""}</button>`;
 }
 
 // ── o fluxo de agendamento, em etapas ────────────────────────────────────
