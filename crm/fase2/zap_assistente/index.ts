@@ -353,7 +353,7 @@ async function docsDoDrive(cpf: unknown, nome: unknown, prioridade = ""): Promis
   const url = env("DRIVE_LEITOR_URL"), token = env("DRIVE_LEITOR_TOKEN");
   if (!url || !token || (!cpf && !nome)) return [];
   try {
-    const r = await fetch(url, { method: "POST", body: JSON.stringify({ token, cpf: String(cpf || ""), nome: String(nome || ""), prioridade }), signal: AbortSignal.timeout(25000) });
+    const r = await fetch(url, { method: "POST", body: JSON.stringify({ token, cpf: String(cpf || ""), nome: String(nome || ""), prioridade }), signal: AbortSignal.timeout(110000) });   // OCR de 6 PDFs sem cache passa de 25 s; com 25 s a 1ª leitura sempre voltava vazia
     const d = await r.json();
     return Array.isArray(d?.documentos) ? d.documentos.slice(0, 6) : [];
   } catch { return []; }
