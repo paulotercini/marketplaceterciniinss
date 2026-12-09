@@ -86,6 +86,9 @@ Tamanho típico esperado.
 - Embargos. 1 a 2 páginas, máximo 3.
 
 Acionar `base-revisao-peticao-aprofundada` para auditoria pós-redação. Atenção especial aos anti-patterns 5 (argumentação genérica), 6 (excesso de jurisprudência judicial transcrita) e 11 (excesso de destaques).
+### Passo 11. Balanço após o acórdão do CRPS
+
+Publicado o acórdão, aplicar o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11. Na causa da diferença, confrontar o acórdão real com o acórdão simulado pelo `conselheiro-junta-de-recursos` ou pelo `conselheiro-camara-de-julgamento`; a divergência entre os dois é lição para a base e para o agente.
 
 ## 3. Documentos essenciais
 

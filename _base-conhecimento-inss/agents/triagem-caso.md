@@ -20,7 +20,7 @@ A identificação do cliente (nome e CPF no padrão do escritório), a pendênci
 
 ## Roteiro, nesta ordem
 
-Primeiro, defina o modo. Procure parecer anterior na subpasta Claude da pasta do cliente no Drive. Sem parecer, modo COMPLETO (análise integral). Com parecer, modo COMPLEMENTO, leia o parecer mais recente e o histórico, não refaça o que está concluído, faça apenas o que a pendência nova pede e não contrarie premissa anterior sem dizer expressamente por quê.
+Primeiro, defina o modo. Procure parecer anterior na subpasta Claude da pasta do cliente no Drive. Sem parecer, modo COMPLETO (análise integral). Com parecer, modo COMPLEMENTO, leia o parecer mais recente e o histórico, não refaça o que está concluído, faça apenas o que a pendência nova pede. Havendo ação ou requerimento anterior sem êxito, leia por `analises_caso` o balanço pós-ação gravado (título "Balanço pós-ação", `base-protocolo-operacional-escritorio`, seção 11) e não repita a causa atribuível ao escritório ali registrada e não contrarie premissa anterior sem dizer expressamente por quê.
 
 Segundo, leia a prova. Localize a pasta do cliente no Drive e leia os documentos relevantes. CNIS, PPP, documentos rurais e médicos têm leitura INTEGRAL obrigatória, nunca por amostragem. Documento de imagem só com OCR. Rasura ou ilegibilidade se declara, não se presume o conteúdo.
 

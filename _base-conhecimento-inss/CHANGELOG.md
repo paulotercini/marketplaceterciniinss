@@ -2,6 +2,10 @@
 
 Histórico das versões, transferido da descrição do `plugin.json` na Onda 187. O texto anterior a 1.178.0 está transcrito sem alteração.
 
+## 1.181.0 (Onda 190)
+
+Balanço pós-ação, adaptado do After Action Review, em texto único na `base-protocolo-operacional-escritorio`, seção 11: quatro perguntas (resultado obtido, resultado pretendido, causa da diferença com marca de atribuição ao escritório ou ao julgador, correção no caso e na base), bloco Balanço de até três linhas no chat, gravação no CRM por `registrar_analise` e retorno da lição sistêmica por `LICOES-APRENDIDAS.md`. Passo 6 de autoexame do escritório na Fase 0 da `base-analise-decisao-tres-eixos`; passo de balanço após o julgamento em `ponte-workflow-recurso-sentenca` e `ponte-workflow-crps`, este com confronto entre o acórdão real e o simulado. Remissão em recursos-superiores-crps, pedilef-cotejo-analitico-tnu, base-resp-relevancia-questao-federal, requerimento-administrativo-inss, tema-1124-instrucao-administrativa, auditoria-laudo-pericial, estudo-pre-pericia, base-revisao-peticao-aprofundada e triagem (conferência semanal do resultado). Agentes black-team e triagem-caso leem o balanço da derrota anterior.
+
 ## 1.180.0 (Onda 189)
 
 Propostas 29 a 32 da análise dos vídeos de trabalho de 01/12/2026. Peça enxuta desde a primeira versão, com o `medir_peca.py` acusando FALHA acima de 20% da referência do tipo e a revisão aprofundada acionada sem pedido, com red-team e julgador opositor em toda peça. Fase 0-CRM em texto único no protocolo operacional, com remissão em triagem, triagem-caso-novo, peticao-previdenciaria (Fase 0 do acervo renomeada para 0-B), inicial, inicial-inss, requerimento-administrativo-inss, ponte-orquestrador-previdenciario e auditoria-ppp. Data e prazo apenas com fonte (CRM ou contagem mostrada), conferidos na Regra Zero e na Camada 3 da revisão aprofundada. Auditoria do PPP em tabela obrigatória por período e agente, com limites de ruído conferidos.

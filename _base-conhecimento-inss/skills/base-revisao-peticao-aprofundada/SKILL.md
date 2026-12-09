@@ -539,6 +539,8 @@ Aguardar resposta. Se autorizado, gerar nova versão do .docx aplicando as corre
 
 A extensão acima da referência preferencial se informa em uma frase, sem proposta de novo corte (Onda 181). Corte adicional apenas se faz a pedido do titular, com o que sairia listado antes.
 
+Achado BLOQUEANTE ou CRÍTICO abre o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11 (Onda 190). A pergunta 4(b) se dirige à skill que redigiu a peça, em regra a `peticao-previdenciaria`, e a lição sistêmica entra em `LICOES-APRENDIDAS.md`.
+
 ## CHECKLIST POR RITO
 
 Ver detalhamento completo em `references/CHECKLIST-POR-RITO.md`. Resumo abaixo.
@@ -617,7 +619,7 @@ A revisão NÃO REALIZA cálculos previdenciários. Apenas verifica consistênci
 
 ## EVOLUÇÃO COM O TEMPO
 
-Esta skill deve evoluir conforme novos achados sistêmicos forem identificados. Sempre que uma nova falha for descoberta em peça já protocolada, esta skill deve ser atualizada para incluir o novo anti-pattern, e a Onda Corretiva correspondente deve ser executada para varrer o plugin inteiro.
+Esta skill deve evoluir conforme novos achados sistêmicos forem identificados. Sempre que uma nova falha for descoberta em peça já protocolada, esta skill deve ser atualizada para incluir o novo anti-pattern, a partir da linha registrada em `LICOES-APRENDIDAS.md` pelo balanço pós-ação, e a Onda Corretiva correspondente deve ser executada para varrer o plugin inteiro.
 
 ## LIMITAÇÃO CONHECIDA
 
