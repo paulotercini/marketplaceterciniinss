@@ -25,6 +25,28 @@ import { extractText, getDocumentProxy } from "npm:unpdf@^1";
 const URL_SB = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const FUNCAO = "mcp-crm";
+// a agenda de atendimentos é o Google Agenda (Apps Script da agenda-quarta), não o banco: sem ela a rotina de
+// preparo do atendimento não via os atendimentos lançados direto no Google (preparo de 08/12/2026 saiu vazio)
+const URL_AGENDA = Deno.env.get("AGENDA_URL") ||
+  "https://script.google.com/macros/s/AKfycbwO6RbGD4WvH2q0cleS1ACXY1EWyrVu-jfBYgB3KbVTXJtkifZIu5Pf7KFfk79x7MH9/exec";
+async function atendimentosGoogle(de: string, ate: string): Promise<any[]> {
+  const TOKEN_AGENDA = Deno.env.get("AGENDA_TOKEN_ROBO") || "";
+  if (!TOKEN_AGENDA) return [];
+  const um = async (pr: string) => {
+    try {
+      const r = await fetch(URL_AGENDA, { method: "POST", redirect: "follow", signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({ token: TOKEN_AGENDA, acao: "disponibilidade", profissional: pr, desde: de, dias: 30 }) });
+      const j = await r.json();
+      if (!j?.ok) return [];
+      return (j.dias || []).filter((d: any) => d.data <= ate).flatMap((d: any) => (d.eventos || [])
+        .filter((e: any) => e.atendimento && !e.vaga && (e.profissional || "paulo") === pr)
+        .map((e: any) => ({ data: d.data, hora: e.inicio, tipo: `atendimento ${e.tipo || ""} (Google Agenda)`.replace("  ", " "),
+          com: pr, cliente: e.nome || String(e.titulo || "").replace(/^\s*00[12]\s*-?\s*/, "").replace(/\s*-\s*(n[ãa]o confirmado|confirmado)\s*$/i, ""),
+          confirmado: !!e.confirmado, telefone: e.telefone || undefined, modalidade: e.modalidade || undefined })));
+    } catch { return []; }
+  };
+  return (await Promise.all(["paulo", "marcos", "amanda"].map(um))).flat();
+}
 
 // ── o banco, com o token de quem pediu ─────────────────────────────────────
 export type Banco = ((caminho: string, corpo?: unknown, metodo?: "POST" | "PATCH") => Promise<any>)
@@ -190,7 +212,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("agenda", {
     title: "Agenda e prazos",
-    description: "O que tem data num período: tarefas abertas (de quem e o que fazer, com o tarefa_id para concluir ou reagendar), prazos fatais anotados no CRM, as datas do Microsoft To Do (retorno à fila, nunca prazo fatal) e perícias, audiências e julgamentos agendados. Por padrão, as tarefas de quem pergunta, de hoje a 7 dias, incluindo as vencidas. Traz até 200 tarefas, das mais antigas para as mais novas: para as vencidas recentes, use desde.",
+    description: "O que tem data num período: tarefas abertas (de quem e o que fazer, com o tarefa_id para concluir ou reagendar), prazos fatais anotados no CRM, as datas do Microsoft To Do (retorno à fila, nunca prazo fatal) e os atendimentos do Google Agenda (inclusive os lançados direto lá), perícias, audiências e julgamentos agendados. Por padrão, as tarefas de quem pergunta, de hoje a 7 dias, incluindo as vencidas. Traz até 200 tarefas, das mais antigas para as mais novas: para as vencidas recentes, use desde.",
     inputSchema: z.object({
       dias: z.number().int().min(0).max(90).default(7).describe("quantos dias à frente"),
       quem: z.string().default("eu").describe("'eu', 'todos' ou o nome ou a inicial de um colaborador"),
@@ -230,7 +252,12 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
         hora: new Date(e.data_hora).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }),
         cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", o_que: e.local || "", caso_id: e.caso_id });
     }
-    itens.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
+    // atendimentos do Google Agenda: só os do colaborador pedido (ou de todos), a partir de hoje
+    // quem não atende (a recepção, o usuário Claude da rotina de preparo) vê os atendimentos de todos
+    const nAg = col === null ? "" : String(await nomeCol(col)).toLowerCase();
+    const alvoAg = ["paulo", "marcos", "amanda"].find((p) => nAg.includes(p)) || null;
+    for (const g of await atendimentosGoogle(hj, ate)) if (!alvoAg || g.com === alvoAg) itens.push(g);
+    itens.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0) || String(a.hora || "").localeCompare(String(b.hora || "")));
     if (!itens.length) return texto("Nada com data no período.");
     return texto(itens.map((i) => ({ ...i, data: br(i.data), vencida: i.data < hj || undefined })));
   });

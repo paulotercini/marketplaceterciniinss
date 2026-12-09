@@ -150,6 +150,23 @@ conf("data passada, colaborador inexistente e caso inexistente não gravam nada"
 
 // etapa 3 · fechar o ciclo e atualizar o caso
 const TF = "f0000000-0000-0000-0000-000000000001";
+// atendimentos do Google Agenda (Apps Script simulado): o lançado direto no Google ("002-Zila") entra, a vaga não
+{
+  const orig = globalThis.fetch;
+  Deno.env.set("AGENDA_TOKEN_ROBO", "tok-robo");
+  globalThis.fetch = ((u: any, o?: any) => {
+    if (!String(u).includes("script.google.com")) return orig(u, o);
+    const pr = JSON.parse(o.body).profissional;
+    const eventos = pr === "marcos" ? [{ atendimento: true, vaga: false, profissional: "marcos", titulo: "002-Zila Ficta", tipo: "002", inicio: "11:00", telefone: "16999990001" },
+      { atendimento: false, vaga: true, profissional: "marcos", titulo: "LIVRE 14:30-15:00", inicio: "14:30" }] : [];
+    return Promise.resolve(new Response(JSON.stringify({ ok: true, dias: [{ data: hj, eventos }] })));
+  }) as typeof fetch;
+  const agG = await call("agenda", { quem: "todos", dias: 0 });
+  conf("a agenda traz o atendimento lançado direto no Google, sem a vaga", agG.includes("Zila Ficta") && agG.includes("Google Agenda") && !agG.includes("LIVRE 14:30"));
+  const agP = await call("agenda", { dias: 0 });
+  conf("o Paulo não vê o atendimento do Marcos na própria agenda", !agP.includes("Zila Ficta"));
+  globalThis.fetch = orig; Deno.env.delete("AGENDA_TOKEN_ROBO");
+}
 const ag2 = await call("agenda", {});
 conf("a agenda traz o tarefa_id", ag2.includes(TF));
 conf("tarefas_caso lista a tarefa aberta", (await call("tarefas_caso", { caso_id: CASO })).includes(TF));

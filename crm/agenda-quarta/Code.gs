@@ -307,13 +307,20 @@ function resumo_(ev) {
     confirmado: /(^|\s)confirmado\s*$/i.test(titulo) && !/n[ãa]o confirmado\s*$/i.test(titulo),
     origemCrm: p.origem === 'crm-agenda',
     clienteId: p.clienteId || null, nome: p.nome || null,
-    telefone: p.telefone || null, agendadoPor: p.agendadoPor || null, agendadoEm: p.agendadoEm || null,
+    telefone: p.telefone || telDaDescricao_(ev.description), agendadoPor: p.agendadoPor || null, agendadoEm: p.agendadoEm || null,
     // F406 · quem mexeu por último (confirmou, editou, remarcou) e, na vaga devolvida, quem a liberou
     alteradoPor: p.alteradoPor || null, alteradoEm: p.alteradoEm || null, alteracao: p.alteracao || null,
     liberadoPor: p.liberadoPor || null, liberadoEm: p.liberadoEm || null,
     // F1011 · presencial ou por vídeo; evento antigo ou lançado no Google: lido da descrição
     modalidade: modalidadeDe_(p, ev.description)
   };
+}
+
+/** O atendimento lançado direto no Google não tem a marca do CRM: o telefone vem da descrição ("Telefone: 16 99999-0000" ou só o número). */
+function telDaDescricao_(descricao) {
+  const m = String(descricao || '').match(/\(?\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}/);
+  const d = m ? m[0].replace(/\D/g, '') : '';
+  return d.length >= 10 ? d : null;
 }
 
 function modalidadeDe_(p, descricao) {

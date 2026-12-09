@@ -369,7 +369,7 @@ function pintarAgenda(){
   const semVagas = d => !d.bloqueado && !d.atendimentos && !vagasDoDia(d).length;
   const faixa = r.dias.map(d=>`<button class="aq-dia${d.data===agq.sel?" on":""}${d.bloqueado||semVagas(d)?" bloq":lotDia(d)?" lot":""}" data-aqdia="${d.data}">
       <b>${siglaData(d.data)}</b>
-      <span>${d.bloqueado?"Feriado ou férias":semVagas(d)?"Sem vagas":d.limite?`${d.atendimentos}/${capDia(d)}${lotDia(d)?" · lotado":""}`:`${d.atendimentos} ${d.atendimentos===1?"atendimento":"atendimentos"}${lotDia(d)?" · lotado":""}`}</span>${(n=>n?`<span class="aq-dia-livres">${n} ${n===1?"vaga":"vagas"}</span>`:"")(vagasDoDia(d).length)}</button>`).join("");
+      <span>${fechadoAgenda(d)||(d.bloqueado?"Feriado ou férias":semVagas(d)?"Sem vagas":d.limite?`${d.atendimentos}/${capDia(d)}${lotDia(d)?" · lotado":""}`:`${d.atendimentos} ${d.atendimentos===1?"atendimento":"atendimentos"}${lotDia(d)?" · lotado":""}`)}</span>${(n=>n?`<span class="aq-dia-livres">${n} ${n===1?"vaga":"vagas"}</span>`:"")(vagasDoDia(d).length)}</button>`).join("");
   alvo.innerHTML = `<div class="aq">
     ${r.alerta?`<div class="aq-alerta" role="alert">${esc(r.alerta)}</div>`:""}
     ${navMesAgenda(r)}
@@ -418,7 +418,7 @@ function listaSemanaAgenda(r){
     const nomeDia = diaExt(d.data).split("-")[0];
     return `<h4>${nomeDia.charAt(0).toUpperCase()+nomeDia.slice(1)}, ${dataBR(d.data).slice(0,5)}</h4><ul class="pzc-lista">${itens.map(x=>x._livre
       ? `<li class="pzc-lin pzc-c-lemb"><span class="pzc-dia"><b>${x.inicio}</b></span>
-          <span class="pzc-o"><b class="pzc-t">Vaga livre · ${rotVaga(x)}</b><span class="pzc-sub">${esc(nomeProf(prof(x)))}</span></span>
+          <span class="pzc-o"><b class="pzc-t">Vaga livre · ${rotVaga(x).replace(/^Livre · /,"")}</b><span class="pzc-sub">${esc(nomeProf(prof(x)))}</span></span>
           <span class="pzc-nat"><span class="hon-sit hon-ok">Livre</span></span>${av(x)}
           <button type="button" class="aq-vaga p-${prof(x)} t${x.tipo}" data-aqvaga="${esc(x.eventoId)}" data-aqsem="${d.data}" title="agendar o cliente neste horário">Agendar<span class="sr-only"> ${x.inicio} · ${rotVaga(x)} · ${esc(nomeProf(prof(x)))}</span></button></li>`
       : `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b>${x.inicio}</b></span>
@@ -429,6 +429,12 @@ function listaSemanaAgenda(r){
   return `<section class="aq-sem" aria-label="Atendimentos da semana">${dias || `<p class="meio-sub">Nenhum atendimento nem vaga livre nos próximos dias.</p>`}${recessoAgenda()}</section>`;
 }
 // o recesso vem da configuração (escritorio_fechado_desde/ate); o último atendimento é o último dia útil antes dele
+// o dia do recesso (ou de 2027, fechado até nova ordem) dizia "Feriado ou férias" ou "Sem vagas"
+function fechadoAgenda(d){
+  const de = cfgApp("escritorio_fechado_desde"), ate = cfgApp("escritorio_fechado_ate") || de;
+  if(!de || d.data < de || d.atendimentos) return "";
+  return d.data <= ate ? "Recesso" : d.bloqueado ? "Agenda fechada" : "";
+}
 function recessoAgenda(){
   const de = cfgApp("escritorio_fechado_desde"), ate = cfgApp("escritorio_fechado_ate") || de;
   if(!de || ate < hoje()) return "";
@@ -843,7 +849,10 @@ function clienteDoEvento(ev){
   const achados = (D.clientes||[]).filter(c=>c.nome && dsa(c.nome).trim()===nome);
   const gravado = ev.clienteId && D.cliPorId.get(ev.clienteId);
   if(gravado && (dsa((gravado.nome||"").trim())===nome || achados.length!==1)) return gravado;
-  return achados.length===1 ? achados[0] : null;
+  if(achados.length===1) return achados[0];
+  // o atendimento lançado direto no Google ("002-Zila") não tem o nome completo: o telefone da descrição desempata
+  const porTel = ev.telefone ? clientesDoTelefone(ev.telefone) : [];
+  return porTel.length===1 ? porTel[0] : null;
 }
 async function acaoEventoAgenda(acao, ev){
   try{
