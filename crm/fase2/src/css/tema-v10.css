@@ -4871,9 +4871,6 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
   #aviso-atrib-todo{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 1);pointer-events:none;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;background:var(--p-ambar-3);color:var(--p-vermelho-19);border-top:1px solid var(--p-vermelho-19)}
   body:has(#tela-login:not([style*="none"])) #aviso-atrib-todo{display:none}
   .aviso-ico{vertical-align:-2px;margin-right:6px;flex:none}
-</style>
-</head>
-
 /* os botões flutuantes (Sugestões, agenda do WhatsApp) cobriam o último Agendar e o Incluir da lista de espera */
 .aq{padding-bottom:72px}
 /* F1162 · Conferir agora: o botão ao lado do Parar e o quadro de pendências no canto da tela */
@@ -4894,3 +4891,5 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .conf-msg{margin:4px 0}
 .conf-erro{color:var(--venc,#B3261E)}
 .conf-nota{margin:8px 0 0;color:var(--cinza);font-size:12px}
+</style>
+</head>
