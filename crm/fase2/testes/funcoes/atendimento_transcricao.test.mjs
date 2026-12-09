@@ -1,6 +1,6 @@
 // node --experimental-strip-types crm/fase2/testes/funcoes/atendimento_transcricao.test.mjs
 import assert from "node:assert/strict";
-const { falas, limparResumo, promptResumo, PADRAO, mascarar, contextoTexto, promptConferir, limparConferencia, PROMPT_CONFERIR } = await import("../../atendimento_transcricao/index.ts");
+const { falas, limparResumo, promptResumo, PADRAO, mascarar, contextoTexto, promptConferir, limparConferencia, PROMPT_CONFERIR, PROMPT_PERGUNTA, promptPergunta, limparResposta } = await import("../../atendimento_transcricao/index.ts");
 
 const w = (text, speaker_id, start, type = "word") => ({ text, speaker_id, start, end: start + 0.4, type });
 const r = falas([
@@ -51,4 +51,14 @@ assert.match(PROMPT_CONFERIR, /no máximo 3/);
 assert.match(PROMPT_CONFERIR, /deixe de fora/);
 assert.match(PROMPT_CONFERIR, /Sem conclusão de direito/);
 assert.doesNotMatch(PROMPT_CONFERIR, /—/);
-console.log("atendimento_transcricao: 5 grupos ok");
+// F1163 · a pergunta do quadro: leva a transcrição, o CRM, as trocas anteriores (até 4) e a pergunta, com números mascarados
+const pp = promptPergunta("[00:00] Falante 2: parei em 2023", "Ela tem 15 anos de contribuição? CPF 70010020133", ctx, "09/12/2026",
+  Array.from({ length: 6 }, (_, i) => ({ p: `pergunta ${i}`, r: `resposta ${i}` })));
+assert.match(pp, /Dados do CRM[\s\S]*Transcrição até agora[\s\S]*parei em 2023[\s\S]*Perguntas anteriores[\s\S]*Pergunta do Dr\. Paulo: Ela tem 15 anos/);
+assert.doesNotMatch(pp, /pergunta 1\b/); assert.match(pp, /pergunta 2[\s\S]*pergunta 5/);
+assert.doesNotMatch(pp, /70010020133/);
+assert.doesNotMatch(promptPergunta("x", "y", {}, "09/12/2026"), /Perguntas anteriores/);
+assert.equal(limparResposta("**Sim.** — Última contribuição em 2023.\n\nConferir no CNIS."), "Sim., Última contribuição em 2023.\nConferir no CNIS.");
+assert.match(PROMPT_PERGUNTA, /Não localizado na conversa nem no CRM/);
+assert.doesNotMatch(PROMPT_PERGUNTA, /—/);
+console.log("atendimento_transcricao: 6 grupos ok");

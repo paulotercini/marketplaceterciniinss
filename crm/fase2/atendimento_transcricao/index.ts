@@ -15,6 +15,7 @@
 // Pedido: POST com o áudio no corpo (Content-Type audio/webm, audio/mp4…)
 // Resposta: { texto, resumo?, falantes, minutos } · { erro }
 // Pedido JSON: { texto } → { resumo } · { texto, conferir: true, contexto } → { pendencias: ["Perguntar: …", …] } (até 3)
+// F1163: { texto, pergunta, contexto, historico? } → { resposta } (a pergunta do Dr. Paulo no quadro, como bate-papo)
 
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
@@ -289,6 +290,50 @@ async function conferir(texto: string, ctx: ContextoConferir, dia: string): Prom
   }
 }
 
+// F1163 · a pergunta feita no quadro do Conferir agora, no meio do atendimento: resposta curta, só com o que
+// a conversa e o CRM mostram; o que não está lá é "Não localizado"
+export const PROMPT_PERGUNTA = `Você responde ao Dr. Paulo Tercini, advogado previdenciário que atua sempre pelo segurado, DURANTE um atendimento presencial que ainda está acontecendo. Ele lê a resposta no meio da conversa com o cliente.
+
+Regras:
+- Responda em no máximo 3 frases curtas, em português, direto ao ponto, sem introdução nem fecho.
+- Use apenas o que está na transcrição até agora e nos dados do CRM. O que não estiver lá, diga "Não localizado na conversa nem no CRM" e indique em poucas palavras onde conferir (CNIS, processo, pasta do cliente).
+- Não invente data, valor, número, artigo de lei, súmula, tema nem precedente. Não cite norma.
+- Conta de tempo, idade ou prazo só quando os dados estiverem na conversa ou no CRM, e diga que é estimativa a conferir.
+- "Falante N" é só a ordem de quem falou; deduza pelo conteúdo quem é o advogado e quem é o cliente. Não mencione a gravação nem os falantes.
+- Não escreva CPF, número de benefício, telefone nem senha.`;
+
+export type Troca = { p: string; r: string };
+export function promptPergunta(texto: string, pergunta: string, ctx: ContextoConferir, dia: string, historico: Troca[] = []) {
+  const h = (historico || []).slice(-4).map((t) => `Pergunta: ${String(t.p).slice(0, 500)}\nResposta: ${String(t.r).slice(0, 800)}`).join("\n\n");
+  return `Atendimento de ${dia}, ainda em andamento.\n\nDados do CRM:\n${contextoTexto(ctx)}\n\nTranscrição até agora:\n${mascarar(texto)}`
+    + (h ? `\n\nPerguntas anteriores neste atendimento:\n${mascarar(h)}` : "") + `\n\nPergunta do Dr. Paulo: ${mascarar(String(pergunta).slice(0, 1000))}`;
+}
+export function limparResposta(t: string) {
+  return String(t || "").split("\n").map((l) => l.replace(/\*\*|__/g, "").replace(/^#+\s*/, "").replace(/\s+[—–]\s+/g, ", ").replace(/[—–]/g, "-").trimEnd())
+    .filter((l) => l.trim()).join("\n").trim().slice(0, 1200);
+}
+
+async function perguntar(texto: string, pergunta: string, ctx: ContextoConferir, dia: string, historico: Troca[]): Promise<string | null> {
+  if (!CHAVE_IA) { console.log("perguntar: sem ANTHROPIC_API_KEY"); return null; }
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
+      body: JSON.stringify({
+        model: MODELO_IA, max_tokens: 3000, fallbacks: "default", output_config: { effort: "low" }, system: PROMPT_PERGUNTA,
+        messages: [{ role: "user", content: [{ type: "text", text: promptPergunta(texto, pergunta, ctx, dia, historico) }] }],
+      }),
+    });
+    if (!r.ok) { console.log("perguntar: Claude", r.status); return null; }
+    const d = await r.json();
+    if (d.stop_reason === "refusal") return null;
+    return limparResposta((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("")) || null;
+  } catch (e) {
+    console.log("perguntar:", String(e).slice(0, 200));
+    return null;
+  }
+}
+
 async function resumir(texto: string, dia: string) {
   if (!CHAVE_IA) { console.log("resumo: sem ANTHROPIC_API_KEY"); return ""; }
   try {
@@ -331,6 +376,10 @@ if (typeof Deno !== "undefined") {
       const b = await req.json().catch(() => ({}));
       const texto = String(b.texto || "").slice(0, 300000);
       if (!texto.trim()) return json({ erro: "sem texto para resumir" }, 400);
+      if (b.pergunta) {   // F1163: a pergunta do quadro, como bate-papo
+        const resp = await perguntar(texto, String(b.pergunta), (b.contexto && typeof b.contexto === "object") ? b.contexto : {}, dia, Array.isArray(b.historico) ? b.historico : []);
+        return resp ? json({ resposta: resp }) : json({ erro: "a resposta falhou, tente de novo" }, 502);
+      }
       if (b.conferir) {   // F1162: as pendências do atendimento em curso
         const pend = await conferir(texto, (b.contexto && typeof b.contexto === "object") ? b.contexto : {}, dia);
         return pend ? json({ pendencias: pend }) : json({ erro: "a conferência falhou, tente de novo" }, 502);
