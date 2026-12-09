@@ -78,7 +78,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("gravando, o Conferir agora aparece ao lado do Parar", await p.evaluate(() => { const b = document.querySelector("#atend-gravar + .conf-bt") || document.querySelector("#atend-gravar ~ .conf-bt");
     return !!b && /Conferir agora/.test(b.textContent) && /Parar/.test(document.getElementById("atend-gravar").textContent); }));
   const nAnexos = T.anexos.length, nAnd = T.andamentos.length;
-  await p.click(".conf-bt"); await p.waitForTimeout(1500);
+  await p.click(".adr-bt.conf-bt"); await p.waitForTimeout(1500);
   const conf1 = pedidos.filter(x => x.corpo && x.corpo.conferir), aud = pedidos.filter(x => !x.corpo);
   conf(`o que foi gravado até aqui vai como áudio, sem parar (${JSON.stringify(aud.map(x => x.tam))})`, aud.length === 1 && aud[0].tam === 3000 && /resumo=nao&desde=0$/.test(aud[0].url));
   const cx = (conf1[0] || {}).corpo || {};
@@ -91,7 +91,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a gravação continua: o botão segue em Parar", await p.evaluate(() => !!atendRec && /Parar/.test(document.getElementById("atend-gravar").textContent)));
   conf("nada foi gravado no CRM", T.anexos.length === nAnexos && T.andamentos.length === nAnd && !((T.clientes.find(x => x.id === A).campos || {}).atendimento || []).length);
   falharConf = true;
-  await p.click(".conf-bt"); await p.waitForTimeout(1500);
+  await p.click(".adr-bt.conf-bt"); await p.waitForTimeout(1500);
   conf("a falha aparece no quadro e a gravação continua", await p.evaluate(() => /A conferência falhou/.test(document.getElementById("conferir-painel").textContent) && !!atendRec));
   falharConf = false;
   const n0 = pedidos.length;
