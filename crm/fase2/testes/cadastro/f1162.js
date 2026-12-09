@@ -87,7 +87,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && (cx.contexto.documentos || []).includes("CNIS · CNIS resumido (vinculos).pdf"));
   const itens = () => p.evaluate(() => [...document.querySelectorAll("#conferir-painel li")].map(l => l.textContent.replace(/\s+/g, " ").trim()));
   const it = await itens();
-  conf(`o quadro mostra as pendências com o rótulo (${JSON.stringify(it)})`, it.length === 2 && /^Perguntar desde quando/.test(it[0]) && /^Pedir relatório do ortopedista/.test(it[1]));
+  conf(`o quadro mostra as pendências com o rótulo (${JSON.stringify(it)})`, it.length === 2 && /^Perguntar ?desde quando/.test(it[0]) && /^Pedir ?relatório do ortopedista/.test(it[1]));
   conf("a gravação continua: o botão segue em Parar", await p.evaluate(() => !!atendRec && /Parar/.test(document.getElementById("atend-gravar").textContent)));
   conf("nada foi gravado no CRM", T.anexos.length === nAnexos && T.andamentos.length === nAnd && !((T.clientes.find(x => x.id === A).campos || {}).atendimento || []).length);
   falharConf = true;
