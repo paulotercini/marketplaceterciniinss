@@ -101,6 +101,10 @@ Provocação restrita a autoridades internas (Presidente do CRPS, CJ, CGT, Presi
 - `references/RECLAMACAO-CONSELHO-PLENO.md`. Reclamação ao CP
 - `references/UNIFORMIZACAO-TESE-ENUNCIADOS.md`. Uniformização em tese, enunciados e resoluções
 
+## Balanço pós-ação
+
+Recurso especial ou pedido ao Conselho Pleno julgado, conhecido ou não, abre o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11. Não conhecimento é causa de procedimento, e a lição vai à base quando atribuível ao escritório.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

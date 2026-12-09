@@ -15,7 +15,7 @@ Recebida uma decisão, rodar a Fase 0 de auditoria e, na sequência, os três ei
 
 ## Fase 0. Auditoria forense da decisão contra os autos
 
-Antes de decidir qual peça cabe, ler a decisão como revisor adversário e cruzar cada fundamento com o que está provado nos autos. Cinco passos.
+Antes de decidir qual peça cabe, ler a decisão como revisor adversário e cruzar cada fundamento com o que está provado nos autos. Seis passos.
 
 ### Passo 1. Mapa de omissões
 
@@ -36,6 +36,10 @@ Isolar o fundamento determinante da decisão, a ratio decidendi, em uma frase. E
 ### Passo 5. Mapa de ataque rito-consciente
 
 Consolidar os achados em um mapa. Para cada achado, registrar o eixo, a via (embargos ou recurso), o dispositivo ou precedente que o sustenta e o rito do caso (CRPS, JEF ou ordinário). Esse mapa é a entrada da `ponte-workflow-recurso-sentenca`, que arquiteta o recurso.
+
+### Passo 6. Autoexame do escritório
+
+Responder às quatro perguntas do balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11. Os Passos 1 a 4 já cobrem a causa atribuível ao julgador; este passo registra a causa atribuível ao escritório, como documento disponível e não juntado, pedido mal delimitado ou prova levada apenas a juízo. A correção do caso entra no mapa do Passo 5, e a lição sistêmica segue para a base.
 
 ## Eixo 1. Preliminares e prejudiciais
 

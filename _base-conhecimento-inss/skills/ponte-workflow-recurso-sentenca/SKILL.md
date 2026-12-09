@@ -13,7 +13,7 @@ Sempre que houver decisão contrária ao segurado a ser atacada, sentença, acó
 
 ### Passo 1. Importar o mapa de impugnação
 
-Trazer da `base-analise-decisao-tres-eixos` os achados dos cinco passos da Fase 0, omissões, confronto fático-probatório, nulidades, ratio e contra-precedente. Confirmar a via de cada achado, embargos ou recurso, e o eixo correspondente.
+Trazer da `base-analise-decisao-tres-eixos` os achados dos seis passos da Fase 0, inclusive o autoexame do escritório do Passo 6, omissões, confronto fático-probatório, nulidades, ratio e contra-precedente. Confirmar a via de cada achado, embargos ou recurso, e o eixo correspondente.
 
 ### Passo 2. Definir rito e prazo
 
@@ -48,6 +48,9 @@ Montar a estrutura de tópicos na ordem, preliminares de nulidade, prejudiciais,
 ### Passo 9. Redação e revisão
 
 Acionar `peticao-previdenciaria` para a peça e `base-peticao-previdenciaria-padrao-visual` para o padrão visual. Acionar `revisao-peticao` e `base-revisao-peticao-aprofundada` para a auditoria pós-redação, com atenção à dialeticidade, cada tópico do recurso deve enfrentar um fundamento específico da decisão.
+### Passo 10. Balanço após o julgamento do recurso
+
+Julgado o recurso, aplicar o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11, sobre o próprio recurso: o que o acórdão fixou, o que o recurso pedia, a causa da diferença e a correção (embargos, pedido de uniformização, recurso especial ou nova ação). Gravar no CRM e levar a lição sistêmica à base.
 
 ## Skills paralelas
 

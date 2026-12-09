@@ -161,6 +161,10 @@ Regra do escritório: lançar o termo final na agenda ao registrar a exigência.
 
 Registrar também o art. 566, § 9º, que SUSPENDE os prazos do INSS enquanto o processo estiver em exigência. Isso afeta o cálculo do tempo de mora para eventual mandado de segurança.
 
+## Balanço pós-ação
+
+Exigência ou indeferimento abre o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11. Na causa da diferença, confrontar a decisão real com a simulada pelo `servidor-chefe-inss` e verificar se a prova estava disponível na DER, porque prova levada apenas a juízo desloca a DIB (Tema 1124/STJ).
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

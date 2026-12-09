@@ -1,6 +1,6 @@
 ---
 name: base-protocolo-operacional-escritorio
-description: "Protocolo operacional do escritório Paulo Roberto Tercini Filho, aplicável a toda sessão, abaixo das preferências do titular e do CLAUDE.md da pasta de trabalho. Use SEMPRE ao registrar análise ou atendimento, ao fechar parecer, ao partir de Modelo Ouro, ao ler documento recebido, ao calcular tempo, RMI ou valor da causa, e ao pesquisar fonte oficial. Gatilhos. Registro no CRM, registrar_analise, analises_caso, ficha do cliente, To Do em transição, Modelo Ouro 3.0, Análise da Vida Completa, documento por ID no PJe, Prévius, subpasta Claude do cliente, MCPs de pesquisa, Obscura, fonte oficial arquivada, Prazo da IA. Registro da análise no CRM por registrar_analise, demais gravações a pedido. Fechamento do parecer com próximo passo e pendências. Peça a partir do Modelo Ouro 3.0 e no fluxo da peticao-previdenciaria. Parecer de uma página. Leitura integral com OCR e auditoria ponto a ponto. Cálculo é do Prévius. Skills centrais obrigatórias, com dados de cliente jamais em skill ou memória. Pesquisa nos MCPs da casa e conferência na fonte oficial. Rigor de fonte fora do previdenciário. Tetos dos documentos que as preferências não tratam."
+description: "Protocolo operacional do escritório Paulo Roberto Tercini Filho, aplicável a toda sessão, abaixo das preferências do titular e do CLAUDE.md da pasta de trabalho. Use SEMPRE ao registrar análise ou atendimento, ao fechar parecer, ao partir de Modelo Ouro, ao ler documento recebido, ao calcular tempo, RMI ou valor da causa, e ao pesquisar fonte oficial. Gatilhos. Registro no CRM, registrar_analise, analises_caso, ficha do cliente, To Do em transição, Modelo Ouro 3.0, Análise da Vida Completa, documento por ID no PJe, Prévius, subpasta Claude do cliente, MCPs de pesquisa, Obscura, fonte oficial arquivada, Prazo da IA. Registro da análise no CRM por registrar_analise, demais gravações a pedido. Fechamento do parecer com próximo passo e pendências. Peça a partir do Modelo Ouro 3.0 e no fluxo da peticao-previdenciaria. Parecer de uma página. Leitura integral com OCR e auditoria ponto a ponto. Cálculo é do Prévius. Skills centrais obrigatórias, com dados de cliente jamais em skill ou memória. Pesquisa nos MCPs da casa e conferência na fonte oficial. Rigor de fonte fora do previdenciário. Tetos dos documentos que as preferências não tratam. Balanço pós-ação ao fim de decisão desfavorável, recurso julgado, peça devolvida ou tarefa refeita, com as quatro perguntas, autoexame do escritório e retorno da lição à base."
 ---
 
 # Protocolo Operacional do Escritório
@@ -133,6 +133,26 @@ As regras de escrita e de extensão do chat e das peças estão nas preferência
 **Sem quebra de linha artificial** em texto destinado ao CRM, ao WhatsApp ou a campo de formulário. Cada bloco em uma linha corrida.
 
 **Medição da peça.** O `peticao-previdenciaria/scripts/medir_peca.py` aponta o parágrafo acima do teto para ser dividido em dois, ligados por transição, e nunca para ter conteúdo retirado.
+
+## 11. Balanço pós-ação
+
+Texto único do balanço pós-ação (Onda 190, 09/12/2026), adaptado do After Action Review. As demais skills remetem a esta seção e não o repetem.
+
+**Quando se faz.** Decisão desfavorável total ou parcial (sentença, acórdão, decisão do CRPS, indeferimento, exigência, laudo pericial contrário), julgamento de recurso interposto pelo escritório, peça devolvida pela revisão com achado BLOQUEANTE ou CRÍTICO (FATAL ou GRAVE na leitura adversária), tarefa refeita por correção do titular e encerramento de sessão de trabalho no plugin. Pergunta objetiva não gera balanço.
+
+**As quatro perguntas.**
+1. **Resultado obtido.** O que a decisão, a exigência, o laudo pericial ou a revisão fixou, com data, órgão e ID.
+2. **Resultado pretendido.** O pedido formulado e o fundamento que o sustentava, com o ID da peça.
+3. **Causa da diferença.** Uma ou mais causas desta lista fechada: prova (faltou ou não foi valorada), tese (rejeitada ou não enfrentada), procedimento (prazo, rito, competência, admissibilidade), perícia, cálculo, vício da decisão. Cada causa leva a marca **atribuível ao escritório** ou **atribuível ao julgador**.
+4. **Correção.** (a) No caso, a providência que leva ao objetivo (embargos, recurso, novo requerimento, prova nova), com o prazo registrado no CRM conforme a seção 1. (b) Na base, a skill a ajustar ou a anotação "sem lição sistêmica".
+
+**Autoexame do escritório.** A auditoria da decisão (Fase 0 da `base-analise-decisao-tres-eixos` e `base-auditoria-adversarial-decisao-judicial`) cuida da causa atribuível ao julgador. O balanço acrescenta a causa atribuível ao escritório: documento disponível e não juntado, pedido mal delimitado, prova levada apenas a juízo com efeito no Tema 1124/STJ, quesito não formulado, prazo perdido, tese não prequestionada. A causa atribuível ao escritório gera sempre a saída 4(b).
+
+**Forma no chat.** Bloco final **Balanço**, de no máximo três linhas, dentro do teto de palavras das preferências: resultado e objetivo; diferença e causa; correção com prazo ou skill. Trata de resultado e correção, nunca de rodadas, agentes ou versões. Quando a tarefa foi refeita por correção do titular, nada aparece no chat, e a lição segue apenas para a base.
+
+**Forma fora do chat.** Com cliente identificado, o balanço completo se grava no CRM por `registrar_analise`, com o título "Balanço pós-ação" seguido da data da decisão. No trabalho do plugin, a lição vai à memória do projeto.
+
+**Retorno da lição à base.** A lição sistêmica, a que vale além do caso, entra em `_base-conhecimento-inss/LICOES-APRENDIDAS.md`, uma linha por lição, com data, skill atingida e causa, **sem nome, CPF, NB ou número de processo**, porque o repositório é público. Lição que nasce de achado BLOQUEANTE ou FATAL, ou a mesma causa registrada duas vezes, entra na Onda seguinte como alteração da skill, e a linha sai do arquivo com o número da Onda que a aplicou.
 
 ## MCPs da casa
 

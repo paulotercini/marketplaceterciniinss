@@ -77,6 +77,10 @@ O boletim oficial da TNU traz tese, processo e data da sessão (`base-boletins-t
 
 `peticao-previdenciaria` na redação, `precedentes-previdenciarios` na seleção do paradigma, `revisao-peticao` na revisão. Tempo especial, `auditoria-ppp`, `tempo-especial-peticoes-por-rito`, `defesa-probatoria-especial`. BPC, `analise-bpc-loas`, `bpc-renda-grupo-familiar`. Rural, `segurado-especial-rural`, `perspectiva-genero-previdenciario`. Incapacidade, `auditoria-laudo-pericial`, `analise-documental-incapacidade`, `ntep-nexo-acidentario`.
 
+## Balanço pós-ação
+
+Pedido de uniformização inadmitido ou desprovido abre o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11. Inadmissão por cotejo, similitude ou paradigma inválido é causa de procedimento atribuível ao escritório e gera lição para esta skill.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

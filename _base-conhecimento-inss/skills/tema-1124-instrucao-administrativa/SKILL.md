@@ -162,6 +162,10 @@ Os dispositivos da Lei 8.213/1991, do Decreto 3.048/99 e da IN 128/2022 foram tr
 
 **analise-documental-incapacidade.** Nos benefícios por incapacidade, o restabelecimento depois da alta programada exige novo requerimento.
 
+## Balanço pós-ação
+
+Indeferimento ou ação com DIB fixada na citação abre o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11. Prova disponível e não levada ao INSS é causa atribuível ao escritório e gera lição para o checklist pré-ajuizamento desta skill.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

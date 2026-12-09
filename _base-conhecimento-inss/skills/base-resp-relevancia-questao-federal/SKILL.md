@@ -60,6 +60,10 @@ Negado seguimento ao REsp por conformidade com repetitivo, o único recurso é o
 3. Emenda ao RISTJ que execute a Lei 15.484/2026 (art. 6º).
 4. Temas de reafirmação eletrônica do art. 257-F em matéria previdenciária.
 
+## Balanço pós-ação
+
+Recurso especial barrado ou desprovido abre o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11. Inadmissão por relevância, prequestionamento ou reexame de prova é causa de procedimento.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

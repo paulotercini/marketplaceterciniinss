@@ -181,6 +181,10 @@ Havendo mais de uma área nos documentos, despachar até TRÊS agentes, os das �
 
 O parecer médico é instrumento INTERNO. Ele orienta a peça, alimenta quesitos e indica o que pedir ao médico assistente, e NÃO vai aos autos como prova nem substitui laudo de assistente nem assistente técnico habilitado.
 
+## Balanço pós-ação
+
+Laudo pericial desfavorável abre o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11. A causa da diferença separa a falha do perito, atribuível ao julgador, da falta de documento médico, quesito ou relatório do assistente, atribuível ao escritório. A lição desta última alimenta `orientacao-cliente-pericia` e `relatorio-medico-assistente`.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

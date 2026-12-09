@@ -152,6 +152,10 @@ A portaria do IF-BrA é a Portaria Interministerial SDH/MPS/MF/MOG/AGU nº 1, de
 
 Teto de o estudo pré-perícia, 2 páginas, com o ponto que decide a perícia na primeira linha. Declarado antes de redigir, aferido no arquivo gerado, e documento que estoura volta para o corte com lista do que saiu. Antes de escrever, nomear em uma frase o ponto que decide, e apenas o dado que o prova entra. Regra 10 do protocolo e `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
+## Balanço pós-ação
+
+Perícia desfavorável depois do estudo prévio abre o balanço pós-ação da `base-protocolo-operacional-escritorio`, seção 11, com o estudo como resultado pretendido. O ponto previsto e não sustentado na perícia é lição para esta skill e para `orientacao-cliente-pericia`.
+
 ## MCPs da casa
 
 Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

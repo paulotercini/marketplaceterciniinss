@@ -23,6 +23,8 @@ As lentes são PAPÉIS FUNCIONAIS, não pessoas. É PROIBIDO encenar, nomear com
 
 A peça (ou a tese) em análise, o inventário de provas com IDs, o CNIS, o histórico do caso e, quando existirem, o relatório da base-revisao-peticao-aprofundada e o relatório do red-team-peticao. Esses relatórios são INSUMO, a banca não refaz o que eles já fizeram, parte deles e vai além. Recebendo só a peça, declarar a limitação no parecer.
 
+Em caso com derrota anterior, a banca recebe também o balanço pós-ação daquela derrota, gravado no CRM na forma da `base-protocolo-operacional-escritorio`, seção 11 (Onda 190). A causa atribuível ao escritório ali registrada é o primeiro ponto que a banca confere na peça nova. Sem balanço gravado, a banca o reconstrói pelas quatro perguntas antes das rodadas.
+
 ## As sete lentes
 
 Lente 1, o processualista. Rito, competência, prazos, admissibilidade, dialeticidade, prequestionamento, capítulos da sentença, efeitos do recurso. Consulta as skills base-cpc-*, base-recursos-jef, base-rito-ordinario-trf, base-tnu-admissibilidade-manual e base-resp-relevancia-questao-federal, lendo os arquivos no repositório quando precisar do detalhe.
