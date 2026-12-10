@@ -8,15 +8,15 @@ const CLI = "c0000000-0000-0000-0000-000000000001", CASO = "b0000000-0000-0000-0
 const ZAP = "d1000000-0000-0000-0000-000000000001", ZM = "d0000000-0000-0000-0000-000000000001";
 const hj = new Date().toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
 const T: Record<string, any[]> = {
-  colaboradores: [{ id: EU, auth_id: AUTH, nome: "Paulo Tercini", inicial: "P", cargo: "advogado", ativo: true },
+  colaboradores: [{ id: EU, auth_id: AUTH, nome: "Paulo Tercini", inicial: "P", cargo: "advogado", ativo: true, papel: "admin" },
     { id: "22222222-2222-2222-2222-222222222222", auth_id: null, nome: "Amanda Ficta", inicial: "A", cargo: "assistente", ativo: true }],
   clientes: [{ id: CLI, nome: "Aurélia Ficta de Souza", cpf: "12345678909", dn: "14031962", telefone: "(16) 99999-0001",
     cidade: "Monte Alto", uf: "SP", campos: { civil: { origem: "indicação" }, pasta_drive: "https://drive.google.com/drive/folders/ficticia" }, criado_em: "2026-01-10T12:00:00Z" },
     { id: "c0000000-0000-0000-0000-000000000002", nome: "Bento Ficto Lima", cpf: "98765432100", campos: {}, criado_em: "2026-02-01T12:00:00Z" }],
   casos: [{ id: CASO, cliente_id: CLI, titulo: "Aposentadoria por idade rural", especie: "B41", fase: "inss",
-    processo: null, nb: "1234567890", prazo: hj, der: "2026-03-01", lembrar_motivo: "cumprir exigência", etapa: null, resultado: null, decisao_em: null, protocolos: [],
+    processo: null, nb: "1234567890", prazo: hj, todo_prazo: hj, der: "2026-03-01", lembrar_motivo: "cumprir exigência", etapa: null, resultado: null, decisao_em: null, protocolos: [],
     crps: [{ nup: "44000.000001/2026-01", eventos: [{ data: "2026-08-20", arquivos: [{ nome: "Acórdão 1ª JR", storage: "crps/ficticio/acordao.pdf", decide: true, resumo: { linhas: ["Recurso provido."], origem: "regras" } }] }] }] },
-    { id: "b0000000-0000-0000-0000-000000000002", cliente_id: "c0000000-0000-0000-0000-000000000002", titulo: "BPC ao idoso", especie: "B88", fase: "inss", resultado: null, protocolos: [] }],
+    { id: "b0000000-0000-0000-0000-000000000002", cliente_id: "c0000000-0000-0000-0000-000000000002", titulo: "BPC ao idoso", especie: "B88", fase: "inss", prazo: hj, todo_prazo: "2026-01-02", resultado: null, protocolos: [] }],
   anexos: [{ id: "e0000000-0000-0000-0000-000000000001", caso_id: CASO, cliente_id: CLI, nome: "rg.png", caminho: "fichas/rg.png", tipo: "image/png", tamanho: 4, criado_em: "2026-09-01T12:00:00Z" }],
   andamentos: [{ id: "a1", caso_id: CASO, autor_id: EU, origem: "app", excluir: false, criado_em: new Date().toISOString(), texto: "Pedir as notas de produtor de 2019." },
     { id: "a2", caso_id: CASO, autor_id: null, origem: "pat", excluir: false, criado_em: new Date().toISOString(), texto: "INSS: exigência emitida." },
@@ -126,6 +126,8 @@ const notas = await call("anotacoes_caso", { caso_id: CASO });
 conf("a linha do tempo traz o autor", notas.includes("Paulo Tercini") && notas.includes("notas de produtor"));
 const ag = await call("agenda", {});
 conf("a agenda traz a tarefa e a data do To Do de hoje, sem chamá-la de prazo fatal", ag.includes("compromisso") && ag.includes("Data do To Do (não é prazo fatal)") && !ag.includes("PRAZO FATAL") && ag.includes("notas de produtor"));
+const agj = JSON.parse(ag);
+conf("o Planejado do conector conta só a data confirmada pelo To Do, como a tela", agj.planejado.total === 1 && agj.planejado.itens[0].caso === "Aposentadoria por idade rural" && agj.fora_do_planejado.some((i: any) => i.tarefa_id));
 const nov = await call("novidades", { dias: 3 });
 conf("novidades traz o movimento do PAT", nov.includes("exigência emitida") && !nov.includes("notas de produtor"));
 conf("nenhuma chamada tocou a tabela de credenciais", !pedidos.some((p) => p.includes("credenciais")) && !(busca + ficha + notas + ag + nov).includes("SENHA"));

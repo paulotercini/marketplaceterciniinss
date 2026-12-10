@@ -125,7 +125,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
   const escrita = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
   let cols: Map<string, any> | null = null;
   const colaboradores = async () => {
-    if (!cols) cols = new Map((await db("colaboradores?select=id,nome,inicial,cargo,ativo")).map((c: any) => [c.id, c]));
+    if (!cols) cols = new Map((await db("colaboradores?select=id,nome,inicial,cargo,ativo,papel")).map((c: any) => [c.id, c]));
     return cols;
   };
   // a inicial exata primeiro: "A" acharia "Paulo" pelo nome, que contém "a"
@@ -210,6 +210,48 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     return texto(out.length ? out : "Nenhuma anotação neste caso" + (busca ? ` com "${busca}".` : "."));
   });
 
+  // F1166 · o Planejado da tela na transição (PZ_SO_TODO, 06-prazos.js itensAgendaTodos + vencidaDoTodo): a data do
+  // caso só quando o To Do confirma (todo_prazo = prazo), a tarefa solta e o lembrete, cada item com o seu dono
+  // (donosDoCaso: atribuídos, senão a lista ☕/Marcos, senão o administrador). col nulo = de todos.
+  // shortcut: o card de aposentadoria já virado caso (cardVivo) e o "recorrer até" igual ao prazo não são filtrados; portar se divergir
+  const planejado = async (de: string, ate: string, col: string | null) => {
+    const todas = async (q: string) => { const out: any[] = []; for (let i = 0; ; i += 1000) {
+      const l = await db(`${q}&offset=${i}&limit=1000`); out.push(...l); if (l.length < 1000) return out; } };
+    const cs = [...(await colaboradores()).values()];
+    const admin = (cs.find((c: any) => c.papel === "admin" && c.ativo !== false) || eu).id;
+    const sem = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const casos = await todas(`casos?select=id,cliente_id,titulo,fase,prazo,todo_prazo,exigencia_prazo,lembrar_motivo,mover_para,origem_lista&fase=neq.encerrado&order=id`);
+    const porId = new Map(casos.map((k: any) => [k.id, k]));
+    const atr = new Map<string, string[]>();
+    for (const a of await todas("atribuicoes?select=caso_id,colaborador_id&order=caso_id")) atr.set(a.caso_id, [...(atr.get(a.caso_id) || []), a.colaborador_id]);
+    const lista = (k: any) => k.mover_para || k.origem_lista || "—";
+    const donoLista = (k: any) => { const m = /^☕\s*(\S+)/.exec(lista(k)) || (sem(lista(k)).replace(/[^a-z]/g, "") === "marcos" ? [, "Marcos"] : null);
+      return m ? cs.find((c: any) => c.ativo !== false && sem((c.nome || "").split(" ")[0]) === sem(m[1]))?.id || null : null; };
+    const donos = (k: any) => atr.get(k.id)?.length ? atr.get(k.id)! : [donoLista(k) || admin];
+    const fora = (k: any) => k.fase === "outro" && lista(k) !== "🗓 Tarefas com Prazo" && !donoLista(k);
+    const meu = (d: string[] | null) => !col || !d || d.includes(col);
+    const fatais = await todas(`andamento_tarefas?select=caso_id,colaborador_id,lembrar_em&natureza=eq.fatal&concluida_em=is.null&order=id`);
+    const out: any[] = [];
+    for (const k of casos) {
+      if (!k.prazo || k.prazo < de || k.prazo > ate || k.todo_prazo !== k.prazo || fora(k) || k.exigencia_prazo === k.prazo) continue;
+      const comTf = fatais.filter((t: any) => t.caso_id === k.id && t.lembrar_em === k.prazo).map((t: any) => t.colaborador_id);
+      const d = donos(k).filter((x) => !comTf.includes(x));
+      if (d.length && meu(d)) out.push({ data: k.prazo, tipo: "Data do To Do (não é prazo fatal)", cliente_id: k.cliente_id, titulo: k.titulo, o_que: k.lembrar_motivo || "", caso_id: k.id });
+    }
+    const advDe = async (cli: string) => { const [c] = await db(`clientes?select=campos&id=eq.${cli}`); const a = c?.campos?.advogado_id;
+      if (a) return [a]; const adv = casos.filter((k: any) => k.cliente_id === cli).flatMap((k: any) => atr.get(k.id) || [])
+        .filter((id: string) => cs.find((c: any) => c.id === id)?.cargo === "advogado"); return adv.length ? [...new Set(adv)] : [admin]; };
+    for (const t of await todas(`tarefas?select=id,cliente_id,caso_id,titulo,prazo,particular_de&concluida=is.false&prazo=gte.${de}&prazo=lte.${ate}&order=prazo`)) {
+      const k = t.caso_id ? porId.get(t.caso_id) : null;
+      if (t.caso_id && (!k || fora(k))) continue;
+      const d = t.particular_de ? [t.particular_de] : k ? donos(k) : t.cliente_id ? [...new Set(casos.filter((x: any) => x.cliente_id === t.cliente_id).flatMap((x: any) => atr.get(x.id) || []))] : null;
+      if (meu(d && !d.length ? [admin] : d)) out.push({ data: t.prazo, tipo: "Tarefa", cliente_id: t.cliente_id || k?.cliente_id, titulo: k?.titulo, o_que: t.titulo, caso_id: t.caso_id });
+    }
+    for (const l of await todas(`lembretes?select=id,cliente_id,titulo,proximo_em,responsavel_id,ativo&ativo=not.is.false&proximo_em=gte.${de}&proximo_em=lte.${ate}&order=proximo_em`))
+      if (meu(l.responsavel_id ? [l.responsavel_id] : await advDe(l.cliente_id))) out.push({ data: l.proximo_em, tipo: "Lembrete", cliente_id: l.cliente_id, o_que: l.titulo });
+    return out;
+  };
+
   server.registerTool("agenda", {
     title: "Agenda e prazos",
     description: "O que tem data num período: tarefas abertas (de quem e o que fazer, com o tarefa_id para concluir ou reagendar), prazos fatais anotados no CRM, as datas do Microsoft To Do (retorno à fila, nunca prazo fatal) e os atendimentos do Google Agenda (inclusive os lançados direto lá), perícias, audiências e julgamentos agendados. Por padrão, as tarefas de quem pergunta, de hoje a 7 dias, incluindo as vencidas. Traz até 200 tarefas, das mais antigas para as mais novas: para as vencidas recentes, use desde.",
@@ -232,11 +274,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       col = alvo.id;
     }
     const tfs = await db(`andamento_tarefas?select=id,caso_id,andamento_id,colaborador_id,lembrar_em,natureza,papel&concluida_em=is.null&lembrar_em=gte.${de}&lembrar_em=lte.${ate}${col ? `&colaborador_id=eq.${col}` : ""}&order=lembrar_em&limit=200`);
-    const pzs = await db(`casos?select=id,cliente_id,titulo,prazo,lembrar_motivo&prazo=gte.${de}&prazo=lte.${ate}&fase=neq.encerrado&order=prazo&limit=200`);
+    const pzs = await planejado(de, ate, col);
     const evs = await db(`eventos?select=caso_id,tipo,data_hora,local&status=eq.agendada&data_hora=gte.${hj}&data_hora=lte.${ate}T23:59:59&order=data_hora&limit=100`);
     const textos = tfs.length ? new Map((await db(`andamentos?select=id,texto&id=in.${lista(tfs.map((t: any) => t.andamento_id))}`)).map((a: any) => [a.id, a.texto])) : new Map();
     const casos = await casosDe([...tfs, ...evs].map((x: any) => x.caso_id));
-    const clientes = await clientesDe([...pzs.map((k: any) => k.cliente_id), ...[...casos.values()].map((k: any) => k.cliente_id)]);
+    const clientes = await clientesDe([...pzs.map((k: any) => k.cliente_id).filter(Boolean), ...[...casos.values()].map((k: any) => k.cliente_id)]);
     const itens: any[] = [];
     for (const t of tfs) {
       const k = casos.get(t.caso_id);
@@ -244,8 +286,8 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
         cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", quem: await nomeCol(t.colaborador_id),
         o_que: String(textos.get(t.andamento_id) || "").slice(0, 240), caso_id: t.caso_id, tarefa_id: t.id });
     }
-    for (const k of pzs) itens.push({ data: k.prazo, tipo: "Data do To Do (não é prazo fatal)", cliente: clientes.get(k.cliente_id) || "",
-      caso: k.titulo, o_que: k.lembrar_motivo || "", caso_id: k.id });
+    for (const k of pzs) itens.push({ data: k.data, tipo: k.tipo, planejado: true, cliente: clientes.get(k.cliente_id) || "",
+      caso: k.titulo || "", o_que: k.o_que || "", caso_id: k.caso_id || undefined });
     for (const e of evs) {
       const k = casos.get(e.caso_id);
       itens.push({ data: String(e.data_hora).slice(0, 10), tipo: e.tipo || "agendamento",
@@ -259,7 +301,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     for (const g of await atendimentosGoogle(hj, ate)) if (!alvoAg || g.com === alvoAg) itens.push(g);
     itens.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0) || String(a.hora || "").localeCompare(String(b.hora || "")));
     if (!itens.length) return texto("Nada com data no período.");
-    return texto(itens.map((i) => ({ ...i, data: br(i.data), vencida: i.data < hj || undefined })));
+    const fmt = (i: any) => { const { planejado: _p, ...r } = i; return { ...r, data: br(i.data), vencida: i.data < hj || undefined }; };
+    // F1166 · a tela Planejado (transição PZ_SO_TODO até 31/12/2026) conta só as datas do To Do; o resto vem à parte
+    return texto({ planejado: { total: pzs.length, itens: itens.filter((i) => i.planejado).map(fmt) },
+      fora_do_planejado: itens.filter((i) => !i.planejado).map(fmt),
+      regra: "planejado = a mesma lista e contagem da tela Planejado (datas do Microsoft To Do, tarefas soltas e lembretes, só do dono); fora_do_planejado = tarefas do CRM, agendamentos e atendimentos" });
   });
 
   server.registerTool("novidades", {
