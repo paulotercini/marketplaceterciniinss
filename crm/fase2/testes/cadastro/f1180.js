@@ -117,7 +117,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector("#app.logado", { timeout: 15000 });
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
 
-  const abrir = async id => { await p.evaluate(i => { clienteAberto = null; _atendAberto.delete(i); abrirFicha(i); }, id); await p.waitForTimeout(700); };
+  // com a máquina carregada a ficha demora: espera o painel do cliente e só então o respiro de sempre
+  const abrir = async id => { await p.evaluate(i => { clienteAberto = null; _atendAberto.delete(i); abrirFicha(i); }, id);
+    await p.waitForFunction(i => clienteAberto === i && !!document.querySelector("#detalhe .painel.ativo"), id, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(700); };
   // o pedido que o Pergunte à IA manda à função (a resposta é simulada aqui)
   const pedidoIA = (cliId, tema) => p.evaluate(async ([c, t]) => { const o = api; let corpo = null;
     api = async (u, op) => { if (/caso_claude/.test(u)) { corpo = JSON.parse(op.body); return { texto: "ok" }; } return o(u, op); };
@@ -622,8 +624,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector('[data-pcm="plano"]');
   conf("Não voltou: o plano fica marcado para manter", await p.evaluate(() => document.querySelector('[data-pcm="plano"]').value === "manter"));
   await p.click("#pcm-nao");
-  await p.waitForTimeout(400);
-  conf("Cancelar não arquiva nada e o seletor volta ao Arquivar", !banco.escritas.length && await p.evaluate(() => document.querySelector(".un-futuro .card-arquivar").value === ""));
+  await p.waitForFunction(() => (document.querySelector(".un-futuro .card-arquivar") || {}).value === "", null, { timeout: 3000 }).catch(() => {});
+  // só as escritas do arquivamento contam: com a máquina carregada, um Desfazer antigo que vence agora grava em outra tabela
+  const wCan = banco.escritas.filter(x => ["lembretes", "qualidade_planos", "casos", "aposentadorias"].includes(x.t));
+  if (wCan.length) console.log("escritas depois do Cancelar:", JSON.stringify(wCan).slice(0, 600));
+  conf("Cancelar não arquiva nada e o seletor volta ao Arquivar", !wCan.length && await p.evaluate(() => document.querySelector(".un-futuro .card-arquivar").value === ""));
   await p.selectOption(".un-futuro .card-arquivar", "Faleceu");
   await p.waitForSelector('[data-pcm="plano"]');
   conf("Faleceu: o plano já vem marcado para encerrar", await p.evaluate(() => document.querySelector('[data-pcm="plano"]').value === "fim"));
