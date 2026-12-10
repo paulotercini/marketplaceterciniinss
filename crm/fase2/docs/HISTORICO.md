@@ -1744,3 +1744,5 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1190 (10.12.2026) · Meu Dia só com o que tem data de hoje; as vencidas ficam apenas no Planejado, como no Microsoft To Do (decisão do Paulo). quantosVencidos() devolve 0 no tema v10; provas f236-rotina, f298, f427, f442, f457, f459 e lateral83 ajustadas.
 
 - F1191 (10.12.2026): sugestão aprofundada do WhatsApp responde primeiro à última fala do cliente (bloco <ultima_fala_do_cliente>); andamento alheio à pergunta fica fora; sem dado, diz o que falta e leva a dúvida ao advogado.
+
+- F1192 (10.12.2026) v15.57 · auditoria impeccable: ficha sem cartões do processo ocupa a largura (coluna da esquerda e alças somem quando todas as seções dela estão ocultas); aviso do celular sobe acima do campo de escrever

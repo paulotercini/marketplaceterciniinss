@@ -2691,7 +2691,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     /* acima do composer RECOLHIDO; quando ele abre, o JS sobe o aviso pela
        altura real. Fixo em 200px, o aviso caía dentro do composer aberto —
        e no celular ele é justamente quem manda usar os botões que cobria */
-    .app.celular.detalhe-aberto ~ .aviso{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+    .app.celular.detalhe-aberto ~ .aviso{bottom:calc(148px + env(safe-area-inset-bottom,0px))}
     /* dedo não é ponteiro: alvos de toque maiores */
     .app.celular .cartao{padding:10px 12px;margin-bottom:6px}
     .app.celular .visto-bt{font-size:19px;padding:6px 10px}
@@ -8008,6 +8008,9 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .tq > .tq-vazio{margin:0;padding:10px 12px}
 .un-dl dd.un-pag{font-size:13px}
+/* F1192 · auditoria 10.12: sem cartões do processo, a coluna da esquerda some e a do escritório ocupa a largura */
+html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col:not(:has(> .caso-esq > :not([hidden]))){grid-template-columns:minmax(0,1fr);grid-template-areas:"dir"}
+html[data-tema="v10"] .caso-3col:not(:has(> .caso-esq > :not([hidden]))) .caso-esq-alca,html[data-tema="v10"] .caso-3col:not(:has(> .caso-esq > :not([hidden]))) > .caso-dir-alca{display:none}
 </style>
 </head>
 <body>
@@ -8020,7 +8023,7 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.56</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.57</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
