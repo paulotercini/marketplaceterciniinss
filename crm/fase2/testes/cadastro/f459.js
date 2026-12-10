@@ -31,7 +31,7 @@ T.casos.push(k); T.atribuicoes.push({ caso_id: k.id, colaborador_id: PAULO });
 const a = { id: id("e"), caso_id: k.id, autor_id: PAULO, texto: "Avisar a cliente da perícia judicial de 16/11, com documento com foto e exames.", origem: "app",
   origem_id: null, criado_em: ts(-3), publico: false, excluir: false, importante: false, urgente: false, responde_a: null };
 T.andamentos.push(a);
-T.andamento_tarefas.push({ id: id("f"), andamento_id: a.id, caso_id: k.id, colaborador_id: PAULO, atribuido_por: PAULO, lembrar_em: iso(-2), natureza: "compromisso",
+T.andamento_tarefas.push({ id: id("f"), andamento_id: a.id, caso_id: k.id, colaborador_id: PAULO, atribuido_por: PAULO, lembrar_em: iso(0), natureza: "compromisso",
   papel: "executa", concluida_em: null, iniciada_em: null, etapas: [], criado_em: a.criado_em });
 T.credenciais.push({ id: id("d"), cliente_id: c.id, tipo: "meu_inss", valor: "Senha#Ficticia1", criado_em: ts(-100) });
 // F460 · o retorno do To Do, sem motivo escrito: a atribuição da linha é a última anotação da equipe

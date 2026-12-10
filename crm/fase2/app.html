@@ -10528,7 +10528,7 @@ function etapaAgora(k){
 function quantosVencidos(){
   const hj = hoje();
   // F236 · da pessoa, não do escritório; 11.92 · DAD-06: com o Meu Dia sem o que vence, o menu também não conta as vencidas
-  if(temaV10()) return mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data<hj && contaNoDia(i, hj)).length : 0;
+  if(temaV10()) return 0;   // F1190 · o Meu Dia não tem vencidas: elas ficam no Planejado (Paulo, 10.12.2026)
   const tfVenc = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em<hj);
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hj) || tfVenc(k)).length;
   const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj).length
@@ -17172,7 +17172,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj));   // F870 · Meu Dia: só o vencido e o de hoje (Paulo, 29.11.2026)
+  if(!planej) itens = itens.filter(i=>i.data===hj && contaNoDia(i, hj));   // F1190 · Meu Dia só com o de hoje; vencidas ficam no Planejado, como no To Do (Paulo, 10.12.2026)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
@@ -17194,7 +17194,7 @@ function renderAgendaV10(qual){
   const secoes = planej ? [
     ["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"], ["Amanhã", d=>d===em(1), ""],
     ["Próximos sete dias", d=>d>em(1) && d<=em(7), ""], ["Mais tarde", d=>d>em(7), ""],
-  ] : [["Vencidas", (d,i)=>d<hj && !horaEscolhida(i), "venc"], ["Hoje", (d,i)=>d===hj || (d<hj && !!horaEscolhida(i)), "hoje"]];   // a vencida com horário escolhido entra no plano de hoje
+  ] : [["Hoje", d=>d===hj, "hoje"]];   // F1190 · vencidas apenas no Planejado
   // Meu Dia: o que vence hoje e, à parte, o que alguém pôs no dia à mão
   const adic = planej ? [] : grupoClientes(D.meudia.filter(m=>!col || m.colaborador_id===col)
     .map(m=>m.caso_id && D.casoPorId.get(m.caso_id)).filter(Boolean));

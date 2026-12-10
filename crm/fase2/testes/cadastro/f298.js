@@ -50,7 +50,7 @@ const cC = cli("Carla Fictícia Estrela");
 caso(cC, { beneficio: "Pensão por Morte", especie: "B21", fase: "inss", importante: true });
 caso(cli("Roseli Maria Fictícia Carvalho Sampaio"), { beneficio: "Aux. Incapacidade", especie: "B46", fase: "inss", prazo: iso(-90), todo_prazo: iso(-90) });
 // F307 · linhas bastantes para rolar o Meu Dia até o fim e ver se os flutuantes cobrem a última
-for (let i = 0; i < 12; i++) caso(cli(`Cliente Fictício Número ${i + 1}`), { beneficio: "Apos. por Idade", especie: "B41", fase: "inss", prazo: iso(-5 - i), todo_prazo: iso(-5 - i) });
+for (let i = 0; i < 12; i++) caso(cli(`Cliente Fictício Número ${i + 1}`), { beneficio: "Apos. por Idade", especie: "B41", fase: "inss", prazo: iso(i % 2 ? 0 : -5 - i), todo_prazo: iso(i % 2 ? 0 : -5 - i) });
 
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
