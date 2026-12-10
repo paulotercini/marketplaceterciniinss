@@ -7,6 +7,7 @@ const COLETORES = {
   'servicos.mte.gov.br': { arquivo: 'mte.js', rotulo: 'Emprega Brasil: CTPS completa (digital e outros vínculos), extrato RAIS e extrato CAGED.' },
   'appiris.hcrp.usp.br': { hc: true, rotulo: 'HC Ribeirão: exames de imagem (todo o período), internações e relatórios. A aba vai passar sozinha pelas três telas e abre, em segundo plano, o visualizador das imagens dos exames (JPEG).' },
   'cadunico.dataprev.gov.br': { arquivo: 'cadunico.js', rotulo: 'CadÚnico: ficha completa da família, comprovante de cadastro, membros e renda.' },
+  'meususdigital.saude.gov.br': { arquivo: 'meususdigital.js', rotulo: 'Meu SUS Digital: atendimentos (data, unidade, profissional, CID), vacinas e medicamentos registrados na RNDS, em um .txt.' },
   'consultacnpj.redesim.gov.br': { redesim: true, rotulo: 'Redesim · Minhas Empresas: os CNPJs em que o CPF é sócio ou titular. Você clica em PESQUISAR (captcha); a lista é gravada sozinha.' },
 };
 

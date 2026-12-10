@@ -343,7 +343,7 @@
   }
 
   // F639 · portal consultado sem nada a baixar: o texto do "Sem cadastro.txt" (vazio quando houve documento, falha ou rodada parcial)
-  const FONTE_PORTAL = { meuinss: 'Meu INSS', mte: 'CTPS RAIS CAGED', recursos: 'e-Recursos', hc: 'HC Ribeirao', redesim: 'Redesim', cadunico: 'CadUnico', transparencia: 'Portal da Transparencia' };
+  const FONTE_PORTAL = { meuinss: 'Meu INSS', mte: 'CTPS RAIS CAGED', recursos: 'e-Recursos', hc: 'HC Ribeirao', redesim: 'Redesim', cadunico: 'CadUnico', meusus: 'Meu SUS', transparencia: 'Portal da Transparencia' };
   function textoSemCadastro(m, agora = new Date()) {
     if (m.parcial || (m.baixados || []).length || (m.falhas || []).length || !(m.inexistentes || []).length) return '';
     return `SEM CADASTRO - ${FONTE_PORTAL[m.portal] || m.portal}\nConsultado em ${agora.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}\n`
@@ -431,7 +431,65 @@
     return null;
   }
 
-  const API = { nomeSeguro, slug, pastaCliente, jwt, comoPdf, mensagemDoPortal, ehExameDeImagem, textoSeguroDesemprego, cadastroDoCnis, textoCadunico, textoTransparencia, b64, janela12Meses, nupsDaLista, clienteDoRecurso, filaDePedidos, SESSAO_CAIU, FONTE_PORTAL, textoSemCadastro, textoPdf, nomeInss };
+
+  // ── Meu SUS Digital (RNDS): os documentos FHIR viram itens e um .txt ──────
+  // Mapeado em 10.12.2026: List?code=BRClassificacaoLista|<tipo> → Composition/$document.
+  // Atendimento (RAC): Encounter + Condition (CID) + Procedure (SIGTAP);
+  // vacina: Immunization (BRImunobiologico); medicamento: MedicationRequest + Medication (CATMAT).
+  const MEUSUS_TIPOS = { clinicalCareRecord: 'Atendimento', immunizations: 'Vacina', prescriptions: 'Medicamento' };
+  function meuSusItens(tipo, bundle) {
+    const rs = ((bundle && bundle.entry) || []).map(e => e.resource).filter(Boolean);
+    const por = t => rs.filter(r => r.resourceType === t);
+    const cod = c => { const k = c && c.coding && c.coding[0]; return k ? { sistema: k.system || '', codigo: k.code || '' } : null; };
+    const id = x => (x && x.identifier && x.identifier.value) || '';
+    const comp = por('Composition')[0] || {};
+    const base = { tipo: MEUSUS_TIPOS[tipo] || tipo, data: String(comp.date || '').slice(0, 10), cnes: id((comp.author || [])[0]) };
+    if (tipo === 'immunizations') return por('Immunization').map(i => Object.assign({}, base, {
+      data: String(i.occurrenceDateTime || base.data).slice(0, 10), vacina: cod(i.vaccineCode), lote: i.lotNumber || '',
+      dose: ((i.protocolApplied || [])[0] || {}).doseNumberString || ((i.protocolApplied || [])[0] || {}).doseNumberPositiveInt || '',
+      cnes: id(((i.performer || [])[0] || {}).actor) || base.cnes }));
+    if (tipo === 'prescriptions') {
+      const meds = Object.fromEntries(por('Medication').map(m => [m.id, m]));
+      return por('MedicationRequest').map(q => {
+        const m = meds[String((q.medicationReference || {}).reference || '').split('/').pop()] || {};
+        return Object.assign({}, base, { data: String(q.authoredOn || base.data).slice(0, 10), medicamento: cod(m.code || q.medicationCodeableConcept),
+          posologia: ((q.dosageInstruction || [])[0] || {}).text || '', cnes: id(q.requester) || base.cnes });
+      });
+    }
+    const enc = por('Encounter')[0] || {};
+    return [Object.assign({}, base, {
+      data: String((enc.period || {}).start || base.data).slice(0, 10), fim: String((enc.period || {}).end || '').slice(0, 10),
+      cnes: id(enc.serviceProvider) || base.cnes,
+      profissional: id(((enc.participant || [])[0] || {}).individual).split('-')[0],   // lotação "CNS-CNES" (10.12.2026)
+      cids: por('Condition').map(c => cod(c.code)).filter(Boolean),
+      procedimentos: por('Procedure').map(p => cod(p.code)).filter(Boolean) })];
+  }
+  // nomes: { 'sistema|codigo': descrição, 'cnes:N': unidade, 'cns:N': profissional }
+  function textoMeuSus(itens, nomes = {}, agora = new Date()) {
+    const nome = c => c ? `${c.codigo}${nomes[c.sistema + '|' + c.codigo] ? ' ' + nomes[c.sistema + '|' + c.codigo] : ''}` : '';
+    const br = d => d ? d.split('-').reverse().join('/') : 's/ data';
+    const un = n => n ? (nomes['cnes:' + n] ? `${nomes['cnes:' + n]} (CNES ${n})` : `CNES ${n}`) : '';
+    const linhas = [`MEU SUS DIGITAL - registros da RNDS`, `Consultado em ${agora.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`];
+    for (const tipo of ['Atendimento', 'Vacina', 'Medicamento']) {
+      const lista = itens.filter(i => i.tipo === tipo).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+      linhas.push('', `== ${tipo.toUpperCase()}S (${lista.length}) ==`);
+      for (const i of lista) {
+        const p = [br(i.data) + (i.fim && i.fim !== i.data ? ` a ${br(i.fim)}` : '')];
+        if (tipo === 'Atendimento') {
+          if (i.cids.length) p.push('CID ' + i.cids.map(nome).join('; '));
+          if (i.procedimentos.length) p.push('Procedimento ' + i.procedimentos.map(nome).join('; '));
+          if (i.profissional) p.push('Profissional ' + (nomes['cns:' + i.profissional] || `CNS ${i.profissional}`));
+        } else if (tipo === 'Vacina') {
+          p.push(nome(i.vacina)); if (i.dose) p.push('dose ' + i.dose); if (i.lote) p.push('lote ' + i.lote);
+        } else { p.push(nome(i.medicamento)); if (i.posologia) p.push(i.posologia); }
+        if (un(i.cnes)) p.push(un(i.cnes));
+        linhas.push('- ' + p.filter(Boolean).join(' | '));
+      }
+    }
+    return linhas.join('\n') + '\n';
+  }
+
+  const API = { nomeSeguro, slug, pastaCliente, jwt, comoPdf, mensagemDoPortal, ehExameDeImagem, textoSeguroDesemprego, cadastroDoCnis, textoCadunico, textoTransparencia, b64, janela12Meses, nupsDaLista, clienteDoRecurso, filaDePedidos, SESSAO_CAIU, FONTE_PORTAL, textoSemCadastro, textoPdf, nomeInss, MEUSUS_TIPOS, meuSusItens, textoMeuSus };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else raiz.DOSSIE_REGRAS = API;
 })(typeof window !== 'undefined' ? window : globalThis);
