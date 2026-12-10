@@ -4954,7 +4954,8 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .tq > .tq-vazio{margin:0;padding:10px 12px}
 .un-dl dd.un-pag{font-size:13px}
 /* F1192 · auditoria 10.12: sem cartões do processo, a coluna da esquerda some e a do escritório ocupa a largura */
-html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col:not(:has(> .caso-esq > :not([hidden]))){grid-template-columns:minmax(0,1fr);grid-template-areas:"dir"}
+html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col:not(.esq-oculta):not(.dir-oculta):not(:has(> .caso-esq > :not([hidden]))){grid-template-columns:minmax(0,1fr);grid-template-areas:"dir";grid-template-rows:auto}
 html[data-tema="v10"] .caso-3col:not(:has(> .caso-esq > :not([hidden]))) .caso-esq-alca,html[data-tema="v10"] .caso-3col:not(:has(> .caso-esq > :not([hidden]))) > .caso-dir-alca{display:none}
+html[data-tema="v10"] .app:not(.celular) .caso-3col:not(:has(> .caso-esq > :not([hidden]))) > .caso-esq{display:none}
 </style>
 </head>
