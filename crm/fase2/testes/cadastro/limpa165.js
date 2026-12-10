@@ -70,7 +70,7 @@ const SUPA = "https://ficticio.supabase.co";
   const nv = await p.evaluate(() => ({ menu: [...document.querySelectorAll(".menu-topo .mt:not(.mt-novopc)")].map(b => b.textContent.trim()),
     sub: [...[...document.querySelectorAll(".sub-menu")].find(x => /Identificação/.test(x.textContent)).querySelectorAll("button:not(.trilho-mais)")].map(b => b.textContent.trim()),
     atend: !!document.querySelector(".sub-menu .atend-novo") }));
-  conf("cliente novo vê só Cadastro → Identificação e o + atendimento", nv.menu.join("|") === "Identificação|Lembretes" && nv.sub.join("|") === "Identificação" && nv.atend);
+  conf("cliente novo vê só Cadastro → Identificação e o + atendimento", nv.menu.join("|") === "Identificação|Casos ▾|Lembretes" && nv.sub.join("|") === "Identificação" && nv.atend);
   await (await p.$("#ficha, .ficha, main")).screenshot({ path: "/tmp/claude-0/-home-claude-marketplaceterciniinss/e623eb33-cd89-5ec5-b160-6a85b438ab17/scratchpad/limpa.png" }).catch(() => {});
 
   for (const [nome, v] of ok) console.log(`${v ? "PASSOU" : "FALHOU"}  ${nome}`);

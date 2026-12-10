@@ -26053,8 +26053,8 @@ function pintarFicha(){
            menos lugar para se perder. */""}
       ${/* F668 · a aba Pré-caso saiu (onda 1, 21.11.2026): o pré-caso é caso em formação, no Casos ▾;
            sem caso nem pré-caso, o advogado vê o ＋ Pré-caso */""}
-      ${/* F1006 · todo cliente tem o item Pré-caso (a lista 🙋 Escritório do To Do): abre o vivo ou, sem ele, cria */""}${!soIdentificacao() && (podeAtender() || pcDaFicha(c).lista.some(x=>!x.so_lembrete)) ? `<button class="mt mt-novopc${abaAtiva===2 && ehPreCaso(casoSel && D.casoPorId.get(casoSel)) ? " on" : ""}" id="btn-novo-pc" title="Abrir o pré-caso">Pré-caso</button>` : ""}
-      ${ksR.length || pcDaFicha(c).n ? `<button class="mt mt-proc ${abaAtiva===2 && !ehPreCaso(casoSel && D.casoPorId.get(casoSel))?"on":""}" id="btn-processos"
+      ${/* F1168 · o item Pré-caso saiu do menu (pedido do Paulo, 10.12): o pré-caso aparece em Casos como "Em formação", e o Novo pré-caso mora lá */""}
+      ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
           (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
