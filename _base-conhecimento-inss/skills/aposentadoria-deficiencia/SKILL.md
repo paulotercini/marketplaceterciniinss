@@ -119,12 +119,12 @@ Detalhamento das conversões em `base-pcd-conversao-tempo-especial-pcd`.
 
 Roteiro, na ordem.
 
-1. **Completude formal.** Formulários preenchidos; avaliação por perito médico e por assistente social; tipo de deficiência identificado; DID fixada; impedimento de longo prazo reconhecido; períodos de cada grau identificados (Decreto 3.048/1999, art. 70-D, I e II).
-2. **Domínio a domínio.** Todas as 41 atividades pontuadas pelos dois avaliadores; pontuação pelo desempenho no ambiente habitual, e não pela capacidade teórica; incoerências entre médico e assistente social.
-3. **Fuzzy.** Domínios sensíveis do tipo de deficiência, hipóteses de incidência, questão emblemática e replicação da menor nota. Checklist em `base-pcd-if-bra-metodologia/references/METODO-FUZZY-APLICACAO-OBRIGATORIA.md`.
+1. **Completude formal.** Formulários preenchidos, inclusive CID da causa e da sequela, tipo de impedimento (até dois), data do início e data de alteração do impedimento (Formulário 01) e funções corporais (Formulário 02); avaliação por perito médico e por assistente social; DID fixada; impedimento de longo prazo reconhecido; períodos de cada grau identificados (Decreto 3.048/1999, art. 70-D, I e II).
+2. **Domínio a domínio.** Todas as 41 atividades pontuadas pelos dois avaliadores; pontuação pelo desempenho no ambiente habitual, e não pela capacidade teórica; escore mais baixo quando o desempenho varia; supervisão e preparo como 50; prótese e adaptação colocada pelo próprio segurado como 75, nunca 100; trabalho adaptado como 75; 100 por falta de informação apenas com diligências registradas; incoerências entre médico e assistente social. Regras em `base-pcd-if-bra-metodologia`, seção "Regras de pontuação que decidem o caso".
+3. **Fuzzy.** Domínios sensíveis do tipo de deficiência, hipóteses de incidência (basta uma, pelo Formulário 4 da portaria e pelo manual do INSS), questão emblemática e replicação, em cada um dos dois domínios, da menor nota daquele domínio. Checklist em `base-pcd-if-bra-metodologia/references/METODO-FUZZY-APLICACAO-OBRIGATORIA.md`.
 4. **Soma e classificação.** Total entre 2.050 e 8.200; grave até 5.739; moderada de 5.740 a 6.354; leve de 6.355 a 7.584; 7.585 ou mais é insuficiente.
 5. **Confronto documental.** CIDs divergentes, limitações documentadas sem reflexo na pontuação, histórico de tratamento.
-6. **Barreiras.** Produtos e tecnologia, ambiente, apoio e relacionamentos, atitudes, serviços, sistemas e políticas. A omissão compromete a avaliação (Lei 13.146/2015, art. 2º, §1º).
+6. **Barreiras.** Produtos e tecnologia, ambiente, apoio e relacionamentos, atitudes, serviços, sistemas e políticas. A omissão compromete a avaliação (Lei 13.146/2015, art. 2º, §1º). Atividade com 25 sem barreira investigada e assinalada contraria o manual do INSS (p. 11).
 
 ### Modo 2. Caso para requerimento
 

@@ -24,7 +24,7 @@ CF, art. 201, §1º, I. LC 142/2013, arts. 2º a 10. EC 103/2019, art. 22. Decre
 
 ## Avaliação
 
-Avaliação médica e funcional pelo IF-BrA, feita por perito médico e assistente social (LC 142, arts. 4º e 5º; Decreto 3.048/1999, art. 70-A). Sete domínios e 41 atividades, cada atividade pontuada 25, 50, 75 ou 100 por cada avaliador. Total de 2.050 a 8.200: grave até 5.739; moderada de 5.740 a 6.354; leve de 6.355 a 7.584; 7.585 ou mais é insuficiente. O Fuzzy replica a menor nota no domínio sensível e deve ser conferido em todo caso. No BPC o instrumento é outro (`analise-bpc-loas`).
+Avaliação médica e funcional pelo IF-BrA, feita por perito médico e assistente social (LC 142, arts. 4º e 5º; Decreto 3.048/1999, art. 70-A). Sete domínios e 41 atividades, cada atividade pontuada 25, 50, 75 ou 100 por cada avaliador. Total de 2.050 a 8.200: grave até 5.739; moderada de 5.740 a 6.354; leve de 6.355 a 7.584; 7.585 ou mais é insuficiente. O Fuzzy replica, em cada um dos dois domínios sensíveis, a menor nota daquele domínio e deve ser conferido em todo caso. Regras de pontuação e as 41 atividades com a leitura do manual de capacitação do INSS em `base-pcd-if-bra-metodologia`. No BPC o instrumento é outro (`analise-bpc-loas`).
 
 ## Cálculo
 

@@ -11,7 +11,7 @@ Instrumento de avaliação médica e funcional da deficiência para a aposentado
 
 ## Marco normativo
 
-LC 142/2013, arts. 4º (avaliação médica e funcional) e 5º (perícia própria do INSS, com instrumentos desenvolvidos para esse fim). Decreto 3.048/1999, arts. 70-A e 70-D (avaliação biopsicossocial, fixação da data provável de início e do grau, variação de grau por períodos), na redação dos Decretos 8.145/2013 e 10.410/2020. Portaria Interministerial SDH/MPS/MF/MOG/AGU nº 1, de 27/01/2014 (DOU de 30/01/2014), que aprova o IF-BrA e define impedimento de longo prazo como o que produz efeitos pelo prazo mínimo de 2 anos, contados de forma ininterrupta. A republicação de 2015 dessa portaria foi tornada sem efeito; citar sempre a data de 27/01/2014. Lei 13.146/2015, art. 2º, §1º.
+LC 142/2013, arts. 4º (avaliação médica e funcional) e 5º (perícia própria do INSS, com instrumentos desenvolvidos para esse fim). Decreto 3.048/1999, arts. 70-A e 70-D (avaliação biopsicossocial, fixação da data provável de início e do grau, variação de grau por períodos), na redação dos Decretos 8.145/2013 e 10.410/2020. Portaria Interministerial SDH/MPS/MF/MOG/AGU nº 1, de 27/01/2014 (DOU de 30/01/2014), que aprova o IF-BrA e define impedimento de longo prazo como o que produz efeitos pelo prazo mínimo de 2 anos, contados de forma ininterrupta. A republicação de 2015 dessa portaria foi tornada sem efeito; citar sempre a data de 27/01/2014. Lei 13.146/2015, art. 2º, §1º. Material de capacitação do INSS, sem força normativa, usado como interpretação da própria autarquia: Manual Prático da Capacitação do Instrumento IFBr (`references/MANUAL-INSS-CAPACITACAO-IFBRA.md`).
 
 ## Estrutura do instrumento
 
@@ -29,6 +29,20 @@ A escala é atribuída a cada atividade, e não ao domínio, e reflete o desempe
 | 100 | Realiza de forma independente, sem adaptação, na velocidade habitual e com segurança |
 
 A escala deriva da Medida de Independência Funcional (MIF), adaptada pela portaria. A referência a "escala de Genebra" é incorreta e não deve ser usada.
+
+### Regras de pontuação que decidem o caso
+
+Portaria, item 4.a, e manual do INSS, p. 7 a 10.
+
+- **Variação.** Nível que varia conforme o ambiente ou a hora do dia recebe o escore mais baixo.
+- **Opção pessoal.** É a única hipótese de pontuar pela capacidade. Cultura, costume e religião são barreira de atitude, e não opção pessoal.
+- **Supervisão e preparo pontuam 50.** Incentivo, pistas, presença por segurança ou providência prévia de terceiro excluem o 75.
+- **Adaptação colocada por terceiro pontua 50.** O 75 exige que a pessoa coloque sozinha a adaptação. Aparelho auditivo, lupa e óculos são exemplos de 75, nunca de 100.
+- **Duas ou mais pessoas pontuam 25.**
+- **Trabalho com adaptação pontua 75.** Na atividade 6.3, modificação de rotina, equipamento de comunicação e adequação de colegas e superiores são exemplos de 75 (manual, p. 51); vínculo ativo não autoriza o 100.
+- **100 por falta de informação.** O manual manda pontuar 100 quando não houver fonte confiável, esgotadas as diligências (p. 8). A regra não consta da portaria; o 100 sem registro das diligências é vício do laudo.
+
+Lista das 41 atividades, com código CIF e questão norteadora, em `references/MANUAL-INSS-CAPACITACAO-IFBRA.md`.
 
 ### Faixas de grau
 
@@ -49,7 +63,9 @@ Verificação obrigatória em todo caso, antes de aceitar o resultado. A ordem �
 
 **Hipóteses de incidência (basta uma).** Alguma atividade de domínio sensível do tipo de deficiência recebeu 25 ou 50, ou todas as atividades desse domínio receberam 75; a pessoa não dispõe de auxílio de terceiros sempre que necessário; resposta positiva à questão emblemática do tipo de deficiência.
 
-**Consequência.** A menor pontuação atribuída a uma atividade do domínio sensível é replicada para todas as atividades desse domínio, de modo que a limitação mais grave não seja compensada por notas altas no mesmo domínio.
+**Consequência.** Cada um dos dois domínios sensíveis recebe, em todas as suas atividades, a menor nota atribuída naquele domínio, de modo que a limitação mais grave não seja compensada por notas altas no mesmo domínio. Domínio uniforme não muda: todo em 75 fica em 75, todo em 100 fica em 100 (manual do INSS, p. 13 e 14, com exemplos).
+
+**Gatilhos alternativos.** O item 4.c da portaria menciona apenas a questão emblemática, mas o Formulário 4 da mesma portaria lista os três gatilhos, e o manual do INSS diz que basta qualquer deles. Contra a leitura cumulativa do INSS, citar o Formulário 4 e o manual (p. 13).
 
 | Tipo de deficiência | Domínios sensíveis | Questão emblemática |
 |---|---|---|
@@ -71,7 +87,9 @@ Vícios recorrentes e fundamento da impugnação.
 3. **Capacidade em vez de desempenho.** A portaria manda pontuar o desempenho no ambiente habitual.
 4. **Fuzzy omitido.** Demonstrar aritmeticamente o total e o grau antes e depois da replicação.
 5. **Data de início e variação de grau.** O perito deve fixar a data provável de início e identificar os períodos em cada grau (Decreto 3.048/1999, art. 70-D, I e II). Omissão impede a conversão do art. 70-E (`base-pcd-did-retroativa`, `base-pcd-conversao-tempo-especial-pcd`).
-6. **Barreiras ignoradas.** A matriz associa a pontuação de cada atividade às barreiras externas; laudo sem barreiras descumpre o art. 2º, §1º, da Lei 13.146/2015.
+6. **Barreiras ignoradas.** A matriz associa a pontuação de cada atividade às barreiras externas; laudo sem barreiras descumpre o art. 2º, §1º, da Lei 13.146/2015. Atividade com 25 obriga a investigar e assinalar a barreira causadora.
+7. **Formulários do perito médico incompletos.** CID etiologia, CID sequela, tipo de impedimento (até dois), data do início e data de alteração do impedimento (Formulário 01) e funções corporais acometidas (Formulário 02). Com dois tipos assinalados, conferir o Fuzzy de cada tipo.
+8. **Regra de pontuação violada.** Supervisão pontuada como 75, prótese como 100, trabalho adaptado como 100 ou 100 por falta de informação sem diligência (seção "Regras de pontuação que decidem o caso").
 
 Em juízo, requerer esclarecimentos e complementação (CPC, art. 477, §2º) e, persistindo a falha, nova perícia (CPC, art. 480), conforme `base-cpc-prova-pericial-arts464-480`. Quesitos padronizados também em `base-modelo-relatorio-medico-aposentadoria-pcd-lc142`.
 

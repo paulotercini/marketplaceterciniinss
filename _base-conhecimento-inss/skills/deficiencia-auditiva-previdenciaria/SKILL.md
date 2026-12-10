@@ -75,7 +75,7 @@ Exame antigo prova a data de início; exame recente prova o estado atual. Os doi
 
 - **Negativa da condição de PCD.** Lei 14.768/2023 (bilateral com média de 41 dB ou mais, ou unilateral total) e conceito biopsicossocial da Lei 13.146/2015.
 - **Pontuação alta em Comunicação e Socialização para surdo profundo.** Incoerência objetiva com a audiometria e os relatórios; pedir aplicação do Fuzzy.
-- **Prótese elimina a deficiência.** O desempenho real com prótese continua limitado; modelo da CIF e Lei 13.146/2015.
+- **Prótese elimina a deficiência.** O desempenho real com prótese continua limitado; modelo da CIF e Lei 13.146/2015. O Quadro 1 da Portaria Interministerial 1/2014 dá o aparelho auditivo como exemplo de 75, e não de 100; quem depende de terceiro para colocá-lo pontua 50.
 - **Surdez unilateral total negada antes de 22/12/2023.** Avaliar novo requerimento por superveniência legislativa. Negativa posterior contraria a lei; o mandado de segurança tramita na Vara Federal comum, pois o JEF não processa MS (Lei 10.259/2001, art. 3º, §1º, I).
 
 ## Outros benefícios

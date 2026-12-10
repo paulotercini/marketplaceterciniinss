@@ -68,7 +68,9 @@ Descrever, em linguagem concreta, o que o paciente consegue fazer, o que faz com
 4. **Cuidados pessoais.** Banhar-se, vestir-se, alimentar-se e usar o banheiro sem auxílio; dificuldades específicas.
 5. **Vida doméstica.** Preparar refeições, limpar, lavar roupa e cuidar da casa; necessidade de pausas ou de ajuda de terceiros.
 6. **Educação, trabalho e vida econômica.** Impacto da condição sobre a atividade laboral habitual, os estudos e a gestão do próprio dinheiro.
-7. **Socialização e vida comunitária.** Frequentar espaços públicos e participar de atividades religiosas, sociais e cívicas.
+7. **Socialização e vida comunitária.** Frequentar espaços públicos e participar de atividades sociais, culturais e cívicas; controlar o comportamento; fazer as próprias escolhas.
+
+Em cada domínio, dizer quem ajuda e como: supervisão, incentivo, presença por segurança ou preparo feito por outra pessoa; adaptação que o próprio paciente coloca; ajuda de duas ou mais pessoas. Esses níveis correspondem às pontuações 50, 75 e 25 do Quadro 1 da Portaria Interministerial 1/2014 (`base-pcd-if-bra-metodologia/references/MANUAL-INSS-CAPACITACAO-IFBRA.md`).
 
 ### 11. Prognóstico e Tratamentos
 

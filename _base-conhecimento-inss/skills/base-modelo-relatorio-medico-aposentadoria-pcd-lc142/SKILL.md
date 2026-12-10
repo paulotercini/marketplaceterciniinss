@@ -23,11 +23,11 @@ Texto que conclui pela impossibilidade de trabalhar desloca a análise para a in
 ## Estrutura
 
 1. **Cabeçalho.** Nome, CPF, nascimento e data de emissão.
-2. **Diagnósticos.** CID-10 ou CID-11; no autismo e nos transtornos mentais, dupla codificação CID-11 e DSM-5-TR.
+2. **Diagnósticos.** CID da causa e CID da sequela, como no Formulário 01 do perito, e funções corporais acometidas, como no Formulário 02 (`base-pcd-if-bra-metodologia/references/MANUAL-INSS-CAPACITACAO-IFBRA.md`); no autismo e nos transtornos mentais, dupla codificação CID-11 e DSM-5-TR.
 3. **Histórico.** Evolução, marco temporal da deficiência, tratamentos e resposta.
-4. **Sete domínios.** Um parágrafo por domínio, com limitação em verbos e medida (caminhar X metros, subir X degraus, permanecer em pé X minutos, uso de bengala ou órtese).
-5. **DID.** Data e documento que a sustenta (exame, prontuário, atestado, declaração do empregador); agravamentos datados.
-6. **Longo prazo e grau.** Natureza do impedimento, caráter permanente ou progressivo e impressão do grau. A LC 142, art. 2º, não fixa prazo mínimo; o prazo de 2 anos é do BPC (LOAS, art. 20, §10).
+4. **Sete domínios.** Um parágrafo por domínio, com limitação em verbos e medida (caminhar X metros, subir X degraus, permanecer em pé X minutos, uso de bengala ou órtese) e com o nível de ajuda em cada atividade: supervisão, preparo ou ajuda de terceiro pontuam 50; adaptação colocada pelo próprio paciente pontua 75.
+5. **DID.** Data do início do impedimento e documento que a sustenta (exame, prontuário, atestado, declaração do empregador); data de alteração do impedimento para cada agravamento.
+6. **Longo prazo e grau.** Natureza do impedimento, caráter permanente ou progressivo e impressão do grau. A LC 142, art. 2º, não fixa prazo, mas a Portaria Interministerial nº 1/2014, art. 3º, exige efeitos pelo prazo mínimo de 2 anos ininterruptos, e o relatório o declara.
 7. **Barreiras.** Fatos concretos por espécie.
 8. **Assinatura.** Local, data, nome, especialidade e CRM legível.
 
@@ -51,7 +51,7 @@ Modelo completo em `references/MODELO-BASE.md`; sub-modelos de ortopedia, psiqui
 
 ## Método Fuzzy
 
-Em todo caso de aposentadoria PCD, verificar se o Fuzzy era aplicável e se foi aplicado. Gatilhos, bastando um: atividade do domínio sensível com 25 ou 50, ou todas com 75; ausência de auxílio de terceiros sempre que necessário; resposta positiva à questão emblemática do tipo de deficiência. Presente o gatilho, a menor pontuação do domínio sensível se replica para todas as atividades daquele domínio, o que pode mudar o grau. Checklist e quesitos em `base-pcd-if-bra-metodologia/references/METODO-FUZZY-APLICACAO-OBRIGATORIA.md`.
+Em todo caso de aposentadoria PCD, verificar se o Fuzzy era aplicável e se foi aplicado. Gatilhos, bastando um: atividade do domínio sensível com 25 ou 50, ou todas com 75; ausência de auxílio de terceiros sempre que necessário; resposta positiva à questão emblemática do tipo de deficiência. Presente o gatilho, cada um dos dois domínios sensíveis recebe, em todas as atividades, a menor nota dada naquele domínio, o que pode mudar o grau. Checklist e quesitos em `base-pcd-if-bra-metodologia/references/METODO-FUZZY-APLICACAO-OBRIGATORIA.md`.
 
 ## Médicos conferentes
 
