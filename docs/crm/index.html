@@ -13854,7 +13854,7 @@ function cartoesDoCaso(k, ands){
 function dashboardPe(k, ands){
   // F1169 · o caso em formação mostra apenas os andamentos do escritório; o Atender abre a tela de formação (pedido do Paulo, 10.12)
   if(ehPreCaso(k)) return `<div class="db-dash db-pe"><section class="db pcf pcf-atender" aria-label="Formação do Caso"><div class="db-cab"><h3>Formação do Caso</h3></div><p class="meio-sub">${nomePc(k.especie||k.beneficio)} · Em formação</p>
-    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button></section>${(c=>c ? `<section class="db pcf pcf-atendidos" aria-label="Atendimentos"><div class="db-cab"><h3>Atendimentos</h3></div>${checklistDocsPc(c)}${cartaoAnotPc(c, k)}</section><section class="db pcf pcf-atend-cli" aria-label="Atendimentos do cliente"><div class="db-cab"><h3>Atendimentos do cliente</h3></div>${caixaAtendimentos(c)}</section>` : "")(D.cliPorId.get(k.cliente_id))}</div>`;   // F1170 · o que já foi atendido e o que os atendimentos geraram
+    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button></section>${(c=>c ? `<section class="db pcf pcf-atendidos" aria-label="Atendimentos"><div class="db-cab"><h3>Atendimentos</h3></div>${checklistDocsPc(c)}${cartaoAnotPc(c, k)}</section><section class="db pcf pcf-atend-cli" aria-label="Atendimentos do cliente"><div class="db-cab"><h3>Atendimentos do cliente</h3></div>${caixaAtendimentos(c)}</section>` : "")(D.cliPorId.get(k.cliente_id))}</div>`;   // F1171 · o que já foi atendido e o que os atendimentos geraram
   const {fase, auto, liga} = cartoesDoCaso(k, ands);
   let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
   if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
@@ -14950,13 +14950,13 @@ function linhaImportanteTodo(c, k){
   </div>`;
 }
 
-// F1170 · documentos solicitados ao cliente em checklist; marcar registra a chegada (docEntregue alterna)
+// F1171 · documentos solicitados ao cliente em checklist; marcar registra a chegada (docEntregue alterna)
 function checklistDocsPc(c){
   const ds = docsPedidosPc(c);
   return `<div class="pcf-docs-chk"><h4>Documentos solicitados <span class="db-sub">${ds.filter(x=>x.entregue).length} de ${ds.length} chegaram</span></h4>${ds.length ? `<ul class="pcf-docs-ped">${ds.map(x=>`<li><label><input type="checkbox"${x.entregue ? " checked" : ""} onchange="docEntregue('${c.id}',${x.pi},${x.ii})"> ${esc(x.nome)}</label></li>`).join("")}</ul>` : `<p class="meio-sub">Nenhum documento solicitado.</p>`}</div>`;
 }
 
-// F1170 · caso em formação: os documentos do escritório, na ordem pedida pelo Paulo, um a um ou todos de uma vez;
+// F1171 · caso em formação: os documentos do escritório, na ordem pedida pelo Paulo, um a um ou todos de uma vez;
 // "Incluir" guarda um modelo novo em modelos_documento (categoria "formacao"), preenchido como os demais por preencherDoc
 const DOCS_FORMACAO = ["proc_judicial","pobreza","proc_adm","contrato","termo","beneficiario","endereco"];
 const modelosFormacao = () => (D.docModelos||[]).filter(m=>m.categoria==="formacao");
@@ -26182,7 +26182,7 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${barraPergunteIA(k)}${ehPreCaso(k) ? "" /* F1170 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${faixaFixo(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : ""}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+        ? `${barraPergunteIA(k)}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${faixaFixo(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : ""}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
            <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
@@ -65775,7 +65775,7 @@ function tqLinha(casoId, r, feita){
 function tqDesenhar(casoId){
   const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
   if(!el || !q) return;
-  const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1170 · no caso em formação o cartão fica à vista, mesmo vazio
+  const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
   el.hidden = !q.abertas.length && !pc;
   if(el.hidden) return;
   el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>

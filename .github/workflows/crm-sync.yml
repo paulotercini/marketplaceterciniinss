@@ -10,6 +10,8 @@ on:
     # rodavam de 3 a 5. Fica como reserva para o dia em que o token do disparo
     # vencer. Minuto fora do pico (24.09.2026): no :00 o GitHub descarta mais.
     - cron: '13,43 10-23 * * *'
+    # o Planejado mudado à noite no To Do chega ainda na noite e antes do expediente (22h13 e 06h13 de Brasília)
+    - cron: '13 1,9 * * *'
   workflow_dispatch:
     inputs:
       origem:
