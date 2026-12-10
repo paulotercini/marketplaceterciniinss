@@ -1287,14 +1287,17 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     const v = await pedirPc("Mover para Futuro", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||p.data_direito||"")}" required></label>
       <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Mover");
     if(!v) return;
+    // o pré-caso que nasceu do card já tem a tarefa nas Aposentadorias Futuras: nada a mover no To Do
+    const noCard = !!(p.lembrete_id && cardsApos().some(l=>l.id===p.lembrete_id));
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:antes.encerrado_em||new Date().toISOString(),
       precaso:{...sem(p), so_lembrete:true, lembrete_id:p.lembrete_id||null, data_direito:v.data,
-        ...((sug||{}).analise_id ? {analise_id:sug.analise_id} : {})}, mover_para:PC_MOVER_PARA.futuro};
+        ...((sug||{}).analise_id ? {analise_id:sug.analise_id} : {})}, mover_para:noCard ? null : PC_MOVER_PARA.futuro};
     if(!muda.precaso.lembrete_id) delete muda.precaso.lembrete_id;
     res = v;
     if(p.lembrete_id) cardGravar(p.lembrete_id, cc=>{ cc.data_direito = v.data; cc.data_fonte = "informada no CRM"; });
     // F602b · até a ponte voltar, a tarefa vai a 🙏 Aposentadorias Futuras pela mão do colaborador, no To Do
-    msg = PC_MOVER_LIGADO ? "Pré-caso em Futuro (🙏 Aposentadorias Futuras)" : "Pré-caso em Futuro: mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do";
+    msg = noCard ? "Pré-caso em Futuro, no card das Aposentadorias Futuras"
+      : PC_MOVER_LIGADO ? "Pré-caso em Futuro (🙏 Aposentadorias Futuras)" : "Pré-caso em Futuro: mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do";
   } else if(estado==="arquivo"){
     // F830 · o motivo é obrigatório, de uma lista curta; Outro pede o texto; grava quem e quando
     const v = await pedirPc("Encerrar o pré-caso sem gerar caso", `<label>Motivo <select data-pcm="motivo" required><option value="">escolha…</option>${PC_MOTIVOS_FIM.map(m=>`<option>${m}</option>`).join("")}</select></label>

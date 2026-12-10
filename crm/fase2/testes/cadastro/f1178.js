@@ -263,6 +263,23 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const bJ = await txt(".un-futuro");
   conf("o card ligado mostra a data e a análise do desfecho (regra, etapa Analisado)", bJ.includes(br(DJ)) && /desfecho do atendimento/.test(bJ) && /Regra permanente/.test(bJ) && /Analisado/.test(bJ) && !/Falta mover/.test(bJ));
 
+  // E · o pré-caso que nasceu do card: a tarefa já está nas Aposentadorias Futuras, então nada se move no To Do
+  const KE = "b0000000-0000-0000-0000-0000000e0e75";
+  const kE = caso({ id: KE, cliente_id: E, titulo: "Cliente Teste Futura", fase: "escritorio", pre_caso: true, precaso: { id: "pc_e1", lembrete_id: LE },
+    beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", criado_em: "2026-12-01T12:00:00Z" });
+  T.casos.push(JSON.parse(JSON.stringify(kE)));
+  await p.evaluate(k => { D.casoPorId.set(k.id, k); const l = D.casosDoCliente.get(k.cliente_id) || []; l.push(k); D.casosDoCliente.set(k.cliente_id, l); }, kE);
+  await abrir(E);
+  banco.escritas.length = 0;
+  await p.evaluate(([c, k]) => { moverPreCaso(c, k, "futuro", { data: "" }); }, [E, KE]);
+  await p.waitForSelector('[data-pcm="data"]');
+  await p.fill('[data-pcm="data"]', DIR);
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(800);
+  const wKE = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.precaso);
+  conf("Futura do pré-caso do card não pede mover a tarefa (mover_para vazio, card mantido)", wKE && wKE.corpo.mover_para === null && wKE.corpo.precaso.lembrete_id === LE
+    && /no card das Aposentadorias Futuras/.test(await avisoTxt()) && !/Falta mover/.test(await txt(".un-futuro")));
+
   // E · Arquivar pela unidade (sem plano, sem pergunta): o card sai e a ficha volta ao Cadastro
   await abrir(E);
   banco.escritas.length = 0;
