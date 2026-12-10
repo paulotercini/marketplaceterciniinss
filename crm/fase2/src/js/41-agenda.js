@@ -712,10 +712,14 @@ function pintarAgendaZap(){
 // "Mais datas": continua do dia seguinte ao último que a busca trouxe
 function zagMais(){
   const r = zag.desde ? zag.longe : agq.cache.todos, ult = r && r.dias.length && r.dias[r.dias.length-1].data;
-  if(!ult || zag.longeErro) return "";
+  // F1175 · qualquer colaborador agenda em horário avulso (fora das vagas e do expediente) direto do painel
+  const outro = `<button class="zag-mais" onclick="agendarOutroHorario()">Outro horário, fora das vagas</button>`;
+  if(!ult || zag.longeErro) return outro;
   const dep = new Date(ult+"T12:00:00"); dep.setDate(dep.getDate()+1);
-  return `<button class="zag-mais" onclick="zagBuscar('${dep.toISOString().slice(0,10)}')">Mais datas, depois de ${dataBR(ult)}</button>`;
+  return `<button class="zag-mais" onclick="zagBuscar('${dep.toISOString().slice(0,10)}')">Mais datas, depois de ${dataBR(ult)}</button>${outro}`;
 }
+function agendarOutroHorario(){ const c = zagConversa(), cli = cliDaAgenda(c);
+  abrirFluxoAgenda({cli, tel:telDaConversa(c), busca:c && !cli ? (c.nome_perfil||"") : "", livre:true}); }
 // F281 · procurar a partir de uma data adiante (o cliente que quer janeiro): as três agendas a partir dela, sem mexer na agenda de hoje
 async function zagBuscar(desde){
   desde = desde && desde > hoje() ? desde : "";
@@ -751,9 +755,12 @@ function agendarPeloZap(data, eventoId){
   abrirFluxoAgenda({data, inicio:s.inicio, prof:s.profissional||"paulo", vaga:{eventoId, tipo:s.tipoFixo===false ? null : s.tipo},
     cli, tel:telDaConversa(c), busca:c && !cli ? (c.nome_perfil||"") : ""});
 }
-const AQ_INI = 8*60, AQ_FIM = 18*60+30, AQ_PX = 24;   // 24 px a cada 15 minutos
+const AQ_INI0 = 8*60, AQ_FIM0 = 18*60+30, AQ_PX = 24;   // 24 px a cada 15 minutos
 function linhaDoTempoAgenda(dia, r){
   if(dia.bloqueado) return `<div class="aq-vazio">Dia bloqueado por feriado ou férias.</div>`;
+  // F1177 · o atendimento avulso antes das 8h ou depois das 18h30 alarga a linha do tempo (o de 18:30 não aparecia)
+  const AQ_INI = Math.min(AQ_INI0, ...dia.eventos.map(e=>Math.floor(hmMin(e.inicio)/30)*30).filter(Number.isFinite));
+  const AQ_FIM = Math.max(AQ_FIM0, ...dia.eventos.map(e=>Math.ceil(hmMin(e.fim)/30)*30).filter(Number.isFinite));
   const y = hm => (hmMin(hm)-AQ_INI)/15*AQ_PX;
   const alto = (AQ_FIM-AQ_INI)/15*AQ_PX;
   const horas = []; for(let m=AQ_INI; m<=AQ_FIM; m+=30) horas.push(m);
@@ -988,7 +995,7 @@ function abrirFluxoAgenda(op={}){
     prof: (op.remarcar && op.remarcar.profissional) || op.prof || (agq.prof==="todos" ? "paulo" : agq.prof),
     nome:"", tel:"", telOk:false, acomp:null, data: op.data || agq.sel, inicio: op.inicio || null, obs:"",
     o1:false, o2:false, remarcar: op.remarcar || null, sugerir: op.sugerir || null, msg:"", feito:null, busca:"",
-    vaga: op.vaga || null, eventoId: (op.vaga||{}).eventoId || null };   // F250
+    vaga: op.vaga || null, eventoId: (op.vaga||{}).eventoId || null, abrirLivre: !!op.livre };   // F250
   if(op.vaga) fluxo.tipo = op.vaga.tipo;
   // F281 · do WhatsApp: o cliente da conversa vai direto à conferência do telefone; quem não é cliente, com o nome e o número
   if(op.cli){ Object.assign(fluxo, {cli:op.cli, tipo:fluxo.tipo||"002", nome:op.cli.nome, tel:(op.cli.telefone||"").replace(/\D/g,"") || op.tel || "", etapa:2}); }
@@ -1104,7 +1111,7 @@ function pintarFluxo(){
       ${soVagas ? "" : grupo("Outros horários", livres.filter(s=>!s.encaixado && !s.reserva))}
       ${grupo("Encaixe urgente", livres.filter(s=>s.reserva))}
       ${!livres.length && !f.livre?`<p class="meio-sub">Sem vaga livre neste dia.</p>`:""}
-      ${((dispP||agq.disp||{}).papel==="admin") ? `<details class="aq-livre"${f.livre?" open":""}><summary>outro horário</summary>
+      ${true ? `<details class="aq-livre"${f.livre||f.abrirLivre?" open":""}><summary>outro horário</summary>
         <p class="meio-sub">Fora das vagas, só para caso específico.</p>
         <input type="date" id="aq-ldata" class="aq-inp" value="${esc(f.livre?f.data:"")}"> <input type="time" id="aq-lhora" class="aq-inp" step="300" value="${esc(f.livre?f.inicio:"")}">
         <button class="btn-rap" id="aq-lusar" title="Usar este horário">Usar<span class="sr-only"> este horário</span></button></details>` : ""}
@@ -1183,7 +1190,7 @@ function ligarFluxo(){
   document.querySelectorAll("[data-aqdata]").forEach(b=>b.onclick=()=>{ f.data=b.dataset.aqdata; f.inicio=null; f.eventoId=null; f.livre=false; pintarFluxo(); });
   document.querySelectorAll("[data-aqhora]").forEach(b=>b.onclick=()=>{ f.inicio=b.dataset.aqhora; f.livre=false;
     f.eventoId = b.dataset.aqvev || null; if(b.dataset.aqtipo) f.tipo = b.dataset.aqtipo; pintarFluxo(); });   // F250 · a vaga leva o tipo dela
-  // F309 · o horário livre (fora das vagas), só do administrador: o Apps Script confere de novo
+  // F309 · o horário livre (fora das vagas), de qualquer colaborador (F1176): o Apps Script confere de novo
   on("aq-lusar", ()=>{ const d=$("aq-ldata").value, h=$("aq-lhora").value;
     if(!d || !h){ f.msg="Informe a data e o horário."; return pintarFluxo(); }
     Object.assign(f, {data:d, inicio:h, eventoId:null, livre:true, sobrepor:false, msg:""}); pintarFluxo(); });

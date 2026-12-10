@@ -427,9 +427,9 @@ function agendar_(user, r) {
   if (r.orientacoesConfirmadas !== true) {
     throw erro_('ORIENTACOES', 'Confirme que o cliente foi orientado sobre a senha do Meu INSS e sobre o agendamento individual.');
   }
-  // F309 · horário livre, fora das vagas e dos dias de atendimento: só o administrador, nos casos específicos
+  // F309 · horário livre, fora das vagas e dos dias de atendimento, nos casos específicos
   const livre = r.foraDaVaga === true && !r.eventoId;
-  if (livre && user.papel !== 'admin') throw erro_('NAO_PERMITIDO', 'Só o administrador agenda fora das vagas.');
+  // F1176 · qualquer colaborador agenda fora das vagas (pedido do Paulo, 10.12.2026)
   if (!livre && !atendeNoDia_(prof, r.data)) throw erro_('PARAMETRO', prof.nome + ' não atende nesta data.');
   if (!livre && diaBloqueado_(r.data, prof)) throw erro_('DIA_BLOQUEADO', 'Data bloqueada por feriado ou férias.');
 
@@ -438,7 +438,7 @@ function agendar_(user, r) {
   try {
     const evs = eventosDoProfissional_(eventosDoDia_(r.data), prof);
     const atend = evs.filter(ev => ehAtendimento_(ev) && contaPara_(ev, prof)).length;
-    if (prof.limite && atend >= prof.limite && user.papel !== 'admin' && !r.eventoId) {
+    if (prof.limite && atend >= prof.limite && user.papel !== 'admin' && !r.eventoId && !livre) {
       throw erro_('LOTADO', 'Limite de ' + prof.limite + ' atendimentos de ' + prof.nome + ' atingido neste dia.');
     }
     // F250 · na vaga, o horário é o do próprio evento, e ele só serve se ainda for vaga
