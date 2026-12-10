@@ -91,20 +91,21 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F1169 · a Identificação não tem o Atender", await p.evaluate(() => { abaAtiva = 0; subCad = "identificacao"; repintarFicha(); return ![...document.querySelectorAll(".sub-menu .atend-novo")].some(b => /Atender/.test(b.textContent)); }));
   await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(500);
   await p.click(".pcf-atender button"); await p.waitForTimeout(700);
-  conf("F1169 · o Atender abre a tela de formação, com os cartões da formação", await p.evaluate(() => abaAtiva === 0 && document.getElementById("detalhe").classList.contains("atend-tela")
-    && [...document.querySelectorAll(".pcf-na-tela .db-cab h3")].map(h => h.textContent).join("|") === "Formação do Caso|Documentos a buscar|Análise de Direito|Assinaturas|Anotações"));
-  const docs = await p.evaluate(() => [...document.querySelectorAll(".pcf-docs .pcf-doc")].map(b => b.textContent));
-  conf(`os documentos de representação (${docs.join(", ")})`, ["Procuração Administrativa", "Termo de Representação", "Declaração de Pobreza", "Procuração Judicial"].every(d => docs.includes(d)));
+  conf("F1172 · o Atender abre a Análise de Direito em uma etapa, com Criar e Encerrar ao fim e sem a segunda barra", await p.evaluate(() => abaAtiva === 0 && document.getElementById("detalhe").classList.contains("atend-tela")
+    && !document.querySelector(".atend-passos, .pcq-passos") && !!document.querySelector(".pcf-na-tela [data-pc-gerar]") && !!document.querySelector(".pcf-na-tela [data-pc-encerrar]")));
   await p.screenshot({ path: path.join(OUT, "b-precaso.png"), fullPage: true });
 
-  // o nome do documento abre no editor: folha editável, botão Imprimir e sem impressão automática
+  // F1171 · os documentos moram no cartão Documentos do caso em formação, na ordem pedida
+  await p.evaluate(() => sairModoAtendimento(clienteAberto)); await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(500);
+  const docs = await p.evaluate(() => [...document.querySelectorAll(".pcf-docs-imp li span")].map(b => b.textContent));
+  conf(`os documentos de representação (${docs.join(", ")})`, ["Procuração Administrativa", "Termo de Representação", "Declaração de Pobreza", "Procuração Judicial", "Declaração de Endereço"].every(d => docs.includes(d)));
+  // o Baixar abre no editor: folha editável, botão Imprimir e sem impressão automática
   const ed = await p.evaluate(() => { let html = ""; const orig = window.open;
     window.open = () => ({ document: { write: h => { html += h; }, close() {} } });
-    document.querySelector('.pcf-docs [data-doc-editar="proc_adm"]').click(); window.open = orig; return html; });
+    editarDocEscritorio("proc_adm", clienteAberto); window.open = orig; return html; });
   conf("o documento abre no editor (folha editável)", /<section contenteditable="true"/.test(ed) && /PROCURAÇÃO/.test(ed));
   conf("o editor tem Imprimir e não imprime sozinho", /onclick="window.print\(\)">Imprimir/.test(ed) && !/<script>window.print\(\)<\/script>/.test(ed));
   conf("o documento sai preenchido com o cliente", ed.includes("Cliente Teste Dois"));
-
 
   // o pré-caso no Casos ▾ também abre como caso
   await abrir(B);

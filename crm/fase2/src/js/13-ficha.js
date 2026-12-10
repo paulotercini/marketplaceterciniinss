@@ -979,6 +979,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
   // só na aba Cadastro e só depois do + atendimento (ou Abrir atendimento)
   const tela = abaAtiva===0 && pcsVivos.length>0 && _atendAberto.has(c.id) && (ATEND_SUBS.has(cd) || cd==="identificacao");
   queueMicrotask(()=>{ const d = document.getElementById("detalhe"); if(d){ d.classList.toggle("atend-tela", tela); d.classList.toggle("notas-on", tela && notasAbertas()); d.classList.toggle("id-bege", abaAtiva===0 && ["identificacao","direito","documentos"].includes(cd)); } });
+  if(tela) cd = "direito";   // F1172 · a tela do Atender é uma etapa só: a Análise de Direito, com o Primeiro atendimento dentro
   if(tela) for(const v of Object.keys(vis)) if(v!=="identificacao" && !ATEND_SUBS.has(v)) vis[v] = false;
   if(soIdentificacao()) for(const v of Object.keys(vis)) vis[v] = v==="identificacao";   // F249 · primeiro acesso; F355 · e o nível 1
   return `
@@ -986,7 +987,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
     <div class="sub-menu" style="width:100%">
       ${/* F277 · fora da tela de atendimento, o Cadastro é só a Identificação (pedido do Paulo); o que se abriu por um atalho
            (Documentos pelo "Nas outras abas") aparece enquanto está aberto */""}
-      ${SUB_CAD.filter(([v])=>vis[v] && (tela || v==="identificacao" || v===cd))
+      ${SUB_CAD.filter(([v])=>vis[v] && !tela && (v==="identificacao" || v===cd))
         .map(([v,r])=>`<button class="${cd===v?"on":""}" onclick="irSubCad('${v}')">${r}${
         v==="direito"&&analisesDe(c.id).length?` (${analisesDe(c.id).length})`:""}${
         v==="anotacoes"&&semCaso?` <span class="meio-sub">•</span>`:""}</button>`).join("")}
@@ -1003,7 +1004,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
     ${cd==="documentos" ? painelDocumentosAtend(c, ks) : ""}
     ${cd==="anotacoes" ? caixaAtendimento(c, ks) : ""}
     ${cd==="mensagens" ? painelMensagensFicha(c, ks, evs) : ""}
-    ${cd==="pa" ? painelPA(c, ks) : ""}
+    ${cd==="pa" || (tela && cd==="direito") ? painelPA(c, ks) : ""}
     ${cd==="mapa" ? painelMapa(c, ks) : ""}
     ${cd==="direito" ? painelDireito(c) : ""}
     ${cd!=="identificacao" ? "" : `
@@ -1056,7 +1057,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
     </details>`;
     })()}`}
     ${/* F1169 · os cartões da formação (documentos, assinaturas, Criar e Encerrar) moram na tela de formação, aberta pelo Atender */""}
-    ${tela ? (q=>{ const k = q && q.caso_id && D.casoPorId.get(q.caso_id); return k ? `<div class="db-dash db-pe pcf-na-tela">${cartoesPreCaso(k)}</div>` : ""; })(preCasoAberto(c)) : ""}
+    ${tela ? (q=>{ const k = q && q.caso_id && D.casoPorId.get(q.caso_id); return k ? `<div class="pcf-na-tela">${gerarPcHtml(k)}</div>` : ""; })(preCasoAberto(c)) : ""}
     ${tela ? conversaAtendimento(c) : ""}`;
 }
 // as divisões do Cadastro, na ordem em que o atendimento acontece
@@ -1103,10 +1104,7 @@ function cabecalhoAtendimento(c, cd, vis){
       ${concluir}
       <button type="button" class="btn-mini" onclick="sairModoAtendimento('${c.id}')" title="Sair do modo atendimento">Sair<span class="fp2-sr"> do modo atendimento</span></button></span>
   </div>
-  <nav class="pa-passos atend-passos" aria-label="Passos do atendimento">
-    ${passo("1","identificacao","Identificação","dados do cliente")}${passo("2","pa","Primeiro atendimento","situação e benefícios")}
-    ${passo("3","direito","Análise de Direito",(n=>n ? `${n} ${n===1?"benefício":"benefícios"} em análise` : "trabalhos e planejamento")(Object.keys(benefSel(c)).length))}${passo("4","documentos","Documentos","pedido, guias e geração")}
-  </nav>${faixaAtendimento(c, pc)}${(vs=>vs.length>1 ? `<nav class="pc-escolha" aria-label="Pré-caso em atendimento"><span class="meio-sub">Pré-caso:</span>${vs.map(p=>
+  <h3 class="atend-etapa">Análise de Direito</h3>${faixaAtendimento(c, pc)}${(vs=>vs.length>1 ? `<nav class="pc-escolha" aria-label="Pré-caso em atendimento"><span class="meio-sub">Pré-caso:</span>${vs.map(p=>
       `<button type="button" class="pc-esc-bt${pc && p.id===pc.id?" on":""}" ${pc && p.id===pc.id?'aria-current="true"':""} onclick="escolherPreCaso('${c.id}','${escJs(p.id)}')">${esc(p.especie||"Em formação")}</button>`).join("")}</nav>` : "")(preCasosVivos(c))}`;
 }
 // F235 · o alto da tela de atendimento, em todos os passos: por que a pessoa veio e o prazo que corre,

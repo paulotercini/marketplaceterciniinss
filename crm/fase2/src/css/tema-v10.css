@@ -4900,3 +4900,6 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .conf-form .adr-bt{min-height:36px}
 </style>
 </head>
+
+/* F1172 · a tela do Atender em uma etapa: sem o "Concluir e levar"; a Análise de Direito segue logo abaixo */
+.atend-etapa{margin:0 0 12px}
