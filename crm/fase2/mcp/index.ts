@@ -16,7 +16,7 @@
 // do gov.br). Toda escrita leva o colaborador logado como autor e origem_id
 // "mcp:…", que a linha do tempo mostra como "via assistente". Nada se apaga.
 // O que ALTERA (etapa 3) deixa uma anotação com o valor anterior de cada
-// campo, para desfazer à mão. Fase, prazo fatal e encerramento ficam no CRM,
+// campo, para desfazer à mão. Fase e prazo fatal ficam no CRM (encerrar: encerrar_caso, F1165),
 // porque lá movem a lista do To Do e lançam honorários.
 import { createMcpHandler, McpServer } from "npm:@modelcontextprotocol/server@^2.3.0";
 import { z } from "npm:zod@^4";
@@ -443,6 +443,32 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     catch (e) { return texto(`A anotação foi gravada, mas a tarefa não entrou na agenda (${(e as Error).message}). Crie a tarefa pelo CRM.`); }
     return texto(`Tarefa criada no caso "${k.titulo}" de ${k.cliente} para ${br(dia)}: ${execs.map((c) => c.nome).join(", ")}`
       + (rev && !execs.some((x) => x.id === rev.id) ? `, com revisão de ${rev.nome}` : "") + `. Atribuída por ${eu.nome}.`);
+  });
+
+  // F1165 · encerrar é lógico e reversível (Reabrir no CRM): o pré-caso sai do Escritório como no botão
+  // Encerrar do Desfecho (precaso.arquivo + mover_para "concluir"); o caso comum como no Encerrar caso
+  server.registerTool("encerrar_caso", {
+    title: "Encerrar caso ou pré-caso",
+    description: "Encerra um caso (ou pré-caso da lista Escritório) com o motivo, tirando-o das listas do escritório. Nada é apagado: o CRM reabre pelo botão Reabrir. O motivo fica anotado no caso.",
+    inputSchema: z.object({
+      caso_id: ID,
+      motivo: z.string().min(3).max(300),
+      resultado: z.enum(["deferido", "indeferido", "acordo", "desistencia"]).optional().describe("só para caso comum"),
+    }),
+    annotations: escrita,
+  }, async ({ caso_id, motivo, resultado }) => {
+    const [k] = await db(`casos?select=id,cliente_id,titulo,fase,pre_caso,precaso,encerrado_em&id=eq.${caso_id}`);
+    if (!k) return texto("Caso não encontrado; nada foi gravado.");
+    if (k.encerrado_em || k.fase === "encerrado") return texto(`O caso "${k.titulo}" já está encerrado.`);
+    const agora = new Date().toISOString(), m = motivo.trim();
+    const muda: Record<string, unknown> = k.pre_caso
+      ? { fase: "encerrado", encerrado_em: agora, mover_para: "concluir",
+          precaso: { ...(k.precaso || {}), arquivo: { em: agora, origem: "crm", motivo: m, por: eu.id } } }
+      : { fase: "encerrado", encerrado_em: agora, encerrado_por: eu.id, ...(resultado ? { resultado } : {}) };
+    await db(`casos?id=eq.${caso_id}`, muda, "PATCH");
+    await anotar(caso_id, `${k.pre_caso ? "Pré-caso encerrado" : "Caso encerrado"}: ${m}${resultado ? ` (resultado: ${resultado})` : ""}.`);
+    const cli = (await clientesDe([k.cliente_id])).get(k.cliente_id) || "";
+    return texto(`${k.pre_caso ? "Pré-caso" : "Caso"} "${k.titulo}" de ${cli} encerrado: ${m}. Para desfazer, use Reabrir no CRM.`);
   });
 
   // ── etapa 3: fechar o ciclo e atualizar o caso ───────────────────────────
