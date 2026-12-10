@@ -77,18 +77,22 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // B · pré-caso vivo: o menu tem Identificação e Pré-caso; o Pré-caso abre a tela do caso
   await abrir(B);
   const aB = await abas();
-  conf(`o menu tem Identificação e Pré-caso (${aB.join(", ")})`, aB.some(t => /^Identificação/.test(t)) && aB.includes("Pré-caso") && !aB.some(t => /^Cadastro/.test(t)));
-  await p.click("#btn-novo-pc"); await p.waitForTimeout(600);
+  conf(`F1168 · o menu tem Identificação e Casos, sem item Pré-caso (${aB.join(", ")})`, aB.some(t => /^Identificação/.test(t)) && aB.some(t => /^Casos/.test(t)) && !aB.includes("Pré-caso") && !aB.some(t => /^Cadastro/.test(t)));
+  await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(600);
   const t = await p.evaluate(() => ({ aba: abaAtiva, sel: casoSel, atend: document.getElementById("detalhe").classList.contains("atend-tela"),
     esq: !!document.querySelector(".db-col-esq .composer, .db-col-esq textarea"),
     dir: [...document.querySelectorAll(".db-col-dir .db.pcf .db-cab h3")].map(h => h.textContent),
     quadroDir: !!document.querySelector(".db-col-dir .pc-quadro"), quadroFora: !!document.querySelector(".pc-quadro:not(.db-col-dir .pc-quadro)") }));
   conf("o Pré-caso abre a tela do caso, não o atendimento", t.aba === 2 && t.sel === KB && !t.atend);
   conf("à esquerda, o Escrever do caso", t.esq);
-  // E2.2 · a quarta linha do pré-caso: Anotações, com a mais recente no resumo
-  conf(`à direita, os cartões (F1077) e as Anotações (E2.2) (${t.dir.join(", ")})`, t.dir.join("|") === "Formação do Caso|Documentos a buscar|Análise de Direito|Assinaturas|Anotações");
-  conf("a Formação do Caso traz o quadro, e ele não se repete no alto", t.quadroDir && !t.quadroFora);
-  conf("o botão Pré-caso fica aceso", await p.evaluate(() => document.getElementById("btn-novo-pc").classList.contains("on")));
+  // F1169 · o caso em formação mostra apenas os andamentos do escritório e o Atender
+  conf(`à direita, apenas o Atender (${t.dir.join(", ")})`, t.dir.length === 0 && !!(await p.$(".db-col-dir .pcf-atender button")));
+  conf("F1168 · o Casos fica aceso no pré-caso", await p.evaluate(() => document.getElementById("btn-processos").classList.contains("on")));
+  conf("F1169 · a Identificação não tem o Atender", await p.evaluate(() => { abaAtiva = 0; subCad = "identificacao"; repintarFicha(); return ![...document.querySelectorAll(".sub-menu .atend-novo")].some(b => /Atender/.test(b.textContent)); }));
+  await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(500);
+  await p.click(".pcf-atender button"); await p.waitForTimeout(700);
+  conf("F1169 · o Atender abre a tela de formação, com os cartões da formação", await p.evaluate(() => abaAtiva === 0 && document.getElementById("detalhe").classList.contains("atend-tela")
+    && [...document.querySelectorAll(".pcf-na-tela .db-cab h3")].map(h => h.textContent).join("|") === "Formação do Caso|Documentos a buscar|Análise de Direito|Assinaturas|Anotações"));
   const docs = await p.evaluate(() => [...document.querySelectorAll(".pcf-docs .pcf-doc")].map(b => b.textContent));
   conf(`os documentos de representação (${docs.join(", ")})`, ["Procuração Administrativa", "Termo de Representação", "Declaração de Pobreza", "Procuração Judicial"].every(d => docs.includes(d)));
   await p.screenshot({ path: path.join(OUT, "b-precaso.png"), fullPage: true });
@@ -101,9 +105,6 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o editor tem Imprimir e não imprime sozinho", /onclick="window.print\(\)">Imprimir/.test(ed) && !/<script>window.print\(\)<\/script>/.test(ed));
   conf("o documento sai preenchido com o cliente", ed.includes("Cliente Teste Dois"));
 
-  // Abrir atendimento leva à tela de quatro passos
-  await p.click(".db-col-dir .pcq-cont"); await p.waitForTimeout(500);
-  conf("Abrir atendimento abre o atendimento daquele pré-caso", await p.evaluate(() => abaAtiva === 0));
 
   // o pré-caso no Casos ▾ também abre como caso
   await abrir(B);
@@ -113,8 +114,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // D · sem pré-caso: o item Pré-caso existe e cria um, que abre como caso
   await abrir(D);
-  conf("o cliente sem pré-caso também tem o item Pré-caso", (await abas()).includes("Pré-caso"));
-  await p.click("#btn-novo-pc"); await p.waitForTimeout(800);
+  conf("F1168 · o cliente sem pré-caso tem Casos, com o Novo pré-caso", (await abas()).some(t => /^Casos/.test(t)));
+  await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(800);
   const nD = await p.evaluate(i => { const k = D.casoPorId.get(casoSel); return { aba: abaAtiva, pre: !!(k && k.pre_caso && k.cliente_id === i), banco: 0 }; }, D);
   conf("o Pré-caso cria o pré-caso e o abre como caso", nD.aba === 2 && nD.pre);
   conf("o pré-caso novo foi gravado no banco", T.casos.some(k => k.cliente_id === D && k.pre_caso));

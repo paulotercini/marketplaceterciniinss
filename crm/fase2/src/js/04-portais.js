@@ -253,7 +253,9 @@ function cartoesDoCaso(k, ands){
   return {fase, auto, liga: f => f in mao ? mao[f] : !!auto[f]};
 }
 function dashboardPe(k, ands){
-  if(ehPreCaso(k)) return `<div class="db-dash db-pe">${cartoesPreCaso(k)}</div>`;   // F1006
+  // F1169 · o caso em formação mostra apenas os andamentos do escritório; o Atender abre a tela de formação (pedido do Paulo, 10.12)
+  if(ehPreCaso(k)) return `<div class="db-dash db-pe"><div class="db pcf-atender"><p class="meio-sub">${nomePc(k.especie||k.beneficio)} · Em formação</p>
+    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button></div></div>`;
   const {fase, auto, liga} = cartoesDoCaso(k, ands);
   let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
   if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;

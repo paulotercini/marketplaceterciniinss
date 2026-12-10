@@ -119,7 +119,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // D · sem caso nem pré-caso: o advogado vê o ＋ Pré-caso
   await abrir(D);
-  conf("sem caso nem pré-caso, o advogado vê o ＋ Pré-caso", !!(await p.$("#btn-novo-pc")) && !(await p.$("#btn-processos")));
+  conf("F1168 · sem caso nem pré-caso, o advogado vê Casos (com o Novo pré-caso) e não há item Pré-caso", !!(await p.$("#btn-processos")) && !(await p.$("#btn-novo-pc")));
 
   conf("sem erro de página", erros.length === 0);
   if (erros.length) console.log(erros);
