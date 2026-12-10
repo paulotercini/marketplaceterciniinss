@@ -643,6 +643,7 @@ async function renderConfig(){
               ${a.revisar?"checked":""}> conferir antes de enviar</label>
           </div>
           <textarea data-av-txt="${a.chave}" rows="4">${esc(a.texto)}</textarea>
+          ${a.chave==="qualidade_pagamento" ? `<small class="meio-sub">Aqui também: <code>{codigo}</code> (a guia), <code>{valor}</code> e <code>{finalidade}</code> (para que serve o pagamento: manter a qualidade de segurado, alcançar a aposentadoria, completar a carência…).</small>` : ""}
         </div>`).join("") || `<p class="meio-sub">Nenhuma regra. Rode o schema.sql.</p>`}`
 
     // ── o robô ───────────────────────────────────────────────────────────

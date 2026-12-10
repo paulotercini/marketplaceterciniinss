@@ -149,6 +149,8 @@ async function salvarAnotacaoRapida(){
     }else{
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};
+      // F1180 · escrita na unidade (cliente sem caso em andamento), não espera distribuição a um caso
+      if(arUnidade===cli.id) nota.distribuida = {em:nota.em, por:eu.id, unidade:true};
       if(urg) nota.urgente=true;
       if(imp) nota.importante=true;
       const anx = arqs.length ? await arSubir(arCliSel, null, null, arqs) : [];
@@ -161,7 +163,7 @@ async function salvarAnotacaoRapida(){
       aviso(`Anotação${urg?" 🔥 urgente":""} guardada na ficha de ${(cli.nome||"").split(" ")[0]}`, false);
     }
   }catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
-  const cliId=arCliSel; arCliSel=null;
+  const cliId=arCliSel; arCliSel=null; arUnidade=null;
   fecharCaixa(); limparRascunho("ar"); plim();
   montarSidebar();
   if(clienteAberto===cliId) abrirFicha(cliId); else render();

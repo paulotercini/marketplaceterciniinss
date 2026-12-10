@@ -695,7 +695,7 @@ function linhaDoTempo(ands){
     bannerTxt ? `<button class="btn-mini" onclick="liTudoNaFicha('${casoId}')" title="✔ marcar todas como lidas"><span aria-hidden="true">✔ Lidas</span><span class="sr-only">✔ marcar todas como lidas</span></button>` : ""}</div>` : "";
   const fixHtml = fixos.length ? `<ul class="timeline tl-fixos" aria-label="Prazos das anotações">${fixos.map(a=>li(a).replace('<li class="', '<li class="tl-fixo ')).join("")}</ul>` : "";
   return banner + fixHtml + `<ul class="timeline">${corpo}</ul>` + (corpo || fixHtml ? ""
-    : "<p class='meio-sub'>Sem andamentos ainda: escreva o primeiro no campo acima.</p>");
+    : "<p class='meio-sub tl-vazio'>Sem andamentos ainda: escreva o primeiro no campo acima.</p>");
 }
 const TL_VISIVEIS = 3, _tlAntigos = new Set();   // F241 · os casos em que se abriu a linha do tempo inteira, na sessão
 function tlVerAntigos(bt, casoId){

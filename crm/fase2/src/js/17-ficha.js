@@ -953,9 +953,14 @@ function dataFuturaNoTexto(s){
   if(m && +m[2] >= 2013 && +m[1] >= 1 && +m[1] <= 12) return `${m[2]}-${m[1]}-01`;
   return null;
 }
+// F1180 · o pré-caso ligado ao card pelo desfecho Futura: a data do direito e a análise dele valem enquanto o card não
+// tem as próprias (o card nasce no To Do, sem o que o atendimento apurou)
+const pcDoCard = l => (D.casosDoCliente.get(l.cliente_id)||[]).map(k=>k.precaso||{}).find(p=>p.lembrete_id===l.id && (p.data_direito || p.analise_id)) || {};
 function dataDireitoDoCard(l){
   const crm = cardCrm(l);
   if(crm.data_direito) return {data: crm.data_direito, fonte: crm.data_fonte || "informada no CRM", crm: true};
+  const pc = pcDoCard(l);
+  if(pc.data_direito) return {data: pc.data_direito, fonte: "desfecho do atendimento"};
   const d = l.detalhes||{};
   const itens = (d.checklist||[]).filter(i=>!/anivers|nascim/i.test(i.texto||"")).map(i=>({i, data: dataFuturaNoTexto(i.texto)})).filter(x=>x.data);
   const pref = itens.find(x=>/aposent|direito|idade|tempo|data|regra|pontos|ped[áa]gio/i.test(x.i.texto)) || itens[0];
@@ -977,7 +982,7 @@ function etapaDoCard(l){
   if(dd && dd.data <= h) return "pronto";
   if(l.proximo_em && l.proximo_em <= h) return "documentacao";
   if(e) return e;
-  if(crm.analise_id) return "analisado";
+  if(crm.analise_id || pcDoCard(l).analise_id) return "analisado";
   if(crm.precaso_id) return "atendimento";
   return "monitorando";
 }

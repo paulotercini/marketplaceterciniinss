@@ -451,7 +451,8 @@ async function pintarConversaClaude(casoId){
 // F1097 · resposta de uma linha dentro do próprio quadro roxo, em forma de conversa (Paulo, 05.12)
 let _iaConv = {casoId:null, itens:[]};   // itens: {q, texto, estado}
 // F1098 · a mesma barra nas outras abas da ficha (Paulo, 05.12); a conversa é uma só por cliente
-const IA_TEMA = {cadastro:"os dados cadastrais", pericias:"as perícias", honorarios:"os honorários", lembretes:"os lembretes"};
+const IA_TEMA = {cadastro:"os dados cadastrais", pericias:"as perícias", honorarios:"os honorários", lembretes:"os lembretes",
+  orientacao:"a orientação prestada", futura:"a aposentadoria futura"};   // F1180
 // F1100 · cliente sem caso também tem a barra; a chave da conversa passa a ser "cli:<id>"
 function barraPergunteIA(k, tema="", cliId=""){
   const chave = k ? k.id : "cli:" + cliId;
@@ -459,7 +460,7 @@ function barraPergunteIA(k, tema="", cliId=""){
   const ph = `Pergunte à IA sobre ${IA_TEMA[tema] || "este caso"}`;
   return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${chave}',this.q.value,'${tema}')">
     <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
-    <input name="q" autocomplete="off" placeholder="${ph}" aria-label="${ph}">
+    <input name="q" autocomplete="off" placeholder="${celular() ? "Pergunte à IA" : ph}" aria-label="${ph}">
     <button type="submit" class="tl-bt forte">Perguntar</button>
     <div class="ia-resp" aria-live="polite">${conversaIA(itens)}</div></form>`;
 }
@@ -492,7 +493,7 @@ async function perguntarIA(casoId, q, tema=""){
   const ficha = JSON.stringify(k||{}, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length) ? undefined : v).slice(0, 6000);
   const cli = D.cliPorId.get(cliId);
   const limpo = (o,n)=>(JSON.stringify(o, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length)||/senha|token|segredo/i.test(c) ? undefined : v)||"").slice(0, n);
-  const pedido = tema ? `Cliente ${cliId}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(cliId)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
+  const pedido = tema ? `Cliente ${cliId}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(cliId)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}${tema==="orientacao" || tema==="futura" ? `\nEtapa do cliente no CRM: ${limpo(unidadeParaIA(cliId)||{}, 3000)}` : ""}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
     : `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
   // F1100 · a resposta volta na própria chamada; F1103 · a função guarda a pergunta e a resposta em ia_perguntas
   let x;

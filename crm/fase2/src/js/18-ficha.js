@@ -1,13 +1,21 @@
-async function arquivarCard(lid, motivo){
+// F1180 · todo Arquivar do card (na etapa, no card inteiro, no atendimento) pergunta o destino do plano de contribuições,
+// para o aviso pelo WhatsApp não seguir cobrando quem saiu da carteira
+async function arquivarCard(lid, motivo, fimJa){   // fimJa: o plano já decidido por quem chama (o Arquivar da análise)
   if(!motivo) return;
+  const l0 = (D.lembretes||[]).find(x=>x.id===lid), qs = l0 ? qualidadeDe(l0.cliente_id) : [], fim = fimJa!==undefined ? fimJa : await unFimDoPlano(qs, motivo);
+  if(fim===null){ if(clienteAberto) abrirFicha(clienteAberto); else render(); return; }   // o seletor volta ao Arquivar…
   if(!await cardGravar(lid, c=>{ c.etapa = "arquivado"; c.motivo = motivo; c.em = hoje(); c.quem = eu.id; }, {ativo:false})) return;
   D.lembretes = (D.lembretes||[]).filter(l=>l.ativo!==false);
-  aviso(motivo==="Faleceu" ? "Card arquivado: faleceu — avalie a pensão por morte aos dependentes" : `Card arquivado: ${motivo}`, motivo==="Faleceu");
+  const falhou = fim ? await unEncerrarPlanos(qs) : 0;
+  aviso(falhou ? "Card arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
+    : `Card arquivado: ${motivo}${fim ? "; plano de contribuições encerrado" : ""}${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  return true;
 }
 // o atendimento nasce do card: o pré-caso fica ligado a ele e a ficha abre na Identificação, em tela cheia
 async function abrirAtendimentoDoCard(cliId, lid){
   const c = D.cliPorId.get(cliId), l = (D.lembretes||[]).find(x=>x.id===lid); if(!c || !l) return;
+  esconderDesfazer();   // F1180 · o Desfazer da Futura, depois do atendimento aberto, deixaria dois pré-casos
   if(await abrirCasoDoCard(l)) return;   // F236
   let pc = precasosDe(c).find(p=>p.lembrete_id===lid && !p.so_lembrete);
   if(!pc){
@@ -88,7 +96,7 @@ function cartaoApos(l){
     <span class="avatares">${resp ? `<span class="avatar mini" style="background:${resp.cor}" title="${esc(resp.nome)}">${esc(resp.inicial)}</span>` : ""}</span>
     <span class="ag-slot"></span><span class="acoes"></span></div>`;
 }
-async function abrirCardApos(cliId){ await abrirFicha(cliId); abaAtiva = 9; repintarFicha(); }
+async function abrirCardApos(cliId){ await abrirFicha(cliId); abaAtiva = etapaUnidade(cliId) ? ABA_UNIDADE : 9; repintarFicha(); }   // F1180
 function renderCardsApos(){
   tituloLista("🙏 Aposentadorias futuras");
   const todos = cardsApos(), hs = [["vencido","Vencidos"],["90","Até 90 dias"],["ano","Até um ano"],["depois","Depois"],["sem","Sem data"],["todos","Todos"]];

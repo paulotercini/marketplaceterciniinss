@@ -1,5 +1,6 @@
 async function novoPreCaso(cliId){
   if(!podeAtender()) return aviso("O atendimento é aberto pelo advogado: a recepção faz o cadastro");
+  esconderDesfazer();   // F1180 · idem: o Desfazer anterior não reabre outro pré-caso ao lado deste
   mesaAberta.add("b1"); // F55 · atendimento novo nasce com o passo 1 à vista
   const pcs = [...precasosDe(D.cliPorId.get(cliId))];
   const id = "pc_"+Date.now().toString(36);
@@ -823,7 +824,7 @@ async function notaChecklistToggle(cliId, idx, ci){
 // URGENTE por padrão (pedido do Paulo): com caso em andamento, vira
 // andamento e o caso é marcado 🔥 (sobe em toda lista, com contador); sem
 // caso, vira anotação urgente do atendimento na ficha — e nada se perde.
-let arCliSel=null, arLead=null, arNovo=null;
+let arCliSel=null, arLead=null, arNovo=null, arUnidade=null;   // F1180 · arUnidade: o cliente cuja unidade abriu o Escrever
 // F290 · SUGESTÕES DA EQUIPE. Qualquer colaborador anota um erro, uma correção ou uma melhoria, com a tela
 // em que estava; somente o titular lê (RLS em schema_sugestoes.sql). Quem escreve não lê nem o que gravou,
 // por isso o POST vai com return=minimal
@@ -1121,7 +1122,7 @@ function arArquivos(el){
   if(r) r.textContent = n ? (n>1 ? `${n} arquivos` : el.files[0].name) : "";
 }
 function anotacaoRapida(pre, cliId){
-  arCliSel=null; arLead=null; arNovo=null; capFora={};
+  arCliSel=null; arLead=null; arNovo=null; arUnidade=null; capFora={};
   const aberto = !cliId && clienteAberto && D.cliPorId.get(clienteAberto);
   caixa(`<h3 style="margin:0 0 6px">Anotação rápida</h3>
     ${aberto ? `<button type="button" class="btn-mini ar-cli" style="margin-bottom:4px" onclick="arEscolher('${aberto.id}')" title="anotar para o cliente desta ficha">${esc(aberto.nome)}</button>` : ""}

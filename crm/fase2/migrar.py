@@ -894,7 +894,12 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
         To Do volta à vida na MESMA linha (Ativo ou caso, conforme a lista);
     (c) Futuro cujo card foi concluído ou apagado vira Arquivo;
     (d) Arquivo cujo card foi reaberto volta a Futuro.
-    A linha com mover_para é da ponte (ponte_precaso.py) e fica de fora.
+    A linha com mover_para é da ponte (ponte_precaso.py) e fica de fora, salvo
+    (e) o Futura do CRM (F1180): a linha já está Futuro (encerrada, so_lembrete,
+        sem card) com a marca das Aposentadorias Futuras; até a ponte voltar
+        (F602b) quem move a tarefa é o colaborador, e quando ela some do To Do o
+        card novo e único do cliente se liga ao pré-caso, com a marca limpa; a
+        tarefa concluída em vez de movida liga o card, se houver, ou vira Arquivo.
     Devolve (patches de casos, patches de lembretes, encerrar que sobrou)."""
     agora = agora or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     lembs = mapa.get("lembretes") or []
@@ -914,15 +919,33 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
         if not o.get("pre_caso") or o.get("mover_para"):
             resto.append((cid, titulo))
             continue
-        p = dict(o.get("precaso") or {})
         cards = card_vivo.get(o.get("cliente_id")) or []
+        p = dict(o.get("precaso") or {})
+        corpo = {"fase": "encerrado", "encerrado_em": agora, "precaso": p}
         if len(cards) == 1:
             p.update(so_lembrete=True, lembrete_id=cards[0])
             p.pop("arquivo", None)
             card_vivo[o.get("cliente_id")] = []
         else:
             p["arquivo"] = {"em": agora, "origem": "todo"}
-        pc_patch.append((cid, {"fase": "encerrado", "encerrado_em": agora, "precaso": p}))
+        pc_patch.append((cid, corpo))
+
+    # (e) o Futura do CRM com a tarefa já fora do To Do: liga o card novo e único do cliente (a tarefa ausente só com
+    # leitura completa, para a que ainda está na 🙋 Escritório não passar por movida). Tarefa concluída em vez de
+    # movida: liga o card, se houver um; sem card, o pré-caso vira Arquivo, como no (a), e a marca sai
+    fase_todo = {k.get("todo_task_id"): k.get("fase") for k in mapa.get("casos") or []}
+    for r in precasos_lemb or []:
+        p, cards = r.get("precaso") or {}, card_vivo.get(r.get("cliente_id")) or []
+        if r.get("mover_para") not in APOS_LISTAS or not p.get("so_lembrete") or p.get("lembrete_id") or p.get("arquivo"):
+            continue
+        concluida = fase_todo.get(r.get("todo_task_id"), "") == "encerrado"
+        if len(cards) == 1 and (concluida or (completo and r.get("todo_task_id") not in fase_todo)):
+            pc_patch.append((r["id"], {"precaso": {**p, "lembrete_id": cards[0]}, "mover_para": None}))
+            card_vivo[r.get("cliente_id")] = []
+        elif concluida:
+            q = {x: v for x, v in p.items() if x != "so_lembrete"}
+            q["arquivo"] = {"em": agora, "origem": "todo"}
+            pc_patch.append((r["id"], {"precaso": q, "mover_para": None}))
 
     # (b) Futuro -> Ativo ou caso, na mesma linha
     orf = set(orfaos_por_id)
@@ -1764,6 +1787,11 @@ def subir_rest(mapa):
                                   "/rest/v1/casos?pre_caso=is.true&fase=eq.encerrado"
                                   "&precaso->>lembrete_id=not.is.null"
                                   "&select=id,cliente_id,precaso,mover_para")
+            # F1180 · o Futura do CRM, ainda sem card, espera o colaborador mover a tarefa (passo (e))
+            pc_lemb += _rest_todas(url, chave,
+                                   "/rest/v1/casos?pre_caso=is.true&fase=eq.encerrado"
+                                   "&precaso->>lembrete_id=is.null&mover_para=not.is.null"
+                                   "&select=id,cliente_id,precaso,mover_para,todo_task_id")
             l_banco = _rest_todas(url, chave,
                                   "/rest/v1/lembretes?tipo=eq.aposentadoria_futura"
                                   "&select=id,cliente_id,ativo,tid:detalhes->>todo_task_id")
