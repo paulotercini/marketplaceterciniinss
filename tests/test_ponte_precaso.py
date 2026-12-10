@@ -52,7 +52,7 @@ def test_lembrete_do_card():
     assert l["id"] == migrar.uid("lembrete", "t9") and l["tipo"] == "aposentadoria_futura"
     assert l["crm"] == {"etapa": "monitorando", "data_direito": "2027-03-01", "data_fonte": "crm"}
     assert pp.lembrete_do_card(caso(), "t9")["crm"] == {"etapa": "monitorando"}
-    # F1177 · o pré-caso movido pelo desfecho Futura leva a análise: o card nasce Analisado
+    # F1178 · o pré-caso movido pelo desfecho Futura leva a análise: o card nasce Analisado
     assert pp.lembrete_do_card(caso(precaso={"analise_id": "a1"}), "t9")["crm"] == {"etapa": "analisado", "analise_id": "a1"}
 
 

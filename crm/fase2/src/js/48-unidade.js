@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// F1177 · A UNIDADE VISUAL DAS ETAPAS (pedido do Paulo, 10.12.2026; artefato aprovado
+// F1178 · A UNIDADE VISUAL DAS ETAPAS (pedido do Paulo, 10.12.2026; artefato aprovado
 // https://claude.ai/artifact/XEJkgPXpqE9513YEiWqcuL). O cliente sem caso em andamento abre na aba da etapa,
 // com a mesma moldura do caso em formação (F1171): Pergunte à IA no alto e três colunas, Prazos e tarefas
 // (o mesmo cartão .tq do caso), Anotações do escritório e o cartão da etapa. As etapas decorrem do desfecho:
@@ -197,7 +197,7 @@ function painelUnidade(c){
     ${barraPergunteIA(null, u.etapa==="orientacao" ? "orientacao" : "futura", c.id)}
     <div class="un-grade">${unDatas(c, u)}${unNotas(c, u)}${etapa}</div></div>`;
 }
-// F1177 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
+// F1178 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
 // preenchida) e, marcada a contribuição, o plano abre em seguida. A ponte do To Do leva a tarefa a Aposentadorias
 // Futuras e cria o card; o pré-caso que já veio de um card atualiza o card com a análise.
 async function futuraDoPc(cliId, casoId){

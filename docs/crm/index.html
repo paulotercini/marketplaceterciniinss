@@ -7961,7 +7961,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
 .md-hora.passou{color:var(--p-vermelho-19)}
 .md-hora:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px}
-/* F1177 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
+/* F1178 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
 .un{padding:12px 22px 176px}   /* os botões flutuantes (Agenda, anotação) ficam abaixo do último cartão */
 .un-cab{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .un-selo{font-size:12px;font-weight:600;border-radius:4px;padding:2px 8px;border:1px solid var(--borda);background:var(--placa);color:var(--texto)}
@@ -8409,7 +8409,7 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   const nNov = k ? (D.novid||[]).filter(a=>a.caso_id===k.id).length : 0;
   // F326 · a aba Prazos do celular é a do cliente (todos os casos), com o número dos vencidos em vermelho
   const z = (()=>{ try{ return prazosDoCliente(c.id); }catch(e){ return {total:0, venc:0}; } })();
-  const un = etapaUnidade(c.id);   // F1177
+  const un = etapaUnidade(c.id);   // F1178
   const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", un.etapa==="orientacao" ? "Orientação" : "Futura"], ["cad", "Identificação"],
     (z.total || abaAtiva===5) && ["pz", `Lembretes${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
     nPer && ["per", "Perícias"], temHon && ["hon", "Honorários"]].filter(Boolean);
@@ -25938,7 +25938,7 @@ async function abrirFicha(cliId){
     // EM ATENDIMENTO, e a aba Casos abriria vazia; para esse, o começo é o
     // Cadastro, onde vivem as anotações e os documentos pedidos (08.99)
     const temCaso = (D.casosDoCliente.get(cliId)||[]).some(k=>k.fase!=="encerrado" && !ehPreCaso(k));   // F226 · o pré-caso abre no atendimento
-    abaAtiva = temCaso ? 2 : abreNaUnidade(cliId) ? ABA_UNIDADE : 0;   // F1177 · Orientação e Futura abrem na unidade da etapa
+    abaAtiva = temCaso ? 2 : abreNaUnidade(cliId) ? ABA_UNIDADE : 0;   // F1178 · Orientação e Futura abrem na unidade da etapa
     if(!temCaso && !SUB_CAD.some(([x])=>x===subCad)){
       const pcsA=precasosDe(c);
       // F172 · sem atendimento aberto e com anotações (lista 🙋 Escritório),
@@ -26055,7 +26055,7 @@ function pintarFicha(){
   // abre no Cadastro em vez de numa aba invisível
   if((abaAtiva===2 || abaAtiva===4) && !ks.length && !(D.pagamentos||[]).some(p=>p.cliente_id===cliId)) abaAtiva=0;
   if(abaAtiva===3 && !evs.length && !periciasDoProcesso(ands, true).length) abaAtiva=0;   // F236
-  if(abaAtiva===ABA_UNIDADE && !etapaUnidade(cliId)) abaAtiva=0;   // F1177 · o card arquivado ou a orientação encerrada saem da unidade
+  if(abaAtiva===ABA_UNIDADE && !etapaUnidade(cliId)) abaAtiva=0;   // F1178 · o card arquivado ou a orientação encerrada saem da unidade
   // F29 · Lembretes só aparece depois da triagem (ou para quem já tem caso
   // ou lembrete ativo): cliente novo vê SÓ o Cadastro
   const temLemb = ks.length || triagemFechada(c) || lembretesDo(cliId).length;
@@ -26105,7 +26105,7 @@ function pintarFicha(){
         : `Cliente ativo · ${ativosCli.length} caso${ativosCli.length>1?"s":""}${suspCli.length?` · ${suspCli.length} suspenso${suspCli.length>1?"s":""}`:""}`}</span>`
     : lembCli.length
       ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
-      : (u=>u && u.etapa==="orientacao")(etapaUnidade(cliId))   // F1177 · o orientado não está em atendimento
+      : (u=>u && u.etapa==="orientacao")(etapaUnidade(cliId))   // F1178 · o orientado não está em atendimento
         ? `<span class="cli-st lemb" title="orientação prestada, sem providência; o retorno combinado está em Prazos e tarefas">Orientação prestada</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
@@ -26190,7 +26190,7 @@ function pintarFicha(){
       ${ksR.length || pcDaFicha(c).n || (!soIdentificacao() && podeAtender()) ? `<button class="mt mt-proc ${abaAtiva===2?"on":""}" id="btn-processos"
         title="${(kk=>kk?"caso aberto: "+esc(tituloCaso(kk)):"escolher o caso do cliente")(casoSel&&D.casoPorId.get(casoSel))}">Casos${
           (n=>n>1?` (${n})`:"")(processosDe(ksR).length + pcDaFicha(c).lista.length)} ▾</button>` : ""}
-      ${/* F1177 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}
+      ${/* F1178 · a aba da etapa (Orientação, Futura): a unidade visual do cliente sem caso em andamento */""}
       ${(u=>u ? `<button class="mt mt-un ${abaAtiva===ABA_UNIDADE?"on":""}" data-vv="${ABA_UNIDADE}" title="${esc(UN_ROT[u.etapa])}">${u.etapa==="orientacao" ? "Orientação" : "Futura"}</button>` : "")(etapaUnidade(cliId))}
       ${/* P3 · a aba Prazos junta as datas de todos os casos e as do cliente (decisão do Paulo, 31.10.2026) */""}
       ${(z=>`<button class="mt ${abaAtiva===5?"on":""}" data-vv="5">Lembretes${z.total?` <span class="mt-pzn">${z.total}</span>`:""}${z.venc?` <span class="mt-pzv">${z.venc} vencido${z.venc>1?"s":""}</span>`:""}</button>`)((()=>{ try{ return prazosDoCliente(cliId); }catch(e){ return {total:0, venc:0}; } })())}
@@ -32102,7 +32102,7 @@ function cartaoApos(l){
     <span class="avatares">${resp ? `<span class="avatar mini" style="background:${resp.cor}" title="${esc(resp.nome)}">${esc(resp.inicial)}</span>` : ""}</span>
     <span class="ag-slot"></span><span class="acoes"></span></div>`;
 }
-async function abrirCardApos(cliId){ await abrirFicha(cliId); abaAtiva = etapaUnidade(cliId) ? ABA_UNIDADE : 9; repintarFicha(); }   // F1177
+async function abrirCardApos(cliId){ await abrirFicha(cliId); abaAtiva = etapaUnidade(cliId) ? ABA_UNIDADE : 9; repintarFicha(); }   // F1178
 function renderCardsApos(){
   tituloLista("🙏 Aposentadorias futuras");
   const todos = cardsApos(), hs = [["vencido","Vencidos"],["90","Até 90 dias"],["ano","Até um ano"],["depois","Depois"],["sem","Sem data"],["todos","Todos"]];
@@ -43425,7 +43425,7 @@ async function pintarConversaClaude(casoId){
 let _iaConv = {casoId:null, itens:[]};   // itens: {q, texto, estado}
 // F1098 · a mesma barra nas outras abas da ficha (Paulo, 05.12); a conversa é uma só por cliente
 const IA_TEMA = {cadastro:"os dados cadastrais", pericias:"as perícias", honorarios:"os honorários", lembretes:"os lembretes",
-  orientacao:"a orientação prestada", futura:"a aposentadoria futura"};   // F1177
+  orientacao:"a orientação prestada", futura:"a aposentadoria futura"};   // F1178
 // F1100 · cliente sem caso também tem a barra; a chave da conversa passa a ser "cli:<id>"
 function barraPergunteIA(k, tema="", cliId=""){
   const chave = k ? k.id : "cli:" + cliId;
@@ -61232,7 +61232,7 @@ function gerarPcHtml(k){
   const caixa = (q, r) => `<label class="pcq-ass"><input type="checkbox" data-pc-ass="${esc(k.id)}|${q}"${as[q]?" checked":""}> ${r}${as[q]?` <span class="meio-sub">${esc(quemQuandoPc(as[q]))}</span>`:""}</label>`;
   return `<div class="pcq-gerar">${caixa("proc", "Procuração assinada")}${caixa("contr", "Contrato assinado")}
     <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
-    ${/* F1177 · os outros desfechos do atendimento (pedido do Paulo, 10.12.2026): a etapa decorre do desfecho, e a lista do To Do é consequência */""}
+    ${/* F1178 · os outros desfechos do atendimento (pedido do Paulo, 10.12.2026): a etapa decorre do desfecho, e a lista do To Do é consequência */""}
     <button class="btn-mini" data-pc-futura="${esc(k.id)}" title="enviar a Aposentadorias futuras, com a data provável do direito e, havendo contribuições a fazer, o plano de pagamentos">Futura<span class="sr-only">: aposentadoria futura</span></button>
     <button class="btn-mini" data-pc-orientar="${esc(k.id)}" title="registrar a orientação prestada; o cliente sai da lista Escritório e, havendo retorno combinado, nasce a tarefa">Orientar<span class="sr-only">: encerrar como orientação</span></button>
     <button class="btn-mini" data-pc-encerrar="${esc(k.id)}" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>`;
@@ -61453,7 +61453,7 @@ function pedirPc(titulo, corpo, ok){
     };
   });
 }
-// F1177 · sug: a data do direito e a análise que o desfecho Futura já conhece; devolve o que foi escolhido (falso se cancelou)
+// F1178 · sug: a data do direito e a análise que o desfecho Futura já conhece; devolve o que foi escolhido (falso se cancelou)
 async function moverPreCaso(cliId, casoId, estado, sug){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null};
@@ -61464,7 +61464,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     muda = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p), mover_para:PC_MOVER_PARA.ativo};
     msg = "Pré-caso em Ativo (🙋 Escritório)";
   } else if(estado==="futuro"){
-    // F1177 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida
+    // F1178 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida
     const v = await pedirPc("Mover para Futuro", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||p.data_direito||"")}" required></label>
       <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Mover");
     if(!v) return;
@@ -61486,7 +61486,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
       precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:PC_MOVER_PARA.arquivo};
     msg = `Pré-caso encerrado: ${motivo}`;
   } else if(estado==="orientacao"){
-    // F1177 · ORIENTAÇÃO (pedido do Paulo, 10.12.2026): o cliente orientado sem providência sai da lista Escritório (a tarefa
+    // F1178 · ORIENTAÇÃO (pedido do Paulo, 10.12.2026): o cliente orientado sem providência sai da lista Escritório (a tarefa
     // do To Do se conclui, como no Encerrar) e a orientação fica no pré-caso; o retorno combinado vira tarefa do CRM
     const v = await pedirPc("Encerrar como orientação", `<label>Assunto <input type="text" data-pcm="assunto" maxlength="120" required placeholder="ex.: revisão da aposentadoria"></label>
       <label>O que foi orientado <textarea data-pcm="texto" rows="3" maxlength="800" required></textarea></label>
@@ -61528,7 +61528,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   } else return;
   try{ await patchCaso(casoId, muda); }catch(e){ if(desfazTf) await desfazTf(); return aviso("Não foi possível gravar — tente de novo"); }
   Object.assign(k, muda);
-  // F1177 · a ficha mostra a etapa: a Orientação, ou a Futura (o pintarFicha volta ao Cadastro se não houver etapa)
+  // F1178 · a ficha mostra a etapa: a Orientação, ou a Futura (o pintarFicha volta ao Cadastro se não houver etapa)
   if(estado==="orientacao" || estado==="futuro"){ _atendAberto.delete(cliId); abaAtiva = ABA_UNIDADE; casoSel = null; }
   avisoDesfazer(msg, voltar, 30000);
   montarSidebar(); render(); abrirFicha(cliId);
@@ -64787,9 +64787,12 @@ function agendarPeloZap(data, eventoId){
   abrirFluxoAgenda({data, inicio:s.inicio, prof:s.profissional||"paulo", vaga:{eventoId, tipo:s.tipoFixo===false ? null : s.tipo},
     cli, tel:telDaConversa(c), busca:c && !cli ? (c.nome_perfil||"") : ""});
 }
-const AQ_INI = 8*60, AQ_FIM = 18*60+30, AQ_PX = 24;   // 24 px a cada 15 minutos
+const AQ_INI0 = 8*60, AQ_FIM0 = 18*60+30, AQ_PX = 24;   // 24 px a cada 15 minutos
 function linhaDoTempoAgenda(dia, r){
   if(dia.bloqueado) return `<div class="aq-vazio">Dia bloqueado por feriado ou férias.</div>`;
+  // F1177 · o atendimento avulso antes das 8h ou depois das 18h30 alarga a linha do tempo (o de 18:30 não aparecia)
+  const AQ_INI = Math.min(AQ_INI0, ...dia.eventos.map(e=>Math.floor(hmMin(e.inicio)/30)*30).filter(Number.isFinite));
+  const AQ_FIM = Math.max(AQ_FIM0, ...dia.eventos.map(e=>Math.ceil(hmMin(e.fim)/30)*30).filter(Number.isFinite));
   const y = hm => (hmMin(hm)-AQ_INI)/15*AQ_PX;
   const alto = (AQ_FIM-AQ_INI)/15*AQ_PX;
   const horas = []; for(let m=AQ_INI; m<=AQ_FIM; m+=30) horas.push(m);
@@ -66158,7 +66161,7 @@ function verExcluidos(){
     <h4 style="margin:8px 0 4px">Casos</h4>${ks?`<ul>${ks}</ul>`:`<p class="meio-sub">Nenhum.</p>`}`);
 }
 // ══════════════════════════════════════════════════════════════════════════
-// F1177 · A UNIDADE VISUAL DAS ETAPAS (pedido do Paulo, 10.12.2026; artefato aprovado
+// F1178 · A UNIDADE VISUAL DAS ETAPAS (pedido do Paulo, 10.12.2026; artefato aprovado
 // https://claude.ai/artifact/XEJkgPXpqE9513YEiWqcuL). O cliente sem caso em andamento abre na aba da etapa,
 // com a mesma moldura do caso em formação (F1171): Pergunte à IA no alto e três colunas, Prazos e tarefas
 // (o mesmo cartão .tq do caso), Anotações do escritório e o cartão da etapa. As etapas decorrem do desfecho:
@@ -66356,7 +66359,7 @@ function painelUnidade(c){
     ${barraPergunteIA(null, u.etapa==="orientacao" ? "orientacao" : "futura", c.id)}
     <div class="un-grade">${unDatas(c, u)}${unNotas(c, u)}${etapa}</div></div>`;
 }
-// F1177 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
+// F1178 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
 // preenchida) e, marcada a contribuição, o plano abre em seguida. A ponte do To Do leva a tarefa a Aposentadorias
 // Futuras e cria o card; o pré-caso que já veio de um card atualiza o card com a análise.
 async function futuraDoPc(cliId, casoId){

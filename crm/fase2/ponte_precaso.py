@@ -68,7 +68,7 @@ def lembrete_do_card(k, novo_tid):
     """A linha do card das Aposentadorias futuras, com o mesmo id que a sincronização dará."""
     p = k.get("precaso") or {}
     crm = {"etapa": "monitorando"}
-    if p.get("analise_id"):                         # F1177 · o desfecho Futura veio da análise: o card nasce Analisado
+    if p.get("analise_id"):                         # F1178 · o desfecho Futura veio da análise: o card nasce Analisado
         crm.update(etapa="analisado", analise_id=p["analise_id"])
     if p.get("data_direito"):
         crm.update(data_direito=p["data_direito"], data_fonte="crm")

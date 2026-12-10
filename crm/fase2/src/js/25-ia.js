@@ -452,7 +452,7 @@ async function pintarConversaClaude(casoId){
 let _iaConv = {casoId:null, itens:[]};   // itens: {q, texto, estado}
 // F1098 · a mesma barra nas outras abas da ficha (Paulo, 05.12); a conversa é uma só por cliente
 const IA_TEMA = {cadastro:"os dados cadastrais", pericias:"as perícias", honorarios:"os honorários", lembretes:"os lembretes",
-  orientacao:"a orientação prestada", futura:"a aposentadoria futura"};   // F1177
+  orientacao:"a orientação prestada", futura:"a aposentadoria futura"};   // F1178
 // F1100 · cliente sem caso também tem a barra; a chave da conversa passa a ser "cli:<id>"
 function barraPergunteIA(k, tema="", cliId=""){
   const chave = k ? k.id : "cli:" + cliId;

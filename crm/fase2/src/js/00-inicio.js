@@ -269,7 +269,7 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   const nNov = k ? (D.novid||[]).filter(a=>a.caso_id===k.id).length : 0;
   // F326 · a aba Prazos do celular é a do cliente (todos os casos), com o número dos vencidos em vermelho
   const z = (()=>{ try{ return prazosDoCliente(c.id); }catch(e){ return {total:0, venc:0}; } })();
-  const un = etapaUnidade(c.id);   // F1177
+  const un = etapaUnidade(c.id);   // F1178
   const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", un.etapa==="orientacao" ? "Orientação" : "Futura"], ["cad", "Identificação"],
     (z.total || abaAtiva===5) && ["pz", `Lembretes${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
     nPer && ["per", "Perícias"], temHon && ["hon", "Honorários"]].filter(Boolean);

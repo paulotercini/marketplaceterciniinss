@@ -30,8 +30,9 @@ const pedido = (token, extra) => google.post({ acao: "agendar", token, profissio
 
 (async () => {
   // 1 · o Apps Script
-  const eq = pedido("tok-ingrid");
-  conf(`a equipe não agenda fora das vagas (${eq.codigo})`, !eq.ok && eq.codigo === "NAO_PERMITIDO");
+  // F1176 · pedido do Paulo (10.12.2026): toda a equipe agenda fora das vagas
+  const eq = pedido("tok-ingrid", { inicio: "07:00", nome: "Ciclano Ficticio Equipe", telefone: "16999990012" });
+  conf(`a equipe agenda fora das vagas (${eq.ok || eq.codigo})`, eq.ok);
   const sem = pedido("tok-paulo", { foraDaVaga: false });
   conf(`sem a opção, o dia sem atendimento continua recusado (${sem.codigo})`, !sem.ok);
   const bate = pedido("tok-paulo", { inicio: "10:15" });

@@ -4906,7 +4906,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
 .md-hora.passou{color:var(--p-vermelho-19)}
 .md-hora:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px}
-/* F1177 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
+/* F1178 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
 .un{padding:12px 22px 176px}   /* os botões flutuantes (Agenda, anotação) ficam abaixo do último cartão */
 .un-cab{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .un-selo{font-size:12px;font-weight:600;border-radius:4px;padding:2px 8px;border:1px solid var(--borda);background:var(--placa);color:var(--texto)}

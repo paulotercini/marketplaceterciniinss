@@ -755,9 +755,12 @@ function agendarPeloZap(data, eventoId){
   abrirFluxoAgenda({data, inicio:s.inicio, prof:s.profissional||"paulo", vaga:{eventoId, tipo:s.tipoFixo===false ? null : s.tipo},
     cli, tel:telDaConversa(c), busca:c && !cli ? (c.nome_perfil||"") : ""});
 }
-const AQ_INI = 8*60, AQ_FIM = 18*60+30, AQ_PX = 24;   // 24 px a cada 15 minutos
+const AQ_INI0 = 8*60, AQ_FIM0 = 18*60+30, AQ_PX = 24;   // 24 px a cada 15 minutos
 function linhaDoTempoAgenda(dia, r){
   if(dia.bloqueado) return `<div class="aq-vazio">Dia bloqueado por feriado ou férias.</div>`;
+  // F1177 · o atendimento avulso antes das 8h ou depois das 18h30 alarga a linha do tempo (o de 18:30 não aparecia)
+  const AQ_INI = Math.min(AQ_INI0, ...dia.eventos.map(e=>Math.floor(hmMin(e.inicio)/30)*30).filter(Number.isFinite));
+  const AQ_FIM = Math.max(AQ_FIM0, ...dia.eventos.map(e=>Math.ceil(hmMin(e.fim)/30)*30).filter(Number.isFinite));
   const y = hm => (hmMin(hm)-AQ_INI)/15*AQ_PX;
   const alto = (AQ_FIM-AQ_INI)/15*AQ_PX;
   const horas = []; for(let m=AQ_INI; m<=AQ_FIM; m+=30) horas.push(m);
