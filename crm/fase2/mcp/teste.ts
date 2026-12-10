@@ -147,6 +147,14 @@ const r3 = await call("criar_tarefa", { caso_id: CASO, o_que: "Algo atrasado", d
 const r4 = await call("criar_tarefa", { caso_id: CASO, o_que: "Para ninguém", data: amanha, para: ["Zé"] });
 const r5 = await call("registrar_anotacao", { caso_id: "b0000000-0000-0000-0000-000000000999", texto: "caso que não existe" });
 conf("data passada, colaborador inexistente e caso inexistente não gravam nada", /já passou/.test(r3) && /Não achei/.test(r4) && /não encontrado/.test(r5) && nAnd() === a1 && nTf() === t1);
+const B2 = "c0000000-0000-0000-0000-000000000002", a2 = nAnd();
+const r6 = await call("registrar_anotacao", { cliente_id: B2, texto: "Não compareceu ao atendimento." });
+const r7 = await call("criar_tarefa", { cliente_id: B2, o_que: "Ligar para remarcar", data: amanha, para: ["A"] });
+const at = T.clientes[1].campos.atendimento;
+conf("sem caso, anotação e tarefa entram na ficha como anotação rápida", /ficha de Bento/.test(r6) && /ficha de Bento/.test(r7) && nAnd() === a2
+  && at[0].origem === "rapida" && at[0].autor_id === EU && at[0].texto === "Não compareceu ao atendimento."
+  && at[1].pendente === true && at[1].lembrar_em === amanha && at[1].atribuidos.length === 1 && at[1].atribuidos[0] !== EU);
+conf("sem caso_id nem cliente_id não grava", /Informe caso_id/.test(await call("registrar_anotacao", { texto: "sem destino" })));
 
 // etapa 3 · fechar o ciclo e atualizar o caso
 const TF = "f0000000-0000-0000-0000-000000000001";
