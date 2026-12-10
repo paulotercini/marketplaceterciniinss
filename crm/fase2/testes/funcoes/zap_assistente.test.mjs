@@ -132,3 +132,13 @@ console.log("F1063 iniciativa ok");
 assert.equal(comSaudacao("Olá, Maria! Precisamos do comprovante de endereço.", "MARIA", new Date("2026-12-10T12:00:00Z")), "Bom dia, Maria. Precisamos do comprovante de endereço.");
 assert.equal(comSaudacao("precisamos do RG.", "Ana", new Date("2026-12-10T17:00:00Z")), "Boa tarde, Ana. Precisamos do RG.");
 assert.equal(comSaudacao("Precisamos do RG.", "Ana", new Date("2026-12-10T23:30:00Z")), "Boa noite, Ana. Precisamos do RG.");
+{
+  const { ultimaFalaCliente, promptAprofundar: pa } = await import("../../zap_assistente/index.ts");
+  const conv = "2026-12-01 10:00 Cliente: oi\n2026-12-01 10:05 Escritório: bom dia\n2026-12-10 13:27 Cliente: boa tarde\n2026-12-10 13:28 Cliente: Caso eu parasse de trabalhar,\nafetaria o valor?";
+  assert.equal(ultimaFalaCliente(conv), "boa tarde\nCaso eu parasse de trabalhar,\nafetaria o valor?");
+  assert.equal(ultimaFalaCliente("2026-12-01 10:05 Escritório: bom dia"), "");
+  const p = pa("Ana", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [] }, conv, "q");
+  assert.match(p, /<ultima_fala_do_cliente>\nboa tarde[\s\S]*abre respondendo diretamente/);
+  assert.ok(!pa("Ana", { casos: [], anotacoes: [], andamentos: [], eventos: [], agenda: [], prazos: [] }, conv, "q", "", "", "INIC").includes("<ultima_fala_do_cliente>"), "iniciativa não usa");
+  console.log("ok F1191 última fala do cliente");
+}
