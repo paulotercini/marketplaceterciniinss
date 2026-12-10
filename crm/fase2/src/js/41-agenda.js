@@ -712,8 +712,8 @@ function pintarAgendaZap(){
 // "Mais datas": continua do dia seguinte ao último que a busca trouxe
 function zagMais(){
   const r = zag.desde ? zag.longe : agq.cache.todos, ult = r && r.dias.length && r.dias[r.dias.length-1].data;
-  // F1175 · o administrador agenda em horário avulso (fora das vagas e do expediente) direto do painel
-  const outro = ((agq.cache.todos||agq.disp||{}).papel==="admin") ? `<button class="zag-mais" onclick="agendarOutroHorario()">Outro horário, fora das vagas</button>` : "";
+  // F1175 · qualquer colaborador agenda em horário avulso (fora das vagas e do expediente) direto do painel
+  const outro = `<button class="zag-mais" onclick="agendarOutroHorario()">Outro horário, fora das vagas</button>`;
   if(!ult || zag.longeErro) return outro;
   const dep = new Date(ult+"T12:00:00"); dep.setDate(dep.getDate()+1);
   return `<button class="zag-mais" onclick="zagBuscar('${dep.toISOString().slice(0,10)}')">Mais datas, depois de ${dataBR(ult)}</button>${outro}`;
@@ -1108,7 +1108,7 @@ function pintarFluxo(){
       ${soVagas ? "" : grupo("Outros horários", livres.filter(s=>!s.encaixado && !s.reserva))}
       ${grupo("Encaixe urgente", livres.filter(s=>s.reserva))}
       ${!livres.length && !f.livre?`<p class="meio-sub">Sem vaga livre neste dia.</p>`:""}
-      ${((dispP||agq.disp||{}).papel==="admin") ? `<details class="aq-livre"${f.livre||f.abrirLivre?" open":""}><summary>outro horário</summary>
+      ${true ? `<details class="aq-livre"${f.livre||f.abrirLivre?" open":""}><summary>outro horário</summary>
         <p class="meio-sub">Fora das vagas, só para caso específico.</p>
         <input type="date" id="aq-ldata" class="aq-inp" value="${esc(f.livre?f.data:"")}"> <input type="time" id="aq-lhora" class="aq-inp" step="300" value="${esc(f.livre?f.inicio:"")}">
         <button class="btn-rap" id="aq-lusar" title="Usar este horário">Usar<span class="sr-only"> este horário</span></button></details>` : ""}
@@ -1187,7 +1187,7 @@ function ligarFluxo(){
   document.querySelectorAll("[data-aqdata]").forEach(b=>b.onclick=()=>{ f.data=b.dataset.aqdata; f.inicio=null; f.eventoId=null; f.livre=false; pintarFluxo(); });
   document.querySelectorAll("[data-aqhora]").forEach(b=>b.onclick=()=>{ f.inicio=b.dataset.aqhora; f.livre=false;
     f.eventoId = b.dataset.aqvev || null; if(b.dataset.aqtipo) f.tipo = b.dataset.aqtipo; pintarFluxo(); });   // F250 · a vaga leva o tipo dela
-  // F309 · o horário livre (fora das vagas), só do administrador: o Apps Script confere de novo
+  // F309 · o horário livre (fora das vagas), de qualquer colaborador (F1176): o Apps Script confere de novo
   on("aq-lusar", ()=>{ const d=$("aq-ldata").value, h=$("aq-lhora").value;
     if(!d || !h){ f.msg="Informe a data e o horário."; return pintarFluxo(); }
     Object.assign(f, {data:d, inicio:h, eventoId:null, livre:true, sobrepor:false, msg:""}); pintarFluxo(); });
