@@ -16,13 +16,13 @@ SQL = """select t.online_id, coalesce(m.display_name, a.assignee_display_name)
 
 
 def meu_dia(con, hoje):
-    """F1070 · tarefas abertas no "Meu Dia" do To Do (a Graph não expõe). O app grava o dia em tasks.committed_day."""
+    """F1070 · tarefas abertas no "Meu Dia" do To Do (a Graph não expõe). O app grava o dia em tasks.committed_date."""
     cols = {c[1] for c in con.execute("pragma table_info(tasks)")}
-    if "committed_day" not in cols:
+    if "committed_date" not in cols:
         return None
     return [t for (t,) in con.execute(
         "select online_id from tasks where deleted = 0 and status != 'Completed' and online_id is not null"
-        " and substr(committed_day, 1, 10) = ?", (hoje,))]
+        " and substr(committed_date, 1, 10) = ?", (hoje,))]
 
 
 def ler(caminho, hoje=None):
@@ -72,7 +72,7 @@ def main():
              "em": datetime.datetime.now().isoformat(timespec="seconds")})}],
             "resolution=merge-duplicates,return=minimal")
     else:
-        print("aviso: o banco do To Do não tem committed_day; Meu Dia não enviado")
+        print("aviso: o banco do To Do não tem committed_date; Meu Dia não enviado")
     if not linhas:  # banco vazio ou app desconectado: não apagar as atribuições do CRM por engano
         sys.exit("nenhuma atribuição lida; nada enviado")
     enviar(url, chave, "/rest/v1/rpc/todo_atribuicoes_aplicar", {"p": linhas})
