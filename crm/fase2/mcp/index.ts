@@ -236,8 +236,18 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       if (!k.prazo || k.prazo < de || k.prazo > ate || k.todo_prazo !== k.prazo || fora(k) || k.exigencia_prazo === k.prazo) continue;
       const comTf = fatais.filter((t: any) => t.caso_id === k.id && t.lembrar_em === k.prazo).map((t: any) => t.colaborador_id);
       const d = donos(k).filter((x) => !comTf.includes(x));
-      if (d.length && meu(d)) out.push({ data: k.prazo, tipo: "Data do To Do (não é prazo fatal)", cliente_id: k.cliente_id, titulo: k.titulo, o_que: k.lembrar_motivo || "", caso_id: k.id });
+      if (d.length && meu(d)) out.push({ data: k.prazo, tipo: "Data do To Do (não é prazo fatal)", cliente_id: k.cliente_id, titulo: k.titulo, o_que: k.lembrar_motivo || "", caso_id: k.id, donos: d });
     }
+    // To Do sem motivo: o que fazer = última anotação da equipe no caso; responsável = donos da linha
+    const semMotivo = out.filter((o) => !o.o_que && o.caso_id).map((o) => o.caso_id);
+    if (semMotivo.length) {
+      const ult = new Map<string, string>();
+      for (let i = 0; i < semMotivo.length; i += 80)
+        for (const a of await db(`andamentos?select=caso_id,texto&caso_id=in.(${[...new Set(semMotivo.slice(i, i + 80))].join(",")})&autor_id=not.is.null&excluir=is.false&order=criado_em.desc&limit=2000`))
+          if (!ult.has(a.caso_id)) ult.set(a.caso_id, String(a.texto || "").slice(0, 240));
+      for (const o of out) if (!o.o_que && o.caso_id) o.o_que = ult.get(o.caso_id) || "";
+    }
+    for (const o of out) if (o.donos) o.quem = (await Promise.all(o.donos.map((x: string) => nomeCol(x)))).join(", ");
     const advDe = async (cli: string) => { const [c] = await db(`clientes?select=campos&id=eq.${cli}`); const a = c?.campos?.advogado_id;
       if (a) return [a]; const adv = casos.filter((k: any) => k.cliente_id === cli).flatMap((k: any) => atr.get(k.id) || [])
         .filter((id: string) => cs.find((c: any) => c.id === id)?.cargo === "advogado"); return adv.length ? [...new Set(adv)] : [admin]; };
@@ -287,7 +297,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
         o_que: String(textos.get(t.andamento_id) || "").slice(0, 240), caso_id: t.caso_id, tarefa_id: t.id });
     }
     for (const k of pzs) itens.push({ data: k.data, tipo: k.tipo, planejado: true, cliente: clientes.get(k.cliente_id) || "",
-      caso: k.titulo || "", o_que: k.o_que || "", caso_id: k.caso_id || undefined });
+      caso: k.titulo || "", o_que: k.o_que || "", quem: k.quem || undefined, caso_id: k.caso_id || undefined });
     for (const e of evs) {
       const k = casos.get(e.caso_id);
       itens.push({ data: String(e.data_hora).slice(0, 10), tipo: e.tipo || "agendamento",
