@@ -254,8 +254,8 @@ function cartoesDoCaso(k, ands){
 }
 function dashboardPe(k, ands){
   // F1169 · o caso em formação mostra apenas os andamentos do escritório; o Atender abre a tela de formação (pedido do Paulo, 10.12)
-  if(ehPreCaso(k)) return `<div class="db-dash db-pe"><div class="db pcf-atender"><p class="meio-sub">${nomePc(k.especie||k.beneficio)} · Em formação</p>
-    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button></div></div>`;
+  if(ehPreCaso(k)) return `<div class="db-dash db-pe"><section class="db pcf pcf-atender" aria-label="Formação do Caso"><div class="db-cab"><h3>Formação do Caso</h3></div><p class="meio-sub">${nomePc(k.especie||k.beneficio)} · Em formação</p>
+    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button></section>${(c=>c ? `<section class="db pcf pcf-atendidos" aria-label="Atendimentos"><div class="db-cab"><h3>Atendimentos</h3></div>${checklistDocsPc(c)}${cartaoAnotPc(c, k)}</section><section class="db pcf pcf-atend-cli" aria-label="Atendimentos do cliente"><div class="db-cab"><h3>Atendimentos do cliente</h3></div>${caixaAtendimentos(c)}</section>` : "")(D.cliPorId.get(k.cliente_id))}</div>`;   // F1171 · o que já foi atendido e o que os atendimentos geraram
   const {fase, auto, liga} = cartoesDoCaso(k, ands);
   let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
   if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
@@ -1349,4 +1349,39 @@ function linhaImportanteTodo(c, k){
     <span class="avatares">${quem.map(x=>`<span class="avatar mini" style="background:${x.cor}" title="${esc(x.nome)}">${esc(x.inicial)}</span>`).join("")}</span>
     <span class="acoes"><button class="acao-card on" title="Importante" ${k?`data-estrela="${k.id}"`:`data-estrela-cli="${c.id}"`}>${svg}</button></span>
   </div>`;
+}
+
+// F1171 · documentos solicitados ao cliente em checklist; marcar registra a chegada (docEntregue alterna)
+function checklistDocsPc(c){
+  const ds = docsPedidosPc(c);
+  return `<div class="pcf-docs-chk"><h4>Documentos solicitados <span class="db-sub">${ds.filter(x=>x.entregue).length} de ${ds.length} chegaram</span></h4>${ds.length ? `<ul class="pcf-docs-ped">${ds.map(x=>`<li><label><input type="checkbox"${x.entregue ? " checked" : ""} onchange="docEntregue('${c.id}',${x.pi},${x.ii})"> ${esc(x.nome)}</label></li>`).join("")}</ul>` : `<p class="meio-sub">Nenhum documento solicitado.</p>`}</div>`;
+}
+
+// F1171 · caso em formação: os documentos do escritório, na ordem pedida pelo Paulo, um a um ou todos de uma vez;
+// "Incluir" guarda um modelo novo em modelos_documento (categoria "formacao"), preenchido como os demais por preencherDoc
+const DOCS_FORMACAO = ["proc_judicial","pobreza","proc_adm","contrato","termo","beneficiario","endereco"];
+const modelosFormacao = () => (D.docModelos||[]).filter(m=>m.categoria==="formacao");
+function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
+function cartaoDocsImprimir(k){
+  const ci = k.cliente_id, li = (rot, acao) => `<li><span>${esc(rot)}</span> <button type="button" class="btn-mini" onclick="${acao}" title="Baixar para impressão">Baixar</button></li>`;
+  return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${ci}')" title="Baixar todos para impressão">Todos</button><button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></div>
+    <ul class="pcf-docs-ped">${DOCS_FORMACAO.map(ch=>li(DOCS_ESCRITORIO[ch].rot, `gerarTodosDocs('${ci}', ['${ch}'])`)).join("")}${modelosFormacao().map(m=>li(m.titulo, `gerarDocumento('${m.id}','${ci}')`)).join("")}</ul></section>`;
+}
+function incluirModeloFormacao(){
+  caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">
+    <h3 id="mf-t">Incluir modelo de documento</h3>
+    <p class="meio-sub" style="margin:0">Envie um arquivo .txt ou cole o texto. Use {nome}, {cpf}, {endereco}, {nb}, {processo}, {beneficio} e {data}: saem preenchidos com os dados do cliente.</p>
+    <label class="adr-campo"><span>Nome do documento</span><input id="mf-tit"></label>
+    <label class="adr-campo"><span>Arquivo</span><input type="file" id="mf-arq" accept=".txt,text/plain" onchange="this.files[0]&&this.files[0].text().then(t=>{document.getElementById('mf-txt').value=t; const n=document.getElementById('mf-tit'); if(!n.value) n.value=this.files[0].name.replace(/\.txt$/i,'')})"></label>
+    <label class="adr-campo"><span>Texto</span><textarea id="mf-txt" rows="10" style="width:100%;box-sizing:border-box"></textarea></label>
+    <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Cancelar</button>
+      <button type="button" class="adr-bt adr-primario" onclick="salvarModeloFormacao()">Salvar</button></div></div>`);
+}
+async function salvarModeloFormacao(){
+  const t = document.getElementById("mf-tit").value.trim(), txt = document.getElementById("mf-txt").value.trim();
+  if(!t || !txt) return aviso("Informe o nome e o texto do modelo");
+  try{
+    const [m] = await api(`/rest/v1/modelos_documento`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({titulo:t, categoria:"formacao", conteudo:txt})});
+    (D.docModelos = D.docModelos||[]).push(m); fecharCaixa(); aviso("Modelo incluído"); repintarFicha();
+  }catch(e){ aviso("Não foi possível salvar o modelo"); }
 }
