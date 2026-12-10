@@ -4919,7 +4919,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .un-lista li.un-pag{grid-template-columns:minmax(0,1fr)}
 .un-data{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--cinza)}
 .un .tq{margin:0}
-.un-tq .tq-cab .un-mais{margin-left:8px}
+.tq .tq-cab .un-mais{margin-left:8px}
 .un-tq .tq-it{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
 .un-tq .tq-selo{grid-column:1 / -1;justify-self:start}
 .un-tq .tq-desc{white-space:normal}

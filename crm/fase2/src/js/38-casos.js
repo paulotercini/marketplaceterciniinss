@@ -1282,30 +1282,37 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     Object.assign(k, antes); if(etapaUnidade(cliId)){ abaAtiva = ABA_UNIDADE; casoSel = null; } montarSidebar(); render(); abrirFicha(cliId); return true; };
   // F602b · a tarefa do To Do só existe na linha que veio dele: o pré-caso aberto no CRM não tem o que mover ou concluir
   const temTf = !!k.todo_task_id;
-  let muda, msg, res = true, desfazTf = null;
+  let muda, msg, res = true, desfazTf = null, depois = null;
   if(estado==="ativo"){
-    muda = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p), mover_para:PC_MOVER_PARA.ativo};
-    msg = PC_MOVER_LIGADO ? "Pré-caso em Ativo (🙋 Escritório)" : "Pré-caso de volta ao atendimento: a tarefa segue na lista 🙋 Escritório do Microsoft To Do";
+    muda = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p), mover_para:temTf ? PC_MOVER_PARA.ativo : null};
+    msg = PC_MOVER_LIGADO ? "Pré-caso em Ativo (🙋 Escritório)" : `Pré-caso de volta ao atendimento${temTf ? ": a tarefa segue na lista 🙋 Escritório do Microsoft To Do" : ""}`;
   } else if(estado==="futuro"){
-    // F1180 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida
-    const v = await pedirPc("Encerrar como Futura", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||p.data_direito||"")}" required></label>
+    // o pré-caso que nasceu do card já tem a tarefa nas Aposentadorias Futuras: nada a mover no To Do; o cliente com um
+    // card só, sem pré-caso, fica com ele (a tarefa da 🙋 Escritório, se houver, se conclui: o card já é a tarefa). O
+    // card arquivado depois não conta: a ligação morta sai, e o card que nascer se liga pelo migrar.py (passo e)
+    const pcs = precasosDe(D.cliPorId.get(cliId)||{}), pcId = p.id || k.id, vivos = cardsApos();
+    const meu = p.lembrete_id && vivos.find(l=>l.id===p.lembrete_id);
+    const livres = meu ? [] : vivos.filter(l=>l.cliente_id===cliId && !pcs.some(x=>x.lembrete_id===l.id && x.id!==pcId)
+      && (!cardCrm(l).precaso_id || cardCrm(l).precaso_id===pcId));
+    const card = meu || (livres.length===1 ? livres[0] : null), lid = card ? card.id : null, deCard = !!meu;
+    // F1180 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida. A data vem
+    // da análise; sem ela, a do card que o cliente já tem
+    const v = await pedirPc("Encerrar como Futura", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||(card && (dataDireitoDoCard(card)||{}).data)||p.data_direito||"")}" required></label>
       <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
     if(!v) return;
-    // o pré-caso que nasceu do card já tem a tarefa nas Aposentadorias Futuras: nada a mover no To Do; o cliente com um
-    // card só, sem pré-caso, fica com ele (a tarefa da 🙋 Escritório, se houver, se conclui: o card já é a tarefa)
-    const pcs = precasosDe(D.cliPorId.get(cliId)||{}), pcId = p.id || k.id;
-    const livres = p.lembrete_id ? [] : cardsApos().filter(l=>l.cliente_id===cliId && !pcs.some(x=>x.lembrete_id===l.id && x.id!==pcId)
-      && (!cardCrm(l).precaso_id || cardCrm(l).precaso_id===pcId));
-    const lid = p.lembrete_id && cardsApos().some(l=>l.id===p.lembrete_id) ? p.lembrete_id : livres.length===1 ? livres[0].id : null;
-    const deCard = lid && lid===p.lembrete_id;
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:antes.encerrado_em||new Date().toISOString(),
-      precaso:{...sem(p), so_lembrete:true, lembrete_id:lid||p.lembrete_id||null, data_direito:v.data,
+      precaso:{...sem(p), so_lembrete:true, ...(lid ? {lembrete_id:lid} : {}), data_direito:v.data,
         ...((sug||{}).analise_id ? {analise_id:sug.analise_id} : {})},
       // sem card, a marca das Aposentadorias Futuras é o que o migrar.py procura para ligar o card que nascer (passo e)
       mover_para:deCard ? null : lid ? (temTf ? PC_MOVER_PARA.arquivo : null) : PC_MOVER_PARA.futuro};
-    if(!muda.precaso.lembrete_id) delete muda.precaso.lembrete_id;
     res = v;
-    if(lid) cardGravar(lid, cc=>{ cc.data_direito = v.data; cc.data_fonte = "informada no CRM"; });
+    // o card guarda a data do desfecho; o Desfazer devolve o card como estava (com a análise que a Futura gravar nele)
+    if(lid){ const crm0 = JSON.parse(JSON.stringify(cardCrm(card)));
+      if(crm0.data_direito !== v.data) depois = () => cardGravar(lid, cc=>{ cc.data_direito = v.data; cc.data_fonte = "informada no CRM"; });
+      const v0 = voltar; voltar = async () => { if(!await v0()) return false;
+        if(!await cardGravar(lid, cc=>{ Object.keys(cc).forEach(x=>delete cc[x]); Object.assign(cc, crm0); })) aviso("O pré-caso voltou, mas o card ficou com a data da Futura: corrija no Abrir do card");
+        else repintarFicha();
+        return true; }; }
     // F602b · até a ponte voltar, a tarefa vai a 🙏 Aposentadorias Futuras pela mão do colaborador, no To Do
     msg = deCard ? "Pré-caso em Futuro, no card das Aposentadorias Futuras"
       : lid ? `Pré-caso em Futuro, no card que o cliente já tem nas Aposentadorias Futuras${temTf && !PC_MOVER_LIGADO ? ": conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : ""}`
@@ -1314,7 +1321,9 @@ async function moverPreCaso(cliId, casoId, estado, sug){
       : "Pré-caso em Futuro: crie a tarefa do cliente na lista 🙏 Aposentadorias Futuras do Microsoft To Do";
   } else if(estado==="arquivo"){
     // F830 · o motivo é obrigatório, de uma lista curta; Outro pede o texto; grava quem e quando
-    const v = (sug||{}).motivo ? {motivo:sug.motivo} : await pedirPc("Encerrar o pré-caso sem gerar caso", `<label>Motivo <select data-pcm="motivo" required><option value="">escolha…</option>${PC_MOTIVOS_FIM.map(m=>`<option>${m}</option>`).join("")}</select></label>
+    // o motivo que já vem escolhido (o Arquivar da Futura) dispensa a pergunta, salvo Outro, que pede o texto
+    const sm = (sug||{}).motivo;
+    const v = sm && sm!=="Outro" ? {motivo:sm} : await pedirPc("Encerrar o pré-caso sem gerar caso", `<label>Motivo <select data-pcm="motivo" required><option value="">escolha…</option>${PC_MOTIVOS_FIM.map(m=>`<option${m===sm ? " selected" : ""}>${m}</option>`).join("")}</select></label>
       <label>Qual (se Outro) <input type="text" data-pcm="outro" maxlength="200" placeholder="o motivo, por extenso"></label>`, "Encerrar");
     if(!v) return;
     const motivo = v.motivo==="Outro" ? (v.outro ? `Outro: ${v.outro}` : "") : v.motivo;
@@ -1369,6 +1378,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   } else return;
   try{ await patchCaso(casoId, muda); }catch(e){ if(desfazTf) await desfazTf(); return aviso("Não foi possível gravar — tente de novo"); }
   Object.assign(k, muda);
+  if(depois) await depois();   // o card só muda depois de o pré-caso gravar
   // F1180 · a ficha mostra a etapa: a Orientação, ou a Futura (o pintarFicha volta ao Cadastro se não houver etapa)
   if(estado==="orientacao" || estado==="futuro"){ _atendAberto.delete(cliId); abaAtiva = ABA_UNIDADE; casoSel = null; }
   avisoDesfazer(msg, voltar, 30000);

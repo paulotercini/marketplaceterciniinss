@@ -1307,6 +1307,10 @@ def test_precaso_futura_do_crm_liga_o_card_da_tarefa_movida_a_mao():
     mapa_c = {"lembretes": mapa["lembretes"], "casos": conc}
     assert migrar.estados_precaso(mapa_c, [], {}, [linha], [], completo=False, agora="T")[0] == \
         [("k1", {"precaso": {**p0, "lembrete_id": "L1"}, "mover_para": None})]
+    # o pré-caso aberto no CRM não tem tarefa no To Do (todo_task_id nulo): o card novo e único se liga do mesmo jeito
+    sem_tf = {**linha, "todo_task_id": None}
+    assert migrar.estados_precaso(mapa_t, [], {}, [sem_tf], [], agora="T")[0] == \
+        [("k1", {"precaso": {**p0, "lembrete_id": "L1"}, "mover_para": None})]
     sem_card = {"lembretes": [], "casos": conc}
     assert migrar.estados_precaso(sem_card, [], {}, [linha], [], agora="T")[0] == [("k1", {
         "precaso": {"data_direito": "2028-03-01", "analise_id": "a1", "arquivo": {"em": "T", "origem": "todo"}},

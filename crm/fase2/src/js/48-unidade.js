@@ -270,29 +270,28 @@ async function unFimDoPlano(qs, motivo){
     <label>Plano de contribuições <select data-pcm="plano"><option value="fim"${enc ? " selected" : ""}>encerrar o plano e o aviso</option><option value="manter"${enc ? "" : " selected"}>manter o plano</option></select></label>`, "Arquivar");
   return v ? v.plano==="fim" : null;
 }
-async function unEncerrarPlanos(qs, motivo){
+// encerra os planos (o aviso pelo WhatsApp para junto); devolve quantos o banco recusou
+async function unEncerrarPlanos(qs){
   let falhou = 0;
   for(const q of qs){
     try{ await api(`/rest/v1/qualidade_planos?id=eq.${q.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})}); q.ativo = false; }
     catch(e){ falhou++; }
   }
-  aviso(falhou ? "Arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
-    : `Arquivado: ${motivo}; plano de contribuições encerrado${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
+  return falhou;
 }
-async function arquivarUnidade(cliId, lid, motivo){
-  if(!motivo) return;
-  const qs = qualidadeDe(cliId), fim = await unFimDoPlano(qs, motivo);
-  if(fim===null) return repintarFicha();   // o seletor volta ao Arquivar…
-  if(!await arquivarCard(lid, motivo)) return;
-  if(fim){ await unEncerrarPlanos(qs, motivo); repintarFicha(); }
-}
+// o Arquivar da etapa é o do card, que já pergunta pelo plano
+const arquivarUnidade = (cliId, lid, motivo) => arquivarCard(lid, motivo);
 // a Futura ainda sem card: o pré-caso se encerra com o motivo (Arquivo) e o plano segue a mesma pergunta
 async function arquivarFuturaPendente(cliId, casoId, motivo){
   if(!motivo) return;
   const qs = qualidadeDe(cliId), fim = await unFimDoPlano(qs, motivo);
   if(fim===null) return repintarFicha();
   if(!await moverPreCaso(cliId, casoId, "arquivo", {motivo})) return repintarFicha();
-  if(fim){ await unEncerrarPlanos(qs, motivo); repintarFicha(); }
+  if(!fim) return;
+  const falhou = await unEncerrarPlanos(qs);
+  aviso(falhou ? "Pré-caso arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
+    : `Pré-caso arquivado: ${motivo}; plano de contribuições encerrado${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
+  repintarFicha();
 }
 // F1180 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
 // preenchida) e, marcada a contribuição, o plano abre em seguida. O card nasce quando a tarefa chega a 🙏 Aposentadorias

@@ -1,8 +1,14 @@
+// F1180 · todo Arquivar do card (na etapa, no card inteiro, no atendimento) pergunta o destino do plano de contribuições,
+// para o aviso pelo WhatsApp não seguir cobrando quem saiu da carteira
 async function arquivarCard(lid, motivo){
   if(!motivo) return;
+  const l0 = (D.lembretes||[]).find(x=>x.id===lid), qs = l0 ? qualidadeDe(l0.cliente_id) : [], fim = await unFimDoPlano(qs, motivo);
+  if(fim===null){ if(clienteAberto) abrirFicha(clienteAberto); else render(); return; }   // o seletor volta ao Arquivar…
   if(!await cardGravar(lid, c=>{ c.etapa = "arquivado"; c.motivo = motivo; c.em = hoje(); c.quem = eu.id; }, {ativo:false})) return;
   D.lembretes = (D.lembretes||[]).filter(l=>l.ativo!==false);
-  aviso(motivo==="Faleceu" ? "Card arquivado: faleceu — avalie a pensão por morte aos dependentes" : `Card arquivado: ${motivo}`, motivo==="Faleceu");
+  const falhou = fim ? await unEncerrarPlanos(qs) : 0;
+  aviso(falhou ? "Card arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
+    : `Card arquivado: ${motivo}${fim ? "; plano de contribuições encerrado" : ""}${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
   return true;
 }
