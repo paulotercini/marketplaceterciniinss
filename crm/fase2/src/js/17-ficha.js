@@ -953,7 +953,7 @@ function dataFuturaNoTexto(s){
   if(m && +m[2] >= 2013 && +m[1] >= 1 && +m[1] <= 12) return `${m[2]}-${m[1]}-01`;
   return null;
 }
-// F1178 · o pré-caso ligado ao card pelo desfecho Futura: a data do direito e a análise dele valem enquanto o card não
+// F1180 · o pré-caso ligado ao card pelo desfecho Futura: a data do direito e a análise dele valem enquanto o card não
 // tem as próprias (o card nasce no To Do, sem o que o atendimento apurou)
 const pcDoCard = l => (D.casosDoCliente.get(l.cliente_id)||[]).map(k=>k.precaso||{}).find(p=>p.lembrete_id===l.id && (p.data_direito || p.analise_id)) || {};
 function dataDireitoDoCard(l){

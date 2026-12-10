@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// F1178 · A UNIDADE VISUAL DAS ETAPAS (pedido do Paulo, 10.12.2026; artefato aprovado
+// F1180 · A UNIDADE VISUAL DAS ETAPAS (pedido do Paulo, 10.12.2026; artefato aprovado
 // https://claude.ai/artifact/XEJkgPXpqE9513YEiWqcuL). O cliente sem caso em andamento abre na aba da etapa,
 // com a mesma moldura do caso em formação (F1171): Pergunte à IA no alto e três colunas, Prazos e tarefas
 // (o mesmo cartão .tq do caso), Anotações do escritório e o cartão da etapa. As etapas decorrem do desfecho:
@@ -247,7 +247,7 @@ async function arquivarUnidade(cliId, lid, motivo){
     : `Card arquivado: ${motivo}; plano de contribuições encerrado${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
   repintarFicha();
 }
-// F1178 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
+// F1180 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
 // preenchida) e, marcada a contribuição, o plano abre em seguida. O card nasce quando a tarefa chega a 🙏 Aposentadorias
 // Futuras (até 31/12/2026, movida à mão no To Do; F602b) e mostra a data e a análise do pré-caso (pcDoCard); o
 // pré-caso que já veio de um card atualiza o card com a análise.

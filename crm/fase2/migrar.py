@@ -895,7 +895,7 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
     (c) Futuro cujo card foi concluído ou apagado vira Arquivo;
     (d) Arquivo cujo card foi reaberto volta a Futuro.
     A linha com mover_para é da ponte (ponte_precaso.py) e fica de fora, salvo
-    o Futura do CRM (F1178): até a ponte voltar (F602b), quem move a tarefa
+    o Futura do CRM (F1180): até a ponte voltar (F602b), quem move a tarefa
     para as Aposentadorias Futuras é o colaborador, e o card novo e único do
     cliente se liga ao pré-caso, com a marca limpa.
     Devolve (patches de casos, patches de lembretes, encerrar que sobrou)."""

@@ -1,8 +1,8 @@
-// F1178 · a unidade visual das etapas (pedido do Paulo, 10.12.2026): o cliente em Orientação, Aposentadoria futura ou
+// F1180 · a unidade visual das etapas (pedido do Paulo, 10.12.2026): o cliente em Orientação, Aposentadoria futura ou
 // Futura com contribuição abre na aba da etapa, com Pergunte à IA no alto e três colunas (Prazos e tarefas, Anotações do
 // escritório, o cartão da etapa); o Avisar do cartão Contribuições liga o WhatsApp do plano; o atendimento ganha os
 // desfechos Futura e Orientar. Banco simulado e dados fictícios.
-// Uso: node f1178.js [pasta-das-fotos]
+// Uso: node f1180.js [pasta-das-fotos]
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -10,7 +10,7 @@ const path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1178";
+const OUT = process.argv[2] || "/tmp/f1180";
 fs.mkdirSync(OUT, { recursive: true });
 
 const dados = {};

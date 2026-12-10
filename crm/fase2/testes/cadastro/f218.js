@@ -85,11 +85,11 @@ FIX.clientes[1] = { ...FIX.clientes[1], campos: { ...(FIX.clientes[1].campos || 
   const secoes = await texto("h3.secao");
   conf("8 em Todos, os cards agrupados por etapa, com a data provável (F867: Direito DD/MM)", /Monitorando \(2\)/.test(secoes[0]) && /Documentação \(1\)/.test(secoes[1]) && (await texto(".cartao.card-apos .ag-selos")).some(t => /Direito 15\/03/.test(t)));
   await p.click(".cartao.card-apos");
-  // F1178 · o card abre a ficha na unidade da etapa (Futura), com o Abrir que leva ao card inteiro na janela (F277)
+  // F1180 · o card abre a ficha na unidade da etapa (Futura), com o Abrir que leva ao card inteiro na janela (F277)
   await p.waitForFunction(() => D._ficha && D._ficha.cliId && abaAtiva === ABA_UNIDADE && document.querySelector(".un-futuro"));
   await p.click(".un-futuro button:has-text('Abrir')");
   await p.waitForSelector("#modal .card-apos-cab");
-  conf("9 o card abre a ficha na aba Futura, e o Abrir mostra o card inteiro na janela (F1178, F277)", true);
+  conf("9 o card abre a ficha na aba Futura, e o Abrir mostra o card inteiro na janela (F1180, F277)", true);
   await p.evaluate(() => fecharCaixa());
 
   // ── o card na aba Lembretes ────────────────────────────────────────────

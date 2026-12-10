@@ -1273,7 +1273,7 @@ def test_precaso_ativo_sem_card_vira_arquivo_e_caso_comum_passa():
 
 
 def test_precaso_futura_do_crm_liga_o_card_da_tarefa_movida_a_mao():
-    # F1178 · até 31/12/2026 (F602b) a ponte não roda: o Futura do CRM espera o colaborador mover a tarefa
+    # F1180 · até 31/12/2026 (F602b) a ponte não roda: o Futura do CRM espera o colaborador mover a tarefa
     # para as Aposentadorias Futuras; o card novo e único do cliente se liga ao pré-caso e a marca sai
     mapa = {"lembretes": [{"id": "L1", "cliente_id": "c1", "ativo": True}], "casos": []}
     p0 = {"so_lembrete": True, "data_direito": "2028-03-01", "analise_id": "a1"}

@@ -1,4 +1,4 @@
--- F1178 (10.12.2026) · Futura com contribuição: o aviso mensal do plano de contribuições (zap-qualidade, primeiro dia
+-- F1180 (10.12.2026) · Futura com contribuição: o aviso mensal do plano de contribuições (zap-qualidade, primeiro dia
 -- útil do mês de cada pagamento) passa a dizer a finalidade do pagamento, pelo marcador {finalidade} do modelo. Sem
 -- mudança de tabela; a função é a mesma de schema_qualidade.sql. O modelo troca a frase fixa pelo marcador (quem já
 -- tirou a frase fica como está; sem o marcador, a função troca a frase antiga) e a descrição deixa de falar só da
@@ -31,7 +31,7 @@ begin
     v_txt := replace(replace(v_txt, '{codigo}',
         case when (r.pl).codigo = 'MEI' then 'DAS do MEI' else coalesce('GPS ' || nullif(nullif((r.pl).codigo,''),'outro'), 'do INSS') end),
       '{valor}', coalesce(', no valor de R$ ' || replace(to_char((r.pl).valor, 'FM999990.00'), '.', ','), ''));
-    -- F1178 · o aviso diz para que serve o pagamento: o marcador {finalidade} do modelo; no modelo antigo, sem o
+    -- F1180 · o aviso diz para que serve o pagamento: o marcador {finalidade} do modelo; no modelo antigo, sem o
     -- marcador, a frase da qualidade de segurado é trocada
     v_fim := case coalesce((r.pl).finalidade, 'qualidade')
       when 'aposentadoria' then 'para alcançar a sua aposentadoria'

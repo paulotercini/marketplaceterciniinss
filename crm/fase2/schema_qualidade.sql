@@ -111,7 +111,7 @@ on conflict (chave) do nothing;
 update zap_avisos set descricao = 'Manutenção da qualidade de segurado — 1º dia útil do mês do pagamento',
   texto = E'Olá, {nome}! Aqui é do escritório Paulo R. Tercini Filho. 🙂\n\nEste mês tem pagamento do INSS para manter a sua qualidade de segurado: guia *{codigo}*{valor}, *até {data}*.\n\nSe precisar da guia ou tiver qualquer dúvida, é só responder por aqui.'
  where chave = 'qualidade_pagamento' and texto like '%é dia de pagar o INSS%';
--- F1178 · o modelo do aviso ganha o marcador {finalidade} no lugar da frase fixa (quem já mexeu no texto e tirou a
+-- F1180 · o modelo do aviso ganha o marcador {finalidade} no lugar da frase fixa (quem já mexeu no texto e tirou a
 -- frase fica como está; a função troca a frase antiga se o marcador faltar)
 update zap_avisos set texto = replace(texto, 'para manter a sua qualidade de segurado', '{finalidade}')
  where chave = 'qualidade_pagamento' and position('{finalidade}' in texto) = 0;
@@ -144,7 +144,7 @@ begin
     v_txt := replace(replace(v_txt, '{codigo}',
         case when (r.pl).codigo = 'MEI' then 'DAS do MEI' else coalesce('GPS ' || nullif(nullif((r.pl).codigo,''),'outro'), 'do INSS') end),
       '{valor}', coalesce(', no valor de R$ ' || replace(to_char((r.pl).valor, 'FM999990.00'), '.', ','), ''));
-    -- F1178 · o aviso diz para que serve o pagamento: o marcador {finalidade} do modelo; no modelo antigo, sem o
+    -- F1180 · o aviso diz para que serve o pagamento: o marcador {finalidade} do modelo; no modelo antigo, sem o
     -- marcador, a frase da qualidade de segurado é trocada
     v_fim := case coalesce((r.pl).finalidade, 'qualidade')
       when 'aposentadoria' then 'para alcançar a sua aposentadoria'
