@@ -33228,7 +33228,7 @@ function painelDireito(c){
         <div class="tp-passo" data-passo="pend"${oc("pend")}>${quadroProblemasPA(c, ks)}</div>
         ${quadradoEmPasso(quadradoBeneficios(c, ks), oc)}
         ${ab ? painelBeneficio(c, ks, ab, oc) : `<div id="ad-benef"></div>`}
-        <div class="tp-passo" data-passo="concl"${oc("concl")}>${caixaConsideracoes(c)}${secaoManutencaoAnalise(c)}${formAnalise(c)}${linhaDesfecho(c)}</div>
+        <div class="tp-passo" data-passo="concl"${oc("concl")}>${ritoForoHtml(c)}${caixaConsideracoes(c)}${secaoManutencaoAnalise(c)}${formAnalise(c)}${linhaDesfecho(c)}</div>
         <div class="tp-pe">${tp.nav}</div></div>`
     : `<div class="adx-main">${quadradoBeneficios(c, ks)}${ab ? painelBeneficio(c, ks, ab) : `<div id="ad-benef"></div>`}${caixaConsideracoes(c)}${secaoManutencaoAnalise(c)}${quadroDesfecho(c)}${formAnalise(c)}</div>`;
   return `<div class="adr">
@@ -33541,7 +33541,7 @@ const adResolvido = r => r.est==="ok" || r.est==="info";
 // que falta) e a Conclusão (pedido do Paulo, 26.10.2026)
 function adPassosDe(c, ks, ab){
   const np = problemasDoPA(c, ks);
-  const ps = [{id:"pend", rot:"Pendências", conta:String(np.length || ""), alerta:np.some(x=>x.est==="crit")}];
+  const ps = [{id:"pend", rot:"Alertas e pendências", conta:String(np.length || ""), alerta:np.some(x=>x.est==="crit")}];
   let a = null; if(ab){ try{ a = avaliarReq(ab, reqCtx(c, ks, ab)); }catch(e){} }
   const fal = a ? a.rs.filter(r=>!adResolvido(r)) : [];
   ps.push({id:"benef", rot:"Análise do Benefício", conta:String(opcoesSel(c).length || ""), alerta:fal.some(r=>["risco","impedido","falta"].includes(r.est))});
@@ -34390,6 +34390,18 @@ function lerProcessoTexto(txt){
   return {servico: sv ? sv[1] : (ls[iS+1]||""), status: sv ? sv[2] : "", nb,
     entrada: (tudo.match(/Data de entrada:\s*(\d{2}\/\d{2}\/\d{4})/)||[])[1]||"",
     atualizado: (tudo.match(/Última atualização\s*(\d{2}\/\d{2}\/\d{4})/)||[])[1]||"", comunicacoes};
+}
+
+// F1173 · rito e foro na conclusão: a competência pela cidade do segurado (regra do escritório) e o JEF até 60 salários mínimos
+const FORO_CIDADE = {"monte alto":"Justiça Federal de Catanduva", "vista alegre do alto":"Justiça Federal de Catanduva", "pirangi":"Justiça Federal de Catanduva",
+  "matao":"Justiça Federal de Araraquara", "araraquara":"Justiça Federal de Araraquara", "jaboticabal":"Justiça Federal de Ribeirão Preto", "guariba":"Justiça Federal de Ribeirão Preto"};
+function ritoForoHtml(c){
+  const cid = civilDe(c).cidade || c.cidade || "", jf = FORO_CIDADE[dsa(cid).trim()];
+  let ac = false; try{ ac = /acident|B9[124]/i.test(JSON.stringify(opcoesSel(c))); }catch(e){}
+  const txt = ac ? "Acidentário: Justiça Estadual da comarca do segurado."
+    : jf ? `${jf}: JEF se a causa não passar de 60 salários mínimos; acima disso, vara federal comum (mandado de segurança sempre na vara comum).`
+    : `Cidade ${cid ? `"${esc(cid)}" ` : ""}fora do mapa do escritório: você deve verificar a subseção competente.`;
+  return `<p class="adb-foro"><b>Rito e foro:</b> ${txt}</p>`;
 }
 // ═══ Onda 5 · A CLÍNICA: a linha do tempo dos documentos médicos do dossiê ═══
 // A data e o tipo saem do nome do arquivo, que o portal do hospital já traz

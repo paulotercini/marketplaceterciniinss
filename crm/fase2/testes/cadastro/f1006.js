@@ -108,6 +108,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o editor tem Imprimir e não imprime sozinho", /onclick="window.print\(\)">Imprimir/.test(ed) && !/<script>window.print\(\)<\/script>/.test(ed));
   conf("o documento sai preenchido com o cliente", ed.includes("Cliente Teste Dois"));
 
+  conf("F1173 · rito e foro pela cidade: Monte Alto em Catanduva, Guariba em Ribeirão Preto, cidade fora do mapa pede verificação", await p.evaluate(() => {
+    const f = cid => ritoForoHtml({ ...D.clientes[0], cidade: cid, campos: { ...(D.clientes[0].campos || {}), cidade: cid } });
+    return /Catanduva/.test(f("Monte Alto")) && /Ribeirão Preto/.test(f("Guariba")) && /verificar/.test(f("Campinas")); }));
   // o pré-caso no Casos ▾ também abre como caso
   await abrir(B);
   await p.click("#btn-processos"); await p.waitForTimeout(200);
