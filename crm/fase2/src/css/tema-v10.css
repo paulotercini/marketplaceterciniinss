@@ -4907,7 +4907,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora.passou{color:var(--p-vermelho-19)}
 .md-hora:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px}
 /* F1177 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
-.un{padding:12px 22px 72px}
+.un{padding:12px 22px 176px}   /* os botões flutuantes (Agenda, anotação) ficam abaixo do último cartão */
 .un-cab{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .un-selo{font-size:12px;font-weight:600;border-radius:4px;padding:2px 8px;border:1px solid var(--borda);background:var(--placa);color:var(--texto)}
 .un-selo-futuro{background:var(--p-verde-2);border-color:var(--p-verde-21);color:var(--p-verde-32)}
@@ -4921,8 +4921,13 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .un-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .un-lista li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:8px;align-items:baseline}
 .un-data{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--cinza)}
-.un-dt.venc .un-data{color:var(--p-vermelho-21)}
-.un-dt.hoje .un-data{color:var(--azul)}
+.un .tq{margin:0}
+.un-tq .tq-cab .un-mais{margin-left:8px}
+.un-tq .tq-it{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.un-tq .tq-selo{grid-column:1 / -1;justify-self:start}
+.un-tq .tq-desc{white-space:normal}
+.un-tq .un-it.forte .tq-desc{font-weight:600;color:var(--texto)}
+.un-tq .un-vazio{margin:0;padding:10px 12px}
 .un-txt{min-width:0;overflow-wrap:anywhere}
 .un-txt.forte{font-weight:600}
 .un-todas{margin-top:8px}
@@ -4938,10 +4943,11 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .un-plano > small{display:block;margin:2px 0 6px}
 .un-nota{margin:10px 0 0;font-size:12px}
 .un-alarme{margin:0 0 10px;padding:8px 10px;border-radius:6px;background:var(--p-vermelho-2);color:var(--p-vermelho-21)}
-.un-modal .un-lista{max-height:60vh;overflow:auto}
+.un-modal :is(.un-lista,.tq){max-height:60vh;overflow:auto}
 @media (max-width:1100px){.un-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.un-grade > :last-child{grid-column:1 / -1}}
 .app.celular .un{padding:8px 10px 16px}
 .app.celular .un-grade{grid-template-columns:minmax(0,1fr)}
-.app.celular .un-grade > :last-child{grid-column:auto}
+.app.celular .un-grade > :last-child{grid-column:auto;order:-1}   /* no celular o cartão da etapa vem primeiro */
+.app.celular .un-cab{display:none}   /* a aba já diz a etapa */
 </style>
 </head>

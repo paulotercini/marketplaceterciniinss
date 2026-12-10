@@ -460,7 +460,7 @@ function barraPergunteIA(k, tema="", cliId=""){
   const ph = `Pergunte à IA sobre ${IA_TEMA[tema] || "este caso"}`;
   return `<form class="ia-barra" onsubmit="event.preventDefault();perguntarIA('${chave}',this.q.value,'${tema}')">
     <span class="ia-ic" aria-hidden="true">${IC_SVG.claude}</span>
-    <input name="q" autocomplete="off" placeholder="${ph}" aria-label="${ph}">
+    <input name="q" autocomplete="off" placeholder="${celular() ? "Pergunte à IA" : ph}" aria-label="${ph}">
     <button type="submit" class="tl-bt forte">Perguntar</button>
     <div class="ia-resp" aria-live="polite">${conversaIA(itens)}</div></form>`;
 }

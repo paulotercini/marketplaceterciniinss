@@ -482,6 +482,7 @@ function pintarFicha(){
   // abre no Cadastro em vez de numa aba invisível
   if((abaAtiva===2 || abaAtiva===4) && !ks.length && !(D.pagamentos||[]).some(p=>p.cliente_id===cliId)) abaAtiva=0;
   if(abaAtiva===3 && !evs.length && !periciasDoProcesso(ands, true).length) abaAtiva=0;   // F236
+  if(abaAtiva===ABA_UNIDADE && !etapaUnidade(cliId)) abaAtiva=0;   // F1177 · o card arquivado ou a orientação encerrada saem da unidade
   // F29 · Lembretes só aparece depois da triagem (ou para quem já tem caso
   // ou lembrete ativo): cliente novo vê SÓ o Cadastro
   const temLemb = ks.length || triagemFechada(c) || lembretesDo(cliId).length;
