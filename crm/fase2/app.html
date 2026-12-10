@@ -7953,11 +7953,16 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .conf-form{display:flex;gap:6px;margin-top:10px}
 .conf-form input{flex:1;min-width:0;min-height:36px;padding:0 10px;border:1px solid var(--borda);border-radius:8px;font:13px var(--f-ui,inherit);color:var(--texto);background:var(--p-branco)}
 .conf-form .adr-bt{min-height:36px}
-</style>
-</head>
-
 /* F1172 · a tela do Atender em uma etapa: sem o "Concluir e levar"; a Análise de Direito segue logo abaixo */
 .atend-etapa{margin:0 0 12px}
+/* Meu Dia por horário (10.12.2026): a hora planejada no lugar da data */
+.md-hora-c{padding:0}
+.md-hora{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--texto2,var(--p-cinza-26));text-align:center;text-align-last:center;cursor:pointer;border-radius:8px}
+.md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
+.md-hora.passou{color:var(--p-vermelho-19)}
+.md-hora:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px}
+</style>
+</head>
 <body>
 
 <div class="login" id="tela-login">
@@ -17076,7 +17081,8 @@ function linhaDia(it){
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
   const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", esp, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
     tc && tc.iniciada_em && !tc.concluida_em ? "em andamento" : "", tc && Array.isArray(tc.etapas) && tc.etapas.length ? `etapas ${tc.etapas.filter(e=>e.feito).length}/${tc.etapas.length}` : "",
-    tc && tc.papel==="revisa" ? "revisa" : "", it.extra||""].filter(Boolean).join(" · ");
+    tc && tc.papel==="revisa" ? "revisa" : "", it.extra||"",
+    horaEscolhida(it) && atendimentosHoje(eu.id).some(a=>a.hora===horaEscolhida(it)) ? "mesmo horário de atendimento" : ""].filter(Boolean).join(" · ");
   const nat0 = it.fatal ? "fatal" : tc && tc.natureza ? tc.natureza : ev || it.evPassado || it.avisar || it.novEv ? "compromisso"
     : /Retorno|Volta|To Do/.test(it.selo||"") ? "retorno" : "lembrete", nat = NAT_COR[nat0] ? nat0 : "lembrete";
   const bt = (attr, rot, tit) => `<button type="button" class="btn-mini md-acao" ${attr} title="${tit}">${rot}</button>`;
@@ -17093,7 +17099,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    ${d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
+    ${visao==="meudia" && (!filtroDia || filtroDia===eu.id) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
@@ -17182,7 +17188,7 @@ function renderAgendaV10(qual){
   const secoes = planej ? [
     ["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"], ["Amanhã", d=>d===em(1), ""],
     ["Próximos sete dias", d=>d>em(1) && d<=em(7), ""], ["Mais tarde", d=>d>em(7), ""],
-  ] : [["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"]];
+  ] : [["Vencidas", (d,i)=>d<hj && !horaEscolhida(i), "venc"], ["Hoje", (d,i)=>d===hj || (d<hj && !!horaEscolhida(i)), "hoje"]];   // a vencida com horário escolhido entra no plano de hoje
   // Meu Dia: o que vence hoje e, à parte, o que alguém pôs no dia à mão
   const adic = planej ? [] : grupoClientes(D.meudia.filter(m=>!col || m.colaborador_id===col)
     .map(m=>m.caso_id && D.casoPorId.get(m.caso_id)).filter(Boolean));
@@ -17231,7 +17237,7 @@ function renderAgendaV10(qual){
   const ats = meuDia ? atendimentosHoje(eu.id) : [];
   _semMovLote = {};
   const secao = ([tit,f,tom])=>{
-    const g = itens.filter(i=>f(i.data)), at = tom==="hoje" ? ats : []; if(!g.length && !at.length) return "";
+    const g = itens.filter(i=>f(i.data, i)), at = tom==="hoje" ? ats : []; if(!g.length && !at.length) return "";
     const lim = limAg[tit]||50;
     const nReag = tom==="venc" ? g.filter(reagendavel).length : 0;   // F442 · Reagendar os vencidos (ideia do Todoist)
     if(tom==="venc") _reagVenc = g;
@@ -17553,7 +17559,42 @@ function linhaAtendimento(a){   // E3.1f · na linha única do Corrigir hoje, co
     <button type="button" class="md-mais" aria-label="Mais ações" title="Mais ações" onclick="event.stopPropagation();const l=this.closest('li');menuMover(event,l.dataset.cli||'',l)">⋯</button>
     <span class="md-sec" hidden>${estrelaDaLinha(null, null, a.cli)}</span></li>`;
 }
-const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(it.ev.data_hora) : "";
+const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(it.ev.data_hora) : horaEscolhida(it);
+// MEU DIA POR HORÁRIO (Paulo, 10.12.2026): a hora em que a pessoa planeja cumprir o item hoje. Só no CRM (tabela
+// meudia_horario), por pessoa e por dia; no dia seguinte o item volta a "Sem horário". O To Do segue com a data.
+let _mdHora = {dia:null, quem:null, m:new Map()};
+const chaveHora = it => it.tc ? "tc"+it.tc.id : it.t && !it.t.virtual ? "t"+it.t.id : it.k ? "k"+it.k.id : "";
+function mapaHora(){
+  const hj = hoje(), quem = eu && eu.id;
+  if(_mdHora.dia!==hj || _mdHora.quem!==quem){ _mdHora = {dia:hj, quem, m:new Map()};
+    if(quem) todas("meudia_horario", `select=chave,hora&colaborador_id=eq.${quem}&dia=eq.${hj}`)
+      .then(r=>{ (r||[]).forEach(x=>_mdHora.m.set(x.chave, x.hora)); if((r||[]).length && visao==="meudia" && !clienteAberto) render(); }).catch(()=>{}); }
+  return _mdHora.m;
+}
+const horaEscolhida = it => visao==="meudia" && (!filtroDia || filtroDia===eu.id) && chaveHora(it) ? mapaHora().get(chaveHora(it)) || "" : "";
+// expediente de cada um (Paulo 9h-17h, Marcos 11h-17h, Amanda 7h-15h); os demais, 7h às 18h
+const EXP_HORA = {paulo:[9,17], marcos:[11,17], amanda:[7,15]};
+function opcoesHora(){
+  const [a, b] = EXP_HORA[semAcento(((eu&&eu.nome)||"").split(" ")[0]).toLowerCase()] || [7,18], o = [];
+  for(let m = a*60; m < b*60; m += 30) o.push(String(m/60|0).padStart(2,"0")+":"+(m%60 ? "30" : "00"));
+  return o;
+}
+function seletorHora(it){
+  const h = horaEscolhida(it), ops = opcoesHora(); if(h && !ops.includes(h)) ops.push(h);
+  const passou = h && h < horaSP(new Date().toISOString());
+  return `<select class="md-hora${h?" on":""}${passou?" passou":""}" data-hora-chave="${esc(chaveHora(it))}" aria-label="Horário de cumprimento" title="Horário de cumprimento hoje" onclick="event.stopPropagation()" onchange="gravarHora(this)">`
+    + `<option value="">${h ? "Tirar" : "Hora"}</option>` + ops.map(o=>`<option${o===h?" selected":""}>${o}</option>`).join("") + `</select>`;
+}
+async function gravarHora(sel){
+  const chave = sel.dataset.horaChave, hora = sel.value, m = mapaHora(), antes = m.get(chave), hj = hoje();
+  if(hora) m.set(chave, hora); else m.delete(chave);
+  render();
+  try{
+    if(hora) await api(`/rest/v1/meudia_horario?on_conflict=colaborador_id,dia,chave`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify([{colaborador_id:eu.id, dia:hj, chave, hora}])});
+    else await api(`/rest/v1/meudia_horario?colaborador_id=eq.${eu.id}&dia=eq.${hj}&chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  }catch(e){ if(antes) m.set(chave, antes); else m.delete(chave); render(); aviso("Não gravou o horário: "+String(e.message||e).slice(0,90)); }
+}
 // "Manhã e tarde" ou "Sem divisão": a escolha fica no navegador (crm_periodos) e o menu ⋯ da lista a troca
 const periodosLigados = () => opcLista("per")!=="nao";
 // F437 · O MENU ⋯ DAS LISTAS (proposta C, aprovada pelo Paulo em 08.11.2026): Agrupar, Ordenar, Visualizar e Períodos,
@@ -17637,7 +17678,7 @@ function hojePorPeriodo(g, ats, planej){
   if(!periodosLigados() || (!m.length && !t.length)) return ul(solto(g) + ats.map(linhaAtendimento).join(""));
   const lin = l => ul(l.sort((a,b)=>horaDoItem(a).localeCompare(horaDoItem(b))).map(x=>x.atend ? linhaAtendimento(x) : um(x)).join(""));
   return [["Manhã", m], ["Tarde", t]].filter(([,l])=>l.length).map(([r,l])=>`<h4 class="md-per">${r}</h4>${lin(l)}`).join("")
-    + (q.length ? `<h4 class="md-per">A qualquer hora</h4>${ul(solto(q))}` : "");
+    + (q.length ? `<h4 class="md-per">Sem horário</h4>${ul(solto(q))}` : "");
 }
 // 4 · o tempo estimado pela natureza do item e a conta do dia; a tabela se ajusta nas Configurações (config_app.dur_tarefas)
 const DUR_TAREFAS = [["conferir","Conferir ou em análise",5,/confer|em an[aá]lise|verificar/i], ["juntada","Juntada",15,/junt/i],
