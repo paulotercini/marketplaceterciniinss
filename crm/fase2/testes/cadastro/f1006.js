@@ -86,7 +86,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o Pré-caso abre a tela do caso, não o atendimento", t.aba === 2 && t.sel === KB && !t.atend);
   conf("à esquerda, o Escrever do caso", t.esq);
   // F1169 · o caso em formação mostra apenas os andamentos do escritório e o Atender
-  conf(`F1171 · à direita, Formação do Caso com o Atender e Atendimentos (${t.dir.join(", ")})`, t.dir.join("|") === "Formação do Caso|Atendimentos|Anotações|Atendimentos do cliente" && !!(await p.$(".db-col-dir .pcf-atender button")));
+  conf(`F1171 · à direita, Formação do Caso com o Atender e Atendimentos (${t.dir.join(", ")})`, t.dir.join("|") === "Formação do Caso|Atendimentos do cliente|Anotações" && !!(await p.$(".db-col-dir .pcf-atender button")));
   conf("F1168 · o Casos fica aceso no pré-caso", await p.evaluate(() => document.getElementById("btn-processos").classList.contains("on")));
   conf("F1169 · a Identificação não tem o Atender", await p.evaluate(() => { abaAtiva = 0; subCad = "identificacao"; repintarFicha(); return ![...document.querySelectorAll(".sub-menu .atend-novo")].some(b => /Atender/.test(b.textContent)); }));
   await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(500);
