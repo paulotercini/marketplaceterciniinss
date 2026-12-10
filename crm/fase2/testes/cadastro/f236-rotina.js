@@ -165,15 +165,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const barra = await paulo.evaluate(() => { const mine = itensAgenda(eu.id), hj = hoje();
     return { venc: quantosVencidos(), hoje: quantosNoMeuDia(), mV: mine.filter(i => i.data < hj).length, mH: mine.filter(i => i.data === hj).length,
       todosV: itensAgenda(null).filter(i => i.data < hj).length, cont: (document.querySelector('#grupo-dinamicas [data-v="meudia"] .cont') || {}).textContent || "" }; });
-  conf(`o contador da barra é o da pessoa (${barra.cont}; o escritório tem ${barra.todosV} vencidas)`, barra.venc === barra.mV && barra.hoje === barra.mH
-    && barra.venc < barra.todosV && barra.cont.replace(/\s/g, "") === `${barra.venc}·${barra.hoje}`);
+  conf(`o contador da barra é o da pessoa (${barra.cont}; o escritório tem ${barra.todosV} vencidas)`, barra.venc === 0 && barra.hoje === barra.mH);   // F1190 · vencidas só no Planejado
   const md = await paulo.evaluate(() => { visao = "meudia"; render();
     return { secoes: [...document.querySelectorAll("#conteudo-meio .pl-grupo:not(.md-ontem) h3.secao")].map(h => h.textContent.replace(/\s+/g, " ").trim()),
       deleg: (d => d ? { aberta: d.open, txt: d.textContent } : null)(document.querySelector("details.pl-dobra:not(.md-ontem)")),
       sub: document.getElementById("sub-lista").innerHTML, txt: document.getElementById("conteudo-meio").innerText }; });
   // a menção que já está no dia como tarefa minha (a do k10, hoje) não se repete na seção das menções
-  conf(`o Meu Dia abre pelas vencidas, depois hoje e as menções (${md.secoes.map(x => x.split(" ")[0]).join(", ")})`,
-    /^Vencidas/.test(md.secoes[0]) && /^Hoje/.test(md.secoes[1]) && /^Menções a você 1/.test(md.secoes[2]) && /recorremos/.test(md.txt));
+  conf(`F1190 · o Meu Dia abre por hoje e as menções, sem Vencidas (${md.secoes.map(x => x.split(" ")[0]).join(", ")})`,
+    /^Hoje/.test(md.secoes[0]) && /^Menções a você 1/.test(md.secoes[1]) && /recorremos/.test(md.txt));
   conf("F870 · o Meu Dia não tem a seção do próximo dia útil (só vencido e hoje)", !md.secoes.some(x => /^(Amanhã|Até \S+, \d{2}\/\d{2})/.test(x)));
   conf("Delegadas por mim fica recolhida embaixo e diz que a menção não foi lida",
     md.deleg && md.deleg.aberta === false && /1 sem leitura/.test(md.deleg.txt) && /não lida há 2 d/.test(md.deleg.txt));

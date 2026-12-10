@@ -66,9 +66,8 @@ FIX.casos[0] = { ...FIX.casos[0], prazo: ontem, todo_prazo: ontem };   // um cas
   conf("ligado: o primeiro grupo diz 'Hoje' (por CSS)", /^"Hoje"$/.test(on.antes));
   conf("os outros dois títulos continuam", on.titulos.join("|") === "Listas do escritório|Visões");
   conf("são três grupos", on.grupos === 3);
-  conf("o caso com prazo de ontem conta como vencido", on.vencidos === 1);
-  conf("o contador do Meu Dia leva a classe venc e o título", on.venc && /1 vencida/.test(on.titulo));
-  conf("e fica VERMELHO (#B3261E)", on.cor === "rgb(179, 38, 30)");
+  conf("F1190 · o caso com prazo de ontem não conta no Meu Dia (vencidas ficam no Planejado)", on.vencidos === 0);
+  conf("F1190 · o contador do Meu Dia não leva a classe venc", !on.venc);
   const nItens = on.itens;
 
   await abrir("?tema=");
