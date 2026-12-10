@@ -1727,3 +1727,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1167 (10.12.2026): Pedir à IA (documento, honorários) abre a mensagem com Bom dia/Boa tarde/Boa noite e o primeiro nome (zap_assistente indicar, saudar).
 - F1168 (10.12.2026): o item Pré-caso saiu do menu da ficha; Casos aparece para o advogado mesmo sem caso, com os pré-casos "Em formação" e o Novo pré-caso dentro dele.
 - F1169 (10.12.2026): caso em formação mostra apenas os andamentos do escritório e o botão Atender, que abre a tela de formação (onde passam a ficar os cartões Formação do Caso, documentos, assinaturas, Criar e Encerrar); o Atender saiu da Identificação; o topo da ficha diz "Em formação · benefício" (ou "Benefício a definir").
+- F1168 (10.12.2026): Pedir à IA › Agendar atendimento com quatro campos (com quem, data e hora do envio, mensagem); a mensagem sai com a saudação do horário e o primeiro nome (migração f1168, agendar_enviar).
