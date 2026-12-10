@@ -26155,7 +26155,7 @@ function pintarFicha(){
       <span class="cli-bloco"><span class="cli-casos" title="clique para copiar o nome">
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
           :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
-        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>
+        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ unCli && temaV10() && !celular() ? stCli : ""}
       </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
@@ -26165,11 +26165,11 @@ function pintarFicha(){
       ${botaoZapCliente(cliId)}
       ${botaoAgendarIA(cliId)}
       ${/* F401 · CPF, Meu INSS, telefone, advogado e a situação na linha do nome, sem a segunda linha (pedido do Paulo, 05.11.2026) */""}
-      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${alCli && !ativosCli.length ? "" : stCli}</span>` : ""}
+      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli ? "" : stCli}</span>` : ""}
       ${temaV10() && celular() ? `<span class="resumo resumo-lado">${resumoIn}</span>` : ""}
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
       ${temaV10() && celular() && unCli ? `<span class="cel-sub">${esc(UN_ROT[unCli.etapa])}</span>` : ""}
-      ${temaV10() && celular() && !unCli ? (k=>k ? `<span class="cel-sub">${esc([k.especie, NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]].filter(Boolean).join(" · "))}</span>` : "")(casoSel && D.casoPorId.get(casoSel)) : ""}
+      ${temaV10() && celular() && !unCli ? (k=>k ? `<span class="cel-sub">${esc([k.especie, ehPreCaso(k) ? "Em formação" : NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]].filter(Boolean).join(" · "))}</span>` : "")(casoSel && D.casoPorId.get(casoSel)) : ""}
       ${/* F403 · o ⋯ do cabeçalho saiu: no lugar, as Anotações rápidas do cliente; Separar e Não é cliente foram ao Cadastro (pedido do Paulo, 05.11.2026) */""}
       ${/* F875 · quadrado de quatro: microfone e Anotações rápidas em cima, Pasta e estrela embaixo (pedido do Paulo, 29.11.2026) */""}
       <span class="det-mais-col">${botaoGravarFicha(cliId)}${botaoRapidas(c)}${botaoPastaFicha(c)}${botaoEstrelaFicha(cliId)}</span>
@@ -61478,8 +61478,10 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null};
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
   // o Desfazer que devolve a Orientação ou a Futura volta à aba da etapa
-  let voltar = async () => { await patchCaso(casoId, antes); Object.assign(k, antes);
-    if(etapaUnidade(cliId)){ abaAtiva = ABA_UNIDADE; casoSel = null; } montarSidebar(); render(); abrirFicha(cliId); };
+  let voltar = async () => { try{ await patchCaso(casoId, antes); }catch(e){ aviso("Não desfiz — tente de novo"); return false; }
+    Object.assign(k, antes); if(etapaUnidade(cliId)){ abaAtiva = ABA_UNIDADE; casoSel = null; } montarSidebar(); render(); abrirFicha(cliId); return true; };
+  // F602b · a tarefa do To Do só existe na linha que veio dele: o pré-caso aberto no CRM não tem o que mover ou concluir
+  const temTf = !!k.todo_task_id;
   let muda, msg, res = true, desfazTf = null;
   if(estado==="ativo"){
     muda = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p), mover_para:PC_MOVER_PARA.ativo};
@@ -61489,27 +61491,37 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     const v = await pedirPc("Encerrar como Futura", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||p.data_direito||"")}" required></label>
       <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
     if(!v) return;
-    // o pré-caso que nasceu do card já tem a tarefa nas Aposentadorias Futuras: nada a mover no To Do
-    const noCard = !!(p.lembrete_id && cardsApos().some(l=>l.id===p.lembrete_id));
+    // o pré-caso que nasceu do card já tem a tarefa nas Aposentadorias Futuras: nada a mover no To Do; o cliente com um
+    // card só, sem pré-caso, fica com ele (a tarefa da 🙋 Escritório, se houver, se conclui: o card já é a tarefa)
+    const pcs = precasosDe(D.cliPorId.get(cliId)||{}), pcId = p.id || k.id;
+    const livres = p.lembrete_id ? [] : cardsApos().filter(l=>l.cliente_id===cliId && !pcs.some(x=>x.lembrete_id===l.id && x.id!==pcId)
+      && (!cardCrm(l).precaso_id || cardCrm(l).precaso_id===pcId));
+    const lid = p.lembrete_id && cardsApos().some(l=>l.id===p.lembrete_id) ? p.lembrete_id : livres.length===1 ? livres[0].id : null;
+    const deCard = lid && lid===p.lembrete_id;
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:antes.encerrado_em||new Date().toISOString(),
-      precaso:{...sem(p), so_lembrete:true, lembrete_id:p.lembrete_id||null, data_direito:v.data,
-        ...((sug||{}).analise_id ? {analise_id:sug.analise_id} : {})}, mover_para:noCard ? null : PC_MOVER_PARA.futuro};
+      precaso:{...sem(p), so_lembrete:true, lembrete_id:lid||p.lembrete_id||null, data_direito:v.data,
+        ...((sug||{}).analise_id ? {analise_id:sug.analise_id} : {})},
+      // sem card, a marca das Aposentadorias Futuras é o que o migrar.py procura para ligar o card que nascer (passo e)
+      mover_para:deCard ? null : lid ? (temTf ? PC_MOVER_PARA.arquivo : null) : PC_MOVER_PARA.futuro};
     if(!muda.precaso.lembrete_id) delete muda.precaso.lembrete_id;
     res = v;
-    if(p.lembrete_id) cardGravar(p.lembrete_id, cc=>{ cc.data_direito = v.data; cc.data_fonte = "informada no CRM"; });
+    if(lid) cardGravar(lid, cc=>{ cc.data_direito = v.data; cc.data_fonte = "informada no CRM"; });
     // F602b · até a ponte voltar, a tarefa vai a 🙏 Aposentadorias Futuras pela mão do colaborador, no To Do
-    msg = noCard ? "Pré-caso em Futuro, no card das Aposentadorias Futuras"
-      : PC_MOVER_LIGADO ? "Pré-caso em Futuro (🙏 Aposentadorias Futuras)" : "Pré-caso em Futuro: mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do";
+    msg = deCard ? "Pré-caso em Futuro, no card das Aposentadorias Futuras"
+      : lid ? `Pré-caso em Futuro, no card que o cliente já tem nas Aposentadorias Futuras${temTf && !PC_MOVER_LIGADO ? ": conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : ""}`
+      : PC_MOVER_LIGADO ? "Pré-caso em Futuro (🙏 Aposentadorias Futuras)"
+      : temTf ? "Pré-caso em Futuro: mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do"
+      : "Pré-caso em Futuro: crie a tarefa do cliente na lista 🙏 Aposentadorias Futuras do Microsoft To Do";
   } else if(estado==="arquivo"){
     // F830 · o motivo é obrigatório, de uma lista curta; Outro pede o texto; grava quem e quando
-    const v = await pedirPc("Encerrar o pré-caso sem gerar caso", `<label>Motivo <select data-pcm="motivo" required><option value="">escolha…</option>${PC_MOTIVOS_FIM.map(m=>`<option>${m}</option>`).join("")}</select></label>
+    const v = (sug||{}).motivo ? {motivo:sug.motivo} : await pedirPc("Encerrar o pré-caso sem gerar caso", `<label>Motivo <select data-pcm="motivo" required><option value="">escolha…</option>${PC_MOTIVOS_FIM.map(m=>`<option>${m}</option>`).join("")}</select></label>
       <label>Qual (se Outro) <input type="text" data-pcm="outro" maxlength="200" placeholder="o motivo, por extenso"></label>`, "Encerrar");
     if(!v) return;
     const motivo = v.motivo==="Outro" ? (v.outro ? `Outro: ${v.outro}` : "") : v.motivo;
     if(!motivo) return aviso("Outro: escreva o motivo");
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:new Date().toISOString(),
-      precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:PC_MOVER_PARA.arquivo};
-    msg = `Pré-caso encerrado: ${motivo}` + (PC_MOVER_LIGADO ? "" : "; conclua a tarefa no Microsoft To Do");
+      precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:temTf ? PC_MOVER_PARA.arquivo : null};
+    msg = `Pré-caso encerrado: ${motivo}` + (temTf && !PC_MOVER_LIGADO ? "; conclua a tarefa no Microsoft To Do" : "");
   } else if(estado==="orientacao"){
     // F1180 · ORIENTAÇÃO (pedido do Paulo, 10.12.2026): o cliente orientado sem providência sai da lista Escritório, como no
     // Encerrar (até 31/12/2026 a tarefa do To Do se conclui à mão; F602b), e a orientação fica no pré-caso; o retorno
@@ -61530,13 +61542,14 @@ async function moverPreCaso(cliId, casoId, estado, sug){
       catch(e){ return aviso("Não gravei a tarefa do retorno — tente de novo"); }
       if(tf){ (D.tarefas = D.tarefas||[]).push(tf);
         desfazTf = async () => { await api(`/rest/v1/tarefas?id=eq.${tf.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida:true, concluida_em:new Date().toISOString()})}).catch(()=>{}); tf.concluida = true; };
-        const v0 = voltar; voltar = async () => { await desfazTf(); return v0(); }; }
+        // a orientação volta antes; só então a tarefa do retorno se conclui (o Desfazer recusado não a fecha)
+        const v0 = voltar; voltar = async () => { if(!await v0()) return false; await desfazTf(); repintarFicha(); return true; }; }
     }
-    muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:PC_MOVER_PARA.arquivo,
+    muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:temTf ? PC_MOVER_PARA.arquivo : null,
       precaso:{...sem(p), orientacao:{assunto:v.assunto, texto:v.texto, retomar_em:v.retomar||null, ...(tf ? {tarefa_id:tf.id} : {}), em:agora, por},
         arquivo:{em:agora, origem:"crm", motivo:"Orientação", por}}};
     // a tarefa do retorno é do CRM (não vai ao To Do): fica no Prazos e tarefas da Orientação
-    msg = (PC_MOVER_LIGADO ? "Orientação registrada: o cliente sai da lista Escritório" : "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do")
+    msg = (temTf && !PC_MOVER_LIGADO ? "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do" : "Orientação registrada: o cliente sai da lista Escritório")
       + (tf ? `; o retorno de ${fmtBarra(v.retomar)} fica como tarefa do CRM` : "");
   } else if(estado==="caso"){
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
@@ -66366,8 +66379,9 @@ function planejarUnidade(cliId, lid){
   return formQualidade(cliId, "", "unidade", {lembrete_id:lid||null, q:{modalidade:"mensal", finalidade:"aposentadoria", aviso_zap:true}});
 }
 // o que falta para o card nascer: até 31/12/2026 (F602b) o colaborador move a tarefa no To Do; com a ponte, ela move
-function unPendente(p){
-  if(!PC_MOVER_LIGADO) return "Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras: o card aparece na sincronização seguinte (de 30 em 30 minutos, das 10h às 23h).";
+function unPendente(p, k){
+  if(!PC_MOVER_LIGADO) return `${(k||{}).todo_task_id ? "Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras"
+    : "Falta criar a tarefa do cliente na lista 🙏 Aposentadorias Futuras do Microsoft To Do"}: o card aparece na sincronização seguinte (de 30 em 30 minutos, das 10h às 23h).`;
   return p.ponte_falha ? "A tarefa não chegou ao Microsoft To Do: avise o Paulo." : "A tarefa está a caminho da lista 🙏 Aposentadorias Futuras do Microsoft To Do (até 30 minutos).";
 }
 function unFuturo(c, l, kf){
@@ -66378,10 +66392,10 @@ function unFuturo(c, l, kf){
         <dt>Regra</dt><dd>${m && m.regra ? esc(m.regra) : "registre a Análise de Direito"}</dd>
         <dt>Direito provável</dt><dd>${p.data_direito ? fmtBarra(p.data_direito) : "sem data"}</dd>
         <dt>Etapa</dt><dd>${p.analise_id ? "Analisado" : "Monitorando: registre a Análise de Direito"}</dd></dl>
-      <p class="meio-sub un-nota" data-un-todo>${esc(unPendente(p))}</p>
+      <p class="meio-sub un-nota" data-un-todo>${esc(unPendente(p, kf))}</p>
       ${podeAtender() ? `<div class="un-bts"><button type="button" class="btn-mini forte" data-un-atender onclick="moverPreCaso('${c.id}','${kf.id}','ativo')" title="O cliente voltou antes da hora: o pré-caso volta ao atendimento na lista Escritório">Atender<span class="sr-only"> o cliente</span></button>
         ${unPlanejar(c, null)}
-        <button type="button" class="btn-mini" data-un-arquivar onclick="moverPreCaso('${c.id}','${kf.id}','arquivo')" title="Sem aposentadoria a acompanhar: encerra o pré-caso com o motivo">Arquivar<span class="sr-only"> o pré-caso</span></button></div>` : ""}`);
+        <select class="card-arquivar" data-un-arquivar aria-label="Arquivar a aposentadoria futura" onchange="if(this.value){arquivarFuturaPendente('${c.id}','${kf.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select></div>` : ""}`);
   }
   // o Em atendimento fica entre o Monitorando e o Analisado: nenhum passo é o atual até a análise
   const dd = dataDireitoDoCard(l), e = etapaDoCard(l), i = e==="atendimento" ? 0.5 : UN_PASSOS.findIndex(([x])=>x===e), al = alarmeDireito(l, c);
@@ -66416,7 +66430,7 @@ function unAndamento(q){
 }
 // a Futura com contribuição: a guia, a competência em aberto e as seguintes, com o aviso de cada uma (o já passado não
 // aparece), e o andamento do plano. O Avisar fica no alto do cartão (com mais de um plano, em cada plano)
-const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
+const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" data-un-avisar="${q.aviso_zap ? "ligado" : "desligado"}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
   title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">${q.aviso_zap ? "Aviso ligado" : "Avisar"}</button>`;
 // o Gerar guia abre o gerador oficial: o SAL da Receita para a GPS, o serviço do gov.br para o DAS do MEI
 const unGuia = q => `<a class="btn-mini" href="${q.codigo==="MEI" ? "https://www.gov.br/pt-br/servicos/emitir-das-para-pagamento-de-tributos-do-mei" : "https://sal.rfb.gov.br/"}" target="_blank" rel="noopener" title="${q.codigo==="MEI" ? "Emitir o DAS do MEI no gov.br" : "Gerar a GPS no SAL da Receita Federal"} (abre em nova aba)">Gerar guia</a>`;
@@ -66450,27 +66464,38 @@ function painelUnidade(c){
 // o Arquivar da unidade: o card arquiva com o motivo e, havendo plano de contribuições, o plano e o aviso pelo WhatsApp
 // se encerram junto (já marcado para quem faleceu, aposentou, desistiu ou ficou sem direito)
 const UN_FIM_PLANO = ["Faleceu", "Já aposentado", "Desistiu", "Sem direito"];
-async function arquivarUnidade(cliId, lid, motivo){
-  if(!motivo) return;
-  const qs = qualidadeDe(cliId);
-  let fim = false;
-  if(qs.length){
-    const enc = UN_FIM_PLANO.includes(motivo);
-    const v = await pedirPc("Arquivar o card", `<p class="meio-sub">Motivo: ${esc(motivo)}. O cliente tem ${qs.length > 1 ? `${qs.length} planos` : "um plano"} de contribuições${qs.some(q=>q.aviso_zap) ? ", com aviso pelo WhatsApp" : ""}.</p>
-      <label>Plano de contribuições <select data-pcm="plano"><option value="fim"${enc ? " selected" : ""}>encerrar o plano e o aviso</option><option value="manter"${enc ? "" : " selected"}>manter o plano</option></select></label>`, "Arquivar");
-    if(!v) return repintarFicha();   // o seletor volta ao Arquivar…
-    fim = v.plano==="fim";
-  }
-  if(!await arquivarCard(lid, motivo)) return;
-  if(!fim) return;
+// o Arquivar com plano de contribuições pergunta o destino do plano (já marcado para encerrar quando o motivo o pede):
+// devolve null (cancelou), true (encerrar o plano e o aviso) ou false (manter)
+async function unFimDoPlano(qs, motivo){
+  if(!qs.length) return false;
+  const enc = UN_FIM_PLANO.includes(motivo);
+  const v = await pedirPc("Arquivar a aposentadoria futura", `<p class="meio-sub">Motivo: ${esc(motivo)}. O cliente tem ${qs.length > 1 ? `${qs.length} planos` : "um plano"} de contribuições${qs.some(q=>q.aviso_zap) ? ", com aviso pelo WhatsApp" : ""}.</p>
+    <label>Plano de contribuições <select data-pcm="plano"><option value="fim"${enc ? " selected" : ""}>encerrar o plano e o aviso</option><option value="manter"${enc ? "" : " selected"}>manter o plano</option></select></label>`, "Arquivar");
+  return v ? v.plano==="fim" : null;
+}
+async function unEncerrarPlanos(qs, motivo){
   let falhou = 0;
   for(const q of qs){
     try{ await api(`/rest/v1/qualidade_planos?id=eq.${q.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})}); q.ativo = false; }
     catch(e){ falhou++; }
   }
-  aviso(falhou ? "Card arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
-    : `Card arquivado: ${motivo}; plano de contribuições encerrado${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
-  repintarFicha();
+  aviso(falhou ? "Arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
+    : `Arquivado: ${motivo}; plano de contribuições encerrado${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
+}
+async function arquivarUnidade(cliId, lid, motivo){
+  if(!motivo) return;
+  const qs = qualidadeDe(cliId), fim = await unFimDoPlano(qs, motivo);
+  if(fim===null) return repintarFicha();   // o seletor volta ao Arquivar…
+  if(!await arquivarCard(lid, motivo)) return;
+  if(fim){ await unEncerrarPlanos(qs, motivo); repintarFicha(); }
+}
+// a Futura ainda sem card: o pré-caso se encerra com o motivo (Arquivo) e o plano segue a mesma pergunta
+async function arquivarFuturaPendente(cliId, casoId, motivo){
+  if(!motivo) return;
+  const qs = qualidadeDe(cliId), fim = await unFimDoPlano(qs, motivo);
+  if(fim===null) return repintarFicha();
+  if(!await moverPreCaso(cliId, casoId, "arquivo", {motivo})) return repintarFicha();
+  if(fim){ await unEncerrarPlanos(qs, motivo); repintarFicha(); }
 }
 // F1180 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
 // preenchida) e, marcada a contribuição, o plano abre em seguida. O card nasce quando a tarefa chega a 🙏 Aposentadorias

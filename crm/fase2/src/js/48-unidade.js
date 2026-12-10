@@ -176,8 +176,9 @@ function planejarUnidade(cliId, lid){
   return formQualidade(cliId, "", "unidade", {lembrete_id:lid||null, q:{modalidade:"mensal", finalidade:"aposentadoria", aviso_zap:true}});
 }
 // o que falta para o card nascer: até 31/12/2026 (F602b) o colaborador move a tarefa no To Do; com a ponte, ela move
-function unPendente(p){
-  if(!PC_MOVER_LIGADO) return "Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras: o card aparece na sincronização seguinte (de 30 em 30 minutos, das 10h às 23h).";
+function unPendente(p, k){
+  if(!PC_MOVER_LIGADO) return `${(k||{}).todo_task_id ? "Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras"
+    : "Falta criar a tarefa do cliente na lista 🙏 Aposentadorias Futuras do Microsoft To Do"}: o card aparece na sincronização seguinte (de 30 em 30 minutos, das 10h às 23h).`;
   return p.ponte_falha ? "A tarefa não chegou ao Microsoft To Do: avise o Paulo." : "A tarefa está a caminho da lista 🙏 Aposentadorias Futuras do Microsoft To Do (até 30 minutos).";
 }
 function unFuturo(c, l, kf){
@@ -188,10 +189,10 @@ function unFuturo(c, l, kf){
         <dt>Regra</dt><dd>${m && m.regra ? esc(m.regra) : "registre a Análise de Direito"}</dd>
         <dt>Direito provável</dt><dd>${p.data_direito ? fmtBarra(p.data_direito) : "sem data"}</dd>
         <dt>Etapa</dt><dd>${p.analise_id ? "Analisado" : "Monitorando: registre a Análise de Direito"}</dd></dl>
-      <p class="meio-sub un-nota" data-un-todo>${esc(unPendente(p))}</p>
+      <p class="meio-sub un-nota" data-un-todo>${esc(unPendente(p, kf))}</p>
       ${podeAtender() ? `<div class="un-bts"><button type="button" class="btn-mini forte" data-un-atender onclick="moverPreCaso('${c.id}','${kf.id}','ativo')" title="O cliente voltou antes da hora: o pré-caso volta ao atendimento na lista Escritório">Atender<span class="sr-only"> o cliente</span></button>
         ${unPlanejar(c, null)}
-        <button type="button" class="btn-mini" data-un-arquivar onclick="moverPreCaso('${c.id}','${kf.id}','arquivo')" title="Sem aposentadoria a acompanhar: encerra o pré-caso com o motivo">Arquivar<span class="sr-only"> o pré-caso</span></button></div>` : ""}`);
+        <select class="card-arquivar" data-un-arquivar aria-label="Arquivar a aposentadoria futura" onchange="if(this.value){arquivarFuturaPendente('${c.id}','${kf.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select></div>` : ""}`);
   }
   // o Em atendimento fica entre o Monitorando e o Analisado: nenhum passo é o atual até a análise
   const dd = dataDireitoDoCard(l), e = etapaDoCard(l), i = e==="atendimento" ? 0.5 : UN_PASSOS.findIndex(([x])=>x===e), al = alarmeDireito(l, c);
@@ -226,7 +227,7 @@ function unAndamento(q){
 }
 // a Futura com contribuição: a guia, a competência em aberto e as seguintes, com o aviso de cada uma (o já passado não
 // aparece), e o andamento do plano. O Avisar fica no alto do cartão (com mais de um plano, em cada plano)
-const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
+const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" data-un-avisar="${q.aviso_zap ? "ligado" : "desligado"}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
   title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">${q.aviso_zap ? "Aviso ligado" : "Avisar"}</button>`;
 // o Gerar guia abre o gerador oficial: o SAL da Receita para a GPS, o serviço do gov.br para o DAS do MEI
 const unGuia = q => `<a class="btn-mini" href="${q.codigo==="MEI" ? "https://www.gov.br/pt-br/servicos/emitir-das-para-pagamento-de-tributos-do-mei" : "https://sal.rfb.gov.br/"}" target="_blank" rel="noopener" title="${q.codigo==="MEI" ? "Emitir o DAS do MEI no gov.br" : "Gerar a GPS no SAL da Receita Federal"} (abre em nova aba)">Gerar guia</a>`;
@@ -260,27 +261,38 @@ function painelUnidade(c){
 // o Arquivar da unidade: o card arquiva com o motivo e, havendo plano de contribuições, o plano e o aviso pelo WhatsApp
 // se encerram junto (já marcado para quem faleceu, aposentou, desistiu ou ficou sem direito)
 const UN_FIM_PLANO = ["Faleceu", "Já aposentado", "Desistiu", "Sem direito"];
-async function arquivarUnidade(cliId, lid, motivo){
-  if(!motivo) return;
-  const qs = qualidadeDe(cliId);
-  let fim = false;
-  if(qs.length){
-    const enc = UN_FIM_PLANO.includes(motivo);
-    const v = await pedirPc("Arquivar o card", `<p class="meio-sub">Motivo: ${esc(motivo)}. O cliente tem ${qs.length > 1 ? `${qs.length} planos` : "um plano"} de contribuições${qs.some(q=>q.aviso_zap) ? ", com aviso pelo WhatsApp" : ""}.</p>
-      <label>Plano de contribuições <select data-pcm="plano"><option value="fim"${enc ? " selected" : ""}>encerrar o plano e o aviso</option><option value="manter"${enc ? "" : " selected"}>manter o plano</option></select></label>`, "Arquivar");
-    if(!v) return repintarFicha();   // o seletor volta ao Arquivar…
-    fim = v.plano==="fim";
-  }
-  if(!await arquivarCard(lid, motivo)) return;
-  if(!fim) return;
+// o Arquivar com plano de contribuições pergunta o destino do plano (já marcado para encerrar quando o motivo o pede):
+// devolve null (cancelou), true (encerrar o plano e o aviso) ou false (manter)
+async function unFimDoPlano(qs, motivo){
+  if(!qs.length) return false;
+  const enc = UN_FIM_PLANO.includes(motivo);
+  const v = await pedirPc("Arquivar a aposentadoria futura", `<p class="meio-sub">Motivo: ${esc(motivo)}. O cliente tem ${qs.length > 1 ? `${qs.length} planos` : "um plano"} de contribuições${qs.some(q=>q.aviso_zap) ? ", com aviso pelo WhatsApp" : ""}.</p>
+    <label>Plano de contribuições <select data-pcm="plano"><option value="fim"${enc ? " selected" : ""}>encerrar o plano e o aviso</option><option value="manter"${enc ? "" : " selected"}>manter o plano</option></select></label>`, "Arquivar");
+  return v ? v.plano==="fim" : null;
+}
+async function unEncerrarPlanos(qs, motivo){
   let falhou = 0;
   for(const q of qs){
     try{ await api(`/rest/v1/qualidade_planos?id=eq.${q.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})}); q.ativo = false; }
     catch(e){ falhou++; }
   }
-  aviso(falhou ? "Card arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
-    : `Card arquivado: ${motivo}; plano de contribuições encerrado${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
-  repintarFicha();
+  aviso(falhou ? "Arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
+    : `Arquivado: ${motivo}; plano de contribuições encerrado${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
+}
+async function arquivarUnidade(cliId, lid, motivo){
+  if(!motivo) return;
+  const qs = qualidadeDe(cliId), fim = await unFimDoPlano(qs, motivo);
+  if(fim===null) return repintarFicha();   // o seletor volta ao Arquivar…
+  if(!await arquivarCard(lid, motivo)) return;
+  if(fim){ await unEncerrarPlanos(qs, motivo); repintarFicha(); }
+}
+// a Futura ainda sem card: o pré-caso se encerra com o motivo (Arquivo) e o plano segue a mesma pergunta
+async function arquivarFuturaPendente(cliId, casoId, motivo){
+  if(!motivo) return;
+  const qs = qualidadeDe(cliId), fim = await unFimDoPlano(qs, motivo);
+  if(fim===null) return repintarFicha();
+  if(!await moverPreCaso(cliId, casoId, "arquivo", {motivo})) return repintarFicha();
+  if(fim){ await unEncerrarPlanos(qs, motivo); repintarFicha(); }
 }
 // F1180 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
 // preenchida) e, marcada a contribuição, o plano abre em seguida. O card nasce quando a tarefa chega a 🙏 Aposentadorias

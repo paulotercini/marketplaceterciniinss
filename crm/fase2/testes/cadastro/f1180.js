@@ -30,7 +30,7 @@ const LE = "l0000000-0000-0000-0000-000000000e75", LF = "l0000000-0000-0000-0000
 const iso = n => { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
 const br = s => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
 const caso = o => ({ titulo: "", protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {}, marcadores: [], ...o });
-const cli = (id, nome, tel) => ({ id, nome, cpf: "700100" + id.slice(-5), telefone: `(16) 55000000${tel}`, campos: {}, criado_em: "2025-01-01T12:00:00Z" });
+const cli = (id, nome, tel) => ({ id, nome, cpf: "700100" + id.slice(-5), telefone: `5500000000${tel}`, campos: {}, criado_em: "2025-01-01T12:00:00Z" });
 T.clientes.push(cli(E, "Cliente Teste Futura", "51"), cli(F, "Cliente Teste Contribui", "52"), cli(G, "Cliente Teste Orientado", "53"), cli(H, "Cliente Teste Formacao", "54"),
   cli(I, "Cliente Teste Antigo", "55"), cli(J, "Cliente Teste Desfecho", "56"), cli(K, "Cliente Teste Falha", "57"));
 const DIR = iso(400);
@@ -43,7 +43,7 @@ T.casos.push(caso({ id: KG, cliente_id: G, titulo: "Cliente Teste Orientado", fa
     precaso: { id: "pc_g1", orientacao: { assunto: "revisão da RMI", texto: "Aguardar a carta de concessão completa.", retomar_em: iso(40), em: iso(-2) + "T12:00:00Z" },
       arquivo: { em: iso(-2) + "T12:00:00Z", origem: "crm", motivo: "Orientação" } }, criado_em: "2026-11-01T12:00:00Z" }),
   caso({ id: KH, cliente_id: H, titulo: "Cliente Teste Formacao", fase: "escritorio", pre_caso: true, precaso: { id: "pc_h1", especie: "Aposentadoria por idade" },
-    beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", criado_em: "2026-11-01T12:00:00Z" }),
+    beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", todo_task_id: "t-h", criado_em: "2026-11-01T12:00:00Z" }),
   // I · a orientação de outubro e um caso aberto (e já encerrado) em novembro: a orientação não volta a valer
   caso({ id: KI, cliente_id: I, titulo: "Cliente Teste Antigo", fase: "encerrado", pre_caso: true, encerrado_em: "2026-10-01T12:00:00Z",
     precaso: { id: "pc_i1", orientacao: { assunto: "BPC", texto: "Sem renda declarada.", em: "2026-10-01T12:00:00Z" } }, criado_em: "2026-09-20T12:00:00Z" }),
@@ -52,6 +52,16 @@ T.casos.push(caso({ id: KG, cliente_id: G, titulo: "Cliente Teste Orientado", fa
     beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", todo_task_id: "t-j", criado_em: "2026-11-01T12:00:00Z" }),
   caso({ id: KK, cliente_id: K, titulo: "Cliente Teste Falha", fase: "escritorio", pre_caso: true, precaso: { id: "pc_k1", especie: "Aposentadoria por idade" },
     beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", criado_em: "2026-11-01T12:00:00Z" }));
+const L = "c0000000-0000-0000-0000-000000000275", KL = "b0000000-0000-0000-0000-000000000275", QL = "q0000000-0000-0000-0000-000000000275";
+const M = "c0000000-0000-0000-0000-000000000375", KM = "b0000000-0000-0000-0000-000000000375", LM = "l0000000-0000-0000-0000-000000000375";
+T.clientes.push(cli(L, "Cliente Teste Pendente", "58"), cli(M, "Cliente Teste Card", "59"));
+T.casos.push(caso({ id: KL, cliente_id: L, titulo: "Cliente Teste Pendente", fase: "encerrado", pre_caso: true, encerrado_em: iso(-1) + "T12:00:00Z", mover_para: "🙏 Aposentadorias Futuras",
+    precaso: { id: "pc_l1", especie: "Aposentadoria por idade", so_lembrete: true, data_direito: iso(300) }, beneficio: "Aposentadoria por idade", criado_em: "2026-11-01T12:00:00Z" }),
+  caso({ id: KM, cliente_id: M, titulo: "Cliente Teste Card", fase: "escritorio", pre_caso: true, precaso: { id: "pc_m1", especie: "Aposentadoria por idade" },
+    beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", todo_task_id: "t-m", criado_em: "2026-11-01T12:00:00Z" }));
+T.qualidade_planos.push({ id: QL, cliente_id: L, modalidade: "mensal", codigo: "1406", valor: 303.6, dia: 15, pagar_ate: iso(12), inicio: iso(12).slice(0, 7) + "-01",
+  meses: [], aviso_zap: true, ativo: true, finalidade: "aposentadoria" });
+T.lembretes.push({ id: LM, cliente_id: M, tipo: "aposentadoria_futura", titulo: "Aposentadoria por idade", ativo: true, proximo_em: iso(200), detalhes: {}, crm: {} });
 const DJ = iso(500);
 T.analises_direito.push({ id: "a-e", cliente_id: E, data_analise: iso(-20), cenarios: [{ regra: "Transição EC 103, art. 18", data: DIR, melhor: true }], detalhes: {} },
   { id: "a-j", cliente_id: J, data_analise: iso(-1), cenarios: [{ regra: "Regra permanente", data: DJ, melhor: true }], detalhes: { data_direito: DJ } });
@@ -143,17 +153,17 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const ct = await txt(".un-contrib");
   conf("Contribuições: a competência em aberto (a primeira do plano), as seguintes e o andamento", /Em aberto/.test(ct) && ct.includes(`competência ${br(iso(10)).slice(3)} · pagar até ${br(iso(10))}`)
     && /Seguintes/.test(ct) && new RegExp(`primeira guia em ${br(iso(10))}`).test(ct));
-  conf("o Avisar fica no alto do cartão e o Incluir junto do Abrir do plano", await p.evaluate(() => !!document.querySelector(".un-contrib .db-cab [aria-pressed]")
-    && /Incluir/.test(document.querySelector(".un-contrib .un-plano .un-bts").textContent) && !document.querySelector(".un-contrib .db-cab .un-mais:not([aria-pressed])")));
+  conf("o Avisar fica no alto do cartão e o Incluir junto do Abrir do plano", await p.evaluate(() => !!document.querySelector(".un-contrib .db-cab [data-un-avisar]")
+    && /Incluir/.test(document.querySelector(".un-contrib .un-plano .un-bts").textContent) && !document.querySelector(".un-contrib .db-cab .un-mais:not([data-un-avisar])")));
   conf("Contribuições: a guia, o valor, a forma, a finalidade e os próximos vencimentos", /GPS código 1406/.test(ct) && /303,60/.test(ct) && /todo mês/.test(ct) && /aposentadoria/.test(ct) && ct.includes(br(iso(10))));
-  conf("o Avisar começa desligado", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "false"));
+  conf("o Avisar começa desligado", await p.evaluate(() => document.querySelector('.un-contrib [data-un-avisar]').getAttribute("data-un-avisar") === "desligado" && document.querySelector('.un-contrib [data-un-avisar]').textContent.trim() === "Avisar"));
   banco.escritas.length = 0;
-  await p.click('.un-contrib [aria-pressed]');
+  await p.click('.un-contrib [data-un-avisar]');
   await p.waitForTimeout(500);
   const wQ = banco.escritas.find(x => x.m === "PATCH" && x.t === "qualidade_planos");
   conf("o Avisar liga o WhatsApp automático do plano", wQ && wQ.corpo.aviso_zap === true);
-  conf("e o cartão mostra o aviso ligado, com a data do aviso", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "true") && /aviso no WhatsApp em \d\d\/\d\d/.test(await txt(".un-contrib")) && /1º dia útil do mês/.test(await txt(".un-contrib")));
-  conf("o botão passa a dizer Aviso ligado", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').textContent.trim() === "Aviso ligado"));
+  conf("e o cartão mostra o aviso ligado, com a data do aviso", await p.evaluate(() => document.querySelector('.un-contrib [data-un-avisar]').getAttribute("data-un-avisar") === "ligado") && /aviso no WhatsApp em \d\d\/\d\d/.test(await txt(".un-contrib")) && /1º dia útil do mês/.test(await txt(".un-contrib")));
+  conf("o botão passa a dizer Aviso ligado", await p.evaluate(() => document.querySelector('.un-contrib [data-un-avisar]').textContent.trim() === "Aviso ligado"));
   conf("Gerar guia abre o SAL da Receita em nova aba (GPS)", await p.evaluate(() => { const a = [...document.querySelectorAll(".un-contrib a.btn-mini")].find(x => x.textContent.trim() === "Gerar guia");
     return !!a && a.href.startsWith("https://sal.rfb.gov.br") && a.target === "_blank" && /noopener/.test(a.rel); }));
   conf("cada vencimento lê \"competência mm/aaaa · pagar até dd/mm/aaaa\"", /competência \d\d\/\d{4} · pagar até \d\d\/\d\d\/\d{4}/.test(await txt(".un-contrib li")));
@@ -273,6 +283,53 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const wKp = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas"), wKc = banco.escritas.find(x => x.m === "PATCH" && x.t === "tarefas");
   conf("falha ao gravar a orientação: a tarefa do retorno se conclui e o pré-caso fica vivo", wKp && wKc && wKc.corpo.concluida === true
     && /Não foi possível gravar/.test(await avisoTxt()) && await p.evaluate(k => D.casoPorId.get(k).fase === "escritorio" && !etapaUnidade(clienteAberto), KK));
+  // o pré-caso aberto no CRM não tem tarefa no To Do: o Orientar não manda concluir nada (sem mover_para, sem nota)
+  banco.escritas.length = 0;
+  await p.evaluate(([c, k]) => { moverPreCaso(c, k, "orientacao"); }, [K, KK]);
+  await p.waitForSelector('[data-pcm="assunto"]');
+  await p.fill('[data-pcm="assunto"]', "BPC");
+  await p.fill('[data-pcm="texto"]', "Sem renda; voltar com o CadÚnico.");
+  await p.fill('[data-pcm="retomar"]', iso(20));
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(900);
+  const wKo = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.precaso && x.corpo.precaso.orientacao);
+  conf("sem tarefa no To Do, o Orientar não pede concluir nada (mover_para vazio, aviso e cartão sem o To Do)", wKo && wKo.corpo.mover_para === null
+    && /o cliente sai da lista Escritório/.test(await avisoTxt()) && !/Microsoft To Do/.test(await avisoTxt()) && !(await p.evaluate(() => document.querySelector(".un-orient [data-un-todo]"))));
+  // o Desfazer que o banco recusa avisa, e a tarefa do retorno não se conclui antes da orientação voltar
+  await p.evaluate(() => { window._pcOrig = patchCaso; patchCaso = async () => { throw new Error("falha simulada"); }; });
+  banco.escritas.length = 0;
+  await p.click("#aviso .aviso-bt");
+  await p.waitForTimeout(700);
+  await p.evaluate(() => { patchCaso = window._pcOrig; });
+  conf("Desfazer recusado no Orientar: aviso Não desfiz e a tarefa do retorno segue aberta", /Não desfiz/.test(await avisoTxt())
+    && !banco.escritas.some(x => x.t === "tarefas") && await p.evaluate(() => D.tarefas.some(t => t.cliente_id === clienteAberto && /retomar a orientação/.test(t.titulo || "") && !t.concluida)));
+  await p.evaluate(k => Object.assign(D.casoPorId.get(k), { fase: "escritorio", mover_para: null, encerrado_em: null, precaso: { id: "pc_k1", especie: "Aposentadoria por idade" } }), KK);   // volta ao caso em formação, para o celular
+
+  // L · a Futura ainda sem card, nascida no CRM (sem tarefa no To Do), com plano e aviso
+  await abrir(L);
+  conf("sem tarefa no To Do, a Futura pede criar a tarefa nas Aposentadorias Futuras (não mover)", /Falta criar a tarefa do cliente na lista 🙏 Aposentadorias Futuras/.test(await txt(".un-futuro")));
+  banco.escritas.length = 0;
+  await p.selectOption(".un-futuro [data-un-arquivar]", "Desistiu");
+  await p.waitForSelector('[data-pcm="plano"]');
+  conf("Arquivar a Futura pendente com plano pergunta o destino do plano (Desistiu já marca encerrar)", await p.evaluate(() => document.querySelector('[data-pcm="plano"]').value === "fim"));
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(900);
+  const wLc = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos"), wLq = banco.escritas.find(x => x.m === "PATCH" && x.t === "qualidade_planos");
+  conf("e encerra o pré-caso com o motivo e o plano com o aviso (sem mover_para: não há tarefa)", wLc && wLc.corpo.precaso.arquivo && wLc.corpo.precaso.arquivo.motivo === "Desistiu"
+    && wLc.corpo.mover_para === null && wLq && wLq.corpo.ativo === false && await p.evaluate(() => !qualidadeDe(clienteAberto).length && abaAtiva !== ABA_UNIDADE));
+
+  // M · o cliente já tem um card nas Aposentadorias Futuras, sem pré-caso: a Futura fica com ele
+  await abrir(M);
+  banco.escritas.length = 0;
+  await p.evaluate(([c, k]) => { moverPreCaso(c, k, "futuro", { data: "" }); }, [M, KM]);
+  await p.waitForSelector('[data-pcm="data"]');
+  await p.fill('[data-pcm="data"]', DIR);
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(900);
+  const wMc = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos"), wMl = banco.escritas.find(x => x.m === "PATCH" && x.t === "lembretes");
+  conf("com um card livre, a Futura liga o pré-caso a ele e pede concluir a tarefa da 🙋 Escritório", wMc && wMc.corpo.precaso.lembrete_id === LM && wMc.corpo.mover_para === "concluir"
+    && wMl && wMl.corpo.crm.data_direito === DIR && /no card que o cliente já tem/.test(await avisoTxt()) && /conclua a tarefa da lista 🙋 Escritório/.test(await avisoTxt())
+    && !/Falta mover/.test(await txt(".un-futuro")));
 
   // J · o desfecho Futura: a data da análise vem preenchida; com contribuições, o plano abre em seguida
   await abrir(J);
