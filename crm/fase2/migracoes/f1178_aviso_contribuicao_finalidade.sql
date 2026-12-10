@@ -1,10 +1,12 @@
 -- F1178 (10.12.2026) · Futura com contribuição: o aviso mensal do plano de contribuições (zap-qualidade, primeiro dia
--- útil do mês de cada pagamento) passa a dizer a finalidade do pagamento. Sem mudança de tabela; a função é a mesma
--- de schema_qualidade.sql com o marcador {finalidade}.
--- F1178 · o modelo do aviso ganha o marcador {finalidade} no lugar da frase fixa (quem já mexeu no texto e tirou a
--- frase fica como está; a função troca a frase antiga se o marcador faltar)
+-- útil do mês de cada pagamento) passa a dizer a finalidade do pagamento, pelo marcador {finalidade} do modelo. Sem
+-- mudança de tabela; a função é a mesma de schema_qualidade.sql. O modelo troca a frase fixa pelo marcador (quem já
+-- tirou a frase fica como está; sem o marcador, a função troca a frase antiga) e a descrição deixa de falar só da
+-- qualidade de segurado.
 update zap_avisos set texto = replace(texto, 'para manter a sua qualidade de segurado', '{finalidade}')
  where chave = 'qualidade_pagamento' and position('{finalidade}' in texto) = 0;
+update zap_avisos set descricao = 'Pagamento do plano de contribuições — 1º dia útil do mês do pagamento'
+ where chave = 'qualidade_pagamento' and descricao = 'Manutenção da qualidade de segurado — 1º dia útil do mês do pagamento';
 create or replace function zap_gerar_avisos_qualidade(p_hoje date default null)
 returns integer
 language plpgsql security definer set search_path = public as $$

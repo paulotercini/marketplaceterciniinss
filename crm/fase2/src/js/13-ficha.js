@@ -526,14 +526,15 @@ function pintarFicha(){
   // de outro tipo); vermelho = nada, nem aviso. Cinza é quem nunca teve caso.
   // F418 · todos os casos em andamento suspensos por tema: o selo muda de cor e diz o tema
   const suspCli = ativosCli.filter(suspensaoDe), todosSusp = suspCli.length && suspCli.length===ativosCli.length;
+  const unCli = !ativosCli.length && etapaUnidade(cliId);
   const stCli = ativosCli.length
     ? `<span class="cli-st ${todosSusp?"susp":"ativo"}" title="${ativosCli.length} de ${ks.length} caso(s) em andamento${suspCli.length?` · ${suspCli.map(k=>`${tituloCaso(k)}: ${tituloSusp(suspensaoDe(k))}`).join("; ")}`:""}${lembCli.length?` · e ${lembCli.length} lembrete(s) na aba 🔔`:""}">${todosSusp
         ? `⏸ Cliente ativo · suspenso${(t=>t.length===1?` · ${t[0]}`:"")([...new Set(suspCli.map(k=>rotSusp(suspensaoDe(k))))])}`
         : `Cliente ativo · ${ativosCli.length} caso${ativosCli.length>1?"s":""}${suspCli.length?` · ${suspCli.length} suspenso${suspCli.length>1?"s":""}`:""}`}</span>`
+    : unCli   // F1178 · a etapa fora do Casos (Orientação, Aposentadoria futura, Futura com contribuição) ao lado do nome
+      ? `<span class="cli-st lemb" title="${esc(UN_TIT[unCli.etapa])}${lembCli.length ? ` · ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}` : ""}">${esc(UN_ROT[unCli.etapa])}</span>`
     : lembCli.length
       ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
-      : (u=>u && u.etapa==="orientacao")(etapaUnidade(cliId))   // F1178 · o orientado não está em atendimento
-        ? `<span class="cli-st lemb" title="orientação prestada, sem providência; o retorno combinado está em Prazos e tarefas">Orientação prestada</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
         : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">${(v=>v.length===1 ? `Em formação · ${nomePc(v[0].especie)}` : `Em formação — ${n} pré-casos`)(precasosDe(c).filter(p=>!p.so_lembrete))}</span>`

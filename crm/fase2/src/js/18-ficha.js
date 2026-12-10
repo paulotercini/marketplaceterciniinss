@@ -4,6 +4,7 @@ async function arquivarCard(lid, motivo){
   D.lembretes = (D.lembretes||[]).filter(l=>l.ativo!==false);
   aviso(motivo==="Faleceu" ? "Card arquivado: faleceu — avalie a pensão por morte aos dependentes" : `Card arquivado: ${motivo}`, motivo==="Faleceu");
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  return true;
 }
 // o atendimento nasce do card: o pré-caso fica ligado a ele e a ficha abre na Identificação, em tela cheia
 async function abrirAtendimentoDoCard(cliId, lid){

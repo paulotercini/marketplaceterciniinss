@@ -1272,6 +1272,28 @@ def test_precaso_ativo_sem_card_vira_arquivo_e_caso_comum_passa():
     assert resto == [("k2", "b"), ("k3", "c")]      # caso comum e o da ponte ficam
 
 
+def test_precaso_futura_do_crm_liga_o_card_da_tarefa_movida_a_mao():
+    # F1178 · até 31/12/2026 (F602b) a ponte não roda: o Futura do CRM espera o colaborador mover a tarefa
+    # para as Aposentadorias Futuras; o card novo e único do cliente se liga ao pré-caso e a marca sai
+    mapa = {"lembretes": [{"id": "L1", "cliente_id": "c1", "ativo": True}], "casos": []}
+    p0 = {"so_lembrete": True, "data_direito": "2028-03-01", "analise_id": "a1"}
+    orf = {"k1": _orf("k1", "c1", mover_para="🙏 Aposentadorias Futuras", precaso=p0)}
+    pc, lp, resto = migrar.estados_precaso(mapa, [("k1", "x")], orf, [], [], agora="T")
+    assert resto == [] and lp == []
+    assert pc == [("k1", {"fase": "encerrado", "encerrado_em": "T", "mover_para": None,
+                          "precaso": {**p0, "lembrete_id": "L1"}})]
+    # com dois cards novos do cliente, não há como saber qual: fica para a ponte, sem mexer
+    mapa["lembretes"].append({"id": "L2", "cliente_id": "c1", "ativo": True})
+    pc, _, resto = migrar.estados_precaso(mapa, [("k1", "x")], orf, [], [], agora="T")
+    assert pc == [] and resto == [("k1", "x")]
+    # o Arquivo pedido no CRM (concluir) continua com a ponte, mesmo com card
+    orf = {"k1": _orf("k1", "c1", mover_para="concluir")}
+    pc, _, resto = migrar.estados_precaso({"lembretes": [{"id": "L1", "cliente_id": "c1"}], "casos": []},
+                                          [("k1", "x")], orf, [], [], agora="T")
+    assert pc == [] and resto == [("k1", "x")]
+
+
+
 def test_precaso_futuro_volta_na_mesma_linha():
     mapa = {"lembretes": [], "casos": [
         {"id": "novo", "todo_task_id": "t9", "cliente_id": "c1", "fase": "inss"}],

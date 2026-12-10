@@ -7962,12 +7962,8 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora.passou{color:var(--p-vermelho-19)}
 .md-hora:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px}
 /* F1178 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
-.un{padding:12px 22px 176px}   /* os botões flutuantes (Agenda, anotação) ficam abaixo do último cartão */
-.un-cab{display:flex;align-items:center;gap:8px;margin:0 0 10px}
-.un-selo{font-size:12px;font-weight:600;border-radius:4px;padding:2px 8px;border:1px solid var(--borda);background:var(--placa);color:var(--texto)}
-.un-selo-futuro{background:var(--p-verde-2);border-color:var(--p-verde-21);color:var(--p-verde-32)}
-.un-selo-contribuicao{background:var(--p-azul-2);border-color:var(--p-azul-6);color:var(--p-azul-27)}
-.un-selo-orientacao{background:var(--p-cinza-2);border-color:var(--p-cinza-22);color:var(--p-cinza-43)}
+/* as colunas seguem a largura da ficha, não a da tela: com o Meu Dia aberto, três colunas apertariam */
+.un{padding:12px 22px 176px;container-type:inline-size}   /* os botões flutuantes (Agenda, anotação) ficam abaixo do último cartão */
 .un .ia-barra{margin:0 0 12px}
 .un-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 .un-pilha{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -7975,6 +7971,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .un-card .un-mais{margin-left:auto}
 .un-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .un-lista li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.un-lista li.un-pag{grid-template-columns:minmax(0,1fr)}
 .un-data{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--cinza)}
 .un .tq{margin:0}
 .un-tq .tq-cab .un-mais{margin-left:8px}
@@ -7999,11 +7996,11 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .un-nota{margin:10px 0 0;font-size:12px}
 .un-alarme{margin:0 0 10px;padding:8px 10px;border-radius:6px;background:var(--p-vermelho-2);color:var(--p-vermelho-21)}
 .un-modal :is(.un-lista,.tq){max-height:60vh;overflow:auto}
-@media (max-width:1100px){.un-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.un-grade > :last-child{grid-column:1 / -1}}
-.app.celular .un{padding:8px 10px 16px}
+@container (max-width:940px){.un-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.un-grade > :last-child{grid-column:1 / -1}}
+@container (max-width:600px){.un-grade{grid-template-columns:minmax(0,1fr)}.un-grade > :last-child{grid-column:auto}}
+.app.celular .un{padding:8px 10px 96px}   /* a pilha segue a ordem das colunas; o fim fica livre dos botões flutuantes */
 .app.celular .un-grade{grid-template-columns:minmax(0,1fr)}
-.app.celular .un-grade > :last-child{grid-column:auto;order:-1}   /* no celular o cartão da etapa vem primeiro */
-.app.celular .un-cab{display:none}   /* a aba já diz a etapa */
+.app.celular .un-grade > :last-child{grid-column:auto}
 </style>
 </head>
 <body>
@@ -26099,14 +26096,15 @@ function pintarFicha(){
   // de outro tipo); vermelho = nada, nem aviso. Cinza é quem nunca teve caso.
   // F418 · todos os casos em andamento suspensos por tema: o selo muda de cor e diz o tema
   const suspCli = ativosCli.filter(suspensaoDe), todosSusp = suspCli.length && suspCli.length===ativosCli.length;
+  const unCli = !ativosCli.length && etapaUnidade(cliId);
   const stCli = ativosCli.length
     ? `<span class="cli-st ${todosSusp?"susp":"ativo"}" title="${ativosCli.length} de ${ks.length} caso(s) em andamento${suspCli.length?` · ${suspCli.map(k=>`${tituloCaso(k)}: ${tituloSusp(suspensaoDe(k))}`).join("; ")}`:""}${lembCli.length?` · e ${lembCli.length} lembrete(s) na aba 🔔`:""}">${todosSusp
         ? `⏸ Cliente ativo · suspenso${(t=>t.length===1?` · ${t[0]}`:"")([...new Set(suspCli.map(k=>rotSusp(suspensaoDe(k))))])}`
         : `Cliente ativo · ${ativosCli.length} caso${ativosCli.length>1?"s":""}${suspCli.length?` · ${suspCli.length} suspenso${suspCli.length>1?"s":""}`:""}`}</span>`
+    : unCli   // F1178 · a etapa fora do Casos (Orientação, Aposentadoria futura, Futura com contribuição) ao lado do nome
+      ? `<span class="cli-st lemb" title="${esc(UN_TIT[unCli.etapa])}${lembCli.length ? ` · ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}` : ""}">${esc(UN_ROT[unCli.etapa])}</span>`
     : lembCli.length
       ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
-      : (u=>u && u.etapa==="orientacao")(etapaUnidade(cliId))   // F1178 · o orientado não está em atendimento
-        ? `<span class="cli-st lemb" title="orientação prestada, sem providência; o retorno combinado está em Prazos e tarefas">Orientação prestada</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
         : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">${(v=>v.length===1 ? `Em formação · ${nomePc(v[0].especie)}` : `Em formação — ${n} pré-casos`)(precasosDe(c).filter(p=>!p.so_lembrete))}</span>`
@@ -31771,9 +31769,14 @@ function dataFuturaNoTexto(s){
   if(m && +m[2] >= 2013 && +m[1] >= 1 && +m[1] <= 12) return `${m[2]}-${m[1]}-01`;
   return null;
 }
+// F1178 · o pré-caso ligado ao card pelo desfecho Futura: a data do direito e a análise dele valem enquanto o card não
+// tem as próprias (o card nasce no To Do, sem o que o atendimento apurou)
+const pcDoCard = l => (D.casosDoCliente.get(l.cliente_id)||[]).map(k=>k.precaso||{}).find(p=>p.lembrete_id===l.id && (p.data_direito || p.analise_id)) || {};
 function dataDireitoDoCard(l){
   const crm = cardCrm(l);
   if(crm.data_direito) return {data: crm.data_direito, fonte: crm.data_fonte || "informada no CRM", crm: true};
+  const pc = pcDoCard(l);
+  if(pc.data_direito) return {data: pc.data_direito, fonte: "desfecho do atendimento"};
   const d = l.detalhes||{};
   const itens = (d.checklist||[]).filter(i=>!/anivers|nascim/i.test(i.texto||"")).map(i=>({i, data: dataFuturaNoTexto(i.texto)})).filter(x=>x.data);
   const pref = itens.find(x=>/aposent|direito|idade|tempo|data|regra|pontos|ped[áa]gio/i.test(x.i.texto)) || itens[0];
@@ -31795,7 +31798,7 @@ function etapaDoCard(l){
   if(dd && dd.data <= h) return "pronto";
   if(l.proximo_em && l.proximo_em <= h) return "documentacao";
   if(e) return e;
-  if(crm.analise_id) return "analisado";
+  if(crm.analise_id || pcDoCard(l).analise_id) return "analisado";
   if(crm.precaso_id) return "atendimento";
   return "monitorando";
 }
@@ -32018,6 +32021,7 @@ async function arquivarCard(lid, motivo){
   D.lembretes = (D.lembretes||[]).filter(l=>l.ativo!==false);
   aviso(motivo==="Faleceu" ? "Card arquivado: faleceu — avalie a pensão por morte aos dependentes" : `Card arquivado: ${motivo}`, motivo==="Faleceu");
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
+  return true;
 }
 // o atendimento nasce do card: o pré-caso fica ligado a ele e a ficha abre na Identificação, em tela cheia
 async function abrirAtendimentoDoCard(cliId, lid){
@@ -61233,8 +61237,8 @@ function gerarPcHtml(k){
   return `<div class="pcq-gerar">${caixa("proc", "Procuração assinada")}${caixa("contr", "Contrato assinado")}
     <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
     ${/* F1178 · os outros desfechos do atendimento (pedido do Paulo, 10.12.2026): a etapa decorre do desfecho, e a lista do To Do é consequência */""}
-    <button class="btn-mini" data-pc-futura="${esc(k.id)}" title="enviar a Aposentadorias futuras, com a data provável do direito e, havendo contribuições a fazer, o plano de pagamentos">Futura<span class="sr-only">: aposentadoria futura</span></button>
-    <button class="btn-mini" data-pc-orientar="${esc(k.id)}" title="registrar a orientação prestada; o cliente sai da lista Escritório e, havendo retorno combinado, nasce a tarefa">Orientar<span class="sr-only">: encerrar como orientação</span></button>
+    <button class="btn-mini" data-pc-futura="${esc(k.id)}" title="${PC_MOVER_LIGADO ? "enviar a Aposentadorias Futuras" : "registrar a futura (a tarefa vai a 🙏 Aposentadorias Futuras à mão, no To Do)"}, com a data provável do direito e, havendo contribuições a fazer, o plano de pagamentos">Futura<span class="sr-only">: aposentadoria futura</span></button>
+    <button class="btn-mini" data-pc-orientar="${esc(k.id)}" title="registrar a orientação prestada; o cliente sai da lista Escritório${PC_MOVER_LIGADO ? "" : " (a tarefa do To Do se conclui à mão)"} e, havendo retorno combinado, nasce a tarefa">Orientar<span class="sr-only">: encerrar como orientação</span></button>
     <button class="btn-mini" data-pc-encerrar="${esc(k.id)}" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>`;
 }
 async function marcarAssinadoPc(casoId, qual, on){
@@ -61474,7 +61478,8 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     if(!muda.precaso.lembrete_id) delete muda.precaso.lembrete_id;
     res = v;
     if(p.lembrete_id) cardGravar(p.lembrete_id, cc=>{ cc.data_direito = v.data; cc.data_fonte = "informada no CRM"; });
-    msg = "Pré-caso em Futuro (🙏 Aposentadorias Futuras)";
+    // F602b · até a ponte voltar, a tarefa vai a 🙏 Aposentadorias Futuras pela mão do colaborador, no To Do
+    msg = PC_MOVER_LIGADO ? "Pré-caso em Futuro (🙏 Aposentadorias Futuras)" : "Pré-caso em Futuro: mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do";
   } else if(estado==="arquivo"){
     // F830 · o motivo é obrigatório, de uma lista curta; Outro pede o texto; grava quem e quando
     const v = await pedirPc("Encerrar o pré-caso sem gerar caso", `<label>Motivo <select data-pcm="motivo" required><option value="">escolha…</option>${PC_MOTIVOS_FIM.map(m=>`<option>${m}</option>`).join("")}</select></label>
@@ -61486,8 +61491,9 @@ async function moverPreCaso(cliId, casoId, estado, sug){
       precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:PC_MOVER_PARA.arquivo};
     msg = `Pré-caso encerrado: ${motivo}`;
   } else if(estado==="orientacao"){
-    // F1178 · ORIENTAÇÃO (pedido do Paulo, 10.12.2026): o cliente orientado sem providência sai da lista Escritório (a tarefa
-    // do To Do se conclui, como no Encerrar) e a orientação fica no pré-caso; o retorno combinado vira tarefa do CRM
+    // F1178 · ORIENTAÇÃO (pedido do Paulo, 10.12.2026): o cliente orientado sem providência sai da lista Escritório, como no
+    // Encerrar (até 31/12/2026 a tarefa do To Do se conclui à mão; F602b), e a orientação fica no pré-caso; o retorno
+    // combinado vira tarefa do CRM
     const v = await pedirPc("Encerrar como orientação", `<label>Assunto <input type="text" data-pcm="assunto" maxlength="120" required placeholder="ex.: revisão da aposentadoria"></label>
       <label>O que foi orientado <textarea data-pcm="texto" rows="3" maxlength="800" required></textarea></label>
       <label>Retomar em (opcional) <input type="date" data-pcm="retomar" min="${hoje()}"></label>`, "Orientar");
@@ -61509,7 +61515,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:PC_MOVER_PARA.arquivo,
       precaso:{...sem(p), orientacao:{assunto:v.assunto, texto:v.texto, retomar_em:v.retomar||null, ...(tf ? {tarefa_id:tf.id} : {}), em:agora, por},
         arquivo:{em:agora, origem:"crm", motivo:"Orientação", por}}};
-    msg = "Orientação registrada: o cliente sai da lista Escritório";
+    msg = PC_MOVER_LIGADO ? "Orientação registrada: o cliente sai da lista Escritório" : "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do";
   } else if(estado==="caso"){
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}">${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
@@ -66166,8 +66172,9 @@ function verExcluidos(){
 // com a mesma moldura do caso em formação (F1171): Pergunte à IA no alto e três colunas, Prazos e tarefas
 // (o mesmo cartão .tq do caso), Anotações do escritório e o cartão da etapa. As etapas decorrem do desfecho:
 //  · Orientação: o pré-caso encerrado pelo Orientar (precaso.orientacao), não encerrada e sem caso aberto depois dela;
-//  · Aposentadoria futura: o card aposentadoria_futura ativo (lembretes) ou, até a ponte do To Do criá-lo (até 30 min),
-//    o pré-caso movido a Futuro;
+//  · Aposentadoria futura: o card aposentadoria_futura ativo (lembretes) ou, até o card nascer, o pré-caso movido a
+//    Futuro. Até 31/12/2026 (F602b) quem move a tarefa para 🙏 Aposentadorias Futuras é o colaborador, no To Do; o
+//    migrar.py liga o card novo ao pré-caso, e a data e a análise do desfecho valem no card (pcDoCard);
 //  · Futura com contribuição: a futura com plano de contribuições ativo (qualidade_planos), cujo Avisar liga o
 //    WhatsApp no primeiro dia útil do mês de cada pagamento (zap_gerar_avisos_qualidade). O escritório não confere
 //    o pagamento: a confirmação vem do CNIS na revisão.
@@ -66175,6 +66182,16 @@ function verExcluidos(){
 // ══════════════════════════════════════════════════════════════════════════
 const ABA_UNIDADE = 10;
 const UN_ROT = {orientacao:"Orientação", futuro:"Aposentadoria futura", contribuicao:"Futura com contribuição"};
+const UN_TIT = {orientacao:"orientação prestada, sem providência; o retorno combinado está em Prazos e tarefas",
+  futuro:"sem processo: o escritório acompanha a aposentadoria futura até o direito",
+  contribuicao:"sem processo: aposentadoria futura com contribuições a pagar; o WhatsApp avisa no mês de cada pagamento"};
+// a tarefa do CRM dada por feita (ou reaberta, no Desfazer)
+async function unMarcaTarefa(tf, feita){
+  if(!tf) return;
+  await api(`/rest/v1/tarefas?id=eq.${tf.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida:feita, concluida_em:feita ? new Date().toISOString() : null})}).catch(()=>{});
+  tf.concluida = feita;
+}
+const unRetorno = o => (o && o.tarefa_id && (D.tarefas||[]).find(t=>t.id===o.tarefa_id)) || null;
 function cardFuturoDe(cliId){
   return cardsApos().filter(l=>l.cliente_id===cliId)
     .sort((a, b)=>String(a.proximo_em||"9999").localeCompare(String(b.proximo_em||"9999")))[0] || null;
@@ -66224,8 +66241,10 @@ function unItens(c, u){
 }
 // a contagem só para o que está perto (30 dias) ou vencido: "em 400 dias" no direito provável não ajuda
 const unConta = iso => diasAte(iso) <= 30 ? tqConta(iso) : "";
+// o ano aparece quando não é o corrente: o direito provável de 2028 não pode ler como deste ano
+const unData = iso => iso.slice(0, 4)!==hoje().slice(0, 4) ? fmtBarra(iso) : tqDataLinha(iso);
 const unLinha = x => `<div class="tq-it un-it${x.forte ? " forte" : ""}"><span class="tq-selo">${esc(x.selo)}</span>
-  <div class="tq-txt"><span class="tq-data">${tqDataLinha(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div></div>
+  <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div></div>
   ${x.tarefa ? `<button type="button" class="btn-mini" onclick="concluirTarefaSolta('${x.tarefa}')" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
 const UN_MAX = 6;
 function unDatas(c, u){
@@ -66278,16 +66297,25 @@ function unNotas(c, u){
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){
   const o = (k.precaso||{}).orientacao||{}, quem = [((D.colPorId.get(o.por)||{}).nome||"").split(" ")[0], o.em ? fmtBarra(String(o.em).slice(0, 10)) : ""].filter(Boolean).join(", ");
+  // o retorno segue a tarefa: remarcada no Prazos e tarefas, a data é a dela; feita, o retorno aconteceu
+  const tf = unRetorno(o), ret = tf ? (tf.concluida ? "retorno feito" : tf.prazo ? fmtBarra(tf.prazo) : "sem data") : o.retomar_em ? fmtBarra(o.retomar_em) : "sem retorno combinado";
+  // F602b · até a ponte voltar, a tarefa do Escritório se conclui à mão no To Do; o mover_para sai quando ela se conclui
+  const todo = !PC_MOVER_LIGADO && k.mover_para===PC_MOVER_PARA.arquivo;
   return unCartao("un-etapa un-orient", "Orientação prestada",
     `<dl class="un-dl"><dt>Assunto</dt><dd>${esc(o.assunto||"—")}</dd><dt>Orientação</dt><dd>${esc(o.texto||"—")}</dd>
-      <dt>Retomar em</dt><dd>${o.retomar_em ? fmtBarra(o.retomar_em) : "sem retorno combinado"}</dd>${quem ? `<dt>Registrada</dt><dd>${esc(quem)}</dd>` : ""}</dl>
-    ${podeAtender() ? `<div class="un-bts"><button type="button" class="btn-mini forte" onclick="preCasoDaOrientacao('${c.id}')" title="O cliente voltou com providência: abre um pré-caso novo na lista Escritório">Pré-caso<span class="sr-only">: abrir um pré-caso novo</span></button>
+      <dt>Retomar em</dt><dd>${esc(ret)}</dd>${quem ? `<dt>Registrada</dt><dd>${esc(quem)}</dd>` : ""}</dl>
+    ${todo ? `<p class="meio-sub un-nota" data-un-todo>Falta concluir a tarefa da lista 🙋 Escritório no Microsoft To Do.</p>` : ""}
+    ${podeAtender() ? `<div class="un-bts"><button type="button" class="btn-mini forte" onclick="preCasoDaOrientacao('${c.id}','${k.id}')" title="O cliente voltou com providência: abre um pré-caso novo na lista Escritório e dá o retorno por feito">Virar pré-caso<span class="sr-only">: abrir um pré-caso novo</span></button>
       <button type="button" class="btn-mini" onclick="encerrarOrientacao('${c.id}','${k.id}')" title="Nada mais a fazer: o cliente sai da Orientação e fica inativo">Encerrar<span class="sr-only"> a orientação</span></button></div>` : ""}`);
 }
-async function preCasoDaOrientacao(cliId){
+async function preCasoDaOrientacao(cliId, casoId){
   if(!podeAtender()) return aviso("O pré-caso é aberto pelo advogado: a recepção faz o cadastro");
+  const tf = unRetorno(((D.casoPorId.get(casoId)||{}).precaso||{}).orientacao);
   abaAtiva = 2;
-  return abrirPreCasoDoMenu(cliId);
+  await abrirPreCasoDoMenu(cliId);
+  // o pré-caso nasceu: o retorno combinado na orientação cumpriu o papel
+  const c = D.cliPorId.get(cliId);
+  if(tf && !tf.concluida && c && pcDaFicha(c).lista.some(x=>!x.so_lembrete && x.caso_id)) await unMarcaTarefa(tf, true);
 }
 // o Encerrar da orientação: grava quem e quando, conclui a tarefa do retorno e desfaz em 30 segundos
 async function encerrarOrientacao(cliId, casoId){
@@ -66297,12 +66325,9 @@ async function encerrarOrientacao(cliId, casoId){
   const novo = {...antes, orientacao:{...o, encerrada_em:new Date().toISOString(), encerrada_por:(eu||{}).id||null}};
   try{ await patchCaso(casoId, {precaso:novo}); }catch(e){ return aviso("Não gravei — tente de novo"); }
   k.precaso = novo;
-  const tf = o.tarefa_id && (D.tarefas||[]).find(t=>t.id===o.tarefa_id && !t.concluida);
-  const marca = async feita => { if(!tf) return;
-    await api(`/rest/v1/tarefas?id=eq.${tf.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida:feita, concluida_em:feita ? new Date().toISOString() : null})}).catch(()=>{});
-    tf.concluida = feita; };
-  await marca(true);
-  avisoDesfazer("Orientação encerrada", async ()=>{ await patchCaso(casoId, {precaso:antes}); k.precaso = antes; await marca(false); abaAtiva = ABA_UNIDADE; montarSidebar(); render(); abrirFicha(cliId); }, 30000);
+  const tf0 = unRetorno(o), tf = tf0 && !tf0.concluida ? tf0 : null;
+  await unMarcaTarefa(tf, true);
+  avisoDesfazer("Orientação encerrada", async ()=>{ await patchCaso(casoId, {precaso:antes}); k.precaso = antes; await unMarcaTarefa(tf, false); abaAtiva = ABA_UNIDADE; montarSidebar(); render(); abrirFicha(cliId); }, 30000);
   abaAtiva = 0; montarSidebar(); render(); abrirFicha(cliId);
 }
 const UN_PASSOS = [["monitorando","Monitorando"],["analisado","Analisado"],["documentacao","Documentação (D-60)"],["pronto","Pronto (D-0)"]];
@@ -66310,19 +66335,26 @@ const unPlanejar = (c, l) => qualidadeDe(c.id).length ? "" : `<button type="butt
 function planejarUnidade(cliId, lid){
   return formQualidade(cliId, "", "unidade", {lembrete_id:lid||null, q:{modalidade:"mensal", finalidade:"aposentadoria", aviso_zap:true}});
 }
+// o que falta para o card nascer: até 31/12/2026 (F602b) o colaborador move a tarefa no To Do; com a ponte, ela move
+function unPendente(p){
+  if(!PC_MOVER_LIGADO) return "Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras: o card aparece na sincronização seguinte (de 30 em 30 minutos, das 10h às 23h).";
+  return p.ponte_falha ? "A tarefa não chegou ao Microsoft To Do: avise o Paulo." : "A tarefa está a caminho da lista 🙏 Aposentadorias Futuras do Microsoft To Do (até 30 minutos).";
+}
 function unFuturo(c, l, kf){
-  if(!l){   // o pré-caso já está em Futuro; o card nasce quando a ponte leva a tarefa ao To Do
+  if(!l){   // o pré-caso já está em Futuro e o card ainda não nasceu
     const p = (kf||{}).precaso||{};
     return unCartao("un-etapa un-futuro", "Benefício futuro",
       `<dl class="un-dl"><dt>Espécie</dt><dd>${esc(kf.beneficio || "Aposentadoria a definir")}</dd>
         <dt>Direito provável</dt><dd>${p.data_direito ? fmtBarra(p.data_direito) : "sem data"}</dd>
-        <dt>Etapa</dt><dd>${p.ponte_falha ? "a tarefa não chegou ao Microsoft To Do: avise o Paulo" : "a caminho da lista Aposentadorias Futuras do Microsoft To Do (até 30 minutos)"}</dd></dl>
+        <dt>Etapa</dt><dd>${p.analise_id ? "Analisado" : "Monitorando: registre a Análise de Direito"}</dd></dl>
+      <p class="meio-sub un-nota" data-un-todo>${esc(unPendente(p))}</p>
       ${unPlanejar(c, null) ? `<div class="un-bts">${unPlanejar(c, null)}</div>` : ""}`);
   }
-  // o Em atendimento fica entre o Monitorando e o Analisado: a análise é o próximo passo
-  const dd = dataDireitoDoCard(l), e = etapaDoCard(l), i = e==="atendimento" ? 1 : UN_PASSOS.findIndex(([x])=>x===e), al = alarmeDireito(l, c);
+  // o Em atendimento fica entre o Monitorando e o Analisado: nenhum passo é o atual até a análise
+  const dd = dataDireitoDoCard(l), e = etapaDoCard(l), i = e==="atendimento" ? 0.5 : UN_PASSOS.findIndex(([x])=>x===e), al = alarmeDireito(l, c);
   const pcLig = cardCrm(l).precaso_id && precasosDe(c).find(p=>p.id===cardCrm(l).precaso_id && !p.so_lembrete);
-  const crm = cardCrm(l), an = (crm.analise_id && (D.analises||[]).find(x=>x.id===crm.analise_id)) || analisesDe(c.id)[0], m = an && cenMelhor(an);
+  const crm = cardCrm(l), aid = crm.analise_id || pcDoCard(l).analise_id;
+  const an = (aid && (D.analises||[]).find(x=>x.id===aid)) || analisesDe(c.id)[0], m = an && cenMelhor(an);
   return unCartao("un-etapa un-futuro", "Benefício futuro",
     `${al ? `<p class="un-alarme" role="alert"><b>Direito alcançado ${al.dias ? `há ${plu(al.dias, "dia", "dias")}` : "hoje"}: protocolar já.</b> A aposentadoria começa no dia do pedido (Lei 8.213/91, art. 49).</p>` : ""}
     <dl class="un-dl"><dt>Espécie</dt><dd>${esc(especieDoCard(l) || "Aposentadoria a definir")}</dd>
@@ -66333,7 +66365,7 @@ function unFuturo(c, l, kf){
     <div class="un-bts"><button type="button" class="btn-mini forte" onclick="abrirAtendimentoDoCard('${c.id}','${l.id}')" title="${pcLig ? "Continuar o atendimento ligado a este card" : "Abrir o atendimento ligado a este card"}">Atender<span class="sr-only"> pelo card</span></button>
       <button type="button" class="btn-mini" onclick="verAposFuturas('${c.id}')" title="Abrir o card inteiro: checklist, data do direito e histórico">Abrir<span class="sr-only"> o card inteiro</span></button>
       ${unPlanejar(c, l)}
-      <select class="card-arquivar" aria-label="Arquivar o card" onchange="if(this.value){arquivarCard('${l.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select></div>`);
+      <select class="card-arquivar" aria-label="Arquivar o card" onchange="if(this.value){arquivarUnidade('${c.id}','${l.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select></div>`);
 }
 // a Futura com contribuição: os planos, os próximos pagamentos e o Avisar (o aviso já passado não aparece)
 function unContribuicoes(c, l){
@@ -66341,7 +66373,7 @@ function unContribuicoes(c, l){
   const planos = qs.map(q=>`<div class="un-plano"><b>${esc(qualGuia(q))}${q.valor ? ` · ${esc(qualValor(q.valor))}` : ""}</b>
       <small class="meio-sub">${esc(QUAL_MODOS[q.modalidade]||q.modalidade)} · ${esc(qualFim(q))}</small>
       ${(px=>px.length ? `<ul class="un-lista">${px.map(d=>{ const av = q.aviso_zap && qualidadeAviso(d);
-        return `<li><span class="un-data">${fmtBarra(d)}</span><span class="un-txt">pagar até${av && av >= hj ? ` <small class="meio-sub">· aviso ${fmtBarra(av).slice(0, 5)}</small>` : ""}</span></li>`; }).join("")}</ul>` : `<p class="meio-sub">Sem pagamento por vir.</p>`)(qualidadeProximos(q, 3))}
+        return `<li class="un-pag"><span class="un-txt">pagar até <b>${fmtBarra(d)}</b>${av && av >= hj ? ` <small class="meio-sub">· aviso no WhatsApp em ${fmtBarra(av).slice(0, 5)}</small>` : ""}</span></li>`; }).join("")}</ul>` : `<p class="meio-sub">Sem pagamento por vir.</p>`)(qualidadeProximos(q, 3))}
       <div class="un-bts"><button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""}" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
         title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">Avisar<span class="sr-only">${q.aviso_zap ? ": ligado" : ": desligado"}</span></button>
         <button type="button" class="btn-mini" onclick="verQualidade('${c.id}')" title="Abrir o plano: calendário e avisos enviados">Abrir<span class="sr-only"> o plano</span></button>
@@ -66355,13 +66387,38 @@ function painelUnidade(c){
   const etapa = u.etapa==="orientacao" ? unOrientacao(c, u.k)
     : `<div class="un-pilha">${unFuturo(c, u.l, u.kf)}${u.etapa==="contribuicao" ? unContribuicoes(c, u.l) : ""}</div>`;
   return `<div class="un" data-etapa="${u.etapa}">
-    <div class="un-cab"><span class="un-selo un-selo-${u.etapa}">${esc(UN_ROT[u.etapa])}</span></div>
     ${barraPergunteIA(null, u.etapa==="orientacao" ? "orientacao" : "futura", c.id)}
     <div class="un-grade">${unDatas(c, u)}${unNotas(c, u)}${etapa}</div></div>`;
 }
+// o Arquivar da unidade: o card arquiva com o motivo e, havendo plano de contribuições, o plano e o aviso pelo WhatsApp
+// se encerram junto (já marcado para quem faleceu, aposentou, desistiu ou ficou sem direito)
+const UN_FIM_PLANO = ["Faleceu", "Já aposentado", "Desistiu", "Sem direito"];
+async function arquivarUnidade(cliId, lid, motivo){
+  if(!motivo) return;
+  const qs = qualidadeDe(cliId);
+  let fim = false;
+  if(qs.length){
+    const enc = UN_FIM_PLANO.includes(motivo);
+    const v = await pedirPc("Arquivar o card", `<p class="meio-sub">Motivo: ${esc(motivo)}. O cliente tem ${qs.length > 1 ? `${qs.length} planos` : "um plano"} de contribuições${qs.some(q=>q.aviso_zap) ? ", com aviso pelo WhatsApp" : ""}.</p>
+      <label>Plano de contribuições <select data-pcm="plano"><option value="fim"${enc ? " selected" : ""}>encerrar o plano e o aviso</option><option value="manter"${enc ? "" : " selected"}>manter o plano</option></select></label>`, "Arquivar");
+    if(!v) return repintarFicha();   // o seletor volta ao Arquivar…
+    fim = v.plano==="fim";
+  }
+  if(!await arquivarCard(lid, motivo)) return;
+  if(!fim) return;
+  let falhou = 0;
+  for(const q of qs){
+    try{ await api(`/rest/v1/qualidade_planos?id=eq.${q.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})}); q.ativo = false; }
+    catch(e){ falhou++; }
+  }
+  aviso(falhou ? "Card arquivado, mas o plano de contribuições não se encerrou: encerre no Abrir do plano"
+    : `Card arquivado: ${motivo}; plano de contribuições encerrado${motivo==="Faleceu" ? " — avalie a pensão por morte aos dependentes" : ""}`, !!falhou || motivo==="Faleceu");
+  repintarFicha();
+}
 // F1178 · o desfecho Futura do caso em formação: o pré-caso vai a Futuro com a data do direito (a da análise já vem
-// preenchida) e, marcada a contribuição, o plano abre em seguida. A ponte do To Do leva a tarefa a Aposentadorias
-// Futuras e cria o card; o pré-caso que já veio de um card atualiza o card com a análise.
+// preenchida) e, marcada a contribuição, o plano abre em seguida. O card nasce quando a tarefa chega a 🙏 Aposentadorias
+// Futuras (até 31/12/2026, movida à mão no To Do; F602b) e mostra a data e a análise do pré-caso (pcDoCard); o
+// pré-caso que já veio de um card atualiza o card com a análise.
 async function futuraDoPc(cliId, casoId){
   const c = D.cliPorId.get(cliId), k = D.casoPorId.get(casoId); if(!c || !k) return;
   const a = analisesDaVez(c)[0] || null, b = baseDesfecho(c, a);

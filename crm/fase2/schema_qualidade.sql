@@ -115,6 +115,8 @@ update zap_avisos set descricao = 'Manutenção da qualidade de segurado — 1º
 -- frase fica como está; a função troca a frase antiga se o marcador faltar)
 update zap_avisos set texto = replace(texto, 'para manter a sua qualidade de segurado', '{finalidade}')
  where chave = 'qualidade_pagamento' and position('{finalidade}' in texto) = 0;
+update zap_avisos set descricao = 'Pagamento do plano de contribuições — 1º dia útil do mês do pagamento'
+ where chave = 'qualidade_pagamento' and descricao = 'Manutenção da qualidade de segurado — 1º dia útil do mês do pagamento';
 
 -- Roda de hora em hora (cron abaixo), mas só manda no primeiro dia útil do mês
 -- do pagamento. Idempotente: a chave do mês e o plano impedem a segunda mensagem.

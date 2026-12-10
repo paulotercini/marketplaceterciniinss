@@ -25,13 +25,14 @@ const E = "c0000000-0000-0000-0000-000000000e75", F = "c0000000-0000-0000-0000-0
 const KG = "b0000000-0000-0000-0000-000000000a75", KH = "b0000000-0000-0000-0000-000000000b75";
 const I = "c0000000-0000-0000-0000-000000000c75", J = "c0000000-0000-0000-0000-000000000d75";
 const KI = "b0000000-0000-0000-0000-000000000c75", KI2 = "b0000000-0000-0000-0000-0000000c2c75", KJ = "b0000000-0000-0000-0000-000000000d75";
+const K = "c0000000-0000-0000-0000-000000000175", KK = "b0000000-0000-0000-0000-000000000175", LJ = "l0000000-0000-0000-0000-000000000d75";
 const LE = "l0000000-0000-0000-0000-000000000e75", LF = "l0000000-0000-0000-0000-000000000f75", QF = "q0000000-0000-0000-0000-000000000f75";
 const iso = n => { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
 const br = s => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
 const caso = o => ({ titulo: "", protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {}, marcadores: [], ...o });
 const cli = (id, nome, tel) => ({ id, nome, cpf: "700100" + id.slice(-5), telefone: `(16) 55000000${tel}`, campos: {}, criado_em: "2025-01-01T12:00:00Z" });
 T.clientes.push(cli(E, "Cliente Teste Futura", "51"), cli(F, "Cliente Teste Contribui", "52"), cli(G, "Cliente Teste Orientado", "53"), cli(H, "Cliente Teste Formacao", "54"),
-  cli(I, "Cliente Teste Antigo", "55"), cli(J, "Cliente Teste Desfecho", "56"));
+  cli(I, "Cliente Teste Antigo", "55"), cli(J, "Cliente Teste Desfecho", "56"), cli(K, "Cliente Teste Falha", "57"));
 const DIR = iso(400);
 T.lembretes.push({ id: LE, cliente_id: E, tipo: "aposentadoria_futura", titulo: "Aposentadoria por idade", ativo: true, proximo_em: iso(340), todo_prazo: iso(30),
   detalhes: { anotacoes: [{ data: iso(-3), texto: "Cliente informou que segue trabalhando registrado." }] }, crm: { etapa: "analisado", data_direito: DIR, data_fonte: "análise de direito", analise_id: "a-e" } },
@@ -48,7 +49,9 @@ T.casos.push(caso({ id: KG, cliente_id: G, titulo: "Cliente Teste Orientado", fa
     precaso: { id: "pc_i1", orientacao: { assunto: "BPC", texto: "Sem renda declarada.", em: "2026-10-01T12:00:00Z" } }, criado_em: "2026-09-20T12:00:00Z" }),
   caso({ id: KI2, cliente_id: I, titulo: "Cliente Teste Antigo", fase: "encerrado", pre_caso: false, encerrado_em: "2026-12-01T12:00:00Z", criado_em: "2026-11-05T12:00:00Z" }),
   caso({ id: KJ, cliente_id: J, titulo: "Cliente Teste Desfecho", fase: "escritorio", pre_caso: true, precaso: { id: "pc_j1", especie: "Aposentadoria por idade" },
-    beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", todo_task_id: "t-j", criado_em: "2026-11-01T12:00:00Z" }));
+    beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", todo_task_id: "t-j", criado_em: "2026-11-01T12:00:00Z" }),
+  caso({ id: KK, cliente_id: K, titulo: "Cliente Teste Falha", fase: "escritorio", pre_caso: true, precaso: { id: "pc_k1", especie: "Aposentadoria por idade" },
+    beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", criado_em: "2026-11-01T12:00:00Z" }));
 const DJ = iso(500);
 T.analises_direito.push({ id: "a-e", cliente_id: E, data_analise: iso(-20), cenarios: [{ regra: "Transição EC 103, art. 18", data: DIR, melhor: true }], detalhes: {} },
   { id: "a-j", cliente_id: J, data_analise: iso(-1), cenarios: [{ regra: "Regra permanente", data: DJ, melhor: true }], detalhes: { data_direito: DJ } });
@@ -84,13 +87,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const abrir = async id => { await p.evaluate(i => { clienteAberto = null; _atendAberto.delete(i); abrirFicha(i); }, id); await p.waitForTimeout(700); };
   const txt = s => p.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, " ").trim()).join(" | "), s);
   const abas = () => p.evaluate(() => [...document.querySelectorAll(".mt")].filter(b => b.offsetParent).map(b => b.textContent.trim()));
+  const selo = () => txt("#detalhe .cli-st");
+  const avisoTxt = () => p.evaluate(() => (document.getElementById("aviso") || {}).textContent || "");
 
   // E · aposentadoria futura sem plano: abre na unidade
   await abrir(E);
   conf("a ficha da futura abre na aba da etapa", await p.evaluate(() => abaAtiva === ABA_UNIDADE && !!document.querySelector(".painel.ativo .un")));
   const aE = await abas();
   conf(`o menu tem a aba Futura (${aE.join(", ")})`, aE.includes("Futura"));
-  conf("o selo diz Aposentadoria futura", (await txt(".un-selo")) === "Aposentadoria futura");
+  conf("o selo ao lado do nome diz Aposentadoria futura", /^Aposentadoria futura$/.test(await selo()) && !(await p.evaluate(() => document.querySelector(".un-cab"))));
   conf("Pergunte à IA no alto, sobre a aposentadoria futura", await p.evaluate(() => { const u = document.querySelector(".un"), b = u.querySelector(".ia-barra"), g = u.querySelector(".un-grade");
     return !!b && !!g && (b.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && /aposentadoria futura/.test(b.querySelector("input").placeholder); }));
   conf("três colunas lado a lado na tela larga", await p.evaluate(() => { const g = document.querySelector(".un-grade"); const cs = [...g.children].map(x => x.getBoundingClientRect());
@@ -98,10 +103,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const pz = await txt(".un-tq");
   conf("Prazos e tarefas no cartão do caso em formação: o prazo do To Do, o pedido de documentos e o direito provável", await p.evaluate(() => !!document.querySelector(".un .tq .tq-cab"))
     && pz.includes(br(iso(30)).slice(0, 5)) && /Prazo no To Do/.test(pz) && /Juntar os documentos/.test(pz) && pz.includes(br(DIR).slice(0, 5)) && /Direito provável/.test(pz) && !/Concluir em/.test(pz));
+  conf("a data de outro ano traz o ano (o direito provável de daqui a 400 dias)", pz.includes(br(DIR)));
   conf("Anotações do escritório: a do To Do, com Escrever", /segue trabalhando registrado/.test(await txt(".un-notas")) && /Escrever/.test(await txt(".un-notas .db-cab")));
   const bf = await txt(".un-futuro");
   conf("Benefício futuro: espécie, regra, data provável e etapa, com Atender, Abrir e Arquivar", /Aposentadoria por idade/.test(bf) && /Transição EC 103, art\. 18/.test(bf) && bf.includes(br(DIR)) && /Analisado/.test(bf) && /Atender/.test(bf) && /Abrir/.test(bf) && /Arquivar/.test(bf));
   conf("a futura sem plano não tem o cartão Contribuições: o Planejar fica no Benefício futuro", await p.evaluate(() => !document.querySelector(".un-contrib")) && /Planejar/.test(bf));
+  // o Em atendimento fica entre o Monitorando e o Analisado: nenhum passo é o atual
+  await p.evaluate(l => { const c = D.lembretes.find(x => x.id === l); c._crm = c.crm; c.crm = { ...c.crm, etapa: "atendimento", analise_id: null }; repintarFicha(); }, LE);
+  await p.waitForTimeout(200);
+  conf("Em atendimento: o Monitorando feito e nenhum passo marcado como atual", await p.evaluate(() => !document.querySelector(".un-passos [aria-current]")
+    && document.querySelector(".un-passos li").classList.contains("ok") && !document.querySelector(".un-passos li.at")) && /Em atendimento/i.test(await txt(".un-futuro")));
+  await p.evaluate(l => { const c = D.lembretes.find(x => x.id === l); c.crm = c._crm; delete c._crm; repintarFicha(); }, LE);
+  await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(OUT, "01-futura.png"), fullPage: true });
 
   // nova tarefa do cliente pela unidade
@@ -126,7 +139,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // F · futura com contribuição
   await abrir(F);
-  conf("o selo diz Futura com contribuição", (await txt(".un-selo")) === "Futura com contribuição");
+  conf("o selo ao lado do nome diz Futura com contribuição", /^Futura com contribuição$/.test(await selo()));
   const ct = await txt(".un-contrib");
   conf("Contribuições: a guia, o valor, a forma, a finalidade e os próximos vencimentos", /GPS código 1406/.test(ct) && /303,60/.test(ct) && /todo mês/.test(ct) && /aposentadoria/.test(ct) && ct.includes(br(iso(10))));
   conf("o Avisar começa desligado", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "false"));
@@ -135,16 +148,19 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(500);
   const wQ = banco.escritas.find(x => x.m === "PATCH" && x.t === "qualidade_planos");
   conf("o Avisar liga o WhatsApp automático do plano", wQ && wQ.corpo.aviso_zap === true);
-  conf("e o cartão mostra o aviso ligado, com a data do aviso", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "true") && /aviso \d\d\/\d\d/.test(await txt(".un-contrib")) && /1º dia útil do mês/.test(await txt(".un-contrib")));
+  conf("e o cartão mostra o aviso ligado, com a data do aviso", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "true") && /aviso no WhatsApp em \d\d\/\d\d/.test(await txt(".un-contrib")) && /1º dia útil do mês/.test(await txt(".un-contrib")));
+  conf("cada vencimento lê \"pagar até dd/mm/aaaa\"", /pagar até \d\d\/\d\d\/\d{4}/.test(await txt(".un-contrib li")));
   conf("o aviso cuja data já passou não aparece", await p.evaluate(() => [...document.querySelectorAll(".un-contrib li")].every(li => {
-    const m = li.textContent.match(/^(\d\d)\/(\d\d)\/(\d{4})/), d = m && `${m[3]}-${m[2]}-${m[1]}`; return !d || qualidadeAviso(d) >= hoje() || !/aviso/.test(li.textContent); })));
+    const m = li.textContent.match(/pagar até (\d\d)\/(\d\d)\/(\d{4})/), d = m && `${m[3]}-${m[2]}-${m[1]}`; return !d || qualidadeAviso(d) >= hoje() || !/aviso/.test(li.textContent); })));
   await p.screenshot({ path: path.join(OUT, "02-contribuicao.png"), fullPage: true });
 
   // G · orientação
   await abrir(G);
   conf("a orientação abre na aba Orientação", (await abas()).includes("Orientação") && await p.evaluate(() => abaAtiva === ABA_UNIDADE));
   const or = await txt(".un-orient");
-  conf("Orientação prestada: assunto, orientação e retomar em, com Pré-caso", /revisão da RMI/.test(or) && /carta de concessão/.test(or) && or.includes(br(iso(40))) && /Pré-caso/.test(or));
+  conf("Orientação prestada: assunto, orientação e retomar em, com Virar pré-caso", /revisão da RMI/.test(or) && /carta de concessão/.test(or) && or.includes(br(iso(40))) && /Virar pré-caso/.test(or));
+  conf("o selo ao lado do nome diz Orientação", /^Orientação$/.test(await selo()));
+  conf("sem o mover_para, nada falta no To Do", !(await p.evaluate(() => document.querySelector(".un-orient [data-un-todo]"))));
   conf("o retomar entra em Prazos e tarefas", (await txt(".un-tq")).includes(br(iso(40)).slice(0, 5)) && /Retomar a orientação/.test(await txt(".un-tq")));
   conf("a orientação não se repete nas Anotações", !/Aguardar a carta/.test(await txt(".un-notas")));
   conf("o cartão tem Pré-caso e Encerrar", /Encerrar/.test(or));
@@ -155,6 +171,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const wE = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.precaso);
   conf("Encerrar grava quando a orientação acabou", wE && wE.corpo.precaso.orientacao.encerrada_em && wE.corpo.precaso.orientacao.assunto === "revisão da RMI");
   conf("e a ficha sai da unidade (sem a aba Orientação, selo de inativo)", await p.evaluate(() => abaAtiva === 0) && !(await abas()).includes("Orientação") && !/Orientação prestada/.test(await txt("#detalhe")));
+  banco.escritas.length = 0;
+  await p.click("#aviso .aviso-bt");
+  await p.waitForTimeout(700);
+  const wDz = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.precaso);
+  conf("Desfazer devolve a orientação aberta e a ficha à aba Orientação", wDz && wDz.corpo.precaso.orientacao && !wDz.corpo.precaso.orientacao.encerrada_em
+    && await p.evaluate(() => abaAtiva === ABA_UNIDADE) && (await abas()).includes("Orientação"));
 
   // I · a orientação antiga não volta a valer depois de um caso aberto após ela
   await abrir(I);
@@ -173,13 +195,49 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.click("#pcm-ok");
   await p.waitForTimeout(900);
   const wC = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.precaso && x.corpo.precaso.orientacao);
-  conf("Orientar encerra o pré-caso com a orientação e conclui a tarefa do To Do", wC && wC.corpo.fase === "encerrado" && wC.corpo.mover_para === "concluir" && wC.corpo.precaso.orientacao.retomar_em === iso(60) && wC.corpo.precaso.arquivo.motivo === "Orientação");
+  conf("Orientar encerra o pré-caso com a orientação e pede a conclusão da tarefa do To Do (mover_para concluir)", wC && wC.corpo.fase === "encerrado" && wC.corpo.mover_para === "concluir" && wC.corpo.precaso.orientacao.retomar_em === iso(60) && wC.corpo.precaso.arquivo.motivo === "Orientação");
+  conf("até 31/12 (ponte desligada) o aviso manda concluir a tarefa no To Do", /conclua a tarefa da lista 🙋 Escritório no Microsoft To Do/.test(await avisoTxt()));
   const wR = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas");
   conf("o retorno combinado vira tarefa do CRM na data", wR && wR.corpo.cliente_id === H && wR.corpo.prazo === iso(60) && /retomar a orientação/.test(wR.corpo.titulo));
   conf("a tarefa é criada antes e o id dela fica na orientação", wR && wC && wC.corpo.precaso.orientacao.tarefa_id === (await p.evaluate(() => (D.tarefas.find(t => /retomar a orientação/.test(t.titulo || "") && t.cliente_id === clienteAberto) || {}).id)));
   conf("a ficha passa à aba Orientação", await p.evaluate(() => abaAtiva === ABA_UNIDADE) && /aposentadoria por idade/.test(await txt(".un-orient")));
   conf("o retorno aparece uma vez só, como tarefa com Feita", await p.evaluate(d => [...document.querySelectorAll(".painel.ativo .un-tq .tq-it")].filter(e => e.textContent.includes(d)).length === 1, br(iso(60)).slice(0, 5))
     && /Retorno/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
+  conf("o cartão diz o que falta no To Do enquanto a tarefa não se conclui", /Falta concluir a tarefa da lista 🙋 Escritório/.test(await txt(".un-orient")));
+  // o retorno segue a tarefa: remarcada, o cartão mostra a data nova; Feita, mostra o retorno feito
+  await p.evaluate(d => { const t = D.tarefas.find(x => /retomar a orientação/.test(x.titulo || "") && x.cliente_id === clienteAberto); t.prazo = d; repintarFicha(); }, iso(70));
+  await p.waitForTimeout(200);
+  conf("Retomar em segue a data da tarefa remarcada", (await txt(".un-orient")).includes(br(iso(70))) && !(await txt(".un-orient")).includes(br(iso(60))));
+  banco.escritas.length = 0;
+  await p.click('.painel.ativo .un-tq .tq-it:has-text("Retorno") button:has-text("Feita")');
+  await p.waitForTimeout(600);
+  const wFe = banco.escritas.find(x => x.m === "PATCH" && x.t === "tarefas");
+  conf("Feita dá a tarefa do retorno por concluída", wFe && wFe.corpo.concluida === true && /retorno feito/.test(await txt(".un-orient")) && !/Retorno/.test(await txt(".un-tq")));
+  // Virar pré-caso: o pré-caso nasce e o retorno combinado se dá por feito
+  await p.evaluate(() => { const t = D.tarefas.find(x => /retomar a orientação/.test(x.titulo || "") && x.cliente_id === clienteAberto); t.concluida = false; repintarFicha(); });
+  await p.waitForTimeout(200);
+  banco.escritas.length = 0;
+  await p.click('.un-orient button:has-text("Virar pré-caso")');
+  await p.waitForTimeout(1200);
+  const wPn = banco.escritas.find(x => x.m === "POST" && x.t === "casos" && x.corpo.pre_caso), wPt = banco.escritas.find(x => x.m === "PATCH" && x.t === "tarefas");
+  conf("Virar pré-caso abre o pré-caso novo e conclui a tarefa do retorno", wPn && wPn.corpo.cliente_id === H && wPt && wPt.corpo.concluida === true
+    && await p.evaluate(() => !etapaUnidade(clienteAberto) && abaAtiva !== ABA_UNIDADE));
+
+  // K · se a orientação não grava, a tarefa do retorno criada antes se conclui (nada fica pendurado)
+  await abrir(K);
+  banco.escritas.length = 0;
+  await p.evaluate(() => { window._pcOrig = patchCaso; patchCaso = async () => { throw new Error("falha simulada"); }; });
+  await p.evaluate(([c, k]) => { moverPreCaso(c, k, "orientacao"); }, [K, KK]);
+  await p.waitForSelector('[data-pcm="assunto"]');
+  await p.fill('[data-pcm="assunto"]', "BPC");
+  await p.fill('[data-pcm="texto"]', "Sem renda; voltar com o CadÚnico.");
+  await p.fill('[data-pcm="retomar"]', iso(20));
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(900);
+  await p.evaluate(() => { patchCaso = window._pcOrig; });
+  const wKp = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas"), wKc = banco.escritas.find(x => x.m === "PATCH" && x.t === "tarefas");
+  conf("falha ao gravar a orientação: a tarefa do retorno se conclui e o pré-caso fica vivo", wKp && wKc && wKc.corpo.concluida === true
+    && /Não foi possível gravar/.test(await avisoTxt()) && await p.evaluate(k => D.casoPorId.get(k).fase === "escritorio" && !etapaUnidade(clienteAberto), KK));
 
   // J · o desfecho Futura: a data da análise vem preenchida; com contribuições, o plano abre em seguida
   await abrir(J);
@@ -195,16 +253,34 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("com contribuições a fazer, o plano abre já como aposentadoria", await p.evaluate(() => !!document.querySelector("#modal .mq-modal") && document.getElementById("mq-fim-de").value === "aposentadoria"));
   await p.evaluate(() => fecharCaixa());
   await p.waitForTimeout(300);
-  conf("a ficha mostra a Futura enquanto o card vem do To Do", await p.evaluate(() => abaAtiva === ABA_UNIDADE) && /a caminho da lista Aposentadorias Futuras/.test(await txt(".un-futuro")) && (await txt(".un-tq")).includes(br(DJ).slice(0, 5)));
+  conf("até o card nascer, a Futura manda mover a tarefa no To Do (ponte desligada até 31/12)", await p.evaluate(() => abaAtiva === ABA_UNIDADE)
+    && /Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras/.test(await txt(".un-futuro")) && /Analisado/.test(await txt(".un-futuro")) && (await txt(".un-tq")).includes(br(DJ)));
+  conf("e o aviso do desfecho diz o mesmo", /mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do/.test(await avisoTxt()));
+  // a tarefa movida à mão vira card no To Do e o migrar.py liga o card ao pré-caso: a data e a análise do desfecho valem no card
+  await p.evaluate(([c, k, l]) => { const kk = D.casoPorId.get(k); kk.mover_para = null; kk.precaso = { ...kk.precaso, lembrete_id: l };
+    D.lembretes.push({ id: l, cliente_id: c, tipo: "aposentadoria_futura", titulo: "Aposentadoria futura", ativo: true, detalhes: {}, crm: {} }); repintarFicha(); }, [J, KJ, LJ]);
+  await p.waitForTimeout(300);
+  const bJ = await txt(".un-futuro");
+  conf("o card ligado mostra a data e a análise do desfecho (regra, etapa Analisado)", bJ.includes(br(DJ)) && /desfecho do atendimento/.test(bJ) && /Regra permanente/.test(bJ) && /Analisado/.test(bJ) && !/Falta mover/.test(bJ));
 
-  // E · Arquivar pela unidade: o card sai e a ficha volta ao Cadastro
+  // E · Arquivar pela unidade (sem plano, sem pergunta): o card sai e a ficha volta ao Cadastro
   await abrir(E);
+  banco.escritas.length = 0;
   await p.selectOption(".un-futuro .card-arquivar", { index: 1 });
   await p.waitForTimeout(900);
-  conf("Arquivar pela unidade tira a aba Futura e volta ao Cadastro", await p.evaluate(() => abaAtiva === 0 && !document.querySelector(".painel.ativo .un")) && !(await abas()).includes("Futura"));
+  conf("Arquivar pela unidade tira a aba Futura e volta ao Cadastro", await p.evaluate(() => abaAtiva === 0 && !document.querySelector(".painel.ativo .un")) && !(await abas()).includes("Futura")
+    && banco.escritas.some(x => x.m === "PATCH" && x.t === "lembretes" && x.corpo.ativo === false) && !banco.escritas.some(x => x.t === "qualidade_planos"));
 
 
   // celular: as colunas viram pilha
+  // as colunas seguem a largura da ficha (container), não a da tela: três só com folga
+  const colunas = () => p.evaluate(() => { const u = document.querySelector(".painel.ativo .un"), g = u.querySelector(".un-grade"), cs = getComputedStyle(u);
+    const w = u.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return { n: getComputedStyle(g).gridTemplateColumns.split(" ").length, w }; });
+  await p.setViewportSize({ width: 1180, height: 900 });
+  await abrir(F);
+  const c1180 = await colunas();
+  conf(`1180 px: a grade segue a largura da ficha (${c1180.w} px, ${c1180.n} colunas)`, c1180.n === (c1180.w > 940 ? 3 : c1180.w > 600 ? 2 : 1));
   await p.setViewportSize({ width: 820, height: 900 });
   await abrir(F);
   conf("tela média: duas colunas e o cartão da etapa embaixo", await p.evaluate(() => { const g = document.querySelector(".un-grade"); return getComputedStyle(g).gridTemplateColumns.split(" ").length === 2; }));
@@ -213,14 +289,34 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(300);
   await abrir(F);
-  conf("celular: a aba Futura e uma coluna, com o cartão da etapa primeiro (Benefício futuro, Contribuições, Prazos, Anotações) e sem o selo repetido", await p.evaluate(() => {
-    const g = document.querySelector(".painel.ativo .un-grade"), ab = [...document.querySelectorAll(".cel-abas button")].map(b => b.textContent.trim());
-    const ys = [".un-futuro", ".un-contrib", ".un-tq", ".un-notas"].map(q => document.querySelector(".painel.ativo " + q).getBoundingClientRect().top);
+  conf("celular: a aba Futura e uma pilha na ordem das colunas (Prazos, Anotações, Benefício futuro, Contribuições), com o fim livre dos botões flutuantes", await p.evaluate(() => {
+    const u = document.querySelector(".painel.ativo .un"), g = u.querySelector(".un-grade"), ab = [...document.querySelectorAll(".cel-abas button")].map(b => b.textContent.trim());
+    const ys = [".un-tq", ".un-notas", ".un-futuro", ".un-contrib"].map(q => document.querySelector(".painel.ativo " + q).getBoundingClientRect().top);
     return !!g && getComputedStyle(g).gridTemplateColumns.split(" ").length === 1 && ab.includes("Futura") && ys.every((y, i) => !i || y > ys[i - 1])
-      && !document.querySelector(".painel.ativo .un-cab").offsetParent; }));
+      && parseFloat(getComputedStyle(u).paddingBottom) >= 96; }));
   await p.setViewportSize({ width: 390, height: 2400 });
   await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(OUT, "05-celular.png") });
+
+  // F · Arquivar com plano de contribuições: pergunta o destino do plano (Não voltou mantém; Faleceu encerra)
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await abrir(F);
+  banco.escritas.length = 0;
+  await p.selectOption(".un-futuro .card-arquivar", "Não voltou");
+  await p.waitForSelector('[data-pcm="plano"]');
+  conf("Não voltou: o plano fica marcado para manter", await p.evaluate(() => document.querySelector('[data-pcm="plano"]').value === "manter"));
+  await p.click("#pcm-nao");
+  await p.waitForTimeout(400);
+  conf("Cancelar não arquiva nada e o seletor volta ao Arquivar", !banco.escritas.length && await p.evaluate(() => document.querySelector(".un-futuro .card-arquivar").value === ""));
+  await p.selectOption(".un-futuro .card-arquivar", "Faleceu");
+  await p.waitForSelector('[data-pcm="plano"]');
+  conf("Faleceu: o plano já vem marcado para encerrar", await p.evaluate(() => document.querySelector('[data-pcm="plano"]').value === "fim"));
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(900);
+  const wAl = banco.escritas.find(x => x.m === "PATCH" && x.t === "lembretes"), wAq = banco.escritas.find(x => x.m === "PATCH" && x.t === "qualidade_planos");
+  conf("Arquivar encerra o card e o plano (o WhatsApp para de avisar) e lembra a pensão por morte", wAl && wAl.corpo.ativo === false && wAq && wAq.corpo.ativo === false
+    && /pensão por morte/.test(await avisoTxt()) && await p.evaluate(() => abaAtiva === 0 && !qualidadeDe(clienteAberto).length));
+
 
   conf("sem erro de página", !erros.length || (console.log(erros), false));
   await nav.close(); s.close();

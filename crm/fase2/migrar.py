@@ -894,7 +894,10 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
         To Do volta à vida na MESMA linha (Ativo ou caso, conforme a lista);
     (c) Futuro cujo card foi concluído ou apagado vira Arquivo;
     (d) Arquivo cujo card foi reaberto volta a Futuro.
-    A linha com mover_para é da ponte (ponte_precaso.py) e fica de fora.
+    A linha com mover_para é da ponte (ponte_precaso.py) e fica de fora, salvo
+    o Futura do CRM (F1178): até a ponte voltar (F602b), quem move a tarefa
+    para as Aposentadorias Futuras é o colaborador, e o card novo e único do
+    cliente se liga ao pré-caso, com a marca limpa.
     Devolve (patches de casos, patches de lembretes, encerrar que sobrou)."""
     agora = agora or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     lembs = mapa.get("lembretes") or []
@@ -911,18 +914,22 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
     # (a) Ativo -> Futuro ou Arquivo
     for cid, titulo in encerrar:
         o = orfaos_por_id.get(cid) or {}
-        if not o.get("pre_caso") or o.get("mover_para"):
+        cards = card_vivo.get(o.get("cliente_id")) or []
+        futura = o.get("mover_para") in APOS_LISTAS and len(cards) == 1
+        if not o.get("pre_caso") or (o.get("mover_para") and not futura):
             resto.append((cid, titulo))
             continue
         p = dict(o.get("precaso") or {})
-        cards = card_vivo.get(o.get("cliente_id")) or []
+        corpo = {"fase": "encerrado", "encerrado_em": agora, "precaso": p}
         if len(cards) == 1:
             p.update(so_lembrete=True, lembrete_id=cards[0])
             p.pop("arquivo", None)
             card_vivo[o.get("cliente_id")] = []
+            if futura:
+                corpo["mover_para"] = None
         else:
             p["arquivo"] = {"em": agora, "origem": "todo"}
-        pc_patch.append((cid, {"fase": "encerrado", "encerrado_em": agora, "precaso": p}))
+        pc_patch.append((cid, corpo))
 
     # (b) Futuro -> Ativo ou caso, na mesma linha
     orf = set(orfaos_por_id)
