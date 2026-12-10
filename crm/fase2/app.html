@@ -32050,6 +32050,7 @@ async function arquivarCard(lid, motivo, fimJa){   // fimJa: o plano já decidid
 // o atendimento nasce do card: o pré-caso fica ligado a ele e a ficha abre na Identificação, em tela cheia
 async function abrirAtendimentoDoCard(cliId, lid){
   const c = D.cliPorId.get(cliId), l = (D.lembretes||[]).find(x=>x.id===lid); if(!c || !l) return;
+  esconderDesfazer();   // F1180 · o Desfazer da Futura, depois do atendimento aberto, deixaria dois pré-casos
   if(await abrirCasoDoCard(l)) return;   // F236
   let pc = precasosDe(c).find(p=>p.lembrete_id===lid && !p.so_lembrete);
   if(!pc){
@@ -61658,6 +61659,7 @@ async function gravarPrecasos(cliId, pcs){
 }
 async function novoPreCaso(cliId){
   if(!podeAtender()) return aviso("O atendimento é aberto pelo advogado: a recepção faz o cadastro");
+  esconderDesfazer();   // F1180 · idem: o Desfazer anterior não reabre outro pré-caso ao lado deste
   mesaAberta.add("b1"); // F55 · atendimento novo nasce com o passo 1 à vista
   const pcs = [...precasosDe(D.cliPorId.get(cliId))];
   const id = "pc_"+Date.now().toString(36);
@@ -62481,7 +62483,7 @@ async function notaChecklistToggle(cliId, idx, ci){
 // URGENTE por padrão (pedido do Paulo): com caso em andamento, vira
 // andamento e o caso é marcado 🔥 (sobe em toda lista, com contador); sem
 // caso, vira anotação urgente do atendimento na ficha — e nada se perde.
-let arCliSel=null, arLead=null, arNovo=null;
+let arCliSel=null, arLead=null, arNovo=null, arUnidade=null;   // F1180 · arUnidade: o cliente cuja unidade abriu o Escrever
 // F290 · SUGESTÕES DA EQUIPE. Qualquer colaborador anota um erro, uma correção ou uma melhoria, com a tela
 // em que estava; somente o titular lê (RLS em schema_sugestoes.sql). Quem escreve não lê nem o que gravou,
 // por isso o POST vai com return=minimal
@@ -62779,7 +62781,7 @@ function arArquivos(el){
   if(r) r.textContent = n ? (n>1 ? `${n} arquivos` : el.files[0].name) : "";
 }
 function anotacaoRapida(pre, cliId){
-  arCliSel=null; arLead=null; arNovo=null; capFora={};
+  arCliSel=null; arLead=null; arNovo=null; arUnidade=null; capFora={};
   const aberto = !cliId && clienteAberto && D.cliPorId.get(clienteAberto);
   caixa(`<h3 style="margin:0 0 6px">Anotação rápida</h3>
     ${aberto ? `<button type="button" class="btn-mini ar-cli" style="margin-bottom:4px" onclick="arEscolher('${aberto.id}')" title="anotar para o cliente desta ficha">${esc(aberto.nome)}</button>` : ""}
@@ -63055,6 +63057,8 @@ async function salvarAnotacaoRapida(){
     }else{
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};
+      // F1180 · escrita na unidade (cliente sem caso em andamento), não espera distribuição a um caso
+      if(arUnidade===cli.id) nota.distribuida = {em:nota.em, por:eu.id, unidade:true};
       if(urg) nota.urgente=true;
       if(imp) nota.importante=true;
       const anx = arqs.length ? await arSubir(arCliSel, null, null, arqs) : [];
@@ -63067,7 +63071,7 @@ async function salvarAnotacaoRapida(){
       aviso(`Anotação${urg?" 🔥 urgente":""} guardada na ficha de ${(cli.nome||"").split(" ")[0]}`, false);
     }
   }catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
-  const cliId=arCliSel; arCliSel=null;
+  const cliId=arCliSel; arCliSel=null; arUnidade=null;
   fecharCaixa(); limparRascunho("ar"); plim();
   montarSidebar();
   if(clienteAberto===cliId) abrirFicha(cliId); else render();
@@ -66041,7 +66045,11 @@ async function novaTarefaPreCaso(casoId){
     const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})}) || [];
     tarefaNaMemoria(tf);
-  }catch(e){ return aviso("Não gravei a tarefa — tente de novo"); }
+  }catch(e){
+    // sem a tarefa, a anotação que nasceu para ela sai também: o "tente de novo" não deixa anotação repetida
+    if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
+    return aviso("Não gravei a tarefa — tente de novo");
+  }
   if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   aviso("Tarefa criada ✔", false);
   await tqCarregar(k); repintarFicha();
@@ -66385,18 +66393,24 @@ async function novaTarefaUnidade(cliId){
   }catch(e){ return aviso("Não gravei a tarefa — tente de novo"); }
   aviso("Tarefa criada ✔", false); repintarFicha();
 }
-// coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos, com o filtro do
-// cartão do caso em formação), as rápidas do CRM e as do Microsoft To Do do card, sem repetir o mesmo texto
-// (a orientação fica só no cartão da etapa)
+// coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos e as da gaveta
+// Anotações, campos.atendimento, com os filtros do cartão do caso em formação), as rápidas do CRM e as do Microsoft
+// To Do do card, sem repetir o mesmo texto (a orientação fica só no cartão da etapa)
 function notasUnidade(c, u){
-  const pcs = new Set((D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id));
+  const ks = (D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso), pcs = new Set(ks.map(k=>k.id));
+  const pcIds = new Set([...ks.flatMap(k=>[k.id, (k.precaso||{}).id]), ...(((c.campos||{}).pc_arquivados)||[]).map(p=>p.id)].filter(Boolean));
+  const nota = (ts, txt, quem) => ({ts:String(ts||""), em:dataSP(ts)||String(ts||"").slice(0, 10), txt:txt||"", quem:quem||""});
   const ands = dbSemVersoes((D._andsFicha||[]).filter(a=>pcs.has(a.caso_id) && !a.responde_a && !a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
-    .map(a=>({em:dataSP(a.criado_em)||"", txt:a.texto||"", quem:((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]}));
+    .map(a=>nota(a.criado_em, a.texto, ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]));
+  const gaveta = (((c.campos||{}).atendimento)||[]).filter(n=>!n.and_id && n.origem!=="rapida" && (!n.precaso_id || pcIds.has(n.precaso_id)))
+    .map(n=>nota(n.em, n.texto, n.quem));
   const visto = new Set(), so = t => String(t||"").replace(/\s+/g, " ").trim().toLowerCase();
-  return [...ands, ...rapidasDoCliente(c).map(n=>({em:String(n.em||"").slice(0, 10), txt:n.texto||"", quem:n.quem||""})),
-    ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:String(a.data||"").slice(0, 10), txt:a.texto||"", quem:"To Do"}))]
-    .filter(n=>n.txt && !visto.has(so(n.txt)) && visto.add(so(n.txt))).sort((a, b)=>b.em.localeCompare(a.em));
+  return [...ands, ...gaveta, ...rapidasDoCliente(c).map(n=>nota(n.em, n.texto, n.quem)),
+    ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>nota(a.data, a.texto, "To Do"))]
+    .filter(n=>n.txt && !visto.has(so(n.txt)) && visto.add(so(n.txt))).sort((a, b)=>b.ts.localeCompare(a.ts));
 }
+// o Escrever da unidade: a anotação fica no cliente, já distribuída (ele não tem caso a que levá-la)
+function unEscrever(cliId){ anotacaoRapida(null, cliId); arUnidade = cliId; }
 const unNotaLi = (n, corte) => `<li><span class="un-data">${n.em ? fmtBarra(n.em) : ""}</span><span class="un-txt">${esc(corte ? cortaFrase(n.txt, corte) : n.txt)}${n.quem ? ` <small class="meio-sub">· ${esc(n.quem)}</small>` : ""}</span></li>`;
 function verNotasUnidade(cliId){
   const c = D.cliPorId.get(cliId), u = c && etapaUnidade(cliId); if(!u) return;
@@ -66409,7 +66423,7 @@ function unNotas(c, u){
   return unCartao("un-notas", "Anotações do escritório",
     `${ver ? `<ul class="un-lista">${ver}</ul>` : `<p class="meio-sub">Nenhuma anotação ainda.</p>`}
     ${nt.length > 3 ? `<button type="button" class="tl-bt un-todas" onclick="verNotasUnidade('${c.id}')" title="Ver todas as anotações do escritório">Todas (${nt.length})</button>` : ""}`,
-    `<button type="button" class="btn-mini un-mais" onclick="anotacaoRapida(null,'${c.id}')" title="Escrever uma anotação do cliente">Escrever<span class="sr-only"> uma anotação do cliente</span></button>`);
+    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação do cliente">Escrever<span class="sr-only"> uma anotação do cliente</span></button>`);
 }
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){

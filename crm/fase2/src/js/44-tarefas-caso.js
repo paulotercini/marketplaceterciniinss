@@ -125,7 +125,11 @@ async function novaTarefaPreCaso(casoId){
     const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})}) || [];
     tarefaNaMemoria(tf);
-  }catch(e){ return aviso("Não gravei a tarefa — tente de novo"); }
+  }catch(e){
+    // sem a tarefa, a anotação que nasceu para ela sai também: o "tente de novo" não deixa anotação repetida
+    if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
+    return aviso("Não gravei a tarefa — tente de novo");
+  }
   if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   aviso("Tarefa criada ✔", false);
   await tqCarregar(k); repintarFicha();

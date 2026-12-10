@@ -15,6 +15,7 @@ async function arquivarCard(lid, motivo, fimJa){   // fimJa: o plano já decidid
 // o atendimento nasce do card: o pré-caso fica ligado a ele e a ficha abre na Identificação, em tela cheia
 async function abrirAtendimentoDoCard(cliId, lid){
   const c = D.cliPorId.get(cliId), l = (D.lembretes||[]).find(x=>x.id===lid); if(!c || !l) return;
+  esconderDesfazer();   // F1180 · o Desfazer da Futura, depois do atendimento aberto, deixaria dois pré-casos
   if(await abrirCasoDoCard(l)) return;   // F236
   let pc = precasosDe(c).find(p=>p.lembrete_id===lid && !p.so_lembrete);
   if(!pc){

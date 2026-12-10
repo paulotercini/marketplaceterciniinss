@@ -164,6 +164,17 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const wT = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas");
   conf("Tarefa grava a tarefa do cliente sem caso, com a data", wT && wT.corpo.cliente_id === E && wT.corpo.caso_id === null && wT.corpo.prazo === iso(5));
   conf("e a tarefa aparece na coluna, com Feita", /ligar para conferir o CNIS/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
+  // o Escrever da unidade: a anotação fica no cliente já distribuída (sem caso a que levá-la, não acende o "para distribuir")
+  banco.escritas.length = 0;
+  await p.click(".un-notas .un-mais");
+  await p.waitForSelector("#ar-texto");
+  await p.fill("#ar-texto", "Cliente pediu retorno por telefone em janeiro.");
+  await p.click('button[onclick="salvarAnotacaoRapida()"]');
+  await p.waitForTimeout(900);
+  const wEs = banco.escritas.filter(x => x.m === "PATCH" && x.t === "clientes").pop(), nEs = wEs && ((wEs.corpo.campos || {}).atendimento || []).slice(-1)[0];
+  conf("Escrever na unidade grava a anotação já distribuída: o botão Anotações rápidas não acende e a coluna a mostra", nEs && nEs.origem === "rapida"
+    && nEs.distribuida && nEs.distribuida.unidade === true && await p.evaluate(() => !document.querySelector(".det-notas.on"))
+    && /retorno por telefone em janeiro/.test(await txt(".un-notas")));
   // mais de seis datas: o ver todos abre a lista inteira
   await p.evaluate(c => { for (let n = 1; n <= 5; n++) D.tarefas.push({ id: "tx" + n, cliente_id: c, caso_id: null, titulo: `📌 x: tarefa ${n}`, prazo: new Date(Date.now() + (50 + n) * 864e5).toISOString().slice(0, 10) }); repintarFicha(); }, E);
   await p.waitForTimeout(300);
@@ -273,9 +284,23 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const wTa = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos"), wTt = banco.escritas.find(x => x.m === "POST" && x.t === "andamento_tarefas");
   conf("Em formação: o Tarefa do Prazos e tarefas cria a tarefa do caso com a data, e ela aparece no cartão", wTa && wTa.corpo.caso_id === KH && wTa.corpo.texto === "pedir o CNIS atualizado"
     && wTt && wTt.corpo.lembrar_em === iso(3) && wTt.corpo.caso_id === KH && /pedir o CNIS atualizado/.test(await txt(".caso-esq .tq")));
+  await p.evaluate(() => { window._apiOrig = api; api = async (u, o) => { if (/\/andamento_tarefas/.test(u) && o && o.method === "POST") throw new Error("falha simulada"); return window._apiOrig(u, o); }; });
+  banco.escritas.length = 0;
+  await p.click('.caso-esq .tq button:has-text("Tarefa")');
+  await p.waitForSelector('[data-pcm="titulo"]');
+  await p.fill('[data-pcm="titulo"]', "conferir a CTPS");
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(900);
+  await p.evaluate(() => { api = window._apiOrig; });
+  const wTf = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos" && x.corpo.texto === "conferir a CTPS");
+  conf("a tarefa que não grava apaga a anotação criada para ela (o tente de novo não repete a anotação)", wTf && /Não gravei a tarefa/.test(await avisoTxt())
+    && banco.escritas.some(x => x.m === "DELETE" && x.t === "andamentos") && !T.andamentos.some(a => a.texto === "conferir a CTPS"));
   conf("o fim do atendimento tem Criar, Futura, Orientar e Encerrar", await p.evaluate(k => { const h = gerarPcHtml(D.casoPorId.get(k)); return ["Criar", "Futura", "Orientar", "Encerrar"].every(r => h.includes(`>${r}<`)); }, KH));
   // o Orientar pelo botão do fim do atendimento (Análise de Direito)
   await p.evaluate(c => abrirAtendimentoDe(c, "pc_h1"), H); await p.waitForTimeout(500);
+  // antes, uma anotação pela gaveta Anotações do atendimento (campos.atendimento, com o pré-caso)
+  await p.evaluate(() => { const ta = document.getElementById("atend-nota"); ta.value = "Combinado trazer o PPP da usina."; ta.closest(".atend-conv-nova").querySelector(".adr-primario").click(); });
+  await p.waitForTimeout(700);
   await p.evaluate(() => irSubCad("direito")); await p.waitForTimeout(300);
   banco.escritas.length = 0;
   await p.click(`[data-pc-orientar="${KH}"]`);
@@ -296,6 +321,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o retorno aparece uma vez só, como tarefa com Feita", await p.evaluate(d => [...document.querySelectorAll(".painel.ativo .un-tq .tq-it")].filter(e => e.textContent.includes(d)).length === 1, br(iso(60)).slice(0, 5))
     && /Retorno/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
   conf("o cartão diz o que falta no To Do enquanto a tarefa não se conclui", /Falta concluir a tarefa da lista 🙋 Escritório/.test(await txt(".un-orient")));
+  conf("a anotação da gaveta do atendimento também segue nas Anotações do escritório", /PPP da usina/.test(await txt(".un-notas")));
   conf("as Anotações do escritório trazem a anotação do atendimento, com a data e o autor", /CTPS antiga/.test(await txt(".un-notas")) && /Paulo/.test(await txt(".un-notas"))
     && (await txt(".un-notas")).includes(br(iso(-3))));
   // o retorno segue a tarefa: remarcada, o cartão mostra a data nova; Feita, mostra o retorno feito
@@ -402,6 +428,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const wMd = banco.escritas.find(x => x.m === "PATCH" && x.t === "lembretes");
   conf("o Desfazer devolve o pré-caso e o card com a data e a fonte de antes", wMd && wMd.corpo.crm.data_direito === iso(700) && wMd.corpo.crm.data_fonte === "análise de direito"
     && await p.evaluate(k => D.casoPorId.get(k).fase === "escritorio", KM));
+  // de novo a Futura e, em seguida, Atender pelo card: o Desfazer da Futura sai da tela (desfeito depois, deixaria dois pré-casos)
+  await p.evaluate(([c, k]) => { moverPreCaso(c, k, "futuro", { data: "" }); }, [M, KM]);
+  await p.waitForSelector('[data-pcm="data"]');
+  await p.fill('[data-pcm="data"]', DIR);
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(900);
+  const desfM = await p.evaluate(() => !!document.querySelector("#aviso.com-bt .aviso-bt"));
+  await p.click('.un-futuro .un-bts button:has-text("Atender")');
+  await p.waitForTimeout(1200);
+  conf("Atender pelo card tira da tela o Desfazer da Futura: fica um pré-caso vivo só", desfM && await p.evaluate(async ([c, k]) => {
+    const b = document.querySelector("#aviso.com-bt .aviso-bt"); if (b) { b.click(); await new Promise(r => setTimeout(r, 600)); }
+    return _desfazer === null && D.casoPorId.get(k).fase !== "escritorio" && precasosDe(D.cliPorId.get(c)).filter(x => !x.so_lembrete).length === 1; }, [M, KM]));
 
   // N · a Futura pelo botão do caso em formação, com card livre e análise: a análise vai ao card sem apagar o aviso com o
   // Desfazer, o card mostra a tarefa a concluir e o Desfazer devolve o card, o aviso dos documentos e o lembrete

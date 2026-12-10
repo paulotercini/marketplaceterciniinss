@@ -121,18 +121,24 @@ async function novaTarefaUnidade(cliId){
   }catch(e){ return aviso("Não gravei a tarefa — tente de novo"); }
   aviso("Tarefa criada ✔", false); repintarFicha();
 }
-// coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos, com o filtro do
-// cartão do caso em formação), as rápidas do CRM e as do Microsoft To Do do card, sem repetir o mesmo texto
-// (a orientação fica só no cartão da etapa)
+// coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos e as da gaveta
+// Anotações, campos.atendimento, com os filtros do cartão do caso em formação), as rápidas do CRM e as do Microsoft
+// To Do do card, sem repetir o mesmo texto (a orientação fica só no cartão da etapa)
 function notasUnidade(c, u){
-  const pcs = new Set((D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id));
+  const ks = (D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso), pcs = new Set(ks.map(k=>k.id));
+  const pcIds = new Set([...ks.flatMap(k=>[k.id, (k.precaso||{}).id]), ...(((c.campos||{}).pc_arquivados)||[]).map(p=>p.id)].filter(Boolean));
+  const nota = (ts, txt, quem) => ({ts:String(ts||""), em:dataSP(ts)||String(ts||"").slice(0, 10), txt:txt||"", quem:quem||""});
   const ands = dbSemVersoes((D._andsFicha||[]).filter(a=>pcs.has(a.caso_id) && !a.responde_a && !a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
-    .map(a=>({em:dataSP(a.criado_em)||"", txt:a.texto||"", quem:((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]}));
+    .map(a=>nota(a.criado_em, a.texto, ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]));
+  const gaveta = (((c.campos||{}).atendimento)||[]).filter(n=>!n.and_id && n.origem!=="rapida" && (!n.precaso_id || pcIds.has(n.precaso_id)))
+    .map(n=>nota(n.em, n.texto, n.quem));
   const visto = new Set(), so = t => String(t||"").replace(/\s+/g, " ").trim().toLowerCase();
-  return [...ands, ...rapidasDoCliente(c).map(n=>({em:String(n.em||"").slice(0, 10), txt:n.texto||"", quem:n.quem||""})),
-    ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:String(a.data||"").slice(0, 10), txt:a.texto||"", quem:"To Do"}))]
-    .filter(n=>n.txt && !visto.has(so(n.txt)) && visto.add(so(n.txt))).sort((a, b)=>b.em.localeCompare(a.em));
+  return [...ands, ...gaveta, ...rapidasDoCliente(c).map(n=>nota(n.em, n.texto, n.quem)),
+    ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>nota(a.data, a.texto, "To Do"))]
+    .filter(n=>n.txt && !visto.has(so(n.txt)) && visto.add(so(n.txt))).sort((a, b)=>b.ts.localeCompare(a.ts));
 }
+// o Escrever da unidade: a anotação fica no cliente, já distribuída (ele não tem caso a que levá-la)
+function unEscrever(cliId){ anotacaoRapida(null, cliId); arUnidade = cliId; }
 const unNotaLi = (n, corte) => `<li><span class="un-data">${n.em ? fmtBarra(n.em) : ""}</span><span class="un-txt">${esc(corte ? cortaFrase(n.txt, corte) : n.txt)}${n.quem ? ` <small class="meio-sub">· ${esc(n.quem)}</small>` : ""}</span></li>`;
 function verNotasUnidade(cliId){
   const c = D.cliPorId.get(cliId), u = c && etapaUnidade(cliId); if(!u) return;
@@ -145,7 +151,7 @@ function unNotas(c, u){
   return unCartao("un-notas", "Anotações do escritório",
     `${ver ? `<ul class="un-lista">${ver}</ul>` : `<p class="meio-sub">Nenhuma anotação ainda.</p>`}
     ${nt.length > 3 ? `<button type="button" class="tl-bt un-todas" onclick="verNotasUnidade('${c.id}')" title="Ver todas as anotações do escritório">Todas (${nt.length})</button>` : ""}`,
-    `<button type="button" class="btn-mini un-mais" onclick="anotacaoRapida(null,'${c.id}')" title="Escrever uma anotação do cliente">Escrever<span class="sr-only"> uma anotação do cliente</span></button>`);
+    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação do cliente">Escrever<span class="sr-only"> uma anotação do cliente</span></button>`);
 }
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){
