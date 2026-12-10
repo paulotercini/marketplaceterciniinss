@@ -604,7 +604,10 @@ function itensAgendaTodos(){
     const cli=D.cliPorId.get(k.cliente_id); if(!cli || (foraDoFluxo(k) && !(PZ_SO_TODO && prazoDoTodo(k)))) continue;   // F870 · a tarefa com data no To Do entra, venha da lista que vier
     for(const t of (D.tarefasPorCaso.get(k.id)||[])){
       if(!t.lembrar_em) continue;
-      por({data:t.lembrar_em, k, cli, tc:t, andId:t.andamento_id, fatal:t.natureza==="fatal"}, [t.colaborador_id]);
+      // a tarefa do CRM no mesmo dia do "Concluir em" do To Do mostra a atribuição do caso, a mesma do To Do e do painel
+      // (Paulo, 10.12.2026: a linha dizia P e o To Do, Ingrid); quem a vê na lista continua sendo o atribuído da tarefa
+      const doTodo = t.natureza!=="fatal" && k.prazo===t.lembrar_em && prazoEhRetorno(k) && (D.atrDoCaso.get(k.id)||[]).length;
+      por({data:t.lembrar_em, k, cli, tc:t, andId:t.andamento_id, fatal:t.natureza==="fatal", ...(doTodo ? {quem:cols(D.atrDoCaso.get(k.id))} : {})}, [t.colaborador_id]);
     }
     const donos = donosDoCaso(k);
     // F606 · o retorno do pré-caso, gravado só no CRM (casos.precaso.retorno), entra no Meu Dia de quem cuida do pré-caso
