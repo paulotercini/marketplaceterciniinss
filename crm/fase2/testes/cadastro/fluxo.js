@@ -287,8 +287,8 @@ FIX.documentos_beneficio.push(
   await p.click('button:has-text("Sair do modo atendimento")');
   await p.waitForTimeout(300);
   const tSai = await trilho();
-  conf(`F277 · e, fora da tela, o Cadastro segue só com a Identificação e o Abrir atendimento (${tSai.join(" · ")})`,
-    tSai.length === 2 && /^Identificação/.test(tSai[0]) && /Abrir atendimento/.test(tSai[1]));
+  conf(`F277 · F1169 · e, fora da tela, o Cadastro segue só com a Identificação (o Atender mora no caso em formação) (${tSai.join(" · ")})`,
+    tSai.length === 1 && /^Identificação/.test(tSai[0]));
 
   // ── 7. F31: o menu Documentos incorporou a Consulta ─────────────────────
   conf("o botão Consulta saiu do trilho",
