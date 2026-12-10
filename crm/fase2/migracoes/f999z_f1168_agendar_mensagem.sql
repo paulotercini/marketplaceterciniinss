@@ -1,15 +1,15 @@
 -- F1168 · Pedir à IA › Agendar atendimento com quatro campos (Paulo, 10.12.2026): com quem, data e hora do envio e a mensagem.
+-- p_quando 'mensagem': p_motivo é o texto escrito na tela (mesma assinatura, sem apagar a função antiga).
 -- A mensagem escrita na tela vai ao cliente aberta pela saudação do horário de Brasília no envio e pelo primeiro nome.
-drop function if exists public.agendar_programar(uuid, text, text, text, uuid, text, text, timestamptz);
 create or replace function public.agendar_programar(p_cliente uuid, p_quando text, p_prof text, p_motivo text,
-  p_caso uuid default null, p_data text default null, p_hora text default null, p_enviar_em timestamptz default null,
-  p_mensagem text default null) returns jsonb
+  p_caso uuid default null, p_data text default null, p_hora text default null, p_enviar_em timestamptz default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare c clientes; v_conv uuid; v_fone text; v_por text; v_com text; v_prog boolean := p_enviar_em is not null and p_enviar_em > now() + interval '2 minutes';
+declare p_mensagem text := case when p_quando = 'mensagem' then p_motivo end; c clientes; v_conv uuid; v_fone text; v_por text; v_com text; v_prog boolean := p_enviar_em is not null and p_enviar_em > now() + interval '2 minutes';
 begin
   if not sou_ativo() then return jsonb_build_object('erro', 'sem permissão'); end if;
   if coalesce((select valor from config_app where chave = 'zap_ia_agendar_botao'), 'nao') <> 'sim' then
     return jsonb_build_object('erro', 'a assistente virtual ainda não agenda por este botão'); end if;
+  if p_quando = 'mensagem' then p_quando := 'sem_pressa'; end if;
   if p_quando not in ('urgente', 'data', 'sem_pressa') or p_prof not in ('paulo', 'marcos', 'amanda') then
     return jsonb_build_object('erro', 'pedido incompleto'); end if;
   if length(trim(coalesce(p_motivo, ''))) < 4 then return jsonb_build_object('erro', 'informe o motivo'); end if;
@@ -54,4 +54,4 @@ begin
 end $$;
 
 revoke all on function public.agendar_enviar(uuid) from public, anon, authenticated;
-grant execute on function public.agendar_programar(uuid, text, text, text, uuid, text, text, timestamptz, text) to authenticated;
+grant execute on function public.agendar_programar(uuid, text, text, text, uuid, text, text, timestamptz) to authenticated;
