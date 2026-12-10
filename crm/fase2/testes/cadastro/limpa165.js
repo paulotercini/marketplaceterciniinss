@@ -48,12 +48,12 @@ const SUPA = "https://ficticio.supabase.co";
     temCaso: (D.casosDoCliente.get(cli) || []).length > 0, vivos: precasosDe(D.cliPorId.get(cli)).filter(x => !x.so_lembrete).length,
     abas: [...[...document.querySelectorAll(".sub-menu")].find(m => /Identificação/.test(m.textContent)).querySelectorAll("button:not(.trilho-mais)")].map(b => b.textContent.trim()),
     atend: (() => { const b = document.querySelector(".sub-menu .atend-novo"); return b ? getComputedStyle(b).color : ""; })(),
-    cartao: [...document.querySelectorAll(".cad-tit")].some(x => /Família e contatos/.test(x.textContent)),
+    cartao: !!document.querySelector(".idf-par #idf-par"),
     botaoPar: [...document.querySelectorAll("button.cad-mini")].some(b => /Parentes ou amigos/.test(b.textContent)) }), CLI_CHEIO);
   conf("cliente com caso e sem atendimento vê só a Identificação (F277)", t.temCaso && !t.vivos && t.abas.join("|") === "Identificação");   // F277 · o Cadastro é só a Identificação   // F171: com caso, a análise fica à mão; F220: e os documentos do caso
   conf("o + atendimento aparece em destaque, com letra branca", t.atend === "rgb(255, 255, 255)");
-  conf("F1074 · o cartão Família e contatos fica sempre à vista", t.cartao);
-  conf("o cartão Família e contatos não repete a parceria (F169)", await p.evaluate(() => [...document.querySelectorAll(".cad-tit")].some(x => /Família e contatos/.test(x.textContent)) && !document.getElementById("parc-sel-lig") && document.querySelectorAll("#parc-sel-id").length === 1));
+  conf("F1166 · o cartão Parentes e amigos fica ao lado do Contato", t.cartao);
+  conf("o cartão Parentes e amigos não repete a parceria (F169)", await p.evaluate(() => !!document.querySelector(".idf-par #idf-par") && !document.getElementById("parc-sel-lig") && document.querySelectorAll("#parc-sel-id").length === 1));
   await p.evaluate(cli => { const c = D.cliPorId.get(cli); c.campos = {...(c.campos || {}), precasos: [{ id: "pc1", criado_em: new Date().toISOString(), so_lembrete: false }]}; subCad = "identificacao"; repintarFicha(); }, CLI_CHEIO);
   const depois = await p.evaluate(() => [...[...document.querySelectorAll(".sub-menu")].find(m => /Identificação/.test(m.textContent)).querySelectorAll("button:not(.trilho-mais)")].map(b => b.textContent.trim()));
   // F277 · com pré-caso e fora da tela, o Cadastro segue só com a Identificação; o resto vem pelo Abrir atendimento

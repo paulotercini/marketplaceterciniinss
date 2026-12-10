@@ -1062,15 +1062,21 @@ function fichaIdentificacao(c, creds){
         </div>
         ${cadCampoEndereco(c)}
       </section>
-      ${/* F1074 · o que não é identificação fica recolhido */""}
-      <details class="idf-mais idf-outros"><summary>Atendimentos, notas e qualidade</summary>
+      ${/* F1166 · Parentes e amigos ao lado do Contato (pedido do Paulo, 10.12): o vínculo de cada pessoa à vista */""}
+      <section class="idf-card idf-par" aria-labelledby="idf-par">
+        <h3 class="adr-h" id="idf-par">Parentes e amigos</h3>
+        ${blocoParentes(c, null, "cad")}
+      </section>
+      ${/* F1166 · uso real (10.12): notas do To Do em 706 clientes e atendimentos em 233 ficam na primeira linha recolhida;
+           qualidade, dossiê e marcações do cadastro, de uso raro, vão para Mais */""}
+      <details class="idf-mais idf-outros"><summary>Atendimentos, notas e aposentadoria</summary>
       ${caixaAposCadastro(c)}
       ${caixaAtendimentos(c)}
       ${caixaNotasTodo(c)}
       ${caixaTranscricoes(c)}
-      ${caixaQualidade(c)}
       </details>
-      ${/* onda 0 · o dossiê também na Identificação, que está sempre à vista */""}
+      <details class="idf-mais idf-outros"><summary>Mais: dossiê, qualidade e cadastro</summary>
+      ${caixaQualidade(c)}
       <div class="idf-dossie">${caixaDossie(c)}
         <button class="cad-mini idf-dz-run" style="margin-top:6px" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
           onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
@@ -1078,6 +1084,7 @@ function fichaIdentificacao(c, creds){
           onclick="atualizarDossie('${c.id}')">Atualizar<span class="sr-only"> dossiê</span></button>
         ${casoDoDoc(c.id) ? `<button class="cad-mini sep-abrir" style="margin-top:6px" onclick="separarParaCliente('${c.id}')" title="Imprimir e separar para o cliente"><span aria-hidden="true">Separar</span><span class="sr-only">Imprimir e separar para o cliente</span></button>` : ""}
         ${ehContato(c) ? "" : itemNaoCliente(c).replace('class="tl-mais-it', 'style="margin-top:6px" class="cad-mini').replace(' role="menuitem"', "")}${itemContato(c)}</div>
+      </details>
     </div>
   </div>`;
 }
