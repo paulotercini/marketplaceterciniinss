@@ -79,7 +79,18 @@
       D.faixa(`o CadÚnico não respondeu o perfil (HTTP ${rp.status}) — tente de novo em instantes`, '#B3261E');
       return { erro: `HTTP ${rp.status}` };
     }
-    const perfis = [].concat(rp.status === 204 ? [] : (await rp.json().catch(() => [])) || []).filter(p => p && typeof p === 'object');
+    const lerPerfis = async r => [].concat(r.status === 204 ? [] : (await r.json().catch(() => [])) || []).filter(p => p && typeof p === 'object');
+    let perfis = await lerPerfis(rp);
+    // 1º clique logo após o login: o portal ainda não terminou a sessão e responde
+    // perfil vazio; no 2º clique a família aparece (Paulo, 10.12.2026). Antes de
+    // concluir "sem família", relê o token e pergunta mais duas vezes
+    for (let i = 0; !perfis.length && i < 2; i++) {
+      D.faixa('CadÚnico: perfil vazio, conferindo de novo…');
+      await D.pausa(2500);
+      cab.Authorization = 'Bearer ' + (localStorage.getItem('token') || tok);
+      const r2 = await pedir(`pessoa/${cpf}/tipos-perfil`);
+      if (r2.ok || r2.status === 204) perfis = await lerPerfis(r2);
+    }
     if (!perfis.length) {
       inexistentes.push('CadÚnico: o CPF não tem família cadastrada');
       const avisoCrm = await D.resumo(cliente, 'cadunico', { baixados: ok, inexistentes, falhas });
