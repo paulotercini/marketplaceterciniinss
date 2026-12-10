@@ -76,7 +76,7 @@ FIX.colaboradores.push({ id: COL2, nome: "Amanda Ficticia", inicial: "A", cor: "
     [...document.querySelectorAll(".mt")].map(b => b.innerText.trim().split("\n")[0]));
   // F277 · as Aposentadorias futuras saíram do menu: viraram o quadro Aposentadoria do Cadastro
   conf(`sem caso, o menu tem só o Cadastro (${abas.join(" · ")})`,
-    abas.some(x => /Identificação/.test(x)) && !abas.some(x => /Aposentadorias futuras|Casos|Perícias|Honorários/.test(x)));
+    abas.some(x => /Identificação/.test(x)) && !abas.some(x => /Aposentadorias futuras|Perícias|Honorários/.test(x)));   // F1168 · o Casos traz o Novo pré-caso
   conf("e a ficha abriu no Cadastro (a aba 2 não existe para ele)",
     (await p.evaluate(() => abaAtiva)) === 0);
 
@@ -106,7 +106,7 @@ FIX.colaboradores.push({ id: COL2, nome: "Amanda Ficticia", inicial: "A", cor: "
   const divisoes = await lerTrilho();
   conf(`o trilho do cliente triado sem caso, com atendimento (${divisoes.join(" · ")})`,
     /Identificação/.test(divisoes[0]) && divisoes.some(x => /Anotações/.test(x))
-    && divisoes.some(x => /Abrir atendimento/.test(x))   // F277 · fora da tela, só a Identificação e o aberto pelo atalho
+    && !divisoes.some(x => /Abrir atendimento/.test(x))   // F1169 · o Atender mora no caso em formação, não na Identificação
     && !divisoes.some(x => /Triagem/.test(x))       // encerrada, sumiu
     && !divisoes.some(x => /Consulta/.test(x)));    // mora dentro de Documentos
   await p.evaluate(() => irSubAnot("consulta"));
@@ -145,7 +145,7 @@ FIX.colaboradores.push({ id: COL2, nome: "Amanda Ficticia", inicial: "A", cor: "
 
   // status amarelo
   conf(`o topo da ficha diz "Em formação" (${await p.evaluate(() => (document.querySelector(".cli-st") || {}).innerText || "")})`,
-    /Em formação — 1 pré-caso/.test(await p.evaluate(() => (document.querySelector(".cli-st") || {}).innerText || "")));
+    /^Em formação · /.test(await p.evaluate(() => (document.querySelector(".cli-st") || {}).innerText || "")));
 
   // ── 4. a anotação com corpo ─────────────────────────────────────────────
   escritos.length = 0;

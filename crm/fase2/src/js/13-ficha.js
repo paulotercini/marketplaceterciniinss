@@ -533,7 +533,7 @@ function pintarFicha(){
       ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
-        : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">Em formação — ${n} pré-caso${n>1?"s":""}</span>`
+        : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">${(v=>v.length===1 ? `Em formação · ${nomePc(v[0].especie)}` : `Em formação — ${n} pré-casos`)(precasosDe(c).filter(p=>!p.so_lembrete))}</span>`
                :`<span class="cli-st atend" title="cliente em atendimento — ainda não virou caso; as anotações e os documentos pedidos ficam na aba Cadastro">Em atendimento: buscando documentos</span>`)(precasosDe(c).filter(p=>!p.so_lembrete).length);
   // F243 · no v10 o CPF, a senha do Meu INSS e o telefone vão na linha do nome, e o menu do cliente sobe (pedido do Paulo, 18.10.2026)
   const resumoIn = `      <span class="id-min"><b>CPF</b> ${c.cpf?`<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>
@@ -993,8 +993,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
       ${soIdentificacao() || !podeAtender() ? "" : !pcsVivos.length ? `<button class="trilho-mais atend-novo" style="align-self:center;margin-left:auto"
         title="abrir um atendimento novo — pode virar caso novo ou só lembrete"
         onclick="novoAtendimento('${c.id}')">+ atendimento</button>`
-        : !tela ? `<button class="trilho-mais atend-novo" style="align-self:center;margin-left:auto"
-        title="abre a tela do atendimento em curso" onclick="_atendAberto.add('${c.id}');irSubCad('pa')"><span aria-hidden="true">Atender</span><span class="sr-only">Abrir atendimento</span></button>` : ""}
+        : ""}${/* F1169 · o Atender mora no caso em formação (Casos), não na Identificação */""}
     </div>
     ${/* F176 · cliente mantido em Escritório: as três saídas no topo */""}
     ${/* F220 · na tela de atendimento o Desfecho e a Documentos fazem o papel da barra */""}
@@ -1056,6 +1055,8 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
       <p style="margin-top:8px;font-size:12px;color:var(--cinza)">Toda visualização de senha é registrada (quem e quando).</p>
     </details>`;
     })()}`}
+    ${/* F1169 · os cartões da formação (documentos, assinaturas, Criar e Encerrar) moram na tela de formação, aberta pelo Atender */""}
+    ${tela ? (q=>{ const k = q && q.caso_id && D.casoPorId.get(q.caso_id); return k ? `<div class="db-dash db-pe pcf-na-tela">${cartoesPreCaso(k)}</div>` : ""; })(preCasoAberto(c)) : ""}
     ${tela ? conversaAtendimento(c) : ""}`;
 }
 // as divisões do Cadastro, na ordem em que o atendimento acontece
