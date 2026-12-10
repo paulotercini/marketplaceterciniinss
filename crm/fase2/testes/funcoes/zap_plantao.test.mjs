@@ -728,6 +728,11 @@ console.log("formal: ok");
     const inc = feitos.find((f) => f[0] === "agenda_antecipar_incluir")[1];
     assert.equal(inc.p_nome, "Cliente Teste D", "sem 001 em 7 dias, o 002 da semana");
     assert.equal(inc.p_marcado, "2026-11-18");
+    // 10.12.2026: para os demais profissionais, apenas o próximo dia (16/11, vazio)
+    const ag2 = async (a, p) => a === "disponibilidade" ? { ok: true, dias: p.profissional === "marcos" ? dias : [] } : { ok: true };
+    const f3 = [];
+    await m.anteciparDia("2026-11-13", ag2, async (nome, c) => { f3.push([nome, c]); return b(nome, c); }, agora);
+    assert.ok(!f3.some((f) => f[0] === "agenda_antecipar_incluir"), "Marcos não busca na semana");
   }
   { // a ferramenta do Agendador
     const [feitos, b] = banco({ zap_plantao_agenda: { telefone: "5500000000002", cliente_id: null, nome_ficha: null, ligada: true }, agenda_espera_ligada: true, agenda_espera_incluir_ia: { incluido: true } });

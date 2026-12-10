@@ -1673,7 +1673,9 @@ export async function anteciparDia(data: string, chamar = agenda, banco = rpc, a
   for (const prof of PROFS) {
     const dias = ((await chamar("disponibilidade", { profissional: prof, dias: 15 })).dias || []).filter((z: any) => !z.bloqueado);
     const dia = dias.find((z: any) => z.data === data);
-    const semana = dias.filter((z: any) => z.data > data && z.data <= limite && !z.foraDoPrograma)
+    // a busca na semana seguinte vale apenas para o Dr. Paulo (10.12.2026); os demais, apenas o próximo dia de atendimento
+    const prox = dias.filter((z: any) => z.data > data && z.data <= limite && !z.foraDoPrograma);
+    const semana = (prof === "paulo" ? prox : prox.slice(0, 1))
       .flatMap((z: any) => (z.eventos || []).map((ev: any) => ({ ...ev, data: z.data })))
       .filter((ev: any) => ev.atendimento && ev.nome && (ev.telefone || ev.clienteId));
     if (!dia || !semana.length) continue;
