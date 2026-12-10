@@ -35,3 +35,27 @@ def test_anotacao_nao_vira_tarefa_propria_e_data_mais_proxima():
     assert p.data_mais_proxima("2026-12-03", ts, "2026-12-01") == "2026-12-03"
     assert p.data_mais_proxima(None, [], "2026-12-01") is None
     assert et.com_datas("⏰ [PRAZO 07.12.2026] Manifestar", ts) == "⏰ [PRAZO 07.12.2026] Manifestar · tarefa 20/11 · tarefa 04/12"
+
+
+def test_remarcadas_leva_data_do_crm_ao_todo(monkeypatch):
+    chamadas = []
+    sub = {"id": "s1", "caso_id": "c1", "lembrar_em": "2026-12-15", "todo_lembrar": "2026-12-10",
+           "casos": {"id": "c1", "prazo": "2026-12-10", "todo_task_id": "T", "origem_lista": "L"}}
+
+    def rest(metodo, caminho, corpo=None, prefer=None):
+        chamadas.append((metodo, caminho, corpo))
+        if metodo == "GET" and "todo_lembrar=not.is.null" in caminho:
+            return [sub, {**sub, "id": "s2", "todo_lembrar": "2026-12-15"}]   # s2 igual: fica de fora
+        if metodo == "GET":
+            return [{"lembrar_em": "2026-12-15", "titulo": None, "concluida_em": None}]
+    monkeypatch.setattr(p, "_rest", rest)
+
+    class G:
+        feitos = []
+        def _req(self, m, c, corpo=None): self.feitos.append((m, c, corpo))
+    g = G()
+    r = p.remarcadas(g, {"L": "lid"}, "2026-12-10")
+    assert r["remarcada_no_todo"] == 1
+    assert g.feitos == [("PATCH", "/me/todo/lists/lid/tasks/T", {"dueDateTime": p._due("2026-12-15")})]
+    assert ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2026-12-15", "prazo": "2026-12-15"}) in chamadas
+    assert ("PATCH", "/rest/v1/andamento_tarefas?id=eq.s1", {"todo_lembrar": "2026-12-15"}) in chamadas

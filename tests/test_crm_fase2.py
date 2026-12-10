@@ -1728,3 +1728,11 @@ def test_reidentificar_id_pelo_caso_final():
     # duas tarefas no mesmo caso com o mesmo bloco: uma linha
     dup = dict(base, id=original, caso_id="K1", _kid="K1")
     assert len(m.reidentificar([dict(movido), dup])) == 1
+
+
+def test_datas_mudadas_no_todo():
+    mapa = {"casos": [{"id": "a", "todo_prazo": "2026-12-15"}, {"id": "b", "todo_prazo": "2026-12-10"},
+                      {"id": "c", "todo_prazo": None}, {"id": "d", "todo_prazo": "2026-12-11"}]}
+    banco = [{"id": "a", "todo_prazo": "2026-12-10"}, {"id": "b", "todo_prazo": "2026-12-10"},
+             {"id": "c", "todo_prazo": "2026-12-10"}, {"id": "d", "todo_prazo": None}]
+    assert migrar.datas_mudadas_no_todo(mapa, banco) == [("a", "2026-12-10", "2026-12-15")]

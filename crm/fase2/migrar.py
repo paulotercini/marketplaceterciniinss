@@ -1134,6 +1134,18 @@ def manter_dados_do_banco(mapa, banco, tabela="clientes", campos=("telefone", "d
                 linha[campo] = v
 
 
+def datas_mudadas_no_todo(mapa, banco):
+    """(caso_id, data antiga, data nova) dos casos cujo "Concluir em" mudou no To Do desde a rodada anterior.
+    Data apagada no To Do não entra: a tarefa de anotação fica onde está."""
+    por_id = {b["id"]: b for b in banco or []}
+    out = []
+    for k in mapa.get("casos") or []:
+        velha, nova = (por_id.get(k.get("id")) or {}).get("todo_prazo"), k.get("todo_prazo")
+        if velha and nova and velha != nova:
+            out.append((k["id"], velha, nova))
+    return out
+
+
 def manter_lembrete(l, b):
     """O card das Aposentadorias futuras: título, data e intervalo editados no CRM
     vencem (responsavel_id não é enviado, o banco já o preserva). Exceção
@@ -1844,11 +1856,12 @@ def subir_rest(mapa):
     # posto no caso (F38), e a sem espécie reconhecível apagava a do catálogo
     # do CRM (ou a trocava pelo nome do To Do). Só os casos abertos com algum
     # deles, e não a carteira (E2); no encerrado, a espécie vazia não vai (abaixo).
-    manter_dados_do_banco(mapa, _rest_todas(
+    banco_casos = _rest_todas(
         url, chave, "/rest/v1/casos?todo_task_id=not.is.null&fase=neq.encerrado"
                     "&or=(prazo.not.is.null,importante.is.true,todo_importante.not.is.null,beneficio.not.is.null)"
-                    "&select=id,prazo,todo_prazo,importante,todo_importante,beneficio"),
-        "casos", ("prazo", "importante", "beneficio"))
+                    "&select=id,prazo,todo_prazo,importante,todo_importante,beneficio")
+    manter_dados_do_banco(mapa, banco_casos, "casos", ("prazo", "importante", "beneficio"))
+    mapa["datas_mudadas_todo"] = datas_mudadas_no_todo(mapa, banco_casos)
     sem_hora = sorted({e["caso_id"] for e in mapa.get("eventos") or [] if e["data_hora"][11:16] == "00:00"})
     banco_ev = []
     for i in range(0, len(sem_hora), 100):
@@ -2239,6 +2252,15 @@ def subir_rest(mapa):
     n_fus = redirecionar_fundidos(mapa, marcados)
     if n_fus:
         print(f"  anotações, eventos e tarefas de casos fundidos levados ao destino: {n_fus}")
+    # F1170 · a data mudada no To Do leva junto a tarefa de anotação do caso que estava na data antiga (o
+    # retorno do Planejado); sem isso o CRM seguia na data antiga mesmo com o caso já na nova
+    for kid, velha, nova in mapa.get("datas_mudadas_todo") or []:
+        try:
+            _rest(url, chave, "PATCH", f"/rest/v1/andamento_tarefas?caso_id=eq.{kid}&titulo=is.null"
+                  f"&concluida_em=is.null&todo_task_id=is.null&lembrar_em=eq.{velha}",
+                  {"lembrar_em": nova, "todo_lembrar": nova}, prefer="return=minimal")
+        except Exception as e:                  # noqa: BLE001 — um caso não para a rodada
+            print(f"  aviso: data do To Do não levada à tarefa do caso {kid} ({e})")
     for kid, pz in (mapa.get("prazos_fundidos") or {}).items():
         try:
             _rest(url, chave, "PATCH", f"/rest/v1/casos?id=eq.{kid}", {"prazo": pz, "todo_prazo": pz},
