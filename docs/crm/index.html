@@ -21504,7 +21504,7 @@ async function enviarIndicacaoZap(){
   if(bt) bt.disabled = true;
   const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
   andamento("A assistente está redigindo…");
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto})}); }
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, ...(Object.values(PEDIR_IA_TEXTO).some(p=>texto.startsWith(p)) ? {saudar:true} : {})})}); }
   catch(e){ r = {erro: msgErro(e)}; }
   clearInterval(relogio);
   const falha = m => { if(bt) bt.disabled = false; andamento(m); aviso(m); };
@@ -23002,21 +23002,18 @@ async function aplicarFichaIA(){
     repintarFicha();
   });
 }
+// F1168 · quatro campos (Paulo, 10.12.2026): com quem, data e hora do envio e a mensagem; a saudação do horário e o
+// primeiro nome entram no envio (agendar_enviar), e a mensagem acompanha o advogado escolhido enquanto não for editada
+const agendarMsg = k => `${(PROF_AG.find(([p])=>p===k)||[,"Dr. Paulo"])[1].replace(/^Dr/,"O Dr").replace(/^O Dra/,"A Dra")} gostaria de conversar pessoalmente com você. Podemos agendar um horário?`;
 function abrirAgendarIA(cliId){
   const c = D.cliPorId.get(cliId); if(!c) return;
-  const resp = profDoColab(advogadoDoCliente(cliId)[0]) || "paulo";
-  const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado");
+  const resp = profDoColab(advogadoDoCliente(cliId)[0]) || "paulo", [d0, h0] = proximoUtil().split("T");
   caixa(`<h3 style="margin:0 0 8px">Agendar <small class="meio-sub">· ${esc(c.nome)}</small></h3>
-    <fieldset class="ag-ia" style="border:0;padding:0;margin:0 0 8px"><legend>Quando</legend>
-      <label><input type="radio" name="ag-quando" value="urgente"> Urgente</label>
-      <label><input type="radio" name="ag-quando" value="data" onchange="document.getElementById('agia-dh').hidden=false"> Data e horário</label>
-      <label><input type="radio" name="ag-quando" value="sem_pressa" checked> Sem pressa</label>
-      <span id="agia-dh" hidden><input type="date" id="agia-data"> <input type="time" id="agia-hora" step="900"></span></fieldset>
-    <label style="display:block;margin:8px 0">Com quem <select id="ag-prof">${PROF_AG.map(([k,n])=>`<option value="${k}" ${k===resp?"selected":""}>${n}</option>`).join("")}</select></label>
-    ${ks.length?`<label style="display:block;margin:8px 0">Caso <select id="ag-caso"><option value="">nenhum</option>${ks.map(k=>`<option value="${k.id}">${esc(tituloCaso(k))}</option>`).join("")}</select></label>`:""}
-    <label style="display:block;margin:8px 0">Enviar em <input type="datetime-local" id="ag-enviar" value="${proximoUtil()}"></label>
-    <label style="display:block;margin:8px 0">Assunto (vai ao cliente: "para conversar sobre…")<br> <input id="ag-motivo" maxlength="140" placeholder="ex.: a perícia, a sentença, os documentos" style="width:100%"></label>
-    <p class="meio-sub">A assistente virtual escreve ao cliente pelo WhatsApp, oferece as vagas livres e agenda.</p>
+    <label style="display:block;margin:8px 0">Com quem <select id="ag-prof" onchange="const m=document.getElementById('ag-msg');if(m.dataset.auto==='1')m.value=agendarMsg(this.value)">${PROF_AG.map(([k,n])=>`<option value="${k}" ${k===resp?"selected":""}>${n}</option>`).join("")}</select></label>
+    <label style="display:inline-block;margin:8px 8px 8px 0">Data do envio <input type="date" id="ag-data" value="${d0}"></label>
+    <label style="display:inline-block;margin:8px 0">Hora <input type="time" id="ag-hora" value="${h0}"></label>
+    <label style="display:block;margin:8px 0">Mensagem <small class="meio-sub">(abre com bom dia, boa tarde ou boa noite e o primeiro nome)</small><br>
+      <textarea id="ag-msg" rows="3" maxlength="600" data-auto="1" oninput="this.dataset.auto='0'" style="width:100%">${esc(agendarMsg(resp))}</textarea></label>
     <button class="btn-rap forte" onclick="enviarAgendarIA('${cliId}')" title="Enviar o pedido à assistente virtual">Enviar</button>`);
 }
 // F848 · por padrão a primeira mensagem sai no dia útil, das 8h às 18h: agora, se couber; senão às 8h do próximo dia útil
@@ -23026,16 +23023,13 @@ function proximoUtil(d = new Date()){
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 async function enviarAgendarIA(cliId){
-  const q = (document.querySelector('input[name="ag-quando"]:checked')||{}).value;
   const v = id => (document.getElementById(id)||{}).value || null;
-  const motivo = String(v("ag-motivo")||"").trim();
-  if(motivo.length<4) return aviso("Informe o assunto do atendimento");
-  if(q==="data" && !(v("agia-data") && v("agia-hora"))) return aviso("Informe o dia e o horário");
-  // F869 · horário quebrado (16:23) chega ao cliente como "reservado": só quartos de hora
-  if(q==="data" && +v("agia-hora").slice(3,5) % 15) return aviso("Escolha o horário em quartos de hora (ex.: 16:15 ou 16:30)");
+  const msg = String(v("ag-msg")||"").trim();
+  if(msg.length<4) return aviso("Escreva a mensagem");
+  const quando = v("ag-data") && v("ag-hora") ? new Date(`${v("ag-data")}T${v("ag-hora")}`).toISOString() : null;
   try{
-    const r = await api(`/rest/v1/rpc/agendar_programar`,{method:"POST", body:JSON.stringify({p_cliente:cliId, p_quando:q, p_prof:v("ag-prof"),
-      p_motivo:motivo, p_caso:v("ag-caso"), p_data:q==="data"?v("agia-data"):null, p_hora:q==="data"?v("agia-hora"):null, p_enviar_em:v("ag-enviar")?new Date(v("ag-enviar")).toISOString():null})});
+    const r = await api(`/rest/v1/rpc/agendar_programar`,{method:"POST", body:JSON.stringify({p_cliente:cliId, p_quando:"mensagem", p_prof:v("ag-prof"),
+      p_motivo:msg, p_enviar_em:quando})});
     if(r && r.erro) return aviso(r.erro);
     fecharCaixa(); aviso(r&&r.programado?"Pedido programado: a mensagem sai no horário escolhido":"Pedido enviado: a assistente virtual escreveu ao cliente");
   }catch(e){ aviso("O pedido não foi enviado: "+String(e.message||e).slice(0,120)); }

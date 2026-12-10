@@ -456,7 +456,8 @@ if (typeof Deno !== "undefined") {
         const { sem, nums } = guardarNumeros(ind);
         const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
         if (nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`))) return json({ erro: "a IA perdeu um número da indicação; nada foi enviado" }, 422);
-        return json({ texto: devolverNumeros(r, nums) });
+        // F1167 · o pedido do "Pedir à IA" da ficha abre com a saudação do horário de Brasília e o primeiro nome (Paulo, 09.12.2026)
+        return json({ texto: m.saudar ? comSaudacao(devolverNumeros(r, nums), primeiroNome(cli?.nome)) : devolverNumeros(r, nums) });
       }
 
       if (m.acao === "anotar") {
@@ -568,4 +569,13 @@ if (typeof Deno !== "undefined") {
       return json({ erro: String(e).slice(0, 300) }, 500);
     }
   });
+}
+
+// F1167 · "Bom dia, Maria. …": troca a saudação que a IA tenha posto pela do horário de Brasília agora
+export function comSaudacao(txt: string, nome: string, agora = new Date()) {
+  const h = Number(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
+  const sd = h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
+  const corpo = txt.trim().replace(/^(ol[áa]|oi|bom dia|boa tarde|boa noite)(?=[\s,.!?])[^.!?\n]*[.!?,]?\s*/i, "");
+  const n = nome ? nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase() : "";
+  return `${sd}${n ? `, ${n}` : ""}. ${corpo.charAt(0).toUpperCase()}${corpo.slice(1)}`;
 }
