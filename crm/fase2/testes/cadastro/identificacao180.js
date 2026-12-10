@@ -58,8 +58,8 @@ const RETRATO = process.env.RETRATO_DIR;
   const cartoes = await p.$$eval(".idf-card:not(.idf-transc):not(.idf-atend)", cs => cs.map(c => ({ h: c.querySelector("h3").textContent,
     rots: [...c.querySelectorAll(".cad-campo > label")].map(l => l.textContent.replace(/\s+/g, " ").trim()) })));
   // F277 · o quarto cartão é a Aposentadoria, ao lado de Contato
-  conf("cinco cartões na ordem: Documentos e acesso, Dados pessoais, Contato, Aposentadoria e Contribuições a pagar",
-    cartoes.length === 5 && cartoes[0].h === "Documentos e acesso" && cartoes[1].h === "Dados pessoais" && cartoes[2].h === "Contato" && /^Aposentadoria/.test(cartoes[3].h) && /^Contribuições a pagar/.test(cartoes[4].h));   // F282
+  conf("seis cartões na ordem: Documentos e acesso, Dados pessoais, Contato, Parentes e amigos, Aposentadoria e Contribuições a pagar",
+    cartoes.length === 6 && cartoes[0].h === "Documentos e acesso" && cartoes[1].h === "Dados pessoais" && cartoes[2].h === "Contato" && cartoes[3].h === "Parentes e amigos" && /^Aposentadoria/.test(cartoes[4].h) && /^Contribuições a pagar/.test(cartoes[5].h));   // F282 · F1167
   // F543 · o quadro Transcrições de Atendimentos fica fora da contagem e aparece à parte
   conf("quadro Transcrições de Atendimentos presente", !!(await p.$(".idf-transc")));
   // F554 · o quadro Atendimentos presenciais também fica fora da contagem
@@ -88,7 +88,7 @@ const RETRATO = process.env.RETRATO_DIR;
   conf("telefone com a marca WhatsApp, abrir conversa e + telefone",
     await p.evaluate(() => { const t = document.querySelector(".idf-card .cad-tel"); return /WhatsApp/.test(t.textContent) && /abrir conversa/.test(t.textContent)
       && /telefone/.test(document.querySelector('.idf-card button[onclick^="novoTelefone"]').textContent); }));
-  conf("F1074 · a Família e contatos fica à vista", await p.evaluate(() => [...document.querySelectorAll(".cad-tit")].some(x => /Família e contatos/.test(x.textContent))));
+  conf("F1167 · Parentes e amigos ao lado do Contato", await p.evaluate(() => !!document.querySelector(".idf-par")));
   if (RETRATO) await p.screenshot({ path: path.join(RETRATO, "identificacao180.png"), fullPage: true });
   await p.click('.idf-chip[data-falta="endereco"]');
   await p.waitForTimeout(300);

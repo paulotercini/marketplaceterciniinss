@@ -98,7 +98,7 @@ FIX.clientes[0] = { ...FIX.clientes[0], dossie: {} };
 
   // 3 · a caixa do dossiê na triagem
   await p.evaluate(() => { abaAtiva = 0; subCad = "identificacao"; repintarFicha(); });
-  await p.waitForSelector(".idf-dossie .dossie-cx");
+  await p.waitForSelector(".idf-dossie .dossie-cx", { state: "attached" });   // F1167 · o dossiê mora no Mais, recolhido
   const cx = await p.textContent(".idf-dossie .dossie-cx");
   conf("a Identificação mostra a caixa do dossiê mesmo sem o resumo dos portais", /O resumo dos portais não foi gravado/.test(cx));
   conf("e conta o que tem texto e o que é digitalizado", /3 documentos · 2 com texto · 1 digitalizado/.test(cx));
