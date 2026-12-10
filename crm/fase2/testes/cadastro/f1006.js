@@ -91,6 +91,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F1169 · a Identificação não tem o Atender", await p.evaluate(() => { abaAtiva = 0; subCad = "identificacao"; repintarFicha(); return ![...document.querySelectorAll(".sub-menu .atend-novo")].some(b => /Atender/.test(b.textContent)); }));
   await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(500);
   await p.click(".pcf-atender button"); await p.waitForTimeout(700);
+  await p.evaluate(() => irSubCad("direito")); await p.waitForTimeout(400);   // F1173 · Criar e Encerrar ficam na parte 2, a conclusão
   conf("F1172 · o Atender abre a Análise de Direito em uma etapa, com Criar e Encerrar ao fim e sem a segunda barra", await p.evaluate(() => abaAtiva === 0 && document.getElementById("detalhe").classList.contains("atend-tela")
     && !document.querySelector(".atend-passos, .pcq-passos") && !!document.querySelector(".pcf-na-tela [data-pc-gerar]") && !!document.querySelector(".pcf-na-tela [data-pc-encerrar]")));
   await p.screenshot({ path: path.join(OUT, "b-precaso.png"), fullPage: true });
