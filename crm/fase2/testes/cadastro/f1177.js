@@ -1,0 +1,165 @@
+// F1177 · a unidade visual das etapas (pedido do Paulo, 10.12.2026): o cliente em Orientação, Aposentadoria futura ou
+// Futura com contribuição abre na aba da etapa, com Pergunte à IA no alto e três colunas (Prazos e tarefas, Anotações do
+// escritório, o cartão da etapa); o Avisar do cartão Contribuições liga o WhatsApp do plano; o atendimento ganha os
+// desfechos Futura e Orientar. Banco simulado e dados fictícios.
+// Uso: node f1177.js [pasta-das-fotos]
+const { chromium } = require("playwright");
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { FIX, SESSAO } = require("./fixturas");
+const { Banco, instalarBanco } = require("./banco-simulado");
+const SUPA = "https://ficticio.supabase.co";
+const OUT = process.argv[2] || "/tmp/f1177";
+fs.mkdirSync(OUT, { recursive: true });
+
+const dados = {};
+for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
+  "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
+  "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais", "qualidade_planos"]) dados[t] = [];
+Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
+  atribuicoes: FIX.atribuicoes, documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
+const banco = new Banco(dados);
+const T = banco.t;
+const E = "c0000000-0000-0000-0000-000000000e75", F = "c0000000-0000-0000-0000-000000000f75", G = "c0000000-0000-0000-0000-000000000a75", H = "c0000000-0000-0000-0000-000000000b75";
+const KG = "b0000000-0000-0000-0000-000000000a75", KH = "b0000000-0000-0000-0000-000000000b75";
+const LE = "l0000000-0000-0000-0000-000000000e75", LF = "l0000000-0000-0000-0000-000000000f75", QF = "q0000000-0000-0000-0000-000000000f75";
+const iso = n => { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
+const br = s => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
+const caso = o => ({ titulo: "", protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {}, marcadores: [], ...o });
+const cli = (id, nome, tel) => ({ id, nome, cpf: "700100" + id.slice(-5), telefone: `(16) 55000000${tel}`, campos: {}, criado_em: "2025-01-01T12:00:00Z" });
+T.clientes.push(cli(E, "Cliente Teste Futura", "51"), cli(F, "Cliente Teste Contribui", "52"), cli(G, "Cliente Teste Orientado", "53"), cli(H, "Cliente Teste Formacao", "54"));
+const DIR = iso(400);
+T.lembretes.push({ id: LE, cliente_id: E, tipo: "aposentadoria_futura", titulo: "Aposentadoria por idade", ativo: true, proximo_em: iso(340), todo_prazo: iso(30),
+  detalhes: { anotacoes: [{ data: iso(-3), texto: "Cliente informou que segue trabalhando registrado." }] }, crm: { etapa: "analisado", data_direito: DIR, data_fonte: "análise de direito" } },
+  { id: LF, cliente_id: F, tipo: "aposentadoria_futura", titulo: "Aposentadoria por idade", ativo: true, proximo_em: iso(200), detalhes: {}, crm: { data_direito: iso(260) } });
+T.qualidade_planos.push({ id: QF, cliente_id: F, modalidade: "mensal", codigo: "1406", valor: 303.6, dia: 15, pagar_ate: iso(10), inicio: iso(10).slice(0, 7) + "-01",
+  meses: [], aviso_zap: false, ativo: true, finalidade: "aposentadoria", lembrete_id: LF });
+T.casos.push(caso({ id: KG, cliente_id: G, titulo: "Cliente Teste Orientado", fase: "encerrado", pre_caso: true, encerrado_em: iso(-2) + "T12:00:00Z",
+    precaso: { id: "pc_g1", orientacao: { assunto: "revisão da RMI", texto: "Aguardar a carta de concessão completa.", retomar_em: iso(40), em: iso(-2) + "T12:00:00Z" },
+      arquivo: { em: iso(-2) + "T12:00:00Z", origem: "crm", motivo: "Orientação" } }, criado_em: "2026-11-01T12:00:00Z" }),
+  caso({ id: KH, cliente_id: H, titulo: "Cliente Teste Formacao", fase: "escritorio", pre_caso: true, precaso: { id: "pc_h1", especie: "Aposentadoria por idade" },
+    beneficio: "Aposentadoria por idade", origem_lista: "🙋 Escritório", criado_em: "2026-11-01T12:00:00Z" }));
+
+const ok = [];
+const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
+
+(async () => {
+  const s = http.createServer((q, r) => {
+    const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
+    if (!fs.existsSync(a)) { r.writeHead(404); return r.end("no"); }
+    r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(a));
+  }).listen(0, "127.0.0.1");
+  await new Promise(r => s.on("listening", r));
+  const nav = await chromium.launch();
+  const ctx = await nav.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(([u, ss]) => {
+    localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
+    localStorage.setItem("crm_sessao", JSON.stringify(ss));
+    localStorage.setItem("crm_passos_tudo", "1");
+    localStorage.setItem("crm_tema", "v10");
+    localStorage.setItem("crm_dash_caso", "1");
+  }, [SUPA, SESSAO]);
+  await instalarBanco(ctx, { SUPA, SESSAO, banco });
+  const p = await ctx.newPage();
+  const erros = [];
+  p.on("pageerror", e => erros.push(e.message));
+  p.on("dialog", d => d.accept());
+  await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
+  await p.waitForSelector("#app.logado", { timeout: 15000 });
+  await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
+
+  const abrir = async id => { await p.evaluate(i => { clienteAberto = null; _atendAberto.delete(i); abrirFicha(i); }, id); await p.waitForTimeout(700); };
+  const txt = s => p.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, " ").trim()).join(" | "), s);
+  const abas = () => p.evaluate(() => [...document.querySelectorAll(".mt")].filter(b => b.offsetParent).map(b => b.textContent.trim()));
+
+  // E · aposentadoria futura sem plano: abre na unidade
+  await abrir(E);
+  conf("a ficha da futura abre na aba da etapa", await p.evaluate(() => abaAtiva === ABA_UNIDADE && !!document.querySelector(".painel.ativo .un")));
+  const aE = await abas();
+  conf(`o menu tem a aba Futura (${aE.join(", ")})`, aE.includes("Futura"));
+  conf("o selo diz Aposentadoria futura", (await txt(".un-selo")) === "Aposentadoria futura");
+  conf("Pergunte à IA no alto, sobre a aposentadoria futura", await p.evaluate(() => { const u = document.querySelector(".un"), b = u.querySelector(".ia-barra"), g = u.querySelector(".un-grade");
+    return !!b && !!g && (b.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && /aposentadoria futura/.test(b.querySelector("input").placeholder); }));
+  conf("três colunas lado a lado na tela larga", await p.evaluate(() => { const g = document.querySelector(".un-grade"); const cs = [...g.children].map(x => x.getBoundingClientRect());
+    return g.children.length === 3 && cs[0].right <= cs[1].left + 1 && cs[1].right <= cs[2].left + 1 && Math.abs(cs[0].top - cs[2].top) < 2; }));
+  const pz = await txt(".un-prazos");
+  conf("Prazos e tarefas: o Concluir em do To Do, o pedido de documentos e o direito provável", pz.includes(br(iso(30))) && /Concluir em do Microsoft To Do/.test(pz) && /Juntar os documentos/.test(pz) && pz.includes(br(DIR)) && /Direito provável/.test(pz));
+  conf("Anotações do escritório: a do To Do, com Escrever", /segue trabalhando registrado/.test(await txt(".un-notas")) && /Escrever/.test(await txt(".un-notas .db-cab")));
+  const bf = await txt(".un-futuro");
+  conf("Benefício futuro: espécie, data provável e etapa, com Atender, Abrir e Arquivar", /Aposentadoria por idade/.test(bf) && bf.includes(br(DIR)) && /Analisado/.test(bf) && /Atender/.test(bf) && /Abrir/.test(bf) && /Arquivar/.test(bf));
+  conf("Contribuições sem plano oferece Planejar e diz que o pagamento não é conferido", /Planejar/.test(await txt(".un-contrib")) && /confirmação vem do CNIS/.test(await txt(".un-contrib")));
+  await p.screenshot({ path: path.join(OUT, "01-futura.png"), fullPage: true });
+
+  // nova tarefa do cliente pela unidade
+  banco.escritas.length = 0;
+  await p.click(".un-prazos .un-mais");
+  await p.fill('[data-pcm="titulo"]', "ligar para conferir o CNIS");
+  await p.fill('[data-pcm="prazo"]', iso(5));
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(500);
+  const wT = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas");
+  conf("Tarefa grava a tarefa do cliente sem caso, com a data", wT && wT.corpo.cliente_id === E && wT.corpo.caso_id === null && wT.corpo.prazo === iso(5));
+  conf("e a tarefa aparece na coluna, com Feita", /ligar para conferir o CNIS/.test(await txt(".un-prazos")) && /Feita/.test(await txt(".un-prazos")));
+
+  // F · futura com contribuição
+  await abrir(F);
+  conf("o selo diz Futura com contribuição", (await txt(".un-selo")) === "Futura com contribuição");
+  const ct = await txt(".un-contrib");
+  conf("Contribuições: a guia, o valor, a forma, a finalidade e os próximos vencimentos", /GPS código 1406/.test(ct) && /303,60/.test(ct) && /todo mês/.test(ct) && /aposentadoria/.test(ct) && ct.includes(br(iso(10))));
+  conf("o Avisar começa desligado", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "false"));
+  banco.escritas.length = 0;
+  await p.click('.un-contrib [aria-pressed]');
+  await p.waitForTimeout(500);
+  const wQ = banco.escritas.find(x => x.m === "PATCH" && x.t === "qualidade_planos");
+  conf("o Avisar liga o WhatsApp automático do plano", wQ && wQ.corpo.aviso_zap === true);
+  conf("e o cartão mostra o aviso ligado, com a data do aviso", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "true") && /aviso \d\d\/\d\d/.test(await txt(".un-contrib")) && /1º dia útil do mês/.test(await txt(".un-contrib")));
+  await p.screenshot({ path: path.join(OUT, "02-contribuicao.png"), fullPage: true });
+
+  // G · orientação
+  await abrir(G);
+  conf("a orientação abre na aba Orientação", (await abas()).includes("Orientação") && await p.evaluate(() => abaAtiva === ABA_UNIDADE));
+  const or = await txt(".un-orient");
+  conf("Orientação prestada: assunto, orientação e retomar em, com Pré-caso", /revisão da RMI/.test(or) && /carta de concessão/.test(or) && or.includes(br(iso(40))) && /Pré-caso/.test(or));
+  conf("o retomar entra em Prazos e tarefas", (await txt(".un-prazos")).includes(br(iso(40))));
+  await p.screenshot({ path: path.join(OUT, "03-orientacao.png"), fullPage: true });
+
+  // H · pré-caso vivo: os desfechos Futura e Orientar; Orientar encerra e mostra a unidade
+  await abrir(H);
+  conf("o pré-caso vivo não abre na unidade (fica sem a aba da etapa)", await p.evaluate(() => abaAtiva !== ABA_UNIDADE) && !(await abas()).some(t => /^(Futura|Orientação)$/.test(t)));
+  conf("o fim do atendimento tem Criar, Futura, Orientar e Encerrar", await p.evaluate(k => { const h = gerarPcHtml(D.casoPorId.get(k)); return ["Criar", "Futura", "Orientar", "Encerrar"].every(r => h.includes(`>${r}<`)); }, KH));
+  banco.escritas.length = 0;
+  await p.evaluate(([c, k]) => { moverPreCaso(c, k, "orientacao"); }, [H, KH]);
+  await p.waitForSelector('[data-pcm="assunto"]');
+  await p.fill('[data-pcm="assunto"]', "aposentadoria por idade");
+  await p.fill('[data-pcm="texto"]', "Faltam contribuições; voltar com o CNIS atualizado.");
+  await p.fill('[data-pcm="retomar"]', iso(60));
+  await p.click("#pcm-ok");
+  await p.waitForTimeout(900);
+  const wC = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.precaso && x.corpo.precaso.orientacao);
+  conf("Orientar encerra o pré-caso com a orientação e conclui a tarefa do To Do", wC && wC.corpo.fase === "encerrado" && wC.corpo.mover_para === "concluir" && wC.corpo.precaso.orientacao.retomar_em === iso(60) && wC.corpo.precaso.arquivo.motivo === "Orientação");
+  const wR = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas");
+  conf("o retorno combinado vira tarefa do CRM na data", wR && wR.corpo.cliente_id === H && wR.corpo.prazo === iso(60) && /retomar a orientação/.test(wR.corpo.titulo));
+  conf("a ficha passa à aba Orientação", await p.evaluate(() => abaAtiva === ABA_UNIDADE) && /aposentadoria por idade/.test(await txt(".un-orient")));
+
+  // celular: as colunas viram pilha
+  await p.setViewportSize({ width: 820, height: 900 });
+  await abrir(E);
+  conf("tela média: duas colunas e o cartão da etapa embaixo", await p.evaluate(() => { const g = document.querySelector(".un-grade"); return getComputedStyle(g).gridTemplateColumns.split(" ").length === 2; }));
+  await p.screenshot({ path: path.join(OUT, "04-media.png"), fullPage: true });
+
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(300);
+  await abrir(F);
+  conf("celular: a aba Futura nas abas da ficha e uma coluna, na ordem Prazos, Anotações, Benefício futuro e Contribuições", await p.evaluate(() => {
+    const g = document.querySelector(".painel.ativo .un-grade"), ab = [...document.querySelectorAll(".cel-abas button")].map(b => b.textContent.trim());
+    const ys = [".un-prazos", ".un-notas", ".un-futuro", ".un-contrib"].map(q => document.querySelector(q).getBoundingClientRect().top);
+    return !!g && getComputedStyle(g).gridTemplateColumns.split(" ").length === 1 && ab.includes("Futura") && ys.every((y, i) => !i || y > ys[i - 1]); }));
+  await p.screenshot({ path: path.join(OUT, "05-celular.png"), fullPage: true });
+
+  conf("sem erro de página", !erros.length || (console.log(erros), false));
+  await nav.close(); s.close();
+  const f = ok.filter(x => !x[1]).length;
+  console.log(`\n${ok.length - f}/${ok.length} provas passaram`);
+  process.exit(f ? 1 : 0);
+})();

@@ -1051,6 +1051,9 @@ function gerarPcHtml(k){
   const caixa = (q, r) => `<label class="pcq-ass"><input type="checkbox" data-pc-ass="${esc(k.id)}|${q}"${as[q]?" checked":""}> ${r}${as[q]?` <span class="meio-sub">${esc(quemQuandoPc(as[q]))}</span>`:""}</label>`;
   return `<div class="pcq-gerar">${caixa("proc", "Procuração assinada")}${caixa("contr", "Contrato assinado")}
     <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
+    ${/* F1177 · os outros desfechos do atendimento (pedido do Paulo, 10.12.2026): a etapa decorre do desfecho, e a lista do To Do é consequência */""}
+    <button class="btn-mini" data-pc-futura="${esc(k.id)}" title="enviar a Aposentadorias futuras, com a data provável do direito">Futura<span class="sr-only">: aposentadoria futura</span></button>
+    <button class="btn-mini" data-pc-orientar="${esc(k.id)}" title="registrar a orientação prestada; o cliente sai da lista Escritório e, havendo retorno combinado, nasce a tarefa">Orientar<span class="sr-only">: encerrar como orientação</span></button>
     <button class="btn-mini" data-pc-encerrar="${esc(k.id)}" title="encerrar o pré-caso sem gerar caso, com o motivo">Encerrar<span class="sr-only"> o pré-caso</span></button></div>`;
 }
 async function marcarAssinadoPc(casoId, qual, on){
@@ -1273,7 +1276,7 @@ async function moverPreCaso(cliId, casoId, estado){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null};
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
-  const voltar = async () => { await patchCaso(casoId, antes); Object.assign(k, antes); montarSidebar(); render(); abrirFicha(cliId); };
+  let voltar = async () => { await patchCaso(casoId, antes); Object.assign(k, antes); montarSidebar(); render(); abrirFicha(cliId); };
   let muda, msg;
   if(estado==="ativo"){
     muda = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p), mover_para:PC_MOVER_PARA.ativo};
@@ -1296,6 +1299,28 @@ async function moverPreCaso(cliId, casoId, estado){
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:new Date().toISOString(),
       precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:PC_MOVER_PARA.arquivo};
     msg = `Pré-caso encerrado: ${motivo}`;
+  } else if(estado==="orientacao"){
+    // F1177 · ORIENTAÇÃO (pedido do Paulo, 10.12.2026): o cliente orientado sem providência sai da lista Escritório (a tarefa
+    // do To Do se conclui, como no Encerrar) e a orientação fica no pré-caso; o retorno combinado vira tarefa do CRM
+    const v = await pedirPc("Encerrar como orientação", `<label>Assunto <input type="text" data-pcm="assunto" maxlength="120" required placeholder="ex.: revisão da aposentadoria"></label>
+      <label>O que foi orientado <textarea data-pcm="texto" rows="3" maxlength="800" required></textarea></label>
+      <label>Retomar em (opcional) <input type="date" data-pcm="retomar" min="${hoje()}"></label>`, "Orientar");
+    if(!v) return;
+    if(v.retomar && !(/^\d{4}-\d{2}-\d{2}$/.test(v.retomar) && v.retomar >= hoje())) return aviso("A data de retomar é de hoje em diante");
+    const agora = new Date().toISOString(), por = (eu||{}).id||null;
+    muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:PC_MOVER_PARA.arquivo,
+      precaso:{...sem(p), orientacao:{assunto:v.assunto, texto:v.texto, retomar_em:v.retomar||null, em:agora, por},
+        arquivo:{em:agora, origem:"crm", motivo:"Orientação", por}}};
+    msg = "Orientação registrada: o cliente sai da lista Escritório";
+    if(v.retomar){
+      const c = D.cliPorId.get(cliId)||{};
+      let tf = null;
+      try{ [tf] = await api(`/rest/v1/tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({cliente_id:cliId, caso_id:null, titulo:`↩ ${c.nome||"Cliente"}: retomar a orientação (${v.assunto})`.slice(0, 200), prazo:v.retomar})}) || []; }
+      catch(e){ return aviso("Não gravei a tarefa do retorno — tente de novo"); }
+      if(tf){ (D.tarefas = D.tarefas||[]).push(tf);
+        const v0 = voltar; voltar = async () => { await api(`/rest/v1/tarefas?id=eq.${tf.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida:true, concluida_em:new Date().toISOString()})}).catch(()=>{}); tf.concluida = true; return v0(); }; }
+    }
   } else if(estado==="caso"){
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}">${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>
@@ -1313,6 +1338,7 @@ async function moverPreCaso(cliId, casoId, estado){
     return;
   } else return;
   await patchCaso(casoId, muda); Object.assign(k, muda);
+  if(estado==="orientacao"){ _atendAberto.delete(cliId); abaAtiva = ABA_UNIDADE; casoSel = null; }   // F1177 · a ficha mostra a Orientação
   avisoDesfazer(msg, voltar, 30000);
   montarSidebar(); render(); abrirFicha(cliId);
 }

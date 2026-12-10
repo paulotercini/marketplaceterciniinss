@@ -138,6 +138,13 @@ begin
     v_txt := replace(replace(v_txt, '{codigo}',
         case when (r.pl).codigo = 'MEI' then 'DAS do MEI' else coalesce('GPS ' || nullif(nullif((r.pl).codigo,''),'outro'), 'do INSS') end),
       '{valor}', coalesce(', no valor de R$ ' || replace(to_char((r.pl).valor, 'FM999990.00'), '.', ','), ''));
+    -- F1177 · o aviso diz para que serve o pagamento (o texto padrão fala da qualidade de segurado)
+    v_txt := replace(v_txt, 'para manter a sua qualidade de segurado', case coalesce((r.pl).finalidade, 'qualidade')
+      when 'aposentadoria' then 'para alcançar a sua aposentadoria'
+      when 'carencia' then 'para completar a sua carência'
+      when 'complementacao' then 'para complementar as suas contribuições'
+      when 'indenizacao' then 'para indenizar o período em atraso'
+      else 'para manter a sua qualidade de segurado' end);
     begin
       insert into zap_mensagens (conversa_id, direcao, por_bot, texto, status, aviso_chave, aviso_ref)
       values (v_conv, 'saida', true, v_txt, case when a.revisar then 'rascunho' else 'fila' end,

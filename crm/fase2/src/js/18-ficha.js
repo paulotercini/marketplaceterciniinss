@@ -88,7 +88,7 @@ function cartaoApos(l){
     <span class="avatares">${resp ? `<span class="avatar mini" style="background:${resp.cor}" title="${esc(resp.nome)}">${esc(resp.inicial)}</span>` : ""}</span>
     <span class="ag-slot"></span><span class="acoes"></span></div>`;
 }
-async function abrirCardApos(cliId){ await abrirFicha(cliId); abaAtiva = 9; repintarFicha(); }
+async function abrirCardApos(cliId){ await abrirFicha(cliId); abaAtiva = etapaUnidade(cliId) ? ABA_UNIDADE : 9; repintarFicha(); }   // F1177
 function renderCardsApos(){
   tituloLista("🙏 Aposentadorias futuras");
   const todos = cardsApos(), hs = [["vencido","Vencidos"],["90","Até 90 dias"],["ano","Até um ano"],["depois","Depois"],["sem","Sem data"],["todos","Todos"]];
