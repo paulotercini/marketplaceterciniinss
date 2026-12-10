@@ -153,6 +153,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const wQ = banco.escritas.find(x => x.m === "PATCH" && x.t === "qualidade_planos");
   conf("o Avisar liga o WhatsApp automático do plano", wQ && wQ.corpo.aviso_zap === true);
   conf("e o cartão mostra o aviso ligado, com a data do aviso", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "true") && /aviso no WhatsApp em \d\d\/\d\d/.test(await txt(".un-contrib")) && /1º dia útil do mês/.test(await txt(".un-contrib")));
+  conf("o botão passa a dizer Aviso ligado", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').textContent.trim() === "Aviso ligado"));
+  conf("Gerar guia abre o SAL da Receita em nova aba (GPS)", await p.evaluate(() => { const a = [...document.querySelectorAll(".un-contrib a.btn-mini")].find(x => x.textContent.trim() === "Gerar guia");
+    return !!a && a.href.startsWith("https://sal.rfb.gov.br") && a.target === "_blank" && /noopener/.test(a.rel); }));
   conf("cada vencimento lê \"competência mm/aaaa · pagar até dd/mm/aaaa\"", /competência \d\d\/\d{4} · pagar até \d\d\/\d\d\/\d{4}/.test(await txt(".un-contrib li")));
   conf("o aviso cuja data já passou não aparece", await p.evaluate(() => [...document.querySelectorAll(".un-contrib li")].every(li => {
     const m = li.textContent.match(/pagar até (\d\d)\/(\d\d)\/(\d{4})/), d = m && `${m[3]}-${m[2]}-${m[1]}`; return !d || qualidadeAviso(d) >= hoje() || !/aviso/.test(li.textContent); })));
@@ -193,6 +196,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => { api = window._apiOrig; });
   await p.click("#aviso .aviso-bt");
   await p.waitForTimeout(700);
+  // o Desfazer que o banco recusa avisa, e a orientação segue encerrada (nada some calado)
+  await p.click('.un-orient button:has-text("Encerrar")');
+  await p.waitForTimeout(700);
+  await p.evaluate(() => { window._apiOrig = api; api = async (u, o) => { if (/\/casos/.test(u) && o && o.method === "PATCH") throw new Error("falha simulada"); return window._apiOrig(u, o); }; });
+  await p.click("#aviso .aviso-bt");
+  await p.waitForTimeout(700);
+  conf("o Desfazer que o banco recusa avisa Não desfiz e a orientação segue encerrada", /Não desfiz/.test(await avisoTxt())
+    && await p.evaluate(k => !!D.casoPorId.get(k).precaso.orientacao.encerrada_em, KG));
+  await p.evaluate(k => { api = window._apiOrig; delete D.casoPorId.get(k).precaso.orientacao.encerrada_em; }, KG);   // a orientação volta para o celular
 
   // I · a orientação antiga não volta a valer depois de um caso aberto após ela
   await abrir(I);
@@ -279,6 +291,17 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("até o card nascer, a Futura manda mover a tarefa no To Do (ponte desligada até 31/12)", await p.evaluate(() => abaAtiva === ABA_UNIDADE)
     && /Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras/.test(await txt(".un-futuro")) && /Analisado/.test(await txt(".un-futuro")) && (await txt(".un-tq")).includes(br(DJ)));
   conf("e o aviso do desfecho diz o mesmo", /mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do/.test(await avisoTxt()));
+  conf("antes do card, o Benefício futuro já tem a regra da análise, Atender e Arquivar", /Regra permanente/.test(await txt(".un-futuro"))
+    && await p.evaluate(() => !!document.querySelector(".un-futuro [data-un-atender]") && !!document.querySelector(".un-futuro [data-un-arquivar]")));
+  banco.escritas.length = 0;
+  await p.click(".un-futuro [data-un-atender]");
+  await p.waitForTimeout(700);
+  const wAt = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.fase);
+  conf("Atender devolve o pré-caso ao atendimento na lista Escritório (sem a marca de Futura)", wAt && wAt.corpo.fase === "escritorio" && wAt.corpo.mover_para === "🙋 Escritório"
+    && !wAt.corpo.precaso.so_lembrete && wAt.corpo.precaso.data_direito === DJ && /segue na lista 🙋 Escritório/.test(await avisoTxt()));
+  await p.click("#aviso .aviso-bt");
+  await p.waitForTimeout(700);
+  conf("e o Desfazer volta à Futura, na aba da etapa", await p.evaluate(k => { const x = D.casoPorId.get(k); return x.fase === "encerrado" && x.precaso.so_lembrete === true && x.mover_para === "🙏 Aposentadorias Futuras" && abaAtiva === ABA_UNIDADE; }, KJ));
   // a tarefa movida à mão vira card no To Do e o migrar.py liga o card ao pré-caso (estados_precaso, passo e; provado no
   // test_crm_fase2): aqui a ligação é posta à mão, no lugar da sincronização, e a data e a análise do desfecho valem no card
   await p.evaluate(([c, k, l]) => { const kk = D.casoPorId.get(k); kk.mover_para = null; kk.precaso = { ...kk.precaso, lembrete_id: l };
@@ -335,6 +358,17 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const ys = [".un-tq", ".un-notas", ".un-futuro", ".un-contrib"].map(q => document.querySelector(".painel.ativo " + q).getBoundingClientRect().top);
     return !!g && getComputedStyle(g).gridTemplateColumns.split(" ").length === 1 && ab.includes("Contribuição") && ys.every((y, i) => !i || y > ys[i - 1])
       && parseFloat(getComputedStyle(u).paddingBottom) >= 96; }));
+  const celSub = () => p.evaluate(() => { const e = document.querySelector("#detalhe .cel-sub"); return e && e.offsetParent ? e.textContent.trim() : ""; });
+  conf("celular: a etapa sob o nome (Futura com contribuição)", await celSub() === "Futura com contribuição");
+  await abrir(G);
+  conf("celular: a Orientação diz Orientação sob o nome, não Encerrado", await celSub() === "Orientação");
+  // o caso em formação no celular segue a tela larga: Pergunte à IA no alto e a Formação do Caso nos cartões (sem o quadro de cima)
+  await p.evaluate(c => abrirPreCasoDe(c, "pc_k1"), K);
+  await p.waitForTimeout(500);
+  conf("celular: o caso em formação abre sem o quadro de cima, com Pergunte à IA no alto e o Atender nos cartões", await p.evaluate(() => {
+    const vis = q => [...document.querySelectorAll("#detalhe " + q)].filter(e => e.offsetParent), ia = vis(".ia-barra")[0], at = vis(".pcf-atender")[0];
+    return !vis(".pc-quadro").length && !!ia && !!at && ia.getBoundingClientRect().top < at.getBoundingClientRect().top; }));
+  await abrir(F);
   await p.setViewportSize({ width: 390, height: 2400 });
   await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(OUT, "05-celular.png") });

@@ -1301,6 +1301,16 @@ def test_precaso_futura_do_crm_liga_o_card_da_tarefa_movida_a_mao():
     # o Arquivo pedido no CRM (concluir) continua com a ponte, mesmo com card
     arq = {**linha, "mover_para": "concluir", "precaso": {"arquivo": {"em": "T"}}}
     assert migrar.estados_precaso(mapa, [], {}, [arq], [], agora="T")[0] == []
+    # a tarefa concluída na 🙋 Escritório em vez de movida: com um card novo, liga (o To Do disse que ela acabou,
+    # mesmo com leitura parcial); sem card, o pré-caso vira Arquivo e a marca sai, para não ficar Futuro sem card
+    conc = [{"id": "k1", "todo_task_id": "t1", "cliente_id": "c1", "fase": "encerrado"}]
+    mapa_c = {"lembretes": mapa["lembretes"], "casos": conc}
+    assert migrar.estados_precaso(mapa_c, [], {}, [linha], [], completo=False, agora="T")[0] == \
+        [("k1", {"precaso": {**p0, "lembrete_id": "L1"}, "mover_para": None})]
+    sem_card = {"lembretes": [], "casos": conc}
+    assert migrar.estados_precaso(sem_card, [], {}, [linha], [], agora="T")[0] == [("k1", {
+        "precaso": {"data_direito": "2028-03-01", "analise_id": "a1", "arquivo": {"em": "T", "origem": "todo"}},
+        "mover_para": None})]
 
 
 def test_precaso_futuro_volta_na_mesma_linha():

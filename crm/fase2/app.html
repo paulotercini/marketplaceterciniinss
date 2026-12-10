@@ -26168,7 +26168,8 @@ function pintarFicha(){
       ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${alCli && !ativosCli.length ? "" : stCli}</span>` : ""}
       ${temaV10() && celular() ? `<span class="resumo resumo-lado">${resumoIn}</span>` : ""}
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
-      ${temaV10() && celular() ? (k=>k ? `<span class="cel-sub">${esc([k.especie, NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]].filter(Boolean).join(" · "))}</span>` : "")(casoSel && D.casoPorId.get(casoSel)) : ""}
+      ${temaV10() && celular() && unCli ? `<span class="cel-sub">${esc(UN_ROT[unCli.etapa])}</span>` : ""}
+      ${temaV10() && celular() && !unCli ? (k=>k ? `<span class="cel-sub">${esc([k.especie, NOME_FASE[faseEfetiva(k)]||NOME_FASE[k.fase]].filter(Boolean).join(" · "))}</span>` : "")(casoSel && D.casoPorId.get(casoSel)) : ""}
       ${/* F403 · o ⋯ do cabeçalho saiu: no lugar, as Anotações rápidas do cliente; Separar e Não é cliente foram ao Cadastro (pedido do Paulo, 05.11.2026) */""}
       ${/* F875 · quadrado de quatro: microfone e Anotações rápidas em cima, Pasta e estrela embaixo (pedido do Paulo, 29.11.2026) */""}
       <span class="det-mais-col">${botaoGravarFicha(cliId)}${botaoRapidas(c)}${botaoPastaFicha(c)}${botaoEstrelaFicha(cliId)}</span>
@@ -26244,7 +26245,7 @@ function pintarFicha(){
       }
       // Ordem da tela: o sub-menu decide O QUE olhar; o cartão de fatos diz
       // DE QUE processo se trata; e só então vem o trabalho (escrever/ler).
-      return `${/* F1006 · com os cartões à direita, a Formação do Caso mora lá */ ehPreCaso(k) && temaV10() && !celular() && dashLigado() ? "" : quadroEmFormacao(c, k)}${(()=>{
+      return `${/* F1006 · com os cartões à direita, a Formação do Caso mora lá */ ehPreCaso(k) && temaV10() && dashLigado() ? "" : quadroEmFormacao(c, k)}${(()=>{
           // ══════════════════════════════════════════════════════════════════
           // ABA SÓ APARECE COM O QUE MOSTRAR
           // ══════════════════════════════════════════════════════════════════
@@ -61476,15 +61477,17 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null};
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
-  let voltar = async () => { await patchCaso(casoId, antes); Object.assign(k, antes); montarSidebar(); render(); abrirFicha(cliId); };
+  // o Desfazer que devolve a Orientação ou a Futura volta à aba da etapa
+  let voltar = async () => { await patchCaso(casoId, antes); Object.assign(k, antes);
+    if(etapaUnidade(cliId)){ abaAtiva = ABA_UNIDADE; casoSel = null; } montarSidebar(); render(); abrirFicha(cliId); };
   let muda, msg, res = true, desfazTf = null;
   if(estado==="ativo"){
     muda = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p), mover_para:PC_MOVER_PARA.ativo};
-    msg = "Pré-caso em Ativo (🙋 Escritório)";
+    msg = PC_MOVER_LIGADO ? "Pré-caso em Ativo (🙋 Escritório)" : "Pré-caso de volta ao atendimento: a tarefa segue na lista 🙋 Escritório do Microsoft To Do";
   } else if(estado==="futuro"){
     // F1180 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida
-    const v = await pedirPc("Mover para Futuro", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||p.data_direito||"")}" required></label>
-      <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Mover");
+    const v = await pedirPc("Encerrar como Futura", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||p.data_direito||"")}" required></label>
+      <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
     if(!v) return;
     // o pré-caso que nasceu do card já tem a tarefa nas Aposentadorias Futuras: nada a mover no To Do
     const noCard = !!(p.lembrete_id && cardsApos().some(l=>l.id===p.lembrete_id));
@@ -61506,7 +61509,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     if(!motivo) return aviso("Outro: escreva o motivo");
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:new Date().toISOString(),
       precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:PC_MOVER_PARA.arquivo};
-    msg = `Pré-caso encerrado: ${motivo}`;
+    msg = `Pré-caso encerrado: ${motivo}` + (PC_MOVER_LIGADO ? "" : "; conclua a tarefa no Microsoft To Do");
   } else if(estado==="orientacao"){
     // F1180 · ORIENTAÇÃO (pedido do Paulo, 10.12.2026): o cliente orientado sem providência sai da lista Escritório, como no
     // Encerrar (até 31/12/2026 a tarefa do To Do se conclui à mão; F602b), e a orientação fica no pré-caso; o retorno
@@ -66351,7 +66354,8 @@ async function encerrarOrientacao(cliId, casoId){
   const tf0 = unRetorno(o), tf = tf0 && !tf0.concluida ? tf0 : null;
   const feita = await unMarcaTarefa(tf, true);
   avisoDesfazer(feita ? "Orientação encerrada" : "Orientação encerrada; a tarefa do retorno segue aberta: conclua em Prazos e tarefas", async ()=>{
-    await patchCaso(casoId, {precaso:antes}); k.precaso = antes;
+    try{ await patchCaso(casoId, {precaso:antes}); }catch(e){ return aviso("Não desfiz — tente de novo"); }
+    k.precaso = antes;
     if(feita && !await unMarcaTarefa(tf, false)) aviso("A orientação voltou, mas a tarefa do retorno segue concluída: reabra em Prazos e tarefas");
     abaAtiva = ABA_UNIDADE; montarSidebar(); render(); abrirFicha(cliId); }, 30000);
   abaAtiva = 0; montarSidebar(); render(); abrirFicha(cliId);
@@ -66368,13 +66372,16 @@ function unPendente(p){
 }
 function unFuturo(c, l, kf){
   if(!l){   // o pré-caso já está em Futuro e o card ainda não nasceu
-    const p = (kf||{}).precaso||{};
+    const p = (kf||{}).precaso||{}, an = p.analise_id && (D.analises||[]).find(x=>x.id===p.analise_id), m = an && cenMelhor(an);
     return unCartao("un-etapa un-futuro", "Benefício futuro",
       `<dl class="un-dl"><dt>Espécie</dt><dd>${esc(kf.beneficio || "Aposentadoria a definir")}</dd>
+        <dt>Regra</dt><dd>${m && m.regra ? esc(m.regra) : "registre a Análise de Direito"}</dd>
         <dt>Direito provável</dt><dd>${p.data_direito ? fmtBarra(p.data_direito) : "sem data"}</dd>
         <dt>Etapa</dt><dd>${p.analise_id ? "Analisado" : "Monitorando: registre a Análise de Direito"}</dd></dl>
       <p class="meio-sub un-nota" data-un-todo>${esc(unPendente(p))}</p>
-      ${unPlanejar(c, null) ? `<div class="un-bts">${unPlanejar(c, null)}</div>` : ""}`);
+      ${podeAtender() ? `<div class="un-bts"><button type="button" class="btn-mini forte" data-un-atender onclick="moverPreCaso('${c.id}','${kf.id}','ativo')" title="O cliente voltou antes da hora: o pré-caso volta ao atendimento na lista Escritório">Atender<span class="sr-only"> o cliente</span></button>
+        ${unPlanejar(c, null)}
+        <button type="button" class="btn-mini" data-un-arquivar onclick="moverPreCaso('${c.id}','${kf.id}','arquivo')" title="Sem aposentadoria a acompanhar: encerra o pré-caso com o motivo">Arquivar<span class="sr-only"> o pré-caso</span></button></div>` : ""}`);
   }
   // o Em atendimento fica entre o Monitorando e o Analisado: nenhum passo é o atual até a análise
   const dd = dataDireitoDoCard(l), e = etapaDoCard(l), i = e==="atendimento" ? 0.5 : UN_PASSOS.findIndex(([x])=>x===e), al = alarmeDireito(l, c);
@@ -66410,7 +66417,9 @@ function unAndamento(q){
 // a Futura com contribuição: a guia, a competência em aberto e as seguintes, com o aviso de cada uma (o já passado não
 // aparece), e o andamento do plano. O Avisar fica no alto do cartão (com mais de um plano, em cada plano)
 const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
-  title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">Avisar<span class="sr-only">${q.aviso_zap ? ": ligado" : ": desligado"}</span></button>`;
+  title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">${q.aviso_zap ? "Aviso ligado" : "Avisar"}</button>`;
+// o Gerar guia abre o gerador oficial: o SAL da Receita para a GPS, o serviço do gov.br para o DAS do MEI
+const unGuia = q => `<a class="btn-mini" href="${q.codigo==="MEI" ? "https://www.gov.br/pt-br/servicos/emitir-das-para-pagamento-de-tributos-do-mei" : "https://sal.rfb.gov.br/"}" target="_blank" rel="noopener" title="${q.codigo==="MEI" ? "Emitir o DAS do MEI no gov.br" : "Gerar a GPS no SAL da Receita Federal"} (abre em nova aba)">Gerar guia</a>`;
 function unContribuicoes(c, l){
   const qs = qualidadeDe(c.id), hj = hoje(), um = qs.length===1;
   const venc = (q, d) => { const av = q.aviso_zap && qualidadeAviso(d);
@@ -66422,6 +66431,7 @@ function unContribuicoes(c, l){
         ${px.length > 1 ? `<dt>Seguintes</dt><dd><ul class="un-lista">${px.slice(1).map(d=>`<li class="un-pag"><span class="un-txt">${venc(q, d)}</span></li>`).join("")}</ul></dd>` : ""}
         ${and ? `<dt>Andamento</dt><dd>${esc(and)}</dd>` : ""}</dl>` : `<p class="meio-sub">Sem pagamento por vir.</p>`}
       <div class="un-bts">${um ? "" : unAvisar(q)}<button type="button" class="btn-mini" onclick="verQualidade('${c.id}')" title="Abrir o plano: calendário e avisos enviados">Abrir<span class="sr-only"> o plano</span></button>
+        ${unGuia(q)}
         ${um ? `<button type="button" class="btn-mini" onclick="planejarUnidade('${c.id}','${l ? l.id : ""}')" title="Outro plano de contribuições">Incluir<span class="sr-only"> outro plano de contribuições</span></button>` : ""}
         <small class="meio-sub">${q.aviso_zap ? "WhatsApp no 1º dia útil do mês" : "sem aviso pelo WhatsApp"}</small></div></div>`; }).join("");
   return unCartao("un-etapa un-contrib", "Contribuições",

@@ -164,7 +164,8 @@ async function encerrarOrientacao(cliId, casoId){
   const tf0 = unRetorno(o), tf = tf0 && !tf0.concluida ? tf0 : null;
   const feita = await unMarcaTarefa(tf, true);
   avisoDesfazer(feita ? "Orientação encerrada" : "Orientação encerrada; a tarefa do retorno segue aberta: conclua em Prazos e tarefas", async ()=>{
-    await patchCaso(casoId, {precaso:antes}); k.precaso = antes;
+    try{ await patchCaso(casoId, {precaso:antes}); }catch(e){ return aviso("Não desfiz — tente de novo"); }
+    k.precaso = antes;
     if(feita && !await unMarcaTarefa(tf, false)) aviso("A orientação voltou, mas a tarefa do retorno segue concluída: reabra em Prazos e tarefas");
     abaAtiva = ABA_UNIDADE; montarSidebar(); render(); abrirFicha(cliId); }, 30000);
   abaAtiva = 0; montarSidebar(); render(); abrirFicha(cliId);
@@ -181,13 +182,16 @@ function unPendente(p){
 }
 function unFuturo(c, l, kf){
   if(!l){   // o pré-caso já está em Futuro e o card ainda não nasceu
-    const p = (kf||{}).precaso||{};
+    const p = (kf||{}).precaso||{}, an = p.analise_id && (D.analises||[]).find(x=>x.id===p.analise_id), m = an && cenMelhor(an);
     return unCartao("un-etapa un-futuro", "Benefício futuro",
       `<dl class="un-dl"><dt>Espécie</dt><dd>${esc(kf.beneficio || "Aposentadoria a definir")}</dd>
+        <dt>Regra</dt><dd>${m && m.regra ? esc(m.regra) : "registre a Análise de Direito"}</dd>
         <dt>Direito provável</dt><dd>${p.data_direito ? fmtBarra(p.data_direito) : "sem data"}</dd>
         <dt>Etapa</dt><dd>${p.analise_id ? "Analisado" : "Monitorando: registre a Análise de Direito"}</dd></dl>
       <p class="meio-sub un-nota" data-un-todo>${esc(unPendente(p))}</p>
-      ${unPlanejar(c, null) ? `<div class="un-bts">${unPlanejar(c, null)}</div>` : ""}`);
+      ${podeAtender() ? `<div class="un-bts"><button type="button" class="btn-mini forte" data-un-atender onclick="moverPreCaso('${c.id}','${kf.id}','ativo')" title="O cliente voltou antes da hora: o pré-caso volta ao atendimento na lista Escritório">Atender<span class="sr-only"> o cliente</span></button>
+        ${unPlanejar(c, null)}
+        <button type="button" class="btn-mini" data-un-arquivar onclick="moverPreCaso('${c.id}','${kf.id}','arquivo')" title="Sem aposentadoria a acompanhar: encerra o pré-caso com o motivo">Arquivar<span class="sr-only"> o pré-caso</span></button></div>` : ""}`);
   }
   // o Em atendimento fica entre o Monitorando e o Analisado: nenhum passo é o atual até a análise
   const dd = dataDireitoDoCard(l), e = etapaDoCard(l), i = e==="atendimento" ? 0.5 : UN_PASSOS.findIndex(([x])=>x===e), al = alarmeDireito(l, c);
@@ -223,7 +227,9 @@ function unAndamento(q){
 // a Futura com contribuição: a guia, a competência em aberto e as seguintes, com o aviso de cada uma (o já passado não
 // aparece), e o andamento do plano. O Avisar fica no alto do cartão (com mais de um plano, em cada plano)
 const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
-  title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">Avisar<span class="sr-only">${q.aviso_zap ? ": ligado" : ": desligado"}</span></button>`;
+  title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">${q.aviso_zap ? "Aviso ligado" : "Avisar"}</button>`;
+// o Gerar guia abre o gerador oficial: o SAL da Receita para a GPS, o serviço do gov.br para o DAS do MEI
+const unGuia = q => `<a class="btn-mini" href="${q.codigo==="MEI" ? "https://www.gov.br/pt-br/servicos/emitir-das-para-pagamento-de-tributos-do-mei" : "https://sal.rfb.gov.br/"}" target="_blank" rel="noopener" title="${q.codigo==="MEI" ? "Emitir o DAS do MEI no gov.br" : "Gerar a GPS no SAL da Receita Federal"} (abre em nova aba)">Gerar guia</a>`;
 function unContribuicoes(c, l){
   const qs = qualidadeDe(c.id), hj = hoje(), um = qs.length===1;
   const venc = (q, d) => { const av = q.aviso_zap && qualidadeAviso(d);
@@ -235,6 +241,7 @@ function unContribuicoes(c, l){
         ${px.length > 1 ? `<dt>Seguintes</dt><dd><ul class="un-lista">${px.slice(1).map(d=>`<li class="un-pag"><span class="un-txt">${venc(q, d)}</span></li>`).join("")}</ul></dd>` : ""}
         ${and ? `<dt>Andamento</dt><dd>${esc(and)}</dd>` : ""}</dl>` : `<p class="meio-sub">Sem pagamento por vir.</p>`}
       <div class="un-bts">${um ? "" : unAvisar(q)}<button type="button" class="btn-mini" onclick="verQualidade('${c.id}')" title="Abrir o plano: calendário e avisos enviados">Abrir<span class="sr-only"> o plano</span></button>
+        ${unGuia(q)}
         ${um ? `<button type="button" class="btn-mini" onclick="planejarUnidade('${c.id}','${l ? l.id : ""}')" title="Outro plano de contribuições">Incluir<span class="sr-only"> outro plano de contribuições</span></button>` : ""}
         <small class="meio-sub">${q.aviso_zap ? "WhatsApp no 1º dia útil do mês" : "sem aviso pelo WhatsApp"}</small></div></div>`; }).join("");
   return unCartao("un-etapa un-contrib", "Contribuições",

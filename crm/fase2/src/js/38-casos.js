@@ -1277,15 +1277,17 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   const k = D.casoPorId.get(casoId); if(!k || !podeAtender()) return;
   const antes = {fase:k.fase, pre_caso:k.pre_caso, precaso:k.precaso||{}, mover_para:k.mover_para||null, encerrado_em:k.encerrado_em||null};
   const p = {...antes.precaso}, sem = o => { const n = {...o}; delete n.so_lembrete; delete n.lembrete_id; delete n.arquivo; return n; };
-  let voltar = async () => { await patchCaso(casoId, antes); Object.assign(k, antes); montarSidebar(); render(); abrirFicha(cliId); };
+  // o Desfazer que devolve a Orientação ou a Futura volta à aba da etapa
+  let voltar = async () => { await patchCaso(casoId, antes); Object.assign(k, antes);
+    if(etapaUnidade(cliId)){ abaAtiva = ABA_UNIDADE; casoSel = null; } montarSidebar(); render(); abrirFicha(cliId); };
   let muda, msg, res = true, desfazTf = null;
   if(estado==="ativo"){
     muda = {fase:"escritorio", pre_caso:true, encerrado_em:null, precaso:sem(p), mover_para:PC_MOVER_PARA.ativo};
-    msg = "Pré-caso em Ativo (🙋 Escritório)";
+    msg = PC_MOVER_LIGADO ? "Pré-caso em Ativo (🙋 Escritório)" : "Pré-caso de volta ao atendimento: a tarefa segue na lista 🙋 Escritório do Microsoft To Do";
   } else if(estado==="futuro"){
     // F1180 · a Futura com contribuição é marcada aqui, no desfecho: o plano de contribuições abre em seguida
-    const v = await pedirPc("Mover para Futuro", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||p.data_direito||"")}" required></label>
-      <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Mover");
+    const v = await pedirPc("Encerrar como Futura", `<label>Data provável do direito <input type="date" data-pcm="data" value="${esc((sug||{}).data||p.data_direito||"")}" required></label>
+      <label>Contribuições <select data-pcm="contrib"><option value="">sem contribuições a fazer</option><option value="sim">com contribuições a fazer (abre o plano)</option></select></label>`, "Futura");
     if(!v) return;
     // o pré-caso que nasceu do card já tem a tarefa nas Aposentadorias Futuras: nada a mover no To Do
     const noCard = !!(p.lembrete_id && cardsApos().some(l=>l.id===p.lembrete_id));
@@ -1307,7 +1309,7 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     if(!motivo) return aviso("Outro: escreva o motivo");
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:new Date().toISOString(),
       precaso:{...sem(p), arquivo:{em:new Date().toISOString(), origem:"crm", motivo, por:(eu||{}).id||null}}, mover_para:PC_MOVER_PARA.arquivo};
-    msg = `Pré-caso encerrado: ${motivo}`;
+    msg = `Pré-caso encerrado: ${motivo}` + (PC_MOVER_LIGADO ? "" : "; conclua a tarefa no Microsoft To Do");
   } else if(estado==="orientacao"){
     // F1180 · ORIENTAÇÃO (pedido do Paulo, 10.12.2026): o cliente orientado sem providência sai da lista Escritório, como no
     // Encerrar (até 31/12/2026 a tarefa do To Do se conclui à mão; F602b), e a orientação fica no pré-caso; o retorno

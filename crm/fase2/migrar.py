@@ -898,7 +898,8 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
     (e) o Futura do CRM (F1180): a linha já está Futuro (encerrada, so_lembrete,
         sem card) com a marca das Aposentadorias Futuras; até a ponte voltar
         (F602b) quem move a tarefa é o colaborador, e quando ela some do To Do o
-        card novo e único do cliente se liga ao pré-caso, com a marca limpa.
+        card novo e único do cliente se liga ao pré-caso, com a marca limpa; a
+        tarefa concluída em vez de movida liga o card, se houver, ou vira Arquivo.
     Devolve (patches de casos, patches de lembretes, encerrar que sobrou)."""
     agora = agora or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     lembs = mapa.get("lembretes") or []
@@ -929,16 +930,22 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
             p["arquivo"] = {"em": agora, "origem": "todo"}
         pc_patch.append((cid, corpo))
 
-    # (e) o Futura do CRM com a tarefa já fora do To Do: liga o card novo e único do cliente (com leitura completa,
-    # para a tarefa que ainda está na 🙋 Escritório não passar por movida)
-    if completo:
-        no_todo = {k.get("todo_task_id") for k in mapa.get("casos") or []}
-        for r in precasos_lemb or []:
-            p, cards = r.get("precaso") or {}, card_vivo.get(r.get("cliente_id")) or []
-            if r.get("mover_para") in APOS_LISTAS and p.get("so_lembrete") and not p.get("lembrete_id") \
-                    and not p.get("arquivo") and r.get("todo_task_id") not in no_todo and len(cards) == 1:
-                pc_patch.append((r["id"], {"precaso": {**p, "lembrete_id": cards[0]}, "mover_para": None}))
-                card_vivo[r.get("cliente_id")] = []
+    # (e) o Futura do CRM com a tarefa já fora do To Do: liga o card novo e único do cliente (a tarefa ausente só com
+    # leitura completa, para a que ainda está na 🙋 Escritório não passar por movida). Tarefa concluída em vez de
+    # movida: liga o card, se houver um; sem card, o pré-caso vira Arquivo, como no (a), e a marca sai
+    fase_todo = {k.get("todo_task_id"): k.get("fase") for k in mapa.get("casos") or []}
+    for r in precasos_lemb or []:
+        p, cards = r.get("precaso") or {}, card_vivo.get(r.get("cliente_id")) or []
+        if r.get("mover_para") not in APOS_LISTAS or not p.get("so_lembrete") or p.get("lembrete_id") or p.get("arquivo"):
+            continue
+        concluida = fase_todo.get(r.get("todo_task_id"), "") == "encerrado"
+        if len(cards) == 1 and (concluida or (completo and r.get("todo_task_id") not in fase_todo)):
+            pc_patch.append((r["id"], {"precaso": {**p, "lembrete_id": cards[0]}, "mover_para": None}))
+            card_vivo[r.get("cliente_id")] = []
+        elif concluida:
+            q = {x: v for x, v in p.items() if x != "so_lembrete"}
+            q["arquivo"] = {"em": agora, "origem": "todo"}
+            pc_patch.append((r["id"], {"precaso": q, "mover_para": None}))
 
     # (b) Futuro -> Ativo ou caso, na mesma linha
     orf = set(orfaos_por_id)
