@@ -109,8 +109,8 @@ const ini = await rpc("initialize", { protocolVersion: "2025-06-18", capabilitie
 conf("initialize responde com o nome do servidor", ini.corpo?.result?.serverInfo?.name === "crm-tercini");
 const tl = await rpc("tools/list", {}, "tok-bom", 2);
 const nomes = (tl.corpo?.result?.tools || []).map((t: any) => t.name).sort();
-conf(`as vinte e seis ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "documentos_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "transferir_whatsapp", "whatsapp_para_anotacao"]));
-const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
+conf(`as vinte e sete ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "documentos_caso", "encerrar_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "transferir_whatsapp", "whatsapp_para_anotacao"]));
+const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "encerrar_caso", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
 conf("leitura marcada só leitura e escrita marcada não destrutiva", (tl.corpo?.result?.tools || []).every((t: any) =>
   ESCREVE.includes(t.name) ? t.annotations?.readOnlyHint === false && t.annotations?.destructiveHint === false : t.annotations?.readOnlyHint));
 
@@ -155,6 +155,12 @@ conf("sem caso, anotação e tarefa entram na ficha como anotação rápida", /f
   && at[0].origem === "rapida" && at[0].autor_id === EU && at[0].texto === "Não compareceu ao atendimento."
   && at[1].pendente === true && at[1].lembrar_em === amanha && at[1].atribuidos.length === 1 && at[1].atribuidos[0] !== EU);
 conf("sem caso_id nem cliente_id não grava", /Informe caso_id/.test(await call("registrar_anotacao", { texto: "sem destino" })));
+T.casos.push({ id: "b0000000-0000-0000-0000-000000000003", cliente_id: B2, titulo: "Pré-caso", fase: "escritorio", pre_caso: true, precaso: { especie: "B41" }, encerrado_em: null, protocolos: [] });
+const rEnc = await call("encerrar_caso", { caso_id: "b0000000-0000-0000-0000-000000000003", motivo: "Não compareceu ao atendimento" });
+const pk = T.casos.at(-1);
+conf("encerrar_caso tira o pré-caso do Escritório sem apagar e anota o motivo", /encerrado/.test(rEnc) && pk.fase === "encerrado" && pk.mover_para === "concluir"
+  && pk.precaso.especie === "B41" && pk.precaso.arquivo.motivo === "Não compareceu ao atendimento" && /Pré-caso encerrado: Não compareceu/.test(T.andamentos.at(-1).texto));
+conf("encerrar_caso não repete", /já está encerrado/.test(await call("encerrar_caso", { caso_id: "b0000000-0000-0000-0000-000000000003", motivo: "de novo" })));
 
 // etapa 3 · fechar o ciclo e atualizar o caso
 const TF = "f0000000-0000-0000-0000-000000000001";
@@ -270,7 +276,7 @@ conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do What
 T.colaboradores[0].papel = "assistente_ia";
 const tlr = await rpc("tools/list", {}, "tok-bom", 8);
 const nr = (tlr.corpo?.result?.tools || []).map((t: any) => t.name);
-conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 24
+conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 25
   && !nr.includes("concluir_tarefa") && !nr.includes("reagendar_tarefa") && nr.includes("atualizar_caso") && nr.includes("completar_cadastro")
   && nr.includes("registrar_anotacao") && nr.includes("criar_tarefa"));
 const casoR = T.casos[0], nbAntes = casoR.nb;
