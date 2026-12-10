@@ -64650,10 +64650,14 @@ function pintarAgendaZap(){
 // "Mais datas": continua do dia seguinte ao último que a busca trouxe
 function zagMais(){
   const r = zag.desde ? zag.longe : agq.cache.todos, ult = r && r.dias.length && r.dias[r.dias.length-1].data;
-  if(!ult || zag.longeErro) return "";
+  // F1175 · o administrador agenda em horário avulso (fora das vagas e do expediente) direto do painel
+  const outro = ((agq.cache.todos||agq.disp||{}).papel==="admin") ? `<button class="zag-mais" onclick="agendarOutroHorario()">Outro horário, fora das vagas</button>` : "";
+  if(!ult || zag.longeErro) return outro;
   const dep = new Date(ult+"T12:00:00"); dep.setDate(dep.getDate()+1);
-  return `<button class="zag-mais" onclick="zagBuscar('${dep.toISOString().slice(0,10)}')">Mais datas, depois de ${dataBR(ult)}</button>`;
+  return `<button class="zag-mais" onclick="zagBuscar('${dep.toISOString().slice(0,10)}')">Mais datas, depois de ${dataBR(ult)}</button>${outro}`;
 }
+function agendarOutroHorario(){ const c = zagConversa(), cli = cliDaAgenda(c);
+  abrirFluxoAgenda({cli, tel:telDaConversa(c), busca:c && !cli ? (c.nome_perfil||"") : "", livre:true}); }
 // F281 · procurar a partir de uma data adiante (o cliente que quer janeiro): as três agendas a partir dela, sem mexer na agenda de hoje
 async function zagBuscar(desde){
   desde = desde && desde > hoje() ? desde : "";
@@ -64926,7 +64930,7 @@ function abrirFluxoAgenda(op={}){
     prof: (op.remarcar && op.remarcar.profissional) || op.prof || (agq.prof==="todos" ? "paulo" : agq.prof),
     nome:"", tel:"", telOk:false, acomp:null, data: op.data || agq.sel, inicio: op.inicio || null, obs:"",
     o1:false, o2:false, remarcar: op.remarcar || null, sugerir: op.sugerir || null, msg:"", feito:null, busca:"",
-    vaga: op.vaga || null, eventoId: (op.vaga||{}).eventoId || null };   // F250
+    vaga: op.vaga || null, eventoId: (op.vaga||{}).eventoId || null, abrirLivre: !!op.livre };   // F250
   if(op.vaga) fluxo.tipo = op.vaga.tipo;
   // F281 · do WhatsApp: o cliente da conversa vai direto à conferência do telefone; quem não é cliente, com o nome e o número
   if(op.cli){ Object.assign(fluxo, {cli:op.cli, tipo:fluxo.tipo||"002", nome:op.cli.nome, tel:(op.cli.telefone||"").replace(/\D/g,"") || op.tel || "", etapa:2}); }
@@ -65042,7 +65046,7 @@ function pintarFluxo(){
       ${soVagas ? "" : grupo("Outros horários", livres.filter(s=>!s.encaixado && !s.reserva))}
       ${grupo("Encaixe urgente", livres.filter(s=>s.reserva))}
       ${!livres.length && !f.livre?`<p class="meio-sub">Sem vaga livre neste dia.</p>`:""}
-      ${((dispP||agq.disp||{}).papel==="admin") ? `<details class="aq-livre"${f.livre?" open":""}><summary>outro horário</summary>
+      ${((dispP||agq.disp||{}).papel==="admin") ? `<details class="aq-livre"${f.livre||f.abrirLivre?" open":""}><summary>outro horário</summary>
         <p class="meio-sub">Fora das vagas, só para caso específico.</p>
         <input type="date" id="aq-ldata" class="aq-inp" value="${esc(f.livre?f.data:"")}"> <input type="time" id="aq-lhora" class="aq-inp" step="300" value="${esc(f.livre?f.inicio:"")}">
         <button class="btn-rap" id="aq-lusar" title="Usar este horário">Usar<span class="sr-only"> este horário</span></button></details>` : ""}
