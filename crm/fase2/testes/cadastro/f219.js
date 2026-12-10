@@ -74,8 +74,8 @@ FIX.documentos_beneficio = [
   await p.evaluate(() => { const s0 = subirArquivo; window.__subidos = []; subirArquivo = async (c, b) => { try { window.__subidos.push({ c, t: await b.text() }); } catch (e) {} return s0(c, b); }; });
   await p.evaluate(cli => abrirFicha(cli), CLI_CHEIO);
   await p.waitForFunction(() => D._ficha && D._ficha.cliId && !_lendoDossie && !_lendoLeitores, null, { timeout: 30000 });
-  await p.evaluate(() => { abaAtiva = 0; _atendAberto.add(clienteAberto); irSubCad("identificacao"); });
-  await p.waitForSelector(".atend-passos");
+  await p.evaluate(() => { abaAtiva = 0; _atendAberto.add(clienteAberto); irSubCad("pa"); });   // F1172 · a tela do Atender é uma etapa só (Análise de Direito com o Primeiro atendimento)
+  await p.waitForSelector(".atend-etapa");
   const texto = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => e.textContent.replace(/\s+/g, " ").trim()), sel);
   const n = sel => p.evaluate(s => document.querySelectorAll(s).length, sel);
   const pcAtual = () => p.evaluate(cli => JSON.parse(JSON.stringify(precasosDe(D.cliPorId.get(cli))))   /* F226 · lê das linhas de casos */, CLI_CHEIO);
@@ -85,16 +85,12 @@ FIX.documentos_beneficio = [
 
   // ── A · onda 2: etapas, Concluir e a análise que volta ao pré-caso e ao card ──
   const temConcluir = await n(".atend-acoes .atend-concluir");
-  await p.click(".atend-acoes .atend-concluir");
-  await p.waitForFunction(() => subCad === "pa", null, { timeout: 5000 }).catch(() => {});
-  const pcs1 = await pcAtual(), et1 = ((pcs1[0] || {}).etapas || {}).identificacao || {};
-  const avisou = reg.some(x => x.t === "mencoes");
-  conf(5, "A1 Concluir esta etapa grava quem e quando, avisa o próximo e abre o passo seguinte", temConcluir === 1 && et1.em && et1.quem && avisou && (await p.evaluate(() => subCad)) === "pa");
-  const passo1 = (await texto(".atend-passos .pa-passo"))[0] || "";
-  conf(4, "A2 o passo concluído mostra ✔, quem fechou e a data", (await n(".atend-passos .pa-passo.feita")) === 1 && passo1.includes("✔") && passo1.includes("Paulo") && passo1.includes(hojeBr));
+  conf(4, "A2 F1172 · sem barra de passos: uma etapa, a Análise de Direito", (await n(".atend-passos")) === 0 && (await texto(".atend-etapa"))[0] === "Análise de Direito");
   await p.evaluate(cli => { admSalvar(cli, a => { a.beneficios = { tempo: ["idade"] }; }); }, CLI_CHEIO);
   await p.click(".atend-acoes .atend-concluir");
   await p.waitForFunction(() => subCad === "direito", null, { timeout: 5000 }).catch(() => {});
+  const avisou = reg.some(x => x.t === "mencoes");
+  conf(5, "A1 Concluir grava quem e quando e avisa o próximo", temConcluir === 1 && avisou);
   const etPa = (((await pcAtual())[0] || {}).etapas || {}).pa || {};
   conf(4, "A3 concluir o Primeiro atendimento leva os benefícios marcados e abre a Análise de Direito", etPa.em && etPa.beneficios && etPa.beneficios.tempo && (await p.evaluate(() => subCad)) === "direito");
   await p.waitForSelector("#ad-esp", { state: "attached" });

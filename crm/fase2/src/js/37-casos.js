@@ -189,6 +189,16 @@ A declaração falsa ou diversa de fato ou situação real ocorrida, além de ob
 _____________________________________________________
 Assinatura e identificação do (a) requerente ou representante legal`},
 
+  endereco: {rot:"Declaração de Endereço", titulo:"DECLARAÇÃO DE ENDEREÇO", texto:
+`Eu, <NOMESEGURADO>, inscrito(a) no CPF nº <CPF>, declaro, para fins de comprovação perante o INSS e o Poder Judiciário, nos termos da Lei nº 7.115/1983, que resido e sou domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
+
+Declaro ainda estar ciente de que a declaração falsa sujeita o declarante às sanções civis, administrativas e penais previstas em lei, em especial no art. 299 do Código Penal.
+
+<DATAEXTENSO>
+
+______________________________________
+<NOMESEGURADO>`},
+
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
 `Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) na <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº 224.627.048-09, inscrito na OAB/SP Nº 331.110, NIT nº 11966884529 e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. 105.950.296-80, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. 20061810473; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. 381.533.048-36, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. 2725914270-2, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 

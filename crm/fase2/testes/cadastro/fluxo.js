@@ -280,8 +280,9 @@ FIX.documentos_beneficio.push(
   const tAt = await trilho();
   // F220 · o + atendimento abre a tela do atendimento, no Primeiro atendimento
   conf(`o + atendimento abre a tela do atendimento também para quem já tem caso (${tAt.join(" · ")})`,
-    await p.evaluate(() => document.getElementById("detalhe").classList.contains("atend-tela") && subCad === "pa")
-    && tAt.some(x => /Primeiro atendimento/.test(x)));
+    // F1172 · uma etapa só: a Análise de Direito, com o Primeiro atendimento dentro, sem barra de passos
+    await p.evaluate(() => document.getElementById("detalhe").classList.contains("atend-tela") && subCad === "pa"
+      && /Análise de Direito/.test(document.querySelector(".atend-etapa")?.textContent || "") && !document.querySelector(".atend-passos")));
   await p.click(".atend-acoes .atend-concluir");   // F277 · Salvar pré-caso: sem salvar, sair o descarta
   await p.waitForTimeout(400);
   await p.click('button:has-text("Sair do modo atendimento")');

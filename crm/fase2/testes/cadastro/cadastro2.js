@@ -143,7 +143,7 @@ FIX.credenciais = [{ id: "cr1", cliente_id: CLI_CHEIO, tipo: "meu_inss",
   await (await p.$(".vida-cx")).screenshot({ path: path.join(__dirname, "f19-vida.png") });
 
   // ── 3. CPF e senha do Meu INSS lado a lado ──────────────────────────────
-  await p.evaluate(() => { subCad = "identificacao"; pintarFicha(); });
+  await p.evaluate(() => { _atendAberto.clear(); subCad = "identificacao"; pintarFicha(); });   // F1172 · a Identificação saiu da tela do Atender
   await p.waitForTimeout(400);
   const pos = await p.evaluate(() => {
     const campos = [...document.querySelectorAll('.painel[data-p="0"].ativo .cad-grade .cad-campo')];

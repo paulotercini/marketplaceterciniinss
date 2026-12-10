@@ -102,10 +102,11 @@ function tqLinha(casoId, r, feita){
 function tqDesenhar(casoId){
   const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
   if(!el || !q) return;
-  el.hidden = !q.abertas.length;
+  const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
+  el.hidden = !q.abertas.length && !pc;
   if(el.hidden) return;
   el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>
-    ${q.abertas.map(r=>tqLinha(casoId, r)).join("")}
+    ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
 }

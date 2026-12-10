@@ -7955,6 +7955,9 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .conf-form .adr-bt{min-height:36px}
 </style>
 </head>
+
+/* F1172 · a tela do Atender em uma etapa: sem o "Concluir e levar"; a Análise de Direito segue logo abaixo */
+.atend-etapa{margin:0 0 12px}
 <body>
 
 <div class="login" id="tela-login">
@@ -13853,8 +13856,8 @@ function cartoesDoCaso(k, ands){
 }
 function dashboardPe(k, ands){
   // F1169 · o caso em formação mostra apenas os andamentos do escritório; o Atender abre a tela de formação (pedido do Paulo, 10.12)
-  if(ehPreCaso(k)) return `<div class="db-dash db-pe"><div class="db pcf-atender"><p class="meio-sub">${nomePc(k.especie||k.beneficio)} · Em formação</p>
-    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button></div></div>`;
+  if(ehPreCaso(k)) return `<div class="db-dash db-pe"><section class="db pcf pcf-atender" aria-label="Formação do Caso"><div class="db-cab"><h3>Formação do Caso</h3></div><p class="meio-sub">${nomePc(k.especie||k.beneficio)} · Em formação</p>
+    <button class="btn-mini forte" title="Abrir a tela de formação do caso" onclick="abrirAtendimentoDe('${k.cliente_id}', (precasosDe(D.cliPorId.get('${k.cliente_id}'))||[]).find(p=>p.caso_id==='${k.id}')?.id)">Atender</button></section>${(c=>c ? `<section class="db pcf pcf-atendidos" aria-label="Atendimentos do cliente"><div class="db-cab"><h3>Atendimentos do cliente</h3></div>${caixaAtendimentos(c)}${cartaoAnotPc(c, k)}${checklistDocsPc(c)}</section>` : "")(D.cliPorId.get(k.cliente_id))}</div>`;   // F1171 · o que já foi atendido e o que os atendimentos geraram
   const {fase, auto, liga} = cartoesDoCaso(k, ands);
   let and = CARTOES_CASO.filter(([f])=>liga(f)).map(([f])=>dbAndGrupos(k, ands, f, f!==fase && auto[f]==="par")).join("");
   if(!CARTOES_CASO.some(([f])=>f===fase)) and = dbAndGrupos(k, ands, fase, false) + and;
@@ -14948,6 +14951,41 @@ function linhaImportanteTodo(c, k){
     <span class="avatares">${quem.map(x=>`<span class="avatar mini" style="background:${x.cor}" title="${esc(x.nome)}">${esc(x.inicial)}</span>`).join("")}</span>
     <span class="acoes"><button class="acao-card on" title="Importante" ${k?`data-estrela="${k.id}"`:`data-estrela-cli="${c.id}"`}>${svg}</button></span>
   </div>`;
+}
+
+// F1171 · documentos solicitados ao cliente em checklist; marcar registra a chegada (docEntregue alterna)
+function checklistDocsPc(c){
+  const ds = docsPedidosPc(c);
+  return `<div class="pcf-docs-chk"><h4>Documentos solicitados <span class="db-sub">${ds.filter(x=>x.entregue).length} de ${ds.length} chegaram</span></h4>${ds.length ? `<ul class="pcf-docs-ped">${ds.map(x=>`<li><label><input type="checkbox"${x.entregue ? " checked" : ""} onchange="docEntregue('${c.id}',${x.pi},${x.ii})"> ${esc(x.nome)}</label></li>`).join("")}</ul>` : `<p class="meio-sub">Nenhum documento solicitado.</p>`}</div>`;
+}
+
+// F1171 · caso em formação: os documentos do escritório, na ordem pedida pelo Paulo, um a um ou todos de uma vez;
+// "Incluir" guarda um modelo novo em modelos_documento (categoria "formacao"), preenchido como os demais por preencherDoc
+const DOCS_FORMACAO = ["proc_judicial","pobreza","proc_adm","contrato","termo","beneficiario","endereco"];
+const modelosFormacao = () => (D.docModelos||[]).filter(m=>m.categoria==="formacao");
+function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
+function cartaoDocsImprimir(k){
+  const ci = k.cliente_id, li = (rot, acao) => `<li><span>${esc(rot)}</span> <button type="button" class="btn-mini" onclick="${acao}" title="Baixar para impressão">Baixar</button></li>`;
+  return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${ci}')" title="Baixar todos para impressão">Todos</button><button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></div>
+    <ul class="pcf-docs-ped">${DOCS_FORMACAO.map(ch=>li(DOCS_ESCRITORIO[ch].rot, `editarDocEscritorio('${ch}','${ci}')`)).join("")}${modelosFormacao().map(m=>li(m.titulo, `gerarDocumento('${m.id}','${ci}')`)).join("")}</ul></section>`;
+}
+function incluirModeloFormacao(){
+  caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">
+    <h3 id="mf-t">Incluir modelo de documento</h3>
+    <p class="meio-sub" style="margin:0">Envie um arquivo .txt ou cole o texto. Use {nome}, {cpf}, {endereco}, {nb}, {processo}, {beneficio} e {data}: saem preenchidos com os dados do cliente.</p>
+    <label class="adr-campo"><span>Nome do documento</span><input id="mf-tit"></label>
+    <label class="adr-campo"><span>Arquivo</span><input type="file" id="mf-arq" accept=".txt,text/plain" onchange="this.files[0]&&this.files[0].text().then(t=>{document.getElementById('mf-txt').value=t; const n=document.getElementById('mf-tit'); if(!n.value) n.value=this.files[0].name.replace(/\.txt$/i,'')})"></label>
+    <label class="adr-campo"><span>Texto</span><textarea id="mf-txt" rows="10" style="width:100%;box-sizing:border-box"></textarea></label>
+    <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Cancelar</button>
+      <button type="button" class="adr-bt adr-primario" onclick="salvarModeloFormacao()">Salvar</button></div></div>`);
+}
+async function salvarModeloFormacao(){
+  const t = document.getElementById("mf-tit").value.trim(), txt = document.getElementById("mf-txt").value.trim();
+  if(!t || !txt) return aviso("Informe o nome e o texto do modelo");
+  try{
+    const [m] = await api(`/rest/v1/modelos_documento`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({titulo:t, categoria:"formacao", conteudo:txt})});
+    (D.docModelos = D.docModelos||[]).push(m); fecharCaixa(); aviso("Modelo incluído"); repintarFicha();
+  }catch(e){ aviso("Não foi possível salvar o modelo"); }
 }
 // ── ⚖️ o PROCESSO COMPLETO (coleta 'pje-processo') ───────────────────────
 // A janela do processo no PJe tem a cronologia INTEIRA — e a extensão agora
@@ -26141,7 +26179,7 @@ function pintarFicha(){
         // de escrever em cima e os andamentos embaixo
         // F155 · o comentário fixo atravessa as duas colunas, em itálico, logo
         // acima delas: é a primeira coisa que se lê ao abrir o caso
-        ? `${barraPergunteIA(k)}${cartaoDoCaso(k)}${faixaFixo(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
+        ? `${barraPergunteIA(k)}${ehPreCaso(k) ? "" /* F1171 · o caso em formação dispensa o cartão da espécie */ : cartaoDoCaso(k)}${faixaFixo(k)}<div class="caso-2col caso-3col${!celular() && dirOculta() ? " dir-oculta" : !celular() && esqOculta() ? " esq-oculta" : ""}">${semMenu && !esqOculta() ? `<button type="button" class="caso-dir-alca" aria-expanded="${!dirOculta()}" title="${dirOculta() ? "mostrar os andamentos" : "recolher os andamentos"}" onclick="dirAlternar()"><span aria-hidden="true">${dirOculta() ? "‹" : "›"}</span><span class="sr-only">${dirOculta() ? "Mostrar os andamentos" : "Recolher os andamentos"}</span></button>` : ""}<aside class="caso-esq" aria-label="O caso">${/* F278 · três colunas (pedido do Paulo, 25.10.2026): o caso à esquerda, os andamentos no meio e os prazos à direita; com o WhatsApp aberto, os prazos descem para baixo do caso */""}${/* F1099 · Prazos e tarefas no lugar da espécie; o Próximo passo saiu (pedido do Paulo, 05.12.2026) */""}${quadroTarefas(k)}${ehPreCaso(k) ? cartaoDocsImprimir(k) : ""}${(h=>h && !lcNivel(k.id) ? h.replace('<section class="outras-abas"', '<section class="outras-abas" hidden') : h)(painelOutrasAbas(k))}${quadroDoAtendimento(k)}</aside>
            <div class="caso-dir${v10 && aba==="escritorio" && dashLigado() ? " db-recolhido" : ""}">${semMenu && !dirOculta() ? `<button type="button" class="caso-esq-alca" aria-expanded="${!esqOculta()}" title="${esqOculta() ? "mostrar os prazos e o cartão do caso" : "recolher os prazos e o cartão do caso"}" onclick="esqAlternar()"><span aria-hidden="true">${esqOculta() ? "›" : "‹"}</span><span class="sr-only">${esqOculta() ? "Mostrar os prazos e o cartão do caso" : "Recolher os prazos e o cartão do caso"}</span></button>` : ""}${bannerAClassificar(k)}${semMenu ? "" : menu}${v10Cel ? alertaVencidoCel(k) : ""}${/* F242 · as abas vêm antes do campo de escrever, e nas abas dos portais (INSS, Recurso, Judicial) o campo some: lá não se escreve andamento (pedido do Paulo, 18.10.2026) */""}${/^(inss|crps|cnj)$/.test(aba) || (v10 && aba==="escritorio" && dashLigado()) ? "" : composerCaso(k)}${/* F486 · o cartão do Escritório fica abaixo do campo de escrever (pedido do Paulo, 09.11.2026) */""}${v10 && aba==="escritorio" && dashLigado() ? dashboardLado(k, andsVis, painelDaAba()) : painelDaAba()}</div>${(faixaPrazos(k), "")/* F666 · o quadro saiu do Caso (fica no menu Prazos); a lista segue montada para a janela lateral do prazo */}</div>`
         : `${menu}${blocoFatos(k)}${/* F236 · o que o atendimento decidiu vale também no clássico, o visual padrão da equipe */""}${quadroDoAtendimento(k, true)}${painelDaAba()}`);
           function painelDaAba(){ return aba==="cnj" ? abaComProcessos(k, "cnj", ()=>painelCNJ(k, andsVis)) : aba==="crps" ? abaComProcessos(k, "crps", ()=>painelCRPS(k))
@@ -26418,6 +26456,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
   // só na aba Cadastro e só depois do + atendimento (ou Abrir atendimento)
   const tela = abaAtiva===0 && pcsVivos.length>0 && _atendAberto.has(c.id) && (ATEND_SUBS.has(cd) || cd==="identificacao");
   queueMicrotask(()=>{ const d = document.getElementById("detalhe"); if(d){ d.classList.toggle("atend-tela", tela); d.classList.toggle("notas-on", tela && notasAbertas()); d.classList.toggle("id-bege", abaAtiva===0 && ["identificacao","direito","documentos"].includes(cd)); } });
+  if(tela && cd==="identificacao") cd = "pa";   // F1173 · a trilha única começa no Primeiro atendimento e segue para a Análise   // F1172 · a tela do Atender é uma etapa só: a Análise de Direito, com o Primeiro atendimento dentro
   if(tela) for(const v of Object.keys(vis)) if(v!=="identificacao" && !ATEND_SUBS.has(v)) vis[v] = false;
   if(soIdentificacao()) for(const v of Object.keys(vis)) vis[v] = v==="identificacao";   // F249 · primeiro acesso; F355 · e o nível 1
   return `
@@ -26425,7 +26464,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
     <div class="sub-menu" style="width:100%">
       ${/* F277 · fora da tela de atendimento, o Cadastro é só a Identificação (pedido do Paulo); o que se abriu por um atalho
            (Documentos pelo "Nas outras abas") aparece enquanto está aberto */""}
-      ${SUB_CAD.filter(([v])=>vis[v] && (tela || v==="identificacao" || v===cd))
+      ${SUB_CAD.filter(([v])=>vis[v] && !tela && (v==="identificacao" || v===cd))
         .map(([v,r])=>`<button class="${cd===v?"on":""}" onclick="irSubCad('${v}')">${r}${
         v==="direito"&&analisesDe(c.id).length?` (${analisesDe(c.id).length})`:""}${
         v==="anotacoes"&&semCaso?` <span class="meio-sub">•</span>`:""}</button>`).join("")}
@@ -26495,7 +26534,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
     </details>`;
     })()}`}
     ${/* F1169 · os cartões da formação (documentos, assinaturas, Criar e Encerrar) moram na tela de formação, aberta pelo Atender */""}
-    ${tela ? (q=>{ const k = q && q.caso_id && D.casoPorId.get(q.caso_id); return k ? `<div class="db-dash db-pe pcf-na-tela">${cartoesPreCaso(k)}</div>` : ""; })(preCasoAberto(c)) : ""}
+    ${tela && cd==="direito" ? (q=>{ const k = q && q.caso_id && D.casoPorId.get(q.caso_id); return k ? `<div class="pcf-na-tela">${gerarPcHtml(k)}</div>` : ""; })(preCasoAberto(c)) : ""}
     ${tela ? conversaAtendimento(c) : ""}`;
 }
 // as divisões do Cadastro, na ordem em que o atendimento acontece
@@ -26542,10 +26581,7 @@ function cabecalhoAtendimento(c, cd, vis){
       ${concluir}
       <button type="button" class="btn-mini" onclick="sairModoAtendimento('${c.id}')" title="Sair do modo atendimento">Sair<span class="fp2-sr"> do modo atendimento</span></button></span>
   </div>
-  <nav class="pa-passos atend-passos" aria-label="Passos do atendimento">
-    ${passo("1","identificacao","Identificação","dados do cliente")}${passo("2","pa","Primeiro atendimento","situação e benefícios")}
-    ${passo("3","direito","Análise de Direito",(n=>n ? `${n} ${n===1?"benefício":"benefícios"} em análise` : "trabalhos e planejamento")(Object.keys(benefSel(c)).length))}${passo("4","documentos","Documentos","pedido, guias e geração")}
-  </nav>${faixaAtendimento(c, pc)}${(vs=>vs.length>1 ? `<nav class="pc-escolha" aria-label="Pré-caso em atendimento"><span class="meio-sub">Pré-caso:</span>${vs.map(p=>
+  <h3 class="atend-etapa">Análise de Direito</h3><p class="meio-sub atend-parte">${cd==="direito" ? "Parte 2 de 2 · alertas, requisitos e conclusão" : "Parte 1 de 2 · por que veio, documentos e benefícios"}</p>${faixaAtendimento(c, pc)}${(vs=>vs.length>1 ? `<nav class="pc-escolha" aria-label="Pré-caso em atendimento"><span class="meio-sub">Pré-caso:</span>${vs.map(p=>
       `<button type="button" class="pc-esc-bt${pc && p.id===pc.id?" on":""}" ${pc && p.id===pc.id?'aria-current="true"':""} onclick="escolherPreCaso('${c.id}','${escJs(p.id)}')">${esc(p.especie||"Em formação")}</button>`).join("")}</nav>` : "")(preCasosVivos(c))}`;
 }
 // F235 · o alto da tela de atendimento, em todos os passos: por que a pessoa veio e o prazo que corre,
@@ -33192,7 +33228,7 @@ function painelDireito(c){
         <div class="tp-passo" data-passo="pend"${oc("pend")}>${quadroProblemasPA(c, ks)}</div>
         ${quadradoEmPasso(quadradoBeneficios(c, ks), oc)}
         ${ab ? painelBeneficio(c, ks, ab, oc) : `<div id="ad-benef"></div>`}
-        <div class="tp-passo" data-passo="concl"${oc("concl")}>${caixaConsideracoes(c)}${secaoManutencaoAnalise(c)}${formAnalise(c)}${linhaDesfecho(c)}</div>
+        <div class="tp-passo" data-passo="concl"${oc("concl")}>${ritoForoHtml(c)}${caixaConsideracoes(c)}${secaoManutencaoAnalise(c)}${formAnalise(c)}${linhaDesfecho(c)}</div>
         <div class="tp-pe">${tp.nav}</div></div>`
     : `<div class="adx-main">${quadradoBeneficios(c, ks)}${ab ? painelBeneficio(c, ks, ab) : `<div id="ad-benef"></div>`}${caixaConsideracoes(c)}${secaoManutencaoAnalise(c)}${quadroDesfecho(c)}${formAnalise(c)}</div>`;
   return `<div class="adr">
@@ -33505,7 +33541,7 @@ const adResolvido = r => r.est==="ok" || r.est==="info";
 // que falta) e a Conclusão (pedido do Paulo, 26.10.2026)
 function adPassosDe(c, ks, ab){
   const np = problemasDoPA(c, ks);
-  const ps = [{id:"pend", rot:"Pendências", conta:String(np.length || ""), alerta:np.some(x=>x.est==="crit")}];
+  const ps = [{id:"pend", rot:"Alertas e pendências", conta:String(np.length || ""), alerta:np.some(x=>x.est==="crit")}];
   let a = null; if(ab){ try{ a = avaliarReq(ab, reqCtx(c, ks, ab)); }catch(e){} }
   const fal = a ? a.rs.filter(r=>!adResolvido(r)) : [];
   ps.push({id:"benef", rot:"Análise do Benefício", conta:String(opcoesSel(c).length || ""), alerta:fal.some(r=>["risco","impedido","falta"].includes(r.est))});
@@ -34354,6 +34390,18 @@ function lerProcessoTexto(txt){
   return {servico: sv ? sv[1] : (ls[iS+1]||""), status: sv ? sv[2] : "", nb,
     entrada: (tudo.match(/Data de entrada:\s*(\d{2}\/\d{2}\/\d{4})/)||[])[1]||"",
     atualizado: (tudo.match(/Última atualização\s*(\d{2}\/\d{2}\/\d{4})/)||[])[1]||"", comunicacoes};
+}
+
+// F1173 · rito e foro na conclusão: a competência pela cidade do segurado (regra do escritório) e o JEF até 60 salários mínimos
+const FORO_CIDADE = {"monte alto":"Justiça Federal de Catanduva", "vista alegre do alto":"Justiça Federal de Catanduva", "pirangi":"Justiça Federal de Catanduva",
+  "matao":"Justiça Federal de Araraquara", "araraquara":"Justiça Federal de Araraquara", "jaboticabal":"Justiça Federal de Ribeirão Preto", "guariba":"Justiça Federal de Ribeirão Preto"};
+function ritoForoHtml(c){
+  const cid = civilDe(c).cidade || c.cidade || "", jf = FORO_CIDADE[dsa(cid).trim()];
+  let ac = false; try{ ac = /acident|B9[124]/i.test(JSON.stringify(opcoesSel(c))); }catch(e){}
+  const txt = ac ? "Acidentário: Justiça Estadual da comarca do segurado."
+    : jf ? `${jf}: JEF se a causa não passar de 60 salários mínimos; acima disso, vara federal comum (mandado de segurança sempre na vara comum).`
+    : `Cidade ${cid ? `"${esc(cid)}" ` : ""}fora do mapa do escritório: você deve verificar a subseção competente.`;
+  return `<p class="adb-foro"><b>Rito e foro:</b> ${txt}</p>`;
 }
 // ═══ Onda 5 · A CLÍNICA: a linha do tempo dos documentos médicos do dossiê ═══
 // A data e o tipo saem do nome do arquivo, que o portal do hospital já traz
@@ -36233,6 +36281,7 @@ function benefOpc(cliId, fam, o){
 // F234 · na Análise de Direito, escolher benefício repinta só o quadrado e o painel (o formulário fica)
 const benefRepintar = cliId => subCad==="direito" && document.getElementById("ad-quadrado") ? adRepintarBenef(cliId) : repintarFicha();
 // a faixa de chips: a família, e sob ela as opções; vive no Primeiro atendimento e na Análise de Direito
+let _benN = 0;
 function faixaBeneficios(c, d){
   const sel = benefSel(c), sinal = new Map(((d||{}).trabalhos||[]).map(t=>[t.f.chave, t]));
   const fams = BENEF_ORDEM.slice().sort((a, b)=>(sinal.has(b)?1:0)-(sinal.has(a)?1:0)), nSel = Object.keys(sel).length;
@@ -36240,7 +36289,8 @@ function faixaBeneficios(c, d){
     return `<button type="button" class="ben-chip${on?" on":""}" aria-pressed="${on}" data-fam="${fam}" onclick="benefFam('${c.id}','${fam}')">${t ? `<i class="pa-bola ${t.est}" aria-hidden="true"></i>` : ""}${esc(benefRot(fam))}${on && sel[fam].length>1 ? ` <small>${sel[fam].length}</small>` : ""}</button>`; };
   const ramo = fam => `<div class="ben-ramo" data-fam="${fam}"><span class="ben-ramo-rot">${esc(benefRot(fam))}</span>${BENEF[fam].map(([o, rot, cod, sub, mods])=>{ const on = (sel[fam]||[]).includes(o);
     return `<button type="button" class="ben-opc${on?" on":""}" aria-pressed="${on}" data-opc="${fam}.${o}" title="abre: ${esc(mods.map(m=>MOD_AD[m].rot).join(", "))}" onclick="benefOpc('${c.id}','${fam}','${o}')">${esc(rot)}</button>`; }).join("")}</div>`;
-  return `<section class="ben" aria-labelledby="ben-t-${c.id.slice(0,8)}"><div class="ben-cab"><h3 id="ben-t-${c.id.slice(0,8)}">Benefícios em análise</h3>
+  const bid = `ben-t-${c.id.slice(0,8)}-${++_benN}`;   // F1172 · a escolha pode aparecer duas vezes na tela do Atender
+  return `<section class="ben" aria-labelledby="${bid}"><div class="ben-cab"><h3 id="${bid}">Benefícios em análise</h3>
       <span class="meio-sub">${nSel ? `${nSel} ${nSel===1?"família":"famílias"} · na Análise de Direito, cada benefício abre os requisitos dele` : "marque o que entra na análise; cada benefício abre os requisitos dele"}</span></div>
     <div class="ben-chips">${fams.map(chip).join("")}</div>
     ${fams.filter(f=>sel[f]).map(ramo).join("")}
@@ -58855,6 +58905,16 @@ A declaração falsa ou diversa de fato ou situação real ocorrida, além de ob
 _____________________________________________________
 Assinatura e identificação do (a) requerente ou representante legal`},
 
+  endereco: {rot:"Declaração de Endereço", titulo:"DECLARAÇÃO DE ENDEREÇO", texto:
+`Eu, <NOMESEGURADO>, inscrito(a) no CPF nº <CPF>, declaro, para fins de comprovação perante o INSS e o Poder Judiciário, nos termos da Lei nº 7.115/1983, que resido e sou domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
+
+Declaro ainda estar ciente de que a declaração falsa sujeita o declarante às sanções civis, administrativas e penais previstas em lei, em especial no art. 299 do Código Penal.
+
+<DATAEXTENSO>
+
+______________________________________
+<NOMESEGURADO>`},
+
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
 `Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) na <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº 224.627.048-09, inscrito na OAB/SP Nº 331.110, NIT nº 11966884529 e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. 105.950.296-80, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. 20061810473; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. 381.533.048-36, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. 2725914270-2, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 
@@ -65724,10 +65784,11 @@ function tqLinha(casoId, r, feita){
 function tqDesenhar(casoId){
   const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
   if(!el || !q) return;
-  el.hidden = !q.abertas.length;
+  const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
+  el.hidden = !q.abertas.length && !pc;
   if(el.hidden) return;
   el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>
-    ${q.abertas.map(r=>tqLinha(casoId, r)).join("")}
+    ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
 }

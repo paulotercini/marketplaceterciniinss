@@ -76,7 +76,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "01-beneficio.png") });
   conf(`a trilha é Pendências, Análise do Benefício e Conclusão (${e && e.ids.join(", ")})`, e && e.ids.join() === "pend,benef,concl");
   conf(`abre nas Pendências (${e.vis.join(", ")})`, e.vis.join() === "pend" && /^Próximo: Análise do Benefício/.test(e.prox));
-  await p.click(".tp-prox");
+  await p.click('[data-tp="ad"] .tp-prox');   // F1172 · a tela tem o Primeiro atendimento acima
   e = await estado();
   conf(`Próximo mostra o quadrado dos benefícios (${e.vis.join(", ")})`, e.vis.join() === "benef");
   conf("o Desfecho saiu da Análise de Direito no atendimento", await p.evaluate(() => !document.getElementById("desfecho") && !!document.getElementById("desfecho-ir")));
@@ -111,7 +111,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`trocar de passo e responder não repintam a ficha${rep[0] ? ` (${rep[1]})` : ""}`, rep[0] === 0);
 
   // 4 · Conclusão: o que fazer agora, as considerações, o registrar e a linha que leva ao Desfecho
-  await p.click(".tp-prox");
+  await p.click('[data-tp="ad"] .tp-prox');
   e = await estado();
   await p.screenshot({ path: path.join(OUT, "04-conclusao.png") });
   conf(`a Conclusão é o último passo (${e.onde})`, e.vis.join() === "concl" && !e.prox);

@@ -86,26 +86,31 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o Pré-caso abre a tela do caso, não o atendimento", t.aba === 2 && t.sel === KB && !t.atend);
   conf("à esquerda, o Escrever do caso", t.esq);
   // F1169 · o caso em formação mostra apenas os andamentos do escritório e o Atender
-  conf(`à direita, apenas o Atender (${t.dir.join(", ")})`, t.dir.length === 0 && !!(await p.$(".db-col-dir .pcf-atender button")));
+  conf(`F1171 · à direita, Formação do Caso com o Atender e Atendimentos (${t.dir.join(", ")})`, t.dir.join("|") === "Formação do Caso|Atendimentos do cliente|Anotações" && !!(await p.$(".db-col-dir .pcf-atender button")));
   conf("F1168 · o Casos fica aceso no pré-caso", await p.evaluate(() => document.getElementById("btn-processos").classList.contains("on")));
   conf("F1169 · a Identificação não tem o Atender", await p.evaluate(() => { abaAtiva = 0; subCad = "identificacao"; repintarFicha(); return ![...document.querySelectorAll(".sub-menu .atend-novo")].some(b => /Atender/.test(b.textContent)); }));
   await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(500);
   await p.click(".pcf-atender button"); await p.waitForTimeout(700);
-  conf("F1169 · o Atender abre a tela de formação, com os cartões da formação", await p.evaluate(() => abaAtiva === 0 && document.getElementById("detalhe").classList.contains("atend-tela")
-    && [...document.querySelectorAll(".pcf-na-tela .db-cab h3")].map(h => h.textContent).join("|") === "Formação do Caso|Documentos a buscar|Análise de Direito|Assinaturas|Anotações"));
-  const docs = await p.evaluate(() => [...document.querySelectorAll(".pcf-docs .pcf-doc")].map(b => b.textContent));
-  conf(`os documentos de representação (${docs.join(", ")})`, ["Procuração Administrativa", "Termo de Representação", "Declaração de Pobreza", "Procuração Judicial"].every(d => docs.includes(d)));
+  await p.evaluate(() => irSubCad("direito")); await p.waitForTimeout(400);   // F1173 · Criar e Encerrar ficam na parte 2, a conclusão
+  conf("F1172 · o Atender abre a Análise de Direito em uma etapa, com Criar e Encerrar ao fim e sem a segunda barra", await p.evaluate(() => abaAtiva === 0 && document.getElementById("detalhe").classList.contains("atend-tela")
+    && !document.querySelector(".atend-passos, .pcq-passos") && !!document.querySelector(".pcf-na-tela [data-pc-gerar]") && !!document.querySelector(".pcf-na-tela [data-pc-encerrar]")));
   await p.screenshot({ path: path.join(OUT, "b-precaso.png"), fullPage: true });
 
-  // o nome do documento abre no editor: folha editável, botão Imprimir e sem impressão automática
+  // F1171 · os documentos moram no cartão Documentos do caso em formação, na ordem pedida
+  await p.evaluate(() => sairModoAtendimento(clienteAberto)); await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(500);
+  const docs = await p.evaluate(() => [...document.querySelectorAll(".pcf-docs-imp li span")].map(b => b.textContent));
+  conf(`os documentos de representação (${docs.join(", ")})`, ["Procuração Administrativa", "Termo de Representação", "Declaração de Pobreza", "Procuração Judicial", "Declaração de Endereço"].every(d => docs.includes(d)));
+  // o Baixar abre no editor: folha editável, botão Imprimir e sem impressão automática
   const ed = await p.evaluate(() => { let html = ""; const orig = window.open;
     window.open = () => ({ document: { write: h => { html += h; }, close() {} } });
-    document.querySelector('.pcf-docs [data-doc-editar="proc_adm"]').click(); window.open = orig; return html; });
+    editarDocEscritorio("proc_adm", clienteAberto); window.open = orig; return html; });
   conf("o documento abre no editor (folha editável)", /<section contenteditable="true"/.test(ed) && /PROCURAÇÃO/.test(ed));
   conf("o editor tem Imprimir e não imprime sozinho", /onclick="window.print\(\)">Imprimir/.test(ed) && !/<script>window.print\(\)<\/script>/.test(ed));
   conf("o documento sai preenchido com o cliente", ed.includes("Cliente Teste Dois"));
 
-
+  conf("F1173 · rito e foro pela cidade: Monte Alto em Catanduva, Guariba em Ribeirão Preto, cidade fora do mapa pede verificação", await p.evaluate(() => {
+    const f = cid => ritoForoHtml({ ...D.clientes[0], cidade: cid, campos: { ...(D.clientes[0].campos || {}), cidade: cid } });
+    return /Catanduva/.test(f("Monte Alto")) && /Ribeirão Preto/.test(f("Guariba")) && /verificar/.test(f("Campinas")); }));
   // o pré-caso no Casos ▾ também abre como caso
   await abrir(B);
   await p.click("#btn-processos"); await p.waitForTimeout(200);

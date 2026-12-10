@@ -79,7 +79,7 @@ FIX.casos[0] = { ...FIX.casos[0], titulo: "Aposentadoria por idade", beneficio: 
     blocos: [...document.querySelectorAll(".pa .paq[data-q]")].map(q => q.dataset.q),
     car: ([...document.querySelectorAll("#paq-cnis .paq-bloco")].find(b => /Carência/.test(b.textContent)) || {}).textContent || "", tl: !!document.querySelector(".pa-tl"),
     lic: !!document.querySelector(".pa-tl-lic"), aba: [...document.querySelectorAll(".sub-menu button")].some(b => /Primeiro atendimento/.test(b.textContent)) }));
-  conf("a aba Primeiro atendimento existe e abre o painel com os quatro passos", pa.aba && pa.passos.join("|") === "Identificação|Primeiro atendimento|Análise de Direito|Documentos");
+  conf("F1172 · o Primeiro atendimento abre na tela do Atender, de etapa única, sem barra de passos", !pa.passos.length && /Análise de Direito/.test(await p.textContent(".atend-etapa")));
   conf("o nome diferente do CNIS aparece no primeiro atendimento", /Nome diferente do CNIS/.test(await p.textContent(".pa")) && /Fulana Ficticia de Tal Souza/.test(await p.textContent(".pa-nome-dif")));
   conf("nome igual, com acento e caixa diferentes, não gera aviso", await p.evaluate(() => nomeIgual("José  da SILVA", "jose da silva") && !nomeIgual("Jose Silva", "Jose da Silva")));
   conf("F202 · a Identificação sugere o estado civil que o dossiê traz e falta no cadastro", await p.evaluate(() => {
@@ -115,7 +115,7 @@ FIX.casos[0] = { ...FIX.casos[0], titulo: "Aposentadoria por idade", beneficio: 
     && !partes.split(" | ")[0].includes("dz/5") && /dz\/1,dz\/5$|dz\/1.*dz\/5$/.test(partes.split(" | ")[1]));
   conf("F206 · com atendimento aberto, o Primeiro atendimento abre em tela cheia, com Fechar atendimento e só as quatro abas",
     await p.evaluate(() => document.getElementById("detalhe").classList.contains("atend-tela") && /Sair do modo atendimento/.test(document.querySelector(".atend-cab").textContent) && getComputedStyle(document.querySelector(".det-topo")).display === "none"
-      && [...[...document.querySelectorAll(".sub-menu")].find(m => /Identificação/.test(m.textContent)).querySelectorAll("button:not(.trilho-mais)")].every(b => /Identificação|Primeiro atendimento|Mapa|Análise|Documentos/.test(b.textContent))));
+      && ![...document.querySelectorAll(".sub-menu button:not(.trilho-mais)")].some(b => b.offsetParent !== null)));   // F1172 · etapa única, sem abas
   conf("F209 · no modo atendimento, Identificação, Análise de Direito e Documentos continuam em tela cheia", await p.evaluate(async () => {
     const r = [];
     for (const v of ["identificacao", "direito", "documentos", "pa"]) { irSubCad(v); await new Promise(x => setTimeout(x, 150));

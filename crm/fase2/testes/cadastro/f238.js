@@ -164,7 +164,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 8 · sem dossiê não há trilha: o relato e a escolha à vista
   await abrir(S, "pc_s1");
-  conf("sem dossiê, nada de trilha e a escolha à vista", await p.evaluate(() => !document.querySelector(".tp-trilha") && document.getElementById("paq-escolha").offsetParent !== null
+  conf("sem dossiê, nada de trilha e a escolha à vista", await p.evaluate(() => !document.querySelector(".pa .tp-trilha") && document.getElementById("paq-escolha").offsetParent !== null
     && document.querySelector(".paq-barra .pa-prim").offsetParent !== null));
 
   // 9 · 390 px: a trilha rola dentro dela, a página não

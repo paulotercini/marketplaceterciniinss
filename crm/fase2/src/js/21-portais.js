@@ -645,6 +645,7 @@ function benefOpc(cliId, fam, o){
 // F234 · na Análise de Direito, escolher benefício repinta só o quadrado e o painel (o formulário fica)
 const benefRepintar = cliId => subCad==="direito" && document.getElementById("ad-quadrado") ? adRepintarBenef(cliId) : repintarFicha();
 // a faixa de chips: a família, e sob ela as opções; vive no Primeiro atendimento e na Análise de Direito
+let _benN = 0;
 function faixaBeneficios(c, d){
   const sel = benefSel(c), sinal = new Map(((d||{}).trabalhos||[]).map(t=>[t.f.chave, t]));
   const fams = BENEF_ORDEM.slice().sort((a, b)=>(sinal.has(b)?1:0)-(sinal.has(a)?1:0)), nSel = Object.keys(sel).length;
@@ -652,7 +653,8 @@ function faixaBeneficios(c, d){
     return `<button type="button" class="ben-chip${on?" on":""}" aria-pressed="${on}" data-fam="${fam}" onclick="benefFam('${c.id}','${fam}')">${t ? `<i class="pa-bola ${t.est}" aria-hidden="true"></i>` : ""}${esc(benefRot(fam))}${on && sel[fam].length>1 ? ` <small>${sel[fam].length}</small>` : ""}</button>`; };
   const ramo = fam => `<div class="ben-ramo" data-fam="${fam}"><span class="ben-ramo-rot">${esc(benefRot(fam))}</span>${BENEF[fam].map(([o, rot, cod, sub, mods])=>{ const on = (sel[fam]||[]).includes(o);
     return `<button type="button" class="ben-opc${on?" on":""}" aria-pressed="${on}" data-opc="${fam}.${o}" title="abre: ${esc(mods.map(m=>MOD_AD[m].rot).join(", "))}" onclick="benefOpc('${c.id}','${fam}','${o}')">${esc(rot)}</button>`; }).join("")}</div>`;
-  return `<section class="ben" aria-labelledby="ben-t-${c.id.slice(0,8)}"><div class="ben-cab"><h3 id="ben-t-${c.id.slice(0,8)}">Benefícios em análise</h3>
+  const bid = `ben-t-${c.id.slice(0,8)}-${++_benN}`;   // F1172 · a escolha pode aparecer duas vezes na tela do Atender
+  return `<section class="ben" aria-labelledby="${bid}"><div class="ben-cab"><h3 id="${bid}">Benefícios em análise</h3>
       <span class="meio-sub">${nSel ? `${nSel} ${nSel===1?"família":"famílias"} · na Análise de Direito, cada benefício abre os requisitos dele` : "marque o que entra na análise; cada benefício abre os requisitos dele"}</span></div>
     <div class="ben-chips">${fams.map(chip).join("")}</div>
     ${fams.filter(f=>sel[f]).map(ramo).join("")}
