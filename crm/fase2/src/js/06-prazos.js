@@ -852,7 +852,8 @@ function linhaDia(it){
   const pc = k && ehPreCaso(k);   // F1088 · o pré-caso e a checagem manual seguem ditos na linha única
   const sub = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", k && k.acompanhamento==="manual" ? "Manual" : "", esp, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
     tc && tc.iniciada_em && !tc.concluida_em ? "em andamento" : "", tc && Array.isArray(tc.etapas) && tc.etapas.length ? `etapas ${tc.etapas.filter(e=>e.feito).length}/${tc.etapas.length}` : "",
-    tc && tc.papel==="revisa" ? "revisa" : "", it.extra||""].filter(Boolean).join(" · ");
+    tc && tc.papel==="revisa" ? "revisa" : "", it.extra||"",
+    horaEscolhida(it) && atendimentosHoje(eu.id).some(a=>a.hora===horaEscolhida(it)) ? "mesmo horário de atendimento" : ""].filter(Boolean).join(" · ");
   const nat0 = it.fatal ? "fatal" : tc && tc.natureza ? tc.natureza : ev || it.evPassado || it.avisar || it.novEv ? "compromisso"
     : /Retorno|Volta|To Do/.test(it.selo||"") ? "retorno" : "lembrete", nat = NAT_COR[nat0] ? nat0 : "lembrete";
   const bt = (attr, rot, tit) => `<button type="button" class="btn-mini md-acao" ${attr} title="${tit}">${rot}</button>`;
@@ -869,7 +870,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    ${d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
+    ${visao==="meudia" && (!filtroDia || filtroDia===eu.id) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
@@ -958,7 +959,7 @@ function renderAgendaV10(qual){
   const secoes = planej ? [
     ["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"], ["Amanhã", d=>d===em(1), ""],
     ["Próximos sete dias", d=>d>em(1) && d<=em(7), ""], ["Mais tarde", d=>d>em(7), ""],
-  ] : [["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"]];
+  ] : [["Vencidas", (d,i)=>d<hj && !horaEscolhida(i), "venc"], ["Hoje", (d,i)=>d===hj || (d<hj && !!horaEscolhida(i)), "hoje"]];   // a vencida com horário escolhido entra no plano de hoje
   // Meu Dia: o que vence hoje e, à parte, o que alguém pôs no dia à mão
   const adic = planej ? [] : grupoClientes(D.meudia.filter(m=>!col || m.colaborador_id===col)
     .map(m=>m.caso_id && D.casoPorId.get(m.caso_id)).filter(Boolean));
@@ -1007,7 +1008,7 @@ function renderAgendaV10(qual){
   const ats = meuDia ? atendimentosHoje(eu.id) : [];
   _semMovLote = {};
   const secao = ([tit,f,tom])=>{
-    const g = itens.filter(i=>f(i.data)), at = tom==="hoje" ? ats : []; if(!g.length && !at.length) return "";
+    const g = itens.filter(i=>f(i.data, i)), at = tom==="hoje" ? ats : []; if(!g.length && !at.length) return "";
     const lim = limAg[tit]||50;
     const nReag = tom==="venc" ? g.filter(reagendavel).length : 0;   // F442 · Reagendar os vencidos (ideia do Todoist)
     if(tom==="venc") _reagVenc = g;

@@ -55,7 +55,7 @@ const SUPA = "https://ficticio.supabase.co";
       semHora: so.querySelectorAll(".md-per").length, minutos: [minutosDe(ev), minutosDe(pz), minutosDe(at), minutosDe({...at, tipo: "002"}), minutosDe({data: hj, resumo: "conferir o andamento"})],
       fmt: [fmtMin(45), fmtMin(185)]};
   });
-  conf("Manhã, Tarde e A qualquer hora, nessa ordem", per.per.join("|") === "Manhã|Tarde|A qualquer hora");
+  conf("Manhã, Tarde e Sem horário, nessa ordem", per.per.join("|") === "Manhã|Tarde|Sem horário");
   conf("o atendimento da Agenda entra na hora dele", per.atend === 1);
   conf("sem nada com hora, o Hoje fica como era", per.semHora === 0);
   conf("o Planejado também divide o Hoje por período", per.plan === 2);

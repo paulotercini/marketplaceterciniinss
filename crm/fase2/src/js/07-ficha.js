@@ -20,7 +20,42 @@ function linhaAtendimento(a){   // E3.1f · na linha única do Corrigir hoje, co
     <button type="button" class="md-mais" aria-label="Mais ações" title="Mais ações" onclick="event.stopPropagation();const l=this.closest('li');menuMover(event,l.dataset.cli||'',l)">⋯</button>
     <span class="md-sec" hidden>${estrelaDaLinha(null, null, a.cli)}</span></li>`;
 }
-const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(it.ev.data_hora) : "";
+const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(it.ev.data_hora) : horaEscolhida(it);
+// MEU DIA POR HORÁRIO (Paulo, 10.12.2026): a hora em que a pessoa planeja cumprir o item hoje. Só no CRM (tabela
+// meudia_horario), por pessoa e por dia; no dia seguinte o item volta a "Sem horário". O To Do segue com a data.
+let _mdHora = {dia:null, quem:null, m:new Map()};
+const chaveHora = it => it.tc ? "tc"+it.tc.id : it.t && !it.t.virtual ? "t"+it.t.id : it.k ? "k"+it.k.id : "";
+function mapaHora(){
+  const hj = hoje(), quem = eu && eu.id;
+  if(_mdHora.dia!==hj || _mdHora.quem!==quem){ _mdHora = {dia:hj, quem, m:new Map()};
+    if(quem) todas("meudia_horario", `select=chave,hora&colaborador_id=eq.${quem}&dia=eq.${hj}`)
+      .then(r=>{ (r||[]).forEach(x=>_mdHora.m.set(x.chave, x.hora)); if((r||[]).length && visao==="meudia" && !clienteAberto) render(); }).catch(()=>{}); }
+  return _mdHora.m;
+}
+const horaEscolhida = it => visao==="meudia" && (!filtroDia || filtroDia===eu.id) && chaveHora(it) ? mapaHora().get(chaveHora(it)) || "" : "";
+// expediente de cada um (Paulo 9h-17h, Marcos 11h-17h, Amanda 7h-15h); os demais, 7h às 18h
+const EXP_HORA = {paulo:[9,17], marcos:[11,17], amanda:[7,15]};
+function opcoesHora(){
+  const [a, b] = EXP_HORA[semAcento(((eu&&eu.nome)||"").split(" ")[0]).toLowerCase()] || [7,18], o = [];
+  for(let m = a*60; m < b*60; m += 30) o.push(String(m/60|0).padStart(2,"0")+":"+(m%60 ? "30" : "00"));
+  return o;
+}
+function seletorHora(it){
+  const h = horaEscolhida(it), ops = opcoesHora(); if(h && !ops.includes(h)) ops.push(h);
+  const passou = h && h < horaSP(new Date().toISOString());
+  return `<select class="md-hora${h?" on":""}${passou?" passou":""}" data-hora-chave="${esc(chaveHora(it))}" aria-label="Horário de cumprimento" title="Horário de cumprimento hoje" onclick="event.stopPropagation()" onchange="gravarHora(this)">`
+    + `<option value="">${h ? "Tirar" : "Hora"}</option>` + ops.map(o=>`<option${o===h?" selected":""}>${o}</option>`).join("") + `</select>`;
+}
+async function gravarHora(sel){
+  const chave = sel.dataset.horaChave, hora = sel.value, m = mapaHora(), antes = m.get(chave), hj = hoje();
+  if(hora) m.set(chave, hora); else m.delete(chave);
+  render();
+  try{
+    if(hora) await api(`/rest/v1/meudia_horario?on_conflict=colaborador_id,dia,chave`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify([{colaborador_id:eu.id, dia:hj, chave, hora}])});
+    else await api(`/rest/v1/meudia_horario?colaborador_id=eq.${eu.id}&dia=eq.${hj}&chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  }catch(e){ if(antes) m.set(chave, antes); else m.delete(chave); render(); aviso("Não gravou o horário: "+String(e.message||e).slice(0,90)); }
+}
 // "Manhã e tarde" ou "Sem divisão": a escolha fica no navegador (crm_periodos) e o menu ⋯ da lista a troca
 const periodosLigados = () => opcLista("per")!=="nao";
 // F437 · O MENU ⋯ DAS LISTAS (proposta C, aprovada pelo Paulo em 08.11.2026): Agrupar, Ordenar, Visualizar e Períodos,
@@ -104,7 +139,7 @@ function hojePorPeriodo(g, ats, planej){
   if(!periodosLigados() || (!m.length && !t.length)) return ul(solto(g) + ats.map(linhaAtendimento).join(""));
   const lin = l => ul(l.sort((a,b)=>horaDoItem(a).localeCompare(horaDoItem(b))).map(x=>x.atend ? linhaAtendimento(x) : um(x)).join(""));
   return [["Manhã", m], ["Tarde", t]].filter(([,l])=>l.length).map(([r,l])=>`<h4 class="md-per">${r}</h4>${lin(l)}`).join("")
-    + (q.length ? `<h4 class="md-per">A qualquer hora</h4>${ul(solto(q))}` : "");
+    + (q.length ? `<h4 class="md-per">Sem horário</h4>${ul(solto(q))}` : "");
 }
 // 4 · o tempo estimado pela natureza do item e a conta do dia; a tabela se ajusta nas Configurações (config_app.dur_tarefas)
 const DUR_TAREFAS = [["conferir","Conferir ou em análise",5,/confer|em an[aá]lise|verificar/i], ["juntada","Juntada",15,/junt/i],
