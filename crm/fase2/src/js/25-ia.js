@@ -493,7 +493,7 @@ async function perguntarIA(casoId, q, tema=""){
   const ficha = JSON.stringify(k||{}, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length) ? undefined : v).slice(0, 6000);
   const cli = D.cliPorId.get(cliId);
   const limpo = (o,n)=>(JSON.stringify(o, (c,v)=> v===null||v===""||(Array.isArray(v)&&!v.length)||/senha|token|segredo/i.test(c) ? undefined : v)||"").slice(0, n);
-  const pedido = tema ? `Cliente ${cliId}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(cliId)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
+  const pedido = tema ? `Cliente ${cliId}. Tela aberta: ${IA_TEMA[tema]}. Dados cadastrais no CRM: ${limpo(cli||{}, 5000)}\nCasos do cliente: ${limpo((D.casosDoCliente.get(cliId)||[]).map(x=>({id:x.id, beneficio:x.beneficio, especie:x.especie, fase:x.fase, etapa:x.etapa, der:x.der, nb:x.nb})), 3000)}${tema==="orientacao" || tema==="futura" ? `\nEtapa do cliente no CRM: ${limpo(unidadeParaIA(cliId)||{}, 3000)}` : ""}\nPara perícias, honorários e lembretes, consulte o conector (agenda, tarefas_caso, ficha_cliente).\n\nPergunta: ${q}`
     : `Caso ${k.id} (cliente_id ${k.cliente_id}). Dados do caso no CRM: ${ficha}\nPeças do processo:\n${indiceDoProcesso(k, documentosDoCaso(k).map(chaveDoc))}\n\nPergunta: ${q}`;
   // F1100 · a resposta volta na própria chamada; F1103 · a função guarda a pergunta e a resposta em ia_perguntas
   let x;

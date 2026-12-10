@@ -526,14 +526,15 @@ function pintarFicha(){
   // de outro tipo); vermelho = nada, nem aviso. Cinza é quem nunca teve caso.
   // F418 · todos os casos em andamento suspensos por tema: o selo muda de cor e diz o tema
   const suspCli = ativosCli.filter(suspensaoDe), todosSusp = suspCli.length && suspCli.length===ativosCli.length;
-  const unCli = !ativosCli.length && etapaUnidade(cliId);
+  // com o atendimento aberto (pré-caso vivo nascido do card), o selo é o Em formação; a aba da etapa continua, com o card
+  const unEt = !ativosCli.length && etapaUnidade(cliId), unCli = unEt && abreNaUnidade(cliId) ? unEt : null;
   const stCli = ativosCli.length
     ? `<span class="cli-st ${todosSusp?"susp":"ativo"}" title="${ativosCli.length} de ${ks.length} caso(s) em andamento${suspCli.length?` · ${suspCli.map(k=>`${tituloCaso(k)}: ${tituloSusp(suspensaoDe(k))}`).join("; ")}`:""}${lembCli.length?` · e ${lembCli.length} lembrete(s) na aba 🔔`:""}">${todosSusp
         ? `⏸ Cliente ativo · suspenso${(t=>t.length===1?` · ${t[0]}`:"")([...new Set(suspCli.map(k=>rotSusp(suspensaoDe(k))))])}`
         : `Cliente ativo · ${ativosCli.length} caso${ativosCli.length>1?"s":""}${suspCli.length?` · ${suspCli.length} suspenso${suspCli.length>1?"s":""}`:""}`}</span>`
     : unCli   // F1180 · a etapa fora do Casos (Orientação, Aposentadoria futura, Futura com contribuição) ao lado do nome
       ? `<span class="cli-st lemb" title="${esc(UN_TIT[unCli.etapa])}${lembCli.length ? ` · ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}` : ""}">${esc(UN_ROT[unCli.etapa])}</span>`
-    : lembCli.length
+    : lembCli.length && !unEt
       ? `<span class="cli-st lemb" title="nenhum processo em andamento, mas o escritório avisa de tempos em tempos — veja o quadro Aposentadoria no Cadastro">Sem processo — ${lembCli.length} lembrete${lembCli.length>1?"s":""} ativo${lembCli.length>1?"s":""}</span>`
       : ksR.length && !precasosDe(c).some(p=>!p.so_lembrete)
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`

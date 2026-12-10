@@ -268,13 +268,18 @@ function desfechoConfirmarArquivo(cliId, motivo){
 // arquivar: o pré-caso sai da mesa para campos.pc_arquivados, com o motivo, e a anotação registra; o card ligado arquiva junto
 async function desfechoArquivar(cliId, motivo){
   const c = D.cliPorId.get(cliId), pc = c && preCasoAberto(c); if(!pc || !motivo) return;
+  // F1180 · com card vivo, o plano de contribuições se decide antes de gravar: o Cancelar não deixa o pré-caso
+  // arquivado com o card vivo
+  const vivo = pc.lembrete_id && (D.lembretes||[]).some(l=>l.id===pc.lembrete_id && l.ativo!==false);
+  const fim = vivo ? await unFimDoPlano(qualidadeDe(cliId), motivo) : false;
+  if(fim===null) return repintarFicha();
   const arq = {...pc, desfecho:{tipo:"arquivado", motivo, em:hoje(), quem:eu.id}};
   c.campos = {...(c.campos||{}), pc_arquivados:[...((c.campos||{}).pc_arquivados||[]), arq],
     atendimento:[...((c.campos||{}).atendimento||[]), {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, precaso_id:pc.id,
       texto:`Atendimento arquivado: ${motivo}${pc.especie ? ` (${pc.especie})` : ""}.`}]};
   if(!await gravarPrecasos(cliId, precasosDe(c).filter(p=>p.id!==pc.id))) return;
   _atendAberto.delete(cliId); subCad = "identificacao"; guardar("crm_subcad","identificacao");
-  if(pc.lembrete_id) return arquivarCard(pc.lembrete_id, motivo);
+  if(pc.lembrete_id) return arquivarCard(pc.lembrete_id, motivo, fim);
   aviso(motivo==="Faleceu" ? "Arquivado: faleceu — avalie a pensão por morte aos dependentes" : `Atendimento arquivado: ${motivo}`, motivo==="Faleceu");
   montarSidebar(); render(); abrirFicha(cliId);   // teste 11.88, TRI-01: a lista ao lado continuava com o pré-caso
 }
@@ -1306,11 +1311,24 @@ async function moverPreCaso(cliId, casoId, estado, sug){
       // sem card, a marca das Aposentadorias Futuras é o que o migrar.py procura para ligar o card que nascer (passo e)
       mover_para:deCard ? null : lid ? (temTf ? PC_MOVER_PARA.arquivo : null) : PC_MOVER_PARA.futuro};
     res = v;
-    // o card guarda a data do desfecho; o Desfazer devolve o card como estava (com a análise que a Futura gravar nele)
-    if(lid){ const crm0 = JSON.parse(JSON.stringify(cardCrm(card)));
-      if(crm0.data_direito !== v.data) depois = () => cardGravar(lid, cc=>{ cc.data_direito = v.data; cc.data_fonte = "informada no CRM"; });
+    // o card guarda a data do desfecho e, com a Análise de Direito, a etapa Analisado, o aviso dos documentos (D-60) e
+    // o lembrete da aposentadoria (D-90), sem aviso próprio: o aviso com o Desfazer é o da Futura. O Desfazer devolve o
+    // card como estava e apaga o lembrete que a Futura criou
+    if(lid){ const crm0 = JSON.parse(JSON.stringify(cardCrm(card))), prox0 = card.proximo_em||null, an = (sug||{}).analise||null;
+      let novoApos = null;
+      if(crm0.data_direito !== v.data || an) depois = async () => {
+        const futura = v.data > hoje();
+        await cardGravar(lid, cc=>{ cc.data_direito = v.data; cc.data_fonte = an && v.data===an.data ? an.fonte : "informada no CRM";
+          if(an){ cc.etapa = "analisado"; cc.analise_id = an.id; cc.em = hoje(); cc.quem = eu.id; } }, an && futura ? {proximo_em:avisoDocs(v.data)} : undefined);
+        if(an && futura && !(D.apos||[]).some(x=>x.cliente_id===cliId && x.data===v.data)){
+          try{ [novoApos] = await api(`/rest/v1/aposentadorias`,{method:"POST",headers:{Prefer:"return=representation"},
+            body:JSON.stringify({cliente_id:cliId, data:v.data, especie:an.especie||null, autor_id:eu.id, lembrar_em:avisoApos(v.data)})}) || [];
+            if(novoApos) (D.apos = D.apos||[]).push(novoApos); }catch(e){ novoApos = null; }
+        } };
       const v0 = voltar; voltar = async () => { if(!await v0()) return false;
-        if(!await cardGravar(lid, cc=>{ Object.keys(cc).forEach(x=>delete cc[x]); Object.assign(cc, crm0); })) aviso("O pré-caso voltou, mas o card ficou com a data da Futura: corrija no Abrir do card");
+        const ok = await cardGravar(lid, cc=>{ Object.keys(cc).forEach(x=>delete cc[x]); Object.assign(cc, crm0); }, {proximo_em:prox0});
+        if(novoApos){ try{ await api(`/rest/v1/aposentadorias?id=eq.${novoApos.id}`,{method:"DELETE"}); D.apos = (D.apos||[]).filter(x=>x.id!==novoApos.id); novoApos = null; }catch(e){} }
+        if(!ok) aviso("O pré-caso voltou, mas o card ficou com a data da Futura: corrija no Abrir do card");
         else repintarFicha();
         return true; }; }
     // F602b · até a ponte voltar, a tarefa vai a 🙏 Aposentadorias Futuras pela mão do colaborador, no To Do

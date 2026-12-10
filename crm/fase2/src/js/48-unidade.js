@@ -50,6 +50,19 @@ function etapaUnidade(cliId){
     && !(D.casosDoCliente.get(cliId)||[]).some(x=>x!==k && (x.fase!=="encerrado" || String(x.criado_em||"") > desde))) return {etapa:"orientacao", k};
   return null;
 }
+// F1180 · o Pergunte à IA da unidade leva os dados da etapa, que o conector não lê: a orientação prestada; ou o card
+// (espécie, regra, data provável, etapa) e os planos de contribuição com as próximas guias
+function unidadeParaIA(cliId){
+  const u = etapaUnidade(cliId); if(!u) return null;
+  if(u.etapa==="orientacao"){ const o = u.k.precaso.orientacao||{};
+    return {etapa:"Orientação", assunto:o.assunto, orientado:o.texto, orientado_em:String(o.em||"").slice(0, 10), retomar_em:o.retomar_em}; }
+  const l = u.l, p = l ? pcDoCard(l) : ((u.kf||{}).precaso||{}), dd = l ? dataDireitoDoCard(l) : null;
+  const aid = l ? (cardCrm(l).analise_id || p.analise_id) : p.analise_id, an = aid && (D.analises||[]).find(x=>x.id===aid), m = an && cenMelhor(an);
+  return {etapa:UN_ROT[u.etapa], especie: l ? especieDoCard(l) : (u.kf||{}).beneficio, regra: m ? m.regra : null,
+    direito_provavel: dd ? dd.data : p.data_direito, etapa_do_card: l ? rotEtapaCard(etapaDoCard(l)) : (p.analise_id ? "Analisado" : "Monitorando"),
+    contribuicoes: qualidadeDe(cliId).map(q=>({guia:qualGuia(q), codigo:q.codigo, valor:q.valor, modalidade:q.modalidade, fim:q.fim,
+      aviso_whatsapp:!!q.aviso_zap, proximas_guias:qualidadeProximos(q, 3).map(d=>({competencia:unCompetencia(q, d), pagar_ate:d}))}))};
+}
 // a ficha abre na unidade quando o cliente não tem caso nem pré-caso vivo
 function abreNaUnidade(cliId){
   const c = D.cliPorId.get(cliId);
@@ -127,7 +140,7 @@ function unNotas(c, u){
   return unCartao("un-notas", "Anotações do escritório",
     `${ver ? `<ul class="un-lista">${ver}</ul>` : `<p class="meio-sub">Nenhuma anotação ainda.</p>`}
     ${nt.length > 3 ? `<button type="button" class="tl-bt un-todas" onclick="verNotasUnidade('${c.id}')" title="Ver todas as anotações do escritório">Todas (${nt.length})</button>` : ""}`,
-    `<button type="button" class="btn-mini forte un-mais" onclick="anotacaoRapida(null,'${c.id}')" title="Escrever uma anotação do cliente">Escrever<span class="sr-only"> uma anotação do cliente</span></button>`);
+    `<button type="button" class="btn-mini un-mais" onclick="anotacaoRapida(null,'${c.id}')" title="Escrever uma anotação do cliente">Escrever<span class="sr-only"> uma anotação do cliente</span></button>`);
 }
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){
@@ -181,6 +194,11 @@ function unPendente(p, k){
     : "Falta criar a tarefa do cliente na lista 🙏 Aposentadorias Futuras do Microsoft To Do"}: o card aparece na sincronização seguinte (de 30 em 30 minutos, das 10h às 23h).`;
   return p.ponte_falha ? "A tarefa não chegou ao Microsoft To Do: avise o Paulo." : "A tarefa está a caminho da lista 🙏 Aposentadorias Futuras do Microsoft To Do (até 30 minutos).";
 }
+// a Futura no card que o cliente já tinha: até a ponte voltar (F602b), a tarefa da 🙋 Escritório se conclui à mão;
+// a nota sai quando o migrar.py vê a tarefa concluída e limpa a marca
+const unConcluirTf = (c, l) => !PC_MOVER_LIGADO && (D.casosDoCliente.get(c.id)||[]).some(k=>k.todo_task_id && k.mover_para===PC_MOVER_PARA.arquivo
+  && (k.precaso||{}).so_lembrete && (k.precaso||{}).lembrete_id===l.id)
+  ? `<p class="meio-sub un-nota" data-un-todo>Falta concluir a tarefa da lista 🙋 Escritório do Microsoft To Do: o card já é a tarefa do cliente</p>` : "";
 function unFuturo(c, l, kf){
   if(!l){   // o pré-caso já está em Futuro e o card ainda não nasceu
     const p = (kf||{}).precaso||{}, an = p.analise_id && (D.analises||[]).find(x=>x.id===p.analise_id), m = an && cenMelhor(an);
@@ -205,6 +223,7 @@ function unFuturo(c, l, kf){
       <dt>Regra</dt><dd>${m && m.regra ? esc(m.regra) : "registre a Análise de Direito"}</dd>
       <dt>Direito provável</dt><dd>${dd ? `${fmtBarra(dd.data)} <small class="meio-sub">· ${esc(dd.fonte)}</small>` : "sem data: registre a Análise de Direito"}</dd>
       <dt>Etapa</dt><dd>${esc(rotEtapaCard(e))}</dd></dl>
+    ${unConcluirTf(c, l)}
     <ol class="un-passos" aria-label="Etapas da aposentadoria futura">${UN_PASSOS.map(([x, r], j)=>`<li class="${i>=0 && j<i ? "ok" : j===i ? "at" : ""}"${j===i ? ' aria-current="step"' : ""}>${esc(r)}</li>`).join("")}</ol>
     <div class="un-bts"><button type="button" class="btn-mini forte" onclick="abrirAtendimentoDoCard('${c.id}','${l.id}')" title="${pcLig ? "Continuar o atendimento ligado a este card" : "Abrir o atendimento ligado a este card"}">Atender<span class="sr-only"> pelo card</span></button>
       <button type="button" class="btn-mini" onclick="verAposFuturas('${c.id}')" title="Abrir o card inteiro: checklist, data do direito e histórico">Abrir<span class="sr-only"> o card inteiro</span></button>
@@ -227,7 +246,8 @@ function unAndamento(q){
 }
 // a Futura com contribuição: a guia, a competência em aberto e as seguintes, com o aviso de cada uma (o já passado não
 // aparece), e o andamento do plano. O Avisar fica no alto do cartão (com mais de um plano, em cada plano)
-const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" data-un-avisar="${q.aviso_zap ? "ligado" : "desligado"}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
+// nome acessível fixo com aria-pressed; o texto visível diz o estado
+const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" data-un-avisar="${q.aviso_zap ? "ligado" : "desligado"}" aria-label="Aviso pelo WhatsApp" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
   title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">${q.aviso_zap ? "Aviso ligado" : "Avisar"}</button>`;
 // o Gerar guia abre o gerador oficial: o SAL da Receita para a GPS, o serviço do gov.br para o DAS do MEI
 const unGuia = q => `<a class="btn-mini" href="${q.codigo==="MEI" ? "https://www.gov.br/pt-br/servicos/emitir-das-para-pagamento-de-tributos-do-mei" : "https://sal.rfb.gov.br/"}" target="_blank" rel="noopener" title="${q.codigo==="MEI" ? "Emitir o DAS do MEI no gov.br" : "Gerar a GPS no SAL da Receita Federal"} (abre em nova aba)">Gerar guia</a>`;
@@ -300,10 +320,10 @@ async function arquivarFuturaPendente(cliId, casoId, motivo){
 async function futuraDoPc(cliId, casoId){
   const c = D.cliPorId.get(cliId), k = D.casoPorId.get(casoId); if(!c || !k) return;
   const a = analisesDaVez(c)[0] || null, b = baseDesfecho(c, a);
-  const v = await moverPreCaso(cliId, casoId, "futuro", {data: b.data && b.data > hoje() ? b.data : "", analise_id: a ? a.id : null});
+  // a análise vai ao card dentro do moverPreCaso, antes do aviso com o Desfazer (que ela não pode apagar)
+  const v = await moverPreCaso(cliId, casoId, "futuro", {data: b.data && b.data > hoje() ? b.data : "", analise_id: a ? a.id : null,
+    analise: a ? {id:a.id, especie:b.especie, data:b.data, fonte:b.fonte} : null});
   if(!v) return;
   const lid = (k.precaso||{}).lembrete_id;
-  if(lid && a) await cardDaAnalise(cliId, lid, a, {...b, data:v.data, fonte: v.data===b.data ? b.fonte : "informada no CRM"});
-  repintarFicha();
   if(v.contrib==="sim") planejarUnidade(cliId, lid);
 }

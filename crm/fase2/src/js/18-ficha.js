@@ -1,8 +1,8 @@
 // F1180 · todo Arquivar do card (na etapa, no card inteiro, no atendimento) pergunta o destino do plano de contribuições,
 // para o aviso pelo WhatsApp não seguir cobrando quem saiu da carteira
-async function arquivarCard(lid, motivo){
+async function arquivarCard(lid, motivo, fimJa){   // fimJa: o plano já decidido por quem chama (o Arquivar da análise)
   if(!motivo) return;
-  const l0 = (D.lembretes||[]).find(x=>x.id===lid), qs = l0 ? qualidadeDe(l0.cliente_id) : [], fim = await unFimDoPlano(qs, motivo);
+  const l0 = (D.lembretes||[]).find(x=>x.id===lid), qs = l0 ? qualidadeDe(l0.cliente_id) : [], fim = fimJa!==undefined ? fimJa : await unFimDoPlano(qs, motivo);
   if(fim===null){ if(clienteAberto) abrirFicha(clienteAberto); else render(); return; }   // o seletor volta ao Arquivar…
   if(!await cardGravar(lid, c=>{ c.etapa = "arquivado"; c.motivo = motivo; c.em = hoje(); c.quem = eu.id; }, {ativo:false})) return;
   D.lembretes = (D.lembretes||[]).filter(l=>l.ativo!==false);
