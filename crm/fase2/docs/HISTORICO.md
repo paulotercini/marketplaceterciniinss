@@ -1737,3 +1737,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1175 (10.12.2026): painel Agenda (WhatsApp e ficha) ganha 'Outro horário, fora das vagas' para o administrador; abre o agendamento com o horário avulso aberto (o Apps Script já aceitava foraDaVaga do admin).
 - F1176 (10.12.2026): horário fora das vagas liberado a todos os colaboradores (CRM e Code.gs), sem limite diário.
 - F1177 (10.12.2026): linha do tempo da Agenda alarga antes das 8h e depois das 18h30 quando há evento (o avulso das 18:30 não aparecia).
+- F1178 (10.12.2026): a tarefa do CRM (não fatal) no mesmo dia do "Concluir em" do To Do mostra na linha do Meu Dia a atribuição do caso, a mesma do To Do e do painel; antes mostrava o atribuído da tarefa (caso de pré-caso com tarefa da rotina em nome do Paulo e To Do da Ingrid). Quem vê a tarefa na lista não muda. Teste em testes/cadastro/meudia-horario.js.

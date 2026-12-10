@@ -63,6 +63,16 @@ const SUPA = "https://ficticio.supabase.co";
   conf("opções de 30 em 30 min no expediente", /^\d\d:(00|30)$/.test(r.ops[0]) && /^\d\d:(00|30)$/.test(r.ops[1]));
   conf("escolher grava em meudia_horario", r.depois === "10:00" && gravou.some(g => g.startsWith("POST") && g.includes('"hora":"10:00"')));
   conf("Tirar apaga o horário", r.tirou && gravou.some(g => g.startsWith("DELETE")));
+  // a tarefa do CRM no dia do To Do mostra a atribuição do caso (a do To Do), não a do autor da tarefa
+  const atr = await p.evaluate(() => {
+    const k = ativos().find(x => !foraDoFluxo(x)) || ativos()[0], outro = {id: "c0000000-0000-0000-0000-0000000000aa", nome: "Ingrid Teste", inicial: "I", ativo: true}, hj = hoje();
+    D.colPorId.set(outro.id, outro);
+    k.prazo = hj; D.atrDoCaso.set(k.id, [outro.id]);
+    D.tarefasPorCaso.set(k.id, [{id: "tc-teste", caso_id: k.id, colaborador_id: eu.id, lembrar_em: hj, natureza: "compromisso"}]);
+    const it = itensAgendaTodos().find(i => i.tc && i.tc.id === "tc-teste");
+    return {ok: prazoEhRetorno(k), quem: it && it.quem[0] && it.quem[0].id, donos: it && it.donos, outro: outro.id, eu: eu.id};
+  });
+  conf("tarefa no dia do To Do mostra a atribuição do caso", !atr.ok || (atr.quem === atr.outro && atr.donos.includes(atr.eu)));
   conf("sem erro de página", !erros.length);
 
   let pts = 0; ok.forEach(([n, v]) => { console.log((v ? "✔ " : "✘ ") + n); if (v) pts++; });
