@@ -302,19 +302,38 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     return a;
   };
 
+  // F1164 · cliente só com pré-cadastro (sem caso): a nota entra nas anotações da ficha como a anotação rápida
+  // da tela (campos.atendimento, origem "rapida"); o escrever_todo a leva ao topo da tarefa aberta do cliente
+  const anotarNaFicha = async (cliente_id: string, nota: Record<string, unknown>) => {
+    const [c] = await db(`clientes?select=id,nome,campos&id=eq.${cliente_id}`);
+    if (!c) return null;
+    const campos = { ...(c.campos || {}), atendimento: [...((c.campos || {}).atendimento || []),
+      { em: new Date().toISOString(), quem: eu.nome.split(" ")[0], autor_id: eu.id, origem: "rapida", ...nota }] };
+    await db(`clientes?id=eq.${cliente_id}`, { campos }, "PATCH");
+    return c;
+  };
+
   server.registerTool("registrar_anotacao", {
-    title: "Registrar anotação no caso",
-    description: "Grava uma anotação na linha do tempo de um caso, em nome de quem está conectado (aparece no CRM com o autor e a marca 'via assistente'). Use o caso_id que vem de ficha_cliente. Não cria tarefa; para isso use criar_tarefa.",
+    title: "Registrar anotação no caso ou na ficha",
+    description: "Grava uma anotação na linha do tempo de um caso (caso_id) ou, para cliente sem caso (só pré-cadastro), nas anotações da ficha (cliente_id), em nome de quem está conectado. A anotação da ficha vai ao topo da tarefa do cliente no To Do. Não cria tarefa; para isso use criar_tarefa.",
     inputSchema: z.object({
-      caso_id: ID,
+      caso_id: ID.optional(),
+      cliente_id: ID.optional(),
       texto: z.string().min(3).max(4000),
       importante: z.boolean().default(false),
       urgente: z.boolean().default(false),
     }),
     annotations: escrita,
-  }, async ({ caso_id, texto: txt, importante, urgente }) => {
+  }, async ({ caso_id, cliente_id, texto: txt, importante, urgente }) => {
+    if (!caso_id) {
+      if (!cliente_id) return texto("Informe caso_id ou cliente_id; nada foi gravado.");
+      const c = await anotarNaFicha(cliente_id, { texto: txt.trim(), ...(importante ? { importante } : {}), ...(urgente ? { urgente } : {}) });
+      if (!c) return texto("Cliente não encontrado; nada foi gravado.");
+      return texto(`Anotação gravada na ficha de ${c.nome} (sem caso), em nome de ${eu.nome}.`);
+    }
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
+    if (cliente_id && cliente_id !== k.cliente_id) return texto("O caso não é desse cliente; nada foi gravado.");
     await anotar(caso_id, txt, { importante, urgente });
     return texto(`Anotação gravada no caso "${k.titulo}" de ${k.cliente}, em nome de ${eu.nome}.`);
   });
@@ -382,10 +401,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
   });
 
   server.registerTool("criar_tarefa", {
-    title: "Criar tarefa no caso",
+    title: "Criar tarefa no caso ou na ficha",
     description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'.",
     inputSchema: z.object({
-      caso_id: ID,
+      caso_id: ID.optional(),
+      cliente_id: ID.optional().describe("cliente sem caso: a tarefa fica pendente nas anotações da ficha"),
       o_que: z.string().min(3).max(2000).describe("o que deve ser feito"),
       data: DATA,
       para: z.array(z.string()).min(1).max(6).default(["eu"]).describe("responsáveis: 'eu', nome ou inicial"),
@@ -393,7 +413,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       natureza: z.enum(["compromisso", "lembrete"]).default("compromisso"),
     }),
     annotations: escrita,
-  }, async ({ caso_id, o_que, data, para, revisor, natureza }) => {
+  }, async ({ caso_id, cliente_id, o_que, data, para, revisor, natureza }) => {
     const dia = isoDe(data);
     if (!dia) return texto(`Data "${data}" inválida; use AAAA-MM-DD ou DD/MM/AAAA. Nada foi gravado.`);
     if (dia < hojeSP()) return texto(`A data ${br(dia)} já passou. Nada foi gravado.`);
@@ -405,6 +425,13 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     const rev = revisor ? await acharCol(revisor) : null;
     if (revisor && !rev) return texto(`Não achei colaborador ativo "${revisor}" para revisar. Nada foi gravado.`);
+    if (!caso_id) {   // F1164 · sem caso: nota pendente da ficha com data e atribuídos, como a do Escrever
+      if (!cliente_id) return texto("Informe caso_id ou cliente_id; nada foi gravado.");
+      const ids = [...execs.map((c) => c.id), ...(rev && !execs.some((x) => x.id === rev.id) ? [rev.id] : [])];
+      const c = await anotarNaFicha(cliente_id, { texto: o_que.trim(), pendente: true, lembrar_em: dia, atribuidos: ids });
+      if (!c) return texto("Cliente não encontrado; nada foi gravado.");
+      return texto(`Tarefa gravada na ficha de ${c.nome} (sem caso) para ${br(dia)}: ${execs.map((c) => c.nome).join(", ")}. Atribuída por ${eu.nome}.`);
+    }
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
     const a = await anotar(caso_id, o_que);
