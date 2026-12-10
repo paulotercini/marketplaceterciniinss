@@ -9907,7 +9907,7 @@ async function alternarMeuDia(casoId){
     }else{
       await api(`/rest/v1/meu_dia`,{method:"POST",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({colaborador_id:eu.id, caso_id:casoId, dia:hoje()})});
-      // F1178 · Meu Dia = Concluir em hoje (Paulo, 10.12.2026): a ponte leva a data ao To Do, que mostra a tarefa no Meu Dia
+      // F1179 · Meu Dia = Concluir em hoje (Paulo, 10.12.2026): a ponte leva a data ao To Do, que mostra a tarefa no Meu Dia
       await api(`/rest/v1/casos?id=eq.${casoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({prazo:hoje()})});
       const k=(D.casos||[]).find(x=>x.id===casoId); if(k) k.prazo=hoje();
       aviso("Adicionado ao seu Meu Dia ☀️");
