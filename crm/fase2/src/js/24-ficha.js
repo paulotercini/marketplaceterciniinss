@@ -695,7 +695,7 @@ function painelPA(c, ks){
       ${roteiroPerguntas(c, ks)}
     </section>
     <div class="paq-barra">${semDz ? "" : `<button type="button" class="adr-link paq-mapa" onclick="irSubCad('mapa')" title="dossiê baixado em ${ems.length ? esc(fmtBarra(ems[ems.length-1].slice(0,10))) : "—"} · ${nDocs} ${nDocs===1?"documento":"documentos"} · ${esc(Object.keys(dz).map(k=>PORT[k]||k).join(", ")||"nenhum portal")}">Mapa do dossiê</button>`}
-      <span class="tp-nav">${tp ? tp.nav : ""}${abaAtiva===0 && _atendAberto.has(c.id) ? "" /* F1172 · na tela do Atender a Análise de Direito segue abaixo */ : `<button type="button" class="pa-prim tp-fim" ${nEsc?"":"disabled"}${tp && !tp.ult ? " hidden" : ""} onclick="paConcluir('${c.id}')">${pc ? "Concluir e levar" : "Levar"} à Análise de Direito →</button>`}</span></div>
+      <span class="tp-nav">${tp ? tp.nav : ""}<button type="button" class="pa-prim tp-fim" ${nEsc?"":"disabled"}${tp && !tp.ult ? " hidden" : ""} onclick="paConcluir('${c.id}')">${pc ? "Concluir e levar" : "Levar"} à Análise de Direito →</button></span></div>
   </div>`;
 }
 // F320 · os rótulos curtos dos números do CNIS (o completo fica no title)
