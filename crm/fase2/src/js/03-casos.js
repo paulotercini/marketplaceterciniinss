@@ -1146,8 +1146,10 @@ function dbDespacho(k, ands, comp){
   const resto = dias.length - 3 - ants.length;
   const ant = `<button type="button" class="db-ant" aria-expanded="${aberto}" onclick="dbVerAnt('${k.id}', ${aberto ? 0 : 10})">${aberto ? "Recolher" : `Anteriores${nAntes ? ` (${nAntes})` : ""}<span class="sr-only">: ver anotações anteriores</span>`}</button>`;
   const mais = aberto && resto > 0 ? `<button type="button" class="db-ant" onclick="dbVerAnt('${k.id}', ${nAnt+10})">Ver mais ${Math.min(10, resto)} dias</button>` : "";
-  return `<section class="db db-desp" aria-label="Andamentos do Escritório">
-    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>Andamentos do Escritório</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
+  // F1180 · no caso em formação o cartão tem o nome da unidade das etapas (Orientação, Futura): Anotações do escritório
+  const tit = ehPreCaso(k) ? "Anotações do escritório" : "Andamentos do Escritório";
+  return `<section class="db db-desp" aria-label="${tit}">
+    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
     ${comp ? `<div class="db-escrever">${comp}</div>` : ""}${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;
 }
 // F492 · a data do andamento, e não a da importação: o PJe guarda a do movimento

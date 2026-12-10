@@ -895,9 +895,10 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
     (c) Futuro cujo card foi concluído ou apagado vira Arquivo;
     (d) Arquivo cujo card foi reaberto volta a Futuro.
     A linha com mover_para é da ponte (ponte_precaso.py) e fica de fora, salvo
-    o Futura do CRM (F1180): até a ponte voltar (F602b), quem move a tarefa
-    para as Aposentadorias Futuras é o colaborador, e o card novo e único do
-    cliente se liga ao pré-caso, com a marca limpa.
+    (e) o Futura do CRM (F1180): a linha já está Futuro (encerrada, so_lembrete,
+        sem card) com a marca das Aposentadorias Futuras; até a ponte voltar
+        (F602b) quem move a tarefa é o colaborador, e quando ela some do To Do o
+        card novo e único do cliente se liga ao pré-caso, com a marca limpa.
     Devolve (patches de casos, patches de lembretes, encerrar que sobrou)."""
     agora = agora or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     lembs = mapa.get("lembretes") or []
@@ -914,22 +915,30 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
     # (a) Ativo -> Futuro ou Arquivo
     for cid, titulo in encerrar:
         o = orfaos_por_id.get(cid) or {}
-        cards = card_vivo.get(o.get("cliente_id")) or []
-        futura = o.get("mover_para") in APOS_LISTAS and len(cards) == 1
-        if not o.get("pre_caso") or (o.get("mover_para") and not futura):
+        if not o.get("pre_caso") or o.get("mover_para"):
             resto.append((cid, titulo))
             continue
+        cards = card_vivo.get(o.get("cliente_id")) or []
         p = dict(o.get("precaso") or {})
         corpo = {"fase": "encerrado", "encerrado_em": agora, "precaso": p}
         if len(cards) == 1:
             p.update(so_lembrete=True, lembrete_id=cards[0])
             p.pop("arquivo", None)
             card_vivo[o.get("cliente_id")] = []
-            if futura:
-                corpo["mover_para"] = None
         else:
             p["arquivo"] = {"em": agora, "origem": "todo"}
         pc_patch.append((cid, corpo))
+
+    # (e) o Futura do CRM com a tarefa já fora do To Do: liga o card novo e único do cliente (com leitura completa,
+    # para a tarefa que ainda está na 🙋 Escritório não passar por movida)
+    if completo:
+        no_todo = {k.get("todo_task_id") for k in mapa.get("casos") or []}
+        for r in precasos_lemb or []:
+            p, cards = r.get("precaso") or {}, card_vivo.get(r.get("cliente_id")) or []
+            if r.get("mover_para") in APOS_LISTAS and p.get("so_lembrete") and not p.get("lembrete_id") \
+                    and not p.get("arquivo") and r.get("todo_task_id") not in no_todo and len(cards) == 1:
+                pc_patch.append((r["id"], {"precaso": {**p, "lembrete_id": cards[0]}, "mover_para": None}))
+                card_vivo[r.get("cliente_id")] = []
 
     # (b) Futuro -> Ativo ou caso, na mesma linha
     orf = set(orfaos_por_id)
@@ -1771,6 +1780,11 @@ def subir_rest(mapa):
                                   "/rest/v1/casos?pre_caso=is.true&fase=eq.encerrado"
                                   "&precaso->>lembrete_id=not.is.null"
                                   "&select=id,cliente_id,precaso,mover_para")
+            # F1180 · o Futura do CRM, ainda sem card, espera o colaborador mover a tarefa (passo (e))
+            pc_lemb += _rest_todas(url, chave,
+                                   "/rest/v1/casos?pre_caso=is.true&fase=eq.encerrado"
+                                   "&precaso->>lembrete_id=is.null&mover_para=not.is.null"
+                                   "&select=id,cliente_id,precaso,mover_para,todo_task_id")
             l_banco = _rest_todas(url, chave,
                                   "/rest/v1/lembretes?tipo=eq.aposentadoria_futura"
                                   "&select=id,cliente_id,ativo,tid:detalhes->>todo_task_id")

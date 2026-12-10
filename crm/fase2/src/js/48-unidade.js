@@ -14,14 +14,17 @@
 // ══════════════════════════════════════════════════════════════════════════
 const ABA_UNIDADE = 10;
 const UN_ROT = {orientacao:"Orientação", futuro:"Aposentadoria futura", contribuicao:"Futura com contribuição"};
+const UN_ABA = {orientacao:"Orientação", futuro:"Futura", contribuicao:"Contribuição"};
 const UN_TIT = {orientacao:"orientação prestada, sem providência; o retorno combinado está em Prazos e tarefas",
   futuro:"sem processo: o escritório acompanha a aposentadoria futura até o direito",
   contribuicao:"sem processo: aposentadoria futura com contribuições a pagar; o WhatsApp avisa no mês de cada pagamento"};
-// a tarefa do CRM dada por feita (ou reaberta, no Desfazer)
+// a tarefa do CRM dada por feita (ou reaberta, no Desfazer); devolve false se o banco não gravou, e a tarefa fica como estava
 async function unMarcaTarefa(tf, feita){
-  if(!tf) return;
-  await api(`/rest/v1/tarefas?id=eq.${tf.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida:feita, concluida_em:feita ? new Date().toISOString() : null})}).catch(()=>{});
+  if(!tf) return true;
+  try{ await api(`/rest/v1/tarefas?id=eq.${tf.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida:feita, concluida_em:feita ? new Date().toISOString() : null})}); }
+  catch(e){ return false; }
   tf.concluida = feita;
+  return true;
 }
 const unRetorno = o => (o && o.tarefa_id && (D.tarefas||[]).find(t=>t.id===o.tarefa_id)) || null;
 function cardFuturoDe(cliId){
@@ -66,7 +69,7 @@ function unItens(c, u){
   const dd = l ? dataDireitoDoCard(l) : kf && (kf.precaso||{}).data_direito ? {data:kf.precaso.data_direito} : null;
   if(dd) it.push({data:dd.data, selo:"Direito", txt:"Direito provável", forte:true});
   if(l || kf) for(const q of qualidadeDe(c.id)) for(const d of qualidadeProximos(q, 2))
-    it.push({data:d, selo:"Pagamento", txt:`Pagar a contribuição (${qualGuia(q).replace("GPS código", "GPS")})`});
+    it.push({data:d, selo:"Pagamento", txt:`Pagar a competência ${unCompetencia(q, d)} (${qualGuia(q).replace("GPS código", "GPS")})`});
   const o = u.k && (u.k.precaso||{}).orientacao;
   if(o && o.retomar_em && !o.tarefa_id) it.push({data:o.retomar_em, selo:"Retorno", txt:`Retomar a orientação (${o.assunto||"assunto"})`});
   return it.sort((a, b)=>a.data.localeCompare(b.data));
@@ -147,7 +150,8 @@ async function preCasoDaOrientacao(cliId, casoId){
   await abrirPreCasoDoMenu(cliId);
   // o pré-caso nasceu: o retorno combinado na orientação cumpriu o papel
   const c = D.cliPorId.get(cliId);
-  if(tf && !tf.concluida && c && pcDaFicha(c).lista.some(x=>!x.so_lembrete && x.caso_id)) await unMarcaTarefa(tf, true);
+  if(tf && !tf.concluida && c && pcDaFicha(c).lista.some(x=>!x.so_lembrete && x.caso_id) && !await unMarcaTarefa(tf, true))
+    aviso("Pré-caso aberto, mas a tarefa do retorno segue aberta: conclua em Prazos e tarefas");
 }
 // o Encerrar da orientação: grava quem e quando, conclui a tarefa do retorno e desfaz em 30 segundos
 async function encerrarOrientacao(cliId, casoId){
@@ -158,8 +162,11 @@ async function encerrarOrientacao(cliId, casoId){
   try{ await patchCaso(casoId, {precaso:novo}); }catch(e){ return aviso("Não gravei — tente de novo"); }
   k.precaso = novo;
   const tf0 = unRetorno(o), tf = tf0 && !tf0.concluida ? tf0 : null;
-  await unMarcaTarefa(tf, true);
-  avisoDesfazer("Orientação encerrada", async ()=>{ await patchCaso(casoId, {precaso:antes}); k.precaso = antes; await unMarcaTarefa(tf, false); abaAtiva = ABA_UNIDADE; montarSidebar(); render(); abrirFicha(cliId); }, 30000);
+  const feita = await unMarcaTarefa(tf, true);
+  avisoDesfazer(feita ? "Orientação encerrada" : "Orientação encerrada; a tarefa do retorno segue aberta: conclua em Prazos e tarefas", async ()=>{
+    await patchCaso(casoId, {precaso:antes}); k.precaso = antes;
+    if(feita && !await unMarcaTarefa(tf, false)) aviso("A orientação voltou, mas a tarefa do retorno segue concluída: reabra em Prazos e tarefas");
+    abaAtiva = ABA_UNIDADE; montarSidebar(); render(); abrirFicha(cliId); }, 30000);
   abaAtiva = 0; montarSidebar(); render(); abrirFicha(cliId);
 }
 const UN_PASSOS = [["monitorando","Monitorando"],["analisado","Analisado"],["documentacao","Documentação (D-60)"],["pronto","Pronto (D-0)"]];
@@ -199,20 +206,41 @@ function unFuturo(c, l, kf){
       ${unPlanejar(c, l)}
       <select class="card-arquivar" aria-label="Arquivar o card" onchange="if(this.value){arquivarUnidade('${c.id}','${l.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select></div>`);
 }
-// a Futura com contribuição: os planos, os próximos pagamentos e o Avisar (o aviso já passado não aparece)
+// a competência que o pagamento quita: a primeira do plano (inicio) mais os meses desde o primeiro vencimento; sem o
+// início, a do mês anterior ao vencimento (GPS e DAS vencem no mês seguinte ao da competência)
+function unCompetencia(q, d){
+  const mes = x => +x.slice(0, 4)*12 + +x.slice(5, 7) - 1, base = String(q.pagar_ate || q.inicio || ""), ini = String(q.inicio || "");
+  const n = /^\d{4}-\d{2}/.test(base) && /^\d{4}-\d{2}/.test(ini) ? mes(ini) + mes(d) - mes(base) : mes(d) - 1;
+  return `${String(n % 12 + 1).padStart(2, "0")}/${Math.floor(n / 12)}`;
+}
+// o andamento do plano pelo calendário (o escritório não confere o pagamento): quantas guias já venceram, de quantas
+function unAndamento(q){
+  const base = String(q.pagar_ate || q.inicio || "").slice(0, 10); if(!/^\d{4}-\d{2}-\d{2}$/.test(base)) return "";
+  const ds = qualidadeProximos(q, 400, base), venc = ds.filter(d=>d < hoje()).length;
+  return q.fim ? `${venc} de ${plu(ds.length, "guia", "guias")} do plano vencida${venc===1 ? "" : "s"}, até ${fmtBarra(String(q.fim).slice(0, 10))}`
+    : venc ? `${plu(venc, "guia vencida", "guias vencidas")} desde ${fmtBarra(base)}` : `primeira guia em ${fmtBarra(base)}`;
+}
+// a Futura com contribuição: a guia, a competência em aberto e as seguintes, com o aviso de cada uma (o já passado não
+// aparece), e o andamento do plano. O Avisar fica no alto do cartão (com mais de um plano, em cada plano)
+const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
+  title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">Avisar<span class="sr-only">${q.aviso_zap ? ": ligado" : ": desligado"}</span></button>`;
 function unContribuicoes(c, l){
-  const qs = qualidadeDe(c.id), hj = hoje();
-  const planos = qs.map(q=>`<div class="un-plano"><b>${esc(qualGuia(q))}${q.valor ? ` · ${esc(qualValor(q.valor))}` : ""}</b>
+  const qs = qualidadeDe(c.id), hj = hoje(), um = qs.length===1;
+  const venc = (q, d) => { const av = q.aviso_zap && qualidadeAviso(d);
+    return `competência <b>${unCompetencia(q, d)}</b> · pagar até <b>${fmtBarra(d)}</b>${av && av >= hj ? ` <small class="meio-sub">· aviso no WhatsApp em ${fmtBarra(av).slice(0, 5)}</small>` : ""}`; };
+  const planos = qs.map(q=>{ const px = qualidadeProximos(q, 3), and = unAndamento(q);
+    return `<div class="un-plano"><b>${esc(qualGuia(q))}${q.valor ? ` · ${esc(qualValor(q.valor))}` : ""}</b>
       <small class="meio-sub">${esc(QUAL_MODOS[q.modalidade]||q.modalidade)} · ${esc(qualFim(q))}</small>
-      ${(px=>px.length ? `<ul class="un-lista">${px.map(d=>{ const av = q.aviso_zap && qualidadeAviso(d);
-        return `<li class="un-pag"><span class="un-txt">pagar até <b>${fmtBarra(d)}</b>${av && av >= hj ? ` <small class="meio-sub">· aviso no WhatsApp em ${fmtBarra(av).slice(0, 5)}</small>` : ""}</span></li>`; }).join("")}</ul>` : `<p class="meio-sub">Sem pagamento por vir.</p>`)(qualidadeProximos(q, 3))}
-      <div class="un-bts"><button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""}" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
-        title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">Avisar<span class="sr-only">${q.aviso_zap ? ": ligado" : ": desligado"}</span></button>
-        <button type="button" class="btn-mini" onclick="verQualidade('${c.id}')" title="Abrir o plano: calendário e avisos enviados">Abrir<span class="sr-only"> o plano</span></button>
-        <small class="meio-sub">${q.aviso_zap ? "WhatsApp no 1º dia útil do mês" : "sem aviso pelo WhatsApp"}</small></div></div>`).join("");
+      ${px.length ? `<dl class="un-dl"><dt>Em aberto</dt><dd class="un-pag">${venc(q, px[0])}</dd>
+        ${px.length > 1 ? `<dt>Seguintes</dt><dd><ul class="un-lista">${px.slice(1).map(d=>`<li class="un-pag"><span class="un-txt">${venc(q, d)}</span></li>`).join("")}</ul></dd>` : ""}
+        ${and ? `<dt>Andamento</dt><dd>${esc(and)}</dd>` : ""}</dl>` : `<p class="meio-sub">Sem pagamento por vir.</p>`}
+      <div class="un-bts">${um ? "" : unAvisar(q)}<button type="button" class="btn-mini" onclick="verQualidade('${c.id}')" title="Abrir o plano: calendário e avisos enviados">Abrir<span class="sr-only"> o plano</span></button>
+        ${um ? `<button type="button" class="btn-mini" onclick="planejarUnidade('${c.id}','${l ? l.id : ""}')" title="Outro plano de contribuições">Incluir<span class="sr-only"> outro plano de contribuições</span></button>` : ""}
+        <small class="meio-sub">${q.aviso_zap ? "WhatsApp no 1º dia útil do mês" : "sem aviso pelo WhatsApp"}</small></div></div>`; }).join("");
   return unCartao("un-etapa un-contrib", "Contribuições",
-    `${planos}<p class="meio-sub un-nota">O escritório não confere o pagamento: a confirmação vem do CNIS na revisão.</p>`,
-    `<button type="button" class="btn-mini un-mais" onclick="planejarUnidade('${c.id}','${l ? l.id : ""}')" title="Outro plano de contribuições">Incluir<span class="sr-only"> outro plano de contribuições</span></button>`);
+    `${planos}${um ? "" : `<div class="un-bts"><button type="button" class="btn-mini" onclick="planejarUnidade('${c.id}','${l ? l.id : ""}')" title="Outro plano de contribuições">Incluir<span class="sr-only"> outro plano de contribuições</span></button></div>`}
+    <p class="meio-sub un-nota">O escritório não confere o pagamento: a confirmação vem do CNIS na revisão.</p>`,
+    um ? unAvisar(qs[0]) : "");
 }
 function painelUnidade(c){
   const u = etapaUnidade(c.id); if(!u) return "";

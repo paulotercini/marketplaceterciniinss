@@ -139,8 +139,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // F · futura com contribuição
   await abrir(F);
-  conf("o selo ao lado do nome diz Futura com contribuição", /^Futura com contribuição$/.test(await selo()));
+  conf("o selo ao lado do nome diz Futura com contribuição e a aba diz Contribuição", /^Futura com contribuição$/.test(await selo()) && (await abas()).includes("Contribuição"));
   const ct = await txt(".un-contrib");
+  conf("Contribuições: a competência em aberto (a primeira do plano), as seguintes e o andamento", /Em aberto/.test(ct) && ct.includes(`competência ${br(iso(10)).slice(3)} · pagar até ${br(iso(10))}`)
+    && /Seguintes/.test(ct) && new RegExp(`primeira guia em ${br(iso(10))}`).test(ct));
+  conf("o Avisar fica no alto do cartão e o Incluir junto do Abrir do plano", await p.evaluate(() => !!document.querySelector(".un-contrib .db-cab [aria-pressed]")
+    && /Incluir/.test(document.querySelector(".un-contrib .un-plano .un-bts").textContent) && !document.querySelector(".un-contrib .db-cab .un-mais:not([aria-pressed])")));
   conf("Contribuições: a guia, o valor, a forma, a finalidade e os próximos vencimentos", /GPS código 1406/.test(ct) && /303,60/.test(ct) && /todo mês/.test(ct) && /aposentadoria/.test(ct) && ct.includes(br(iso(10))));
   conf("o Avisar começa desligado", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "false"));
   banco.escritas.length = 0;
@@ -149,7 +153,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const wQ = banco.escritas.find(x => x.m === "PATCH" && x.t === "qualidade_planos");
   conf("o Avisar liga o WhatsApp automático do plano", wQ && wQ.corpo.aviso_zap === true);
   conf("e o cartão mostra o aviso ligado, com a data do aviso", await p.evaluate(() => document.querySelector('.un-contrib [aria-pressed]').getAttribute("aria-pressed") === "true") && /aviso no WhatsApp em \d\d\/\d\d/.test(await txt(".un-contrib")) && /1º dia útil do mês/.test(await txt(".un-contrib")));
-  conf("cada vencimento lê \"pagar até dd/mm/aaaa\"", /pagar até \d\d\/\d\d\/\d{4}/.test(await txt(".un-contrib li")));
+  conf("cada vencimento lê \"competência mm/aaaa · pagar até dd/mm/aaaa\"", /competência \d\d\/\d{4} · pagar até \d\d\/\d\d\/\d{4}/.test(await txt(".un-contrib li")));
   conf("o aviso cuja data já passou não aparece", await p.evaluate(() => [...document.querySelectorAll(".un-contrib li")].every(li => {
     const m = li.textContent.match(/pagar até (\d\d)\/(\d\d)\/(\d{4})/), d = m && `${m[3]}-${m[2]}-${m[1]}`; return !d || qualidadeAviso(d) >= hoje() || !/aviso/.test(li.textContent); })));
   await p.screenshot({ path: path.join(OUT, "02-contribuicao.png"), fullPage: true });
@@ -177,6 +181,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const wDz = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.precaso);
   conf("Desfazer devolve a orientação aberta e a ficha à aba Orientação", wDz && wDz.corpo.precaso.orientacao && !wDz.corpo.precaso.orientacao.encerrada_em
     && await p.evaluate(() => abaAtiva === ABA_UNIDADE) && (await abas()).includes("Orientação"));
+  // a tarefa do retorno que o banco recusa concluir fica aberta, e o aviso diz onde concluir
+  await p.evaluate(([c, k]) => { D.tarefas.push({ id: "tg1", cliente_id: c, caso_id: null, titulo: "↩ Cliente Teste Orientado: retomar a orientação", prazo: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), concluida: false });
+    const x = D.casoPorId.get(k); x.precaso = { ...x.precaso, orientacao: { ...x.precaso.orientacao, tarefa_id: "tg1" } };
+    window._apiOrig = api; api = async (u, o) => { if (/\/tarefas/.test(u) && o && o.method === "PATCH") throw new Error("falha simulada"); return window._apiOrig(u, o); }; repintarFicha(); }, [G, KG]);
+  await p.waitForTimeout(300);
+  await p.click('.un-orient button:has-text("Encerrar")');
+  await p.waitForTimeout(700);
+  conf("o banco recusa concluir o retorno: a tarefa segue aberta e o aviso manda concluir em Prazos e tarefas", /segue aberta: conclua em Prazos e tarefas/.test(await avisoTxt())
+    && await p.evaluate(() => D.tarefas.find(t => t.id === "tg1").concluida === false));
+  await p.evaluate(() => { api = window._apiOrig; });
+  await p.click("#aviso .aviso-bt");
+  await p.waitForTimeout(700);
 
   // I · a orientação antiga não volta a valer depois de um caso aberto após ela
   await abrir(I);
@@ -185,6 +201,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // H · pré-caso vivo: os desfechos Futura e Orientar; Orientar encerra e mostra a unidade
   await abrir(H);
   conf("o pré-caso vivo não abre na unidade (fica sem a aba da etapa)", await p.evaluate(() => abaAtiva !== ABA_UNIDADE) && !(await abas()).some(t => /^(Futura|Orientação)$/.test(t)));
+  await p.evaluate(([c, k]) => abrirPreCasoDe(c, k), [H, "pc_h1"]);
+  await p.waitForTimeout(800);
+  conf("Em formação na mesma moldura: Anotações do escritório, as colunas na mesma linha e o Prazos vazio com respiro", await p.evaluate(() => {
+    const t = document.querySelector(".db-desp h3"), e = document.querySelector(".caso-esq .tq"), d = document.querySelector(".db-desp"), v = document.querySelector(".caso-esq .tq-vazio");
+    return !!t && t.textContent.trim() === "Anotações do escritório" && !!e && !!d && Math.abs(e.getBoundingClientRect().top - d.getBoundingClientRect().top) < 2
+      && !!v && parseFloat(getComputedStyle(v).paddingLeft) >= 10 && ![...document.querySelectorAll(".tl-vazio")].some(x => x.offsetParent); }));
   conf("o fim do atendimento tem Criar, Futura, Orientar e Encerrar", await p.evaluate(k => { const h = gerarPcHtml(D.casoPorId.get(k)); return ["Criar", "Futura", "Orientar", "Encerrar"].every(r => h.includes(`>${r}<`)); }, KH));
   banco.escritas.length = 0;
   await p.evaluate(([c, k]) => { moverPreCaso(c, k, "orientacao"); }, [H, KH]);
@@ -196,7 +218,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(900);
   const wC = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos" && x.corpo.precaso && x.corpo.precaso.orientacao);
   conf("Orientar encerra o pré-caso com a orientação e pede a conclusão da tarefa do To Do (mover_para concluir)", wC && wC.corpo.fase === "encerrado" && wC.corpo.mover_para === "concluir" && wC.corpo.precaso.orientacao.retomar_em === iso(60) && wC.corpo.precaso.arquivo.motivo === "Orientação");
-  conf("até 31/12 (ponte desligada) o aviso manda concluir a tarefa no To Do", /conclua a tarefa da lista 🙋 Escritório no Microsoft To Do/.test(await avisoTxt()));
+  conf("até 31/12 (ponte desligada) o aviso manda concluir a tarefa no To Do e diz que o retorno é tarefa do CRM", /conclua a tarefa da lista 🙋 Escritório no Microsoft To Do/.test(await avisoTxt())
+    && new RegExp(`o retorno de ${br(iso(60))} fica como tarefa do CRM`).test(await avisoTxt()));
   const wR = banco.escritas.find(x => x.m === "POST" && x.t === "tarefas");
   conf("o retorno combinado vira tarefa do CRM na data", wR && wR.corpo.cliente_id === H && wR.corpo.prazo === iso(60) && /retomar a orientação/.test(wR.corpo.titulo));
   conf("a tarefa é criada antes e o id dela fica na orientação", wR && wC && wC.corpo.precaso.orientacao.tarefa_id === (await p.evaluate(() => (D.tarefas.find(t => /retomar a orientação/.test(t.titulo || "") && t.cliente_id === clienteAberto) || {}).id)));
@@ -256,7 +279,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("até o card nascer, a Futura manda mover a tarefa no To Do (ponte desligada até 31/12)", await p.evaluate(() => abaAtiva === ABA_UNIDADE)
     && /Falta mover a tarefa do Microsoft To Do para a lista 🙏 Aposentadorias Futuras/.test(await txt(".un-futuro")) && /Analisado/.test(await txt(".un-futuro")) && (await txt(".un-tq")).includes(br(DJ)));
   conf("e o aviso do desfecho diz o mesmo", /mova a tarefa para 🙏 Aposentadorias Futuras no Microsoft To Do/.test(await avisoTxt()));
-  // a tarefa movida à mão vira card no To Do e o migrar.py liga o card ao pré-caso: a data e a análise do desfecho valem no card
+  // a tarefa movida à mão vira card no To Do e o migrar.py liga o card ao pré-caso (estados_precaso, passo e; provado no
+  // test_crm_fase2): aqui a ligação é posta à mão, no lugar da sincronização, e a data e a análise do desfecho valem no card
   await p.evaluate(([c, k, l]) => { const kk = D.casoPorId.get(k); kk.mover_para = null; kk.precaso = { ...kk.precaso, lembrete_id: l };
     D.lembretes.push({ id: l, cliente_id: c, tipo: "aposentadoria_futura", titulo: "Aposentadoria futura", ativo: true, detalhes: {}, crm: {} }); repintarFicha(); }, [J, KJ, LJ]);
   await p.waitForTimeout(300);
@@ -306,10 +330,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(300);
   await abrir(F);
-  conf("celular: a aba Futura e uma pilha na ordem das colunas (Prazos, Anotações, Benefício futuro, Contribuições), com o fim livre dos botões flutuantes", await p.evaluate(() => {
+  conf("celular: a aba Contribuição e uma pilha na ordem das colunas (Prazos, Anotações, Benefício futuro, Contribuições), com o fim livre dos botões flutuantes", await p.evaluate(() => {
     const u = document.querySelector(".painel.ativo .un"), g = u.querySelector(".un-grade"), ab = [...document.querySelectorAll(".cel-abas button")].map(b => b.textContent.trim());
     const ys = [".un-tq", ".un-notas", ".un-futuro", ".un-contrib"].map(q => document.querySelector(".painel.ativo " + q).getBoundingClientRect().top);
-    return !!g && getComputedStyle(g).gridTemplateColumns.split(" ").length === 1 && ab.includes("Futura") && ys.every((y, i) => !i || y > ys[i - 1])
+    return !!g && getComputedStyle(g).gridTemplateColumns.split(" ").length === 1 && ab.includes("Contribuição") && ys.every((y, i) => !i || y > ys[i - 1])
       && parseFloat(getComputedStyle(u).paddingBottom) >= 96; }));
   await p.setViewportSize({ width: 390, height: 2400 });
   await p.waitForTimeout(300);

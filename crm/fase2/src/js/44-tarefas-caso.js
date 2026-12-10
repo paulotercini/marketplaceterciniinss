@@ -106,7 +106,7 @@ function tqDesenhar(casoId){
   el.hidden = !q.abertas.length && !pc;
   if(el.hidden) return;
   el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>
-    ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub">Nenhum prazo ou tarefa em aberto.</p>`}
+    ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
 }

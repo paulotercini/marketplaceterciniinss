@@ -1333,7 +1333,9 @@ async function moverPreCaso(cliId, casoId, estado, sug){
     muda = {fase:"encerrado", pre_caso:true, encerrado_em:agora, mover_para:PC_MOVER_PARA.arquivo,
       precaso:{...sem(p), orientacao:{assunto:v.assunto, texto:v.texto, retomar_em:v.retomar||null, ...(tf ? {tarefa_id:tf.id} : {}), em:agora, por},
         arquivo:{em:agora, origem:"crm", motivo:"Orientação", por}}};
-    msg = PC_MOVER_LIGADO ? "Orientação registrada: o cliente sai da lista Escritório" : "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do";
+    // a tarefa do retorno é do CRM (não vai ao To Do): fica no Prazos e tarefas da Orientação
+    msg = (PC_MOVER_LIGADO ? "Orientação registrada: o cliente sai da lista Escritório" : "Orientação registrada: conclua a tarefa da lista 🙋 Escritório no Microsoft To Do")
+      + (tf ? `; o retorno de ${fmtBarra(v.retomar)} fica como tarefa do CRM` : "");
   } else if(estado==="caso"){
     const v = await pedirPc("Criar o caso", `<label>Início <select data-pcm="inicio">${Object.keys(INICIO_FASE).map(x=>
         `<option value="${x}">${{inss:"INSS",conselho:"Conselho de Recursos",judicial:"Judicial"}[x]}</option>`).join("")}</select></label>

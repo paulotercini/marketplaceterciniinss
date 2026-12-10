@@ -947,7 +947,7 @@ html[data-tema="v10"] .db-doc{background:none;border:0;padding:4px 0;font:inheri
 .app.celular .db-bt{flex:1 1 30%;min-height:44px}
 html[data-tema="v10"] .db-lista{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--db-borda);font-size:12px;color:var(--db-cinza)}
 html[data-tema="v10"] .db-n{font-family:var(--f-mono,ui-monospace,Consolas,monospace);font-size:12px;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:none;min-height:32px;color:var(--texto)}
-html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.timeline,html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.tl-banner-um,html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.tl-banner,html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.tl-antigos-bt{display:none}
+html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.timeline,html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.tl-banner-um,html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.tl-banner,html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.tl-antigos-bt,html[data-tema="v10"] .caso-dir.db-recolhido .db-col-esq>.tl-vazio{display:none}
 html[data-tema="v10"] .db-grade{container-type:inline-size}
 html[data-tema="v10"] .db-col-esq,html[data-tema="v10"] .db-col-dir{min-width:0}
 html[data-tema="v10"] .db-col-dir>.db-dash{margin-top:0}
@@ -4946,5 +4946,10 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .app.celular .un{padding:8px 10px 96px}   /* a pilha segue a ordem das colunas; o fim fica livre dos botões flutuantes */
 .app.celular .un-grade{grid-template-columns:minmax(0,1fr)}
 .app.celular .un-grade > :last-child{grid-column:auto}
+/* o caso em formação na mesma moldura: sem o cartão de prazos no alto (caso-pz), as colunas começam na mesma linha */
+@media (min-width:761px){html[data-tema="v10"] .app:not(.celular) .caso-2col.caso-3col:not(.esq-oculta):not(.dir-oculta):not(:has(> .caso-pz)){grid-template-areas:"esq dir";grid-template-rows:auto}}
+html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
+.tq > .tq-vazio{margin:0;padding:10px 12px}
+.un-dl dd.un-pag{font-size:13px}
 </style>
 </head>

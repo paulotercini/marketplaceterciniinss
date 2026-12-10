@@ -1273,25 +1273,34 @@ def test_precaso_ativo_sem_card_vira_arquivo_e_caso_comum_passa():
 
 
 def test_precaso_futura_do_crm_liga_o_card_da_tarefa_movida_a_mao():
-    # F1180 · até 31/12/2026 (F602b) a ponte não roda: o Futura do CRM espera o colaborador mover a tarefa
-    # para as Aposentadorias Futuras; o card novo e único do cliente se liga ao pré-caso e a marca sai
-    mapa = {"lembretes": [{"id": "L1", "cliente_id": "c1", "ativo": True}], "casos": []}
+    # F1180 · até 31/12/2026 (F602b) a ponte não roda: o Futura do CRM grava o pré-caso já encerrado (Futuro, sem card)
+    # com a marca das Aposentadorias Futuras; quando o colaborador move a tarefa, ela some do To Do e o card novo e
+    # único do cliente se liga ao pré-caso, com a marca limpa
+    APOS = "🙏 Aposentadorias Futuras"
     p0 = {"so_lembrete": True, "data_direito": "2028-03-01", "analise_id": "a1"}
-    orf = {"k1": _orf("k1", "c1", mover_para="🙏 Aposentadorias Futuras", precaso=p0)}
-    pc, lp, resto = migrar.estados_precaso(mapa, [("k1", "x")], orf, [], [], agora="T")
+    linha = {"id": "k1", "cliente_id": "c1", "fase": "encerrado", "pre_caso": True, "todo_task_id": "t1",
+             "mover_para": APOS, "precaso": p0}
+    # a linha encerrada não é órfã para o casos_movidos: nada a encerrar, e o estado vem só do passo (e)
+    mapa = {"lembretes": [{"id": "L1", "cliente_id": "c1", "ativo": True}], "casos": []}
+    _, encerrar = migrar.casos_movidos(mapa, [linha], minimo_seguro=0)
+    assert encerrar == []
+    pc, lp, resto = migrar.estados_precaso(mapa, encerrar, {}, [linha], [], agora="T")
     assert resto == [] and lp == []
-    assert pc == [("k1", {"fase": "encerrado", "encerrado_em": "T", "mover_para": None,
-                          "precaso": {**p0, "lembrete_id": "L1"}})]
-    # com dois cards novos do cliente, não há como saber qual: fica para a ponte, sem mexer
-    mapa["lembretes"].append({"id": "L2", "cliente_id": "c1", "ativo": True})
-    pc, _, resto = migrar.estados_precaso(mapa, [("k1", "x")], orf, [], [], agora="T")
-    assert pc == [] and resto == [("k1", "x")]
+    assert pc == [("k1", {"precaso": {**p0, "lembrete_id": "L1"}, "mover_para": None})]
+    # a tarefa ainda na 🙋 Escritório (o colaborador não moveu): o card antigo do cliente não se liga
+    mapa_t = {"lembretes": mapa["lembretes"], "casos": [{"id": "k1", "todo_task_id": "t1", "cliente_id": "c1"}]}
+    assert migrar.estados_precaso(mapa_t, [], {}, [linha], [], agora="T")[0] == []
+    # leitura parcial do To Do: a tarefa pode só não ter sido lida
+    assert migrar.estados_precaso(mapa, [], {}, [linha], [], completo=False, agora="T")[0] == []
+    # dois cards novos do cliente: não há como saber qual; fica sem mexer
+    mapa2 = {"lembretes": mapa["lembretes"] + [{"id": "L2", "cliente_id": "c1", "ativo": True}], "casos": []}
+    assert migrar.estados_precaso(mapa2, [], {}, [linha], [], agora="T")[0] == []
+    # o card já ligado a outro pré-caso não conta
+    outro = {"id": "k9", "cliente_id": "c1", "precaso": {"so_lembrete": True, "lembrete_id": "L1"}}
+    assert migrar.estados_precaso(mapa, [], {}, [linha, outro], [], agora="T")[0] == []
     # o Arquivo pedido no CRM (concluir) continua com a ponte, mesmo com card
-    orf = {"k1": _orf("k1", "c1", mover_para="concluir")}
-    pc, _, resto = migrar.estados_precaso({"lembretes": [{"id": "L1", "cliente_id": "c1"}], "casos": []},
-                                          [("k1", "x")], orf, [], [], agora="T")
-    assert pc == [] and resto == [("k1", "x")]
-
+    arq = {**linha, "mover_para": "concluir", "precaso": {"arquivo": {"em": "T"}}}
+    assert migrar.estados_precaso(mapa, [], {}, [arq], [], agora="T")[0] == []
 
 
 def test_precaso_futuro_volta_na_mesma_linha():
