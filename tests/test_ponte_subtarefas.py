@@ -59,3 +59,24 @@ def test_remarcadas_leva_data_do_crm_ao_todo(monkeypatch):
     assert g.feitos == [("PATCH", "/me/todo/lists/lid/tasks/T", {"dueDateTime": p._due("2026-12-15")})]
     assert ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2026-12-15", "prazo": "2026-12-15"}) in chamadas
     assert ("PATCH", "/rest/v1/andamento_tarefas?id=eq.s1", {"todo_lembrar": "2026-12-15"}) in chamadas
+
+
+def test_meu_dia_ao_todo(monkeypatch):
+    chamadas = []
+    k = {"id": "c1", "prazo": "2026-12-10", "todo_prazo": "2026-12-15", "todo_task_id": "T", "origem_lista": "L", "fase": "inss"}
+    feito = {**k, "id": "c2", "todo_prazo": "2026-12-10"}
+
+    def rest(metodo, caminho, corpo=None, prefer=None):
+        chamadas.append((metodo, caminho, corpo))
+        if metodo == "GET":
+            return [{"caso_id": "c1", "casos": k}, {"caso_id": "c1", "casos": k}, {"caso_id": "c2", "casos": feito}]
+    monkeypatch.setattr(p, "_rest", rest)
+
+    class G:
+        feitos = []
+        def _req(self, m, c, corpo=None): self.feitos.append((m, c, corpo))
+    g = G()
+    r = p.meu_dia_ao_todo(g, {"L": "lid"}, "2026-12-10")
+    assert r["meu_dia_ao_todo"] == 1
+    assert g.feitos == [("PATCH", "/me/todo/lists/lid/tasks/T", {"dueDateTime": p._due("2026-12-10")})]
+    assert ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2026-12-10"}) in chamadas
