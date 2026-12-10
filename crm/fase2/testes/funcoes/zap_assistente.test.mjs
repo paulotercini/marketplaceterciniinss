@@ -1,6 +1,6 @@
 // node --experimental-strip-types testes/funcoes/zap_assistente.test.mjs
 import assert from "node:assert/strict";
-import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, eHonorario, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, INSTRUCAO_INICIATIVA, ESQUEMA_INIC, hojeDe, nadaARetomar, segredoConfere } from "../../zap_assistente/index.ts";
+import { promptIndicar, mascarar, transcricao, pedidosAbertos, promptRascunho, primeiroNome, guardarNumeros, devolverNumeros, promptCorrigir, promptOutra, promptAprofundar, eHonorario, quemEscreve, linhaAnd, ESQUEMA_APROF, RX_DOC_DECISIVO, linhaDoc, providenciaDe, preferencias, INSTRUCAO_INICIATIVA, ESQUEMA_INIC, hojeDe, nadaARetomar, segredoConfere, comSaudacao } from "../../zap_assistente/index.ts";
 
 assert.equal(mascarar("meu CPF 123.456.789-09 e NB 1234567890"), "meu CPF [número] e NB [número]");
 assert.equal(mascarar("crédito em 01/12/2026, período 27/09/2026 31/10/2026"), "crédito em 01/12/2026, período 27/09/2026 31/10/2026");
@@ -128,3 +128,7 @@ assert.ok(!eHonorario({ descricao: "Esposa Cliente Teste #00000000000", valor: n
 assert.ok(!eHonorario({ descricao: "64 anos de idade.", valor: "640.00" }));
 assert.ok(eHonorario({ descricao: "Saldo dos honorários", valor: "50.00" }) && eHonorario({ descricao: "2ª parcela", valor: "810.00" }));
 console.log("F1063 iniciativa ok");
+// F1167 · saudação do Pedir à IA pelo horário de Brasília
+assert.equal(comSaudacao("Olá, Maria! Precisamos do comprovante de endereço.", "MARIA", new Date("2026-12-10T12:00:00Z")), "Bom dia, Maria. Precisamos do comprovante de endereço.");
+assert.equal(comSaudacao("precisamos do RG.", "Ana", new Date("2026-12-10T17:00:00Z")), "Boa tarde, Ana. Precisamos do RG.");
+assert.equal(comSaudacao("Precisamos do RG.", "Ana", new Date("2026-12-10T23:30:00Z")), "Boa noite, Ana. Precisamos do RG.");

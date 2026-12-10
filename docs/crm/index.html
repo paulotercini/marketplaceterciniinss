@@ -21502,7 +21502,7 @@ async function enviarIndicacaoZap(){
   if(bt) bt.disabled = true;
   const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
   andamento("A assistente está redigindo…");
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto})}); }
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, ...(Object.values(PEDIR_IA_TEXTO).some(p=>texto.startsWith(p)) ? {saudar:true} : {})})}); }
   catch(e){ r = {erro: msgErro(e)}; }
   clearInterval(relogio);
   const falha = m => { if(bt) bt.disabled = false; andamento(m); aviso(m); };
