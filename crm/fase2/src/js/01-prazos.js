@@ -1071,7 +1071,7 @@ function etapaAgora(k){
 function quantosVencidos(){
   const hj = hoje();
   // F236 · da pessoa, não do escritório; 11.92 · DAD-06: com o Meu Dia sem o que vence, o menu também não conta as vencidas
-  if(temaV10()) return mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data<hj && contaNoDia(i, hj)).length : 0;
+  if(temaV10()) return 0;   // F1190 · o Meu Dia não tem vencidas: elas ficam no Planejado (Paulo, 10.12.2026)
   const tfVenc = k => (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em && t.lembrar_em && t.lembrar_em<hj);
   const vencK = ativos().filter(k=>(k.prazo && k.prazo<hj) || tfVenc(k)).length;
   const tVenc = (D.tarefas||[]).filter(t=>!t.concluida && t.prazo && t.prazo<hj).length
