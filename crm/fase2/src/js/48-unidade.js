@@ -121,12 +121,17 @@ async function novaTarefaUnidade(cliId){
   }catch(e){ return aviso("Não gravei a tarefa — tente de novo"); }
   aviso("Tarefa criada ✔", false); repintarFicha();
 }
-// coluna 2 · as anotações do escritório sobre o cliente: as rápidas do CRM e as do Microsoft To Do do card
+// coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos, com o filtro do
+// cartão do caso em formação), as rápidas do CRM e as do Microsoft To Do do card, sem repetir o mesmo texto
 // (a orientação fica só no cartão da etapa)
 function notasUnidade(c, u){
-  return [...rapidasDoCliente(c).map(n=>({em:String(n.em||"").slice(0, 10), txt:n.texto||"", quem:n.quem||""})),
+  const pcs = new Set((D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id));
+  const ands = dbSemVersoes((D._andsFicha||[]).filter(a=>pcs.has(a.caso_id) && !a.responde_a && !a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
+    .map(a=>({em:dataSP(a.criado_em)||"", txt:a.texto||"", quem:((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]}));
+  const visto = new Set(), so = t => String(t||"").replace(/\s+/g, " ").trim().toLowerCase();
+  return [...ands, ...rapidasDoCliente(c).map(n=>({em:String(n.em||"").slice(0, 10), txt:n.texto||"", quem:n.quem||""})),
     ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:String(a.data||"").slice(0, 10), txt:a.texto||"", quem:"To Do"}))]
-    .filter(n=>n.txt).sort((a, b)=>b.em.localeCompare(a.em));
+    .filter(n=>n.txt && !visto.has(so(n.txt)) && visto.add(so(n.txt))).sort((a, b)=>b.em.localeCompare(a.em));
 }
 const unNotaLi = (n, corte) => `<li><span class="un-data">${n.em ? fmtBarra(n.em) : ""}</span><span class="un-txt">${esc(corte ? cortaFrase(n.txt, corte) : n.txt)}${n.quem ? ` <small class="meio-sub">· ${esc(n.quem)}</small>` : ""}</span></li>`;
 function verNotasUnidade(cliId){
@@ -158,6 +163,7 @@ function unOrientacao(c, k){
 }
 async function preCasoDaOrientacao(cliId, casoId){
   if(!podeAtender()) return aviso("O pré-caso é aberto pelo advogado: a recepção faz o cadastro");
+  esconderDesfazer();   // o Desfazer do Orientar ainda na tela não pode reabrir o pré-caso antigo ao lado do novo
   const tf = unRetorno(((D.casoPorId.get(casoId)||{}).precaso||{}).orientacao);
   abaAtiva = 2;
   await abrirPreCasoDoMenu(cliId);
@@ -185,8 +191,8 @@ async function encerrarOrientacao(cliId, casoId){
 }
 const UN_PASSOS = [["monitorando","Monitorando"],["analisado","Analisado"],["documentacao","Documentação (D-60)"],["pronto","Pronto (D-0)"]];
 const unPlanejar = (c, l) => qualidadeDe(c.id).length ? "" : `<button type="button" class="btn-mini" onclick="planejarUnidade('${c.id}','${l ? l.id : ""}')" title="Contribuições a fazer até a aposentadoria: o plano liga o aviso mensal pelo WhatsApp">Planejar<span class="sr-only"> as contribuições</span></button>`;
-function planejarUnidade(cliId, lid){
-  return formQualidade(cliId, "", "unidade", {lembrete_id:lid||null, q:{modalidade:"mensal", finalidade:"aposentadoria", aviso_zap:true}});
+function planejarUnidade(cliId, lid, depois){
+  return formQualidade(cliId, "", "unidade", {lembrete_id:lid||null, q:{modalidade:"mensal", finalidade:"aposentadoria", aviso_zap:true}, ...(depois ? {depois} : {})});
 }
 // o que falta para o card nascer: até 31/12/2026 (F602b) o colaborador move a tarefa no To Do; com a ponte, ela move
 function unPendente(p, k){
@@ -325,5 +331,11 @@ async function futuraDoPc(cliId, casoId){
     analise: a ? {id:a.id, especie:b.especie, data:b.data, fonte:b.fonte} : null});
   if(!v) return;
   const lid = (k.precaso||{}).lembrete_id;
-  if(v.contrib==="sim") planejarUnidade(cliId, lid);
+  // o "Plano guardado" tiraria o Desfazer da Futura: ele volta com o texto da Futura e, desfeito, encerra o plano novo
+  if(v.contrib==="sim") planejarUnidade(cliId, lid, q => avisoDesfazer(`${v.msg}; plano de contribuições guardado${q && q.aviso_zap ? ", com aviso pelo WhatsApp" : ""}`, async () => {
+    if(!await v.voltar()) return false;
+    if(q){ try{ await api(`/rest/v1/qualidade_planos?id=eq.${q.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})});
+        q.ativo = false; D.qualidade = (D.qualidade||[]).filter(x=>x.id!==q.id); }
+      catch(e){ aviso("O pré-caso voltou, mas o plano de contribuições segue ativo: encerre no Abrir do plano"); } }
+    repintarFicha(); return true; }));
 }

@@ -42861,7 +42861,8 @@ async function salvarQualidade(cliId, id, onde){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(ate)) return aviso("Informe o Pagar até: o dia, o mês e o ano do primeiro vencimento");
   if(fim && fim < ate.slice(0,7)) return aviso("O último pagamento vem depois do primeiro vencimento");
   if(mod==="caso_a_caso" && !meses.length) return aviso("Caso a caso: informe os meses, como 11/2026, 05/2027");
-  const c = D.cliPorId.get(cliId), an = onde==="analise" && c ? (analisesDaVez(c)[0]||null) : null;
+  const c = D.cliPorId.get(cliId), an = onde==="analise" && c ? (analisesDaVez(c)[0]||null) : null, depois = !id && _qPre && _qPre.depois;
+  let novo = null;
   const corpo = {cliente_id:cliId, modalidade:mod, codigo:v("mq-cod")||null, valor:v("mq-valor") ? Number(v("mq-valor")) : null, dia:+ate.slice(8,10), pagar_ate:ate,
     inicio:`${ini}-01`, fim: fim ? `${fim}-28` : null, meses: mod==="caso_a_caso" ? meses : [], motivo:v("mq-mot")||null,
     aviso_zap:!!(document.getElementById("mq-zap")||{}).checked, ativo:true, ...(an ? {analise_id:an.id} : {}),
@@ -42870,10 +42871,11 @@ async function salvarQualidade(cliId, id, onde){
     if(id){ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
       Object.assign((D.qualidade||[]).find(x=>x.id===id)||{}, corpo); }
     else { const [q] = await api(`/rest/v1/qualidade_planos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
-      if(q) (D.qualidade = D.qualidade||[]).push(q); }
+      if(q) (D.qualidade = D.qualidade||[]).push(q); novo = q||null; }
   }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_qualidade.sql no Supabase (a versão nova)" : "Não foi possível guardar o plano — tente de novo"); }
   fecharCaixa(); aviso(corpo.aviso_zap ? "Plano guardado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento" : "Plano guardado", false);
   if(clienteAberto) repintarFicha();
+  if(depois) depois(novo);   // F1180 · a Futura com contribuição repõe o seu Desfazer, que também encerra o plano novo
 }
 async function encerrarQualidade(id){
   if(!await confirmar("Encerrar este plano? O WhatsApp para de lembrar o cliente; o plano fica no histórico.")) return;
@@ -61610,6 +61612,8 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   if(estado==="orientacao" || estado==="futuro"){ _atendAberto.delete(cliId); abaAtiva = ABA_UNIDADE; casoSel = null; }
   avisoDesfazer(msg, voltar, 30000);
   montarSidebar(); render(); abrirFicha(cliId);
+  // quem chama e mostra outro aviso depois (o plano da Futura) repõe o Desfazer com o mesmo texto e a mesma volta
+  if(res && typeof res==="object"){ res.msg = msg; res.voltar = voltar; }
   return res;
 }
 async function gravarPrecasos(cliId, pcs){
@@ -66381,12 +66385,17 @@ async function novaTarefaUnidade(cliId){
   }catch(e){ return aviso("Não gravei a tarefa — tente de novo"); }
   aviso("Tarefa criada ✔", false); repintarFicha();
 }
-// coluna 2 · as anotações do escritório sobre o cliente: as rápidas do CRM e as do Microsoft To Do do card
+// coluna 2 · as anotações do escritório sobre o cliente: as do atendimento (andamentos dos pré-casos, com o filtro do
+// cartão do caso em formação), as rápidas do CRM e as do Microsoft To Do do card, sem repetir o mesmo texto
 // (a orientação fica só no cartão da etapa)
 function notasUnidade(c, u){
-  return [...rapidasDoCliente(c).map(n=>({em:String(n.em||"").slice(0, 10), txt:n.texto||"", quem:n.quem||""})),
+  const pcs = new Set((D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id));
+  const ands = dbSemVersoes((D._andsFicha||[]).filter(a=>pcs.has(a.caso_id) && !a.responde_a && !a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
+    .map(a=>({em:dataSP(a.criado_em)||"", txt:a.texto||"", quem:((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]}));
+  const visto = new Set(), so = t => String(t||"").replace(/\s+/g, " ").trim().toLowerCase();
+  return [...ands, ...rapidasDoCliente(c).map(n=>({em:String(n.em||"").slice(0, 10), txt:n.texto||"", quem:n.quem||""})),
     ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:String(a.data||"").slice(0, 10), txt:a.texto||"", quem:"To Do"}))]
-    .filter(n=>n.txt).sort((a, b)=>b.em.localeCompare(a.em));
+    .filter(n=>n.txt && !visto.has(so(n.txt)) && visto.add(so(n.txt))).sort((a, b)=>b.em.localeCompare(a.em));
 }
 const unNotaLi = (n, corte) => `<li><span class="un-data">${n.em ? fmtBarra(n.em) : ""}</span><span class="un-txt">${esc(corte ? cortaFrase(n.txt, corte) : n.txt)}${n.quem ? ` <small class="meio-sub">· ${esc(n.quem)}</small>` : ""}</span></li>`;
 function verNotasUnidade(cliId){
@@ -66418,6 +66427,7 @@ function unOrientacao(c, k){
 }
 async function preCasoDaOrientacao(cliId, casoId){
   if(!podeAtender()) return aviso("O pré-caso é aberto pelo advogado: a recepção faz o cadastro");
+  esconderDesfazer();   // o Desfazer do Orientar ainda na tela não pode reabrir o pré-caso antigo ao lado do novo
   const tf = unRetorno(((D.casoPorId.get(casoId)||{}).precaso||{}).orientacao);
   abaAtiva = 2;
   await abrirPreCasoDoMenu(cliId);
@@ -66445,8 +66455,8 @@ async function encerrarOrientacao(cliId, casoId){
 }
 const UN_PASSOS = [["monitorando","Monitorando"],["analisado","Analisado"],["documentacao","Documentação (D-60)"],["pronto","Pronto (D-0)"]];
 const unPlanejar = (c, l) => qualidadeDe(c.id).length ? "" : `<button type="button" class="btn-mini" onclick="planejarUnidade('${c.id}','${l ? l.id : ""}')" title="Contribuições a fazer até a aposentadoria: o plano liga o aviso mensal pelo WhatsApp">Planejar<span class="sr-only"> as contribuições</span></button>`;
-function planejarUnidade(cliId, lid){
-  return formQualidade(cliId, "", "unidade", {lembrete_id:lid||null, q:{modalidade:"mensal", finalidade:"aposentadoria", aviso_zap:true}});
+function planejarUnidade(cliId, lid, depois){
+  return formQualidade(cliId, "", "unidade", {lembrete_id:lid||null, q:{modalidade:"mensal", finalidade:"aposentadoria", aviso_zap:true}, ...(depois ? {depois} : {})});
 }
 // o que falta para o card nascer: até 31/12/2026 (F602b) o colaborador move a tarefa no To Do; com a ponte, ela move
 function unPendente(p, k){
@@ -66585,7 +66595,13 @@ async function futuraDoPc(cliId, casoId){
     analise: a ? {id:a.id, especie:b.especie, data:b.data, fonte:b.fonte} : null});
   if(!v) return;
   const lid = (k.precaso||{}).lembrete_id;
-  if(v.contrib==="sim") planejarUnidade(cliId, lid);
+  // o "Plano guardado" tiraria o Desfazer da Futura: ele volta com o texto da Futura e, desfeito, encerra o plano novo
+  if(v.contrib==="sim") planejarUnidade(cliId, lid, q => avisoDesfazer(`${v.msg}; plano de contribuições guardado${q && q.aviso_zap ? ", com aviso pelo WhatsApp" : ""}`, async () => {
+    if(!await v.voltar()) return false;
+    if(q){ try{ await api(`/rest/v1/qualidade_planos?id=eq.${q.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ativo:false})});
+        q.ativo = false; D.qualidade = (D.qualidade||[]).filter(x=>x.id!==q.id); }
+      catch(e){ aviso("O pré-caso voltou, mas o plano de contribuições segue ativo: encerre no Abrir do plano"); } }
+    repintarFicha(); return true; }));
 }
 </script>
 </body>

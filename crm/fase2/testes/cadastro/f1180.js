@@ -77,6 +77,14 @@ T.clientes.push(cli(P, "Cliente Teste Plano", "61"));
 T.lembretes.push({ id: LP, cliente_id: P, tipo: "aposentadoria_futura", titulo: "Aposentadoria por idade", ativo: true, proximo_em: iso(200), detalhes: {}, crm: { data_direito: iso(600) } });
 T.qualidade_planos.push({ id: QP, cliente_id: P, modalidade: "mensal", codigo: "1406", valor: 303.6, dia: 15, pagar_ate: iso(20), inicio: iso(20).slice(0, 7) + "-01",
   meses: [], aviso_zap: false, ativo: true, finalidade: "aposentadoria" });
+// a anotação do atendimento de H (andamento do pré-caso) segue nas Anotações do escritório depois do Orientar
+T.andamentos.push({ id: "and-h1", caso_id: KH, autor_id: "11111111-1111-1111-1111-111111111111", texto: "Cliente trouxe a CTPS antiga para conferir.",
+  criado_em: iso(-3) + "T13:00:00Z", origem: "app", excluir: false });
+// R · pré-caso aberto no CRM, sem card: a Futura com contribuições e o plano guardado
+const R = "c0000000-0000-0000-0000-000000000378", KR = "b0000000-0000-0000-0000-000000000378";
+T.clientes.push(cli(R, "Cliente Teste Plano Futura", "62"));
+T.casos.push(caso({ id: KR, cliente_id: R, titulo: "Cliente Teste Plano Futura", fase: "escritorio", pre_caso: true, precaso: { id: "pc_r1", especie: "Aposentadoria por idade" },
+  beneficio: "Aposentadoria por idade", criado_em: "2026-11-01T12:00:00Z" }));
 const DJ = iso(500);
 T.analises_direito.push({ id: "a-e", cliente_id: E, data_analise: iso(-20), cenarios: [{ regra: "Transição EC 103, art. 18", data: DIR, melhor: true }], detalhes: {} },
   { id: "a-j", cliente_id: J, data_analise: iso(-1), cenarios: [{ regra: "Regra permanente", data: DJ, melhor: true }], detalhes: { data_direito: DJ } });
@@ -266,8 +274,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Em formação: o Tarefa do Prazos e tarefas cria a tarefa do caso com a data, e ela aparece no cartão", wTa && wTa.corpo.caso_id === KH && wTa.corpo.texto === "pedir o CNIS atualizado"
     && wTt && wTt.corpo.lembrar_em === iso(3) && wTt.corpo.caso_id === KH && /pedir o CNIS atualizado/.test(await txt(".caso-esq .tq")));
   conf("o fim do atendimento tem Criar, Futura, Orientar e Encerrar", await p.evaluate(k => { const h = gerarPcHtml(D.casoPorId.get(k)); return ["Criar", "Futura", "Orientar", "Encerrar"].every(r => h.includes(`>${r}<`)); }, KH));
+  // o Orientar pelo botão do fim do atendimento (Análise de Direito)
+  await p.evaluate(c => abrirAtendimentoDe(c, "pc_h1"), H); await p.waitForTimeout(500);
+  await p.evaluate(() => irSubCad("direito")); await p.waitForTimeout(300);
   banco.escritas.length = 0;
-  await p.evaluate(([c, k]) => { moverPreCaso(c, k, "orientacao"); }, [H, KH]);
+  await p.click(`[data-pc-orientar="${KH}"]`);
   await p.waitForSelector('[data-pcm="assunto"]');
   await p.fill('[data-pcm="assunto"]', "aposentadoria por idade");
   await p.fill('[data-pcm="texto"]', "Faltam contribuições; voltar com o CNIS atualizado.");
@@ -285,6 +296,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o retorno aparece uma vez só, como tarefa com Feita", await p.evaluate(d => [...document.querySelectorAll(".painel.ativo .un-tq .tq-it")].filter(e => e.textContent.includes(d)).length === 1, br(iso(60)).slice(0, 5))
     && /Retorno/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
   conf("o cartão diz o que falta no To Do enquanto a tarefa não se conclui", /Falta concluir a tarefa da lista 🙋 Escritório/.test(await txt(".un-orient")));
+  conf("as Anotações do escritório trazem a anotação do atendimento, com a data e o autor", /CTPS antiga/.test(await txt(".un-notas")) && /Paulo/.test(await txt(".un-notas"))
+    && (await txt(".un-notas")).includes(br(iso(-3))));
   // o retorno segue a tarefa: remarcada, o cartão mostra a data nova; Feita, mostra o retorno feito
   await p.evaluate(d => { const t = D.tarefas.find(x => /retomar a orientação/.test(x.titulo || "") && x.cliente_id === clienteAberto); t.prazo = d; repintarFicha(); }, iso(70));
   await p.waitForTimeout(200);
@@ -297,9 +310,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // Virar pré-caso: o pré-caso nasce e o retorno combinado se dá por feito
   await p.evaluate(() => { const t = D.tarefas.find(x => /retomar a orientação/.test(x.titulo || "") && x.cliente_id === clienteAberto); t.concluida = false; repintarFicha(); });
   await p.waitForTimeout(200);
+  // um Desfazer do Orientar ainda na tela não pode reabrir o pré-caso antigo ao lado do novo
+  await p.evaluate(() => { window._velho = false; avisoDesfazer("Orientação registrada", async () => { window._velho = true; }); });
   banco.escritas.length = 0;
   await p.click('.un-orient button:has-text("Virar pré-caso")');
   await p.waitForTimeout(1200);
+  conf("Virar pré-caso tira da tela o Desfazer do Orientar", await p.evaluate(async () => { const b = document.querySelector("#aviso.com-bt .aviso-bt"); if (b) { b.click(); await new Promise(r => setTimeout(r, 300)); } return window._velho === false; }));
   const wPn = banco.escritas.find(x => x.m === "POST" && x.t === "casos" && x.corpo.pre_caso), wPt = banco.escritas.find(x => x.m === "PATCH" && x.t === "tarefas");
   conf("Virar pré-caso abre o pré-caso novo e conclui a tarefa do retorno", wPn && wPn.corpo.cliente_id === H && wPt && wPt.corpo.concluida === true
     && await p.evaluate(() => !etapaUnidade(clienteAberto) && abaAtiva !== ABA_UNIDADE));
@@ -425,6 +441,31 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(600);
   conf("Cancelar a pergunta do plano não arquiva nada: o pré-caso e o card seguem vivos", !banco.escritas.some(x => x.m === "PATCH" || x.m === "POST")
     && await p.evaluate(([c, l]) => precasosDe(D.cliPorId.get(c)).some(x => x.lembrete_id === l && !x.so_lembrete) && (D.lembretes || []).some(x => x.id === l && x.ativo !== false), [P, LP]));
+
+  // R · Futura com contribuições pelo botão: guardado o plano, o Desfazer da Futura volta e, desfeito, encerra o plano novo
+  await abrir(R);
+  await p.evaluate(c => abrirAtendimentoDe(c, "pc_r1"), R); await p.waitForTimeout(500);
+  await p.evaluate(() => irSubCad("direito")); await p.waitForTimeout(300);
+  await p.click(`[data-pc-futura="${KR}"]`);
+  await p.waitForSelector('[data-pcm="data"]');
+  await p.fill('[data-pcm="data"]', iso(800));
+  await p.selectOption('[data-pcm="contrib"]', "sim");
+  await p.click("#pcm-ok");
+  await p.waitForSelector("#modal .mq-modal");
+  await p.evaluate(d => { const v = (i, x) => { const e = document.getElementById(i); e.value = x; e.dispatchEvent(new Event("change", { bubbles: true })); };
+    v("mq-ini", d.slice(0, 7)); v("mq-ate", d); v("mq-cod", "1406"); v("mq-valor", "303.6"); }, iso(15));
+  banco.escritas.length = 0;
+  await p.click('#modal .mq-modal button[onclick^="salvarQualidade"]');
+  await p.waitForTimeout(900);
+  const wRq = banco.escritas.find(x => x.m === "POST" && x.t === "qualidade_planos");
+  conf("guardado o plano, o aviso é o da Futura, com o Desfazer e a tarefa a criar no To Do", wRq && wRq.corpo.aviso_zap === true && /plano de contribuições guardado/.test(await avisoTxt())
+    && /crie a tarefa do cliente na lista 🙏 Aposentadorias Futuras/.test(await avisoTxt()) && await p.evaluate(() => !!document.querySelector("#aviso .aviso-bt")));
+  banco.escritas.length = 0;
+  await p.click("#aviso .aviso-bt");
+  await p.waitForTimeout(900);
+  const wRd = banco.escritas.find(x => x.m === "PATCH" && x.t === "qualidade_planos"), wRc = banco.escritas.find(x => x.m === "PATCH" && x.t === "casos");
+  conf("o Desfazer devolve o pré-caso ao atendimento e encerra o plano novo", wRd && wRd.corpo.ativo === false && wRc && wRc.corpo.fase === "escritorio"
+    && await p.evaluate(c => !qualidadeDe(c).length, R));
 
   // J · o desfecho Futura: a data da análise vem preenchida; com contribuições, o plano abre em seguida
   await abrir(J);

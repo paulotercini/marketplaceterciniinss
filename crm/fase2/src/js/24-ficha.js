@@ -1070,7 +1070,8 @@ async function salvarQualidade(cliId, id, onde){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(ate)) return aviso("Informe o Pagar até: o dia, o mês e o ano do primeiro vencimento");
   if(fim && fim < ate.slice(0,7)) return aviso("O último pagamento vem depois do primeiro vencimento");
   if(mod==="caso_a_caso" && !meses.length) return aviso("Caso a caso: informe os meses, como 11/2026, 05/2027");
-  const c = D.cliPorId.get(cliId), an = onde==="analise" && c ? (analisesDaVez(c)[0]||null) : null;
+  const c = D.cliPorId.get(cliId), an = onde==="analise" && c ? (analisesDaVez(c)[0]||null) : null, depois = !id && _qPre && _qPre.depois;
+  let novo = null;
   const corpo = {cliente_id:cliId, modalidade:mod, codigo:v("mq-cod")||null, valor:v("mq-valor") ? Number(v("mq-valor")) : null, dia:+ate.slice(8,10), pagar_ate:ate,
     inicio:`${ini}-01`, fim: fim ? `${fim}-28` : null, meses: mod==="caso_a_caso" ? meses : [], motivo:v("mq-mot")||null,
     aviso_zap:!!(document.getElementById("mq-zap")||{}).checked, ativo:true, ...(an ? {analise_id:an.id} : {}),
@@ -1079,10 +1080,11 @@ async function salvarQualidade(cliId, id, onde){
     if(id){ await api(`/rest/v1/qualidade_planos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)});
       Object.assign((D.qualidade||[]).find(x=>x.id===id)||{}, corpo); }
     else { const [q] = await api(`/rest/v1/qualidade_planos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
-      if(q) (D.qualidade = D.qualidade||[]).push(q); }
+      if(q) (D.qualidade = D.qualidade||[]).push(q); novo = q||null; }
   }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_qualidade.sql no Supabase (a versão nova)" : "Não foi possível guardar o plano — tente de novo"); }
   fecharCaixa(); aviso(corpo.aviso_zap ? "Plano guardado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento" : "Plano guardado", false);
   if(clienteAberto) repintarFicha();
+  if(depois) depois(novo);   // F1180 · a Futura com contribuição repõe o seu Desfazer, que também encerra o plano novo
 }
 async function encerrarQualidade(id){
   if(!await confirmar("Encerrar este plano? O WhatsApp para de lembrar o cliente; o plano fica no histórico.")) return;

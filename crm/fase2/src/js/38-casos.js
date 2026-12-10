@@ -1401,6 +1401,8 @@ async function moverPreCaso(cliId, casoId, estado, sug){
   if(estado==="orientacao" || estado==="futuro"){ _atendAberto.delete(cliId); abaAtiva = ABA_UNIDADE; casoSel = null; }
   avisoDesfazer(msg, voltar, 30000);
   montarSidebar(); render(); abrirFicha(cliId);
+  // quem chama e mostra outro aviso depois (o plano da Futura) repõe o Desfazer com o mesmo texto e a mesma volta
+  if(res && typeof res==="object"){ res.msg = msg; res.voltar = voltar; }
   return res;
 }
 async function gravarPrecasos(cliId, pcs){
