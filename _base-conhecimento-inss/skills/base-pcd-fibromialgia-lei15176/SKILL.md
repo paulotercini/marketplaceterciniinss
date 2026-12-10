@@ -40,7 +40,7 @@ Instrumentos FIQR, FSQ e CSI transcritos por domínio, com data, e aplicações 
 
 ## Aplicação
 
-- **Aposentadoria PCD.** IF-BrA com pontuação dispersa por vários domínios (mobilidade, vida doméstica, cuidados pessoais, trabalho, socialização). Conferir o Fuzzy quando a deficiência for classificada como motora (`base-pcd-if-bra-metodologia`).
+- **Aposentadoria PCD.** IF-BrA com pontuação dispersa por vários domínios (mobilidade, vida doméstica, cuidados pessoais, trabalho, socialização). Conferir o Fuzzy quando a deficiência for classificada como motora (`base-pcd-if-bra-metodologia`). A dor, generalizada ou localizada, é função corporal própria do Formulário 02 do perito médico (Manual Prático da Capacitação do Instrumento IFBr, do INSS, p. 16), e o relatório médico deve apontá-la nesse campo. Desempenho que varia com as crises pontua pelo escore mais baixo (Portaria Interministerial 1/2014, item 4.a).
 - **BPC.** Impedimento de longo prazo com barreiras, avaliado pela Portaria Conjunta 2/2015 (`base-bpc-impedimento-longo-prazo`).
 - **DID.** Primeira documentação clínica da síndrome com repercussão funcional (`base-pcd-did-retroativa`).
 - **Prova.** Reumatologia, com apoio de psiquiatria, neurologia, fisioterapia ou terapia ocupacional quando pertinente.

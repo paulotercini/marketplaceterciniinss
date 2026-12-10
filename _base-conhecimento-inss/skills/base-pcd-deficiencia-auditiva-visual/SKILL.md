@@ -56,7 +56,7 @@ Sem enquadramento: perda auditiva unilateral parcial e acuidade corrigida acima 
 ## Refutação a argumentos típicos do INSS
 
 - **Surdez unilateral não conta.** Lei 14.768/2023, art. 1º.
-- **Prótese ou implante excluem.** O IF-BrA mede o desempenho real; Lei 13.146/2015, art. 2º.
+- **Prótese ou implante excluem.** O IF-BrA mede o desempenho real; Lei 13.146/2015, art. 2º. O Quadro 1 da Portaria Interministerial 1/2014 dá o aparelho auditivo e a lupa como exemplos de 75 (independência modificada), e não de 100.
 - **Visão monocular não é deficiência.** Lei 14.126/2021.
 - **Acuidade apenas no melhor olho.** O critério do Decreto 5.296/2004 não esgota a avaliação biopsicossocial.
 - **Pontuação alta nos domínios sensíveis.** Confronto com exames e relatórios; pedir o Fuzzy.

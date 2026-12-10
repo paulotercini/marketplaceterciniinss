@@ -42,7 +42,11 @@ Hipótese 3, resposta positiva à pergunta emblemática correspondente ao tipo d
 
 ## Consequência única
 
-Presente qualquer das hipóteses, a MENOR pontuação atribuída a uma atividade do domínio sensível é REPLICADA para todas as demais atividades daquele domínio.
+Presente qualquer das hipóteses, cada um dos DOIS domínios sensíveis recebe, em todas as suas atividades, a MENOR nota atribuída naquele domínio. A replicação é feita domínio a domínio, e não com a menor nota dos dois somados.
+
+Exemplos do manual do INSS (p. 13 e 14). Auditiva com mínimo 50 em Comunicação e 75 em Socialização: Comunicação cai toda para 50 e Socialização toda para 75. Mental com Vida Doméstica toda em 75 e Socialização com notas 50, 75, 100, 100, 100, 75, 50, 75: Vida Doméstica fica em 75 e Socialização cai toda para 50. Domínio todo em 100 permanece 100.
+
+Fonte dos gatilhos alternativos. O item 4.c da portaria menciona apenas a questão emblemática; o Formulário 4 da mesma portaria lista os três gatilhos por tipo de deficiência, e o manual do INSS afirma que basta qualquer deles ("havendo resposta afirmativa para as condições 2 ou 3 [...] ou havendo pontuação 25 ou 50 em alguma atividade ou pontuação 75 para todas as atividades", p. 13).
 
 Razão de ser. Dar peso à limitação mais relevante para aquele tipo de deficiência, impedindo que uma dificuldade grave seja compensada por notas altas em outras atividades do mesmo domínio.
 
@@ -75,7 +79,8 @@ Atenção na deficiência intelectual ou mental. A pergunta é formulada pela ne
 3. Todas as atividades do domínio sensível receberam 75?
 4. O segurado dispõe de auxílio de terceiros SEMPRE que necessário, ou há ausência desse auxílio?
 5. A pergunta emblemática do tipo de deficiência foi formulada e respondida no laudo médico e no social?
-6. Presente alguma hipótese, houve replicação da menor pontuação para todas as atividades do domínio sensível?
+6. Presente alguma hipótese, houve replicação, em cada um dos dois domínios sensíveis, da menor nota daquele domínio?
+6-A. Havendo dois tipos de impedimento assinalados no Formulário 01, o Fuzzy foi conferido para cada tipo?
 7. A soma e o grau final foram calculados DEPOIS da replicação?
 
 Qualquer resposta que revele hipótese presente sem replicação feita gera achado, e o achado vira quesito, impugnação ou pedido de esclarecimento.
@@ -102,6 +107,8 @@ Bloco de demonstração aritmética. Reproduzir a pontuação das atividades do 
 Bloco de omissão de pergunta emblemática. Quando o laudo não formulou ou não respondeu a pergunta, requerer esclarecimento (art. 477, § 2º, do CPC), porque a ausência impede o controle da metodologia.
 
 Bloco de auxílio de terceiros. Quando o laudo presumiu a existência de auxílio sem apurá-la, confrontar com a realidade documentada (composição familiar, avaliação social, declaração do CRAS) e requerer complementação.
+
+Bloco de interpretação do próprio INSS. Quando a autarquia sustentar que os gatilhos são cumulativos ou que basta a questão emblemática, opor o Formulário 4 da portaria e o Manual Prático da Capacitação do Instrumento IFBr, do INSS, p. 13 (`MANUAL-INSS-CAPACITACAO-IFBRA.md`).
 
 Bloco de pedido. Esclarecimentos e complementação em primeiro lugar. Persistindo a falha metodológica, nova avaliação, com fundamento nos arts. 477 e 480 do CPC, conforme a `base-cpc-prova-pericial-arts464-480`.
 

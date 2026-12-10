@@ -19,7 +19,7 @@ Fixação da data provável de início da deficiência (DID) em data anterior à
 
 ## Regras de fixação
 
-1. A DID e cada mudança de grau são objeto obrigatório da avaliação (Decreto 3.048/1999, art. 70-D, I e II). Laudo que fixa a DID na DER sem examinar a prova pretérita descumpre esse dever.
+1. A DID e cada mudança de grau são objeto obrigatório da avaliação (Decreto 3.048/1999, art. 70-D, I e II). Laudo que fixa a DID na DER sem examinar a prova pretérita descumpre esse dever. No IF-BrA, o perito médico registra no Formulário 01 a "data do início do impedimento" e a "data de alteração do impedimento" (Manual Prático da Capacitação do Instrumento IFBr, do INSS, p. 7 e 15); campo em branco é omissão a impugnar, e não ausência de deficiência pretérita.
 2. Prova documental é exigida para o período anterior; o testemunho complementa, mas não basta sozinho (LC 142, art. 6º, §2º).
 3. Documentos úteis: prontuários, ASO e PCMSO, exames datados, receitas, atestados, relatórios escolares, laudos de acidente, fotografias, declarações do empregador sobre adaptações.
 4. Doença degenerativa ou progressiva documentada sustenta a continuidade entre registros; intervalos sem tratamento não interrompem por si a deficiência.
