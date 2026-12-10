@@ -1019,7 +1019,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
          Eram três blocos soltos, cada um com moldura própria, empilhados
          abaixo do cartão. Agora falam a mesma língua visual do de cima. */""}
     ${/* F164 · o cartão inteiro só abre no ＋ (pedido do Paulo: tela limpa) */""}
-    ${/* F1166 · Parentes e amigos subiu para o lado do Contato (36-ficha) */""}
+    ${/* F1167 · Parentes e amigos subiu para o lado do Contato (36-ficha) */""}
     <details id="mais-opcoes" style="margin-top:14px"><summary style="cursor:pointer;color:var(--cinza)"><span class="cad-ic">${CAD_IC.engren}</span> Observações, pasta do Drive e agendamento</summary>
       ${/* F23 · a credencial saiu daqui (a senha do Meu INSS já se cadastra no
            próprio campo da grade). No lugar, o registro avulso: a observação

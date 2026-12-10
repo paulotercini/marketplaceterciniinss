@@ -78,7 +78,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 2 · Não é cliente / É cliente, na ficha
   await p.evaluate(async id => { await abrirFicha(id); }, semCpf.id); await p.waitForTimeout(400);
-  await p.evaluate(() => document.querySelectorAll("details.idf-mais").forEach(d => d.open = true));   // F1166 · dossiê e marcações moram no Mais
+  await p.evaluate(() => document.querySelectorAll("details.idf-mais").forEach(d => d.open = true));   // F1167 · dossiê e marcações moram no Mais
   conf("a ficha mostra 'Não é cliente' ao administrador", !!(await p.$(".cli-nao")));
   await p.click(".cli-nao"); await p.waitForTimeout(500);
   conf("o clique grava campos.nao_cliente e não apaga o cadastro", T.clientes.find(c => c.id === semCpf.id).campos.nao_cliente === true);

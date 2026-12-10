@@ -1062,12 +1062,12 @@ function fichaIdentificacao(c, creds){
         </div>
         ${cadCampoEndereco(c)}
       </section>
-      ${/* F1166 · Parentes e amigos ao lado do Contato (pedido do Paulo, 10.12): o vínculo de cada pessoa à vista */""}
+      ${/* F1167 · Parentes e amigos ao lado do Contato (pedido do Paulo, 10.12): o vínculo de cada pessoa à vista */""}
       <section class="idf-card idf-par" aria-labelledby="idf-par">
         <h3 class="adr-h" id="idf-par">Parentes e amigos</h3>
         ${blocoParentes(c, null, "cad")}
       </section>
-      ${/* F1166 · uso real (10.12): notas do To Do em 706 clientes e atendimentos em 233 ficam na primeira linha recolhida;
+      ${/* F1167 · uso real (10.12): notas do To Do em 706 clientes e atendimentos em 233 ficam na primeira linha recolhida;
            qualidade, dossiê e marcações do cadastro, de uso raro, vão para Mais */""}
       <details class="idf-mais idf-outros"><summary>Atendimentos, notas e aposentadoria</summary>
       ${caixaAposCadastro(c)}

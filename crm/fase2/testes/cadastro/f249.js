@@ -184,7 +184,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => abrirFicha(id), cX.id); await p.waitForTimeout(600);
   const abas2 = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
   conf(`no nível 2 a ficha mostra Cadastro, Casos, Perícias e Lembretes e nada grava no caso (${abas2.join(", ")})`, abas2[0] === "Identificação" && abas2.slice(1).every(a => /^(Casos|Perícias|Lembretes)/.test(a)) && await p.evaluate(() => !podeGravarCaso()));
-  await p.evaluate(() => document.querySelectorAll("details.idf-mais").forEach(d => d.open = true));   // F1166 · dossiê e marcações moram no Mais
+  await p.evaluate(() => document.querySelectorAll("details.idf-mais").forEach(d => d.open = true));   // F1167 · dossiê e marcações moram no Mais
   conf("no nível 2 a Identificação se edita e traz Dossiê e Atualizar", await vis(".idf-card .cad-lap") && await vis(".idf-dz-run") && await vis('.cad-mini[onclick^="atualizarDossie"]'));
   await p.evaluate(() => { window._abertas = []; window.open = u => { window._abertas.push(u); return {}; }; });
   await p.click(".idf-dz-run"); await p.waitForTimeout(300);
