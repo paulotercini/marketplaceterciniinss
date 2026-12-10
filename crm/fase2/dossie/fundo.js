@@ -173,6 +173,7 @@ const PORTAIS = [
   { chave: 'recursos', nome: 'e-Recursos', url: 'https://consultaprocessos.inss.gov.br/', padrao: 'https://consultaprocessos.inss.gov.br/*', arquivo: 'recursos.js' },
   { chave: 'mte', nome: 'Emprega Brasil', url: 'https://servicos.mte.gov.br/spme-v2/#/login', padrao: 'https://servicos.mte.gov.br/*', arquivo: 'mte.js', soSeAberto: true },
   { chave: 'cadunico', nome: 'CadÚnico', url: 'https://cadunico.dataprev.gov.br/#/home', padrao: 'https://cadunico.dataprev.gov.br/*', arquivo: 'cadunico.js' },
+  { chave: 'meusus', nome: 'Meu SUS Digital', url: 'https://meususdigital.saude.gov.br/inicio', padrao: 'https://meususdigital.saude.gov.br/*', arquivo: 'meususdigital.js', soSeAberto: true },
   { chave: 'redesim', nome: 'Redesim', url: 'https://consultacnpj.redesim.gov.br/minhas-empresas', padrao: 'https://consultacnpj.redesim.gov.br/*', redesim: true },
   { chave: 'hc', nome: 'HC Ribeirão', url: 'https://appiris.hcrp.usp.br/apex/r/iris/nossohcribeirao/login', padrao: 'https://appiris.hcrp.usp.br/*', hc: true, soSeAberto: true },
 ];
