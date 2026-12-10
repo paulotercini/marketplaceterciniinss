@@ -26125,6 +26125,8 @@ function pintarFicha(){
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
         : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">${(v=>v.length===1 ? `Em formação · ${nomePc(v[0].especie)}` : `Em formação — ${n} pré-casos`)(precasosDe(c).filter(p=>!p.so_lembrete))}</span>`
                :`<span class="cli-st atend" title="cliente em atendimento — ainda não virou caso; as anotações e os documentos pedidos ficam na aba Cadastro">Em atendimento: buscando documentos</span>`)(precasosDe(c).filter(p=>!p.so_lembrete).length);
+  // F1180 · o Em formação (só pré-caso vivo, sem caso) também fica ao lado do nome, como as etapas do Escritório
+  const formCli = !ativosCli.length && !unCli && !alCli && !(lembCli.length && !unEt) && precasosDe(c).some(p=>!p.so_lembrete);
   // F243 · no v10 o CPF, a senha do Meu INSS e o telefone vão na linha do nome, e o menu do cliente sobe (pedido do Paulo, 18.10.2026)
   const resumoIn = `      <span class="id-min"><b>CPF</b> ${c.cpf?`<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>
         <button class="olho" title="copiar CPF" onclick="copiar('${c.cpf}','CPF copiado')">📋</button>`:"—"}</span>
@@ -26158,7 +26160,7 @@ function pintarFicha(){
       <span class="cli-bloco"><span class="cli-casos" title="clique para copiar o nome">
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
           :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
-        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ unCli && temaV10() && !celular() ? stCli : ""}
+        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
       </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
@@ -26168,7 +26170,7 @@ function pintarFicha(){
       ${botaoZapCliente(cliId)}
       ${botaoAgendarIA(cliId)}
       ${/* F401 · CPF, Meu INSS, telefone, advogado e a situação na linha do nome, sem a segunda linha (pedido do Paulo, 05.11.2026) */""}
-      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli ? "" : stCli}</span>` : ""}
+      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli || formCli ? "" : stCli}</span>` : ""}
       ${temaV10() && celular() ? `<span class="resumo resumo-lado">${resumoIn}</span>` : ""}
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
       ${temaV10() && celular() && unCli ? `<span class="cel-sub">${esc(UN_ROT[unCli.etapa])}</span>` : ""}
@@ -66348,6 +66350,14 @@ function unItens(c, u){
   for(const t of (D.tarefas||[]).filter(t=>t.cliente_id===c.id && !t.caso_id && !t.concluida && t.prazo))
     it.push({data:t.prazo, selo:/^↩/.test(t.titulo||"") ? "Retorno" : "Tarefa", tarefa:t.id,
       txt:String(t.titulo||"Tarefa").replace(new RegExp(`^\\S+ ${nome}: `), "")});
+  // as tarefas criadas no caso em formação (andamento_tarefas dos pré-casos) seguem abertas depois do desfecho; uma
+  // linha por anotação e data, como no cartão do caso (F1107: vários atribuídos, uma tarefa)
+  const andTxt = id => ((D._andsFicha||[]).find(a=>a.id===id)||{}).texto || "", uma = new Set();
+  for(const k of (D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso))
+    for(const t of ((D.tarefasPorCaso && D.tarefasPorCaso.get(k.id))||[]).filter(t=>!t.concluida_em && t.lembrar_em)){
+      const ch = `${t.andamento_id||t.id}|${t.lembrar_em}`; if(uma.has(ch)) continue; uma.add(ch);
+      it.push({data:String(t.lembrar_em).slice(0, 10), selo:"Tarefa", tq:[k.id, t.id], txt:t.titulo || tqDaAnotacao({andamentos:{texto:andTxt(t.andamento_id)}})});
+    }
   const l = u.l, kf = u.kf;
   if(l && l.todo_prazo) it.push({data:l.todo_prazo, selo:"To Do", txt:"Prazo no To Do"});
   if(l && l.proximo_em && l.proximo_em!==l.todo_prazo) it.push({data:l.proximo_em, selo:"Documentos", txt:"Juntar os documentos da aposentadoria"});
@@ -66365,7 +66375,16 @@ const unConta = iso => diasAte(iso) <= 30 ? tqConta(iso) : "";
 const unData = iso => iso.slice(0, 4)!==hoje().slice(0, 4) ? fmtBarra(iso) : tqDataLinha(iso);
 const unLinha = x => `<div class="tq-it un-it${x.forte ? " forte" : ""}"><span class="tq-selo">${esc(x.selo)}</span>
   <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div></div>
-  ${x.tarefa ? `<button type="button" class="btn-mini" onclick="concluirTarefaSolta('${x.tarefa}')" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
+  ${x.tarefa || x.tq ? `<button type="button" class="btn-mini" onclick="${x.tq ? `unConcluirTq('${x.tq[0]}','${x.tq[1]}')` : `concluirTarefaSolta('${x.tarefa}')`}" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
+// a tarefa do caso em formação se conclui como no cartão do caso (todos os atribuídos); a unidade repinta depois
+async function unConcluirTq(casoId, id){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  if(!_TQ.has(casoId)) await tqCarregar(k);
+  const antes = _desfazer;
+  await tqConcluir(casoId, id, true); repintarFicha();
+  // o Desfazer do tqConcluir reabre a tarefa; a unidade repinta junto
+  const v = _desfazer; if(typeof v==="function" && v!==antes) _desfazer = async () => { const r = await v(); repintarFicha(); return r; };
+}
 const UN_MAX = 6;
 function unDatas(c, u){
   const it = unItens(c, u);
@@ -66525,14 +66544,19 @@ function unCompetencia(q, d){
 function unAndamento(q){
   const base = String(q.pagar_ate || q.inicio || "").slice(0, 10); if(!/^\d{4}-\d{2}-\d{2}$/.test(base)) return "";
   const ds = qualidadeProximos(q, 400, base), venc = ds.filter(d=>d < hoje()).length;
-  return q.fim ? `${venc} de ${plu(ds.length, "guia", "guias")} do plano vencida${venc===1 ? "" : "s"}, até ${fmtBarra(String(q.fim).slice(0, 10))}`
+  return q.fim && ds.length ? `${venc} de ${plu(ds.length, "guia", "guias")} do plano vencida${venc===1 ? "" : "s"}, a última em ${fmtBarra(ds[ds.length - 1])}`
     : venc ? `${plu(venc, "guia vencida", "guias vencidas")} desde ${fmtBarra(base)}` : `primeira guia em ${fmtBarra(base)}`;
 }
 // a Futura com contribuição: a guia, a competência em aberto e as seguintes, com o aviso de cada uma (o já passado não
 // aparece), e o andamento do plano. O Avisar fica no alto do cartão (com mais de um plano, em cada plano)
 // nome acessível fixo com aria-pressed; o texto visível diz o estado
-const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" data-un-avisar="${q.aviso_zap ? "ligado" : "desligado"}" aria-label="Aviso pelo WhatsApp" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
+const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" data-un-avisar="${q.aviso_zap ? "ligado" : "desligado"}" aria-label="Aviso pelo WhatsApp" aria-pressed="${!!q.aviso_zap}" data-q="${q.id}" onclick="unAvisarClique('${q.id}',${!q.aviso_zap})"
   title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">${q.aviso_zap ? "Aviso ligado" : "Avisar"}</button>`;
+// a ficha repinta ao mudar o aviso: o foco do teclado volta ao mesmo Avisar
+async function unAvisarClique(id, ligado){
+  await alternarZapQualidade(id, ligado);
+  const b = document.querySelector(`.painel.ativo [data-un-avisar][data-q="${id}"]`); if(b) b.focus();
+}
 // o Gerar guia abre o gerador oficial: o SAL da Receita para a GPS, o serviço do gov.br para o DAS do MEI
 const unGuia = q => `<a class="btn-mini" href="${q.codigo==="MEI" ? "https://www.gov.br/pt-br/servicos/emitir-das-para-pagamento-de-tributos-do-mei" : "https://sal.rfb.gov.br/"}" target="_blank" rel="noopener" title="${q.codigo==="MEI" ? "Emitir o DAS do MEI no gov.br" : "Gerar a GPS no SAL da Receita Federal"} (abre em nova aba)">Gerar guia</a>`;
 function unContribuicoes(c, l){

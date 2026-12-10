@@ -540,6 +540,8 @@ function pintarFicha(){
         ? `<span class="cli-st inativo" title="nenhum trabalho em andamento para este cliente">Cliente inativo — ${ksR.length>1?`os ${ksR.length} casos`:"o único caso"} encerrado${ksR.length>1?"s":""}${encDesde?` (último em ${fmt(dataSP(encDesde))})`:""}</span>`
         : (n=>n?`<span class="cli-st atend" title="pré-caso em formação: gerar o caso é gerar a procuração e assinar o contrato — até lá, o cliente fica amarelo, na lista Escritório">${(v=>v.length===1 ? `Em formação · ${nomePc(v[0].especie)}` : `Em formação — ${n} pré-casos`)(precasosDe(c).filter(p=>!p.so_lembrete))}</span>`
                :`<span class="cli-st atend" title="cliente em atendimento — ainda não virou caso; as anotações e os documentos pedidos ficam na aba Cadastro">Em atendimento: buscando documentos</span>`)(precasosDe(c).filter(p=>!p.so_lembrete).length);
+  // F1180 · o Em formação (só pré-caso vivo, sem caso) também fica ao lado do nome, como as etapas do Escritório
+  const formCli = !ativosCli.length && !unCli && !alCli && !(lembCli.length && !unEt) && precasosDe(c).some(p=>!p.so_lembrete);
   // F243 · no v10 o CPF, a senha do Meu INSS e o telefone vão na linha do nome, e o menu do cliente sobe (pedido do Paulo, 18.10.2026)
   const resumoIn = `      <span class="id-min"><b>CPF</b> ${c.cpf?`<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>
         <button class="olho" title="copiar CPF" onclick="copiar('${c.cpf}','CPF copiado')">📋</button>`:"—"}</span>
@@ -573,7 +575,7 @@ function pintarFicha(){
       <span class="cli-bloco"><span class="cli-casos" title="clique para copiar o nome">
         ${(u=>u?`<img class="avatar foto-zap" src="${esc(u)}" alt="foto de ${esc(c.nome)} no WhatsApp" title="foto do WhatsApp — clique para ampliar" onclick="verFotoGrande(this.src)">`
           :`<span class="avatar" style="--av:${corDoNome(c.nome)}">${esc(c.nome[0])}</span>`)(fotoDoCliente(c.id))}<h2 onclick="copiar('${escJs(c.nome)}','Nome copiado')">${esc(c.nome)}</h2>
-        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ unCli && temaV10() && !celular() ? stCli : ""}
+        <span class="cli-casos-seta" role="button" title="ver os casos deste cliente e em que lista está cada um" onclick="menuCasosDoCliente(event,'${cliId}')">▾</span>${/* F1180 · a etapa fora do Casos ao lado do nome */ (unCli || formCli) && temaV10() && !celular() ? stCli : ""}
       </span>${temaV10() && celular() ? linhaAdvogado(c, chipParceria(c, ks)) : ""}</span>
       ${/* F278 · o copiar o nome volta ao lado do nome (pedido do Paulo, 25.10.2026) */""}
       ${/* F101 · a parceria ao lado do nome, só quando existe: quem abre a
@@ -583,7 +585,7 @@ function pintarFicha(){
       ${botaoZapCliente(cliId)}
       ${botaoAgendarIA(cliId)}
       ${/* F401 · CPF, Meu INSS, telefone, advogado e a situação na linha do nome, sem a segunda linha (pedido do Paulo, 05.11.2026) */""}
-      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli ? "" : stCli}</span>` : ""}
+      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli || formCli ? "" : stCli}</span>` : ""}
       ${temaV10() && celular() ? `<span class="resumo resumo-lado">${resumoIn}</span>` : ""}
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
       ${temaV10() && celular() && unCli ? `<span class="cel-sub">${esc(UN_ROT[unCli.etapa])}</span>` : ""}

@@ -76,6 +76,14 @@ function unItens(c, u){
   for(const t of (D.tarefas||[]).filter(t=>t.cliente_id===c.id && !t.caso_id && !t.concluida && t.prazo))
     it.push({data:t.prazo, selo:/^↩/.test(t.titulo||"") ? "Retorno" : "Tarefa", tarefa:t.id,
       txt:String(t.titulo||"Tarefa").replace(new RegExp(`^\\S+ ${nome}: `), "")});
+  // as tarefas criadas no caso em formação (andamento_tarefas dos pré-casos) seguem abertas depois do desfecho; uma
+  // linha por anotação e data, como no cartão do caso (F1107: vários atribuídos, uma tarefa)
+  const andTxt = id => ((D._andsFicha||[]).find(a=>a.id===id)||{}).texto || "", uma = new Set();
+  for(const k of (D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso))
+    for(const t of ((D.tarefasPorCaso && D.tarefasPorCaso.get(k.id))||[]).filter(t=>!t.concluida_em && t.lembrar_em)){
+      const ch = `${t.andamento_id||t.id}|${t.lembrar_em}`; if(uma.has(ch)) continue; uma.add(ch);
+      it.push({data:String(t.lembrar_em).slice(0, 10), selo:"Tarefa", tq:[k.id, t.id], txt:t.titulo || tqDaAnotacao({andamentos:{texto:andTxt(t.andamento_id)}})});
+    }
   const l = u.l, kf = u.kf;
   if(l && l.todo_prazo) it.push({data:l.todo_prazo, selo:"To Do", txt:"Prazo no To Do"});
   if(l && l.proximo_em && l.proximo_em!==l.todo_prazo) it.push({data:l.proximo_em, selo:"Documentos", txt:"Juntar os documentos da aposentadoria"});
@@ -93,7 +101,16 @@ const unConta = iso => diasAte(iso) <= 30 ? tqConta(iso) : "";
 const unData = iso => iso.slice(0, 4)!==hoje().slice(0, 4) ? fmtBarra(iso) : tqDataLinha(iso);
 const unLinha = x => `<div class="tq-it un-it${x.forte ? " forte" : ""}"><span class="tq-selo">${esc(x.selo)}</span>
   <div class="tq-txt"><span class="tq-data">${unData(x.data)}</span>${unConta(x.data)}<div class="tq-desc">${esc(x.txt)}</div></div>
-  ${x.tarefa ? `<button type="button" class="btn-mini" onclick="concluirTarefaSolta('${x.tarefa}')" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
+  ${x.tarefa || x.tq ? `<button type="button" class="btn-mini" onclick="${x.tq ? `unConcluirTq('${x.tq[0]}','${x.tq[1]}')` : `concluirTarefaSolta('${x.tarefa}')`}" title="Dar a tarefa por feita">Feita<span class="sr-only">: dar a tarefa por feita</span></button>` : "<span></span>"}</div>`;
+// a tarefa do caso em formação se conclui como no cartão do caso (todos os atribuídos); a unidade repinta depois
+async function unConcluirTq(casoId, id){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  if(!_TQ.has(casoId)) await tqCarregar(k);
+  const antes = _desfazer;
+  await tqConcluir(casoId, id, true); repintarFicha();
+  // o Desfazer do tqConcluir reabre a tarefa; a unidade repinta junto
+  const v = _desfazer; if(typeof v==="function" && v!==antes) _desfazer = async () => { const r = await v(); repintarFicha(); return r; };
+}
 const UN_MAX = 6;
 function unDatas(c, u){
   const it = unItens(c, u);
@@ -253,14 +270,19 @@ function unCompetencia(q, d){
 function unAndamento(q){
   const base = String(q.pagar_ate || q.inicio || "").slice(0, 10); if(!/^\d{4}-\d{2}-\d{2}$/.test(base)) return "";
   const ds = qualidadeProximos(q, 400, base), venc = ds.filter(d=>d < hoje()).length;
-  return q.fim ? `${venc} de ${plu(ds.length, "guia", "guias")} do plano vencida${venc===1 ? "" : "s"}, até ${fmtBarra(String(q.fim).slice(0, 10))}`
+  return q.fim && ds.length ? `${venc} de ${plu(ds.length, "guia", "guias")} do plano vencida${venc===1 ? "" : "s"}, a última em ${fmtBarra(ds[ds.length - 1])}`
     : venc ? `${plu(venc, "guia vencida", "guias vencidas")} desde ${fmtBarra(base)}` : `primeira guia em ${fmtBarra(base)}`;
 }
 // a Futura com contribuição: a guia, a competência em aberto e as seguintes, com o aviso de cada uma (o já passado não
 // aparece), e o andamento do plano. O Avisar fica no alto do cartão (com mais de um plano, em cada plano)
 // nome acessível fixo com aria-pressed; o texto visível diz o estado
-const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" data-un-avisar="${q.aviso_zap ? "ligado" : "desligado"}" aria-label="Aviso pelo WhatsApp" aria-pressed="${!!q.aviso_zap}" onclick="alternarZapQualidade('${q.id}',${!q.aviso_zap})"
+const unAvisar = q => `<button type="button" class="btn-mini${q.aviso_zap ? " forte" : ""} un-mais" data-un-avisar="${q.aviso_zap ? "ligado" : "desligado"}" aria-label="Aviso pelo WhatsApp" aria-pressed="${!!q.aviso_zap}" data-q="${q.id}" onclick="unAvisarClique('${q.id}',${!q.aviso_zap})"
   title="${q.aviso_zap ? "Aviso ligado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento. Clique para desligar" : "Avisar o cliente pelo WhatsApp no primeiro dia útil do mês de cada pagamento"}">${q.aviso_zap ? "Aviso ligado" : "Avisar"}</button>`;
+// a ficha repinta ao mudar o aviso: o foco do teclado volta ao mesmo Avisar
+async function unAvisarClique(id, ligado){
+  await alternarZapQualidade(id, ligado);
+  const b = document.querySelector(`.painel.ativo [data-un-avisar][data-q="${id}"]`); if(b) b.focus();
+}
 // o Gerar guia abre o gerador oficial: o SAL da Receita para a GPS, o serviço do gov.br para o DAS do MEI
 const unGuia = q => `<a class="btn-mini" href="${q.codigo==="MEI" ? "https://www.gov.br/pt-br/servicos/emitir-das-para-pagamento-de-tributos-do-mei" : "https://sal.rfb.gov.br/"}" target="_blank" rel="noopener" title="${q.codigo==="MEI" ? "Emitir o DAS do MEI no gov.br" : "Gerar a GPS no SAL da Receita Federal"} (abre em nova aba)">Gerar guia</a>`;
 function unContribuicoes(c, l){

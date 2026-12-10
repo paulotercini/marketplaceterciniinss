@@ -205,6 +205,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("e o cartão mostra o aviso ligado, com a data do aviso", await p.evaluate(() => document.querySelector('.un-contrib [data-un-avisar]').getAttribute("data-un-avisar") === "ligado") && /aviso no WhatsApp em \d\d\/\d\d/.test(await txt(".un-contrib")) && /1º dia útil do mês/.test(await txt(".un-contrib")));
   conf("o botão passa a dizer Aviso ligado, com nome fixo e aria-pressed", await p.evaluate(() => { const b = document.querySelector('.un-contrib [data-un-avisar]');
     return b.textContent.trim() === "Aviso ligado" && b.getAttribute("aria-pressed") === "true" && b.getAttribute("aria-label") === "Aviso pelo WhatsApp"; }));
+  conf("depois de repintar, o foco do teclado volta ao Avisar", await p.evaluate(() => document.activeElement && document.activeElement.matches(".un-contrib [data-un-avisar]")));
+  // o fim do plano é a data da última guia (o mês final guardado no dia 28 não é data de pagamento)
+  conf("o Andamento do plano com fim diz a data da última guia, não o dia 28", await p.evaluate(() => {
+    const t = unAndamento({ modalidade: "mensal", dia: 15, pagar_ate: "2026-11-15", inicio: "2026-10-01", fim: "2027-03-28" });
+    return /a última em 15\/03\/2027/.test(t) && !/28\/03/.test(t); }));
   const pedF = await pedidoIA(F, "futura");
   conf("o Pergunte à IA da Futura leva o card e o plano: espécie, data provável, guia e próximas guias", /Etapa do cliente no CRM/.test(pedF) && /Futura com contribuição/.test(pedF)
     && pedF.includes(iso(260)) && /GPS código 1406/.test(pedF) && /proximas_guias/.test(pedF) && pedF.includes(iso(10)));
@@ -271,6 +276,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o pré-caso vivo não abre na unidade (fica sem a aba da etapa)", await p.evaluate(() => abaAtiva !== ABA_UNIDADE) && !(await abas()).some(t => /^(Futura|Orientação)$/.test(t)));
   await p.evaluate(([c, k]) => abrirPreCasoDe(c, k), [H, "pc_h1"]);
   await p.waitForTimeout(800);
+  conf("o selo Em formação fica ao lado do nome, como as etapas, e não na segunda linha", await p.evaluate(() => {
+    const b = document.querySelector("#detalhe .cli-casos .cli-st.atend"); return !!b && /^Em formação/.test(b.textContent.trim()) && !document.querySelector("#detalhe .linha2 .cli-st.atend"); }));
+  await p.screenshot({ path: path.join(OUT, "06-em-formacao.png") });
   conf("Em formação na mesma moldura: Anotações do escritório, as colunas na mesma linha e o Prazos vazio com respiro", await p.evaluate(() => {
     const t = document.querySelector(".db-desp h3"), e = document.querySelector(".caso-esq .tq"), d = document.querySelector(".db-desp"), v = document.querySelector(".caso-esq .tq-vazio");
     return !!t && t.textContent.trim() === "Anotações do escritório" && !!e && !!d && Math.abs(e.getBoundingClientRect().top - d.getBoundingClientRect().top) < 2
@@ -322,6 +330,16 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a ficha passa à aba Orientação", await p.evaluate(() => abaAtiva === ABA_UNIDADE) && /aposentadoria por idade/.test(await txt(".un-orient")));
   conf("o retorno aparece uma vez só, como tarefa com Feita", await p.evaluate(d => [...document.querySelectorAll(".painel.ativo .un-tq .tq-it")].filter(e => e.textContent.includes(d)).length === 1, br(iso(60)).slice(0, 5))
     && /Retorno/.test(await txt(".un-tq")) && /Feita/.test(await txt(".un-tq")));
+  conf("a tarefa criada no caso em formação segue no Prazos e tarefas depois do Orientar, com Feita", /pedir o CNIS atualizado/.test(await txt(".un-tq"))
+    && await p.evaluate(() => !!document.querySelector('.painel.ativo .un-tq .tq-it:has(button[onclick^="unConcluirTq"])')));
+  banco.escritas.length = 0;
+  await p.click('.painel.ativo .un-tq .tq-it:has-text("pedir o CNIS atualizado") button:has-text("Feita")');
+  await p.waitForTimeout(900);
+  const wTq = banco.escritas.find(x => x.m === "PATCH" && x.t === "andamento_tarefas");
+  conf("Feita conclui a tarefa do caso em formação e ela sai da coluna", wTq && !!wTq.corpo.concluida_em && !/pedir o CNIS atualizado/.test(await txt(".un-tq")));
+  await p.click("#aviso .aviso-bt");
+  await p.waitForTimeout(900);
+  conf("o Desfazer reabre a tarefa e ela volta à coluna", /pedir o CNIS atualizado/.test(await txt(".un-tq")));
   conf("o cartão diz o que falta no To Do enquanto a tarefa não se conclui", /Falta concluir a tarefa da lista 🙋 Escritório/.test(await txt(".un-orient")));
   conf("a anotação da gaveta do atendimento também segue nas Anotações do escritório", /PPP da usina/.test(await txt(".un-notas")));
   conf("as Anotações do escritório trazem a anotação do atendimento, com a data e o autor", /CTPS antiga/.test(await txt(".un-notas")) && /Paulo/.test(await txt(".un-notas"))
