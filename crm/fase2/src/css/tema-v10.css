@@ -1178,7 +1178,7 @@ html[data-tema="v10"] .app.detalhe-aberto .ag-linha .avatares{width:auto;min-wid
 html[data-tema="v10"] .app.detalhe-aberto .ag-linha .acoes{width:auto;gap:0}
 html[data-tema="v10"] .app.detalhe-aberto .ag-linha .acoes .acao-card{padding:4px}
 html[data-tema="v10"] .app.detalhe-aberto .ag-linha > *{align-self:center;padding-top:0}
-html[data-tema="v10"] .caso-esq{overflow-x:hidden}
+html[data-tema="v10"] .caso-esq{overflow-x:clip}
 
 /* ══ F148 · dashboard do visual novo ══
    Cores validadas (dataviz): prazo fatal #B3261E, compromisso #B7791F e
@@ -3008,7 +3008,7 @@ html .faixa-prazos.fp2.fp2.fp2.fp2 .fp2-ini{margin-top:2px;font-size:12px;color:
 html .faixa-prazos.fp2.fp2.fp2.fp2 .fp2-ini.hora{color:var(--azul-escuro);font-weight:500}
 
 /* F257 · o painel de progresso do prazo, à direita, como o de detalhes do To Do; sem escurecer a ficha */
-#painel-prazo{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);z-index:var(--z-flutuante);display:flex;flex-direction:column;overflow-y:auto;
+#painel-prazo{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:var(--z-flutuante);display:flex;flex-direction:column;overflow-y:auto;
   background:var(--p-branco);border-left:1px solid var(--borda);box-shadow:-12px 0 32px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 #painel-prazo.aberto{transform:none}
 #painel-prazo:not(.aberto){pointer-events:none}   /* fechando, a janela não segura o toque destinado à caixa que abriu */
@@ -3200,7 +3200,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
   .pzm-d{height:40px}
 }
 /* a janela do prazo: 480 px à direita (e por cima da aba, com o véu); no celular, tela cheia */
-#painel-prazo.pp-prazo{width:min(480px,100vw);background:var(--p-branco);border-left:1px solid var(--borda,var(--p-cinza-2));box-shadow:-8px 0 24px rgba(18,18,18,.08);font-variant-numeric:tabular-nums}
+#painel-prazo.pp-prazo{width:min(480px,100%);background:var(--p-branco);border-left:1px solid var(--borda,var(--p-cinza-2));box-shadow:-8px 0 24px rgba(18,18,18,.08);font-variant-numeric:tabular-nums}
 @media (min-width:1200px){body.lado-aberto.pz-largo #app{margin-right:480px}}
 #pp-veu{position:fixed;inset:0;z-index:calc(var(--z-flutuante) - 1);background:rgba(18,18,18,.22)}
 :is(#painel-prazo,#painel-prazo-esq).pp-prazo header.ppz-cab{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 22px;border-bottom:1px solid var(--borda,var(--p-cinza-2))}
@@ -3295,7 +3295,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
   .ppz-link:hover{text-decoration:underline}
 }
 @media (max-width:760px){
-  #painel-prazo.pp-prazo{width:100vw;border-left:0;box-shadow:none}
+  #painel-prazo.pp-prazo{width:100%;border-left:0;box-shadow:none}
   :is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-volta{display:inline-flex;align-items:center;height:36px;padding:0 6px;margin-left:-6px;border:0;background:none;color:var(--azul,var(--p-petroleo-12));font-size:15px;font-weight:500;cursor:pointer}
   :is(#painel-prazo,#painel-prazo-esq).pp-prazo .pp-x{display:none}
   :is(#painel-prazo,#painel-prazo-esq).pp-prazo .pp-cli{text-align:right}
@@ -4237,9 +4237,9 @@ html .linha-caso.lc5 .lc5-fase{font:500 12px/1.4 var(--f-ui);white-space:nowrap;
 .ltc-a .ltc-r{outline:2px solid var(--c);outline-offset:2px}
 .ltc-a .ltc-r{position:relative;overflow:hidden}
 html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:var(--p-cinza-2);outline:1.5px solid var(--c);outline-offset:1px}
-.ltc-p{position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--c);border-radius:3px 0 0 3px}
+.ltc-p{position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--c);border-radius:3px 0 0 3px;transform-origin:left}
 .ltc-q{font-size:12px;color:var(--c);font-variant-numeric:tabular-nums;line-height:1}
-@media (prefers-reduced-motion:no-preference){.ltc-p{animation:ltc-enche .8s ease-out both}}@keyframes ltc-enche{from{width:0}}
+@media (prefers-reduced-motion:no-preference){.ltc-p{animation:ltc-enche .8s ease-out both}}@keyframes ltc-enche{from{transform:scaleX(0)}}
 .ltc-v .ltc-r{background:none;border:1px dashed var(--c)}
 html[data-tema="v10"] .app .tr-compacta .ltc .jn-b{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:4px}
 html[data-tema="v10"] .app .tr-compacta .ltc .jn-b,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::before,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::after{background:none!important;border:0!important;box-shadow:none!important}

@@ -4233,7 +4233,7 @@ html[data-tema="v10"] .app.detalhe-aberto .ag-linha .avatares{width:auto;min-wid
 html[data-tema="v10"] .app.detalhe-aberto .ag-linha .acoes{width:auto;gap:0}
 html[data-tema="v10"] .app.detalhe-aberto .ag-linha .acoes .acao-card{padding:4px}
 html[data-tema="v10"] .app.detalhe-aberto .ag-linha > *{align-self:center;padding-top:0}
-html[data-tema="v10"] .caso-esq{overflow-x:hidden}
+html[data-tema="v10"] .caso-esq{overflow-x:clip}
 
 /* ══ F148 · dashboard do visual novo ══
    Cores validadas (dataviz): prazo fatal #B3261E, compromisso #B7791F e
@@ -6063,7 +6063,7 @@ html .faixa-prazos.fp2.fp2.fp2.fp2 .fp2-ini{margin-top:2px;font-size:12px;color:
 html .faixa-prazos.fp2.fp2.fp2.fp2 .fp2-ini.hora{color:var(--azul-escuro);font-weight:500}
 
 /* F257 · o painel de progresso do prazo, à direita, como o de detalhes do To Do; sem escurecer a ficha */
-#painel-prazo{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);z-index:var(--z-flutuante);display:flex;flex-direction:column;overflow-y:auto;
+#painel-prazo{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:var(--z-flutuante);display:flex;flex-direction:column;overflow-y:auto;
   background:var(--p-branco);border-left:1px solid var(--borda);box-shadow:-12px 0 32px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 #painel-prazo.aberto{transform:none}
 #painel-prazo:not(.aberto){pointer-events:none}   /* fechando, a janela não segura o toque destinado à caixa que abriu */
@@ -6255,7 +6255,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
   .pzm-d{height:40px}
 }
 /* a janela do prazo: 480 px à direita (e por cima da aba, com o véu); no celular, tela cheia */
-#painel-prazo.pp-prazo{width:min(480px,100vw);background:var(--p-branco);border-left:1px solid var(--borda,var(--p-cinza-2));box-shadow:-8px 0 24px rgba(18,18,18,.08);font-variant-numeric:tabular-nums}
+#painel-prazo.pp-prazo{width:min(480px,100%);background:var(--p-branco);border-left:1px solid var(--borda,var(--p-cinza-2));box-shadow:-8px 0 24px rgba(18,18,18,.08);font-variant-numeric:tabular-nums}
 @media (min-width:1200px){body.lado-aberto.pz-largo #app{margin-right:480px}}
 #pp-veu{position:fixed;inset:0;z-index:calc(var(--z-flutuante) - 1);background:rgba(18,18,18,.22)}
 :is(#painel-prazo,#painel-prazo-esq).pp-prazo header.ppz-cab{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 22px;border-bottom:1px solid var(--borda,var(--p-cinza-2))}
@@ -6350,7 +6350,7 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
   .ppz-link:hover{text-decoration:underline}
 }
 @media (max-width:760px){
-  #painel-prazo.pp-prazo{width:100vw;border-left:0;box-shadow:none}
+  #painel-prazo.pp-prazo{width:100%;border-left:0;box-shadow:none}
   :is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-volta{display:inline-flex;align-items:center;height:36px;padding:0 6px;margin-left:-6px;border:0;background:none;color:var(--azul,var(--p-petroleo-12));font-size:15px;font-weight:500;cursor:pointer}
   :is(#painel-prazo,#painel-prazo-esq).pp-prazo .pp-x{display:none}
   :is(#painel-prazo,#painel-prazo-esq).pp-prazo .pp-cli{text-align:right}
@@ -7292,9 +7292,9 @@ html .linha-caso.lc5 .lc5-fase{font:500 12px/1.4 var(--f-ui);white-space:nowrap;
 .ltc-a .ltc-r{outline:2px solid var(--c);outline-offset:2px}
 .ltc-a .ltc-r{position:relative;overflow:hidden}
 html[data-tema="v10"] .app .ltc .ltc-a .ltc-r{background:var(--p-cinza-2);outline:1.5px solid var(--c);outline-offset:1px}
-.ltc-p{position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--c);border-radius:3px 0 0 3px}
+.ltc-p{position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--c);border-radius:3px 0 0 3px;transform-origin:left}
 .ltc-q{font-size:12px;color:var(--c);font-variant-numeric:tabular-nums;line-height:1}
-@media (prefers-reduced-motion:no-preference){.ltc-p{animation:ltc-enche .8s ease-out both}}@keyframes ltc-enche{from{width:0}}
+@media (prefers-reduced-motion:no-preference){.ltc-p{animation:ltc-enche .8s ease-out both}}@keyframes ltc-enche{from{transform:scaleX(0)}}
 .ltc-v .ltc-r{background:none;border:1px dashed var(--c)}
 html[data-tema="v10"] .app .tr-compacta .ltc .jn-b{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:4px}
 html[data-tema="v10"] .app .tr-compacta .ltc .jn-b,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::before,html[data-tema="v10"] .app .tr-compacta .ltc .jn-b::after{background:none!important;border:0!important;box-shadow:none!important}
@@ -8055,12 +8055,12 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
       <span class="v10-marca txt">Advocacia previdenciária</span>
       <button class="v10-conta" id="btn-conta" aria-haspopup="menu" aria-expanded="false" title="sua conta">
         <span class="avatar mini" id="conta-av"></span><span class="txt" id="conta-nome"></span>
-        <svg class="txt" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <svg aria-hidden="true" class="txt" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="menu-conta" id="menu-conta" role="menu" hidden></div>
     </div>
     <div class="v10-acoes">
-      <button class="v10-cli" id="btn-v10-cli" title="Novo Cliente"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Cliente</span></button>
-      <button class="v10-anotar" id="btn-v10-anotar" title="anotação rápida: ligação ou balcão, o registro nasce urgente"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span class="txt">Anotar</span></button>
+      <button class="v10-cli" id="btn-v10-cli" title="Novo Cliente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Cliente</span></button>
+      <button class="v10-anotar" id="btn-v10-anotar" title="anotação rápida: ligação ou balcão, o registro nasce urgente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span class="txt">Anotar</span></button>
     </div>
     <div class="usuario"><span class="avatar" id="u-avatar"></span>
       <div><strong id="u-nome"></strong><div class="u-papel txt" id="u-papel"></div></div>
@@ -8078,7 +8078,7 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
     <div class="busca rapida-caixa"><input id="ar-nome" placeholder="Nome do cliente" aria-label="Anotação rápida: nome do cliente"
       autocomplete="off" onfocus="anotacaoRapida(this.value); this.value='';"
       title="ligação ou balcão: clique e anote agora — o registro nasce urgente"></div>
-    <button class="novo-cli" id="btn-novo-cli" title="Novo Cliente"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Novo Cliente</span></button>
+    <button class="novo-cli" id="btn-novo-cli" title="Novo Cliente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Novo Cliente</span></button>
     <div class="busca"><input id="busca" placeholder="Pesquisar" aria-label="Pesquisar nome, CPF, processo ou protocolo" style="padding-right:26px">
       <button id="busca-x" title="limpar pesquisa"
         style="display:none;position:absolute;right:6px;top:6px;border:none;background:none;font-size:14px;cursor:pointer;color:#CFD3DA">✕</button>
@@ -8107,7 +8107,7 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
       <!-- F274 · o fundo da lista e a ordem moram no ⋯ ao lado do título, como no To Do -->
       <details class="tl-mais mais-baixo topo-mais" id="topo-mais"><summary class="tl-bt tl-bt-ic" aria-label="Opções da lista" title="opções da lista: ordem e fundo"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary>
       <span class="tl-mais-menu" role="menu">
-      <button class="btn-fundo" id="btn-fundo" title="mudar o fundo desta lista" onclick="abrirFundos()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.7 1.8-1.5 0-1.4-1.3-1.7-1.3-2.9 0-.9.8-1.6 1.9-1.6h1.8a4.3 4.3 0 0 0 4.3-4.3c0-3.9-3.9-6.7-8.5-6.7Z"/><path d="M7.5 10.5h.01M10.5 7h.01M14.5 7h.01M17 10h.01"/></svg></button>
+      <button class="btn-fundo" id="btn-fundo" title="mudar o fundo desta lista" onclick="abrirFundos()"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.7 1.8-1.5 0-1.4-1.3-1.7-1.3-2.9 0-.9.8-1.6 1.9-1.6h1.8a4.3 4.3 0 0 0 4.3-4.3c0-3.9-3.9-6.7-8.5-6.7Z"/><path d="M7.5 10.5h.01M10.5 7h.01M14.5 7h.01M17 10h.01"/></svg></button>
         <!-- F236 · as listas abrem pela data que cobra, vencidos primeiro -->
         <div class="ordenar"><select id="ordem" hidden aria-hidden="true">
           <option value="prazo" selected>Data mais próxima</option>
