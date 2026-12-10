@@ -23119,7 +23119,8 @@ async function ouvirAqui(btn, caminho){
     a.preload = "auto"; a.dataset.ouvir = caminho; a.playbackRate = +(pl.dataset.vel||1);
     const onda = [...pl.querySelectorAll(".zp-onda i")], tempo = pl.querySelector(".zp-tempo");
     a.onplay = ()=>{ btn.textContent = "❚❚"; btn.setAttribute("aria-label","Pausar"); };
-    a.onpause = a.onended = ()=>{ btn.textContent = "▶"; btn.setAttribute("aria-label","Ouvir o áudio"); };
+    a.onpause = ()=>{ btn.textContent = "▶"; btn.setAttribute("aria-label","Ouvir o áudio"); };
+    a.onended = ()=>{ a.onpause(); proximoZap(pl); };
     a.onloadedmetadata = ()=>{ tempo.textContent = tempoZap(a.duration); };
     a.ontimeupdate = ()=>{
       const p = isFinite(a.duration) && a.duration ? a.currentTime/a.duration : 0;
@@ -23131,6 +23132,15 @@ async function ouvirAqui(btn, caminho){
     btn.disabled = false;
     a.play().catch(()=>{});
   }catch(e){ btn.disabled = false; aviso("Não foi possível abrir o áudio"); }
+}
+// 10.12.2026 · ao terminar um áudio, o seguinte da mesma conversa começa sozinho, como no WhatsApp
+function proximoZap(pl){
+  const lista = [...(pl.closest("#zap-msgs, .zap-msgs, .modal, body")||document).querySelectorAll(".zap-player")];
+  const prox = lista[lista.indexOf(pl)+1];
+  const b = prox && prox.querySelector(".zp-play");
+  if(!b) return;
+  const a = prox.querySelector("audio");
+  if(a){ a.currentTime = 0; a.play().catch(()=>{}); } else ouvirAqui(b, prox.dataset.p);
 }
 function pularZap(ev, onda){
   const a = onda.closest(".zap-player").querySelector("audio");
