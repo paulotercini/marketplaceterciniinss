@@ -979,7 +979,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
   // só na aba Cadastro e só depois do + atendimento (ou Abrir atendimento)
   const tela = abaAtiva===0 && pcsVivos.length>0 && _atendAberto.has(c.id) && (ATEND_SUBS.has(cd) || cd==="identificacao");
   queueMicrotask(()=>{ const d = document.getElementById("detalhe"); if(d){ d.classList.toggle("atend-tela", tela); d.classList.toggle("notas-on", tela && notasAbertas()); d.classList.toggle("id-bege", abaAtiva===0 && ["identificacao","direito","documentos"].includes(cd)); } });
-  if(tela) cd = "direito";   // F1172 · a tela do Atender é uma etapa só: a Análise de Direito, com o Primeiro atendimento dentro
+  if(tela && cd==="identificacao") cd = "direito";   // F1172 · a tela do Atender é uma etapa só: a Análise de Direito, com o Primeiro atendimento dentro
   if(tela) for(const v of Object.keys(vis)) if(v!=="identificacao" && !ATEND_SUBS.has(v)) vis[v] = false;
   if(soIdentificacao()) for(const v of Object.keys(vis)) vis[v] = v==="identificacao";   // F249 · primeiro acesso; F355 · e o nível 1
   return `
@@ -1006,7 +1006,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
     ${cd==="mensagens" ? painelMensagensFicha(c, ks, evs) : ""}
     ${cd==="pa" || (tela && cd==="direito") ? painelPA(c, ks) : ""}
     ${cd==="mapa" ? painelMapa(c, ks) : ""}
-    ${cd==="direito" ? painelDireito(c) : ""}
+    ${cd==="direito" || (tela && cd==="pa") ? painelDireito(c) : ""}
     ${cd!=="identificacao" ? "" : `
     ${/* a aposentadoria provável mudou-se para a aba 🔔 Lembretes: é aviso de
          data que chega, não dado de cadastro (pedido do Paulo) */""}
