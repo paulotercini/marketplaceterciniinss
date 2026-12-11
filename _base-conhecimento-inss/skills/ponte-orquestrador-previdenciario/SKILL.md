@@ -119,6 +119,17 @@ Fase 5. `revisao-peticao`.
 
 Skill-ponte dedicada. `ponte-workflow-replica-contestacao`.
 
+### 3.12 Atos do dia a dia extraídos das peças reais (Onda 193)
+
+Cada ato tem skill própria, acionada pelo nome do ato no pedido do titular.
+
+1. Contrarrazões a apelação ou a recurso inominado do INSS: `contrarrazoes-recurso-previdenciario`.
+2. Agravo interno contra decisão monocrática: `agravo-interno-previdenciario`.
+3. Manifestação sobre laudo pericial, esclarecimentos, quesitos complementares ou laudo social: `manifestacao-laudo-pericial`.
+4. Aceitação ou recusa de proposta de acordo: `manifestacao-proposta-acordo-inss`.
+5. Concordância com cálculos, RPV, levantamento, honorários sucumbenciais, renúncia ao excedente e impenhorabilidade: `peticoes-fase-pagamento-rpv`.
+6. Defesa ao ofício de defesa em revisão ou apuração de irregularidade: `defesa-administrativa-revisao-inss`.
+
 ## 4. Verificações automáticas obrigatórias
 
 Antes de fechar o pipeline, verificar.

@@ -222,6 +222,8 @@ Antes de validar qualquer cálculo, conferir a fase de cada competência pelo re
 - TRF4, AC 5036774-34.2020.4.04.7100, 6ª Turma, Rel. Des. Federal Fernando Quadros da Silva, j. 25/03/2026
 
 ### 6.4. RPV e precatório
+
+As petições simples da fase de pagamento (concordância, levantamento, RRA, honorários sucumbenciais, extinção e impenhorabilidade) seguem a `peticoes-fase-pagamento-rpv` (Onda 193).
 - Art. 100, §§ 1º e 2º, CF
 - Art. 17, caput e § 4º, Lei 10.259/2001
 - Art. 13, Lei 10.259/2001 (inexistência de remessa necessária no JEF)
