@@ -148,10 +148,10 @@ A peça não usa coloquialismo nem palavra informal, em nenhuma seção, incluí
 | Causa | Isso porque; na medida em que; haja vista; porque |
 | Consequência | Desta forma; Assim; Daí; Portanto; razão pela qual |
 | Delimitação | No caso concreto; Especificamente; ou seja |
-| Refutação antecipada | Nem se diga que; Tampouco procede |
+| Refutação do argumento apresentado nos autos | Contudo; Tampouco procede |
 | Fecho | Por fim; Sendo assim; Deste modo, Excelência |
 
-O mesmo conector não se repete em parágrafos seguidos, e cada um expressa a relação lógica real entre as ideias.
+O mesmo conector não se repete em parágrafos seguidos, e cada um expressa a relação lógica real entre as ideias. A refutação parte do argumento como consta dos autos ("Na contestação de ID 4521, o INSS alega que..."), e as fórmulas "nem se diga que", "não se alegue que" e "poder-se-ia objetar" não entram na peça, porque antecipam defesa que o INSS não apresentou (Onda 195).
 
 ## A cadeia do pedido
 

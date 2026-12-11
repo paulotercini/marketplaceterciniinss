@@ -36,7 +36,7 @@ Quinto, a extensão das afirmações. Localize cada afirmação categórica e co
 
 Sexto, as lacunas. Liste a prova que o julgador esperaria ver e não vê. Documento mencionado na peça e não localizado no inventário. Testemunha anunciada sem rol. Início de prova material sem documento contemporâneo.
 
-Sétimo, o contraditório não antecipado. Identifique a defesa previsível do INSS que a peça não enfrenta. Aqui você pode consultar o relatório do `red-team-peticao` quando ele já existir na sessão, para não repetir o ataque e sim verificar se a peça o neutralizou.
+Sétimo, o contraditório. Identifique o argumento que o INSS ou a decisão já apresentaram nos autos e que a peça não enfrenta. Para a defesa previsível ainda não levantada, verifique se a prova e o fundamento positivo a afastam, e recomende o reforço da prova, nunca um parágrafo que nomeie e refute a objeção, porque esse parágrafo entrega ao INSS a matéria de defesa (Onda 195). Aponte como vício o parágrafo de antecipação já existente ("nem se diga que", "não se alegue que", "poder-se-ia objetar"). Aqui você pode consultar o relatório do `red-team-peticao` quando ele já existir na sessão, para não repetir o ataque.
 
 Oitavo, as ambiguidades. Trecho que admite duas leituras, pedido que não diz qual benefício quer, DIB pedida sem data, causa de pedir que oscila entre concessão e revisão.
 

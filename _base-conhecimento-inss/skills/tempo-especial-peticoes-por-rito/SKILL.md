@@ -42,8 +42,8 @@ No JEF, a perícia indireta é corriqueira, a prova testemunhal é colhida em au
 
 No rito ordinário, a instrução é mais formal, com prazo para perícia, laudos escritos, quesitos das partes e possibilidade de assistente técnico.
 
-### Princípio 4 – Antecipar a contestação do ente
-O INSS apresenta contestações padronizadas, mas com ênfases diferentes conforme o rito. No CRPS, a contraparte é a própria estrutura administrativa do INSS. No JEF e no rito ordinário, a AGU contesta com teses específicas. Cada arquivo de referência mapeia as contestações típicas por agente nocivo e por rito.
+### Princípio 4 – Prevenir a contestação pela prova
+O INSS apresenta contestações padronizadas, mas com ênfases diferentes conforme o rito. No CRPS, a contraparte é a própria estrutura administrativa do INSS. No JEF e no rito ordinário, a AGU contesta com teses específicas. Cada arquivo de referência mapeia as contestações típicas por agente nocivo e por rito, e o mapa orienta a prova que a inicial junta e descreve, como a técnica de medição e o campo do EPI no PPP. A inicial não nomeia nem refuta a tese que o INSS ainda não apresentou, porque o parágrafo de antecipação entrega a matéria de defesa (Onda 195); a refutação expressa fica para a réplica e as razões de recurso, sobre o argumento efetivamente deduzido.
 
 ## Regras Críticas
 
