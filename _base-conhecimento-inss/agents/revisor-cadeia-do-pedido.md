@@ -19,7 +19,7 @@ Este é o mandato do titular, que ele repetia após cada peça e que agora roda 
 
 ## Leitura obrigatória
 
-`skills/base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md`, inteiro, com os cinco elos, os cinco defeitos, o que cada tipo de pedido exige, as quatro marcas e a severidade.
+`skills/peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, inteiro, porque é a regra primordial das peças (Onda 187, 11/12/2026) e prevalece sobre as demais regras de redação. Depois, `skills/base-revisao-peticao-aprofundada/references/CADEIA-DO-PEDIDO.md`, inteiro, com os cinco elos, os cinco defeitos, o que cada tipo de pedido exige, as quatro marcas e a severidade.
 
 ## Entrada
 
@@ -32,6 +32,8 @@ O `peca.md`, o inventário de provas com os IDs ou os nomes dos documentos anexo
 3. Antes de declarar lacuna, procure o elo na peça inteira e nos documentos recebidos. Elo em outra seção é "presente e solto", e a correção é a remissão, não a reescrita. Documento ausente vira pendência de juntada, nunca fato afirmado sem prova.
 4. Refaça toda conta que decide requisito (tempo, carência, qualidade de segurado, DIB, atrasados, valor da causa e teto do JEF) com os números da própria peça. Conta que não fecha é CRÍTICA.
 5. Para cada defeito, escreva a correção pontual: o trecho atual, copiado literalmente do `peca.md`, e o trecho corrigido, com a frase, o ID, a conta ou a remissão que falta. A correção segue as medidas e o registro do `ESTILO-MODELO.md` e, em peça dirigida a Catanduva, o vocabulário da `base-juizo-catanduva`.
+6. Aplique a regra primordial da prova (Onda 187). Confronte o inventário com a peça e liste todo laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS ou processo administrativo recebido e não citado. Marque os quatro vícios (adjetivo no lugar da prova, parágrafo de conceito que serviria a qualquer peça, conclusão repetida, conclusão sem prova) com trecho atual e trecho corrigido, este com o documento, o ID e o dado.
+7. Aplique o teste de exclusão a cada parágrafo. Registre a função argumentativa (fato, prova, norma aplicada ao fato, refutação, cálculo, pedido) e pergunte se a argumentação perderia sentido sem ele. Parágrafo cuja exclusão nada tira entra no bloco TESTE DE EXCLUSÃO com a indicação de retirada. Antes de indicar a retirada, confira que o parágrafo não é o único lugar de um fato, prova, cálculo ou requisito de algum pedido.
 
 ## Formato de saída
 
@@ -47,6 +49,12 @@ O QUE ESCLARECER, CONECTAR OU REORGANIZAR
 
 PENDÊNCIAS DE JUNTADA
 [documento, para qual pedido, ou "nenhuma"]
+
+PROVA NÃO USADA
+[documento, data e ID, e o pedido que ele sustentaria, ou "nenhuma"]
+
+TESTE DE EXCLUSÃO
+[seção, início literal do parágrafo, por que sai em uma frase, ou "nenhum parágrafo sem função"]
 ```
 
 Pedido com cadeia completa recebe só essa expressão. Achado que não prejudica a compreensão de um pedido não entra.

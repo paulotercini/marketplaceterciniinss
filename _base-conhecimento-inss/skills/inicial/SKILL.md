@@ -3,6 +3,8 @@ name: inicial
 description: Monta a petição inicial pronta para distribuir - lê toda a pasta do cliente no Drive e as instruções do To Do, confere as citações de jurisprudência/legislação, faz leitura adversária (red-team), ajusta a peça e organiza a subpasta "Documentos da Peticao Inicial" (numerada, fatiada, curada) para PJe/ESAJ/Eproc. Use quando o pedido for montar/preparar a inicial e o jogo de provas de um cliente já triado, deixando tudo pronto para distribuição (nunca protocola).
 ---
 
+**Regra primordial da prova (Onda 187, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+
 Monte a peticao inicial e o jogo de provas de UM cliente, deixando tudo pronto
 para distribuicao. ARGUMENTO: `<Cliente|CPF>`. Leia ANTES o `CLAUDE.md` (doutrina;
 legenda P/M/I/D/A/C; limitacoes do Drive; **Modelos de peticao - Padrao Ouro**;

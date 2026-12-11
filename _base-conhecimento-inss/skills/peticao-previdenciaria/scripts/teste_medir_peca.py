@@ -45,3 +45,10 @@ assert any('artigos transcritos' in x for x in achados(duas))
 uma='## 3. DO BENEFÍCIO\n\n> **Art. 42.** Texto.\n\n> **§ 2º** Texto.\n\nA Parte Autora preenche os requisitos porque o laudo registra a incapacidade total desde a data do requerimento administrativo.'
 assert not any('artigos transcritos' in x for x in achados(uma))
 print('ok 5')
+# Onda 187 (11/12/2026), regra primordial da prova
+assert any('Conclusão sem prova' in a for a in achados('Deste modo, restou demonstrado o preenchimento de todos os requisitos legais para a concessão do benefício pretendido pela Parte Autora nesta ação.'))
+assert not any('Conclusão sem prova' in a for a in achados('Deste modo, restou demonstrado o preenchimento dos requisitos, porque o perfil profissiográfico previdenciário (ID 1234) registra ruído de 92 dB(A) durante todo o período.'))
+assert any('Parágrafo de conceito' in a for a in achados('Segundo a doutrina, a aposentadoria especial é devida ao segurado que trabalhou exposto a agentes nocivos à saúde durante o tempo exigido em lei, de modo que o benefício tem natureza preventiva.'))
+assert not any('Parágrafo de conceito' in a for a in achados('Segundo a doutrina, o requisito se preenche pela exposição habitual, e o laudo técnico de condições ambientais do trabalho (ID 55) registra exposição em toda a jornada.'))
+assert any('Adjetivo' in a for a in achados('A incapacidade é inequívoca e o relatório médico do ortopedista registra a limitação para carga acima de cinco quilos desde março.'))
+print('ok 6')

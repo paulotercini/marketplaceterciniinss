@@ -5,6 +5,8 @@ description: "Skill de cabimento, técnica processual e estratégia do mandado d
 
 # Mandado de Segurança Previdenciário — Cabimento, Técnica e Estratégia
 
+**Regra primordial da prova (Onda 187, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+
 ## Visão Geral
 
 Esta skill define os cenários de cabimento, a técnica processual e os precedentes verificados para impetração de mandado de segurança na advocacia previdenciária contra o INSS. A skill é complementar à `ms-competencia-autoridade-coatora` (que define QUEM é a autoridade coatora e ONDE impetrar) e à `peticao-previdenciaria` (que gera a peça formal). Esta skill responde à pergunta QUANDO e POR QUE impetrar MS ao invés de ação ordinária ou recurso.

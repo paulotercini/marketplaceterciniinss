@@ -10,6 +10,8 @@ O plugin passou a conter duas famílias de skills sobre leitura de peças advers
 
 # Workflow Recurso contra Decisão
 
+**Regra primordial da prova (Onda 187, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+
 ## 1. Quando acionar
 
 Sempre que houver decisão contrária ao segurado a ser atacada, sentença, acórdão, decisão do CRPS ou decisão interlocutória gravosa. Pressupõe o mapa de ataque já produzido pela `base-analise-decisao-tres-eixos`. Se ainda não houver diagnóstico, rodar antes a `base-analise-decisao-tres-eixos`.

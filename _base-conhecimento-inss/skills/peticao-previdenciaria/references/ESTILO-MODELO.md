@@ -2,7 +2,7 @@
 
 Onda 182, 17/10/2026. Este é o manual de redação das peças do escritório, revisto a pedido do titular para produzir texto direto, jurídico e formal, sem enrolação e sem excesso de lei, com preferência pelos fatos e pelo seu detalhamento. As calibragens anteriores (Ondas 163 e 176) e o histórico das correções estão em `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
-**Ordem de prevalência.** Em primeiro lugar valem as preferências do titular. Depois vale este manual, na linguagem, na frase, no parágrafo, nos fatos e na medida da lei. Por fim vale o `METODO-PETICAO-TERCINI.md`, na ordem das seções, nas fórmulas e na voz. Em peça dirigida a Catanduva, o vocabulário e a sequência do bloco-modelo da matéria vêm da skill `base-juizo-catanduva`.
+**Ordem de prevalência.** Em primeiro lugar valem as preferências do titular, e entre elas a regra primordial da prova (`REGRA-PRIMORDIAL-PROVA.md`, Onda 187), que prevalece sobre este manual em caso de conflito. Depois vale este manual, na linguagem, na frase, no parágrafo, nos fatos e na medida da lei. Por fim vale o `METODO-PETICAO-TERCINI.md`, na ordem das seções, nas fórmulas e na voz. Em peça dirigida a Catanduva, o vocabulário e a sequência do bloco-modelo da matéria vêm da skill `base-juizo-catanduva`.
 
 ## O princípio
 

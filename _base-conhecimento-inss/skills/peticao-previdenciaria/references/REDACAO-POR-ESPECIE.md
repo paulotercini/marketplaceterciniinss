@@ -2,6 +2,8 @@
 
 Onda 137 (11/09/2026). Texto do titular, preservado com edição mínima. É a amostra de voz que calibra toda peça, e a `humanizador-tedson` a usa como referência. Os exemplos são hipotéticos, e os campos entre colchetes devem corresponder aos autos.
 
+Regra primordial (Onda 187, 11/12/2026). Acima deste arquivo vale `REGRA-PRIMORDIAL-PROVA.md`: a peça se constrói sobre os documentos de prova do caso, cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo antes da Fase 2-A.
+
 Onda 174 (04/10/2026). Os pares abaixo continuam calibrando o conteúdo do parágrafo, e a forma da peça segue o `METODO-PETICAO-TERCINI.md`. Desde a Onda 176, o vocabulário e os conectores são os do juízo de Catanduva, listados no `ESTILO-MODELO.md` (por exemplo, enquadramento especial, intervalo, sujeição a agentes nocivos, Desta forma, Como visto). Na peça entregue, "o autor" e "a autora" dos exemplos viram "a Parte Autora", o INSS vira "a Autarquia Federal" depois da primeira menção na seção, e o documento é citado com emitente, data e trecho literal em negrito e itálico.
 
 ## A fórmula do parágrafo argumentativo

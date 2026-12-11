@@ -2,6 +2,8 @@
 
 Onda 174, 04/10/2026. Método extraído do modelo de petição inicial de benefícios por incapacidade redigido pelo titular (arquivo Word, revisão 8, salvo em 22/07/2024) e fixado por ele como padrão de TODAS as peças do escritório, em todos os temas previdenciários. Esta referência prevalece na estrutura e nas fórmulas. O vocabulário, a construção da frase e do parágrafo e as medidas seguem o `ESTILO-MODELO.md` (Onda 176), que reproduz a linguagem do juízo de Catanduva.
 
+Regra primordial (Onda 187, 11/12/2026). Acima deste arquivo vale `REGRA-PRIMORDIAL-PROVA.md`: a peça se constrói sobre os documentos de prova do caso, cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo antes da Fase 2-A.
+
 O método tem quatro marcas. A peça segue uma ordem fixa de seções, conhecida do julgador. Os fatos ocupam a maior parte da peça, e cada fato vem com o documento que o prova, descrito pelo emitente, pela data e pelo trecho literal. A lei é transcrita apenas no dispositivo controvertido, e o restante entra por remissão na frase (Onda 182, `ESTILO-MODELO.md`, seção A lei na medida). E a fundamentação é legal e documental, com precedente apenas quando a tese depende dele.
 
 ## 1. A petição inicial, ordem fixa
