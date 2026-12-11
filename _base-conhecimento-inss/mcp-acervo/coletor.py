@@ -48,7 +48,7 @@ nomes|G:\\Meu Drive\\Processos
 """
 
 # Duplicacao de sincronismo do Drive, 14 das 34 pastas de topo do Acervo tem gemea "(1)".
-IGNORAR_PASTA = ("__pycache__", ".git", ".obsidian", "Modelos Ouro 2.0")
+IGNORAR_PASTA = ("__pycache__", ".git", ".obsidian", "Modelos Ouro 2.0", "Petições Ouro", "Peticoes Ouro")
 IGNORAR_ARQUIVO = ("desktop.ini", "thumbs.db")
 
 # A peca PROTOCOLADA e reconhecida pela assinatura do escritorio no proprio texto, que

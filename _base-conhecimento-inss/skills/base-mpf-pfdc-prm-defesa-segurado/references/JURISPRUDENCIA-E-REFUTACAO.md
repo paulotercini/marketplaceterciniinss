@@ -32,11 +32,11 @@ REsp 1.114.967. Ampliação da legitimidade do MP para tutela de direitos indivi
 
 ## 5. TRF3. Mora administrativa do INSS e MPF
 
-A jurisprudência do TRF3 acolhe a Notícia de Fato como elemento probatório de inércia administrativa em sede de MS.
+O TRF3 concede MS contra a mora do INSS com base nos prazos legais. Precedente que acolha a Notícia de Fato do MPF como prova da inércia: Não localizado.
 
-REM. NEC. CÍVEL 5000095-66.2018.4.03.6119.
+TRF3, 3ª Turma, ApelRemNec 5002980-84.2020.4.03.6183, Rel. Des. Fed. Nery Júnior (data de julgamento a conferir no TRF3). MS contra o Gerente-Executivo por demora no julgamento de recurso administrativo de B88; remessa e apelação do INSS desprovidas, com fundamento no art. 5º, LXXVIII, e art. 37 da CF, no art. 49 da Lei 9.784/99 e no art. 41-A, §5º, da Lei 8.213/91 (inteiro teor conferido em web.trf3.jus.br). O acórdão não trata de Superintendência Regional como autoridade coatora nem de astreintes.
 
-REM. NEC. CÍVEL nº 5002980-84.2020.4.03.6183. Reconhece a Superintendência Regional como polo passivo legitimado em MS por mora administrativa, e acolhe a documentação extrajudicial (incluindo provocação ao MPF) como prova da omissão.
+Corrente conferida. A 3ª Turma do TRF3 (2020) confirma a concessão da ordem contra a mora, na ApelRemNec 5002980-84.2020.4.03.6183 e nos precedentes nele transcritos (5003291-80.2019.4.03.6128 e 5000897-78.2019.4.03.6103). As Turmas previdenciárias seguem a mesma corrente: a 9ª Turma reconhece direito líquido e certo diante da demora injustificável na apreciação ou no cumprimento de recurso administrativo (RemNecCiv 5001239-52.2025.4.03.6112, Rel. Des. Fed. Gilberto Jordan, j. 28/11/2025), e a 10ª Turma, na demora excessiva para concluir requerimento de aposentadoria (RemNecCiv 5000462-68.2023.4.03.6005, Rel. Des. Fed. Leila Paiva, j. 12/06/2024). A 10ª Turma do TRF3 admite astreintes contra o INSS por descumprimento de liminar em MS por mora no cumprimento de acórdão do CRPS (CPC, art. 536, §1º), mas fixa como parâmetro R$ 100,00 por dia, limitado a R$ 10.000,00, com prazo de 45 dias úteis (AI 5024225-03.2025.4.03.0000, Rel. Des. Fed. Gabriela Araujo, j. 10/12/2025).
 
 ## 6. LC 75/93. Poder de requisição
 
@@ -46,11 +46,11 @@ Art. 8º, VIII. Acesso incondicional a banco de dados público.
 
 A requisição do MPF tem força vinculante. O não-atendimento pode caracterizar crime de desobediência (CP art. 330) ou de denegação injustificada de informação (Lei 12.527/2011, art. 32, IV).
 
-## 7. Resolução CNMP 174/2017. Prazos
+## 7. Prazos
 
-Art. 4º. Procedimento Preparatório. 90 dias prorrogáveis uma única vez por igual período.
+Procedimento Preparatório (Resolução CNMP 23/2007, art. 2º, § 6º). 90 dias prorrogáveis uma única vez por igual período.
 
-Art. 8º. Procedimento Administrativo. Prazo razoável, sem limite específico.
+Procedimento Administrativo (Resolução CNMP 174/2017, art. 8º). Procedimento Administrativo. Prazo razoável, sem limite específico.
 
 ## 8. Resolução CNMP 23/2007. Inquérito Civil
 
@@ -133,33 +133,17 @@ Refutação. A existência de ação judicial não impede a tramitação paralel
 
 ### 13.3. "A Convenção de Nova Iorque não tem força vinculante"
 
-Refutação. Tem status de emenda constitucional (rito do art. 5º §3º CF). Sua violação caracteriza descumprimento de obrigação internacional do Estado brasileiro e violação a parâmetro de controle de constitucionalidade. Vinculação imediata e automática.
+Refutação. Tem status de emenda constitucional (rito do art. 5º §3º CF). Sua violação caracteriza descumprimento de obrigação internacional do Estado brasileiro e violação a parâmetro de controle de constitucionalidade. 
 
 ### 13.4. "O ofício de requisição é faculdade do MPF, não direito do segurado"
 
-Refutação. Correto. O segurado não tem direito subjetivo a que o MPF expedisse ofício. Mas a Notícia de Fato fundamentada e bem documentada cria pressão institucional para que o MPF atue. A jurisprudência reconhece a Notícia de Fato como elemento probatório robusto da inércia administrativa.
+Refutação. Correto. O segurado não tem direito subjetivo a que o MPF expedisse ofício. A Notícia de Fato fundamentada e documentada favorece a atuação do MPF e documenta a inércia administrativa.
 
 ### 13.5. "A representação à PFDC é redundante com a Notícia de Fato à PRM"
 
-Refutação. Não é. A PFDC tem competência nacional e GT específico para PCD. A PRM atua localmente. A cópia à PFDC reforça repercussão institucional e abre caminho para atuação extrajudicial estratégica em nível nacional.
+Refutação. Não é. A PFDC tem competência nacional e GT específico para PCD. A PRM atua localmente. A cópia à PFDC permite atuação extrajudicial em nível nacional.
 
-## 14. Doutrina
-
-Hugo Nigro Mazzilli. Inquérito Civil e Ação Civil Pública. Detalha a atuação do MP em direitos coletivos.
-
-Geisa de Assis Rodrigues. Ação Civil Pública e Termo de Ajustamento de Conduta.
-
-Pedro Lenza. Direito Constitucional. Funções institucionais do MP.
-
-Marco Aurélio Serau Junior. Direito Previdenciário. Tutela coletiva em previdenciário.
-
-Wagner Balera. Sistema de Seguridade Social. Proteção social como direito coletivo.
-
-Daniel Pulino. Aposentadoria por Invalidez. Aprofunda processos administrativos previdenciários.
-
-Frederico Amado e Hugo Goes. Direito Previdenciário. Detalham canais de provocação extrajudicial.
-
-## 15. Fontes oficiais
+## 14. Fontes oficiais
 
 Portal MPF (https://www.mpf.mp.br/).
 

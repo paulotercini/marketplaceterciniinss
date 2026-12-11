@@ -14,11 +14,11 @@
       "Recalcular a renda mensal"
     ]
   ],
-  "meta_description": "Revisões de benefício do INSS: atividades concomitantes (Tema 1070), teto (buraco negro e verde, Tema 327) e melhor benefício do art. 29 (Tema 334).",
+  "meta_description": "Revisões de benefício do INSS: atividades concomitantes (Tema 1070), teto (buraco negro e verde, Temas 76 e 930 do STF) e melhor benefício (Tema 334 do STF) e revisão do art. 29, II.",
   "hero_subtitle": "Teses que discutem o recálculo da renda mensal de benefícios já concedidos quando o cálculo original pode ter sido feito de forma desfavorável ao segurado.",
   "intro": [
     "Depois que um benefício é concedido, nem sempre a renda mensal inicial (RMI) foi calculada da forma mais favorável ao segurado. Em algumas situações, a lei e a jurisprudência admitem revisar esse cálculo para corrigir distorções, sempre dentro de prazos e desde que uma análise demonstre que existe, de fato, vantagem.",
-    "Esta página reúne três teses de revisão de cálculo: a revisão por atividades concomitantes (Tema 1.070 do STJ), a revisão do teto previdenciário (buraco negro e buraco verde, Tema 327 do STF) e a revisão pelo melhor benefício do art. 29 (Tema 334 do STF). Nenhuma delas é automática: cada caso precisa ser estudado individualmente, e em muitas situações não há ganho."
+    "Esta página reúne três teses de revisão de cálculo: a revisão por atividades concomitantes (Tema 1.070 do STJ), a revisão do teto previdenciário (buraco negro e buraco verde, Temas 76 e 930 do STF) e o melhor benefício (Tema 334 do STF), com a revisão do art. 29, II, da Lei 8.213/91. Nenhuma delas é automática: cada caso precisa ser estudado individualmente, e em muitas situações não há ganho."
   ],
   "sections": [
     {
@@ -32,8 +32,8 @@
           "type": "ul",
           "items": [
             "Atividades concomitantes (Tema 1.070 do STJ): quando a pessoa contribuía por mais de uma atividade ao mesmo tempo (por exemplo, dois empregos, ou emprego e atividade como autônomo). Em benefícios concedidos antes da vigência da Lei 13.846/2019 (junho de 2019), o INSS muitas vezes usou um cálculo proporcional, separando atividade principal e secundária. A Lei 13.846/2019 alterou o art. 32 da Lei 8.213/91 e passou a somar integralmente os salários de contribuição, observado o teto. O Tema 1.070 admite revisar benefícios concedidos sob a regra antiga.",
-            "Revisão do teto, buraco negro e buraco verde (Tema 327 do STF): quando o salário de benefício foi originalmente limitado (glosado) pelo teto da época. As Emendas Constitucionais 20/1998 e 41/2003 elevaram o teto, e o STF (RE 564.354) admitiu readequar benefícios mais antigos aos novos tetos. O buraco negro abrange concessões entre outubro de 1988 e abril de 1991 (art. 144 da Lei 8.213/91); o buraco verde, para benefícios iniciados entre 5 de abril de 1991 e 31 de dezembro de 1993 (art. 26 da Lei 8.870/1994).",
-            "Melhor benefício, art. 29 (Tema 334 do STF): a tese do direito adquirido ao melhor benefício (RE 630.501) permite, em certos casos, fixar a data de início do benefício (DIB) no momento em que a renda teria sido mais vantajosa, desde que os requisitos já estivessem cumpridos. Inclui também a revisão do cálculo do art. 29, II, da Lei 8.213/91, aplicável a aposentadoria por incapacidade, auxílio por incapacidade temporária e benefícios não programados."
+            "Revisão do teto, buraco negro e buraco verde (Temas 76 e 930 do STF): quando o salário de benefício foi originalmente limitado (glosado) pelo teto da época. As Emendas Constitucionais 20/1998 e 41/2003 elevaram o teto, e o STF admitiu readequar benefícios mais antigos aos novos tetos (Tema 76, RE 564.354). O buraco negro abrange concessões entre 5 de outubro de 1988 e 4 de abril de 1991 (art. 144 da Lei 8.213/91), também alcançadas pela readequação (Tema 930, RE 937.595); o buraco verde, para benefícios iniciados entre 5 de abril de 1991 e 31 de dezembro de 1993 (art. 26 da Lei 8.870/1994).",
+            "Melhor benefício (Tema 334 do STF) e art. 29, II: a tese do direito adquirido ao melhor benefício (RE 630.501) permite, em certos casos, fixar a data de início do benefício (DIB) no momento em que a renda teria sido mais vantajosa, desde que os requisitos já estivessem cumpridos. Tese distinta é a revisão do art. 29, II, da Lei 8.213/91, que exige a média dos 80% maiores salários de contribuição na aposentadoria por invalidez, no auxílio-doença e na pensão deles derivada quando o INSS calculou sobre todo o período contributivo."
           ]
         }
       ]
@@ -65,8 +65,9 @@
           "items": [
             "Atividades concomitantes: identificar os vínculos simultâneos no CNIS, refazer o cálculo somando integralmente os salários de contribuição (observado o teto) e comparar com o cálculo proporcional usado na concessão.",
             "Revisão do teto: verificar na carta de concessão se houve glosa pelo teto, recompor o salário de benefício sem o limitador e aplicar os novos tetos das EC 20/1998 e EC 41/2003, apurando as diferenças.",
-            "Melhor benefício: levantar todos os momentos em que os requisitos foram cumpridos, calcular a renda hipotética em cada data e verificar se há uma DIB anterior mais vantajosa, ou se o cálculo do art. 29 foi feito de forma incorreta.",
-            "Antes de ir ao Judiciário, costuma ser necessário apresentar requerimento administrativo de revisão ao INSS (RE 631.240 — Tema 350 do STF)."
+            "Melhor benefício: levantar todos os momentos em que os requisitos foram cumpridos, calcular a renda hipotética em cada data e verificar se há uma DIB anterior mais vantajosa.",
+            "Art. 29, II: conferir se o INSS usou todo o período contributivo em vez da média dos 80% maiores salários de contribuição.",
+            "Na revisão, o pedido pode ser levado diretamente ao Judiciário, salvo quando depender de fato ainda não submetido ao INSS (Tema 350 do STF, RE 631.240)."
           ]
         },
         {
@@ -83,7 +84,7 @@
           "items": [
             "Prazo de decadência: a revisão está sujeita à decadência decenal do art. 103 da Lei 8.213/91, contada do primeiro pagamento do benefício. Benefícios concedidos há mais de dez anos tendem a estar com o prazo esgotado para as revisões de cálculo, o que precisa ser verificado logo no início.",
             "Prescrição das parcelas: ainda que cabível a revisão, as parcelas anteriores aos cinco anos do pedido prescrevem (Súmula 85 do STJ).",
-            "Revisão do teto só faz sentido se houve glosa efetiva pelo teto; sem salário de benefício superior ao teto da época, não há espaço. Há, porém, entendimento jurisprudencial de que a readequação aos tetos não se confunde com revisão do ato de concessão, o que pode afastar a decadência nesses casos — a viabilidade é examinada caso a caso.",
+            "A revisão do teto faz sentido apenas se houve glosa efetiva pelo teto; sem salário de benefício superior ao teto da época, não há espaço. Há, porém, entendimento jurisprudencial de que a readequação aos tetos não se confunde com revisão do ato de concessão, o que afasta a decadência nesses casos, conforme a TNU reafirmou em 2024 (PUIL 5087643-04.2021.4.02.5101); a viabilidade é examinada caso a caso.",
             "Atividades concomitantes: a revisão alcança, em regra, benefícios concedidos antes de junho de 2019 com cálculo proporcional; o INSS costuma resistir e a comprovação dos vínculos pelo CNIS é essencial.",
             "Melhor benefício: o congelamento da DIB em data anterior exige que todos os requisitos já estivessem cumpridos naquela data; em benefícios concedidos após a EC 103/2019, esse espaço tende a ser menor.",
             "Pensões derivadas podem acompanhar a revisão do benefício originário, com prazo próprio para os dependentes.",
@@ -115,7 +116,7 @@
   "faq": [
     {
       "q": "Toda aposentadoria pode ser revisada?",
-      "a": "Não. A revisão só é cabível quando há um motivo concreto (cálculo desfavorável, atividades concomitantes, glosa pelo teto, melhor benefício) e dentro do prazo de decadência. É preciso simular o cálculo para saber se existe vantagem; em muitos casos não há ganho, e a orientação é não revisar."
+      "a": "Não. A revisão é cabível apenas quando há um motivo concreto (cálculo desfavorável, atividades concomitantes, glosa pelo teto, melhor benefício) e dentro do prazo de decadência. É preciso simular o cálculo para saber se existe vantagem; em muitos casos não há ganho, e a orientação é não revisar."
     },
     {
       "q": "O que é a revisão por atividades concomitantes?",
@@ -123,7 +124,7 @@
     },
     {
       "q": "O que são buraco negro e buraco verde?",
-      "a": "São períodos em que benefícios foram concedidos com o salário de benefício limitado pelo teto da época. O buraco negro abrange concessões entre outubro de 1988 e abril de 1991; o buraco verde, para benefícios iniciados entre 5 de abril de 1991 e 31 de dezembro de 1993. O Tema 327 do STF admitiu readequar esses benefícios aos novos tetos trazidos pelas Emendas Constitucionais 20/1998 e 41/2003, quando houve glosa efetiva."
+      "a": "São períodos em que benefícios foram concedidos com o salário de benefício limitado pelo teto da época. O buraco negro abrange concessões entre 5 de outubro de 1988 e 4 de abril de 1991; o buraco verde, benefícios com DIB entre 5 de abril de 1991 e 31 de dezembro de 1993 (art. 26 da Lei 8.870/1994). Os Temas 76 e 930 do STF admitiram readequar esses benefícios aos novos tetos trazidos pelas Emendas Constitucionais 20/1998 e 41/2003, quando houve glosa efetiva."
     },
     {
       "q": "Existe prazo para pedir a revisão?",
