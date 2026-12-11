@@ -21328,21 +21328,13 @@ async function soltarRascunho(id){
   aviso("Aviso liberado para envio ✔");
   await abrirConversa(zapAberta);
 }
-// F1199 · editar o texto do rascunho no próprio cartão antes de enviar (Paulo, 11.12.2026)
-function editarRascunho(id){
-  const m = zapMsgs.find(x=>x.id==id), el = document.querySelector(`#zb-${id} .txt`);
-  if(!m || !el) return;
-  el.innerHTML = `<textarea class="zap-rev-ed" rows="6" style="width:100%"></textarea>
-    <button class="btn-mini" onclick="salvarRascunho('${id}')">salvar</button>`;
-  const t = el.querySelector("textarea"); t.value = m.texto || ""; t.focus();
-}
-async function salvarRascunho(id){
-  const t = document.querySelector(`#zb-${id} .zap-rev-ed`);
-  if(!t || !t.value.trim()) return;
-  await api(`/rest/v1/zap_mensagens?id=eq.${id}`,{method:"PATCH",
-    headers:{Prefer:"return=minimal"}, body:JSON.stringify({texto:t.value.trim()})});
-  aviso("Rascunho alterado ✔");
+// F1199/F1200 · editar leva o texto do rascunho ao campo de escrever, como o editar da agendada: o cartão
+// sumia no repinte da conversa e a edição no próprio cartão se perdia (Paulo, 11.12.2026)
+async function editarRascunho(id){
+  const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.rascunho&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
+  if(!r || !r.length) return aviso("Este rascunho já saiu");
   await abrirConversa(zapAberta);
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
 }
 async function descartarRascunho(id){
   if(!await confirmar("Descartar este aviso? O cliente não vai recebê-lo.")) return;
