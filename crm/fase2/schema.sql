@@ -350,7 +350,7 @@ begin
 end $$;
 
 revoke all on function smbot_entrada(text,text,text,text,text,boolean,text,text) from public;
-grant execute on function smbot_entrada(text,text,text,text,text,boolean,text,text) to anon, authenticated;
+-- fechada a anon e authenticated em 10.12.2026 (f999z_smbot_fechado)
 
 -- ── O webhook do SMBot manda o contato, não a mensagem ────────────────────
 -- Resposta do suporte deles (06.08.2026): existe webhook, mas ele NÃO carrega
@@ -477,7 +477,7 @@ begin
 end $$;
 
 revoke all on function smbot_contato(jsonb) from public;
-grant execute on function smbot_contato(jsonb) to anon, authenticated;
+-- fechada a anon e authenticated em 10.12.2026 (f999z_smbot_fechado)
 
 -- ── Como cada lista aparece ──────────────────────────────────────────────
 -- Fundo e posição no menu. É preferência DO ESCRITÓRIO, não de cada um:

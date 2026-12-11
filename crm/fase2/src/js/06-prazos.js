@@ -552,6 +552,18 @@ async function buscarMotivosPz(ks){
   }
   if(achou && (["planejado","meudia","minhas","importante"].includes(visao) || String(visao).startsWith("fase:")) && !clienteAberto) render();
 }
+// Lote 1 (10.12.2026) · a linha do To Do sem motivo diz o que fazer pela última anotação da equipe no caso
+const ultPz = new Map(), ultPedido = new Set();
+async function buscarUltPz(ks){
+  const falta = [...new Set(ks.filter(k=>k && !k.lembrar_motivo && !ultPedido.has(k.id)).map(k=>k.id))];
+  if(!falta.length) return;
+  falta.forEach(id=>ultPedido.add(id));
+  for(let i=0;i<falta.length;i+=50){
+    const r = await api(`/rest/v1/andamentos?select=caso_id,texto&caso_id=in.(${falta.slice(i,i+50).join(",")})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&limit=2000`).catch(()=>[]);
+    for(const a of (r||[])) if(!ultPz.has(a.caso_id) && a.texto) ultPz.set(a.caso_id, cortaFrase(String(a.texto).replace(/\s+/g," ").trim(), 120));
+  }
+  if(ultPz.size && (["planejado","meudia","calendario","minhas","importante"].includes(visao) || String(visao).startsWith("fase:")) && !clienteAberto) render();
+}
 const motivoDoPrazo = k => k.lembrar_motivo || motivoPz.get(chaveMotivo(k)) || "";
 // "⏰ [PRAZO 12.10.2026] Protocolar recurso. Verificar..." -> "protocolar recurso"
 // F236 · com `quem`, a frase que chama a pessoa ("@Paulo, confira…") abre o resumo e a primeira do
@@ -624,7 +636,7 @@ function itensAgendaTodos(){
     const comTf = k.prazo && !volta ? (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.natureza==="fatal" && !t.concluida_em && t.lembrar_em===k.prazo).map(t=>t.colaborador_id) : [];
     const donosPz = comTf.length ? (donos||[]).filter(d=>!comTf.includes(d)) : donos;
     if(k.prazo && !igual && (!comTf.length || donosPz.length)) por(volta ? {data:k.prazo, k, cli, selo:"Volta à fila", resumo:k.lembrar_motivo||tituloCaso(k)}
-      : prazoEhRetorno(k) ? {data:k.prazo, k, cli, selo:"Prazo do Microsoft To Do", resumo:k.lembrar_motivo||tituloCaso(k)}
+      : prazoEhRetorno(k) ? {data:k.prazo, k, cli, selo:"Prazo do Microsoft To Do", resumo:k.lembrar_motivo||ultPz.get(k.id)||tituloCaso(k), todoSemMotivo:!k.lembrar_motivo}
       : {data:k.prazo, k, cli, fatal:true, resumo:motivoDoPrazo(k)||tituloCaso(k), motivo:motivoDoPrazo(k)}, donosPz);
     // a data de início do Planner: o prazo fatal entra na agenda também no dia de começar
     if(k.prazo && k.prazo_inicio && k.prazo_inicio<k.prazo) por({data:k.prazo_inicio<hj ? hj : k.prazo_inicio, k, cli, selo:"Começar",
@@ -1072,6 +1084,7 @@ function renderAgendaV10(qual){
   ligarCartoes(); ligarTarefas();
   buscarTextosAgenda([...itens, ...deleg].filter(i=>i.andId && !i.resumo).map(i=>i.andId));
   buscarMotivosPz([...itens, ...deleg].filter(i=>i.k && (i.fatal || i.antes) && !i.tc && !i.motivo && i.k.prazo===(i.antes||i.data)).map(i=>i.k));   // F427
+  buscarUltPz([...itens, ...deleg].filter(i=>i.todoSemMotivo).map(i=>i.k));
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F442 · REAGENDAR OS VENCIDOS DE UMA VEZ (proposta 1 do Todoist, aprovada pelo Paulo em 08.11.2026)
