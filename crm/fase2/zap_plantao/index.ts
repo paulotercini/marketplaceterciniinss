@@ -1206,7 +1206,8 @@ export function respostaCortesia(msgs: Msg[]): string {
   const saida = [...(msgs || [])].reverse().find((m) => m.direcao === "saida");
   const t = String(saida?.texto || "");
   if (!t || /^Por nada!/.test(t)) return "";
-  const marcado = /agend|atendimento/i.test(t) && /\d{1,2}\/\d{1,2}/.test(t);
+  // F1197 · perícia e audiência não são no escritório: sem "trazer" nem senha do GOV.BR (conversa de 11.12.2026)
+  const marcado = /agend|atendimento/i.test(t) && /\d{1,2}\/\d{1,2}/.test(t) && !/per[ií]cia|audi[êe]ncia/i.test(t);
   return "Por nada! " + (marcado ? "Lembre-se de trazer documento com foto e a senha do GOV.BR." : "Fico à disposição.");
 }
 export function cortesia(texto: string | null | undefined): "ola" | "fim" | null {
@@ -2303,7 +2304,7 @@ if (typeof Deno !== "undefined") {
       // para todo cliente com perícia marcada, e a primeira resposta do dia saía sem o aviso)
       const hoje = enviadosHoje(x.mensagens);
       const resposta = comAvisoGolpe(emLinhas(r.resposta, antes), hoje,
-        acao !== "nada" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
+        acao !== "nada" && r.assunto !== "agradecimento" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
       await rpc("zap_plantao_aplicar", {
         p_msg: msg, p_acao: acao, p_resposta: resposta, p_advogado: String(r.advogado || ""),
         p_urgente: r.urgente === true, p_assunto: (ehGolpe({ ...r, acao }, x.mensagens) ? "golpe: " : "") + String(r.assunto || ""),

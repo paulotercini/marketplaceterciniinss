@@ -1746,3 +1746,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1191 (10.12.2026): sugestão aprofundada do WhatsApp responde primeiro à última fala do cliente (bloco <ultima_fala_do_cliente>); andamento alheio à pergunta fica fora; sem dado, diz o que falta e leva a dúvida ao advogado.
 
 - F1192 (10.12.2026) v15.57 · auditoria impeccable: aviso do celular sobe acima do campo de escrever
+- F1197 (11.12.2026) zap_plantao: agradecimento depois de aviso de perícia ou audiência responde "Por nada! Fico à disposição." (sem "trazer" nem senha do GOV.BR), e a cortesia do agradecimento não leva o aviso do golpe.

@@ -1190,5 +1190,6 @@ console.log("F1020 ok");
   const s = (t) => ({ direcao: "saida", por_bot: true, tipo: "texto", texto: t, momento: "" });
   if (!r([s("Seu atendimento está agendado para 10/12 às 9h.")]).includes("GOV.BR")) throw new Error("F1150 agendado");
   if (r([s("Por nada! Fico à disposição.")]) !== "") throw new Error("F1150 laço");
+  if (r([s("Perícia judicial agendada para 14/12/2026, às 10:40, na Justiça Federal de Catanduva.")]) !== "Por nada! Fico à disposição.") throw new Error("F1197 perícia");
   console.log("F1150 ok");
 }
