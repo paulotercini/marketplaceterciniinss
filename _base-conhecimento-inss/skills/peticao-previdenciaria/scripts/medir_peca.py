@@ -21,6 +21,7 @@ FRASE_LONGA = 40                     # Onda 176, frase de 15 a 30, até 40; acim
 FRASE_CURTA = 12                     # frase com menos de 12 palavras (Onda 157, alinhado ao PADRAO-DE-ESCRITA)
 SEQ_CURTAS = 3                       # 3 seguidas = truncamento
 PAGINAS = {'inicial':7,'inominado':4,'laudo':3,'crps':3,'embargos':2,'comum':2,'memorial':2,'ms':5}
+FOLGA_PAGINAS = 0.20                 # Onda 189, excesso tolerado sobre a referência do tipo antes de FALHA
 PAL_PAGINA = 300                     # ~30 linhas úteis x 10 palavras, descontando títulos
 
 ADJ_VEDADOS = r'\b(inconteste|terminantemente|absolutamente(?!\s+incapaz)|manifestamente|flagrante(?:mente)?|absurd[oa]|basilares?|induvidos[oa](?:mente)?|escancarad[oa]|gritante|esdr[úu]xul[oa]|desesperador[a]?|abandonad[oa] à pr[óo]pria sorte|cristalin[oa]|patente(?:mente)?|evidentemente|obviamente|claramente)\b'
@@ -53,7 +54,7 @@ def paragrafos(md):
         out.append((sec, ' '.join(b.split())))
     return out
 
-TITULO_MAX = 16                      # palavras no título de seção (Onda 162; Onda 176, o exemplo do titular tem 14)
+TITULO_MAX = 12                      # palavras no título de seção, sem o número (regra do titular)
 TITULO_DADO_RX = r'(?<![/\d.])\b(19|20)\d{2}\b|\b\d{1,2}/\d{1,2}(/\d{2,4})?\b|\bID\s*\d|\d\s*dB|\d\s*%|R\$'
 TITULO_ORACAO_RX = r'(?i)\b(que|onde|qual|quais|cuj[oa]s?)\b|\blan[çc]\w*'   # Onda 176, oração adjetiva desenvolvida e verbo coloquial (o particípio técnico, como NÃO COMPUTADO, passa)
 TITULO_VALOR_RX = r'(?i)\b(comprovad[oa]s?|demonstrad[oa]s?|indevid[oa]s?|ilega(l|is)|abusiv[oa]s?|equivocad[oa]s?|err[ôo]ne[oa]s?|desde|arbitr[áa]ri[oa]s?|flagrante|manifest[oa]|inequ[íi]voc[oa]|evidente|absurd[oa]|injust[oa]|mantid[oa]|total e permanente)\b'
@@ -162,8 +163,9 @@ def medir(md, tipo):
     # 7. orcamento
     teto=PAGINAS.get(tipo); pag=total/PAL_PAGINA
     if teto:
-        # Onda 181: a extensão é referência preferencial; o achado informa e nunca reprova, porque o teto obrigatório gerava cortes que prejudicavam a compreensão
-        if pag>teto: achados.append(('MENOR', f'Extensão estimada de {pag:.1f} páginas, acima da referência preferencial de {teto}. Informativo. Retirar apenas repetição; nunca fato, prova, raciocínio ou transição.', ''))
+        # Onda 181: a extensão é referência preferencial. Onda 189 (05.12.2026): excesso acima de 20% reprova e o enxugamento ocorre antes da Fase 2-A, sem cortar fato, prova ou raciocínio
+        if pag>teto*(1+FOLGA_PAGINAS): achados.append(('IMPORTANTE', f'Extensão estimada de {pag:.1f} páginas, mais de 20% acima da referência de {teto}. Enxugar antes da Fase 2-A, retirando repetição e fundamento acessório; nunca fato, prova, raciocínio ou transição.', ''))
+        elif pag>teto: achados.append(('MENOR', f'Extensão estimada de {pag:.1f} páginas, acima da referência preferencial de {teto}, dentro da folga de 20%. Informativo. Retirar apenas repetição; nunca fato, prova, raciocínio ou transição.', ''))
     return achados, ps, total, pag
 
 def main():
@@ -172,7 +174,7 @@ def main():
     achados, ps, total, pag = medir(md, a.tipo)
     ordem={'CRÍTICO':0,'IMPORTANTE':1,'MENOR':2}; achados.sort(key=lambda x: ordem[x[0]])
     grave=[x for x in achados if x[0] in ('CRÍTICO','IMPORTANTE')]
-    print(f'Peça medida. {len(ps)} parágrafos, {total} palavras, {pag:.1f} páginas estimadas (tipo {a.tipo}, orçamento {PAGINAS.get(a.tipo,"?")}).')
+    print(f'Peça medida. {len(ps)} parágrafos, {total} palavras, {pag:.1f} páginas estimadas (tipo {a.tipo}, referência {PAGINAS.get(a.tipo,"?")}, FALHA acima de {PAGINAS[a.tipo]*(1+FOLGA_PAGINAS):.1f}).' if a.tipo in PAGINAS else f'Peça medida. {len(ps)} parágrafos, {total} palavras, {pag:.1f} páginas estimadas (tipo {a.tipo}, sem referência).')
     med=sorted(len(p.split()) for _,p in ps); 
     if med: print(f'Parágrafo mediano {med[len(med)//2]} palavras, maior {med[-1]}, menor {med[0]}.')
     print()

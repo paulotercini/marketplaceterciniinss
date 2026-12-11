@@ -1,35 +1,48 @@
 ---
 name: base-protocolo-operacional-escritorio
-description: "Protocolo operacional VINCULANTE do escritório Paulo Roberto Tercini Filho, aplicável a TODA sessão. Use SEMPRE ao registrar atendimento no To Do, ao fechar parecer ou relatório, ao partir de Modelo Ouro, ao ler documento recebido, ao calcular tempo, RMI ou valor da causa, e ao pesquisar na web. Gatilhos. Tarefa Nome CPF, anotação (C) no To Do, próximo passo recomendado, pendências em aberto, Modelo Ouro 2.0, Análise da Vida Completa, documento por ID no PJe, Prévius, subpasta Claude do cliente, SearXNG, crawl4ai, fonte oficial arquivada. Dez regras. To Do como registro oficial sem editar entrada existente. Fechamento com próximo passo e pendências. Peça a partir do Modelo Ouro. Parecer de uma página. Leitura integral com OCR e auditoria ponto a ponto. Cálculo é do Prévius. Skills centrais obrigatórias, com dados de cliente jamais em skill ou memória. Pesquisa em fonte oficial com inteiro teor. Rigor de fonte fora do previdenciário. Padrão de escrita, teto antes de redigir. Espelho do CLAUDE.md."
+description: "Protocolo operacional do escritório Paulo Roberto Tercini Filho, aplicável a toda sessão, abaixo das preferências do titular e do CLAUDE.md da pasta de trabalho. Use SEMPRE ao registrar análise ou atendimento, ao fechar parecer, ao partir de Modelo Ouro, ao ler documento recebido, ao calcular tempo, RMI ou valor da causa, e ao pesquisar fonte oficial. Gatilhos. Registro no CRM, registrar_analise, analises_caso, ficha do cliente, To Do em transição, Modelo Ouro 3.0, Análise da Vida Completa, documento por ID no PJe, Prévius, subpasta Claude do cliente, MCPs de pesquisa, Obscura, fonte oficial arquivada, Prazo da IA. Registro da análise no CRM por registrar_analise, demais gravações a pedido. Fechamento do parecer com próximo passo e pendências. Peça a partir do Modelo Ouro 3.0 e no fluxo da peticao-previdenciaria. Parecer de uma página. Leitura integral com OCR e auditoria ponto a ponto. Cálculo é do Prévius. Skills centrais obrigatórias, com dados de cliente jamais em skill ou memória. Pesquisa nos MCPs da casa e conferência na fonte oficial. Rigor de fonte fora do previdenciário. Tetos dos documentos que as preferências não tratam. Balanço pós-ação ao fim de decisão desfavorável, recurso julgado, peça devolvida ou tarefa refeita, com as quatro perguntas, autoexame do escritório e retorno da lição à base."
 ---
 
 # Protocolo Operacional do Escritório
 
-Anexo operacional VINCULANTE do escritório Paulo Roberto Tercini Filho (OAB/SP 331.110). Aplica-se a TODA sessão. Vigente desde 05/09/2026 (Onda 123).
+Anexo operacional do escritório Paulo Roberto Tercini Filho (OAB/SP 331.110). Aplica-se a toda sessão. Vigente desde 05/09/2026, reorganizado na Onda 187 (29/11/2026).
 
-Esta skill é o espelho VERSIONADO do `CLAUDE.md` que fica na pasta de trabalho do escritório. O CLAUDE.md garante a aplicação automática em cada sessão. Esta skill garante o versionamento, a distribuição junto com o plugin e a consulta pelos agentes. Divergindo os dois, prevalece o mais recente, e a correção do outro é imediata.
+**Precedência.** As preferências do titular prevalecem sobre o CLAUDE.md, e o CLAUDE.md prevalece sobre esta skill. Esta skill detalha a operação e não repete regra de escrita, extensão, rigor, postura ou gatilho, que ficam nas preferências.
 
-Este anexo NÃO substitui as constraints permanentes do escritório. Atuação exclusiva pelo segurado do INSS, rigor absoluto de verificação com "Não localizado" quando não houver confirmação oficial, vedação de dois-pontos para introduzir explicação, lista ou complemento lógico, e sigilo dos dados de cliente.
+Cada assunto tem um lugar único. Escrita, extensão, rigor, postura e gatilhos estão nas preferências do titular. Pasta, registro, ferramentas e ordem de pesquisa estão no CLAUDE.md da pasta de trabalho, e esta skill os detalha. O detalhe técnico de cada benefício, peça ou conector está na skill própria.
 
 ---
 
-## 1. Microsoft To Do é o registro oficial de atendimentos
+## 1. Registro da análise e do atendimento
 
-Tarefa no padrão `Nome #CPF` com onze dígitos.
+**Leitura livre.** O CRM se lê sem pedido, pelo MCP `crm` (`buscar_clientes` e `ficha_cliente` para localizar, `analises_caso`, `anotacoes_caso`, `tarefas_caso`, `agenda`, `documentos_caso`, `ler_documento` e `processo_inteiro` para o caso). Antes de processar um cliente, ler todas as tarefas e anotações dele. Um cliente com vários pedidos simultâneos tem tarefas distintas, e isso é intencional.
 
-NUNCA editar nem apagar entrada existente. O histórico é registro, não rascunho.
+**Fase 0-CRM (Onda 189, 05.12.2026).** Antes de pedir qualquer anexo ao titular, leia o caso pelo conector "CRM Tercini (assistente)", nesta ordem:
+1. `buscar_clientes` pelo nome do Projeto, pelo nome ou pelo CPF.
+2. `ficha_cliente`.
+3. `tarefas_caso` e `anotacoes_caso`, para os prazos e o último despacho.
+4. `processo_inteiro`, para os autos judiciais.
+5. `documentos_caso` e `ler_documento`, para CNIS, PPP, laudo, carta de concessão e HISCRE.
 
-A conclusão do Claude entra como `(C)` no TOPO das Notes, com duas a três linhas, texto acentuado. Gravou, releia a tarefa e confirme que gravou. Gravação não confirmada é gravação não feita.
+Peça ao titular apenas o que o conector não devolver, com o nome do documento que falta. Se o conector não estiver disponível na sessão, diga isso em uma linha e então peça o anexo. Este é o texto único da regra; `triagem`, `triagem-caso-novo`, `peticao-previdenciaria`, `inicial`, `inicial-inss`, `requerimento-administrativo-inss`, `ponte-orquestrador-previdenciario` e `auditoria-ppp` apenas remetem a ele.
 
-ANTES de processar um cliente, buscar TODAS as tarefas dele em TODAS as listas. Um cliente com vários pedidos simultâneos tem tarefas em listas distintas, e isso é intencional. Não deduplicar.
+**Data e prazo só com fonte (Onda 189, 05.12.2026).** Toda data citada em peça, e-mail, mensagem ou parecer tem uma de duas origens:
+- o prazo registrado no CRM (`tarefas_caso`, campo de exigência ou prazo fatal anotado), citado como tal;
+- a contagem mostrada passo a passo, com o termo inicial, a regra (dias úteis ou corridos, art. 219 do CPC, art. 224 do CPC, calendário do escritório) e o termo final.
 
-`(C)` da mesma data se COMPLEMENTA, nunca se refaz.
+Quando a data contada divergir da registrada no CRM, o texto não segue: aponte as duas e peça a conferência. Nunca afirme cópia, anexo, destinatário ou protocolo sem ter visto o documento original. Sem o original, escreva "Não localizado". A `base-revisao-peticao-aprofundada` aplica esta regra na Regra Zero e na Camada 3.
+
+**Análise jurídica.** A análise jurídica de cliente identificado se grava no CRM por `registrar_analise` ao final, sem pedido, na forma das preferências do titular (cliente localizado por `buscar_clientes` pelo nome do Projeto, pelo nome ou pelo CPF, caso se houver, título curto e texto completo, `feita_em` para análise antiga). Antes de gravar, ler `analises_caso` para complementar e não duplicar. Conversa sem cliente identificado não se grava. Gravou, conferir que gravou.
 
 **Fechamento de peça no CRM (29/11/2026).** Concluída a peça, registrar no caso, pelo MCP do CRM (`registrar_anotacao` e `atualizar_caso`), a anotação da providência e o prazo calculado como Prazo da IA, nunca fatal. Antes de gravar, ler o prazo existente do caso. Havendo divergência de data, informar as duas datas ao Paulo na resposta e não sobrescrever o prazo fatal. A anotação feita no CRM e a nova data seguem ao Microsoft To Do pela sincronização, de modo que não se digita a mesma data duas vezes.
 
-## 2. Fechamento obrigatório de parecer e relatório
+**Demais gravações.** `registrar_anotacao`, `criar_tarefa`, `concluir_tarefa`, `reagendar_tarefa`, `atualizar_caso`, `completar_cadastro` e as ferramentas de WhatsApp (`rascunhar_whatsapp`, `retorno_whatsapp`, `transferir_whatsapp`, `whatsapp_para_anotacao`) dependem de pedido do titular, salvo o fechamento de peça acima. Toda gravação apenas acrescenta, e o histórico nunca se edita nem se apaga.
 
-Todo parecer e todo relatório terminam com duas seções, nesta ordem.
+**Microsoft To Do em transição.** O To Do fica como consulta de histórico até a desativação. Nele, a tarefa segue o padrão `Nome #CPF`, nenhuma entrada existente se edita ou se apaga, e a conclusão `(C)` dos fluxos que ainda a gravam (triagem, inicial e inicial-inss) entra no topo das Notes, com duas a três linhas, complementando a `(C)` da mesma data sem refazê-la. Sem os scripts do Microsoft Graph, o fluxo segue pelo CRM e registra no relatório que o To Do não foi lido.
+
+## 2. Fechamento do parecer
+
+O parecer em .docx gravado na pasta do cliente e o relatório de triagem terminam com duas seções, nesta ordem. A resposta de chat e o relatório com estrutura pedida pelo titular seguem as preferências.
 
 **Próximo passo recomendado.** Um de três estados. `Pronto para /inicial`, `Pronto para /inicial-inss`, ou `Aguardando`, e neste caso nomeando exatamente o que falta.
 
@@ -37,9 +50,9 @@ Todo parecer e todo relatório terminam com duas seções, nesta ordem.
 
 ## 3. Toda peça parte do MODELO OURO
 
-Origem no Drive, pasta Modelos Ouro 3.0. Não havendo modelo do tipo, usar o mais próximo e SINALIZAR expressamente qual foi usado e por quê.
+Origem em `G:\Meu Drive\Acervo de Modelos\Modelos Ouro 3.0`, lugar único desta referência, ao qual as demais skills remetem. Não havendo modelo do tipo, usar o mais próximo e SINALIZAR expressamente qual foi usado e por quê.
 
-Documento formal em .docx no padrão `base-peticao-previdenciaria-padrao-visual`.
+A peça segue o fluxo da skill `peticao-previdenciaria`, e o fluxo fica descrito apenas nela.
 
 No PJe, documento SEMPRE referenciado por ID. Nunca "conforme anexo", nunca "documento em anexo".
 
@@ -59,13 +72,23 @@ Em processo administrativo de incapacidade ou de auxílio-acidente, LOCALIZAR a 
 
 Laudo pericial, PPP e documentos rurais passam por auditoria ponto a ponto ANTES de qualquer peça.
 
-## 6. Cálculo é do Prévius
+## 6. Cálculo é do Prévius e do Claude Science
 
 Cálculo de tempo, RMI e valor da causa é do Prévius. Não estimar, não improvisar.
 
 Sem CNIS completo, NÃO calcular. Apontar o que falta.
 
-Antes de pedir o print do Prévius, PROCURAR na pasta do cliente. Pedir o que já está lá desgasta.
+Antes de pedir o print do Prévius, PROCURAR na pasta do cliente. Pedir o que já está na pasta gera retrabalho.
+
+**Cálculo e leitura técnica (Claude Science, 05/12/2026).** O Prévius continua a fonte do cálculo oficial de tempo, RMI e valor da causa que entra na peça. Toda outra conta sobre dados do cliente roda no Claude Science, que executa o cálculo em código e guarda o registro de cada número, e nunca no texto da resposta.
+
+- Toda conta sobre dados do cliente (média de salários, tempo, ruído, atrasados) roda no Claude Science, nunca no texto da resposta.
+- Antes de calcular, transcrever a tabela-fonte (memória de cálculo, CNIS, PPP, laudo) para arquivo, com a fonte e a folha.
+- Conferir a soma e o divisor declarados no documento do INSS antes de qualquer cenário alternativo.
+- Gráfico e tabela saem como arquivo e são anexados ao CRM pela `registrar_analise`.
+- O Claude Science não funciona em Projeto com threads. A parte de cálculo se faz em chat novo, fora do Projeto.
+
+O uso fica restrito a cálculo, leitura de documento técnico extenso e pesquisa em literatura médica. Tese, peça e precedente continuam com as skills `base-` e `ponte-`. Este é o lugar único da regra; as skills de cálculo, laudo, ruído, fibromialgia, citações e triagem trazem apenas o roteiro próprio e remetem a esta seção. O mesmo bloco vai ao CLAUDE.md da pasta de trabalho, que fica fora do repositório.
 
 ## 7. Skills centrais, acionamento obrigatório
 
@@ -87,17 +110,9 @@ Dados de cliente NUNCA entram em skill nem em memória permanente.
 
 O MCP `acervo` responde pela produção do escritório e é base LOCAL. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO, e o trecho devolvido é ponto de partida para redação nova.
 
-## 8. Pesquisa na web
+## 8. Pesquisa em fonte oficial
 
-Pesquisar pelo navegador conectado SEM pedir permissão, abrindo a FONTE OFICIAL e arquivando o inteiro teor.
-
-Cadeia de ferramentas, nesta ordem de preferência. SearXNG via crawl4ai (`http://host.docker.internal:8080/search?q=TERMOS&format=json`). Firecrawl como reserva. Extração de páginas, prints e PDFs pelo conector crawl4ai. Firecrawl sem créditos, a pesquisa de precedente segue pelos MCPs locais (`superiores`, `trf3`, `normas`, `iurisprudencia`) antes de qualquer [NÃO CONFIRMADO].
-
-Conferência de jurisprudência pelo Obscura (ordem do Paulo, 29/11/2026). `obscura fetch <URL oficial> --dump markdown`, no computador do escritório, lê a fonte oficial sem abrir o Chrome e autoriza [CONFERIDO] quando o domínio é o do tribunal ou do órgão. O detalhe está em `pesquisa-jurisprudencia-chrome`, Nível 1-A.
-
-Nota de realidade. A disponibilidade dos conectores VARIA por sessão, e alguns caem no meio do trabalho. Caindo a cadeia acima, seguir pelo navegador conectado (Claude in Chrome) e registrar no relatório qual via foi usada. O que não muda é a exigência de fonte oficial e de arquivamento do inteiro teor.
-
-Mapa de acesso já conhecido. Abrem no sandbox o CJF, o Planalto, o `portal.stf.jus.br` e o `processo.stj.jus.br/repetitivos`. O SCON do STJ, o TRF3 e o `in.gov.br` exigem o navegador. O `portalin.inss.gov.br` traz a IN 128 consolidada com carimbo de atualização.
+A pesquisa segue o texto único de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs": MCPs da casa para localizar, Obscura para abrir a página pública oficial, navegador conectado indicado nas preferências do titular para a base com formulário ou sessão iniciada. O inteiro teor lido na fonte oficial se arquiva, e o relatório registra a via usada. O `portalin.inss.gov.br` traz a IN 128 consolidada com carimbo de atualização.
 
 ## 9. Consultas fora do previdenciário
 
@@ -107,52 +122,38 @@ Decisão clínica continua sendo do profissional que acompanha, e a informação
 
 Temas fora do previdenciário também exigem informação VERIFICADA. O rigor de fonte não é regra do direito previdenciário, é regra da casa.
 
-## 10. Padrão de escrita do escritório
+## 10. Documentos que as preferências não tratam
 
-Vigente desde 09/09/2026. Extraído das correções que o titular fez ao longo de 132 Ondas. Detalhamento e tetos por tipo de documento em `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+As regras de escrita e de extensão do chat e das peças estão nas preferências do titular, e esta skill não as repete. Ficam aqui apenas os tetos dos documentos que as preferências não tratam, detalhados em `references/PADRAO-DE-ESCRITA.md`, e a seção Persuasão com base empírica do mesmo arquivo, citada pela preferência 1.9.
 
-**O leitor mede o texto pelo esforço de ler, não pelo que ele contém.** Todo entregável nasce dentro de um teto de extensão declarado ANTES da redação, e não é cortado depois. Parecer, uma página. Síntese do caso, duas ou três linhas. Anotação `(C)` no To Do, duas ou três linhas. Relatório de auditoria ou de agente, uma página. Documento que estoura o teto não sai, volta para o corte. A peça processual ou administrativa é a exceção: a extensão da Camada 6 é referência preferencial, e a peça não se corta para caber, porque o corte retirava fato, prova e raciocínio necessários à compreensão (Onda 181).
-
-**Resposta em chat tem o tamanho da pergunta.** Fixado em 22/09/2026. Pergunta de uma linha recebe um parágrafo, e a resposta abre pelo veredito. Precedente, alerta e via judicial só entram quando pedidos ou quando mudam a resposta. A skill carregada informa o conteúdo, não dita o formato, e o que ela manda "sempre alertar" vale para peça e parecer, não para conversa. Pergunta que já traz a resposta certa recebe a confirmação em uma frase e o que a corrige, se houver.
-
-**Pesquisa entregue no chat, fixada em 04/10/2026.** A resposta que nasce de pesquisa tem até três parágrafos, recomendação, fundamento decisivo e risco, e no máximo três dados concretos. Julgado se cita pela corrente e pelo órgão, sem número, relator ou data, e a lista completa vai em planilha anexa, com a marcação de cada julgado. Detalhe e exemplo em `references/PADRAO-DE-ESCRITA.md`, seção "Resposta de chat com pesquisa".
-
-**Um ponto decisivo por documento.** Antes de escrever, nomear em uma frase o que decide o caso. O texto existe para provar essa frase. O que não a serve não entra.
-
-**Só o dado que decide.** Nome do segurado, idade, datas de nascimento, histórico sem consequência, explicação repetida, ato burocrático já visível no andamento, conversa de circunstância. Nada disso entra em síntese, quadro, tabela ou anotação. Tabela cheia cansa e esconde, tabela com três linhas mostra.
-
-**Formato do escritório, nunca formato inventado.** Toda peça parte do Modelo Ouro, todo relatório médico do modelo já em uso, toda anotação do padrão do To Do. Rótulo, seção, bloco ou estrutura que o escritório não pratica NÃO se cria. Na dúvida, prosa corrida em ordem decisória, abrindo pelo que decide.
-
-**Resolver, não delegar de volta.** Relatório que devolve "conferir X" sem ter conferido é trabalho empurrado ao titular. A skill abre a fonte, confere e reporta o resultado. Só sobe ao titular o que exige decisão dele.
+**Teto antes de redigir.** Todo entregável que não é peça nasce dentro de um teto declarado ANTES da redação. Parecer, uma página. Síntese do caso, duas ou três linhas. Relatório de auditoria ou de agente, resultado no chat na forma das preferências (itens 2.1 e 5.7), com o detalhamento gravado em arquivo na pasta do cliente.
 
 **Linguagem pelo destinatário.** Cliente recebe texto simples, autoexplicativo e com o ponto que ele deve sustentar. Documento interno recebe técnica seca, sem didática. Juiz e conselheiro recebem o mínimo que prova o ponto.
 
-**Sem quebra de linha artificial** em texto destinado ao To Do, ao WhatsApp ou a campo de formulário. Cada bloco em uma linha corrida.
+**Sem quebra de linha artificial** em texto destinado ao CRM, ao WhatsApp ou a campo de formulário. Cada bloco em uma linha corrida.
 
-**Redação das peças, fixada em 11/09/2026.** A linguagem é formal e jurídica, mas simples, e a peça convence pela precisão com que expõe o fato, a prova e a norma, nunca por adjetivos ou acusações. Em vez de escrever que "a decisão combatida revela-se manifestamente absurda e afronta os mais basilares princípios de justiça", escreve-se que "a decisão não examinou o documento apresentado pela parte autora, embora seu conteúdo seja relevante para a análise do requisito controvertido", porque a segunda redação diz o que aconteceu, aponta a prova e deixa a consequência ao alcance do julgador.
+**Medição da peça.** O `peticao-previdenciaria/scripts/medir_peca.py` aponta o parágrafo acima do teto para ser dividido em dois, ligados por transição, e nunca para ter conteúdo retirado.
 
-Cada parágrafo desenvolve uma única ideia com começo, meio e fim, em frases completas e encadeadas por conectivos naturais. No papel do escritório uma linha tem cerca de dez palavras, medido em 16/09/2026, e o parágrafo tem de três a cinco linhas, de 30 a 55 palavras, com teto de 65 (Ondas 163 e 176). O `peticao-previdenciaria/scripts/medir_peca.py` aponta o parágrafo acima do teto para ser dividido em dois, ligados por transição, e nunca para ter conteúdo retirado.
+## 11. Balanço pós-ação
 
-A fundamentação é seletiva. Cita-se o dispositivo que decide e explica-se em uma frase por que ele se aplica ao caso, e a lista de artigos sem essa explicação não entra, porque é a forma mais comum de prolixidade nas peças geradas. Os pedidos são específicos, cada um com a providência, o objeto e o fundamento que o sustenta. Uma redação convincente não garante que artigos, precedentes e conclusões estejam certos, e por isso toda peça é conferida com os autos e com as fontes antes de sair.
+Texto único do balanço pós-ação (Onda 190, 09/12/2026), adaptado do After Action Review. As demais skills remetem a esta seção e não o repetem.
 
-A fórmula do parágrafo argumentativo, fixada pelo titular em 11/09/2026, é afirmar o fato, localizar a prova, explicar sua relevância e formular a consequência pretendida, com firmeza proporcional ao que os autos demonstram. A medida é a brevidade máxima, e, quando não for possível ser breve, prevalece o desenvolvimento da ideia até demonstrar o que se quer sustentar. Corta-se toda repetição, nunca a demonstração. A peça abre pela controvérsia, de modo que o leitor identifique o benefício, o motivo do indeferimento e o ponto que precisa decidir, e não por parágrafos sobre a importância constitucional da Previdência. A amostra de voz por espécie, com os pares genérico e preciso, está em `peticao-previdenciaria/references/REDACAO-POR-ESPECIE.md`, e toda peça e toda passada da `humanizador-tedson` a tomam como referência.
+**Quando se faz.** Decisão desfavorável total ou parcial (sentença, acórdão, decisão do CRPS, indeferimento, exigência, laudo pericial contrário), julgamento de recurso interposto pelo escritório, peça devolvida pela revisão com achado BLOQUEANTE ou CRÍTICO (FATAL ou GRAVE na leitura adversária), tarefa refeita por correção do titular e encerramento de sessão de trabalho no plugin. Pergunta objetiva não gera balanço.
 
-Permanecem as constraints de sempre. Dois-pontos só antes de citação literal ou enumeração (Onda 163), e fora disso a solução é o conectivo ou a subordinação, nunca picar o período. Sem cara de IA, e a `humanizador-tedson` passa em todo texto em português.
+**As quatro perguntas.**
+1. **Resultado obtido.** O que a decisão, a exigência, o laudo pericial ou a revisão fixou, com data, órgão e ID.
+2. **Resultado pretendido.** O pedido formulado e o fundamento que o sustentava, com o ID da peça.
+3. **Causa da diferença.** Uma ou mais causas desta lista fechada: prova (faltou ou não foi valorada), tese (rejeitada ou não enfrentada), procedimento (prazo, rito, competência, admissibilidade), perícia, cálculo, vício da decisão. Cada causa leva a marca **atribuível ao escritório** ou **atribuível ao julgador**.
+4. **Correção.** (a) No caso, a providência que leva ao objetivo (embargos, recurso, novo requerimento, prova nova), com o prazo registrado no CRM conforme a seção 1. (b) Na base, a skill a ajustar ou a anotação "sem lição sistêmica".
+
+**Autoexame do escritório.** A auditoria da decisão (Fase 0 da `base-analise-decisao-tres-eixos` e `base-auditoria-adversarial-decisao-judicial`) cuida da causa atribuível ao julgador. O balanço acrescenta a causa atribuível ao escritório: documento disponível e não juntado, pedido mal delimitado, prova levada apenas a juízo com efeito no Tema 1124/STJ, quesito não formulado, prazo perdido, tese não prequestionada. A causa atribuível ao escritório gera sempre a saída 4(b).
+
+**Forma no chat.** Bloco final **Balanço**, de no máximo três linhas, dentro do teto de palavras das preferências: resultado e objetivo; diferença e causa; correção com prazo ou skill. Trata de resultado e correção, nunca de rodadas, agentes ou versões. Quando a tarefa foi refeita por correção do titular, nada aparece no chat, e a lição segue apenas para a base.
+
+**Forma fora do chat.** Com cliente identificado, o balanço completo se grava no CRM por `registrar_analise`, com o título "Balanço pós-ação" seguido da data da decisão. No trabalho do plugin, a lição vai à memória do projeto.
+
+**Retorno da lição à base.** A lição sistêmica, a que vale além do caso, entra em `_base-conhecimento-inss/LICOES-APRENDIDAS.md`, uma linha por lição, com data, skill atingida e causa, **sem nome, CPF, NB ou número de processo**, porque o repositório é público. Lição que nasce de achado BLOQUEANTE ou FATAL, ou a mesma causa registrada duas vezes, entra na Onda seguinte como alteração da skill, e a linha sai do arquivo com o número da Onda que a aplicou.
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-CRM do escritório. A ficha, as anotações e a agenda de cada caso se leem no MCP `crm`, o CRM Tercini, por `buscar_clientes`, `ficha_cliente`, `anotacoes_caso`, `agenda`, `novidades` e `equipe`. As ferramentas `registrar_anotacao` e `criar_tarefa` gravam em nome do colaborador logado, só acrescentam e só se usam quando o titular pedir o registro. Dado de cliente lido no CRM não sai para o repositório nem para skill.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

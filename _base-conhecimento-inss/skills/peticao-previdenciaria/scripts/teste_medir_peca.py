@@ -5,7 +5,9 @@ def achados(md, tipo='comum'):
     return [msg for _, msg, _ in m.medir(md, tipo)[0]]
 
 # título do exemplo do titular passa; a versão coloquial com oração adjetiva cai
-assert not any('Título' in a for a in achados('## 2. DO PERÍODO DE 60 DIAS DE TEMPO DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADO NA REVISÃO\n\nTexto.'))
+assert not any('Título' in a for a in achados('## 2. DOS 60 DIAS DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADOS NA REVISÃO\n\nTexto.'))
+# título acima de doze palavras cai
+assert any('Título' in a for a in achados('## 2. DO PERÍODO DE 60 DIAS DE TEMPO DE CONTRIBUIÇÃO ESTADUAL NÃO COMPUTADO NA REVISÃO\n\nTexto.'))
 assert any('oração adjetiva' in a for a in achados('## 2. DOS SESSENTA DIAS DO TEMPO ESTADUAL QUE A REVISÃO NÃO LANÇOU\n\nTexto.'))
 # data no título continua vedada
 assert any('Título' in a for a in achados('## 3. DO PERÍODO DE 01/02/1990 A 03/04/1995\n\nTexto.'))
@@ -50,3 +52,11 @@ for ant in ['Nem se diga que o INSS deveria ter sido intimado antes da expediç�
     assert any('Antecipação de defesa' in a for a in achados(ant)), ant
 assert not any('Antecipação de defesa' in a for a in achados('Na contestação de ID 4521, o INSS alega a extemporaneidade do PPP, contudo o formulário reproduz as medições do LTCAT de 2019.'))
 print('ok 195')
+# Onda 189: extensão mais de 20% acima da referência reprova; dentro da folga apenas informa
+par='A Parte Autora trabalhou exposta a ruído acima do limite, porque o perfil profissiográfico previdenciário registra a medição pela NHO 01 em todo o período, de modo que o tempo é especial nos termos do art. 57 da Lei 8.213/91.'
+def peca(n): return '## 1. DO TEMPO ESPECIAL\n\n'+'\n\n'.join([par]*n)
+n_par=len(par.split())
+assert any('mais de 20% acima' in x for x in achados(peca(int(2*300*1.3/n_par)+1),'embargos'))
+dentro=achados(peca(int(2*300*1.1/n_par)),'embargos')
+assert not any('mais de 20% acima' in x for x in dentro) and any('dentro da folga' in x for x in dentro), dentro
+print('ok 6')

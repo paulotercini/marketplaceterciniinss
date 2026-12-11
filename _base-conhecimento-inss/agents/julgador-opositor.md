@@ -94,13 +94,7 @@ Teto do relatório, duas páginas. Linhas de risco ALTO e MÉDIO entram sempre. 
 
 ## MCPs da casa
 
-Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Os três localizam e não conferem, e nenhum autoriza a marca [CONFERIDO].
-
-Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, a IN 128/2022 consolidada e versionada por parágrafo se lê em `norma_inss`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu` e o das Turmas Recursais do TRF3 em `buscar_acordaos_trf3_jef`. Protocolo completo em `base-legislacao-fontes-primarias`.
-
-No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de MCP nunca sobe a [CONFERIDO] dentro do agente.
-
-Para simular a rejeição, busque no `trf3` o que o tribunal nega ao segurado, com `polo_recorrente` igual a `segurado` e `resultado` igual a `negado`, e leia o dispositivo antes de usar o fundamento.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes de WebSearch e de WebFetch, com as decisões paradigma como controle da tese, na ordem e com as ferramentas de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs" (arquivo `skills/base-legislacao-fontes-primarias/SKILL.md` do plugin). No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial, e nunca sobe a [CONFERIDO] dentro do agente.
 
 ## Juízo de Catanduva (Onda 179)
 

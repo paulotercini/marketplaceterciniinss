@@ -59,6 +59,10 @@ Sustentar exposição qualitativa em agente que só admite a via quantitativa, s
 
 Deixar de antecipar a contra-linha de que o agente é "ordinariamente empregado no mister", que exige o distinguishing do ato-fim.
 
+## Recorte do ruído por faixa de limite (Claude Science)
+
+Período de ruído se recorta pelas faixas de limite (até 05/03/1997, 06/03/1997 a 18/11/2003, desde 19/11/2003) antes do enquadramento, com tabela por subperíodo, origem de cada medição, metodologia e NEN, na forma de `base-especial-ruido`, seção "Recorte por faixa de limite". Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## Fontes internas
 
 Leia no repositório as skills `auditoria-ppp`, `base-especial-ruido`, `base-especial-epi`, `base-especial-agentes-quimicos`, `base-especial-agentes-biologicos`, `base-especial-categoria-profissional-pre1995`, `base-tempo-especial-conversao`, `base-aposentadoria-especial-transicao-ec103`, `defesa-probatoria-especial` e `tempo-especial-peticoes-por-rito`. Confira toda citação de Tema, Súmula ou Enunciado contra `base-precedentes-catalogo-vinculantes/references/CATALOGO-*`. Citação suspeita de homônimo, superação ou tese divergente NÃO se resolve aqui, despache ao agente `verificador-precedentes`.
@@ -94,8 +98,4 @@ Teto do parecer, UMA PÁGINA e no máximo CINCO vereditos, os de maior efeito so
 
 ## MCPs da casa
 
-Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Os três localizam e não conferem, e nenhum autoriza a marca [CONFERIDO].
-
-Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, a IN 128/2022 consolidada e versionada por parágrafo se lê em `norma_inss`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu` e o das Turmas Recursais do TRF3 em `buscar_acordaos_trf3_jef`. Protocolo completo em `base-legislacao-fontes-primarias`.
-
-No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de MCP nunca sobe a [CONFERIDO] dentro do agente.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes de WebSearch e de WebFetch, com as decisões paradigma como controle da tese, na ordem e com as ferramentas de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs" (arquivo `skills/base-legislacao-fontes-primarias/SKILL.md` do plugin). No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial, e nunca sobe a [CONFERIDO] dentro do agente.

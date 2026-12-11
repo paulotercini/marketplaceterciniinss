@@ -1,5 +1,7 @@
 # Inventário do acervo do escritório — 20/09/2026
 
+> Documento histórico de 20/09/2026. A versão 2.0 dos Modelos Ouro foi superada pela 3.0 em 18/10/2026, e a pasta vigente está na regra 3 de `base-protocolo-operacional-escritorio`.
+
 Levantamento feito antes de qualquer código, para dimensionar o índice do MCP do acervo.
 Somente metadados de arquivo. Nenhum documento foi copiado, baixado em massa ou aberto para
 leitura de conteúdo, salvo três amostras usadas para medir estrutura, descritas na seção 5.

@@ -6,6 +6,8 @@ Cada entrada contém. Nome do arquivo, caminho Linux mount, caminho Windows, fon
 
 ## ESTRUTURA DE PASTAS
 
+A consulta se faz pelo MCP `normas`. O corpus de origem, com a mesma estrutura, fica em `_base-conhecimento-inss/mcp-normas/corpus/`. Os caminhos abaixo registram a cópia histórica no computador do escritório.
+
 ```
 C:\Users\VAIO\INSS\base-legislacao\
 ├── 01-Constituicao\
@@ -20,7 +22,7 @@ C:\Users\VAIO\INSS\base-legislacao\
 
 ### CF-1988-completa.md
 - Caminho Windows. `C:\Users\VAIO\INSS\base-legislacao\01-Constituicao\CF-1988-completa.md`
-- Caminho Linux. `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/01-Constituicao/CF-1988-completa.md`
+- Caminho Linux. `/sessions/<sessão>/mnt/INSS/base-legislacao/01-Constituicao/CF-1988-completa.md`
 - Fonte. https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm
 - Tamanho. 907.352 bytes
 - SHA-256 (HTML bruto). `4f0d32c8a346ad69b43c5ae7efe75ee64455997da69f730fa5bb3c397a90aea0`
