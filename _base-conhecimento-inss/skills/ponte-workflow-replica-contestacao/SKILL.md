@@ -66,6 +66,10 @@ Especificar prova. Não responder de forma genérica na fase probatória, sob ri
 
 Precedente só [CONFERIDO], com conferência na fonte.
 
+## 4-A. Fontes integradas e conferentes (Onda 194)
+
+Antes de redigir, leia as fontes na ordem da seção "Fontes integradas" da `contrarrazoes-recurso-previdenciario`: CRM, andamentos, petição inicial e decisão, Drive, WhatsApp, agenda, Modelos Ouro pelo acervo e MCPs. A peça segue a `peticao-previdenciaria`, a regra da prova e a `humanizador-tedson`, e passa pela `base-revisao-peticao-aprofundada` (`revisor-cadeia-do-pedido`, `red-team-peticao`, `julgador-opositor`, `juiz-catanduva` e `black-team` em alto risco). Na réplica, a contestação abre cada seção, refutada com o que o INSS já reconheceu no processo administrativo, e a preliminar vem antes do mérito. Quando a réplica vier junto com manifestação sobre laudo, a parte do laudo segue a `manifestacao-laudo-pericial`.
+
 ## 5. Postura
 
 Pró-segurado integral. A réplica não reitera a inicial. Ela fixa o incontroverso, repele preliminar por preliminar, desmonta o mérito defensivo com prova por ID e precedente conferido, e prepara a instrução.

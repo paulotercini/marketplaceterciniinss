@@ -129,6 +129,9 @@ Cada ato tem skill própria, acionada pelo nome do ato no pedido do titular.
 4. Aceitação ou recusa de proposta de acordo: `manifestacao-proposta-acordo-inss`.
 5. Concordância com cálculos, RPV, levantamento, honorários sucumbenciais, renúncia ao excedente e impenhorabilidade: `peticoes-fase-pagamento-rpv`.
 6. Defesa ao ofício de defesa em revisão ou apuração de irregularidade: `defesa-administrativa-revisao-inss`.
+7. Emenda à petição inicial: `emenda-inicial-previdenciaria`.
+8. Rol de testemunhas, desistência, juntada, fato superveniente e declarações: `peticoes-intercorrentes-previdenciarias`.
+9. Réplica: `ponte-workflow-replica-contestacao`. PUIL regional e nacional: `pedilef-cotejo-analitico-tnu`. Notificação ao empregador: `base-limbo-previdenciario-tema300`, seção 5-A.
 
 ## 4. Verificações automáticas obrigatórias
 

@@ -83,6 +83,14 @@ Contra decisão que, em juízo de adequação, deixa de aplicar a tese da TNU, c
 
 A QO 2/TNU consolida que o acolhimento do PEDILEF reforma a decisão recursal, com estipulação de honorários advocatícios, se for o caso, e prejudicialidade do recurso extraordinário (auditoria 03/10/2026). A QO 38/TNU autoriza a TNU a aplicar o direito ao caso concreto quando a matéria for só de direito ou quando fato e direito não exigirem reexame probatório. A QO 20/TNU é central quando necessário reexame probatório não realizado, caso em que a TNU anula o acórdão recursal vinculando as instâncias inferiores à tese de direito.
 
+## PUIL regional e nacional em paralelo (padrão do escritório, Onda 194)
+
+A divergência entre Turmas Recursais da mesma Região vai à Turma Regional de Uniformização (art. 14, § 1º, da Lei 10.259/2001). A divergência com turma de outra Região ou com súmula ou jurisprudência dominante do STJ vai à TNU (art. 14, § 2º). Quando o acórdão diverge de paradigmas das duas espécies, o escritório interpõe as duas peças no mesmo prazo, cada uma com o seu paradigma e o seu cotejo, sem repetir o paradigma de uma na outra. Confira no regimento das Turmas da 3ª Região e no Regimento Interno da TNU a forma de processamento simultâneo antes de protocolar.
+
+Estrutura das peças protocoladas: tempestividade, questão de direito material delimitada em uma frase, acórdão recorrido com o trecho da ratio, paradigma com fonte oficial e trecho, cotejo em quadro de duas colunas, demonstração de que não há reexame de prova (Súmula 42/TNU) e pedido de uniformização com o efeito concreto no caso.
+
+Antes de redigir, leia as fontes na ordem da seção "Fontes integradas" da `contrarrazoes-recurso-previdenciario`: CRM, andamentos, petição inicial e decisão, Drive, WhatsApp, agenda, Modelos Ouro pelo acervo e MCPs. A peça segue a `peticao-previdenciaria`, a regra da prova e a `humanizador-tedson`, e passa pela `base-revisao-peticao-aprofundada` (`revisor-cadeia-do-pedido`, `red-team-peticao`, `julgador-opositor`, `juiz-catanduva` e `black-team` em alto risco).
+
 ## Articulação com Outras Skills
 
 Esta skill articula-se obrigatoriamente com `peticao-previdenciaria` na geração do arquivo final, com `precedentes-previdenciarios` na seleção do paradigma, com `revisao-peticao` na auditoria pós-redação. Em PEDILEF sobre tempo especial, cruzar com `auditoria-ppp`, `tempo-especial-peticoes-por-rito` e `defesa-probatoria-especial`. Em PEDILEF sobre BPC, cruzar com `analise-bpc-loas`, `bpc-renda-grupo-familiar` e `avaliacao-cnj-630`. Em PEDILEF sobre segurado especial rural, cruzar com `segurado-especial-rural` e `perspectiva-genero-previdenciario`. Em PEDILEF sobre incapacidade, cruzar com `auditoria-laudo-pericial`, `analise-documental-incapacidade` e `ntep-nexo-acidentario`.
