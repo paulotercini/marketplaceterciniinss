@@ -163,6 +163,17 @@ Para cargos híbridos da educação infantil (Lei 15.326/2026), reforçar a prov
 
 Acionar skill `documentos-comprobatorios-in128` como fonte complementar.
 
+### Declaração da Diretoria de Educação (modelo do escritório, Onda 193)
+
+Quando a CTPS ou o cargo não identificam a função de magistério (pedagoga, professora adjunta, auxiliar de educação infantil), o escritório prepara modelo de declaração para a Diretoria de Educação assinar. O modelo contém:
+
+1. Quadro por período, com unidade escolar, etapa de ensino e função exercida na unidade.
+2. Descrição da atividade exercida diretamente com os alunos, dentro da unidade escolar, e da orientação pedagógica prestada aos professores, quando houver (funções do art. 67, § 2º, da Lei 9.394/96).
+3. Campo para outras atividades em período específico, para não contaminar os demais períodos.
+4. Fonte das informações (atos de designação, lotação ou registros escolares) e identificação da autoridade signatária, com a portaria de nomeação.
+
+O modelo se preenche apenas com o que os atos da rede comprovam. A declaração não substitui a prova do art. 54, § 3º, do Decreto 3.048/99, e a complementa.
+
 ## 9. VERIFICAÇÕES AUTOMÁTICAS
 
 Ao analisar caso de aposentadoria do professor, verificar automaticamente:
