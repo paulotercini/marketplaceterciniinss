@@ -371,6 +371,12 @@ python3 -c "import pypdf,sys; print(len(pypdf.PdfReader(sys.argv[1]).pages))" "/
 
 Se a conversão falhar, a contagem de palavras do corpo serve de aproximação, com a ressalva de que é estimativa.
 
+#### Mapa de função argumentativa, regra primordial (Onda 192, 10/12/2026)
+
+Antes de propor qualquer melhoria de redação, a revisão identifica a função argumentativa de cada parágrafo e pergunta o que a argumentação perderia se ele fosse excluído. O relatório traz o mapa em lista, um item por parágrafo, com o número do parágrafo, a função (fato, prova, norma, requisito, refutação, pedido ou transição), o que se perde sem ele e a decisão de manter, fundir ou excluir.
+
+O parágrafo sem perda identificada é marcado para exclusão. Os quatro vícios da regra primordial de `PADRAO-DE-ESCRITA.md` (adjetivo no lugar da prova, parágrafo genérico, repetição disfarçada e conclusão sem demonstração) são achados de severidade MENOR. Marcadas as exclusões, confere-se se a peça ainda preserva fatos, provas, fundamentos e requisitos, e a passada seguinte aplica o que nunca sai.
+
 #### Passada de enxugamento, sem meta
 
 Toda peça passa por uma leitura de enxugamento antes do relatório final, sem meta de percentual. Saem apenas a repetição literal de fundamento já desenvolvido, a conclusão repetida ao fim de seção que já a trouxe, a fórmula vazia e o adjetivo de intensidade.

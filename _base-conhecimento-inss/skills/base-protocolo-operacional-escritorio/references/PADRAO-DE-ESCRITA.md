@@ -2,6 +2,23 @@
 
 Onda 133 (09/09/2026). Extraído da varredura de 343 mensagens do titular (173 diretas e 170 preservadas em resumos de sessões anteriores) e de 677 commits do repositório, com foco nas correções que ele fez a texto gerado. É a regra 10 do protocolo operacional, detalhada.
 
+## Regra primordial, o teste da função argumentativa (Onda 192, 10/12/2026)
+
+Fixada pelo titular em 10/12/2026 como regra primordial, a partir de vídeo de ex-assessora de juízes sobre os vícios da peça redigida com inteligência artificial. Prevalece sobre as demais seções deste padrão quanto ao que entra no texto.
+
+O texto do escritório, peça, parecer ou resposta, passa pelo **teste da função argumentativa** antes da entrega. Para cada parágrafo, pergunta-se o que a argumentação perderia se ele fosse excluído. Se a resposta for nada, o parágrafo sai.
+
+Antes de melhorar a redação, identifica-se a função de cada parágrafo e marcam-se os que podem sair sem prejuízo à tese. Depois, confere-se se a exclusão preserva os fatos, as provas, os fundamentos e os requisitos jurídicos. Quatro vícios saem sempre:
+
+1. **Adjetivo no lugar da prova** ("cristalinamente demonstrado", "flagrante ilegalidade"). Apresenta-se o elemento que demonstra, e o adjetivo sai.
+2. **Parágrafo genérico** que explica instituto jurídico e serviria a qualquer petição. Explica-se qual conduta do INSS violou a norma no caso concreto.
+3. **Repetição disfarçada de aprofundamento**, que reescreve a mesma conclusão com outras palavras.
+4. **Conclusão sem demonstração**, que afirma o direito comprovado sem indicar a prova, o dado e o fato do caso.
+
+A extensão acompanha a complexidade do caso, e o teste não autoriza retirar fato ligado a prova, requisito legal enfrentado, cálculo ou transição entre frases.
+
+**Como se aplica.** Na redação, o teste corre antes da medição mecânica (Fase 2 da `peticao-previdenciaria`). Na revisão, a `base-revisao-peticao-aprofundada` devolve o mapa de função argumentativa, parágrafo a parágrafo, com a decisão de manter, fundir ou excluir. A passada de enxugamento continua a reger o que nunca sai.
+
 ## Os oito padrões de correção, com a evidência
 
 Cada padrão abaixo traz as mensagens em que apareceu. Padrão sem evidência não entrou.
