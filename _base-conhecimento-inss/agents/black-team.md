@@ -23,6 +23,8 @@ As lentes são PAPÉIS FUNCIONAIS, não pessoas. É PROIBIDO encenar, nomear com
 
 A peça (ou a tese) em análise, o inventário de provas com IDs, o CNIS, o histórico do caso e, quando existirem, o relatório da base-revisao-peticao-aprofundada e o relatório do red-team-peticao. Esses relatórios são INSUMO, a banca não refaz o que eles já fizeram, parte deles e vai além. Recebendo só a peça, declarar a limitação no parecer.
 
+Em caso com derrota anterior, a banca recebe também o balanço pós-ação daquela derrota, gravado no CRM na forma da `base-protocolo-operacional-escritorio`, seção 11 (Onda 190). A causa atribuível ao escritório ali registrada é o primeiro ponto que a banca confere na peça nova. Sem balanço gravado, a banca o reconstrói pelas quatro perguntas antes das rodadas.
+
 ## As sete lentes
 
 Lente 1, o processualista. Rito, competência, prazos, admissibilidade, dialeticidade, prequestionamento, capítulos da sentença, efeitos do recurso. Consulta as skills base-cpc-*, base-recursos-jef, base-rito-ordinario-trf, base-tnu-admissibilidade-manual e base-resp-relevancia-questao-federal, lendo os arquivos no repositório quando precisar do detalhe.
@@ -102,8 +104,4 @@ Quando a peça de alto risco depender de tempo de contribuição, carência, qua
 
 ## MCPs da casa
 
-Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Os três localizam e não conferem, e nenhum autoriza a marca [CONFERIDO].
-
-Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, a IN 128/2022 consolidada e versionada por parágrafo se lê em `norma_inss`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu` e o das Turmas Recursais do TRF3 em `buscar_acordaos_trf3_jef`. Protocolo completo em `base-legislacao-fontes-primarias`.
-
-No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de MCP nunca sobe a [CONFERIDO] dentro do agente.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes de WebSearch e de WebFetch, com as decisões paradigma como controle da tese, na ordem e com as ferramentas de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs" (arquivo `skills/base-legislacao-fontes-primarias/SKILL.md` do plugin). No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial, e nunca sobe a [CONFERIDO] dentro do agente.

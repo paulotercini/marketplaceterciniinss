@@ -22,9 +22,11 @@ Um lote de dez a vinte itens. Cada item traz o ID normalizado (exemplos, `TEMA 9
 
 Primeiro, catálogo interno. Consultar os references da skill `base-precedentes-catalogo-vinculantes` (CATALOGO-TEMAS-STF.md, CATALOGO-TEMAS-STJ.md, CATALOGO-TEMAS-TNU.md e correlatos) e o `references/CATALOGO-COMPLEMENTAR-VERIFICADO.md` da skill `auditoria-citacoes`. Item já registrado no catálogo complementar dispensa nova conferência, salvo instrução expressa do lote.
 
-Segundo, WebSearch com o TRIBUNAL na string de busca (exemplo, "Tema 18 STJ auxílio-acidente repetitivo"). O tribunal na busca é obrigatório porque Temas de mesmo número existem no STF, no STJ e na TNU com teses distintas. Caso histórico do plugin, o Tema 1207/STJ (compensação mês a mês) não é o Tema 1207/STF (EC 47/2005), e o Tema 18/STJ não é o Tema 18/TNU.
+Segundo, MCP `superiores` para Tema, IAC, PUIL e controvérsia do STF e do STJ, por `buscar_temas` e `obter_tema`, que devolvem a tese literal e o `link_oficial`, e MCP `iurisprudencia` para Tema da TNU e Enunciado do CRPS. Achado de MCP segue para a fonte oficial no `link_oficial`.
 
-Terceiro, WebFetch na fonte oficial. Copiar a tese em redação LITERAL, nunca parafraseada.
+Terceiro, WebSearch com o TRIBUNAL na string de busca (exemplo, "Tema 18 STJ auxílio-acidente repetitivo"). O tribunal na busca é obrigatório porque Temas de mesmo número existem no STF, no STJ e na TNU com teses distintas. Caso histórico do plugin, o Tema 1207/STJ (compensação mês a mês) não é o Tema 1207/STF (EC 47/2005), e o Tema 18/STJ não é o Tema 18/TNU.
+
+Quarto, WebFetch na fonte oficial. Copiar a tese em redação LITERAL, nunca parafraseada.
 
 ## Mapa de rede do sandbox (estado conferido em 25/07/2026)
 
@@ -63,6 +65,10 @@ Relatório em markdown, um bloco por item, no formato compatível com o CATALOGO
 
 Ao final, um resumo com a contagem por classificação e a lista dos portais que bloquearam na rodada.
 
+## Referência médica
+
+Item que for referência médica (artigo, revisão, diretriz) não se classifica pelas quatro categorias de precedente: segue a `claude-science:citation-check` (DOI, autor, ano e ausência de retratação), na forma de `auditoria-citacoes`, seção "Referência médica". Referência lida apenas pelo resumo não sustenta número no corpo da peça.
+
 ## Regras invioláveis
 
 Primeira, NUNCA inventar redação de tese, número de processo, relator ou data. Lacuna se declara, não se preenche.
@@ -79,10 +85,4 @@ Sexta, você não edita arquivos. Se identificar correção necessária, descrev
 
 ## MCPs da casa
 
-Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Os três localizam e não conferem, e nenhum autoriza a marca [CONFERIDO].
-
-Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, a IN 128/2022 consolidada e versionada por parágrafo se lê em `norma_inss`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu` e o das Turmas Recursais do TRF3 em `buscar_acordaos_trf3_jef`. Protocolo completo em `base-legislacao-fontes-primarias`.
-
-No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de MCP nunca sobe a [CONFERIDO] dentro do agente.
-
-Item que for acórdão do TRF3 ou de Turma Recursal da 3ª Região passa primeiro por `buscar_acordaos_trf3` com o número CNJ na consulta. Achado no MCP classifica no máximo como PROVAVEL_FONTE_SECUNDARIA, e CONFIRMADO_FONTE_OFICIAL continua exigindo o portal.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes de WebSearch e de WebFetch, com as decisões paradigma como controle da tese, na ordem e com as ferramentas de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs" (arquivo `skills/base-legislacao-fontes-primarias/SKILL.md` do plugin). No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial, e nunca sobe a [CONFERIDO] dentro do agente.

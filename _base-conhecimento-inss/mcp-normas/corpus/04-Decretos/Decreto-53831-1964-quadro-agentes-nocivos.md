@@ -13,7 +13,7 @@ formato_origem: HTML (corpo do decreto) + PDF (Quadro Anexo)
 ultima_alteracao_conhecida: Revogado pelo Decreto 62.755/1968. Quadro Anexo mantido aplicável pela Súmula 198/TFR e jurisprudência consolidada.
 total_artigos: 6
 total_codigos_quadro_anexo: 30 (1.1.1 a 1.3.2 e 2.1.1 a 2.5.7)
-status: revogado, com Quadro Anexo aplicável para tempo especial até 28/04/1995 (Súmula 198 TFR; STJ Tema 422)
+status: revogado, com Quadro Anexo aplicável para tempo especial até 28/04/1995 (enquadramento por categoria encerrado pela Lei 9.032/1995) e, quanto aos agentes, até 05/03/1997
 ---
 
 # Decreto nº 53.831, de 25 de março de 1964
@@ -60,7 +60,7 @@ Brasília-DF., em 25 de março de 1964; 143º da Independência e 76º da Repúb
 
 > **IMPORTANTE - JURISPRUDÊNCIA QUE MANTÉM A APLICAÇÃO:** Embora o Decreto 53.831/1964 tenha sido formalmente revogado pelo Decreto 62.755/1968, e este por outros decretos posteriores, o **Quadro Anexo continua sendo aplicável** para enquadramento de atividades especiais exercidas até 28/04/1995, pelos seguintes fundamentos:
 > - **Súmula 198 do TFR**: "Atendidos os demais requisitos, é devida a aposentadoria especial, se perícia judicial constata que a atividade exercida pelo segurado é perigosa, insalubre ou penosa, mesmo não inscrita em Regulamento."
-> - **STJ, REsp 1.151.363/MG (Tema 422)**: enquadramento por categoria profissional é admissível até 28/04/1995.
+> - **Lei 9.032/1995**: ao dar nova redação ao art. 57, § 3º, da Lei 8.213/91, passou a exigir prova da exposição efetiva a agente nocivo; por isso o enquadramento por categoria profissional vale para o trabalho prestado até 28/04/1995. O Tema 422 do STJ (REsp 1.151.363/MG) trata da conversão do tempo especial em comum após 1998, e não do enquadramento por categoria.
 > - **STJ, REsp 600.277/RS**: o Decreto 53.831/64 e o Decreto 83.080/79 **coexistem** até 05/03/1997, podendo o segurado optar pelo enquadramento mais favorável.
 
 ### 1.0.0 - AGENTES
@@ -156,7 +156,7 @@ Brasília-DF., em 25 de março de 1964; 143º da Independência e 76º da Repúb
 
 ## NOTAS DE ENQUADRAMENTO PARA AS DEMANDAS PRÓ-SEGURADO
 
-1. **Categoria profissional pré-1995 (até 28/04/1995):** o Quadro 2.x.x permite enquadramento por categoria profissional **independente de prova de exposição efetiva**. Súmula 198 TFR e julgamento do STJ no Tema 422.
+1. **Categoria profissional pré-1995 (até 28/04/1995):** o Quadro 2.x.x permite enquadramento por categoria profissional **independente de prova de exposição efetiva**, porque a exigência de exposição efetiva veio com a Lei 9.032/1995 (art. 57, § 3º, da Lei 8.213/91).
 
 2. **Códigos de uso mais frequente (jurisprudência consolidada):**
    - **1.1.6 - Ruído**: limite original > 80 dB(A) (no Decreto 53.831/64); o STJ no Tema 694 trata da progressão dos limites (80 → 90 → 85 dB).

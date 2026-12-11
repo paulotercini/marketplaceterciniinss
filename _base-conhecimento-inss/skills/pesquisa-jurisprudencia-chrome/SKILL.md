@@ -9,11 +9,11 @@ Todos os endereços e campos abaixo foram abertos e testados no navegador em 30.
 
 ## 1. Regra primária
 
-Toda pesquisa de jurisprudência começa no **Claude in Chrome**, operando o formulário oficial do tribunal no navegador do Paulo. Os sistemas de busca dos tribunais dependem de POST com sessão e de JavaScript, e nenhuma raspagem automatizada do escritório executa esses formulários. Quem não abre a base oficial não está pesquisando jurisprudência, está garimpando índice de terceiro.
+Toda pesquisa de jurisprudência LOCALIZA nos MCPs da casa, na ordem única de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs", e CONFERE na base oficial do tribunal, pelo Obscura quando a URL oficial é conhecida e pelo **Claude in Chrome**, operando o formulário oficial no navegador do Paulo, quando a base exige formulário ou sessão. Os sistemas de busca dos tribunais dependem de POST com sessão e de JavaScript, e nenhuma raspagem automatizada do escritório executa esses formulários. Quem não abre a base oficial não está pesquisando jurisprudência, está garimpando índice de terceiro.
 
 Julgado do TRF3 e de Turma Recursal da 3ª Região começa antes disso, no servidor MCP `trf3`, e julgado da TNU e do CRPS no MCP `iurisprudencia`. Um e outro LOCALIZAM e não conferem, de modo que o achado nasce `[NÃO CONFIRMADO]` e depende da abertura da base oficial no Chrome, na forma da seção "MCP trf3, localizar no servidor e CONFERIR no portal" e da referência `PESQUISA-NOS-MCPS-TRF3-E-IURISPRUDENCIA.md`.
 
-Firecrawl e SearXNG entram como apoio, nunca como fonte final da citação. **Firecrawl sem créditos ou fora do ar não autoriza marcar [NÃO CONFIRMADO] de imediato.** A busca segue pelos MCPs locais (`superiores`, `trf3`, `normas`, `iurisprudencia`) e a conferência pelo Obscura ou pelo Chrome, nesta ordem.
+**MCP fora do ar não autoriza marcar [NÃO CONFIRMADO] de imediato.** A busca segue pelos demais MCPs e pela base oficial, e a conferência pelo Obscura ou pelo Chrome, nesta ordem. A pesquisa não depende de autorização.
 
 ## 2. Hierarquia de fontes
 
@@ -21,9 +21,7 @@ Firecrawl e SearXNG entram como apoio, nunca como fonte final da citação. **Fi
 
 **Nível 1-A, Obscura (ordem do Paulo, 29/11/2026).** O navegador sem tela Obscura, instalado no computador do escritório em `%LOCALAPPDATA%\Programs\obscura\obscura.exe`, também confere. Com a URL oficial já conhecida (inteiro teor, página do tema, enunciado), rodar `obscura fetch <URL oficial> --dump markdown` e ler ementa e dispositivo no texto devolvido. Várias URLs em lote vão por `--file`, e página que recusa robô por `--stealth`. Formulário de pesquisa se preenche com `obscura serve` (porta 9222, protocolo do Chrome) e Playwright conectado a ela. A marca [CONFERIDO] vale apenas quando o domínio lido é o oficial do tribunal ou do órgão, nunca agregador. É a via preferida quando o Chrome não está conectado.
 
-**Nível 2, Firecrawl local mais SearXNG.** Serve para localizar candidatos rápido (`firecrawl_search` com operador `site:`) e para converter em markdown limpo um inteiro teor cuja URL já é conhecida (`firecrawl_scrape`). O achado nasce como [NÃO CONFIRMADO] e só muda de status depois de aberto no Nível 1.
-
-**Nível 2-A, os servidores MCP `trf3` e `iurisprudencia`.** Localizam rápido dentro de base própria, e o achado nasce [NÃO CONFIRMADO] como qualquer Nível 2. A forma de pesquisar em cada um, com os filtros, as particularidades de acentuação, a ausência de operador OU e a via oficial de conferência de cada base, está em `references/PESQUISA-NOS-MCPS-TRF3-E-IURISPRUDENCIA.md`. O `trf3` cobre a 7ª à 10ª Turma, a 3ª Seção, as Turmas Recursais de SP e MS e a TRU3. O `iurisprudencia` cobre a TNU e o CRPS. O `superiores` cobre os temas e as decisões do STF e do STJ, na forma da seção "MCPs da casa". No `trf3`, a palavra se digita normalmente, com acento, porque nas Turmas Recursais o CJF apaga a letra acentuada ("ruído" chega como "rudo") e a busca já procura as duas formas. Consulta com mais de 10.000 resultados volta com o aviso `consulta_pesada` e sem ordenação por relevância. Nesse caso, acrescente termo ou filtro (órgão, acervo, datas) antes de ler a lista.
+**Nível 2, os servidores MCP `superiores`, `trf3` e `iurisprudencia`.** O `superiores` traz a tese e a situação dos temas do STF e do STJ na data da coleta, com o `link_oficial`. Os três localizam rápido dentro de base própria, e o achado nasce [NÃO CONFIRMADO] e só muda de status depois de aberto no Nível 1 ou no Nível 1-A. A forma de pesquisar em cada um, com os filtros, as particularidades de acentuação, a ausência de operador OU e a via oficial de conferência de cada base, está em `references/PESQUISA-NOS-MCPS-TRF3-E-IURISPRUDENCIA.md`. O `trf3` cobre a 7ª à 10ª Turma, a 3ª Seção, as Turmas Recursais de SP e MS e a TRU3. O `iurisprudencia` cobre a TNU e o CRPS. O `superiores` cobre os temas e as decisões do STF e do STJ, na forma da seção "MCPs da casa". No `trf3`, a palavra se digita normalmente, com acento, porque nas Turmas Recursais o CJF apaga a letra acentuada ("ruído" chega como "rudo") e a busca já procura as duas formas. Consulta com mais de 10.000 resultados volta com o aviso `consulta_pesada` e sem ordenação por relevância. Nesse caso, acrescente termo ou filtro (órgão, acervo, datas) antes de ler a lista.
 
 **Conferência do que vem do `iurisprudencia`.** O `link_portal` que ele devolve aponta para `iurisprudencia.com.br`, que NÃO é fonte oficial e não autoriza [CONFERIDO]. Acórdão da TNU se confere em `https://eproctnu-jur.cjf.jus.br`, na forma da seção 4.4. Enunciado do CRPS se confere na página oficial do Conselho no gov.br, e o texto vigente e as redações anteriores saem de `enunciados_pleno_inss_crps`. Para acórdão do CRPS a consulta pública oficial não foi localizada até 19/09/2026, e o julgado fica [NÃO CONFIRMADO] até que a via seja definida.
 
@@ -57,7 +55,7 @@ Pesquisa avançada abre pelo botão `+` ao lado da lupa. Campos, `numero` (núme
 
 Operadores da pesquisa livre, `"..."` para expressão exata, `e`, `ou`, `adj`, `não`, `prox`, `mesmo`, `com` e `$` para truncamento. O operador padrão é `e`.
 
-Inteiro teor de acórdão em `https://web.trf3.jus.br/acordaos/Acordao/BuscarDocumentoGedpro/{id}`. Esse endereço é estável e pode ser raspado depois pelo Firecrawl local, o que serve para arquivar o texto na pasta do cliente.
+Inteiro teor de acórdão em `https://web.trf3.jus.br/acordaos/Acordao/BuscarDocumentoGedpro/{id}`. Esse endereço é estável e pode ser lido pelo Obscura (`obscura fetch <URL> --dump markdown`), o que serve para arquivar o texto na pasta do cliente.
 
 Consulta de partida sugerida para tempo especial, expressão exata do agente combinada com o dispositivo, por exemplo `"aposentadoria especial" e "ruído" e "EPI"`.
 
@@ -105,13 +103,13 @@ Atenção, `https://portal.stf.jus.br/jurisprudenciaRepercussao/` sem o `pesquis
 
 ## 5. Quando o Chrome não é o caminho
 
-Legislação em texto compilado sai do Planalto. Norma infralegal do INSS sai do portal do INSS ou do Diário Oficial. Consulta processual de cliente segue o fluxo do PJe e do Meu INSS, com as skills próprias. Conversão de um inteiro teor já localizado em markdown para arquivo da pasta do cliente sai pelo Firecrawl local, que faz isso melhor e sem ocupar o navegador.
+Legislação em texto compilado sai do Planalto. Norma infralegal do INSS sai do portal do INSS ou do Diário Oficial. Consulta processual de cliente segue o fluxo do PJe e do Meu INSS, com as skills próprias. Conversão de um inteiro teor já localizado em markdown para arquivo da pasta do cliente sai pelo Obscura, sem ocupar o navegador.
 
 ## 6. Marcação obrigatória
 
 [CONFERIDO] só depois de abrir a fonte oficial e ler a ementa e o dispositivo. Registrar data da conferência.
 
-[NÃO CONFIRMADO] para tudo que veio de busca indireta, de portal jurídico, de resumo ou de memória. Item nesse estado não entra no corpo da peça, fica na quarentena "A CONFERIR — NÃO USAR" do Modelo Ouro.
+[NÃO CONFIRMADO] para tudo que veio de busca indireta, de portal jurídico, de resumo ou de memória. Item nesse estado não entra no corpo da peça, fica na quarentena "A CONFERIR. NÃO USAR" do Modelo Ouro.
 
 Precedente cancelado, suspenso, superado ou sem tese firmada não se cita como vigente, e a situação vai anotada mesmo quando o julgado for citado por contexto histórico.
 
@@ -123,17 +121,17 @@ Registrar em uma linha por precedente, para colar na peça e no catálogo.
 
 `Tribunal | Órgão julgador | Classe e número | Relator | Julgamento DD.MM.AAAA | Publicação DD.MM.AAAA | Tese em uma frase | URL do inteiro teor | Status [CONFERIDO] em DD.MM.AAAA`
 
-A ficha vai para a peça, para o catálogo e para a planilha anexa à resposta, nunca para o corpo do chat. O chat recebe a corrente, o órgão e o efeito no caso, em até três parágrafos e com no máximo três dados concretos, na forma da seção "Resposta de chat com pesquisa" de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md` (Onda 171).
+A ficha vai para a peça, para o catálogo e para a planilha anexa à resposta, nunca para o corpo do chat. O chat recebe a corrente, o órgão e o efeito no caso, na forma das preferências do titular (itens 2.7, 2.8 e 3.2-A).
 
 ## 8. Falhas conhecidas e contorno
 
-Formulário do TRF3 não responde a raspagem automatizada. O Firecrawl self-hosted recusa interação com página, erro `SCRAPE_ACTIONS_NOT_SUPPORTED`, porque depende do Fire Engine, componente fechado. Testado. Por isso o Chrome é primário.
+Formulário do TRF3 não responde a raspagem automatizada. Testado. Por isso o formulário se opera no Chrome, e o Obscura lê apenas a URL de inteiro teor já conhecida.
 
 STJ e STF bloqueiam raspagem simples e o portal do STF ainda devolve 403 em diretório sem página. Testado. No Chrome funcionam normalmente.
 
 No TRF3, clique na lupa. O botão identificado como "Fazer Pesquisa" pela árvore de acessibilidade não submeteu o formulário no teste, a lupa submeteu.
 
-Busca por índice de terceiro devolve rede social e portal de escritório no topo. Testado com o SearXNG local. Nunca citar a partir desse tipo de resultado.
+Busca por índice de terceiro devolve rede social e portal de escritório no topo. Nunca citar a partir desse tipo de resultado.
 
 Consulta ampla devolve volume inútil. `"aposentadoria especial" e "ruído" e "EPI"` retornou 90.325 acórdãos. Refinar por período, órgão julgador e campo de ementa antes de começar a ler.
 
@@ -153,7 +151,7 @@ TST. Em 03/10/2026 o portal de súmulas do TST não respondeu, e a Súmula 368 f
 
 Técnica comum. Numa aba aberta no próprio portal, o `javascript_tool` busca as páginas por fetch de mesma origem, extrai o texto e o grava no corpo da página, que se lê por `get_page_text`. O retorno direto do `javascript_tool` é cortado em cerca de mil caracteres e bloqueia texto com endereço que tenha parâmetros. PDF se lê injetando o pdf.js do cdnjs na aba da mesma origem. Cada agente usa a própria aba e a fecha ao terminar.
 
-## MCP trf3, localizar no servidor e CONFERIR no portal (Onda 144)
+## MCP trf3, localizar no servidor e conferir no portal
 
 Julgado do TRF3 ou de Turma Recursal da 3ª Região passa a ser localizado primeiro no servidor MCP `trf3`, que guarda base local montada da Jurisprudência Unificada do CJF, com a 7ª à 10ª Turma, a 3ª Seção e as Recursais de SP e MS, sem monocráticas.
 
@@ -163,19 +161,13 @@ Julgado do TRF3 ou de Turma Recursal da 3ª Região passa a ser localizado prime
 
 **Lidos os demais acórdãos do processo, e não só o que casa a data.** Escolhido pela data de julgamento o julgado que corresponde ao registro do MCP, leem-se os outros acórdãos daqueles autos, porque a tese completa raramente está num só. Embargos rejeitados confirmam sem acrescentar. Embargos com efeito modificativo, agravo interno provido e retratação alteram o resultado, e o acórdão anterior deixa de valer sozinho. Cita-se o que traz a razão de decidir, indicando os posteriores que a mantiveram ou modificaram. Seção "Vários acórdãos no mesmo processo" de `references/PESQUISA-NOS-MCPS-TRF3-E-IURISPRUDENCIA.md`, com o caso medido do processo 5248998-80.2020.4.03.9999, em que a tese estava na monocrática confirmada por agravo interno, e não nos embargos que o MCP devolveu.
 
-**O número devolve o PROCESSO, não o acórdão.** A pesquisa por número CNJ traz todos os julgados colegiados daqueles autos, e o certo é o que tem a DATA DE JULGAMENTO igual à do MCP. A classe não distingue, porque o TRF3 mantém a classe originária mesmo em embargos e agravo interno, conferido em 19/09/2026 nos processos 5248998-80.2020.4.03.9999 e 5003069-93.2024.4.03.6110, que devolveram dois resultados de mesma classe cada.
-
-**E há julgamento anulado no acervo.** No 5003069-93.2024.4.03.6110, o acórdão de 02/03/2026 traz "NULIDADE DO JULGAMENTO" por questão de ordem, e o de 29/06/2026 é o refeito. A lista não sinaliza isso. Vindo mais de um resultado, ler a ementa dos demais à procura de anulação, retratação ou efeitos infringentes antes de citar qualquer um.
-
 **Por que a conferência vale.** O portal traz as PARTES, que o MCP não tem, e é ali que se confirma quem recorreu, em vez de confiar no `polo_recorrente`, que é inferido. O campo `resultado` também é inferido, e "provido" não significa favorável ao segurado.
-
-**Alerta que decide peça.** A ementa do próprio tribunal pode conter citação incorreta. No acórdão usado no teste, a tese de julgamento ancorava a exceção do ruído no Tema 534 do STJ, que é eletricidade, e numa IN PRES/INSS nº 170/2024 não localizada no DOU. Toda citação de tema, súmula ou norma que venha dentro de ementa do TRF3 passa pelo `base-precedentes-catalogo-vinculantes` antes de ser reproduzida, porque copiar ementa importa os erros da ementa.
 
 Enquanto a carga não cobrir um ano, `perfil_orgao_trf3` e `perfil_relator_trf3` não entram em relatório, porque semanas não fazem amostra e a distribuição por órgão reflete a ordem da coleta.
 
-Roteiro completo, mecânica do portal e o caso do teste em `references/MCP-TRF3-E-CONFERENCIA-NO-PORTAL.md`.
+A pesquisa por número CNJ devolve todos os acórdãos do processo, inclusive julgamento anulado; a ementa do tribunal pode conter citação errada e passa pelo `base-precedentes-catalogo-vinculantes`. Roteiro completo, mecânica do portal e o caso do teste em `references/MCP-TRF3-E-CONFERENCIA-NO-PORTAL.md`.
 
-## Ordem de consulta entre os MCPs superiores e trf3 (11/10/2026)
+## Ordem de consulta entre os MCPs superiores e trf3
 
 Os dois servidores funcionam interligados, e a ordem é fixa. O TRF3 só se pesquisa depois de saber o que o STF e o STJ decidiram.
 
@@ -187,18 +179,4 @@ Os dois servidores funcionam interligados, e a ordem é fixa. O TRF3 só se pesq
 
 ## MCPs da casa
 
-Pesquisa obrigatória (Onda 169). Nenhuma norma, súmula, tema, enunciado ou acórdão citado nesta skill entra em peça, parecer ou orientação sem passar antes pelo MCP próprio, e nenhum MCP autoriza sozinho a marca [CONFERIDO]. O achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido na fonte oficial, na forma de `pesquisa-jurisprudencia-chrome`.
-
-Legislação. O dispositivo se transcreve do MCP `normas`, por `obter_artigo` no identificador da norma e no número do artigo (exemplo, `lei-8213-1991` e `57`), lendo o campo `texto` e a última ocorrência de cada parágrafo, e a redação de outra época se lê por `redacao_na_data`. A IN 128/2022 se confere também pelo `norma_inss` do MCP `iurisprudencia`, que versiona parágrafo a parágrafo e já traz alterações ausentes da base local, como as da IN PRES/INSS 212/2026. Norma ausente das duas bases exige a fonte oficial a cada uso.
-
-Jurisprudência. Tema, súmula e enunciado se conferem primeiro no catálogo `base-precedentes-catalogo-vinculantes` e no catálogo complementar da `auditoria-citacoes`, com atenção ao homônimo de outra corte. Enunciado do CRPS se lê em `enunciados_pleno_inss_crps`, na redação vigente e nas anteriores. Acórdão da TNU se localiza em `buscar_acordaos_tnu`. Acórdão do TRF3 e das Turmas Recursais se localiza em `buscar_acordaos_trf3`, na base local, e em `buscar_acordaos_trf3_jef`, consulta ao vivo. Ação civil pública que o INSS cumpre se lê no `norma_inss`, Portaria Conjunta 94/2024.
-
-STF e STJ (MCP `superiores`). O servidor local `superiores` guarda os temas de repercussão geral do STF, os temas repetitivos, IAC, PUIL, SIRDR e controvérsias do STJ, a Jurisprudência em Teses do previdenciário e as decisões e acórdãos dos dois tribunais. Antes de citar tema do STF ou do STJ, use `obter_tema` (por `tribunal` e `numero`, como STF 1102 ou STJ 1124) e confira a tese e a situação no `link_oficial` devolvido, porque situação e tese são as da data da coleta. A Jurisprudência em Teses é a fotografia da data de cada edição e pode estar superada, como a tese da desaposentação da edição 67, afastada pelo Tema 503 do STF. Antes de usá-la, confira o tema vinculante. Para ver como o STJ aplica o tema, use `buscar_decisoes_superiores` com o filtro `tema` pelo número e leia o inteiro teor em `obter_decisao_superiores`. O MCP localiza e não confere, de modo que o achado nasce [NÃO CONFIRMADO] e só sobe a [CONFERIDO] depois de lido no `link_oficial`.
-
-Acervo do escritório. O que o escritório já sustentou se lê no MCP `acervo`, por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, cujo campo `corte` evita o homônimo. Detalhe em `base-acervo-escritorio`.
-
-**Vedação.** O acervo existe para o advogado LER o que já sustentou. Reaproveitamento automático de texto de um cliente em peça de outro é VEDADO. O trecho é ponto de partida para redação nova, conferida contra os autos e contra a legislação vigente na data. O trecho é anonimizado, e o arquivo de origem não é.
-
-Protocolo completo, coberturas e limites medidos em `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".
-
-Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órgão, sem número de processo, relator ou data, em até três parágrafos e com no máximo três dados concretos. A lista completa, com a marcação de cada item, vai em planilha anexa e na peça, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes da redação, com as decisões paradigma como controle da tese e [NÃO CONFIRMADO] para o que não for lido na fonte oficial, na forma de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs".

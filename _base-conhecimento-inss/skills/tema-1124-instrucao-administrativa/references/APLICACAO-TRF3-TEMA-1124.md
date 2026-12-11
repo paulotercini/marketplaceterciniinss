@@ -49,7 +49,7 @@ Turmas Recursais e TRU (30 acórdãos):
 | 4ª TR SP | 1 | 0 | 0 | 0 | 1 (J24) | 0 |
 | 5ª TR SP | 1 | 0 | 1 (J07) | 0 | 0 | 0 |
 | 6ª TR SP | 2 | 0 | 0 | 0 | 1 (J30) | 1 só averbação (J29) |
-| 7ª TR SP | 1 | 1 (J08) | 0 | 0 | 0 | 0 |
+| 7ª TR SP | 1 | 1 (J08, histórico) | 0 | 0 | 0 | 0 |
 | 8ª TR SP | 1 | 0 | 0 | 1 (J09) | 0 | 0 |
 | 9ª TR SP | 2 | 0 | 0 | 0 | 1 (J11) | 1 anulação e mérito (J10) |
 | 10ª TR SP | 1 | 0 | 0 | 0 | 1 (J12) | 0 |
@@ -77,7 +77,7 @@ Uma fórmula adotada em parte dos acórdãos da 7ª Turma separa DIB e pagamento
 
 **3ª Seção.** Nas rescisórias lidas, a prova nova (PPP novo, sentença trabalhista posterior ao requerimento) leva à citação da ação subjacente (F29, F31). Ação só de averbação não gera atrasados a executar (F30).
 
-**Turmas Recursais.** A DER vem com PPP corrigido depois de falha que o INSS viu ou deveria ver e não exigiu (J01, J05, J08, J15), com CTC incompleta sem exigência (J20), no rural em que as testemunhas confirmam o processo administrativo (J18), quando o ato posterior só regulariza documento (J19) e na incapacidade documentada desde o requerimento (J03).
+**Turmas Recursais.** A DER vem com PPP corrigido depois de falha que o INSS viu ou deveria ver e não exigiu (J01, J05, J15), com CTC incompleta sem exigência (J20), no rural em que as testemunhas confirmam o processo administrativo (J18), quando o ato posterior apenas regulariza documento (J19) e na incapacidade documentada desde o requerimento (J03).
 
 A citação vem no rural com documentos levados só a juízo (J09), na perícia por similaridade (J28), em guias de contribuição legíveis só no recurso (J23) e na incapacidade constatada apenas na perícia judicial (J21). A revisão por reclamação trabalhista vai para o pedido de revisão (J06, J07, J16) ou é extinta se não houve esse pedido (J24).
 
@@ -87,7 +87,7 @@ A citação vem no rural com documentos levados só a juízo (J09), na perícia 
 - **Item 1.6 em processo já em curso:** a 7ª Turma não extingue e só desloca os efeitos (F08); a 10ª extingue depois da instrução (F27). No JEF, a 14ª TR extinguiu processo de 2021 já sentenciado (J14), enquanto a 5ª TR (J07) só extingue ações ajuizadas a partir de 06/11/2025.
 - **DIB e efeitos separados:** na amostra, 7ª e 8ª Turmas usam "DIB na DER, efeitos na citação" (F03, F06, F09, F13, F14); 9ª e 10ª fixam uma só data.
 - **Campo "não" no formulário do Meu INSS:** a 1ª TR SP, por maioria, olha o conjunto documental e reconhece o interesse (J04); a 9ª e a 14ª TR SP tratam o "não" como vinculante (J11, J13), na linha da TNU (T05). O TRF4 decidiu como a 1ª TR (R02).
-- **Tema 102/TNU:** a 7ª TR SP ainda o aplica para efeitos desde a DIB (J08); a 3ª, a 5ª e a 15ª TR SP o dão por superado (J06, J07, J16), como a TNU.
+- **Tema 102/TNU:** superado pelo Tema 1124/STJ, conforme a TNU declarou em 2026 (PUIL 5076933-14.2023.4.04.7100, j. 14/08/2026, conferido no acervo TNU do MCP Iurisprudencia). A 3ª, a 5ª e a 15ª TR SP seguem a superação (J06, J07, J16). O acórdão da 7ª TR SP que ainda o aplicava (J08) é histórico.
 - **Rural:** a 1ª TR MS fixa a DER quando as testemunhas confirmam o processo administrativo (J18); a 8ª TR SP manda para a citação quando os documentos vieram só em juízo (J09); a 1ª TR SP extingue quando o processo administrativo só tinha autodeclaração (J02).
 
 ## 5. Perícia judicial
@@ -100,7 +100,7 @@ A saída é mostrar que a perícia só confirmou documento já levado ao INSS: P
 
 ## 6. Omissão do INSS em exigir documento
 
-Os acórdãos favoráveis seguem o mesmo roteiro: o processo administrativo tinha o documento com defeito, o INSS viu ou podia ver o defeito e não expediu carta de exigência sobre ele (J01, J05, J08, J15, J20, F23, F25). A TNU confirma: carta de exigência que não pede o documento decisivo equivale à omissão (T01), e o PPP complementar com falta de exigência mantém a DER (T02, T03).
+Os acórdãos favoráveis seguem o mesmo roteiro: o processo administrativo tinha o documento com defeito, o INSS viu ou podia ver o defeito e não expediu carta de exigência sobre ele (J01, J05, J15, J20, F23, F25). A TNU confirma: carta de exigência que não pede o documento decisivo equivale à omissão (T01), e o PPP complementar com falta de exigência mantém a DER (T02, T03).
 
 Os restritivos exigem pedido específico e impedimento imputável ao INSS (F13), tratam a falta de carta como irrelevante diante da perícia (F19) ou negam o dever de exigir quando o requerimento não trazia documento algum (J30, J22). A omissão da empregadora em fornecer o PPP não é posta na conta do INSS (T04). Em F06 a omissão foi reconhecida, mas os efeitos foram à citação.
 
@@ -132,7 +132,7 @@ O favorável é F25 (10ª): PPP sem assinatura do responsável, suprido depois, 
 
 ## 11. Revisão por reclamação trabalhista
 
-No JEF, os efeitos vão para o pedido administrativo de revisão (J06, J07, J16), e a TNU firmou que o Tema 102 foi superado (lista em `tnu.md`). Sem pedido de revisão com os documentos trabalhistas, a ação é extinta (J24). No tribunal, há revisão mantida na DER quando o INSS não levantou o tema (P02), e a 3ª Seção mandou para a citação a sentença trabalhista posterior ao requerimento (F29).
+No JEF, os efeitos vão para o pedido administrativo de revisão (J06, J07, J16), e a TNU considera o Tema 102/TNU superado (ver seção 4, item "Tema 102/TNU"). Sem pedido de revisão com os documentos trabalhistas, a ação é extinta (J24). No tribunal, há revisão mantida na DER quando o INSS não levantou o tema (P02), e a 3ª Seção mandou para a citação a sentença trabalhista posterior ao requerimento (F29).
 
 ## 12. Os mais úteis
 
@@ -143,11 +143,10 @@ Todos os julgados desta lista e da seguinte foram conferidos no portal oficial e
 3. TNU, PUIL 5012088-35.2021.4.04.7005, 30/06/2026 (T03): paradigmas que mandavam para a citação foram superados pelo item 2.2.
 4. 1ª TR SP, 5002784-26.2023.4.03.6340, 16/09/2026 (J01): o INSS apontou a falha do PPP e não exigiu correção; DER.
 5. 3ª TR SP, 0004362-63.2018.4.03.6315, 19/09/2026 (J05): PPP corrigido até na fase de retratação; DER pelo item 2.2.
-6. 7ª TR SP, 5001151-84.2025.4.03.6315, 16/04/2026 (J08): PPP atualizado só no recurso; efeitos desde a DIB.
-7. 14ª TR SP, 5005289-98.2023.4.03.6304, 02/10/2026 (J15): carta de exigência sobre outro ponto não supre a omissão; DER.
-8. 2ª TR MS, 0001591-61.2021.4.03.6201, 06/07/2026 (J20): CTC incompleta sem exigência; DER; sobrestamento negado.
-9. 1ª TR SP, 5003141-20.2025.4.03.6345, 02/10/2026 (J04): "não" no formulário cede ao conjunto documental.
-10. 7ª Turma, ApCiv 0001092-44.2015.4.03.6183, 18/09/2026 (F11): PPP e laudo técnico no processo administrativo; retratação negativa.
+6. 14ª TR SP, 5005289-98.2023.4.03.6304, 02/10/2026 (J15): carta de exigência sobre outro ponto não supre a omissão; DER.
+7. 2ª TR MS, 0001591-61.2021.4.03.6201, 06/07/2026 (J20): CTC incompleta sem exigência; DER; sobrestamento negado.
+8. 1ª TR SP, 5003141-20.2025.4.03.6345, 02/10/2026 (J04): "não" no formulário cede ao conjunto documental.
+9. 7ª Turma, ApCiv 0001092-44.2015.4.03.6183, 18/09/2026 (F11): PPP e laudo técnico no processo administrativo; retratação negativa.
 11. 9ª Turma, ApCiv 0001594-05.2015.4.03.6111, 26/03/2026 (F01): ônus do INSS de provar que o documento não estava no processo administrativo.
 12. 10ª Turma, AI 5010159-81.2026.4.03.0000, 07/10/2026 (F25): execução; PPP suprido sem exigência; DER.
 13. 9ª Turma, ApCiv 5782722-52.2019.4.03.9999, embargos de 06/10/2026 (F16): proibida a aplicação de ofício sem devolução.
@@ -492,7 +491,8 @@ O titular enviou capturas de sete decisões divulgadas em redes sociais. O que f
 - Inteiro teor: https://web.trf3.jus.br/acordaos/Acordao/BuscarDocumentoPje/397348115
 - Conferência: Único acórdão.
 
-### J08. JEF, 7ª Turma Recursal de São Paulo, RecInoCiv 5001151-84.2025.4.03.6315 [CONFERIDO em 11/10/2026]
+### J08. JEF, 7ª Turma Recursal de São Paulo, RecInoCiv 5001151-84.2025.4.03.6315 [CONFERIDO em 11/10/2026; HISTÓRICO]
+- Histórico: fundamentado no Tema 102/TNU, que a TNU declarou superado pelo Tema 1124/STJ (PUIL 5076933-14.2023.4.04.7100, j. 14/08/2026, conferido no acervo TNU do MCP Iurisprudencia em 28/11/2026). Não citar como corrente vigente.
 - Portal: 7ª Turma Recursal da Seção Judiciária de São Paulo; relator Juiz Federal Douglas Camarinha Gonzales (inteiro teor: "21º Juiz Federal da 7ª TR SP"); julgamento 16/04/2026; publicação 23/04/2026 (DJEN).
 - Ato: recurso do autor parcialmente provido (sentença de improcedência reformada)
 - Benefício: revisão da RMI de aposentadoria por tempo de contribuição (ruído, 19/11/2003 a 11/08/2014)
@@ -501,7 +501,7 @@ O titular enviou capturas de sete decisões divulgadas em redes sociais. O que f
 - DIB/efeitos: efeitos da revisão desde a DIB (04/02/2015), com prescrição quinquenal contada do ajuizamento
 - De ofício: não
 - Trecho: "Em juízo, houve mera atualização do PPP para esclarecimento quanto à observância da NHO-01 e da NR-15 na técnica utilizada para aferição do agente físico. Ademais, na seara administrativa o período controvertido foi desconsiderado pela autarquia previdenciária sem que fosse oportunizada ao autor a complementação da prova"
-- Avaliação: muito útil (PPP atualizado só no recurso, e mesmo assim efeitos desde a DIB); diverge da 3ª e da 5ª TR quanto à vigência do Tema 102/TNU (lá em revisão trabalhista)
+- Avaliação: histórico; divergia da 3ª e da 5ª TR quanto à vigência do Tema 102/TNU, que a TNU deu por superado
 - Inteiro teor: https://web.trf3.jus.br/acordaos/Acordao/BuscarDocumentoPje/366958571
 - Conferência: Recurso provido em parte. Único acórdão.
 
@@ -756,6 +756,6 @@ O titular enviou capturas de sete decisões divulgadas em redes sociais. O que f
 - **J22.** JEF, 2ª Turma Recursal de Mato Grosso do Sul, RecInoCiv 5009582-95.2024.4.03.6201. 13/08/2026; publicação 21/08/2026 (DJEN). DIB: sem DIB; a Turma afirma que, mesmo com a juntada judicial, a DIB seria a citação Avaliação: perigoso no fundamento (requerimento sem laudo médico = indeferimento forçado), embora a extinção, no caso, preserve a possibilidade de nova ação [NÃO CONFIRMADO]
 - **J26.** JEF, Turma Regional de Uniformização (TRU3), PUILCiv 5003089-12.2023.4.03.6307. 30/09/2026; publicação 07/10/2026 (DJEN). DIB: sem efeitos (extinção) Avaliação: perigoso (confirma J25; "entendimento notório contrário" não dispensa o requerimento quando há documento novo) [NÃO CONFIRMADO]
 - **J27.** JEF, Turma Regional de Uniformização (TRU3), PUILCiv 0046560-89.2020.4.03.6301. 09/12/2025; publicação 12/12/2025 (DJEN). DIB: pendentes Avaliação: retrato do período de transição (sobrestamento não é revisável pela TRU) [NÃO CONFIRMADO]
-- **T06.** TNU, PUIL 1002230-53.2022.4.01.3818/MG. sessão virtual de 24/06/2026 a 30/06/2026; D.E. 03/07/2026. DIB:  Avaliação: útil (obriga a TR a examinar se o INSS intimou para complementar antes de afastar a retroação) [NÃO CONFIRMADO]
-- **P01.** TRF3, 10ª Turma, ApCiv 5000477-24.2020.4.03.6108. . DIB:  Avaliação:  [NÃO CONFIRMADO]
-- **P02.** TRF3, 9ª Turma, ApCiv 6091485-66.2019.4.03.9999. . DIB:  Avaliação:  [NÃO CONFIRMADO]
+- **T06.** TNU, PUIL 1002230-53.2022.4.01.3818/MG. sessão virtual de 24/06/2026 a 30/06/2026; D.E. 03/07/2026. Avaliação: útil (obriga a TR a examinar se o INSS intimou para complementar antes de afastar a retroação) [NÃO CONFIRMADO]
+- **P01.** TRF3, 10ª Turma, ApCiv 5000477-24.2020.4.03.6108, Rel. Des. Fed. Marcos Moreira. Agravo interno do INSS desprovido em 23/10/2025 (DJEN 28/10/2025); embargos de declaração rejeitados em 11/02/2026. A decisão monocrática manteve a revisão desde a DER e determinou a observância do Tema 1124 na execução, com eletricidade acima de 250 volts provada por laudo pericial judicial. Avaliação: alerta de execução (título que remete o termo inicial ao Tema 1124 transfere a disputa para o cumprimento de sentença). [CONFERIDO no MCP trf3 em 28/11/2026]
+- **P02.** TRF3, 9ª Turma, ApCiv 6091485-66.2019.4.03.9999, Rel. Des. Fed. Cristina Melo. Agravo interno do INSS desprovido em 04/11/2025 (DJEN 10/11/2025), mantida a decisão monocrática que negou provimento à apelação; embargos de declaração rejeitados em 26/01/2026. Revisão por sentença trabalhista; o sobrestamento pelo Tema 1124 foi afastado porque a documentação juntada em juízo já fora analisada no processo administrativo, e os efeitos retroagem à concessão, respeitada a prescrição quinquenal. Avaliação: útil (prova já submetida ao INSS afasta o item 2.3). [CONFERIDO no MCP trf3 em 28/11/2026]

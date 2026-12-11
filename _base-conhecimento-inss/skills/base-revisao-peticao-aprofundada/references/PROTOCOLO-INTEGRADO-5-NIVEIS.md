@@ -52,7 +52,7 @@ Citação APROVADA
 
 ### 1.1 Para Normas Constitucionais (CF, EC, LC)
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/01-Constituicao/` e `02-Leis-Complementares/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/01-Constituicao/` e `02-Leis-Complementares/`.
 
 Procedimento.
 1. Identificar a norma citada na peça (ex. "art. 201 §7º CF").
@@ -65,7 +65,7 @@ Achado se NÃO existe.
 
 ### 1.2 Para Leis Ordinárias
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/03-Leis-Ordinarias/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/03-Leis-Ordinarias/`.
 
 Cobertura. Lei 8.213/91 (Plano de Benefícios), Lei 8.212/91 (Custeio), Lei 8.742/93 (LOAS), Lei 13.146/2015 (EPCD).
 
@@ -73,7 +73,7 @@ Procedimento. Mesmo da 1.1.
 
 ### 1.3 Para Decretos
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/04-Decretos/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/04-Decretos/`.
 
 Cobertura. Decreto 3.048/99 (em 4 partes), Decreto 53.831/1964 (com Quadro Anexo), Decreto 62.755/1968.
 
@@ -81,7 +81,7 @@ Procedimento. Mesmo da 1.1. Atenção ao Decreto 3.048 dividido em 4 partes (art
 
 ### 1.4 Para IN 128/2022 INSS
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/05-Instrucoes-Normativas/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/05-Instrucoes-Normativas/`.
 
 Cobertura. IN 128/2022 em 4 partes (arts. 1-170, 171-340, 341-510, 511-674). Total 674 artigos consolidados até IN 170/2024.
 
@@ -89,7 +89,7 @@ Procedimento. Mesmo da 1.1. Identificar a parte correta pelo número do artigo.
 
 ### 1.5 Para Portarias DIRBEN/INSS e MPS
 
-Arquivos disponíveis em `/sessions/fervent-bold-lovelace/mnt/INSS/base-legislacao/06-Portarias/`.
+Consulta pelo MCP `normas`. Corpus de origem em `_base-conhecimento-inss/mcp-normas/corpus/06-Portarias/`.
 
 Cobertura.
 - Portaria DIRBEN/INSS 991/2022 (concessão e revisão - Livro II).
@@ -100,7 +100,7 @@ Cobertura.
 - Portaria 996/2022 (recursos - Livro VII).
 - Portaria MPS 125/2026 (RICRPS).
 
-ALERTA. A Portaria 990/2022 (CNIS, RAC, indicadores - Livro I) NÃO foi baixada na Onda 31. Conferir em outros lugares.
+- Portaria 990/2022 (CNIS - Livro I), no corpus do MCP normas (`06-Portarias/Portaria-DIRBEN-INSS-990-2022-CNIS.md`).
 
 ### 1.6 Para Precedentes (Tema STF/STJ/TNU, Súmula, IRDR, IAC)
 
@@ -131,7 +131,7 @@ Avaliar direito adquirido ou tempus regit actum se a tese se ancora em situaçã
 ### 2.2 Para Precedentes
 
 Verificar.
-- Houve overruling posterior? (Caso clássico. Tema 503/STF superou desaposentação.)
+- Houve overruling posterior? (Caso clássico. Tema 1102/STF, tese de 2022 superada no julgamento das ADIs 2.110 e 2.111.)
 - A súmula foi cancelada? (Caso clássico. Súmula 86/TNU cancelada em 26/08/2021.)
 - O tema foi superado por novo julgamento?
 
@@ -186,10 +186,10 @@ Achado se paráfrase apresentada entre aspas. IMPORTANTE.
 
 Casos clássicos de modulação a atentar.
 
-- **Tema 1102/STF** (Revisão da Vida Toda). Tese vigente adversa (art. 3º da Lei 9.876/1999 cogente, trânsito 15/05/2026); a tese de 2022 está superada e só a modulação aproveita ao segurado.
-- **Tema 1124/STJ** (interesse de agir e termo inicial dos efeitos financeiros). SEM modulação, negada no mérito e nos embargos de declaração. Aplica-se aos processos pendentes cuja discussão sobre a DIB não esteja preclusa (Onda 178).
-- **Tema 942/STF** (RE 1.014.286, conversão de tempo especial de servidor; auditoria 25/07/2026).
-- **Tema 709/STF** (RE 791.961, vedação de permanência ou retorno à atividade especial; auditoria 25/07/2026).
+- **Tema 1102/STF** (Revisão da Vida Toda). Tese vigente adversa (art. 3º da Lei 9.876/1999 cogente, trânsito 15/05/2026); a tese de 2022 está superada e apenas a modulação aproveita ao segurado.
+- **Tema 1124/STJ** (interesse de agir e termo inicial dos efeitos financeiros). SEM modulação, negada no mérito e nos embargos de declaração. Aplica-se aos processos pendentes cuja discussão sobre a DIB não esteja preclusa.
+- **Tema 942/STF** (RE 1.014.286, conversão de tempo especial de servidor).
+- **Tema 709/STF** (RE 791.961, vedação de permanência ou retorno à atividade especial).
 
 Achado se modulação não foi mencionada quando aplicável. IMPORTANTE.
 
@@ -220,11 +220,11 @@ Achado se número, órgão, REsp/RE, data ou relator FABRICADO.
 
 ## CASOS PRÁTICOS DE ALUCINAÇÃO HISTÓRICA
 
-Casos reais ocorridos no plugin antes da Onda 31/32 que motivaram este protocolo.
+Erros reais já ocorridos nas skills, que motivaram este protocolo.
 
 ### Caso 1 - Portaria 992/2022 como cálculo de RMI
 
-Erro repetido entre as Ondas 23 e 30 em 17 SKILL.md. A Portaria 992/2022 trata de Manutenção (Livro III), não de cálculo de RMI. Cálculo está na IN 128/2022 e Portaria 991/2022 (Livro II).
+Erro já repetido em diversas skills. A Portaria 992/2022 trata de Manutenção (Livro III), não de cálculo de RMI. Cálculo está na IN 128/2022 e Portaria 991/2022 (Livro II).
 
 Como evitar. Antes de afirmar que uma Portaria trata de Y, abrir o arquivo da Portaria no workspace `INSS\base-legislacao\06-Portarias\` e ler o art. 1º.
 
@@ -254,7 +254,7 @@ Durante a Camada 2 da Revisão Aprofundada, para CADA citação de norma ou prec
 
 ## QUANDO O WORKSPACE NÃO ESTIVER DISPONÍVEL
 
-Se o workspace `C:\Users\VAIO\INSS\base-legislacao\` não estiver acessível na sessão, a Camada 2 declara expressamente.
+Se o MCP `normas` não responder na sessão, a Camada 2 declara expressamente.
 
 "Repositório base-legislacao não disponível nesta sessão. Verificação literal de artigos NÃO REALIZADA. Recomenda-se verificação via WebFetch direto das URLs oficiais do Planalto, ou re-execução da revisão em sessão com workspace disponível."
 

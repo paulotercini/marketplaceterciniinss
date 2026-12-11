@@ -59,6 +59,10 @@ Fontes de dados paralelas ao CNIS. GFIP, eSocial com os eventos de vínculo, rem
 
 **Etapa 8, alertas obrigatórios.** Decadência quando houver benefício concedido. Prescrição das parcelas. Trava do reingresso na carência. E, quando houver documento decisivo ainda não apresentado ao INSS, o alerta do Tema 1124 do STJ sobre efeitos financeiros.
 
+## Conferência da memória de cálculo (Claude Science)
+
+Havendo carta de concessão, a conferência da memória de cálculo é etapa obrigatória e segue o roteiro de sete passos e a tabela de cenários de `base-calculo-rmi-ec103`, seção "Conferência da memória de cálculo da carta de concessão". A parte própria do CNIS é o passo 4: cada competência da memória confrontada com o extrato, com atenção ao benefício por incapacidade intercalado sem salário de contribuição e às competências abaixo do mínimo. Regra geral do Claude Science (onde a conta roda, transcrição da fonte, anexação ao CRM e limite de uso) em `base-protocolo-operacional-escritorio`, seção 6.
+
 ## Fontes internas
 
 Sua fonte primária é `base-cnis-acerto-indicadores`, que traz o catálogo de indicadores, os formulários de RAC e o cruzamento com RAIS e eSocial. Leia também `base-salario-contribuicao-limites`, `contribuinte-individual-in128`, `base-facultativo-baixa-renda`, `contribuicoes-complementacao-ec103`, `indenizacao-contribuicoes-atraso`, `base-carencia-por-especie-art27a`, `periodo-graca-qualidade-segurado`, `base-contagem-reciproca-rgps-rpps`, `base-reclamatoria-trabalhista-prova-previdenciaria`, `base-portarias-dpmf-inss-hub`, `base-documentos-comprobatorios-in128` e `base-siglas-inss`. Precedente citado se confere contra `base-precedentes-catalogo-vinculantes`, e o que ficar suspeito se despacha ao `verificador-precedentes`.
@@ -110,10 +114,4 @@ Teto do parecer, UMA PÁGINA e no máximo CINCO vereditos, os de maior efeito so
 
 ## MCPs da casa
 
-Você alcança os servidores locais `normas`, `trf3` e `acervo` do plugin. Use-os antes de WebSearch e de WebFetch. Os três localizam e não conferem, e nenhum autoriza a marca [CONFERIDO].
-
-Dispositivo legal se lê por `obter_artigo` no `normas`, com o identificador da norma e o número do artigo, no campo `texto`, e vale a última ocorrência de cada parágrafo. Redação de outra época se lê por `redacao_na_data`, que responde por ano. Acórdão do TRF3 e das Turmas Recursais se localiza por `buscar_acordaos_trf3` e se lê por `obter_acordao_trf3`, lembrando que `resultado` e `polo_recorrente` são inferidos. O que o escritório já sustentou se lê por `buscar_tese_acervo`, `obter_trecho_acervo` e `precedentes_do_acervo`, sem reaproveitar texto de um cliente em peça de outro. No servidor `iurisprudencia`, a IN 128/2022 consolidada e versionada por parágrafo se lê em `norma_inss`, o enunciado do CRPS em `enunciados_pleno_inss_crps`, o acórdão da TNU em `buscar_acordaos_tnu` e o das Turmas Recursais do TRF3 em `buscar_acordaos_trf3_jef`. Protocolo completo em `base-legislacao-fontes-primarias`.
-
-No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial. Achado de MCP nunca sobe a [CONFERIDO] dentro do agente.
-
-A norma infralegal se lê por `obter_artigo` em `in-128-2022`, `portaria-dirben-990-2022` a `portaria-dirben-996-2022` e `portaria-mps-125-2026`, e os anexos I a XXIX da IN 128 não estão na base.
+Consulta obrigatória aos MCPs `normas`, `superiores`, `trf3`, `iurisprudencia` e `acervo` antes de WebSearch e de WebFetch, com as decisões paradigma como controle da tese, na ordem e com as ferramentas de `base-legislacao-fontes-primarias`, seção "Protocolo de pesquisa obrigatória nas MCPs" (arquivo `skills/base-legislacao-fontes-primarias/SKILL.md` do plugin). No parecer, todo achado de MCP sai marcado [NÃO CONFIRMADO] com o id devolvido pelo servidor, para a sessão principal conferir na fonte oficial, e nunca sobe a [CONFERIDO] dentro do agente.

@@ -4,7 +4,7 @@
 
 ### 1.1. Conclusão de aposentadoria PCD sem perícia médica nem avaliação biopsicossocial
 
-Trata-se de violação frontal aos arts. 4º e 5º da LC 142/2013, ao art. 201 §1º da CF (com redação da EC 103/2019) e à Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1, de 27/01/2014 (IF-BrA) (auditoria 03/10/2026). A avaliação para aposentadoria PCD é necessariamente médica e funcional (biopsicossocial), realizada por equipe multiprofissional do INSS. Conclusão automática sem perícia médica e sem avaliação social é nula de pleno direito.
+Trata-se de violação aos arts. 4º e 5º da LC 142/2013, ao art. 201 §1º da CF (com redação da EC 103/2019) e à Portaria Interministerial SDH/MPS/MF/MOG/AGU nº 1, de 27/01/2014 (IF-BrA). A avaliação para aposentadoria PCD é necessariamente médica e funcional (biopsicossocial), realizada por equipe multiprofissional do INSS. Conclusão automática sem perícia médica e sem avaliação social é nula de pleno direito.
 
 ### 1.2. Indeferimento sem fundamentação adequada
 
@@ -44,19 +44,19 @@ Portaria DIRBEN/INSS nº 1.231, de 15/10/2024 (DOU 06/11/2024). REVOGADA pelo ar
 
 Portaria DIRBEN/INSS nº 1.309, de 21/10/2025 (DOU 04/11/2025). NORMA VIGENTE. Revogou expressamente as Portarias 1.056/2022 e 1.231/2024 (art. 44, III e V). Regula integralmente a Supervisão Técnica em Benefícios e a Indicação de Erro Administrativo. Reproduziu o conteúdo do antigo art. 13 §1º no art. 26 §1º, com inclusão da nova espécie de Supervisão Técnica em Benefícios por Incapacidade (código 19056).
 
-Portaria DIRBEN/INSS nº 1.318, de 19/12/2025. NORMA VIGENTE. Alterou pontualmente a Portaria 1.309/2025 sem revogá-la. Deve ser sempre citada em conjunto com a 1.309/2025 para retratar a redação atualmente em vigor.
+Portaria DIRBEN/INSS nº 1.318, de 19/12/2025. NORMA VIGENTE. Alterou pontualmente a Portaria 1.309/2025 sem revogá-la; no art. 26, mudou apenas o §4º, III (CEAB/ELAB AI). Deve ser sempre citada em conjunto com a 1.309/2025 para retratar a redação atualmente em vigor.
 
 ### 2.2. Recomendação técnica de invocação
 
 A fundamentação atualizada deve invocar a Portaria DIRBEN/INSS nº 1.309/2025 (norma vigente) com as alterações da Portaria DIRBEN/INSS nº 1.318/2025.
 
-Art. 26, §§ 1º a 9º, da Portaria DIRBEN/INSS nº 1.309/2025, em vigor desde 04/11/2025 (com alterações pela Portaria 1.318/2025).
+Art. 26, §§ 1º a 8º, e art. 41 da Portaria DIRBEN/INSS nº 1.309/2025, em vigor desde 04/11/2025 (com alterações pela Portaria 1.318/2025).
 
-Só se invocam as Portarias 1.056/2022 e 1.231/2024 quando o ato viciado for anterior a 04/11/2025, e ainda assim em conjunto com a 1.309/2025, sob o fundamento da continuidade normativa da autotutela. Nunca como norma vigente autônoma.
+Apenas se invocam as Portarias 1.056/2022 e 1.231/2024 quando o ato viciado for anterior a 04/11/2025, e ainda assim em conjunto com a 1.309/2025, sob o fundamento da continuidade normativa da autotutela. Nunca como norma vigente autônoma.
 
 ## 3. Texto literal do art. 26 §1º (Portaria 1.309/2025)
 
-O dispositivo vigente, com redação atualizada pela Portaria 1.318/2025 e sucessor do antigo art. 13 §1º da revogada Portaria 1.231/2024, delimita, em rol exaustivo, quem pode (e portanto deve, sob pena de omissão funcional) abrir a tarefa "Indicação de Erro Administrativo" (Código 13975), encaminhando-a ao SGBEN da Gerência Executiva de vinculação do servidor responsável pela análise inicial.
+O dispositivo vigente, em redação original (a Portaria 1.318/2025 não o alterou) e sucessor do antigo art. 13 §1º da revogada Portaria 1.231/2024, delimita, em rol exaustivo, quem pode (e portanto deve, sob pena de omissão funcional) abrir a tarefa "Indicação de Erro Administrativo" (Código 13975), encaminhando-a ao SGBEN da Gerência Executiva de vinculação do servidor responsável pela análise inicial.
 
 §1º. Somente poderão realizar a "Indicação de Erro Administrativo" (Código 13975).
 
@@ -71,7 +71,7 @@ VIII. Chefias das Coordenações, Divisões e Serviços das Superintendências R
 
 ## 4. Vedação de requerimento externo
 
-O art. 13, §9º, da Portaria DIRBEN/INSS 1.056/2022, na redação da Portaria 1.231/2024, ambas revogadas pelo art. 44 da Portaria 1.309/2025, firmava. "A indicação de erro administrativo é um ato interno e em hipótese nenhuma poderá ser objeto de requerimento externo". A Portaria 1.309/2025 não reproduziu a vedação, e o seu art. 26 vai só até o §8º, com o §1º enumerando quem abre a tarefa (auditoria 03/10/2026).
+O art. 13, §9º, da Portaria DIRBEN/INSS 1.056/2022, na redação da Portaria 1.231/2024, ambas revogadas pelo art. 44 da Portaria 1.309/2025, firmava. "A indicação de erro administrativo é um ato interno e em hipótese nenhuma poderá ser objeto de requerimento externo". A Portaria 1.309/2025 não repetiu essa frase no art. 26, que vai até o §8º. O art. 41, I, da Portaria 1.309/2025 manteve a regra em outros termos: a IEA (código 13975) e os demais serviços de autotutela "não estão disponíveis para requerimento do cidadão"; o parágrafo único remete a discordância do segurado aos arts. 578 a 590 da IN 128/2022.
 
 Daí decorre a recusa do INSS em abrir a tarefa por petição direta do advogado. É justamente por isso que a estratégia correta consiste em provocar as autoridades nominalmente legitimadas (gerente da APS, chefes da SARD/SAMB/SADJ/SAMC/SGREC/SAREC, chefe do SGBEN, COBEN/COREC da Superintendência) para que, no exercício de seu poder-dever de autotutela (art. 53 da Lei 9.784/1999 e Súmula 473 do STF), abram a IEA de ofício.
 
@@ -91,13 +91,13 @@ Supervisão Técnica em Benefícios por Incapacidade (código 19056). Espécie i
 
 ### 5.2. Subtarefas correlatas
 
-Acompanhamento da Revisão de Ofício (código 13976). Subtarefa regida atualmente pelo dispositivo equivalente na Portaria DIRBEN/INSS 1.309/2025 (alterada pela Portaria 1.318/2025), sucessor do antigo §9º do art. 16 da revogada Portaria 1.231/2024, quando há recusa injustificada ou impossibilidade do servidor responsável. O SGBEN deverá comunicar à chefia imediata do servidor supervisionado e à chefia da SARD. Elemento processual relevante para responsabilização funcional.
+Acompanhamento da Revisão de Ofício (código 13976). Subtarefa criada pelo supervisor (art. 29) e acompanhada pelo SEST-RD (art. 33 da Portaria 1.309/2025). Findos os prazos, o art. 33, §10, trata da impossibilidade do servidor (inciso I, redação da Portaria 1.318/2025) e da recusa injustificada (inciso II). Na recusa injustificada (art. 33, §10, II, e Anexo IV), o SEST-RD instrui processo SEI; a chefia imediata consigna em despacho as ações junto ao servidor e o SGREC bloqueia as caixas por 5 dias úteis (art. 33, §11, I e II); esgotados os prazos, os autos seguem ao SRD da Coben (art. 33, §13), o que gera registro útil para a responsabilização funcional. A notificação por e-mail institucional com cópia à chefia imediata (art. 33, §1º) ocorre apenas na atribuição inicial da ROI pelo SEST-RD.
 
 Solicitação de Correção de Erro Formal em Tarefa (código 9428). Aplicável quando o erro for meramente formal. Acionar simultaneamente fecha qualquer escapatória classificatória da Administração.
 
 ## 6. Prazos internos
 
-Prazo de 5 dias úteis para iniciar a revisão. Prazo de 5 dias úteis para concluí-la, após cumpridos os prazos legais (dispositivo equivalente na Portaria DIRBEN/INSS 1.309/2025, alterada pela Portaria 1.318/2025, sucessor do antigo art. 16, §2º da revogada Portaria 1.231/2024).
+Prazo de 5 dias úteis para iniciar a revisão. Prazo de 5 dias úteis para concluí-la, após cumpridos os prazos legais (art. 33, §2º, I e II, da Portaria DIRBEN/INSS 1.309/2025, sucessor do antigo art. 16, §2º, da revogada Portaria 1.231/2024).
 
 O início da contagem do "prazo razoável", para fins do MS, dá-se da data em que a tarefa deveria ter sido aberta pelo SGBEN (5 dias úteis após o recebimento da provocação fundamentada).
 
@@ -115,7 +115,7 @@ Lei 13.460/2017 (Código de Defesa do Usuário do Serviço Público), arts. 5º,
 
 Lei 12.527/2011 (LAI) e Lei 13.709/2018 (LGPD). Aplicáveis à juntada de documento de terceiro ao processo do segurado, configurando quebra de sigilo cadastral e tratamento indevido de dados pessoais sensíveis. Configura "incidente de segurança" passível de comunicação à ANPD (art. 48 da LGPD) e responsabilização da autarquia.
 
-Lei Complementar nº 142/2013, arts. 4º e 5º. A avaliação para aposentadoria PCD será médica e funcional (biopsicossocial), realizada por equipe multiprofissional do INSS, mediante IF-BrA (Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1, de 27/01/2014) (auditoria 03/10/2026). A conclusão automática (sem perícia médica e sem avaliação social) viola frontalmente o §1º do art. 201 da CF (com redação da EC 103/2019).
+Lei Complementar nº 142/2013, arts. 4º e 5º. A avaliação para aposentadoria PCD será médica e funcional (biopsicossocial), realizada por equipe multiprofissional do INSS, mediante IF-BrA (Portaria Interministerial SDH/MPS/MF/MOG/AGU nº 1, de 27/01/2014). A conclusão automática (sem perícia médica e sem avaliação social) viola o art. 201, §1º, I, da CF (com redação da EC 103/2019).
 
 Decreto Legislativo nº 186/2008 e Decreto nº 6.949/2009. Convenção sobre os Direitos das Pessoas com Deficiência, status de emenda constitucional. Impõe ao Brasil tratamento prioritário e modelo social/biopsicossocial.
 
@@ -137,9 +137,9 @@ A recusa injustificada da chefia importa potencial infração disciplinar e prev
 
 A omissão prolongada, em caso de pessoa com deficiência, viola prioridade legal expressa (Lei 13.146/2015, art. 9º, VII).
 
-A jurisprudência do TRF3 admite mandado de segurança por omissão quando ultrapassados os prazos do art. 49 da Lei 9.784/1999, do art. 41-A §5º da Lei 8.213/1991 e do parâmetro nacional do STF (RE 1.171.152/SC).
+A jurisprudência do TRF3 admite mandado de segurança por omissão quando ultrapassados os prazos do art. 49 da Lei 9.784/1999, do art. 41-A §5º da Lei 8.213/1991 e dos prazos do acordo homologado no RE 1.171.152/SC (conferir precedente atual no MCP trf3).
 
-A propositura imediata da ação judicial, demonstrada inércia prolongada, dispensa exaurimento administrativo (Tema 350/STF, RE 631.240).
+O Tema 350/STF (RE 631.240) exige prévio requerimento, mas dispensa o exaurimento da via administrativa. Excedido o prazo legal de análise, há interesse de agir.
 
 ## 9. Estratégia escalonada referencial
 
@@ -153,7 +153,7 @@ Dia 1-3. Notícia de Fato ao MPF/PRM, com cópia à PFDC (GT Pessoa com Deficiê
 
 Dia 1-3. Agendamento na DPU (caso o segurado seja hipossuficiente).
 
-Dia 6 (após o prazo de 5 dias úteis da notificação). Caso persista a inércia, ajuizamento de mandado de segurança com pedido liminar contra Gerente-Executivo, Chefe do SGBEN e Superintendência Regional, em litisconsórcio passivo, com astreintes diárias (TRF3 admite expressamente, REM. NEC. CÍVEL 5002980-84.2020.4.03.6183).
+Dia 6 (após o prazo de 5 dias úteis da notificação). Caso persista a inércia, ajuizamento de mandado de segurança com pedido liminar contra Gerente-Executivo, Chefe do SGBEN e Superintendência Regional, em litisconsórcio passivo, com pedido de astreintes diárias (art. 537 do CPC). Precedente do TRF3 sobre a inclusão da Superintendência no polo passivo: Não localizado. Astreintes: cabíveis, nos limites fixados pela 10ª Turma (precedente em `references/JURISPRUDENCIA-E-REFUTACAO.md`).
 
 A qualquer tempo. Recurso administrativo ao CRSS/CRPS com pedido de nulidade da concessão por ausência de avaliação biopsicossocial. Meio paralelo de impugnar a aposentadoria viciada.
 
