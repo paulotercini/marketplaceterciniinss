@@ -1748,3 +1748,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1192 (10.12.2026) v15.57 · auditoria impeccable: aviso do celular sobe acima do campo de escrever
 - F1197 (11.12.2026) zap_plantao: agradecimento depois de aviso de perícia ou audiência responde "Por nada! Fico à disposição." (sem "trazer" nem senha do GOV.BR), e a cortesia do agradecimento não leva o aviso do golpe.
 - F1198 (11.12.2026) zap_plantao_aplicar: a cortesia ao agradecimento sai sem nota "avisou a equipe", sem menção e sem atribuir a conversa. Os dois lembretes de perícia (03/12 e 11/12) são o D-7 e o D-1 em dias úteis, não duplicação.
+- F1199 (11.12.2026) WhatsApp: rascunho em amarelo ganha "editar", que abre o texto no próprio cartão e "salvar" grava a correção antes do enviar.
