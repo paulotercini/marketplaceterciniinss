@@ -52,6 +52,21 @@ Ordem de força decrescente, detalhada em `references/FUNDAMENTOS-E-CENARIOS.md`
 7. Contribuição sindical recolhida durante o período sem trabalho.
 8. E-mails e mensagens com o RH, prova mais fraca e insuficiente isoladamente.
 
+## 5-A. Notificação extrajudicial ao empregador (modelo do escritório, Onda 194)
+
+Quando o INSS considera o segurado apto e o empregador não o examina nem o reintegra, a notificação constitui a prova da comunicação da alta e do impedimento patronal ao retorno.
+
+1. Qualificação do notificante (com CTPS e matrícula eSocial) e da notificada, aos cuidados do RH e do coordenador do PCMSO.
+2. DOS FATOS. Admissão, último dia trabalhado, benefícios pagos e indeferimentos com datas, contrato ativo na CTPS Digital, RAIS e PPP, ausência de salário e de exame de retorno, e resposta anterior da empresa a pedido de documentos.
+3. DO DIREITO. Suspensão do contrato apenas durante o benefício (art. 476 da CLT), exame de retorno após afastamento superior a trinta dias (art. 168 da CLT e NR-07), tempo à disposição (art. 4º da CLT) e Tema 300 da TNU.
+4. DO REQUERIMENTO. Comunicação da cessação, disponibilidade para o exame e para a reassunção, prazo de dez dias para designar o exame e entregar a conclusão por escrito, entrega de documentos (arts. 18 e 19 da Lei 13.709/2018) e reserva de cobrança de salários.
+5. DA ADVERTÊNCIA. O silêncio será tratado como recusa ao retorno e documentado com o aviso de recebimento.
+6. Anexos e campo de recebimento com nome, cargo e assinatura.
+
+A notificação não cita a recomendação médica de afastamento como fato contrário à disponibilidade: declara-a e coloca o segurado à disposição, porque o INSS o considera apto. Notificação dirigida ao próprio INSS segue a `base-notificacao-extrajudicial-mapeamento-institucional`.
+
+Antes de redigir, leia as fontes na ordem da seção "Fontes integradas" da `contrarrazoes-recurso-previdenciario`: CRM, andamentos, petição inicial e decisão, Drive, WhatsApp, agenda, Modelos Ouro pelo acervo e MCPs. A peça segue a `peticao-previdenciaria`, a regra da prova e a `humanizador-tedson`, e passa pela `base-revisao-peticao-aprofundada` (`revisor-cadeia-do-pedido`, `red-team-peticao`, `julgador-opositor`, `juiz-catanduva` e `black-team` em alto risco).
+
 ## 6. Alerta operacional crítico
 
 **Nunca requerer RAC pedindo baixa do vínculo em aberto no CNIS.** O vínculo aberto é ativo processual, é ele que sustenta a manutenção da qualidade de segurado. Encerrá-lo administrativamente destrói a tese.
