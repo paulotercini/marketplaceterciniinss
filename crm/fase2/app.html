@@ -21183,6 +21183,7 @@ function bolhaZap(m, cli, seguida){
     ${m.status==="rascunho"?`<div class="zap-rev">
         <span>escrito pelo sistema: confira antes de mandar</span>
         <button class="btn-mini" onclick="soltarRascunho('${m.id}')">enviar</button>
+        <button class="btn-mini" onclick="editarRascunho('${m.id}')">editar</button>
         <button class="btn-mini" onclick="descartarRascunho('${m.id}')">descartar</button>
       </div>`:""}
     <div class="pe">
@@ -21325,6 +21326,22 @@ async function soltarRascunho(id){
   await api(`/rest/v1/zap_mensagens?id=eq.${id}`,{method:"PATCH",
     headers:{Prefer:"return=minimal"}, body:JSON.stringify({status:"fila", autor_id:eu.id})});
   aviso("Aviso liberado para envio ✔");
+  await abrirConversa(zapAberta);
+}
+// F1199 · editar o texto do rascunho no próprio cartão antes de enviar (Paulo, 11.12.2026)
+function editarRascunho(id){
+  const m = zapMsgs.find(x=>x.id==id), el = document.querySelector(`#zb-${id} .txt`);
+  if(!m || !el) return;
+  el.innerHTML = `<textarea class="zap-rev-ed" rows="6" style="width:100%"></textarea>
+    <button class="btn-mini" onclick="salvarRascunho('${id}')">salvar</button>`;
+  const t = el.querySelector("textarea"); t.value = m.texto || ""; t.focus();
+}
+async function salvarRascunho(id){
+  const t = document.querySelector(`#zb-${id} .zap-rev-ed`);
+  if(!t || !t.value.trim()) return;
+  await api(`/rest/v1/zap_mensagens?id=eq.${id}`,{method:"PATCH",
+    headers:{Prefer:"return=minimal"}, body:JSON.stringify({texto:t.value.trim()})});
+  aviso("Rascunho alterado ✔");
   await abrirConversa(zapAberta);
 }
 async function descartarRascunho(id){
