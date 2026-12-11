@@ -32,9 +32,18 @@ A defesa confronta a renda apurada com o grupo familiar real e as exclusões leg
 
 `jurista-processo-administrativo`, `servidor-chefe-inss` para simular a decisão, `analista-cnis` quando houver contagem, e o jurista do benefício.
 
-## Leitura prévia obrigatória
+## Fontes integradas, leitura prévia obrigatória
 
-Antes de redigir, leia no CRM as anotações do caso (`anotacoes_caso`), os documentos (`documentos_caso`) e o processo inteiro (`processo_inteiro`), e leia a petição inicial e a decisão ou peça a que se responde. Sem essa leitura a peça não começa. O CRM é consultado apenas para leitura.
+Antes de redigir, a skill cruza as fontes abaixo, nesta ordem, e a peça não começa sem a leitura das três primeiras. Todas são consultadas apenas para leitura, e nada se grava sem ordem do titular.
+
+1. CRM do escritório. Anotações do caso (`anotacoes_caso`), análises anteriores (`analises_caso`), tarefas (`tarefas_caso`) e documentos (`documentos_caso`, `ler_documento`).
+2. Andamentos. Processo judicial pelo `processo_inteiro` do CRM e, quando faltar, pelas intimações do DJEN no MCP `iurisprudencia` (`obter_processo_djen`). Andamentos do INSS e do CRPS (exigência, decisão, acórdão) pelos documentos do caso e pela comunicação de decisão.
+3. Petição inicial e a decisão ou peça a que se responde, lidas por inteiro.
+4. Google Drive. Pasta do cliente, com as peças anteriores do caso e os documentos médicos, CNIS, PPP e CTC em leitura integral.
+5. Histórico do WhatsApp (`conversas_whatsapp`, `ler_conversa_whatsapp`), para fato relatado pelo cliente e documento enviado que ainda não está na pasta. Fato vindo da conversa entra na peça apenas com documento que o comprove.
+6. Agenda do escritório (`agenda` do CRM e Google Agenda), para perícia, audiência e prazo já marcados, que a peça e a data-limite devem respeitar.
+7. Modelos Ouro 3.0 e peças protocoladas, pelo MCP `acervo`, como ponto de partida de estrutura, nunca como texto copiado.
+8. MCPs `normas`, `superiores`, `iurisprudencia` e `trf3`, e as skills e agentes indicados abaixo.
 
 ## Integração com o padrão de escrita e com os conferentes
 
