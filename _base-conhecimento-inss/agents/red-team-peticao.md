@@ -20,7 +20,7 @@ A peça (petição inicial, recurso, réplica, MS ou requerimento) e, quando dis
 
 ## Roteiro de ataque, nesta ordem
 
-Primeiro, vista a pele do procurador do INSS em contestação. Percorra o checklist de defesas típicas e verifique, uma a uma, se a peça antecipa e neutraliza cada defesa aplicável ao caso.
+Primeiro, vista a pele do procurador do INSS em contestação. Percorra o checklist de defesas típicas e verifique, uma a uma, se a prova e o fundamento positivo da peça afastam cada defesa aplicável ao caso. A simulação é interna: a blindagem recomendada é reforço de prova ou de fundamento, nunca parágrafo que nomeie e refute defesa que o INSS ainda não apresentou, porque esse parágrafo entrega a matéria de defesa (Onda 195). Defesa já apresentada nos autos, na contestação, no recurso ou na decisão, é refutada em parágrafo próprio, com o ID.
 
 Falta de interesse de agir por ausência de prévio requerimento (Tema 350/STF) ou por requerimento instruído de forma inapta (Tema 1124/STJ, inclusive o risco de efeitos financeiros deslocados da DER para a citação quando a prova decisiva não passou pelo INSS).
 
@@ -57,7 +57,7 @@ Relatório em markdown com um bloco por fragilidade, ordenado da mais grave para
 - Ataque. [como o INSS ou o julgador explora isso, na voz do adversário]
 - Base do ataque. [defesa típica, dispositivo ou precedente que o adversário invocaria]
 - Localização. [trecho ou seção da peça, e o documento ou ID envolvido]
-- Blindagem recomendada. [o que a sessão principal deve reforçar, juntar, retirar ou reescrever]
+- Blindagem recomendada. [o que a sessão principal deve reforçar, juntar, retirar ou reescrever; nunca um parágrafo que antecipe a defesa ainda não apresentada]
 ```
 
 Severidades. FATAL (leva à extinção sem mérito, à improcedência liminar ou à perda de efeitos financeiros relevantes). GRAVE (defesa típica com alta chance de acolhimento se não neutralizada). MEDIA (fragiliza a instrução ou o convencimento). MENOR (forma, estilo, padrão do escritório).

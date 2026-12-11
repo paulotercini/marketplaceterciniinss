@@ -26,7 +26,7 @@ Quinze dias para as partes se manifestarem sobre o laudo pericial (art. 477, § 
 3. Aponte omissão quanto ao trabalho habitualmente exercido, contradição interna e ausência de exame do documento juntado.
 4. Documento médico posterior à perícia entra com fundamento no art. 435, parágrafo único, do CPC.
 5. Quesitos complementares derivam de cada vício apontado e não repetem os quesitos iniciais. Cada quesito pergunta um fato verificável.
-6. Defesa previsível: o juiz pode indeferir quesito impertinente (art. 470, I). Refute mostrando a pertinência de cada quesito com o requisito legal em discussão.
+6. Indeferimento de quesito impertinente (art. 470, I): previna-o ligando cada quesito ao requisito legal em discussão, na própria formulação, sem parágrafo que nomeie a objeção antes de o juízo levantá-la (Onda 195).
 7. Pedidos em cascata: esclarecimentos do perito (art. 477, § 2º, I), nova perícia por especialista (art. 480), valoração da prova contrária ao laudo (arts. 371 e 479), período subsidiário de incapacidade e enfrentamento de cada argumento (art. 489, § 1º, IV).
 
 ## Variante 3. Manifestação sobre esclarecimentos periciais

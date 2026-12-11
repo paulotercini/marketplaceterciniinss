@@ -20,7 +20,7 @@ Leva ao colegiado a decisão que o relator proferiu sozinho. O agravo não repet
 2. DOS FATOS E DA DECISÃO AGRAVADA. Resumo com ID: o que a sentença decidiu, o que o recurso pediu, o que a decisão monocrática fixou e com que fundamento.
 3. DA IMPUGNAÇÃO ESPECÍFICA. Lista dos fundamentos da decisão e a resposta a cada um, na mesma ordem.
 4. DO JULGAMENTO MONOCRÁTICO FORA DAS HIPÓTESES LEGAIS. Demonstre que a matéria não está em súmula, repetitivo ou entendimento firmado (art. 932, IV e V, do CPC), e que a controvérsia é de prova do caso.
-5. Seções de mérito do vício. Nas peças de incapacidade: cerceamento pela recusa de esclarecimentos ou de nova perícia (arts. 477, § 2º, e 480 do CPC), contradição interna do laudo pericial, e valoração da prova médica contrária ao laudo (arts. 371 e 479). Nomeie a defesa previsível, o indeferimento de quesito impertinente do art. 470, I, e refute-a em parágrafo próprio.
+5. Seções de mérito do vício. Nas peças de incapacidade: cerceamento pela recusa de esclarecimentos ou de nova perícia (arts. 477, § 2º, e 480 do CPC), contradição interna do laudo pericial, e valoração da prova médica contrária ao laudo (arts. 371 e 479). Quando a decisão agravada indeferiu quesito por impertinência (art. 470, I), transcreva esse fundamento, com o ID, e refute-o em parágrafo próprio; fundamento que a decisão não adotou não é mencionado (Onda 195).
 6. Parágrafo de Realidade, ligado ao trabalho habitual e à prova (`base-peticao-paragrafo-de-realidade`).
 7. Pedidos.
 
