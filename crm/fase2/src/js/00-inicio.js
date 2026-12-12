@@ -659,7 +659,8 @@ async function iniciar(){
   // F150 · 1º a sessão guardada, na hora; 2º o banco, por cima dela
   const snap = await cacheLer();
   // F236 · o Meu Dia abre no dia de quem entrou; as listas abrem na pessoa quando ela tem casos atribuídos (decisão do Paulo, 17.10.2026)
-  const primeiroFiltro = () => { filtroDia = eu.id; filtroColab = [...D.atrDoCaso.values()].some(v=>v.includes(eu.id)) ? eu.id : null; };
+  const primeiroFiltro = () => { filtroDia = null;   // F1225 · o Meu Dia abre em Todos, como o To Do, que mostra as tarefas de hoje de qualquer atribuído (Paulo, 12.12.2026)
+    filtroColab = [...D.atrDoCaso.values()].some(v=>v.includes(eu.id)) ? eu.id : null; };
   if(snap && snap.usuario===eu.id && Date.now()-snap.em < CACHE_VALIDADE && snap.r && snap.r.clientes){
     try{
       montarD(snap.r); dadosDoCache = true; primeiroFiltro();
