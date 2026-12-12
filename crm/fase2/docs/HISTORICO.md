@@ -1778,3 +1778,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - **F1211b** (12/12/2026) · Após o simulador: na conversa assumida a IA não dá boas-vindas nem cumprimenta de novo, e confirma com segurança o que o advogado já informou (data, local, pedido), sem levar de novo a ele.
 - **F1212** (12/12/2026) · Simulador do zap_plantao aceita `historico` (até 30 mensagens já trocadas) e `agora` (relógio do momento), para reproduzir conversas reais sem envio ao cliente.
 - F1213 (12.12.2026) CI: conector MCP (mcp/teste.ts, 81 provas) passa a rodar nos Testes do CRM, com prova de que anotação e tarefa ditadas vão ao To Do (F1205).
+- F1214 (12.12.2026) To Do: ponte_subtarefas.prazos_do_crm substitui meu_dia_ao_todo e leva ao To Do toda data de caso mudada no CRM (prazo ≥ hoje e diferente de todo_prazo, até 60 por rodada); remarcadas ignora caso encerrado, que falhava a cada rodada.
