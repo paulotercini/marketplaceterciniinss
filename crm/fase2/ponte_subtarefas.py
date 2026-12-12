@@ -54,26 +54,24 @@ def data_mais_proxima(prazo, tarefas, hoje):
     return min(ds) if ds else None
 
 
-def meu_dia_ao_todo(gc, listas, hoje):
-    """F1179 · caso posto no Meu Dia do CRM hoje (prazo = hoje) leva o "Concluir em" de hoje ao To Do, que o mostra no
-    Meu Dia com a opção "tarefas de hoje no Meu Dia". O caminho inverso já existe: a data de hoje no To Do vira prazo."""
-    linhas = _rest("GET", f"/rest/v1/meu_dia?dia=eq.{hoje}&caso_id=not.is.null"
-                   "&select=caso_id,casos(id,prazo,todo_prazo,todo_task_id,origem_lista,fase)") or []
+def prazos_do_crm(gc, listas, hoje):
+    """F1214 · data do caso mudada no CRM (prazo diferente de todo_prazo, a data da última sincronia) vai ao "Concluir em"
+    do To Do: remarcação no Planejado, Adicionar ao Meu Dia (prazo = hoje) e qualquer outra tela. A mudada no To Do iguala
+    os dois antes (migrar.py), então não volta. Só data de hoje em diante: as divergências antigas ficam com o To Do."""
+    casos = _rest("GET", f"/rest/v1/casos?todo_task_id=not.is.null&fase=neq.encerrado&prazo=gte.{hoje}"
+                  "&select=id,prazo,todo_prazo,todo_task_id,origem_lista&limit=1000") or []
     r = collections.Counter()
-    for k in {(x.get("casos") or {}).get("id"): x.get("casos") or {} for x in linhas}.values():
-        if k.get("prazo") != hoje or k.get("todo_prazo") == hoje or k.get("fase") == "encerrado":
-            continue
-        lid, tid = listas.get(k.get("origem_lista")), k.get("todo_task_id")
-        if not (lid and tid):
-            r["meu_dia_sem_tarefa_no_todo"] += 1
-            continue
+    for k in [c for c in casos if c["prazo"] != c.get("todo_prazo")][:60]:   # por rodada: um engano não se espalha
+        lid = listas.get(k.get("origem_lista"))
         try:
-            gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{tid}", {"dueDateTime": _due(hoje)})
-            _rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}", {"todo_prazo": hoje}, prefer="return=minimal")
-            r["meu_dia_ao_todo"] += 1
-        except Exception as e:  # noqa: BLE001  uma falha não para as demais
-            r["falhou_meu_dia"] += 1
-            print("falha no Meu Dia:", type(e).__name__)
+            if not lid:
+                raise LookupError("lista não encontrada")
+            gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{k['todo_task_id']}", {"dueDateTime": _due(k["prazo"])})
+            _rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}", {"todo_prazo": k["prazo"]}, prefer="return=minimal")
+            r["prazo_do_crm_ao_todo"] += 1
+        except Exception as e:  # noqa: BLE001  tarefa mudou de lista ou sumiu: a próxima rodada tenta de novo
+            r["falhou_prazo_do_crm"] += 1
+            print("falha ao levar a data do caso:", type(e).__name__)
     return r
 
 
@@ -82,13 +80,13 @@ def remarcadas(gc, listas, hoje):
     tarefa do caso passa à data aberta mais próxima. Sem isso a data mudada no Planejado do CRM nunca chegava ao To Do."""
     subs = _rest("GET", "/rest/v1/andamento_tarefas?titulo=is.null&concluida_em=is.null&todo_task_id=is.null"
                  "&todo_lembrar=not.is.null&lembrar_em=not.is.null&limit=500"
-                 "&select=id,caso_id,lembrar_em,todo_lembrar,casos(id,prazo,todo_task_id,origem_lista)") or []
+                 "&select=id,caso_id,lembrar_em,todo_lembrar,casos(id,prazo,todo_task_id,origem_lista,fase)") or []
     r = collections.Counter()
     for s in [x for x in subs if x["lembrar_em"] != x["todo_lembrar"]]:
         k = s.get("casos") or {}
         lid, tid = listas.get(k.get("origem_lista")), k.get("todo_task_id")
         try:
-            if lid and tid:
+            if lid and tid and k.get("fase") != "encerrado":
                 abertas = _rest("GET", f"/rest/v1/andamento_tarefas?caso_id=eq.{s['caso_id']}&select=lembrar_em,titulo,concluida_em") or []
                 prazo = None if k.get("prazo") == s["todo_lembrar"] else k.get("prazo")   # o prazo era a data antiga
                 perto = data_mais_proxima(prazo, abertas, hoje)
@@ -219,7 +217,7 @@ def main():
     listas = {l.get("displayName"): l["id"] for l in gc.list_lists()}
     r_hist = historico(gc, listas, datetime.date.today().isoformat())
     r_hist.update(remarcadas(gc, listas, datetime.date.today().isoformat()))
-    r_hist.update(meu_dia_ao_todo(gc, listas, datetime.date.today().isoformat()))
+    r_hist.update(prazos_do_crm(gc, listas, datetime.date.today().isoformat()))
     for s in subs:
         # casos.todo_list_id não é preenchido; a lista do caso vem pelo nome (origem_lista), como nas outras pontes
         lid = s.get("todo_list_id") or listas.get((s.get("casos") or {}).get("origem_lista"))
