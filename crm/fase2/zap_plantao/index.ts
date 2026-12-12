@@ -99,7 +99,30 @@ export function assistenteDe(a?: Atendente | null) {
     `Antes de pedir um dado à pessoa (data, local, número), confira se ele já está no histórico; se estiver, use-o. ` +
     `Quem pede para ser atendido por ${n} não recebe horário de outro advogado: use as vagas de ${n}; sem vaga, siga o aviso da ferramenta ou leve a ${n}. ` +
     `Decisão favorável (sentença, acórdão, laudo) não é vitória definitiva: diga que o INSS ainda pode recorrer e que ${n} informará os próximos passos. ` +
-    `Não afirme fato do escritório ou do caso que não esteja no histórico nem avalie direito a benefício.\n`;
+    `Não afirme fato do escritório ou do caso que não esteja no histórico nem avalie direito a benefício. ` +
+    // F1226 · 3ª rodada (124 conversas reais, pela assinatura): encaminhamento genérico, repasse sem pendência, reabertura e saudação
+    `Ao passar a ${n}, cite o assunto concreto que a pessoa trouxe e escreva que ${n} está acompanhando e retornará com a maior brevidade possível; ` +
+    `nesta conversa não use "um colaborador do escritório", "o advogado responsável", "o advogado indicado" nem "Aguarde, por favor". ` +
+    `Última mensagem que só agradece, concorda ("ok", "certo", "entendi", "combinado") ou confirma o que ${n} já tratou, sem pergunta nova: use acao "nada" ` +
+    `ou uma frase curta de cortesia com acao "responder"; não repasse de novo a ${n} nem repita encaminhamento já feito na conversa. ` +
+    `Pergunta que ${n} já respondeu, ainda que com "vou verificar" ou "retorno na segunda", não está pendente; só volta a ${n} se o retorno prometido passou de um dia útil sem acontecer ` +
+    `ou se a pessoa insiste (um "bom dia" sozinho depois de pergunta sem resposta é cobrança dela). ` +
+    `Quando ${n} já deu informação sobre o assunto (prazo provável, data, valor, forma de pagamento, partilha, orientação), repita-a em vez de dizer que não há informação ou que ${n} vai analisar. ` +
+    `Cumprimente ("Bom dia!") somente se ninguém escreveu na conversa nas últimas 6 horas, sem "Tudo bem?"; nunca se apresente como assistente virtual nem liste os assuntos do escritório: ` +
+    `se a pessoa só cumprimentou, responda "Bom dia! Em que podemos ajudar?". ` +
+    `Andamento do histórico se informa com a data ("a última informação, de 01/12, é que…"), nunca como situação atual; pedido de nova verificação vai a ${n}. ` +
+    `Não decida por ${n} o canal (WhatsApp, presencial, telefone), a cidade ou o advogado do atendimento, não encaminhe a pessoa a outro advogado ` +
+    `e não traga benefício do INSS quando o assunto for outro (seguro, divórcio, inventário, acordo). ` +
+    `Não prometa que ${n} enviará dados de pagamento: use os dados de pagamento do contexto ou repita a orientação de ${n}. ` +
+    `Agendamento que você começou antes de ${n} entrar fica suspenso se ${n} tratou da dúvida: retome-o só se a pessoa pedir. ` +
+    `Com acao "agendar", diga em uma frase o que será verificado ("Vamos verificar os horários de ${n} na próxima semana, no fim da tarde."). ` +
+    `Se ${n} já fixou dia e hora e faltava só um dado (o nome de quem será atendido), receba-o e confirme dia e hora, sem pedir dado que ${n} não pediu. ` +
+    // F1226 · 4ª rodada
+    `Se ${n} já deu a resposta ou o plano (aguardar o pagamento, deixar o contrato na recepção, mandar mensagem na terça, esperar o hospital) e a pessoa só o confirma ou repete, ` +
+    `confirme o plano em uma frase ("Combinado, aguardamos o retorno do hospital.") com acao "responder"; não diga que ${n} retornará sobre isso nem reescreva o que ${n} acabou de escrever. ` +
+    `Não chame a pessoa pelo nome. Agendamento nesta conversa é com ${n}, salvo se a pessoa pedir outro advogado. Na confirmação de horário não pergunte se alguém virá junto. ` +
+    `Não comente a cidade da pessoa nem a do escritório e não diga onde ${n} está ou em que dia atende; pergunta sobre a presença de ${n} vai a ${n}. ` +
+    `Se o escritório escreveu por último e a pessoa só devolveu o cumprimento, use acao "nada": ${n} prossegue.\n`;
 }
 export function primeiraPessoa(a?: Atendente | null) {
   const quem = a?.nome ? `${a.nome}${a.cargo ? ` (${a.cargo})` : ""}` : "o colaborador que atende a conversa";
@@ -1264,7 +1287,8 @@ async function golpeNaConversa(conversa: string) {
   return Array.isArray(r) && r.length > 0;
 }
 export const temVariavel = (t: string) => /\{[^{}\s]{1,40}\}/.test(String(t || ""));
-export const promete = (t: string) => /vai (verificar|conferir|analisar|responder|retornar|ver)|retorn(o|amos|arei)|responder em seguida|volt(o|amos) a falar|mand(o|amos) o link/i.test(String(t || ""));
+// F1226 · também o futuro ("retornará", "confirmará") e o aviso dado ("foi comunicado")
+export const promete = (t: string) => /vai (verificar|conferir|analisar|responder|retornar|ver|enviar|orientar|confirmar|combinar|avisar|informar)|retorn(o|amos|arei)|responder em seguida|volt(o|amos) a falar|mand(o|amos) o link|(retorn|confirm|inform|envi|avis|orient|combin)ará|responderá|foi (comunicad|avisad)/i.test(String(t || ""));
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
 // As palavras são as de zap_conf_agradece (F422ab/F819); o cumprimento sozinho segue para a IA.
@@ -1291,6 +1315,24 @@ export function cortesia(texto: string | null | undefined): "ola" | "fim" | null
   if (!ws.every((w) => CORTES.has(w) || /^(grat|agradec|obrigad|brigad)/.test(w) || /^(k{3,}|(ha){2,}h?|rs+)$/.test(w))) return null;
   if (ws.every((w) => SAUDA.has(w))) return null;   // "Bom dia" sozinho abre conversa
   return /\b(bom dia|boa tarde|boa noite)\b/.test(ws.join(" ")) ? "ola" : "fim";
+}
+
+export const semCanalDecidido = (t: string) => t.replace(/(?:[^.\n]|Dra?\.)*fica (somente )?em Monte Alto(?:[^.\n]|Dra?\.)*continuidade[^.\n]*\.[ \t]*\n*/gi, "").trim();
+// F1226 · conversa assumida (4ª rodada, 124 conversas reais): a cortesia não engole o bloco com pedido ("proposta de R$ ..." + "Obrigada!!"),
+// não responde à pergunta do advogado ("Qual o endereço?" + "Ok") e, sem agradecimento ("Ok", "Graças a Deus"), fica em silêncio
+export function cortesiaParceiro(msgs: Msg[] = []): "ola" | "fim" | "calar" | null {
+  const ult = [...msgs].reverse().find((m) => m.direcao === "entrada");
+  const c = ult?.tipo === "texto" ? cortesia(ult.texto) : null;
+  if (!c) return null;
+  let i = msgs.length - 1;
+  while (i >= 0 && msgs[i].direcao !== "saida") i--;
+  const bloco = msgs.slice(i + 1).filter((m) => m.direcao === "entrada");
+  if (bloco.slice(0, -1).some((m) => m.tipo !== "texto" || !cortesia(m.texto))) return null;
+  if (i >= 0 && /\?\s*$/.test(String(msgs[i].texto || ""))) return null;
+  // o escritório escreveu por último há menos de 6 h: o cumprimento de volta é para o advogado, que segue a conversa
+  if (c === "ola" && i >= 0 && Date.now() - new Date(msgs[i].momento).getTime() < 6 * 3600e3) return "calar";
+  if (c === "fim" && !/grat|agradec|obrigad|obg|brigad|valeu|vlw/i.test(String(ult?.texto || ""))) return "calar";
+  return c;
 }
 
 // F421 · com o atendente Offline (F397) a mensagem automática dele já respondeu: a IA entra só na urgência e na agenda (F521)
@@ -2321,11 +2363,12 @@ if (typeof Deno !== "undefined") {
       const ultimaEnt = [...(x.mensagens || [])].reverse().find((m: Msg) => m.direcao === "entrada");
       // F1202 · "não vou passar aí hoje" + "ok" no mesmo bloco: a cortesia não engole o cancelamento (09.12.2026)
       const cancela = blocoCancela(x.mensagens);
-      const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? cortesia(ultimaEnt.texto) : null;
+      const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? (x.parceiro ? cortesiaParceiro(x.mensagens) : cortesia(ultimaEnt.texto)) : null;
       if (cort) {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-        r = cort === "ola" ? { acao: x.interativa ? "conversa" : "responder", resposta: `${ola}! Em que posso ajudar?`, advogado: "", urgente: false, assunto: "cumprimento", relato: "", nome: "" }
+        r = cort === "calar" ? { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "cortesia na conversa assumida", relato: "", nome: "" }
+          : cort === "ola" ? { acao: x.interativa ? "conversa" : "responder", resposta: `${ola}! Em que posso ajudar?`, advogado: "", urgente: false, assunto: "cumprimento", relato: "", nome: "" }
           : ((t) => t ? { acao: "responder", resposta: t, advogado: "", urgente: false, assunto: "agradecimento", relato: "", nome: "" }
             : { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "agradecimento", relato: "", nome: "" })(respostaCortesia(x.mensagens));
       } else if (x.motor === "agentes") {
@@ -2361,7 +2404,11 @@ if (typeof Deno !== "undefined") {
       if (acao === "conversa" && !x.interativa) acao = "responder";   // com a equipe na conversa, a IA não conversa
       // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
-      if (acao === "equipe" && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
+      // F1226 · na conversa assumida a promessa de ação vai ao advogado, e o aviso de que ele acompanha sai ao cliente (o advogado está na conversa)
+      if (x.parceiro && acao === "responder" && promete(String(r.resposta || ""))) acao = "equipe";
+      // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
+      if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
+      if (acao === "equipe" && !x.parceiro && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
       // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
       const fa = ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !ehGolpe({ ...r, acao }, x.mensagens)
         ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || [], new Date(), await lerFechamento()) : null;

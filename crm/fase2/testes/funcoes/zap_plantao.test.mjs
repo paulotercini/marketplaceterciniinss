@@ -1271,5 +1271,19 @@ console.log("F1202 ok");
   assert.match(t, /exige acao "equipe"/);
   assert.match(t, /o INSS ainda pode recorrer/);
   assert.match(t, /aceitou sem ressalva estão combinados/);
+  // F1226 · 3ª rodada: encaminhamento nomeado, cortesia sem repasse, saudação e promessa no futuro
+  const t2 = m.assistenteDe({ nome: "Dr. Teste" });
+  for (const k of ['não use "um colaborador do escritório"', 'use acao "nada"', "Em que podemos ajudar?", "nunca como situação atual", "sem pedir dado que Dr. Teste não pediu"])
+    assert.ok(t2.includes(k), k);
+  assert.equal(m.promete("O Dr. Marcos foi comunicado e vai conferi-los."), true);
+  assert.equal(m.promete("Ela retornará com a maior brevidade possível."), true);
+  assert.equal(m.promete("Fica confirmado para segunda-feira, 23/11, às 11h30."), false);
+  const mm = (d, t, h = "2026-12-01T12:00:00Z") => ({ direcao: d, por_bot: false, tipo: "texto", texto: t, momento: h });
+  assert.equal(m.cortesiaParceiro([mm("saida", "Qual o endereço de vocês?"), mm("entrada", "Ok")]), null);
+  assert.equal(m.cortesiaParceiro([mm("saida", "Mensagem recebida."), mm("entrada", "Proposta de R$ 6.000,00 à vista"), mm("entrada", "Obrigada!!")]), null);
+  assert.equal(m.cortesiaParceiro([mm("saida", "Vou verificar para você."), mm("entrada", "Ok")]), "calar");
+  assert.equal(m.cortesiaParceiro([mm("saida", "Agendei para você."), mm("entrada", "Obrigada")]), "fim");
+  assert.ok(m.assistenteDe({ nome: "Dr. Teste" }).includes("Não chame a pessoa pelo nome"));
+  assert.equal(m.semCanalDecidido("O escritório fica em Monte Alto, e a Dra. X dará continuidade pelo WhatsApp.\n\nDra. X retornará."), "Dra. X retornará.");
   console.log("F1211 ok");
 }
