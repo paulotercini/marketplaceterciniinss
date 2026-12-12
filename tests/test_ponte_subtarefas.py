@@ -102,3 +102,38 @@ def test_lembretes_do_crm(monkeypatch):
     assert r["lembrete_do_crm_ao_todo"] == 1
     assert g.feitos == [("PATCH", "/me/todo/lists/af/tasks/T", {"dueDateTime": p._due("2027-01-25")})]
     assert ("PATCH", "/rest/v1/lembretes?id=eq.l1", {"todo_prazo": "2027-01-25"}) in chamadas
+
+
+def test_decidir_caso_lembrete():
+    d, h = p.decidir_caso_lembrete, "2026-12-12"
+    # data gravada no caso pela primeira vez (o defeito de 12.12): vai ao lembrete, não cria segunda data
+    assert d({"prazo": "2027-01-25", "todo_prazo": None}, {"proximo_em": "2026-12-12"}, h) == "lembrete"
+    assert d({"prazo": "2027-01-25", "todo_prazo": "2026-12-12"}, {"proximo_em": "2026-12-12"}, h) == "lembrete"
+    # To Do mudou o lembrete: o caso acompanha; mudaram os dois: o To Do prevalece
+    assert d({"prazo": "2027-01-25", "todo_prazo": "2027-01-25"}, {"proximo_em": "2027-02-10"}, h) == "caso"
+    assert d({"prazo": "2027-01-30", "todo_prazo": "2027-01-25"}, {"proximo_em": "2027-02-10"}, h) == "caso"
+    assert d({"prazo": "2027-01-25", "todo_prazo": None}, {"proximo_em": "2027-01-25"}, h) == "marcar"
+    assert d({"prazo": "2027-01-25", "todo_prazo": "2027-01-25"}, {"proximo_em": "2027-01-25"}, h) is None
+    # data vencida não vai ao To Do; lembrete sem data não apaga a do caso
+    assert d({"prazo": "2026-11-01", "todo_prazo": None}, {"proximo_em": "2026-12-20"}, h) is None
+    assert d({"prazo": "2027-01-25", "todo_prazo": "2027-01-25"}, {"proximo_em": None}, h) is None
+
+
+def test_caso_e_lembrete(monkeypatch):
+    chamadas = []
+    casos = [{"id": "c1", "cliente_id": "A", "prazo": "2027-01-25", "todo_prazo": None},
+             {"id": "c2", "cliente_id": "B", "prazo": "2027-01-25", "todo_prazo": None},   # cliente com dois casos: fica de fora
+             {"id": "c3", "cliente_id": "B", "prazo": "2027-01-26", "todo_prazo": None}]
+    lembs = [{"id": "l1", "cliente_id": "A", "proximo_em": "2026-12-12"},
+             {"id": "l2", "cliente_id": "B", "proximo_em": "2026-12-12"}]
+
+    def rest(metodo, caminho, corpo=None, prefer=None):
+        chamadas.append((metodo, caminho, corpo))
+        if metodo == "GET":
+            return casos if "/casos?" in caminho else lembs
+    monkeypatch.setattr(p, "_rest", rest)
+    r = p.caso_e_lembrete("2026-12-12")
+    assert r == {"caso_lembrete_lembrete": 1}
+    assert [c for c in chamadas if c[0] == "PATCH"] == [
+        ("PATCH", "/rest/v1/lembretes?id=eq.l1", {"proximo_em": "2027-01-25"}),
+        ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2027-01-25"})]

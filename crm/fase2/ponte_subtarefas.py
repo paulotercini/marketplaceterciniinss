@@ -75,6 +75,50 @@ def prazos_do_crm(gc, listas, hoje):
     return r
 
 
+def decidir_caso_lembrete(k, l, hoje):
+    """Caso sem tarefa no To Do de cliente cuja tarefa está em Aposentadorias Futuras: quem cede a data. casos.todo_prazo
+    guarda a data do lembrete na última conferência. "lembrete" = a data do caso vai ao lembrete (e dele ao To Do);
+    "caso" = a do lembrete (To Do) vai ao caso; "marcar" = iguais, só anota; None = nada a fazer."""
+    kp, kt, lp = k.get("prazo"), k.get("todo_prazo"), l.get("proximo_em")
+    if kp == lp:
+        return "marcar" if kt != lp else None
+    crm_mudou, lembrete_mudou = kp != kt, kt is not None and lp != kt
+    if crm_mudou and not lembrete_mudou:
+        return "lembrete" if kp >= hoje else None      # data vencida não vai ao To Do
+    return "caso" if lp else None                        # no conflito o To Do prevalece; data nunca é apagada
+
+
+def caso_e_lembrete(hoje):
+    """F1221 · a data do caso sem tarefa e a do lembrete do mesmo cliente passam a ser uma só. Antes, a data gravada no
+    caso ficava ao lado da antiga do To Do (duas datas na ficha). Só cliente com um caso desses e um lembrete ligado."""
+    casos = _rest("GET", "/rest/v1/casos?todo_task_id=is.null&fase=neq.encerrado&prazo=not.is.null"
+                  "&select=id,cliente_id,prazo,todo_prazo&limit=1000") or []
+    lembs = _rest("GET", "/rest/v1/lembretes?tipo=eq.aposentadoria_futura&ativo=eq.true&detalhes->>todo_task_id=not.is.null"
+                  "&select=id,cliente_id,proximo_em&limit=2000") or []
+    por_cliente = collections.Counter(c["cliente_id"] for c in casos)
+    n_lemb = collections.Counter(l["cliente_id"] for l in lembs)
+    lemb = {l["cliente_id"]: l for l in lembs if n_lemb[l["cliente_id"]] == 1}
+    r = collections.Counter()
+    for k in casos:
+        l = lemb.get(k["cliente_id"])
+        acao = decidir_caso_lembrete(k, l, hoje) if l and por_cliente[k["cliente_id"]] == 1 else None
+        try:
+            if acao == "lembrete":
+                _rest("PATCH", f"/rest/v1/lembretes?id=eq.{l['id']}", {"proximo_em": k["prazo"]}, prefer="return=minimal")
+                _rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}", {"todo_prazo": k["prazo"]}, prefer="return=minimal")
+            elif acao == "caso":
+                _rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}", {"prazo": l["proximo_em"], "todo_prazo": l["proximo_em"]},
+                      prefer="return=minimal")
+            elif acao == "marcar":
+                _rest("PATCH", f"/rest/v1/casos?id=eq.{k['id']}", {"todo_prazo": l["proximo_em"]}, prefer="return=minimal")
+            if acao:
+                r["caso_lembrete_" + acao] += 1
+        except Exception as e:  # noqa: BLE001  um caso não para os demais
+            r["falhou_caso_lembrete"] += 1
+            print("falha ao unir a data do caso à do lembrete:", type(e).__name__)
+    return r
+
+
 def lembretes_do_crm(gc, listas, hoje):
     """F1220 · data do lembrete (Aposentadorias Futuras) mudada no CRM vai ao "Concluir em" da tarefa, como prazos_do_crm
     faz com o caso; sem isso o To Do manteria a data antiga e a próxima leitura a mostraria ao lado da nova."""
@@ -238,6 +282,7 @@ def main():
     r_hist = historico(gc, listas, datetime.date.today().isoformat())
     r_hist.update(remarcadas(gc, listas, datetime.date.today().isoformat()))
     r_hist.update(prazos_do_crm(gc, listas, datetime.date.today().isoformat()))
+    r_hist.update(caso_e_lembrete(datetime.date.today().isoformat()))   # antes: o lembrete mudado aqui segue ao To Do
     r_hist.update(lembretes_do_crm(gc, listas, datetime.date.today().isoformat()))
     for s in subs:
         # casos.todo_list_id não é preenchido; a lista do caso vem pelo nome (origem_lista), como nas outras pontes
