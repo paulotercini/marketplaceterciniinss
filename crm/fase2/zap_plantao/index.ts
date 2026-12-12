@@ -95,6 +95,7 @@ export type Contexto = {
   andamentos?: { em: string; beneficio: string; texto: string }[];
   processos?: string[];   // F-NUMPROC · números dos processos abertos, só para o telefone principal da ficha
   anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
+  historico?: { texto: string; momento: string }[];   // F1204 · mensagens do escritório antes do último atendimento encerrado
   remarcar?: { rotulo: string | null; profissional: string | null; duvida?: boolean; ler?: boolean; classe?: string } | null;
   // F845 · o pedido do botão Agendar da ficha
   imagemIlegivel?: boolean;   // F1018 · foto de documento recente que não se lê
@@ -675,7 +676,14 @@ export function contexto(x: Contexto) {
       `Tempos medidos: ${TEMPOS_MEDIDOS} ` +
       `Sem parecer, sem chance de ganhar e sem valor. Use acao "responder". Se a pessoa pedir explicação que vai além disso, responda o que os andamentos permitem e use acao "equipe".\n` +
       `Se os andamentos não responderem, use acao "equipe", sem afirmar nem negar o que a pessoa disse.\n` : "") +
-    (x.anotacoes?.length ? `Anotações internas da equipe (as mais recentes; uso interno: nunca as cite, copie nem revele ao cliente):\n` +
+    (x.historico?.length ? `Mensagens anteriores do escritório a esta pessoa (atendimentos já encerrados, últimos 30 dias):\n` +
+      x.historico.map((h) => `- ${hora(h.momento)}: ${mascararMenosDatas(String(h.texto || "")).slice(0, 400)}`).join("\n") + `\n` : "") +
+    // F1204 · antes de dizer que alguém vai verificar, a IA procura a resposta no que o escritório já disse e anotou (Paulo, 11.12.2026)
+    ((x.historico?.length || x.anotacoes?.length) ? `Antes de dizer que alguém vai verificar, analisar ou responder, procure a resposta nas mensagens anteriores do escritório e nas anotações. ` +
+      `Se elas já registram a providência ou a resposta (agendado para tal data, documento analisado, o que falta), diga isso à pessoa com as suas palavras, ` +
+      `sem citar anotação nem quem a escreveu, e use acao "responder". Encaminhe à equipe somente o que esse material não responde. ` +
+      `Ato processual continua exigindo andamento do portal.\n` : "") +
+    (x.anotacoes?.length ? `Anotações internas da equipe (as mais recentes; uso interno: não as copie nem as atribua a ninguém; use o conteúdo conforme a regra acima):\n` +
       x.anotacoes.map((a) => `- ${hora(a.em)}, ${a.beneficio}: ${a.texto}`).join("\n") + `\n` +
       `Elas não comprovam ato processual: ` + ATO_SEM_PROVA + ` ` +
       `Leia-as antes de responder para saber o que de fato está ocorrendo. Se mostrarem providência pendente de quem escreve (assinar, trazer ` +
@@ -851,7 +859,7 @@ export const mascararMenosDatas = (s: string) => {
   const m = mascarar(s.replace(/(?<![\d.])\d{1,2}[./]\d{1,2}[./](?:19|20)\d{2}(?![\d.])/g, (d) => `§${datas.push(d) - 1}§`));
   return m.replace(/§(\d+)§/g, (_, i) => datas[+i]);
 };
-const ORIGEM_AND: Record<string, string> = { app: "anotação da equipe", todo: "anotação da equipe", mcp: "anotação da equipe", whatsapp: "anotação da equipe" };
+const ORIGEM_AND: Record<string, string> = { app: "anotação da equipe", todo: "anotação da equipe", mcp: "anotação da equipe", whatsapp: "anotação da equipe", zap_resumo: "resumo do WhatsApp" };
 // F494 · medianas dos processos do escritório (09.11.2026; o B31 documental informado pelo Paulo em 10.11.2026)
 export const TEMPOS_MEDIDOS = `INSS: auxílio por incapacidade por análise documental (Atestmed), de 2 a 3 semanas; aposentadoria, ` +
   `aproximadamente 1 mês e meio do pedido à decisão; BPC, aproximadamente 1 mês; auxílio-acidente, aproximadamente 3 meses e meio; revisão, ` +
@@ -872,17 +880,20 @@ export function andamentosPublicos(a: { casos?: AndCaso[] } | null, agora = new 
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 12));
 }
-// F895 · as 5 anotações mais recentes da equipe, para a IA saber o que de fato está pendente (Paulo, 30.11.2026)
+// F895 · anotações mais recentes da equipe, para a IA saber o que de fato está pendente (Paulo, 30.11.2026)
+// F1204 · 8 anotações de até 500 caracteres, sem as cópias de cada edição (a IA não via a providência já registrada)
 export function anotacoesEquipe(a: { casos?: AndCaso[] } | null) {
+  const vistas = new Set<string>();
   return (a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => ORIGEM_AND[x.origem])
-    .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
-    .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 5);
+    .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 500) })))
+    .sort((p, q) => Date.parse(q.em) - Date.parse(p.em))
+    .filter((x) => { const c = x.texto.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 80); if (vistas.has(c)) return false; vistas.add(c); return true; }).slice(0, 8);
 }
 export function promptAndamento(a: Andamento, agora = new Date()) {
   const hoje = agora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" });
   const quem = `${nomeDeTratamento(a.contato, a.cliente, a.relacao) || "sem nome de tratamento: escreva sem nome"}` + (a.relacao ? ` (${a.relacao} de ${a.cliente || "o cliente"})` : "");
   const casos = (a.casos || []).map((k, i) => {
-    const ands = (k.andamentos || []).map((x) =>
+    const ands = (k.andamentos || []).slice(0, 12).map((x) =>   // F1204 · o banco passou a mandar até 40
       `  - registrado em ${hora(x.em)} (${ORIGEM_AND[x.origem] || "portal " + x.origem}): ${mascararMenosDatas(x.texto).slice(0, 400)}`).join("\n");
     const sug = k.etapa_sugerida ? `; pelos fatos dos portais a etapa é "${k.etapa_sugerida}" desde ${k.etapa_sugerida_desde || "data não informada"}` : "";
     const t = k.trf3;   // F494 · a fila do gabinete no TRF3 (casos.trf3, crm/trf3_ordem.py)
