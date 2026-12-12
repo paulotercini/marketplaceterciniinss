@@ -12,7 +12,7 @@ Aplicação pró-segurado. Abre espaço para flexibilização em casos excepcion
 
 ### Tema 173 STF
 
-Tese. BPC deferido a estrangeiro residente legalmente no Brasil.
+Tese. "Os estrangeiros residentes no País são beneficiários da assistência social prevista no artigo 203, inciso V, da Constituição Federal, uma vez atendidos os requisitos constitucionais e legais." (RE 587.970, Plenário, julgado em 20/04/2017; auditoria 12/12/2026, corrigida a síntese anterior). [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STF-RG-173]
 
 Fonte oficial em https://portal.stf.jus.br
 
@@ -44,11 +44,11 @@ Aplicação pró-segurado.
 
 ### Tema 369 TNU
 
-Tese. Na aplicação do parágrafo único do art. 34 do Estatuto do Idoso e do art. 20, §14, da LOAS, a renda per capita se calcula com a exclusão do valor de 1 salário mínimo do benefício de idoso ou de pessoa com deficiência, e só o que exceder esse valor entra na divisão (auditoria 03/10/2026).
+Tese. Benefício previdenciário de valor superior a 1 salário mínimo recebido por idoso ou pessoa com deficiência do núcleo familiar entra pelo valor integral no cálculo da renda per capita, sem dedução de 1 salário mínimo. Tese adversa ao segurado; sustentar a miserabilidade pelas circunstâncias concretas (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia].
 
 Fonte oficial em https://www.cjf.jus.br
 
-Aplicação em contraste. Serve para distinguir natureza de benefícios cumuláveis.
+Aplicação. Antes do requerimento, conferir se algum membro do núcleo familiar recebe benefício acima de 1 salário mínimo; havendo, instruir o pedido com as despesas e a situação concreta do grupo familiar (auditoria 12/12/2026).
 
 ### Enunciado 17 CRPS
 

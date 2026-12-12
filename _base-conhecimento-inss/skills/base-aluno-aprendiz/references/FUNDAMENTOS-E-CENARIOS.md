@@ -32,7 +32,7 @@ Reconhecimento amplo do tempo de aluno-aprendiz.
 
 ### Súmula 18 TNU
 
-Cômputo com retribuição, mesmo indireta, à conta do orçamento, como contraprestação por labor na execução de bens e serviços para terceiros, sem recorte temporal (redação revista em 14/02/2020, Tema 216) [NÃO CONFIRMADO] (auditoria 03/10/2026).
+Súmula 18/TNU, com redação alterada no julgamento do Tema 216/TNU (PEDILEF 0525048-76.2017.4.05.8100/CE, j. 14/02/2020, trânsito em 06/05/2020): o cômputo do tempo de aluno-aprendiz exige a comprovação de que, durante o aprendizado, houve simultaneamente "(i) retribuição consubstanciada em prestação pecuniária ou em auxílios materiais; (ii) à conta do Orçamento; (iii) a título de contraprestação por labor; (iv) na execução de bens e serviços destinados a terceiros". Não há recorte temporal. [Tese do Tema 216 conferida no portal do CJF em 04/10/2026; texto atual do verbete da Súmula 18 NÃO CONFIRMADO na página oficial] (auditoria 12/12/2026).
 
 ### PEDILEFs TNU
 

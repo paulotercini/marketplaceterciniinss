@@ -96,21 +96,27 @@ Ao redigir petição inicial invocando o Tema 629, a skill peticao-previdenciari
 
 RE 586.068/PR, Plenário do STF, Redator para o acórdão Min. Gilmar Mendes, j. 09/11/2023, DJe 31/01/2024.
 
-**Tese 1** — É possível aplicar o art. 741, parágrafo único, do CPC/73 (atual art. 535, §5º, CPC/2015) aos feitos submetidos ao procedimento sumaríssimo, desde que o trânsito em julgado da fase de conhecimento seja posterior a 27/08/2001.
+**Tese 1.** É possível aplicar o art. 741, parágrafo único, do CPC/73 (atual art. 535, §5º, CPC/2015) aos feitos submetidos ao procedimento sumaríssimo, desde que o trânsito em julgado da fase de conhecimento seja posterior a 27/08/2001.
 
-**Tese 2** — É admissível a invocação da inexigibilidade quando o título judicial se fundar em aplicação ou interpretação incompatível com a Constituição, conforme pronunciamento do Plenário do STF, seja no controle difuso ou concentrado.
+**Tese 2.** É admissível a invocação da inexigibilidade quando o título judicial se fundar em aplicação ou interpretação incompatível com a Constituição, conforme pronunciamento do Plenário do STF, seja no controle difuso ou concentrado.
 
-**Tese 3** — O art. 59 da Lei 9.099/95 não impede a desconstituição da coisa julgada quando o título executivo judicial contrariar interpretação da Suprema Corte, admitindo (i) impugnação ao cumprimento de sentença (quando o pronunciamento do STF é anterior ao trânsito em julgado) ou (ii) simples petição, no prazo equivalente ao da ação rescisória (2 anos), quando o pronunciamento é posterior ao trânsito.
+**Tese 3.** O art. 59 da Lei 9.099/1995 não impede a desconstituição da coisa julgada quando o título executivo judicial estiver em contrariedade à interpretação ou ao sentido da norma conferido pela Suprema Corte, sendo admissível o manejo de simples petição, a ser apresentada em prazo equivalente ao da ação rescisória.
 
-Status em março/2026 — embargos de declaração de amicus curiae (IBDP) estavam pendentes ao menos até fevereiro de 2025, questionando o termo inicial do prazo bienal quando o pronunciamento constitucional é muito anterior. Verificar no portal do STF antes de aplicar.
+**Tese 3.1.** Em cada caso, o Supremo Tribunal Federal poderá definir os efeitos temporais de seus precedentes vinculantes e sua repercussão sobre a coisa julgada, estabelecendo, inclusive, a extensão da retroação para fins da simples petição acima referida ou mesmo o seu não cabimento, diante do grave risco de lesão à segurança jurídica ou ao interesse social.
+
+**Tese 3.2.** Na ausência de manifestação expressa, os efeitos retroativos de eventual desconstituição da coisa julgada não excederão cinco anos da data da apresentação da simples petição acima referida, a qual deverá ser proposta no prazo decadencial de dois anos, contados do trânsito em julgado de decisão do STF.
+
+**Tese 4.** O art. 59 da Lei 9.099/1995 também não impede a arguição de inexigibilidade quando o título executivo judicial estiver em contrariedade à interpretação ou ao sentido da norma conferido pela Suprema Corte, seja a decisão do Supremo Tribunal Federal anterior ou posterior ao trânsito em julgado da decisão exequenda, salvo preclusão (CPC, arts. 525, caput, e 535, caput).
+
+Status: os embargos de declaração do IBDP não foram conhecidos, e o Plenário, de ofício, modificou as teses para adequá-las à AR 2.876-QO/DF (RE 586.068 ED/PR, Rel. Min. Gilmar Mendes, j. 09/03/2026); trânsito em julgado em 30/05/2026 (auditoria 12/12/2026). [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STF-RG-100 e STF-PECA-15386694864]
 
 ### Instrumentos processuais por cenário
 
-**Cenário A — Pronunciamento do STF anterior ao trânsito em julgado da decisão do JEF**
-Instrumento adequado é a impugnação ao cumprimento de sentença (art. 535, §5º, CPC/2015), arguindo a inexigibilidade do título. Prazo conforme o art. 525, §1º, I, CPC.
+**Cenário A. Inexigibilidade arguida na impugnação ao cumprimento de sentença, com pronunciamento do STF anterior ou posterior ao trânsito em julgado da decisão do JEF, salvo preclusão (auditoria 12/12/2026)**
+Instrumento adequado é a impugnação ao cumprimento de sentença (art. 535, III e § 5º, CPC/2015), arguindo a inexigibilidade do título, cabível seja a decisão do STF anterior ou posterior ao trânsito em julgado da decisão exequenda, salvo preclusão (Tema 100/STF, tese 4). Prazo do art. 535, caput, CPC (auditoria 12/12/2026).
 
 **Cenário B — Pronunciamento do STF posterior ao trânsito em julgado da decisão do JEF**
-Instrumento adequado é a petição simples nos autos (não é ação rescisória), no prazo de 2 anos contados do pronunciamento do STF.
+Instrumento adequado é a simples petição nos autos (não é ação rescisória), no prazo decadencial de 2 anos contados do trânsito em julgado da decisão do STF, com efeitos retroativos limitados a cinco anos da data da petição, salvo manifestação expressa do STF (Tema 100/STF, teses 3.1 e 3.2; auditoria 12/12/2026).
 
 ### Requisitos cumulativos
 
@@ -130,6 +136,9 @@ O Tema 100 é uma via de mão dupla. Para o INSS, serve como ferramenta de recup
 3. Pronunciamento do STF é de Turma ou monocrático, e não do Plenário
 4. A questão constitucional do caso concreto não é idêntica à decidida pelo STF
 5. Irrepetibilidade de valores de natureza alimentar recebidos de boa-fé
+6. Retroação limitada a cinco anos contados da apresentação da simples petição, salvo manifestação expressa do STF (tese 3.2) (auditoria 12/12/2026)
+7. Modulação do precedente invocado que afaste a retroação ou o cabimento da simples petição (tese 3.1) (auditoria 12/12/2026)
+8. Preclusão da arguição de inexigibilidade (tese 4) (auditoria 12/12/2026)
 
 ---
 
@@ -264,7 +273,7 @@ O TRF4 reconheceu que o acolhimento do pleito rescindente não impede o exame, e
 Fundamento normativo é o art. 485, IV, CPC. Requisito essencial é improcedência fundada em falta de provas e obtenção de novas provas. Não há prazo para a nova ação. Risco principal é a vedação de aplicação retroativa pelo STJ a processos já transitados.
 
 ### Via 2 — Petição simples/impugnação em JEFs (Tema 100/STF)
-Fundamento normativo é o art. 535, §5º, CPC. Requisito essencial é incompatibilidade com decisão do Plenário do STF e trânsito posterior a 27/08/2001. Prazo é de 2 anos do pronunciamento do STF. Risco principal é a restrição a questões constitucionais decididas pelo Plenário.
+Fundamento normativo é o art. 535, §5º, CPC. Requisito essencial é incompatibilidade com decisão do Plenário do STF e trânsito posterior a 27/08/2001. Prazo decadencial é de 2 anos contados do trânsito em julgado da decisão do STF, com retroação limitada a cinco anos da data da simples petição, salvo manifestação expressa do STF (Tema 100/STF, tese 3.2; auditoria 12/12/2026). Risco principal é a restrição a questões constitucionais decididas pelo Plenário.
 
 ### Via 3A — Rescisória por prova nova (art. 966, VII, CPC)
 Requisito essencial é prova preexistente, inacessível por motivo alheio à parte, suficiente por si só para alterar o resultado. Prazo é de 2 anos da descoberta da prova, limitado a 5 anos do trânsito. Risco principal é que PPP emitido após trânsito não configura prova nova.

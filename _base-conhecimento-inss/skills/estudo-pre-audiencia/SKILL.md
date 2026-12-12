@@ -1,6 +1,6 @@
 ---
 name: estudo-pre-audiencia
-description: Gera o ESTUDO PRÉ-AUDIÊNCIA, documento INTERNO do advogado, em tópicos curtos, para preparar audiência de instrução previdenciária, depoimento pessoal do cliente e testemunhas. Irmã da estudo-pre-pericia, para o ato de audiência. Use SEMPRE que mencionar estudo pré-audiência, preparar audiência, reunião antes da audiência, preparar testemunha, roteiro de audiência, ponto decisivo da audiência, depoimento pessoal, audiência de instrução, audiência rural, audiência de união estável, testemunha de tempo especial, justificação judicial. Identifica o fato que a audiência existe para provar por matéria, rural em economia familiar, união estável, vínculo sem registro, desemprego involuntário, tempo especial por testemunha (Súmula 198/TFR). Prepara o que cada testemunha confirma com conhecimento próprio e as perguntas prováveis do juiz e do INSS. Cruza com estudo-pre-pericia e as skills de matéria. NÃO use para perícia nem para o entregável ao cliente.
+description: Gera o ESTUDO PRÉ-AUDIÊNCIA, documento INTERNO do advogado, em tópicos curtos, para preparar audiência de instrução previdenciária, depoimento pessoal do cliente e testemunhas. Irmã da estudo-pre-pericia, para o ato de audiência. Use SEMPRE que mencionar estudo pré-audiência, preparar audiência, reunião antes da audiência, preparar testemunha, roteiro de audiência, ponto decisivo da audiência, depoimento pessoal, audiência de instrução, audiência rural, audiência de união estável, testemunha de tempo especial, justificação judicial. Identifica o fato que a audiência existe para provar por matéria, rural em economia familiar, união estável, vínculo sem registro, desemprego involuntário, tempo especial com prova testemunhal complementar à perícia judicial (Súmula 198/TFR; auditoria 12/12/2026). Prepara o que cada testemunha confirma com conhecimento próprio e as perguntas prováveis do juiz e do INSS. Cruza com estudo-pre-pericia e as skills de matéria. NÃO use para perícia nem para o entregável ao cliente.
 ---
 
 # Estudo Pré-Audiência — Preparação Interna de Instrução, Depoimento e Testemunhas
@@ -73,7 +73,7 @@ O fato é a situação de desemprego involuntário após o último vínculo, par
 
 ### Tempo especial com empresa extinta
 
-O fato é a exposição ao agente nocivo quando não há PPP possível. Testemunha boa é colega da MESMA função e setor, que descreve o ambiente (barulho em que se falava aos gritos, poeira, produto químico, frio de câmara). A audiência sustenta a perícia por similaridade (Súmula 198/TFR). Consultar `defesa-probatoria-especial` e a `base-especial-*` do agente.
+O fato é a exposição ao agente nocivo quando não há PPP possível. Testemunha boa é colega da MESMA função e setor, que descreve o ambiente (barulho em que se falava aos gritos, poeira, produto químico, frio de câmara). A audiência complementa a perícia judicial exigida pela Súmula 198/TFR; a perícia indireta ou por similaridade é admitida pela jurisprudência quando a empresa está extinta (auditoria 12/12/2026). Consultar `defesa-probatoria-especial` e a `base-especial-*` do agente.
 
 ### Justificação administrativa ou judicial
 

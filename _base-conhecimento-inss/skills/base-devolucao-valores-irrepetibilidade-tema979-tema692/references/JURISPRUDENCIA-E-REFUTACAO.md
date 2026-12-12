@@ -4,15 +4,15 @@
 
 ### Tema 979/STJ
 
-Erro administrativo: valores repetíveis, com desconto de até 30%, salvo boa-fé objetiva comprovada pelo segurado. Modulação para processos distribuídos a partir da publicação do acórdão, em 23/04/2021 [NÃO CONFIRMADO] (auditoria 03/10/2026). Fonte oficial em https://www.stj.jus.br
+Erro administrativo: valores repetíveis, com desconto de até 30%, salvo boa-fé objetiva comprovada pelo segurado, sobretudo pela demonstração de que não lhe era possível constatar o pagamento indevido. Modulação para processos distribuídos na primeira instância a partir da publicação do acórdão, em 23/04/2021 (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, espelho STJ-ESP-000773516, item 7 da ementa]. Fonte oficial em https://www.stj.jus.br
 
-### Tema 692/STJ (REsp 1.401.560/MT) (auditoria 03/10/2026)
+### Tema 692/STJ (REsp 1.401.560/MT, revisado na Pet 12.482/DF em 11/05/2022) (auditoria 03/10/2026; revisão incluída na auditoria 12/12/2026)
 
 Reforma de tutela antecipada. Tese adversa: obriga a devolução, por desconto de até 30% do benefício em manutenção. O caminho do segurado é a distinção, quando o valor cobrado não decorreu da tutela revogada. Fonte oficial em https://www.stj.jus.br
 
 ### Súmula 34/AGU
 
-Trata de servidor público que recebe de boa-fé valores pagos por errônea interpretação da lei pela Administração. A redação da Portaria AGU 516/2025 admite o ressarcimento em erro de cálculo ou operacional, salvo boa-fé objetiva comprovada. No RGPS a súmula serve só por analogia, ao lado do Tema 979/STJ (auditoria 03/10/2026). Fonte oficial em https://www.gov.br/agu/pt-br/composicao/cgu/cgu/sumula
+Trata de servidor público que recebe de boa-fé valores pagos por errônea interpretação da lei pela Administração. A redação da Portaria AGU 516/2025 [NÃO CONFIRMADO na página oficial da AGU nem no DOU; nova redação de setembro de 2025 localizada apenas em notícias] (auditoria 12/12/2026) admite o ressarcimento em erro de cálculo ou operacional, salvo boa-fé objetiva comprovada. No RGPS a súmula serve só por analogia, ao lado do Tema 979/STJ (auditoria 03/10/2026). Fonte oficial em https://www.gov.br/agu/pt-br/composicao/cgu/cgu/sumula
 
 ### CF, art. 5º, LV (auditoria 03/10/2026)
 

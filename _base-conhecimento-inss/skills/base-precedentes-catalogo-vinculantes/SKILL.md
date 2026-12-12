@@ -93,7 +93,7 @@ Pelos precedentes catalogados, identifica-se um conjunto de teses estratégicas 
 - Tema 422/STJ (conversão tempo especial após 1998).
 - Tema 942/STF (servidor público até EC 103/2019).
 - Tema 709/STF (vedação retorno atividade especial após aposentadoria).
-- Tema 1031/STJ (vigilante após EC 103/2019).
+- Tema 1031/STJ (vigilante) está sobrestado e foi superado pelo Tema 1209/STF (RE 1.368.225, Plenário, 18/02/2026), tese: "A atividade de vigilante, com ou sem o uso de arma de fogo, não se caracteriza como especial, para fins de concessão da aposentadoria de que trata o art. 201, § 1º, da Constituição." Não citar o Tema 1031 como fundamento favorável (auditoria 12/12/2026).
 - Tema 998/STJ (auxílio-doença em atividade especial).
 - Tema 174/TNU (NHO-01 ou NR-15 para ruído).
 - Tema 213/TNU (EPI dúvida razoável favorece segurado).
@@ -117,7 +117,7 @@ Pelos precedentes catalogados, identifica-se um conjunto de teses estratégicas 
 - Tema 81/TNU (menor impúbere - termo inicial óbito).
 - Tema 45/TNU (ex-cônjuge sem alimentos com dependência superveniente).
 - Tema 223/TNU (absolutamente incapaz desde DER).
-- Tema 377/TNU (pensão temporária por todo período previsto).
+- Tema 377/TNU (pensão temporária de quatro meses: o prazo corre do óbito; o requerimento tardio não prorroga a duração e, feito depois dos quatro meses, não gera direito a parcela alguma; tese contrária ao segurado) (auditoria 12/12/2026).
 
 **Auxílio-acidente.**
 - Tema 416/STJ (lesão mínima irrelevante).
@@ -185,14 +185,14 @@ A reference `ATUALIZACAO-STATUS-2026-06.md` consolida a verificação feita via 
 
 ### Temas STJ que CONTINUAM suspensos/afetados (conferido em 11/07/2026 e revisto em 12/12/2026)
 
-- Tema 1321/STJ. Prescrição contra pessoa com deficiência mental.
+- Tema 1321/STJ. Afetado na Corte Especial, sem tese. Prescrição e decadência contra pessoa com deficiência mental ou intelectual após a Lei 13.146/2015 (auditoria 12/12/2026).
 - Tema 1341/STJ. Em julgamento. Filho maior inválido com benefício próprio recebendo pensão por morte.
 
 ### Temas STF que SAÍRAM do status AGUARDANDO
 
 - **Tema 1209/STF** - JULGADO em 18/02/2026. Tese CONTRA vigilante (não é especial).
 - **Tema 1300/STF** - JULGADO em 18/12/2025. Acórdão publicado em 10/04/2026 e transitado em julgado em 18/04/2026. Tese pró-INSS (cálculo aposentadoria por incapacidade EC 103).
-- **Tema 1370/STF** - Mérito JULGADO em 16/12/2025 (RE 1.520.468, Rel. Min. Flávio Dino). Tese pró-segurada (violência doméstica), literal no catálogo STF.
+- **Tema 1370/STF** - Mérito JULGADO em 16/12/2025 (RE 1.520.468, Rel. Min. Flávio Dino). Tese pró-segurada (violência doméstica), literal no catálogo STF. ED acolhidos (nova redação do item 3, i e ii), trânsito em julgado em 07/08/2026 (auditoria 12/12/2026).
 
 ### Temas STF que CONTINUAM aguardando
 
@@ -278,7 +278,7 @@ As teses de TNU deste catálogo têm fonte primária nos boletins oficiais, inde
 
 Ementa de acórdão NÃO é fonte de precedente. Ela é uso de precedente por um terceiro, e pode estar errada.
 
-Caso real, conferido em 19/09/2026. Acórdão da 9ª Turma do TRF3, ApCiv 5347474-56.2020.4.03.9999, sustenta na tese de julgamento que a exceção do ruído ao EPI decorre dos "STJ Temas 534, 694 e 1.083" e da "IN PRES/INSS nº 170/2024, art. 291, §2º". O Tema 534 do STJ é ELETRICIDADE, armadilha de homônimo já registrada na Onda 108, e a IN 170/2024 não foi localizada no DOU em busca por expressão exata sem restrição de data.
+Caso real, conferido em 19/09/2026. Acórdão da 9ª Turma do TRF3, ApCiv 5347474-56.2020.4.03.9999, sustenta na tese de julgamento que a exceção do ruído ao EPI decorre dos "STJ Temas 534, 694 e 1.083" e da "IN PRES/INSS nº 170/2024, art. 291, §2º". O Tema 534 do STJ, firmado em caso de eletricidade, fixou que as normas regulamentadoras de agentes nocivos são exemplificativas e não trata de ruído nem de EPI (auditoria 12/12/2026), e a IN 170/2024 não foi localizada no DOU em busca por expressão exata sem restrição de data.
 
 **Regra.** Todo tema, súmula ou norma que chegar por dentro de uma ementa passa por este catálogo antes de ser reproduzido, e o que não constar aqui vai ao `verificador-precedentes`. O acórdão segue aproveitável pela RATIO, e o que não se reproduz é a cadeia de citações que ele carrega.
 

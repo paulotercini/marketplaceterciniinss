@@ -4,7 +4,7 @@
 
 ### Tema 210 TNU
 
-Tese. O enquadramento por eletricidade não exige tempo mínimo de exposição, bastando exposição em parte da jornada, pela natureza do risco de morte iminente.
+Tese. "Para aplicação do artigo 57, §3.º, da Lei n.º 8.213/91 à tensão elétrica superior a 250 V, exige-se a probabilidade da exposição ocupacional, avaliando-se, de acordo com a profissiografia, o seu caráter indissociável da produção do bem ou da prestação do serviço, independente de tempo mínimo de exposição durante a jornada." A peça deve demonstrar a tensão superior a 250 V e o vínculo da exposição com as tarefas descritas no PPP. A TNU não admite o enquadramento do eletricista por categoria profissional até 28/04/1995 e exige a prova da exposição a tensão superior a 250 V (PUIL 5000665-33.2024.4.03.6316, j. 19/05/2026). [Conferido no acervo TNU do MCP Iurisprudencia; NÃO CONFIRMADO na página oficial] (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -28,19 +28,11 @@ Aplicação pró-segurado. Base constitucional para invocar o Tema 1090 STJ como
 
 ### Tema 1090 STJ
 
-Tese. O uso de EPI eficaz não descaracteriza o tempo especial em hipóteses excepcionais, podendo a jurisprudência firmar outras situações além de cancerígenos e biológicos.
+Tese literal (Tema 1090/STJ, REsps 2.080.584/PR, 2.082.072/RS e 2.116.343/RJ, Primeira Seção, j. 09/04/2025, DJe 22/04/2025): "I - A informação no Perfil Profissiográfico Previdenciário (PPP) sobre a existência de equipamento de proteção individual (EPI) descaracteriza, em princípio, o tempo especial, ressalvadas as hipóteses excepcionais nas quais, mesmo diante da comprovada proteção, o direito à contagem especial é reconhecido." A tese não enumera as hipóteses excepcionais. Segundo o roteiro da base-especial-epi, os EDcl no REsp 2.116.343/RJ reconheceram a dos agentes cancerígenos e os EDcl no REsp 2.080.584/PR deixaram o rol em aberto. Para agentes biológicos, a exceção vem só do Tema 383/TNU e se limita ao profissional de saúde em ambiente hospitalar nas hipóteses do item I. A periculosidade por eletricidade se sustenta como hipótese excepcional, combinada com os itens II e III (ônus do autor; dúvida a favor do autor) (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; tese localizada no MCP superiores; EDcl não localizados no MCP, conferir no portal do STJ].
 
 Fonte oficial em https://www.stj.jus.br
 
 Aplicação pró-segurado. Base para afastar a neutralização por luva isolante, capacete e vestimenta anti-arco.
-
-### Tema 211 TNU
-
-Tese. A habitualidade não exige exposição contínua, bastando exposição não eventual, integrada ao curso normal da jornada laboral.
-
-Fonte oficial em https://www.cjf.jus.br
-
-Aplicação pró-segurado. Combinado com Tema 210 TNU, consolida a refutação da tese de exposição eventual.
 
 ### Decreto 53.831/64, código 1.1.8
 
@@ -76,7 +68,7 @@ Refutação. Auditar o PPP com cuidado. Em muitos casos, o segurado atua em baix
 
 Argumento adversário. O eletricista não atua todos os dias em alta tensão.
 
-Refutação. Tema 210 e Tema 211 TNU. Não se exige exposição contínua. A natureza da função integra o risco ao curso da jornada.
+Refutação. Tema 210 TNU (auditoria 12/12/2026, retirado o Tema 211 TNU, restrito a agentes biológicos). Não se exige exposição contínua. A natureza da função integra o risco ao curso da jornada.
 
 ### Argumento 6 — Certificado de Aprovação CA vigente do EPI
 
@@ -102,7 +94,7 @@ Primeiro, identificar função e tensão no PPP.
 
 Segundo, invocar código 1.1.8 do Decreto 53.831/64 e Tema 210 TNU.
 
-Terceiro, refutar tese de tempo mínimo e exposição intermitente com Tema 210 e Tema 211 TNU.
+Terceiro, refutar tese de tempo mínimo e exposição intermitente com Tema 210 TNU (auditoria 12/12/2026, retirado o Tema 211 TNU, restrito a agentes biológicos).
 
 Quarto, neutralizar alegação de EPI eficaz com Tema 1090 STJ e `base-especial-epi`.
 

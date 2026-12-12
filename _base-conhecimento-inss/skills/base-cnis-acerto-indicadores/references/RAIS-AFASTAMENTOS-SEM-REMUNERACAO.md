@@ -40,7 +40,7 @@ Nestes casos o empregador continua pagando o salário ou paga a diferença, e o 
 
 ### Grupo B - Afastamento com BENEFÍCIO previdenciário (mantém qualidade de segurado, MAS não conta como tempo de contribuição direto)
 
-O trabalhador fica em gozo de benefício, o vínculo permanece, a qualidade de segurado é mantida (art. 15, I Lei 8.213/91), mas a competência não recebe salário-de-contribuição direto do empregador. **ATENÇÃO.** Há tese pró-segurado consolidada de que o período em gozo de auxílio-doença conta como tempo de contribuição quando INTERCALADO com períodos contributivos (Tema 998/STJ), mas o INSS resiste a computar administrativamente e o advogado precisa peticionar. Cruzar com `precedentes-previdenciarios`.
+O trabalhador fica em gozo de benefício, o vínculo permanece, a qualidade de segurado é mantida (art. 15, I Lei 8.213/91), mas a competência não recebe salário-de-contribuição direto do empregador. **ATENÇÃO.** Há tese pró-segurado consolidada de que o período em gozo de auxílio-doença conta como tempo de contribuição quando INTERCALADO com períodos contributivos (art. 55, II, Lei 8.213/91 e Tema 1125/STF; auditoria 12/12/2026), mas o INSS resiste a computar administrativamente e o advogado precisa peticionar. Cruzar com `precedentes-previdenciarios`.
 
 - **01.** Acidente/Doença não relacionada ao trabalho (a partir do 16º dia, INSS assume via B31, mesmo antes o empregador paga integralmente).
 - **02.** Acidente do trabalho ou doença ocupacional (a partir do 16º dia, INSS via B91).
@@ -121,7 +121,7 @@ Para cada período do Grupo C, avaliar.
 
 ## Alerta especial - período em auxílio-doença intercalado
 
-O Tema 998/STJ firmou tese pró-segurado. O período de gozo de auxílio-doença deve ser computado como tempo de contribuição quando INTERCALADO com períodos contributivos, mesmo que o CNIS não traga o cômputo automaticamente. O advogado deve REQUERER expressamente esse cômputo no requerimento administrativo e, se negado, na inicial da ação. Cruzar com `precedentes-previdenciarios` e Tema 998/STJ literal.
+O período de gozo de auxílio-doença intercalado com períodos de atividade ou de contribuição é computado como tempo de contribuição (art. 55, II, da Lei 8.213/91) e para carência (Tema 1125/STF, RE 1.298.832, tese: "É constitucional o cômputo, para fins de carência, do período no qual o segurado esteve em gozo do benefício de auxílio-doença, desde que intercalado com atividade laborativa."). O advogado deve requerer expressamente esse cômputo no requerimento administrativo e, se negado, na inicial. Quando a atividade exercida antes do afastamento for especial, o mesmo período conta como tempo especial (Tema 998/STJ). (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, STF Tema 1125 e STJ Tema 998]
 
 ## Alerta especial - Contribuinte individual empresário durante afastamento
 
@@ -146,7 +146,7 @@ Este roteiro se aplica em conjunto com o restante da skill `base-cnis-acerto-ind
 - Portaria DIRBEN/INSS 990/2022 (com alteração da 1.316/2025) - Livro I - CNIS.
 - IN 128/2022 INSS (com alteração IN 164/2024) - RAC.
 - Manual do eSocial versão S-1.3 - Tabela 18 Motivos de Afastamento.
-- Tema 998/STJ - período de auxílio-doença intercalado com contributivo.
+- Art. 55, II, Lei 8.213/91 e Tema 1125/STF - período de auxílio-doença intercalado com contributivo (auditoria 12/12/2026).
 - Súmula 73/TNU - Tempo em gozo de auxílio-doença.
 
 ## Cruzamento com outras skills
@@ -155,7 +155,7 @@ Este roteiro se aplica em conjunto com o restante da skill `base-cnis-acerto-ind
 - `indenizacao-contribuicoes-atraso`.
 - `contribuinte-individual-in128`.
 - `contribuicoes-complementacao-ec103`.
-- `precedentes-previdenciarios` (Tema 998/STJ).
+- `precedentes-previdenciarios` (art. 55, II, Lei 8.213/91 e Tema 1125/STF; auditoria 12/12/2026).
 - `base-precedentes-catalogo-vinculantes`.
 - `periodo-graca-qualidade-segurado`.
 - `base-planejamento-previdenciario`.

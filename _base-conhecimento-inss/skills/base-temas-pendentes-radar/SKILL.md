@@ -14,6 +14,7 @@ Regra de uso. Tema pendente não fundamenta pedido. Ele indica risco de sobresta
 ## 2. Recém-julgados e cancelados (mudança de status desde a última revisão)
 
 - **Tema 1352/STJ, JULGADO em 11/11/2026** (1ª Seção, acórdão publicado em 18/11/2026). A prorrogação do período de graça pelas 120 contribuições incorpora-se ao patrimônio jurídico e vale de forma permanente, sem limite de reingressos. Pró-segurado. Skills: `periodo-graca-qualidade-segurado`, `pensao-por-morte`, `contribuicoes-complementacao-ec103`.
+- **Tema 1426** (1ª Seção, JULGADO, acórdãos no DJEN de 26/11/2026; NÃO CONFIRMADO na página oficial; localizado no MCP superiores em 12/12/2026). Complementação, no cumprimento de sentença contra a Fazenda, da correção monetária pelos Temas 810, 1.170, 1.360 e 1.361 do STF: inadmissível fora do prazo quinquenal e após extinção da execução pelo pagamento com trânsito em julgado; possível se não houve extinção e o pedido está no prazo. REsp 2.258.164 e REsp 2.253.608. Tese literal no catálogo STJ. Skills: `base-juros-correcao-monetaria`, `execucao-cumprimento-previdenciario` (auditoria 12/12/2026).
 - **Tema 1081/STJ, JULGADO em 04/02/2026** (Corte Especial). Dispensa da remessa necessária quando a condenação, aferível por cálculo, ficar abaixo do limite do art. 496, § 3º, I, do CPC. Skill: `base-cpc-apelacao-efeitos-art1013`.
 - **Tema 1220/STJ, CANCELADO em 14/10/2026** por questão de ordem no REsp 1.826.796. O Memorando-Circular Conjunto 21/DIRBEN/PFEINSS como marco interruptivo da prescrição volta a ser matéria de turma. Não citar como tema.
 - **Tema 1328/STJ, CANCELADO.** Dano moral in re ipsa em RMC. Não citar. A matéria próxima, descontos indevidos, está no Tema 1435/STJ.
@@ -34,7 +35,6 @@ Regra de uso. Tema pendente não fundamenta pedido. Ele indica risco de sobresta
 ## 4. STJ, repetitivos afetados ou em julgamento
 
 - **Tema 1435** (2ª Seção, afetado em 18/05/2026). Dano moral in re ipsa por descontos indevidos em benefício previdenciário. REsp 2.232.320. Skill: `base-dano-moral-previdenciario`.
-- **Tema 1426** (1ª Seção, afetado em 14/04/2026). Complementação, no cumprimento de sentença contra a Fazenda, da correção monetária pelos Temas 810, 1.170 e 1.361 do STF. REsp 2.258.164. Skills: `base-juros-correcao-monetaria`, `execucao-cumprimento-previdenciario`.
 - **Tema 1418** (1ª Seção, afetado em 23/03/2026). Cessão de crédito previdenciário inscrito em precatório e controle judicial de ofício do negócio. REsp 2.216.815. Skill: `base-cumprimento-sentenca-rpv-precatorio`.
 - **Tema 1472** (1ª Seção, afetado em 31/08/2026). Indenização por demora injustificada na análise de aposentadoria de servidor. REsp 2.258.325. Uso por analogia, sinalizado, em `base-dano-moral-previdenciario`.
 - **Tema 1366** (1ª Seção, afetado em 01/07/2025). Prova emprestada para o tempo especial do aeronauta com PPP sem agente nocivo. REsp 2.124.922. Skills: `defesa-probatoria-especial`, `base-cpc-prova-pericial-arts464-480`.

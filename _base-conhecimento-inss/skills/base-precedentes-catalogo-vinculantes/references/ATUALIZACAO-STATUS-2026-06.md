@@ -27,14 +27,14 @@ As teses literais completas estão nos catálogos CATALOGO-TEMAS-STJ.md e CATALO
 
 ## STF - TEMAS JULGADOS
 
-- **Tema 1209/STF.** Julgado em 18/02/2026. Acórdão de mérito publicado em 04/03/2026. RE 1.368.225, Rel. Min. Nunes Marques. Tese CONTRA o vigilante.
-- **Tema 1300/STF.** Julgado em 18/12/2025. Acórdão publicado em 10/04/2026. Trânsito em julgado em 18/04/2026. RE 1.469.150, Rel. Min. Barroso. Tese pró-INSS (constitucionalidade do art. 26, §2º, III, da EC 103/2019 para incapacidade posterior à reforma).
-- **Tema 1370/STF.** Mérito julgado em 16/12/2025. RE 1.520.468, Rel. Min. Flávio Dino. Tese pró-segurada (prestação à mulher vítima de violência doméstica, sem carência quando segurada).
+- **Tema 1209/STF.** Julgado em 18/02/2026. Acórdão de mérito publicado em 04/03/2026. RE 1.368.225, Rel. Min. Nunes Marques, vencido; redator do acórdão Min. Alexandre de Moraes; julgamento por maioria (auditoria 12/12/2026). Tese CONTRA o vigilante.
+- **Tema 1300/STF.** Julgado em 18/12/2025. Acórdão publicado em 10/04/2026. Trânsito em julgado em 18/04/2026. RE 1.469.150, Rel. Min. Barroso, redator do acórdão Min. Cristiano Zanin (RISTF), conforme cabeçalho do inteiro teor (auditoria 12/12/2026). Tese pró-INSS (constitucionalidade do art. 26, §2º, III, da EC 103/2019 para incapacidade posterior à reforma).
+- **Tema 1370/STF.** Mérito julgado em 16/12/2025. RE 1.520.468, Rel. Min. Flávio Dino. Tese pró-segurada (prestação à mulher vítima de violência doméstica, sem carência quando segurada). ED acolhidos (nova redação do item 3, i e ii), trânsito em julgado em 07/08/2026 (auditoria 12/12/2026).
 
 ## STF - TEMAS AINDA SEM MÉRITO (situação oficial em 11/07/2026)
 
 - **Tema 1271/STF.** RE 1.442.021. Repercussão geral reconhecida (acórdão de RG publicado em 22/09/2023). Mérito pendente. Menor sob guarda e EC 103/2019.
-- **Tema 1298/STF.** RE 1.471.538. Repercussão geral reconhecida (24/04/2024). Mérito pendente. Pensão a mulher transexual.
+- **Tema 1298/STF.** RE 1.471.538, Rel. Min. Luiz Fux. Repercussão geral reconhecida em 20/04/2024. Mérito pendente, sem tese. Pensão a mulher transexual na condição de filha maior solteira, com alteração do registro civil após o óbito do servidor instituidor (pensão fora do RGPS) [data NÃO CONFIRMADA na página oficial; localizada no MCP superiores] (auditoria 12/12/2026).
 - **Tema 1353/STF.** RE 1.455.046. Repercussão geral reconhecida (14/11/2024). Mérito pendente. Auxílio-doença a gestante de alto risco sem carência.
 
 ## CANCELAMENTOS E SUPERAÇÕES (mantidos da verificação anterior)
@@ -98,7 +98,7 @@ ERRATA. A primeira versão desta auditoria declarou inexistentes as Súmulas 88 
 
 - **IRDR 35/TRF4 CONFERIDO.** Processo 5044350-33.2023.4.04.0000, Rel. Des. Federal Cláudia Cristina Cristofani. Matéria absorvida nacionalmente pelo Tema 1421/STJ, citar o repetitivo como fundamento principal.
 
-- **PEDILEF 0136882-97.2017.4.02.5167/RJ.** Juiz Federal Neian Milhomem Cruz, provimento pela TNU em fevereiro de 2026, frentista exposto a benzeno, com base no Tema 170/TNU e na Questão de Ordem 20, sem relação com o Tema 298/TNU [NÃO CONFIRMADO] (auditoria 03/10/2026, retirado o selo CONFERIDO). Número completo agora registrado.
+- **PUIL 0136882-97.2017.4.02.5167/RJ.** Rel. Juiz Federal Neian Milhomem Cruz, D.E. 24/02/2026, parcial provimento, frentista exposto a benzeno e hidrocarbonetos, avaliação qualitativa e irrelevância do EPI, divergência com o Tema 170/TNU, anulação com base na Questão de Ordem 20, reafirmação da tese do PUIL 1002234-85.2020.4.01.3810, sem relação com o Tema 298/TNU. [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia] (auditoria 12/12/2026).
 
 - **Contribuinte em dobro, correção aplicada.** O representativo da TNU é o PUIL 5000577-65.2021.4.04.7126/RS [NÃO CONFIRMADO], recolhimento em dobro só conta se TEMPESTIVO, dentro do período de graça. O PUIL 0003636-92.2018.4.01.3810/MG, antes indicado como representativo (Boletim TNU TRF3/GACO 04/2024), trata de registro no CRC (auditoria 03/10/2026).
 

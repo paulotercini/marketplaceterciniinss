@@ -32,7 +32,7 @@ Aplicação. Barreira dominante.
 
 ### Súmula 443 STF
 
-Tese. Trata da prescrição das prestações, e não de decadência: se o próprio direito não foi negado antes do prazo, a prescrição não atinge o fundo do direito [NÃO CONFIRMADO] (auditoria 03/10/2026, corrigida a síntese anterior).
+Tese. "A prescrição das prestações anteriores ao período previsto em lei não ocorre, quando não tiver sido negado, antes daquele prazo, o próprio direito reclamado, ou a situação jurídica de que ele resulta." Trata da prescrição das prestações e não afasta a decadência do art. 103 da Lei 8.213/91 (Tema 313/STF, RE 626.489) (auditoria 12/12/2026; portal STF https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30&sumula=2535).
 
 Fonte oficial em https://portal.stf.jus.br
 

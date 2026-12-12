@@ -24,7 +24,7 @@ Estabilizou o regime FBR. Fonte oficial em https://www.planalto.gov.br
 
 ### Tema 327 TNU
 
-Cônjuge segurado especial. Fonte oficial em https://www.cjf.jus.br
+[Retirado na auditoria 12/12/2026] O Tema 327/TNU trata de início de prova material rural em nome do cônjuge empregado rural e não se aplica a esta matéria. (auditoria 12/12/2026)
 
 ### Súmula 27 TNU
 

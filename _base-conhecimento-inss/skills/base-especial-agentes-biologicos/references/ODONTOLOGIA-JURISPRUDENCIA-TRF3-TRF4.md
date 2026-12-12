@@ -28,7 +28,7 @@ ALERTA de uso. A tese 3 deste acórdão fixa a DIB na CITAÇÃO quando a prova d
 
 **9. AC 5000331-22.2024.4.04.7140/RS** — 6ª Turma, Rel. Taís Schilling Ferraz, j. 16/12/2025, DE 18/12/2025. Cirurgiã-dentista contribuinte individual. Biológicos E químicos, com ineficácia do EPI para AMBOS (Tema 1090/STJ e Enunciado 18 da I Jornada Regional do TRF4). Intermitência irrelevante, porque a exposição é indissociável da atividade (Decreto 4.882/2003). [CONFERIDO em 13/08/2026]
 
-**10. AC 5005471-41.2021.4.04.7108/RS** — 5ª Turma, Rel. Vânia Hack de Almeida, j. 11/09/2025, publ. 12/09/2025. Cirurgião-dentista. Rol de agentes EXEMPLIFICATIVO (Súmula 198 do TFR, com apoio na ratio do Tema 534/STJ). Ineficácia de EPI presumida para biológicos (IRDR Tema 15 do TRF4 e Manual de Aposentadoria Especial do INSS). Dúvida sobre EPI se resolve pró-segurado (Tema 1090). [CONFERIDO em 13/08/2026]
+**10. AC 5005471-41.2021.4.04.7108/RS** — 5ª Turma, Rel. Vânia Hack de Almeida, j. 11/09/2025, publ. 12/09/2025. Cirurgião-dentista. Rol de agentes EXEMPLIFICATIVO (Súmula 198 do TFR e Tema 534/STJ; auditoria 12/12/2026). Ineficácia de EPI presumida para biológicos (IRDR Tema 15 do TRF4 e Manual de Aposentadoria Especial do INSS). Dúvida sobre EPI se resolve pró-segurado (Tema 1090). [CONFERIDO em 13/08/2026]
 
 **11. AC 5012692-29.2022.4.04.7112/RS** — 6ª Turma, Rel. Ricardo Teixeira do Valle Pereira, j. 04/12/2024, publ. 06/12/2024. Exposição habitual e permanente a ÁLCALIS CÁUSTICOS enseja tempo especial pelo manuseio rotineiro, sem exigir fabricação. Aproveitável para o hidróxido de cálcio da clínica odontológica. [CONFERIDO em 13/08/2026]
 
@@ -46,7 +46,7 @@ Regra do escritório. Levantar a contra-linha na PRÓPRIA peça e distinguir, em
 
 ## Pontos de rigor registrados
 
-**Tema 534/STJ é sobre ELETRICIDADE**, não sobre rol exemplificativo. A proposição de que o rol é exemplificativo é a RATIO que sustenta aquela tese, porque a eletricidade não constava do Decreto 2.172/97. Em peça, ancorar o rol exemplificativo na Súmula 198 do TFR, que é a fonte direta, e citar o Tema 534 como reforço da ratio, jamais como se a tese dissesse isso.
+O Tema 534/STJ fixou como tese que as normas regulamentadoras de agentes nocivos são exemplificativas, em caso de eletricidade. Em peça, ancorar o rol exemplificativo na Súmula 198 do TFR e no Tema 534/STJ (auditoria 12/12/2026).
 
 **Enunciado 18 da I Jornada Regional Intrainstitucional de Direito Previdenciário da Justiça Federal da 4ª Região**, citado na ficha 9. [CONFERIDO em 14/08/2026 no Caderno oficial da EMAGIS/TRF4, página 22.] Enunciado 18 da I Jornada Regional Intrainstitucional de Direito Previdenciário da Justiça Federal da 4ª Região (EMAGIS/TRF4, 01 e 02/09/2025), texto literal conferido em 14/08/2026. "Nos casos em que o equipamento de proteção individual (EPI) é reconhecidamente ineficaz, seu uso por contribuintes individuais não impede o reconhecimento da especialidade." A justificativa oficial NOMINA as hipóteses, ruído, agentes biológicos, agentes cancerígenos e periculosidade, e afirma que o controle do ambiente laboral está "fora do âmbito de exigência de responsabilidade dos próprios contribuintes individuais". RESSALVA. Os enunciados têm, por declaração do próprio TRF4, caráter meramente doutrinário e força persuasiva, não se confundindo com a posição do tribunal. Citar como doutrina qualificada, nunca como precedente.
 

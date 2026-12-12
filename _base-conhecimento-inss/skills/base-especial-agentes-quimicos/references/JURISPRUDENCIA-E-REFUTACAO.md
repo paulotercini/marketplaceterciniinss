@@ -12,7 +12,7 @@ Aplicação pró-segurado. Especificar o agente no PPP e no LTCAT, como benzeno,
 
 ### Tema 157 TNU
 
-Tese. A atividade de frentista, isoladamente considerada, não é mais especial após a Lei 9.032/95, exigindo-se exposição efetiva a hidrocarbonetos aromáticos demonstrada no PPP.
+Tese. Não há presunção legal de periculosidade da atividade do frentista, sendo devida a conversão de tempo especial em comum, para concessão de aposentadoria por tempo de contribuição, desde que comprovado o exercício da atividade e o contato com os agentes nocivos por formulário ou laudo, tendo em vista se tratar de atividade não enquadrada no rol dos Decretos n. 53.831/64 e 83.080/79 (PEDILEF 5009522-37.2012.4.04.7003/PR, Rel. Juíza Federal Kyu Soon Lee). A TNU aplica a tese também a períodos anteriores à Lei 9.032/95 (PUIL 5003074-30.2017.4.04.7114, j. 30/09/2026). [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia, PUIL 5072060-48.2021.4.04.7000, j. 14/05/2025] (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -42,9 +42,9 @@ Fonte oficial em https://www.cjf.jus.br
 
 Aplicação pró-segurado. Em agentes biológicos, afasta a exigência de exposição contínua. Em agentes químicos, a exposição inerente à função se sustenta no art. 65 do Decreto 3.048/99 (auditoria 03/10/2026).
 
-### PEDILEF 0136882-97.2017.4.02.5167/RJ
+### PUIL 0136882-97.2017.4.02.5167/RJ (auditoria 12/12/2026)
 
-Caso de frentista exposto a benzeno, decidido com base no Tema 170/TNU e na Questão de Ordem 20 da TNU, sem relação com o Tema 298 TNU [NÃO CONFIRMADO] (auditoria 03/10/2026).
+PUIL 0136882-97.2017.4.02.5167/RJ, Rel. Juiz Federal Neian Milhomem Cruz, D.E. 24/02/2026, parcial provimento, frentista exposto a benzeno e hidrocarbonetos, avaliação qualitativa e irrelevância do EPI, divergência com o Tema 170/TNU, anulação com base na Questão de Ordem 20, reafirmação da tese do PUIL 1002234-85.2020.4.01.3810, sem relação com o Tema 298/TNU. [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia] (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -60,7 +60,7 @@ Fonte oficial em https://www.cjf.jus.br
 
 Argumento adversário. O PPP não quantifica o agente, logo não há como reconhecer a especialidade.
 
-Refutação. Para agentes do Anexo 13 da NR-15 e da LINACH, a avaliação é qualitativa. A exigência de medição quantitativa para esses agentes contraria o próprio regramento do MTE. Aplicação do Tema 170/TNU, que dispensa a avaliação quantitativa para agentes cancerígenos, e da remissão legal expressa do Decreto 3.048/99 à NR-15 (auditoria 03/10/2026, retirados o Tema 298/TNU, que exige a especificação do agente, e o Tema 1090/STJ, que trata do EPI).
+Refutação. Para agentes do Grupo 1 da LINACH (benzeno, por exemplo), a avaliação é qualitativa e o EPI não descaracteriza a especialidade, pelo Tema 170/TNU e pelo art. 68, §4º, do Decreto 3.048/99, desde que a exposição seja habitual e permanente. Para os demais agentes do Anexo 13 da NR-15, a avaliação qualitativa decorre da própria NR-15, sem o Tema 170, e a TNU admite que o EPI eficaz registrado no PPP descaracterize a especialidade (PUIL 0004031-54.2018.4.01.3820, D.E. 10/11/2026); a prova contra o EPI deve vir do próprio caso (auditoria 12/12/2026).
 
 ### Argumento 2 — Exposição esporádica
 
@@ -72,7 +72,7 @@ Refutação. O art. 65 do Decreto 3.048/99 define o trabalho permanente pela exp
 
 Argumento adversário. O Tema 157 TNU afastou a especialidade genérica da função de frentista.
 
-Refutação. O Tema 157 exige demonstração de exposição a hidrocarbonetos aromáticos. Em postos de combustíveis, tal exposição é inerente e demonstrável por função, documentação da empresa e contracheques. Acionar `retificacao-ppp` para obtenção de PPP detalhado.
+Refutação. O Tema 157 não nega a especialidade do frentista; exige que o contato com o agente nocivo esteja comprovado em formulário ou laudo do período. CTPS, função, área de risco da NR-16 e contracheque com adicional de periculosidade não bastam (PUIL 5072060-48.2021.4.04.7000; PUIL 5003074-30.2017.4.04.7114). Quando o PPP ou o LTCAT registra gasolina ou benzeno, a especialidade decorre do Tema 170/TNU, com avaliação qualitativa e sem descaracterização pelo EPI (PUIL 5007448-68.2022.4.02.5110, j. 23/09/2025, que reafirma a tese do PUIL 1002234-85.2020.4.01.3810). Se o PPP for omisso, aciona-se `retificacao-ppp` ou a perícia judicial (auditoria 12/12/2026).
 
 ### Argumento 4 — EPI eficaz declarado no PPP
 

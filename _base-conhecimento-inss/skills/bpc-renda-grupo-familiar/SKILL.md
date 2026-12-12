@@ -32,7 +32,7 @@ Avós. Netos. Tios. Sobrinhos. Primos. Genros e noras. Cunhados. Irmãos casados
 
 ### Jurisprudência Vinculante sobre Taxatividade
 
-**Tema 73/TNU** — O grupo familiar deve ser definido a partir da interpretação restrita do §1º do art. 20 da LOAS. Parentes não listados ficam excluídos do cômputo.
+**Tema 73/TNU** (PEDILEF 2006.63.01.052381-5/SP, julgado em 16/08/2012), para o período anterior à reforma do art. 20 da LOAS em 2011: "O grupo familiar deve ser definido a partir da interpretação restrita do disposto no art. 16 da Lei n. 8.213/91 e no art. 20 da Lei n. 8.742/93, esta última na sua redação original." Para fatos posteriores, a taxatividade do rol do §1º do art. 20 da LOAS se apoia nos julgados abaixo. (auditoria 12/12/2026)
 
 **PUIL 0016896-32.2022.4.05.8000/AL (TNU)** — Tese de julgamento: "O conceito de grupo familiar para fins de concessão de benefício assistencial deve ser interpretado de forma restritiva, excluindo do cálculo da renda per capita aqueles que não residem sob o mesmo teto." O caso envolvia irmã, sem indicação de ser solteira, e sobrinhos, e o pedido foi provido para a Turma Recursal adequar o julgado, nos termos da Questão de Ordem 20 (Rel. Ivana Mafra Marinho, D.E. 24/02/2026) (auditoria 03/10/2026).
 
@@ -71,7 +71,7 @@ Art. 20, §3º da LOAS. Renda per capita igual ou inferior a ¼ do salário mín
 
 **Tema 640/STJ (REsp 1.355.052/SP)** — Benefício previdenciário de até 1 SM recebido por idoso deve ser excluído da renda, por analogia ao art. 34 do Estatuto do Idoso.
 
-**Tema 369/TNU** — Benefício de idoso ou de pessoa com deficiência superior a 1 SM não entra integralmente na renda. Exclui-se o valor de 1 SM, e só o excedente entra na divisão per capita, nos termos do parágrafo único do art. 34 do Estatuto do Idoso e do art. 20, §14, da LOAS (auditoria 03/10/2026).
+**Tema 369/TNU** — Benefício previdenciário de valor superior a 1 salário mínimo recebido por idoso ou pessoa com deficiência do núcleo familiar entra pelo valor integral no cálculo da renda per capita, sem dedução de 1 salário mínimo. Tese adversa ao segurado; sustentar a miserabilidade pelas circunstâncias concretas (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia].
 
 ### Exclusões Legais de Renda (art. 8º, I, Portaria 34/2025)
 BPC de outro membro idoso ou PCD do grupo familiar. Benefício previdenciário de até 1 SM concedido a idoso 65+ ou PCD. Auxílio-inclusão e remuneração do beneficiário do auxílio-inclusão. Bolsas de estágio e contrato de aprendizagem. Auxílio financeiro por rompimento de barragem.

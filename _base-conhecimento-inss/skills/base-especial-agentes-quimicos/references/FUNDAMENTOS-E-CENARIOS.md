@@ -38,7 +38,7 @@ Aplicação pró-segurado. Em PPP que indica Anexo 13 e atividade laboral coinci
 
 Tema 298 TNU. Tese adversa. A partir do Decreto 2.172/97, a indicação genérica de exposição a "hidrocarbonetos" ou "óleos e graxas", ainda que de origem mineral, não basta para caracterizar a atividade especial, e é indispensável a especificação do agente nocivo (auditoria 03/10/2026). O caminho do segurado é exigir que o PPP e o LTCAT nomeiem o agente, como benzeno, tolueno ou óleo mineral, e acionar `retificacao-ppp` quando vierem genéricos.
 
-Tema 157 TNU. Ser frentista não basta por si só a partir da Lei 9.032/95. Exige-se exposição efetiva a hidrocarbonetos aromáticos, demonstrada no PPP.
+Tema 157 TNU. Não há presunção legal de periculosidade da atividade do frentista, inclusive antes da Lei 9.032/95, e a especialidade depende de formulário ou laudo que comprove o contato com os agentes nocivos; o PPP que registra benzeno ou gasolina leva ao Tema 170/TNU (auditoria 12/12/2026).
 
 Aplicação pró-segurado. Frentistas e atividades correlatas permanecem em enquadramento especial, mas o PPP deve trazer o agente específico e a exposição habitual. Em ausência de indicação no PPP, acionar `retificacao-ppp` para obtenção de documento completo.
 

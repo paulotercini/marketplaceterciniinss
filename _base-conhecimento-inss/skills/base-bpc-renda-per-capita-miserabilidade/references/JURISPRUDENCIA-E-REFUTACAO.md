@@ -52,7 +52,7 @@ Aplicação pró-segurado.
 
 ### Tema 369 TNU
 
-Tese. Na aplicação do parágrafo único do art. 34 do Estatuto do Idoso e do art. 20, §14, da LOAS, a renda per capita se calcula com a exclusão do valor de 1 salário mínimo do benefício de idoso ou de pessoa com deficiência, e só o que exceder esse valor entra na divisão (auditoria 03/10/2026).
+Tese. Benefício previdenciário de valor superior a 1 salário mínimo recebido por idoso ou pessoa com deficiência do núcleo familiar entra pelo valor integral no cálculo da renda per capita, sem dedução de 1 salário mínimo. Tese adversa ao segurado; sustentar a miserabilidade pelas circunstâncias concretas (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia].
 
 Fonte oficial em https://www.cjf.jus.br
 

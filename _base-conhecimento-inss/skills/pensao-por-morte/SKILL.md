@@ -51,7 +51,7 @@ Cônjuge, companheiro(a), filho não emancipado menor de 21 anos, filho inválid
 
 **Não se exige comprovação de dependência econômica.**
 
-**Filho maior inválido** — o art. 16, I, reconhece como dependente presumido, independentemente da idade. A Portaria DIRBEN/PFE/INSS nº 4/2025 confirmou que a invalidez pode ser posterior à maioridade. A presunção de dependência econômica é relativa (Tema 114/TNU), podendo ser afastada se o filho auferir renda própria compatível com autossuficiência, mas a mera existência de renda não basta para excluí-lo.
+**Filho maior inválido** — o art. 16, I, reconhece como dependente presumido, independentemente da idade. A Portaria DIRBEN/PFE/INSS nº 4/2025 confirmou que a invalidez pode ser posterior à maioridade. A presunção de dependência econômica é relativa (Tema 114/TNU, em revisão pelo Tema 1.341/STJ, pendente em 12/12/2026). Ela fica afastada se o filho auferir renda própria, caso em que a dependência deve ser comprovada. A aposentadoria por invalidez não elide, por si só, a dependência (TNU, PUIL 0505545-34.2020.4.05.8401), e o BPC não se equipara a renda própria (TNU, PUIL 0506582-45.2019.4.05.8300) (auditoria 12/12/2026).
 
 **Filho maior com deficiência intelectual ou mental** — a Lei 13.146/2015 incluiu o dependente com deficiência intelectual, mental ou grave. Distinção fundamental em relação ao "filho inválido" conforme o art. 16, I, a Lei 13.146/2015 assegura que o exercício de atividade remunerada não impede a concessão ou manutenção da pensão por morte. O conceito é mais amplo que "invalidez" e exige avaliação biopsicossocial individualizada (Convenção de Nova York, art. 1º). O INSS historicamente resiste a essa distinção e aplica a lógica binária "pode/não pode trabalhar", contrariando a norma.
 
@@ -119,9 +119,7 @@ Em qualquer idade do cônjuge ou companheiro, a pensão por mais de 4 meses exig
 
 **Tema 15/TNU** (PEDILEF 2008.72.95.001366-8/SC, Rel. Juíza Federal Simone dos Santos Lemos Fernandes, j. 11/10/2011, trânsito 18/11/2011) — a pensão por morte não deve ser rateada entre a viúva e a concubina, pois a relação extraconjugal paralela ao casamento não configura união estável.
 
-Tese no mesmo sentido do **Tema 526/STF** (RE 397.762/BA, Plenário, j. 03/06/2008) — a proteção do Estado à união estável não alcança o concubinato, entendido como a relação afetiva paralela ao casamento. Somente se houver separação de fato é que a companheira terá direito.
-
-**Exceção** — se comprovada separação de fato do casal, a relação posterior pode configurar união estável legítima com direito à pensão. O ônus da prova da separação de fato é da companheira.
+Tese no mesmo sentido do **Tema 526/STF** (RE 883.168, Rel. Min. Dias Toffoli, Plenário, j. 03/08/2021, trânsito em julgado em 02/04/2022): é incompatível com a Constituição o reconhecimento de pensão por morte à pessoa que manteve, durante longo período e com aparência familiar, união com outra casada, porque o concubinato não se equipara ao casamento e à união estável. Se houver separação de fato do instituidor, a relação não é concubinato e pode configurar união estável (CC, art. 1.723, § 1º; Tema 529/STF) (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores].
 
 ### 3.5 Ex-cônjuge sem alimentos — dependência superveniente
 
@@ -163,7 +161,7 @@ Regra geral — 12 meses após cessação das contribuições ou do benefício p
 
 **Benefício irregular e boa-fé — Tema 245/TNU** (j. 19/06/2020) — se o instituidor recebeu benefício concedido irregularmente e o INSS posteriormente anulou, a qualidade de segurado se mantém durante todo o período de fruição de boa-fé (art. 15, I, c/c LINDB art. 21, parágrafo único).
 
-**Contribuições abaixo do mínimo — Tema 349/TNU** (j. 16/10/2024) — contribuição inferior ao mínimo não impede o reconhecimento da qualidade de segurado, mesmo após a EC 103/2019. RE ao STF admitido em março/2025.
+**Contribuições abaixo do mínimo — Tema 349/TNU** (j. 16/10/2024) — contribuição inferior ao mínimo não impede o reconhecimento da qualidade de segurado, mesmo após a EC 103/2019. ALERTA. Contra o acórdão do Tema 349/TNU o INSS interpôs o RE 1.544.748. Nele o STF reconheceu repercussão geral (Tema 1467/STF, Rel. Min. André Mendonça, sessão virtual encerrada em 19/06/2026) e determinou, por maioria, a suspensão nacional dos processos sobre a mesma controvérsia. O mérito ainda está pendente. A TNU aplicou a suspensão ao Tema 387 em 24/06/2026. Citar o Tema 349 com essa ressalva e conferir o andamento do Tema 1467 no portal do STF antes de protocolar (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores e no acórdão do Tema 387 no acervo TNU do MCP Iurisprudencia].
 
 **Término em dia não útil** — PEDILEF 0002300-36.2024.4.05.8109/CE (D.E. 17/12/2025) só anulou o acórdão e devolveu o processo à origem, sem fixar tese (auditoria 03/10/2026). O argumento é que o vencimento do §4º em dia sem expediente bancário prorroga para o próximo dia útil (art. 30, §2º, Lei 8.212/91). Argumento aplicável em casos limítrofes de pensão por morte em que o óbito ocorra poucos dias após o fim teórico do período.
 
@@ -201,7 +199,7 @@ O art. 103, parágrafo único, rege a prescrição. Ressalva expressamente o dir
 
 (b) **Tema Repetitivo REsp 2.240.220/PR + REsp 2.256.869** → óbitos **a partir** de 18/01/2019. Decidirá a mesma questão sob a redação atual do art. 74, I (prazo de 180 dias para menor de 16 anos, Lei 13.846/2019).
 
-**ALERTA** — enquanto os EREsp e o repetitivo estiverem pendentes, a matéria permanece em aberto em ambos os regimes temporais. A defesa do segurado deve sustentar DIB no óbito com base no Tema 81/TNU (no JEF) e nos fundamentos constitucionais (art. 227, §3º, II, CF; Convenção sobre os Direitos da Criança) em qualquer rito. Subsidiariamente, sempre requerer a DIB na DER com imprescritibilidade das parcelas, para resguardar o mínimo garantido caso prevaleça a tese do REsp 2.103.603.
+**ALERTA** — enquanto os EREsp estiverem pendentes, para óbitos anteriores a 18/01/2019, a matéria permanece em aberto (auditoria 12/12/2026). A defesa do segurado deve sustentar DIB no óbito com base no Tema 81/TNU (no JEF) e nos fundamentos constitucionais (art. 227, §3º, II, CF; Convenção sobre os Direitos da Criança) em qualquer rito. Subsidiariamente, sempre requerer a DIB na DER com imprescritibilidade das parcelas, para resguardar o mínimo garantido caso prevaleça a tese do REsp 2.103.603.
 
 ### 5.2 Tema 1421/STJ (REsp 2.240.220/PR e REsp 2.256.869/SP, origem no IRDR 35/TRF4)
 
@@ -237,11 +235,11 @@ O art. 103, parágrafo único, rege a prescrição. Ressalva expressamente o dir
 
 ### 5.3 Tema 81/TNU
 
-Tese — contra os menores impúberes (até 16 anos) não corre o prazo do art. 74, II, da Lei 8.213/91, devendo o benefício de pensão por morte ser deferido a partir do óbito do instituidor.
+Tese literal: "Contra os menores impúberes não corre o prazo do art. 74, II, da Lei n. 8.213/91 (art. 198, I, CC/02), devendo o benefício de pensão por morte ser deferido a partir do óbito do instituidor, observada sua quota parte e também a disposição do artigo 77, §1º da Lei n. 8.213/91." (PEDILEF 0508581-62.2007.4.05.8200/PB, julgado em 16/08/2012) (auditoria 12/12/2026)
 
-O Tema 81/TNU foi fixado antes da alteração do art. 74 pela Lei 13.846/2019 e antes do REsp 2.103.603/PB. No JEF, continua sendo invocável diretamente, pois a TNU não revisou o tema e não está vinculada ao repetitivo STJ enquanto pendente.
+O Tema 81/TNU foi fixado antes da alteração do art. 74 pela Lei 13.846/2019 e não foi revisado pela TNU. Para óbitos anteriores a 18/01/2019, continua invocável no JEF. Para óbitos a partir de 18/01/2019, prevalece o Tema 1421/STJ, julgado em 10/06/2026 (auditoria 12/12/2026).
 
-**Estratégia** — no JEF, invocar Tema 81/TNU como precedente vinculante para obter DIB no óbito. Nos demais ritos, o REsp 2.103.603/PB limita a DIB à DER quando fora do prazo, mas garante imprescritibilidade das parcelas. O repetitivo pendente reforça que a questão está em aberto.
+**Estratégia** — no JEF, invocar Tema 81/TNU como precedente vinculante para obter DIB no óbito. Nos demais ritos, o REsp 2.103.603/PB limita a DIB à DER quando fora do prazo, mas garante imprescritibilidade das parcelas. Para óbitos a partir de 18/01/2019, segue-se a estratégia da seção 5.2 (Tema 1421/STJ) (auditoria 12/12/2026).
 
 ### 5.4 Habilitação tardia de absolutamente incapaz
 
@@ -303,7 +301,7 @@ A TRU/4ª Região (proc. 5006152-98.2022.4.04.7100/RS, Rel. Juiz Federal Daniel 
 
 ### 8.1 Dependência presumida (classe I)
 
-Não exige comprovação. INSS e Judiciário podem afastar a presunção apenas com prova robusta em sentido contrário (separação de fato, divórcio sem alimentos, autossuficiência comprovada do dependente).
+Não exige comprovação. INSS e Judiciário podem afastar a presunção apenas com prova robusta em sentido contrário (separação de fato, divórcio sem alimentos, autossuficiência comprovada do dependente). Para o filho maior inválido, o critério é o do Tema 114/TNU, em revisão pelo Tema 1.341/STJ. A renda própria afasta a presunção e obriga a provar a dependência, mas a aposentadoria por invalidez não a elide por si só e o BPC não se equipara a renda própria (ver o item do filho maior inválido, acima) (auditoria 12/12/2026).
 
 ### 8.2 Dependência a comprovar (classes II e III)
 

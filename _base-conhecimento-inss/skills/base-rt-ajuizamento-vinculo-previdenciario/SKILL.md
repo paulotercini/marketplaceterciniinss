@@ -65,7 +65,7 @@ Efeitos da anotação.
 
 ## RECOLHIMENTO DE CONTRIBUIÇÕES PREVIDENCIÁRIAS
 
-Com o reconhecimento do vínculo, a Justiça do Trabalho é COMPETENTE para determinar o recolhimento das contribuições previdenciárias (art. 114, VIII, CF e Súmula 368, I, TST).
+A competência da Justiça do Trabalho para executar contribuições previdenciárias limita-se às sentenças condenatórias em pecúnia que proferir e aos valores de acordo homologado que integrem o salário de contribuição (art. 114, VIII, CF; art. 876, parágrafo único, CLT; Súmula 368, I, TST; Súmula Vinculante 53/STF). A sentença que apenas declara o vínculo não gera, ali, execução das contribuições de todo o período, e o cômputo no RGPS se pede ao INSS com a sentença trabalhista como prova, observado o art. 34, I, da Lei 8.213/91 (auditoria 12/12/2026).
 
 ### Súmula Vinculante 53 do STF
 
@@ -97,7 +97,7 @@ Para vínculo na faixa de 1991-1997, INTEGRALMENTE anterior a 04/03/2009.
 1. Aplica-se o REGIME DE CAIXA (item IV da Súmula 368).
 2. NÃO houve fato gerador em 1997 (mero término do contrato).
 3. NÃO há prescrição corrida desde 1997 para o crédito tributário do INSS.
-4. O crédito tributário só se constitui com o PAGAMENTO das verbas reconhecidas em juízo OU com a liquidação da sentença.
+4. O fato gerador só ocorre com o efetivo PAGAMENTO das verbas reconhecidas em juízo. A liquidação da sentença marca o início da mora (dia 2 do mês seguinte), e não o fato gerador (Súmula 368, IV, TST) (auditoria 12/12/2026).
 5. A partir da constituição do crédito, inicia-se a contagem do prazo prescricional de 5 anos para a Justiça do Trabalho executar.
 
 Consequência prática. O fisco NÃO pode ser penalizado pela prescrição de um crédito que sequer podia ser exigido antes da sentença declaratória do vínculo. O INSS pode cobrar contribuições devidas SOBRE período de 30 anos atrás, desde que a sentença seja recente.
@@ -112,7 +112,7 @@ Consequência. O prazo prescricional aplicável é de **5 ANOS**, conforme art. 
 
 Importante. Esse prazo de 5 anos só começa a correr DEPOIS da constituição definitiva do crédito tributário, que ocorre.
 
-- Para vínculos pré-04/03/2009. Com a LIQUIDAÇÃO da sentença trabalhista.
+- Para vínculos pré-04/03/2009. Depois do fato gerador, que é o efetivo pagamento das verbas; a liquidação da sentença trabalhista marca só o início da mora (Súmula 368, IV, TST) (auditoria 12/12/2026).
 - Para vínculos pós-05/03/2009. Com o reconhecimento da prestação do serviço (mas a prescrição se conta da constituição definitiva do crédito).
 
 ## IN 128/2022 INSS - SEÇÃO XIX SOBRE RECLAMATÓRIA TRABALHISTA
@@ -171,15 +171,18 @@ preenchendo o vínculo no CNIS perante o INSS.
 5. DO RECOLHIMENTO DAS CONTRIBUIÇÕES PREVIDENCIÁRIAS
 
 A Justiça do Trabalho é competente para determinar o recolhimento das
-contribuições previdenciárias devidas no período (art. 114, VIII, CF e
-Súmula 368, I, TST). Para vínculo anterior a 04/03/2009, aplica-se o
-Regime de Caixa (Súmula 368, IV, TST), de modo que o fato gerador da
-contribuição ocorre com a liquidação da sentença, NÃO se cogitando de
-prescrição corrida desde a extinção do contrato.
+contribuições previdenciárias incidentes sobre as parcelas objeto de
+condenação em pecúnia ou de acordo homologado (art. 114, VIII, CF;
+Súmula 368, I, TST; Súmula Vinculante 53/STF). Para serviços prestados
+até 04/03/2009, o fato gerador é o efetivo pagamento das verbas, com
+mora a partir do dia 2 do mês seguinte ao da liquidação (Súmula 368,
+IV, TST) (auditoria 12/12/2026).
 
 A prescrição da cobrança das contribuições é de 5 anos, conforme
-Súmula Vinculante 8 do STF, contados a partir da constituição
-definitiva do crédito tributário pela liquidação da sentença.
+Súmula Vinculante 8 do STF e art. 174 do CTN, contados a partir da
+constituição definitiva do crédito tributário, que pressupõe o fato
+gerador (efetivo pagamento das verbas, para serviços até 04/03/2009)
+(auditoria 12/12/2026).
 
 6. DAS PROVAS
 
@@ -194,7 +197,9 @@ a) DECLARAÇÃO de vínculo empregatício entre o reclamante e o
    [...], com remuneração média de R$ [...].
 b) DETERMINAÇÃO de anotação da CTPS do reclamante.
 c) DETERMINAÇÃO de recolhimento das contribuições previdenciárias
-   devidas no período, conforme art. 114, VIII, CF e Súmula 368 TST.
+   incidentes sobre as parcelas objeto de condenação em pecúnia ou de
+   acordo homologado (art. 114, VIII, CF; Súmula 368, I, TST; Súmula
+   Vinculante 53/STF) (auditoria 12/12/2026).
 d) Comunicação ao INSS para atualização do CNIS.
 
 8. DO VALOR DA CAUSA
@@ -320,7 +325,7 @@ Pedidos a acrescentar ao modelo desta skill nessa hipótese.
 
 - DECLARAÇÃO de que o contrato permaneceu vigente no período de DD/MM/AAAA a DD/MM/AAAA, com reconhecimento do limbo jurídico trabalhista previdenciário.
 - CONDENAÇÃO ao pagamento dos salários do período em que o empregador recusou a reassunção do posto.
-- DETERMINAÇÃO de recolhimento das contribuições previdenciárias do período, art. 114, VIII, da CF e Súmula 368 do TST.
+- DETERMINAÇÃO de recolhimento das contribuições previdenciárias incidentes sobre as parcelas objeto de condenação em pecúnia ou de acordo homologado (art. 114, VIII, CF; Súmula 368, I, TST; Súmula Vinculante 53/STF) (auditoria 12/12/2026).
 - Comunicação ao INSS para atualização do CNIS.
 
 Cuidados próprios. Atentar à prescrição bienal e quinquenal do art. 7º, XXIX, da CF quanto aos salários, que não se confunde com a imprescritibilidade do reconhecimento de vínculo do art. 11, §1º, da CLT. Instruir com a prova da comunicação da alta ao empregador, fato constitutivo pelo Enunciado 302/2026 do TRT7, e monitorar o IRR 302 do TST, afetado e sem tese.

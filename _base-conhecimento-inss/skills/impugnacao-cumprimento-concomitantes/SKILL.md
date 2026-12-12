@@ -23,7 +23,7 @@ Para contribuintes individuais prestadores de serviço a empresa, o recolhimento
 
 A TNU fixou no Tema 349 (PEDILEF 0504017-94.2022.4.05.8400/RN, j. 16/10/2024) que o recolhimento abaixo do mínimo não impede o reconhecimento da qualidade de segurado obrigatório. Embora o cerne seja qualidade de segurado, a ratio decidendi abrange a validade da contribuição "para todos os efeitos".
 
-**Atenção** O Tema 349 da TNU está com Recurso Extraordinário admitido no STF (março/2025). Ainda não há pronunciamento definitivo do Supremo. Sempre mencionar esse fato com transparência.
+**Atenção** Contra o acórdão do Tema 349/TNU o INSS interpôs o RE 1.544.748. Nele o STF reconheceu repercussão geral (Tema 1467/STF, Rel. Min. André Mendonça, sessão virtual encerrada em 19/06/2026) e determinou, por maioria, a suspensão nacional dos processos sobre a mesma controvérsia. O mérito ainda está pendente. A TNU aplicou a suspensão ao Tema 387 em 24/06/2026. Citar o Tema 349 com essa ressalva e conferir o andamento do Tema 1467 no portal do STF antes de protocolar (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores e no acórdão do Tema 387 no acervo TNU do MCP Iurisprudencia].
 
 ### 2. Exclusão de contribuições de empregado público concomitante
 

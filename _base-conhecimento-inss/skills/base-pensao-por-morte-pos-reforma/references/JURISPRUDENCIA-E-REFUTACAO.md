@@ -44,19 +44,19 @@ Aplicação pró-segurado. Protege filho que se tornou inválido antes dos 21.
 
 ### Tema 81 TNU
 
-Tese. Contra os menores impúberes não corre o prazo do art. 74, II, da Lei n. 8.213/91, devendo a pensão por morte ser deferida a partir do óbito do instituidor (auditoria 03/10/2026). Para óbitos desde 18/01/2019 (MP 871/2019), o Tema 1421/STJ afasta a retroação quando o filho menor de 16 anos requer após 180 dias; é tese adversa, e o caminho é requerer dentro desse prazo.
+Tese. "Contra os menores impúberes não corre o prazo do art. 74, II, da Lei n. 8.213/91 (art. 198, I, CC/02), devendo o benefício de pensão por morte ser deferido a partir do óbito do instituidor, observada sua quota parte e também a disposição do artigo 77, §1º da Lei n. 8.213/91." (PEDILEF 0508581-62.2007.4.05.8200/PB, julgado em 16/08/2012) (auditoria 03/10/2026; tese completada na auditoria 12/12/2026). Para óbitos desde 18/01/2019 (MP 871/2019), o Tema 1421/STJ afasta a retroação quando o filho menor de 16 anos requer após 180 dias; é tese adversa, e o caminho é requerer dentro desse prazo.
 
 Fonte oficial em https://www.cjf.jus.br
 
-Aplicação pró-segurado. Fortalece prova de união estável.
+Aplicação pró-segurado. Termo inicial da pensão do menor impúbere na data do óbito, para óbitos anteriores a 18/01/2019 (auditoria 12/12/2026, retirada a menção à prova de união estável, matéria alheia ao tema).
 
 ### Tema 148 TNU
 
-Tese. A perda da qualidade de segurado constitui óbice à concessão da pensão por morte quando o de cujus não chegou a preencher, antes de sua morte, os requisitos para obtenção de qualquer aposentadoria (auditoria 03/10/2026). Tese adversa; o caminho é provar a qualidade de segurado pelo período de graça ou que o instituidor já reunia os requisitos de alguma aposentadoria.
+Tese. A perda da qualidade de segurado constitui óbice à concessão da pensão por morte quando o de cujus não chegou a preencher, antes de sua morte, os requisitos para obtenção de qualquer aposentadoria concedida pela previdência social, tal como ocorre nas hipóteses em que, embora houvesse preenchido a carência, não contava com tempo de serviço ou com idade bastante para se aposentar (PEDILEF 0001076-51.2011.4.03.6306/SP, Rel. Juiz Federal Gerson Luiz Rocha, publicação 27/01/2017; vide Tema 21/STJ) (auditoria 03/10/2026; tese completada na auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia, PUIL 0039532-80.2014.4.03.6301, D.E. 16/11/2021]. Tese adversa; o caminho é provar a qualidade de segurado pelo período de graça ou que o instituidor já reunia os requisitos de alguma aposentadoria.
 
 Fonte oficial em https://www.cjf.jus.br
 
-Aplicação pró-segurado. Orienta demonstração da dependência nas classes II e III.
+Aplicação em contraste (auditoria 12/12/2026, retirada a menção à dependência das classes II e III, matéria alheia ao tema).
 
 ### Tema 732/STJ (REsp 1.411.258) e Tema 1271/STF pendente (auditoria 25/07/2026)
 
@@ -86,7 +86,7 @@ Refutação. Súmula 416 STJ. Direito adquirido à aposentadoria antes da perda 
 
 Argumento adversário. A união estável não foi comprovada documentalmente.
 
-Refutação. Tema 81 TNU. Provas materiais podem ser complementadas por prova testemunhal. Lei 13.846/2019 não exclui a complementação. Conjunto probatório robusto prevalece.
+Refutação. Provas materiais podem ser complementadas por prova testemunhal. Lei 13.846/2019 não exclui a complementação. Conjunto probatório robusto prevalece (auditoria 12/12/2026, retirada a menção ao Tema 81 TNU, que trata do termo inicial da pensão de menor impúbere e não da prova da união estável).
 
 ### Argumento 3 — Ex-cônjuge sem direito
 

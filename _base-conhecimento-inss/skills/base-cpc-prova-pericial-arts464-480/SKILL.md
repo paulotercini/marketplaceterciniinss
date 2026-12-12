@@ -29,7 +29,7 @@ CPC, art. 464, §§2º a 4º. O juiz pode substituir a perícia por prova técni
 
 ## Honorários periciais
 
-CPC, art. 95. Adiantamento pela parte que requereu, ou rateio. Em ação contra o INSS com a parte beneficiária da gratuidade, o custeio segue a regra do §3º e a Resolução do CJF, e o Tema 1044/STJ trata da responsabilidade e do adiantamento. A gratuidade não impede a perícia.
+CPC, art. 95. Adiantamento pela parte que requereu, ou rateio. Em ação contra o INSS com a parte beneficiária da gratuidade, o custeio segue a regra do §3º e a Resolução do CJF. Na ação acidentária da Justiça Estadual, os honorários periciais adiantados pelo INSS ficam a cargo do Estado quando o autor, isento pelo art. 129, parágrafo único, da Lei 8.213/91, for sucumbente (Tema 1044/STJ, REsp 1.823.402/PR). A gratuidade não impede a perícia. (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores]
 
 ## Fluxo pró-segurado
 

@@ -50,7 +50,7 @@ Segurado preso em 2021, desempregado há 8 meses na prisão. Como a prisão é p
 
 ### Cenário 3 — Renda ligeiramente acima do teto
 
-Segurado com último salário R$ 200 acima do teto. A flexibilização só cabe em prisão anterior à MP 871/2019 com excedente ínfimo (Tema 1162/STJ, item i); depois da MP é vedada, salvo falta de correção anual do limite (item ii) (auditoria 03/10/2026, retirado o Tema 896/STJ, que trata da renda zero do desempregado).
+Segurado com último salário R$ 200 acima do teto. O Tema 1162/STJ admite flexibilizar o excesso ínfimo em prisão anterior à MP 871/2019 (item i). Depois da MP 871/2019, o item (ii) veda a flexibilização, salvo falta de correção anual do limite. A modulação (item iii) restringe essa vedação às prisões ocorridas a partir de 27/11/2024. A vedação não alcança as prisões entre a MP 871/2019 e 26/11/2024, de modo que nelas se sustenta a flexibilização do excedente ínfimo, e o item (iv) impede a devolução de valores pagos por decisão judicial anterior a 27/11/2024. Acórdão de 12/11/2025, DJe 19/11/2025, com RE pendente vinculado ao Tema 1017/STF (auditoria 03/10/2026, retirado o Tema 896/STJ, que trata da renda zero do desempregado; auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores].
 
 ### Cenário 4 — Progressão de regime
 
