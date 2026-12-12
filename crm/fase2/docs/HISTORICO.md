@@ -1763,3 +1763,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 
 ## F1208 · IA do WhatsApp: abertura na voz do Dr. Paulo e cortesia "doutor" (12/12/2026)
 - ESTILO sem "agradece o seu contato"; abertura "Nome, bom dia! Tudo bem?". Instruções do escritório até 6000 caracteres (o texto do §5.2 tem 5000). "Obrigado doutor" é cortesia.
+- F1208b: exemplos de saudação na voz do Dr. Paulo ("Dona Maria, bom dia! Tudo bem?") e sem "Agradecemos o seu contato".

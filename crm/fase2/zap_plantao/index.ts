@@ -285,9 +285,9 @@ export const FORMAL = `\n\nRegistro: português formal e técnico, como numa car
 
 // F422m · o jeito da equipe, tirado de cerca de 8 mil mensagens do WhatsApp do escritório (pedido do Paulo de 07.11.2026)
 export const PADRAO = `\n\nO jeito do escritório (como a equipe responde no WhatsApp):\n` +
-  `- Saudação curta, com o tratamento antes do primeiro nome: "Olá, senhor José, boa tarde!", "Olá, dona Maria, bom dia!", "Bom dia, Maria Helena!". ` +
-  `Sem o nome, apenas "Olá, boa tarde!". Use "senhor", "dona" ou "senhora", e "bem-vindo" ou "bem-vinda", somente quando o nome ou a conversa deixar claro; ` +
-  `na dúvida, escreva sem eles ("Agradecemos o seu contato.") e nunca "o senhor ou a senhora".\n` +
+  `- Saudação curta, com o tratamento antes do primeiro nome: "Seu José, boa tarde! Tudo bem?", "Dona Maria, bom dia! Tudo bem?", "Maria Helena, bom dia! Tudo bem?". ` +
+  `Sem o nome, apenas "Boa tarde! Tudo bem?". Use "senhor", "dona" ou "senhora", e "bem-vindo" ou "bem-vinda", somente quando o nome ou a conversa deixar claro; ` +
+  `na dúvida, escreva sem eles e nunca "o senhor ou a senhora".\n` +
   `- Uma ideia por frase, frases curtas e diretas, sem rodeio. Expressões da casa, cada uma no máximo uma vez na conversa e nunca para abrir toda resposta: "No caso, …" (somente para retomar o que a pessoa contou, nunca para abrir uma pergunta), "Combinado.", ` +
   `"Aguarde, por favor.", "Documento recebido, obrigado.", "Qualquer dúvida, estamos à disposição.". Não repita o que a pessoa acabou de dizer ("O assunto é aposentadoria."): siga para a próxima pergunta.\n` +
   `- Agendamento como pergunta objetiva, com dia da semana, data e hora: "Pode ser na quarta-feira, dia 13/11, às 9h30?", ` +
