@@ -1,0 +1,51 @@
+name: CRM — aviso de rotina com falha
+
+# Lote 2 (12.12.2026): a rotina agendada que falha vira menção ao administrador no CRM,
+# uma vez por rotina e por dia (dedupe em zap_saude_falhas, origem 'actions').
+on:
+  workflow_run:
+    workflows:
+      - "CRM — consultas públicas (TRF3 + CNJ)"
+      - "CRM — rotina diária do Claude"
+      - "CRM — aplicar coletas da extensão"
+      - "CRM — sincronização To Do → banco"
+      - "Monitor DOU Previdenciário"
+      - "CRM — fila do INSS (dados abertos)"
+      - "Migrações do Supabase"
+    types: [completed]
+
+jobs:
+  avisar:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Menção ao administrador
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ROTINA: ${{ github.event.workflow_run.name }}
+          LINK: ${{ github.event.workflow_run.html_url }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, urllib.request
+          url, k = os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"]
+          def rest(m, p, corpo=None, prefer="return=representation"):
+              r = urllib.request.Request(url + p, method=m, data=json.dumps(corpo).encode() if corpo is not None else None,
+                  headers={"apikey": k, "Authorization": "Bearer " + k, "Content-Type": "application/json", "Prefer": prefer})
+              b = urllib.request.urlopen(r, timeout=30).read()
+              return json.loads(b) if b else []
+          dia = (datetime.datetime.utcnow() - datetime.timedelta(hours=3)).date().isoformat() + "T00:00:00-03:00"
+          rot = os.environ["ROTINA"]
+          novo = rest("POST", "/rest/v1/zap_saude_falhas?on_conflict=origem,chave,quando",
+                      {"origem": "actions", "chave": rot, "quando": dia, "detalhe": os.environ["LINK"]},
+                      "return=representation,resolution=ignore-duplicates")
+          if not novo:
+              print("já avisada hoje"); raise SystemExit
+          adms = rest("GET", "/rest/v1/colaboradores?select=id&ativo=is.true&papel=eq.admin")
+          for a in adms:
+              rest("POST", "/rest/v1/mencoes", {"para_id": a["id"], "texto":
+                   f"⚠ CRM: a rotina \"{rot}\" falhou hoje. O que ela faria pode não ter rodado. Detalhe: {os.environ['LINK']}"},
+                   "return=minimal")
+          print("avisados:", len(adms))
+          PY

@@ -1,0 +1,42 @@
+name: CRM — cópia de segurança diária
+
+# Lote 3 (12.12.2026). Cifrada com BACKUP_SENHA (o repositório é público: o artefato só sai cifrado).
+# Sem o segredo, a rotina não roda. Guarda 30 dias. Restaurar: baixar o artefato e
+#   gpg -d copia.tar.gz.gpg | tar xz
+on:
+  schedule:
+    - cron: '0 7 * * *'   # 04h00 em Brasília, fora do expediente (banco MICRO)
+  workflow_dispatch: {}
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confere o segredo
+        id: seg
+        env:
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          if [ -z "$BACKUP_SENHA" ]; then echo "tem=false" >> "$GITHUB_OUTPUT"; echo "::warning::BACKUP_SENHA ausente: cópia não feita."; exit 1; fi
+          echo "tem=true" >> "$GITHUB_OUTPUT"
+      - name: Exporta, cifra e confere a restauração
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          set -e
+          d=$(mktemp -d)
+          python3 crm/fase2/backup/copia.py exportar "$d/copia" > /dev/null
+          tar czf - -C "$d" copia | gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_SENHA" -c -o copia.tar.gz.gpg
+          rm -rf "$d/copia"
+          gpg --batch --pinentry-mode loopback --passphrase "$BACKUP_SENHA" -d copia.tar.gz.gpg 2>/dev/null | tar xz -C "$d"
+          python3 crm/fase2/backup/copia.py conferir "$d/copia"
+          rm -rf "$d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: copia-${{ github.run_id }}
+          path: copia.tar.gz.gpg
+          retention-days: 30
