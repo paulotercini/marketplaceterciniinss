@@ -52,7 +52,7 @@ export const nadaARetomar = (t: string) => /^\W*nada a retomar\W*$/i.test(String
 export function segredoConfere(recebido: string, segredo: string) {
   return !!segredo && recebido.length === segredo.length && [...recebido].reduce((d, ch, i) => d | (ch.charCodeAt(0) ^ segredo.charCodeAt(i)), 0) === 0;
 }
-const MODELO = env("ZAP_ASSISTENTE_MODELO") || "claude-opus-5-5";
+const MODELO = env("ZAP_ASSISTENTE_MODELO") || "claude-haiku-5-5";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 

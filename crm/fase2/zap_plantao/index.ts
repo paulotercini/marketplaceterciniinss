@@ -22,7 +22,7 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const SERVICO = env("SUPABASE_SERVICE_ROLE_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("ZAP_PLANTAO_MODELO") || "claude-sonnet-5-5";
+const MODELO = env("ZAP_PLANTAO_MODELO") || "claude-haiku-5-5";
 const TOKEN_AGENDA = env("AGENDA_TOKEN_ROBO");
 const URL_AGENDA = env("AGENDA_URL") ||
   "https://script.google.com/macros/s/AKfycbwO6RbGD4WvH2q0cleS1ACXY1EWyrVu-jfBYgB3KbVTXJtkifZIu5Pf7KFfk79x7MH9/exec";

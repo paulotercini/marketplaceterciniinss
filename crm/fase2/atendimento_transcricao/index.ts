@@ -23,7 +23,7 @@ const ANON = env("SUPABASE_ANON_KEY");
 const CHAVE = env("ELEVENLABS_API_KEY");
 const MODELO = env("TRANSCRICAO_MODELO") || "scribe_v2";
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO_IA = env("RESUMO_MODELO") || "claude-sonnet-5-5";
+const MODELO_IA = env("RESUMO_MODELO") || "claude-haiku-5-5";
 const MAX_BYTES = 150 * 1024 * 1024;
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });

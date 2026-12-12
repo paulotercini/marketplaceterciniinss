@@ -27,7 +27,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from escrever_todo import _rest
 
 NS = uuid.UUID("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f")
-MODELO_CLAUDE = "claude-opus-5"
+MODELO_CLAUDE = "claude-haiku-5-5"
 MAX_CASOS_ANALISE = 25
 JANELA_DETECCAO_DIAS = 3
 
