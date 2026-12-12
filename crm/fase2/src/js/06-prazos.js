@@ -952,7 +952,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  if(!planej) itens = itens.filter(i=>i.data===hj && contaNoDia(i, hj));   // F1190 · Meu Dia só com o de hoje; vencidas ficam no Planejado, como no To Do (Paulo, 10.12.2026)
+  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
@@ -974,7 +974,7 @@ function renderAgendaV10(qual){
   const secoes = planej ? [
     ["Vencidas", d=>d<hj, "venc"], ["Hoje", d=>d===hj, "hoje"], ["Amanhã", d=>d===em(1), ""],
     ["Próximos sete dias", d=>d>em(1) && d<=em(7), ""], ["Mais tarde", d=>d>em(7), ""],
-  ] : [["Hoje", d=>d===hj, "hoje"]];   // F1190 · vencidas apenas no Planejado
+  ] : [["Hoje", d=>d===hj, "hoje"]];   // F1225 · as vencidas vão fechadas ao final (seção fechada ao final)
   // Meu Dia: o que vence hoje e, à parte, o que alguém pôs no dia à mão
   const adic = planej ? [] : grupoClientes(D.meudia.filter(m=>!col || m.colaborador_id===col)
     .map(m=>m.caso_id && D.casoPorId.get(m.caso_id)).filter(Boolean));
@@ -1022,17 +1022,17 @@ function renderAgendaV10(qual){
   const meuDia = !planej && (!col || col===eu.id);   // F436 · período, conta do dia e sugeridas: só no Meu Dia da própria pessoa
   const ats = meuDia ? atendimentosHoje(eu.id) : [];
   _semMovLote = {};
-  const secao = ([tit,f,tom])=>{
+  const secao = ([tit,f,tom,fech])=>{
     const g = itens.filter(i=>f(i.data, i)), at = tom==="hoje" ? ats : []; if(!g.length && !at.length) return "";
     const lim = limAg[tit]||50;
     const nReag = tom==="venc" ? g.filter(reagendavel).length : 0;   // F442 · Reagendar os vencidos (ideia do Todoist)
     if(tom==="venc") _reagVenc = g;
     const nSem = tom==="venc" || tom==="hoje" ? casosSemMov(g).length : 0;   // F862 · Sem novidade em lote
     if(nSem) _semMovLote[tom] = casosSemMov(g);
-    return `<section class="pl-grupo"${tom?` data-tom="${tom}"`:""}><h3 class="secao">${tit} <span class="pl-n">${g.length+at.length}</span>${nSem ? `<button type="button" class="reag-bt" onclick="semNovidadeLote('${tom}')" title="Nenhum portal trouxe movimento em ${nSem} ${nSem===1?"caso":"casos"}: anotar a conferência e a nova data de uma vez">Sem novidade (${nSem})</button>` : ""}${nReag ? `<button type="button" class="reag-bt" onclick="reagendarVencidas()" title="Levar de uma vez a outra data os ${nReag} retornos, voltas à fila e lembretes vencidos (prazo fatal e perícia ficam)"><span aria-hidden="true">Reagendar</span><span class="sr-only">Reagendar os ${nReag} vencidos que não são prazo fatal</span></button>` : ""}</h3>`
+    return `${fech?`<details class="pl-grupo pl-dobra" data-tom="${tom}"><summary>`:`<section class="pl-grupo"${tom?` data-tom="${tom}"`:""}>`}<h3 class="secao">${tit} <span class="pl-n">${g.length+at.length}</span>${nSem ? `<button type="button" class="reag-bt" onclick="semNovidadeLote('${tom}')" title="Nenhum portal trouxe movimento em ${nSem} ${nSem===1?"caso":"casos"}: anotar a conferência e a nova data de uma vez">Sem novidade (${nSem})</button>` : ""}${nReag ? `<button type="button" class="reag-bt" onclick="reagendarVencidas()" title="Levar de uma vez a outra data os ${nReag} retornos, voltas à fila e lembretes vencidos (prazo fatal e perícia ficam)"><span aria-hidden="true">Reagendar</span><span class="sr-only">Reagendar os ${nReag} vencidos que não são prazo fatal</span></button>` : ""}</h3>${fech?"</summary>":""}`
       + (tom==="hoje" ? hojePorPeriodo(g.slice(0,lim), at, planej) : ulDia(g.slice(0,lim).map(linhaDia).join("")))
       + (g.length>lim?`<button class="btn-rap mais-plan" data-mais="${esc(tit)}">Mostrar mais ${Math.min(200,g.length-lim)} de ${g.length-lim}</button>`:"")
-      + `</section>`;
+      + (fech ? `</details>` : `</section>`);
   };
   const nDegNL = deleg.filter(i=>i.extra).length;
   if(meuDia && agrL==="data" && !celular()) document.getElementById("sub-lista").insertAdjacentHTML("beforeend", contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id));
@@ -1040,7 +1040,7 @@ function renderAgendaV10(qual){
   const contaMob = meuDia && agrL==="data" && celular() ? contaDoDia(itens.filter(i=>i.data===hj), ats, eu.id) : "";
   const corpo = agrL!=="data" ? emGrupos(itens, i=>chaveGrupo(agrL, i.k, i.quem), i=>ulDia(linhaDia(i))) : (meuDia ? blocoOntem() : "")
   + (planej ? secoes.slice(0,2).map(secao).join("")
-    : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.length+ats.length}</span></h3>${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
+    : (h => h ? `<section class="md-corr" data-tom="corr" aria-label="Corrigir hoje"><h3 class="secao md-corr-tit">Corrigir hoje <span class="pl-n">${itens.filter(i=>i.data===hj).length+ats.length}</span></h3>${h}</section>` : "")(secoes.slice(0,2).map(secao).join("")))   // E3.1c; E3.1f · na linha única, sem o cabeçalho da tabela
   + (mencs.length ? `<section class="pl-grupo" data-tom="menc"><h3 class="secao">Menções a você <span class="pl-n">${mencs.length}</span></h3>`
       + mencs.slice(0,8).map(linhaMencaoDia).join("")
       + (mencs.length>8?`<button class="btn-rap mais-plan" onclick="irPara('mencoes')">ver as ${mencs.length} em Menções</button>`:"") + `</section>` : "")
@@ -1048,6 +1048,7 @@ function renderAgendaV10(qual){
   + secoes.slice(2).map(secao).join("")
   + (adic.length ? `<section class="pl-grupo"><h3 class="secao">Adicionados ao dia <span class="pl-n">${adic.length}</span></h3>`
       + adic.map(([c,ks])=>cartaoCliente(c,ks)).join("") + `</section>` : "")
+  + (planej ? "" : secao(["Vencidas", d=>d<hj, "venc", true]))   // F1225 · fechadas, ao final: o To Do não as mostra no Meu Dia
   + (planej ? "" : secaoDiasAnteriores(col))
   // F236 · a recepção completa os cadastros quando sobra tempo (a procuração sai com a linha da rua em branco)
   + (!planej && eu.cargo==="recepcao" && (!col || col===eu.id) ? blocoSemEndereco() : "")
