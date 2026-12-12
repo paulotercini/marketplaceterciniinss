@@ -16,15 +16,19 @@
      texto corrido              -> parágrafo justificado, Bookman 12, 1,5, recuo 2 cm (ou 4 cm com --crps)
    Inline: ***negrito e itálico*** (trecho literal de documento), **negrito**, *itálico*.
 
-   Uso: node md2docx.js peca.md saida.docx --logo /caminho/logo.PNG [--crps] [--sem-cadeia]
+   Uso: node md2docx.js peca.md saida.docx [--logo /caminho/logo.PNG] [--crps] [--sem-cadeia]
+   Sem --logo, usa assets/logo-tercini.PNG da base-peticao-previdenciaria-padrao-visual (PNG). Sem logo, sai com código 4.
    Onda 180: exige peca.cadeia.md ao lado de peca.md (Fase 2-A); sem ele, sai com código 3.
 */
 const fs=require('fs');
 const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType,Header,Footer,VerticalAlign,PageBreak}=require('docx');
 
 const [,,inFile,outFile,...rest]=process.argv;
-if(!inFile||!outFile){console.error('uso: node md2docx.js peca.md saida.docx --logo LOGO [--crps]');process.exit(2);}
-const logo=rest.includes('--logo')?rest[rest.indexOf('--logo')+1]:null;
+if(!inFile||!outFile){console.error('uso: node md2docx.js peca.md saida.docx [--logo LOGO.png] [--crps]');process.exit(2);}
+// Sem --logo, usa a logo embutida no plugin; peça sem timbre não sai (README-LOGO.md).
+const logo=rest.includes('--logo')?rest[rest.indexOf('--logo')+1]:require('path').join(__dirname,'../../base-peticao-previdenciaria-padrao-visual/assets/logo-tercini.PNG');
+if(!fs.existsSync(logo)){console.error('logo não encontrada: '+logo);process.exit(4);}
+const logoBuf=fs.readFileSync(logo), logoW=Math.round(75*logoBuf.readUInt32BE(16)/logoBuf.readUInt32BE(20));
 const crps=rest.includes('--crps');
 const RECUO=crps?2268:1134;
 const F='Bookman Old Style', SZ=24, LARG=9214;
@@ -88,7 +92,7 @@ for(const b of blocos){
 
 // --- header / footer ---
 const A=(text,o={})=>new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:0,after:0,line:o.line||240,lineRule:o.exact?'exact':'auto'},children:[new TextRun({text,font:o.font||'Arial Unicode MS',size:o.size||SZ,bold:!!o.bold})]});
-const logoCell=logo&&fs.existsSync(logo)?[new Paragraph({alignment:AlignmentType.RIGHT,spacing:{before:0,after:0},children:[new ImageRun({data:fs.readFileSync(logo),transformation:{width:83,height:75},type:'png'})]})]:[new Paragraph({children:[]})];
+const logoCell=[new Paragraph({alignment:AlignmentType.RIGHT,spacing:{before:0,after:0},children:[new ImageRun({data:logoBuf,transformation:{width:logoW,height:75},type:'png'})]})];
 const headerTable=new Table({width:{size:9288,type:WidthType.DXA},columnWidths:[1668,7620],borders:noBorders,rows:[new TableRow({height:{value:993,rule:'atLeast'},children:[
   new TableCell({width:{size:1668,type:WidthType.DXA},borders:noBorders,children:logoCell}),
   new TableCell({width:{size:7620,type:WidthType.DXA},borders:noBorders,verticalAlign:VerticalAlign.CENTER,children:[A(' ',{font:'Bell MT',size:16}),A('ADVOCACIA PREVIDENCIÁRIA',{font:'Bell MT',size:48,bold:true}),A('DR. PAULO ROBERTO TERCINI FILHO',{exact:true}),A('OAB/SP 331.110',{exact:true})]})]})]});
