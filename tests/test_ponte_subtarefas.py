@@ -81,3 +81,24 @@ def test_prazos_do_crm(monkeypatch):
     assert r["prazo_do_crm_ao_todo"] == 1
     assert g.feitos == [("PATCH", "/me/todo/lists/lid/tasks/T", {"dueDateTime": p._due("2026-12-17")})]
     assert ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2026-12-17"}) in chamadas
+
+
+def test_lembretes_do_crm(monkeypatch):
+    chamadas = []
+    lembs = [{"id": "l1", "proximo_em": "2027-01-25", "todo_prazo": "2026-12-12", "todo_task_id": "T"},
+             {"id": "l2", "proximo_em": "2027-02-01", "todo_prazo": "2027-02-01", "todo_task_id": "U"}]
+
+    def rest(metodo, caminho, corpo=None, prefer=None):
+        chamadas.append((metodo, caminho, corpo))
+        if metodo == "GET":
+            return lembs
+    monkeypatch.setattr(p, "_rest", rest)
+
+    class G:
+        feitos = []
+        def _req(self, m, c, corpo=None): self.feitos.append((m, c, corpo))
+    g = G()
+    r = p.lembretes_do_crm(g, {"🙏 Aposentadorias Futuras": "af"}, "2026-12-12")
+    assert r["lembrete_do_crm_ao_todo"] == 1
+    assert g.feitos == [("PATCH", "/me/todo/lists/af/tasks/T", {"dueDateTime": p._due("2027-01-25")})]
+    assert ("PATCH", "/rest/v1/lembretes?id=eq.l1", {"todo_prazo": "2027-01-25"}) in chamadas
