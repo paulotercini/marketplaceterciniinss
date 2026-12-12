@@ -1248,3 +1248,12 @@ console.log("F1202 ok");
   if (!m.regras("x".repeat(5500)).includes("x".repeat(5500))) throw new Error("F1208 6000");
   console.log("F1208 ok");
 }
+
+// F1210 · assuntos vedados pela janela do botão IA
+{
+  const m = await import("../../zap_plantao/index.ts");
+  if (!/honorários do contrato/.test(m.vedadosIa(null))) throw new Error("F1210 honorários fora no padrão");
+  if (m.vedadosIa({ assuntos: { honorarios: true } }) !== "") throw new Error("F1210 tudo liberado");
+  if (!/andamento/.test(m.vedadosIa({ assuntos: { andamento: false } }))) throw new Error("F1210 andamento");
+  console.log("F1210 ok");
+}

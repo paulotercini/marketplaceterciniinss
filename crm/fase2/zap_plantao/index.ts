@@ -1104,17 +1104,25 @@ async function rpc(nome: string, corpo: unknown) {
 // quem assumiu a conversa (nulo sem atendente)
 // F1207 · botão "IA nas minhas conversas": advogado que o mantém ligado (padrão) deixa a IA responder sozinha nas conversas que assumiu
 export const iaNasAssumidas = (k: { cargo?: string | null; zap_ia_assumidas?: boolean | null } | null) => !!k && /advog/i.test(String(k.cargo || "")) && k.zap_ia_assumidas === true;
-async function atendenteDe(conversa?: string | null): Promise<(Atendente & { offline: boolean; iaAgenda?: boolean; iaAssumidas?: boolean }) | null> {
+async function atendenteDe(conversa?: string | null): Promise<(Atendente & { offline: boolean; iaAgenda?: boolean; iaAssumidas?: boolean; iaVeda?: string }) | null> {
   if (!conversa) return null;
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=atendente_id,plantao`, { headers: h })).json();
   const at = c?.[0]?.atendente_id;
   if (!at) return null;
-  const k = (await (await fetch(`${URL_SB}/rest/v1/colaboradores?id=eq.${at}&select=nome,cargo,zap_offline_desde,zap_ia_assumidas`, { headers: h })).json())?.[0];
+  const k = (await (await fetch(`${URL_SB}/rest/v1/colaboradores?id=eq.${at}&select=nome,cargo,zap_offline_desde,zap_ia_assumidas,zap_ia_cfg`, { headers: h })).json())?.[0];
   // F521 · a agenda pedida durante este Offline fica com a IA (plantao.offline_ia gravado pelo zap_offline_gatilho)
   const ia = c?.[0]?.plantao?.offline_ia;
   const iaAgenda = !!(k?.zap_offline_desde && ia && new Date(ia) >= new Date(k.zap_offline_desde));
-  return k ? { nome: k.nome, cargo: k.cargo, offline: !!k.zap_offline_desde, iaAgenda, iaAssumidas: iaNasAssumidas(k) } : null;
+  return k ? { nome: k.nome, cargo: k.cargo, offline: !!k.zap_offline_desde, iaAgenda, iaAssumidas: iaNasAssumidas(k), iaVeda: vedadosIa(k.zap_ia_cfg) } : null;
+}
+// F1210 · assuntos que o advogado tirou da IA na janela do botão IA (padrão: só honorários fora)
+export const ASSUNTOS_IA: Record<string, string> = { agenda: "agendamento, remarcação e cancelamento", andamento: "andamento do processo",
+  documentos: "documentos recebidos e entrega de documentos", consulta: "valor da consulta e dados de PIX", honorarios: "honorários do contrato" };
+export function vedadosIa(cfg: Record<string, any> | null | undefined): string {
+  const a = { agenda: true, andamento: true, documentos: true, consulta: true, honorarios: false, ...(cfg?.assuntos || {}) };
+  const fora = Object.keys(ASSUNTOS_IA).filter((k) => !a[k]).map((k) => ASSUNTOS_IA[k]);
+  return fora.length ? `Nesta conversa, não responda sobre: ${fora.join("; ")}. Pergunta sobre esses assuntos vai à equipe (acao "equipe"), sem resposta ao cliente.` : "";
 }
 // F899 · o atendimento futuro já conhecido pela confirmação: a IA não pergunta se a pessoa tem atendimento agendado
 export function marcadoDe(conf: Record<string, any> | null | undefined, hoje: string): string | null {
@@ -2218,7 +2226,10 @@ if (typeof Deno !== "undefined") {
       }
       // F521 · a agenda pedida neste Offline a IA responde pelo escritório; F561 · fora dela, o Offline vira sugestão (zap_plantao_aplicar)
       if (x.atendente?.offline && x.atendente.iaAgenda) x.atendente = null;
-      if (x.atendente?.iaAssumidas) x.atendente = null;   // F1207
+      if (x.atendente?.iaAssumidas) {   // F1207 · F1210: assuntos vedados pelo advogado
+        if (x.atendente.iaVeda) x.instrucoes = `${x.instrucoes || ""}\n\n${x.atendente.iaVeda}`;
+        x.atendente = null;
+      }
       // F629 · assumida durante a conversa com a IA e sem mensagem da equipe: a IA segue pelo escritório e agenda
       if (x.atendente && x.conversa_id && await rpc("zap_ia_segue", { p_conversa: x.conversa_id }).catch(() => false) === true) x.atendente = null;
       if (!x.remarcar && x.conversa_id && await imagemSemRelacao(x.conversa_id).catch((e) => { console.error("zap_plantao imagem:", String(e)); return false; })) {

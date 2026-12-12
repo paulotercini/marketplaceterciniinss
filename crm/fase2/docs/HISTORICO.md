@@ -1768,3 +1768,8 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 ## F1209 · Botão IA do advogado desligado por padrão; resposta automática mantém a conversa não lida no celular (12/12/2026)
 - colaboradores.zap_ia_assumidas padrão false (todos desligados); iaNasAssumidas exige true.
 - Ponte: após enviar mensagem por_bot, chatModify markRead:false, para a conversa seguir não lida no celular do advogado.
+
+## F1210 · Janela do botão IA do advogado (12/12/2026)
+- colaboradores.zap_ia_cfg: tempo sem resposta no expediente (2 h) e fora (30 min), silêncio depois da mensagem do advogado (até o fim do dia), assuntos (honorários fora).
+- zap_ia_adv_estado no zap_plantao_vencidas: golpe, urgência e agendamento em 1 minuto; demais assuntos esperam o prazo do advogado.
+- zap_plantao: assuntos vedados vão à equipe.
