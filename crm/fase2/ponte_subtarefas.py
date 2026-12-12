@@ -75,6 +75,26 @@ def prazos_do_crm(gc, listas, hoje):
     return r
 
 
+def lembretes_do_crm(gc, listas, hoje):
+    """F1220 · data do lembrete (Aposentadorias Futuras) mudada no CRM vai ao "Concluir em" da tarefa, como prazos_do_crm
+    faz com o caso; sem isso o To Do manteria a data antiga e a próxima leitura a mostraria ao lado da nova."""
+    lid = listas.get("🙏 Aposentadorias Futuras") or listas.get("Aposentadorias Futuras")
+    lembs = _rest("GET", f"/rest/v1/lembretes?tipo=eq.aposentadoria_futura&ativo=eq.true&proximo_em=gte.{hoje}"
+                  "&select=id,proximo_em,todo_prazo,detalhes->>todo_task_id&limit=2000") or []
+    r = collections.Counter()
+    for l in [x for x in lembs if x.get("todo_task_id") and x["proximo_em"] != x.get("todo_prazo")][:60]:
+        try:
+            if not lid:
+                raise LookupError("lista não encontrada")
+            gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{l['todo_task_id']}", {"dueDateTime": _due(l["proximo_em"])})
+            _rest("PATCH", f"/rest/v1/lembretes?id=eq.{l['id']}", {"todo_prazo": l["proximo_em"]}, prefer="return=minimal")
+            r["lembrete_do_crm_ao_todo"] += 1
+        except Exception as e:  # noqa: BLE001  tarefa mudou de lista ou sumiu: a próxima rodada tenta de novo
+            r["falhou_lembrete_do_crm"] += 1
+            print("falha ao levar a data do lembrete:", type(e).__name__)
+    return r
+
+
 def remarcadas(gc, listas, hoje):
     """Tarefa de anotação já levada ao To Do e remarcada no CRM (lembrar_em != todo_lembrar): o "Concluir em" da
     tarefa do caso passa à data aberta mais próxima. Sem isso a data mudada no Planejado do CRM nunca chegava ao To Do."""
@@ -218,6 +238,7 @@ def main():
     r_hist = historico(gc, listas, datetime.date.today().isoformat())
     r_hist.update(remarcadas(gc, listas, datetime.date.today().isoformat()))
     r_hist.update(prazos_do_crm(gc, listas, datetime.date.today().isoformat()))
+    r_hist.update(lembretes_do_crm(gc, listas, datetime.date.today().isoformat()))
     for s in subs:
         # casos.todo_list_id não é preenchido; a lista do caso vem pelo nome (origem_lista), como nas outras pontes
         lid = s.get("todo_list_id") or listas.get((s.get("casos") or {}).get("origem_lista"))
