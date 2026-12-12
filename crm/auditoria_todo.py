@@ -262,7 +262,8 @@ ROTULOS = {   # os mesmos de TIPOS_AUDITORIA no CRM (00-inicio.js), em forma cur
     "particular_data": "data da tarefa particular diferente", "so_no_crm": "caso aberto só no CRM",
     "tarefa_sumiu": "tarefa que sumiu do To Do",
 }
-INFORMATIVOS = {"sem_caso_por_regra"}
+# parcela_a_mais: decisão do Paulo (10 e 11.12.2026), parcela que existe só no CRM fica no CRM e não é divergência
+INFORMATIVOS = {"sem_caso_por_regra", "parcela_a_mais"}
 
 
 # F1072 · correção automática (decisão do Paulo, 05.12.2026: "Claude confere e corrige"), com as travas:

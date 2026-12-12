@@ -464,13 +464,23 @@ async function api(caminho, opcoes={}, tentativa=0){
   }
   if(!r.ok){
     const corpo = await r.text();
+    if(iaSemCredito(caminho, corpo)) throw Object.assign(new Error(IA_SEM_CREDITO), {status:r.status});
     const e = new Error(`${r.status}: ${corpo.slice(0,200)}`);
     e.status = r.status;
     throw e;
   }
   if(opcoes._camposFim) camposBase.set(opcoes._camposFim[0], opcoes._camposFim[1]);
   const texto = await r.text();
+  iaSemCredito(caminho, texto);
   return texto ? JSON.parse(texto) : null;
+}
+// F1219 · saldo da API da Anthropic esgotado (12.12.2026): a tela dizia "Nada encontrado"; agora avisa a causa
+const IA_SEM_CREDITO = "IA sem crédito: o saldo da API da Anthropic acabou. As funções de IA voltam após a recarga em console.anthropic.com.";
+let iaSemCreditoAvisado = 0;
+function iaSemCredito(caminho, corpo){
+  if(!caminho.startsWith("/functions/v1/") || !/credit balance is too low|insufficient.?credit/i.test(corpo||"")) return false;
+  if(Date.now()-iaSemCreditoAvisado > 600e3){ iaSemCreditoAvisado = Date.now(); aviso(IA_SEM_CREDITO); }
+  return true;
 }
 
 // ── Arquivos (Storage) ────────────────────────────────────────────────────

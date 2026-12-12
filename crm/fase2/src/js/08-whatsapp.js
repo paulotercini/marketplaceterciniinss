@@ -972,6 +972,7 @@ async function recarregarZap(silencioso){
   const cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast")
     .catch(()=>null);
   if(cs===null){
+    if(!document.querySelector(".zap-lado")) return;
     document.querySelector(".zap-lado")._html = null;
     document.querySelector(".zap-lado").innerHTML =
       `<p class="meio-sub">Ainda não dá para listar: o banco não tem as tabelas do
@@ -980,6 +981,7 @@ async function recarregarZap(silencioso){
     return;
   }
   zapConvs = cs;
+  if(!document.querySelector(".zap-lado")) return;   // F1219 · saiu da tela durante a carga
   await Promise.all([assinarFotosZap(cs), carregarAuxZap(), atualizarEstadoZap()]);
   pintarListaZap();
   if(zapPainelAberto) await abrirPainelZap(true);

@@ -350,6 +350,8 @@ function pintarConversa(){
   for(const v of (dir?dir.querySelectorAll("video[data-mini]"):[])){ const a = vids.get(v.dataset.mini); if(a && a!==v) v.replaceWith(a); }
 }
 function pintarConversaJa(){
+  // F1219 · a resposta chega depois que o usuário saiu do WhatsApp (37 erros na semana de 06.12)
+  if(!document.getElementById("zap-dir")) return;
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
   // F894: sugestão com mais de 12 h é antiga (o caso pode ter mudado); o cartão oferece o Aprofundar.
   if(c.sugestao_ia && c.sugestao_ia.em && Date.now()-new Date(c.sugestao_ia.em).getTime() > 12*3600e3) c.sugestao_ia = null;
