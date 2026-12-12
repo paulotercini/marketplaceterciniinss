@@ -69,7 +69,7 @@ function tratamentoProf(id){ const l = ((agq.disp||agq.cache.paulo||{}).profissi
 // 11.92 · ADM-05 e DAD-15: o número é da agenda de quem está logado (o titular e quem não atende veem a do Paulo), com ⚠ acima do limite
 function contadorAgenda(){
   const meu = semAcento(String((eu&&eu.nome)||"").split(" ")[0]).toLowerCase();
-  const r = agq.cache[PROFS_AGENDA.includes(meu) ? meu : "paulo"], d = r && r.dias.find(x=>!x.bloqueado);
+  const r = agq.cache[PROFS_AGENDA.includes(meu) ? meu : "paulo"], d = r && r.dias && r.dias.find(x=>!x.bloqueado);
   return d ? (d.limite ? `${d.atendimentos}/${d.limite}${d.atendimentos>d.limite?" ⚠":""}` : `${d.atendimentos}`) : null;
 }
 const hmMin = hm => { const [h,m] = String(hm).split(":").map(Number); return h*60+m; };

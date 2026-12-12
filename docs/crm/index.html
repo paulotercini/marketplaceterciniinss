@@ -8645,13 +8645,23 @@ async function api(caminho, opcoes={}, tentativa=0){
   }
   if(!r.ok){
     const corpo = await r.text();
+    if(iaSemCredito(caminho, corpo)) throw Object.assign(new Error(IA_SEM_CREDITO), {status:r.status});
     const e = new Error(`${r.status}: ${corpo.slice(0,200)}`);
     e.status = r.status;
     throw e;
   }
   if(opcoes._camposFim) camposBase.set(opcoes._camposFim[0], opcoes._camposFim[1]);
   const texto = await r.text();
+  iaSemCredito(caminho, texto);
   return texto ? JSON.parse(texto) : null;
+}
+// F1219 · saldo da API da Anthropic esgotado (12.12.2026): a tela dizia "Nada encontrado"; agora avisa a causa
+const IA_SEM_CREDITO = "IA sem crédito: o saldo da API da Anthropic acabou. As funções de IA voltam após a recarga em console.anthropic.com.";
+let iaSemCreditoAvisado = 0;
+function iaSemCredito(caminho, corpo){
+  if(!caminho.startsWith("/functions/v1/") || !/credit balance is too low|insufficient.?credit/i.test(corpo||"")) return false;
+  if(Date.now()-iaSemCreditoAvisado > 600e3){ iaSemCreditoAvisado = Date.now(); aviso(IA_SEM_CREDITO); }
+  return true;
 }
 
 // ── Arquivos (Storage) ────────────────────────────────────────────────────
@@ -19942,6 +19952,7 @@ async function recarregarZap(silencioso){
   const cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast")
     .catch(()=>null);
   if(cs===null){
+    if(!document.querySelector(".zap-lado")) return;
     document.querySelector(".zap-lado")._html = null;
     document.querySelector(".zap-lado").innerHTML =
       `<p class="meio-sub">Ainda não dá para listar: o banco não tem as tabelas do
@@ -19950,6 +19961,7 @@ async function recarregarZap(silencioso){
     return;
   }
   zapConvs = cs;
+  if(!document.querySelector(".zap-lado")) return;   // F1219 · saiu da tela durante a carga
   await Promise.all([assinarFotosZap(cs), carregarAuxZap(), atualizarEstadoZap()]);
   pintarListaZap();
   if(zapPainelAberto) await abrirPainelZap(true);
@@ -20616,6 +20628,8 @@ function pintarConversa(){
   for(const v of (dir?dir.querySelectorAll("video[data-mini]"):[])){ const a = vids.get(v.dataset.mini); if(a && a!==v) v.replaceWith(a); }
 }
 function pintarConversaJa(){
+  // F1219 · a resposta chega depois que o usuário saiu do WhatsApp (37 erros na semana de 06.12)
+  if(!document.getElementById("zap-dir")) return;
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
   // F894: sugestão com mais de 12 h é antiga (o caso pode ter mudado); o cartão oferece o Aprofundar.
   if(c.sugestao_ia && c.sugestao_ia.em && Date.now()-new Date(c.sugestao_ia.em).getTime() > 12*3600e3) c.sugestao_ia = null;
@@ -64281,7 +64295,7 @@ function tratamentoProf(id){ const l = ((agq.disp||agq.cache.paulo||{}).profissi
 // 11.92 · ADM-05 e DAD-15: o número é da agenda de quem está logado (o titular e quem não atende veem a do Paulo), com ⚠ acima do limite
 function contadorAgenda(){
   const meu = semAcento(String((eu&&eu.nome)||"").split(" ")[0]).toLowerCase();
-  const r = agq.cache[PROFS_AGENDA.includes(meu) ? meu : "paulo"], d = r && r.dias.find(x=>!x.bloqueado);
+  const r = agq.cache[PROFS_AGENDA.includes(meu) ? meu : "paulo"], d = r && r.dias && r.dias.find(x=>!x.bloqueado);
   return d ? (d.limite ? `${d.atendimentos}/${d.limite}${d.atendimentos>d.limite?" ⚠":""}` : `${d.atendimentos}`) : null;
 }
 const hmMin = hm => { const [h,m] = String(hm).split(":").map(Number); return h*60+m; };
