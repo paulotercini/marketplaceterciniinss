@@ -28,7 +28,7 @@ const msgs = [
 ];
 const t = transcricao(msgs);
 assert.ok(t.includes("*Dr. Marcos:*"), "a assinatura da equipe vai ao modelo");
-assert.ok(t.includes("NB [número]") && t.includes("[audio]"));
+assert.ok(t.includes("NB [número]") && t.includes("[áudio ainda sem transcrição]"));
 assert.ok(t.includes("24/10/2026, 09:00"), "hora de Brasília");
 
 const base = { contato: "Maria", advogado: "Dr. Marcos", advogados: ["Dr. Paulo Tercini", "Dr. Marcos", "Dra. Amanda Garcez"],
@@ -1208,3 +1208,10 @@ console.log("F1020 ok");
   assert.equal(m.semPedido([ent("Quero agendar atendimento")]), false);
 }
 console.log("F1202 ok");
+{
+  // F1203 · pendentes da semana 05 a 11.12.2026
+  const m = await import("../../zap_plantao/index.ts");
+  assert.ok(m.transcricao([{ direcao: "entrada", tipo: "audio", texto: null, momento: "2026-12-10T12:00:00Z" }]).includes("[áudio ainda sem transcrição]"));
+  assert.equal(m.comAvisoGolpe("Olá.", [m.AVISO_GOLPE], true), "Olá.");
+  console.log("F1203 ok");
+}

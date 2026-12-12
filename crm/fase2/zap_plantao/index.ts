@@ -49,7 +49,9 @@ export function transcricao(msgs: Msg[]) {
   return msgs.map((m) => {
     const quem = m.direcao === "entrada" ? "Cliente" : m.por_bot ? "Assistente virtual" : "Escritório";
     // F819 · o áudio com texto vem transcrito: a IA dizia que não tinha ouvido
-    const corpo = m.texto ? (m.tipo === "audio" ? "[áudio transcrito] " : "") + mascarar(m.texto).slice(0, 600) : `[${m.tipo}]`;
+    // F1203 · áudio que chega antes da transcrição: a IA dizia que não tinha ouvido (10.12.2026)
+    const corpo = m.texto ? (m.tipo === "audio" ? "[áudio transcrito] " : "") + mascarar(m.texto).slice(0, 600)
+      : m.tipo === "audio" ? "[áudio ainda sem transcrição]" : `[${m.tipo}]`;
     const enc = m.encaminhada ? (m.encaminhada >= 4 ? "[encaminhada com frequência] " : "[encaminhada] ") : "";
     return `${hora(m.momento)} ${quem}: ${enc}${corpo}`;
   }).join("\n");
@@ -200,8 +202,11 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `- Número sem ficha que diz ter atendimento agendado e não aparece em atendimentos_marcados: peça uma vez o nome completo da pessoa atendida ` +
   `e chame consultar_vagas com o campo nome; o sistema procura o atendimento por esse nome. Frase que não é nome ("estou indo agora") não é nome.\n` +
   // F469 · a IA faz as perguntas do menu do SMBot, em frase (pedido do Paulo de 09.11.2026)
-  `- Áudio marcado [áudio transcrito]: o texto é o que a pessoa falou; responda a ele e nunca diga que não ouviu ou não conseguiu ouvir o áudio (F819).\n` +
-  `- Prazo da Justiça ou do INSS: só os tempos medidos do contexto, quando houver; sem medição para a etapa, não estime prazo nenhum (F819).\n` +
+  `- Áudio marcado [áudio transcrito]: o texto é o que a pessoa falou; responda a ele e nunca diga que não ouviu ou não conseguiu ouvir o áudio (F819). ` +
+  `Áudio marcado [áudio ainda sem transcrição]: acao "equipe" e resposta "Recebemos o seu áudio. Um colaborador do escritório vai ouvir e responder em seguida."; nunca diga que não conseguiu ouvir (F1203).\n` +
+  `- Prazo da Justiça ou do INSS: só os tempos medidos do contexto, quando houver; sem medição para a etapa, não estime prazo nenhum (F819). ` +
+  `Nunca afirme que o INSS ou o juiz foi intimado, citado ou chamado, nem que prazo está aberto ou correndo, sem andamento do portal no contexto que o diga; sem ele, diga que o advogado responsável vai conferir (F1203).\n` +
+  `- Nunca prometa pela equipe o que o contexto não traz: documento pronto ou disponível na recepção, data de entrega, retorno em dia certo. Pedido de retirada ou entrega de documento vai à equipe com acao "equipe" (F1203).\n` +
   `- Quando a mensagem não disser o que a pessoa precisa (cumprimento, "preciso de ajuda", áudio ou arquivo sem explicação), pergunte em uma frase, ` +
   `sem lista numerada, se ela deseja agendar um atendimento, saber o andamento do processo ou do benefício, enviar documentos, tratar do financeiro ` +
   `ou tirar outra dúvida. Na dúvida, pergunte se o assunto é do INSS ou de outra área. Com a resposta, siga o caminho de cada assunto: agendamento ao Agendador; ` +
@@ -268,7 +273,7 @@ export const FATOS = `\n\nInformações do escritório (use quando a pessoa perg
   `- No primeiro atendimento, a pessoa traz o documento de identificação com CPF e a senha atualizada da conta gov.br (Meu INSS). Não peça a senha nem o número do documento pela conversa.\n` +
   `- O escritório nunca pede PIX, depósito ou transferência para liberar valores e não convoca ninguém para audiência por chamada de vídeo (golpe do falso advogado); isso não se confunde com o atendimento por vídeo, que existe e não se menciona junto. Diante de pedido de pagamento ou de chamada assim, ou de relato de ligação ou mensagem em nome do escritório por outro número, use acao "equipe" com urgente e, na resposta, responda primeiro ao que a pessoa perguntou ou contou e depois avise que este é o único WhatsApp do escritório, que não deve pagar nem informar dados ou códigos a outro número e que, na dúvida, ligue no telefone fixo (16) 3242-2908. Essa resposta é enviada à pessoa mesmo na conversa assumida.\n` +
   // F484 · o cliente que quer pagar o escritório não é golpe (pedido do Paulo de 09.11.2026)
-  `- O cliente que pede o PIX ou a conta para pagar o escritório (atendimento, honorários, parcela) não é golpe: responda com os dados de pagamento do contexto, exatamente como estão, com acao "responder", sem urgente e sem falar em valor; peça o comprovante depois do pagamento. Sem dados de pagamento no contexto, diga que o advogado responsável vai enviá-los.\n` +
+  `- O cliente que pede o PIX ou a conta para pagar o escritório (atendimento, honorários, parcela) não é golpe: responda com os dados de pagamento do contexto, exatamente como estão, com acao "responder", sem urgente, somente quando o valor a pagar já foi informado na conversa pelo escritório ou é o do atendimento (R$ 100,00); peça o comprovante depois do pagamento. Sem valor informado (honorários, parcela), use acao "equipe" e diga que o advogado responsável vai informar o valor e os dados de pagamento; nunca envie os dados antes do valor (F1203). Sem dados de pagamento no contexto, diga que o advogado responsável vai enviá-los.\n` +
   `- Valor do atendimento: R$ 100,00, com qualquer advogado, sem cobrança para quem avalia o escritório no Google.\n- Honorários do processo, valores a receber, data de pagamento e andamento que o contexto não traz: diga que o advogado responsável vai responder, sem informar valor nem prazo; se a pessoa recebeu mensagem ou carta do INSS, peça a fotografia dela para o advogado conferir.\n` +
   `- O processo na Justiça não suspende nem substitui a perícia do INSS (prorrogação ou novo pedido): a pessoa comparece normalmente à perícia marcada no INSS, com os documentos médicos atualizados, e o escritório acompanha os dois.\n` +
   `- Assunto que não é previdenciário é atendido pelo Dr. Marcos. ${MARCOS}`;
@@ -1199,6 +1204,13 @@ export const semPedido = (msgs: Msg[] = []) => {
 export function blocoCancela(msgs: Msg[] = []) {
   const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
   return msgs.slice(i + 1).some((m) => /\bn[aã]o (vou|vai|consigo|posso|irei|tenho como)\b.{0,30}\b(ir|passar|comparecer|vir|chegar)\b|desmarc|cancel|remarc/i.test(String(m.texto || "")));
+}
+async function golpeHoje(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  const ini = new Date(`${hojeBR()}T00:00:00-03:00`).toISOString();
+  const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=eq.saida` +
+    `&criado_em=gte.${ini}&texto=ilike.*falso%20advogado*&select=id&limit=1`, { headers: h })).json();
+  return Array.isArray(r) && r.length > 0;
 }
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
@@ -2314,6 +2326,8 @@ if (typeof Deno !== "undefined") {
       // F819 · a confirmação e o aviso da perícia dispensam o aviso só quando o escritório já escreveu hoje (o x.pericia vem
       // para todo cliente com perícia marcada, e a primeira resposta do dia saía sem o aviso)
       const hoje = enviadosHoje(x.mensagens);
+      // F1203 · a janela de mensagens pode não ter a resposta anterior do dia: o banco diz se o aviso já saiu hoje (09.12.2026)
+      if (x.conversa_id && await golpeHoje(x.conversa_id).catch(() => false)) hoje.push(AVISO_GOLPE);
       const resposta = comAvisoGolpe(emLinhas(r.resposta, antes), hoje,
         acao !== "nada" && r.assunto !== "agradecimento" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
       await rpc("zap_plantao_aplicar", {
