@@ -143,7 +143,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Prazos e tarefas no cartão do caso em formação: o prazo do To Do, o pedido de documentos e o direito provável", await p.evaluate(() => !!document.querySelector(".un .tq .tq-cab"))
     && pz.includes(br(iso(30)).slice(0, 5)) && /Prazo no To Do/.test(pz) && /Juntar os documentos/.test(pz) && pz.includes(br(DIR).slice(0, 5)) && /Direito provável/.test(pz) && !/Concluir em/.test(pz));
   conf("a data de outro ano traz o ano (o direito provável de daqui a 400 dias)", pz.includes(br(DIR)));
-  conf("Anotações do escritório: a do To Do, com Escrever", /segue trabalhando registrado/.test(await txt(".un-notas")) && /Escrever/.test(await txt(".un-notas .db-cab")));
+  conf("Anotações do escritório: a do To Do, com Escrever", /segue trabalhando registrado/.test(await txt(".un-notas")) && /Anotação/.test(await txt(".un-notas .db-cab")));
   const bf = await txt(".un-futuro");
   conf("Benefício futuro: espécie, regra, data provável e etapa, com Atender, Abrir e Arquivar", /Aposentadoria por idade/.test(bf) && /Transição EC 103, art\. 18/.test(bf) && bf.includes(br(DIR)) && /Analisado/.test(bf) && /Atender/.test(bf) && /Abrir/.test(bf) && /Arquivar/.test(bf));
   conf("a futura sem plano não tem o cartão Contribuições: o Planejar fica no Benefício futuro", await p.evaluate(() => !document.querySelector(".un-contrib")) && /Planejar/.test(bf));

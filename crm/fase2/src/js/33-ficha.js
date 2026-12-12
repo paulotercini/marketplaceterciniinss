@@ -525,8 +525,9 @@ function nivelDe(colId){
 // o administrador pode olhar o CRM como um nível, nesta sessão, sem trocar de usuário
 const verNivel = () => { try{ const v = sessionStorage.getItem("crm_ver_nivel"); return v==null || v==="" ? null : +v; }catch(e){ return null; } };
 const meuNivel = () => !eu ? NV_MAX : (souAdmin() && transicao() && verNivel()!=null) ? verNivel() : nivelDe(eu.id);
-function verComoNivel(n){
-  try{ if(n==null) sessionStorage.removeItem("crm_ver_nivel"); else sessionStorage.setItem("crm_ver_nivel", String(n)); }catch(e){}
+function verComoNivel(n, cargo){
+  try{ if(n==null) sessionStorage.removeItem("crm_ver_nivel"); else sessionStorage.setItem("crm_ver_nivel", String(n));
+    if(cargo) sessionStorage.setItem("crm_ver_cargo", cargo); else sessionStorage.removeItem("crm_ver_cargo"); }catch(e){}
   fecharCaixa(); aplicarNivel(); if(clienteAberto) fecharFicha(false); visao = "meudia"; montarSidebar(); render();
   aviso(n==null ? "De volta à sua visão" : `Você está vendo o CRM como o nível ${n}. Para voltar, use a faixa no alto da tela.`, false);
 }
@@ -545,6 +546,7 @@ function aplicarNivel(){
   if(n<NV_MAX) h.setAttribute("data-nivel", String(n)); else h.removeAttribute("data-nivel");
   if(podeCadastrar()) h.removeAttribute("data-sem-cad"); else h.setAttribute("data-sem-cad", "");   // F396
   if(semAnotar()) h.setAttribute("data-so-leitura", ""); else h.removeAttribute("data-so-leitura");   // F660
+  if(soAnotacao()) h.setAttribute("data-so-anotacao", ""); else h.removeAttribute("data-so-anotacao");   // F1224
   const css = n<NV_MAX ? Object.entries(REC_ONDA).filter(([w])=>n<=2 || o < +w)
     .map(([, sel])=>sel.split(",").map(x=>`html[data-nivel] ${x}`).join(",") + "{display:none!important}").join("\n") : "";
   let st = document.getElementById("css-ondas");
@@ -593,9 +595,23 @@ function abrirTransicao(){
     <ul class="trn-lista">${equipeAtiva().map(co=>`<li><b>${esc(co.nome)}</b>${NIVEIS.map(n=>`<button type="button" class="btn-mini trn-nv${nv(co.id)===n?" on":""}" data-col="${co.id}" data-n="${n}" aria-pressed="${nv(co.id)===n}" onclick="gravarTransicao({col:'${co.id}', n:${n}})">${n}</button>`).join("")}</li>`).join("")}</ul>
     ${t ? `<p class="meio-sub" style="margin:10px 0 4px">Ver o CRM como o colaborador vê (só para você, nesta sessão):</p>
       <div class="form-linha trn-ver">${[0, 1, 2, 3].map(n=>`<button type="button" class="btn-mini trn-ver-n${verNivel()===n?" on":""}" onclick="verComoNivel(${n})">nível ${n}</button>`).join("")}
+        <button type="button" class="btn-mini trn-ver-r${verNivel()===3 && verCargo()==="recepcao"?" on":""}" onclick="verComoNivel(3,'recepcao')" title="Nível 3 de quem não é advogado: anotação simples, sem tarefa">nível 3 · recepção</button>
         ${verNivel()!=null ? `<button type="button" class="btn-mini trn-ver-volta" onclick="verComoNivel(null)" title="Voltar à minha visão">Voltar<span class="sr-only"> à minha visão</span></button>` : ""}</div>` : ""}
+    ${t ? `<p class="meio-sub" style="margin:10px 0 4px">Anotações no CRM: no nível 3 a recepção escreve a anotação simples e o advogado também cria tarefa.</p>
+      ${atual.antes_liberar ? `<button type="button" class="btn-mini trn-liberar" onclick="liberarAnotacoes(false)" title="Devolve cada um ao nível em que estava">Desfazer a liberação</button>`
+        : `<button type="button" class="btn-mini trn-liberar" onclick="liberarAnotacoes(true)" title="Passa ao nível 3 quem está no nível 2">Liberar anotações da equipe</button>`}` : ""}
     ${t ? `<button class="btn-rap trn-desligar" onclick="gravarTransicao({ligada:false})" title="Desligar a transição">Desligar<span class="sr-only"> a transição</span></button>`
         : `<button class="btn-rap trn-ligar" onclick="gravarTransicao({ligada:true, onda:1})" title="Ligar a transição">Ligar<span class="sr-only"> a transição</span></button>`}`);
+}
+// F1224 · um botão leva ao nível 3 quem está no 2 e guarda o nível anterior para o Desfazer
+async function liberarAnotacoes(ligar){
+  if(!souAdmin()) return;
+  const atual = lerTransicao() || {}, t = {...atual, niveis:{...(atual.niveis||{})}, v:2};
+  if(ligar){ t.antes_liberar = {}; for(const co of equipeAtiva()) if(t.niveis[co.id]===2){ t.antes_liberar[co.id] = 2; t.niveis[co.id] = 3; } }
+  else { for(const [id, n] of Object.entries(t.antes_liberar||{})) if(t.niveis[id]===3) t.niveis[id] = n; delete t.antes_liberar; }
+  try{ await guardarCfgApp(TRANS_CHAVE, JSON.stringify(t)); }catch(e){ return aviso("Não gravou — tente de novo"); }
+  aplicarNivel(); montarSidebar(); render(); abrirTransicao();
+  aviso(ligar ? `Anotações liberadas para ${Object.keys(t.antes_liberar).length} pessoa(s) no nível 3` : "Liberação desfeita: cada um voltou ao nível anterior", false);
 }
 async function gravarTransicao(o){
   const atual = lerTransicao() || {}, t = {...atual, niveis:{...(atual.niveis||{})}, v:2};

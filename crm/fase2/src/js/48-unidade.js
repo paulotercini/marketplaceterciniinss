@@ -115,7 +115,7 @@ const UN_MAX = 6;
 function unDatas(c, u){
   const it = unItens(c, u);
   return `<section class="tq un-tq" aria-label="Prazos e tarefas"><div class="tq-cab">Prazos e tarefas <span class="tq-n">${it.length}</span>
-      <button type="button" class="btn-mini un-mais" onclick="novaTarefaUnidade('${c.id}')" title="Nova tarefa do cliente, com data">Tarefa<span class="sr-only">: nova tarefa do cliente</span></button></div>
+      <button type="button" class="btn-mini un-mais" onclick="novaTarefaUnidade('${c.id}')" title="Nova tarefa do cliente, com data">+ Tarefa<span class="sr-only">: nova tarefa do cliente</span></button></div>
     ${it.slice(0, UN_MAX).map(unLinha).join("") || `<p class="meio-sub un-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${it.length > UN_MAX ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="verDatasUnidade('${c.id}')">ver todos (${it.length})</button></div>` : ""}</section>`;
 }
@@ -168,7 +168,7 @@ function unNotas(c, u){
   return unCartao("un-notas", "Anotações do escritório",
     `${ver ? `<ul class="un-lista">${ver}</ul>` : `<p class="meio-sub">Nenhuma anotação ainda.</p>`}
     ${nt.length > 3 ? `<button type="button" class="tl-bt un-todas" onclick="verNotasUnidade('${c.id}')" title="Ver todas as anotações do escritório">Todas (${nt.length})</button>` : ""}`,
-    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação do cliente">Escrever<span class="sr-only"> uma anotação do cliente</span></button>`);
+    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação do cliente">+ Anotação<span class="sr-only">: escrever uma anotação do cliente</span></button>`);
 }
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){

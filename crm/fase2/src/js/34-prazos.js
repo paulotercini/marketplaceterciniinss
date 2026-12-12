@@ -323,7 +323,9 @@ async function novoAndamento(casoUnico){
   if(!casoId || !inp.value.trim()) return;
   const kAlvo=D.casoPorId.get(casoId);
   if(kAlvo && kAlvo.fase==="encerrado" && !honAbertoNoCaso(kAlvo)) return aviso("✔ Processo encerrado — reabra pelo ↺ reabrir, no alto do caso, para comentar");   // F236 · com honorário aberto, a cobrança se anota
-  const capE = capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
+  // F1224 · anotação simples: sem data lida do texto; a atribuição da recepção entra para hoje na lista de quem faz
+  if(soAnotacao()){ tfQuem = tfAtrMudou && Array.isArray(tfQuem) ? tfQuem : [];   /* a pré-seleção de quem escreve não conta */ tfNatureza = tfQuem.length ? "compromisso" : null; tfData = tfQuem.length ? hoje() : null; prazoDetectado = null; }
+  const capE = soAnotacao() ? {estrela:capturaDoTexto(inp.value).estrela} : capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
   const texto=semEstrela(inp.value);
   if(!texto) return;
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
