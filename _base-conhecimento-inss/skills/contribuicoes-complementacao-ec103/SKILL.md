@@ -58,7 +58,7 @@ O Decreto 10.410/2020 (art. 13, §8º, art. 19-E, e art. 26 do RPS) ampliou a re
 
 **Tema 349/TNU** (PEDILEF 0504017-94.2022.4.05.8400/RN, Rel. Juiz Federal Neian Milhomem Cruz, j. 16/10/2024, por unanimidade) — tese firmada. O recolhimento de contribuição previdenciária em valor inferior ao mínimo mensal da categoria, à míngua de previsão legal, não impede o reconhecimento da qualidade de segurado obrigatório, inclusive após o advento da EC 103/2019. Fundamento — o art. 195, §14, da CF restringe apenas o cômputo como "tempo de contribuição", não mencionando qualidade de segurado nem carência.
 
-**ALERTA — RE ao STF admitido em março de 2025.** Enquanto o STF não julgar, a tese pode enfrentar resistência administrativa. A eventual reversão pelo STF impactaria milhões de segurados com contribuições fracionadas (trabalhadores intermitentes, empregados demitidos no meio do mês).
+**ALERTA. Tema 1467/STF (RE 1.544.748, Rel. Min. André Mendonça, repercussão geral reconhecida, mérito pendente) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores].** O STF reconheceu repercussão geral sobre a manutenção da qualidade de segurado com contribuição abaixo do mínimo após a EC 103/2019 (auditoria 12/12/2026). Enquanto o STF não julgar, a tese pode enfrentar resistência administrativa. A eventual reversão pelo STF impactaria milhões de segurados com contribuições fracionadas (trabalhadores intermitentes, empregados demitidos no meio do mês).
 
 **Tese do não agravamento** — desdobramento lógico do Tema 349. Se as contribuições abaixo do mínimo não servem para garantir qualidade de segurado (posição do INSS), tampouco podem ser utilizadas como marco temporal de início da contagem do período de graça contra o segurado. A última contribuição válida, para fins de início do período de graça, deve ser a última que atingiu o valor mínimo. Fundamento no venire contra factum proprium. Suporte indireto no RE 593.068/STF e na TRU/4ª Região (5000078-47.2022.4.04.7126, j. 15/12/2023). Tese predominantemente doutrinária e advocatícia, sem julgamento específico pela TNU ou STJ.
 
@@ -188,7 +188,7 @@ Cessação de atividade remunerada — base 12 meses + 12 (se +120 contribuiçõ
 
 ### Precedentes vinculantes aplicáveis
 
-**Tema 255/TNU** (j. 16/10/2020) — direito à prorrogação por 120 contribuições se incorpora ao patrimônio jurídico. **ALERTA — Tema 1352/STJ [PENDENTE]** pode restringir ao uso único.
+**Tema 255/TNU** (j. 16/10/2020). Direito à prorrogação por 120 contribuições se incorpora ao patrimônio jurídico. **Tema 1352/STJ** (1ª Seção, julgado em 11/11/2026, acórdão publicado em 18/11/2026) confirmou o uso permanente, sem limite de reingressos (auditoria 12/12/2026).
 
 **Tema 365/TNU** (j. 12/11/2025, auditoria 25/07/2026, rodada 2, data conferida na pagina oficial do CJF) — benefício por incapacidade intercalado NÃO conta para as 120 contribuições.
 
@@ -198,7 +198,7 @@ Cessação de atividade remunerada — base 12 meses + 12 (se +120 contribuiçõ
 
 **Tema 245/TNU** (j. 19/06/2020) — benefício irregular de boa-fé mantém qualidade durante a fruição (art. 15, I, c/c LINDB art. 21).
 
-**Tema 349/TNU** (j. 16/10/2024) — contribuição abaixo do mínimo não impede qualidade de segurado. RE ao STF admitido em março/2025.
+**Tema 349/TNU** (j. 16/10/2024). Contribuição abaixo do mínimo não impede qualidade de segurado. Matéria afetada ao STF pelo Tema 1467, mérito pendente (auditoria 12/12/2026).
 
 **PEDILEF 0002300-36.2024.4.05.8109/CE** (D.E. 17/12/2025) — a TNU só anulou o acórdão e devolveu o caso à Turma Recursal, sem fixar tese. A prorrogação para o dia útil seguinte, quando o fim do período de graça cai em dia sem expediente bancário, decorre do art. 15, §4º, da Lei 8.213/91 c/c o art. 30, §2º, I, da Lei 8.212/91 (auditoria 03/10/2026).
 

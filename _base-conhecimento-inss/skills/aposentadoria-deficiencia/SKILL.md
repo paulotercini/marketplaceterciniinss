@@ -60,6 +60,8 @@ Deficiência Leve
 
 Em todas as hipóteses, exige-se carência de 180 contribuições mensais. A renda mensal corresponde a 100% do salário de benefício, sem aplicação do fator previdenciário, salvo se mais vantajoso (art. 9º, I, da LC 142/2013).
 
+O cálculo da aposentadoria PCD após a EC 103/2019 está afetado ao STF no Tema 1497 (RE 1.597.638, repercussão geral reconhecida, mérito pendente). Detalhe e estratégia em `base-aposentadoria-pcd-lc142`, seção Cálculo do benefício (auditoria 12/12/2026).
+
 **Aposentadoria por Idade da PCD (art. 3º, IV, da LC 142/2013)**
 - Homem com 60 anos de idade
 - Mulher com 55 anos de idade

@@ -233,7 +233,7 @@ Fluxo específico para B31, B32 e B94. CRÍTICO para a advocacia previdenciária
 
 ### Sobrestamento (Capítulo XV)
 
-O processo pode ser sobrestado por afetação a tema repetitivo do STJ (Tema 1140, 1220, 1321, 1328, 1341 ainda suspensos cf. Onda 38) ou repercussão geral do STF (Tema 1271, 1298, 1353 ainda aguardando). A estratégia pró-segurado é avaliar se o sobrestamento traz prejuízo ao cliente. Em alguns casos, pode-se requerer o NÃO sobrestamento alegando distinção fática.
+O processo pode ser sobrestado por afetação a tema repetitivo do STJ (em 12/12/2026, Temas 1321, 1341, 1366, 1418, 1426 e 1435 pendentes; 1140 e 1352 julgados; 1220 e 1328 cancelados; lista atual em `base-temas-pendentes-radar`) (auditoria 12/12/2026) ou repercussão geral do STF (Tema 1271, 1298, 1353 ainda aguardando). A estratégia pró-segurado é avaliar se o sobrestamento traz prejuízo ao cliente. Em alguns casos, pode-se requerer o NÃO sobrestamento alegando distinção fática.
 
 ### Perícias (Capítulo XVI)
 

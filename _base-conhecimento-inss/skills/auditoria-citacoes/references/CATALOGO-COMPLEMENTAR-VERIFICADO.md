@@ -858,12 +858,12 @@ Nas páginas tema.asp do portal do STF constam título, descrição, leading cas
 - Conferido em. 03/10/2026 (auditoria 03/10/2026)
 
 ### TEMA 1352/STJ
-- Situação. texto confirmado na fonte oficial; uso DIVERGENTE na base (relatório V4). Tema AFETADO, sem tese firmada, afetação em 09/06/2025. A suspensão alcança só recursos especiais e agravos em recurso especial.
-- Tese literal. Não há tese firmada. Questão, segundo o relatório V4: se a prorrogação do período de graça por mais de 120 contribuições pode ser reutilizada.
-- Órgão e leading case. STJ, Primeira Seção, Rel. Min. Paulo Sérgio Domingues, REsp 2.189.004/SP e REsp 2.188.858/SP, entre outros.
+- Situação. JULGADO pela Primeira Seção em 11/11/2026, acórdão publicado em 18/11/2026, por unanimidade. Tese lida no espelho do acórdão (MCP superiores, STJ-ESP-1518562); a página do tema no MCP ainda registrava "Afetado" na data da coleta. Classificação PROVAVEL_FONTE_SECUNDARIA até a leitura na página oficial do tema.
+- Tese literal. "A prorrogação do período de graça pelo prazo de 24 (vinte e quatro) meses, prevista no artigo 15, "caput", II e § 1º da Lei 8.213/1991, se incorpora ao patrimônio jurídico previdenciário do segurado do RGPS uma vez efetuado o pagamento de mais de 120 (cento e vinte) contribuições mensais sem interrupção que acarrete a perda da qualidade de segurado, admitindo-se sua utilização de forma permanente, sem limitação de reingressos no RGPS e independentemente de novo período contributivo."
+- Órgão e leading case. STJ, Primeira Seção, Rel. Min. Paulo Sérgio Domingues, REsps 2.189.004/SP, 2.188.858/SP, 2.188.859 e 2.171.338.
 - Fonte oficial. https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=1352&cod_tema_final=1352
-- Uso indevido corrigido em 03/10/2026: a base o citava como tese sobre carência no reingresso.
-- Conferido em. 03/10/2026 (auditoria 03/10/2026)
+- Uso indevido corrigido em 03/10/2026: a base o citava como tese sobre carência no reingresso. Em 12/12/2026, as menções a "PENDENTE" e a risco de reversão foram substituídas pela tese julgada.
+- Conferido em. 12/12/2026 (auditoria 12/12/2026)
 
 ### TEMA 995/STJ
 - Situação. CONFIRMADO_FONTE_OFICIAL (relatório V4). Trânsito em julgado. Não confundir com o Tema 955/STJ (previdência complementar).
