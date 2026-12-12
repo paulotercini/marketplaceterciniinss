@@ -1193,3 +1193,18 @@ console.log("F1020 ok");
   if (r([s("Perícia judicial agendada para 14/12/2026, às 10:40, na Justiça Federal de Catanduva.")]) !== "Por nada! Fico à disposição.") throw new Error("F1197 perícia");
   console.log("F1150 ok");
 }
+{
+  // F1202 · erros da semana 05 a 11.12.2026
+  const m = await import("../../zap_plantao/index.ts");
+  assert.equal(m.pedeAdvogado("Não vai ser possível ir amanhã falar com o dr Paulo"), false);
+  assert.equal(m.pedeAdvogado("Quero falar com o Dr. Paulo"), true);
+  assert.equal(m.respostaCortesia([{ direcao: "saida", texto: "Posso agendar para 10/12 às 9h?" }]), "Por nada! Fico à disposição.");
+  assert.ok(m.respostaCortesia([{ direcao: "saida", texto: "Seu atendimento está agendado para 10/12 às 9h." }]).includes("GOV.BR"));
+  assert.equal(m.blocoCancela([{ direcao: "saida", texto: "Até amanhã" }, { direcao: "entrada", texto: "Então não vou passar aí hj" }, { direcao: "entrada", texto: "Ok" }]), true);
+  assert.equal(m.blocoCancela([{ direcao: "entrada", texto: "Ok obrigada" }]), false);
+  const ent = (t, tipo = "texto") => ({ direcao: "entrada", tipo, texto: t, momento: "2026-12-11T12:00:00Z" });
+  assert.equal(m.semPedido([ent(null, "figurinha")]), true);
+  assert.equal(m.semPedido([ent("Cupom de 30% OFF só hoje")]), true);
+  assert.equal(m.semPedido([ent("Quero agendar atendimento")]), false);
+}
+console.log("F1202 ok");
