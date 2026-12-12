@@ -1760,3 +1760,6 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - zap_plantao: agradecimento padrão "Eu que agradeço! Deus abençoe 🙏" sem repetição; aviso do golpe uma vez por conversa nova (desde o último atendimento encerrado); texto padrão da consulta; resposta com {variável} vai à equipe; promessa de retorno cria tarefa no caso (zap_promessa_tarefa) ao advogado no próximo dia útil.
 - Botão "IA" do advogado na lista do WhatsApp (colaboradores.zap_ia_assumidas, padrão ligada; rpc zap_minha_ia): a IA responde também nas conversas que ele assumiu.
 - Gatilho zap_falha_alerta: envio com status 'erro' gera menção aos administradores, gestores do WhatsApp e ao autor.
+
+## F1208 · IA do WhatsApp: abertura na voz do Dr. Paulo e cortesia "doutor" (12/12/2026)
+- ESTILO sem "agradece o seu contato"; abertura "Nome, bom dia! Tudo bem?". Instruções do escritório até 6000 caracteres (o texto do §5.2 tem 5000). "Obrigado doutor" é cortesia.

@@ -1238,3 +1238,12 @@ console.log("F1202 ok");
   assert.ok(m.promptPlantao ? true : true);
   console.log("F1207 ok");
 }
+
+// F1208 · "Obrigado doutor!" é cortesia; abertura na voz do Dr. Paulo; instruções até 6000
+{
+  const m = await import("../../zap_plantao/index.ts");
+  if (m.cortesia("Obrigado doutor!") !== "fim") throw new Error("F1208 doutor");
+  if (/agradece o seu contato"/.test(m.ESTILO.replace(/nunca "A Advocacia[^,]*,/, ""))) throw new Error("F1208 estilo");
+  if (!m.regras("x".repeat(5500)).includes("x".repeat(5500))) throw new Error("F1208 6000");
+  console.log("F1208 ok");
+}

@@ -143,7 +143,7 @@ export function regras(instrucoes = "") {
     `Proibido, sem exceção: dar opinião jurídica, dizer se a pessoa tem ou não direito, falar em chance de êxito, prazo de resultado, ` +
     `valor de benefício, de atrasados ou de honorários do processo (o valor do atendimento pode ser informado), prometer data de retorno, inventar andamento que não está no contexto, ` +
     `passar dado de pagamento que não seja o do contexto, e passá-lo a quem não pediu para pagar o escritório, pedir senha do gov.br ou número de documento, e se apresentar como advogado.` +
-    (instrucoes.trim() ? `\n\nInstruções do escritório (seguem as proibições acima):\n${instrucoes.trim().slice(0, 4000)}` : "");
+    (instrucoes.trim() ? `\n\nInstruções do escritório (seguem as proibições acima):\n${instrucoes.trim().slice(0, 6000)}` : "");
 }
 
 // F524 · desconto na aposentadoria e matéria não previdenciária vão ao Dr. Marcos (Paulo, 11.11.2026)
@@ -300,10 +300,8 @@ export const PADRAO = `\n\nO jeito do escritório (como a equipe responde no Wha
 // F280 · a resposta em linhas, com a abertura variada, como a recepção escreve (pedido do Paulo de 25.10.2026)
 export const ESTILO = `\n\nComo escrever no WhatsApp:\n` +
   `Escreva como uma pessoa da recepção, em duas ou três linhas curtas separadas por uma linha em branco: a saudação, ` +
-  `o assunto e, se houver, a pergunta. Nunca junte tudo numa linha só. Varie a abertura de uma conversa para outra, ` +
-  `sem repetir a mesma fórmula, por exemplo "Boa noite, Paulo! Agradecemos o seu contato com a Advocacia Previdenciária.", ` +
-  `"Paulo, boa noite! A Advocacia Previdenciária agradece o seu contato.", "Olá, Paulo, boa noite! Que bom receber a sua mensagem.", ` +
-  `"Boa tarde, Maria! Obrigada por escrever à Advocacia Previdenciária.". Depois da primeira resposta, não repita saudação nem boas-vindas.`;
+  `o assunto e, se houver, a pergunta. Nunca junte tudo numa linha só. Abra com "Paulo, bom dia! Tudo bem?" (F1208, voz do Dr. Paulo); ` +
+  `nunca "A Advocacia Previdenciária agradece o seu contato", "Agradecemos o seu contato", "Prezado" nem "Informamos que", nem menu de opções. Depois da primeira resposta, não repita saudação nem boas-vindas.`;
 
 // F278 · a Assistente faz a triagem e passa o agendamento ao Agendador de Atendimentos
 // Jurídicos, o agente que o Paulo mantém no Console (pedido de 25.10.2026)
@@ -1233,7 +1231,7 @@ export const promete = (t: string) => /vai (verificar|conferir|analisar|responde
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
 // As palavras são as de zap_conf_agradece (F422ab/F819); o cumprimento sozinho segue para a IA.
-const CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado certo ta tá bom está esta até ate lá la show perfeito isso sim amém amem " +
+const CORTES = new Set(("ok okay obg doutor doutora dr dra muito valeu vlw beleza blz combinado certo ta tá bom está esta até ate lá la show perfeito isso sim amém amem " +
   "deus abençoe abencoe graças gracas a o e confirmado entendi entendido doutor doutora dr dra então entao tchau dia tarde noite boa vou estarei eu " +
   "tudo bem ótimo otimo legal joia jóia tranquilo abraço abraços abraco abracos de nada pela pelo atenção atencao " +
   // F1043 · "Maravilha combinado", "Para nós todos", "Obrigada você também" (conversa de 03.12.2026)
