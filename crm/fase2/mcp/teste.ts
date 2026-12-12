@@ -150,6 +150,7 @@ const tfs = T.andamento_tarefas.slice(t0);
 conf("criar_tarefa grava a anotação, a executora e o revisor", r2.includes("Amanda Ficta") && r2.includes("revisão de Paulo") && nAnd() === a0 + 1 && tfs.length === 2
   && tfs.every((t: any) => t.andamento_id === T.andamentos.at(-1).id && t.atribuido_por === EU && t.lembrar_em === amanha)
   && tfs.find((t: any) => t.papel === "revisa")?.colaborador_id === EU && tfs.find((t: any) => t.papel === "executa")?.colaborador_id !== EU);
+conf("F1205 · anotação e tarefa ditadas ao conector vão ao To Do", nova.ao_todo === true && T.andamentos.at(-1).ao_todo === true);
 const a1 = nAnd(), t1 = nTf();
 const r3 = await call("criar_tarefa", { caso_id: CASO, o_que: "Algo atrasado", data: "2020-01-01" });
 const r4 = await call("criar_tarefa", { caso_id: CASO, o_que: "Para ninguém", data: amanha, para: ["Zé"] });

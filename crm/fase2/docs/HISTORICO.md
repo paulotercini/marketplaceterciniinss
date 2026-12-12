@@ -1776,3 +1776,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 
 - **F1211** (12/12/2026) · WhatsApp: na conversa assumida com o botão IA ligado, a IA atua como assistente do advogado (`assistenteDe` em `zap_plantao`): lê as mensagens assinadas por ele, continua sem repetir nem contradizer, retoma o que ele pediu ao cliente, fala pela equipe e leva a ele o que depende da sua avaliação. Simulador aceita turno `escritorio: ...` (mensagem já enviada pela equipe) e `parceiro`.
 - **F1211b** (12/12/2026) · Após o simulador: na conversa assumida a IA não dá boas-vindas nem cumprimenta de novo, e confirma com segurança o que o advogado já informou (data, local, pedido), sem levar de novo a ele.
+- F1212 (12.12.2026) CI: conector MCP (mcp/teste.ts, 81 provas) passa a rodar nos Testes do CRM, com prova de que anotação e tarefa ditadas vão ao To Do (F1205).
