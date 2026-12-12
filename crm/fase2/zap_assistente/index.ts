@@ -166,7 +166,7 @@ export function promptOutra(nome: string, casos: string[], conversa: string, que
 export function promptIndicar(nome: string, casos: string[], conversa: string, indicacao: string) {
   return `${REGRAS}\n\nCliente: ${nome || "não identificado"}. Casos abertos: ${casos.join("; ") || "nenhum"}.\n\n` +
     `<conversa>\n${conversa}\n</conversa>\n\nVocê é a assistente virtual do escritório. O advogado indicou o conteúdo da resposta:\n<indicacao>\n${indicacao}\n</indicacao>\n\n` +
-    `Escreva a próxima mensagem ao cliente, em nome da assistente virtual, transmitindo exatamente o que o advogado indicou, cordial, formal e curta (até 5 frases), sem lista. ` +
+    `Escreva a próxima mensagem ao cliente, em nome da assistente virtual, transmitindo exatamente o que o advogado indicou, cordial, formal e curta (até 3 frases e 400 caracteres), sem lista. Se o cliente tiver de comparecer ou retirar algo no escritório, informe o horário e o endereço: dias úteis, das 7h às 17h, Rua Rui Barbosa, 663, Centro, Monte Alto. ` +
     `Não acrescente informação, orientação jurídica, prazo, valor ou promessa que a indicação não traz e não contradiga a indicação; ` +
     `pode atribuí-la ao advogado ("o Dr. ... informou"). Use o nome do cliente no máximo uma vez. Mantenha cada marca ⟦n⟧ exatamente onde está. ${PROIBE} ` +
     `Escreva na voz da assistente, sem assinatura e sem se passar pelo advogado.\n\nResponda apenas com o texto da mensagem.`;
@@ -466,7 +466,9 @@ if (typeof Deno !== "undefined") {
         const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
         if (nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`))) return json({ erro: "a IA perdeu um número da indicação; nada foi enviado" }, 422);
         // F1167 · o pedido do "Pedir à IA" da ficha abre com a saudação do horário de Brasília e o primeiro nome (Paulo, 09.12.2026)
-        return json({ texto: m.saudar ? comSaudacao(devolverNumeros(r, nums), primeiroNome(cli?.nome)) : devolverNumeros(r, nums) });
+        // F1201 · saudação errada para a hora ("bom dia" à tarde) é trocada pela de Brasília
+        const pronto = devolverNumeros(r, nums);
+        return json({ texto: m.saudar ? comSaudacao(pronto, primeiroNome(cli?.nome)) : saudacaoCerta(pronto) });
       }
 
       if (m.acao === "anotar") {
@@ -581,6 +583,8 @@ if (typeof Deno !== "undefined") {
 }
 
 // F1167 · "Bom dia, Maria. …": troca a saudação que a IA tenha posto pela do horário de Brasília agora
+export const saudacaoCerta = (txt: string, agora = new Date()) =>
+  txt.replace(/^(\s*)(bom dia|boa tarde|boa noite)/i, (_, e) => e + comSaudacao("x", "", agora).split(".")[0]);
 export function comSaudacao(txt: string, nome: string, agora = new Date()) {
   const h = Number(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
   const sd = h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";

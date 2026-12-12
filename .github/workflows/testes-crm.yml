@@ -100,7 +100,7 @@ jobs:
         run: |
           vermelhos=" zap zap_bot zap_ia zap_plantao zap_smbot zap_triagem zap_volta "
           ruim=0
-          for f in crm/fase2/testes/zap*.sql crm/fase2/testes/colab*.sql; do
+          for f in crm/fase2/testes/zap*.sql crm/fase2/testes/colab*.sql crm/fase2/testes/tarefas.sql crm/fase2/testes/push_lembretes.sql; do
             t=$(basename "$f" .sql)
             dropdb --if-exists "t_$t"
             if grep -qi 'banco vazio' "$f"; then createdb "t_$t"; else createdb -T base "t_$t"; fi

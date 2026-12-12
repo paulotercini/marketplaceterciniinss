@@ -45,7 +45,7 @@ A revisão segue esta sequência, sem pular etapa e sem inverter a ordem. Cada e
 
 Etapa 1. Regra Zero, cascata de verificação de toda citação (Níveis 1 a 5). Lote de três ou mais citações não confirmadas vai ao `verificador-precedentes`.
 Etapa 2. `analista-cnis`, só em peça cuja causa de pedir dependa de tempo, carência, qualidade de segurado ou salário-de-benefício. Fixa os números antes de qualquer tese.
-Etapa 3. Camadas 1 a 5 desta skill, formal, normativa, fática, argumentativa e integridade probatória, e a cadeia de cada pedido (Camada 5-A). A conferência da regra primordial da prova (Onda 187), na Camada 5, abre esta etapa, porque peça que não aborda a prova do caso não justifica as etapas seguintes.
+Etapa 3. Camadas 1 a 5 desta skill, formal, normativa, fática, argumentativa e integridade probatória, e a cadeia de cada pedido (Camada 5-A). A conferência da regra primordial da prova (Onda 196), na Camada 5, abre esta etapa, porque peça que não aborda a prova do caso não justifica as etapas seguintes.
 Etapa 4. Juristas Conferentes, de um a três pelo tema, mais o transversal quando cabível, disparados em paralelo.
 Etapa 5. Processualistas Conferentes, de um a três pela fase, disparados na mesma mensagem da Etapa 4. Na mesma mensagem segue o `conferente-tema-1124` em toda peça que fixe ou discuta o termo inicial dos efeitos financeiros (Onda 178).
 Etapa 6. `red-team-peticao`, a contestação do INSS.
@@ -205,7 +205,7 @@ A peça que cite norma ou precedente NÃO VERIFICÁVEL em fonte primária deve s
 
 A revisão aprofundada despacha quatro frentes aos agentes do plugin, quando disponíveis na sessão.
 
-Primeiro, a leitura adversária. Antes de fechar o relatório, despachar a peça, o inventário de provas com IDs, o CNIS e o histórico administrativo ao agente `base-conhecimento-inss:red-team-peticao`. Ele simula a contestação do INSS, a Procuradoria e o voto contrário, devolve fragilidades por severidade (FATAL, GRAVE, MEDIA, MENOR) com blindagem recomendada e veredito de protocolo. Os achados do agente entram no relatório desta skill com a severidade mapeada (FATAL vira BLOQUEANTE, GRAVE vira CRÍTICO, MEDIA vira IMPORTANTE, MENOR vira MENOR).
+Primeiro, a leitura adversária. Antes de fechar o relatório, despachar a peça, o inventário de provas com IDs, o CNIS e o histórico administrativo ao agente `base-conhecimento-inss:red-team-peticao`. Ele simula a contestação do INSS, a Procuradoria e o voto contrário, devolve fragilidades por severidade (FATAL, GRAVE, MEDIA, MENOR) com blindagem recomendada e veredito de protocolo. A blindagem entra na peça como reforço de prova ou de fundamento positivo, nunca como parágrafo que nomeia e refuta defesa que o INSS ainda não apresentou (Onda 195). Os achados do agente entram no relatório desta skill com a severidade mapeada (FATAL vira BLOQUEANTE, GRAVE vira CRÍTICO, MEDIA vira IMPORTANTE, MENOR vira MENOR).
 
 Segundo, o julgador opositor (Onda 140). Depois do red-team e antes de fechar o relatório, despachar a peça e o mesmo material ao agente `base-conhecimento-inss:julgador-opositor`. Ele não veste a pele do INSS, veste a do julgador que procura razão sustentável para NÃO acolher o pedido, e devolve, nesta ordem obrigatória, a tabela de vulnerabilidades (PONTO VULNERÁVEL, TRECHO DA PETIÇÃO, POSSÍVEL FUNDAMENTO PARA REJEIÇÃO, NÍVEL DE RISCO, O QUE PRECISO REVISAR), os três melhores fundamentos para rejeitar o pedido usando só as fragilidades da peça e dos documentos e, só então, como revisar ou fortalecer cada ponto. Na primeira passada ele não reescreve, não elogia e não melhora o texto. Conclusão que depende de informação ausente vem marcada VERIFICAÇÃO HUMANA NECESSÁRIA e NÃO se aplica sem o documento. Os achados entram no relatório desta skill com a severidade mapeada (ALTO vira CRÍTICO, e BLOQUEANTE quando o fundamento leva a extinção sem mérito ou a perda de efeitos financeiros, MÉDIO vira IMPORTANTE, BAIXO vira MENOR). Os três fundamentos de rejeição vão transcritos no relatório, porque são a lista de prioridade da correção.
 
@@ -320,16 +320,16 @@ Critérios principais (ver detalhamento exaustivo no catálogo):
 21. **Discussão de matéria processual em PUIL** (novo, derivado da Onda 30 - Súmula 43/TNU).
 22. **Citação de norma sem leitura do arquivo verificado** (novo, anti-pattern anti-alucinação).
 23. **Coloquialismo ou palavra informal no corpo da peça**, incluído o Parágrafo de Realidade ("só", "chega a", "mostra", "ficou nos motivos", "está fora do rol", "na roça"). Severidade MENOR, com a troca da tabela Registro formal de `peticao-previdenciaria/references/ESTILO-MODELO.md`; o `medir_peca.py` aponta as formas já corrigidas pelo titular (12/10/2026).
-24. **Adjetivo no lugar da prova** (Onda 187, regra primordial). Severidade IMPORTANTE. A correção nomeia o documento e o dado que o adjetivo dispensava.
-25. **Parágrafo de conceito que serviria a qualquer peça** (Onda 187, regra primordial). Descrição de instituto, requisito ou princípio segundo a doutrina, sem o documento ou a conduta do caso que o preenche. Severidade IMPORTANTE, e a correção substitui o conceito pelo dado do caso ou retira o parágrafo.
-26. **Mesma conclusão repetida com outras palavras** (Onda 187, regra primordial). Severidade IMPORTANTE. A conclusão fica uma vez, no lugar em que a prova a sustenta.
-27. **Conclusão que declara o direito demonstrado sem nomear a prova** (Onda 187, regra primordial). Severidade CRÍTICA, porque entrega ao julgador a afirmação sem o fundamento. A correção acrescenta documento, ID e dado, ou a remissão expressa à seção em que estão.
+24. **Adjetivo no lugar da prova** (Onda 196, regra primordial). Severidade IMPORTANTE. A correção nomeia o documento e o dado que o adjetivo dispensava.
+25. **Parágrafo de conceito que serviria a qualquer peça** (Onda 196, regra primordial). Descrição de instituto, requisito ou princípio segundo a doutrina, sem o documento ou a conduta do caso que o preenche. Severidade IMPORTANTE, e a correção substitui o conceito pelo dado do caso ou retira o parágrafo.
+26. **Mesma conclusão repetida com outras palavras** (Onda 196, regra primordial). Severidade IMPORTANTE. A conclusão fica uma vez, no lugar em que a prova a sustenta.
+27. **Conclusão que declara o direito demonstrado sem nomear a prova** (Onda 196, regra primordial). Severidade CRÍTICA, porque entrega ao julgador a afirmação sem o fundamento. A correção acrescenta documento, ID e dado, ou a remissão expressa à seção em que estão.
 
 ### Camada 5 - Integridade Probatória (NOVA)
 
 Verifica se as provas no processo são adequadamente exploradas na peça.
 
-**Conferência da regra primordial da prova (Onda 187, 11/12/2026).** Antes das demais verificações, confronta-se a peça com o inventário da prova de `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`. Laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo existentes nos autos ou na pasta do cliente e não citados na peça, sem razão registrada, são achado CRÍTICO. Seção que abre por conceito, e não pelo documento ou pelo dado que decide, é achado IMPORTANTE. Peça que poderia ser protocolada em nome de outro segurado com a troca do nome é BLOQUEANTE.
+**Conferência da regra primordial da prova (Onda 196, 11/12/2026).** Antes das demais verificações, confronta-se a peça com o inventário da prova de `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`. Laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo existentes nos autos ou na pasta do cliente e não citados na peça, sem razão registrada, são achado CRÍTICO. Seção que abre por conceito, e não pelo documento ou pelo dado que decide, é achado IMPORTANTE. Peça que poderia ser protocolada em nome de outro segurado com a troca do nome é BLOQUEANTE.
 
 Verificações.
 
@@ -377,11 +377,17 @@ python3 -c "import pypdf,sys; print(len(pypdf.PdfReader(sys.argv[1]).pages))" "/
 
 Se a conversão falhar, a contagem de palavras do corpo serve de aproximação, com a ressalva de que é estimativa.
 
+#### Mapa de função argumentativa, regra primordial (Onda 192, 10/12/2026)
+
+Antes de propor qualquer melhoria de redação, a revisão identifica a função argumentativa de cada parágrafo e pergunta o que a argumentação perderia se ele fosse excluído. O relatório traz o mapa em lista, um item por parágrafo, com o número do parágrafo, a função (fato, prova, norma, requisito, refutação, pedido ou transição), o que se perde sem ele e a decisão de manter, fundir ou excluir.
+
+O parágrafo sem perda identificada é marcado para exclusão. Os quatro primeiros vícios da regra primordial de `PADRAO-DE-ESCRITA.md` (adjetivo no lugar da prova, parágrafo genérico, repetição disfarçada e conclusão sem demonstração) são achados com a severidade dos itens 24 a 27 da Camada 4, elevada pela regra primordial da prova (Onda 196, 11/12/2026). O quinto, o parágrafo que antecipa e refuta argumento que a contestação, o recurso e a decisão não apresentaram, é achado IMPORTANTE e sai inteiro, porque entrega ao INSS a matéria de defesa (Onda 195); a revisão confere se a prova que afasta a fragilidade consta do fundamento positivo. Marcadas as exclusões, confere-se se a peça ainda preserva fatos, provas, fundamentos e requisitos, e a passada seguinte aplica o que nunca sai.
+
 #### Passada de enxugamento, sem meta
 
 Toda peça passa por uma leitura de enxugamento antes do relatório final, sem meta de percentual. Saem apenas a repetição literal de fundamento já desenvolvido, a conclusão repetida ao fim de seção que já a trouxe, a fórmula vazia, o adjetivo de intensidade e o parágrafo de conceito que serviria a qualquer peça.
 
-O critério é o teste de exclusão da regra primordial (Onda 187). Para cada parágrafo, registra-se a função argumentativa (fato, prova, norma aplicada ao fato, refutação, cálculo, pedido) e pergunta-se se a argumentação perderia sentido sem ele. Se não perderia, o parágrafo sai.
+O critério é o teste de exclusão da regra primordial (Onda 196). Para cada parágrafo, registra-se a função argumentativa (fato, prova, norma aplicada ao fato, refutação, cálculo, pedido) e pergunta-se se a argumentação perderia sentido sem ele. Se não perderia, o parágrafo sai.
 
 O que nunca sai. Fato ligado a prova, a prova indicada no ponto do fato, o cálculo ou a soma que sustenta o pedido, o requisito legal enfrentado, a explicação de como a norma se aplica ao caso, a transição que liga uma frase à outra, a ressalva ou o risco, e o elemento que a contestação previsível atacará. Na dúvida, o trecho fica.
 
@@ -389,7 +395,7 @@ O enxugamento retira unidade inteira e nunca encurta frase nem desfaz conectivo,
 
 #### Conferência de persuasão (Onda 160)
 
-Depois do enxugamento, a revisão confere quatro técnicas da seção "Persuasão com base empírica" de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. A defesa previsível do INSS sem nomeação e refutação em parágrafo próprio é achado IMPORTANTE, porque a peça perde a base de embargos por omissão. O número do INSS lido antes do número do segurado na seção decisiva é achado MENOR, assim como o reconhecimento administrativo disponível nos autos e não usado como premissa. A pretensão redigida como pedido de exceção, quando cabe descrevê-la como aplicação ordinária de norma, também é achado MENOR.
+Depois do enxugamento, a revisão confere quatro técnicas da seção "Persuasão com base empírica" de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. O argumento que o INSS ou a decisão apresentaram nos autos sem refutação em parágrafo próprio é achado IMPORTANTE, porque a peça perde a base de embargos por omissão. O argumento ainda não levantado, ao contrário, não se refuta na peça (Onda 195), e o parágrafo que o antecipa é achado IMPORTANTE de exclusão. O número do INSS lido antes do número do segurado na seção decisiva é achado MENOR, assim como o reconhecimento administrativo disponível nos autos e não usado como premissa. A pretensão redigida como pedido de exceção, quando cabe descrevê-la como aplicação ordinária de norma, também é achado MENOR.
 
 #### Fusão de fundamentos
 

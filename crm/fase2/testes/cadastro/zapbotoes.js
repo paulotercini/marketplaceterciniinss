@@ -27,6 +27,7 @@ const T = {
     { id: "m6", seq: 6, conversa_id: CONV, direcao: "entrada", tipo: "texto", texto: "Esqueci o que disse", status: "entregue", criado_em: agora, apagada_em: agora },
     { id: "m7", seq: 7, conversa_id: CONV, direcao: "entrada", tipo: "texto", texto: "Chego às 10h", texto_antes: "Chego às 9h", editada_em: agora, status: "entregue", criado_em: agora },
     { id: "m8", seq: 8, conversa_id: CONV, direcao: "saida", tipo: "texto", texto: "Amanha as 9h", externo_id: "WA8", status: "enviada", enviada_em: agora, criado_em: agora },
+    { id: "m9", seq: 9, conversa_id: CONV, direcao: "saida", tipo: "texto", texto: "Lembrete da perícia", status: "rascunho", criado_em: agora },
     { id: "m2", seq: 2, conversa_id: CONV, direcao: "saida", tipo: "documento", texto: null, midia_url: "zap/x/contrato.pdf", midia_nome: "contrato.pdf", status: "enviada", criado_em: agora }],
 };
 T.zap_setores = [{ id: "s1", nome: "Jurídico", cor: "#2a6", ativo: true, ordem: 1 }];
@@ -63,6 +64,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       if (falhaMsg && /zap_mensagens/.test(u)) return rota.fulfill({ status: 500, contentType: "application/json", body: '{"message":"falha simulada"}' });
       escritas.push({ u, m, b: corpo ? JSON.parse(corpo) : null });
       if (trava && /storage\/v1\/object\/(?!sign)/.test(u)) return trava.then(() => rota.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+      if (m === "DELETE" && /id=eq\.m9/.test(u)) return rota.fulfill({ status: 200, contentType: "application/json", body: '[{"texto":"Lembrete da perícia"}]' });
       if (/rpc\/zap_painel/.test(u)) return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(PAINEL) });
       return rota.fulfill({ status: 204, body: "" });
     }
@@ -124,6 +126,12 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     conf("o link da mensagem é clicável", !!(await p.$('#zb-m5 .txt a[href="https://www.gov.br/inss"]')));
     await p.waitForSelector("#zb-m5 .zap-link b", { timeout: 3000 }).catch(() => {});
     conf("o link mostra a prévia com o título do site", (await p.$eval("#zb-m5 .zap-link", e => e.textContent).catch(() => "")).includes("Meu INSS"));
+    // F1199/F1200 · editar leva o texto do rascunho ao campo de escrever e apaga o rascunho
+    conf("o rascunho tem o botão editar", !!(await p.$('#zb-m9 .zap-rev button:has-text("editar")')));
+    await p.evaluate(() => editarRascunho("m9")); await p.waitForTimeout(300);
+    conf("editar põe o texto do rascunho no campo e o apaga", (await p.$eval("#zap-txt", e => e.value)) === "Lembrete da perícia"
+      && escritas.some(e => /zap_mensagens\?id=eq\.m9/.test(e.u) && e.m === "DELETE"));
+    await p.evaluate(() => { const t = document.getElementById("zap-txt"); t.value = ""; localStorage.removeItem("crm_zap_rasc"); });
     await p.tap(".zt-mais summary"); await p.tap('.zt-menu .zt-cel:has-text("Buscar")'); await p.waitForTimeout(100);
     await p.fill("#zap-bq", "bom dia"); await p.waitForTimeout(100);
     conf("a busca acha a mensagem sem diferença de maiúsculas", await p.$eval("#zb-m4", e => e.classList.contains("achou-atual"))

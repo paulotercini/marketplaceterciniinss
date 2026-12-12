@@ -955,6 +955,7 @@ function bolhaZap(m, cli, seguida){
     ${m.status==="rascunho"?`<div class="zap-rev">
         <span>escrito pelo sistema: confira antes de mandar</span>
         <button class="btn-mini" onclick="soltarRascunho('${m.id}')">enviar</button>
+        <button class="btn-mini" onclick="editarRascunho('${m.id}')">editar</button>
         <button class="btn-mini" onclick="descartarRascunho('${m.id}')">descartar</button>
       </div>`:""}
     <div class="pe">
@@ -1098,6 +1099,14 @@ async function soltarRascunho(id){
     headers:{Prefer:"return=minimal"}, body:JSON.stringify({status:"fila", autor_id:eu.id})});
   aviso("Aviso liberado para envio ✔");
   await abrirConversa(zapAberta);
+}
+// F1199/F1200 · editar leva o texto do rascunho ao campo de escrever, como o editar da agendada: o cartão
+// sumia no repinte da conversa e a edição no próprio cartão se perdia (Paulo, 11.12.2026)
+async function editarRascunho(id){
+  const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.rascunho&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
+  if(!r || !r.length) return aviso("Este rascunho já saiu");
+  await abrirConversa(zapAberta);
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
 }
 async function descartarRascunho(id){
   if(!await confirmar("Descartar este aviso? O cliente não vai recebê-lo.")) return;

@@ -49,12 +49,19 @@ async function atendimentosGoogle(de: string, ate: string): Promise<any[]> {
 }
 
 // ── o banco, com o token de quem pediu ─────────────────────────────────────
+// F1201 · dados do escritório para o redator e saudação conforme a hora de Brasília
+export const ESCRITORIO = "dias úteis, das 7h às 17h; Rua Rui Barbosa, 663, Centro, Monte Alto";
+export function saudacaoDaHora(txt: string, agora = new Date()) {
+  const h = Number(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
+  const sd = h >= 5 && h < 12 ? "Bom dia" : h < 18 && h >= 12 ? "Boa tarde" : "Boa noite";
+  return txt.replace(/^(bom dia|boa tarde|boa noite)/i, sd);
+}
 export type Banco = ((caminho: string, corpo?: unknown, metodo?: "POST" | "PATCH") => Promise<any>)
   & { baixar: (caminho: string) => Promise<{ bytes: Uint8Array; tipo: string }> };
 const BUCKET = "anexos";
 export function bancoDe(token: string, base = URL_SB, chave = ANON): Banco {
   const auth = { apikey: chave, Authorization: `Bearer ${token}` };
-  const db = async (caminho: string, corpo?: unknown, metodo: "POST" | "PATCH" = "POST") => {
+  const db = async (caminho: string, corpo?: unknown, metodo: "POST" | "PATCH" | "DELETE" = "POST") => {
     const r = await fetch(`${base}/rest/v1/${caminho}`, {
       headers: { ...auth, Accept: "application/json",
         ...(corpo ? { "Content-Type": "application/json", Prefer: "return=representation" } : {}) },
@@ -390,7 +397,8 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
     if (cliente_id && cliente_id !== k.cliente_id) return texto("O caso não é desse cliente; nada foi gravado.");
-    await anotar(caso_id, txt, { importante, urgente });
+    // F1205 · nota ditada pelo colaborador ao conector vai ao To Do como a do Escrever (F1032); registros automáticos não
+    await anotar(caso_id, txt, { importante, urgente, ao_todo: true });
     return texto(`Anotação gravada no caso "${k.titulo}" de ${k.cliente}, em nome de ${eu.nome}.`);
   });
 
@@ -490,7 +498,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
-    const a = await anotar(caso_id, o_que);
+    const a = await anotar(caso_id, o_que, { ao_todo: true });
     const linhas = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
       lembrar_em: dia, natureza, papel: "executa" }));
     if (rev && !execs.some((x) => x.id === rev.id))
@@ -1036,10 +1044,12 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("rascunhar_whatsapp", {
     title: "Rascunhar resposta no WhatsApp",
-    description: "Deixa uma resposta como RASCUNHO na conversa do WhatsApp. Ela NÃO é enviada: aparece no CRM em amarelo, e um colaborador confere e aperta 'enviar'. Escreva como o escritório fala com o cliente: cordial, simples, sem juridiquês e sem prometer resultado.",
+    description: "Deixa uma resposta como RASCUNHO na conversa do WhatsApp. Ela NÃO é enviada: aparece no CRM em amarelo, e um colaborador confere e aperta 'enviar'. O rascunho novo SUBSTITUI os rascunhos anteriores da conversa. Escreva como o escritório fala com o cliente: cordial, simples, sem juridiquês e sem prometer resultado; no máximo três frases e 400 caracteres. A saudação inicial é corrigida pela hora de Brasília (Bom dia até 12h, Boa tarde até 18h, Boa noite depois). Se o cliente tiver de comparecer ou retirar algo, informe o horário do escritório (" + ESCRITORIO + ").",
     inputSchema: z.object({ ...QUAL_CONVERSA, texto: z.string().min(2).max(4000) }),
     annotations: escrita,
-  }, async ({ texto: txt, ...qual }) => {
+  }, async ({ texto: txt0, ...qual }) => {
+    const txt = saudacaoDaHora(txt0.trim());
+    if (txt.length > 400) return texto(`Texto com ${txt.length} caracteres: reescreva em até três frases e 400 caracteres. Nada foi gravado.`);
     let c = await conversaDe(qual);
     // cliente que nunca escreveu: abre a conversa pelo telefone da ficha
     if (!c && qual.cliente_id) {
@@ -1050,8 +1060,22 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       }
     }
     if (!c) return texto("Conversa não encontrada e o cliente não tem telefone no cadastro; nada foi gravado.");
+    // F1201 · o rascunho novo substitui os anteriores da conversa (Paulo, 11.12.2026)
+    await db(`zap_mensagens?conversa_id=eq.${c.id}&status=eq.rascunho`, {}, "DELETE");
     await db("zap_mensagens", { conversa_id: c.id, direcao: "saida", autor_id: eu.id, por_bot: true, tipo: "texto", texto: txt.trim(), status: "rascunho" });
     return texto(`Rascunho deixado na conversa com ${c.nome_perfil || c.telefone}. Nada foi enviado: confira no CRM e aperte "enviar".`);
+  });
+
+  server.registerTool("descartar_rascunho_whatsapp", {
+    title: "Descartar rascunhos do WhatsApp",
+    description: "Apaga os rascunhos amarelos (não enviados) de uma conversa do WhatsApp. Nada é enviado ao cliente.",
+    inputSchema: z.object({ ...QUAL_CONVERSA }),
+    annotations: escrita,
+  }, async (qual) => {
+    const c = await conversaDe(qual);
+    if (!c) return texto("Conversa não encontrada; nada foi apagado.");
+    const r = await db(`zap_mensagens?conversa_id=eq.${c.id}&status=eq.rascunho`, {}, "DELETE");
+    return texto(`${Array.isArray(r) ? r.length : 0} rascunho(s) descartado(s) na conversa com ${c.nome_perfil || c.telefone}.`);
   });
 
   server.registerTool("whatsapp_para_anotacao", {

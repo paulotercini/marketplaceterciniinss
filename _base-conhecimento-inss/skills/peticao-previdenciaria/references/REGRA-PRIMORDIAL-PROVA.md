@@ -1,10 +1,12 @@
 # Regra primordial das peças: a prova
 
-Onda 187, 11/12/2026. Regra fixada pelo titular como **regra primordial** de toda peça do escritório, acima das demais regras de redação. Origem: vídeo de ex-assessora de juízes sobre os vícios da petição escrita por inteligência artificial, cuja transcrição o titular adotou com o seguinte mandato.
+Onda 196, 11/12/2026. Regra fixada pelo titular como **regra primordial** de toda peça do escritório, acima das demais regras de redação. Origem: vídeo de ex-assessora de juízes sobre os vícios da petição escrita por inteligência artificial, cuja transcrição o titular adotou com o seguinte mandato.
 
 > "Quero que você implemente essas instruções como regra primordial, principalmente na questão de olhar a prova. A prova é o nosso documento essencial. É o laudo médico, é o PPP, é a CAT, é a carteira de trabalho, é o CNIS. São todos esses documentos que devem ser abordados e incluídos nas peças. Não quero peça genérica, não quero peça prolixa."
 
 > "Eu quero ser específico na prova. Eu quero que ao invés de mostrar conceitos, eu quero que vá direto ao ponto, à prova, à ferida, aquilo que realmente vai fazer diferença."
+
+**Relação com a Onda 192.** Os quatro vícios e o teste da função argumentativa vêm da regra primordial de redação de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md` (Onda 192, 10/12/2026). Esta referência acrescenta o que o titular pediu em seguida, a prova documental como eixo de toda peça, e aplica aqueles vícios e aquele teste à prova do caso.
 
 **Prevalência.** Havendo conflito entre esta regra e qualquer outra instrução de redação (método, manual de estilo, Modelo Ouro, skill de espécie ou agente), prevalece esta regra. A medida de parágrafo, o registro formal e a estrutura do `METODO-PETICAO-TERCINI.md` continuam valendo no que não a contrariam.
 

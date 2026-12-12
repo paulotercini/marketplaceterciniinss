@@ -3,7 +3,7 @@ name: inicial
 description: Monta a petição inicial pronta para distribuir - lê toda a pasta do cliente no Drive e as instruções do To Do, confere as citações de jurisprudência/legislação, faz leitura adversária (red-team), ajusta a peça e organiza a subpasta "Documentos da Peticao Inicial" (numerada, fatiada, curada) para PJe/ESAJ/Eproc. Use quando o pedido for montar/preparar a inicial e o jogo de provas de um cliente já triado, deixando tudo pronto para distribuição (nunca protocola).
 ---
 
-**Regra primordial da prova (Onda 187, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+**Regra primordial da prova (Onda 196, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
 
 Monte a peticao inicial e o jogo de provas de UM cliente, deixando tudo pronto
 para distribuicao. ARGUMENTO: `<Cliente|CPF>`. Leia ANTES o `CLAUDE.md` (doutrina;
@@ -50,7 +50,9 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
   simula a contestacao do INSS e o voto contrario, devolve relatorio de
   fragilidades por severidade (FATAL, GRAVE, MEDIA, MENOR) com blindagem
   recomendada e veredito de protocolo. Ele so critica, nunca edita - o reforco
-  da peca e feito aqui, na sessao principal. Sem o agente disponivel, execute
+  da peca e feito aqui, na sessao principal, pela prova e pelo fundamento
+  positivo, nunca por paragrafo que antecipa defesa nao levantada ("nem se
+  diga que"), vedado na Onda 195. Sem o agente disponivel, execute
   o mesmo roteiro inline.
 - Roteiro minimo (do agente ou inline): previo requerimento administrativo
   (Tema 350/STF) e Tema 1124/STJ; decadencia; prescricao quinquenal; qualidade

@@ -55,6 +55,17 @@ Gere o arquivo, valide com `validate.py`, copie para `/mnt/user-data/outputs/` e
 
 No corpo da conversa, comece pelo problema mais crítico do caso, não pelo elogio ao trabalho. Aponte fragilidades, lacunas e riscos de indeferimento. Liste o que o usuário ainda precisa resolver antes de mandar ao médico, como profissão faltante, laudo de especialista ausente ou data a confirmar.
 
+## Carta de pedido ao médico (padrão do escritório, Onda 193)
+
+O modelo de relatório vai ao médico com uma carta de rosto, "A/C MÉDICO", que lista o que o relatório precisa conter para servir à perícia:
+
+1. Letra legível, data, carimbo e CRM.
+2. Diagnóstico com CID e data de início.
+3. No B94, descrição do acidente, consolidação da lesão, sequela definitiva e as tarefas da profissão que exigem maior esforço (`base-modelo-relatorio-medico-auxilio-acidente-b94`).
+4. Na incapacidade, limitações funcionais concretas e prazo estimado de afastamento (`base-modelo-relatorio-medico-incapacidade-b31-b91-b92`).
+
+A carta termina com a observação de que o texto é apenas modelo e de que o médico altera o que não corresponder ao seu exame. A carta não cita norma nem tese jurídica.
+
 ## Estilo
 
 Siga as regras de escrita do escritório. Sem travessão. Sem dois pontos para introduzir explicações no texto corrido (rótulos de campo de formulário podem usar). Sem a estrutura "não é X, é Y". Sem listas com bullet no relatório, prosa corrida. Linguagem formal e jurídico-médica.

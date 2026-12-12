@@ -2,7 +2,7 @@
 
 Onda 182, 17/10/2026. Este é o manual de redação das peças do escritório, revisto a pedido do titular para produzir texto direto, jurídico e formal, sem enrolação e sem excesso de lei, com preferência pelos fatos e pelo seu detalhamento. As calibragens anteriores (Ondas 163 e 176) e o histórico das correções estão em `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`.
 
-**Ordem de prevalência.** Em primeiro lugar valem as preferências do titular, e entre elas a regra primordial da prova (`REGRA-PRIMORDIAL-PROVA.md`, Onda 187), que prevalece sobre este manual em caso de conflito. Depois vale este manual, na linguagem, na frase, no parágrafo, nos fatos e na medida da lei. Por fim vale o `METODO-PETICAO-TERCINI.md`, na ordem das seções, nas fórmulas e na voz. Em peça dirigida a Catanduva, o vocabulário e a sequência do bloco-modelo da matéria vêm da skill `base-juizo-catanduva`.
+**Ordem de prevalência.** Em primeiro lugar valem as preferências do titular, e entre elas a regra primordial da prova (`REGRA-PRIMORDIAL-PROVA.md`, Onda 196), que prevalece sobre este manual em caso de conflito. Depois vale este manual, na linguagem, na frase, no parágrafo, nos fatos e na medida da lei. Por fim vale o `METODO-PETICAO-TERCINI.md`, na ordem das seções, nas fórmulas e na voz. Em peça dirigida a Catanduva, o vocabulário e a sequência do bloco-modelo da matéria vêm da skill `base-juizo-catanduva`.
 
 ## O princípio
 
@@ -148,10 +148,10 @@ A peça não usa coloquialismo nem palavra informal, em nenhuma seção, incluí
 | Causa | Isso porque; na medida em que; haja vista; porque |
 | Consequência | Desta forma; Assim; Daí; Portanto; razão pela qual |
 | Delimitação | No caso concreto; Especificamente; ou seja |
-| Refutação antecipada | Nem se diga que; Tampouco procede |
+| Refutação do argumento apresentado nos autos | Contudo; Tampouco procede |
 | Fecho | Por fim; Sendo assim; Deste modo, Excelência |
 
-O mesmo conector não se repete em parágrafos seguidos, e cada um expressa a relação lógica real entre as ideias.
+O mesmo conector não se repete em parágrafos seguidos, e cada um expressa a relação lógica real entre as ideias. A refutação parte do argumento como consta dos autos ("Na contestação de ID 4521, o INSS alega que..."), e as fórmulas "nem se diga que", "não se alegue que" e "poder-se-ia objetar" não entram na peça, porque antecipam defesa que o INSS não apresentou (Onda 195).
 
 ## A cadeia do pedido
 

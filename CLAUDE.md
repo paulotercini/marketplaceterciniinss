@@ -1,5 +1,21 @@
 # CLAUDE.md
 
+## Regra primordial da redação (Onda 192, 10/12/2026)
+
+O texto do escritório, peça, parecer ou resposta, passa pelo **teste da função argumentativa** antes da entrega. Para cada parágrafo, pergunta-se o que a argumentação perderia se ele fosse excluído. Se a resposta for nada, o parágrafo sai.
+
+Antes de melhorar a redação, identifica-se a função de cada parágrafo e marcam-se os que podem sair sem prejuízo à tese. Depois, confere-se se a exclusão preserva os fatos, as provas, os fundamentos e os requisitos jurídicos. Cinco vícios saem sempre:
+
+1. **Adjetivo no lugar da prova** ("cristalinamente demonstrado", "flagrante ilegalidade"). Apresenta-se o elemento que demonstra, e o adjetivo sai.
+2. **Parágrafo genérico** que explica instituto jurídico e serviria a qualquer petição. Explica-se qual conduta do INSS violou a norma no caso concreto.
+3. **Repetição disfarçada de aprofundamento**, que reescreve a mesma conclusão com outras palavras.
+4. **Conclusão sem demonstração**, que afirma o direito comprovado sem indicar a prova, o dado e o fato do caso.
+5. **Antecipação de defesa não levantada** ("nem se diga que", "não se alegue que", "poder-se-ia objetar", "eventual alegação do INSS"), que refuta argumento ausente da contestação, do recurso e da decisão e entrega à parte contrária a matéria de defesa. A fragilidade se resolve pela prova e pelo fundamento positivo, sem nomear a objeção (Onda 195, 11/12/2026).
+
+A extensão acompanha a complexidade do caso, e o teste não autoriza retirar fato ligado a prova, requisito legal enfrentado, cálculo ou transição entre frases.
+
+Detalhe e aplicação na revisão: `_base-conhecimento-inss/skills/base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`, seção Regra primordial.
+
 ## Regras de leitura (contexto)
 
 - Nunca leia inteiros `crm/fase2/app.html` (60 mil linhas), `docs/crm/index.html` nem `crm/fase2/docs/HISTORICO.md`. Use `grep -n` e janelas de até 200 linhas.

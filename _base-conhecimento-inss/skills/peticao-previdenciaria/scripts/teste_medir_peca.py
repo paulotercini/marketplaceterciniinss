@@ -45,7 +45,12 @@ assert any('artigos transcritos' in x for x in achados(duas))
 uma='## 3. DO BENEFÍCIO\n\n> **Art. 42.** Texto.\n\n> **§ 2º** Texto.\n\nA Parte Autora preenche os requisitos porque o laudo registra a incapacidade total desde a data do requerimento administrativo.'
 assert not any('artigos transcritos' in x for x in achados(uma))
 print('ok 5')
-# Onda 187 (11/12/2026), regra primordial da prova
+# Onda 195: parágrafo que antecipa defesa não levantada cai; refutação do argumento da contestação passa
+for ant in ['Nem se diga que o INSS deveria ter sido intimado antes da expedição do ofício requisitório.', 'Poder-se-ia objetar que o PPP é extemporâneo, mas o formulário reproduz o LTCAT.', 'Não se alegue que a Parte Autora perdeu a qualidade de segurado.', 'Eventual alegação do INSS de uso de EPI eficaz não prospera.']:
+    assert any('Antecipação de defesa' in a for a in achados(ant)), ant
+assert not any('Antecipação de defesa' in a for a in achados('Na contestação de ID 4521, o INSS alega a extemporaneidade do PPP, contudo o formulário reproduz as medições do LTCAT de 2019.'))
+print('ok 195')
+# Onda 196 (11/12/2026), regra primordial da prova
 assert any('Conclusão sem prova' in a for a in achados('Deste modo, restou demonstrado o preenchimento de todos os requisitos legais para a concessão do benefício pretendido pela Parte Autora nesta ação.'))
 assert not any('Conclusão sem prova' in a for a in achados('Deste modo, restou demonstrado o preenchimento dos requisitos, porque o perfil profissiográfico previdenciário (ID 1234) registra ruído de 92 dB(A) durante todo o período.'))
 assert any('Parágrafo de conceito' in a for a in achados('Segundo a doutrina, a aposentadoria especial é devida ao segurado que trabalhou exposto a agentes nocivos à saúde durante o tempo exigido em lei, de modo que o benefício tem natureza preventiva.'))

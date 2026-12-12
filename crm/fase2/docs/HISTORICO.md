@@ -1744,3 +1744,14 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1190 (10.12.2026) · Meu Dia só com o que tem data de hoje; as vencidas ficam apenas no Planejado, como no Microsoft To Do (decisão do Paulo). quantosVencidos() devolve 0 no tema v10; provas f236-rotina, f298, f427, f442, f457, f459 e lateral83 ajustadas.
 
 - F1191 (10.12.2026): sugestão aprofundada do WhatsApp responde primeiro à última fala do cliente (bloco <ultima_fala_do_cliente>); andamento alheio à pergunta fica fora; sem dado, diz o que falta e leva a dúvida ao advogado.
+
+- F1192 (10.12.2026) v15.57 · auditoria impeccable: aviso do celular sobe acima do campo de escrever
+- F1197 (11.12.2026) zap_plantao: agradecimento depois de aviso de perícia ou audiência responde "Por nada! Fico à disposição." (sem "trazer" nem senha do GOV.BR), e a cortesia do agradecimento não leva o aviso do golpe.
+- F1198 (11.12.2026) zap_plantao_aplicar: a cortesia ao agradecimento sai sem nota "avisou a equipe", sem menção e sem atribuir a conversa. Os dois lembretes de perícia (03/12 e 11/12) são o D-7 e o D-1 em dias úteis, não duplicação.
+- F1199 (11.12.2026) WhatsApp: rascunho em amarelo ganha "editar", que abre o texto no próprio cartão e "salvar" grava a correção antes do enviar.
+- F1200 (11.12.2026) WhatsApp: editar do rascunho passa a levar o texto ao campo de escrever (como o editar da agendada); a edição no cartão se perdia no repinte da conversa.
+- F1201 (12.12.2026) WhatsApp pela IA: rascunho novo do conector substitui os anteriores; ferramenta descartar_rascunho_whatsapp; rascunho até 400 caracteres; saudação corrigida pela hora de Brasília; horário do escritório (dias úteis, 7h às 17h) e endereço no redator.
+- F1202 (12.12.2026) IA do WhatsApp (zap_plantao), erros da semana 05 a 11.12: recusa com "falar com o dr" não aciona a resposta de falar com o advogado; senha do GOV.BR só após "agendado/confirmado"; cancelamento no bloco não vira cortesia; "Compreendemos" sai; figurinha e propaganda (cupom, % OFF, gerente de negócios) sem resposta.
+- F1203 (12.12.2026) IA do WhatsApp (zap_plantao): aviso do golpe uma vez por dia conferido no banco; áudio ainda sem transcrição vai à equipe sem "não consegui ouvir"; não afirma intimação nem prazo aberto sem andamento do portal; não promete documento na recepção; dados de PIX só depois do valor.
+- F1204 (12.12.2026) IA do WhatsApp (zap_plantao): contexto com as mensagens do escritório anteriores ao último atendimento encerrado (30 dias, 12) e 8 anotações sem cópias de edição; antes de dizer "vai verificar", a IA procura a resposta no que o escritório já disse e anotou (pedido do Paulo, 11.12).
+- F1205 (12.12.2026) Conector MCP: registrar_anotacao e criar_tarefa gravam ao_todo (nota do colaborador vai ao To Do, F1032); registros automáticos do conector continuam sem. Plano das anotações: https://claude.ai/artifact/KCY6UEHErgb4iuGFBSbpEt

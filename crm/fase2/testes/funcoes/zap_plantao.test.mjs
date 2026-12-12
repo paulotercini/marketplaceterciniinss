@@ -28,7 +28,7 @@ const msgs = [
 ];
 const t = transcricao(msgs);
 assert.ok(t.includes("*Dr. Marcos:*"), "a assinatura da equipe vai ao modelo");
-assert.ok(t.includes("NB [número]") && t.includes("[audio]"));
+assert.ok(t.includes("NB [número]") && t.includes("[áudio ainda sem transcrição]"));
 assert.ok(t.includes("24/10/2026, 09:00"), "hora de Brasília");
 
 const base = { contato: "Maria", advogado: "Dr. Marcos", advogados: ["Dr. Paulo Tercini", "Dr. Marcos", "Dra. Amanda Garcez"],
@@ -1021,7 +1021,7 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     { em: "2026-11-20T12:00:00Z", origem: "pat", texto: "Exigência cumprida" } ] }] });
   assert.equal(a.length, 1);
   const ctx = m.contexto({ mensagens: [], advogados: [], anotacoes: a });
-  assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("nunca as cite"));
+  assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("não as copie nem as atribua"));
   console.log("F895 ok"); }
 
 // F899 · nunca apelido nem diminutivo no nome do cliente
@@ -1190,5 +1190,39 @@ console.log("F1020 ok");
   const s = (t) => ({ direcao: "saida", por_bot: true, tipo: "texto", texto: t, momento: "" });
   if (!r([s("Seu atendimento está agendado para 10/12 às 9h.")]).includes("GOV.BR")) throw new Error("F1150 agendado");
   if (r([s("Por nada! Fico à disposição.")]) !== "") throw new Error("F1150 laço");
+  if (r([s("Perícia judicial agendada para 14/12/2026, às 10:40, na Justiça Federal de Catanduva.")]) !== "Por nada! Fico à disposição.") throw new Error("F1197 perícia");
   console.log("F1150 ok");
+}
+{
+  // F1202 · erros da semana 05 a 11.12.2026
+  const m = await import("../../zap_plantao/index.ts");
+  assert.equal(m.pedeAdvogado("Não vai ser possível ir amanhã falar com o dr Paulo"), false);
+  assert.equal(m.pedeAdvogado("Quero falar com o Dr. Paulo"), true);
+  assert.equal(m.respostaCortesia([{ direcao: "saida", texto: "Posso agendar para 10/12 às 9h?" }]), "Por nada! Fico à disposição.");
+  assert.ok(m.respostaCortesia([{ direcao: "saida", texto: "Seu atendimento está agendado para 10/12 às 9h." }]).includes("GOV.BR"));
+  assert.equal(m.blocoCancela([{ direcao: "saida", texto: "Até amanhã" }, { direcao: "entrada", texto: "Então não vou passar aí hj" }, { direcao: "entrada", texto: "Ok" }]), true);
+  assert.equal(m.blocoCancela([{ direcao: "entrada", texto: "Ok obrigada" }]), false);
+  const ent = (t, tipo = "texto") => ({ direcao: "entrada", tipo, texto: t, momento: "2026-12-11T12:00:00Z" });
+  assert.equal(m.semPedido([ent(null, "figurinha")]), true);
+  assert.equal(m.semPedido([ent("Cupom de 30% OFF só hoje")]), true);
+  assert.equal(m.semPedido([ent("Quero agendar atendimento")]), false);
+}
+console.log("F1202 ok");
+{
+  // F1203 · pendentes da semana 05 a 11.12.2026
+  const m = await import("../../zap_plantao/index.ts");
+  assert.ok(m.transcricao([{ direcao: "entrada", tipo: "audio", texto: null, momento: "2026-12-10T12:00:00Z" }]).includes("[áudio ainda sem transcrição]"));
+  assert.equal(m.comAvisoGolpe("Olá.", [m.AVISO_GOLPE], true), "Olá.");
+  console.log("F1203 ok");
+}
+{
+  // F1204 · contexto: histórico do escritório e anotações sem cópia de edição
+  const m = await import("../../zap_plantao/index.ts");
+  const nota = (em, texto, origem = "app") => ({ em, origem, texto });
+  const a = m.anotacoesEquipe({ casos: [{ beneficio: "B31", andamentos: [
+    nota("2026-12-08T12:00:00Z", "Perícia pode ser em Matão, agendar em 10/12"), nota("2026-12-08T11:00:00Z", "Perícia pode ser em Matão, agendar em 10/12."),
+    nota("2026-12-07T11:00:00Z", "Resumo do WhatsApp", "zap_resumo"), nota("2026-12-06T11:00:00Z", "Sentença publicada", "pje")] }] });
+  assert.equal(a.length, 2);
+  assert.equal(m.andamentosPublicos({ casos: [{ beneficio: "B31", andamentos: [nota("2026-12-07T11:00:00Z", "Resumo", "zap_resumo")] }] }).length, 0);
+  console.log("F1204 ok");
 }

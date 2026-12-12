@@ -2682,7 +2682,7 @@
     /* acima do composer RECOLHIDO; quando ele abre, o JS sobe o aviso pela
        altura real. Fixo em 200px, o aviso caía dentro do composer aberto —
        e no celular ele é justamente quem manda usar os botões que cobria */
-    .app.celular.detalhe-aberto ~ .aviso{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+    .app.celular.detalhe-aberto ~ .aviso{bottom:calc(148px + env(safe-area-inset-bottom,0px))}
     /* dedo não é ponteiro: alvos de toque maiores */
     .app.celular .cartao{padding:10px 12px;margin-bottom:6px}
     .app.celular .visto-bt{font-size:19px;padding:6px 10px}
