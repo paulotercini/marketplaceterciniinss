@@ -1755,3 +1755,8 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1203 (12.12.2026) IA do WhatsApp (zap_plantao): aviso do golpe uma vez por dia conferido no banco; áudio ainda sem transcrição vai à equipe sem "não consegui ouvir"; não afirma intimação nem prazo aberto sem andamento do portal; não promete documento na recepção; dados de PIX só depois do valor.
 - F1204 (12.12.2026) IA do WhatsApp (zap_plantao): contexto com as mensagens do escritório anteriores ao último atendimento encerrado (30 dias, 12) e 8 anotações sem cópias de edição; antes de dizer "vai verificar", a IA procura a resposta no que o escritório já disse e anotou (pedido do Paulo, 11.12).
 - F1205 (12.12.2026) Conector MCP: registrar_anotacao e criar_tarefa gravam ao_todo (nota do colaborador vai ao To Do, F1032); registros automáticos do conector continuam sem. Plano das anotações: https://claude.ai/artifact/KCY6UEHErgb4iuGFBSbpEt
+
+## F1207 · IA do WhatsApp: 23 regras do guia (§5.2), botão IA do advogado e alertas (12/12/2026)
+- zap_plantao: agradecimento padrão "Eu que agradeço! Deus abençoe 🙏" sem repetição; aviso do golpe uma vez por conversa nova (desde o último atendimento encerrado); texto padrão da consulta; resposta com {variável} vai à equipe; promessa de retorno cria tarefa no caso (zap_promessa_tarefa) ao advogado no próximo dia útil.
+- Botão "IA" do advogado na lista do WhatsApp (colaboradores.zap_ia_assumidas, padrão ligada; rpc zap_minha_ia): a IA responde também nas conversas que ele assumiu.
+- Gatilho zap_falha_alerta: envio com status 'erro' gera menção aos administradores, gestores do WhatsApp e ao autor.

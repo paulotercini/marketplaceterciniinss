@@ -944,6 +944,14 @@ async function gravarEstadoZap(off, msg, ferias){
   if(zapAberta && document.getElementById("zap-txt")) pintarConversaGuardando();   // F534: o aviso vermelho do campo de escrever acompanha
   aviso(off ? "Offline: a mensagem automática vai ao contato que você assumiu" : "Online");
 }
+// F1207 · IA nas conversas assumidas pelo advogado (padrão ligada)
+async function iaAssumidas(){
+  const on = eu.zap_ia_assumidas === false;
+  try{ await api(`/rest/v1/rpc/zap_minha_ia`,{method:"POST", body:JSON.stringify({p_on:on})}); }
+  catch(e){ return aviso("Não gravou: tente de novo"); }
+  eu.zap_ia_assumidas = on; pintarListaZap();
+  aviso(on ? "IA ligada nas suas conversas" : "IA desligada nas suas conversas");
+}
 function estadoZap(){
   const off = !!eu.zap_offline_desde;
   caixa(`<h3>${off?"Você está offline":"Ficar offline"}</h3>

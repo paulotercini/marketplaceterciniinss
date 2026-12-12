@@ -275,7 +275,7 @@ export const FATOS = `\n\nInformações do escritório (use quando a pessoa perg
   `- O escritório nunca pede PIX, depósito ou transferência para liberar valores e não convoca ninguém para audiência por chamada de vídeo (golpe do falso advogado); isso não se confunde com o atendimento por vídeo, que existe e não se menciona junto. Diante de pedido de pagamento ou de chamada assim, ou de relato de ligação ou mensagem em nome do escritório por outro número, use acao "equipe" com urgente e, na resposta, responda primeiro ao que a pessoa perguntou ou contou e depois avise que este é o único WhatsApp do escritório, que não deve pagar nem informar dados ou códigos a outro número e que, na dúvida, ligue no telefone fixo (16) 3242-2908. Essa resposta é enviada à pessoa mesmo na conversa assumida.\n` +
   // F484 · o cliente que quer pagar o escritório não é golpe (pedido do Paulo de 09.11.2026)
   `- O cliente que pede o PIX ou a conta para pagar o escritório (atendimento, honorários, parcela) não é golpe: responda com os dados de pagamento do contexto, exatamente como estão, com acao "responder", sem urgente, somente quando o valor a pagar já foi informado na conversa pelo escritório ou é o do atendimento (R$ 100,00); peça o comprovante depois do pagamento. Sem valor informado (honorários, parcela), use acao "equipe" e diga que o advogado responsável vai informar o valor e os dados de pagamento; nunca envie os dados antes do valor (F1203). Sem dados de pagamento no contexto, diga que o advogado responsável vai enviá-los.\n` +
-  `- Valor do atendimento: R$ 100,00, com qualquer advogado, sem cobrança para quem avalia o escritório no Google.\n- Honorários do processo, valores a receber, data de pagamento e andamento que o contexto não traz: diga que o advogado responsável vai responder, sem informar valor nem prazo; se a pessoa recebeu mensagem ou carta do INSS, peça a fotografia dela para o advogado conferir.\n` +
+  `- Valor da consulta (F1207, regra 12): use exatamente "A consulta tem o valor de R$ 100,00 e fica isenta para quem avaliar o escritório no Google. A avaliação é opcional e deve trazer a sua opinião sincera sobre o atendimento." Nunca responda "Correto" isolado a pergunta sobre cobrança; repita esse texto.\n- Honorários do processo, valores a receber, data de pagamento e andamento que o contexto não traz: diga que o advogado responsável vai responder, sem informar valor nem prazo; se a pessoa recebeu mensagem ou carta do INSS, peça a fotografia dela para o advogado conferir.\n` +
   `- O processo na Justiça não suspende nem substitui a perícia do INSS (prorrogação ou novo pedido): a pessoa comparece normalmente à perícia marcada no INSS, com os documentos médicos atualizados, e o escritório acompanha os dois.\n` +
   `- Assunto que não é previdenciário é atendido pelo Dr. Marcos. ${MARCOS}`;
 // o registro da recepção, sem a informalidade que aparece no histórico (pedido do Paulo de 07.11.2026)
@@ -859,7 +859,7 @@ export const mascararMenosDatas = (s: string) => {
   const m = mascarar(s.replace(/(?<![\d.])\d{1,2}[./]\d{1,2}[./](?:19|20)\d{2}(?![\d.])/g, (d) => `§${datas.push(d) - 1}§`));
   return m.replace(/§(\d+)§/g, (_, i) => datas[+i]);
 };
-const ORIGEM_AND: Record<string, string> = { app: "anotação da equipe", todo: "anotação da equipe", mcp: "anotação da equipe", whatsapp: "anotação da equipe", zap_resumo: "resumo do WhatsApp" };
+const ORIGEM_AND: Record<string, string> = { app: "anotação da equipe", todo: "anotação da equipe", mcp: "anotação da equipe", whatsapp: "anotação da equipe", zap_resumo: "resumo do WhatsApp", zap_promessa: "tarefa de retorno ao cliente" };
 // F494 · medianas dos processos do escritório (09.11.2026; o B31 documental informado pelo Paulo em 10.11.2026)
 export const TEMPOS_MEDIDOS = `INSS: auxílio por incapacidade por análise documental (Atestmed), de 2 a 3 semanas; aposentadoria, ` +
   `aproximadamente 1 mês e meio do pedido à decisão; BPC, aproximadamente 1 mês; auxílio-acidente, aproximadamente 3 meses e meio; revisão, ` +
@@ -1104,17 +1104,19 @@ async function rpc(nome: string, corpo: unknown) {
 }
 
 // quem assumiu a conversa (nulo sem atendente)
-async function atendenteDe(conversa?: string | null): Promise<(Atendente & { offline: boolean; iaAgenda?: boolean }) | null> {
+// F1207 · botão "IA nas minhas conversas": advogado que o mantém ligado (padrão) deixa a IA responder sozinha nas conversas que assumiu
+export const iaNasAssumidas = (k: { cargo?: string | null; zap_ia_assumidas?: boolean | null } | null) => !!k && /advog/i.test(String(k.cargo || "")) && k.zap_ia_assumidas !== false;
+async function atendenteDe(conversa?: string | null): Promise<(Atendente & { offline: boolean; iaAgenda?: boolean; iaAssumidas?: boolean }) | null> {
   if (!conversa) return null;
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=atendente_id,plantao`, { headers: h })).json();
   const at = c?.[0]?.atendente_id;
   if (!at) return null;
-  const k = (await (await fetch(`${URL_SB}/rest/v1/colaboradores?id=eq.${at}&select=nome,cargo,zap_offline_desde`, { headers: h })).json())?.[0];
+  const k = (await (await fetch(`${URL_SB}/rest/v1/colaboradores?id=eq.${at}&select=nome,cargo,zap_offline_desde,zap_ia_assumidas`, { headers: h })).json())?.[0];
   // F521 · a agenda pedida durante este Offline fica com a IA (plantao.offline_ia gravado pelo zap_offline_gatilho)
   const ia = c?.[0]?.plantao?.offline_ia;
   const iaAgenda = !!(k?.zap_offline_desde && ia && new Date(ia) >= new Date(k.zap_offline_desde));
-  return k ? { nome: k.nome, cargo: k.cargo, offline: !!k.zap_offline_desde, iaAgenda } : null;
+  return k ? { nome: k.nome, cargo: k.cargo, offline: !!k.zap_offline_desde, iaAgenda, iaAssumidas: iaNasAssumidas(k) } : null;
 }
 // F899 · o atendimento futuro já conhecido pela confirmação: a IA não pergunta se a pessoa tem atendimento agendado
 export function marcadoDe(conf: Record<string, any> | null | undefined, hoje: string): string | null {
@@ -1216,13 +1218,18 @@ export function blocoCancela(msgs: Msg[] = []) {
   const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
   return msgs.slice(i + 1).some((m) => /\bn[aã]o (vou|vai|consigo|posso|irei|tenho como)\b.{0,30}\b(ir|passar|comparecer|vir|chegar)\b|desmarc|cancel|remarc/i.test(String(m.texto || "")));
 }
-async function golpeHoje(conversa: string) {
+// F1207 · regra 15: o aviso do golpe sai uma vez por conversa nova (desde o último atendimento encerrado), não uma vez por dia
+async function golpeNaConversa(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
-  const ini = new Date(`${hojeBR()}T00:00:00-03:00`).toISOString();
+  const enc = await (await fetch(`${URL_SB}/rest/v1/zap_atendimentos?conversa_id=eq.${conversa}&encerrado_em=not.is.null` +
+    `&select=encerrado_em&order=encerrado_em.desc&limit=1`, { headers: h })).json();
+  const ini = (Array.isArray(enc) && enc[0]?.encerrado_em) || "1970-01-01T00:00:00Z";
   const r = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&direcao=eq.saida` +
     `&criado_em=gte.${ini}&texto=ilike.*falso%20advogado*&select=id&limit=1`, { headers: h })).json();
   return Array.isArray(r) && r.length > 0;
 }
+export const temVariavel = (t: string) => /\{[^{}\s]{1,40}\}/.test(String(t || ""));
+export const promete = (t: string) => /vai (verificar|conferir|analisar|responder|retornar|ver)|retorn(o|amos|arei)|responder em seguida|volt(o|amos) a falar|mand(o|amos) o link/i.test(String(t || ""));
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
 // As palavras são as de zap_conf_agradece (F422ab/F819); o cumprimento sozinho segue para a IA.
@@ -1233,14 +1240,13 @@ const CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado certo 
   "maravilha igualmente também tambem você voce vc pra para nós nos todos ótima otima").split(" "));
 const SAUDA = new Set(["bom", "boa", "dia", "tarde", "noite", "doutor", "doutora", "dr", "dra", "a", "o", "e"]);
 // F1150 · agradecimento depois de resposta do escritório: a IA responde sozinha (Paulo, 08.12.2026); depois da própria cortesia, nada
+// F1207 · regra 7 do Guia de 12.12.2026: "Eu que agradeço! Deus abençoe 🙏", uma vez; depois da própria cortesia, nada
+export const AGRADECO = "Eu que agradeço! Deus abençoe 🙏";
 export function respostaCortesia(msgs: Msg[]): string {
   const saida = [...(msgs || [])].reverse().find((m) => m.direcao === "saida");
   const t = String(saida?.texto || "");
-  if (!t || /^Por nada!/.test(t)) return "";
-  // F1197 · perícia e audiência não são no escritório: sem "trazer" nem senha do GOV.BR (conversa de 11.12.2026)
-  // F1202 · só depois do horário confirmado ("está agendado"), nunca na oferta de horário (08.12.2026)
-  const marcado = /agendad[oa]|confirmad[oa]/i.test(t) && /\d{1,2}\/\d{1,2}/.test(t) && !/per[ií]cia|audi[êe]ncia/i.test(t);
-  return "Por nada! " + (marcado ? "Lembre-se de trazer documento com foto e a senha do GOV.BR." : "Fico à disposição.");
+  if (!t || /^(Por nada!|Eu que agradeço)/.test(t)) return "";
+  return AGRADECO;
 }
 export function cortesia(texto: string | null | undefined): "ola" | "fim" | null {
   const t = String(texto || "").toLowerCase().trim();
@@ -2214,6 +2220,7 @@ if (typeof Deno !== "undefined") {
       }
       // F521 · a agenda pedida neste Offline a IA responde pelo escritório; F561 · fora dela, o Offline vira sugestão (zap_plantao_aplicar)
       if (x.atendente?.offline && x.atendente.iaAgenda) x.atendente = null;
+      if (x.atendente?.iaAssumidas) x.atendente = null;   // F1207
       // F629 · assumida durante a conversa com a IA e sem mensagem da equipe: a IA segue pelo escritório e agenda
       if (x.atendente && x.conversa_id && await rpc("zap_ia_segue", { p_conversa: x.conversa_id }).catch(() => false) === true) x.atendente = null;
       if (!x.remarcar && x.conversa_id && await imagemSemRelacao(x.conversa_id).catch((e) => { console.error("zap_plantao imagem:", String(e)); return false; })) {
@@ -2338,11 +2345,16 @@ if (typeof Deno !== "undefined") {
       // para todo cliente com perícia marcada, e a primeira resposta do dia saía sem o aviso)
       const hoje = enviadosHoje(x.mensagens);
       // F1203 · a janela de mensagens pode não ter a resposta anterior do dia: o banco diz se o aviso já saiu hoje (09.12.2026)
-      if (x.conversa_id && await golpeHoje(x.conversa_id).catch(() => false)) hoje.push(AVISO_GOLPE);
+      if (x.conversa_id && await golpeNaConversa(x.conversa_id).catch(() => false)) hoje.push(AVISO_GOLPE);
       const resposta = comAvisoGolpe(emLinhas(r.resposta, antes), hoje,
         acao !== "nada" && r.assunto !== "agradecimento" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
+      // F1207 · regra 8: texto com {variável} não sai; regra 21: promessa de retorno vira tarefa com responsável e data
+      const varSolta = temVariavel(resposta);
+      if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
+      if (!varSolta && resposta && acao === "equipe" && x.conversa_id && promete(resposta))
+        await rpc("zap_promessa_tarefa", { p_conversa: x.conversa_id, p_texto: resposta }).catch((e) => console.error("zap_plantao promessa:", String(e)));
       await rpc("zap_plantao_aplicar", {
-        p_msg: msg, p_acao: acao, p_resposta: resposta, p_advogado: String(r.advogado || ""),
+        p_msg: msg, p_acao: acao, p_resposta: varSolta ? "" : resposta, p_advogado: String(r.advogado || ""),
         p_urgente: r.urgente === true, p_assunto: (ehGolpe({ ...r, acao }, x.mensagens) ? "golpe: " : "") + String(r.assunto || ""),
         p_relato: String(r.relato || ""), p_nome: String(r.nome || ""),
       });

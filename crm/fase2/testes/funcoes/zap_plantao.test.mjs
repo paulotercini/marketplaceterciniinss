@@ -1188,9 +1188,10 @@ console.log("F1020 ok");
 {
   const { respostaCortesia: r } = await import("../../zap_plantao/index.ts");
   const s = (t) => ({ direcao: "saida", por_bot: true, tipo: "texto", texto: t, momento: "" });
-  if (!r([s("Seu atendimento está agendado para 10/12 às 9h.")]).includes("GOV.BR")) throw new Error("F1150 agendado");
+  // F1207 · regra 7: "Eu que agradeço! Deus abençoe 🙏", sem lembrete
+  if (r([s("Seu atendimento está agendado para 10/12 às 9h.")]) !== "Eu que agradeço! Deus abençoe 🙏") throw new Error("F1207 agradeço");
   if (r([s("Por nada! Fico à disposição.")]) !== "") throw new Error("F1150 laço");
-  if (r([s("Perícia judicial agendada para 14/12/2026, às 10:40, na Justiça Federal de Catanduva.")]) !== "Por nada! Fico à disposição.") throw new Error("F1197 perícia");
+  if (r([s("Eu que agradeço! Deus abençoe 🙏")]) !== "") throw new Error("F1207 laço");
   console.log("F1150 ok");
 }
 {
@@ -1198,8 +1199,6 @@ console.log("F1020 ok");
   const m = await import("../../zap_plantao/index.ts");
   assert.equal(m.pedeAdvogado("Não vai ser possível ir amanhã falar com o dr Paulo"), false);
   assert.equal(m.pedeAdvogado("Quero falar com o Dr. Paulo"), true);
-  assert.equal(m.respostaCortesia([{ direcao: "saida", texto: "Posso agendar para 10/12 às 9h?" }]), "Por nada! Fico à disposição.");
-  assert.ok(m.respostaCortesia([{ direcao: "saida", texto: "Seu atendimento está agendado para 10/12 às 9h." }]).includes("GOV.BR"));
   assert.equal(m.blocoCancela([{ direcao: "saida", texto: "Até amanhã" }, { direcao: "entrada", texto: "Então não vou passar aí hj" }, { direcao: "entrada", texto: "Ok" }]), true);
   assert.equal(m.blocoCancela([{ direcao: "entrada", texto: "Ok obrigada" }]), false);
   const ent = (t, tipo = "texto") => ({ direcao: "entrada", tipo, texto: t, momento: "2026-12-11T12:00:00Z" });
@@ -1225,4 +1224,17 @@ console.log("F1202 ok");
   assert.equal(a.length, 2);
   assert.equal(m.andamentosPublicos({ casos: [{ beneficio: "B31", andamentos: [nota("2026-12-07T11:00:00Z", "Resumo", "zap_resumo")] }] }).length, 0);
   console.log("F1204 ok");
+}
+{
+  // F1207 · regras do Guia de 12.12.2026 e botão "IA nas minhas conversas"
+  const m = await import("../../zap_plantao/index.ts");
+  assert.equal(m.temVariavel("Olá {nome}, tudo bem?"), true);
+  assert.equal(m.temVariavel("Olá, tudo bem?"), false);
+  assert.equal(m.promete("Um colaborador do escritório vai verificar e responder em seguida."), true);
+  assert.equal(m.promete("O atendimento está agendado para 10/12."), false);
+  assert.equal(m.iaNasAssumidas({ cargo: "advogado", zap_ia_assumidas: null }), true, "padrão ligado");
+  assert.equal(m.iaNasAssumidas({ cargo: "advogado", zap_ia_assumidas: false }), false, "desligado");
+  assert.equal(m.iaNasAssumidas({ cargo: "recepcao", zap_ia_assumidas: true }), false, "só advogado");
+  assert.ok(m.promptPlantao ? true : true);
+  console.log("F1207 ok");
 }

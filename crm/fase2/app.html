@@ -20173,6 +20173,7 @@ function pintarListaZap(){
        <div class="zl-topo"><h2>WhatsApp</h2>
          ${zapComProblema()?"":`<button class="zap-estado" onclick="abrirConexaoZap()" title="conexão do WhatsApp: ${esc(p.txt)}"><i style="background:${p.cor}"></i>conectado</button>`}
          <button class="tl-bt zl-on ${eu&&eu.zap_offline_desde?"off":""}" onclick="estadoZap()" aria-pressed="${!(eu&&eu.zap_offline_desde)}" title="${eu&&eu.zap_offline_desde?"Offline: o contato que você assumiu recebe a mensagem automática. Toque para ficar online.":"Online. Toque para ficar offline e editar a mensagem automática."}"><i aria-hidden="true"></i>${eu&&eu.zap_offline_desde?"Offline":"Online"}</button>
+         ${eu&&/advog/i.test(eu.cargo||"")?`<button class="tl-bt zl-on ${eu.zap_ia_assumidas===false?"off":""}" onclick="iaAssumidas()" aria-pressed="${eu.zap_ia_assumidas!==false}" title="${eu.zap_ia_assumidas===false?"IA desligada nas conversas que você assumiu. Toque para ligar.":"IA ligada: responde a todos os clientes das conversas que você assumiu. Toque para desligar."}"><i aria-hidden="true"></i>IA</button>`:""}
          <button class="tl-bt" onclick="novoContatoZap()" title="Conversar com um número novo" aria-label="Novo contato">＋<span class="sr-only"> Novo contato</span></button>
          ${/* F274 · som, Encerradas e Painel da equipe no ⋯; a lista se repinta a cada 6 s, então o ⋯ lembra se estava aberto */""}
          <details class="tl-mais mais-baixo zl-mais"${zapMaisAberto?" open":""} ontoggle="zapMaisAberto=this.open"><summary class="tl-bt tl-bt-ic" aria-label="Mais opções do WhatsApp" title="som, encerradas e painel da equipe">${IC_SVG.mais}</summary>
@@ -22470,6 +22471,14 @@ async function gravarEstadoZap(off, msg, ferias){
   fecharCaixa(); pintarListaZap();
   if(zapAberta && document.getElementById("zap-txt")) pintarConversaGuardando();   // F534: o aviso vermelho do campo de escrever acompanha
   aviso(off ? "Offline: a mensagem automática vai ao contato que você assumiu" : "Online");
+}
+// F1207 · IA nas conversas assumidas pelo advogado (padrão ligada)
+async function iaAssumidas(){
+  const on = eu.zap_ia_assumidas === false;
+  try{ await api(`/rest/v1/rpc/zap_minha_ia`,{method:"POST", body:JSON.stringify({p_on:on})}); }
+  catch(e){ return aviso("Não gravou: tente de novo"); }
+  eu.zap_ia_assumidas = on; pintarListaZap();
+  aviso(on ? "IA ligada nas suas conversas" : "IA desligada nas suas conversas");
 }
 function estadoZap(){
   const off = !!eu.zap_offline_desde;
