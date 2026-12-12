@@ -1755,3 +1755,24 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1203 (12.12.2026) IA do WhatsApp (zap_plantao): aviso do golpe uma vez por dia conferido no banco; áudio ainda sem transcrição vai à equipe sem "não consegui ouvir"; não afirma intimação nem prazo aberto sem andamento do portal; não promete documento na recepção; dados de PIX só depois do valor.
 - F1204 (12.12.2026) IA do WhatsApp (zap_plantao): contexto com as mensagens do escritório anteriores ao último atendimento encerrado (30 dias, 12) e 8 anotações sem cópias de edição; antes de dizer "vai verificar", a IA procura a resposta no que o escritório já disse e anotou (pedido do Paulo, 11.12).
 - F1205 (12.12.2026) Conector MCP: registrar_anotacao e criar_tarefa gravam ao_todo (nota do colaborador vai ao To Do, F1032); registros automáticos do conector continuam sem. Plano das anotações: https://claude.ai/artifact/KCY6UEHErgb4iuGFBSbpEt
+
+## F1207 · IA do WhatsApp: 23 regras do guia (§5.2), botão IA do advogado e alertas (12/12/2026)
+- zap_plantao: agradecimento padrão "Eu que agradeço! Deus abençoe 🙏" sem repetição; aviso do golpe uma vez por conversa nova (desde o último atendimento encerrado); texto padrão da consulta; resposta com {variável} vai à equipe; promessa de retorno cria tarefa no caso (zap_promessa_tarefa) ao advogado no próximo dia útil.
+- Botão "IA" do advogado na lista do WhatsApp (colaboradores.zap_ia_assumidas, padrão ligada; rpc zap_minha_ia): a IA responde também nas conversas que ele assumiu.
+- Gatilho zap_falha_alerta: envio com status 'erro' gera menção aos administradores, gestores do WhatsApp e ao autor.
+
+## F1208 · IA do WhatsApp: abertura na voz do Dr. Paulo e cortesia "doutor" (12/12/2026)
+- ESTILO sem "agradece o seu contato"; abertura "Nome, bom dia! Tudo bem?". Instruções do escritório até 6000 caracteres (o texto do §5.2 tem 5000). "Obrigado doutor" é cortesia.
+- F1208b: exemplos de saudação na voz do Dr. Paulo ("Dona Maria, bom dia! Tudo bem?") e sem "Agradecemos o seu contato".
+
+## F1209 · Botão IA do advogado desligado por padrão; resposta automática mantém a conversa não lida no celular (12/12/2026)
+- colaboradores.zap_ia_assumidas padrão false (todos desligados); iaNasAssumidas exige true.
+- Ponte: após enviar mensagem por_bot, chatModify markRead:false, para a conversa seguir não lida no celular do advogado.
+
+## F1210 · Janela do botão IA do advogado (12/12/2026)
+- colaboradores.zap_ia_cfg: tempo sem resposta no expediente (2 h) e fora (30 min), silêncio depois da mensagem do advogado (até o fim do dia), assuntos (honorários fora).
+- zap_ia_adv_estado no zap_plantao_vencidas: golpe, urgência e agendamento em 1 minuto; demais assuntos esperam o prazo do advogado.
+- zap_plantao: assuntos vedados vão à equipe.
+
+- **F1211** (12/12/2026) · WhatsApp: na conversa assumida com o botão IA ligado, a IA atua como assistente do advogado (`assistenteDe` em `zap_plantao`): lê as mensagens assinadas por ele, continua sem repetir nem contradizer, retoma o que ele pediu ao cliente, fala pela equipe e leva a ele o que depende da sua avaliação. Simulador aceita turno `escritorio: ...` (mensagem já enviada pela equipe) e `parceiro`.
+- **F1211b** (12/12/2026) · Após o simulador: na conversa assumida a IA não dá boas-vindas nem cumprimenta de novo, e confirma com segurança o que o advogado já informou (data, local, pedido), sem levar de novo a ele.

@@ -944,6 +944,38 @@ async function gravarEstadoZap(off, msg, ferias){
   if(zapAberta && document.getElementById("zap-txt")) pintarConversaGuardando();   // F534: o aviso vermelho do campo de escrever acompanha
   aviso(off ? "Offline: a mensagem automática vai ao contato que você assumiu" : "Online");
 }
+// F1207 · IA nas conversas assumidas pelo advogado (padrão ligada)
+// F1210 · janela do botão IA: quando a IA responde nas conversas assumidas e sobre o quê (padrão desligada)
+const IA_ASSUNTOS = [["agenda","Agendamento, remarcação e cancelamento"],["andamento","Andamento com fonte no portal ou nas anotações"],
+  ["documentos","Documentos recebidos e entrega de documentos"],["consulta","Valor da consulta e dados de PIX"],["honorarios","Honorários do contrato"]];
+function iaAssumidas(){
+  const cfg = Object.assign({exp_min:120, fora_min:30, silencio:"dia"}, eu.zap_ia_cfg||{});
+  const as = Object.assign({agenda:true, andamento:true, documentos:true, consulta:true, honorarios:false}, cfg.assuntos||{});
+  const op = (id, v, lista) => `<select id="${id}">${lista.map(([k,t])=>`<option value="${k}"${String(v)===String(k)?" selected":""}>${t}</option>`).join("")}</select>`;
+  caixa(`<h3>IA nas minhas conversas</h3>
+    <p class="meio-sub">Golpe, urgência e agendamento: a IA responde de imediato. Nos demais assuntos, ela espera o tempo abaixo e lê todo o histórico da conversa antes de responder.</p>
+    <label class="cfg-ck"><input type="checkbox" id="iaa-on"${eu.zap_ia_assumidas===true?" checked":""}> IA ligada nas conversas que eu assumi</label>
+    <div class="form-linha"><label>No expediente, sem resposta minha há ${op("iaa-exp", cfg.exp_min, [[30,"30 min"],[60,"1 h"],[120,"2 h"],[240,"4 h"],[0,"nunca"]])}</label></div>
+    <div class="form-linha"><label>Fora do expediente, há ${op("iaa-fora", cfg.fora_min, [[5,"5 min"],[30,"30 min"],[0,"nunca"]])}</label></div>
+    <div class="form-linha"><label>Depois que eu escrevo, a IA fica calada ${op("iaa-sil", cfg.silencio, [["4h","por 4 h"],["dia","até o fim do dia"],["24h","por 24 h"]])}</label></div>
+    <p class="meio-sub" style="margin:8px 0 2px"><b>A IA pode responder sobre</b></p>
+    ${IA_ASSUNTOS.map(([k,t])=>`<label class="cfg-ck"><input type="checkbox" data-iaa="${k}"${as[k]?" checked":""}> ${t}</label>`).join("")}
+    <p class="meio-sub">A conversa respondida pela IA continua não lida para você.</p>
+    <div class="form-linha" style="margin-top:10px"><button class="btn-sal" id="iaa-sal" title="Gravar os ajustes da IA">Salvar</button></div>`);
+  const b = id => document.getElementById(id);
+  b("iaa-sal").onclick = async () => {
+    const on = b("iaa-on").checked, assuntos = {};
+    document.querySelectorAll("[data-iaa]").forEach(x => { assuntos[x.dataset.iaa] = x.checked; });
+    const novo = {exp_min:+b("iaa-exp").value, fora_min:+b("iaa-fora").value, silencio:b("iaa-sil").value, assuntos};
+    try{
+      await api(`/rest/v1/rpc/zap_minha_ia_cfg`,{method:"POST", body:JSON.stringify({p_cfg:novo})});
+      if(on !== (eu.zap_ia_assumidas===true)) await api(`/rest/v1/rpc/zap_minha_ia`,{method:"POST", body:JSON.stringify({p_on:on})});
+    }catch(e){ return aviso("Não gravou: tente de novo"); }
+    eu.zap_ia_cfg = novo; eu.zap_ia_assumidas = on;
+    fecharCaixa(); pintarListaZap();
+    aviso(on ? "IA ligada nas suas conversas" : "IA desligada nas suas conversas");
+  };
+}
 function estadoZap(){
   const off = !!eu.zap_offline_desde;
   caixa(`<h3>${off?"Você está offline":"Ficar offline"}</h3>
