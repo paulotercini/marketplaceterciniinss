@@ -46,12 +46,11 @@ def entra(sub):
 
 
 def data_mais_proxima(prazo, tarefas, hoje):
-    """Menor data aberta do caso a partir de hoje: o prazo do caso e as tarefas de anotação abertas."""
+    """Menor data de tarefa de anotação aberta do caso, de hoje em diante. F1222 · o prazo do caso (a data antiga do
+    To Do) só vale sem tarefa aberta: ao reagendar ou substituir, a data antiga sai e o To Do acompanha a nova."""
     ds = [t["lembrar_em"] for t in tarefas if t.get("lembrar_em") and not t.get("concluida_em") and not t.get("titulo")
           and t["lembrar_em"] >= max(hoje, ANOTACAO_DESDE)]
-    if prazo and prazo >= hoje:
-        ds.append(prazo)
-    return min(ds) if ds else None
+    return min(ds) if ds else (prazo if prazo and prazo >= hoje else None)
 
 
 def prazos_do_crm(gc, listas, hoje):
@@ -210,9 +209,10 @@ def historico(gc, listas, hoje):
             perto = data_mais_proxima(k.get("prazo"), abertas, hoje)
             if perto:
                 gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{tid}", {"dueDateTime": _due(perto)})
-                # todo_prazo = a data gravada: a sincronização não a toma por mudança feita à mão no To Do
-                _rest("PATCH", f"/rest/v1/casos?id=eq.{s['caso_id']}",
-                      {"todo_prazo": perto, **({} if k.get("prazo") else {"prazo": perto})}, prefer="return=minimal")
+                # todo_prazo = a data gravada: a sincronização não a toma por mudança feita à mão no To Do.
+                # F1222 · o prazo do caso vai junto: com a data antiga nele, prazos_do_crm a devolvia ao To Do
+                _rest("PATCH", f"/rest/v1/casos?id=eq.{s['caso_id']}", {"todo_prazo": perto, "prazo": perto},
+                      prefer="return=minimal")
             # F1107 · a tarefa de vários atribuídos tem uma linha por pessoa: marca todas, para a anotação entrar uma vez só
             alvo = (f"andamento_id=eq.{a['id']}&lembrar_em=eq.{s['lembrar_em']}&todo_lembrar=is.null&todo_task_id=is.null"
                     if a.get("id") else f"id=eq.{s['id']}")
