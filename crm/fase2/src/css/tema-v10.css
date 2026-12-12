@@ -4990,7 +4990,7 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .aq-cel-vagas .aq-vaga{flex-direction:row;align-items:center;min-width:0;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600}
 .aq-cel-outro{width:100%;min-height:44px;margin-top:16px}
 .app.celular .aq-dia{min-height:44px;padding:8px 12px}
-/* F1223 · anotação simples: o nível 3 de quem não é advogado escreve, atribui e marca importante; não escolhe data, prazo nem providência */
+/* F1224 · anotação simples: o nível 3 de quem não é advogado escreve, atribui e marca importante; não escolhe data, prazo nem providência */
 html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="concluir" i],[onclick*="adiar" i],[onclick*="reagendar" i],[onclick*="novaTarefa"],
   .esc-tgs :is(.tipo-mais,.tipo-ch,.esc-tg,.esc-sep),.esc-pnl-pz,.esc-quando,.esc-quando + .esc-pes,.esc-rep,.esc-provs,.esc-dica,.escrever .tipo-fila,
   [onclick="arOrganizar()"],#ar-sug,#ar-ia){display:none!important}

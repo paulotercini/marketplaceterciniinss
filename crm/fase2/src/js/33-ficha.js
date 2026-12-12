@@ -546,7 +546,7 @@ function aplicarNivel(){
   if(n<NV_MAX) h.setAttribute("data-nivel", String(n)); else h.removeAttribute("data-nivel");
   if(podeCadastrar()) h.removeAttribute("data-sem-cad"); else h.setAttribute("data-sem-cad", "");   // F396
   if(semAnotar()) h.setAttribute("data-so-leitura", ""); else h.removeAttribute("data-so-leitura");   // F660
-  if(soAnotacao()) h.setAttribute("data-so-anotacao", ""); else h.removeAttribute("data-so-anotacao");   // F1223
+  if(soAnotacao()) h.setAttribute("data-so-anotacao", ""); else h.removeAttribute("data-so-anotacao");   // F1224
   const css = n<NV_MAX ? Object.entries(REC_ONDA).filter(([w])=>n<=2 || o < +w)
     .map(([, sel])=>sel.split(",").map(x=>`html[data-nivel] ${x}`).join(",") + "{display:none!important}").join("\n") : "";
   let st = document.getElementById("css-ondas");
@@ -603,7 +603,7 @@ function abrirTransicao(){
     ${t ? `<button class="btn-rap trn-desligar" onclick="gravarTransicao({ligada:false})" title="Desligar a transição">Desligar<span class="sr-only"> a transição</span></button>`
         : `<button class="btn-rap trn-ligar" onclick="gravarTransicao({ligada:true, onda:1})" title="Ligar a transição">Ligar<span class="sr-only"> a transição</span></button>`}`);
 }
-// F1223 · um botão leva ao nível 3 quem está no 2 e guarda o nível anterior para o Desfazer
+// F1224 · um botão leva ao nível 3 quem está no 2 e guarda o nível anterior para o Desfazer
 async function liberarAnotacoes(ligar){
   if(!souAdmin()) return;
   const atual = lerTransicao() || {}, t = {...atual, niveis:{...(atual.niveis||{})}, v:2};

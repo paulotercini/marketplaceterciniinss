@@ -1,5 +1,5 @@
-// F1223 · anotação simples: no nível 3 a recepção anota, atribui e marca importante, sem data, prazo nem providência;
-// o advogado no nível 3 tem o compositor completo. Banco simulado e dados fictícios. Uso: node f1223.js
+// F1224 · anotação simples: no nível 3 a recepção anota, atribui e marca importante, sem data, prazo nem providência;
+// o advogado no nível 3 tem o compositor completo. Banco simulado e dados fictícios. Uso: node f1224.js
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
