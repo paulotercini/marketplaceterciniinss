@@ -236,7 +236,7 @@ Este acervo foi atualizado em março/2026 com base em pesquisa web em fontes pri
 
 Temas julgados e incorporados
 - Tema 1124/STJ (08/10/2025) — interesse de agir, requerimento apto e fixação de DIB
-- Tema 1140/STJ (14/08/2024) — cálculo de RMI para adequação aos tetos EC 20/98 e 41/2003
+- Tema 1140/STJ (14/08/2024), cálculo de RMI para adequação aos tetos EC 20/98 e 41/2003; o STF negou repercussão geral no Tema 1458 (auditoria 12/12/2026)
 - Tema 1162/STJ (12/11/2025) — flexibilização do auxílio-reclusão com modulação de efeitos
 - Tema 1178/STJ (17/09/2025) — vedação de critérios objetivos para indeferimento imediato de gratuidade judiciária de pessoa natural
 - Tema 1291/STJ (10/09/2025) — atividade especial do contribuinte individual não cooperado

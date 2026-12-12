@@ -12,9 +12,7 @@ Aplicação supletiva histórica, em benefícios concedidos até a Lei 6.423/197
 
 ### Súmula 71 ex-TFR
 
-Tese. Critérios afins de correção em benefícios pretéritos.
-
-Aplicação histórica.
+Tese. A correção monetária incide sobre as prestações em atraso pelo critério do salário mínimo vigente na liquidação. Vale apenas para parcelas vencidas antes da Lei 6.899/1981 e até a vigência dela (Súmula 148/STJ). Não é critério de reajuste da renda mensal, que é matéria da Súmula 260 ex-TFR (auditoria 12/12/2026).
 
 ### Súmula 85 STJ
 

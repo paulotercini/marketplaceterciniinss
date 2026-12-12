@@ -178,12 +178,14 @@ A reference `ATUALIZACAO-STATUS-2026-06.md` consolida a verificação feita via 
 - **Tema 1162/STJ** - JULGADO em 12/11/2025. Acórdão publicado em 19/11/2025. Flexibilização do critério econômico do auxílio-reclusão só pré-MP 871/2019, com modulação.
 - **Tema 1291/STJ** - JULGADO em 10/09/2025. Acórdão publicado em 18/09/2025 (RE pendente). Tese pró-segurado (contribuinte individual não cooperado).
 - **Tema 1307/STJ** - JULGADO em 07/05/2026. Acórdão publicado em 20/05/2026. Tese pró-segurado (motoristas de ônibus/caminhão por penosidade).
+- **Tema 1352/STJ** - JULGADO em 11/11/2026. Acórdão publicado em 18/11/2026. Tese pró-segurado (prorrogação do período de graça pelas 120 contribuições incorporada de forma permanente) (auditoria 12/12/2026).
+- **Tema 1081/STJ** - JULGADO pela Corte Especial em 04/02/2026. Acórdão publicado em 12/02/2026. Dispensa da remessa necessária quando a condenação, aferível por cálculo, ficar abaixo do limite do art. 496, § 3º, I, do CPC (auditoria 12/12/2026).
+- **Tema 1220/STJ** - CANCELADO em 14/10/2026 por questão de ordem da Primeira Seção no REsp 1.826.796, acórdão publicado em 26/10/2026; não citar (auditoria 12/12/2026).
+- **Tema 1328/STJ** - CANCELADO; não citar (auditoria 12/12/2026).
 
-### Temas STJ que CONTINUAM suspensos/afetados (conferido em 11/07/2026)
+### Temas STJ que CONTINUAM suspensos/afetados (conferido em 11/07/2026 e revisto em 12/12/2026)
 
-- Tema 1220/STJ. Memorando-Circular 21 como marco interruptivo do prazo prescricional.
 - Tema 1321/STJ. Prescrição contra pessoa com deficiência mental.
-- Tema 1328/STJ. Dano moral in re ipsa em RMC.
 - Tema 1341/STJ. Em julgamento. Filho maior inválido com benefício próprio recebendo pensão por morte.
 
 ### Temas STF que SAÍRAM do status AGUARDANDO

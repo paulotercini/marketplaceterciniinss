@@ -63,7 +63,7 @@ O segurado que comprova mais de 120 contribuições mensais sem interrupção qu
 
 **TRF4, AC 5015395-67.2021.4.04.7208/SC** (9ª Turma, Rel. Des. Paulo Afonso Brum Vaz, j. 16/05/2023) — confirmou a tese de incorporação ao patrimônio jurídico em caso de pensão por morte, negando apelação do INSS por unanimidade. A prorrogação é exercível a qualquer tempo, sendo irrelevante a posterior perda e readquisição da qualidade.
 
-**ALERTA — Tema 1352/STJ [PENDENTE]** (Rel. Min. Paulo Sérgio Domingues, REsp 2.188.858/SP e outros, afetação em junho/2025). O STJ definirá se a prorrogação por 120 contribuições se incorpora ao patrimônio jurídico para uso ilimitado ou se é de exercício único. A 2ª Turma do STJ (REsp 1.517.010/SP) sinalizou interpretação restritiva. A suspensão alcança apenas os recursos especiais e os agravos em recurso especial (auditoria 03/10/2026). A TNU abriu Tema 338 para revisão do Tema 255 à luz dessa jurisprudência superveniente. RISCO RELEVANTE de reversão.
+**Tema 1352/STJ JULGADO** (1ª Seção, Rel. Min. Paulo Sérgio Domingues, REsps 2.189.004, 2.188.858, 2.188.859 e 2.171.338, julgado em 11/11/2026, acórdão publicado em 18/11/2026, unânime) [NÃO CONFIRMADO na página do tema; tese lida no espelho do acórdão pelo MCP superiores]. Tese: "A prorrogação do período de graça pelo prazo de 24 (vinte e quatro) meses, prevista no artigo 15, "caput", II e § 1º da Lei 8.213/1991, se incorpora ao patrimônio jurídico previdenciário do segurado do RGPS uma vez efetuado o pagamento de mais de 120 (cento e vinte) contribuições mensais sem interrupção que acarrete a perda da qualidade de segurado, admitindo-se sua utilização de forma permanente, sem limitação de reingressos no RGPS e independentemente de novo período contributivo." A tese do STJ coincide com o Tema 255/TNU, e a revisão aberta na TNU pelo Tema 338 perde o fundamento da jurisprudência superveniente. O andamento do Tema 338/TNU não foi localizado no MCP (auditoria 12/12/2026).
 
 ### 2.2 Prorrogação por desemprego involuntário (§2º)
 
@@ -195,9 +195,9 @@ Acionar `documentos-comprobatorios-in128` para documentos gerais. Acionar `inss-
 
 ### 6.4 Temas pendentes a acompanhar
 
-Três controvérsias abertas impactam diretamente o período de graça.
+Duas controvérsias abertas impactam diretamente o período de graça, e o Tema 1352/STJ foi julgado (auditoria 12/12/2026).
 
-**Tema 1352/STJ** — incorporação das 120 contribuições (uso único vs. permanente). Se reversão, impacta Tema 255/TNU e toda a jurisprudência do TRF4.
+**Tema 1352/STJ.** JULGADO em 11/11/2026 a favor do segurado, com incorporação permanente das 120 contribuições. Deixa de ser controvérsia aberta e passa a fundamento vinculante (auditoria 12/12/2026).
 
 **RE sobre Tema 349/TNU → STF** — contribuições abaixo do mínimo e qualidade de segurado. Se reversão, impacta milhões de segurados com contribuições fracionadas.
 
@@ -209,7 +209,7 @@ Ao analisar caso que envolva qualidade de segurado, verificar sequencialmente.
 
 **7.1** Data do último vínculo ou contribuição efetiva. Se contribuição abaixo do mínimo, aplicar Tema 349 e tese do não agravamento (seção 3.2).
 
-**7.2** Quantidade de contribuições sem interrupção. Excluir períodos de benefício intercalado (Tema 365). Se 120+, aplicar §1º e invocar Tema 255/TNU (alerta Tema 1352/STJ pendente).
+**7.2** Quantidade de contribuições sem interrupção. Excluir períodos de benefício intercalado (Tema 365). Se 120+, aplicar §1º e invocar Tema 1352/STJ e Tema 255/TNU (auditoria 12/12/2026).
 
 **7.3** Comprovação de desemprego involuntário. Instruir com pelo menos um elemento além da CTPS/CNIS em branco (Tema 1360/STJ). Prova testemunhal isolada é suficiente (Súmula 27, PEDILEF 0015774-47). Contribuinte individual pode invocar prorrogação (Tema 239). Segurado especial tem direito à prorrogação por inatividade involuntária (Tema 348/TNU, transitado 17/06/2025).
 

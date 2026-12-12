@@ -20,9 +20,9 @@ As teses literais completas estão nos catálogos CATALOGO-TEMAS-STJ.md e CATALO
 
 ## STJ - TEMAS PENDENTES (situação oficial em 11/07/2026)
 
-- **Tema 1220/STJ.** Afetado. Memorando-Circular Conjunto 21/DIRBEN/PFEINSS como marco interruptivo da prescrição.
+- **Tema 1220/STJ.** CANCELADO em 14/10/2026 por questão de ordem no REsp 1.826.796 (auditoria 12/12/2026). Memorando-Circular Conjunto 21/DIRBEN/PFEINSS como marco interruptivo da prescrição.
 - **Tema 1321/STJ.** Afetado. Prescrição e decadência contra pessoa com deficiência mental ou intelectual após a Lei 13.146/2015.
-- **Tema 1328/STJ.** Afetado. Dano moral in re ipsa na invalidação de RMC.
+- **Tema 1328/STJ.** CANCELADO (auditoria 12/12/2026). Dano moral in re ipsa na invalidação de RMC.
 - **Tema 1341/STJ.** Em Julgamento. Filho maior inválido com benefício próprio e pensão por morte.
 
 ## STF - TEMAS JULGADOS

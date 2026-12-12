@@ -70,7 +70,7 @@ Ao redigir impugnação ao cumprimento deficiente, seguir esta estrutura.
 
 O INSS geralmente apresenta dois argumentos. O primeiro é a limitação ao teto (procedente para poucas competências). O segundo é o PREC-MENOR-MIN (improcedente para benefícios com DIB anterior à EC 103/2019).
 
-A réplica deve separar os grupos de contribuições, demonstrar que contribuições de empregado público (Câmara, Prefeitura concomitante) não possuem PREC-MENOR-MIN e foram igualmente excluídas, invocar o art. 32 da Lei 8.213/91, o Tema 1.070/STJ, o tempus regit actum e a inaplicabilidade da EC 103/2019, e citar o Tema 349/TNU (com a ressalva do RE pendente no STF).
+A réplica deve separar os grupos de contribuições, demonstrar que contribuições de empregado público (Câmara, Prefeitura concomitante) não possuem PREC-MENOR-MIN e foram igualmente excluídas, invocar o art. 32 da Lei 8.213/91, o Tema 1.070/STJ, o tempus regit actum e a inaplicabilidade da EC 103/2019, e citar o Tema 349/TNU (com a ressalva do Tema 1467/STF, com repercussão geral reconhecida e mérito pendente) (auditoria 12/12/2026).
 
 **Fase 3 — Manifestação sobre a Cecalc**
 

@@ -249,7 +249,7 @@
 
 - **Tema 253:** É inacumulável o BPC/LOAS com o auxílio-acidente, sendo facultado ao beneficiário a opção pelo mais vantajoso.
 
-- **Tema 255:** O pagamento de mais de 120 contribuições mensais, sem interrupção que acarrete a perda da qualidade de segurado, garante o direito à prorrogação do período de graça. Tese em revisão pelo Tema 338/TNU, conforme a TNU no PUIL 0504133-21.2022.4.05.8200 (Rel. Juiz Federal Giovani Bigolin, acórdão disponibilizado em 28/06/2024), que suspendeu o processo até o julgamento do Tema 338. O Tema 338 segue afetado e pendente de julgamento (Rcl 5000246-54.2026.4.90.0000, j. 30/06/2026); conferir a situação atual na página oficial do CJF antes de citar. (auditoria 03/10/2026)
+- **Tema 255:** O pagamento de mais de 120 contribuições mensais, sem interrupção que acarrete a perda da qualidade de segurado, garante o direito à prorrogação do período de graça. O Tema 1352/STJ, julgado em 11/11/2026, firmou a mesma orientação, com uso permanente e sem limite de reingressos (auditoria 12/12/2026). Tese em revisão pelo Tema 338/TNU, conforme a TNU no PUIL 0504133-21.2022.4.05.8200 (Rel. Juiz Federal Giovani Bigolin, acórdão disponibilizado em 28/06/2024), que suspendeu o processo até o julgamento do Tema 338. O Tema 338 segue afetado e pendente de julgamento (Rcl 5000246-54.2026.4.90.0000, j. 30/06/2026); conferir a situação atual na página oficial do CJF antes de citar. (auditoria 03/10/2026)
 
 - **Tema 256:** O prazo decadencial do art. 103 da Lei 8.213/91 alcança o direito potestativo de impugnação do ato original de concessão e do ato de indeferimento da revisão administrativa.
 
