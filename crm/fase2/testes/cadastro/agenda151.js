@@ -79,6 +79,13 @@ for (const d of new Set([quartas(1)[0], q[0]])) {
     reserva: !!document.querySelector(".aq-reserva"), almoco: !!document.querySelector(".aq-almoco") }));
   conf("F151 · seis quartas na faixa; atendimento manual, audiência em cinza, almoço e reserva do Paulo", tela.dias === 6 && tela.manual && tela.outro && tela.almoco && tela.reserva);
   conf("F151 · o 'Agenda Livre' (disponível) não ocupa a linha do tempo", !tela.livre);
+  // F1213 · o clique na área vazia da coluna abre o agendamento fora das vagas, no horário clicado
+  const col = await p.evaluate(() => { const c = document.querySelector('.aq-col[data-aqcol="paulo"]'); if (!c) return null;
+    c.scrollIntoView({ block: "end" }); const r = c.getBoundingClientRect(); return { x: r.left + 4, y: r.top + (18*60 - +c.dataset.aqini)/15*AQ_PX + 2 }; });
+  if (col) await p.mouse.click(col.x, col.y);
+  const fl = await p.evaluate(() => fluxo ? [fluxo.livre, fluxo.inicio, fluxo.prof].join() : "sem fluxo");
+  conf(`F1213 · a coluna do Paulo existe e o clique no vazio abre o horário avulso às 18:00 (${fl})`, fl === "true,18:00,paulo");
+  await p.evaluate(() => { fluxo = null; fecharCaixa(); });
 
   // fluxo 002: cliente do escritório
   await p.click(".aq-agendar");

@@ -4953,5 +4953,42 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .tq > .tq-vazio{margin:0;padding:10px 12px}
 .un-dl dd.un-pag{font-size:13px}
+/* F1213 · Agenda: dia em colunas por profissional, cartões só com números, avatar na cor da agenda e o dia do celular em abas */
+.aq{padding-bottom:128px}
+.aq-nav{display:flex;align-items:center;gap:8px;font-size:14px}
+.aq-dia b{font:600 14px var(--f-ui,inherit)}
+.aq-dia.bloq b{font-weight:500}
+.aq-av.p-paulo{background:var(--p-azul-25);color:var(--p-branco)}
+.aq-av.p-marcos{background:var(--p-verde-26);color:var(--p-branco)}
+.aq-av.p-amanda{background:var(--p-ambar-9);color:var(--texto)}
+.aq-av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:6px;font-size:12px;font-weight:600}
+.aq-tempo-cab{align-items:center}
+.aq-leg i.aq-sw-vaga{background:transparent;border:1.5px dashed var(--p-cinza-10)}
+.aq-cols-cab{display:grid;margin-top:8px;padding-right:12px}
+.aq-col-cab{display:flex;align-items:center;gap:8px;min-width:0;padding:8px}
+.aq-col-cab b{font-size:14px;font-weight:600}
+.aq-col-cab>span:last-child{font-size:12px;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aq-col{position:relative;border-left:1px solid var(--borda);cursor:cell}
+.aq-col .aq-ev-vaga .aq-ev-h{font-family:var(--f-ui,inherit)}
+.aq-col .aq-ev-h{white-space:nowrap;max-width:100%;overflow:hidden}
+.aq-sem .pzc-lin.aq-sem-vaga{min-height:40px;padding-top:4px;padding-bottom:4px}
+.aq-sem-vaga .pzc-dia{height:32px;background:transparent}
+.aq-sem-vaga .pzc-dia b{font-weight:400;color:var(--cinza)}
+.aq-cel h4{margin:16px 0 8px;font-size:14px;font-weight:500}
+.aq-abas{display:flex;gap:4px;padding:4px;border-radius:8px;background:var(--placa)}
+.aq-abas button{flex:1;min-height:40px;border:0;border-radius:6px;background:transparent;font:500 14px var(--f-ui,inherit);color:var(--cinza)}
+.aq-abas button.on{background:var(--p-branco);font-weight:600;color:var(--texto)}
+.aq-abas button.on.p-paulo{color:var(--p-azul-25)}.aq-abas button.on.p-marcos{color:var(--p-verde-26)}.aq-abas button.on.p-amanda{color:var(--p-laranja-47)}
+.aq-cel-lista{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.aq-cel-at{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;border-left:4px solid var(--p-cinza-10);border-radius:8px;background:var(--p-branco);box-shadow:0 1px 0 var(--borda);font:inherit;text-align:left;color:var(--texto)}
+.aq-cel-at.p-paulo{border-left-color:var(--p-azul-25)}.aq-cel-at.p-marcos{border-left-color:var(--p-verde-26)}.aq-cel-at.p-amanda{border-left-color:var(--p-ambar-9)}
+.aq-cel-at>b{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.aq-cel-at>span{display:flex;flex-direction:column;min-width:0}
+.aq-cel-at small{font-size:12px;color:var(--cinza)}
+.aq-cel-at.outro{color:var(--cinza);background:var(--placa)}
+.aq-cel-vagas{display:flex;flex-wrap:wrap;gap:8px}
+.aq-cel-vagas .aq-vaga{flex-direction:row;align-items:center;min-width:0;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600}
+.aq-cel-outro{width:100%;min-height:44px;margin-top:16px}
+.app.celular .aq-dia{min-height:44px;padding:8px 12px}
 </style>
 </head>

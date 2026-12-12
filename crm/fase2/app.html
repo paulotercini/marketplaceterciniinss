@@ -8008,6 +8008,43 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .tq > .tq-vazio{margin:0;padding:10px 12px}
 .un-dl dd.un-pag{font-size:13px}
+/* F1213 · Agenda: dia em colunas por profissional, cartões só com números, avatar na cor da agenda e o dia do celular em abas */
+.aq{padding-bottom:128px}
+.aq-nav{display:flex;align-items:center;gap:8px;font-size:14px}
+.aq-dia b{font:600 14px var(--f-ui,inherit)}
+.aq-dia.bloq b{font-weight:500}
+.aq-av.p-paulo{background:var(--p-azul-25);color:var(--p-branco)}
+.aq-av.p-marcos{background:var(--p-verde-26);color:var(--p-branco)}
+.aq-av.p-amanda{background:var(--p-ambar-9);color:var(--texto)}
+.aq-av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:6px;font-size:12px;font-weight:600}
+.aq-tempo-cab{align-items:center}
+.aq-leg i.aq-sw-vaga{background:transparent;border:1.5px dashed var(--p-cinza-10)}
+.aq-cols-cab{display:grid;margin-top:8px;padding-right:12px}
+.aq-col-cab{display:flex;align-items:center;gap:8px;min-width:0;padding:8px}
+.aq-col-cab b{font-size:14px;font-weight:600}
+.aq-col-cab>span:last-child{font-size:12px;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aq-col{position:relative;border-left:1px solid var(--borda);cursor:cell}
+.aq-col .aq-ev-vaga .aq-ev-h{font-family:var(--f-ui,inherit)}
+.aq-col .aq-ev-h{white-space:nowrap;max-width:100%;overflow:hidden}
+.aq-sem .pzc-lin.aq-sem-vaga{min-height:40px;padding-top:4px;padding-bottom:4px}
+.aq-sem-vaga .pzc-dia{height:32px;background:transparent}
+.aq-sem-vaga .pzc-dia b{font-weight:400;color:var(--cinza)}
+.aq-cel h4{margin:16px 0 8px;font-size:14px;font-weight:500}
+.aq-abas{display:flex;gap:4px;padding:4px;border-radius:8px;background:var(--placa)}
+.aq-abas button{flex:1;min-height:40px;border:0;border-radius:6px;background:transparent;font:500 14px var(--f-ui,inherit);color:var(--cinza)}
+.aq-abas button.on{background:var(--p-branco);font-weight:600;color:var(--texto)}
+.aq-abas button.on.p-paulo{color:var(--p-azul-25)}.aq-abas button.on.p-marcos{color:var(--p-verde-26)}.aq-abas button.on.p-amanda{color:var(--p-laranja-47)}
+.aq-cel-lista{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.aq-cel-at{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;border-left:4px solid var(--p-cinza-10);border-radius:8px;background:var(--p-branco);box-shadow:0 1px 0 var(--borda);font:inherit;text-align:left;color:var(--texto)}
+.aq-cel-at.p-paulo{border-left-color:var(--p-azul-25)}.aq-cel-at.p-marcos{border-left-color:var(--p-verde-26)}.aq-cel-at.p-amanda{border-left-color:var(--p-ambar-9)}
+.aq-cel-at>b{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.aq-cel-at>span{display:flex;flex-direction:column;min-width:0}
+.aq-cel-at small{font-size:12px;color:var(--cinza)}
+.aq-cel-at.outro{color:var(--cinza);background:var(--placa)}
+.aq-cel-vagas{display:flex;flex-wrap:wrap;gap:8px}
+.aq-cel-vagas .aq-vaga{flex-direction:row;align-items:center;min-width:0;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600}
+.aq-cel-outro{width:100%;min-height:44px;margin-top:16px}
+.app.celular .aq-dia{min-height:44px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -64215,7 +64252,7 @@ async function irMesAgenda(n){
 function navMesAgenda(r){
   if(agq.prof!=="todos") return "";
   const m = agq.mes;
-  return `<div class="aq-alerta" role="group" aria-label="Mês da agenda Completa">
+  return `<div class="aq-nav" role="group" aria-label="Mês da agenda Completa">
     <button class="btn-mini" onclick="irMesAgenda(-1)" ${agq.mes?"":"disabled"} aria-label="mês anterior">‹</button>
     <b>${m ? `${MESES_AQ[+m.slice(5,7)-1]} de ${m.slice(0,4)}` : "Próximos dias"}</b>
     <button class="btn-mini" onclick="irMesAgenda(1)" aria-label="${m?"próximo mês":"mês inteiro"}">›</button>
@@ -64542,19 +64579,21 @@ function pintarAgenda(){
   const dia = r.dias.find(d=>d.data===agq.sel) || r.dias[0];
   // F406b · o dia em que as vagas foram tiradas no Google e nada foi marcado diz "Sem vagas", em vez de 0/14
   const semVagas = d => !d.bloqueado && !d.atendimentos && !vagasDoDia(d).length;
+  // F1213 · o cartão do dia diz só os números (atendimentos e vagas); o dia vazio fica apagado, e o "Sem vagas" vai ao leitor de tela
+  const contaDia = d => d.limite ? `${d.atendimentos}/${capDia(d)}${lotDia(d)?" · lotado":""}` : `${d.atendimentos} atend.${lotDia(d)?" · lotado":""}`;
   const faixa = r.dias.map(d=>`<button class="aq-dia${d.data===agq.sel?" on":""}${d.bloqueado||semVagas(d)?" bloq":lotDia(d)?" lot":""}" data-aqdia="${d.data}">
       <b>${siglaData(d.data)}</b>
-      <span>${fechadoAgenda(d)||(d.bloqueado?"Feriado ou férias":semVagas(d)?"Sem vagas":d.limite?`${d.atendimentos}/${capDia(d)}${lotDia(d)?" · lotado":""}`:`${d.atendimentos} ${d.atendimentos===1?"atendimento":"atendimentos"}${lotDia(d)?" · lotado":""}`)}</span>${(n=>n?`<span class="aq-dia-livres">${n} ${n===1?"vaga":"vagas"}</span>`:"")(vagasDoDia(d).length)}</button>`).join("");
+      ${fechadoAgenda(d)||d.bloqueado ? `<span>${fechadoAgenda(d)||"Feriado ou férias"}</span>` : semVagas(d) ? `<span class="sr-only">Sem vagas</span>` : `<span>${contaDia(d)}</span>`}${(n=>n?`<span class="aq-dia-livres">${n} ${n===1?"vaga":"vagas"}</span>`:"")(vagasDoDia(d).length)}</button>`).join("");
   alvo.innerHTML = `<div class="aq">
     ${r.alerta?`<div class="aq-alerta" role="alert">${esc(r.alerta)}</div>`:""}
     ${navMesAgenda(r)}
     <div class="aq-faixa" role="tablist" aria-label="Próximos dias de atendimento de ${esc(nomeProf(agq.prof))}">${faixa}</div>
     ${faixaLiberada()}
-    ${listaSemanaAgenda(r)}
+    ${dia ? (celular() ? diaCelularAgenda(dia) : linhaDoTempoAgenda(dia, r)) : ""}
     ${dia ? periciasDaAgenda(dia.data) : ""}
     ${quadroEspera(dia)}
     ${quadro2027()}
-    ${dia ? linhaDoTempoAgenda(dia, r) : ""}
+    ${celular() ? recessoAgenda() : listaSemanaAgenda(r)}
     <p class="meio-sub">Conectado como ${esc(r.usuario||"")} (${esc(r.papel||"")}). A agenda se atualiza sozinha a cada minuto.
       <a href="#" onclick="event.preventDefault();document.getElementById('conteudo-meio').innerHTML=cardLigarAgenda()">trocar token</a></p>
   </div>`;
@@ -64563,6 +64602,9 @@ function pintarAgenda(){
   // E3.3 · a vaga da lista da semana leva o próprio dia (data-aqsem); a da grade, o dia escolhido
   const diaDe = b => r.dias.find(d=>d.data===b.dataset.aqsem) || dia;
   alvo.querySelectorAll("[data-aqvaga]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); agendarNaVaga(diaDe(b), b.dataset.aqvaga); });
+  alvo.querySelectorAll("[data-aqcol]").forEach(c=>c.onclick=e=>cliqueColunaAgenda(c, e, dia.data));
+  alvo.querySelectorAll("[data-aqoutro]").forEach(b=>b.onclick=()=>abrirFluxoAgenda({data:dia.data, prof:b.dataset.aqprof||undefined, livre:true}));
+  alvo.querySelectorAll("[data-aqaba]").forEach(b=>b.onclick=()=>{ agq.aba=b.dataset.aqaba; pintarAgenda(); });
   alvo.querySelectorAll("[data-aqabrir]").forEach(b=>b.onclick=()=>acaoEventoAgenda("abrir", diaDe(b).eventos.find(x=>x.id===b.dataset.aqabrir)));
 }
 // F250 · A VAGA DO GOOGLE AGENDA. O escritório deixa no Google Agenda os horários disponíveis com o título do tipo
@@ -64582,19 +64624,19 @@ const minDoTipo = t => t==="001" ? 45 : 30;
 // F250f · o rótulo da vaga: com código, "001 · 45 min"; a "LIVRE" do Marcos e da Amanda, "Livre · 30 min" (o tipo vem do cliente)
 const minDaVaga = s => hmMin(s.fim) - hmMin(s.inicio);
 const rotVaga = s => s.tipoFixo===false ? `Livre · ${minDaVaga(s)} min` : `${s.tipo} · ${minDoTipo(s.tipo)} min`;
+// F1213 · a vaga livre é uma linha fina, sem o selo Livre (o botão tracejado já diz), e o avatar quadrado tem a cor do profissional
 // E3.3 · a semana numa lista agrupada por dia ("Segunda, 07/12"), na linha única: hora | cliente · situação, modalidade · pessoa |
 // chip da vaga (001/002) | quem atende | Abrir. A vaga livre entra na mesma lista, com o chip verde Livre e Agendar. No fim, o recesso.
 function listaSemanaAgenda(r){
   const prof = x => x.profissional || (agq.prof==="todos" ? "paulo" : agq.prof);
-  const av = x => `<span class="pzc-quem" title="${esc(nomeProf(prof(x)))}"><span class="pz-av pz-av-sis" aria-hidden="true">${esc(nomeProf(prof(x)).charAt(0))}</span></span>`;
+  const av = x => `<span class="pzc-quem" title="${esc(nomeProf(prof(x)))}"><span class="pz-av aq-av p-${prof(x)}" aria-hidden="true">${esc(nomeProf(prof(x)).charAt(0))}</span></span>`;
   const dias = r.dias.filter(d=>!d.bloqueado).map(d=>{
     const itens = [...d.eventos.filter(e=>e.atendimento && !e.vaga), ...vagasDoDia(d).map(s=>({...s, _livre:true}))].sort((a, b)=>hmMin(a.inicio)-hmMin(b.inicio));
     if(!itens.length) return "";
     const nomeDia = diaExt(d.data).split("-")[0];
     return `<h4>${nomeDia.charAt(0).toUpperCase()+nomeDia.slice(1)}, ${dataBR(d.data).slice(0,5)}</h4><ul class="pzc-lista">${itens.map(x=>x._livre
-      ? `<li class="pzc-lin pzc-c-lemb"><span class="pzc-dia"><b>${x.inicio}</b></span>
-          <span class="pzc-o"><b class="pzc-t">Vaga livre · ${rotVaga(x).replace(/^Livre · /,"")}</b><span class="pzc-sub">${esc(nomeProf(prof(x)))}</span></span>
-          <span class="pzc-nat"><span class="hon-sit hon-ok">Livre</span></span>${av(x)}
+      ? `<li class="pzc-lin pzc-c-lemb aq-sem-vaga"><span class="pzc-dia"><b>${x.inicio}</b></span>
+          <span class="pzc-o"><span class="pzc-sub">Vaga livre · ${rotVaga(x).replace(/^Livre · /,"")} · ${esc(nomeProf(prof(x)))}</span></span><span class="pzc-nat"></span>${av(x)}
           <button type="button" class="aq-vaga p-${prof(x)} t${x.tipo}" data-aqvaga="${esc(x.eventoId)}" data-aqsem="${d.data}" title="agendar o cliente neste horário">Agendar<span class="sr-only"> ${x.inicio} · ${rotVaga(x)} · ${esc(nomeProf(prof(x)))}</span></button></li>`
       : `<li class="pzc-lin pzc-c-comp"><span class="pzc-dia"><b>${x.inicio}</b></span>
           <span class="pzc-o"><b class="pzc-t">${esc(nomeDoEvento(x))} · ${x.confirmado ? "confirmado" : "a confirmar"}</b><span class="pzc-sub">${x.modalidade==="remoto" ? "Por vídeo" : "Presencial"} · ${esc(nomeProf(prof(x)))}</span></span>
@@ -64939,42 +64981,80 @@ function linhaDoTempoAgenda(dia, r){
   const y = hm => (hmMin(hm)-AQ_INI)/15*AQ_PX;
   const alto = (AQ_FIM-AQ_INI)/15*AQ_PX;
   const horas = []; for(let m=AQ_INI; m<=AQ_FIM; m+=30) horas.push(m);
-  // sobreposições antigas (lançadas à mão) lado a lado, em raias
-  const evs = dia.eventos.filter(e=>hmMin(e.fim)>AQ_INI && hmMin(e.inicio)<AQ_FIM).slice().sort((a,b)=>hmMin(a.inicio)-hmMin(b.inicio));
-  const raias = []; evs.forEach(e=>{ let i=raias.findIndex(f=>f<=hmMin(e.inicio)); if(i<0){ i=raias.length; raias.push(0); } raias[i]=hmMin(e.fim); e._raia=i; });
-  const nR = Math.max(1, raias.length);
-  const bloco = e => {
-    const por = autoriaAgenda(e);
+  // F1213 · uma coluna por profissional, na cor da agenda dele (na Completa, três; na agenda de um, uma)
+  const profs = agq.prof==="todos" ? PROFS_AGENDA : [agq.prof];
+  const profDe = e => e.profissional || (agq.prof==="todos" ? "paulo" : agq.prof);
+  const passado = dia.data < hoje();
+  const bloco = (e, nR) => {
+    const por = autoriaAgenda(e), pr = profDe(e);
     const top = Math.max(0,y(e.inicio)), h = Math.max(AQ_PX-2, y(e.fim)-Math.max(0,y(e.inicio))-2);
-    if(e.vaga && vagaPassou(dia.data, e.inicio)) return `<div class="aq-ev outro" style="top:${top}px;height:${h}px;left:calc(${e._raia}*100%/${nR});width:calc(100%/${nR} - 4px)" title="vaga não usada · ${e.inicio} às ${e.fim} · o horário já passou"><span class="aq-ev-h">${e.inicio}–${e.fim}</span><b>Horário passado</b></div>`;
-    if(e.vaga) return `<button class="aq-ev aq-ev-vaga p-${e.profissional||(agq.prof==="todos"?"paulo":agq.prof)} t${e.tipo}" data-aqvaga="${esc(e.id)}" style="top:${top}px;height:${h}px;left:calc(${e._raia}*100%/${nR});width:calc(100%/${nR} - 4px)"
-      title="vaga livre ${esc(e.tipoFixo===false?"":e.tipo||"")} · ${e.inicio} às ${e.fim} · clique para agendar${por.longa?" · "+esc(por.longa):""}"><span class="aq-ev-h">${e.inicio}–${e.fim}${e.tipoFixo===false?"":` · ${esc(e.tipo||"")}`}</span><b>Livre · agendar</b>${por.curta?`<span class="aq-ev-por">${esc(por.curta)}</span>`:""}</button>`;
+    const fundo = !e.atendimento && !e.vaga;
+    const pos = `top:${top}px;height:${h}px;left:calc(${fundo?0:e._raia}*100%/${nR});width:calc(${fundo?"100%":`100%/${nR}`} - 4px)`;
+    if(e.vaga && vagaPassou(dia.data, e.inicio)) return `<div class="aq-ev outro" style="${pos}" title="vaga não usada · ${e.inicio} às ${e.fim} · o horário já passou"><span class="aq-ev-h">${e.inicio}–${e.fim}</span><b>Horário passado</b></div>`;
+    if(e.vaga) return `<button class="aq-ev aq-ev-vaga p-${pr} t${e.tipo}" data-aqvaga="${esc(e.id)}" style="${pos}"
+      title="vaga livre ${esc(e.tipoFixo===false?"":e.tipo||"")} · ${e.inicio} às ${e.fim} · clique para agendar${por.longa?" · "+esc(por.longa):""}"><span class="aq-ev-h">${e.inicio}${e.tipoFixo===false?"":` · ${esc(e.tipo||"")}`} · livre</span>${por.curta?`<span class="aq-ev-por">${esc(por.curta)}</span>`:""}</button>`;
     // a cor é do profissional; compromisso que não é atendimento fica cinza
-    const cls = e.atendimento ? `aq-ev p-${e.profissional||(agq.prof==="todos"?"paulo":agq.prof)} t${e.tipo}` : "aq-ev outro";
+    const cls = e.atendimento ? `aq-ev p-${pr} t${e.tipo}` : "aq-ev outro";
     const nome = e.atendimento ? (e.nome || e.titulo.replace(/^\s*00[12]\s*-\s*/,"").replace(/\s*-\s*(n[ãa]o confirmado|confirmado)\s*$/i,"")) : e.titulo;
     // F422ab: o evento de 15 minutos põe o nome na linha da hora, porque a segunda linha ficava cortada
     const curto = hmMin(e.fim)-hmMin(e.inicio) <= 15 ? " aq-curto" : "";
-    return `<button class="${cls}${curto}" data-aqev="${esc(e.id)}" style="top:${top}px;height:${h}px;left:calc(${e._raia}*100%/${nR});width:calc(100%/${nR} - 4px)"
+    return `<button class="${cls}${curto}" data-aqev="${esc(e.id)}" style="${pos}"
       ${e.atendimento?"":"tabindex=\"-1\""} title="${esc(e.titulo)} · ${e.inicio} às ${e.fim}${por.longa?" · "+esc(por.longa):""}">
       <span class="aq-ev-h">${e.inicio}–${e.fim}${e.atendimento?` · ${e.tipo}<span class="aq-selo ${e.confirmado?"ok":""}">${e.confirmado?"Confirmado":"Não confirmado"}</span>`:""}</span>
       <b>${esc(nome)}</b>${por.curta?`<span class="aq-ev-por">${esc(por.curta)}</span>`:""}</button>`;
   };
   const reservas = (r.dias.find(d=>d.data===dia.data)||{}).reservas || dia.reservas || [];
-  const cab = dia.limite ? `${dia.atendimentos} de ${capDia(dia)} atendimentos${lotDia(dia)?" · lotado":""}` : `${dia.atendimentos} ${dia.atendimentos===1?"atendimento":"atendimentos"}${lotDia(dia)?" · lotado":""}`;
-  return `<div class="aq-tempo-cab"><b>${nomeProf(agq.prof)} · ${diaExt(dia.data)}, ${dataBR(dia.data)}</b><span>${cab}</span>
-      <span class="aq-leg">${(agq.prof==="todos" ? ["paulo","marcos","amanda"] : [agq.prof]).map(pr=>`<span class="aq-leg-tipos">${esc(nomeProf(pr))}:
-        <span><i class="aq-sw p-${pr} t001"></i>001 · 45 min</span>
-        <span><i class="aq-sw p-${pr} t002"></i>002 · 30 min</span></span>`).join("")}
-        <i class="outro"></i>outro compromisso · tracejado = vaga livre</span></div>
-    <div class="aq-tempo" style="height:${alto}px">
-      <div class="aq-horas">${horas.map(m=>`<span style="top:${(m-AQ_INI)/15*AQ_PX}px">${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}</span>`).join("")}</div>
-      <div class="aq-trilho">
+  const cols = profs.map(pr=>{
+    // sobreposições antigas (lançadas à mão) lado a lado, em raias, dentro da coluna
+    const evs = dia.eventos.filter(e=>profDe(e)===pr && hmMin(e.fim)>AQ_INI && hmMin(e.inicio)<AQ_FIM).slice().sort((a,b)=>hmMin(a.inicio)-hmMin(b.inicio));
+    // o compromisso que não é atendimento fica ao fundo, na largura toda, e não abre raia (o almoço sem cor dividia a coluna)
+    const raias = []; evs.forEach(e=>{ if(!e.atendimento && !e.vaga){ e._raia=0; return; } let i=raias.findIndex(f=>f<=hmMin(e.inicio)); if(i<0){ i=raias.length; raias.push(0); } raias[i]=hmMin(e.fim); e._raia=i; });
+    const nR = Math.max(1, raias.length);
+    evs.sort((a, b)=>(!!(a.atendimento||a.vaga)) - (!!(b.atendimento||b.vaga)));   // o de fundo primeiro, por baixo
+    const nAt = evs.filter(e=>e.atendimento && !e.vaga).length, nV = evs.filter(e=>e.vaga && !vagaPassou(dia.data, e.inicio)).length;
+    return { pr, nAt, nV, html: `<div class="aq-col" data-aqcol="${pr}" data-aqini="${AQ_INI}"${passado?"":` title="Clique num horário vazio para agendar fora das vagas com ${esc(nomeProf(pr))}"`}>
         ${horas.map(m=>`<i class="aq-linha${m%60?" meia":""}" style="top:${(m-AQ_INI)/15*AQ_PX}px"></i>`).join("")}
-        ${agq.prof==="paulo" ? `<div class="aq-almoco" style="top:${y("12:30")}px;height:${y("13:30")-y("12:30")}px"><span>Almoço, sem agendamento</span></div>` : ""}
-        ${reservas.map(v=>`<div class="aq-reserva" style="top:${y(v.inicio)}px;height:${y(v.fim)-y(v.inicio)}px"><span>Encaixe urgente, somente Paulo</span></div>`).join("")}
-        <div class="aq-evs">${evs.map(bloco).join("")}</div>
-      </div>
+        ${pr==="paulo" ? `<div class="aq-almoco" style="top:${y("12:30")}px;height:${y("13:30")-y("12:30")}px"><span>Almoço</span></div>` : ""}
+        ${pr==="paulo" ? reservas.map(v=>`<div class="aq-reserva" style="top:${y(v.inicio)}px;height:${y(v.fim)-y(v.inicio)}px"><span>Encaixe urgente, somente Paulo</span></div>`).join("") : ""}
+        <div class="aq-evs">${evs.map(e=>bloco(e, nR)).join("")}</div></div>` };
+  });
+  const grade = `grid-template-columns:52px repeat(${profs.length},minmax(0,1fr))`;
+  return `<div class="aq-tempo-cab"><b>${diaExt(dia.data).replace(/^./,c=>c.toUpperCase())}, ${dataBR(dia.data)}</b>
+      ${passado?"":`<button class="btn-mini" data-aqoutro="1" title="Agendar fora das vagas">Outro horário</button>`}
+      <span class="aq-leg"><i class="aq-sw-vaga"></i>vaga livre <i class="outro"></i>outro compromisso</span></div>
+    <div class="aq-cols-cab" style="${grade}"><span></span>${cols.map(c=>`<div class="aq-col-cab"><span class="aq-av p-${c.pr}" aria-hidden="true">${esc(nomeProf(c.pr).charAt(0))}</span>
+      <b>${esc(nomeProf(c.pr))}</b><span>${c.nAt} ${c.nAt===1?"atend.":"atend."} · ${c.nV} ${c.nV===1?"vaga":"vagas"}</span></div>`).join("")}</div>
+    <div class="aq-tempo" style="height:${alto}px;${grade}">
+      <div class="aq-horas">${horas.map(m=>`<span style="top:${(m-AQ_INI)/15*AQ_PX}px">${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}</span>`).join("")}</div>
+      ${cols.map(c=>c.html).join("")}
     </div>`;
+}
+// F1213 · o clique na área vazia da coluna abre o agendamento fora das vagas, no horário clicado (de 15 em 15 minutos)
+function cliqueColunaAgenda(col, ev, data){
+  if(ev.target.closest(".aq-ev") || data < hoje()) return;
+  const m = +col.dataset.aqini + Math.floor((ev.clientY - col.getBoundingClientRect().top)/AQ_PX)*15;
+  abrirFluxoAgenda({data, prof:col.dataset.aqcol, inicio:`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`, livre:true});
+}
+// F1213 · no celular, o dia em lista: abas por profissional (na Completa), atendimentos com a borda na cor da agenda,
+// vagas numa linha de horários tocáveis e o botão do horário fora das vagas
+function diaCelularAgenda(dia){
+  if(dia.bloqueado) return `<div class="aq-vazio">Dia bloqueado por feriado ou férias.</div>`;
+  const profs = agq.prof==="todos" ? PROFS_AGENDA : [agq.prof];
+  const profDe = e => e.profissional || (agq.prof==="todos" ? "paulo" : agq.prof);
+  const ats = pr => dia.eventos.filter(e=>e.atendimento && !e.vaga && profDe(e)===pr).sort((a, b)=>hmMin(a.inicio)-hmMin(b.inicio));
+  const aba = profs.includes(agq.aba) ? agq.aba : profs[0];
+  const vagas = vagasDoDia(dia).filter(s=>profDe(s)===aba);
+  const outros = dia.eventos.filter(e=>!e.atendimento && !e.vaga && profDe(e)===aba).sort((a, b)=>hmMin(a.inicio)-hmMin(b.inicio));
+  const nomeDia = diaExt(dia.data).split("-")[0];
+  return `<section class="aq-cel" aria-label="Atendimentos do dia">
+    <h4>${nomeDia.charAt(0).toUpperCase()+nomeDia.slice(1)}, ${dataBR(dia.data).slice(0,5)}</h4>
+    ${profs.length>1 ? `<div class="aq-abas" role="tablist">${profs.map(pr=>`<button role="tab" aria-selected="${pr===aba}" class="${pr===aba?"on ":""}p-${pr}" data-aqaba="${pr}">${esc(nomeProf(pr))} · ${ats(pr).length}</button>`).join("")}</div>` : ""}
+    <ul class="aq-cel-lista">${[...ats(aba), ...outros].sort((a, b)=>hmMin(a.inicio)-hmMin(b.inicio)).map(e=>e.atendimento
+      ? `<li><button class="aq-cel-at p-${aba}" data-aqev="${esc(e.id)}"><b>${e.inicio}</b><span><b>${esc(nomeDoEvento(e))}</b><small>${esc(e.tipo||"")} · ${e.confirmado?"confirmado":"a confirmar"} · ${e.modalidade==="remoto"?"por vídeo":"presencial"}</small></span></button></li>`
+      : `<li><div class="aq-cel-at outro"><b>${e.inicio}</b><span>${esc(e.titulo||"")}</span></div></li>`).join("") || `<li class="meio-sub">Nenhum atendimento.</li>`}</ul>
+    ${vagas.length ? `<h4>Vagas livres · toque para agendar</h4><div class="aq-cel-vagas">${vagas.map(x=>`<button type="button" class="aq-vaga p-${aba} t${x.tipo}" data-aqvaga="${esc(x.eventoId)}">${x.inicio}${x.tipoFixo===false?"":` · ${x.tipo}`}<span class="sr-only"> · ${rotVaga(x)} · ${esc(nomeProf(aba))}</span></button>`).join("")}</div>` : ""}
+    ${dia.data < hoje() ? "" : `<button class="btn-rap aq-cel-outro" data-aqoutro="1" data-aqprof="${aba}">Outro horário, fora das vagas</button>`}
+  </section>`;
 }
 // F406 · quem incluiu, quem alterou por último e, na vaga devolvida, quem a liberou (gravado pelo Apps Script no evento)
 function autoriaAgenda(e){
@@ -65170,7 +65250,7 @@ function abrirFluxoAgenda(op={}){
     prof: (op.remarcar && op.remarcar.profissional) || op.prof || (agq.prof==="todos" ? "paulo" : agq.prof),
     nome:"", tel:"", telOk:false, acomp:null, data: op.data || agq.sel, inicio: op.inicio || null, obs:"",
     o1:false, o2:false, remarcar: op.remarcar || null, sugerir: op.sugerir || null, msg:"", feito:null, busca:"",
-    vaga: op.vaga || null, eventoId: (op.vaga||{}).eventoId || null, abrirLivre: !!op.livre };   // F250
+    vaga: op.vaga || null, eventoId: (op.vaga||{}).eventoId || null, abrirLivre: !!op.livre, livre: !!(op.livre && op.inicio) };   // F250 · F1213: horário clicado na coluna já vem preenchido
   if(op.vaga) fluxo.tipo = op.vaga.tipo;
   // F281 · do WhatsApp: o cliente da conversa vai direto à conferência do telefone; quem não é cliente, com o nome e o número
   if(op.cli){ Object.assign(fluxo, {cli:op.cli, tipo:fluxo.tipo||"002", nome:op.cli.nome, tel:(op.cli.telefone||"").replace(/\D/g,"") || op.tel || "", etapa:2}); }
