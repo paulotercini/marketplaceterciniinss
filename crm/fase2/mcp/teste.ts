@@ -55,6 +55,12 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
     const rows = (T[t] || []).filter((r) => r.id === id); rows.forEach((r) => Object.assign(r, b));
     return Response.json(rows);
   }
+  if (req.method === "DELETE") {
+    const t = u.pathname.replace("/rest/v1/", ""), cv = (u.searchParams.get("conversa_id") || "").replace("eq.", "");
+    const fora = (T[t] || []).filter((r) => r.conversa_id === cv && r.status === "rascunho");
+    T[t] = (T[t] || []).filter((r) => !fora.includes(r));
+    return Response.json(fora);
+  }
   if (req.method === "POST" && u.pathname.endsWith("/rpc/zap_abrir")) {
     const b = await req.json(), id = crypto.randomUUID();
     T.zap_conversas.push({ id, telefone: b.p_telefone, chave: String(b.p_telefone).replace(/\D/g, "").slice(-8), nome_perfil: b.p_nome,
@@ -109,8 +115,8 @@ const ini = await rpc("initialize", { protocolVersion: "2025-06-18", capabilitie
 conf("initialize responde com o nome do servidor", ini.corpo?.result?.serverInfo?.name === "crm-tercini");
 const tl = await rpc("tools/list", {}, "tok-bom", 2);
 const nomes = (tl.corpo?.result?.tools || []).map((t: any) => t.name).sort();
-conf(`as vinte e sete ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "documentos_caso", "encerrar_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "transferir_whatsapp", "whatsapp_para_anotacao"]));
-const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "encerrar_caso", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
+conf(`as vinte e oito ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "encerrar_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "transferir_whatsapp", "whatsapp_para_anotacao"]));
+const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "descartar_rascunho_whatsapp", "encerrar_caso", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
 conf("leitura marcada só leitura e escrita marcada não destrutiva", (tl.corpo?.result?.tools || []).every((t: any) =>
   ESCREVE.includes(t.name) ? t.annotations?.readOnlyHint === false && t.annotations?.destructiveHint === false : t.annotations?.readOnlyHint));
 
@@ -237,8 +243,13 @@ const novo = T.zap_mensagens.at(-1);
 conf("o rascunho NÃO vai para a fila e não cala o bot", T.zap_mensagens.length === nz + 1 && novo.status === "rascunho" && novo.direcao === "saida"
   && novo.por_bot === true && novo.autor_id === EU && dz.includes("Nada foi enviado"));
 conf("conversa inexistente não grava rascunho", (await call("rascunhar_whatsapp", { telefone: "11 0000-0000", texto: "oi" })).includes("não encontrada") && T.zap_mensagens.length === nz + 1);
+// F1201 · o rascunho novo substitui o anterior; o descartar apaga; texto longo é recusado
+await call("rascunhar_whatsapp", { cliente_id: CLI, texto: "Segunda versão." });
+conf("o rascunho novo substitui o anterior", T.zap_mensagens.filter((m) => m.status === "rascunho").length === 1 && T.zap_mensagens.at(-1).texto === "Segunda versão.");
+conf("texto acima de 400 caracteres é recusado", (await call("rascunhar_whatsapp", { cliente_id: CLI, texto: "a".repeat(401) })).includes("400 caracteres"));
+conf("descartar apaga os rascunhos da conversa", (await call("descartar_rascunho_whatsapp", { cliente_id: CLI })).includes("1 rascunho") && !T.zap_mensagens.some((m) => m.status === "rascunho"));
 const CLI2 = "c0000000-0000-0000-0000-000000000002";
-conf("cliente sem telefone e sem conversa não grava", (await call("rascunhar_whatsapp", { cliente_id: CLI2, texto: "oi" })).includes("não tem telefone") && T.zap_mensagens.length === nz + 1);
+conf("cliente sem telefone e sem conversa não grava", (await call("rascunhar_whatsapp", { cliente_id: CLI2, texto: "oi" })).includes("não tem telefone") && T.zap_mensagens.length === nz);
 T.clientes[1].telefone = "(16) 98888-0002";
 const r8 = await call("rascunhar_whatsapp", { cliente_id: CLI2, texto: "Bom dia, falta o comprovante de endereço." });
 conf("cliente que nunca escreveu: abre a conversa pelo telefone da ficha e deixa o rascunho", r8.includes("Nada foi enviado")
@@ -272,13 +283,14 @@ await call("registrar_anotacao", { caso_id: CASO, texto: "🔎 Conferência de c
 conf("cliente conferido sai da fila por 90 dias", !(await call("casos_para_completar", {})).includes("Aurélia"));
 
 conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do WhatsApp", pedidos.filter((p) => !p.startsWith("GET")).every((p) =>
-  /^POST \/rest\/v1\/(andamentos|andamento_tarefas|zap_mensagens|rpc\/zap_virar_andamento|rpc\/zap_abrir|zap_retornos)$/.test(p) || /^PATCH \/rest\/v1\/(andamento_tarefas|casos|clientes)\?id=eq\./.test(p)));
+  /^POST \/rest\/v1\/(andamentos|andamento_tarefas|zap_mensagens|rpc\/zap_virar_andamento|rpc\/zap_abrir|zap_retornos)$/.test(p) || /^PATCH \/rest\/v1\/(andamento_tarefas|casos|clientes)\?id=eq\./.test(p)
+  || /^DELETE \/rest\/v1\/zap_mensagens\?conversa_id=eq\.[0-9a-f-]+&status=eq\.rascunho$/.test(p)));
 
 // a conta do assistente não conclui, não reagenda e não altera o caso
 T.colaboradores[0].papel = "assistente_ia";
 const tlr = await rpc("tools/list", {}, "tok-bom", 8);
 const nr = (tlr.corpo?.result?.tools || []).map((t: any) => t.name);
-conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 25
+conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 26
   && !nr.includes("concluir_tarefa") && !nr.includes("reagendar_tarefa") && nr.includes("atualizar_caso") && nr.includes("completar_cadastro")
   && nr.includes("registrar_anotacao") && nr.includes("criar_tarefa"));
 const casoR = T.casos[0], nbAntes = casoR.nb;
