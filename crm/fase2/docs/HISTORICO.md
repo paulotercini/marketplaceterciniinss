@@ -1773,3 +1773,5 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - colaboradores.zap_ia_cfg: tempo sem resposta no expediente (2 h) e fora (30 min), silêncio depois da mensagem do advogado (até o fim do dia), assuntos (honorários fora).
 - zap_ia_adv_estado no zap_plantao_vencidas: golpe, urgência e agendamento em 1 minuto; demais assuntos esperam o prazo do advogado.
 - zap_plantao: assuntos vedados vão à equipe.
+
+- **F1211** (12/12/2026) · WhatsApp: na conversa assumida com o botão IA ligado, a IA atua como assistente do advogado (`assistenteDe` em `zap_plantao`): lê as mensagens assinadas por ele, continua sem repetir nem contradizer, retoma o que ele pediu ao cliente, fala pela equipe e leva a ele o que depende da sua avaliação. Simulador aceita turno `escritorio: ...` (mensagem já enviada pela equipe) e `parceiro`.

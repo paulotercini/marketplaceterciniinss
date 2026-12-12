@@ -1257,3 +1257,14 @@ console.log("F1202 ok");
   if (!/andamento/.test(m.vedadosIa({ assuntos: { andamento: false } }))) throw new Error("F1210 andamento");
   console.log("F1210 ok");
 }
+
+// F1211 · na conversa assumida com o botão IA ligado, a IA atua como assistente do advogado
+{
+  const m = await import("../../zap_plantao/index.ts");
+  assert.equal(m.assistenteDe(null), "");
+  const t = m.assistenteDe({ nome: "Dr. Teste" });
+  assert.match(t, /assistente de Dr\. Teste/);
+  assert.match(t, /não repita, não contradiga/);
+  assert.match(t, /nunca na primeira pessoa de Dr\. Teste/);
+  console.log("F1211 ok");
+}

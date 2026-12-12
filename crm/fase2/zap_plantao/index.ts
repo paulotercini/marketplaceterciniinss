@@ -74,6 +74,18 @@ export const ESQUEMA = {
 
 export type Atendente = { nome: string; cargo?: string | null };
 // F485 · a sugestão da conversa assumida é enviada por quem atende: primeira pessoa dela (pedido do Paulo de 09.11.2026)
+// F1211 · pedido do Paulo (12.12): na conversa assumida com o botão IA ligado, a IA trabalha em conjunto com o advogado
+export function assistenteDe(a?: Atendente | null) {
+  if (!a?.nome) return "";
+  const n = a.nome;
+  return `Trabalho em conjunto: esta conversa está com ${n}, que a acompanha e autorizou você a responder enquanto não está nela. ` +
+    `Você atua como assistente de ${n}. Leia primeiro as mensagens assinadas por ${n} e continue a partir delas: não repita, não contradiga ` +
+    `e não reabra o que ${n} já respondeu ou decidiu; se ${n} pediu algo à pessoa (documento, assinatura, informação, comparecimento), retome esse pedido ` +
+    `e confira se ela o atendeu. Se ${n} já cumprimentou hoje, não cumprimente de novo. Escreva pela equipe ("nós", "o escritório"), ` +
+    `nunca na primeira pessoa de ${n} nem como se fosse ${n}. Resolva o que é da equipe (agenda, documentos recebidos, andamento registrado, dados do escritório). ` +
+    `O que depende da avaliação de ${n} (estratégia, chance do caso, leitura de laudo ou decisão, cálculo, prazo a cumprir) vai a ${n}: diga à pessoa que ${n} ` +
+    `está acompanhando o caso e retornará com a maior brevidade possível, e use acao "equipe".\n`;
+}
 export function primeiraPessoa(a?: Atendente | null) {
   const quem = a?.nome ? `${a.nome}${a.cargo ? ` (${a.cargo})` : ""}` : "o colaborador que atende a conversa";
   const nome = a?.nome || "esse colaborador";
@@ -89,6 +101,7 @@ export type Contexto = {
   conversa_id?: string; contato: string; relacao?: string | null; advogado: string | null; advogados: string[] | null; modo: string; respostas: number;
   interativa?: boolean; horario: boolean; agenda: boolean; agora: string; mensagens: Msg[]; instrucoes?: string; pagamento?: string;
   atendente?: Atendente | null;
+  parceiro?: Atendente | null;   // F1211 · advogado que assumiu e deixou a IA responder: ela atua como assistente dele
   motor?: string; ma?: { agente: string | null; ambiente: string | null; versao: string | null };
   sessao?: { id: string; em: string; ate: string; v?: string } | null;
   cliente: { nome: string; mesmo_telefone: boolean; casos: Caso[] } | null;
@@ -689,6 +702,7 @@ export function contexto(x: Contexto) {
     retomada(x.mensagens) +
     (x.pagamento?.trim() ? `Dados de pagamento do escritório (somente para o cliente que quer pagar o escritório):\n${x.pagamento.trim()}\n` : "") +
     NOME_UMA_VEZ +
+    assistenteDe(x.parceiro) +
     (x.atendente ? `Conversa assumida por ${x.atendente.nome}: a sua resposta vira sugestão no campo de escrever dele(a).\n` + primeiraPessoa(x.atendente) : "") +
     (x.remarcar?.duvida ? `Confirmação: a pessoa recebeu a confirmação do atendimento de ${x.remarcar.rotulo || "data marcada"} e respondeu com uma pergunta, um pedido ou algo que não deixa clara a presença. ` +
       `Leia somente as mensagens posteriores à última confirmação enviada. Responda o que ela perguntou ou disse. ` +
@@ -1104,17 +1118,17 @@ async function rpc(nome: string, corpo: unknown) {
 // quem assumiu a conversa (nulo sem atendente)
 // F1207 · botão "IA nas minhas conversas": advogado que o mantém ligado (padrão) deixa a IA responder sozinha nas conversas que assumiu
 export const iaNasAssumidas = (k: { cargo?: string | null; zap_ia_assumidas?: boolean | null } | null) => !!k && /advog/i.test(String(k.cargo || "")) && k.zap_ia_assumidas === true;
-async function atendenteDe(conversa?: string | null): Promise<(Atendente & { offline: boolean; iaAgenda?: boolean; iaAssumidas?: boolean; iaVeda?: string }) | null> {
+async function atendenteDe(conversa?: string | null): Promise<(Atendente & { offline: boolean; iaAgenda?: boolean; iaAssumidas?: boolean; iaVeda?: string; assinatura?: string | null }) | null> {
   if (!conversa) return null;
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=atendente_id,plantao`, { headers: h })).json();
   const at = c?.[0]?.atendente_id;
   if (!at) return null;
-  const k = (await (await fetch(`${URL_SB}/rest/v1/colaboradores?id=eq.${at}&select=nome,cargo,zap_offline_desde,zap_ia_assumidas,zap_ia_cfg`, { headers: h })).json())?.[0];
+  const k = (await (await fetch(`${URL_SB}/rest/v1/colaboradores?id=eq.${at}&select=nome,cargo,assinatura_zap,zap_offline_desde,zap_ia_assumidas,zap_ia_cfg`, { headers: h })).json())?.[0];
   // F521 · a agenda pedida durante este Offline fica com a IA (plantao.offline_ia gravado pelo zap_offline_gatilho)
   const ia = c?.[0]?.plantao?.offline_ia;
   const iaAgenda = !!(k?.zap_offline_desde && ia && new Date(ia) >= new Date(k.zap_offline_desde));
-  return k ? { nome: k.nome, cargo: k.cargo, offline: !!k.zap_offline_desde, iaAgenda, iaAssumidas: iaNasAssumidas(k), iaVeda: vedadosIa(k.zap_ia_cfg) } : null;
+  return k ? { nome: k.nome, cargo: k.cargo, offline: !!k.zap_offline_desde, iaAgenda, iaAssumidas: iaNasAssumidas(k), iaVeda: vedadosIa(k.zap_ia_cfg), assinatura: k.assinatura_zap || null } : null;
 }
 // F1210 · assuntos que o advogado tirou da IA na janela do botão IA (padrão: só honorários fora)
 export const ASSUNTOS_IA: Record<string, string> = { agenda: "agendamento, remarcação e cancelamento", andamento: "andamento do processo",
@@ -1764,7 +1778,7 @@ async function cfg(chave: string) {
 }
 
 type Cenario = { contato?: string; relacao?: string; advogado?: string; cliente?: Contexto["cliente"]; marcados?: unknown[];
-  remarcar?: Contexto["remarcar"]; agendar?: Contexto["agendar"]; espera?: boolean; horario?: boolean; interativa?: boolean; turnos: string[]; persona?: string; max?: number; atendente?: string; andamentos?: Contexto["andamentos"] };
+  remarcar?: Contexto["remarcar"]; agendar?: Contexto["agendar"]; espera?: boolean; horario?: boolean; interativa?: boolean; turnos: string[]; persona?: string; max?: number; atendente?: string; parceiro?: string; andamentos?: Contexto["andamentos"] };
 // F422u · o cliente simulado responde ao que a IA disse (persona), em vez de falas fixas que se desencontram da conversa
 export const ESQ_CLIENTE = { type: "object", additionalProperties: false, required: ["fala", "fim"],
   properties: { fala: { type: "string" }, fim: { type: "boolean" } } };
@@ -1784,7 +1798,7 @@ async function simular(s: Cenario) {
     modo: "", respostas: 0, interativa: s.interativa !== false, horario: s.horario !== false, agenda: true,
     agora: new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }),
     agendar: s.agendar || null,   // F845 · o pedido do botão Agendar no simulador
-    mensagens: [], instrucoes: await cfg("zap_ia_txt_plantao"), pagamento: await cfg("zap_dados_pagamento"), atendente: s.atendente ? { nome: s.atendente } : null, cliente: s.cliente ? { mesmo_telefone: true, casos: [], ...s.cliente } : null, remarcar: s.remarcar || null, andamentos: s.andamentos,
+    mensagens: [], instrucoes: await cfg("zap_ia_txt_plantao"), pagamento: await cfg("zap_dados_pagamento"), atendente: s.atendente ? { nome: s.atendente } : null, parceiro: s.parceiro ? { nome: s.parceiro, cargo: "advogado" } : null, cliente: s.cliente ? { mesmo_telefone: true, casos: [], ...s.cliente } : null, remarcar: s.remarcar || null, andamentos: s.andamentos,
     ma: { agente: await cfg("zap_ma_agente"), ambiente: await cfg("zap_ma_ambiente"), versao: await cfg("zap_ma_versao") },
   };
   const { agente, ambiente } = await agentePronto(x);
@@ -1796,7 +1810,7 @@ async function simular(s: Cenario) {
     ligada: true, marcados: s.marcados || [], espera: s.espera === true });
   const t0 = Date.now(), saida: Record<string, unknown>[] = [];
   const total = s.persona ? Math.min(10, Math.max(s.turnos.length, Number(s.max) || 7)) : s.turnos.length;
-  let ultima = false;
+  let ultima = false, desde = -1;
   for (let i = 0; i < total && !ultima; i++) {
     let texto = s.turnos[i];
     if (texto === undefined) {
@@ -1806,17 +1820,20 @@ async function simular(s: Cenario) {
       // a última fala (confirmar, escolher o horário) ainda vai à IA, que agenda ou responde; depois para
       if (c.fim) ultima = true;
     }
+    // F1211 · "escritorio: ..." é mensagem já enviada pela equipe (ex.: o advogado), sem resposta da IA
+    if (/^escritorio:/i.test(texto)) { x.mensagens.push({ direcao: "saida", por_bot: false, tipo: "texto", texto: texto.replace(/^escritorio:\s*/i, ""), momento: new Date(t0 + i * 120000).toISOString() }); saida.push({ escritorio: texto }); continue; }
     const m: Msg = { direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: new Date(t0 + i * 120000).toISOString() };
     x.mensagens.push(m);
     const antes = uso.length;
     let r: Record<string, any>;
-    try { r = await turno(sessao.id, textoDoTurno(x, i ? [m] : x.mensagens, !i), fetch, fer, guardaDoTexto(m.texto, enviados(x.mensagens).pop())); }
+    try { r = await turno(sessao.id, textoDoTurno(x, desde < 0 ? x.mensagens : x.mensagens.slice(desde), desde < 0), fetch, fer, guardaDoTexto(m.texto, enviados(x.mensagens).pop())); }
     catch (e) { saida.push({ cliente: m.texto, erro: String(e).slice(0, 300) }); break; }
     const enc = fer.encaminhado as { motivo?: string };
     const acao = enc && "motivo" in enc ? "equipe" : r.acao;
     const resposta = comAvisoGolpe(emLinhas(r.resposta, enviadosAtuais(x.mensagens)), enviadosHoje(x.mensagens), acao !== "nada");
     saida.push({ cliente: m.texto, acao, resposta, assunto: r.assunto, ferramentas: uso.slice(antes) });
     if (resposta) x.mensagens.push({ direcao: "saida", por_bot: true, tipo: "texto", texto: resposta, momento: new Date(t0 + i * 120000 + 30000).toISOString() });
+    desde = x.mensagens.length;
     if (acao === "equipe") break;
     x.modo = "conversa"; x.respostas++;
   }
@@ -2228,6 +2245,7 @@ if (typeof Deno !== "undefined") {
       if (x.atendente?.offline && x.atendente.iaAgenda) x.atendente = null;
       if (x.atendente?.iaAssumidas) {   // F1207 · F1210: assuntos vedados pelo advogado
         if (x.atendente.iaVeda) x.instrucoes = `${x.instrucoes || ""}\n\n${x.atendente.iaVeda}`;
+        x.parceiro = { nome: x.atendente.assinatura || x.atendente.nome, cargo: x.atendente.cargo };
         x.atendente = null;
       }
       // F629 · assumida durante a conversa com a IA e sem mensagem da equipe: a IA segue pelo escritório e agenda
