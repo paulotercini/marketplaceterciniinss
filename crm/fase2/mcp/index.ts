@@ -397,7 +397,8 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
     if (cliente_id && cliente_id !== k.cliente_id) return texto("O caso não é desse cliente; nada foi gravado.");
-    await anotar(caso_id, txt, { importante, urgente });
+    // F1205 · nota ditada pelo colaborador ao conector vai ao To Do como a do Escrever (F1032); registros automáticos não
+    await anotar(caso_id, txt, { importante, urgente, ao_todo: true });
     return texto(`Anotação gravada no caso "${k.titulo}" de ${k.cliente}, em nome de ${eu.nome}.`);
   });
 
@@ -497,7 +498,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
-    const a = await anotar(caso_id, o_que);
+    const a = await anotar(caso_id, o_que, { ao_todo: true });
     const linhas = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
       lembrar_em: dia, natureza, papel: "executa" }));
     if (rev && !execs.some((x) => x.id === rev.id))
