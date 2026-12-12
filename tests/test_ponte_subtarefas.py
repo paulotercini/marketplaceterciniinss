@@ -32,7 +32,8 @@ def test_anotacao_nao_vira_tarefa_propria_e_data_mais_proxima():
     ts = [{"titulo": None, "lembrar_em": "2026-12-04"}, {"titulo": None, "lembrar_em": "2026-11-20"},
           {"titulo": "Quadro", "lembrar_em": "2026-12-02"}, {"titulo": None, "lembrar_em": "2026-12-03", "concluida_em": "x"}]
     assert p.data_mais_proxima("2026-12-07", ts, "2026-12-01") == "2026-12-04"
-    assert p.data_mais_proxima("2026-12-03", ts, "2026-12-01") == "2026-12-03"
+    assert p.data_mais_proxima("2026-12-03", ts, "2026-12-01") == "2026-12-04"   # F1222 · a data antiga do caso sai
+    assert p.data_mais_proxima("2026-12-03", [], "2026-12-01") == "2026-12-03"   # sem tarefa aberta, vale o prazo
     assert p.data_mais_proxima(None, [], "2026-12-01") is None
     assert et.com_datas("⏰ [PRAZO 07.12.2026] Manifestar", ts) == "⏰ [PRAZO 07.12.2026] Manifestar · tarefa 20/11 · tarefa 04/12"
 
