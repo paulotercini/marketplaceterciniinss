@@ -8008,7 +8008,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .tq > .tq-vazio{margin:0;padding:10px 12px}
 .un-dl dd.un-pag{font-size:13px}
-/* F1213 · Agenda: dia em colunas por profissional, cartões só com números, avatar na cor da agenda e o dia do celular em abas */
+/* F1215 · Agenda: dia em colunas por profissional, cartões só com números, avatar na cor da agenda e o dia do celular em abas */
 .aq{padding-bottom:128px}
 .aq-nav{display:flex;align-items:center;gap:8px;font-size:14px}
 .aq-dia b{font:600 14px var(--f-ui,inherit)}
@@ -64579,7 +64579,7 @@ function pintarAgenda(){
   const dia = r.dias.find(d=>d.data===agq.sel) || r.dias[0];
   // F406b · o dia em que as vagas foram tiradas no Google e nada foi marcado diz "Sem vagas", em vez de 0/14
   const semVagas = d => !d.bloqueado && !d.atendimentos && !vagasDoDia(d).length;
-  // F1213 · o cartão do dia diz só os números (atendimentos e vagas); o dia vazio fica apagado, e o "Sem vagas" vai ao leitor de tela
+  // F1215 · o cartão do dia diz só os números (atendimentos e vagas); o dia vazio fica apagado, e o "Sem vagas" vai ao leitor de tela
   const contaDia = d => d.limite ? `${d.atendimentos}/${capDia(d)}${lotDia(d)?" · lotado":""}` : `${d.atendimentos} atend.${lotDia(d)?" · lotado":""}`;
   const faixa = r.dias.map(d=>`<button class="aq-dia${d.data===agq.sel?" on":""}${d.bloqueado||semVagas(d)?" bloq":lotDia(d)?" lot":""}" data-aqdia="${d.data}">
       <b>${siglaData(d.data)}</b>
@@ -64624,7 +64624,7 @@ const minDoTipo = t => t==="001" ? 45 : 30;
 // F250f · o rótulo da vaga: com código, "001 · 45 min"; a "LIVRE" do Marcos e da Amanda, "Livre · 30 min" (o tipo vem do cliente)
 const minDaVaga = s => hmMin(s.fim) - hmMin(s.inicio);
 const rotVaga = s => s.tipoFixo===false ? `Livre · ${minDaVaga(s)} min` : `${s.tipo} · ${minDoTipo(s.tipo)} min`;
-// F1213 · a vaga livre é uma linha fina, sem o selo Livre (o botão tracejado já diz), e o avatar quadrado tem a cor do profissional
+// F1215 · a vaga livre é uma linha fina, sem o selo Livre (o botão tracejado já diz), e o avatar quadrado tem a cor do profissional
 // E3.3 · a semana numa lista agrupada por dia ("Segunda, 07/12"), na linha única: hora | cliente · situação, modalidade · pessoa |
 // chip da vaga (001/002) | quem atende | Abrir. A vaga livre entra na mesma lista, com o chip verde Livre e Agendar. No fim, o recesso.
 function listaSemanaAgenda(r){
@@ -64981,7 +64981,7 @@ function linhaDoTempoAgenda(dia, r){
   const y = hm => (hmMin(hm)-AQ_INI)/15*AQ_PX;
   const alto = (AQ_FIM-AQ_INI)/15*AQ_PX;
   const horas = []; for(let m=AQ_INI; m<=AQ_FIM; m+=30) horas.push(m);
-  // F1213 · uma coluna por profissional, na cor da agenda dele (na Completa, três; na agenda de um, uma)
+  // F1215 · uma coluna por profissional, na cor da agenda dele (na Completa, três; na agenda de um, uma)
   const profs = agq.prof==="todos" ? PROFS_AGENDA : [agq.prof];
   const profDe = e => e.profissional || (agq.prof==="todos" ? "paulo" : agq.prof);
   const passado = dia.data < hoje();
@@ -65029,13 +65029,13 @@ function linhaDoTempoAgenda(dia, r){
       ${cols.map(c=>c.html).join("")}
     </div>`;
 }
-// F1213 · o clique na área vazia da coluna abre o agendamento fora das vagas, no horário clicado (de 15 em 15 minutos)
+// F1215 · o clique na área vazia da coluna abre o agendamento fora das vagas, no horário clicado (de 15 em 15 minutos)
 function cliqueColunaAgenda(col, ev, data){
   if(ev.target.closest(".aq-ev") || data < hoje()) return;
   const m = +col.dataset.aqini + Math.floor((ev.clientY - col.getBoundingClientRect().top)/AQ_PX)*15;
   abrirFluxoAgenda({data, prof:col.dataset.aqcol, inicio:`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`, livre:true});
 }
-// F1213 · no celular, o dia em lista: abas por profissional (na Completa), atendimentos com a borda na cor da agenda,
+// F1215 · no celular, o dia em lista: abas por profissional (na Completa), atendimentos com a borda na cor da agenda,
 // vagas numa linha de horários tocáveis e o botão do horário fora das vagas
 function diaCelularAgenda(dia){
   if(dia.bloqueado) return `<div class="aq-vazio">Dia bloqueado por feriado ou férias.</div>`;
@@ -65250,7 +65250,7 @@ function abrirFluxoAgenda(op={}){
     prof: (op.remarcar && op.remarcar.profissional) || op.prof || (agq.prof==="todos" ? "paulo" : agq.prof),
     nome:"", tel:"", telOk:false, acomp:null, data: op.data || agq.sel, inicio: op.inicio || null, obs:"",
     o1:false, o2:false, remarcar: op.remarcar || null, sugerir: op.sugerir || null, msg:"", feito:null, busca:"",
-    vaga: op.vaga || null, eventoId: (op.vaga||{}).eventoId || null, abrirLivre: !!op.livre, livre: !!(op.livre && op.inicio) };   // F250 · F1213: horário clicado na coluna já vem preenchido
+    vaga: op.vaga || null, eventoId: (op.vaga||{}).eventoId || null, abrirLivre: !!op.livre, livre: !!(op.livre && op.inicio) };   // F250 · F1215: horário clicado na coluna já vem preenchido
   if(op.vaga) fluxo.tipo = op.vaga.tipo;
   // F281 · do WhatsApp: o cliente da conversa vai direto à conferência do telefone; quem não é cliente, com o nome e o número
   if(op.cli){ Object.assign(fluxo, {cli:op.cli, tipo:fluxo.tipo||"002", nome:op.cli.nome, tel:(op.cli.telefone||"").replace(/\D/g,"") || op.tel || "", etapa:2}); }

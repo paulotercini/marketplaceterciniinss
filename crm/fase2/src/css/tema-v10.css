@@ -4953,7 +4953,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .tq > .tq-vazio{margin:0;padding:10px 12px}
 .un-dl dd.un-pag{font-size:13px}
-/* F1213 · Agenda: dia em colunas por profissional, cartões só com números, avatar na cor da agenda e o dia do celular em abas */
+/* F1215 · Agenda: dia em colunas por profissional, cartões só com números, avatar na cor da agenda e o dia do celular em abas */
 .aq{padding-bottom:128px}
 .aq-nav{display:flex;align-items:center;gap:8px;font-size:14px}
 .aq-dia b{font:600 14px var(--f-ui,inherit)}

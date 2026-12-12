@@ -1268,5 +1268,7 @@ console.log("F1202 ok");
   assert.match(t, /nunca na primeira pessoa de Dr\. Teste/);
   assert.match(t, /não dê boas-vindas/);
   assert.match(t, /confirme-o à pessoa com segurança/);
+  assert.match(t, /exige acao "equipe"/);
+  assert.match(t, /o INSS ainda pode recorrer/);
   console.log("F1211 ok");
 }

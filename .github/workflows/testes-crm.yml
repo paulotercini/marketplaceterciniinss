@@ -35,6 +35,11 @@ jobs:
       # Com aspas: o glob é do node. Passar a pasta (node --test crm/fase2/ponte/testes) falha no Node 22.
       - name: Regras, robôs, extensão e ponte (*/testes/*.test.js)
         run: node --test "crm/fase2/*/testes/*.test.js"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Conector MCP (mcp/teste.ts)
+        run: MCP_TESTE=1 deno run -A crm/fase2/mcp/teste.ts
 
   banco:
     name: Banco (zap*.sql)

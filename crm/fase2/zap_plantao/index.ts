@@ -86,7 +86,16 @@ export function assistenteDe(a?: Atendente | null) {
     `e use acao "responder"; se a pessoa disser algo diferente, corrija com base no que ${n} informou. Escreva pela equipe ("nós", "o escritório"), ` +
     `nunca na primeira pessoa de ${n} nem como se fosse ${n}. Resolva o que é da equipe (agenda, documentos recebidos, andamento registrado, dados do escritório). ` +
     `O que depende da avaliação de ${n} (estratégia, chance do caso, leitura de laudo ou decisão, cálculo, prazo a cumprir) vai a ${n}: diga à pessoa que ${n} ` +
-    `está acompanhando o caso e retornará com a maior brevidade possível, e use acao "equipe".\n`;
+    `está acompanhando o caso e retornará com a maior brevidade possível, e use acao "equipe". ` +
+    // F1213 · falhas da 1ª rodada com 66 conversas reais
+    `Mensagem com parte já respondida no histórico e parte nova: responda a parte já respondida e leve a ${n} somente o restante. ` +
+    `Pergunta da pessoa ainda sem resposta no histórico continua pendente mesmo que a última mensagem seja só "ok" ou "obrigado": responda-a se o histórico permitir; se não, diga que ${n} retornará. ` +
+    `Toda frase que promete ação de alguém (${n} vai responder, um colaborador vai orientar, confirmar ou enviar) exige acao "equipe"; com acao "responder" não prometa nada. ` +
+    `Nunca altere nem antecipe o que ${n} propôs (atendimento presencial, horário, providência) e não crie expectativa que ${n} não criou (antecipar perícia, prazo, resultado). ` +
+    `Horário que ${n} ofereceu fora da agenda e que a pessoa aceitou: não escreva "combinado"; diga que ${n} confirmará o horário, com acao "equipe". ` +
+    `Quem pede para ser atendido por ${n} não recebe horário de outro advogado: use as vagas de ${n}; sem vaga, siga o aviso da ferramenta ou leve a ${n}. ` +
+    `Decisão favorável (sentença, acórdão, laudo) não é vitória definitiva: diga que o INSS ainda pode recorrer e que ${n} informará os próximos passos. ` +
+    `Não afirme fato do escritório ou do caso que não esteja no histórico nem avalie direito a benefício.\n`;
 }
 export function primeiraPessoa(a?: Atendente | null) {
   const quem = a?.nome ? `${a.nome}${a.cargo ? ` (${a.cargo})` : ""}` : "o colaborador que atende a conversa";
@@ -1780,7 +1789,7 @@ async function cfg(chave: string) {
 }
 
 type Cenario = { contato?: string; relacao?: string; advogado?: string; cliente?: Contexto["cliente"]; marcados?: unknown[];
-  remarcar?: Contexto["remarcar"]; agendar?: Contexto["agendar"]; espera?: boolean; horario?: boolean; interativa?: boolean; turnos: string[]; persona?: string; max?: number; atendente?: string; parceiro?: string; andamentos?: Contexto["andamentos"] };
+  remarcar?: Contexto["remarcar"]; agendar?: Contexto["agendar"]; espera?: boolean; horario?: boolean; interativa?: boolean; turnos: string[]; persona?: string; max?: number; atendente?: string; parceiro?: string; historico?: { direcao: string; texto: string; momento: string; por_bot?: boolean }[]; agora?: string; andamentos?: Contexto["andamentos"] };
 // F422u · o cliente simulado responde ao que a IA disse (persona), em vez de falas fixas que se desencontram da conversa
 export const ESQ_CLIENTE = { type: "object", additionalProperties: false, required: ["fala", "fim"],
   properties: { fala: { type: "string" }, fim: { type: "boolean" } } };
@@ -1803,6 +1812,9 @@ async function simular(s: Cenario) {
     mensagens: [], instrucoes: await cfg("zap_ia_txt_plantao"), pagamento: await cfg("zap_dados_pagamento"), atendente: s.atendente ? { nome: s.atendente } : null, parceiro: s.parceiro ? { nome: s.parceiro, cargo: "advogado" } : null, cliente: s.cliente ? { mesmo_telefone: true, casos: [], ...s.cliente } : null, remarcar: s.remarcar || null, andamentos: s.andamentos,
     ma: { agente: await cfg("zap_ma_agente"), ambiente: await cfg("zap_ma_ambiente"), versao: await cfg("zap_ma_versao") },
   };
+  // F1212 · reprodução de conversa real: mensagens anteriores entram como já trocadas, e o relógio volta ao momento delas
+  for (const h of (s.historico || []).slice(-30)) x.mensagens.push({ direcao: h.direcao === "entrada" ? "entrada" : "saida", por_bot: !!h.por_bot, tipo: "texto", texto: String(h.texto || ""), momento: h.momento });
+  if (s.agora) x.agora = new Date(s.agora).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
   const { agente, ambiente } = await agentePronto(x);
   const sessao = await ma("sessions", { agent: agente, environment_id: ambiente, title: "WhatsApp · simulação do CRM",
     budget: { type: "limit", max_list_cost: { amount: "100", currency: "USD" } } });
@@ -1810,7 +1822,7 @@ async function simular(s: Cenario) {
   const { fer, uso } = ferramentasSimuladas({ telefone: "5516900000000", cliente_id: s.cliente && !s.relacao ? "simulado" : null, quem: s.relacao ? s.contato || "Paulo" : null,
     cliente_numero: s.cliente ? "simulado" : null, nome_ficha: s.cliente?.nome || null, nome_numero: s.cliente?.nome || null,
     ligada: true, marcados: s.marcados || [], espera: s.espera === true });
-  const t0 = Date.now(), saida: Record<string, unknown>[] = [];
+  const t0 = s.agora ? new Date(s.agora).getTime() : Date.now(), saida: Record<string, unknown>[] = [];
   const total = s.persona ? Math.min(10, Math.max(s.turnos.length, Number(s.max) || 7)) : s.turnos.length;
   let ultima = false, desde = -1;
   for (let i = 0; i < total && !ultima; i++) {
