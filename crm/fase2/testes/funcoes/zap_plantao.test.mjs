@@ -1021,7 +1021,7 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     { em: "2026-11-20T12:00:00Z", origem: "pat", texto: "Exigência cumprida" } ] }] });
   assert.equal(a.length, 1);
   const ctx = m.contexto({ mensagens: [], advogados: [], anotacoes: a });
-  assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("nunca as cite"));
+  assert.ok(ctx.includes("Pedir para vir assinar") && ctx.includes("não as copie nem as atribua"));
   console.log("F895 ok"); }
 
 // F899 · nunca apelido nem diminutivo no nome do cliente
@@ -1214,4 +1214,15 @@ console.log("F1202 ok");
   assert.ok(m.transcricao([{ direcao: "entrada", tipo: "audio", texto: null, momento: "2026-12-10T12:00:00Z" }]).includes("[áudio ainda sem transcrição]"));
   assert.equal(m.comAvisoGolpe("Olá.", [m.AVISO_GOLPE], true), "Olá.");
   console.log("F1203 ok");
+}
+{
+  // F1204 · contexto: histórico do escritório e anotações sem cópia de edição
+  const m = await import("../../zap_plantao/index.ts");
+  const nota = (em, texto, origem = "app") => ({ em, origem, texto });
+  const a = m.anotacoesEquipe({ casos: [{ beneficio: "B31", andamentos: [
+    nota("2026-12-08T12:00:00Z", "Perícia pode ser em Matão, agendar em 10/12"), nota("2026-12-08T11:00:00Z", "Perícia pode ser em Matão, agendar em 10/12."),
+    nota("2026-12-07T11:00:00Z", "Resumo do WhatsApp", "zap_resumo"), nota("2026-12-06T11:00:00Z", "Sentença publicada", "pje")] }] });
+  assert.equal(a.length, 2);
+  assert.equal(m.andamentosPublicos({ casos: [{ beneficio: "B31", andamentos: [nota("2026-12-07T11:00:00Z", "Resumo", "zap_resumo")] }] }).length, 0);
+  console.log("F1204 ok");
 }
