@@ -1270,5 +1270,6 @@ console.log("F1202 ok");
   assert.match(t, /confirme-o à pessoa com segurança/);
   assert.match(t, /exige acao "equipe"/);
   assert.match(t, /o INSS ainda pode recorrer/);
+  assert.match(t, /aceitou sem ressalva estão combinados/);
   console.log("F1211 ok");
 }

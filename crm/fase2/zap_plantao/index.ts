@@ -92,7 +92,11 @@ export function assistenteDe(a?: Atendente | null) {
     `Pergunta da pessoa ainda sem resposta no histórico continua pendente mesmo que a última mensagem seja só "ok" ou "obrigado": responda-a se o histórico permitir; se não, diga que ${n} retornará. ` +
     `Toda frase que promete ação de alguém (${n} vai responder, um colaborador vai orientar, confirmar ou enviar) exige acao "equipe"; com acao "responder" não prometa nada. ` +
     `Nunca altere nem antecipe o que ${n} propôs (atendimento presencial, horário, providência) e não crie expectativa que ${n} não criou (antecipar perícia, prazo, resultado). ` +
-    `Horário que ${n} ofereceu fora da agenda e que a pessoa aceitou: não escreva "combinado"; diga que ${n} confirmará o horário, com acao "equipe". ` +
+    // F1214 · 2ª rodada: o horário que o advogado propôs com dia e hora e a pessoa aceitou já está combinado
+    `Dia e hora que ${n} propôs e que a pessoa aceitou sem ressalva estão combinados: confirme-os com a data por extenso ("fica confirmado para segunda-feira, 23/11, às 11h30") ` +
+    `e use acao "equipe", para ${n} registrar na agenda; não diga que ${n} ainda vai confirmar. Se ${n} propôs só o dia, ou a pessoa respondeu com faixa de horário ("depois das 18h"), nada está fechado: ` +
+    `diga que ${n} confirmará o horário, com acao "equipe", sem escrever "combinado". ` +
+    `Antes de pedir um dado à pessoa (data, local, número), confira se ele já está no histórico; se estiver, use-o. ` +
     `Quem pede para ser atendido por ${n} não recebe horário de outro advogado: use as vagas de ${n}; sem vaga, siga o aviso da ferramenta ou leve a ${n}. ` +
     `Decisão favorável (sentença, acórdão, laudo) não é vitória definitiva: diga que o INSS ainda pode recorrer e que ${n} informará os próximos passos. ` +
     `Não afirme fato do escritório ou do caso que não esteja no histórico nem avalie direito a benefício.\n`;
