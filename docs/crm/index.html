@@ -54429,7 +54429,7 @@ function abrirTransicao(){
     <ul class="trn-lista">${equipeAtiva().map(co=>`<li><b>${esc(co.nome)}</b>${NIVEIS.map(n=>`<button type="button" class="btn-mini trn-nv${nv(co.id)===n?" on":""}" data-col="${co.id}" data-n="${n}" aria-pressed="${nv(co.id)===n}" onclick="gravarTransicao({col:'${co.id}', n:${n}})">${n}</button>`).join("")}</li>`).join("")}</ul>
     ${t ? `<p class="meio-sub" style="margin:10px 0 4px">Ver o CRM como o colaborador vê (só para você, nesta sessão):</p>
       <div class="form-linha trn-ver">${[0, 1, 2, 3].map(n=>`<button type="button" class="btn-mini trn-ver-n${verNivel()===n?" on":""}" onclick="verComoNivel(${n})">nível ${n}</button>`).join("")}
-        <button type="button" class="btn-mini trn-ver-n${verNivel()===3 && verCargo()==="recepcao"?" on":""}" onclick="verComoNivel(3,'recepcao')" title="Nível 3 de quem não é advogado: anotação simples, sem tarefa">nível 3 · recepção</button>
+        <button type="button" class="btn-mini trn-ver-r${verNivel()===3 && verCargo()==="recepcao"?" on":""}" onclick="verComoNivel(3,'recepcao')" title="Nível 3 de quem não é advogado: anotação simples, sem tarefa">nível 3 · recepção</button>
         ${verNivel()!=null ? `<button type="button" class="btn-mini trn-ver-volta" onclick="verComoNivel(null)" title="Voltar à minha visão">Voltar<span class="sr-only"> à minha visão</span></button>` : ""}</div>` : ""}
     ${t ? `<p class="meio-sub" style="margin:10px 0 4px">Anotações no CRM: no nível 3 a recepção escreve a anotação simples e o advogado também cria tarefa.</p>
       ${atual.antes_liberar ? `<button type="button" class="btn-mini trn-liberar" onclick="liberarAnotacoes(false)" title="Devolve cada um ao nível em que estava">Desfazer a liberação</button>`
