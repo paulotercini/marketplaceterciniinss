@@ -23,7 +23,7 @@ SEQ_CURTAS = 3                       # 3 seguidas = truncamento
 PAGINAS = {'inicial':7,'inominado':4,'laudo':3,'crps':3,'embargos':2,'comum':2,'memorial':2,'ms':5}
 PAL_PAGINA = 300                     # ~30 linhas úteis x 10 palavras, descontando títulos
 
-ADJ_VEDADOS = r'\b(inconteste|terminantemente|absolutamente(?!\s+incapaz)|manifestamente|flagrante(?:mente)?|absurd[oa]|basilares?|induvidos[oa](?:mente)?|escancarad[oa]|gritante|esdr[úu]xul[oa]|desesperador[a]?|abandonad[oa] à pr[óo]pria sorte|cristalin[oa]|patente(?:mente)?|evidentemente|obviamente|claramente)\b'
+ADJ_VEDADOS = r'\b(inconteste|terminantemente|absolutamente(?!\s+incapaz)|manifestamente|flagrante(?:mente)?|absurd[oa]|basilares?|induvidos[oa](?:mente)?|escancarad[oa]|gritante|esdr[úu]xul[oa]|desesperador[a]?|abandonad[oa] à pr[óo]pria sorte|cristalin[oa]|patente(?:mente)?|evidentemente|obviamente|claramente|inequ[íi]voc[oa]s?(?:mente)?|indubit[áa]vel(?:mente)?)\b'
 FORMULAS_VAZIAS = r'(?i)\b(é cediço|é de se ver|como se sabe|vale ressaltar|importante mencionar|em apertada síntese|sem dúvida|insta salientar|cumpre ressaltar|mister se faz|resta claro|resta evidente|à luz dos mais comezinhos|os mais basilares|princípios de justiça|senão vejamos|como medida de direito e de justiça|devidamente comprovad[oa]s?|lhe sendo cabível|decisão precipitada|socorrer ao amparo)\b'   # Onda 182, fórmulas do modelo de 2024 retiradas do método
 ANTECIPACAO_RX = r'(?i)\b(nem|não|tampouco) se (diga|alegue|argumente|objete|sustente|invoque|cogite)\b|\bpoder-se-ia (objetar|alegar|argumentar|sustentar|dizer|cogitar)\b|\b(eventual|possível) (alegação|objeção|argumento) d[oa] (INSS|Autarquia|réu|ré|parte contrária)\b|\b(ainda que|caso|se) (o INSS|a Autarquia) (alegue|sustente|argumente|venha a)\b'   # Onda 195, refutação de argumento não levantado entrega ao INSS a matéria de defesa
 VOCAB_TROCAR = [(r'(?i)\bposto que\b', 'posto que é concessivo; para causa, porque ou haja vista'), (r'(?i)\btão-somente\b', 'tão somente'), (r'\bNCPC\b', 'CPC'), (r'(?i)\bo \(a\) autor \(a\)', 'a Parte Autora'), (r'\bExplico\.', 'conclusão curta seguida de explicação; inverter a ordem'),
@@ -36,6 +36,10 @@ VOCAB_TROCAR = [(r'(?i)\bposto que\b', 'posto que é concessivo; para causa, por
     (r'(?i)\b(?:havia|haviam|tinha|tinham)\s+chegado\b|\bcheg(?:ou|aram)\b', 'coloquial; foi interposto, foi protocolado ou foi apresentado'),
     (r'(?i)\bmand(?:a|am|ou|aram)\b', 'coloquial; a norma determina, dispõe ou estabelece'),
     (r'\bJunta\b(?!\s+de\s+Recursos)|\bCâmara\b(?!\s+de\s+Julgamento)', 'órgão reduzido; Junta de Recursos ou Câmara de Julgamento, por extenso')]
+# Onda 196 (11/12/2026), regra primordial da prova: conclusão sem prova e conceito sem o caso
+DOC_RX = r'(?i)(\bID\s*\d|em anexo|\bfls?\.\s*\d|laudo|\bPPP\b|perfil profissiogr|LTCAT|\bCNIS\b|CTPS|carteira de trabalho|\bCAT\b|comunicação de acidente|relatório|atestado|exame|resson[âa]ncia|tomografia|processo administrativo|comunicação de decisão|carta de|certidão|contrato|nota fiscal|autodeclaração|declaração|prontuário|receitu|documento|\bse[çc][ãa]o \d|\bitem \d)'
+CONCLUSAO_RX = r'(?i)\b(rest(?:a|am|ou|aram) (?:demonstrad|comprovad)\w*|(?:está|estão|foi|foram|ficou|ficaram) (?:demonstrad|comprovad)\w*|(?:comprovad|preenchid|satisfeit)[oa]s? (?:tod[oa]s )?(?:os|as) requisitos|faz jus a[o]?s? benefício|direito (?:está|resta) (?:demonstrado|comprovado))'
+CONCEITO_RX = r'(?i)(segundo a doutrina|a doutrina (?:ensina|define|leciona|conceitua|entende|majoritária)|conforme (?:a )?doutrina|consoante (?:a )?doutrina|na lição de|nas palavras de|conceitua-se|define-se como|entende-se por)'
 ART_RX = r'\b(art(?:igo)?s?\.?\s*\d+[º°]?(?:[-\.]?[A-Z])?)'
 CONECTIVO_RX = r'(?i)\b(além disso|soma-se a isso|também|porque|uma vez que|já que|visto que|por isso|por essa razão|por esse motivo|de modo que|assim|dessa forma|desse modo|portanto|logo|ocorre que|todavia|contudo|entretanto|no entanto|ainda assim|mesmo diante|tampouco|na sequência|a partir de então|em seguida|nesse contexto|nesse ponto|com efeito|isso porque|de fato|embora|pois|razão pela qual|diante disso|desta forma|deste modo|como visto|no ponto|daí|haja vista|na medida em que|em que pesem?|ou seja|por sua vez|especificamente|no caso concreto|ademais|nesse sentido|sendo assim|por fim)\b'
 EXPLICA_RX = r'(?i)(porque|pois|uma vez que|na medida em que|de modo que|razão pela qual|o que significa|isto é|ou seja|aplica-se|incide|toma como referência|exige|exigid|prevê|previst|estabelece|assegura|garante|dispõe|disposto|determina|haja vista|a seguir|declara)'   # Onda 174, a transcrição anunciada (a seguir demonstrados) é a explicação no método do titular
@@ -113,6 +117,13 @@ def medir(md, tipo):
         for rx,troca in VOCAB_TROCAR:
             m=re.search(rx, p)
             if m: achados.append(('MENOR', f'"{m.group(0)}" em "{sec}". Vocabulário do manual (Onda 176), {troca}.', p[:110]))
+    # 3b. regra primordial da prova (Onda 196): conclusão sem prova e parágrafo de conceito sem o caso
+    for sec,p in ps:
+        if re.search(LISTA_RX, sec) or re.search(DOC_RX, p): continue
+        m=re.search(CONCLUSAO_RX, p)
+        if m: achados.append(('IMPORTANTE', f'Conclusão sem prova "{m.group(0)}" em "{sec}". Regra primordial: nomear documento, ID e dado, ou remeter à seção em que estão.', p[:110]))
+        m=re.search(CONCEITO_RX, p)
+        if m: achados.append(('IMPORTANTE', f'Parágrafo de conceito "{m.group(0)}" sem documento do caso em "{sec}". Regra primordial: trocar pelo documento e pelo dado que preenchem o requisito, ou retirar.', p[:110]))
     # 4. artigos sem explicacao, por secao
     por_sec={}
     for sec,p in ps:

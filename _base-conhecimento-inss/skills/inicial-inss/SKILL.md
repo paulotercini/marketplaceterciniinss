@@ -3,6 +3,8 @@ name: inicial-inss
 description: Monta o protocolo administrativo pronto para anexar no Meu INSS - lê toda a pasta do cliente no Drive e as instruções do To Do, confere a documentação obrigatória do benefício (IN 128/2022), antecipa exigências, cura as provas, ordena os arquivos pela lógica do INSS (categoria + cronologia interna) na subpasta "Documentos Protocolo INSS", redige a petição administrativa de 1 folha e a ficha de protocolo. Use quando o destino for o requerimento administrativo (Meu INSS), não o Judiciário (nunca protocola).
 ---
 
+**Regra primordial da prova (Onda 196, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+
 Monte o requerimento administrativo de UM cliente, pronto para anexar no Meu INSS.
 ARGUMENTO: `<Cliente|CPF>`. Leia ANTES o `CLAUDE.md` (doutrina; legenda P/M/I/D/A/C;
 limitacoes do Drive; **Analise de PPP**; **Leitura de documentos - cadeia

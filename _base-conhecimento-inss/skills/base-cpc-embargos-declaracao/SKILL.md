@@ -5,6 +5,8 @@ description: "Disciplina de embargos de declaração no CRPS e no Judiciário, p
 
 # Embargos de Declaração. Disciplina de peça enxuta
 
+**Regra primordial da prova (Onda 196, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+
 ## Escopo
 
 Skill pró-segurado que padroniza a redação de embargos de declaração no CRPS e no Judiciário. O objetivo é uma peça objetiva, de leitura imediata, onde se bate o olho e se enxerga o vício. Vale para embargos no CRPS, no JEF, no rito ordinário e na TNU.
