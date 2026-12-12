@@ -33,14 +33,10 @@ jobs:
             echo "tem=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Instala SDK da Anthropic
-        if: steps.seg.outputs.tem == 'true'
-        run: pip install --quiet anthropic
-
       - name: Gera as sugestões do dia
         if: steps.seg.outputs.tem == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        # sem ANTHROPIC_API_KEY: roda só as detecções; a análise passou à tarefa agendada no Claude (assinatura)
         run: python crm/fase2/claude_rotina.py
