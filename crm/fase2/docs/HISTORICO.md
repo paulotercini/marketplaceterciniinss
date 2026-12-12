@@ -1750,3 +1750,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1198 (11.12.2026) zap_plantao_aplicar: a cortesia ao agradecimento sai sem nota "avisou a equipe", sem menção e sem atribuir a conversa. Os dois lembretes de perícia (03/12 e 11/12) são o D-7 e o D-1 em dias úteis, não duplicação.
 - F1199 (11.12.2026) WhatsApp: rascunho em amarelo ganha "editar", que abre o texto no próprio cartão e "salvar" grava a correção antes do enviar.
 - F1200 (11.12.2026) WhatsApp: editar do rascunho passa a levar o texto ao campo de escrever (como o editar da agendada); a edição no cartão se perdia no repinte da conversa.
+- F1202 (12.12.2026) IA do WhatsApp (zap_plantao), erros da semana 05 a 11.12: recusa com "falar com o dr" não aciona a resposta de falar com o advogado; senha do GOV.BR só após "agendado/confirmado"; cancelamento no bloco não vira cortesia; "Compreendemos" sai; figurinha e propaganda (cupom, % OFF, gerente de negócios) sem resposta.

@@ -477,7 +477,7 @@ export function emLinhas(txt: string, antes: string[] = []) {
   if (antes.length && /\n\n/.test(t)) t = t.replace(/^(?:olá|oi|bom dia|boa tarde|boa noite)\b[^\n]*\n\n/i, "");
   // F627 · "Compreendi" não se usa (decisão do Paulo de 16.11.2026)
   // "Compreendi, Maria." sai inteira: tirar só a palavra deixava "Maria." solto (teste das 105 conversas)
-  t = t.replace(/\bCompreendi(?:,\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)?(?=[.!]))?[.,!]?\s*/g, () => "");
+  t = t.replace(/\bCompreend(?:i|emos|o)(?:,\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)?(?=[.!]))?[.,!]?\s*/g, () => "");
   // o fecho "Qualquer dúvida, estamos à disposição." também uma vez só (teste das 105 conversas, 08.11.2026)
   const RX_FECHO = /\s*Qualquer d[uú]vida,? (?:estamos|ficamos|seguimos|fico|sigo) à disposição[.!]?/gi;
   let fechou = /Qualquer d[uú]vida,? (?:estamos|ficamos|seguimos|fico|sigo) à disposição/i.test(ja);
@@ -503,7 +503,9 @@ const EXPEDIENTE: Record<string, { trat: string; ini: number; fim: number; fem: 
   amanda: { trat: "a Dra. Amanda", ini: 7 * 60, fim: 15 * 60, fem: true },
 };
 const RX_FALAR_ADV = /\b(falar|conversar|fala)\b.{0,25}\b(dr\.?|dra\.?|doutor[a]?|advogad[oa]|paulo|marcos|amanda)\b/i;
-export function pedeAdvogado(texto: string | null | undefined): boolean { return RX_FALAR_ADV.test(String(texto || "")); }
+// F1202 · "não vou poder ir amanhã falar com o dr Paulo" recusa horário, não pede o advogado (conversa de 08.12.2026)
+const RX_NAO_FALAR = /\bn[aã]o\b.{0,40}\b(falar|conversar|fala)\b/i;
+export function pedeAdvogado(texto: string | null | undefined): boolean { const t = String(texto || ""); return RX_FALAR_ADV.test(t) && !RX_NAO_FALAR.test(t); }
 function pascoa(a: number) {
   const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((c + 8) / 25), h = Math.floor((c - g + 1) / 3);
   const i = (19 * b + c - e - h + 15) % 30, k = Math.floor(d / 4), l = (32 + 2 * f + 2 * k - i - (d % 4)) % 7, m = Math.floor((b + 11 * i + 22 * l) / 451);
@@ -1179,7 +1181,7 @@ export const soImagem = (msgs: Msg[] = []) => {
 // F850 · rajada sem pedido (Paulo, 28.11.2026): mídia encaminhada sem texto ou aviso automático de loja/entrega não recebe resposta da IA;
 // F865 · fatura de operadora e robô de outra empresa (botões "Opções:", pesquisa de satisfação) também.
 // a conversa fica nova para a equipe. O guarda semNada empurrava o agente a responder o aviso automático.
-const RX_AUTOMATICA = /mensagem (?:é |e )?autom[aá]tica|n[aã]o precisa ser respondida|n[aã]o responda (?:a )?esta|esta mensagem foi gerada automaticamente|acompanhar (?:seu|o) envio|seu pedido (?:foi|est[aá]) (?:enviado|a caminho)|c[oó]digo de rastreio|sua fatura (?:est[aá]|vence|foi)|^Op[cç][oõ]es: |entendo melhor frases|me diz o que achou d/im;
+const RX_AUTOMATICA = /mensagem (?:é |e )?autom[aá]tica|n[aã]o precisa ser respondida|n[aã]o responda (?:a )?esta|esta mensagem foi gerada automaticamente|acompanhar (?:seu|o) envio|seu pedido (?:foi|est[aá]) (?:enviado|a caminho)|c[oó]digo de rastreio|sua fatura (?:est[aá]|vence|foi)|^Op[cç][oõ]es: |entendo melhor frases|me diz o que achou d|\bcupo[mn]s?\b|\d+\s?% ?off\b|gerente de neg[oó]cios|canal oficial de novidades|promo[cç][aã]o (?:imperd[ií]vel|exclusiva|rel[aâ]mpago)/im;
 export const semPedido = (msgs: Msg[] = []) => {
   const i = msgs.map((m) => m.direcao).lastIndexOf("entrada");
   let j = i;
@@ -1189,9 +1191,15 @@ export const semPedido = (msgs: Msg[] = []) => {
   // F1084 · imagem de saudação encaminhada com emoji ou "bom dia" solto (05.12.2026) também não recebe resposta
   const solto = (m: Msg) => m.tipo === "texto" && !m.encaminhada && (cortesia(m.texto) !== null ||
     String(m.texto || "").toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).every((w) => SAUDA.has(w)));
+  // F1202 · figurinha sozinha não recebe resposta nem o aviso do golpe (11.12.2026)
+  if (r.some((m) => m.tipo === "figurinha") && r.every((m) => m.tipo === "figurinha" || solto(m))) return true;
   return r.length > 0 && r.some(midiaEnc) && r.every((m) => midiaEnc(m) || solto(m) || RX_AUTOMATICA.test(String(m.texto || "")))
     || r.length > 0 && r.every((m) => midiaEnc(m) || RX_AUTOMATICA.test(String(m.texto || "")));
 };
+export function blocoCancela(msgs: Msg[] = []) {
+  const i = msgs.map((m) => m.direcao).lastIndexOf("saida");
+  return msgs.slice(i + 1).some((m) => /\bn[aã]o (vou|vai|consigo|posso|irei|tenho como)\b.{0,30}\b(ir|passar|comparecer|vir|chegar)\b|desmarc|cancel|remarc/i.test(String(m.texto || "")));
+}
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
 // As palavras são as de zap_conf_agradece (F422ab/F819); o cumprimento sozinho segue para a IA.
@@ -1207,7 +1215,8 @@ export function respostaCortesia(msgs: Msg[]): string {
   const t = String(saida?.texto || "");
   if (!t || /^Por nada!/.test(t)) return "";
   // F1197 · perícia e audiência não são no escritório: sem "trazer" nem senha do GOV.BR (conversa de 11.12.2026)
-  const marcado = /agend|atendimento/i.test(t) && /\d{1,2}\/\d{1,2}/.test(t) && !/per[ií]cia|audi[êe]ncia/i.test(t);
+  // F1202 · só depois do horário confirmado ("está agendado"), nunca na oferta de horário (08.12.2026)
+  const marcado = /agendad[oa]|confirmad[oa]/i.test(t) && /\d{1,2}\/\d{1,2}/.test(t) && !/per[ií]cia|audi[êe]ncia/i.test(t);
   return "Por nada! " + (marcado ? "Lembre-se de trazer documento com foto e a senha do GOV.BR." : "Fico à disposição.");
 }
 export function cortesia(texto: string | null | undefined): "ola" | "fim" | null {
@@ -2235,7 +2244,9 @@ if (typeof Deno !== "undefined") {
       let r: Record<string, any>;
       // F819 · "Ok gratidão Bom dia": cumprimento do horário ou nada, nunca o menu
       const ultimaEnt = [...(x.mensagens || [])].reverse().find((m: Msg) => m.direcao === "entrada");
-      const cort = !x.remarcar && ultimaEnt?.tipo === "texto" ? cortesia(ultimaEnt.texto) : null;
+      // F1202 · "não vou passar aí hoje" + "ok" no mesmo bloco: a cortesia não engole o cancelamento (09.12.2026)
+      const cancela = blocoCancela(x.mensagens);
+      const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? cortesia(ultimaEnt.texto) : null;
       if (cort) {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
