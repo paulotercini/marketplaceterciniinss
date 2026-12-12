@@ -297,11 +297,15 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const casos = await casosDe([...tfs, ...evs].map((x: any) => x.caso_id));
     const clientes = await clientesDe([...pzs.map((k: any) => k.cliente_id).filter(Boolean), ...[...casos.values()].map((k: any) => k.cliente_id)]);
     const itens: any[] = [];
+    const juntas = new Map<string, any>();   // F1223 · tarefa de vários atribuídos tem uma linha por pessoa: na agenda é um item só
     for (const t of tfs) {
-      const k = casos.get(t.caso_id);
-      itens.push({ data: t.lembrar_em, tipo: t.papel === "revisa" ? "revisar" : t.natureza === "fatal" ? "PRAZO FATAL" : (t.natureza || "compromisso"),
-        cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", quem: await nomeCol(t.colaborador_id),
-        o_que: String(textos.get(t.andamento_id) || "").slice(0, 240), caso_id: t.caso_id, tarefa_id: t.id });
+      const k = casos.get(t.caso_id), quem = await nomeCol(t.colaborador_id);
+      const tipo = t.papel === "revisa" ? "revisar" : t.natureza === "fatal" ? "PRAZO FATAL" : (t.natureza || "compromisso");
+      const ja = juntas.get(`${t.andamento_id}|${t.lembrar_em}|${tipo}`);
+      if (ja) { ja.quem += `, ${quem}`; (ja.tarefa_ids ||= [ja.tarefa_id]).push(t.id); continue; }
+      const it: any = { data: t.lembrar_em, tipo, cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", quem,
+        o_que: String(textos.get(t.andamento_id) || "").slice(0, 240), caso_id: t.caso_id, tarefa_id: t.id };
+      juntas.set(`${t.andamento_id}|${t.lembrar_em}|${tipo}`, it); itens.push(it);
     }
     for (const k of pzs) itens.push({ data: k.data, tipo: k.tipo, planejado: true, cliente: clientes.get(k.cliente_id) || "",
       caso: k.titulo || "", o_que: k.o_que || "", quem: k.quem || undefined, caso_id: k.caso_id || undefined });
@@ -466,7 +470,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("criar_tarefa", {
     title: "Criar tarefa no caso ou na ficha",
-    description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'.",
+    description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'. Se a tarefa nova substitui outra aberta do caso (nova versão, novo pedido sobre o mesmo assunto), informe substitui com o tarefa_id da antiga (tarefas_caso): a antiga recebe baixa e não fica ao lado da nova.",
     inputSchema: z.object({
       caso_id: ID.optional(),
       cliente_id: ID.optional().describe("cliente sem caso: a tarefa fica pendente nas anotações da ficha"),
@@ -475,9 +479,10 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       para: z.array(z.string()).min(1).max(6).default(["eu"]).describe("responsáveis: 'eu', nome ou inicial"),
       revisor: z.string().optional().describe("quem revisa: nome ou inicial"),
       natureza: z.enum(["compromisso", "lembrete"]).default("compromisso"),
+      substitui: ID.optional().describe("tarefa_id da tarefa aberta do mesmo caso que esta substitui; a antiga recebe baixa"),
     }),
     annotations: escrita,
-  }, async ({ caso_id, cliente_id, o_que, data, para, revisor, natureza }) => {
+  }, async ({ caso_id, cliente_id, o_que, data, para, revisor, natureza, substitui }) => {
     const dia = isoDe(data);
     if (!dia) return texto(`Data "${data}" inválida; use AAAA-MM-DD ou DD/MM/AAAA. Nada foi gravado.`);
     if (dia < hojeSP()) return texto(`A data ${br(dia)} já passou. Nada foi gravado.`);
@@ -498,6 +503,12 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     const k = await casoComCliente(caso_id);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
+    // F1223 · a tarefa que substitui outra dá baixa na antiga: sem isso as duas ficavam abertas lado a lado
+    const abertas = await db(`andamento_tarefas?select=id,andamento_id,colaborador_id,atribuido_por,lembrar_em,natureza,papel&caso_id=eq.${caso_id}&concluida_em=is.null&order=lembrar_em`);
+    const velha = substitui ? abertas.find((t: any) => t.id === substitui) : null;
+    if (substitui && !velha) return texto("A tarefa a substituir não está aberta neste caso (confira o tarefa_id em tarefas_caso). Nada foi gravado.");
+    if (velha?.natureza === "fatal") return texto("Prazo fatal não é substituído por aqui; dê a baixa dele pelo CRM. Nada foi gravado.");
+    if (velha && robo && velha.atribuido_por !== eu.id) return texto("Nesta conta só se substitui tarefa criada por ela mesma. Nada foi gravado.");
     const a = await anotar(caso_id, o_que, { ao_todo: true });
     const linhas = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
       lembrar_em: dia, natureza, papel: "executa" }));
@@ -505,8 +516,18 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa" });
     try { await db("andamento_tarefas", linhas); }
     catch (e) { return texto(`A anotação foi gravada, mas a tarefa não entrou na agenda (${(e as Error).message}). Crie a tarefa pelo CRM.`); }
+    let fim = "";
+    if (velha) {   // todas as linhas da tarefa antiga (uma por atribuído)
+      const agora = new Date().toISOString();
+      for (const t of abertas.filter((t: any) => t.andamento_id === velha.andamento_id))
+        await db(`andamento_tarefas?id=eq.${t.id}`, { concluida_em: agora }, "PATCH");
+      await anotar(caso_id, `↪ Tarefa de ${br(velha.lembrar_em)} substituída pela de ${br(dia)}.`, { responde_a: velha.andamento_id });
+      fim = ` A tarefa anterior, de ${br(velha.lembrar_em)}, recebeu baixa.`;
+    }
+    const outras = [...new Map(abertas.filter((t: any) => t.andamento_id !== velha?.andamento_id).map((t: any) => [t.andamento_id, t.lembrar_em])).values()];
+    if (outras.length) fim += ` O caso segue com ${outras.length} outra(s) tarefa(s) aberta(s) (${outras.map((d) => br(String(d))).join(", ")}); se esta substitui alguma delas, dê baixa na antiga.`;
     return texto(`Tarefa criada no caso "${k.titulo}" de ${k.cliente} para ${br(dia)}: ${execs.map((c) => c.nome).join(", ")}`
-      + (rev && !execs.some((x) => x.id === rev.id) ? `, com revisão de ${rev.nome}` : "") + `. Atribuída por ${eu.nome}.`);
+      + (rev && !execs.some((x) => x.id === rev.id) ? `, com revisão de ${rev.nome}` : "") + `. Atribuída por ${eu.nome}.` + fim);
   });
 
   // F1165 · encerrar é lógico e reversível (Reabrir no CRM): o pré-caso sai do Escritório como no botão

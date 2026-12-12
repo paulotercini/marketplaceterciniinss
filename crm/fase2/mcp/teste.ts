@@ -151,6 +151,16 @@ conf("criar_tarefa grava a anotação, a executora e o revisor", r2.includes("Am
   && tfs.every((t: any) => t.andamento_id === T.andamentos.at(-1).id && t.atribuido_por === EU && t.lembrar_em === amanha)
   && tfs.find((t: any) => t.papel === "revisa")?.colaborador_id === EU && tfs.find((t: any) => t.papel === "executa")?.colaborador_id !== EU);
 conf("F1205 · anotação e tarefa ditadas ao conector vão ao To Do", nova.ao_todo === true && T.andamentos.at(-1).ao_todo === true);
+{ // F1223 · a tarefa que substitui outra dá baixa na antiga, e a de dois atribuídos é um item só na agenda
+  const rs = await call("criar_tarefa", { caso_id: CASO, o_que: "Protocolar o cumprimento, versão 2", data: amanha, para: ["A", "eu"], substitui: tfs[0].id });
+  const novas = T.andamento_tarefas.slice(-2);
+  conf("F1223 · criar_tarefa com substitui dá baixa em todas as linhas da antiga e avisa das demais abertas", rs.includes("recebeu baixa") && rs.includes("outra(s) tarefa(s)")
+    && tfs.every((t: any) => t.concluida_em) && novas.every((t: any) => t.concluida_em == null) && /substituída pela de/.test(T.andamentos.at(-1).texto));
+  const agJ = JSON.parse(await call("agenda", { quem: "todos", dias: 2 }));
+  const item = agJ.fora_do_planejado.filter((i: any) => i.o_que === "Protocolar o cumprimento, versão 2");
+  conf("F1223 · a tarefa de dois atribuídos aparece uma vez na agenda, com os dois nomes", item.length === 1 && item[0].quem.includes(", ") && item[0].tarefa_ids.length === 2);
+  conf("F1223 · substituir tarefa que não está aberta não grava", /não está aberta/.test(await call("criar_tarefa", { caso_id: CASO, o_que: "Outra versão", data: amanha, substitui: tfs[0].id })));
+}
 const a1 = nAnd(), t1 = nTf();
 const r3 = await call("criar_tarefa", { caso_id: CASO, o_que: "Algo atrasado", data: "2020-01-01" });
 const r4 = await call("criar_tarefa", { caso_id: CASO, o_que: "Para ninguém", data: amanha, para: ["Zé"] });
