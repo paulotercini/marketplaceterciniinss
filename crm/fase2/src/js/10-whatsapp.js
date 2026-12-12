@@ -946,7 +946,7 @@ async function gravarEstadoZap(off, msg, ferias){
 }
 // F1207 · IA nas conversas assumidas pelo advogado (padrão ligada)
 async function iaAssumidas(){
-  const on = eu.zap_ia_assumidas === false;
+  const on = eu.zap_ia_assumidas !== true;
   try{ await api(`/rest/v1/rpc/zap_minha_ia`,{method:"POST", body:JSON.stringify({p_on:on})}); }
   catch(e){ return aviso("Não gravou: tente de novo"); }
   eu.zap_ia_assumidas = on; pintarListaZap();

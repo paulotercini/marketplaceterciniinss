@@ -982,6 +982,10 @@ async function enviar(msg, s = sock) {
   }
   // daqui em diante a mensagem já saiu: falha de presença ou de banco não a devolve à fila
   await Promise.resolve(s.sendPresenceUpdate("paused", jid)).catch(() => {});
+  // F1209 · resposta automática (IA ou robô) não lê a conversa no celular: ela continua não lida para o advogado (Paulo, 12.12.2026)
+  if (msg.por_bot && enviado?.key)
+    await Promise.resolve(s.chatModify({ markRead: false, lastMessages: [{ key: enviado.key, messageTimestamp: enviado.messageTimestamp }] }, jid))
+      .catch(e => log("✗ não marquei como não lida:", e.message));
   if (await confirmarEnvio(msg, enviado)) log("→", fim4(fone), `[${msg.tipo || "texto"}]`);
 }
 

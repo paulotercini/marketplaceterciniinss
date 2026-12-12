@@ -1103,7 +1103,7 @@ async function rpc(nome: string, corpo: unknown) {
 
 // quem assumiu a conversa (nulo sem atendente)
 // F1207 · botão "IA nas minhas conversas": advogado que o mantém ligado (padrão) deixa a IA responder sozinha nas conversas que assumiu
-export const iaNasAssumidas = (k: { cargo?: string | null; zap_ia_assumidas?: boolean | null } | null) => !!k && /advog/i.test(String(k.cargo || "")) && k.zap_ia_assumidas !== false;
+export const iaNasAssumidas = (k: { cargo?: string | null; zap_ia_assumidas?: boolean | null } | null) => !!k && /advog/i.test(String(k.cargo || "")) && k.zap_ia_assumidas === true;
 async function atendenteDe(conversa?: string | null): Promise<(Atendente & { offline: boolean; iaAgenda?: boolean; iaAssumidas?: boolean }) | null> {
   if (!conversa) return null;
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
