@@ -1125,6 +1125,10 @@ const LISTAS_POR_CARGO = {
 // F660 · versão de leitura do colaborador: só as listas fixas, sem anotar nem mexer em prazo (o banco também recusa)
 const soLeitura = () => !!eu && eu.papel==="colaborador" && eu.so_leitura===true;
 const LISTAS_FIXAS = ["fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","fase:marcos"];
+// F1222 · anotação simples (pedido do Paulo, 12.12.2026): no nível 3, quem não é advogado escreve a anotação, atribui e marca
+// importante, sem escolher data, prazo nem providência. O administrador confere pelo "nível 3 · recepção" do painel da transição
+const verCargo = () => { try{ return sessionStorage.getItem("crm_ver_cargo"); }catch(e){ return null; } };
+const soAnotacao = () => !!eu && typeof meuNivel==="function" && meuNivel()===3 && (souAdmin() ? verCargo()==="recepcao" : eu.papel==="colaborador" && eu.cargo!=="advogado");
 const semAnotar = () => soLeitura() || (!!eu && eu.papel==="colaborador" && meuNivel()===2);   // F660c · nível 2 lê as anotações e não escreve
 const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "fase:escritorio" : "meudia";
 // F660 · na leitura, o que o colaborador já tinha continua (WhatsApp, Agenda), sem Meu Dia, Importante e Planejado, e com as listas fixas

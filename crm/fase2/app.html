@@ -8045,6 +8045,11 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .aq-cel-vagas .aq-vaga{flex-direction:row;align-items:center;min-width:0;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600}
 .aq-cel-outro{width:100%;min-height:44px;margin-top:16px}
 .app.celular .aq-dia{min-height:44px;padding:8px 12px}
+/* F1222 · anotação simples: o nível 3 de quem não é advogado escreve, atribui e marca importante; não escolhe data, prazo nem providência */
+html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="concluir" i],[onclick*="adiar" i],[onclick*="reagendar" i],[onclick*="novaTarefa"],
+  .esc-tgs :is(.tipo-mais,.tipo-ch,.esc-tg,.esc-sep),.esc-pnl-pz,.esc-quando,.esc-quando + .esc-pes,.esc-rep,.esc-provs,.esc-dica,.escrever .tipo-fila,
+  [onclick="arOrganizar()"],#ar-sug,#ar-ia){display:none!important}
+html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atribui e marca importante (Paulo, 12.12.2026) */
 </style>
 </head>
 <body>
@@ -16219,6 +16224,10 @@ const LISTAS_POR_CARGO = {
 // F660 · versão de leitura do colaborador: só as listas fixas, sem anotar nem mexer em prazo (o banco também recusa)
 const soLeitura = () => !!eu && eu.papel==="colaborador" && eu.so_leitura===true;
 const LISTAS_FIXAS = ["fase:escritorio","fase:inss","fase:conselho","fase:judicial","fase:peticao_inicial","fase:aposentadoria_futura","fase:marcos"];
+// F1222 · anotação simples (pedido do Paulo, 12.12.2026): no nível 3, quem não é advogado escreve a anotação, atribui e marca
+// importante, sem escolher data, prazo nem providência. O administrador confere pelo "nível 3 · recepção" do painel da transição
+const verCargo = () => { try{ return sessionStorage.getItem("crm_ver_cargo"); }catch(e){ return null; } };
+const soAnotacao = () => !!eu && typeof meuNivel==="function" && meuNivel()===3 && (souAdmin() ? verCargo()==="recepcao" : eu.papel==="colaborador" && eu.cargo!=="advogado");
 const semAnotar = () => soLeitura() || (!!eu && eu.papel==="colaborador" && meuNivel()===2);   // F660c · nível 2 lê as anotações e não escreve
 const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "fase:escritorio" : "meudia";
 // F660 · na leitura, o que o colaborador já tinha continua (WhatsApp, Agenda), sem Meu Dia, Importante e Planejado, e com as listas fixas
@@ -54350,8 +54359,9 @@ function nivelDe(colId){
 // o administrador pode olhar o CRM como um nível, nesta sessão, sem trocar de usuário
 const verNivel = () => { try{ const v = sessionStorage.getItem("crm_ver_nivel"); return v==null || v==="" ? null : +v; }catch(e){ return null; } };
 const meuNivel = () => !eu ? NV_MAX : (souAdmin() && transicao() && verNivel()!=null) ? verNivel() : nivelDe(eu.id);
-function verComoNivel(n){
-  try{ if(n==null) sessionStorage.removeItem("crm_ver_nivel"); else sessionStorage.setItem("crm_ver_nivel", String(n)); }catch(e){}
+function verComoNivel(n, cargo){
+  try{ if(n==null) sessionStorage.removeItem("crm_ver_nivel"); else sessionStorage.setItem("crm_ver_nivel", String(n));
+    if(cargo) sessionStorage.setItem("crm_ver_cargo", cargo); else sessionStorage.removeItem("crm_ver_cargo"); }catch(e){}
   fecharCaixa(); aplicarNivel(); if(clienteAberto) fecharFicha(false); visao = "meudia"; montarSidebar(); render();
   aviso(n==null ? "De volta à sua visão" : `Você está vendo o CRM como o nível ${n}. Para voltar, use a faixa no alto da tela.`, false);
 }
@@ -54370,6 +54380,7 @@ function aplicarNivel(){
   if(n<NV_MAX) h.setAttribute("data-nivel", String(n)); else h.removeAttribute("data-nivel");
   if(podeCadastrar()) h.removeAttribute("data-sem-cad"); else h.setAttribute("data-sem-cad", "");   // F396
   if(semAnotar()) h.setAttribute("data-so-leitura", ""); else h.removeAttribute("data-so-leitura");   // F660
+  if(soAnotacao()) h.setAttribute("data-so-anotacao", ""); else h.removeAttribute("data-so-anotacao");   // F1222
   const css = n<NV_MAX ? Object.entries(REC_ONDA).filter(([w])=>n<=2 || o < +w)
     .map(([, sel])=>sel.split(",").map(x=>`html[data-nivel] ${x}`).join(",") + "{display:none!important}").join("\n") : "";
   let st = document.getElementById("css-ondas");
@@ -54418,9 +54429,23 @@ function abrirTransicao(){
     <ul class="trn-lista">${equipeAtiva().map(co=>`<li><b>${esc(co.nome)}</b>${NIVEIS.map(n=>`<button type="button" class="btn-mini trn-nv${nv(co.id)===n?" on":""}" data-col="${co.id}" data-n="${n}" aria-pressed="${nv(co.id)===n}" onclick="gravarTransicao({col:'${co.id}', n:${n}})">${n}</button>`).join("")}</li>`).join("")}</ul>
     ${t ? `<p class="meio-sub" style="margin:10px 0 4px">Ver o CRM como o colaborador vê (só para você, nesta sessão):</p>
       <div class="form-linha trn-ver">${[0, 1, 2, 3].map(n=>`<button type="button" class="btn-mini trn-ver-n${verNivel()===n?" on":""}" onclick="verComoNivel(${n})">nível ${n}</button>`).join("")}
+        <button type="button" class="btn-mini trn-ver-n${verNivel()===3 && verCargo()==="recepcao"?" on":""}" onclick="verComoNivel(3,'recepcao')" title="Nível 3 de quem não é advogado: anotação simples, sem tarefa">nível 3 · recepção</button>
         ${verNivel()!=null ? `<button type="button" class="btn-mini trn-ver-volta" onclick="verComoNivel(null)" title="Voltar à minha visão">Voltar<span class="sr-only"> à minha visão</span></button>` : ""}</div>` : ""}
+    ${t ? `<p class="meio-sub" style="margin:10px 0 4px">Anotações no CRM: no nível 3 a recepção escreve a anotação simples e o advogado também cria tarefa.</p>
+      ${atual.antes_liberar ? `<button type="button" class="btn-mini trn-liberar" onclick="liberarAnotacoes(false)" title="Devolve cada um ao nível em que estava">Desfazer a liberação</button>`
+        : `<button type="button" class="btn-mini trn-liberar" onclick="liberarAnotacoes(true)" title="Passa ao nível 3 quem está no nível 2">Liberar anotações da equipe</button>`}` : ""}
     ${t ? `<button class="btn-rap trn-desligar" onclick="gravarTransicao({ligada:false})" title="Desligar a transição">Desligar<span class="sr-only"> a transição</span></button>`
         : `<button class="btn-rap trn-ligar" onclick="gravarTransicao({ligada:true, onda:1})" title="Ligar a transição">Ligar<span class="sr-only"> a transição</span></button>`}`);
+}
+// F1222 · um botão leva ao nível 3 quem está no 2 e guarda o nível anterior para o Desfazer
+async function liberarAnotacoes(ligar){
+  if(!souAdmin()) return;
+  const atual = lerTransicao() || {}, t = {...atual, niveis:{...(atual.niveis||{})}, v:2};
+  if(ligar){ t.antes_liberar = {}; for(const co of equipeAtiva()) if(t.niveis[co.id]===2){ t.antes_liberar[co.id] = 2; t.niveis[co.id] = 3; } }
+  else { for(const [id, n] of Object.entries(t.antes_liberar||{})) if(t.niveis[id]===3) t.niveis[id] = n; delete t.antes_liberar; }
+  try{ await guardarCfgApp(TRANS_CHAVE, JSON.stringify(t)); }catch(e){ return aviso("Não gravou — tente de novo"); }
+  aplicarNivel(); montarSidebar(); render(); abrirTransicao();
+  aviso(ligar ? `Anotações liberadas para ${Object.keys(t.antes_liberar).length} pessoa(s) no nível 3` : "Liberação desfeita: cada um voltou ao nível anterior", false);
 }
 async function gravarTransicao(o){
   const atual = lerTransicao() || {}, t = {...atual, niveis:{...(atual.niveis||{})}, v:2};
@@ -55396,7 +55421,9 @@ async function novoAndamento(casoUnico){
   if(!casoId || !inp.value.trim()) return;
   const kAlvo=D.casoPorId.get(casoId);
   if(kAlvo && kAlvo.fase==="encerrado" && !honAbertoNoCaso(kAlvo)) return aviso("✔ Processo encerrado — reabra pelo ↺ reabrir, no alto do caso, para comentar");   // F236 · com honorário aberto, a cobrança se anota
-  const capE = capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
+  // F1222 · anotação simples: sem data lida do texto; a atribuição da recepção entra para hoje na lista de quem faz
+  if(soAnotacao()){ tfQuem = tfAtrMudou && Array.isArray(tfQuem) ? tfQuem : [];   /* a pré-seleção de quem escreve não conta */ tfNatureza = tfQuem.length ? "compromisso" : null; tfData = tfQuem.length ? hoje() : null; prazoDetectado = null; }
+  const capE = soAnotacao() ? {estrela:capturaDoTexto(inp.value).estrela} : capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
   const texto=semEstrela(inp.value);
   if(!texto) return;
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
@@ -63144,7 +63171,7 @@ async function salvarAnotacaoRapida(){
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
-      const lem = arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
+      const lem = soAnotacao() ? null :   /* F1222 */ arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
       const faz = cap.quem ? cap.quem.id : eu.id;   // F446 · o @ diz quem faz
       if(and && lem) try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz, atribuido_por:eu.id, lembrar_em:lem, natureza:faz===eu.id ? "lembrete" : "compromisso"})}); tarefaNaMemoria(tf); }
@@ -66177,7 +66204,7 @@ function tqDesenhar(casoId){
   el.hidden = !q.abertas.length && !pc;
   if(el.hidden) return;
   el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span>${pc && podeGravarCaso() ? `
-    <button type="button" class="btn-mini un-mais" onclick="novaTarefaPreCaso('${casoId}')" title="Nova tarefa do caso em formação, com data">Tarefa<span class="sr-only">: nova tarefa do caso em formação</span></button>` : ""}</div>
+    <button type="button" class="btn-mini un-mais" onclick="novaTarefaPreCaso('${casoId}')" title="Nova tarefa do caso em formação, com data">+ Tarefa<span class="sr-only">: nova tarefa do caso em formação</span></button>` : ""}</div>
     ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
@@ -66538,7 +66565,7 @@ const UN_MAX = 6;
 function unDatas(c, u){
   const it = unItens(c, u);
   return `<section class="tq un-tq" aria-label="Prazos e tarefas"><div class="tq-cab">Prazos e tarefas <span class="tq-n">${it.length}</span>
-      <button type="button" class="btn-mini un-mais" onclick="novaTarefaUnidade('${c.id}')" title="Nova tarefa do cliente, com data">Tarefa<span class="sr-only">: nova tarefa do cliente</span></button></div>
+      <button type="button" class="btn-mini un-mais" onclick="novaTarefaUnidade('${c.id}')" title="Nova tarefa do cliente, com data">+ Tarefa<span class="sr-only">: nova tarefa do cliente</span></button></div>
     ${it.slice(0, UN_MAX).map(unLinha).join("") || `<p class="meio-sub un-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${it.length > UN_MAX ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="verDatasUnidade('${c.id}')">ver todos (${it.length})</button></div>` : ""}</section>`;
 }
@@ -66591,7 +66618,7 @@ function unNotas(c, u){
   return unCartao("un-notas", "Anotações do escritório",
     `${ver ? `<ul class="un-lista">${ver}</ul>` : `<p class="meio-sub">Nenhuma anotação ainda.</p>`}
     ${nt.length > 3 ? `<button type="button" class="tl-bt un-todas" onclick="verNotasUnidade('${c.id}')" title="Ver todas as anotações do escritório">Todas (${nt.length})</button>` : ""}`,
-    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação do cliente">Escrever<span class="sr-only"> uma anotação do cliente</span></button>`);
+    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação do cliente">+ Anotação<span class="sr-only">: escrever uma anotação do cliente</span></button>`);
 }
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){
