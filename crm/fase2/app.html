@@ -8084,6 +8084,10 @@ html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:aut
 .tq-l2 .tq-venc{font-weight:500;color:var(--p-vermelho-19)}
 .tq .tq-it.tq-l2.tq-vencida{background:var(--p-vermelho-5)}.tq-l2.tq-vencida .pzc-dia{background:var(--p-branco);border-left-color:var(--p-vermelho-19)}.tq-l2.tq-vencida > .tq-desc{color:var(--p-vermelho-29)}
 .tq-l2.tq-urg .pzc-dia{border-left-color:var(--p-vermelho-19)}
+/* F1254 · + Tarefa: quem faz em caixas de marcar, lado a lado */
+.tq-quem{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px}.tq-quem legend{padding:0;margin-bottom:4px}.tq-quem label{display:inline-flex;align-items:center;gap:6px}
+/* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
+html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
 </head>
 <body>
@@ -8096,7 +8100,7 @@ html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:aut
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.68</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.69</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13424,9 +13428,11 @@ function dbDespacho(k, ands, comp){
   // F1180 · no caso em formação o cartão tem o nome da unidade das etapas (Orientação, Futura): Anotações do escritório
   const tit = ehPreCaso(k) ? "Anotações do escritório" : "Andamentos do Escritório";
   return `<section class="db db-desp" aria-label="${tit}">
-    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
+    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span>${comp ? `<button type="button" class="btn-mini un-mais db-mais" onclick="dbNovoAndamento()" title="Escrever um andamento do escritório">+ Andamento<span class="sr-only">: escrever um andamento do escritório</span></button>` : ""}</div>
     ${comp ? `<div class="db-escrever">${comp}</div>` : ""}${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;
 }
+// F1255 · + Andamento no cartão (pedido do Paulo, 13.12): leva ao Escrever do cartão, já aberto
+function dbNovoAndamento(){ const t = document.getElementById("and-texto"); if(!t) return; t.scrollIntoView({block:"center", behavior:"smooth"}); t.focus({preventScroll:true}); }
 // F492 · a data do andamento, e não a da importação: o PJe guarda a do movimento
 // no origem_id (mov:<num>:2025-03-05T15:33) e o PAT a do portal (atualizacao:<prot>:20251014225036)
 function dataDoDb(a){
@@ -61865,7 +61871,9 @@ function pedirPc(titulo, corpo, ok){
     obs.observe(document.getElementById("modal"), {childList:true, subtree:true});
     document.getElementById("pcm-nao").onclick = ()=>fim(null);
     document.getElementById("pcm-ok").onclick = ()=>{
-      const vals = {}; document.querySelectorAll("[data-pcm]").forEach(i=>vals[i.dataset.pcm] = i.value.trim());
+      const vals = {}; document.querySelectorAll("[data-pcm]").forEach(i=>{ const n = i.dataset.pcm;
+        if(i.type==="checkbox"){ if(i.checked) vals[n] = vals[n] ? vals[n]+","+i.value : i.value; }   // F1254 · caixas de marcar com o mesmo nome somam os valores
+        else vals[n] = i.value.trim(); });
       const falta = [...document.querySelectorAll("[data-pcm][required]")].find(i=>!i.value.trim());
       if(falta){ falta.focus(); return aviso("Preencha o campo pedido"); }
       fim(vals);
@@ -66514,10 +66522,10 @@ function tqDesenhar(casoId){
   const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
   if(!el || !q) return;
   const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
-  el.hidden = !q.abertas.length && !pc;
+  el.hidden = !q.abertas.length && !pc && !podeGravarCaso();   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
   if(el.hidden) return;
-  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span>${pc && podeGravarCaso() ? `
-    <button type="button" class="btn-mini un-mais" onclick="novaTarefaPreCaso('${casoId}')" title="Nova tarefa do caso em formação, com data">+ Tarefa<span class="sr-only">: nova tarefa do caso em formação</span></button>` : ""}</div>
+  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span>${podeGravarCaso() ? `
+    <button type="button" class="btn-mini un-mais" onclick="novaTarefaPreCaso('${casoId}')" title="Nova tarefa do caso, com data e quem faz">+ Tarefa<span class="sr-only">: nova tarefa do caso</span></button>` : ""}</div>
     ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
@@ -66525,17 +66533,20 @@ function tqDesenhar(casoId){
 // F1180 · o caso em formação ganha o Tarefa do cartão, como as etapas do Escritório: a tarefa é de quem a cria, com a data
 async function novaTarefaPreCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso()) return;
+  // F1254 · + Tarefa em todo caso (pedido do Paulo, 13.12): uma ou mais pessoas fazem, cada uma com a sua linha na mesma data
   const v = await pedirPc("Nova tarefa", `<label>Tarefa <input type="text" data-pcm="titulo" maxlength="160" required placeholder="ex.: ligar para conferir o CNIS"></label>
-    <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>`, "Criar");
+    <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>
+    <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>`, "Criar");
   if(!v) return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v.prazo || "")) return aviso("Informe a data da tarefa");
+  const quem = (v.quem || eu.id).split(",").filter(Boolean);
   let and;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:v.titulo, ao_todo:true})}) || [];   // F1022 · a anotação vai ao To Do
-    const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})}) || [];
-    tarefaNaMemoria(tf);
+    const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})))}) || [];
+    tfs.forEach(tarefaNaMemoria);
   }catch(e){
     // sem a tarefa, a anotação que nasceu para ela sai também: o "tente de novo" não deixa anotação repetida
     if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
