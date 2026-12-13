@@ -79,7 +79,7 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   conf("a lista tem o link Automáticas", lista.includes("Automáticas"));
   await p.evaluate(() => { const d = document.querySelector(".zl-mais"); if (d) d.open = true; }); await p.click('[data-zf="auto"]');
   conf("a fila Automáticas mostra o robô de outra empresa", (await p.textContent(".zl-lista")).includes("Banco X"));
-  await p.evaluate(() => { const d = document.querySelector(".zl-mais"); if (d) d.open = true; }); await p.click('[data-zf="fim"]');
+  await p.click('.zl-filas [data-zf="fim"]');   // F1252 · Encerradas virou aba
   conf("e as Encerradas não o misturam", !(await p.textContent(".zl-lista")).includes("Banco X"));
   // F335 · o aviso no aparelho fica no ⋯ da lista, e o toque na notificação abre a conversa
   conf("F335 · o ⋯ tem Avisar neste aparelho", (await p.textContent(".zl-mais")).includes("Avisar neste aparelho"));
