@@ -8062,7 +8062,7 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.57</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.59</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -48577,6 +48577,8 @@ function blocoFatos(k){
   return `<section class="fatos fatos-processo">
     <div class="fatos-topo">
       <h3>${esc(tituloCaso(k))}</h3>
+      ${/* F1229 · o Encerrar no alto do caso, ao lado do título (pedido do Paulo, 13.12) */""}${k.fase!=="encerrado" && !ehPreCaso(k) && k.fase!=="pagamento"
+        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>` : ""}
       ${/* F69 · a espécie mora NA FRENTE do nome (só o B+número), com o ✎
            abrindo a lista das espécies cabíveis — o quadro ESPÉCIE saiu */""}
       <span class="esp-cod" id="fx-especie-${k.id}">${k.especie
@@ -48709,7 +48711,8 @@ function acoesDoCaso(k){
         co?` por ${esc(co.nome.split(" ")[0])}`:""}${
         k.encerrado_em?` · ${fmtTS(k.encerrado_em)} ${horaSP(k.encerrado_em)}`:""}</span>
        <button class="btn-mini" onclick="reabrirCaso('${k.id}')"
-         title="encerrou por erro ou o caso voltou a andar? Reabre na lista de origem, com registro de quem reabriu">↺ reabrir</button>`)(D.colPorId.get(k.encerrado_por))
+         title="encerrou por erro ou o caso voltou a andar? Reabre na lista de origem, com registro de quem reabriu">↺ reabrir</button>${ehIncapacidade(k) && !ehPreCaso(k) ? `<button class="btn-mini" onclick="acompanharCaso('${k.id}')"
+         title="o caso fica encerrado; abre um pré-caso ligado a ele com a providência e a data (ex.: relatório médico)">Acompanhar<span class="sr-only"> após o encerramento</span></button>` : ""}`)(D.colPorId.get(k.encerrado_por))
     : `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')"
          title="encerrar: resultado + honorários — fica registrado quem encerrou e quando">✔ Encerrar<span class="sr-only"> caso</span></button>`}`;
 }
@@ -56264,6 +56267,11 @@ async function reabrirCaso(casoId){
   aviso(`Caso reaberto — de volta a ${lista} ✔`);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
+// F1229 · motivos do encerramento sem êxito, lista fechada para a contagem da produção
+const MOTIVOS_ENC = ["Sem incapacidade na perícia","Falta de qualidade de segurado","Falta de carência","Tempo de contribuição insuficiente",
+  "Idade não atingida","Renda acima do limite","Falta de documento","Cliente desistiu","Perda de prazo","Outro"];
+// shortcut: a instância sai da fase do caso no encerramento; caso fundido de várias fases conta a última
+const instanciaDoCaso = k => /judic|sentenc|tribun|cumpr/.test(k.fase||"") || k.processo ? "judicial" : /consel|crps|recurso/.test(k.fase||"") || (k.crps_nups||[]).length ? "crps" : "inss";
 function janelaEncerrar(casoId){
   fecharJanela();
   const k=D.casoPorId.get(casoId);
@@ -56273,6 +56281,7 @@ function janelaEncerrar(casoId){
     <h3>✔ Encerrar: ${esc(tituloCaso(k))}</h3>
     <p class="meio-sub">Qual foi o resultado?</p>
     <div class="form-linha">${Object.entries(ROT).map(([r,n])=>`<button class="btn-res" data-res="${r}">${n}</button>`).join("")}</div>
+    <label id="jan-mot" style="display:none;margin-top:10px">Motivo <select id="jan-motivo"><option value="">escolha o motivo</option>${MOTIVOS_ENC.map(m=>`<option>${m}</option>`).join("")}</select></label>
     <div id="jan-hon" style="display:none;margin-top:12px;border-top:1px solid var(--borda);padding-top:10px">
       <p class="meio-sub">O caso gerou honorários?</p>
       <div class="form-linha">
@@ -56300,7 +56309,11 @@ function janelaEncerrar(casoId){
     resultado=b.dataset.res;
     div.querySelectorAll("[data-res]").forEach(x=>x.style.outline = x===b ? "2px solid var(--azul)" : "");
     document.getElementById("jan-hon").style.display="block";
+    document.getElementById("jan-mot").style.display = ["indeferido","desistencia"].includes(resultado) ? "block" : "none";
   });
+  // F1229 · os dados da produção: resultado (coluna própria), motivo, instância e acompanhamento
+  const encDados=()=>{ const m=document.getElementById("jan-motivo"); return {motivo:(["indeferido","desistencia"].includes(resultado) && m && m.value)||null,
+    instancia:instanciaDoCaso(k), beneficio:k.especie||k.beneficio||null, acompanha:false}; };
 
   // pergunta 3, no lugar da janela: abrir o próximo caso deste cliente?
   const perguntaCasoNovo=(feito)=>{
@@ -56312,6 +56325,7 @@ function janelaEncerrar(casoId){
         encerra um requerimento e o próximo já começa.</p>
       <div class="form-linha" style="margin-top:10px">
         <button id="jan-novo" title="＋ Abrir caso novo"><span aria-hidden="true">＋ Caso</span><span class="sr-only">＋ Abrir caso novo</span></button>
+        ${ehIncapacidade(k) ? `<button id="jan-acomp" title="o caso fica encerrado; abre um pré-caso ligado a ele com a providência e a data">Acompanhar</button>` : ""}
         <button class="btn-mini" id="jan-nao">agora não</button>
       </div>
     </div>`;
@@ -56322,6 +56336,8 @@ function janelaEncerrar(casoId){
       const ben=document.getElementById("nk-ben");
       if(ben){ ben.value=k.beneficio||""; ben.focus(); }
     };
+    const bAc=document.getElementById("jan-acomp");
+    if(bAc) bAc.onclick=async()=>{ fecharJanela(); plim(); await acompanharCaso(k.id); };
     document.getElementById("jan-nao").onclick=()=>{
       fecharJanela(); plim(); montarSidebar();
       if(clienteAberto) abrirFicha(clienteAberto);
@@ -56335,11 +56351,11 @@ function janelaEncerrar(casoId){
     k.encerrado_por=eu.id;
     // quem encerrou fica no caso; num banco sem a coluna (schema atrasado),
     // grava sem ela em vez de deixar o caso aberto
-    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id};
+    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id, encerramento:encDados()};
     try{
-      await patchCaso(k.id, corpo);
+      await patchCaso(k.id, corpo); k.encerramento=corpo.encerramento;
     }catch(e){
-      delete corpo.encerrado_por; k.encerrado_por=null;
+      delete corpo.encerrado_por; delete corpo.encerramento; k.encerrado_por=null;
       await patchCaso(k.id, corpo);
     }
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -56358,7 +56374,9 @@ function janelaEncerrar(casoId){
     if(!resultado) return aviso("Escolha o resultado primeiro");
     if(!modoSegue){
       k.fase="pagamento"; k.resultado=resultado;
-      await patchCaso(k.id, {fase:"pagamento", resultado});
+      const enc=encDados();
+      try{ await patchCaso(k.id, {fase:"pagamento", resultado, encerramento:enc}); k.encerramento=enc; }
+      catch(e){ await patchCaso(k.id, {fase:"pagamento", resultado}); }
     } else {
       k.resultado=resultado;
       await patchCaso(k.id, {resultado});
@@ -66235,6 +66253,36 @@ async function novaTarefaPreCaso(casoId){
   if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   aviso("Tarefa criada ✔", false);
   await tqCarregar(k); repintarFicha();
+}
+// F1228 · o caso de incapacidade encerrado que segue em acompanhamento (documento médico, nova providência): o caso fica
+// encerrado e nasce um pré-caso ligado a ele (de_caso), com a tarefa na data; o cliente volta a ativo. A tarefa não vai
+// ao To Do (ao_todo falso): a tarefa do caso anterior segue a única do cliente lá
+async function acompanharCaso(casoId){
+  const k = D.casoPorId.get(casoId), c = k && D.cliPorId.get(k.cliente_id); if(!c || !podeGravarCaso()) return;
+  const v = await pedirPc("Acompanhar após o encerramento", `<p class="meio-sub">O caso fica encerrado; nasce um pré-caso ligado a ele, com a providência na data.</p>
+    <label>Providência <input type="text" data-pcm="prov" maxlength="160" required placeholder="ex.: conferir se o médico forneceu o relatório"></label>
+    <label>Data <input type="date" data-pcm="data" min="${hoje()}" required></label>`, "Acompanhar");
+  if(!v) return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.data||"")) return aviso("Informe a data");
+  const id = "pc_"+Date.now().toString(36);
+  if(!await gravarPrecasos(c.id, [...precasosDe(c), {id, especie:k.beneficio||"", natureza:"", marc:{}, honorarios:"", quem:eu.id, em:hoje(),
+    de_caso:k.id, acomp:{data:v.data, providencia:v.prov}}])) return;
+  const pc = precasosDe(c).find(p=>p.id===id), cid = pc && pc.caso_id;
+  if(!cid) return aviso("Pré-caso criado, mas sem a tarefa: crie-a no pré-caso");
+  let and;
+  try{
+    [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:cid, autor_id:eu.id, texto:`${v.prov} (acompanhamento do caso ${String(k.id).slice(0,8)}, encerrado)`, ao_todo:false})}) || [];
+    const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({andamento_id:and.id, caso_id:cid, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:v.data, natureza:"compromisso"})}) || [];
+    tarefaNaMemoria(tf);
+  }catch(e){
+    if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
+    return aviso("Pré-caso criado, mas a tarefa não gravou: crie-a no pré-caso");
+  }
+  try{ const enc={...(k.encerramento||{}), acompanha:true, acompanha_pc:id}; await patchCaso(k.id, {encerramento:enc}); k.encerramento=enc; }catch(e){}   // F1229
+  aviso(`Acompanhamento aberto: ${fmtBarra(v.data)}`, false);
+  montarSidebar(); if(clienteAberto===c.id) repintarFicha();
 }
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
 async function tqConcluir(casoId, id, feita){

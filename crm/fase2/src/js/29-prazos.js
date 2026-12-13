@@ -12,7 +12,8 @@ function acoesDoCaso(k){
         co?` por ${esc(co.nome.split(" ")[0])}`:""}${
         k.encerrado_em?` · ${fmtTS(k.encerrado_em)} ${horaSP(k.encerrado_em)}`:""}</span>
        <button class="btn-mini" onclick="reabrirCaso('${k.id}')"
-         title="encerrou por erro ou o caso voltou a andar? Reabre na lista de origem, com registro de quem reabriu">↺ reabrir</button>`)(D.colPorId.get(k.encerrado_por))
+         title="encerrou por erro ou o caso voltou a andar? Reabre na lista de origem, com registro de quem reabriu">↺ reabrir</button>${ehIncapacidade(k) && !ehPreCaso(k) ? `<button class="btn-mini" onclick="acompanharCaso('${k.id}')"
+         title="o caso fica encerrado; abre um pré-caso ligado a ele com a providência e a data (ex.: relatório médico)">Acompanhar<span class="sr-only"> após o encerramento</span></button>` : ""}`)(D.colPorId.get(k.encerrado_por))
     : `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')"
          title="encerrar: resultado + honorários — fica registrado quem encerrou e quando">✔ Encerrar<span class="sr-only"> caso</span></button>`}`;
 }
