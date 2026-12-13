@@ -4,7 +4,7 @@
 const podeEstrutural = () => !!eu && (eu.papel==="admin" || !!eu.gestor_zap);   // fundir, mover, dividir, excluir
 const HIST_REVERTER = {};
 // editar campo: quem edita reverte; ações estruturais (excluir, mover, fundir...): administrador e gestor
-const podeReverter = h => (h.acao==="editar" || h.entidade==="anotacao" && !!eu && h.autor_id===eu.id) ? !!eu && !(typeof soLeitura==="function" && soLeitura()) : podeEstrutural();
+const podeReverter = h => (h.acao==="editar" || h.acao==="ocultar" || h.entidade==="anotacao" && !!eu && h.autor_id===eu.id) ? !!eu && !(typeof soLeitura==="function" && soLeitura()) : podeEstrutural();
 async function histRegistrar(entidade, registroId, acao, antes, depois, campo){
   try{
     await api(`/rest/v1/historico_edicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -15,11 +15,11 @@ async function histLer(entidade, registroId){
   try{ return await api(`/rest/v1/historico_edicoes?entidade=${entidade==="caso" ? "in.(caso,processo,documento,anotacao,tarefa)" : "eq."+entidade}&registro_id=eq.${encodeURIComponent(registroId)}&order=criado_em.desc&limit=50`) || []; }
   catch(e){ return []; }
 }
-const HIST_ACAO = {editar:"Editou", excluir:"Excluiu", restaurar:"Restaurou", fundir:"Fundiu", mover:"Moveu", reverter:"Reverteu"};
+const HIST_ACAO = {editar:"Editou", excluir:"Excluiu", restaurar:"Restaurou", fundir:"Fundiu", mover:"Moveu", reverter:"Reverteu", dividir:"Dividiu"};
 async function verHistorico(entidade, registroId, titulo){
   const hs = await histLer(entidade, registroId);
   const quem = h => { const co = D.colPorId.get(h.autor_id); return co ? esc(co.nome.split(" ")[0]) : "—"; };
-  const rot = h => h.entidade==="documento" ? `Arquivo "${esc(h.campo||"")}": ${h.acao==="mover" ? "movido a outro caso" : "renomeado para \""+esc((h.depois||{}).nome||"")+"\""}` : h.entidade==="processo" && typeof COR_ROT!=="undefined" && COR_ROT[h.acao] ? `Processo: ${COR_ROT[h.acao].toLowerCase()} ${esc(((h.antes||{}).d)||"")}` : h.entidade==="anotacao" ? `Anotação ${({excluir:"apagada", mover:"levada a outro caso", restaurar:"restaurada", reverter:"revertida"})[h.acao]||esc(h.acao)}:`
+  const rot = h => h.entidade==="documento" ? `Arquivo "${esc(h.campo||"")}": ${h.acao==="mover" ? "movido a outro caso" : h.acao==="ocultar" ? "ocultado" : "renomeado para \""+esc((h.depois||{}).nome||"")+"\""}` : h.entidade==="processo" && typeof COR_ROT!=="undefined" && COR_ROT[h.acao] ? `Processo: ${COR_ROT[h.acao].toLowerCase()} ${esc(((h.antes||{}).d)||"")}` : h.entidade==="anotacao" ? `Anotação ${({excluir:"apagada", mover:"levada a outro caso", restaurar:"restaurada", reverter:"revertida"})[h.acao]||esc(h.acao)}:`
     : h.entidade==="tarefa" ? `Tarefa: data de ${esc(fmtBarra((h.antes||{}).lembrar_em)||"—")} para ${esc(fmtBarra((h.depois||{}).lembrar_em)||"—")}` : HIST_ACAO[h.acao]||esc(h.acao);
   const linha = h => `<li>${rot(h)}${h.campo && !["documento","tarefa"].includes(h.entidade)?` ${esc(h.campo)}`:""} <span class="meio-sub">${quem(h)} · ${fmtTS(h.criado_em)}</span>
     ${h.revertido_em ? `<span class="meio-sub">revertido</span>`

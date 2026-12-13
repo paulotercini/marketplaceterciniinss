@@ -60,7 +60,8 @@ const podeArq = a => !!a && !!eu && (a.autor_id===eu.id || podeEstrutural());
 function botoesArq(a){
   if(!podeArq(a)) return "";
   return `<button class="btn-mini" onclick="moverArq('${a.id}')" title="Mover este arquivo para outro caso">Mover</button>`
-    + `<button class="btn-mini" onclick="renomearArq('${a.id}')" title="Trocar o nome do arquivo">Renomear</button>`;
+    + `<button class="btn-mini" onclick="renomearArq('${a.id}')" title="Trocar o nome do arquivo">Renomear</button>`
+    + `<button class="btn-mini" onclick="ocultarArq('${a.id}')" title="Tira o arquivo das listas; volta pelo Ocultos ou pelo Histórico">Ocultar</button>`;
 }
 async function gsGravarArq(a, mudar){
   await api(`/rest/v1/anexos?id=eq.${a.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(mudar)});
@@ -102,3 +103,68 @@ const histArq = async h => { const {id, ...antes} = h.antes||{}, a = (D.anexos||
   if(typeof repintarFicha==="function") repintarFicha(); };
 HIST_REVERTER["documento:mover"] = histArq;
 HIST_REVERTER["documento:editar"] = histArq;
+// F1244 · Ocultar o arquivo: sai das listas da ficha (exclusão lógica) e volta pelo Ocultos ou pelo Histórico
+async function ocultarArq(id){
+  const a = (D.anexos||[]).find(x=>x.id===id); if(!podeArq(a)) return;
+  try{ await gsGravarArq(a, {oculto:true}); }catch(e){ return aviso("Não foi possível ocultar. Tente de novo."); }
+  D.anexos = D.anexos.filter(x=>x!==a); (D.anexosOcultos = D.anexosOcultos||[]).push(a);
+  await histRegistrar("documento", a.caso_id, "ocultar", {id:a.id, oculto:false}, {oculto:true}, a.nome);
+  fecharCaixa(); repintarFicha(); avisoDesfazer("Arquivo ocultado.", ()=>mostrarArq(a.id));
+}
+async function mostrarArq(id){
+  await api(`/rest/v1/anexos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({oculto:false})});
+  const a = (D.anexosOcultos||[]).find(x=>x.id===id);
+  if(a){ a.oculto = false; D.anexosOcultos = D.anexosOcultos.filter(x=>x!==a); (D.anexos = D.anexos||[]).unshift(a); }
+  fecharCaixa(); if(typeof repintarFicha==="function") repintarFicha();
+}
+HIST_REVERTER["documento:ocultar"] = h => mostrarArq(h.antes.id);
+function botaoOcultos(casoId){
+  const n = (D.anexosOcultos||[]).filter(a=>!casoId || a.caso_id===casoId).length;
+  return n ? `<button class="btn-mini" onclick="verOcultos('${casoId||""}')" title="Arquivos ocultados neste caso">Ocultos (${n})</button>` : "";
+}
+function verOcultos(casoId){
+  const as = (D.anexosOcultos||[]).filter(a=>!casoId || a.caso_id===casoId);
+  caixa(`<h3 style="margin:0 0 6px">Arquivos ocultos</h3>${as.length ? `<ul>${as.map(a=>`<li>${esc(a.nome)} <span class="meio-sub">${fmtTS(a.criado_em)}</span>
+    ${podeArq(a)?`<button class="btn-mini" onclick="mostrarArq('${a.id}')">Mostrar</button>`:""}</li>`).join("")}</ul>` : `<p class="meio-sub">Nenhum arquivo oculto.</p>`}`);
+}
+
+// F1244 · Dividir o caso: caso novo do mesmo cliente, que recebe as anotações marcadas com respostas, documentos e tarefas
+function dividirCaso(id){
+  const k = D.casoPorId.get(id); if(!k || !podeEstrutural()) return;
+  const ands = (D._andsFicha||[]).filter(a=>a.caso_id===id && !a.excluir && !a.responde_a);
+  caixa(`<h3 style="margin:0 0 6px">Dividir o caso</h3>
+    <p class="meio-sub">Cria um caso do mesmo cliente e leva a ele as anotações marcadas, com respostas, documentos e tarefas.</p>
+    <label class="aq-campo">Título do caso novo<input id="gs-titulo" class="aq-inp" value="${esc(tituloCaso(k))}"></label>
+    <div class="gs-ands" style="max-height:300px;overflow:auto">${ands.map(a=>`<label class="aq-ck" style="display:block"><input type="checkbox" data-gsand="${a.id}"> ${esc(fmtTS(a.criado_em))} · ${esc(trechoAnot(a.texto))}</label>`).join("")}</div>
+    <div class="form-linha" style="margin-top:8px"><button class="btn-mini forte" style="margin-left:auto" onclick="dividirCasoOk('${id}')">Dividir</button></div>`);
+}
+async function gsLevarAnds(ids, casoId){
+  if(!ids.length) return;
+  const mudar = {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:casoId})}, l = ids.join(",");
+  await api(`/rest/v1/andamentos?id=in.(${l})`, mudar);
+  await api(`/rest/v1/anexos?andamento_id=in.(${l})`, mudar).catch(()=>{});
+  await api(`/rest/v1/andamento_tarefas?andamento_id=in.(${l})`, mudar).catch(()=>{});
+}
+async function dividirCasoOk(id){
+  const k = D.casoPorId.get(id); if(!k || !podeEstrutural()) return;
+  const sel = [...document.querySelectorAll("[data-gsand]:checked")].map(i=>i.dataset.gsand);
+  const titulo = ((document.getElementById("gs-titulo")||{}).value||"").trim() || tituloCaso(k);
+  const ids = [...sel, ...(D._andsFicha||[]).filter(a=>sel.includes(a.responde_a)).map(a=>a.id)];
+  let novo;
+  try{ [novo] = await api(`/rest/v1/casos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({cliente_id:k.cliente_id, titulo, fase:k.fase, beneficio:k.beneficio||null, especie:k.especie||null, area:k.area||null})}) || [];
+    if(!novo) throw new Error("sem caso");
+    for(const cid of (D.atrDoCaso.get(k.id)||[])) await api(`/rest/v1/atribuicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({caso_id:novo.id, colaborador_id:cid})}).catch(()=>{});
+    await gsLevarAnds(ids, novo.id); }
+  catch(e){ return aviso("Não foi possível dividir. Tente de novo."); }
+  const antes = {novo:novo.id, ids};
+  await histRegistrar("caso", k.id, "dividir", antes, {caso_id:novo.id}, titulo);
+  fecharCaixa(); await carregar(); montarSidebar(); casoSel = novo.id; await abrirFicha(k.cliente_id);
+  avisoDesfazer("Caso dividido.", ()=>HIST_REVERTER["caso:dividir"]({registro_id:k.id, antes}));
+}
+HIST_REVERTER["caso:dividir"] = async h => {
+  await gsLevarAnds(h.antes.ids||[], h.registro_id);
+  await gravarExcluidoCaso(h.antes.novo, marcaExclusao());
+  await recarregarExclusao();
+};
