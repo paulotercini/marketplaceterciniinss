@@ -60,8 +60,7 @@ const podeArq = a => !!a && !!eu && (a.autor_id===eu.id || podeEstrutural());
 function botoesArq(a){
   if(!podeArq(a)) return "";
   return `<button class="btn-mini" onclick="moverArq('${a.id}')" title="Mover este arquivo para outro caso">Mover</button>`
-    + `<button class="btn-mini" onclick="renomearArq('${a.id}')" title="Trocar o nome do arquivo">Renomear</button>`
-    + `<button class="btn-mini" onclick="ocultarArq('${a.id}')" title="Tira o arquivo das listas; volta pelo Ocultos ou pelo Histórico">Ocultar</button>`;
+    + `<button class="btn-mini" onclick="renomearArq('${a.id}')" title="Trocar o nome do arquivo">Renomear</button>`;
 }
 async function gsGravarArq(a, mudar){
   await api(`/rest/v1/anexos?id=eq.${a.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(mudar)});
@@ -103,30 +102,8 @@ const histArq = async h => { const {id, ...antes} = h.antes||{}, a = (D.anexos||
   if(typeof repintarFicha==="function") repintarFicha(); };
 HIST_REVERTER["documento:mover"] = histArq;
 HIST_REVERTER["documento:editar"] = histArq;
-// F1244 · Ocultar o arquivo: sai das listas da ficha (exclusão lógica) e volta pelo Ocultos ou pelo Histórico
-async function ocultarArq(id){
-  const a = (D.anexos||[]).find(x=>x.id===id); if(!podeArq(a)) return;
-  try{ await gsGravarArq(a, {oculto:true}); }catch(e){ return aviso("Não foi possível ocultar. Tente de novo."); }
-  D.anexos = D.anexos.filter(x=>x!==a); (D.anexosOcultos = D.anexosOcultos||[]).push(a);
-  await histRegistrar("documento", a.caso_id, "ocultar", {id:a.id, oculto:false}, {oculto:true}, a.nome);
-  fecharCaixa(); repintarFicha(); avisoDesfazer("Arquivo ocultado.", ()=>mostrarArq(a.id));
-}
-async function mostrarArq(id){
-  await api(`/rest/v1/anexos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({oculto:false})});
-  const a = (D.anexosOcultos||[]).find(x=>x.id===id);
-  if(a){ a.oculto = false; D.anexosOcultos = D.anexosOcultos.filter(x=>x!==a); (D.anexos = D.anexos||[]).unshift(a); }
-  fecharCaixa(); if(typeof repintarFicha==="function") repintarFicha();
-}
-HIST_REVERTER["documento:ocultar"] = h => mostrarArq(h.antes.id);
-function botaoOcultos(casoId){
-  const n = (D.anexosOcultos||[]).filter(a=>!casoId || a.caso_id===casoId).length;
-  return n ? `<button class="btn-mini" onclick="verOcultos('${casoId||""}')" title="Arquivos ocultados neste caso">Ocultos (${n})</button>` : "";
-}
-function verOcultos(casoId){
-  const as = (D.anexosOcultos||[]).filter(a=>!casoId || a.caso_id===casoId);
-  caixa(`<h3 style="margin:0 0 6px">Arquivos ocultos</h3>${as.length ? `<ul>${as.map(a=>`<li>${esc(a.nome)} <span class="meio-sub">${fmtTS(a.criado_em)}</span>
-    ${podeArq(a)?`<button class="btn-mini" onclick="mostrarArq('${a.id}')">Mostrar</button>`:""}</li>`).join("")}</ul>` : `<p class="meio-sub">Nenhum arquivo oculto.</p>`}`);
-}
+// F1249 · todos os arquivos ficam visíveis (pedido do Paulo, 13.12.2026): o Ocultar saiu; o Reverter de ocultação antiga apenas limpa a marca
+HIST_REVERTER["documento:ocultar"] = async h => { await api(`/rest/v1/anexos?id=eq.${h.antes.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({oculto:false})}); if(typeof repintarFicha==="function") repintarFicha(); };
 
 // F1244 · Dividir o caso: caso novo do mesmo cliente, que recebe as anotações marcadas com respostas, documentos e tarefas
 function dividirCaso(id){

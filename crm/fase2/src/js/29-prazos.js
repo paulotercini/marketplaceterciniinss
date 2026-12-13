@@ -253,7 +253,6 @@ function composerCaso(k){
       title="reabre na lista de origem, com registro de quem reabriu">↺ Reabrir<span class="sr-only"> o caso</span></button> para voltar a comentar.</p>`
       : (k.fase==="encerrado" ? `<p class="meio-sub" style="margin:2px 0 4px">Caso encerrado com honorário em aberto: anote aqui a cobrança e a conversa sobre ela.</p>` : "") + escrever}
   </div>
-  ${caixaArquivos(k)}
   ${/* os comentários do INSS têm aba própria (🌻) e os movimentos do PJe
        têm a aba ⚖️ CNJ; aqui fica só a conversa do escritório — misturados,
        ninguém achava nem uma coisa nem outra */""}

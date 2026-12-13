@@ -345,8 +345,9 @@ html[data-tema="v10"] .tf-nt.on{background:var(--laranja-f);border-color:var(--l
 html[data-tema="v10"] .tf-nt[data-nat="lembrete"].on{background:var(--p-ambar-3);border-color:var(--cinza-claro);color:var(--cinza)}
 html[data-tema="v10"] .fixo-caso{border-radius:10px;border:none}
 /* F155 · a faixa do comentário fixo sobre as duas colunas, como nota em itálico */
-html[data-tema="v10"] .fixo-caso{margin:0 0 14px;padding:10px 14px;border-radius:0 10px 10px 0;border-left:3px solid var(--prox);align-items:center}
-html[data-tema="v10"] .fixo-caso .fixo-txt{font-style:italic;font-weight:500;font-size:14px}
+html[data-tema="v10"] .fixo-caso{margin:0 0 14px;padding:12px 16px;border-radius:0 10px 10px 0;border-left:4px solid var(--p-ambar-10);background:var(--p-ambar-5);color:var(--p-ambar-13);align-items:center}
+html[data-tema="v10"] .fixo-caso .fixo-txt{font-weight:600;font-size:15px}
+html[data-tema="v10"] .fixo-caso .fixo-de{color:var(--p-ambar-12)}
 html[data-tema="v10"] .fixar-caso{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;padding:4px 10px;border:1px dashed var(--borda);border-radius:8px;background:none;color:var(--cinza);font-size:12px;cursor:pointer}
 @media (hover:hover){html[data-tema="v10"] .fixar-caso:hover{color:var(--prox);border-color:var(--prox)}}
 html[data-tema="v10"] .painel[data-p="2"] .caso{border:none;background:var(--p-ambar-3);border-radius:10px}
@@ -5000,5 +5001,7 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
 .cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .mh-sug{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;max-height:280px;overflow:auto}.mh-op{text-align:left;justify-content:flex-start}.mh-novo{font-style:italic}   /* F1246 */
 .cor-arq-lin{margin:8px 0 0;text-align:right}
+html[data-tema="v10"] .caso-arq .arq-cab{display:flex;align-items:center;gap:8px}   /* F1249 */
+html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:auto}
 </style>
 </head>

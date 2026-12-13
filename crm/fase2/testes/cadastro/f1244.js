@@ -1,4 +1,4 @@
-// F1244 · autonomia, lote 2 (complemento): ocultar arquivo e dividir caso, com Histórico. Banco simulado e dados fictícios. Uso: node f1242.js
+// F1244 · autonomia, lote 2 (complemento): dividir caso (o Ocultar saiu no F1249), com Histórico. Banco simulado e dados fictícios. Uso: node f1242.js
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -91,19 +91,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   const { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c1, k1);
   const caso = id => T.casos.find(k => k.id === id);
-  // ── arquivo: Ocultar, Ocultos e Reverter ──
-  await p.evaluate(id => ocultarArq(id), ARQ.id); await p.waitForTimeout(500);
-  conf("Ocultar marca o arquivo e o tira da lista", T.anexos[0].oculto === true && await p.locator(".arq-it", { hasText: "laudo.pdf" }).count() === 0);
-  conf("a ficha mostra Ocultos (1)", await p.locator("button", { hasText: "Ocultos (1)" }).count() >= 1);
-  await p.locator("button", { hasText: "Ocultos (1)" }).first().click(); await p.waitForTimeout(200);
-  await p.locator("button.btn-mini", { hasText: "Mostrar" }).click(); await p.waitForTimeout(500);
-  conf("Mostrar devolve o arquivo", T.anexos[0].oculto === false && await p.locator(".arq-it", { hasText: "laudo.pdf" }).count() >= 1);
-  await p.evaluate(id => ocultarArq(id), ARQ.id); await p.waitForTimeout(500);
-  await p.evaluate(kid => verHistorico("caso", kid), k1.id); await p.waitForTimeout(400);
-  conf("o Histórico mostra o arquivo ocultado", await p.locator("li", { hasText: 'Arquivo "laudo.pdf": ocultado' }).count() >= 1);
-  await p.locator("button", { hasText: "Reverter" }).first().click(); await p.waitForTimeout(700);
-  conf("Reverter mostra o arquivo de novo", T.anexos[0].oculto === false);
+  // ── arquivo: o Ocultar saiu (F1249, todos os arquivos visíveis) ──
+  conf("o arquivo aparece e não há Ocultar", await p.locator(".arq-it", { hasText: "laudo.pdf" }).count() >= 1 && await p.locator(".arq-it button", { hasText: "Ocultar" }).count() === 0);
   // ── caso: Dividir e Reverter ──
+  await p.evaluate(() => fecharCaixa());   // o seletor "Em qual caso registrar?" (cliente com 2 casos) fechava pelo Ocultar
   await p.locator(".lc-gestao-bt").click(); await p.waitForTimeout(300);
   conf("Gestão do caso tem Dividir", await p.locator(".lc-gestao button", { hasText: "Dividir" }).count() === 1);
   const nCasos = T.casos.length;
