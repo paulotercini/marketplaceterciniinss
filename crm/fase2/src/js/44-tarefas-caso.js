@@ -28,8 +28,12 @@ async function tqCarregar(k){
   const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r), ids: r.ids || [], quem: r.quem || [r.colaborador_id].filter(Boolean)});
   rows = tqJuntar(rows);
   // F1009 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
-  const todo = k.todo_task_id && k.todo_prazo && k.fase!=="encerrado" && !rows.some(r=>!r.concluida_em && r.lembrar_em===k.todo_prazo) && !(fatal && fatal.lembrar_em===k.todo_prazo)
-    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:k.todo_prazo, colaborador_id:(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])[0], titulo:"Concluir em do Microsoft To Do"} : null;
+  // F1228 · a data reagendada no CRM (casos.prazo de hoje em diante, a caminho do To Do pela ponte) vale na hora; com prazo fatal
+  // do CRM em casos.prazo, a data do To Do é outra e muda apenas no To Do (soTodo)
+  const pzFatal = fatal || rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo);
+  const dTodo = !pzFatal && k.prazo && k.prazo>=hoje() ? k.prazo : k.todo_prazo;
+  const todo = k.todo_task_id && dTodo && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
+    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, colaborador_id:(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])[0], titulo:"Concluir em do Microsoft To Do"} : null;
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
@@ -37,6 +41,16 @@ async function tqCarregar(k){
   tqDesenhar(k.id);
 }
 
+// F1228 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
+// diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
+const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (!t.titulo && t.lembrar_em>=hoje())));
+// o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
+function tqItem(k, r){
+  const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
+  return String(r.id).startsWith("fatal-") ? {...base, fatal:true, andId:r.andamentos && r.andamentos.id}
+    : r.natureza==="todo" ? {...base, selo:k.prazo && (k.ronda||{}).despacho?.prazo===k.prazo ? "Volta à fila" : "Prazo do Microsoft To Do"}
+    : {...base, tc:r, fatal:r.natureza==="fatal", selo:"Tarefa"};
+}
 // F1107 · uma tarefa, vários atribuídos (pedido do Paulo, 06.12.2026): cada pessoa tem a sua linha em andamento_tarefas
 // (é ela que leva a tarefa às listas de quem faz); o cartão junta as linhas da mesma anotação, data e natureza numa tarefa só
 function tqJuntar(rows){
@@ -85,17 +99,19 @@ function tqAvatar(id){
 }
 
 function tqLinha(casoId, r, feita){
-  const fat = r.natureza==="fatal";
+  const fat = r.natureza==="fatal", k = D.casoPorId.get(casoId);
   return `<div class="tq-it${feita?" tq-feita":""}" data-tq="${r.id}">
     <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":r.natureza==="todo"?"To Do":"Tarefa"}</span>
     <div class="tq-txt"><span class="tq-data">${r.lembrar_em ? tqDataLinha(r.lembrar_em) : "sem data"}</span>${!feita && r.lembrar_em ? tqConta(r.lembrar_em) : ""}
       <div class="tq-desc">${esc(r.desc)}</div></div>
     ${!feita && r.ids.length ? `<button type="button" class="tq-imp${r.importante?" on":""}" onclick="tqImportante('${casoId}','${r.id}')" title="Importante" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA}</button>` : `<span></span>`}
     <span class="tq-avs">${r.quem.map(tqAvatar).join("")}</span>
-    ${/* F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo e o Responder (pedido do Paulo, 06.12.2026) */""}${feita
+    ${/* F1105 · Abrir mostra a ficha à direita com a anotação do prazo e o Responder (pedido do Paulo, 06.12.2026)
+         F1228 · toda linha aberta tem Abrir, a do Microsoft To Do também, e Reagendar; o prazo fatal pede registro, e não data nova (pedido do Paulo, 13.12.2026) */""}${feita
       ? (podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',false)">Desfazer</button>` : `<span></span>`)
-      : r.natureza==="todo" ? `<span></span>`   // a data do Microsoft To Do não é específica como a do CRM: sem Abrir (Paulo, 06.12.2026)
-      : `<button type="button" class="btn-mini" onclick="tqAbrir('${casoId}','${r.id}')" title="Abrir a ficha à direita com a anotação do prazo">Abrir</button>`}
+      : r.soTodo ? `<span class="tq-bts"><a class="btn-mini" href="${linkTodo(k)}" target="_blank" rel="noopener" title="Abrir a tarefa no Microsoft To Do">Abrir</a></span>`
+      : `<span class="tq-bts"><button type="button" class="btn-mini" onclick="tqAbrir('${casoId}','${r.id}')" title="Abrir a ficha à direita com a anotação do prazo">Abrir</button>${
+        podeGravarCaso() && k && reagendavel(tqItem(k, r)) ? `<button type="button" class="btn-mini" onclick="tqReagendar('${casoId}','${r.id}')" title="Mudar a data">Reagendar</button>` : ""}</span>`}
   </div>`;
 }
 
@@ -153,13 +169,20 @@ async function tqConcluir(casoId, id, feita){
 // F1105 · Abrir: o painel do cliente à direita, sem fechar a ficha, com a anotação que traz o prazo em destaque e o Responder
 function tqAbrir(casoId, id){
   const k = D.casoPorId.get(casoId), r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id);
-  if(!k || !r || r.natureza==="todo") return;
-  const base = {k, cli:D.cliPorId.get(k.cliente_id), data:r.lembrar_em, quem:[]};
-  const it = String(id).startsWith("fatal-") ? {...base, fatal:true, andId:r.andamentos && r.andamentos.id}
-    : {...base, tc:r, fatal:r.natureza==="fatal", selo:"Tarefa"};
+  if(!k || !r || r.soTodo) return;
+  const it = tqItem(k, r);
   fecharExt(); _ext = null;
   _pcli = {el:document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", tq:{it, r, casoId, a:r.andamentos||null}};
   pcliMontar(); setTimeout(armarVoltar, 0);
+}
+// F1228 · Reagendar na linha: a data nova da tarefa (de todos os atribuídos) ou do "Concluir em" do caso, com Desfazer; a ponte a leva ao To Do
+async function tqReagendar(casoId, id){
+  const k = D.casoPorId.get(casoId), r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id);
+  if(!k || !r || !podeGravarCaso() || !reagendavel(tqItem(k, r))) return;
+  const v = await pedirPc("Reagendar", `<label>Nova data <input type="date" data-pcm="data" min="${hoje()}" value="${r.lembrar_em>hoje() ? r.lembrar_em : hoje()}" required></label>`, "Reagendar");
+  if(!v || !/^\d{4}-\d{2}-\d{2}$/.test(v.data) || v.data===r.lembrar_em) return;
+  if(v.data < hoje()) return aviso("Escolha uma data de hoje em diante");
+  await extReagendar({_it:tqItem(k, r)}, v.data);
 }
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 // marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])
