@@ -1807,3 +1807,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1246 (13.12.2026): + Honorários na página inicial (cliente, caso ou parcela, valor, quem recebeu, forma); estrela Importante e tarefa a quem recebeu; conferência cruzada (Marcos e Amanda entre si, Paulo recebe e Amanda confere) e Paulo por último; Recusar devolve a quem recebeu; aba Honorários com valores em Ver valores. Colunas pagamentos.recebido_por e forma (migração f1246). Módulo js/54-honorarios.js; teste f1246.js.
 
 - F1247 (13.12.2026): seção Arquivados na lista Processos soltos (todos os casos, com Abrir e Reativar) e linha Arquivados em Números do caso, visível a todos; colaborador vê apenas os arquivados. Teste f1231.js.
+- F1248 (13.12.2026): Pergunte à IA logo abaixo do cartão da espécie de benefício, na aba Casos (pedido do Paulo). F1247 ganhou o botão Arquivados (N) junto aos cartões do caso, com Ver e Reativar.
