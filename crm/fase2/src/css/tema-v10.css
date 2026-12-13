@@ -4998,5 +4998,6 @@ html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="co
 html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atribui e marca importante (Paulo, 12.12.2026) */
 .cor-pn .db-bts{flex-wrap:wrap}.cor-hist{margin:8px 0 0;padding-left:16px;font-size:13px}.cor-hist li{margin:2px 0}   /* F1231 */
 .cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.cor-arq-lin{margin:8px 0 0;text-align:right}
 </style>
 </head>

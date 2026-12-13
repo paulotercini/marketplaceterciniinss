@@ -274,3 +274,17 @@ function corAbrirCaso(kid){
   const k = corCaso(kid); if(!k) return; fecharCaixa();
   abrirFicha(k.cliente_id).then(()=>{ casoSel = kid; abaAtiva = 2; repintarFicha(); });
 }
+// F1247 · dentro do caso: botão Arquivados (N) abaixo dos cartões, com a lista do caso (Ver abre a aba, Reativar volta o cartão)
+function corArqDoCaso(k){ return corArquivadosTodos().filter(x=>x.k===k); }
+function corBotaoArq(k){
+  const n = corArqDoCaso(k).length; if(!n) return "";
+  return `<p class="cor-arq-lin"><button type="button" class="btn-mini" onclick="corArquivadosCaso('${k.id}')" title="Cartões arquivados deste caso"><span aria-hidden="true">Arquivados (${n})</span><span class="sr-only">${n} cartões arquivados neste caso</span></button></p>`;
+}
+function corArquivadosCaso(kid){
+  const k = corCaso(kid); if(!k) return;
+  const its = corArqDoCaso(k);
+  caixa(`<h3 style="margin:0 0 6px">Cartões arquivados (${its.length})</h3><p class="meio-sub">O cartão arquivado fica recolhido no caso e a coleta continua. Ver abre a aba do processo; Reativar devolve o cartão.</p>
+    <ul class="cor-hist">${its.map(({t, d, em})=>`<li><b>${esc(fmtNum(t, d))}</b> · ${esc(ROT_FASE[COR_ABA[t]]||COR_ABA[t])}${em ? " · arquivado em "+fmtTS(em) : ""}
+      <button type="button" class="btn-mini" onclick="fecharCaixa();irSubAba('${COR_ABA[t]}')" title="Abrir a aba do processo">Ver</button>
+      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(()=>corArquivadosCaso('${k.id}'))" title="Reativar o cartão">Reativar</button></li>`).join("") || "<li>Nenhum.</li>"}</ul>`);
+}

@@ -8053,6 +8053,7 @@ html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="co
 html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atribui e marca importante (Paulo, 12.12.2026) */
 .cor-pn .db-bts{flex-wrap:wrap}.cor-hist{margin:8px 0 0;padding-left:16px;font-size:13px}.cor-hist li{margin:2px 0}   /* F1231 */
 .cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.cor-arq-lin{margin:8px 0 0;text-align:right}
 </style>
 </head>
 <body>
@@ -13999,7 +14000,8 @@ function dashboardPe(k, ands){
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
   if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
   // F1104 · apenas os cartões ativos; a linha "Sem recurso" / "Não ajuizado" saiu (pedido do Paulo, 06.12.2026)
-  return and ? `<div class="db-dash db-pe">${and}</div>` : "";
+  const arq = typeof corBotaoArq==="function" ? corBotaoArq(k) : "";
+  return and || arq ? `<div class="db-dash db-pe">${and}${arq}</div>` : "";
 }
 async function alternarCartao(id, f){
   const k = D.casoPorId.get(id); if(!k) return;
@@ -67351,6 +67353,20 @@ function corArquivadosTodos(){
 function corAbrirCaso(kid){
   const k = corCaso(kid); if(!k) return; fecharCaixa();
   abrirFicha(k.cliente_id).then(()=>{ casoSel = kid; abaAtiva = 2; repintarFicha(); });
+}
+// F1247 · dentro do caso: botão Arquivados (N) abaixo dos cartões, com a lista do caso (Ver abre a aba, Reativar volta o cartão)
+function corArqDoCaso(k){ return corArquivadosTodos().filter(x=>x.k===k); }
+function corBotaoArq(k){
+  const n = corArqDoCaso(k).length; if(!n) return "";
+  return `<p class="cor-arq-lin"><button type="button" class="btn-mini" onclick="corArquivadosCaso('${k.id}')" title="Cartões arquivados deste caso"><span aria-hidden="true">Arquivados (${n})</span><span class="sr-only">${n} cartões arquivados neste caso</span></button></p>`;
+}
+function corArquivadosCaso(kid){
+  const k = corCaso(kid); if(!k) return;
+  const its = corArqDoCaso(k);
+  caixa(`<h3 style="margin:0 0 6px">Cartões arquivados (${its.length})</h3><p class="meio-sub">O cartão arquivado fica recolhido no caso e a coleta continua. Ver abre a aba do processo; Reativar devolve o cartão.</p>
+    <ul class="cor-hist">${its.map(({t, d, em})=>`<li><b>${esc(fmtNum(t, d))}</b> · ${esc(ROT_FASE[COR_ABA[t]]||COR_ABA[t])}${em ? " · arquivado em "+fmtTS(em) : ""}
+      <button type="button" class="btn-mini" onclick="fecharCaixa();irSubAba('${COR_ABA[t]}')" title="Abrir a aba do processo">Ver</button>
+      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(()=>corArquivadosCaso('${k.id}'))" title="Reativar o cartão">Reativar</button></li>`).join("") || "<li>Nenhum.</li>"}</ul>`);
 }
 // F1242 · Plano de autonomia, lote 2 (aprovado pelo Paulo em 13.12.2026): cliente, caso e documento.
 // Levar o caso a outro cliente, juntar dois cadastros, mover e renomear arquivo. Tudo grava no Histórico (F1241);

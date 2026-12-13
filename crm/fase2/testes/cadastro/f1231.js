@@ -143,6 +143,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => corSoltos()); await p.waitForTimeout(300);
   conf("a lista mostra o cartão arquivado com Abrir e Reativar", /Arquivados \(1\)/.test(await p.locator("#modal").innerText())
     && await p.locator('#modal button:has-text("Abrir")').count() === 1);
+  await p.evaluate(() => fecharCaixa()); await abrir(kA);
+  conf("o caso mostra o botão Arquivados (1) junto aos cartões", await p.locator('.db-pe .cor-arq-lin button:has-text("Arquivados (1)")').count() === 1);
+  await p.locator('.db-pe .cor-arq-lin button').click(); await p.waitForTimeout(300);
+  conf("a lista do caso traz Ver e Reativar", /Cartões arquivados \(1\)/.test(await p.locator("#modal").innerText()) && await p.locator('#modal button:has-text("Ver")').count() === 1);
+  await p.evaluate(() => corSoltos()); await p.waitForTimeout(300);
   await p.locator('#modal button:has-text("Reativar")').click(); await p.waitForTimeout(600);
   conf("Reativar na lista tira a marca arq:prot", !(caso(kA.id).arquivados || {})["arq:prot:1700000801"] && /Arquivados \(0\)/.test(await p.locator("#modal").innerText()));
   await p.locator('#modal button:has-text("Reverter")').click(); await p.waitForTimeout(600);
