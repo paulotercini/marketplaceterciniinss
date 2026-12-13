@@ -207,7 +207,9 @@ function gruposDoCaso(k, ands, fase){
   if(fase==="inss"){
     const prot = a=>(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||"";
     const ps = [...new Set((ands||[]).filter(a=>!a.excluir && a.origem==="pat").map(prot).filter(Boolean))];
-    return ps.length>1 ? ps.map((p,i)=>({chave:p, rot:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
+    // pedido do Paulo (13.12.2026): o cabeçalho mostra o serviço (Recurso Ordinário, Embargos...); o protocolo fica na dica
+    const serv = p=>{ const b = (typeof telasPat==="function" ? telasPat(k) : []).find(b=>soDig(b.protocolo)===p); return b && b.nomeServico || ""; };
+    return ps.length>1 ? ps.map((p,i)=>({chave:p, rot: serv(p) || `Protocolo ${p}`, dica:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
   }
   return [null];
 }
