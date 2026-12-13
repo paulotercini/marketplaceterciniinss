@@ -1118,13 +1118,13 @@ function moverData(i, data){
     // F1230 · as cópias da ficha (aba Lembretes) e das listas recebem a data junto: a linha do cartão é uma cópia à parte
     const mem = d => { t.lembrar_em = d; for(const x of [...(D.tarefasFicha||[]), ...((D.tarefasPorCaso && D.tarefasPorCaso.get(t.caso_id))||[])]) if((f||[t.id]).includes(x.id)) x.lembrar_em = d; };
     const pt = c => f ? api(`/rest/v1/andamento_tarefas?id=in.(${f.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}) : pat("andamento_tarefas", t.id, c);
-    mem(data);
+    mem(data); if(antes!==data) histRegistrar("tarefa", t.caso_id, "editar", {ids:f||[t.id], lembrar_em:antes}, {lembrar_em:data}, "data da tarefa");
     return {p:pt({lembrar_em:data}), undo:()=>{ mem(antes); return pt({lembrar_em:antes}); }}; }
   if(i.t){ const t = i.t, antes = t.prazo; t.prazo = data;
     return {p:pat("tarefas", t.id, {prazo:data}), undo:()=>{ t.prazo = antes; return pat("tarefas", t.id, {prazo:antes}); }}; }
   const k = i.k, antes = {prazo:k.prazo, ronda:k.ronda}, d = (k.ronda||{}).despacho;
   const campos = {prazo:data, ...(i.selo==="Volta à fila" && d ? {ronda:{...(k.ronda||{}), despacho:{...d, prazo:data, todo:null}}} : {})};
-  const p = patchCaso(k.id, campos); Object.assign(k, campos);
+  histCaso(k, {prazo:data}); const p = patchCaso(k.id, campos); Object.assign(k, campos);
   return {p, undo:()=>{ Object.assign(k, antes); return patchCaso(k.id, {prazo:antes.prazo, ...(campos.ronda ? {ronda:antes.ronda||{}} : {})}); }};
 }
 async function aplicarReagendar(data){

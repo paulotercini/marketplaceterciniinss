@@ -1210,6 +1210,7 @@ async function levarAndamento(andId, paraId){
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,
     texto:`⇄ A anotação de ${fmtTS(a.criado_em)} foi levada ao caso "${tituloCaso(para)}".`})}).catch(()=>{});
   for(const x of (D._andsFicha||[])) if(ids.split(",").includes(x.id)) x.caso_id = paraId;
+  histRegistrar("anotacao", deId, "mover", {ids:ids.split(","), caso_id:deId}, {caso_id:paraId}, trechoAnot(a.texto));
   aviso(`Anotação levada ao caso ${rotCurtoCaso(para)} ✔`, false);
   casoSel = paraId; await abrirFicha(para.cliente_id);
 }

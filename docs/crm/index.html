@@ -17482,13 +17482,13 @@ function moverData(i, data){
     // F1230 · as cópias da ficha (aba Lembretes) e das listas recebem a data junto: a linha do cartão é uma cópia à parte
     const mem = d => { t.lembrar_em = d; for(const x of [...(D.tarefasFicha||[]), ...((D.tarefasPorCaso && D.tarefasPorCaso.get(t.caso_id))||[])]) if((f||[t.id]).includes(x.id)) x.lembrar_em = d; };
     const pt = c => f ? api(`/rest/v1/andamento_tarefas?id=in.(${f.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}) : pat("andamento_tarefas", t.id, c);
-    mem(data);
+    mem(data); if(antes!==data) histRegistrar("tarefa", t.caso_id, "editar", {ids:f||[t.id], lembrar_em:antes}, {lembrar_em:data}, "data da tarefa");
     return {p:pt({lembrar_em:data}), undo:()=>{ mem(antes); return pt({lembrar_em:antes}); }}; }
   if(i.t){ const t = i.t, antes = t.prazo; t.prazo = data;
     return {p:pat("tarefas", t.id, {prazo:data}), undo:()=>{ t.prazo = antes; return pat("tarefas", t.id, {prazo:antes}); }}; }
   const k = i.k, antes = {prazo:k.prazo, ronda:k.ronda}, d = (k.ronda||{}).despacho;
   const campos = {prazo:data, ...(i.selo==="Volta à fila" && d ? {ronda:{...(k.ronda||{}), despacho:{...d, prazo:data, todo:null}}} : {})};
-  const p = patchCaso(k.id, campos); Object.assign(k, campos);
+  histCaso(k, {prazo:data}); const p = patchCaso(k.id, campos); Object.assign(k, campos);
   return {p, undo:()=>{ Object.assign(k, antes); return patchCaso(k.id, {prazo:antes.prazo, ...(campos.ronda ? {ronda:antes.ronda||{}} : {})}); }};
 }
 async function aplicarReagendar(data){
@@ -26618,7 +26618,7 @@ function pintarFicha(){
     } else aviso("Resultado registrado");
   });
   document.querySelectorAll("[data-prazo]").forEach(i=>i.onchange=async()=>{
-    const k=D.casoPorId.get(i.dataset.prazo); k.prazo=i.value||null;
+    const k=D.casoPorId.get(i.dataset.prazo); histCaso(k, {prazo:i.value||null}); k.prazo=i.value||null;
     await patchCaso(k.id, {prazo:k.prazo});
     aviso("Data de lembrar atualizada 🗓"); montarSidebar();
   });
@@ -46484,6 +46484,7 @@ function criarPrazoDaEtapa(casoId){
 async function gravarInicioPrazo(casoId, data){
   fecharCaixa();
   const k = D.casoPorId.get(casoId); if(!k) return;
+  histCaso(k, {prazo_inicio: data || null});
   try{ await patchCaso(casoId, {prazo_inicio: data || null}); }
   catch(e){ return aviso(/prazo_inicio/.test(String(e.message||e))
     ? "⚠ O banco ainda não guarda o início: execute o schema_funcoes_todo.sql no Supabase" : "Não foi possível gravar o início"); }
@@ -50679,7 +50680,7 @@ function comentarioV12(a, resposta, reacoes, raiz, co, cor){
         ${menuMais([
           `<button class="tl-mais-it" role="menuitem" onclick="novaTarefaComentario('${a.id}','${a.caso_id}')" title="Mais uma tarefa neste comentário"><span aria-hidden="true">＋ Tarefa</span><span class="sr-only">Mais uma tarefa neste comentário</span></button>`,
           `<button class="tl-mais-it" role="menuitem" onclick="copiar(${esc(JSON.stringify(corpo))},'Texto copiado')" title="Copiar o texto">Copiar<span class="sr-only"> o texto</span></button>`,
-          itemLevarAndamento(a),
+          itemLevarAndamento(a), itemReenviarTodo(a),
           pzE && pzE.resp ? `<button class="tl-mais-it" role="menuitem" onclick="desfazerCumprimento('${pzE.resp.id}')" title="Desfazer o registro do prazo">Desfazer<span class="sr-only"> o registro do prazo</span></button>` : "",
           (a.autor_id===eu.id&&(a.origem==="app"||a.origem==="zap_resumo"))&&!rp ? `<button class="tl-mais-it" role="menuitem" onclick="editarAndamento('${a.id}')" title="Editar este comentário; a versão anterior fica no histórico">Editar<span class="sr-only"> este comentário</span></button>` : "",
           (a.autor_id===eu.id&&(a.origem==="app"||a.origem==="zap_resumo")) ? `<button class="tl-mais-it perigo" role="menuitem" onclick="apagarAndamento('${a.id}',${a.todo_sync?1:0})" title="Apagar este comentário">Apagar<span class="sr-only"> este comentário</span></button>` : "",
@@ -53524,7 +53525,7 @@ async function semNovidade(casoId, dias, ev, lote){
   // o "Concluir em" do To Do (casos.prazo) vencido é a própria data de conferir: anda junto. Ele não é apagado, porque
   // o To Do só preenche o vazio e devolveria a data velha
   const prazoAntes = k.prazo; let tf = null;
-  if(k.prazo && k.prazo<=hj){ k.prazo = quando;
+  if(k.prazo && k.prazo<=hj){ histCaso(k, {prazo:quando}); k.prazo = quando;
     try{ await patchCaso(casoId, {prazo:quando}); }
     catch(e){ k.prazo = prazoAntes; falha = ". Não foi possível gravar a nova data de conferência: "+msgErro(e); } }
   else { try{ [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -55671,6 +55672,7 @@ async function apagarAndamento(id, jaNoTodo){
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({excluir:true})}); }catch(e){ return aviso("Não apagou: tente de novo"); }
     for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
+    if(a) histRegistrar("anotacao", a.caso_id, "excluir", {marcada:true, and:{id}}, null, trechoAnot(a.texto));
     avisoDesfazer("Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso", async ()=>{
       await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
       for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
@@ -55681,6 +55683,7 @@ async function apagarAndamento(id, jaNoTodo){
     const ts = a && D.tarefasPorCaso.get(a.caso_id), suas = (ts||[]).filter(t=>t.andamento_id===id);
     if(ts) D.tarefasPorCaso.set(a.caso_id, ts.filter(t=>t.andamento_id!==id));
     if(D.and30) D.and30 = D.and30.filter(b=>b.id!==id);
+    if(a && a.texto) histRegistrar("anotacao", a.caso_id, "excluir", {and:a, tarefas:suas}, null, trechoAnot(a.texto));
     const msg = m ? "Prazo apagado: fica no histórico do caso" : "Anotação apagada: fica no histórico do caso";
     // sem o texto (linha só do and30) não há o que regravar
     if(!(a && a.texto)) aviso(msg);
@@ -55738,17 +55741,21 @@ async function verApagadas(casoId){
   try{ ls = await api(`/rest/v1/andamentos_apagados?caso_id=eq.${casoId}&select=*&order=apagado_em.desc&limit=200`); }
   catch(e){ return aviso("O histórico das anotações apagadas ainda não está disponível"); }
   // a replicada no To Do fica marcada (excluir) até a sincronização tirar o texto de lá e apagá-la
-  const marcadas = (await api(`/rest/v1/andamentos?caso_id=eq.${casoId}&excluir=eq.true&select=id,autor_id,texto,criado_em&order=criado_em.desc`).catch(()=>[])||[])
+  const marcadas = (await api(`/rest/v1/andamentos?caso_id=eq.${casoId}&excluir=eq.true&select=id,caso_id,autor_id,texto,criado_em&order=criado_em.desc`).catch(()=>[])||[])
     .map(x=>({...x, apagado_por:x.autor_id, apagado_em:null}));
-  ls = [...marcadas, ...(ls||[])];
+  // F1243 · a já restaurada (o andamento existe de novo) sai da lista
+  const ex = (ls||[]).length ? await api(`/rest/v1/andamentos?id=in.(${[...new Set(ls.map(x=>x.andamento_id))].join(",")})&select=id`).catch(()=>[]) : [];
+  const vivos = new Set((ex||[]).map(x=>x.id));
+  ls = [...marcadas, ...(ls||[]).filter(x=>!vivos.has(x.andamento_id))];
+  D._apagadasLista = ls;
   const eds = (await api(`/rest/v1/andamentos_editados?caso_id=eq.${casoId}&select=*&order=editado_em.desc&limit=200`).catch(()=>[])) || [];
   const nome = id => ((D.colPorId.get(id)||{}).nome||"").split(" ")[0] || "alguém";
   const tfs = x => (x.tarefas||[]).map(t=>`${t.natureza==="fatal"?"prazo fatal":t.papel==="revisa"?"revisão":"tarefa"} de ${esc(nome(t.colaborador_id))}${t.lembrar_em?` para ${esc(fmt(t.lembrar_em))}`:""}${t.concluida_em?" (concluída)":""}`).join("; ");
   caixa(`<h3 style="margin:0 0 4px">Anotações apagadas <small class="meio-sub">· ${esc(tituloCaso(k))}</small></h3>
-    <p class="meio-sub" style="margin:0 0 8px">Quem escreveu pode apagar a anotação ou o prazo. Ela sai das anotações e fica aqui.</p>
-    ${(ls||[]).length ? `<ul class="apagadas">${ls.map(x=>`<li class="apagada">
+    <p class="meio-sub" style="margin:0 0 8px">Quem escreveu pode apagar a anotação ou o prazo. Ela sai das anotações e fica aqui, e Restaurar a devolve ao caso.</p>
+    ${(ls||[]).length ? `<ul class="apagadas">${ls.map((x,i)=>`<li class="apagada">
       <div class="meio-sub">Escrita por <b>${esc(nome(x.autor_id))}</b> em ${esc(fmtTS(x.criado_em))} · apagada${x.apagado_por?` por <b>${esc(nome(x.apagado_por))}</b>`:""}${x.apagado_em ? ` em ${esc(fmtTS(x.apagado_em))} às ${esc(new Date(x.apagado_em).toLocaleTimeString("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit"}))}` : "; o texto ainda consta no Microsoft To Do"}</div>
-      <div class="apagada-txt">${esc(x.texto||"")}</div>${tfs(x)?`<div class="meio-sub">Tinha: ${tfs(x)}</div>`:""}</li>`).join("")}</ul>`
+      <div class="apagada-txt">${esc(x.texto||"")}</div>${tfs(x)?`<div class="meio-sub">Tinha: ${tfs(x)}</div>`:""}${podeRestaurar(x)?`<button class="btn-mini" onclick="restaurarApagada(${i})" title="Devolve a anotação ao caso, com as tarefas que tinha">Restaurar</button>`:""}</li>`).join("")}</ul>`
       : `<p class="meio-sub">Nenhuma anotação apagada neste caso.</p>`}
     ${eds.length ? `<h3 style="margin:12px 0 4px">Anotações editadas</h3><ul class="apagadas">${eds.map(x=>`<li class="apagada">
       <div class="meio-sub">Versão anterior, substituída por <b>${esc(nome(x.editado_por))}</b> em ${esc(fmtTS(x.editado_em))}</div>
@@ -57679,6 +57686,7 @@ async function levarAndamento(andId, paraId){
   await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({caso_id:deId, autor_id:eu.id,
     texto:`⇄ A anotação de ${fmtTS(a.criado_em)} foi levada ao caso "${tituloCaso(para)}".`})}).catch(()=>{});
   for(const x of (D._andsFicha||[])) if(ids.split(",").includes(x.id)) x.caso_id = paraId;
+  histRegistrar("anotacao", deId, "mover", {ids:ids.split(","), caso_id:deId}, {caso_id:paraId}, trechoAnot(a.texto));
   aviso(`Anotação levada ao caso ${rotCurtoCaso(para)} ✔`, false);
   casoSel = paraId; await abrirFicha(para.cliente_id);
 }
@@ -64501,6 +64509,7 @@ function pintarTopoAgenda(){
   document.getElementById("topo-extra").innerHTML = `<div class="aq-topo">
     <div class="seg-colab aq-profs" role="group" aria-label="Profissional">${[...lista, {id:"todos", nome:"Completa"}].map(x=>`<button data-aqprof="${x.id}" aria-pressed="${agq.prof===x.id}" class="${agq.prof===x.id?"on":""}"><i class="aq-bola p-${x.id}"></i>${esc(x.nome)}</button>`).join("")}</div>
     ${((agq.disp||agq.cache.paulo||{}).papel==="admin")?`<button class="btn-rap" onclick="abrirDiasAgenda()">Dias de atendimento</button>`:""}
+    <button class="btn-rap" onclick="abrirVagasAgenda()" title="Abrir, fechar ou bloquear horários de um período">Vagas</button>
     <button class="btn-rap aq-pesq" onclick="pesquisarAgenda()" title="Pesquisar atendimento pelo nome ou telefone" aria-label="Pesquisar atendimento"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="aq-agendar" onclick="abrirFluxoAgenda()">+ Agendar</button></div>`;
   document.querySelectorAll("[data-aqprof]").forEach(b=>b.onclick=async()=>{ agq.prof=b.dataset.aqprof; agq.mes=null;
@@ -65280,6 +65289,50 @@ async function abrirDiasAgenda(prof){
     catch(e){ aviso(e.message); } };
   document.querySelectorAll("[data-djdesf]").forEach(b=>b.onclick=async()=>{
     try{ await agendaApi("desfazerAjuste", {profissional:prof, data:b.dataset.djdesf}); await depois("Troca desfeita"); }catch(e){ aviso(e.message); } });
+}
+// F1243 · vagas por período (plano de autonomia, lote 3): abrir e fechar vagas livres, e bloquear dias (só o Paulo), com Desfazer
+function abrirVagasAgenda(prof){
+  prof = prof && prof!=="todos" ? prof : (agq.prof!=="todos" && agq.prof) || "paulo";
+  const r = agq.cache[prof] || agq.disp || agq.cache.paulo || {}, lista = r.profissionais || [{id:"paulo",nome:"Paulo"},{id:"marcos",nome:"Marcos"},{id:"amanda",nome:"Amanda"}];
+  const admin = (agq.disp||agq.cache.paulo||{}).papel==="admin", hj = hoje();
+  caixa(`<div class="aq-fluxo aq-vagas">
+    <h3>Vagas por período</h3>
+    <div class="aq-profsel">${lista.map(x=>`<button class="${prof===x.id?"on":""}" data-vgprof="${x.id}"><i class="aq-bola p-${x.id}"></i>${esc(x.nome)}</button>`).join("")}</div>
+    <div class="aq-troca">
+      <label class="aq-campo">De<input id="vg-de" type="date" class="aq-inp" min="${hj}" value="${hj}"></label>
+      <label class="aq-campo">Até<input id="vg-ate" type="date" class="aq-inp" min="${hj}" value="${hj}"></label>
+    </div>
+    <h4>Abrir vagas</h4>
+    <p class="meio-sub">Nos dias de atendimento do período, sem sobrepor atendimento ou compromisso.</p>
+    <div class="aq-troca">
+      <label class="aq-campo">Tipo<select id="vg-tipo" class="aq-inp"><option value="001">001 · primeiro atendimento</option><option value="002">002 · cliente do escritório</option></select></label>
+      <label class="aq-campo">Horários<input id="vg-hs" class="aq-inp" placeholder="09:00, 09:45, 10:30"></label>
+    </div>
+    <div class="aq-bts"><button class="btn-rap forte" id="vg-abrir">Abrir</button><button class="btn-rap" id="vg-fechar" title="Retira as vagas livres do período">Fechar</button></div>
+    ${admin?`<h4>Bloquear dias</h4><p class="meio-sub">Os dias de atendimento do período deixam de receber agendamento (IA, Agendar e lista de espera).</p>
+    <div class="aq-bts"><button class="btn-rap forte" id="vg-bloq">Bloquear</button><button class="btn-rap" id="vg-desbloq">Desbloquear</button></div>`:""}
+    <div class="aq-bts"><button class="btn-rap" onclick="fecharCaixa()">Fechar janela</button></div></div>`);
+  const per = () => ({profissional:prof, de:document.getElementById("vg-de").value, ate:document.getElementById("vg-ate").value||document.getElementById("vg-de").value});
+  const depois = async () => { delete agq.cache[prof]; await carregarAgenda(prof).catch(()=>{}); if(prof===agq.prof) agq.disp = agq.cache[prof];
+    montarSidebar(); if(visao==="agendaq") pintarAgenda(); };
+  const rodar = async (acao, dados, msg, volta) => { try{ const x = await agendaApi(acao, dados); fecharCaixa(); await depois();
+      const t = msg(x); if(volta) avisoDesfazer(t, async ()=>{ try{ await agendaApi(volta[0], volta[1](x)); await depois(); aviso("Desfeito", false); }catch(e){ aviso(e.message); } }); else aviso(t, false); }
+    catch(e){ aviso(e.message); } };
+  document.querySelectorAll("[data-vgprof]").forEach(b=>b.onclick=()=>abrirVagasAgenda(b.dataset.vgprof));
+  document.getElementById("vg-abrir").onclick = () => { const p = per(), horarios = (document.getElementById("vg-hs").value.match(/\d{1,2}[:h]\d{2}/g)||[]).map(h=>h.replace("h",":").padStart(5,"0"));
+    if(!horarios.length) return aviso("Informe os horários, como 09:00, 09:45");
+    rodar("abrirVagas", {...p, tipo:document.getElementById("vg-tipo").value, horarios},
+      x => `${x.criadas} vaga(s) aberta(s)${x.ocupadas?`; ${x.ocupadas} horário(s) já ocupado(s)`:""}${x.bloqueadas?`; ${x.bloqueadas} em dia bloqueado`:""}`,
+      ["fecharVagas", x => ({...p, ids:x.ids})]); };
+  document.getElementById("vg-fechar").onclick = async () => { const p = per();
+    if(!await confirmar(`Retirar as vagas livres de ${nomeProf(prof)} de ${dataBR(p.de)} a ${dataBR(p.ate)}? Os atendimentos marcados continuam.`)) return;
+    rodar("fecharVagas", p, x => `${x.fechadas} vaga(s) retirada(s)`, ["abrirVagas", x => ({profissional:prof, vagas:x.vagas})]); };
+  if(admin){
+    document.getElementById("vg-bloq").onclick = async () => { const p = per();
+      if(!await confirmar(`Bloquear os dias de atendimento de ${nomeProf(prof)} de ${dataBR(p.de)} a ${dataBR(p.ate)}?`)) return;
+      rodar("bloquearPeriodo", p, x => `${x.bloqueados.length} dia(s) bloqueado(s)${x.atendimentos?`. Há ${x.atendimentos} atendimento(s) marcado(s) nesses dias: remarque-os.`:""}`,
+        ["desbloquearPeriodo", x => ({profissional:prof, datas:x.bloqueados})]); };
+    document.getElementById("vg-desbloq").onclick = () => rodar("desbloquearPeriodo", per(), () => "Período desbloqueado"); }
 }
 // o registro no cliente: andamento no caso ativo; sem caso, anotação do atendimento
 async function registrarAgendaNoCliente(c, texto, marca){
@@ -66951,7 +67004,7 @@ async function futuraDoPc(cliId, casoId){
 const podeEstrutural = () => !!eu && (eu.papel==="admin" || !!eu.gestor_zap);   // fundir, mover, dividir, excluir
 const HIST_REVERTER = {};
 // editar campo: quem edita reverte; ações estruturais (excluir, mover, fundir...): administrador e gestor
-const podeReverter = h => h.acao==="editar" ? !!eu && !(typeof soLeitura==="function" && soLeitura()) : podeEstrutural();
+const podeReverter = h => (h.acao==="editar" || h.entidade==="anotacao" && !!eu && h.autor_id===eu.id) ? !!eu && !(typeof soLeitura==="function" && soLeitura()) : podeEstrutural();
 async function histRegistrar(entidade, registroId, acao, antes, depois, campo){
   try{
     await api(`/rest/v1/historico_edicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -66959,15 +67012,16 @@ async function histRegistrar(entidade, registroId, acao, antes, depois, campo){
   }catch(e){ /* o histórico não impede a correção */ }
 }
 async function histLer(entidade, registroId){
-  try{ return await api(`/rest/v1/historico_edicoes?entidade=${entidade==="caso" ? "in.(caso,processo,documento)" : "eq."+entidade}&registro_id=eq.${encodeURIComponent(registroId)}&order=criado_em.desc&limit=50`) || []; }
+  try{ return await api(`/rest/v1/historico_edicoes?entidade=${entidade==="caso" ? "in.(caso,processo,documento,anotacao,tarefa)" : "eq."+entidade}&registro_id=eq.${encodeURIComponent(registroId)}&order=criado_em.desc&limit=50`) || []; }
   catch(e){ return []; }
 }
 const HIST_ACAO = {editar:"Editou", excluir:"Excluiu", restaurar:"Restaurou", fundir:"Fundiu", mover:"Moveu", reverter:"Reverteu"};
 async function verHistorico(entidade, registroId, titulo){
   const hs = await histLer(entidade, registroId);
   const quem = h => { const co = D.colPorId.get(h.autor_id); return co ? esc(co.nome.split(" ")[0]) : "—"; };
-  const rot = h => h.entidade==="documento" ? `Arquivo "${esc(h.campo||"")}": ${h.acao==="mover" ? "movido a outro caso" : "renomeado para \""+esc((h.depois||{}).nome||"")+"\""}` : h.entidade==="processo" && typeof COR_ROT!=="undefined" && COR_ROT[h.acao] ? `Processo: ${COR_ROT[h.acao].toLowerCase()} ${esc(((h.antes||{}).d)||"")}` : HIST_ACAO[h.acao]||esc(h.acao);
-  const linha = h => `<li>${rot(h)}${h.campo && h.entidade!=="documento"?` ${esc(h.campo)}`:""} <span class="meio-sub">${quem(h)} · ${fmtTS(h.criado_em)}</span>
+  const rot = h => h.entidade==="documento" ? `Arquivo "${esc(h.campo||"")}": ${h.acao==="mover" ? "movido a outro caso" : "renomeado para \""+esc((h.depois||{}).nome||"")+"\""}` : h.entidade==="processo" && typeof COR_ROT!=="undefined" && COR_ROT[h.acao] ? `Processo: ${COR_ROT[h.acao].toLowerCase()} ${esc(((h.antes||{}).d)||"")}` : h.entidade==="anotacao" ? `Anotação ${({excluir:"apagada", mover:"levada a outro caso", restaurar:"restaurada", reverter:"revertida"})[h.acao]||esc(h.acao)}:`
+    : h.entidade==="tarefa" ? `Tarefa: data de ${esc(fmtBarra((h.antes||{}).lembrar_em)||"—")} para ${esc(fmtBarra((h.depois||{}).lembrar_em)||"—")}` : HIST_ACAO[h.acao]||esc(h.acao);
+  const linha = h => `<li>${rot(h)}${h.campo && !["documento","tarefa"].includes(h.entidade)?` ${esc(h.campo)}`:""} <span class="meio-sub">${quem(h)} · ${fmtTS(h.criado_em)}</span>
     ${h.revertido_em ? `<span class="meio-sub">revertido</span>`
       : HIST_REVERTER[h.entidade+":"+h.acao] && podeReverter(h) ? `<button class="btn-mini" onclick="histReverter('${h.id}')" title="Desfaz esta alteração">Reverter</button>` : ""}</li>`;
   D.histAberto = hs;
@@ -66987,7 +67041,8 @@ HIST_REVERTER["caso:excluir"] = async h => { await gravarExcluidoCaso(h.registro
 HIST_REVERTER["cliente:excluir"] = async h => { const c = D.cliPorId.get(h.registro_id) || ((D.excluidos||{}).clientes||[]).find(x=>x.id===h.registro_id); if(c) await gravarExcluidoCli(c, null); await recarregarExclusao(); };
 // edição de campos do caso: guarda o valor anterior de cada campo do corpo (chamar antes de mudar k)
 const HIST_ROT = {beneficio:"benefício", dcb:"DCB", urgente:"urgência", importante:"Importante", fase:"fase", etapa:"etapa", gratuidade:"gratuidade",
-  fixo:"comentário fixo", area:"matéria", trilha:"trilha", nb:"NB", nbs:"NB", crps_nups:"recurso", crps_nup:"recurso", der:"DER", dib:"DIB", dii:"DII"};
+  fixo:"comentário fixo", area:"matéria", trilha:"trilha", nb:"NB", nbs:"NB", crps_nups:"recurso", crps_nup:"recurso", der:"DER", dib:"DIB", dii:"DII",
+  prazo:"data de lembrar", prazo_inicio:"início do prazo"};
 function histCaso(k, corpo){
   if(!k) return;
   const antes = Object.fromEntries(Object.keys(corpo).map(c=>[c, k[c]??null]));
@@ -67363,6 +67418,58 @@ const histArq = async h => { const {id, ...antes} = h.antes||{}, a = (D.anexos||
   if(typeof repintarFicha==="function") repintarFicha(); };
 HIST_REVERTER["documento:mover"] = histArq;
 HIST_REVERTER["documento:editar"] = histArq;
+// F1243 · Anotação e tarefa no Histórico com Reverter (plano de autonomia, lote 3, 13.12.2026).
+// Apagar e Levar a anotação, e mudar a data da tarefa, entram no Histórico do caso; a lista Apagadas ganha Restaurar.
+const trechoAnot = t => cortaFrase(String(t||"").replace(/^[⏰🔥\s]*\[PRAZO [^\]]*\]\s*/u, ""), 60);
+const podeRestaurar = x => !!eu && (x.autor_id===eu.id || x.apagado_por===eu.id || podeEstrutural());
+async function voltarAnotacao(and, tarefas, marcada){
+  if(marcada){ await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})});
+    for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===and.id) b.excluir = false; return; }
+  const {id, caso_id, autor_id, criado_em, texto, publico, origem, responde_a, origem_id, zap_mensagem_id} = and;
+  await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({id, caso_id, autor_id, criado_em, texto, publico, origem, responde_a, origem_id, zap_mensagem_id})});
+  for(const t of (tarefas||[])) await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({andamento_id:id, caso_id, colaborador_id:t.colaborador_id, atribuido_por:t.atribuido_por||null,
+      lembrar_em:t.lembrar_em, concluida_em:t.concluida_em||null, ...(t.natureza?{natureza:t.natureza}:{}), ...(t.papel?{papel:t.papel}:{})})}).catch(()=>{});
+}
+const repintarAnot = () => { montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); };
+HIST_REVERTER["anotacao:excluir"] = async h => { await voltarAnotacao(h.antes.and, h.antes.tarefas, h.antes.marcada); repintarAnot(); };
+HIST_REVERTER["anotacao:mover"] = async h => {
+  const ids = h.antes.ids.join(","), volta = {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({caso_id:h.antes.caso_id})};
+  await api(`/rest/v1/andamentos?id=in.(${ids})`, volta);
+  await api(`/rest/v1/anexos?andamento_id=in.(${ids})`, volta).catch(()=>{});
+  await api(`/rest/v1/andamento_tarefas?andamento_id=in.(${ids})`, volta).catch(()=>{});
+  for(const x of (D._andsFicha||[])) if(h.antes.ids.includes(x.id)) x.caso_id = h.antes.caso_id;
+  repintarAnot();
+};
+HIST_REVERTER["tarefa:editar"] = async h => {
+  await api(`/rest/v1/andamento_tarefas?id=in.(${h.antes.ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lembrar_em:h.antes.lembrar_em})});
+  for(const x of [...(D.tarefasFicha||[]), ...((D.tarefasPorCaso && D.tarefasPorCaso.get(h.registro_id))||[])]) if(h.antes.ids.includes(x.id)) x.lembrar_em = h.antes.lembrar_em;
+  repintarAnot();
+};
+// Restaurar na lista Apagadas: a marcada para sair do To Do volta a valer; a apagada é regravada com as tarefas
+async function restaurarApagada(i){
+  const x = (D._apagadasLista||[])[i]; if(!x || !podeRestaurar(x)) return;
+  const marcada = !x.andamento_id, and = {...x, id: x.andamento_id || x.id};
+  try{ await voltarAnotacao(and, x.tarefas, marcada); }
+  catch(e){ return aviso("Não foi possível restaurar: tente de novo"); }
+  await histRegistrar("anotacao", x.caso_id, "restaurar", null, {id:and.id}, trechoAnot(x.texto));
+  fecharCaixa(); aviso("Anotação restaurada", false); repintarAnot();
+}
+// Reenviar ao To Do: a anotação que não chegou (ou saiu) da tarefa do To Do volta à fila da sincronização
+function itemReenviarTodo(a){
+  const k = a && D.casoPorId.get(a.caso_id);
+  if(!a || !a.todo_sync || a.excluir || !k || !k.todo_task_id || !["app","whatsapp","zap_resumo"].includes(a.origem)) return "";
+  return `<button class="tl-mais-it" role="menuitem" onclick="reenviarTodo('${a.id}')" title="Grava de novo este texto no topo da tarefa do To Do">Reenviar<span class="sr-only"> ao To Do</span></button>`;
+}
+async function reenviarTodo(id){
+  const a = (D._andsFicha||[]).find(x=>x.id===id); if(!a) return;
+  if(!await confirmar("Reenviar esta anotação ao To Do? O texto entra de novo no topo da tarefa na próxima sincronização.")) return;
+  try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ao_todo:true, todo_sync:false})}); }
+  catch(e){ return aviso("Não foi possível reenviar: tente de novo"); }
+  a.ao_todo = true; a.todo_sync = false;
+  aviso("Vai ao To Do na próxima sincronização", false);
+}
 </script>
 </body>
 </html>
