@@ -86,6 +86,7 @@ async function lancarMaisHonorarios(){
 }
 // F1246 · o conferente recusa: o recebido volta a aberto e quem recebeu ganha a tarefa com o motivo (não chega ao Paulo)
 function recusarPgto(pgId){
+  if(!podeAtender()) return aviso("Recusar a conferência é dos advogados");
   caixa(`<h3 style="margin:0 0 6px">Recusar a conferência</h3>
     <label class="adr-campo" style="display:block">Motivo<textarea id="rp-motivo" rows="2" style="width:100%"></textarea></label>
     <div class="form-linha" style="margin-top:8px"><button class="adr-bt adr-primario" onclick="confirmarRecusaPgto('${pgId}')">Recusar</button></div>`);
