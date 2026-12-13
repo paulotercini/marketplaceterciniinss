@@ -10,14 +10,15 @@ const SUPA = "https://ficticio.supabase.co";
 const OUT = process.argv[2] || "/tmp/f1246";
 fs.mkdirSync(OUT, { recursive: true });
 
-const PAULO = FIX.colaboradores[0].id, MARCOS = "22222222-2222-2222-2222-222222222222", AMANDA = "33333333-3333-3333-3333-333333333333";
+const PAULO = FIX.colaboradores[0].id, MARCOS = "22222222-2222-2222-2222-222222222222", AMANDA = "33333333-3333-3333-3333-333333333333", RECEP = "44444444-4444-4444-4444-444444444444";
 const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
   "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais"]) dados[t] = [];
 Object.assign(dados, { colaboradores: [...FIX.colaboradores, { id: MARCOS, auth_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", nome: "Marcos Fictício", inicial: "M",
     cor: "#8a4b00", papel: "colaborador", ativo: true, cargo: "advogado" },
-    { id: AMANDA, auth_id: "cccccccc-cccc-cccc-cccc-cccccccccccc", nome: "Amanda Fictícia", inicial: "A", cor: "#8a4b00", papel: "colaborador", ativo: true, cargo: "advogado" }],
+    { id: AMANDA, auth_id: "cccccccc-cccc-cccc-cccc-cccccccccccc", nome: "Amanda Fictícia", inicial: "A", cor: "#8a4b00", papel: "colaborador", ativo: true, cargo: "advogado" },
+    { id: RECEP, auth_id: "dddddddd-dddd-dddd-dddd-dddddddddddd", nome: "Recepção Fictícia", inicial: "R", cor: "#8a4b00", papel: "colaborador", ativo: true, cargo: "recepcao" }],
   clientes: [], casos: [], atribuicoes: [], documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
 const banco = new Banco(dados);
 const T = banco.t;
@@ -78,7 +79,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   let { p, ctx } = await pagina(c1, k1);
   conf("1 · o botão + Honorários está no topo, ao lado de + Cliente", await p.locator("#btn-v10-hon").isVisible());
   await p.click("#btn-v10-hon"); await p.waitForSelector("#mh-cli");
-  await p.fill("#mh-cli", "Cliente Teste"); await p.evaluate(() => mhCasos()); await p.waitForTimeout(200);
+  await p.fill("#mh-cli", "cliente tes"); await p.waitForTimeout(200);
+  conf("2 · a busca sem acento sugere o cliente e oferece quem não é cliente", await p.locator("#mh-sug .mh-op").count() === 2 && /Não é cliente/.test(await p.locator("#mh-sug").innerText()));
+  await p.click("#mh-sug .mh-op >> nth=0"); await p.waitForTimeout(200);
   conf("2 · o caso traz a parcela aberta e o valor vem preenchido", (await p.inputValue("#mh-valor")) === "500");
   await p.check(`input[name=mh-rec][value="${MARCOS}"]`);
   await p.screenshot({ path: `${OUT}/1-lancar.png` });
@@ -100,7 +103,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("8 · Amanda confere: a tarefa vai ao Paulo", tfs().length === 1 && tfs()[0].colaborador_id === PAULO);
   // recusa: segundo pagamento avulso, Amanda recebe, Marcos recusa
   await como(PAULO);
-  await p.click("#btn-v10-hon"); await p.fill("#mh-cli", "Cliente Teste"); await p.evaluate(() => mhCasos());
+  await p.click("#btn-v10-hon"); await p.fill("#mh-cli", "Cliente Teste"); await p.click("#mh-sug .mh-op >> nth=0");
   await p.selectOption("#mh-caso", `c:${k1.id}`); await p.fill("#mh-valor", "300"); await p.check(`input[name=mh-rec][value="${AMANDA}"]`);
   await p.click("#modal button.adr-primario"); await p.waitForTimeout(800);
   const av = T.pagamentos.find(x => x.descricao === "Pagamento no escritório");
@@ -112,6 +115,19 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => confirmarRecusaPgto(id), av.id); await p.waitForTimeout(1200);
   conf("11 · Recusar volta o pagamento a aberto e a tarefa à Amanda, sem ir ao Paulo",
     av.status === "aberto" && !tfs().some(t => t.colaborador_id === MARCOS) && tfs().some(t => t.colaborador_id === AMANDA));
+  // quem não é cliente: cadastro mínimo, pagamento sem caso e tarefa particular a quem recebeu
+  await como(PAULO); await p.click("#btn-v10-hon"); await p.fill("#mh-cli", "Pagador Avulso"); await p.click("#mh-sug .mh-novo");
+  await p.fill("#mh-valor", "200"); await p.check(`input[name=mh-rec][value="${MARCOS}"]`); await p.click("#modal button.adr-primario"); await p.waitForTimeout(800);
+  const nc = T.clientes.find(c => c.nome === "Pagador Avulso"), pa = nc && T.pagamentos.find(x => x.cliente_id === nc.id);
+  conf("16 · quem não é cliente ganha cadastro mínimo, pagamento sem caso e tarefa ao Marcos", pa && !pa.caso_id && T.tarefas.some(t => t.cliente_id === nc.id && t.particular_de === MARCOS && !t.concluida));
+  await como(MARCOS); await p.evaluate(id => { receberPgto(id); }, pa.id); await p.waitForSelector("#rc-valor"); await p.evaluate(id => confirmarRecebido(id), pa.id); await p.waitForTimeout(1000);
+  conf("17 · sem caso, Marcos conclui e a Amanda recebe a conferência", T.tarefas.some(t => t.cliente_id === nc.id && t.particular_de === AMANDA && !t.concluida) && !T.tarefas.some(t => t.particular_de === MARCOS && !t.concluida));
+  await como(RECEP); await p.evaluate(() => { abaAtiva = 4; repintarFicha(); }); await p.waitForTimeout(500);
+  conf("14 · a recepção lança, mas não vê Concluir, recebido nem conferi", await p.locator("[data-recebe],[data-confere]").count() === 0 && await p.locator("#btn-v10-hon").isVisible());
+  await p.evaluate(() => renderRecebimentos()); await p.waitForTimeout(300);
+  conf("15 · os totais e a inadimplência do escritório não aparecem para a recepção", await p.locator(".rc-tot").count() === 0);
+  await como(PAULO); await p.evaluate(() => renderRecebimentos()); await p.waitForTimeout(300);
+  conf("15 · o Paulo vê os totais", await p.locator(".rc-tot").count() === 1);
   await ctx.close();
   const c2 = await nav.newContext({ viewport: { width: 390, height: 844 } });
   await c2.addInitScript(([u, ss]) => { localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) })); localStorage.setItem("crm_sessao", JSON.stringify(ss)); localStorage.setItem("crm_tema", "v10"); }, [SUPA, SESSAO]);

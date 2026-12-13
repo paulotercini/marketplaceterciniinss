@@ -339,6 +339,7 @@ async function desligarLembreteCobranca(c, pgId){
 // F236 · RECEBIDO: o dia em que o dinheiro entrou (não hoje à força), o valor que entrou (a estimativa vira o valor
 // real) e, na parcela sem caso de quem tem dois ou mais, de qual caso ela é
 function receberPgto(pgId){
+  if(!podeAtender()) return aviso("Receber e conferir honorários é dos advogados");   // F1246
   const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p) return;
   const cliId = p.cliente_id || (D.casoPorId.get(p.caso_id)||{}).cliente_id || clienteAberto;
   const casos = (D.casosDoCliente.get(cliId)||[]).filter(k=>!ehPreCaso(k));
@@ -493,12 +494,13 @@ function renderRecebimentos(){
   const casosPag = D.casos.filter(k=>k.fase==="pagamento" && !ab.some(p=>casoDoPgto(p)===k.id));
   document.getElementById("conteudo-meio").innerHTML =
     // F684 · três números lado a lado; vermelho só quando há vencido; sem nada lançado, uma frase só
-    `<div class="rc-tot"><span><small>Vencido (${venc.length})</small><b${venc.length?' class="venc"':""}>${moeda(soma(venc))}</b></span><span><small>A vencer (${prox.length})</small><b>${moeda(soma(prox))}</b></span>
-      <span><small>Sem data</small><b>${semData.length}</b></span>${conferir.length?`<span><small>Valor a conferir, fora dos totais</small><b>${conferir.length}</b></span>`:""}</div>`
+    // F1246 · os totais do escritório e a inadimplência são do Paulo (administrador); a equipe vê as parcelas
+    (souAdmin() ? `<div class="rc-tot"><span><small>Vencido (${venc.length})</small><b${venc.length?' class="venc"':""}>${moeda(soma(venc))}</b></span><span><small>A vencer (${prox.length})</small><b>${moeda(soma(prox))}</b></span>
+      <span><small>Sem data</small><b>${semData.length}</b></span>${conferir.length?`<span><small>Valor a conferir, fora dos totais</small><b>${conferir.length}</b></span>`:""}</div>` : "")
     + (!venc.length && !prox.length && !semData.length && !conferir.length ? "<p class='meio-sub rc-vazio'>Nenhum honorário a receber. As parcelas aparecem aqui quando forem lançadas na aba Honorários do cliente.</p>"
       : (venc.length ? `<h3 class="secao" style="color:var(--venc-tinta,#B3261E)">Vencidos (${venc.length})</h3>${venc.map(linha).join("")}` : "")
       + `<h3 class="secao">A vencer${prox.length?` (${prox.length})`:""}</h3>${prox.map(linha).join("") || "<p class='meio-sub'>Nada a vencer com data.</p>"}`)
-    + inadimplenciaHtml(D.pagamentos, hj)
+    + (souAdmin() ? inadimplenciaHtml(D.pagamentos, hj) : "")
     + (semData.length ? `<details class="rc-grupo"><summary class="secao">Sem data de vencimento (${semData.length})</summary>${semData.slice(0,LIM).map(linha).join("")}${semData.length>LIM?`<p class="meio-sub">e mais ${semData.length-LIM}: veja na aba Honorários de cada cliente.</p>`:""}</details>` : "")
     + (conferir.length ? `<details class="rc-grupo"><summary class="secao">Valor a conferir (${conferir.length})</summary><p class="meio-sub">Valor acima de ${moeda(HON_VALOR_ABSURDO)} ou igual a um número do cliente (processo, benefício, protocolo): quase sempre leitura errada do To Do. Fica fora dos totais até alguém conferir.</p>${conferir.map(linha).join("")}</details>` : "")
     + (casosPag.length ? `<h3 class="secao">Em Pagamentos, sem nada lançado (${casosPag.length})</h3>${grupoClientes(casosPag).map(([c,ks])=>cartaoCliente(c,ks)).join("")}` : "");
@@ -804,7 +806,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       return `<li class="pzc-lin pzc-c-${ex ? "ret" : "lemb"}"><span class="pzc-dia">${p.vencimento ? `<b>${p.vencimento.slice(8,10)}</b><small>${mesCurtoAno(p.vencimento)}</small>` : "<b>—</b>"}</span>
         <span class="pzc-o"><b class="pzc-t">${esc(origemPgto(p))}${esc(deCaso(p))}</b><span class="pzc-sub"><b>${pgSemValor(p) ? (p.natureza==="exito" ? "A calcular no recebimento" : "a calcular") : `${pgEstimado(p) ? "≈ " : ""}${moeda(p.valor)}`}</b>${p.vencimento ? `<span>${p.vencimento<hj ? "data prevista" : "vence em"} ${fmt(p.vencimento)}</span>` : ""}</span></span>
         <span class="pzc-nat"><span class="hon-sit ${ex ? "hon-prox" : "hon-cinza"}">${ex ? "Êxito" : "A receber"}</span></span>${quemPg(p)}
-        <button type="button" class="adr-bt hon-acao" data-recebe="${p.id}" title="Registrar o recebimento">Concluir</button></li>`; }).join("")}</ul></section>` : "")(
+        ${podeAtender() ? `<button type="button" class="adr-bt hon-acao" data-recebe="${p.id}" title="Registrar o recebimento">Concluir</button>` : ""}</li>`; }).join("")}</ul></section>` : "")(
       abertos.filter(p=>!vencidos.includes(p)).sort((x,y)=>(x.vencimento||"9").localeCompare(y.vencimento||"9")))}
     <div class="adr-colunas">
       <section class="adr-card adr-col-larga hon-lanc" aria-labelledby="hon-lanc-t">
@@ -830,8 +832,8 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
                     <small>${i===0?"recebeu":"conferiu"} ${fmtTS(cf.em).slice(0,5)}</small></span>`;}).join(`<span class="conf-seta">→</span>`)}</span></div></td>
               <td class="valor hon-num">${risca(p.status==="aberto" && pgSemValor(p) ? "a calcular" : `${pgEstimado(p)?"≈ ":""}${moeda(p.valor)}`)}</td>
               <td><span class="hon-sit hon-${cor}">${sit}</span></td>
-              <td class="hon-acao">${p.status==="aberto"?`<button class="adr-bt" data-recebe="${p.id}">recebido</button><button class="adr-bt" onclick="editarPgto('${p.id}')" title="corrigir o valor ou o vencimento">Editar</button><button class="adr-bt" onclick="cancelarPgto('${p.id}')" title="cancelar este lançamento, com o motivo (ele fica riscado)">Cancelar</button>`:
-                canc ? "" : `${!jaConferi?`<button class="adr-bt" data-confere="${p.id}">conferi</button>${p.recebido_por&&p.status==="recebido"?`<button class="adr-bt" onclick="recusarPgto('${p.id}')" title="O valor não confere: volta a quem recebeu">Recusar</button>`:""}`:""}<button class="adr-bt" onclick="desfazerPgto('${p.id}')" title="${cfs.length>1 && cfs[cfs.length-1].c===eu.id ? "desfazer a sua conferência" : "desfazer o recebido: o lançamento volta a receber"}">Desfazer</button>`}</td>
+              <td class="hon-acao">${p.status==="aberto"?`${podeAtender()?`<button class="adr-bt" data-recebe="${p.id}">recebido</button>`:""}<button class="adr-bt" onclick="editarPgto('${p.id}')" title="corrigir o valor ou o vencimento">Editar</button><button class="adr-bt" onclick="cancelarPgto('${p.id}')" title="cancelar este lançamento, com o motivo (ele fica riscado)">Cancelar</button>`:
+                canc ? "" : `${!jaConferi && podeAtender()?`<button class="adr-bt" data-confere="${p.id}">conferi</button>${p.recebido_por&&p.status==="recebido"?`<button class="adr-bt" onclick="recusarPgto('${p.id}')" title="O valor não confere: volta a quem recebeu">Recusar</button>`:""}`:""}<button class="adr-bt" onclick="desfazerPgto('${p.id}')" title="${cfs.length>1 && cfs[cfs.length-1].c===eu.id ? "desfazer a sua conferência" : "desfazer o recebido: o lançamento volta a receber"}">Desfazer</button>`}</td>
             </tr>`;}).join("")}</tbody></table></div></details>`
           : "<p class='meio-sub'>Nenhum recebimento registrado ainda.</p>"}
         <details class="hon-novo" ${linhas.length?"":"open"}>
