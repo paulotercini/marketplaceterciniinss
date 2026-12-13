@@ -1172,9 +1172,9 @@ async function digitalizadosClaude(casoId, soSel){
 function caixaArquivos(k){
   // F185 · aqui fica só o que a equipe anexou; o que veio dos portais tem a aba Documentos
   const as=(D.anexos||[]).filter(a=>a.caso_id===k.id && !a.origem);
-  if(!as.length) return "";
+  if(!as.length) return botaoOcultos(k.id) ? `<div class="caso caso-arq">${botaoOcultos(k.id)}</div>` : "";
   return `<div class="caso caso-arq">
-    <div class="rotulo-caso">📎 Arquivos deste processo (${as.length})</div>
+    <div class="rotulo-caso">📎 Arquivos deste processo (${as.length}) ${botaoOcultos(k.id)}</div>
     ${as.map(a=>{ const co=D.colPorId.get(a.autor_id);
       return `<div class="arq-it">
         <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o arquivo">
