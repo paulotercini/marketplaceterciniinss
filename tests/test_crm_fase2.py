@@ -1184,6 +1184,21 @@ def test_marcas_do_crm_valem_sobre_o_todo():
     assert kc["fase"] == "encerrado" and kc["encerrado_em"] == "2026-10-13T10:00:00"
 
 
+
+def test_retirar_do_crm_sem_destino_vale_sobre_o_todo():
+    # F1231 · o botão Retirar grava mov:<tipo>:<dígitos> com para nulo: a tarefa do To Do que
+    # ainda cita o processo ou o protocolo não o devolve ao caso
+    m = migrar.mapear(crm_json([
+        t("👪 Judicial", "Fulana #00000000191", cpf="00000000191", id="a", processo="0001234-56.2026.4.03.6314",
+          andamentos=[{"data": "2026-09-20", "inicial": "P", "autor": "Paulo", "texto": "Protocolo 777777777 requerimento."}]),
+    ]))
+    ka = next(k for k in m["casos"] if k["todo_task_id"] == "a")
+    marcados = [{"id": ka["id"], "arquivados": {"mov:proc:00012345620264036314": {"para": None},
+                                                "mov:prot:777777777": {"para": None}}}]
+    migrar.aplicar_marcas_do_crm(m, marcados)
+    assert ka["processo"] is None, "o processo retirado voltou ao caso"
+    assert "777777777" not in [d for d in (ka.get("protocolos") or [])], "o protocolo retirado voltou ao caso"
+
 def test_fundido_leva_ao_destino_o_que_o_todo_traz_de_novo():
     # F221 · a tarefa do caso fundido continua aberta no To Do: a anotação, a
     # perícia e a tarefa novas vão ao caso de destino, seguindo a cadeia de fusões

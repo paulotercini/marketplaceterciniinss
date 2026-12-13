@@ -31,7 +31,7 @@ const and = (k, n, texto, o = {}) => { const a = { id: id("e"), caso_id: k.id, a
   publico: false, excluir: false, importante: false, urgente: false, responde_a: null, ...o }; delete a.h; T.andamentos.push(a);
   T.andamentos_lidos.push({ andamento_id: a.id, colaborador_id: PAULO }); return a; };
 
-const PROC = "50000420420264036102";
+const PROC = "50000420420264036102", PROC2 = "50000430420264036102";
 
 // A · INSS (protocolo) e B · Judicial do mesmo cliente, em dois casos
 const cA = cli("Cliente Teste Corrigir");
@@ -43,6 +43,13 @@ const kB = base(cA, { origem_lista: "⚖️ Judicial", beneficio: "Aposentadoria
   processos: [{ numero: PROC, classe: "Procedimento Comum" }] });
 T.casos.push(kB); T.atribuicoes.push({ caso_id: kB.id, colaborador_id: PAULO });
 and(kB, -5, `PJe (1º grau): Conclusos para decisão — em ${iso(-5)} 10:00 — PJEC ${PROC}`, { origem: "pje", origem_id: `mov:${PROC}:1`, autor_id: null });
+kB.processos.push({ numero: PROC2, classe: "Mandado de Segurança" }); kB.todo_task_id = "todo-ficticio-1";
+const movB = T.andamentos[T.andamentos.length - 1];
+T.andamento_tarefas.push({ id: id("t"), andamento_id: movB.id, caso_id: kB.id, texto: "Tarefa do movimento", feita: false });
+// C · outro cliente, destino do botão Cliente
+const cC = cli("Cliente Teste Destino");
+const kC = base(cC, { origem_lista: "⚖️ Judicial", beneficio: "Pensão por morte", especie: "B21", fase: "judicial" });
+T.casos.push(kC); T.atribuicoes.push({ caso_id: kC.id, colaborador_id: PAULO });
 
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
@@ -106,6 +113,46 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator('#modal button:has-text("Gravar")').click(); await p.waitForTimeout(500);
   conf("Advogado marca o processo como não nosso e mostra o selo", caso(kB.id).processos.find(x => x.numero === PROC).nosso === false
     && await p.locator(".db-and.jud .chip:has-text('Outro advogado: Dr. Fictício')").count() === 1);
+
+  // ── 3 · Principal, Duplicado, Ignorar, Corrigir e a lista Soltos ──
+  const ult = kid => p.evaluate(k => corReverter(k, D.casoPorId.get(k).ronda.correcoes[0].em), kid).then(() => p.waitForTimeout(500));
+  await ult(kB.id);
+  conf("Reverter do Advogado devolve o processo ao escritório", caso(kB.id).processos.find(x => x.numero === PROC).nosso !== false && caso(kB.id).processo === PROC);
+  await p.evaluate(([kid, d]) => corPrincipal(kid, d), [kB.id, PROC2]); await p.waitForTimeout(500);
+  conf("Principal troca o processo principal", caso(kB.id).processo === PROC2);
+  await ult(kB.id);
+  conf("Reverter devolve o principal anterior", caso(kB.id).processo === PROC);
+  await p.evaluate(([kid, d]) => corRetirar(kid, "cnj", d, "duplicado"), [kB.id, PROC2]); await p.waitForTimeout(500);
+  conf("Duplicado retira o número e mantém os andamentos", !caso(kB.id).processos.some(x => x.numero === PROC2) && !!caso(kB.id).arquivados[`mov:proc:${PROC2}`]
+    && T.andamentos.filter(a => a.caso_id === kB.id && a.excluir).length === 0);
+  await ult(kB.id);
+  await p.evaluate(([kid, d]) => corRetirar(kid, "cnj", d, "ignorar"), [kB.id, PROC2]); await p.waitForTimeout(500);
+  conf("Ignorar retira o número e grava ign:proc", !caso(kB.id).processos.some(x => x.numero === PROC2) && !!caso(kB.id).arquivados[`ign:proc:${PROC2}`]);
+  await p.evaluate(() => corSoltos()); await p.waitForTimeout(300);
+  conf("a lista Soltos mostra o ignorado com Reverter", /Ignorados \(1\)/.test(await p.locator("#modal").innerText()) && await p.locator('#modal button:has-text("Reverter")').count() === 1);
+  await p.locator('#modal button:has-text("Reverter")').click(); await p.waitForTimeout(600);
+  conf("Reverter na lista devolve o número e tira a marca", caso(kB.id).processos.some(x => x.numero === PROC2) && !caso(kB.id).arquivados[`ign:proc:${PROC2}`]);
+  await p.evaluate(([kid, d]) => corCorrigir(kid, "cnj", d), [kB.id, PROC2]); await p.fill("#cor-num", "5000044-04.2026.4.03.6102");
+  await p.locator('#modal button:has-text("Gravar")').click(); await p.waitForTimeout(600);
+  conf("Corrigir troca o número e marca o errado", caso(kB.id).processos.some(x => x.numero.replace(/\D/g, "") === "50000440420264036102") && !caso(kB.id).processos.some(x => x.numero === PROC2)
+    && !!caso(kB.id).arquivados[`mov:proc:${PROC2}`]);
+  await ult(kB.id);
+  conf("Reverter da correção devolve o número antigo", caso(kB.id).processos.some(x => x.numero === PROC2) && !caso(kB.id).processos.some(x => x.numero.replace(/\D/g, "") === "50000440420264036102"));
+  // ── 4 · Juntar e Separar o subprocesso ──
+  const ch = `${PROC}|Cumprimento de Sentença`;
+  await p.evaluate(([kid, c]) => corJuntar(kid, c), [kB.id, ch]); await p.waitForTimeout(500);
+  conf("Juntar grava o subprocesso como desfeito", (caso(kB.id).ronda.subs_desfeitos || []).includes(ch));
+  await p.evaluate(([kid, c]) => corSeparar(kid, c), [kB.id, ch]); await p.waitForTimeout(500);
+  conf("Separar devolve o cartão próprio", !(caso(kB.id).ronda.subs_desfeitos || []).includes(ch));
+  // ── 5 · Cliente: leva o processo, o andamento e a tarefa ao caso de outro cliente; a marca impede a volta pelo To Do ──
+  await p.evaluate(([kid, d, para]) => corLevar(kid, "cnj", d, para, "cliente"), [kB.id, PROC, kC.id]); await p.waitForTimeout(800);
+  conf("Cliente leva o processo ao caso do outro cliente", (caso(kC.id).processos || []).some(x => x.numero === PROC) && !caso(kB.id).processos.some(x => x.numero === PROC));
+  conf("a tarefa do andamento acompanha o processo", T.andamento_tarefas[0].caso_id === kC.id && movB.caso_id === kC.id);
+  conf("o caso de origem, ligado ao To Do, guarda mov:proc", caso(kB.id).todo_task_id && caso(kB.id).arquivados[`mov:proc:${PROC}`].para === kC.id);
+  // ── 6 · Advogado no INSS: o andamento do protocolo deixa de mover a etapa ──
+  await p.evaluate(kid => corAdvogado(kid, "inss", "1700000801"), kA.id); await p.locator('#modal button:has-text("Gravar")').click(); await p.waitForTimeout(500);
+  conf("Advogado no INSS torna alheio o andamento do protocolo", await p.evaluate(kid => { const k = D.casoPorId.get(kid);
+    return corAlheio(k, { origem: "pat", origem_id: "pat:1700000801:ag1" }) && !corAlheio(k, { origem: "pat", origem_id: "pat:1700000999:x" }); }, kA.id));
 
   conf(`sem erro de página (${erros.slice(0, 2).join(" | ")})`, !erros.length);
   await ctx.close(); await nav.close(); s.close();

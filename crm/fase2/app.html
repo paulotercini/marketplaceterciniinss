@@ -8065,7 +8065,7 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.61</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.62</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -10261,7 +10261,7 @@ function fatosDaEtapa(k, ands){
   const qSP = ts => `${dataSP(ts)}T${horaSP(ts)||"12:00"}`;
   const add = (fase, etapa, passos, data, quando, por, extra) => {
     if(data) fs.push({fase, etapa, passos:passos||[], data, quando:quando||`${data}T12:00`, por:por||"", ...(extra||{})}); };
-  const meus = (ands||[]).filter(a => a && a.caso_id===k.id && !a.excluir);
+  const meus = (ands||[]).filter(a => a && a.caso_id===k.id && !a.excluir && !corAlheio(k, a));   // F1231 · sem o de outro advogado
   // ── INSS: o requerimento, a situação e a decisão no PAT
   if(k.der && ((k.protocolos||[]).length || k.nb)) add("inss","requerimento protocolado",["Requerimento protocolado"],k.der,`${k.der}T00:00`,"pelo requerimento protocolado");
   const comAnalise = TRILHAS[ritoDe(k,"inss")].e.some(x => lerEtapaTrilha(x).n==="Em análise");
@@ -10339,7 +10339,7 @@ function fatosDaEtapa(k, ands){
     }
   }
   // ── Conselho: o e-Recursos (pelo status cru, que não depende do rótulo da tradução)
-  for(const b of crpsBlocos(k)) for(const e of (b.eventos||[])){
+  for(const b of crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup)))) for(const e of (b.eventos||[])){
     const iso = CRPS.dataParaISO(e.data)||"", d = iso.slice(0,10); if(!d) continue;
     const s = dsa(e.bruto||e.resumo||""), ef = (et, ps, por, x) => add("conselho", et, ps, d, iso.slice(0,16), por, x);
     if(/cumprimento de acord|acordao cumprido|analise de acord/.test(s)) ef(null,["Cumprimento pelo INSS"]);
@@ -47338,6 +47338,8 @@ function lcNumeros(k){
   const falta = [["NB","lcNovoNb",prev && !nbs.length],["E-SisREC","lcNovoNup",prev && !nups.length],["Judicial","lcNovoProc",!procs.length]].filter(x=>x[2]);
   if(falta.length) partes.push(`<div class="lc-linha"><span class="lc-k">Incluir</span>${
     falta.map(([r,f])=>`<button class="btn-mini" onclick="${f}('${k.id}')">+ ${r}</button>`).join("")}</div>`);
+  // F1231 · a lista dos números retirados (Processos soltos) e dos ignorados, de todo o escritório
+  if(typeof podeExcluir==="function" && podeExcluir()) partes.push(`<div class="lc-linha"><span class="lc-k">Retirados</span><button class="btn-mini" onclick="corSoltos()" title="Processos soltos e ignorados de todos os casos"><span aria-hidden="true">Soltos</span><span class="sr-only">Processos soltos e ignorados</span></button></div>`);
   // F220 · com mais de um caso aberto, o número que está no caso errado vai ao certo daqui
   if(casosParaOrganizar(k.cliente_id).length>1) partes.push(`<div class="lc-linha"><span class="lc-k">Outros casos</span>
     <button class="btn-mini" onclick="organizarCasos('${k.cliente_id}')" title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício"><span aria-hidden="true">⇄ Organizar</span><span class="sr-only">⇄ organizar os números dos casos</span></button></div>`);
@@ -66922,6 +66924,13 @@ const COR_ROT = {arquivar:"Arquivado", mover:"Movido a outro caso", cliente:"Lev
   juntar:"Juntado ao principal", separar:"Separado em cartão próprio", principal:"Tornado principal", duplicado:"Duplicado retirado",
   advogado:"Marcado como de outro advogado", ignorar:"Ignorado", corrigir:"Número corrigido"};
 const corMarca = (k, pref, tipo, d) => ((k && k.arquivados)||{})[`${pref}:${tipo}:${d}`] || null;
+// o andamento do protocolo ou do recurso marcado como de outro advogado não move etapa nem gera aviso (01-prazos)
+function corAlheio(k, a){
+  const o = String((a && a.origem_id)||"");
+  if(a.origem==="pat"){ const d = (o.match(/:(\d{6,})/)||[])[1]; return !!(d && corMarca(k, "adv", "prot", d)); }
+  if(a.origem==="crps") return !!corMarca(k, "adv", "nup", o.split("|")[0]);
+  return false;
+}
 function corArquivado(k, aba, d){ return !!(d && COR_TIPO[aba] && corMarca(k, "arq", COR_TIPO[aba], d)); }
 function corChips(k, aba, d){
   const t = COR_TIPO[aba]; if(!t || !d) return "";
@@ -66949,7 +66958,7 @@ async function corFeito(k, item, msg){
 
 // ── retirar um número do caso, com os andamentos dele ───────────────────────
 async function corTirar(k, tipo, d, excluir){
-  const agora = new Date().toISOString(), item = {tipo, d};
+  const agora = new Date().toISOString(), item = {tipo, d, antes:soDig(k.processo)};
   let ids = [];
   if(tipo==="proc"){
     const p = processosDoCaso(k).find(x=>soDig(x.numero)===d); if(!p) return null;
@@ -67026,8 +67035,9 @@ function corBuscar(id, aba, d, txt){
 async function corLevar(id, aba, d, paraId, acao){
   fecharCaixa();
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  const antes = soDig(k.processo);
   if(!await moverNumero(t, d, id, paraId, {eventos:false})) return aviso("Não foi possível levar o número");
-  await corFeito(k, {acao, tipo:t, d, para:paraId}, `${fmtNum(t, d)} levado a ${rotCurtoCaso(corCaso(paraId)||{})}`);
+  await corFeito(k, {acao, tipo:t, d, para:paraId, antes}, `${fmtNum(t, d)} levado a ${rotCurtoCaso(corCaso(paraId)||{})}`);
 }
 async function corJuntar(id, chave){
   const k = corCaso(id); if(!k) return;
@@ -67055,9 +67065,10 @@ function corAdvogado(id, aba, d){
 async function corAdvogadoOk(id, aba, d){
   const nome = ((document.getElementById("cor-adv")||{}).value||"").trim(); fecharCaixa();
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  const antes = soDig(k.processo);   // o principal muda quando o processo deixa de ser nosso; Reverter o devolve
   if(t==="proc") await salvarProcessos(id, processosDoCaso(k).map(p=>soDig(p.numero)===d ? {...p, nosso:false} : p));
   await corMarcar(k, `adv:${t}:${d}`, {nome, por:eu.id, em:new Date().toISOString()});
-  await corFeito(k, {acao:"advogado", tipo:t, d}, `${fmtNum(t, d)} marcado como de outro advogado`);
+  await corFeito(k, {acao:"advogado", tipo:t, d, antes}, `${fmtNum(t, d)} marcado como de outro advogado`);
 }
 function corCorrigir(id, aba, d){
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
@@ -67082,7 +67093,8 @@ async function corReverter(id, em){
   const {acao, tipo, d} = it;
   if(acao==="arquivar") await corMarcar(k, `arq:${tipo}:${d}`, null);
   else if(acao==="advogado"){
-    if(tipo==="proc") await salvarProcessos(id, processosDoCaso(k).map(p=>soDig(p.numero)===d ? {...p, nosso:true} : p));
+    if(tipo==="proc"){ const ps = processosDoCaso(k).map(p=>soDig(p.numero)===d ? {...p, nosso:true} : p);
+      await salvarProcessos(id, ps, (ps.find(p=>soDig(p.numero)===it.antes)||{}).numero); }
     await corMarcar(k, `adv:${tipo}:${d}`, null);
   } else if(acao==="retirar" || acao==="ignorar" || acao==="duplicado"){
     await corDevolver(k, it); if(acao==="ignorar") await corMarcar(k, `ign:${tipo}:${d}`, null);
@@ -67092,6 +67104,8 @@ async function corReverter(id, em){
   else if(acao==="separar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), it.chave])]}});
   else if(acao==="principal" && it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
   else if(acao==="corrigir"){ await corTirar(k, tipo, it.novo, false); await corDevolver(k, it); }
+  // o número devolvido volta a ser o principal, se era antes da correção
+  if(acao!=="principal" && it.antes && soDig(k.processo)!==it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
   await corGravar(k, {ronda:{...(k.ronda||{}), correcoes:corHist(k).filter(x=>x.em!==em)}});
   repintarFicha(); aviso(`${COR_ROT[acao]||"Correção"}: revertido`, false);
 }
@@ -67128,6 +67142,19 @@ function corPainel(k, aba, x, sub){
   return `<div class="db-pn cor-pn" role="region" aria-label="Corrigir ${esc(x.id)}"><h4>Corrigir</h4><div class="db-bts">${bts}</div>
     ${hist.length ? `<ul class="cor-hist">${hist.map(h=>{ const co = D.colPorId && D.colPorId.get(h.por);
       return `<li>${esc(COR_ROT[h.acao]||h.acao)} · ${co ? esc(co.nome)+" · " : ""}${fmtTS(h.em)} <button type="button" class="btn-mini" onclick="corReverter('${id}','${escJs(h.em)}')" title="Reverter esta correção">Reverter</button></li>`; }).join("")}</ul>` : ""}</div>`;
+}
+
+// as listas Processos soltos e Ignorados: os números retirados de algum caso, de todo o escritório, com Reverter
+function corSoltos(){
+  const it = (D.casos||[]).flatMap(k=>corHist(k).filter(h=>["retirar","duplicado","ignorar"].includes(h.acao)).map(h=>({k, h})))
+    .sort((a,b)=>a.h.em<b.h.em?1:-1);
+  const lin = ({k, h}) => { const c = D.cliPorId && D.cliPorId.get(k.cliente_id);
+    return `<li><b>${esc(fmtNum(h.tipo, h.d))}</b> · ${esc((c||{}).nome||"Cliente")} · ${esc(rotCurtoCaso(k))} · ${fmtTS(h.em)}
+      <button type="button" class="btn-mini" onclick="fecharCaixa();corReverter('${k.id}','${escJs(h.em)}')" title="Devolver o número ao caso">Reverter</button></li>`; };
+  const sol = it.filter(x=>x.h.acao!=="ignorar"), ign = it.filter(x=>x.h.acao==="ignorar");
+  caixa(`<h3 style="margin:0 0 6px">Processos soltos (${sol.length})</h3><p class="meio-sub">Números retirados de um caso sem destino. Para levá-los a outro caso, reverta e use Mover ou Cliente.</p>
+    <ul class="cor-hist">${sol.map(lin).join("") || "<li>Nenhum.</li>"}</ul>
+    <h3 style="margin:12px 0 6px">Ignorados (${ign.length})</h3><ul class="cor-hist">${ign.map(lin).join("") || "<li>Nenhum.</li>"}</ul>`);
 }
 </script>
 </body>
