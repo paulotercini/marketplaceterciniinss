@@ -123,10 +123,10 @@ function tqDesenhar(casoId){
   const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
   if(!el || !q) return;
   const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
-  el.hidden = !q.abertas.length && !pc;
+  el.hidden = !q.abertas.length && !pc && !podeGravarCaso();   // F1252 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
   if(el.hidden) return;
-  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span>${pc && podeGravarCaso() ? `
-    <button type="button" class="btn-mini un-mais" onclick="novaTarefaPreCaso('${casoId}')" title="Nova tarefa do caso em formação, com data">+ Tarefa<span class="sr-only">: nova tarefa do caso em formação</span></button>` : ""}</div>
+  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span>${podeGravarCaso() ? `
+    <button type="button" class="btn-mini un-mais" onclick="novaTarefaPreCaso('${casoId}')" title="Nova tarefa do caso, com data e quem faz">+ Tarefa<span class="sr-only">: nova tarefa do caso</span></button>` : ""}</div>
     ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
@@ -134,17 +134,20 @@ function tqDesenhar(casoId){
 // F1180 · o caso em formação ganha o Tarefa do cartão, como as etapas do Escritório: a tarefa é de quem a cria, com a data
 async function novaTarefaPreCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso()) return;
+  // F1252 · + Tarefa em todo caso (pedido do Paulo, 13.12): uma ou mais pessoas fazem, cada uma com a sua linha na mesma data
   const v = await pedirPc("Nova tarefa", `<label>Tarefa <input type="text" data-pcm="titulo" maxlength="160" required placeholder="ex.: ligar para conferir o CNIS"></label>
-    <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>`, "Criar");
+    <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>
+    <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>`, "Criar");
   if(!v) return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v.prazo || "")) return aviso("Informe a data da tarefa");
+  const quem = (v.quem || eu.id).split(",").filter(Boolean);
   let and;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:v.titulo, ao_todo:true})}) || [];   // F1022 · a anotação vai ao To Do
-    const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})}) || [];
-    tarefaNaMemoria(tf);
+    const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})))}) || [];
+    tfs.forEach(tarefaNaMemoria);
   }catch(e){
     // sem a tarefa, a anotação que nasceu para ela sai também: o "tente de novo" não deixa anotação repetida
     if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});

@@ -137,7 +137,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c2, k2));
   await p.waitForTimeout(500);
-  conf("sem pendência e sem carimbo, o cartão some (retorno não é prazo fatal)", await p.locator(".tq").evaluate(e => e.hidden));
+  conf("sem pendência e sem carimbo, o cartão fica vazio com o + Tarefa (F1252; retorno não é prazo fatal)", await p.locator(".tq").evaluate(e => !e.hidden && !e.querySelector(".tq-it") && /\+ Tarefa/.test(e.textContent)));
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
