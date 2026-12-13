@@ -529,6 +529,7 @@ async function apagarAndamento(id, jaNoTodo){
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({excluir:true})}); }catch(e){ return aviso("Não apagou: tente de novo"); }
     for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
+    if(a) histRegistrar("anotacao", a.caso_id, "excluir", {marcada:true, and:{id}}, null, trechoAnot(a.texto));
     avisoDesfazer("Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso", async ()=>{
       await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
       for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
@@ -539,6 +540,7 @@ async function apagarAndamento(id, jaNoTodo){
     const ts = a && D.tarefasPorCaso.get(a.caso_id), suas = (ts||[]).filter(t=>t.andamento_id===id);
     if(ts) D.tarefasPorCaso.set(a.caso_id, ts.filter(t=>t.andamento_id!==id));
     if(D.and30) D.and30 = D.and30.filter(b=>b.id!==id);
+    if(a && a.texto) histRegistrar("anotacao", a.caso_id, "excluir", {and:a, tarefas:suas}, null, trechoAnot(a.texto));
     const msg = m ? "Prazo apagado: fica no histórico do caso" : "Anotação apagada: fica no histórico do caso";
     // sem o texto (linha só do and30) não há o que regravar
     if(!(a && a.texto)) aviso(msg);
@@ -596,17 +598,21 @@ async function verApagadas(casoId){
   try{ ls = await api(`/rest/v1/andamentos_apagados?caso_id=eq.${casoId}&select=*&order=apagado_em.desc&limit=200`); }
   catch(e){ return aviso("O histórico das anotações apagadas ainda não está disponível"); }
   // a replicada no To Do fica marcada (excluir) até a sincronização tirar o texto de lá e apagá-la
-  const marcadas = (await api(`/rest/v1/andamentos?caso_id=eq.${casoId}&excluir=eq.true&select=id,autor_id,texto,criado_em&order=criado_em.desc`).catch(()=>[])||[])
+  const marcadas = (await api(`/rest/v1/andamentos?caso_id=eq.${casoId}&excluir=eq.true&select=id,caso_id,autor_id,texto,criado_em&order=criado_em.desc`).catch(()=>[])||[])
     .map(x=>({...x, apagado_por:x.autor_id, apagado_em:null}));
-  ls = [...marcadas, ...(ls||[])];
+  // F1243 · a já restaurada (o andamento existe de novo) sai da lista
+  const ex = (ls||[]).length ? await api(`/rest/v1/andamentos?id=in.(${[...new Set(ls.map(x=>x.andamento_id))].join(",")})&select=id`).catch(()=>[]) : [];
+  const vivos = new Set((ex||[]).map(x=>x.id));
+  ls = [...marcadas, ...(ls||[]).filter(x=>!vivos.has(x.andamento_id))];
+  D._apagadasLista = ls;
   const eds = (await api(`/rest/v1/andamentos_editados?caso_id=eq.${casoId}&select=*&order=editado_em.desc&limit=200`).catch(()=>[])) || [];
   const nome = id => ((D.colPorId.get(id)||{}).nome||"").split(" ")[0] || "alguém";
   const tfs = x => (x.tarefas||[]).map(t=>`${t.natureza==="fatal"?"prazo fatal":t.papel==="revisa"?"revisão":"tarefa"} de ${esc(nome(t.colaborador_id))}${t.lembrar_em?` para ${esc(fmt(t.lembrar_em))}`:""}${t.concluida_em?" (concluída)":""}`).join("; ");
   caixa(`<h3 style="margin:0 0 4px">Anotações apagadas <small class="meio-sub">· ${esc(tituloCaso(k))}</small></h3>
-    <p class="meio-sub" style="margin:0 0 8px">Quem escreveu pode apagar a anotação ou o prazo. Ela sai das anotações e fica aqui.</p>
-    ${(ls||[]).length ? `<ul class="apagadas">${ls.map(x=>`<li class="apagada">
+    <p class="meio-sub" style="margin:0 0 8px">Quem escreveu pode apagar a anotação ou o prazo. Ela sai das anotações e fica aqui, e Restaurar a devolve ao caso.</p>
+    ${(ls||[]).length ? `<ul class="apagadas">${ls.map((x,i)=>`<li class="apagada">
       <div class="meio-sub">Escrita por <b>${esc(nome(x.autor_id))}</b> em ${esc(fmtTS(x.criado_em))} · apagada${x.apagado_por?` por <b>${esc(nome(x.apagado_por))}</b>`:""}${x.apagado_em ? ` em ${esc(fmtTS(x.apagado_em))} às ${esc(new Date(x.apagado_em).toLocaleTimeString("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit"}))}` : "; o texto ainda consta no Microsoft To Do"}</div>
-      <div class="apagada-txt">${esc(x.texto||"")}</div>${tfs(x)?`<div class="meio-sub">Tinha: ${tfs(x)}</div>`:""}</li>`).join("")}</ul>`
+      <div class="apagada-txt">${esc(x.texto||"")}</div>${tfs(x)?`<div class="meio-sub">Tinha: ${tfs(x)}</div>`:""}${podeRestaurar(x)?`<button class="btn-mini" onclick="restaurarApagada(${i})" title="Devolve a anotação ao caso, com as tarefas que tinha">Restaurar</button>`:""}</li>`).join("")}</ul>`
       : `<p class="meio-sub">Nenhuma anotação apagada neste caso.</p>`}
     ${eds.length ? `<h3 style="margin:12px 0 4px">Anotações editadas</h3><ul class="apagadas">${eds.map(x=>`<li class="apagada">
       <div class="meio-sub">Versão anterior, substituída por <b>${esc(nome(x.editado_por))}</b> em ${esc(fmtTS(x.editado_em))}</div>

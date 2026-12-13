@@ -888,7 +888,7 @@ function pintarFicha(){
     } else aviso("Resultado registrado");
   });
   document.querySelectorAll("[data-prazo]").forEach(i=>i.onchange=async()=>{
-    const k=D.casoPorId.get(i.dataset.prazo); k.prazo=i.value||null;
+    const k=D.casoPorId.get(i.dataset.prazo); histCaso(k, {prazo:i.value||null}); k.prazo=i.value||null;
     await patchCaso(k.id, {prazo:k.prazo});
     aviso("Data de lembrar atualizada 🗓"); montarSidebar();
   });

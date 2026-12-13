@@ -922,7 +922,7 @@ async function semNovidade(casoId, dias, ev, lote){
   // o "Concluir em" do To Do (casos.prazo) vencido é a própria data de conferir: anda junto. Ele não é apagado, porque
   // o To Do só preenche o vazio e devolveria a data velha
   const prazoAntes = k.prazo; let tf = null;
-  if(k.prazo && k.prazo<=hj){ k.prazo = quando;
+  if(k.prazo && k.prazo<=hj){ histCaso(k, {prazo:quando}); k.prazo = quando;
     try{ await patchCaso(casoId, {prazo:quando}); }
     catch(e){ k.prazo = prazoAntes; falha = ". Não foi possível gravar a nova data de conferência: "+msgErro(e); } }
   else { try{ [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
