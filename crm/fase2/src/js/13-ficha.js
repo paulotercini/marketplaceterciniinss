@@ -923,6 +923,7 @@ function pintarFicha(){
   // ela é (antes gravava hoje e o valor lançado, e escrevia a conferência no primeiro caso aberto)
   document.querySelectorAll("[data-recebe]").forEach(b=>b.onclick=()=>receberPgto(b.dataset.recebe));
   document.querySelectorAll("[data-confere]").forEach(b=>b.onclick=async()=>{
+    if(!podeAtender()) return aviso("Conferir honorários é dos advogados");   // F1246
     const p=D.pagamentos.find(x=>x.id===b.dataset.confere);
     p.conferencias=[...(p.conferencias||[]),{c:eu.id,em:new Date().toISOString()}];
     await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
