@@ -1470,5 +1470,5 @@ async function pcliAtribTarefa(id){
   }catch(e){ return aviso("Não gravou: tente de novo"); }
   const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar();
 }
-async function pcliReagendar(p, d){ await extReagendar(p, d); if(_pcli && _pcli.tq && p._it && p._it.k) await tqCarregar(p._it.k); if(p._it && p._it.tc) p._it.data = p._it.tc.lembrar_em; pcliMontar(); }   // a data da tarefa mudou: o painel mostra a nova
+async function pcliReagendar(p, d){ await extReagendar(p, d); if(_pcli && _pcli.tq && p._it && p._it.k) await tqCarregar(p._it.k); if(p._it && p._it.tc) p._it.data = p._it.tc.lembrar_em; else if(p._it && p._it.k && _pcli && _pcli.tq && !p._it.fatal) p._it.data = p._it.k.prazo || p._it.data; pcliMontar(); }   // a data da tarefa mudou: o painel mostra a nova
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !modalAberto()) fecharPainelCli(); });

@@ -114,6 +114,8 @@ FIX.casos[0] = { ...FIX.casos[0], nb: null };
   conf("a leitura do passo avisa que o fim foi presumido", /encerrado\(s\) pelo CRM no último dia do mês da última remuneração/.test(leit) && /CAGED do dossiê mostra desligamento em 04\/04\/2002/.test(leit));
   escritos.length = 0;
   await p.click(".dossie-acerto button.tl-bt");
+  // espera a gravação do cadastro (até 5 s): os 300 ms fixos falhavam com a máquina de verificação carregada
+  for(let i = 0; i < 25 && !escritos.some(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u)); i++) await p.waitForTimeout(200);
   await p.waitForTimeout(300);
   // F226 · o pré-caso nasce como linha de casos (beneficio CNIS) e a anotação no cadastro o cita pelo id
   const pat = escritos.filter(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u)).pop();
