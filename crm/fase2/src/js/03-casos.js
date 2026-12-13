@@ -1287,6 +1287,7 @@ async function pcliMontar(){
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
     ${it ? `<section class="pcl-cx"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}${tq && it.tc && (it.tc.ids||[]).length && podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${it.tc.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!it.tc.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
+      ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
     ${tq ? pclOrigem(tq) : ""}
     ${tq && k && podeGravarCaso() ? `<section class="pcl-cx"><h3>Lista</h3><div class="pcl-listas" role="group" aria-label="Mover o caso para a lista">${LISTAS_MOVER.map(([l])=>`<button type="button" class="esp-it${listaDe(k)===l ? " on" : ""}" data-pc="lista" data-l="${esc(l)}" aria-pressed="${listaDe(k)===l}">${esc(l)}</button>`).join("")}</div></section>` : ""}
@@ -1345,6 +1346,7 @@ function pcliTarefa(el){
       <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span></div></section>
     <section class="pcl-cx"><h3>Prazo<span class="pcl-tipo">Tarefa do escritório</span></h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
+      ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
     <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever na tarefa…" aria-label="Escrever na tarefa"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
@@ -1397,6 +1399,7 @@ async function pcliAcao(p, b, cli){
   if(a==="tqpara") return pcliAtribTarefa(b.dataset.id);
   if(a==="lista"){ const k = p._it && p._it.k; if(!k || listaDe(k)===b.dataset.l) return; await moverCaso(k.id, b.dataset.l); if(clienteAberto===k.cliente_id) repintarFicha(); return pcliMontar(); }
   if(a==="resp"){ const box = p.querySelector(".pcl-rsp"); box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden)); if(!box.hidden) box.querySelector("textarea").focus(); return; }
+  if(a==="concluir") return pcliConcluir(p);
   if(a==="resp-anotar" || a==="resp-concluir") return pcliResponder(p, a==="resp-concluir");
   if(a==="anotar"){
     const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
@@ -1427,6 +1430,18 @@ async function pclBuscarOrigem(tq){
   const r = await api(`/rest/v1/andamentos?select=id,texto,criado_em,autor_id&caso_id=eq.${tq.casoId}&excluir=not.is.true&or=(texto.like.*${d}/${m}*,texto.like.*${encodeURIComponent(`[PRAZO ${d}.${m}.${y}]`)}*)&order=criado_em.desc&limit=1`).catch(()=>null);
   tq.buscou = true; tq.a = (r && r[0]) || null;
   if(_pcli && _pcli.tq===tq) pcliMontar();
+}
+// F1232 · Concluir direto no painel, sem passar pelo Responder, e a tarefa seguinte da lista abre no painel (pedido do Paulo, 13.12.2026)
+const pcliChave = el => el && [el.dataset.cli, el.dataset.casos, el.dataset.sel, el.dataset.tarefa].join("|");
+async function pcliConcluir(p){
+  const el = _pcli && _pcli.el, rows = [...document.querySelectorAll(".cartao[data-cli],.cartao[data-tarefa]")], i = rows.indexOf(el);
+  const prox = i >= 0 ? pcliChave(rows[i+1]) : null;
+  if(_pcli && _pcli.tq) await pcliResponder(p, true);
+  else { const x = {_it:p._it, _el:p._el, querySelector:()=>({value:""})}; fecharPainelCli(); await extConcluir(x); }
+  if(!prox) return;
+  await new Promise(r=>setTimeout(r, 300));   // a lista repinta depois da conclusão
+  const nova = [...document.querySelectorAll(".cartao[data-cli],.cartao[data-tarefa]")].find(r=>pcliChave(r)===prox);
+  if(nova && pcliLigado()) abrirPainelCli(nova);
 }
 async function pcliResponder(p, concluir){
   const tq = _pcli && _pcli.tq; if(!tq) return;
