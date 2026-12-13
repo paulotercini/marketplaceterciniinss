@@ -198,6 +198,7 @@ async function salvarCrpsNup(casoId, elId, valor){
     if(modo!=="junto") return;
   }
   const nova = [...jaTem, v];
+  histCaso(k, {crps_nups:nova, crps_nup:null});
   k.crps_nups = nova; k.crps_nup = null;
   await patchCaso(casoId, {crps_nups:nova, crps_nup:null});
   await andarEtapa(casoId, "🖥 Conselho de Recursos", "recurso com número no e-Sisrec", "recurso protocolado");
@@ -855,7 +856,7 @@ async function estrelaFicha(cliId){
 }
 async function toggleImp(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  k.importante=!k.importante;
+  histCaso(k, {importante:!k.importante}); k.importante=!k.importante;
   await patchCaso(casoId, {importante:k.importante});
   aviso(k.importante?"⭐ Marcado como Importante":"Importante removido");
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);

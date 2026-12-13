@@ -1192,13 +1192,14 @@ const CONSULTA: [RegExp, string][] = [
   [/\.4\.03\./, "PJe 1º grau, https://pje1g.trf3.jus.br/pje/ConsultaPublica/listView.seam"],
   [/\.8\.26\./, "e-SAJ 1º grau, https://esaj.tjsp.jus.br/cpopg/open.do"],
 ];
-type CasoNum = { fase?: string | null; pje_link?: string | null; processo?: string | null; processos?: { numero?: string; nosso?: boolean }[] | null; crps_nup?: string | null };
+type CasoNum = { fase?: string | null; pje_link?: string | null; processo?: string | null; processos?: { numero?: string; nosso?: boolean }[] | null; crps_nup?: string | null; arquivados?: Record<string, unknown> | null };
 export function numerosDosCasos(cs: CasoNum[]) {
   const out = cs.flatMap((k) => {
     const ns = [k.processo, ...(k.processos || []).filter((p) => p.nosso !== false).map((p) => p.numero)].map((v) => String(v || "").trim()).filter(Boolean);
     const site = (n: string) => CONSULTA.find(([r]) => r.test(k.pje_link || "") || r.test(n))?.[1] || "consulta do tribunal";
     return [...ns.map((n) => `${n} (${site(n)})`),
-      ...(k.crps_nup ? [`${k.crps_nup} (recurso administrativo no CRPS, https://consultaprocessos.inss.gov.br/, acesso pela conta gov.br)`] : []),
+      // F1231 · o recurso marcado como de outro advogado (botão Advogado do CRM) não entra no que a IA informa
+      ...(k.crps_nup && !(k.arquivados || {})[`adv:nup:${String(k.crps_nup).replace(/\D/g, "")}`] ? [`${k.crps_nup} (recurso administrativo no CRPS, https://consultaprocessos.inss.gov.br/, acesso pela conta gov.br)`] : []),
       ...(!ns.length && !k.crps_nup && k.fase === "inss" ? ["pedido no INSS (Meu INSS, https://meu.inss.gov.br, em Consultar Pedidos, acesso pela conta gov.br)"] : [])];
   });
   return [...new Set(out)];
@@ -1207,7 +1208,7 @@ async function processosDaConversa(conversa: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
   const c = await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=cliente_id`, { headers: h })).json();
   const cli = c?.[0]?.cliente_id; if (!cli) return [];
-  const cs = await (await fetch(`${URL_SB}/rest/v1/casos?cliente_id=eq.${cli}&encerrado_em=is.null&select=fase,pje_link,processo,processos,crps_nup`, { headers: h })).json();
+  const cs = await (await fetch(`${URL_SB}/rest/v1/casos?cliente_id=eq.${cli}&encerrado_em=is.null&select=fase,pje_link,processo,processos,crps_nup,arquivados`, { headers: h })).json();
   return numerosDosCasos(Array.isArray(cs) ? cs : []);
 }
 async function marcadoDaConversa(conversa: string) {

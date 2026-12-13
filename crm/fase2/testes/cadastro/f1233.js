@@ -1,4 +1,4 @@
-// F1232 · Concluir direto no painel lateral do Meu Dia, sem passar pelo Responder; a tarefa seguinte da lista abre no painel.
+// F1233 · Concluir direto no painel lateral do Meu Dia, sem passar pelo Responder; a tarefa seguinte da lista abre no painel.
 // Banco simulado e dados fictícios. Uso: node f1230.js [fotos]
 const { chromium } = require("playwright");
 const http = require("http");
@@ -7,7 +7,7 @@ const path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1232";
+const OUT = process.argv[2] || "/tmp/f1233";
 fs.mkdirSync(OUT, { recursive: true });
 
 const PAULO = FIX.colaboradores[0].id, MARCOS = "22222222-2222-2222-2222-222222222222";

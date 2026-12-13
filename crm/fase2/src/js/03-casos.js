@@ -1431,7 +1431,7 @@ async function pclBuscarOrigem(tq){
   tq.buscou = true; tq.a = (r && r[0]) || null;
   if(_pcli && _pcli.tq===tq) pcliMontar();
 }
-// F1232 · Concluir direto no painel, sem passar pelo Responder, e a tarefa seguinte da lista abre no painel (pedido do Paulo, 13.12.2026)
+// F1233 · Concluir direto no painel, sem passar pelo Responder, e a tarefa seguinte da lista abre no painel (pedido do Paulo, 13.12.2026)
 const pcliChave = el => el && [el.dataset.cli, el.dataset.casos, el.dataset.sel, el.dataset.tarefa].join("|");
 async function pcliConcluir(p){
   const el = _pcli && _pcli.el, rows = [...document.querySelectorAll(".cartao[data-cli],.cartao[data-tarefa]")], i = rows.indexOf(el);

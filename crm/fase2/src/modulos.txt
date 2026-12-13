@@ -51,5 +51,6 @@ js/45-portais.js
 js/46-tempo-real.js
 js/47-excluir.js
 js/48-unidade.js
+js/49-historico.js
 js/50-corrigir.js
 html/fim.html

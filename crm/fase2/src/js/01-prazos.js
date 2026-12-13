@@ -700,7 +700,7 @@ function fatosDaEtapa(k, ands){
   const qSP = ts => `${dataSP(ts)}T${horaSP(ts)||"12:00"}`;
   const add = (fase, etapa, passos, data, quando, por, extra) => {
     if(data) fs.push({fase, etapa, passos:passos||[], data, quando:quando||`${data}T12:00`, por:por||"", ...(extra||{})}); };
-  const meus = (ands||[]).filter(a => a && a.caso_id===k.id && !a.excluir);
+  const meus = (ands||[]).filter(a => a && a.caso_id===k.id && !a.excluir && !corAlheio(k, a));   // F1231 · sem o de outro advogado
   // ── INSS: o requerimento, a situação e a decisão no PAT
   if(k.der && ((k.protocolos||[]).length || k.nb)) add("inss","requerimento protocolado",["Requerimento protocolado"],k.der,`${k.der}T00:00`,"pelo requerimento protocolado");
   const comAnalise = TRILHAS[ritoDe(k,"inss")].e.some(x => lerEtapaTrilha(x).n==="Em análise");
@@ -778,7 +778,7 @@ function fatosDaEtapa(k, ands){
     }
   }
   // ── Conselho: o e-Recursos (pelo status cru, que não depende do rótulo da tradução)
-  for(const b of crpsBlocos(k)) for(const e of (b.eventos||[])){
+  for(const b of crpsBlocos(k).filter(b=>!corMarca(k, "adv", "nup", soDig(b.nup)))) for(const e of (b.eventos||[])){
     const iso = CRPS.dataParaISO(e.data)||"", d = iso.slice(0,10); if(!d) continue;
     const s = dsa(e.bruto||e.resumo||""), ef = (et, ps, por, x) => add("conselho", et, ps, d, iso.slice(0,16), por, x);
     if(/cumprimento de acord|acordao cumprido|analise de acord/.test(s)) ef(null,["Cumprimento pelo INSS"]);

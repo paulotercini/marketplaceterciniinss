@@ -128,6 +128,7 @@ async function salvarCampo(campo, cliId){
   }
   if(campo==="nome" && !v) return aviso("O nome não pode ficar vazio");
   const novo = v || null;
+  histRegistrar("cliente", cliId, "editar", {[campo]:c[campo]??null}, {[campo]:novo}, CAMPOS_CLI[campo].rot);
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({[campo]:novo})});

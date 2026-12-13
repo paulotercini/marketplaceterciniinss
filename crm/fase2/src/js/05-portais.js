@@ -659,6 +659,9 @@ async function aplicarPrazos(coletaId){
   for(const it of (d.itens||[])){
     const k = casoDe(soDig(it.numero));
     if(!k){ semCaso++; continue; }
+    // F1231 · o processo de outro advogado não gera prazo no escritório
+    const dg = soDig(it.numero);
+    if(corMarca(k, "adv", "proc", dg) || processosDoCaso(k).some(q=>soDig(q.numero)===dg && !q.nosso)) continue;
     if(!porCaso.has(k.id)) porCaso.set(k.id, []);
     porCaso.get(k.id).push({...it, sistema:d.sistema, origem, lido_em:d.quando||c.criado_em});
   }
