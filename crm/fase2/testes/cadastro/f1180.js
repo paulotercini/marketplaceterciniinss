@@ -290,7 +290,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.fill('[data-pcm="titulo"]', "pedir o CNIS atualizado");
   await p.fill('[data-pcm="prazo"]', iso(3));
   const quemOpts = await p.$$eval('[data-pcm="quem"]', os => os.map(o => ({ v: o.value, s: o.checked })));
-  conf("F1252 · Quem faz aceita várias pessoas e vem com quem cria marcado", quemOpts.length >= 2 && quemOpts.filter(o => o.s).length === 1);
+  conf("F1254 · Quem faz aceita várias pessoas e vem com quem cria marcado", quemOpts.length >= 2 && quemOpts.filter(o => o.s).length === 1);
   for (const o of quemOpts.slice(0, 2)) await p.check(`[data-pcm="quem"][value="${o.v}"]`);
   await p.click("#pcm-ok");
   await p.waitForTimeout(900);

@@ -123,7 +123,7 @@ function tqDesenhar(casoId){
   const el = document.getElementById(`tq-${casoId}`), q = _TQ.get(casoId);
   if(!el || !q) return;
   const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
-  el.hidden = !q.abertas.length && !pc && !podeGravarCaso();   // F1252 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
+  el.hidden = !q.abertas.length && !pc && !podeGravarCaso();   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
   if(el.hidden) return;
   el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span>${podeGravarCaso() ? `
     <button type="button" class="btn-mini un-mais" onclick="novaTarefaPreCaso('${casoId}')" title="Nova tarefa do caso, com data e quem faz">+ Tarefa<span class="sr-only">: nova tarefa do caso</span></button>` : ""}</div>
@@ -134,7 +134,7 @@ function tqDesenhar(casoId){
 // F1180 · o caso em formação ganha o Tarefa do cartão, como as etapas do Escritório: a tarefa é de quem a cria, com a data
 async function novaTarefaPreCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso()) return;
-  // F1252 · + Tarefa em todo caso (pedido do Paulo, 13.12): uma ou mais pessoas fazem, cada uma com a sua linha na mesma data
+  // F1254 · + Tarefa em todo caso (pedido do Paulo, 13.12): uma ou mais pessoas fazem, cada uma com a sua linha na mesma data
   const v = await pedirPc("Nova tarefa", `<label>Tarefa <input type="text" data-pcm="titulo" maxlength="160" required placeholder="ex.: ligar para conferir o CNIS"></label>
     <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>
     <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>`, "Criar");

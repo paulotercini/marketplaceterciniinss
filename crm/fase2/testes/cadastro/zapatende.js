@@ -81,7 +81,7 @@ const T = {
   conf("filas Novas, Minhas, Pendentes, Todas e Encerradas, sem Retornos (29.10.2026)", ["Novas", "Minhas", "Pendentes", "Todas", "Encerradas"].every(x => abas.includes(x)) && !abas.includes("Retornos"));
   const cartao = await p.textContent(`.zap-conv[data-zc="${Z1}"]`);
   conf("o cartão mostra setor, etiqueta e o retorno marcado, no grupo das fixadas", cartao.includes("Jurídico") && cartao.includes("URGENTE") && cartao.includes("Retorno") && (await p.textContent(".zl-lista")).startsWith("Fixadas"));
-  await p.evaluate(() => { const d = document.querySelector(".zl-mais"); if (d) d.open = true; }); await p.click('[data-zf="fim"]');
+  await p.click('.zl-filas [data-zf="fim"]');   // F1252 · Encerradas virou aba
   conf("Encerradas traz a resolvida", (await p.textContent(".zap-lado")).includes("Outra pessoa"));
   await p.click('[data-zf="todas"]');
 

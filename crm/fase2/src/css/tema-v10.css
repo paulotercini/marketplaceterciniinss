@@ -5012,9 +5012,9 @@ html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:aut
 .tq-l2 .tq-venc{font-weight:500;color:var(--p-vermelho-19)}
 .tq .tq-it.tq-l2.tq-vencida{background:var(--p-vermelho-5)}.tq-l2.tq-vencida .pzc-dia{background:var(--p-branco);border-left-color:var(--p-vermelho-19)}.tq-l2.tq-vencida > .tq-desc{color:var(--p-vermelho-29)}
 .tq-l2.tq-urg .pzc-dia{border-left-color:var(--p-vermelho-19)}
-/* F1252 · + Tarefa: quem faz em caixas de marcar, lado a lado */
+/* F1254 · + Tarefa: quem faz em caixas de marcar, lado a lado */
 .tq-quem{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px}.tq-quem legend{padding:0;margin-bottom:4px}.tq-quem label{display:inline-flex;align-items:center;gap:6px}
-/* F1253 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
+/* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
 </head>

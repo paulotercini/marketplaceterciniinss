@@ -1271,7 +1271,7 @@ function pedirPc(titulo, corpo, ok){
     document.getElementById("pcm-nao").onclick = ()=>fim(null);
     document.getElementById("pcm-ok").onclick = ()=>{
       const vals = {}; document.querySelectorAll("[data-pcm]").forEach(i=>{ const n = i.dataset.pcm;
-        if(i.type==="checkbox"){ if(i.checked) vals[n] = vals[n] ? vals[n]+","+i.value : i.value; }   // F1252 · caixas de marcar com o mesmo nome somam os valores
+        if(i.type==="checkbox"){ if(i.checked) vals[n] = vals[n] ? vals[n]+","+i.value : i.value; }   // F1254 · caixas de marcar com o mesmo nome somam os valores
         else vals[n] = i.value.trim(); });
       const falta = [...document.querySelectorAll("[data-pcm][required]")].find(i=>!i.value.trim());
       if(falta){ falta.focus(); return aviso("Preencha o campo pedido"); }
