@@ -252,7 +252,39 @@ function corSoltos(){
     return `<li><b>${esc(fmtNum(h.tipo, h.d))}</b> · ${esc((c||{}).nome||"Cliente")} · ${esc(rotCurtoCaso(k))} · ${fmtTS(h.em)}
       <button type="button" class="btn-mini" onclick="fecharCaixa();corReverter('${k.id}','${escJs(h.em)}')" title="Devolver o número ao caso">Reverter</button></li>`; };
   const sol = it.filter(x=>x.h.acao!=="ignorar"), ign = it.filter(x=>x.h.acao==="ignorar");
-  caixa(`<h3 style="margin:0 0 6px">Processos soltos (${sol.length})</h3><p class="meio-sub">Números retirados de um caso sem destino. Para levá-los a outro caso, reverta e use Mover ou Cliente.</p>
+  const arq = corArquivadosTodos();
+  const linArq = ({k, t, d, em}) => { const c = D.cliPorId && D.cliPorId.get(k.cliente_id);
+    return `<li><b>${esc(fmtNum(t, d))}</b> · ${esc((c||{}).nome||"Cliente")} · ${esc(rotCurtoCaso(k))}${em ? " · "+fmtTS(em) : ""}
+      <button type="button" class="btn-mini" onclick="corAbrirCaso('${k.id}')" title="Abrir o caso do cartão arquivado">Abrir</button>
+      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(corSoltos)" title="Reativar o cartão">Reativar</button></li>`; };
+  const adm = typeof podeExcluir!=="function" || podeExcluir();   // colaborador vê apenas os arquivados
+  caixa(`${adm ? `<h3 style="margin:0 0 6px">Processos soltos (${sol.length})</h3><p class="meio-sub">Números retirados de um caso sem destino. Para levá-los a outro caso, reverta e use Mover ou Cliente.</p>
     <ul class="cor-hist">${sol.map(lin).join("") || "<li>Nenhum.</li>"}</ul>
-    <h3 style="margin:12px 0 6px">Ignorados (${ign.length})</h3><ul class="cor-hist">${ign.map(lin).join("") || "<li>Nenhum.</li>"}</ul>`);
+    <h3 style="margin:12px 0 6px">Ignorados (${ign.length})</h3><ul class="cor-hist">${ign.map(lin).join("") || "<li>Nenhum.</li>"}</ul>` : ""}
+    <h3 style="margin:${adm?12:0}px 0 6px">Arquivados (${arq.length})</h3><p class="meio-sub">Cartões arquivados: ficam recolhidos no caso e a coleta continua.</p>
+    <ul class="cor-hist">${arq.map(linArq).join("") || "<li>Nenhum.</li>"}</ul>`);
+}
+// F1247: cartões arquivados de todos os casos, com Abrir (vai ao caso) e Reativar
+const COR_ABA = {prot:"inss", nup:"crps", proc:"cnj"};
+function corArquivadosTodos(){
+  return (D.casos||[]).flatMap(k=>Object.entries(k.arquivados||{}).filter(([c])=>/^arq:(prot|nup|proc):\d+$/.test(c))
+    .map(([c, v])=>{ const [, t, d] = c.split(":"); return {k, t, d, em:(v&&v.em)||""}; })).sort((a,b)=>a.em<b.em?1:-1);
+}
+function corAbrirCaso(kid){
+  const k = corCaso(kid); if(!k) return; fecharCaixa();
+  abrirFicha(k.cliente_id).then(()=>{ casoSel = kid; abaAtiva = 2; repintarFicha(); });
+}
+// F1247 · dentro do caso: botão Arquivados (N) abaixo dos cartões, com a lista do caso (Ver abre a aba, Reativar volta o cartão)
+function corArqDoCaso(k){ return corArquivadosTodos().filter(x=>x.k===k); }
+function corBotaoArq(k){
+  const n = corArqDoCaso(k).length; if(!n) return "";
+  return `<p class="cor-arq-lin"><button type="button" class="btn-mini" onclick="corArquivadosCaso('${k.id}')" title="Cartões arquivados deste caso"><span aria-hidden="true">Arquivados (${n})</span><span class="sr-only">${n} cartões arquivados neste caso</span></button></p>`;
+}
+function corArquivadosCaso(kid){
+  const k = corCaso(kid); if(!k) return;
+  const its = corArqDoCaso(k);
+  caixa(`<h3 style="margin:0 0 6px">Cartões arquivados (${its.length})</h3><p class="meio-sub">O cartão arquivado fica recolhido no caso e a coleta continua. Ver abre a aba do processo; Reativar devolve o cartão.</p>
+    <ul class="cor-hist">${its.map(({t, d, em})=>`<li><b>${esc(fmtNum(t, d))}</b> · ${esc(ROT_FASE[COR_ABA[t]]||COR_ABA[t])}${em ? " · arquivado em "+fmtTS(em) : ""}
+      <button type="button" class="btn-mini" onclick="fecharCaixa();irSubAba('${COR_ABA[t]}')" title="Abrir a aba do processo">Ver</button>
+      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(()=>corArquivadosCaso('${k.id}'))" title="Reativar o cartão">Reativar</button></li>`).join("") || "<li>Nenhum.</li>"}</ul>`);
 }

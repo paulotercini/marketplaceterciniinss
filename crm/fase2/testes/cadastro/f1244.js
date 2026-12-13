@@ -1,4 +1,4 @@
-// F1244 · autonomia, lote 2 (complemento): dividir caso (o Ocultar saiu no F1247), com Histórico. Banco simulado e dados fictícios. Uso: node f1242.js
+// F1244 · autonomia, lote 2 (complemento): dividir caso (o Ocultar saiu no F1249), com Histórico. Banco simulado e dados fictícios. Uso: node f1242.js
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -91,7 +91,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   const { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c1, k1);
   const caso = id => T.casos.find(k => k.id === id);
-  // ── arquivo: o Ocultar saiu (F1247, todos os arquivos visíveis) ──
+  // ── arquivo: o Ocultar saiu (F1249, todos os arquivos visíveis) ──
   conf("o arquivo aparece e não há Ocultar", await p.locator(".arq-it", { hasText: "laudo.pdf" }).count() >= 1 && await p.locator(".arq-it button", { hasText: "Ocultar" }).count() === 0);
   // ── caso: Dividir e Reverter ──
   await p.evaluate(() => fecharCaixa());   // o seletor "Em qual caso registrar?" (cliente com 2 casos) fechava pelo Ocultar

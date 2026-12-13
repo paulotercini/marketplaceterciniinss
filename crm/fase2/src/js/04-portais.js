@@ -265,7 +265,8 @@ function dashboardPe(k, ands){
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
   if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
   // F1104 · apenas os cartões ativos; a linha "Sem recurso" / "Não ajuizado" saiu (pedido do Paulo, 06.12.2026)
-  return and ? `<div class="db-dash db-pe">${and}</div>` : "";
+  const arq = typeof corBotaoArq==="function" ? corBotaoArq(k) : "";
+  return and || arq ? `<div class="db-dash db-pe">${and}${arq}</div>` : "";
 }
 async function alternarCartao(id, f){
   const k = D.casoPorId.get(id); if(!k) return;

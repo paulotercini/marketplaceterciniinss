@@ -36,7 +36,8 @@ function lcNumeros(k){
   if(falta.length) partes.push(`<div class="lc-linha"><span class="lc-k">Incluir</span>${
     falta.map(([r,f])=>`<button class="btn-mini" onclick="${f}('${k.id}')">+ ${r}</button>`).join("")}</div>`);
   // F1231 · a lista dos números retirados (Processos soltos) e dos ignorados, de todo o escritório
-  if(typeof podeExcluir==="function" && podeExcluir()) partes.push(`<div class="lc-linha"><span class="lc-k">Retirados</span><button class="btn-mini" onclick="corSoltos()" title="Processos soltos e ignorados de todos os casos"><span aria-hidden="true">Soltos</span><span class="sr-only">Processos soltos e ignorados</span></button></div>`);
+  if(typeof podeExcluir==="function" && podeExcluir()) partes.push(`<div class="lc-linha"><span class="lc-k">Retirados</span><button class="btn-mini" onclick="corSoltos()" title="Processos soltos, ignorados e arquivados de todos os casos"><span aria-hidden="true">Soltos</span><span class="sr-only">Processos soltos, ignorados e arquivados</span></button></div>`);
+  partes.push(`<div class="lc-linha"><span class="lc-k">Arquivados</span><button class="btn-mini" onclick="corSoltos()" title="Cartões arquivados de todos os casos, com Abrir e Reativar"><span aria-hidden="true">Arquivados</span><span class="sr-only">Cartões arquivados de todos os casos</span></button></div>`);
   // F220 · com mais de um caso aberto, o número que está no caso errado vai ao certo daqui
   if(casosParaOrganizar(k.cliente_id).length>1) partes.push(`<div class="lc-linha"><span class="lc-k">Outros casos</span>
     <button class="btn-mini" onclick="organizarCasos('${k.cliente_id}')" title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício"><span aria-hidden="true">⇄ Organizar</span><span class="sr-only">⇄ organizar os números dos casos</span></button></div>`);
@@ -53,7 +54,7 @@ const lcFichaAberta = new Set();
 const DATAS_SECUNDARIAS = ["der","dib","dii","dat","cat_em","dcb","dcb_prorrogar_em","did","grau_deficiencia",
   "consolidacao_em","obito_em","prisao_em","parto_em","cadunico","primeiro_pagamento_em","decisao_em","ajuizado_em",
   "dip","citado_em","ciencia_indeferimento_em"];   // F831
-// F1247 · a data nova pode ter nome livre e pode ir ao cartão principal (pedido do Paulo, 13.12.2026).
+// F1249 · a data nova pode ter nome livre e pode ir ao cartão principal (pedido do Paulo, 13.12.2026).
 // As de nome livre e a escolha do cartão moram em casos.trilha (datas_outras, datas_cartao).
 const datasCartao = k => trilhaDe(k).datas_cartao || [];
 const datasOutras = k => trilhaDe(k).datas_outras || [];
@@ -229,7 +230,7 @@ function camposEssenciais(k){
   const p = String(k.subespecie || k.especie || "").split(".");
   for(let i=1;i<=p.length;i++) juntar(ESSENCIAL[p.slice(0,i).join(".")]);
   juntar(ESSENCIAL_SEMPRE);
-  juntar((trilhaDe(k).datas_cartao||[]).filter(c=>FATOS[c]).map(c=>"?"+c));   // F1247 · as levadas ao cartão
+  juntar((trilhaDe(k).datas_cartao||[]).filter(c=>FATOS[c]).map(c=>"?"+c));   // F1249 · as levadas ao cartão
   // F236 · pedido negado e sem DIB: não há benefício nem cessação a informar; a DCB só aparece se alguém a preencher
   if(!k.dib && !k.dcb && (k.resultado==="indeferido" || /indeferid/i.test(k.situacao_inss||"") || (faseDaEtapa(k)==="inss" && (decisaoDoInss(k)||{}).resultado==="indeferido")))
     return toks.map(t => soCampo(t)==="dcb" ? "?dcb" : t);

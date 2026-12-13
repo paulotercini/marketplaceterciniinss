@@ -1169,7 +1169,7 @@ async function digitalizadosClaude(casoId, soSel){
       + `${falhas?` — ${falhas} não entraram (formato que não abre)`:""} — arraste junto com o 🤖 Pacote`);
   }catch(e){ aviso("Não foi possível montar o PDF: "+e.message); }
 }
-// F1247 · cartão Arquivos abaixo de Prazos e tarefas, sempre visível, com a pasta do cliente e o envio (pedido do Paulo, 13.12.2026)
+// F1249 · cartão Arquivos abaixo de Prazos e tarefas, sempre visível, com a pasta do cliente e o envio (pedido do Paulo, 13.12.2026)
 function caixaArquivos(k){
   // F185 · aqui fica só o que a equipe anexou; o que veio dos portais tem a aba Documentos
   const as=(D.anexos||[]).filter(a=>a.caso_id===k.id && !a.origem);

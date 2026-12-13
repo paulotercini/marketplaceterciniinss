@@ -1,4 +1,4 @@
-// F1247 · comentário fixo no alto do caso e datas com nome livre e escolha do cartão principal. Banco simulado e dados fictícios. Uso: node f1247.js
+// F1249 · comentário fixo no alto do caso e datas com nome livre e escolha do cartão principal. Banco simulado e dados fictícios. Uso: node f1247.js
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -86,7 +86,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     return !!f && !!c && (f.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; }));
   conf("o comentário fixo está em destaque (negrito, sem itálico)", await p.evaluate(() => { const t = getComputedStyle(document.querySelector(".fixo-caso .fixo-txt"));
     return t.fontStyle !== "italic" && +t.fontWeight >= 600; }));
-  // ── cartão Arquivos (F1247) ──
+  // ── cartão Arquivos (F1249) ──
   conf("o arquivo antes ocultado aparece", await p.locator(".caso-arq .arq-it", { hasText: "antigo-oculto.pdf" }).count() === 1);
   conf("não há Ocultar nem Ocultos", await p.locator("button", { hasText: /^Ocult/ }).count() === 0);
   conf("o cartão Arquivos fica logo abaixo de Prazos e tarefas", await p.evaluate(() => { const t = document.querySelector(".tq"), a = document.querySelector(".caso-arq");

@@ -102,7 +102,7 @@ const histArq = async h => { const {id, ...antes} = h.antes||{}, a = (D.anexos||
   if(typeof repintarFicha==="function") repintarFicha(); };
 HIST_REVERTER["documento:mover"] = histArq;
 HIST_REVERTER["documento:editar"] = histArq;
-// F1247 · todos os arquivos ficam visíveis (pedido do Paulo, 13.12.2026): o Ocultar saiu; o Reverter de ocultação antiga apenas limpa a marca
+// F1249 · todos os arquivos ficam visíveis (pedido do Paulo, 13.12.2026): o Ocultar saiu; o Reverter de ocultação antiga apenas limpa a marca
 HIST_REVERTER["documento:ocultar"] = async h => { await api(`/rest/v1/anexos?id=eq.${h.antes.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({oculto:false})}); if(typeof repintarFicha==="function") repintarFicha(); };
 
 // F1244 · Dividir o caso: caso novo do mesmo cliente, que recebe as anotações marcadas com respostas, documentos e tarefas
