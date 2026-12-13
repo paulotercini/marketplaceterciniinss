@@ -252,7 +252,25 @@ function corSoltos(){
     return `<li><b>${esc(fmtNum(h.tipo, h.d))}</b> · ${esc((c||{}).nome||"Cliente")} · ${esc(rotCurtoCaso(k))} · ${fmtTS(h.em)}
       <button type="button" class="btn-mini" onclick="fecharCaixa();corReverter('${k.id}','${escJs(h.em)}')" title="Devolver o número ao caso">Reverter</button></li>`; };
   const sol = it.filter(x=>x.h.acao!=="ignorar"), ign = it.filter(x=>x.h.acao==="ignorar");
-  caixa(`<h3 style="margin:0 0 6px">Processos soltos (${sol.length})</h3><p class="meio-sub">Números retirados de um caso sem destino. Para levá-los a outro caso, reverta e use Mover ou Cliente.</p>
+  const arq = corArquivadosTodos();
+  const linArq = ({k, t, d, em}) => { const c = D.cliPorId && D.cliPorId.get(k.cliente_id);
+    return `<li><b>${esc(fmtNum(t, d))}</b> · ${esc((c||{}).nome||"Cliente")} · ${esc(rotCurtoCaso(k))}${em ? " · "+fmtTS(em) : ""}
+      <button type="button" class="btn-mini" onclick="corAbrirCaso('${k.id}')" title="Abrir o caso do cartão arquivado">Abrir</button>
+      <button type="button" class="btn-mini" onclick="corArquivar('${k.id}','${COR_ABA[t]}','${d}').then(corSoltos)" title="Reativar o cartão">Reativar</button></li>`; };
+  const adm = typeof podeExcluir!=="function" || podeExcluir();   // colaborador vê apenas os arquivados
+  caixa(`${adm ? `<h3 style="margin:0 0 6px">Processos soltos (${sol.length})</h3><p class="meio-sub">Números retirados de um caso sem destino. Para levá-los a outro caso, reverta e use Mover ou Cliente.</p>
     <ul class="cor-hist">${sol.map(lin).join("") || "<li>Nenhum.</li>"}</ul>
-    <h3 style="margin:12px 0 6px">Ignorados (${ign.length})</h3><ul class="cor-hist">${ign.map(lin).join("") || "<li>Nenhum.</li>"}</ul>`);
+    <h3 style="margin:12px 0 6px">Ignorados (${ign.length})</h3><ul class="cor-hist">${ign.map(lin).join("") || "<li>Nenhum.</li>"}</ul>` : ""}
+    <h3 style="margin:${adm?12:0}px 0 6px">Arquivados (${arq.length})</h3><p class="meio-sub">Cartões arquivados: ficam recolhidos no caso e a coleta continua.</p>
+    <ul class="cor-hist">${arq.map(linArq).join("") || "<li>Nenhum.</li>"}</ul>`);
+}
+// F1247: cartões arquivados de todos os casos, com Abrir (vai ao caso) e Reativar
+const COR_ABA = {prot:"inss", nup:"crps", proc:"cnj"};
+function corArquivadosTodos(){
+  return (D.casos||[]).flatMap(k=>Object.entries(k.arquivados||{}).filter(([c])=>/^arq:(prot|nup|proc):\d+$/.test(c))
+    .map(([c, v])=>{ const [, t, d] = c.split(":"); return {k, t, d, em:(v&&v.em)||""}; })).sort((a,b)=>a.em<b.em?1:-1);
+}
+function corAbrirCaso(kid){
+  const k = corCaso(kid); if(!k) return; fecharCaixa();
+  abrirFicha(k.cliente_id).then(()=>{ casoSel = kid; abaAtiva = 2; repintarFicha(); });
 }

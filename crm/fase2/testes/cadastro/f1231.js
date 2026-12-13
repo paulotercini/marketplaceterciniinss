@@ -139,6 +139,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Ignorar retira o número e grava ign:proc", !caso(kB.id).processos.some(x => x.numero === PROC2) && !!caso(kB.id).arquivados[`ign:proc:${PROC2}`]);
   await p.evaluate(() => corSoltos()); await p.waitForTimeout(300);
   conf("a lista Soltos mostra o ignorado com Reverter", /Ignorados \(1\)/.test(await p.locator("#modal").innerText()) && await p.locator('#modal button:has-text("Reverter")').count() === 1);
+  await p.evaluate(kid => corArquivar(kid, "inss", "1700000801"), kA.id); await p.waitForTimeout(400);
+  await p.evaluate(() => corSoltos()); await p.waitForTimeout(300);
+  conf("a lista mostra o cartão arquivado com Abrir e Reativar", /Arquivados \(1\)/.test(await p.locator("#modal").innerText())
+    && await p.locator('#modal button:has-text("Abrir")').count() === 1);
+  await p.locator('#modal button:has-text("Reativar")').click(); await p.waitForTimeout(600);
+  conf("Reativar na lista tira a marca arq:prot", !(caso(kA.id).arquivados || {})["arq:prot:1700000801"] && /Arquivados \(0\)/.test(await p.locator("#modal").innerText()));
   await p.locator('#modal button:has-text("Reverter")').click(); await p.waitForTimeout(600);
   conf("Reverter na lista devolve o número e tira a marca", caso(kB.id).processos.some(x => x.numero === PROC2) && !caso(kB.id).arquivados[`ign:proc:${PROC2}`]);
   await p.evaluate(([kid, d]) => corCorrigir(kid, "cnj", d), [kB.id, PROC2]); await p.fill("#cor-num", "5000044-04.2026.4.03.6102");
