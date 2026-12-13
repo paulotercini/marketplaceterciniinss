@@ -56,4 +56,5 @@ js/50-corrigir.js
 js/51-gestao.js
 js/52-anotacao.js
 js/53-config.js
+js/54-honorarios.js
 html/fim.html
