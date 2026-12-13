@@ -1485,7 +1485,7 @@ function linhasDeDatas(cliId){
     }
     // 02.11.2026 · o "Concluir em" do To Do fora do 🗓 Tarefas com Prazo é retorno, e não prazo fatal (prazoEhRetorno)
     else if(x.prazo && !igualA && prazoEhRetorno(x)){
-      // F1228 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
+      // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
       if(!tqCobreTodo(clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]), x.prazo))
       linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Prazo do Microsoft To Do", todo:prazoDoTodo(x),
         resumo:og?cortaFrase(fraseDaData(og.texto, x.prazo), 70):"", andId:og?og.id:null,

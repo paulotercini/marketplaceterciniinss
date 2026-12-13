@@ -1,6 +1,6 @@
-// F1228 · a tarefa que recebeu baixa (substituída ou concluída) não aparece aberta no cartão Prazos e tarefas nem na aba Lembretes,
+// F1230 · a tarefa que recebeu baixa (substituída ou concluída) não aparece aberta no cartão Prazos e tarefas nem na aba Lembretes,
 // nem como linha do Microsoft To Do na data antiga; Abrir e Reagendar em cada linha; a ficha aberta busca de novo ao voltar à frente.
-// Banco simulado e dados fictícios. Uso: node f1228.js [fotos]
+// Banco simulado e dados fictícios. Uso: node f1230.js [fotos]
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -8,7 +8,7 @@ const path = require("path");
 const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co";
-const OUT = process.argv[2] || "/tmp/f1228";
+const OUT = process.argv[2] || "/tmp/f1230";
 fs.mkdirSync(OUT, { recursive: true });
 
 const PAULO = FIX.colaboradores[0].id, MARCOS = "22222222-2222-2222-2222-222222222222";
@@ -37,7 +37,7 @@ const and = (k, n, texto, o = {}) => { const a = { id: id("e"), caso_id: k.id, a
 const br = n => iso(n).split("-").reverse().join("/");
 // 1 · a tarefa antiga recebeu baixa ao ser substituída; a data do To Do ainda é a antiga (a ponte não rodou)
 const c1 = cli("Cliente Teste");
-const k1 = base(c1, { origem_lista: "👪 Judicial", beneficio: "Auxílio por incapacidade", especie: "B31", fase: "judicial", prazo: iso(2), todo_prazo: iso(2), todo_task_id: "TD-F1228A" });
+const k1 = base(c1, { origem_lista: "👪 Judicial", beneficio: "Auxílio por incapacidade", especie: "B31", fase: "judicial", prazo: iso(2), todo_prazo: iso(2), todo_task_id: "TD-F1230A" });
 T.casos.push(k1); T.atribuicoes.push({ caso_id: k1.id, colaborador_id: PAULO });
 const aVelha = and(k1, -5, `Protocolar o memorial até ${br(2).slice(0,5)}.`);
 const aNova = and(k1, -1, `Protocolar o memorial até ${br(9).slice(0,5)}.`);
@@ -46,7 +46,7 @@ const tNova = { id: id("t"), andamento_id: aNova.id, caso_id: k1.id, colaborador
 T.andamento_tarefas.push(tVelha, tNova);
 // 2 · caso apenas com a data do Microsoft To Do
 const c2 = cli("Cliente Teste Com To Do");
-const k2 = base(c2, { origem_lista: "👪 Judicial", beneficio: "Auxílio por incapacidade", especie: "B31", fase: "judicial", prazo: iso(4), todo_prazo: iso(4), todo_task_id: "TD-F1228B" });
+const k2 = base(c2, { origem_lista: "👪 Judicial", beneficio: "Auxílio por incapacidade", especie: "B31", fase: "judicial", prazo: iso(4), todo_prazo: iso(4), todo_task_id: "TD-F1230B" });
 T.casos.push(k2); T.atribuicoes.push({ caso_id: k2.id, colaborador_id: PAULO });
 and(k2, -1, "Anotação sem tarefa no CRM.");
 
@@ -125,7 +125,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   await ctx.close();
 
-  console.log("=== F1228 · baixa refletida no cartão e na aba Lembretes; Abrir e Reagendar em cada linha ===");
+  console.log("=== F1230 · baixa refletida no cartão e na aba Lembretes; Abrir e Reagendar em cada linha ===");
   console.log("erros de console:", erros.length ? erros : "nenhum");
   const ruins = ok.filter(x => !x[1]).length + erros.length;
   console.log(`${ok.length - ok.filter(x => !x[1]).length}/${ok.length} passaram`);

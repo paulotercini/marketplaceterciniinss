@@ -62,7 +62,7 @@ async function aplicarTempoReal(){
 // busca de novo os dados da ficha aberta e repinta mantendo aba, rolagem e o que estava aberto
 async function reBuscarFicha(cliId){
   const ks = D.casosDoCliente.get(cliId)||[];
-  // F1228 · as datas do caso vêm junto: com a ficha aberta a vigia não roda, e o cartão mostrava a data antiga do To Do
+  // F1230 · as datas do caso vêm junto: com a ficha aberta a vigia não roda, e o cartão mostrava a data antiga do To Do
   const [[ands, creds, vincs, anexos, convs, tarefasF, zapsF, cliRow], datas] = await Promise.all([buscarFicha(cliId, ks.map(k=>k.id).join(",")),
     ks.length ? todas("casos", `select=id,prazo,todo_prazo&id=in.(${ks.map(k=>k.id).join(",")})`).catch(()=>[]) : []]);
   if(clienteAberto!==cliId || fichaOcupada()){ _rtPend.ficha = true; return; }
@@ -72,7 +72,7 @@ async function reBuscarFicha(cliId){
   retraduzirCrps(ands); _ultAnot.clear();
   repintarFicha();
 }
-// F1228 · a ficha aberta busca de novo ao voltar à frente, no máximo uma vez por minuto: a baixa dada fora desta tela (conector,
+// F1230 · a ficha aberta busca de novo ao voltar à frente, no máximo uma vez por minuto: a baixa dada fora desta tela (conector,
 // colega, To Do) não chegava, porque a vigia não roda com ficha aberta e o tempo real fecha fora do expediente e não ouve as tarefas
 let _fichaVistaEm = 0;
 document.addEventListener("visibilitychange", ()=>{

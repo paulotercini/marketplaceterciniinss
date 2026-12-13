@@ -1115,7 +1115,7 @@ function reagendarVencidas(lote){
 function moverData(i, data){
   const pat = (tab, id, c) => api(`/rest/v1/${tab}?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
   if(i.tc){ const t = i.tc, antes = t.lembrar_em, f = t.ids && t.ids.length > 1 ? t.ids : null;   // F1107 · a tarefa de vários atribuídos muda a data de todos
-    // F1228 · as cópias da ficha (aba Lembretes) e das listas recebem a data junto: a linha do cartão é uma cópia à parte
+    // F1230 · as cópias da ficha (aba Lembretes) e das listas recebem a data junto: a linha do cartão é uma cópia à parte
     const mem = d => { t.lembrar_em = d; for(const x of [...(D.tarefasFicha||[]), ...((D.tarefasPorCaso && D.tarefasPorCaso.get(t.caso_id))||[])]) if((f||[t.id]).includes(x.id)) x.lembrar_em = d; };
     const pt = c => f ? api(`/rest/v1/andamento_tarefas?id=in.(${f.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}) : pat("andamento_tarefas", t.id, c);
     mem(data);

@@ -8063,7 +8063,7 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.58</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.60</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -17457,7 +17457,7 @@ function reagendarVencidas(lote){
 function moverData(i, data){
   const pat = (tab, id, c) => api(`/rest/v1/${tab}?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
   if(i.tc){ const t = i.tc, antes = t.lembrar_em, f = t.ids && t.ids.length > 1 ? t.ids : null;   // F1107 · a tarefa de vários atribuídos muda a data de todos
-    // F1228 · as cópias da ficha (aba Lembretes) e das listas recebem a data junto: a linha do cartão é uma cópia à parte
+    // F1230 · as cópias da ficha (aba Lembretes) e das listas recebem a data junto: a linha do cartão é uma cópia à parte
     const mem = d => { t.lembrar_em = d; for(const x of [...(D.tarefasFicha||[]), ...((D.tarefasPorCaso && D.tarefasPorCaso.get(t.caso_id))||[])]) if((f||[t.id]).includes(x.id)) x.lembrar_em = d; };
     const pt = c => f ? api(`/rest/v1/andamento_tarefas?id=in.(${f.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}) : pat("andamento_tarefas", t.id, c);
     mem(data);
@@ -45936,7 +45936,7 @@ function linhasDeDatas(cliId){
     }
     // 02.11.2026 · o "Concluir em" do To Do fora do 🗓 Tarefas com Prazo é retorno, e não prazo fatal (prazoEhRetorno)
     else if(x.prazo && !igualA && prazoEhRetorno(x)){
-      // F1228 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
+      // F1230 · com tarefa aberta do caso nessa data, ou de hoje em diante, a data do To Do é a dela: uma linha só (tqCobreTodo)
       if(!tqCobreTodo(clienteAberto===cliId ? (D.tarefasFicha||[]).filter(t=>t.caso_id===x.id) : (D.tarefasPorCaso.get(x.id)||[]), x.prazo))
       linhas.push({data:x.prazo, ico:"↩", natureza:"lembrete", casoId:x.id, cru:true, rotulo:"Prazo do Microsoft To Do", todo:prazoDoTodo(x),
         resumo:og?cortaFrase(fraseDaData(og.texto, x.prazo), 70):"", andId:og?og.id:null,
@@ -48583,6 +48583,8 @@ function blocoFatos(k){
   return `<section class="fatos fatos-processo">
     <div class="fatos-topo">
       <h3>${esc(tituloCaso(k))}</h3>
+      ${/* F1229 · o Encerrar no alto do caso, ao lado do título (pedido do Paulo, 13.12) */""}${k.fase!=="encerrado" && !ehPreCaso(k) && k.fase!=="pagamento"
+        ? `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')" title="encerrar: resultado, motivo e honorários">Encerrar<span class="sr-only"> o caso</span></button>` : ""}
       ${/* F69 · a espécie mora NA FRENTE do nome (só o B+número), com o ✎
            abrindo a lista das espécies cabíveis — o quadro ESPÉCIE saiu */""}
       <span class="esp-cod" id="fx-especie-${k.id}">${k.especie
@@ -48715,7 +48717,8 @@ function acoesDoCaso(k){
         co?` por ${esc(co.nome.split(" ")[0])}`:""}${
         k.encerrado_em?` · ${fmtTS(k.encerrado_em)} ${horaSP(k.encerrado_em)}`:""}</span>
        <button class="btn-mini" onclick="reabrirCaso('${k.id}')"
-         title="encerrou por erro ou o caso voltou a andar? Reabre na lista de origem, com registro de quem reabriu">↺ reabrir</button>`)(D.colPorId.get(k.encerrado_por))
+         title="encerrou por erro ou o caso voltou a andar? Reabre na lista de origem, com registro de quem reabriu">↺ reabrir</button>${ehIncapacidade(k) && !ehPreCaso(k) ? `<button class="btn-mini" onclick="acompanharCaso('${k.id}')"
+         title="o caso fica encerrado; abre um pré-caso ligado a ele com a providência e a data (ex.: relatório médico)">Acompanhar<span class="sr-only"> após o encerramento</span></button>` : ""}`)(D.colPorId.get(k.encerrado_por))
     : `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')"
          title="encerrar: resultado + honorários — fica registrado quem encerrou e quando">✔ Encerrar<span class="sr-only"> caso</span></button>`}`;
 }
@@ -56270,6 +56273,11 @@ async function reabrirCaso(casoId){
   aviso(`Caso reaberto — de volta a ${lista} ✔`);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
+// F1229 · motivos do encerramento sem êxito, lista fechada para a contagem da produção
+const MOTIVOS_ENC = ["Sem incapacidade na perícia","Falta de qualidade de segurado","Falta de carência","Tempo de contribuição insuficiente",
+  "Idade não atingida","Renda acima do limite","Falta de documento","Cliente desistiu","Perda de prazo","Outro"];
+// shortcut: a instância sai da fase do caso no encerramento; caso fundido de várias fases conta a última
+const instanciaDoCaso = k => /judic|sentenc|tribun|cumpr/.test(k.fase||"") || k.processo ? "judicial" : /consel|crps|recurso/.test(k.fase||"") || (k.crps_nups||[]).length ? "crps" : "inss";
 function janelaEncerrar(casoId){
   fecharJanela();
   const k=D.casoPorId.get(casoId);
@@ -56279,6 +56287,7 @@ function janelaEncerrar(casoId){
     <h3>✔ Encerrar: ${esc(tituloCaso(k))}</h3>
     <p class="meio-sub">Qual foi o resultado?</p>
     <div class="form-linha">${Object.entries(ROT).map(([r,n])=>`<button class="btn-res" data-res="${r}">${n}</button>`).join("")}</div>
+    <label id="jan-mot" style="display:none;margin-top:10px">Motivo <select id="jan-motivo"><option value="">escolha o motivo</option>${MOTIVOS_ENC.map(m=>`<option>${m}</option>`).join("")}</select></label>
     <div id="jan-hon" style="display:none;margin-top:12px;border-top:1px solid var(--borda);padding-top:10px">
       <p class="meio-sub">O caso gerou honorários?</p>
       <div class="form-linha">
@@ -56306,7 +56315,11 @@ function janelaEncerrar(casoId){
     resultado=b.dataset.res;
     div.querySelectorAll("[data-res]").forEach(x=>x.style.outline = x===b ? "2px solid var(--azul)" : "");
     document.getElementById("jan-hon").style.display="block";
+    document.getElementById("jan-mot").style.display = ["indeferido","desistencia"].includes(resultado) ? "block" : "none";
   });
+  // F1229 · os dados da produção: resultado (coluna própria), motivo, instância e acompanhamento
+  const encDados=()=>{ const m=document.getElementById("jan-motivo"); return {motivo:(["indeferido","desistencia"].includes(resultado) && m && m.value)||null,
+    instancia:instanciaDoCaso(k), beneficio:k.especie||k.beneficio||null, acompanha:false}; };
 
   // pergunta 3, no lugar da janela: abrir o próximo caso deste cliente?
   const perguntaCasoNovo=(feito)=>{
@@ -56318,6 +56331,7 @@ function janelaEncerrar(casoId){
         encerra um requerimento e o próximo já começa.</p>
       <div class="form-linha" style="margin-top:10px">
         <button id="jan-novo" title="＋ Abrir caso novo"><span aria-hidden="true">＋ Caso</span><span class="sr-only">＋ Abrir caso novo</span></button>
+        ${ehIncapacidade(k) ? `<button id="jan-acomp" title="o caso fica encerrado; abre um pré-caso ligado a ele com a providência e a data">Acompanhar</button>` : ""}
         <button class="btn-mini" id="jan-nao">agora não</button>
       </div>
     </div>`;
@@ -56328,6 +56342,8 @@ function janelaEncerrar(casoId){
       const ben=document.getElementById("nk-ben");
       if(ben){ ben.value=k.beneficio||""; ben.focus(); }
     };
+    const bAc=document.getElementById("jan-acomp");
+    if(bAc) bAc.onclick=async()=>{ fecharJanela(); plim(); await acompanharCaso(k.id); };
     document.getElementById("jan-nao").onclick=()=>{
       fecharJanela(); plim(); montarSidebar();
       if(clienteAberto) abrirFicha(clienteAberto);
@@ -56341,11 +56357,11 @@ function janelaEncerrar(casoId){
     k.encerrado_por=eu.id;
     // quem encerrou fica no caso; num banco sem a coluna (schema atrasado),
     // grava sem ela em vez de deixar o caso aberto
-    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id};
+    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id, encerramento:encDados()};
     try{
-      await patchCaso(k.id, corpo);
+      await patchCaso(k.id, corpo); k.encerramento=corpo.encerramento;
     }catch(e){
-      delete corpo.encerrado_por; k.encerrado_por=null;
+      delete corpo.encerrado_por; delete corpo.encerramento; k.encerrado_por=null;
       await patchCaso(k.id, corpo);
     }
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -56364,7 +56380,9 @@ function janelaEncerrar(casoId){
     if(!resultado) return aviso("Escolha o resultado primeiro");
     if(!modoSegue){
       k.fase="pagamento"; k.resultado=resultado;
-      await patchCaso(k.id, {fase:"pagamento", resultado});
+      const enc=encDados();
+      try{ await patchCaso(k.id, {fase:"pagamento", resultado, encerramento:enc}); k.encerramento=enc; }
+      catch(e){ await patchCaso(k.id, {fase:"pagamento", resultado}); }
     } else {
       k.resultado=resultado;
       await patchCaso(k.id, {resultado});
@@ -66136,7 +66154,7 @@ async function tqCarregar(k){
   const lin = r=>({...r, desc: r.titulo || tqDaAnotacao(r), ids: r.ids || [], quem: r.quem || [r.colaborador_id].filter(Boolean)});
   rows = tqJuntar(rows);
   // F1009 · o "Concluir em" do Microsoft To Do (casos.todo_prazo) entra como linha própria quando nenhuma tarefa do CRM tem a mesma data
-  // F1228 · a data reagendada no CRM (casos.prazo de hoje em diante, a caminho do To Do pela ponte) vale na hora; com prazo fatal
+  // F1230 · a data reagendada no CRM (casos.prazo de hoje em diante, a caminho do To Do pela ponte) vale na hora; com prazo fatal
   // do CRM em casos.prazo, a data do To Do é outra e muda apenas no To Do (soTodo)
   const pzFatal = fatal || rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo);
   const dTodo = !pzFatal && k.prazo && k.prazo>=hoje() ? k.prazo : k.todo_prazo;
@@ -66149,7 +66167,7 @@ async function tqCarregar(k){
   tqDesenhar(k.id);
 }
 
-// F1228 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
+// F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
 // diante (a ponte leva o To Do à mais próxima, F1222), a linha do To Do não se repete nem mostra a data da tarefa que já recebeu baixa
 const tqCobreTodo = (ts, data) => ts.some(t=>!t.concluida_em && t.lembrar_em && (t.lembrar_em===data || (!t.titulo && t.lembrar_em>=hoje())));
 // o item que o painel e o Reagendar usam: a tarefa do CRM, o prazo fatal ou a data do caso (a linha do To Do)
@@ -66215,7 +66233,7 @@ function tqLinha(casoId, r, feita){
     ${!feita && r.ids.length ? `<button type="button" class="tq-imp${r.importante?" on":""}" onclick="tqImportante('${casoId}','${r.id}')" title="Importante" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA}</button>` : `<span></span>`}
     <span class="tq-avs">${r.quem.map(tqAvatar).join("")}</span>
     ${/* F1105 · Abrir mostra a ficha à direita com a anotação do prazo e o Responder (pedido do Paulo, 06.12.2026)
-         F1228 · toda linha aberta tem Abrir, a do Microsoft To Do também, e Reagendar; o prazo fatal pede registro, e não data nova (pedido do Paulo, 13.12.2026) */""}${feita
+         F1230 · toda linha aberta tem Abrir, a do Microsoft To Do também, e Reagendar; o prazo fatal pede registro, e não data nova (pedido do Paulo, 13.12.2026) */""}${feita
       ? (podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',false)">Desfazer</button>` : `<span></span>`)
       : r.soTodo ? `<span class="tq-bts"><a class="btn-mini" href="${linkTodo(k)}" target="_blank" rel="noopener" title="Abrir a tarefa no Microsoft To Do">Abrir</a></span>`
       : `<span class="tq-bts"><button type="button" class="btn-mini" onclick="tqAbrir('${casoId}','${r.id}')" title="Abrir a ficha à direita com a anotação do prazo">Abrir</button>${
@@ -66258,6 +66276,36 @@ async function novaTarefaPreCaso(casoId){
   aviso("Tarefa criada ✔", false);
   await tqCarregar(k); repintarFicha();
 }
+// F1228 · o caso de incapacidade encerrado que segue em acompanhamento (documento médico, nova providência): o caso fica
+// encerrado e nasce um pré-caso ligado a ele (de_caso), com a tarefa na data; o cliente volta a ativo. A tarefa não vai
+// ao To Do (ao_todo falso): a tarefa do caso anterior segue a única do cliente lá
+async function acompanharCaso(casoId){
+  const k = D.casoPorId.get(casoId), c = k && D.cliPorId.get(k.cliente_id); if(!c || !podeGravarCaso()) return;
+  const v = await pedirPc("Acompanhar após o encerramento", `<p class="meio-sub">O caso fica encerrado; nasce um pré-caso ligado a ele, com a providência na data.</p>
+    <label>Providência <input type="text" data-pcm="prov" maxlength="160" required placeholder="ex.: conferir se o médico forneceu o relatório"></label>
+    <label>Data <input type="date" data-pcm="data" min="${hoje()}" required></label>`, "Acompanhar");
+  if(!v) return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.data||"")) return aviso("Informe a data");
+  const id = "pc_"+Date.now().toString(36);
+  if(!await gravarPrecasos(c.id, [...precasosDe(c), {id, especie:k.beneficio||"", natureza:"", marc:{}, honorarios:"", quem:eu.id, em:hoje(),
+    de_caso:k.id, acomp:{data:v.data, providencia:v.prov}}])) return;
+  const pc = precasosDe(c).find(p=>p.id===id), cid = pc && pc.caso_id;
+  if(!cid) return aviso("Pré-caso criado, mas sem a tarefa: crie-a no pré-caso");
+  let and;
+  try{
+    [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:cid, autor_id:eu.id, texto:`${v.prov} (acompanhamento do caso ${String(k.id).slice(0,8)}, encerrado)`, ao_todo:false})}) || [];
+    const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({andamento_id:and.id, caso_id:cid, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:v.data, natureza:"compromisso"})}) || [];
+    tarefaNaMemoria(tf);
+  }catch(e){
+    if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
+    return aviso("Pré-caso criado, mas a tarefa não gravou: crie-a no pré-caso");
+  }
+  try{ const enc={...(k.encerramento||{}), acompanha:true, acompanha_pc:id}; await patchCaso(k.id, {encerramento:enc}); k.encerramento=enc; }catch(e){}   // F1229
+  aviso(`Acompanhamento aberto: ${fmtBarra(v.data)}`, false);
+  montarSidebar(); if(clienteAberto===c.id) repintarFicha();
+}
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
 async function tqConcluir(casoId, id, feita){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
@@ -66283,7 +66331,7 @@ function tqAbrir(casoId, id){
   _pcli = {el:document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", tq:{it, r, casoId, a:r.andamentos||null}};
   pcliMontar(); setTimeout(armarVoltar, 0);
 }
-// F1228 · Reagendar na linha: a data nova da tarefa (de todos os atribuídos) ou do "Concluir em" do caso, com Desfazer; a ponte a leva ao To Do
+// F1230 · Reagendar na linha: a data nova da tarefa (de todos os atribuídos) ou do "Concluir em" do caso, com Desfazer; a ponte a leva ao To Do
 async function tqReagendar(casoId, id){
   const k = D.casoPorId.get(casoId), r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id);
   if(!k || !r || !podeGravarCaso() || !reagendavel(tqItem(k, r))) return;
@@ -66413,7 +66461,7 @@ async function aplicarTempoReal(){
 // busca de novo os dados da ficha aberta e repinta mantendo aba, rolagem e o que estava aberto
 async function reBuscarFicha(cliId){
   const ks = D.casosDoCliente.get(cliId)||[];
-  // F1228 · as datas do caso vêm junto: com a ficha aberta a vigia não roda, e o cartão mostrava a data antiga do To Do
+  // F1230 · as datas do caso vêm junto: com a ficha aberta a vigia não roda, e o cartão mostrava a data antiga do To Do
   const [[ands, creds, vincs, anexos, convs, tarefasF, zapsF, cliRow], datas] = await Promise.all([buscarFicha(cliId, ks.map(k=>k.id).join(",")),
     ks.length ? todas("casos", `select=id,prazo,todo_prazo&id=in.(${ks.map(k=>k.id).join(",")})`).catch(()=>[]) : []]);
   if(clienteAberto!==cliId || fichaOcupada()){ _rtPend.ficha = true; return; }
@@ -66423,7 +66471,7 @@ async function reBuscarFicha(cliId){
   retraduzirCrps(ands); _ultAnot.clear();
   repintarFicha();
 }
-// F1228 · a ficha aberta busca de novo ao voltar à frente, no máximo uma vez por minuto: a baixa dada fora desta tela (conector,
+// F1230 · a ficha aberta busca de novo ao voltar à frente, no máximo uma vez por minuto: a baixa dada fora desta tela (conector,
 // colega, To Do) não chegava, porque a vigia não roda com ficha aberta e o tempo real fecha fora do expediente e não ouve as tarefas
 let _fichaVistaEm = 0;
 document.addEventListener("visibilitychange", ()=>{

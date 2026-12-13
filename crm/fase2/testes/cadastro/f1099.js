@@ -114,7 +114,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it", { hasText: "To Do" }).first();
-  conf("a linha do To Do tem Abrir e Reagendar, sem Corrigir (F1228)", (await lt.locator("button").allInnerTexts()).join("|") === "Abrir|Reagendar");
+  conf("a linha do To Do tem Abrir e Reagendar, sem Corrigir (F1230)", (await lt.locator("button").allInnerTexts()).join("|") === "Abrir|Reagendar");
   await ctx.close();
 
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));
