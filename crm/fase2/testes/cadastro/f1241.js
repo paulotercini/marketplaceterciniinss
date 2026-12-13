@@ -32,7 +32,7 @@ const and = (k, n, texto, o = {}) => { const a = { id: id("e"), caso_id: k.id, a
 
 
 const c1 = cli("Cliente Teste");
-const k1 = base(c1, { origem_lista: "👪 Judicial", beneficio: "Auxílio por incapacidade", especie: "B31", fase: "judicial", prazo: iso(6), der: iso(-400), ronda: { sugere: { der: { motivo: "data anterior ao 1º contato" } } } });
+const k1 = base(c1, { protocolos: ["1700000801"], origem_lista: "👪 Judicial", beneficio: "Auxílio por incapacidade", especie: "B31", fase: "judicial", prazo: iso(6), der: iso(-400), ronda: { sugere: { der: { motivo: "data anterior ao 1º contato" } } } });
 T.casos.push(k1); T.atribuicoes.push({ caso_id: k1.id, colaborador_id: PAULO });
 const br = n => iso(n).split("-").reverse().join("/");
 const nota = and(k1, -1, `⏰ [PRAZO ${iso(6).split("-").reverse().join(".")}] Manifestar sobre o laudo pericial. Tarefa Paulo ${br(3).slice(0,5)}.`);
@@ -98,6 +98,36 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Reverter devolve o caso às listas", await p.evaluate(kid => !!D.casoPorId.get(kid), k1.id));
   await p.waitForTimeout(500);
   conf("a reversão fica registrada", T.historico_edicoes.some(h => h.acao === "reverter") && T.historico_edicoes.some(h => h.acao === "excluir" && h.revertido_em));
+  // edição de campo do caso: Urgente e Reverter
+  T.historico_edicoes.length = 0;
+  await p.evaluate(kid => toggleUrg(kid), k1.id); await p.waitForTimeout(500);
+  const hu = T.historico_edicoes.find(h => h.acao === "editar");
+  conf("editar campo do caso grava antes e depois", hu && hu.antes.urgente === false && hu.depois.urgente === true && hu.campo === "urgência");
+  await p.evaluate(kid => verHistorico("caso", kid), k1.id); await p.waitForTimeout(300);
+  await p.locator("button", { hasText: "Reverter" }).first().click(); await p.waitForTimeout(600);
+  conf("Reverter devolve o campo editado", T.casos.find(k => k.id === k1.id).urgente === false);
+  // correção do cartão do processo entra no histórico do caso e reverte por ele
+  T.historico_edicoes.length = 0;
+  await p.evaluate(kid => corArquivar(kid, "inss", "1700000801"), k1.id); await p.waitForTimeout(500);
+  conf("Arquivar o cartão grava no histórico com a marca do Reverter", T.historico_edicoes.some(h => h.entidade === "processo" && h.acao === "arquivar" && h.antes.em));
+  await p.evaluate(kid => verHistorico("caso", kid), k1.id); await p.waitForTimeout(300);
+  conf("o Histórico do caso mostra a correção do processo", await p.locator("li", { hasText: "Processo: arquivado" }).count() === 1);
+  await p.locator("button", { hasText: "Reverter" }).first().click(); await p.waitForTimeout(600);
+  conf("Reverter pelo Histórico desarquiva o cartão", !(T.casos.find(k => k.id === k1.id).arquivados || {})["arq:prot:1700000801"]);
+  // edição de campo do cliente
+  T.historico_edicoes.length = 0;
+  await p.evaluate(cid => salvarCliCampo(cid, "email", "teste@exemplo.invalid"), c1.id); await p.waitForTimeout(400);
+  conf("editar campo do cliente grava no histórico", T.historico_edicoes.some(h => h.entidade === "cliente" && h.acao === "editar" && h.depois.email === "teste@exemplo.invalid"));
+  await p.evaluate(cid => verHistorico("cliente", cid), c1.id); await p.waitForTimeout(300);
+  await p.locator("button", { hasText: "Reverter" }).first().click(); await p.waitForTimeout(600);
+  conf("Reverter devolve o campo do cliente", !T.clientes.find(c => c.id === c1.id).email);
+  // permissão por cargo
+  conf("colaborador reverte edição de campo e não reverte exclusão", await p.evaluate(m => { const e = eu; eu = {...e, id:m, papel:"colaborador", gestor_zap:false};
+    const r = podeReverter({acao:"editar"}) && !podeReverter({acao:"excluir"}); eu = e; return r; }, MARCOS));
+  // botão Histórico na Gestão do caso
+  await p.evaluate(([cid, kid]) => abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }), [c1.id, k1.id]); await p.waitForTimeout(500);
+  await p.locator(".lc-gestao-bt").click(); await p.waitForTimeout(300);
+  conf("Gestão do caso tem o botão Histórico", await p.locator(".lc-gestao .lc-linha", { has: p.locator(".lc-k", { hasText: /^Histórico$/ }) }).locator("button").count() === 1);
   await ctx.close();
   console.log("erros de console:", erros.length ? erros : "nenhum");
   const ruins = ok.filter(x => !x[1]).length + erros.length;

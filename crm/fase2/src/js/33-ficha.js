@@ -625,7 +625,7 @@ async function gravarTransicao(o){
 }
 async function toggleUrg(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  k.urgente=!k.urgente;
+  histCaso(k, {urgente:!k.urgente}); k.urgente=!k.urgente;
   await patchCaso(casoId, {urgente:k.urgente});
   aviso(k.urgente?"🔥 Marcado como URGENTE":"Urgência removida");
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
@@ -636,6 +636,7 @@ async function moverFase(casoId, fase){
   // F236 · a etapa da fase anterior não vai junto (o portal publicaria "aguardando perícia" num caso no Conselho);
   // a da fase nova vem como sugestão na placa, pelos fatos oficiais
   const limpa = !!k.etapa && !etapasAceitas(fase).includes(k.etapa);
+  histCaso(k, {fase, ...(limpa?{etapa:null}:{})});
   k.fase=fase; if(lista) k.mover_para=lista; if(limpa) k.etapa=null;
   await patchCaso(casoId, {fase, ...(lista?{mover_para:lista}:{}), ...(limpa?{etapa:null}:{})});
   aviso(`Movido para ${lista||NOME_FASE[fase]} — a sincronização do To Do não desfaz a mudança${limpa?"; a etapa da fase anterior saiu":""}`);
@@ -643,7 +644,7 @@ async function moverFase(casoId, fase){
 }
 async function salvarBeneficio(casoId){
   const v=document.getElementById("ben-"+casoId).value.trim()||null;
-  const k=D.casoPorId.get(casoId); k.beneficio=v;
+  const k=D.casoPorId.get(casoId); histCaso(k, {beneficio:v}); k.beneficio=v;
   await patchCaso(casoId, {beneficio:v});
   aviso("Benefício do caso definido ✔"); abaAtiva=2; abrirFicha(clienteAberto);
 }
@@ -1067,6 +1068,7 @@ function chipDcb(k){
 }
 async function salvarDCB(casoId, data){
   const k=D.casoPorId.get(casoId); if(!k) return;
+  histCaso(k, {dcb:data||null});
   k.dcb = data||null;
   // DCB nova rearma o alarme: a prorrogação pedida era da DCB antiga
   k.dcb_prorrogacao_pedida = false;
