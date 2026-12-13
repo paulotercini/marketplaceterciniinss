@@ -36,7 +36,8 @@ function lcNumeros(k){
   if(falta.length) partes.push(`<div class="lc-linha"><span class="lc-k">Incluir</span>${
     falta.map(([r,f])=>`<button class="btn-mini" onclick="${f}('${k.id}')">+ ${r}</button>`).join("")}</div>`);
   // F1231 · a lista dos números retirados (Processos soltos) e dos ignorados, de todo o escritório
-  if(typeof podeExcluir==="function" && podeExcluir()) partes.push(`<div class="lc-linha"><span class="lc-k">Retirados</span><button class="btn-mini" onclick="corSoltos()" title="Processos soltos e ignorados de todos os casos"><span aria-hidden="true">Soltos</span><span class="sr-only">Processos soltos e ignorados</span></button></div>`);
+  if(typeof podeExcluir==="function" && podeExcluir()) partes.push(`<div class="lc-linha"><span class="lc-k">Retirados</span><button class="btn-mini" onclick="corSoltos()" title="Processos soltos, ignorados e arquivados de todos os casos"><span aria-hidden="true">Soltos</span><span class="sr-only">Processos soltos, ignorados e arquivados</span></button></div>`);
+  partes.push(`<div class="lc-linha"><span class="lc-k">Arquivados</span><button class="btn-mini" onclick="corSoltos()" title="Cartões arquivados de todos os casos, com Abrir e Reativar"><span aria-hidden="true">Arquivados</span><span class="sr-only">Cartões arquivados de todos os casos</span></button></div>`);
   // F220 · com mais de um caso aberto, o número que está no caso errado vai ao certo daqui
   if(casosParaOrganizar(k.cliente_id).length>1) partes.push(`<div class="lc-linha"><span class="lc-k">Outros casos</span>
     <button class="btn-mini" onclick="organizarCasos('${k.cliente_id}')" title="levar NB, protocolo, recurso e processo ao caso certo, ou juntar os casos que são o mesmo benefício"><span aria-hidden="true">⇄ Organizar</span><span class="sr-only">⇄ organizar os números dos casos</span></button></div>`);

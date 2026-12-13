@@ -4999,5 +4999,6 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
 .cor-pn .db-bts{flex-wrap:wrap}.cor-hist{margin:8px 0 0;padding-left:16px;font-size:13px}.cor-hist li{margin:2px 0}   /* F1231 */
 .cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .mh-sug{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;max-height:280px;overflow:auto}.mh-op{text-align:left;justify-content:flex-start}.mh-novo{font-style:italic}   /* F1246 */
+.cor-arq-lin{margin:8px 0 0;text-align:right}
 </style>
 </head>
