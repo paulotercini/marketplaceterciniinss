@@ -912,11 +912,65 @@ async function transferirConversa(){
       await api(`/rest/v1/rpc/zap_transferir`,{method:"POST",
         body:JSON.stringify({p_conversa:zapAberta, p_para:para||null, p_setor:setor||null, p_motivo:mt||null})});
     }catch(e){ return aviso(msgErro(e)); }
-    aviso("Conversa transferida ✔ — quem recebe foi avisado");
+    const dest = para ? (D.colPorId.get(para)||{}).nome : (zapAux.setores.find(s=>s.id===setor)||{}).nome;
+    aviso(`Conversa transferida para ${dest||"o colega"} ✔ ${para?"Ele(a) recebe":"O setor recebe"} o aviso em destaque`);
     await recarregarZap();
   };
   document.querySelectorAll("[data-zt]").forEach(b=>b.onclick=()=>enviar(b.dataset.zt, null));
   document.querySelectorAll("[data-zts]").forEach(b=>b.onclick=()=>enviar(null, b.dataset.zts));
+}
+
+// F1250 · aviso explícito de transferência (pedido do Paulo, 13.12.2026). Na conversa, faixa com quem transferiu,
+// quando e o motivo, até quem recebe responder ao cliente ou marcar Ciente; fora dela, o cartão no alto de qualquer tela
+const zapTransfCiente = new Set();
+function faixaTransfZap(c){
+  const t = zapTransf[0];
+  if(!t || t.para_id!==eu.id || !t.por || t.por===eu.id || !["pessoa","setor"].includes(t.tipo)) return "";
+  if(Date.now() - new Date(t.em) > 2*864e5 || zapTransfCiente.has(c.id+"|"+t.em)) return "";
+  if(zapMsgs.some(m=>m.direcao==="saida" && m.autor_id===eu.id && (m.quando_wa||m.criado_em) >= t.em)) return "";
+  const de = D.colPorId.get(t.por), set = t.setor_id && zapAux.setores.find(s=>s.id===t.setor_id);
+  return `<div class="zt-transf" role="status">
+    <span class="zt-transf-ic" aria-hidden="true">↪</span>
+    <span class="zt-transf-tx"><b>${esc(de?de.nome:"Um colega")}</b> transferiu esta conversa para você${set?` (setor ${esc(set.nome)})`:""}, ${esc(quandoFalou(t.em))}.
+      ${t.motivo?`<br>Motivo: ${esc(t.motivo)}`:`<br>Sem motivo informado: leia as últimas mensagens antes de responder.`}</span>
+    <button class="btn-mini" onclick="zapTransfCiente.add('${c.id}|${esc(t.em)}');pintarConversaGuardando()" title="Esconder este aviso">Ciente</button></div>`;
+}
+// o cartão: menções de transferência não lidas, das últimas 24 h, de conversa que ainda não abri depois dela
+const zapTransfDepois = new Set();
+let zapTransfMs = [];
+async function cartaoTransfZap(ms){
+  if(ms) zapTransfMs = ms; else ms = zapTransfMs;
+  const lim = new Date(Date.now()-864e5).toISOString();
+  let pend = (ms||[]).filter(m=>/transferiu para você|esperando no setor/.test(m.texto||"") && (m.criado_em||"")>=lim && !zapTransfDepois.has(m.id));
+  if(pend.length){
+    const cs = await todas("zap_conversas",`select=id,atendente_id,atendente_viu_em&id=in.(${[...new Set(pend.map(m=>m.conversa_id))].join(",")})`).catch(()=>[]);
+    const cp = new Map(cs.map(c=>[c.id,c]));
+    pend = pend.filter(m=>{ const c = cp.get(m.conversa_id);
+      return c && (!c.atendente_id || c.atendente_id===eu.id) && !(c.atendente_viu_em && c.atendente_viu_em >= m.criado_em)
+        && !(visao==="whatsapp" && zapAberta===m.conversa_id && !document.hidden); });
+  }
+  let el = document.getElementById("aviso-transf");
+  if(!pend.length){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "aviso-transf"; el.setAttribute("role","alert"); document.body.appendChild(el); }
+  const html = `<div class="at-cab"><b>${pend.length>1?`${pend.length} conversas transferidas para você`:"Conversa transferida para você"}</b>
+      <button class="at-fechar" onclick="avisoTransfDepois()" aria-label="Fechar o aviso" title="Fechar; o aviso fica em Menções">✕</button></div>
+    ${pend.slice(0,3).map(m=>`<div class="at-it"><span>${esc((m.texto||"").replace(/^💬\s*/,""))}<small>${esc(quandoFalou(m.criado_em))}</small></span>
+      <button class="btn-rap" onclick="abrirTransfZap('${m.id}','${m.conversa_id}')">Abrir<span class="sr-only"> a conversa</span></button></div>`).join("")}
+    ${pend.length>3?`<p class="at-mais">e mais ${pend.length-3} em Menções</p>`:""}`;
+  if(el._html!==html){ el.innerHTML = el._html = html; }
+  el._ids = pend.map(m=>m.id);
+}
+function avisoTransfDepois(){
+  const el = document.getElementById("aviso-transf"); if(!el) return;
+  (el._ids||[]).forEach(id=>zapTransfDepois.add(id)); el.remove();
+}
+function abrirTransfZap(mencaoId, conversaId){
+  zapTransfDepois.add(mencaoId);
+  const el = document.getElementById("aviso-transf"); if(el){ el.remove(); }
+  api(`/rest/v1/mencoes?id=eq.${mencaoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({lida_em:new Date().toISOString()})}).catch(()=>{});
+  if(D.mencoes) D.mencoes = D.mencoes.filter(m=>m.id!==mencaoId);
+  abrirConversaDaMencao(conversaId);
 }
 
 // F370 · conversar com um número novo (pedido do Paulo de 02.11.2026): o número de cliente avisa e abre a ficha com a

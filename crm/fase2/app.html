@@ -2153,6 +2153,23 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .ze-so-leitura{margin:0;font-size:12px;color:var(--p-laranja-54);background:var(--p-laranja-2);border-radius:8px;padding:6px 10px}
   .zx-rot{margin:10px 0 4px;font-size:12px;font-weight:600;color:var(--cinza)}
   .zv-lista{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+  /* F1250 · transferência: faixa na conversa, destaque na lista e cartão no alto de qualquer tela */
+  .zt-transf{display:flex;align-items:flex-start;gap:10px;margin:6px 0 0;padding:8px 12px;border-radius:8px;
+    background:var(--p-azul-2);border:1px solid var(--p-azul-5);border-left:4px solid var(--p-azul-23);color:var(--texto);font-size:13px}
+  .zt-transf-ic{font-size:18px;line-height:1;color:var(--p-azul-23)}
+  .zt-transf-tx{flex:1;min-width:0}
+  .zap-tela .zap-conv.transf{box-shadow:inset 4px 0 0 var(--p-azul-23);background:var(--p-azul-2)}
+  .zc-transf{margin:2px 0;font-size:12px;font-weight:600;color:var(--p-azul-29)}
+  #aviso-transf{position:fixed;left:12px;bottom:12px;z-index:calc(var(--z-painel) + 38);width:min(380px,calc(100vw - 24px));box-sizing:border-box;
+    background:var(--branco);border:1px solid var(--p-azul-5);border-left:6px solid var(--p-azul-23);border-radius:10px;
+    box-shadow:var(--sombra-janela);padding:10px 12px;font-size:13px;color:var(--texto)}
+  #aviso-transf .at-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;color:var(--p-azul-23);font-size:14px}
+  #aviso-transf .at-fechar{border:0;background:none;cursor:pointer;font-size:16px;color:var(--cinza);padding:2px 6px}
+  #aviso-transf .at-it{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--borda)}
+  #aviso-transf .at-it span{flex:1;min-width:0}
+  #aviso-transf .at-it small{display:block;color:var(--cinza);font-size:12px}
+  .app.celular ~ #aviso-transf{bottom:calc(72px + env(safe-area-inset-bottom))}
+  #aviso-transf .at-mais{margin:4px 0 0;color:var(--cinza);font-size:12px}
   .zt-pergunta{margin:0;font-size:12px;color:var(--p-laranja-54);background:var(--p-laranja-2);border-radius:8px;padding:6px 10px}
   .zl-som{border:0;background:none;cursor:pointer;font-size:15px;padding:2px 4px}
   .zl-achado{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:10px;cursor:pointer;font:inherit}
@@ -8079,7 +8096,7 @@ html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:aut
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.66</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.67</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8980,7 +8997,7 @@ async function vigiarZapSom(){
   if(!eu) return;
   const [cs, ms] = await Promise.all([
     todas("zap_conversas","select=id,nao_lidas,atendente_id,status,nome_perfil,cliente_id,lead_id,telefone,foto_url,contato_nome&nao_lidas=gt.0").catch(()=>null),
-    todas("mencoes",`select=id,texto,conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
+    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
   if(!cs || !ms) return;
   await lerSilencioZap();
   const minhas = cs.filter(c=>c.status!=="resolvida" && (c.atendente_id===eu.id || !c.atendente_id) && !silenciadaZap(c.id));
@@ -9001,6 +9018,7 @@ async function vigiarZapSom(){
     }
   }
   zapSomVisto = agora;
+  cartaoTransfZap(ms).catch(()=>{});   // F1250
 }
 // F335 · A NOTIFICAÇÃO DO WHATSAPP NO CELULAR (Web Push): o aparelho se inscreve no navegador e grava a
 // inscrição em push_inscricoes; a mensagem nova do cliente chega pela Edge Function zap_push, mesmo com o
@@ -19935,7 +19953,7 @@ let zapAux = {setores:[], etiquetas:[], convEtq:new Map(), retornos:[]};
 let zapReacoes = new Map(), zapResponder = null, zapHist = [], zapTransf = [], zapPainelAberto = false;
 let zapChips = {naoLidas:false, fixadas:false, setor:"", etiqueta:"", atendente:""};
 async function carregarAuxZap(){
-  const [setores, etiquetas, ce, retornos, colabSetores, mencs, passos] = await Promise.all([
+  const [setores, etiquetas, ce, retornos, colabSetores, mencs, passos, transf] = await Promise.all([
     todas("zap_setores","select=*&ativo=eq.true&order=ordem,nome").catch(()=>[]),
     todas("zap_etiquetas","select=*&order=ordem,texto").catch(()=>[]),
     todas("zap_conversa_etiquetas","select=conversa_id,etiqueta_id").catch(()=>[]),
@@ -19943,10 +19961,14 @@ async function carregarAuxZap(){
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
     todas("mencoes",`select=conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>[]),
     todas("zap_bot_passos","select=chave,ordem&ativo=eq.true&order=ordem").catch(()=>[]),
+    // F1250 · as transferências para mim dos últimos 3 dias: a conversa recebida e ainda não aberta fica em destaque
+    todas("zap_transferencias",`select=conversa_id,por,motivo,em&para_id=eq.${eu.id}&por=not.is.null&por=neq.${eu.id}&tipo=in.(pessoa,setor)&em=gte.${new Date(Date.now()-3*864e5).toISOString()}&order=em.desc`).catch(()=>[]),
   ]);
   const convEtq = new Map();
   ce.forEach(x=>{ if(!convEtq.has(x.conversa_id)) convEtq.set(x.conversa_id,[]); convEtq.get(x.conversa_id).push(x.etiqueta_id); });
-  zapAux = {setores, etiquetas, convEtq, retornos, colabSetores, passos,
+  const transfMim = new Map();
+  transf.forEach(t=>{ if(!transfMim.has(t.conversa_id)) transfMim.set(t.conversa_id, t); });
+  zapAux = {setores, etiquetas, convEtq, retornos, colabSetores, passos, transfMim,
             mencionado: new Set(mencs.map(m=>m.conversa_id))};
 }
 // F187 · gestor vê e mexe em tudo; atendente vê as suas, as pendentes dos seus
@@ -19964,6 +19986,12 @@ function zapVisivel(c){
   if(c.atendente_id) return false;
   const meus = meusSetoresZap();
   return !c.setor_id || !meus.length || meus.includes(c.setor_id);
+}
+// F1250 · transferida para mim e ainda não aberta por mim depois da transferência
+function transfNovaZap(c){
+  const t = c && zapAux.transfMim && zapAux.transfMim.get(c.id);
+  if(!t || c.atendente_id!==eu.id || c.status==="resolvida") return null;
+  return c.atendente_viu_em && c.atendente_viu_em >= t.em ? null : t;
 }
 const podeAgirZap = c => !!c && (zapGestor() || !c.atendente_id || c.atendente_id===eu.id);
 // o colaborador assume a conversa sem dono antes de responder; o gestor responde sem assumir (pedido do Paulo, 06.11.2026)
@@ -20236,7 +20264,7 @@ function pintarListaZap(){
                          : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"]];
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
   if(!gestor && zapFiltro==="todas") zapFiltro = "novas";
-  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&c.nao_lidas>0&&!comIaZap(c)
+  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
@@ -20492,12 +20520,14 @@ function cartaoConversa(c){
   const s = setorDe(c), etq = etiquetasDe(c), r = retornoDe(c);
   // o cartão responde "quem, o quê, de que setor e se tem hora marcada"; o
   // resto das etiquetas fica a um passe de mouse
-  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas?"nova":""}" data-zc="${c.id}">
+  const tr = transfNovaZap(c), trDe = tr && D.colPorId.get(tr.por);
+  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
         <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
+      ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
       <div class="l3">
         ${at && at.id!==eu.id?(v=>`<span class="zc-at${v&&!v.resp&&!v.viu?" nao":""}" title="${v&&!v.resp?(v.viu?`${esc(at.nome)} abriu a conversa depois da última mensagem`:`${esc(at.nome)} ainda não abriu a conversa depois da última mensagem`):`atendida por ${esc(at.nome)}`}">com ${esc(at.nome.split(" ")[0])}${v&&!v.resp?(v.viu?" · viu":" · não viu"):""}</span>`)(vistoZap(c)):""}${(pl=>pl?`<span class="zc-at" title="plantão de ${esc(pl.nome)} enquanto ${esc(at?.nome||"o titular")} está offline">plantão ${esc(pl.nome.split(" ")[0])}</span>`:"")(plantaoZap(c))}
         ${advDaConversa(c)?`<span class="zc-adv" title="advogado responsável: ${esc(advDaConversa(c))}">${esc(advDaConversa(c).split(" ")[0])}</span>`:""}
@@ -20556,6 +20586,7 @@ async function abrirConversa(id, ler){
   zapAberta = id;
   const c = zapConvs.find(x=>x.id===id); if(!c) return;
   if(ler || zapLerAoAbrir===id){ zapLerAoAbrir = null; lerConversaZap(c); }   // F483 · a recarga de 6 s não lê
+  if(document.getElementById("aviso-transf")) cartaoTransfZap().catch(()=>{});   // F1250 · a conversa aberta sai do cartão
   const cache = _zapCache.get(id), naTela = !!document.getElementById("zap-dir");
   if(cache && naTela){ ({msgs:zapMsgs, reacoes:zapReacoes, transf:zapTransf, hist:zapHist} = cache); mesma ? pintarConversaGuardando() : pintarConversa(); }
   if(naTela) pintarListaZap();
@@ -20759,6 +20790,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
            </details>
          </div>
        </div>
+       ${faixaTransfZap(c)}
        ${alertaSemFicha(c, zapMsgs)}
        ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
@@ -22553,11 +22585,65 @@ async function transferirConversa(){
       await api(`/rest/v1/rpc/zap_transferir`,{method:"POST",
         body:JSON.stringify({p_conversa:zapAberta, p_para:para||null, p_setor:setor||null, p_motivo:mt||null})});
     }catch(e){ return aviso(msgErro(e)); }
-    aviso("Conversa transferida ✔ — quem recebe foi avisado");
+    const dest = para ? (D.colPorId.get(para)||{}).nome : (zapAux.setores.find(s=>s.id===setor)||{}).nome;
+    aviso(`Conversa transferida para ${dest||"o colega"} ✔ ${para?"Ele(a) recebe":"O setor recebe"} o aviso em destaque`);
     await recarregarZap();
   };
   document.querySelectorAll("[data-zt]").forEach(b=>b.onclick=()=>enviar(b.dataset.zt, null));
   document.querySelectorAll("[data-zts]").forEach(b=>b.onclick=()=>enviar(null, b.dataset.zts));
+}
+
+// F1250 · aviso explícito de transferência (pedido do Paulo, 13.12.2026). Na conversa, faixa com quem transferiu,
+// quando e o motivo, até quem recebe responder ao cliente ou marcar Ciente; fora dela, o cartão no alto de qualquer tela
+const zapTransfCiente = new Set();
+function faixaTransfZap(c){
+  const t = zapTransf[0];
+  if(!t || t.para_id!==eu.id || !t.por || t.por===eu.id || !["pessoa","setor"].includes(t.tipo)) return "";
+  if(Date.now() - new Date(t.em) > 2*864e5 || zapTransfCiente.has(c.id+"|"+t.em)) return "";
+  if(zapMsgs.some(m=>m.direcao==="saida" && m.autor_id===eu.id && (m.quando_wa||m.criado_em) >= t.em)) return "";
+  const de = D.colPorId.get(t.por), set = t.setor_id && zapAux.setores.find(s=>s.id===t.setor_id);
+  return `<div class="zt-transf" role="status">
+    <span class="zt-transf-ic" aria-hidden="true">↪</span>
+    <span class="zt-transf-tx"><b>${esc(de?de.nome:"Um colega")}</b> transferiu esta conversa para você${set?` (setor ${esc(set.nome)})`:""}, ${esc(quandoFalou(t.em))}.
+      ${t.motivo?`<br>Motivo: ${esc(t.motivo)}`:`<br>Sem motivo informado: leia as últimas mensagens antes de responder.`}</span>
+    <button class="btn-mini" onclick="zapTransfCiente.add('${c.id}|${esc(t.em)}');pintarConversaGuardando()" title="Esconder este aviso">Ciente</button></div>`;
+}
+// o cartão: menções de transferência não lidas, das últimas 24 h, de conversa que ainda não abri depois dela
+const zapTransfDepois = new Set();
+let zapTransfMs = [];
+async function cartaoTransfZap(ms){
+  if(ms) zapTransfMs = ms; else ms = zapTransfMs;
+  const lim = new Date(Date.now()-864e5).toISOString();
+  let pend = (ms||[]).filter(m=>/transferiu para você|esperando no setor/.test(m.texto||"") && (m.criado_em||"")>=lim && !zapTransfDepois.has(m.id));
+  if(pend.length){
+    const cs = await todas("zap_conversas",`select=id,atendente_id,atendente_viu_em&id=in.(${[...new Set(pend.map(m=>m.conversa_id))].join(",")})`).catch(()=>[]);
+    const cp = new Map(cs.map(c=>[c.id,c]));
+    pend = pend.filter(m=>{ const c = cp.get(m.conversa_id);
+      return c && (!c.atendente_id || c.atendente_id===eu.id) && !(c.atendente_viu_em && c.atendente_viu_em >= m.criado_em)
+        && !(visao==="whatsapp" && zapAberta===m.conversa_id && !document.hidden); });
+  }
+  let el = document.getElementById("aviso-transf");
+  if(!pend.length){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "aviso-transf"; el.setAttribute("role","alert"); document.body.appendChild(el); }
+  const html = `<div class="at-cab"><b>${pend.length>1?`${pend.length} conversas transferidas para você`:"Conversa transferida para você"}</b>
+      <button class="at-fechar" onclick="avisoTransfDepois()" aria-label="Fechar o aviso" title="Fechar; o aviso fica em Menções">✕</button></div>
+    ${pend.slice(0,3).map(m=>`<div class="at-it"><span>${esc((m.texto||"").replace(/^💬\s*/,""))}<small>${esc(quandoFalou(m.criado_em))}</small></span>
+      <button class="btn-rap" onclick="abrirTransfZap('${m.id}','${m.conversa_id}')">Abrir<span class="sr-only"> a conversa</span></button></div>`).join("")}
+    ${pend.length>3?`<p class="at-mais">e mais ${pend.length-3} em Menções</p>`:""}`;
+  if(el._html!==html){ el.innerHTML = el._html = html; }
+  el._ids = pend.map(m=>m.id);
+}
+function avisoTransfDepois(){
+  const el = document.getElementById("aviso-transf"); if(!el) return;
+  (el._ids||[]).forEach(id=>zapTransfDepois.add(id)); el.remove();
+}
+function abrirTransfZap(mencaoId, conversaId){
+  zapTransfDepois.add(mencaoId);
+  const el = document.getElementById("aviso-transf"); if(el){ el.remove(); }
+  api(`/rest/v1/mencoes?id=eq.${mencaoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({lida_em:new Date().toISOString()})}).catch(()=>{});
+  if(D.mencoes) D.mencoes = D.mencoes.filter(m=>m.id!==mencaoId);
+  abrirConversaDaMencao(conversaId);
 }
 
 // F370 · conversar com um número novo (pedido do Paulo de 02.11.2026): o número de cliente avisa e abre a ficha com a
