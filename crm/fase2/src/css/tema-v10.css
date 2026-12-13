@@ -5000,5 +5000,14 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
 .cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .mh-sug{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;max-height:280px;overflow:auto}.mh-op{text-align:left;justify-content:flex-start}.mh-novo{font-style:italic}   /* F1246 */
 .cor-arq-lin{margin:8px 0 0;text-align:right}
+/* F1249 · linha do Prazos e tarefas: selo de data, estrela, atribuição e botões; o resumo em uma linha embaixo, em letra menor */
+.tq .tq-it.tq-l2,html[data-tema="v10"] .caso-esq .tq-it.tq-l2{grid-template-columns:44px 28px auto minmax(0,1fr);gap:4px 8px;align-items:center}
+@media (pointer:coarse){.tq .tq-it.tq-l2{grid-template-columns:44px 44px auto minmax(0,1fr)}}
+.tq-l2 .pzc-dia{width:44px}.tq-l2 .tq-bts{justify-self:end}
+.tq-l2 > .tq-desc{grid-column:1/-1;font-size:12px}
+.tq-l2 .tq-tipo{font-weight:500;color:var(--texto)}.tq-l2.pzc-c-fatal .tq-tipo{color:var(--p-vermelho-19)}
+.tq-l2 .tq-venc{font-weight:500;color:var(--p-vermelho-19)}
+.tq .tq-it.tq-l2.tq-vencida{background:var(--p-vermelho-5)}.tq-l2.tq-vencida .pzc-dia{background:var(--p-branco);border-left-color:var(--p-vermelho-19)}.tq-l2.tq-vencida > .tq-desc{color:var(--p-vermelho-29)}
+.tq-l2.tq-urg .pzc-dia{border-left-color:var(--p-vermelho-19)}
 </style>
 </head>

@@ -91,7 +91,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   let { p, ctx } = await pagina(c1, k1);
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   let ls = p.locator(".tq .tq-it");
-  conf("1 · a tarefa com baixa não aparece aberta, nem como linha do To Do na data antiga", await ls.count() === 1 && /^Tarefa/.test((await ls.innerText()).trim()) && (await ls.innerText()).includes(br(9).slice(0, 5))
+  conf("1 · a tarefa com baixa não aparece aberta, nem como linha do To Do na data antiga", await ls.count() === 1 && /^Tarefa/.test(await ls.locator(".pzc-dia").getAttribute("title")) && (await ls.locator(".pzc-dia").getAttribute("title")).includes(br(9).slice(0, 5))
     && !(await p.locator(".tq").innerText()).includes(br(2).slice(0, 5)));
   conf("1 · a concluída fica no rodapé, recolhida", /ver concluídas \(1\)/.test(await p.locator(".tq-rod").innerText()));
   conf("2 · a linha aberta tem Abrir e Reagendar", await botoes(ls) === "Abrir|Reagendar");
@@ -114,7 +114,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina(c2, k2));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it");
-  conf("6 · a linha do Microsoft To Do tem Abrir e Reagendar", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-selo").innerText()) && await botoes(lt) === "Abrir|Reagendar");
+  conf("6 · a linha do Microsoft To Do tem Abrir e Reagendar", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-tipo").innerText()) && await botoes(lt) === "Abrir|Reagendar");
   await lt.locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
   conf("6 · Abrir mostra o painel com a data do To Do e o Reagendar", await p.locator("#pcli").isVisible() && (await p.locator("#pcli .pcl-venc").first().innerText()).includes(br(4))
     && /Prazo do Microsoft To Do/.test(await p.locator("#pcli .pcl-tipo").innerText()) && await p.locator("#pcli .pcl-dias").count() === 1);

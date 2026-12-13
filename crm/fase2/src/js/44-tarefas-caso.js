@@ -100,10 +100,13 @@ function tqAvatar(id){
 
 function tqLinha(casoId, r, feita){
   const fat = r.natureza==="fatal", k = D.casoPorId.get(casoId);
-  return `<div class="tq-it${feita?" tq-feita":""}" data-tq="${r.id}">
-    <span class="tq-selo${fat?" fatal":""}">${fat?"Prazo fatal":r.natureza==="todo"?"To Do":"Tarefa"}</span>
-    <div class="tq-txt"><span class="tq-data">${r.lembrar_em ? tqDataLinha(r.lembrar_em) : "sem data"}</span>${!feita && r.lembrar_em ? tqConta(r.lembrar_em) : ""}
-      <div class="tq-desc">${esc(r.desc)}</div></div>
+  // F1249 · a data no selo das listas (dia e mês), seguida da estrela, da atribuição, Abrir e Reagendar; embaixo, o resumo em uma linha (pedido do Paulo, 13.12)
+  const iso = r.lembrar_em, n = iso ? Math.round((new Date(iso+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
+  const tipo = fat ? "Prazo fatal" : r.natureza==="todo" ? "To Do" : "Tarefa";
+  const conta = n===null ? "sem data" : n<0 ? `vencido há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`;
+  const dica = `${tipo} · ${iso ? tqDataLinha(iso)+" · " : ""}${conta}`;
+  return `<div class="tq-it tq-l2${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${!feita && n!==null && n<=0?" pzc-venc":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}${!feita && n!==null && n<0?" tq-vencida":""}" data-tq="${r.id}">
+    <span class="pzc-dia${iso?"":" pzc-sem"}" title="${esc(dica)}">${iso ? `<b>${iso.slice(8,10)}</b><small>${mesCurtoAno(iso)}</small>` : "<small>sem data</small>"}<span class="sr-only">${esc(dica)}</span></span>
     ${!feita && r.ids.length ? `<button type="button" class="tq-imp${r.importante?" on":""}" onclick="tqImportante('${casoId}','${r.id}')" title="Importante" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA}</button>` : `<span></span>`}
     <span class="tq-avs">${r.quem.map(tqAvatar).join("")}</span>
     ${/* F1105 · Abrir mostra a ficha à direita com a anotação do prazo e o Responder (pedido do Paulo, 06.12.2026)
@@ -112,6 +115,7 @@ function tqLinha(casoId, r, feita){
       : r.soTodo ? `<span class="tq-bts"><a class="btn-mini" href="${linkTodo(k)}" target="_blank" rel="noopener" title="Abrir a tarefa no Microsoft To Do">Abrir</a></span>`
       : `<span class="tq-bts"><button type="button" class="btn-mini" onclick="tqAbrir('${casoId}','${r.id}')" title="Abrir a ficha à direita com a anotação do prazo">Abrir</button>${
         podeGravarCaso() && k && reagendavel(tqItem(k, r)) ? `<button type="button" class="btn-mini" onclick="tqReagendar('${casoId}','${r.id}')" title="Mudar a data">Reagendar</button>` : ""}</span>`}
+    <div class="tq-desc" title="${esc(r.desc)}">${!feita && n!==null && n<=0 ? `<b class="tq-venc">${n<0 ? `Vencido há ${-n} dia${n<-1?"s":""}` : "Hoje"}</b> · ` : ""}${fat ? `<b class="tq-tipo">Prazo fatal</b> · ` : r.natureza==="todo" ? `<b class="tq-tipo">To Do</b> · ` : ""}${esc(r.desc)}</div>
   </div>`;
 }
 
