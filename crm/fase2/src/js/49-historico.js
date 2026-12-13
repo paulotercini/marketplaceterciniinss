@@ -12,15 +12,15 @@ async function histRegistrar(entidade, registroId, acao, antes, depois, campo){
   }catch(e){ /* o histórico não impede a correção */ }
 }
 async function histLer(entidade, registroId){
-  try{ return await api(`/rest/v1/historico_edicoes?entidade=${entidade==="caso" ? "in.(caso,processo)" : "eq."+entidade}&registro_id=eq.${encodeURIComponent(registroId)}&order=criado_em.desc&limit=50`) || []; }
+  try{ return await api(`/rest/v1/historico_edicoes?entidade=${entidade==="caso" ? "in.(caso,processo,documento)" : "eq."+entidade}&registro_id=eq.${encodeURIComponent(registroId)}&order=criado_em.desc&limit=50`) || []; }
   catch(e){ return []; }
 }
 const HIST_ACAO = {editar:"Editou", excluir:"Excluiu", restaurar:"Restaurou", fundir:"Fundiu", mover:"Moveu", reverter:"Reverteu"};
 async function verHistorico(entidade, registroId, titulo){
   const hs = await histLer(entidade, registroId);
   const quem = h => { const co = D.colPorId.get(h.autor_id); return co ? esc(co.nome.split(" ")[0]) : "—"; };
-  const rot = h => h.entidade==="processo" && typeof COR_ROT!=="undefined" && COR_ROT[h.acao] ? `Processo: ${COR_ROT[h.acao].toLowerCase()} ${esc(((h.antes||{}).d)||"")}` : HIST_ACAO[h.acao]||esc(h.acao);
-  const linha = h => `<li>${rot(h)}${h.campo?` ${esc(h.campo)}`:""} <span class="meio-sub">${quem(h)} · ${fmtTS(h.criado_em)}</span>
+  const rot = h => h.entidade==="documento" ? `Arquivo "${esc(h.campo||"")}": ${h.acao==="mover" ? "movido a outro caso" : "renomeado para \""+esc((h.depois||{}).nome||"")+"\""}` : h.entidade==="processo" && typeof COR_ROT!=="undefined" && COR_ROT[h.acao] ? `Processo: ${COR_ROT[h.acao].toLowerCase()} ${esc(((h.antes||{}).d)||"")}` : HIST_ACAO[h.acao]||esc(h.acao);
+  const linha = h => `<li>${rot(h)}${h.campo && h.entidade!=="documento"?` ${esc(h.campo)}`:""} <span class="meio-sub">${quem(h)} · ${fmtTS(h.criado_em)}</span>
     ${h.revertido_em ? `<span class="meio-sub">revertido</span>`
       : HIST_REVERTER[h.entidade+":"+h.acao] && podeReverter(h) ? `<button class="btn-mini" onclick="histReverter('${h.id}')" title="Desfaz esta alteração">Reverter</button>` : ""}</li>`;
   D.histAberto = hs;

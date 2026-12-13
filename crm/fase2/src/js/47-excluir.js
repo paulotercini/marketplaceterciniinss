@@ -50,6 +50,7 @@ function botaoExcluirFicha(cliId){
   if(!podeExcluir()) return "";
   return `<button class="btn-mini" onclick="excluirCliente('${cliId}')" title="Excluir este cadastro e os casos dele (volta pelo Desfazer ou por Excluídos)">Excluir<span class="sr-only"> cadastro</span></button>`
     + `<button class="btn-mini" onclick="verExcluidos()" title="Cadastros e casos excluídos, com quem excluiu e quando">Excluídos</button>`
+    + `<button class="btn-mini" onclick="juntarCadastro('${cliId}')" title="Juntar este cadastro a outro da mesma pessoa">Juntar</button>`
     + `<button class="btn-mini" onclick="verHistorico('cliente','${cliId}')" title="Alterações feitas neste cadastro, com Reverter">Histórico</button>`;
 }
 function verExcluidos(){
