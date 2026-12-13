@@ -568,7 +568,7 @@ function pascoa(a: number) {
   return Date.UTC(a, mes - 1, dia);
 }
 // F1060 · o recesso e os feriados locais vêm de config_app (lerFechamento); sem a leitura, vale o recesso fixo de 24/12 a 03/01
-export type Fechamento = { desde: string; ate: string; abertaDesde: string; extra: string[] };
+export type Fechamento = { desde: string; ate: string; abertaDesde: string; extra: string[]; exp?: Record<string, [number, number]> };
 // dia útil do escritório: sem fim de semana, feriado nacional (com Carnaval e Corpus Christi), feriado local nem o recesso
 export function diaUtil(iso: string, f: Fechamento | null = null): boolean {
   const t = Date.parse(iso + "T00:00:00Z"), w = new Date(t).getUTCDay(), md = iso.slice(5);
@@ -586,7 +586,8 @@ const agendaSemData = (iso: string, f: Fechamento | null) => !!f?.desde && iso >
 export function respostaFalarAdvogado(texto: string, advogado: string | null, advogados: string[], agora = new Date(),
   f: Fechamento | null = null) {
   const nome = (texto.match(/paulo|marcos|amanda/i)?.[0] || advogado?.match(/paulo|marcos|amanda/i)?.[0] || "").toLowerCase();
-  const e = EXPEDIENTE[nome];
+  // F1245 · o expediente editado em Configurações (config_app.expedientes, minutos) vale sobre o fixo
+  const x = f?.exp?.[nome], e = EXPEDIENTE[nome] && x ? { ...EXPEDIENTE[nome], ini: x[0], fim: x[1] } : EXPEDIENTE[nome];
   if (!e) return null;
   const assinatura = advogados.find((a) => a.toLowerCase().includes(nome)) || advogado || "";
   const sp = new Date(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
@@ -1821,14 +1822,22 @@ export async function anteciparDia(data: string, chamar = agenda, banco = rpc, a
 // F1060 · null quando a leitura falha ou a migração não chegou: o diaUtil usa o recesso fixo
 async function lerFechamento(): Promise<Fechamento | null> {
   try {
-    const r = await fetch(`${URL_SB}/rest/v1/config_app?chave=in.(escritorio_fechado_desde,escritorio_fechado_ate,agenda_aberta_desde,feriados_extra)&select=chave,valor`,
+    const r = await fetch(`${URL_SB}/rest/v1/config_app?chave=in.(escritorio_fechado_desde,escritorio_fechado_ate,agenda_aberta_desde,feriados_extra,expedientes)&select=chave,valor`,
       { headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` } });
     if (!r.ok) return null;
     const v = new Map<string, string>(((await r.json()) as { chave: string; valor: string }[]).map((x) => [x.chave, String(x.valor ?? "").trim()]));
     if (!v.has("escritorio_fechado_desde")) return null;
     return { desde: v.get("escritorio_fechado_desde")!, ate: v.get("escritorio_fechado_ate") || "", abertaDesde: v.get("agenda_aberta_desde") || "",
-      extra: (v.get("feriados_extra") || "").split(/[,;\s]+/).filter(Boolean) };
+      extra: (v.get("feriados_extra") || "").split(/[,;\s]+/).filter(Boolean), exp: lerExpedientes(v.get("expedientes")) };
   } catch { return null; }
+}
+// F1245 · {"paulo":[540,1020]}; o par inválido é descartado e o fixo continua valendo
+export function lerExpedientes(txt?: string): Record<string, [number, number]> {
+  try {
+    const o = JSON.parse(txt || "{}"), r: Record<string, [number, number]> = {};
+    for (const [k, v] of Object.entries(o)) if (Array.isArray(v) && v[0] >= 0 && v[1] <= 1440 && v[0] < v[1]) r[k] = [+v[0], +v[1]];
+    return r;
+  } catch { return {}; }
 }
 async function cfg(chave: string) {
   const r = await fetch(`${URL_SB}/rest/v1/config_app?chave=eq.${chave}&select=valor`, { headers: { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` } });

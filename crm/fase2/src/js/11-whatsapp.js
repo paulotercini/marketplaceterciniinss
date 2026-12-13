@@ -484,6 +484,7 @@ async function renderConfig(){
       : `<details class="aq-ligar-d"><summary class="meio-sub">Agenda do Google não ligada. Ligar</summary>${cardLigarAgenda()}</details>`}`
     + cfgDuracoes()
     + cfgRegrasModelos()
+    + cfgModelosMsg() + cfgExpedientes()
     +     // ── quem atende ──────────────────────────────────────────────────────
     `<h3 class="secao">Quem atende o WhatsApp</h3>
      <p class="meio-sub">Não é cadastro novo: é a mesma equipe do CRM. Quem não

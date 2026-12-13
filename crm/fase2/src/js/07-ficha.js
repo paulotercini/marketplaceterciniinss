@@ -35,9 +35,16 @@ function mapaHora(){
 const horaEscolhida = it => visao==="meudia" && (!filtroDia || filtroDia===eu.id) && chaveHora(it) ? mapaHora().get(chaveHora(it)) || "" : "";
 // expediente de cada um (Paulo 9h-17h, Marcos 11h-17h, Amanda 7h-15h); os demais, 7h às 18h
 const EXP_HORA = {paulo:[9,17], marcos:[11,17], amanda:[7,15]};
+// F1245 · em minutos; o expediente editado em Configurações (config_app.expedientes) vale sobre o fixo
+function expDe(nome){
+  const k = semAcento(String(nome).split(" ")[0]).toLowerCase();
+  let o = {}; try{ o = JSON.parse(cfgApp("expedientes")||"{}")||{}; }catch(e){}
+  const x = o[k]; if(Array.isArray(x) && x[0] < x[1]) return x;
+  const h = EXP_HORA[k] || [7,18]; return [h[0]*60, h[1]*60];
+}
 function opcoesHora(){
-  const [a, b] = EXP_HORA[semAcento(((eu&&eu.nome)||"").split(" ")[0]).toLowerCase()] || [7,18], o = [];
-  for(let m = a*60; m < b*60; m += 30) o.push(String(m/60|0).padStart(2,"0")+":"+(m%60 ? "30" : "00"));
+  const [a, b] = expDe((eu&&eu.nome)||""), o = [];
+  for(let m = a; m < b; m += 30) o.push(String(m/60|0).padStart(2,"0")+":"+(m%60 ? "30" : "00"));
   return o;
 }
 function seletorHora(it){
