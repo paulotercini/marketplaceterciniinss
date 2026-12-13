@@ -1045,7 +1045,12 @@ function casoDaParcela(p){
   return casoDoPgto(p);
 }
 async function correnteConferencia(casoId, resumo, p){
-  if(!casoId) return;                 // parcela solta: nada onde escrever
+  if(!casoId){                        // parcela solta: só a do + Honorários segue, em tarefas sem caso (F1246)
+    if(!p || !p.recebido_por || !p.cliente_id) return;
+    const {alvos, rotulo} = proximoElo(eu.id, p);
+    for(const a of alvos) await tarefaSemCaso(p, `${resumo}: ${rotulo}`, a.id);
+    return;
+  }
   const {alvos, rotulo} = proximoElo(eu.id, p);
   if(!alvos.length) return;
   try{
@@ -1065,7 +1070,7 @@ async function correnteConferencia(casoId, resumo, p){
 // o "✔ conferi": baixa TODAS as tarefas 💰 abertas do caso (a dupla de
 // conferentes conta como uma etapa só) e chama o próximo elo
 async function elosDepoisDeConferir(casoId, resumo, p){
-  if(!casoId) return;
+  if(!casoId){ if(p && p.recebido_por){ await baixarTarefasSemCaso(p); await correnteConferencia(null, resumo, p); } return; }
   await baixarTarefasDinheiro(casoId);
   await correnteConferencia(casoId, resumo, p);
 }
