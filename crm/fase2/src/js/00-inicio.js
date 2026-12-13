@@ -776,7 +776,7 @@ async function vigiarZapSom(){
   if(!eu) return;
   const [cs, ms] = await Promise.all([
     todas("zap_conversas","select=id,nao_lidas,atendente_id,status,nome_perfil,cliente_id,lead_id,telefone,foto_url,contato_nome&nao_lidas=gt.0").catch(()=>null),
-    todas("mencoes",`select=id,texto,conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
+    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
   if(!cs || !ms) return;
   await lerSilencioZap();
   const minhas = cs.filter(c=>c.status!=="resolvida" && (c.atendente_id===eu.id || !c.atendente_id) && !silenciadaZap(c.id));
@@ -797,6 +797,7 @@ async function vigiarZapSom(){
     }
   }
   zapSomVisto = agora;
+  cartaoTransfZap(ms).catch(()=>{});   // F1250
 }
 // F335 · A NOTIFICAÇÃO DO WHATSAPP NO CELULAR (Web Push): o aparelho se inscreve no navegador e grava a
 // inscrição em push_inscricoes; a mensagem nova do cliente chega pela Edge Function zap_push, mesmo com o

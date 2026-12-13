@@ -152,12 +152,14 @@ function cartaoConversa(c){
   const s = setorDe(c), etq = etiquetasDe(c), r = retornoDe(c);
   // o cartão responde "quem, o quê, de que setor e se tem hora marcada"; o
   // resto das etiquetas fica a um passe de mouse
-  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas?"nova":""}" data-zc="${c.id}">
+  const tr = transfNovaZap(c), trDe = tr && D.colPorId.get(tr.por);
+  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
         <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
+      ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
       <div class="l3">
         ${at && at.id!==eu.id?(v=>`<span class="zc-at${v&&!v.resp&&!v.viu?" nao":""}" title="${v&&!v.resp?(v.viu?`${esc(at.nome)} abriu a conversa depois da última mensagem`:`${esc(at.nome)} ainda não abriu a conversa depois da última mensagem`):`atendida por ${esc(at.nome)}`}">com ${esc(at.nome.split(" ")[0])}${v&&!v.resp?(v.viu?" · viu":" · não viu"):""}</span>`)(vistoZap(c)):""}${(pl=>pl?`<span class="zc-at" title="plantão de ${esc(pl.nome)} enquanto ${esc(at?.nome||"o titular")} está offline">plantão ${esc(pl.nome.split(" ")[0])}</span>`:"")(plantaoZap(c))}
         ${advDaConversa(c)?`<span class="zc-adv" title="advogado responsável: ${esc(advDaConversa(c))}">${esc(advDaConversa(c).split(" ")[0])}</span>`:""}
@@ -216,6 +218,7 @@ async function abrirConversa(id, ler){
   zapAberta = id;
   const c = zapConvs.find(x=>x.id===id); if(!c) return;
   if(ler || zapLerAoAbrir===id){ zapLerAoAbrir = null; lerConversaZap(c); }   // F483 · a recarga de 6 s não lê
+  if(document.getElementById("aviso-transf")) cartaoTransfZap().catch(()=>{});   // F1250 · a conversa aberta sai do cartão
   const cache = _zapCache.get(id), naTela = !!document.getElementById("zap-dir");
   if(cache && naTela){ ({msgs:zapMsgs, reacoes:zapReacoes, transf:zapTransf, hist:zapHist} = cache); mesma ? pintarConversaGuardando() : pintarConversa(); }
   if(naTela) pintarListaZap();
@@ -419,6 +422,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
            </details>
          </div>
        </div>
+       ${faixaTransfZap(c)}
        ${alertaSemFicha(c, zapMsgs)}
        ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}

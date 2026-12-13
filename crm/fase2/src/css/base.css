@@ -2144,6 +2144,23 @@
   .ze-so-leitura{margin:0;font-size:12px;color:var(--p-laranja-54);background:var(--p-laranja-2);border-radius:8px;padding:6px 10px}
   .zx-rot{margin:10px 0 4px;font-size:12px;font-weight:600;color:var(--cinza)}
   .zv-lista{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+  /* F1250 · transferência: faixa na conversa, destaque na lista e cartão no alto de qualquer tela */
+  .zt-transf{display:flex;align-items:flex-start;gap:10px;margin:6px 0 0;padding:8px 12px;border-radius:8px;
+    background:var(--p-azul-2);border:1px solid var(--p-azul-5);border-left:4px solid var(--p-azul-23);color:var(--texto);font-size:13px}
+  .zt-transf-ic{font-size:18px;line-height:1;color:var(--p-azul-23)}
+  .zt-transf-tx{flex:1;min-width:0}
+  .zap-tela .zap-conv.transf{box-shadow:inset 4px 0 0 var(--p-azul-23);background:var(--p-azul-2)}
+  .zc-transf{margin:2px 0;font-size:12px;font-weight:600;color:var(--p-azul-29)}
+  #aviso-transf{position:fixed;left:12px;bottom:12px;z-index:calc(var(--z-painel) + 38);width:min(380px,calc(100vw - 24px));box-sizing:border-box;
+    background:var(--branco);border:1px solid var(--p-azul-5);border-left:6px solid var(--p-azul-23);border-radius:10px;
+    box-shadow:var(--sombra-janela);padding:10px 12px;font-size:13px;color:var(--texto)}
+  #aviso-transf .at-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;color:var(--p-azul-23);font-size:14px}
+  #aviso-transf .at-fechar{border:0;background:none;cursor:pointer;font-size:16px;color:var(--cinza);padding:2px 6px}
+  #aviso-transf .at-it{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--borda)}
+  #aviso-transf .at-it span{flex:1;min-width:0}
+  #aviso-transf .at-it small{display:block;color:var(--cinza);font-size:12px}
+  .app.celular ~ #aviso-transf{bottom:calc(72px + env(safe-area-inset-bottom))}
+  #aviso-transf .at-mais{margin:4px 0 0;color:var(--cinza);font-size:12px}
   .zt-pergunta{margin:0;font-size:12px;color:var(--p-laranja-54);background:var(--p-laranja-2);border-radius:8px;padding:6px 10px}
   .zl-som{border:0;background:none;cursor:pointer;font-size:15px;padding:2px 4px}
   .zl-achado{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:10px;cursor:pointer;font:inherit}

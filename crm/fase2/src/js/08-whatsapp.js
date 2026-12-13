@@ -893,7 +893,7 @@ let zapAux = {setores:[], etiquetas:[], convEtq:new Map(), retornos:[]};
 let zapReacoes = new Map(), zapResponder = null, zapHist = [], zapTransf = [], zapPainelAberto = false;
 let zapChips = {naoLidas:false, fixadas:false, setor:"", etiqueta:"", atendente:""};
 async function carregarAuxZap(){
-  const [setores, etiquetas, ce, retornos, colabSetores, mencs, passos] = await Promise.all([
+  const [setores, etiquetas, ce, retornos, colabSetores, mencs, passos, transf] = await Promise.all([
     todas("zap_setores","select=*&ativo=eq.true&order=ordem,nome").catch(()=>[]),
     todas("zap_etiquetas","select=*&order=ordem,texto").catch(()=>[]),
     todas("zap_conversa_etiquetas","select=conversa_id,etiqueta_id").catch(()=>[]),
@@ -901,10 +901,14 @@ async function carregarAuxZap(){
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
     todas("mencoes",`select=conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>[]),
     todas("zap_bot_passos","select=chave,ordem&ativo=eq.true&order=ordem").catch(()=>[]),
+    // F1250 · as transferências para mim dos últimos 3 dias: a conversa recebida e ainda não aberta fica em destaque
+    todas("zap_transferencias",`select=conversa_id,por,motivo,em&para_id=eq.${eu.id}&por=not.is.null&por=neq.${eu.id}&tipo=in.(pessoa,setor)&em=gte.${new Date(Date.now()-3*864e5).toISOString()}&order=em.desc`).catch(()=>[]),
   ]);
   const convEtq = new Map();
   ce.forEach(x=>{ if(!convEtq.has(x.conversa_id)) convEtq.set(x.conversa_id,[]); convEtq.get(x.conversa_id).push(x.etiqueta_id); });
-  zapAux = {setores, etiquetas, convEtq, retornos, colabSetores, passos,
+  const transfMim = new Map();
+  transf.forEach(t=>{ if(!transfMim.has(t.conversa_id)) transfMim.set(t.conversa_id, t); });
+  zapAux = {setores, etiquetas, convEtq, retornos, colabSetores, passos, transfMim,
             mencionado: new Set(mencs.map(m=>m.conversa_id))};
 }
 // F187 · gestor vê e mexe em tudo; atendente vê as suas, as pendentes dos seus
@@ -922,6 +926,12 @@ function zapVisivel(c){
   if(c.atendente_id) return false;
   const meus = meusSetoresZap();
   return !c.setor_id || !meus.length || meus.includes(c.setor_id);
+}
+// F1250 · transferida para mim e ainda não aberta por mim depois da transferência
+function transfNovaZap(c){
+  const t = c && zapAux.transfMim && zapAux.transfMim.get(c.id);
+  if(!t || c.atendente_id!==eu.id || c.status==="resolvida") return null;
+  return c.atendente_viu_em && c.atendente_viu_em >= t.em ? null : t;
 }
 const podeAgirZap = c => !!c && (zapGestor() || !c.atendente_id || c.atendente_id===eu.id);
 // o colaborador assume a conversa sem dono antes de responder; o gestor responde sem assumir (pedido do Paulo, 06.11.2026)
@@ -1194,7 +1204,7 @@ function pintarListaZap(){
                          : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"]];
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
   if(!gestor && zapFiltro==="todas") zapFiltro = "novas";
-  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&c.nao_lidas>0&&!comIaZap(c)
+  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
