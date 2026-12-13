@@ -134,6 +134,36 @@ async function novaTarefaPreCaso(casoId){
   aviso("Tarefa criada ✔", false);
   await tqCarregar(k); repintarFicha();
 }
+// F1228 · o caso de incapacidade encerrado que segue em acompanhamento (documento médico, nova providência): o caso fica
+// encerrado e nasce um pré-caso ligado a ele (de_caso), com a tarefa na data; o cliente volta a ativo. A tarefa não vai
+// ao To Do (ao_todo falso): a tarefa do caso anterior segue a única do cliente lá
+const ehIncapacidade = k => /\bB ?(31|32|91|92|94)\b|incapac|aux[ií]lio.?(doen|acid)|acident/i.test(String((k&&k.beneficio)||""));
+async function acompanharCaso(casoId){
+  const k = D.casoPorId.get(casoId), c = k && D.cliPorId.get(k.cliente_id); if(!c || !podeGravarCaso()) return;
+  const v = await pedirPc("Acompanhar após o encerramento", `<p class="meio-sub">O caso fica encerrado; nasce um pré-caso ligado a ele, com a providência na data.</p>
+    <label>Providência <input type="text" data-pcm="prov" maxlength="160" required placeholder="ex.: conferir se o médico forneceu o relatório"></label>
+    <label>Data <input type="date" data-pcm="data" min="${hoje()}" required></label>`, "Acompanhar");
+  if(!v) return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.data||"")) return aviso("Informe a data");
+  const id = "pc_"+Date.now().toString(36);
+  if(!await gravarPrecasos(c.id, [...precasosDe(c), {id, especie:k.beneficio||"", natureza:"", marc:{}, honorarios:"", quem:eu.id, em:hoje(),
+    de_caso:k.id, acomp:{data:v.data, providencia:v.prov}}])) return;
+  const pc = precasosDe(c).find(p=>p.id===id), cid = pc && pc.caso_id;
+  if(!cid) return aviso("Pré-caso criado, mas sem a tarefa: crie-a no pré-caso");
+  let and;
+  try{
+    [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:cid, autor_id:eu.id, texto:`${v.prov} (acompanhamento do caso ${String(k.id).slice(0,8)}, encerrado)`, ao_todo:false})}) || [];
+    const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({andamento_id:and.id, caso_id:cid, colaborador_id:eu.id, atribuido_por:eu.id, lembrar_em:v.data, natureza:"compromisso"})}) || [];
+    tarefaNaMemoria(tf);
+  }catch(e){
+    if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
+    return aviso("Pré-caso criado, mas a tarefa não gravou: crie-a no pré-caso");
+  }
+  aviso(`Acompanhamento aberto: ${fmtBarra(v.data)}`, false);
+  montarSidebar(); if(clienteAberto===c.id) repintarFicha();
+}
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
 async function tqConcluir(casoId, id, feita){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);

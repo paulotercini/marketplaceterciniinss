@@ -1210,6 +1210,7 @@ function janelaEncerrar(casoId){
         encerra um requerimento e o próximo já começa.</p>
       <div class="form-linha" style="margin-top:10px">
         <button id="jan-novo" title="＋ Abrir caso novo"><span aria-hidden="true">＋ Caso</span><span class="sr-only">＋ Abrir caso novo</span></button>
+        ${ehIncapacidade(k) ? `<button id="jan-acomp" title="o caso fica encerrado; abre um pré-caso ligado a ele com a providência e a data">Acompanhar</button>` : ""}
         <button class="btn-mini" id="jan-nao">agora não</button>
       </div>
     </div>`;
@@ -1220,6 +1221,8 @@ function janelaEncerrar(casoId){
       const ben=document.getElementById("nk-ben");
       if(ben){ ben.value=k.beneficio||""; ben.focus(); }
     };
+    const bAc=document.getElementById("jan-acomp");
+    if(bAc) bAc.onclick=async()=>{ fecharJanela(); plim(); await acompanharCaso(k.id); };
     document.getElementById("jan-nao").onclick=()=>{
       fecharJanela(); plim(); montarSidebar();
       if(clienteAberto) abrirFicha(clienteAberto);
