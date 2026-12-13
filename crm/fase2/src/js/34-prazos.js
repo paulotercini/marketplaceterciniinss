@@ -1162,6 +1162,11 @@ async function reabrirCaso(casoId){
   aviso(`Caso reaberto — de volta a ${lista} ✔`);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
+// F1229 · motivos do encerramento sem êxito, lista fechada para a contagem da produção
+const MOTIVOS_ENC = ["Sem incapacidade na perícia","Falta de qualidade de segurado","Falta de carência","Tempo de contribuição insuficiente",
+  "Idade não atingida","Renda acima do limite","Falta de documento","Cliente desistiu","Perda de prazo","Outro"];
+// shortcut: a instância sai da fase do caso no encerramento; caso fundido de várias fases conta a última
+const instanciaDoCaso = k => /judic|sentenc|tribun|cumpr/.test(k.fase||"") || k.processo ? "judicial" : /consel|crps|recurso/.test(k.fase||"") || (k.crps_nups||[]).length ? "crps" : "inss";
 function janelaEncerrar(casoId){
   fecharJanela();
   const k=D.casoPorId.get(casoId);
@@ -1171,6 +1176,7 @@ function janelaEncerrar(casoId){
     <h3>✔ Encerrar: ${esc(tituloCaso(k))}</h3>
     <p class="meio-sub">Qual foi o resultado?</p>
     <div class="form-linha">${Object.entries(ROT).map(([r,n])=>`<button class="btn-res" data-res="${r}">${n}</button>`).join("")}</div>
+    <label id="jan-mot" style="display:none;margin-top:10px">Motivo <select id="jan-motivo"><option value="">escolha o motivo</option>${MOTIVOS_ENC.map(m=>`<option>${m}</option>`).join("")}</select></label>
     <div id="jan-hon" style="display:none;margin-top:12px;border-top:1px solid var(--borda);padding-top:10px">
       <p class="meio-sub">O caso gerou honorários?</p>
       <div class="form-linha">
@@ -1198,7 +1204,11 @@ function janelaEncerrar(casoId){
     resultado=b.dataset.res;
     div.querySelectorAll("[data-res]").forEach(x=>x.style.outline = x===b ? "2px solid var(--azul)" : "");
     document.getElementById("jan-hon").style.display="block";
+    document.getElementById("jan-mot").style.display = ["indeferido","desistencia"].includes(resultado) ? "block" : "none";
   });
+  // F1229 · os dados da produção: resultado (coluna própria), motivo, instância e acompanhamento
+  const encDados=()=>{ const m=document.getElementById("jan-motivo"); return {motivo:(["indeferido","desistencia"].includes(resultado) && m && m.value)||null,
+    instancia:instanciaDoCaso(k), beneficio:k.especie||k.beneficio||null, acompanha:false}; };
 
   // pergunta 3, no lugar da janela: abrir o próximo caso deste cliente?
   const perguntaCasoNovo=(feito)=>{
@@ -1236,11 +1246,11 @@ function janelaEncerrar(casoId){
     k.encerrado_por=eu.id;
     // quem encerrou fica no caso; num banco sem a coluna (schema atrasado),
     // grava sem ela em vez de deixar o caso aberto
-    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id};
+    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id, encerramento:encDados()};
     try{
-      await patchCaso(k.id, corpo);
+      await patchCaso(k.id, corpo); k.encerramento=corpo.encerramento;
     }catch(e){
-      delete corpo.encerrado_por; k.encerrado_por=null;
+      delete corpo.encerrado_por; delete corpo.encerramento; k.encerrado_por=null;
       await patchCaso(k.id, corpo);
     }
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -1259,7 +1269,9 @@ function janelaEncerrar(casoId){
     if(!resultado) return aviso("Escolha o resultado primeiro");
     if(!modoSegue){
       k.fase="pagamento"; k.resultado=resultado;
-      await patchCaso(k.id, {fase:"pagamento", resultado});
+      const enc=encDados();
+      try{ await patchCaso(k.id, {fase:"pagamento", resultado, encerramento:enc}); k.encerramento=enc; }
+      catch(e){ await patchCaso(k.id, {fase:"pagamento", resultado}); }
     } else {
       k.resultado=resultado;
       await patchCaso(k.id, {resultado});

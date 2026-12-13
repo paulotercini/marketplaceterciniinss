@@ -161,6 +161,7 @@ async function acompanharCaso(casoId){
     if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     return aviso("Pré-caso criado, mas a tarefa não gravou: crie-a no pré-caso");
   }
+  try{ const enc={...(k.encerramento||{}), acompanha:true, acompanha_pc:id}; await patchCaso(k.id, {encerramento:enc}); k.encerramento=enc; }catch(e){}   // F1229
   aviso(`Acompanhamento aberto: ${fmtBarra(v.data)}`, false);
   montarSidebar(); if(clienteAberto===c.id) repintarFicha();
 }
