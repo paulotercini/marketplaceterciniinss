@@ -40,6 +40,7 @@ const T = {
     const p = await ctx.newPage(); p.on("pageerror", e => erros.push(e.message));
     await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
     await p.waitForSelector("#app.logado");
+    await p.waitForFunction(() => typeof D !== "undefined" && Array.isArray(D.casos) && D.colPorId && D.colPorId.size > 0);
     await p.evaluate(() => { zapFiltro = "novas"; irPara("whatsapp"); });
     await p.waitForSelector(".zl-filas button");
     const abas = await p.$$eval(".zl-filas button", bs => bs.map(b => [b.dataset.zf, b.title, b.scrollWidth <= b.clientWidth + 1]));

@@ -1200,7 +1200,7 @@ function pintarListaZap(){
   // Todas fica com o gestor; F362 · Pendentes voltou ao colaborador, para ele assumir quem escreveu e ninguém atende (pedido do Paulo de 02.11.2026);
   // F365 · volta a mostrar todas as pendentes ao colaborador: a leitura de um colega não pode tirá-las da fila (as antigas foram encerradas em 02.11.2026)
   // F594 · a conversa que a IA conduz fica em "Com a IA", fora de Novas e Pendentes, até a IA passar à equipe ou agendar
-  // F1252 · cada conversa em uma aba só (pedido do Paulo de 13.12.2026): Minhas deixa de repetir as Novas e Encerradas sai do ⋯ para a última aba
+  // F1252 · cada conversa em uma aba só (pedido do Paulo de 13.12.2026): Minhas deixa de repetir as Novas e Encerradas sai do ⋯ para a última aba; com seis abas (gestor) ficam em duas linhas de três, para nenhuma ser cortada
   const filtros = gestor ? [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["todas","Todas"],["fim","Encerradas"]]
                          : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["fim","Encerradas"]];
   const DICA_ABA = {novas:"Esperam resposta: mensagem nova do cliente ou conversa transferida para você",
@@ -1275,7 +1275,7 @@ function pintarListaZap(){
        ${dicaZapHtml()}
        <label class="zl-busca">${zic("busca")}<input type="search" id="zl-busca" value="${esc(zapBusca)}"
          placeholder="Nome, telefone ou mensagem" aria-label="Buscar em todas as conversas"></label>
-       <div class="zl-filas${filtros.length>4?" cinco":""}" role="tablist" aria-label="Filas" style="grid-template-columns:repeat(${filtros.length},${filtros.length>4?"auto":"minmax(0,1fr)"})">${filtros.map(([f,r])=>{
+       <div class="zl-filas${filtros.length>4?" cinco":""}" role="tablist" aria-label="Filas" style="grid-template-columns:${filtros.length>5?"repeat(3,minmax(0,1fr))":`repeat(${filtros.length},${filtros.length>4?"auto":"minmax(0,1fr)"})`}">${filtros.map(([f,r])=>{
           const n = visiveis.filter(c=>naAba(f,c)).length;
           return `<button role="tab" aria-selected="${zapFiltro===f}" class="${zapFiltro===f?"on":""} ${f}" data-zf="${f}" title="${DICA_ABA[f]}">${r}${n&&f!=="fim"?` <span class="n">${n}</span>`:""}</button>`;
         }).join("")}</div>
