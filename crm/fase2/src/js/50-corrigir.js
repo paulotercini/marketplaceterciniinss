@@ -25,10 +25,11 @@ function corChips(k, aba, d){
 const corHist = k => ((k && k.ronda)||{}).correcoes || [];
 async function corGravar(k, mudar){ await patchCaso(k.id, mudar); Object.assign(k, mudar); }
 async function corRegistrar(k, item){
-  const ronda = {...(k.ronda||{}), correcoes:[{...item, por:eu.id, em:new Date().toISOString()}, ...corHist(k)].slice(0, 40)};
+  const em = new Date().toISOString();
+  const ronda = {...(k.ronda||{}), correcoes:[{...item, por:eu.id, em}, ...corHist(k)].slice(0, 40)};
   await corGravar(k, {ronda});
   // o Histórico geral do CRM (tabela historico_edicoes, outra frente), quando estiver publicado
-  if(typeof histRegistrar==="function") try{ histRegistrar("processo", k.id, item.acao, {tipo:item.tipo, d:item.d}, {para:item.para||null, novo:item.novo||null}); }catch(e){}
+  if(typeof histRegistrar==="function") try{ histRegistrar("processo", k.id, item.acao, {tipo:item.tipo, d:item.d, em}, {para:item.para||null, novo:item.novo||null}); }catch(e){}
 }
 async function corMarcar(k, chave, valor){
   const m = {...(k.arquivados||{})}; if(valor) m[chave] = valor; else delete m[chave];

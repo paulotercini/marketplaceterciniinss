@@ -80,7 +80,7 @@ async function lcGuardarData(casoId){
   if(!valor) return aviso("Escolha a data");
   const corpo = {[campo]: valor};
   if(campo==="dcb"){ corpo.dcb_prorrogacao_pedida = false; corpo.dcb_prorrogar_em = somaDias(valor,-DIAS_PRORROG); }
-  try{ await patchCaso(casoId, corpo); }
+  try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
   catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
   Object.assign(k, corpo); fecharCaixa();
   aviso(`${FATOS[campo].rot} guardada ✔`, false); repintarFicha();
@@ -120,6 +120,7 @@ function lcGestao(k){
       <button class="lc-add" onclick="lcNovaData('${k.id}')" title="informar outra data do caso" aria-label="informar outra data do caso">+</button></div>
     <div class="lc-linha"><span class="lc-k">Ações</span>${acoesDoCaso(k)}</div>
     ${(b=>b ? `<div class="lc-linha"><span class="lc-k">Cadastro</span>${b}</div>` : "")(botaoExcluirFicha(k.cliente_id))}
+    <div class="lc-linha"><span class="lc-k">Histórico</span><button class="btn-mini" onclick="verHistorico('caso','${k.id}',tituloCaso(D.casoPorId.get('${k.id}')))" title="Alterações feitas neste caso e nos cartões do processo, com Reverter">Histórico</button></div>
     <details class="lc-ficha" ${lcFichaAberta.has(k.id)?"open":""} ontoggle="this.open?lcFichaAberta.add('${k.id}'):lcFichaAberta.delete('${k.id}')">
       <summary>Ficha completa do caso: natureza, datas, incapacidade, documentos solicitados</summary>
       ${blocoFatos(k)}
@@ -329,7 +330,7 @@ const semGratuidade = k => (faseEfetiva(k)==="judicial" || k.fase==="pagamento")
 async function mudarGratuidade(casoId, v){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const novo = k.gratuidade===v ? null : v;
-  try{ await patchCaso(casoId, {gratuidade: novo}); }
+  try{ await patchCaso(casoId, {gratuidade: novo}); histCaso(k, {gratuidade: novo}); }
   catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_gratuidade.sql no Supabase"); }
   k.gratuidade = novo; repintarFicha();
 }
@@ -399,7 +400,7 @@ function escolherArea(casoId){
 async function gravarArea(casoId, area){
   const k = D.casoPorId.get(casoId); if(!k || !AREAS[area]) return;
   const antes = areaDe(k); if(antes===area){ fecharCaixa(); return; }
-  try{ await patchCaso(casoId, {area}); }catch(e){ return aviso("Não gravou — tente de novo"); }
+  try{ await patchCaso(casoId, {area}); histCaso(k, {area}); }catch(e){ return aviso("Não gravou — tente de novo"); }
   k.area = area; fecharCaixa(); repintarSusp();
   avisoDesfazer(`Matéria: ${AREAS[area]}`, async ()=>{ k.area = antes; await patchCaso(casoId, {area:antes}).catch(()=>{}); aviso("Desfeito"); repintarSusp(); });
 }
@@ -908,6 +909,7 @@ async function trFaseHouve(casoId, f, st){
 }
 async function trGravar(k, t, etapa){
   const antes = {trilha:k.trilha, etapa:k.etapa};
+  histCaso(k, {trilha:t, ...(etapa!==undefined?{etapa}:{})});
   k.trilha = t; if(etapa!==undefined) k.etapa = etapa;
   try{ await patchCaso(k.id, {trilha:t, ...(etapa!==undefined?{etapa}:{})}); }
   catch(e){ Object.assign(k, antes); aviso("Não gravou — rode o crm/fase2/schema_trilha.sql no Supabase"); return false; }
@@ -1130,7 +1132,7 @@ async function lcGuardarNb(casoId){
   const v = (document.getElementById("lc-nb-inp").value||"").trim(); if(!v) return;
   if(nbsDoCaso(k).some(n=>soDig(n)===soDig(v))) return aviso("Este NB já está no caso");
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), v]} : {nb:v};
-  try{ await patchCaso(casoId, corpo); }
+  try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
   catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
   Object.assign(k, corpo); fecharCaixa(); aviso("NB guardado ✔", false); repintarFicha();
 }
@@ -1175,7 +1177,7 @@ async function lcGuardarFixo(casoId){
   const texto = (document.getElementById("lc-fx-texto").value||"").trim();
   const lembrar_em = document.getElementById("lc-fx-data").value || null;
   const fixo = texto ? {texto, lembrar_em, por:eu.id, em:new Date().toISOString()} : null;
-  try{ await patchCaso(casoId, {fixo}); }
+  try{ await patchCaso(casoId, {fixo}); histCaso(k, {fixo}); }
   catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
   k.fixo = fixo; fecharCaixa();
   aviso(fixo?"Comentário fixado no caso":"Comentário fixo retirado", false);
