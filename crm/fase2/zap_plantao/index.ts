@@ -1143,6 +1143,11 @@ export function promptPlantao(x: Contexto) {
   return `${regras(x.instrucoes)}\n\n<contexto>\n${contexto(x)}</contexto>\n\n<conversa>\n${transcricao(x.mensagens || [])}\n</conversa>`;
 }
 
+// F1251 · cortesia, propaganda ou mensagem sem pedido na conversa que a IA conduz sozinha: a conversa sai de "Com a IA"
+async function encerrarSemPedido(x: { conversa_id?: string; atendente?: unknown; parceiro?: unknown }, motivo: string) {
+  if (!x.conversa_id || x.atendente || x.parceiro) return;
+  await rpc("zap_ia_encerrar_cortesia", { p_conversa: x.conversa_id, p_motivo: motivo }).catch((e) => console.error("zap_plantao encerrar:", String(e)));
+}
 async function rpc(nome: string, corpo: unknown) {
   const r = await fetch(`${URL_SB}/rest/v1/rpc/${nome}`, {
     method: "POST",
@@ -2323,12 +2328,14 @@ if (typeof Deno !== "undefined") {
       if (!x.remarcar && x.conversa_id && await imagemSemRelacao(x.conversa_id).catch((e) => { console.error("zap_plantao imagem:", String(e)); return false; })) {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "imagem sem relação com o escritório", p_relato: "", p_nome: "" });
+        await encerrarSemPedido(x, "imagem sem relação com o escritório");
         return json({ acao: "nada", imagem: "sem relação" });
       }
       if (x.conversa_id) x.imagemIlegivel = await imagemIlegivel(x.conversa_id).catch((e) => { console.error("zap_plantao legível:", String(e)); return false; });
       if (!x.remarcar && semPedido(x.mensagens)) {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "encaminhada ou mensagem automática, sem pedido", p_relato: "", p_nome: "" });
+        await encerrarSemPedido(x, "mensagem encaminhada ou automática, sem pedido");
         return json({ acao: "nada", semPedido: true });
       }
       // F869 · mensagem da equipe agendada e ainda não enviada: a IA não responde por cima dela
@@ -2460,6 +2467,7 @@ if (typeof Deno !== "undefined") {
         p_urgente: r.urgente === true, p_assunto: (ehGolpe({ ...r, acao }, x.mensagens) ? "golpe: " : "") + String(r.assunto || ""),
         p_relato: String(r.relato || ""), p_nome: String(r.nome || ""),
       });
+      if (acao === "nada" || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));
       return json({ acao });
     } catch (e) {
       // não aplica: em 90 s o relógio do banco manda o aviso fixo
