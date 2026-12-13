@@ -46,6 +46,13 @@ and(kB, -5, `PJe (1º grau): Conclusos para decisão — em ${iso(-5)} 10:00 —
 kB.processos.push({ numero: PROC2, classe: "Mandado de Segurança" }); kB.todo_task_id = "todo-ficticio-1";
 const movB = T.andamentos[T.andamentos.length - 1];
 T.andamento_tarefas.push({ id: id("t"), andamento_id: movB.id, caso_id: kB.id, texto: "Tarefa do movimento", feita: false });
+kB.prazos_tribunal = [{ numero: PROC, ato: "Intimação", fim: iso(10), origem: "pje", sistema: "PJe" }];
+// D · Conselho com o mesmo recurso cadastrado duas vezes (NUP repetido com dígito trocado)
+const NUP1 = "35014000001202699", NUP2 = "35014000001202698";
+const kD = base(cA, { origem_lista: "🖥 Conselho de Recursos", beneficio: "Aposentadoria por idade", especie: "B41", fase: "conselho", crps_nups: [NUP1, NUP2],
+  crps: [{ nup: NUP1, eventos: [{ data: iso(-6), tipo: "tramitacao", resumo: "Encaminhado à Junta", bruto: "Encaminhado à Junta" }] },
+         { nup: NUP2, eventos: [{ data: iso(-3), tipo: "tramitacao", resumo: "Distribuído ao conselheiro", bruto: "Distribuído ao conselheiro" }] }] });
+T.casos.push(kD); T.atribuicoes.push({ caso_id: kD.id, colaborador_id: PAULO });
 // C · outro cliente, destino do botão Cliente
 const cC = cli("Cliente Teste Destino");
 const kC = base(cC, { origem_lista: "⚖️ Judicial", beneficio: "Pensão por morte", especie: "B21", fase: "judicial" });
@@ -114,9 +121,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Advogado marca o processo como não nosso e mostra o selo", caso(kB.id).processos.find(x => x.numero === PROC).nosso === false
     && await p.locator(".db-and.jud .chip:has-text('Outro advogado: Dr. Fictício')").count() === 1);
 
+  conf("Advogado tira os prazos do tribunal do processo", !(caso(kB.id).prazos_tribunal || []).length);
   // ── 3 · Principal, Duplicado, Ignorar, Corrigir e a lista Soltos ──
   const ult = kid => p.evaluate(k => corReverter(k, D.casoPorId.get(k).ronda.correcoes[0].em), kid).then(() => p.waitForTimeout(500));
   await ult(kB.id);
+  conf("Reverter do Advogado devolve os prazos do tribunal", (caso(kB.id).prazos_tribunal || []).length === 1);
   conf("Reverter do Advogado devolve o processo ao escritório", caso(kB.id).processos.find(x => x.numero === PROC).nosso !== false && caso(kB.id).processo === PROC);
   await p.evaluate(([kid, d]) => corPrincipal(kid, d), [kB.id, PROC2]); await p.waitForTimeout(500);
   conf("Principal troca o processo principal", caso(kB.id).processo === PROC2);
@@ -149,6 +158,17 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("Cliente leva o processo ao caso do outro cliente", (caso(kC.id).processos || []).some(x => x.numero === PROC) && !caso(kB.id).processos.some(x => x.numero === PROC));
   conf("a tarefa do andamento acompanha o processo", T.andamento_tarefas[0].caso_id === kC.id && movB.caso_id === kC.id);
   conf("o caso de origem, ligado ao To Do, guarda mov:proc", caso(kB.id).todo_task_id && caso(kB.id).arquivados[`mov:proc:${PROC}`].para === kC.id);
+  // ── 7 · Duplicado no CRPS une os eventos ao recurso que fica; Reverter devolve o bloco ──
+  await p.evaluate(kid => corRetirar(kid, "crps", "35014000001202698", "duplicado"), kD.id); await p.waitForTimeout(500);
+  const blD = (caso(kD.id).crps || []);
+  conf("Duplicado no CRPS une os eventos ao recurso que fica", blD.length === 1 && blD[0].eventos.length === 2 && !caso(kD.id).crps_nups.includes(NUP2));
+  await ult(kD.id);
+  conf("Reverter devolve o recurso duplicado com os eventos", (caso(kD.id).crps || []).some(b => b.nup === NUP2 && b.eventos.length === 1) && caso(kD.id).crps_nups.includes(NUP2));
+  // ── 8 · Cliente sem destino oferece Retirar ──
+  await p.evaluate(kid => corCliente(kid, "inss", "1700000801"), kA.id); await p.fill("#cor-busca", "Destino"); await p.waitForTimeout(300);
+  conf("Cliente localiza o outro cliente pelo nome", /Cliente Teste Destino/.test(await p.locator("#cor-res").innerText()));
+  conf("Cliente oferece Retirar quando não há destino", await p.locator('#modal button:has-text("Retirar")').count() === 1);
+  await p.evaluate(() => fecharCaixa());
   // ── 6 · Advogado no INSS: o andamento do protocolo deixa de mover a etapa ──
   await p.evaluate(kid => corAdvogado(kid, "inss", "1700000801"), kA.id); await p.locator('#modal button:has-text("Gravar")').click(); await p.waitForTimeout(500);
   conf("Advogado no INSS torna alheio o andamento do protocolo", await p.evaluate(kid => { const k = D.casoPorId.get(kid);

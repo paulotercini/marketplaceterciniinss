@@ -41,7 +41,7 @@ async function corFeito(k, item, msg){
 }
 
 // ── retirar um número do caso, com os andamentos dele ───────────────────────
-async function corTirar(k, tipo, d, excluir){
+async function corTirar(k, tipo, d, excluir, opts={}){
   const agora = new Date().toISOString(), item = {tipo, d, antes:soDig(k.processo)};
   let ids = [];
   if(tipo==="proc"){
@@ -53,7 +53,15 @@ async function corTirar(k, tipo, d, excluir){
     const ands = (D._andsFicha||[]).filter(a=>a.caso_id===k.id && !a.excluir && (tipo==="prot"
       ? a.origem==="pat" && String(a.origem_id||"").includes(":"+d) : a.origem==="crps" && String(a.origem_id||"").startsWith(d+"|")));
     if(tipo==="prot"){ item.num = (k.protocolos||[]).find(p=>soDig(p)===d) || d; await corGravar(k, {protocolos:(k.protocolos||[]).filter(p=>soDig(p)!==d)}); }
-    else { item.num = d; await corGravar(k, {crps_nups:crpsNups(k).filter(n=>n!==d), crps_nup:null, crps:crpsBlocos(k).filter(b=>soDig(b.nup)!==d)}); }
+    else {
+      item.num = d; const bl = crpsBlocos(k).find(b=>soDig(b.nup)===d); if(bl) item.bloco = bl;
+      let resto = crpsBlocos(k).filter(b=>soDig(b.nup)!==d);
+      // Duplicado: os eventos do recurso repetido passam ao que fica (sem repetir data e texto)
+      if(!excluir && bl && opts.para){ item.para_nup = opts.para; resto = resto.map(b=>{ if(soDig(b.nup)!==opts.para) return b;
+        const ja = new Set((b.eventos||[]).map(e=>`${e.data}|${e.bruto||e.resumo}`));
+        return {...b, eventos:[...(b.eventos||[]), ...(bl.eventos||[]).filter(e=>!ja.has(`${e.data}|${e.bruto||e.resumo}`))]}; }); }
+      await corGravar(k, {crps_nups:crpsNups(k).filter(n=>n!==d), crps_nup:null, crps:resto});
+    }
     if(excluir && ands.length){
       ids = ands.map(a=>a.id);
       await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:true})}).catch(()=>{});
@@ -69,7 +77,8 @@ async function corDevolver(k, it){
   const m = {...(k.arquivados||{})}; delete m[`mov:${it.tipo}:${it.d}`];
   if(it.tipo==="proc"){ if(!processosDoCaso(k).some(x=>soDig(x.numero)===it.d)) await salvarProcessos(k.id, [...processosDoCaso(k), {...(it.proc||{numero:it.num}), principal:false}]); }
   else if(it.tipo==="prot"){ m[`add:prot:${it.d}`] = {por:eu.id, em:new Date().toISOString()}; await corGravar(k, {protocolos:[...new Set([...(k.protocolos||[]), it.d])]}); }
-  else await corGravar(k, {crps_nups:[...new Set([...crpsNups(k), it.d])], crps_nup:null});
+  else { const bs = crpsBlocos(k).filter(b=>soDig(b.nup)!==it.d);
+    await corGravar(k, {crps_nups:[...new Set([...crpsNups(k), it.d])], crps_nup:null, ...(it.bloco ? {crps:[...bs, it.bloco]} : {})}); }
   await corGravar(k, {arquivados:m});
   if((it.ids||[]).length){
     await api(`/rest/v1/andamentos?id=in.(${it.ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
@@ -90,7 +99,8 @@ async function corRetirar(id, aba, d, acao="retirar"){
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
   const frase = {retirar:"Retirar", ignorar:"Ignorar", duplicado:"Retirar o duplicado"}[acao];
   if(!await confirmar(`${frase} ${fmtNum(t, d)} deste caso?\n\n${acao==="duplicado" ? "Os andamentos permanecem no caso." : "Os andamentos dele saem junto."} A sincronização do To Do não devolve o número, e o Desfazer reverte.`)) return;
-  const it = await corTirar(k, t, d, acao!=="duplicado"); if(!it) return aviso("Número não localizado no caso");
+  const para = acao==="duplicado" ? (processosDaFase(k, aba).find(y=>y.d!==d)||{}).d : "";
+  const it = await corTirar(k, t, d, acao!=="duplicado", {para}); if(!it) return aviso("Número não localizado no caso");
   if(acao==="ignorar") await corMarcar(k, `ign:${t}:${d}`, {por:eu.id, em:new Date().toISOString()});
   await corFeito(k, {acao, ...it}, `${fmtNum(t, d)} ${acao==="ignorar" ? "ignorado" : "retirado do caso"}`);
 }
@@ -106,14 +116,15 @@ function corCliente(id, aba, d){
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
   caixa(`<h3 style="margin:0 0 6px">Levar ${esc(fmtNum(t, d))} a outro cliente</h3><p class="meio-sub">Pesquise pelo nome ou pelo CPF e escolha o caso de destino.</p>
     <input id="cor-busca" placeholder="Nome ou CPF" style="width:100%" oninput="corBuscar('${k.id}','${aba}','${d}',this.value)" autofocus>
-    <div id="cor-res" class="esp-lista"></div>`);
+    <div id="cor-res" class="esp-lista"></div>
+    <p class="meio-sub">Cliente não localizado ou sem caso aberto? <button class="btn-mini" onclick="fecharCaixa();corRetirar('${k.id}','${aba}','${d}')" title="Retirar o número deste caso; ele vai à lista Processos soltos">Retirar</button></p>`);
 }
 function corBuscar(id, aba, d, txt){
   const el = document.getElementById("cor-res"), k = corCaso(id); if(!el || !k) return;
   const cs = String(txt||"").trim().length < 3 ? [] : pesquisar(txt).filter(c=>c.id!==k.cliente_id).slice(0, 8);
   el.innerHTML = cs.map(c=>{ const ks = (D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
     return `<div class="cor-cli"><b>${esc(c.nome||"Cliente")}</b>${ks.map(x=>`<button class="esp-it" onclick="corLevar('${id}','${aba}','${d}','${x.id}','cliente')">${esc(rotCurtoCaso(x))}</button>`).join("")
-      || `<span class="meio-sub"> sem caso aberto: abra um caso na ficha dele, ou use Retirar</span>`}</div>`; }).join("")
+      || `<span class="meio-sub"> sem caso aberto</span>`}</div>`; }).join("")
     || (String(txt||"").trim().length >= 3 ? `<p class="meio-sub">Nenhum cliente localizado.</p>` : "");
 }
 async function corLevar(id, aba, d, paraId, acao){
@@ -151,8 +162,11 @@ async function corAdvogadoOk(id, aba, d){
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
   const antes = soDig(k.processo);   // o principal muda quando o processo deixa de ser nosso; Reverter o devolve
   if(t==="proc") await salvarProcessos(id, processosDoCaso(k).map(p=>soDig(p.numero)===d ? {...p, nosso:false} : p));
+  // os prazos do tribunal desse processo saem do escritório (o Reverter os devolve)
+  const prazos = t==="proc" ? (k.prazos_tribunal||[]).filter(p=>soDig(p.numero)===d) : [];
+  if(prazos.length) await corGravar(k, {prazos_tribunal:(k.prazos_tribunal||[]).filter(p=>soDig(p.numero)!==d)});
   await corMarcar(k, `adv:${t}:${d}`, {nome, por:eu.id, em:new Date().toISOString()});
-  await corFeito(k, {acao:"advogado", tipo:t, d, antes}, `${fmtNum(t, d)} marcado como de outro advogado`);
+  await corFeito(k, {acao:"advogado", tipo:t, d, antes, prazos}, `${fmtNum(t, d)} marcado como de outro advogado`);
 }
 function corCorrigir(id, aba, d){
   const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
@@ -180,6 +194,7 @@ async function corReverter(id, em){
     if(tipo==="proc"){ const ps = processosDoCaso(k).map(p=>soDig(p.numero)===d ? {...p, nosso:true} : p);
       await salvarProcessos(id, ps, (ps.find(p=>soDig(p.numero)===it.antes)||{}).numero); }
     await corMarcar(k, `adv:${tipo}:${d}`, null);
+    if((it.prazos||[]).length) await corGravar(k, {prazos_tribunal:[...(k.prazos_tribunal||[]), ...it.prazos]});
   } else if(acao==="retirar" || acao==="ignorar" || acao==="duplicado"){
     await corDevolver(k, it); if(acao==="ignorar") await corMarcar(k, `ign:${tipo}:${d}`, null);
   } else if(acao==="mover" || acao==="cliente"){
@@ -217,7 +232,7 @@ function corPainel(k, aba, x, sub){
     adm ? b(`corRetirar('${id}','${aba}','${d}')`, "Retirar", "Não é deste caso: retirar o número e os andamentos dele") : "",
     sub ? b(`corJuntar('${id}','${escJs(sub)}')`, "Juntar", "Juntar este cartão ao do processo principal") : "",
     ...desf.map(c=>b(`corSeparar('${id}','${escJs(c)}')`, "Separar", `Separar ${c.split("|")[1]} em cartão próprio`)),
-    t==="proc" && !sub && !x.principal ? b(`corPrincipal('${id}','${d}')`, "Principal", "Tornar este o processo principal do caso") : "",
+    t==="proc" && soDig(k.processo)!==d ? b(`corPrincipal('${id}','${d}')`, "Principal", "Tornar este o processo principal do caso") : "",
     mesmos ? b(`corRetirar('${id}','${aba}','${d}','duplicado')`, "Duplicado", "Cartão repetido: retirar este número e manter os andamentos no caso") : "",
     adv ? "" : b(`corAdvogado('${id}','${aba}','${d}')`, "Advogado", "Processo de outro advogado: apenas acompanhar"),
     b(`corRetirar('${id}','${aba}','${d}','ignorar')`, "Ignorar", "Não previdenciário ou sem interesse: parar de acompanhar"),
