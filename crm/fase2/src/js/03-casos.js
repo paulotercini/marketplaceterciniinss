@@ -1184,7 +1184,7 @@ function dbAndamento(k, ands, fase, par, grp){
     const coms = pats.filter(x=>!/^(?:situacao|importado|evento|atualizacao):/.test(String(x.origem_id||"")));
     const vs = coms.length ? coms : pats, c = vs[0];
     const m = /^(INSS|Escrit[óo]rio)\s*·\s*([\s\S]*)$/.exec(String(c.texto||""));
-    it = {cls:"", nome:"Meu INSS", onde:"INSS", logo:iconeFonte("inss"), iso:dataDoDb(c),
+    it = {cls:"", nome:"Meu INSS", onde:"INSS", dg:(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||soDig(prot||""), logo:iconeFonte("inss"), iso:dataDoDb(c),
       txt: dbDataHora(dataDoDb(c)) + (m ? `<b>${m[1]==="INSS" ? "Comentário do INSS" : "Comentário do escritório"}:</b> ${esc(m[2].slice(0,1000))}` : dbLead(c.texto)),
       sub:sit ? sit.split(":").slice(2).join(":") : especieDoCaso(k),
       abrir: prot ? `abrirMeuInss('${escJs(prot)}')` : "", n:vs.length-1, aba:"inss", rot:coms.length ? "comentários" : "andamentos",
@@ -1198,7 +1198,7 @@ function dbAndamento(k, ands, fase, par, grp){
     const x = evs[0]; if(!x) return "";
     const lin = y=>({d:isoCrps(y.e.data)||"", partes:[y.e.bruto||y.e.resumo||""]});
     const tres = evs.slice(0,3), doc = tres.flatMap(y=>y.e.arquivos||[]).find(a=>a.storage);
-    it = {cls:"crps", nome:"e-Recursos", onde:"CRPS", logo:iconeFonte("crps"), iso:isoCrps(x.e.data)+"T12:00:00", soData:true,
+    it = {cls:"crps", nome:"e-Recursos", dg:soDig(x.nup||""), onde:"CRPS", logo:iconeFonte("crps"), iso:isoCrps(x.e.data)+"T12:00:00", soData:true,
       lista: dbListaDias(tres.map(lin), 0, true).html, txt:"", sub:"",
       doc: doc ? `<button type="button" class="db-doc" onclick="abrirDecisao('${escJs(doc.storage)}')">${esc(doc.nome||"Documento")}</button>` : "",
       abrir: x.nup ? `window.open('${escJs(linkERecursos(x.nup))}','_blank','noopener')` : "", n:evs.length-3, aba:"crps", rot:"andamentos",
@@ -1215,21 +1215,22 @@ function dbAndamento(k, ands, fase, par, grp){
     const rel = pg.filter(x=>!movDeRotina(x)).slice(0, 2), vistos = rel.length ? rel : pg.slice(0, 1);
     const resto = pj.filter(x=>!vistos.includes(x)), desde = dataDoDb(vistos[vistos.length-1]);
     const rot = pg.filter(x=>movDeRotina(x) && dataDoDb(x)>=desde).length;
-    it = {cls:"jud", nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
+    it = {cls:"jud", dg:dig, nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
       href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
       // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
-      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
+      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x, sub ? grp.chave : ""))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
     : `<span class="db-logo" aria-hidden="true">${it.logo}</span>`;
   const cAnt = it.aba + (grp && grp.chave ? `:${grp.chave}` : ""), rotG = grp && grp.rot ? ` · ${esc(grp.rot)}` : "";
   const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${cAnt}`);
-  const desf = grp && grp.auto ? `<button type="button" class="db-ant" onclick="dbSubDesfazer('${k.id}','${escJs(grp.chave)}')" title="Juntar este cartão ao do processo principal">Desfazer</button>` : "";
+  // F1231 · o Desfazer do subprocesso passou ao painel Detalhes (botão Juntar); no cabeçalho ficam as marcas Arquivado e Outro advogado
+  const desf = corChips(k, it.aba, it.dg);
   const quando = dbUltimo(it.iso);
   // F1080 · o cartão sem movimento há mais de 30 dias fica em uma linha e abre ao toque (a escolha vale até fechar o CRM)
-  const chD = `and|${k.id}|${cAnt}`, parado = !!it.iso && String(it.iso).slice(0,10) < somaDias(hoje(), -30), cabTag = parado ? "summary" : "div";
+  const chD = `and|${k.id}|${cAnt}`, parado = corArquivado(k, it.aba, it.dg) || (!!it.iso && String(it.iso).slice(0,10) < somaDias(hoje(), -30)), cabTag = parado ? "summary" : "div";
   return `<section class="db db-and ${it.cls}" aria-label="Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}">${parado ? `<details class="pcf-dt"${_pcfAb.get(chD) ? " open" : ""} ontoggle="_pcfAb.set('${escJs(chD)}',this.open)">` : ""}
     <${cabTag} class="db-cab">${logo}<h3${grp && grp.dica ? ` title="${esc(grp.dica)}"` : ""}>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${/* E2.3 · a situação em chip e a ação da vez no cabeçalho */""}${fase==="inss" && emExigencia(k) ? `<span class="hon-sit hon-prox">Em exigência</span><button type="button" class="db-bt" onclick="event.preventDefault();event.stopPropagation();cumprirExigencia('${k.id}')" title="Registrar que a exigência foi cumprida">Cumprir</button>` : ""}${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</${cabTag}>${lcHtml(k, it.aba)}
     ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${escJs(cAnt)}')` : `irSubAba('${it.aba}')`))}

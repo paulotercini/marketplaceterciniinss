@@ -8051,6 +8051,8 @@ html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="co
   .esc-tgs :is(.tipo-mais,.tipo-ch,.esc-tg,.esc-sep),.esc-pnl-pz,.esc-quando,.esc-quando + .esc-pes,.esc-rep,.esc-provs,.esc-dica,.escrever .tipo-fila,
   [onclick="arOrganizar()"],#ar-sug,#ar-ia){display:none!important}
 html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atribui e marca importante (Paulo, 12.12.2026) */
+.cor-pn .db-bts{flex-wrap:wrap}.cor-hist{margin:8px 0 0;padding-left:16px;font-size:13px}.cor-hist li{margin:2px 0}   /* F1231 */
+.cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 </style>
 </head>
 <body>
@@ -8063,7 +8065,7 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.60</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.61</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13424,7 +13426,7 @@ function dbAndamento(k, ands, fase, par, grp){
     const coms = pats.filter(x=>!/^(?:situacao|importado|evento|atualizacao):/.test(String(x.origem_id||"")));
     const vs = coms.length ? coms : pats, c = vs[0];
     const m = /^(INSS|Escrit[óo]rio)\s*·\s*([\s\S]*)$/.exec(String(c.texto||""));
-    it = {cls:"", nome:"Meu INSS", onde:"INSS", logo:iconeFonte("inss"), iso:dataDoDb(c),
+    it = {cls:"", nome:"Meu INSS", onde:"INSS", dg:(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||soDig(prot||""), logo:iconeFonte("inss"), iso:dataDoDb(c),
       txt: dbDataHora(dataDoDb(c)) + (m ? `<b>${m[1]==="INSS" ? "Comentário do INSS" : "Comentário do escritório"}:</b> ${esc(m[2].slice(0,1000))}` : dbLead(c.texto)),
       sub:sit ? sit.split(":").slice(2).join(":") : especieDoCaso(k),
       abrir: prot ? `abrirMeuInss('${escJs(prot)}')` : "", n:vs.length-1, aba:"inss", rot:coms.length ? "comentários" : "andamentos",
@@ -13438,7 +13440,7 @@ function dbAndamento(k, ands, fase, par, grp){
     const x = evs[0]; if(!x) return "";
     const lin = y=>({d:isoCrps(y.e.data)||"", partes:[y.e.bruto||y.e.resumo||""]});
     const tres = evs.slice(0,3), doc = tres.flatMap(y=>y.e.arquivos||[]).find(a=>a.storage);
-    it = {cls:"crps", nome:"e-Recursos", onde:"CRPS", logo:iconeFonte("crps"), iso:isoCrps(x.e.data)+"T12:00:00", soData:true,
+    it = {cls:"crps", nome:"e-Recursos", dg:soDig(x.nup||""), onde:"CRPS", logo:iconeFonte("crps"), iso:isoCrps(x.e.data)+"T12:00:00", soData:true,
       lista: dbListaDias(tres.map(lin), 0, true).html, txt:"", sub:"",
       doc: doc ? `<button type="button" class="db-doc" onclick="abrirDecisao('${escJs(doc.storage)}')">${esc(doc.nome||"Documento")}</button>` : "",
       abrir: x.nup ? `window.open('${escJs(linkERecursos(x.nup))}','_blank','noopener')` : "", n:evs.length-3, aba:"crps", rot:"andamentos",
@@ -13455,21 +13457,22 @@ function dbAndamento(k, ands, fase, par, grp){
     const rel = pg.filter(x=>!movDeRotina(x)).slice(0, 2), vistos = rel.length ? rel : pg.slice(0, 1);
     const resto = pj.filter(x=>!vistos.includes(x)), desde = dataDoDb(vistos[vistos.length-1]);
     const rot = pg.filter(x=>movDeRotina(x) && dataDoDb(x)>=desde).length;
-    it = {cls:"jud", nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
+    it = {cls:"jud", dg:dig, nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
       href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
       // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
-      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
+      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x, sub ? grp.chave : ""))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
     : `<span class="db-logo" aria-hidden="true">${it.logo}</span>`;
   const cAnt = it.aba + (grp && grp.chave ? `:${grp.chave}` : ""), rotG = grp && grp.rot ? ` · ${esc(grp.rot)}` : "";
   const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${cAnt}`);
-  const desf = grp && grp.auto ? `<button type="button" class="db-ant" onclick="dbSubDesfazer('${k.id}','${escJs(grp.chave)}')" title="Juntar este cartão ao do processo principal">Desfazer</button>` : "";
+  // F1231 · o Desfazer do subprocesso passou ao painel Detalhes (botão Juntar); no cabeçalho ficam as marcas Arquivado e Outro advogado
+  const desf = corChips(k, it.aba, it.dg);
   const quando = dbUltimo(it.iso);
   // F1080 · o cartão sem movimento há mais de 30 dias fica em uma linha e abre ao toque (a escolha vale até fechar o CRM)
-  const chD = `and|${k.id}|${cAnt}`, parado = !!it.iso && String(it.iso).slice(0,10) < somaDias(hoje(), -30), cabTag = parado ? "summary" : "div";
+  const chD = `and|${k.id}|${cAnt}`, parado = corArquivado(k, it.aba, it.dg) || (!!it.iso && String(it.iso).slice(0,10) < somaDias(hoje(), -30)), cabTag = parado ? "summary" : "div";
   return `<section class="db db-and ${it.cls}" aria-label="Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}">${parado ? `<details class="pcf-dt"${_pcfAb.get(chD) ? " open" : ""} ontoggle="_pcfAb.set('${escJs(chD)}',this.open)">` : ""}
     <${cabTag} class="db-cab">${logo}<h3${grp && grp.dica ? ` title="${esc(grp.dica)}"` : ""}>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${/* E2.3 · a situação em chip e a ação da vez no cabeçalho */""}${fase==="inss" && emExigencia(k) ? `<span class="hon-sit hon-prox">Em exigência</span><button type="button" class="db-bt" onclick="event.preventDefault();event.stopPropagation();cumprirExigencia('${k.id}')" title="Registrar que a exigência foi cumprida">Cumprir</button>` : ""}${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</${cabTag}>${lcHtml(k, it.aba)}
     ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${escJs(cAnt)}')` : `irSubAba('${it.aba}')`))}
@@ -13855,17 +13858,18 @@ function dbMovsPje(pj, max=3){
 // Detalhes abrem logo abaixo do cartão (pedido do Paulo de 10.11.2026), e Baixar e Claude saíram da aba.
 const _dbPainel = new Map();
 function dbPainel(id, q){ _dbPainel.set(id, _dbPainel.get(id)===q ? "" : q); repintarFicha(); }
-function dbBotoes(k, aba, dig, sis, fim=""){
+// F1231 · Detalhes abre o painel sob o cartão nas três abas, com a seção Corrigir; a chave inclui a aba e o número,
+// para o painel de um cartão não abrir nos demais cartões do caso (subprocessos)
+function dbBotoes(k, aba, dig, sis, fim="", sub=""){
   const ps = processosDaFase(k, aba); if(!ps.length) return fim ? `<div class="db-bts">${fim}</div>` : "";
   const i = Math.max(0, ps.findIndex(x=>x.d===dig)), x = ps[i];
   const exp = sis==="PJe" && expedientesDe(k, x.d).length;
-  const ab = aba==="cnj" ? (_dbPainel.get(k.id)||"") : "";
+  const pk = `${k.id}|${aba}|${dig}|${sub}`, ab = _dbPainel.get(pk)||"";
   const b = (f, rot, frase, cls, on) => `<button type="button" class="db-bt${cls?" "+cls:""}${on?" on":""}" onclick="${f}" title="${esc(frase)}"${on!==undefined?` aria-expanded="${!!on}"`:""}><span aria-hidden="true">${rot}</span><span class="sr-only">${esc(frase)}</span></button>`;
   const tela = aba==="inss" ? "Ver a tela do requerimento no PAT" : aba==="crps" ? "Ver a tela do recurso no e-SISREC" : "";
-  const det = aba==="cnj" ? b(`dbPainel('${k.id}','det')`, "Detalhes", "Ver os dados do cabeçalho do processo", "", ab==="det")
-    : b(`irSubAba('${aba}')`, "Detalhes", `Abrir a aba ${ROT_FASE[aba]||"do processo"}`);
-  const pn = ab==="exp" && exp ? dbExpedientes(k, x) : ab==="det" ? dbDetalhes(k, x) : "";
-  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${k.id}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
+  const det = b(`dbPainel('${escJs(pk)}','det')`, "Detalhes", "Ver os dados do processo e corrigir o cartão", "", ab==="det");
+  const pn = ab==="exp" && exp ? dbExpedientes(k, x) : ab==="det" ? (aba==="cnj" ? dbDetalhes(k, x) : corDetalhesAdm(k, aba, x)) + corPainel(k, aba, x, sub) : "";
+  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${escJs(pk)}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
 }
 function dbExpedientes(k, x){
   const vs = expedientesDe(k, x.d);
@@ -66907,6 +66911,223 @@ async function futuraDoPc(cliId, casoId){
         q.ativo = false; D.qualidade = (D.qualidade||[]).filter(x=>x.id!==q.id); }
       catch(e){ aviso("O pré-caso voltou, mas o plano de contribuições segue ativo: encerre no Abrir do plano"); } }
     repintarFicha(); return true; }));
+}
+// F1231 · CORRIGIR O CARTÃO DO PROCESSO (plano aprovado pelo Paulo em 13.12.2026). O painel Detalhes dos cartões INSS,
+// CRPS e Judicial reúne as correções: Arquivar, Mover, Cliente, Retirar, Juntar, Separar, Principal, Duplicado,
+// Advogado, Ignorar e Corrigir. Toda correção sai com Desfazer e fica no histórico do caso (ronda.correcoes), com
+// Reverter em cada linha. O número que sai do caso ganha a marca "mov:<tipo>:<dígitos>" em casos.arquivados (F220),
+// para a sincronização do To Do não o devolver; Arquivar e Advogado são marcas "arq:" e "adv:" no mesmo mapa.
+const COR_TIPO = {inss:"prot", crps:"nup", cnj:"proc"};
+const COR_ROT = {arquivar:"Arquivado", mover:"Movido a outro caso", cliente:"Levado a outro cliente", retirar:"Retirado do caso",
+  juntar:"Juntado ao principal", separar:"Separado em cartão próprio", principal:"Tornado principal", duplicado:"Duplicado retirado",
+  advogado:"Marcado como de outro advogado", ignorar:"Ignorado", corrigir:"Número corrigido"};
+const corMarca = (k, pref, tipo, d) => ((k && k.arquivados)||{})[`${pref}:${tipo}:${d}`] || null;
+function corArquivado(k, aba, d){ return !!(d && COR_TIPO[aba] && corMarca(k, "arq", COR_TIPO[aba], d)); }
+function corChips(k, aba, d){
+  const t = COR_TIPO[aba]; if(!t || !d) return "";
+  const adv = corMarca(k, "adv", t, d) || (t==="proc" && processosDoCaso(k).some(p=>soDig(p.numero)===d && !p.nosso) ? {nome:""} : null);
+  return (corArquivado(k, aba, d) ? `<span class="chip neutro" title="arquivado no CRM; reative no painel Detalhes">Arquivado</span>` : "")
+    + (adv ? `<span class="chip neutro" title="processo de outro advogado: apenas acompanhamento">Outro advogado${adv.nome ? ": "+esc(adv.nome) : ""}</span>` : "");
+}
+const corHist = k => ((k && k.ronda)||{}).correcoes || [];
+async function corGravar(k, mudar){ await patchCaso(k.id, mudar); Object.assign(k, mudar); }
+async function corRegistrar(k, item){
+  const ronda = {...(k.ronda||{}), correcoes:[{...item, por:eu.id, em:new Date().toISOString()}, ...corHist(k)].slice(0, 40)};
+  await corGravar(k, {ronda});
+  // o Histórico geral do CRM (tabela historico_edicoes, outra frente), quando estiver publicado
+  if(typeof histRegistrar==="function") try{ histRegistrar("processo", k.id, item.acao, {tipo:item.tipo, d:item.d}, {para:item.para||null, novo:item.novo||null}); }catch(e){}
+}
+async function corMarcar(k, chave, valor){
+  const m = {...(k.arquivados||{})}; if(valor) m[chave] = valor; else delete m[chave];
+  await corGravar(k, {arquivados:m});
+}
+// a conclusão comum: grava o histórico, repinta e oferece Desfazer, que é o mesmo Reverter do histórico
+async function corFeito(k, item, msg){
+  await corRegistrar(k, item); repintarFicha();
+  avisoDesfazer(msg, ()=>corReverter(k.id, corHist(k)[0] && corHist(k)[0].em));
+}
+
+// ── retirar um número do caso, com os andamentos dele ───────────────────────
+async function corTirar(k, tipo, d, excluir){
+  const agora = new Date().toISOString(), item = {tipo, d};
+  let ids = [];
+  if(tipo==="proc"){
+    const p = processosDoCaso(k).find(x=>soDig(x.numero)===d); if(!p) return null;
+    item.num = p.numero; item.proc = p;
+    await salvarProcessos(k.id, processosDoCaso(k).filter(x=>soDig(x.numero)!==d));
+    if(excluir) ids = await marcarAndamentosDoProcesso(k.id, d, true);
+  } else {
+    const ands = (D._andsFicha||[]).filter(a=>a.caso_id===k.id && !a.excluir && (tipo==="prot"
+      ? a.origem==="pat" && String(a.origem_id||"").includes(":"+d) : a.origem==="crps" && String(a.origem_id||"").startsWith(d+"|")));
+    if(tipo==="prot"){ item.num = (k.protocolos||[]).find(p=>soDig(p)===d) || d; await corGravar(k, {protocolos:(k.protocolos||[]).filter(p=>soDig(p)!==d)}); }
+    else { item.num = d; await corGravar(k, {crps_nups:crpsNups(k).filter(n=>n!==d), crps_nup:null, crps:crpsBlocos(k).filter(b=>soDig(b.nup)!==d)}); }
+    if(excluir && ands.length){
+      ids = ands.map(a=>a.id);
+      await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:true})}).catch(()=>{});
+      ands.forEach(a=>a.excluir = true);
+    }
+  }
+  const m = {...(k.arquivados||{}), [`mov:${tipo}:${d}`]:{para:null, por:eu.id, em:agora}};
+  if(tipo==="prot") delete m[`add:prot:${d}`];
+  await corGravar(k, {arquivados:m});
+  return {...item, ids};
+}
+async function corDevolver(k, it){
+  const m = {...(k.arquivados||{})}; delete m[`mov:${it.tipo}:${it.d}`];
+  if(it.tipo==="proc"){ if(!processosDoCaso(k).some(x=>soDig(x.numero)===it.d)) await salvarProcessos(k.id, [...processosDoCaso(k), {...(it.proc||{numero:it.num}), principal:false}]); }
+  else if(it.tipo==="prot"){ m[`add:prot:${it.d}`] = {por:eu.id, em:new Date().toISOString()}; await corGravar(k, {protocolos:[...new Set([...(k.protocolos||[]), it.d])]}); }
+  else await corGravar(k, {crps_nups:[...new Set([...crpsNups(k), it.d])], crps_nup:null});
+  await corGravar(k, {arquivados:m});
+  if((it.ids||[]).length){
+    await api(`/rest/v1/andamentos?id=in.(${it.ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
+    const s = new Set(it.ids); for(const l of [D._andsFicha, D.and30]) for(const a of (l||[])) if(s.has(a.id)) a.excluir = false;
+  }
+}
+
+// ── as ações ────────────────────────────────────────────────────────────────
+const corCaso = id => D.casoPorId.get(id);
+async function corArquivar(id, aba, d){
+  const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  const ja = corMarca(k, "arq", t, d);
+  await corMarcar(k, `arq:${t}:${d}`, ja ? null : {por:eu.id, em:new Date().toISOString()});
+  if(ja){ repintarFicha(); return aviso("Processo reativado", false); }
+  await corFeito(k, {acao:"arquivar", tipo:t, d}, `${fmtNum(t, d)} arquivado. O cartão fica recolhido e a coleta continua.`);
+}
+async function corRetirar(id, aba, d, acao="retirar"){
+  const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  const frase = {retirar:"Retirar", ignorar:"Ignorar", duplicado:"Retirar o duplicado"}[acao];
+  if(!await confirmar(`${frase} ${fmtNum(t, d)} deste caso?\n\n${acao==="duplicado" ? "Os andamentos permanecem no caso." : "Os andamentos dele saem junto."} A sincronização do To Do não devolve o número, e o Desfazer reverte.`)) return;
+  const it = await corTirar(k, t, d, acao!=="duplicado"); if(!it) return aviso("Número não localizado no caso");
+  if(acao==="ignorar") await corMarcar(k, `ign:${t}:${d}`, {por:eu.id, em:new Date().toISOString()});
+  await corFeito(k, {acao, ...it}, `${fmtNum(t, d)} ${acao==="ignorar" ? "ignorado" : "retirado do caso"}`);
+}
+// Mover (outro caso do cliente) e Cliente (caso de outro cliente) usam o moverNumero da organização dos casos (F220)
+function corMover(id, aba, d){
+  const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  const ks = (D.casosDoCliente.get(k.cliente_id)||[]).filter(x=>x.id!==k.id && x.fase!=="encerrado");
+  if(!ks.length) return aviso("O cliente não tem outro caso aberto. Use Cliente ou Retirar.");
+  caixa(`<h3 style="margin:0 0 6px">Mover ${esc(fmtNum(t, d))}</h3><p class="meio-sub">Escolha o caso de destino. Os andamentos, os documentos e as tarefas vão junto.</p>
+    <div class="esp-lista">${ks.map(x=>`<button class="esp-it" onclick="corLevar('${k.id}','${aba}','${d}','${x.id}','mover')">${esc(rotCurtoCaso(x))}</button>`).join("")}</div>`);
+}
+function corCliente(id, aba, d){
+  const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  caixa(`<h3 style="margin:0 0 6px">Levar ${esc(fmtNum(t, d))} a outro cliente</h3><p class="meio-sub">Pesquise pelo nome ou pelo CPF e escolha o caso de destino.</p>
+    <input id="cor-busca" placeholder="Nome ou CPF" style="width:100%" oninput="corBuscar('${k.id}','${aba}','${d}',this.value)" autofocus>
+    <div id="cor-res" class="esp-lista"></div>`);
+}
+function corBuscar(id, aba, d, txt){
+  const el = document.getElementById("cor-res"), k = corCaso(id); if(!el || !k) return;
+  const cs = String(txt||"").trim().length < 3 ? [] : pesquisar(txt).filter(c=>c.id!==k.cliente_id).slice(0, 8);
+  el.innerHTML = cs.map(c=>{ const ks = (D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
+    return `<div class="cor-cli"><b>${esc(c.nome||"Cliente")}</b>${ks.map(x=>`<button class="esp-it" onclick="corLevar('${id}','${aba}','${d}','${x.id}','cliente')">${esc(rotCurtoCaso(x))}</button>`).join("")
+      || `<span class="meio-sub"> sem caso aberto: abra um caso na ficha dele, ou use Retirar</span>`}</div>`; }).join("")
+    || (String(txt||"").trim().length >= 3 ? `<p class="meio-sub">Nenhum cliente localizado.</p>` : "");
+}
+async function corLevar(id, aba, d, paraId, acao){
+  fecharCaixa();
+  const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  if(!await moverNumero(t, d, id, paraId, {eventos:false})) return aviso("Não foi possível levar o número");
+  await corFeito(k, {acao, tipo:t, d, para:paraId}, `${fmtNum(t, d)} levado a ${rotCurtoCaso(corCaso(paraId)||{})}`);
+}
+async function corJuntar(id, chave){
+  const k = corCaso(id); if(!k) return;
+  await dbSubDesfazer(id, chave);
+  await corFeito(k, {acao:"juntar", tipo:"proc", d:chave.split("|")[0], chave}, "Cartão juntado ao do processo principal");
+}
+async function corSeparar(id, chave){
+  const k = corCaso(id); if(!k) return;
+  const ronda = {...(k.ronda||{}), subs_desfeitos:(((k.ronda||{}).subs_desfeitos)||[]).filter(c=>c!==chave)};
+  await corGravar(k, {ronda});
+  await corFeito(k, {acao:"separar", tipo:"proc", d:chave.split("|")[0], chave}, "Subprocesso separado em cartão próprio");
+}
+async function corPrincipal(id, d){
+  const k = corCaso(id); if(!k) return;
+  const antes = soDig(k.processo), p = processosDoCaso(k).find(x=>soDig(x.numero)===d); if(!p) return;
+  if(!await salvarProcessos(id, processosDoCaso(k), p.numero)) return;
+  await corFeito(k, {acao:"principal", tipo:"proc", d, antes}, `${fmtProc(p.numero)} passou a ser o processo principal`);
+}
+function corAdvogado(id, aba, d){
+  const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  caixa(`<h3 style="margin:0 0 6px">Processo de outro advogado</h3><p class="meio-sub">O cartão fica apenas para acompanhamento, sem prazo, tarefa nem aviso da IA.</p>
+    <input id="cor-adv" placeholder="Nome do advogado (opcional)" style="width:100%" autofocus>
+    <div class="adr-modal-bts"><button class="btn-rap forte" onclick="corAdvogadoOk('${id}','${aba}','${d}')">Gravar</button></div>`);
+}
+async function corAdvogadoOk(id, aba, d){
+  const nome = ((document.getElementById("cor-adv")||{}).value||"").trim(); fecharCaixa();
+  const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  if(t==="proc") await salvarProcessos(id, processosDoCaso(k).map(p=>soDig(p.numero)===d ? {...p, nosso:false} : p));
+  await corMarcar(k, `adv:${t}:${d}`, {nome, por:eu.id, em:new Date().toISOString()});
+  await corFeito(k, {acao:"advogado", tipo:t, d}, `${fmtNum(t, d)} marcado como de outro advogado`);
+}
+function corCorrigir(id, aba, d){
+  const k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  caixa(`<h3 style="margin:0 0 6px">Corrigir ${esc(fmtNum(t, d))}</h3><p class="meio-sub">Digite o número correto. O número errado sai do caso, e a coleta passa a buscar o novo.</p>
+    <input id="cor-num" value="${esc(fmtNum(t, d))}" style="width:100%" autofocus>
+    <div class="adr-modal-bts"><button class="btn-rap forte" onclick="corCorrigirOk('${id}','${aba}','${d}')">Gravar</button></div>`);
+}
+async function corCorrigirOk(id, aba, d){
+  const novo = soDig((document.getElementById("cor-num")||{}).value||""), k = corCaso(id), t = COR_TIPO[aba]; if(!k || !t) return;
+  const tam = {proc:20, nup:17, prot:9}[t];
+  if(!novo || novo===d || (t==="proc" && novo.length!==20) || (t!=="proc" && novo.length<tam)) return aviso(`Número inválido: ${t==="proc" ? "o processo tem 20 dígitos" : "confira os dígitos"}`);
+  fecharCaixa();
+  const it = await corTirar(k, t, d, false); if(!it) return aviso("Número não localizado no caso");
+  await corDevolver(k, {tipo:t, d:novo, num:t==="proc" ? fmtProc(novo) : novo, proc:it.proc ? {...it.proc, numero:fmtProc(novo)} : null});
+  await corFeito(k, {acao:"corrigir", ...it, novo}, `Número corrigido para ${fmtNum(t, novo)}`);
+}
+
+// ── Reverter: desfaz a correção do histórico (o Desfazer do aviso chama o mesmo) ──
+async function corReverter(id, em){
+  const k = corCaso(id); if(!k) return;
+  const it = corHist(k).find(x=>x.em===em); if(!it) return;
+  const {acao, tipo, d} = it;
+  if(acao==="arquivar") await corMarcar(k, `arq:${tipo}:${d}`, null);
+  else if(acao==="advogado"){
+    if(tipo==="proc") await salvarProcessos(id, processosDoCaso(k).map(p=>soDig(p.numero)===d ? {...p, nosso:true} : p));
+    await corMarcar(k, `adv:${tipo}:${d}`, null);
+  } else if(acao==="retirar" || acao==="ignorar" || acao==="duplicado"){
+    await corDevolver(k, it); if(acao==="ignorar") await corMarcar(k, `ign:${tipo}:${d}`, null);
+  } else if(acao==="mover" || acao==="cliente"){
+    if(!await moverNumero(tipo, d, it.para, id, {eventos:false})) return aviso("O número não está mais no caso de destino");
+  } else if(acao==="juntar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:(((k.ronda||{}).subs_desfeitos)||[]).filter(c=>c!==it.chave)}});
+  else if(acao==="separar") await corGravar(k, {ronda:{...(k.ronda||{}), subs_desfeitos:[...new Set([...(((k.ronda||{}).subs_desfeitos)||[]), it.chave])]}});
+  else if(acao==="principal" && it.antes){ const p = processosDoCaso(k).find(x=>soDig(x.numero)===it.antes); if(p) await salvarProcessos(id, processosDoCaso(k), p.numero); }
+  else if(acao==="corrigir"){ await corTirar(k, tipo, it.novo, false); await corDevolver(k, it); }
+  await corGravar(k, {ronda:{...(k.ronda||{}), correcoes:corHist(k).filter(x=>x.em!==em)}});
+  repintarFicha(); aviso(`${COR_ROT[acao]||"Correção"}: revertido`, false);
+}
+
+// ── o painel ────────────────────────────────────────────────────────────────
+// os dados do requerimento (INSS) e do recurso (CRPS), que não têm cabeçalho lido do PJe
+function corDetalhesAdm(k, aba, x){
+  const l = (r, v) => v ? `<dt>${esc(r)}</dt><dd>${esc(v)}</dd>` : "";
+  return `<div class="db-pn" role="region" aria-label="Detalhes de ${esc(x.id)}"><h4>Detalhes do ${aba==="inss" ? "requerimento" : "recurso"}</h4>
+    <dl class="db-det">${l(aba==="inss" ? "Protocolo" : "Recurso", x.id.replace(/^(Protocolo|Recurso) /, ""))}${l(aba==="inss" ? "Serviço" : "Órgão", x.tit)}${l("Situação", x.sit)}</dl>
+    <button type="button" class="db-bt" onclick="irSubAba('${aba}')" title="Abrir a aba ${esc(ROT_FASE[aba]||"do processo")}"><span aria-hidden="true">Aba</span><span class="sr-only">Abrir a aba ${esc(ROT_FASE[aba]||"do processo")}</span></button></div>`;
+}
+function corPainel(k, aba, x, sub){
+  const t = COR_TIPO[aba], d = x.d; if(!t || !d) return "";
+  const adm = typeof podeExcluir==="function" && podeExcluir(), id = k.id;
+  const b = (f, rot, frase) => `<button type="button" class="db-bt" onclick="${f}" title="${esc(frase)}"><span aria-hidden="true">${rot}</span><span class="sr-only">${esc(frase)}</span></button>`;
+  const outros = (D.casosDoCliente.get(k.cliente_id)||[]).some(y=>y.id!==id && y.fase!=="encerrado");
+  const mesmos = processosDaFase(k, aba).filter(y=>y.d!==d).length;
+  const desf = ((k.ronda||{}).subs_desfeitos||[]).filter(c=>c.startsWith(d+"|"));
+  const adv = !!corMarca(k, "adv", t, d) || (t==="proc" && processosDoCaso(k).some(p=>soDig(p.numero)===d && !p.nosso));
+  const bts = [
+    b(`corArquivar('${id}','${aba}','${d}')`, corArquivado(k, aba, d) ? "Reativar" : "Arquivar", corArquivado(k, aba, d) ? "Voltar a tratar o processo como em andamento" : "Arquivar o processo no CRM, mesmo em andamento; o cartão fica recolhido"),
+    adm && outros ? b(`corMover('${id}','${aba}','${d}')`, "Mover", "Levar a outro caso deste cliente") : "",
+    adm ? b(`corCliente('${id}','${aba}','${d}')`, "Cliente", "Levar a um caso de outro cliente") : "",
+    adm ? b(`corRetirar('${id}','${aba}','${d}')`, "Retirar", "Não é deste caso: retirar o número e os andamentos dele") : "",
+    sub ? b(`corJuntar('${id}','${escJs(sub)}')`, "Juntar", "Juntar este cartão ao do processo principal") : "",
+    ...desf.map(c=>b(`corSeparar('${id}','${escJs(c)}')`, "Separar", `Separar ${c.split("|")[1]} em cartão próprio`)),
+    t==="proc" && !sub && !x.principal ? b(`corPrincipal('${id}','${d}')`, "Principal", "Tornar este o processo principal do caso") : "",
+    mesmos ? b(`corRetirar('${id}','${aba}','${d}','duplicado')`, "Duplicado", "Cartão repetido: retirar este número e manter os andamentos no caso") : "",
+    adv ? "" : b(`corAdvogado('${id}','${aba}','${d}')`, "Advogado", "Processo de outro advogado: apenas acompanhar"),
+    b(`corRetirar('${id}','${aba}','${d}','ignorar')`, "Ignorar", "Não previdenciário ou sem interesse: parar de acompanhar"),
+    adm ? b(`corCorrigir('${id}','${aba}','${d}')`, "Corrigir", "Corrigir o número cadastrado") : ""].filter(Boolean).join("");
+  const hist = corHist(k).filter(h=>h.d===d || h.novo===d).slice(0, 5);
+  return `<div class="db-pn cor-pn" role="region" aria-label="Corrigir ${esc(x.id)}"><h4>Corrigir</h4><div class="db-bts">${bts}</div>
+    ${hist.length ? `<ul class="cor-hist">${hist.map(h=>{ const co = D.colPorId && D.colPorId.get(h.por);
+      return `<li>${esc(COR_ROT[h.acao]||h.acao)} · ${co ? esc(co.nome)+" · " : ""}${fmtTS(h.em)} <button type="button" class="btn-mini" onclick="corReverter('${id}','${escJs(h.em)}')" title="Reverter esta correção">Reverter</button></li>`; }).join("")}</ul>` : ""}</div>`;
 }
 </script>
 </body>
