@@ -53,4 +53,5 @@ js/47-excluir.js
 js/48-unidade.js
 js/49-historico.js
 js/50-corrigir.js
+js/51-gestao.js
 html/fim.html
