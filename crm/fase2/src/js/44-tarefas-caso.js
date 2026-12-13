@@ -137,7 +137,6 @@ async function novaTarefaPreCaso(casoId){
 // F1228 · o caso de incapacidade encerrado que segue em acompanhamento (documento médico, nova providência): o caso fica
 // encerrado e nasce um pré-caso ligado a ele (de_caso), com a tarefa na data; o cliente volta a ativo. A tarefa não vai
 // ao To Do (ao_todo falso): a tarefa do caso anterior segue a única do cliente lá
-const ehIncapacidade = k => /\bB ?(31|32|91|92|94)\b|incapac|aux[ií]lio.?(doen|acid)|acident/i.test(String((k&&k.beneficio)||""));
 async function acompanharCaso(casoId){
   const k = D.casoPorId.get(casoId), c = k && D.cliPorId.get(k.cliente_id); if(!c || !podeGravarCaso()) return;
   const v = await pedirPc("Acompanhar após o encerramento", `<p class="meio-sub">O caso fica encerrado; nasce um pré-caso ligado a ele, com a providência na data.</p>
