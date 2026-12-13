@@ -172,8 +172,8 @@ const MAX_ARQ = 20 * 1024 * 1024;
 function nomeSeguro(n){
   return dsa(n).replace(/[^a-z0-9.\-_]+/g,"-").replace(/-+/g,"-").slice(-80) || "arquivo";
 }
-async function anexar(casoId, cliId){
-  const inp=document.getElementById("arq-inp"), arq=inp&&inp.files&&inp.files[0];
+async function anexar(casoId, cliId, inpId="arq-inp"){
+  const inp=document.getElementById(inpId), arq=inp&&inp.files&&inp.files[0];
   if(!arq) return;
   inp.value="";                                   // permite mandar o mesmo de novo
   await anexarArquivo(casoId, cliId, arq);
@@ -1169,12 +1169,16 @@ async function digitalizadosClaude(casoId, soSel){
       + `${falhas?` — ${falhas} não entraram (formato que não abre)`:""} — arraste junto com o 🤖 Pacote`);
   }catch(e){ aviso("Não foi possível montar o PDF: "+e.message); }
 }
+// F1249 · cartão Arquivos abaixo de Prazos e tarefas, sempre visível, com a pasta do cliente e o envio (pedido do Paulo, 13.12.2026)
 function caixaArquivos(k){
   // F185 · aqui fica só o que a equipe anexou; o que veio dos portais tem a aba Documentos
   const as=(D.anexos||[]).filter(a=>a.caso_id===k.id && !a.origem);
-  if(!as.length) return botaoOcultos(k.id) ? `<div class="caso caso-arq">${botaoOcultos(k.id)}</div>` : "";
-  return `<div class="caso caso-arq">
-    <div class="rotulo-caso">📎 Arquivos deste processo (${as.length}) ${botaoOcultos(k.id)}</div>
+  return `<section class="caso caso-arq" aria-label="Arquivos">
+    <div class="rotulo-caso arq-cab">📎 Arquivos (${as.length})
+      <button class="btn-mini" onclick="${celular()?"abrirDrive":"abrirExplorer"}('${k.cliente_id}')" title="${celular()?"abrir a pasta do cliente no Google Drive":"abrir a pasta do cliente no Windows Explorer (requer o atalho instalado)"}">Pasta</button>
+      <input type="file" id="arq-inp-cx" accept="image/*,application/pdf" style="display:none" onchange="anexar('${k.id}','${k.cliente_id}','arq-inp-cx')">
+      <button class="btn-mini" onclick="document.getElementById('arq-inp-cx').click()" title="adicionar documento a este caso">Adicionar</button></div>
+    ${as.length ? "" : `<p class="meio-sub" style="margin:4px 0 0">Nenhum arquivo neste caso.</p>`}
     ${as.map(a=>{ const co=D.colPorId.get(a.autor_id);
       return `<div class="arq-it">
         <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o arquivo">
@@ -1182,7 +1186,7 @@ function caixaArquivos(k){
         <span class="meio-sub">${co?esc(co.nome)+" · ":""}${fmtTS(a.criado_em)}${a.tamanho?" · "+tamArq(a.tamanho):""}</span>
         ${botoesArq(a)}${a.autor_id===eu.id?`<button class="apaga-arq" title="apagar" onclick="apagarAnexo('${a.id}')">✕</button>`:""}
       </div>`;}).join("")}
-  </div>`;
+  </section>`;
 }
 
 // ── Fatos do benefício ────────────────────────────────────────────────────

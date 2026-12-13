@@ -28,7 +28,9 @@ Este manual reúne os botões criados pelo plano de autonomia (dezembro de 2026)
 | --- | --- |
 | Mover arquivo a outro caso | Arquivos deste processo, Mover |
 | Renomear arquivo | Arquivos deste processo, Renomear |
-| Ocultar arquivo | Arquivos deste processo, Ocultar; volta por Ocultos, Mostrar |
+| Arquivos do caso | Cartão Arquivos, abaixo de Prazos e tarefas: Pasta abre a pasta do cliente, Adicionar envia documento; todos os arquivos ficam visíveis |
+| Data do caso | Gestão do caso, Datas, ＋: sigla (DIP, DCB...) ou Outra data com nome livre; a pergunta Mostrar no cartão principal; No cartão e Tirar do cartão em cada data |
+| Comentário fixo | Gestão do caso, Comentário fixo; aparece no alto do caso, em destaque |
 
 ## 4. Tarefas, anotações e agenda
 
