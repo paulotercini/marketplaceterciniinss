@@ -4,5 +4,7 @@
   {"nome":"Extensão de coletas dos portais","tipo":"Extensão","versao":"1.42.1","data":"2026-12-03",
    "descricao":"Coleta andamentos do e-SAJ, eproc, CRPS e INSS","manual":"https://github.com/paulotercini/marketplaceterciniinss/blob/main/crm/fase2/extensao/COMO-INSTALAR.md"},
   {"nome":"Atalho do Explorer","tipo":"Instalador","data":"2026-12-03",
-   "descricao":"Abre a pasta do cliente pelo CRM; instalar uma vez por computador","arquivo":"instalar-atalho.bat"}
+   "descricao":"Abre a pasta do cliente pelo CRM; instalar uma vez por computador","arquivo":"instalar-atalho.bat"},
+  {"nome":"Manual: correções pela tela","tipo":"Manual","data":"2026-12-13",
+   "descricao":"Detalhes, Desfazer, Histórico com Reverter e Configurações","manual":"https://github.com/paulotercini/marketplaceterciniinss/blob/main/crm/fase2/docs/MANUAL-AUTONOMIA.md"}
 ]

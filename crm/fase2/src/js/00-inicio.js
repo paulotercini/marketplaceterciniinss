@@ -1306,7 +1306,7 @@ const CARGA_2 = {
     novid: ()=>todas("andamentos",`select=id,caso_id,texto,origem,criado_em,andamentos_lidos(colaborador_id)`
         +`&origem=in.(pat,crps,dou,pje)&criado_em=gte.${window.__d30.toISOString()}&order=criado_em.desc`)
         .catch(()=>[]),
-    modelos: ()=>todas("modelos_mensagem","select=*&order=titulo"),
+    modelos: ()=>todas("modelos_mensagem","select=*&order=titulo").then(r=>(r||[]).filter(m=>!m.excluido)),   // F1245 · exclusão lógica
     sugestoes: ()=>todas("sugestoes","select=*&status=eq.pendente&order=criado_em.desc"),
     leads: ()=>todas("leads","select=*&order=criado_em.desc"),
     docs: ()=>todas("documentos_beneficio","select=*"),
