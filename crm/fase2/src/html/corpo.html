@@ -48,6 +48,7 @@
     </div>
     <div class="v10-acoes">
       <button class="v10-cli" id="btn-v10-cli" title="Novo Cliente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Cliente</span></button>
+      <button class="v10-cli" id="btn-v10-hon" title="Lançar honorários pagos no escritório" onclick="abrirMaisHonorarios()"><span class="txt">+ Honorários</span></button>
       <button class="v10-anotar" id="btn-v10-anotar" title="anotação rápida: ligação ou balcão, o registro nasce urgente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span class="txt">Anotar</span></button>
     </div>
     <div class="usuario"><span class="avatar" id="u-avatar"></span>
@@ -67,6 +68,7 @@
       autocomplete="off" onfocus="anotacaoRapida(this.value); this.value='';"
       title="ligação ou balcão: clique e anote agora — o registro nasce urgente"></div>
     <button class="novo-cli" id="btn-novo-cli" title="Novo Cliente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Novo Cliente</span></button>
+    <button class="novo-cli" id="btn-novo-hon" title="Lançar honorários pagos no escritório" onclick="abrirMaisHonorarios()"><span class="txt">+ Honorários</span></button>
     <div class="busca"><input id="busca" placeholder="Pesquisar" aria-label="Pesquisar nome, CPF, processo ou protocolo" style="padding-right:26px">
       <button id="busca-x" title="limpar pesquisa"
         style="display:none;position:absolute;right:6px;top:6px;border:none;background:none;font-size:14px;cursor:pointer;color:#CFD3DA">✕</button>

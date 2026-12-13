@@ -61,7 +61,7 @@ const PG = [
   const abrir = () => p.evaluate(([cli, pg]) => { D.pagamentos = pg.map(x => ({ ...x }));
     return abrirFicha(cli).then(() => { abaAtiva = 4; repintarFicha(); }); }, [CLI_CHEIO, PG]);
   await abrir();
-  await p.waitForSelector('.painel[data-p="4"].ativo .hon .hon-resumo');
+  await p.waitForSelector('.painel[data-p="4"].ativo .hon details.hon-valores'); await p.evaluate(() => document.querySelectorAll('details.hon-valores').forEach(d => d.open = true));   // F1246 · valores por clique
   const tiles = await p.$$eval('.painel[data-p="4"].ativo .hon-resumo .adr-tile', ts => ts.map(t => t.textContent.replace(/\s+/g, " ").trim()));
   conf("quatro quadros: Contratado, Recebido, A receber, Próximo vencimento",
     tiles.length === 4 && /Contratado/.test(tiles[0]) && /Recebido/.test(tiles[1]) && /A receber/.test(tiles[2]) && /Próximo vencimento/.test(tiles[3]));
@@ -101,7 +101,7 @@ const PG = [
   await p.evaluate(cli => { D.cliPorId.get(cli).campos = { precasos: [{ id: "pc180", especie: "Aposentadoria por idade",
     natureza: "", marc: {}, honorarios: "25% dos atrasados, sem os três benefícios", quem: null, em: null }] }; }, CLI_CHEIO);
   await abrir();
-  await p.waitForSelector('.painel[data-p="4"].ativo .hon .hon-resumo');
+  await p.waitForSelector('.painel[data-p="4"].ativo .hon details.hon-valores'); await p.evaluate(() => document.querySelectorAll('details.hon-valores').forEach(d => d.open = true));   // F1246 · valores por clique
   const t0 = await p.textContent('.painel[data-p="4"].ativo .hon-resumo .adr-tile');
   conf("com ajuste no pré-caso, o Contratado mostra o ajuste", /Ajuste combinado/.test(t0) && /25% dos atrasados/.test(t0));
 

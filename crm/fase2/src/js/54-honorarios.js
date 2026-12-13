@@ -1,0 +1,109 @@
+// F1246 · + Honorários (plano aprovado pelo Paulo, 13.12.2026): a recepção lança o pagamento feito no balcão com cliente,
+// caso, valor, quem recebeu e a forma. O caso ganha a estrela Importante e quem recebeu ganha a tarefa "receber"; o
+// Concluir (Receber) passa ao conferente cruzado e a conferência passa ao Paulo (proximoElo, 34-prazos.js).
+const CONF_CRUZADO = [[/marcos/, /amanda/], [/amanda/, /marcos/], [/paulo/, /amanda/]];
+function conferenteDe(id){
+  const n = dsa((D.colPorId.get(id)||{}).nome||""), r = CONF_CRUZADO.find(([q])=>q.test(n));
+  return r ? colPorNome(r[1]) : null;
+}
+const FORMAS_PG = ["Pix","Dinheiro","Cartão","Transferência"];
+let _mhCli = new Map();
+function abrirMaisHonorarios(){
+  const recs = [/marcos/, /amanda/, /paulo/].map(colPorNome).filter(Boolean);
+  _mhCli = new Map((D.clientes||[]).map(c=>[`${c.nome}${c.cpf?` · CPF ${String(c.cpf).slice(-4)}`:""}`, c.id]));
+  const seg = (nome, ops) => `<div class="form-linha" role="radiogroup" style="gap:6px;flex-wrap:wrap">${ops.map(([v,r],i)=>
+    `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}> ${esc(r)}</label>`).join("")}</div>`;
+  caixa(`<h3 style="margin:0 0 6px">Lançar honorários</h3>
+    <p class="adr-nota" style="margin:0 0 10px">Quem recebeu ganha a tarefa de conferir o dinheiro; depois confere o outro advogado e, por último, o Dr. Paulo.</p>
+    <label class="adr-campo" style="display:block">Cliente<input id="mh-cli" list="mh-clis" autocomplete="off" style="width:100%" oninput="mhCasos()"></label>
+    <datalist id="mh-clis">${[..._mhCli.keys()].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+    <label class="adr-campo" style="display:block">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
+    <label class="adr-campo">Valor pago<input type="number" step="0.01" min="0" id="mh-valor" style="width:160px"></label>
+    <div class="adr-campo">Quem recebeu o dinheiro${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
+    <div class="adr-campo">Forma${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
+    <div class="form-linha" style="margin-top:10px"><button class="adr-bt adr-primario" onclick="lancarMaisHonorarios()">Lançar</button></div>`);
+}
+function mhCasos(){
+  const id = _mhCli.get((document.getElementById("mh-cli")||{}).value), sel = document.getElementById("mh-caso"); if(!sel) return;
+  if(!id){ sel.innerHTML = `<option value="">Escolha o cliente</option>`; return; }
+  const ks = (D.casosDoCliente.get(id)||[]).filter(k=>!ehPreCaso(k));
+  const abertas = (D.pagamentos||[]).filter(p=>(p.cliente_id===id || ks.some(k=>k.id===p.caso_id)) && p.status==="aberto" && cobravel(p))
+    .sort((x,y)=>String(x.vencimento||"").localeCompare(String(y.vencimento||"")));
+  sel.innerHTML = abertas.map(p=>`<option value="p:${p.id}">${esc(origemPgto(p))}${(k=>k?` · ${esc(tituloCaso(k))}`:"")(D.casoPorId.get(casoDoPgto(p)))} · ${moeda(p.valor)}${p.vencimento?` · vence ${fmt(p.vencimento)}`:""}</option>`).join("")
+    + ks.map(k=>`<option value="c:${k.id}">Outro valor · ${esc(tituloCaso(k))}</option>`).join("")
+    || `<option value="">Cliente sem caso: lance pela aba Honorários da ficha</option>`;
+  mhValor();
+}
+function mhValor(){
+  const v = (document.getElementById("mh-caso")||{}).value||"", p = v.startsWith("p:") && (D.pagamentos||[]).find(x=>x.id===v.slice(2));
+  if(p) document.getElementById("mh-valor").value = +p.valor;
+}
+async function lancarMaisHonorarios(){
+  const cliId = _mhCli.get((document.getElementById("mh-cli")||{}).value), v = (document.getElementById("mh-caso")||{}).value||"";
+  const valor = +((document.getElementById("mh-valor")||{}).value||0);
+  const rec = (document.querySelector('input[name="mh-rec"]:checked')||{}).value, forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  if(!cliId) return aviso("Escolha o cliente da lista");
+  if(!v) return aviso("Escolha o caso");
+  if(!(valor>0)) return aviso("Informe o valor pago");
+  if(!rec) return aviso("Marque quem recebeu o dinheiro");
+  const alvo = v.startsWith("p:") && (D.pagamentos||[]).find(x=>x.id===v.slice(2));
+  if(alvo && Math.abs(valor - +alvo.valor) > +alvo.valor*0.2 && !await confirmar(`O valor difere da parcela (${moeda(alvo.valor)}). Lançar ${moeda(valor)} mesmo assim?`)) return;
+  const casoId = alvo ? casoDoPgto(alvo) : v.slice(2), k = D.casoPorId.get(casoId);
+  if(!k) return aviso("Escolha o caso deste pagamento");
+  let p, antes = null;
+  try{
+    if(alvo){
+      antes = {valor:alvo.valor, recebido_por:alvo.recebido_por||null, forma:alvo.forma||null, caso_id:alvo.caso_id};
+      const muda = {valor, recebido_por:rec, forma, caso_id:casoId};
+      await api(`/rest/v1/pagamentos?id=eq.${alvo.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(muda)});
+      p = Object.assign(alvo, muda);
+    }else{
+      [p] = await api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:casoId, cliente_id:cliId,
+        descricao:"Pagamento no escritório", valor, natureza:"contrato", status:"aberto", vencimento:hoje(), pago_em:null, conferencias:[], recebido_por:rec, forma})})||[];
+      if(!p) throw new Error("sem retorno");
+      (D.pagamentos=D.pagamentos||[]).push(p);
+    }
+  }catch(e){ return aviso("Não gravei o lançamento: tente de novo"); }
+  const estrela = !k.importante;
+  if(estrela){ k.importante = true; patchCaso(k.id, {importante:true}).catch(()=>{}); }
+  const nomeRec = ((D.colPorId.get(rec)||{}).nome||"").split(" ")[0];
+  let tf = null;
+  try{
+    const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false,
+      texto:`💰 Honorários de ${moeda(valor)} pagos no escritório${forma?` (${forma})`:""}: ${nomeRec} confere o valor recebido e clica em Concluir (lançado por ${((D.colPorId.get(eu.id)||{}).nome||"?").split(" ")[0]}).`})})||[];
+    if(and){ (D.and30=D.and30||[]).push(and); if(txtAnd.size) txtAnd.set(and.id, and.texto);   // o Concluir acha a tarefa 💰 sem reabrir a ficha
+      tf = await criarTarefa({andamento_id:and.id, caso_id:k.id, colaborador_id:rec, atribuido_por:eu.id, lembrar_em:hoje()}); if(tf) tarefaNaMemoria(tf); }
+  }catch(e){ aviso("Pagamento lançado, mas a tarefa não foi criada: avise quem recebeu"); }
+  histRegistrar("pagamento", p.id, alvo ? "receber_balcao" : "lancar_balcao", antes, {valor, recebido_por:rec, forma});
+  fecharCaixa(); montarSidebar && montarSidebar();
+  avisoDesfazer(`Honorários de ${moeda(valor)} lançados: tarefa para ${nomeRec}`, async()=>{
+    if(alvo){ await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(antes)}).catch(()=>{}); Object.assign(p, antes); }
+    else { await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"DELETE"}).catch(()=>{}); D.pagamentos = D.pagamentos.filter(x=>x!==p); }
+    if(tf) await api(`/rest/v1/andamento_tarefas?id=eq.${tf.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({concluida_em:new Date().toISOString()})}).catch(()=>{});
+    if(estrela){ k.importante = false; patchCaso(k.id, {importante:false}).catch(()=>{}); }
+    aviso("Lançamento desfeito", false);
+  });
+}
+// F1246 · o conferente recusa: o recebido volta a aberto e quem recebeu ganha a tarefa com o motivo (não chega ao Paulo)
+function recusarPgto(pgId){
+  caixa(`<h3 style="margin:0 0 6px">Recusar a conferência</h3>
+    <label class="adr-campo" style="display:block">Motivo<textarea id="rp-motivo" rows="2" style="width:100%"></textarea></label>
+    <div class="form-linha" style="margin-top:8px"><button class="adr-bt adr-primario" onclick="confirmarRecusaPgto('${pgId}')">Recusar</button></div>`);
+}
+async function confirmarRecusaPgto(pgId){
+  const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p) return;
+  const motivo = ((document.getElementById("rp-motivo")||{}).value||"").trim();
+  if(!motivo) return aviso("Escreva o motivo");
+  if(!await gravarPgto(p, {status:"aberto", pago_em:null, conferencias:[]}, "Não gravei a recusa: tente de novo")) return;
+  const casoId = casoDaParcela(p);
+  if(casoId){
+    await baixarTarefasDinheiro(casoId);
+    try{
+      const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", publico:false,
+        texto:`💰 Conferência recusada (${moeda(p.valor)}): ${motivo}. Refazer o recebimento e clicar em Concluir.`})})||[];
+      if(and && p.recebido_por){ const tf = await criarTarefa({andamento_id:and.id, caso_id:casoId, colaborador_id:p.recebido_por, atribuido_por:eu.id, lembrar_em:hoje()}); if(tf) tarefaNaMemoria(tf); }
+    }catch(e){}
+  }
+  histRegistrar("pagamento", p.id, "recusar_conferencia", null, {motivo});
+  fecharCaixa(); aviso("Recusa registrada: voltou a quem recebeu", false); abrirFicha(clienteAberto);
+}

@@ -1019,7 +1019,12 @@ async function salvarAvisado(evId, comAtendimento){
 // Amanda conferem -> nasce a tarefa de conferência final para o Paulo; o
 // Paulo confere e a corrente fecha. Papéis por NOME (não por inicial).
 const colPorNome = rx => equipeAtiva().find(c=>rx.test(dsa(c.nome)));
-function proximoElo(quemId){
+function proximoElo(quemId, p){
+  // F1246 · lançado pelo + Honorários: quem recebeu passa ao conferente cruzado (Marcos e Amanda entre si; Paulo, Amanda)
+  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1){
+    const cf = conferenteDe(quemId);
+    if(cf && cf.id!==quemId) return {alvos:[cf], rotulo:"conferir o pagamento"};
+  }
   const nome = dsa((D.colPorId.get(quemId)||{}).nome||"");
   if(/andre|ingrid/.test(nome))
     return {alvos:[colPorNome(/marcos/), colPorNome(/amanda/)].filter(Boolean).filter(c=>c.id!==quemId),
@@ -1039,9 +1044,9 @@ function casoDaParcela(p){
   // o "recebido" pergunta de qual caso ela é
   return casoDoPgto(p);
 }
-async function correnteConferencia(casoId, resumo){
+async function correnteConferencia(casoId, resumo, p){
   if(!casoId) return;                 // parcela solta: nada onde escrever
-  const {alvos, rotulo} = proximoElo(eu.id);
+  const {alvos, rotulo} = proximoElo(eu.id, p);
   if(!alvos.length) return;
   try{
     const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -1059,18 +1064,21 @@ async function correnteConferencia(casoId, resumo){
 }
 // o "✔ conferi": baixa TODAS as tarefas 💰 abertas do caso (a dupla de
 // conferentes conta como uma etapa só) e chama o próximo elo
-async function elosDepoisDeConferir(casoId, resumo){
+async function elosDepoisDeConferir(casoId, resumo, p){
   if(!casoId) return;
+  await baixarTarefasDinheiro(casoId);
+  await correnteConferencia(casoId, resumo, p);
+}
+async function baixarTarefasDinheiro(casoId){
   for(const t of [...(D.tarefasPorCaso.get(casoId)||[])].filter(t=>!t.concluida_em)){
-    const and=(D._andsFicha||[]).find(x=>x.id===t.andamento_id);
-    if(and && /^💰 /.test(and.texto||"")){
+    const tx=((D._andsFicha||[]).find(x=>x.id===t.andamento_id)||{}).texto ?? textoDoAndamento(t.andamento_id) ?? "";   // F1246 · a tarefa criada fora da ficha aberta
+    if(/^💰 /.test(tx)){
       await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({concluida_em:new Date().toISOString()})}).catch(()=>{});
       t.concluida_em=new Date().toISOString();
       D.tarefasPorCaso.set(casoId,(D.tarefasPorCaso.get(casoId)||[]).filter(x=>x.id!==t.id));
     }
   }
-  await correnteConferencia(casoId, resumo);
 }
 async function novoPgto(){
   const casoId=document.getElementById("np-caso").value;

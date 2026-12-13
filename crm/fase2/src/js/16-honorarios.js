@@ -379,7 +379,7 @@ async function confirmarRecebido(pgId){
   }
   await desligarLembreteCobranca(D.cliPorId.get(p.cliente_id || (D.casoPorId.get(p.caso_id)||{}).cliente_id), p.id);
   aviso("Recebido 💵 — você consta como quem recebeu");
-  await correnteConferencia(casoDaParcela(p), `Pagamento de ${moeda(p.valor)} recebido em ${fmt(data)}`);
+  await elosDepoisDeConferir(casoDaParcela(p), `Pagamento de ${moeda(p.valor)} recebido em ${fmt(data)}`, p);   // F1246 · baixa a tarefa Receber
   abrirFicha(clienteAberto);
 }
 // 27.11.2026 · ordem do Paulo: o lançamento se edita (valor e vencimento) e se cancela com motivo; o cancelado fica
@@ -780,7 +780,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
         <span class="pzc-nat"><span class="pz-pill pz-pill-fatal"><i aria-hidden="true"></i>Vencido</span></span>${quemPg(p)}
         ${cobravel(p) ? `<button class="adr-bt hon-acao" onclick="abrirCobranca('${p.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrar</span><span class="sr-only">Mensagem de cobrança</span></button>` : "<span></span>"}</li>`).join("")}</ul>
     </section>` : ""}
-    <section class="hon-resumo" aria-label="Resumo dos honorários">
+    <details class="hon-valores"><summary class="adr-bt">Ver valores</summary><section class="hon-resumo" aria-label="Resumo dos honorários">
       <div class="adr-tile adr-t-texto"><span class="adr-tile-rot">Contratado${varios&&kSel?` · ${esc(tituloCaso(kSel))}`:""}</span>
         <span class="adr-tile-val">${ct ? (ct.ajuste ? "Ajuste combinado" : "Padrão do escritório") : "—"}</span>${assin ? `<span class="hon-sit hon-ok">Contrato assinado</span>` : ""}
         <span class="adr-tile-sub">${ct ? esc(ct.ajuste || ct.padrao) : "sem contrato registrado"}</span></div>
@@ -795,7 +795,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <div class="adr-tile${prox?" hon-t-prox":""}"><span class="adr-tile-rot">Próximo vencimento</span>
         <span class="adr-tile-val">${prox ? fmt(prox.vencimento) : "—"}</span>
         <span class="adr-tile-sub">${prox ? `${esc(origemPgto(prox))} · ${pgSemValor(prox)?"a calcular":moeda(prox.valor)}` : vencidos.length ? "nada a vencer: os vencidos estão acima" : "nada em aberto com data"}</span></div>
-    </section>
+    </section></details>
     ${props.map(cartaoProposta).join("")}
     ${reais.filter(k=>k.fase!=="encerrado" && (["judicial","pagamento"].includes(k.fase) || reqsDoCaso(k).length)).map(cartaoRequisicoes).join("")}
     ${/* E2.6 · o que está em aberto e não venceu, na mesma linha do vencido: A receber com Concluir; o que depende de RPV,
@@ -810,7 +810,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <section class="adr-card adr-col-larga hon-lanc" aria-labelledby="hon-lanc-t">
         <div class="adr-cab"><h3 class="adr-h" id="hon-lanc-t">Lançamentos</h3></div>
         ${/* E2.6 · a tabela inteira (conferir, editar, desfazer) fica recolhida em "Em ordem"; a escolha vale até fechar o CRM */""}
-        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}</summary><div class="hon-tab-cx"><table class="hon-tab">
+        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") || linhas.some(p=>p.recebido_por && p.status==="recebido" && !(p.conferencias||[]).some(cf=>cf.c===eu.id)) ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}</summary><div class="hon-tab-cx"><table class="hon-tab">
           <thead><tr><th scope="col">Data</th><th scope="col">Origem</th><th scope="col" class="hon-num">Valor</th>
             <th scope="col">Situação</th><th scope="col"><span class="sr-so">Ação</span></th></tr></thead>
           <tbody>${linhas.map(p=>{
@@ -831,7 +831,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
               <td class="valor hon-num">${risca(p.status==="aberto" && pgSemValor(p) ? "a calcular" : `${pgEstimado(p)?"≈ ":""}${moeda(p.valor)}`)}</td>
               <td><span class="hon-sit hon-${cor}">${sit}</span></td>
               <td class="hon-acao">${p.status==="aberto"?`<button class="adr-bt" data-recebe="${p.id}">recebido</button><button class="adr-bt" onclick="editarPgto('${p.id}')" title="corrigir o valor ou o vencimento">Editar</button><button class="adr-bt" onclick="cancelarPgto('${p.id}')" title="cancelar este lançamento, com o motivo (ele fica riscado)">Cancelar</button>`:
-                canc ? "" : `${!jaConferi?`<button class="adr-bt" data-confere="${p.id}">conferi</button>`:""}<button class="adr-bt" onclick="desfazerPgto('${p.id}')" title="${cfs.length>1 && cfs[cfs.length-1].c===eu.id ? "desfazer a sua conferência" : "desfazer o recebido: o lançamento volta a receber"}">Desfazer</button>`}</td>
+                canc ? "" : `${!jaConferi?`<button class="adr-bt" data-confere="${p.id}">conferi</button>${p.recebido_por&&p.status==="recebido"?`<button class="adr-bt" onclick="recusarPgto('${p.id}')" title="O valor não confere: volta a quem recebeu">Recusar</button>`:""}`:""}<button class="adr-bt" onclick="desfazerPgto('${p.id}')" title="${cfs.length>1 && cfs[cfs.length-1].c===eu.id ? "desfazer a sua conferência" : "desfazer o recebido: o lançamento volta a receber"}">Desfazer</button>`}</td>
             </tr>`;}).join("")}</tbody></table></div></details>`
           : "<p class='meio-sub'>Nenhum recebimento registrado ainda.</p>"}
         <details class="hon-novo" ${linhas.length?"":"open"}>

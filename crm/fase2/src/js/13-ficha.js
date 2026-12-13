@@ -928,7 +928,7 @@ function pintarFicha(){
     await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conferencias:p.conferencias})});
     aviso("Conferência registrada ✔");
-    await elosDepoisDeConferir(casoDaParcela(p), `Pagamento de ${moeda(p.valor)} conferido`);
+    await elosDepoisDeConferir(casoDaParcela(p), `Pagamento de ${moeda(p.valor)} conferido`, p);
     abrirFicha(clienteAberto);
   });
   ligarChecklistFicha();

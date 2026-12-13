@@ -8105,6 +8105,7 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
     </div>
     <div class="v10-acoes">
       <button class="v10-cli" id="btn-v10-cli" title="Novo Cliente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Cliente</span></button>
+      <button class="v10-cli" id="btn-v10-hon" title="Lançar honorários pagos no escritório" onclick="abrirMaisHonorarios()"><span class="txt">+ Honorários</span></button>
       <button class="v10-anotar" id="btn-v10-anotar" title="anotação rápida: ligação ou balcão, o registro nasce urgente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span class="txt">Anotar</span></button>
     </div>
     <div class="usuario"><span class="avatar" id="u-avatar"></span>
@@ -8124,6 +8125,7 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
       autocomplete="off" onfocus="anotacaoRapida(this.value); this.value='';"
       title="ligação ou balcão: clique e anote agora — o registro nasce urgente"></div>
     <button class="novo-cli" id="btn-novo-cli" title="Novo Cliente"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="txt">Novo Cliente</span></button>
+    <button class="novo-cli" id="btn-novo-hon" title="Lançar honorários pagos no escritório" onclick="abrirMaisHonorarios()"><span class="txt">+ Honorários</span></button>
     <div class="busca"><input id="busca" placeholder="Pesquisar" aria-label="Pesquisar nome, CPF, processo ou protocolo" style="padding-right:26px">
       <button id="busca-x" title="limpar pesquisa"
         style="display:none;position:absolute;right:6px;top:6px;border:none;background:none;font-size:14px;cursor:pointer;color:#CFD3DA">✕</button>
@@ -26666,7 +26668,7 @@ function pintarFicha(){
     await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({conferencias:p.conferencias})});
     aviso("Conferência registrada ✔");
-    await elosDepoisDeConferir(casoDaParcela(p), `Pagamento de ${moeda(p.valor)} conferido`);
+    await elosDepoisDeConferir(casoDaParcela(p), `Pagamento de ${moeda(p.valor)} conferido`, p);
     abrirFicha(clienteAberto);
   });
   ligarChecklistFicha();
@@ -29883,7 +29885,7 @@ async function confirmarRecebido(pgId){
   }
   await desligarLembreteCobranca(D.cliPorId.get(p.cliente_id || (D.casoPorId.get(p.caso_id)||{}).cliente_id), p.id);
   aviso("Recebido 💵 — você consta como quem recebeu");
-  await correnteConferencia(casoDaParcela(p), `Pagamento de ${moeda(p.valor)} recebido em ${fmt(data)}`);
+  await elosDepoisDeConferir(casoDaParcela(p), `Pagamento de ${moeda(p.valor)} recebido em ${fmt(data)}`, p);   // F1246 · baixa a tarefa Receber
   abrirFicha(clienteAberto);
 }
 // 27.11.2026 · ordem do Paulo: o lançamento se edita (valor e vencimento) e se cancela com motivo; o cancelado fica
@@ -30284,7 +30286,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
         <span class="pzc-nat"><span class="pz-pill pz-pill-fatal"><i aria-hidden="true"></i>Vencido</span></span>${quemPg(p)}
         ${cobravel(p) ? `<button class="adr-bt hon-acao" onclick="abrirCobranca('${p.id}')" title="Mensagem de cobrança"><span aria-hidden="true">Cobrar</span><span class="sr-only">Mensagem de cobrança</span></button>` : "<span></span>"}</li>`).join("")}</ul>
     </section>` : ""}
-    <section class="hon-resumo" aria-label="Resumo dos honorários">
+    <details class="hon-valores"><summary class="adr-bt">Ver valores</summary><section class="hon-resumo" aria-label="Resumo dos honorários">
       <div class="adr-tile adr-t-texto"><span class="adr-tile-rot">Contratado${varios&&kSel?` · ${esc(tituloCaso(kSel))}`:""}</span>
         <span class="adr-tile-val">${ct ? (ct.ajuste ? "Ajuste combinado" : "Padrão do escritório") : "—"}</span>${assin ? `<span class="hon-sit hon-ok">Contrato assinado</span>` : ""}
         <span class="adr-tile-sub">${ct ? esc(ct.ajuste || ct.padrao) : "sem contrato registrado"}</span></div>
@@ -30299,7 +30301,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <div class="adr-tile${prox?" hon-t-prox":""}"><span class="adr-tile-rot">Próximo vencimento</span>
         <span class="adr-tile-val">${prox ? fmt(prox.vencimento) : "—"}</span>
         <span class="adr-tile-sub">${prox ? `${esc(origemPgto(prox))} · ${pgSemValor(prox)?"a calcular":moeda(prox.valor)}` : vencidos.length ? "nada a vencer: os vencidos estão acima" : "nada em aberto com data"}</span></div>
-    </section>
+    </section></details>
     ${props.map(cartaoProposta).join("")}
     ${reais.filter(k=>k.fase!=="encerrado" && (["judicial","pagamento"].includes(k.fase) || reqsDoCaso(k).length)).map(cartaoRequisicoes).join("")}
     ${/* E2.6 · o que está em aberto e não venceu, na mesma linha do vencido: A receber com Concluir; o que depende de RPV,
@@ -30314,7 +30316,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
       <section class="adr-card adr-col-larga hon-lanc" aria-labelledby="hon-lanc-t">
         <div class="adr-cab"><h3 class="adr-h" id="hon-lanc-t">Lançamentos</h3></div>
         ${/* E2.6 · a tabela inteira (conferir, editar, desfazer) fica recolhida em "Em ordem"; a escolha vale até fechar o CRM */""}
-        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}</summary><div class="hon-tab-cx"><table class="hon-tab">
+        ${linhas.length ? `<details class="em-ordem"${_pcfAb.get("hon-lanc") || linhas.some(p=>p.recebido_por && p.status==="recebido" && !(p.conferencias||[]).some(cf=>cf.c===eu.id)) ? " open" : ""} ontoggle="_pcfAb.set('hon-lanc',this.open)"><summary>Em ordem: ${recebidos.length} ${recebidos.length===1 ? "parcela recebida" : "parcelas recebidas"} · ${moeda(soma(recebidos))}</summary><div class="hon-tab-cx"><table class="hon-tab">
           <thead><tr><th scope="col">Data</th><th scope="col">Origem</th><th scope="col" class="hon-num">Valor</th>
             <th scope="col">Situação</th><th scope="col"><span class="sr-so">Ação</span></th></tr></thead>
           <tbody>${linhas.map(p=>{
@@ -30335,7 +30337,7 @@ function painelPagamentosFicha(ks, ands, pgs, pagK, c){
               <td class="valor hon-num">${risca(p.status==="aberto" && pgSemValor(p) ? "a calcular" : `${pgEstimado(p)?"≈ ":""}${moeda(p.valor)}`)}</td>
               <td><span class="hon-sit hon-${cor}">${sit}</span></td>
               <td class="hon-acao">${p.status==="aberto"?`<button class="adr-bt" data-recebe="${p.id}">recebido</button><button class="adr-bt" onclick="editarPgto('${p.id}')" title="corrigir o valor ou o vencimento">Editar</button><button class="adr-bt" onclick="cancelarPgto('${p.id}')" title="cancelar este lançamento, com o motivo (ele fica riscado)">Cancelar</button>`:
-                canc ? "" : `${!jaConferi?`<button class="adr-bt" data-confere="${p.id}">conferi</button>`:""}<button class="adr-bt" onclick="desfazerPgto('${p.id}')" title="${cfs.length>1 && cfs[cfs.length-1].c===eu.id ? "desfazer a sua conferência" : "desfazer o recebido: o lançamento volta a receber"}">Desfazer</button>`}</td>
+                canc ? "" : `${!jaConferi?`<button class="adr-bt" data-confere="${p.id}">conferi</button>${p.recebido_por&&p.status==="recebido"?`<button class="adr-bt" onclick="recusarPgto('${p.id}')" title="O valor não confere: volta a quem recebeu">Recusar</button>`:""}`:""}<button class="adr-bt" onclick="desfazerPgto('${p.id}')" title="${cfs.length>1 && cfs[cfs.length-1].c===eu.id ? "desfazer a sua conferência" : "desfazer o recebido: o lançamento volta a receber"}">Desfazer</button>`}</td>
             </tr>`;}).join("")}</tbody></table></div></details>`
           : "<p class='meio-sub'>Nenhum recebimento registrado ainda.</p>"}
         <details class="hon-novo" ${linhas.length?"":"open"}>
@@ -56171,7 +56173,12 @@ async function salvarAvisado(evId, comAtendimento){
 // Amanda conferem -> nasce a tarefa de conferência final para o Paulo; o
 // Paulo confere e a corrente fecha. Papéis por NOME (não por inicial).
 const colPorNome = rx => equipeAtiva().find(c=>rx.test(dsa(c.nome)));
-function proximoElo(quemId){
+function proximoElo(quemId, p){
+  // F1246 · lançado pelo + Honorários: quem recebeu passa ao conferente cruzado (Marcos e Amanda entre si; Paulo, Amanda)
+  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1){
+    const cf = conferenteDe(quemId);
+    if(cf && cf.id!==quemId) return {alvos:[cf], rotulo:"conferir o pagamento"};
+  }
   const nome = dsa((D.colPorId.get(quemId)||{}).nome||"");
   if(/andre|ingrid/.test(nome))
     return {alvos:[colPorNome(/marcos/), colPorNome(/amanda/)].filter(Boolean).filter(c=>c.id!==quemId),
@@ -56191,9 +56198,9 @@ function casoDaParcela(p){
   // o "recebido" pergunta de qual caso ela é
   return casoDoPgto(p);
 }
-async function correnteConferencia(casoId, resumo){
+async function correnteConferencia(casoId, resumo, p){
   if(!casoId) return;                 // parcela solta: nada onde escrever
-  const {alvos, rotulo} = proximoElo(eu.id);
+  const {alvos, rotulo} = proximoElo(eu.id, p);
   if(!alvos.length) return;
   try{
     const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -56211,18 +56218,21 @@ async function correnteConferencia(casoId, resumo){
 }
 // o "✔ conferi": baixa TODAS as tarefas 💰 abertas do caso (a dupla de
 // conferentes conta como uma etapa só) e chama o próximo elo
-async function elosDepoisDeConferir(casoId, resumo){
+async function elosDepoisDeConferir(casoId, resumo, p){
   if(!casoId) return;
+  await baixarTarefasDinheiro(casoId);
+  await correnteConferencia(casoId, resumo, p);
+}
+async function baixarTarefasDinheiro(casoId){
   for(const t of [...(D.tarefasPorCaso.get(casoId)||[])].filter(t=>!t.concluida_em)){
-    const and=(D._andsFicha||[]).find(x=>x.id===t.andamento_id);
-    if(and && /^💰 /.test(and.texto||"")){
+    const tx=((D._andsFicha||[]).find(x=>x.id===t.andamento_id)||{}).texto ?? textoDoAndamento(t.andamento_id) ?? "";   // F1246 · a tarefa criada fora da ficha aberta
+    if(/^💰 /.test(tx)){
       await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({concluida_em:new Date().toISOString()})}).catch(()=>{});
       t.concluida_em=new Date().toISOString();
       D.tarefasPorCaso.set(casoId,(D.tarefasPorCaso.get(casoId)||[]).filter(x=>x.id!==t.id));
     }
   }
-  await correnteConferencia(casoId, resumo);
 }
 async function novoPgto(){
   const casoId=document.getElementById("np-caso").value;
@@ -67626,6 +67636,115 @@ HIST_REVERTER["config:editar"] = async h => {
   if(visao==="config") renderConfig();
 };
 HIST_REVERTER["config:excluir"] = h => voltarModeloMsg((h.antes||{}).id);
+// F1246 · + Honorários (plano aprovado pelo Paulo, 13.12.2026): a recepção lança o pagamento feito no balcão com cliente,
+// caso, valor, quem recebeu e a forma. O caso ganha a estrela Importante e quem recebeu ganha a tarefa "receber"; o
+// Concluir (Receber) passa ao conferente cruzado e a conferência passa ao Paulo (proximoElo, 34-prazos.js).
+const CONF_CRUZADO = [[/marcos/, /amanda/], [/amanda/, /marcos/], [/paulo/, /amanda/]];
+function conferenteDe(id){
+  const n = dsa((D.colPorId.get(id)||{}).nome||""), r = CONF_CRUZADO.find(([q])=>q.test(n));
+  return r ? colPorNome(r[1]) : null;
+}
+const FORMAS_PG = ["Pix","Dinheiro","Cartão","Transferência"];
+let _mhCli = new Map();
+function abrirMaisHonorarios(){
+  const recs = [/marcos/, /amanda/, /paulo/].map(colPorNome).filter(Boolean);
+  _mhCli = new Map((D.clientes||[]).map(c=>[`${c.nome}${c.cpf?` · CPF ${String(c.cpf).slice(-4)}`:""}`, c.id]));
+  const seg = (nome, ops) => `<div class="form-linha" role="radiogroup" style="gap:6px;flex-wrap:wrap">${ops.map(([v,r],i)=>
+    `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}> ${esc(r)}</label>`).join("")}</div>`;
+  caixa(`<h3 style="margin:0 0 6px">Lançar honorários</h3>
+    <p class="adr-nota" style="margin:0 0 10px">Quem recebeu ganha a tarefa de conferir o dinheiro; depois confere o outro advogado e, por último, o Dr. Paulo.</p>
+    <label class="adr-campo" style="display:block">Cliente<input id="mh-cli" list="mh-clis" autocomplete="off" style="width:100%" oninput="mhCasos()"></label>
+    <datalist id="mh-clis">${[..._mhCli.keys()].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+    <label class="adr-campo" style="display:block">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
+    <label class="adr-campo">Valor pago<input type="number" step="0.01" min="0" id="mh-valor" style="width:160px"></label>
+    <div class="adr-campo">Quem recebeu o dinheiro${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
+    <div class="adr-campo">Forma${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
+    <div class="form-linha" style="margin-top:10px"><button class="adr-bt adr-primario" onclick="lancarMaisHonorarios()">Lançar</button></div>`);
+}
+function mhCasos(){
+  const id = _mhCli.get((document.getElementById("mh-cli")||{}).value), sel = document.getElementById("mh-caso"); if(!sel) return;
+  if(!id){ sel.innerHTML = `<option value="">Escolha o cliente</option>`; return; }
+  const ks = (D.casosDoCliente.get(id)||[]).filter(k=>!ehPreCaso(k));
+  const abertas = (D.pagamentos||[]).filter(p=>(p.cliente_id===id || ks.some(k=>k.id===p.caso_id)) && p.status==="aberto" && cobravel(p))
+    .sort((x,y)=>String(x.vencimento||"").localeCompare(String(y.vencimento||"")));
+  sel.innerHTML = abertas.map(p=>`<option value="p:${p.id}">${esc(origemPgto(p))}${(k=>k?` · ${esc(tituloCaso(k))}`:"")(D.casoPorId.get(casoDoPgto(p)))} · ${moeda(p.valor)}${p.vencimento?` · vence ${fmt(p.vencimento)}`:""}</option>`).join("")
+    + ks.map(k=>`<option value="c:${k.id}">Outro valor · ${esc(tituloCaso(k))}</option>`).join("")
+    || `<option value="">Cliente sem caso: lance pela aba Honorários da ficha</option>`;
+  mhValor();
+}
+function mhValor(){
+  const v = (document.getElementById("mh-caso")||{}).value||"", p = v.startsWith("p:") && (D.pagamentos||[]).find(x=>x.id===v.slice(2));
+  if(p) document.getElementById("mh-valor").value = +p.valor;
+}
+async function lancarMaisHonorarios(){
+  const cliId = _mhCli.get((document.getElementById("mh-cli")||{}).value), v = (document.getElementById("mh-caso")||{}).value||"";
+  const valor = +((document.getElementById("mh-valor")||{}).value||0);
+  const rec = (document.querySelector('input[name="mh-rec"]:checked')||{}).value, forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  if(!cliId) return aviso("Escolha o cliente da lista");
+  if(!v) return aviso("Escolha o caso");
+  if(!(valor>0)) return aviso("Informe o valor pago");
+  if(!rec) return aviso("Marque quem recebeu o dinheiro");
+  const alvo = v.startsWith("p:") && (D.pagamentos||[]).find(x=>x.id===v.slice(2));
+  if(alvo && Math.abs(valor - +alvo.valor) > +alvo.valor*0.2 && !await confirmar(`O valor difere da parcela (${moeda(alvo.valor)}). Lançar ${moeda(valor)} mesmo assim?`)) return;
+  const casoId = alvo ? casoDoPgto(alvo) : v.slice(2), k = D.casoPorId.get(casoId);
+  if(!k) return aviso("Escolha o caso deste pagamento");
+  let p, antes = null;
+  try{
+    if(alvo){
+      antes = {valor:alvo.valor, recebido_por:alvo.recebido_por||null, forma:alvo.forma||null, caso_id:alvo.caso_id};
+      const muda = {valor, recebido_por:rec, forma, caso_id:casoId};
+      await api(`/rest/v1/pagamentos?id=eq.${alvo.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(muda)});
+      p = Object.assign(alvo, muda);
+    }else{
+      [p] = await api(`/rest/v1/pagamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:casoId, cliente_id:cliId,
+        descricao:"Pagamento no escritório", valor, natureza:"contrato", status:"aberto", vencimento:hoje(), pago_em:null, conferencias:[], recebido_por:rec, forma})})||[];
+      if(!p) throw new Error("sem retorno");
+      (D.pagamentos=D.pagamentos||[]).push(p);
+    }
+  }catch(e){ return aviso("Não gravei o lançamento: tente de novo"); }
+  const estrela = !k.importante;
+  if(estrela){ k.importante = true; patchCaso(k.id, {importante:true}).catch(()=>{}); }
+  const nomeRec = ((D.colPorId.get(rec)||{}).nome||"").split(" ")[0];
+  let tf = null;
+  try{
+    const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false,
+      texto:`💰 Honorários de ${moeda(valor)} pagos no escritório${forma?` (${forma})`:""}: ${nomeRec} confere o valor recebido e clica em Concluir (lançado por ${((D.colPorId.get(eu.id)||{}).nome||"?").split(" ")[0]}).`})})||[];
+    if(and){ (D.and30=D.and30||[]).push(and); if(txtAnd.size) txtAnd.set(and.id, and.texto);   // o Concluir acha a tarefa 💰 sem reabrir a ficha
+      tf = await criarTarefa({andamento_id:and.id, caso_id:k.id, colaborador_id:rec, atribuido_por:eu.id, lembrar_em:hoje()}); if(tf) tarefaNaMemoria(tf); }
+  }catch(e){ aviso("Pagamento lançado, mas a tarefa não foi criada: avise quem recebeu"); }
+  histRegistrar("pagamento", p.id, alvo ? "receber_balcao" : "lancar_balcao", antes, {valor, recebido_por:rec, forma});
+  fecharCaixa(); montarSidebar && montarSidebar();
+  avisoDesfazer(`Honorários de ${moeda(valor)} lançados: tarefa para ${nomeRec}`, async()=>{
+    if(alvo){ await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify(antes)}).catch(()=>{}); Object.assign(p, antes); }
+    else { await api(`/rest/v1/pagamentos?id=eq.${p.id}`,{method:"DELETE"}).catch(()=>{}); D.pagamentos = D.pagamentos.filter(x=>x!==p); }
+    if(tf) await api(`/rest/v1/andamento_tarefas?id=eq.${tf.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({concluida_em:new Date().toISOString()})}).catch(()=>{});
+    if(estrela){ k.importante = false; patchCaso(k.id, {importante:false}).catch(()=>{}); }
+    aviso("Lançamento desfeito", false);
+  });
+}
+// F1246 · o conferente recusa: o recebido volta a aberto e quem recebeu ganha a tarefa com o motivo (não chega ao Paulo)
+function recusarPgto(pgId){
+  caixa(`<h3 style="margin:0 0 6px">Recusar a conferência</h3>
+    <label class="adr-campo" style="display:block">Motivo<textarea id="rp-motivo" rows="2" style="width:100%"></textarea></label>
+    <div class="form-linha" style="margin-top:8px"><button class="adr-bt adr-primario" onclick="confirmarRecusaPgto('${pgId}')">Recusar</button></div>`);
+}
+async function confirmarRecusaPgto(pgId){
+  const p = (D.pagamentos||[]).find(x=>x.id===pgId); if(!p) return;
+  const motivo = ((document.getElementById("rp-motivo")||{}).value||"").trim();
+  if(!motivo) return aviso("Escreva o motivo");
+  if(!await gravarPgto(p, {status:"aberto", pago_em:null, conferencias:[]}, "Não gravei a recusa: tente de novo")) return;
+  const casoId = casoDaParcela(p);
+  if(casoId){
+    await baixarTarefasDinheiro(casoId);
+    try{
+      const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", publico:false,
+        texto:`💰 Conferência recusada (${moeda(p.valor)}): ${motivo}. Refazer o recebimento e clicar em Concluir.`})})||[];
+      if(and && p.recebido_por){ const tf = await criarTarefa({andamento_id:and.id, caso_id:casoId, colaborador_id:p.recebido_por, atribuido_por:eu.id, lembrar_em:hoje()}); if(tf) tarefaNaMemoria(tf); }
+    }catch(e){}
+  }
+  histRegistrar("pagamento", p.id, "recusar_conferencia", null, {motivo});
+  fecharCaixa(); aviso("Recusa registrada: voltou a quem recebeu", false); abrirFicha(clienteAberto);
+}
 </script>
 </body>
 </html>
