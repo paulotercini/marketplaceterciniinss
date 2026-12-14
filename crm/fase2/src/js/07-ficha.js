@@ -24,6 +24,22 @@ const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(
 // MEU DIA POR HORÁRIO (Paulo, 10.12.2026): a hora em que a pessoa planeja cumprir o item hoje. Só no CRM (tabela
 // meudia_horario), por pessoa e por dia; no dia seguinte o item volta a "Sem horário". O To Do segue com a data.
 let _mdHora = {dia:null, quem:null, m:new Map()};
+// F1280 · a perícia, a audiência e o agendamento de hoje não se concluem no Meu Dia: "Ciente" tira o item do Meu Dia de quem
+// clicou, só hoje (Paulo, 14.12.2026: o Concluir da linha não tirava a perícia). Fica em meudia_horario, chave ciente:ev…, hora "ciente"
+const chaveCiente = it => it && it.ev ? "ciente:ev"+it.ev.id : "";
+const cienteHoje = it => !!(it && it.ev) && it.data===hoje() && mapaHora().get(chaveCiente(it))==="ciente";
+async function marcarCiente(it, sim = true){
+  const chave = chaveCiente(it), m = mapaHora(), hj = hoje(); if(!chave || !eu) return;
+  if(sim) m.set(chave, "ciente"); else m.delete(chave);
+  render();
+  try{
+    if(sim) await api(`/rest/v1/meudia_horario?on_conflict=colaborador_id,dia,chave`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify([{colaborador_id:eu.id, dia:hj, chave, hora:"ciente"}])});
+    else await api(`/rest/v1/meudia_horario?colaborador_id=eq.${eu.id}&dia=eq.${hj}&chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  }catch(e){ if(sim) m.delete(chave); else m.set(chave, "ciente"); render(); return aviso("Não gravou: "+String(e.message||e).slice(0,90)); }
+  if(sim) avisoDesfazer("Ciente · saiu do seu Meu Dia de hoje", ()=>marcarCiente(it, false), 30000);
+  else aviso("Voltou ao Meu Dia", false);
+}
 const chaveHora = it => it.tc ? "tc"+it.tc.id : it.t && !it.t.virtual ? "t"+it.t.id : it.k ? "k"+it.k.id : "";
 function mapaHora(){
   const hj = hoje(), quem = eu && eu.id;
@@ -330,7 +346,7 @@ function avisoDas8(agora = agoraSP()){
   const hj = hoje();
   if(!ehDiaUtilEscritorio(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj && !cienteHoje(i)).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false);
