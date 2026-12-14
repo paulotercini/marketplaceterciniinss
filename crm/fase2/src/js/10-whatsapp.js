@@ -677,7 +677,7 @@ async function editarAgendada(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
   if(!r || !r.length) return aviso("Esta mensagem já saiu");
   await abrirConversa(zapAberta);
-  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; travaZap(); t.focus(); }
 }
 async function cancelarAgendada(id){
   if(!await confirmar("Cancelar esta mensagem agendada? Ela não será enviada.")) return;
