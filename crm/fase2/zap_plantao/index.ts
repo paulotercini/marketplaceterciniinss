@@ -112,7 +112,10 @@ export function semPromessaSolta(acao: string, r: Record<string, any>, x: { parc
   const limpo = String(r.resposta || "").split(/\n\n+/).map((p) => p.split(/(?<=(?<!\b(?:Dra?|Sra?))[.!?])\s+/).filter((f) => !promete(f)).join(" ").trim())
     .filter(Boolean).join("\n\n");
   const semPend = !r.pendencia || r.pendencia.tipo === "nenhuma" || !String(r.pendencia.pergunta || "").trim();
-  return x.perguntaPronta && !x.parceiro && semPend && limpo ? { acao, r: { ...r, resposta: limpo } } : { acao: "equipe", r };
+  // F1268 · "vai verificar/conferir/analisar" depois de informar algo (não só acusar o recebimento) é resposta que ainda depende
+  // de alguém: cortada, deixava ao cliente só o desfecho; vai à equipe (e o F893 cala o cliente)
+  const conf = /vai (?:verificar|conferir|analisar)/i.test(String(r.resposta || "")) && !/\breceb(?:emos|i|id[oa])\b/i.test(limpo);
+  return x.perguntaPronta && !x.parceiro && semPend && limpo && !conf ? { acao, r: { ...r, resposta: limpo } } : { acao: "equipe", r };
 }
 // o que vai a zap_aguarda_indicar: sem pendência do modelo, o assunto (motivo) vira a pergunta, tipo "outro"
 export function pendenciaDe(r: Record<string, any> | null | undefined) {
@@ -273,7 +276,7 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `(falecimento, doença, pedido para falar com advogado, insistência num advogado) sempre recebe resposta.\n` +
   `- Prazo de resposta do advogado ou da equipe (F1021): nunca prometa "ainda hoje", "hoje", "amanhã" nem outro prazo; diga que foi comunicado e responderá com a maior brevidade possível.\n` +
   `- Advogado: o assunto previdenciário (aposentadoria, benefício do INSS, BPC, pensão, revisão) é sempre com a Dra. Amanda e o Dr. Paulo, ` +
-  `mesmo que a pessoa peça o Dr. Marcos; explique em uma frase que o Dr. Marcos atende os demais assuntos. ${MARCOS} Quem pede a Dra. Amanda recebe as datas dela. ` +
+  `mesmo que a pessoa peça o Dr. Marcos, salvo quando ele já conduz esta conversa (mensagens assinadas por ele ou "Advogado indicado para esta conversa: Dr. Marcos"); explique em uma frase que o Dr. Marcos atende os demais assuntos. ${MARCOS} Quem pede a Dra. Amanda recebe as datas dela. ` +
   `Dois assuntos de áreas diferentes (por exemplo, aposentadoria e inventário) são dois atendimentos, cada um com o advogado do assunto.\n` +
   `- Antes de perguntar se a pessoa tem atendimento agendado, consulte a agenda (consultar_vagas, atendimentos_marcados); pergunte somente se a consulta não o encontrar (F900, Paulo, 30.11.2026).\n` +
   `- Atendimento já agendado: para informar o horário, trocar, remarcar ou cancelar, consulte primeiro os atendimentos agendados do número ` +
@@ -1408,7 +1411,7 @@ async function golpeNaConversa(conversa: string) {
 }
 export const temVariavel = (t: string) => /\{[^{}\s]{1,40}\}/.test(String(t || ""));
 // F1226 · também o futuro ("retornará", "confirmará") e o aviso dado ("foi comunicado")
-export const promete = (t: string) => /vai (verificar|conferir|analisar|responder|retornar|ver|enviar|orientar|confirmar|combinar|avisar|informar)|retorn(o|amos|arei)|responder em seguida|volt(o|amos) a falar|mand(o|amos) o link|(retorn|confirm|inform|envi|avis|orient|combin)ará|responderá|foi (comunicad|avisad)/i.test(String(t || ""));
+export const promete = (t: string) => /vai (verificar|conferir|analisar|responder|retornar|ver|enviar|orientar|confirmar|combinar|avisar|informar)|retorn(o|amos|arei)|responder em seguida|volt(o|amos) a falar|mand(o|amos) o link|(retorn|confirm|inform|envi|avis|orient|combin)ará|responderá|foi (comunicad|avisad)|(?:avis|inform)(?:a|amos|aremos) (?:o senhor|a senhora|voc[eê])\b/i.test(String(t || ""));   // F1268 · "o escritório avisa o senhor"
 export const RECEBI_IMAGEM = "Recebemos a imagem.\n\nUm colaborador do escritório vai verificar e responder em seguida.";
 // F819 · só cortesia: "ola" quando cumprimenta junto do agradecimento ("Ok gratidão Bom dia"), "fim" quando só agradece; senão null.
 // As palavras são as de zap_conf_agradece (F422ab/F819); o cumprimento sozinho segue para a IA.

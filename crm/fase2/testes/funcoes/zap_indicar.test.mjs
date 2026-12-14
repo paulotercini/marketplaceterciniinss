@@ -2,7 +2,7 @@
 // F1258 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
 import { numerosDe, guardarNumeros, conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO, promptIndicar, promptOutra } from "../../zap_assistente/index.ts";
-import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe, semPromessaSolta, ehGolpe, RX_GOLPE_FALA, urgenteComMotivo } from "../../zap_plantao/index.ts";
+import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe, semPromessaSolta, ehGolpe, RX_GOLPE_FALA, urgenteComMotivo, promete } from "../../zap_plantao/index.ts";
 
 // numerosDe é o mesmo extrator do guardarNumeros
 assert.deepEqual(numerosDe("perícia 12/01/2027 às 9h30, protocolo 123.456"), ["12/01/2027", "9", "30", "123.456"]);
@@ -287,4 +287,20 @@ assert.deepEqual(conferirIndicacao("O Dr. Paulo informou que a reclamação foi 
     { direcao: "saida", por_bot: true, texto: "A Dra. Ingrid vai verificar" }, { direcao: "entrada", por_bot: false, texto: "E a Amanda?" }];
   assert.deepEqual(colegasNaConversa(["Paulo", "Marcos", "Amanda", "Ingrid"], msgs), ["Marcos"]);
   assert.deepEqual(colegasNaConversa(["Márcia"], [{ direcao: "saida", texto: "falei com a Marcia" }]), ["Márcia"]); }
+// F1268 · (1) promessa no presente; (2) "vai conferir" depois de informar vai à equipe (o recebimento continua cortado);
+// (3) "vai conversar" sem a indicação prometer; (4) "na outra semana" é a "próxima semana"; (5) Dr. Marcos que conduz a conversa
+{ assert.equal(promete("O escritório acompanha e avisa o senhor."), true);
+  assert.equal(promete("Informamos a senhora quando sair."), true);
+  assert.equal(promete("O INSS informa a data no extrato."), false);
+  const r = { acao: "responder", pendencia: { tipo: "nenhuma", pergunta: "" },
+    resposta: "O recurso foi julgado e a decisão foi mantida.\n\nO escritório vai conferir os próximos passos e retornar." };
+  assert.equal(semPromessaSolta("responder", r, { perguntaPronta: true }).acao, "equipe");
+  assert.equal(semPromessaSolta("responder", { ...r, resposta: "Recebemos o laudo. O advogado vai conferir." }, { perguntaPronta: true }).acao, "responder");
+  const n = { nomes: ["Marcos"], indicou: "Marcos" };
+  assert.ok(conferirIndicacao("O Dr. Marcos vai conversar com o senhor.", "Eu poderia conversar com o senhor.", n).sobram.includes('"vai conversar"'));
+  assert.deepEqual(conferirIndicacao("O Dr. Marcos vai conversar com o senhor.", "Vou conversar com o senhor.", n).sobram, []);
+  assert.deepEqual(conferirIndicacao("A perícia fica para a próxima semana.", "A perícia fica na outra semana.", n).sobram, []);
+  assert.deepEqual(conferirIndicacao("A perícia fica para a semana que vem.", "A perícia fica para a próxima semana.", n).sobram, []);
+  assert.ok(conferirIndicacao("A perícia fica para a próxima semana.", "A perícia fica nesta semana.", n).sobram.includes('"proxima semana"'));
+  assert.ok(promptPlantao({ mensagens: [] }).includes("salvo quando ele já conduz esta conversa"), "Dr. Marcos que conduz fica"); }
 console.log("zap_indicar: ok");

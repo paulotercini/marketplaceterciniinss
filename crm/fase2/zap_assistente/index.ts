@@ -204,8 +204,8 @@ export const RX_FIXO_ESCRITORIO = /Rua Rui Barbosa,?\s*(?:n[º°o.]*\s*)?663/giu
 // F1260 · hora com minutos ("11h30") é um número só, para "30 minutos" não se esconder atrás de "11h30"
 const numerosConf = (t: unknown) => new Map((String(t ?? "").match(/\d{1,2}\s*h\s*\d{2}(?!\d)|\d[\d.,\-/:]*\d|\d/gi) || []).map((x) => [digitos(x).join(":"), x]));
 // F1260 · promessa de retorno que a indicação não traz (o mesmo critério do promete do zap_plantao, sem "retorno" do cliente)
-const RX_PROMESSA = /vai (?:verificar|conferir|analisar|responder|retornar|enviar|confirmar|avisar|informar)|retorn(?:amos|arei)|(?:retorn|confirm|inform|envi|avis|orient|combin|fal)ara\b|respondera\b|volt(?:o|amos) a falar|foi (?:comunicad|avisad)[oa]/g;
-const RX_PROMESSA_IND = /\b(?:vou|vamos|irei|iremos|vai) (?:verificar|conferir|analisar|responder|retornar|enviar|mandar|confirmar|avisar|informar)|\b(?:te|lhe) (?:retorno|mando|envio|aviso|confirmo|informo|respondo|falo|ligo)|\b(?:falo|falamos|ligo|ligamos) (?:com|para|pra) (?:o senhor|a senhora|voce|vc)\b|\bretorn(?:o|amos|arei)\b/;   // F1266 · "falo com o senhor", "te ligo" (e não "falo com ele", o advogado)
+const RX_PROMESSA = /vai (?:verificar|conferir|analisar|responder|retornar|enviar|confirmar|avisar|informar|conversar|falar|ligar)|retorn(?:amos|arei)|(?:retorn|confirm|inform|envi|avis|orient|combin|fal)ara\b|respondera\b|volt(?:o|amos) a falar|foi (?:comunicad|avisad)[oa]/g;
+const RX_PROMESSA_IND = /\b(?:vou|vamos|irei|iremos|vai) (?:verificar|conferir|analisar|responder|retornar|enviar|mandar|confirmar|avisar|informar|conversar)|\b(?:te|lhe) (?:retorno|mando|envio|aviso|confirmo|informo|respondo|falo|ligo)|\b(?:falo|falamos|ligo|ligamos) (?:com|para|pra) (?:o senhor|a senhora|voce|vc)\b|\bretorn(?:o|amos|arei)\b/;   // F1266 · "falo com o senhor", "te ligo" (e não "falo com ele", o advogado)
 const NOME_ESCRITORIO = new Set("rua rui barbosa centro monte alto assistente virtual escritorio doutor doutora dr dra sr sra senhor senhora dona pericia medica agencia inss instituto nacional seguro social previdencia justica federal juizado especial tribunal regional recursal turma conselho recursos gov whatsapp".split(" "));
 const RX_TEMPO = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|domingo|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|segunda(?!\s+via)|terca|quarta|quinta|sexta|depois de amanha|amanha|hoje|ontem|semana que vem|proxima semana|mes que vem|proximo mes|daqui a|em breve|logo|prazo|(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|sessenta|noventa|cem|alguns|algumas|poucos|poucas) (?:dias?|semanas?|mes|meses|anos?))\b/g;
 // frase de consequência jurídica (o que só o advogado diz, e nunca como certeza)
@@ -241,7 +241,9 @@ export function conferirIndicacao(saida: string, entrada: string, permitidos: { 
   // enquanto a saída ainda pede o endereço do cliente (o que não é "nosso endereço" nem "endereço do escritório")
   saida = /\b(?:passar|vir|venha|comparec\w*|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento|aguard\w*\s+(?:a\s+senhora|o\s+senhor|voces?))\b/.test(semAcento(entrada)) &&
     (!/\bendereco\b/.test(semAcento(entrada)) || /(?<!nosso )\bendereco\b(?! (?:do|deste) escritorio)/.test(semAcento(original))) ? original.replace(RX_FIXO_ESCRITORIO, " ") : original;
-  const ent = semAcento(entrada), sai = semAcento(saida);
+  // F1268 · "semana que vem" e "na outra semana" são a "próxima semana"
+  const semana = (t: string) => semAcento(t).replace(/\b(?:semana que vem|(?:na )?outra semana)\b/g, "proxima semana");
+  const ent = semana(entrada), sai = semana(saida);
   const numsEnt = new Set([...digitos(entrada), ...(permitidos.numeros || []).flatMap(digitos)]);
   for (const n of numerosDe(saida)) if (digitos(n).some((d) => !numsEnt.has(d)) && !sobram.includes(n)) sobram.push(n);
   const numsSai = numerosConf(original);
