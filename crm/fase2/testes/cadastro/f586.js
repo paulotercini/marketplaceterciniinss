@@ -94,7 +94,7 @@ const gravados = [];
     await p.evaluate(id => gravarContato(id, null), FIX.clientes[1].id);
     conf("a ficha volta a cliente", await p.evaluate(id => !ehContato(D.cliPorId.get(id)) && ehClienteDaLista(D.cliPorId.get(id)), FIX.clientes[1].id));
 
-    await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+    await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
     await p.waitForSelector(".zap-conv");
     await p.click(".zap-conv");
     await p.waitForSelector(".zap-topo");

@@ -141,17 +141,18 @@ function dbMovsPje(pj, max=3){
 // Detalhes abrem logo abaixo do cartão (pedido do Paulo de 10.11.2026), e Baixar e Claude saíram da aba.
 const _dbPainel = new Map();
 function dbPainel(id, q){ _dbPainel.set(id, _dbPainel.get(id)===q ? "" : q); repintarFicha(); }
-function dbBotoes(k, aba, dig, sis, fim=""){
+// F1231 · Detalhes abre o painel sob o cartão nas três abas, com a seção Corrigir; a chave inclui a aba e o número,
+// para o painel de um cartão não abrir nos demais cartões do caso (subprocessos)
+function dbBotoes(k, aba, dig, sis, fim="", sub=""){
   const ps = processosDaFase(k, aba); if(!ps.length) return fim ? `<div class="db-bts">${fim}</div>` : "";
   const i = Math.max(0, ps.findIndex(x=>x.d===dig)), x = ps[i];
   const exp = sis==="PJe" && expedientesDe(k, x.d).length;
-  const ab = aba==="cnj" ? (_dbPainel.get(k.id)||"") : "";
+  const pk = `${k.id}|${aba}|${dig}|${sub}`, ab = _dbPainel.get(pk)||"";
   const b = (f, rot, frase, cls, on) => `<button type="button" class="db-bt${cls?" "+cls:""}${on?" on":""}" onclick="${f}" title="${esc(frase)}"${on!==undefined?` aria-expanded="${!!on}"`:""}><span aria-hidden="true">${rot}</span><span class="sr-only">${esc(frase)}</span></button>`;
   const tela = aba==="inss" ? "Ver a tela do requerimento no PAT" : aba==="crps" ? "Ver a tela do recurso no e-SISREC" : "";
-  const det = aba==="cnj" ? b(`dbPainel('${k.id}','det')`, "Detalhes", "Ver os dados do cabeçalho do processo", "", ab==="det")
-    : b(`irSubAba('${aba}')`, "Detalhes", `Abrir a aba ${ROT_FASE[aba]||"do processo"}`);
-  const pn = ab==="exp" && exp ? dbExpedientes(k, x) : ab==="det" ? dbDetalhes(k, x) : "";
-  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${k.id}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
+  const det = b(`dbPainel('${escJs(pk)}','det')`, "Detalhes", "Ver os dados do processo e corrigir o cartão", "", ab==="det");
+  const pn = ab==="exp" && exp ? dbExpedientes(k, x) : ab==="det" ? (aba==="cnj" ? dbDetalhes(k, x) : corDetalhesAdm(k, aba, x)) + corPainel(k, aba, x, sub) : "";
+  return `<div class="db-bts">${b(`lerProcesso('${k.id}','${aba}',${i})`, "Ler", "Ler o processo inteiro", "pri")}${tela ? b(`telaDoProcesso('${k.id}','${aba}',${i})`, "Tela", tela) : ""}${exp ? b(`dbPainel('${escJs(pk)}','exp')`, "Expedientes", "Ver os expedientes do PJe", "", ab==="exp") : ""}${det}${b(`baixarProcesso('${k.id}','${aba}',${i})`, "Baixar", aba==="cnj" && exp ? "Baixar o processo inteiro e os atos de comunicação do PJe (.zip)" : "Baixar o processo inteiro (.zip)")}${b(`claudeDoProcesso('${k.id}','${aba}',${i})`, "Claude", "Pedir ao Claude sobre o processo")}${fim}</div>${pn}`;
 }
 function dbExpedientes(k, x){
   const vs = expedientesDe(k, x.d);
@@ -207,7 +208,9 @@ function gruposDoCaso(k, ands, fase){
   if(fase==="inss"){
     const prot = a=>(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||"";
     const ps = [...new Set((ands||[]).filter(a=>!a.excluir && a.origem==="pat").map(prot).filter(Boolean))];
-    return ps.length>1 ? ps.map((p,i)=>({chave:p, rot:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
+    // pedido do Paulo (13.12.2026): o cabeçalho mostra o serviço (Recurso Ordinário, Embargos...); o protocolo fica na dica
+    const serv = p=>{ const b = (typeof telasPat==="function" ? telasPat(k) : []).find(b=>soDig(b.protocolo)===p); return b && b.nomeServico || ""; };
+    return ps.length>1 ? ps.map((p,i)=>({chave:p, rot: serv(p) || `Protocolo ${p}`, dica:`Protocolo ${p}`, f:a=>prot(a)===p || (!i && !prot(a))})) : [null];
   }
   return [null];
 }
@@ -262,7 +265,8 @@ function dashboardPe(k, ands){
   // F499 · só o processo ativo; no Pagamento, o judicial que gerou a RPV (pedido do Paulo, 10.11.2026)
   if(!and && fase==="pagamento") and = dbAndGrupos(k, ands, "judicial", false);
   // F1104 · apenas os cartões ativos; a linha "Sem recurso" / "Não ajuizado" saiu (pedido do Paulo, 06.12.2026)
-  return and ? `<div class="db-dash db-pe">${and}</div>` : "";
+  const arq = typeof corBotaoArq==="function" ? corBotaoArq(k) : "";
+  return and || arq ? `<div class="db-dash db-pe">${and}${arq}</div>` : "";
 }
 async function alternarCartao(id, f){
   const k = D.casoPorId.get(id); if(!k) return;

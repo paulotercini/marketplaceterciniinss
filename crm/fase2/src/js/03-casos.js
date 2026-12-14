@@ -996,6 +996,9 @@ async function extAnotar(x){
   const undos = [], feito = [];
   try{
     if(nota){ undos.push(await notaNoCaso(k, nota)); feito.push("Anotado"); }
+    // F1260 · "14h" na anotação do item de hoje grava a hora em que ele será cumprido
+    const hTxt = nota && horaDoTexto(nota);
+    if(hTxt && (mudaData ? data : it.data)===hoje() && chaveHora(it)){ await gravarHoraChave(chaveHora(it), hTxt); feito.push(`às ${hTxt}`); }
     if(mudaData){ const m = moverData(it, data); await m.p; undos.push(m.undo); feito.push(`reagendado para ${fmtBarra(data)}`); }
     if(mudaPara){ const u = await passarComDesfazer(k, para, x._atual); if(u){ undos.push(u); feito.push(`atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`);
       if(para!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify({de_id:eu.id, para_id:para, caso_id:k.id,
@@ -1149,9 +1152,11 @@ function dbDespacho(k, ands, comp){
   // F1180 · no caso em formação o cartão tem o nome da unidade das etapas (Orientação, Futura): Anotações do escritório
   const tit = ehPreCaso(k) ? "Anotações do escritório" : "Andamentos do Escritório";
   return `<section class="db db-desp" aria-label="${tit}">
-    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span></div>
+    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${nota ? dbUltimo(nota.criado_em) : ""}</span>${comp ? `<button type="button" class="btn-mini un-mais db-mais" onclick="dbNovoAndamento()" title="Escrever um andamento do escritório">+ Andamento<span class="sr-only">: escrever um andamento do escritório</span></button>` : ""}</div>
     ${comp ? `<div class="db-escrever">${comp}</div>` : ""}${corpo}<div class="db-acoes db-sem-bt">${ant}</div>${lista ? `<div class="db-antigas">${lista}</div>` : ""}${mais ? `<div class="db-acoes db-sem-bt">${mais}</div>` : ""}${aberto ? dbNumeros(k) : ""}</section>`;
 }
+// F1255 · + Andamento no cartão (pedido do Paulo, 13.12): leva ao Escrever do cartão, já aberto
+function dbNovoAndamento(){ const t = document.getElementById("and-texto"); if(!t) return; t.scrollIntoView({block:"center", behavior:"smooth"}); t.focus({preventScroll:true}); }
 // F492 · a data do andamento, e não a da importação: o PJe guarda a do movimento
 // no origem_id (mov:<num>:2025-03-05T15:33) e o PAT a do portal (atualizacao:<prot>:20251014225036)
 function dataDoDb(a){
@@ -1184,7 +1189,7 @@ function dbAndamento(k, ands, fase, par, grp){
     const coms = pats.filter(x=>!/^(?:situacao|importado|evento|atualizacao):/.test(String(x.origem_id||"")));
     const vs = coms.length ? coms : pats, c = vs[0];
     const m = /^(INSS|Escrit[óo]rio)\s*·\s*([\s\S]*)$/.exec(String(c.texto||""));
-    it = {cls:"", nome:"Meu INSS", onde:"INSS", logo:iconeFonte("inss"), iso:dataDoDb(c),
+    it = {cls:"", nome:"Meu INSS", onde:"INSS", dg:(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||soDig(prot||""), logo:iconeFonte("inss"), iso:dataDoDb(c),
       txt: dbDataHora(dataDoDb(c)) + (m ? `<b>${m[1]==="INSS" ? "Comentário do INSS" : "Comentário do escritório"}:</b> ${esc(m[2].slice(0,1000))}` : dbLead(c.texto)),
       sub:sit ? sit.split(":").slice(2).join(":") : especieDoCaso(k),
       abrir: prot ? `abrirMeuInss('${escJs(prot)}')` : "", n:vs.length-1, aba:"inss", rot:coms.length ? "comentários" : "andamentos",
@@ -1198,7 +1203,7 @@ function dbAndamento(k, ands, fase, par, grp){
     const x = evs[0]; if(!x) return "";
     const lin = y=>({d:isoCrps(y.e.data)||"", partes:[y.e.bruto||y.e.resumo||""]});
     const tres = evs.slice(0,3), doc = tres.flatMap(y=>y.e.arquivos||[]).find(a=>a.storage);
-    it = {cls:"crps", nome:"e-Recursos", onde:"CRPS", logo:iconeFonte("crps"), iso:isoCrps(x.e.data)+"T12:00:00", soData:true,
+    it = {cls:"crps", nome:"e-Recursos", dg:soDig(x.nup||""), onde:"CRPS", logo:iconeFonte("crps"), iso:isoCrps(x.e.data)+"T12:00:00", soData:true,
       lista: dbListaDias(tres.map(lin), 0, true).html, txt:"", sub:"",
       doc: doc ? `<button type="button" class="db-doc" onclick="abrirDecisao('${escJs(doc.storage)}')">${esc(doc.nome||"Documento")}</button>` : "",
       abrir: x.nup ? `window.open('${escJs(linkERecursos(x.nup))}','_blank','noopener')` : "", n:evs.length-3, aba:"crps", rot:"andamentos",
@@ -1215,23 +1220,24 @@ function dbAndamento(k, ands, fase, par, grp){
     const rel = pg.filter(x=>!movDeRotina(x)).slice(0, 2), vistos = rel.length ? rel : pg.slice(0, 1);
     const resto = pj.filter(x=>!vistos.includes(x)), desde = dataDoDb(vistos[vistos.length-1]);
     const rot = pg.filter(x=>movDeRotina(x) && dataDoDb(x)>=desde).length;
-    it = {cls:"jud", nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
+    it = {cls:"jud", dg:dig, nome:sis, onde:sis, logo:iconeFonte({"PJe":"pje","e-SAJ":"esaj","eproc":"eproc"}[sis]||"pje"), iso:dataDoDb(a), sub:"",
       lista: dbSituacaoJud(k, dig, par, g, pg) + dbRelevantes(vistos) + (rot ? `<p class="db-rot">+${rot} ${rot===1?"movimento":"movimentos"} de rotina</p>` : ""),
       href, n:resto.length, aba:"cnj", rot:"andamentos", ant:()=>dbMovsPje(resto, 0).html,
       // F862 · proposta 9: o processo certo no sistema do tribunal, num botão com nome (o logo já abria, mas não se via)
-      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
+      bts:f=>(sub && !processosDaFase(k, "cnj").some(x=>x.d===dig) ? (x=>`<div class="db-bts">${x}</div>`) : x=>dbBotoes(k, "cnj", dig, sis, x, sub ? grp.chave : ""))((href ? `<a class="db-bt" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir este processo no ${esc(sis)}">${esc(sis)}</a>` : "") + f)};
   } else return "";
   const logo = it.href ? `<a class="db-logo" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</a>`
     : it.abrir ? `<button type="button" class="db-logo" onclick="${it.abrir}" aria-label="Abrir no ${esc(it.nome)}" title="${esc(it.nome)}">${it.logo}</button>`
     : `<span class="db-logo" aria-hidden="true">${it.logo}</span>`;
   const cAnt = it.aba + (grp && grp.chave ? `:${grp.chave}` : ""), rotG = grp && grp.rot ? ` · ${esc(grp.rot)}` : "";
   const abre = it.n>0 && !!_dbAndAnt.get(`${k.id}|${cAnt}`);
-  const desf = grp && grp.auto ? `<button type="button" class="db-ant" onclick="dbSubDesfazer('${k.id}','${escJs(grp.chave)}')" title="Juntar este cartão ao do processo principal">Desfazer</button>` : "";
+  // F1231 · o Desfazer do subprocesso passou ao painel Detalhes (botão Juntar); no cabeçalho ficam as marcas Arquivado e Outro advogado
+  const desf = corChips(k, it.aba, it.dg);
   const quando = dbUltimo(it.iso);
   // F1080 · o cartão sem movimento há mais de 30 dias fica em uma linha e abre ao toque (a escolha vale até fechar o CRM)
-  const chD = `and|${k.id}|${cAnt}`, parado = !!it.iso && String(it.iso).slice(0,10) < somaDias(hoje(), -30), cabTag = parado ? "summary" : "div";
+  const chD = `and|${k.id}|${cAnt}`, parado = corArquivado(k, it.aba, it.dg) || (!!it.iso && String(it.iso).slice(0,10) < somaDias(hoje(), -30)), cabTag = parado ? "summary" : "div";
   return `<section class="db db-and ${it.cls}" aria-label="Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}">${parado ? `<details class="pcf-dt"${_pcfAb.get(chD) ? " open" : ""} ontoggle="_pcfAb.set('${escJs(chD)}',this.open)">` : ""}
-    <${cabTag} class="db-cab">${logo}<h3>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${/* E2.3 · a situação em chip e a ação da vez no cabeçalho */""}${fase==="inss" && emExigencia(k) ? `<span class="hon-sit hon-prox">Em exigência</span><button type="button" class="db-bt" onclick="event.preventDefault();event.stopPropagation();cumprirExigencia('${k.id}')" title="Registrar que a exigência foi cumprida">Cumprir</button>` : ""}${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</${cabTag}>${lcHtml(k, it.aba)}
+    <${cabTag} class="db-cab">${logo}<h3${grp && grp.dica ? ` title="${esc(grp.dica)}"` : ""}>Andamentos do ${it.cls==="jud"?"Judicial":esc(it.onde)}${rotG}</h3><span class="db-when">${quando}</span>${/* E2.3 · a situação em chip e a ação da vez no cabeçalho */""}${fase==="inss" && emExigencia(k) ? `<span class="hon-sit hon-prox">Em exigência</span><button type="button" class="db-bt" onclick="event.preventDefault();event.stopPropagation();cumprirExigencia('${k.id}')" title="Registrar que a exigência foi cumprida">Cumprir</button>` : ""}${desf}${par ? `<span class="db-par">Em paralelo · mandado de segurança</span>` : ""}</${cabTag}>${lcHtml(k, it.aba)}
     ${it.lista || `<p class="db-mov">${it.txt}${it.sub ? `<span class="db-sub">${esc(it.sub)}</span>` : ""}</p>`}${it.doc||""}${it.bts(dbAnteriores(k, Math.max(0, it.n), it.rot, abre, it.n>0 ? `dbVerAnd('${k.id}','${escJs(cAnt)}')` : `irSubAba('${it.aba}')`))}
     ${abre ? `<div class="db-pn" role="region" aria-label="${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores no ${esc(it.onde)}"><h4>${it.rot==="comentários" ? "Comentários" : "Andamentos"} anteriores</h4>${it.ant()}</div>` : ""}${parado ? "</details>" : ""}</section>`;
 }
@@ -1286,6 +1292,7 @@ async function pcliMontar(){
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
     ${it ? `<section class="pcl-cx"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}${tq && it.tc && (it.tc.ids||[]).length && podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${it.tc.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!it.tc.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
+      ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
     ${tq ? pclOrigem(tq) : ""}
     ${tq && k && podeGravarCaso() ? `<section class="pcl-cx"><h3>Lista</h3><div class="pcl-listas" role="group" aria-label="Mover o caso para a lista">${LISTAS_MOVER.map(([l])=>`<button type="button" class="esp-it${listaDe(k)===l ? " on" : ""}" data-pc="lista" data-l="${esc(l)}" aria-pressed="${listaDe(k)===l}">${esc(l)}</button>`).join("")}</div></section>` : ""}
@@ -1344,6 +1351,7 @@ function pcliTarefa(el){
       <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span></div></section>
     <section class="pcl-cx"><h3>Prazo<span class="pcl-tipo">Tarefa do escritório</span></h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
+      ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>
     <section class="pcl-cx"><h3>Anotações</h3><textarea class="ae-nota" rows="2" placeholder="Escrever na tarefa…" aria-label="Escrever na tarefa"></textarea>
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
@@ -1396,6 +1404,7 @@ async function pcliAcao(p, b, cli){
   if(a==="tqpara") return pcliAtribTarefa(b.dataset.id);
   if(a==="lista"){ const k = p._it && p._it.k; if(!k || listaDe(k)===b.dataset.l) return; await moverCaso(k.id, b.dataset.l); if(clienteAberto===k.cliente_id) repintarFicha(); return pcliMontar(); }
   if(a==="resp"){ const box = p.querySelector(".pcl-rsp"); box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden)); if(!box.hidden) box.querySelector("textarea").focus(); return; }
+  if(a==="concluir") return pcliConcluir(p);
   if(a==="resp-anotar" || a==="resp-concluir") return pcliResponder(p, a==="resp-concluir");
   if(a==="anotar"){
     const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
@@ -1427,13 +1436,25 @@ async function pclBuscarOrigem(tq){
   tq.buscou = true; tq.a = (r && r[0]) || null;
   if(_pcli && _pcli.tq===tq) pcliMontar();
 }
+// F1233 · Concluir direto no painel, sem passar pelo Responder, e a tarefa seguinte da lista abre no painel (pedido do Paulo, 13.12.2026)
+const pcliChave = el => el && [el.dataset.cli, el.dataset.casos, el.dataset.sel, el.dataset.tarefa].join("|");
+async function pcliConcluir(p){
+  const el = _pcli && _pcli.el, rows = [...document.querySelectorAll(".cartao[data-cli],.cartao[data-tarefa]")], i = rows.indexOf(el);
+  const prox = i >= 0 ? pcliChave(rows[i+1]) : null;
+  if(_pcli && _pcli.tq) await pcliResponder(p, true);
+  else { const x = {_it:p._it, _el:p._el, querySelector:()=>({value:""})}; fecharPainelCli(); await extConcluir(x); }
+  if(!prox) return;
+  await new Promise(r=>setTimeout(r, 300));   // a lista repinta depois da conclusão
+  const nova = [...document.querySelectorAll(".cartao[data-cli],.cartao[data-tarefa]")].find(r=>pcliChave(r)===prox);
+  if(nova && pcliLigado()) abrirPainelCli(nova);
+}
 async function pcliResponder(p, concluir){
   const tq = _pcli && _pcli.tq; if(!tq) return;
   const k = tq.it.k, txt = p.querySelector(".pcl-rsp-tx").value.trim(), andId = tq.a && tq.a.id;
   if(!concluir && !txt) return aviso("Escreva a resposta");
   if(tq.it.tc){   // a tarefa do CRM: a resposta fica ligada à anotação e a tarefa se conclui pela linha do cartão (com Desfazer)
     if(txt){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); } }
-    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true); }
+    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true, !!txt); }
     else { aviso("Resposta anotada", false); repintaExt(k); pcliMontar(); }
     return;
   }
@@ -1470,5 +1491,5 @@ async function pcliAtribTarefa(id){
   }catch(e){ return aviso("Não gravou: tente de novo"); }
   const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar();
 }
-async function pcliReagendar(p, d){ await extReagendar(p, d); if(_pcli && _pcli.tq && p._it && p._it.k) await tqCarregar(p._it.k); if(p._it && p._it.tc) p._it.data = p._it.tc.lembrar_em; pcliMontar(); }   // a data da tarefa mudou: o painel mostra a nova
+async function pcliReagendar(p, d){ await extReagendar(p, d); if(_pcli && _pcli.tq && p._it && p._it.k) await tqCarregar(p._it.k); if(p._it && p._it.tc) p._it.data = p._it.tc.lembrar_em; else if(p._it && p._it.k && _pcli && _pcli.tq && !p._it.fatal) p._it.data = p._it.k.prazo || p._it.data; pcliMontar(); }   // a data da tarefa mudou: o painel mostra a nova
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !modalAberto()) fecharPainelCli(); });

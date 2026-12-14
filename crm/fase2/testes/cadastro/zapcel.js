@@ -72,7 +72,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     conf(`a barra de baixo é Meu Dia, WhatsApp, Menções e Listas (${barra.join(", ")})`, barra.join() === "meudia,whatsapp,mencoes,menu");
     conf("o WhatsApp da barra tem a marca", await p.$eval('#barra-cel [data-cel="whatsapp"] b svg', e => !!e.querySelector('path[fill="#25D366"]')).catch(() => false));
     conf("a busca continua no alto da tela", await vis("#busca-cel"));
-    await p.evaluate(() => { zapFiltro = "todas"; });
+    await p.evaluate(() => { zapFiltro = "sem"; });
     await p.tap('#barra-cel [data-cel="whatsapp"]');
     await p.waitForSelector(".zap-conv");
     conf("o botão abre o WhatsApp e fica aceso", await p.evaluate(() => visao === "whatsapp") && await p.$eval('#barra-cel [data-cel="whatsapp"]', e => e.classList.contains("on")));

@@ -893,7 +893,7 @@ let zapAux = {setores:[], etiquetas:[], convEtq:new Map(), retornos:[]};
 let zapReacoes = new Map(), zapResponder = null, zapHist = [], zapTransf = [], zapPainelAberto = false;
 let zapChips = {naoLidas:false, fixadas:false, setor:"", etiqueta:"", atendente:""};
 async function carregarAuxZap(){
-  const [setores, etiquetas, ce, retornos, colabSetores, mencs, passos] = await Promise.all([
+  const [setores, etiquetas, ce, retornos, colabSetores, mencs, passos, transf] = await Promise.all([
     todas("zap_setores","select=*&ativo=eq.true&order=ordem,nome").catch(()=>[]),
     todas("zap_etiquetas","select=*&order=ordem,texto").catch(()=>[]),
     todas("zap_conversa_etiquetas","select=conversa_id,etiqueta_id").catch(()=>[]),
@@ -901,10 +901,14 @@ async function carregarAuxZap(){
     todas("colaborador_setores","select=colaborador_id,setor_id").catch(()=>[]),
     todas("mencoes",`select=conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>[]),
     todas("zap_bot_passos","select=chave,ordem&ativo=eq.true&order=ordem").catch(()=>[]),
+    // F1250 · as transferências para mim dos últimos 3 dias: a conversa recebida e ainda não aberta fica em destaque
+    todas("zap_transferencias",`select=conversa_id,por,motivo,em&para_id=eq.${eu.id}&por=not.is.null&por=neq.${eu.id}&tipo=in.(pessoa,setor)&em=gte.${new Date(Date.now()-3*864e5).toISOString()}&order=em.desc`).catch(()=>[]),
   ]);
   const convEtq = new Map();
   ce.forEach(x=>{ if(!convEtq.has(x.conversa_id)) convEtq.set(x.conversa_id,[]); convEtq.get(x.conversa_id).push(x.etiqueta_id); });
-  zapAux = {setores, etiquetas, convEtq, retornos, colabSetores, passos,
+  const transfMim = new Map();
+  transf.forEach(t=>{ if(!transfMim.has(t.conversa_id)) transfMim.set(t.conversa_id, t); });
+  zapAux = {setores, etiquetas, convEtq, retornos, colabSetores, passos, transfMim,
             mencionado: new Set(mencs.map(m=>m.conversa_id))};
 }
 // F187 · gestor vê e mexe em tudo; atendente vê as suas, as pendentes dos seus
@@ -922,6 +926,12 @@ function zapVisivel(c){
   if(c.atendente_id) return false;
   const meus = meusSetoresZap();
   return !c.setor_id || !meus.length || meus.includes(c.setor_id);
+}
+// F1250 · transferida para mim e ainda não aberta por mim depois da transferência
+function transfNovaZap(c){
+  const t = c && zapAux.transfMim && zapAux.transfMim.get(c.id);
+  if(!t || c.atendente_id!==eu.id || c.status==="resolvida") return null;
+  return c.atendente_viu_em && c.atendente_viu_em >= t.em ? null : t;
 }
 const podeAgirZap = c => !!c && (zapGestor() || !c.atendente_id || c.atendente_id===eu.id);
 // o colaborador assume a conversa sem dono antes de responder; o gestor responde sem assumir (pedido do Paulo, 06.11.2026)
@@ -1190,15 +1200,22 @@ function pintarListaZap(){
   // Todas fica com o gestor; F362 · Pendentes voltou ao colaborador, para ele assumir quem escreveu e ninguém atende (pedido do Paulo de 02.11.2026);
   // F365 · volta a mostrar todas as pendentes ao colaborador: a leitura de um colega não pode tirá-las da fila (as antigas foram encerradas em 02.11.2026)
   // F594 · a conversa que a IA conduz fica em "Com a IA", fora de Novas e Pendentes, até a IA passar à equipe ou agendar
-  const filtros = gestor ? [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["todas","Todas"]]
-                         : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"]];
+  // F1252 · cada conversa em uma aba só (pedido do Paulo de 13.12.2026): Minhas deixa de repetir as Novas e Encerradas sai do ⋯ para a última aba; com seis abas (gestor) ficam em duas linhas de três, para nenhuma ser cortada
+  const filtros = gestor ? [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["todas","Equipe"],["fim","Encerradas"]]
+                         : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"]];   // F1253 · sem Encerradas: o cliente que volta cai em Pendentes, e a busca e a ficha acham a encerrada (pedido do Paulo de 13.12.2026)
+  const DICA_ABA = {novas:"Esperam resposta: mensagem nova do cliente ou conversa transferida para você",
+    minhas:"Suas conversas já respondidas, aguardando o cliente; voltam a Novas quando ele escreve",
+    sem:"Sem atendente: quem estiver livre assume", ia:"A IA está conduzindo; apenas consulta",
+    todas:"Conversas abertas dos colegas; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
-  if(!gestor && zapFiltro==="todas") zapFiltro = "novas";
-  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&c.nao_lidas>0&&!comIaZap(c)
-                       : f==="minhas" ? meu(c)&&aberta(c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
+  if(!gestor && (zapFiltro==="todas" || zapFiltro==="fim")) zapFiltro = "novas";
+  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c))&&!comIaZap(c)
+                       : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
-                       : f==="retornos" ? !!retornoDe(c) : aberta(c);
+                       : f==="retornos" ? !!retornoDe(c)
+                       // F1256 · Equipe (antiga Todas): só as abertas dos colegas; as minhas ficam em Novas/Minhas, as sem atendente em Pendentes e Com a IA (pedido do Paulo de 13.12.2026)
+                       : aberta(c) && !!c.atendente_id && (!meu(c) || !!zapChips.atendente);
   const q = dsa(zapBusca.trim()), qd = zapBusca.replace(/\D/g,"");
   const visiveis = zapConvs.filter(zapVisivel);
   // a conversa lida sai das Novas: o número do menu acompanha, em vez de ficar o da carga
@@ -1245,25 +1262,24 @@ function pintarListaZap(){
          ${eu&&/advog/i.test(eu.cargo||"")?`<button class="tl-bt zl-on ${eu.zap_ia_assumidas!==true?"off":""}" onclick="iaAssumidas()" aria-pressed="${eu.zap_ia_assumidas===true}" title="${eu.zap_ia_assumidas!==true?"IA desligada nas conversas que você assumiu. Toque para configurar.":"IA ligada: responde a todos os clientes das conversas que você assumiu. Toque para configurar."}"><i aria-hidden="true"></i>IA</button>`:""}
          <button class="tl-bt" onclick="novoContatoZap()" title="Conversar com um número novo" aria-label="Novo contato">＋<span class="sr-only"> Novo contato</span></button>
          ${/* F274 · som, Encerradas e Painel da equipe no ⋯; a lista se repinta a cada 6 s, então o ⋯ lembra se estava aberto */""}
-         <details class="tl-mais mais-baixo zl-mais"${zapMaisAberto?" open":""} ontoggle="zapMaisAberto=this.open"><summary class="tl-bt tl-bt-ic" aria-label="Mais opções do WhatsApp" title="som, encerradas e painel da equipe">${IC_SVG.mais}</summary>
+         <details class="tl-mais mais-baixo zl-mais"${zapMaisAberto?" open":""} ontoggle="zapMaisAberto=this.open"><summary class="tl-bt tl-bt-ic" aria-label="Mais opções do WhatsApp" title="som e painel da equipe">${IC_SVG.mais}</summary>
            <span class="tl-mais-menu" role="menu">
              <button class="tl-mais-it zl-som" role="menuitem" onclick="alternarSomZap()" aria-pressed="${somZapLigado()}">${somZapLigado()?"🔔 Aviso sonoro ligado":"🔕 Aviso sonoro desligado"}</button>
              <button class="tl-mais-it zl-nav" role="menuitem" onclick="alternarNavZap()" aria-pressed="${navZapLigado() && window.Notification && Notification.permission==="granted"}" title="notificação do navegador quando chega mensagem, com o CRM aberto">${navZapLigado() && window.Notification && Notification.permission==="granted"?"🖥 Notificação no navegador ligada":"🖥 Notificar no navegador"}</button>
              <button class="tl-mais-it zl-push" role="menuitem" onclick="alternarPushZap()" aria-pressed="${pushZapLigado()}" title="notificação no celular ou no computador, também com o CRM fechado">${pushZapLigado()?"📱 Aviso neste aparelho ligado":"📱 Avisar neste aparelho"}</button>
              <button class="tl-mais-it zl-hist" role="menuitem" onclick="historicoTodasZap()" title="pede ao celular as mensagens que faltam nas conversas dos últimos 3 dias">Buscar histórico no celular</button>
              <button class="tl-mais-it zl-hora" role="menuitem" onclick="horarioAvisos()" title="das quantas às quantas o aviso chega no aparelho">Horário dos avisos: ${horaAvisosTxt()}</button>
-             <button class="tl-mais-it zl-link ${zapFiltro==="fim"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="fim">Encerradas${zapFiltro==="fim"?` (${cs.length})`:""}</button>
              ${visiveis.some(semResp24Zap)?`<button class="tl-mais-it zl-link ${zapFiltro==="24h"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="24h" title="a última mensagem é do cliente, há mais de 24 h; escolha o responsável no filtro de atendente (F819)">Sem resposta há mais de 24 h (${visiveis.filter(semResp24Zap).length})</button>`:""}
              ${visiveis.some(c=>c.automatica)?`<button class="tl-mais-it zl-link ${zapFiltro==="auto"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="auto" title="robô de outra empresa (F272)">Automáticas${zapFiltro==="auto"?` (${cs.length})`:""}</button>`:""}
-             ${gestor?`<button class="tl-mais-it zl-link ${zapPainelAberto?"on":""}" role="menuitem" onclick="abrirPainelZap()" title="Painel da equipe"><span aria-hidden="true">Equipe</span><span class="sr-only">Painel da equipe</span></button>`:""}
+             ${gestor?`<button class="tl-mais-it zl-link ${zapPainelAberto?"on":""}" role="menuitem" onclick="abrirPainelZap()" title="Painel da equipe"><span aria-hidden="true">Painel</span><span class="sr-only">Painel da equipe</span></button>`:""}
            </span></details></div>
        ${zapComProblema()?`<button class="zap-estado ruim zl-faixa" onclick="abrirConexaoZap()" title="conexão do WhatsApp: ${esc(p.txt)}"><i style="background:${p.cor}"></i><span>${esc(p.txt)}</span><b>${cfgApp("zap_qr")?"Ler QR code":"Corrigir conexão"}</b></button>`:""}
        ${dicaZapHtml()}
        <label class="zl-busca">${zic("busca")}<input type="search" id="zl-busca" value="${esc(zapBusca)}"
          placeholder="Nome, telefone ou mensagem" aria-label="Buscar em todas as conversas"></label>
-       <div class="zl-filas${filtros.length>4?" cinco":""}" role="tablist" aria-label="Filas" style="grid-template-columns:repeat(${filtros.length},${filtros.length>4?"auto":"minmax(0,1fr)"})">${filtros.map(([f,r])=>{
+       <div class="zl-filas${filtros.length>4?" cinco":""}" role="tablist" aria-label="Filas" style="grid-template-columns:${filtros.length>5?"repeat(3,minmax(0,1fr))":`repeat(${filtros.length},${filtros.length>4?"auto":"minmax(0,1fr)"})`}">${filtros.map(([f,r])=>{
           const n = visiveis.filter(c=>naAba(f,c)).length;
-          return `<button role="tab" aria-selected="${zapFiltro===f}" class="${zapFiltro===f?"on":""} ${f}" data-zf="${f}">${r}${n?` <span class="n">${n}</span>`:""}</button>`;
+          return `<button role="tab" aria-selected="${zapFiltro===f}" class="${zapFiltro===f?"on":""} ${f}" data-zf="${f}" title="${DICA_ABA[f]}">${r}${n&&f!=="fim"?` <span class="n">${n}</span>`:""}</button>`;
         }).join("")}</div>
        <div class="zl-chips">
          <button class="zl-chip ${zapChips.naoLidas?"on":""}" data-zch="naoLidas" aria-pressed="${zapChips.naoLidas}">Não lidas</button>

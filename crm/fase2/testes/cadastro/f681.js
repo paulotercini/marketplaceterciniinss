@@ -44,7 +44,7 @@ const T = { zap_conversas: [{ id: CONV, telefone: "5500000000001", chave: "00000
       await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
       await p.waitForSelector("#app.logado");
       await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId);
-      await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+      await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
       await p.waitForSelector(".zap-conv");
       await p.click(".zap-conv");
       await p.waitForSelector("#zap-txt");

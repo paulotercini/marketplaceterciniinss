@@ -1133,6 +1133,17 @@ console.log("F1020 ok");
   console.log("F1060 ok");
 }
 {
+  // F1245 · o expediente de Configurações vale sobre o fixo; par inválido é ignorado
+  const { respostaFalarAdvogado: f, lerExpedientes } = await import("../../zap_plantao/index.ts");
+  const advs = ["*Dr. Paulo Tercini:*"], fe = { desde: "2026-12-24", ate: "2027-01-03", abertaDesde: "", extra: [] };
+  const oito = new Date("2026-12-07T08:30:00-03:00");
+  assert.doesNotMatch(f("falar com o Dr. Paulo", null, advs, oito, fe).resposta, /Vou transferir/, "fixo: 9h");
+  assert.match(f("falar com o Dr. Paulo", null, advs, oito, { ...fe, exp: lerExpedientes('{"paulo":[480,1020]}') }).resposta, /Vou transferir/);
+  assert.deepEqual(lerExpedientes('{"paulo":[900,600],"marcos":[660,1020]}'), { marcos: [660, 1020] });
+  assert.deepEqual(lerExpedientes("x"), {});
+  console.log("F1245 ok");
+}
+{
   const { regras } = await import("../../zap_plantao/index.ts");
   assert.match(regras(), /nunca prometa "ainda hoje"/, "F1021 · sem prazo de resposta");
   assert.doesNotMatch(regras(), /no expediente, assim que possível/);

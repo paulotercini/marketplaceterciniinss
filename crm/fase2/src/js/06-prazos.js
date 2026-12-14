@@ -505,7 +505,7 @@ function quantosNoAcervo(){
                      d.setDate(d.getDate()-dias); return d.toLocaleDateString("sv"); })();
   // 11.92 · ADM-04: o caso parado e sem ação conta uma vez só (antes as duas listas se somavam)
   return ativos().filter(k=>{ const u=ultimoRegistro(k); return !u || u<=lim
-    || (!k.prazo && !k.exigencia_prazo && !(D.tarefasPorCaso.get(k.id)||[]).length); }).length;
+    || semProximoPasso(k); }).length;
 }
 
 // ── F144 · A AGENDA DO VISUAL NOVO (mock do Paulo, 27.09.2026) ────────────
@@ -885,7 +885,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    ${visao==="meudia" && (!filtroDia || filtroDia===eu.id) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
+    ${visao==="meudia" && d===hj && (it.tc || minhaVisao()) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small>${(h=>h?`<small class="md-hora-pl">${h}</small>`:"")(horaDoItem(it))}</span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
@@ -1062,6 +1062,7 @@ function renderAgendaV10(qual){
   document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + avisoSeMeuDia(planej) + (planej ? "" : faixaFatalDia(col, hj)) + contaMob + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
+  if(!planej) ligarArrastoHora();   // F1260
   document.querySelectorAll("[data-agcol]").forEach(b=>b.onclick=()=>{
     if(planej) filtroPlanColab=b.dataset.agcol||null; else filtroDia=b.dataset.agcol||null;
     limAg={}; render(); });
@@ -1114,14 +1115,17 @@ function reagendarVencidas(lote){
 // ir ao To Do pela ponte, todo apagado; o retorno do To Do anda como no "Em análise": o To Do só o troca quando a data dele mudar)
 function moverData(i, data){
   const pat = (tab, id, c) => api(`/rest/v1/${tab}?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)});
-  if(i.tc){ const t = i.tc, antes = t.lembrar_em, f = t.ids && t.ids.length > 1 ? t.ids : null; t.lembrar_em = data;   // F1107 · a tarefa de vários atribuídos muda a data de todos
+  if(i.tc){ const t = i.tc, antes = t.lembrar_em, f = t.ids && t.ids.length > 1 ? t.ids : null;   // F1107 · a tarefa de vários atribuídos muda a data de todos
+    // F1230 · as cópias da ficha (aba Lembretes) e das listas recebem a data junto: a linha do cartão é uma cópia à parte
+    const mem = d => { t.lembrar_em = d; for(const x of [...(D.tarefasFicha||[]), ...((D.tarefasPorCaso && D.tarefasPorCaso.get(t.caso_id))||[])]) if((f||[t.id]).includes(x.id)) x.lembrar_em = d; };
     const pt = c => f ? api(`/rest/v1/andamento_tarefas?id=in.(${f.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(c)}) : pat("andamento_tarefas", t.id, c);
-    return {p:pt({lembrar_em:data}), undo:()=>{ t.lembrar_em = antes; return pt({lembrar_em:antes}); }}; }
+    mem(data); if(antes!==data) histRegistrar("tarefa", t.caso_id, "editar", {ids:f||[t.id], lembrar_em:antes}, {lembrar_em:data}, "data da tarefa");
+    return {p:pt({lembrar_em:data}), undo:()=>{ mem(antes); return pt({lembrar_em:antes}); }}; }
   if(i.t){ const t = i.t, antes = t.prazo; t.prazo = data;
     return {p:pat("tarefas", t.id, {prazo:data}), undo:()=>{ t.prazo = antes; return pat("tarefas", t.id, {prazo:antes}); }}; }
   const k = i.k, antes = {prazo:k.prazo, ronda:k.ronda}, d = (k.ronda||{}).despacho;
   const campos = {prazo:data, ...(i.selo==="Volta à fila" && d ? {ronda:{...(k.ronda||{}), despacho:{...d, prazo:data, todo:null}}} : {})};
-  const p = patchCaso(k.id, campos); Object.assign(k, campos);
+  histCaso(k, {prazo:data}); const p = patchCaso(k.id, campos); Object.assign(k, campos);
   return {p, undo:()=>{ Object.assign(k, antes); return patchCaso(k.id, {prazo:antes.prazo, ...(campos.ronda ? {ronda:antes.ronda||{}} : {})}); }};
 }
 async function aplicarReagendar(data){

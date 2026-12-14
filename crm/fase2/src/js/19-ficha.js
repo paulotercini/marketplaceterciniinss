@@ -633,7 +633,7 @@ function verDocsDossie(cliId){
       <div class="meio-sub" style="font-weight:600;margin-bottom:4px">${esc(f)} (${ds.length})</div>
       ${ds.map(([a, arq])=>`<div class="arq-it">
         <button class="arq-abrir" onclick="abrirAnexo('${a.id}')" title="abrir o documento">${esc(arq)}</button>
-        <span class="meio-sub">${a.texto ? "com texto" : a.paginas!=null ? "digitalizado" : "em leitura"}</span></div>`).join("")}
+        <span class="meio-sub">${a.texto ? "com texto" : a.paginas!=null ? "digitalizado" : "em leitura"}</span>${botoesArq(a)}</div>`).join("")}
     </div>`).join("")}`);
 }
 // Onda 0 · a extensão entrega o PDF sem texto. A ficha lê o texto de cada

@@ -335,6 +335,8 @@ async function novoAndamento(casoUnico){
   // F1107 · a atribuição é da tarefa; o caso só recebe a primeira pessoa quando ainda não tem ninguém atribuído
   const atrNova = tfAtrMudou && !(D.atrDoCaso.get(casoId)||[]).length ? quemSel : null;
   const provs = painel ? provsLer() : [];
+  // F1259 · os retornos abertos ANTES desta anotação; a recepção (anotação simples) não mexe neles
+  const passoRs = painel && !soAnotacao() ? retornoDaLinha(casoId) : [], passo = escPassoV;
   if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
@@ -382,6 +384,7 @@ async function novoAndamento(casoUnico){
     catch(e){ aviso("⚠ a tarefa do prazo não gravou: "+String(e.message||e).slice(0,80)); } }
   // data sem pessoa: quem escreveu "cobrar em 30 dias" quer ELE MESMO lembrar
   let tfCriouLembrete = false;   // F73: o detector do texto não duplica o tf-box
+  let passoFeito = 0;
   let executores = [];
   if(and && document.getElementById("tf-box")){
     const pessoas = (tfQuem&&tfQuem.length) ? tfQuem : (tfData ? [eu.id] : []);
@@ -403,8 +406,11 @@ async function novoAndamento(casoUnico){
     }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
     if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
     const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";
+    // F1259 · Concluir, ou a data nova, dá baixa no retorno anterior: um retorno aberto por vez, como no To Do
+    if(passoRs.length && (passo==="concluir" || (tfData && tfNatureza))) passoFeito = await concluirRetornos(passoRs);
     tfQuem=null; tfData=undefined; tfNatureza="compromisso";
   }
+  escPassoV = "manter";
   tfTocado = tfAtrMudou = false;
   // quem está ATRIBUÍDO ao caso fica sabendo (é essa a função do Atribuído a),
   // além de quem for citado com @ no texto
@@ -492,7 +498,8 @@ async function novoAndamento(casoUnico){
       aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
     } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
   }
-  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou);
+  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou
+    +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
 }
 
@@ -529,6 +536,7 @@ async function apagarAndamento(id, jaNoTodo){
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({excluir:true})}); }catch(e){ return aviso("Não apagou: tente de novo"); }
     for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
+    if(a) histRegistrar("anotacao", a.caso_id, "excluir", {marcada:true, and:{id}}, null, trechoAnot(a.texto));
     avisoDesfazer("Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso", async ()=>{
       await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
       for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
@@ -539,6 +547,7 @@ async function apagarAndamento(id, jaNoTodo){
     const ts = a && D.tarefasPorCaso.get(a.caso_id), suas = (ts||[]).filter(t=>t.andamento_id===id);
     if(ts) D.tarefasPorCaso.set(a.caso_id, ts.filter(t=>t.andamento_id!==id));
     if(D.and30) D.and30 = D.and30.filter(b=>b.id!==id);
+    if(a && a.texto) histRegistrar("anotacao", a.caso_id, "excluir", {and:a, tarefas:suas}, null, trechoAnot(a.texto));
     const msg = m ? "Prazo apagado: fica no histórico do caso" : "Anotação apagada: fica no histórico do caso";
     // sem o texto (linha só do and30) não há o que regravar
     if(!(a && a.texto)) aviso(msg);
@@ -596,17 +605,21 @@ async function verApagadas(casoId){
   try{ ls = await api(`/rest/v1/andamentos_apagados?caso_id=eq.${casoId}&select=*&order=apagado_em.desc&limit=200`); }
   catch(e){ return aviso("O histórico das anotações apagadas ainda não está disponível"); }
   // a replicada no To Do fica marcada (excluir) até a sincronização tirar o texto de lá e apagá-la
-  const marcadas = (await api(`/rest/v1/andamentos?caso_id=eq.${casoId}&excluir=eq.true&select=id,autor_id,texto,criado_em&order=criado_em.desc`).catch(()=>[])||[])
+  const marcadas = (await api(`/rest/v1/andamentos?caso_id=eq.${casoId}&excluir=eq.true&select=id,caso_id,autor_id,texto,criado_em&order=criado_em.desc`).catch(()=>[])||[])
     .map(x=>({...x, apagado_por:x.autor_id, apagado_em:null}));
-  ls = [...marcadas, ...(ls||[])];
+  // F1243 · a já restaurada (o andamento existe de novo) sai da lista
+  const ex = (ls||[]).length ? await api(`/rest/v1/andamentos?id=in.(${[...new Set(ls.map(x=>x.andamento_id))].join(",")})&select=id`).catch(()=>[]) : [];
+  const vivos = new Set((ex||[]).map(x=>x.id));
+  ls = [...marcadas, ...(ls||[]).filter(x=>!vivos.has(x.andamento_id))];
+  D._apagadasLista = ls;
   const eds = (await api(`/rest/v1/andamentos_editados?caso_id=eq.${casoId}&select=*&order=editado_em.desc&limit=200`).catch(()=>[])) || [];
   const nome = id => ((D.colPorId.get(id)||{}).nome||"").split(" ")[0] || "alguém";
   const tfs = x => (x.tarefas||[]).map(t=>`${t.natureza==="fatal"?"prazo fatal":t.papel==="revisa"?"revisão":"tarefa"} de ${esc(nome(t.colaborador_id))}${t.lembrar_em?` para ${esc(fmt(t.lembrar_em))}`:""}${t.concluida_em?" (concluída)":""}`).join("; ");
   caixa(`<h3 style="margin:0 0 4px">Anotações apagadas <small class="meio-sub">· ${esc(tituloCaso(k))}</small></h3>
-    <p class="meio-sub" style="margin:0 0 8px">Quem escreveu pode apagar a anotação ou o prazo. Ela sai das anotações e fica aqui.</p>
-    ${(ls||[]).length ? `<ul class="apagadas">${ls.map(x=>`<li class="apagada">
+    <p class="meio-sub" style="margin:0 0 8px">Quem escreveu pode apagar a anotação ou o prazo. Ela sai das anotações e fica aqui, e Restaurar a devolve ao caso.</p>
+    ${(ls||[]).length ? `<ul class="apagadas">${ls.map((x,i)=>`<li class="apagada">
       <div class="meio-sub">Escrita por <b>${esc(nome(x.autor_id))}</b> em ${esc(fmtTS(x.criado_em))} · apagada${x.apagado_por?` por <b>${esc(nome(x.apagado_por))}</b>`:""}${x.apagado_em ? ` em ${esc(fmtTS(x.apagado_em))} às ${esc(new Date(x.apagado_em).toLocaleTimeString("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit"}))}` : "; o texto ainda consta no Microsoft To Do"}</div>
-      <div class="apagada-txt">${esc(x.texto||"")}</div>${tfs(x)?`<div class="meio-sub">Tinha: ${tfs(x)}</div>`:""}</li>`).join("")}</ul>`
+      <div class="apagada-txt">${esc(x.texto||"")}</div>${tfs(x)?`<div class="meio-sub">Tinha: ${tfs(x)}</div>`:""}${podeRestaurar(x)?`<button class="btn-mini" onclick="restaurarApagada(${i})" title="Devolve a anotação ao caso, com as tarefas que tinha">Restaurar</button>`:""}</li>`).join("")}</ul>`
       : `<p class="meio-sub">Nenhuma anotação apagada neste caso.</p>`}
     ${eds.length ? `<h3 style="margin:12px 0 4px">Anotações editadas</h3><ul class="apagadas">${eds.map(x=>`<li class="apagada">
       <div class="meio-sub">Versão anterior, substituída por <b>${esc(nome(x.editado_por))}</b> em ${esc(fmtTS(x.editado_em))}</div>
@@ -1013,7 +1026,12 @@ async function salvarAvisado(evId, comAtendimento){
 // Amanda conferem -> nasce a tarefa de conferência final para o Paulo; o
 // Paulo confere e a corrente fecha. Papéis por NOME (não por inicial).
 const colPorNome = rx => equipeAtiva().find(c=>rx.test(dsa(c.nome)));
-function proximoElo(quemId){
+function proximoElo(quemId, p){
+  // F1246 · lançado pelo + Honorários: quem recebeu passa ao conferente cruzado (Marcos e Amanda entre si; Paulo, Amanda)
+  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1){
+    const cf = conferenteDe(quemId);
+    if(cf && cf.id!==quemId) return {alvos:[cf], rotulo:"conferir o pagamento"};
+  }
   const nome = dsa((D.colPorId.get(quemId)||{}).nome||"");
   if(/andre|ingrid/.test(nome))
     return {alvos:[colPorNome(/marcos/), colPorNome(/amanda/)].filter(Boolean).filter(c=>c.id!==quemId),
@@ -1033,9 +1051,14 @@ function casoDaParcela(p){
   // o "recebido" pergunta de qual caso ela é
   return casoDoPgto(p);
 }
-async function correnteConferencia(casoId, resumo){
-  if(!casoId) return;                 // parcela solta: nada onde escrever
-  const {alvos, rotulo} = proximoElo(eu.id);
+async function correnteConferencia(casoId, resumo, p){
+  if(!casoId){                        // parcela solta: só a do + Honorários segue, em tarefas sem caso (F1246)
+    if(!p || !p.recebido_por || !p.cliente_id) return;
+    const {alvos, rotulo} = proximoElo(eu.id, p);
+    for(const a of alvos) await tarefaSemCaso(p, `${resumo}: ${rotulo}`, a.id);
+    return;
+  }
+  const {alvos, rotulo} = proximoElo(eu.id, p);
   if(!alvos.length) return;
   try{
     const [novo]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -1053,18 +1076,21 @@ async function correnteConferencia(casoId, resumo){
 }
 // o "✔ conferi": baixa TODAS as tarefas 💰 abertas do caso (a dupla de
 // conferentes conta como uma etapa só) e chama o próximo elo
-async function elosDepoisDeConferir(casoId, resumo){
-  if(!casoId) return;
+async function elosDepoisDeConferir(casoId, resumo, p){
+  if(!casoId){ if(p && p.recebido_por){ await baixarTarefasSemCaso(p); await correnteConferencia(null, resumo, p); } return; }
+  await baixarTarefasDinheiro(casoId);
+  await correnteConferencia(casoId, resumo, p);
+}
+async function baixarTarefasDinheiro(casoId){
   for(const t of [...(D.tarefasPorCaso.get(casoId)||[])].filter(t=>!t.concluida_em)){
-    const and=(D._andsFicha||[]).find(x=>x.id===t.andamento_id);
-    if(and && /^💰 /.test(and.texto||"")){
+    const tx=((D._andsFicha||[]).find(x=>x.id===t.andamento_id)||{}).texto ?? textoDoAndamento(t.andamento_id) ?? "";   // F1246 · a tarefa criada fora da ficha aberta
+    if(/^💰 /.test(tx)){
       await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({concluida_em:new Date().toISOString()})}).catch(()=>{});
       t.concluida_em=new Date().toISOString();
       D.tarefasPorCaso.set(casoId,(D.tarefasPorCaso.get(casoId)||[]).filter(x=>x.id!==t.id));
     }
   }
-  await correnteConferencia(casoId, resumo);
 }
 async function novoPgto(){
   const casoId=document.getElementById("np-caso").value;
@@ -1162,6 +1188,11 @@ async function reabrirCaso(casoId){
   aviso(`Caso reaberto — de volta a ${lista} ✔`);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
 }
+// F1229 · motivos do encerramento sem êxito, lista fechada para a contagem da produção
+const MOTIVOS_ENC = ["Sem incapacidade na perícia","Falta de qualidade de segurado","Falta de carência","Tempo de contribuição insuficiente",
+  "Idade não atingida","Renda acima do limite","Falta de documento","Cliente desistiu","Perda de prazo","Outro"];
+// shortcut: a instância sai da fase do caso no encerramento; caso fundido de várias fases conta a última
+const instanciaDoCaso = k => /judic|sentenc|tribun|cumpr/.test(k.fase||"") || k.processo ? "judicial" : /consel|crps|recurso/.test(k.fase||"") || (k.crps_nups||[]).length ? "crps" : "inss";
 function janelaEncerrar(casoId){
   fecharJanela();
   const k=D.casoPorId.get(casoId);
@@ -1171,6 +1202,7 @@ function janelaEncerrar(casoId){
     <h3>✔ Encerrar: ${esc(tituloCaso(k))}</h3>
     <p class="meio-sub">Qual foi o resultado?</p>
     <div class="form-linha">${Object.entries(ROT).map(([r,n])=>`<button class="btn-res" data-res="${r}">${n}</button>`).join("")}</div>
+    <label id="jan-mot" style="display:none;margin-top:10px">Motivo <select id="jan-motivo"><option value="">escolha o motivo</option>${MOTIVOS_ENC.map(m=>`<option>${m}</option>`).join("")}</select></label>
     <div id="jan-hon" style="display:none;margin-top:12px;border-top:1px solid var(--borda);padding-top:10px">
       <p class="meio-sub">O caso gerou honorários?</p>
       <div class="form-linha">
@@ -1198,7 +1230,11 @@ function janelaEncerrar(casoId){
     resultado=b.dataset.res;
     div.querySelectorAll("[data-res]").forEach(x=>x.style.outline = x===b ? "2px solid var(--azul)" : "");
     document.getElementById("jan-hon").style.display="block";
+    document.getElementById("jan-mot").style.display = ["indeferido","desistencia"].includes(resultado) ? "block" : "none";
   });
+  // F1229 · os dados da produção: resultado (coluna própria), motivo, instância e acompanhamento
+  const encDados=()=>{ const m=document.getElementById("jan-motivo"); return {motivo:(["indeferido","desistencia"].includes(resultado) && m && m.value)||null,
+    instancia:instanciaDoCaso(k), beneficio:k.especie||k.beneficio||null, acompanha:false}; };
 
   // pergunta 3, no lugar da janela: abrir o próximo caso deste cliente?
   const perguntaCasoNovo=(feito)=>{
@@ -1210,6 +1246,7 @@ function janelaEncerrar(casoId){
         encerra um requerimento e o próximo já começa.</p>
       <div class="form-linha" style="margin-top:10px">
         <button id="jan-novo" title="＋ Abrir caso novo"><span aria-hidden="true">＋ Caso</span><span class="sr-only">＋ Abrir caso novo</span></button>
+        ${ehIncapacidade(k) ? `<button id="jan-acomp" title="o caso fica encerrado; abre um pré-caso ligado a ele com a providência e a data">Acompanhar</button>` : ""}
         <button class="btn-mini" id="jan-nao">agora não</button>
       </div>
     </div>`;
@@ -1220,6 +1257,8 @@ function janelaEncerrar(casoId){
       const ben=document.getElementById("nk-ben");
       if(ben){ ben.value=k.beneficio||""; ben.focus(); }
     };
+    const bAc=document.getElementById("jan-acomp");
+    if(bAc) bAc.onclick=async()=>{ fecharJanela(); plim(); await acompanharCaso(k.id); };
     document.getElementById("jan-nao").onclick=()=>{
       fecharJanela(); plim(); montarSidebar();
       if(clienteAberto) abrirFicha(clienteAberto);
@@ -1233,11 +1272,11 @@ function janelaEncerrar(casoId){
     k.encerrado_por=eu.id;
     // quem encerrou fica no caso; num banco sem a coluna (schema atrasado),
     // grava sem ela em vez de deixar o caso aberto
-    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id};
+    const corpo={fase:"encerrado", resultado, encerrado_em:k.encerrado_em, encerrado_por:eu.id, encerramento:encDados()};
     try{
-      await patchCaso(k.id, corpo);
+      await patchCaso(k.id, corpo); k.encerramento=corpo.encerramento;
     }catch(e){
-      delete corpo.encerrado_por; k.encerrado_por=null;
+      delete corpo.encerrado_por; delete corpo.encerramento; k.encerrado_por=null;
       await patchCaso(k.id, corpo);
     }
     await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -1256,7 +1295,9 @@ function janelaEncerrar(casoId){
     if(!resultado) return aviso("Escolha o resultado primeiro");
     if(!modoSegue){
       k.fase="pagamento"; k.resultado=resultado;
-      await patchCaso(k.id, {fase:"pagamento", resultado});
+      const enc=encDados();
+      try{ await patchCaso(k.id, {fase:"pagamento", resultado, encerramento:enc}); k.encerramento=enc; }
+      catch(e){ await patchCaso(k.id, {fase:"pagamento", resultado}); }
     } else {
       k.resultado=resultado;
       await patchCaso(k.id, {resultado});

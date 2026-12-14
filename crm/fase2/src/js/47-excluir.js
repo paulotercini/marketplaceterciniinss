@@ -21,7 +21,8 @@ async function gravarExcluidoCli(c, valor){
 async function excluirCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeExcluir()) return;
   if(!await confirmar(`Excluir o caso "${tituloCaso(k)}"?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. A tarefa no To Do, o WhatsApp e a agenda não mudam.`)) return;
-  try{ await gravarExcluidoCaso(k.id, marcaExclusao()); }
+  const m = marcaExclusao();
+  try{ await gravarExcluidoCaso(k.id, m); histRegistrar("caso", k.id, "excluir", null, m); }
   catch(e){ return aviso("Não foi possível excluir o caso. Tente de novo."); }
   casoSel = null; await recarregarExclusao();
   avisoDesfazer("Caso excluído.", async()=>{ await gravarExcluidoCaso(k.id, null); await recarregarExclusao(); });
@@ -30,7 +31,8 @@ async function excluirCliente(cliId){
   const c = D.cliPorId.get(cliId); if(!c || !podeExcluir()) return;
   const n = (D.casosDoCliente.get(cliId)||[]).length;
   if(!await confirmar(`Excluir o cadastro de ${c.nome||"cliente"}${n?` e os ${n} caso(s) dele`:""}?\n\nEle sai das listas e da pesquisa e fica em Excluídos, com seu nome e a data. A tarefa no To Do, o WhatsApp e a agenda não mudam.`)) return;
-  try{ await gravarExcluidoCli(c, marcaExclusao()); }
+  const m = marcaExclusao();
+  try{ await gravarExcluidoCli(c, m); histRegistrar("cliente", c.id, "excluir", null, m); }
   catch(e){ return aviso("Não foi possível excluir o cadastro. Tente de novo."); }
   fecharCaixa(); casoSel = null; await recarregarExclusao();
   avisoDesfazer("Cadastro excluído.", async()=>{ await gravarExcluidoCli(c, null); await recarregarExclusao(); });
@@ -40,13 +42,16 @@ async function restaurarExcluido(tipo, id){
   try{
     if(tipo==="cli"){ const c = ex.clientes.find(x=>x.id===id); if(c) await gravarExcluidoCli(c, null); }
     else await gravarExcluidoCaso(id, null);
+    histRegistrar(tipo==="cli"?"cliente":"caso", id, "restaurar");
   }catch(e){ return aviso("Não foi possível restaurar. Tente de novo."); }
   fecharCaixa(); await recarregarExclusao(); aviso("Restaurado.");
 }
 function botaoExcluirFicha(cliId){
   if(!podeExcluir()) return "";
   return `<button class="btn-mini" onclick="excluirCliente('${cliId}')" title="Excluir este cadastro e os casos dele (volta pelo Desfazer ou por Excluídos)">Excluir<span class="sr-only"> cadastro</span></button>`
-    + `<button class="btn-mini" onclick="verExcluidos()" title="Cadastros e casos excluídos, com quem excluiu e quando">Excluídos</button>`;
+    + `<button class="btn-mini" onclick="verExcluidos()" title="Cadastros e casos excluídos, com quem excluiu e quando">Excluídos</button>`
+    + `<button class="btn-mini" onclick="juntarCadastro('${cliId}')" title="Juntar este cadastro a outro da mesma pessoa">Juntar</button>`
+    + `<button class="btn-mini" onclick="verHistorico('cliente','${cliId}')" title="Alterações feitas neste cadastro, com Reverter">Histórico</button>`;
 }
 function verExcluidos(){
   const ex = D.excluidos||{clientes:[],casos:[]};

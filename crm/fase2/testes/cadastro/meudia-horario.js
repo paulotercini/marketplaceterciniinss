@@ -27,7 +27,7 @@ const SUPA = "https://ficticio.supabase.co";
     if (/functions\/v1\/anotacao_ia/.test(u)) { ia.push(JSON.parse(rota.request().postData() || "{}"));
       return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ cliente: "", caso_id: "", anotacao: "Juntada: laudo entregue no balcão.",
         juntada: true, lembrete_data: "2099-01-15", lembrete_texto: "ligar ao cliente", data_duvidosa: true, motivo_duvida: "sexta sem data" }) }); }
-    if (/meudia_horario/.test(u) && rota.request().method() !== "GET") gravou.push(rota.request().method() + " " + (rota.request().postData() || u));
+    if (/meudia_horario|andamento_tarefas/.test(u) && rota.request().method() !== "GET") gravou.push(rota.request().method() + " " + (rota.request().postData() || u));
     if (rota.request().method() !== "GET") return rota.fulfill({ status: 201, contentType: "application/json", body: "[]" });
     const t = (u.match(/\/rest\/v1\/([a-z_]+)/) || [])[1];
     return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(FIX[t] || []) });
@@ -56,11 +56,22 @@ const SUPA = "https://ficticio.supabase.co";
     s2.value = ""; await gravarHora(s2);
     return {temSel: !!sel, rot: sel && sel.options[0].textContent, per: [...d1.querySelectorAll(".md-per")].map(h=>h.textContent),
       ordem: [...d1.querySelectorAll("li")].map(l=>l.classList.contains("md-atend") ? "at" : l.textContent.includes("15:00") ? "a" : "b"),
-      ops: [ops[0], ops.at(-1)], depois, tirou: !mapaHora().has(chaveHora(a))};
+      ops: [ops[0], ops[1]], depois, tirou: !mapaHora().has(chaveHora(a))};
+  });
+  // F1260 · "14h" na anotação, a tarefa do CRM em lembrar_hora e o choque com o atendimento
+  const r2 = await p.evaluate(async () => {
+    const txt = ["ligar às 14h", "retorno 9h30", "às 10:40", "prazo 10/12", "3h de trabalho", "sem hora"].map(horaDoTexto);
+    const k = ativos()[0], tc = {id: "tf-hora", caso_id: k.id, colaborador_id: eu.id, lembrar_em: hoje(), lembrar_hora: null, andamento_id: "x"};
+    D.tarefasPorCaso.set(k.id, [...(D.tarefasPorCaso.get(k.id)||[]), tc]);
+    await gravarHoraChave("tctf-hora", "14:15");
+    const it = {data: hoje(), k, cli: D.cliPorId.get(k.cliente_id), tc, quem: [], donos: []};
+    return {txt, hora: horaEscolhida(it), lembrar: tc.lembrar_hora};
   });
   conf("a linha do Meu Dia tem o seletor Hora", r.temSel && r.rot === "Hora");
-  conf("Manhã (atendimento), Tarde (15h) e Sem horário", r.per.join("|") === "Manhã|Tarde|Sem horário" && r.ordem.join(",") === "at,a,b");
-  conf("opções de 30 em 30 min no expediente", /^\d\d:(00|30)$/.test(r.ops[0]) && /^\d\d:(00|30)$/.test(r.ops[1]));
+  conf("F1260 · com hora em ordem (atendimento 9h, item 15h) e depois Ao longo do dia", r.per.join("|") === "Ao longo do dia" && r.ordem.join(",") === "at,a,b");
+  conf("F1260 · opções de 15 em 15 min no expediente", /^\d\d:\d\d$/.test(r.ops[0]) && (+r.ops[1].slice(3) - +r.ops[0].slice(3) + 60) % 60 === 15);
+  conf("F1260 · '14h' na anotação vira hora; data e duração não", r2.txt.join(",") === "14:00,09:30,10:45,,,", r2.txt);
+  conf("F1260 · a tarefa do CRM grava a hora em lembrar_hora", r2.lembrar === "14:15" && r2.hora === "14:15" && gravou.some(g => g.startsWith("PATCH") && g.includes('"lembrar_hora":"14:15"')));
   conf("escolher grava em meudia_horario", r.depois === "10:00" && gravou.some(g => g.startsWith("POST") && g.includes('"hora":"10:00"')));
   conf("Tirar apaga o horário", r.tirou && gravou.some(g => g.startsWith("DELETE")));
   // a tarefa do CRM no dia do To Do mostra a atribuição do caso (a do To Do), não a do autor da tarefa

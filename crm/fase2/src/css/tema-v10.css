@@ -345,8 +345,9 @@ html[data-tema="v10"] .tf-nt.on{background:var(--laranja-f);border-color:var(--l
 html[data-tema="v10"] .tf-nt[data-nat="lembrete"].on{background:var(--p-ambar-3);border-color:var(--cinza-claro);color:var(--cinza)}
 html[data-tema="v10"] .fixo-caso{border-radius:10px;border:none}
 /* F155 · a faixa do comentário fixo sobre as duas colunas, como nota em itálico */
-html[data-tema="v10"] .fixo-caso{margin:0 0 14px;padding:10px 14px;border-radius:0 10px 10px 0;border-left:3px solid var(--prox);align-items:center}
-html[data-tema="v10"] .fixo-caso .fixo-txt{font-style:italic;font-weight:500;font-size:14px}
+html[data-tema="v10"] .fixo-caso{margin:0 0 14px;padding:12px 16px;border-radius:0 10px 10px 0;border-left:4px solid var(--p-ambar-10);background:var(--p-ambar-5);color:var(--p-ambar-13);align-items:center}
+html[data-tema="v10"] .fixo-caso .fixo-txt{font-weight:600;font-size:15px}
+html[data-tema="v10"] .fixo-caso .fixo-de{color:var(--p-ambar-12)}
 html[data-tema="v10"] .fixar-caso{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;padding:4px 10px;border:1px dashed var(--borda);border-radius:8px;background:none;color:var(--cinza);font-size:12px;cursor:pointer}
 @media (hover:hover){html[data-tema="v10"] .fixar-caso:hover{color:var(--prox);border-color:var(--prox)}}
 html[data-tema="v10"] .painel[data-p="2"] .caso{border:none;background:var(--p-ambar-3);border-radius:10px}
@@ -4866,6 +4867,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .tq-imp:hover{background:var(--fundo)}
 .tq-imp.on{color:var(--azul)}.tq-imp.on svg path{fill:currentColor}
 .tq-avs{display:inline-flex;gap:2px}
+.tq-bts{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 @media (pointer:coarse){.tq-imp{width:44px;height:44px}}
   /* F1109 · aviso fixo até 31/12/2026 (pedido do Paulo, 07.12): atribuição do CRM não vai ao To Do */
   #aviso-atrib-todo{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 1);pointer-events:none;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;background:var(--p-ambar-3);color:var(--p-vermelho-19);border-top:1px solid var(--p-vermelho-19)}
@@ -4904,7 +4906,11 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora-c{padding:0}
 .md-hora{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--texto2,var(--p-cinza-26));text-align:center;text-align-last:center;cursor:pointer;border-radius:8px}
 .md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
-.md-hora.passou{color:var(--p-vermelho-19)}
+.md-hora.passou{color:var(--p-ambar-3)}
+.md-hora-pl{display:block;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
+.md-ao-longo{margin-top:8px}
+.md-lin[draggable="true"]{cursor:grab}
+.md-lin.md-alvo{outline:2px dashed var(--azul,var(--p-petroleo-12));outline-offset:-2px}
 .md-hora:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px}
 /* F1180 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
 /* as colunas seguem a largura da ficha, não a da tela: com o Meu Dia aberto, três colunas apertariam */
@@ -4995,5 +5001,29 @@ html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="co
   .esc-tgs :is(.tipo-mais,.tipo-ch,.esc-tg,.esc-sep),.esc-pnl-pz,.esc-quando,.esc-quando + .esc-pes,.esc-rep,.esc-provs,.esc-dica,.escrever .tipo-fila,
   [onclick="arOrganizar()"],#ar-sug,#ar-ia){display:none!important}
 html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atribui e marca importante (Paulo, 12.12.2026) */
+.cor-pn .db-bts{flex-wrap:wrap}.cor-hist{margin:8px 0 0;padding-left:16px;font-size:13px}.cor-hist li{margin:2px 0}   /* F1231 */
+.cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.mh-sug{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;max-height:280px;overflow:auto}.mh-op{text-align:left;justify-content:flex-start}.mh-novo{font-style:italic}   /* F1246 */
+.cor-arq-lin{margin:8px 0 0;text-align:right}
+html[data-tema="v10"] .caso-arq .arq-cab{display:flex;align-items:center;gap:8px}   /* F1249 */
+html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:auto}
+/* F1249 · linha do Prazos e tarefas: selo de data, estrela, atribuição e botões; o resumo em uma linha embaixo, em letra menor */
+.tq .tq-it.tq-l2,html[data-tema="v10"] .caso-esq .tq-it.tq-l2{grid-template-columns:44px 28px auto minmax(0,1fr);gap:4px 8px;align-items:center}
+@media (pointer:coarse){.tq .tq-it.tq-l2{grid-template-columns:44px 44px auto minmax(0,1fr)}}
+.tq-l2 .pzc-dia{width:44px}.tq-l2 .tq-bts{justify-self:end}
+.tq-l2 > .tq-desc{grid-column:1/-1;font-size:12px}
+.tq-l2 .tq-tipo{font-weight:500;color:var(--texto)}.tq-l2.pzc-c-fatal .tq-tipo{color:var(--p-vermelho-19)}
+.tq-l2 .tq-venc{font-weight:500;color:var(--p-vermelho-19)}
+.tq .tq-it.tq-l2.tq-vencida{background:var(--p-vermelho-5)}.tq-l2.tq-vencida .pzc-dia{background:var(--p-branco);border-left-color:var(--p-vermelho-19)}.tq-l2.tq-vencida > .tq-desc{color:var(--p-vermelho-29)}
+.tq-l2.tq-urg .pzc-dia{border-left-color:var(--p-vermelho-19)}
+/* F1254 · + Tarefa: quem faz em caixas de marcar, lado a lado */
+.tq-quem{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px}.tq-quem legend{padding:0;margin-bottom:4px}.tq-quem label{display:inline-flex;align-items:center;gap:6px}
+/* F1259 · linha Próximo passo do Escrever e janela da conclusão */
+html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
+.tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
+html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
+/* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
+html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
 </head>

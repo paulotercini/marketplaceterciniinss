@@ -432,6 +432,7 @@ function criarPrazoDaEtapa(casoId){
 async function gravarInicioPrazo(casoId, data){
   fecharCaixa();
   const k = D.casoPorId.get(casoId); if(!k) return;
+  histCaso(k, {prazo_inicio: data || null});
   try{ await patchCaso(casoId, {prazo_inicio: data || null}); }
   catch(e){ return aviso(/prazo_inicio/.test(String(e.message||e))
     ? "⚠ O banco ainda não guarda o início: execute o schema_funcoes_todo.sql no Supabase" : "Não foi possível gravar o início"); }

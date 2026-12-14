@@ -62,10 +62,20 @@ async function aplicarTempoReal(){
 // busca de novo os dados da ficha aberta e repinta mantendo aba, rolagem e o que estava aberto
 async function reBuscarFicha(cliId){
   const ks = D.casosDoCliente.get(cliId)||[];
-  const [ands, creds, vincs, anexos, convs, tarefasF, zapsF, cliRow] = await buscarFicha(cliId, ks.map(k=>k.id).join(","));
+  // F1230 · as datas do caso vêm junto: com a ficha aberta a vigia não roda, e o cartão mostrava a data antiga do To Do
+  const [[ands, creds, vincs, anexos, convs, tarefasF, zapsF, cliRow], datas] = await Promise.all([buscarFicha(cliId, ks.map(k=>k.id).join(",")),
+    ks.length ? todas("casos", `select=id,prazo,todo_prazo&id=in.(${ks.map(k=>k.id).join(",")})`).catch(()=>[]) : []]);
   if(clienteAberto!==cliId || fichaOcupada()){ _rtPend.ficha = true; return; }
+  for(const r of datas){ const k = D.casoPorId.get(r.id); if(k){ k.prazo = r.prazo; k.todo_prazo = r.todo_prazo; } }
   D.anexos = anexos; fundirClienteDoBanco(cliId, (cliRow||[])[0]);
   D.convFicha = convs; D.zapFicha = zapsF; D.tarefasFicha = tarefasF; D._andsFicha = ands; D._ficha = {cliId, creds, vincs};
   retraduzirCrps(ands); _ultAnot.clear();
   repintarFicha();
 }
+// F1230 · a ficha aberta busca de novo ao voltar à frente, no máximo uma vez por minuto: a baixa dada fora desta tela (conector,
+// colega, To Do) não chegava, porque a vigia não roda com ficha aberta e o tempo real fecha fora do expediente e não ouve as tarefas
+let _fichaVistaEm = 0;
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden || !clienteAberto || !sessao || Date.now() - _fichaVistaEm < 60000 || fichaOcupada()) return;
+  _fichaVistaEm = Date.now(); reBuscarFicha(clienteAberto).catch(()=>{});
+});

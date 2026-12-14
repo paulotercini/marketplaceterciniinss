@@ -86,7 +86,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
     await p.waitForSelector("#app.logado");
     await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
-    await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+    await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
     await p.waitForSelector(".zap-conv"); await p.click(".zap-conv");
     await p.waitForSelector("#zap-msgs .zap-b");
     conf("o campo não usa field-sizing:content", (await campo()).fs !== "content");
