@@ -564,6 +564,12 @@ async function renderConfig(){
              ${cfgApp("zap_filtro_auto")==="sim"?"checked":""}> tira da fila a mensagem automática de outra empresa</label>
            <label class="cfg-ck" title="botões ✨ na conversa: resumo, rascunho de resposta e identificar o documento recebido; exige a chave ANTHROPIC_API_KEY na função zap_assistente"><input type="checkbox" id="cf-ia-equipe"
              ${cfgApp("zap_ia_equipe")==="sim"?"checked":""}> IA ajuda a equipe (resumo, rascunho e documento recebido)</label>
+           <label class="cfg-ck" title="quando a IA passa a conversa à equipe sem responder, ela deixa a pergunta pronta, com o tipo (data, situação, documento), e a conversa mostra o botão Responder pela IA; desligada, a pergunta é o assunto do aviso"><input type="checkbox" id="cf-ia-pergunta"
+             ${cfgApp("zap_ia_pergunta_pronta")==="sim"?"checked":""}> IA deixa a pergunta pronta para o Indicar à IA</label>
+           <label class="cfg-ck" title="o texto redigido pelo Indicar à IA não sai se tiver número, data, nome, valor ou frase de consequência jurídica que a indicação não traz; a divergência com o caso obriga a ver antes de enviar"><input type="checkbox" id="cf-indicar-conf"
+             ${(cfgApp("zap_indicar_conferencia")||"sim")==="sim"?"checked":""}> Indicar à IA confere o texto antes de enviar</label>
+           <label class="cfg-ck" title="depois do envio, o que foi informado pelo Indicar à IA vira anotação do caso com validade (a data vale até o dia seguinte; a situação, até o próximo andamento do portal; o resto, 30 dias) e a IA passa a usá-la; o Histórico do caso tem o Reverter"><input type="checkbox" id="cf-fato-aprendido"
+             ${cfgApp("zap_fato_aprendido")==="sim"?"checked":""}> o que o Indicar à IA informa vira anotação com validade</label>
            <label class="cfg-ck" title="a IA oferece e marca horário pelas vagas do Google Agenda em todas as conversas e remarca quem responde NÃO à confirmação; desligada, nenhuma das duas acontece"><input type="checkbox" id="cf-robo-agenda"
              ${cfgApp("zap_robo_agenda")==="sim"?"checked":""}> Agenda da IA: marca em todas as conversas e remarca quem responde NÃO</label>
            <label class="cfg-ck" title="a IA põe na lista de espera quem pede data mais cedo e oferece pelo WhatsApp a vaga liberada pelo cancelamento ou pela remarcação, uma pessoa por vez, no expediente"><input type="checkbox" id="cf-ia-espera"
@@ -840,6 +846,9 @@ function ligarConfig(){
   cfgSalva("cf-robo-ia","zap_robo_ia", el=>el.checked?"sim":"nao");
   cfgSalva("cf-filtro-auto","zap_filtro_auto", el=>el.checked?"sim":"nao");
   cfgSalva("cf-ia-equipe","zap_ia_equipe", el=>el.checked?"sim":"nao");
+  cfgSalva("cf-ia-pergunta","zap_ia_pergunta_pronta", el=>el.checked?"sim":"nao");   // F1257
+  cfgSalva("cf-indicar-conf","zap_indicar_conferencia", el=>el.checked?"sim":"nao");
+  cfgSalva("cf-fato-aprendido","zap_fato_aprendido", el=>el.checked?"sim":"nao");
   cfgSalva("cf-robo-agenda","zap_robo_agenda", el=>el.checked?"sim":"nao");
   cfgSalva("cf-ia-espera","zap_ia_espera", el=>el.checked?"sim":"nao");
   cfgSalva("cf-robo-noturno","zap_robo_noturno", el=>el.checked?"sim":"nao");

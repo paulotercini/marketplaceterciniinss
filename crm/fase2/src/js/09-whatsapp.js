@@ -169,6 +169,7 @@ function cartaoConversa(c){
         ${!cli?"":c.contato_nome?`<span class="zc-cli">Cliente <b>${esc(cli.nome.split(" ").slice(0,2).join(" "))}</b>${c.contato_relacao?` · ${esc(c.contato_relacao)}`:""}</span>`:""}
         ${r?`<span class="zc-ret" title="${esc(r.nota||"")}">Retorno ${diaZap(r.quando)} ${horaSP(r.quando)}</span>`:""}
         ${c.bot_ativo?`<span>Robô</span>`:""}
+        ${c.aguarda_indicar?`<span class="zc-ret zc-indicar" title="${esc(c.aguarda_indicar.pergunta||"")}">Aguarda Indicar</span>`:""}
       </div>
     </div></div>`;
 }
@@ -423,6 +424,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          </div>
        </div>
        ${faixaTransfZap(c)}
+       ${faixaAguardaIndicar(c)}
        ${alertaSemFicha(c, zapMsgs)}
        ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
@@ -479,7 +481,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
              `<button class="tl-mais-it" role="menuitem" onclick="iaSugestaoZap('outra')" title="Pedir outra sugestão, em sentido diverso desta">Outra</button>`,
              `<button class="tl-mais-it" role="menuitem" onclick="iaSugestaoZap('aprofundar')" title="Consulta completa: anotações, andamentos, prazos, perícias, agenda e mensagens">Aprofundar</button>`])}</div>
          ${(c.sugestao_ia.bases||[]).length?`<div class="ze-sug-base">Baseada em:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.bases.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}
-         ${(c.sugestao_ia.pendencias||[]).length?`<div class="ze-sug-base ze-sug-pend">Falta verificar:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.pendencias.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}</div>`:""}
+         ${(c.sugestao_ia.pendencias||[]).length?`<div class="ze-sug-base ze-sug-pend">Falta verificar:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.pendencias.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}
+         ${(c.sugestao_ia.avisos||[]).length?`<div class="ze-sug-base ze-sug-pend ze-sug-avisos">Confira antes de enviar: a indicação diverge do caso.<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.avisos.map(b=>`<li>${esc(b.motivo||"")}: ${esc(b.fato||"")} <span class="meio-sub">(${esc(b.origem||"")}, ${esc(dataBR(String(b.em||"").slice(0,10)))})</span></li>`).join("")}</ul></div>`:""}</div>`:""}
        <div class="ze-modos-linha">
        <div class="ze-modos" role="tablist" aria-label="Para quem é o texto">
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
