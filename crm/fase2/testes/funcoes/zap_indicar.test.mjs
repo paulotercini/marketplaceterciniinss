@@ -2,7 +2,7 @@
 // F1258 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
 import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO, promptIndicar, promptOutra } from "../../zap_assistente/index.ts";
-import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe, semPromessaSolta, ehGolpe, RX_GOLPE_FALA } from "../../zap_plantao/index.ts";
+import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe, semPromessaSolta, ehGolpe, RX_GOLPE_FALA, urgenteComMotivo } from "../../zap_plantao/index.ts";
 
 // numerosDe é o mesmo extrator do guardarNumeros
 assert.deepEqual(numerosDe("perícia 12/01/2027 às 9h30, protocolo 123.456"), ["12/01/2027", "9", "30", "123.456"]);
@@ -12,10 +12,13 @@ assert.deepEqual(guardarNumeros("dia 12/01 às 9h30").nums, numerosDe("dia 12/01
 const IND = "Informar a data da perícia: 12/01/2027, às 09:30, local: agência do INSS de Bebedouro.";
 const nomes = { nomes: ["Cliente", "Paulo"] };
 // a saída fiel passa, com saudação, endereço do escritório e o colega que indicou
-assert.deepEqual(conferirIndicacao("Bom dia, Cliente. O Dr. Paulo informou que a sua perícia será em 12/01/2027, às 09:30, na agência do INSS de Bebedouro. Dúvidas, na Rua Rui Barbosa, 663, Centro, Monte Alto.", IND, nomes),
+assert.deepEqual(conferirIndicacao("Bom dia, Cliente. O Dr. Paulo informou que a sua perícia será em 12/01/2027, às 09:30, na agência do INSS de Bebedouro. Dúvidas, na Rua Rui Barbosa, 663, Centro, Monte Alto.", IND + " Qualquer dúvida, pode passar no escritório.", nomes),
   { sobram: [], faltam: [] });
 // o endereço sai antes da conferência; F1260 · o horário de funcionamento não sai mais (contradizia "às 18h30", "qualquer horário")
-assert.deepEqual(conferirIndicacao("Atendemos na Rua Rui Barbosa, nº 663.", IND + " Dúvidas no escritório.", nomes).sobram, []);
+assert.deepEqual(conferirIndicacao("Atendemos na Rua Rui Barbosa, nº 663.", IND + " Pode passar no escritório.", nomes).sobram, []);
+// F1263 · sem pedido de presença na indicação, o endereço é sobra (i_d8df5c59: "Aguardo a senhora" não pede presença)
+assert.deepEqual(conferirIndicacao("Aguardo a senhora na Rua Rui Barbosa, 663.", "Aguardo a senhora.", nomes).sobram, ["663"]);
+assert.deepEqual(conferirIndicacao("Pode deixar os documentos na Rua Rui Barbosa, 663.", "Pode deixar os documentos aqui.", nomes).sobram, []);
 { const s = conferirIndicacao("Venha às 18h30. Atendemos das 7h às 17h, na Rua Rui Barbosa, 663.", "Atendimento hoje às 18h30.", nomes).sobram;
   assert.ok(s.includes("7") && s.includes("17") && !s.includes("663"), JSON.stringify(s)); }
 assert.ok(RX_FIXO_ESCRITORIO.flags.includes("g"));
@@ -211,4 +214,20 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
 // F1262 · (4) aceite do horário do robô agenda; resposta ao agendamento da equipe vai à equipe
 assert.ok(INSTRUCAO_PENDENCIA.includes('Aceite de horário que o Robô ofereceu pela agenda (e não a equipe): "agendar"') &&
   INSTRUCAO_PENDENCIA.includes("completa um agendamento pedido pela equipe"));
+// F1263 · (a)1 "? (sim ou não)" no fim é pergunta fechada; (a)2 o limite de tamanho não autoriza omitir nem inventar causa
+assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "A perícia foi remarcada? (sim ou não)", caso: "" } }).pergunta, "A perícia foi remarcada?");
+assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "Cabe recurso? (S/N)", caso: "" } }).pergunta, "Cabe recurso? (S/N)");
+{ const pi = promptIndicar("Cliente Teste", [], "", "x");
+  assert.ok(pi.includes("o necessário para não omitir orientação, próximo passo ou condição") && pi.includes("sem criar relação de causa que a indicação não tem")); }
+// F1263 · G3: urgente só com o motivo da lista no começo do assunto (ou golpe); sem motivo, perde o urgente e o "com prioridade"
+{ const u = (assunto, resposta = "O Dr. Teste foi avisado com prioridade.") => urgenteComMotivo("equipe", { urgente: true, assunto, resposta }, []);
+  for (const a of ["Benefício cortado em 30/11", "Perícia amanhã às 7h20", "Prazo correndo no recurso", "Golpe: outro número pede PIX",
+    "Reclamação do atendimento: diz que vai trocar de advogado", "Pediu para falar já com o advogado", "Audiência hoje às 14h"])
+    assert.equal(u(a).urgente, true, a);
+  for (const a of ["Relata perícia de hoje: médico pouco perguntou", "Quer saber se vale recorrer; benefício mantido até 24/11",
+    "Cliente reclama de remarcações", "Enviou três imagens do comprovante de endereço"]) {
+    const r = u(a); assert.equal(r.urgente, false, a); assert.equal(r.resposta, "O Dr. Teste foi avisado.");
+    assert.equal(caiNoF893("equipe", r, {}), true); }
+  assert.equal(urgenteComMotivo("equipe", { urgente: true, assunto: "dúvida", resposta: "" }, [{ direcao: "entrada", texto: "acho que é golpe" }]).urgente, true);
+  assert.ok(promptPlantao({ ...base, perguntaPronta: true }).includes('Com urgente, o assunto começa pelo motivo')); }
 console.log("zap_indicar: ok");

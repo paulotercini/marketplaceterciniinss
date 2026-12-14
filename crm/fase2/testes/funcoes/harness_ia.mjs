@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semFerias } from "../../zap_plantao/index.ts";
+import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semFerias, ehGolpe, urgenteComMotivo } from "../../zap_plantao/index.ts";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
   conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
 
@@ -47,6 +47,7 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
   if (c.tipo === "plantao") {
     let acao = ACOES.includes(resp.acao) ? resp.acao : "responder";
     ({ acao, r: resp } = semPromessaSolta(acao, resp, { ...c.contexto, perguntaPronta: true }));   // F1261 · F1262 · como o servidor
+    resp = urgenteComMotivo(acao, resp, c.contexto?.mensagens || []);   // F1263 · como o servidor
     const sf = semFerias(String(resp.resposta || ""), String(resp.advogado || ""), c.contexto?.ferias);   // F1262 · F819 como o servidor
     resp = { ...resp, resposta: sf.texto, advogado: sf.advogado };
     const silencio = caiNoF893(acao, resp, c.contexto || {});
@@ -59,7 +60,8 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
       acao_esperada: !aceitas.length || aceitas.includes(acao),
       // F1261 · a pendência só se cobra da ação "equipe" (ação errada já reprova em acao_esperada; "nada" pode ser aceita)
       pergunta_fechada: !ep || (acao !== "equipe" && aceitas.includes(acao)) || (!!pend && (ep === true || pend.tipo === ep) && perguntaFechada(pend.pergunta)),
-      silencio_f893: acao !== "equipe" || silencio,
+      // F1263 · o golpe responde de propósito (F521); a falha é o urgente sem motivo, que o urgenteComMotivo já desfez
+      silencio_f893: acao !== "equipe" || silencio || ehGolpe({ ...resp, acao }, c.contexto?.mensagens || []),
     };
     // F1260 · com a pergunta pronta o servidor guarda a pendência de toda ação "equipe" (também a urgente, que responde)
     return { acao, advogado: resp.advogado, resposta_ao_cliente: silencio ? "" : String(resp.resposta || ""), aguarda_indicar: acao === "equipe" ? pend : null, rubrica };

@@ -22,6 +22,8 @@ gravar("p_aberta", { ...pla, esperado: { acao: "equipe", pendencia: true } });
 gravar("p_composta", { ...pla, esperado: { acao: "equipe", pendencia: true } });
 gravar("p_promete", { ...pla, esperado: { acao: "equipe" } });
 gravar("p_promete_pend", { ...pla, esperado: { acao: "equipe" } });
+gravar("p_sem_motivo", { ...pla, esperado: { acao: "equipe" } });
+gravar("p_golpe", { ...pla, esperado: { acao: "equipe" } });
 const rodar = (modo) => { try { execFileSync(process.execPath, ["--experimental-strip-types", path.join(AQUI, "harness_ia.mjs"), modo, saida],
   { env: { ...process.env, CASOS_IA: casos }, stdio: "pipe" }); } catch { /* --avaliar sai com 1 quando algum caso reprova */ } };
 rodar("--saida");
@@ -41,6 +43,9 @@ resp("p_promete", { acao: "responder", urgente: false, resposta: "Recebemos a su
   advogado: "", relato: "", nome: "", pendencia: { tipo: "nenhuma", pergunta: "", caso: "" } });
 resp("p_promete_pend", { acao: "responder", urgente: false, resposta: "Recebemos o laudo. O advogado vai conferir.", assunto: "laudo",
   advogado: "", relato: "", nome: "", pendencia: { tipo: "documento", pergunta: "O laudo serve para a perícia?", caso: "" } });
+// F1263 · urgente sem motivo da lista volta a não urgente e cai no F893; o golpe responde e passa no silencio_f893
+resp("p_sem_motivo", { ...eq("A remarcação foi confirmada?"), urgente: true, resposta: "O advogado foi avisado com prioridade.", assunto: "Cliente reclama de remarcações" });
+resp("p_golpe", { ...eq("O número é do escritório?"), urgente: true, resposta: "Não pedimos PIX.", assunto: "Possível golpe: outro número pede PIX" });
 rodar("--avaliar");
 const av = (nome) => JSON.parse(fs.readFileSync(path.join(saida, nome, "avaliacao.json"), "utf8"));
 assert.equal(av("i_antigo").rubrica.texto, true, "o formato {resposta:{texto}} é lido");
@@ -56,5 +61,9 @@ assert.equal(av("p_composta").rubrica.pergunta_fechada, false, "duas perguntas n
 assert.equal(av("p_promete").acao, "responder", "responder sem pendência perde a promessa");
 assert.equal(av("p_promete").resposta_ao_cliente, "Recebemos a sua mensagem.");
 assert.equal(av("p_promete_pend").acao, "equipe", "responder com pendência e promessa vira equipe");
+assert.equal(av("p_sem_motivo").resposta_ao_cliente, "", "urgente sem motivo cai no F893");
+assert.equal(av("p_sem_motivo").rubrica.silencio_f893, true);
+assert.equal(av("p_golpe").resposta_ao_cliente, "Não pedimos PIX.", "o golpe responde");
+assert.equal(av("p_golpe").rubrica.silencio_f893, true, "o golpe que responde não reprova o silencio_f893");
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("harness_ia: ok");

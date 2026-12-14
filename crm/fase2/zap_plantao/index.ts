@@ -117,7 +117,9 @@ export function semPromessaSolta(acao: string, r: Record<string, any>, x: { parc
 export function pendenciaDe(r: Record<string, any> | null | undefined) {
   const p = r?.pendencia && typeof r.pendencia === "object" ? r.pendencia : {};
   const tipo = PENDENCIA_TIPOS.includes(p.tipo) && p.tipo !== "nenhuma" ? p.tipo : "outro";
-  const pergunta = (String(p.pergunta || "").trim() || String(r?.assunto || "").trim()).slice(0, 200);
+  // F1263 · "? (sim ou não)" no fim é a mesma pergunta fechada: o sufixo sai para a pergunta terminar em "?"
+  const pergunta = (String(p.pergunta || "").trim() || String(r?.assunto || "").trim())
+    .replace(/\s*\((?:sim|s)\s*(?:ou|\/)\s*n[ãa]o\)\s*$/i, "").slice(0, 200);
   return { tipo, pergunta, caso: String(p.caso || "").trim().slice(0, 120), assunto: String(r?.assunto || "").trim().slice(0, 200) };
 }
 
@@ -238,7 +240,11 @@ export function regras(instrucoes = "") {
     `logo depois. Com a agenda desligada, diga que a equipe vai entrar em contato para marcar.\n` +
     `- "equipe": perícia ou audiência marcada para hoje ou amanhã, prazo correndo, benefício cortado, reclamação, ` +
     `alguém (outro número, falso advogado) pedindo PIX ou pagamento em nome do escritório para liberar valores, ` +
-    `ou pedido expresso de falar já com o advogado. Tranquilize, diga que o advogado foi avisado com prioridade, e marque urgente.\n\n` +
+    `ou pedido expresso de falar já com o advogado. Tranquilize, diga que o advogado foi avisado com prioridade, e marque urgente. ` +
+    // F1263 · urgente sem motivo da lista volta a não urgente no servidor
+    `Com urgente, o assunto começa pelo motivo, com estas palavras: "Golpe", "Perícia hoje", "Perícia amanhã", "Audiência hoje", "Audiência amanhã", ` +
+    `"Prazo correndo", "Benefício cortado", "Reclamação do atendimento" ou "Pediu para falar já com o advogado". Sem um desses motivos, não marque urgente: ` +
+    `perícia já feita, benefício mantido, queixa de remarcação, cobrança de retorno, desabafo e documento enviado não são urgentes.\n\n` +
     `O advogado indicado está no contexto; troque só se o cliente pedir outro advogado pelo nome. Sem ficha de cliente, ou com ` +
     `telefone que não é o principal da ficha, não fale da situação de processo nenhum.\n\n` +
     `Proibido, sem exceção: dar opinião jurídica, dizer se a pessoa tem ou não direito, falar em chance de êxito, prazo de resultado, ` +
@@ -276,7 +282,7 @@ export const CORRECOES = `\n\nCorreções do teste de 72 conversas (prevalecem s
   `- Mensagem do escritório nesta conversa que cancela, desmarca, descarta ou diz que o atendimento foi engano prevalece sobre atendimentos_marcados: ` +
   `não afirme esse atendimento, não pergunte se deseja mantê-lo e não o remarque; se a pessoa não pedir novo agendamento, responda apenas ao que ela escreveu.\n` +
   `- Família: cada pessoa tem atendimento individual. Para duas ou mais pessoas, diga isso e agende horários em sequência, com o nome de cada pessoa atendida.\n` +
-  `- Prioridade (urgente) somente em benefício cortado, prazo correndo, perícia ou audiência nos próximos dias, golpe ou reclamação. Dúvida vaga não é urgente.\n` +
+  `- Prioridade (urgente) somente em benefício cortado, prazo correndo, perícia ou audiência hoje ou amanhã, golpe ou reclamação do atendimento, com o motivo no começo do assunto. Dúvida vaga não é urgente.\n` +
   `- Pergunta direta primeiro: responda o que a pessoa perguntou antes de seguir. Atendimento por vídeo ou telefone é possível quando a pessoa pede (remoto). ` +
   `O escritório não atende aos sábados, domingos e feriados: ofereça a data mais próxima. O atendimento é presencial, em Monte Alto; não ofereça nem pergunte sobre o remoto, que vale somente quando a própria pessoa pede ou mora longe.\n` +
   // F846 · Matão (Paulo, 27.11.2026): o Dr. Paulo mora lá e muitos ligam de lá, mas o escritório fica só em Monte Alto
@@ -603,6 +609,12 @@ const RX_GOLPE = /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|em nome do (e
 const RX_GOLPE_CLIENTE = new RegExp(RX_GOLPE.source.replace(/^golpe\|/, `${GOLPE_FALA}|`), "i");
 export const caiNoF893 = (acao: string, r: Record<string, any>, x: { parceiro?: unknown; mensagens?: Msg[] }) =>
   acao === "equipe" && !x.parceiro && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens || []);
+// F1263 · urgente só com motivo da lista, no começo do assunto (o urgente libera a resposta do F893 e o "avisado com prioridade")
+export const RX_MOTIVO_URGENTE = /^\s*(?:(?:poss[ií]vel\s+)?golpe|(?:per[ií]cia|audi[eê]ncia|avalia[cç][aã]o social)\s+(?:marcada\s+)?(?:para\s+)?(?:hoje|amanh[aã])|prazo correndo|benef[ií]cio (?:cortado|cessado|suspenso|bloqueado)|reclama[cç][aã]o (?:do|contra o) (?:atendimento|escrit[oó]rio)|pediu para falar j[aá] com o advogado)/i;
+export function urgenteComMotivo(acao: string, r: Record<string, any>, ms: Msg[]) {
+  if (r?.urgente !== true || RX_MOTIVO_URGENTE.test(String(r.assunto || "")) || ehGolpe({ ...r, acao }, ms || [])) return r;
+  return { ...r, urgente: false, resposta: String(r.resposta || "").replace(/\s*com prioridade/gi, "") };
+}
 export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string }, ms: Msg[]) {
   if (r.acao !== "equipe") return false;
   const cliente = (ms || []).filter((m) => m.direcao === "entrada" && m.texto).slice(-4).map((m) => m.texto).join(" ");
@@ -2494,6 +2506,7 @@ if (typeof Deno !== "undefined") {
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       // F1226 · na conversa assumida a promessa de ação vai ao advogado, e o aviso de que ele acompanha sai ao cliente (o advogado está na conversa)
       ({ acao, r } = semPromessaSolta(acao, r, x));   // F1262
+      r = urgenteComMotivo(acao, r, x.mensagens);   // F1263
       // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
       if (caiNoF893(acao, r, x)) r = { ...r, resposta: "" };

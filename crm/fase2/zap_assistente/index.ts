@@ -176,7 +176,7 @@ export function promptIndicar(nome: string, casos: string[], conversa: string, i
   return `${REGRAS}\n\nCliente: ${nome || "não identificado"}. Casos abertos: ${casos.join("; ") || "nenhum"}.\n` +
     (quem.contato ? `Quem escreve na conversa: ${quem.contato}.\n` : "") + (quem.indicou ? `Quem indicou: ${quem.indicou}.\n` : "") + `\n` +
     `<conversa>\n${conversa}\n</conversa>\n\nVocê é a assistente virtual do escritório. O advogado indicou o conteúdo da resposta:\n<indicacao>\n${indicacao}\n</indicacao>\n\n` +
-    `Escreva a próxima mensagem ao cliente, em nome da assistente virtual, transmitindo exatamente o que o advogado indicou, cordial, formal e curta (até 3 frases e 400 caracteres), sem lista. Se a indicação pedir que o cliente compareça ou retire algo no escritório e não trouxer o endereço, informe o endereço: Rua Rui Barbosa, 663, Centro, Monte Alto; não informe horário de funcionamento. ` +
+    `Escreva a próxima mensagem ao cliente, em nome da assistente virtual, transmitindo exatamente o que o advogado indicou, cordial, formal e curta (até 3 frases e 400 caracteres; se a indicação for mais longa, o necessário para não omitir orientação, próximo passo ou condição), sem lista e sem criar relação de causa que a indicação não tem. Se a indicação pedir que o cliente compareça ou retire algo no escritório e não trouxer o endereço, informe o endereço: Rua Rui Barbosa, 663, Centro, Monte Alto; não informe horário de funcionamento. ` +
     `Não acrescente informação, orientação jurídica, prazo, valor ou promessa que a indicação não traz e não contradiga a indicação; ` +
     `pode atribuí-la a quem indicou, pelo nome acima ("o Dr. ... informou"). Não acrescente nome nem vocativo que a indicação não traz; se ela abre com um nome, mantenha esse nome. Mantenha cada marca ⟦n⟧ exatamente onde está. ${PROIBE_INDICAR} ` +
     `Escreva na voz da assistente, sem assinatura e sem se passar pelo advogado.\n\nResponda apenas com o texto da mensagem.`;
@@ -222,7 +222,8 @@ function nomesNoMeio(t: string) {
 export function conferirIndicacao(saida: string, entrada: string, permitidos: { numeros?: string[]; nomes?: string[] } = {}) {
   const sobram: string[] = [], faltam: string[] = [];
   const original = String(saida ?? "");   // F1260 · o que falta se confere no texto inteiro (o 663 da indicação não some)
-  saida = original.replace(RX_FIXO_ESCRITORIO, " ");
+  // F1263 · o endereço fixo só é isento quando a indicação pede presença (passar, vir, trazer, deixar, retirar, assinar, atendimento); fora disso é sobra
+  saida = /\b(?:passar|vir|venha|comparec\w*|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento)\b/.test(semAcento(entrada)) ? original.replace(RX_FIXO_ESCRITORIO, " ") : original;
   const ent = semAcento(entrada), sai = semAcento(saida);
   const numsEnt = new Set([...digitos(entrada), ...(permitidos.numeros || []).flatMap(digitos)]);
   for (const n of numerosDe(saida)) if (digitos(n).some((d) => !numsEnt.has(d)) && !sobram.includes(n)) sobram.push(n);
