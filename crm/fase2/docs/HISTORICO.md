@@ -1826,3 +1826,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - F1261 (14.12.2026) WhatsApp: campo de escrever cresce também com texto posto sem digitação (rascunho e agendada devolvidos ao campo; ao focar).
 
 - F1263 (14.12.2026, pedido do Paulo) WhatsApp: a resposta à confirmação do atendimento vem antes da conversa de perícia aberta (`zap_conf_resposta`). Antes, com perícia em "conversa" até a data dela, o "sim" ia à IA como conversa comum, a agenda não era confirmada e o advogado era avisado. A classe por palavras (`zap_conf_classe`) lê o "sim" depois do cumprimento e a frase de confirmação de até 140 caracteres; "sim" com pedido ou pergunta ("mas", "posso", "preciso", "?") vai à IA. Teste: `testes/zap_conf_pericia.sql`.
+- F1264 (14.12.2026) · WhatsApp: conversa encerrada deixa de mostrar "Atendendo: X" e "Assumir (tirar de X)"; o atendente segue gravado para a volta, como a contagem de assumidas já considerava.
