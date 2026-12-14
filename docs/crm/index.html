@@ -13156,7 +13156,7 @@ function montarExt(el, it){
       <button type="button" class="ae-mini" data-ae="senha" title="Copiar a senha do Meu INSS"><span class="ae-rot">Meu </span>INSS <span class="ae-senha">…</span></button>
       <button type="button" class="ae-mini ae-zap" data-ae="zap" title="Abrir a conversa do WhatsApp ao lado">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button></span></div>
     <div class="ae-txt">Carregando a última anotação…</div>
-    <div class="ae-acoes">${[["abrir","Abrir","Abrir a ficha do cliente"],["anotar","Anotar","Escrever no caso, reagendar e atribuir"],["reagendar","Reagendar","Mudar a data"],["concluir","Concluir","Concluir a tarefa e tirar o prazo"]]
+    <div class="ae-acoes">${[["abrir","Abrir","Abrir a ficha do cliente"],["anotar","Anotar","Escrever no caso, reagendar e atribuir"],["reagendar","Reagendar","Mudar a data"],it.ev ? ["ciente","Ciente","Ciente: sai do seu Meu Dia de hoje; a perícia continua agendada"] : ["concluir","Concluir","Concluir a tarefa e tirar o prazo"]]
       .map(([a,r,t])=>`<button type="button" class="btn-mini" data-ae="${a}" title="${t}">${r}</button>`).join("")}</div>
     <div class="ae-painel" hidden></div>`;
   el.after(x); el.classList.add("ext-on"); el.setAttribute("aria-expanded","true");
@@ -13189,6 +13189,7 @@ async function acaoExt(x, a, b){
   if(a==="mais"){ const t = x.querySelector(".ae-txt"), c = t.querySelector(".ae-cab"); t.classList.add("todo"); t.innerHTML = (c?c.outerHTML:"") + esc(x._texto||""); x.querySelector(".ae-mais")?.remove(); return; }
   if(a==="cancelar"){ if(_ext) _ext.painel = ""; x.querySelector(".ae-painel").hidden = true; x.querySelector(".ae-acoes").hidden = false; return; }
   if(a==="anotar" || a==="reagendar" || a==="concluir") return painelExt(x, a, "");
+  if(a==="ciente"){ const it = x._it; _ext = null; fecharExt(); return marcarCiente(it); }
   if(a==="anotar-ok") return extAnotar(x);
   if(a==="concluir-ok") return extConcluir(x);
   if(b.dataset.data) return extReagendar(x, b.dataset.data);
@@ -13637,6 +13638,7 @@ function pcliTarefa(el){
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span></div>
       <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span></div></section>
+    ${podeGravarCaso() ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-dias">${equipeAtiva().map(c=>`<button type="button" class="esp-it${c.id===t.particular_de?" sel":""}" data-pc="tpara" data-id="${c.id}" aria-pressed="${c.id===t.particular_de}" title="${c.id===t.particular_de?"Tirar a atribuição":"Atribuir a "+esc(c.nome.split(" ")[0])}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div></section>` : ""}
     <section class="pcl-cx"><h3>Prazo<span class="pcl-tipo">Tarefa do escritório</span></h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
       ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
@@ -13650,6 +13652,12 @@ function pcliTarefa(el){
     if(a==="fechar") return fecharPainelCli();
     if(a==="outra") return p.classList.toggle("pcl-cal-on");
     if(a==="dia") return pcliReagendar(p, b.dataset.data);
+    // F1280 · a atribuição do lembrete sem cliente: tarefas.particular_de, de quem o Meu Dia mostra (Paulo, 14.12.2026)
+    if(a==="tpara"){ const antes = t.particular_de||null, para = b.dataset.id===antes ? null : b.dataset.id;
+      const grava = v => api(`/rest/v1/tarefas?id=eq.${t.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({particular_de:v})});
+      t.particular_de = para;
+      try{ await grava(para); }catch(err){ t.particular_de = antes; return aviso("Não gravou: tente de novo"); }
+      render(); pcliMontar(); return avisoDesfazer(para ? `Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}` : "Atribuição retirada", async ()=>{ t.particular_de = antes; await grava(antes); render(); pcliMontar(); }, 30000); }
     if(a==="anotar"){ const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(); if(!txt) return aviso("Escreva a anotação");
       const antes = t.anotacoes||[], grava = v => api(`/rest/v1/tarefas?id=eq.${t.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotacoes:v})});
       t.anotacoes = [...antes, {em:new Date().toISOString(), autor_id:eu.id, texto:txt}];
@@ -14094,8 +14102,8 @@ function quadroAnalises(k, ands){
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
   // F1001 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
-  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli])").forEach(el=>{
-    el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check")) return; if(pcliLigado()) abrirPainelCli(el); };
+  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli]),.cartao.md-lin[data-tarefa]:not([data-cli])").forEach(el=>{
+    el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check,select,.md-sec")) return; if(pcliLigado()) abrirPainelCli(el); };
   });
   document.querySelectorAll(".cartao[data-cli]").forEach(el=>{
     // F150 · intenção de abrir: 100 ms parado em cima (ou o dedo encostou) já
@@ -17368,7 +17376,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
+  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
@@ -17771,6 +17779,22 @@ const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(
 // MEU DIA POR HORÁRIO (Paulo, 10.12.2026): a hora em que a pessoa planeja cumprir o item hoje. Só no CRM (tabela
 // meudia_horario), por pessoa e por dia; no dia seguinte o item volta a "Sem horário". O To Do segue com a data.
 let _mdHora = {dia:null, quem:null, m:new Map()};
+// F1280 · a perícia, a audiência e o agendamento de hoje não se concluem no Meu Dia: "Ciente" tira o item do Meu Dia de quem
+// clicou, só hoje (Paulo, 14.12.2026: o Concluir da linha não tirava a perícia). Fica em meudia_horario, chave ciente:ev…, hora "ciente"
+const chaveCiente = it => it && it.ev ? "ciente:ev"+it.ev.id : "";
+const cienteHoje = it => !!(it && it.ev) && it.data===hoje() && mapaHora().get(chaveCiente(it))==="ciente";
+async function marcarCiente(it, sim = true){
+  const chave = chaveCiente(it), m = mapaHora(), hj = hoje(); if(!chave || !eu) return;
+  if(sim) m.set(chave, "ciente"); else m.delete(chave);
+  render();
+  try{
+    if(sim) await api(`/rest/v1/meudia_horario?on_conflict=colaborador_id,dia,chave`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify([{colaborador_id:eu.id, dia:hj, chave, hora:"ciente"}])});
+    else await api(`/rest/v1/meudia_horario?colaborador_id=eq.${eu.id}&dia=eq.${hj}&chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  }catch(e){ if(sim) m.delete(chave); else m.set(chave, "ciente"); render(); return aviso("Não gravou: "+String(e.message||e).slice(0,90)); }
+  if(sim) avisoDesfazer("Ciente · saiu do seu Meu Dia de hoje", ()=>marcarCiente(it, false), 30000);
+  else aviso("Voltou ao Meu Dia", false);
+}
 const chaveHora = it => it.tc ? "tc"+it.tc.id : it.t && !it.t.virtual ? "t"+it.t.id : it.k ? "k"+it.k.id : "";
 function mapaHora(){
   const hj = hoje(), quem = eu && eu.id;
@@ -18077,7 +18101,7 @@ function avisoDas8(agora = agoraSP()){
   const hj = hoje();
   if(!ehDiaUtilEscritorio(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj && !cienteHoje(i)).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false);
@@ -25802,7 +25826,7 @@ function vigiarLembretes(){
   const agora = agoraSP().toTimeString().slice(0,5), hj = hoje(); let mais = 0;
   if(_mdHora.dia===hj && _mdHora.quem===eu.id) for(const [chave, hora] of _mdHora.m){
     const marca = `md|${chave}|${hj}|${hora}`;
-    if(chave.startsWith("tc") || hora>agora || avisados.has(marca)) continue;
+    if(chave.startsWith("tc") || chave.startsWith("ciente:") || hora>agora || avisados.has(marca)) continue;
     avisados.add(marca); mais++;
     const it = itensAgenda(null).find(i=>chaveHora(i)===chave && i.data<=hj), c = it && it.cli;
     const txt = `${c ? c.nome : (it && it.resumo) || "Meu Dia"} · ${hora}`;

@@ -952,7 +952,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
+  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));

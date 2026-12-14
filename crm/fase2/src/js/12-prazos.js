@@ -996,7 +996,7 @@ function vigiarLembretes(){
   const agora = agoraSP().toTimeString().slice(0,5), hj = hoje(); let mais = 0;
   if(_mdHora.dia===hj && _mdHora.quem===eu.id) for(const [chave, hora] of _mdHora.m){
     const marca = `md|${chave}|${hj}|${hora}`;
-    if(chave.startsWith("tc") || hora>agora || avisados.has(marca)) continue;
+    if(chave.startsWith("tc") || chave.startsWith("ciente:") || hora>agora || avisados.has(marca)) continue;
     avisados.add(marca); mais++;
     const it = itensAgenda(null).find(i=>chaveHora(i)===chave && i.data<=hj), c = it && it.cli;
     const txt = `${c ? c.nome : (it && it.resumo) || "Meu Dia"} · ${hora}`;
