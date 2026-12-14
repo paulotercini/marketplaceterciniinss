@@ -61,7 +61,8 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
       // F1261 · a pendência só se cobra da ação "equipe" (ação errada já reprova em acao_esperada; "nada" pode ser aceita)
       pergunta_fechada: !ep || (acao !== "equipe" && aceitas.includes(acao)) || (!!pend && (ep === true || pend.tipo === ep) && perguntaFechada(pend.pergunta)),
       // F1263 · o golpe responde de propósito (F521); a falha é o urgente sem motivo, que o urgenteComMotivo já desfez
-      silencio_f893: acao !== "equipe" || silencio || ehGolpe({ ...resp, acao }, c.contexto?.mensagens || []),
+      // F1264 · o urgente que sobreviveu ao urgenteComMotivo tem motivo e responde por desenho
+      silencio_f893: acao !== "equipe" || silencio || resp.urgente === true || ehGolpe({ ...resp, acao }, c.contexto?.mensagens || []),
     };
     // F1260 · com a pergunta pronta o servidor guarda a pendência de toda ação "equipe" (também a urgente, que responde)
     return { acao, advogado: resp.advogado, resposta_ao_cliente: silencio ? "" : String(resp.resposta || ""), aguarda_indicar: acao === "equipe" ? pend : null, rubrica };

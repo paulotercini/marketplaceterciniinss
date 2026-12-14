@@ -230,4 +230,26 @@ assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "Cabe recurso? 
     assert.equal(caiNoF893("equipe", r, {}), true); }
   assert.equal(urgenteComMotivo("equipe", { urgente: true, assunto: "dúvida", resposta: "" }, [{ direcao: "entrada", texto: "acho que é golpe" }]).urgente, true);
   assert.ok(promptPlantao({ ...base, perguntaPronta: true }).includes('Com urgente, o assunto começa pelo motivo')); }
+// F1264 · erro de digitação corrigido não é sobra; nome conhecido trocado por um parecido é; "terça-feira" é a "terça"
+{ const { umaLetra } = await import("../../zap_assistente/index.ts");
+  assert.ok(umaLetra("incapacidade", "inapacidade") && umaLetra("marina", "mariana") && umaLetra("laudos", "laudes"));
+  assert.ok(!umaLetra("laudo", "laudo") && !umaLetra("fernanda", "fernando1x") && !umaLetra("abcdef", "abcfed"));
+  const n = { nomes: ["Cliente", "Mariana", "Paulo"] };
+  assert.deepEqual(conferirIndicacao("O laudo de Incapacidade chegou.", "o laudo de Inapacidade chegou", n), { sobram: [], faltam: [] });
+  assert.deepEqual(conferirIndicacao("A Marina vai assinar.", "a Mariana vai assinar", n).sobram, ['"Marina"']);
+  assert.deepEqual(conferirIndicacao("A Josefa vai assinar.", "a Joana vai assinar", n).sobram, ['"Josefa"']);
+  assert.deepEqual(conferirIndicacao("Pode vir na terça-feira.", "pode vir na terça", n).sobram, []);
+  assert.deepEqual(conferirIndicacao("Pode vir na quarta-feira.", "pode vir na terça", n).sobram, ['"quarta-feira"']);
+  // a indicação que pede o endereço do cliente não isenta o do escritório
+  const end = "O escritório fica na Rua Rui Barbosa, 663, Centro, Monte Alto.";
+  assert.deepEqual(conferirIndicacao("Pode deixar os documentos aqui. " + end, "pode deixar os documentos aqui", n).sobram, []);
+  assert.deepEqual(conferirIndicacao("Para deixar o cadastro certo, " + end.toLowerCase(), "para deixar o cadastro certo, qual o seu endereço?", n).sobram, ["663"]); }
+{ const { saudacaoCerta } = await import("../../zap_assistente/index.ts");
+  assert.equal(saudacaoCerta("senhor Teste, o documento chegou."), "Senhor Teste, o documento chegou.");
+  assert.equal(saudacaoCerta("  mãe, pode vir amanhã."), "  Mãe, pode vir amanhã."); }
+// F1264 · conversa tirada da cobertura: as férias do advogado dela não a desviam; as de outro continuam
+{ const { feriasSemCobertura } = await import("../../zap_plantao/index.ts");
+  const f = [{ nome: "Dr. Teste Titular", cobre: "Dra. Teste Substituta" }, { nome: "Dr. Outro", cobre: "Dra. Teste Substituta" }];
+  assert.deepEqual(feriasSemCobertura(f, "Dr. Teste Titular:"), [f[1]]);
+  assert.deepEqual(feriasSemCobertura(f, null), f); }
 console.log("zap_indicar: ok");

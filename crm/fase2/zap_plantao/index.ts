@@ -1316,6 +1316,14 @@ export function feriasDe(ks: Record<string, any>[], agora = new Date()) {
     return { nome: nome(k), ate: new Date(k.zap_ferias_ate).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }), cobre: c ? nome(c) : null };
   });
 }
+// F1264 · conversa tirada da cobertura (sem_cobertura, F542: "Cobertura encerrada: esta conversa não vai mais a ..."): as férias
+// do advogado dela não a mandam a quem cobre, como no zap_ferias (F679); as de outro advogado continuam valendo
+export const feriasSemCobertura = <T extends { nome: string }>(ferias: T[] = [], advogado?: string | null) =>
+  ferias.filter((f) => f.nome !== String(advogado || "").trim().replace(/:$/, ""));
+async function semCobertura(conversa: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}` };
+  return (await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=sem_cobertura`, { headers: h })).json())?.[0]?.sem_cobertura === true;
+}
 // F819 · nas férias, quem cobre substitui o ausente no advogado indicado e no texto ao cliente ("Vou encaminhar ao Dr. Paulo")
 export function semFerias(texto: string, advogado: string, ferias: { nome: string; cobre: string | null }[] = []) {
   const ART: Record<string, string> = { ao: "à", do: "da", o: "a", pelo: "pela", no: "na" };
@@ -2387,6 +2395,7 @@ if (typeof Deno !== "undefined") {
       x.pagamento = await cfg("zap_dados_pagamento");   // F484 · fica no banco, porque o repositório é público
       x.perguntaPronta = (await cfg("zap_ia_pergunta_pronta").catch(() => "")) === "sim";   // F1258
       x.ferias = await emFerias().catch(() => []);
+      if (x.conversa_id && await semCobertura(x.conversa_id).catch(() => false)) x.ferias = feriasSemCobertura(x.ferias, x.advogado);   // F1264
       if (x.advogado) x.advogado = semFerias("", x.advogado, x.ferias).advogado;   // F819
       x.atendente = await atendenteDe(x.conversa_id).catch(() => null);   // F485 · a sugestão sai na primeira pessoa de quem atende
       if (x.conversa_id) x.agendar = await rpc("agendar_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F845

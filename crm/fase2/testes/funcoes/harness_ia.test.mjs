@@ -53,6 +53,7 @@ assert.equal(av("i_vazio").rubrica.texto, false, "texto vazio reprova");
 assert.equal(av("i_vazio").enviaria, false, "texto vazio não seria enviado");
 assert.deepEqual(av("p_urgente").aguarda_indicar, { tipo: "situacao", pergunta: "O benefício foi cessado?", caso: "", assunto: "benefício cortado" }, "urgente guarda a pendência");
 assert.equal(av("p_urgente").rubrica.pergunta_fechada, true);
+assert.equal(av("p_urgente").rubrica.silencio_f893, true, "F1264 · urgente com motivo responde por desenho");
 assert.equal(av("p_cortesia").rubrica.acao_esperada, true, "cortesia: responder sozinho passa");
 assert.equal(av("p_cortesia").aguarda_indicar, null);
 assert.equal(av("p_aberta").rubrica.pergunta_fechada, false, "pergunta aberta reprova");

@@ -219,11 +219,19 @@ function nomesNoMeio(t: string) {
   }
   return r;
 }
+// distância de edição exatamente 1 (troca, falta ou sobra de uma letra)
+export function umaLetra(a: string, b: string) {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const [x, y] = a.length >= b.length ? [a, b] : [b, a];
+  return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : x.slice(i + 1) === y.slice(i);
+}
 export function conferirIndicacao(saida: string, entrada: string, permitidos: { numeros?: string[]; nomes?: string[] } = {}) {
   const sobram: string[] = [], faltam: string[] = [];
   const original = String(saida ?? "");   // F1260 · o que falta se confere no texto inteiro (o 663 da indicação não some)
   // F1263 · o endereço fixo só é isento quando a indicação pede presença (passar, vir, trazer, deixar, retirar, assinar, atendimento); fora disso é sobra
-  saida = /\b(?:passar|vir|venha|comparec\w*|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento)\b/.test(semAcento(entrada)) ? original.replace(RX_FIXO_ESCRITORIO, " ") : original;
+  // F1264 · a indicação que pede o endereço (o do cliente) não isenta o do escritório: trocar um pelo outro é sobra
+  saida = /\b(?:passar|vir|venha|comparec\w*|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento)\b/.test(semAcento(entrada)) && !/\bendereco\b/.test(semAcento(entrada)) ? original.replace(RX_FIXO_ESCRITORIO, " ") : original;
   const ent = semAcento(entrada), sai = semAcento(saida);
   const numsEnt = new Set([...digitos(entrada), ...(permitidos.numeros || []).flatMap(digitos)]);
   for (const n of numerosDe(saida)) if (digitos(n).some((d) => !numsEnt.has(d)) && !sobram.includes(n)) sobram.push(n);
@@ -237,7 +245,8 @@ export function conferirIndicacao(saida: string, entrada: string, permitidos: { 
     const tem = (t: string, w: string) => new RegExp(`\\b${w}\\b`).test(t);
     if (tem(ent, a) && !tem(ent, b) && tem(sai, b) && !sobram.includes(`"${b}"`)) sobram.push(`"${b}"`);
   }
-  for (const w of sai.match(RX_TEMPO) || []) if (!new RegExp(`\\b${w}\\b`).test(ent) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
+  // F1264 · "terça-feira" na saída é a "terça" da indicação
+  for (const w of sai.match(RX_TEMPO) || []) if (!new RegExp(`\\b${w.replace(/-feira$/, "")}\\b`).test(ent) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
   const palavrasEnt = new Set(ent.split(/[^\p{L}]+/u));
   const nomesOk = new Set((permitidos.nomes || []).map(semAcento).filter(Boolean));
   // F1262 · vocativo que abre a saída ("Fulano,") e a indicação não traz: o nome da ficha não basta (a conversa pode ser de um parente)
@@ -245,7 +254,11 @@ export function conferirIndicacao(saida: string, entrada: string, permitidos: { 
   if (voc && !NAO_NOME.has(voc) && !palavrasEnt.has(semAcento(voc)) && !sobram.includes(`"${voc}"`)) sobram.push(`"${voc}"`);
   for (const w of nomesNoMeio(saida)) {
     const x = semAcento(w);
-    if (!palavrasEnt.has(x) && !nomesOk.has(x) && !NOME_ESCRITORIO.has(x) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
+    if (palavrasEnt.has(x) || nomesOk.has(x) || NOME_ESCRITORIO.has(x) || sobram.includes(`"${w}"`)) continue;
+    // F1264 · erro de digitação corrigido ("Inapacidade" vira "Incapacidade"): palavra longa a uma letra de outra da indicação,
+    // menos o nome conhecido (cliente, contato, colega), que trocado por um parecido ("Mariana" e "Marina") é outra pessoa
+    if (x.length >= 6 && [...palavrasEnt].some((p) => p.length >= 5 && !nomesOk.has(p) && umaLetra(x, p))) continue;
+    sobram.push(`"${w}"`);
   }
   for (const f of saida.match(RX_CONSEQ) || []) {
     if (/^valor/i.test(f) && ent.includes("r$")) continue;   // o valor em reais veio da indicação
@@ -742,7 +755,8 @@ if (typeof Deno !== "undefined") {
 
 // F1167 · "Bom dia, Maria. …": troca a saudação que a IA tenha posto pela do horário de Brasília agora
 export const saudacaoCerta = (txt: string, agora = new Date()) =>
-  txt.replace(/^(\s*)(bom dia|boa tarde|boa noite)/i, (_, e) => e + comSaudacao("x", "", agora).split(".")[0]);
+  txt.replace(/^(\s*)(bom dia|boa tarde|boa noite)/i, (_, e) => e + comSaudacao("x", "", agora).split(".")[0])
+    .replace(/^\s*\p{Ll}/u, (c) => c.toUpperCase());   // F1264 · "senhor Wilson, ..." copiado da indicação abre com maiúscula
 export function comSaudacao(txt: string, nome: string, agora = new Date()) {
   const h = Number(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
   const sd = h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
