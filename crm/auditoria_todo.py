@@ -222,8 +222,14 @@ def comparar(dados, ext):
                 resumo["planejado"]["crm_mesma_data"] += 1
 
     # ── o que só o CRM tem ───────────────────────────────────────────────
+    # F1285 (Paulo, 14.12.2026) · o To Do tem uma tarefa por cliente: pré-caso sem tarefa e caso extra de cliente
+    # com outra tarefa aberta no To Do seguem listados, mas não são diferença
+    precasos = set(ext.get("pre_casos") or [])
+    com_tarefa = {k["cliente_id"] for tid, k in casos_banco.items()
+                  if k["fase"] != "encerrado" and tid in tarefas and not tarefas[tid].get("concluida")}
     for k in so_no_crm:
-        diverge(k["origem_lista"] or SO_CRM, "so_no_crm", no_crm=k["fase"],
+        regra = k["id"] in precasos or k["cliente_id"] in com_tarefa
+        diverge(k["origem_lista"] or SO_CRM, "so_no_crm_por_regra" if regra else "so_no_crm", no_crm=k["fase"],
                 caso_id=k["id"], cliente_id=k["cliente_id"])
     for tid, k in casos_banco.items():
         if k["fase"] != "encerrado" and tid not in lidas:
@@ -249,11 +255,11 @@ ROTULOS = {   # os mesmos de TIPOS_AUDITORIA no CRM (00-inicio.js), em forma cur
     "lembrete_ausente": "Aposentadoria Futura sem lembrete", "lembrete_ativo": "lembrete ligado num e desligado no outro",
     "lembrete_data": "data do lembrete diferente", "lembrete_anotacoes": "anotações do lembrete diferentes",
     "particular_ausente": "tarefa particular ausente", "particular_concluida": "tarefa particular concluída num só",
-    "particular_data": "data da tarefa particular diferente", "so_no_crm": "caso aberto só no CRM",
+    "particular_data": "data da tarefa particular diferente", "so_no_crm": "caso aberto só no CRM", "so_no_crm_por_regra": "pré-caso ou caso extra do cliente só no CRM",
     "tarefa_sumiu": "tarefa que sumiu do To Do",
 }
 # parcela_a_mais: decisão do Paulo (10 e 11.12.2026), parcela que existe só no CRM fica no CRM e não é divergência
-INFORMATIVOS = {"sem_caso_por_regra", "parcela_a_mais"}
+INFORMATIVOS = {"sem_caso_por_regra", "parcela_a_mais", "so_no_crm_por_regra"}
 
 
 # F1072 · correção automática (decisão do Paulo, 05.12.2026: "Claude confere e corrige"), com as travas:
@@ -330,6 +336,8 @@ def main():
     ext["anotacoes_pendentes"] = [a["caso_id"] for a in _rest(
         "GET", "/rest/v1/andamentos?select=caso_id&ao_todo=eq.true&todo_sync=eq.false&excluir=eq.false"
                f"&criado_em=gte.{ANOTACOES_DESDE}&criado_em=lt.{limite_ant.replace('+', '%2B')}") or []]
+    ext["pre_casos"] = [c["id"] for c in _rest(
+        "GET", "/rest/v1/casos?select=id&pre_caso=is.true&todo_task_id=is.null&fase=neq.encerrado") or []]
     anteriores = _rest("GET", "/rest/v1/todo_auditoria?select=caso_id,tipo,no_crm,no_todo"
                        f"&tipo=in.(retorno,lista,importante)&rodada=lt.{limite_ant.replace('+', '%2B')}") or []
     linhas, resumo = comparar(dados, ext)

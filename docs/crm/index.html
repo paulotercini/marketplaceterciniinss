@@ -9387,10 +9387,11 @@ const TIPOS_AUDITORIA = {
   particular_concluida: "Tarefa particular concluída num e aberta no outro",
   particular_data: "Data da tarefa particular diferente",
   so_no_crm: "Caso aberto só no CRM",
+  so_no_crm_por_regra: "Pré-caso ou caso extra de cliente que já tem tarefa no To Do (não conta)",
   tarefa_sumiu: "Caso aberto cuja tarefa não existe mais no To Do",
   sem_caso_por_regra: "Tarefa nova guardada fora de caso (regra do Escritório e de Pagamentos)",
 };
-const AUD_INFORMATIVO = new Set(["sem_caso_por_regra"]);
+const AUD_INFORMATIVO = new Set(["sem_caso_por_regra", "parcela_a_mais", "so_no_crm_por_regra"]);   // F1285
 let audLista = null, audLinhas = null;
 function resumoAuditoria(){ try{ return JSON.parse(cfgApp("auditoria_todo")||"null"); }catch(e){ return null; } }
 const audValor = v => v==null || v==="" ? "—" : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtBarra(v)
