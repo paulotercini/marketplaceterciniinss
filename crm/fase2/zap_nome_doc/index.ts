@@ -37,7 +37,11 @@ export function limpar(n: unknown) {
 
 if (typeof Deno !== "undefined") Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erro: "use POST" }, 405);
-  if ((req.headers.get("authorization") || "") !== `Bearer ${SERVICO}`) return json({ erro: "sem acesso" }, 401);
+  // a chave de quem chama (antiga JWT ou nova sb_secret) vale se ler zap_mensagens, que só o serviço lê
+  const chave = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const ok = chave && (chave === SERVICO || (await fetch(`${URL_SB}/rest/v1/zap_mensagens?select=id&limit=1`,
+    { headers: { apikey: chave, Authorization: `Bearer ${chave}` } }).then((r) => r.ok ? r.json() : []).catch(() => [])).length > 0);
+  if (!ok) return json({ erro: "sem acesso" }, 401);
   try {
     const { midia_url, midia_mime } = await req.json();
     if (!midia_url || String(midia_url).includes("..")) return json({ erro: "midia_url" }, 400);
