@@ -1309,3 +1309,15 @@ console.log("F1202 ok");
   assert.equal(m.semCanalDecidido("O escritório fica em Monte Alto, e a Dra. X dará continuidade pelo WhatsApp.\n\nDra. X retornará."), "Dra. X retornará.");
   console.log("F1211 ok");
 }
+// F1266 · sem atendente, a equipe que escreveu à mão há menos de 30 min da última mensagem do cliente segura a IA
+{
+  const { humanoHaPouco } = await import("../../zap_plantao/index.ts");
+  const m = (direcao, por_bot, momento) => ({ direcao, por_bot, tipo: "texto", texto: "x", momento });
+  assert.equal(humanoHaPouco([m("saida", false, "2026-12-01T18:52:00Z"), m("entrada", false, "2026-12-01T19:01:00Z")]), true);
+  assert.equal(humanoHaPouco([m("saida", false, "2026-12-01T18:00:00Z"), m("entrada", false, "2026-12-01T19:01:00Z")]), false);
+  // a saída do robô não conta, nem a conversa sem saída humana
+  assert.equal(humanoHaPouco([m("saida", true, "2026-12-01T18:59:00Z"), m("entrada", false, "2026-12-01T19:01:00Z")]), false);
+  assert.equal(humanoHaPouco([m("entrada", false, "2026-12-01T19:01:00Z")]), false);
+  assert.equal(humanoHaPouco([]), false);
+  console.log("F1266 ok");
+}

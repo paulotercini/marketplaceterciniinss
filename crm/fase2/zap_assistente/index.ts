@@ -205,7 +205,7 @@ export const RX_FIXO_ESCRITORIO = /Rua Rui Barbosa,?\s*(?:n[º°o.]*\s*)?663/giu
 const numerosConf = (t: unknown) => new Map((String(t ?? "").match(/\d{1,2}\s*h\s*\d{2}(?!\d)|\d[\d.,\-/:]*\d|\d/gi) || []).map((x) => [digitos(x).join(":"), x]));
 // F1260 · promessa de retorno que a indicação não traz (o mesmo critério do promete do zap_plantao, sem "retorno" do cliente)
 const RX_PROMESSA = /vai (?:verificar|conferir|analisar|responder|retornar|enviar|confirmar|avisar|informar)|retorn(?:amos|arei)|(?:retorn|confirm|inform|envi|avis|orient|combin|fal)ara\b|respondera\b|volt(?:o|amos) a falar|foi (?:comunicad|avisad)[oa]/g;
-const RX_PROMESSA_IND = /\b(?:vou|vamos|irei|iremos|vai) (?:verificar|conferir|analisar|responder|retornar|enviar|mandar|confirmar|avisar|informar)|\b(?:te|lhe) (?:retorno|mando|envio|aviso|confirmo|informo|respondo)|\bretorn(?:o|amos|arei)\b/;
+const RX_PROMESSA_IND = /\b(?:vou|vamos|irei|iremos|vai) (?:verificar|conferir|analisar|responder|retornar|enviar|mandar|confirmar|avisar|informar)|\b(?:te|lhe) (?:retorno|mando|envio|aviso|confirmo|informo|respondo|falo|ligo)|\b(?:falo|falamos|ligo|ligamos) (?:com|para|pra) (?:o senhor|a senhora|voce|vc)\b|\bretorn(?:o|amos|arei)\b/;   // F1266 · "falo com o senhor", "te ligo" (e não "falo com ele", o advogado)
 const NOME_ESCRITORIO = new Set("rua rui barbosa centro monte alto assistente virtual escritorio doutor doutora dr dra sr sra senhor senhora dona pericia medica agencia inss instituto nacional seguro social previdencia justica federal juizado especial tribunal regional recursal turma conselho recursos gov whatsapp".split(" "));
 const RX_TEMPO = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|domingo|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|segunda(?!\s+via)|terca|quarta|quinta|sexta|depois de amanha|amanha|hoje|ontem|semana que vem|proxima semana|mes que vem|proximo mes|daqui a|em breve|logo|prazo|(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|sessenta|noventa|cem|alguns|algumas|poucos|poucas) (?:dias?|semanas?|mes|meses|anos?))\b/g;
 // frase de consequência jurídica (o que só o advogado diz, e nunca como certeza)
@@ -227,7 +227,7 @@ export function umaLetra(a: string, b: string) {
   const [x, y] = a.length >= b.length ? [a, b] : [b, a];
   return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : x.slice(i + 1) === y.slice(i);
 }
-export function conferirIndicacao(saida: string, entrada: string, permitidos: { numeros?: string[]; nomes?: string[] } = {}) {
+export function conferirIndicacao(saida: string, entrada: string, permitidos: { numeros?: string[]; nomes?: string[]; indicou?: string } = {}) {
   const sobram: string[] = [], faltam: string[] = [];
   const original = String(saida ?? "");   // F1260 · o que falta se confere no texto inteiro (o 663 da indicação não some)
   // F1263 · o endereço fixo só é isento quando a indicação pede presença (passar, vir, trazer, deixar, retirar, assinar, atendimento); fora disso é sobra
@@ -253,6 +253,13 @@ export function conferirIndicacao(saida: string, entrada: string, permitidos: { 
   // F1262 · vocativo que abre a saída ("Fulano,") e a indicação não traz: o nome da ficha não basta (a conversa pode ser de um parente)
   const voc = original.trim().match(/^(?:(?:bom dia|boa tarde|boa noite|ol[aá]|oi)[,!]?\s+)?(?:dona |seu |senhora? )?(\p{Lu}\p{Ll}+),/iu)?.[1];
   if (voc && !NAO_NOME.has(voc) && !palavrasEnt.has(semAcento(voc)) && !sobram.includes(`"${voc}"`)) sobram.push(`"${voc}"`);
+  // F1266 · a autoria trocada ("o Dr. Paulo informou" quando quem indicou foi a Amanda): o nome que acompanha "informou" é o de
+  // quem indica, salvo quando a própria indicação atribui a fala a ele ("o Dr. Paulo pediu para avisar")
+  const quem = semAcento(permitidos.indicou || "");
+  if (quem) for (const [, n] of original.matchAll(/(?:\b[Oo]\s+Dr|\b[Aa]\s+Dra)\.?\s+(\p{Lu}\p{Ll}+)\s+(?:informou|orient\p{L}*|pediu|disse)/gu)) {
+    const x = semAcento(n);
+    if (x !== quem && !new RegExp(`\\b${x}\\s+(?:informou|orient\\w*|pediu|disse|mandou)`).test(ent) && !sobram.includes(`"${n}"`)) sobram.push(`"${n}"`);
+  }
   for (const w of nomesNoMeio(saida)) {
     const x = semAcento(w);
     if (palavrasEnt.has(x) || nomesOk.has(x) || NOME_ESCRITORIO.has(x) || sobram.includes(`"${w}"`)) continue;
@@ -632,7 +639,7 @@ if (typeof Deno !== "undefined") {
           // todos os nomes do cliente (Ana Paula) e do contato (o parente que escreve) e o primeiro de quem indica; F1265: o dos
           // colegas não (a autoria atribuída a outro colega passava), e o colega que a indicação nomeia já está nela
           const todos = (s: unknown) => String(s ?? "").split(/\s+/).filter(Boolean);
-          const cfr = conferirIndicacao(pronto, ind, { nomes: [...todos(cli?.nome), ...todos(conv.contato_nome), ...todos(conv.nome_perfil), primeiroNome(eu?.nome)] });
+          const cfr = conferirIndicacao(pronto, ind, { nomes: [...todos(cli?.nome), ...todos(conv.contato_nome), ...todos(conv.nome_perfil), primeiroNome(eu?.nome)], indicou: primeiroNome(eu?.nome) });
           if (cfr.sobram.length || cfr.faltam.length) return json({ erro: `a IA ${cfr.sobram.length ? `acrescentou ${cfr.sobram.join(", ")}` : `tirou ${cfr.faltam.join(", ")}`}, que a indicação não traz; nada foi enviado`, ...cfr }, 422);
           if (campos && casos.length) {
             const ands = await ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${casos.map((k) => k.id).join(",")})&excluir=is.false&order=criado_em.desc&limit=80`);

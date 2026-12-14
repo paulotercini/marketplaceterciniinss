@@ -1255,6 +1255,13 @@ async function atendenteDe(conversa?: string | null): Promise<(Atendente & { off
   const iaAgenda = !!(k?.zap_offline_desde && ia && new Date(ia) >= new Date(k.zap_offline_desde));
   return k ? { nome: k.nome, cargo: k.cargo, offline: !!k.zap_offline_desde, iaAgenda, iaAssumidas: iaNasAssumidas(k), iaVeda: vedadosIa(k.zap_ia_cfg), assinatura: k.assinatura_zap || null } : null;
 }
+// F1266 · conversa sem atendente em que a equipe escreveu à mão (pelo celular, sem assumir no CRM) há menos de 30 min da última
+// mensagem do cliente: o diálogo está em curso e a IA não entra no meio
+export function humanoHaPouco(msgs: Msg[] = [], min = 30): boolean {
+  const ult = (f: (m: Msg) => boolean) => Math.max(-Infinity, ...msgs.filter(f).map((m) => Date.parse(m.momento)).filter(Number.isFinite));
+  const ent = ult((m) => m.direcao === "entrada"), hum = ult((m) => m.direcao === "saida" && !m.por_bot);
+  return Number.isFinite(ent) && Number.isFinite(hum) && ent - hum < min * 6e4;
+}
 // F1210 · assuntos que o advogado tirou da IA na janela do botão IA (padrão: só honorários fora)
 export const ASSUNTOS_IA: Record<string, string> = { agenda: "agendamento, remarcação e cancelamento", andamento: "andamento do processo",
   documentos: "documentos recebidos e entrega de documentos", consulta: "valor da consulta e dados de PIX", honorarios: "honorários do contrato" };
@@ -2414,6 +2421,7 @@ if (typeof Deno !== "undefined") {
       if (x.conversa_id && await semCobertura(x.conversa_id).catch(() => false)) x.ferias = feriasSemCobertura(x.ferias, x.advogado);   // F1264
       if (x.advogado) x.advogado = semFerias("", x.advogado, x.ferias).advogado;   // F819
       x.atendente = await atendenteDe(x.conversa_id).catch(() => null);   // F485 · a sugestão sai na primeira pessoa de quem atende
+      const semAtendente = !x.atendente;   // F1266 · antes das trocas abaixo (F521, F1207, F629), que tiram o atendente de propósito
       if (x.conversa_id) x.agendar = await rpc("agendar_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F845
       if (x.conversa_id) x.marcado = await marcadoDaConversa(x.conversa_id).catch(() => null);   // F899
       if (x.conversa_id) x.pericia = await rpc("pericia_contexto", { p_conversa: x.conversa_id }).catch(() => null);   // F549
@@ -2451,6 +2459,11 @@ if (typeof Deno !== "undefined") {
         await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
           p_assunto: "mensagem da equipe agendada nesta conversa", p_relato: "", p_nome: "" });
         return json({ acao: "nada", agendada: true });
+      }
+      if (!x.remarcar && semAtendente && humanoHaPouco(x.mensagens)) {   // F1266
+        await rpc("zap_plantao_aplicar", { p_msg: msg, p_acao: "nada", p_resposta: "", p_advogado: "", p_urgente: false,
+          p_assunto: "a equipe escreveu nesta conversa há menos de 30 minutos", p_relato: "", p_nome: "" });
+        return json({ acao: "nada", humano: true });
       }
       if (x.remarcar?.ler && x.conversa_id) {
         // a primeira resposta à confirmação: confirmar não passa pelo agente; o sistema manda a resposta do SIM

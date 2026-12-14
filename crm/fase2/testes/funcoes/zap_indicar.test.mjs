@@ -259,4 +259,15 @@ for (const f of ["o valor a receber é alto", "o valor será pago", "os valores 
   assert.ok(conferirIndicacao(`A perícia será em 12/01/2027, às 09:30, em Bebedouro, e ${f}.`, IND, nomes).sobram.length, f);
 // F1265 · "o advogado falará" é promessa de retorno que a indicação ("falo com ele") não faz
 assert.ok(conferirIndicacao("O advogado falará com o senhor.", "falo com ele", nomes).sobram.includes('"falara"'));
+// F1266 · "falo com o senhor" e "te ligo" na indicação já prometem o retorno que a saída atribui ao advogado
+for (const ind of ["Falo com o senhor amanhã", "te ligo amanhã", "ligamos para a senhora"])
+  assert.ok(!conferirIndicacao("O advogado falará com o senhor.", ind, nomes).sobram.includes('"falara"'), ind);
+// F1266 · a autoria do "informou" é de quem indicou; o Paulo que a indicação cita não vira o autor no lugar da Amanda
+const AM = { nomes: ["Cliente", "Paulo", "Amanda"], indicou: "Amanda" };
+assert.ok(conferirIndicacao("O Dr. Paulo informou que a reclamação foi feita.", "Fiz a reclamação que o Paulo comentou", AM).sobram.includes('"Paulo"'));
+assert.deepEqual(conferirIndicacao("A Dra. Amanda informou que a reclamação foi feita.", "Fiz a reclamação que o Paulo comentou", AM).sobram, []);
+// a indicação que atribui a fala ao Paulo autoriza "o Dr. Paulo pediu"
+assert.deepEqual(conferirIndicacao("O Dr. Paulo pediu para avisar que a reclamação foi feita.", "Paulo pediu para avisar que a reclamação foi feita", AM).sobram, []);
+// sem indicou (chamada antiga), nada muda
+assert.deepEqual(conferirIndicacao("O Dr. Paulo informou que a reclamação foi feita.", "Fiz a reclamação que o Paulo comentou", { nomes: AM.nomes }).sobram, []);
 console.log("zap_indicar: ok");
