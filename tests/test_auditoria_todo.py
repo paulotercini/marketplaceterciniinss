@@ -125,6 +125,7 @@ def test_parcelas_ausente_situacao_a_mais_e_aberta_de_tarefa_concluida():
                           parcelas=[["i1", "aberto", cid], ["i2", "aberto", cid], ["i9", "aberto", cid]])
     assert tipos(linhas) == ["parcela_a_mais", "parcela_ausente", "parcela_situacao"]
     assert resumo["parcelas_abertas_de_tarefa_concluida"] == 2
+    assert resumo["total"] == 2 and resumo["listas"]["💵 Pagamentos"]["divergencias"] == 2   # F1282 · a mais no CRM não conta
 
 
 def test_lembrete_com_data_congelada_desligado_e_anotacoes():
