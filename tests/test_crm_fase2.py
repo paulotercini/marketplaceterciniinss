@@ -1795,4 +1795,6 @@ def test_datas_mudadas_no_todo():
                       {"id": "c", "todo_prazo": None}, {"id": "d", "todo_prazo": "2026-12-11"}]}
     banco = [{"id": "a", "todo_prazo": "2026-12-10"}, {"id": "b", "todo_prazo": "2026-12-10"},
              {"id": "c", "todo_prazo": "2026-12-10"}, {"id": "d", "todo_prazo": None}]
-    assert migrar.datas_mudadas_no_todo(mapa, banco) == [("a", "2026-12-10", "2026-12-15")]
+    assert migrar.datas_mudadas_no_todo(mapa, banco) == [("a", "2026-12-10", "2026-12-15"), ("c", "2026-12-10", None)]
+    # caso sem a chave todo_prazo (leitura parcial) não conta como data apagada
+    assert migrar.datas_mudadas_no_todo({"casos": [{"id": "a"}]}, banco) == []
