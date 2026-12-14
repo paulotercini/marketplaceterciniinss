@@ -535,6 +535,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
   pintarPainelZap(c);
   const t = document.getElementById("zap-txt");
   t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
+  t.onfocus = travaZap;   // F1261: texto posto sem input (rascunho, sugestão) não fica preso em uma linha
   travaZap();
   // F371 · o print colado (Ctrl+V) vai como foto, com o texto escrito de legenda
   t.onpaste = async e=>{
@@ -1115,7 +1116,7 @@ async function editarRascunho(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.rascunho&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
   if(!r || !r.length) return aviso("Este rascunho já saiu");
   await abrirConversa(zapAberta);
-  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; travaZap(); t.focus(); }
 }
 async function descartarRascunho(id){
   if(!await confirmar("Descartar este aviso? O cliente não vai recebê-lo.")) return;
