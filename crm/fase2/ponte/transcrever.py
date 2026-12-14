@@ -6,6 +6,7 @@
 
     uv run transcrever.py            # fica ligado, ao lado do node ponte.js
     uv run transcrever.py --teste    # só a prova das regras, sem rede
+    uv run transcrever.py --renomear-antigos   # F1262: renomeia pelo conteúdo os já salvos
 
 Roda NESTA máquina (Whisper via faster-whisper): o áudio do cliente, que fala
 de doença e de benefício, não sai do escritório. Lê o mesmo .env da ponte.
@@ -91,6 +92,16 @@ class Banco:
              f"&momento=gte.{desde}&zap_conversas.clientes.cpf=not.is.null&order=seq&limit={n}")
         return json.loads(self._pedir("/rest/v1/zap_mensagens?" + q))
 
+    # F1262 · o nome do documento pelo conteúdo (Edge Function zap_nome_doc); "" se não souber
+    def nome_doc(self, m):
+        try:
+            r = self._pedir("/functions/v1/zap_nome_doc", "POST",
+                            {"midia_url": m["midia_url"], "midia_mime": m.get("midia_mime")})
+            return json.loads(r).get("nome") or ""
+        except Exception as e:
+            log("nome pelo conteúdo:", e)
+            return ""
+
     def marcar_drive(self, msg_id):
         self._pedir(f"/rest/v1/zap_mensagens?id=eq.{msg_id}", "PATCH",
                     {"drive_em": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, {"Prefer": "return=minimal"})
@@ -119,14 +130,17 @@ def raiz_do_drive():
         return None
 
 
-def nome_no_drive(m):
-    """2026-10-20 1432 WhatsApp laudo.pdf — a data vem primeiro para ordenar."""
+def nome_no_drive(m, conteudo=""):
+    """2026-10-20 1432 WhatsApp laudo.pdf — a data vem primeiro para ordenar.
+    F1262: com o nome lido do conteúdo, "2026-10-20 Conta de luz.pdf" (pedido do Paulo, 14.12.2026)."""
     quando = time.strftime("%Y-%m-%d %H%M", time.localtime(
         time.mktime(time.strptime(m["momento"][:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone))
     base = os.path.splitext(m.get("midia_nome") or "")[0] or ("foto" if m["tipo"] == "imagem" else "documento")
     ext = os.path.splitext(m.get("midia_nome") or "")[1].lower()
     if m["tipo"] == "imagem" or ext in ("", ".pdf"):
         ext = ".pdf"
+    if conteudo:
+        return f"{quando[:10]} {conteudo}{ext}"
     return f"{quando} WhatsApp {base}{ext}"
 
 
@@ -151,11 +165,11 @@ def levar_ao_drive(banco, falhas):
         try:
             cli = m["zap_conversas"]["clientes"]
             pasta, _ = achar_ou_criar(raiz, cli["cpf"], cli.get("nome") or "")
-            destino = os.path.join(pasta, "WhatsApp", seguro(nome_no_drive(m)))
+            destino = os.path.join(pasta, "WhatsApp", seguro(nome_no_drive(m, banco.nome_doc(m))))
             os.makedirs(os.path.dirname(destino), exist_ok=True)
             base, ext = os.path.splitext(destino)
             n = 2
-            while os.path.exists(destino):      # duas fotos no mesmo minuto: "(2)", "(3)"
+            while os.path.exists(destino):      # dois documentos iguais no mesmo dia: "(2)", "(3)"
                 destino = f"{base} ({n}){ext}"; n += 1
             with open(destino, "wb") as f:
                 f.write(em_pdf(banco.baixar(m["midia_url"]), m["tipo"]))
@@ -164,6 +178,45 @@ def levar_ao_drive(banco, falhas):
         except Exception as e:
             falhas[m["id"]] = falhas.get(m["id"], 0) + 1
             log(f"✗ Drive {m['id']}: {e}")
+
+
+def renomear_antigos(banco):
+    """F1262 · uma vez: os arquivos já salvos como "... WhatsApp IMG-1.pdf" ganham o nome pelo conteúdo.
+    shortcut: o arquivo "(2)" do mesmo minuto não se liga à mensagem e fica com o nome antigo."""
+    raiz = raiz_do_drive()
+    if not raiz:
+        sys.exit("pasta do Drive não encontrada (dossie_host.json)")
+    sys.path.insert(0, str(AQUI.parent / "dossie" / "host"))
+    from dossie_host import achar_ou_criar, seguro
+    ini, feitos = 0, 0
+    while True:
+        q = ("select=id,tipo,midia_url,midia_nome,midia_mime,momento,"
+             "zap_conversas!inner(cliente_id,clientes!inner(nome,cpf))"
+             "&direcao=eq.entrada&tipo=in.(imagem,documento)&midia_url=not.is.null&drive_em=not.is.null"
+             f"&order=seq&limit=200&offset={ini}")
+        lote = json.loads(banco._pedir("/rest/v1/zap_mensagens?" + q))
+        if not lote:
+            break
+        ini += len(lote)
+        for m in lote:
+            try:
+                cli = m["zap_conversas"]["clientes"]
+                pasta, _ = achar_ou_criar(raiz, cli["cpf"], cli.get("nome") or "")
+                velho = os.path.join(pasta, "WhatsApp", seguro(nome_no_drive(m)))
+                if not os.path.exists(velho):
+                    continue
+                nome = banco.nome_doc(m)
+                if not nome:
+                    continue
+                novo = os.path.join(pasta, "WhatsApp", seguro(nome_no_drive(m, nome)))
+                base, ext = os.path.splitext(novo); n = 2
+                while os.path.exists(novo):
+                    novo = f"{base} ({n}){ext}"; n += 1
+                os.rename(velho, novo); feitos += 1
+                log("✎", novo)
+            except Exception as e:
+                log(f"✗ renomear {m['id']}: {e}")
+    log(f"renomeados: {feitos}")
 
 
 def principal():
@@ -214,8 +267,15 @@ def teste():
     assert nome_no_drive(m) == "2026-10-20 1432 WhatsApp IMG-1.pdf", nome_no_drive(m)
     assert nome_no_drive({**m, "tipo": "documento", "midia_nome": "laudo.PDF"}).endswith("WhatsApp laudo.pdf")
     assert nome_no_drive({**m, "tipo": "documento", "midia_nome": "peticao.docx"}).endswith("peticao.docx")
+    assert nome_no_drive(m, "Conta de luz") == "2026-10-20 Conta de luz.pdf"
+    assert nome_no_drive({**m, "tipo": "documento", "midia_nome": "x.pdf"}, "RG") == "2026-10-20 RG.pdf"
     print("transcrever.py: regras ok")
 
 
 if __name__ == "__main__":
-    teste() if "--teste" in sys.argv else principal()
+    if "--teste" in sys.argv:
+        teste()
+    elif "--renomear-antigos" in sys.argv:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace"); ler_env(); renomear_antigos(Banco())
+    else:
+        principal()
