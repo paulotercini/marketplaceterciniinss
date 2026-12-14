@@ -969,7 +969,9 @@ export function anotacoesEquipe(a: { casos?: AndCaso[] } | null) {
   return (a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => ORIGEM_AND[x.origem])
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: valeDoFato(x) + mascararMenosDatas(String(x.texto || "")).slice(0, 500) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em))
-    .filter((x) => { const c = x.texto.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 80); if (vistas.has(c)) return false; vistas.add(c); return true; }).slice(0, 8);
+    // F1257 · a chave sai sem o prefixo do fato do Indicar (vale até, informado em), que comia os 80 caracteres
+    .filter((x) => { const c = x.texto.replace(/^\(informado ao cliente em [^)]*\) Informado ao cliente em \S+ \(Indicar à IA\):/, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 80);
+      if (vistas.has(c)) return false; vistas.add(c); return true; }).slice(0, 8);
 }
 export function promptAndamento(a: Andamento, agora = new Date()) {
   const hoje = agora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" });

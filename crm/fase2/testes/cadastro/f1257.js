@@ -1,5 +1,6 @@
 // F1257 · Indicar à IA com travas: faixa da pergunta pronta e selo na lista, campos por tipo, "Ver antes" por cargo,
-// avisos do servidor forçam a sugestão e o fato aprendido só sai com a chave ligada e o envio confirmado
+// avisos do servidor forçam a sugestão e o fato aprendido só sai com a chave ligada, quando a mensagem entra na fila,
+// com o dia do envio no texto e o instante da redação em criado_em
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -76,7 +77,7 @@ const SUPA = "https://ficticio.supabase.co";
     localStorage.removeItem("crm_ver_como"); sessionStorage.removeItem("crm_ver_cargo");
     // montagem do texto e campos; faltando a data, nada vai ao servidor
     const chamadas = []; const apiOrig = window.api;
-    let resposta = {texto:"Mensagem redigida pela assistente.", avisos:[], fato:{caso_id:k.id, texto:"Informado ao cliente em 14/12/2026 (Indicar à IA): perícia em 12/01/2027", validade:"data", vale_ate:"2027-01-13T03:00:00.000Z"}};
+    let resposta = {texto:"Mensagem redigida pela assistente.", avisos:[], fato:{caso_id:k.id, texto:"Informado ao cliente em 14/12/2026 (Indicar à IA): perícia em 12/01/2027", validade:"data", vale_ate:"2027-01-13T03:00:00.000Z", em:"2026-12-13T12:00:00.000Z"}};
     window.api = async (u, o = {}) => {
       chamadas.push((o.method || "GET") + " " + u.split("?")[0] + (o.body ? " " + o.body : ""));
       if(/zap_assistente/.test(u)) return resposta;
@@ -103,6 +104,8 @@ const SUPA = "https://ficticio.supabase.co";
     await enviarIndicacaoZap();
     out.fato = chamadas.some(x => /POST \/rest\/v1\/andamentos .*"origem":"indicar".*"validade":"data".*"vale_ate":"2027-01-13T03:00:00.000Z"/.test(x));
     out.hist = chamadas.some(x => /POST \/rest\/v1\/historico_edicoes .*"entidade":"fato".*"acao":"criar"/.test(x));
+    const hojeBR = fmtBarra(new Date(Date.now() - 3*3600e3).toISOString());
+    out.fatoDia = chamadas.some(x => x.includes(`"texto":"Informado ao cliente em ${hojeBR} (Indicar à IA)`) && x.includes(`"criado_em":"2026-12-13T12:00:00.000Z"`));
     out.reverter = typeof HIST_REVERTER["fato:criar"] === "function";
     // avisos do servidor: a caixa "Ver antes" desmarcada não vale; o texto vai como sugestão, com os avisos, e nada é enviado
     chamadas.length = 0;
@@ -113,6 +116,12 @@ const SUPA = "https://ficticio.supabase.co";
     out.avisoSugestao = chamadas.some(x => /PATCH \/rest\/v1\/zap_conversas .*"modo":"indicar".*"avisos"/.test(x)) && !chamadas.some(x => /POST \/rest\/v1\/zap_mensagens/.test(x));
     out.avisoFatoGuardado = !!(conv.sugestao_ia && conv.sugestao_ia.fato) && !chamadas.some(x => /POST \/rest\/v1\/andamentos/.test(x));
     out.avisoTexto = /diverge/.test(document.getElementById("aviso").textContent);
+    // a linha do Reverter no Histórico mostra o fato (o registro do reverter tem depois nulo)
+    window.api = async (u, o = {}) => /historico_edicoes/.test(u) && !o.method ? [{id:"h1", entidade:"fato", acao:"reverter", registro_id:k.id,
+      antes:{texto:"Fato de teste", vale_ate:"2027-01-13T03:00:00.000Z"}, depois:null, criado_em:"2026-12-14T15:00:00Z", autor_id:null}] : [];
+    await verHistorico("caso", k.id);
+    out.histReverter = /"Fato de teste", vale até 12\/01\/2027 \(expirado\)/.test(document.body.textContent);
+    fecharCaixa();
     window.api = apiOrig;
     Object.assign(eu, euOrig); D.config = cfgOrig;
     return out;
@@ -131,6 +140,8 @@ const SUPA = "https://ficticio.supabase.co";
   conf("os campos vão ao servidor com o caso", r.campos);
   conf("envio direto sem fato com a chave desligada", r.direto && r.semFatoComChaveDesligada);
   conf("chave ligada: fato com origem indicar e validade, no Histórico, com Reverter", r.fato && r.hist && r.reverter);
+  conf("fato com o dia do envio no texto e o instante da redação em criado_em", r.fatoDia);
+  conf("a linha do Reverter no Histórico mostra o fato", r.histReverter);
   conf("aviso do servidor força a sugestão, sem envio e sem fato", r.avisoSugestao && r.avisoFatoGuardado && r.avisoTexto);
   conf("três interruptores nas Configurações do WhatsApp", ["cf-ia-pergunta","cf-indicar-conf","cf-fato-aprendido"].every(id => html.includes(`id="${id}"`))
     && ["zap_ia_pergunta_pronta","zap_indicar_conferencia","zap_fato_aprendido"].every(k => html.includes(`"${k}", el=>el.checked?"sim":"nao"`)));

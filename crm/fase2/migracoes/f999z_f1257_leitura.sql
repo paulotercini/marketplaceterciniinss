@@ -80,7 +80,7 @@ returns jsonb language sql stable security definer set search_path to 'public' a
                     from (select a.criado_em em, a.origem, left(a.texto, 600) texto,
                                  row_number() over (partition by a.origem in ('app','todo','mcp','whatsapp','indicar') order by a.criado_em desc) n
                             from andamentos a where a.caso_id = k.id and not coalesce(a.excluir, false) and a.criado_em <= p_ate
-                              and a.texto !~ '^\s*(✎|🔎|Etapa:|⇄)' and andamento_vigente(a)
+                              and a.texto !~ '^\s*(✎|🔎|Etapa:|⇄)' and andamento_vigente(a, p_ate)
                           union all
                           select p_ate, 'trf3', format('Fila de julgamento no TRF3%s: %sº de %s, consulta de %s, previsão estimada %s',
                                    coalesce(' (' || (k.trf3->>'orgao') || ')', ''), k.trf3->>'ordem', coalesce(k.trf3->>'total', '?'),

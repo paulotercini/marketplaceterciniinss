@@ -30,6 +30,18 @@ insert into r1257 select 'a5 saída sem autor (robô) não limpa', (select aguar
 insert into zap_mensagens (conversa_id, direcao, tipo, texto, status, por_bot, autor_id) select conv, 'saida', 'texto', 'Mensagem da assistente', 'fila', true, colab from v1257;
 insert into r1257 select 'a6 saída com autor limpa', (select aguarda_indicar is null from zap_conversas where id = (select conv from v1257));
 insert into r1257 select 'a7 depois da resposta da equipe não grava de novo', not zap_aguarda_indicar((select msg from v1257), '{"tipo":"outro","pergunta":"x"}');
+-- o plantão grava o bot_ia e sai cedo quando chegou mensagem nova: a pergunta não fica velha; a resposta do plantão limpa
+create temp table m1257 as select null::uuid m2, null::uuid m3;
+with m as (insert into zap_mensagens (conversa_id, direcao, tipo, texto, status, bot_ia)
+           select conv, 'entrada', 'texto', 'e a perícia?', 'entregue', 'plantao:equipe' from v1257 returning id)
+update m1257 set m2 = (select id from m);
+with m as (insert into zap_mensagens (conversa_id, direcao, tipo, texto, status, bot_ia)
+           select conv, 'entrada', 'texto', 'alô?', 'entregue', 'plantao:equipe' from v1257 returning id)
+update m1257 set m3 = (select id from m);
+insert into r1257 select 'a8 mensagem nova depois: não grava', not zap_aguarda_indicar((select m2 from m1257), '{"tipo":"outro","pergunta":"Pergunta velha"}');
+insert into r1257 select 'a9 a última mensagem grava', zap_aguarda_indicar((select m3 from m1257), '{"tipo":"outro","pergunta":"Pergunta nova"}');
+insert into zap_mensagens (conversa_id, direcao, tipo, texto, status, por_bot, bot_ia) select conv, 'saida', 'texto', 'Resposta do plantão', 'fila', true, 'plantao:resposta' from v1257;
+insert into r1257 select 'a10 a resposta do plantão (sem autor) limpa', (select aguarda_indicar is null from zap_conversas where id = (select conv from v1257));
 
 -- origens: 'indicar' entra, as antigas continuam
 insert into andamentos (caso_id, texto, origem, validade, vale_ate) select caso, 'Informado ao cliente: perícia em 12/01/2020', 'indicar', 'data', now() - interval '1 day' from v1257;
@@ -47,6 +59,8 @@ insert into r1257 select 'b4 fato de 30 dias e situação ficam', (select t like
 insert into andamentos (caso_id, texto, origem) select caso, 'Benefício em análise pelo servidor', 'pat' from v1257;
 insert into r1257 select 'b5 situação sai quando chega andamento de portal mais novo',
   (select zap_fatos_conversa((select conv from v1257))::text not like '%situação: em análise%');
+insert into r1257 select 'b5b a releitura de um momento passado vê a situação que valia então',
+  (select zap_fatos_conversa((select conv from v1257), now() - interval '1 day')::text like '%situação: em análise%');
 insert into r1257 select 'b6 o fato do Indicar é ANOTAÇÃO na partição das anotações',
   position('''indicar''' in pg_get_functiondef('zap_fatos_conversa(uuid,timestamptz)'::regprocedure)) > 0;
 insert into r1257 select 'c1 a nota do plantão diz que não respondeu quando nada saiu',

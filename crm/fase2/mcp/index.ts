@@ -210,10 +210,14 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     annotations: leitura,
   }, async ({ caso_id, limite, busca }) => {
     const filtro = busca ? `&texto=ilike.*${enc(busca)}*` : "";
-    const as = await db(`andamentos?select=criado_em,origem,autor_id,texto&caso_id=eq.${caso_id}&excluir=is.false${filtro}&order=criado_em.desc&limit=${limite}`);
+    const as = await db(`andamentos?select=criado_em,origem,autor_id,texto,vale_ate,validade&caso_id=eq.${caso_id}&excluir=is.false${filtro}&order=criado_em.desc&limit=${limite}`);
     const out = [];
+    // F1257 · o fato do Indicar vale até uma data ou até o próximo andamento do portal: a leitura diz isso, e não o dá como atual
+    const vale = (a: { vale_ate?: string | null; validade?: string | null }) => a.vale_ate
+      ? (Date.parse(a.vale_ate) <= Date.now() ? "vencido" : `vale até ${new Date(Date.parse(a.vale_ate) - 1).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`)
+      : a.validade === "situacao" ? "vale até chegar andamento novo do portal" : "";
     for (const a of as) out.push({ em: new Date(a.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
-      fonte: a.origem || "app", autor: await nomeCol(a.autor_id), texto: a.texto });
+      fonte: a.origem || "app", autor: await nomeCol(a.autor_id), texto: a.texto, ...(vale(a) ? { validade: vale(a) } : {}) });
     return texto(out.length ? out : "Nenhuma anotação neste caso" + (busca ? ` com "${busca}".` : "."));
   });
 

@@ -22,9 +22,14 @@ begin
   select * into m from zap_mensagens where id = p_msg;
   if not found or m.bot_ia is distinct from 'plantao:equipe' then return false; end if;
   select * into c from zap_conversas where id = m.conversa_id;
-  -- alguém da equipe já respondeu depois da mensagem: não há o que indicar
-  if exists (select 1 from zap_mensagens x where x.conversa_id = c.id and x.direcao = 'saida'
-               and x.autor_id is not null and x.momento >= m.momento) then return false; end if;
+  -- as mesmas saídas cedo do zap_plantao_aplicar (que grava o bot_ia antes delas), e resposta depois da mensagem (da equipe,
+  -- do celular ou do plantão; o aviso automático de fora do horário não conta): a pergunta ficaria pendurada
+  if c.automatica or c.sem_ia
+     or exists (select 1 from zap_mensagens x where x.conversa_id = c.id and x.direcao = 'entrada' and x.seq > m.seq)
+     or exists (select 1 from zap_mensagens x where x.conversa_id = c.id and x.direcao = 'saida' and x.momento >= m.momento
+                  and (x.autor_id is not null or not x.por_bot or x.bot_ia like 'plantao:%')) then
+    return false;
+  end if;
   if v_tipo not in ('data_ato', 'situacao', 'documento', 'pagamento', 'outro') then v_tipo := 'outro'; end if;
   -- o caso: o único aberto do cliente, ou o que casa com o benefício que o modelo citou
   select (array_agg(k.id order by k.criado_em desc))[1] into v_caso from casos k
@@ -47,7 +52,8 @@ end $$;
 revoke all on function public.zap_aguarda_indicar(uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.zap_aguarda_indicar(uuid, jsonb) to service_role;
 
--- a primeira mensagem de saída escrita por alguém da equipe (ou o Indicar, que leva o autor) tira a pergunta pendurada
+-- a primeira mensagem de saída escrita por alguém da equipe (ou o Indicar, que leva o autor) ou respondida pelo plantão
+-- tira a pergunta pendurada
 create or replace function public.zap_limpa_aguarda_indicar() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -56,14 +62,16 @@ begin
 end $$;
 drop trigger if exists zap_u_indicar_ins on public.zap_mensagens;
 create trigger zap_u_indicar_ins after insert on public.zap_mensagens
-  for each row when (new.direcao = 'saida' and new.autor_id is not null) execute function public.zap_limpa_aguarda_indicar();
+  for each row when (new.direcao = 'saida' and (new.autor_id is not null or new.bot_ia like 'plantao:%')) execute function public.zap_limpa_aguarda_indicar();
 
 -- (5) a leitura da IA tira o fato vencido: vale_ate passado, ou validade 'situacao' com andamento de portal mais novo
-create or replace function public.andamento_vigente(a public.andamentos) returns boolean
+-- p_em: o instante da leitura (a releitura de um momento passado, zap_fatos_conversa p_ate, vê o que valia então)
+create or replace function public.andamento_vigente(a public.andamentos, p_em timestamptz default now()) returns boolean
 language sql stable set search_path = public as $$
-  select (a.vale_ate is null or a.vale_ate > now())
+  select (a.vale_ate is null or a.vale_ate > p_em)
      and not (a.validade = 'situacao' and exists (
-           select 1 from andamentos p where p.caso_id = a.caso_id and p.criado_em > a.criado_em and not coalesce(p.excluir, false)
+           select 1 from andamentos p where p.caso_id = a.caso_id and p.criado_em > a.criado_em and p.criado_em <= p_em
+              and not coalesce(p.excluir, false)
               and p.origem not in ('app','todo','mcp','whatsapp','zap_resumo','zap_promessa','indicar','dou')));
 $$;
 

@@ -181,13 +181,17 @@ function camposIndicar(c){
   const texto = [base, livre].filter(Boolean).join(" ").trim();
   return texto ? {texto, campos} : {erro: "Escreva o que a IA deve responder"};
 }
-// F1257 · o fato aprendido: anotação do caso (origem indicar) só com os campos, com validade e Reverter no Histórico
-async function gravarFatoIndicar(fato){
+// F1257 · o fato aprendido: anotação do caso (origem indicar) só com os campos, com validade e Reverter no Histórico.
+// Grava-se no mesmo ponto nos dois caminhos (a mensagem aceita na fila ou agendada), com o dia do envio no texto e,
+// em criado_em, o instante da redação: andamento de portal chegado depois dela vence o fato de situação
+async function gravarFatoIndicar(fato, enviarEm){
   if(!fato || !fato.caso_id || cfgApp("zap_fato_aprendido")!=="sim") return;
+  const dia = fmtBarra(new Date((Date.parse(enviarEm||"") || Date.now()) - 3*3600e3).toISOString());
+  const texto = String(fato.texto||"").replace(/^Informado ao cliente em \d{2}\/\d{2}\/\d{4}/, "Informado ao cliente em "+dia);
   try{
     const [a] = await api(`/rest/v1/andamentos?select=id`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:fato.caso_id, autor_id:eu.id, texto:fato.texto, origem:"indicar", validade:fato.validade, vale_ate:fato.vale_ate})}) || [];
-    if(a) await histRegistrar("fato", fato.caso_id, "criar", null, {id:a.id, texto:fato.texto, vale_ate:fato.vale_ate, validade:fato.validade});
+      body:JSON.stringify({caso_id:fato.caso_id, autor_id:eu.id, texto, origem:"indicar", validade:fato.validade, vale_ate:fato.vale_ate, ...(Date.parse(fato.em||"")?{criado_em:fato.em}:{})})}) || [];
+    if(a) await histRegistrar("fato", fato.caso_id, "criar", null, {id:a.id, texto, vale_ate:fato.vale_ate, validade:fato.validade});
   }catch(e){ /* o envio ao cliente já valeu; o fato não impede nada */ }
 }
 // F1002 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
@@ -228,6 +232,7 @@ async function enviarIndicacaoZap(){
     body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, por_bot:true, texto:r.texto, ...dest})}); }
   catch(e){ return falha(msgErro(e)); }
   limparRascunho("ia:"+conv);
+  if(m) gravarFatoIndicar(r.fato, dest.enviar_em);
   if(c.status==="resolvida"){
     await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"aberta"})}).catch(()=>{});
     c.status = "aberta";
@@ -241,7 +246,6 @@ async function enviarIndicacaoZap(){
     st = ((await api(`/rest/v1/zap_mensagens?id=eq.${m.id}&select=status`).catch(()=>[]))[0]||{}).status || st;
   }
   fecharCaixa();
-  if(/^(enviada|entregue|lida)$/.test(st)) await gravarFatoIndicar(r.fato);
   aviso(/^(enviada|entregue|lida)$/.test(st) ? "Enviada pela assistente virtual e confirmada pelo WhatsApp"
     : st==="erro" ? "O WhatsApp recusou a mensagem da assistente. Confira na conversa." : "Mensagem na fila de envio. Confira o sinal de entrega na conversa.");
 }
@@ -320,7 +324,7 @@ async function enviarZap(){
   if(!zapNota && _sugUsada.has(conv)){
     const sug = _sugUsada.get(conv); _sugUsada.delete(conv);
     retornoSugestao(conv, sug, txt, txt===sug.texto.trim() ? "usada" : "editada");
-    if(sug.fato && txt===sug.texto.trim()) gravarFatoIndicar(sug.fato);   // F1257 · editado, o fato não vale
+    if(sug.fato && txt===sug.texto.trim()) gravarFatoIndicar(sug.fato, dest && dest.enviar_em);   // F1257 · editado, o fato não vale
   }
   // F187 · @Fulano na nota chama a pessoa. F357 · toda nota é menção: sem @, vai a quem
   // atende a conversa e ao advogado responsável pelo cliente (decisão do Paulo, 01.11.2026)

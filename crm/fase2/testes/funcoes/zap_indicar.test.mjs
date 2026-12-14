@@ -1,7 +1,7 @@
 // node --experimental-strip-types testes/funcoes/zap_indicar.test.mjs
 // F1257 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
-import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, NUM_ESCRITORIO } from "../../zap_assistente/index.ts";
+import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO } from "../../zap_assistente/index.ts";
 import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato } from "../../zap_plantao/index.ts";
 
 // numerosDe é o mesmo extrator do guardarNumeros
@@ -14,7 +14,28 @@ const nomes = { nomes: ["Cliente", "Paulo"] };
 // a saída fiel passa, com saudação, endereço e horário do escritório e o colega que indicou
 assert.deepEqual(conferirIndicacao("Bom dia, Cliente. O Dr. Paulo informou que a sua perícia será em 12/01/2027, às 09:30, na agência do INSS de Bebedouro. Dúvidas, das 7h às 17h na Rua Rui Barbosa, 663, Centro, Monte Alto.", IND, nomes),
   { sobram: [], faltam: [] });
-assert.deepEqual(NUM_ESCRITORIO, ["663", "7", "17"]);
+// o endereço e o horário do escritório saem antes da conferência; o 7 e o 17 soltos não passam
+assert.deepEqual(conferirIndicacao("Atendemos das 07h00 às 17h00, na Rua Rui Barbosa, nº 663.", IND + " Dúvidas no escritório.", nomes).sobram, []);
+assert.ok(RX_FIXO_ESCRITORIO.flags.includes("g"));
+assert.ok(conferirIndicacao("O pedido está em análise no INSS e deve sair em 7 dias.", "em análise no INSS", nomes).sobram.includes("7"));
+assert.ok(conferirIndicacao("O pedido está em análise no INSS desde o dia 17.", "em análise no INSS", nomes).sobram.includes("17"));
+// número repetido na indicação (campo e texto livre) leva uma marca só
+{ const g = guardarNumeros("Informar a data da perícia: 12/01/2027, às 09:00. A perícia é dia 12/01/2027 em Bebedouro.");
+  assert.deepEqual(g.nums, ["12/01/2027", "09:00"]);
+  assert.equal(g.sem, "Informar a data da perícia: ⟦1⟧, às ⟦2⟧. A perícia é dia ⟦1⟧ em Bebedouro.");
+  assert.deepEqual(marcasErradas("A perícia será em ⟦1⟧, às ⟦2⟧, em Bebedouro.", g.nums.length), [], "a data citada uma vez passa"); }
+// tratamento e nome de quem escreve (parente, nome composto) não bloqueiam
+for (const t of ["Bom dia, Dona Maria. O pedido está em análise no INSS.", "Prezada senhora, o pedido está em análise no INSS."])
+  assert.deepEqual(conferirIndicacao(t, "em análise no INSS", { nomes: ["Maria"] }).sobram, [], t);
+assert.deepEqual(conferirIndicacao("Bom dia, Joana. O pedido da sua mãe está em análise no INSS.", "em análise no INSS", { nomes: ["Maria", "Joana"] }).sobram, []);
+assert.deepEqual(conferirIndicacao("Bom dia, Ana Paula. O pedido está em análise no INSS.", "em análise no INSS", { nomes: ["Ana", "Paula", "Souza"] }).sobram, []);
+assert.deepEqual(conferirIndicacao("A Perícia Médica será na Agência do INSS em 12/01/2027, às 09:30, em Bebedouro.", IND, nomes).sobram, []);
+// prazo por extenso, tempo vago e promessa
+for (const t of ["deve sair em trinta dias", "a decisão sai em breve", "deve ser aprovado", "com certeza sairá favorável", "será liberado logo", "o INSS vai pagar tudo desde o pedido"])
+  assert.ok(conferirIndicacao(`O pedido está em análise no INSS e ${t}.`, "em análise no INSS", nomes).sobram.length, t);
+// borda de palavra na consequência; o valor em reais da indicação pode voltar
+assert.deepEqual(conferirIndicacao("Valorizamos o seu contato. O pedido está em análise no INSS.", "em análise no INSS", nomes).sobram, []);
+assert.deepEqual(conferirIndicacao("O valor de R$ 1.500,00 será pago em 10/01/2027.", "pagamento de R$ 1.500,00 em 10/01/2027", nomes).sobram, []);
 // número inventado
 assert.deepEqual(conferirIndicacao("A perícia será em 13/01/2027, às 09:30, na agência do INSS de Bebedouro.", IND, nomes).sobram, ["13/01/2027"]);
 // número da indicação perdido
@@ -34,7 +55,7 @@ for (const f of ["o benefício está garantido", "a senhora tem direito a recebe
 assert.deepEqual(conferirIndicacao("O valor de R$ 500,00 vence em 10/01/2027.", "Lembrar o cliente do pagamento dos honorários: valor R$ 500,00 em 10/01/2027", nomes).sobram, [], "valor indicado pode voltar");
 // marca repetida, perdida ou inventada
 assert.deepEqual(marcasErradas("dia ⟦1⟧ às ⟦2⟧h⟦3⟧", 3), []);
-assert.deepEqual(marcasErradas("dia ⟦1⟧ e de novo ⟦1⟧ às ⟦2⟧h⟦3⟧", 3), [1]);
+assert.deepEqual(marcasErradas("dia ⟦1⟧ e de novo ⟦1⟧ às ⟦2⟧h⟦3⟧", 3), [], "repetir um número da indicação não inventa nada");
 assert.deepEqual(marcasErradas("dia ⟦1⟧ às ⟦2⟧", 3), [3]);
 assert.deepEqual(marcasErradas("dia ⟦1⟧ ⟦4⟧", 1), [4]);
 
@@ -54,11 +75,20 @@ const av2 = avisosIndicacao({ tipo: "situacao", caso_id: "k1", situacao: "em an�
 assert.equal(av2.length, 1); assert.match(av2[0].motivo, /portal mais recente/);
 assert.deepEqual(avisosIndicacao({ tipo: "situacao", caso_id: "k1", situacao: "x" }, ands, new Date("2027-03-01T00:00:00Z")), [], "andamento de mais de 30 dias não avisa");
 assert.deepEqual(avisosIndicacao(null, ands, agora), [], "sem campos, sem aviso");
+assert.deepEqual(avisosIndicacao({ tipo: "outro", caso_id: "k1", texto: "x" }, ands, agora), [], "outro assunto não diverge do portal");
+assert.deepEqual(avisosIndicacao({ tipo: "documento", caso_id: "k1", documento: "RG" }, ands, agora), [], "documento não diverge do portal");
+assert.deepEqual(avisosIndicacao({ tipo: "situacao", situacao: "x" }, ands, agora), [], "sem caso escolhido não mistura o de outro caso");
+assert.deepEqual(avisosIndicacao({ tipo: "situacao", caso_id: "k1", situacao: "x" }, ands.slice(0, 1).concat({ caso_id: "k1", origem: "dou", criado_em: "2026-12-11T10:00:00Z", texto: "Publicação" }), agora), [],
+  "dou não é portal, como no andamento_vigente");
+assert.deepEqual(avisosIndicacao({ tipo: "data_ato", caso_id: "k1", ato: "perícia", data: "2027-01-12" },
+  [{ caso_id: "k1", origem: "app", criado_em: "2026-12-12T10:00:00Z", texto: "Publicado em 05/12/2026: perícia médica agendada para 12/01/2027" }], agora), [],
+  "uma das datas do andamento bate: sem aviso");
 
 // fato com validade, no fuso de Brasília
 const K = "00000000-0000-0000-0000-0000000000a1";
 const f1 = fatoDe({ tipo: "data_ato", caso_id: K, ato: "perícia", data: "2027-01-12", hora: "09:30", local: "agência do INSS" }, new Date("2026-12-15T01:00:00Z"));
 assert.equal(f1.validade, "data");
+assert.equal(f1.em, "2026-12-15T01:00:00.000Z", "o instante da redação vai no fato");
 assert.equal(f1.vale_ate, "2027-01-13T03:00:00.000Z", "vale até a 00h de Brasília do dia seguinte à data");
 assert.equal(f1.texto, "Informado ao cliente em 14/12/2026 (Indicar à IA): perícia em 12/01/2027 às 09:30, local: agência do INSS", "às 22h de Brasília ainda é dia 14");
 const f2 = fatoDe({ tipo: "situacao", caso_id: K, situacao: "aguardando perícia" }, agora);
@@ -80,6 +110,10 @@ const anot = anotacoesEquipe({ casos: [{ beneficio: "B31", fase: "inss", andamen
   { em: "2026-12-10T15:00:00Z", origem: "pat", texto: "Perícia agendada" }] }] });
 assert.equal(anot.length, 1, "o fato do Indicar é anotação, nunca andamento de portal");
 assert.match(anot[0].texto, /^\(informado ao cliente em 14\/12; vale até 12\/01\) Informado ao cliente/);
+// dois fatos do mesmo dia não somem um pelo outro (o prefixo fica fora da chave)
+{ const fa = fatoDe({ tipo: "documento", caso_id: K, documento: "CNIS atualizado" }, agora), fb = fatoDe({ tipo: "documento", caso_id: K, documento: "laudo do ortopedista" }, agora);
+  const dois = anotacoesEquipe({ casos: [{ beneficio: "B31", fase: "inss", andamentos: [fa, fb].map((f) => ({ em: agora.toISOString(), origem: "indicar", texto: f.texto, vale_ate: f.vale_ate })) }] });
+  assert.equal(dois.length, 2); }
 
 // pergunta pronta: com a chave 'nao' o esquema é o de sempre; com 'sim' ganha a pendência
 assert.equal(esquemaPlantao(false), ESQUEMA);
