@@ -2,7 +2,7 @@
 // F1258 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
 import { numerosDe, guardarNumeros, conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO, promptIndicar, promptOutra } from "../../zap_assistente/index.ts";
-import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe, semPromessaSolta, ehGolpe, RX_GOLPE_FALA, urgenteComMotivo, promete } from "../../zap_plantao/index.ts";
+import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe, semPromessaSolta, ehGolpe, RX_GOLPE_FALA, urgenteComMotivo, promete, semEspera } from "../../zap_plantao/index.ts";
 
 // numerosDe é o mesmo extrator do guardarNumeros
 assert.deepEqual(numerosDe("perícia 12/01/2027 às 9h30, protocolo 123.456"), ["12/01/2027", "9", "30", "123.456"]);
@@ -303,4 +303,13 @@ assert.deepEqual(conferirIndicacao("O Dr. Paulo informou que a reclamação foi 
   assert.deepEqual(conferirIndicacao("A perícia fica para a semana que vem.", "A perícia fica para a próxima semana.", n).sobram, []);
   assert.ok(conferirIndicacao("A perícia fica para a próxima semana.", "A perícia fica nesta semana.", n).sobram.includes('"proxima semana"'));
   assert.ok(promptPlantao({ mensagens: [] }).includes("salvo quando ele já conduz esta conversa"), "Dr. Marcos que conduz fica"); }
+// F1283 · a espera sem resposta ("Um momento... já respondo") vai à equipe; a resposta completa e a carta do INSS ficam
+{ const r = { resposta: "Um momento, por favor. Estou consultando o horário do seu atendimento e já respondo.", assunto: "pedido de agendamento" };
+  assert.equal(semEspera("responder", r).acao, "equipe");
+  assert.equal(semEspera("conversa", { resposta: "Só um instante." }).acao, "equipe");
+  assert.equal(semEspera("responder", { resposta: "O seu atendimento é na quarta-feira, 23/12, às 8h30." }).acao, "responder");
+  assert.equal(semEspera("responder", { resposta: "Aguarde a carta do INSS, que chega pelo correio." }).acao, "responder");
+  assert.equal(semEspera("nada", { resposta: "" }).acao, "nada");
+  assert.equal(semEspera("responder", r).r, r);
+  assert.equal(caiNoF893("equipe", r, { mensagens: [] }), false, "pedido de agendamento mantém a resposta e avisa a equipe"); }
 console.log("zap_indicar: ok");
