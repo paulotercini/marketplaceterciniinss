@@ -54661,7 +54661,12 @@ async function liberarAnotacoes(ligar){
   const atual = lerTransicao() || {}, t = {...atual, niveis:{...(atual.niveis||{})}, v:2};
   if(ligar){ t.antes_liberar = {}; for(const co of equipeAtiva()) if(t.niveis[co.id]===2){ t.antes_liberar[co.id] = 2; t.niveis[co.id] = 3; } }
   else { for(const [id, n] of Object.entries(t.antes_liberar||{})) if(t.niveis[id]===3) t.niveis[id] = n; delete t.antes_liberar; }
-  try{ await guardarCfgApp(TRANS_CHAVE, JSON.stringify(t)); }catch(e){ return aviso("Não gravou — tente de novo"); }
+  const ids = Object.keys(ligar ? t.antes_liberar : (atual.antes_liberar||{}));
+  try{ await guardarCfgApp(TRANS_CHAVE, JSON.stringify(t));
+    // F1257 · o banco recusa a escrita de quem tem so_leitura (F660); a liberação o desliga e o Desfazer o religa
+    if(ids.length) await api(`/rest/v1/colaboradores?id=in.(${ids.join(",")})`,{method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({so_leitura:!ligar})});
+  }catch(e){ return aviso("Não gravou — tente de novo"); }
+  for(const id of ids){ const c = D.colPorId && D.colPorId.get(id); if(c) c.so_leitura = !ligar; }
   aplicarNivel(); montarSidebar(); render(); abrirTransicao();
   aviso(ligar ? `Anotações liberadas para ${Object.keys(t.antes_liberar).length} pessoa(s) no nível 3` : "Liberação desfeita: cada um voltou ao nível anterior", false);
 }
