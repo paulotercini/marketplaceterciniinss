@@ -90,26 +90,17 @@ def test_data_importancia_e_lista_diferentes():
     assert resumo["planejado"] == {"todo_com_data": 1, "crm_mesma_data": 0}
 
 
-def test_anotacoes_faltando_a_mais_e_repetidas():
+def test_f1215_anotacao_antiga_nao_conta_e_nova_nao_levada_conta():
     tf = t("🌻 INSS", f"Fulana #{CPF1}", cpf=CPF1, id="k1",
-           andamentos=[bloco("2026-09-20", "Petição protocolada."),
-                       bloco("2026-09-25", "Exigência cumprida.")])
+           andamentos=[bloco("2026-09-20", "Petição protocolada.")])
     kid = migrar.uid("caso", "k1")
-    velho = aud.marca("2026-09-20", "Petiçao protocolada")      # texto editado no To Do
-    ok = aud.marca("2026-09-25", "Exigência cumprida.")
-    linhas, _ = roda([tf], casos=[caso_banco("k1")], anotacoes={kid: [ok, ok, velho]})
-    (l,) = linhas
-    assert l["tipo"] == "anotacoes"
-    assert l["detalhe"] == "faltam 1 · a mais 1 · repetidas 1"
-
-
-def test_anotacao_escrita_no_crm_nao_conta_como_faltando():
-    tf = t("🌻 INSS", f"Fulana #{CPF1}", cpf=CPF1, id="k1",
-           andamentos=[bloco("2026-09-20", "Liguei para a cliente.")])
-    kid = migrar.uid("caso", "k1")
-    linhas, _ = roda([tf], casos=[caso_banco("k1")],
-                     anotacoes_app={kid: [aud.marca("2026-09-20", "Liguei para a cliente.")]})
+    # histórico antigo diferente do To Do: não conta mais
+    linhas, _ = roda([tf], casos=[caso_banco("k1")], anotacoes={kid: [aud.marca("2026-09-21", "outra")]})
     assert linhas == []
+    # anotação nova do CRM ainda não levada ao To Do: conta
+    linhas, _ = roda([tf], casos=[caso_banco("k1")], anotacoes_pendentes=[kid, kid])
+    (l,) = linhas
+    assert (l["tipo"], l["no_crm"]) == ("anotacoes", "2")
 
 
 def test_subtarefa_faltando_e_marcacao_diferente():

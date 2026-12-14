@@ -65,8 +65,8 @@ def comparar(dados, ext):
             casos_banco[tid] = k
         elif fase != "encerrado":
             so_no_crm.append(k)
-    anot = {k: collections.Counter(v) for k, v in (ext.get("anotacoes") or {}).items()}
-    anot_app = {k: set(v) for k, v in (ext.get("anotacoes_app") or {}).items()}
+    # F1281 · só a anotação nova do CRM (ao_todo, desde ANOTACOES_DESDE) ainda não levada ao To Do (Paulo, 14.12.2026)
+    pendentes = collections.Counter(ext.get("anotacoes_pendentes") or [])
     subt = {k: v for k, v in (ext.get("subtarefas") or {}).items()}
     part = {i: (p, c) for i, p, c in ext.get("particulares") or []}
     parc = {i: (s, c) for i, s, c in ext.get("parcelas") or []}
@@ -90,9 +90,6 @@ def comparar(dados, ext):
     lidas = set(tarefas)
 
     # ── casos: uma tarefa das listas de casos = um caso ──────────────────
-    blocos = collections.defaultdict(collections.Counter)   # id do mapa -> marcas
-    for a in mapa.get("andamentos") or []:
-        blocos[a["caso_id"]][marca(a["_dia"], a["texto"])] += 1
     subs = collections.defaultdict(dict)                     # id do mapa -> {marca: feito}
     for s in mapa.get("tarefas") or []:
         if s.get("caso_id"):
@@ -128,16 +125,9 @@ def comparar(dados, ext):
             resumo["planejado"]["crm_mesma_data"] += 1
         if b["importante"] != bool(k["importante"]):
             diverge(lista, "importante", no_todo=k["importante"], no_crm=b["importante"], **ids)
-        # anotações: o que o To Do tem e o CRM não, o que o CRM tem a mais e o repetido
-        no_todo = blocos.get(k["id"], collections.Counter())
-        no_crm = anot.get(b["id"], collections.Counter())
-        app = anot_app.get(b["id"], set())
-        faltam = sum(1 for m in no_todo if m not in no_crm and m not in app)
-        sobram = sum(1 for m in no_crm if m not in no_todo)
-        repetidas = sum(n - 1 for n in no_crm.values() if n > 1)
-        if faltam or sobram or repetidas:
-            diverge(lista, "anotacoes", no_todo=sum(no_todo.values()), no_crm=sum(no_crm.values()),
-                    **ids, detalhe=f"faltam {faltam} · a mais {sobram} · repetidas {repetidas}")
+        if pendentes.get(b["id"]):
+            diverge(lista, "anotacoes", no_crm=pendentes[b["id"]], **ids,
+                    detalhe=f"{pendentes[b['id']]} anotação(ões) nova(s) do CRM fora do To Do")
         # subtarefas do checklist (as que o migrar.py transforma em tarefa)
         s_crm = {}
         for h, feito in subt.get(b["id"]) or []:
@@ -273,6 +263,8 @@ INFORMATIVOS = {"sem_caso_por_regra", "parcela_a_mais"}
 CORRIGE = {"retorno": "prazo", "lista": "origem_lista", "importante": "importante"}
 LIMITE = 20
 CORRIGIR_DESDE = "2026-12-19"
+# F1281 · as anotações anteriores não vão ao To Do nem contam como diferença (decisão do Paulo, 10.12.2026)
+ANOTACOES_DESDE = "2026-12-10T03:00:00Z"
 
 
 def correcoes(linhas, anteriores):
@@ -335,6 +327,9 @@ def main():
     ext = _rest("POST", "/rest/v1/rpc/crm_auditoria_extrato", {})
     # a divergência precisa ter sido vista há 12 horas ou mais: tempo para a escrita do CRM chegar ao To Do
     limite_ant = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=12)).isoformat(timespec="seconds")
+    ext["anotacoes_pendentes"] = [a["caso_id"] for a in _rest(
+        "GET", "/rest/v1/andamentos?select=caso_id&ao_todo=eq.true&todo_sync=eq.false&excluir=eq.false"
+               f"&criado_em=gte.{ANOTACOES_DESDE}&criado_em=lt.{limite_ant.replace('+', '%2B')}") or []]
     anteriores = _rest("GET", "/rest/v1/todo_auditoria?select=caso_id,tipo,no_crm,no_todo"
                        f"&tipo=in.(retorno,lista,importante)&rodada=lt.{limite_ant.replace('+', '%2B')}") or []
     linhas, resumo = comparar(dados, ext)
