@@ -195,7 +195,7 @@ export function nomesCitados(textos: string[], contato = "") {
 // ── F1258 · conferência determinística do Indicar (pedido do Paulo, 14.12.2026) ──────────────────────────────
 // A saída não pode trazer número, data, hora, mês ou dia por extenso, tempo relativo, nome ou valor que a indicação
 // não tem, nem frase de consequência jurídica. Exceções: o endereço e o horário do escritório, a saudação, o primeiro
-// nome do cliente e o dos colegas (o "Dr. ... informou" do prompt).
+// nome do cliente e o de quem indica (o "Dr. ... informou" do prompt).
 const semAcento = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const digitos = (t: unknown) => (String(t ?? "").match(/\d+/g) || []).map((d) => String(Number(d)));
 // o endereço do escritório (promptIndicar) sai do texto antes da conferência; o horário de funcionamento não sai mais
@@ -204,12 +204,13 @@ export const RX_FIXO_ESCRITORIO = /Rua Rui Barbosa,?\s*(?:n[º°o.]*\s*)?663/giu
 // F1260 · hora com minutos ("11h30") é um número só, para "30 minutos" não se esconder atrás de "11h30"
 const numerosConf = (t: unknown) => new Map((String(t ?? "").match(/\d{1,2}\s*h\s*\d{2}(?!\d)|\d[\d.,\-/:]*\d|\d/gi) || []).map((x) => [digitos(x).join(":"), x]));
 // F1260 · promessa de retorno que a indicação não traz (o mesmo critério do promete do zap_plantao, sem "retorno" do cliente)
-const RX_PROMESSA = /vai (?:verificar|conferir|analisar|responder|retornar|enviar|confirmar|avisar|informar)|retorn(?:amos|arei)|(?:retorn|confirm|inform|envi|avis|orient|combin)ara\b|respondera\b|volt(?:o|amos) a falar|foi (?:comunicad|avisad)[oa]/g;
+const RX_PROMESSA = /vai (?:verificar|conferir|analisar|responder|retornar|enviar|confirmar|avisar|informar)|retorn(?:amos|arei)|(?:retorn|confirm|inform|envi|avis|orient|combin|fal)ara\b|respondera\b|volt(?:o|amos) a falar|foi (?:comunicad|avisad)[oa]/g;
 const RX_PROMESSA_IND = /\b(?:vou|vamos|irei|iremos|vai) (?:verificar|conferir|analisar|responder|retornar|enviar|mandar|confirmar|avisar|informar)|\b(?:te|lhe) (?:retorno|mando|envio|aviso|confirmo|informo|respondo)|\bretorn(?:o|amos|arei)\b/;
 const NOME_ESCRITORIO = new Set("rua rui barbosa centro monte alto assistente virtual escritorio doutor doutora dr dra sr sra senhor senhora dona pericia medica agencia inss instituto nacional seguro social previdencia justica federal juizado especial tribunal regional recursal turma conselho recursos gov whatsapp".split(" "));
 const RX_TEMPO = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|domingo|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|segunda(?!\s+via)|terca|quarta|quinta|sexta|depois de amanha|amanha|hoje|ontem|semana que vem|proxima semana|mes que vem|proximo mes|daqui a|em breve|logo|prazo|(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|sessenta|noventa|cem|alguns|algumas|poucos|poucas) (?:dias?|semanas?|mes|meses|anos?))\b/g;
 // frase de consequência jurídica (o que só o advogado diz, e nunca como certeza)
-export const RX_CONSEQ = /(?<!\p{L})(?:garantid[oa]s?|vai ganhar|ganhar[aá]|tem direito|ter[aá] direito|direito a[os]?|atrasados|retroativ[oa]s?|valor(?:es)?|(?:ser[aá]|vai ser|deve ser|tende a ser) (?:concedid|aprovad|deferid)[oa]s?|com certeza|certamente|favor[aá]ve(?:l|is)|desde o (?:pedido|requerimento))(?!\p{L})|r\$/giu;
+// F1265 · "valor" solto ("verificar os valores", "esse valor é renda") não é consequência; o valor a receber, que sai ou será pago, é
+export const RX_CONSEQ = /(?<!\p{L})(?:garantid[oa]s?|vai ganhar|ganhar[aá]|tem direito|ter[aá] direito|direito a[os]?|atrasados|retroativ[oa]s?|valor(?:es)?\s+(?:a\s+receber|sai|(?:ser[aá]|ser[aã]o|v(?:ai|[aã]o)\s+ser)\s+(?:pag|liberad|depositad)[oa]s?)|(?:ser[aá]|vai ser|deve ser|tende a ser) (?:concedid|aprovad|deferid)[oa]s?|com certeza|certamente|favor[aá]ve(?:l|is)|desde o (?:pedido|requerimento))(?!\p{L})|r\$/giu;
 // palavras de inicial maiúscula fora do começo da frase (o começo da frase é maiúsculo por regra, e não nome)
 function nomesNoMeio(t: string) {
   const r: string[] = [];
@@ -628,11 +629,10 @@ if (typeof Deno !== "undefined") {
         const campos: Campos | null = m.campos && typeof m.campos === "object" ? { ...m.campos, caso_id: casos.some((k) => k.id === m.campos.caso_id) ? m.campos.caso_id : undefined } : null;
         let avisos: ReturnType<typeof avisosIndicacao> = [];
         if (conferir) {
-          const colegas = await ler("colaboradores?select=nome&ativo=eq.true");
-          // todos os nomes do cliente (Ana Paula) e do contato (o parente que escreve), o primeiro do colaborador e dos colegas
+          // todos os nomes do cliente (Ana Paula) e do contato (o parente que escreve) e o primeiro de quem indica; F1265: o dos
+          // colegas não (a autoria atribuída a outro colega passava), e o colega que a indicação nomeia já está nela
           const todos = (s: unknown) => String(s ?? "").split(/\s+/).filter(Boolean);
-          const cfr = conferirIndicacao(pronto, ind, { nomes: [...todos(cli?.nome), ...todos(conv.contato_nome), ...todos(conv.nome_perfil), primeiroNome(eu?.nome),
-            ...(Array.isArray(colegas) ? colegas : []).map((x: { nome?: string }) => primeiroNome(x.nome))] });
+          const cfr = conferirIndicacao(pronto, ind, { nomes: [...todos(cli?.nome), ...todos(conv.contato_nome), ...todos(conv.nome_perfil), primeiroNome(eu?.nome)] });
           if (cfr.sobram.length || cfr.faltam.length) return json({ erro: `a IA ${cfr.sobram.length ? `acrescentou ${cfr.sobram.join(", ")}` : `tirou ${cfr.faltam.join(", ")}`}, que a indicação não traz; nada foi enviado`, ...cfr }, 422);
           if (campos && casos.length) {
             const ands = await ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${casos.map((k) => k.id).join(",")})&excluir=is.false&order=criado_em.desc&limit=80`);

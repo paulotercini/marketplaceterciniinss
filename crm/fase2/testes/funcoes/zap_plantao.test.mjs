@@ -941,6 +941,17 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     { texto: "Vou encaminhar a sua pergunta à Dra. Teste.", advogado: "Dra. Teste Substituta" });
   assert.equal(semFerias("O Dr. Teste Titular responde.", "", f).texto, "A Dra. Teste Substituta responde.");
   assert.equal(semFerias("Olá.", "Dr. Outro", f).advogado, "Dr. Outro");
+  // F1265 · troca frase a frase: data depois da volta e "não está" mantêm o ausente
+  const { dataDepois } = await import("../../zap_plantao/index.ts");
+  const g = [{ nome: "Dr. Teste Titular", ate: "25/11/2026", cobre: "Dra. Teste Substituta" }];
+  assert.equal(semFerias("Recebemos. O Dr. Teste entrará em contato no dia 26/11. A Dra. Teste Substituta acompanha.", "", g).texto,
+    "Recebemos. O Dr. Teste entrará em contato no dia 26/11. A Dra. Teste Substituta acompanha.");
+  assert.equal(semFerias("O Dr. Teste retorna em 24/11.", "", g).texto, "A Dra. Teste retorna em 24/11.");
+  assert.equal(semFerias("O Dr. Teste não está no WhatsApp. Vou encaminhar ao Dr. Teste.", "", g).texto,
+    "O Dr. Teste não está no WhatsApp. Vou encaminhar à Dra. Teste.");
+  assert.equal(semFerias("Fale com o Dr. Teste!\nO Dr. Teste Titular responde.", "", g).texto, "Fale com a Dra. Teste!\nA Dra. Teste Substituta responde.");
+  assert.ok(dataDepois("no dia 02/01", "30/12/2026") && !dataDepois("no dia 20/12", "30/12/2026") && dataDepois("em 01/12/2026", "25/11/2026"));
+  assert.ok(!dataDepois("sem data", "25/11/2026") && !dataDepois("dia 26/11", undefined));
   const m = (direcao, tipo, texto = null) => ({ direcao, por_bot: direcao === "saida", tipo, texto, momento: "2026-11-24T12:00:00Z" });
   assert.ok(soImagem([m("saida", "texto", "Olá"), m("entrada", "imagem"), m("entrada", "imagem")]));
   assert.ok(!soImagem([m("entrada", "texto", "segue o laudo"), m("entrada", "imagem")]));

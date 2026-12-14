@@ -1325,22 +1325,38 @@ async function semCobertura(conversa: string) {
   return (await (await fetch(`${URL_SB}/rest/v1/zap_conversas?id=eq.${conversa}&select=sem_cobertura`, { headers: h })).json())?.[0]?.sem_cobertura === true;
 }
 // F819 · nas férias, quem cobre substitui o ausente no advogado indicado e no texto ao cliente ("Vou encaminhar ao Dr. Paulo")
-export function semFerias(texto: string, advogado: string, ferias: { nome: string; cobre: string | null }[] = []) {
+export function semFerias(texto: string, advogado: string, ferias: { nome: string; ate?: string; cobre: string | null }[] = []) {
   const ART: Record<string, string> = { ao: "à", do: "da", o: "a", pelo: "pela", no: "na" };
   for (const f of ferias) {
     if (!f.cobre || !f.nome) continue;
-    // "ao Dr. Paulo" vira "à Dra. Amanda"
-    if (/^dra\b/i.test(f.cobre) && !/^dra\b/i.test(f.nome)) {
-      const n1 = f.nome.split(/\s+/).slice(0, 2).join(" ").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      texto = texto.replace(new RegExp(`\\b(ao|do|o|pelo|no) (?=${n1})`, "gi"), (_, a) => { const t = ART[a.toLowerCase()]; return (a[0] === a[0].toUpperCase() ? t[0].toUpperCase() + t.slice(1) : t) + " "; });
-    }
     if (advogado.trim().replace(/:$/, "") === f.nome) advogado = f.cobre;
-    texto = texto.split(f.nome).join(f.cobre);
-    // a IA costuma abreviar ("Dr. Paulo"): troca também o tratamento com o primeiro nome
-    const curto = (n: string) => /^dra?\.?\s/i.test(n) ? n.split(/\s+/).slice(0, 2).join(" ") : "";
-    if (curto(f.nome) && curto(f.nome) !== f.nome) texto = texto.split(curto(f.nome)).join(curto(f.cobre) || f.cobre);
+    const trocar = (fr: string) => {
+      // "ao Dr. Paulo" vira "à Dra. Amanda"
+      if (/^dra\b/i.test(f.cobre!) && !/^dra\b/i.test(f.nome)) {
+        const n1 = f.nome.split(/\s+/).slice(0, 2).join(" ").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        fr = fr.replace(new RegExp(`\\b(ao|do|o|pelo|no) (?=${n1})`, "gi"), (_, a) => { const t = ART[a.toLowerCase()]; return (a[0] === a[0].toUpperCase() ? t[0].toUpperCase() + t.slice(1) : t) + " "; });
+      }
+      fr = fr.split(f.nome).join(f.cobre!);
+      // a IA costuma abreviar ("Dr. Paulo"): troca também o tratamento com o primeiro nome
+      const curto = (n: string) => /^dra?\.?\s/i.test(n) ? n.split(/\s+/).slice(0, 2).join(" ") : "";
+      if (curto(f.nome) && curto(f.nome) !== f.nome) fr = fr.split(curto(f.nome)).join(curto(f.cobre!) || f.cobre!);
+      return fr;
+    };
+    // F1265 · troca frase a frase: fica o nome do ausente quando a frase diz que ele não está ou fala de data depois da volta
+    texto = texto.split(/(?<=(?<!\b(?:Dra?|Sra?))[.!?]\s+|\n)/).map((fr) =>
+      /\bn[ãa]o (?:est[áa]|atende)|em nome d|outro n[úu]mero/i.test(fr) || dataDepois(fr, f.ate) ? fr : trocar(fr)).join("");
   }
   return { texto, advogado };
+}
+// F1265 · o primeiro dd/mm(/aaaa) da frase cai depois de `ate` (dd/mm/aaaa); sem ano, o do `ate` (ou o seguinte, na virada)
+export function dataDepois(frase: string, ate?: string) {
+  const a = String(ate || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/), d = frase.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if (!a || !d) return false;
+  const fim = Date.UTC(+a[3], +a[2] - 1, +a[1]);
+  const ano = d[3] ? (d[3].length === 2 ? 2000 + +d[3] : +d[3]) : +a[3];
+  let t = Date.UTC(ano, +d[2] - 1, +d[1]);
+  if (!d[3] && t < fim - 180 * 864e5) t = Date.UTC(ano + 1, +d[2] - 1, +d[1]);
+  return t > fim;
 }
 // F819 · a última rajada do cliente é só imagem (a IA deixava sem resposta)
 export const soImagem = (msgs: Msg[] = []) => {

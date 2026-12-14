@@ -252,4 +252,11 @@ assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "Cabe recurso? 
   const f = [{ nome: "Dr. Teste Titular", cobre: "Dra. Teste Substituta" }, { nome: "Dr. Outro", cobre: "Dra. Teste Substituta" }];
   assert.deepEqual(feriasSemCobertura(f, "Dr. Teste Titular:"), [f[1]]);
   assert.deepEqual(feriasSemCobertura(f, null), f); }
+// F1265 · "valor" solto não é consequência; o valor a receber, que sai ou será pago, é
+for (const t of ["Vou verificar os valores.", "Esse valor já é considerado renda."])
+  assert.deepEqual(conferirIndicacao(t, t.replace(/\.$/, ""), nomes).sobram, [], t);
+for (const f of ["o valor a receber é alto", "o valor será pago", "os valores vão ser liberados"])
+  assert.ok(conferirIndicacao(`A perícia será em 12/01/2027, às 09:30, em Bebedouro, e ${f}.`, IND, nomes).sobram.length, f);
+// F1265 · "o advogado falará" é promessa de retorno que a indicação ("falo com ele") não faz
+assert.ok(conferirIndicacao("O advogado falará com o senhor.", "falo com ele", nomes).sobram.includes('"falara"'));
 console.log("zap_indicar: ok");
