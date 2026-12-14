@@ -124,6 +124,26 @@ function faixaAguardaIndicar(c){
   return `<p class="zt-pergunta ze-aguarda" role="status">A IA passou esta conversa à equipe sem responder. Pergunta pronta: <b>${esc(a.pergunta)}</b>
     <button class="zl-link" onclick="indicarIaZap()" title="Responder pela assistente virtual"><span aria-hidden="true">Responder pela IA</span><span class="sr-only">Responder a pergunta pela assistente virtual</span></button></p>`;
 }
+// F1277 · o cliente respondeu à confirmação e o Google ainda não mostra "Confirmado" (falha da agenda,
+// resposta que precisou de alguém ou registro à mão): a equipe confirma com um clique, pelo Code.gs.
+function faixaConfAgendaZap(c){
+  const x = c && c.confirmacao;
+  if(!x || !x.evento || x.evento==="teste" || x.agenda==="ok" || !x.respondida_em || zapNota) return "";
+  if(x.estado==="nao" || x.classe==="nao" || x.estado==="apagada" || (x.data && x.data < hoje())) return "";
+  return `<p class="zt-pergunta" role="status">O cliente respondeu à confirmação do atendimento de <b>${esc(x.rotulo||x.data||"")}</b>, e a agenda ainda não mostra Confirmado.
+    <button class="zl-link" onclick="confirmarAgendaZap()" title="Gravar Confirmado no Google Agenda"><span aria-hidden="true">Confirmar</span><span class="sr-only">Confirmar na agenda</span></button></p>`;
+}
+async function confirmarAgendaZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta), ev = c && c.confirmacao && c.confirmacao.evento;
+  if(!ev) return;
+  try{
+    await agendaApi("confirmar", {eventId: ev});
+    await api(`/rest/v1/rpc/zap_conf_equipe_confirmou`, {method:"POST", body:JSON.stringify({p_conversa:c.id, p_evento:ev})});
+    c.confirmacao = {...c.confirmacao, estado:"confirmado", agenda:"ok"};
+    aviso("Atendimento confirmado na agenda.", false);
+    requestAnimationFrame(()=>pintarConversa());
+  }catch(e){ aviso("Não confirmou na agenda: "+(e.message||e)); }
+}
 function camposIndicarHtml(tipo, a){
   const ato = ((a && a.pergunta || "").match(IND_ATO)||[])[1] || "";
   if(tipo==="data_ato") return `<div class="form-linha" style="flex-wrap:wrap;gap:6px">
