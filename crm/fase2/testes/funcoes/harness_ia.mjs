@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semFerias, ehGolpe, urgenteComMotivo, humanoHaPouco } from "../../zap_plantao/index.ts";
+import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semEspera, semFerias, ehGolpe, urgenteComMotivo, humanoHaPouco } from "../../zap_plantao/index.ts";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
   conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
 
@@ -50,6 +50,7 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
     // F1271 · como o servidor: sem atendente e com a equipe escrevendo há menos de 30 min, o modelo nem é chamado
     if (!c.contexto?.atendente && !c.contexto?.remarcar && humanoHaPouco(c.contexto?.mensagens || [])) { acao = "nada"; resp = { acao, resposta: "", advogado: "", urgente: false }; }
     ({ acao, r: resp } = semPromessaSolta(acao, resp, { ...c.contexto, perguntaPronta: true }));   // F1266 · F1267 · como o servidor
+    ({ acao, r: resp } = semEspera(acao, resp));   // F1283
     resp = urgenteComMotivo(acao, resp, c.contexto?.mensagens || []);   // F1268 · como o servidor
     const sf = semFerias(String(resp.resposta || ""), String(resp.advogado || ""), c.contexto?.ferias);   // F1267 · F819 como o servidor
     resp = { ...resp, resposta: sf.texto, advogado: sf.advogado };

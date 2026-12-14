@@ -117,6 +117,11 @@ export function semPromessaSolta(acao: string, r: Record<string, any>, x: { parc
   const conf = /vai (?:verificar|conferir|analisar)/i.test(String(r.resposta || "")) && !/\breceb(?:emos|i|id[oa])\b/i.test(limpo);
   return x.perguntaPronta && !x.parceiro && semPend && limpo && !conf ? { acao, r: { ...r, resposta: limpo } } : { acao: "equipe", r };
 }
+// F1283 · "Um momento, estou consultando o horário e já respondo" sem resposta depois (14.12.2026): o turno fecha na
+// decisão e a consulta que faltava se perde. A espera vira "equipe", que avisa quem atende (e o F893 decide o texto)
+export const RX_ESPERA = /\bum (?:momento|instante)\b|\bestou (?:consultando|verificando|conferindo)\b|\bj[aá] (?:respondo|retorno|volto)\b/i;
+export const semEspera = (acao: string, r: Record<string, any>) =>
+  ["responder", "conversa"].includes(acao) && RX_ESPERA.test(String(r?.resposta || "")) ? { acao: "equipe", r } : { acao, r };
 // o que vai a zap_aguarda_indicar: sem pendência do modelo, o assunto (motivo) vira a pergunta, tipo "outro"
 export function pendenciaDe(r: Record<string, any> | null | undefined) {
   const p = r?.pendencia && typeof r.pendencia === "object" ? r.pendencia : {};
@@ -2548,6 +2553,7 @@ if (typeof Deno !== "undefined") {
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       // F1226 · na conversa assumida a promessa de ação vai ao advogado, e o aviso de que ele acompanha sai ao cliente (o advogado está na conversa)
       ({ acao, r } = semPromessaSolta(acao, r, x));   // F1267
+      ({ acao, r } = semEspera(acao, r));   // F1283
       r = urgenteComMotivo(acao, r, x.mensagens);   // F1268
       // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
