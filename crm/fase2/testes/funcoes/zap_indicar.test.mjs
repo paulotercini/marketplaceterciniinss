@@ -1,5 +1,5 @@
 // node --experimental-strip-types testes/funcoes/zap_indicar.test.mjs
-// F1257 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
+// F1258 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
 import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO } from "../../zap_assistente/index.ts";
 import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato } from "../../zap_plantao/index.ts";

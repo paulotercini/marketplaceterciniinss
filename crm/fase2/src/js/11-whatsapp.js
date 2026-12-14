@@ -846,7 +846,7 @@ function ligarConfig(){
   cfgSalva("cf-robo-ia","zap_robo_ia", el=>el.checked?"sim":"nao");
   cfgSalva("cf-filtro-auto","zap_filtro_auto", el=>el.checked?"sim":"nao");
   cfgSalva("cf-ia-equipe","zap_ia_equipe", el=>el.checked?"sim":"nao");
-  cfgSalva("cf-ia-pergunta","zap_ia_pergunta_pronta", el=>el.checked?"sim":"nao");   // F1257
+  cfgSalva("cf-ia-pergunta","zap_ia_pergunta_pronta", el=>el.checked?"sim":"nao");   // F1258
   cfgSalva("cf-indicar-conf","zap_indicar_conferencia", el=>el.checked?"sim":"nao");
   cfgSalva("cf-fato-aprendido","zap_fato_aprendido", el=>el.checked?"sim":"nao");
   cfgSalva("cf-robo-agenda","zap_robo_agenda", el=>el.checked?"sim":"nao");

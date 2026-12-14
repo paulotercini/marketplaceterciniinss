@@ -1,4 +1,4 @@
--- F1257 · pergunta pronta (zap_conversas.aguarda_indicar), limpeza pela resposta da equipe, origem 'indicar'
+-- F1258 · pergunta pronta (zap_conversas.aguarda_indicar), limpeza pela resposta da equipe, origem 'indicar'
 -- e o fato com validade fora da leitura da IA quando vence.
 -- ⚠ Este arquivo APAGA conversas: banco de teste só.
 \set QUIET on
@@ -53,9 +53,9 @@ do $$ begin
   insert into andamentos (caso_id, texto, origem, validade) select caso, 'x', 'indicar', 'sempre' from v1257;
   insert into r1257 values ('b2 validade fora da lista é recusada', false);
 exception when check_violation then insert into r1257 values ('b2 validade fora da lista é recusada', true); end $$;
-create temp table f1257 as select zap_fatos_conversa((select conv from v1257))::text t;
-insert into r1257 select 'b3 fato vencido sai da leitura da IA', (select t not like '%12/01/2020%' from f1257);
-insert into r1257 select 'b4 fato de 30 dias e situação ficam', (select t like '%CNIS%' and t like '%em análise%' from f1257);
+create temp table f1258 as select zap_fatos_conversa((select conv from v1257))::text t;
+insert into r1257 select 'b3 fato vencido sai da leitura da IA', (select t not like '%12/01/2020%' from f1258);
+insert into r1257 select 'b4 fato de 30 dias e situação ficam', (select t like '%CNIS%' and t like '%em análise%' from f1258);
 insert into andamentos (caso_id, texto, origem) select caso, 'Benefício em análise pelo servidor', 'pat' from v1257;
 insert into r1257 select 'b5 situação sai quando chega andamento de portal mais novo',
   (select zap_fatos_conversa((select conv from v1257))::text not like '%situação: em análise%');

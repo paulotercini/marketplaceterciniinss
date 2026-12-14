@@ -14,7 +14,7 @@
 //   outra     (F563) outra sugestão de resposta, em sentido diverso da anterior, com a orientação opcional
 //   anotar    (F1017) as mensagens marcadas viram anotação em resumo, com caso e retorno sugeridos
 //   indicar   (F892) o advogado indica o conteúdo e a assistente redige no tom dela; o CRM envia como robô (sem assinatura)
-//             F1257: campos fechados opcionais; a saída passa pela conferirIndicacao (422 sem enviar) e volta com avisos e o fato
+//             F1258: campos fechados opcionais; a saída passa pela conferirIndicacao (422 sem enviar) e volta com avisos e o fato
 //   aprofundar (F563) a consulta completa, só no clique: conversa, casos, anotações do escritório, últimos
 //             andamentos do PAT, do e-SISREC e do PJe, perícias e audiências, agenda e prazos (do CRM);
 //             e os PDFs mais recentes da pasta do cliente no Drive (F890); esforço alto, devolve { texto, bases } e cada uso fica em zap_ia_aprofundar
@@ -111,7 +111,7 @@ export function promptDocumento(casos: Caso[], pedidos: string[]) {
     `Se não der para ler o arquivo, diga isso no motivo e deixe caso_id vazio.`;
 }
 // F479 · os números do texto (data, valor, protocolo, telefone) não passam pelo modelo: saem como ⟦n⟧ e voltam iguais
-// F1257 · extrator único: o mesmo regex guarda os números e confere a saída do Indicar
+// F1258 · extrator único: o mesmo regex guarda os números e confere a saída do Indicar
 const RX_NUM = /\d[\d.,\-/:]*\d|\d/g;
 export const numerosDe = (txt: unknown) => String(txt ?? "").match(RX_NUM) || [];
 // o mesmo número repetido leva a mesma marca (a caixa do Indicar junta os campos e o texto livre)
@@ -187,7 +187,7 @@ export function nomesCitados(textos: string[], contato = "") {
     if (!NAO_NOME.has(w) && !fora.has(w.toLowerCase())) c.add(w);
   return [...c].slice(0, 6);
 }
-// ── F1257 · conferência determinística do Indicar (pedido do Paulo, 14.12.2026) ──────────────────────────────
+// ── F1258 · conferência determinística do Indicar (pedido do Paulo, 14.12.2026) ──────────────────────────────
 // A saída não pode trazer número, data, hora, mês ou dia por extenso, tempo relativo, nome ou valor que a indicação
 // não tem, nem frase de consequência jurídica. Exceções: o endereço e o horário do escritório, a saudação, o primeiro
 // nome do cliente e o dos colegas (o "Dr. ... informou" do prompt).
@@ -240,7 +240,7 @@ export function marcasErradas(r: string, n: number) {
 }
 // avisos: a indicação contradiz o que o caso registra; não bloqueiam, mas o texto vai como sugestão ("Ver antes")
 export const ORIGENS_ANOTACAO = new Set(["app", "todo", "mcp", "whatsapp", "zap_resumo", "zap_promessa", "indicar"]);
-// o que não é andamento de portal: a mesma lista do andamento_vigente (f1257_indicar_ia.sql)
+// o que não é andamento de portal: a mesma lista do andamento_vigente (f1258_indicar_ia.sql)
 export const NAO_PORTAL = new Set([...ORIGENS_ANOTACAO, "dou"]);
 const RX_ATO = /(per[ií]cia|audi[eê]ncia|avalia[cç][aã]o social|julgamento|atendimento)/i;
 export type Campos = { tipo?: string; caso_id?: string; ato?: string; data?: string; hora?: string; local?: string; situacao?: string; documento?: string; texto?: string; pergunta?: string };
@@ -267,7 +267,7 @@ export function avisosIndicacao(c: Campos | null | undefined, ands: AndCampo[], 
     av.push(linha(ultPortal, "há andamento do portal mais recente que a última anotação do caso"));
   return av;
 }
-// F1257 · fato aprendido: só os campos (nunca o texto redigido), com validade; pagamento e consequência jurídica não viram fato
+// F1258 · fato aprendido: só os campos (nunca o texto redigido), com validade; pagamento e consequência jurídica não viram fato
 const dBR = (iso: string) => { const [a, m, d] = iso.split("-"); return `${d}/${m}/${a}`; };
 export function fatoDe(c: Campos | null | undefined, agora = new Date()) {
   if (!c?.caso_id || !/^[0-9a-f-]{36}$/i.test(c.caso_id)) return null;
@@ -579,14 +579,14 @@ if (typeof Deno !== "undefined") {
         const msgs: Msg[] = (await ler(`zap_mensagens?select=direcao,por_bot,tipo,texto,encaminhada,criado_em&conversa_id=eq.${convId}&order=seq.desc&limit=30`)).reverse();
         const { sem, nums } = guardarNumeros(ind);
         const [cf] = await ler(`config_app?select=valor&chave=eq.zap_indicar_conferencia`);
-        const conferir = String(cf?.valor || "nao") === "sim";   // F1257 · nasce desligado; liga após o teste pela assinatura
+        const conferir = String(cf?.valor || "nao") === "sim";   // F1258 · nasce desligado; liga após o teste pela assinatura
         const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
         if (conferir ? marcasErradas(r, nums.length).length : nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`)))
           return json({ erro: "a IA perdeu ou inventou um número da indicação; nada foi enviado" }, 422);
         // F1167 · o pedido do "Pedir à IA" da ficha abre com a saudação do horário de Brasília e o primeiro nome (Paulo, 09.12.2026)
         // F1201 · saudação errada para a hora ("bom dia" à tarde) é trocada pela de Brasília
         const pronto = devolverNumeros(r, nums);
-        // F1257 · campos fechados da caixa do Indicar ({tipo, caso_id, data...}); o caso precisa ser do cliente
+        // F1258 · campos fechados da caixa do Indicar ({tipo, caso_id, data...}); o caso precisa ser do cliente
         const campos: Campos | null = m.campos && typeof m.campos === "object" ? { ...m.campos, caso_id: casos.some((k) => k.id === m.campos.caso_id) ? m.campos.caso_id : undefined } : null;
         let avisos: ReturnType<typeof avisosIndicacao> = [];
         if (conferir) {

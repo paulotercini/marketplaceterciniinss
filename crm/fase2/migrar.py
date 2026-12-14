@@ -1159,12 +1159,14 @@ def manter_dados_do_banco(mapa, banco, tabela="clientes", campos=("telefone", "d
 
 def datas_mudadas_no_todo(mapa, banco):
     """(caso_id, data antiga, data nova) dos casos cujo "Concluir em" mudou no To Do desde a rodada anterior.
-    Data apagada no To Do não entra: a tarefa de anotação fica onde está."""
+    F1257 · data apagada no To Do entra com nova = None: para o Paulo, tirar a data é concluir o retorno."""
     por_id = {b["id"]: b for b in banco or []}
     out = []
     for k in mapa.get("casos") or []:
+        if "todo_prazo" not in k:
+            continue
         velha, nova = (por_id.get(k.get("id")) or {}).get("todo_prazo"), k.get("todo_prazo")
-        if velha and nova and velha != nova:
+        if velha and velha != nova:
             out.append((k["id"], velha, nova))
     return out
 
@@ -2282,11 +2284,23 @@ def subir_rest(mapa):
         print(f"  anotações, eventos e tarefas de casos fundidos levados ao destino: {n_fus}")
     # F1170 · a data mudada no To Do leva junto a tarefa de anotação do caso que estava na data antiga (o
     # retorno do Planejado); sem isso o CRM seguia na data antiga mesmo com o caso já na nova
+    # F1257 · data apagada no To Do conclui o retorno do CRM até a data antiga; data mudada conclui também o
+    # retorno já vencido anterior a ela (alterar o Concluir em é o "concluir" do Paulo)
+    hoje = datetime.date.today().isoformat()
     for kid, velha, nova in mapa.get("datas_mudadas_todo") or []:
+        filtro = (f"/rest/v1/andamento_tarefas?caso_id=eq.{kid}&titulo=is.null"
+                  "&concluida_em=is.null&todo_task_id=is.null")
         try:
-            _rest(url, chave, "PATCH", f"/rest/v1/andamento_tarefas?caso_id=eq.{kid}&titulo=is.null"
-                  f"&concluida_em=is.null&todo_task_id=is.null&lembrar_em=eq.{velha}",
+            if nova is None:
+                _rest(url, chave, "PATCH", f"{filtro}&lembrar_em=lte.{velha}",
+                      {"concluida_em": datetime.datetime.now(datetime.timezone.utc).isoformat()},
+                      prefer="return=minimal")
+                continue
+            _rest(url, chave, "PATCH", f"{filtro}&lembrar_em=eq.{velha}",
                   {"lembrar_em": nova, "todo_lembrar": nova}, prefer="return=minimal")
+            _rest(url, chave, "PATCH", f"{filtro}&lembrar_em=lt.{min(velha, hoje)}",
+                  {"concluida_em": datetime.datetime.now(datetime.timezone.utc).isoformat()},
+                  prefer="return=minimal")
         except Exception as e:                  # noqa: BLE001 — um caso não para a rodada
             print(f"  aviso: data do To Do não levada à tarefa do caso {kid} ({e})")
     for kid, pz in (mapa.get("prazos_fundidos") or {}).items():

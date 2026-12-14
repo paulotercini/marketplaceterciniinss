@@ -1,5 +1,5 @@
--- F1257 (parte 2) · roda depois de f662, f678b, f838 e f999z_f1204, que redefinem o que se muda aqui (na ordem
--- alfabética do banco montado do zero, f1257_ viria antes deles e seria sobrescrita). Ver f1257_indicar_ia.sql.
+-- F1258 (parte 2) · roda depois de f662, f678b, f838 e f999z_f1204, que redefinem o que se muda aqui (na ordem
+-- alfabética do banco montado do zero, f1258_ viria antes deles e seria sobrescrita). Ver f1258_indicar_ia.sql.
 
 -- origens: as do último check (f678b), as que o CRM e as funções gravam (mcp, zap_promessa) e a nova 'indicar';
 -- o que já estiver gravado na tabela entra também, para o check nunca recusar linha existente
@@ -18,17 +18,17 @@ do $$
 declare d text; n text;
 begin
   if to_regprocedure('public.zap_plantao_aplicar(uuid,text,text,text,boolean,text,text,text)') is null then
-    raise notice 'F1257: zap_plantao_aplicar ainda não existe; a nota fica como está'; return;
+    raise notice 'F1258: zap_plantao_aplicar ainda não existe; a nota fica como está'; return;
   end if;
   d := pg_get_functiondef('public.zap_plantao_aplicar(uuid,text,text,text,boolean,text,text,text)'::regprocedure);
-  if d like '%F1257%' then return; end if;
+  if d like '%F1258%' then return; end if;
   n := replace(d, 'else ''respondeu'' end',
-    'else case when coalesce(v_txt, '''') = '''' then ''não respondeu (aguarda Indicar à IA)'' else ''respondeu'' end end /* F1257 */');
-  if n = d then raise exception 'F1257: zap_plantao_aplicar sem o trecho da nota'; end if;
+    'else case when coalesce(v_txt, '''') = '''' then ''não respondeu (aguarda Indicar à IA)'' else ''respondeu'' end end /* F1258 */');
+  if n = d then raise exception 'F1258: zap_plantao_aplicar sem o trecho da nota'; end if;
   execute n;
 end $$;
 
--- F838 + F1204 (40 registros) + F1257 (vigência e validade no JSON)
+-- F838 + F1204 (40 registros) + F1258 (vigência e validade no JSON)
 create or replace function public.zap_andamento_pegar(p_msg uuid)
 returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare m zap_mensagens; c zap_conversas; cl clientes;
@@ -71,7 +71,7 @@ end $$;
 revoke execute on function public.zap_andamento_pegar(uuid) from public, anon, authenticated;
 grant execute on function public.zap_andamento_pegar(uuid) to service_role;
 
--- F1134 + F1257: o fato do Indicar é ANOTAÇÃO (nunca OFICIAL) e sai quando vence
+-- F1134 + F1258: o fato do Indicar é ANOTAÇÃO (nunca OFICIAL) e sai quando vence
 create or replace function public.zap_fatos_conversa(p_conversa uuid, p_ate timestamptz default now())
 returns jsonb language sql stable security definer set search_path to 'public' as $$
   select coalesce(jsonb_agg(jsonb_build_object('beneficio', coalesce(nullif(trim(k.beneficio), ''), k.titulo),

@@ -212,7 +212,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const filtro = busca ? `&texto=ilike.*${enc(busca)}*` : "";
     const as = await db(`andamentos?select=criado_em,origem,autor_id,texto,vale_ate,validade&caso_id=eq.${caso_id}&excluir=is.false${filtro}&order=criado_em.desc&limit=${limite}`);
     const out = [];
-    // F1257 · o fato do Indicar vale até uma data ou até o próximo andamento do portal: a leitura diz isso, e não o dá como atual
+    // F1258 · o fato do Indicar vale até uma data ou até o próximo andamento do portal: a leitura diz isso, e não o dá como atual
     const vale = (a: { vale_ate?: string | null; validade?: string | null }) => a.vale_ate
       ? (Date.parse(a.vale_ate) <= Date.now() ? "vencido" : `vale até ${new Date(Date.parse(a.vale_ate) - 1).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`)
       : a.validade === "situacao" ? "vale até chegar andamento novo do portal" : "";

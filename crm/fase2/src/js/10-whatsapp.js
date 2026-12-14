@@ -111,7 +111,7 @@ async function pedirSugestaoZap(acao, auto){
 }
 // F892 · o advogado indica o conteúdo; a assistente redige no tom dela e envia como robô (sem assinatura).
 // Padrão: envia direto; "Ver antes" leva o texto à sugestão, com Usar e Descartar.
-// F1257 · pergunta pronta e campos fechados: a conversa que a IA passou à equipe sem responder (aguarda_indicar)
+// F1258 · pergunta pronta e campos fechados: a conversa que a IA passou à equipe sem responder (aguarda_indicar)
 // abre o Indicar com a pergunta e os campos do tipo; o texto indicado sai dos campos; "Ver antes" nasce marcado
 // para quem não é advogado; com aviso do servidor o texto vai como sugestão
 const IND_TIPOS = {data_ato:"Data de perícia, audiência ou atendimento", situacao:"Situação do pedido", documento:"Documento a trazer", pagamento:"Data de pagamento", outro:"Outro assunto"};
@@ -181,7 +181,7 @@ function camposIndicar(c){
   const texto = [base, livre].filter(Boolean).join(" ").trim();
   return texto ? {texto, campos} : {erro: "Escreva o que a IA deve responder"};
 }
-// F1257 · o fato aprendido: anotação do caso (origem indicar) só com os campos, com validade e Reverter no Histórico.
+// F1258 · o fato aprendido: anotação do caso (origem indicar) só com os campos, com validade e Reverter no Histórico.
 // Grava-se no mesmo ponto nos dois caminhos (a mensagem aceita na fila ou agendada), com o dia do envio no texto e,
 // em criado_em, o instante da redação: andamento de portal chegado depois dela vence o fato de situação
 async function gravarFatoIndicar(fato, enviarEm){
@@ -214,7 +214,7 @@ async function enviarIndicacaoZap(){
   const falha = m => { if(bt) bt.disabled = false; andamento(m); aviso(m); };
   if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta") + ". O texto continua na caixa.");
   const avisos = Array.isArray(r.avisos) ? r.avisos : [];
-  if(avisos.length) ver = true;   // F1257 · divergência com o caso: ninguém envia sem ler
+  if(avisos.length) ver = true;   // F1258 · divergência com o caso: ninguém envia sem ler
   if(ver){
     const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar", ...(avisos.length?{avisos}:{}), ...(r.fato?{fato:r.fato}:{})};
     try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
@@ -324,7 +324,7 @@ async function enviarZap(){
   if(!zapNota && _sugUsada.has(conv)){
     const sug = _sugUsada.get(conv); _sugUsada.delete(conv);
     retornoSugestao(conv, sug, txt, txt===sug.texto.trim() ? "usada" : "editada");
-    if(sug.fato && txt===sug.texto.trim()) gravarFatoIndicar(sug.fato, dest && dest.enviar_em);   // F1257 · editado, o fato não vale
+    if(sug.fato && txt===sug.texto.trim()) gravarFatoIndicar(sug.fato, dest && dest.enviar_em);   // F1258 · editado, o fato não vale
   }
   // F187 · @Fulano na nota chama a pessoa. F357 · toda nota é menção: sem @, vai a quem
   // atende a conversa e ao advogado responsável pelo cliente (decisão do Paulo, 01.11.2026)

@@ -1,11 +1,11 @@
--- F1257 · Indicar à IA com travas contra erro (pedido do Paulo, 14.12.2026)
+-- F1258 · Indicar à IA com travas contra erro (pedido do Paulo, 14.12.2026)
 -- (1) pergunta pronta: quando o plantão passa a conversa à equipe sem responder (F893), zap_conversas.aguarda_indicar
 --     guarda {tipo, pergunta, caso_id, msg_id, em, assunto}; a primeira mensagem de saída com autor limpa;
 --     a nota do sistema deixa de dizer "respondeu" quando nada saiu ao cliente;
 -- (5) fato aprendido: a anotação do Indicar (origem 'indicar') vale até andamentos.vale_ate, ou, com validade
 --     'situacao', até chegar andamento de portal mais novo no caso; a leitura da IA tira os vencidos;
 -- três chaves novas em config_app, com os interruptores nas Configurações do WhatsApp.
--- Nada é apagado. O check de origem, a nota do zap_plantao_aplicar e as leituras da IA ficam em f999z_f1257_leitura.sql,
+-- Nada é apagado. O check de origem, a nota do zap_plantao_aplicar e as leituras da IA ficam em f999z_f1258_leitura.sql,
 -- que roda depois de f662, f678b, f838 e f999z_f1204 também no banco de teste montado do zero (ordem alfabética).
 
 alter table public.zap_conversas add column if not exists aguarda_indicar jsonb;

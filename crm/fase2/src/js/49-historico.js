@@ -37,7 +37,7 @@ async function histReverter(hid){
   await histRegistrar(h.entidade, h.registro_id, "reverter", h.depois, h.antes, h.campo);
   fecharCaixa(); aviso("Revertido.");
 }
-// F1257 · o fato do Indicar não se apaga: o Reverter o faz vencer agora (a IA para de usá-lo e o rastro fica)
+// F1258 · o fato do Indicar não se apaga: o Reverter o faz vencer agora (a IA para de usá-lo e o rastro fica)
 HIST_REVERTER["fato:criar"] = async h => {
   if(!(h.depois||{}).id) throw new Error("sem anotação");
   await api(`/rest/v1/andamentos?id=eq.${h.depois.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({vale_ate:new Date().toISOString()})});

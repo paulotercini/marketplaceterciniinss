@@ -14,7 +14,7 @@ with esperado(n, gatilho, funcao) as (values
   (4,  'zap_s_anotacao_ins',     'zap_anotacao_gatilho'),
   (5,  'zap_t_andamento_ins',    'zap_andamento_gatilho'),
   (6,  'zap_toque_ins',          'zap_toque'),
-  (7,  'zap_u_indicar_ins',      'zap_limpa_aguarda_indicar'),   -- F1257 · a resposta da equipe tira a pergunta pronta
+  (7,  'zap_u_indicar_ins',      'zap_limpa_aguarda_indicar'),   -- F1258 · a resposta da equipe tira a pergunta pronta
   (8,  'zap_u_sugestao_ins',     'zap_sugestao_limpa'),
   (9,  'zap_v_filtro_ins',       'zap_filtro'),
   (10, 'zap_v_marcas_ins',       'zap_marcas_conversa'),

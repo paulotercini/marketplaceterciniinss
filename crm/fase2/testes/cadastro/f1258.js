@@ -1,4 +1,4 @@
-// F1257 · Indicar à IA com travas: faixa da pergunta pronta e selo na lista, campos por tipo, "Ver antes" por cargo,
+// F1258 · Indicar à IA com travas: faixa da pergunta pronta e selo na lista, campos por tipo, "Ver antes" por cargo,
 // avisos do servidor forçam a sugestão e o fato aprendido só sai com a chave ligada, quando a mensagem entra na fila,
 // com o dia do envio no texto e o instante da redação em criado_em
 const { chromium } = require("playwright");
@@ -83,7 +83,7 @@ const SUPA = "https://ficticio.supabase.co";
       if(/zap_assistente/.test(u)) return resposta;
       if(/zap_mensagens/.test(u) && o.method === "POST") return [{id:"m1", status:"fila"}];
       if(/zap_mensagens\?id=eq\.m1/.test(u)) return [{status:"enviada"}];
-      if(/andamentos/.test(u) && o.method === "POST") return [{id:"and-f1257"}];
+      if(/andamentos/.test(u) && o.method === "POST") return [{id:"and-f1258"}];
       return [];
     };
     indicarIaZap();

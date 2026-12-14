@@ -72,7 +72,7 @@ export const ESQUEMA = {
   },
 };
 
-// F1257 · pergunta pronta: com a chave zap_ia_pergunta_pronta = 'sim', o esquema ganha a pendência da equipe em campos
+// F1258 · pergunta pronta: com a chave zap_ia_pergunta_pronta = 'sim', o esquema ganha a pendência da equipe em campos
 // fechados; com 'nao' (padrão) o ESQUEMA e o prompt ficam como antes
 export const PENDENCIA_TIPOS = ["data_ato", "situacao", "documento", "pagamento", "outro", "nenhuma"];
 export const PENDENCIA = {
@@ -176,7 +176,7 @@ export type Contexto = {
   marcado?: string | null;   // F899 · atendimento já agendado e confirmado (zap_conversas.confirmacao)
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
   pericia?: { tipo: string; data: string; hora: string; local: string | null; profissional: string; ate_hora: string; limite_presenca: string; telefone_em: string; atendido?: string | null } | null;
-  perguntaPronta?: boolean;   // F1257 · chave zap_ia_pergunta_pronta
+  perguntaPronta?: boolean;   // F1258 · chave zap_ia_pergunta_pronta
 };
 
 // as regras fixas: no Managed Agents são o system do agente, e cada mudança das
@@ -569,7 +569,7 @@ export function emLinhas(txt: string, antes: string[] = []) {
 }
 // F476/F488: o golpe (alguém se passando pelo escritório) recebe a resposta da IA mesmo na conversa assumida.
 const RX_GOLPE = /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|em nome do (escrit|dr|doutor|advogado)|com o (seu |meu )?(nome|telefone|n[uú]mero)|outro n[uú]mero|n[uú]mero (diferente|estranho|desconhecido)|pix para liberar|liberar (o )?(valor|dinheiro)/i;
-// F893 · a regra do silêncio, separada para o harness_ia aplicar a mesma decisão a respostas gravadas (F1257)
+// F893 · a regra do silêncio, separada para o harness_ia aplicar a mesma decisão a respostas gravadas (F1258)
 export const caiNoF893 = (acao: string, r: Record<string, any>, x: { parceiro?: unknown; mensagens?: Msg[] }) =>
   acao === "equipe" && !x.parceiro && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens || []);
 export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string }, ms: Msg[]) {
@@ -958,7 +958,7 @@ export function andamentosPublicos(a: { casos?: AndCaso[] } | null, agora = new 
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 12));
 }
-// F1257 · o fato do Indicar (origem indicar) mostra quando foi informado e até quando vale; o banco já tirou os vencidos
+// F1258 · o fato do Indicar (origem indicar) mostra quando foi informado e até quando vale; o banco já tirou os vencidos
 export const valeDoFato = (x: { origem: string; em: string; vale_ate?: string | null; validade?: string | null }) =>
   x.origem !== "indicar" ? "" : `(informado ao cliente em ${dataBR(new Date(Date.parse(x.em) - 3 * 3600e3).toISOString()).slice(0, 5)}; ` +
     (x.vale_ate ? `vale até ${dataBR(new Date(Date.parse(x.vale_ate) - 3 * 3600e3 - 1).toISOString()).slice(0, 5)}` : "vale até chegar andamento novo do portal") + `) `;
@@ -969,7 +969,7 @@ export function anotacoesEquipe(a: { casos?: AndCaso[] } | null) {
   return (a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => ORIGEM_AND[x.origem])
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: valeDoFato(x) + mascararMenosDatas(String(x.texto || "")).slice(0, 500) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em))
-    // F1257 · a chave sai sem o prefixo do fato do Indicar (vale até, informado em), que comia os 80 caracteres
+    // F1258 · a chave sai sem o prefixo do fato do Indicar (vale até, informado em), que comia os 80 caracteres
     .filter((x) => { const c = x.texto.replace(/^\(informado ao cliente em [^)]*\) Informado ao cliente em \S+ \(Indicar à IA\):/, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 80);
       if (vistas.has(c)) return false; vistas.add(c); return true; }).slice(0, 8);
 }
@@ -2152,7 +2152,7 @@ async function decidirPorAgente(x: Contexto) {
   if (x.conversa_id) await rpc("zap_plantao_sessao", { p_conversa: x.conversa_id, p_sessao: { id, em, ate, v: versao } });
   const enc = (fer as Record<string, any>).encaminhado;
   if (enc && "motivo" in enc) r = { ...r, acao: "equipe", urgente: r!.urgente === true || enc.urgente, assunto: r!.assunto || enc.motivo,
-    pendencia: r!.pendencia?.pergunta ? r!.pendencia : { tipo: "outro", pergunta: String(enc.motivo || ""), caso: "" } };   // F1257
+    pendencia: r!.pendencia?.pergunta ? r!.pendencia : { tipo: "outro", pergunta: String(enc.motivo || ""), caso: "" } };   // F1258
   return r;
 }
 
@@ -2338,7 +2338,7 @@ if (typeof Deno !== "undefined") {
       const x = await rpc("zap_plantao_pegar", { p_msg: msg });
       if (!x) return json({ acao: null, aviso: "mensagem já lida ou vencida" });
       x.pagamento = await cfg("zap_dados_pagamento");   // F484 · fica no banco, porque o repositório é público
-      x.perguntaPronta = (await cfg("zap_ia_pergunta_pronta").catch(() => "")) === "sim";   // F1257
+      x.perguntaPronta = (await cfg("zap_ia_pergunta_pronta").catch(() => "")) === "sim";   // F1258
       x.ferias = await emFerias().catch(() => []);
       if (x.advogado) x.advogado = semFerias("", x.advogado, x.ferias).advogado;   // F819
       x.atendente = await atendenteDe(x.conversa_id).catch(() => null);   // F485 · a sugestão sai na primeira pessoa de quem atende
@@ -2503,7 +2503,7 @@ if (typeof Deno !== "undefined") {
         p_urgente: r.urgente === true, p_assunto: (ehGolpe({ ...r, acao }, x.mensagens) ? "golpe: " : "") + String(r.assunto || ""),
         p_relato: String(r.relato || ""), p_nome: String(r.nome || ""),
       });
-      // F1257 · a conversa que a IA passou à equipe sem responder (F893) guarda a pergunta pronta para o Indicar à IA
+      // F1258 · a conversa que a IA passou à equipe sem responder (F893) guarda a pergunta pronta para o Indicar à IA
       if (acao === "equipe" && !(varSolta ? "" : resposta) && x.conversa_id)
         await rpc("zap_aguarda_indicar", { p_msg: msg, p_dados: pendenciaDe(r) }).catch((e) => console.error("zap_plantao aguarda_indicar:", String(e)));
       if (acao === "nada" || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));

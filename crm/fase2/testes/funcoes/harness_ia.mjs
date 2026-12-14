@@ -1,4 +1,4 @@
-// F1257 · harness da IA sem API: monta os prompts reais a partir de casos fictícios e aplica o pós-processamento real
+// F1258 · harness da IA sem API: monta os prompts reais a partir de casos fictícios e aplica o pós-processamento real
 // do servidor às respostas gravadas. Nenhuma chamada à Anthropic nem ao Supabase.
 //
 //   node --experimental-strip-types crm/fase2/testes/funcoes/harness_ia.mjs --saida <dir>
