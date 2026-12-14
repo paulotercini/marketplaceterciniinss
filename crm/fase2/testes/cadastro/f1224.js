@@ -72,6 +72,14 @@ async function perfil(navegador, porta, cargo) {
   const a = await perfil(nav, porta, "advogado");
   conf("advogado: sem a marca de anotação simples", !(await a.pg.evaluate(() => document.documentElement.hasAttribute("data-so-anotacao"))));
   conf("advogado: + Providência à vista", await a.vis(".esc-tgs .esc-tg"));
+  // F1282 · Liberar leva o nível 2 ao 3 e desliga o so_leitura do banco; Desfazer volta os dois
+  const colB = () => a.banco.t.colaboradores.find(c => c.id === COL);
+  colB().so_leitura = true;
+  const lib = async ligar => a.pg.evaluate(async ([col, lg]) => { eu.papel = "admin";
+    if(lg) await guardarCfgApp(TRANS_CHAVE, JSON.stringify({ ...lerTransicao(), niveis: { ...lerTransicao().niveis, [col]: 2 } }));
+    await liberarAnotacoes(lg); return lerTransicao().niveis[col]; }, [COL, ligar]);
+  conf("liberar: nível 3 e so_leitura desligado no banco", (await lib(true)) === 3 && colB().so_leitura === false);
+  conf("desfazer: nível 2 e so_leitura religado no banco", (await lib(false)) === 2 && colB().so_leitura === true);
   await a.ctx.close();
 
   await nav.close(); s.close();
