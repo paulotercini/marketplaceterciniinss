@@ -992,7 +992,18 @@ function vigiarLembretes(){
     plim(); aviso(`⏰ Lembrete: ${txt}`, false);
     notificarLembrete(t, c, txt);
   }
-  if(vez.length) guardar("crm_lemb_avisados", JSON.stringify([...avisados].slice(-300)));
+  // F1260 · a hora escolhida no Meu Dia para o caso ou a tarefa pessoal também avisa, com Adiar 15 min
+  const agora = agoraSP().toTimeString().slice(0,5), hj = hoje(); let mais = 0;
+  if(_mdHora.dia===hj && _mdHora.quem===eu.id) for(const [chave, hora] of _mdHora.m){
+    const marca = `md|${chave}|${hj}|${hora}`;
+    if(chave.startsWith("tc") || hora>agora || avisados.has(marca)) continue;
+    avisados.add(marca); mais++;
+    const it = itensAgenda(null).find(i=>chaveHora(i)===chave && i.data<=hj), c = it && it.cli;
+    const txt = `${c ? c.nome : (it && it.resumo) || "Meu Dia"} · ${hora}`;
+    plim(); aviso(`⏰ Meu Dia: ${txt}`, false);
+    notificarLembrete({id: chave, chaveHora: chave}, c, txt);
+  }
+  if(vez.length || mais) guardar("crm_lemb_avisados", JSON.stringify([...avisados].slice(-300)));
 }
 // Com o programa guardado (sw.js), o aviso traz os botões do To Do: concluir
 // e adiar 1 hora sem abrir o CRM. Sem ele, o aviso simples abre a ficha.
@@ -1002,8 +1013,8 @@ async function notificarLembrete(t, c, txt){
   try{
     if(navigator.serviceWorker && navigator.serviceWorker.controller){
       const reg = await navigator.serviceWorker.ready;
-      return await reg.showNotification(titulo, {...base, data: {tarefa: t.id, cliente: c ? c.id : null},
-        actions: [{action: "concluir", title: "✔ Concluir"}, {action: "adiar", title: "⏰ Adiar 1 hora"}]});
+      return await reg.showNotification(titulo, {...base, data: {tarefa: t.chaveHora ? null : t.id, chaveHora: t.chaveHora || null, cliente: c ? c.id : null},
+        actions: [...(t.chaveHora ? [] : [{action: "concluir", title: "✔ Concluir"}]), {action: "adiar", title: "⏰ Adiar 15 min"}]});   // F1260
     }
     const n = new Notification(titulo, base);
     n.onclick = ()=>{ window.focus(); if(c) abrirFicha(c.id); n.close(); };
@@ -1015,7 +1026,8 @@ function cliqueNoAviso(d){
   if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);
-  else if(d.acao==="adiar") sonecaTarefa(d.tarefa, 60);
+  else if(d.acao==="adiar" && d.chaveHora){ const m = agoraSP(); m.setMinutes(m.getMinutes()+15); gravarHoraChave(d.chaveHora, m.toTimeString().slice(0,5)); }   // F1260
+  else if(d.acao==="adiar") sonecaTarefa(d.tarefa, 15);
   else if(d.cliente) abrirFicha(d.cliente);
 }
 // O NÚMERO NO ÍCONE (o "badge" do To Do): quem instalou o CRM como aplicativo

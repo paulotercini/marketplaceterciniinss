@@ -996,6 +996,9 @@ async function extAnotar(x){
   const undos = [], feito = [];
   try{
     if(nota){ undos.push(await notaNoCaso(k, nota)); feito.push("Anotado"); }
+    // F1260 · "14h" na anotação do item de hoje grava a hora em que ele será cumprido
+    const hTxt = nota && horaDoTexto(nota);
+    if(hTxt && (mudaData ? data : it.data)===hoje() && chaveHora(it)){ await gravarHoraChave(chaveHora(it), hTxt); feito.push(`às ${hTxt}`); }
     if(mudaData){ const m = moverData(it, data); await m.p; undos.push(m.undo); feito.push(`reagendado para ${fmtBarra(data)}`); }
     if(mudaPara){ const u = await passarComDesfazer(k, para, x._atual); if(u){ undos.push(u); feito.push(`atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`);
       if(para!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify({de_id:eu.id, para_id:para, caso_id:k.id,
