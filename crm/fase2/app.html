@@ -47059,7 +47059,7 @@ function abrirPainelPrazo(i, fonte){
   requestAnimationFrame(()=>{ el.classList.add("aberto"); if(!sobre) document.body.classList.add("lado-aberto","pz-largo");
     const h = el.querySelector("h2"); if(h && sobre){ h.tabIndex = -1; h.focus({preventScroll: true}); } });
 }
-// F1275 · ENVIAR PELA IA (Paulo, 14.12.2026): a mensagem que o Claude deixou como rascunho na conversa do cliente
+// F1276 · ENVIAR PELA IA (Paulo, 14.12.2026): a mensagem que o Claude deixou como rascunho na conversa do cliente
 // aparece na tarefa com a prévia; o clique a solta como mensagem da IA (por_bot, sem assinatura), sem abrir o WhatsApp.
 // Sai só ao telefone principal da ficha, em dia útil das 8h às 18h e fora do recesso.
 const chave8 = t => String(t||"").replace(/\D/g,"").slice(-8);

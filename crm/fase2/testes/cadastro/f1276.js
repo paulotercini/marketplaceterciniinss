@@ -1,4 +1,4 @@
-// F1275 · Enviar pela IA na tarefa (Paulo, 14.12.2026): o rascunho do WhatsApp deixado pelo Claude aparece na janela
+// F1276 · Enviar pela IA na tarefa (Paulo, 14.12.2026): o rascunho do WhatsApp deixado pelo Claude aparece na janela
 // da tarefa com a prévia; o clique o solta para a fila sem trocar o autor (a IA, sem assinatura), fora do horário não
 // sai, e o caso recebe a anotação de quem clicou. Banco simulado, dados fictícios.
 const { chromium } = require("playwright");
