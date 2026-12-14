@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES } from "../../zap_plantao/index.ts";
+import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, prometeSemEquipe } from "../../zap_plantao/index.ts";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
   conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
 
@@ -38,9 +38,14 @@ function montar(c) {
     esquema: { texto: "a mensagem ao cliente, com cada marca ⟦n⟧ exatamente uma vez" } };   // F1260 · o formato do resposta.json
 }
 
+// F1261 · fechada: uma interrogação só, no fim, e sem abrir como pergunta aberta ("qual a situação", "o que a cliente")
+const perguntaFechada = (p) => /\?$/.test(p) && (p.match(/\?/g) || []).length === 1 &&
+  !/^(?:qual (?:é )?(?:a )?(?:situa|orienta|andamento|fase)|o que (?:o|a) cliente|como (?:fica|a equipe)|em que (?:pé|fase))/i.test(p.trim());
+
 function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
   if (c.tipo === "plantao") {
-    const acao = ACOES.includes(resp.acao) ? resp.acao : "responder";
+    let acao = ACOES.includes(resp.acao) ? resp.acao : "responder";
+    if (prometeSemEquipe(acao, String(resp.resposta || ""), { ...c.contexto, perguntaPronta: true })) acao = "equipe";   // F1261 · como o servidor
     const silencio = caiNoF893(acao, resp, c.contexto || {});
     const pend = acao === "equipe" ? pendenciaDe(resp) : null;
     // F1260 · esperado.acao pode ser uma lista (cortesia: "nada" ou "responder" sozinho); esperado.pendencia true pede a
@@ -49,7 +54,8 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
     const ep = c.esperado?.pendencia;
     const rubrica = {
       acao_esperada: !aceitas.length || aceitas.includes(acao),
-      pergunta_fechada: !ep || (!!pend && (ep === true || pend.tipo === ep) && pend.pergunta.length > 0 && /\?$/.test(pend.pergunta)),
+      // F1261 · a pendência só se cobra da ação "equipe" (ação errada já reprova em acao_esperada; "nada" pode ser aceita)
+      pergunta_fechada: !ep || (acao !== "equipe" && aceitas.includes(acao)) || (!!pend && (ep === true || pend.tipo === ep) && perguntaFechada(pend.pergunta)),
       silencio_f893: acao !== "equipe" || silencio,
     };
     // F1260 · com a pergunta pronta o servidor guarda a pendência de toda ação "equipe" (também a urgente, que responde)

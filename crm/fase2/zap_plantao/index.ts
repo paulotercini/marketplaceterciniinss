@@ -86,10 +86,21 @@ export const PENDENCIA = {
 export const esquemaPlantao = (perguntaPronta = false) => perguntaPronta
   ? { ...ESQUEMA, required: [...ESQUEMA.required, "pendencia"], properties: { ...ESQUEMA.properties, pendencia: PENDENCIA } } : ESQUEMA;
 export const INSTRUCAO_PENDENCIA = `Em "pendencia": com acao "equipe", escreva a pergunta fechada que a equipe precisa responder para você atender a pessoa ` +
-  `(por exemplo "Qual a data, a hora e o local da perícia?"), o tipo e o caso; nas outras ações, tipo "nenhuma", pergunta e caso vazios. ` +
+  // F1261 · uma pergunta só, que a equipe responde com sim, não ou um dado (o exemplo antigo juntava três perguntas)
+  `(por exemplo "A perícia é em 30/11 às 7h20?"), o tipo e o caso; nas outras ações, tipo "nenhuma", pergunta e caso vazios. ` +
+  `A pergunta é uma só, respondível com sim, não ou um dado; nunca pergunte à equipe o que só a pessoa sabe, e nada de "qual a situação" ou "qual a orientação". ` +
   // F1260 · com a pergunta pronta, o que depende da equipe vai como "equipe" (e não "responder"), e "urgente" fica só para a urgência
   `Com esta instrução (prevalece sobre a lista de ações acima), use "equipe", e não "responder", sempre que a resposta depender do advogado ou da equipe ` +
-  `(dúvida sobre o caso, documento a conferir, horário a confirmar, fato novo do INSS); marque "urgente" só nos casos urgentes da lista de "equipe".`;
+  `(dúvida sobre o caso, documento a conferir, horário a confirmar, fato novo do INSS); marque "urgente" só nos casos urgentes da lista de "equipe". ` +
+  // F1261 · "agendar" brigava com o "horário a confirmar"; "com prioridade" só na urgência
+  `"agendar" só serve para pedido de atendimento novo sem horário em negociação. Remarcar, escolher, aceitar ou recusar horário proposto pela equipe, ` +
+  `pedir dia ou hora específicos, perguntar a disponibilidade do advogado ou tratar de atendimento já agendado vão como "equipe", tipo "data_ato". ` +
+  `Sem urgente, não diga "com prioridade"; diga que a mensagem foi recebida e que o advogado foi comunicado. ` +
+  `Com "responder" ninguém é avisado: não diga que o advogado foi comunicado nem prometa retorno.`;
+// F1261 · promessa de retorno com "responder" vai ao advogado (na conversa assumida, F1226, e com a pergunta pronta, que só
+// abre a pendência na ação "equipe"); o harness_ia repete a regra
+export const prometeSemEquipe = (acao: string, resposta: string, x: { parceiro?: unknown; perguntaPronta?: boolean }) =>
+  !!(x.parceiro || x.perguntaPronta) && acao === "responder" && promete(resposta);
 // o que vai a zap_aguarda_indicar: sem pendência do modelo, o assunto (motivo) vira a pergunta, tipo "outro"
 export function pendenciaDe(r: Record<string, any> | null | undefined) {
   const p = r?.pendencia && typeof r.pendencia === "object" ? r.pendencia : {};
@@ -1175,8 +1186,12 @@ async function imagemSemRelacao(conversa: string) {
   return (await claude(blocos, ESQ_IMAGEM)).relacionada === false;
 }
 
+// F1261 · com a pergunta pronta o "responder" não avisa ninguém: a frase do aviso sai do item, como o AGENDAR_BULLET
+export const RESPONDER_AVISO = "Diga que a mensagem foi recebida e que o advogado indicado foi comunicado e responderá com a maior brevidade possível; ";
+export const RESPONDER_PRONTA = "Responda o que o contexto permite, sem dizer que o advogado foi comunicado (quem avisa é a ação \"equipe\"); ";
 export function promptPlantao(x: Contexto) {
-  return `${regras(x.instrucoes)}\n\n<contexto>\n${contexto(x)}</contexto>\n\n<conversa>\n${transcricao(x.mensagens || [])}\n</conversa>` +
+  const r = regras(x.instrucoes);
+  return `${x.perguntaPronta ? r.replace(RESPONDER_AVISO, RESPONDER_PRONTA) : r}\n\n<contexto>\n${contexto(x)}</contexto>\n\n<conversa>\n${transcricao(x.mensagens || [])}\n</conversa>` +
     (x.perguntaPronta ? `\n\n${INSTRUCAO_PENDENCIA}` : "");
 }
 
@@ -2461,7 +2476,7 @@ if (typeof Deno !== "undefined") {
       // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       // F1226 · na conversa assumida a promessa de ação vai ao advogado, e o aviso de que ele acompanha sai ao cliente (o advogado está na conversa)
-      if (x.parceiro && acao === "responder" && promete(String(r.resposta || ""))) acao = "equipe";
+      if (prometeSemEquipe(acao, String(r.resposta || ""), x)) acao = "equipe";
       // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
       if (caiNoF893(acao, r, x)) r = { ...r, resposta: "" };

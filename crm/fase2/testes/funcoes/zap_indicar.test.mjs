@@ -2,7 +2,7 @@
 // F1258 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
 import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO, promptIndicar, promptOutra } from "../../zap_assistente/index.ts";
-import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893 } from "../../zap_plantao/index.ts";
+import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe } from "../../zap_plantao/index.ts";
 
 // numerosDe é o mesmo extrator do guardarNumeros
 assert.deepEqual(numerosDe("perícia 12/01/2027 às 9h30, protocolo 123.456"), ["12/01/2027", "9", "30", "123.456"]);
@@ -166,4 +166,20 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
   assert.ok(caiNoF893("equipe", { urgente: true }, {}) === false, "urgente responde (e com a pergunta pronta guarda a pendência)");
   const srcA = fs.readFileSync(new URL("../../zap_assistente/index.ts", import.meta.url), "utf8");
   assert.ok(srcA.includes('if (!String(r ?? "").trim()) return json({ erro: "a IA devolveu o texto vazio; nada foi enviado" }, 422);'), "A6 · servidor recusa texto vazio"); }
+// F1261 · A1: a promessa que a indicação já faz na 1ª pessoa passa na 3ª; sem ela, continua barrada
+{ const n = { nomes: ["Maria", "Paulo"] };
+  assert.deepEqual(conferirIndicacao("Maria, o Dr. Paulo vai enviar o documento.", "Maria, te mando o documento.", n).sobram, []);
+  assert.deepEqual(conferirIndicacao("Maria, o Dr. Paulo vai conferir o extrato.", "Vou conferir o extrato, Maria.", n).sobram, []);
+  assert.ok(conferirIndicacao("Maria, o Dr. Paulo vai conferir o extrato.", "O extrato chegou, Maria.", n).sobram.includes('"vai conferir"'));
+  // A5: troca de tratamento
+  assert.ok(conferirIndicacao("A senhora pode vir amanhã.", "O senhor pode vir amanhã.", n).sobram.includes('"senhora"'));
+  assert.ok(conferirIndicacao("O senhor pode vir amanhã.", "A senhora pode vir amanhã.", n).sobram.includes('"senhor"'));
+  assert.deepEqual(conferirIndicacao("O documento do senhor chegou.", "O senhor mandou o documento.", n).sobram, []);
+  // A2/A3/A4: a instrução da pergunta pronta e o "responder" sem aviso
+  assert.ok(!INSTRUCAO_PENDENCIA.includes("Qual a data, a hora e o local") && INSTRUCAO_PENDENCIA.includes("só serve para pedido de atendimento novo"));
+  const pp = promptPlantao({ perguntaPronta: true, mensagens: [] }), sp = promptPlantao({ mensagens: [] });
+  assert.ok(!pp.includes("o advogado indicado foi comunicado") && sp.includes("o advogado indicado foi comunicado"), "com a pergunta pronta o responder não diz que avisou");
+  assert.equal(prometeSemEquipe("responder", "Recebemos. O advogado foi comunicado.", { perguntaPronta: true }), true);
+  assert.equal(prometeSemEquipe("responder", "Recebemos. O advogado foi comunicado.", {}), false, "chave desligada: igual");
+  assert.equal(prometeSemEquipe("responder", "Por nada!", { perguntaPronta: true }), false); }
 console.log("zap_indicar: ok");

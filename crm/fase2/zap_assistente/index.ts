@@ -203,6 +203,7 @@ export const RX_FIXO_ESCRITORIO = /Rua Rui Barbosa,?\s*(?:n[º°o.]*\s*)?663/giu
 const numerosConf = (t: unknown) => new Map((String(t ?? "").match(/\d{1,2}\s*h\s*\d{2}(?!\d)|\d[\d.,\-/:]*\d|\d/gi) || []).map((x) => [digitos(x).join(":"), x]));
 // F1260 · promessa de retorno que a indicação não traz (o mesmo critério do promete do zap_plantao, sem "retorno" do cliente)
 const RX_PROMESSA = /vai (?:verificar|conferir|analisar|responder|retornar|enviar|confirmar|avisar|informar)|retorn(?:amos|arei)|(?:retorn|confirm|inform|envi|avis|orient|combin)ara\b|respondera\b|volt(?:o|amos) a falar|foi (?:comunicad|avisad)[oa]/g;
+const RX_PROMESSA_IND = /\b(?:vou|vamos|irei|iremos|vai) (?:verificar|conferir|analisar|responder|retornar|enviar|mandar|confirmar|avisar|informar)|\b(?:te|lhe) (?:retorno|mando|envio|aviso|confirmo|informo|respondo)|\bretorn(?:o|amos|arei)\b/;
 const NOME_ESCRITORIO = new Set("rua rui barbosa centro monte alto assistente virtual escritorio doutor doutora dr dra sr sra senhor senhora dona pericia medica agencia inss instituto nacional seguro social previdencia justica federal juizado especial tribunal regional recursal turma conselho recursos gov whatsapp".split(" "));
 const RX_TEMPO = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|domingo|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|segunda(?!\s+via)|terca|quarta|quinta|sexta|depois de amanha|amanha|hoje|ontem|semana que vem|proxima semana|mes que vem|proximo mes|daqui a|em breve|logo|prazo|(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|sessenta|noventa|cem|alguns|algumas|poucos|poucas) (?:dias?|semanas?|mes|meses|anos?))\b/g;
 // frase de consequência jurídica (o que só o advogado diz, e nunca como certeza)
@@ -225,7 +226,14 @@ export function conferirIndicacao(saida: string, entrada: string, permitidos: { 
   for (const n of numerosDe(saida)) if (digitos(n).some((d) => !numsEnt.has(d)) && !sobram.includes(n)) sobram.push(n);
   const numsSai = numerosConf(original);
   for (const [n, como] of numerosConf(entrada)) if (!numsSai.has(n)) faltam.push(como);
-  for (const f of sai.match(RX_PROMESSA) || []) if (!ent.includes(f) && !sobram.includes(`"${f}"`)) sobram.push(`"${f}"`);
+  // F1261 · a indicação que já promete na 1ª pessoa ("te mando", "vou conferir") autoriza a 3ª ("o Dr. ... vai enviar")
+  const entPromete = RX_PROMESSA_IND.test(ent);
+  for (const f of sai.match(RX_PROMESSA) || []) if (!entPromete && !ent.includes(f) && !sobram.includes(`"${f}"`)) sobram.push(`"${f}"`);
+  // F1261 · troca de tratamento: "senhor" na indicação não vira "senhora" na saída, nem o contrário
+  for (const [a, b] of [["senhor", "senhora"], ["senhora", "senhor"]]) {
+    const tem = (t: string, w: string) => new RegExp(`\\b${w}\\b`).test(t);
+    if (tem(ent, a) && !tem(ent, b) && tem(sai, b) && !sobram.includes(`"${b}"`)) sobram.push(`"${b}"`);
+  }
   for (const w of sai.match(RX_TEMPO) || []) if (!new RegExp(`\\b${w}\\b`).test(ent) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
   const palavrasEnt = new Set(ent.split(/[^\p{L}]+/u));
   const nomesOk = new Set((permitidos.nomes || []).map(semAcento).filter(Boolean));

@@ -18,6 +18,9 @@ gravar("i_antigo", { ...ind, esperado: {} });
 gravar("i_vazio", { ...ind, esperado: {} });
 gravar("p_urgente", { ...pla, esperado: { acao: "equipe", pendencia: true } });
 gravar("p_cortesia", { ...pla, esperado: { acao: ["nada", "responder"] } });
+gravar("p_aberta", { ...pla, esperado: { acao: "equipe", pendencia: true } });
+gravar("p_composta", { ...pla, esperado: { acao: "equipe", pendencia: true } });
+gravar("p_promete", { ...pla, esperado: { acao: "equipe" } });
 const rodar = (modo) => { try { execFileSync(process.execPath, ["--experimental-strip-types", path.join(AQUI, "harness_ia.mjs"), modo, saida],
   { env: { ...process.env, CASOS_IA: casos }, stdio: "pipe" }); } catch { /* --avaliar sai com 1 quando algum caso reprova */ } };
 rodar("--saida");
@@ -29,6 +32,12 @@ resp("p_urgente", { acao: "equipe", urgente: true, resposta: "Avisei o advogado 
   advogado: "", relato: "", nome: "", pendencia: { tipo: "situacao", pergunta: "O benefício foi cessado?", caso: "" } });
 resp("p_cortesia", { acao: "responder", resposta: "Por nada!", assunto: "agradecimento", urgente: false, advogado: "", relato: "", nome: "",
   pendencia: { tipo: "nenhuma", pergunta: "", caso: "" } });
+// F1261 · pergunta aberta ou composta não é fechada; "responder" que diz que avisou o advogado vira "equipe", como no servidor
+const eq = (pergunta) => ({ acao: "equipe", urgente: false, resposta: "", assunto: "x", advogado: "", relato: "", nome: "", pendencia: { tipo: "situacao", pergunta, caso: "" } });
+resp("p_aberta", eq("Qual a situação do pedido da cliente?"));
+resp("p_composta", eq("A perícia foi marcada? Em que data?"));
+resp("p_promete", { acao: "responder", urgente: false, resposta: "Recebemos a sua mensagem. O advogado foi comunicado.", assunto: "dúvida",
+  advogado: "", relato: "", nome: "", pendencia: { tipo: "nenhuma", pergunta: "", caso: "" } });
 rodar("--avaliar");
 const av = (nome) => JSON.parse(fs.readFileSync(path.join(saida, nome, "avaliacao.json"), "utf8"));
 assert.equal(av("i_antigo").rubrica.texto, true, "o formato {resposta:{texto}} é lido");
@@ -38,5 +47,8 @@ assert.deepEqual(av("p_urgente").aguarda_indicar, { tipo: "situacao", pergunta: 
 assert.equal(av("p_urgente").rubrica.pergunta_fechada, true);
 assert.equal(av("p_cortesia").rubrica.acao_esperada, true, "cortesia: responder sozinho passa");
 assert.equal(av("p_cortesia").aguarda_indicar, null);
+assert.equal(av("p_aberta").rubrica.pergunta_fechada, false, "pergunta aberta reprova");
+assert.equal(av("p_composta").rubrica.pergunta_fechada, false, "duas perguntas numa reprovam");
+assert.equal(av("p_promete").acao, "equipe", "responder com aviso ao advogado vira equipe");
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("harness_ia: ok");
