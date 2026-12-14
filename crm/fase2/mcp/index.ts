@@ -294,7 +294,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       if (!alvo) return texto(`Não achei colaborador "${quem}".`);
       col = alvo.id;
     }
-    const tfs = await db(`andamento_tarefas?select=id,caso_id,andamento_id,colaborador_id,lembrar_em,natureza,papel&concluida_em=is.null&lembrar_em=gte.${de}&lembrar_em=lte.${ate}${col ? `&colaborador_id=eq.${col}` : ""}&order=lembrar_em&limit=200`);
+    const tfs = await db(`andamento_tarefas?select=id,caso_id,andamento_id,colaborador_id,lembrar_em,lembrar_hora,natureza,papel&concluida_em=is.null&lembrar_em=gte.${de}&lembrar_em=lte.${ate}${col ? `&colaborador_id=eq.${col}` : ""}&order=lembrar_em&limit=200`);
     const pzs = await planejado(de, ate, col);
     const evs = await db(`eventos?select=caso_id,tipo,data_hora,local&status=eq.agendada&data_hora=gte.${hj}&data_hora=lte.${ate}T23:59:59&order=data_hora&limit=100`);
     const textos = tfs.length ? new Map((await db(`andamentos?select=id,texto&id=in.${lista(tfs.map((t: any) => t.andamento_id))}`)).map((a: any) => [a.id, a.texto])) : new Map();
@@ -307,7 +307,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       const tipo = t.papel === "revisa" ? "revisar" : t.natureza === "fatal" ? "PRAZO FATAL" : (t.natureza || "compromisso");
       const ja = juntas.get(`${t.andamento_id}|${t.lembrar_em}|${tipo}`);
       if (ja) { ja.quem += `, ${quem}`; (ja.tarefa_ids ||= [ja.tarefa_id]).push(t.id); continue; }
-      const it: any = { data: t.lembrar_em, tipo, cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", quem,
+      const it: any = { data: t.lembrar_em, hora: t.lembrar_hora ? String(t.lembrar_hora).slice(0, 5) : undefined, tipo,   // F1260 cliente: clientes.get(k?.cliente_id) || "", caso: k?.titulo || "", quem,
         o_que: String(textos.get(t.andamento_id) || "").slice(0, 240), caso_id: t.caso_id, tarefa_id: t.id };
       juntas.set(`${t.andamento_id}|${t.lembrar_em}|${tipo}`, it); itens.push(it);
     }
@@ -572,12 +572,12 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     inputSchema: z.object({ caso_id: ID }),
     annotations: leitura,
   }, async ({ caso_id }) => {
-    const tfs = await db(`andamento_tarefas?select=id,andamento_id,colaborador_id,lembrar_em,natureza,papel&caso_id=eq.${caso_id}&concluida_em=is.null&order=lembrar_em`);
+    const tfs = await db(`andamento_tarefas?select=id,andamento_id,colaborador_id,lembrar_em,lembrar_hora,natureza,papel&caso_id=eq.${caso_id}&concluida_em=is.null&order=lembrar_em`);
     if (!tfs.length) return texto("Nenhuma tarefa aberta neste caso.");
     const textos = new Map((await db(`andamentos?select=id,texto&id=in.${lista(tfs.map((t: any) => t.andamento_id))}`)).map((a: any) => [a.id, a.texto]));
     const out = [];
     for (const t of tfs) out.push({ tarefa_id: t.id, quem: await nomeCol(t.colaborador_id), papel: t.papel, natureza: t.natureza,
-      data: br(t.lembrar_em), vencida: t.lembrar_em < hojeSP() || undefined, o_que: String(textos.get(t.andamento_id) || "").slice(0, 300) });
+      data: br(t.lembrar_em), hora: t.lembrar_hora ? String(t.lembrar_hora).slice(0, 5) : undefined, vencida: t.lembrar_em < hojeSP() || undefined, o_que: String(textos.get(t.andamento_id) || "").slice(0, 300) });
     return texto(out);
   });
 
