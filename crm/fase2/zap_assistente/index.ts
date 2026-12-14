@@ -227,12 +227,20 @@ export function umaLetra(a: string, b: string) {
   const [x, y] = a.length >= b.length ? [a, b] : [b, a];
   return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : x.slice(i + 1) === y.slice(i);
 }
+// F1267 · o colega que o escritório nomeou na conversa (mensagem de saída escrita por gente) é nome com fonte no Indicar
+export const colegasNaConversa = (colegas: string[], msgs: { direcao: string; por_bot?: boolean; texto?: string | null }[]) => {
+  const t = semAcento(msgs.filter((x) => x.direcao === "saida" && !x.por_bot).map((x) => x.texto || "").join("\n"));
+  return colegas.filter((n) => n && new RegExp(`\\b${semAcento(n)}\\b`).test(t));
+};
 export function conferirIndicacao(saida: string, entrada: string, permitidos: { numeros?: string[]; nomes?: string[]; indicou?: string } = {}) {
   const sobram: string[] = [], faltam: string[] = [];
   const original = String(saida ?? "");   // F1260 · o que falta se confere no texto inteiro (o 663 da indicação não some)
   // F1263 · o endereço fixo só é isento quando a indicação pede presença (passar, vir, trazer, deixar, retirar, assinar, atendimento); fora disso é sobra
   // F1264 · a indicação que pede o endereço (o do cliente) não isenta o do escritório: trocar um pelo outro é sobra
-  saida = /\b(?:passar|vir|venha|comparec\w*|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento)\b/.test(semAcento(entrada)) && !/\bendereco\b/.test(semAcento(entrada)) ? original.replace(RX_FIXO_ESCRITORIO, " ") : original;
+  // F1267 · "aguardo a senhora" pede presença; a indicação que pede o endereço do cliente e também a presença mantém a isenção
+  // enquanto a saída ainda pede o endereço do cliente (o que não é "nosso endereço" nem "endereço do escritório")
+  saida = /\b(?:passar|vir|venha|comparec\w*|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento|aguard\w*\s+(?:a\s+senhora|o\s+senhor|voces?))\b/.test(semAcento(entrada)) &&
+    (!/\bendereco\b/.test(semAcento(entrada)) || /(?<!nosso )\bendereco\b(?! (?:do|deste) escritorio)/.test(semAcento(original))) ? original.replace(RX_FIXO_ESCRITORIO, " ") : original;
   const ent = semAcento(entrada), sai = semAcento(saida);
   const numsEnt = new Set([...digitos(entrada), ...(permitidos.numeros || []).flatMap(digitos)]);
   for (const n of numerosDe(saida)) if (digitos(n).some((d) => !numsEnt.has(d)) && !sobram.includes(n)) sobram.push(n);
@@ -637,9 +645,12 @@ if (typeof Deno !== "undefined") {
         let avisos: ReturnType<typeof avisosIndicacao> = [];
         if (conferir) {
           // todos os nomes do cliente (Ana Paula) e do contato (o parente que escreve) e o primeiro de quem indica; F1265: o dos
-          // colegas não (a autoria atribuída a outro colega passava), e o colega que a indicação nomeia já está nela
+          // colegas não (a autoria atribuída a outro colega passava), e o colega que a indicação nomeia já está nela; F1267: o colega
+          // que o escritório nomeou na conversa tem fonte
           const todos = (s: unknown) => String(s ?? "").split(/\s+/).filter(Boolean);
-          const cfr = conferirIndicacao(pronto, ind, { nomes: [...todos(cli?.nome), ...todos(conv.contato_nome), ...todos(conv.nome_perfil), primeiroNome(eu?.nome)], indicou: primeiroNome(eu?.nome) });
+          const colegas = await ler("colaboradores?select=nome&ativo=eq.true");
+          const cfr = conferirIndicacao(pronto, ind, { nomes: [...todos(cli?.nome), ...todos(conv.contato_nome), ...todos(conv.nome_perfil), primeiroNome(eu?.nome),
+            ...colegasNaConversa((Array.isArray(colegas) ? colegas : []).map((x: { nome?: string }) => primeiroNome(x.nome)), msgs)], indicou: primeiroNome(eu?.nome) });
           if (cfr.sobram.length || cfr.faltam.length) return json({ erro: `a IA ${cfr.sobram.length ? `acrescentou ${cfr.sobram.join(", ")}` : `tirou ${cfr.faltam.join(", ")}`}, que a indicação não traz; nada foi enviado`, ...cfr }, 422);
           if (campos && casos.length) {
             const ands = await ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${casos.map((k) => k.id).join(",")})&excluir=is.false&order=criado_em.desc&limit=80`);

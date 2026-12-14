@@ -1,7 +1,7 @@
 // node --experimental-strip-types testes/funcoes/zap_indicar.test.mjs
 // F1258 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
-import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO, promptIndicar, promptOutra } from "../../zap_assistente/index.ts";
+import { numerosDe, guardarNumeros, conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO, promptIndicar, promptOutra } from "../../zap_assistente/index.ts";
 import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe, semPromessaSolta, ehGolpe, RX_GOLPE_FALA, urgenteComMotivo } from "../../zap_plantao/index.ts";
 
 // numerosDe é o mesmo extrator do guardarNumeros
@@ -16,8 +16,11 @@ assert.deepEqual(conferirIndicacao("Bom dia, Cliente. O Dr. Paulo informou que a
   { sobram: [], faltam: [] });
 // o endereço sai antes da conferência; F1260 · o horário de funcionamento não sai mais (contradizia "às 18h30", "qualquer horário")
 assert.deepEqual(conferirIndicacao("Atendemos na Rua Rui Barbosa, nº 663.", IND + " Pode passar no escritório.", nomes).sobram, []);
-// F1263 · sem pedido de presença na indicação, o endereço é sobra (i_d8df5c59: "Aguardo a senhora" não pede presença)
-assert.deepEqual(conferirIndicacao("Aguardo a senhora na Rua Rui Barbosa, 663.", "Aguardo a senhora.", nomes).sobram, ["663"]);
+// F1263 · sem pedido de presença na indicação, o endereço é sobra; F1267: "aguardo a senhora" (aguardar a pessoa) pede presença,
+// "aguardo o retorno da senhora" não
+assert.deepEqual(conferirIndicacao("Aguardo a senhora na Rua Rui Barbosa, 663.", "Aguardo a senhora.", nomes).sobram, []);
+assert.deepEqual(conferirIndicacao("Aguardo o senhor na Rua Rui Barbosa, 663.", "aguardamos o senhor", nomes).sobram, []);
+assert.deepEqual(conferirIndicacao("Aguardo o retorno da senhora na Rua Rui Barbosa, 663.", "Aguardo o retorno da senhora.", nomes).sobram, ["663"]);
 assert.deepEqual(conferirIndicacao("Pode deixar os documentos na Rua Rui Barbosa, 663.", "Pode deixar os documentos aqui.", nomes).sobram, []);
 { const s = conferirIndicacao("Venha às 18h30. Atendemos das 7h às 17h, na Rua Rui Barbosa, 663.", "Atendimento hoje às 18h30.", nomes).sobram;
   assert.ok(s.includes("7") && s.includes("17") && !s.includes("663"), JSON.stringify(s)); }
@@ -193,6 +196,9 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
   assert.equal(semPromessaSolta("responder", { ...r, pendencia: { tipo: "documento", pergunta: "O laudo serve?" } }, { perguntaPronta: true }).acao, "equipe");
   assert.equal(semPromessaSolta("responder", r, { parceiro: { nome: "Dr. X" } }).acao, "equipe", "assumida: F1226 igual");
   assert.equal(semPromessaSolta("responder", { ...r, resposta: "O advogado vai conferir." }, { perguntaPronta: true }).acao, "equipe", "só a promessa: equipe");
+  // F1267 · "Dra." não corta a frase: a promessa sai inteira e não sobra "A Dra." na resposta
+  assert.equal(semPromessaSolta("responder", { ...r, resposta: "Recebemos o documento. A Dra. Amanda vai conferir o documento. Obrigada!" }, { perguntaPronta: true }).r.resposta,
+    "Recebemos o documento. Obrigada!");
   assert.equal(semPromessaSolta("responder", r, {}).r, r, "chave desligada: igual"); }
 // F1262 · (2) na fala do cliente, "golpe" solto não é golpe; "é golpe", "caí num golpe" e o assunto continuam
 { const eq = (t, assunto = "x") => ehGolpe({ acao: "equipe", assunto, resposta: "" }, [{ direcao: "entrada", texto: t }]);
@@ -270,4 +276,15 @@ assert.deepEqual(conferirIndicacao("A Dra. Amanda informou que a reclamação fo
 assert.deepEqual(conferirIndicacao("O Dr. Paulo pediu para avisar que a reclamação foi feita.", "Paulo pediu para avisar que a reclamação foi feita", AM).sobram, []);
 // sem indicou (chamada antiga), nada muda
 assert.deepEqual(conferirIndicacao("O Dr. Paulo informou que a reclamação foi feita.", "Fiz a reclamação que o Paulo comentou", { nomes: AM.nomes }).sobram, []);
+// F1267 · a indicação que pede o endereço do cliente e a presença: o do escritório passa enquanto a saída ainda pede o do cliente;
+// a troca de um pelo outro continua sobra
+{ const ind = "Pode deixar os documentos no escritório. Qual o endereço de vocês para constar nos documentos?";
+  assert.deepEqual(conferirIndicacao("Pode deixar os documentos no escritório, na Rua Rui Barbosa, 663. Qual o endereço de vocês para constar nos documentos?", ind, nomes).sobram, []);
+  assert.deepEqual(conferirIndicacao("Pode deixar os documentos no escritório. O endereço do escritório é Rua Rui Barbosa, 663.", ind, nomes).sobram, ["663"]);
+  assert.deepEqual(conferirIndicacao("Pode deixar os documentos aqui. Nosso endereço é Rua Rui Barbosa, 663.", ind, nomes).sobram, ["663"]); }
+// F1267 · o colega que o escritório nomeou na conversa (saída escrita por gente) tem fonte; o que só o robô ou o cliente citou, não
+{ const msgs = [{ direcao: "saida", por_bot: false, texto: "Vou conversar com o Marcos sobre os papéis" },
+    { direcao: "saida", por_bot: true, texto: "A Dra. Ingrid vai verificar" }, { direcao: "entrada", por_bot: false, texto: "E a Amanda?" }];
+  assert.deepEqual(colegasNaConversa(["Paulo", "Marcos", "Amanda", "Ingrid"], msgs), ["Marcos"]);
+  assert.deepEqual(colegasNaConversa(["Márcia"], [{ direcao: "saida", texto: "falei com a Marcia" }]), ["Márcia"]); }
 console.log("zap_indicar: ok");

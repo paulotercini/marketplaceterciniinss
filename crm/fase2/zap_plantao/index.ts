@@ -104,11 +104,12 @@ export const INSTRUCAO_PENDENCIA = `Em "pendencia": com acao "equipe", escreva a
 // abre a pendência na ação "equipe"); o harness_ia repete a regra
 export const prometeSemEquipe = (acao: string, resposta: string, x: { parceiro?: unknown; perguntaPronta?: boolean }) =>
   !!(x.parceiro || x.perguntaPronta) && acao === "responder" && promete(resposta);
+// F1267 · "A Dra. Amanda vai conferir" é uma frase só (o corte no "Dra." deixava "A Dra." na resposta)
 // F1262 · com a pergunta pronta e sem pendência do modelo, a promessa sai da resposta e o "responder" fica (a pendência
 // viraria o assunto, que não é pergunta); com pendência, na conversa assumida ou sem nada além da promessa, vai à equipe
 export function semPromessaSolta(acao: string, r: Record<string, any>, x: { parceiro?: unknown; perguntaPronta?: boolean }) {
   if (!prometeSemEquipe(acao, String(r.resposta || ""), x)) return { acao, r };
-  const limpo = String(r.resposta || "").split(/\n\n+/).map((p) => p.split(/(?<=[.!?])\s+/).filter((f) => !promete(f)).join(" ").trim())
+  const limpo = String(r.resposta || "").split(/\n\n+/).map((p) => p.split(/(?<=(?<!\b(?:Dra?|Sra?))[.!?])\s+/).filter((f) => !promete(f)).join(" ").trim())
     .filter(Boolean).join("\n\n");
   const semPend = !r.pendencia || r.pendencia.tipo === "nenhuma" || !String(r.pendencia.pergunta || "").trim();
   return x.perguntaPronta && !x.parceiro && semPend && limpo ? { acao, r: { ...r, resposta: limpo } } : { acao: "equipe", r };

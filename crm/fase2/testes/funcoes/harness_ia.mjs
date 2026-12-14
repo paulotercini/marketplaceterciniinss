@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semFerias, ehGolpe, urgenteComMotivo, humanoHaPouco } from "../../zap_plantao/index.ts";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
-  conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
+  conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const CASOS = process.env.CASOS_IA || path.join(AQUI, "casos_ia");   // CASOS_IA: casos reais fora do repositório
@@ -41,7 +41,8 @@ function montar(c) {
 
 // F1261 · fechada: uma interrogação só, no fim, e sem abrir como pergunta aberta ("qual a situação", "o que a cliente")
 const perguntaFechada = (p) => /\?$/.test(p) && (p.match(/\?/g) || []).length === 1 &&
-  !/^(?:qual (?:é )?(?:a )?(?:situa|orienta|andamento|fase)|o que (?:o|a) cliente|como (?:fica|a equipe)|em que (?:pé|fase))/i.test(p.trim());
+  !/^(?:qual (?:foi |é )?(?:a |o )?(?:situa|orienta|andamento|fase|movimenta)|quais\b|o que (?:o|a) cliente|como (?:fica|a equipe)|em que (?:pé|fase))/i.test(p.trim()) &&
+  !/\be (?:os|as) dados\b/i.test(p);   // F1267 · "Qual foi a movimentação", "Quais documentos" e a pergunta dupla ("... e os dados") são abertas
 
 function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
   if (c.tipo === "plantao") {
@@ -73,7 +74,7 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
   const bruto = String(resp.texto ?? resp.resposta?.texto ?? "");   // F1260 · aceita o formato antigo {resposta:{texto}}
   const marcas = marcasErradas(bruto, nums.length);
   const pronto = devolverNumeros(bruto, nums);
-  const cfr = conferirIndicacao(pronto, c.indicacao, { nomes: [...String(c.cliente?.nome || "").split(/\s+/), ...String(c.contato || "").split(/\s+/), primeiroNome(c.indicou)].filter(Boolean), indicou: primeiroNome(c.indicou) });   // como o servidor (F1265: sem os colegas)
+  const cfr = conferirIndicacao(pronto, c.indicacao, { nomes: [...String(c.cliente?.nome || "").split(/\s+/), ...String(c.contato || "").split(/\s+/), primeiroNome(c.indicou), ...colegasNaConversa(c.colegas || [], c.mensagens || [])].filter(Boolean), indicou: primeiroNome(c.indicou) });   // como o servidor (F1265: sem os colegas)
   const avisos = avisosIndicacao(c.campos, c.andamentos || [], agora);
   const fato = fatoDe(c.campos, agora);
   const texto = c.saudar ? comSaudacao(pronto, primeiroNome(c.cliente?.nome), agora) : saudacaoCerta(pronto, agora);
