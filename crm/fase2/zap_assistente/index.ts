@@ -168,12 +168,17 @@ export function promptOutra(nome: string, casos: string[], conversa: string, que
     DIVERSO(anterior, orientacao) + `\n\nResponda apenas com o texto da mensagem.`;
 }
 // F892 · o advogado indica o conteúdo; a assistente virtual redige no próprio tom e a mensagem sai sem assinatura, como dela
-export function promptIndicar(nome: string, casos: string[], conversa: string, indicacao: string) {
-  return `${REGRAS}\n\nCliente: ${nome || "não identificado"}. Casos abertos: ${casos.join("; ") || "nenhum"}.\n\n` +
+// F1265 · o Indicar não promete retorno: sem as duas frases do PROIBE que mandam dizer "vai conferir e retorna"
+const PROIBE_INDICAR = PROIBE.replace("; sem esses documentos, diga que vai conferir a data e retorna.", ".")
+  .replace("; se faltar informação, diga que vai conferir e retorna.", ".");
+// F1267 · quem escreve (o parente na conversa do cliente) e quem indicou, para o vocativo e o "o Dr. ... informou" não serem inventados
+export function promptIndicar(nome: string, casos: string[], conversa: string, indicacao: string, quem: { contato?: string; indicou?: string } = {}) {
+  return `${REGRAS}\n\nCliente: ${nome || "não identificado"}. Casos abertos: ${casos.join("; ") || "nenhum"}.\n` +
+    (quem.contato ? `Quem escreve na conversa: ${quem.contato}.\n` : "") + (quem.indicou ? `Quem indicou: ${quem.indicou}.\n` : "") + `\n` +
     `<conversa>\n${conversa}\n</conversa>\n\nVocê é a assistente virtual do escritório. O advogado indicou o conteúdo da resposta:\n<indicacao>\n${indicacao}\n</indicacao>\n\n` +
-    `Escreva a próxima mensagem ao cliente, em nome da assistente virtual, transmitindo exatamente o que o advogado indicou, cordial, formal e curta (até 3 frases e 400 caracteres), sem lista. Se o cliente tiver de comparecer ou retirar algo no escritório, informe o horário e o endereço: dias úteis, das 7h às 17h, Rua Rui Barbosa, 663, Centro, Monte Alto. ` +
+    `Escreva a próxima mensagem ao cliente, em nome da assistente virtual, transmitindo exatamente o que o advogado indicou, cordial, formal e curta (até 3 frases e 400 caracteres; se a indicação for mais longa, o necessário para não omitir orientação, próximo passo ou condição), sem lista e sem criar relação de causa que a indicação não tem. Se a indicação pedir que o cliente compareça ou retire algo no escritório e não trouxer o endereço, informe o endereço: Rua Rui Barbosa, 663, Centro, Monte Alto; não informe horário de funcionamento. ` +
     `Não acrescente informação, orientação jurídica, prazo, valor ou promessa que a indicação não traz e não contradiga a indicação; ` +
-    `pode atribuí-la ao advogado ("o Dr. ... informou"). Use o nome do cliente no máximo uma vez. Mantenha cada marca ⟦n⟧ exatamente onde está. ${PROIBE} ` +
+    `pode atribuí-la a quem indicou, pelo nome acima ("o Dr. ... informou"). Não acrescente nome nem vocativo que a indicação não traz; se ela abre com um nome, mantenha esse nome. Mantenha cada marca ⟦n⟧ exatamente onde está. ${PROIBE_INDICAR} ` +
     `Escreva na voz da assistente, sem assinatura e sem se passar pelo advogado.\n\nResponda apenas com o texto da mensagem.`;
 }
 export type Dossie = { casos: string[]; anotacoes: string[]; andamentos: string[]; eventos: string[]; agenda: string[]; prazos: string[]; documentos?: string[]; drive?: string[]; citado?: string; honorarios?: string[] };
@@ -190,16 +195,22 @@ export function nomesCitados(textos: string[], contato = "") {
 // ── F1258 · conferência determinística do Indicar (pedido do Paulo, 14.12.2026) ──────────────────────────────
 // A saída não pode trazer número, data, hora, mês ou dia por extenso, tempo relativo, nome ou valor que a indicação
 // não tem, nem frase de consequência jurídica. Exceções: o endereço e o horário do escritório, a saudação, o primeiro
-// nome do cliente e o dos colegas (o "Dr. ... informou" do prompt).
+// nome do cliente e o de quem indica (o "Dr. ... informou" do prompt).
 const semAcento = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const digitos = (t: unknown) => (String(t ?? "").match(/\d+/g) || []).map((d) => String(Number(d)));
-// o endereço e o horário do escritório (promptIndicar) saem do texto antes da conferência; o 7 e o 17 soltos não passam
-const H_ESC = String.raw`\s*(?:h(?:oras|00)?|:00)`;
-export const RX_FIXO_ESCRITORIO = new RegExp(String.raw`Rua Rui Barbosa,?\s*(?:n[º°o.]*\s*)?663|(?:d[ae]s\s+)?(?<!\d)0?7${H_ESC}\s+(?:[àa]s|at[ée])\s+17${H_ESC}`, "giu");
+// o endereço do escritório (promptIndicar) sai do texto antes da conferência; o horário de funcionamento não sai mais
+// (F1265: contradizia a indicação, como "atendimento às 18h30" ou "qualquer horário")
+export const RX_FIXO_ESCRITORIO = /Rua Rui Barbosa,?\s*(?:n[º°o.]*\s*)?663/giu;
+// F1265 · hora com minutos ("11h30") é um número só, para "30 minutos" não se esconder atrás de "11h30"
+const numerosConf = (t: unknown) => new Map((String(t ?? "").match(/\d{1,2}\s*h\s*\d{2}(?!\d)|\d[\d.,\-/:]*\d|\d/gi) || []).map((x) => [digitos(x).join(":"), x]));
+// F1265 · promessa de retorno que a indicação não traz (o mesmo critério do promete do zap_plantao, sem "retorno" do cliente)
+const RX_PROMESSA = /vai (?:verificar|conferir|analisar|responder|retornar|enviar|confirmar|avisar|informar|conversar|falar|ligar)|retorn(?:amos|arei)|(?:retorn|confirm|inform|envi|avis|orient|combin|fal)ara\b|respondera\b|volt(?:o|amos) a falar|foi (?:comunicad|avisad)[oa]/g;
+const RX_PROMESSA_IND = /\b(?:vou|vamos|irei|iremos|vai) (?:verificar|conferir|analisar|responder|retornar|enviar|mandar|confirmar|avisar|informar|conversar)|\b(?:te|lhe) (?:retorno|mando|envio|aviso|confirmo|informo|respondo|falo|ligo)|\b(?:falo|falamos|ligo|ligamos) (?:com|para|pra) (?:o senhor|a senhora|voce|vc)\b|\bretorn(?:o|amos|arei)\b/;   // F1271 · "falo com o senhor", "te ligo" (e não "falo com ele", o advogado)
 const NOME_ESCRITORIO = new Set("rua rui barbosa centro monte alto assistente virtual escritorio doutor doutora dr dra sr sra senhor senhora dona pericia medica agencia inss instituto nacional seguro social previdencia justica federal juizado especial tribunal regional recursal turma conselho recursos gov whatsapp".split(" "));
 const RX_TEMPO = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|domingo|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|segunda(?!\s+via)|terca|quarta|quinta|sexta|depois de amanha|amanha|hoje|ontem|semana que vem|proxima semana|mes que vem|proximo mes|daqui a|em breve|logo|prazo|(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|sessenta|noventa|cem|alguns|algumas|poucos|poucas) (?:dias?|semanas?|mes|meses|anos?))\b/g;
 // frase de consequência jurídica (o que só o advogado diz, e nunca como certeza)
-export const RX_CONSEQ = /(?<!\p{L})(?:garantid[oa]s?|vai ganhar|ganhar[aá]|tem direito|ter[aá] direito|direito a[os]?|atrasados|retroativ[oa]s?|valor(?:es)?|(?:ser[aá]|vai ser|deve ser|tende a ser) (?:concedid|aprovad|deferid)[oa]s?|com certeza|certamente|favor[aá]ve(?:l|is)|desde o (?:pedido|requerimento))(?!\p{L})|r\$/giu;
+// F1270 · "valor" solto ("verificar os valores", "esse valor é renda") não é consequência; o valor a receber, que sai ou será pago, é
+export const RX_CONSEQ = /(?<!\p{L})(?:garantid[oa]s?|vai ganhar|ganhar[aá]|tem direito|ter[aá] direito|direito a[os]?|atrasados|retroativ[oa]s?|valor(?:es)?\s+(?:a\s+receber|sai|(?:ser[aá]|ser[aã]o|v(?:ai|[aã]o)\s+ser)\s+(?:pag|liberad|depositad)[oa]s?)|(?:ser[aá]|vai ser|deve ser|tende a ser) (?:concedid|aprovad|deferid)[oa]s?|com certeza|certamente|favor[aá]ve(?:l|is)|desde o (?:pedido|requerimento))(?!\p{L})|r\$/giu;
 // palavras de inicial maiúscula fora do começo da frase (o começo da frase é maiúsculo por regra, e não nome)
 function nomesNoMeio(t: string) {
   const r: string[] = [];
@@ -209,20 +220,63 @@ function nomesNoMeio(t: string) {
   }
   return r;
 }
-export function conferirIndicacao(saida: string, entrada: string, permitidos: { numeros?: string[]; nomes?: string[] } = {}) {
+// distância de edição exatamente 1 (troca, falta ou sobra de uma letra)
+export function umaLetra(a: string, b: string) {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const [x, y] = a.length >= b.length ? [a, b] : [b, a];
+  return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : x.slice(i + 1) === y.slice(i);
+}
+// F1272 · o colega que o escritório nomeou na conversa (mensagem de saída escrita por gente) é nome com fonte no Indicar
+export const colegasNaConversa = (colegas: string[], msgs: { direcao: string; por_bot?: boolean; texto?: string | null }[]) => {
+  const t = semAcento(msgs.filter((x) => x.direcao === "saida" && !x.por_bot).map((x) => x.texto || "").join("\n"));
+  return colegas.filter((n) => n && new RegExp(`\\b${semAcento(n)}\\b`).test(t));
+};
+export function conferirIndicacao(saida: string, entrada: string, permitidos: { numeros?: string[]; nomes?: string[]; indicou?: string } = {}) {
   const sobram: string[] = [], faltam: string[] = [];
-  saida = String(saida ?? "").replace(RX_FIXO_ESCRITORIO, " ");
-  const ent = semAcento(entrada), sai = semAcento(saida);
+  const original = String(saida ?? "");   // F1265 · o que falta se confere no texto inteiro (o 663 da indicação não some)
+  // F1268 · o endereço fixo só é isento quando a indicação pede presença (passar, vir, trazer, deixar, retirar, assinar, atendimento); fora disso é sobra
+  // F1269 · a indicação que pede o endereço (o do cliente) não isenta o do escritório: trocar um pelo outro é sobra
+  // F1272 · "aguardo a senhora" pede presença; a indicação que pede o endereço do cliente e também a presença mantém a isenção
+  // enquanto a saída ainda pede o endereço do cliente (o que não é "nosso endereço" nem "endereço do escritório")
+  saida = /\b(?:passar|vir|venha|comparec\w*|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento|aguard\w*\s+(?:a\s+senhora|o\s+senhor|voces?))\b/.test(semAcento(entrada)) &&
+    (!/\bendereco\b/.test(semAcento(entrada)) || /(?<!nosso )\bendereco\b(?! (?:do|deste) escritorio)/.test(semAcento(original))) ? original.replace(RX_FIXO_ESCRITORIO, " ") : original;
+  // F1273 · "semana que vem" e "na outra semana" são a "próxima semana"
+  const semana = (t: string) => semAcento(t).replace(/\b(?:semana que vem|(?:na )?outra semana)\b/g, "proxima semana");
+  const ent = semana(entrada), sai = semana(saida);
   const numsEnt = new Set([...digitos(entrada), ...(permitidos.numeros || []).flatMap(digitos)]);
   for (const n of numerosDe(saida)) if (digitos(n).some((d) => !numsEnt.has(d)) && !sobram.includes(n)) sobram.push(n);
-  const numsSai = new Set(digitos(saida));
-  for (const n of numerosDe(entrada)) if (digitos(n).some((d) => !numsSai.has(d))) faltam.push(n);
-  for (const w of sai.match(RX_TEMPO) || []) if (!new RegExp(`\\b${w}\\b`).test(ent) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
+  const numsSai = numerosConf(original);
+  for (const [n, como] of numerosConf(entrada)) if (!numsSai.has(n)) faltam.push(como);
+  // F1266 · a indicação que já promete na 1ª pessoa ("te mando", "vou conferir") autoriza a 3ª ("o Dr. ... vai enviar")
+  const entPromete = RX_PROMESSA_IND.test(ent);
+  for (const f of sai.match(RX_PROMESSA) || []) if (!entPromete && !ent.includes(f) && !sobram.includes(`"${f}"`)) sobram.push(`"${f}"`);
+  // F1266 · troca de tratamento: "senhor" na indicação não vira "senhora" na saída, nem o contrário
+  for (const [a, b] of [["senhor", "senhora"], ["senhora", "senhor"]]) {
+    const tem = (t: string, w: string) => new RegExp(`\\b${w}\\b`).test(t);
+    if (tem(ent, a) && !tem(ent, b) && tem(sai, b) && !sobram.includes(`"${b}"`)) sobram.push(`"${b}"`);
+  }
+  // F1269 · "terça-feira" na saída é a "terça" da indicação
+  for (const w of sai.match(RX_TEMPO) || []) if (!new RegExp(`\\b${w.replace(/-feira$/, "")}\\b`).test(ent) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
   const palavrasEnt = new Set(ent.split(/[^\p{L}]+/u));
   const nomesOk = new Set((permitidos.nomes || []).map(semAcento).filter(Boolean));
+  // F1267 · vocativo que abre a saída ("Fulano,") e a indicação não traz: o nome da ficha não basta (a conversa pode ser de um parente)
+  const voc = original.trim().match(/^(?:(?:bom dia|boa tarde|boa noite|ol[aá]|oi)[,!]?\s+)?(?:dona |seu |senhora? )?(\p{Lu}\p{Ll}+),/iu)?.[1];
+  if (voc && !NAO_NOME.has(voc) && !palavrasEnt.has(semAcento(voc)) && !sobram.includes(`"${voc}"`)) sobram.push(`"${voc}"`);
+  // F1271 · a autoria trocada ("o Dr. Paulo informou" quando quem indicou foi a Amanda): o nome que acompanha "informou" é o de
+  // quem indica, salvo quando a própria indicação atribui a fala a ele ("o Dr. Paulo pediu para avisar")
+  const quem = semAcento(permitidos.indicou || "");
+  if (quem) for (const [, n] of original.matchAll(/(?:\b[Oo]\s+Dr|\b[Aa]\s+Dra)\.?\s+(\p{Lu}\p{Ll}+)\s+(?:informou|orient\p{L}*|pediu|disse)/gu)) {
+    const x = semAcento(n);
+    if (x !== quem && !new RegExp(`\\b${x}\\s+(?:informou|orient\\w*|pediu|disse|mandou)`).test(ent) && !sobram.includes(`"${n}"`)) sobram.push(`"${n}"`);
+  }
   for (const w of nomesNoMeio(saida)) {
     const x = semAcento(w);
-    if (!palavrasEnt.has(x) && !nomesOk.has(x) && !NOME_ESCRITORIO.has(x) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
+    if (palavrasEnt.has(x) || nomesOk.has(x) || NOME_ESCRITORIO.has(x) || sobram.includes(`"${w}"`)) continue;
+    // F1269 · erro de digitação corrigido ("Inapacidade" vira "Incapacidade"): palavra longa a uma letra de outra da indicação,
+    // menos o nome conhecido (cliente, contato, colega), que trocado por um parecido ("Mariana" e "Marina") é outra pessoa
+    if (x.length >= 6 && [...palavrasEnt].some((p) => p.length >= 5 && !nomesOk.has(p) && umaLetra(x, p))) continue;
+    sobram.push(`"${w}"`);
   }
   for (const f of saida.match(RX_CONSEQ) || []) {
     if (/^valor/i.test(f) && ent.includes("r$")) continue;   // o valor em reais veio da indicação
@@ -580,7 +634,9 @@ if (typeof Deno !== "undefined") {
         const { sem, nums } = guardarNumeros(ind);
         const [cf] = await ler(`config_app?select=valor&chave=eq.zap_indicar_conferencia`);
         const conferir = String(cf?.valor || "nao") === "sim";   // F1258 · nasce desligado; liga após o teste pela assinatura
-        const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
+        const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem,
+          { contato: String(conv.contato_nome || "").trim(), indicou: primeiroNome(eu?.nome) }) }]);
+        if (!String(r ?? "").trim()) return json({ erro: "a IA devolveu o texto vazio; nada foi enviado" }, 422);   // F1265
         if (conferir ? marcasErradas(r, nums.length).length : nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`)))
           return json({ erro: "a IA perdeu ou inventou um número da indicação; nada foi enviado" }, 422);
         // F1167 · o pedido do "Pedir à IA" da ficha abre com a saudação do horário de Brasília e o primeiro nome (Paulo, 09.12.2026)
@@ -590,11 +646,13 @@ if (typeof Deno !== "undefined") {
         const campos: Campos | null = m.campos && typeof m.campos === "object" ? { ...m.campos, caso_id: casos.some((k) => k.id === m.campos.caso_id) ? m.campos.caso_id : undefined } : null;
         let avisos: ReturnType<typeof avisosIndicacao> = [];
         if (conferir) {
-          const colegas = await ler("colaboradores?select=nome&ativo=eq.true");
-          // todos os nomes do cliente (Ana Paula) e do contato (o parente que escreve), o primeiro do colaborador e dos colegas
+          // todos os nomes do cliente (Ana Paula) e do contato (o parente que escreve) e o primeiro de quem indica; F1270: o dos
+          // colegas não (a autoria atribuída a outro colega passava), e o colega que a indicação nomeia já está nela; F1272: o colega
+          // que o escritório nomeou na conversa tem fonte
           const todos = (s: unknown) => String(s ?? "").split(/\s+/).filter(Boolean);
+          const colegas = await ler("colaboradores?select=nome&ativo=eq.true");
           const cfr = conferirIndicacao(pronto, ind, { nomes: [...todos(cli?.nome), ...todos(conv.contato_nome), ...todos(conv.nome_perfil), primeiroNome(eu?.nome),
-            ...(Array.isArray(colegas) ? colegas : []).map((x: { nome?: string }) => primeiroNome(x.nome))] });
+            ...colegasNaConversa((Array.isArray(colegas) ? colegas : []).map((x: { nome?: string }) => primeiroNome(x.nome)), msgs)], indicou: primeiroNome(eu?.nome) });
           if (cfr.sobram.length || cfr.faltam.length) return json({ erro: `a IA ${cfr.sobram.length ? `acrescentou ${cfr.sobram.join(", ")}` : `tirou ${cfr.faltam.join(", ")}`}, que a indicação não traz; nada foi enviado`, ...cfr }, 422);
           if (campos && casos.length) {
             const ands = await ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${casos.map((k) => k.id).join(",")})&excluir=is.false&order=criado_em.desc&limit=80`);
@@ -717,7 +775,8 @@ if (typeof Deno !== "undefined") {
 
 // F1167 · "Bom dia, Maria. …": troca a saudação que a IA tenha posto pela do horário de Brasília agora
 export const saudacaoCerta = (txt: string, agora = new Date()) =>
-  txt.replace(/^(\s*)(bom dia|boa tarde|boa noite)/i, (_, e) => e + comSaudacao("x", "", agora).split(".")[0]);
+  txt.replace(/^(\s*)(bom dia|boa tarde|boa noite)/i, (_, e) => e + comSaudacao("x", "", agora).split(".")[0])
+    .replace(/^\s*\p{Ll}/u, (c) => c.toUpperCase());   // F1269 · "senhor Wilson, ..." copiado da indicação abre com maiúscula
 export function comSaudacao(txt: string, nome: string, agora = new Date()) {
   const h = Number(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
   const sd = h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
