@@ -52,7 +52,7 @@ def comparar(dados, ext):
         linhas.append(l)
         resumo["tipos"][tipo] += 1
         ls = lista_de(lista)
-        ls["divergencias"] += tipo not in INFORMATIVOS   # F1282 · informativo não conta como diferença
+        ls["divergencias"] += tipo not in INFORMATIVOS   # F1284 · informativo não conta como diferença
         ls["tipos"][tipo] = ls["tipos"].get(tipo, 0) + 1
 
     # ── o que o banco tem ────────────────────────────────────────────────
@@ -231,7 +231,7 @@ def comparar(dados, ext):
                     caso_id=k["id"], cliente_id=k["cliente_id"], todo_task_id=tid)
 
     resumo["tipos"] = dict(resumo["tipos"])
-    resumo["total"] = sum(1 for l in linhas if l["tipo"] not in INFORMATIVOS)   # F1282 (Paulo, 14.12.2026)
+    resumo["total"] = sum(1 for l in linhas if l["tipo"] not in INFORMATIVOS)   # F1284 (Paulo, 14.12.2026)
     return linhas, resumo
 
 
