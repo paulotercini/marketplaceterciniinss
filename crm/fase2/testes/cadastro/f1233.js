@@ -1,4 +1,4 @@
-// F1233 · Concluir direto no painel lateral do Meu Dia, sem passar pelo Responder; a tarefa seguinte da lista abre no painel.
+// F1233 e F1285 · Concluir direto no painel lateral do Meu Dia, sem passar pelo Responder, com resultado e próximo passo; a tarefa seguinte da lista abre no painel.
 // Banco simulado e dados fictícios. Uso: node f1230.js [fotos]
 const { chromium } = require("playwright");
 const http = require("http");
@@ -63,9 +63,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await linhas.nth(0).click(); await p.waitForTimeout(700);
   const bt = p.locator("#pcli .pcl-concluir");
   conf("1 · o painel mostra o Concluir visível, fora do Responder", await bt.count() === 1 && await bt.isVisible());
-  await bt.click(); await p.waitForTimeout(1500);
+  await bt.click(); await p.waitForSelector("#modal [data-pcm=data]");
+  conf("1b · F1285: a janela pede resultado e próximo passo", await p.locator("#modal [data-pcm=resultado]").count() === 1);
+  await p.fill("#modal [data-pcm=resultado]", "Petição protocolada"); await p.fill("#modal [data-pcm=data]", iso(7));
+  await p.click("#pcm-ok"); await p.waitForTimeout(1800);
   const k1 = casos.find(x => x.c.id === primeiro).k;
   conf("2 · Concluir dá baixa na tarefa do primeiro caso", k1.prazo !== iso(0) || !!k1.todo_concluido || JSON.stringify(k1).includes("conclu"));
+  conf("2b · F1285: o resultado vira a anotação da conclusão e o próximo passo vira tarefa na data", T.andamentos.some(a => a.caso_id === k1.id && a.texto === "✔ Petição protocolada")
+    && T.andamento_tarefas.some(t => t.caso_id === k1.id && t.lembrar_em === iso(7) && !t.concluida_em));
   conf("3 · o painel abre a tarefa seguinte da lista", await p.locator("#pcli").isVisible() && await p.evaluate(() => _pcli && _pcli.cliId) === segundo);
   await p.screenshot({ path: path.join(OUT, "painel.png") });
   console.log("erros de console:", erros.length ? erros : "nenhum");
