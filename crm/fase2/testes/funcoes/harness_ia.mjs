@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, prometeSemEquipe } from "../../zap_plantao/index.ts";
+import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semFerias } from "../../zap_plantao/index.ts";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
   conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
 
@@ -34,7 +34,8 @@ function montar(c) {
     return { prompt: promptPlantao(x), esquema: esquemaPlantao(true) };
   }
   const { sem } = guardarNumeros(c.indicacao);
-  return { prompt: promptIndicar(nomeComSexo(c.cliente), (c.casos || []).map(linhaDoCaso), transcricao(c.mensagens || []), sem),
+  return { prompt: promptIndicar(nomeComSexo(c.cliente), (c.casos || []).map(linhaDoCaso), transcricao(c.mensagens || []), sem,
+    { contato: c.contato || "", indicou: c.indicou || "" }),   // F1262
     esquema: { texto: "a mensagem ao cliente, com cada marca ⟦n⟧ exatamente uma vez" } };   // F1260 · o formato do resposta.json
 }
 
@@ -45,7 +46,9 @@ const perguntaFechada = (p) => /\?$/.test(p) && (p.match(/\?/g) || []).length ==
 function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
   if (c.tipo === "plantao") {
     let acao = ACOES.includes(resp.acao) ? resp.acao : "responder";
-    if (prometeSemEquipe(acao, String(resp.resposta || ""), { ...c.contexto, perguntaPronta: true })) acao = "equipe";   // F1261 · como o servidor
+    ({ acao, r: resp } = semPromessaSolta(acao, resp, { ...c.contexto, perguntaPronta: true }));   // F1261 · F1262 · como o servidor
+    const sf = semFerias(String(resp.resposta || ""), String(resp.advogado || ""), c.contexto?.ferias);   // F1262 · F819 como o servidor
+    resp = { ...resp, resposta: sf.texto, advogado: sf.advogado };
     const silencio = caiNoF893(acao, resp, c.contexto || {});
     const pend = acao === "equipe" ? pendenciaDe(resp) : null;
     // F1260 · esperado.acao pode ser uma lista (cortesia: "nada" ou "responder" sozinho); esperado.pendencia true pede a
@@ -59,13 +62,13 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
       silencio_f893: acao !== "equipe" || silencio,
     };
     // F1260 · com a pergunta pronta o servidor guarda a pendência de toda ação "equipe" (também a urgente, que responde)
-    return { acao, resposta_ao_cliente: silencio ? "" : String(resp.resposta || ""), aguarda_indicar: acao === "equipe" ? pend : null, rubrica };
+    return { acao, advogado: resp.advogado, resposta_ao_cliente: silencio ? "" : String(resp.resposta || ""), aguarda_indicar: acao === "equipe" ? pend : null, rubrica };
   }
   const { nums } = guardarNumeros(c.indicacao);
   const bruto = String(resp.texto ?? resp.resposta?.texto ?? "");   // F1260 · aceita o formato antigo {resposta:{texto}}
   const marcas = marcasErradas(bruto, nums.length);
   const pronto = devolverNumeros(bruto, nums);
-  const cfr = conferirIndicacao(pronto, c.indicacao, { nomes: [primeiroNome(c.cliente?.nome), ...(c.colegas || [])] });
+  const cfr = conferirIndicacao(pronto, c.indicacao, { nomes: [...String(c.cliente?.nome || "").split(/\s+/), ...String(c.contato || "").split(/\s+/), ...(c.colegas || [])].filter(Boolean) });   // como o servidor
   const avisos = avisosIndicacao(c.campos, c.andamentos || [], agora);
   const fato = fatoDe(c.campos, agora);
   const texto = c.saudar ? comSaudacao(pronto, primeiroNome(c.cliente?.nome), agora) : saudacaoCerta(pronto, agora);

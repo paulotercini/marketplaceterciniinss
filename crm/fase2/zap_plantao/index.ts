@@ -95,12 +95,24 @@ export const INSTRUCAO_PENDENCIA = `Em "pendencia": com acao "equipe", escreva a
   // F1261 · "agendar" brigava com o "horário a confirmar"; "com prioridade" só na urgência
   `"agendar" só serve para pedido de atendimento novo sem horário em negociação. Remarcar, escolher, aceitar ou recusar horário proposto pela equipe, ` +
   `pedir dia ou hora específicos, perguntar a disponibilidade do advogado ou tratar de atendimento já agendado vão como "equipe", tipo "data_ato". ` +
+  // F1262 · o aceite do horário que o próprio robô ofereceu pela agenda se agenda; a resposta ao agendamento da equipe volta a ela
+  `Aceite de horário que o Robô ofereceu pela agenda (e não a equipe): "agendar". A resposta do cliente que completa um agendamento pedido pela equipe ` +
+  `(dia, horário, quem será atendido) vai como "equipe", tipo "data_ato", e não "nada". ` +
   `Sem urgente, não diga "com prioridade"; diga que a mensagem foi recebida e que o advogado foi comunicado. ` +
   `Com "responder" ninguém é avisado: não diga que o advogado foi comunicado nem prometa retorno.`;
 // F1261 · promessa de retorno com "responder" vai ao advogado (na conversa assumida, F1226, e com a pergunta pronta, que só
 // abre a pendência na ação "equipe"); o harness_ia repete a regra
 export const prometeSemEquipe = (acao: string, resposta: string, x: { parceiro?: unknown; perguntaPronta?: boolean }) =>
   !!(x.parceiro || x.perguntaPronta) && acao === "responder" && promete(resposta);
+// F1262 · com a pergunta pronta e sem pendência do modelo, a promessa sai da resposta e o "responder" fica (a pendência
+// viraria o assunto, que não é pergunta); com pendência, na conversa assumida ou sem nada além da promessa, vai à equipe
+export function semPromessaSolta(acao: string, r: Record<string, any>, x: { parceiro?: unknown; perguntaPronta?: boolean }) {
+  if (!prometeSemEquipe(acao, String(r.resposta || ""), x)) return { acao, r };
+  const limpo = String(r.resposta || "").split(/\n\n+/).map((p) => p.split(/(?<=[.!?])\s+/).filter((f) => !promete(f)).join(" ").trim())
+    .filter(Boolean).join("\n\n");
+  const semPend = !r.pendencia || r.pendencia.tipo === "nenhuma" || !String(r.pendencia.pergunta || "").trim();
+  return x.perguntaPronta && !x.parceiro && semPend && limpo ? { acao, r: { ...r, resposta: limpo } } : { acao: "equipe", r };
+}
 // o que vai a zap_aguarda_indicar: sem pendência do modelo, o assunto (motivo) vira a pergunta, tipo "outro"
 export function pendenciaDe(r: Record<string, any> | null | undefined) {
   const p = r?.pendencia && typeof r.pendencia === "object" ? r.pendencia : {};
@@ -582,14 +594,19 @@ export function emLinhas(txt: string, antes: string[] = []) {
   return t.replace(/^(.+?(?<!\b(?:Sr|Sra|Srta|Dr|Dra|Prof|Profa))[.!?])\s+(?=\S)/, "$1\n\n");
 }
 // F476/F488: o golpe (alguém se passando pelo escritório) recebe a resposta da IA mesmo na conversa assumida.
+// F1262 · na fala do cliente a palavra "golpe" solta não basta ("um golpe em cima de outro", de quem fala do INSS):
+// só "é golpe", "caí num golpe", "golpe do/de/no...", "golpista"; no assunto e na resposta da IA a palavra solta vale
+const GOLPE_FALA = String.raw`(?:(?:^|[\s,.!?;:])(?:é|eh|seria|será|foi|era|parece|cai|caí|caiu|cair|sofri|sofreu|levei|levou|tentativa de|tentaram)\s+(?:(?:um|num|no|o|ser|de)\s+)?golpe|golpe (?:do|da|de|pelo|via|em nome)|golpista)`;
+export const RX_GOLPE_FALA = new RegExp(`${GOLPE_FALA}|falso advogado|se passa(ndo|r)? (por|pelo)|pix para liberar`, "i");
 const RX_GOLPE = /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|em nome do (escrit|dr|doutor|advogado)|com o (seu |meu )?(nome|telefone|n[uú]mero)|outro n[uú]mero|n[uú]mero (diferente|estranho|desconhecido)|pix para liberar|liberar (o )?(valor|dinheiro)/i;
 // F893 · a regra do silêncio, separada para o harness_ia aplicar a mesma decisão a respostas gravadas (F1258)
+const RX_GOLPE_CLIENTE = new RegExp(RX_GOLPE.source.replace(/^golpe\|/, `${GOLPE_FALA}|`), "i");
 export const caiNoF893 = (acao: string, r: Record<string, any>, x: { parceiro?: unknown; mensagens?: Msg[] }) =>
   acao === "equipe" && !x.parceiro && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens || []);
 export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string }, ms: Msg[]) {
   if (r.acao !== "equipe") return false;
   const cliente = (ms || []).filter((m) => m.direcao === "entrada" && m.texto).slice(-4).map((m) => m.texto).join(" ");
-  return RX_GOLPE.test(`${r.assunto || ""} ${r.resposta || ""} ${cliente}`);
+  return RX_GOLPE.test(`${r.assunto || ""} ${r.resposta || ""}`) || RX_GOLPE_CLIENTE.test(cliente);
 }
 
 // F1020 · pedido de falar com o advogado: a IA avisa a transferência conforme o expediente dele (Paulo, 03.12.2026)
@@ -2476,7 +2493,7 @@ if (typeof Deno !== "undefined") {
       // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       // F1226 · na conversa assumida a promessa de ação vai ao advogado, e o aviso de que ele acompanha sai ao cliente (o advogado está na conversa)
-      if (prometeSemEquipe(acao, String(r.resposta || ""), x)) acao = "equipe";
+      ({ acao, r } = semPromessaSolta(acao, r, x));   // F1262
       // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
       if (caiNoF893(acao, r, x)) r = { ...r, resposta: "" };
@@ -2486,7 +2503,7 @@ if (typeof Deno !== "undefined") {
       if (fa) { acao = "equipe"; r = { ...r, resposta: fa.resposta, advogado: fa.assinatura, assunto: r.assunto || "pediu para falar com o advogado" }; }
       // F521 · o golpe sempre recebe resposta, também na conversa assumida e com o atendente Offline
       const ultima = String((x.mensagens || []).filter((m: Msg) => m.direcao === "entrada" && m.texto).slice(-1)[0]?.texto || "");
-      if (acao !== "equipe" && /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|pix para liberar/i.test(ultima)) { acao = "equipe"; r.urgente = true; r.assunto = r.assunto || "possível golpe"; }
+      if (acao !== "equipe" && RX_GOLPE_FALA.test(ultima)) { acao = "equipe"; r.urgente = true; r.assunto = r.assunto || "possível golpe"; }
       // F642 · mensagem que o CRM não lê (botões, modelo de empresa): a IA pergunta uma vez; da segunda em diante vai à equipe,
       // e não repete o aviso se o escritório já disse que um colaborador vai verificar (Paulo, 17.11.2026)
       const ilegivel = (m: Msg) => m.direcao === "entrada" && ((!m.texto && m.tipo !== "imagem") || /veja no celular\]/.test(m.texto || ""));

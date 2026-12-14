@@ -171,12 +171,14 @@ export function promptOutra(nome: string, casos: string[], conversa: string, que
 // F1260 · o Indicar não promete retorno: sem as duas frases do PROIBE que mandam dizer "vai conferir e retorna"
 const PROIBE_INDICAR = PROIBE.replace("; sem esses documentos, diga que vai conferir a data e retorna.", ".")
   .replace("; se faltar informação, diga que vai conferir e retorna.", ".");
-export function promptIndicar(nome: string, casos: string[], conversa: string, indicacao: string) {
-  return `${REGRAS}\n\nCliente: ${nome || "não identificado"}. Casos abertos: ${casos.join("; ") || "nenhum"}.\n\n` +
+// F1262 · quem escreve (o parente na conversa do cliente) e quem indicou, para o vocativo e o "o Dr. ... informou" não serem inventados
+export function promptIndicar(nome: string, casos: string[], conversa: string, indicacao: string, quem: { contato?: string; indicou?: string } = {}) {
+  return `${REGRAS}\n\nCliente: ${nome || "não identificado"}. Casos abertos: ${casos.join("; ") || "nenhum"}.\n` +
+    (quem.contato ? `Quem escreve na conversa: ${quem.contato}.\n` : "") + (quem.indicou ? `Quem indicou: ${quem.indicou}.\n` : "") + `\n` +
     `<conversa>\n${conversa}\n</conversa>\n\nVocê é a assistente virtual do escritório. O advogado indicou o conteúdo da resposta:\n<indicacao>\n${indicacao}\n</indicacao>\n\n` +
     `Escreva a próxima mensagem ao cliente, em nome da assistente virtual, transmitindo exatamente o que o advogado indicou, cordial, formal e curta (até 3 frases e 400 caracteres), sem lista. Se a indicação pedir que o cliente compareça ou retire algo no escritório e não trouxer o endereço, informe o endereço: Rua Rui Barbosa, 663, Centro, Monte Alto; não informe horário de funcionamento. ` +
     `Não acrescente informação, orientação jurídica, prazo, valor ou promessa que a indicação não traz e não contradiga a indicação; ` +
-    `pode atribuí-la ao advogado ("o Dr. ... informou"). Use o nome do cliente no máximo uma vez. Mantenha cada marca ⟦n⟧ exatamente onde está. ${PROIBE_INDICAR} ` +
+    `pode atribuí-la a quem indicou, pelo nome acima ("o Dr. ... informou"). Não acrescente nome nem vocativo que a indicação não traz; se ela abre com um nome, mantenha esse nome. Mantenha cada marca ⟦n⟧ exatamente onde está. ${PROIBE_INDICAR} ` +
     `Escreva na voz da assistente, sem assinatura e sem se passar pelo advogado.\n\nResponda apenas com o texto da mensagem.`;
 }
 export type Dossie = { casos: string[]; anotacoes: string[]; andamentos: string[]; eventos: string[]; agenda: string[]; prazos: string[]; documentos?: string[]; drive?: string[]; citado?: string; honorarios?: string[] };
@@ -237,6 +239,9 @@ export function conferirIndicacao(saida: string, entrada: string, permitidos: { 
   for (const w of sai.match(RX_TEMPO) || []) if (!new RegExp(`\\b${w}\\b`).test(ent) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
   const palavrasEnt = new Set(ent.split(/[^\p{L}]+/u));
   const nomesOk = new Set((permitidos.nomes || []).map(semAcento).filter(Boolean));
+  // F1262 · vocativo que abre a saída ("Fulano,") e a indicação não traz: o nome da ficha não basta (a conversa pode ser de um parente)
+  const voc = original.trim().match(/^(?:(?:bom dia|boa tarde|boa noite|ol[aá]|oi)[,!]?\s+)?(?:dona |seu |senhora? )?(\p{Lu}\p{Ll}+),/iu)?.[1];
+  if (voc && !NAO_NOME.has(voc) && !palavrasEnt.has(semAcento(voc)) && !sobram.includes(`"${voc}"`)) sobram.push(`"${voc}"`);
   for (const w of nomesNoMeio(saida)) {
     const x = semAcento(w);
     if (!palavrasEnt.has(x) && !nomesOk.has(x) && !NOME_ESCRITORIO.has(x) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
@@ -597,7 +602,8 @@ if (typeof Deno !== "undefined") {
         const { sem, nums } = guardarNumeros(ind);
         const [cf] = await ler(`config_app?select=valor&chave=eq.zap_indicar_conferencia`);
         const conferir = String(cf?.valor || "nao") === "sim";   // F1258 · nasce desligado; liga após o teste pela assinatura
-        const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
+        const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem,
+          { contato: String(conv.contato_nome || "").trim(), indicou: primeiroNome(eu?.nome) }) }]);
         if (!String(r ?? "").trim()) return json({ erro: "a IA devolveu o texto vazio; nada foi enviado" }, 422);   // F1260
         if (conferir ? marcasErradas(r, nums.length).length : nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`)))
           return json({ erro: "a IA perdeu ou inventou um número da indicação; nada foi enviado" }, 422);

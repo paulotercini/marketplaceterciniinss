@@ -21,6 +21,7 @@ gravar("p_cortesia", { ...pla, esperado: { acao: ["nada", "responder"] } });
 gravar("p_aberta", { ...pla, esperado: { acao: "equipe", pendencia: true } });
 gravar("p_composta", { ...pla, esperado: { acao: "equipe", pendencia: true } });
 gravar("p_promete", { ...pla, esperado: { acao: "equipe" } });
+gravar("p_promete_pend", { ...pla, esperado: { acao: "equipe" } });
 const rodar = (modo) => { try { execFileSync(process.execPath, ["--experimental-strip-types", path.join(AQUI, "harness_ia.mjs"), modo, saida],
   { env: { ...process.env, CASOS_IA: casos }, stdio: "pipe" }); } catch { /* --avaliar sai com 1 quando algum caso reprova */ } };
 rodar("--saida");
@@ -38,6 +39,8 @@ resp("p_aberta", eq("Qual a situação do pedido da cliente?"));
 resp("p_composta", eq("A perícia foi marcada? Em que data?"));
 resp("p_promete", { acao: "responder", urgente: false, resposta: "Recebemos a sua mensagem. O advogado foi comunicado.", assunto: "dúvida",
   advogado: "", relato: "", nome: "", pendencia: { tipo: "nenhuma", pergunta: "", caso: "" } });
+resp("p_promete_pend", { acao: "responder", urgente: false, resposta: "Recebemos o laudo. O advogado vai conferir.", assunto: "laudo",
+  advogado: "", relato: "", nome: "", pendencia: { tipo: "documento", pergunta: "O laudo serve para a perícia?", caso: "" } });
 rodar("--avaliar");
 const av = (nome) => JSON.parse(fs.readFileSync(path.join(saida, nome, "avaliacao.json"), "utf8"));
 assert.equal(av("i_antigo").rubrica.texto, true, "o formato {resposta:{texto}} é lido");
@@ -49,6 +52,9 @@ assert.equal(av("p_cortesia").rubrica.acao_esperada, true, "cortesia: responder 
 assert.equal(av("p_cortesia").aguarda_indicar, null);
 assert.equal(av("p_aberta").rubrica.pergunta_fechada, false, "pergunta aberta reprova");
 assert.equal(av("p_composta").rubrica.pergunta_fechada, false, "duas perguntas numa reprovam");
-assert.equal(av("p_promete").acao, "equipe", "responder com aviso ao advogado vira equipe");
+// F1262 · sem pendência, a promessa sai e o "responder" fica (a pendência seria o assunto); com pendência, vira equipe
+assert.equal(av("p_promete").acao, "responder", "responder sem pendência perde a promessa");
+assert.equal(av("p_promete").resposta_ao_cliente, "Recebemos a sua mensagem.");
+assert.equal(av("p_promete_pend").acao, "equipe", "responder com pendência e promessa vira equipe");
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("harness_ia: ok");

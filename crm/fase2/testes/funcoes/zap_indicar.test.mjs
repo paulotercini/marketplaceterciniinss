@@ -2,7 +2,7 @@
 // F1258 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
 import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO, promptIndicar, promptOutra } from "../../zap_assistente/index.ts";
-import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe } from "../../zap_plantao/index.ts";
+import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893, prometeSemEquipe, semPromessaSolta, ehGolpe, RX_GOLPE_FALA } from "../../zap_plantao/index.ts";
 
 // numerosDe é o mesmo extrator do guardarNumeros
 assert.deepEqual(numerosDe("perícia 12/01/2027 às 9h30, protocolo 123.456"), ["12/01/2027", "9", "30", "123.456"]);
@@ -182,4 +182,33 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
   assert.equal(prometeSemEquipe("responder", "Recebemos. O advogado foi comunicado.", { perguntaPronta: true }), true);
   assert.equal(prometeSemEquipe("responder", "Recebemos. O advogado foi comunicado.", {}), false, "chave desligada: igual");
   assert.equal(prometeSemEquipe("responder", "Por nada!", { perguntaPronta: true }), false); }
+// F1262 · (1) a promessa sai do "responder" sem pendência; com pendência ou na conversa assumida, vai à equipe
+{ const r = { acao: "responder", resposta: "Recebemos o laudo. O advogado vai conferir.\n\nQualquer dúvida, estamos à disposição.", pendencia: { tipo: "nenhuma", pergunta: "" } };
+  const a = semPromessaSolta("responder", r, { perguntaPronta: true });
+  assert.equal(a.acao, "responder");
+  assert.equal(a.r.resposta, "Recebemos o laudo.\n\nQualquer dúvida, estamos à disposição.");
+  assert.equal(semPromessaSolta("responder", { ...r, pendencia: { tipo: "documento", pergunta: "O laudo serve?" } }, { perguntaPronta: true }).acao, "equipe");
+  assert.equal(semPromessaSolta("responder", r, { parceiro: { nome: "Dr. X" } }).acao, "equipe", "assumida: F1226 igual");
+  assert.equal(semPromessaSolta("responder", { ...r, resposta: "O advogado vai conferir." }, { perguntaPronta: true }).acao, "equipe", "só a promessa: equipe");
+  assert.equal(semPromessaSolta("responder", r, {}).r, r, "chave desligada: igual"); }
+// F1262 · (2) na fala do cliente, "golpe" solto não é golpe; "é golpe", "caí num golpe" e o assunto continuam
+{ const eq = (t, assunto = "x") => ehGolpe({ acao: "equipe", assunto, resposta: "" }, [{ direcao: "entrada", texto: t }]);
+  assert.equal(eq("Um golpe em cima de outro, cortaram o benefício"), false);
+  for (const t of ["Isso é golpe?", "eu caí num golpe ontem", "golpe do falso advogado", "ligaram com o seu nome", "parece um golpe"]) assert.ok(eq(t), t);
+  assert.ok(eq("oi", "possível golpe"), "o assunto da IA com a palavra solta vale");
+  assert.ok(!RX_GOLPE_FALA.test("o INSS deu um golpe na gente") && RX_GOLPE_FALA.test("é golpe")); }
+// F1262 · (3) vocativo trocado ou acrescentado vai a sobram; o que a indicação traz passa; o prompt manda manter o nome
+{ const n = { nomes: ["Teste", "Fulana", "Paulo"] };
+  assert.ok(conferirIndicacao("Beltrano, o documento chegou.", "Fulana, o documento chegou.", n).sobram.includes('"Beltrano"'));
+  assert.ok(conferirIndicacao("Dona Teste, o documento chegou.", "O documento chegou.", n).sobram.includes('"Teste"'), "nome da ficha não basta");
+  assert.ok(conferirIndicacao("Boa noite, Teste, o documento chegou.", "O documento chegou.", n).sobram.includes('"Teste"'));
+  assert.deepEqual(conferirIndicacao("Fulana, o documento chegou.", "Fulana, o documento chegou.", n).sobram, []);
+  assert.deepEqual(conferirIndicacao("Senhor Ciclano, o documento chegou.", "Senhor Ciclano, o documento chegou.", n).sobram, []);
+  assert.deepEqual(conferirIndicacao("O documento chegou.", "Fulana, o documento chegou.", n).sobram, []);
+  const pi = promptIndicar("Cliente Teste", [], "", "x", { contato: "Parente Teste", indicou: "Paulo" });
+  assert.ok(pi.includes("Quem escreve na conversa: Parente Teste.") && pi.includes("Quem indicou: Paulo.") && pi.includes("se ela abre com um nome, mantenha esse nome"));
+  assert.ok(!pi.includes("no máximo uma vez") && !promptIndicar("Cliente Teste", [], "", "x").includes("Quem indicou")); }
+// F1262 · (4) aceite do horário do robô agenda; resposta ao agendamento da equipe vai à equipe
+assert.ok(INSTRUCAO_PENDENCIA.includes('Aceite de horário que o Robô ofereceu pela agenda (e não a equipe): "agendar"') &&
+  INSTRUCAO_PENDENCIA.includes("completa um agendamento pedido pela equipe"));
 console.log("zap_indicar: ok");
