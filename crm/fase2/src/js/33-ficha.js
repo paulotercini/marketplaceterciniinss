@@ -1132,6 +1132,14 @@ async function concluirRetornos(rs){
   }catch(e){}
   return n;
 }
+// F1285 · a mesma escolha nas outras portas da anotação (anotação rápida, WhatsApp): caixa Concluir; a data nova também conclui.
+// O retorno é lido ANTES de gravar, para a tarefa nova não ser confundida com o retorno anterior
+function passoCkHtml(casoId, id){
+  const rs = soAnotacao() || !casoId ? [] : retornoDaLinha(casoId); if(!rs.length) return "";
+  return `<label class="conta-ck passo-ck"><input type="checkbox" id="${id}"> Concluir o retorno aberto de ${fmtBarra(rs[0].lembrar_em)}<small class="meio-sub"> (a nova data também o conclui)</small></label>`;
+}
+function passoPendente(casoId, id){ const ck = document.getElementById(id); return {rs: soAnotacao() || !casoId ? [] : retornoDaLinha(casoId), conc: !!(ck && ck.checked)}; }
+const passoAplicar = (p, novaData) => p.rs.length && (p.conc || novaData) ? concluirRetornos(p.rs) : 0;
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,

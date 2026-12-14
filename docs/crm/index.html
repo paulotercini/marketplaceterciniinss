@@ -8095,6 +8095,11 @@ html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-item
 .esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
 .tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
 html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
+/* F1285 · selo Tarefa nos Andamentos do Escritório; acessórios do + Tarefa; caixa Concluir nas outras portas */
+.db-selo{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:12px;background:var(--p-petroleo-2);color:var(--p-petroleo-12)}
+.db-selo.feito{background:var(--p-cinza-2);color:var(--p-cinza-43)}
+.tq-provs summary{cursor:pointer;font-weight:600}.tq-prov{display:flex;gap:6px;margin-top:6px}.tq-prov input[type=text]{flex:1}
+.passo-ck{display:block;margin-top:6px}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
@@ -8109,7 +8114,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.74</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.75</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13407,6 +13412,12 @@ function dbSemVersoes(ns){
   }
   return fora.size ? ns.filter(x=>!fora.has(x)) : ns;
 }
+// F1285 · selo Tarefa: a anotação que gerou tarefa se distingue da anotação simples (aberta com a data; concluída com ✔)
+function dbSeloTf(k, x){
+  const ts = (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id===x.id && t.papel!=="revisa"); if(!ts.length) return "";
+  const ab = ts.filter(t=>!t.concluida_em), d = ab.map(t=>t.lembrar_em).filter(Boolean).sort()[0];
+  return ` <span class="db-selo${ab.length ? "" : " feito"}" title="${ab.length ? "tarefa aberta" : "tarefa concluída"}">${ab.length ? `Tarefa${d ? ` · ${fmtBarra(d).slice(0,5)}` : ""}` : "Tarefa ✔"}</span>`;
+}
 function dbDespacho(k, ands, comp){
   const notas = dbSemVersoes((ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
@@ -13428,7 +13439,7 @@ function dbDespacho(k, ands, comp){
     const extra = falas.slice(1).map(f => { const c = dbColPorInicial(f.ini);
       return `<div class="db-corpo db-fala">${quem(f.ini, (c||{}).cor)}<div><div class="db-autor">${esc((c||{}).nome||f.ini)}</div><p class="db-txt">${esc(f.t)}</p></div></div>`; }).join("");
     return `<div class="db-corpo${seg ? " db-fala" : ""}">${quem((au||{}).inicial, (au||{}).cor)}<div>
-        <div class="db-autor">${esc((au||{}).nome||"Equipe")}${h ? ` <span class="db-dh">${h}</span>` : ""}</div>
+        <div class="db-autor">${esc((au||{}).nome||"Equipe")}${h ? ` <span class="db-dh">${h}</span>` : ""}${dbSeloTf(k, x)}</div>
         <p class="db-txt${longo ? " db-longo" : ""}">${esc(falas[0] ? falas[0].t : t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
         ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>${extra}`;
   };
@@ -23360,11 +23371,12 @@ function cardAnotZap(c, ks, k){
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
   return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <label class="zp-sub" for="za-caso">Caso</label>
-    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
+    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value;document.getElementById('za-passo').innerHTML=passoCkHtml(this.value,'za-passo-ck')">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
     <label class="zp-sub" for="za-txt">Resumo</label>
     <textarea id="za-txt" rows="6" oninput="zapAnot.r.texto=this.value">${esc(r.texto)}</textarea>
     <label class="zp-sub" for="za-data">Retorno (sem data, fica apenas a anotação)</label>
     <input type="date" id="za-data" value="${r.retorno||""}" min="${hoje()}" onchange="zapAnot.r.retorno=this.value;document.getElementById('za-atr-l').hidden=!this.value">
+    <div id="za-passo">${passoCkHtml(r.caso_id, "za-passo-ck")}</div>
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
@@ -23397,7 +23409,7 @@ async function gravarAnotZap(){
   const a = zapAnot; if(!a || !a.r) return;
   const casoId = a.r.caso_id, texto = String(a.r.texto||"").trim(), data = a.r.retorno || "";
   if(!texto) return aviso("O resumo está vazio");
-  const quem = data ? (document.getElementById("za-atr")||{}).value || eu.id : null;
+  const quem = data ? (document.getElementById("za-atr")||{}).value || eu.id : null, pp = passoPendente(casoId, "za-passo-ck");   // F1285
   let and;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true})}) || []; }   // vai ao To Do, como o Escrever
@@ -23406,6 +23418,7 @@ async function gravarAnotZap(){
     try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
     try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
   }
+  const nPasso = and ? await passoAplicar(pp, data) : 0;
   const ids = [...a.sel], em = new Date().toISOString();
   let marcou = true;
   try{ await api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}); }
@@ -23413,7 +23426,7 @@ async function gravarAnotZap(){
   if(marcou) zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
   zapAnot = null; repintarAnotZap();
   if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
-  else aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
+  else aviso((data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔") + (nPasso ? " · retorno anterior concluído" : ""), false);
 }
 // F367 · no iPhone, o teclado rola a página inteira para mostrar o campo e, fechado, a deixa rolada: o CRM, da altura
 // da tela, sobe, o topo some e a metade de baixo fica em branco. No celular a página não rola, quem rola são as colunas
@@ -55436,6 +55449,14 @@ async function concluirRetornos(rs){
   }catch(e){}
   return n;
 }
+// F1285 · a mesma escolha nas outras portas da anotação (anotação rápida, WhatsApp): caixa Concluir; a data nova também conclui.
+// O retorno é lido ANTES de gravar, para a tarefa nova não ser confundida com o retorno anterior
+function passoCkHtml(casoId, id){
+  const rs = soAnotacao() || !casoId ? [] : retornoDaLinha(casoId); if(!rs.length) return "";
+  return `<label class="conta-ck passo-ck"><input type="checkbox" id="${id}"> Concluir o retorno aberto de ${fmtBarra(rs[0].lembrar_em)}<small class="meio-sub"> (a nova data também o conclui)</small></label>`;
+}
+function passoPendente(casoId, id){ const ck = document.getElementById(id); return {rs: soAnotacao() || !casoId ? [] : retornoDaLinha(casoId), conc: !!(ck && ck.checked)}; }
+const passoAplicar = (p, novaData) => p.rs.length && (p.conc || novaData) ? concluirRetornos(p.rs) : 0;
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,
@@ -63640,9 +63661,11 @@ function arMostrarAlvo(){
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
   // F404 · sem escolher o caso, a anotação fica na ficha para distribuir depois (o botão do cabeçalho fica vermelho)
   div.innerHTML = ks.length
-    ? `Caso: <select id="ar-caso" onchange="pintarCapturaAr()"><option value="">a distribuir</option>${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select>`
+    ? `Caso: <select id="ar-caso" onchange="pintarCapturaAr();arPasso()"><option value="">a distribuir</option>${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select><div id="ar-passo"></div>`
     : `Sem caso: vai à ficha`;
 }
+// F1285 · com o caso escolhido, a anotação rápida oferece concluir o retorno aberto dele
+function arPasso(){ const s = document.getElementById("ar-caso"), el = document.getElementById("ar-passo"); if(el) el.innerHTML = s && s.value ? passoCkHtml(s.value, "ar-passo-ck") : ""; }
 // dois B31 abertos se distinguem pela fase e pelo número (teste 11.88, REC-05)
 function rotuloCasoEscolha(k){
   const n = numerosDoCaso(k), [tipo, d] = n.proc[0] ? ["proc", n.proc[0]] : n.nup[0] ? ["nup", n.nup[0]]
@@ -63724,7 +63747,7 @@ async function salvarAnotacaoRapida(){
   const selCaso=document.getElementById("ar-caso");
   try{
     if(selCaso && selCaso.value){
-      const casoId=selCaso.value, k=D.casoPorId.get(casoId);
+      const casoId=selCaso.value, k=D.casoPorId.get(casoId), pp = passoPendente(casoId, "ar-passo-ck");   // F1285
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
@@ -63733,6 +63756,7 @@ async function salvarAnotacaoRapida(){
       if(and && lem) try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz, atribuido_por:eu.id, lembrar_em:lem, natureza:faz===eu.id ? "lembrete" : "compromisso"})}); tarefaNaMemoria(tf); }
         catch(e){ aviso("O lembrete não gravou: ponha a data no caso"); }
+      const nPasso = and ? await passoAplicar(pp, lem) : 0;
       const anx = arqs.length ? await arSubir(arCliSel, ehPreCaso(k) ? null : casoId, and && and.id, arqs) : [];
       // F403 · a cópia curta fica no cliente: é ela que o botão Anotações do cabeçalho lista e sinaliza
       const r = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:t, caso_id:casoId, and_id:and && and.id};
@@ -63745,7 +63769,7 @@ async function salvarAnotacaoRapida(){
           body:JSON.stringify(mud)});
         if(k) Object.assign(k, mud);
       }
-      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${urg?" — caso marcado 🔥 URGENTE":imp?" — caso marcado ⭐":""}`, false);
+      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${urg?" — caso marcado 🔥 URGENTE":imp?" — caso marcado ⭐":""}${nPasso?" · retorno anterior concluído":""}`, false);
     }else{
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};
@@ -66835,24 +66859,41 @@ function tqDesenhar(casoId){
 async function novaTarefaPreCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso()) return;
   // F1254 · + Tarefa em todo caso (pedido do Paulo, 13.12): uma ou mais pessoas fazem, cada uma com a sua linha na mesma data
+  // F1285 · acessórios do + Tarefa (plano anotação × tarefa, 14.12): prazo fatal (fora do pré-caso), repetir e até três providências com data própria
+  const pre = ehPreCaso(k);
   const v = await pedirPc("Nova tarefa", `<label>Tarefa <input type="text" data-pcm="titulo" maxlength="160" required placeholder="ex.: ligar para conferir o CNIS"></label>
     <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>
-    <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>`, "Criar");
+    <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>
+    ${pre ? "" : `<label class="conta-ck"><input type="checkbox" data-pcm="fatal" value="1" onchange="document.getElementById('tq-rep').disabled=this.checked"> Prazo fatal (o caso vai a 🗓 Tarefas com Prazo)</label>`}
+    <label>Repetir <select id="tq-rep" data-pcm="rep">${REPETIR_OPC.map(([c,t])=>`<option value="${c}">${esc(t)}</option>`).join("")}</select></label>
+    <details class="tq-provs"><summary>+ Providência</summary>${[1,2,3].map(i=>`<div class="tq-prov"><input type="text" data-pcm="prov${i}" maxlength="160" aria-label="Providência ${i}" placeholder="providência ${i}"><input type="date" data-pcm="prov${i}d" min="${hoje()}" aria-label="Data da providência ${i}"></div>`).join("")}</details>`, "Criar");
   if(!v) return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v.prazo || "")) return aviso("Informe a data da tarefa");
+  const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
+  if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return aviso("Informe a data de cada providência");
   const quem = (v.quem || eu.id).split(",").filter(Boolean);
+  const fatal = !pre && v.fatal==="1", repetir = fatal ? null : regraRepetir(v.rep);
   let and;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:v.titulo, ao_todo:true})}) || [];   // F1022 · a anotação vai ao To Do
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:fatal ? `⏰ [PRAZO ${fmt(v.prazo)}] ${v.titulo}` : v.titulo, ao_todo:true})}) || [];   // F1022 · a anotação vai ao To Do
     const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})))}) || [];
+      body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.prazo,
+        natureza:fatal ? "fatal" : "compromisso", ...(repetir ? {repetir} : {})})))}) || [];
     tfs.forEach(tarefaNaMemoria);
   }catch(e){
     // sem a tarefa, a anotação que nasceu para ela sai também: o "tente de novo" não deixa anotação repetida
     if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     return aviso("Não gravei a tarefa — tente de novo");
   }
+  if(fatal) await marcarTarefaComPrazo(casoId, v.prazo);
+  // F990 · cada providência é resposta da tarefa, com tarefa própria para quem faz
+  for(const p of provs) try{
+    const [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:and.id, todo_sync:true})});
+    for(const id of quem) tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id,
+      lembrar_em:p.d, natureza:"compromisso", todo_lembrar:p.d}));
+  }catch(e){ aviso("⚠ uma providência não gravou: "+String(e.message||e).slice(0,80)); }
   if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   aviso("Tarefa criada ✔", false);
   await tqCarregar(k); repintarFicha();

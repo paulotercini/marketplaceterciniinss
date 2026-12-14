@@ -1119,6 +1119,12 @@ function dbSemVersoes(ns){
   }
   return fora.size ? ns.filter(x=>!fora.has(x)) : ns;
 }
+// F1285 · selo Tarefa: a anotação que gerou tarefa se distingue da anotação simples (aberta com a data; concluída com ✔)
+function dbSeloTf(k, x){
+  const ts = (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id===x.id && t.papel!=="revisa"); if(!ts.length) return "";
+  const ab = ts.filter(t=>!t.concluida_em), d = ab.map(t=>t.lembrar_em).filter(Boolean).sort()[0];
+  return ` <span class="db-selo${ab.length ? "" : " feito"}" title="${ab.length ? "tarefa aberta" : "tarefa concluída"}">${ab.length ? `Tarefa${d ? ` · ${fmtBarra(d).slice(0,5)}` : ""}` : "Tarefa ✔"}</span>`;
+}
 function dbDespacho(k, ands, comp){
   const notas = dbSemVersoes((ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
@@ -1140,7 +1146,7 @@ function dbDespacho(k, ands, comp){
     const extra = falas.slice(1).map(f => { const c = dbColPorInicial(f.ini);
       return `<div class="db-corpo db-fala">${quem(f.ini, (c||{}).cor)}<div><div class="db-autor">${esc((c||{}).nome||f.ini)}</div><p class="db-txt">${esc(f.t)}</p></div></div>`; }).join("");
     return `<div class="db-corpo${seg ? " db-fala" : ""}">${quem((au||{}).inicial, (au||{}).cor)}<div>
-        <div class="db-autor">${esc((au||{}).nome||"Equipe")}${h ? ` <span class="db-dh">${h}</span>` : ""}</div>
+        <div class="db-autor">${esc((au||{}).nome||"Equipe")}${h ? ` <span class="db-dh">${h}</span>` : ""}${dbSeloTf(k, x)}</div>
         <p class="db-txt${longo ? " db-longo" : ""}">${esc(falas[0] ? falas[0].t : t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
         ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>${extra}`;
   };
