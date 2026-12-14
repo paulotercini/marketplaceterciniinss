@@ -25,7 +25,7 @@ const [modo, dir] = process.argv.slice(2);
 if (!["--saida", "--avaliar"].includes(modo) || !dir) {
   console.error("uso: harness_ia.mjs --saida <dir> | --avaliar <dir>"); process.exit(2);
 }
-const casos = fs.readdirSync(CASOS).filter((f) => f.endsWith(".json")).sort()
+const casos = fs.readdirSync(CASOS).filter((f) => f.endsWith(".json") && !f.startsWith("_")).sort()   // _lista.json não é caso
   .map((f) => ({ nome: f.replace(/\.json$/, ""), ...JSON.parse(fs.readFileSync(path.join(CASOS, f), "utf8")) }));
 
 function montar(c) {
