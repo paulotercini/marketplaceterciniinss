@@ -8109,7 +8109,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.74</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.75</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13732,13 +13732,23 @@ async function pclBuscarOrigem(tq){
   tq.buscou = true; tq.a = (r && r[0]) || null;
   if(_pcli && _pcli.tq===tq) pcliMontar();
 }
-// F1233 · Concluir direto no painel, sem passar pelo Responder, e a tarefa seguinte da lista abre no painel (pedido do Paulo, 13.12.2026)
+// F1233/F1285 · Concluir direto no painel, sem passar pelo Responder, e a tarefa seguinte da lista abre no painel (pedido do Paulo, 13.12.2026)
 const pcliChave = el => el && [el.dataset.cli, el.dataset.casos, el.dataset.sel, el.dataset.tarefa].join("|");
 async function pcliConcluir(p){
   const el = _pcli && _pcli.el, rows = [...document.querySelectorAll(".cartao[data-cli],.cartao[data-tarefa]")], i = rows.indexOf(el);
   const prox = i >= 0 ? pcliChave(rows[i+1]) : null;
   if(_pcli && _pcli.tq) await pcliResponder(p, true);
-  else { const x = {_it:p._it, _el:p._el, querySelector:()=>({value:""})}; fecharPainelCli(); await extConcluir(x); }
+  else {
+    // F1285 · como no cartão do caso (F1259): resultado e próximo passo antes de concluir a tarefa do CRM ou o retorno do To Do
+    const it = p._it, pede = it && it.k && !it.fatal && (it.tc || it.selo==="Prazo do Microsoft To Do" || it.selo==="Volta à fila");
+    const r = pede && {desc: (it.tc && it.tc.titulo) || it.resumo || "Retorno do caso", andamento_id: it.tc ? it.tc.andamento_id : null,
+      quem: it.tc ? [it.tc.colaborador_id] : (D.atrDoCaso.get(it.k.id)||[])};
+    const passo = r ? await tqPedirPasso(r) : null;
+    if(r && !passo) return;
+    const x = {_it:it, _el:p._el, querySelector:()=>({value:(passo && passo.resultado) || ""})};
+    fecharPainelCli(); await extConcluir(x);
+    if(passo && passo.data) await tqGravarPasso(it.k, r, {...passo, resultado:""});
+  }
   if(!prox) return;
   await new Promise(r=>setTimeout(r, 300));   // a lista repinta depois da conclusão
   const nova = [...document.querySelectorAll(".cartao[data-cli],.cartao[data-tarefa]")].find(r=>pcliChave(r)===prox);
