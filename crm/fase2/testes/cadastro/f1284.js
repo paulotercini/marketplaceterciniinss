@@ -12,6 +12,7 @@ const T = {
     { ...base, id: Z(1), telefone: "5500000000011", chave: "11", nome_perfil: "Cliente Sem Resposta", criado_em: ha(300), ultima_em: ha(200), ultimo_texto: "Ok", ultima_entrada_em: ha(200), ultima_resposta_em: ha(90000) },
     { ...base, id: Z(2), telefone: "5500000000012", chave: "12", nome_perfil: "Cliente Cortesia", criado_em: ha(300), ultima_em: ha(100), ultimo_texto: "Tá bom", ultima_entrada_em: ha(100), ultima_resposta_em: ha(110) },
     { ...base, id: Z(3), telefone: "5500000000013", chave: "13", nome_perfil: "Cliente Pergunta", criado_em: ha(300), ultima_em: ha(100), ultimo_texto: "E a parcela do mês que vem?", ultima_entrada_em: ha(100), ultima_resposta_em: ha(110) },
+    { ...base, id: Z(5), telefone: "5500000000015", chave: "15", nome_perfil: "Cliente Antigo", criado_em: ha(30000), ultima_em: ha(20000), ultimo_texto: "Alguma novidade?", ultima_entrada_em: ha(20000), ultima_resposta_em: ha(25000) },
     { ...base, id: Z(4), telefone: "5500000000014", chave: "14", nome_perfil: "Cliente Respondido", criado_em: ha(300), ultima_em: ha(50), ultimo_texto: "Até amanhã", ultima_entrada_em: ha(60), ultima_resposta_em: ha(50) },
   ],
 };
@@ -51,6 +52,7 @@ const T = {
     conf("lida e ninguém respondeu desde que abriu: fica em Novas, mesmo com Ok no fim", nv.includes("Cliente Sem Resposta") && !mi.includes("Cliente Sem Resposta"));
     conf("pergunta lida depois da resposta: fica em Novas", nv.includes("Cliente Pergunta") && !mi.includes("Cliente Pergunta"));
     conf("cortesia depois da resposta: vai a Minhas", mi.includes("Cliente Cortesia") && !nv.includes("Cliente Cortesia"));
+    conf("pergunta com mais de 7 dias não lota Novas", mi.includes("Cliente Antigo") && !nv.includes("Cliente Antigo"));
     conf("respondida depois da última mensagem: vai a Minhas", mi.includes("Cliente Respondido") && !nv.includes("Cliente Respondido"));
     await ctx.close();
   }
