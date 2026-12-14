@@ -98,7 +98,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
     await p.waitForSelector("#app.logado.celular");
     await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
-    await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+    await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
     await p.waitForSelector(".zap-conv");
     // 29.10.2026 · a lista sem letra sobre letra: nenhuma fila corta o texto, os filtros não quebram em duas linhas e a
     // conversa não lida não vira cartão branco (a classe "nova" é também a do aviso de novidades)

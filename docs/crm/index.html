@@ -8100,7 +8100,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.70</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.71</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -20267,19 +20267,21 @@ function pintarListaZap(){
   // F365 · volta a mostrar todas as pendentes ao colaborador: a leitura de um colega não pode tirá-las da fila (as antigas foram encerradas em 02.11.2026)
   // F594 · a conversa que a IA conduz fica em "Com a IA", fora de Novas e Pendentes, até a IA passar à equipe ou agendar
   // F1252 · cada conversa em uma aba só (pedido do Paulo de 13.12.2026): Minhas deixa de repetir as Novas e Encerradas sai do ⋯ para a última aba; com seis abas (gestor) ficam em duas linhas de três, para nenhuma ser cortada
-  const filtros = gestor ? [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["todas","Todas"],["fim","Encerradas"]]
+  const filtros = gestor ? [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["todas","Equipe"],["fim","Encerradas"]]
                          : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"]];   // F1253 · sem Encerradas: o cliente que volta cai em Pendentes, e a busca e a ficha acham a encerrada (pedido do Paulo de 13.12.2026)
   const DICA_ABA = {novas:"Esperam resposta: mensagem nova do cliente ou conversa transferida para você",
     minhas:"Suas conversas já respondidas, aguardando o cliente; voltam a Novas quando ele escreve",
     sem:"Sem atendente: quem estiver livre assume", ia:"A IA está conduzindo; apenas consulta",
-    todas:"Todas as conversas abertas da equipe; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
+    todas:"Conversas abertas dos colegas; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
   if(!gestor && (zapFiltro==="todas" || zapFiltro==="fim")) zapFiltro = "novas";
   const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
-                       : f==="retornos" ? !!retornoDe(c) : aberta(c);
+                       : f==="retornos" ? !!retornoDe(c)
+                       // F1256 · Equipe (antiga Todas): só as abertas dos colegas; as minhas ficam em Novas/Minhas, as sem atendente em Pendentes e Com a IA (pedido do Paulo de 13.12.2026)
+                       : aberta(c) && !!c.atendente_id && (!meu(c) || !!zapChips.atendente);
   const q = dsa(zapBusca.trim()), qd = zapBusca.replace(/\D/g,"");
   const visiveis = zapConvs.filter(zapVisivel);
   // a conversa lida sai das Novas: o número do menu acompanha, em vez de ficar o da carga
@@ -20335,7 +20337,7 @@ function pintarListaZap(){
              <button class="tl-mais-it zl-hora" role="menuitem" onclick="horarioAvisos()" title="das quantas às quantas o aviso chega no aparelho">Horário dos avisos: ${horaAvisosTxt()}</button>
              ${visiveis.some(semResp24Zap)?`<button class="tl-mais-it zl-link ${zapFiltro==="24h"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="24h" title="a última mensagem é do cliente, há mais de 24 h; escolha o responsável no filtro de atendente (F819)">Sem resposta há mais de 24 h (${visiveis.filter(semResp24Zap).length})</button>`:""}
              ${visiveis.some(c=>c.automatica)?`<button class="tl-mais-it zl-link ${zapFiltro==="auto"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="auto" title="robô de outra empresa (F272)">Automáticas${zapFiltro==="auto"?` (${cs.length})`:""}</button>`:""}
-             ${gestor?`<button class="tl-mais-it zl-link ${zapPainelAberto?"on":""}" role="menuitem" onclick="abrirPainelZap()" title="Painel da equipe"><span aria-hidden="true">Equipe</span><span class="sr-only">Painel da equipe</span></button>`:""}
+             ${gestor?`<button class="tl-mais-it zl-link ${zapPainelAberto?"on":""}" role="menuitem" onclick="abrirPainelZap()" title="Painel da equipe"><span aria-hidden="true">Painel</span><span class="sr-only">Painel da equipe</span></button>`:""}
            </span></details></div>
        ${zapComProblema()?`<button class="zap-estado ruim zl-faixa" onclick="abrirConexaoZap()" title="conexão do WhatsApp: ${esc(p.txt)}"><i style="background:${p.cor}"></i><span>${esc(p.txt)}</span><b>${cfgApp("zap_qr")?"Ler QR code":"Corrigir conexão"}</b></button>`:""}
        ${dicaZapHtml()}

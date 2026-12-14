@@ -26,7 +26,7 @@ const grav = [];
   await p.goto(`http://127.0.0.1:${s.address().port}/`);
   await p.waitForSelector("#app.logado");
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size >= 1);
-  await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+  await p.evaluate(() => { zapFiltro = "minhas"; irPara("whatsapp"); });
   await p.waitForSelector(".zap-conv"); await p.click(".zap-conv"); await p.waitForSelector(".zt-mais summary");
   await p.click(".zt-mais summary"); await p.click(".zt-outras summary");
   const b = p.locator(".zt-outras button", { hasText: "A IA não responde esta conversa" });

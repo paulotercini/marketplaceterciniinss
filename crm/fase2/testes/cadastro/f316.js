@@ -99,7 +99,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       const v = await p.$eval("#app", e => !e.classList.contains("celular")); await ctx.close(); return v; })());
     // VCE-01 · tablet em pé: uma coluna por vez
     { const { ctx, p } = await abrir({ viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true });
-      await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+      await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
       await p.waitForSelector(".zap-conv");
       const util = await p.$eval(".zap-tela", e => e.getBoundingClientRect().width);
       await p.tap(".zap-conv");

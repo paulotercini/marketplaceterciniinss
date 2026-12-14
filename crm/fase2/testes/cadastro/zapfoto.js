@@ -68,7 +68,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   await p.waitForSelector("#app.logado");
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
 
-  await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+  await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
   await p.waitForSelector(".zap-conv");
   await p.click(".zap-conv");
   await p.waitForSelector("#zap-msgs img.zap-mini");
