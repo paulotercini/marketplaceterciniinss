@@ -537,6 +537,10 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
   const t = document.getElementById("zap-txt");
   t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
   t.onfocus = travaZap;   // F1261: texto posto sem input (rascunho, sugestão) não fica preso em uma linha
+  // F1274 · todo valor posto por código (envio que falhou, rascunho, modelo) também recalcula a altura e a linha única
+  const nat = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+  Object.defineProperty(t, "value", { configurable: true, get(){ return nat.get.call(this); },
+    set(v){ nat.set.call(this, v); queueMicrotask(travaZap); } });
   travaZap();
   // F371 · o print colado (Ctrl+V) vai como foto, com o texto escrito de legenda
   t.onpaste = async e=>{
