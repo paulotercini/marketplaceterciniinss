@@ -426,6 +426,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
        </div>
        ${faixaTransfZap(c)}
        ${faixaAguardaIndicar(c)}
+       ${faixaConfAgendaZap(c)}
        ${alertaSemFicha(c, zapMsgs)}
        ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
