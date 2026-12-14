@@ -14,9 +14,9 @@ const nomes = { nomes: ["Cliente", "Paulo"] };
 // a saída fiel passa, com saudação, endereço do escritório e o colega que indicou
 assert.deepEqual(conferirIndicacao("Bom dia, Cliente. O Dr. Paulo informou que a sua perícia será em 12/01/2027, às 09:30, na agência do INSS de Bebedouro. Dúvidas, na Rua Rui Barbosa, 663, Centro, Monte Alto.", IND + " Qualquer dúvida, pode passar no escritório.", nomes),
   { sobram: [], faltam: [] });
-// o endereço sai antes da conferência; F1260 · o horário de funcionamento não sai mais (contradizia "às 18h30", "qualquer horário")
+// o endereço sai antes da conferência; F1265 · o horário de funcionamento não sai mais (contradizia "às 18h30", "qualquer horário")
 assert.deepEqual(conferirIndicacao("Atendemos na Rua Rui Barbosa, nº 663.", IND + " Pode passar no escritório.", nomes).sobram, []);
-// F1263 · sem pedido de presença na indicação, o endereço é sobra; F1267: "aguardo a senhora" (aguardar a pessoa) pede presença,
+// F1268 · sem pedido de presença na indicação, o endereço é sobra; F1272: "aguardo a senhora" (aguardar a pessoa) pede presença,
 // "aguardo o retorno da senhora" não
 assert.deepEqual(conferirIndicacao("Aguardo a senhora na Rua Rui Barbosa, 663.", "Aguardo a senhora.", nomes).sobram, []);
 assert.deepEqual(conferirIndicacao("Aguardo o senhor na Rua Rui Barbosa, 663.", "aguardamos o senhor", nomes).sobram, []);
@@ -141,7 +141,7 @@ assert.deepEqual(pendenciaDe({ assunto: "x", pendencia: { tipo: "data_ato", perg
   { tipo: "data_ato", pergunta: "Qual a data da perícia?", caso: "B31", assunto: "x" });
 assert.equal(pendenciaDe({ assunto: "y", pendencia: { tipo: "nenhuma", pergunta: "", caso: "" } }).tipo, "outro");
 assert.equal(pendenciaDe({ assunto: "z".repeat(300) }).pergunta.length, 200);
-// ── F1260 · ajustes do teste pela assinatura ──
+// ── F1265 · ajustes do teste pela assinatura ──
 // A3 · o 663 que a indicação traz não falta porque o endereço saiu da saída antes de comparar
 assert.deepEqual(conferirIndicacao("Pode retirar na Rua Rui Barbosa, 663, Centro.", "Pode retirar na Rua Rui Barbosa, 663.", nomes), { sobram: [], faltam: [] });
 // A3 · "30 minutos" omitido não se esconde atrás de 11h30 e 16h30
@@ -172,7 +172,7 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
   assert.ok(caiNoF893("equipe", { urgente: true }, {}) === false, "urgente responde (e com a pergunta pronta guarda a pendência)");
   const srcA = fs.readFileSync(new URL("../../zap_assistente/index.ts", import.meta.url), "utf8");
   assert.ok(srcA.includes('if (!String(r ?? "").trim()) return json({ erro: "a IA devolveu o texto vazio; nada foi enviado" }, 422);'), "A6 · servidor recusa texto vazio"); }
-// F1261 · A1: a promessa que a indicação já faz na 1ª pessoa passa na 3ª; sem ela, continua barrada
+// F1266 · A1: a promessa que a indicação já faz na 1ª pessoa passa na 3ª; sem ela, continua barrada
 { const n = { nomes: ["Maria", "Paulo"] };
   assert.deepEqual(conferirIndicacao("Maria, o Dr. Paulo vai enviar o documento.", "Maria, te mando o documento.", n).sobram, []);
   assert.deepEqual(conferirIndicacao("Maria, o Dr. Paulo vai conferir o extrato.", "Vou conferir o extrato, Maria.", n).sobram, []);
@@ -188,7 +188,7 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
   assert.equal(prometeSemEquipe("responder", "Recebemos. O advogado foi comunicado.", { perguntaPronta: true }), true);
   assert.equal(prometeSemEquipe("responder", "Recebemos. O advogado foi comunicado.", {}), false, "chave desligada: igual");
   assert.equal(prometeSemEquipe("responder", "Por nada!", { perguntaPronta: true }), false); }
-// F1262 · (1) a promessa sai do "responder" sem pendência; com pendência ou na conversa assumida, vai à equipe
+// F1267 · (1) a promessa sai do "responder" sem pendência; com pendência ou na conversa assumida, vai à equipe
 { const r = { acao: "responder", resposta: "Recebemos o laudo. O advogado vai conferir.\n\nQualquer dúvida, estamos à disposição.", pendencia: { tipo: "nenhuma", pergunta: "" } };
   const a = semPromessaSolta("responder", r, { perguntaPronta: true });
   assert.equal(a.acao, "responder");
@@ -196,17 +196,17 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
   assert.equal(semPromessaSolta("responder", { ...r, pendencia: { tipo: "documento", pergunta: "O laudo serve?" } }, { perguntaPronta: true }).acao, "equipe");
   assert.equal(semPromessaSolta("responder", r, { parceiro: { nome: "Dr. X" } }).acao, "equipe", "assumida: F1226 igual");
   assert.equal(semPromessaSolta("responder", { ...r, resposta: "O advogado vai conferir." }, { perguntaPronta: true }).acao, "equipe", "só a promessa: equipe");
-  // F1267 · "Dra." não corta a frase: a promessa sai inteira e não sobra "A Dra." na resposta
+  // F1272 · "Dra." não corta a frase: a promessa sai inteira e não sobra "A Dra." na resposta
   assert.equal(semPromessaSolta("responder", { ...r, resposta: "Recebemos o documento. A Dra. Amanda vai conferir o documento. Obrigada!" }, { perguntaPronta: true }).r.resposta,
     "Recebemos o documento. Obrigada!");
   assert.equal(semPromessaSolta("responder", r, {}).r, r, "chave desligada: igual"); }
-// F1262 · (2) na fala do cliente, "golpe" solto não é golpe; "é golpe", "caí num golpe" e o assunto continuam
+// F1267 · (2) na fala do cliente, "golpe" solto não é golpe; "é golpe", "caí num golpe" e o assunto continuam
 { const eq = (t, assunto = "x") => ehGolpe({ acao: "equipe", assunto, resposta: "" }, [{ direcao: "entrada", texto: t }]);
   assert.equal(eq("Um golpe em cima de outro, cortaram o benefício"), false);
   for (const t of ["Isso é golpe?", "eu caí num golpe ontem", "golpe do falso advogado", "ligaram com o seu nome", "parece um golpe"]) assert.ok(eq(t), t);
   assert.ok(eq("oi", "possível golpe"), "o assunto da IA com a palavra solta vale");
   assert.ok(!RX_GOLPE_FALA.test("o INSS deu um golpe na gente") && RX_GOLPE_FALA.test("é golpe")); }
-// F1262 · (3) vocativo trocado ou acrescentado vai a sobram; o que a indicação traz passa; o prompt manda manter o nome
+// F1267 · (3) vocativo trocado ou acrescentado vai a sobram; o que a indicação traz passa; o prompt manda manter o nome
 { const n = { nomes: ["Teste", "Fulana", "Paulo"] };
   assert.ok(conferirIndicacao("Beltrano, o documento chegou.", "Fulana, o documento chegou.", n).sobram.includes('"Beltrano"'));
   assert.ok(conferirIndicacao("Dona Teste, o documento chegou.", "O documento chegou.", n).sobram.includes('"Teste"'), "nome da ficha não basta");
@@ -217,15 +217,15 @@ assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o
   const pi = promptIndicar("Cliente Teste", [], "", "x", { contato: "Parente Teste", indicou: "Paulo" });
   assert.ok(pi.includes("Quem escreve na conversa: Parente Teste.") && pi.includes("Quem indicou: Paulo.") && pi.includes("se ela abre com um nome, mantenha esse nome"));
   assert.ok(!pi.includes("no máximo uma vez") && !promptIndicar("Cliente Teste", [], "", "x").includes("Quem indicou")); }
-// F1262 · (4) aceite do horário do robô agenda; resposta ao agendamento da equipe vai à equipe
+// F1267 · (4) aceite do horário do robô agenda; resposta ao agendamento da equipe vai à equipe
 assert.ok(INSTRUCAO_PENDENCIA.includes('Aceite de horário que o Robô ofereceu pela agenda (e não a equipe): "agendar"') &&
   INSTRUCAO_PENDENCIA.includes("completa um agendamento pedido pela equipe"));
-// F1263 · (a)1 "? (sim ou não)" no fim é pergunta fechada; (a)2 o limite de tamanho não autoriza omitir nem inventar causa
+// F1268 · (a)1 "? (sim ou não)" no fim é pergunta fechada; (a)2 o limite de tamanho não autoriza omitir nem inventar causa
 assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "A perícia foi remarcada? (sim ou não)", caso: "" } }).pergunta, "A perícia foi remarcada?");
 assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "Cabe recurso? (S/N)", caso: "" } }).pergunta, "Cabe recurso? (S/N)");
 { const pi = promptIndicar("Cliente Teste", [], "", "x");
   assert.ok(pi.includes("o necessário para não omitir orientação, próximo passo ou condição") && pi.includes("sem criar relação de causa que a indicação não tem")); }
-// F1263 · G3: urgente só com o motivo da lista no começo do assunto (ou golpe); sem motivo, perde o urgente e o "com prioridade"
+// F1268 · G3: urgente só com o motivo da lista no começo do assunto (ou golpe); sem motivo, perde o urgente e o "com prioridade"
 { const u = (assunto, resposta = "O Dr. Teste foi avisado com prioridade.") => urgenteComMotivo("equipe", { urgente: true, assunto, resposta }, []);
   for (const a of ["Benefício cortado em 30/11", "Perícia amanhã às 7h20", "Prazo correndo no recurso", "Golpe: outro número pede PIX",
     "Reclamação do atendimento: diz que vai trocar de advogado", "Pediu para falar já com o advogado", "Audiência hoje às 14h"])
@@ -236,7 +236,7 @@ assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "Cabe recurso? 
     assert.equal(caiNoF893("equipe", r, {}), true); }
   assert.equal(urgenteComMotivo("equipe", { urgente: true, assunto: "dúvida", resposta: "" }, [{ direcao: "entrada", texto: "acho que é golpe" }]).urgente, true);
   assert.ok(promptPlantao({ ...base, perguntaPronta: true }).includes('Com urgente, o assunto começa pelo motivo')); }
-// F1264 · erro de digitação corrigido não é sobra; nome conhecido trocado por um parecido é; "terça-feira" é a "terça"
+// F1269 · erro de digitação corrigido não é sobra; nome conhecido trocado por um parecido é; "terça-feira" é a "terça"
 { const { umaLetra } = await import("../../zap_assistente/index.ts");
   assert.ok(umaLetra("incapacidade", "inapacidade") && umaLetra("marina", "mariana") && umaLetra("laudos", "laudes"));
   assert.ok(!umaLetra("laudo", "laudo") && !umaLetra("fernanda", "fernando1x") && !umaLetra("abcdef", "abcfed"));
@@ -253,22 +253,22 @@ assert.equal(pendenciaDe({ pendencia: { tipo: "outro", pergunta: "Cabe recurso? 
 { const { saudacaoCerta } = await import("../../zap_assistente/index.ts");
   assert.equal(saudacaoCerta("senhor Teste, o documento chegou."), "Senhor Teste, o documento chegou.");
   assert.equal(saudacaoCerta("  mãe, pode vir amanhã."), "  Mãe, pode vir amanhã."); }
-// F1264 · conversa tirada da cobertura: as férias do advogado dela não a desviam; as de outro continuam
+// F1269 · conversa tirada da cobertura: as férias do advogado dela não a desviam; as de outro continuam
 { const { feriasSemCobertura } = await import("../../zap_plantao/index.ts");
   const f = [{ nome: "Dr. Teste Titular", cobre: "Dra. Teste Substituta" }, { nome: "Dr. Outro", cobre: "Dra. Teste Substituta" }];
   assert.deepEqual(feriasSemCobertura(f, "Dr. Teste Titular:"), [f[1]]);
   assert.deepEqual(feriasSemCobertura(f, null), f); }
-// F1265 · "valor" solto não é consequência; o valor a receber, que sai ou será pago, é
+// F1270 · "valor" solto não é consequência; o valor a receber, que sai ou será pago, é
 for (const t of ["Vou verificar os valores.", "Esse valor já é considerado renda."])
   assert.deepEqual(conferirIndicacao(t, t.replace(/\.$/, ""), nomes).sobram, [], t);
 for (const f of ["o valor a receber é alto", "o valor será pago", "os valores vão ser liberados"])
   assert.ok(conferirIndicacao(`A perícia será em 12/01/2027, às 09:30, em Bebedouro, e ${f}.`, IND, nomes).sobram.length, f);
-// F1265 · "o advogado falará" é promessa de retorno que a indicação ("falo com ele") não faz
+// F1270 · "o advogado falará" é promessa de retorno que a indicação ("falo com ele") não faz
 assert.ok(conferirIndicacao("O advogado falará com o senhor.", "falo com ele", nomes).sobram.includes('"falara"'));
-// F1266 · "falo com o senhor" e "te ligo" na indicação já prometem o retorno que a saída atribui ao advogado
+// F1271 · "falo com o senhor" e "te ligo" na indicação já prometem o retorno que a saída atribui ao advogado
 for (const ind of ["Falo com o senhor amanhã", "te ligo amanhã", "ligamos para a senhora"])
   assert.ok(!conferirIndicacao("O advogado falará com o senhor.", ind, nomes).sobram.includes('"falara"'), ind);
-// F1266 · a autoria do "informou" é de quem indicou; o Paulo que a indicação cita não vira o autor no lugar da Amanda
+// F1271 · a autoria do "informou" é de quem indicou; o Paulo que a indicação cita não vira o autor no lugar da Amanda
 const AM = { nomes: ["Cliente", "Paulo", "Amanda"], indicou: "Amanda" };
 assert.ok(conferirIndicacao("O Dr. Paulo informou que a reclamação foi feita.", "Fiz a reclamação que o Paulo comentou", AM).sobram.includes('"Paulo"'));
 assert.deepEqual(conferirIndicacao("A Dra. Amanda informou que a reclamação foi feita.", "Fiz a reclamação que o Paulo comentou", AM).sobram, []);
@@ -276,18 +276,18 @@ assert.deepEqual(conferirIndicacao("A Dra. Amanda informou que a reclamação fo
 assert.deepEqual(conferirIndicacao("O Dr. Paulo pediu para avisar que a reclamação foi feita.", "Paulo pediu para avisar que a reclamação foi feita", AM).sobram, []);
 // sem indicou (chamada antiga), nada muda
 assert.deepEqual(conferirIndicacao("O Dr. Paulo informou que a reclamação foi feita.", "Fiz a reclamação que o Paulo comentou", { nomes: AM.nomes }).sobram, []);
-// F1267 · a indicação que pede o endereço do cliente e a presença: o do escritório passa enquanto a saída ainda pede o do cliente;
+// F1272 · a indicação que pede o endereço do cliente e a presença: o do escritório passa enquanto a saída ainda pede o do cliente;
 // a troca de um pelo outro continua sobra
 { const ind = "Pode deixar os documentos no escritório. Qual o endereço de vocês para constar nos documentos?";
   assert.deepEqual(conferirIndicacao("Pode deixar os documentos no escritório, na Rua Rui Barbosa, 663. Qual o endereço de vocês para constar nos documentos?", ind, nomes).sobram, []);
   assert.deepEqual(conferirIndicacao("Pode deixar os documentos no escritório. O endereço do escritório é Rua Rui Barbosa, 663.", ind, nomes).sobram, ["663"]);
   assert.deepEqual(conferirIndicacao("Pode deixar os documentos aqui. Nosso endereço é Rua Rui Barbosa, 663.", ind, nomes).sobram, ["663"]); }
-// F1267 · o colega que o escritório nomeou na conversa (saída escrita por gente) tem fonte; o que só o robô ou o cliente citou, não
+// F1272 · o colega que o escritório nomeou na conversa (saída escrita por gente) tem fonte; o que só o robô ou o cliente citou, não
 { const msgs = [{ direcao: "saida", por_bot: false, texto: "Vou conversar com o Marcos sobre os papéis" },
     { direcao: "saida", por_bot: true, texto: "A Dra. Ingrid vai verificar" }, { direcao: "entrada", por_bot: false, texto: "E a Amanda?" }];
   assert.deepEqual(colegasNaConversa(["Paulo", "Marcos", "Amanda", "Ingrid"], msgs), ["Marcos"]);
   assert.deepEqual(colegasNaConversa(["Márcia"], [{ direcao: "saida", texto: "falei com a Marcia" }]), ["Márcia"]); }
-// F1268 · (1) promessa no presente; (2) "vai conferir" depois de informar vai à equipe (o recebimento continua cortado);
+// F1273 · (1) promessa no presente; (2) "vai conferir" depois de informar vai à equipe (o recebimento continua cortado);
 // (3) "vai conversar" sem a indicação prometer; (4) "na outra semana" é a "próxima semana"; (5) Dr. Marcos que conduz a conversa
 { assert.equal(promete("O escritório acompanha e avisa o senhor."), true);
   assert.equal(promete("Informamos a senhora quando sair."), true);

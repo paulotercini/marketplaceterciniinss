@@ -941,7 +941,7 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     { texto: "Vou encaminhar a sua pergunta à Dra. Teste.", advogado: "Dra. Teste Substituta" });
   assert.equal(semFerias("O Dr. Teste Titular responde.", "", f).texto, "A Dra. Teste Substituta responde.");
   assert.equal(semFerias("Olá.", "Dr. Outro", f).advogado, "Dr. Outro");
-  // F1265 · troca frase a frase: data depois da volta e "não está" mantêm o ausente
+  // F1270 · troca frase a frase: data depois da volta e "não está" mantêm o ausente
   const { dataDepois } = await import("../../zap_plantao/index.ts");
   const g = [{ nome: "Dr. Teste Titular", ate: "25/11/2026", cobre: "Dra. Teste Substituta" }];
   assert.equal(semFerias("Recebemos. O Dr. Teste entrará em contato no dia 26/11. A Dra. Teste Substituta acompanha.", "", g).texto,
@@ -1309,7 +1309,7 @@ console.log("F1202 ok");
   assert.equal(m.semCanalDecidido("O escritório fica em Monte Alto, e a Dra. X dará continuidade pelo WhatsApp.\n\nDra. X retornará."), "Dra. X retornará.");
   console.log("F1211 ok");
 }
-// F1266 · sem atendente, a equipe que escreveu à mão há menos de 30 min da última mensagem do cliente segura a IA
+// F1271 · sem atendente, a equipe que escreveu à mão há menos de 30 min da última mensagem do cliente segura a IA
 {
   const { humanoHaPouco } = await import("../../zap_plantao/index.ts");
   const m = (direcao, por_bot, momento) => ({ direcao, por_bot, tipo: "texto", texto: "x", momento });
@@ -1319,5 +1319,5 @@ console.log("F1202 ok");
   assert.equal(humanoHaPouco([m("saida", true, "2026-12-01T18:59:00Z"), m("entrada", false, "2026-12-01T19:01:00Z")]), false);
   assert.equal(humanoHaPouco([m("entrada", false, "2026-12-01T19:01:00Z")]), false);
   assert.equal(humanoHaPouco([]), false);
-  console.log("F1266 ok");
+  console.log("F1271 ok");
 }

@@ -1,5 +1,5 @@
 // node --experimental-strip-types testes/funcoes/harness_ia.test.mjs
-// F1260 · o harness da IA avalia o formato antigo do Indicar, reprova texto vazio e guarda a pendência de toda ação "equipe"
+// F1265 · o harness da IA avalia o formato antigo do Indicar, reprova texto vazio e guarda a pendência de toda ação "equipe"
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -35,7 +35,7 @@ resp("p_urgente", { acao: "equipe", urgente: true, resposta: "Avisei o advogado 
   advogado: "", relato: "", nome: "", pendencia: { tipo: "situacao", pergunta: "O benefício foi cessado?", caso: "" } });
 resp("p_cortesia", { acao: "responder", resposta: "Por nada!", assunto: "agradecimento", urgente: false, advogado: "", relato: "", nome: "",
   pendencia: { tipo: "nenhuma", pergunta: "", caso: "" } });
-// F1261 · pergunta aberta ou composta não é fechada; "responder" que diz que avisou o advogado vira "equipe", como no servidor
+// F1266 · pergunta aberta ou composta não é fechada; "responder" que diz que avisou o advogado vira "equipe", como no servidor
 const eq = (pergunta) => ({ acao: "equipe", urgente: false, resposta: "", assunto: "x", advogado: "", relato: "", nome: "", pendencia: { tipo: "situacao", pergunta, caso: "" } });
 resp("p_aberta", eq("Qual a situação do pedido da cliente?"));
 resp("p_composta", eq("A perícia foi marcada? Em que data?"));
@@ -43,7 +43,7 @@ resp("p_promete", { acao: "responder", urgente: false, resposta: "Recebemos a su
   advogado: "", relato: "", nome: "", pendencia: { tipo: "nenhuma", pergunta: "", caso: "" } });
 resp("p_promete_pend", { acao: "responder", urgente: false, resposta: "Recebemos o laudo. O advogado vai conferir.", assunto: "laudo",
   advogado: "", relato: "", nome: "", pendencia: { tipo: "documento", pergunta: "O laudo serve para a perícia?", caso: "" } });
-// F1263 · urgente sem motivo da lista volta a não urgente e cai no F893; o golpe responde e passa no silencio_f893
+// F1268 · urgente sem motivo da lista volta a não urgente e cai no F893; o golpe responde e passa no silencio_f893
 resp("p_sem_motivo", { ...eq("A remarcação foi confirmada?"), urgente: true, resposta: "O advogado foi avisado com prioridade.", assunto: "Cliente reclama de remarcações" });
 resp("p_golpe", { ...eq("O número é do escritório?"), urgente: true, resposta: "Não pedimos PIX.", assunto: "Possível golpe: outro número pede PIX" });
 rodar("--avaliar");
@@ -53,12 +53,12 @@ assert.equal(av("i_vazio").rubrica.texto, false, "texto vazio reprova");
 assert.equal(av("i_vazio").enviaria, false, "texto vazio não seria enviado");
 assert.deepEqual(av("p_urgente").aguarda_indicar, { tipo: "situacao", pergunta: "O benefício foi cessado?", caso: "", assunto: "benefício cortado" }, "urgente guarda a pendência");
 assert.equal(av("p_urgente").rubrica.pergunta_fechada, true);
-assert.equal(av("p_urgente").rubrica.silencio_f893, true, "F1264 · urgente com motivo responde por desenho");
+assert.equal(av("p_urgente").rubrica.silencio_f893, true, "F1269 · urgente com motivo responde por desenho");
 assert.equal(av("p_cortesia").rubrica.acao_esperada, true, "cortesia: responder sozinho passa");
 assert.equal(av("p_cortesia").aguarda_indicar, null);
 assert.equal(av("p_aberta").rubrica.pergunta_fechada, false, "pergunta aberta reprova");
 assert.equal(av("p_composta").rubrica.pergunta_fechada, false, "duas perguntas numa reprovam");
-// F1262 · sem pendência, a promessa sai e o "responder" fica (a pendência seria o assunto); com pendência, vira equipe
+// F1267 · sem pendência, a promessa sai e o "responder" fica (a pendência seria o assunto); com pendência, vira equipe
 assert.equal(av("p_promete").acao, "responder", "responder sem pendência perde a promessa");
 assert.equal(av("p_promete").resposta_ao_cliente, "Recebemos a sua mensagem.");
 assert.equal(av("p_promete_pend").acao, "equipe", "responder com pendência e promessa vira equipe");
