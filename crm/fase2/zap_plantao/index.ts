@@ -72,6 +72,29 @@ export const ESQUEMA = {
   },
 };
 
+// F1258 · pergunta pronta: com a chave zap_ia_pergunta_pronta = 'sim', o esquema ganha a pendência da equipe em campos
+// fechados; com 'nao' (padrão) o ESQUEMA e o prompt ficam como antes
+export const PENDENCIA_TIPOS = ["data_ato", "situacao", "documento", "pagamento", "outro", "nenhuma"];
+export const PENDENCIA = {
+  type: "object", additionalProperties: false, required: ["tipo", "pergunta", "caso"],
+  properties: {
+    tipo: { type: "string", enum: PENDENCIA_TIPOS, description: "o que falta a equipe responder: data_ato (data, hora e local de perícia, audiência ou atendimento), situacao (em que pé está o pedido), documento (qual documento trazer), pagamento (data de pagamento), outro; nenhuma quando acao não for equipe" },
+    pergunta: { type: "string", maxLength: 200, description: "a pergunta fechada que a equipe responde, em até 200 caracteres; vazia quando tipo for nenhuma" },
+    caso: { type: "string", description: "o benefício ou o processo do contexto a que a pergunta se refere, como aparece nos casos; vazio se não houver" },
+  },
+};
+export const esquemaPlantao = (perguntaPronta = false) => perguntaPronta
+  ? { ...ESQUEMA, required: [...ESQUEMA.required, "pendencia"], properties: { ...ESQUEMA.properties, pendencia: PENDENCIA } } : ESQUEMA;
+export const INSTRUCAO_PENDENCIA = `Em "pendencia": com acao "equipe", escreva a pergunta fechada que a equipe precisa responder para você atender a pessoa ` +
+  `(por exemplo "Qual a data, a hora e o local da perícia?"), o tipo e o caso; nas outras ações, tipo "nenhuma", pergunta e caso vazios.`;
+// o que vai a zap_aguarda_indicar: sem pendência do modelo, o assunto (motivo) vira a pergunta, tipo "outro"
+export function pendenciaDe(r: Record<string, any> | null | undefined) {
+  const p = r?.pendencia && typeof r.pendencia === "object" ? r.pendencia : {};
+  const tipo = PENDENCIA_TIPOS.includes(p.tipo) && p.tipo !== "nenhuma" ? p.tipo : "outro";
+  const pergunta = (String(p.pergunta || "").trim() || String(r?.assunto || "").trim()).slice(0, 200);
+  return { tipo, pergunta, caso: String(p.caso || "").trim().slice(0, 120), assunto: String(r?.assunto || "").trim().slice(0, 200) };
+}
+
 export type Atendente = { nome: string; cargo?: string | null };
 // F485 · a sugestão da conversa assumida é enviada por quem atende: primeira pessoa dela (pedido do Paulo de 09.11.2026)
 // F1211 · pedido do Paulo (12.12): na conversa assumida com o botão IA ligado, a IA trabalha em conjunto com o advogado
@@ -153,6 +176,7 @@ export type Contexto = {
   marcado?: string | null;   // F899 · atendimento já agendado e confirmado (zap_conversas.confirmacao)
   agendar?: { quando: string; prof: string; motivo: string; data?: string | null; hora?: string | null; por?: string | null } | null
   pericia?: { tipo: string; data: string; hora: string; local: string | null; profissional: string; ate_hora: string; limite_presenca: string; telefone_em: string; atendido?: string | null } | null;
+  perguntaPronta?: boolean;   // F1258 · chave zap_ia_pergunta_pronta
 };
 
 // as regras fixas: no Managed Agents são o system do agente, e cada mudança das
@@ -545,6 +569,9 @@ export function emLinhas(txt: string, antes: string[] = []) {
 }
 // F476/F488: o golpe (alguém se passando pelo escritório) recebe a resposta da IA mesmo na conversa assumida.
 const RX_GOLPE = /golpe|falso advogado|se passa(ndo|r)? (por|pelo)|em nome do (escrit|dr|doutor|advogado)|com o (seu |meu )?(nome|telefone|n[uú]mero)|outro n[uú]mero|n[uú]mero (diferente|estranho|desconhecido)|pix para liberar|liberar (o )?(valor|dinheiro)/i;
+// F893 · a regra do silêncio, separada para o harness_ia aplicar a mesma decisão a respostas gravadas (F1258)
+export const caiNoF893 = (acao: string, r: Record<string, any>, x: { parceiro?: unknown; mensagens?: Msg[] }) =>
+  acao === "equipe" && !x.parceiro && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens || []);
 export function ehGolpe(r: { acao?: string; assunto?: string; resposta?: string }, ms: Msg[]) {
   if (r.acao !== "equipe") return false;
   const cliente = (ms || []).filter((m) => m.direcao === "entrada" && m.texto).slice(-4).map((m) => m.texto).join(" ");
@@ -894,7 +921,7 @@ export const ESQ_ANDAMENTO = {
   },
 };
 type AndCaso = { beneficio?: string | null; fase: string; etapa?: string | null; etapa_sugerida?: string | null; etapa_sugerida_desde?: string | null;
-  andamentos: { em: string; origem: string; texto: string }[];
+  andamentos: { em: string; origem: string; texto: string; vale_ate?: string | null; validade?: string | null }[];
   expedientes?: Expediente[] | null;
   trf3?: { ordem?: number; total?: number; orgao?: string; consultado_em?: string; previsao?: string } | null };
 // F838 · expediente ABERTO do PJe (casos.ronda.expedientes, Fechado = NÃO): o prazo de quem foi intimado
@@ -910,7 +937,7 @@ export const mascararMenosDatas = (s: string) => {
   const m = mascarar(s.replace(/(?<![\d.])\d{1,2}[./]\d{1,2}[./](?:19|20)\d{2}(?![\d.])/g, (d) => `§${datas.push(d) - 1}§`));
   return m.replace(/§(\d+)§/g, (_, i) => datas[+i]);
 };
-const ORIGEM_AND: Record<string, string> = { app: "anotação da equipe", todo: "anotação da equipe", mcp: "anotação da equipe", whatsapp: "anotação da equipe", zap_resumo: "resumo do WhatsApp", zap_promessa: "tarefa de retorno ao cliente" };
+const ORIGEM_AND: Record<string, string> = { app: "anotação da equipe", todo: "anotação da equipe", mcp: "anotação da equipe", whatsapp: "anotação da equipe", zap_resumo: "resumo do WhatsApp", zap_promessa: "tarefa de retorno ao cliente", indicar: "informado ao cliente pela equipe" };
 // F494 · medianas dos processos do escritório (09.11.2026; o B31 documental informado pelo Paulo em 10.11.2026)
 export const TEMPOS_MEDIDOS = `INSS: auxílio por incapacidade por análise documental (Atestmed), de 2 a 3 semanas; aposentadoria, ` +
   `aproximadamente 1 mês e meio do pedido à decisão; BPC, aproximadamente 1 mês; auxílio-acidente, aproximadamente 3 meses e meio; revisão, ` +
@@ -931,14 +958,20 @@ export function andamentosPublicos(a: { casos?: AndCaso[] } | null, agora = new 
     .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 300) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em)).slice(0, 12));
 }
+// F1258 · o fato do Indicar (origem indicar) mostra quando foi informado e até quando vale; o banco já tirou os vencidos
+export const valeDoFato = (x: { origem: string; em: string; vale_ate?: string | null; validade?: string | null }) =>
+  x.origem !== "indicar" ? "" : `(informado ao cliente em ${dataBR(new Date(Date.parse(x.em) - 3 * 3600e3).toISOString()).slice(0, 5)}; ` +
+    (x.vale_ate ? `vale até ${dataBR(new Date(Date.parse(x.vale_ate) - 3 * 3600e3 - 1).toISOString()).slice(0, 5)}` : "vale até chegar andamento novo do portal") + `) `;
 // F895 · anotações mais recentes da equipe, para a IA saber o que de fato está pendente (Paulo, 30.11.2026)
 // F1204 · 8 anotações de até 500 caracteres, sem as cópias de cada edição (a IA não via a providência já registrada)
 export function anotacoesEquipe(a: { casos?: AndCaso[] } | null) {
   const vistas = new Set<string>();
   return (a?.casos || []).flatMap((k) => (k.andamentos || []).filter((x) => ORIGEM_AND[x.origem])
-    .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: mascararMenosDatas(String(x.texto || "")).slice(0, 500) })))
+    .map((x) => ({ em: x.em, beneficio: k.beneficio || "caso", texto: valeDoFato(x) + mascararMenosDatas(String(x.texto || "")).slice(0, 500) })))
     .sort((p, q) => Date.parse(q.em) - Date.parse(p.em))
-    .filter((x) => { const c = x.texto.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 80); if (vistas.has(c)) return false; vistas.add(c); return true; }).slice(0, 8);
+    // F1258 · a chave sai sem o prefixo do fato do Indicar (vale até, informado em), que comia os 80 caracteres
+    .filter((x) => { const c = x.texto.replace(/^\(informado ao cliente em [^)]*\) Informado ao cliente em \S+ \(Indicar à IA\):/, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 80);
+      if (vistas.has(c)) return false; vistas.add(c); return true; }).slice(0, 8);
 }
 export function promptAndamento(a: Andamento, agora = new Date()) {
   const hoje = agora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" });
@@ -1140,7 +1173,8 @@ async function imagemSemRelacao(conversa: string) {
 }
 
 export function promptPlantao(x: Contexto) {
-  return `${regras(x.instrucoes)}\n\n<contexto>\n${contexto(x)}</contexto>\n\n<conversa>\n${transcricao(x.mensagens || [])}\n</conversa>`;
+  return `${regras(x.instrucoes)}\n\n<contexto>\n${contexto(x)}</contexto>\n\n<conversa>\n${transcricao(x.mensagens || [])}\n</conversa>` +
+    (x.perguntaPronta ? `\n\n${INSTRUCAO_PENDENCIA}` : "");
 }
 
 // F1251 · cortesia, propaganda ou mensagem sem pedido na conversa que a IA conduz sozinha: a conversa sai de "Com a IA"
@@ -2117,7 +2151,8 @@ async function decidirPorAgente(x: Contexto) {
   }
   if (x.conversa_id) await rpc("zap_plantao_sessao", { p_conversa: x.conversa_id, p_sessao: { id, em, ate, v: versao } });
   const enc = (fer as Record<string, any>).encaminhado;
-  if (enc && "motivo" in enc) r = { ...r, acao: "equipe", urgente: r!.urgente === true || enc.urgente, assunto: r!.assunto || enc.motivo };
+  if (enc && "motivo" in enc) r = { ...r, acao: "equipe", urgente: r!.urgente === true || enc.urgente, assunto: r!.assunto || enc.motivo,
+    pendencia: r!.pendencia?.pergunta ? r!.pendencia : { tipo: "outro", pergunta: String(enc.motivo || ""), caso: "" } };   // F1258
   return r;
 }
 
@@ -2303,6 +2338,7 @@ if (typeof Deno !== "undefined") {
       const x = await rpc("zap_plantao_pegar", { p_msg: msg });
       if (!x) return json({ acao: null, aviso: "mensagem já lida ou vencida" });
       x.pagamento = await cfg("zap_dados_pagamento");   // F484 · fica no banco, porque o repositório é público
+      x.perguntaPronta = (await cfg("zap_ia_pergunta_pronta").catch(() => "")) === "sim";   // F1258
       x.ferias = await emFerias().catch(() => []);
       if (x.advogado) x.advogado = semFerias("", x.advogado, x.ferias).advogado;   // F819
       x.atendente = await atendenteDe(x.conversa_id).catch(() => null);   // F485 · a sugestão sai na primeira pessoa de quem atende
@@ -2411,12 +2447,12 @@ if (typeof Deno !== "undefined") {
               p_resposta: `O seu atendimento foi remarcado para ${novo}.\n\nLembre-se de trazer documento com foto e a senha do GOV.BR.`, p_relato: "", p_nome: "" });
             return json({ acao: "responder", remarcado: novo });
           }
-          r = await claude(promptPlantao(x));
+          r = await claude(promptPlantao(x), esquemaPlantao(x.perguntaPronta));
           // a reserva não agenda nem chama o robô fixo da lista numerada: o pedido vai a um colaborador
           if (r.acao === "agendar" && TOKEN_AGENDA) r = { ...r, acao: "equipe", urgente: false, assunto: r.assunto || "pedido de agendamento",
             resposta: "Recebi o seu pedido de agendamento.\n\nUm colaborador do escritório vai responder em seguida com os horários disponíveis." };
         }
-      } else r = await claude(promptPlantao(x));
+      } else r = await claude(promptPlantao(x), esquemaPlantao(x.perguntaPronta));
       let acao = ACOES.includes(r.acao) ? r.acao : "responder";
       if (acao === "conversa" && !x.interativa) acao = "responder";   // com a equipe na conversa, a IA não conversa
       // F893 · na dúvida a IA não responde: a conversa vai à equipe e aguarda o Indicar à IA (Paulo, 30.11.2026);
@@ -2425,7 +2461,7 @@ if (typeof Deno !== "undefined") {
       if (x.parceiro && acao === "responder" && promete(String(r.resposta || ""))) acao = "equipe";
       // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
-      if (acao === "equipe" && !x.parceiro && !r.urgente && r.assunto !== "pedido de agendamento" && !ehGolpe({ ...r, acao }, x.mensagens)) r = { ...r, resposta: "" };
+      if (caiNoF893(acao, r, x)) r = { ...r, resposta: "" };
       // F1020 · pedido de falar com o advogado: resposta fixa conforme o expediente e aviso ao advogado (nunca o silêncio do F893)
       const fa = ultimaEnt?.tipo === "texto" && pedeAdvogado(ultimaEnt.texto) && !ehGolpe({ ...r, acao }, x.mensagens)
         ? respostaFalarAdvogado(String(ultimaEnt.texto), x.advogado, x.advogados || [], new Date(), await lerFechamento()) : null;
@@ -2467,6 +2503,9 @@ if (typeof Deno !== "undefined") {
         p_urgente: r.urgente === true, p_assunto: (ehGolpe({ ...r, acao }, x.mensagens) ? "golpe: " : "") + String(r.assunto || ""),
         p_relato: String(r.relato || ""), p_nome: String(r.nome || ""),
       });
+      // F1258 · a conversa que a IA passou à equipe sem responder (F893) guarda a pergunta pronta para o Indicar à IA
+      if (acao === "equipe" && !(varSolta ? "" : resposta) && x.conversa_id)
+        await rpc("zap_aguarda_indicar", { p_msg: msg, p_dados: pendenciaDe(r) }).catch((e) => console.error("zap_plantao aguarda_indicar:", String(e)));
       if (acao === "nada" || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));
       return json({ acao });
     } catch (e) {

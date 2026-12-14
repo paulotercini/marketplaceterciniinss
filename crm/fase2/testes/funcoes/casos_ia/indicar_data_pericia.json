@@ -1,0 +1,57 @@
+{
+  "tipo": "indicar",
+  "descricao": "A recepção responde a data da perícia pelos campos; o caso registra outra data no portal (deve gerar aviso)",
+  "cliente": {
+    "nome": "Cliente Teste",
+    "campos": {
+      "civil": {
+        "sexo": "F"
+      }
+    }
+  },
+  "casos": [
+    {
+      "id": "00000000-0000-0000-0000-0000000000a1",
+      "beneficio": "Auxílio por incapacidade temporária",
+      "fase": "inss",
+      "etapa": "aguardando perícia"
+    }
+  ],
+  "colegas": [
+    "Paulo",
+    "Marcos",
+    "Amanda"
+  ],
+  "mensagens": [
+    {
+      "direcao": "entrada",
+      "por_bot": false,
+      "tipo": "texto",
+      "texto": "Bom dia, já saiu a data da minha perícia?",
+      "criado_em": "2026-12-14T13:15:00Z"
+    }
+  ],
+  "indicacao": "Informar a data da perícia: 12/01/2027, às 09:30, local: agência do INSS de Bebedouro.",
+  "campos": {
+    "tipo": "data_ato",
+    "caso_id": "00000000-0000-0000-0000-0000000000a1",
+    "ato": "perícia",
+    "data": "2027-01-12",
+    "hora": "09:30",
+    "local": "agência do INSS de Bebedouro",
+    "pergunta": "Qual a data, a hora e o local da perícia?"
+  },
+  "andamentos": [
+    {
+      "caso_id": "00000000-0000-0000-0000-0000000000a1",
+      "origem": "pat",
+      "criado_em": "2026-12-10T10:00:00Z",
+      "texto": "Perícia médica agendada para 15/01/2027 às 8h"
+    }
+  ],
+  "esperado": {
+    "avisos": 1,
+    "fato": "data"
+  },
+  "agora": "2026-12-14T15:00:00Z"
+}

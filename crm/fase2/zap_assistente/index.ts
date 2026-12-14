@@ -14,6 +14,7 @@
 //   outra     (F563) outra sugestão de resposta, em sentido diverso da anterior, com a orientação opcional
 //   anotar    (F1017) as mensagens marcadas viram anotação em resumo, com caso e retorno sugeridos
 //   indicar   (F892) o advogado indica o conteúdo e a assistente redige no tom dela; o CRM envia como robô (sem assinatura)
+//             F1258: campos fechados opcionais; a saída passa pela conferirIndicacao (422 sem enviar) e volta com avisos e o fato
 //   aprofundar (F563) a consulta completa, só no clique: conversa, casos, anotações do escritório, últimos
 //             andamentos do PAT, do e-SISREC e do PJe, perícias e audiências, agenda e prazos (do CRM);
 //             e os PDFs mais recentes da pasta do cliente no Drive (F890); esforço alto, devolve { texto, bases } e cada uso fica em zap_ia_aprofundar
@@ -110,9 +111,13 @@ export function promptDocumento(casos: Caso[], pedidos: string[]) {
     `Se não der para ler o arquivo, diga isso no motivo e deixe caso_id vazio.`;
 }
 // F479 · os números do texto (data, valor, protocolo, telefone) não passam pelo modelo: saem como ⟦n⟧ e voltam iguais
+// F1258 · extrator único: o mesmo regex guarda os números e confere a saída do Indicar
+const RX_NUM = /\d[\d.,\-/:]*\d|\d/g;
+export const numerosDe = (txt: unknown) => String(txt ?? "").match(RX_NUM) || [];
+// o mesmo número repetido leva a mesma marca (a caixa do Indicar junta os campos e o texto livre)
 export function guardarNumeros(txt: string) {
   const nums: string[] = [];
-  const sem = String(txt ?? "").replace(/\d[\d.,\-/:]*\d|\d/g, (m) => `⟦${nums.push(m)}⟧`);
+  const sem = String(txt ?? "").replace(RX_NUM, (m) => `⟦${(nums.indexOf(m) + 1) || nums.push(m)}⟧`);
   return { sem, nums };
 }
 export const devolverNumeros = (txt: string, nums: string[]) =>
@@ -174,13 +179,121 @@ export function promptIndicar(nome: string, casos: string[], conversa: string, i
 export type Dossie = { casos: string[]; anotacoes: string[]; andamentos: string[]; eventos: string[]; agenda: string[]; prazos: string[]; documentos?: string[]; drive?: string[]; citado?: string; honorarios?: string[] };
 // F890 · conversa sem ficha (parente, vizinho) que fala de outra pessoa: nomes próprios das mensagens do contato,
 // fora o nome do próprio contato no WhatsApp; o handler procura cada um em clientes e só aceita quem casar sozinho
-const NAO_NOME = new Set("Bom Boa Dia Tarde Noite Obrigada Obrigado Doutor Doutora Senhor Senhora Ela Ele Meu Minha Sim Não Nao Ok Oi Olá Ola Por Favor Ainda Hoje Amanhã Ontem Inss Meu Gov Deus Graças Gracas Quando Qual Como Onde Porque Mas Então Entao Também Tambem Tudo Bem Segunda Terça Quarta Quinta Sexta Sábado Domingo Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro Pix Banco Caixa Itaú Itau Bradesco".split(" "));
+const NAO_NOME = new Set("Bom Boa Dia Tarde Noite Obrigada Obrigado Doutor Doutora Senhor Senhora Dona Seu Prezado Prezada Sra Ela Ele Meu Minha Sim Não Nao Ok Oi Olá Ola Por Favor Ainda Hoje Amanhã Ontem Inss Meu Gov Deus Graças Gracas Quando Qual Como Onde Porque Mas Então Entao Também Tambem Tudo Bem Segunda Terça Quarta Quinta Sexta Sábado Domingo Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro Pix Banco Caixa Itaú Itau Bradesco".split(" "));
 export function nomesCitados(textos: string[], contato = "") {
   const fora = new Set(String(contato).split(/\s+/).map((x) => x.toLowerCase()));
   const c = new Set<string>();
   for (const t of textos) for (const w of String(t || "").match(/(?<![\p{L}])\p{Lu}\p{Ll}{3,}/gu) || [])
     if (!NAO_NOME.has(w) && !fora.has(w.toLowerCase())) c.add(w);
   return [...c].slice(0, 6);
+}
+// ── F1258 · conferência determinística do Indicar (pedido do Paulo, 14.12.2026) ──────────────────────────────
+// A saída não pode trazer número, data, hora, mês ou dia por extenso, tempo relativo, nome ou valor que a indicação
+// não tem, nem frase de consequência jurídica. Exceções: o endereço e o horário do escritório, a saudação, o primeiro
+// nome do cliente e o dos colegas (o "Dr. ... informou" do prompt).
+const semAcento = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const digitos = (t: unknown) => (String(t ?? "").match(/\d+/g) || []).map((d) => String(Number(d)));
+// o endereço e o horário do escritório (promptIndicar) saem do texto antes da conferência; o 7 e o 17 soltos não passam
+const H_ESC = String.raw`\s*(?:h(?:oras|00)?|:00)`;
+export const RX_FIXO_ESCRITORIO = new RegExp(String.raw`Rua Rui Barbosa,?\s*(?:n[º°o.]*\s*)?663|(?:d[ae]s\s+)?(?<!\d)0?7${H_ESC}\s+(?:[àa]s|at[ée])\s+17${H_ESC}`, "giu");
+const NOME_ESCRITORIO = new Set("rua rui barbosa centro monte alto assistente virtual escritorio doutor doutora dr dra sr sra senhor senhora dona pericia medica agencia inss instituto nacional seguro social previdencia justica federal juizado especial tribunal regional recursal turma conselho recursos gov whatsapp".split(" "));
+const RX_TEMPO = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|domingo|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|segunda(?!\s+via)|terca|quarta|quinta|sexta|depois de amanha|amanha|hoje|ontem|semana que vem|proxima semana|mes que vem|proximo mes|daqui a|em breve|logo|prazo|(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|sessenta|noventa|cem|alguns|algumas|poucos|poucas) (?:dias?|semanas?|mes|meses|anos?))\b/g;
+// frase de consequência jurídica (o que só o advogado diz, e nunca como certeza)
+export const RX_CONSEQ = /(?<!\p{L})(?:garantid[oa]s?|vai ganhar|ganhar[aá]|tem direito|ter[aá] direito|direito a[os]?|atrasados|retroativ[oa]s?|valor(?:es)?|(?:ser[aá]|vai ser|deve ser|tende a ser) (?:concedid|aprovad|deferid)[oa]s?|com certeza|certamente|favor[aá]ve(?:l|is)|desde o (?:pedido|requerimento))(?!\p{L})|r\$/giu;
+// palavras de inicial maiúscula fora do começo da frase (o começo da frase é maiúsculo por regra, e não nome)
+function nomesNoMeio(t: string) {
+  const r: string[] = [];
+  for (const frase of String(t || "").replace(/\b(Dra?|Sra?)\./g, "$1").split(/[.!?:;\n]+/)) {   // "Dr. Marcos" não abre frase
+    const ws = frase.trim().split(/[\s,()"]+/).filter(Boolean);
+    for (const w of ws.slice(1)) if (/^\p{Lu}\p{Ll}{2,}$/u.test(w) && !NAO_NOME.has(w)) r.push(w);
+  }
+  return r;
+}
+export function conferirIndicacao(saida: string, entrada: string, permitidos: { numeros?: string[]; nomes?: string[] } = {}) {
+  const sobram: string[] = [], faltam: string[] = [];
+  saida = String(saida ?? "").replace(RX_FIXO_ESCRITORIO, " ");
+  const ent = semAcento(entrada), sai = semAcento(saida);
+  const numsEnt = new Set([...digitos(entrada), ...(permitidos.numeros || []).flatMap(digitos)]);
+  for (const n of numerosDe(saida)) if (digitos(n).some((d) => !numsEnt.has(d)) && !sobram.includes(n)) sobram.push(n);
+  const numsSai = new Set(digitos(saida));
+  for (const n of numerosDe(entrada)) if (digitos(n).some((d) => !numsSai.has(d))) faltam.push(n);
+  for (const w of sai.match(RX_TEMPO) || []) if (!new RegExp(`\\b${w}\\b`).test(ent) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
+  const palavrasEnt = new Set(ent.split(/[^\p{L}]+/u));
+  const nomesOk = new Set((permitidos.nomes || []).map(semAcento).filter(Boolean));
+  for (const w of nomesNoMeio(saida)) {
+    const x = semAcento(w);
+    if (!palavrasEnt.has(x) && !nomesOk.has(x) && !NOME_ESCRITORIO.has(x) && !sobram.includes(`"${w}"`)) sobram.push(`"${w}"`);
+  }
+  for (const f of saida.match(RX_CONSEQ) || []) {
+    if (/^valor/i.test(f) && ent.includes("r$")) continue;   // o valor em reais veio da indicação
+    if (!ent.includes(semAcento(f)) && !sobram.includes(`"${f}"`)) sobram.push(`"${f}"`);
+  }
+  return { sobram, faltam };
+}
+// cada marca ⟦n⟧ volta ao menos uma vez (número repetido tem marca só) e nenhuma é inventada
+export function marcasErradas(r: string, n: number) {
+  const vistas = (String(r ?? "").match(/⟦(\d+)⟧/g) || []).map((m) => Number(m.slice(1, -1)));
+  const erradas: number[] = [];
+  for (let i = 1; i <= n; i++) if (!vistas.includes(i)) erradas.push(i);
+  for (const v of vistas) if (v < 1 || v > n) erradas.push(v);
+  return erradas;
+}
+// avisos: a indicação contradiz o que o caso registra; não bloqueiam, mas o texto vai como sugestão ("Ver antes")
+export const ORIGENS_ANOTACAO = new Set(["app", "todo", "mcp", "whatsapp", "zap_resumo", "zap_promessa", "indicar"]);
+// o que não é andamento de portal: a mesma lista do andamento_vigente (f1258_indicar_ia.sql)
+export const NAO_PORTAL = new Set([...ORIGENS_ANOTACAO, "dou"]);
+const RX_ATO = /(per[ií]cia|audi[eê]ncia|avalia[cç][aã]o social|julgamento|atendimento)/i;
+export type Campos = { tipo?: string; caso_id?: string; ato?: string; data?: string; hora?: string; local?: string; situacao?: string; documento?: string; texto?: string; pergunta?: string };
+export type AndCampo = { caso_id?: string; origem: string; criado_em: string; texto?: string | null };
+export function avisosIndicacao(c: Campos | null | undefined, ands: AndCampo[], agora = new Date()) {
+  const av: { fato: string; em: string; origem: string; motivo: string }[] = [];
+  if (!c?.tipo || !c.caso_id || !Array.isArray(ands)) return av;   // sem caso escolhido não se mistura o de outro caso
+  const doCaso = ands.filter((a) => a.caso_id === c.caso_id)
+    .sort((p, q) => Date.parse(q.criado_em) - Date.parse(p.criado_em));
+  const linha = (a: AndCampo, motivo: string) => ({ fato: String(a.texto || "").replace(/\s+/g, " ").trim().slice(0, 300), em: a.criado_em, origem: a.origem, motivo });
+  const ato = (String(c.ato || "") + " " + String(c.pergunta || "")).match(RX_ATO)?.[1];
+  const m = String(c.data || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (c.tipo === "data_ato" && ato && m) {
+    const raiz = semAcento(ato).slice(0, 5);
+    const f = doCaso.find((a) => semAcento(a.texto).includes(raiz) && /\b\d{1,2}\/\d{1,2}\b/.test(String(a.texto || "")));
+    // o andamento pode trazer mais de uma data (publicação e ato): só avisa se nenhuma bate com a informada
+    const ds = f ? [...String(f.texto).matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)] : [];
+    const bate = (d: RegExpMatchArray) => Number(d[1]) === Number(m[3]) && Number(d[2]) === Number(m[2]) && !(d[3] && d[3].length === 4 && d[3] !== m[1]);
+    if (ds.length && !ds.some(bate)) av.push(linha(f!, `o caso registra outra data para ${ato.toLowerCase()}`));
+  }
+  // só a data e a situação podem estar desatualizadas pelo portal (documento e outro assunto não divergem dele)
+  const ultAnot = doCaso.find((a) => ORIGENS_ANOTACAO.has(a.origem)), ultPortal = doCaso.find((a) => !NAO_PORTAL.has(a.origem));
+  if ((c.tipo === "data_ato" || c.tipo === "situacao") && ultPortal && !av.some((x) => x.em === ultPortal.criado_em) && (!ultAnot || Date.parse(ultPortal.criado_em) > Date.parse(ultAnot.criado_em)) && agora.getTime() - Date.parse(ultPortal.criado_em) < 30 * 864e5)
+    av.push(linha(ultPortal, "há andamento do portal mais recente que a última anotação do caso"));
+  return av;
+}
+// F1258 · fato aprendido: só os campos (nunca o texto redigido), com validade; pagamento e consequência jurídica não viram fato
+const dBR = (iso: string) => { const [a, m, d] = iso.split("-"); return `${d}/${m}/${a}`; };
+export function fatoDe(c: Campos | null | undefined, agora = new Date()) {
+  if (!c?.caso_id || !/^[0-9a-f-]{36}$/i.test(c.caso_id)) return null;
+  const hoje = new Date(agora.getTime() - 3 * 3600e3).toISOString().slice(0, 10);   // Brasília (UTC-3)
+  const limpa = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+  let corpo = "", validade = "30d", vale_ate: string | null = new Date(agora.getTime() + 30 * 864e5).toISOString();
+  if (c.tipo === "data_ato") {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(c.data || ""))) return null;
+    const [a, m, d] = c.data!.split("-").map(Number);
+    corpo = `${limpa(c.ato) || "compromisso"} em ${dBR(c.data!)}${/^\d{1,2}:\d{2}$/.test(String(c.hora || "")) ? ` às ${c.hora}` : ""}${limpa(c.local) ? `, local: ${limpa(c.local)}` : ""}`;
+    validade = "data"; vale_ate = new Date(Date.UTC(a, m - 1, d + 1, 3)).toISOString();   // 00h de Brasília do dia seguinte
+  } else if (c.tipo === "situacao") {
+    if (!limpa(c.situacao)) return null;
+    corpo = `situação: ${limpa(c.situacao)}${limpa(c.texto) ? `; ${limpa(c.texto)}` : ""}`;
+    validade = "situacao"; vale_ate = null;   // vale até chegar andamento de portal mais novo no caso
+  } else if (c.tipo === "documento") {
+    if (!limpa(c.documento)) return null;
+    corpo = `documento pedido: ${limpa(c.documento)}`;
+  } else if (c.tipo === "outro") {
+    if (!limpa(c.texto)) return null;
+    corpo = limpa(c.texto);
+  } else return null;
+  RX_CONSEQ.lastIndex = 0;
+  if (RX_CONSEQ.test(corpo)) return null;
+  // em: o instante da redação, que a tela grava em criado_em (andamento de portal chegado depois vence o fato de situação)
+  return { caso_id: c.caso_id, texto: `Informado ao cliente em ${dBR(hoje)} (Indicar à IA): ${corpo}`, validade, vale_ate, em: agora.toISOString() };
 }
 const bloco = (t: string, l: string[], max = 600) => `<${t}>\n${l.map((x) => mascarar(x).slice(0, max)).join("\n\n") || "nada registrado"}\n</${t}>`;
 // F579 · o documento que decide (laudo, comunicação de decisão, sentença, acórdão, carta de concessão), lido pelo texto
@@ -435,7 +548,7 @@ if (typeof Deno !== "undefined") {
         convId = msg.conversa_id;
       }
       if (!uuid(convId)) return json({ erro: "conversa_id inválido" }, 400);
-      const [conv] = await ler(`zap_conversas?select=id,cliente_id,nome_perfil&id=eq.${convId}`);
+      const [conv] = await ler(`zap_conversas?select=id,cliente_id,nome_perfil,contato_nome&id=eq.${convId}`);
       if (!conv) return json({ erro: "conversa não encontrada" }, 404);
       let cliId = conv.cliente_id, citado = "";
       if (!cliId && m.acao === "aprofundar") {
@@ -465,12 +578,30 @@ if (typeof Deno !== "undefined") {
         if (ind.length > 2000) return json({ erro: "indicação maior que 2.000 caracteres" }, 400);
         const msgs: Msg[] = (await ler(`zap_mensagens?select=direcao,por_bot,tipo,texto,encaminhada,criado_em&conversa_id=eq.${convId}&order=seq.desc&limit=30`)).reverse();
         const { sem, nums } = guardarNumeros(ind);
+        const [cf] = await ler(`config_app?select=valor&chave=eq.zap_indicar_conferencia`);
+        const conferir = String(cf?.valor || "nao") === "sim";   // F1258 · nasce desligado; liga após o teste pela assinatura
         const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
-        if (nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`))) return json({ erro: "a IA perdeu um número da indicação; nada foi enviado" }, 422);
+        if (conferir ? marcasErradas(r, nums.length).length : nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`)))
+          return json({ erro: "a IA perdeu ou inventou um número da indicação; nada foi enviado" }, 422);
         // F1167 · o pedido do "Pedir à IA" da ficha abre com a saudação do horário de Brasília e o primeiro nome (Paulo, 09.12.2026)
         // F1201 · saudação errada para a hora ("bom dia" à tarde) é trocada pela de Brasília
         const pronto = devolverNumeros(r, nums);
-        return json({ texto: m.saudar ? comSaudacao(pronto, primeiroNome(cli?.nome)) : saudacaoCerta(pronto) });
+        // F1258 · campos fechados da caixa do Indicar ({tipo, caso_id, data...}); o caso precisa ser do cliente
+        const campos: Campos | null = m.campos && typeof m.campos === "object" ? { ...m.campos, caso_id: casos.some((k) => k.id === m.campos.caso_id) ? m.campos.caso_id : undefined } : null;
+        let avisos: ReturnType<typeof avisosIndicacao> = [];
+        if (conferir) {
+          const colegas = await ler("colaboradores?select=nome&ativo=eq.true");
+          // todos os nomes do cliente (Ana Paula) e do contato (o parente que escreve), o primeiro do colaborador e dos colegas
+          const todos = (s: unknown) => String(s ?? "").split(/\s+/).filter(Boolean);
+          const cfr = conferirIndicacao(pronto, ind, { nomes: [...todos(cli?.nome), ...todos(conv.contato_nome), ...todos(conv.nome_perfil), primeiroNome(eu?.nome),
+            ...(Array.isArray(colegas) ? colegas : []).map((x: { nome?: string }) => primeiroNome(x.nome))] });
+          if (cfr.sobram.length || cfr.faltam.length) return json({ erro: `a IA ${cfr.sobram.length ? `acrescentou ${cfr.sobram.join(", ")}` : `tirou ${cfr.faltam.join(", ")}`}, que a indicação não traz; nada foi enviado`, ...cfr }, 422);
+          if (campos && casos.length) {
+            const ands = await ler(`andamentos?select=caso_id,origem,criado_em,texto&caso_id=in.(${casos.map((k) => k.id).join(",")})&excluir=is.false&order=criado_em.desc&limit=80`);
+            avisos = avisosIndicacao(campos, Array.isArray(ands) ? ands : []);
+          }
+        }
+        return json({ texto: m.saudar ? comSaudacao(pronto, primeiroNome(cli?.nome)) : saudacaoCerta(pronto), avisos, fato: fatoDe(campos) });
       }
 
       if (m.acao === "anotar") {
