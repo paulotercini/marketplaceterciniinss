@@ -1451,7 +1451,7 @@ async function pcliResponder(p, concluir){
   if(!concluir && !txt) return aviso("Escreva a resposta");
   if(tq.it.tc){   // a tarefa do CRM: a resposta fica ligada à anotação e a tarefa se conclui pela linha do cartão (com Desfazer)
     if(txt){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); } }
-    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true); }
+    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true, !!txt); }
     else { aviso("Resposta anotada", false); repintaExt(k); pcliMontar(); }
     return;
   }
