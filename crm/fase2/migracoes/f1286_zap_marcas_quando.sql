@@ -1,4 +1,4 @@
--- F1284 · as marcas da conversa (F493) usam a hora da mensagem no WhatsApp, e não a hora em que entrou no banco:
+-- F1286 · as marcas da conversa (F493) usam a hora da mensagem no WhatsApp, e não a hora em que entrou no banco:
 -- a mensagem antiga trazida do celular (histórico) contava como resposta recente da equipe e escondia a pergunta sem resposta.
 create or replace function public.zap_marcas_conversa() returns trigger
 language plpgsql security definer set search_path = public as $$

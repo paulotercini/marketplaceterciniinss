@@ -135,24 +135,41 @@ function tqDesenhar(casoId){
 async function novaTarefaPreCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso()) return;
   // F1254 · + Tarefa em todo caso (pedido do Paulo, 13.12): uma ou mais pessoas fazem, cada uma com a sua linha na mesma data
+  // F1285 · acessórios do + Tarefa (plano anotação × tarefa, 14.12): prazo fatal (fora do pré-caso), repetir e até três providências com data própria
+  const pre = ehPreCaso(k);
   const v = await pedirPc("Nova tarefa", `<label>Tarefa <input type="text" data-pcm="titulo" maxlength="160" required placeholder="ex.: ligar para conferir o CNIS"></label>
     <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>
-    <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>`, "Criar");
+    <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>
+    ${pre ? "" : `<label class="conta-ck"><input type="checkbox" data-pcm="fatal" value="1" onchange="document.getElementById('tq-rep').disabled=this.checked"> Prazo fatal (o caso vai a 🗓 Tarefas com Prazo)</label>`}
+    <label>Repetir <select id="tq-rep" data-pcm="rep">${REPETIR_OPC.map(([c,t])=>`<option value="${c}">${esc(t)}</option>`).join("")}</select></label>
+    <details class="tq-provs"><summary>+ Providência</summary>${[1,2,3].map(i=>`<div class="tq-prov"><input type="text" data-pcm="prov${i}" maxlength="160" aria-label="Providência ${i}" placeholder="providência ${i}"><input type="date" data-pcm="prov${i}d" min="${hoje()}" aria-label="Data da providência ${i}"></div>`).join("")}</details>`, "Criar");
   if(!v) return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v.prazo || "")) return aviso("Informe a data da tarefa");
+  const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
+  if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return aviso("Informe a data de cada providência");
   const quem = (v.quem || eu.id).split(",").filter(Boolean);
+  const fatal = !pre && v.fatal==="1", repetir = fatal ? null : regraRepetir(v.rep);
   let and;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:v.titulo, ao_todo:true})}) || [];   // F1022 · a anotação vai ao To Do
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:fatal ? `⏰ [PRAZO ${fmt(v.prazo)}] ${v.titulo}` : v.titulo, ao_todo:true})}) || [];   // F1022 · a anotação vai ao To Do
     const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})))}) || [];
+      body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.prazo,
+        natureza:fatal ? "fatal" : "compromisso", ...(repetir ? {repetir} : {})})))}) || [];
     tfs.forEach(tarefaNaMemoria);
   }catch(e){
     // sem a tarefa, a anotação que nasceu para ela sai também: o "tente de novo" não deixa anotação repetida
     if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     return aviso("Não gravei a tarefa — tente de novo");
   }
+  if(fatal) await marcarTarefaComPrazo(casoId, v.prazo);
+  // F990 · cada providência é resposta da tarefa, com tarefa própria para quem faz
+  for(const p of provs) try{
+    const [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:and.id, todo_sync:true})});
+    for(const id of quem) tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id,
+      lembrar_em:p.d, natureza:"compromisso", todo_lembrar:p.d}));
+  }catch(e){ aviso("⚠ uma providência não gravou: "+String(e.message||e).slice(0,80)); }
   if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   aviso("Tarefa criada ✔", false);
   await tqCarregar(k); repintarFicha();

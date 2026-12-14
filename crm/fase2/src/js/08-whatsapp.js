@@ -1161,7 +1161,7 @@ const ZAP_CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado ce
   "deus abençoe abencoe graças gracas a o e confirmado entendi entendido doutor doutora dr dra então entao tchau dia tarde noite boa vou estarei eu "+
   "tudo bem ótimo otimo legal joia jóia tranquilo abraço abraços abraco abracos de nada pela pelo atenção atencao "+
   "obga obgd igualmente semana todos vocês voces você voce para pra também tambem").split(" "));   // F841
-// F1284 · lida mas sem resposta da equipe continua em Novas: o cliente escreveu depois da última resposta humana, e o que escreveu
+// F1286 · lida mas sem resposta da equipe continua em Novas: o cliente escreveu depois da última resposta humana, e o que escreveu
 // não é só cortesia, ou ninguém da equipe respondeu desde que a conversa abriu (pedido do Paulo de 14.12.2026)
 // shortcut: só mensagens dos últimos 7 dias, para as antigas paradas (dezenas no Paulo e no Marcos) não lotarem Novas; ampliar se a equipe zerar o acervo
 const aguardaEquipeZap = c => !!c.ultima_entrada_em && c.ultima_entrada_em > (c.ultima_resposta_em||"")
@@ -1219,7 +1219,7 @@ function pintarListaZap(){
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
-                       // F1285 · as minhas paradas há mais de 7 dias, que a F1284 deixa fora de Novas (pedido do Paulo de 14.12.2026)
+                       // F1287 · as minhas paradas há mais de 7 dias, que a F1286 deixa fora de Novas (pedido do Paulo de 14.12.2026)
                        : f==="semresp" ? meu(c)&&semResp24Zap(c)&&!naAba("novas",c)
                        : f==="retornos" ? !!retornoDe(c)
                        // F1256 · Equipe (antiga Todas): só as abertas dos colegas; as minhas ficam em Novas/Minhas, as sem atendente em Pendentes e Com a IA (pedido do Paulo de 13.12.2026)

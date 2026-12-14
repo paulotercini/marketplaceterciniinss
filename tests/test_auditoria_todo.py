@@ -125,6 +125,7 @@ def test_parcelas_ausente_situacao_a_mais_e_aberta_de_tarefa_concluida():
                           parcelas=[["i1", "aberto", cid], ["i2", "aberto", cid], ["i9", "aberto", cid]])
     assert tipos(linhas) == ["parcela_a_mais", "parcela_ausente", "parcela_situacao"]
     assert resumo["parcelas_abertas_de_tarefa_concluida"] == 2
+    assert resumo["total"] == 2 and resumo["listas"]["💵 Pagamentos"]["divergencias"] == 2   # F1282 · a mais no CRM não conta
 
 
 def test_lembrete_com_data_congelada_desligado_e_anotacoes():
@@ -163,8 +164,21 @@ def test_o_que_so_o_crm_tem():
     linhas, _ = roda([t("🌻 INSS", f"Outra #{CPF2}", cpf=CPF2, id="viva")],
                      casos=[["kc", None, cid, "inss", "🌻 INSS", None, False],
                             caso_banco("sumiu", fase="judicial", lista="👪 Judicial"),
-                            caso_banco("viva")])
+                            caso_banco("viva", cpf=CPF2)])
     assert tipos(linhas) == ["so_no_crm", "tarefa_sumiu"]
+
+
+def test_f1285_precaso_e_caso_extra_do_cliente_nao_contam():
+    c1, c2 = migrar.uid("cliente", "cpf", CPF1), migrar.uid("cliente", "cpf", CPF2)
+    linhas, resumo = roda([t("🌻 INSS", f"Cliente Teste #{CPF1}", cpf=CPF1, id="viva")],
+                          casos=[caso_banco("viva"),
+                                 ["extra", None, c1, "judicial", "👪 Judicial", None, False],
+                                 ["pre", None, c2, "escritorio", "🙋 Escritório", None, False],
+                                 ["solto", None, c2, "inss", None, None, False]],
+                          clientes=[c1, c2], pre_casos=["pre"])
+    por = {l["caso_id"]: l["tipo"] for l in linhas if l["tipo"].startswith("so_no_crm")}
+    assert por == {"extra": "so_no_crm_por_regra", "pre": "so_no_crm_por_regra", "solto": "so_no_crm"}
+    assert resumo["total"] == 1
 
 
 def test_lista_fora_do_mapa_sem_cpf_vira_tarefa_particular():

@@ -173,6 +173,36 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       semProximoPasso({id:"sp-jud", ...b, origem_lista:"👪 Judicial", cliente_id:"cli-sp2"}), semProximoPasso({id:"sp-inss", ...b, origem_lista:"🌻 INSS", cliente_id:"cli-sp2", prazo:"2027-02-01"})];
     D.casos.pop(); return r; });
   conf("F1259 · Sem próximo passo: o pré-caso segue a data do To Do do cliente; sem data entra; Judicial e caso com data ficam fora", JSON.stringify(sp) === "[false,true,false,false]");
+  // F1285 · selo Tarefa nas linhas de Andamentos
+  await p.evaluate(() => abrirFicha(clienteAberto)); await p.waitForTimeout(500);
+  conf("F1285 · a anotação que gerou tarefa leva o selo Tarefa em Andamentos", await p.locator(".db-desp .db-selo").count() > 0);
+  // F1285 · + Tarefa com prazo fatal e providência
+  const nA = T.andamentos.length, nT = T.andamento_tarefas.length;
+  await p.evaluate(k => { novaTarefaPreCaso(k); }, k1.id); await p.waitForSelector("#pcm-ok");
+  await p.fill('[data-pcm="titulo"]', "Recurso ordinário"); await p.fill('[data-pcm="prazo"]', iso(20));
+  await p.check('[data-pcm="fatal"]');
+  conf("F1285 · prazo fatal desliga o Repetir", await p.locator("#tq-rep").isDisabled());
+  await p.click(".tq-provs summary"); await p.fill('[data-pcm="prov1"]', "Pedir o PPP"); await p.fill('[data-pcm="prov1d"]', iso(5));
+  await p.click("#pcm-ok"); await p.waitForTimeout(800);
+  const andF = T.andamentos.slice(nA).find(a => /^⏰ \[PRAZO/.test(a.texto || "")), prov = T.andamentos.slice(nA).find(a => a.texto === "↳ Pedir o PPP");
+  const tfsF = T.andamento_tarefas.slice(nT);
+  conf("F1285 · + Tarefa com prazo fatal grava a tarefa fatal e leva o caso a Tarefas com Prazo", !!andF && tfsF.some(t => t.andamento_id === andF.id && t.natureza === "fatal")
+    && await p.evaluate(k => D.casoPorId.get(k).prazo, k1.id) === iso(20));
+  conf("F1285 · a providência vira resposta com tarefa própria na data dela", !!prov && prov.responde_a === andF.id && tfsF.some(t => t.andamento_id === prov.id && t.lembrar_em === iso(5)));
+  const nT2 = T.andamento_tarefas.length;
+  await p.evaluate(k => { novaTarefaPreCaso(k); }, k1.id); await p.waitForSelector("#pcm-ok");
+  await p.fill('[data-pcm="titulo"]', "Conferir o CNIS"); await p.fill('[data-pcm="prazo"]', iso(7)); await p.selectOption("#tq-rep", "1m");
+  await p.click("#pcm-ok"); await p.waitForTimeout(800);
+  conf("F1285 · + Tarefa com Repetir grava a regra", T.andamento_tarefas.slice(nT2).some(t => t.repetir && t.repetir.n === 1 && t.repetir.un === "m"));
+  // F1285 · anotação rápida com o caso escolhido oferece concluir o retorno aberto
+  const linhaR = await p.evaluate(k => retornoDaLinha(k).map(t => t.id), k1.id);
+  await p.evaluate(() => anotacaoRapida(null, clienteAberto)); await p.waitForSelector("#ar-caso");
+  await p.selectOption("#ar-caso", k1.id); await p.waitForTimeout(200);
+  const temCk = await p.locator("#ar-passo-ck").count() === 1;
+  await p.check("#ar-passo-ck"); await p.fill("#ar-texto", "Cliente avisado");
+  await p.evaluate(() => salvarAnotacaoRapida()); await p.waitForTimeout(800);
+  conf("F1285 · anotação rápida: Concluir dá baixa no retorno aberto do caso", temCk && linhaR.length > 0 && linhaR.every(id => !!T.andamento_tarefas.find(t => t.id === id).concluida_em));
+  conf("F1285 · sem retorno aberto, a caixa não aparece", await p.evaluate(() => passoCkHtml(null, "x") === ""));
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c2, k2));
   await p.waitForTimeout(500);

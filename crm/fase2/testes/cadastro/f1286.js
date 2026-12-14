@@ -1,11 +1,11 @@
-// F1284 · conversa lida mas sem resposta da equipe continua em Novas (pedido do Paulo, 14.12.2026): a cortesia depois
+// F1286 · conversa lida mas sem resposta da equipe continua em Novas (pedido do Paulo, 14.12.2026): a cortesia depois
 // de uma resposta humana vai a Minhas; a pergunta lida e não respondida, ou a conversa que ninguém respondeu desde que abriu, fica em Novas. Dados fictícios.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO, EU } = require("./fixturas");
 const SUPA = "https://ficticio.supabase.co";
 const ha = min => new Date(Date.now() - min * 60000).toISOString();
-const Z = n => `d1284000-0000-0000-0000-00000000000${n}`;
+const Z = n => `d1286000-0000-0000-0000-00000000000${n}`;
 const base = { atendente_id: EU, status: "aberta", nao_lidas: 0 };
 const T = {
   zap_conversas: [
@@ -53,10 +53,10 @@ const T = {
     conf("pergunta lida depois da resposta: fica em Novas", nv.includes("Cliente Pergunta") && !mi.includes("Cliente Pergunta"));
     conf("cortesia depois da resposta: vai a Minhas", mi.includes("Cliente Cortesia") && !nv.includes("Cliente Cortesia"));
     conf("pergunta com mais de 7 dias não lota Novas", mi.includes("Cliente Antigo") && !nv.includes("Cliente Antigo"));
-    conf("F1285 · faixa em Minhas conta a conversa parada há mais de 7 dias", /1 conversa sem resposta da equipe há mais de 7 dias/.test(await p.textContent(".zl-semresp")));
+    conf("F1287 · faixa em Minhas conta a conversa parada há mais de 7 dias", /1 conversa sem resposta da equipe há mais de 7 dias/.test(await p.textContent(".zl-semresp")));
     await p.click(".zl-semresp"); await p.waitForTimeout(150);
     const sr = await p.textContent(".zl-lista");
-    conf("F1285 · Ver lista só a parada", sr.includes("Cliente Antigo") && !sr.includes("Cliente Cortesia") && !sr.includes("Cliente Respondido"));
+    conf("F1287 · Ver lista só a parada", sr.includes("Cliente Antigo") && !sr.includes("Cliente Cortesia") && !sr.includes("Cliente Respondido"));
     conf("respondida depois da última mensagem: vai a Minhas", mi.includes("Cliente Respondido") && !nv.includes("Cliente Respondido"));
     await ctx.close();
   }
