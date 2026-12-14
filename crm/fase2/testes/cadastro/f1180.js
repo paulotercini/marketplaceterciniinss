@@ -337,9 +337,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && await p.evaluate(() => !!document.querySelector('.painel.ativo .un-tq .tq-it:has(button[onclick^="unConcluirTq"])')));
   banco.escritas.length = 0;
   await p.click('.painel.ativo .un-tq .tq-it:has-text("pedir o CNIS atualizado") button:has-text("Feita")');
+  await p.waitForSelector("#pcm-ok");
+  // F1259 · a conclusão pede o resultado e o próximo passo; sem data, conclui sem próximo passo
+  conf("F1259 · Feita abre a janela com Resultado e Próximo passo", await p.evaluate(() => !!document.querySelector('[data-pcm="resultado"]') && !!document.querySelector('.tq-passo [data-pcm="data"]')));
+  await p.click("#pcm-ok");
   await p.waitForTimeout(900);
   const wTq = banco.escritas.find(x => x.m === "PATCH" && x.t === "andamento_tarefas");
-  conf("Feita conclui a tarefa do caso em formação e ela sai da coluna", wTq && !!wTq.corpo.concluida_em && !/pedir o CNIS atualizado/.test(await txt(".un-tq")));
+  conf("Feita conclui a tarefa do caso em formação e ela sai da coluna", wTq && !!wTq.corpo.concluida_em && !/pedir o CNIS atualizado/.test(await txt(".un-tq"))
+    && !banco.escritas.some(x => x.m === "POST" && x.t === "andamento_tarefas"));
   await p.click("#aviso .aviso-bt");
   await p.waitForTimeout(900);
   conf("o Desfazer reabre a tarefa e ela volta à coluna", /pedir o CNIS atualizado/.test(await txt(".un-tq")));

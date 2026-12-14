@@ -72,7 +72,7 @@ async function perfil(navegador, porta, cargo) {
   const a = await perfil(nav, porta, "advogado");
   conf("advogado: sem a marca de anotação simples", !(await a.pg.evaluate(() => document.documentElement.hasAttribute("data-so-anotacao"))));
   conf("advogado: + Providência à vista", await a.vis(".esc-tgs .esc-tg"));
-  // F1257 · Liberar leva o nível 2 ao 3 e desliga o so_leitura do banco; Desfazer volta os dois
+  // F1281 · Liberar leva o nível 2 ao 3 e desliga o so_leitura do banco; Desfazer volta os dois
   const colB = () => a.banco.t.colaboradores.find(c => c.id === COL);
   colB().so_leitura = true;
   const lib = async ligar => a.pg.evaluate(async ([col, lg]) => { eu.papel = "admin";

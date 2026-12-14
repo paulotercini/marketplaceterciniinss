@@ -188,9 +188,15 @@ async function acompanharCaso(casoId){
   montarSidebar(); if(clienteAberto===c.id) repintarFicha();
 }
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
-async function tqConcluir(casoId, id, feita){
+async function tqConcluir(casoId, id, feita, jaAnotou){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
   const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id || (x.ids||[]).includes(id));
+  // F1259 · a conclusão pede o resultado (opcional, vira anotação) e o próximo passo (Paulo, 14.12.2026)
+  let passo = null;
+  if(feita && r && !r.repetir && k && r.natureza!=="todo"){
+    passo = await tqPedirPasso(r, jaAnotou);
+    if(!passo) return;
+  }
   const grava = async v => {
     // F1107 · a tarefa é uma só: quem concluir conclui para todos os atribuídos, como no Microsoft To Do
     await api(`/rest/v1/andamento_tarefas?id=${r ? tqFiltro(r) : "eq."+id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
@@ -200,7 +206,10 @@ async function tqConcluir(casoId, id, feita){
   try{
     if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
     await grava(feita ? new Date().toISOString() : null);
-    if(feita) avisoDesfazer("Providência concluída", ()=>grava(null).catch(()=>aviso("Não foi possível desfazer")));
+    const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
+    if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
+      for(const f of extra.desfaz) await f().catch(()=>{});
+      await grava(null).catch(()=>aviso("Não foi possível desfazer")); });
   }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
 // F1105 · Abrir: o painel do cliente à direita, sem fechar a ficha, com a anotação que traz o prazo em destaque e o Responder
@@ -230,3 +239,36 @@ function tqMarcar(texto, iso){
   const rx = new RegExp(`\\[PRAZO ${d}\\.${m}\\.${a}\\]|\\b0?${+d}/0?${+m}(/(${a}|${a.slice(2)}))?\\b`, "g");
   return t.replace(rx, s=>`<mark>${s}</mark>`);
 }
+
+// F1259 · a janela da conclusão: resultado em uma linha (opcional) e o próximo passo, com a mesma pessoa
+function tqPedirPasso(r, jaAnotou){
+  const atalho = (rot, d) => `<button type="button" class="btn-rap" onclick="const i=this.closest('.adr-modal').querySelector('[data-pcm=data]');i.value='${d}';i.dispatchEvent(new Event('change'))">${rot}</button>`;
+  return pedirPc("Concluir tarefa", `<p class="meio-sub">${esc(r.desc||"Tarefa")}</p>
+    ${jaAnotou ? "" : `<label>Resultado <input type="text" data-pcm="resultado" maxlength="300" placeholder="opcional: o que foi feito (vira anotação)"></label>`}
+    <fieldset class="tq-passo"><legend>Próximo passo</legend>
+      <div class="form-linha">${atalho("Hoje", hoje())}${atalho("Amanhã", maisDias(1))}${atalho("+7 dias", maisDias(7))}${atalho("+30 dias", maisDias(30))}</div>
+      <label>Data <input type="date" data-pcm="data" min="${hoje()}" aria-label="data do próximo passo (vazia: nenhum)"></label>
+      <label>O que fazer <input type="text" data-pcm="oque" maxlength="160" value="${esc(r.desc||"")}"></label>
+    </fieldset><p class="meio-sub">Sem data, a tarefa se conclui sem próximo passo.</p>`, "Concluir");
+}
+async function tqGravarPasso(k, r, v){
+  const desfaz = [], partes = [];
+  const origem = r.andamento_id || (r.andamentos && r.andamentos.id) || null;
+  try{
+    if(v.resultado){ desfaz.push(await notaNoCaso(k, "✔ "+v.resultado, origem)); partes.push("resultado anotado"); }
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v.data||"")){
+      const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:v.oque || r.desc || "Próximo passo", ao_todo:true, ...(origem?{responde_a:origem}:{})})}) || [];
+      const quem = (r.quem && r.quem.length ? r.quem : [eu.id]);
+      const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.data, natureza:"compromisso"})))}) || [];
+      tfs.forEach(tarefaNaMemoria);
+      desfaz.push(async ()=>{ await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"});   // as tarefas saem junto (cascata)
+        D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id!==and.id)); });
+      partes.push(`próximo passo em ${fmtBarra(v.data)}`);
+    }
+  }catch(e){ aviso("⚠ o próximo passo não gravou: "+String(e.message||e).slice(0,80)); }
+  await tqCarregar(k);
+  return {desfaz, msg: partes.length ? " · "+partes.join(" · ") : ""};
+}
+

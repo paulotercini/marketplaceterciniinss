@@ -7978,7 +7978,11 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora-c{padding:0}
 .md-hora{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--texto2,var(--p-cinza-26));text-align:center;text-align-last:center;cursor:pointer;border-radius:8px}
 .md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
-.md-hora.passou{color:var(--p-vermelho-19)}
+.md-hora.passou{color:var(--p-ambar-3)}
+.md-hora-pl{display:block;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
+.md-ao-longo{margin-top:8px}
+.md-lin[draggable="true"]{cursor:grab}
+.md-lin.md-alvo{outline:2px dashed var(--azul,var(--p-petroleo-12));outline-offset:-2px}
 .md-hora:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px}
 /* F1180 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
 /* as colunas seguem a largura da ficha, não a da tela: com o Meu Dia aberto, três colunas apertariam */
@@ -8086,6 +8090,11 @@ html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:aut
 .tq-l2.tq-urg .pzc-dia{border-left-color:var(--p-vermelho-19)}
 /* F1254 · + Tarefa: quem faz em caixas de marcar, lado a lado */
 .tq-quem{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px}.tq-quem legend{padding:0;margin-bottom:4px}.tq-quem label{display:inline-flex;align-items:center;gap:6px}
+/* F1259 · linha Próximo passo do Escrever e janela da conclusão */
+html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
+.tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
+html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
@@ -8100,7 +8109,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.71</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.74</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13147,7 +13156,7 @@ function montarExt(el, it){
       <button type="button" class="ae-mini" data-ae="senha" title="Copiar a senha do Meu INSS"><span class="ae-rot">Meu </span>INSS <span class="ae-senha">…</span></button>
       <button type="button" class="ae-mini ae-zap" data-ae="zap" title="Abrir a conversa do WhatsApp ao lado">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button></span></div>
     <div class="ae-txt">Carregando a última anotação…</div>
-    <div class="ae-acoes">${[["abrir","Abrir","Abrir a ficha do cliente"],["anotar","Anotar","Escrever no caso, reagendar e atribuir"],["reagendar","Reagendar","Mudar a data"],["concluir","Concluir","Concluir a tarefa e tirar o prazo"]]
+    <div class="ae-acoes">${[["abrir","Abrir","Abrir a ficha do cliente"],["anotar","Anotar","Escrever no caso, reagendar e atribuir"],["reagendar","Reagendar","Mudar a data"],it.ev ? ["ciente","Ciente","Ciente: sai do seu Meu Dia de hoje; a perícia continua agendada"] : ["concluir","Concluir","Concluir a tarefa e tirar o prazo"]]
       .map(([a,r,t])=>`<button type="button" class="btn-mini" data-ae="${a}" title="${t}">${r}</button>`).join("")}</div>
     <div class="ae-painel" hidden></div>`;
   el.after(x); el.classList.add("ext-on"); el.setAttribute("aria-expanded","true");
@@ -13180,6 +13189,7 @@ async function acaoExt(x, a, b){
   if(a==="mais"){ const t = x.querySelector(".ae-txt"), c = t.querySelector(".ae-cab"); t.classList.add("todo"); t.innerHTML = (c?c.outerHTML:"") + esc(x._texto||""); x.querySelector(".ae-mais")?.remove(); return; }
   if(a==="cancelar"){ if(_ext) _ext.painel = ""; x.querySelector(".ae-painel").hidden = true; x.querySelector(".ae-acoes").hidden = false; return; }
   if(a==="anotar" || a==="reagendar" || a==="concluir") return painelExt(x, a, "");
+  if(a==="ciente"){ const it = x._it; _ext = null; fecharExt(); return marcarCiente(it); }
   if(a==="anotar-ok") return extAnotar(x);
   if(a==="concluir-ok") return extConcluir(x);
   if(b.dataset.data) return extReagendar(x, b.dataset.data);
@@ -13275,6 +13285,9 @@ async function extAnotar(x){
   const undos = [], feito = [];
   try{
     if(nota){ undos.push(await notaNoCaso(k, nota)); feito.push("Anotado"); }
+    // F1260 · "14h" na anotação do item de hoje grava a hora em que ele será cumprido
+    const hTxt = nota && horaDoTexto(nota);
+    if(hTxt && (mudaData ? data : it.data)===hoje() && chaveHora(it)){ await gravarHoraChave(chaveHora(it), hTxt); feito.push(`às ${hTxt}`); }
     if(mudaData){ const m = moverData(it, data); await m.p; undos.push(m.undo); feito.push(`reagendado para ${fmtBarra(data)}`); }
     if(mudaPara){ const u = await passarComDesfazer(k, para, x._atual); if(u){ undos.push(u); feito.push(`atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}`);
       if(para!==eu.id) api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify({de_id:eu.id, para_id:para, caso_id:k.id,
@@ -13625,6 +13638,7 @@ function pcliTarefa(el){
   p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:var(--sist)">P</span><span class="pcl-nome">${esc(t.titulo||"Tarefa")}</span></div>
       <div class="pcl-tags"><span class="pcl-tag">Tarefa pessoal</span></div></section>
+    ${podeGravarCaso() ? `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-dias">${equipeAtiva().map(c=>`<button type="button" class="esp-it${c.id===t.particular_de?" sel":""}" data-pc="tpara" data-id="${c.id}" aria-pressed="${c.id===t.particular_de}" title="${c.id===t.particular_de?"Tirar a atribuição":"Atribuir a "+esc(c.nome.split(" ")[0])}">${esc(c.nome.split(" ")[0])}</button>`).join("")}</div></section>` : ""}
     <section class="pcl-cx"><h3>Prazo<span class="pcl-tipo">Tarefa do escritório</span></h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
       ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
@@ -13638,6 +13652,12 @@ function pcliTarefa(el){
     if(a==="fechar") return fecharPainelCli();
     if(a==="outra") return p.classList.toggle("pcl-cal-on");
     if(a==="dia") return pcliReagendar(p, b.dataset.data);
+    // F1280 · a atribuição do lembrete sem cliente: tarefas.particular_de, de quem o Meu Dia mostra (Paulo, 14.12.2026)
+    if(a==="tpara"){ const antes = t.particular_de||null, para = b.dataset.id===antes ? null : b.dataset.id;
+      const grava = v => api(`/rest/v1/tarefas?id=eq.${t.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({particular_de:v})});
+      t.particular_de = para;
+      try{ await grava(para); }catch(err){ t.particular_de = antes; return aviso("Não gravou: tente de novo"); }
+      render(); pcliMontar(); return avisoDesfazer(para ? `Atribuído a ${D.colPorId.get(para).nome.split(" ")[0]}` : "Atribuição retirada", async ()=>{ t.particular_de = antes; await grava(antes); render(); pcliMontar(); }, 30000); }
     if(a==="anotar"){ const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(); if(!txt) return aviso("Escreva a anotação");
       const antes = t.anotacoes||[], grava = v => api(`/rest/v1/tarefas?id=eq.${t.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotacoes:v})});
       t.anotacoes = [...antes, {em:new Date().toISOString(), autor_id:eu.id, texto:txt}];
@@ -13730,7 +13750,7 @@ async function pcliResponder(p, concluir){
   if(!concluir && !txt) return aviso("Escreva a resposta");
   if(tq.it.tc){   // a tarefa do CRM: a resposta fica ligada à anotação e a tarefa se conclui pela linha do cartão (com Desfazer)
     if(txt){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); } }
-    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true); }
+    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true, !!txt); }
     else { aviso("Resposta anotada", false); repintaExt(k); pcliMontar(); }
     return;
   }
@@ -14082,8 +14102,8 @@ function quadroAnalises(k, ands){
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render
   // F1001 · a tarefa pessoal (sem cliente) abre o mesmo painel lateral do cliente (pedido do Paulo, 01.12.2026)
-  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli])").forEach(el=>{
-    el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check")) return; if(pcliLigado()) abrirPainelCli(el); };
+  document.querySelectorAll(".cartao.ag-linha[data-tarefa]:not([data-cli]),.cartao.md-lin[data-tarefa]:not([data-cli])").forEach(el=>{
+    el.onclick=e=>{ if(e.target.closest("[data-estrela],[data-conclui],.check,select,.md-sec")) return; if(pcliLigado()) abrirPainelCli(el); };
   });
   document.querySelectorAll(".cartao[data-cli]").forEach(el=>{
     // F150 · intenção de abrir: 100 ms parado em cima (ou o dedo encostou) já
@@ -16909,7 +16929,7 @@ function quantosNoAcervo(){
                      d.setDate(d.getDate()-dias); return d.toLocaleDateString("sv"); })();
   // 11.92 · ADM-04: o caso parado e sem ação conta uma vez só (antes as duas listas se somavam)
   return ativos().filter(k=>{ const u=ultimoRegistro(k); return !u || u<=lim
-    || (!k.prazo && !k.exigencia_prazo && !(D.tarefasPorCaso.get(k.id)||[]).length); }).length;
+    || semProximoPasso(k); }).length;
 }
 
 // ── F144 · A AGENDA DO VISUAL NOVO (mock do Paulo, 27.09.2026) ────────────
@@ -17289,7 +17309,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    ${visao==="meudia" && (!filtroDia || filtroDia===eu.id) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small></span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
+    ${visao==="meudia" && d===hj && (it.tc || minhaVisao()) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small>${(h=>h?`<small class="md-hora-pl">${h}</small>`:"")(horaDoItem(it))}</span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
@@ -17356,7 +17376,7 @@ function renderAgendaV10(qual){
   const em = n=>{ const x=new Date(hoje()+"T12:00:00"); x.setDate(x.getDate()+n); return x.toLocaleDateString("sv"); };
   const hj = hoje();
   let itens = planej || mdMostraVence() ? itensAgenda(col) : [];
-  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
+  if(!planej) itens = itens.filter(i=>i.data<=hj && contaNoDia(i, hj) && !cienteHoje(i));   // F1225 · hoje no topo, como no To Do; vencidas recolhidas ao final (Paulo, 12.12.2026; revê a F1190)
   else if(PZ_SO_TODO) itens = itens.filter(vencidaDoTodo);   // F872 · na transição o Planejado é o do To Do: sem mora, exigência, honorário e outros alertas do CRM (Paulo, 29.11.2026)
   let chipsNat = "";
   if(planej) chipsNat = blocoCarga(PZ_SO_TODO ? itensAgenda(null).filter(vencidaDoTodo) : itensAgenda(null));
@@ -17466,6 +17486,7 @@ function renderAgendaV10(qual){
   document.getElementById("conteudo-meio").innerHTML = chipsNat + cabMob + avisoSeMeuDia(planej) + (planej ? "" : faixaFatalDia(col, hj)) + contaMob + (corpo
     || (planej?`<p class="meio-sub">Nada com data, agenda limpa.</p>`:vazioAcao(`Nada vence hoje. Para pôr um cliente no dia, ${
       celular()?"toque e segure":"clique com o botão direito"} no cartão dele e escolha Adicionar ao Meu Dia.`,"Planejado","irPara('planejado')")));
+  if(!planej) ligarArrastoHora();   // F1260
   document.querySelectorAll("[data-agcol]").forEach(b=>b.onclick=()=>{
     if(planej) filtroPlanColab=b.dataset.agcol||null; else filtroDia=b.dataset.agcol||null;
     limAg={}; render(); });
@@ -17758,6 +17779,22 @@ const horaDoItem = it => it.atend ? it.hora : it.ev && it.ev.data_hora ? horaSP(
 // MEU DIA POR HORÁRIO (Paulo, 10.12.2026): a hora em que a pessoa planeja cumprir o item hoje. Só no CRM (tabela
 // meudia_horario), por pessoa e por dia; no dia seguinte o item volta a "Sem horário". O To Do segue com a data.
 let _mdHora = {dia:null, quem:null, m:new Map()};
+// F1280 · a perícia, a audiência e o agendamento de hoje não se concluem no Meu Dia: "Ciente" tira o item do Meu Dia de quem
+// clicou, só hoje (Paulo, 14.12.2026: o Concluir da linha não tirava a perícia). Fica em meudia_horario, chave ciente:ev…, hora "ciente"
+const chaveCiente = it => it && it.ev ? "ciente:ev"+it.ev.id : "";
+const cienteHoje = it => !!(it && it.ev) && it.data===hoje() && mapaHora().get(chaveCiente(it))==="ciente";
+async function marcarCiente(it, sim = true){
+  const chave = chaveCiente(it), m = mapaHora(), hj = hoje(); if(!chave || !eu) return;
+  if(sim) m.set(chave, "ciente"); else m.delete(chave);
+  render();
+  try{
+    if(sim) await api(`/rest/v1/meudia_horario?on_conflict=colaborador_id,dia,chave`,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify([{colaborador_id:eu.id, dia:hj, chave, hora:"ciente"}])});
+    else await api(`/rest/v1/meudia_horario?colaborador_id=eq.${eu.id}&dia=eq.${hj}&chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  }catch(e){ if(sim) m.delete(chave); else m.set(chave, "ciente"); render(); return aviso("Não gravou: "+String(e.message||e).slice(0,90)); }
+  if(sim) avisoDesfazer("Ciente · saiu do seu Meu Dia de hoje", ()=>marcarCiente(it, false), 30000);
+  else aviso("Voltou ao Meu Dia", false);
+}
 const chaveHora = it => it.tc ? "tc"+it.tc.id : it.t && !it.t.virtual ? "t"+it.t.id : it.k ? "k"+it.k.id : "";
 function mapaHora(){
   const hj = hoje(), quem = eu && eu.id;
@@ -17766,7 +17803,12 @@ function mapaHora(){
       .then(r=>{ (r||[]).forEach(x=>_mdHora.m.set(x.chave, x.hora)); if((r||[]).length && visao==="meudia" && !clienteAberto) render(); }).catch(()=>{}); }
   return _mdHora.m;
 }
-const horaEscolhida = it => visao==="meudia" && (!filtroDia || filtroDia===eu.id) && chaveHora(it) ? mapaHora().get(chaveHora(it)) || "" : "";
+// F1260 · lote 2 (Paulo, 10.12.2026): a tarefa do CRM guarda a hora em lembrar_hora (a equipe vê e o aviso vai a quem a faz);
+// os demais itens, em meudia_horario. A hora de dia que passou não volta: o item atrasado fica sem hora
+const horaDaTarefa = tc => tc && tc.lembrar_hora && tc.lembrar_em>=hoje() ? String(tc.lembrar_hora).slice(0,5) : "";
+const minhaVisao = () => visao==="planejado" ? !filtroPlanColab || filtroPlanColab===eu.id : !filtroDia || filtroDia===eu.id;
+const horaEscolhida = it => it.tc ? horaDaTarefa(it.tc)
+  : (visao==="meudia" || visao==="planejado") && it.data===hoje() && minhaVisao() && chaveHora(it) ? mapaHora().get(chaveHora(it)) || "" : "";
 // expediente de cada um (Paulo 9h-17h, Marcos 11h-17h, Amanda 7h-15h); os demais, 7h às 18h
 const EXP_HORA = {paulo:[9,17], marcos:[11,17], amanda:[7,15]};
 // F1245 · em minutos; o expediente editado em Configurações (config_app.expedientes) vale sobre o fixo
@@ -17776,19 +17818,41 @@ function expDe(nome){
   const x = o[k]; if(Array.isArray(x) && x[0] < x[1]) return x;
   const h = EXP_HORA[k] || [7,18]; return [h[0]*60, h[1]*60];
 }
-function opcoesHora(){
-  const [a, b] = expDe((eu&&eu.nome)||""), o = [];
-  for(let m = a; m < b; m += 30) o.push(String(m/60|0).padStart(2,"0")+":"+(m%60 ? "30" : "00"));
+// F1260 · de 15 em 15 minutos, no expediente de quem faz o item
+const hm = m => String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const minDe = h => +h.slice(0,2)*60 + +h.slice(3,5);
+function opcoesHora(it){
+  const quem = (it && it.quem && it.quem[0]) || eu, [a, b] = expDe((quem&&quem.nome)||""), o = [];
+  for(let m = a; m < b; m += 15) o.push(hm(m));
   return o;
 }
+// "14h", "14h30" ou "14:30" escrito na anotação; fora de 6h a 21h não é hora de cumprir
+function horaDoTexto(txt){
+  const m = String(txt||"").match(/(?:^|[^\d:\/])([01]?\d|2[0-3])(?::([0-5]\d)|h([0-5]\d)?)(?![\d:])/i);
+  if(!m) return "";
+  const h = +m[1], mi = +(m[2]||m[3]||0); if(h<6 || h>21) return "";
+  return hm(h*60 + Math.round(mi/15)*15);
+}
 function seletorHora(it){
-  const h = horaEscolhida(it), ops = opcoesHora(); if(h && !ops.includes(h)) ops.push(h);
+  const h = horaEscolhida(it), ops = opcoesHora(it); if(h && !ops.includes(h)) ops.push(h);
   const passou = h && h < horaSP(new Date().toISOString());
   return `<select class="md-hora${h?" on":""}${passou?" passou":""}" data-hora-chave="${esc(chaveHora(it))}" aria-label="Horário de cumprimento" title="Horário de cumprimento hoje" onclick="event.stopPropagation()" onchange="gravarHora(this)">`
     + `<option value="">${h ? "Tirar" : "Hora"}</option>` + ops.map(o=>`<option${o===h?" selected":""}>${o}</option>`).join("") + `</select>`;
 }
-async function gravarHora(sel){
-  const chave = sel.dataset.horaChave, hora = sel.value, m = mapaHora(), antes = m.get(chave), hj = hoje();
+const gravarHora = sel => gravarHoraChave(sel.dataset.horaChave, sel.value);
+// o atendimento e a perícia têm hora fixa: a hora escolhida por cima deles grava, com o aviso do choque
+function choqueHora(hora, chave){
+  if(!hora) return "";
+  const fixos = [...atendimentosHoje(eu.id), ...itensAgenda(null).filter(i=>i.ev && i.data===hoje() && chaveHora(i)!==chave)];
+  const f = fixos.find(i=>{ const h = horaDoItem(i); return h && minDe(hora)>=minDe(h) && minDe(hora)<minDe(h)+minutosDe(i); });
+  return f ? `${f.atend ? "atendimento" : "perícia ou audiência"}${f.cli ? " de "+f.cli.nome.split(" ")[0] : ""} às ${horaDoItem(f)}` : "";
+}
+async function gravarHoraChave(chave, hora){
+  const ch = choqueHora(hora, chave);
+  if(ch) aviso(`Atenção: ${hora} coincide com o ${ch}`, false);
+  if(chave.startsWith("tc")) return gravarLembrar(chave.slice(2), {lembrar_hora: hora || null}, hora ? `Hora ${hora} gravada na tarefa` : "Tarefa sem hora");
+  const m = mapaHora(), antes = m.get(chave), hj = hoje();
+  if(hora && window.Notification && Notification.permission==="default") Notification.requestPermission().catch(()=>{});   // o aviso na hora
   if(hora) m.set(chave, hora); else m.delete(chave);
   render();
   try{
@@ -17797,7 +17861,22 @@ async function gravarHora(sel){
     else await api(`/rest/v1/meudia_horario?colaborador_id=eq.${eu.id}&dia=eq.${hj}&chave=eq.${encodeURIComponent(chave)}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});
   }catch(e){ if(antes) m.set(chave, antes); else m.delete(chave); render(); aviso("Não gravou o horário: "+String(e.message||e).slice(0,90)); }
 }
-// "Manhã e tarde" ou "Sem divisão": a escolha fica no navegador (crm_periodos) e o menu ⋯ da lista a troca
+// F1260 · arrastar a linha do Hoje sobre outra com hora toma essa hora; sobre "Ao longo do dia", tira a hora
+function ligarArrastoHora(){
+  const raiz = document.getElementById("conteudo-meio"); if(!raiz) return;
+  const horaDe = li => { const s = li.querySelector(".md-hora"); return s ? s.value : li.classList.contains("md-atend") ? ((li.querySelector(".pzc-dia b")||{}).textContent||"") : ""; };
+  let orig = null;
+  raiz.querySelectorAll('[data-tom="hoje"] .md-lin').forEach(li=>{
+    const sel = li.querySelector(".md-hora");
+    if(sel){ li.draggable = true; li.ondragstart = e=>{ orig = sel.dataset.horaChave; e.dataTransfer.effectAllowed = "move"; try{ e.dataTransfer.setData("text/plain", orig); }catch(x){} }; }
+    li.ondragover = e=>{ if(orig && horaDe(li)){ e.preventDefault(); li.classList.add("md-alvo"); } };
+    li.ondragleave = ()=>li.classList.remove("md-alvo");
+    li.ondrop = e=>{ e.preventDefault(); li.classList.remove("md-alvo"); const h = horaDe(li), c = orig; orig = null; if(c && h) gravarHoraChave(c, h); };
+  });
+  const ao = raiz.querySelector(".md-ao-longo");
+  if(ao){ ao.ondragover = e=>{ if(orig) e.preventDefault(); }; ao.ondrop = e=>{ e.preventDefault(); const c = orig; orig = null; if(c) gravarHoraChave(c, ""); }; }
+}
+// "Por horário" ou "Sem divisão": a escolha fica no navegador (crm_periodos) e o menu ⋯ da lista a troca
 const periodosLigados = () => opcLista("per")!=="nao";
 // F437 · O MENU ⋯ DAS LISTAS (proposta C, aprovada pelo Paulo em 08.11.2026): Agrupar, Ordenar, Visualizar e Períodos,
 // como no Microsoft To Do. Cada escolha fica no navegador, por lista ("crm_ordem:fase:inss"); a lista sem escolha usa a última feita em qualquer uma
@@ -17805,7 +17884,7 @@ const OPC_LISTA = {
   agrupar: ["crm_agrupar", [["data","Data"],["lista","Lista"],["resp","Responsável"],["esp","Espécie"]]],
   ordem: ["crm_ordem", [["prazo","Data"],["alfa","Nome"],["imp","Importante"]]],
   vis: ["crm_vis", [["compacta","Compacta"],["cartoes","Cartões"]]],
-  per: ["crm_periodos", [["sim","Manhã e tarde"],["nao","Sem divisão"]]],
+  per: ["crm_periodos", [["sim","Por horário"],["nao","Sem divisão"]]],
 };
 const opcLista = q => { const [ch, ops] = OPC_LISTA[q], v = ler(ch+":"+visao) || ler(ch); return ops.some(o=>o[0]===v) ? v : ops[0][0]; };
 function pintarOpcLista(){
@@ -17875,12 +17954,12 @@ function hojePorPeriodo(g, ats, planej){
   // E3.1f · no Meu Dia, a linha única (linhaDia) numa lista; o Planejado segue na tabela
   const ul = ulDia, um = linhaDia,   // F1088 · o Planejado também na linha única
   solto = l => l.map(um).join("");
-  const m = [], t = [], q = [];
-  [...g, ...ats].forEach(it=>{ const h = horaDoItem(it); (!h ? q : h<"12:00" ? m : t).push(it); });
-  if(!periodosLigados() || (!m.length && !t.length)) return ul(solto(g) + ats.map(linhaAtendimento).join(""));
-  const lin = l => ul(l.sort((a,b)=>horaDoItem(a).localeCompare(horaDoItem(b))).map(x=>x.atend ? linhaAtendimento(x) : um(x)).join(""));
-  return [["Manhã", m], ["Tarde", t]].filter(([,l])=>l.length).map(([r,l])=>`<h4 class="md-per">${r}</h4>${lin(l)}`).join("")
-    + (q.length ? `<h4 class="md-per">Sem horário</h4>${ul(solto(q))}` : "");
+  // F1260 · o que tem hora, em ordem; depois, "Ao longo do dia"
+  const c = [], q = [];
+  [...g, ...ats].forEach(it=>{ (horaDoItem(it) ? c : q).push(it); });
+  if(!periodosLigados() || !c.length) return ul(solto(g) + ats.map(linhaAtendimento).join(""));
+  return ul(c.sort((a,b)=>horaDoItem(a).localeCompare(horaDoItem(b))).map(x=>x.atend ? linhaAtendimento(x) : um(x)).join(""))
+    + (q.length ? `<h4 class="md-per md-ao-longo">Ao longo do dia</h4>${ul(solto(q))}` : "");
 }
 // 4 · o tempo estimado pela natureza do item e a conta do dia; a tabela se ajusta nas Configurações (config_app.dur_tarefas)
 const DUR_TAREFAS = [["conferir","Conferir ou em análise",5,/confer|em an[aá]lise|verificar/i], ["juntada","Juntada",15,/junt/i],
@@ -18022,7 +18101,7 @@ function avisoDas8(agora = agoraSP()){
   const hj = hoje();
   if(!ehDiaUtilEscritorio(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj && !cienteHoje(i)).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
   const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false);
@@ -20549,6 +20628,7 @@ function cartaoConversa(c){
         ${!cli?"":c.contato_nome?`<span class="zc-cli">Cliente <b>${esc(cli.nome.split(" ").slice(0,2).join(" "))}</b>${c.contato_relacao?` · ${esc(c.contato_relacao)}`:""}</span>`:""}
         ${r?`<span class="zc-ret" title="${esc(r.nota||"")}">Retorno ${diaZap(r.quando)} ${horaSP(r.quando)}</span>`:""}
         ${c.bot_ativo?`<span>Robô</span>`:""}
+        ${c.aguarda_indicar?`<span class="zc-ret zc-indicar" title="${esc(c.aguarda_indicar.pergunta||"")}">Aguarda Indicar</span>`:""}
       </div>
     </div></div>`;
 }
@@ -20698,7 +20778,8 @@ const seloZap = m => m.direcao==="saida" ? (SELO[m.status]||"") : "";
 // F310 · quem fala, telefone, advogado, robô, atendente, setor, etiquetas e retorno: no computador ficam no topo da
 // conversa; no celular, no cartão "Conversa" da ficha que o nome abre, para o topo caber numa linha
 function dadosDaConversaZap(c){
-  const cli = clienteDaConversa(c), at = c.atendente_id && D.colPorId.get(c.atendente_id);
+  // F1264 · encerrada não está com ninguém (a contagem de assumidas também a ignora); o atendente fica gravado para a volta
+  const cli = clienteDaConversa(c), at = c.status!=="resolvida" && c.atendente_id && D.colPorId.get(c.atendente_id);
   const deOutro = !!at && at.id!==eu.id, s = setorDe(c), r = retornoDe(c);
   const igual = !!cli && !c.contato_nome && nomeDaConversa(c)===cli.nome && !representadosDe(cli, String(c.telefone||"").replace(/\D/g,"").slice(-8)).length;
   return { sub: `             <span class="zt-fala${igual?" zt-fala-igual":""}">${clienteDaLinha(c)}</span>
@@ -20803,6 +20884,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
          </div>
        </div>
        ${faixaTransfZap(c)}
+       ${faixaAguardaIndicar(c)}
+       ${faixaConfAgendaZap(c)}
        ${alertaSemFicha(c, zapMsgs)}
        ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
@@ -20859,7 +20942,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
              `<button class="tl-mais-it" role="menuitem" onclick="iaSugestaoZap('outra')" title="Pedir outra sugestão, em sentido diverso desta">Outra</button>`,
              `<button class="tl-mais-it" role="menuitem" onclick="iaSugestaoZap('aprofundar')" title="Consulta completa: anotações, andamentos, prazos, perícias, agenda e mensagens">Aprofundar</button>`])}</div>
          ${(c.sugestao_ia.bases||[]).length?`<div class="ze-sug-base">Baseada em:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.bases.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}
-         ${(c.sugestao_ia.pendencias||[]).length?`<div class="ze-sug-base ze-sug-pend">Falta verificar:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.pendencias.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}</div>`:""}
+         ${(c.sugestao_ia.pendencias||[]).length?`<div class="ze-sug-base ze-sug-pend">Falta verificar:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.pendencias.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}
+         ${(c.sugestao_ia.avisos||[]).length?`<div class="ze-sug-base ze-sug-pend ze-sug-avisos">Confira antes de enviar: a indicação diverge do caso.<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.avisos.map(b=>`<li>${esc(b.motivo||"")}: ${esc(b.fato||"")} <span class="meio-sub">(${esc(b.origem||"")}, ${esc(dataBR(String(b.em||"").slice(0,10)))})</span></li>`).join("")}</ul></div>`:""}</div>`:""}
        <div class="ze-modos-linha">
        <div class="ze-modos" role="tablist" aria-label="Para quem é o texto">
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
@@ -20912,6 +20996,11 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
   pintarPainelZap(c);
   const t = document.getElementById("zap-txt");
   t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
+  t.onfocus = travaZap;   // F1261: texto posto sem input (rascunho, sugestão) não fica preso em uma linha
+  // F1274 · todo valor posto por código (envio que falhou, rascunho, modelo) também recalcula a altura e a linha única
+  const nat = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+  Object.defineProperty(t, "value", { configurable: true, get(){ return nat.get.call(this); },
+    set(v){ nat.set.call(this, v); queueMicrotask(travaZap); } });
   travaZap();
   // F371 · o print colado (Ctrl+V) vai como foto, com o texto escrito de legenda
   t.onpaste = async e=>{
@@ -21492,7 +21581,7 @@ async function editarRascunho(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.rascunho&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
   if(!r || !r.length) return aviso("Este rascunho já saiu");
   await abrirConversa(zapAberta);
-  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; travaZap(); t.focus(); }
 }
 async function descartarRascunho(id){
   if(!await confirmar("Descartar este aviso? O cliente não vai recebê-lo.")) return;
@@ -21796,41 +21885,137 @@ async function pedirSugestaoZap(acao, auto){
 }
 // F892 · o advogado indica o conteúdo; a assistente redige no tom dela e envia como robô (sem assinatura).
 // Padrão: envia direto; "Ver antes" leva o texto à sugestão, com Usar e Descartar.
+// F1258 · pergunta pronta e campos fechados: a conversa que a IA passou à equipe sem responder (aguarda_indicar)
+// abre o Indicar com a pergunta e os campos do tipo; o texto indicado sai dos campos; "Ver antes" nasce marcado
+// para quem não é advogado; com aviso do servidor o texto vai como sugestão
+const IND_TIPOS = {data_ato:"Data de perícia, audiência ou atendimento", situacao:"Situação do pedido", documento:"Documento a trazer", pagamento:"Data de pagamento", outro:"Outro assunto"};
+const IND_SITUACOES = ["em análise no INSS","aguardando perícia","aguardando audiência","aguardando decisão","exigência a cumprir","recurso em andamento"];
+const IND_ATO = /(per[ií]cia|audi[eê]ncia|avalia[cç][aã]o social|atendimento)/i;
+const cargoIndicar = () => souAdmin() ? ((visaoColab() && verCargo()) || "advogado") : (eu && eu.cargo || "");
+const verIndicarPadrao = () => cargoIndicar()!=="advogado";
+function faixaAguardaIndicar(c){
+  const a = c && c.aguarda_indicar; if(!a || !a.pergunta || zapNota) return "";
+  return `<p class="zt-pergunta ze-aguarda" role="status">A IA passou esta conversa à equipe sem responder. Pergunta pronta: <b>${esc(a.pergunta)}</b>
+    <button class="zl-link" onclick="indicarIaZap()" title="Responder pela assistente virtual"><span aria-hidden="true">Responder pela IA</span><span class="sr-only">Responder a pergunta pela assistente virtual</span></button></p>`;
+}
+// F1277 · o cliente respondeu à confirmação e o Google ainda não mostra "Confirmado" (falha da agenda,
+// resposta que precisou de alguém ou registro à mão): a equipe confirma com um clique, pelo Code.gs.
+function faixaConfAgendaZap(c){
+  const x = c && c.confirmacao;
+  if(!x || !x.evento || x.evento==="teste" || x.agenda==="ok" || !x.respondida_em || zapNota) return "";
+  if(x.estado==="nao" || x.classe==="nao" || x.estado==="apagada" || (x.data && x.data < hoje())) return "";
+  return `<p class="zt-pergunta" role="status">O cliente respondeu à confirmação do atendimento de <b>${esc(x.rotulo||x.data||"")}</b>, e a agenda ainda não mostra Confirmado.
+    <button class="zl-link" onclick="confirmarAgendaZap()" title="Gravar Confirmado no Google Agenda"><span aria-hidden="true">Confirmar</span><span class="sr-only">Confirmar na agenda</span></button></p>`;
+}
+async function confirmarAgendaZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta), ev = c && c.confirmacao && c.confirmacao.evento;
+  if(!ev) return;
+  try{
+    await agendaApi("confirmar", {eventId: ev});
+    await api(`/rest/v1/rpc/zap_conf_equipe_confirmou`, {method:"POST", body:JSON.stringify({p_conversa:c.id, p_evento:ev})});
+    c.confirmacao = {...c.confirmacao, estado:"confirmado", agenda:"ok"};
+    aviso("Atendimento confirmado na agenda.", false);
+    requestAnimationFrame(()=>pintarConversa());
+  }catch(e){ aviso("Não confirmou na agenda: "+(e.message||e)); }
+}
+function camposIndicarHtml(tipo, a){
+  const ato = ((a && a.pergunta || "").match(IND_ATO)||[])[1] || "";
+  if(tipo==="data_ato") return `<div class="form-linha" style="flex-wrap:wrap;gap:6px">
+      <label>Ato<input id="ia-c-ato" value="${esc(ato.toLowerCase())}" placeholder="perícia" style="width:120px"></label>
+      <label>Data<input id="ia-c-data" type="date"></label><label>Hora<input id="ia-c-hora" type="time"></label>
+      <label style="flex:1">Local<input id="ia-c-local" style="width:100%" placeholder="Ex.: agência do INSS"></label></div>`;
+  if(tipo==="situacao") return `<div class="form-linha" style="flex-wrap:wrap;gap:6px"><label>Situação<select id="ia-c-sit"><option value="">escolha</option>${IND_SITUACOES.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label></div>`;
+  if(tipo==="documento") return `<label style="display:block">Documento<input id="ia-c-doc" style="width:100%" placeholder="Ex.: CNIS atualizado"></label>`;
+  if(tipo==="pagamento") return `<div class="form-linha" style="flex-wrap:wrap;gap:6px"><label>Data<input id="ia-c-data" type="date"></label>
+      <label>Conforme<select id="ia-c-fonte"><option>carta de concessão</option><option>histórico de créditos (HISCRE)</option></select></label></div>`;
+  return "";
+}
+function trocarTipoIndicar(){
+  const c = zapConvs.find(x=>x.id===zapAberta), el = document.getElementById("ia-indica-campos"), t = document.getElementById("ia-indica-tipo");
+  if(el && t) el.innerHTML = camposIndicarHtml(t.value, c && c.aguarda_indicar);
+}
 function indicarIaZap(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c || barraAssumir(c)) return;
+  const a = c.aguarda_indicar, tipo = a && IND_TIPOS[a.tipo] ? a.tipo : "outro";
   caixa(`<strong>Indicar à IA</strong>
     <p class="meio-sub">Escreva o conteúdo da resposta. A assistente virtual redige no tom dela e envia ao cliente, sem a sua assinatura. Ela não acrescenta nada ao que você indicar.</p>
-    <label style="display:block">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data">${esc(lerRascunho("ia:"+c.id))}</textarea></label>
-    <label style="display:block;margin-top:6px"><input type="checkbox" id="ia-indica-ver"> Ver antes de enviar</label>
+    ${a && a.pergunta ? `<p class="zt-pergunta">Pergunta pronta: <b>${esc(a.pergunta)}</b></p>` : ""}
+    <label style="display:block">Tipo<select id="ia-indica-tipo" onchange="trocarTipoIndicar()">${Object.entries(IND_TIPOS).map(([v,r])=>`<option value="${v}"${v===tipo?" selected":""}>${esc(r)}</option>`).join("")}</select></label>
+    <div id="ia-indica-campos" style="margin-top:6px">${camposIndicarHtml(tipo, a)}</div>
+    <label style="display:block;margin-top:6px">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data">${esc(lerRascunho("ia:"+c.id))}</textarea></label>
+    <label style="display:block;margin-top:6px"><input type="checkbox" id="ia-indica-ver"${verIndicarPadrao()?" checked":""}> Ver antes de enviar</label>
     <div class="form-linha" style="margin-top:8px"><button class="btn-rap" id="ia-indica-env" onclick="enviarIndicacaoZap()">Enviar<span class="sr-only"> pela assistente virtual</span></button>
       <span id="ia-indica-and" class="meio-sub" role="status" aria-live="polite"></span></div>`);
   setTimeout(()=>document.getElementById("ia-indica")?.focus(), 30);
+}
+// os campos da caixa viram o texto indicado e o objeto campos que vai ao servidor; erro = falta preencher
+function camposIndicar(c){
+  const v = id => (document.getElementById(id)?.value || "").trim();
+  const tipo = v("ia-indica-tipo") || "outro", livre = v("ia-indica"), a = c && c.aguarda_indicar;
+  const campos = {tipo, caso_id: a && a.caso_id || (c && c.cliente_id && (D.casos||[]).filter(k=>k.cliente_id===c.cliente_id && k.fase!=="encerrado").length===1
+    ? D.casos.find(k=>k.cliente_id===c.cliente_id && k.fase!=="encerrado").id : undefined), pergunta: a && a.pergunta || ""};
+  let base = "";
+  if(tipo==="data_ato"){
+    Object.assign(campos, {ato: v("ia-c-ato") || "compromisso", data: v("ia-c-data"), hora: v("ia-c-hora"), local: v("ia-c-local")});
+    if(!campos.data) return {erro: "Informe a data"};
+    base = `Informar a data ${/^(per|aud|ava)/i.test(campos.ato)?"da":"do"} ${campos.ato}: ${dataBR(campos.data)}${campos.hora?`, às ${campos.hora}`:""}${campos.local?`, local: ${campos.local}`:""}.`;
+  } else if(tipo==="situacao"){
+    Object.assign(campos, {situacao: v("ia-c-sit"), texto: livre});
+    if(!campos.situacao) return {erro: "Escolha a situação"};
+    base = `Informar a situação do pedido: ${campos.situacao}.`;
+  } else if(tipo==="documento"){
+    campos.documento = v("ia-c-doc");
+    if(!campos.documento) return {erro: "Informe o documento"};
+    base = `${PEDIR_IA_TEXTO.documento}${campos.documento}.`;
+  } else if(tipo==="pagamento"){
+    Object.assign(campos, {data: v("ia-c-data"), fonte: v("ia-c-fonte")});
+    if(!campos.data) return {erro: "Informe a data"};
+    base = `Informar a data de pagamento: ${dataBR(campos.data)}, conforme ${campos.fonte}.`;
+  } else campos.texto = livre;
+  const texto = [base, livre].filter(Boolean).join(" ").trim();
+  return texto ? {texto, campos} : {erro: "Escreva o que a IA deve responder"};
+}
+// F1258 · o fato aprendido: anotação do caso (origem indicar) só com os campos, com validade e Reverter no Histórico.
+// Grava-se no mesmo ponto nos dois caminhos (a mensagem aceita na fila ou agendada), com o dia do envio no texto e,
+// em criado_em, o instante da redação: andamento de portal chegado depois dela vence o fato de situação
+async function gravarFatoIndicar(fato, enviarEm){
+  if(!fato || !fato.caso_id || cfgApp("zap_fato_aprendido")!=="sim") return;
+  const dia = fmtBarra(new Date((Date.parse(enviarEm||"") || Date.now()) - 3*3600e3).toISOString());
+  const texto = String(fato.texto||"").replace(/^Informado ao cliente em \d{2}\/\d{2}\/\d{4}/, "Informado ao cliente em "+dia);
+  try{
+    const [a] = await api(`/rest/v1/andamentos?select=id`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:fato.caso_id, autor_id:eu.id, texto, origem:"indicar", validade:fato.validade, vale_ate:fato.vale_ate, ...(Date.parse(fato.em||"")?{criado_em:fato.em}:{})})}) || [];
+    if(a) await histRegistrar("fato", fato.caso_id, "criar", null, {id:a.id, texto, vale_ate:fato.vale_ate, validade:fato.validade});
+  }catch(e){ /* o envio ao cliente já valeu; o fato não impede nada */ }
 }
 // F1002 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
 // o envio direto espera a confirmação do WhatsApp e a conversa encerrada volta a aberta
 async function enviarIndicacaoZap(){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
-  const texto = (document.getElementById("ia-indica")?.value || "").trim();
-  const ver = !!document.getElementById("ia-indica-ver")?.checked;
-  if(!texto) return aviso("Escreva o que a IA deve responder");
-  guardarRascunho("ia:"+conv, texto);
+  const ind = camposIndicar(c);
+  let ver = !!document.getElementById("ia-indica-ver")?.checked;
+  if(ind.erro) return aviso(ind.erro);
+  const texto = ind.texto;
+  guardarRascunho("ia:"+conv, (document.getElementById("ia-indica")?.value || "").trim());
   const bt = document.getElementById("ia-indica-env"), and = document.getElementById("ia-indica-and"), t0 = Date.now();
   const andamento = m => { if(and) and.textContent = m; };
   if(bt) bt.disabled = true;
   const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
   andamento("A assistente está redigindo…");
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, ...(Object.values(PEDIR_IA_TEXTO).some(p=>texto.startsWith(p)) ? {saudar:true} : {})})}); }
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, campos:ind.campos, ...(Object.values(PEDIR_IA_TEXTO).some(p=>texto.startsWith(p)) ? {saudar:true} : {})})}); }
   catch(e){ r = {erro: msgErro(e)}; }
   clearInterval(relogio);
   const falha = m => { if(bt) bt.disabled = false; andamento(m); aviso(m); };
   if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta") + ". O texto continua na caixa.");
+  const avisos = Array.isArray(r.avisos) ? r.avisos : [];
+  if(avisos.length) ver = true;   // F1258 · divergência com o caso: ninguém envia sem ler
   if(ver){
-    const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar"};
+    const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar", ...(avisos.length?{avisos}:{}), ...(r.fato?{fato:r.fato}:{})};
     try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
     catch(e){ return falha(msgErro(e)); }
     c.sugestao_ia = sug; const atual = zapConvs.find(x=>x.id===conv); if(atual) atual.sugestao_ia = sug;
     limparRascunho("ia:"+conv); fecharCaixa();
-    aviso("Texto da assistente pronto acima do campo de escrever");
+    aviso(avisos.length ? "A indicação diverge do que o caso registra. Confira os avisos acima do campo de escrever antes de enviar." : "Texto da assistente pronto acima do campo de escrever");
     if(zapAberta===conv) pintarConversaGuardando();
     return;
   }
@@ -21841,6 +22026,7 @@ async function enviarIndicacaoZap(){
     body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, por_bot:true, texto:r.texto, ...dest})}); }
   catch(e){ return falha(msgErro(e)); }
   limparRascunho("ia:"+conv);
+  if(m) gravarFatoIndicar(r.fato, dest.enviar_em);
   if(c.status==="resolvida"){
     await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"aberta"})}).catch(()=>{});
     c.status = "aberta";
@@ -21932,6 +22118,7 @@ async function enviarZap(){
   if(!zapNota && _sugUsada.has(conv)){
     const sug = _sugUsada.get(conv); _sugUsada.delete(conv);
     retornoSugestao(conv, sug, txt, txt===sug.texto.trim() ? "usada" : "editada");
+    if(sug.fato && txt===sug.texto.trim()) gravarFatoIndicar(sug.fato, dest && dest.enviar_em);   // F1258 · editado, o fato não vale
   }
   // F187 · @Fulano na nota chama a pessoa. F357 · toda nota é menção: sem @, vai a quem
   // atende a conversa e ao advogado responsável pelo cliente (decisão do Paulo, 01.11.2026)
@@ -22362,7 +22549,7 @@ async function editarAgendada(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
   if(!r || !r.length) return aviso("Esta mensagem já saiu");
   await abrirConversa(zapAberta);
-  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; travaZap(); t.focus(); }
 }
 async function cancelarAgendada(id){
   if(!await confirmar("Cancelar esta mensagem agendada? Ela não será enviada.")) return;
@@ -23189,7 +23376,7 @@ async function iniciarAnotZap(casoId){
   const ks = [D.casoPorId.get(casoId)].filter(Boolean);
   // pré-marca o que veio depois da última anotação do caso (o resumo automático não conta)
   let desde = "";
-  try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=neq.zap_resumo&excluir=is.false&order=criado_em.desc&limit=1`) || [];
+  try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=not.in.(zap_resumo,indicar)&excluir=is.false&order=criado_em.desc&limit=1`) || [];
        desde = (u && u.criado_em) || ""; }catch(e){}
   const ms = zapMsgs.filter(m=>anotavelZap(m) && !m.anotada_em && (m.quando_wa||m.criado_em) > desde).slice(-40);
   zapAnot = {conv:c.id, caso:casoId, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
@@ -23794,6 +23981,12 @@ async function renderConfig(){
              ${cfgApp("zap_filtro_auto")==="sim"?"checked":""}> tira da fila a mensagem automática de outra empresa</label>
            <label class="cfg-ck" title="botões ✨ na conversa: resumo, rascunho de resposta e identificar o documento recebido; exige a chave ANTHROPIC_API_KEY na função zap_assistente"><input type="checkbox" id="cf-ia-equipe"
              ${cfgApp("zap_ia_equipe")==="sim"?"checked":""}> IA ajuda a equipe (resumo, rascunho e documento recebido)</label>
+           <label class="cfg-ck" title="quando a IA passa a conversa à equipe sem responder, ela deixa a pergunta pronta, com o tipo (data, situação, documento), e a conversa mostra o botão Responder pela IA; desligada, a pergunta é o assunto do aviso"><input type="checkbox" id="cf-ia-pergunta"
+             ${cfgApp("zap_ia_pergunta_pronta")==="sim"?"checked":""}> IA deixa a pergunta pronta para o Indicar à IA</label>
+           <label class="cfg-ck" title="o texto redigido pelo Indicar à IA não sai se tiver número, data, nome, valor ou frase de consequência jurídica que a indicação não traz; a divergência com o caso obriga a ver antes de enviar"><input type="checkbox" id="cf-indicar-conf"
+             ${(cfgApp("zap_indicar_conferencia")||"nao")==="sim"?"checked":""}> Indicar à IA confere o texto antes de enviar</label>
+           <label class="cfg-ck" title="depois do envio, o que foi informado pelo Indicar à IA vira anotação do caso com validade (a data vale até o dia seguinte; a situação, até o próximo andamento do portal; o resto, 30 dias) e a IA passa a usá-la; o Histórico do caso tem o Reverter"><input type="checkbox" id="cf-fato-aprendido"
+             ${cfgApp("zap_fato_aprendido")==="sim"?"checked":""}> o que o Indicar à IA informa vira anotação com validade</label>
            <label class="cfg-ck" title="a IA oferece e marca horário pelas vagas do Google Agenda em todas as conversas e remarca quem responde NÃO à confirmação; desligada, nenhuma das duas acontece"><input type="checkbox" id="cf-robo-agenda"
              ${cfgApp("zap_robo_agenda")==="sim"?"checked":""}> Agenda da IA: marca em todas as conversas e remarca quem responde NÃO</label>
            <label class="cfg-ck" title="a IA põe na lista de espera quem pede data mais cedo e oferece pelo WhatsApp a vaga liberada pelo cancelamento ou pela remarcação, uma pessoa por vez, no expediente"><input type="checkbox" id="cf-ia-espera"
@@ -24070,6 +24263,9 @@ function ligarConfig(){
   cfgSalva("cf-robo-ia","zap_robo_ia", el=>el.checked?"sim":"nao");
   cfgSalva("cf-filtro-auto","zap_filtro_auto", el=>el.checked?"sim":"nao");
   cfgSalva("cf-ia-equipe","zap_ia_equipe", el=>el.checked?"sim":"nao");
+  cfgSalva("cf-ia-pergunta","zap_ia_pergunta_pronta", el=>el.checked?"sim":"nao");   // F1258
+  cfgSalva("cf-indicar-conf","zap_indicar_conferencia", el=>el.checked?"sim":"nao");
+  cfgSalva("cf-fato-aprendido","zap_fato_aprendido", el=>el.checked?"sim":"nao");
   cfgSalva("cf-robo-agenda","zap_robo_agenda", el=>el.checked?"sim":"nao");
   cfgSalva("cf-ia-espera","zap_ia_espera", el=>el.checked?"sim":"nao");
   cfgSalva("cf-robo-noturno","zap_robo_noturno", el=>el.checked?"sim":"nao");
@@ -24928,7 +25124,7 @@ function metricasDash(col, dias){
   const exig = casos.filter(k=>k.exigencia_prazo);
   const limRev = isoMais(-(+(cfgApp("revisao_dias")||90)));
   const parados = casos.filter(k=>!k.revisado_em || k.revisado_em<=limRev);
-  const semAcao = casos.filter(k=>!k.prazo && !k.exigencia_prazo && !(D.tarefasPorCaso.get(k.id)||[]).length);
+  const semAcao = casos.filter(semProximoPasso);   // F1259
   const noPer = comRes.filter(k=>(dataDoResultado(k)||"")>=desde);
   const futuras = (D.apos||[]).filter(a=>a.data>=hj && a.data<=isoMais(365));
   const lembs12 = (D.lembretes||[]).filter(l=>l.ativo!==false && l.proximo_em>=hj && l.proximo_em<=isoMais(365));
@@ -25044,7 +25240,7 @@ function blocoExtras(m){
     <span class="dk-rot">${rot}</span><b class="dk-num">${num}</b><span class="dk-var">${sub}</span></button>`;
   return `<div class="dk-extras">
     ${card("Risco de cessação", e.cessam, `DCB em 30 dias sem prorrogação · ${e.exig} ${e.exig===1?"exigência":"exigências"} do INSS`, "planejado", e.cessam?"dk-alerta":"")}
-    ${card("Carteira parada", e.parados, `sem revisão no prazo · ${e.semAcao} sem próxima ação`, "acervo")}
+    ${card("Carteira parada", e.parados, `sem revisão no prazo · ${e.semAcao} sem próximo passo`, "acervo")}
     ${card("Êxito por via", `${pct(e.exitoAdm)} <small>adm.</small> · ${pct(e.exitoJud)} <small>jud.</small>`, `${e.nRes} resultados no período`, "")}
     ${card("Receita futura", e.futuras, `aposentadorias em 12 meses · ${e.lembs12} lembretes`, "fase:aposentadoria_futura")}
     ${/* F160 · a carga em linha inteira, como uma tabela: a barra é o que cada
@@ -25626,7 +25822,18 @@ function vigiarLembretes(){
     plim(); aviso(`⏰ Lembrete: ${txt}`, false);
     notificarLembrete(t, c, txt);
   }
-  if(vez.length) guardar("crm_lemb_avisados", JSON.stringify([...avisados].slice(-300)));
+  // F1260 · a hora escolhida no Meu Dia para o caso ou a tarefa pessoal também avisa, com Adiar 15 min
+  const agora = agoraSP().toTimeString().slice(0,5), hj = hoje(); let mais = 0;
+  if(_mdHora.dia===hj && _mdHora.quem===eu.id) for(const [chave, hora] of _mdHora.m){
+    const marca = `md|${chave}|${hj}|${hora}`;
+    if(chave.startsWith("tc") || chave.startsWith("ciente:") || hora>agora || avisados.has(marca)) continue;
+    avisados.add(marca); mais++;
+    const it = itensAgenda(null).find(i=>chaveHora(i)===chave && i.data<=hj), c = it && it.cli;
+    const txt = `${c ? c.nome : (it && it.resumo) || "Meu Dia"} · ${hora}`;
+    plim(); aviso(`⏰ Meu Dia: ${txt}`, false);
+    notificarLembrete({id: chave, chaveHora: chave}, c, txt);
+  }
+  if(vez.length || mais) guardar("crm_lemb_avisados", JSON.stringify([...avisados].slice(-300)));
 }
 // Com o programa guardado (sw.js), o aviso traz os botões do To Do: concluir
 // e adiar 1 hora sem abrir o CRM. Sem ele, o aviso simples abre a ficha.
@@ -25636,8 +25843,8 @@ async function notificarLembrete(t, c, txt){
   try{
     if(navigator.serviceWorker && navigator.serviceWorker.controller){
       const reg = await navigator.serviceWorker.ready;
-      return await reg.showNotification(titulo, {...base, data: {tarefa: t.id, cliente: c ? c.id : null},
-        actions: [{action: "concluir", title: "✔ Concluir"}, {action: "adiar", title: "⏰ Adiar 1 hora"}]});
+      return await reg.showNotification(titulo, {...base, data: {tarefa: t.chaveHora ? null : t.id, chaveHora: t.chaveHora || null, cliente: c ? c.id : null},
+        actions: [...(t.chaveHora ? [] : [{action: "concluir", title: "✔ Concluir"}]), {action: "adiar", title: "⏰ Adiar 15 min"}]});   // F1260
     }
     const n = new Notification(titulo, base);
     n.onclick = ()=>{ window.focus(); if(c) abrirFicha(c.id); n.close(); };
@@ -25649,7 +25856,8 @@ function cliqueNoAviso(d){
   if(d && d.crm==="portais"){ irPara("portais"); return; }   // F989
   if(!d || d.crm!=="lembrete") return;
   if(d.acao==="concluir") concluirDeVez(d.tarefa);
-  else if(d.acao==="adiar") sonecaTarefa(d.tarefa, 60);
+  else if(d.acao==="adiar" && d.chaveHora){ const m = agoraSP(); m.setMinutes(m.getMinutes()+15); gravarHoraChave(d.chaveHora, m.toTimeString().slice(0,5)); }   // F1260
+  else if(d.acao==="adiar") sonecaTarefa(d.tarefa, 15);
   else if(d.cliente) abrirFicha(d.cliente);
 }
 // O NÚMERO NO ÍCONE (o "badge" do To Do): quem instalou o CRM como aplicativo
@@ -31555,15 +31763,24 @@ function avisoCRPS(){
     <b>CRPS: crachá vencido.</b> O robô parou de atualizar os recursos.
     <button class="btn-mini" onclick="visao='config';render()" title="renovar o crachá"><span aria-hidden="true">Renovar</span><span class="sr-only">renovar o crachá</span></button></div>`;
 }
+// F1259 · Sem próximo passo (Paulo, 14.12.2026): caso aberto do Escritório, do INSS ou do Conselho de Recursos sem a data do
+// To Do, sem exigência e sem tarefa aberta. O pré-caso que não está no To Do segue a data do To Do do mesmo cliente.
+// Judicial (aguarda o processo), a lista do Marcos, Pagamentos e as listas pessoais ficam fora
+const LISTAS_PASSO = ["🙋 Escritório", "🌻 INSS", "🖥 Conselho de Recursos"];
+function semProximoPasso(k){
+  if(!k || k.fase==="encerrado" || k.excluido || !LISTAS_PASSO.includes(listaDe(k))) return false;
+  if(k.prazo || k.exigencia_prazo || (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em)) return false;
+  return !(!k.todo_task_id && D.casos.some(o=>o.id!==k.id && o.cliente_id===k.cliente_id && o.fase!=="encerrado"
+    && o.todo_task_id && (o.prazo || o.todo_prazo)));
+}
 function blocoSemAcao(){
-  const ks = ativos().filter(k=>!k.prazo && !k.exigencia_prazo
-    && !(D.tarefasPorCaso.get(k.id)||[]).length);
+  const ks = ativos().filter(semProximoPasso);
   if(!ks.length) return "";
   const grupos = grupoClientes(ks);
-  return `<details class="sem-acao"><summary>Sem próxima ação (${grupos.length} cliente${grupos.length>1?"s":""}):
-      processos sem tarefa aberta e sem lembrete</summary>
+  return `<details class="sem-acao" id="sem-passo"><summary>Sem próximo passo (${ks.length} caso${ks.length>1?"s":""}, ${grupos.length} cliente${grupos.length>1?"s":""}):
+      Escritório, INSS e Conselho de Recursos sem data do To Do e sem tarefa aberta</summary>
     ${grupos.slice(0,10).map(([c,kk])=>cartaoCliente(c,kk)).join("")}
-    ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e registre um comentário com tarefa.</p>`:""}
+    ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e marque o próximo passo no Escrever.</p>`:""}
   </details>`;
 }
 
@@ -46877,14 +47094,48 @@ function abrirPainelPrazo(i, fonte){
       <div class="ppz-pills">${pillNat(nat)}${pillTodo(x)}${venc ? `<span class="pz-pill pz-pill-venc">Vencido sem registro</span>` : ""}</div>
       <h2>${esc(x._titulo)}</h2>
     </header>
-    <div class="ppz-corpo">${gq ? `${quanto}${conta}${fazer}${acompanha}` : `${origem}${acompanha2}${novosPz}${quanto}${fazer}${ligado}`}</div>
+    <div class="ppz-corpo"><div id="ppz-zap"></div>${gq ? `${quanto}${conta}${fazer}${acompanha}` : `${origem}${acompanha2}${novosPz}${quanto}${fazer}${ligado}`}</div>
     <footer class="ppz-pe">${principal}${acaoPe ? `<span class="ppz-acoes">${acaoPe}</span>` : ""}${extra}${celular() ? "" : abrirCaso}<span class="ppz-esp"></span>${mais.replace('class="tl-mais"', 'class="tl-mais pp-mais"')}</footer>`;
+  pzMsgPreparada(cliId, x.casoId);
   if(esq) return;
   let veu = document.getElementById("pp-veu");
   if(sobre && !veu){ veu = document.createElement("div"); veu.id = "pp-veu"; veu.onclick = fecharPainelPrazo; document.body.appendChild(veu); }
   if(!sobre && veu) veu.remove();
   requestAnimationFrame(()=>{ el.classList.add("aberto"); if(!sobre) document.body.classList.add("lado-aberto","pz-largo");
     const h = el.querySelector("h2"); if(h && sobre){ h.tabIndex = -1; h.focus({preventScroll: true}); } });
+}
+// F1276 · ENVIAR PELA IA (Paulo, 14.12.2026): a mensagem que o Claude deixou como rascunho na conversa do cliente
+// aparece na tarefa com a prévia; o clique a solta como mensagem da IA (por_bot, sem assinatura), sem abrir o WhatsApp.
+// Sai só ao telefone principal da ficha, em dia útil das 8h às 18h e fora do recesso.
+const chave8 = t => String(t||"").replace(/\D/g,"").slice(-8);
+function bloqueioEnvioIA(agora){
+  const d = dataSP(agora), h = horaSP(agora);
+  if(!ehDiaUtil(d) || escritorioFechado(d)) return "Envio apenas em dia útil, fora do recesso do escritório";
+  if(h < "08:00" || h >= "18:00") return "Envio apenas das 8h às 18h";
+  return "";
+}
+async function pzMsgPreparada(cliId, casoId){
+  const c = D.cliPorId.get(cliId), k = chave8(c && c.telefone);
+  if(!c || k.length < 8) return;
+  const cs = await api(`/rest/v1/zap_conversas?select=id&cliente_id=eq.${cliId}&chave=eq.${k}`).catch(()=>[]);
+  if(!cs || !cs.length) return;
+  const ms = await api(`/rest/v1/zap_mensagens?select=id,texto&conversa_id=in.(${cs.map(x=>x.id).join(",")})&status=eq.rascunho&direcao=eq.saida&tipo=eq.texto&order=criado_em.desc&limit=1`).catch(()=>[]);
+  const el = document.getElementById("ppz-zap"); if(!el || !ms || !ms.length) return;
+  const m = ms[0];
+  el.innerHTML = `<section class="ppz-sec" aria-labelledby="ppz-zap-h"><h3 class="ppz-h" id="ppz-zap-h">Mensagem preparada para o WhatsApp</h3>
+    <p class="ppz-conta" style="white-space:pre-wrap">${esc(m.texto||"")}</p>
+    <div><button type="button" class="btn-mini" onclick="enviarPelaIA('${m.id}','${casoId||""}')">Enviar pela IA</button></div></section>`;
+}
+async function enviarPelaIA(id, casoId){
+  const b = bloqueioEnvioIA(new Date().toISOString()); if(b) return aviso(b);
+  // autor e por_bot ficam os do rascunho (a IA): a ponte não assina
+  const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.rascunho`,{method:"PATCH",
+    headers:{Prefer:"return=representation"}, body:JSON.stringify({status:"fila"})}).catch(()=>null);
+  if(!r || !r.length) return aviso("Esta mensagem já saiu ou foi descartada");
+  if(casoId) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto: `Mensagem enviada pela IA no WhatsApp em ${fmt(hoje())}, por ${(eu.nome||"").split(" ")[0]}: ${r[0].texto||""}`})}).catch(()=>{});
+  const el = document.getElementById("ppz-zap"); if(el) el.innerHTML = "";
+  aviso("Mensagem enviada pela IA ✔", false);
 }
 // um item de "Ligado a este prazo": a bolinha da natureza, o título, a data e quanto falta, e o Abrir
 function ligadoPz(nat, tit, meta, f, acao){
@@ -49110,6 +49361,7 @@ function composerCaso(k){
   // teste 11.88, REC-06: no compositor de chaves a Tarefa nasce desligada, e a anotação simples grava sem clique a mais
   // F990 · Atribuir a e Retorno sempre à vista (decisão do Paulo de 01.12.2026): a atribuição do caso vem acesa, e a data faz a tarefa
   if(v10 && !tfTocado){ tfNatureza = null; tfQuem = equipe.slice(0,1); tfData = null; tfAtrMudou = false; }
+  if(v10 && !tfTocado) escPassoV = "manter";
   const prazoTg = listaDe(k)!=="🗓 Tarefas com Prazo"
     ? `<label class="esc-tg esc-tg-pz" title="prazo fatal: o dia em que o direito morre. O caso vai para 🗓 Tarefas com Prazo, ordenado pela data fatal">
           <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">+ Prazo fatal</label>`
@@ -49129,14 +49381,14 @@ function composerCaso(k){
       <div class="esc-barra" id="tf-box">
         <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
         <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
-          <span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Retorno</span><span class="esc-pes">${quando}</span>
+          ${encerrado ? "" : linhaPassoHtml(k)}<span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Próximo passo</span><span class="esc-pes">${quando}</span>
           <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
           <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
         <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
         <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Retorno · Prazo</span></div>
+          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Próximo passo · Prazo</span></div>
           <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
       </div>
       <div id="and-prazo-chip"></div>
@@ -54663,7 +54915,7 @@ async function liberarAnotacoes(ligar){
   else { for(const [id, n] of Object.entries(t.antes_liberar||{})) if(t.niveis[id]===3) t.niveis[id] = n; delete t.antes_liberar; }
   const ids = Object.keys(ligar ? t.antes_liberar : (atual.antes_liberar||{}));
   try{ await guardarCfgApp(TRANS_CHAVE, JSON.stringify(t));
-    // F1257 · o banco recusa a escrita de quem tem so_leitura (F660); a liberação o desliga e o Desfazer o religa
+    // F1281 · o banco recusa a escrita de quem tem so_leitura (F660); a liberação o desliga e o Desfazer o religa
     if(ids.length) await api(`/rest/v1/colaboradores?id=in.(${ids.join(",")})`,{method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({so_leitura:!ligar})});
   }catch(e){ return aviso("Não gravou — tente de novo"); }
   for(const id of ids){ const c = D.colPorId && D.colPorId.get(id); if(c) c.so_leitura = !ligar; }
@@ -55149,6 +55401,41 @@ let tfQuem = null, tfData;
 // F116 · a natureza da data escolhida no compositor. Compromisso é trabalho
 // marcado; lembrete é aviso. O prazo fatal não passa por aqui, ele tem o ⏰.
 let tfNatureza = "compromisso", tfTocado = false, tfAtrMudou = false;
+// F1259 · o próximo passo do caso no Escrever (Paulo, 14.12.2026): com retorno aberto, Manter ou Concluir; a data nova
+// conclui o retorno anterior e cria o novo, como mudar o "Concluir em" no To Do
+let escPassoV = "manter";
+function retornosAbertos(casoId){
+  return (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!t.concluida_em && !t.titulo && t.lembrar_em
+    && t.natureza!=="fatal" && t.papel!=="revisa");
+}
+// o retorno da linha é o da data mais próxima (o "Concluir em" do caso); as outras tarefas do caso, com data própria, seguem abertas
+function retornoDaLinha(casoId){
+  const rs = retornosAbertos(casoId), d = rs.map(t=>t.lembrar_em).sort()[0];
+  return rs.filter(t=>t.lembrar_em===d);
+}
+function linhaPassoHtml(k){
+  const rs = retornoDaLinha(k.id); if(!rs.length) return "";
+  const d = rs[0].lembrar_em, outras = retornosAbertos(k.id).length - rs.length;
+  const quem = [...new Set(rs.map(t=>((D.colPorId.get(t.colaborador_id)||{}).nome||"").split(" ")[0]).filter(Boolean))].join(", ");
+  return `<span class="rotulo-rap esc-passo-rot">Retorno aberto</span><span class="esc-pes esc-passo">
+    <span class="esc-passo-dt${d<hoje()?" venc":""}">${fmtBarra(d)}${quem?` · ${esc(quem)}`:""}</span>${outras>0?`<small class="meio-sub">e mais ${outras} tarefa${outras>1?"s":""} com outra data, que segue${outras>1?"m":""} aberta${outras>1?"s":""}</small>`:""}
+    ${[["manter","Manter","o retorno continua aberto"],["concluir","Concluir","esta anotação conclui o retorno aberto"]].map(([v,r,t])=>
+      `<button type="button" class="esc-pill btn-rap esc-passo-bt${escPassoV===v?" on":""}" data-passo="${v}" aria-pressed="${escPassoV===v}" onclick="escPasso('${v}',this)" title="${t}">${r}</button>`).join("")}
+    <small class="meio-sub">a nova data abaixo substitui este retorno</small></span>`;
+}
+function escPasso(v, bt){
+  escPassoV = v;
+  document.querySelectorAll(".esc-passo-bt").forEach(b=>{ const on = b.dataset.passo===v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+// conclui os retornos que estavam abertos antes da anotação; a linha concluída tem Desfazer no cartão Prazos e tarefas
+async function concluirRetornos(rs){
+  const agora = new Date().toISOString(); let n = 0;
+  for(const t of rs) try{
+    await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:agora})});
+    t.concluida_em = agora; n++;
+  }catch(e){}
+  return n;
+}
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,
@@ -55658,6 +55945,8 @@ async function novoAndamento(casoUnico){
   // F1107 · a atribuição é da tarefa; o caso só recebe a primeira pessoa quando ainda não tem ninguém atribuído
   const atrNova = tfAtrMudou && !(D.atrDoCaso.get(casoId)||[]).length ? quemSel : null;
   const provs = painel ? provsLer() : [];
+  // F1259 · os retornos abertos ANTES desta anotação; a recepção (anotação simples) não mexe neles
+  const passoRs = painel && !soAnotacao() ? retornoDaLinha(casoId) : [], passo = escPassoV;
   if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
@@ -55705,6 +55994,7 @@ async function novoAndamento(casoUnico){
     catch(e){ aviso("⚠ a tarefa do prazo não gravou: "+String(e.message||e).slice(0,80)); } }
   // data sem pessoa: quem escreveu "cobrar em 30 dias" quer ELE MESMO lembrar
   let tfCriouLembrete = false;   // F73: o detector do texto não duplica o tf-box
+  let passoFeito = 0;
   let executores = [];
   if(and && document.getElementById("tf-box")){
     const pessoas = (tfQuem&&tfQuem.length) ? tfQuem : (tfData ? [eu.id] : []);
@@ -55726,8 +56016,11 @@ async function novoAndamento(casoUnico){
     }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
     if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
     const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";
+    // F1259 · Concluir, ou a data nova, dá baixa no retorno anterior: um retorno aberto por vez, como no To Do
+    if(passoRs.length && (passo==="concluir" || (tfData && tfNatureza))) passoFeito = await concluirRetornos(passoRs);
     tfQuem=null; tfData=undefined; tfNatureza="compromisso";
   }
+  escPassoV = "manter";
   tfTocado = tfAtrMudou = false;
   // quem está ATRIBUÍDO ao caso fica sabendo (é essa a função do Atribuído a),
   // além de quem for citado com @ no texto
@@ -55815,7 +56108,8 @@ async function novoAndamento(casoUnico){
       aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
     } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
   }
-  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou);
+  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou
+    +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
 }
 
@@ -66594,9 +66888,15 @@ async function acompanharCaso(casoId){
   montarSidebar(); if(clienteAberto===c.id) repintarFicha();
 }
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
-async function tqConcluir(casoId, id, feita){
+async function tqConcluir(casoId, id, feita, jaAnotou){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
   const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id || (x.ids||[]).includes(id));
+  // F1259 · a conclusão pede o resultado (opcional, vira anotação) e o próximo passo (Paulo, 14.12.2026)
+  let passo = null;
+  if(feita && r && !r.repetir && k && r.natureza!=="todo"){
+    passo = await tqPedirPasso(r, jaAnotou);
+    if(!passo) return;
+  }
   const grava = async v => {
     // F1107 · a tarefa é uma só: quem concluir conclui para todos os atribuídos, como no Microsoft To Do
     await api(`/rest/v1/andamento_tarefas?id=${r ? tqFiltro(r) : "eq."+id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
@@ -66606,7 +66906,10 @@ async function tqConcluir(casoId, id, feita){
   try{
     if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
     await grava(feita ? new Date().toISOString() : null);
-    if(feita) avisoDesfazer("Providência concluída", ()=>grava(null).catch(()=>aviso("Não foi possível desfazer")));
+    const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
+    if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
+      for(const f of extra.desfaz) await f().catch(()=>{});
+      await grava(null).catch(()=>aviso("Não foi possível desfazer")); });
   }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
 // F1105 · Abrir: o painel do cliente à direita, sem fechar a ficha, com a anotação que traz o prazo em destaque e o Responder
@@ -66636,6 +66939,39 @@ function tqMarcar(texto, iso){
   const rx = new RegExp(`\\[PRAZO ${d}\\.${m}\\.${a}\\]|\\b0?${+d}/0?${+m}(/(${a}|${a.slice(2)}))?\\b`, "g");
   return t.replace(rx, s=>`<mark>${s}</mark>`);
 }
+
+// F1259 · a janela da conclusão: resultado em uma linha (opcional) e o próximo passo, com a mesma pessoa
+function tqPedirPasso(r, jaAnotou){
+  const atalho = (rot, d) => `<button type="button" class="btn-rap" onclick="const i=this.closest('.adr-modal').querySelector('[data-pcm=data]');i.value='${d}';i.dispatchEvent(new Event('change'))">${rot}</button>`;
+  return pedirPc("Concluir tarefa", `<p class="meio-sub">${esc(r.desc||"Tarefa")}</p>
+    ${jaAnotou ? "" : `<label>Resultado <input type="text" data-pcm="resultado" maxlength="300" placeholder="opcional: o que foi feito (vira anotação)"></label>`}
+    <fieldset class="tq-passo"><legend>Próximo passo</legend>
+      <div class="form-linha">${atalho("Hoje", hoje())}${atalho("Amanhã", maisDias(1))}${atalho("+7 dias", maisDias(7))}${atalho("+30 dias", maisDias(30))}</div>
+      <label>Data <input type="date" data-pcm="data" min="${hoje()}" aria-label="data do próximo passo (vazia: nenhum)"></label>
+      <label>O que fazer <input type="text" data-pcm="oque" maxlength="160" value="${esc(r.desc||"")}"></label>
+    </fieldset><p class="meio-sub">Sem data, a tarefa se conclui sem próximo passo.</p>`, "Concluir");
+}
+async function tqGravarPasso(k, r, v){
+  const desfaz = [], partes = [];
+  const origem = r.andamento_id || (r.andamentos && r.andamentos.id) || null;
+  try{
+    if(v.resultado){ desfaz.push(await notaNoCaso(k, "✔ "+v.resultado, origem)); partes.push("resultado anotado"); }
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v.data||"")){
+      const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:v.oque || r.desc || "Próximo passo", ao_todo:true, ...(origem?{responde_a:origem}:{})})}) || [];
+      const quem = (r.quem && r.quem.length ? r.quem : [eu.id]);
+      const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.data, natureza:"compromisso"})))}) || [];
+      tfs.forEach(tarefaNaMemoria);
+      desfaz.push(async ()=>{ await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"});   // as tarefas saem junto (cascata)
+        D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id!==and.id)); });
+      partes.push(`próximo passo em ${fmtBarra(v.data)}`);
+    }
+  }catch(e){ aviso("⚠ o próximo passo não gravou: "+String(e.message||e).slice(0,80)); }
+  await tqCarregar(k);
+  return {desfaz, msg: partes.length ? " · "+partes.join(" · ") : ""};
+}
+
 // F989 · 🔑 PORTAIS: pede à extensão de coletas do notebook que entre nos portais (PJe, eproc, e-SAJ, PAT) e
 // colete. A senha de cada portal mora na extensão; aqui só passa o código do segundo fator, que a extensão
 // apaga do banco ao ler. Fila: tabela portais_pedidos, lida pela extensão a cada minuto.
@@ -67206,7 +67542,7 @@ async function futuraDoPc(cliId, casoId){
 const podeEstrutural = () => !!eu && (eu.papel==="admin" || !!eu.gestor_zap);   // fundir, mover, dividir, excluir
 const HIST_REVERTER = {};
 // editar campo: quem edita reverte; ações estruturais (excluir, mover, fundir...): administrador e gestor
-const podeReverter = h => (h.acao==="editar" || h.acao==="ocultar" || h.entidade==="anotacao" && !!eu && h.autor_id===eu.id) ? !!eu && !(typeof soLeitura==="function" && soLeitura()) : podeEstrutural();
+const podeReverter = h => (h.acao==="editar" || h.acao==="ocultar" || h.entidade==="fato" || h.entidade==="anotacao" && !!eu && h.autor_id===eu.id) ? !!eu && !(typeof soLeitura==="function" && soLeitura()) : podeEstrutural();
 async function histRegistrar(entidade, registroId, acao, antes, depois, campo){
   try{
     await api(`/rest/v1/historico_edicoes`,{method:"POST",headers:{Prefer:"return=minimal"},
@@ -67214,7 +67550,7 @@ async function histRegistrar(entidade, registroId, acao, antes, depois, campo){
   }catch(e){ /* o histórico não impede a correção */ }
 }
 async function histLer(entidade, registroId){
-  try{ return await api(`/rest/v1/historico_edicoes?entidade=${entidade==="caso" ? "in.(caso,processo,documento,anotacao,tarefa)" : "eq."+entidade}&registro_id=eq.${encodeURIComponent(registroId)}&order=criado_em.desc&limit=50`) || []; }
+  try{ return await api(`/rest/v1/historico_edicoes?entidade=${entidade==="caso" ? "in.(caso,processo,documento,anotacao,tarefa,fato)" : "eq."+entidade}&registro_id=eq.${encodeURIComponent(registroId)}&order=criado_em.desc&limit=50`) || []; }
   catch(e){ return []; }
 }
 const HIST_ACAO = {editar:"Editou", excluir:"Excluiu", restaurar:"Restaurou", fundir:"Fundiu", mover:"Moveu", reverter:"Reverteu", dividir:"Dividiu"};
@@ -67222,6 +67558,7 @@ async function verHistorico(entidade, registroId, titulo){
   const hs = await histLer(entidade, registroId);
   const quem = h => { const co = D.colPorId.get(h.autor_id); return co ? esc(co.nome.split(" ")[0]) : "—"; };
   const rot = h => h.entidade==="documento" ? `Arquivo "${esc(h.campo||"")}": ${h.acao==="mover" ? "movido a outro caso" : h.acao==="ocultar" ? "ocultado" : "renomeado para \""+esc((h.depois||{}).nome||"")+"\""}` : h.entidade==="processo" && typeof COR_ROT!=="undefined" && COR_ROT[h.acao] ? `Processo: ${COR_ROT[h.acao].toLowerCase()} ${esc(((h.antes||{}).d)||"")}` : h.entidade==="anotacao" ? `Anotação ${({excluir:"apagada", mover:"levada a outro caso", restaurar:"restaurada", reverter:"revertida"})[h.acao]||esc(h.acao)}:`
+    : h.entidade==="fato" ? (f => `Fato informado ao cliente pelo Indicar à IA: "${esc(f.texto||"")}"${f.vale_ate?`, vale até ${esc(fmtBarra(String(new Date(Date.parse(f.vale_ate)-3*3600e3-1).toISOString())))}`:", vale até chegar andamento novo do portal"}${h.acao==="reverter"?" (expirado)":""}`)(h.depois||h.antes||{})
     : h.entidade==="tarefa" ? `Tarefa: data de ${esc(fmtBarra((h.antes||{}).lembrar_em)||"—")} para ${esc(fmtBarra((h.depois||{}).lembrar_em)||"—")}` : HIST_ACAO[h.acao]||esc(h.acao);
   const linha = h => `<li>${rot(h)}${h.campo && !["documento","tarefa"].includes(h.entidade)?` ${esc(h.campo)}`:""} <span class="meio-sub">${quem(h)} · ${fmtTS(h.criado_em)}</span>
     ${h.revertido_em ? `<span class="meio-sub">revertido</span>`
@@ -67238,6 +67575,11 @@ async function histReverter(hid){
   await histRegistrar(h.entidade, h.registro_id, "reverter", h.depois, h.antes, h.campo);
   fecharCaixa(); aviso("Revertido.");
 }
+// F1258 · o fato do Indicar não se apaga: o Reverter o faz vencer agora (a IA para de usá-lo e o rastro fica)
+HIST_REVERTER["fato:criar"] = async h => {
+  if(!(h.depois||{}).id) throw new Error("sem anotação");
+  await api(`/rest/v1/andamentos?id=eq.${h.depois.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({vale_ate:new Date().toISOString()})});
+};
 // exclusões (F1022) entram no histórico e se revertem por ele
 HIST_REVERTER["caso:excluir"] = async h => { await gravarExcluidoCaso(h.registro_id, null); await recarregarExclusao(); };
 HIST_REVERTER["cliente:excluir"] = async h => { const c = D.cliPorId.get(h.registro_id) || ((D.excluidos||{}).clientes||[]).find(x=>x.id===h.registro_id); if(c) await gravarExcluidoCli(c, null); await recarregarExclusao(); };

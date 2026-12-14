@@ -696,14 +696,48 @@ function abrirPainelPrazo(i, fonte){
       <div class="ppz-pills">${pillNat(nat)}${pillTodo(x)}${venc ? `<span class="pz-pill pz-pill-venc">Vencido sem registro</span>` : ""}</div>
       <h2>${esc(x._titulo)}</h2>
     </header>
-    <div class="ppz-corpo">${gq ? `${quanto}${conta}${fazer}${acompanha}` : `${origem}${acompanha2}${novosPz}${quanto}${fazer}${ligado}`}</div>
+    <div class="ppz-corpo"><div id="ppz-zap"></div>${gq ? `${quanto}${conta}${fazer}${acompanha}` : `${origem}${acompanha2}${novosPz}${quanto}${fazer}${ligado}`}</div>
     <footer class="ppz-pe">${principal}${acaoPe ? `<span class="ppz-acoes">${acaoPe}</span>` : ""}${extra}${celular() ? "" : abrirCaso}<span class="ppz-esp"></span>${mais.replace('class="tl-mais"', 'class="tl-mais pp-mais"')}</footer>`;
+  pzMsgPreparada(cliId, x.casoId);
   if(esq) return;
   let veu = document.getElementById("pp-veu");
   if(sobre && !veu){ veu = document.createElement("div"); veu.id = "pp-veu"; veu.onclick = fecharPainelPrazo; document.body.appendChild(veu); }
   if(!sobre && veu) veu.remove();
   requestAnimationFrame(()=>{ el.classList.add("aberto"); if(!sobre) document.body.classList.add("lado-aberto","pz-largo");
     const h = el.querySelector("h2"); if(h && sobre){ h.tabIndex = -1; h.focus({preventScroll: true}); } });
+}
+// F1276 · ENVIAR PELA IA (Paulo, 14.12.2026): a mensagem que o Claude deixou como rascunho na conversa do cliente
+// aparece na tarefa com a prévia; o clique a solta como mensagem da IA (por_bot, sem assinatura), sem abrir o WhatsApp.
+// Sai só ao telefone principal da ficha, em dia útil das 8h às 18h e fora do recesso.
+const chave8 = t => String(t||"").replace(/\D/g,"").slice(-8);
+function bloqueioEnvioIA(agora){
+  const d = dataSP(agora), h = horaSP(agora);
+  if(!ehDiaUtil(d) || escritorioFechado(d)) return "Envio apenas em dia útil, fora do recesso do escritório";
+  if(h < "08:00" || h >= "18:00") return "Envio apenas das 8h às 18h";
+  return "";
+}
+async function pzMsgPreparada(cliId, casoId){
+  const c = D.cliPorId.get(cliId), k = chave8(c && c.telefone);
+  if(!c || k.length < 8) return;
+  const cs = await api(`/rest/v1/zap_conversas?select=id&cliente_id=eq.${cliId}&chave=eq.${k}`).catch(()=>[]);
+  if(!cs || !cs.length) return;
+  const ms = await api(`/rest/v1/zap_mensagens?select=id,texto&conversa_id=in.(${cs.map(x=>x.id).join(",")})&status=eq.rascunho&direcao=eq.saida&tipo=eq.texto&order=criado_em.desc&limit=1`).catch(()=>[]);
+  const el = document.getElementById("ppz-zap"); if(!el || !ms || !ms.length) return;
+  const m = ms[0];
+  el.innerHTML = `<section class="ppz-sec" aria-labelledby="ppz-zap-h"><h3 class="ppz-h" id="ppz-zap-h">Mensagem preparada para o WhatsApp</h3>
+    <p class="ppz-conta" style="white-space:pre-wrap">${esc(m.texto||"")}</p>
+    <div><button type="button" class="btn-mini" onclick="enviarPelaIA('${m.id}','${casoId||""}')">Enviar pela IA</button></div></section>`;
+}
+async function enviarPelaIA(id, casoId){
+  const b = bloqueioEnvioIA(new Date().toISOString()); if(b) return aviso(b);
+  // autor e por_bot ficam os do rascunho (a IA): a ponte não assina
+  const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.rascunho`,{method:"PATCH",
+    headers:{Prefer:"return=representation"}, body:JSON.stringify({status:"fila"})}).catch(()=>null);
+  if(!r || !r.length) return aviso("Esta mensagem já saiu ou foi descartada");
+  if(casoId) await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({caso_id: casoId, autor_id: eu.id, texto: `Mensagem enviada pela IA no WhatsApp em ${fmt(hoje())}, por ${(eu.nome||"").split(" ")[0]}: ${r[0].texto||""}`})}).catch(()=>{});
+  const el = document.getElementById("ppz-zap"); if(el) el.innerHTML = "";
+  aviso("Mensagem enviada pela IA ✔", false);
 }
 // um item de "Ligado a este prazo": a bolinha da natureza, o título, a data e quanto falta, e o Abrir
 function ligadoPz(nat, tit, meta, f, acao){

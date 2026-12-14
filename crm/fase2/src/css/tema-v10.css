@@ -4906,7 +4906,11 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora-c{padding:0}
 .md-hora{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--texto2,var(--p-cinza-26));text-align:center;text-align-last:center;cursor:pointer;border-radius:8px}
 .md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
-.md-hora.passou{color:var(--p-vermelho-19)}
+.md-hora.passou{color:var(--p-ambar-3)}
+.md-hora-pl{display:block;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
+.md-ao-longo{margin-top:8px}
+.md-lin[draggable="true"]{cursor:grab}
+.md-lin.md-alvo{outline:2px dashed var(--azul,var(--p-petroleo-12));outline-offset:-2px}
 .md-hora:focus-visible{outline:2px solid var(--azul,var(--p-petroleo-12));outline-offset:2px}
 /* F1180 · a unidade visual das etapas (Orientação, Futura): Pergunte à IA no alto e três colunas, como o caso em formação */
 /* as colunas seguem a largura da ficha, não a da tela: com o Meu Dia aberto, três colunas apertariam */
@@ -5014,6 +5018,11 @@ html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:aut
 .tq-l2.tq-urg .pzc-dia{border-left-color:var(--p-vermelho-19)}
 /* F1254 · + Tarefa: quem faz em caixas de marcar, lado a lado */
 .tq-quem{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px}.tq-quem legend{padding:0;margin-bottom:4px}.tq-quem label{display:inline-flex;align-items:center;gap:6px}
+/* F1259 · linha Próximo passo do Escrever e janela da conclusão */
+html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
+.tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
+html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>

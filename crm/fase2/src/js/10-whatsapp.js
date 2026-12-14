@@ -111,41 +111,137 @@ async function pedirSugestaoZap(acao, auto){
 }
 // F892 · o advogado indica o conteúdo; a assistente redige no tom dela e envia como robô (sem assinatura).
 // Padrão: envia direto; "Ver antes" leva o texto à sugestão, com Usar e Descartar.
+// F1258 · pergunta pronta e campos fechados: a conversa que a IA passou à equipe sem responder (aguarda_indicar)
+// abre o Indicar com a pergunta e os campos do tipo; o texto indicado sai dos campos; "Ver antes" nasce marcado
+// para quem não é advogado; com aviso do servidor o texto vai como sugestão
+const IND_TIPOS = {data_ato:"Data de perícia, audiência ou atendimento", situacao:"Situação do pedido", documento:"Documento a trazer", pagamento:"Data de pagamento", outro:"Outro assunto"};
+const IND_SITUACOES = ["em análise no INSS","aguardando perícia","aguardando audiência","aguardando decisão","exigência a cumprir","recurso em andamento"];
+const IND_ATO = /(per[ií]cia|audi[eê]ncia|avalia[cç][aã]o social|atendimento)/i;
+const cargoIndicar = () => souAdmin() ? ((visaoColab() && verCargo()) || "advogado") : (eu && eu.cargo || "");
+const verIndicarPadrao = () => cargoIndicar()!=="advogado";
+function faixaAguardaIndicar(c){
+  const a = c && c.aguarda_indicar; if(!a || !a.pergunta || zapNota) return "";
+  return `<p class="zt-pergunta ze-aguarda" role="status">A IA passou esta conversa à equipe sem responder. Pergunta pronta: <b>${esc(a.pergunta)}</b>
+    <button class="zl-link" onclick="indicarIaZap()" title="Responder pela assistente virtual"><span aria-hidden="true">Responder pela IA</span><span class="sr-only">Responder a pergunta pela assistente virtual</span></button></p>`;
+}
+// F1277 · o cliente respondeu à confirmação e o Google ainda não mostra "Confirmado" (falha da agenda,
+// resposta que precisou de alguém ou registro à mão): a equipe confirma com um clique, pelo Code.gs.
+function faixaConfAgendaZap(c){
+  const x = c && c.confirmacao;
+  if(!x || !x.evento || x.evento==="teste" || x.agenda==="ok" || !x.respondida_em || zapNota) return "";
+  if(x.estado==="nao" || x.classe==="nao" || x.estado==="apagada" || (x.data && x.data < hoje())) return "";
+  return `<p class="zt-pergunta" role="status">O cliente respondeu à confirmação do atendimento de <b>${esc(x.rotulo||x.data||"")}</b>, e a agenda ainda não mostra Confirmado.
+    <button class="zl-link" onclick="confirmarAgendaZap()" title="Gravar Confirmado no Google Agenda"><span aria-hidden="true">Confirmar</span><span class="sr-only">Confirmar na agenda</span></button></p>`;
+}
+async function confirmarAgendaZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta), ev = c && c.confirmacao && c.confirmacao.evento;
+  if(!ev) return;
+  try{
+    await agendaApi("confirmar", {eventId: ev});
+    await api(`/rest/v1/rpc/zap_conf_equipe_confirmou`, {method:"POST", body:JSON.stringify({p_conversa:c.id, p_evento:ev})});
+    c.confirmacao = {...c.confirmacao, estado:"confirmado", agenda:"ok"};
+    aviso("Atendimento confirmado na agenda.", false);
+    requestAnimationFrame(()=>pintarConversa());
+  }catch(e){ aviso("Não confirmou na agenda: "+(e.message||e)); }
+}
+function camposIndicarHtml(tipo, a){
+  const ato = ((a && a.pergunta || "").match(IND_ATO)||[])[1] || "";
+  if(tipo==="data_ato") return `<div class="form-linha" style="flex-wrap:wrap;gap:6px">
+      <label>Ato<input id="ia-c-ato" value="${esc(ato.toLowerCase())}" placeholder="perícia" style="width:120px"></label>
+      <label>Data<input id="ia-c-data" type="date"></label><label>Hora<input id="ia-c-hora" type="time"></label>
+      <label style="flex:1">Local<input id="ia-c-local" style="width:100%" placeholder="Ex.: agência do INSS"></label></div>`;
+  if(tipo==="situacao") return `<div class="form-linha" style="flex-wrap:wrap;gap:6px"><label>Situação<select id="ia-c-sit"><option value="">escolha</option>${IND_SITUACOES.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label></div>`;
+  if(tipo==="documento") return `<label style="display:block">Documento<input id="ia-c-doc" style="width:100%" placeholder="Ex.: CNIS atualizado"></label>`;
+  if(tipo==="pagamento") return `<div class="form-linha" style="flex-wrap:wrap;gap:6px"><label>Data<input id="ia-c-data" type="date"></label>
+      <label>Conforme<select id="ia-c-fonte"><option>carta de concessão</option><option>histórico de créditos (HISCRE)</option></select></label></div>`;
+  return "";
+}
+function trocarTipoIndicar(){
+  const c = zapConvs.find(x=>x.id===zapAberta), el = document.getElementById("ia-indica-campos"), t = document.getElementById("ia-indica-tipo");
+  if(el && t) el.innerHTML = camposIndicarHtml(t.value, c && c.aguarda_indicar);
+}
 function indicarIaZap(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c || barraAssumir(c)) return;
+  const a = c.aguarda_indicar, tipo = a && IND_TIPOS[a.tipo] ? a.tipo : "outro";
   caixa(`<strong>Indicar à IA</strong>
     <p class="meio-sub">Escreva o conteúdo da resposta. A assistente virtual redige no tom dela e envia ao cliente, sem a sua assinatura. Ela não acrescenta nada ao que você indicar.</p>
-    <label style="display:block">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data">${esc(lerRascunho("ia:"+c.id))}</textarea></label>
-    <label style="display:block;margin-top:6px"><input type="checkbox" id="ia-indica-ver"> Ver antes de enviar</label>
+    ${a && a.pergunta ? `<p class="zt-pergunta">Pergunta pronta: <b>${esc(a.pergunta)}</b></p>` : ""}
+    <label style="display:block">Tipo<select id="ia-indica-tipo" onchange="trocarTipoIndicar()">${Object.entries(IND_TIPOS).map(([v,r])=>`<option value="${v}"${v===tipo?" selected":""}>${esc(r)}</option>`).join("")}</select></label>
+    <div id="ia-indica-campos" style="margin-top:6px">${camposIndicarHtml(tipo, a)}</div>
+    <label style="display:block;margin-top:6px">O que responder<textarea id="ia-indica" rows="3" maxlength="2000" style="width:100%" placeholder="Ex.: a perícia foi remarcada pelo INSS; avisaremos a nova data">${esc(lerRascunho("ia:"+c.id))}</textarea></label>
+    <label style="display:block;margin-top:6px"><input type="checkbox" id="ia-indica-ver"${verIndicarPadrao()?" checked":""}> Ver antes de enviar</label>
     <div class="form-linha" style="margin-top:8px"><button class="btn-rap" id="ia-indica-env" onclick="enviarIndicacaoZap()">Enviar<span class="sr-only"> pela assistente virtual</span></button>
       <span id="ia-indica-and" class="meio-sub" role="status" aria-live="polite"></span></div>`);
   setTimeout(()=>document.getElementById("ia-indica")?.focus(), 30);
+}
+// os campos da caixa viram o texto indicado e o objeto campos que vai ao servidor; erro = falta preencher
+function camposIndicar(c){
+  const v = id => (document.getElementById(id)?.value || "").trim();
+  const tipo = v("ia-indica-tipo") || "outro", livre = v("ia-indica"), a = c && c.aguarda_indicar;
+  const campos = {tipo, caso_id: a && a.caso_id || (c && c.cliente_id && (D.casos||[]).filter(k=>k.cliente_id===c.cliente_id && k.fase!=="encerrado").length===1
+    ? D.casos.find(k=>k.cliente_id===c.cliente_id && k.fase!=="encerrado").id : undefined), pergunta: a && a.pergunta || ""};
+  let base = "";
+  if(tipo==="data_ato"){
+    Object.assign(campos, {ato: v("ia-c-ato") || "compromisso", data: v("ia-c-data"), hora: v("ia-c-hora"), local: v("ia-c-local")});
+    if(!campos.data) return {erro: "Informe a data"};
+    base = `Informar a data ${/^(per|aud|ava)/i.test(campos.ato)?"da":"do"} ${campos.ato}: ${dataBR(campos.data)}${campos.hora?`, às ${campos.hora}`:""}${campos.local?`, local: ${campos.local}`:""}.`;
+  } else if(tipo==="situacao"){
+    Object.assign(campos, {situacao: v("ia-c-sit"), texto: livre});
+    if(!campos.situacao) return {erro: "Escolha a situação"};
+    base = `Informar a situação do pedido: ${campos.situacao}.`;
+  } else if(tipo==="documento"){
+    campos.documento = v("ia-c-doc");
+    if(!campos.documento) return {erro: "Informe o documento"};
+    base = `${PEDIR_IA_TEXTO.documento}${campos.documento}.`;
+  } else if(tipo==="pagamento"){
+    Object.assign(campos, {data: v("ia-c-data"), fonte: v("ia-c-fonte")});
+    if(!campos.data) return {erro: "Informe a data"};
+    base = `Informar a data de pagamento: ${dataBR(campos.data)}, conforme ${campos.fonte}.`;
+  } else campos.texto = livre;
+  const texto = [base, livre].filter(Boolean).join(" ").trim();
+  return texto ? {texto, campos} : {erro: "Escreva o que a IA deve responder"};
+}
+// F1258 · o fato aprendido: anotação do caso (origem indicar) só com os campos, com validade e Reverter no Histórico.
+// Grava-se no mesmo ponto nos dois caminhos (a mensagem aceita na fila ou agendada), com o dia do envio no texto e,
+// em criado_em, o instante da redação: andamento de portal chegado depois dela vence o fato de situação
+async function gravarFatoIndicar(fato, enviarEm){
+  if(!fato || !fato.caso_id || cfgApp("zap_fato_aprendido")!=="sim") return;
+  const dia = fmtBarra(new Date((Date.parse(enviarEm||"") || Date.now()) - 3*3600e3).toISOString());
+  const texto = String(fato.texto||"").replace(/^Informado ao cliente em \d{2}\/\d{2}\/\d{4}/, "Informado ao cliente em "+dia);
+  try{
+    const [a] = await api(`/rest/v1/andamentos?select=id`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:fato.caso_id, autor_id:eu.id, texto, origem:"indicar", validade:fato.validade, vale_ate:fato.vale_ate, ...(Date.parse(fato.em||"")?{criado_em:fato.em}:{})})}) || [];
+    if(a) await histRegistrar("fato", fato.caso_id, "criar", null, {id:a.id, texto, vale_ate:fato.vale_ate, validade:fato.validade});
+  }catch(e){ /* o envio ao cliente já valeu; o fato não impede nada */ }
 }
 // F1002 · a caixa fica aberta até a resposta, com o andamento à vista; o texto indicado fica guardado até sair,
 // o envio direto espera a confirmação do WhatsApp e a conversa encerrada volta a aberta
 async function enviarIndicacaoZap(){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
-  const texto = (document.getElementById("ia-indica")?.value || "").trim();
-  const ver = !!document.getElementById("ia-indica-ver")?.checked;
-  if(!texto) return aviso("Escreva o que a IA deve responder");
-  guardarRascunho("ia:"+conv, texto);
+  const ind = camposIndicar(c);
+  let ver = !!document.getElementById("ia-indica-ver")?.checked;
+  if(ind.erro) return aviso(ind.erro);
+  const texto = ind.texto;
+  guardarRascunho("ia:"+conv, (document.getElementById("ia-indica")?.value || "").trim());
   const bt = document.getElementById("ia-indica-env"), and = document.getElementById("ia-indica-and"), t0 = Date.now();
   const andamento = m => { if(and) and.textContent = m; };
   if(bt) bt.disabled = true;
   const relogio = setInterval(()=>andamento(`A assistente está redigindo… ${Math.round((Date.now()-t0)/1000)} s`), 1000);
   andamento("A assistente está redigindo…");
-  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, ...(Object.values(PEDIR_IA_TEXTO).some(p=>texto.startsWith(p)) ? {saudar:true} : {})})}); }
+  let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"indicar", conversa_id:conv, texto, campos:ind.campos, ...(Object.values(PEDIR_IA_TEXTO).some(p=>texto.startsWith(p)) ? {saudar:true} : {})})}); }
   catch(e){ r = {erro: msgErro(e)}; }
   clearInterval(relogio);
   const falha = m => { if(bt) bt.disabled = false; andamento(m); aviso(m); };
   if(!r || !r.texto) return falha("A IA não redigiu: " + ((r&&r.erro) || "sem resposta") + ". O texto continua na caixa.");
+  const avisos = Array.isArray(r.avisos) ? r.avisos : [];
+  if(avisos.length) ver = true;   // F1258 · divergência com o caso: ninguém envia sem ler
   if(ver){
-    const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar"};
+    const sug = {texto: r.texto, em: new Date().toISOString(), urgente: false, modo: "indicar", ...(avisos.length?{avisos}:{}), ...(r.fato?{fato:r.fato}:{})};
     try{ await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({sugestao_ia:sug})}); }
     catch(e){ return falha(msgErro(e)); }
     c.sugestao_ia = sug; const atual = zapConvs.find(x=>x.id===conv); if(atual) atual.sugestao_ia = sug;
     limparRascunho("ia:"+conv); fecharCaixa();
-    aviso("Texto da assistente pronto acima do campo de escrever");
+    aviso(avisos.length ? "A indicação diverge do que o caso registra. Confira os avisos acima do campo de escrever antes de enviar." : "Texto da assistente pronto acima do campo de escrever");
     if(zapAberta===conv) pintarConversaGuardando();
     return;
   }
@@ -156,6 +252,7 @@ async function enviarIndicacaoZap(){
     body:JSON.stringify({conversa_id:conv, direcao:"saida", autor_id:eu.id, por_bot:true, texto:r.texto, ...dest})}); }
   catch(e){ return falha(msgErro(e)); }
   limparRascunho("ia:"+conv);
+  if(m) gravarFatoIndicar(r.fato, dest.enviar_em);
   if(c.status==="resolvida"){
     await api(`/rest/v1/zap_conversas?id=eq.${conv}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"aberta"})}).catch(()=>{});
     c.status = "aberta";
@@ -247,6 +344,7 @@ async function enviarZap(){
   if(!zapNota && _sugUsada.has(conv)){
     const sug = _sugUsada.get(conv); _sugUsada.delete(conv);
     retornoSugestao(conv, sug, txt, txt===sug.texto.trim() ? "usada" : "editada");
+    if(sug.fato && txt===sug.texto.trim()) gravarFatoIndicar(sug.fato, dest && dest.enviar_em);   // F1258 · editado, o fato não vale
   }
   // F187 · @Fulano na nota chama a pessoa. F357 · toda nota é menção: sem @, vai a quem
   // atende a conversa e ao advogado responsável pelo cliente (decisão do Paulo, 01.11.2026)
@@ -677,7 +775,7 @@ async function editarAgendada(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.agendada&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
   if(!r || !r.length) return aviso("Esta mensagem já saiu");
   await abrirConversa(zapAberta);
-  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; travaZap(); t.focus(); }
 }
 async function cancelarAgendada(id){
   if(!await confirmar("Cancelar esta mensagem agendada? Ela não será enviada.")) return;
@@ -1504,7 +1602,7 @@ async function iniciarAnotZap(casoId){
   const ks = [D.casoPorId.get(casoId)].filter(Boolean);
   // pré-marca o que veio depois da última anotação do caso (o resumo automático não conta)
   let desde = "";
-  try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=neq.zap_resumo&excluir=is.false&order=criado_em.desc&limit=1`) || [];
+  try{ const [u] = await api(`/rest/v1/andamentos?select=criado_em&caso_id=in.(${ks.map(k=>k.id).join(",")})&origem=not.in.(zap_resumo,indicar)&excluir=is.false&order=criado_em.desc&limit=1`) || [];
        desde = (u && u.criado_em) || ""; }catch(e){}
   const ms = zapMsgs.filter(m=>anotavelZap(m) && !m.anotada_em && (m.quando_wa||m.criado_em) > desde).slice(-40);
   zapAnot = {conv:c.id, caso:casoId, sel:new Set(ms.map(m=>m.id)), fase:"sel"};
