@@ -18,7 +18,7 @@ import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSex
   conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const CASOS = path.join(AQUI, "casos_ia");
+const CASOS = process.env.CASOS_IA || path.join(AQUI, "casos_ia");   // CASOS_IA: casos reais fora do repositório
 const [modo, dir] = process.argv.slice(2);
 if (!["--saida", "--avaliar"].includes(modo) || !dir) {
   console.error("uso: harness_ia.mjs --saida <dir> | --avaliar <dir>"); process.exit(2);
