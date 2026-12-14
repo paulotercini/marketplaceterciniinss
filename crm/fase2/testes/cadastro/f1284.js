@@ -53,6 +53,10 @@ const T = {
     conf("pergunta lida depois da resposta: fica em Novas", nv.includes("Cliente Pergunta") && !mi.includes("Cliente Pergunta"));
     conf("cortesia depois da resposta: vai a Minhas", mi.includes("Cliente Cortesia") && !nv.includes("Cliente Cortesia"));
     conf("pergunta com mais de 7 dias não lota Novas", mi.includes("Cliente Antigo") && !nv.includes("Cliente Antigo"));
+    conf("F1285 · faixa em Minhas conta a conversa parada há mais de 7 dias", /1 conversa sem resposta da equipe há mais de 7 dias/.test(await p.textContent(".zl-semresp")));
+    await p.click(".zl-semresp"); await p.waitForTimeout(150);
+    const sr = await p.textContent(".zl-lista");
+    conf("F1285 · Ver lista só a parada", sr.includes("Cliente Antigo") && !sr.includes("Cliente Cortesia") && !sr.includes("Cliente Respondido"));
     conf("respondida depois da última mensagem: vai a Minhas", mi.includes("Cliente Respondido") && !nv.includes("Cliente Respondido"));
     await ctx.close();
   }

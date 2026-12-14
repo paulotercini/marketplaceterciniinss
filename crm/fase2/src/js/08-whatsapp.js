@@ -1219,6 +1219,8 @@ function pintarListaZap(){
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
+                       // F1285 · as minhas paradas há mais de 7 dias, que a F1284 deixa fora de Novas (pedido do Paulo de 14.12.2026)
+                       : f==="semresp" ? meu(c)&&semResp24Zap(c)&&!naAba("novas",c)
                        : f==="retornos" ? !!retornoDe(c)
                        // F1256 · Equipe (antiga Todas): só as abertas dos colegas; as minhas ficam em Novas/Minhas, as sem atendente em Pendentes e Com a IA (pedido do Paulo de 13.12.2026)
                        : aberta(c) && !!c.atendente_id && (!meu(c) || !!zapChips.atendente);
@@ -1294,7 +1296,7 @@ function pintarListaZap(){
          ${gestor?sel("zf-atend","Atendente",equipeAtiva().map(c=>[c.id,c.nome]),zapChips.atendente):""}
        </div>
      </div>
-     <div class="zl-lista">${lista || (zapAchados.length?"":`<p class="meio-sub" style="padding:8px 6px">Nenhuma conversa aqui.</p>`)}
+     <div class="zl-lista">${(n=>n&&(zapFiltro==="minhas"||zapFiltro==="semresp")?`<button class="zl-faixa zl-semresp" data-zf="${zapFiltro==="semresp"?"minhas":"semresp"}"><span>${n} ${n>1?"conversas":"conversa"} sem resposta da equipe há mais de 7 dias</span><b>${zapFiltro==="semresp"?"Voltar a Minhas":"Ver"}</b></button>`:"")(visiveis.filter(c=>naAba("semresp",c)).length)}${lista || (zapAchados.length?"":`<p class="meio-sub" style="padding:8px 6px">Nenhuma conversa aqui.</p>`)}
        ${zapAchados.length?`<p class="zl-grupo">Nas mensagens (${zapAchados.length})</p>${zapAchados.map(achadoZap).join("")}`:""}</div>`;
   // a volta de 6 s sem novidade não troca a lista debaixo do dedo (no iPhone a troca interrompia a rolagem e a devolvia ao topo)
   if(lado._html === html) return;

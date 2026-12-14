@@ -1860,3 +1860,6 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 
 ## F1284 · WhatsApp: pergunta lida e sem resposta fica em Novas (14.12.2026, v15.75)
 Pedido do Paulo: a mensagem "Posso falar por aqui mesmo com ele?" não apareceu na tela dele. A conversa foi aberta no CRM, perdeu as não lidas e caiu em Minhas ("já respondidas"), sem resposta da equipe. Novas passa a trazer também a conversa minha com mensagem do cliente depois da última resposta humana, salvo cortesia ("ok", "obrigado") depois de uma resposta; vale para mensagens dos últimos 7 dias. Migração f1284: as marcas ultima_entrada_em/ultima_resposta_em usam a hora do WhatsApp (quando_wa), porque o histórico trazido do celular contava mensagem antiga como resposta recente; as abertas foram recalculadas. Teste: testes/cadastro/f1284.js.
+
+## F1285 · WhatsApp: faixa das conversas sem resposta há mais de 7 dias (14.12.2026, v15.75)
+Pedido do Paulo, para nada ficar esquecido em Minhas: no topo de Minhas, uma faixa conta as minhas conversas com mensagem do cliente sem resposta da equipe há mais de 7 dias (fora de Novas pela F1284; cortesia não conta, regra semResp24Zap) e "Ver" lista só essas (filtro semresp). Teste: testes/cadastro/f1284.js.
