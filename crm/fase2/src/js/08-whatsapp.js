@@ -1161,6 +1161,12 @@ const ZAP_CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado ce
   "deus abençoe abencoe graças gracas a o e confirmado entendi entendido doutor doutora dr dra então entao tchau dia tarde noite boa vou estarei eu "+
   "tudo bem ótimo otimo legal joia jóia tranquilo abraço abraços abraco abracos de nada pela pelo atenção atencao "+
   "obga obgd igualmente semana todos vocês voces você voce para pra também tambem").split(" "));   // F841
+// F1286 · lida mas sem resposta da equipe continua em Novas: o cliente escreveu depois da última resposta humana, e o que escreveu
+// não é só cortesia, ou ninguém da equipe respondeu desde que a conversa abriu (pedido do Paulo de 14.12.2026)
+// shortcut: só mensagens dos últimos 7 dias, para as antigas paradas (dezenas no Paulo e no Marcos) não lotarem Novas; ampliar se a equipe zerar o acervo
+const aguardaEquipeZap = c => !!c.ultima_entrada_em && c.ultima_entrada_em > (c.ultima_resposta_em||"")
+  && Date.now()-Date.parse(c.ultima_entrada_em) < 7*864e5
+  && (!despedidaZap(c.ultimo_texto) || !(c.ultima_resposta_em && c.ultima_resposta_em >= (c.criado_em||"")));
 function despedidaZap(t){
   t = String(t||"").toLowerCase().trim();
   if(!t || t.length>40 || t.includes("?")) return false;
@@ -1203,16 +1209,18 @@ function pintarListaZap(){
   // F1252 · cada conversa em uma aba só (pedido do Paulo de 13.12.2026): Minhas deixa de repetir as Novas e Encerradas sai do ⋯ para a última aba; com seis abas (gestor) ficam em duas linhas de três, para nenhuma ser cortada
   const filtros = gestor ? [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["todas","Equipe"],["fim","Encerradas"]]
                          : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"]];   // F1253 · sem Encerradas: o cliente que volta cai em Pendentes, e a busca e a ficha acham a encerrada (pedido do Paulo de 13.12.2026)
-  const DICA_ABA = {novas:"Esperam resposta: mensagem nova do cliente ou conversa transferida para você",
+  const DICA_ABA = {novas:"Esperam resposta: mensagem do cliente sem resposta da equipe ou conversa transferida para você",
     minhas:"Suas conversas já respondidas, aguardando o cliente; voltam a Novas quando ele escreve",
     sem:"Sem atendente: quem estiver livre assume", ia:"A IA está conduzindo; apenas consulta",
     todas:"Conversas abertas dos colegas; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
   if(!gestor && (zapFiltro==="todas" || zapFiltro==="fim")) zapFiltro = "novas";
-  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c))&&!comIaZap(c)
+  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c)||aguardaEquipeZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
+                       // F1287 · as minhas paradas há mais de 7 dias, que a F1286 deixa fora de Novas (pedido do Paulo de 14.12.2026)
+                       : f==="semresp" ? meu(c)&&semResp24Zap(c)&&!naAba("novas",c)
                        : f==="retornos" ? !!retornoDe(c)
                        // F1256 · Equipe (antiga Todas): só as abertas dos colegas; as minhas ficam em Novas/Minhas, as sem atendente em Pendentes e Com a IA (pedido do Paulo de 13.12.2026)
                        : aberta(c) && !!c.atendente_id && (!meu(c) || !!zapChips.atendente);
@@ -1288,7 +1296,7 @@ function pintarListaZap(){
          ${gestor?sel("zf-atend","Atendente",equipeAtiva().map(c=>[c.id,c.nome]),zapChips.atendente):""}
        </div>
      </div>
-     <div class="zl-lista">${lista || (zapAchados.length?"":`<p class="meio-sub" style="padding:8px 6px">Nenhuma conversa aqui.</p>`)}
+     <div class="zl-lista">${(n=>n&&(zapFiltro==="minhas"||zapFiltro==="semresp")?`<button class="zl-faixa zl-semresp" data-zf="${zapFiltro==="semresp"?"minhas":"semresp"}"><span>${n} ${n>1?"conversas":"conversa"} sem resposta da equipe há mais de 7 dias</span><b>${zapFiltro==="semresp"?"Voltar a Minhas":"Ver"}</b></button>`:"")(visiveis.filter(c=>naAba("semresp",c)).length)}${lista || (zapAchados.length?"":`<p class="meio-sub" style="padding:8px 6px">Nenhuma conversa aqui.</p>`)}
        ${zapAchados.length?`<p class="zl-grupo">Nas mensagens (${zapAchados.length})</p>${zapAchados.map(achadoZap).join("")}`:""}</div>`;
   // a volta de 6 s sem novidade não troca a lista debaixo do dedo (no iPhone a troca interrompia a rolagem e a devolvia ao topo)
   if(lado._html === html) return;
