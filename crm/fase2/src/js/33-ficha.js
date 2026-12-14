@@ -1092,6 +1092,41 @@ let tfQuem = null, tfData;
 // F116 · a natureza da data escolhida no compositor. Compromisso é trabalho
 // marcado; lembrete é aviso. O prazo fatal não passa por aqui, ele tem o ⏰.
 let tfNatureza = "compromisso", tfTocado = false, tfAtrMudou = false;
+// F1259 · o próximo passo do caso no Escrever (Paulo, 14.12.2026): com retorno aberto, Manter ou Concluir; a data nova
+// conclui o retorno anterior e cria o novo, como mudar o "Concluir em" no To Do
+let escPassoV = "manter";
+function retornosAbertos(casoId){
+  return (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!t.concluida_em && !t.titulo && t.lembrar_em
+    && t.natureza!=="fatal" && t.papel!=="revisa");
+}
+// o retorno da linha é o da data mais próxima (o "Concluir em" do caso); as outras tarefas do caso, com data própria, seguem abertas
+function retornoDaLinha(casoId){
+  const rs = retornosAbertos(casoId), d = rs.map(t=>t.lembrar_em).sort()[0];
+  return rs.filter(t=>t.lembrar_em===d);
+}
+function linhaPassoHtml(k){
+  const rs = retornoDaLinha(k.id); if(!rs.length) return "";
+  const d = rs[0].lembrar_em, outras = retornosAbertos(k.id).length - rs.length;
+  const quem = [...new Set(rs.map(t=>((D.colPorId.get(t.colaborador_id)||{}).nome||"").split(" ")[0]).filter(Boolean))].join(", ");
+  return `<span class="rotulo-rap esc-passo-rot">Retorno aberto</span><span class="esc-pes esc-passo">
+    <span class="esc-passo-dt${d<hoje()?" venc":""}">${fmtBarra(d)}${quem?` · ${esc(quem)}`:""}</span>${outras>0?`<small class="meio-sub">e mais ${outras} tarefa${outras>1?"s":""} com outra data, que segue${outras>1?"m":""} aberta${outras>1?"s":""}</small>`:""}
+    ${[["manter","Manter","o retorno continua aberto"],["concluir","Concluir","esta anotação conclui o retorno aberto"]].map(([v,r,t])=>
+      `<button type="button" class="esc-pill btn-rap esc-passo-bt${escPassoV===v?" on":""}" data-passo="${v}" aria-pressed="${escPassoV===v}" onclick="escPasso('${v}',this)" title="${t}">${r}</button>`).join("")}
+    <small class="meio-sub">a nova data abaixo substitui este retorno</small></span>`;
+}
+function escPasso(v, bt){
+  escPassoV = v;
+  document.querySelectorAll(".esc-passo-bt").forEach(b=>{ const on = b.dataset.passo===v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+// conclui os retornos que estavam abertos antes da anotação; a linha concluída tem Desfazer no cartão Prazos e tarefas
+async function concluirRetornos(rs){
+  const agora = new Date().toISOString(); let n = 0;
+  for(const t of rs) try{
+    await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:agora})});
+    t.concluida_em = agora; n++;
+  }catch(e){}
+  return n;
+}
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,

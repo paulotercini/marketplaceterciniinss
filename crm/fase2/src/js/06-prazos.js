@@ -505,7 +505,7 @@ function quantosNoAcervo(){
                      d.setDate(d.getDate()-dias); return d.toLocaleDateString("sv"); })();
   // 11.92 · ADM-04: o caso parado e sem ação conta uma vez só (antes as duas listas se somavam)
   return ativos().filter(k=>{ const u=ultimoRegistro(k); return !u || u<=lim
-    || (!k.prazo && !k.exigencia_prazo && !(D.tarefasPorCaso.get(k.id)||[]).length); }).length;
+    || semProximoPasso(k); }).length;
 }
 
 // ── F144 · A AGENDA DO VISUAL NOVO (mock do Paulo, 27.09.2026) ────────────

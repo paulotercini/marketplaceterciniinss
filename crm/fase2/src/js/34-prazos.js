@@ -335,6 +335,8 @@ async function novoAndamento(casoUnico){
   // F1107 · a atribuição é da tarefa; o caso só recebe a primeira pessoa quando ainda não tem ninguém atribuído
   const atrNova = tfAtrMudou && !(D.atrDoCaso.get(casoId)||[]).length ? quemSel : null;
   const provs = painel ? provsLer() : [];
+  // F1259 · os retornos abertos ANTES desta anotação; a recepção (anotação simples) não mexe neles
+  const passoRs = painel && !soAnotacao() ? retornoDaLinha(casoId) : [], passo = escPassoV;
   if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
@@ -382,6 +384,7 @@ async function novoAndamento(casoUnico){
     catch(e){ aviso("⚠ a tarefa do prazo não gravou: "+String(e.message||e).slice(0,80)); } }
   // data sem pessoa: quem escreveu "cobrar em 30 dias" quer ELE MESMO lembrar
   let tfCriouLembrete = false;   // F73: o detector do texto não duplica o tf-box
+  let passoFeito = 0;
   let executores = [];
   if(and && document.getElementById("tf-box")){
     const pessoas = (tfQuem&&tfQuem.length) ? tfQuem : (tfData ? [eu.id] : []);
@@ -403,8 +406,11 @@ async function novoAndamento(casoUnico){
     }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
     if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
     const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";
+    // F1259 · Concluir, ou a data nova, dá baixa no retorno anterior: um retorno aberto por vez, como no To Do
+    if(passoRs.length && (passo==="concluir" || (tfData && tfNatureza))) passoFeito = await concluirRetornos(passoRs);
     tfQuem=null; tfData=undefined; tfNatureza="compromisso";
   }
+  escPassoV = "manter";
   tfTocado = tfAtrMudou = false;
   // quem está ATRIBUÍDO ao caso fica sabendo (é essa a função do Atribuído a),
   // além de quem for citado com @ no texto
@@ -492,7 +498,8 @@ async function novoAndamento(casoUnico){
       aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
     } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
   }
-  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou);
+  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou
+    +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
 }
 

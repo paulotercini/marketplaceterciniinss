@@ -132,7 +132,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   if(!(await p.locator("#pcli .pcl-rsp-tx").isVisible())) await p.locator("#pcli .pcl-rsp-bt").click();
   await p.fill("#pcli .pcl-rsp-tx", "Contrarrazões protocoladas.");
   n = T.andamentos.length;
-  await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForTimeout(800);
+  await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(800);   // F1259 · janela do próximo passo, sem data
   const r7 = T.andamentos.slice(n).find(a => /protocoladas/.test(a.texto || ""));
   conf("7 · Concluir grava a resposta e conclui a tarefa", !!r7 && r7.responde_a === aCR.id && !!tCR.concluida_em);
   conf("7 · o painel fecha e a linha sai das pendentes", !(await p.locator("#pcli").count()) && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tCR.id}"]`).count() === 0);

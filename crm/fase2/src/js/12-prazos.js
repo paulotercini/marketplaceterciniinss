@@ -294,7 +294,7 @@ function metricasDash(col, dias){
   const exig = casos.filter(k=>k.exigencia_prazo);
   const limRev = isoMais(-(+(cfgApp("revisao_dias")||90)));
   const parados = casos.filter(k=>!k.revisado_em || k.revisado_em<=limRev);
-  const semAcao = casos.filter(k=>!k.prazo && !k.exigencia_prazo && !(D.tarefasPorCaso.get(k.id)||[]).length);
+  const semAcao = casos.filter(semProximoPasso);   // F1259
   const noPer = comRes.filter(k=>(dataDoResultado(k)||"")>=desde);
   const futuras = (D.apos||[]).filter(a=>a.data>=hj && a.data<=isoMais(365));
   const lembs12 = (D.lembretes||[]).filter(l=>l.ativo!==false && l.proximo_em>=hj && l.proximo_em<=isoMais(365));
@@ -410,7 +410,7 @@ function blocoExtras(m){
     <span class="dk-rot">${rot}</span><b class="dk-num">${num}</b><span class="dk-var">${sub}</span></button>`;
   return `<div class="dk-extras">
     ${card("Risco de cessação", e.cessam, `DCB em 30 dias sem prorrogação · ${e.exig} ${e.exig===1?"exigência":"exigências"} do INSS`, "planejado", e.cessam?"dk-alerta":"")}
-    ${card("Carteira parada", e.parados, `sem revisão no prazo · ${e.semAcao} sem próxima ação`, "acervo")}
+    ${card("Carteira parada", e.parados, `sem revisão no prazo · ${e.semAcao} sem próximo passo`, "acervo")}
     ${card("Êxito por via", `${pct(e.exitoAdm)} <small>adm.</small> · ${pct(e.exitoJud)} <small>jud.</small>`, `${e.nRes} resultados no período`, "")}
     ${card("Receita futura", e.futuras, `aposentadorias em 12 meses · ${e.lembs12} lembretes`, "fase:aposentadoria_futura")}
     ${/* F160 · a carga em linha inteira, como uma tabela: a barra é o que cada

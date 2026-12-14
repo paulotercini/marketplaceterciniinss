@@ -149,7 +149,7 @@ const linhasDe = a => T.andamento_tarefas.filter(t => t.andamento_id === a.id);
   await p.locator("#pcli [data-pc=tqpara][data-id=\"" + PAULO + "\"]").click(); await p.waitForTimeout(500);   // Paulo volta à tarefa
   if(!(await p.locator("#pcli .pcl-rsp-tx").isVisible())) await p.locator("#pcli .pcl-rsp-bt").click();
   await p.fill("#pcli .pcl-rsp-tx", "Laudos juntados.");
-  await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForTimeout(800);
+  await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(800);   // F1259 · janela do próximo passo, sem data
   conf("22 · Concluir conclui a tarefa para Paulo e Marcos", linhasDe(aA1).length === 2 && linhasDe(aA1).every(t => !!t.concluida_em));
   conf("23 · o cartão passa a 2 tarefas pendentes", await p.locator(".tq .tq-it:not(.tq-feita)").count() === 2);
   await p.locator(".tq-rod .tq-link").click(); await p.waitForTimeout(200);

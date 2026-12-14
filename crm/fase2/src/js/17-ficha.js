@@ -449,15 +449,24 @@ function avisoCRPS(){
     <b>CRPS: crachá vencido.</b> O robô parou de atualizar os recursos.
     <button class="btn-mini" onclick="visao='config';render()" title="renovar o crachá"><span aria-hidden="true">Renovar</span><span class="sr-only">renovar o crachá</span></button></div>`;
 }
+// F1259 · Sem próximo passo (Paulo, 14.12.2026): caso aberto do Escritório, do INSS ou do Conselho de Recursos sem a data do
+// To Do, sem exigência e sem tarefa aberta. O pré-caso que não está no To Do segue a data do To Do do mesmo cliente.
+// Judicial (aguarda o processo), a lista do Marcos, Pagamentos e as listas pessoais ficam fora
+const LISTAS_PASSO = ["🙋 Escritório", "🌻 INSS", "🖥 Conselho de Recursos"];
+function semProximoPasso(k){
+  if(!k || k.fase==="encerrado" || k.excluido || !LISTAS_PASSO.includes(listaDe(k))) return false;
+  if(k.prazo || k.exigencia_prazo || (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em)) return false;
+  return !(!k.todo_task_id && D.casos.some(o=>o.id!==k.id && o.cliente_id===k.cliente_id && o.fase!=="encerrado"
+    && o.todo_task_id && (o.prazo || o.todo_prazo)));
+}
 function blocoSemAcao(){
-  const ks = ativos().filter(k=>!k.prazo && !k.exigencia_prazo
-    && !(D.tarefasPorCaso.get(k.id)||[]).length);
+  const ks = ativos().filter(semProximoPasso);
   if(!ks.length) return "";
   const grupos = grupoClientes(ks);
-  return `<details class="sem-acao"><summary>Sem próxima ação (${grupos.length} cliente${grupos.length>1?"s":""}):
-      processos sem tarefa aberta e sem lembrete</summary>
+  return `<details class="sem-acao" id="sem-passo"><summary>Sem próximo passo (${ks.length} caso${ks.length>1?"s":""}, ${grupos.length} cliente${grupos.length>1?"s":""}):
+      Escritório, INSS e Conselho de Recursos sem data do To Do e sem tarefa aberta</summary>
     ${grupos.slice(0,10).map(([c,kk])=>cartaoCliente(c,kk)).join("")}
-    ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e registre um comentário com tarefa.</p>`:""}
+    ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e marque o próximo passo no Escrever.</p>`:""}
   </details>`;
 }
 

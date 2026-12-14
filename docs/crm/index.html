@@ -8086,6 +8086,11 @@ html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:aut
 .tq-l2.tq-urg .pzc-dia{border-left-color:var(--p-vermelho-19)}
 /* F1254 · + Tarefa: quem faz em caixas de marcar, lado a lado */
 .tq-quem{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px}.tq-quem legend{padding:0;margin-bottom:4px}.tq-quem label{display:inline-flex;align-items:center;gap:6px}
+/* F1259 · linha Próximo passo do Escrever e janela da conclusão */
+html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
+.tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
+html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
@@ -8100,7 +8105,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.72</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.73</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -13730,7 +13735,7 @@ async function pcliResponder(p, concluir){
   if(!concluir && !txt) return aviso("Escreva a resposta");
   if(tq.it.tc){   // a tarefa do CRM: a resposta fica ligada à anotação e a tarefa se conclui pela linha do cartão (com Desfazer)
     if(txt){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); } }
-    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true); }
+    if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true, !!txt); }
     else { aviso("Resposta anotada", false); repintaExt(k); pcliMontar(); }
     return;
   }
@@ -16909,7 +16914,7 @@ function quantosNoAcervo(){
                      d.setDate(d.getDate()-dias); return d.toLocaleDateString("sv"); })();
   // 11.92 · ADM-04: o caso parado e sem ação conta uma vez só (antes as duas listas se somavam)
   return ativos().filter(k=>{ const u=ultimoRegistro(k); return !u || u<=lim
-    || (!k.prazo && !k.exigencia_prazo && !(D.tarefasPorCaso.get(k.id)||[]).length); }).length;
+    || semProximoPasso(k); }).length;
 }
 
 // ── F144 · A AGENDA DO VISUAL NOVO (mock do Paulo, 27.09.2026) ────────────
@@ -25018,7 +25023,7 @@ function metricasDash(col, dias){
   const exig = casos.filter(k=>k.exigencia_prazo);
   const limRev = isoMais(-(+(cfgApp("revisao_dias")||90)));
   const parados = casos.filter(k=>!k.revisado_em || k.revisado_em<=limRev);
-  const semAcao = casos.filter(k=>!k.prazo && !k.exigencia_prazo && !(D.tarefasPorCaso.get(k.id)||[]).length);
+  const semAcao = casos.filter(semProximoPasso);   // F1259
   const noPer = comRes.filter(k=>(dataDoResultado(k)||"")>=desde);
   const futuras = (D.apos||[]).filter(a=>a.data>=hj && a.data<=isoMais(365));
   const lembs12 = (D.lembretes||[]).filter(l=>l.ativo!==false && l.proximo_em>=hj && l.proximo_em<=isoMais(365));
@@ -25134,7 +25139,7 @@ function blocoExtras(m){
     <span class="dk-rot">${rot}</span><b class="dk-num">${num}</b><span class="dk-var">${sub}</span></button>`;
   return `<div class="dk-extras">
     ${card("Risco de cessação", e.cessam, `DCB em 30 dias sem prorrogação · ${e.exig} ${e.exig===1?"exigência":"exigências"} do INSS`, "planejado", e.cessam?"dk-alerta":"")}
-    ${card("Carteira parada", e.parados, `sem revisão no prazo · ${e.semAcao} sem próxima ação`, "acervo")}
+    ${card("Carteira parada", e.parados, `sem revisão no prazo · ${e.semAcao} sem próximo passo`, "acervo")}
     ${card("Êxito por via", `${pct(e.exitoAdm)} <small>adm.</small> · ${pct(e.exitoJud)} <small>jud.</small>`, `${e.nRes} resultados no período`, "")}
     ${card("Receita futura", e.futuras, `aposentadorias em 12 meses · ${e.lembs12} lembretes`, "fase:aposentadoria_futura")}
     ${/* F160 · a carga em linha inteira, como uma tabela: a barra é o que cada
@@ -31645,15 +31650,24 @@ function avisoCRPS(){
     <b>CRPS: crachá vencido.</b> O robô parou de atualizar os recursos.
     <button class="btn-mini" onclick="visao='config';render()" title="renovar o crachá"><span aria-hidden="true">Renovar</span><span class="sr-only">renovar o crachá</span></button></div>`;
 }
+// F1259 · Sem próximo passo (Paulo, 14.12.2026): caso aberto do Escritório, do INSS ou do Conselho de Recursos sem a data do
+// To Do, sem exigência e sem tarefa aberta. O pré-caso que não está no To Do segue a data do To Do do mesmo cliente.
+// Judicial (aguarda o processo), a lista do Marcos, Pagamentos e as listas pessoais ficam fora
+const LISTAS_PASSO = ["🙋 Escritório", "🌻 INSS", "🖥 Conselho de Recursos"];
+function semProximoPasso(k){
+  if(!k || k.fase==="encerrado" || k.excluido || !LISTAS_PASSO.includes(listaDe(k))) return false;
+  if(k.prazo || k.exigencia_prazo || (D.tarefasPorCaso.get(k.id)||[]).some(t=>!t.concluida_em)) return false;
+  return !(!k.todo_task_id && D.casos.some(o=>o.id!==k.id && o.cliente_id===k.cliente_id && o.fase!=="encerrado"
+    && o.todo_task_id && (o.prazo || o.todo_prazo)));
+}
 function blocoSemAcao(){
-  const ks = ativos().filter(k=>!k.prazo && !k.exigencia_prazo
-    && !(D.tarefasPorCaso.get(k.id)||[]).length);
+  const ks = ativos().filter(semProximoPasso);
   if(!ks.length) return "";
   const grupos = grupoClientes(ks);
-  return `<details class="sem-acao"><summary>Sem próxima ação (${grupos.length} cliente${grupos.length>1?"s":""}):
-      processos sem tarefa aberta e sem lembrete</summary>
+  return `<details class="sem-acao" id="sem-passo"><summary>Sem próximo passo (${ks.length} caso${ks.length>1?"s":""}, ${grupos.length} cliente${grupos.length>1?"s":""}):
+      Escritório, INSS e Conselho de Recursos sem data do To Do e sem tarefa aberta</summary>
     ${grupos.slice(0,10).map(([c,kk])=>cartaoCliente(c,kk)).join("")}
-    ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e registre um comentário com tarefa.</p>`:""}
+    ${grupos.length>10?`<p class="meio-sub">…e mais ${grupos.length-10}. Abra cada um e marque o próximo passo no Escrever.</p>`:""}
   </details>`;
 }
 
@@ -49200,6 +49214,7 @@ function composerCaso(k){
   // teste 11.88, REC-06: no compositor de chaves a Tarefa nasce desligada, e a anotação simples grava sem clique a mais
   // F990 · Atribuir a e Retorno sempre à vista (decisão do Paulo de 01.12.2026): a atribuição do caso vem acesa, e a data faz a tarefa
   if(v10 && !tfTocado){ tfNatureza = null; tfQuem = equipe.slice(0,1); tfData = null; tfAtrMudou = false; }
+  if(v10 && !tfTocado) escPassoV = "manter";
   const prazoTg = listaDe(k)!=="🗓 Tarefas com Prazo"
     ? `<label class="esc-tg esc-tg-pz" title="prazo fatal: o dia em que o direito morre. O caso vai para 🗓 Tarefas com Prazo, ordenado pela data fatal">
           <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">+ Prazo fatal</label>`
@@ -49219,14 +49234,14 @@ function composerCaso(k){
       <div class="esc-barra" id="tf-box">
         <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
         <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
-          <span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Retorno</span><span class="esc-pes">${quando}</span>
+          ${encerrado ? "" : linhaPassoHtml(k)}<span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Próximo passo</span><span class="esc-pes">${quando}</span>
           <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
           <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
         <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
         <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Retorno · Prazo</span></div>
+          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Próximo passo · Prazo</span></div>
           <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
       </div>
       <div id="and-prazo-chip"></div>
@@ -55234,6 +55249,41 @@ let tfQuem = null, tfData;
 // F116 · a natureza da data escolhida no compositor. Compromisso é trabalho
 // marcado; lembrete é aviso. O prazo fatal não passa por aqui, ele tem o ⏰.
 let tfNatureza = "compromisso", tfTocado = false, tfAtrMudou = false;
+// F1259 · o próximo passo do caso no Escrever (Paulo, 14.12.2026): com retorno aberto, Manter ou Concluir; a data nova
+// conclui o retorno anterior e cria o novo, como mudar o "Concluir em" no To Do
+let escPassoV = "manter";
+function retornosAbertos(casoId){
+  return (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!t.concluida_em && !t.titulo && t.lembrar_em
+    && t.natureza!=="fatal" && t.papel!=="revisa");
+}
+// o retorno da linha é o da data mais próxima (o "Concluir em" do caso); as outras tarefas do caso, com data própria, seguem abertas
+function retornoDaLinha(casoId){
+  const rs = retornosAbertos(casoId), d = rs.map(t=>t.lembrar_em).sort()[0];
+  return rs.filter(t=>t.lembrar_em===d);
+}
+function linhaPassoHtml(k){
+  const rs = retornoDaLinha(k.id); if(!rs.length) return "";
+  const d = rs[0].lembrar_em, outras = retornosAbertos(k.id).length - rs.length;
+  const quem = [...new Set(rs.map(t=>((D.colPorId.get(t.colaborador_id)||{}).nome||"").split(" ")[0]).filter(Boolean))].join(", ");
+  return `<span class="rotulo-rap esc-passo-rot">Retorno aberto</span><span class="esc-pes esc-passo">
+    <span class="esc-passo-dt${d<hoje()?" venc":""}">${fmtBarra(d)}${quem?` · ${esc(quem)}`:""}</span>${outras>0?`<small class="meio-sub">e mais ${outras} tarefa${outras>1?"s":""} com outra data, que segue${outras>1?"m":""} aberta${outras>1?"s":""}</small>`:""}
+    ${[["manter","Manter","o retorno continua aberto"],["concluir","Concluir","esta anotação conclui o retorno aberto"]].map(([v,r,t])=>
+      `<button type="button" class="esc-pill btn-rap esc-passo-bt${escPassoV===v?" on":""}" data-passo="${v}" aria-pressed="${escPassoV===v}" onclick="escPasso('${v}',this)" title="${t}">${r}</button>`).join("")}
+    <small class="meio-sub">a nova data abaixo substitui este retorno</small></span>`;
+}
+function escPasso(v, bt){
+  escPassoV = v;
+  document.querySelectorAll(".esc-passo-bt").forEach(b=>{ const on = b.dataset.passo===v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+// conclui os retornos que estavam abertos antes da anotação; a linha concluída tem Desfazer no cartão Prazos e tarefas
+async function concluirRetornos(rs){
+  const agora = new Date().toISOString(); let n = 0;
+  for(const t of rs) try{
+    await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:agora})});
+    t.concluida_em = agora; n++;
+  }catch(e){}
+  return n;
+}
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,
@@ -55743,6 +55793,8 @@ async function novoAndamento(casoUnico){
   // F1107 · a atribuição é da tarefa; o caso só recebe a primeira pessoa quando ainda não tem ninguém atribuído
   const atrNova = tfAtrMudou && !(D.atrDoCaso.get(casoId)||[]).length ? quemSel : null;
   const provs = painel ? provsLer() : [];
+  // F1259 · os retornos abertos ANTES desta anotação; a recepção (anotação simples) não mexe neles
+  const passoRs = painel && !soAnotacao() ? retornoDaLinha(casoId) : [], passo = escPassoV;
   if(provs.some(p=>!p.txt || !p.d)) return aviso("Cada providência precisa do texto e da data");
   if(document.getElementById("tf-box")){
     // F182 · chaves desligadas = sem tarefa; lembrete sem pessoa é para quem escreve
@@ -55790,6 +55842,7 @@ async function novoAndamento(casoUnico){
     catch(e){ aviso("⚠ a tarefa do prazo não gravou: "+String(e.message||e).slice(0,80)); } }
   // data sem pessoa: quem escreveu "cobrar em 30 dias" quer ELE MESMO lembrar
   let tfCriouLembrete = false;   // F73: o detector do texto não duplica o tf-box
+  let passoFeito = 0;
   let executores = [];
   if(and && document.getElementById("tf-box")){
     const pessoas = (tfQuem&&tfQuem.length) ? tfQuem : (tfData ? [eu.id] : []);
@@ -55811,8 +55864,11 @@ async function novoAndamento(casoUnico){
     }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
     if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
     const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";
+    // F1259 · Concluir, ou a data nova, dá baixa no retorno anterior: um retorno aberto por vez, como no To Do
+    if(passoRs.length && (passo==="concluir" || (tfData && tfNatureza))) passoFeito = await concluirRetornos(passoRs);
     tfQuem=null; tfData=undefined; tfNatureza="compromisso";
   }
+  escPassoV = "manter";
   tfTocado = tfAtrMudou = false;
   // quem está ATRIBUÍDO ao caso fica sabendo (é essa a função do Atribuído a),
   // além de quem for citado com @ no texto
@@ -55900,7 +55956,8 @@ async function novoAndamento(casoUnico){
       aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
     } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
   }
-  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou);
+  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou
+    +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
 }
 
@@ -66679,9 +66736,15 @@ async function acompanharCaso(casoId){
   montarSidebar(); if(clienteAberto===c.id) repintarFicha();
 }
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
-async function tqConcluir(casoId, id, feita){
+async function tqConcluir(casoId, id, feita, jaAnotou){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
   const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id || (x.ids||[]).includes(id));
+  // F1259 · a conclusão pede o resultado (opcional, vira anotação) e o próximo passo (Paulo, 14.12.2026)
+  let passo = null;
+  if(feita && r && !r.repetir && k && r.natureza!=="todo"){
+    passo = await tqPedirPasso(r, jaAnotou);
+    if(!passo) return;
+  }
   const grava = async v => {
     // F1107 · a tarefa é uma só: quem concluir conclui para todos os atribuídos, como no Microsoft To Do
     await api(`/rest/v1/andamento_tarefas?id=${r ? tqFiltro(r) : "eq."+id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
@@ -66691,7 +66754,10 @@ async function tqConcluir(casoId, id, feita){
   try{
     if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
     await grava(feita ? new Date().toISOString() : null);
-    if(feita) avisoDesfazer("Providência concluída", ()=>grava(null).catch(()=>aviso("Não foi possível desfazer")));
+    const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
+    if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
+      for(const f of extra.desfaz) await f().catch(()=>{});
+      await grava(null).catch(()=>aviso("Não foi possível desfazer")); });
   }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
 // F1105 · Abrir: o painel do cliente à direita, sem fechar a ficha, com a anotação que traz o prazo em destaque e o Responder
@@ -66721,6 +66787,39 @@ function tqMarcar(texto, iso){
   const rx = new RegExp(`\\[PRAZO ${d}\\.${m}\\.${a}\\]|\\b0?${+d}/0?${+m}(/(${a}|${a.slice(2)}))?\\b`, "g");
   return t.replace(rx, s=>`<mark>${s}</mark>`);
 }
+
+// F1259 · a janela da conclusão: resultado em uma linha (opcional) e o próximo passo, com a mesma pessoa
+function tqPedirPasso(r, jaAnotou){
+  const atalho = (rot, d) => `<button type="button" class="btn-rap" onclick="const i=this.closest('.adr-modal').querySelector('[data-pcm=data]');i.value='${d}';i.dispatchEvent(new Event('change'))">${rot}</button>`;
+  return pedirPc("Concluir tarefa", `<p class="meio-sub">${esc(r.desc||"Tarefa")}</p>
+    ${jaAnotou ? "" : `<label>Resultado <input type="text" data-pcm="resultado" maxlength="300" placeholder="opcional: o que foi feito (vira anotação)"></label>`}
+    <fieldset class="tq-passo"><legend>Próximo passo</legend>
+      <div class="form-linha">${atalho("Hoje", hoje())}${atalho("Amanhã", maisDias(1))}${atalho("+7 dias", maisDias(7))}${atalho("+30 dias", maisDias(30))}</div>
+      <label>Data <input type="date" data-pcm="data" min="${hoje()}" aria-label="data do próximo passo (vazia: nenhum)"></label>
+      <label>O que fazer <input type="text" data-pcm="oque" maxlength="160" value="${esc(r.desc||"")}"></label>
+    </fieldset><p class="meio-sub">Sem data, a tarefa se conclui sem próximo passo.</p>`, "Concluir");
+}
+async function tqGravarPasso(k, r, v){
+  const desfaz = [], partes = [];
+  const origem = r.andamento_id || (r.andamentos && r.andamentos.id) || null;
+  try{
+    if(v.resultado){ desfaz.push(await notaNoCaso(k, "✔ "+v.resultado, origem)); partes.push("resultado anotado"); }
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v.data||"")){
+      const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:v.oque || r.desc || "Próximo passo", ao_todo:true, ...(origem?{responde_a:origem}:{})})}) || [];
+      const quem = (r.quem && r.quem.length ? r.quem : [eu.id]);
+      const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
+        body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.data, natureza:"compromisso"})))}) || [];
+      tfs.forEach(tarefaNaMemoria);
+      desfaz.push(async ()=>{ await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"});   // as tarefas saem junto (cascata)
+        D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id!==and.id)); });
+      partes.push(`próximo passo em ${fmtBarra(v.data)}`);
+    }
+  }catch(e){ aviso("⚠ o próximo passo não gravou: "+String(e.message||e).slice(0,80)); }
+  await tqCarregar(k);
+  return {desfaz, msg: partes.length ? " · "+partes.join(" · ") : ""};
+}
+
 // F989 · 🔑 PORTAIS: pede à extensão de coletas do notebook que entre nos portais (PJe, eproc, e-SAJ, PAT) e
 // colete. A senha de cada portal mora na extensão; aqui só passa o código do segundo fator, que a extensão
 // apaga do banco ao ler. Fila: tabela portais_pedidos, lida pela extensão a cada minuto.
