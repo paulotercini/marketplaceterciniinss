@@ -66,5 +66,5 @@ insert into r1257 select 'b6 o fato do Indicar é ANOTAÇÃO na partição das a
 insert into r1257 select 'c1 a nota do plantão diz que não respondeu quando nada saiu',
   position('aguarda Indicar' in pg_get_functiondef('zap_plantao_aplicar(uuid,text,text,text,boolean,text,text,text)'::regprocedure)) > 0;
 insert into r1257 select 'c2 as três chaves nascem nos padrões',
-  (select count(*) = 3 from config_app where (chave, valor) in (('zap_ia_pergunta_pronta','nao'), ('zap_indicar_conferencia','sim'), ('zap_fato_aprendido','nao')));
+  (select count(*) = 3 from config_app where (chave, valor) in (('zap_ia_pergunta_pronta','nao'), ('zap_indicar_conferencia','nao'), ('zap_fato_aprendido','nao')));
 select k, case when v then 'ok' else 'FALHOU' end as resultado from r1257 order by k;

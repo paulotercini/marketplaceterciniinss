@@ -77,5 +77,5 @@ $$;
 
 -- as chaves (padrão: pergunta pronta e fato aprendido desligados até validar; conferência ligada)
 insert into public.config_app (chave, valor) values
-  ('zap_ia_pergunta_pronta', 'nao'), ('zap_indicar_conferencia', 'sim'), ('zap_fato_aprendido', 'nao')
+  ('zap_ia_pergunta_pronta', 'nao'), ('zap_indicar_conferencia', 'nao'), ('zap_fato_aprendido', 'nao')
 on conflict (chave) do nothing;

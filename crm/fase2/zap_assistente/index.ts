@@ -579,7 +579,7 @@ if (typeof Deno !== "undefined") {
         const msgs: Msg[] = (await ler(`zap_mensagens?select=direcao,por_bot,tipo,texto,encaminhada,criado_em&conversa_id=eq.${convId}&order=seq.desc&limit=30`)).reverse();
         const { sem, nums } = guardarNumeros(ind);
         const [cf] = await ler(`config_app?select=valor&chave=eq.zap_indicar_conferencia`);
-        const conferir = String(cf?.valor || "sim") !== "nao";   // F1257 · padrão ligado
+        const conferir = String(cf?.valor || "nao") === "sim";   // F1257 · nasce desligado; liga após o teste pela assinatura
         const r = await claude([{ type: "text", text: promptIndicar(nomeComSexo(cli), casos.map(linhaDoCaso), transcricao(msgs), sem) }]);
         if (conferir ? marcasErradas(r, nums.length).length : nums.some((_, i) => !r.includes(`⟦${i + 1}⟧`)))
           return json({ erro: "a IA perdeu ou inventou um número da indicação; nada foi enviado" }, 422);

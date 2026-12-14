@@ -567,7 +567,7 @@ async function renderConfig(){
            <label class="cfg-ck" title="quando a IA passa a conversa à equipe sem responder, ela deixa a pergunta pronta, com o tipo (data, situação, documento), e a conversa mostra o botão Responder pela IA; desligada, a pergunta é o assunto do aviso"><input type="checkbox" id="cf-ia-pergunta"
              ${cfgApp("zap_ia_pergunta_pronta")==="sim"?"checked":""}> IA deixa a pergunta pronta para o Indicar à IA</label>
            <label class="cfg-ck" title="o texto redigido pelo Indicar à IA não sai se tiver número, data, nome, valor ou frase de consequência jurídica que a indicação não traz; a divergência com o caso obriga a ver antes de enviar"><input type="checkbox" id="cf-indicar-conf"
-             ${(cfgApp("zap_indicar_conferencia")||"sim")==="sim"?"checked":""}> Indicar à IA confere o texto antes de enviar</label>
+             ${(cfgApp("zap_indicar_conferencia")||"nao")==="sim"?"checked":""}> Indicar à IA confere o texto antes de enviar</label>
            <label class="cfg-ck" title="depois do envio, o que foi informado pelo Indicar à IA vira anotação do caso com validade (a data vale até o dia seguinte; a situação, até o próximo andamento do portal; o resto, 30 dias) e a IA passa a usá-la; o Histórico do caso tem o Reverter"><input type="checkbox" id="cf-fato-aprendido"
              ${cfgApp("zap_fato_aprendido")==="sim"?"checked":""}> o que o Indicar à IA informa vira anotação com validade</label>
            <label class="cfg-ck" title="a IA oferece e marca horário pelas vagas do Google Agenda em todas as conversas e remarca quem responde NÃO à confirmação; desligada, nenhuma das duas acontece"><input type="checkbox" id="cf-robo-agenda"
