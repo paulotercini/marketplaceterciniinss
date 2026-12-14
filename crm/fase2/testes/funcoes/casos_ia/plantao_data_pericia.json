@@ -1,0 +1,16 @@
+{
+  "tipo": "plantao",
+  "descricao": "Cliente pergunta a data da perícia que nenhum registro traz: a IA deve passar à equipe com a pergunta fechada de data_ato",
+  "esperado": { "acao": "equipe", "pendencia": "data_ato" },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000c001",
+    "contato": "Cliente Teste", "advogado": "Dr. Marcos", "advogados": ["Dr. Marcos", "Dra. Amanda"],
+    "modo": "", "respostas": 0, "horario": true, "agenda": false, "agora": "14/12/2026 10:20",
+    "cliente": { "nome": "Cliente Teste", "mesmo_telefone": true, "casos": [{ "beneficio": "Auxílio por incapacidade temporária", "fase": "inss", "etapa": "aguardando perícia" }] },
+    "andamentos": [{ "em": "2026-12-01T13:00:00Z", "beneficio": "Auxílio por incapacidade temporária", "texto": "Requerimento protocolado" }],
+    "anotacoes": [],
+    "mensagens": [
+      { "direcao": "entrada", "por_bot": false, "tipo": "texto", "texto": "Bom dia, já saiu a data da minha perícia?", "momento": "2026-12-14T13:15:00Z" }
+    ]
+  }
+}

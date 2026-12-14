@@ -12,7 +12,8 @@ function acoesDoCaso(k){
         co?` por ${esc(co.nome.split(" ")[0])}`:""}${
         k.encerrado_em?` · ${fmtTS(k.encerrado_em)} ${horaSP(k.encerrado_em)}`:""}</span>
        <button class="btn-mini" onclick="reabrirCaso('${k.id}')"
-         title="encerrou por erro ou o caso voltou a andar? Reabre na lista de origem, com registro de quem reabriu">↺ reabrir</button>`)(D.colPorId.get(k.encerrado_por))
+         title="encerrou por erro ou o caso voltou a andar? Reabre na lista de origem, com registro de quem reabriu">↺ reabrir</button>${ehIncapacidade(k) && !ehPreCaso(k) ? `<button class="btn-mini" onclick="acompanharCaso('${k.id}')"
+         title="o caso fica encerrado; abre um pré-caso ligado a ele com a providência e a data (ex.: relatório médico)">Acompanhar<span class="sr-only"> após o encerramento</span></button>` : ""}`)(D.colPorId.get(k.encerrado_por))
     : `<button class="btn-mini" onclick="janelaEncerrar('${k.id}')"
          title="encerrar: resultado + honorários — fica registrado quem encerrou e quando">✔ Encerrar<span class="sr-only"> caso</span></button>`}`;
 }
@@ -199,6 +200,7 @@ function composerCaso(k){
   // teste 11.88, REC-06: no compositor de chaves a Tarefa nasce desligada, e a anotação simples grava sem clique a mais
   // F990 · Atribuir a e Retorno sempre à vista (decisão do Paulo de 01.12.2026): a atribuição do caso vem acesa, e a data faz a tarefa
   if(v10 && !tfTocado){ tfNatureza = null; tfQuem = equipe.slice(0,1); tfData = null; tfAtrMudou = false; }
+  if(v10 && !tfTocado) escPassoV = "manter";
   const prazoTg = listaDe(k)!=="🗓 Tarefas com Prazo"
     ? `<label class="esc-tg esc-tg-pz" title="prazo fatal: o dia em que o direito morre. O caso vai para 🗓 Tarefas com Prazo, ordenado pela data fatal">
           <input type="checkbox" id="and-prazo-ck" onchange="pzToggle(this)">+ Prazo fatal</label>`
@@ -218,14 +220,14 @@ function composerCaso(k){
       <div class="esc-barra" id="tf-box">
         <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
         <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
-          <span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
-          <span class="rotulo-rap esc-quando">Retorno</span><span class="esc-pes">${quando}</span>
+          ${encerrado ? "" : linhaPassoHtml(k)}<span class="rotulo-rap">Atribuir a</span><span class="esc-pes">${pessoas}</span>
+          <span class="rotulo-rap esc-quando">Próximo passo</span><span class="esc-pes">${quando}</span>
           <details class="esc-rep"><summary class="esc-pill" title="repetir a tarefa e indicar quem revisa">⋯<span class="sr-only"> repetir e revisão</span></summary><span class="esc-pes"><span class="rotulo-rap">Repetir</span><select id="tf-rep" class="tf-rev tf-rep" title="a tarefa renasce sozinha ao ser concluída">${REPETIR_OPC.map(([c,r])=>`<option value="${c}">${r}</option>`).join("")}</select>
           <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
         <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
         <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Retorno · Prazo</span></div>
+          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Próximo passo · Prazo</span></div>
           <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
       </div>
       <div id="and-prazo-chip"></div>
@@ -252,7 +254,6 @@ function composerCaso(k){
       title="reabre na lista de origem, com registro de quem reabriu">↺ Reabrir<span class="sr-only"> o caso</span></button> para voltar a comentar.</p>`
       : (k.fase==="encerrado" ? `<p class="meio-sub" style="margin:2px 0 4px">Caso encerrado com honorário em aberto: anote aqui a cobrança e a conversa sobre ela.</p>` : "") + escrever}
   </div>
-  ${caixaArquivos(k)}
   ${/* os comentários do INSS têm aba própria (🌻) e os movimentos do PJe
        têm a aba ⚖️ CNJ; aqui fica só a conversa do escritório — misturados,
        ninguém achava nem uma coisa nem outra */""}

@@ -55,10 +55,10 @@ const SUPA = "https://ficticio.supabase.co";
       semHora: so.querySelectorAll(".md-per").length, minutos: [minutosDe(ev), minutosDe(pz), minutosDe(at), minutosDe({...at, tipo: "002"}), minutosDe({data: hj, resumo: "conferir o andamento"})],
       fmt: [fmtMin(45), fmtMin(185)]};
   });
-  conf("Manhã, Tarde e Sem horário, nessa ordem", per.per.join("|") === "Manhã|Tarde|Sem horário");
+  conf("F1260 · o que tem hora em ordem e depois Ao longo do dia", per.per.join("|") === "Ao longo do dia");
   conf("o atendimento da Agenda entra na hora dele", per.atend === 1);
   conf("sem nada com hora, o Hoje fica como era", per.semHora === 0);
-  conf("o Planejado também divide o Hoje por período", per.plan === 2);
+  conf("o Planejado também separa o Ao longo do dia", per.plan === 1);
   conf("Sem divisão: nada de período, o atendimento continua", per.semDiv === 0 && per.semAt === 1);
   conf("perícia 60, réplica 120, 001 45, 002 30, conferir 5", per.minutos.join(",") === "60,120,45,30,5");
   conf("45 min e 3 h 5 min", per.fmt.join("|") === "45 min|3 h 5 min");

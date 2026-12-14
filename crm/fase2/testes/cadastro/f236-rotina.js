@@ -148,7 +148,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const paulo = await entrar("paulo");
   const f = await paulo.evaluate(() => ({ dia: filtroDia, lista: filtroColab, ordem: document.getElementById("ordem").value,
     meu: [...D.atrDoCaso.values()].some(v=>v.includes(eu.id)) ? eu.id : null }));
-  conf("o Meu Dia abre no dia de quem entrou e as listas, na pessoa (decisão do Paulo)", f.dia === EU && f.lista === f.meu);
+  conf("F1225 · o Meu Dia abre em Todos, como o To Do, e as listas, na pessoa (decisão do Paulo)", f.dia === null && f.lista === f.meu);
   conf("as listas abrem pela data que cobra (Data mais próxima)", f.ordem === "prazo");
   const ip = await itens(paulo, EU);
   conf("o card com o direito alcançado e sem caso vai ao Paulo (sem advogado no cliente), com protocolar já",
@@ -168,7 +168,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf(`o contador da barra é o da pessoa (${barra.cont}; o escritório tem ${barra.todosV} vencidas)`, barra.venc === 0 && barra.hoje === barra.mH);   // F1190 · vencidas só no Planejado
   const md = await paulo.evaluate(() => { visao = "meudia"; render();
     return { secoes: [...document.querySelectorAll("#conteudo-meio .pl-grupo:not(.md-ontem) h3.secao")].map(h => h.textContent.replace(/\s+/g, " ").trim()),
-      deleg: (d => d ? { aberta: d.open, txt: d.textContent } : null)(document.querySelector("details.pl-dobra:not(.md-ontem)")),
+      deleg: (d => d ? { aberta: d.open, txt: d.textContent } : null)(document.querySelector("details.pl-dobra:not(.md-ontem):not([data-tom=venc])")),
       sub: document.getElementById("sub-lista").innerHTML, txt: document.getElementById("conteudo-meio").innerText }; });
   // a menção que já está no dia como tarefa minha (a do k10, hoje) não se repete na seção das menções
   conf(`F1190 · o Meu Dia abre por hoje e as menções, sem Vencidas (${md.secoes.map(x => x.split(" ")[0]).join(", ")})`,

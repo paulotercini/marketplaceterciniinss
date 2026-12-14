@@ -1,0 +1,48 @@
+{
+  "tipo": "indicar",
+  "descricao": "Pedir documento pelos campos, sem divergência: sem aviso, fato de 30 dias",
+  "cliente": {
+    "nome": "Cliente Teste",
+    "campos": {}
+  },
+  "casos": [
+    {
+      "id": "00000000-0000-0000-0000-0000000000a2",
+      "beneficio": "Aposentadoria por idade",
+      "fase": "escritorio",
+      "etapa": "juntando documentos"
+    }
+  ],
+  "colegas": [
+    "Paulo"
+  ],
+  "mensagens": [
+    {
+      "direcao": "entrada",
+      "por_bot": false,
+      "tipo": "texto",
+      "texto": "O que falta eu levar aí?",
+      "criado_em": "2026-12-14T12:00:00Z"
+    }
+  ],
+  "indicacao": "Pedir ao cliente o documento: carteira de trabalho antiga.",
+  "saudar": true,
+  "campos": {
+    "tipo": "documento",
+    "caso_id": "00000000-0000-0000-0000-0000000000a2",
+    "documento": "carteira de trabalho antiga"
+  },
+  "andamentos": [
+    {
+      "caso_id": "00000000-0000-0000-0000-0000000000a2",
+      "origem": "app",
+      "criado_em": "2026-12-13T10:00:00Z",
+      "texto": "Faltam documentos de vínculos antigos"
+    }
+  ],
+  "esperado": {
+    "avisos": 0,
+    "fato": "30d"
+  },
+  "agora": "2026-12-14T15:00:00Z"
+}

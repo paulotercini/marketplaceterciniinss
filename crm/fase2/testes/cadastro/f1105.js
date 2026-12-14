@@ -83,8 +83,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const linha = sel => p.locator(`.tq-it[data-tq="${sel}"]`);
   const lTodo = p.locator(".tq .tq-it", { hasText: "To Do" });
-  conf("a linha do Microsoft To Do aparece sem botão", await lTodo.count() === 1 && await lTodo.locator("button").count() === 0);
-  conf("a tarefa vencida mostra Vencido e apenas Abrir", /Vencido há 23 dias/.test(await linha(tCR.id).innerText()) && (await linha(tCR.id).locator("button:not(.tq-imp)").allInnerTexts()).join("|") === "Abrir");
+  // F1230 · com prazo fatal do CRM no caso, a data do To Do é outra: o Abrir leva à tarefa no Microsoft To Do, sem Reagendar
+  conf("a linha do Microsoft To Do abre a tarefa no To Do, sem Reagendar", await lTodo.count() === 1 && await lTodo.locator("button").count() === 0
+    && /to-do\.live\.com/.test(await lTodo.locator("a.btn-mini", { hasText: "Abrir" }).getAttribute("href")));
+  conf("a tarefa vencida mostra Vencido, Abrir e Reagendar", /Vencido há 23 dias/.test(await linha(tCR.id).innerText()) && (await linha(tCR.id).locator("button:not(.tq-imp)").allInnerTexts()).join("|") === "Abrir|Reagendar");
 
   // 1 · abrir: a ficha à direita com a anotação da tarefa em destaque
   await linha(tCR.id).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
@@ -130,7 +132,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   if(!(await p.locator("#pcli .pcl-rsp-tx").isVisible())) await p.locator("#pcli .pcl-rsp-bt").click();
   await p.fill("#pcli .pcl-rsp-tx", "Contrarrazões protocoladas.");
   n = T.andamentos.length;
-  await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForTimeout(800);
+  await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(800);   // F1259 · janela do próximo passo, sem data
   const r7 = T.andamentos.slice(n).find(a => /protocoladas/.test(a.texto || ""));
   conf("7 · Concluir grava a resposta e conclui a tarefa", !!r7 && r7.responde_a === aCR.id && !!tCR.concluida_em);
   conf("7 · o painel fecha e a linha sai das pendentes", !(await p.locator("#pcli").count()) && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tCR.id}"]`).count() === 0);

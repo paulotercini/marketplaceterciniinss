@@ -57,7 +57,7 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   await p.waitForSelector("#app.logado");
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
 
-  await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+  await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
   await p.waitForSelector(".zap-conv");
   await p.evaluate(id => abrirConversa(id), CONV);
   await p.waitForSelector(".zap-topo");

@@ -198,6 +198,7 @@ async function salvarCrpsNup(casoId, elId, valor){
     if(modo!=="junto") return;
   }
   const nova = [...jaTem, v];
+  histCaso(k, {crps_nups:nova, crps_nup:null});
   k.crps_nups = nova; k.crps_nup = null;
   await patchCaso(casoId, {crps_nups:nova, crps_nup:null});
   await andarEtapa(casoId, "🖥 Conselho de Recursos", "recurso com número no e-Sisrec", "recurso protocolado");
@@ -855,7 +856,7 @@ async function estrelaFicha(cliId){
 }
 async function toggleImp(casoId){
   const k=D.casoPorId.get(casoId); if(!k) return;
-  k.importante=!k.importante;
+  histCaso(k, {importante:!k.importante}); k.importante=!k.importante;
   await patchCaso(casoId, {importante:k.importante});
   aviso(k.importante?"⭐ Marcado como Importante":"Importante removido");
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
@@ -921,7 +922,7 @@ async function semNovidade(casoId, dias, ev, lote){
   // o "Concluir em" do To Do (casos.prazo) vencido é a própria data de conferir: anda junto. Ele não é apagado, porque
   // o To Do só preenche o vazio e devolveria a data velha
   const prazoAntes = k.prazo; let tf = null;
-  if(k.prazo && k.prazo<=hj){ k.prazo = quando;
+  if(k.prazo && k.prazo<=hj){ histCaso(k, {prazo:quando}); k.prazo = quando;
     try{ await patchCaso(casoId, {prazo:quando}); }
     catch(e){ k.prazo = prazoAntes; falha = ". Não foi possível gravar a nova data de conferência: "+msgErro(e); } }
   else { try{ [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},

@@ -659,7 +659,8 @@ async function iniciar(){
   // F150 · 1º a sessão guardada, na hora; 2º o banco, por cima dela
   const snap = await cacheLer();
   // F236 · o Meu Dia abre no dia de quem entrou; as listas abrem na pessoa quando ela tem casos atribuídos (decisão do Paulo, 17.10.2026)
-  const primeiroFiltro = () => { filtroDia = eu.id; filtroColab = [...D.atrDoCaso.values()].some(v=>v.includes(eu.id)) ? eu.id : null; };
+  const primeiroFiltro = () => { filtroDia = null;   // F1225 · o Meu Dia abre em Todos, como o To Do, que mostra as tarefas de hoje de qualquer atribuído (Paulo, 12.12.2026)
+    filtroColab = [...D.atrDoCaso.values()].some(v=>v.includes(eu.id)) ? eu.id : null; };
   if(snap && snap.usuario===eu.id && Date.now()-snap.em < CACHE_VALIDADE && snap.r && snap.r.clientes){
     try{
       montarD(snap.r); dadosDoCache = true; primeiroFiltro();
@@ -775,7 +776,7 @@ async function vigiarZapSom(){
   if(!eu) return;
   const [cs, ms] = await Promise.all([
     todas("zap_conversas","select=id,nao_lidas,atendente_id,status,nome_perfil,cliente_id,lead_id,telefone,foto_url,contato_nome&nao_lidas=gt.0").catch(()=>null),
-    todas("mencoes",`select=id,texto,conversa_id&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
+    todas("mencoes",`select=id,texto,conversa_id,criado_em&para_id=eq.${eu.id}&lida_em=is.null&conversa_id=not.is.null`).catch(()=>null)]);
   if(!cs || !ms) return;
   await lerSilencioZap();
   const minhas = cs.filter(c=>c.status!=="resolvida" && (c.atendente_id===eu.id || !c.atendente_id) && !silenciadaZap(c.id));
@@ -796,6 +797,7 @@ async function vigiarZapSom(){
     }
   }
   zapSomVisto = agora;
+  cartaoTransfZap(ms).catch(()=>{});   // F1250
 }
 // F335 · A NOTIFICAÇÃO DO WHATSAPP NO CELULAR (Web Push): o aparelho se inscreve no navegador e grava a
 // inscrição em push_inscricoes; a mensagem nova do cliente chega pela Edge Function zap_push, mesmo com o
@@ -1305,7 +1307,7 @@ const CARGA_2 = {
     novid: ()=>todas("andamentos",`select=id,caso_id,texto,origem,criado_em,andamentos_lidos(colaborador_id)`
         +`&origem=in.(pat,crps,dou,pje)&criado_em=gte.${window.__d30.toISOString()}&order=criado_em.desc`)
         .catch(()=>[]),
-    modelos: ()=>todas("modelos_mensagem","select=*&order=titulo"),
+    modelos: ()=>todas("modelos_mensagem","select=*&order=titulo").then(r=>(r||[]).filter(m=>!m.excluido)),   // F1245 · exclusão lógica
     sugestoes: ()=>todas("sugestoes","select=*&status=eq.pendente&order=criado_em.desc"),
     leads: ()=>todas("leads","select=*&order=criado_em.desc"),
     docs: ()=>todas("documentos_beneficio","select=*"),

@@ -17,7 +17,7 @@ const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
   "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais", "qualidade_planos"]) dados[t] = [];
-Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
+Object.assign(dados, { colaboradores: [...FIX.colaboradores, { id: "22222222-2222-2222-2222-222222222222", nome: "Colaboradora Teste", inicial: "C", ativo: true, papel: "colaborador", cargo: "recepcao" }], clientes: JSON.parse(JSON.stringify(FIX.clientes)), casos: JSON.parse(JSON.stringify(FIX.casos)),
   atribuicoes: FIX.atribuicoes, documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
 const banco = new Banco(dados);
 const T = banco.t;
@@ -289,11 +289,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector('[data-pcm="titulo"]');
   await p.fill('[data-pcm="titulo"]', "pedir o CNIS atualizado");
   await p.fill('[data-pcm="prazo"]', iso(3));
+  const quemOpts = await p.$$eval('[data-pcm="quem"]', os => os.map(o => ({ v: o.value, s: o.checked })));
+  conf("F1254 · Quem faz aceita várias pessoas e vem com quem cria marcado", quemOpts.length >= 2 && quemOpts.filter(o => o.s).length === 1);
+  for (const o of quemOpts.slice(0, 2)) await p.check(`[data-pcm="quem"][value="${o.v}"]`);
   await p.click("#pcm-ok");
   await p.waitForTimeout(900);
   const wTa = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos"), wTt = banco.escritas.find(x => x.m === "POST" && x.t === "andamento_tarefas");
   conf("Em formação: o Tarefa do Prazos e tarefas cria a tarefa do caso com a data, e ela aparece no cartão", wTa && wTa.corpo.caso_id === KH && wTa.corpo.texto === "pedir o CNIS atualizado"
-    && wTt && wTt.corpo.lembrar_em === iso(3) && wTt.corpo.caso_id === KH && /pedir o CNIS atualizado/.test(await txt(".caso-esq .tq")));
+    && wTt && [].concat(wTt.corpo).length === 2 && [].concat(wTt.corpo)[0].lembrar_em === iso(3) && [].concat(wTt.corpo)[0].caso_id === KH && /pedir o CNIS atualizado/.test(await txt(".caso-esq .tq")));
   await p.evaluate(() => { window._apiOrig = api; api = async (u, o) => { if (/\/andamento_tarefas/.test(u) && o && o.method === "POST") throw new Error("falha simulada"); return window._apiOrig(u, o); }; });
   banco.escritas.length = 0;
   await p.click('.caso-esq .tq button:has-text("Tarefa")');
@@ -334,9 +337,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && await p.evaluate(() => !!document.querySelector('.painel.ativo .un-tq .tq-it:has(button[onclick^="unConcluirTq"])')));
   banco.escritas.length = 0;
   await p.click('.painel.ativo .un-tq .tq-it:has-text("pedir o CNIS atualizado") button:has-text("Feita")');
+  await p.waitForSelector("#pcm-ok");
+  // F1259 · a conclusão pede o resultado e o próximo passo; sem data, conclui sem próximo passo
+  conf("F1259 · Feita abre a janela com Resultado e Próximo passo", await p.evaluate(() => !!document.querySelector('[data-pcm="resultado"]') && !!document.querySelector('.tq-passo [data-pcm="data"]')));
+  await p.click("#pcm-ok");
   await p.waitForTimeout(900);
   const wTq = banco.escritas.find(x => x.m === "PATCH" && x.t === "andamento_tarefas");
-  conf("Feita conclui a tarefa do caso em formação e ela sai da coluna", wTq && !!wTq.corpo.concluida_em && !/pedir o CNIS atualizado/.test(await txt(".un-tq")));
+  conf("Feita conclui a tarefa do caso em formação e ela sai da coluna", wTq && !!wTq.corpo.concluida_em && !/pedir o CNIS atualizado/.test(await txt(".un-tq"))
+    && !banco.escritas.some(x => x.m === "POST" && x.t === "andamento_tarefas"));
   await p.click("#aviso .aviso-bt");
   await p.waitForTimeout(900);
   conf("o Desfazer reabre a tarefa e ela volta à coluna", /pedir o CNIS atualizado/.test(await txt(".un-tq")));

@@ -124,7 +124,7 @@ const PC = { id: "pc181", especie: "Aposentadoria por idade", natureza: "concess
 
   // 3 · aba Honorários
   await p.evaluate(() => { abaAtiva = 4; repintarFicha(); });
-  await p.waitForSelector('.painel[data-p="4"].ativo .hon .hon-resumo');
+  await p.waitForSelector('.painel[data-p="4"].ativo .hon details.hon-valores'); await p.evaluate(() => document.querySelectorAll('details.hon-valores').forEach(d => d.open = true));   // F1246 · valores por clique
   const t0 = await p.textContent('.painel[data-p="4"].ativo .hon-resumo .adr-tile');
   conf("Contratado mostra o combinado", /Ajuste combinado/.test(t0) && /20% dos atrasados/.test(t0) && /3 parcelas de R\$ 800,00/.test(t0));
   const linhas = await p.$$eval('.painel[data-p="4"].ativo .hon-tab tbody tr', trs => trs.map(t => t.textContent.replace(/\s+/g, " ")));

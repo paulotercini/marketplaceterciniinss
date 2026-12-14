@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F510 · atendimentos anteriores pela lupa',
+  VERSAO: 'F1243 · vagas e bloqueios por período',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -83,6 +83,10 @@ function doPost(e) {
       case 'definirDias':         out = definirDias_(user, req); break;
       case 'trocarDia':           out = trocarDia_(user, req); break;
       case 'desfazerAjuste':      out = desfazerAjuste_(user, req); break;
+      case 'abrirVagas':          out = abrirVagas_(user, req); break;
+      case 'fecharVagas':         out = fecharVagas_(user, req); break;
+      case 'bloquearPeriodo':     out = bloquearPeriodo_(user, req); break;
+      case 'desbloquearPeriodo':  out = desbloquearPeriodo_(user, req); break;
       default: throw erro_('ACAO_INVALIDA', 'Ação desconhecida.');
     }
   } catch (err) {
@@ -635,6 +639,74 @@ function desfazerAjuste_(user, r) {
   a.extras = (a.extras || []).filter(d => d !== data); a.folgas = (a.folgas || []).filter(d => d !== data);
   aj[prof.id] = a; gravarAjustes_(aj);
   return { ok: true, extras: a.extras, folgas: a.folgas };
+}
+
+/* F1243 · vagas e bloqueios por período (plano de autonomia do CRM, lote 3, 13.12.2026) */
+function datasEntre_(de, ate) {
+  de = dataValida_(de); ate = dataValida_(ate || de);
+  if (ate < de) throw erro_('PARAMETRO', 'A data final vem antes da inicial.');
+  const res = []; let d = dt_(de, '12:00');
+  for (let i = 0; i < 93 && ymd_(d) <= ate; i++) { res.push(ymd_(d)); d = new Date(d.getTime() + 86400000); }
+  if (res[res.length - 1] < ate) throw erro_('PARAMETRO', 'O período vai até 92 dias.');
+  return res;
+}
+/** Cria a vaga ("001 - Livre" ou "002 - Livre") em cada horário de cada dia de atendimento do período, sem sobrepor evento do profissional. */
+function abrirVagas_(user, r) {
+  const prof = prof_(r.profissional), tipo = r.tipo === '002' ? '002' : '001';
+  const hs = Array.from(new Set((r.horarios || []).filter(h => /^\d{2}:\d{2}$/.test(String(h))))).sort();
+  // Desfazer do Fechar: recria as vagas exatas que saíram
+  const pedidas = Array.isArray(r.vagas) ? r.vagas.filter(v => v && /^\d{4}-\d{2}-\d{2}$/.test(v.data) && /^\d{2}:\d{2}$/.test(v.inicio)) : null;
+  if (!pedidas && !hs.length) throw erro_('PARAMETRO', 'Informe ao menos um horário.');
+  const datas = pedidas ? Array.from(new Set(pedidas.map(v => v.data))).sort() : datasEntre_(r.de, r.ate).filter(d => atendeNoDia_(prof, d));
+  const alvo = pedidas || [].concat.apply([], datas.map(d => hs.map(h => ({ data: d, inicio: h, tipo }))));
+  if (alvo.length > 300) throw erro_('PARAMETRO', 'São mais de 300 vagas: divida o período.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const porDia = eventosDoPeriodo_(datas), bloq = bloqueadosDoPeriodo_(prof, datas), ids = [];
+    let ocupadas = 0, bloqueadas = 0;
+    alvo.forEach(v => {
+      if (bloq[v.data]) { bloqueadas++; return; }
+      const t = v.tipo === '002' ? '002' : '001', ini = dt_(v.data, v.inicio), fim = new Date(ini.getTime() + CONFIG.DURACAO[t] * 60000);
+      if (eventosDoProfissional_(porDia[v.data] || [], prof).some(ev => sobrepoe_(ini, fim, new Date(ev.start.dateTime), new Date(ev.end.dateTime)))) { ocupadas++; return; }
+      const ev = Calendar.Events.insert({ summary: t + ' - Livre', colorId: prof.cor,
+        start: { dateTime: ini.toISOString(), timeZone: CONFIG.TZ }, end: { dateTime: fim.toISOString(), timeZone: CONFIG.TZ },
+        extendedProperties: { private: { profissional: prof.id, abertaPor: user.nome, abertaEm: agora_() } } }, CONFIG.CALENDAR_ID);
+      (porDia[v.data] = porDia[v.data] || []).push(ev); ids.push(ev.id);
+    });
+    return { ok: true, criadas: ids.length, ids, ocupadas, bloqueadas, dias: datas.length };
+  } finally { lock.releaseLock(); }
+}
+/** Retira as vagas livres do profissional no período (ou as de ids); devolve-as para o Desfazer recriar. */
+function fecharVagas_(user, r) {
+  const prof = prof_(r.profissional);
+  const datas = datasEntre_(r.de, r.ate), so = Array.isArray(r.ids) ? r.ids : null;
+  const porDia = eventosDoPeriodo_(datas), saiu = [];
+  datas.forEach(d => (porDia[d] || []).forEach(ev => {
+    if (!ehVaga_(ev) || !contaPara_(ev, prof) || (so && so.indexOf(ev.id) < 0)) return;
+    Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id);
+    saiu.push({ data: d, inicio: hm_(new Date(ev.start.dateTime)), tipo: tipoDaVaga_(ev) || tipoPelaDuracao_(ev) });
+  }));
+  return { ok: true, fechadas: saiu.length, vagas: saiu };
+}
+/** Bloqueia os dias de atendimento do período (folgas), como o "Não atende em" de cada dia. */
+function bloquearPeriodo_(user, r) {
+  soAdmin_(user);
+  const prof = prof_(r.profissional), datas = datasEntre_(r.de, r.ate).filter(d => atendeNoDia_(prof, d));
+  const aj = ajustes_(); const a = Object.assign({ extras: [], folgas: [] }, aj[prof.id]);
+  a.extras = (a.extras || []).filter(d => datas.indexOf(d) < 0);
+  a.folgas = Array.from(new Set((a.folgas || []).concat(datas))).sort();
+  aj[prof.id] = a; gravarAjustes_(aj);
+  const evs = eventosDoPeriodo_(datas);
+  const atend = datas.reduce((n, d) => n + (evs[d] || []).filter(ev => ehAtendimento_(ev) && contaPara_(ev, prof)).length, 0);
+  return { ok: true, bloqueados: datas, folgas: a.folgas, atendimentos: atend };
+}
+function desbloquearPeriodo_(user, r) {
+  soAdmin_(user);
+  const prof = prof_(r.profissional), datas = Array.isArray(r.datas) ? r.datas : datasEntre_(r.de, r.ate);
+  const aj = ajustes_(); const a = Object.assign({ extras: [], folgas: [] }, aj[prof.id]);
+  a.folgas = (a.folgas || []).filter(d => datas.indexOf(d) < 0);
+  aj[prof.id] = a; gravarAjustes_(aj);
+  return { ok: true, folgas: a.folgas };
 }
 
 /* ---------------------------- Teste no editor ---------------------------- */

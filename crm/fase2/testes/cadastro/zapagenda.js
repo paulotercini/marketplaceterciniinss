@@ -82,7 +82,7 @@ const conf = (pts, nome, v) => { ok.push([pts, nome, !!v]); console.log((v ? "PA
   const cruza = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 
   // 1 · a agenda aparece no canto de baixo à direita, aberta
-  await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+  await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
   await p.waitForSelector(".zap-conv");
   // 12.36 · nasce recolhida (aberta, cobria a ficha e a conversa); o clique na pílula abre
   conf(2, "no WhatsApp a agenda nasce recolhida na pílula", !!(await p.$("#zap-ag .zag-pilula")) && !(await p.$("#zap-ag .zag-dia")));

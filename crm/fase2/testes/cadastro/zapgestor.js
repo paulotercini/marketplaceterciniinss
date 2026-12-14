@@ -79,8 +79,8 @@ const PAINEL = { totais: { online: 2, novas: 1, ativos: 3, pendentes: 1, retorno
   // ── como GESTOR ───────────────────────────────────────────────────────
   await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
   await p.waitForSelector(".zap-conv");
-  conf("gestor: a lista tem a fila Todas e o Painel da equipe", (await p.textContent(".zl-cab")).includes("Todas") && (await p.textContent(".zl-cab")).includes("Painel da equipe"));
-  conf("gestor: vê a conversa que está com a Amanda", (await p.$$eval(".zap-conv", cs => cs.length)) === 6);
+  conf("gestor: a lista tem a fila Equipe e o Painel da equipe (F1256)", (await p.textContent('.zl-filas [data-zf="todas"]')).includes("Equipe") && (await p.textContent(".zl-cab")).includes("Painel da equipe"));
+  conf("gestor: Equipe mostra apenas a conversa aberta da Amanda (F1256)", (await p.$$eval(".zap-conv", cs => cs.length)) === 1 && !!(await p.$(`.zap-conv[data-zc="${DA_AMANDA}"]`)));
   conf("F594: gestor tem a fila Com a IA", (await p.textContent(".zl-cab")).includes("Com a IA"));
   await p.evaluate(() => abrirPainelZap());
   await p.waitForSelector(".zg");
@@ -103,7 +103,7 @@ const PAINEL = { totais: { online: 2, novas: 1, ativos: 3, pendentes: 1, retorno
   await p.evaluate(() => { localStorage.setItem("crm_ver_como", "colab"); zapFiltro = "todas"; zapAberta = null; irPara("whatsapp"); });
   await p.waitForSelector(".zl-filas");
   const cab = await p.textContent(".zl-cab");
-  conf("atendente: Novas, Minhas e Pendentes, sem Todas e Painel (F346, F362)", cab.includes("Novas") && cab.includes("Pendentes") && !cab.includes("Todas") && !cab.includes("Painel da equipe"));
+  conf("atendente: Novas, Minhas e Pendentes, sem Todas e Painel (F346, F362)", cab.includes("Novas") && cab.includes("Pendentes") && !(await p.$('.zl-filas [data-zf="todas"]')) && !cab.includes("Painel da equipe"));
   // F365 · nas Pendentes do colaborador, todas as sem atendente, lidas ou não
   await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });
   await p.waitForSelector(".zl-filas");
@@ -176,7 +176,7 @@ const PAINEL = { totais: { online: 2, novas: 1, ativos: 3, pendentes: 1, retorno
   // F368 · o atendente marcado como gestor do WhatsApp vê todas e transfere a conversa de outra pessoa, sem ser administrador
   await p.evaluate(() => { eu.gestor_zap = true; zapFiltro = "todas"; zapAberta = null; irPara("whatsapp"); });
   await p.waitForSelector(".zl-filas");
-  conf("gestor do WhatsApp: tem Todas e vê as 6 conversas (F368)", (await p.textContent(".zl-cab")).includes("Todas") && (await p.$$eval(".zap-conv", cs => cs.length)) === 6);
+  conf("gestor do WhatsApp: tem Equipe com a conversa da Amanda (F368, F1256)", !!(await p.$('.zl-filas [data-zf="todas"]')) && !!(await p.$(`.zap-conv[data-zc="${DA_AMANDA}"]`)));
   await p.evaluate(id => abrirConversa(id), DA_AMANDA);
   await p.waitForSelector(".zap-topo");
   conf("gestor do WhatsApp: na conversa da Amanda há Transferir (F368)", (await p.textContent(".zap-topo")).includes("Transferir"));

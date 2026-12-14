@@ -941,6 +941,17 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
     { texto: "Vou encaminhar a sua pergunta à Dra. Teste.", advogado: "Dra. Teste Substituta" });
   assert.equal(semFerias("O Dr. Teste Titular responde.", "", f).texto, "A Dra. Teste Substituta responde.");
   assert.equal(semFerias("Olá.", "Dr. Outro", f).advogado, "Dr. Outro");
+  // F1270 · troca frase a frase: data depois da volta e "não está" mantêm o ausente
+  const { dataDepois } = await import("../../zap_plantao/index.ts");
+  const g = [{ nome: "Dr. Teste Titular", ate: "25/11/2026", cobre: "Dra. Teste Substituta" }];
+  assert.equal(semFerias("Recebemos. O Dr. Teste entrará em contato no dia 26/11. A Dra. Teste Substituta acompanha.", "", g).texto,
+    "Recebemos. O Dr. Teste entrará em contato no dia 26/11. A Dra. Teste Substituta acompanha.");
+  assert.equal(semFerias("O Dr. Teste retorna em 24/11.", "", g).texto, "A Dra. Teste retorna em 24/11.");
+  assert.equal(semFerias("O Dr. Teste não está no WhatsApp. Vou encaminhar ao Dr. Teste.", "", g).texto,
+    "O Dr. Teste não está no WhatsApp. Vou encaminhar à Dra. Teste.");
+  assert.equal(semFerias("Fale com o Dr. Teste!\nO Dr. Teste Titular responde.", "", g).texto, "Fale com a Dra. Teste!\nA Dra. Teste Substituta responde.");
+  assert.ok(dataDepois("no dia 02/01", "30/12/2026") && !dataDepois("no dia 20/12", "30/12/2026") && dataDepois("em 01/12/2026", "25/11/2026"));
+  assert.ok(!dataDepois("sem data", "25/11/2026") && !dataDepois("dia 26/11", undefined));
   const m = (direcao, tipo, texto = null) => ({ direcao, por_bot: direcao === "saida", tipo, texto, momento: "2026-11-24T12:00:00Z" });
   assert.ok(soImagem([m("saida", "texto", "Olá"), m("entrada", "imagem"), m("entrada", "imagem")]));
   assert.ok(!soImagem([m("entrada", "texto", "segue o laudo"), m("entrada", "imagem")]));
@@ -1133,6 +1144,17 @@ console.log("F1020 ok");
   console.log("F1060 ok");
 }
 {
+  // F1245 · o expediente de Configurações vale sobre o fixo; par inválido é ignorado
+  const { respostaFalarAdvogado: f, lerExpedientes } = await import("../../zap_plantao/index.ts");
+  const advs = ["*Dr. Paulo Tercini:*"], fe = { desde: "2026-12-24", ate: "2027-01-03", abertaDesde: "", extra: [] };
+  const oito = new Date("2026-12-07T08:30:00-03:00");
+  assert.doesNotMatch(f("falar com o Dr. Paulo", null, advs, oito, fe).resposta, /Vou transferir/, "fixo: 9h");
+  assert.match(f("falar com o Dr. Paulo", null, advs, oito, { ...fe, exp: lerExpedientes('{"paulo":[480,1020]}') }).resposta, /Vou transferir/);
+  assert.deepEqual(lerExpedientes('{"paulo":[900,600],"marcos":[660,1020]}'), { marcos: [660, 1020] });
+  assert.deepEqual(lerExpedientes("x"), {});
+  console.log("F1245 ok");
+}
+{
   const { regras } = await import("../../zap_plantao/index.ts");
   assert.match(regras(), /nunca prometa "ainda hoje"/, "F1021 · sem prazo de resposta");
   assert.doesNotMatch(regras(), /no expediente, assim que possível/);
@@ -1271,5 +1293,31 @@ console.log("F1202 ok");
   assert.match(t, /exige acao "equipe"/);
   assert.match(t, /o INSS ainda pode recorrer/);
   assert.match(t, /aceitou sem ressalva estão combinados/);
+  // F1226 · 3ª rodada: encaminhamento nomeado, cortesia sem repasse, saudação e promessa no futuro
+  const t2 = m.assistenteDe({ nome: "Dr. Teste" });
+  for (const k of ['não use "um colaborador do escritório"', 'use acao "nada"', "Em que podemos ajudar?", "nunca como situação atual", "sem pedir dado que Dr. Teste não pediu"])
+    assert.ok(t2.includes(k), k);
+  assert.equal(m.promete("O Dr. Marcos foi comunicado e vai conferi-los."), true);
+  assert.equal(m.promete("Ela retornará com a maior brevidade possível."), true);
+  assert.equal(m.promete("Fica confirmado para segunda-feira, 23/11, às 11h30."), false);
+  const mm = (d, t, h = "2026-12-01T12:00:00Z") => ({ direcao: d, por_bot: false, tipo: "texto", texto: t, momento: h });
+  assert.equal(m.cortesiaParceiro([mm("saida", "Qual o endereço de vocês?"), mm("entrada", "Ok")]), null);
+  assert.equal(m.cortesiaParceiro([mm("saida", "Mensagem recebida."), mm("entrada", "Proposta de R$ 6.000,00 à vista"), mm("entrada", "Obrigada!!")]), null);
+  assert.equal(m.cortesiaParceiro([mm("saida", "Vou verificar para você."), mm("entrada", "Ok")]), "calar");
+  assert.equal(m.cortesiaParceiro([mm("saida", "Agendei para você."), mm("entrada", "Obrigada")]), "fim");
+  assert.ok(m.assistenteDe({ nome: "Dr. Teste" }).includes("Não chame a pessoa pelo nome"));
+  assert.equal(m.semCanalDecidido("O escritório fica em Monte Alto, e a Dra. X dará continuidade pelo WhatsApp.\n\nDra. X retornará."), "Dra. X retornará.");
   console.log("F1211 ok");
+}
+// F1271 · sem atendente, a equipe que escreveu à mão há menos de 30 min da última mensagem do cliente segura a IA
+{
+  const { humanoHaPouco } = await import("../../zap_plantao/index.ts");
+  const m = (direcao, por_bot, momento) => ({ direcao, por_bot, tipo: "texto", texto: "x", momento });
+  assert.equal(humanoHaPouco([m("saida", false, "2026-12-01T18:52:00Z"), m("entrada", false, "2026-12-01T19:01:00Z")]), true);
+  assert.equal(humanoHaPouco([m("saida", false, "2026-12-01T18:00:00Z"), m("entrada", false, "2026-12-01T19:01:00Z")]), false);
+  // a saída do robô não conta, nem a conversa sem saída humana
+  assert.equal(humanoHaPouco([m("saida", true, "2026-12-01T18:59:00Z"), m("entrada", false, "2026-12-01T19:01:00Z")]), false);
+  assert.equal(humanoHaPouco([m("entrada", false, "2026-12-01T19:01:00Z")]), false);
+  assert.equal(humanoHaPouco([]), false);
+  console.log("F1271 ok");
 }

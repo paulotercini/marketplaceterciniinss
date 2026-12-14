@@ -91,8 +91,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const linhas = await p.locator(".tq .tq-it").evaluateAll(es => es.map(e => e.innerText.replace(/\s+/g, " ")));
   // F1090: cabeçalho rosa com texto vermelho escuro e linha vermelha interna embaixo (mescla aprovada pelo Paulo, 05.12)
   conf("cabeçalho rosa Prazos e tarefas com a contagem e linha vermelha", /Prazos e tarefas\s*3/i.test(await p.locator(".tq .tq-cab").innerText()) && await p.evaluate(() => { const s = getComputedStyle(document.querySelector(".tq-cab")); return s.backgroundColor === "rgb(252, 238, 237)" && s.color === "rgb(140, 29, 24)" && s.boxShadow.includes("rgb(179, 38, 30)"); }));
-  conf("três linhas em ordem de data, a tarefa, o prazo fatal e a do Marcos", linhas.length === 3 && /^Tarefa/.test(linhas[0]) && /^Prazo fatal/.test(linhas[1]) && /M/.test(linhas[2]));
-  conf("contagem em dias, em vermelho até 3 dias", /em 3 dias/.test(linhas[0]) && await p.locator(".tq .tq-it").first().locator(".tq-conta.urg").count() === 1 && /em 6 dias/.test(linhas[1]));
+  conf("três linhas em ordem de data, a tarefa, o prazo fatal e a do Marcos", linhas.length === 3 && !/Prazo fatal/.test(linhas[0]) && /Prazo fatal/.test(linhas[1]) && /M/.test(linhas[2]));
+  conf("contagem em dias, em vermelho até 3 dias", /em 3 dias/.test(await p.locator(".tq .tq-it .pzc-dia").first().getAttribute("title")) && await p.locator(".tq .tq-it").first().evaluate(e => e.classList.contains("tq-urg"))
+    && /em 6 dias/.test(await p.locator(".tq .tq-it .pzc-dia").nth(1).getAttribute("title")));
   conf("a descrição vem da anotação, sem o carimbo", /Manifestar sobre o laudo pericial/.test(linhas[1]) && !/\[PRAZO/.test(linhas[1]));
   conf("sem campo de criar tarefa no cartão", await p.locator(".tq input, .tq textarea").count() === 0);
   // F1099: Prazos e tarefas na coluna da esquerda, no lugar do cartão da espécie; o Escrever segue dentro dos Andamentos do Escritório, abaixo do título
@@ -101,7 +102,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("os Andamentos do Escritório mostram as 3 últimas e contam 2 anteriores (F986)", await p.locator(".db-desp .db-corpo").count() === 3 && /Anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").textContent()));
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
-  conf("cada linha tem apenas o botão Abrir", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => [...x.querySelectorAll("button:not(.tq-imp)")].map(b => b.textContent.trim()).join("|")))).every(t => t === "Abrir"));
+  // F1230 · Abrir e Reagendar em cada linha; o prazo fatal pede registro, e não data nova
+  conf("cada linha tem Abrir e Reagendar, e o prazo fatal apenas Abrir", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => [...x.querySelectorAll("button:not(.tq-imp)")].map(b => b.textContent.trim()).join("|")))).join(",") === "Abrir|Reagendar,Abrir,Abrir|Reagendar");
   await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
   conf("Abrir mostra a ficha à direita sem fechar o caso", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto) && await p.locator(".tq").count() === 1);
   conf("a anotação do prazo vem em destaque com a data marcada", /Manifestar sobre o laudo/.test(await p.locator("#pcli .pcl-orig").innerText()) && /PRAZO/.test(await p.locator("#pcli .pcl-orig mark").first().innerText()));
@@ -120,7 +122,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F990 · Concluir em cada linha, com Desfazer na concluída; a providência nasce no Escrever
   const tM = T.andamento_tarefas[1];
   await p.locator(`.tq-it[data-tq="${tM.id}"] button`, { hasText: "Abrir" }).click(); await p.waitForTimeout(400);
-  await p.locator("#pcli .pcl-rsp-bt").click(); await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForTimeout(600);
+  await p.locator("#pcli .pcl-rsp-bt").click(); await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click();
+  // F1259 · a conclusão pede o próximo passo: +7 dias com a mesma pessoa
+  await p.waitForSelector("#pcm-ok");
+  const nTf = T.andamento_tarefas.length;
+  await p.locator(".tq-passo button", { hasText: "+7 dias" }).click(); await p.click("#pcm-ok"); await p.waitForTimeout(800);
+  const novaTf = T.andamento_tarefas.slice(nTf)[0];
+  conf("F1259 · o próximo passo da conclusão cria a tarefa em +7 dias, para quem fazia a anterior", !!novaTf && novaTf.lembrar_em === (() => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toLocaleDateString("sv"); })() && novaTf.colaborador_id === tM.colaborador_id);
   conf("F990 · Concluir pelo Responder grava a conclusão e a linha vai para as concluídas", !!tM.concluida_em && await p.locator(`.tq-it.tq-feita[data-tq="${tM.id}"]`).count() <= 1 && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 0);
   await p.evaluate(([k, t]) => tqConcluir(k, t, false), [k1.id, tM.id]); await p.waitForTimeout(400);
   conf("F990 · Desfazer reabre a tarefa", tM.concluida_em === null && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 1);
@@ -132,16 +140,52 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const novas = T.andamentos.slice(nAnd), filha = novas.find(a => /^↳ Pedir prontuário/.test(a.texto || "")), mae = novas.find(a => /Laudo juntado/.test(a.texto || ""));
   const tarP = T.andamento_tarefas.slice(nTar).find(t => filha && t.andamento_id === filha.id);
   conf("F990 · a providência grava como resposta da anotação, com tarefa e data próprias", !!mae && /• Pedir prontuário/.test(mae.texto) && !!filha && filha.responde_a === mae.id && !!tarP && tarP.lembrar_em === iso(5) && tarP.colaborador_id === PAULO);
+  // F1259 · linha Próximo passo do Escrever: com retorno aberto, Manter (padrão) não mexe; Concluir dá baixa; data nova conclui e cria
+  await p.evaluate(() => abrirFicha(clienteAberto)); await p.waitForTimeout(500);
+  await p.click("#and-texto"); await p.waitForTimeout(200);
+  const abertasAntes = await p.evaluate(k => retornoDaLinha(k).map(t => t.id), k1.id);
+  conf("F1259 · o Escrever mostra o retorno aberto com Manter (aceso) e Concluir", abertasAntes.length > 0
+    && await p.locator(".esc-passo").isVisible() && await p.locator('.esc-passo-bt[data-passo="manter"].on').count() === 1
+    && /Próximo passo/.test(await p.locator("#esc-pnl-tf").innerText()));
+  await p.evaluate(k => { const t = document.getElementById("and-texto"); t.value = "Cliente ligou, sem novidade"; t.dispatchEvent(new Event("input", { bubbles: true })); return novoAndamento(k); }, k1.id);
+  await p.waitForTimeout(600);
+  conf("F1259 · Manter grava a anotação e deixa o retorno aberto", abertasAntes.every(id => !T.andamento_tarefas.find(t => t.id === id).concluida_em));
+  await p.evaluate(() => abrirFicha(clienteAberto)); await p.waitForTimeout(500);
+  await p.click("#and-texto"); await p.waitForTimeout(200);
+  const nTar2 = T.andamento_tarefas.length;
+  await p.evaluate(k => { const t = document.getElementById("and-texto"); t.value = "Cliente trouxe o laudo"; t.dispatchEvent(new Event("input", { bubbles: true }));
+    tfDia("7", document.querySelector('.tf-dt[data-tfd="7"]')); return novoAndamento(k); }, k1.id);
+  await p.waitForTimeout(800);
+  const novo = T.andamento_tarefas.slice(nTar2).find(t => !t.concluida_em);
+  conf("F1259 · a data nova conclui o retorno anterior e cria o próximo passo", abertasAntes.every(id => !!T.andamento_tarefas.find(t => t.id === id).concluida_em) && !!novo
+    && /retorno anterior concluído/.test(await p.locator("#aviso").innerText().catch(() => "")));
+  await p.evaluate(() => abrirFicha(clienteAberto)); await p.waitForTimeout(500);
+  await p.click("#and-texto"); await p.waitForTimeout(200);
+  const linha3 = await p.evaluate(k => retornoDaLinha(k).map(t => t.id), k1.id), nTar3 = T.andamento_tarefas.length;
+  await p.evaluate(k => { const t = document.getElementById("and-texto"); t.value = "Protocolo feito"; t.dispatchEvent(new Event("input", { bubbles: true }));
+    escPasso("concluir"); return novoAndamento(k); }, k1.id);
+  await p.waitForTimeout(800);
+  conf("F1259 · Concluir na linha dá baixa no retorno sem criar outro", !!novo && linha3.length > 0 && linha3.every(id => !!T.andamento_tarefas.find(t => t.id === id).concluida_em)
+    && !T.andamento_tarefas.slice(nTar3).some(t => !t.concluida_em));
+  const sp = await p.evaluate(() => { const b = {fase:"escritorio", origem_lista:"🙋 Escritório", cliente_id:"cli-sp1"};
+    D.casos.push({id:"sp-card", ...b, todo_task_id:"tt", prazo:"2027-01-10"});
+    const r = [semProximoPasso({id:"sp-pc", ...b}), semProximoPasso({id:"sp-sem", ...b, cliente_id:"cli-sp2"}),
+      semProximoPasso({id:"sp-jud", ...b, origem_lista:"👪 Judicial", cliente_id:"cli-sp2"}), semProximoPasso({id:"sp-inss", ...b, origem_lista:"🌻 INSS", cliente_id:"cli-sp2", prazo:"2027-02-01"})];
+    D.casos.pop(); return r; });
+  conf("F1259 · Sem próximo passo: o pré-caso segue a data do To Do do cliente; sem data entra; Judicial e caso com data ficam fora", JSON.stringify(sp) === "[false,true,false,false]");
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c2, k2));
   await p.waitForTimeout(500);
-  conf("sem pendência e sem carimbo, o cartão some (retorno não é prazo fatal)", await p.locator(".tq").evaluate(e => e.hidden));
+  await p.click('.db-desp .db-mais');
+  await p.waitForTimeout(300);
+  conf("F1255 · + Andamento do cartão Andamentos do Escritório abre o Escrever", await p.evaluate(() => document.activeElement && document.activeElement.id === "and-texto" && !!document.activeElement.closest(".esc-aberto")));
+  conf("sem pendência e sem carimbo, o cartão fica vazio com o + Tarefa (F1254; retorno não é prazo fatal)", await p.locator(".tq").evaluate(e => !e.hidden && !e.querySelector(".tq-it") && /\+ Tarefa/.test(e.textContent)));
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it");
-  conf("F1009 · o Concluir em do To Do aparece como linha To Do, sem botão (F1105: sem Abrir)", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-selo").innerText())
-    && (await lt.innerText()).includes(br(4).slice(0, 5)) && await lt.locator("button").count() === 0);
+  conf("F1009 · o Concluir em do To Do aparece como linha To Do, com Abrir e Reagendar (F1230)", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-tipo").innerText())
+    && (await lt.locator(".pzc-dia").getAttribute("title")).includes(br(4).slice(0, 5)) && (await lt.locator("button").allInnerTexts()).join("|") === "Abrir|Reagendar");
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");

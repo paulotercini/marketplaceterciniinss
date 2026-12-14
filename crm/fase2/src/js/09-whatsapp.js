@@ -152,12 +152,14 @@ function cartaoConversa(c){
   const s = setorDe(c), etq = etiquetasDe(c), r = retornoDe(c);
   // o cartão responde "quem, o quê, de que setor e se tem hora marcada"; o
   // resto das etiquetas fica a um passe de mouse
-  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas?"nova":""}" data-zc="${c.id}">
+  const tr = transfNovaZap(c), trDe = tr && D.colPorId.get(tr.por);
+  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
         <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
+      ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
       <div class="l3">
         ${at && at.id!==eu.id?(v=>`<span class="zc-at${v&&!v.resp&&!v.viu?" nao":""}" title="${v&&!v.resp?(v.viu?`${esc(at.nome)} abriu a conversa depois da última mensagem`:`${esc(at.nome)} ainda não abriu a conversa depois da última mensagem`):`atendida por ${esc(at.nome)}`}">com ${esc(at.nome.split(" ")[0])}${v&&!v.resp?(v.viu?" · viu":" · não viu"):""}</span>`)(vistoZap(c)):""}${(pl=>pl?`<span class="zc-at" title="plantão de ${esc(pl.nome)} enquanto ${esc(at?.nome||"o titular")} está offline">plantão ${esc(pl.nome.split(" ")[0])}</span>`:"")(plantaoZap(c))}
         ${advDaConversa(c)?`<span class="zc-adv" title="advogado responsável: ${esc(advDaConversa(c))}">${esc(advDaConversa(c).split(" ")[0])}</span>`:""}
@@ -167,6 +169,7 @@ function cartaoConversa(c){
         ${!cli?"":c.contato_nome?`<span class="zc-cli">Cliente <b>${esc(cli.nome.split(" ").slice(0,2).join(" "))}</b>${c.contato_relacao?` · ${esc(c.contato_relacao)}`:""}</span>`:""}
         ${r?`<span class="zc-ret" title="${esc(r.nota||"")}">Retorno ${diaZap(r.quando)} ${horaSP(r.quando)}</span>`:""}
         ${c.bot_ativo?`<span>Robô</span>`:""}
+        ${c.aguarda_indicar?`<span class="zc-ret zc-indicar" title="${esc(c.aguarda_indicar.pergunta||"")}">Aguarda Indicar</span>`:""}
       </div>
     </div></div>`;
 }
@@ -216,6 +219,7 @@ async function abrirConversa(id, ler){
   zapAberta = id;
   const c = zapConvs.find(x=>x.id===id); if(!c) return;
   if(ler || zapLerAoAbrir===id){ zapLerAoAbrir = null; lerConversaZap(c); }   // F483 · a recarga de 6 s não lê
+  if(document.getElementById("aviso-transf")) cartaoTransfZap().catch(()=>{});   // F1250 · a conversa aberta sai do cartão
   const cache = _zapCache.get(id), naTela = !!document.getElementById("zap-dir");
   if(cache && naTela){ ({msgs:zapMsgs, reacoes:zapReacoes, transf:zapTransf, hist:zapHist} = cache); mesma ? pintarConversaGuardando() : pintarConversa(); }
   if(naTela) pintarListaZap();
@@ -315,7 +319,8 @@ const seloZap = m => m.direcao==="saida" ? (SELO[m.status]||"") : "";
 // F310 · quem fala, telefone, advogado, robô, atendente, setor, etiquetas e retorno: no computador ficam no topo da
 // conversa; no celular, no cartão "Conversa" da ficha que o nome abre, para o topo caber numa linha
 function dadosDaConversaZap(c){
-  const cli = clienteDaConversa(c), at = c.atendente_id && D.colPorId.get(c.atendente_id);
+  // F1264 · encerrada não está com ninguém (a contagem de assumidas também a ignora); o atendente fica gravado para a volta
+  const cli = clienteDaConversa(c), at = c.status!=="resolvida" && c.atendente_id && D.colPorId.get(c.atendente_id);
   const deOutro = !!at && at.id!==eu.id, s = setorDe(c), r = retornoDe(c);
   const igual = !!cli && !c.contato_nome && nomeDaConversa(c)===cli.nome && !representadosDe(cli, String(c.telefone||"").replace(/\D/g,"").slice(-8)).length;
   return { sub: `             <span class="zt-fala${igual?" zt-fala-igual":""}">${clienteDaLinha(c)}</span>
@@ -419,6 +424,9 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
            </details>
          </div>
        </div>
+       ${faixaTransfZap(c)}
+       ${faixaAguardaIndicar(c)}
+       ${faixaConfAgendaZap(c)}
        ${alertaSemFicha(c, zapMsgs)}
        ${c.sem_ia&&cfgApp("zap_ia_plantao")==="sim"?`<p class="zt-pergunta">A IA não responde esta conversa.
           <button class="zl-link" onclick="mudarConversa({sem_ia:false})" title="Voltar a responder"><span aria-hidden="true">Retomar</span><span class="sr-only">Voltar a responder</span></button></p>`:""}
@@ -475,7 +483,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
              `<button class="tl-mais-it" role="menuitem" onclick="iaSugestaoZap('outra')" title="Pedir outra sugestão, em sentido diverso desta">Outra</button>`,
              `<button class="tl-mais-it" role="menuitem" onclick="iaSugestaoZap('aprofundar')" title="Consulta completa: anotações, andamentos, prazos, perícias, agenda e mensagens">Aprofundar</button>`])}</div>
          ${(c.sugestao_ia.bases||[]).length?`<div class="ze-sug-base">Baseada em:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.bases.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}
-         ${(c.sugestao_ia.pendencias||[]).length?`<div class="ze-sug-base ze-sug-pend">Falta verificar:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.pendencias.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}</div>`:""}
+         ${(c.sugestao_ia.pendencias||[]).length?`<div class="ze-sug-base ze-sug-pend">Falta verificar:<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.pendencias.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`:""}
+         ${(c.sugestao_ia.avisos||[]).length?`<div class="ze-sug-base ze-sug-pend ze-sug-avisos">Confira antes de enviar: a indicação diverge do caso.<ul style="margin:2px 0 0 16px;padding:0">${c.sugestao_ia.avisos.map(b=>`<li>${esc(b.motivo||"")}: ${esc(b.fato||"")} <span class="meio-sub">(${esc(b.origem||"")}, ${esc(dataBR(String(b.em||"").slice(0,10)))})</span></li>`).join("")}</ul></div>`:""}</div>`:""}
        <div class="ze-modos-linha">
        <div class="ze-modos" role="tablist" aria-label="Para quem é o texto">
          <button role="tab" aria-selected="${!zapNota}" class="${zapNota?"":"on"}" onclick="${zapNota?"alternarNota()":""}" title="Responder ao cliente">Responder<span class="sr-only"> ao cliente</span></button>
@@ -528,6 +537,11 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
   pintarPainelZap(c);
   const t = document.getElementById("zap-txt");
   t.oninput = ()=>{ sugerirFrases(); travaZap(); guardarRascZap(c.id, t.value); };
+  t.onfocus = travaZap;   // F1261: texto posto sem input (rascunho, sugestão) não fica preso em uma linha
+  // F1274 · todo valor posto por código (envio que falhou, rascunho, modelo) também recalcula a altura e a linha única
+  const nat = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+  Object.defineProperty(t, "value", { configurable: true, get(){ return nat.get.call(this); },
+    set(v){ nat.set.call(this, v); queueMicrotask(travaZap); } });
   travaZap();
   // F371 · o print colado (Ctrl+V) vai como foto, com o texto escrito de legenda
   t.onpaste = async e=>{
@@ -1108,7 +1122,7 @@ async function editarRascunho(id){
   const r = await api(`/rest/v1/zap_mensagens?id=eq.${id}&status=eq.rascunho&select=texto`,{method:"DELETE",headers:{Prefer:"return=representation"}});
   if(!r || !r.length) return aviso("Este rascunho já saiu");
   await abrirConversa(zapAberta);
-  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; t.focus(); }
+  const t = document.getElementById("zap-txt"); if(t){ t.value = r[0].texto||""; travaZap(); t.focus(); }
 }
 async function descartarRascunho(id){
   if(!await confirmar("Descartar este aviso? O cliente não vai recebê-lo.")) return;

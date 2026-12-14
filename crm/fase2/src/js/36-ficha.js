@@ -277,6 +277,7 @@ function abrirCampoFaltando(campo, cliId){
 async function salvarCliCampo(cliId, campo, valor){
   const c = D.cliPorId.get(cliId); if(!c) return false;
   const v = valor === "" ? null : valor;
+  histRegistrar("cliente", cliId, "editar", {[campo]:c[campo]??null}, {[campo]:v}, campo);
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({[campo]: v})});
