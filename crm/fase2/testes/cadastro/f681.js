@@ -69,6 +69,11 @@ const T = { zap_conversas: [{ id: CONV, telefone: "5500000000001", chave: "00000
         await p.focus("#zap-txt");
         const g = await p.$eval("#zap-txt", e => ({ h: e.getBoundingClientRect().height, sw: e.scrollWidth, cw: e.clientWidth }));
         conf("computador: texto posto sem digitação cresce ao focar (F1261)", g.h > 40 && g.sw <= g.cw + 1);
+        // F1274 · valor posto por código com o campo já focado (envio que falhou devolve o texto): sai da linha única
+        await p.$eval("#zap-txt", e => { e.value = ""; e.dispatchEvent(new Event("input")); e.focus(); e.value = "Bom dia, Cliente Teste.\n\nLinha dois\n\nLinha três"; });
+        await p.waitForTimeout(50);
+        const k = await p.$eval("#zap-txt", e => ({ h: e.getBoundingClientRect().height, v: e.closest(".ze-linha").classList.contains("ze-vazio") }));
+        conf("computador: valor posto por código com o campo focado cresce (F1274)", k.h > 80 && !k.v);
       }
       await ctx.close();
     }
