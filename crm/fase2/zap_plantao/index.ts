@@ -86,7 +86,10 @@ export const PENDENCIA = {
 export const esquemaPlantao = (perguntaPronta = false) => perguntaPronta
   ? { ...ESQUEMA, required: [...ESQUEMA.required, "pendencia"], properties: { ...ESQUEMA.properties, pendencia: PENDENCIA } } : ESQUEMA;
 export const INSTRUCAO_PENDENCIA = `Em "pendencia": com acao "equipe", escreva a pergunta fechada que a equipe precisa responder para você atender a pessoa ` +
-  `(por exemplo "Qual a data, a hora e o local da perícia?"), o tipo e o caso; nas outras ações, tipo "nenhuma", pergunta e caso vazios.`;
+  `(por exemplo "Qual a data, a hora e o local da perícia?"), o tipo e o caso; nas outras ações, tipo "nenhuma", pergunta e caso vazios. ` +
+  // F1260 · com a pergunta pronta, o que depende da equipe vai como "equipe" (e não "responder"), e "urgente" fica só para a urgência
+  `Com esta instrução (prevalece sobre a lista de ações acima), use "equipe", e não "responder", sempre que a resposta depender do advogado ou da equipe ` +
+  `(dúvida sobre o caso, documento a conferir, horário a confirmar, fato novo do INSS); marque "urgente" só nos casos urgentes da lista de "equipe".`;
 // o que vai a zap_aguarda_indicar: sem pendência do modelo, o assunto (motivo) vira a pergunta, tipo "outro"
 export function pendenciaDe(r: Record<string, any> | null | undefined) {
   const p = r?.pendencia && typeof r.pendencia === "object" ? r.pendencia : {};
@@ -2504,7 +2507,8 @@ if (typeof Deno !== "undefined") {
         p_relato: String(r.relato || ""), p_nome: String(r.nome || ""),
       });
       // F1258 · a conversa que a IA passou à equipe sem responder (F893) guarda a pergunta pronta para o Indicar à IA
-      if (acao === "equipe" && !(varSolta ? "" : resposta) && x.conversa_id)
+      // F1260 · com a pergunta pronta, também a urgente e o golpe (que respondem ao cliente) guardam a pendência
+      if (acao === "equipe" && x.conversa_id && (x.perguntaPronta || !(varSolta ? "" : resposta)))
         await rpc("zap_aguarda_indicar", { p_msg: msg, p_dados: pendenciaDe(r) }).catch((e) => console.error("zap_plantao aguarda_indicar:", String(e)));
       if (acao === "nada" || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));
       return json({ acao });

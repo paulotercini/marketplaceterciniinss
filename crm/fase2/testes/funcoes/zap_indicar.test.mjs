@@ -1,8 +1,8 @@
 // node --experimental-strip-types testes/funcoes/zap_indicar.test.mjs
 // F1258 · Indicar à IA: conferência determinística, avisos, fato com validade e a pergunta pronta do plantão
 import assert from "node:assert/strict";
-import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO } from "../../zap_assistente/index.ts";
-import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato } from "../../zap_plantao/index.ts";
+import { numerosDe, guardarNumeros, conferirIndicacao, marcasErradas, avisosIndicacao, fatoDe, RX_FIXO_ESCRITORIO, promptIndicar, promptOutra } from "../../zap_assistente/index.ts";
+import { ESQUEMA, esquemaPlantao, PENDENCIA_TIPOS, pendenciaDe, promptPlantao, INSTRUCAO_PENDENCIA, anotacoesEquipe, valeDoFato, caiNoF893 } from "../../zap_plantao/index.ts";
 
 // numerosDe é o mesmo extrator do guardarNumeros
 assert.deepEqual(numerosDe("perícia 12/01/2027 às 9h30, protocolo 123.456"), ["12/01/2027", "9", "30", "123.456"]);
@@ -11,11 +11,13 @@ assert.deepEqual(guardarNumeros("dia 12/01 às 9h30").nums, numerosDe("dia 12/01
 
 const IND = "Informar a data da perícia: 12/01/2027, às 09:30, local: agência do INSS de Bebedouro.";
 const nomes = { nomes: ["Cliente", "Paulo"] };
-// a saída fiel passa, com saudação, endereço e horário do escritório e o colega que indicou
-assert.deepEqual(conferirIndicacao("Bom dia, Cliente. O Dr. Paulo informou que a sua perícia será em 12/01/2027, às 09:30, na agência do INSS de Bebedouro. Dúvidas, das 7h às 17h na Rua Rui Barbosa, 663, Centro, Monte Alto.", IND, nomes),
+// a saída fiel passa, com saudação, endereço do escritório e o colega que indicou
+assert.deepEqual(conferirIndicacao("Bom dia, Cliente. O Dr. Paulo informou que a sua perícia será em 12/01/2027, às 09:30, na agência do INSS de Bebedouro. Dúvidas, na Rua Rui Barbosa, 663, Centro, Monte Alto.", IND, nomes),
   { sobram: [], faltam: [] });
-// o endereço e o horário do escritório saem antes da conferência; o 7 e o 17 soltos não passam
-assert.deepEqual(conferirIndicacao("Atendemos das 07h00 às 17h00, na Rua Rui Barbosa, nº 663.", IND + " Dúvidas no escritório.", nomes).sobram, []);
+// o endereço sai antes da conferência; F1260 · o horário de funcionamento não sai mais (contradizia "às 18h30", "qualquer horário")
+assert.deepEqual(conferirIndicacao("Atendemos na Rua Rui Barbosa, nº 663.", IND + " Dúvidas no escritório.", nomes).sobram, []);
+{ const s = conferirIndicacao("Venha às 18h30. Atendemos das 7h às 17h, na Rua Rui Barbosa, 663.", "Atendimento hoje às 18h30.", nomes).sobram;
+  assert.ok(s.includes("7") && s.includes("17") && !s.includes("663"), JSON.stringify(s)); }
 assert.ok(RX_FIXO_ESCRITORIO.flags.includes("g"));
 assert.ok(conferirIndicacao("O pedido está em análise no INSS e deve sair em 7 dias.", "em análise no INSS", nomes).sobram.includes("7"));
 assert.ok(conferirIndicacao("O pedido está em análise no INSS desde o dia 17.", "em análise no INSS", nomes).sobram.includes("17"));
@@ -133,4 +135,35 @@ assert.deepEqual(pendenciaDe({ assunto: "x", pendencia: { tipo: "data_ato", perg
   { tipo: "data_ato", pergunta: "Qual a data da perícia?", caso: "B31", assunto: "x" });
 assert.equal(pendenciaDe({ assunto: "y", pendencia: { tipo: "nenhuma", pergunta: "", caso: "" } }).tipo, "outro");
 assert.equal(pendenciaDe({ assunto: "z".repeat(300) }).pergunta.length, 200);
+// ── F1260 · ajustes do teste pela assinatura ──
+// A3 · o 663 que a indicação traz não falta porque o endereço saiu da saída antes de comparar
+assert.deepEqual(conferirIndicacao("Pode retirar na Rua Rui Barbosa, 663, Centro.", "Pode retirar na Rua Rui Barbosa, 663.", nomes), { sobram: [], faltam: [] });
+// A3 · "30 minutos" omitido não se esconde atrás de 11h30 e 16h30
+assert.deepEqual(conferirIndicacao("O atendimento será às 11h30 ou às 16h30.", "Atendimento às 11h30 ou às 16h30, com duração de 30 minutos.", nomes).faltam, ["30"]);
+assert.deepEqual(conferirIndicacao("O atendimento será às 11h30, com duração de 30 minutos.", "Atendimento às 11h30, duração de 30 minutos.", nomes).faltam, []);
+// a mesma data repetida na indicação (campo e texto livre) basta uma vez na saída
+assert.deepEqual(conferirIndicacao("A perícia será em 12/01/2027, às 09:00.", "Perícia 12/01/2027, às 09:00. A perícia é dia 12/01/2027.", nomes).faltam, []);
+// A5 · promessa de retorno que a indicação não traz vai a sobram; a que a indicação traz passa
+assert.deepEqual(conferirIndicacao("Recebemos os documentos e o escritório vai conferir e retornará.", "Recebemos os documentos.", nomes).sobram, ['"vai conferir"', '"retornara"']);
+assert.deepEqual(conferirIndicacao("O Dr. Paulo foi comunicado.", "Recebemos os documentos.", nomes).sobram, ['"foi comunicado"']);
+assert.deepEqual(conferirIndicacao("O Dr. Paulo vai conferir os documentos.", "O Dr. Paulo vai conferir os documentos.", nomes).sobram, []);
+assert.deepEqual(conferirIndicacao("Fico no aguardo do seu retorno.", "Aguardo o retorno.", nomes).sobram, [], "o retorno do cliente não é promessa");
+// A4/A5 · o prompt do Indicar não manda o horário nem a promessa de retorno; os demais prompts continuam com ela
+{ const pi = promptIndicar("Cliente Teste", [], "", "Recebemos os documentos.");
+  assert.ok(!/das 7h às 17h|vai conferir e retorna|vai conferir a data e retorna/.test(pi), "Indicar sem horário e sem promessa");
+  assert.ok(pi.includes("Não acrescente informação") && pi.includes("Data de pagamento:"));
+  assert.ok(promptOutra("Cliente Teste", [], "", "").includes("se faltar informação, diga que vai conferir e retorna"), "a Outra sugestão continua igual"); }
+// A1 · com a pergunta pronta, o que depende da equipe é "equipe" e urgente só na urgência; desligada, nada muda
+{ const pp = promptPlantao({ ...base, perguntaPronta: true });
+  assert.ok(pp.includes('use "equipe", e não "responder", sempre que a resposta depender do advogado ou da equipe'));
+  assert.ok(pp.includes('marque "urgente" só nos casos urgentes'));
+  assert.ok(!promptPlantao(base).includes('use "equipe", e não "responder"'));
+  assert.equal(esquemaPlantao(false), ESQUEMA); }
+// A2 · a regra do servidor: com a pergunta pronta, a pendência é guardada também quando a resposta sai (urgente, golpe)
+{ const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes('if (acao === "equipe" && x.conversa_id && (x.perguntaPronta || !(varSolta ? "" : resposta)))'));
+  assert.ok(caiNoF893("equipe", { urgente: true }, {}) === false, "urgente responde (e com a pergunta pronta guarda a pendência)");
+  const srcA = fs.readFileSync(new URL("../../zap_assistente/index.ts", import.meta.url), "utf8");
+  assert.ok(srcA.includes('if (!String(r ?? "").trim()) return json({ erro: "a IA devolveu o texto vazio; nada foi enviado" }, 422);'), "A6 · servidor recusa texto vazio"); }
 console.log("zap_indicar: ok");

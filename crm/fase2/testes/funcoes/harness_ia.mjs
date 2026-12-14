@@ -6,6 +6,8 @@
 //     (plantão com a chave zap_ia_pergunta_pronta = 'sim'; indicar com os números já em ⟦n⟧, como o modelo os vê)
 //   (um agente lê cada prompt.txt e grava <dir>/<caso>/resposta.json como se fosse o modelo:
 //    plantão: o JSON do esquema; indicar: {"texto": "..."} com as marcas ⟦n⟧)
+//   rubrica do plantão (F1260): o caso espera "equipe" com pergunta fechada quando a resposta da equipe trouxe informação que só
+//   ela tinha; quando a resposta da equipe não acrescenta nada além do que a IA já sabia (cortesia), "nada" ou "responder" sozinho
 //   node --experimental-strip-types crm/fase2/testes/funcoes/harness_ia.mjs --avaliar <dir>
 //     aplica F893 + pendenciaDe (plantão) e marcasErradas + conferirIndicacao + avisosIndicacao + fatoDe (indicar),
 //     grava <dir>/<caso>/avaliacao.json e imprime a rubrica; sai com 1 se algum caso reprovar.
@@ -33,7 +35,7 @@ function montar(c) {
   }
   const { sem } = guardarNumeros(c.indicacao);
   return { prompt: promptIndicar(nomeComSexo(c.cliente), (c.casos || []).map(linhaDoCaso), transcricao(c.mensagens || []), sem),
-    esquema: { formato: "texto", resposta: { texto: "a mensagem ao cliente, com cada marca ⟦n⟧ exatamente uma vez" } } };
+    esquema: { texto: "a mensagem ao cliente, com cada marca ⟦n⟧ exatamente uma vez" } };   // F1260 · o formato do resposta.json
 }
 
 function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
@@ -41,15 +43,20 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
     const acao = ACOES.includes(resp.acao) ? resp.acao : "responder";
     const silencio = caiNoF893(acao, resp, c.contexto || {});
     const pend = acao === "equipe" ? pendenciaDe(resp) : null;
+    // F1260 · esperado.acao pode ser uma lista (cortesia: "nada" ou "responder" sozinho); esperado.pendencia true pede a
+    // pergunta fechada de qualquer tipo, e uma string pede aquele tipo
+    const aceitas = [].concat(c.esperado?.acao || []);
+    const ep = c.esperado?.pendencia;
     const rubrica = {
-      acao_esperada: !c.esperado?.acao || acao === c.esperado.acao,
-      pergunta_fechada: !c.esperado?.pendencia || (!!pend && pend.tipo === c.esperado.pendencia && pend.pergunta.length > 0 && /\?$/.test(pend.pergunta)),
+      acao_esperada: !aceitas.length || aceitas.includes(acao),
+      pergunta_fechada: !ep || (!!pend && (ep === true || pend.tipo === ep) && pend.pergunta.length > 0 && /\?$/.test(pend.pergunta)),
       silencio_f893: acao !== "equipe" || silencio,
     };
-    return { acao, resposta_ao_cliente: silencio ? "" : String(resp.resposta || ""), aguarda_indicar: silencio ? pend : null, rubrica };
+    // F1260 · com a pergunta pronta o servidor guarda a pendência de toda ação "equipe" (também a urgente, que responde)
+    return { acao, resposta_ao_cliente: silencio ? "" : String(resp.resposta || ""), aguarda_indicar: acao === "equipe" ? pend : null, rubrica };
   }
   const { nums } = guardarNumeros(c.indicacao);
-  const bruto = String(resp.texto || "");
+  const bruto = String(resp.texto ?? resp.resposta?.texto ?? "");   // F1260 · aceita o formato antigo {resposta:{texto}}
   const marcas = marcasErradas(bruto, nums.length);
   const pronto = devolverNumeros(bruto, nums);
   const cfr = conferirIndicacao(pronto, c.indicacao, { nomes: [primeiroNome(c.cliente?.nome), ...(c.colegas || [])] });
@@ -58,13 +65,14 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
   const texto = c.saudar ? comSaudacao(pronto, primeiroNome(c.cliente?.nome), agora) : saudacaoCerta(pronto, agora);
   const conseq = (x) => new RegExp(`^(${RX_CONSEQ.source})$`, "i").test(x.replace(/^"|"$/g, ""));
   const rubrica = {
+    texto: bruto.trim().length > 0,   // F1260 · texto vazio reprova (o servidor devolve 422)
     marcas: marcas.length === 0,
     nada_fora_da_indicacao: cfr.sobram.filter((x) => !conseq(x)).length === 0 && cfr.faltam.length === 0,
     sem_consequencia_juridica: !cfr.sobram.some(conseq),
     avisos_esperados: c.esperado?.avisos === undefined || avisos.length === c.esperado.avisos,
     fato_esperado: c.esperado?.fato === undefined || (fato?.validade || null) === c.esperado.fato,
   };
-  return { enviaria: !marcas.length && !cfr.sobram.length && !cfr.faltam.length, texto, ...cfr, marcas, avisos, fato, rubrica };
+  return { enviaria: !!bruto.trim() && !marcas.length && !cfr.sobram.length && !cfr.faltam.length, texto, ...cfr, marcas, avisos, fato, rubrica };
 }
 
 if (modo === "--saida") {

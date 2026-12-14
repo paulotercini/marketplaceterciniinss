@@ -147,6 +147,7 @@ assert.equal(comSaudacao("Precisamos do RG.", "Ana", new Date("2026-12-10T23:30:
   assert.equal(saudacaoCerta("Bom dia, Kellin! O modelo está pronto.", new Date("2026-12-11T18:00:00Z")), "Boa tarde, Kellin! O modelo está pronto.");
   assert.equal(saudacaoCerta("O modelo está pronto.", new Date("2026-12-11T18:00:00Z")), "O modelo está pronto.");
   const p = promptIndicar("Ana", [], "", "x");
-  assert.ok(p.includes("das 7h às 17h") && p.includes("400 caracteres"));
+  // F1260 · o horário de funcionamento saiu do Indicar (contradizia a indicação); fica o endereço, só quando a indicação não o traz
+  assert.ok(!p.includes("das 7h às 17h") && p.includes("Rua Rui Barbosa, 663") && p.includes("400 caracteres"));
   console.log("ok F1201 saudação e horário");
 }
