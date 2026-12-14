@@ -75,15 +75,15 @@ const T = {
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(() => { D.modelos = [{ id: "mo1", titulo: "Lembrete de perícia", atalho: "pericia", contexto: "pericia", texto: "Olá, {primeiro_nome}! Lembrete da perícia." }]; });
 
-  await p.evaluate(() => { zapFiltro = "todas"; irPara("whatsapp"); });
+  await p.evaluate(() => { zapFiltro = "sem"; irPara("whatsapp"); });   // F1256 · sem atendente fica em Pendentes
   await p.waitForSelector(".zap-conv");
   const abas = await p.textContent(".zl-cab");
-  conf("filas Novas, Minhas, Pendentes, Todas e Encerradas, sem Retornos (29.10.2026)", ["Novas", "Minhas", "Pendentes", "Todas", "Encerradas"].every(x => abas.includes(x)) && !abas.includes("Retornos"));
+  conf("filas Novas, Minhas, Pendentes, Equipe e Encerradas, sem Retornos (F1256)", ["Novas", "Minhas", "Pendentes", "Equipe", "Encerradas"].every(x => abas.includes(x)) && !abas.includes("Retornos"));
   const cartao = await p.textContent(`.zap-conv[data-zc="${Z1}"]`);
   conf("o cartão mostra setor, etiqueta e o retorno marcado, no grupo das fixadas", cartao.includes("Jurídico") && cartao.includes("URGENTE") && cartao.includes("Retorno") && (await p.textContent(".zl-lista")).startsWith("Fixadas"));
   await p.click('.zl-filas [data-zf="fim"]');   // F1252 · Encerradas virou aba
   conf("Encerradas traz a resolvida", (await p.textContent(".zap-lado")).includes("Outra pessoa"));
-  await p.click('[data-zf="todas"]');
+  await p.click('[data-zf="sem"]');
 
   await p.click(`.zap-conv[data-zc="${Z1}"]`);
   await p.waitForSelector(".zap-topo");
@@ -153,7 +153,7 @@ const T = {
   const comBusca = await p.textContent(".zl-lista");
   conf("a busca acha a conversa encerrada fora da fila aberta", !semBusca.includes("Outra pessoa") && comBusca.includes("Outra pessoa") && comBusca.includes("Encerradas"));
   await p.fill("#zl-busca", ""); await p.dispatchEvent("#zl-busca", "input");
-  await p.evaluate(() => { zapFiltro = "todas"; pintarListaZap(); });
+  await p.evaluate(() => { zapFiltro = "sem"; pintarListaZap(); });
 
   // F191 · aviso sonoro: mensagem nova numa conversa minha ou sem dono toca
   await p.evaluate(() => { window._toques = []; tocarAvisoZap = t => _toques.push(t); zapSomVisto = null; });
