@@ -40,9 +40,11 @@ function arMostrarAlvo(){
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
   // F404 · sem escolher o caso, a anotação fica na ficha para distribuir depois (o botão do cabeçalho fica vermelho)
   div.innerHTML = ks.length
-    ? `Caso: <select id="ar-caso" onchange="pintarCapturaAr()"><option value="">a distribuir</option>${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select>`
+    ? `Caso: <select id="ar-caso" onchange="pintarCapturaAr();arPasso()"><option value="">a distribuir</option>${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select><div id="ar-passo"></div>`
     : `Sem caso: vai à ficha`;
 }
+// F1285 · com o caso escolhido, a anotação rápida oferece concluir o retorno aberto dele
+function arPasso(){ const s = document.getElementById("ar-caso"), el = document.getElementById("ar-passo"); if(el) el.innerHTML = s && s.value ? passoCkHtml(s.value, "ar-passo-ck") : ""; }
 // dois B31 abertos se distinguem pela fase e pelo número (teste 11.88, REC-05)
 function rotuloCasoEscolha(k){
   const n = numerosDoCaso(k), [tipo, d] = n.proc[0] ? ["proc", n.proc[0]] : n.nup[0] ? ["nup", n.nup[0]]
@@ -124,7 +126,7 @@ async function salvarAnotacaoRapida(){
   const selCaso=document.getElementById("ar-caso");
   try{
     if(selCaso && selCaso.value){
-      const casoId=selCaso.value, k=D.casoPorId.get(casoId);
+      const casoId=selCaso.value, k=D.casoPorId.get(casoId), pp = passoPendente(casoId, "ar-passo-ck");   // F1285
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
@@ -133,6 +135,7 @@ async function salvarAnotacaoRapida(){
       if(and && lem) try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz, atribuido_por:eu.id, lembrar_em:lem, natureza:faz===eu.id ? "lembrete" : "compromisso"})}); tarefaNaMemoria(tf); }
         catch(e){ aviso("O lembrete não gravou: ponha a data no caso"); }
+      const nPasso = and ? await passoAplicar(pp, lem) : 0;
       const anx = arqs.length ? await arSubir(arCliSel, ehPreCaso(k) ? null : casoId, and && and.id, arqs) : [];
       // F403 · a cópia curta fica no cliente: é ela que o botão Anotações do cabeçalho lista e sinaliza
       const r = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:t, caso_id:casoId, and_id:and && and.id};
@@ -145,7 +148,7 @@ async function salvarAnotacaoRapida(){
           body:JSON.stringify(mud)});
         if(k) Object.assign(k, mud);
       }
-      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${urg?" — caso marcado 🔥 URGENTE":imp?" — caso marcado ⭐":""}`, false);
+      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${urg?" — caso marcado 🔥 URGENTE":imp?" — caso marcado ⭐":""}${nPasso?" · retorno anterior concluído":""}`, false);
     }else{
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};

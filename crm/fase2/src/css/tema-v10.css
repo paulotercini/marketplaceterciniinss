@@ -5023,6 +5023,11 @@ html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-item
 .esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
 .tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
 html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
+/* F1285 · selo Tarefa nos Andamentos do Escritório; acessórios do + Tarefa; caixa Concluir nas outras portas */
+.db-selo{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:12px;background:var(--p-petroleo-2);color:var(--p-petroleo-12)}
+.db-selo.feito{background:var(--p-cinza-2);color:var(--p-cinza-43)}
+.tq-provs summary{cursor:pointer;font-weight:600}.tq-prov{display:flex;gap:6px;margin-top:6px}.tq-prov input[type=text]{flex:1}
+.passo-ck{display:block;margin-top:6px}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
