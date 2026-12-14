@@ -1,5 +1,5 @@
 // F1252 · abas do WhatsApp sem repetição (pedido do Paulo, 13.12.2026): os nomes ficam, Minhas deixa de repetir as Novas,
-// Encerradas sai do ⋯ para a última aba e cada aba explica o conteúdo ao passar o mouse. Dados fictícios.
+// Encerradas sai do ⋯ para a última aba (F1253: só para o gestor) e cada aba explica o conteúdo ao passar o mouse. Dados fictícios.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO, EU } = require("./fixturas");
@@ -23,7 +23,8 @@ const T = {
   await new Promise(r => s.on("listening", r));
   const nav = await chromium.launch();
   const ok = []; const conf = (n, v) => ok.push([n, !!v]); const erros = [];
-  for (const [larg, alt, rot] of [[1440, 1000, "computador"], [390, 844, "celular"]]) {
+  for (const [larg, alt, rot] of [[1440, 1000, "computador"], [390, 844, "celular"], [1440, 1000, "colaborador"]]) {
+    if (rot === "colaborador") FIX.colaboradores[0] = { ...FIX.colaboradores[0], papel: "colaborador", cargo: "estagiario", gestor_zap: false };
     const ctx = await nav.newContext({ viewport: { width: larg, height: alt } });
     await ctx.addInitScript(([u, ss]) => {
       localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
@@ -54,6 +55,7 @@ const T = {
       conf("Minhas não repete a de Novas e traz a que aguarda o cliente", mi.includes("Cliente Aguarda") && !mi.includes("Cliente Novo"));
       conf("Encerradas traz a resolvida e não as abertas", fi.includes("Cliente Encerrado") && !fi.includes("Cliente Aguarda"));
     }
+    if (rot === "colaborador") conf("F1253 · o colaborador não tem Todas nem Encerradas", abas.map(a => a[0]).join() === "novas,minhas,sem,ia");
     conf(`no ${rot}, todas as abas cabem sem corte`, abas.every(a => a[2]) && await p.$eval(".zl-filas", e => e.scrollWidth <= e.clientWidth + 1));
     await p.screenshot({ path: `f1252-${rot}.png` });
     await ctx.close();

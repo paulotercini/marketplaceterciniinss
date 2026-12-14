@@ -1202,13 +1202,13 @@ function pintarListaZap(){
   // F594 · a conversa que a IA conduz fica em "Com a IA", fora de Novas e Pendentes, até a IA passar à equipe ou agendar
   // F1252 · cada conversa em uma aba só (pedido do Paulo de 13.12.2026): Minhas deixa de repetir as Novas e Encerradas sai do ⋯ para a última aba; com seis abas (gestor) ficam em duas linhas de três, para nenhuma ser cortada
   const filtros = gestor ? [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["todas","Todas"],["fim","Encerradas"]]
-                         : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["fim","Encerradas"]];
+                         : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"]];   // F1253 · sem Encerradas: o cliente que volta cai em Pendentes, e a busca e a ficha acham a encerrada (pedido do Paulo de 13.12.2026)
   const DICA_ABA = {novas:"Esperam resposta: mensagem nova do cliente ou conversa transferida para você",
     minhas:"Suas conversas já respondidas, aguardando o cliente; voltam a Novas quando ele escreve",
     sem:"Sem atendente: quem estiver livre assume", ia:"A IA está conduzindo; apenas consulta",
     todas:"Todas as conversas abertas da equipe; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
-  if(!gestor && zapFiltro==="todas") zapFiltro = "novas";
+  if(!gestor && (zapFiltro==="todas" || zapFiltro==="fim")) zapFiltro = "novas";
   const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
