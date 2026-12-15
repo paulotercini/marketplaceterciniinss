@@ -3,13 +3,14 @@
 De 24/12/2026 a 03/01/2027 (horário de Brasília) nada do CRM vai ao ar, salvo o PR com "[urgente]" no título.
 - PR (congelamento-crm.yml): python3 crm/fase2/congelamento.py "<título>" < arquivos.txt
 - publicação a partir da main (supabase-migracoes, supabase-funcoes, ponte-deploy, agenda-deploy):
-  python3 crm/fase2/congelamento.py --git <sha>. Compara a árvore com a da véspera da janela: arquivo do CRM que
+  python3 crm/fase2/congelamento.py --git <sha> [prefixos do que o deploy publica]. Compara a árvore com a da véspera da janela: arquivo do CRM que
   mudou e foi tocado por commit da janela sem [urgente] barra a publicação. Revert devolve o arquivo à véspera e
   libera; título vem do PR (API do GitHub), senão do assunto do commit. Falha fechada no erro do git.
 - rotinas que rodam o código da main (deploy-pages no job deploy, crm-sync, crm-coletas, crm-claude, crm-copia,
   consultas-publicas, inss-fila, crm-dossie, crm-lote-honorarios, crm-lote-organizar, crm-resumo-lote, dou-monitor,
   teste-marca-todo): python3 crm/fase2/congelamento.py --fixar <sha>: os arquivos barrados voltam à versão da
-  véspera e a rotina segue (site e portal continuam publicando).
+  véspera e a rotina segue (site e portal continuam publicando); o próprio workflow barrado para a rotina, porque
+  a cópia da véspera no checkout não muda o workflow que já está rodando.
 - saída de emergência: variável do repositório CONGELAMENTO_DESLIGADO=sim desliga --git e --fixar.
 """
 import datetime as dt
@@ -131,14 +132,22 @@ if __name__ == "__main__":
             # o porteiro é o da véspera: um PR da janela que mude este arquivo não desliga a própria barreira
             v = vespera_de(sys.argv[2], JANELA_PORTEIRO[0])
             antigo = subprocess.run(["git", "show", f"{v}:crm/fase2/congelamento.py"], capture_output=True, text=True)
-            if antigo.returncode == 0 and antigo.stdout != open(__file__, encoding="utf-8").read():
+            if antigo.returncode != 0:
+                _erro(f"não achei o porteiro da véspera ({v[:8]}): {antigo.stderr.strip()[:200]}")   # falha fechada
+            if antigo.stdout != open(__file__, encoding="utf-8").read():
                 sys.exit(subprocess.run([sys.executable, "-", *sys.argv[1:]], input=antigo.stdout, text=True,
                                         env={**os.environ, "CONGELAMENTO_VESPERA": "1"}).returncode)
         if na_janela(hoje):
             vespera, por_arquivo = estado_da_main(sys.argv[2])
             fora = barrados(hoje, por_arquivo, _titulo)
+            prefixos = tuple(sys.argv[3:])   # o deploy só responde pelo que publica (e pelo porteiro)
+            if prefixos:
+                fora = [a for a in fora if a.startswith(prefixos + PORTEIRO)]
             frios = sorted({c[:8] for a in fora for c in por_arquivo[a] if not urgente(_titulo(c))})
-            if fora and modo == "--fixar":
+            # o workflow em execução já foi lido pelo GitHub: barrado, a rotina para (sem a variável, qualquer workflow)
+            ref = os.environ.get("GITHUB_WORKFLOW_REF", "")
+            proprio = [a for a in fora if a.startswith(PORTEIRO[0]) and (not ref or f"/{a}@" in ref)]
+            if fora and modo == "--fixar" and not proprio:
                 existiam = set(_git("ls-tree", "-r", "--name-only", vespera).splitlines())
                 for a in fora:
                     if a in existiam:

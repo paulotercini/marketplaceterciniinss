@@ -145,7 +145,9 @@ begin
     'ultimo', v_graph,
     'estado', case when v_ge is not null and (v_ge->>'ok') = 'false' then 'parado'
                    when v_graph is null or v_graph < now() - interval '26 hours' then 'atrasado' else 'ok' end,
-    'detalhe', case when v_ge is not null and (v_ge->>'ok') = 'false' and v_ge->>'codigo' in ('sem_segredo', 'sem_token')
+    'detalhe', case when v_ge is not null and (v_ge->>'ok') = 'false' and v_ge->>'codigo' = 'sem_segredo'
+      then 'o workflow não criou o graph_tokens.json: conferir o segredo GRAPH_REFRESH_TOKEN do GitHub'
+      when v_ge is not null and (v_ge->>'ok') = 'false' and v_ge->>'codigo' = 'sem_token'
       then 'o segredo GRAPH_REFRESH_TOKEN do GitHub está vazio e não há token guardado: refazer o login (python3 graph_devflow.py) '
            || 'e colar o refresh_token no segredo (procedimento em graph_refresh.py)'
       when v_ge is not null and (v_ge->>'ok') = 'false'

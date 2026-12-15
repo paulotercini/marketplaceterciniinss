@@ -145,3 +145,44 @@ def test_renomear_conta_como_mudanca(tmp_path, monkeypatch):
     _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
     tit = lambda sha: g("log", "-1", "--format=%B", sha)
     assert c.barrados(dt.date(2026, 12, 27), pa, tit) == ["crm/a.js", "crm/b.js"]
+
+
+def test_deploy_por_prefixo_e_workflow_proprio(tmp_path, monkeypatch):
+    import os
+    import shutil
+    import subprocess
+    import sys
+    g, commit = _repo(tmp_path, monkeypatch)
+    (tmp_path / "crm/fase2").mkdir(parents=True)
+    shutil.copy(_p, tmp_path / "crm/fase2/congelamento.py")
+    commit("crm/fase2/ponte/a.js", "1", "base", "2026-12-20T10:00:00-03:00")
+    commit("crm/fase2/app.html", "2", "F9999 frio (#1)", "2026-12-26T10:00:00-03:00")
+    sha = g("rev-parse", "HEAD")
+    env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_REPOSITORY", "CONGELAMENTO_DESLIGADO", "CONGELAMENTO_VESPERA", "GITHUB_WORKFLOW_REF")}
+    env["CONGELAMENTO_HOJE"] = "2026-12-27"
+    run = lambda *a, e=env: subprocess.run([sys.executable, "crm/fase2/congelamento.py", *a], capture_output=True, text=True, env=e)
+    assert run("--git", sha, "crm/fase2/ponte/").returncode == 0     # o app.html frio não segura a ponte
+    assert run("--git", sha).returncode == 1
+    wf = commit(".github/workflows/crm-sync.yml", "x", "F9998 frio (#2)", "2026-12-26T11:00:00-03:00")
+    assert run("--git", wf, "crm/fase2/ponte/").returncode == 1      # workflow frio segura qualquer deploy
+    outra = {**env, "GITHUB_WORKFLOW_REF": "x/y/.github/workflows/crm-coletas.yml@refs/heads/main"}
+    assert run("--fixar", wf, e=outra).returncode == 0              # outro workflow: só volta à véspera no checkout
+    g("checkout", "-q", "--", ".")
+    propria = {**env, "GITHUB_WORKFLOW_REF": "x/y/.github/workflows/crm-sync.yml@refs/heads/main"}
+    assert run("--fixar", wf, e=propria).returncode == 1            # o próprio workflow frio para a rotina
+
+
+def test_porteiro_ausente_falha_fechada(tmp_path, monkeypatch):
+    import os
+    import shutil
+    import subprocess
+    import sys
+    g, commit = _repo(tmp_path, monkeypatch)
+    commit("crm/a.js", "1", "base sem o script", "2026-12-20T10:00:00-03:00")
+    (tmp_path / "crm/fase2").mkdir(parents=True)
+    shutil.copy(_p, tmp_path / "crm/fase2/congelamento.py")
+    g("add", "-A"); g("commit", "-q", "-m", "[urgente] script (#1)", data="2026-12-26T10:00:00-03:00")
+    env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_REPOSITORY", "CONGELAMENTO_DESLIGADO", "CONGELAMENTO_VESPERA")}
+    env["CONGELAMENTO_HOJE"] = "2026-12-27"
+    r = subprocess.run([sys.executable, "crm/fase2/congelamento.py", "--git", g("rev-parse", "HEAD")], capture_output=True, text=True, env=env)
+    assert r.returncode == 1 and "porteiro" in r.stdout

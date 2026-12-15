@@ -37,7 +37,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CONGELAMENTO_DESLIGADO: ${{ vars.CONGELAMENTO_DESLIGADO }}
-        run: python3 crm/fase2/congelamento.py --git "$GITHUB_SHA"
+        run: python3 crm/fase2/congelamento.py --git "$GITHUB_SHA" crm/fase2/ponte/
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

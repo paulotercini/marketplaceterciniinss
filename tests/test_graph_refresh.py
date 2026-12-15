@@ -83,3 +83,15 @@ def test_instabilidade_da_microsoft_nao_marca_credencial(monkeypatch, tmp_path):
     with pytest.raises(SystemExit):
         g.main()
     assert estados == []
+
+
+def test_marcar_estado_grava_upsert_em_config_app(monkeypatch):
+    chamadas = []
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.invalido")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "k")
+    monkeypatch.setattr(g, "_banco", lambda *a, **kw: chamadas.append((a, kw)))
+    g.marcar_estado(False, "invalid_grant")
+    (metodo, caminho, dados), kw = chamadas[0]
+    assert (metodo, caminho, dados["chave"], kw) == ("POST", "config_app", "graph_estado", {"prefer": "resolution=merge-duplicates"})
+    v = json.loads(dados["valor"])
+    assert v["ok"] is False and v["codigo"] == "invalid_grant" and v["em"]
