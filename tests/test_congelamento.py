@@ -58,7 +58,7 @@ def test_main_pela_arvore_com_git_real(tmp_path, monkeypatch):
     g, commit = _repo(tmp_path, monkeypatch)
     commit("crm/a.js", "1", "base", "2026-12-20T10:00:00-03:00")
     titulos = {}
-    tit = lambda sha: titulos.get(sha) or g("log", "-1", "--format=%B", sha)
+    tit = lambda sha: titulos.get(sha) or g("log", "-1", "--format=%s", sha)
     d = dt.date(2026, 12, 27)
     portal = commit("docs/portal/x.json", "1", "Portal (#1)", "2026-12-25T10:00:00-03:00")
     _, pa = c.estado_da_main(portal)
@@ -144,7 +144,7 @@ def test_renomear_conta_como_mudanca(tmp_path, monkeypatch):
     g("mv", "crm/a.js", "crm/b.js")
     g("commit", "-q", "-m", "F9995 renomeia (#7)", data="2026-12-26T10:00:00-03:00")
     _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
-    tit = lambda sha: g("log", "-1", "--format=%B", sha)
+    tit = lambda sha: g("log", "-1", "--format=%s", sha)
     assert c.barrados(dt.date(2026, 12, 27), pa, tit) == ["crm/a.js", "crm/b.js"]
 
 
@@ -208,3 +208,33 @@ def test_revert_com_edicao_a_mais_continua_barrado(tmp_path, monkeypatch):
     _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
     tit = lambda sha: g("log", "-1", "--format=%s", sha)
     assert c.barrados(dt.date(2026, 12, 27), pa, tit) == ["crm/app.html"]   # o revert que traz edição nova não libera
+
+
+def test_revert_do_revert_com_urgente_no_meio(tmp_path, monkeypatch):
+    g, commit = _repo(tmp_path, monkeypatch)
+    commit("crm/app.html", "1\n2\n3\n", "base", "2026-12-20T10:00:00-03:00")
+    frio = commit("crm/app.html", "1f\n2\n3\n", "F9999 frio (#1)", "2026-12-26T10:00:00-03:00")
+    commit("crm/app.html", "1f\n2\n3u\n", "[urgente] conserto (#2)", "2026-12-26T11:00:00-03:00")
+    g("revert", "--no-edit", frio, data="2026-12-26T12:00:00-03:00")
+    g("revert", "--no-edit", g("rev-parse", "HEAD"), data="2026-12-26T13:00:00-03:00")
+    _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
+    tit = lambda sha: g("log", "-1", "--format=%s", sha)
+    assert c.barrados(dt.date(2026, 12, 27), pa, tit) == ["crm/app.html"]   # o frio voltou: barra de novo
+
+
+def test_fixar_sinaliza_urgente_retido(tmp_path, monkeypatch):
+    import os
+    import shutil
+    import subprocess
+    import sys
+    g, commit = _repo(tmp_path, monkeypatch)
+    (tmp_path / "crm/fase2").mkdir(parents=True)
+    shutil.copy(_p, tmp_path / "crm/fase2/congelamento.py")
+    commit("crm/app.html", "1\n2\n3\n", "base", "2026-12-20T10:00:00-03:00")
+    commit("crm/app.html", "1f\n2\n3\n", "F9999 frio (#1)", "2026-12-26T10:00:00-03:00")
+    urg = commit("crm/app.html", "1f\n2\n3u\n", "[urgente] conserto (#2)", "2026-12-26T11:00:00-03:00")
+    env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_REPOSITORY", "CONGELAMENTO_DESLIGADO", "CONGELAMENTO_VESPERA", "GITHUB_WORKFLOW_REF")}
+    env["CONGELAMENTO_HOJE"] = "2026-12-27"
+    r = subprocess.run([sys.executable, "crm/fase2/congelamento.py", "--fixar", urg], capture_output=True, text=True, env=env)
+    assert r.returncode == 0 and "::error::" in r.stdout and urg[:8] in r.stdout
+    assert (tmp_path / "crm/app.html").read_text() == "1\n2\n3\n"

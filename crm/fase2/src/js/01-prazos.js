@@ -150,7 +150,7 @@ function montarD(r){
   completarD(r);
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
-  if(!emTransicaoTodo()) document.getElementById("aviso-atrib-todo")?.remove();   // F1109 · AGD-04: fim da transição
+  avisoAtribTodo();   // F1109 · AGD-04: fim da transição (F1320: segue a chave)
   D.atrTodo = r.atrTodo || null;
   // a cor do colaborador entra crua em dezenas de style="background:..." —
   // sanear UMA vez aqui protege todos os pontos de render de uma vez

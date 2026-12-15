@@ -131,5 +131,5 @@ async function gravarTransicaoTodo(v){
   try{ await guardarCfgApp("todo_transicao_ate", v); }
   catch(e){ if(el) el.value = transicaoTodoAte(); return aviso("Não foi possível gravar agora."); }
   aviso(`Transição do To Do até ${fmt(v)}.`, false);
-  montarSidebar(); renderConfig();
+  avisoAtribTodo(); montarSidebar(); renderConfig();
 }

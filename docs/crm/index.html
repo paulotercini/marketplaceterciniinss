@@ -8365,6 +8365,8 @@ function transicaoTodoAte(){
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TRANSICAO_TODO_PADRAO;
 }
 const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
+// F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
+const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() ? "" : "none"; };
 // na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
 Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
 // Formatadores de fuso montados UMA vez. `toLocaleDateString(loc, {timeZone})`
@@ -9832,7 +9834,7 @@ function montarD(r){
   completarD(r);
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
-  if(!emTransicaoTodo()) document.getElementById("aviso-atrib-todo")?.remove();   // F1109 · AGD-04: fim da transição
+  avisoAtribTodo();   // F1109 · AGD-04: fim da transição (F1320: segue a chave)
   D.atrTodo = r.atrTodo || null;
   // a cor do colaborador entra crua em dezenas de style="background:..." —
   // sanear UMA vez aqui protege todos os pontos de render de uma vez
@@ -68506,7 +68508,7 @@ async function gravarTransicaoTodo(v){
   try{ await guardarCfgApp("todo_transicao_ate", v); }
   catch(e){ if(el) el.value = transicaoTodoAte(); return aviso("Não foi possível gravar agora."); }
   aviso(`Transição do To Do até ${fmt(v)}.`, false);
-  montarSidebar(); renderConfig();
+  avisoAtribTodo(); montarSidebar(); renderConfig();
 }
 // F1246 · + Honorários (plano aprovado pelo Paulo, 13.12.2026): a recepção lança o pagamento feito no balcão com cliente,
 // caso, valor, quem recebeu e a forma. O caso ganha a estrela Importante e quem recebeu ganha a tarefa "receber"; o

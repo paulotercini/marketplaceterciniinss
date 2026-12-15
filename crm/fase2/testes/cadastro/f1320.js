@@ -43,8 +43,11 @@ async function abrir(nav, porta, colabs, sessao) {
     const out = {};
     D.config.set("todo_transicao_ate", "2099-12-31");
     out.dentro = [emTransicaoTodo(), PZ_SO_TODO, editaPzTodo(true, "X") === "", transicaoTodoAte()];
+    avisoAtribTodo(); const av = document.getElementById("aviso-atrib-todo"); out.faixa = [!!av && av.style.display !== "none"];
     D.config.set("todo_transicao_ate", "2000-01-01");
     out.fora = [emTransicaoTodo(), PZ_SO_TODO, editaPzTodo(true, "X") === "X", contTodo("fase:inss") === null];
+    avisoAtribTodo(); out.faixa.push(!!av && av.style.display === "none");
+    D.config.set("todo_transicao_ate", "2099-12-31"); avisoAtribTodo(); out.faixa.push(!!av && av.style.display !== "none");
     D.config.set("todo_transicao_ate", "lixo");
     out.padrao = transicaoTodoAte();
     D.config.set("todo_transicao_ate", "\"2099-12-31\"");
@@ -54,6 +57,7 @@ async function abrir(nav, porta, colabs, sessao) {
   });
   conf("na transição o prazo do To Do não se edita e o CRM mostra só o To Do", r1.dentro.slice(0, 3).every(Boolean) && r1.dentro[3] === "2099-12-31");
   conf("depois do último dia a data volta a ser editável e o contador do To Do some", !r1.fora[0] && !r1.fora[1] && r1.fora[2] && r1.fora[3]);
+  conf("a faixa de atribuição some e volta com a chave, sem recarregar", r1.faixa.length === 3 && r1.faixa.every(Boolean));
   conf("chave ilegível cai no padrão de 03/01/2027", r1.padrao === "2027-01-03");
   conf("chave gravada com aspas é lida", r1.aspas === "2099-12-31");
   conf("PZ_TODOS_TIPOS continua mostrando todos os tipos", r1.todos === false);
