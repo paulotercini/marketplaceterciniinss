@@ -150,6 +150,7 @@ function montarD(r){
   completarD(r);
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
+  avisoAtribTodo();   // F1109 · AGD-04: fim da transição (F1320: segue a chave)
   D.atrTodo = r.atrTodo || null;
   // a cor do colaborador entra crua em dezenas de style="background:..." —
   // sanear UMA vez aqui protege todos os pontos de render de uma vez
@@ -1193,6 +1194,7 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 // computador do escritório (todo_meu_dia, todo_atribuicoes). null = sem o número do To Do: vale o do CRM.
 function todoCfg(ch){ try{ return JSON.parse(D.config.get(ch)||"null"); }catch(e){ return null; } }
 function contTodo(id){
+  if(!emTransicaoTodo()) return null;   // AGD-04 · depois da transição o menu conta o CRM
   if(id==="meudia"){ const m=todoCfg("todo_meu_dia"); return m && m.dia===hoje() && Array.isArray(m.ids) ? m.ids.length : null; }
   if(id==="minhas") return D.atrTodo ? new Set(D.atrTodo.map(x=>x.todo_task_id)).size : null;
   const c = todoCfg("todo_contagem"); if(!c) return null;

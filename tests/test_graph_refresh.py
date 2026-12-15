@@ -59,3 +59,65 @@ def test_os_dois_vencidos_manda_refazer(monkeypatch, tmp_path):
     with pytest.raises(SystemExit) as e:
         g.main()
     assert "graph_devflow.py" in str(e.value)
+
+
+def test_estado_da_credencial_vai_ao_banco(monkeypatch, tmp_path):
+    """F1320 (TDO-15): recusa grava ok=false com o código; renovação boa grava ok=true."""
+    estados = []
+    monta(monkeypatch, tmp_path, no_segredo="a", no_banco="b", vivos=set())
+    monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))
+    with pytest.raises(SystemExit):
+        g.main()
+    assert estados == [(False, "invalid_grant")]
+    estados.clear()
+    monta(monkeypatch, tmp_path, no_segredo="a", no_banco="b", vivos={"b"})
+    g.main()
+    assert estados == [(True, "")]
+
+
+def test_instabilidade_da_microsoft_nao_marca_credencial(monkeypatch, tmp_path):
+    estados = []
+    monta(monkeypatch, tmp_path, no_segredo="a", no_banco=None, vivos=set())
+    monkeypatch.setattr(g, "renovar", lambda tok: (None, ("HTTP 503", "Microsoft recusou a renovação (HTTP 503)")))
+    monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))
+    with pytest.raises(SystemExit):
+        g.main()
+    assert estados == []
+
+
+def test_marcar_estado_grava_upsert_em_config_app(monkeypatch):
+    chamadas = []
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.invalido")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "k")
+    monkeypatch.setattr(g, "_banco", lambda *a, **kw: chamadas.append((a, kw)))
+    g.marcar_estado(False, "invalid_grant")
+    (metodo, caminho, dados), kw = chamadas[0]
+    assert (metodo, caminho, dados["chave"], kw) == ("POST", "config_app", "graph_estado", {"prefer": "resolution=merge-duplicates"})
+    v = json.loads(dados["valor"])
+    assert v["ok"] is False and v["codigo"] == "invalid_grant" and v["em"]
+
+
+def test_outra_recusa_oauth_marca_credencial(monkeypatch, tmp_path):
+    estados = []
+    monta(monkeypatch, tmp_path, no_segredo="a", no_banco=None, vivos=set())
+    monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))
+    monkeypatch.setattr(g, "renovar", lambda tok: (None, ("interaction_required", "Microsoft recusou a renovação (interaction_required)")))
+    with pytest.raises(SystemExit):
+        g.main()
+    assert estados == [(False, "interaction_required")]
+    estados.clear()
+    monkeypatch.setattr(g, "renovar", lambda tok: (None, ("temporarily_unavailable", "Microsoft recusou a renovação")))
+    with pytest.raises(SystemExit):
+        g.main()
+    assert estados == []
+
+
+def test_outra_recusa_no_banco_cai_para_o_segredo(monkeypatch, tmp_path):
+    estados = []
+    guardados, _ = monta(monkeypatch, tmp_path, no_segredo="refeito", no_banco="morto", vivos={"refeito"})
+    monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))
+    monkeypatch.setattr(g, "renovar", lambda tok: (
+        ({"access_token": "at", "refresh_token": tok + "+novo", "expires_in": 3600}, None) if tok == "refeito"
+        else (None, ("interaction_required", "Microsoft recusou a renovação (interaction_required)"))))
+    g.main()
+    assert guardados == ["refeito+novo"] and estados == [(True, "")]

@@ -1100,7 +1100,7 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
                 print(f"::warning::aviso da trava não gravado ({type(e).__name__}); Paulo não foi mencionado")
             else:
                 if not _mencionar(url, chave, paulo, f"Sincronização do To Do: {motivo}. {quais}. "
-                                  "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
+                                  "Se as tarefas forem legítimas, libere a criação hoje em Conta › Liberar a criação de casos hoje."):
                     try:
                         _cfg_gravar(url, chave, "trava_massa_aviso", {"dia": dia, "motivos": avisos})
                     except Exception:   # noqa: BLE001
