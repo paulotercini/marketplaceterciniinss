@@ -5,7 +5,7 @@ De 24/12/2026 a 03/01/2027 (horário de Brasília) nada do CRM vai ao ar, salvo 
 - publicação a partir da main (supabase-migracoes, supabase-funcoes, ponte-deploy, agenda-deploy):
   python3 crm/fase2/congelamento.py --git <sha>. Compara a árvore com a da véspera da janela: arquivo do CRM que
   mudou e foi tocado por commit da janela sem [urgente] barra a publicação. Revert devolve o arquivo à véspera e
-  libera; título vem do PR (API do GitHub), senão da mensagem inteira do commit. Falha fechada no erro do git.
+  libera; título vem do PR (API do GitHub), senão do assunto do commit. Falha fechada no erro do git.
 - rotinas que rodam o código da main (deploy-pages no job deploy, crm-sync, crm-coletas, crm-claude, crm-copia,
   consultas-publicas, inss-fila, crm-dossie, crm-lote-honorarios, crm-lote-organizar, crm-resumo-lote, dou-monitor,
   teste-marca-todo): python3 crm/fase2/congelamento.py --fixar <sha>: os arquivos barrados voltam à versão da
@@ -39,8 +39,8 @@ def do_crm(arquivos):
 
 def bloqueia(dia, titulo, arquivos):
     """PR: devolve os arquivos do CRM que o congelamento barra (lista vazia = liberado)."""
-    if not na_janela(dia) or urgente(titulo):
-        return []
+    if not na_janela(dia) or urgente(titulo) or (titulo or "").startswith('Revert "'):
+        return []   # o revert passa no PR; na main, --git confere que o conteúdo voltou à véspera
     return do_crm(arquivos)
 
 
@@ -62,9 +62,9 @@ def _titulo(sha):
     try:
         t = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/commits/{sha}/pulls",
                             "--jq", '.[0].title // ""'], check=True, capture_output=True, text=True, timeout=30).stdout.strip()
-    except Exception:   # noqa: BLE001  sem API, vale a mensagem inteira do commit (o squash traz o título do PR)
+    except Exception:   # noqa: BLE001  sem API, vale o assunto do commit (o squash traz o título do PR)
         t = ""
-    return t or _git("log", "-1", "--format=%B", sha)
+    return t or _git("log", "-1", "--format=%s", sha)   # só o assunto: o corpo do squash traz mensagens do ramo
 
 
 def _blob(c, arq):
@@ -132,6 +132,7 @@ if __name__ == "__main__":
         if na_janela(hoje):
             vespera, por_arquivo = estado_da_main(sys.argv[2])
             fora = barrados(hoje, por_arquivo, _titulo)
+            frios = sorted({c[:8] for a in fora for c in por_arquivo[a] if not urgente(_titulo(c))})
             if fora and modo == "--fixar":
                 existiam = set(_git("ls-tree", "-r", "--name-only", vespera).splitlines())
                 for a in fora:
@@ -139,9 +140,10 @@ if __name__ == "__main__":
                         _git("checkout", vespera, "--", a)
                     elif os.path.exists(a):
                         os.remove(a)
-                print(f"::warning::Congelamento: {len(fora)} arquivo(s) do CRM rodam na versão de {vespera[:8]} (véspera).")
+                print(f"::warning::Congelamento: {len(fora)} arquivo(s) do CRM rodam na versão de {vespera[:8]} (véspera): "
+                      f"{', '.join(fora[:5])}. Commits sem [urgente] ainda não revertidos: {', '.join(frios)}.")
             elif fora:
-                _erro(f"{len(fora)} arquivo(s) do CRM mudados sem [urgente] na main, ex.: {fora[0]}. "
+                _erro(f"{len(fora)} arquivo(s) do CRM mudados sem [urgente] na main, ex.: {fora[0]} (commits {', '.join(frios)}). "
                       "Reverta o PR ou aguarde 04/01 (deploy-pages e migrações rodam sozinhos às 08h; ponte, agenda e funções, por Run workflow); "
                       "correção urgente leva [urgente] no título do PR.")
     else:

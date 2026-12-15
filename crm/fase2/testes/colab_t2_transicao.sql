@@ -47,9 +47,17 @@ set role service_role;
 do $$ begin delete from todo_atribuicoes_copia; insert into t_res values ('service_role não apaga a cópia', false);
 exception when others then insert into t_res values ('service_role não apaga a cópia', sqlstate = '42501'); end $$;
 reset role;
+select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-0000000001b1', false) \gset
 set role authenticated;
 do $$ begin delete from todo_atribuicoes_copia; insert into t_res values ('colaborador não apaga a cópia', false);
 exception when others then insert into t_res values ('colaborador não apaga a cópia', sqlstate = '42501'); end $$;
+do $$ begin insert into todo_atribuicoes_copia (todo_task_id, responsavel) values ('tk-x', 'x');
+  insert into t_res values ('colaborador não insere na cópia', false);
+exception when others then insert into t_res values ('colaborador não insere na cópia', sqlstate = '42501'); end $$;
+do $$ begin update todo_atribuicoes_copia set responsavel = 'x'; insert into t_res values ('colaborador não altera a cópia', false);
+exception when others then insert into t_res values ('colaborador não altera a cópia', sqlstate = '42501'); end $$;
+do $$ begin perform todo_atribuicoes_copiar(); insert into t_res values ('colaborador não roda a cópia', false);
+exception when others then insert into t_res values ('colaborador não roda a cópia', sqlstate = '42501'); end $$;
 reset role;
 
 -- ponte F859: antes do último dia copia; depois, encerrada
@@ -66,6 +74,9 @@ insert into t_res select 'credencial recusada aparece parada', exists(select 1 f
 update config_app set valor = '{"ok":true,"em":"2026-13-01"}' where chave = 'graph_estado';
 insert into t_res select 'valor ilegível não derruba o monitor', exists(select 1 from jsonb_array_elements(saude_integracoes()) e
   where e->>'nome' like 'Credencial%' and e->>'estado' = 'ok');
+update config_app set valor = '{"ok":true,"em":"2026-01-01T00:00:00Z"}' where chave = 'graph_estado';
+insert into t_res select 'credencial sem renovação há 26 h fica atrasada', exists(select 1 from jsonb_array_elements(saude_integracoes()) e
+  where e->>'nome' like 'Credencial%' and e->>'estado' = 'atrasado');
 insert into t_res select 'fora da transição some o item do computador do escritório', not exists(select 1 from jsonb_array_elements(saude_integracoes()) e
   where e->>'nome' like 'Atribuições do To Do%');
 \set QUIET off

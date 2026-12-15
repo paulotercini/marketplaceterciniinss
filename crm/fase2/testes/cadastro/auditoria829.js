@@ -74,10 +74,16 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const l1 = await p.evaluate(c => prazosDoCliente(c).lista.filter(x => x.rotulo === "Prazo do Microsoft To Do").map(x => x.edita), cT.id);
   const transicao = await p.evaluate(() => emTransicaoTodo());   // F1320 · chave todo_transicao_ate
   conf("o prazo do To Do não tem campo de data nem Corrigir na transição (edita vazio)", l1.length === 1 && (l1[0] === "") === transicao);
-  conf("a regra vale até o último dia da transição e solta depois", await p.evaluate(() => editaPzTodo(true, "x") === (emTransicaoTodo() ? "" : "x") && editaPzTodo(false, "x") === "x"));
+  // F1320 · a chave fixada antes e depois de hoje: a regra liga e solta sem depender da data do teste
+  const reg = await p.evaluate(() => { D.config = D.config || new Map(); const ant = D.config.get("todo_transicao_ate"), r = {};
+    D.config.set("todo_transicao_ate", "2099-12-31"); r.dentro = [editaPzTodo(true, "x"), PZ_SO_TODO];
+    D.config.set("todo_transicao_ate", "2000-01-01"); r.fora = [editaPzTodo(true, "x"), PZ_SO_TODO];
+    if (ant === undefined) D.config.delete("todo_transicao_ate"); else D.config.set("todo_transicao_ate", ant);
+    r.crm = editaPzTodo(false, "x"); return r; });
+  conf("a regra vale até o último dia da transição e solta depois", reg.dentro[0] === "" && reg.fora[0] === "x" && reg.crm === "x");
   const lV = await p.evaluate(c => prazosDoCliente(c).lista.filter(x => x.rotulo === "Volta à fila").map(x => !!x.edita), cV.id);
   conf("a volta à fila (do CRM) segue editável", lV.length === 1 && lV[0]);
-  conf("o modo só To Do segue a transição na tela sem PZ_TODOS_TIPOS", await p.evaluate(() => PZ_SO_TODO === emTransicaoTodo()));
+  conf("o modo só To Do segue a transição na tela sem PZ_TODOS_TIPOS", reg.dentro[1] === true && reg.fora[1] === false);
   const hT = await p.evaluate(c => painelPrazosCliente(c), cT.id);
   conf("na aba, o item do To Do aparece", /Microsoft To Do/.test(hT));
   conf("a legenda do mês aparece na aba", /pzm-leg/.test(hT));

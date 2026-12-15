@@ -24,6 +24,10 @@ def test_urgente_libera():
     assert c.bloqueia(dt.date(2026, 12, 28), "Fix [URGENTE] ponte", CRM) == []
 
 
+def test_pr_de_revert_passa():
+    assert c.bloqueia(dt.date(2026, 12, 28), 'Revert "F9999 frio (#1)"', CRM) == []
+
+
 def _repo(tmp_path, monkeypatch):
     import os
     import subprocess
@@ -115,7 +119,7 @@ def test_linha_de_comando_git_e_fixar(tmp_path, monkeypatch):
     env["CONGELAMENTO_HOJE"] = "2026-12-27"   # sem GITHUB_REPOSITORY o título vem do commit, sem rede
     run = lambda *a, e=env: subprocess.run([sys.executable, "crm/fase2/congelamento.py", *a], capture_output=True, text=True, env=e)
     r = run("--git", sha)
-    assert r.returncode == 1 and "crm/a.js" in r.stdout
+    assert r.returncode == 1 and "crm/a.js" in r.stdout and sha[:8] in r.stdout   # nomeia o commit a reverter
     assert run("--git", sha, e={**env, "CONGELAMENTO_HOJE": "2027-01-04"}).returncode == 0
     r = run("--fixar", sha)
     assert r.returncode == 0 and (tmp_path / "crm/a.js").read_text() == "1" and not (tmp_path / "crm/novo.js").exists()

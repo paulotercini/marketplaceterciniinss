@@ -127,6 +127,7 @@ def renovar(refresh_token):
 
 def main():
     if not TOKENS_PATH.exists():
+        marcar_estado(False, "sem_segredo")
         sys.exit("graph_tokens.json não existe — o segredo GRAPH_REFRESH_TOKEN está vazio?")
     do_arquivo = (json.loads(TOKENS_PATH.read_text()).get("refresh_token") or "").strip()
     do_banco = (token_guardado() or "").strip()

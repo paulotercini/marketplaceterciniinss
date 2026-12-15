@@ -123,13 +123,18 @@ begin
     select nullif(valor,'')::jsonb into v_ge from config_app where chave = 'graph_estado';
     v_ge_em := (v_ge->>'em')::timestamptz;
   exception when others then v_ge := null; v_ge_em := null; end;   -- valor ilegível não derruba o monitor
-  select max(atualizado_em) into v_graph from graph_token;
+  begin
+    select max(atualizado_em) into v_graph from graph_token;
+  exception when others then v_graph := null; end;                  -- graph_token é opcional (schema_graph_token.sql)
   r := r || jsonb_build_object('nome','Credencial da Microsoft (To Do)',
     'ultimo', coalesce(v_ge_em, v_graph),
-    'estado', case when v_ge is not null and (v_ge->>'ok') = 'false' then 'parado' else 'ok' end,
+    'estado', case when v_ge is not null and (v_ge->>'ok') = 'false' then 'parado'
+                   when coalesce(v_ge_em, v_graph) < now() - interval '26 hours' then 'atrasado' else 'ok' end,
     'detalhe', case when v_ge is not null and (v_ge->>'ok') = 'false'
       then 'a Microsoft recusou a renovação (' || coalesce(v_ge->>'codigo','?') || '). Refazer o login: python3 graph_devflow.py '
            || 'e colar o refresh_token no segredo GRAPH_REFRESH_TOKEN do GitHub (procedimento em graph_refresh.py)'
+      when coalesce(v_ge_em, v_graph) < now() - interval '26 hours'
+      then 'sem renovação há mais de 26 h: conferir a sincronização (crm-sync) no GitHub'
       else 'renovada a cada rodada da sincronização' end);
 
   if v_trans then
