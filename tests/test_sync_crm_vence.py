@@ -112,6 +112,11 @@ def test_nome_do_crm_vence_e_o_provisorio_conta_como_vazio():
     "no ano de 2026",
     "DIB 2026",
     "retroativo de 2025, 30%",
+    "competência 2025",
+    "referente a 2026",
+    "vencimento 2027",
+    "previsto para 2027",
+    "(2026)",
 ])
 def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     assert migrar.valor_do_item(texto) is None
@@ -147,6 +152,11 @@ def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     ("a partir de 2026 paga 500", 500.0),
     ("até jan. 2027 300", 300.0),
     ("sete parcelas de 300 até setembro de 2026", 300.0),
+    ("pago 300 ref. 2025", 300.0),
+    ("Paga 500 por mês durante 2026", 500.0),
+    ("pagou 500 em 05.2026", 500.0),
+    ("30% do retroativo 2024, entrada 800", 800.0),
+    ("atrasados de 2024 a 2026, entrada 900", 900.0),
 ])
 def test_valor_de_verdade_continua_sendo_lido(texto, valor):
     assert migrar.valor_do_item(texto) == valor

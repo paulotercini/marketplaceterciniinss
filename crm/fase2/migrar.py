@@ -1004,44 +1004,62 @@ MASSA_CLIENTE = 3      # TDO-02 · casos novos do mesmo cliente acima disso: os 
 def trava_criacao_em_massa(casos, novas, id_antes, ja_hoje=None):
     """TDO-02 (auditoria independente, 14.12.2026) · o incidente de 23/11 criou 3.050 casos de um cliente em um
     dia, cada um com tarefa nova. Caso novo é o da tarefa que o banco não conhece e que nada adotou (id igual ao
-    do mapa). `ja_hoje` conta por cliente os casos novos já criados hoje: 3 por rodada não escapam da trava.
-    Devolve (ids a segurar nesta rodada, motivo, contagem por cliente dos novos desta rodada)."""
+    do mapa). `ja_hoje` guarda por cliente as tarefas já criadas hoje (conjunto: a mesma tarefa não conta duas
+    vezes), para 3 por rodada não escaparem. Devolve (ids a segurar, motivo, tipo, tarefas novas por cliente)."""
     ja_hoje = ja_hoje or {}
     novos = [k for k in casos if k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))]
-    por_cli = collections.Counter(k.get("cliente_id") for k in novos if k.get("cliente_id"))
+    por_cli = {}
+    for k in novos:
+        if k.get("cliente_id"):
+            por_cli.setdefault(k["cliente_id"], set()).add(k["todo_task_id"])
     if len(novos) > MASSA_RODADA:
-        return {k["id"] for k in novos}, f"{len(novos)} casos novos numa rodada (limite {MASSA_RODADA})", por_cli
-    demais = {c for c, n in por_cli.items() if n + ja_hoje.get(c, 0) > MASSA_CLIENTE}
+        return ({k["id"] for k in novos}, f"{len(novos)} casos novos numa rodada (limite {MASSA_RODADA})",
+                "rodada", por_cli)
+    total = {c: len(t | set(ja_hoje.get(c) or [])) for c, t in por_cli.items()}
+    demais = {c for c, n in total.items() if n > MASSA_CLIENTE}
     if demais:
-        pior = max(por_cli[c] + ja_hoje.get(c, 0) for c in demais)
         return ({k["id"] for k in novos if k.get("cliente_id") in demais},
-                f"{pior} casos novos do mesmo cliente no dia (limite {MASSA_CLIENTE})", por_cli)
-    return set(), "", por_cli
+                f"{max(total[c] for c in demais)} casos novos do mesmo cliente no dia (limite {MASSA_CLIENTE})",
+                "cliente", por_cli)
+    return set(), "", "", por_cli
+
+
+def _cfg_ler_estrito(url, chave_c, nome):
+    """Como _cfg_ler, mas a falha de leitura sobe (a trava não pode zerar a contagem por um tropeço)."""
+    r = _rest(url, chave_c, "GET", f"/rest/v1/config_app?chave=eq.{nome}&select=valor") or []
+    return json.loads(r[0]["valor"]) if r and r[0].get("valor") else None
 
 
 def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
     """TDO-02 · aplica a trava na rodada. Nunca derruba a sincronização. Liberação do dia: config_app
-    trava_massa_liberada com valor JSON "AAAA-MM-DD". O aviso ao Paulo sai uma vez por dia (trava_massa_aviso,
-    gravada apenas depois da menção). Devolve os ids segurados."""
+    trava_massa_liberada com valor JSON "AAAA-MM-DD". O aviso ao Paulo sai uma vez por dia e por motivo
+    (trava_massa_aviso, gravada apenas depois da menção). Devolve os ids segurados."""
     try:
-        cont = _cfg_ler(url, chave, "trava_massa_dia") or {}
-        ja_hoje = cont.get("clientes") or {} if cont.get("dia") == dia else {}
-        casos = [k for k in mapa.get("casos") or [] if k.get("origem_lista") != "💵 Pagamentos"]
-        segurar, motivo, por_cli = trava_criacao_em_massa(casos, novas, id_antes, ja_hoje)
-        if segurar and _cfg_ler(url, chave, "trava_massa_liberada") == dia:
+        ler = lambda n: _cfg_ler_estrito(url, chave, n)   # noqa: E731
+        cont = ler("trava_massa_dia") or {}
+        ja_hoje = (cont.get("clientes") or {}) if cont.get("dia") == dia else {}
+        lote = ler("precaso_lote") or {}
+        desfeitos = set(lote.get("ids") or []) if lote.get("desfeito") else set()   # viram anotação, não caso
+        casos = [k for k in mapa.get("casos") or []
+                 if k.get("origem_lista") != "💵 Pagamentos" and k["id"] not in desfeitos]
+        segurar, motivo, tipo, por_cli = trava_criacao_em_massa(casos, novas, id_antes, ja_hoje)
+        if segurar and ler("trava_massa_liberada") == dia:
             print(f"  trava de criação em massa liberada hoje: {motivo}")
             segurar = set()
         if segurar:
             tirar_casos(mapa, segurar)
             print(f"  TRAVA de criação em massa: {motivo}; {len(segurar)} caso(s) fora desta rodada")
-            if paulo and _cfg_ler(url, chave, "trava_massa_aviso") != dia and _mencionar(
-                    url, chave, paulo, f"Sincronização do To Do: {motivo}. Os casos novos não foram criados. "
+            marca = f"{dia}|{tipo}"
+            quais = "Nenhum caso novo foi criado nesta rodada" if tipo == "rodada" else "Os casos novos desse cliente não foram criados"
+            if paulo and ler("trava_massa_aviso") != marca and _mencionar(
+                    url, chave, paulo, f"Sincronização do To Do: {motivo}. {quais}. "
                                        "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
-                _cfg_gravar(url, chave, "trava_massa_aviso", dia)
-        criados = {c: n for c, n in por_cli.items() if c not in {k.get("cliente_id") for k in casos if k["id"] in segurar}}
+                _cfg_gravar(url, chave, "trava_massa_aviso", marca)
+        seg_cli = {k.get("cliente_id") for k in casos if k["id"] in segurar}
+        criados = {c: t for c, t in por_cli.items() if c not in seg_cli}
         if criados:
-            for c, n in criados.items():
-                ja_hoje[c] = ja_hoje.get(c, 0) + n
+            for c, t in criados.items():
+                ja_hoje[c] = sorted(set(ja_hoje.get(c) or []) | t)
             _cfg_gravar(url, chave, "trava_massa_dia", {"dia": dia, "clientes": ja_hoje})
         return segurar
     except Exception as e:   # noqa: BLE001  a trava é proteção; não derruba a rodada
@@ -1423,8 +1441,11 @@ RE_DIGITOS = re.compile(r"\d+(?:[./-]\d+)*")
 _MES = (r"\b(?:jan(?:eiro)?|fev(?:ereiro)?|mar(?:ço|co)?|abr(?:il)?|mai(?:o)?|jun(?:ho)?|jul(?:ho)?|ago(?:sto)?"
         r"|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)\b\.?\s*(?:de\s+|/\s*)?")
 _ANO_RECENTE = r"20(?:1[5-9]|2\d|3[0-5])\b"
-RE_ANO = re.compile(r"\b\d{1,2}/(?:19[5-9]\d|20\d{2})\b|" + _MES + _ANO_RECENTE
-                    + r"|\b(?:em|até|ate|desde|de|ano|dib|der|dip)\s*:?\s+" + _ANO_RECENTE, re.I)
+RE_ANO = re.compile(r"\b\d{1,2}[/.](?:19[5-9]\d|20\d{2})\b|" + _MES + _ANO_RECENTE
+                    + r"|\b(?:em|até|ate|desde|de|ano|dib|der|dip|ref\.?|referente\s+a|para|durante|retroativo"
+                    r"|compet[êe]ncia|vencimento|exerc[íi]cio)\s*:?\s+" + _ANO_RECENTE
+                    + r"|(?<=\d{4})\s+a\s+" + _ANO_RECENTE + r"|\(\s*" + _ANO_RECENTE + r"\s*\)", re.I)
+RE_ANO_SOLTO = re.compile(r"^" + _ANO_RECENTE)
 VALOR_MAX = 500_000      # parcela acima disso é número lido como valor
 
 
@@ -1456,7 +1477,10 @@ def valor_do_item(texto):
         v = _num_br(m.group(1))
     else:
         t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
-        ns = [n for n in (_num_br(x) for x in RE_VALOR_NUM.findall(t)) if n]
+        achados = RE_VALOR_NUM.findall(t)
+        if len(achados) > 1:   # TDO-03 · com outro número no texto, o ano recente solto não é o valor
+            achados = [x for x in achados if not RE_ANO_SOLTO.match(x)] or achados
+        ns = [n for n in (_num_br(x) for x in achados) if n]
         v = max(ns) if ns else None
     return v if v and v <= VALOR_MAX else None
 
