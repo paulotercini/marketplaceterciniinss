@@ -10,13 +10,13 @@ drop policy if exists so_colaborador_ativo on storage.objects;
 create policy so_colaborador_ativo on storage.objects as restrictive for all to public
   using (public.sou_ativo()) with check (public.sou_ativo());
 
--- 2 · SEG-01, cadastro aberto: enquanto o "Allow new users to sign up" do painel não é desligado, o banco
+-- 2 · SEG-01, cadastro aberto: o painel segue com cadastro aberto (decisão do Paulo, 15.12); o banco
 -- recusa conta cujo e-mail não esteja em colaboradores. Colaborador novo: cadastrar a linha antes do login.
 create or replace function public.auth_so_colaborador() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   -- só o cadastro pelo Auth (supabase_auth_admin); SQL do administrador passa
-  if current_user = 'supabase_auth_admin'
+  if session_user = 'supabase_auth_admin'   -- security definer troca o current_user; a conexão do Auth não
      and not exists (select 1 from public.colaboradores c where lower(c.email) = lower(new.email)) then
     raise exception 'cadastro fechado: e-mail não pertence a colaborador do escritório';
   end if;
