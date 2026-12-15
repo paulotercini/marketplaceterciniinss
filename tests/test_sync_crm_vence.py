@@ -105,6 +105,24 @@ def test_nome_do_crm_vence_e_o_provisorio_conta_como_vazio():
     "30% dos atrasados",                                            # percentual
     "R$ 1.234.567,89",                                              # acima de R$ 500 mil
     "R$ 500.000,01",
+    "Falta pagar sobre o benefício que foi concedido em 2026",      # TDO-03 · ano não é valor
+    "Honorários 30% do que receber até janeiro de 2027",
+    "20% do que receber até dezembro de 2024",
+    "Irá pagar 20% dos 3 meses que foram concedidos a partir de 10/2023",
+    "no ano de 2026",
+    "DIB 2026",
+    "retroativo de 2025, 30%",
+    "competência 2025",
+    "referente a 2026",
+    "vencimento 2027",
+    "previsto para 2027",
+    "(2026)",
+    "pago 15/01 2025",
+    "1ª parcela 2025",
+    "2025", "2025 e 2026", "pagou 2025", "pago 2023",
+    "pago 2025.12.", "2025.12",
+    "pago 15 mar 2026", "pago 15 março 2026", "vence 10 jan 2027",
+    "pago dia 15 de março de 2026", "vence 10 de janeiro de 2027", "pago 15/jan/2026",
 ])
 def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     assert migrar.valor_do_item(texto) is None
@@ -123,6 +141,31 @@ def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     ("123.456.789-09 - 2ª parcela 500", 500.0),                     # o CPF sai, o valor fica
     ("16-99733-1234 Entrada 300", 300.0),
     ("Pago 50 em espécie, 373, falta o resto", 373.0),
+    ("pagou 2000 em março", 2000.0),                                # TDO-03 · ano só em contexto de data
+    ("pago 15 de março 400", 400.0), ("parcela 500 de março", 500.0), ("pagou 300 em 15 março", 300.0), ("pago 2025.00", 2025.0), ("pago 300 em 2025.12", 300.0), ("competência 2025.12 pago 300", 300.0), ("parcela 2025.50", 2025.5), ("pago 2019.90", 2019.9), ("pago 2025.12 300.50", 300.5), ("pago 300.50.", 300.5),   # TDO-03 · o dia sai, o valor fica
+    ("Parcela 2000", 2000.0),
+    ("2ª parcela 2050", 2050.0),
+    ("entrada 1980 pago", 1980.0),
+    ("honorários 2000 - pago 10/12", 2000.0),
+    ("pago 2000 dia 10/12/2026", 2000.0),
+    ("6 parcelas de 2000", 2000.0),
+    ("Irá efetuar 6 pagamentos de 400 a partir de janeiro de 2025", 400.0),
+    ("pagou 1000 e mais 2000", 2000.0),
+    ("entrada 500, agora 2000", 2000.0),
+    ("outros 2000 em dezembro", 2000.0),
+    ("Março 2000 pago", 2000.0),
+    ("aceita pagar até 2000", 2000.0),
+    ("parcelas de até 2000", 2000.0),
+    ("a partir de 2026 paga 500", 500.0),
+    ("até jan. 2027 300", 300.0),
+    ("sete parcelas de 300 até setembro de 2026", 300.0),
+    ("pago 300 ref. 2025", 300.0),
+    ("Paga 500 por mês durante 2026", 500.0),
+    ("pagou 500 em 05.2026", 500.0),
+    ("30% do retroativo 2024, entrada 800", 800.0),
+    ("atrasados de 2024 a 2026, entrada 900", 900.0),
+    ("pago 2020,00", 2020.0),
+    ("parcela 2025,50", 2025.5),
 ])
 def test_valor_de_verdade_continua_sendo_lido(texto, valor):
     assert migrar.valor_do_item(texto) == valor
