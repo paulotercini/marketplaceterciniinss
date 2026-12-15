@@ -1169,6 +1169,28 @@ function avisoNovaVersao(d0){
   document.body.appendChild(d);
 }
 
+// NUC-04 · aba aberta por dias recebe a versão nova e respeita a versão mínima (config_app.versao_minima).
+// A cada 15 min e ao voltar à aba, confere a página publicada e o mínimo; abaixo do mínimo, a gravação é recusada.
+let versaoBloqueada = false;
+async function conferirVersao(){
+  const mv = minhaVersao(); if(!mv) return;
+  try{
+    const r = await fetch(location.pathname, { cache:"no-store" });
+    const m = r.ok && /versão (\d+)\.(\d+)/.exec(await r.text());
+    if(m && versaoMaisNova(m[1]+"."+m[2], mv)) avisoNovaVersao();
+  }catch(e){}
+  if(!sessao || faltaConfig()) return;
+  try{
+    const [c] = await api(`/rest/v1/config_app?select=valor&chave=eq.versao_minima`) || [];
+    const min = c && /^\d+\.\d+$/.test(c.valor||"") ? c.valor : "";
+    versaoBloqueada = !!min && versaoMaisNova(min, mv);
+    if(versaoBloqueada){ avisoNovaVersao(); document.querySelector("#nova-versao .nv-fechar")?.remove();
+      const t = document.querySelector("#nova-versao span"); if(t) t.textContent = "Esta versão do CRM não grava mais. Recarregue para continuar."; }
+  }catch(e){}
+}
+setInterval(conferirVersao, 15*60*1000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") conferirVersao(); });
+
 // ══ F151 · AGENDA DE QUARTA (instrução do Paulo, 27.09.2026) ══════════════
 // Os atendimentos presenciais são às quartas. O Google Agenda do Paulo é a
 // fonte única; quem grava nele é um Apps Script na conta do Paulo

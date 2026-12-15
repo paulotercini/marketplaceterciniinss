@@ -137,7 +137,14 @@ new MutationObserver(ms=>{
   const salva=ler("crm_sessao");
   if(salva){
     sessao=JSON.parse(salva);
-    try{ await iniciar(); }catch{ if(await renovar()){ try{ await iniciar(); }catch{ sair(); } } }
+    // NUC-02 · falha ao abrir não desloga nem apaga a sessão guardada: registra e oferece nova tentativa.
+    // Apenas a sessão recusada pelo servidor volta ao login, e a cópia local do aparelho é preservada.
+    try{ await iniciar(); }catch(e){
+      registrarErroTela("iniciar: "+((e&&e.message)||e), (e&&e.stack)||"");
+      let erro = e;
+      if(await renovar()){ try{ await iniciar(); erro = null; }catch(e2){ erro = e2; registrarErroTela("iniciar 2: "+((e2&&e2.message)||e2), (e2&&e2.stack)||""); } }
+      if(erro) falhaAoIniciar(erro);
+    }
   }
 })();
 

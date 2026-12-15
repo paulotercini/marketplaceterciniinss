@@ -8104,6 +8104,13 @@ html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
 </head>
+/* F1293 · Saúde das integrações */
+.saude-tab{width:100%;border-collapse:collapse;font-size:13px}
+.saude-tab th,.saude-tab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
+.saude-est{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:600}
+.saude-ok{background:var(--p-verde-2);color:var(--feito)}
+.saude-atrasado,.saude-atencao{background:var(--p-ambar-5);color:var(--p-laranja-37)}
+.saude-parado{background:var(--p-vermelho-2);color:var(--venc)}
 <body>
 
 <div class="login" id="tela-login">
@@ -8114,7 +8121,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.76</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.78</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8287,17 +8294,21 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
   CONFIG.ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoZHlhdHFhZWJwenVmcmlkd2toIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTM2OTcsImV4cCI6MjEwMTIyOTY5N30.JuGvGSbe25ilADjOvSznUna9dFgJwaKedgrJEpytYSI";
 })();
 // F976 · erro de tela vai ao banco (erros_tela), para localizar travamentos que o servidor não vê.
-// shortcut: até 20 por carga da página, sem fila offline; ampliar se o volume exigir.
-let errosEnviados = 0;
+// F1293 (NUC-06) · mensagem repetida conta uma vez; vai com a versão do CRM; o aviso de falha mostrado
+// ao usuário (catch que vira aviso) também entra, porque era a maior parte das falhas perdidas.
+// shortcut: até 50 mensagens distintas por carga da página, sem fila offline; ampliar se o volume exigir.
+const errosVistos = new Set();
+const versaoCRM = () => ((document.querySelector(".versao")||{}).textContent||"").replace(/[^\d.]/g,"");
 function registrarErroTela(msg, onde){
-  if(faltaConfig() || errosEnviados >= 20) return;
-  errosEnviados++;
+  const chave = String(msg||"").slice(0,200);
+  if(faltaConfig() || errosVistos.has(chave) || errosVistos.size >= 50) return;
+  errosVistos.add(chave);
   try{
     fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
       headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
         Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
       body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
-        tela:location.hash.slice(0,200), navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+        tela:location.hash.slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
@@ -8592,11 +8603,22 @@ function htmlAviso(msg){
   const resto = String(msg).slice(m[0].length).replace(/^([^—]{1,40}) — /, "$1: ");
   return (ico?`<svg class="aviso-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>`:"") + esc(resto);
 }
+// NUC-01 · gravação recusada pelo banco nunca some calada: vai ao erros_tela e, se a tela não disse nada
+// em 0,5 s (chamada que engole o erro), o aviso diz que a gravação não foi feita.
+let _ultimoAviso = 0;
+function falhaGravacao(caminho, opcoes, motivo){
+  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/|erros_tela)|storage\/)/.test(caminho)) return;
+  const quando = Date.now(), tab = (caminho.match(/^\/(?:rest\/v1|storage\/v1\/object)\/([\w-]+)/)||[])[1]||"banco";
+  registrarErroTela(`gravação não feita (${opcoes.method} ${tab}): ${motivo}`, caminho.slice(0,200));
+  setTimeout(()=>{ if(_ultimoAviso < quando) aviso(`Uma gravação não foi feita no banco (${tab}). Recarregue e confira.`); }, 500);
+}
 function aviso(msg, som=true, naColeta=false){
+  _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
   const el = document.getElementById("aviso");
   clearTimeout(_desfazerTimer); _desfazer = null;
   el.innerHTML = htmlAviso(msg); el.classList.remove("com-bt"); el.classList.add("on");
+  if(/^(Não foi possível|Erro|Falha)/i.test(String(msg))) registrarErroTela(msg, "aviso");   // F1293
   el.style.pointerEvents = "none";
   setTimeout(()=>el.classList.remove("on"), 2600);
   if(som) plim("suave");
@@ -8681,6 +8703,8 @@ async function api(caminho, opcoes={}, tentativa=0){
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
   if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)[?/]/.test(caminho)){
     aviso("Versão de leitura: anotar e alterar prazos não estão disponíveis."); throw new Error("versão de leitura"); }
+  if(opcoes.method && opcoes.method!=="GET" && typeof versaoBloqueada!=="undefined" && versaoBloqueada)
+    throw new Error("Esta versão do CRM está desatualizada e não grava. Recarregue a página; o que foi escrito continua na tela.");
   if(opcoes.method && opcoes.method!=="GET" && tentativa===0) escritas++;
   const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + caminho, {
     ...opcoes,
@@ -8690,7 +8714,7 @@ async function api(caminho, opcoes={}, tentativa=0){
       "Content-Type": "application/json",
       ...(opcoes.headers||{}),
     },
-  }).catch(()=>{ throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
+  }).catch(()=>{ falhaGravacao(caminho, opcoes, "sem internet"); throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
   if(r.status === 401 && sessao && tentativa === 0){
     const ok = await renovar();
     if(ok) return api(caminho, opcoes, 1);
@@ -8704,6 +8728,7 @@ async function api(caminho, opcoes={}, tentativa=0){
   if(!r.ok){
     const corpo = await r.text();
     if(iaSemCredito(caminho, corpo)) throw Object.assign(new Error(IA_SEM_CREDITO), {status:r.status});
+    if(r.status!==409) falhaGravacao(caminho, opcoes, `${r.status}: ${corpo.slice(0,200)}`);
     const e = new Error(`${r.status}: ${corpo.slice(0,200)}`);
     e.status = r.status;
     throw e;
@@ -8868,6 +8893,13 @@ function pedirConfig(){
   location.reload();
 }
 
+function falhaAoIniciar(e){
+  document.getElementById("tela-login").style.display = "";
+  document.getElementById("app")?.classList.remove("logado");
+  if(renovarRecusou){ sessao = null; esquecer("crm_sessao"); return erroLogin("A sessão expirou. Entre de novo."); }
+  erroLogin(`Não foi possível abrir o sistema (${esc((e&&e.message)||"erro")}). Seus dados continuam guardados.
+    <button type="button" class="btn-mini" onclick="location.reload()">Tentar de novo</button>`);
+}
 async function sair(){
   esquecer("crm_sessao");
   await cacheApagar();   // F150 · a sessão guardada sai junto com quem saiu
@@ -8926,6 +8958,7 @@ async function iniciar(){
   // gravou alguma coisa enquanto via a sessão guardada? a leitura pode ter
   // saído antes da gravação: lê de novo, para a tela mostrar o que está no banco
   if(veioDoCache && escritas!==escritas0) await carregar();
+  if(typeof conferirVersao==="function") conferirVersao();   // NUC-04
   // F151 · a ocupação da próxima quarta, para o contador da barra
   if(agendaUrl() && agendaToken()) carregarAgenda("paulo").then(()=>montarSidebar()).catch(()=>{});
   // F236 · quem aplica as coletas vê na barra quantas esperam, sem abrir o Importar
@@ -11072,6 +11105,8 @@ function montarConta(){
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
       + op("config","Configurações") + `<hr>` : "")
+    + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
+    + op("saude", "Saúde das integrações", resumoSaude())
     + op("som", somLigado()?"Desligar o som":"Ligar o som")
     + op("mdvence", "Meu Dia com o que vence hoje", mdMostraVence()?"ligado":"desligado: só o que eu pus no dia")
     + (navigator.setAppBadge ? op("badge", "Número no ícone", (BADGE_OPCOES.find(([v])=>v===(ler("crm_badge")||"meudia"))||[])[1]) : "")
@@ -11086,6 +11121,8 @@ function montarConta(){
        desfazeraud: ()=>desfazerCorrecaoAuditoria(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        som: ()=>document.getElementById("btn-som").click(),
+       push: ()=>alternarPushZap().then(montarConta),
+       saude: ()=>janelaSaude(),
        mdvence: ()=>{ guardar("crm_md_vence", mdMostraVence()?"0":"1"); montarConta(); montarSidebar(); render(); },
        badge: ()=>escolherBadge(),
        vercomo: ()=>alternarVerComo(),
@@ -12291,6 +12328,31 @@ async function desfazerCorrecaoAuditoria(){
   D.config.set("auditoria_desfazer", v);
   aviso(`Correção desfeita: ${(d.itens||[]).length} item(ns) voltaram ao valor anterior.`, false);
   await carregar(); montarSidebar(); render();
+}
+
+// F1293 (INT-03, INT-11) · SAÚDE DAS INTEGRAÇÕES: idade do último registro de cada rotina
+// (DataJud, To Do, portais, ponte, aviso no celular, erros de tela), lida de saude_integracoes().
+// O mesmo cálculo roda a cada 15 min no banco (saude_alertar) e avisa admin e gestores por menção.
+let saudeCache = null;
+const SAUDE_ROT = {ok:"Em dia", atrasado:"Atrasada", parado:"Parada", atencao:"Atenção"};
+function resumoSaude(){
+  if(!saudeCache) return "conferir agora";
+  const ruins = saudeCache.filter(i=>i.estado!=="ok").length;
+  return ruins ? `${ruins} item(ns) com problema` : "tudo em dia";
+}
+async function janelaSaude(){
+  caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3><p class="meio-sub">Conferindo…</p>`);
+  try{ saudeCache = await api("/rest/v1/rpc/saude_integracoes",{method:"POST", body:"{}"}) || []; }
+  catch(e){ return caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3><p>Não foi possível conferir agora: ${esc(e.message||e)}</p>`); }
+  const linhas = saudeCache.map(i=>`<tr><td><strong>${esc(i.nome)}</strong><br><small class="meio-sub">${esc(i.detalhe||"")}</small></td>
+      <td>${i.ultimo ? `${fmt(dataSP(i.ultimo))} ${horaSP(i.ultimo)}` : "sem registro"}</td>
+      <td><span class="saude-est saude-${esc(i.estado)}">${SAUDE_ROT[i.estado]||esc(i.estado)}</span></td></tr>`).join("");
+  caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3>
+    <table class="saude-tab"><thead><tr><th>Rotina</th><th>Último registro</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>
+    <p class="meio-sub" style="margin-top:8px">Conferida a cada 15 minutos; problema novo vai às menções do administrador e dos gestores.</p>
+    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="janelaSaude()">Conferir</button>
+      <button class="btn-rap" onclick="alternarPushZap().then(montarConta)">${pushZapLigado()?"Desligar":"Ligar"} aviso neste aparelho</button></div>`);
+  montarConta();
 }
 // F98 · o cadastro a partir do requerimento: a ficha nasce com o que o PAT
 // trouxe (nome, CPF, nascimento, nome da mãe, celular) e o plano é refeito —
@@ -54346,8 +54408,7 @@ async function balcaoJuntar(preId, cliId){
 // F542 · duas fichas da mesma pessoa viram uma: as anotações, os telefones, os campos que faltam e as linhas
 // presas ao cliente (casos, documentos, conversas, senhas, tarefas) passam à ficha com CPF; a outra fica
 // marcada (nao_cliente, fundido_para) e sai da pesquisa. Nada é apagado.
-const TAB_DO_CLIENTE = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos",
-  "analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto"];
+// a lista das tabelas fica na função juntar_fichas_tabelas (migração f1294)
 async function juntarFichas(preId, cliId){
   const pre = D.cliPorId.get(preId), c = D.cliPorId.get(cliId);
   if(!pre || !c || preId===cliId) return false;
@@ -54365,11 +54426,10 @@ async function juntarFichas(preId, cliId){
         .then(()=>{ c.telefones = lista; }).catch(()=>{});
       if(!c.telefone && lista[0]) await salvarCliCampo(cliId, "telefone", lista[0].numero);
     }
+    // NUC-01 · as linhas presas ao cliente mudam juntas, em uma transação, antes de marcar a ficha como juntada
+    await api(`/rest/v1/rpc/juntar_fichas_tabelas`,{method:"POST", body:JSON.stringify({p_de:preId, p_para:cliId})});
     await gravarCamposBalcao(pre, x=>({...x, nao_cliente:true, fundido_em:new Date().toISOString(), fundido_para:cliId}));
   }catch(e){ aviso("Não foi possível juntar as fichas. Tente de novo."); return false; }
-  // a tabela que não tem a linha, ou que a RLS barra, não impede o resto
-  for(const t of TAB_DO_CLIENTE)
-    await api(`/rest/v1/${t}?cliente_id=eq.${preId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
   const ks = D.casosDoCliente.get(preId)||[];
   if(ks.length){ ks.forEach(k=>{ k.cliente_id = cliId; }); D.casosDoCliente.set(cliId, (D.casosDoCliente.get(cliId)||[]).concat(ks)); D.casosDoCliente.delete(preId); }
   reindexarCliente(c); reindexarCliente(pre);
@@ -59492,7 +59552,7 @@ const ESCRITORIO_RODAPE = "Rua Rui Barbosa, nº 663, Centro, Monte Alto/SP, CEP 
 
 const CONTRATO_PARTES = `CONTRATANTE: ${QUALIF};
 
-CONTRATADOS: PAULO ROBERTO TERCINI FILHO, brasileiro, solteiro, advogado inscrito na OAB/SP sob o nº 331.110 e no CPF/MF nº 224.627.048-09, MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado inscrito na OAB/SP sob o nº 464.306 e no CPF/MF nº 105.950.296-80; AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. 381.533.048-36, inscrita na OAB/SP sob o nº. 511.528, todos com escritório profissional na ${ESCRITORIO_RODAPE}, onde recebem notificações e intimações em geral.
+CONTRATADOS: PAULO ROBERTO TERCINI FILHO, brasileiro, solteiro, advogado inscrito na OAB/SP sob o nº 331.110 e no CPF/MF nº <CPF_PAULO>, MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado inscrito na OAB/SP sob o nº 464.306 e no CPF/MF nº <CPF_MARCOS>; AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528, todos com escritório profissional na ${ESCRITORIO_RODAPE}, onde recebem notificações e intimações em geral.
 
 CLÁUSULA PRIMEIRA: O Contratante, neste ato, contrata os serviços profissionais dos Advogados Contratados, acima nominados, para defesa de seus interesses, em PEDIDO ADMINISTRATIVO DE CONCESSÃO OU REVISÃO DE BENEFÍCIO PREVIDENCIÁRIO e para ingressar judicialmente com AÇÃO PREVIDENCIÁRIA DE CONCESSÃO OU REVISÃO DE BENEFÍCIO PREVIDENCIÁRIO, tendo como requerido o INSS – Instituto Nacional do Seguro Social;
 
@@ -59718,7 +59778,7 @@ ______________________________________
 <NOMESEGURADO>`},
 
   proc_adm: {rot:"Procuração Administrativa", titulo:"PROCURAÇÃO", texto:
-`Pelo presente instrumento particular de procuração, ${QUALIF}, nomeia e constitui seu bastante procurador o Dr. Paulo Roberto Tercini Filho, brasileiro, solteiro, advogado, inscrito no CPF nº. 224.627.048-09, inscrito na OAB/SP sob o nº. 331.110 e portador do NIT nº. 11966884529; Dr. Marcos Henrique de Pádua Amorim, brasileiro, solteiro, advogado, inscrito no CPF nº. 105.950.296-80, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. 20061810473; e Dra. Amanda Cristiane Carneiro Garcez, brasileira, solteira, advogada, inscrita no CPF nº. 381.533.048-36, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. 2725914270-2, todos com escritório profissional na cidade de Monte Alto, Estado de São Paulo, na Rua Rui Barbosa, n. 663, Centro, fone: (16) 3242-2908, CEP 15.910-000, com poderes em qualquer Foro, Juízo, Tribunal ou ente da administração pública, onde com esta se apresentar, defender os interesses do outorgante, podendo peticionar, acompanhar e requerer benefícios/serviços, revisão e interpor recursos perante o INSS – Instituto Nacional do Seguro Social, usando os recursos legais e acompanhando-os, conferindo-lhe ainda, os poderes especiais para renunciar, receber, dar quitação, fazer acordos, desistir, transigir, solicitar e receber documentos, inclusive laudos médicos e laudos sociais, nos termos do inc. II, §1º do art. 31, da Lei nº 12.527/2011, além de possibilitar o requerimento de senha do GOV.BR/MEUINSS, bem como praticar os demais atos para o perfeito desempenho deste mandato, o que dará por bom, firme e valioso, podendo os outorgados substabelecer no todo ou em parte, com ou sem reserva de iguais poderes.
+`Pelo presente instrumento particular de procuração, ${QUALIF}, nomeia e constitui seu bastante procurador o Dr. Paulo Roberto Tercini Filho, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_PAULO>, inscrito na OAB/SP sob o nº. 331.110 e portador do NIT nº. <NIT_PAULO>; Dr. Marcos Henrique de Pádua Amorim, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; e Dra. Amanda Cristiane Carneiro Garcez, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, todos com escritório profissional na cidade de Monte Alto, Estado de São Paulo, na Rua Rui Barbosa, n. 663, Centro, fone: (16) 3242-2908, CEP 15.910-000, com poderes em qualquer Foro, Juízo, Tribunal ou ente da administração pública, onde com esta se apresentar, defender os interesses do outorgante, podendo peticionar, acompanhar e requerer benefícios/serviços, revisão e interpor recursos perante o INSS – Instituto Nacional do Seguro Social, usando os recursos legais e acompanhando-os, conferindo-lhe ainda, os poderes especiais para renunciar, receber, dar quitação, fazer acordos, desistir, transigir, solicitar e receber documentos, inclusive laudos médicos e laudos sociais, nos termos do inc. II, §1º do art. 31, da Lei nº 12.527/2011, além de possibilitar o requerimento de senha do GOV.BR/MEUINSS, bem como praticar os demais atos para o perfeito desempenho deste mandato, o que dará por bom, firme e valioso, podendo os outorgados substabelecer no todo ou em parte, com ou sem reserva de iguais poderes.
 
 <DATAEXTENSO>
 
@@ -59775,7 +59835,7 @@ ______________________________________
 <NOMESEGURADO>`},
 
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
-`Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) na <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº 224.627.048-09, inscrito na OAB/SP Nº 331.110, NIT nº 11966884529 e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. 105.950.296-80, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. 20061810473; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. 381.533.048-36, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. 2725914270-2, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
+`Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) na <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 
 ( X ) Atualização Cadastral
 ( X ) Atualização de Vínculos e Remunerações
@@ -59808,7 +59868,7 @@ Art. 299. Omitir, em documento público ou particular, declaração que devia co
   // do procedimento administrativo (pedido do Paulo — sai fora do "gerar
   // todos", é a folha que o cliente do auxílio por incapacidade assina)
   b31_proc: {rot:"Procuração Adm. — Incapacidade Temporária (B31)", titulo:"PROCURAÇÃO ADMINISTRATIVA", texto:
-`Pelo presente instrumento particular de procuração, <NOMESEGURADO>, brasileiro(a), nascido(a) em <DATANASCIMENTO>, <ESTADOCIVIL>, <PROFISSAO>, inscrito(a) no CPF nº <CPF>, residente e domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, nomeia e constitui seus bastantes procuradores os Drs. PAULO ROBERTO TERCINI FILHO, brasileiro, solteiro, advogado, CPF nº 224.627.048-09, OAB/SP nº 331.110, NIT nº 11966884529; MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, CPF nº 105.950.296-80, OAB/SP nº 464.306, NIT nº 20061810473; e AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, CPF nº 381.533.048-36, OAB/SP nº 511.528, NIT nº 2725914270-2, todos com escritório profissional na Rua Rui Barbosa, 663, Centro, Monte Alto/SP, CEP 15.910-000, telefone (16) 3242-2908, conferindo-lhes poderes especiais para representá-lo(a) perante o INSS — Instituto Nacional do Seguro Social, em qualquer agência ou unidade administrativa, podendo requerer benefícios por incapacidade, em especial AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31), protocolar pedidos, cumprir exigências, peticionar, juntar e retirar documentos, prestar informações, acompanhar requerimentos, ter vistas e tomar ciência de decisões, interpor recursos administrativos, requerer prorrogação, reconsideração e revisão, receber laudos médicos e sociais, nos termos do inciso II, §1º do art. 31 da Lei nº 12.527/2011, requerer e utilizar a senha do GOV.BR e do MEU INSS, podendo praticar todos os demais atos necessários ao perfeito desempenho deste mandato, com cláusula ad judicia et extra e poderes para transigir, desistir, renunciar, dar quitação, fazer acordos e substabelecer, com ou sem reserva de iguais poderes.
+`Pelo presente instrumento particular de procuração, <NOMESEGURADO>, brasileiro(a), nascido(a) em <DATANASCIMENTO>, <ESTADOCIVIL>, <PROFISSAO>, inscrito(a) no CPF nº <CPF>, residente e domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, nomeia e constitui seus bastantes procuradores os Drs. PAULO ROBERTO TERCINI FILHO, brasileiro, solteiro, advogado, CPF nº <CPF_PAULO>, OAB/SP nº 331.110, NIT nº <NIT_PAULO>; MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, CPF nº <CPF_MARCOS>, OAB/SP nº 464.306, NIT nº <NIT_MARCOS>; e AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, CPF nº <CPF_AMANDA>, OAB/SP nº 511.528, NIT nº <NIT_AMANDA>, todos com escritório profissional na Rua Rui Barbosa, 663, Centro, Monte Alto/SP, CEP 15.910-000, telefone (16) 3242-2908, conferindo-lhes poderes especiais para representá-lo(a) perante o INSS — Instituto Nacional do Seguro Social, em qualquer agência ou unidade administrativa, podendo requerer benefícios por incapacidade, em especial AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31), protocolar pedidos, cumprir exigências, peticionar, juntar e retirar documentos, prestar informações, acompanhar requerimentos, ter vistas e tomar ciência de decisões, interpor recursos administrativos, requerer prorrogação, reconsideração e revisão, receber laudos médicos e sociais, nos termos do inciso II, §1º do art. 31 da Lei nº 12.527/2011, requerer e utilizar a senha do GOV.BR e do MEU INSS, podendo praticar todos os demais atos necessários ao perfeito desempenho deste mandato, com cláusula ad judicia et extra e poderes para transigir, desistir, renunciar, dar quitação, fazer acordos e substabelecer, com ou sem reserva de iguais poderes.
 
 Ademais, DECLARO, sob as penas dos arts. 171 e 299 do Código Penal, que NÃO recebo aposentadoria, pensão por morte ou qualquer outro benefício de caráter previdenciário em regime próprio de previdência social, federal, estadual, municipal, civil ou militar, e que esta declaração é a expressão da verdade.
 
@@ -59834,7 +59894,7 @@ Advogados Contratados`},
 
 CONTRATANTE: <NOMESEGURADO>, brasileiro(a), nascido(a) em <DATANASCIMENTO>, <ESTADOCIVIL>, <PROFISSAO>, inscrito(a) no CPF nº <CPF>, residente e domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
 
-CONTRATADOS: PAULO ROBERTO TERCINI FILHO, OAB/SP nº 331.110, CPF nº 224.627.048-09; MARCOS HENRIQUE DE PÁDUA AMORIM, OAB/SP nº 464.306, CPF nº 105.950.296-80; e AMANDA CRISTIANE CARNEIRO GARCEZ, OAB/SP nº 511.528, CPF nº 381.533.048-36, todos com escritório profissional na Rua Rui Barbosa, 663, Centro, Monte Alto/SP, CEP 15.910-000, telefone (16) 3242-2908, celular (16) 98140-9271.
+CONTRATADOS: PAULO ROBERTO TERCINI FILHO, OAB/SP nº 331.110, CPF nº <CPF_PAULO>; MARCOS HENRIQUE DE PÁDUA AMORIM, OAB/SP nº 464.306, CPF nº <CPF_MARCOS>; e AMANDA CRISTIANE CARNEIRO GARCEZ, OAB/SP nº 511.528, CPF nº <CPF_AMANDA>, todos com escritório profissional na Rua Rui Barbosa, 663, Centro, Monte Alto/SP, CEP 15.910-000, telefone (16) 3242-2908, celular (16) 98140-9271.
 
 CLÁUSULA PRIMEIRA — OBJETO. Os Contratados são contratados pelo Contratante para patrocinar, exclusivamente na esfera administrativa, perante o INSS, o requerimento de AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31), incluindo protocolo do pedido, juntada de documentos e laudos, perícia médica, cumprimento de exigências e pedido de prorrogação.
 PARÁGRAFO PRIMEIRO. A presente contratação não abrange recurso administrativo nem ação judicial, hipóteses em que será celebrado novo contrato de honorários.
@@ -59872,6 +59932,7 @@ const DOCS_PADRAO = ["proc_judicial","proc_adm","pobreza","contrato","termo","be
 
 // troca os <MARCADORES> pelos dados do cliente — o que falta vira linha para
 // preencher à caneta, nunca "undefined" nem espaço mudo
+function dadosAdvogados(){ try{ return JSON.parse(cfgApp("advogados_dados")||"{}")||{}; }catch(e){ return {}; } }
 function preencherModeloDoc(txt, c, especie){
   const v=civilDe(c), lac="____________________";
   const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : "___/___/______";
@@ -59893,6 +59954,9 @@ function preencherModeloDoc(txt, c, especie){
     // em todos os modelos de uma vez; sem representante, o marcador some
     "<REPRESENTANTE>": fraseRepresentante(c),
     "<HONORARIOS>": clausulaHonorarios(c, especie),
+    // NUC-03 · CPF e NIT dos advogados vêm de config_app.advogados_dados (JSON), fora do pacote publicado
+    ...Object.fromEntries(["CPF_PAULO","CPF_MARCOS","CPF_AMANDA","NIT_PAULO","NIT_MARCOS","NIT_AMANDA"]
+      .map(k=>[`<${k}>`, dadosAdvogados()[k] || lac])),
   };
   txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
   return Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
@@ -64799,6 +64863,28 @@ function avisoNovaVersao(d0){
   document.body.appendChild(d);
 }
 
+// NUC-04 · aba aberta por dias recebe a versão nova e respeita a versão mínima (config_app.versao_minima).
+// A cada 15 min e ao voltar à aba, confere a página publicada e o mínimo; abaixo do mínimo, a gravação é recusada.
+let versaoBloqueada = false;
+async function conferirVersao(){
+  const mv = minhaVersao(); if(!mv) return;
+  try{
+    const r = await fetch(location.pathname, { cache:"no-store" });
+    const m = r.ok && /versão (\d+)\.(\d+)/.exec(await r.text());
+    if(m && versaoMaisNova(m[1]+"."+m[2], mv)) avisoNovaVersao();
+  }catch(e){}
+  if(!sessao || faltaConfig()) return;
+  try{
+    const [c] = await api(`/rest/v1/config_app?select=valor&chave=eq.versao_minima`) || [];
+    const min = c && /^\d+\.\d+$/.test(c.valor||"") ? c.valor : "";
+    versaoBloqueada = !!min && versaoMaisNova(min, mv);
+    if(versaoBloqueada){ avisoNovaVersao(); document.querySelector("#nova-versao .nv-fechar")?.remove();
+      const t = document.querySelector("#nova-versao span"); if(t) t.textContent = "Esta versão do CRM não grava mais. Recarregue para continuar."; }
+  }catch(e){}
+}
+setInterval(conferirVersao, 15*60*1000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") conferirVersao(); });
+
 // ══ F151 · AGENDA DE QUARTA (instrução do Paulo, 27.09.2026) ══════════════
 // Os atendimentos presenciais são às quartas. O Google Agenda do Paulo é a
 // fonte única; quem grava nele é um Apps Script na conta do Paulo
@@ -66714,7 +66800,14 @@ new MutationObserver(ms=>{
   const salva=ler("crm_sessao");
   if(salva){
     sessao=JSON.parse(salva);
-    try{ await iniciar(); }catch{ if(await renovar()){ try{ await iniciar(); }catch{ sair(); } } }
+    // NUC-02 · falha ao abrir não desloga nem apaga a sessão guardada: registra e oferece nova tentativa.
+    // Apenas a sessão recusada pelo servidor volta ao login, e a cópia local do aparelho é preservada.
+    try{ await iniciar(); }catch(e){
+      registrarErroTela("iniciar: "+((e&&e.message)||e), (e&&e.stack)||"");
+      let erro = e;
+      if(await renovar()){ try{ await iniciar(); erro = null; }catch(e2){ erro = e2; registrarErroTela("iniciar 2: "+((e2&&e2.message)||e2), (e2&&e2.stack)||""); } }
+      if(erro) falhaAoIniciar(erro);
+    }
   }
 })();
 
