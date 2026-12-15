@@ -8134,7 +8134,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.85</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.88</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -10905,7 +10905,7 @@ function contadorTodo(id, nCrm){
   const dif = !proprio && (nCrm||0)!==t ? `<span class="div-todo" title="${esc(`Divergência. To Do: ${t} · CRM: ${nCrm||0}`)}">≠</span>` : "";
   return `<span class="cont" title="${esc(`${t} no Microsoft To Do${proprio ? ` · ${nCrm||0} ${proprio}` : ""}`)}">${t}</span>${dif}`;
 }
-// F1323 · as 8 telas do colaborador à vista no menu; as demais ficam em "Mais visões"
+// F1328 · as 8 telas do colaborador à vista no menu; as demais ficam em "Mais visões"
 const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","mencoes","planejado","agendaq","whatsapp"];
 function montarSidebar(){
   const din = [
@@ -10962,7 +10962,7 @@ function montarSidebar(){
         ["clientes","👥 Clientes", (D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length],
         ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]]   // F250 · a lista de todos os clientes (nível 0)
       .filter(([id])=>pode.includes(id) && !["particulares","rotinas"].includes(id))
-      // F1323 · lote G4 (NAV-07/16, VIS-31; Paulo, 15.12): até 8 telas à vista; Clientes e Importante sempre; o resto vai ao "Mais"
+      // F1328 · lote G4 (NAV-07/16, VIS-31; Paulo, 15.12): até 8 telas à vista; Clientes e Importante sempre; o resto vai ao "Mais"
       .filter(([id])=>{ const v=MENU_COLAB_VISTA.includes(id); if(!v) maisColab.push(id); return v; })
       .map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${
         (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
@@ -11059,7 +11059,7 @@ function montarSidebar(){
     const nDir = direitoAlcancado().length;
     // F236 · o Importar fica à vista de quem aplica, com o número de coletas esperando
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
-      ;   // F1323 · Análise de Direito foi ao "Mais" (8 telas à vista)   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
+      ;   // F1328 · Análise de Direito foi ao "Mais" (8 telas à vista)   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
     const mais = ["particulares","rotinas","acervo","extensoes"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">só você</span>`:""); }).join("")
       + item("direito","⚖️ Análise de Direito",nDir)
@@ -20264,6 +20264,10 @@ function zapVisivel(c){
   const meus = meusSetoresZap();
   return !c.setor_id || !meus.length || meus.includes(c.setor_id);
 }
+// F1323 · um colega respondeu na minha conversa e eu ainda não a abri depois (decisão do Paulo, 15.12.2026)
+const colegaRespZap = c => !!c && !!eu && c.atendente_id===eu.id && c.status!=="resolvida"
+  && !!c.ultima_resposta_por && c.ultima_resposta_por!==eu.id && !!c.ultima_resposta_em
+  && !(c.atendente_viu_em && c.atendente_viu_em >= c.ultima_resposta_em);
 // F1250 · transferida para mim e ainda não aberta por mim depois da transferência
 function transfNovaZap(c){
   const t = c && zapAux.transfMim && zapAux.transfMim.get(c.id);
@@ -20522,6 +20526,7 @@ const ZAP_CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado ce
 // não é só cortesia, ou ninguém da equipe respondeu desde que a conversa abriu (pedido do Paulo de 14.12.2026)
 // shortcut: só mensagens dos últimos 7 dias, para as antigas paradas (dezenas no Paulo e no Marcos) não lotarem Novas; ampliar se a equipe zerar o acervo
 const aguardaEquipeZap = c => !!c.ultima_entrada_em && c.ultima_entrada_em > (c.ultima_resposta_em||"")
+  && !(c.dispensada_em && c.dispensada_em >= c.ultima_entrada_em)   // F1326 · Dispensar tira das Novas até o cliente escrever de novo
   && Date.now()-Date.parse(c.ultima_entrada_em) < 7*864e5
   && (!despedidaZap(c.ultimo_texto) || !(c.ultima_resposta_em && c.ultima_resposta_em >= (c.criado_em||"")));
 function despedidaZap(t){
@@ -20572,7 +20577,7 @@ function pintarListaZap(){
     todas:"Conversas abertas dos colegas; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
   if(!gestor && (zapFiltro==="todas" || zapFiltro==="fim")) zapFiltro = "novas";
-  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c)||aguardaEquipeZap(c))&&!comIaZap(c)
+  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c)||colegaRespZap(c)||aguardaEquipeZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
@@ -20835,13 +20840,15 @@ function cartaoConversa(c){
   // o cartão responde "quem, o quê, de que setor e se tem hora marcada"; o
   // resto das etiquetas fica a um passe de mouse
   const tr = transfNovaZap(c), trDe = tr && D.colPorId.get(tr.por);
-  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
+  const cr = !tr && colegaRespZap(c) && D.colPorId.get(c.ultima_resposta_por);
+  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr||cr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
         <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
       ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
+      ${cr?`<div class="zc-transf">↩ Respondida por ${esc(cr.nome.split(" ")[0])} · ${esc(quandoFalou(c.ultima_resposta_em))}</div>`:""}
       <div class="l3">
         ${at && at.id!==eu.id?(v=>`<span class="zc-at${v&&!v.resp&&!v.viu?" nao":""}" title="${v&&!v.resp?(v.viu?`${esc(at.nome)} abriu a conversa depois da última mensagem`:`${esc(at.nome)} ainda não abriu a conversa depois da última mensagem`):`atendida por ${esc(at.nome)}`}">com ${esc(at.nome.split(" ")[0])}${v&&!v.resp?(v.viu?" · viu":" · não viu"):""}</span>`)(vistoZap(c)):""}${(pl=>pl?`<span class="zc-at" title="plantão de ${esc(pl.nome)} enquanto ${esc(at?.nome||"o titular")} está offline">plantão ${esc(pl.nome.split(" ")[0])}</span>`:"")(plantaoZap(c))}
         ${advDaConversa(c)?`<span class="zc-adv" title="advogado responsável: ${esc(advDaConversa(c))}">${esc(advDaConversa(c).split(" ")[0])}</span>`:""}
@@ -21089,6 +21096,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
            ${pode&&!fim?`<button class="zt-btn" onclick="iaZap('rascunho')" title="a IA escreve uma resposta no campo; confira antes de enviar" aria-label="Rascunho">✨<span class="lbl">Rascunho</span></button>`:""}`:""}
            ${fim||!pode?"":`<button class="zt-btn zt-trans" onclick="transferirConversa()" title="transferir para setor ou pessoa" aria-label="Transferir">${zic("seta")}<span class="lbl">Transferir</span></button>`}
            ${fim||pode||!deOutro?"":`<button class="zt-btn zt-trans" onclick="pedirTransferencia()" title="pedir a ${esc(at.nome)} e aos gestores que transfiram a conversa" aria-label="Pedir transferência">${zic("seta")}<span class="lbl">Pedir</span></button>`}
+           ${!c.nao_lidas&&aguardaEquipeZap(c)?`<button class="zt-btn" onclick="dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo" aria-label="Dispensar">${zic("ok")}<span class="lbl">Dispensar</span></button>`:""}
            <button class="zt-btn zt-desler" onclick="marcarNaoLida()" title="${c.nao_lidas?"Marcar como lida, sem responder":"Marcar como não lida"}" aria-label="${c.nao_lidas?"Marcar como lida":"Marcar como não lida"}">${zic("carta")}<span class="lbl">${c.nao_lidas?"Lida":"Desler"}</span></button>
            ${pode?`<button class="zt-btn pri zt-fim" aria-label="${fim?"Reabrir":"Encerrar"}" onclick="${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":`${zic("ok")}<span class="lbl">Encerrar</span>`}</button>`:""}
            <details class="zt-mais">
@@ -21160,6 +21168,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
        ${!zapNota&&eu&&eu.zap_offline_desde?`<p class="ze-offline" role="status">Você está offline: os clientes que você assumiu recebem a mensagem automática. Enviar continua permitido.
           <button class="btn-rap" onclick="gravarEstadoZap(false)" title="Voltar a ficar online">Online</button></p>`:""}
        ${cobrindoZap(c)&&!zapNota?`<p class="ze-cobre" role="status">Plantão: cobertura de ${esc((D.colaboradores||[]).find(k=>k.id===c.cobertura.titular)?.nome||"um colega")}, que está offline. Responda sem assumir; a conversa volta a ele quando ficar online.</p>`:""}
+       ${/* F1324 · conversa de colega: o envio continua livre (F1016), mas o aviso fica junto do campo (pedido do Paulo, 15.12.2026) */""}${!zapNota&&!zapGestor()&&c.atendente_id&&c.atendente_id!==eu.id&&!cobrindoZap(c)?`<p class="ze-cobre ze-de-colega" role="status">Esta conversa está com ${esc(at?at.nome:"um colega")}. Para conduzir o atendimento, peça para assumir a conversa; se responder daqui, ${esc(at?at.nome.split(" ")[0]:"o colega")} é avisado.
+          <button class="btn-rap" onclick="pedirTransferencia()" title="Pedir para assumir a conversa">Assumir<span class="sr-only"> a conversa</span></button></p>`:""}
        ${precisaAssumir(c)?`<p class="ze-so-leitura ze-assumir-aviso">${at
           ? `Esta conversa está com ${esc(at.nome)}. Para responder, peça a transferência.
              <button class="btn-rap" onclick="pedirTransferencia()" title="Pedir a transferência da conversa">Pedir<span class="sr-only"> a transferência</span></button>`
@@ -21273,6 +21283,15 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
 }
 // F271 · no celular a conversa ocupa a tela, como no WhatsApp; a seta volta à lista
 // como no WhatsApp: a conversa fecha (abrir é ler) e volta à lista com a bolinha, para responder depois
+// F1326 · a conversa lida sem resposta sai das Novas sem responder (decisão do Paulo, 15.12.2026)
+async function dispensarZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
+  const em = new Date().toISOString();
+  try{ await api(`/rest/v1/zap_conversas?id=eq.${c.id}`,{method:"PATCH",
+    headers:{Prefer:"return=minimal"}, body:JSON.stringify({dispensada_em:em})}); }
+  catch(e){ return aviso(msgErro(e)); }
+  c.dispensada_em = em; voltarListaZap(); aviso("Dispensada: sai das Novas até o cliente escrever de novo");
+}
 async function marcarNaoLida(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
   if(c.nao_lidas){   // F480 · a conversa nova sai sem resposta apenas por este botão
@@ -29786,21 +29805,16 @@ async function fecharAtendimento(cliId){
 }
 async function salvarTriagem(cliId, triagem){
   const c = D.cliPorId.get(cliId); if(!c) return false;
+  // F1324 · o banco não tem clientes.triagem: gravar direto em campos.triagem
+  // (a leitura em 14-ficha já cai nele). Tentar a coluna antes gerava, desde a
+  // NUC-01, erro no erros_tela e o aviso falso "Uma gravação não foi feita".
+  const campos = {...(c.campos||{}), triagem};
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({triagem})});
-    c.triagem = triagem;
+      body:JSON.stringify({campos})});
+    c.campos = campos; c.triagem = triagem;
     return true;
-  }catch(e){
-    const msg = String((e && e.message) || e);
-    if(!/PGRST204|42703|does not exist|schema cache/i.test(msg)) return false;
-    c.campos = {...(c.campos||{}), triagem};
-    try{
-      await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({campos:c.campos})});
-      return true;
-    }catch(e2){ return false; }
-  }
+  }catch(e){ return false; }
 }
 // marcar de novo o mesmo estado desmarca: dá para voltar atrás sem apagar a nota
 async function marcarTriagem(cliId, passo, estado){

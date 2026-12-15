@@ -105,7 +105,7 @@ FIX.documentos_beneficio.push(
     !(await trilho()).some(x => /Anotações/.test(x)));
   conf("o rastro da reabertura fica gravado",
     escritos.some(x => x.m === "PATCH" && x.t === "clientes"
-      && /reaberta/.test(JSON.stringify(x.corpo)) && !/"atendimento"/.test(JSON.stringify((x.corpo.triagem || {}).atendimento || null))));
+      && /reaberta/.test(JSON.stringify(x.corpo)) && !/"atendimento"/.test(JSON.stringify((x.corpo.campos?.triagem || {}).atendimento || null))));
   // encerra de novo (direto na memória) para seguir o fluxo
   await p.evaluate(cli => { D.cliPorId.get(cli).triagem.atendimento =
     { em: "2026-08-16", quem: "11111111-1111-1111-1111-111111111111", passos: 8, conferidos: 8 };

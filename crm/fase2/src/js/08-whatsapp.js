@@ -944,6 +944,10 @@ function zapVisivel(c){
   const meus = meusSetoresZap();
   return !c.setor_id || !meus.length || meus.includes(c.setor_id);
 }
+// F1323 · um colega respondeu na minha conversa e eu ainda não a abri depois (decisão do Paulo, 15.12.2026)
+const colegaRespZap = c => !!c && !!eu && c.atendente_id===eu.id && c.status!=="resolvida"
+  && !!c.ultima_resposta_por && c.ultima_resposta_por!==eu.id && !!c.ultima_resposta_em
+  && !(c.atendente_viu_em && c.atendente_viu_em >= c.ultima_resposta_em);
 // F1250 · transferida para mim e ainda não aberta por mim depois da transferência
 function transfNovaZap(c){
   const t = c && zapAux.transfMim && zapAux.transfMim.get(c.id);
@@ -1202,6 +1206,7 @@ const ZAP_CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado ce
 // não é só cortesia, ou ninguém da equipe respondeu desde que a conversa abriu (pedido do Paulo de 14.12.2026)
 // shortcut: só mensagens dos últimos 7 dias, para as antigas paradas (dezenas no Paulo e no Marcos) não lotarem Novas; ampliar se a equipe zerar o acervo
 const aguardaEquipeZap = c => !!c.ultima_entrada_em && c.ultima_entrada_em > (c.ultima_resposta_em||"")
+  && !(c.dispensada_em && c.dispensada_em >= c.ultima_entrada_em)   // F1326 · Dispensar tira das Novas até o cliente escrever de novo
   && Date.now()-Date.parse(c.ultima_entrada_em) < 7*864e5
   && (!despedidaZap(c.ultimo_texto) || !(c.ultima_resposta_em && c.ultima_resposta_em >= (c.criado_em||"")));
 function despedidaZap(t){
@@ -1252,7 +1257,7 @@ function pintarListaZap(){
     todas:"Conversas abertas dos colegas; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
   if(!gestor && (zapFiltro==="todas" || zapFiltro==="fim")) zapFiltro = "novas";
-  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c)||aguardaEquipeZap(c))&&!comIaZap(c)
+  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c)||colegaRespZap(c)||aguardaEquipeZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)

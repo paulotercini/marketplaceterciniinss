@@ -91,8 +91,8 @@ FIX.casos[0] = { ...FIX.casos[0], beneficio: "" };
     (await p.evaluate(() => document.querySelectorAll(".tri-etapa").length)) === 14);
   const pat = escritos.find(x => x.m === "PATCH" && x.t === "clientes");
   conf("a resposta fica gravada com autor e data",
-    pat && pat.corpo.triagem.porta && pat.corpo.triagem.porta.quem === EU
-    && pat.corpo.triagem.porta.especie === "BPC/LOAS");
+    pat && pat.corpo.campos?.triagem.porta && pat.corpo.campos?.triagem.porta.quem === EU
+    && pat.corpo.campos?.triagem.porta.especie === "BPC/LOAS");
   conf("a faixa da espécie aparece, como se o caso a tivesse",
     /BPC\/LOAS/.test(await p.evaluate(() => (document.querySelector(".tri-especie") || {}).textContent || "")));
 

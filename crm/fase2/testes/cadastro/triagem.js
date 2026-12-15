@@ -162,7 +162,7 @@ FIX.casos.push(
   await p.click(".tri-prox-bt .principal");
   await p.waitForTimeout(600);
   const g1 = gravados.filter(x => x.tabela === "clientes").pop();
-  const t1 = (g1.corpo.triagem || (g1.corpo.campos || {}).triagem || {});
+  const t1 = (g1.corpo.campos?.triagem || (g1.corpo.campos || {}).triagem || {});
   conf(`Próxima grava o passo com estado, texto, quem e quando (${JSON.stringify((t1.cnis || {}).estado)})`,
     t1.cnis && t1.cnis.estado === "atencao" && t1.cnis.quem === EU && !!t1.cnis.feito && /vínculo\(s\) sem data de saída/.test(t1.cnis.texto || ""));
   a = await aberto();
@@ -231,13 +231,13 @@ FIX.casos.push(
   await p.click('.painel[data-p="0"].ativo .tri-passo .tri-e.ok');
   await p.waitForTimeout(500);
   const g2 = gravados.filter(x => x.tabela === "clientes").pop();
-  const t2 = (g2.corpo.triagem || (g2.corpo.campos || {}).triagem || {});
+  const t2 = (g2.corpo.campos?.triagem || (g2.corpo.campos || {}).triagem || {});
   conf(`marcar grava o estado, quem e quando (${JSON.stringify((t2.judicial || {}).estado)})`,
     t2.judicial && t2.judicial.estado === "ok" && t2.judicial.quem === EU && !!t2.judicial.em && !!t2.judicial.feito);
   conf("o contador anda", /1 de 10 respondidos/.test(await p.innerText('.painel[data-p="0"].ativo .cad-cont')));
   await p.click('.painel[data-p="0"].ativo .tri-passo .tri-e.ok');
   await p.waitForTimeout(500);
-  const t3 = (x => x.corpo.triagem || (x.corpo.campos || {}).triagem)(gravados.filter(x => x.tabela === "clientes").pop());
+  const t3 = (x => x.corpo.campos?.triagem || (x.corpo.campos || {}).triagem)(gravados.filter(x => x.tabela === "clientes").pop());
   conf("clicar no mesmo estado desmarca", t3.judicial.estado === "");
 
   // a conclusão: nota ao sair do campo e o próximo passo recomendado
@@ -251,11 +251,11 @@ FIX.casos.push(
   await p.fill("#tri-conclusao", "Falta o CNIS atualizado. Cliente traz na sexta.");
   await p.evaluate(() => document.getElementById("tri-conclusao").blur());
   await p.waitForTimeout(500);
-  const t4 = (x => x.corpo.triagem || (x.corpo.campos || {}).triagem)(gravados.filter(x => x.tabela === "clientes").pop());
+  const t4 = (x => x.corpo.campos?.triagem || (x.corpo.campos || {}).triagem)(gravados.filter(x => x.tabela === "clientes").pop());
   conf("a nota grava ao sair do campo", /Cliente traz na sexta/.test((t4.conclusao || {}).nota || ""));
   await p.click('.tri-p:has-text("Aguardando")');
   await p.waitForTimeout(500);
-  const t5 = (x => x.corpo.triagem || (x.corpo.campos || {}).triagem)(gravados.filter(x => x.tabela === "clientes").pop());
+  const t5 = (x => x.corpo.campos?.triagem || (x.corpo.campos || {}).triagem)(gravados.filter(x => x.tabela === "clientes").pop());
   conf("grava o próximo passo recomendado", (t5.conclusao || {}).proximo === "aguardando");
   conf("a nota anterior não foi apagada", /Cliente traz na sexta/.test((t5.conclusao || {}).nota || ""));
   conf("no último passo, o botão principal encerra a triagem",

@@ -205,7 +205,7 @@ FIX.clientes[0] = { ...FIX.clientes[0], cpf: CPF_DOC };
   await p.evaluate(([cli, it]) => gravarCnisLido(cli, lerCnisPdf(it), null), [CLI_CHEIO, ITENS_CNIS]);
   await p.waitForTimeout(700);
   const pat = escritos.find(x => x.m === "PATCH" && x.t === "clientes");
-  const tri = pat && pat.corpo.triagem;
+  const tri = pat && pat.corpo.campos.triagem;
   conf("a leitura do CNIS grava na triagem", !!tri);
   const gi = tri && tri.pdf && tri.pdf.cnis && tri.pdf.cnis.indicadores || [];
   conf(`os quatro indicadores ficam guardados com a descrição (${gi.map(i => i.codigo).sort().join(", ")})`,
@@ -240,8 +240,8 @@ FIX.clientes[0] = { ...FIX.clientes[0], cpf: CPF_DOC };
   await p.waitForTimeout(700);
   const pat2 = escritos.find(x => x.m === "PATCH" && x.t === "clientes");
   conf("a releitura não mexe no que foi respondido à mão nem na anotação",
-    pat2 && pat2.corpo.triagem.indicadores.estado === "ok"
-    && pat2.corpo.triagem.indicadores.nota === "anotação antiga do Marcos");
+    pat2 && pat2.corpo.campos.triagem.indicadores.estado === "ok"
+    && pat2.corpo.campos.triagem.indicadores.nota === "anotação antiga do Marcos");
   conf("mãe e NIT JÁ preenchidos não se tocam na segunda leitura",
     !escritos.some(x => x.m === "PATCH" && x.t === "clientes" && x.corpo.nome_mae));
 
@@ -255,11 +255,11 @@ FIX.clientes[0] = { ...FIX.clientes[0], cpf: CPF_DOC };
   conf(`grava o NB no caso que estava sem NB (${patC ? patC.corpo.nb : "não gravou"})`,
     patC && /^\d{3}\.\d{3}\.\d{3}-\d$/.test(patC.corpo.nb));
   const patD = escritos.find(x => x.m === "PATCH" && x.t === "clientes");
-  conf(`a nota do passo Benefício ativo lista os três (${JSON.stringify((patD.corpo.triagem.beneficio.nota || "").slice(0, 44))})`,
-    /3 benefício\(s\)/.test(patD.corpo.triagem.beneficio.nota)
-    && (patD.corpo.triagem.beneficio.nota.match(/NB /g) || []).length === 3);
+  conf(`a nota do passo Benefício ativo lista os três (${JSON.stringify((patD.corpo.campos.triagem.beneficio.nota || "").slice(0, 44))})`,
+    /3 benefício\(s\)/.test(patD.corpo.campos.triagem.beneficio.nota)
+    && (patD.corpo.campos.triagem.beneficio.nota.match(/NB /g) || []).length === 3);
   conf("e separa o que está em manutenção do que já cessou",
-    /0 em manutenção/.test(patD.corpo.triagem.beneficio.nota));
+    /0 em manutenção/.test(patD.corpo.campos.triagem.beneficio.nota));
 
   // com o caso já tendo NB, a leitura não sobrescreve
   await p.evaluate(cli => { const c = D.cliPorId.get(cli); c.triagem = {};

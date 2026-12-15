@@ -151,7 +151,7 @@ FIX.casos[0] = { ...FIX.casos[0], nb: null };
 
   // 5 · a declaração do dossiê, lida sozinha ao abrir a ficha; o CNIS do
   // dossiê é mais antigo que o já lido e por isso ficou de fora
-  const triA = auto.filter(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u)).map(e => e.corpo.triagem).filter(Boolean).pop() || {};
+  const triA = auto.filter(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u)).map(e => e.corpo.campos?.triagem).filter(Boolean).pop() || {};
   conf("a declaração do dossiê é lida como automática", ((triA.pdf || {}).declaracao || {}).auto === true && (triA.pdf.declaracao.beneficios || []).length > 0);
   conf("o CNIS do dossiê mais antigo que o lido não substitui o lido", ((triA.pdf || {}).cnis || {}).em === "2026-10-10" && !((triA.pdf || {}).cnis || {}).anexo_id);
   conf("o NB lido não entra no caso sem o clique", !auto.some(e => e.m === "PATCH" && /\/rest\/v1\/casos/.test(e.u)));
@@ -171,7 +171,7 @@ FIX.casos[0] = { ...FIX.casos[0], nb: null };
   // 7 · o CNIS do dossiê mais novo que o lido passa pelo leitor, uma vez
   escritos.length = 0;
   await p.evaluate(cli => { D.anexos.find(a => /CNIS completo/.test(a.nome)).criado_em = "2026-10-11T09:00:00Z"; return lerLeitoresDoDossie(cli); }, CLI_CHEIO);
-  const triB = escritos.filter(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u)).map(e => e.corpo.triagem).filter(Boolean).pop() || {};
+  const triB = escritos.filter(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u)).map(e => e.corpo.campos?.triagem).filter(Boolean).pop() || {};
   conf("o CNIS do dossiê é lido e fica ligado ao anexo", ((triB.pdf || {}).cnis || {}).anexo_id === "a1000000-0000-0000-0000-000000000003");
   conf("o andamento diz que o CNIS veio do dossiê", escritos.some(e => e.m === "POST" && /andamentos/.test(e.u) && /^CNIS do dossiê lido pelo CRM/.test(e.corpo.texto || "")));
   escritos.length = 0;

@@ -942,21 +942,16 @@ async function fecharAtendimento(cliId){
 }
 async function salvarTriagem(cliId, triagem){
   const c = D.cliPorId.get(cliId); if(!c) return false;
+  // F1324 · o banco não tem clientes.triagem: gravar direto em campos.triagem
+  // (a leitura em 14-ficha já cai nele). Tentar a coluna antes gerava, desde a
+  // NUC-01, erro no erros_tela e o aviso falso "Uma gravação não foi feita".
+  const campos = {...(c.campos||{}), triagem};
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify({triagem})});
-    c.triagem = triagem;
+      body:JSON.stringify({campos})});
+    c.campos = campos; c.triagem = triagem;
     return true;
-  }catch(e){
-    const msg = String((e && e.message) || e);
-    if(!/PGRST204|42703|does not exist|schema cache/i.test(msg)) return false;
-    c.campos = {...(c.campos||{}), triagem};
-    try{
-      await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({campos:c.campos})});
-      return true;
-    }catch(e2){ return false; }
-  }
+  }catch(e){ return false; }
 }
 // marcar de novo o mesmo estado desmarca: dá para voltar atrás sem apagar a nota
 async function marcarTriagem(cliId, passo, estado){

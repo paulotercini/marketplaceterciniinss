@@ -153,13 +153,15 @@ function cartaoConversa(c){
   // o cartão responde "quem, o quê, de que setor e se tem hora marcada"; o
   // resto das etiquetas fica a um passe de mouse
   const tr = transfNovaZap(c), trDe = tr && D.colPorId.get(tr.por);
-  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
+  const cr = !tr && colegaRespZap(c) && D.colPorId.get(c.ultima_resposta_por);
+  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr||cr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
         <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
       ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
+      ${cr?`<div class="zc-transf">↩ Respondida por ${esc(cr.nome.split(" ")[0])} · ${esc(quandoFalou(c.ultima_resposta_em))}</div>`:""}
       <div class="l3">
         ${at && at.id!==eu.id?(v=>`<span class="zc-at${v&&!v.resp&&!v.viu?" nao":""}" title="${v&&!v.resp?(v.viu?`${esc(at.nome)} abriu a conversa depois da última mensagem`:`${esc(at.nome)} ainda não abriu a conversa depois da última mensagem`):`atendida por ${esc(at.nome)}`}">com ${esc(at.nome.split(" ")[0])}${v&&!v.resp?(v.viu?" · viu":" · não viu"):""}</span>`)(vistoZap(c)):""}${(pl=>pl?`<span class="zc-at" title="plantão de ${esc(pl.nome)} enquanto ${esc(at?.nome||"o titular")} está offline">plantão ${esc(pl.nome.split(" ")[0])}</span>`:"")(plantaoZap(c))}
         ${advDaConversa(c)?`<span class="zc-adv" title="advogado responsável: ${esc(advDaConversa(c))}">${esc(advDaConversa(c).split(" ")[0])}</span>`:""}
@@ -407,6 +409,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
            ${pode&&!fim?`<button class="zt-btn" onclick="iaZap('rascunho')" title="a IA escreve uma resposta no campo; confira antes de enviar" aria-label="Rascunho">✨<span class="lbl">Rascunho</span></button>`:""}`:""}
            ${fim||!pode?"":`<button class="zt-btn zt-trans" onclick="transferirConversa()" title="transferir para setor ou pessoa" aria-label="Transferir">${zic("seta")}<span class="lbl">Transferir</span></button>`}
            ${fim||pode||!deOutro?"":`<button class="zt-btn zt-trans" onclick="pedirTransferencia()" title="pedir a ${esc(at.nome)} e aos gestores que transfiram a conversa" aria-label="Pedir transferência">${zic("seta")}<span class="lbl">Pedir</span></button>`}
+           ${!c.nao_lidas&&aguardaEquipeZap(c)?`<button class="zt-btn" onclick="dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo" aria-label="Dispensar">${zic("ok")}<span class="lbl">Dispensar</span></button>`:""}
            <button class="zt-btn zt-desler" onclick="marcarNaoLida()" title="${c.nao_lidas?"Marcar como lida, sem responder":"Marcar como não lida"}" aria-label="${c.nao_lidas?"Marcar como lida":"Marcar como não lida"}">${zic("carta")}<span class="lbl">${c.nao_lidas?"Lida":"Desler"}</span></button>
            ${pode?`<button class="zt-btn pri zt-fim" aria-label="${fim?"Reabrir":"Encerrar"}" onclick="${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":`${zic("ok")}<span class="lbl">Encerrar</span>`}</button>`:""}
            <details class="zt-mais">
@@ -478,6 +481,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
        ${!zapNota&&eu&&eu.zap_offline_desde?`<p class="ze-offline" role="status">Você está offline: os clientes que você assumiu recebem a mensagem automática. Enviar continua permitido.
           <button class="btn-rap" onclick="gravarEstadoZap(false)" title="Voltar a ficar online">Online</button></p>`:""}
        ${cobrindoZap(c)&&!zapNota?`<p class="ze-cobre" role="status">Plantão: cobertura de ${esc((D.colaboradores||[]).find(k=>k.id===c.cobertura.titular)?.nome||"um colega")}, que está offline. Responda sem assumir; a conversa volta a ele quando ficar online.</p>`:""}
+       ${/* F1324 · conversa de colega: o envio continua livre (F1016), mas o aviso fica junto do campo (pedido do Paulo, 15.12.2026) */""}${!zapNota&&!zapGestor()&&c.atendente_id&&c.atendente_id!==eu.id&&!cobrindoZap(c)?`<p class="ze-cobre ze-de-colega" role="status">Esta conversa está com ${esc(at?at.nome:"um colega")}. Para conduzir o atendimento, peça para assumir a conversa; se responder daqui, ${esc(at?at.nome.split(" ")[0]:"o colega")} é avisado.
+          <button class="btn-rap" onclick="pedirTransferencia()" title="Pedir para assumir a conversa">Assumir<span class="sr-only"> a conversa</span></button></p>`:""}
        ${precisaAssumir(c)?`<p class="ze-so-leitura ze-assumir-aviso">${at
           ? `Esta conversa está com ${esc(at.nome)}. Para responder, peça a transferência.
              <button class="btn-rap" onclick="pedirTransferencia()" title="Pedir a transferência da conversa">Pedir<span class="sr-only"> a transferência</span></button>`
@@ -591,6 +596,15 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
 }
 // F271 · no celular a conversa ocupa a tela, como no WhatsApp; a seta volta à lista
 // como no WhatsApp: a conversa fecha (abrir é ler) e volta à lista com a bolinha, para responder depois
+// F1326 · a conversa lida sem resposta sai das Novas sem responder (decisão do Paulo, 15.12.2026)
+async function dispensarZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
+  const em = new Date().toISOString();
+  try{ await api(`/rest/v1/zap_conversas?id=eq.${c.id}`,{method:"PATCH",
+    headers:{Prefer:"return=minimal"}, body:JSON.stringify({dispensada_em:em})}); }
+  catch(e){ return aviso(msgErro(e)); }
+  c.dispensada_em = em; voltarListaZap(); aviso("Dispensada: sai das Novas até o cliente escrever de novo");
+}
 async function marcarNaoLida(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
   if(c.nao_lidas){   // F480 · a conversa nova sai sem resposta apenas por este botão

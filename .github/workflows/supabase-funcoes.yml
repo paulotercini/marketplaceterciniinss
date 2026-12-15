@@ -7,6 +7,10 @@ on:
       funcoes:
         description: "Nomes separados por espaço (ex.: zap_assistente zap_plantao)"
         required: true
+      sem_conferencia:
+        description: "Publicar o zap_plantao sem a conferência das conversas (só em urgência; fica registrado)"
+        type: boolean
+        default: false
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -28,6 +32,18 @@ jobs:
             if [[ "$f" == "mcp-crm" ]]; then pref+=("crm/fase2/mcp/"); else pref+=("crm/fase2/$f/"); fi
           done
           python3 crm/fase2/congelamento.py --git "$GITHUB_SHA" "${pref[@]}"
+      # F1327 (15.12.2026, Paulo): o zap_plantao só sobe conferido pelas conversas fixas (harness_ia.mjs --avaliar <dir> --carimbar,
+      # respostas pela assinatura), com o carimbo do código atual; o carimbo recusa acertar menos que a versão anterior
+      - name: Conferência da IA do WhatsApp
+        if: contains(format(' {0} ', inputs.funcoes), ' zap_plantao ')
+        env:
+          SEM_CONFERENCIA: ${{ inputs.sem_conferencia }}
+        run: |
+          c=crm/fase2/testes/funcoes/casos_ia/_conferencia.json
+          h=$(sha256sum crm/fase2/zap_plantao/index.ts | cut -d' ' -f1)
+          if [[ -f "$c" ]] && grep -q "\"$h\"" "$c"; then echo "conferido: $(tr -d '\n ' < "$c")"; exit 0; fi
+          if [[ "$SEM_CONFERENCIA" == "true" ]]; then echo "::warning::zap_plantao publicado SEM conferência (pedido de urgência)"; exit 0; fi
+          echo "::error::zap_plantao sem conferência do código atual: rode o harness_ia.mjs pela assinatura e grave o carimbo (--carimbar)"; exit 1
       - uses: supabase/setup-cli@v1
       - name: Publicar
         env:

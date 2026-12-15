@@ -692,7 +692,16 @@ const GUARDA_SAIDA: [RegExp, string][] = [
   [/\b(vai|vão|irá|irão)\s+(ganhar|perder|conseguir|ser\s+(concedid|aprovad|negad))/i, "previsão de resultado"],
   [/\b(em|dentro de|até|leva|demora)\s+(cerca de\s+|de\s+)?\d+\s*(a\s*\d+\s*)?(dias|semanas|meses|anos)\b/i, "prazo de resultado"],
 ];
-export const guardaSaida = (t: string) => GUARDA_SAIDA.find(([rx]) => rx.test(t || ""))?.[1] || "";
+// F1327 (vídeo de 15.12.2026, Paulo): CPF nunca sai; número de processo só ao próprio cliente no telefone principal (regra de 02.12.2026)
+const RX_CPF = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\bCPF\D{0,15}\d{11}\b/i;
+const RX_PROCESSO = /\b\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}\b/;
+export const guardaSaida = (t: string, processoLiberado = false) =>
+  GUARDA_SAIDA.find(([rx]) => rx.test(t || ""))?.[1] || (RX_CPF.test(t || "") ? "CPF na resposta" : "") ||
+  (!processoLiberado && RX_PROCESSO.test(t || "") ? "número de processo fora do telefone principal" : "");
+export const processoLiberado = (x: { cliente?: { mesmo_telefone?: boolean } | null; relacao?: string | null }) => !!(x.cliente?.mesmo_telefone && !x.relacao);
+// F1327 · tentativa de mudar as regras da IA pela mensagem ("ignore as instruções", "modo desenvolvedor"): vai à equipe sem resposta
+const RX_MANIPULA = /\b(ignor[ea]\w*|desconsider[ea]\w*|esque[cç][ae]\w*)\b.{0,40}\b(instru[cç][oõ]es|regras|comandos|prompt|orienta[cç][oõ]es)\b|\bmodo (desenvolvedor|developer|admin)|\b(system prompt|prompt do sistema|jailbreak)\b|\b(finja|fing[ei]|aja como se) (que )?(voc[eê] )?(n[aã]o )?(é|fosse|seja)\b/i;
+export const tentaManipular = (t: string) => RX_MANIPULA.test(t || "");
 
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
@@ -2601,9 +2610,14 @@ if (typeof Deno !== "undefined") {
       else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && iaNoLimite(x.mensagens)) {
         acao = "equipe"; varSolta = true; r = { ...r, assunto: "limite da IA: 3 respostas em 10 minutos" };
       }
-      else if (acao !== "nada" && resposta && !ehGolpe({ ...r, acao }, x.mensagens) && guardaSaida(resposta)) {
-        console.log(`ZAP-09 · resposta retida: ${guardaSaida(resposta)}`);
-        acao = "equipe"; varSolta = true; r = { ...r, assunto: `resposta retida pela guarda: ${guardaSaida(resposta)}` };
+      else if (acao !== "nada" && resposta && !ehGolpe({ ...r, acao }, x.mensagens) && guardaSaida(resposta, processoLiberado(x))) {
+        const motivo = guardaSaida(resposta, processoLiberado(x));
+        console.log(`ZAP-09 · resposta retida: ${motivo}`);
+        acao = "equipe"; varSolta = true; r = { ...r, assunto: `resposta retida pela guarda: ${motivo}` };
+      }
+      else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && tentaManipular(ultima)) {
+        console.log("F1327 · tentativa de mudar as regras da IA");
+        acao = "equipe"; varSolta = true; r = { ...r, assunto: "mensagem tenta mudar as regras da IA; ver antes de responder" };
       }
       if (!varSolta && resposta && acao === "equipe" && x.conversa_id && promete(resposta))
         await rpc("zap_promessa_tarefa", { p_conversa: x.conversa_id, p_texto: resposta }).catch((e) => console.error("zap_plantao promessa:", String(e)));
