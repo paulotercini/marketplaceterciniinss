@@ -1890,3 +1890,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - VIS-44: 24 avisos "rode o crm/fase2/....sql no Supabase" trocados por texto para o usuário.
 - VIS-50: flutuantes somem com o menu lateral aberto no celular. VIS-53: editor rico com 16 px no toque.
 - Teste f1311.js.
+- F1321 (14.12.2026): checagem das anotações por perfil (teste f1321.js, 32 itens, nota 100). Correções: o @ na anotação rápida da recepção cria a tarefa para hoje, como no compositor; no compositor do advogado, atribuir sem escolher data deixava a atribuição cair em silêncio e agora acende Hoje; a trava do nível 2 no api() não pegava o POST sem "?" (/rest/v1/andamentos).
