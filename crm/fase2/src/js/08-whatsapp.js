@@ -1248,6 +1248,9 @@ function pintarListaZap(){
   let lista;
   if(zapFiltro==="retornos"){
     lista = cs.sort((a,b)=>(retornoDe(a).quando<retornoDe(b).quando?-1:1)).map(c=>cartaoConversa(c)).join("");
+  } else if(zapFiltro==="24h" || zapFiltro==="semresp"){
+    // ZAP-04 · quem espera há mais tempo vem primeiro
+    lista = cs.sort((a,b)=>(a.ultima_entrada_em<b.ultima_entrada_em?-1:1)).map(c=>cartaoConversa(c)).join("");
   } else {
     const hj = hoje(), ont = dataSP(new Date(Date.now()-864e5).toISOString());
     const grupo = c => buscando && !aberta(c) ? "Encerradas" : c.fixada ? "Fixadas" : !c.ultima_em ? "Antes" : dataSP(c.ultima_em)===hj ? "Hoje"
