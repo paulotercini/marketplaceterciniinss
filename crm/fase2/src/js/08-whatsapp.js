@@ -979,7 +979,13 @@ async function renderWhats(){ zapAbaAuto = true;
 }
 
 let zapLidaInteira = 0;
+// NUC-05 · a volta de 6 s não empilha: com o banco lento, a leitura seguinte espera a anterior terminar
+let _zapRecarga = null;
 async function recarregarZap(silencioso){
+  if(silencioso && _zapRecarga) return _zapRecarga;
+  return (_zapRecarga = recarregarZapJa(silencioso).finally(()=>{ _zapRecarga = null; }));
+}
+async function recarregarZapJa(silencioso){
   // NUC-05 · na volta silenciosa de 6 s, lê só as conversas alteradas desde a última leitura; a lista inteira
   // sai na abertura e a cada 5 min (conversa apagada some nessa leitura completa)
   const marca = zapConvs && zapConvs.length ? zapConvs.reduce((m, c)=>c.alterado_em > m ? c.alterado_em : m, "") : "";
