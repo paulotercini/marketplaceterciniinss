@@ -5030,8 +5030,6 @@ html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:
 .passo-ck{display:block;margin-top:6px}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
-</style>
-</head>
 /* F1293 · Saúde das integrações */
 .saude-tab{width:100%;border-collapse:collapse;font-size:13px}
 .saude-tab th,.saude-tab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
@@ -5039,3 +5037,5 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
 .saude-ok{background:var(--p-verde-2);color:var(--feito)}
 .saude-atrasado,.saude-atencao{background:var(--p-ambar-5);color:var(--p-laranja-37)}
 .saude-parado{background:var(--p-vermelho-2);color:var(--venc)}
+</style>
+</head>
