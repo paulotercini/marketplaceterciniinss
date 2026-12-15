@@ -20248,6 +20248,10 @@ function zapVisivel(c){
   const meus = meusSetoresZap();
   return !c.setor_id || !meus.length || meus.includes(c.setor_id);
 }
+// F1323 · um colega respondeu na minha conversa e eu ainda não a abri depois (decisão do Paulo, 15.12.2026)
+const colegaRespZap = c => !!c && !!eu && c.atendente_id===eu.id && c.status!=="resolvida"
+  && !!c.ultima_resposta_por && c.ultima_resposta_por!==eu.id && !!c.ultima_resposta_em
+  && !(c.atendente_viu_em && c.atendente_viu_em >= c.ultima_resposta_em);
 // F1250 · transferida para mim e ainda não aberta por mim depois da transferência
 function transfNovaZap(c){
   const t = c && zapAux.transfMim && zapAux.transfMim.get(c.id);
@@ -20556,7 +20560,7 @@ function pintarListaZap(){
     todas:"Conversas abertas dos colegas; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
   if(!gestor && (zapFiltro==="todas" || zapFiltro==="fim")) zapFiltro = "novas";
-  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c)||aguardaEquipeZap(c))&&!comIaZap(c)
+  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c)||colegaRespZap(c)||aguardaEquipeZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
@@ -20819,13 +20823,15 @@ function cartaoConversa(c){
   // o cartão responde "quem, o quê, de que setor e se tem hora marcada"; o
   // resto das etiquetas fica a um passe de mouse
   const tr = transfNovaZap(c), trDe = tr && D.colPorId.get(tr.por);
-  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
+  const cr = !tr && colegaRespZap(c) && D.colPorId.get(c.ultima_resposta_por);
+  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr||cr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
         <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
       ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
+      ${cr?`<div class="zc-transf">↩ Respondida por ${esc(cr.nome.split(" ")[0])} · ${esc(quandoFalou(c.ultima_resposta_em))}</div>`:""}
       <div class="l3">
         ${at && at.id!==eu.id?(v=>`<span class="zc-at${v&&!v.resp&&!v.viu?" nao":""}" title="${v&&!v.resp?(v.viu?`${esc(at.nome)} abriu a conversa depois da última mensagem`:`${esc(at.nome)} ainda não abriu a conversa depois da última mensagem`):`atendida por ${esc(at.nome)}`}">com ${esc(at.nome.split(" ")[0])}${v&&!v.resp?(v.viu?" · viu":" · não viu"):""}</span>`)(vistoZap(c)):""}${(pl=>pl?`<span class="zc-at" title="plantão de ${esc(pl.nome)} enquanto ${esc(at?.nome||"o titular")} está offline">plantão ${esc(pl.nome.split(" ")[0])}</span>`:"")(plantaoZap(c))}
         ${advDaConversa(c)?`<span class="zc-adv" title="advogado responsável: ${esc(advDaConversa(c))}">${esc(advDaConversa(c).split(" ")[0])}</span>`:""}
