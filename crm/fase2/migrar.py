@@ -22,7 +22,7 @@ Mapeamento (decisões de ago/2026):
   - Anti-eco: blocos idênticos a andamentos criados no app (mesmo caso, dia e
     texto) são pulados, para a escrita dupla não duplicar.
 """
-import argparse, datetime, hashlib, json, os, pathlib, re, sys, unicodedata, urllib.request, urllib.error, uuid
+import argparse, collections, datetime, hashlib, json, os, pathlib, re, sys, unicodedata, urllib.request, urllib.error, uuid
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ENTRADA = RAIZ / "data" / "crm.json"
@@ -997,6 +997,25 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
     return pc_patch, l_patch, resto
 
 
+MASSA_RODADA = 20      # TDO-02 · casos novos por rodada acima disso: a rodada não cria nenhum
+MASSA_CLIENTE = 3      # TDO-02 · casos novos do mesmo cliente acima disso: os dele ficam de fora
+
+
+def trava_criacao_em_massa(casos, novas, id_antes):
+    """TDO-02 (auditoria independente, 14.12.2026) · o incidente de 23/11 criou 2.508 casos de um cliente em
+    nove horas. Caso novo é o da tarefa que o banco não conhece e que nada adotou (id igual ao do mapa).
+    Devolve (ids a segurar nesta rodada, motivo)."""
+    novos = [k for k in casos if k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))]
+    if len(novos) > MASSA_RODADA:
+        return {k["id"] for k in novos}, f"{len(novos)} casos novos numa rodada (limite {MASSA_RODADA})"
+    por_cli = collections.Counter(k.get("cliente_id") for k in novos if k.get("cliente_id"))
+    demais = {c for c, n in por_cli.items() if n > MASSA_CLIENTE}
+    if demais:
+        return ({k["id"] for k in novos if k.get("cliente_id") in demais},
+                f"{max(por_cli[c] for c in demais)} casos novos do mesmo cliente numa rodada (limite {MASSA_CLIENTE})")
+    return set(), ""
+
+
 def tirar_casos(mapa, ids):
     """Tira do mapa os casos e o que pende deles (andamentos, eventos, tarefas, pagamentos)."""
     mapa["casos"] = [k for k in mapa.get("casos") or [] if k["id"] not in ids]
@@ -1363,6 +1382,8 @@ RE_VALOR_NUM = re.compile(r"(?<![\w@*.=/#-])(\d{2,7})(?![\w@*%-])")
 RE_URL = re.compile(r"\S+://\S*")
 RE_FONE = re.compile(r"\(?\b\d{2}\)?[\s.-]*9?\d{4}[\s.-]?\d{4}\b")
 RE_DIGITOS = re.compile(r"\d+(?:[./-]\d+)*")
+# TDO-03 · ano solto ou mês/ano ("concedido em 2026", "até janeiro de 2027", "a partir de 10/2023") não é valor
+RE_ANO = re.compile(r"\b(?:\d{1,2}/)?(?:19[5-9]\d|20\d{2})\b")
 VALOR_MAX = 500_000      # parcela acima disso é número lido como valor
 
 
@@ -1393,7 +1414,7 @@ def valor_do_item(texto):
     if m:
         v = _num_br(m.group(1))
     else:
-        t = RE_DATA_PARCIAL.sub(" ", _sem_numeros_longos(t))
+        t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
         ns = [n for n in (_num_br(x) for x in RE_VALOR_NUM.findall(t)) if n]
         v = max(ns) if ns else None
     return v if v and v <= VALOR_MAX else None
@@ -1744,6 +1765,9 @@ def subir_rest(mapa):
                 print(f"  casos reconhecidos pela marca no corpo: {nm}")
         except Exception as e:  # noqa: BLE001  a marca é melhoria; não derruba a sincronização
             print("  aviso: leitura da marca falhou:", e)
+    # F1288 · TDO-02 · o id de cada caso antes de remapear e adotar: o que continuar igual e vier de tarefa nova é caso novo
+    id_antes = {k.get("todo_task_id"): k["id"] for k in mapa.get("casos") or [] if k.get("todo_task_id")}
+    novas_tids = novas if ex is not None else set(id_antes) - set(trocas)
     n = remapear_casos(mapa, trocas)
     if n:
         print(f"  casos remapeados para ids já existentes: {n}")
@@ -2166,6 +2190,22 @@ def subir_rest(mapa):
               f"{len(mapa['lembretes'])} lembrete(s) de Aposentadorias Futuras "
               "esperando o schema_por_em_dia.sql")
         mapa["lembretes"] = []
+
+    # TDO-02 · trava de criação em massa: os casos novos ficam fora da rodada, e o Paulo é avisado uma vez por dia.
+    # Liberação do dia: config_app trava_massa_liberada com valor JSON "AAAA-MM-DD" (entre aspas).
+    segurar_massa, motivo = trava_criacao_em_massa(mapa.get("casos") or [], novas_tids, id_antes)
+    if segurar_massa:
+        dia = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat()
+        if _cfg_ler(url, chave, "trava_massa_liberada") == dia:
+            print(f"  trava de criação em massa liberada hoje: {motivo}")
+        else:
+            tirar_casos(mapa, segurar_massa)
+            print(f"  TRAVA de criação em massa: {motivo}; {len(segurar_massa)} caso(s) fora desta rodada")
+            if _cfg_ler(url, chave, "trava_massa_aviso") != dia:
+                _cfg_gravar(url, chave, "trava_massa_aviso", dia)
+                _mencionar(url, chave, paulo,
+                           f"Sincronização do To Do: {motivo}. Os casos novos não foram criados. "
+                           "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje.")
 
     # anti-eco: o que o app já criou (poucas linhas — só origem='app', mas o
     # dia em que passarem de 1000 o corte silencioso duplicaria os blocos)

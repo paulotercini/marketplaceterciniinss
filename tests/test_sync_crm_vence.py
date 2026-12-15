@@ -105,6 +105,10 @@ def test_nome_do_crm_vence_e_o_provisorio_conta_como_vazio():
     "30% dos atrasados",                                            # percentual
     "R$ 1.234.567,89",                                              # acima de R$ 500 mil
     "R$ 500.000,01",
+    "Falta pagar sobre o benefício que foi concedido em 2026",      # TDO-03 · ano não é valor
+    "Honorários 30% do que receber até janeiro de 2027",
+    "20% do que receber até dezembro de 2024",
+    "Irá pagar 20% dos 3 meses que foram concedidos a partir de 10/2023",
 ])
 def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     assert migrar.valor_do_item(texto) is None
