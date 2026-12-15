@@ -48,17 +48,21 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
   CONFIG.ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoZHlhdHFhZWJwenVmcmlkd2toIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTM2OTcsImV4cCI6MjEwMTIyOTY5N30.JuGvGSbe25ilADjOvSznUna9dFgJwaKedgrJEpytYSI";
 })();
 // F976 · erro de tela vai ao banco (erros_tela), para localizar travamentos que o servidor não vê.
-// shortcut: até 20 por carga da página, sem fila offline; ampliar se o volume exigir.
-let errosEnviados = 0;
+// F1293 (NUC-06) · mensagem repetida conta uma vez; vai com a versão do CRM; o aviso de falha mostrado
+// ao usuário (catch que vira aviso) também entra, porque era a maior parte das falhas perdidas.
+// shortcut: até 50 mensagens distintas por carga da página, sem fila offline; ampliar se o volume exigir.
+const errosVistos = new Set();
+const versaoCRM = () => ((document.querySelector(".versao")||{}).textContent||"").replace(/[^\d.]/g,"");
 function registrarErroTela(msg, onde){
-  if(faltaConfig() || errosEnviados >= 20) return;
-  errosEnviados++;
+  const chave = String(msg||"").slice(0,200);
+  if(faltaConfig() || errosVistos.has(chave) || errosVistos.size >= 50) return;
+  errosVistos.add(chave);
   try{
     fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
       headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
         Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
       body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
-        tela:location.hash.slice(0,200), navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+        tela:location.hash.slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
@@ -358,6 +362,7 @@ function aviso(msg, som=true, naColeta=false){
   const el = document.getElementById("aviso");
   clearTimeout(_desfazerTimer); _desfazer = null;
   el.innerHTML = htmlAviso(msg); el.classList.remove("com-bt"); el.classList.add("on");
+  if(/^(Não foi possível|Erro|Falha)/i.test(String(msg))) registrarErroTela(msg, "aviso");   // F1293
   el.style.pointerEvents = "none";
   setTimeout(()=>el.classList.remove("on"), 2600);
   if(som) plim("suave");
