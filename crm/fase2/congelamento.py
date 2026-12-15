@@ -94,6 +94,13 @@ def vespera_de(sha, inicio=None):
     return v
 
 
+def _patch(de, para, arq):
+    """patch-id sem contexto da mudança de `de` para `para` no arquivo (revert = mesma mudança ao contrário)."""
+    d = _git("diff", "-U0", "--no-renames", de, para, "--", arq)
+    r = subprocess.run(["git", "patch-id", "--stable"], input=d, capture_output=True, text=True, check=True)
+    return r.stdout.split()[0] if r.stdout.strip() else None
+
+
 def estado_da_main(sha):
     """(véspera, {arquivo do CRM mudado: commits que decidem}). Erro do git propaga (falha fechada)."""
     vespera = vespera_de(sha)
@@ -108,8 +115,9 @@ def estado_da_main(sha):
         for c, arqs in commits:
             if a not in arqs:
                 continue
-            if revertidos[c] & {h for _, h in hist}:   # revert por mensagem: tira o revertido, mesmo com outro no meio
-                hist = [(b, h) for b, h in hist if h not in revertidos[c]]
+            alvo = [h for _, h in hist if h in revertidos[c] and _patch(c, c + "^1", a) == _patch(h + "^1", h, a)]
+            if alvo:   # revert por mensagem que desfaz exatamente o revertido neste arquivo, mesmo com outro no meio
+                hist = [(b, h) for b, h in hist if h not in alvo]
                 continue
             b = _blob(c, a)
             if b == base:                            # revert pelo conteúdo: volta à véspera
@@ -165,6 +173,10 @@ if __name__ == "__main__":
                         os.remove(a)
                 print(f"::warning::Congelamento: {len(fora)} arquivo(s) do CRM rodam na versão de {vespera[:8]} (véspera): "
                       f"{', '.join(fora[:5])}. Commits sem [urgente] ainda não revertidos: {', '.join(frios)}.")
+                presos = sorted({c[:8] for a in fora for c in por_arquivo[a] if urgente(_titulo(c))})
+                if presos:   # o urgente que divide o arquivo com um frio não sai até o frio ser revertido
+                    print(f"::error::Congelamento: os commits [urgente] {', '.join(presos)} ficaram retidos junto com "
+                          f"os frios {', '.join(frios)}; reverta os frios para publicá-los.")
             elif fora:
                 _erro(f"{len(fora)} arquivo(s) do CRM mudados sem [urgente] na main, ex.: {fora[0]} (commits {', '.join(frios)}). "
                       "Reverta o PR ou aguarde 04/01 (deploy-pages e migrações rodam sozinhos às 08h; ponte, agenda e funções, por Run workflow); "

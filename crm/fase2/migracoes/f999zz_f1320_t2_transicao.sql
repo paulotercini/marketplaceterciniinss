@@ -135,8 +135,10 @@ begin
   -- da recusa). Recusa = senha trocada ou acesso revogado: só o login do Paulo resolve. Rodada parada aparece acima.
   begin
     select nullif(valor,'')::jsonb into v_ge from config_app where chave = 'graph_estado';
+  exception when others then v_ge := null; end;      -- valor ilegível não derruba o monitor
+  begin
     v_ge_em := (v_ge->>'em')::timestamptz;
-  exception when others then v_ge := null; v_ge_em := null; end;   -- valor ilegível não derruba o monitor
+  exception when others then v_ge_em := null; end;   -- data ilegível não apaga a recusa (ok=false)
   begin
     select max(atualizado_em) into v_graph from graph_token;
   exception when others then v_graph := null; end;                  -- graph_token é opcional (schema_graph_token.sql)

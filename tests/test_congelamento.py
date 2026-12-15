@@ -128,7 +128,8 @@ def test_linha_de_comando_git_e_fixar(tmp_path, monkeypatch):
     assert r.returncode == 0 and (tmp_path / "crm/a.js").read_text() == "1" and not (tmp_path / "crm/novo.js").exists()
     # chave de emergência do administrador
     assert run("--git", sha, e={**env, "CONGELAMENTO_DESLIGADO": "sim"}).returncode == 0
-    # porteiro da véspera: o PR da janela que desloca a data no próprio script não desliga a barreira
+    # porteiro da véspera: o PR da janela que desloca INICIO/FIM no próprio script não desliga a barreira
+    # (JANELA_PORTEIRO fica de fora de propósito; mexer nele exige [urgente] no PR, limite aceito)
     g("checkout", "-q", "--", ".")
     s = (tmp_path / "crm/fase2/congelamento.py").read_text().replace("dt.date(2026, 12, 24), dt.date(2027, 1, 3)\n", "dt.date(2030, 1, 1), dt.date(2030, 1, 2)\n", 1)
     assert "2030" in s
@@ -197,3 +198,13 @@ def test_revert_com_urgente_no_meio(tmp_path, monkeypatch):
     _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
     tit = lambda sha: g("log", "-1", "--format=%s", sha)
     assert c.barrados(dt.date(2026, 12, 27), pa, tit) == []   # o revert tira o frio; fica só o urgente
+
+
+def test_revert_com_edicao_a_mais_continua_barrado(tmp_path, monkeypatch):
+    g, commit = _repo(tmp_path, monkeypatch)
+    commit("crm/app.html", "1\n2\n3\n", "base", "2026-12-20T10:00:00-03:00")
+    frio = commit("crm/app.html", "1f\n2\n3\n", "F9999 frio (#1)", "2026-12-26T10:00:00-03:00")
+    commit("crm/app.html", "1\n2\n3x\n", f'Revert "F9999 frio (#1)"\n\nThis reverts commit {frio}.', "2026-12-26T11:00:00-03:00")
+    _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
+    tit = lambda sha: g("log", "-1", "--format=%s", sha)
+    assert c.barrados(dt.date(2026, 12, 27), pa, tit) == ["crm/app.html"]   # o revert que traz edição nova não libera
