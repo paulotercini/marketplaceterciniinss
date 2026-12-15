@@ -1091,13 +1091,20 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
         quais = ("Nenhum caso novo foi criado nesta rodada" if tipo == "rodada"
                  else "Os casos novos não foram criados para: "
                  + ", ".join(sorted(str(nomes.get(c) or c) for c in seg_cli)))
-        if paulo and set(chaves) - set(avisos) and _mencionar(
-                url, chave, paulo, f"Sincronização do To Do: {motivo}. {quais}. "
-                                   "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
+        if paulo and set(chaves) - set(avisos):
+            # o registro vem antes da menção: se não grava, não menciona (nada de repetir a cada 10 minutos);
+            # se a menção falha, o registro volta e a rodada seguinte tenta de novo
             try:
                 _cfg_gravar(url, chave, "trava_massa_aviso", {"dia": dia, "motivos": sorted(set(avisos) | set(chaves))})
             except Exception as e:   # noqa: BLE001
-                print(f"::warning::aviso da trava não gravado ({type(e).__name__}); a menção pode se repetir")
+                print(f"::warning::aviso da trava não gravado ({type(e).__name__}); Paulo não foi mencionado")
+            else:
+                if not _mencionar(url, chave, paulo, f"Sincronização do To Do: {motivo}. {quais}. "
+                                  "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
+                    try:
+                        _cfg_gravar(url, chave, "trava_massa_aviso", {"dia": dia, "motivos": avisos})
+                    except Exception:   # noqa: BLE001
+                        print("::warning::menção da trava não gravada e registro não desfeito")
     criados = {c: t for c, t in por_cli.items() if c not in seg_cli}
     if criados:
         for c, t in criados.items():
@@ -1519,10 +1526,12 @@ def valor_do_item(texto):
     t = RE_URL.sub(" ", RE_DATA_BR.sub(" ", texto or ""))
     m = RE_VALOR_RS.search(t) or RE_VALOR_DEC.search(t)
     p = None if m else RE_VALOR_PONTO.search(t)
+    if p and RE_ANO_SOLTO.match(p.group(1)) and not p.group(1).endswith(".00"):
+        t, p = t.replace(p.group(1), " "), None
     if m:
         v = _num_br(m.group(1))
     elif p:
-        v = float(p.group(1))   # "2025.00": centavos com ponto
+        v = float(p.group(1))   # "2025.00": centavos com ponto ("2025.12", ano.mês, saiu acima)
     else:
         t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
         achados = RE_VALOR_NUM.findall(t)

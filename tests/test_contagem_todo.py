@@ -187,3 +187,30 @@ def test_tdo02_falha_fechada_avisa_uma_vez_por_dia(monkeypatch):
          "pagamentos": [], "tarefas": []}
     migrar.aplicar_trava_massa("u", "c", m, {"1"}, {"1": "k1"}, "p", "2026-12-16")
     assert len(mencoes) == 1
+
+
+def test_tdo02_registro_do_aviso_antes_da_mencao(monkeypatch):
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "crm" / "fase2"))
+    import migrar
+    cfg, mencoes, ok = {}, [], {"grava": False, "menciona": True}
+    monkeypatch.setattr(migrar, "_cfg_ler_estrito", lambda u, c, n: cfg.get(n))
+    monkeypatch.setattr(migrar, "_liberada_hoje", lambda *a: False)
+    def grava(u, c, n, v):
+        if n == "trava_massa_aviso" and not ok["grava"]:
+            raise RuntimeError()
+        cfg[n] = v
+    monkeypatch.setattr(migrar, "_cfg_gravar", grava)
+    monkeypatch.setattr(migrar, "_mencionar", lambda u, c, p, t: ok["menciona"] and (mencoes.append(t) or True))
+    def rodada():
+        m = {"casos": [{"todo_task_id": str(i), "cliente_id": "A", "id": f"k{i}"} for i in range(4)],
+             "andamentos": [], "eventos": [], "pagamentos": [], "tarefas": []}
+        migrar.aplicar_trava_massa("u", "c", m, {str(i) for i in range(4)}, {str(i): f"k{i}" for i in range(4)}, "p", "2026-12-15")
+    rodada(); rodada()
+    assert mencoes == []                                  # sem registro, sem menção repetida
+    ok.update(grava=True, menciona=False)
+    rodada()
+    assert cfg["trava_massa_aviso"]["motivos"] == []      # menção falhou: registro desfeito
+    ok["menciona"] = True
+    rodada(); rodada()
+    assert len(mencoes) == 1 and cfg["trava_massa_aviso"]["motivos"] == ["cliente:A"]
