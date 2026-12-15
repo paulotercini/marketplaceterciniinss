@@ -1064,6 +1064,15 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
         tirar_casos(mapa, segurar)
         print(f"::warning::trava de criação em massa: configuração ilegível ({type(e).__name__}); "
               f"{len(segurar)} caso(s) novo(s) esperam a próxima rodada")
+        agora = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
+        # sem configuração não há onde lembrar o aviso: apenas a rodada das 8h13 avisa, uma vez por dia
+        if segurar and paulo and agora.hour == 8 and agora.minute < 30:
+            try:
+                _mencionar(url, chave, paulo, f"Sincronização do To Do: a configuração da trava de criação em massa "
+                                              f"não pôde ser lida; {len(segurar)} caso(s) novo(s) aguardam. "
+                                              "Peça ao Claude para conferir.")
+            except Exception:   # noqa: BLE001
+                pass
         return segurar
     if segurar and _liberada_hoje(url, chave, dia):
         print(f"  trava de criação em massa liberada hoje: {motivo}")
@@ -1073,8 +1082,10 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
         tirar_casos(mapa, segurar)
         print(f"  TRAVA de criação em massa: {motivo}; {len(segurar)} caso(s) fora desta rodada")
         chaves = ["rodada"] if tipo == "rodada" else sorted(f"cliente:{c}" for c in seg_cli)
+        nomes = {c.get("id"): c.get("nome") for c in mapa.get("clientes") or []}
         quais = ("Nenhum caso novo foi criado nesta rodada" if tipo == "rodada"
-                 else "Os casos novos desse cliente não foram criados")
+                 else "Os casos novos não foram criados para: "
+                 + ", ".join(sorted(str(nomes.get(c) or c) for c in seg_cli)))
         if paulo and set(chaves) - set(avisos) and _mencionar(
                 url, chave, paulo, f"Sincronização do To Do: {motivo}. {quais}. "
                                    "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
@@ -1089,7 +1100,7 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
         try:
             _cfg_gravar(url, chave, "trava_massa_dia", {"dia": dia, "clientes": ja_hoje})
         except Exception as e:   # noqa: BLE001
-            print(f"  aviso: contagem da trava não gravada ({type(e).__name__})")
+            print(f"::warning::contagem da trava não gravada ({type(e).__name__})")
     return segurar
 
 
@@ -1468,6 +1479,7 @@ _MES = (r"\b(?:jan(?:eiro)?|fev(?:ereiro)?|mar(?:ço|co)?|abr(?:il)?|mai(?:o)?|j
         r"|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)\b\.?\s*(?:de\s+|/\s*)?")
 _ANO_RECENTE = r"20(?:1[5-9]|2\d|3[0-5])\b"
 RE_ANO = re.compile(r"\b(?:[12]?\d|3[01])\s*(?:de\s+|/\s*)" + _MES + "(?:" + _ANO_RECENTE + ")?"   # "15 de março de 2026": o dia também
+                    + r"|\b(?:[12]?\d|3[01])\s+" + _MES + _ANO_RECENTE   # "15 mar 2026" (sem "de", apenas com o ano)
                     + r"|\b\d{1,2}[/.](?:19[5-9]\d|20\d{2})\b|\b\d{1,2}[/.]\d{1,2}\s+" + _ANO_RECENTE + "|" + _MES + _ANO_RECENTE
                     + r"|\b(?:em|até|ate|desde|de|ano|dib|der|dip|ref\.?|referente\s+a|para|durante|retroativo"
                     r"|compet[êe]ncia|vencimento|exerc[íi]cio)\s*:?\s+" + _ANO_RECENTE
@@ -1505,7 +1517,7 @@ def valor_do_item(texto):
     else:
         t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
         achados = RE_VALOR_NUM.findall(t)
-        # TDO-03 · ano recente solto (2015 a 2035) nunca é o valor; "pagou 2000" e "2.025" seguem valor
+        # TDO-03 · ano recente solto (2015 a 2035) nunca é o valor; "pagou 2000" segue valor
         achados = [x for x in achados if not RE_ANO_SOLTO.match(x)]
         ns = [n for n in (_num_br(x) for x in achados) if n]
         v = max(ns) if ns else None

@@ -133,3 +133,35 @@ def test_tdo02_liberacao_aceita_data_com_ou_sem_aspas(monkeypatch):
         assert migrar._liberada_hoje("u", "c", "2026-12-15")
     monkeypatch.setattr(migrar, "_rest", lambda *a, **k: (_ for _ in ()).throw(RuntimeError()))
     assert not migrar._liberada_hoje("u", "c", "2026-12-15")
+
+
+def test_tdo02_rodada_acima_de_20_liberacao_nome_e_contagem_nao_gravada(monkeypatch):
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "crm" / "fase2"))
+    import migrar
+    cfg, mencoes = {}, []
+    monkeypatch.setattr(migrar, "_cfg_ler_estrito", lambda u, c, n: cfg.get(n))
+    monkeypatch.setattr(migrar, "_mencionar", lambda u, c, p, t: mencoes.append(t) or True)
+    monkeypatch.setattr(migrar, "_liberada_hoje", lambda u, c, d: cfg.get("trava_massa_liberada") == d)
+    def grava(u, c, n, v):
+        if n == "trava_massa_dia":
+            raise RuntimeError()
+        cfg[n] = v
+    monkeypatch.setattr(migrar, "_cfg_gravar", grava)
+    def mapa(n, cli=lambda i: f"C{i}"):
+        cs = [{"todo_task_id": str(i), "cliente_id": cli(i), "id": f"k{i}", "origem_lista": "🌻 INSS"} for i in range(n)]
+        return {"casos": cs, "clientes": [{"id": "A", "nome": "Cliente Teste"}], "andamentos": [], "eventos": [],
+                "pagamentos": [], "tarefas": []}
+    antes = lambda m: {c["todo_task_id"]: c["id"] for c in m["casos"]}
+    m = mapa(21)
+    assert len(migrar.aplicar_trava_massa("u", "c", m, {str(i) for i in range(21)}, antes(m), "p", "2026-12-15")) == 21
+    assert m["casos"] == [] and "Nenhum caso novo" in mencoes[0]
+    cfg["trava_massa_liberada"] = "2026-12-15"
+    m = mapa(21)
+    # liberada: cria, e a falha ao gravar a contagem não derruba a rodada
+    assert migrar.aplicar_trava_massa("u", "c", m, {str(i) for i in range(21)}, antes(m), "p", "2026-12-15") == set()
+    assert len(m["casos"]) == 21
+    del cfg["trava_massa_liberada"]
+    m = mapa(4, cli=lambda i: "A")
+    migrar.aplicar_trava_massa("u", "c", m, {str(i) for i in range(4)}, antes(m), "p", "2026-12-16")
+    assert "Cliente Teste" in mencoes[-1]
