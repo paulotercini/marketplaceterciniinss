@@ -1119,9 +1119,10 @@ assert.match(regras(), /nunca copie o nome do ato do portal/);
   assert.equal(d.assinatura, "*Dra. Amanda Garcez:*");
   assert.match(d.resposta, /transferir a sua conversa para a Dra. Amanda/);
   assert.match(f("falar com o Dr. Marcos", null, advs, em("09:30")).resposta, /não está disponível no momento, mas já foi comunicado/);
-  assert.match(f("falar com a Dra. Amanda", null, advs, em("16:00")).resposta, /somente amanhã.*3242-2908.*equipe/);
-  assert.match(f("falar com o advogado", "*Dr. Paulo Tercini:*", advs, new Date("2026-12-04T18:00:00-03:00")).resposta, /segunda-feira, 07\/12/);
-  assert.match(f("falar com o Dr. Paulo", null, advs, new Date("2026-12-23T18:00:00-03:00")).resposta, /segunda-feira, 04\/01/);
+  assert.match(f("falar com a Dra. Amanda", null, advs, em("16:00")).resposta, /maior brevidade possível.*3242-2908.*equipe/);
+  // W1 · nenhuma data de retorno fora do expediente nem no recesso
+  for (const q of [em("16:00"), new Date("2026-12-04T18:00:00-03:00"), new Date("2026-12-23T18:00:00-03:00")])
+    assert.doesNotMatch(f("falar com o Dr. Paulo", null, advs, q).resposta, /amanhã|próximo dia útil|\d{2}\/\d{2}/);
   assert.equal(f("falar com o advogado", null, advs, em("10:00")), null, "sem advogado conhecido, segue a IA");
   assert.ok(!diaUtil("2027-02-08") && !diaUtil("2026-12-25") && diaUtil("2026-12-07"));
 }
@@ -1138,8 +1139,8 @@ console.log("F1020 ok");
   const tarde = new Date("2026-12-23T18:00:00-03:00");
   assert.match(f("falar com o Dr. Paulo", null, advs, tarde, fe).resposta, /maior brevidade possível.*3242-2908/, "agenda sem data aberta");
   assert.doesNotMatch(f("falar com o Dr. Paulo", null, advs, tarde, fe).resposta, /próximo dia útil|amanhã/);
-  assert.match(f("falar com o Dr. Paulo", null, advs, tarde, { ...fe, abertaDesde: "2027-01-04" }).resposta, /segunda-feira, 04\/01/);
-  assert.match(f("falar com o Dr. Paulo", null, advs, new Date("2026-12-04T18:00:00-03:00"), fe).resposta, /segunda-feira, 07\/12/);
+  assert.match(f("falar com o Dr. Paulo", null, advs, tarde, { ...fe, abertaDesde: "2027-01-04" }).resposta, /maior brevidade/);
+  assert.match(f("falar com o Dr. Paulo", null, advs, new Date("2026-12-04T18:00:00-03:00"), fe).resposta, /maior brevidade/);
   assert.match(f("falar com o Dr. Paulo", null, advs, tarde, { ...fe, ate: "" }).resposta, /maior brevidade/, "fechado até nova ordem não trava");
   console.log("F1060 ok");
 }
@@ -1333,4 +1334,16 @@ console.log("F1202 ok");
   assert.equal(conferirSegredo(null, "abc", true).ok, false);
   assert.equal(conferirSegredo("abc", null, true).ok, false);
   assert.equal(conferirSegredo("abc", "abc", true).ok, true);
+}
+
+{
+  // W1 · limite de 3 respostas da IA em 10 minutos
+  const { iaNoLimite } = await import("../../zap_plantao/index.ts");
+  const agora = Date.parse("2026-12-15T12:00:00Z");
+  const m = (min, bot = true) => ({ direcao: "saida", por_bot: bot, tipo: "texto", texto: "x", momento: new Date(agora - min * 60e3).toISOString() });
+  assert.equal(iaNoLimite([m(1), m(2)], agora), false);
+  assert.equal(iaNoLimite([m(1), m(2), m(9)], agora), true);
+  assert.equal(iaNoLimite([m(1), m(2), m(11)], agora), false, "fora da janela");
+  assert.equal(iaNoLimite([m(1), m(2), m(3, false)], agora), false, "mensagem da equipe não conta");
+  console.log("W1 limite ok");
 }
