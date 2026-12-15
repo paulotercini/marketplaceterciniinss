@@ -72,7 +72,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // ── 1 · a data do To Do é só leitura ───────────────────────────────────────────────
   const l1 = await p.evaluate(c => prazosDoCliente(c).lista.filter(x => x.rotulo === "Prazo do Microsoft To Do").map(x => x.edita), cT.id);
-  const transicao = await p.evaluate(() => emTransicaoTodo());   // F1297 · chave todo_transicao_ate
+  const transicao = await p.evaluate(() => emTransicaoTodo());   // F1311 · chave todo_transicao_ate
   conf("o prazo do To Do não tem campo de data nem Corrigir na transição (edita vazio)", l1.length === 1 && (l1[0] === "") === transicao);
   conf("a regra vale até o último dia da transição e solta depois", await p.evaluate(() => editaPzTodo(true, "x") === (emTransicaoTodo() ? "" : "x") && editaPzTodo(false, "x") === "x"));
   const lV = await p.evaluate(c => prazosDoCliente(c).lista.filter(x => x.rotulo === "Volta à fila").map(x => !!x.edita), cV.id);

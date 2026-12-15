@@ -1,6 +1,6 @@
-// F1297 · lote T2: chave única da transição do To Do (AGD-04), botão Liberar da trava do dia (TDO-02) e a lista
+// F1311 · lote T2: chave única da transição do To Do (AGD-04), botão Liberar da trava do dia (TDO-02) e a lista
 // pessoal do Dr. Marcos (ACE-14). As datas da chave são fixadas no teste (antes e depois de hoje), sem bomba-relógio.
-// Banco simulado e dados fictícios. Uso: node f1297.js
+// Banco simulado e dados fictícios. Uso: node f1311.js
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO } = require("./fixturas");

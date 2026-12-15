@@ -26,16 +26,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # F1297 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027. O script vem do commit anterior
-      # (o merge não muda as próprias datas); "[urgente]" no título do PR (assunto do squash) libera.
+      # F1311 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027. Confere a árvore da main: commit do CRM
+      # da janela sem "[urgente]" no título barra a publicação; fora da janela não faz nada; sem histórico, falha fechada.
       - name: Congelamento do CRM
-        if: github.event_name == 'push'
-        env:
-          ANTES: ${{ github.event.before }}
-        run: |
-          git fetch -q --depth=1 origin "$ANTES" "$GITHUB_SHA" || true
-          git show "$ANTES:crm/fase2/congelamento.py" > /tmp/congelamento.py 2>/dev/null || cp crm/fase2/congelamento.py /tmp/congelamento.py
-          git diff --name-only "$ANTES" "$GITHUB_SHA" | python3 /tmp/congelamento.py "$(git log -1 --format=%s "$GITHUB_SHA")"
+        if: github.event_name != 'pull_request'
+        working-directory: ${{ github.workspace }}
+        run: python3 crm/fase2/congelamento.py --git "$GITHUB_SHA"
       - name: Conferir (sem banco)
         run: python3 crm/fase2/aplicar_migracoes.py --conferir
       - name: Aplicar no Supabase

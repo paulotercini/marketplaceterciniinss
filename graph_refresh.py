@@ -84,7 +84,7 @@ def guardar_token(tok):
 
 
 def marcar_estado(ok, codigo=""):
-    """F1297 (TDO-15): grava config_app.graph_estado para a Saúde das integrações distinguir
+    """F1311 (TDO-15): grava config_app.graph_estado para a Saúde das integrações distinguir
     credencial recusada pela Microsoft (ok=false) de rodada que nem chegou a rodar."""
     if not tem_banco():
         return
@@ -151,7 +151,8 @@ def main():
         if codigo in EXPIRADO and i < len(tentativas) - 1:
             print(f"(o token guardado no banco não vale mais: {codigo} — tentando o do segredo)")
             continue
-        marcar_estado(False, codigo)
+        if codigo in EXPIRADO:   # 5xx/429 é instabilidade da Microsoft, não credencial: a rodada parada já aparece
+            marcar_estado(False, codigo)
         sys.exit(recado + ("\n" + REFAZER if codigo in EXPIRADO else ""))
 
     if not novo.get("access_token"):

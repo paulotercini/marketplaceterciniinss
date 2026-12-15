@@ -1,4 +1,4 @@
--- F1297 (15.12.2026, lote T2 da auditoria independente: AGD-04, TDO-14, TDO-15). Condições da virada To Do → CRM.
+-- F1311 (15.12.2026, lote T2 da auditoria independente: AGD-04, TDO-14, TDO-15). Condições da virada To Do → CRM.
 -- 1. Chave única de transição: config_app.todo_transicao_ate é o último dia em que o To Do vale (padrão 03/01/2027,
 --    decisão do Paulo de 10.12: ponte F859 até 03/01, só CRM a partir de 04/01). O CRM lê a mesma chave para o
 --    Meu Dia, o Planejado, os contadores e a data editável; aqui ela encerra a ponte F859.
@@ -83,6 +83,9 @@ language sql immutable as $$
       or (p_chave like 'zap\_%' and p_chave <> 'zap_comando')
       or p_chave in ('todo_transicao_ate', 'trava_massa_liberada');
 $$;
+-- a política antiga "autenticados" (schema.sql, tudo liberado) anularia o cfg_sensivel por OU; em produção ela já
+-- não existe (cfg_ler/criar/mudar/apagar a substituíram), mas o banco montado do zero ainda a traz
+drop policy if exists autenticados on public.config_app;
 
 create or replace function saude_integracoes() returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
@@ -93,7 +96,7 @@ declare
   v_dj jsonb; v_dj_em timestamptz; v_todo timestamptz; v_col timestamptz; v_zap timestamptz;
   v_push int; v_erros int; r jsonb := '[]'::jsonb;
   v_trans boolean := (now() at time zone 'America/Sao_Paulo')::date <= todo_transicao_ate();
-  v_graph timestamptz; v_atr timestamptz; v_ge jsonb;
+  v_graph timestamptz; v_atr timestamptz; v_ge jsonb; v_ge_em timestamptz;
 begin
   if auth.uid() is not null and not coalesce(sou_ativo(), false) then return '[]'::jsonb; end if;
 
@@ -116,11 +119,13 @@ begin
 
   -- T2 (TDO-15) · credencial da Microsoft: o graph_refresh.py grava graph_estado em cada renovação (ok ou o código
   -- da recusa). Recusa = senha trocada ou acesso revogado: só o login do Paulo resolve. Rodada parada aparece acima.
-  begin select nullif(valor,'')::jsonb into v_ge from config_app where chave = 'graph_estado';
-  exception when others then v_ge := null; end;
+  begin
+    select nullif(valor,'')::jsonb into v_ge from config_app where chave = 'graph_estado';
+    v_ge_em := (v_ge->>'em')::timestamptz;
+  exception when others then v_ge := null; v_ge_em := null; end;   -- valor ilegível não derruba o monitor
   select max(atualizado_em) into v_graph from graph_token;
   r := r || jsonb_build_object('nome','Credencial da Microsoft (To Do)',
-    'ultimo', coalesce(case when v_ge->>'em' ~ '^\d{4}-' then (v_ge->>'em')::timestamptz end, v_graph),
+    'ultimo', coalesce(v_ge_em, v_graph),
     'estado', case when v_ge is not null and (v_ge->>'ok') = 'false' then 'parado' else 'ok' end,
     'detalhe', case when v_ge is not null and (v_ge->>'ok') = 'false'
       then 'a Microsoft recusou a renovação (' || coalesce(v_ge->>'codigo','?') || '). Refazer o login: python3 graph_devflow.py '

@@ -62,7 +62,7 @@ def test_os_dois_vencidos_manda_refazer(monkeypatch, tmp_path):
 
 
 def test_estado_da_credencial_vai_ao_banco(monkeypatch, tmp_path):
-    """F1297 (TDO-15): recusa grava ok=false com o código; renovação boa grava ok=true."""
+    """F1311 (TDO-15): recusa grava ok=false com o código; renovação boa grava ok=true."""
     estados = []
     monta(monkeypatch, tmp_path, no_segredo="a", no_banco="b", vivos=set())
     monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))
@@ -73,3 +73,13 @@ def test_estado_da_credencial_vai_ao_banco(monkeypatch, tmp_path):
     monta(monkeypatch, tmp_path, no_segredo="a", no_banco="b", vivos={"b"})
     g.main()
     assert estados == [(True, "")]
+
+
+def test_instabilidade_da_microsoft_nao_marca_credencial(monkeypatch, tmp_path):
+    estados = []
+    monta(monkeypatch, tmp_path, no_segredo="a", no_banco=None, vivos=set())
+    monkeypatch.setattr(g, "renovar", lambda tok: (None, ("HTTP 503", "Microsoft recusou a renovação (HTTP 503)")))
+    monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))
+    with pytest.raises(SystemExit):
+        g.main()
+    assert estados == []

@@ -1,4 +1,4 @@
-# F1297 (T2 · AGD-04): de 24/12/2026 a 03/01/2027 o PR que toca o CRM fica vermelho, salvo "[urgente]" no título.
+# F1311 (T2 · AGD-04): de 24/12/2026 a 03/01/2027 o PR que toca o CRM fica vermelho, salvo "[urgente]" no título.
 # pull_request_target: o script vem da main (o PR não muda as datas para passar); nada do PR é executado.
 # A barreira de fato está no push da main: deploy-pages.yml e supabase-migracoes.yml não publicam na janela.
 name: Congelamento do CRM
