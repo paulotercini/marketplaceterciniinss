@@ -1,0 +1,28 @@
+# F1320 (T2 · AGD-04): de 24/12/2026 a 03/01/2027 o PR que toca o CRM fica vermelho, salvo "[urgente]" no título.
+# pull_request_target: o script vem da main (o PR não muda as datas para passar); nada do PR é executado.
+# A barreira de fato está na main: deploy-pages, supabase-migracoes, supabase-funcoes, ponte-deploy e agenda-deploy não
+# publicam na janela, e as rotinas crm-* rodam a versão da véspera dos arquivos barrados (congelamento.py).
+name: Congelamento do CRM
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  congelamento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir a janela
+        shell: bash   # pipefail: falha do gh api não vira "liberado"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITULO: ${{ github.event.pull_request.title }}
+        run: |
+          gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?per_page=100" \
+            --paginate --jq '.[] | .filename, (.previous_filename // empty)' | python3 crm/fase2/congelamento.py "$TITULO"

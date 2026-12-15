@@ -462,7 +462,7 @@ async function salvarProcessos(casoId, lista, principalNum){
     await patchCaso(casoId, mudar);
   }catch(e){
     Object.assign(k, antes);
-    aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'processos'");
+    aviso("Não gravou. Tente de novo; se repetir, avise o administrador.");
     return false;
   }
   repintarFicha();

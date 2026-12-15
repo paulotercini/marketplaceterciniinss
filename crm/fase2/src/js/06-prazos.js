@@ -1013,7 +1013,7 @@ function renderAgendaV10(qual){
   // F236 · as menções a mim ficam à parte das outras novidades, logo depois do que vence hoje (a que já
   // aparece no dia como tarefa minha não se repete)
   const naLista = new Set(itens.filter(i=>i.tc && i.data<=util).map(i=>i.andId));
-  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id));
+  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id) && !mencaoAutomatica(m));
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
   const ordL = opcLista("ordem");
   if(ordL==="alfa") itens = [...itens].sort((a,b)=>((a.cli||{}).nome||"").localeCompare((b.cli||{}).nome||"","pt") || (a.data<b.data?-1:a.data>b.data?1:0));

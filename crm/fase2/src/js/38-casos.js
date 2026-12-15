@@ -170,7 +170,7 @@ async function desfechoLembrete(cliId){
       crm:{etapa:"analisado", data_direito:b.data, data_fonte:b.fonte, analise_id:a?a.id:null, precaso_id:pc.id, em:hoje(), quem:eu.id}};
     let l;
     try{ [l] = await api(`/rest/v1/lembretes`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)}); }
-    catch(e){ return aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_lembretes_crm.sql no Supabase — falta a coluna 'crm' em lembretes" : "Não foi possível criar o lembrete — tente de novo"); }
+    catch(e){ return aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível criar o lembrete — tente de novo"); }
     if(!l) return;
     (D.lembretes = D.lembretes||[]).push(l);
     if(!(D.apos||[]).some(x=>x.cliente_id===cliId && x.data===b.data)) await lembrarApos(cliId, "auto", b.data, b.especie, avisoApos(b.data));

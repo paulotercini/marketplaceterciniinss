@@ -1009,6 +1009,8 @@
   body:has(#proc-inteiro) .modal-fundo{z-index:calc(var(--z-janela) + 100)}
   /* F613 · com uma janela aberta, o campo de escrever do celular e os flutuantes não ficam por cima dela */
   body:has(#modal .modal-fundo) .fab-rapida,body:has(#modal .modal-fundo) .fab-sug,body:has(#modal .modal-fundo) #zap-ag,body:has(#modal .modal-fundo) #fab-juntos,body:has(#modal .modal-fundo) .app.celular .escrever{visibility:hidden}
+  /* VIS-50 · com o menu lateral aberto no celular, os flutuantes não ficam sobre a gaveta */
+  body:has(.app.celular.menu-aberto) .fab-rapida,body:has(.app.celular.menu-aberto) .fab-sug,body:has(.app.celular.menu-aberto) #zap-ag,body:has(.app.celular.menu-aberto) #fab-juntos{visibility:hidden}
   /* F613 · no celular a folha do processo inteiro cabe na tela, e o título da peça quebra a linha sem cortar o IA */
   #proc-inteiro .pi-autos,.pl-corpo{overflow-x:auto}#proc-inteiro .pi-peca h4,.pl-corpo .pi-peca h4{overflow-wrap:anywhere}
   /* a caixa aberta da janela do prazo (+ Etapa, Corrigir a data, Detalhes) vem por cima dela, e não atrás */
@@ -2550,13 +2552,17 @@
   .aviso{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);
     background:var(--p-azul-43);color:var(--p-branco);padding:8px 16px;border-radius:8px;font-size:13px;
     box-shadow:var(--sombra-janela);opacity:0;transition:opacity .15s,transform .15s;
-    pointer-events:none;z-index:calc(var(--z-painel) + 39)}
+    pointer-events:none;z-index:calc(var(--z-janela) + 100)}   /* VIS-16 · aviso acima de janelas, paleta e painel */
   .aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .aviso.erro{background:var(--p-vermelho-20);font-weight:600;max-width:min(560px,calc(100vw - 24px))}   /* VIS-01 */
+  .aviso-extra{bottom:74px}   /* VIS-03 · acima do Desfazer */
   /* o aviso (e o Desfazer, que aceita clique por 30 s) não tapa o botão do modal nem o campo de escrever do WhatsApp */
   body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto}
   body:has(.app.zap-conv-aberta:not(.celular)) .aviso{bottom:136px}   /* sem "~ .aviso": esse molde é o do celular (f376) */
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
+  .aviso.com-bt .aviso-bt{pointer-events:auto}
+  body:has(#modal .modal-fundo) .aviso.com-bt{visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
   .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
     transform-origin:left;animation:aviso-esvazia linear forwards}
   .aviso.pausa .aviso-tempo{animation-play-state:paused}
@@ -2933,7 +2939,7 @@ button,[role="button"],.lista-item,.cartao,.barra-cel button{-webkit-user-select
 @media (pointer:coarse){
   /* F136 · !important de propósito: regras como ".add-rodape input" (14px)
      ganhavam do "input" simples e o iPhone continuava dando zoom */
-  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,[contenteditable="true"],[contenteditable=""]{font-size:16px!important}   /* VIS-53 · também o editor rico */
   /* alvo de toque de 44px no voltar da ficha (media 22px) e nos itens do menu */
   .cel-voltar{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   .app.celular .sidebar .lista-item{min-height:44px}

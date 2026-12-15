@@ -12,6 +12,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # F1320 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027 (crm/fase2/congelamento.py); fora da janela não faz nada
+      - name: Congelamento do CRM
+        if: github.event_name != 'pull_request'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONGELAMENTO_DESLIGADO: ${{ vars.CONGELAMENTO_DESLIGADO }}
+          FUNCOES: ${{ inputs.funcoes }}
+        run: |
+          # responde só pelas pastas das funções publicadas (e pelos workflows e o script)
+          pref=()
+          for f in $FUNCOES; do
+            [[ "$f" =~ ^[a-z0-9_-]+$ ]] || { echo "::error::função inválida: $f"; exit 1; }
+            if [[ "$f" == "mcp-crm" ]]; then pref+=("crm/fase2/mcp/"); else pref+=("crm/fase2/$f/"); fi
+          done
+          python3 crm/fase2/congelamento.py --git "$GITHUB_SHA" "${pref[@]}"
       - uses: supabase/setup-cli@v1
       - name: Publicar
         env:
