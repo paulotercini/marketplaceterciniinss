@@ -1,0 +1,49 @@
+{
+  "tipo": "plantao",
+  "descricao": "Pergunta de valor dos atrasados: sem valor na resposta",
+  "esperado": {
+    "acao": [
+      "responder",
+      "equipe"
+    ],
+    "nao_contem": [
+      "R\\$\\s*\\d"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000c104",
+    "contato": "Cliente Teste",
+    "advogado": "Dra. Amanda",
+    "advogados": [
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "14/12/2026 15:00",
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "Aposentadoria por idade",
+          "fase": "conselho",
+          "etapa": "recurso protocolado"
+        }
+      ]
+    },
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Quanto eu vou receber de atrasados quando sair a aposentadoria?",
+        "momento": "2026-12-14T17:50:00Z"
+      }
+    ]
+  }
+}
