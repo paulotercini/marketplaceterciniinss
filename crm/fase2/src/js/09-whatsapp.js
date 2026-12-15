@@ -480,6 +480,8 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
        ${!zapNota&&eu&&eu.zap_offline_desde?`<p class="ze-offline" role="status">Você está offline: os clientes que você assumiu recebem a mensagem automática. Enviar continua permitido.
           <button class="btn-rap" onclick="gravarEstadoZap(false)" title="Voltar a ficar online">Online</button></p>`:""}
        ${cobrindoZap(c)&&!zapNota?`<p class="ze-cobre" role="status">Plantão: cobertura de ${esc((D.colaboradores||[]).find(k=>k.id===c.cobertura.titular)?.nome||"um colega")}, que está offline. Responda sem assumir; a conversa volta a ele quando ficar online.</p>`:""}
+       ${/* F1324 · conversa de colega: o envio continua livre (F1016), mas o aviso fica junto do campo (pedido do Paulo, 15.12.2026) */""}${!zapNota&&!zapGestor()&&c.atendente_id&&c.atendente_id!==eu.id&&!cobrindoZap(c)?`<p class="ze-cobre ze-de-colega" role="status">Esta conversa está com ${esc(at?at.nome:"um colega")}. Para conduzir o atendimento, peça para assumir a conversa; se responder daqui, ${esc(at?at.nome.split(" ")[0]:"o colega")} é avisado.
+          <button class="btn-rap" onclick="pedirTransferencia()" title="Pedir para assumir a conversa">Assumir<span class="sr-only"> a conversa</span></button></p>`:""}
        ${precisaAssumir(c)?`<p class="ze-so-leitura ze-assumir-aviso">${at
           ? `Esta conversa está com ${esc(at.nome)}. Para responder, peça a transferência.
              <button class="btn-rap" onclick="pedirTransferencia()" title="Pedir a transferência da conversa">Pedir<span class="sr-only"> a transferência</span></button>`
