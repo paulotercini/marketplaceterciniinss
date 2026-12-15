@@ -1879,3 +1879,10 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - `pode_ver_honorarios()` (admin ou cargo advogado). Recepção lê, muda e apaga apenas parcela em aberto (apagar só se nunca recebida); pago e cancelado ficam fora. Assistente_ia sem acesso.
 - `pagamentos_log` gravado por gatilho (antes, depois, autor); sem escrita pela API; leitura só advogado/admin.
 - Recebimentos: seção "Registro de alterações" (advogado/admin), carregada ao abrir.
+
+## F1299 (15.12.2026, v15.81) · Lote G3 da auditoria: DJEN, portais, desfecho e consentimento
+- INT-13/AUT-02: `djen_pedir()`/`djen_gravar()` no banco (sa-east-1; a API do CNJ recusa pedido de fora do Brasil). Cron dias úteis 07:30 e 13:30 de Brasília, 3 dias por rodada, até 3 páginas por OAB. OABs em `config_app.djen_oabs` (botão OABs na Saúde). Botão Buscar DJEN nas Novidades.
+- INT-05: comunicação sem caso fica em `djen_comunicacoes` (seção "DJEN sem caso no CRM", Vincular/Ignorar); `djen_ligar()` liga ao caso vinculado depois.
+- INT-04, INT-07, INT-10: `saude_integracoes()` ganhou DJEN, um item por portal (PAT, e-Recursos, PJe, e-SAJ, eproc) e cobertura do PAT em 30 dias.
+- NAV-01: novidade de caso sem ninguém vai também aos advogados. NAV-02/AUT-04: Favorável/Contrária na linha da novidade de decisão; contrária do INSS leva o caso à lista CRPS com tarefa do recurso (30 dias da ciência).
+- INT-06: `consentimentos`; gravar atendimento pede a autorização do cliente e registra aceite ou recusa.

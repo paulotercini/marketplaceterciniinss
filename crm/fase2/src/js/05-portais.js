@@ -753,8 +753,8 @@ function alternarFrase(inp, frase, conhecidas){
 // "Lido" é por pessoa, na tabela andamentos_lidos que já existia para os
 // comentários da ficha. Marcar não apaga nada: o andamento continua na
 // ficha do cliente para sempre, só sai desta caixa de entrada.
-const ORIGENS_ROBO = ["pat","crps","dou","pje"];
-const ROTULO_ORIGEM = {pat:"🌻 INSS", crps:"🖥 Recursos", dou:"📰 DOU", pje:"⚖️ PJe"};
+const ORIGENS_ROBO = ["pat","crps","dou","pje","djen"];
+const ROTULO_ORIGEM = {pat:"🌻 INSS", crps:"🖥 Recursos", dou:"📰 DOU", pje:"⚖️ PJe", djen:"📜 DJEN"};
 // a origem "pje" junta PJe, e-SAJ e eproc: o rótulo segue o sistema do próprio andamento (F416)
 function rotuloOrigem(a){
   return a.origem==="pje" ? "⚖️ "+sisCurtoDoMov(a) : (ROTULO_ORIGEM[a.origem]||a.origem);
@@ -769,7 +769,9 @@ function novidades(){
   // os demais, as dos casos que são deles; a recepção, também as que pedem agendar e avisar o cliente
   if(souAdmin() && !visaoColab()) return ns;
   const recep = eu.cargo==="recepcao";
-  return ns.filter(a=>{ const k = D.casoPorId.get(a.caso_id); return (k && ehDoColab(k, eu.id)) || (recep && !!eventoDaNovidade(a)); });
+  // F1299 (NAV-01) · caso sem ninguém: a novidade vai também aos advogados, como fila a distribuir
+  const adv = eu.cargo==="advogado", semDono = k => !(D.atrDoCaso.get(k.id)||[]).length && !(D.tarefasPorCaso.get(k.id)||[]).length;
+  return ns.filter(a=>{ const k = D.casoPorId.get(a.caso_id); return (k && ehDoColab(k, eu.id)) || (adv && k && semDono(k)) || (recep && !!eventoDaNovidade(a)); });
 }
 // F304 · A MESMA MUDANÇA UMA VEZ SÓ (pedido do Paulo de 30.10.2026). O acervo grava cada movimento
 // sozinho e a leitura dos documentos grava o mesmo movimento junto dos que o PJe agrupa nele
