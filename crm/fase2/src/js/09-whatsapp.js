@@ -247,10 +247,14 @@ async function recarregarMsgs(){
   if(!zapAberta) return;
   // F332 · apagada, editada e favorita também repintam; F359 · e o externo_id que a ponte grava depois do envio, que libera Editar e Apagar
   const sig = () => zapMsgs.map(m=>`${m.id}${m.externo_id?"e":""}${(m.texto||"").length}${m.apagada_em||""}${m.editada_em||""}${m.favorita_em||""}${(m.alterar||{}).status||""}`).join("|");
-  const antes = sig();
-  zapMsgs = await todas("zap_mensagens",`select=*&conversa_id=eq.${zapAberta}&order=momento,seq`).catch(()=>zapMsgs);
+  const antes = sig(), conv = zapAberta;
+  const ms = await todas("zap_mensagens",`select=*&conversa_id=eq.${conv}&order=momento,seq`).catch(()=>null);
+  // ZAP-06 · resposta atrasada de outra conversa (trocou durante a leitura) não substitui as mensagens da aberta
+  if(!ms || conv!==zapAberta) return;
+  zapMsgs = ms;
   const reacAntes = JSON.stringify([...zapReacoes]);
   await carregarReacoes();
+  if(conv!==zapAberta) return;
   // a transcrição do áudio chega segundos depois: um texto novo também repinta
   if(sig()!==antes
      || JSON.stringify([...zapReacoes])!==reacAntes) pintarConversaGuardando();
@@ -615,8 +619,6 @@ async function carregarExtraZap(cli, ks){
   const cr = (creds||[])[0], ult = new Map();
   for(const a of ands||[]) if(!ult.has(a.caso_id)) ult.set(a.caso_id, a);
   _zpExtra.set(cli.id, {senha: cr ? cr.valor : null, credId: cr ? cr.id : null, ult});
-  if(cr) api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},   // ver fica registrado, como no "ver" da ficha
-    body:JSON.stringify({credencial_id:cr.id, colaborador_id:eu.id})}).catch(()=>{});
   const aberta = zapConvs.find(x=>x.id===zapAberta);
   if(aberta && aberta.cliente_id===cli.id) pintarPainelZap(aberta);
 }
@@ -677,7 +679,8 @@ function pintarPainelZap(c){
       <div class="zp-kv"><span>Nome</span><button class="zl-link zp-nome" onclick="fichaComZap('${cli.id}')" title="Abrir a Identificação com o WhatsApp ao lado">${esc(cli.nome)}</button></div>
       <div class="zp-kv"><span>CPF</span>${cli.cpf?`<span class="mono cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(cli.cpf)}</span>`:"<span>sem CPF</span>"}</div>
       <div class="zp-kv"><span>Meu INSS</span>${!ex || ex.carregando ? `<span class="zp-sub">…</span>`
-        : ex.senha ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
+        : ex.senha ? (ex.vista ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
+          : `<span class="mono">••••••</span> <button type="button" class="btn-mini" data-zp-senha="${cli.id}">Mostrar</button>`)
         : `<span class="zp-sub">sem senha</span>`}</div>
       ${adv?`<div class="zp-kv"><span>Advogado</span><span>${esc(adv.nome||"")}</span></div>`:""}
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
@@ -1304,4 +1307,13 @@ document.addEventListener("pointerdown", ev => {
 document.addEventListener("keydown", ev => {
   if(ev.key !== "Escape") return;
   document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
+});
+
+// ZAP-07 · a senha do Meu INSS abre mascarada; só o Mostrar a exibe e registra a consulta em credencial_vis
+document.addEventListener("click", ev=>{
+  const b = ev.target.closest && ev.target.closest("[data-zp-senha]"); if(!b) return;
+  const ex = _zpExtra.get(b.dataset.zpSenha); if(!ex || !ex.credId) return;
+  ex.vista = true;
+  api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
+  pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
 });

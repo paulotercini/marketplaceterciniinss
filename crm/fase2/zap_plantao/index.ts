@@ -2223,7 +2223,7 @@ async function decidirPorAgente(x: Contexto) {
   }
   if (!r) {
     const nova = await ma("sessions", {
-      agent: agente, environment_id: ambiente, title: `WhatsApp · ${x.contato || "contato"}`.slice(0, 100),
+      agent: agente, environment_id: ambiente, title: `WhatsApp · ${x.conversa_id || "conversa"}`,  // ZAP-03 · sem o nome do contato no provedor
       metadata: { conversa: String(x.conversa_id || "") },
       budget: { type: "limit", max_list_cost: { amount: "300", currency: "USD" } },   // teto de US$ 3 por sessão
     });
