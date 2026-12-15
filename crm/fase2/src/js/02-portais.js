@@ -13,6 +13,7 @@ function montarConta(){
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
+      + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
       + op("config","Configurações") + `<hr>` : "")
     + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
     + op("saude", "Saúde das integrações", resumoSaude())
@@ -28,6 +29,7 @@ function montarConta(){
     ({ sync: ()=>sincronizarToDoAgora(),
        config: ()=>irPara("config"),
        desfazeraud: ()=>desfazerCorrecaoAuditoria(),
+       trava: ()=>liberarTravaHoje(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        som: ()=>document.getElementById("btn-som").click(),
        push: ()=>alternarPushZap().then(montarConta),

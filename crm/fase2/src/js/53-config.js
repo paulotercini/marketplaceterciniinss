@@ -79,3 +79,57 @@ HIST_REVERTER["config:editar"] = async h => {
   if(visao==="config") renderConfig();
 };
 HIST_REVERTER["config:excluir"] = h => voltarModeloMsg((h.antes||{}).id);
+
+// ═════════════════════════════════════════════════════════════════
+// T2 (auditoria independente, 15.12.2026) · TRANSIÇÃO DO TO DO E TRAVA DE CRIAÇÃO EM MASSA.
+// A sincronização (migrar.py, TDO-02) segura mais de 20 casos novos numa rodada ou mais de 3 tarefas novas do
+// mesmo cliente no dia e menciona o Paulo. O administrador libera o dia aqui (config_app.trava_massa_liberada),
+// sem pedir à IA; a próxima rodada cria os casos retidos. O último dia da transição (AGD-04) também se muda aqui.
+// ═════════════════════════════════════════════════════════════════
+const _cfgJson = ch => { const v = cfgApp(ch); if(v && typeof v==="object") return v; try{ return JSON.parse(v||"null"); }catch(e){ return null; } };
+const travaLiberadaHoje = () => String(cfgApp("trava_massa_liberada")||"").replace(/"/g,"").trim()===hoje();
+function travaResumo(){
+  if(travaLiberadaHoje()) return "liberada hoje";
+  const a = _cfgJson("trava_massa_aviso"), n = a && a.dia===hoje() ? (a.motivos||[]).length : 0;
+  return n ? `${n} trava(s) acionada(s) hoje` : "nenhuma trava acionada hoje";
+}
+async function liberarTravaHoje(){
+  if(!souAdmin()) return aviso("Apenas o administrador libera a criação de casos.");
+  try{   // a trava pode ter sido acionada depois que a tela abriu: lê de novo
+    (await api(`/rest/v1/config_app?select=chave,valor&chave=in.(trava_massa_aviso,trava_massa_liberada)`) || [])
+      .forEach(r=>D.config.set(r.chave, r.valor));
+  }catch(e){ /* sem leitura nova, vale o que a tela já tinha */ }
+  if(travaLiberadaHoje()) return aviso("A criação de casos já está liberada hoje.", false);
+  const a = _cfgJson("trava_massa_aviso"), mot = a && a.dia===hoje() ? (a.motivos||[]) : [];
+  const ok = await confirmar(`Liberar a criação de casos novos do To Do até o fim de hoje? ${mot.length
+    ? `A sincronização reteve casos hoje (${mot.length} motivo(s)); a próxima rodada os cria.`
+    : "Nenhuma trava foi acionada hoje; a liberação vale apenas para hoje."}`);
+  if(!ok) return;
+  try{ await guardarCfgApp("trava_massa_liberada", hoje()); }
+  catch(e){ return aviso("Não foi possível liberar agora. Tente de novo."); }
+  aviso("Criação de casos liberada até o fim de hoje.", false);
+  montarConta(); if(visao==="config") renderConfig();
+}
+function cfgTransicaoTodo(){
+  const ate = transicaoTodoAte(), lib = travaLiberadaHoje();
+  return `<h3 class="secao">Transição do Microsoft To Do</h3>
+    <p class="meio-sub">Até o último dia da transição, o To Do é a fonte das datas, do Meu Dia, do Planejado e das
+      atribuições. No dia seguinte, o CRM passa a valer sozinho e as datas do To Do voltam a ser editáveis aqui.</p>
+    <div class="cfg-cx">
+      <div class="cfg-linha"><label class="cfg-ck">Último dia da transição
+        <input type="date" id="cfg-trans-ate" value="${esc(ate)}" onchange="gravarTransicaoTodo(this.value)"></label>
+        <span class="meio-sub">${emTransicaoTodo() ? "transição em curso" : "transição encerrada"}</span></div>
+      <div class="cfg-linha"><b>Trava de criação em massa</b>
+        <span class="meio-sub">${esc(travaResumo())}</span>
+        <button class="btn-rap" onclick="liberarTravaHoje()"${lib ? " disabled" : ""}>Liberar</button></div>
+    </div>`;
+}
+async function gravarTransicaoTodo(v){
+  const el = document.getElementById("cfg-trans-ate");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v||"")){ if(el) el.value = transicaoTodoAte(); return aviso("Data inválida."); }
+  if(!(await confirmar(`Alterar o último dia da transição do To Do para ${fmt(v)}?`))){ if(el) el.value = transicaoTodoAte(); return; }
+  try{ await guardarCfgApp("todo_transicao_ate", v); }
+  catch(e){ if(el) el.value = transicaoTodoAte(); return aviso("Não foi possível gravar agora."); }
+  aviso(`Transição do To Do até ${fmt(v)}.`, false);
+  montarSidebar(); renderConfig();
+}

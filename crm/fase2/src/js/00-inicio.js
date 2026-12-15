@@ -100,6 +100,17 @@ const hoje = () => {
   if(t - _hojeMem.em > 30000) _hojeMem = {em:t, v:_FMT_DATA.format(new Date())};
   return _hojeMem.v;
 };
+// AGD-04 (lote T2) · chave única da transição To Do → CRM: config_app.todo_transicao_ate é o último dia em que o
+// To Do vale. Lida a cada desenho, no dia seguinte mudam juntos o Meu Dia e o Planejado (PZ_SO_TODO), os contadores
+// do menu, o aviso da atribuição e a data editável do To Do. No banco, a mesma chave encerra a ponte F859.
+const TRANSICAO_TODO_PADRAO = "2027-01-03";
+function transicaoTodoAte(){
+  let v = ""; try{ v = String(cfgApp("todo_transicao_ate")||"").replace(/"/g,"").trim(); }catch(e){}
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TRANSICAO_TODO_PADRAO;
+}
+const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
+// na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
+Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
 // Formatadores de fuso montados UMA vez. `toLocaleDateString(loc, {timeZone})`
 // constrói um Intl.DateTimeFormat novo a cada chamada — 0,13 ms cada, e a
 // Agenda formata 1.248 eventos. Reaproveitar o formatador é a mesma conta sem
@@ -1396,5 +1407,3 @@ const INCREMENTAIS = {
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
 
-// F1109 · o aviso da atribuição no To Do some sozinho a partir de 01/01/2027
-if(new Date() >= new Date(2027,0,1)) document.getElementById("aviso-atrib-todo")?.remove();

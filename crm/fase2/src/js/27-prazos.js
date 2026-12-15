@@ -53,7 +53,7 @@ function pzMes(n){ const m = _pzMes || hoje().slice(0,7), d = new Date(m+"-15T12
 // o retorno do To Do e a volta à fila têm chip próprio (Retorno), embora a natureza seja lembrete
 const ehRetornoPz = x => x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila" || x.rotulo==="Retorno do pré-caso";   // F666 · o retorno do pré-caso aparece na aba Prazos (antes só no quadro do Caso)
 // 19.11.2026 · transição até 31/12/2026 (pedido do Paulo): a aba mostra só as datas do Microsoft To Do; false devolve as demais
-const PZ_SO_TODO = !window.PZ_TODOS_TIPOS; // as provas da aba ligam PZ_TODOS_TIPOS
+// PZ_SO_TODO é lido a cada desenho (window, em 00-inicio.js): vale até o último dia da transição (AGD-04)
 // 27.11.2026 · só o que vem do To Do: a Volta à fila e o Retorno do pré-caso são do CRM e saem nesse modo
 const doTodoPz = x => !!x.todo || x.rotulo==="Prazo do Microsoft To Do";
 const natFiltroPz = x => ehRetornoPz(x) ? "retorno" : x._nat;
