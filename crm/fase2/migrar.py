@@ -1001,19 +1001,52 @@ MASSA_RODADA = 20      # TDO-02 · casos novos por rodada acima disso: a rodada 
 MASSA_CLIENTE = 3      # TDO-02 · casos novos do mesmo cliente acima disso: os dele ficam de fora
 
 
-def trava_criacao_em_massa(casos, novas, id_antes):
-    """TDO-02 (auditoria independente, 14.12.2026) · o incidente de 23/11 criou 2.508 casos de um cliente em
-    nove horas. Caso novo é o da tarefa que o banco não conhece e que nada adotou (id igual ao do mapa).
-    Devolve (ids a segurar nesta rodada, motivo)."""
+def trava_criacao_em_massa(casos, novas, id_antes, ja_hoje=None):
+    """TDO-02 (auditoria independente, 14.12.2026) · o incidente de 23/11 criou 3.050 casos de um cliente em um
+    dia, cada um com tarefa nova. Caso novo é o da tarefa que o banco não conhece e que nada adotou (id igual ao
+    do mapa). `ja_hoje` conta por cliente os casos novos já criados hoje: 3 por rodada não escapam da trava.
+    Devolve (ids a segurar nesta rodada, motivo, contagem por cliente dos novos desta rodada)."""
+    ja_hoje = ja_hoje or {}
     novos = [k for k in casos if k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))]
-    if len(novos) > MASSA_RODADA:
-        return {k["id"] for k in novos}, f"{len(novos)} casos novos numa rodada (limite {MASSA_RODADA})"
     por_cli = collections.Counter(k.get("cliente_id") for k in novos if k.get("cliente_id"))
-    demais = {c for c, n in por_cli.items() if n > MASSA_CLIENTE}
+    if len(novos) > MASSA_RODADA:
+        return {k["id"] for k in novos}, f"{len(novos)} casos novos numa rodada (limite {MASSA_RODADA})", por_cli
+    demais = {c for c, n in por_cli.items() if n + ja_hoje.get(c, 0) > MASSA_CLIENTE}
     if demais:
+        pior = max(por_cli[c] + ja_hoje.get(c, 0) for c in demais)
         return ({k["id"] for k in novos if k.get("cliente_id") in demais},
-                f"{max(por_cli[c] for c in demais)} casos novos do mesmo cliente numa rodada (limite {MASSA_CLIENTE})")
-    return set(), ""
+                f"{pior} casos novos do mesmo cliente no dia (limite {MASSA_CLIENTE})", por_cli)
+    return set(), "", por_cli
+
+
+def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
+    """TDO-02 · aplica a trava na rodada. Nunca derruba a sincronização. Liberação do dia: config_app
+    trava_massa_liberada com valor JSON "AAAA-MM-DD". O aviso ao Paulo sai uma vez por dia (trava_massa_aviso,
+    gravada apenas depois da menção). Devolve os ids segurados."""
+    try:
+        cont = _cfg_ler(url, chave, "trava_massa_dia") or {}
+        ja_hoje = cont.get("clientes") or {} if cont.get("dia") == dia else {}
+        casos = [k for k in mapa.get("casos") or [] if k.get("origem_lista") != "💵 Pagamentos"]
+        segurar, motivo, por_cli = trava_criacao_em_massa(casos, novas, id_antes, ja_hoje)
+        if segurar and _cfg_ler(url, chave, "trava_massa_liberada") == dia:
+            print(f"  trava de criação em massa liberada hoje: {motivo}")
+            segurar = set()
+        if segurar:
+            tirar_casos(mapa, segurar)
+            print(f"  TRAVA de criação em massa: {motivo}; {len(segurar)} caso(s) fora desta rodada")
+            if paulo and _cfg_ler(url, chave, "trava_massa_aviso") != dia and _mencionar(
+                    url, chave, paulo, f"Sincronização do To Do: {motivo}. Os casos novos não foram criados. "
+                                       "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
+                _cfg_gravar(url, chave, "trava_massa_aviso", dia)
+        criados = {c: n for c, n in por_cli.items() if c not in {k.get("cliente_id") for k in casos if k["id"] in segurar}}
+        if criados:
+            for c, n in criados.items():
+                ja_hoje[c] = ja_hoje.get(c, 0) + n
+            _cfg_gravar(url, chave, "trava_massa_dia", {"dia": dia, "clientes": ja_hoje})
+        return segurar
+    except Exception as e:   # noqa: BLE001  a trava é proteção; não derruba a rodada
+        print(f"  aviso: trava de criação em massa não avaliada ({type(e).__name__})")
+        return set()
 
 
 def tirar_casos(mapa, ids):
@@ -1052,14 +1085,16 @@ def _paulo_id(url, chave_c):
 
 def _mencionar(url, chave_c, para_id, texto, caso_id=None):
     if not para_id:
-        return
+        return False
     corpo = {"para_id": para_id, "texto": texto}
     if caso_id:
         corpo["caso_id"] = caso_id
     try:
         _rest(url, chave_c, "POST", "/rest/v1/mencoes", corpo, prefer="return=minimal")
+        return True
     except Exception as e:                              # noqa: BLE001
         print(f"  aviso: menção não gravada ({type(e).__name__})")
+        return False
 
 
 def _dig(v):
@@ -1382,10 +1417,14 @@ RE_VALOR_NUM = re.compile(r"(?<![\w@*.=/#-])(\d{2,7})(?![\w@*%-])")
 RE_URL = re.compile(r"\S+://\S*")
 RE_FONE = re.compile(r"\(?\b\d{2}\)?[\s.-]*9?\d{4}[\s.-]?\d{4}\b")
 RE_DIGITOS = re.compile(r"\d+(?:[./-]\d+)*")
-# TDO-03 · ano solto ou mês/ano ("concedido em 2026", "até janeiro de 2027", "a partir de 10/2023") não é valor
-# apenas no contexto de data: depois de mês por extenso, de "em", "até", "desde" ou de "MM/" ("pagou 2000" segue valor)
-RE_ANO = re.compile(r"(?:\b\d{1,2}/|\b(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\s+(?:de\s+)?"
-                    r"|\b(?:em|até|ate|desde)\s+)(?:19[5-9]\d|20\d{2})\b", re.I)
+# TDO-03 · ano em contexto de data não é valor: depois de "MM/" (10/2023), de 1950 a 2099,
+# ou depois de mês, em, até, desde, de, ano, DIB, DER e DIP quando está entre 2015 e 2035.
+# "pagou 2000", "mais 2000", "Março 2000" e "até 2000" seguem valor.
+_MES = (r"\b(?:jan(?:eiro)?|fev(?:ereiro)?|mar(?:ço|co)?|abr(?:il)?|mai(?:o)?|jun(?:ho)?|jul(?:ho)?|ago(?:sto)?"
+        r"|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)\b\.?\s*(?:de\s+|/\s*)?")
+_ANO_RECENTE = r"20(?:1[5-9]|2\d|3[0-5])\b"
+RE_ANO = re.compile(r"\b\d{1,2}/(?:19[5-9]\d|20\d{2})\b|" + _MES + _ANO_RECENTE
+                    + r"|\b(?:em|até|ate|desde|de|ano|dib|der|dip)\s*:?\s+" + _ANO_RECENTE, re.I)
 VALOR_MAX = 500_000      # parcela acima disso é número lido como valor
 
 
@@ -1940,25 +1979,9 @@ def subir_rest(mapa):
     if n_desp:
         print(f"  despachados no CRM ainda sem ponte (data de volta mantida): {n_desp}")
 
-    # TDO-02 · trava de criação em massa, antes dos passos do Escritório (que gravam no cadastro): os casos novos ficam fora da rodada, e o Paulo é avisado uma vez por dia.
-    # Liberação do dia: config_app trava_massa_liberada com valor JSON "AAAA-MM-DD" (entre aspas).
-    segurar_massa, motivo = trava_criacao_em_massa(
-        [k for k in mapa.get("casos") or [] if k.get("origem_lista") != "💵 Pagamentos"], novas_tids, id_antes)
-    if segurar_massa:
-        dia = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat()
-        if _cfg_ler(url, chave, "trava_massa_liberada") == dia:
-            print(f"  trava de criação em massa liberada hoje: {motivo}")
-        else:
-            tirar_casos(mapa, segurar_massa)
-            print(f"  TRAVA de criação em massa: {motivo}; {len(segurar_massa)} caso(s) fora desta rodada")
-            try:   # o aviso não pode derrubar a rodada
-                if _cfg_ler(url, chave, "trava_massa_aviso") != dia:
-                    _cfg_gravar(url, chave, "trava_massa_aviso", dia)
-                    _mencionar(url, chave, paulo,
-                               f"Sincronização do To Do: {motivo}. Os casos novos não foram criados. "
-                               "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje.")
-            except Exception as e:   # noqa: BLE001
-                print(f"  aviso da trava não gravado ({type(e).__name__})")
+    # TDO-02 · trava de criação em massa, antes dos passos do Escritório (que gravam no cadastro)
+    aplicar_trava_massa(url, chave, mapa, novas_tids, id_antes, paulo,
+                        datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat())
 
     # A LISTA 💵 PAGAMENTOS É A ABA PAGAMENTOS DO CLIENTE, NÃO UM CASO.
     # Mesmo princípio de 🙏 Aposentadorias Futuras -> aba 🔔 Lembretes: lista do

@@ -109,6 +109,9 @@ def test_nome_do_crm_vence_e_o_provisorio_conta_como_vazio():
     "Honorários 30% do que receber até janeiro de 2027",
     "20% do que receber até dezembro de 2024",
     "Irá pagar 20% dos 3 meses que foram concedidos a partir de 10/2023",
+    "no ano de 2026",
+    "DIB 2026",
+    "retroativo de 2025, 30%",
 ])
 def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     assert migrar.valor_do_item(texto) is None
@@ -135,6 +138,15 @@ def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     ("pago 2000 dia 10/12/2026", 2000.0),
     ("6 parcelas de 2000", 2000.0),
     ("Irá efetuar 6 pagamentos de 400 a partir de janeiro de 2025", 400.0),
+    ("pagou 1000 e mais 2000", 2000.0),
+    ("entrada 500, agora 2000", 2000.0),
+    ("outros 2000 em dezembro", 2000.0),
+    ("Março 2000 pago", 2000.0),
+    ("aceita pagar até 2000", 2000.0),
+    ("parcelas de até 2000", 2000.0),
+    ("a partir de 2026 paga 500", 500.0),
+    ("até jan. 2027 300", 300.0),
+    ("sete parcelas de 300 até setembro de 2026", 300.0),
 ])
 def test_valor_de_verdade_continua_sendo_lido(texto, valor):
     assert migrar.valor_do_item(texto) == valor

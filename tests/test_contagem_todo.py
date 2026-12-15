@@ -54,12 +54,51 @@ def test_tdo02_trava_de_criacao_em_massa():
     antes = lambda cs: {c["todo_task_id"]: "k" + c["todo_task_id"] for c in cs}
     # 3 do mesmo cliente passam; o adotado (id trocado) e a tarefa já conhecida não contam
     cs = [k("1", "A"), k("2", "A"), k("3", "A"), k("4", "A", kid="velho"), k("5", "A")]
-    assert trava(cs, {"1", "2", "3", "4"}, antes(cs)) == (set(), "")
+    assert trava(cs, {"1", "2", "3", "4"}, antes(cs))[:2] == (set(), "")
     # o 4º caso novo do mesmo cliente segura os dele, e só os dele
     cs = [k("1", "A"), k("2", "A"), k("3", "A"), k("4", "A"), k("9", "B")]
-    ids, motivo = trava(cs, {"1", "2", "3", "4", "9"}, antes(cs))
+    ids, motivo, _ = trava(cs, {"1", "2", "3", "4", "9"}, antes(cs))
     assert ids == {"k1", "k2", "k3", "k4"} and "mesmo cliente" in motivo
+    # 3 por rodada não escapam: o que o cliente já teve hoje conta
+    cs = [k("6", "A"), k("7", "A")]
+    ids, _, _ = trava(cs, {"6", "7"}, antes(cs), ja_hoje={"A": 2})
+    assert ids == {"k6", "k7"}
     # mais de 20 novos na rodada seguram todos
     cs = [k(str(i), "C" + str(i)) for i in range(21)]
-    ids, motivo = trava(cs, {c["todo_task_id"] for c in cs}, antes(cs))
+    ids, motivo, _ = trava(cs, {c["todo_task_id"] for c in cs}, antes(cs))
     assert len(ids) == 21 and "21 casos novos" in motivo
+
+
+def test_tdo02_aplicar_trava_pagamentos_liberacao_aviso_e_contagem(monkeypatch):
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "crm" / "fase2"))
+    import migrar
+    cfg, mencoes = {}, []
+    monkeypatch.setattr(migrar, "_cfg_ler", lambda u, c, n: cfg.get(n))
+    monkeypatch.setattr(migrar, "_cfg_gravar", lambda u, c, n, v: cfg.__setitem__(n, v))
+    monkeypatch.setattr(migrar, "_mencionar", lambda u, c, p, t: mencoes.append(t) or True)
+    caso = lambda tid, lista="🌻 INSS": {"todo_task_id": tid, "cliente_id": "A", "id": "k" + tid, "origem_lista": lista}
+    def mapa(*cs):
+        return {"casos": list(cs), "andamentos": [{"caso_id": c["id"]} for c in cs], "eventos": [],
+                "pagamentos": [], "tarefas": []}
+    antes = lambda m: {c["todo_task_id"]: c["id"] for c in m["casos"]}
+    # Pagamentos não conta; 2 novos passam e ficam na contagem do dia
+    m = mapa(caso("1"), caso("2"), caso("p1", "💵 Pagamentos"), caso("p2", "💵 Pagamentos"))
+    assert migrar.aplicar_trava_massa("u", "c", m, {"1", "2", "p1", "p2"}, antes(m), "paulo", "2026-12-15") == set()
+    assert cfg["trava_massa_dia"] == {"dia": "2026-12-15", "clientes": {"A": 2}} and not mencoes
+    # 2 mais no mesmo dia: seguram, avisam uma vez, tiram andamentos
+    m = mapa(caso("3"), caso("4"))
+    assert migrar.aplicar_trava_massa("u", "c", m, {"3", "4"}, antes(m), "paulo", "2026-12-15") == {"k3", "k4"}
+    assert m["casos"] == [] and m["andamentos"] == [] and len(mencoes) == 1 and cfg["trava_massa_aviso"] == "2026-12-15"
+    m = mapa(caso("3"), caso("4"))
+    migrar.aplicar_trava_massa("u", "c", m, {"3", "4"}, antes(m), "paulo", "2026-12-15")
+    assert len(mencoes) == 1
+    # liberação do dia
+    cfg["trava_massa_liberada"] = "2026-12-15"
+    m = mapa(caso("3"), caso("4"))
+    assert migrar.aplicar_trava_massa("u", "c", m, {"3", "4"}, antes(m), "paulo", "2026-12-15") == set()
+    assert len(m["casos"]) == 2
+    # pane na leitura não derruba a rodada
+    monkeypatch.setattr(migrar, "_cfg_ler", lambda *a: (_ for _ in ()).throw(RuntimeError()))
+    m = mapa(caso("8"))
+    assert migrar.aplicar_trava_massa("u", "c", m, {"8"}, antes(m), "paulo", "2026-12-16") == set()
