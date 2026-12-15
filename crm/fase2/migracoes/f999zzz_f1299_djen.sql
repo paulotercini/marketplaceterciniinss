@@ -173,29 +173,16 @@ drop policy if exists consent_colab on consentimentos;
 create policy consent_colab on consentimentos for all to authenticated
   using ((select sou_ativo())) with check ((select sou_ativo()));
 
--- ── monitor de saúde (F1293) com DJEN, cada portal (INT-07, INT-10) e cobertura do PAT (INT-04)
-create or replace function saude_integracoes() returns jsonb
+-- ── monitor de saúde: itens do lote G3 numa função própria (DJEN, cada portal, cobertura do PAT), somados ao
+-- saude_integracoes() vigente (corpo da F1320). Quem redefinir saude_integracoes mantém o "|| saude_g3_itens()".
+create or replace function saude_g3_itens() returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 declare
-  v_agora_sp timestamp := now() at time zone 'America/Sao_Paulo';
-  v_util boolean := dia_util_escritorio(v_agora_sp::date);
-  v_hora int := extract(hour from v_agora_sp);
-  v_dj jsonb; v_dj_em timestamptz; v_todo timestamptz; v_col timestamptz; v_zap timestamptz;
-  v_push int; v_erros int; r jsonb := '[]'::jsonb;
-  v_dn jsonb; v_dn_em timestamptz; v_sem int; v_por record; v_ult timestamptz;
+  v_util boolean := dia_util_escritorio((now() at time zone 'America/Sao_Paulo')::date);
+  v_hora int := extract(hour from now() at time zone 'America/Sao_Paulo');
+  r jsonb := '[]'::jsonb; v_dn jsonb; v_dn_em timestamptz; v_sem int; v_por record; v_ult timestamptz;
   v_inss int; v_pat int;
 begin
-  if auth.uid() is not null and not coalesce(sou_ativo(), false) then return '[]'::jsonb; end if;
-
-  select nullif(valor,'')::jsonb into v_dj from config_app where chave = 'saude_datajud';
-  v_dj_em := (v_dj->>'em')::timestamptz;
-  r := r || jsonb_build_object('nome','DataJud (CNJ)','ultimo',v_dj_em,
-    'estado', case when v_dj is null then 'parado'
-                   when not coalesce((v_dj->>'ok')::boolean,false) then 'parado'
-                   when coalesce((v_dj->>'gravados')::int,0) = 0 then 'parado'
-                   when v_dj_em < now() - interval '30 hours' and v_util then 'atrasado' else 'ok' end,
-    'detalhe', coalesce(v_dj->>'detalhe', 'sem registro de rodada'));
-
   -- DJEN: rodada no banco, dias úteis 07:30 e 13:30
   select nullif(valor,'')::jsonb into v_dn from config_app where chave = 'saude_djen';
   v_dn_em := (v_dn->>'em')::timestamptz;
@@ -206,18 +193,6 @@ begin
                    when v_dn_em < now() - interval '30 hours' and v_util and v_hora >= 8 then 'atrasado'
                    when v_sem > 0 then 'atencao' else 'ok' end,
     'detalhe', coalesce(v_dn->>'detalhe', 'sem registro de rodada') || '; ' || v_sem || ' sem caso no CRM');
-
-  select nullif(valor,'')::timestamptz into v_todo from config_app where chave = 'todo_sync_em';
-  r := r || jsonb_build_object('nome','Sincronização com o To Do','ultimo',v_todo,
-    'estado', case when v_todo is null then 'parado'
-                   when v_hora between 7 and 20 and v_todo < now() - interval '40 minutes' then 'atrasado' else 'ok' end,
-    'detalhe','rodada a cada 10 min, das 07h às 20h');
-
-  select max(criado_em) into v_col from coletas;
-  r := r || jsonb_build_object('nome','Coleta dos portais (notebook)','ultimo',v_col,
-    'estado', case when v_col is null then 'parado'
-                   when v_util and v_hora between 10 and 21 and v_col < now() - interval '5 hours' then 'atrasado' else 'ok' end,
-    'detalhe','rodada a cada 2 h no notebook do escritório; o DJEN não depende dele');
 
   -- INT-07, INT-10: a última entrada de cada portal, para a falha de um não se esconder no total
   for v_por in select * from (values ('pat','INSS (PAT)',3),('crps','e-Recursos (CRPS)',3),('pje','PJe',3),('esaj','e-SAJ',5),('eproc','eproc',7)) t(o,nome,dias) loop
@@ -245,21 +220,103 @@ begin
     'detalhe', v_pat || ' de ' || v_inss || ' casos no INSS com protocolo tiveram leitura do PAT ('
                || case when v_inss > 0 then round(v_pat * 100.0 / v_inss) else 100 end || '%). A busca do PAT exige clique por causa do reCAPTCHA');
 
+  return r;
+end $$;
+revoke execute on function saude_g3_itens() from public, anon, authenticated;
+
+create or replace function saude_integracoes() returns jsonb
+language plpgsql stable security definer set search_path to 'public' as $$
+declare
+  v_agora_sp timestamp := now() at time zone 'America/Sao_Paulo';
+  v_util boolean := dia_util_escritorio(v_agora_sp::date);
+  v_hora int := extract(hour from v_agora_sp);
+  v_dj jsonb; v_dj_em timestamptz; v_todo timestamptz; v_col timestamptz; v_zap timestamptz;
+  v_push int; v_erros int; r jsonb := '[]'::jsonb;
+  v_trans boolean := (now() at time zone 'America/Sao_Paulo')::date <= todo_transicao_ate();
+  v_graph timestamptz; v_atr timestamptz; v_ge jsonb; v_ge_em timestamptz;
+begin
+  if auth.uid() is not null and not coalesce(sou_ativo(), false) then return '[]'::jsonb; end if;
+
+  -- DataJud: o script grava config_app.saude_datajud a cada rodada (ok, gravados, falhas)
+  select nullif(valor,'')::jsonb into v_dj from config_app where chave = 'saude_datajud';
+  v_dj_em := (v_dj->>'em')::timestamptz;
+  r := r || jsonb_build_object('nome','DataJud (CNJ)','ultimo',v_dj_em,
+    'estado', case when v_dj is null then 'parado'
+                   when not coalesce((v_dj->>'ok')::boolean,false) then 'parado'
+                   when coalesce((v_dj->>'gravados')::int,0) = 0 then 'parado'
+                   when v_dj_em < now() - interval '30 hours' and v_util then 'atrasado' else 'ok' end,
+    'detalhe', coalesce(v_dj->>'detalhe', 'sem registro de rodada'));
+
+  -- To Do: sincronização a cada 10 min, das 07h às 20h
+  select nullif(valor,'')::timestamptz into v_todo from config_app where chave = 'todo_sync_em';
+  r := r || jsonb_build_object('nome','Sincronização com o To Do','ultimo',v_todo,
+    'estado', case when v_todo is null then 'parado'
+                   when v_hora between 7 and 20 and v_todo < now() - interval '40 minutes' then 'atrasado' else 'ok' end,
+    'detalhe','rodada a cada 10 min, das 07h às 20h');
+
+  -- T2 (TDO-15) · credencial da Microsoft: o graph_refresh.py grava graph_estado em cada renovação (ok ou o código
+  -- da recusa). Recusa = senha trocada ou acesso revogado: só o login do Paulo resolve. Rodada parada aparece acima.
+  begin
+    select nullif(valor,'')::jsonb into v_ge from config_app where chave = 'graph_estado';
+  exception when others then v_ge := null; end;      -- valor ilegível não derruba o monitor
+  begin
+    v_ge_em := (v_ge->>'em')::timestamptz;
+  exception when others then v_ge_em := null; end;   -- data ilegível não apaga a recusa (ok=false)
+  begin
+    select max(atualizado_em) into v_graph from graph_token;
+  exception when others then v_graph := null; end;                  -- graph_token é opcional (schema_graph_token.sql)
+  v_graph := greatest(v_ge_em, v_graph);   -- a renovação mais recente vale, venha do carimbo ou do token guardado
+  r := r || jsonb_build_object('nome','Credencial da Microsoft (To Do)',
+    'ultimo', v_graph,
+    'estado', case when v_ge is not null and (v_ge->>'ok') = 'false' then 'parado'
+                   when v_graph is null or v_graph < now() - interval '26 hours' then 'atrasado' else 'ok' end,
+    'detalhe', case when v_ge is not null and (v_ge->>'ok') = 'false' and v_ge->>'codigo' = 'sem_segredo'
+      then 'o workflow não criou o graph_tokens.json: conferir o segredo GRAPH_REFRESH_TOKEN do GitHub'
+      when v_ge is not null and (v_ge->>'ok') = 'false' and v_ge->>'codigo' = 'sem_token'
+      then 'o segredo GRAPH_REFRESH_TOKEN do GitHub está vazio e não há token guardado: refazer o login (python3 graph_devflow.py) '
+           || 'e colar o refresh_token no segredo (procedimento em graph_refresh.py)'
+      when v_ge is not null and (v_ge->>'ok') = 'false'
+      then 'a Microsoft recusou a renovação (' || coalesce(v_ge->>'codigo','?') || '). Refazer o login: python3 graph_devflow.py '
+           || 'e colar o refresh_token no segredo GRAPH_REFRESH_TOKEN do GitHub (procedimento em graph_refresh.py)'
+      when v_graph is null then 'nenhuma renovação registrada: conferir a sincronização (crm-sync) no GitHub'
+      when v_graph < now() - interval '26 hours'
+      then 'sem renovação há mais de 26 h: conferir a sincronização (crm-sync) no GitHub'
+      else 'renovada a cada rodada da sincronização' end);
+
+  if v_trans then
+  -- T2 (TDO-14) · atribuições do app To Do: o computador do escritório envia a cada 30 min (F859)
+  select max(atualizado) into v_atr from todo_atribuicoes;
+  r := r || jsonb_build_object('nome','Atribuições do To Do (computador do escritório)','ultimo',v_atr,
+    'estado', case when v_atr is null then 'parado'
+                   when v_util and v_hora between 9 and 18 and v_atr < now() - interval '2 hours' then 'atrasado' else 'ok' end,
+    'detalhe','rotina a cada 30 min no computador do escritório; confira se está ligado, com o usuário conectado');
+  end if;
+
+  -- Portais: rodada automática da extensão a cada 2 h, das 07h às 20h, em dia útil
+  select max(criado_em) into v_col from coletas;
+  r := r || jsonb_build_object('nome','Coleta dos portais','ultimo',v_col,
+    'estado', case when v_col is null then 'parado'
+                   when v_util and v_hora between 10 and 21 and v_col < now() - interval '5 hours' then 'atrasado' else 'ok' end,
+    'detalhe','rodada a cada 2 h no notebook do escritório');
+
+  -- Ponte do WhatsApp: batimento em zap_saude
   select max(visto_em) into v_zap from zap_saude;
   r := r || jsonb_build_object('nome','Ponte do WhatsApp','ultimo',v_zap,
     'estado', case when v_zap is null or v_zap < now() - interval '20 minutes' then 'parado' else 'ok' end,
     'detalhe','batimento do servidor');
 
+  -- Notificação no celular: sem nenhuma inscrição ninguém recebe aviso fora da tela
   select count(*) into v_push from push_inscricoes;
   r := r || jsonb_build_object('nome','Aviso no celular','ultimo',null,
     'estado', case when v_push = 0 then 'atencao' else 'ok' end,
     'detalhe', v_push || ' aparelho(s) inscrito(s). Ligue em Conta › Aviso no celular');
 
+  -- Erros de tela nas últimas 24 h
   select count(*) into v_erros from erros_tela where criado_em > now() - interval '24 hours';
   r := r || jsonb_build_object('nome','Erros de tela (24 h)','ultimo',(select max(criado_em) from erros_tela),
     'estado', case when v_erros > 30 then 'atencao' else 'ok' end,
     'detalhe', v_erros || ' erro(s) registrado(s)');
-  return r;
+  return r || saude_g3_itens();   -- F1299 (lote G3)
 end $$;
 revoke execute on function saude_integracoes() from public, anon;
 grant execute on function saude_integracoes() to authenticated;
