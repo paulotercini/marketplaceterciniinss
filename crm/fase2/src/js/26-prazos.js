@@ -71,7 +71,7 @@ async function gravarEspecie(casoId, cod, chave, livre){
   const r = k.resumo, nova = corpo.especie || corpo.beneficio;
   if(r && r.texto && !r.narrativa && nova !== rsEspecie(k)) corpo.resumo = {versoes:[...(r.versoes||[]), {texto:r.texto, em:r.em, autor:r.autor}].slice(-10), recusou:r.recusou||[]};
   try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_linha_caso.sql no Supabase — falta a coluna subespecie" : "Não gravou — tente de novo"); }
+  catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não gravou — tente de novo"); }
   Object.assign(k, corpo); fecharCaixa();
   aviso(`Espécie: ${tituloCaso(k)} ✔`, false);
   abrirFicha(clienteAberto);

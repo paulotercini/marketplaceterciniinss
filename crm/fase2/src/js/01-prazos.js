@@ -564,7 +564,7 @@ async function gravarEtapa(casoId, etapa){
   k.etapa = nova;
   const trG = trilhaSegueEtapa(k, nova);   // F183
   try{ await patchCaso(casoId, {etapa:nova, ...(trG?{trilha:trG}:{})}); if(trG) k.trilha = trG; }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_prazos.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   fecharCaixa(); aviso(nova?`Etapa: ${nova} ✔`:"Etapa retirada", false);
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
 }
