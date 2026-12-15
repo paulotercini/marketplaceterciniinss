@@ -4,7 +4,10 @@
 --    Meu Dia, o Planejado, os contadores e a data editável; aqui ela encerra a ponte F859.
 -- 2. Cópia das atribuições do To Do: todo_atribuicoes_copia guarda cada par tarefa × responsável já visto, sem apagar,
 --    para a virada não depender do computador do escritório.
--- 3. Saúde das integrações: credencial da Microsoft e atribuições do computador do escritório, só na transição.
+-- 3. Saúde das integrações: credencial da Microsoft (sempre; graph_refresh.py grava config_app.graph_estado) e
+--    atribuições do computador do escritório (só na transição).
+-- 4. todo_transicao_ate e trava_massa_liberada viram chaves sensíveis: só o administrador grava, com registro.
+-- Nome f999zz_: roda depois de f999z_f859_encerra_0401 (que criou todo_atribuicoes_aplicar_f859) e de f999z_f1295.
 insert into config_app (chave, valor) values ('todo_transicao_ate', '2027-01-03') on conflict (chave) do nothing;
 
 create or replace function public.todo_transicao_ate() returns date
@@ -36,7 +39,9 @@ drop policy if exists so_colaborador_ativo on public.todo_atribuicoes_copia;
 create policy so_colaborador_ativo on public.todo_atribuicoes_copia as restrictive for all to authenticated
   using ((select sou_ativo())) with check ((select sou_ativo()));
 revoke all on public.todo_atribuicoes_copia from anon;
-grant select on public.todo_atribuicoes_copia to authenticated;
+-- a cópia não se apaga: só a função todo_atribuicoes_copiar (dona da tabela) grava
+revoke all on public.todo_atribuicoes_copia from authenticated, service_role;
+grant select on public.todo_atribuicoes_copia to authenticated, service_role;
 
 create or replace function public.todo_atribuicoes_copiar() returns int
 language sql security definer set search_path to 'public' as $$
@@ -71,6 +76,14 @@ grant execute on function public.todo_atribuicoes_aplicar(jsonb) to service_role
 
 select public.todo_atribuicoes_copiar();
 
+-- TDO-02/AGD-04: chaves sensíveis (corpo da f1295 mantido, mais as duas da transição)
+create or replace function public.cfg_sensivel(p_chave text) returns boolean
+language sql immutable as $$
+  select p_chave = 'gh_token' or p_chave = 'crm_transicao' or p_chave like 'push\_%'
+      or (p_chave like 'zap\_%' and p_chave <> 'zap_comando')
+      or p_chave in ('todo_transicao_ate', 'trava_massa_liberada');
+$$;
+
 create or replace function saude_integracoes() returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 declare
@@ -80,7 +93,7 @@ declare
   v_dj jsonb; v_dj_em timestamptz; v_todo timestamptz; v_col timestamptz; v_zap timestamptz;
   v_push int; v_erros int; r jsonb := '[]'::jsonb;
   v_trans boolean := (now() at time zone 'America/Sao_Paulo')::date <= todo_transicao_ate();
-  v_graph timestamptz; v_atr timestamptz;
+  v_graph timestamptz; v_atr timestamptz; v_ge jsonb;
 begin
   if auth.uid() is not null and not coalesce(sou_ativo(), false) then return '[]'::jsonb; end if;
 
@@ -94,23 +107,27 @@ begin
                    when v_dj_em < now() - interval '30 hours' and v_util then 'atrasado' else 'ok' end,
     'detalhe', coalesce(v_dj->>'detalhe', 'sem registro de rodada'));
 
-  -- To Do: sincronização a cada 10 min, das 07h às 20h; os três itens do To Do valem só na transição (AGD-04)
-  if v_trans then
+  -- To Do: sincronização a cada 10 min, das 07h às 20h
   select nullif(valor,'')::timestamptz into v_todo from config_app where chave = 'todo_sync_em';
   r := r || jsonb_build_object('nome','Sincronização com o To Do','ultimo',v_todo,
     'estado', case when v_todo is null then 'parado'
                    when v_hora between 7 and 20 and v_todo < now() - interval '40 minutes' then 'atrasado' else 'ok' end,
     'detalhe','rodada a cada 10 min, das 07h às 20h');
 
-  -- T2 (TDO-15) · credencial da Microsoft: o graph_refresh.py grava graph_token.atualizado_em a cada renovação.
-  -- Parada por mais de 40 min no horário da rodada = senha trocada ou acesso revogado: só o login do Paulo resolve.
+  -- T2 (TDO-15) · credencial da Microsoft: o graph_refresh.py grava graph_estado em cada renovação (ok ou o código
+  -- da recusa). Recusa = senha trocada ou acesso revogado: só o login do Paulo resolve. Rodada parada aparece acima.
+  begin select nullif(valor,'')::jsonb into v_ge from config_app where chave = 'graph_estado';
+  exception when others then v_ge := null; end;
   select max(atualizado_em) into v_graph from graph_token;
-  r := r || jsonb_build_object('nome','Credencial da Microsoft (To Do)','ultimo',v_graph,
-    'estado', case when v_graph is null then 'parado'
-                   when v_hora between 8 and 20 and v_graph < now() - interval '40 minutes' then 'parado' else 'ok' end,
-    'detalhe','renovada a cada rodada. Se parou, refazer o login: python3 graph_devflow.py e colar o refresh_token '
-              || 'no segredo GRAPH_REFRESH_TOKEN do GitHub (procedimento em graph_refresh.py)');
+  r := r || jsonb_build_object('nome','Credencial da Microsoft (To Do)',
+    'ultimo', coalesce(case when v_ge->>'em' ~ '^\d{4}-' then (v_ge->>'em')::timestamptz end, v_graph),
+    'estado', case when v_ge is not null and (v_ge->>'ok') = 'false' then 'parado' else 'ok' end,
+    'detalhe', case when v_ge is not null and (v_ge->>'ok') = 'false'
+      then 'a Microsoft recusou a renovação (' || coalesce(v_ge->>'codigo','?') || '). Refazer o login: python3 graph_devflow.py '
+           || 'e colar o refresh_token no segredo GRAPH_REFRESH_TOKEN do GitHub (procedimento em graph_refresh.py)'
+      else 'renovada a cada rodada da sincronização' end);
 
+  if v_trans then
   -- T2 (TDO-14) · atribuições do app To Do: o computador do escritório envia a cada 30 min (F859)
   select max(atualizado) into v_atr from todo_atribuicoes;
   r := r || jsonb_build_object('nome','Atribuições do To Do (computador do escritório)','ultimo',v_atr,

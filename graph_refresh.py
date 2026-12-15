@@ -83,6 +83,20 @@ def guardar_token(tok):
         print(f"::warning::não consegui guardar o refresh_token novo: {e}")
 
 
+def marcar_estado(ok, codigo=""):
+    """F1297 (TDO-15): grava config_app.graph_estado para a Saúde das integrações distinguir
+    credencial recusada pela Microsoft (ok=false) de rodada que nem chegou a rodar."""
+    if not tem_banco():
+        return
+    try:
+        _banco("POST", "config_app",
+               {"chave": "graph_estado", "valor": json.dumps(
+                   {"ok": ok, "codigo": codigo, "em": datetime.now(timezone.utc).isoformat()})},
+               prefer="resolution=merge-duplicates")
+    except Exception as e:
+        print(f"::warning::não consegui gravar o estado da credencial: {e}")
+
+
 def renovar(refresh_token):
     """Troca o refresh_token por um access_token. Devolve (resposta, erro)."""
     body = urllib.parse.urlencode({
@@ -124,6 +138,7 @@ def main():
     if len(tentativas) == 2 and tentativas[0] == tentativas[1]:
         tentativas.pop()
     if not tentativas:
+        marcar_estado(False, "sem_token")
         sys.exit("sem refresh_token no banco e no segredo.\n" + REFAZER)
 
     novo = usado = None
@@ -136,12 +151,14 @@ def main():
         if codigo in EXPIRADO and i < len(tentativas) - 1:
             print(f"(o token guardado no banco não vale mais: {codigo} — tentando o do segredo)")
             continue
+        marcar_estado(False, codigo)
         sys.exit(recado + ("\n" + REFAZER if codigo in EXPIRADO else ""))
 
     if not novo.get("access_token"):
         sys.exit("a Microsoft respondeu sem access_token — resposta inesperada.")
     TOKENS_PATH.write_text(json.dumps(novo))
     print("REFRESHED, expires_in:", novo.get("expires_in"))
+    marcar_estado(True)
     if novo.get("refresh_token") and novo["refresh_token"] != usado:
         guardar_token(novo["refresh_token"])
 

@@ -80,10 +80,12 @@ async function abrir(nav, porta, colabs, sessao) {
   const r2 = await m.pg.evaluate(async () => {
     D.config.delete("trava_massa_liberada"); await liberarTravaHoje();
     const l = _listasDoColab();
-    return { lib: !!cfgApp("trava_massa_liberada"), marcos: l.includes("fase:marcos"), uma: l.filter(x => x === "fase:marcos").length };
+    const c0 = eu.cargo; eu.cargo = "recepcao"; const rec = _listasDoColab().includes("fase:marcos"); eu.cargo = c0;
+    return { lib: !!cfgApp("trava_massa_liberada"), marcos: l.includes("fase:marcos"), uma: l.filter(x => x === "fase:marcos").length, rec };
   });
   conf("colaborador não libera a trava", !r2.lib);
   conf("Dr. Marcos (advogado) tem a lista ☕ Marcos, uma vez", r2.marcos && r2.uma === 1);
+  conf("outro Marcos fora do cargo de advogado não recebe a lista", !r2.rec);
   conf("colaborador: sem erro de página", m.erros.length === 0);
   await m.ctx.close();
 
