@@ -17536,7 +17536,7 @@ function renderAgendaV10(qual){
   // F236 · as menções a mim ficam à parte das outras novidades, logo depois do que vence hoje (a que já
   // aparece no dia como tarefa minha não se repete)
   const naLista = new Set(itens.filter(i=>i.tc && i.data<=util).map(i=>i.andId));
-  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id));
+  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id) && !mencaoAutomatica(m));
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
   const ordL = opcLista("ordem");
   if(ordL==="alfa") itens = [...itens].sort((a,b)=>((a.cli||{}).nome||"").localeCompare((b.cli||{}).nome||"","pt") || (a.data<b.data?-1:a.data>b.data?1:0));
@@ -19034,9 +19034,23 @@ async function decidirSugestao(id, status, enviada=false){
 
 // ── 📥 Menções (caixa de entrada) ─────────────────────────────────────────
 // F1070 · o contador e a tela tratam os últimos 30 dias; as não lidas mais antigas ficam num grupo com "Resolver as antigas"
-const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim); };
+// F1310 · ACE-02/ACE-05/AGD-02/ANT-09 · a caixa é de pessoa, perícia e prazo; os alertas automáticos do WhatsApp
+// (cliente sem resposta, sugestão, confirmação, ponte) ficam num grupo recolhido, fora do contador: a tela do WhatsApp já os cobra
+const mencaoAutomatica = m => !m.andamento_id && (m.conversa_id ? !/^💬/.test(m.texto||"") : /^⚠ WhatsApp/.test(m.texto||""));
+const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim && !mencaoAutomatica(m)); };
+async function resolverMencoesAuto(){
+  const ids = (D.mencoes||[]).filter(mencaoAutomatica).map(m=>m.id); if(!ids.length) return;
+  for(let i=0; i<ids.length; i+=150)
+    await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({lida_em:new Date().toISOString()})});
+  const fora = new Set(ids); D.mencoes = D.mencoes.filter(m=>!fora.has(m.id));
+  avisoDesfazer(`${ids.length} avisos automáticos dados por lidos`, async()=>{
+    for(let i=0; i<ids.length; i+=150) await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lida_em:null})});
+    location.reload(); });
+  montarSidebar(); render();
+}
 async function resolverMencoesAntigas(){
-  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id)).map(m=>m.id);
+  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id) && !mencaoAutomatica(m)).map(m=>m.id);
   for(let i=0; i<ids.length; i+=150)
     await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({lida_em:new Date().toISOString()})});
@@ -19046,9 +19060,11 @@ function renderMencoes(){
   tituloLista("📥 Menções");
   document.getElementById("sub-lista").textContent=
     "Pendências em que alguém citou você: @ num andamento, caso novo ou cliente novo da recepção aguardando o primeiro atendimento.";
-  const rec = mencoesRecentes(), nAnt = D.mencoes.length - rec.length;
+  const rec = mencoesRecentes(), auto = D.mencoes.filter(mencaoAutomatica), nAnt = D.mencoes.length - rec.length - auto.length;
   document.getElementById("conteudo-meio").innerHTML = (nAnt ? `<div class="mencao"><div class="texto">${nAnt} menção(ões) sem leitura com mais de 30 dias. Não entram no contador.</div>
       <div class="acoes"><button class="btn-mini" onclick="resolverMencoesAntigas()">Resolver as antigas</button></div></div>` : "")
+    + (auto.length ? `<div class="mencao"><div class="texto">${auto.length} aviso(s) automático(s) do WhatsApp fora da caixa: a tela do WhatsApp mostra as conversas pendentes.</div>
+      <div class="acoes"><button class="btn-mini" onclick="irPara('whatsapp')">WhatsApp</button><button class="btn-mini" onclick="resolverMencoesAuto()">Resolver</button></div></div>` : "")
     + rec.map(m=>{
     const de=D.colPorId.get(m.de_id), k=m.caso_id&&D.casoPorId.get(m.caso_id),
           c=(k&&D.cliPorId.get(k.cliente_id)) || (m.cliente_id&&D.cliPorId.get(m.cliente_id)) || null;
@@ -19598,6 +19614,22 @@ function periciasDoAviso(){
     .map(e=>({e, k:D.casoPorId.get(e.caso_id)})).filter(x=>x.k && !x.k.encerrado_em)
     .sort((a,b)=>String(a.e.data_hora).localeCompare(String(b.e.data_hora)));
 }
+// F1310 · AGD-05 e AGD-03 · a tela cobra o evento que passou sem desfecho e o evento futuro sem hora ou sem local
+function perPendencias(){
+  const hj = hoje(), tipos = ["Perícia","Avaliação social","Audiência"], nomeDe = e=>{ const k = D.casoPorId.get(e.caso_id), c = k && D.cliPorId.get(k.cliente_id); return c ? c.nome : "cliente"; };
+  const vivos = (D.eventos||[]).filter(e=>tipos.includes(e.tipo) && e.status==="agendada" && (D.casoPorId.get(e.caso_id)||{encerrado_em:1}).encerrado_em==null);
+  const passadas = vivos.filter(e=>dataSP(e.data_hora) < hj).sort((a,b)=>String(b.data_hora).localeCompare(String(a.data_hora)));
+  const incompletas = vivos.filter(e=>e.tipo!=="Audiência" && dataSP(e.data_hora) >= hj && (horaSP(e.data_hora)==="00:00" || String(e.local||"").trim().length < 10));
+  if(!passadas.length && !incompletas.length) return "";
+  const linha = (e, acoes, nota) => `<div class="mencao"><div class="texto"><b>${esc(nomeDe(e))}</b> · ${esc(e.tipo)} de ${perDm(dataSP(e.data_hora))} ${esc(horaSP(e.data_hora))}${nota}</div><div class="acoes">${acoes}</div></div>`;
+  return (passadas.length ? `<details class="card" open><summary><b>${passadas.length}</b> sem desfecho: registre o resultado</summary>`
+      + passadas.map(e=>linha(e, `<button class="btn-mini forte" onclick="compareceuEvento('${e.id}')">${e.tipo==="Audiência"?"Aconteceu":"Compareceu"}</button>`
+          + (e.tipo==="Audiência" ? "" : `<button class="btn-mini" onclick="naoCompareceuEvento('${e.id}')">Faltou</button>`)
+          + `<button class="btn-mini" onclick="escolhaDoPassado('${e.id}')">Outro</button>`, "")).join("") + `</details>` : "")
+    + (incompletas.length ? `<details class="card"><summary><b>${incompletas.length}</b> sem hora ou sem endereço: o aviso não sai até corrigir</summary>`
+      + incompletas.map(e=>linha(e, `<button class="btn-mini" onclick="_perSel='${e.id}';renderPericiasAviso()">Abrir</button>`,
+          horaSP(e.data_hora)==="00:00" ? " · sem hora" : " · sem endereço")).join("") + `</details>` : "");
+}
 function uteisAntesPer(d, n){ let x = d, k = 0; while(k < n){ x = somaDias(x, -1); if(ehDiaUtil(x)) k++; } return x; }
 const perDm = iso => fmt(iso).slice(0,5);
 const perSem = iso => SIGLA_DIA[new Date(iso+"T12:00:00").getDay()];
@@ -19792,6 +19824,7 @@ async function renderPericiasAviso(){
   const chip = (attr, v, rot, on) => `<button type="button" class="chip-f" ${attr}="${v}" aria-pressed="${on}">${rot} <span class="num">${c[v==="todas"?"todas":v]}</span></button>`;
   const notifAberta = meio.querySelector("#notif") ? meio.querySelector("#notif").open : null;
   meio.innerHTML = `<div class="per5">
+    ${perPendencias()}
     <div class="agora">Avisos saem às <b>08:30</b> e às <b>16:00</b>. Próximo envio: <b class="num">${perEnvioTxt(perProximoEnvio())}</b></div>
     <div class="filtros">
       <div class="chips" role="group" aria-label="Filtrar por situação">${chip("data-f","todas","Todas",_perFiltro==="todas")}${chip("data-f","aguardando","Aguardando",_perFiltro==="aguardando")}${chip("data-f","ligadas","Ligadas",_perFiltro==="ligadas")}${chip("data-f","mudou","Data mudou",_perFiltro==="mudou")}</div>
@@ -25494,7 +25527,7 @@ function renderDash(){
     <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
     <div class="card"><h4>✅ Concedidos</h4><div class="num" style="color:var(--verde)">${D.casos.filter(k=>k.resultado==="deferido").length}</div></div>
     <div class="card"><h4>Taxa de êxito (com resultado)</h4><div class="num">${(()=>{const r=D.casos.filter(k=>["deferido","indeferido","acordo"].includes(k.resultado));return r.length?Math.round(100*r.filter(k=>k.resultado!=="indeferido").length/r.length)+"%":"—";})()}</div></div>
-    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${D.mencoes.length}</div></div>
+    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${mencoesRecentes().length}</div></div>
     <div class="card"><h4>A receber (lançado)</h4><div class="num" style="color:var(--verde);font-size:22px">${moeda(recebiveis)}</div></div>
     <div class="card" style="grid-column:1/-1"><h4>Andamentos por colaborador: últimos 30 dias</h4>
       ${barras(Object.entries(porAutor).sort((a,b)=>b[1]-a[1]))}</div>
@@ -55471,7 +55504,7 @@ function marcarBarraCel(){
   const foco = buscaTxt ? "busca" : visao;
   document.querySelectorAll("#barra-cel button").forEach(b=>
     b.classList.toggle("on", b.dataset.cel===foco));
-  const s=document.getElementById("selo-menc"), n=(D.mencoes||[]).length;
+  const s=document.getElementById("selo-menc"), n=mencoesRecentes().length;
   if(s){ s.textContent=n; s.style.display = n ? "block" : "none"; }
   // F306 · o mesmo contador do 💬 WhatsApp do menu
   const z=document.getElementById("selo-zap"), nz=D.zapResumo||0;
