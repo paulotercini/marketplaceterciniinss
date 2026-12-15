@@ -19,7 +19,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CONGELAMENTO_DESLIGADO: ${{ vars.CONGELAMENTO_DESLIGADO }}
-        run: python3 crm/fase2/congelamento.py --git "$GITHUB_SHA"
+          FUNCOES: ${{ inputs.funcoes }}
+        run: |
+          # responde só pelas pastas das funções publicadas (e pelos workflows e o script)
+          pref=()
+          for f in $FUNCOES; do
+            [[ "$f" =~ ^[a-z0-9_-]+$ ]] || { echo "::error::função inválida: $f"; exit 1; }
+            if [[ "$f" == "mcp-crm" ]]; then pref+=("crm/fase2/mcp/"); else pref+=("crm/fase2/$f/"); fi
+          done
+          python3 crm/fase2/congelamento.py --git "$GITHUB_SHA" "${pref[@]}"
       - uses: supabase/setup-cli@v1
       - name: Publicar
         env:

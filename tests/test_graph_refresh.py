@@ -110,3 +110,14 @@ def test_outra_recusa_oauth_marca_credencial(monkeypatch, tmp_path):
     with pytest.raises(SystemExit):
         g.main()
     assert estados == []
+
+
+def test_outra_recusa_no_banco_cai_para_o_segredo(monkeypatch, tmp_path):
+    estados = []
+    guardados, _ = monta(monkeypatch, tmp_path, no_segredo="refeito", no_banco="morto", vivos={"refeito"})
+    monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))
+    monkeypatch.setattr(g, "renovar", lambda tok: (
+        ({"access_token": "at", "refresh_token": tok + "+novo", "expires_in": 3600}, None) if tok == "refeito"
+        else (None, ("interaction_required", "Microsoft recusou a renovação (interaction_required)"))))
+    g.main()
+    assert guardados == ["refeito+novo"] and estados == [(True, "")]
