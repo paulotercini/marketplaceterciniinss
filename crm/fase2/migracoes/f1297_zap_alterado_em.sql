@@ -1,4 +1,4 @@
--- F1295 · NUC-05 (auditoria 14.12.2026, lote G4): a tela do WhatsApp lê a cada 6 s só o que mudou.
+-- F1297 · NUC-05 (auditoria 14.12.2026, lote G4): a tela do WhatsApp lê a cada 6 s só o que mudou.
 -- Marca de alteração em conversas e mensagens, atualizada por gatilho em toda escrita.
 alter table zap_conversas add column if not exists alterado_em timestamptz not null default now();
 alter table zap_mensagens add column if not exists alterado_em timestamptz not null default now();

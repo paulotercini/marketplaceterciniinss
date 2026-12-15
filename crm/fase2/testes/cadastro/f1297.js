@@ -1,6 +1,6 @@
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs");
-// F1295 · lote G4: erro com cor e texto legível (VIS-01), aviso não cancela o Desfazer (VIS-03),
+// F1297 · lote G4: erro com cor e texto legível (VIS-01), aviso não cancela o Desfazer (VIS-03),
 // WhatsApp lê só o que mudou (NUC-05). Dados fictícios.
 const D0 = __dirname;
 const { FIX, SESSAO } = require(D0 + "/fixturas");
