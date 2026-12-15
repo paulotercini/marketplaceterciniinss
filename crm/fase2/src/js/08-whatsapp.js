@@ -354,6 +354,22 @@ function periciasDoAviso(){
     .map(e=>({e, k:D.casoPorId.get(e.caso_id)})).filter(x=>x.k && !x.k.encerrado_em)
     .sort((a,b)=>String(a.e.data_hora).localeCompare(String(b.e.data_hora)));
 }
+// F1310 · AGD-05 e AGD-03 · a tela cobra o evento que passou sem desfecho e o evento futuro sem hora ou sem local
+function perPendencias(){
+  const hj = hoje(), tipos = ["Perícia","Avaliação social","Audiência"], nomeDe = e=>{ const k = D.casoPorId.get(e.caso_id), c = k && D.cliPorId.get(k.cliente_id); return c ? c.nome : "cliente"; };
+  const vivos = (D.eventos||[]).filter(e=>tipos.includes(e.tipo) && e.status==="agendada" && (D.casoPorId.get(e.caso_id)||{encerrado_em:1}).encerrado_em==null);
+  const passadas = vivos.filter(e=>dataSP(e.data_hora) < hj).sort((a,b)=>String(b.data_hora).localeCompare(String(a.data_hora)));
+  const incompletas = vivos.filter(e=>e.tipo!=="Audiência" && dataSP(e.data_hora) >= hj && (horaSP(e.data_hora)==="00:00" || String(e.local||"").trim().length < 10));
+  if(!passadas.length && !incompletas.length) return "";
+  const linha = (e, acoes, nota) => `<div class="mencao"><div class="texto"><b>${esc(nomeDe(e))}</b> · ${esc(e.tipo)} de ${perDm(dataSP(e.data_hora))} ${esc(horaSP(e.data_hora))}${nota}</div><div class="acoes">${acoes}</div></div>`;
+  return (passadas.length ? `<details class="card" open><summary><b>${passadas.length}</b> sem desfecho: registre o resultado</summary>`
+      + passadas.map(e=>linha(e, `<button class="btn-mini forte" onclick="compareceuEvento('${e.id}')">${e.tipo==="Audiência"?"Aconteceu":"Compareceu"}</button>`
+          + (e.tipo==="Audiência" ? "" : `<button class="btn-mini" onclick="naoCompareceuEvento('${e.id}')">Faltou</button>`)
+          + `<button class="btn-mini" onclick="escolhaDoPassado('${e.id}')">Outro</button>`, "")).join("") + `</details>` : "")
+    + (incompletas.length ? `<details class="card"><summary><b>${incompletas.length}</b> sem hora ou sem endereço: o aviso não sai até corrigir</summary>`
+      + incompletas.map(e=>linha(e, `<button class="btn-mini" onclick="_perSel='${e.id}';renderPericiasAviso()">Abrir</button>`,
+          horaSP(e.data_hora)==="00:00" ? " · sem hora" : " · sem endereço")).join("") + `</details>` : "");
+}
 function uteisAntesPer(d, n){ let x = d, k = 0; while(k < n){ x = somaDias(x, -1); if(ehDiaUtil(x)) k++; } return x; }
 const perDm = iso => fmt(iso).slice(0,5);
 const perSem = iso => SIGLA_DIA[new Date(iso+"T12:00:00").getDay()];
@@ -548,6 +564,7 @@ async function renderPericiasAviso(){
   const chip = (attr, v, rot, on) => `<button type="button" class="chip-f" ${attr}="${v}" aria-pressed="${on}">${rot} <span class="num">${c[v==="todas"?"todas":v]}</span></button>`;
   const notifAberta = meio.querySelector("#notif") ? meio.querySelector("#notif").open : null;
   meio.innerHTML = `<div class="per5">
+    ${perPendencias()}
     <div class="agora">Avisos saem às <b>08:30</b> e às <b>16:00</b>. Próximo envio: <b class="num">${perEnvioTxt(perProximoEnvio())}</b></div>
     <div class="filtros">
       <div class="chips" role="group" aria-label="Filtrar por situação">${chip("data-f","todas","Todas",_perFiltro==="todas")}${chip("data-f","aguardando","Aguardando",_perFiltro==="aguardando")}${chip("data-f","ligadas","Ligadas",_perFiltro==="ligadas")}${chip("data-f","mudou","Data mudou",_perFiltro==="mudou")}</div>

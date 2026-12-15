@@ -1180,9 +1180,23 @@ async function decidirSugestao(id, status, enviada=false){
 
 // ── 📥 Menções (caixa de entrada) ─────────────────────────────────────────
 // F1070 · o contador e a tela tratam os últimos 30 dias; as não lidas mais antigas ficam num grupo com "Resolver as antigas"
-const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim); };
+// F1310 · ACE-02/ACE-05/AGD-02/ANT-09 · a caixa é de pessoa, perícia e prazo; os alertas automáticos do WhatsApp
+// (cliente sem resposta, sugestão, confirmação, ponte) ficam num grupo recolhido, fora do contador: a tela do WhatsApp já os cobra
+const mencaoAutomatica = m => !m.andamento_id && (m.conversa_id ? !/^💬/.test(m.texto||"") : /^⚠ WhatsApp/.test(m.texto||""));
+const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim && !mencaoAutomatica(m)); };
+async function resolverMencoesAuto(){
+  const ids = (D.mencoes||[]).filter(mencaoAutomatica).map(m=>m.id); if(!ids.length) return;
+  for(let i=0; i<ids.length; i+=150)
+    await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({lida_em:new Date().toISOString()})});
+  const fora = new Set(ids); D.mencoes = D.mencoes.filter(m=>!fora.has(m.id));
+  avisoDesfazer(`${ids.length} avisos automáticos dados por lidos`, async()=>{
+    for(let i=0; i<ids.length; i+=150) await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lida_em:null})});
+    location.reload(); });
+  montarSidebar(); render();
+}
 async function resolverMencoesAntigas(){
-  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id)).map(m=>m.id);
+  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id) && !mencaoAutomatica(m)).map(m=>m.id);
   for(let i=0; i<ids.length; i+=150)
     await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({lida_em:new Date().toISOString()})});
@@ -1192,9 +1206,11 @@ function renderMencoes(){
   tituloLista("📥 Menções");
   document.getElementById("sub-lista").textContent=
     "Pendências em que alguém citou você: @ num andamento, caso novo ou cliente novo da recepção aguardando o primeiro atendimento.";
-  const rec = mencoesRecentes(), nAnt = D.mencoes.length - rec.length;
+  const rec = mencoesRecentes(), auto = D.mencoes.filter(mencaoAutomatica), nAnt = D.mencoes.length - rec.length - auto.length;
   document.getElementById("conteudo-meio").innerHTML = (nAnt ? `<div class="mencao"><div class="texto">${nAnt} menção(ões) sem leitura com mais de 30 dias. Não entram no contador.</div>
       <div class="acoes"><button class="btn-mini" onclick="resolverMencoesAntigas()">Resolver as antigas</button></div></div>` : "")
+    + (auto.length ? `<div class="mencao"><div class="texto">${auto.length} aviso(s) automático(s) do WhatsApp fora da caixa: a tela do WhatsApp mostra as conversas pendentes.</div>
+      <div class="acoes"><button class="btn-mini" onclick="irPara('whatsapp')">WhatsApp</button><button class="btn-mini" onclick="resolverMencoesAuto()">Resolver</button></div></div>` : "")
     + rec.map(m=>{
     const de=D.colPorId.get(m.de_id), k=m.caso_id&&D.casoPorId.get(m.caso_id),
           c=(k&&D.cliPorId.get(k.cliente_id)) || (m.cliente_id&&D.cliPorId.get(m.cliente_id)) || null;
