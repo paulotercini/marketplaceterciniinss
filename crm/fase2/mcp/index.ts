@@ -549,6 +549,8 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const [k] = await db(`casos?select=id,cliente_id,titulo,fase,pre_caso,precaso,encerrado_em&id=eq.${caso_id}`);
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
     if (k.encerrado_em || k.fase === "encerrado") return texto(`O caso "${k.titulo}" já está encerrado.`);
+    // F1295 · CON-06: o assistente encerra apenas pré-caso; caso comum fica para o advogado no CRM
+    if (robo && !k.pre_caso) return texto(`O caso "${k.titulo}" não é pré-caso: o encerramento fica com o advogado, pelo CRM. Nada foi gravado.`);
     const agora = new Date().toISOString(), m = motivo.trim();
     const muda: Record<string, unknown> = k.pre_caso
       ? { fase: "encerrado", encerrado_em: agora, mover_para: "concluir",
