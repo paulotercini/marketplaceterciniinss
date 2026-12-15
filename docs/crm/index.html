@@ -8127,7 +8127,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.82</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.83</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -20565,6 +20565,9 @@ function pintarListaZap(){
   let lista;
   if(zapFiltro==="retornos"){
     lista = cs.sort((a,b)=>(retornoDe(a).quando<retornoDe(b).quando?-1:1)).map(c=>cartaoConversa(c)).join("");
+  } else if(zapFiltro==="24h" || zapFiltro==="semresp"){
+    // ZAP-04 · quem espera há mais tempo vem primeiro
+    lista = cs.sort((a,b)=>(a.ultima_entrada_em<b.ultima_entrada_em?-1:1)).map(c=>cartaoConversa(c)).join("");
   } else {
     const hj = hoje(), ont = dataSP(new Date(Date.now()-864e5).toISOString());
     const grupo = c => buscando && !aberta(c) ? "Encerradas" : c.fixada ? "Fixadas" : !c.ultima_em ? "Antes" : dataSP(c.ultima_em)===hj ? "Hoje"
