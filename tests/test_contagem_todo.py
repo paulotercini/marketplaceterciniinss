@@ -165,3 +165,25 @@ def test_tdo02_rodada_acima_de_20_liberacao_nome_e_contagem_nao_gravada(monkeypa
     m = mapa(4, cli=lambda i: "A")
     migrar.aplicar_trava_massa("u", "c", m, {str(i) for i in range(4)}, antes(m), "p", "2026-12-16")
     assert "Cliente Teste" in mencoes[-1]
+
+
+def test_tdo02_falha_fechada_avisa_uma_vez_por_dia(monkeypatch):
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "crm" / "fase2"))
+    import migrar
+    mencoes, caminhos = [], []
+    monkeypatch.setattr(migrar, "_cfg_ler_estrito", lambda *a: (_ for _ in ()).throw(RuntimeError()))
+    monkeypatch.setattr(migrar, "_mencionar", lambda u, c, p, t: mencoes.append(t) or True)
+    monkeypatch.setattr(migrar, "_rest", lambda u, c, met, cam, *a, **k: caminhos.append(cam) or [{"id": 1}] * len(mencoes))
+    for _ in range(3):
+        m = {"casos": [{"todo_task_id": "1", "cliente_id": "A", "id": "k1"}], "andamentos": [], "eventos": [],
+             "pagamentos": [], "tarefas": []}
+        assert migrar.aplicar_trava_massa("u", "c", m, {"1"}, {"1": "k1"}, "p", "2026-12-15") == {"k1"}
+    assert len(mencoes) == 1 and migrar.TRAVA_ILEGIVEL in mencoes[0]
+    assert all(c.isascii() and "criado_em=gte.2026-12-15" in c for c in caminhos)
+    # sem confirmar que não avisou, não avisa
+    monkeypatch.setattr(migrar, "_rest", lambda *a, **k: (_ for _ in ()).throw(RuntimeError()))
+    m = {"casos": [{"todo_task_id": "1", "cliente_id": "A", "id": "k1"}], "andamentos": [], "eventos": [],
+         "pagamentos": [], "tarefas": []}
+    migrar.aplicar_trava_massa("u", "c", m, {"1"}, {"1": "k1"}, "p", "2026-12-16")
+    assert len(mencoes) == 1

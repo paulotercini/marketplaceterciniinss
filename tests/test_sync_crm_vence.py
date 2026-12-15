@@ -141,7 +141,7 @@ def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     ("16-99733-1234 Entrada 300", 300.0),
     ("Pago 50 em espécie, 373, falta o resto", 373.0),
     ("pagou 2000 em março", 2000.0),                                # TDO-03 · ano só em contexto de data
-    ("pago 15 de março 400", 400.0), ("parcela 500 de março", 500.0), ("pagou 300 em 15 março", 300.0),   # TDO-03 · o dia sai, o valor fica
+    ("pago 15 de março 400", 400.0), ("parcela 500 de março", 500.0), ("pagou 300 em 15 março", 300.0), ("pago 2025.00", 2025.0),   # TDO-03 · o dia sai, o valor fica
     ("Parcela 2000", 2000.0),
     ("2ª parcela 2050", 2050.0),
     ("entrada 1980 pago", 1980.0),

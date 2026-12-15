@@ -22,7 +22,7 @@ Mapeamento (decisões de ago/2026):
   - Anti-eco: blocos idênticos a andamentos criados no app (mesmo caso, dia e
     texto) são pulados, para a escrita dupla não duplicar.
 """
-import argparse, collections, datetime, hashlib, json, os, pathlib, re, sys, unicodedata, urllib.request, urllib.error, uuid
+import argparse, collections, datetime, hashlib, json, os, pathlib, re, sys, unicodedata, urllib.parse, urllib.request, urllib.error, uuid
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ENTRADA = RAIZ / "data" / "crm.json"
@@ -1039,6 +1039,9 @@ def _liberada_hoje(url, chave_c, dia):
         return False
 
 
+TRAVA_ILEGIVEL = "trava de criação em massa sem configuração legível"
+
+
 def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
     """TDO-02 · aplica a trava na rodada. Nunca derruba a sincronização e falha fechada: se a configuração não
     puder ser lida, os casos novos esperam a rodada seguinte. Liberação do dia: config_app trava_massa_liberada
@@ -1064,14 +1067,16 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
         tirar_casos(mapa, segurar)
         print(f"::warning::trava de criação em massa: configuração ilegível ({type(e).__name__}); "
               f"{len(segurar)} caso(s) novo(s) esperam a próxima rodada")
-        agora = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
-        # sem configuração não há onde lembrar o aviso: apenas a rodada das 8h13 avisa, uma vez por dia
-        if segurar and paulo and agora.hour == 8 and agora.minute < 30:
+        # sem configuração não há onde lembrar o aviso: a própria tabela de menções diz se ele já saiu hoje
+        if segurar and paulo:
             try:
-                _mencionar(url, chave, paulo, f"Sincronização do To Do: a configuração da trava de criação em massa "
-                                              f"não pôde ser lida; {len(segurar)} caso(s) novo(s) aguardam. "
-                                              "Peça ao Claude para conferir.")
-            except Exception:   # noqa: BLE001
+                ja = _rest(url, chave, "GET", f"/rest/v1/mencoes?para_id=eq.{paulo}&texto=like."
+                           f"{urllib.parse.quote('*' + TRAVA_ILEGIVEL + '*', safe='*')}"
+                           f"&criado_em=gte.{dia}T00:00:00-03:00&select=id&limit=1")
+                if ja == []:
+                    _mencionar(url, chave, paulo, f"Sincronização do To Do: {TRAVA_ILEGIVEL}; {len(segurar)} caso(s) "
+                                                  "novo(s) aguardam. Peça ao Claude para conferir.")
+            except Exception:   # noqa: BLE001  sem confirmar que não avisou, não avisa (evita repetir a cada rodada)
                 pass
         return segurar
     if segurar and _liberada_hoje(url, chave, dia):
@@ -1466,6 +1471,7 @@ RE_DATA_BR = re.compile(r"\b(\d{2})[./](\d{2})[./](\d{4})\b")
 RE_DATA_PARCIAL = re.compile(r"\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b")
 RE_VALOR_RS = re.compile(r"R\$\s*([\d.]+(?:,\d{2})?)")
 RE_VALOR_DEC = re.compile(r"\b(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\b")   # TDO-03 · "2020,00" também
+RE_VALOR_PONTO = re.compile(r"(?<![\d.,])(\d{3,6}\.\d{2})(?![\d.,])")   # TDO-03 · "2025.00"
 # número colado em letra ou símbolo ("Es@645351", "Ana.241223", "30%") é
 # senha, código ou percentual, e não valor
 RE_VALOR_NUM = re.compile(r"(?<![\w@*.=/#-])(\d{2,7})(?![\w@*%-])")
@@ -1512,8 +1518,11 @@ def valor_do_item(texto):
     CPF do cliente lido como R$ 131 a R$ 998."""
     t = RE_URL.sub(" ", RE_DATA_BR.sub(" ", texto or ""))
     m = RE_VALOR_RS.search(t) or RE_VALOR_DEC.search(t)
+    p = None if m else RE_VALOR_PONTO.search(t)
     if m:
         v = _num_br(m.group(1))
+    elif p:
+        v = float(p.group(1))   # "2025.00": centavos com ponto
     else:
         t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
         achados = RE_VALOR_NUM.findall(t)
