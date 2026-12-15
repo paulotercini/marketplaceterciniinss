@@ -1030,41 +1030,64 @@ def _cfg_ler_estrito(url, chave_c, nome):
     return json.loads(r[0]["valor"]) if r and r[0].get("valor") else None
 
 
+def _liberada_hoje(url, chave_c, dia):
+    """trava_massa_liberada aceita "AAAA-MM-DD" com ou sem aspas; qualquer falha é 'não liberada'."""
+    try:
+        r = _rest(url, chave_c, "GET", "/rest/v1/config_app?chave=eq.trava_massa_liberada&select=valor") or []
+        return bool(r) and str(r[0].get("valor") or "").strip().strip('"') == dia
+    except Exception:   # noqa: BLE001
+        return False
+
+
 def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
-    """TDO-02 · aplica a trava na rodada. Nunca derruba a sincronização. Liberação do dia: config_app
-    trava_massa_liberada com valor JSON "AAAA-MM-DD". O aviso ao Paulo sai uma vez por dia e por motivo
-    (trava_massa_aviso, gravada apenas depois da menção). Devolve os ids segurados."""
+    """TDO-02 · aplica a trava na rodada. Nunca derruba a sincronização e falha fechada: se a configuração não
+    puder ser lida, os casos novos esperam a rodada seguinte. Liberação do dia: config_app trava_massa_liberada
+    = AAAA-MM-DD. O aviso ao Paulo sai uma vez por dia e por motivo (gravado apenas depois da menção).
+    Devolve os ids segurados."""
+    casos = [k for k in mapa.get("casos") or [] if k.get("origem_lista") != "💵 Pagamentos"]
     try:
         ler = lambda n: _cfg_ler_estrito(url, chave, n)   # noqa: E731
         cont = ler("trava_massa_dia") or {}
         ja_hoje = (cont.get("clientes") or {}) if cont.get("dia") == dia else {}
+        avisos = ler("trava_massa_aviso") or {}
+        avisos = (avisos.get("motivos") or []) if isinstance(avisos, dict) and avisos.get("dia") == dia else []
         lote = ler("precaso_lote") or {}
-        desfeitos = set(lote.get("ids") or []) if lote.get("desfeito") else set()   # viram anotação, não caso
-        casos = [k for k in mapa.get("casos") or []
-                 if k.get("origem_lista") != "💵 Pagamentos" and k["id"] not in desfeitos]
-        segurar, motivo, tipo, por_cli = trava_criacao_em_massa(casos, novas, id_antes, ja_hoje)
-        if segurar and ler("trava_massa_liberada") == dia:
-            print(f"  trava de criação em massa liberada hoje: {motivo}")
-            segurar = set()
-        if segurar:
-            tirar_casos(mapa, segurar)
-            print(f"  TRAVA de criação em massa: {motivo}; {len(segurar)} caso(s) fora desta rodada")
-            marca = f"{dia}|{tipo}"
-            quais = "Nenhum caso novo foi criado nesta rodada" if tipo == "rodada" else "Os casos novos desse cliente não foram criados"
-            if paulo and ler("trava_massa_aviso") != marca and _mencionar(
-                    url, chave, paulo, f"Sincronização do To Do: {motivo}. {quais}. "
-                                       "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
-                _cfg_gravar(url, chave, "trava_massa_aviso", marca)
-        seg_cli = {k.get("cliente_id") for k in casos if k["id"] in segurar}
-        criados = {c: t for c, t in por_cli.items() if c not in seg_cli}
-        if criados:
-            for c, t in criados.items():
-                ja_hoje[c] = sorted(set(ja_hoje.get(c) or []) | t)
-            _cfg_gravar(url, chave, "trava_massa_dia", {"dia": dia, "clientes": ja_hoje})
+    except Exception as e:   # noqa: BLE001  falha fechada: nenhum caso novo nesta rodada
+        segurar = {k["id"] for k in casos
+                   if k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))}
+        tirar_casos(mapa, segurar)
+        print(f"  trava de criação em massa: configuração ilegível ({type(e).__name__}); "
+              f"{len(segurar)} caso(s) novo(s) esperam a próxima rodada")
         return segurar
-    except Exception as e:   # noqa: BLE001  a trava é proteção; não derruba a rodada
-        print(f"  aviso: trava de criação em massa não avaliada ({type(e).__name__})")
-        return set()
+    desfeitos = set(lote.get("ids") or []) if lote.get("desfeito") else set()   # viram anotação, não caso
+    casos = [k for k in casos if k["id"] not in desfeitos]
+    segurar, motivo, tipo, por_cli = trava_criacao_em_massa(casos, novas, id_antes, ja_hoje)
+    if segurar and _liberada_hoje(url, chave, dia):
+        print(f"  trava de criação em massa liberada hoje: {motivo}")
+        segurar = set()
+    seg_cli = {k.get("cliente_id") for k in casos if k["id"] in segurar}
+    if segurar:
+        tirar_casos(mapa, segurar)
+        print(f"  TRAVA de criação em massa: {motivo}; {len(segurar)} caso(s) fora desta rodada")
+        chaves = ["rodada"] if tipo == "rodada" else sorted(f"cliente:{c}" for c in seg_cli)
+        quais = ("Nenhum caso novo foi criado nesta rodada" if tipo == "rodada"
+                 else "Os casos novos desse cliente não foram criados")
+        if paulo and set(chaves) - set(avisos) and _mencionar(
+                url, chave, paulo, f"Sincronização do To Do: {motivo}. {quais}. "
+                                   "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
+            try:
+                _cfg_gravar(url, chave, "trava_massa_aviso", {"dia": dia, "motivos": sorted(set(avisos) | set(chaves))})
+            except Exception:   # noqa: BLE001
+                pass
+    criados = {c: t for c, t in por_cli.items() if c not in seg_cli}
+    if criados:
+        for c, t in criados.items():
+            ja_hoje[c] = sorted(set(ja_hoje.get(c) or []) | t)
+        try:
+            _cfg_gravar(url, chave, "trava_massa_dia", {"dia": dia, "clientes": ja_hoje})
+        except Exception as e:   # noqa: BLE001
+            print(f"  aviso: contagem da trava não gravada ({type(e).__name__})")
+    return segurar
 
 
 def tirar_casos(mapa, ids):
@@ -1428,7 +1451,7 @@ def _limpar(a):
 RE_DATA_BR = re.compile(r"\b(\d{2})[./](\d{2})[./](\d{4})\b")
 RE_DATA_PARCIAL = re.compile(r"\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b")
 RE_VALOR_RS = re.compile(r"R\$\s*([\d.]+(?:,\d{2})?)")
-RE_VALOR_DEC = re.compile(r"\b(\d{1,3}(?:\.\d{3})*,\d{2})\b")
+RE_VALOR_DEC = re.compile(r"\b(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\b")   # TDO-03 · "2020,00" também
 # número colado em letra ou símbolo ("Es@645351", "Ana.241223", "30%") é
 # senha, código ou percentual, e não valor
 RE_VALOR_NUM = re.compile(r"(?<![\w@*.=/#-])(\d{2,7})(?![\w@*%-])")

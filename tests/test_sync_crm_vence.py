@@ -157,6 +157,8 @@ def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     ("pagou 500 em 05.2026", 500.0),
     ("30% do retroativo 2024, entrada 800", 800.0),
     ("atrasados de 2024 a 2026, entrada 900", 900.0),
+    ("pago 2020,00", 2020.0),
+    ("parcela 2025,50", 2025.5),
 ])
 def test_valor_de_verdade_continua_sendo_lido(texto, valor):
     assert migrar.valor_do_item(texto) == valor

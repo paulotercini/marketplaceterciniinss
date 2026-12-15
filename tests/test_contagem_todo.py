@@ -79,6 +79,7 @@ def test_tdo02_aplicar_trava_pagamentos_liberacao_aviso_e_contagem(monkeypatch):
     monkeypatch.setattr(migrar, "_cfg_ler_estrito", lambda u, c, n: cfg.get(n))
     monkeypatch.setattr(migrar, "_cfg_gravar", lambda u, c, n, v: cfg.__setitem__(n, v))
     monkeypatch.setattr(migrar, "_mencionar", lambda u, c, p, t: mencoes.append(t) or True)
+    monkeypatch.setattr(migrar, "_liberada_hoje", lambda u, c, d: str(cfg.get("trava_massa_liberada", "")).strip('"') == d)
     caso = lambda tid, lista="🌻 INSS": {"todo_task_id": tid, "cliente_id": "A", "id": "k" + tid, "origem_lista": lista}
     def mapa(*cs):
         return {"casos": list(cs), "andamentos": [{"caso_id": c["id"]} for c in cs], "eventos": [],
@@ -95,7 +96,7 @@ def test_tdo02_aplicar_trava_pagamentos_liberacao_aviso_e_contagem(monkeypatch):
     # 2 mais no mesmo dia: seguram, avisam uma vez, tiram andamentos
     m = mapa(caso("3"), caso("4"))
     assert migrar.aplicar_trava_massa("u", "c", m, {"3", "4"}, antes(m), "paulo", "2026-12-15") == {"k3", "k4"}
-    assert m["casos"] == [] and m["andamentos"] == [] and len(mencoes) == 1 and cfg["trava_massa_aviso"] == "2026-12-15|cliente"
+    assert m["casos"] == [] and m["andamentos"] == [] and len(mencoes) == 1 and cfg["trava_massa_aviso"] == {"dia": "2026-12-15", "motivos": ["cliente:A"]}
     m = mapa(caso("3"), caso("4"))
     migrar.aplicar_trava_massa("u", "c", m, {"3", "4"}, antes(m), "paulo", "2026-12-15")
     assert len(mencoes) == 1
@@ -109,9 +110,20 @@ def test_tdo02_aplicar_trava_pagamentos_liberacao_aviso_e_contagem(monkeypatch):
     cfg["precaso_lote"] = {"ids": ["ke1", "ke2", "ke3", "ke4"], "desfeito": True}
     m = mapa(*[caso(f"e{i}", "🙋 Escritório") for i in range(1, 5)])
     assert migrar.aplicar_trava_massa("u", "c", m, {"e1", "e2", "e3", "e4"}, antes(m), "paulo", "2026-12-17") == set()
-    # falha de leitura não derruba a rodada nem zera a contagem
+    # falha de leitura não derruba a rodada nem zera a contagem: falha fechada, o caso novo espera
     gravado = dict(cfg)
     monkeypatch.setattr(migrar, "_cfg_ler_estrito", lambda *a: (_ for _ in ()).throw(RuntimeError()))
-    m = mapa(caso("8"))
-    assert migrar.aplicar_trava_massa("u", "c", m, {"8"}, antes(m), "paulo", "2026-12-16") == set()
-    assert cfg == gravado
+    m = mapa(caso("8"), caso("velho"))
+    assert migrar.aplicar_trava_massa("u", "c", m, {"8"}, antes(m), "paulo", "2026-12-16") == {"k8"}
+    assert [k["id"] for k in m["casos"]] == ["kvelho"] and cfg == gravado
+
+
+def test_tdo02_liberacao_aceita_data_com_ou_sem_aspas(monkeypatch):
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "crm" / "fase2"))
+    import migrar
+    for valor in ('"2026-12-15"', "2026-12-15", " 2026-12-15 "):
+        monkeypatch.setattr(migrar, "_rest", lambda *a, v=valor, **k: [{"valor": v}])
+        assert migrar._liberada_hoje("u", "c", "2026-12-15")
+    monkeypatch.setattr(migrar, "_rest", lambda *a, **k: (_ for _ in ()).throw(RuntimeError()))
+    assert not migrar._liberada_hoje("u", "c", "2026-12-15")
