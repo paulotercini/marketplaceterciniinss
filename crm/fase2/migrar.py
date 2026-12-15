@@ -22,7 +22,7 @@ Mapeamento (decisões de ago/2026):
   - Anti-eco: blocos idênticos a andamentos criados no app (mesmo caso, dia e
     texto) são pulados, para a escrita dupla não duplicar.
 """
-import argparse, datetime, hashlib, json, os, pathlib, re, sys, unicodedata, urllib.request, urllib.error, uuid
+import argparse, collections, datetime, hashlib, json, os, pathlib, re, sys, unicodedata, urllib.parse, urllib.request, urllib.error, uuid
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ENTRADA = RAIZ / "data" / "crm.json"
@@ -997,6 +997,125 @@ def estados_precaso(mapa, encerrar, orfaos_por_id, precasos_lemb, lemb_banco,
     return pc_patch, l_patch, resto
 
 
+MASSA_RODADA = 20      # TDO-02 · casos novos por rodada acima disso: a rodada não cria nenhum
+MASSA_CLIENTE = 3      # TDO-02 · casos novos do mesmo cliente acima disso: os dele ficam de fora
+
+
+def trava_criacao_em_massa(casos, novas, id_antes, ja_hoje=None):
+    """TDO-02 (auditoria independente, 14.12.2026) · o incidente de 23/11 criou 3.050 casos de um cliente em um
+    dia, cada um com tarefa nova. Caso novo é o da tarefa que o banco não conhece e que nada adotou (id igual ao
+    do mapa). `ja_hoje` guarda por cliente as tarefas já criadas hoje (conjunto: a mesma tarefa não conta duas
+    vezes), para 3 por rodada não escaparem. Devolve (ids a segurar, motivo, tipo, tarefas novas por cliente)."""
+    ja_hoje = ja_hoje or {}
+    novos = [k for k in casos if k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))]
+    por_cli = {}
+    for k in novos:
+        if k.get("cliente_id"):
+            por_cli.setdefault(k["cliente_id"], set()).add(k["todo_task_id"])
+    if len(novos) > MASSA_RODADA:
+        return ({k["id"] for k in novos}, f"{len(novos)} casos novos numa rodada (limite {MASSA_RODADA})",
+                "rodada", por_cli)
+    total = {c: len(t | set(ja_hoje.get(c) or [])) for c, t in por_cli.items()}
+    demais = {c for c, n in total.items() if n > MASSA_CLIENTE}
+    if demais:
+        return ({k["id"] for k in novos if k.get("cliente_id") in demais},
+                f"{max(total[c] for c in demais)} casos novos do mesmo cliente no dia (limite {MASSA_CLIENTE})",
+                "cliente", por_cli)
+    return set(), "", "", por_cli
+
+
+def _cfg_ler_estrito(url, chave_c, nome):
+    """Como _cfg_ler, mas a falha de leitura sobe (a trava não pode zerar a contagem por um tropeço)."""
+    r = _rest(url, chave_c, "GET", f"/rest/v1/config_app?chave=eq.{nome}&select=valor") or []
+    return json.loads(r[0]["valor"]) if r and r[0].get("valor") else None
+
+
+def _liberada_hoje(url, chave_c, dia):
+    """trava_massa_liberada aceita "AAAA-MM-DD" com ou sem aspas; qualquer falha é 'não liberada'."""
+    try:
+        r = _rest(url, chave_c, "GET", "/rest/v1/config_app?chave=eq.trava_massa_liberada&select=valor") or []
+        return bool(r) and str(r[0].get("valor") or "").strip().strip('"') == dia
+    except Exception:   # noqa: BLE001
+        return False
+
+
+TRAVA_ILEGIVEL = "trava de criação em massa sem configuração legível"
+
+
+def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
+    """TDO-02 · aplica a trava na rodada. Nunca derruba a sincronização e falha fechada: se a configuração não
+    puder ser lida, os casos novos esperam a rodada seguinte. Liberação do dia: config_app trava_massa_liberada
+    = AAAA-MM-DD. O aviso ao Paulo sai uma vez por dia e por motivo (gravado apenas depois da menção).
+    Devolve os ids segurados."""
+    casos = [k for k in mapa.get("casos") or [] if k.get("origem_lista") != "💵 Pagamentos"]
+    try:
+        ler = lambda n: _cfg_ler_estrito(url, chave, n)   # noqa: E731
+        cont = ler("trava_massa_dia") or {}
+        ja_hoje = (cont.get("clientes") or {}) if cont.get("dia") == dia else {}
+        avisos = ler("trava_massa_aviso") or {}
+        avisos = (avisos.get("motivos") or []) if isinstance(avisos, dict) and avisos.get("dia") == dia else []
+        lote = ler("precaso_lote") or {}
+        if not (isinstance(ja_hoje, dict) and isinstance(lote, dict) and isinstance(avisos, list)):
+            raise ValueError("configuração da trava fora do formato")
+        # dentro do try: valor interno fora do formato também cai na falha fechada
+        desfeitos = set(lote.get("ids") or []) if lote.get("desfeito") else set()   # viram anotação, não caso
+        casos = [k for k in casos if k["id"] not in desfeitos]
+        segurar, motivo, tipo, por_cli = trava_criacao_em_massa(casos, novas, id_antes, ja_hoje)
+    except Exception as e:   # noqa: BLE001  falha fechada: nenhum caso novo nesta rodada
+        segurar = {k["id"] for k in mapa.get("casos") or [] if k.get("origem_lista") != "💵 Pagamentos"
+                   and k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))}
+        tirar_casos(mapa, segurar)
+        print(f"::warning::trava de criação em massa: configuração ilegível ({type(e).__name__}); "
+              f"{len(segurar)} caso(s) novo(s) esperam a próxima rodada")
+        # sem configuração não há onde lembrar o aviso: a própria tabela de menções diz se ele já saiu hoje
+        if segurar and paulo:
+            try:
+                ja = _rest(url, chave, "GET", f"/rest/v1/mencoes?para_id=eq.{paulo}&texto=like."
+                           f"{urllib.parse.quote('*' + TRAVA_ILEGIVEL + '*', safe='*')}"
+                           f"&criado_em=gte.{dia}T00:00:00-03:00&select=id&limit=1")
+                if ja == []:
+                    _mencionar(url, chave, paulo, f"Sincronização do To Do: {TRAVA_ILEGIVEL}; {len(segurar)} caso(s) "
+                                                  "novo(s) aguardam. Peça ao Claude para conferir.")
+            except Exception:   # noqa: BLE001  sem confirmar que não avisou, não avisa (evita repetir a cada rodada)
+                pass
+        return segurar
+    if segurar and _liberada_hoje(url, chave, dia):
+        print(f"  trava de criação em massa liberada hoje: {motivo}")
+        segurar = set()
+    seg_cli = {k.get("cliente_id") for k in casos if k["id"] in segurar}
+    if segurar:
+        tirar_casos(mapa, segurar)
+        print(f"  TRAVA de criação em massa: {motivo}; {len(segurar)} caso(s) fora desta rodada")
+        chaves = ["rodada"] if tipo == "rodada" else sorted(f"cliente:{c}" for c in seg_cli)
+        nomes = {c.get("id"): c.get("nome") for c in mapa.get("clientes") or []}
+        quais = ("Nenhum caso novo foi criado nesta rodada" if tipo == "rodada"
+                 else "Os casos novos não foram criados para: "
+                 + ", ".join(sorted(str(nomes.get(c) or c) for c in seg_cli)))
+        if paulo and set(chaves) - set(avisos):
+            # o registro vem antes da menção: se não grava, não menciona (nada de repetir a cada 10 minutos);
+            # se a menção falha, o registro volta e a rodada seguinte tenta de novo
+            try:
+                _cfg_gravar(url, chave, "trava_massa_aviso", {"dia": dia, "motivos": sorted(set(avisos) | set(chaves))})
+            except Exception as e:   # noqa: BLE001
+                print(f"::warning::aviso da trava não gravado ({type(e).__name__}); Paulo não foi mencionado")
+            else:
+                if not _mencionar(url, chave, paulo, f"Sincronização do To Do: {motivo}. {quais}. "
+                                  "Se as tarefas forem legítimas, libere a criação hoje em Conta › Liberar a criação de casos hoje."):
+                    try:
+                        _cfg_gravar(url, chave, "trava_massa_aviso", {"dia": dia, "motivos": avisos})
+                    except Exception:   # noqa: BLE001
+                        print("::warning::menção da trava não gravada e registro não desfeito")
+    criados = {c: t for c, t in por_cli.items() if c not in seg_cli}
+    if criados:
+        for c, t in criados.items():
+            ja_hoje[c] = sorted(set(ja_hoje.get(c) or []) | t)
+        try:
+            _cfg_gravar(url, chave, "trava_massa_dia", {"dia": dia, "clientes": ja_hoje})
+        except Exception as e:   # noqa: BLE001
+            print(f"::warning::contagem da trava não gravada ({type(e).__name__})")
+    return segurar
+
+
 def tirar_casos(mapa, ids):
     """Tira do mapa os casos e o que pende deles (andamentos, eventos, tarefas, pagamentos)."""
     mapa["casos"] = [k for k in mapa.get("casos") or [] if k["id"] not in ids]
@@ -1033,14 +1152,16 @@ def _paulo_id(url, chave_c):
 
 def _mencionar(url, chave_c, para_id, texto, caso_id=None):
     if not para_id:
-        return
+        return False
     corpo = {"para_id": para_id, "texto": texto}
     if caso_id:
         corpo["caso_id"] = caso_id
     try:
         _rest(url, chave_c, "POST", "/rest/v1/mencoes", corpo, prefer="return=minimal")
+        return True
     except Exception as e:                              # noqa: BLE001
         print(f"  aviso: menção não gravada ({type(e).__name__})")
+        return False
 
 
 def _dig(v):
@@ -1356,13 +1477,28 @@ def _limpar(a):
 RE_DATA_BR = re.compile(r"\b(\d{2})[./](\d{2})[./](\d{4})\b")
 RE_DATA_PARCIAL = re.compile(r"\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b")
 RE_VALOR_RS = re.compile(r"R\$\s*([\d.]+(?:,\d{2})?)")
-RE_VALOR_DEC = re.compile(r"\b(\d{1,3}(?:\.\d{3})*,\d{2})\b")
+RE_VALOR_DEC = re.compile(r"\b(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\b")   # TDO-03 · "2020,00" também
+RE_ANO_MES = re.compile(r"(?<![\d.,])20(?:1[5-9]|2\d|3[0-5])\.(?:0[1-9]|1[0-2])(?!\d|[.,]\d)")   # TDO-03
+RE_VALOR_PONTO = re.compile(r"(?<![\d.,])(\d{3,6}\.\d{2})(?!\d|[.,]\d)")   # TDO-03 · "2025.00"
 # número colado em letra ou símbolo ("Es@645351", "Ana.241223", "30%") é
 # senha, código ou percentual, e não valor
 RE_VALOR_NUM = re.compile(r"(?<![\w@*.=/#-])(\d{2,7})(?![\w@*%-])")
 RE_URL = re.compile(r"\S+://\S*")
 RE_FONE = re.compile(r"\(?\b\d{2}\)?[\s.-]*9?\d{4}[\s.-]?\d{4}\b")
 RE_DIGITOS = re.compile(r"\d+(?:[./-]\d+)*")
+# TDO-03 · ano em contexto de data não é valor: depois de "MM/" (10/2023), de 1950 a 2099,
+# ou depois de mês, em, até, desde, de, ano, DIB, DER e DIP quando está entre 2015 e 2035.
+# "pagou 2000", "mais 2000", "Março 2000" e "até 2000" seguem valor.
+_MES = (r"\b(?:jan(?:eiro)?|fev(?:ereiro)?|mar(?:ço|co)?|abr(?:il)?|mai(?:o)?|jun(?:ho)?|jul(?:ho)?|ago(?:sto)?"
+        r"|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)\b\.?\s*(?:de\s+|/\s*)?")
+_ANO_RECENTE = r"20(?:1[5-9]|2\d|3[0-5])\b"
+RE_ANO = re.compile(r"\b(?:[12]?\d|3[01])\s*(?:de\s+|/\s*)" + _MES + "(?:" + _ANO_RECENTE + ")?"   # "15 de março de 2026": o dia também
+                    + r"|\b(?:[12]?\d|3[01])\s+" + _MES + _ANO_RECENTE   # "15 mar 2026" (sem "de", apenas com o ano)
+                    + r"|\b\d{1,2}[/.](?:19[5-9]\d|20\d{2})\b|\b\d{1,2}[/.]\d{1,2}\s+" + _ANO_RECENTE + "|" + _MES + _ANO_RECENTE
+                    + r"|\b(?:em|até|ate|desde|de|ano|dib|der|dip|ref\.?|referente\s+a|para|durante|retroativo"
+                    r"|compet[êe]ncia|vencimento|exerc[íi]cio)\s*:?\s+" + _ANO_RECENTE
+                    + r"|(?<=\d{4})\s+a\s+" + _ANO_RECENTE + r"|\(\s*" + _ANO_RECENTE + r"\s*\)", re.I)
+RE_ANO_SOLTO = re.compile(r"^" + _ANO_RECENTE)
 VALOR_MAX = 500_000      # parcela acima disso é número lido como valor
 
 
@@ -1390,11 +1526,19 @@ def valor_do_item(texto):
     CPF do cliente lido como R$ 131 a R$ 998."""
     t = RE_URL.sub(" ", RE_DATA_BR.sub(" ", texto or ""))
     m = RE_VALOR_RS.search(t) or RE_VALOR_DEC.search(t)
+    if not m:
+        t = RE_ANO_MES.sub(" ", t)   # "2025.12" é ano.mês
+    p = None if m else RE_VALOR_PONTO.search(t)
     if m:
         v = _num_br(m.group(1))
+    elif p:
+        v = float(p.group(1))   # "2025.00", "2025.50": centavos com ponto
     else:
-        t = RE_DATA_PARCIAL.sub(" ", _sem_numeros_longos(t))
-        ns = [n for n in (_num_br(x) for x in RE_VALOR_NUM.findall(t)) if n]
+        t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
+        achados = RE_VALOR_NUM.findall(t)
+        # TDO-03 · ano recente solto (2015 a 2035) nunca é o valor; "pagou 2000" segue valor
+        achados = [x for x in achados if not RE_ANO_SOLTO.match(x)]
+        ns = [n for n in (_num_br(x) for x in achados) if n]
         v = max(ns) if ns else None
     return v if v and v <= VALOR_MAX else None
 
@@ -1744,6 +1888,9 @@ def subir_rest(mapa):
                 print(f"  casos reconhecidos pela marca no corpo: {nm}")
         except Exception as e:  # noqa: BLE001  a marca é melhoria; não derruba a sincronização
             print("  aviso: leitura da marca falhou:", e)
+    # F1288 · TDO-02 · o id de cada caso antes de remapear e adotar: o que continuar igual e vier de tarefa nova é caso novo
+    id_antes = {k.get("todo_task_id"): k["id"] for k in mapa.get("casos") or [] if k.get("todo_task_id")}
+    novas_tids = novas if ex is not None else set(id_antes) - set(trocas)
     n = remapear_casos(mapa, trocas)
     if n:
         print(f"  casos remapeados para ids já existentes: {n}")
@@ -1913,6 +2060,13 @@ def subir_rest(mapa):
                     "&ronda->despacho->>todo=is.null&select=id,ronda"))
     if n_desp:
         print(f"  despachados no CRM ainda sem ponte (data de volta mantida): {n_desp}")
+
+    # TDO-02 · trava de criação em massa, antes dos passos do Escritório (que gravam no cadastro)
+    try:
+        aplicar_trava_massa(url, chave, mapa, novas_tids, id_antes, paulo,
+                            datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat())
+    except Exception as e:   # noqa: BLE001  a trava é proteção; a sincronização segue
+        print(f"  aviso: trava de criação em massa não avaliada ({type(e).__name__})")
 
     # A LISTA 💵 PAGAMENTOS É A ABA PAGAMENTOS DO CLIENTE, NÃO UM CASO.
     # Mesmo princípio de 🙏 Aposentadorias Futuras -> aba 🔔 Lembretes: lista do

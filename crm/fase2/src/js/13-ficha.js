@@ -139,7 +139,7 @@ function nomearCaso(cliId, casoId){
   const inp = alvo.querySelector("input"), grava = async ()=>{
     const v = inp.value.trim() || null;
     try{ await patchCaso(casoId, {apelido: v}); }
-    catch(e){ return aviso("Não gravou: rode o crm/fase2/migracoes/f308_apelido_caso.sql no Supabase"); }
+    catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
     k.apelido = v; aviso(v ? "Nome do caso gravado ✔" : "O caso voltou ao nome da espécie", false);
     escolherProcesso(cliId, _escOrdem && _escOrdem[0]===cliId ? _escOrdem[1].map(id=>D.casoPorId.get(id)).filter(Boolean) : [k]);
   };

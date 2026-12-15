@@ -20,8 +20,7 @@ async function balcaoJuntar(preId, cliId){
 // F542 · duas fichas da mesma pessoa viram uma: as anotações, os telefones, os campos que faltam e as linhas
 // presas ao cliente (casos, documentos, conversas, senhas, tarefas) passam à ficha com CPF; a outra fica
 // marcada (nao_cliente, fundido_para) e sai da pesquisa. Nada é apagado.
-const TAB_DO_CLIENTE = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos",
-  "analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto"];
+// a lista das tabelas fica na função juntar_fichas_tabelas (migração f1294)
 async function juntarFichas(preId, cliId){
   const pre = D.cliPorId.get(preId), c = D.cliPorId.get(cliId);
   if(!pre || !c || preId===cliId) return false;
@@ -39,11 +38,10 @@ async function juntarFichas(preId, cliId){
         .then(()=>{ c.telefones = lista; }).catch(()=>{});
       if(!c.telefone && lista[0]) await salvarCliCampo(cliId, "telefone", lista[0].numero);
     }
+    // NUC-01 · as linhas presas ao cliente mudam juntas, em uma transação, antes de marcar a ficha como juntada
+    await api(`/rest/v1/rpc/juntar_fichas_tabelas`,{method:"POST", body:JSON.stringify({p_de:preId, p_para:cliId})});
     await gravarCamposBalcao(pre, x=>({...x, nao_cliente:true, fundido_em:new Date().toISOString(), fundido_para:cliId}));
   }catch(e){ aviso("Não foi possível juntar as fichas. Tente de novo."); return false; }
-  // a tabela que não tem a linha, ou que a RLS barra, não impede o resto
-  for(const t of TAB_DO_CLIENTE)
-    await api(`/rest/v1/${t}?cliente_id=eq.${preId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
   const ks = D.casosDoCliente.get(preId)||[];
   if(ks.length){ ks.forEach(k=>{ k.cliente_id = cliId; }); D.casosDoCliente.set(cliId, (D.casosDoCliente.get(cliId)||[]).concat(ks)); D.casosDoCliente.delete(preId); }
   reindexarCliente(c); reindexarCliente(pre);
@@ -892,13 +890,15 @@ function temVoltar(){
 function hashLido(){ try{ return decodeURIComponent(location.hash||""); }catch(e){ return ""; } }   // function: lida na carga, antes desta linha
 function hashTela(){
   if(!voltarLigado()) return {};
-  const m = /^#([a-z_]+(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());
+  const m = /^#([a-z_][a-z_0-9]*(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());   // NAV-04 · aceita dígito (#quadro1)
   return m ? {v:m[1], c:m[2]} : {};
 }
 const linkFicha = cliId => location.pathname + location.search + "#" + visao + "/" + cliId;
+const _hashesEscritos = new Set();   // NAV-04 · endereços que o próprio CRM gravou; outro é troca à mão
 function marcarTela(){
   if(visao!==_telaAtual){ if(_telaAtual && !_voltandoTela && _telas.push(_telaAtual) > 30) _telas.shift(); _telaAtual = visao; _voltandoTela = false; }
   const h = "#" + visao + (clienteAberto ? "/" + clienteAberto : "");
+  _hashesEscritos.add(h);
   if(hashLido()!==h) try{ history.replaceState(history.state, "", h); }catch(e){}
 }
 function armarVoltar(){
@@ -931,6 +931,11 @@ window.addEventListener("popstate", e=>{
   if(!voltarLigado()) return;
   _voltarPop = Date.now();
   if(e.state && e.state.crm==="voltar") return;   // avançar: nada a fazer
+  // NAV-04 · endereço trocado à mão (ou link colado) na aba aberta: vai à tela e à ficha dele, sem dar o passo de voltar
+  if(!e.state && !_hashesEscritos.has(hashLido()) && typeof eu!=="undefined" && eu){
+    const {v, c} = hashTela();
+    if(v){ if(v!==visao) irPara(v); if(c && c!==clienteAberto && D.cliPorId && D.cliPorId.get(c)) abrirFicha(c); return setTimeout(armarVoltar, 0); }
+  }
   if(_voltarDesarmando){ _voltarDesarmando = false; return armarVoltar(); }
   Promise.resolve(voltarUmPasso()).finally(()=>setTimeout(armarVoltar, 0));
 });
@@ -1008,7 +1013,7 @@ function marcarBarraCel(){
   const foco = buscaTxt ? "busca" : visao;
   document.querySelectorAll("#barra-cel button").forEach(b=>
     b.classList.toggle("on", b.dataset.cel===foco));
-  const s=document.getElementById("selo-menc"), n=(D.mencoes||[]).length;
+  const s=document.getElementById("selo-menc"), n=mencoesRecentes().length;
   if(s){ s.textContent=n; s.style.display = n ? "block" : "none"; }
   // F306 · o mesmo contador do 💬 WhatsApp do menu
   const z=document.getElementById("selo-zap"), nz=D.zapResumo||0;
@@ -1132,6 +1137,14 @@ async function concluirRetornos(rs){
   }catch(e){}
   return n;
 }
+// F1285 · a mesma escolha nas outras portas da anotação (anotação rápida, WhatsApp): caixa Concluir; a data nova também conclui.
+// O retorno é lido ANTES de gravar, para a tarefa nova não ser confundida com o retorno anterior
+function passoCkHtml(casoId, id){
+  const rs = soAnotacao() || !casoId ? [] : retornoDaLinha(casoId); if(!rs.length) return "";
+  return `<label class="conta-ck passo-ck"><input type="checkbox" id="${id}"> Concluir o retorno aberto de ${fmtBarra(rs[0].lembrar_em)}<small class="meio-sub"> (a nova data também o conclui)</small></label>`;
+}
+function passoPendente(casoId, id){ const ck = document.getElementById(id); return {rs: soAnotacao() || !casoId ? [] : retornoDaLinha(casoId), conc: !!(ck && ck.checked)}; }
+const passoAplicar = (p, novaData) => p.rs.length && (p.conc || novaData) ? concluirRetornos(p.rs) : 0;
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,

@@ -1138,7 +1138,10 @@ const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "f
 const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o nível 2 (e o admin que o olha) também vê as listas fixas
 const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes","importante",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
 const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "mencoes", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
-  : LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"];
+  : [...new Set([...(LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"]), ...(donoListaMarcos() ? ["fase:marcos"] : [])])];
+// T2 (ACE-14) · a lista ☕ Marcos é a lista pessoal do Dr. Marcos no To Do: no nível 3 ela continua só com ele no CRM
+// (a leitura e o nível 2 seguem com as listas fixas da F660b, inclusive ☕ Marcos, por decisão do Paulo de 19.11.2026)
+const donoListaMarcos = () => !!eu && eu.cargo==="advogado" && semAcento(String(eu.nome||"")).toLowerCase().trim().split(/\s+/)[0]==="marcos";
 // F355 · o nível 1 (WhatsApp) conversa e marca horário, mas não grava no caso: andamento, documento e tarefa são do nível 2
 const podeGravarCaso = () => meuNivel()>=3;   // F396 · o nível 2 é cadastro e dossiê; a anotação passou ao 3
 const soIdentificacao = () => meuNivel()<=2;   // os níveis 0 a 2 ficam na Identificação do cliente

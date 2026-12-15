@@ -110,7 +110,7 @@ function tfPessoa(id, btn){
     const atual = Array.isArray(tfQuem) ? tfQuem : [];
     tfQuem = atual.includes(id) ? atual.filter(x=>x!==id) : [...atual, id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = tfQuem.length ? "compromisso" : "lembrete";
     btn.classList.toggle("on", tfQuem.includes(id)); btn.setAttribute("aria-pressed", tfQuem.includes(id));
-    // F1285 · atribuir sem data não se perde ao gravar: a tarefa nasce para hoje, à vista na frase (a data pode ser trocada)
+    // F1321 · atribuir sem data não se perde ao gravar: a tarefa nasce para hoje, à vista na frase (a data pode ser trocada)
     if(tfQuem.length && !tfData) return tfDia("hoje", document.querySelector('#tf-box [data-tfd="hoje"]'));
     return pintarFrase();
   }

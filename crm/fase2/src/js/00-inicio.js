@@ -48,17 +48,25 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
   CONFIG.ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoZHlhdHFhZWJwenVmcmlkd2toIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTM2OTcsImV4cCI6MjEwMTIyOTY5N30.JuGvGSbe25ilADjOvSznUna9dFgJwaKedgrJEpytYSI";
 })();
 // F976 · erro de tela vai ao banco (erros_tela), para localizar travamentos que o servidor não vê.
-// shortcut: até 20 por carga da página, sem fila offline; ampliar se o volume exigir.
-let errosEnviados = 0;
+// F1293 (NUC-06) · mensagem repetida conta uma vez; vai com a versão do CRM; o aviso de falha mostrado
+// ao usuário (catch que vira aviso) também entra, porque era a maior parte das falhas perdidas.
+// shortcut: até 50 mensagens distintas por carga da página, sem fila offline; ampliar se o volume exigir.
+const errosVistos = new Set();
+const versaoCRM = () => ((document.querySelector(".versao")||{}).textContent||"").replace(/[^\d.]/g,"");
+const errosEmEspera = [];
+function enviarErrosEmEspera(){ errosEmEspera.splice(0).forEach(([m, o])=>{ errosVistos.delete(String(m||"").slice(0,200)); registrarErroTela(m, o); }); }
 function registrarErroTela(msg, onde){
-  if(faltaConfig() || errosEnviados >= 20) return;
-  errosEnviados++;
+  const chave = String(msg||"").slice(0,200);
+  if(faltaConfig() || errosVistos.has(chave) || errosVistos.size >= 50) return;
+  errosVistos.add(chave);
+  // NUC-06 · antes do login o banco recusa o registro: o erro espera na fila e sai depois de entrar
+  if(typeof sessao==="undefined" || !sessao){ errosEmEspera.push([msg, onde]); return; }
   try{
     fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
       headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
         Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
       body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
-        tela:location.hash.slice(0,200), navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+        tela:(((typeof visao!=="undefined" && visao) || "") + location.hash).slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
@@ -96,6 +104,20 @@ const hoje = () => {
   if(t - _hojeMem.em > 30000) _hojeMem = {em:t, v:_FMT_DATA.format(new Date())};
   return _hojeMem.v;
 };
+// AGD-04 (lote T2) · chave única da transição To Do → CRM: config_app.todo_transicao_ate é o último dia em que o
+// To Do vale. Lida a cada desenho, no dia seguinte mudam juntos o Meu Dia e o Planejado (PZ_SO_TODO), os contadores
+// do menu, o aviso da atribuição e a data editável do To Do. No banco, a mesma chave encerra a ponte F859.
+const TRANSICAO_TODO_PADRAO = "2027-01-03";
+function transicaoTodoAte(){
+  let v = ""; try{ v = String(cfgApp("todo_transicao_ate")||"").replace(/"/g,"").trim(); }catch(e){}
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TRANSICAO_TODO_PADRAO;
+}
+const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
+// F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
+const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() ? "" : "none"; };
+document.addEventListener("visibilitychange", () => { if(!document.hidden) avisoAtribTodo(); });   // aba aberta na virada do dia
+// na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
+Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
 // Formatadores de fuso montados UMA vez. `toLocaleDateString(loc, {timeZone})`
 // constrói um Intl.DateTimeFormat novo a cada chamada — 0,13 ms cada, e a
 // Agenda formata 1.248 eventos. Reaproveitar o formatador é a mesma conta sem
@@ -353,13 +375,39 @@ function htmlAviso(msg){
   const resto = String(msg).slice(m[0].length).replace(/^([^—]{1,40}) — /, "$1: ");
   return (ico?`<svg class="aviso-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>`:"") + esc(resto);
 }
+// NUC-01 · gravação recusada pelo banco nunca some calada: vai ao erros_tela e, se a tela não disse nada
+// em 0,5 s (chamada que engole o erro), o aviso diz que a gravação não foi feita.
+let _ultimoAviso = 0;
+function falhaGravacao(caminho, opcoes, motivo){
+  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/(?!agenda_liberada_registrar)|erros_tela)|storage\/)/.test(caminho)) return;
+  const quando = Date.now(), tab = (caminho.match(/^\/(?:rest\/v1|storage\/v1\/object)\/([\w-]+)/)||[])[1]||"banco";
+  registrarErroTela(`gravação não feita (${opcoes.method} ${tab}): ${motivo}`, caminho.slice(0,200));
+  setTimeout(()=>{ if(_ultimoAviso < quando) aviso(`Uma gravação não foi feita no banco (${tab}). Recarregue e confira.`); }, 500);
+}
+// VIS-01 · erro tem cor própria, texto legível e 8 s na tela; o detalhe técnico vai ao erros_tela, não ao colaborador.
+const RX_AVISO_ERRO = /^(Não foi possível|Não consegui|Erro|Falha|Sem internet|Sem conexão|Uma gravação não|Esta versão)/i;
+function textoDeErro(msg){
+  const t = String(msg??""), m = /\b([45]\d\d): ?[{\[]/.exec(t) || (/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/.test(t) ? [0, ""] : null);
+  if(!m) return t;
+  const ini = t.slice(0, m.index ?? t.search(/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/)).replace(/[\s:(—-]+$/, "");
+  return `${ini || "Não foi possível concluir"}. O banco recusou${m[1] ? ` (código ${m[1]})` : ""}; tente de novo e, se repetir, avise o administrador.`;
+}
 function aviso(msg, som=true, naColeta=false){
+  _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
-  const el = document.getElementById("aviso");
-  clearTimeout(_desfazerTimer); _desfazer = null;
-  el.innerHTML = htmlAviso(msg); el.classList.remove("com-bt"); el.classList.add("on");
+  const texto = textoDeErro(msg), erro = texto !== String(msg??"") || RX_AVISO_ERRO.test(texto);
+  if(erro) registrarErroTela(msg, "aviso");   // F1293
+  // VIS-03 · com o Desfazer na tela, o aviso novo aparece acima dele, sem cancelar a volta
+  let el = document.getElementById("aviso");
+  if(_desfazer){
+    el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"});
+    if(!el.isConnected) document.body.appendChild(el);
+  }
+  el.innerHTML = htmlAviso(texto); el.classList.remove("com-bt"); el.classList.add("on");
+  el.classList.toggle("erro", erro);
+  el.setAttribute("role", erro ? "alert" : "status");
   el.style.pointerEvents = "none";
-  setTimeout(()=>el.classList.remove("on"), 2600);
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : 2600);
   if(som) plim("suave");
 }
 // F14 · DESFAZER
@@ -371,11 +419,12 @@ function avisoDesfazer(msg, voltar){
   const ms = 30000;   // F1005 · tempo único, como o Gmail; o maior dos dois de antes, para dar tempo de ler
   const el = document.getElementById("aviso");
   if(!el || typeof voltar !== "function") return aviso(msg, false);
-  clearTimeout(_desfazerTimer);
+  clearTimeout(_desfazerTimer); clearTimeout(el._t);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
-  el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
+  el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
   const segue = ()=>{ if(!_desfazer || el.matches(":hover,:focus-within")) return; ini = Date.now(); el.classList.remove("pausa"); _desfazerTimer = setTimeout(esconderDesfazer, Math.max(resta,1500)); };
@@ -440,8 +489,10 @@ async function camposSemSobrescrita(caminho, opcoes){
 async function api(caminho, opcoes={}, tentativa=0){
   if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
-  if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)(?:[?/]|$)/  /* F1285 · o POST não leva ? */.test(caminho)){
+  if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)(?:[?/]|$)/  /* F1321 · o POST não leva ? */.test(caminho)){
     aviso("Versão de leitura: anotar e alterar prazos não estão disponíveis."); throw new Error("versão de leitura"); }
+  if(opcoes.method && opcoes.method!=="GET" && typeof versaoBloqueada!=="undefined" && versaoBloqueada)
+    throw new Error("Esta versão do CRM está desatualizada e não grava. Recarregue a página; o que foi escrito continua na tela.");
   if(opcoes.method && opcoes.method!=="GET" && tentativa===0) escritas++;
   const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + caminho, {
     ...opcoes,
@@ -451,7 +502,7 @@ async function api(caminho, opcoes={}, tentativa=0){
       "Content-Type": "application/json",
       ...(opcoes.headers||{}),
     },
-  }).catch(()=>{ throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
+  }).catch(()=>{ falhaGravacao(caminho, opcoes, "sem internet"); throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
   if(r.status === 401 && sessao && tentativa === 0){
     const ok = await renovar();
     if(ok) return api(caminho, opcoes, 1);
@@ -465,6 +516,7 @@ async function api(caminho, opcoes={}, tentativa=0){
   if(!r.ok){
     const corpo = await r.text();
     if(iaSemCredito(caminho, corpo)) throw Object.assign(new Error(IA_SEM_CREDITO), {status:r.status});
+    if(r.status!==409) falhaGravacao(caminho, opcoes, `${r.status}: ${corpo.slice(0,200)}`);
     const e = new Error(`${r.status}: ${corpo.slice(0,200)}`);
     e.status = r.status;
     throw e;
@@ -629,6 +681,13 @@ function pedirConfig(){
   location.reload();
 }
 
+function falhaAoIniciar(e){
+  document.getElementById("tela-login").style.display = "";
+  document.getElementById("app")?.classList.remove("logado");
+  if(renovarRecusou){ sessao = null; esquecer("crm_sessao"); return erroLogin("A sessão expirou. Entre de novo."); }
+  erroLogin(`Não foi possível abrir o sistema (${esc((e&&e.message)||"erro")}). Seus dados continuam guardados.
+    <button type="button" class="btn-mini" onclick="location.reload()">Tentar de novo</button>`);
+}
 async function sair(){
   esquecer("crm_sessao");
   await cacheApagar();   // F150 · a sessão guardada sai junto com quem saiu
@@ -644,6 +703,7 @@ async function iniciar(){
     return;
   }
   eu = meus[0];
+  enviarErrosEmEspera();   // NUC-06
   document.getElementById("tela-login").style.display = "none";
   const app = document.getElementById("app");
   app.classList.add("logado");
@@ -687,6 +747,7 @@ async function iniciar(){
   // gravou alguma coisa enquanto via a sessão guardada? a leitura pode ter
   // saído antes da gravação: lê de novo, para a tela mostrar o que está no banco
   if(veioDoCache && escritas!==escritas0) await carregar();
+  if(typeof conferirVersao==="function") conferirVersao();   // NUC-04
   // F151 · a ocupação da próxima quarta, para o contador da barra
   if(agendaUrl() && agendaToken()) carregarAgenda("paulo").then(()=>montarSidebar()).catch(()=>{});
   // F236 · quem aplica as coletas vê na barra quantas esperam, sem abrir o Importar
@@ -1153,10 +1214,11 @@ const TIPOS_AUDITORIA = {
   particular_concluida: "Tarefa particular concluída num e aberta no outro",
   particular_data: "Data da tarefa particular diferente",
   so_no_crm: "Caso aberto só no CRM",
+  so_no_crm_por_regra: "Pré-caso ou caso extra de cliente que já tem tarefa no To Do (não conta)",
   tarefa_sumiu: "Caso aberto cuja tarefa não existe mais no To Do",
   sem_caso_por_regra: "Tarefa nova guardada fora de caso (regra do Escritório e de Pagamentos)",
 };
-const AUD_INFORMATIVO = new Set(["sem_caso_por_regra"]);
+const AUD_INFORMATIVO = new Set(["sem_caso_por_regra", "parcela_a_mais", "so_no_crm_por_regra"]);   // F1285
 let audLista = null, audLinhas = null;
 function resumoAuditoria(){ try{ return JSON.parse(cfgApp("auditoria_todo")||"null"); }catch(e){ return null; } }
 const audValor = v => v==null || v==="" ? "—" : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtBarra(v)
@@ -1369,5 +1431,3 @@ const INCREMENTAIS = {
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
 
-// F1109 · o aviso da atribuição no To Do some sozinho a partir de 01/01/2027
-if(new Date() >= new Date(2027,0,1)) document.getElementById("aviso-atrib-todo")?.remove();

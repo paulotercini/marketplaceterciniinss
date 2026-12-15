@@ -106,9 +106,10 @@ FIX.andamento_tarefas = [{ id: TAR, andamento_id: AND, caso_id: CASO1, colaborad
   // um aviso comum não deixa botão de desfazer para trás
   await p.evaluate(() => { avisoDesfazer("primeiro", async () => {}); aviso("segundo", false); });
   await p.waitForTimeout(200);
-  conf("aviso comum limpa o desfazer pendente",
-    !(await p.evaluate(() => document.getElementById("aviso").classList.contains("com-bt")))
-    && (await p.evaluate(() => window._temDesfazer === undefined)));
+  // VIS-03 (F1297) · o aviso comum aparece acima e o Desfazer pendente continua valendo
+  conf("aviso comum não cancela o desfazer pendente",
+    (await p.evaluate(() => document.getElementById("aviso").classList.contains("com-bt") && !!_desfazer))
+    && /segundo/.test(await p.evaluate(() => (document.getElementById("aviso-extra") || {}).textContent || "")));
 
   console.log("=== concluir em um clique (F14) ===");
   ok.forEach(([n, v]) => console.log((v ? "PASSOU  " : "FALHOU  ") + n));

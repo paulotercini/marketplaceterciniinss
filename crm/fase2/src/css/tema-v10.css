@@ -2350,7 +2350,7 @@ path.adp-car{stroke:var(--azul)}path.adp-ida{stroke:var(--prox,var(--p-laranja-4
 .rc-linha .rc-txt{flex:1 1 220px;min-width:0;display:flex;flex-direction:column}
 .rc-linha .rc-txt span{font-size:12px;color:var(--cinza)}
 .rc-linha .rc-valor{flex:none;font-weight:600;white-space:nowrap}
-.rc-grupo>summary{cursor:pointer}
+.rc-grupo>summary{cursor:pointer;min-height:24px}
 /* Identificação */
 .idf-comp .adr-barra{flex:3 1 260px}
 .idf-chips{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
@@ -4906,7 +4906,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora-c{padding:0}
 .md-hora{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--texto2,var(--p-cinza-26));text-align:center;text-align-last:center;cursor:pointer;border-radius:8px}
 .md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
-.md-hora.passou{color:var(--p-ambar-3)}
+.md-hora.passou{color:var(--prox);font-weight:600}   /* VIS-18 · contraste legível na hora vencida */
 .md-hora-pl{display:block;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
 .md-ao-longo{margin-top:8px}
 .md-lin[draggable="true"]{cursor:grab}
@@ -5023,7 +5023,19 @@ html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-item
 .esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
 .tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
 html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
+/* F1285 · selo Tarefa nos Andamentos do Escritório; acessórios do + Tarefa; caixa Concluir nas outras portas */
+.db-selo{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:12px;background:var(--p-petroleo-2);color:var(--p-petroleo-12)}
+.db-selo.feito{background:var(--p-cinza-2);color:var(--p-cinza-43)}
+.tq-provs summary{cursor:pointer;font-weight:600}.tq-prov{display:flex;gap:6px;margin-top:6px}.tq-prov input[type=text]{flex:1}
+.passo-ck{display:block;margin-top:6px}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
 </head>
+/* F1293 · Saúde das integrações */
+.saude-tab{width:100%;border-collapse:collapse;font-size:13px}
+.saude-tab th,.saude-tab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
+.saude-est{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:600}
+.saude-ok{background:var(--p-verde-2);color:var(--feito)}
+.saude-atrasado,.saude-atencao{background:var(--p-ambar-5);color:var(--p-laranja-37)}
+.saude-parado{background:var(--p-vermelho-2);color:var(--venc)}

@@ -8,9 +8,13 @@ on:
     branches: [main]
     paths: ["docs/**", ".github/workflows/deploy-pages.yml"]
   workflow_dispatch:
+  # F1320: na reabertura (04/01, 08h de Brasília) publica o que o congelamento reteve
+  schedule:
+    - cron: "0 11 4 1 *"   # todo 04/01; nos outros anos é uma rodada a mais, inofensiva
 
 permissions:
   contents: read
+  pull-requests: read
   pages: write
   id-token: write
 
@@ -67,11 +71,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # F1320 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027; na janela, o arquivo do CRM mudado sem
+      # [urgente] é publicado na versão da véspera; o site e o portal seguem (crm/fase2/congelamento.py); fora da janela não faz nada
+      - name: Congelamento do CRM
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONGELAMENTO_DESLIGADO: ${{ vars.CONGELAMENTO_DESLIGADO }}
+        run: python3 crm/fase2/congelamento.py --fixar "$GITHUB_SHA"
 
       # F381 · o programa sai da página para app.<hash>.js, que o celular guarda já
       # compilado. Roda só aqui, no artefato: o repositório continua com o app.html testado.
       - name: Separar o programa da página
         run: python3 crm/separar.py docs/crm
+
+      # NUC-03 · o programa publicado sai sem comentários nem notas internas (minificado); o repositório segue legível
+      - name: Minificar o programa
+        run: |
+          npx --yes esbuild@0.24.0 docs/crm/app.*.js --minify --charset=utf8 --legal-comments=none --allow-overwrite --outdir=docs/crm
+          node --check docs/crm/app.*.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

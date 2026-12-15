@@ -1018,6 +1018,8 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   body:has(#proc-inteiro) .modal-fundo{z-index:calc(var(--z-janela) + 100)}
   /* F613 · com uma janela aberta, o campo de escrever do celular e os flutuantes não ficam por cima dela */
   body:has(#modal .modal-fundo) .fab-rapida,body:has(#modal .modal-fundo) .fab-sug,body:has(#modal .modal-fundo) #zap-ag,body:has(#modal .modal-fundo) #fab-juntos,body:has(#modal .modal-fundo) .app.celular .escrever{visibility:hidden}
+  /* VIS-50 · com o menu lateral aberto no celular, os flutuantes não ficam sobre a gaveta */
+  body:has(.app.celular.menu-aberto) .fab-rapida,body:has(.app.celular.menu-aberto) .fab-sug,body:has(.app.celular.menu-aberto) #zap-ag,body:has(.app.celular.menu-aberto) #fab-juntos{visibility:hidden}
   /* F613 · no celular a folha do processo inteiro cabe na tela, e o título da peça quebra a linha sem cortar o IA */
   #proc-inteiro .pi-autos,.pl-corpo{overflow-x:auto}#proc-inteiro .pi-peca h4,.pl-corpo .pi-peca h4{overflow-wrap:anywhere}
   /* a caixa aberta da janela do prazo (+ Etapa, Corrigir a data, Detalhes) vem por cima dela, e não atrás */
@@ -2559,13 +2561,17 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .aviso{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);
     background:var(--p-azul-43);color:var(--p-branco);padding:8px 16px;border-radius:8px;font-size:13px;
     box-shadow:var(--sombra-janela);opacity:0;transition:opacity .15s,transform .15s;
-    pointer-events:none;z-index:calc(var(--z-painel) + 39)}
+    pointer-events:none;z-index:calc(var(--z-janela) + 100)}   /* VIS-16 · aviso acima de janelas, paleta e painel */
   .aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .aviso.erro{background:var(--p-vermelho-20);font-weight:600;max-width:min(560px,calc(100vw - 24px))}   /* VIS-01 */
+  .aviso-extra{bottom:74px}   /* VIS-03 · acima do Desfazer */
   /* o aviso (e o Desfazer, que aceita clique por 30 s) não tapa o botão do modal nem o campo de escrever do WhatsApp */
   body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto}
   body:has(.app.zap-conv-aberta:not(.celular)) .aviso{bottom:136px}   /* sem "~ .aviso": esse molde é o do celular (f376) */
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
+  .aviso.com-bt .aviso-bt{pointer-events:auto}
+  body:has(#modal .modal-fundo) .aviso.com-bt{visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
   .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
     transform-origin:left;animation:aviso-esvazia linear forwards}
   .aviso.pausa .aviso-tempo{animation-play-state:paused}
@@ -2942,7 +2948,7 @@ button,[role="button"],.lista-item,.cartao,.barra-cel button{-webkit-user-select
 @media (pointer:coarse){
   /* F136 · !important de propósito: regras como ".add-rodape input" (14px)
      ganhavam do "input" simples e o iPhone continuava dando zoom */
-  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,[contenteditable="true"],[contenteditable=""]{font-size:16px!important}   /* VIS-53 · também o editor rico */
   /* alvo de toque de 44px no voltar da ficha (media 22px) e nos itens do menu */
   .cel-voltar{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   .app.celular .sidebar .lista-item{min-height:44px}
@@ -5422,7 +5428,7 @@ path.adp-car{stroke:var(--azul)}path.adp-ida{stroke:var(--prox,var(--p-laranja-4
 .rc-linha .rc-txt{flex:1 1 220px;min-width:0;display:flex;flex-direction:column}
 .rc-linha .rc-txt span{font-size:12px;color:var(--cinza)}
 .rc-linha .rc-valor{flex:none;font-weight:600;white-space:nowrap}
-.rc-grupo>summary{cursor:pointer}
+.rc-grupo>summary{cursor:pointer;min-height:24px}
 /* Identificação */
 .idf-comp .adr-barra{flex:3 1 260px}
 .idf-chips{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
@@ -7978,7 +7984,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora-c{padding:0}
 .md-hora{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--texto2,var(--p-cinza-26));text-align:center;text-align-last:center;cursor:pointer;border-radius:8px}
 .md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
-.md-hora.passou{color:var(--p-ambar-3)}
+.md-hora.passou{color:var(--prox);font-weight:600}   /* VIS-18 · contraste legível na hora vencida */
 .md-hora-pl{display:block;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
 .md-ao-longo{margin-top:8px}
 .md-lin[draggable="true"]{cursor:grab}
@@ -8095,10 +8101,22 @@ html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-item
 .esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
 .tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
 html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
+/* F1285 · selo Tarefa nos Andamentos do Escritório; acessórios do + Tarefa; caixa Concluir nas outras portas */
+.db-selo{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:12px;background:var(--p-petroleo-2);color:var(--p-petroleo-12)}
+.db-selo.feito{background:var(--p-cinza-2);color:var(--p-cinza-43)}
+.tq-provs summary{cursor:pointer;font-weight:600}.tq-prov{display:flex;gap:6px;margin-top:6px}.tq-prov input[type=text]{flex:1}
+.passo-ck{display:block;margin-top:6px}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
 </style>
 </head>
+/* F1293 · Saúde das integrações */
+.saude-tab{width:100%;border-collapse:collapse;font-size:13px}
+.saude-tab th,.saude-tab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
+.saude-est{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:600}
+.saude-ok{background:var(--p-verde-2);color:var(--feito)}
+.saude-atrasado,.saude-atencao{background:var(--p-ambar-5);color:var(--p-laranja-37)}
+.saude-parado{background:var(--p-vermelho-2);color:var(--venc)}
 <body>
 
 <div class="login" id="tela-login">
@@ -8109,7 +8127,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.74</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.82</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8282,17 +8300,25 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
   CONFIG.ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoZHlhdHFhZWJwenVmcmlkd2toIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTM2OTcsImV4cCI6MjEwMTIyOTY5N30.JuGvGSbe25ilADjOvSznUna9dFgJwaKedgrJEpytYSI";
 })();
 // F976 · erro de tela vai ao banco (erros_tela), para localizar travamentos que o servidor não vê.
-// shortcut: até 20 por carga da página, sem fila offline; ampliar se o volume exigir.
-let errosEnviados = 0;
+// F1293 (NUC-06) · mensagem repetida conta uma vez; vai com a versão do CRM; o aviso de falha mostrado
+// ao usuário (catch que vira aviso) também entra, porque era a maior parte das falhas perdidas.
+// shortcut: até 50 mensagens distintas por carga da página, sem fila offline; ampliar se o volume exigir.
+const errosVistos = new Set();
+const versaoCRM = () => ((document.querySelector(".versao")||{}).textContent||"").replace(/[^\d.]/g,"");
+const errosEmEspera = [];
+function enviarErrosEmEspera(){ errosEmEspera.splice(0).forEach(([m, o])=>{ errosVistos.delete(String(m||"").slice(0,200)); registrarErroTela(m, o); }); }
 function registrarErroTela(msg, onde){
-  if(faltaConfig() || errosEnviados >= 20) return;
-  errosEnviados++;
+  const chave = String(msg||"").slice(0,200);
+  if(faltaConfig() || errosVistos.has(chave) || errosVistos.size >= 50) return;
+  errosVistos.add(chave);
+  // NUC-06 · antes do login o banco recusa o registro: o erro espera na fila e sai depois de entrar
+  if(typeof sessao==="undefined" || !sessao){ errosEmEspera.push([msg, onde]); return; }
   try{
     fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
       headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
         Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
       body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
-        tela:location.hash.slice(0,200), navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+        tela:(((typeof visao!=="undefined" && visao) || "") + location.hash).slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
@@ -8330,6 +8356,20 @@ const hoje = () => {
   if(t - _hojeMem.em > 30000) _hojeMem = {em:t, v:_FMT_DATA.format(new Date())};
   return _hojeMem.v;
 };
+// AGD-04 (lote T2) · chave única da transição To Do → CRM: config_app.todo_transicao_ate é o último dia em que o
+// To Do vale. Lida a cada desenho, no dia seguinte mudam juntos o Meu Dia e o Planejado (PZ_SO_TODO), os contadores
+// do menu, o aviso da atribuição e a data editável do To Do. No banco, a mesma chave encerra a ponte F859.
+const TRANSICAO_TODO_PADRAO = "2027-01-03";
+function transicaoTodoAte(){
+  let v = ""; try{ v = String(cfgApp("todo_transicao_ate")||"").replace(/"/g,"").trim(); }catch(e){}
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TRANSICAO_TODO_PADRAO;
+}
+const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
+// F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
+const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() ? "" : "none"; };
+document.addEventListener("visibilitychange", () => { if(!document.hidden) avisoAtribTodo(); });   // aba aberta na virada do dia
+// na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
+Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
 // Formatadores de fuso montados UMA vez. `toLocaleDateString(loc, {timeZone})`
 // constrói um Intl.DateTimeFormat novo a cada chamada — 0,13 ms cada, e a
 // Agenda formata 1.248 eventos. Reaproveitar o formatador é a mesma conta sem
@@ -8587,13 +8627,39 @@ function htmlAviso(msg){
   const resto = String(msg).slice(m[0].length).replace(/^([^—]{1,40}) — /, "$1: ");
   return (ico?`<svg class="aviso-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>`:"") + esc(resto);
 }
+// NUC-01 · gravação recusada pelo banco nunca some calada: vai ao erros_tela e, se a tela não disse nada
+// em 0,5 s (chamada que engole o erro), o aviso diz que a gravação não foi feita.
+let _ultimoAviso = 0;
+function falhaGravacao(caminho, opcoes, motivo){
+  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/(?!agenda_liberada_registrar)|erros_tela)|storage\/)/.test(caminho)) return;
+  const quando = Date.now(), tab = (caminho.match(/^\/(?:rest\/v1|storage\/v1\/object)\/([\w-]+)/)||[])[1]||"banco";
+  registrarErroTela(`gravação não feita (${opcoes.method} ${tab}): ${motivo}`, caminho.slice(0,200));
+  setTimeout(()=>{ if(_ultimoAviso < quando) aviso(`Uma gravação não foi feita no banco (${tab}). Recarregue e confira.`); }, 500);
+}
+// VIS-01 · erro tem cor própria, texto legível e 8 s na tela; o detalhe técnico vai ao erros_tela, não ao colaborador.
+const RX_AVISO_ERRO = /^(Não foi possível|Não consegui|Erro|Falha|Sem internet|Sem conexão|Uma gravação não|Esta versão)/i;
+function textoDeErro(msg){
+  const t = String(msg??""), m = /\b([45]\d\d): ?[{\[]/.exec(t) || (/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/.test(t) ? [0, ""] : null);
+  if(!m) return t;
+  const ini = t.slice(0, m.index ?? t.search(/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/)).replace(/[\s:(—-]+$/, "");
+  return `${ini || "Não foi possível concluir"}. O banco recusou${m[1] ? ` (código ${m[1]})` : ""}; tente de novo e, se repetir, avise o administrador.`;
+}
 function aviso(msg, som=true, naColeta=false){
+  _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
-  const el = document.getElementById("aviso");
-  clearTimeout(_desfazerTimer); _desfazer = null;
-  el.innerHTML = htmlAviso(msg); el.classList.remove("com-bt"); el.classList.add("on");
+  const texto = textoDeErro(msg), erro = texto !== String(msg??"") || RX_AVISO_ERRO.test(texto);
+  if(erro) registrarErroTela(msg, "aviso");   // F1293
+  // VIS-03 · com o Desfazer na tela, o aviso novo aparece acima dele, sem cancelar a volta
+  let el = document.getElementById("aviso");
+  if(_desfazer){
+    el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"});
+    if(!el.isConnected) document.body.appendChild(el);
+  }
+  el.innerHTML = htmlAviso(texto); el.classList.remove("com-bt"); el.classList.add("on");
+  el.classList.toggle("erro", erro);
+  el.setAttribute("role", erro ? "alert" : "status");
   el.style.pointerEvents = "none";
-  setTimeout(()=>el.classList.remove("on"), 2600);
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : 2600);
   if(som) plim("suave");
 }
 // F14 · DESFAZER
@@ -8605,11 +8671,12 @@ function avisoDesfazer(msg, voltar){
   const ms = 30000;   // F1005 · tempo único, como o Gmail; o maior dos dois de antes, para dar tempo de ler
   const el = document.getElementById("aviso");
   if(!el || typeof voltar !== "function") return aviso(msg, false);
-  clearTimeout(_desfazerTimer);
+  clearTimeout(_desfazerTimer); clearTimeout(el._t);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
-  el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
+  el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
   const segue = ()=>{ if(!_desfazer || el.matches(":hover,:focus-within")) return; ini = Date.now(); el.classList.remove("pausa"); _desfazerTimer = setTimeout(esconderDesfazer, Math.max(resta,1500)); };
@@ -8674,8 +8741,10 @@ async function camposSemSobrescrita(caminho, opcoes){
 async function api(caminho, opcoes={}, tentativa=0){
   if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
-  if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)(?:[?/]|$)/  /* F1285 · o POST não leva ? */.test(caminho)){
+  if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)(?:[?/]|$)/  /* F1321 · o POST não leva ? */.test(caminho)){
     aviso("Versão de leitura: anotar e alterar prazos não estão disponíveis."); throw new Error("versão de leitura"); }
+  if(opcoes.method && opcoes.method!=="GET" && typeof versaoBloqueada!=="undefined" && versaoBloqueada)
+    throw new Error("Esta versão do CRM está desatualizada e não grava. Recarregue a página; o que foi escrito continua na tela.");
   if(opcoes.method && opcoes.method!=="GET" && tentativa===0) escritas++;
   const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + caminho, {
     ...opcoes,
@@ -8685,7 +8754,7 @@ async function api(caminho, opcoes={}, tentativa=0){
       "Content-Type": "application/json",
       ...(opcoes.headers||{}),
     },
-  }).catch(()=>{ throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
+  }).catch(()=>{ falhaGravacao(caminho, opcoes, "sem internet"); throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
   if(r.status === 401 && sessao && tentativa === 0){
     const ok = await renovar();
     if(ok) return api(caminho, opcoes, 1);
@@ -8699,6 +8768,7 @@ async function api(caminho, opcoes={}, tentativa=0){
   if(!r.ok){
     const corpo = await r.text();
     if(iaSemCredito(caminho, corpo)) throw Object.assign(new Error(IA_SEM_CREDITO), {status:r.status});
+    if(r.status!==409) falhaGravacao(caminho, opcoes, `${r.status}: ${corpo.slice(0,200)}`);
     const e = new Error(`${r.status}: ${corpo.slice(0,200)}`);
     e.status = r.status;
     throw e;
@@ -8863,6 +8933,13 @@ function pedirConfig(){
   location.reload();
 }
 
+function falhaAoIniciar(e){
+  document.getElementById("tela-login").style.display = "";
+  document.getElementById("app")?.classList.remove("logado");
+  if(renovarRecusou){ sessao = null; esquecer("crm_sessao"); return erroLogin("A sessão expirou. Entre de novo."); }
+  erroLogin(`Não foi possível abrir o sistema (${esc((e&&e.message)||"erro")}). Seus dados continuam guardados.
+    <button type="button" class="btn-mini" onclick="location.reload()">Tentar de novo</button>`);
+}
 async function sair(){
   esquecer("crm_sessao");
   await cacheApagar();   // F150 · a sessão guardada sai junto com quem saiu
@@ -8878,6 +8955,7 @@ async function iniciar(){
     return;
   }
   eu = meus[0];
+  enviarErrosEmEspera();   // NUC-06
   document.getElementById("tela-login").style.display = "none";
   const app = document.getElementById("app");
   app.classList.add("logado");
@@ -8921,6 +8999,7 @@ async function iniciar(){
   // gravou alguma coisa enquanto via a sessão guardada? a leitura pode ter
   // saído antes da gravação: lê de novo, para a tela mostrar o que está no banco
   if(veioDoCache && escritas!==escritas0) await carregar();
+  if(typeof conferirVersao==="function") conferirVersao();   // NUC-04
   // F151 · a ocupação da próxima quarta, para o contador da barra
   if(agendaUrl() && agendaToken()) carregarAgenda("paulo").then(()=>montarSidebar()).catch(()=>{});
   // F236 · quem aplica as coletas vê na barra quantas esperam, sem abrir o Importar
@@ -9387,10 +9466,11 @@ const TIPOS_AUDITORIA = {
   particular_concluida: "Tarefa particular concluída num e aberta no outro",
   particular_data: "Data da tarefa particular diferente",
   so_no_crm: "Caso aberto só no CRM",
+  so_no_crm_por_regra: "Pré-caso ou caso extra de cliente que já tem tarefa no To Do (não conta)",
   tarefa_sumiu: "Caso aberto cuja tarefa não existe mais no To Do",
   sem_caso_por_regra: "Tarefa nova guardada fora de caso (regra do Escritório e de Pagamentos)",
 };
-const AUD_INFORMATIVO = new Set(["sem_caso_por_regra"]);
+const AUD_INFORMATIVO = new Set(["sem_caso_por_regra", "parcela_a_mais", "so_no_crm_por_regra"]);   // F1285
 let audLista = null, audLinhas = null;
 function resumoAuditoria(){ try{ return JSON.parse(cfgApp("auditoria_todo")||"null"); }catch(e){ return null; } }
 const audValor = v => v==null || v==="" ? "—" : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtBarra(v)
@@ -9603,8 +9683,6 @@ const INCREMENTAIS = {
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
 
-// F1109 · o aviso da atribuição no To Do some sozinho a partir de 01/01/2027
-if(new Date() >= new Date(2027,0,1)) document.getElementById("aviso-atrib-todo")?.remove();
 const FOLGA_INCREMENTAL = 2*60000, CARGA_CHEIA_A_CADA = 7*864e5;
 const levar = async tabela => { const ks = Object.keys(tabela);
   const vs = await Promise.all(ks.map(k=>tabela[k]())); return Object.fromEntries(ks.map((k,i)=>[k,vs[i]])); };
@@ -9757,6 +9835,7 @@ function montarD(r){
   completarD(r);
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
+  avisoAtribTodo();   // F1109 · AGD-04: fim da transição (F1320: segue a chave)
   D.atrTodo = r.atrTodo || null;
   // a cor do colaborador entra crua em dezenas de style="background:..." —
   // sanear UMA vez aqui protege todos os pontos de render de uma vez
@@ -10171,7 +10250,7 @@ async function gravarEtapa(casoId, etapa){
   k.etapa = nova;
   const trG = trilhaSegueEtapa(k, nova);   // F183
   try{ await patchCaso(casoId, {etapa:nova, ...(trG?{trilha:trG}:{})}); if(trG) k.trilha = trG; }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_prazos.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   fecharCaixa(); aviso(nova?`Etapa: ${nova} ✔`:"Etapa retirada", false);
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
 }
@@ -10800,6 +10879,7 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 // computador do escritório (todo_meu_dia, todo_atribuicoes). null = sem o número do To Do: vale o do CRM.
 function todoCfg(ch){ try{ return JSON.parse(D.config.get(ch)||"null"); }catch(e){ return null; } }
 function contTodo(id){
+  if(!emTransicaoTodo()) return null;   // AGD-04 · depois da transição o menu conta o CRM
   if(id==="meudia"){ const m=todoCfg("todo_meu_dia"); return m && m.dia===hoje() && Array.isArray(m.ids) ? m.ids.length : null; }
   if(id==="minhas") return D.atrTodo ? new Set(D.atrTodo.map(x=>x.todo_task_id)).size : null;
   const c = todoCfg("todo_contagem"); if(!c) return null;
@@ -11065,7 +11145,10 @@ function montarConta(){
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
+      + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
       + op("config","Configurações") + `<hr>` : "")
+    + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
+    + op("saude", "Saúde das integrações", resumoSaude())
     + op("som", somLigado()?"Desligar o som":"Ligar o som")
     + op("mdvence", "Meu Dia com o que vence hoje", mdMostraVence()?"ligado":"desligado: só o que eu pus no dia")
     + (navigator.setAppBadge ? op("badge", "Número no ícone", (BADGE_OPCOES.find(([v])=>v===(ler("crm_badge")||"meudia"))||[])[1]) : "")
@@ -11078,8 +11161,11 @@ function montarConta(){
     ({ sync: ()=>sincronizarToDoAgora(),
        config: ()=>irPara("config"),
        desfazeraud: ()=>desfazerCorrecaoAuditoria(),
+       trava: ()=>liberarTravaHoje(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        som: ()=>document.getElementById("btn-som").click(),
+       push: ()=>alternarPushZap().then(montarConta),
+       saude: ()=>janelaSaude(),
        mdvence: ()=>{ guardar("crm_md_vence", mdMostraVence()?"0":"1"); montarConta(); montarSidebar(); render(); },
        badge: ()=>escolherBadge(),
        vercomo: ()=>alternarVerComo(),
@@ -12286,6 +12372,31 @@ async function desfazerCorrecaoAuditoria(){
   aviso(`Correção desfeita: ${(d.itens||[]).length} item(ns) voltaram ao valor anterior.`, false);
   await carregar(); montarSidebar(); render();
 }
+
+// F1293 (INT-03, INT-11) · SAÚDE DAS INTEGRAÇÕES: idade do último registro de cada rotina
+// (DataJud, To Do, portais, ponte, aviso no celular, erros de tela), lida de saude_integracoes().
+// O mesmo cálculo roda a cada 15 min no banco (saude_alertar) e avisa admin e gestores por menção.
+let saudeCache = null;
+const SAUDE_ROT = {ok:"Em dia", atrasado:"Atrasada", parado:"Parada", atencao:"Atenção"};
+function resumoSaude(){
+  if(!saudeCache) return "conferir agora";
+  const ruins = saudeCache.filter(i=>i.estado!=="ok").length;
+  return ruins ? `${ruins} item(ns) com problema` : "tudo em dia";
+}
+async function janelaSaude(){
+  caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3><p class="meio-sub">Conferindo…</p>`);
+  try{ saudeCache = await api("/rest/v1/rpc/saude_integracoes",{method:"POST", body:"{}"}) || []; }
+  catch(e){ return caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3><p>Não foi possível conferir agora: ${esc(e.message||e)}</p>`); }
+  const linhas = saudeCache.map(i=>`<tr><td><strong>${esc(i.nome)}</strong><br><small class="meio-sub">${esc(i.detalhe||"")}</small></td>
+      <td>${i.ultimo ? `${fmt(dataSP(i.ultimo))} ${horaSP(i.ultimo)}` : "sem registro"}</td>
+      <td><span class="saude-est saude-${esc(i.estado)}">${SAUDE_ROT[i.estado]||esc(i.estado)}</span></td></tr>`).join("");
+  caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3>
+    <table class="saude-tab"><thead><tr><th>Rotina</th><th>Último registro</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>
+    <p class="meio-sub" style="margin-top:8px">Conferida a cada 15 minutos; problema novo vai às menções do administrador e dos gestores.</p>
+    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="janelaSaude()">Conferir</button>
+      <button class="btn-rap" onclick="alternarPushZap().then(montarConta)">${pushZapLigado()?"Desligar":"Ligar"} aviso neste aparelho</button></div>`);
+  montarConta();
+}
 // F98 · o cadastro a partir do requerimento: a ficha nasce com o que o PAT
 // trouxe (nome, CPF, nascimento, nome da mãe, celular) e o plano é refeito —
 // o protocolo sai de "sem cliente" e entra em "casos novos", pronto para o
@@ -13407,6 +13518,12 @@ function dbSemVersoes(ns){
   }
   return fora.size ? ns.filter(x=>!fora.has(x)) : ns;
 }
+// F1285 · selo Tarefa: a anotação que gerou tarefa se distingue da anotação simples (aberta com a data; concluída com ✔)
+function dbSeloTf(k, x){
+  const ts = (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id===x.id && t.papel!=="revisa"); if(!ts.length) return "";
+  const ab = ts.filter(t=>!t.concluida_em), d = ab.map(t=>t.lembrar_em).filter(Boolean).sort()[0];
+  return ` <span class="db-selo${ab.length ? "" : " feito"}" title="${ab.length ? "tarefa aberta" : "tarefa concluída"}">${ab.length ? `Tarefa${d ? ` · ${fmtBarra(d).slice(0,5)}` : ""}` : "Tarefa ✔"}</span>`;
+}
 function dbDespacho(k, ands, comp){
   const notas = dbSemVersoes((ands||[]).filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
@@ -13428,7 +13545,7 @@ function dbDespacho(k, ands, comp){
     const extra = falas.slice(1).map(f => { const c = dbColPorInicial(f.ini);
       return `<div class="db-corpo db-fala">${quem(f.ini, (c||{}).cor)}<div><div class="db-autor">${esc((c||{}).nome||f.ini)}</div><p class="db-txt">${esc(f.t)}</p></div></div>`; }).join("");
     return `<div class="db-corpo${seg ? " db-fala" : ""}">${quem((au||{}).inicial, (au||{}).cor)}<div>
-        <div class="db-autor">${esc((au||{}).nome||"Equipe")}${h ? ` <span class="db-dh">${h}</span>` : ""}</div>
+        <div class="db-autor">${esc((au||{}).nome||"Equipe")}${h ? ` <span class="db-dh">${h}</span>` : ""}${dbSeloTf(k, x)}</div>
         <p class="db-txt${longo ? " db-longo" : ""}">${esc(falas[0] ? falas[0].t : t)}</p>${longo ? `<button type="button" class="db-ant db-vermais" onclick="this.previousElementSibling.classList.remove('db-longo');this.remove()">Ver mais</button>` : ""}
         ${dbMinhaAcoes(x)}${resp ? `<div class="db-resp">${dbDataHora(resp.criado_em)}${esc(((D.colPorId.get(resp.autor_id)||{}).nome||"").split(" ")[0])}: ${esc(String(resp.texto||""))}</div>` : ""}</div></div>${extra}`;
   };
@@ -14181,7 +14298,12 @@ function ligarCartoes(){
 let vistaAnimada="";
 // F378 · as visões de data viram abas do Planejado (decisão do Paulo, 02.11.2026): a tela de cada aba é a de antes, com a
 // barra das abas no alto e o nome Planejado
-function render(){ renderBase(); if(!buscaTxt && ehAbaPlan(visao)) barraPlanejado(); filtroPessoaNoMais(); armarVoltar(); }
+function render(){ renderBase(); if(!buscaTxt && ehAbaPlan(visao)) barraPlanejado(); filtroPessoaNoMais(); armarVoltar(); tituloDaAba(); }
+// VIS-36 · a aba do navegador diz em que tela a pessoa está (sem nome de cliente, que iria ao histórico do navegador)
+function tituloDaAba(){
+  let t = ""; try{ t = String(rotDaVisao(visao)||"").replace(/^[^\p{L}\d]+/u, "").trim(); }catch(e){}
+  document.title = [clienteAberto ? "Ficha" : t, "AdvPrev"].filter(Boolean).join(" · ");
+}
 // F463 · no celular o filtro por pessoa mora no ⋯ da lista (pedido do Paulo, 09.11.2026): o do Meu Dia, do Planejado e do
 // Dashboard (seg-colab do topo) e o das listas de fase, Minhas e Importante (os chips de inicial) saem do alto e viram a
 // linha "Pessoa" do menu; os botões vão com os cliques já ligados, por isso roda depois de tudo pintado
@@ -16320,7 +16442,10 @@ const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "f
 const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o nível 2 (e o admin que o olha) também vê as listas fixas
 const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes","importante",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
 const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "mencoes", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
-  : LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"];
+  : [...new Set([...(LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"]), ...(donoListaMarcos() ? ["fase:marcos"] : [])])];
+// T2 (ACE-14) · a lista ☕ Marcos é a lista pessoal do Dr. Marcos no To Do: no nível 3 ela continua só com ele no CRM
+// (a leitura e o nível 2 seguem com as listas fixas da F660b, inclusive ☕ Marcos, por decisão do Paulo de 19.11.2026)
+const donoListaMarcos = () => !!eu && eu.cargo==="advogado" && semAcento(String(eu.nome||"")).toLowerCase().trim().split(/\s+/)[0]==="marcos";
 // F355 · o nível 1 (WhatsApp) conversa e marca horário, mas não grava no caso: andamento, documento e tarefa são do nível 2
 const podeGravarCaso = () => meuNivel()>=3;   // F396 · o nível 2 é cadastro e dossiê; a anotação passou ao 3
 const soIdentificacao = () => meuNivel()<=2;   // os níveis 0 a 2 ficam na Identificação do cliente
@@ -17437,7 +17562,7 @@ function renderAgendaV10(qual){
   // F236 · as menções a mim ficam à parte das outras novidades, logo depois do que vence hoje (a que já
   // aparece no dia como tarefa minha não se repete)
   const naLista = new Set(itens.filter(i=>i.tc && i.data<=util).map(i=>i.andId));
-  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id));
+  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id) && !mencaoAutomatica(m));
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
   const ordL = opcLista("ordem");
   if(ordL==="alfa") itens = [...itens].sort((a,b)=>((a.cli||{}).nome||"").localeCompare((b.cli||{}).nome||"","pt") || (a.data<b.data?-1:a.data>b.data?1:0));
@@ -18935,9 +19060,23 @@ async function decidirSugestao(id, status, enviada=false){
 
 // ── 📥 Menções (caixa de entrada) ─────────────────────────────────────────
 // F1070 · o contador e a tela tratam os últimos 30 dias; as não lidas mais antigas ficam num grupo com "Resolver as antigas"
-const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim); };
+// F1310 · ACE-02/ACE-05/AGD-02/ANT-09 · a caixa é de pessoa, perícia e prazo; os alertas automáticos do WhatsApp
+// (cliente sem resposta, sugestão, confirmação, ponte) ficam num grupo recolhido, fora do contador: a tela do WhatsApp já os cobra
+const mencaoAutomatica = m => !m.andamento_id && (m.conversa_id ? !/^💬/.test(m.texto||"") : /^⚠ WhatsApp/.test(m.texto||""));
+const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim && !mencaoAutomatica(m)); };
+async function resolverMencoesAuto(){
+  const ids = (D.mencoes||[]).filter(mencaoAutomatica).map(m=>m.id); if(!ids.length) return;
+  for(let i=0; i<ids.length; i+=150)
+    await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({lida_em:new Date().toISOString()})});
+  const fora = new Set(ids); D.mencoes = D.mencoes.filter(m=>!fora.has(m.id));
+  avisoDesfazer(`${ids.length} avisos automáticos dados por lidos`, async()=>{
+    for(let i=0; i<ids.length; i+=150) await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lida_em:null})});
+    location.reload(); });
+  montarSidebar(); render();
+}
 async function resolverMencoesAntigas(){
-  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id)).map(m=>m.id);
+  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id) && !mencaoAutomatica(m)).map(m=>m.id);
   for(let i=0; i<ids.length; i+=150)
     await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({lida_em:new Date().toISOString()})});
@@ -18947,9 +19086,11 @@ function renderMencoes(){
   tituloLista("📥 Menções");
   document.getElementById("sub-lista").textContent=
     "Pendências em que alguém citou você: @ num andamento, caso novo ou cliente novo da recepção aguardando o primeiro atendimento.";
-  const rec = mencoesRecentes(), nAnt = D.mencoes.length - rec.length;
+  const rec = mencoesRecentes(), auto = D.mencoes.filter(mencaoAutomatica), nAnt = D.mencoes.length - rec.length - auto.length;
   document.getElementById("conteudo-meio").innerHTML = (nAnt ? `<div class="mencao"><div class="texto">${nAnt} menção(ões) sem leitura com mais de 30 dias. Não entram no contador.</div>
       <div class="acoes"><button class="btn-mini" onclick="resolverMencoesAntigas()">Resolver as antigas</button></div></div>` : "")
+    + (auto.length ? `<div class="mencao"><div class="texto">${auto.length} aviso(s) automático(s) do WhatsApp fora da caixa: a tela do WhatsApp mostra as conversas pendentes.</div>
+      <div class="acoes"><button class="btn-mini" onclick="irPara('whatsapp')">WhatsApp</button><button class="btn-mini" onclick="resolverMencoesAuto()">Resolver</button></div></div>` : "")
     + rec.map(m=>{
     const de=D.colPorId.get(m.de_id), k=m.caso_id&&D.casoPorId.get(m.caso_id),
           c=(k&&D.cliPorId.get(k.cliente_id)) || (m.cliente_id&&D.cliPorId.get(m.cliente_id)) || null;
@@ -19499,6 +19640,22 @@ function periciasDoAviso(){
     .map(e=>({e, k:D.casoPorId.get(e.caso_id)})).filter(x=>x.k && !x.k.encerrado_em)
     .sort((a,b)=>String(a.e.data_hora).localeCompare(String(b.e.data_hora)));
 }
+// F1310 · AGD-05 e AGD-03 · a tela cobra o evento que passou sem desfecho e o evento futuro sem hora ou sem local
+function perPendencias(){
+  const hj = hoje(), tipos = ["Perícia","Avaliação social","Audiência"], nomeDe = e=>{ const k = D.casoPorId.get(e.caso_id), c = k && D.cliPorId.get(k.cliente_id); return c ? c.nome : "cliente"; };
+  const vivos = (D.eventos||[]).filter(e=>tipos.includes(e.tipo) && e.status==="agendada" && (D.casoPorId.get(e.caso_id)||{encerrado_em:1}).encerrado_em==null);
+  const passadas = vivos.filter(e=>dataSP(e.data_hora) < hj).sort((a,b)=>String(b.data_hora).localeCompare(String(a.data_hora)));
+  const incompletas = vivos.filter(e=>e.tipo!=="Audiência" && dataSP(e.data_hora) >= hj && (horaSP(e.data_hora)==="00:00" || String(e.local||"").trim().length < 10));
+  if(!passadas.length && !incompletas.length) return "";
+  const linha = (e, acoes, nota) => `<div class="mencao"><div class="texto"><b>${esc(nomeDe(e))}</b> · ${esc(e.tipo)} de ${perDm(dataSP(e.data_hora))} ${esc(horaSP(e.data_hora))}${nota}</div><div class="acoes">${acoes}</div></div>`;
+  return (passadas.length ? `<details class="card" open><summary><b>${passadas.length}</b> sem desfecho: registre o resultado</summary>`
+      + passadas.map(e=>linha(e, `<button class="btn-mini forte" onclick="compareceuEvento('${e.id}')">${e.tipo==="Audiência"?"Aconteceu":"Compareceu"}</button>`
+          + (e.tipo==="Audiência" ? "" : `<button class="btn-mini" onclick="naoCompareceuEvento('${e.id}')">Faltou</button>`)
+          + `<button class="btn-mini" onclick="escolhaDoPassado('${e.id}')">Outro</button>`, "")).join("") + `</details>` : "")
+    + (incompletas.length ? `<details class="card"><summary><b>${incompletas.length}</b> sem hora ou sem endereço: o aviso não sai até corrigir</summary>`
+      + incompletas.map(e=>linha(e, `<button class="btn-mini" onclick="_perSel='${e.id}';renderPericiasAviso()">Abrir</button>`,
+          horaSP(e.data_hora)==="00:00" ? " · sem hora" : " · sem endereço")).join("") + `</details>` : "");
+}
 function uteisAntesPer(d, n){ let x = d, k = 0; while(k < n){ x = somaDias(x, -1); if(ehDiaUtil(x)) k++; } return x; }
 const perDm = iso => fmt(iso).slice(0,5);
 const perSem = iso => SIGLA_DIA[new Date(iso+"T12:00:00").getDay()];
@@ -19693,6 +19850,7 @@ async function renderPericiasAviso(){
   const chip = (attr, v, rot, on) => `<button type="button" class="chip-f" ${attr}="${v}" aria-pressed="${on}">${rot} <span class="num">${c[v==="todas"?"todas":v]}</span></button>`;
   const notifAberta = meio.querySelector("#notif") ? meio.querySelector("#notif").open : null;
   meio.innerHTML = `<div class="per5">
+    ${perPendencias()}
     <div class="agora">Avisos saem às <b>08:30</b> e às <b>16:00</b>. Próximo envio: <b class="num">${perEnvioTxt(perProximoEnvio())}</b></div>
     <div class="filtros">
       <div class="chips" role="group" aria-label="Filtrar por situação">${chip("data-f","todas","Todas",_perFiltro==="todas")}${chip("data-f","aguardando","Aguardando",_perFiltro==="aguardando")}${chip("data-f","ligadas","Ligadas",_perFiltro==="ligadas")}${chip("data-f","mudou","Data mudou",_perFiltro==="mudou")}</div>
@@ -20123,9 +20281,29 @@ async function renderWhats(){ zapAbaAuto = true;
   zapTimer = setInterval(()=>{ if(document.hidden) return; if(visao==="whatsapp"){ recarregarZap(true); if(zagAberta()) zagCarregar(); } else pararZapTimer(); }, 6000);
 }
 
+let zapLidaInteira = 0;
+// NUC-05 · a volta de 6 s não empilha: com o banco lento, a leitura seguinte espera a anterior terminar
+let _zapRecarga = null;
 async function recarregarZap(silencioso){
-  const cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast")
-    .catch(()=>null);
+  if(silencioso && _zapRecarga) return _zapRecarga;
+  return (_zapRecarga = recarregarZapJa(silencioso).finally(()=>{ _zapRecarga = null; }));
+}
+async function recarregarZapJa(silencioso){
+  // NUC-05 · na volta silenciosa de 6 s, lê só as conversas alteradas desde a última leitura; a lista inteira
+  // sai na abertura e a cada 5 min (conversa apagada some nessa leitura completa)
+  const marca = zapConvs && zapConvs.length ? zapConvs.reduce((m, c)=>c.alterado_em > m ? c.alterado_em : m, "") : "";
+  const parcial = silencioso && marca && Date.now() - (zapLidaInteira||0) < 300000;
+  let cs;
+  if(parcial){
+    const novas = await api(`/rest/v1/zap_conversas?select=*&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>null);
+    if(novas === null) return;
+    if(!novas.length && !zapPainelAberto){ if(zapAberta) await recarregarMsgs(); return; }
+    const porId = new Map(zapConvs.map(c=>[c.id, c])); novas.forEach(c=>porId.set(c.id, c));
+    cs = [...porId.values()].sort((a, b)=>(b.ultima_em||"").localeCompare(a.ultima_em||""));
+  } else {
+    cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast").catch(()=>null);
+    if(cs !== null) zapLidaInteira = Date.now();
+  }
   if(cs===null){
     if(!document.querySelector(".zap-lado")) return;
     document.querySelector(".zap-lado")._html = null;
@@ -20306,6 +20484,12 @@ const ZAP_CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado ce
   "deus abençoe abencoe graças gracas a o e confirmado entendi entendido doutor doutora dr dra então entao tchau dia tarde noite boa vou estarei eu "+
   "tudo bem ótimo otimo legal joia jóia tranquilo abraço abraços abraco abracos de nada pela pelo atenção atencao "+
   "obga obgd igualmente semana todos vocês voces você voce para pra também tambem").split(" "));   // F841
+// F1286 · lida mas sem resposta da equipe continua em Novas: o cliente escreveu depois da última resposta humana, e o que escreveu
+// não é só cortesia, ou ninguém da equipe respondeu desde que a conversa abriu (pedido do Paulo de 14.12.2026)
+// shortcut: só mensagens dos últimos 7 dias, para as antigas paradas (dezenas no Paulo e no Marcos) não lotarem Novas; ampliar se a equipe zerar o acervo
+const aguardaEquipeZap = c => !!c.ultima_entrada_em && c.ultima_entrada_em > (c.ultima_resposta_em||"")
+  && Date.now()-Date.parse(c.ultima_entrada_em) < 7*864e5
+  && (!despedidaZap(c.ultimo_texto) || !(c.ultima_resposta_em && c.ultima_resposta_em >= (c.criado_em||"")));
 function despedidaZap(t){
   t = String(t||"").toLowerCase().trim();
   if(!t || t.length>40 || t.includes("?")) return false;
@@ -20348,16 +20532,18 @@ function pintarListaZap(){
   // F1252 · cada conversa em uma aba só (pedido do Paulo de 13.12.2026): Minhas deixa de repetir as Novas e Encerradas sai do ⋯ para a última aba; com seis abas (gestor) ficam em duas linhas de três, para nenhuma ser cortada
   const filtros = gestor ? [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"],["todas","Equipe"],["fim","Encerradas"]]
                          : [["novas","Novas"],["minhas","Minhas"],["sem","Pendentes"],["ia","Com a IA"]];   // F1253 · sem Encerradas: o cliente que volta cai em Pendentes, e a busca e a ficha acham a encerrada (pedido do Paulo de 13.12.2026)
-  const DICA_ABA = {novas:"Esperam resposta: mensagem nova do cliente ou conversa transferida para você",
+  const DICA_ABA = {novas:"Esperam resposta: mensagem do cliente sem resposta da equipe ou conversa transferida para você",
     minhas:"Suas conversas já respondidas, aguardando o cliente; voltam a Novas quando ele escreve",
     sem:"Sem atendente: quem estiver livre assume", ia:"A IA está conduzindo; apenas consulta",
     todas:"Conversas abertas dos colegas; filtre pelo atendente", fim:"Concluídas; reabrem quando o cliente escreve"};
   if(zapFiltro==="retornos") zapFiltro = gestor ? "todas" : "novas";
   if(!gestor && (zapFiltro==="todas" || zapFiltro==="fim")) zapFiltro = "novas";
-  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c))&&!comIaZap(c)
+  const naAba = (f,c) => f==="novas" ? meu(c)&&aberta(c)&&(c.nao_lidas>0||!!transfNovaZap(c)||aguardaEquipeZap(c))&&!comIaZap(c)
                        : f==="minhas" ? meu(c)&&aberta(c)&&!naAba("novas",c) : f==="sem" ? !c.atendente_id&&aberta(c)&&!comIaZap(c)
                        : f==="ia" ? comIaZap(c)
                        : f==="fim" ? !aberta(c)&&!c.automatica : f==="auto" ? !!c.automatica : f==="24h" ? semResp24Zap(c)
+                       // F1287 · as minhas paradas há mais de 7 dias, que a F1286 deixa fora de Novas (pedido do Paulo de 14.12.2026)
+                       : f==="semresp" ? meu(c)&&semResp24Zap(c)&&!naAba("novas",c)
                        : f==="retornos" ? !!retornoDe(c)
                        // F1256 · Equipe (antiga Todas): só as abertas dos colegas; as minhas ficam em Novas/Minhas, as sem atendente em Pendentes e Com a IA (pedido do Paulo de 13.12.2026)
                        : aberta(c) && !!c.atendente_id && (!meu(c) || !!zapChips.atendente);
@@ -20433,7 +20619,7 @@ function pintarListaZap(){
          ${gestor?sel("zf-atend","Atendente",equipeAtiva().map(c=>[c.id,c.nome]),zapChips.atendente):""}
        </div>
      </div>
-     <div class="zl-lista">${lista || (zapAchados.length?"":`<p class="meio-sub" style="padding:8px 6px">Nenhuma conversa aqui.</p>`)}
+     <div class="zl-lista">${(n=>n&&(zapFiltro==="minhas"||zapFiltro==="semresp")?`<button class="zl-faixa zl-semresp" data-zf="${zapFiltro==="semresp"?"minhas":"semresp"}"><span>${n} ${n>1?"conversas":"conversa"} sem resposta da equipe há mais de 7 dias</span><b>${zapFiltro==="semresp"?"Voltar a Minhas":"Ver"}</b></button>`:"")(visiveis.filter(c=>naAba("semresp",c)).length)}${lista || (zapAchados.length?"":`<p class="meio-sub" style="padding:8px 6px">Nenhuma conversa aqui.</p>`)}
        ${zapAchados.length?`<p class="zl-grupo">Nas mensagens (${zapAchados.length})</p>${zapAchados.map(achadoZap).join("")}`:""}</div>`;
   // a volta de 6 s sem novidade não troca a lista debaixo do dedo (no iPhone a troca interrompia a rolagem e a devolvia ao topo)
   if(lado._html === html) return;
@@ -20707,9 +20893,22 @@ async function recarregarMsgs(){
   // F332 · apagada, editada e favorita também repintam; F359 · e o externo_id que a ponte grava depois do envio, que libera Editar e Apagar
   const sig = () => zapMsgs.map(m=>`${m.id}${m.externo_id?"e":""}${(m.texto||"").length}${m.apagada_em||""}${m.editada_em||""}${m.favorita_em||""}${(m.alterar||{}).status||""}`).join("|");
   const antes = sig();
-  zapMsgs = await todas("zap_mensagens",`select=*&conversa_id=eq.${zapAberta}&order=momento,seq`).catch(()=>zapMsgs);
+  // NUC-05 · da conversa já carregada, lê só as mensagens alteradas desde a última leitura
+  const conv = zapAberta, marca = zapMsgs.length && zapMsgs[0].conversa_id === conv ? zapMsgs.reduce((m, x)=>x.alterado_em > m ? x.alterado_em : m, "") : "";
+  if(marca){
+    const novas = await api(`/rest/v1/zap_mensagens?select=*&conversa_id=eq.${conv}&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>[]);
+    if(conv !== zapAberta) return;
+    if(novas.length){ const porId = new Map(zapMsgs.map(m=>[m.id, m])); novas.forEach(m=>porId.set(m.id, m));
+      zapMsgs = [...porId.values()].sort((a, b)=>(a.momento||"9").localeCompare(b.momento||"9") || (a.seq||0)-(b.seq||0)); }
+  } else {
+    const ms = await todas("zap_mensagens",`select=*&conversa_id=eq.${conv}&order=momento,seq`).catch(()=>null);
+    // ZAP-06 · resposta atrasada de outra conversa (trocou durante a leitura) não substitui as mensagens da aberta
+    if(!ms || conv !== zapAberta) return;
+    zapMsgs = ms;
+  }
   const reacAntes = JSON.stringify([...zapReacoes]);
   await carregarReacoes();
+  if(conv!==zapAberta) return;
   // a transcrição do áudio chega segundos depois: um texto novo também repinta
   if(sig()!==antes
      || JSON.stringify([...zapReacoes])!==reacAntes) pintarConversaGuardando();
@@ -21074,8 +21273,6 @@ async function carregarExtraZap(cli, ks){
   const cr = (creds||[])[0], ult = new Map();
   for(const a of ands||[]) if(!ult.has(a.caso_id)) ult.set(a.caso_id, a);
   _zpExtra.set(cli.id, {senha: cr ? cr.valor : null, credId: cr ? cr.id : null, ult});
-  if(cr) api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},   // ver fica registrado, como no "ver" da ficha
-    body:JSON.stringify({credencial_id:cr.id, colaborador_id:eu.id})}).catch(()=>{});
   const aberta = zapConvs.find(x=>x.id===zapAberta);
   if(aberta && aberta.cliente_id===cli.id) pintarPainelZap(aberta);
 }
@@ -21136,7 +21333,8 @@ function pintarPainelZap(c){
       <div class="zp-kv"><span>Nome</span><button class="zl-link zp-nome" onclick="fichaComZap('${cli.id}')" title="Abrir a Identificação com o WhatsApp ao lado">${esc(cli.nome)}</button></div>
       <div class="zp-kv"><span>CPF</span>${cli.cpf?`<span class="mono cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(cli.cpf)}</span>`:"<span>sem CPF</span>"}</div>
       <div class="zp-kv"><span>Meu INSS</span>${!ex || ex.carregando ? `<span class="zp-sub">…</span>`
-        : ex.senha ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
+        : ex.senha ? (ex.vista ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
+          : `<span class="mono">••••••</span> <button type="button" class="btn-mini" data-zp-senha="${cli.id}">Mostrar</button>`)
         : `<span class="zp-sub">sem senha</span>`}</div>
       ${adv?`<div class="zp-kv"><span>Advogado</span><span>${esc(adv.nome||"")}</span></div>`:""}
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
@@ -21695,11 +21893,9 @@ async function renderSugestoesDia(){
   catch(e){ meio.innerHTML = `<p class="meio-sub">Não carreguei: ${esc(msgErro(e))}</p>`; return; }
   ia = (ia||[]).filter(c=>c.sugestao_ia && c.sugestao_ia.texto && !c.sugestao_ia.sugestao_id);
   if(visao!=="sugestoesdia") return;
-  const pode = souAdmin() || zapGestor();
   document.getElementById("sub-lista").innerHTML = `<span class="meio-sub">${itens.length+ia.length+colabAbertas(colab).length} para conferir</span>`;
   const chave = (k, rot) => `<label class="meio-sub" style="margin-right:12px"><input type="checkbox" data-cfg="${k}" ${cfgApp(k)==="sim"?"checked":""}> ${rot}</label>`;
   meio.innerHTML = `${souAdmin() ? `<div style="margin:0 0 12px">${chave("zap_iniciativa_ligada","Rotina das 05:00 sugere mensagens")}${chave("zap_anotacao_ligada","Sugerir anotação após mensagem da equipe")}</div>` : ""}
-    ${itens.length && pode ? `<button type="button" class="btn-mini proc-pri" id="sug-todas">Enviar todas</button>` : ""}
     ${itens.length ? itens.map(s=>{ const c = D.cliPorId ? D.cliPorId.get(s.cliente_id) : (D.clientes||[]).find(x=>x.id===s.cliente_id);
       return `<div class="cartao sug-dia" data-sug="${s.id}" style="display:block;padding:10px;margin:8px 0">
         <div><strong>${esc(c ? c.nome : "Cliente")}</strong>${s.motivo ? ` · <span class="meio-sub">${esc(s.motivo)}</span>` : ""}</div>
@@ -21724,13 +21920,7 @@ async function renderSugestoesDia(){
   };
   meio.onclick = async ev=>{
     const b = ev.target.closest("button"); if(!b) return;
-    if(b.id==="sug-todas"){
-      const cards = [...meio.querySelectorAll(".sug-dia")].filter(x=>!x.querySelector(".sug-dia-txt").disabled);
-      if(!await confirmar(`Enviar ${cards.length} mensagem(ns) aos clientes?`)) return;
-      let n = 0; for(const el of cards){ const s = itens.find(x=>x.id===el.dataset.sug); const t = el.querySelector(".sug-dia-txt").value.trim(); if(!t) continue;
-        try{ await enviar(s, t); n++; }catch(e){ aviso(msgErro(e)); } }
-      aviso(`${n} enviada(s)`); return renderSugestoesDia();
-    }
+    // W1 (auditoria 14.12.2026): sem envio em lote; cada sugestão sai pelo próprio Enviar
     if(b.closest(".sug-colab, .colab-regras")) return cliqueColab(b, colab);
     const ci = b.closest(".sug-ia");
     if(ci){ const c = ia.find(x=>x.id===ci.dataset.conv); if(!c) return;
@@ -21771,6 +21961,15 @@ document.addEventListener("pointerdown", ev => {
 document.addEventListener("keydown", ev => {
   if(ev.key !== "Escape") return;
   document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
+});
+
+// ZAP-07 · a senha do Meu INSS abre mascarada; só o Mostrar a exibe e registra a consulta em credencial_vis
+document.addEventListener("click", ev=>{
+  const b = ev.target.closest && ev.target.closest("[data-zp-senha]"); if(!b) return;
+  const ex = _zpExtra.get(b.dataset.zpSenha); if(!ex || !ex.credId) return;
+  ex.vista = true;
+  api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
+  pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
 });
 // F588 · Colaborador Claude: a pré-gravação (anotação, tarefa, peça, análise, Prazo da IA, regra proposta) só entra no caso com o ok
 // do administrador ou do revisor indicado (rpc colab_aprovar). Caderno de regras e placar de 30 dias, só o administrador.
@@ -23360,11 +23559,12 @@ function cardAnotZap(c, ks, k){
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
   return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <label class="zp-sub" for="za-caso">Caso</label>
-    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
+    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value;document.getElementById('za-passo').innerHTML=passoCkHtml(this.value,'za-passo-ck')">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
     <label class="zp-sub" for="za-txt">Resumo</label>
     <textarea id="za-txt" rows="6" oninput="zapAnot.r.texto=this.value">${esc(r.texto)}</textarea>
     <label class="zp-sub" for="za-data">Retorno (sem data, fica apenas a anotação)</label>
     <input type="date" id="za-data" value="${r.retorno||""}" min="${hoje()}" onchange="zapAnot.r.retorno=this.value;document.getElementById('za-atr-l').hidden=!this.value">
+    <div id="za-passo">${passoCkHtml(r.caso_id, "za-passo-ck")}</div>
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
@@ -23397,7 +23597,7 @@ async function gravarAnotZap(){
   const a = zapAnot; if(!a || !a.r) return;
   const casoId = a.r.caso_id, texto = String(a.r.texto||"").trim(), data = a.r.retorno || "";
   if(!texto) return aviso("O resumo está vazio");
-  const quem = data ? (document.getElementById("za-atr")||{}).value || eu.id : null;
+  const quem = data ? (document.getElementById("za-atr")||{}).value || eu.id : null, pp = passoPendente(casoId, "za-passo-ck");   // F1285
   let and;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true})}) || []; }   // vai ao To Do, como o Escrever
@@ -23406,6 +23606,7 @@ async function gravarAnotZap(){
     try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
     try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
   }
+  const nPasso = and ? await passoAplicar(pp, data) : 0;
   const ids = [...a.sel], em = new Date().toISOString();
   let marcou = true;
   try{ await api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}); }
@@ -23413,7 +23614,7 @@ async function gravarAnotZap(){
   if(marcou) zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
   zapAnot = null; repintarAnotZap();
   if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
-  else aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
+  else aviso((data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔") + (nPasso ? " · retorno anterior concluído" : ""), false);
 }
 // F367 · no iPhone, o teclado rola a página inteira para mostrar o campo e, fechado, a deixa rolada: o CRM, da altura
 // da tela, sobe, o topo some e a metade de baixo fica em branco. No celular a página não rola, quem rola são as colunas
@@ -23902,6 +24103,7 @@ async function renderConfig(){
     + cfgDuracoes()
     + cfgRegrasModelos()
     + cfgModelosMsg() + cfgExpedientes()
+    + cfgTransicaoTodo()   // T2 · último dia da transição e liberação da trava de criação em massa
     +     // ── quem atende ──────────────────────────────────────────────────────
     `<h3 class="secao">Quem atende o WhatsApp</h3>
      <p class="meio-sub">Não é cadastro novo: é a mesma equipe do CRM. Quem não
@@ -25352,7 +25554,7 @@ function renderDash(){
     <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
     <div class="card"><h4>✅ Concedidos</h4><div class="num" style="color:var(--verde)">${D.casos.filter(k=>k.resultado==="deferido").length}</div></div>
     <div class="card"><h4>Taxa de êxito (com resultado)</h4><div class="num">${(()=>{const r=D.casos.filter(k=>["deferido","indeferido","acordo"].includes(k.resultado));return r.length?Math.round(100*r.filter(k=>k.resultado!=="indeferido").length/r.length)+"%":"—";})()}</div></div>
-    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${D.mencoes.length}</div></div>
+    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${mencoesRecentes().length}</div></div>
     <div class="card"><h4>A receber (lançado)</h4><div class="num" style="color:var(--verde);font-size:22px">${moeda(recebiveis)}</div></div>
     <div class="card" style="grid-column:1/-1"><h4>Andamentos por colaborador: últimos 30 dias</h4>
       ${barras(Object.entries(porAutor).sort((a,b)=>b[1]-a[1]))}</div>
@@ -26199,7 +26401,7 @@ function nomearCaso(cliId, casoId){
   const inp = alvo.querySelector("input"), grava = async ()=>{
     const v = inp.value.trim() || null;
     try{ await patchCaso(casoId, {apelido: v}); }
-    catch(e){ return aviso("Não gravou: rode o crm/fase2/migracoes/f308_apelido_caso.sql no Supabase"); }
+    catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
     k.apelido = v; aviso(v ? "Nome do caso gravado ✔" : "O caso voltou ao nome da espécie", false);
     escolherProcesso(cliId, _escOrdem && _escOrdem[0]===cliId ? _escOrdem[1].map(id=>D.casoPorId.get(id)).filter(Boolean) : [k]);
   };
@@ -29834,7 +30036,7 @@ async function vincularPgto(pgId, casoId){
       body:JSON.stringify({caso_id:p.caso_id})});
   }catch(e){
     p.caso_id=antes;
-    return aviso("Não foi possível vincular — rode o crm/fase2/schema_por_em_dia.sql no Supabase");
+    return aviso("Não gravou. Tente de novo; se repetir, avise o administrador.");
   }
   const k=casoId&&D.casoPorId.get(casoId);
   aviso(k?`Pagamento vinculado a ${tituloCaso(k)}`:"Vínculo removido", false);
@@ -30328,6 +30530,8 @@ function renderRecebimentos(){
       : (venc.length ? `<h3 class="secao" style="color:var(--venc-tinta,#B3261E)">Vencidos (${venc.length})</h3>${venc.map(linha).join("")}` : "")
       + `<h3 class="secao">A vencer${prox.length?` (${prox.length})`:""}</h3>${prox.map(linha).join("") || "<p class='meio-sub'>Nada a vencer com data.</p>"}`)
     + (souAdmin() ? inadimplenciaHtml(D.pagamentos, hj) : "")
+    // F1296 · HON-02: registro de toda mudança em honorários, gravado pelo banco; leitura só de advogado e administrador
+    + (podeVerHon() ? `<details class="rc-grupo" id="hon-log"><summary class="secao">Registro de alterações</summary><div class="meio-sub">Abra para carregar.</div></details>` : "")
     + (semData.length ? `<details class="rc-grupo"><summary class="secao">Sem data de vencimento (${semData.length})</summary>${semData.slice(0,LIM).map(linha).join("")}${semData.length>LIM?`<p class="meio-sub">e mais ${semData.length-LIM}: veja na aba Honorários de cada cliente.</p>`:""}</details>` : "")
     + (conferir.length ? `<details class="rc-grupo"><summary class="secao">Valor a conferir (${conferir.length})</summary><p class="meio-sub">Valor acima de ${moeda(HON_VALOR_ABSURDO)} ou igual a um número do cliente (processo, benefício, protocolo): quase sempre leitura errada do To Do. Fica fora dos totais até alguém conferir.</p>${conferir.map(linha).join("")}</details>` : "")
     + (casosPag.length ? `<h3 class="secao">Em Pagamentos, sem nada lançado (${casosPag.length})</h3>${grupoClientes(casosPag).map(([c,ks])=>cartaoCliente(c,ks)).join("")}` : "");
@@ -30337,7 +30541,24 @@ function renderRecebimentos(){
   });
   document.querySelectorAll("[data-rc-cob]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); abrirCobranca(b.dataset.rcCob); });
   document.querySelectorAll("[data-rc-inad]").forEach(b=>b.onclick=()=>abrirHonorariosDe(b.dataset.rcInad, null));
+  const lg = document.getElementById("hon-log");
+  if(lg) lg.ontoggle = ()=>{ if(lg.open && !lg.dataset.ok) carregarHonLog(lg); };
   ligarCartoes();
+}
+const podeVerHon = () => !!eu && (souAdmin() || (eu.cargo==="advogado" && eu.papel!=="assistente_ia"));
+async function carregarHonLog(lg){
+  const corpo = lg.querySelector("div");
+  try{
+    const l = await api(`/rest/v1/pagamentos_log?select=acao,antes,depois,autor_id,em&order=em.desc&limit=50`);
+    lg.dataset.ok = "1";
+    const ACAO = {insert:"lançou", update:"alterou", delete:"apagou"};
+    corpo.innerHTML = !l.length ? "Nenhuma alteração registrada." : l.map(r=>{
+      const x = r.depois || r.antes || {}, quem = (D.colPorId.get(r.autor_id)||{}).nome || "rotina";
+      const v = r.antes && r.depois && +r.antes.valor !== +r.depois.valor ? `, ${moeda(r.antes.valor)} para ${moeda(r.depois.valor)}` : `, ${moeda(x.valor)}`;
+      const st = r.antes && r.depois && r.antes.status !== r.depois.status ? `, ${esc(r.antes.status)} para ${esc(r.depois.status)}` : "";
+      return `<p>${fmtBarra(r.em.slice(0,10))} ${r.em.slice(11,16)} · ${esc(quem)} ${ACAO[r.acao]||esc(r.acao)} ${esc((D.cliPorId.get(x.cliente_id || (D.casoPorId.get(x.caso_id)||{}).cliente_id)||{}).nome||"")}: ${esc(x.descricao||"")}${v}${st}</p>`;
+    }).join("");
+  }catch(e){ corpo.textContent = "Não foi possível carregar o registro."; }
 }
 // F236 · depois do pagamento da requisição, o destaque não se pede mais: o quadro diz o que vale agora
 function textoPosPagamento(cc, dst){
@@ -31526,7 +31747,7 @@ async function lembrarApos(cliId, aposId, data, especie, quando){
                              lembrar_em:quando})});
       if(a) (D.apos=D.apos||[]).push(a);
     }
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'lembrar_em'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso(`🗓 Combinado — volta a lembrar em ${fmt(quando)}`, false);
   montarSidebar(); render();
   if(clienteAberto) abrirFicha(clienteAberto);
@@ -32440,7 +32661,7 @@ async function cardGravar(lid, muda, extra){
   const l = [...(D.lembretes||[]), ...(D._cardsViraram||[])].find(x=>x.id===lid); if(!l) return false;   // F236
   const crm = {...cardCrm(l)}; muda(crm);
   try{ await api(`/rest/v1/lembretes?id=eq.${lid}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({crm, ...(extra||{})})}); }
-  catch(e){ aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_lembretes_crm.sql no Supabase — falta a coluna 'crm' em lembretes" : "Não foi possível guardar o card — tente de novo"); return false; }
+  catch(e){ aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível guardar o card — tente de novo"); return false; }
   l.crm = crm; Object.assign(l, extra||{}); return true;
 }
 async function cardDataDireito(lid, v){
@@ -32756,7 +32977,7 @@ async function criarLembrete(cliId){
         intervalo_meses:v("lb-int")?+v("lb-int"):null, proximo_em:v("lb-prox")||hoje(),
         responsavel_id:v("lb-resp")||null, criado_por:eu.id})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso("🔔 Lembrete criado", false);
   montarSidebar(); abrirFicha(cliId);
 }
@@ -32794,7 +33015,7 @@ async function lembreteAvisado(id, canal){
       body:JSON.stringify(corpo)});
     Object.assign(l, corpo);
     (l.lembrete_avisos=l.lembrete_avisos||[]).push({colaborador_id:eu.id, em:new Date().toISOString(), canal:canal||"manual"});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso(l.ativo===false?"✔ Registrado — era aviso único, desligado"
                        :`✔ Registrado — volta em ${fmt(l.proximo_em)}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -32907,7 +33128,7 @@ async function casoViraLembrete(casoId){
         intervalo_meses:6, proximo_em:k.prazo||somaMeses(hoje(),6),
         origem_caso:k.id, criado_por:eu.id})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.fase="encerrado"; k.encerrado_em=new Date().toISOString(); k.encerrado_por=eu.id;
   const corpo={fase:"encerrado", encerrado_em:k.encerrado_em, encerrado_por:eu.id};
   try{
@@ -33376,7 +33597,7 @@ async function salvarAnalise(cliId){
     // F174 · a coluna detalhes vem do schema_analise_detalhes.sql; sem ela, grava sem
     try{ [a]=await postar(Object.keys(detalhes).length ? {...corpo, detalhes} : corpo); }
     catch(e){ if(/detalhes|42703|PGRST204/.test(String(e.message||e))) [a]=await postar(corpo); else throw e; }
-  }catch(e){ return aviso("Rode o crm/fase2/schema_analise_direito.sql no Supabase — falta a tabela 'analises_direito'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   if(a){
     _analisesGravadas.set(a.id, {a, em:Date.now()});   // F244 · a carga que já estava a caminho não a apaga
     D.analises=D.analises||[]; D.analises.push(a);
@@ -43301,7 +43522,7 @@ function qualResumo(q){
 }
 // o bloco que vai à Identificação, ao Primeiro atendimento, à Análise de Direito e a Documentos
 function blocoManutencao(c, onde){
-  if(D.qualidade===null) return `<p class="meio-sub mq-falta">Rode o crm/fase2/schema_qualidade.sql no Supabase para usar a Manutenção da Qualidade de Segurado.</p>`;
+  if(D.qualidade===null) return `<p class="meio-sub mq-falta">A Manutenção da Qualidade de Segurado ainda não está instalada no banco; avise o administrador.</p>`;
   const qs = qualidadeDe(c.id);
   const intro = onde==="pa" ? "Sem direito a benefício hoje? Combine com o cliente como manter a qualidade de segurado; o parecer é dado na Análise de Direito."
     : onde==="analise" ? "O parecer: como o cliente paga o INSS para não perder a qualidade de segurado. Fica no cadastro dele, com o aviso pelo WhatsApp."
@@ -43362,7 +43583,7 @@ async function salvarQualidade(cliId, id, onde){
       Object.assign((D.qualidade||[]).find(x=>x.id===id)||{}, corpo); }
     else { const [q] = await api(`/rest/v1/qualidade_planos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
       if(q) (D.qualidade = D.qualidade||[]).push(q); novo = q||null; }
-  }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_qualidade.sql no Supabase (a versão nova)" : "Não foi possível guardar o plano — tente de novo"); }
+  }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível guardar o plano — tente de novo"); }
   fecharCaixa(); aviso(corpo.aviso_zap ? "Plano guardado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento" : "Plano guardado", false);
   if(clienteAberto) repintarFicha();
   if(depois) depois(novo);   // F1180 · a Futura com contribuição repõe o seu Desfazer, que também encerra o plano novo
@@ -44891,7 +45112,7 @@ async function gravarEspecie(casoId, cod, chave, livre){
   const r = k.resumo, nova = corpo.especie || corpo.beneficio;
   if(r && r.texto && !r.narrativa && nova !== rsEspecie(k)) corpo.resumo = {versoes:[...(r.versoes||[]), {texto:r.texto, em:r.em, autor:r.autor}].slice(-10), recusou:r.recusou||[]};
   try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_linha_caso.sql no Supabase — falta a coluna subespecie" : "Não gravou — tente de novo"); }
+  catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não gravou — tente de novo"); }
   Object.assign(k, corpo); fecharCaixa();
   aviso(`Espécie: ${tituloCaso(k)} ✔`, false);
   abrirFicha(clienteAberto);
@@ -45048,7 +45269,7 @@ const prazoCarimbado = k => { const c = `[PRAZO ${fmt(k.prazo)}]`;
 // sai do To Do sai do CRM pela mesma sincronização (casos.todo_prazo, 31.10.2026)
 const prazoDoTodo = k => !!(k && k.prazo && k.todo_prazo===k.prazo);
 // 27.11.2026 · ordem do Paulo: até 31/12/2026 a data do Microsoft To Do é só leitura (o Corrigir gravava casos.prazo por cima)
-const editaPzTodo = (todo, ed) => todo && hoje()<="2026-12-31" ? "" : ed;
+const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-04 · a data do To Do volta a ser editável no fim da transição
 // 27.11.2026 · ordem do Paulo (auditoria, item 7): a data do To Do (casos.todo_prazo) ao lado da do CRM (casos.prazo),
 // com alerta quando divergem, e o Abrir que leva à tarefa no To Do pelo id que a sincronização grava (todo_task_id).
 // A conta do escritório é pessoal (graph_refresh: /consumers), daí o to-do.live.com
@@ -46450,8 +46671,8 @@ function pzDia(d){ _pzDia = _pzDia===d ? null : d; pzPintar(); }
 function pzMes(n){ const m = _pzMes || hoje().slice(0,7), d = new Date(m+"-15T12:00:00"); d.setMonth(d.getMonth()+n); _pzMes = d.toISOString().slice(0,7); pzPintar(); }
 // o retorno do To Do e a volta à fila têm chip próprio (Retorno), embora a natureza seja lembrete
 const ehRetornoPz = x => x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila" || x.rotulo==="Retorno do pré-caso";   // F666 · o retorno do pré-caso aparece na aba Prazos (antes só no quadro do Caso)
-// 19.11.2026 · transição até 31/12/2026 (pedido do Paulo): a aba mostra só as datas do Microsoft To Do; false devolve as demais
-const PZ_SO_TODO = !window.PZ_TODOS_TIPOS; // as provas da aba ligam PZ_TODOS_TIPOS
+// 19.11.2026 · na transição (pedido do Paulo; último dia na chave todo_transicao_ate, F1320) a aba mostra só as datas do Microsoft To Do
+// PZ_SO_TODO é lido a cada desenho (window, em 00-inicio.js): vale até o último dia da transição (AGD-04)
 // 27.11.2026 · só o que vem do To Do: a Volta à fila e o Retorno do pré-caso são do CRM e saem nesse modo
 const doTodoPz = x => !!x.todo || x.rotulo==="Prazo do Microsoft To Do";
 const natFiltroPz = x => ehRetornoPz(x) ? "retorno" : x._nat;
@@ -47807,7 +48028,7 @@ async function lcGuardarData(casoId){
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(k, corpo); fecharCaixa();
   aviso(`${rot} guardada ✔`, false); repintarFicha();
 }
@@ -48081,7 +48302,7 @@ async function mudarGratuidade(casoId, v){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const novo = k.gratuidade===v ? null : v;
   try{ await patchCaso(casoId, {gratuidade: novo}); histCaso(k, {gratuidade: novo}); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_gratuidade.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.gratuidade = novo; repintarFicha();
 }
 // F236 · o título da tarefa do To Do quando não é só o nome do cliente ("Renegociar empréstimo do banco")
@@ -48663,7 +48884,7 @@ async function trGravar(k, t, etapa){
   histCaso(k, {trilha:t, ...(etapa!==undefined?{etapa}:{})});
   k.trilha = t; if(etapa!==undefined) k.etapa = etapa;
   try{ await patchCaso(k.id, {trilha:t, ...(etapa!==undefined?{etapa}:{})}); }
-  catch(e){ Object.assign(k, antes); aviso("Não gravou — rode o crm/fase2/schema_trilha.sql no Supabase"); return false; }
+  catch(e){ Object.assign(k, antes); aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   return true;
 }
 async function trRito(casoId, fase, rito){
@@ -48884,7 +49105,7 @@ async function lcGuardarNb(casoId){
   if(nbsDoCaso(k).some(n=>soDig(n)===soDig(v))) return aviso("Este NB já está no caso");
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), v]} : {nb:v};
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(k, corpo); fecharCaixa(); aviso("NB guardado ✔", false); repintarFicha();
 }
 function lcNovoNup(casoId){
@@ -48929,7 +49150,7 @@ async function lcGuardarFixo(casoId){
   const lembrar_em = document.getElementById("lc-fx-data").value || null;
   const fixo = texto ? {texto, lembrar_em, por:eu.id, em:new Date().toISOString()} : null;
   try{ await patchCaso(casoId, {fixo}); histCaso(k, {fixo}); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.fixo = fixo; fecharCaixa();
   aviso(fixo?"Comentário fixado no caso":"Comentário fixo retirado", false);
   repintarFicha();
@@ -50704,7 +50925,7 @@ async function alternarSinal(andId, campo){
     // 42703 é o "column does not exist" do PostgreSQL — a correção não está
     // no app, está no banco, e dizer isso poupa a caçada
     return aviso(/42703|importante|urgente/.test(e.message)
-      ? "O banco ainda não tem as colunas dos sinais — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
+      ? "Não gravou. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o sinal. Tente de novo.");
   }
   // a lista ⭐ Importante lê D.sinalizados: mantém em dia sem recarregar tudo
@@ -50747,7 +50968,7 @@ async function alternarSinalCnj(casoId, chave, campo, txt, q){
   }catch(e){
     k.sinais_cnj = antes;
     return aviso(/42703|sinais_cnj/.test(e.message)
-      ? "O banco ainda não tem a coluna sinais_cnj — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
+      ? "Não gravou. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o sinal. Tente de novo.");
   }
   repintarTudo();
@@ -51343,7 +51564,7 @@ async function alternarFaseAba(casoId, qual){
   else delete m[chave];
   try{
     await patchCaso(k.id, {arquivados:m});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'arquivados'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.arquivados = m;
   aviso(fechando ? `✔ ${ROT_ABA[qual]||qual}: fase encerrada — a aba fica em cinza`
                  : `${ROT_ABA[qual]||qual}: fase reaberta`, false);
@@ -51388,7 +51609,7 @@ async function alternarArquivo(casoId, chave){
   else m[chave]={por:eu.id, em:new Date().toISOString()};
   try{
     await patchCaso(k.id, {arquivados:m});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'arquivados'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.arquivados=m;
   aviso(m[chave]?"🗄 Processo arquivado":"Processo reativado", false);
   abrirFicha(clienteAberto);
@@ -53492,7 +53713,7 @@ async function salvarProcessos(casoId, lista, principalNum){
     await patchCaso(casoId, mudar);
   }catch(e){
     Object.assign(k, antes);
-    aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'processos'");
+    aviso("Não gravou. Tente de novo; se repetir, avise o administrador.");
     return false;
   }
   repintarFicha();
@@ -54324,8 +54545,7 @@ async function balcaoJuntar(preId, cliId){
 // F542 · duas fichas da mesma pessoa viram uma: as anotações, os telefones, os campos que faltam e as linhas
 // presas ao cliente (casos, documentos, conversas, senhas, tarefas) passam à ficha com CPF; a outra fica
 // marcada (nao_cliente, fundido_para) e sai da pesquisa. Nada é apagado.
-const TAB_DO_CLIENTE = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos",
-  "analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto"];
+// a lista das tabelas fica na função juntar_fichas_tabelas (migração f1294)
 async function juntarFichas(preId, cliId){
   const pre = D.cliPorId.get(preId), c = D.cliPorId.get(cliId);
   if(!pre || !c || preId===cliId) return false;
@@ -54343,11 +54563,10 @@ async function juntarFichas(preId, cliId){
         .then(()=>{ c.telefones = lista; }).catch(()=>{});
       if(!c.telefone && lista[0]) await salvarCliCampo(cliId, "telefone", lista[0].numero);
     }
+    // NUC-01 · as linhas presas ao cliente mudam juntas, em uma transação, antes de marcar a ficha como juntada
+    await api(`/rest/v1/rpc/juntar_fichas_tabelas`,{method:"POST", body:JSON.stringify({p_de:preId, p_para:cliId})});
     await gravarCamposBalcao(pre, x=>({...x, nao_cliente:true, fundido_em:new Date().toISOString(), fundido_para:cliId}));
   }catch(e){ aviso("Não foi possível juntar as fichas. Tente de novo."); return false; }
-  // a tabela que não tem a linha, ou que a RLS barra, não impede o resto
-  for(const t of TAB_DO_CLIENTE)
-    await api(`/rest/v1/${t}?cliente_id=eq.${preId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
   const ks = D.casosDoCliente.get(preId)||[];
   if(ks.length){ ks.forEach(k=>{ k.cliente_id = cliId; }); D.casosDoCliente.set(cliId, (D.casosDoCliente.get(cliId)||[]).concat(ks)); D.casosDoCliente.delete(preId); }
   reindexarCliente(c); reindexarCliente(pre);
@@ -55196,13 +55415,15 @@ function temVoltar(){
 function hashLido(){ try{ return decodeURIComponent(location.hash||""); }catch(e){ return ""; } }   // function: lida na carga, antes desta linha
 function hashTela(){
   if(!voltarLigado()) return {};
-  const m = /^#([a-z_]+(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());
+  const m = /^#([a-z_][a-z_0-9]*(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());   // NAV-04 · aceita dígito (#quadro1)
   return m ? {v:m[1], c:m[2]} : {};
 }
 const linkFicha = cliId => location.pathname + location.search + "#" + visao + "/" + cliId;
+const _hashesEscritos = new Set();   // NAV-04 · endereços que o próprio CRM gravou; outro é troca à mão
 function marcarTela(){
   if(visao!==_telaAtual){ if(_telaAtual && !_voltandoTela && _telas.push(_telaAtual) > 30) _telas.shift(); _telaAtual = visao; _voltandoTela = false; }
   const h = "#" + visao + (clienteAberto ? "/" + clienteAberto : "");
+  _hashesEscritos.add(h);
   if(hashLido()!==h) try{ history.replaceState(history.state, "", h); }catch(e){}
 }
 function armarVoltar(){
@@ -55235,6 +55456,11 @@ window.addEventListener("popstate", e=>{
   if(!voltarLigado()) return;
   _voltarPop = Date.now();
   if(e.state && e.state.crm==="voltar") return;   // avançar: nada a fazer
+  // NAV-04 · endereço trocado à mão (ou link colado) na aba aberta: vai à tela e à ficha dele, sem dar o passo de voltar
+  if(!e.state && !_hashesEscritos.has(hashLido()) && typeof eu!=="undefined" && eu){
+    const {v, c} = hashTela();
+    if(v){ if(v!==visao) irPara(v); if(c && c!==clienteAberto && D.cliPorId && D.cliPorId.get(c)) abrirFicha(c); return setTimeout(armarVoltar, 0); }
+  }
   if(_voltarDesarmando){ _voltarDesarmando = false; return armarVoltar(); }
   Promise.resolve(voltarUmPasso()).finally(()=>setTimeout(armarVoltar, 0));
 });
@@ -55312,7 +55538,7 @@ function marcarBarraCel(){
   const foco = buscaTxt ? "busca" : visao;
   document.querySelectorAll("#barra-cel button").forEach(b=>
     b.classList.toggle("on", b.dataset.cel===foco));
-  const s=document.getElementById("selo-menc"), n=(D.mencoes||[]).length;
+  const s=document.getElementById("selo-menc"), n=mencoesRecentes().length;
   if(s){ s.textContent=n; s.style.display = n ? "block" : "none"; }
   // F306 · o mesmo contador do 💬 WhatsApp do menu
   const z=document.getElementById("selo-zap"), nz=D.zapResumo||0;
@@ -55436,6 +55662,14 @@ async function concluirRetornos(rs){
   }catch(e){}
   return n;
 }
+// F1285 · a mesma escolha nas outras portas da anotação (anotação rápida, WhatsApp): caixa Concluir; a data nova também conclui.
+// O retorno é lido ANTES de gravar, para a tarefa nova não ser confundida com o retorno anterior
+function passoCkHtml(casoId, id){
+  const rs = soAnotacao() || !casoId ? [] : retornoDaLinha(casoId); if(!rs.length) return "";
+  return `<label class="conta-ck passo-ck"><input type="checkbox" id="${id}"> Concluir o retorno aberto de ${fmtBarra(rs[0].lembrar_em)}<small class="meio-sub"> (a nova data também o conclui)</small></label>`;
+}
+function passoPendente(casoId, id){ const ck = document.getElementById(id); return {rs: soAnotacao() || !casoId ? [] : retornoDaLinha(casoId), conc: !!(ck && ck.checked)}; }
+const passoAplicar = (p, novaData) => p.rs.length && (p.conc || novaData) ? concluirRetornos(p.rs) : 0;
 function tfNat(v, bt){
   tfTocado = true;
   // F182 · no compositor novo as naturezas são chaves: clicar na acesa desliga,
@@ -55720,7 +55954,7 @@ function tfPessoa(id, btn){
     const atual = Array.isArray(tfQuem) ? tfQuem : [];
     tfQuem = atual.includes(id) ? atual.filter(x=>x!==id) : [...atual, id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = tfQuem.length ? "compromisso" : "lembrete";
     btn.classList.toggle("on", tfQuem.includes(id)); btn.setAttribute("aria-pressed", tfQuem.includes(id));
-    // F1285 · atribuir sem data não se perde ao gravar: a tarefa nasce para hoje, à vista na frase (a data pode ser trocada)
+    // F1321 · atribuir sem data não se perde ao gravar: a tarefa nasce para hoje, à vista na frase (a data pode ser trocada)
     if(tfQuem.length && !tfData) return tfDia("hoje", document.querySelector('#tf-box [data-tfd="hoje"]'));
     return pintarFrase();
   }
@@ -57435,7 +57669,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
       await salvarProcessos(deId, processosDoCaso(de).filter(x=>soDig(x.numero)!==d));
       if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) await salvarProcessos(paraId, [...processosDoCaso(para), {...p, principal:false}]);
     }
-  }catch(e){ if(!opts.quieto) aviso("Não foi possível levar o número — rode o crm/fase2/schema_por_em_dia.sql no Supabase se faltar coluna"); return false; }
+  }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   // os andamentos do número vão com ele, e os documentos e as tarefas desses andamentos também;
   // o que o caso de destino já tem (mesma origem, mesmo origem_id, que o banco não deixa repetir) fica no de origem
   const noDestino = new Set((D._andsFicha||[]).filter(a=>a.caso_id===paraId && a.origem_id).map(a=>a.origem+"|"+a.origem_id));
@@ -57481,7 +57715,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
 async function anotarNbNoCaso(casoId, nb, opts={}){
   const k = D.casoPorId.get(casoId); if(!k || nbsDoCaso(k).some(n=>soDig(n)===soDig(nb))) return false;
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), fmtNb(nb)]} : {nb:fmtNb(nb)};
-  try{ await patchCaso(casoId, corpo); }catch(e){ if(!opts.quieto) aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); return false; }
+  try{ await patchCaso(casoId, corpo); }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   Object.assign(k, corpo);
   if(opts.quieto) return true;
   aviso(`NB ${fmtNb(nb)} anotado no caso ✔`, false);
@@ -59464,7 +59698,7 @@ const ESCRITORIO_RODAPE = "Rua Rui Barbosa, nº 663, Centro, Monte Alto/SP, CEP 
 
 const CONTRATO_PARTES = `CONTRATANTE: ${QUALIF};
 
-CONTRATADOS: PAULO ROBERTO TERCINI FILHO, brasileiro, solteiro, advogado inscrito na OAB/SP sob o nº 331.110 e no CPF/MF nº 224.627.048-09, MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado inscrito na OAB/SP sob o nº 464.306 e no CPF/MF nº 105.950.296-80; AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. 381.533.048-36, inscrita na OAB/SP sob o nº. 511.528, todos com escritório profissional na ${ESCRITORIO_RODAPE}, onde recebem notificações e intimações em geral.
+CONTRATADOS: PAULO ROBERTO TERCINI FILHO, brasileiro, solteiro, advogado inscrito na OAB/SP sob o nº 331.110 e no CPF/MF nº <CPF_PAULO>, MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado inscrito na OAB/SP sob o nº 464.306 e no CPF/MF nº <CPF_MARCOS>; AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528, todos com escritório profissional na ${ESCRITORIO_RODAPE}, onde recebem notificações e intimações em geral.
 
 CLÁUSULA PRIMEIRA: O Contratante, neste ato, contrata os serviços profissionais dos Advogados Contratados, acima nominados, para defesa de seus interesses, em PEDIDO ADMINISTRATIVO DE CONCESSÃO OU REVISÃO DE BENEFÍCIO PREVIDENCIÁRIO e para ingressar judicialmente com AÇÃO PREVIDENCIÁRIA DE CONCESSÃO OU REVISÃO DE BENEFÍCIO PREVIDENCIÁRIO, tendo como requerido o INSS – Instituto Nacional do Seguro Social;
 
@@ -59690,7 +59924,7 @@ ______________________________________
 <NOMESEGURADO>`},
 
   proc_adm: {rot:"Procuração Administrativa", titulo:"PROCURAÇÃO", texto:
-`Pelo presente instrumento particular de procuração, ${QUALIF}, nomeia e constitui seu bastante procurador o Dr. Paulo Roberto Tercini Filho, brasileiro, solteiro, advogado, inscrito no CPF nº. 224.627.048-09, inscrito na OAB/SP sob o nº. 331.110 e portador do NIT nº. 11966884529; Dr. Marcos Henrique de Pádua Amorim, brasileiro, solteiro, advogado, inscrito no CPF nº. 105.950.296-80, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. 20061810473; e Dra. Amanda Cristiane Carneiro Garcez, brasileira, solteira, advogada, inscrita no CPF nº. 381.533.048-36, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. 2725914270-2, todos com escritório profissional na cidade de Monte Alto, Estado de São Paulo, na Rua Rui Barbosa, n. 663, Centro, fone: (16) 3242-2908, CEP 15.910-000, com poderes em qualquer Foro, Juízo, Tribunal ou ente da administração pública, onde com esta se apresentar, defender os interesses do outorgante, podendo peticionar, acompanhar e requerer benefícios/serviços, revisão e interpor recursos perante o INSS – Instituto Nacional do Seguro Social, usando os recursos legais e acompanhando-os, conferindo-lhe ainda, os poderes especiais para renunciar, receber, dar quitação, fazer acordos, desistir, transigir, solicitar e receber documentos, inclusive laudos médicos e laudos sociais, nos termos do inc. II, §1º do art. 31, da Lei nº 12.527/2011, além de possibilitar o requerimento de senha do GOV.BR/MEUINSS, bem como praticar os demais atos para o perfeito desempenho deste mandato, o que dará por bom, firme e valioso, podendo os outorgados substabelecer no todo ou em parte, com ou sem reserva de iguais poderes.
+`Pelo presente instrumento particular de procuração, ${QUALIF}, nomeia e constitui seu bastante procurador o Dr. Paulo Roberto Tercini Filho, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_PAULO>, inscrito na OAB/SP sob o nº. 331.110 e portador do NIT nº. <NIT_PAULO>; Dr. Marcos Henrique de Pádua Amorim, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; e Dra. Amanda Cristiane Carneiro Garcez, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, todos com escritório profissional na cidade de Monte Alto, Estado de São Paulo, na Rua Rui Barbosa, n. 663, Centro, fone: (16) 3242-2908, CEP 15.910-000, com poderes em qualquer Foro, Juízo, Tribunal ou ente da administração pública, onde com esta se apresentar, defender os interesses do outorgante, podendo peticionar, acompanhar e requerer benefícios/serviços, revisão e interpor recursos perante o INSS – Instituto Nacional do Seguro Social, usando os recursos legais e acompanhando-os, conferindo-lhe ainda, os poderes especiais para renunciar, receber, dar quitação, fazer acordos, desistir, transigir, solicitar e receber documentos, inclusive laudos médicos e laudos sociais, nos termos do inc. II, §1º do art. 31, da Lei nº 12.527/2011, além de possibilitar o requerimento de senha do GOV.BR/MEUINSS, bem como praticar os demais atos para o perfeito desempenho deste mandato, o que dará por bom, firme e valioso, podendo os outorgados substabelecer no todo ou em parte, com ou sem reserva de iguais poderes.
 
 <DATAEXTENSO>
 
@@ -59747,7 +59981,7 @@ ______________________________________
 <NOMESEGURADO>`},
 
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
-`Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) na <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº 224.627.048-09, inscrito na OAB/SP Nº 331.110, NIT nº 11966884529 e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. 105.950.296-80, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. 20061810473; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. 381.533.048-36, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. 2725914270-2, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
+`Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) na <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 
 ( X ) Atualização Cadastral
 ( X ) Atualização de Vínculos e Remunerações
@@ -59780,7 +60014,7 @@ Art. 299. Omitir, em documento público ou particular, declaração que devia co
   // do procedimento administrativo (pedido do Paulo — sai fora do "gerar
   // todos", é a folha que o cliente do auxílio por incapacidade assina)
   b31_proc: {rot:"Procuração Adm. — Incapacidade Temporária (B31)", titulo:"PROCURAÇÃO ADMINISTRATIVA", texto:
-`Pelo presente instrumento particular de procuração, <NOMESEGURADO>, brasileiro(a), nascido(a) em <DATANASCIMENTO>, <ESTADOCIVIL>, <PROFISSAO>, inscrito(a) no CPF nº <CPF>, residente e domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, nomeia e constitui seus bastantes procuradores os Drs. PAULO ROBERTO TERCINI FILHO, brasileiro, solteiro, advogado, CPF nº 224.627.048-09, OAB/SP nº 331.110, NIT nº 11966884529; MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, CPF nº 105.950.296-80, OAB/SP nº 464.306, NIT nº 20061810473; e AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, CPF nº 381.533.048-36, OAB/SP nº 511.528, NIT nº 2725914270-2, todos com escritório profissional na Rua Rui Barbosa, 663, Centro, Monte Alto/SP, CEP 15.910-000, telefone (16) 3242-2908, conferindo-lhes poderes especiais para representá-lo(a) perante o INSS — Instituto Nacional do Seguro Social, em qualquer agência ou unidade administrativa, podendo requerer benefícios por incapacidade, em especial AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31), protocolar pedidos, cumprir exigências, peticionar, juntar e retirar documentos, prestar informações, acompanhar requerimentos, ter vistas e tomar ciência de decisões, interpor recursos administrativos, requerer prorrogação, reconsideração e revisão, receber laudos médicos e sociais, nos termos do inciso II, §1º do art. 31 da Lei nº 12.527/2011, requerer e utilizar a senha do GOV.BR e do MEU INSS, podendo praticar todos os demais atos necessários ao perfeito desempenho deste mandato, com cláusula ad judicia et extra e poderes para transigir, desistir, renunciar, dar quitação, fazer acordos e substabelecer, com ou sem reserva de iguais poderes.
+`Pelo presente instrumento particular de procuração, <NOMESEGURADO>, brasileiro(a), nascido(a) em <DATANASCIMENTO>, <ESTADOCIVIL>, <PROFISSAO>, inscrito(a) no CPF nº <CPF>, residente e domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, nomeia e constitui seus bastantes procuradores os Drs. PAULO ROBERTO TERCINI FILHO, brasileiro, solteiro, advogado, CPF nº <CPF_PAULO>, OAB/SP nº 331.110, NIT nº <NIT_PAULO>; MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, CPF nº <CPF_MARCOS>, OAB/SP nº 464.306, NIT nº <NIT_MARCOS>; e AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, CPF nº <CPF_AMANDA>, OAB/SP nº 511.528, NIT nº <NIT_AMANDA>, todos com escritório profissional na Rua Rui Barbosa, 663, Centro, Monte Alto/SP, CEP 15.910-000, telefone (16) 3242-2908, conferindo-lhes poderes especiais para representá-lo(a) perante o INSS — Instituto Nacional do Seguro Social, em qualquer agência ou unidade administrativa, podendo requerer benefícios por incapacidade, em especial AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31), protocolar pedidos, cumprir exigências, peticionar, juntar e retirar documentos, prestar informações, acompanhar requerimentos, ter vistas e tomar ciência de decisões, interpor recursos administrativos, requerer prorrogação, reconsideração e revisão, receber laudos médicos e sociais, nos termos do inciso II, §1º do art. 31 da Lei nº 12.527/2011, requerer e utilizar a senha do GOV.BR e do MEU INSS, podendo praticar todos os demais atos necessários ao perfeito desempenho deste mandato, com cláusula ad judicia et extra e poderes para transigir, desistir, renunciar, dar quitação, fazer acordos e substabelecer, com ou sem reserva de iguais poderes.
 
 Ademais, DECLARO, sob as penas dos arts. 171 e 299 do Código Penal, que NÃO recebo aposentadoria, pensão por morte ou qualquer outro benefício de caráter previdenciário em regime próprio de previdência social, federal, estadual, municipal, civil ou militar, e que esta declaração é a expressão da verdade.
 
@@ -59806,7 +60040,7 @@ Advogados Contratados`},
 
 CONTRATANTE: <NOMESEGURADO>, brasileiro(a), nascido(a) em <DATANASCIMENTO>, <ESTADOCIVIL>, <PROFISSAO>, inscrito(a) no CPF nº <CPF>, residente e domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
 
-CONTRATADOS: PAULO ROBERTO TERCINI FILHO, OAB/SP nº 331.110, CPF nº 224.627.048-09; MARCOS HENRIQUE DE PÁDUA AMORIM, OAB/SP nº 464.306, CPF nº 105.950.296-80; e AMANDA CRISTIANE CARNEIRO GARCEZ, OAB/SP nº 511.528, CPF nº 381.533.048-36, todos com escritório profissional na Rua Rui Barbosa, 663, Centro, Monte Alto/SP, CEP 15.910-000, telefone (16) 3242-2908, celular (16) 98140-9271.
+CONTRATADOS: PAULO ROBERTO TERCINI FILHO, OAB/SP nº 331.110, CPF nº <CPF_PAULO>; MARCOS HENRIQUE DE PÁDUA AMORIM, OAB/SP nº 464.306, CPF nº <CPF_MARCOS>; e AMANDA CRISTIANE CARNEIRO GARCEZ, OAB/SP nº 511.528, CPF nº <CPF_AMANDA>, todos com escritório profissional na Rua Rui Barbosa, 663, Centro, Monte Alto/SP, CEP 15.910-000, telefone (16) 3242-2908, celular (16) 98140-9271.
 
 CLÁUSULA PRIMEIRA — OBJETO. Os Contratados são contratados pelo Contratante para patrocinar, exclusivamente na esfera administrativa, perante o INSS, o requerimento de AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31), incluindo protocolo do pedido, juntada de documentos e laudos, perícia médica, cumprimento de exigências e pedido de prorrogação.
 PARÁGRAFO PRIMEIRO. A presente contratação não abrange recurso administrativo nem ação judicial, hipóteses em que será celebrado novo contrato de honorários.
@@ -59844,6 +60078,7 @@ const DOCS_PADRAO = ["proc_judicial","proc_adm","pobreza","contrato","termo","be
 
 // troca os <MARCADORES> pelos dados do cliente — o que falta vira linha para
 // preencher à caneta, nunca "undefined" nem espaço mudo
+function dadosAdvogados(){ try{ return JSON.parse(cfgApp("advogados_dados")||"{}")||{}; }catch(e){ return {}; } }
 function preencherModeloDoc(txt, c, especie){
   const v=civilDe(c), lac="____________________";
   const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : "___/___/______";
@@ -59865,6 +60100,9 @@ function preencherModeloDoc(txt, c, especie){
     // em todos os modelos de uma vez; sem representante, o marcador some
     "<REPRESENTANTE>": fraseRepresentante(c),
     "<HONORARIOS>": clausulaHonorarios(c, especie),
+    // NUC-03 · CPF e NIT dos advogados vêm de config_app.advogados_dados (JSON), fora do pacote publicado
+    ...Object.fromEntries(["CPF_PAULO","CPF_MARCOS","CPF_AMANDA","NIT_PAULO","NIT_MARCOS","NIT_AMANDA"]
+      .map(k=>[`<${k}>`, dadosAdvogados()[k] || lac])),
   };
   txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
   return Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
@@ -61074,7 +61312,7 @@ async function desfechoLembrete(cliId){
       crm:{etapa:"analisado", data_direito:b.data, data_fonte:b.fonte, analise_id:a?a.id:null, precaso_id:pc.id, em:hoje(), quem:eu.id}};
     let l;
     try{ [l] = await api(`/rest/v1/lembretes`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)}); }
-    catch(e){ return aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_lembretes_crm.sql no Supabase — falta a coluna 'crm' em lembretes" : "Não foi possível criar o lembrete — tente de novo"); }
+    catch(e){ return aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível criar o lembrete — tente de novo"); }
     if(!l) return;
     (D.lembretes = D.lembretes||[]).push(l);
     if(!(D.apos||[]).some(x=>x.cliente_id===cliId && x.data===b.data)) await lembrarApos(cliId, "auto", b.data, b.especie, avisoApos(b.data));
@@ -63642,9 +63880,11 @@ function arMostrarAlvo(){
     .sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
   // F404 · sem escolher o caso, a anotação fica na ficha para distribuir depois (o botão do cabeçalho fica vermelho)
   div.innerHTML = ks.length
-    ? `Caso: <select id="ar-caso" onchange="pintarCapturaAr()"><option value="">a distribuir</option>${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select>`
+    ? `Caso: <select id="ar-caso" onchange="pintarCapturaAr();arPasso()"><option value="">a distribuir</option>${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select><div id="ar-passo"></div>`
     : `Sem caso: vai à ficha`;
 }
+// F1285 · com o caso escolhido, a anotação rápida oferece concluir o retorno aberto dele
+function arPasso(){ const s = document.getElementById("ar-caso"), el = document.getElementById("ar-passo"); if(el) el.innerHTML = s && s.value ? passoCkHtml(s.value, "ar-passo-ck") : ""; }
 // dois B31 abertos se distinguem pela fase e pelo número (teste 11.88, REC-05)
 function rotuloCasoEscolha(k){
   const n = numerosDoCaso(k), [tipo, d] = n.proc[0] ? ["proc", n.proc[0]] : n.nup[0] ? ["nup", n.nup[0]]
@@ -63726,15 +63966,16 @@ async function salvarAnotacaoRapida(){
   const selCaso=document.getElementById("ar-caso");
   try{
     if(selCaso && selCaso.value){
-      const casoId=selCaso.value, k=D.casoPorId.get(casoId);
+      const casoId=selCaso.value, k=D.casoPorId.get(casoId), pp = passoPendente(casoId, "ar-passo-ck");   // F1285
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
-      const lem = soAnotacao() ? (cap.quem ? hoje() : null) :   /* F1224; F1285 · o @ da recepção atribui para hoje, como no compositor */ arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
+      const lem = soAnotacao() ? (cap.quem ? hoje() : null) :   /* F1224; F1321 · o @ da recepção atribui para hoje, como no compositor */ arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
       const faz = cap.quem ? cap.quem.id : eu.id;   // F446 · o @ diz quem faz
       if(and && lem) try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz, atribuido_por:eu.id, lembrar_em:lem, natureza:faz===eu.id ? "lembrete" : "compromisso"})}); tarefaNaMemoria(tf); }
         catch(e){ aviso("O lembrete não gravou: ponha a data no caso"); }
+      const nPasso = and ? await passoAplicar(pp, lem) : 0;
       const anx = arqs.length ? await arSubir(arCliSel, ehPreCaso(k) ? null : casoId, and && and.id, arqs) : [];
       // F403 · a cópia curta fica no cliente: é ela que o botão Anotações do cabeçalho lista e sinaliza
       const r = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:t, caso_id:casoId, and_id:and && and.id};
@@ -63747,7 +63988,7 @@ async function salvarAnotacaoRapida(){
           body:JSON.stringify(mud)});
         if(k) Object.assign(k, mud);
       }
-      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${urg?" — caso marcado 🔥 URGENTE":imp?" — caso marcado ⭐":""}`, false);
+      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${urg?" — caso marcado 🔥 URGENTE":imp?" — caso marcado ⭐":""}${nPasso?" · retorno anterior concluído":""}`, false);
     }else{
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};
@@ -64767,6 +65008,28 @@ function avisoNovaVersao(d0){
     + `<button class="nv-fechar" aria-label="Fechar o aviso" title="Fechar" onclick="this.parentNode.remove()">✕</button>`;
   document.body.appendChild(d);
 }
+
+// NUC-04 · aba aberta por dias recebe a versão nova e respeita a versão mínima (config_app.versao_minima).
+// A cada 15 min e ao voltar à aba, confere a página publicada e o mínimo; abaixo do mínimo, a gravação é recusada.
+let versaoBloqueada = false;
+async function conferirVersao(){
+  const mv = minhaVersao(); if(!mv) return;
+  try{
+    const r = await fetch(location.pathname, { cache:"no-store" });
+    const m = r.ok && /versão (\d+)\.(\d+)/.exec(await r.text());
+    if(m && versaoMaisNova(m[1]+"."+m[2], mv)) avisoNovaVersao();
+  }catch(e){}
+  if(!sessao || faltaConfig()) return;
+  try{
+    const [c] = await api(`/rest/v1/config_app?select=valor&chave=eq.versao_minima`) || [];
+    const min = c && /^\d+\.\d+$/.test(c.valor||"") ? c.valor : "";
+    versaoBloqueada = !!min && versaoMaisNova(min, mv);
+    if(versaoBloqueada){ avisoNovaVersao(); document.querySelector("#nova-versao .nv-fechar")?.remove();
+      const t = document.querySelector("#nova-versao span"); if(t) t.textContent = "Esta versão do CRM não grava mais. Recarregue para continuar."; }
+  }catch(e){}
+}
+setInterval(conferirVersao, 15*60*1000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") conferirVersao(); });
 
 // ══ F151 · AGENDA DE QUARTA (instrução do Paulo, 27.09.2026) ══════════════
 // Os atendimentos presenciais são às quartas. O Google Agenda do Paulo é a
@@ -66683,7 +66946,14 @@ new MutationObserver(ms=>{
   const salva=ler("crm_sessao");
   if(salva){
     sessao=JSON.parse(salva);
-    try{ await iniciar(); }catch{ if(await renovar()){ try{ await iniciar(); }catch{ sair(); } } }
+    // NUC-02 · falha ao abrir não desloga nem apaga a sessão guardada: registra e oferece nova tentativa.
+    // Apenas a sessão recusada pelo servidor volta ao login, e a cópia local do aparelho é preservada.
+    try{ await iniciar(); }catch(e){
+      registrarErroTela("iniciar: "+((e&&e.message)||e), (e&&e.stack)||"");
+      let erro = e;
+      if(await renovar()){ try{ await iniciar(); erro = null; }catch(e2){ erro = e2; registrarErroTela("iniciar 2: "+((e2&&e2.message)||e2), (e2&&e2.stack)||""); } }
+      if(erro) falhaAoIniciar(erro);
+    }
   }
 })();
 
@@ -66837,24 +67107,41 @@ function tqDesenhar(casoId){
 async function novaTarefaPreCaso(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso()) return;
   // F1254 · + Tarefa em todo caso (pedido do Paulo, 13.12): uma ou mais pessoas fazem, cada uma com a sua linha na mesma data
+  // F1285 · acessórios do + Tarefa (plano anotação × tarefa, 14.12): prazo fatal (fora do pré-caso), repetir e até três providências com data própria
+  const pre = ehPreCaso(k);
   const v = await pedirPc("Nova tarefa", `<label>Tarefa <input type="text" data-pcm="titulo" maxlength="160" required placeholder="ex.: ligar para conferir o CNIS"></label>
     <label>Data <input type="date" data-pcm="prazo" min="${hoje()}" value="${hoje()}" required></label>
-    <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>`, "Criar");
+    <fieldset class="tq-quem"><legend>Quem faz</legend>${equipeAtiva().map(co=>`<label><input type="checkbox" data-pcm="quem" value="${co.id}"${co.id===eu.id?" checked":""}> ${esc(co.nome.split(" ")[0])}</label>`).join("")}</fieldset>
+    ${pre ? "" : `<label class="conta-ck"><input type="checkbox" data-pcm="fatal" value="1" onchange="document.getElementById('tq-rep').disabled=this.checked"> Prazo fatal (o caso vai a 🗓 Tarefas com Prazo)</label>`}
+    <label>Repetir <select id="tq-rep" data-pcm="rep">${REPETIR_OPC.map(([c,t])=>`<option value="${c}">${esc(t)}</option>`).join("")}</select></label>
+    <details class="tq-provs"><summary>+ Providência</summary>${[1,2,3].map(i=>`<div class="tq-prov"><input type="text" data-pcm="prov${i}" maxlength="160" aria-label="Providência ${i}" placeholder="providência ${i}"><input type="date" data-pcm="prov${i}d" min="${hoje()}" aria-label="Data da providência ${i}"></div>`).join("")}</details>`, "Criar");
   if(!v) return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v.prazo || "")) return aviso("Informe a data da tarefa");
+  const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
+  if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return aviso("Informe a data de cada providência");
   const quem = (v.quem || eu.id).split(",").filter(Boolean);
+  const fatal = !pre && v.fatal==="1", repetir = fatal ? null : regraRepetir(v.rep);
   let and;
   try{
     [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:v.titulo, ao_todo:true})}) || [];   // F1022 · a anotação vai ao To Do
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:fatal ? `⏰ [PRAZO ${fmt(v.prazo)}] ${v.titulo}` : v.titulo, ao_todo:true})}) || [];   // F1022 · a anotação vai ao To Do
     const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.prazo, natureza:"compromisso"})))}) || [];
+      body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.prazo,
+        natureza:fatal ? "fatal" : "compromisso", ...(repetir ? {repetir} : {})})))}) || [];
     tfs.forEach(tarefaNaMemoria);
   }catch(e){
     // sem a tarefa, a anotação que nasceu para ela sai também: o "tente de novo" não deixa anotação repetida
     if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     return aviso("Não gravei a tarefa — tente de novo");
   }
+  if(fatal) await marcarTarefaComPrazo(casoId, v.prazo);
+  // F990 · cada providência é resposta da tarefa, com tarefa própria para quem faz
+  for(const p of provs) try{
+    const [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:and.id, todo_sync:true})});
+    for(const id of quem) tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id,
+      lembrar_em:p.d, natureza:"compromisso", todo_lembrar:p.d}));
+  }catch(e){ aviso("⚠ uma providência não gravou: "+String(e.message||e).slice(0,80)); }
   if(and && Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(and);
   aviso("Tarefa criada ✔", false);
   await tqCarregar(k); repintarFicha();
@@ -68172,6 +68459,60 @@ HIST_REVERTER["config:editar"] = async h => {
   if(visao==="config") renderConfig();
 };
 HIST_REVERTER["config:excluir"] = h => voltarModeloMsg((h.antes||{}).id);
+
+// ═════════════════════════════════════════════════════════════════
+// T2 (auditoria independente, 15.12.2026) · TRANSIÇÃO DO TO DO E TRAVA DE CRIAÇÃO EM MASSA.
+// A sincronização (migrar.py, TDO-02) segura mais de 20 casos novos numa rodada ou mais de 3 tarefas novas do
+// mesmo cliente no dia e menciona o Paulo. O administrador libera o dia aqui (config_app.trava_massa_liberada),
+// sem pedir à IA; a próxima rodada cria os casos retidos. O último dia da transição (AGD-04) também se muda aqui.
+// ═════════════════════════════════════════════════════════════════
+const _cfgJson = ch => { const v = cfgApp(ch); if(v && typeof v==="object") return v; try{ return JSON.parse(v||"null"); }catch(e){ return null; } };
+const travaLiberadaHoje = () => String(cfgApp("trava_massa_liberada")||"").replace(/"/g,"").trim()===hoje();
+function travaResumo(){
+  if(travaLiberadaHoje()) return "liberada hoje";
+  const a = _cfgJson("trava_massa_aviso"), n = a && a.dia===hoje() ? (a.motivos||[]).length : 0;
+  return n ? `${n} trava(s) acionada(s) hoje` : "nenhuma trava acionada hoje";
+}
+async function liberarTravaHoje(){
+  if(!souAdmin()) return aviso("Apenas o administrador libera a criação de casos.");
+  try{   // a trava pode ter sido acionada depois que a tela abriu: lê de novo
+    (await api(`/rest/v1/config_app?select=chave,valor&chave=in.(trava_massa_aviso,trava_massa_liberada)`) || [])
+      .forEach(r=>D.config.set(r.chave, r.valor));
+  }catch(e){ /* sem leitura nova, vale o que a tela já tinha */ }
+  if(travaLiberadaHoje()) return aviso("A criação de casos já está liberada hoje.", false);
+  const a = _cfgJson("trava_massa_aviso"), mot = a && a.dia===hoje() ? (a.motivos||[]) : [];
+  const ok = await confirmar(`Liberar a criação de casos novos do To Do até o fim de hoje? ${mot.length
+    ? `A sincronização reteve casos hoje (${mot.length} motivo(s)); a próxima rodada os cria.`
+    : "Nenhuma trava foi acionada hoje; a liberação vale apenas para hoje."}`);
+  if(!ok) return;
+  try{ await guardarCfgApp("trava_massa_liberada", hoje()); }
+  catch(e){ return aviso("Não foi possível liberar agora. Tente de novo."); }
+  aviso("Criação de casos liberada até o fim de hoje.", false);
+  montarConta(); if(visao==="config") renderConfig();
+}
+function cfgTransicaoTodo(){
+  const ate = transicaoTodoAte(), lib = travaLiberadaHoje();
+  return `<h3 class="secao">Transição do Microsoft To Do</h3>
+    <p class="meio-sub">Até o último dia da transição, o To Do é a fonte das datas, do Meu Dia, do Planejado e das
+      atribuições. No dia seguinte, o CRM passa a valer sozinho e as datas do To Do voltam a ser editáveis aqui.</p>
+    <div class="cfg-cx">
+      <div class="cfg-linha"><label class="cfg-ck">Último dia da transição
+        <input type="date" id="cfg-trans-ate" value="${esc(ate)}" onchange="gravarTransicaoTodo(this.value)"></label>
+        <span class="meio-sub">${emTransicaoTodo() ? "transição em curso" : "transição encerrada"}</span></div>
+      <div class="cfg-linha"><b>Trava de criação em massa</b>
+        <span class="meio-sub">${esc(travaResumo())}</span>
+        <button class="btn-rap" onclick="liberarTravaHoje()"${lib ? " disabled" : ""}>Liberar</button></div>
+    </div>`;
+}
+async function gravarTransicaoTodo(v){
+  const el = document.getElementById("cfg-trans-ate");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v||"")){ if(el) el.value = transicaoTodoAte(); return aviso("Data inválida."); }
+  if(!(await confirmar(`Alterar o último dia da transição do To Do para ${fmt(v)}?`))){ if(el) el.value = transicaoTodoAte(); return; }
+  try{ await guardarCfgApp("todo_transicao_ate", v); }
+  catch(e){ if(el) el.value = transicaoTodoAte(); return aviso("Não foi possível gravar agora."); }
+  aviso(`Transição do To Do até ${fmt(v)}.`, false);
+  avisoAtribTodo(); montarSidebar(); renderConfig();
+}
 // F1246 · + Honorários (plano aprovado pelo Paulo, 13.12.2026): a recepção lança o pagamento feito no balcão com cliente,
 // caso, valor, quem recebeu e a forma. O caso ganha a estrela Importante e quem recebeu ganha a tarefa "receber"; o
 // Concluir (Receber) passa ao conferente cruzado e a conferência passa ao Paulo (proximoElo, 34-prazos.js).

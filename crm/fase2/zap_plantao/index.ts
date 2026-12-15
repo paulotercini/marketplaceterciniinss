@@ -117,6 +117,11 @@ export function semPromessaSolta(acao: string, r: Record<string, any>, x: { parc
   const conf = /vai (?:verificar|conferir|analisar)/i.test(String(r.resposta || "")) && !/\breceb(?:emos|i|id[oa])\b/i.test(limpo);
   return x.perguntaPronta && !x.parceiro && semPend && limpo && !conf ? { acao, r: { ...r, resposta: limpo } } : { acao: "equipe", r };
 }
+// F1283 · "Um momento, estou consultando o horário e já respondo" sem resposta depois (14.12.2026): o turno fecha na
+// decisão e a consulta que faltava se perde. A espera vira "equipe", que avisa quem atende (e o F893 decide o texto)
+export const RX_ESPERA = /\bum (?:momento|instante)\b|\bestou (?:consultando|verificando|conferindo)\b|\bj[aá] (?:respondo|retorno|volto)\b/i;
+export const semEspera = (acao: string, r: Record<string, any>) =>
+  ["responder", "conversa"].includes(acao) && RX_ESPERA.test(String(r?.resposta || "")) ? { acao: "equipe", r } : { acao, r };
 // o que vai a zap_aguarda_indicar: sem pendência do modelo, o assunto (motivo) vira a pergunta, tipo "outro"
 export function pendenciaDe(r: Record<string, any> | null | undefined) {
   const p = r?.pendencia && typeof r.pendencia === "object" ? r.pendencia : {};
@@ -654,8 +659,6 @@ export function diaUtil(iso: string, f: Fechamento | null = null): boolean {
   const p = pascoa(+iso.slice(0, 4)), D = 864e5;
   return ![p - 48 * D, p - 47 * D, p - 2 * D, p + 60 * D].includes(t);
 }
-// a agenda não tem data aberta: dentro do fechamento e antes de agenda_aberta_desde (vazia = até nova ordem)
-const agendaSemData = (iso: string, f: Fechamento | null) => !!f?.desde && iso >= f.desde && !(f.abertaDesde && iso >= f.abertaDesde);
 // agora: Date; devolve o texto da resposta e quem recebe
 export function respostaFalarAdvogado(texto: string, advogado: string | null, advogados: string[], agora = new Date(),
   f: Fechamento | null = null) {
@@ -672,18 +675,24 @@ export function respostaFalarAdvogado(texto: string, advogado: string | null, ad
     return { assinatura, resposta: `Vou transferir a sua conversa para ${e.trat}. Aguarde, por favor.` };
   if (diaUtil(hoje, f) && min < e.ini && min < 12 * 60)
     return { assinatura, resposta: `${Ele} não está disponível no momento, mas já foi ${e.fem ? "comunicada" : "comunicado"} e responderá com a maior brevidade possível.` };
-  let d = Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()), prox = "";
-  let i = 0;   // fechado sem "até" não acaba: para em 400 dias, e o agendaSemData responde
-  do { d += 864e5; prox = new Date(d).toISOString().slice(0, 10); } while (!diaUtil(prox, f) && ++i < 400);
-  if (agendaSemData(prox, f))
-    return { assinatura, resposta: `${Ele} já foi ${e.fem ? "comunicada" : "comunicado"} e o retorno será dado com a maior brevidade possível. ` +
-      `Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
-  const SEM = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
-  const quando = d - Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()) === 864e5 ? "amanhã"
-    : `no próximo dia útil, ${SEM[new Date(d).getUTCDay()]}, ${prox.slice(8)}/${prox.slice(5, 7)}`;
-  return { assinatura, resposta: `${Ele} responderá somente ${quando}. Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ` +
-    `ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
+  // W1 (auditoria 14.12.2026): fora do expediente e no recesso, sem data de retorno ao cliente
+  return { assinatura, resposta: `${Ele} já foi ${e.fem ? "comunicada" : "comunicado"} e o retorno será dado com a maior brevidade possível. ` +
+    `Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
 }
+
+// W1 (auditoria 14.12.2026): no máximo 3 respostas da IA em 10 minutos na conversa; a 4ª vai à equipe sem texto
+export const iaNoLimite = (ms: Msg[], agora = Date.now()) =>
+  (ms || []).filter((m) => m.direcao === "saida" && m.por_bot && agora - Date.parse(m.momento) < 10 * 60e3).length >= 3;
+
+// ZAP-09 (auditoria 14.12.2026): guarda de saída. Valor em dinheiro (salvo o da consulta), chance ou garantia de resultado
+// e prazo de resultado não saem ao cliente: a resposta vai à equipe sem texto
+const GUARDA_SAIDA: [RegExp, string][] = [
+  [/R\$\s*(?!100,00\b|100\b)\d/, "valor em dinheiro"],
+  [/\bchances?\b|\bprobabilidade\b|\bgarant[oi]\w*\b/i, "chance ou garantia de resultado"],
+  [/\b(vai|vão|irá|irão)\s+(ganhar|perder|conseguir|ser\s+(concedid|aprovad|negad))/i, "previsão de resultado"],
+  [/\b(em|dentro de|até|leva|demora)\s+(cerca de\s+|de\s+)?\d+\s*(a\s*\d+\s*)?(dias|semanas|meses|anos)\b/i, "prazo de resultado"],
+];
+export const guardaSaida = (t: string) => GUARDA_SAIDA.find(([rx]) => rx.test(t || ""))?.[1] || "";
 
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
@@ -2224,7 +2233,7 @@ async function decidirPorAgente(x: Contexto) {
   }
   if (!r) {
     const nova = await ma("sessions", {
-      agent: agente, environment_id: ambiente, title: `WhatsApp · ${x.contato || "contato"}`.slice(0, 100),
+      agent: agente, environment_id: ambiente, title: `WhatsApp · ${x.conversa_id || "conversa"}`,  // ZAP-03 · sem o nome do contato no provedor
       metadata: { conversa: String(x.conversa_id || "") },
       budget: { type: "limit", max_list_cost: { amount: "300", currency: "USD" } },   // teto de US$ 3 por sessão
     });
@@ -2252,8 +2261,10 @@ async function origemOk(req: Request) {
       return r.ok ? (await r.json())[0] : null;
     } catch { return null; }
   };
-  const [s, e] = await Promise.all([ler("funcoes_segredo?select=segredo&id=eq.1"), ler("config_app?select=valor&chave=eq.zap_fn_segredo")]);
-  const v = conferirSegredo(req.headers.get("x-crm-segredo"), s?.segredo ?? null, e?.valor === "sim");
+  // W1 · ZAP-01 (auditoria 14.12.2026): o plantão sempre exige o segredo, sem depender da chave geral do F515,
+  // porque a porta antecipar e a cobrança enviam mensagem real a clientes
+  const s = await ler("funcoes_segredo?select=segredo&id=eq.1");
+  const v = conferirSegredo(req.headers.get("x-crm-segredo"), s?.segredo ?? null, true);
   if (v.aviso) console.log(`F515 · chamada ${v.aviso} (x-crm-segredo)`);
   return v.ok;
 }
@@ -2548,6 +2559,7 @@ if (typeof Deno !== "undefined") {
       // urgência, golpe, pedido de agendamento da reserva e os avisos forçados abaixo mantêm a resposta
       // F1226 · na conversa assumida a promessa de ação vai ao advogado, e o aviso de que ele acompanha sai ao cliente (o advogado está na conversa)
       ({ acao, r } = semPromessaSolta(acao, r, x));   // F1267
+      ({ acao, r } = semEspera(acao, r));   // F1283
       r = urgenteComMotivo(acao, r, x.mensagens);   // F1268
       // a regra da cidade distante (F-cidade) não decide o canal pelo advogado que já conduz a conversa (5ª rodada)
       if (x.parceiro) r = { ...r, resposta: semCanalDecidido(String(r.resposta || "")) };
@@ -2584,8 +2596,15 @@ if (typeof Deno !== "undefined") {
       const resposta = comAvisoGolpe(emLinhas(r.resposta, antes), hoje,
         acao !== "nada" && r.assunto !== "agradecimento" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
       // F1207 · regra 8: texto com {variável} não sai; regra 21: promessa de retorno vira tarefa com responsável e data
-      const varSolta = temVariavel(resposta);
+      let varSolta = temVariavel(resposta);
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
+      else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && iaNoLimite(x.mensagens)) {
+        acao = "equipe"; varSolta = true; r = { ...r, assunto: "limite da IA: 3 respostas em 10 minutos" };
+      }
+      else if (acao !== "nada" && resposta && !ehGolpe({ ...r, acao }, x.mensagens) && guardaSaida(resposta)) {
+        console.log(`ZAP-09 · resposta retida: ${guardaSaida(resposta)}`);
+        acao = "equipe"; varSolta = true; r = { ...r, assunto: `resposta retida pela guarda: ${guardaSaida(resposta)}` };
+      }
       if (!varSolta && resposta && acao === "equipe" && x.conversa_id && promete(resposta))
         await rpc("zap_promessa_tarefa", { p_conversa: x.conversa_id, p_texto: resposta }).catch((e) => console.error("zap_plantao promessa:", String(e)));
       await rpc("zap_plantao_aplicar", {

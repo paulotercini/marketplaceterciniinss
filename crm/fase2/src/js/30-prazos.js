@@ -138,7 +138,7 @@ async function alternarSinal(andId, campo){
     // 42703 é o "column does not exist" do PostgreSQL — a correção não está
     // no app, está no banco, e dizer isso poupa a caçada
     return aviso(/42703|importante|urgente/.test(e.message)
-      ? "O banco ainda não tem as colunas dos sinais — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
+      ? "Não gravou. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o sinal. Tente de novo.");
   }
   // a lista ⭐ Importante lê D.sinalizados: mantém em dia sem recarregar tudo
@@ -181,7 +181,7 @@ async function alternarSinalCnj(casoId, chave, campo, txt, q){
   }catch(e){
     k.sinais_cnj = antes;
     return aviso(/42703|sinais_cnj/.test(e.message)
-      ? "O banco ainda não tem a coluna sinais_cnj — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
+      ? "Não gravou. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o sinal. Tente de novo.");
   }
   repintarTudo();
@@ -777,7 +777,7 @@ async function alternarFaseAba(casoId, qual){
   else delete m[chave];
   try{
     await patchCaso(k.id, {arquivados:m});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'arquivados'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.arquivados = m;
   aviso(fechando ? `✔ ${ROT_ABA[qual]||qual}: fase encerrada — a aba fica em cinza`
                  : `${ROT_ABA[qual]||qual}: fase reaberta`, false);
@@ -822,7 +822,7 @@ async function alternarArquivo(casoId, chave){
   else m[chave]={por:eu.id, em:new Date().toISOString()};
   try{
     await patchCaso(k.id, {arquivados:m});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'arquivados'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.arquivados=m;
   aviso(m[chave]?"🗄 Processo arquivado":"Processo reativado", false);
   abrirFicha(clienteAberto);

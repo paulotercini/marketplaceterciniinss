@@ -1586,11 +1586,12 @@ function cardAnotZap(c, ks, k){
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
   return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <label class="zp-sub" for="za-caso">Caso</label>
-    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
+    <select id="za-caso" onchange="zapAnot.r.caso_id=this.value;document.getElementById('za-passo').innerHTML=passoCkHtml(this.value,'za-passo-ck')">${ks.map(k=>`<option value="${k.id}" ${k.id===r.caso_id?"selected":""}>${esc(k.beneficio||k.titulo||"Caso")}${ehPreCaso(k)?" (pré-caso)":""}</option>`).join("")}</select>
     <label class="zp-sub" for="za-txt">Resumo</label>
     <textarea id="za-txt" rows="6" oninput="zapAnot.r.texto=this.value">${esc(r.texto)}</textarea>
     <label class="zp-sub" for="za-data">Retorno (sem data, fica apenas a anotação)</label>
     <input type="date" id="za-data" value="${r.retorno||""}" min="${hoje()}" onchange="zapAnot.r.retorno=this.value;document.getElementById('za-atr-l').hidden=!this.value">
+    <div id="za-passo">${passoCkHtml(r.caso_id, "za-passo-ck")}</div>
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
@@ -1623,7 +1624,7 @@ async function gravarAnotZap(){
   const a = zapAnot; if(!a || !a.r) return;
   const casoId = a.r.caso_id, texto = String(a.r.texto||"").trim(), data = a.r.retorno || "";
   if(!texto) return aviso("O resumo está vazio");
-  const quem = data ? (document.getElementById("za-atr")||{}).value || eu.id : null;
+  const quem = data ? (document.getElementById("za-atr")||{}).value || eu.id : null, pp = passoPendente(casoId, "za-passo-ck");   // F1285
   let and;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true})}) || []; }   // vai ao To Do, como o Escrever
@@ -1632,6 +1633,7 @@ async function gravarAnotZap(){
     try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
     try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
   }
+  const nPasso = and ? await passoAplicar(pp, data) : 0;
   const ids = [...a.sel], em = new Date().toISOString();
   let marcou = true;
   try{ await api(`/rest/v1/zap_mensagens?id=in.(${ids.join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"}, body:JSON.stringify({anotada_em:em})}); }
@@ -1639,5 +1641,5 @@ async function gravarAnotZap(){
   if(marcou) zapMsgs.forEach(m=>{ if(a.sel.has(m.id)) m.anotada_em = em; });
   zapAnot = null; repintarAnotZap();
   if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
-  else aviso(data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔", false);
+  else aviso((data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔") + (nPasso ? " · retorno anterior concluído" : ""), false);
 }

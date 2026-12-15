@@ -248,9 +248,22 @@ async function recarregarMsgs(){
   // F332 · apagada, editada e favorita também repintam; F359 · e o externo_id que a ponte grava depois do envio, que libera Editar e Apagar
   const sig = () => zapMsgs.map(m=>`${m.id}${m.externo_id?"e":""}${(m.texto||"").length}${m.apagada_em||""}${m.editada_em||""}${m.favorita_em||""}${(m.alterar||{}).status||""}`).join("|");
   const antes = sig();
-  zapMsgs = await todas("zap_mensagens",`select=*&conversa_id=eq.${zapAberta}&order=momento,seq`).catch(()=>zapMsgs);
+  // NUC-05 · da conversa já carregada, lê só as mensagens alteradas desde a última leitura
+  const conv = zapAberta, marca = zapMsgs.length && zapMsgs[0].conversa_id === conv ? zapMsgs.reduce((m, x)=>x.alterado_em > m ? x.alterado_em : m, "") : "";
+  if(marca){
+    const novas = await api(`/rest/v1/zap_mensagens?select=*&conversa_id=eq.${conv}&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>[]);
+    if(conv !== zapAberta) return;
+    if(novas.length){ const porId = new Map(zapMsgs.map(m=>[m.id, m])); novas.forEach(m=>porId.set(m.id, m));
+      zapMsgs = [...porId.values()].sort((a, b)=>(a.momento||"9").localeCompare(b.momento||"9") || (a.seq||0)-(b.seq||0)); }
+  } else {
+    const ms = await todas("zap_mensagens",`select=*&conversa_id=eq.${conv}&order=momento,seq`).catch(()=>null);
+    // ZAP-06 · resposta atrasada de outra conversa (trocou durante a leitura) não substitui as mensagens da aberta
+    if(!ms || conv !== zapAberta) return;
+    zapMsgs = ms;
+  }
   const reacAntes = JSON.stringify([...zapReacoes]);
   await carregarReacoes();
+  if(conv!==zapAberta) return;
   // a transcrição do áudio chega segundos depois: um texto novo também repinta
   if(sig()!==antes
      || JSON.stringify([...zapReacoes])!==reacAntes) pintarConversaGuardando();
@@ -615,8 +628,6 @@ async function carregarExtraZap(cli, ks){
   const cr = (creds||[])[0], ult = new Map();
   for(const a of ands||[]) if(!ult.has(a.caso_id)) ult.set(a.caso_id, a);
   _zpExtra.set(cli.id, {senha: cr ? cr.valor : null, credId: cr ? cr.id : null, ult});
-  if(cr) api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},   // ver fica registrado, como no "ver" da ficha
-    body:JSON.stringify({credencial_id:cr.id, colaborador_id:eu.id})}).catch(()=>{});
   const aberta = zapConvs.find(x=>x.id===zapAberta);
   if(aberta && aberta.cliente_id===cli.id) pintarPainelZap(aberta);
 }
@@ -677,7 +688,8 @@ function pintarPainelZap(c){
       <div class="zp-kv"><span>Nome</span><button class="zl-link zp-nome" onclick="fichaComZap('${cli.id}')" title="Abrir a Identificação com o WhatsApp ao lado">${esc(cli.nome)}</button></div>
       <div class="zp-kv"><span>CPF</span>${cli.cpf?`<span class="mono cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(cli.cpf)}</span>`:"<span>sem CPF</span>"}</div>
       <div class="zp-kv"><span>Meu INSS</span>${!ex || ex.carregando ? `<span class="zp-sub">…</span>`
-        : ex.senha ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
+        : ex.senha ? (ex.vista ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
+          : `<span class="mono">••••••</span> <button type="button" class="btn-mini" data-zp-senha="${cli.id}">Mostrar</button>`)
         : `<span class="zp-sub">sem senha</span>`}</div>
       ${adv?`<div class="zp-kv"><span>Advogado</span><span>${esc(adv.nome||"")}</span></div>`:""}
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
@@ -1236,11 +1248,9 @@ async function renderSugestoesDia(){
   catch(e){ meio.innerHTML = `<p class="meio-sub">Não carreguei: ${esc(msgErro(e))}</p>`; return; }
   ia = (ia||[]).filter(c=>c.sugestao_ia && c.sugestao_ia.texto && !c.sugestao_ia.sugestao_id);
   if(visao!=="sugestoesdia") return;
-  const pode = souAdmin() || zapGestor();
   document.getElementById("sub-lista").innerHTML = `<span class="meio-sub">${itens.length+ia.length+colabAbertas(colab).length} para conferir</span>`;
   const chave = (k, rot) => `<label class="meio-sub" style="margin-right:12px"><input type="checkbox" data-cfg="${k}" ${cfgApp(k)==="sim"?"checked":""}> ${rot}</label>`;
   meio.innerHTML = `${souAdmin() ? `<div style="margin:0 0 12px">${chave("zap_iniciativa_ligada","Rotina das 05:00 sugere mensagens")}${chave("zap_anotacao_ligada","Sugerir anotação após mensagem da equipe")}</div>` : ""}
-    ${itens.length && pode ? `<button type="button" class="btn-mini proc-pri" id="sug-todas">Enviar todas</button>` : ""}
     ${itens.length ? itens.map(s=>{ const c = D.cliPorId ? D.cliPorId.get(s.cliente_id) : (D.clientes||[]).find(x=>x.id===s.cliente_id);
       return `<div class="cartao sug-dia" data-sug="${s.id}" style="display:block;padding:10px;margin:8px 0">
         <div><strong>${esc(c ? c.nome : "Cliente")}</strong>${s.motivo ? ` · <span class="meio-sub">${esc(s.motivo)}</span>` : ""}</div>
@@ -1265,13 +1275,7 @@ async function renderSugestoesDia(){
   };
   meio.onclick = async ev=>{
     const b = ev.target.closest("button"); if(!b) return;
-    if(b.id==="sug-todas"){
-      const cards = [...meio.querySelectorAll(".sug-dia")].filter(x=>!x.querySelector(".sug-dia-txt").disabled);
-      if(!await confirmar(`Enviar ${cards.length} mensagem(ns) aos clientes?`)) return;
-      let n = 0; for(const el of cards){ const s = itens.find(x=>x.id===el.dataset.sug); const t = el.querySelector(".sug-dia-txt").value.trim(); if(!t) continue;
-        try{ await enviar(s, t); n++; }catch(e){ aviso(msgErro(e)); } }
-      aviso(`${n} enviada(s)`); return renderSugestoesDia();
-    }
+    // W1 (auditoria 14.12.2026): sem envio em lote; cada sugestão sai pelo próprio Enviar
     if(b.closest(".sug-colab, .colab-regras")) return cliqueColab(b, colab);
     const ci = b.closest(".sug-ia");
     if(ci){ const c = ia.find(x=>x.id===ci.dataset.conv); if(!c) return;
@@ -1312,4 +1316,13 @@ document.addEventListener("pointerdown", ev => {
 document.addEventListener("keydown", ev => {
   if(ev.key !== "Escape") return;
   document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
+});
+
+// ZAP-07 · a senha do Meu INSS abre mascarada; só o Mostrar a exibe e registra a consulta em credencial_vis
+document.addEventListener("click", ev=>{
+  const b = ev.target.closest && ev.target.closest("[data-zp-senha]"); if(!b) return;
+  const ex = _zpExtra.get(b.dataset.zpSenha); if(!ex || !ex.credId) return;
+  ex.vista = true;
+  api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
+  pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
 });

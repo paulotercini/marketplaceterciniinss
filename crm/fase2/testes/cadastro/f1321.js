@@ -1,6 +1,6 @@
-// F1285 · checagem de todos os tipos de anotação por perfil (recepção e advogado no nível 3; colaborador no nível 2 bloqueado):
+// F1321 · checagem de todos os tipos de anotação por perfil (recepção e advogado no nível 3; colaborador no nível 2 bloqueado):
 // compositor do caso, estrela, atribuição, anotação rápida com e sem caso, @ na anotação rápida, resposta a menção, editar e
-// apagar a própria anotação, + Tarefa, WhatsApp para o caso. Nota = itens certos / itens × 100; passa acima de 95. Uso: node f1285.js
+// apagar a própria anotação, + Tarefa, WhatsApp para o caso. Nota = itens certos / itens × 100; passa acima de 95. Uso: node f1321.js
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { FIX, SESSAO } = require("./fixturas");

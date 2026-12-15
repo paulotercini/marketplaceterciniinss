@@ -52,7 +52,7 @@ def comparar(dados, ext):
         linhas.append(l)
         resumo["tipos"][tipo] += 1
         ls = lista_de(lista)
-        ls["divergencias"] += 1
+        ls["divergencias"] += tipo not in INFORMATIVOS   # F1284 · informativo não conta como diferença
         ls["tipos"][tipo] = ls["tipos"].get(tipo, 0) + 1
 
     # ── o que o banco tem ────────────────────────────────────────────────
@@ -222,8 +222,14 @@ def comparar(dados, ext):
                 resumo["planejado"]["crm_mesma_data"] += 1
 
     # ── o que só o CRM tem ───────────────────────────────────────────────
+    # F1285 (Paulo, 14.12.2026) · o To Do tem uma tarefa por cliente: pré-caso sem tarefa e caso extra de cliente
+    # com outra tarefa aberta no To Do seguem listados, mas não são diferença
+    precasos = set(ext.get("pre_casos") or [])
+    com_tarefa = {k["cliente_id"] for tid, k in casos_banco.items()
+                  if k["fase"] != "encerrado" and tid in tarefas and not tarefas[tid].get("concluida")}
     for k in so_no_crm:
-        diverge(k["origem_lista"] or SO_CRM, "so_no_crm", no_crm=k["fase"],
+        regra = k["id"] in precasos or k["cliente_id"] in com_tarefa
+        diverge(k["origem_lista"] or SO_CRM, "so_no_crm_por_regra" if regra else "so_no_crm", no_crm=k["fase"],
                 caso_id=k["id"], cliente_id=k["cliente_id"])
     for tid, k in casos_banco.items():
         if k["fase"] != "encerrado" and tid not in lidas:
@@ -231,7 +237,7 @@ def comparar(dados, ext):
                     caso_id=k["id"], cliente_id=k["cliente_id"], todo_task_id=tid)
 
     resumo["tipos"] = dict(resumo["tipos"])
-    resumo["total"] = len(linhas)
+    resumo["total"] = sum(1 for l in linhas if l["tipo"] not in INFORMATIVOS)   # F1284 (Paulo, 14.12.2026)
     return linhas, resumo
 
 
@@ -249,11 +255,11 @@ ROTULOS = {   # os mesmos de TIPOS_AUDITORIA no CRM (00-inicio.js), em forma cur
     "lembrete_ausente": "Aposentadoria Futura sem lembrete", "lembrete_ativo": "lembrete ligado num e desligado no outro",
     "lembrete_data": "data do lembrete diferente", "lembrete_anotacoes": "anotações do lembrete diferentes",
     "particular_ausente": "tarefa particular ausente", "particular_concluida": "tarefa particular concluída num só",
-    "particular_data": "data da tarefa particular diferente", "so_no_crm": "caso aberto só no CRM",
+    "particular_data": "data da tarefa particular diferente", "so_no_crm": "caso aberto só no CRM", "so_no_crm_por_regra": "pré-caso ou caso extra do cliente só no CRM",
     "tarefa_sumiu": "tarefa que sumiu do To Do",
 }
 # parcela_a_mais: decisão do Paulo (10 e 11.12.2026), parcela que existe só no CRM fica no CRM e não é divergência
-INFORMATIVOS = {"sem_caso_por_regra", "parcela_a_mais"}
+INFORMATIVOS = {"sem_caso_por_regra", "parcela_a_mais", "so_no_crm_por_regra"}
 
 
 # F1072 · correção automática (decisão do Paulo, 05.12.2026: "Claude confere e corrige"), com as travas:
@@ -262,7 +268,9 @@ INFORMATIVOS = {"sem_caso_por_regra", "parcela_a_mais"}
 # simulação até CORRIGIR_DESDE.
 CORRIGE = {"retorno": "prazo", "lista": "origem_lista", "importante": "importante"}
 LIMITE = 20
-CORRIGIR_DESDE = "2026-12-19"
+# F1288 · TDO-01 (auditoria independente, 14.12.2026) · correção suspensa: a de 19/12 apagaria datas de retorno e estrelas
+# criadas no CRM. Em seu lugar, a conciliação final de 31/12 (lote T2). None = apenas simulação.
+CORRIGIR_DESDE = None
 # F1281 · as anotações anteriores não vão ao To Do nem contam como diferença (decisão do Paulo, 10.12.2026)
 ANOTACOES_DESDE = "2026-12-10T03:00:00Z"
 
@@ -278,8 +286,10 @@ def correcoes(linhas, anteriores):
         depois = l["no_todo"]
         if campo == "importante":
             depois = depois == "True"
-        elif campo == "origem_lista" and not depois:
-            continue   # nunca esvaziar a lista
+            if not depois:
+                continue   # TDO-01 · nunca apagar a estrela marcada no CRM
+        elif not depois:
+            continue   # nunca esvaziar a lista nem a data de retorno (TDO-01)
         out.append((l["caso_id"], campo, l["no_crm"], depois))
     return out
 
@@ -330,6 +340,8 @@ def main():
     ext["anotacoes_pendentes"] = [a["caso_id"] for a in _rest(
         "GET", "/rest/v1/andamentos?select=caso_id&ao_todo=eq.true&todo_sync=eq.false&excluir=eq.false"
                f"&criado_em=gte.{ANOTACOES_DESDE}&criado_em=lt.{limite_ant.replace('+', '%2B')}") or []]
+    ext["pre_casos"] = [c["id"] for c in _rest(
+        "GET", "/rest/v1/casos?select=id&pre_caso=is.true&todo_task_id=is.null&fase=neq.encerrado") or []]
     anteriores = _rest("GET", "/rest/v1/todo_auditoria?select=caso_id,tipo,no_crm,no_todo"
                        f"&tipo=in.(retorno,lista,importante)&rodada=lt.{limite_ant.replace('+', '%2B')}") or []
     linhas, resumo = comparar(dados, ext)
@@ -352,9 +364,9 @@ def main():
     hist = historico(hist_ant, dia, resumo)
     migrar._cfg_gravar(url, chave, "auditoria_hist", hist)
     cs = correcoes(linhas, anteriores)
-    modo = "corrigir" if dia >= CORRIGIR_DESDE else "simular"
+    modo = "corrigir" if CORRIGIR_DESDE and dia >= CORRIGIR_DESDE else "simular"
     nota = ""
-    if len(cs) > LIMITE:
+    if len(cs) > LIMITE and modo == "corrigir":
         nota = f" Correção suspensa: {len(cs)} itens passam do limite de {LIMITE} por rodada."
     elif cs and modo == "corrigir":
         for caso_id, campo, _a, depois in cs:
@@ -363,12 +375,15 @@ def main():
             {"caso_id": c, "campo": f, "antes": (a == "True") if f == "importante" else a} for c, f, a, _d in cs]})
         nota = f" Corrigidos {len(cs)} itens (data, lista ou importância pelo To Do), com Desfazer."
     elif cs:
-        nota = f" Simulação: {len(cs)} itens seriam corrigidos (correção liga em {CORRIGIR_DESDE[8:]}/{CORRIGIR_DESDE[5:7]})."
-    resumo["correcao"] = {"modo": modo, "itens": len(cs), "limite": len(cs) > LIMITE}
+        nota = (f" Simulação: {len(cs)} itens seriam corrigidos (correção suspensa; conciliação final em 31/12)."
+                if not CORRIGIR_DESDE else
+                f" Simulação: {len(cs)} itens seriam corrigidos (correção liga em {CORRIGIR_DESDE[8:]}/{CORRIGIR_DESDE[5:7]}).")
+    travou = len(cs) > LIMITE and modo == "corrigir"
+    resumo["correcao"] = {"modo": modo, "itens": len(cs), "limite": travou}
     print(f"  correção ({modo}): {len(cs)} item(ns)")
-    if primeira or len(cs) > LIMITE:
+    if primeira or travou:
         # o relatório vai ao colaborador Claude; ao Paulo apenas quando o limite trava a correção
-        para = migrar._paulo_id(url, chave) if len(cs) > LIMITE else claude_id(url, chave)
+        para = migrar._paulo_id(url, chave) if travou else claude_id(url, chave)
         migrar._mencionar(url, chave, para, relatorio(resumo, hist) + nota)
     _rest("POST", "/rest/v1/config_app",
           [{"chave": "auditoria_todo", "valor": json.dumps(resumo, ensure_ascii=False)}],

@@ -13,7 +13,10 @@ function montarConta(){
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
+      + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
       + op("config","Configurações") + `<hr>` : "")
+    + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
+    + op("saude", "Saúde das integrações", resumoSaude())
     + op("som", somLigado()?"Desligar o som":"Ligar o som")
     + op("mdvence", "Meu Dia com o que vence hoje", mdMostraVence()?"ligado":"desligado: só o que eu pus no dia")
     + (navigator.setAppBadge ? op("badge", "Número no ícone", (BADGE_OPCOES.find(([v])=>v===(ler("crm_badge")||"meudia"))||[])[1]) : "")
@@ -26,8 +29,11 @@ function montarConta(){
     ({ sync: ()=>sincronizarToDoAgora(),
        config: ()=>irPara("config"),
        desfazeraud: ()=>desfazerCorrecaoAuditoria(),
+       trava: ()=>liberarTravaHoje(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        som: ()=>document.getElementById("btn-som").click(),
+       push: ()=>alternarPushZap().then(montarConta),
+       saude: ()=>janelaSaude(),
        mdvence: ()=>{ guardar("crm_md_vence", mdMostraVence()?"0":"1"); montarConta(); montarSidebar(); render(); },
        badge: ()=>escolherBadge(),
        vercomo: ()=>alternarVerComo(),
@@ -1233,4 +1239,29 @@ async function desfazerCorrecaoAuditoria(){
   D.config.set("auditoria_desfazer", v);
   aviso(`Correção desfeita: ${(d.itens||[]).length} item(ns) voltaram ao valor anterior.`, false);
   await carregar(); montarSidebar(); render();
+}
+
+// F1293 (INT-03, INT-11) · SAÚDE DAS INTEGRAÇÕES: idade do último registro de cada rotina
+// (DataJud, To Do, portais, ponte, aviso no celular, erros de tela), lida de saude_integracoes().
+// O mesmo cálculo roda a cada 15 min no banco (saude_alertar) e avisa admin e gestores por menção.
+let saudeCache = null;
+const SAUDE_ROT = {ok:"Em dia", atrasado:"Atrasada", parado:"Parada", atencao:"Atenção"};
+function resumoSaude(){
+  if(!saudeCache) return "conferir agora";
+  const ruins = saudeCache.filter(i=>i.estado!=="ok").length;
+  return ruins ? `${ruins} item(ns) com problema` : "tudo em dia";
+}
+async function janelaSaude(){
+  caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3><p class="meio-sub">Conferindo…</p>`);
+  try{ saudeCache = await api("/rest/v1/rpc/saude_integracoes",{method:"POST", body:"{}"}) || []; }
+  catch(e){ return caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3><p>Não foi possível conferir agora: ${esc(e.message||e)}</p>`); }
+  const linhas = saudeCache.map(i=>`<tr><td><strong>${esc(i.nome)}</strong><br><small class="meio-sub">${esc(i.detalhe||"")}</small></td>
+      <td>${i.ultimo ? `${fmt(dataSP(i.ultimo))} ${horaSP(i.ultimo)}` : "sem registro"}</td>
+      <td><span class="saude-est saude-${esc(i.estado)}">${SAUDE_ROT[i.estado]||esc(i.estado)}</span></td></tr>`).join("");
+  caixa(`<h3 style="margin:0 0 8px">Saúde das integrações</h3>
+    <table class="saude-tab"><thead><tr><th>Rotina</th><th>Último registro</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>
+    <p class="meio-sub" style="margin-top:8px">Conferida a cada 15 minutos; problema novo vai às menções do administrador e dos gestores.</p>
+    <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="janelaSaude()">Conferir</button>
+      <button class="btn-rap" onclick="alternarPushZap().then(montarConta)">${pushZapLigado()?"Desligar":"Ligar"} aviso neste aparelho</button></div>`);
+  montarConta();
 }

@@ -232,7 +232,7 @@ async function criarLembrete(cliId){
         intervalo_meses:v("lb-int")?+v("lb-int"):null, proximo_em:v("lb-prox")||hoje(),
         responsavel_id:v("lb-resp")||null, criado_por:eu.id})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso("🔔 Lembrete criado", false);
   montarSidebar(); abrirFicha(cliId);
 }
@@ -270,7 +270,7 @@ async function lembreteAvisado(id, canal){
       body:JSON.stringify(corpo)});
     Object.assign(l, corpo);
     (l.lembrete_avisos=l.lembrete_avisos||[]).push({colaborador_id:eu.id, em:new Date().toISOString(), canal:canal||"manual"});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso(l.ativo===false?"✔ Registrado — era aviso único, desligado"
                        :`✔ Registrado — volta em ${fmt(l.proximo_em)}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -383,7 +383,7 @@ async function casoViraLembrete(casoId){
         intervalo_meses:6, proximo_em:k.prazo||somaMeses(hoje(),6),
         origem_caso:k.id, criado_por:eu.id})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.fase="encerrado"; k.encerrado_em=new Date().toISOString(); k.encerrado_por=eu.id;
   const corpo={fase:"encerrado", encerrado_em:k.encerrado_em, encerrado_por:eu.id};
   try{
@@ -852,7 +852,7 @@ async function salvarAnalise(cliId){
     // F174 · a coluna detalhes vem do schema_analise_detalhes.sql; sem ela, grava sem
     try{ [a]=await postar(Object.keys(detalhes).length ? {...corpo, detalhes} : corpo); }
     catch(e){ if(/detalhes|42703|PGRST204/.test(String(e.message||e))) [a]=await postar(corpo); else throw e; }
-  }catch(e){ return aviso("Rode o crm/fase2/schema_analise_direito.sql no Supabase — falta a tabela 'analises_direito'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   if(a){
     _analisesGravadas.set(a.id, {a, em:Date.now()});   // F244 · a carga que já estava a caminho não a apaga
     D.analises=D.analises||[]; D.analises.push(a);

@@ -22,6 +22,14 @@ jobs:
     steps:
       - name: Checkout repositório
         uses: actions/checkout@v4
+      # F1320 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027; na janela, o arquivo do CRM mudado sem
+      # [urgente] roda na versão da véspera (crm/fase2/congelamento.py); fora da janela não faz nada
+      - name: Congelamento do CRM
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONGELAMENTO_DESLIGADO: ${{ vars.CONGELAMENTO_DESLIGADO }}
+        run: python3 crm/fase2/congelamento.py --fixar "$GITHUB_SHA"
 
       - name: Configura Python
         uses: actions/setup-python@v5
@@ -51,6 +59,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DATAJUD_API_KEY: ${{ secrets.DATAJUD_API_KEY }}
         run: python crm/datajud.py
 
       - name: Rito pelos dados, com a classe do DataJud (condução estratégica)
