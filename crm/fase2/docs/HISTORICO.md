@@ -1908,6 +1908,8 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - INT-04, INT-07, INT-10: `saude_integracoes()` ganhou DJEN, um item por portal (PAT, e-Recursos, PJe, e-SAJ, eproc) e cobertura do PAT em 30 dias.
 - NAV-01: novidade de caso sem ninguém vai também aos advogados. NAV-02/AUT-04: Favorável/Contrária na linha da novidade de decisão; contrária do INSS leva o caso à lista CRPS com tarefa do recurso (30 dias da ciência).
 - INT-06: `consentimentos`; gravar atendimento pede a autorização do cliente e registra aceite ou recusa.
+### F1328 · Geral: lote G4, menu lateral com até 8 telas (v15.88)
+- Decisão do Paulo (15.12.2026, NAV-07/16, VIS-31): cada perfil vê até 8 telas; as demais ficam em "Mais visões", sem perda de acesso. Titular: Análise de Direito foi ao Mais. Colaborador: à vista Meu Dia, Importante, Clientes, Novidades, Menções, Planejado, Agenda e WhatsApp (conforme listasDoColab); Atribuídas, Acervo, Extensões, Análise de Direito e Contatos no Mais. Listas dos processos sem mudança. Teste: f1311.js (r6).
 
 ### F1331 · Meu Dia sem linha repetida do To Do e tarefa sem par concluída (v15.89, 15.12.2026)
 - Meu Dia: com tarefa aberta do caso na data do To Do, ou de hoje em diante, a linha "Prazo do Microsoft To Do" sai (mesma regra `tqCobreTodo` da F1230).
