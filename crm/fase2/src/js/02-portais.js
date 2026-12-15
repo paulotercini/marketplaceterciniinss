@@ -1262,6 +1262,8 @@ async function janelaSaude(){
     <table class="saude-tab"><thead><tr><th>Rotina</th><th>Último registro</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>
     <p class="meio-sub" style="margin-top:8px">Conferida a cada 15 minutos; problema novo vai às menções do administrador e dos gestores.</p>
     <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="janelaSaude()">Conferir</button>
+      <button class="btn-rap" onclick="buscarDjenAgora()" title="buscar agora as intimações no DJEN">DJEN</button>
+      <button class="btn-rap" onclick="editarOabsDjen()" title="OABs monitoradas no DJEN">OABs</button>
       <button class="btn-rap" onclick="alternarPushZap().then(montarConta)">${pushZapLigado()?"Desligar":"Ligar"} aviso neste aparelho</button></div>`);
   montarConta();
 }

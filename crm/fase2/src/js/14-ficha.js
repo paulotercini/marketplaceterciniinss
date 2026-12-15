@@ -222,6 +222,7 @@ async function gravarAtendimento(){
   const ant = atendGravado && atendGravado.interrompida ? atendGravado : null;
   if(atendGravado && !ant) return transcreverAtendimento();
   if(!navigator.mediaDevices || !window.MediaRecorder) return aviso("Este navegador não grava áudio");
+  if(!ant && !await consentirGravacao(atendCli)) return aviso("Gravação não iniciada: sem autorização do cliente");   // F1299 (INT-06)
   let stream;
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
   catch(e){ return aviso("Sem permissão para usar o microfone"); }
