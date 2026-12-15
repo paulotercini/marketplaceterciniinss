@@ -409,6 +409,7 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
            ${pode&&!fim?`<button class="zt-btn" onclick="iaZap('rascunho')" title="a IA escreve uma resposta no campo; confira antes de enviar" aria-label="Rascunho">✨<span class="lbl">Rascunho</span></button>`:""}`:""}
            ${fim||!pode?"":`<button class="zt-btn zt-trans" onclick="transferirConversa()" title="transferir para setor ou pessoa" aria-label="Transferir">${zic("seta")}<span class="lbl">Transferir</span></button>`}
            ${fim||pode||!deOutro?"":`<button class="zt-btn zt-trans" onclick="pedirTransferencia()" title="pedir a ${esc(at.nome)} e aos gestores que transfiram a conversa" aria-label="Pedir transferência">${zic("seta")}<span class="lbl">Pedir</span></button>`}
+           ${!c.nao_lidas&&aguardaEquipeZap(c)?`<button class="zt-btn" onclick="dispensarZap()" title="Tirar das Novas sem responder; volta quando o cliente escrever de novo" aria-label="Dispensar">${zic("ok")}<span class="lbl">Dispensar</span></button>`:""}
            <button class="zt-btn zt-desler" onclick="marcarNaoLida()" title="${c.nao_lidas?"Marcar como lida, sem responder":"Marcar como não lida"}" aria-label="${c.nao_lidas?"Marcar como lida":"Marcar como não lida"}">${zic("carta")}<span class="lbl">${c.nao_lidas?"Lida":"Desler"}</span></button>
            ${pode?`<button class="zt-btn pri zt-fim" aria-label="${fim?"Reabrir":"Encerrar"}" onclick="${fim?"reabrirConversa()":"encerrarConversa()"}">${fim?"Reabrir":`${zic("ok")}<span class="lbl">Encerrar</span>`}</button>`:""}
            <details class="zt-mais">
@@ -595,6 +596,15 @@ ${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConver
 }
 // F271 · no celular a conversa ocupa a tela, como no WhatsApp; a seta volta à lista
 // como no WhatsApp: a conversa fecha (abrir é ler) e volta à lista com a bolinha, para responder depois
+// F1326 · a conversa lida sem resposta sai das Novas sem responder (decisão do Paulo, 15.12.2026)
+async function dispensarZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
+  const em = new Date().toISOString();
+  try{ await api(`/rest/v1/zap_conversas?id=eq.${c.id}`,{method:"PATCH",
+    headers:{Prefer:"return=minimal"}, body:JSON.stringify({dispensada_em:em})}); }
+  catch(e){ return aviso(msgErro(e)); }
+  c.dispensada_em = em; voltarListaZap(); aviso("Dispensada: sai das Novas até o cliente escrever de novo");
+}
 async function marcarNaoLida(){
   const c = zapConvs.find(x=>x.id===zapAberta); if(!c) return;
   if(c.nao_lidas){   // F480 · a conversa nova sai sem resposta apenas por este botão

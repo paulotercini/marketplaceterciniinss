@@ -1206,6 +1206,7 @@ const ZAP_CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado ce
 // não é só cortesia, ou ninguém da equipe respondeu desde que a conversa abriu (pedido do Paulo de 14.12.2026)
 // shortcut: só mensagens dos últimos 7 dias, para as antigas paradas (dezenas no Paulo e no Marcos) não lotarem Novas; ampliar se a equipe zerar o acervo
 const aguardaEquipeZap = c => !!c.ultima_entrada_em && c.ultima_entrada_em > (c.ultima_resposta_em||"")
+  && !(c.dispensada_em && c.dispensada_em >= c.ultima_entrada_em)   // F1326 · Dispensar tira das Novas até o cliente escrever de novo
   && Date.now()-Date.parse(c.ultima_entrada_em) < 7*864e5
   && (!despedidaZap(c.ultimo_texto) || !(c.ultima_resposta_em && c.ultima_resposta_em >= (c.criado_em||"")));
 function despedidaZap(t){
