@@ -7,6 +7,7 @@ insert into pagamentos (id, descricao, valor, status) values
   ('00000000-0000-0000-0000-00000000aa01', 'pago', 100, 'pago'),
   ('00000000-0000-0000-0000-00000000aa02', 'aberto', 100, 'aberto');
 grant all on pagamentos, pagamentos_log, colaboradores to authenticated;
+grant all on t_res to authenticated;
 select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-0000000000f6', false);
 set role authenticated;
 insert into t_res select 'recepção não vê pago', not exists(select 1 from pagamentos where id = '00000000-0000-0000-0000-00000000aa01');
