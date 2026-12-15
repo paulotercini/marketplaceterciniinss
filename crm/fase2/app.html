@@ -2561,11 +2561,15 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     box-shadow:var(--sombra-janela);opacity:0;transition:opacity .15s,transform .15s;
     pointer-events:none;z-index:calc(var(--z-painel) + 39)}
   .aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .aviso.erro{background:var(--p-vermelho-20);font-weight:600;max-width:min(560px,calc(100vw - 24px))}   /* VIS-01 */
+  .aviso-extra{bottom:74px}   /* VIS-03 · acima do Desfazer */
   /* o aviso (e o Desfazer, que aceita clique por 30 s) não tapa o botão do modal nem o campo de escrever do WhatsApp */
   body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto}
   body:has(.app.zap-conv-aberta:not(.celular)) .aviso{bottom:136px}   /* sem "~ .aviso": esse molde é o do celular (f376) */
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
+  .aviso.com-bt .aviso-bt{pointer-events:auto}
+  body:has(#modal .modal-fundo) .aviso.com-bt{visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
   .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
     transform-origin:left;animation:aviso-esvazia linear forwards}
   .aviso.pausa .aviso-tempo{animation-play-state:paused}
@@ -8121,7 +8125,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.80</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.81</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8299,16 +8303,20 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
 // shortcut: até 50 mensagens distintas por carga da página, sem fila offline; ampliar se o volume exigir.
 const errosVistos = new Set();
 const versaoCRM = () => ((document.querySelector(".versao")||{}).textContent||"").replace(/[^\d.]/g,"");
+const errosEmEspera = [];
+function enviarErrosEmEspera(){ errosEmEspera.splice(0).forEach(([m, o])=>{ errosVistos.delete(String(m||"").slice(0,200)); registrarErroTela(m, o); }); }
 function registrarErroTela(msg, onde){
   const chave = String(msg||"").slice(0,200);
   if(faltaConfig() || errosVistos.has(chave) || errosVistos.size >= 50) return;
   errosVistos.add(chave);
+  // NUC-06 · antes do login o banco recusa o registro: o erro espera na fila e sai depois de entrar
+  if(typeof sessao==="undefined" || !sessao){ errosEmEspera.push([msg, onde]); return; }
   try{
     fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
       headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
         Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
       body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
-        tela:location.hash.slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+        tela:(((typeof visao!=="undefined" && visao) || "") + location.hash).slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
@@ -8607,20 +8615,35 @@ function htmlAviso(msg){
 // em 0,5 s (chamada que engole o erro), o aviso diz que a gravação não foi feita.
 let _ultimoAviso = 0;
 function falhaGravacao(caminho, opcoes, motivo){
-  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/|erros_tela)|storage\/)/.test(caminho)) return;
+  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/(?!agenda_liberada_registrar)|erros_tela)|storage\/)/.test(caminho)) return;
   const quando = Date.now(), tab = (caminho.match(/^\/(?:rest\/v1|storage\/v1\/object)\/([\w-]+)/)||[])[1]||"banco";
   registrarErroTela(`gravação não feita (${opcoes.method} ${tab}): ${motivo}`, caminho.slice(0,200));
   setTimeout(()=>{ if(_ultimoAviso < quando) aviso(`Uma gravação não foi feita no banco (${tab}). Recarregue e confira.`); }, 500);
 }
+// VIS-01 · erro tem cor própria, texto legível e 8 s na tela; o detalhe técnico vai ao erros_tela, não ao colaborador.
+const RX_AVISO_ERRO = /^(Não foi possível|Não consegui|Erro|Falha|Sem internet|Sem conexão|Uma gravação não|Esta versão)/i;
+function textoDeErro(msg){
+  const t = String(msg??""), m = /\b([45]\d\d): ?[{\[]/.exec(t) || (/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/.test(t) ? [0, ""] : null);
+  if(!m) return t;
+  const ini = t.slice(0, m.index ?? t.search(/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/)).replace(/[\s:(—-]+$/, "");
+  return `${ini || "Não foi possível concluir"}. O banco recusou${m[1] ? ` (código ${m[1]})` : ""}; tente de novo e, se repetir, avise o administrador.`;
+}
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
-  const el = document.getElementById("aviso");
-  clearTimeout(_desfazerTimer); _desfazer = null;
-  el.innerHTML = htmlAviso(msg); el.classList.remove("com-bt"); el.classList.add("on");
-  if(/^(Não foi possível|Erro|Falha)/i.test(String(msg))) registrarErroTela(msg, "aviso");   // F1293
+  const texto = textoDeErro(msg), erro = texto !== String(msg??"") || RX_AVISO_ERRO.test(texto);
+  if(erro) registrarErroTela(msg, "aviso");   // F1293
+  // VIS-03 · com o Desfazer na tela, o aviso novo aparece acima dele, sem cancelar a volta
+  let el = document.getElementById("aviso");
+  if(_desfazer){
+    el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"});
+    if(!el.isConnected) document.body.appendChild(el);
+  }
+  el.innerHTML = htmlAviso(texto); el.classList.remove("com-bt"); el.classList.add("on");
+  el.classList.toggle("erro", erro);
+  el.setAttribute("role", erro ? "alert" : "status");
   el.style.pointerEvents = "none";
-  setTimeout(()=>el.classList.remove("on"), 2600);
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : 2600);
   if(som) plim("suave");
 }
 // F14 · DESFAZER
@@ -8632,11 +8655,12 @@ function avisoDesfazer(msg, voltar){
   const ms = 30000;   // F1005 · tempo único, como o Gmail; o maior dos dois de antes, para dar tempo de ler
   const el = document.getElementById("aviso");
   if(!el || typeof voltar !== "function") return aviso(msg, false);
-  clearTimeout(_desfazerTimer);
+  clearTimeout(_desfazerTimer); clearTimeout(el._t);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
-  el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
+  el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
   const segue = ()=>{ if(!_desfazer || el.matches(":hover,:focus-within")) return; ini = Date.now(); el.classList.remove("pausa"); _desfazerTimer = setTimeout(esconderDesfazer, Math.max(resta,1500)); };
@@ -8915,6 +8939,7 @@ async function iniciar(){
     return;
   }
   eu = meus[0];
+  enviarErrosEmEspera();   // NUC-06
   document.getElementById("tela-login").style.display = "none";
   const app = document.getElementById("app");
   app.classList.add("logado");
@@ -20197,6 +20222,7 @@ async function renderWhats(){ zapAbaAuto = true;
   zapTimer = setInterval(()=>{ if(document.hidden) return; if(visao==="whatsapp"){ recarregarZap(true); if(zagAberta()) zagCarregar(); } else pararZapTimer(); }, 6000);
 }
 
+let zapLidaInteira = 0;
 // NUC-05 · a volta de 6 s não empilha: com o banco lento, a leitura seguinte espera a anterior terminar
 let _zapRecarga = null;
 async function recarregarZap(silencioso){
@@ -20204,8 +20230,21 @@ async function recarregarZap(silencioso){
   return (_zapRecarga = recarregarZapJa(silencioso).finally(()=>{ _zapRecarga = null; }));
 }
 async function recarregarZapJa(silencioso){
-  const cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast")
-    .catch(()=>null);
+  // NUC-05 · na volta silenciosa de 6 s, lê só as conversas alteradas desde a última leitura; a lista inteira
+  // sai na abertura e a cada 5 min (conversa apagada some nessa leitura completa)
+  const marca = zapConvs && zapConvs.length ? zapConvs.reduce((m, c)=>c.alterado_em > m ? c.alterado_em : m, "") : "";
+  const parcial = silencioso && marca && Date.now() - (zapLidaInteira||0) < 300000;
+  let cs;
+  if(parcial){
+    const novas = await api(`/rest/v1/zap_conversas?select=*&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>null);
+    if(novas === null) return;
+    if(!novas.length && !zapPainelAberto){ if(zapAberta) await recarregarMsgs(); return; }
+    const porId = new Map(zapConvs.map(c=>[c.id, c])); novas.forEach(c=>porId.set(c.id, c));
+    cs = [...porId.values()].sort((a, b)=>(b.ultima_em||"").localeCompare(a.ultima_em||""));
+  } else {
+    cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast").catch(()=>null);
+    if(cs !== null) zapLidaInteira = Date.now();
+  }
   if(cs===null){
     if(!document.querySelector(".zap-lado")) return;
     document.querySelector(".zap-lado")._html = null;
@@ -20794,11 +20833,20 @@ async function recarregarMsgs(){
   if(!zapAberta) return;
   // F332 · apagada, editada e favorita também repintam; F359 · e o externo_id que a ponte grava depois do envio, que libera Editar e Apagar
   const sig = () => zapMsgs.map(m=>`${m.id}${m.externo_id?"e":""}${(m.texto||"").length}${m.apagada_em||""}${m.editada_em||""}${m.favorita_em||""}${(m.alterar||{}).status||""}`).join("|");
-  const antes = sig(), conv = zapAberta;
-  const ms = await todas("zap_mensagens",`select=*&conversa_id=eq.${conv}&order=momento,seq`).catch(()=>null);
-  // ZAP-06 · resposta atrasada de outra conversa (trocou durante a leitura) não substitui as mensagens da aberta
-  if(!ms || conv!==zapAberta) return;
-  zapMsgs = ms;
+  const antes = sig();
+  // NUC-05 · da conversa já carregada, lê só as mensagens alteradas desde a última leitura
+  const conv = zapAberta, marca = zapMsgs.length && zapMsgs[0].conversa_id === conv ? zapMsgs.reduce((m, x)=>x.alterado_em > m ? x.alterado_em : m, "") : "";
+  if(marca){
+    const novas = await api(`/rest/v1/zap_mensagens?select=*&conversa_id=eq.${conv}&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>[]);
+    if(conv !== zapAberta) return;
+    if(novas.length){ const porId = new Map(zapMsgs.map(m=>[m.id, m])); novas.forEach(m=>porId.set(m.id, m));
+      zapMsgs = [...porId.values()].sort((a, b)=>(a.momento||"9").localeCompare(b.momento||"9") || (a.seq||0)-(b.seq||0)); }
+  } else {
+    const ms = await todas("zap_mensagens",`select=*&conversa_id=eq.${conv}&order=momento,seq`).catch(()=>null);
+    // ZAP-06 · resposta atrasada de outra conversa (trocou durante a leitura) não substitui as mensagens da aberta
+    if(!ms || conv !== zapAberta) return;
+    zapMsgs = ms;
+  }
   const reacAntes = JSON.stringify([...zapReacoes]);
   await carregarReacoes();
   if(conv!==zapAberta) return;
