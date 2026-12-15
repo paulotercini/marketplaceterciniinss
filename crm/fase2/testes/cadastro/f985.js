@@ -158,7 +158,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(800);
   const novo = T.andamento_tarefas.slice(nTar2).find(t => !t.concluida_em);
   conf("F1259 · a data nova conclui o retorno anterior e cria o próximo passo", abertasAntes.every(id => !!T.andamento_tarefas.find(t => t.id === id).concluida_em) && !!novo
-    && /retorno anterior concluído/.test(await p.locator("#aviso").innerText().catch(() => "")));
+    && /retorno anterior concluído/.test(await p.evaluate(() => ["aviso", "aviso-extra"].map(i => (document.getElementById(i) || {}).textContent || "").join(" "))));
   await p.evaluate(() => abrirFicha(clienteAberto)); await p.waitForTimeout(500);
   await p.click("#and-texto"); await p.waitForTimeout(200);
   const linha3 = await p.evaluate(k => retornoDaLinha(k).map(t => t.id), k1.id), nTar3 = T.andamento_tarefas.length;
