@@ -13,6 +13,6 @@ begin
 end $$;
 revoke execute on function public.zap_resposta_por() from public, anon, authenticated;
 
-drop trigger if exists zap_resposta_por on public.zap_mensagens;
-create trigger zap_resposta_por after insert on public.zap_mensagens
+drop trigger if exists zap_r_resposta_por on public.zap_mensagens;
+create trigger zap_r_resposta_por after insert on public.zap_mensagens
   for each row execute function public.zap_resposta_por();
