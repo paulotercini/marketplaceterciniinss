@@ -62,7 +62,7 @@ def test_os_dois_vencidos_manda_refazer(monkeypatch, tmp_path):
 
 
 def test_estado_da_credencial_vai_ao_banco(monkeypatch, tmp_path):
-    """F1311 (TDO-15): recusa grava ok=false com o código; renovação boa grava ok=true."""
+    """F1320 (TDO-15): recusa grava ok=false com o código; renovação boa grava ok=true."""
     estados = []
     monta(monkeypatch, tmp_path, no_segredo="a", no_banco="b", vivos=set())
     monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))

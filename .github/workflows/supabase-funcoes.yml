@@ -12,6 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # F1320 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027 (crm/fase2/congelamento.py); fora da janela não faz nada
+      - name: Congelamento do CRM
+        if: github.event_name != 'pull_request'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 crm/fase2/congelamento.py --git "$GITHUB_SHA"
       - uses: supabase/setup-cli@v1
       - name: Publicar
         env:

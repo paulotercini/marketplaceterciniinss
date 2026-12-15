@@ -8,6 +8,7 @@ const CLI = "c0000000-0000-0000-0000-000000000001", CASO = "b0000000-0000-0000-0
 const ZAP = "d1000000-0000-0000-0000-000000000001", ZM = "d0000000-0000-0000-0000-000000000001";
 const hj = new Date().toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
 const T: Record<string, any[]> = {
+  config_app: [{ chave: "todo_transicao_ate", valor: "2099-12-31" }],   // F1320: transição fixada no teste
   colaboradores: [{ id: EU, auth_id: AUTH, nome: "Paulo Tercini", inicial: "P", cargo: "advogado", ativo: true, papel: "admin" },
     { id: "22222222-2222-2222-2222-222222222222", auth_id: null, nome: "Amanda Ficta", inicial: "A", cargo: "assistente", ativo: true }],
   clientes: [{ id: CLI, nome: "Aurélia Ficta de Souza", cpf: "12345678909", dn: "14031962", telefone: "(16) 99999-0001",
@@ -134,6 +135,10 @@ const ag = await call("agenda", {});
 conf("a agenda traz a tarefa e a data do To Do de hoje, sem chamá-la de prazo fatal", ag.includes("compromisso") && ag.includes("Data do To Do (não é prazo fatal)") && !ag.includes("PRAZO FATAL") && ag.includes("notas de produtor"));
 const agj = JSON.parse(ag);
 conf("o Planejado do conector conta só a data confirmada pelo To Do, como a tela", agj.planejado.total === 1 && agj.planejado.itens[0].caso === "Aposentadoria por idade rural" && agj.fora_do_planejado.some((i: any) => i.tarefa_id));
+T.config_app[0].valor = "2000-01-01";   // F1320: depois do último dia da transição vale a data do caso
+const agDepois = JSON.parse(await call("agenda", {}));
+conf("depois da transição o Planejado do conector conta a data do caso", agDepois.planejado.total > agj.planejado.total);
+T.config_app[0].valor = "2099-12-31";
 const nov = await call("novidades", { dias: 3 });
 conf("novidades traz o movimento do PAT", nov.includes("exigência emitida") && !nov.includes("notas de produtor"));
 conf("nenhuma chamada tocou a tabela de credenciais", !pedidos.some((p) => p.includes("credenciais")) && !(busca + ficha + notas + ag + nov).includes("SENHA"));

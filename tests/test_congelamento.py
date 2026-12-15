@@ -24,35 +24,69 @@ def test_urgente_libera():
     assert c.bloqueia(dt.date(2026, 12, 28), "Fix [URGENTE] ponte", CRM) == []
 
 
-def test_main_barra_commit_do_crm_ate_ser_revertido():
+def _repo(tmp_path, monkeypatch):
+    import os
+    import subprocess
+    monkeypatch.chdir(tmp_path)
+
+    def g(*a, data=None):
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@exemplo.invalido",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@exemplo.invalido"}
+        if data:
+            env["GIT_AUTHOR_DATE"] = env["GIT_COMMITTER_DATE"] = data
+        return subprocess.run(["git", *a], check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+    def commit(arq, txt, msg, data):
+        p = tmp_path / arq
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(txt)
+        g("add", "-A")
+        g("commit", "-q", "-m", msg, data=data)
+        return g("rev-parse", "HEAD")
+    g("init", "-q", "-b", "main")
+    return g, commit
+
+
+def test_main_pela_arvore_com_git_real(tmp_path, monkeypatch):
+    g, commit = _repo(tmp_path, monkeypatch)
+    commit("crm/a.js", "1", "base", "2026-12-20T10:00:00-03:00")
+    titulos = {}
+    tit = lambda sha: titulos.get(sha) or g("log", "-1", "--format=%B", sha)
     d = dt.date(2026, 12, 27)
-    frio = ("F9999 CRM: mudança (#10)", ["crm/fase2/src/js/01-prazos.js"])
-    portal = ("Portal: dados (#11)", ["docs/portal/x.json"])
-    urg = ("[urgente] ponte caiu (#12)", ["crm/fase2/ponte/x.js"])
-    assert c.commits_barrados(d, [portal, urg]) == []
-    assert c.commits_barrados(d, [frio, portal]) == ["F9999 CRM: mudança (#10)"]
-    rev = ('Revert "F9999 CRM: mudança (#10)" (#13)', ["crm/fase2/src/js/01-prazos.js"])
-    assert c.commits_barrados(d, [frio, portal, rev]) == []
-    assert c.commits_barrados(dt.date(2027, 1, 4), [frio]) == []
+    portal = commit("docs/portal/x.json", "1", "Portal (#1)", "2026-12-25T10:00:00-03:00")
+    _, mud, cs = c.estado_da_main(portal)
+    assert c.barrados(d, mud, cs, tit) == []
+    frio = commit("crm/a.js", "2", "F9999 CRM (#2)", "2026-12-26T10:00:00-03:00")
+    _, mud, cs = c.estado_da_main(frio)
+    assert c.barrados(d, mud, cs, tit) == ["crm/a.js"]
+    assert c.barrados(dt.date(2027, 1, 4), mud, cs, tit) == []
+    g("revert", "--no-edit", frio, data="2026-12-27T10:00:00-03:00")
+    rev = g("rev-parse", "HEAD")
+    _, mud, cs = c.estado_da_main(rev)
+    assert c.barrados(d, mud, cs, tit) == []          # o revert devolve a véspera
+    g("revert", "--no-edit", rev, data="2026-12-27T11:00:00-03:00")
+    _, mud, cs = c.estado_da_main(g("rev-parse", "HEAD"))
+    assert c.barrados(d, mud, cs, tit) == ["crm/a.js"]  # revert do revert volta a barrar
+    urg = commit("crm/b.js", "1", "F9998 commit sem marca (#3)", "2026-12-28T10:00:00-03:00")
+    titulos[urg] = "[urgente] ponte caiu"               # o título do PR vale, não o do commit
+    _, mud, cs = c.estado_da_main(urg)
+    assert c.barrados(d, mud, cs, tit) == ["crm/a.js"]
+    # merge commit: os arquivos do ramo contam pelo primeiro pai
+    g("checkout", "-q", "-b", "ramo", urg)
+    commit("crm/c.js", "1", "ramo", "2026-12-23T10:00:00-03:00")
+    g("checkout", "-q", "main")
+    g("merge", "-q", "--no-ff", "-m", "Merge pull request #4", "ramo", data="2026-12-29T10:00:00-03:00")
+    _, mud, cs = c.estado_da_main(g("rev-parse", "HEAD"))
+    assert "crm/c.js" in c.barrados(d, mud, cs, tit)
 
 
-def test_main_le_o_git_e_falha_fechada(monkeypatch):
-    saida = "\x00F9999 CRM (#10)\n\ncrm/fase2/app.html\n\x00Portal (#11)\n\ndocs/portal/a.json\n"
-    chamadas = []
+def test_falha_fechada_sem_historico(tmp_path, monkeypatch):
+    import subprocess
 
-    class R:
-        def __init__(self, out): self.stdout = out
-
-    def run(args, **kw):
-        chamadas.append(args)
-        return R(saida if args[1] == "log" else "")
-    monkeypatch.setattr(c.subprocess, "run", run)
-    assert c.commits_da_janela("abc") == [("F9999 CRM (#10)", ["crm/fase2/app.html"]), ("Portal (#11)", ["docs/portal/a.json"])]
-    assert all(kw for kw in chamadas)
-
-    def falha(args, **kw):
-        raise c.subprocess.CalledProcessError(128, args)
-    monkeypatch.setattr(c.subprocess, "run", falha)
     import pytest
-    with pytest.raises(c.subprocess.CalledProcessError):
-        c.commits_da_janela("abc")
+    g, commit = _repo(tmp_path, monkeypatch)
+    sha = commit("crm/a.js", "1", "depois", "2026-12-26T10:00:00-03:00")
+    with pytest.raises(RuntimeError):
+        c.estado_da_main(sha)
+    with pytest.raises(subprocess.CalledProcessError):
+        c.estado_da_main("0" * 40)

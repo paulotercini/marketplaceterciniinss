@@ -246,12 +246,15 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const fora = (k: any) => k.fase === "outro" && lista(k) !== "🗓 Tarefas com Prazo" && !donoLista(k);
     const meu = (d: string[] | null) => !col || !d || d.includes(col);
     const fatais = await todas(`andamento_tarefas?select=caso_id,colaborador_id,lembrar_em&natureza=eq.fatal&concluida_em=is.null&order=id`);
+    // F1320 (AGD-04) · mesma chave da tela: até o último dia da transição, só a data confirmada pelo To Do
+    const trans = String((await db("config_app?select=valor&chave=eq.todo_transicao_ate"))[0]?.valor || "").replace(/"/g, "").trim();
+    const soTodo = hojeSP() <= (/^\d{4}-\d{2}-\d{2}$/.test(trans) ? trans : "2027-01-03");
     const out: any[] = [];
     for (const k of casos) {
-      if (!k.prazo || k.prazo < de || k.prazo > ate || k.todo_prazo !== k.prazo || fora(k) || k.exigencia_prazo === k.prazo) continue;
+      if (!k.prazo || k.prazo < de || k.prazo > ate || (soTodo && k.todo_prazo !== k.prazo) || fora(k) || k.exigencia_prazo === k.prazo) continue;
       const comTf = fatais.filter((t: any) => t.caso_id === k.id && t.lembrar_em === k.prazo).map((t: any) => t.colaborador_id);
       const d = donos(k).filter((x) => !comTf.includes(x));
-      if (d.length && meu(d)) out.push({ data: k.prazo, tipo: "Data do To Do (não é prazo fatal)", cliente_id: k.cliente_id, titulo: k.titulo, o_que: k.lembrar_motivo || "", caso_id: k.id, donos: d });
+      if (d.length && meu(d)) out.push({ data: k.prazo, tipo: soTodo ? "Data do To Do (não é prazo fatal)" : "Data do caso (não é prazo fatal)", cliente_id: k.cliente_id, titulo: k.titulo, o_que: k.lembrar_motivo || "", caso_id: k.id, donos: d });
     }
     // To Do sem motivo: o que fazer = última anotação da equipe no caso; responsável = donos da linha
     const semMotivo = out.filter((o) => !o.o_que && o.caso_id).map((o) => o.caso_id);

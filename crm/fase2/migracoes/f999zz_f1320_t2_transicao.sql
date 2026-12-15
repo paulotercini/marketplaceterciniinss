@@ -1,4 +1,4 @@
--- F1311 (15.12.2026, lote T2 da auditoria independente: AGD-04, TDO-14, TDO-15). Condições da virada To Do → CRM.
+-- F1320 (15.12.2026, lote T2 da auditoria independente: AGD-04, TDO-14, TDO-15). Condições da virada To Do → CRM.
 -- 1. Chave única de transição: config_app.todo_transicao_ate é o último dia em que o To Do vale (padrão 03/01/2027,
 --    decisão do Paulo de 10.12: ponte F859 até 03/01, só CRM a partir de 04/01). O CRM lê a mesma chave para o
 --    Meu Dia, o Planejado, os contadores e a data editável; aqui ela encerra a ponte F859.

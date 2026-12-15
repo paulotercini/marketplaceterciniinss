@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
   pages: write
   id-token: write
 
@@ -28,11 +29,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # F1311 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027. Confere a árvore da main: commit do CRM
-      # da janela sem "[urgente]" no título barra a publicação; fora da janela não faz nada; sem histórico, falha fechada.
+      # F1320 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027 (crm/fase2/congelamento.py); fora da janela não faz nada
       - name: Congelamento do CRM
         if: github.event_name != 'pull_request'
         working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 crm/fase2/congelamento.py --git "$GITHUB_SHA"
 
       - uses: actions/setup-python@v5

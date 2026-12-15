@@ -1,4 +1,4 @@
--- F1311 · lote T2: chaves da transição só pelo administrador (cfg_sensivel), cópia das atribuições sem gravação
+-- F1320 · lote T2: chaves da transição só pelo administrador (cfg_sensivel), cópia das atribuições sem gravação
 -- direta, ponte F859 encerrada pela chave e credencial da Microsoft na Saúde das integrações. Falha = "FALHOU".
 \set QUIET on
 create temp table t_res(nome text, ok bool);

@@ -84,7 +84,7 @@ def guardar_token(tok):
 
 
 def marcar_estado(ok, codigo=""):
-    """F1311 (TDO-15): grava config_app.graph_estado para a Saúde das integrações distinguir
+    """F1320 (TDO-15): grava config_app.graph_estado para a Saúde das integrações distinguir
     credencial recusada pela Microsoft (ok=false) de rodada que nem chegou a rodar."""
     if not tem_banco():
         return
