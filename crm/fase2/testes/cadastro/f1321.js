@@ -113,6 +113,9 @@ async function rodar(nav, porta, cargo) {
     await p.pg.click("#pcm-ok"); await fim2; await p.pg.waitForTimeout(500);
     conf("advogado: + Tarefa na unidade (cliente sem caso)", t.tarefas.some(x => x.cliente_id === p.CLI2 && /Tarefa sem caso/.test(x.titulo)));
   }
+  // F1322 · o nível 3 mantém o que o nível 2 tinha no menu
+  conf(`${R}: menu com Clientes, Importante e as listas dos processos`, await p.pg.evaluate(() => ["clientes","importante","mencoes","agendaq","whatsapp",...LISTAS_FIXAS.filter(x => x !== "fase:marcos")].every(x => listasDoColab().includes(x))
+    && !!document.querySelector('.lista-item[data-v="clientes"]')));
   conf(`${R}: sem erro de página`, !p.erros.length); if (p.erros.length) console.log(p.erros.slice(0, 3));
   await p.ctx.close();
 }
