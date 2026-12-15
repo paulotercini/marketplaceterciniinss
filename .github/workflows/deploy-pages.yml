@@ -73,6 +73,12 @@ jobs:
       - name: Separar o programa da página
         run: python3 crm/separar.py docs/crm
 
+      # NUC-03 · o programa publicado sai sem comentários nem notas internas (minificado); o repositório segue legível
+      - name: Minificar o programa
+        run: |
+          npx --yes esbuild@0.24.0 docs/crm/app.*.js --minify --charset=utf8 --legal-comments=none --allow-overwrite --outdir=docs/crm
+          node --check docs/crm/app.*.js
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

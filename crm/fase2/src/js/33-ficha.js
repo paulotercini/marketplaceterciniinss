@@ -20,8 +20,7 @@ async function balcaoJuntar(preId, cliId){
 // F542 · duas fichas da mesma pessoa viram uma: as anotações, os telefones, os campos que faltam e as linhas
 // presas ao cliente (casos, documentos, conversas, senhas, tarefas) passam à ficha com CPF; a outra fica
 // marcada (nao_cliente, fundido_para) e sai da pesquisa. Nada é apagado.
-const TAB_DO_CLIENTE = ["casos","anexos","credenciais","zap_conversas","aposentadorias","lembretes","tarefas","pagamentos",
-  "analises_direito","qualidade_planos","agenda_espera","mencoes","conversas","leads","zap_pedidos_foto"];
+// a lista das tabelas fica na função juntar_fichas_tabelas (migração f1294)
 async function juntarFichas(preId, cliId){
   const pre = D.cliPorId.get(preId), c = D.cliPorId.get(cliId);
   if(!pre || !c || preId===cliId) return false;
@@ -39,11 +38,10 @@ async function juntarFichas(preId, cliId){
         .then(()=>{ c.telefones = lista; }).catch(()=>{});
       if(!c.telefone && lista[0]) await salvarCliCampo(cliId, "telefone", lista[0].numero);
     }
+    // NUC-01 · as linhas presas ao cliente mudam juntas, em uma transação, antes de marcar a ficha como juntada
+    await api(`/rest/v1/rpc/juntar_fichas_tabelas`,{method:"POST", body:JSON.stringify({p_de:preId, p_para:cliId})});
     await gravarCamposBalcao(pre, x=>({...x, nao_cliente:true, fundido_em:new Date().toISOString(), fundido_para:cliId}));
   }catch(e){ aviso("Não foi possível juntar as fichas. Tente de novo."); return false; }
-  // a tabela que não tem a linha, ou que a RLS barra, não impede o resto
-  for(const t of TAB_DO_CLIENTE)
-    await api(`/rest/v1/${t}?cliente_id=eq.${preId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({cliente_id:cliId})}).catch(()=>{});
   const ks = D.casosDoCliente.get(preId)||[];
   if(ks.length){ ks.forEach(k=>{ k.cliente_id = cliId; }); D.casosDoCliente.set(cliId, (D.casosDoCliente.get(cliId)||[]).concat(ks)); D.casosDoCliente.delete(preId); }
   reindexarCliente(c); reindexarCliente(pre);

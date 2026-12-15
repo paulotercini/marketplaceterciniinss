@@ -357,7 +357,17 @@ function htmlAviso(msg){
   const resto = String(msg).slice(m[0].length).replace(/^([^—]{1,40}) — /, "$1: ");
   return (ico?`<svg class="aviso-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg>`:"") + esc(resto);
 }
+// NUC-01 · gravação recusada pelo banco nunca some calada: vai ao erros_tela e, se a tela não disse nada
+// em 0,5 s (chamada que engole o erro), o aviso diz que a gravação não foi feita.
+let _ultimoAviso = 0;
+function falhaGravacao(caminho, opcoes, motivo){
+  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/|erros_tela)|storage\/)/.test(caminho)) return;
+  const quando = Date.now(), tab = (caminho.match(/^\/(?:rest\/v1|storage\/v1\/object)\/([\w-]+)/)||[])[1]||"banco";
+  registrarErroTela(`gravação não feita (${opcoes.method} ${tab}): ${motivo}`, caminho.slice(0,200));
+  setTimeout(()=>{ if(_ultimoAviso < quando) aviso(`Uma gravação não foi feita no banco (${tab}). Recarregue e confira.`); }, 500);
+}
 function aviso(msg, som=true, naColeta=false){
+  _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
   const el = document.getElementById("aviso");
   clearTimeout(_desfazerTimer); _desfazer = null;
@@ -447,6 +457,8 @@ async function api(caminho, opcoes={}, tentativa=0){
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
   if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)[?/]/.test(caminho)){
     aviso("Versão de leitura: anotar e alterar prazos não estão disponíveis."); throw new Error("versão de leitura"); }
+  if(opcoes.method && opcoes.method!=="GET" && typeof versaoBloqueada!=="undefined" && versaoBloqueada)
+    throw new Error("Esta versão do CRM está desatualizada e não grava. Recarregue a página; o que foi escrito continua na tela.");
   if(opcoes.method && opcoes.method!=="GET" && tentativa===0) escritas++;
   const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + caminho, {
     ...opcoes,
@@ -456,7 +468,7 @@ async function api(caminho, opcoes={}, tentativa=0){
       "Content-Type": "application/json",
       ...(opcoes.headers||{}),
     },
-  }).catch(()=>{ throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
+  }).catch(()=>{ falhaGravacao(caminho, opcoes, "sem internet"); throw new Error("Sem internet. O que foi escrito continua na tela; tente de novo."); });
   if(r.status === 401 && sessao && tentativa === 0){
     const ok = await renovar();
     if(ok) return api(caminho, opcoes, 1);
@@ -470,6 +482,7 @@ async function api(caminho, opcoes={}, tentativa=0){
   if(!r.ok){
     const corpo = await r.text();
     if(iaSemCredito(caminho, corpo)) throw Object.assign(new Error(IA_SEM_CREDITO), {status:r.status});
+    if(r.status!==409) falhaGravacao(caminho, opcoes, `${r.status}: ${corpo.slice(0,200)}`);
     const e = new Error(`${r.status}: ${corpo.slice(0,200)}`);
     e.status = r.status;
     throw e;
@@ -634,6 +647,13 @@ function pedirConfig(){
   location.reload();
 }
 
+function falhaAoIniciar(e){
+  document.getElementById("tela-login").style.display = "";
+  document.getElementById("app")?.classList.remove("logado");
+  if(renovarRecusou){ sessao = null; esquecer("crm_sessao"); return erroLogin("A sessão expirou. Entre de novo."); }
+  erroLogin(`Não foi possível abrir o sistema (${esc((e&&e.message)||"erro")}). Seus dados continuam guardados.
+    <button type="button" class="btn-mini" onclick="location.reload()">Tentar de novo</button>`);
+}
 async function sair(){
   esquecer("crm_sessao");
   await cacheApagar();   // F150 · a sessão guardada sai junto com quem saiu
@@ -692,6 +712,7 @@ async function iniciar(){
   // gravou alguma coisa enquanto via a sessão guardada? a leitura pode ter
   // saído antes da gravação: lê de novo, para a tela mostrar o que está no banco
   if(veioDoCache && escritas!==escritas0) await carregar();
+  if(typeof conferirVersao==="function") conferirVersao();   // NUC-04
   // F151 · a ocupação da próxima quarta, para o contador da barra
   if(agendaUrl() && agendaToken()) carregarAgenda("paulo").then(()=>montarSidebar()).catch(()=>{});
   // F236 · quem aplica as coletas vê na barra quantas esperam, sem abrir o Importar
