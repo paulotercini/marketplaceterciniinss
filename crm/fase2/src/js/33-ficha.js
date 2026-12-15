@@ -890,13 +890,15 @@ function temVoltar(){
 function hashLido(){ try{ return decodeURIComponent(location.hash||""); }catch(e){ return ""; } }   // function: lida na carga, antes desta linha
 function hashTela(){
   if(!voltarLigado()) return {};
-  const m = /^#([a-z_]+(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());
+  const m = /^#([a-z_][a-z_0-9]*(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());   // NAV-04 · aceita dígito (#quadro1)
   return m ? {v:m[1], c:m[2]} : {};
 }
 const linkFicha = cliId => location.pathname + location.search + "#" + visao + "/" + cliId;
+const _hashesEscritos = new Set();   // NAV-04 · endereços que o próprio CRM gravou; outro é troca à mão
 function marcarTela(){
   if(visao!==_telaAtual){ if(_telaAtual && !_voltandoTela && _telas.push(_telaAtual) > 30) _telas.shift(); _telaAtual = visao; _voltandoTela = false; }
   const h = "#" + visao + (clienteAberto ? "/" + clienteAberto : "");
+  _hashesEscritos.add(h);
   if(hashLido()!==h) try{ history.replaceState(history.state, "", h); }catch(e){}
 }
 function armarVoltar(){
@@ -929,6 +931,11 @@ window.addEventListener("popstate", e=>{
   if(!voltarLigado()) return;
   _voltarPop = Date.now();
   if(e.state && e.state.crm==="voltar") return;   // avançar: nada a fazer
+  // NAV-04 · endereço trocado à mão (ou link colado) na aba aberta: vai à tela e à ficha dele, sem dar o passo de voltar
+  if(!e.state && !_hashesEscritos.has(hashLido()) && typeof eu!=="undefined" && eu){
+    const {v, c} = hashTela();
+    if(v){ if(v!==visao) irPara(v); if(c && c!==clienteAberto && D.cliPorId && D.cliPorId.get(c)) abrirFicha(c); return setTimeout(armarVoltar, 0); }
+  }
   if(_voltarDesarmando){ _voltarDesarmando = false; return armarVoltar(); }
   Promise.resolve(voltarUmPasso()).finally(()=>setTimeout(armarVoltar, 0));
 });

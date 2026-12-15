@@ -1880,3 +1880,12 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - `pode_ver_honorarios()` (admin ou cargo advogado). Recepção lê, muda e apaga apenas parcela em aberto (apagar só se nunca recebida); pago e cancelado ficam fora. Assistente_ia sem acesso.
 - `pagamentos_log` gravado por gatilho (antes, depois, autor); sem escrita pela API; leitura só advogado/admin.
 - Recebimentos: seção "Registro de alterações" (advogado/admin), carregada ao abrir.
+
+### F1311 · Geral: lote G4, propostas 10-NAV e 11-VIS, primeira etapa (v15.82)
+- NAV-04: endereço trocado à mão ou link colado na aba aberta leva à tela e à ficha (popstate distingue o endereço que o CRM gravou); a tela aceita dígito (#quadro1).
+- VIS-36: título da aba com o nome da tela ("Ficha" quando há cliente aberto, sem nome de cliente no histórico do navegador).
+- VIS-16: aviso acima de janela, paleta e painel (`--z-janela` + 100).
+- VIS-18: hora vencida do Meu Dia com `--prox` e peso 600.
+- VIS-44: 24 avisos "rode o crm/fase2/....sql no Supabase" trocados por texto para o usuário.
+- VIS-50: flutuantes somem com o menu lateral aberto no celular. VIS-53: editor rico com 16 px no toque.
+- Teste f1311.js.
