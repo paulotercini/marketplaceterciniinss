@@ -20,7 +20,7 @@ async function balcaoJuntar(preId, cliId){
 // F542 · duas fichas da mesma pessoa viram uma: as anotações, os telefones, os campos que faltam e as linhas
 // presas ao cliente (casos, documentos, conversas, senhas, tarefas) passam à ficha com CPF; a outra fica
 // marcada (nao_cliente, fundido_para) e sai da pesquisa. Nada é apagado.
-// a lista das tabelas fica na função juntar_fichas_tabelas (migração f1291)
+// a lista das tabelas fica na função juntar_fichas_tabelas (migração f1294)
 async function juntarFichas(preId, cliId){
   const pre = D.cliPorId.get(preId), c = D.cliPorId.get(cliId);
   if(!pre || !c || preId===cliId) return false;

@@ -21,5 +21,5 @@ grant execute on function public.juntar_fichas_tabelas(uuid, uuid) to authentica
 
 -- 2. Versão mínima do CRM: aba aberta com versão anterior não grava (NUC-04). Subir este valor quando
 --    uma publicação mudar o formato do que se grava.
-insert into config_app (chave, valor) values ('versao_minima', '15.77')
+insert into config_app (chave, valor) values ('versao_minima', '15.78')
 on conflict (chave) do update set valor = excluded.valor, atualizado = now();

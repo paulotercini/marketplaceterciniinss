@@ -161,7 +161,7 @@ class Banco {
     // ── RPC ──
     m = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(caminho);
     if (m) { this.escritas.push({ m: metodo, t: "rpc:" + m[1] }); const f = this.rpc && this.rpc[m[1]];   // F619 · resposta própria do teste
-      // F1291 · juntar_fichas_tabelas, como a função do banco: todas as tabelas com cliente_id passam juntas
+      // F1294 · juntar_fichas_tabelas, como a função do banco: todas as tabelas com cliente_id passam juntas
       if (!f && m[1] === "juntar_fichas_tabelas") { const a = JSON.parse(corpoTxt || "{}"); let n = 0;
         for (const ls of Object.values(this.t)) for (const l of ls) if (l && l.cliente_id === a.p_de) { l.cliente_id = a.p_para; n++; }
         return json(200, n); }

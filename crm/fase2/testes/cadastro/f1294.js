@@ -1,6 +1,6 @@
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs");
-// F1291 · núcleo (lote G4): gravação recusada avisa, versão mínima trava a gravação, falha ao abrir não
+// F1294 · núcleo (lote G4): gravação recusada avisa, versão mínima trava a gravação, falha ao abrir não
 // desloga, CPF dos advogados vem de config_app. Dados fictícios.
 const D0 = __dirname;
 const { FIX, SESSAO } = require(D0 + "/fixturas");
