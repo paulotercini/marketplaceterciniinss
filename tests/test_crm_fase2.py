@@ -1798,3 +1798,10 @@ def test_datas_mudadas_no_todo():
     assert migrar.datas_mudadas_no_todo(mapa, banco) == [("a", "2026-12-10", "2026-12-15"), ("c", "2026-12-10", None)]
     # caso sem a chave todo_prazo (leitura parcial) não conta como data apagada
     assert migrar.datas_mudadas_no_todo({"casos": [{"id": "a"}]}, banco) == []
+
+
+def test_sem_data_no_todo():
+    # F1331 · sem "Concluir em" ou concluída no To Do; sem a chave (leitura parcial) não conta
+    mapa = {"casos": [{"id": "a", "todo_prazo": None}, {"id": "b", "todo_prazo": "2026-12-15"},
+                      {"id": "c", "todo_prazo": "2026-12-15", "fase": "encerrado"}, {"id": "d"}]}
+    assert migrar.sem_data_no_todo(mapa) == {"a", "c"}

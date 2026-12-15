@@ -1908,3 +1908,7 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - INT-04, INT-07, INT-10: `saude_integracoes()` ganhou DJEN, um item por portal (PAT, e-Recursos, PJe, e-SAJ, eproc) e cobertura do PAT em 30 dias.
 - NAV-01: novidade de caso sem ninguém vai também aos advogados. NAV-02/AUT-04: Favorável/Contrária na linha da novidade de decisão; contrária do INSS leva o caso à lista CRPS com tarefa do recurso (30 dias da ciência).
 - INT-06: `consentimentos`; gravar atendimento pede a autorização do cliente e registra aceite ou recusa.
+
+### F1331 · Meu Dia sem linha repetida do To Do e tarefa sem par concluída (v15.89, 15.12.2026)
+- Meu Dia: com tarefa aberta do caso na data do To Do, ou de hoje em diante, a linha "Prazo do Microsoft To Do" sai (mesma regra `tqCobreTodo` da F1230).
+- migrar.py `sem_data_no_todo()`: tarefa de anotação vencida, já levada ao To Do (`todo_lembrar`), de caso sem "Concluir em" ou concluído no To Do, é concluída (até 40 por rodada). Ids em `config_app.tarefas_sem_todo_concluidas` para desfazer. Cobre a cópia que a F1257 deixava aberta.
