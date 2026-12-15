@@ -366,7 +366,7 @@ def main():
     cs = correcoes(linhas, anteriores)
     modo = "corrigir" if CORRIGIR_DESDE and dia >= CORRIGIR_DESDE else "simular"
     nota = ""
-    if len(cs) > LIMITE:
+    if len(cs) > LIMITE and modo == "corrigir":
         nota = f" Correção suspensa: {len(cs)} itens passam do limite de {LIMITE} por rodada."
     elif cs and modo == "corrigir":
         for caso_id, campo, _a, depois in cs:
@@ -378,11 +378,12 @@ def main():
         nota = (f" Simulação: {len(cs)} itens seriam corrigidos (correção suspensa; conciliação final em 31/12)."
                 if not CORRIGIR_DESDE else
                 f" Simulação: {len(cs)} itens seriam corrigidos (correção liga em {CORRIGIR_DESDE[8:]}/{CORRIGIR_DESDE[5:7]}).")
-    resumo["correcao"] = {"modo": modo, "itens": len(cs), "limite": len(cs) > LIMITE}
+    travou = len(cs) > LIMITE and modo == "corrigir"
+    resumo["correcao"] = {"modo": modo, "itens": len(cs), "limite": travou}
     print(f"  correção ({modo}): {len(cs)} item(ns)")
-    if primeira or len(cs) > LIMITE:
+    if primeira or travou:
         # o relatório vai ao colaborador Claude; ao Paulo apenas quando o limite trava a correção
-        para = migrar._paulo_id(url, chave) if len(cs) > LIMITE else claude_id(url, chave)
+        para = migrar._paulo_id(url, chave) if travou else claude_id(url, chave)
         migrar._mencionar(url, chave, para, relatorio(resumo, hist) + nota)
     _rest("POST", "/rest/v1/config_app",
           [{"chave": "auditoria_todo", "valor": json.dumps(resumo, ensure_ascii=False)}],

@@ -127,6 +127,14 @@ def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     ("123.456.789-09 - 2ª parcela 500", 500.0),                     # o CPF sai, o valor fica
     ("16-99733-1234 Entrada 300", 300.0),
     ("Pago 50 em espécie, 373, falta o resto", 373.0),
+    ("pagou 2000 em março", 2000.0),                                # TDO-03 · ano só em contexto de data
+    ("Parcela 2000", 2000.0),
+    ("2ª parcela 2050", 2050.0),
+    ("entrada 1980 pago", 1980.0),
+    ("honorários 2000 - pago 10/12", 2000.0),
+    ("pago 2000 dia 10/12/2026", 2000.0),
+    ("6 parcelas de 2000", 2000.0),
+    ("Irá efetuar 6 pagamentos de 400 a partir de janeiro de 2025", 400.0),
 ])
 def test_valor_de_verdade_continua_sendo_lido(texto, valor):
     assert migrar.valor_do_item(texto) == valor

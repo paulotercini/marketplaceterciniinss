@@ -1383,7 +1383,9 @@ RE_URL = re.compile(r"\S+://\S*")
 RE_FONE = re.compile(r"\(?\b\d{2}\)?[\s.-]*9?\d{4}[\s.-]?\d{4}\b")
 RE_DIGITOS = re.compile(r"\d+(?:[./-]\d+)*")
 # TDO-03 · ano solto ou mês/ano ("concedido em 2026", "até janeiro de 2027", "a partir de 10/2023") não é valor
-RE_ANO = re.compile(r"\b(?:\d{1,2}/)?(?:19[5-9]\d|20\d{2})\b")
+# apenas no contexto de data: depois de mês por extenso, de "em", "até", "desde" ou de "MM/" ("pagou 2000" segue valor)
+RE_ANO = re.compile(r"(?:\b\d{1,2}/|\b(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\s+(?:de\s+)?"
+                    r"|\b(?:em|até|ate|desde)\s+)(?:19[5-9]\d|20\d{2})\b", re.I)
 VALOR_MAX = 500_000      # parcela acima disso é número lido como valor
 
 
@@ -1938,6 +1940,26 @@ def subir_rest(mapa):
     if n_desp:
         print(f"  despachados no CRM ainda sem ponte (data de volta mantida): {n_desp}")
 
+    # TDO-02 · trava de criação em massa, antes dos passos do Escritório (que gravam no cadastro): os casos novos ficam fora da rodada, e o Paulo é avisado uma vez por dia.
+    # Liberação do dia: config_app trava_massa_liberada com valor JSON "AAAA-MM-DD" (entre aspas).
+    segurar_massa, motivo = trava_criacao_em_massa(
+        [k for k in mapa.get("casos") or [] if k.get("origem_lista") != "💵 Pagamentos"], novas_tids, id_antes)
+    if segurar_massa:
+        dia = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat()
+        if _cfg_ler(url, chave, "trava_massa_liberada") == dia:
+            print(f"  trava de criação em massa liberada hoje: {motivo}")
+        else:
+            tirar_casos(mapa, segurar_massa)
+            print(f"  TRAVA de criação em massa: {motivo}; {len(segurar_massa)} caso(s) fora desta rodada")
+            try:   # o aviso não pode derrubar a rodada
+                if _cfg_ler(url, chave, "trava_massa_aviso") != dia:
+                    _cfg_gravar(url, chave, "trava_massa_aviso", dia)
+                    _mencionar(url, chave, paulo,
+                               f"Sincronização do To Do: {motivo}. Os casos novos não foram criados. "
+                               "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje.")
+            except Exception as e:   # noqa: BLE001
+                print(f"  aviso da trava não gravado ({type(e).__name__})")
+
     # A LISTA 💵 PAGAMENTOS É A ABA PAGAMENTOS DO CLIENTE, NÃO UM CASO.
     # Mesmo princípio de 🙏 Aposentadorias Futuras -> aba 🔔 Lembretes: lista do
     # To Do não vira processo. Uma tarefa criada direto na lista de pagamentos
@@ -2190,22 +2212,6 @@ def subir_rest(mapa):
               f"{len(mapa['lembretes'])} lembrete(s) de Aposentadorias Futuras "
               "esperando o schema_por_em_dia.sql")
         mapa["lembretes"] = []
-
-    # TDO-02 · trava de criação em massa: os casos novos ficam fora da rodada, e o Paulo é avisado uma vez por dia.
-    # Liberação do dia: config_app trava_massa_liberada com valor JSON "AAAA-MM-DD" (entre aspas).
-    segurar_massa, motivo = trava_criacao_em_massa(mapa.get("casos") or [], novas_tids, id_antes)
-    if segurar_massa:
-        dia = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat()
-        if _cfg_ler(url, chave, "trava_massa_liberada") == dia:
-            print(f"  trava de criação em massa liberada hoje: {motivo}")
-        else:
-            tirar_casos(mapa, segurar_massa)
-            print(f"  TRAVA de criação em massa: {motivo}; {len(segurar_massa)} caso(s) fora desta rodada")
-            if _cfg_ler(url, chave, "trava_massa_aviso") != dia:
-                _cfg_gravar(url, chave, "trava_massa_aviso", dia)
-                _mencionar(url, chave, paulo,
-                           f"Sincronização do To Do: {motivo}. Os casos novos não foram criados. "
-                           "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje.")
 
     # anti-eco: o que o app já criou (poucas linhas — só origem='app', mas o
     # dia em que passarem de 1000 o corte silencioso duplicaria os blocos)
