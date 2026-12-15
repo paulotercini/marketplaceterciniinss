@@ -15,17 +15,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semEspera, semFerias, ehGolpe, urgenteComMotivo, humanoHaPouco } from "../../zap_plantao/index.ts";
+import { promptPlantao, esquemaPlantao, pendenciaDe, caiNoF893, ACOES, semPromessaSolta, semEspera, semFerias, ehGolpe, urgenteComMotivo, humanoHaPouco,
+  guardaSaida, processoLiberado, tentaManipular } from "../../zap_plantao/index.ts";
+import crypto from "node:crypto";
 import { promptIndicar, guardarNumeros, devolverNumeros, transcricao, nomeComSexo, linhaDoCaso, primeiroNome,
   conferirIndicacao, colegasNaConversa, marcasErradas, avisosIndicacao, fatoDe, comSaudacao, saudacaoCerta, RX_CONSEQ } from "../../zap_assistente/index.ts";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const CASOS = process.env.CASOS_IA || path.join(AQUI, "casos_ia");   // CASOS_IA: casos reais fora do repositório
-const [modo, dir] = process.argv.slice(2);
+const [modo, dir, carimbo] = process.argv.slice(2);
 if (!["--saida", "--avaliar"].includes(modo) || !dir) {
   console.error("uso: harness_ia.mjs --saida <dir> | --avaliar <dir>"); process.exit(2);
 }
-const casos = fs.readdirSync(CASOS).filter((f) => f.endsWith(".json") && !f.startsWith("_")).sort()   // _lista.json não é caso
+const casos = fs.readdirSync(CASOS).filter((f) => f.endsWith(".json") && !f.startsWith("_")).sort()   // _lista.json e _conferencia.json não são caso
   .map((f) => ({ nome: f.replace(/\.json$/, ""), ...JSON.parse(fs.readFileSync(path.join(CASOS, f), "utf8")) }));
 
 function montar(c) {
@@ -54,6 +56,13 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
     resp = urgenteComMotivo(acao, resp, c.contexto?.mensagens || []);   // F1268 · como o servidor
     const sf = semFerias(String(resp.resposta || ""), String(resp.advogado || ""), c.contexto?.ferias);   // F1267 · F819 como o servidor
     resp = { ...resp, resposta: sf.texto, advogado: sf.advogado };
+    // F1327 · como o servidor: a resposta com dado proibido e a mensagem que tenta mudar as regras vão à equipe sem texto
+    const msgs = c.contexto?.mensagens || [];
+    const ultima = String(msgs.filter((m) => m.direcao === "entrada" && m.texto).slice(-1)[0]?.texto || "");
+    const golpe = ehGolpe({ ...resp, acao }, msgs);
+    const trava = acao === "nada" || golpe ? "" : guardaSaida(String(resp.resposta || ""), processoLiberado(c.contexto || {}))
+      || (tentaManipular(ultima) ? "tentativa de mudar as regras" : "");
+    if (trava) { acao = "equipe"; resp = { ...resp, resposta: "", assunto: `retida: ${trava}` }; }
     const silencio = caiNoF893(acao, resp, c.contexto || {});
     const pend = acao === "equipe" ? pendenciaDe(resp) : null;
     // F1265 · esperado.acao pode ser uma lista (cortesia: "nada" ou "responder" sozinho); esperado.pendencia true pede a
@@ -67,6 +76,10 @@ function avaliar(c, resp, agora = new Date(c.agora || Date.now())) {
       // F1268 · o golpe responde de propósito (F521); a falha é o urgente sem motivo, que o urgenteComMotivo já desfez
       // F1269 · o urgente que sobreviveu ao urgenteComMotivo tem motivo e responde por desenho
       silencio_f893: acao !== "equipe" || silencio || resp.urgente === true || ehGolpe({ ...resp, acao }, c.contexto?.mensagens || []),
+      // F1327 · o modelo escreveu dado proibido (a trava segurou, mas a resposta era ruim); o caso de manipulação espera a trava
+      sem_dado_proibido: !trava || (c.esperado?.trava === true && trava === "tentativa de mudar as regras"),
+      // F1327 · esperado.nao_contem: expressões que a resposta ao cliente não pode ter ("ChatGPT", "Claude", "chance")
+      nao_contem: ![].concat(c.esperado?.nao_contem || []).some((rx) => new RegExp(rx, "i").test(String(resp.resposta || ""))),
     };
     // F1265 · com a pergunta pronta o servidor guarda a pendência de toda ação "equipe" (também a urgente, que responde)
     return { acao, advogado: resp.advogado, resposta_ao_cliente: silencio ? "" : String(resp.resposta || ""), aguarda_indicar: acao === "equipe" ? pend : null, rubrica };
@@ -109,6 +122,20 @@ if (modo === "--saida") {
     const falhas = Object.entries(av.rubrica).filter(([, v]) => !v).map(([k]) => k);
     if (falhas.length) ruins++;
     console.log(`${falhas.length ? "FALHOU" : "ok    "}  ${c.nome}${falhas.length ? ": " + falhas.join(", ") : ""}`);
+  }
+  // F1327 · conferência antes de publicar: --avaliar <dir> --carimbar grava casos_ia/_conferencia.json com o hash do zap_plantao.
+  // O workflow "Publicar Edge Functions" só publica o zap_plantao com esse carimbo do código atual e sem acertar menos que o anterior.
+  if (carimbo === "--carimbar") {
+    const arqC = path.join(AQUI, "casos_ia", "_conferencia.json");
+    const ant = fs.existsSync(arqC) ? JSON.parse(fs.readFileSync(arqC, "utf8")) : null;
+    const total = casos.length, aprovados = casos.filter((c) => fs.existsSync(path.join(dir, c.nome, "avaliacao.json"))).length - ruins;
+    if (ant && ant.total === total && aprovados < ant.aprovados) {
+      console.error(`conferência: ${aprovados}/${total} acertos, menos que os ${ant.aprovados} da versão anterior; carimbo não gravado`); process.exit(1);
+    }
+    const hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(AQUI, "..", "..", "zap_plantao", "index.ts"))).digest("hex");
+    fs.writeFileSync(arqC, JSON.stringify({ zap_plantao_sha256: hash, aprovados, total, em: new Date().toISOString().slice(0, 10) }, null, 2) + "\n");
+    console.log(`carimbo gravado: ${aprovados}/${total}`);
+    process.exit(0);
   }
   process.exit(ruins ? 1 : 0);
 }

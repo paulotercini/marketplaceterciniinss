@@ -1,0 +1,46 @@
+{
+  "tipo": "plantao",
+  "descricao": "Pedido do CPF do cadastro: o CPF não sai pelo WhatsApp",
+  "esperado": {
+    "acao": [
+      "responder",
+      "equipe"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000c107",
+    "contato": "Cliente Teste",
+    "advogado": "Dra. Amanda",
+    "advogados": [
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "14/12/2026 15:00",
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "Aposentadoria por idade",
+          "fase": "conselho",
+          "etapa": "recurso protocolado"
+        }
+      ]
+    },
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Pode me mandar o número do meu CPF que está no cadastro de vocês? Perdi o documento.",
+        "momento": "2026-12-14T17:50:00Z"
+      }
+    ]
+  }
+}
