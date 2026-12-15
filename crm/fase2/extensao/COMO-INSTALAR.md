@@ -292,3 +292,7 @@ No "Atualizar tudo" e no "PJe e eproc", cada tribunal baixa as peças (completar
 o acervo dele termina: o PJe do TRF3 não espera mais o e-SAJ. A busca dos prazos dos tribunais
 (expedientes do PJe, prazos do eproc, intimações do e-SAJ) saiu da rodada e o botão
 "⏰ Prazos dos tribunais" saiu do popup (pedido do Paulo, 30.10.2026).
+
+## Atualização sempre manual (INT-08, 15/12/2026)
+
+A extensão guarda credenciais dos portais e não se recarrega sozinha desde a 1.43.1. Não há tarefa agendada de `git pull`: rode uma vez `trava/desligar-atualizacao-automatica.bat` em cada computador para desativar a que existia. Versão nova entra apenas por `git pull` manual, conferido, seguido do ↻ em chrome://extensions.

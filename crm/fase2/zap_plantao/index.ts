@@ -2257,8 +2257,10 @@ async function origemOk(req: Request) {
       return r.ok ? (await r.json())[0] : null;
     } catch { return null; }
   };
-  const [s, e] = await Promise.all([ler("funcoes_segredo?select=segredo&id=eq.1"), ler("config_app?select=valor&chave=eq.zap_fn_segredo")]);
-  const v = conferirSegredo(req.headers.get("x-crm-segredo"), s?.segredo ?? null, e?.valor === "sim");
+  // W1 · ZAP-01 (auditoria 14.12.2026): o plantão sempre exige o segredo, sem depender da chave geral do F515,
+  // porque a porta antecipar e a cobrança enviam mensagem real a clientes
+  const s = await ler("funcoes_segredo?select=segredo&id=eq.1");
+  const v = conferirSegredo(req.headers.get("x-crm-segredo"), s?.segredo ?? null, true);
   if (v.aviso) console.log(`F515 · chamada ${v.aviso} (x-crm-segredo)`);
   return v.ok;
 }

@@ -715,12 +715,7 @@ chrome.runtime.onInstalled.addListener(armarRemoto);
 chrome.runtime.onStartup.addListener(armarRemoto);
 chrome.alarms.onAlarm.addListener(async a => {
   if (a.name !== 'remoto' || rodadaEmCurso) return;
-  // a tarefa agendada do notebook faz o git pull; os arquivos no disco mudam e a extensão carregada, não.
-  // O manifesto lido do disco com versão diferente da carregada pede a recarga (fora de rodada).
-  try {
-    const noDisco = await (await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' })).json();
-    if (noDisco.version !== chrome.runtime.getManifest().version) return chrome.runtime.reload();
-  } catch (e) {}
+  // INT-08 (15.12.2026): sem recarga automática. Código novo entra apenas pelo ↻ manual em chrome://extensions.
   let pedido;
   // pedido com mais de 10 min não roda: o notebook ligado no dia seguinte não é surpreendido
   try { [pedido] = await API.pedidos(`?tipo=eq.entrar&estado=eq.pendente&criado=gte.${haDias(10 / 1440)}&order=criado.desc&limit=1`); }

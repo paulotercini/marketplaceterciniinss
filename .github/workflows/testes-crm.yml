@@ -73,7 +73,7 @@ jobs:
           psql -q -v ON_ERROR_STOP=1 -d base <<'SQL'
           create role anon; create role authenticated; create role service_role bypassrls;
           create schema auth;
-          create table auth.users(id uuid primary key, email text);
+          create table auth.users(id uuid primary key, email text, banned_until timestamptz);
           create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
           create schema extensions; create extension unaccent schema extensions; create extension pgcrypto;
           create schema storage;
