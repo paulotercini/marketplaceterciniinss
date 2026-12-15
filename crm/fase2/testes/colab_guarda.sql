@@ -14,7 +14,8 @@ select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-0000000000e1
 insert into t_res select 'ativo passa', pg_temp.tenta('select public.exigir_colaborador_ativo()') = 'ok';
 select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-0000000000e2', false);
 insert into t_res select 'inativo recusado', pg_temp.tenta('select public.exigir_colaborador_ativo()') like 'erro: acesso negado%';
-insert into t_res select 'inativo recusado em função guardada', pg_temp.tenta('select public.zap_situacao(null)') like 'erro: acesso negado%';
+insert into t_res select 'inativo recusado em função guardada', pg_temp.tenta('select public.' || (select proname from pg_proc
+  where prosrc ~ 'F1291-guarda' and pronargs = 0 and prolang = (select oid from pg_language where lanname = 'plpgsql') limit 1) || '()') like 'erro: acesso negado%';
 select set_config('request.jwt.claim.sub', '', false);
 \set QUIET off
 select case when ok then 'ok      ' else 'FALHOU  ' end || nome from t_res;
