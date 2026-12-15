@@ -202,10 +202,10 @@ FAMILIAS.forEach(([ben], i) => {
   conf(`e termina no próximo passo (${JSON.stringify(txt.slice(-46))})`,
     /Próximo passo: Pronto para o protocolo no INSS\.$/.test(txt));
   conf("o atendimento fica marcado na triagem do cliente, com data e autor",
-    escritos.some(x => x.t === "clientes" && x.corpo.triagem
-      && x.corpo.triagem.atendimento && x.corpo.triagem.atendimento.quem === EU
-      && x.corpo.triagem.atendimento.conferidos === 3
-      && x.corpo.triagem.atendimento.passos === 14));
+    // F1324 · a triagem mora em campos.triagem (a coluna clientes.triagem não existe)
+    escritos.some(x => { const tr = x.t === "clientes" && x.corpo.campos && x.corpo.campos.triagem;
+      return tr && !("triagem" in x.corpo) && tr.atendimento && tr.atendimento.quem === EU
+      && tr.atendimento.conferidos === 3 && tr.atendimento.passos === 14; }));
 
   // cliente sem caso: avisa em vez de gravar
   // F24 mudou a regra: sem caso a triagem AGORA encerra normalmente — o

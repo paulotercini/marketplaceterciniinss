@@ -239,8 +239,9 @@ export function conferirIndicacao(saida: string, entrada: string, permitidos: { 
   // F1269 · a indicação que pede o endereço (o do cliente) não isenta o do escritório: trocar um pelo outro é sobra
   // F1272 · "aguardo a senhora" pede presença; a indicação que pede o endereço do cliente e também a presença mantém a isenção
   // enquanto a saída ainda pede o endereço do cliente (o que não é "nosso endereço" nem "endereço do escritório")
-  saida = /\b(?:passar|vir|venha|comparec\w*|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento|aguard\w*\s+(?:a\s+senhora|o\s+senhor|voces?))\b/.test(semAcento(entrada)) &&
+  saida = /\b(?:passar|vir|venha|comparec\w*|(?:ir|va|vai|ira)\s+(?:ate\s+o|ao)\s+escritorio|traz\w*|traga|deix\w*|retir\w*|buscar|aqui|assinar|atendimento|aguard\w*\s+(?:a\s+senhora|o\s+senhor|voces?))\b/.test(semAcento(entrada)) &&
     (!/\bendereco\b/.test(semAcento(entrada)) || /(?<!nosso )\bendereco\b(?! (?:do|deste) escritorio)/.test(semAcento(original))) ? original.replace(RX_FIXO_ESCRITORIO, " ") : original;
+  // F1325 · "pode ir até o escritório" também pede presença (pedido do Paulo, 15.12.2026)
   // F1273 · "semana que vem" e "na outra semana" são a "próxima semana"
   const semana = (t: string) => semAcento(t).replace(/\b(?:semana que vem|(?:na )?outra semana)\b/g, "proxima semana");
   const ent = semana(entrada), sai = semana(saida);

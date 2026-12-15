@@ -118,13 +118,13 @@ FIX.casos[0] = { ...FIX.casos[0], titulo: "Auxílio por incapacidade temporária
   await p.click(".mapa-raiz");
   await p.waitForTimeout(300);
   const nota = escritos.find(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u));
-  conf("a anotação do ramo é a nota do ponto na triagem", nota && nota.corpo.triagem && nota.corpo.triagem.inc_carencia
-    && nota.corpo.triagem.inc_carencia.nota === "complementar a competência de 03/2024 antes do pedido");
+  conf("a anotação do ramo é a nota do ponto na triagem", nota && nota.corpo.campos?.triagem && nota.corpo.campos?.triagem.inc_carencia
+    && nota.corpo.campos?.triagem.inc_carencia.nota === "complementar a competência de 03/2024 antes do pedido");
   escritos.length = 0;
   await p.click('.mapa-fatos .mapa-resp button:first-child');
   await p.waitForTimeout(300);
   const resp = escritos.find(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u));
-  conf("responder o ponto no mapa grava a triagem", resp && resp.corpo.triagem.inc_carencia.estado === "ok");
+  conf("responder o ponto no mapa grava a triagem", resp && resp.corpo.campos?.triagem.inc_carencia.estado === "ok");
   rs = await ramos();
   conf("a resposta de quem atende vale sobre a leitura, com a anotação na frase", r("inc_carencia").est === "est-ok"
     && /sem pendência: complementar a competência/.test(r("inc_carencia").t));

@@ -1020,7 +1020,7 @@ function qualResumo(q){
 }
 // o bloco que vai à Identificação, ao Primeiro atendimento, à Análise de Direito e a Documentos
 function blocoManutencao(c, onde){
-  if(D.qualidade===null) return `<p class="meio-sub mq-falta">Rode o crm/fase2/schema_qualidade.sql no Supabase para usar a Manutenção da Qualidade de Segurado.</p>`;
+  if(D.qualidade===null) return `<p class="meio-sub mq-falta">A Manutenção da Qualidade de Segurado ainda não está instalada no banco; avise o administrador.</p>`;
   const qs = qualidadeDe(c.id);
   const intro = onde==="pa" ? "Sem direito a benefício hoje? Combine com o cliente como manter a qualidade de segurado; o parecer é dado na Análise de Direito."
     : onde==="analise" ? "O parecer: como o cliente paga o INSS para não perder a qualidade de segurado. Fica no cadastro dele, com o aviso pelo WhatsApp."
@@ -1081,7 +1081,7 @@ async function salvarQualidade(cliId, id, onde){
       Object.assign((D.qualidade||[]).find(x=>x.id===id)||{}, corpo); }
     else { const [q] = await api(`/rest/v1/qualidade_planos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
       if(q) (D.qualidade = D.qualidade||[]).push(q); novo = q||null; }
-  }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_qualidade.sql no Supabase (a versão nova)" : "Não foi possível guardar o plano — tente de novo"); }
+  }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível guardar o plano — tente de novo"); }
   fecharCaixa(); aviso(corpo.aviso_zap ? "Plano guardado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento" : "Plano guardado", false);
   if(clienteAberto) repintarFicha();
   if(depois) depois(novo);   // F1180 · a Futura com contribuição repõe o seu Desfazer, que também encerra o plano novo

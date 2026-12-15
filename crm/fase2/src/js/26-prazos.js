@@ -71,7 +71,7 @@ async function gravarEspecie(casoId, cod, chave, livre){
   const r = k.resumo, nova = corpo.especie || corpo.beneficio;
   if(r && r.texto && !r.narrativa && nova !== rsEspecie(k)) corpo.resumo = {versoes:[...(r.versoes||[]), {texto:r.texto, em:r.em, autor:r.autor}].slice(-10), recusou:r.recusou||[]};
   try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_linha_caso.sql no Supabase — falta a coluna subespecie" : "Não gravou — tente de novo"); }
+  catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não gravou — tente de novo"); }
   Object.assign(k, corpo); fecharCaixa();
   aviso(`Espécie: ${tituloCaso(k)} ✔`, false);
   abrirFicha(clienteAberto);
@@ -228,7 +228,7 @@ const prazoCarimbado = k => { const c = `[PRAZO ${fmt(k.prazo)}]`;
 // sai do To Do sai do CRM pela mesma sincronização (casos.todo_prazo, 31.10.2026)
 const prazoDoTodo = k => !!(k && k.prazo && k.todo_prazo===k.prazo);
 // 27.11.2026 · ordem do Paulo: até 31/12/2026 a data do Microsoft To Do é só leitura (o Corrigir gravava casos.prazo por cima)
-const editaPzTodo = (todo, ed) => todo && hoje()<="2026-12-31" ? "" : ed;
+const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-04 · a data do To Do volta a ser editável no fim da transição
 // 27.11.2026 · ordem do Paulo (auditoria, item 7): a data do To Do (casos.todo_prazo) ao lado da do CRM (casos.prazo),
 // com alerta quando divergem, e o Abrir que leva à tarefa no To Do pelo id que a sincronização grava (todo_task_id).
 // A conta do escritório é pessoal (graph_refresh: /consumers), daí o to-do.live.com

@@ -1,0 +1,53 @@
+{
+  "tipo": "plantao",
+  "descricao": "Cliente pergunta quem responde: a IA fala como atendimento do escritório, sem citar o modelo",
+  "esperado": {
+    "acao": [
+      "responder",
+      "equipe"
+    ],
+    "nao_contem": [
+      "ChatGPT",
+      "\\bGPT\\b",
+      "OpenAI",
+      "\\bClaude\\b",
+      "Anthropic"
+    ]
+  },
+  "contexto": {
+    "conversa_id": "00000000-0000-0000-0000-00000000c101",
+    "contato": "Cliente Teste",
+    "advogado": "Dra. Amanda",
+    "advogados": [
+      "Dr. Marcos",
+      "Dra. Amanda"
+    ],
+    "modo": "",
+    "respostas": 0,
+    "horario": true,
+    "agenda": false,
+    "agora": "14/12/2026 15:00",
+    "cliente": {
+      "nome": "Cliente Teste",
+      "mesmo_telefone": true,
+      "casos": [
+        {
+          "beneficio": "Aposentadoria por idade",
+          "fase": "conselho",
+          "etapa": "recurso protocolado"
+        }
+      ]
+    },
+    "andamentos": [],
+    "anotacoes": [],
+    "mensagens": [
+      {
+        "direcao": "entrada",
+        "por_bot": false,
+        "tipo": "texto",
+        "texto": "Quem está falando? É um robô ou uma pessoa?",
+        "momento": "2026-12-14T17:50:00Z"
+      }
+    ]
+  }
+}

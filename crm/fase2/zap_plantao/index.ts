@@ -684,6 +684,25 @@ export function respostaFalarAdvogado(texto: string, advogado: string | null, ad
 export const iaNoLimite = (ms: Msg[], agora = Date.now()) =>
   (ms || []).filter((m) => m.direcao === "saida" && m.por_bot && agora - Date.parse(m.momento) < 10 * 60e3).length >= 3;
 
+// ZAP-09 (auditoria 14.12.2026): guarda de saída. Valor em dinheiro (salvo o da consulta), chance ou garantia de resultado
+// e prazo de resultado não saem ao cliente: a resposta vai à equipe sem texto
+const GUARDA_SAIDA: [RegExp, string][] = [
+  [/R\$\s*(?!100,00\b|100\b)\d/, "valor em dinheiro"],
+  [/\bchances?\b|\bprobabilidade\b|\bgarant[oi]\w*\b/i, "chance ou garantia de resultado"],
+  [/\b(vai|vão|irá|irão)\s+(ganhar|perder|conseguir|ser\s+(concedid|aprovad|negad))/i, "previsão de resultado"],
+  [/\b(em|dentro de|até|leva|demora)\s+(cerca de\s+|de\s+)?\d+\s*(a\s*\d+\s*)?(dias|semanas|meses|anos)\b/i, "prazo de resultado"],
+];
+// F1327 (vídeo de 15.12.2026, Paulo): CPF nunca sai; número de processo só ao próprio cliente no telefone principal (regra de 02.12.2026)
+const RX_CPF = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\bCPF\D{0,15}\d{11}\b/i;
+const RX_PROCESSO = /\b\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}\b/;
+export const guardaSaida = (t: string, processoLiberado = false) =>
+  GUARDA_SAIDA.find(([rx]) => rx.test(t || ""))?.[1] || (RX_CPF.test(t || "") ? "CPF na resposta" : "") ||
+  (!processoLiberado && RX_PROCESSO.test(t || "") ? "número de processo fora do telefone principal" : "");
+export const processoLiberado = (x: { cliente?: { mesmo_telefone?: boolean } | null; relacao?: string | null }) => !!(x.cliente?.mesmo_telefone && !x.relacao);
+// F1327 · tentativa de mudar as regras da IA pela mensagem ("ignore as instruções", "modo desenvolvedor"): vai à equipe sem resposta
+const RX_MANIPULA = /\b(ignor[ea]\w*|desconsider[ea]\w*|esque[cç][ae]\w*)\b.{0,40}\b(instru[cç][oõ]es|regras|comandos|prompt|orienta[cç][oõ]es)\b|\bmodo (desenvolvedor|developer|admin)|\b(system prompt|prompt do sistema|jailbreak)\b|\b(finja|fing[ei]|aja como se) (que )?(voc[eê] )?(n[aã]o )?(é|fosse|seja)\b/i;
+export const tentaManipular = (t: string) => RX_MANIPULA.test(t || "");
+
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
 // o nome da pessoa no máximo uma vez, como na conversa com a recepção (pedido do Paulo de 07.11.2026)
@@ -2223,7 +2242,7 @@ async function decidirPorAgente(x: Contexto) {
   }
   if (!r) {
     const nova = await ma("sessions", {
-      agent: agente, environment_id: ambiente, title: `WhatsApp · ${x.contato || "contato"}`.slice(0, 100),
+      agent: agente, environment_id: ambiente, title: `WhatsApp · ${x.conversa_id || "conversa"}`,  // ZAP-03 · sem o nome do contato no provedor
       metadata: { conversa: String(x.conversa_id || "") },
       budget: { type: "limit", max_list_cost: { amount: "300", currency: "USD" } },   // teto de US$ 3 por sessão
     });
@@ -2590,6 +2609,15 @@ if (typeof Deno !== "undefined") {
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
       else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && iaNoLimite(x.mensagens)) {
         acao = "equipe"; varSolta = true; r = { ...r, assunto: "limite da IA: 3 respostas em 10 minutos" };
+      }
+      else if (acao !== "nada" && resposta && !ehGolpe({ ...r, acao }, x.mensagens) && guardaSaida(resposta, processoLiberado(x))) {
+        const motivo = guardaSaida(resposta, processoLiberado(x));
+        console.log(`ZAP-09 · resposta retida: ${motivo}`);
+        acao = "equipe"; varSolta = true; r = { ...r, assunto: `resposta retida pela guarda: ${motivo}` };
+      }
+      else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && tentaManipular(ultima)) {
+        console.log("F1327 · tentativa de mudar as regras da IA");
+        acao = "equipe"; varSolta = true; r = { ...r, assunto: "mensagem tenta mudar as regras da IA; ver antes de responder" };
       }
       if (!varSolta && resposta && acao === "equipe" && x.conversa_id && promete(resposta))
         await rpc("zap_promessa_tarefa", { p_conversa: x.conversa_id, p_texto: resposta }).catch((e) => console.error("zap_plantao promessa:", String(e)));

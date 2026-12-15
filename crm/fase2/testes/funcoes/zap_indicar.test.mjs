@@ -21,6 +21,8 @@ assert.deepEqual(conferirIndicacao("Atendemos na Rua Rui Barbosa, nº 663.", IND
 assert.deepEqual(conferirIndicacao("Aguardo a senhora na Rua Rui Barbosa, 663.", "Aguardo a senhora.", nomes).sobram, []);
 assert.deepEqual(conferirIndicacao("Aguardo o senhor na Rua Rui Barbosa, 663.", "aguardamos o senhor", nomes).sobram, []);
 assert.deepEqual(conferirIndicacao("Aguardo o retorno da senhora na Rua Rui Barbosa, 663.", "Aguardo o retorno da senhora.", nomes).sobram, ["663"]);
+assert.deepEqual(conferirIndicacao("Pode ir até o escritório, na Rua Rui Barbosa, 663, que ajudamos a enviar.", "Sim, pode ir até o escritório que eles ajudam a enviar.", nomes).sobram, []);   // F1325
+assert.deepEqual(conferirIndicacao("Pode ir até a agência; o escritório fica na Rua Rui Barbosa, 663.", "Pode ir até a agência.", nomes).sobram, ["663"]);   // F1325 · ir a outro lugar não isenta
 assert.deepEqual(conferirIndicacao("Pode deixar os documentos na Rua Rui Barbosa, 663.", "Pode deixar os documentos aqui.", nomes).sobram, []);
 { const s = conferirIndicacao("Venha às 18h30. Atendemos das 7h às 17h, na Rua Rui Barbosa, 663.", "Atendimento hoje às 18h30.", nomes).sobram;
   assert.ok(s.includes("7") && s.includes("17") && !s.includes("663"), JSON.stringify(s)); }

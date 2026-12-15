@@ -127,7 +127,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const txt = s => p.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, " ").trim()).join(" | "), s);
   const abas = () => p.evaluate(() => [...document.querySelectorAll(".mt")].filter(b => b.offsetParent).map(b => b.textContent.trim()));
   const selo = () => txt("#detalhe .cli-st");
-  const avisoTxt = () => p.evaluate(() => (document.getElementById("aviso") || {}).textContent || "");
+  const avisoTxt = () => p.evaluate(() => ["aviso", "aviso-extra"].map(id => (document.getElementById(id) || {}).textContent || "").join(" "));   // VIS-03 · com Desfazer na tela, o aviso novo vai ao #aviso-extra
 
   // E · aposentadoria futura sem plano: abre na unidade
   await abrir(E);

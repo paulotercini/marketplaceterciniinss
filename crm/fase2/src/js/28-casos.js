@@ -104,7 +104,7 @@ async function lcGuardarData(casoId){
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(k, corpo); fecharCaixa();
   aviso(`${rot} guardada ✔`, false); repintarFicha();
 }
@@ -378,7 +378,7 @@ async function mudarGratuidade(casoId, v){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const novo = k.gratuidade===v ? null : v;
   try{ await patchCaso(casoId, {gratuidade: novo}); histCaso(k, {gratuidade: novo}); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_gratuidade.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.gratuidade = novo; repintarFicha();
 }
 // F236 · o título da tarefa do To Do quando não é só o nome do cliente ("Renegociar empréstimo do banco")
@@ -960,7 +960,7 @@ async function trGravar(k, t, etapa){
   histCaso(k, {trilha:t, ...(etapa!==undefined?{etapa}:{})});
   k.trilha = t; if(etapa!==undefined) k.etapa = etapa;
   try{ await patchCaso(k.id, {trilha:t, ...(etapa!==undefined?{etapa}:{})}); }
-  catch(e){ Object.assign(k, antes); aviso("Não gravou — rode o crm/fase2/schema_trilha.sql no Supabase"); return false; }
+  catch(e){ Object.assign(k, antes); aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   return true;
 }
 async function trRito(casoId, fase, rito){
@@ -1181,7 +1181,7 @@ async function lcGuardarNb(casoId){
   if(nbsDoCaso(k).some(n=>soDig(n)===soDig(v))) return aviso("Este NB já está no caso");
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), v]} : {nb:v};
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(k, corpo); fecharCaixa(); aviso("NB guardado ✔", false); repintarFicha();
 }
 function lcNovoNup(casoId){
@@ -1226,7 +1226,7 @@ async function lcGuardarFixo(casoId){
   const lembrar_em = document.getElementById("lc-fx-data").value || null;
   const fixo = texto ? {texto, lembrar_em, por:eu.id, em:new Date().toISOString()} : null;
   try{ await patchCaso(casoId, {fixo}); histCaso(k, {fixo}); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.fixo = fixo; fecharCaixa();
   aviso(fixo?"Comentário fixado no caso":"Comentário fixo retirado", false);
   repintarFicha();

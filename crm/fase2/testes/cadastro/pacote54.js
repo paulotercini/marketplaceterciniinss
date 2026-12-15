@@ -128,8 +128,8 @@ FIX.documentos_beneficio = [...FIX.documentos_beneficio,
   await p.waitForTimeout(400);
   conf("a resposta grava na triagem (empregado desde 03/2015)",
     escritos.some(x => x.m === "PATCH" && x.t === "clientes" &&
-      ((x.corpo.triagem || {}).vinculo || {}).tipo === "empregado" &&
-      (x.corpo.triagem.vinculo.desde === "2015-03")));
+      ((x.corpo.campos?.triagem || {}).vinculo || {}).tipo === "empregado" &&
+      (x.corpo.campos?.triagem.vinculo.desde === "2015-03")));
   // triagem encerrada (memória) para abrir a mesa e registrar a análise
   await p.evaluate(cli => { const c = D.cliPorId.get(cli);
     c.triagem = { ...(c.triagem || {}), atendimento: { em: hoje(), quem: eu.id, passos: 8, conferidos: 8 } };

@@ -79,7 +79,9 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   const cards = await p.$$eval("#zap-painel .zp-card:not(.zp-conv-cel)", es => es.map(e => e.textContent));
   conf("o clique no nome abre a ficha na tela de 1100 px", await p.$eval("#zap-painel", e => getComputedStyle(e).display !== "none"));
   conf("a primeira ficha é a de quem fala", /Ficha do cliente/.test(cards[0]) && cards[0].includes("Rosa Fictícia Lima"));
-  // F354 · CPF inteiro, a senha do Meu INSS à vista, o que se espera do cliente e o último andamento
+  // F354 · CPF inteiro; ZAP-07 · senha mascarada até o Mostrar, que registra o ver
+  conf("a senha começa mascarada", !(await p.$eval("#zap-painel", e => e.textContent)).includes("Senha@Ficticia1") && !escritas.some(e => /credencial_vis/.test(e.u)));
+  await p.click("[data-zp-senha]").catch(() => {});
   await p.waitForFunction(() => /Senha@Ficticia1/.test(document.getElementById("zap-painel").textContent), null, { timeout: 5000 }).catch(() => {});
   const painel = await p.$eval("#zap-painel", e => e.textContent);
   conf("o CPF aparece inteiro", painel.includes("111.222.333-96"));

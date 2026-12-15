@@ -26,6 +26,7 @@ SCOPE = "Tasks.ReadWrite offline_access"
 TOKENS_PATH = pathlib.Path("graph_tokens.json")
 # crachá vencido ou revogado: só um login humano resolve
 EXPIRADO = ("invalid_grant", "invalid_client", "unauthorized_client")
+INSTAVEL = ("server_error", "temporarily_unavailable")
 
 REFAZER = (
     "O crachá da Microsoft não vale mais. Para refazer:\n"
@@ -83,6 +84,20 @@ def guardar_token(tok):
         print(f"::warning::não consegui guardar o refresh_token novo: {e}")
 
 
+def marcar_estado(ok, codigo=""):
+    """F1320 (TDO-15): grava config_app.graph_estado para a Saúde das integrações distinguir
+    credencial recusada pela Microsoft (ok=false) de rodada que nem chegou a rodar."""
+    if not tem_banco():
+        return
+    try:
+        _banco("POST", "config_app",
+               {"chave": "graph_estado", "valor": json.dumps(
+                   {"ok": ok, "codigo": codigo, "em": datetime.now(timezone.utc).isoformat()})},
+               prefer="resolution=merge-duplicates")
+    except Exception as e:
+        print(f"::warning::não consegui gravar o estado da credencial: {e}")
+
+
 def renovar(refresh_token):
     """Troca o refresh_token por um access_token. Devolve (resposta, erro)."""
     body = urllib.parse.urlencode({
@@ -113,6 +128,7 @@ def renovar(refresh_token):
 
 def main():
     if not TOKENS_PATH.exists():
+        marcar_estado(False, "sem_segredo")
         sys.exit("graph_tokens.json não existe — o segredo GRAPH_REFRESH_TOKEN está vazio?")
     do_arquivo = (json.loads(TOKENS_PATH.read_text()).get("refresh_token") or "").strip()
     do_banco = (token_guardado() or "").strip()
@@ -124,6 +140,7 @@ def main():
     if len(tentativas) == 2 and tentativas[0] == tentativas[1]:
         tentativas.pop()
     if not tentativas:
+        marcar_estado(False, "sem_token")
         sys.exit("sem refresh_token no banco e no segredo.\n" + REFAZER)
 
     novo = usado = None
@@ -133,15 +150,21 @@ def main():
             usado = tok
             break
         codigo, recado = erro
-        if codigo in EXPIRADO and i < len(tentativas) - 1:
+        recusa = codigo in EXPIRADO or (not codigo.startswith("HTTP ") and codigo not in INSTAVEL)
+        if recusa and i < len(tentativas) - 1:
             print(f"(o token guardado no banco não vale mais: {codigo} — tentando o do segredo)")
             continue
-        sys.exit(recado + ("\n" + REFAZER if codigo in EXPIRADO else ""))
+        # recusa com código OAuth (invalid_grant, interaction_required...) é da credencial; 5xx/429 (sem código OAuth)
+        # e server_error/temporarily_unavailable são instabilidade da Microsoft: a rodada parada já aparece
+        if recusa:
+            marcar_estado(False, codigo)
+        sys.exit(recado + ("\n" + REFAZER if recusa else ""))
 
     if not novo.get("access_token"):
         sys.exit("a Microsoft respondeu sem access_token — resposta inesperada.")
     TOKENS_PATH.write_text(json.dumps(novo))
     print("REFRESHED, expires_in:", novo.get("expires_in"))
+    marcar_estado(True)
     if novo.get("refresh_token") and novo["refresh_token"] != usado:
         guardar_token(novo["refresh_token"])
 

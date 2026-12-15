@@ -212,7 +212,7 @@ async function lembrarApos(cliId, aposId, data, especie, quando){
                              lembrar_em:quando})});
       if(a) (D.apos=D.apos||[]).push(a);
     }
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'lembrar_em'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso(`🗓 Combinado — volta a lembrar em ${fmt(quando)}`, false);
   montarSidebar(); render();
   if(clienteAberto) abrirFicha(clienteAberto);
@@ -1126,7 +1126,7 @@ async function cardGravar(lid, muda, extra){
   const l = [...(D.lembretes||[]), ...(D._cardsViraram||[])].find(x=>x.id===lid); if(!l) return false;   // F236
   const crm = {...cardCrm(l)}; muda(crm);
   try{ await api(`/rest/v1/lembretes?id=eq.${lid}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({crm, ...(extra||{})})}); }
-  catch(e){ aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_lembretes_crm.sql no Supabase — falta a coluna 'crm' em lembretes" : "Não foi possível guardar o card — tente de novo"); return false; }
+  catch(e){ aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível guardar o card — tente de novo"); return false; }
   l.crm = crm; Object.assign(l, extra||{}); return true;
 }
 async function cardDataDireito(lid, v){
