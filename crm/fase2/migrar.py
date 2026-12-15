@@ -1478,7 +1478,8 @@ RE_DATA_BR = re.compile(r"\b(\d{2})[./](\d{2})[./](\d{4})\b")
 RE_DATA_PARCIAL = re.compile(r"\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b")
 RE_VALOR_RS = re.compile(r"R\$\s*([\d.]+(?:,\d{2})?)")
 RE_VALOR_DEC = re.compile(r"\b(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\b")   # TDO-03 · "2020,00" também
-RE_VALOR_PONTO = re.compile(r"(?<![\d.,])(\d{3,6}\.\d{2})(?![\d.,])")   # TDO-03 · "2025.00"
+RE_ANO_MES = re.compile(r"(?<![\d.,])20(?:1[5-9]|2\d|3[0-5])\.(?:0[1-9]|1[0-2])(?!\d|[.,]\d)")   # TDO-03
+RE_VALOR_PONTO = re.compile(r"(?<![\d.,])(\d{3,6}\.\d{2})(?!\d|[.,]\d)")   # TDO-03 · "2025.00"
 # número colado em letra ou símbolo ("Es@645351", "Ana.241223", "30%") é
 # senha, código ou percentual, e não valor
 RE_VALOR_NUM = re.compile(r"(?<![\w@*.=/#-])(\d{2,7})(?![\w@*%-])")
@@ -1525,13 +1526,13 @@ def valor_do_item(texto):
     CPF do cliente lido como R$ 131 a R$ 998."""
     t = RE_URL.sub(" ", RE_DATA_BR.sub(" ", texto or ""))
     m = RE_VALOR_RS.search(t) or RE_VALOR_DEC.search(t)
+    if not m:
+        t = RE_ANO_MES.sub(" ", t)   # "2025.12" é ano.mês
     p = None if m else RE_VALOR_PONTO.search(t)
-    if p and RE_ANO_SOLTO.match(p.group(1)) and not p.group(1).endswith(".00"):
-        t, p = t.replace(p.group(1), " "), None
     if m:
         v = _num_br(m.group(1))
     elif p:
-        v = float(p.group(1))   # "2025.00": centavos com ponto ("2025.12", ano.mês, saiu acima)
+        v = float(p.group(1))   # "2025.00", "2025.50": centavos com ponto
     else:
         t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
         achados = RE_VALOR_NUM.findall(t)
