@@ -26,9 +26,35 @@ SUPABASE_SERVICE_KEY; CA_BUNDLE opcional para o certificado do proxy.
 import datetime, json, os, re, ssl, sys, time, urllib.error, urllib.request
 
 API = "https://api-publica.datajud.cnj.jus.br/api_publica_{alias}/_search"
-# chave pública de consulta, divulgada pelo próprio CNJ na documentação da API
-CHAVE = os.environ.get("DATAJUD_API_KEY",
-                       "cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==")
+# Chave pública de consulta, divulgada pelo CNJ na wiki da API e trocada por ele sem aviso (INT-12):
+# a de 2023 passou a dar 401 em 09/12/2026 e a rodada seguia como êxito. Ordem: segredo
+# DATAJUD_API_KEY, chave abaixo e, em 401/403, a chave vigente lida da própria wiki.
+WIKI = "https://datajud-wiki.cnj.jus.br/api-publica/acesso/"
+CHAVE = os.environ.get("DATAJUD_API_KEY") or "TXpyMllLSUJIOW84aDU4bldtY2M6ZnQxaTN0WkxRcENaanQzWU9aRGw2dw=="
+
+
+class ChaveRecusada(Exception):
+    """401/403 do DataJud: erro fatal da rodada, nunca 'tribunal indisponível'."""
+
+
+def chave_da_wiki(html):
+    m = re.search(r"APIKey\s*(?:<[^>]*>\s*)*([A-Za-z0-9+/]{20,}={0,2})", html)
+    return m.group(1) if m else None
+
+
+def _renovar_chave():
+    global CHAVE
+    try:
+        with urllib.request.urlopen(WIKI, timeout=25, context=_ctx()) as r:
+            nova = chave_da_wiki(r.read().decode("utf-8", "replace"))
+    except Exception:
+        return False
+    if nova and nova != CHAVE:
+        print("::warning::chave do DataJud trocada pelo CNJ; usando a vigente da wiki. "
+              "Atualize o segredo DATAJUD_API_KEY.")
+        CHAVE = nova
+        return True
+    return False
 
 RE_CNJ = re.compile(r"(?<!\d)(\d{7})-?(\d{2})\.?(\d{4})\.?(\d)\.?(\d{2})\.?(\d{4})(?!\d)")
 
@@ -143,16 +169,22 @@ def _buscar(alias, corpo):
     # (04, 06 e 10.08). Quando a API está de pé ela responde em segundos;
     # quando pendura, esperar mais não ajuda — melhor falhar logo, pular o
     # tribunal e tentar de novo na rodada da tarde.
-    req = urllib.request.Request(
-        API.format(alias=alias), data=json.dumps(corpo).encode(),
-        headers={"Authorization": f"APIKey {CHAVE}", "Content-Type": "application/json"})
+    renovada = False
     for i in range(3):
+        req = urllib.request.Request(
+            API.format(alias=alias), data=json.dumps(corpo).encode(),
+            headers={"Authorization": f"APIKey {CHAVE}", "Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=25, context=_ctx()) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
             if e.code == 404:          # tribunal sem índice público
                 return {"hits": {"hits": []}}
+            if e.code in (401, 403):
+                if not renovada and _renovar_chave():
+                    renovada = True
+                    continue
+                raise ChaveRecusada(f"DataJud recusou a chave (HTTP {e.code})")
             if e.code not in (429, 500, 502, 503, 504) or i == 2:
                 raise
             time.sleep(2 ** (i + 1))
@@ -418,6 +450,9 @@ def main():
         try:
             for i in range(0, len(numeros), 50):
                 res.update(consultar(alias, numeros[i:i + 50]))
+        except ChaveRecusada as e:
+            _saude(False, 0, f"{e}; confira a chave em {WIKI}")
+            sys.exit(f"::error::{e}. Chave vigente em {WIKI}")
         except Exception as e:
             # um tribunal fora do ar não pode derrubar a consulta dos outros:
             # os processos dele ficam com o que já estava gravado
@@ -462,6 +497,22 @@ def main():
     if falhas:
         print(f"::notice::tribunais que não responderam desta vez: "
               f"{', '.join(falhas)} — serão tentados na próxima consulta.")
+    ok = encontrados > 0
+    _saude(ok, encontrados, f"{achados} processo(s) consultado(s), {encontrados} com andamento"
+           + (f"; sem resposta: {', '.join(falhas)}" if falhas else ""))
+    if not ok:   # INT-01: rodada sem nenhum andamento gravado é falha visível, não êxito
+        sys.exit("::error::DataJud: nenhum andamento gravado nesta rodada.")
+
+
+def _saude(ok, gravados, detalhe):
+    """Registro da rodada para o monitor de saúde (saude_integracoes, F1293)."""
+    try:
+        _rest("POST", "/rest/v1/config_app?on_conflict=chave", {"chave": "saude_datajud", "valor": json.dumps(
+            {"em": datetime.datetime.now(datetime.timezone.utc).isoformat(), "ok": ok,
+             "gravados": gravados, "detalhe": detalhe}, ensure_ascii=False)},
+            prefer="resolution=merge-duplicates,return=minimal")
+    except Exception as e:
+        print(f"::warning::registro de saúde não gravado ({type(e).__name__})")
 
 
 if __name__ == "__main__":
