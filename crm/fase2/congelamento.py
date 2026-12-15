@@ -16,6 +16,7 @@ De 24/12/2026 a 03/01/2027 (horário de Brasília) nada do CRM vai ao ar, salvo 
 import datetime as dt
 import functools
 import os
+import re
 import subprocess
 import sys
 from zoneinfo import ZoneInfo
@@ -99,17 +100,25 @@ def estado_da_main(sha):
     mudados = do_crm(_git("diff", "--no-renames", "--name-only", vespera, sha).splitlines())
     commits = [(c, set(_git("diff", "--no-renames", "--name-only", f"{c}^1", c).splitlines()))
                for c in reversed(_git("rev-list", "--first-parent", f"{vespera}..{sha}").split())]
+    revertidos = {c: set(re.findall(r"This reverts commit ([0-9a-f]{40})", _git("log", "-1", "--format=%B", c)))
+                  for c, _ in commits}
     por_arquivo = {}
     for a in mudados:
-        estados, decide = [_blob(vespera, a)], []   # estados[i] = conteúdo antes de decide[i]
+        base, hist = _blob(vespera, a), []           # hist = [(conteúdo depois do commit, commit)]
         for c, arqs in commits:
-            if a in arqs:
-                b = _blob(c, a)
-                if b in estados:                     # revert: volta ao estado anterior e esquece o que veio depois
-                    k = estados.index(b); estados, decide = estados[:k + 1], decide[:k]
-                else:
-                    estados.append(b); decide.append(c)
-        por_arquivo[a] = decide
+            if a not in arqs:
+                continue
+            if revertidos[c] & {h for _, h in hist}:   # revert por mensagem: tira o revertido, mesmo com outro no meio
+                hist = [(b, h) for b, h in hist if h not in revertidos[c]]
+                continue
+            b = _blob(c, a)
+            if b == base:                            # revert pelo conteúdo: volta à véspera
+                hist = []
+            elif b in [x for x, _ in hist]:          # ou a um estado anterior: esquece o que veio depois
+                hist = hist[:[x for x, _ in hist].index(b) + 1]
+            else:
+                hist.append((b, c))
+        por_arquivo[a] = [h for _, h in hist]
     return vespera, por_arquivo
 
 

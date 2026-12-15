@@ -89,5 +89,10 @@ insert into t_res select 'credencial sem renovação há 26 h fica atrasada', ex
   where e->>'nome' like 'Credencial%' and e->>'estado' = 'atrasado');
 insert into t_res select 'fora da transição some o item do computador do escritório', not exists(select 1 from jsonb_array_elements(saude_integracoes()) e
   where e->>'nome' like 'Atribuições do To Do%');
+insert into config_app (chave, valor) values ('saude_avisado', '{"Item que saiu da lista":"parado|2026-12-01"}')
+  on conflict (chave) do update set valor = excluded.valor;
+select saude_alertar();
+insert into t_res select 'aviso de item que saiu da lista é esquecido',
+  not ((select valor from config_app where chave = 'saude_avisado')::jsonb ? 'Item que saiu da lista');
 \set QUIET off
 select case when ok then 'ok      ' else 'FALHOU  ' end || nome from t_res;

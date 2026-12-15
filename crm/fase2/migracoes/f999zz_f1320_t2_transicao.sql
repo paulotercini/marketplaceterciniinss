@@ -195,3 +195,39 @@ begin
 end $$;
 revoke execute on function saude_integracoes() from public, anon;
 grant execute on function saude_integracoes() to authenticated;
+
+-- F1320 · saude_alertar (corpo da f1293) esquece o aviso de item que saiu da lista de saude_integracoes()
+create or replace function saude_alertar() returns void
+language plpgsql security definer set search_path to 'public' as $$
+declare v_av jsonb; v_it jsonb; v_nome text; v_est text; v_ant text; v_hoje text := (now() at time zone 'America/Sao_Paulo')::date::text;
+  v_txt text; v_lista jsonb := saude_integracoes();
+begin
+  select coalesce(nullif(valor,'')::jsonb, '{}'::jsonb) into v_av from config_app where chave = 'saude_avisado';
+  v_av := coalesce(v_av, '{}'::jsonb);
+  for v_it in select * from jsonb_array_elements(v_lista) loop
+    v_nome := v_it->>'nome'; v_est := v_it->>'estado'; v_ant := v_av->>v_nome;
+    v_txt := null;
+    if v_est = 'ok' then
+      if v_ant is not null then
+        v_txt := '✔ Saúde: ' || v_nome || ' voltou ao normal.';
+        v_av := v_av - v_nome;
+      end if;
+    elsif v_ant is null or split_part(v_ant,'|',1) <> v_est
+          or (v_est = 'atencao' and split_part(v_ant,'|',2) <> v_hoje) then
+      v_txt := '⚠ Saúde: ' || v_nome || ' ' || case v_est when 'parado' then 'parou' when 'atrasado' then 'está atrasada' else 'pede atenção' end
+               || coalesce(' (último registro em ' || to_char((v_it->>'ultimo')::timestamptz at time zone 'America/Sao_Paulo','DD/MM HH24:MI') || ')', '')
+               || '. ' || coalesce(v_it->>'detalhe','') || '. Detalhes em Conta › Saúde das integrações.';
+      v_av := v_av || jsonb_build_object(v_nome, v_est || '|' || v_hoje);
+    end if;
+    if v_txt is not null then
+      insert into mencoes (para_id, texto)
+      select id, v_txt from colaboradores where ativo and (papel = 'admin' or coalesce(gestor_zap, false));
+    end if;
+  end loop;
+  -- F1320 · item que saiu da lista (ex.: Atribuições do To Do depois da virada) não fica preso no aviso
+  select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb) into v_av from jsonb_each(v_av) e
+   where e.key in (select x->>'nome' from jsonb_array_elements(v_lista) x);
+  insert into config_app (chave, valor) values ('saude_avisado', v_av::text)
+    on conflict (chave) do update set valor = excluded.valor, atualizado = now();
+end $$;
+revoke execute on function saude_alertar() from public, anon, authenticated;
