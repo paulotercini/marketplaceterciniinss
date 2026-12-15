@@ -15,7 +15,9 @@ create policy so_colaborador_ativo on storage.objects as restrictive for all to 
 create or replace function public.auth_so_colaborador() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if not exists (select 1 from public.colaboradores c where lower(c.email) = lower(new.email)) then
+  -- só o cadastro pelo Auth (supabase_auth_admin); SQL do administrador passa
+  if current_user = 'supabase_auth_admin'
+     and not exists (select 1 from public.colaboradores c where lower(c.email) = lower(new.email)) then
     raise exception 'cadastro fechado: e-mail não pertence a colaborador do escritório';
   end if;
   return new;
