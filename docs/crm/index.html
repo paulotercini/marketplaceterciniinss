@@ -3057,6 +3057,11 @@ html[data-tema] .proc-mais[open] .tl-mais-menu{transform-origin:top right;transi
 .pcq-ass{display:inline-flex;gap:4px;align-items:center;font-size:13px}
 .mt.mt-novopc{color:var(--acento,var(--p-petroleo-12))}
 .dossie-semcad{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:var(--p-laranja-3);color:var(--p-laranja-50);font-size:12px;font-weight:600}
+/* VIS-46 · link de salto, visível só no foco do teclado */
+.pular-conteudo{position:fixed;left:8px;top:-48px;z-index:calc(var(--z-janela) + 200);background:var(--p-branco);color:var(--texto);padding:8px 12px;border-radius:6px;box-shadow:var(--sombra-janela)}
+.pular-conteudo:focus{top:8px}
+/* VIS-40 · regra única para o estado desabilitado (especificidade zero: a regra própria do componente prevalece) */
+:where(button,input,select,textarea):disabled{cursor:not-allowed;opacity:.55}
 </style>
 <script>
 /* F80 · interruptor do tema v10. ?tema=v10 liga e guarda; ?tema= (vazio)
@@ -3076,6 +3081,7 @@ html[data-tema] .proc-mais[open] .tl-mais-menu{transform-origin:top right;transi
     document.head.appendChild(l); }
 }catch(e){}})();
 </script>
+
 <style id="tema-v10">
 /* ══════════════════════════════════════════════════════════════════════════
    F80 · TEMA "PAPEL E PETRÓLEO" (v10), atrás de interruptor
@@ -8118,6 +8124,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
 </style>
 </head>
 <body>
+<a class="pular-conteudo" href="#principal">Ir para o conteúdo</a>   <!-- VIS-46 · salto para quem navega pelo teclado -->
 
 <div class="login" id="tela-login">
   <!-- Sem <form> de propósito. Com formulário, um navegador que não executa o
@@ -8127,7 +8134,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.83</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.84</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8200,7 +8207,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
     <div class="sep"></div>
     <div class="sync-todo txt" id="sync-todo"></div>
   </nav>
-  <main class="meio">
+  <main class="meio" id="principal" tabindex="-1">
     <div class="busca-cel">
       <input id="busca-cel" type="search" placeholder="Pesquisar" aria-label="Pesquisar nome, CPF ou processo"
         autocomplete="off" autocapitalize="off" enterkeyhint="search">
@@ -14300,6 +14307,15 @@ let vistaAnimada="";
 // barra das abas no alto e o nome Planejado
 function render(){ renderBase(); if(!buscaTxt && ehAbaPlan(visao)) barraPlanejado(); filtroPessoaNoMais(); armarVoltar(); tituloDaAba(); }
 // VIS-36 · a aba do navegador diz em que tela a pessoa está (sem nome de cliente, que iria ao histórico do navegador)
+// VIS-30 · botão só com símbolo (✎, ⋯, ✕) recebe o title como nome para o leitor de tela
+function nomearBotoesDeSimbolo(raiz){
+  (raiz||document).querySelectorAll("button:not([aria-label])[title]").forEach(b=>{
+    if(!/[\p{L}\d]/u.test(b.textContent||"")) b.setAttribute("aria-label", b.title);
+  });
+}
+let _nomearPendente = false;
+new MutationObserver(()=>{ if(_nomearPendente) return; _nomearPendente = true;
+  requestAnimationFrame(()=>{ _nomearPendente = false; nomearBotoesDeSimbolo(); }); }).observe(document.documentElement, {childList:true, subtree:true});
 function tituloDaAba(){
   let t = ""; try{ t = String(rotDaVisao(visao)||"").replace(/^[^\p{L}\d]+/u, "").trim(); }catch(e){}
   document.title = [clienteAberto ? "Ficha" : t, "AdvPrev"].filter(Boolean).join(" · ");

@@ -392,6 +392,15 @@ let vistaAnimada="";
 // barra das abas no alto e o nome Planejado
 function render(){ renderBase(); if(!buscaTxt && ehAbaPlan(visao)) barraPlanejado(); filtroPessoaNoMais(); armarVoltar(); tituloDaAba(); }
 // VIS-36 · a aba do navegador diz em que tela a pessoa está (sem nome de cliente, que iria ao histórico do navegador)
+// VIS-30 · botão só com símbolo (✎, ⋯, ✕) recebe o title como nome para o leitor de tela
+function nomearBotoesDeSimbolo(raiz){
+  (raiz||document).querySelectorAll("button:not([aria-label])[title]").forEach(b=>{
+    if(!/[\p{L}\d]/u.test(b.textContent||"")) b.setAttribute("aria-label", b.title);
+  });
+}
+let _nomearPendente = false;
+new MutationObserver(()=>{ if(_nomearPendente) return; _nomearPendente = true;
+  requestAnimationFrame(()=>{ _nomearPendente = false; nomearBotoesDeSimbolo(); }); }).observe(document.documentElement, {childList:true, subtree:true});
 function tituloDaAba(){
   let t = ""; try{ t = String(rotDaVisao(visao)||"").replace(/^[^\p{L}\d]+/u, "").trim(); }catch(e){}
   document.title = [clienteAberto ? "Ficha" : t, "AdvPrev"].filter(Boolean).join(" · ");
