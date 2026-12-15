@@ -153,13 +153,15 @@ function cartaoConversa(c){
   // o cartão responde "quem, o quê, de que setor e se tem hora marcada"; o
   // resto das etiquetas fica a um passe de mouse
   const tr = transfNovaZap(c), trDe = tr && D.colPorId.get(tr.por);
-  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
+  const cr = !tr && colegaRespZap(c) && D.colPorId.get(c.ultima_resposta_por);
+  return `<div class="zap-conv ${zapAberta===c.id?"on":""} ${c.nao_lidas||tr||cr?"nova":""} ${tr?"transf":""}" data-zc="${c.id}">
     ${avatarZap(c)}
     <div class="zc-corpo">
       <div class="l1"><b>${esc(nomeDaConversa(c))}</b>
         <span class="hora">${c.ultima_em?quandoFalou(c.ultima_em):""}</span></div>
       <div class="l2"><span>${esc(previaZap(c.ultimo_texto).slice(0,80))}</span>${c.nao_lidas?`<span class="bolha" aria-label="${c.nao_lidas} não lidas">${c.nao_lidas}</span>`:""}</div>
       ${tr?`<div class="zc-transf" title="${esc(tr.motivo||"sem motivo informado")}">↪ Transferida para você${trDe?` por ${esc(trDe.nome.split(" ")[0])}`:""} · ${esc(quandoFalou(tr.em))}</div>`:""}
+      ${cr?`<div class="zc-transf">↩ Respondida por ${esc(cr.nome.split(" ")[0])} · ${esc(quandoFalou(c.ultima_resposta_em))}</div>`:""}
       <div class="l3">
         ${at && at.id!==eu.id?(v=>`<span class="zc-at${v&&!v.resp&&!v.viu?" nao":""}" title="${v&&!v.resp?(v.viu?`${esc(at.nome)} abriu a conversa depois da última mensagem`:`${esc(at.nome)} ainda não abriu a conversa depois da última mensagem`):`atendida por ${esc(at.nome)}`}">com ${esc(at.nome.split(" ")[0])}${v&&!v.resp?(v.viu?" · viu":" · não viu"):""}</span>`)(vistoZap(c)):""}${(pl=>pl?`<span class="zc-at" title="plantão de ${esc(pl.nome)} enquanto ${esc(at?.nome||"o titular")} está offline">plantão ${esc(pl.nome.split(" ")[0])}</span>`:"")(plantaoZap(c))}
         ${advDaConversa(c)?`<span class="zc-adv" title="advogado responsável: ${esc(advDaConversa(c))}">${esc(advDaConversa(c).split(" ")[0])}</span>`:""}
