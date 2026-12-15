@@ -30412,6 +30412,8 @@ function renderRecebimentos(){
       : (venc.length ? `<h3 class="secao" style="color:var(--venc-tinta,#B3261E)">Vencidos (${venc.length})</h3>${venc.map(linha).join("")}` : "")
       + `<h3 class="secao">A vencer${prox.length?` (${prox.length})`:""}</h3>${prox.map(linha).join("") || "<p class='meio-sub'>Nada a vencer com data.</p>"}`)
     + (souAdmin() ? inadimplenciaHtml(D.pagamentos, hj) : "")
+    // F1296 · HON-02: registro de toda mudança em honorários, gravado pelo banco; leitura só de advogado e administrador
+    + (podeVerHon() ? `<details class="rc-grupo" id="hon-log"><summary class="secao">Registro de alterações</summary><div class="meio-sub">Abra para carregar.</div></details>` : "")
     + (semData.length ? `<details class="rc-grupo"><summary class="secao">Sem data de vencimento (${semData.length})</summary>${semData.slice(0,LIM).map(linha).join("")}${semData.length>LIM?`<p class="meio-sub">e mais ${semData.length-LIM}: veja na aba Honorários de cada cliente.</p>`:""}</details>` : "")
     + (conferir.length ? `<details class="rc-grupo"><summary class="secao">Valor a conferir (${conferir.length})</summary><p class="meio-sub">Valor acima de ${moeda(HON_VALOR_ABSURDO)} ou igual a um número do cliente (processo, benefício, protocolo): quase sempre leitura errada do To Do. Fica fora dos totais até alguém conferir.</p>${conferir.map(linha).join("")}</details>` : "")
     + (casosPag.length ? `<h3 class="secao">Em Pagamentos, sem nada lançado (${casosPag.length})</h3>${grupoClientes(casosPag).map(([c,ks])=>cartaoCliente(c,ks)).join("")}` : "");
@@ -30421,7 +30423,24 @@ function renderRecebimentos(){
   });
   document.querySelectorAll("[data-rc-cob]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); abrirCobranca(b.dataset.rcCob); });
   document.querySelectorAll("[data-rc-inad]").forEach(b=>b.onclick=()=>abrirHonorariosDe(b.dataset.rcInad, null));
+  const lg = document.getElementById("hon-log");
+  if(lg) lg.ontoggle = ()=>{ if(lg.open && !lg.dataset.ok) carregarHonLog(lg); };
   ligarCartoes();
+}
+const podeVerHon = () => !!eu && (souAdmin() || (eu.cargo==="advogado" && eu.papel!=="assistente_ia"));
+async function carregarHonLog(lg){
+  const corpo = lg.querySelector("div");
+  try{
+    const l = await api(`/rest/v1/pagamentos_log?select=acao,antes,depois,autor_id,em&order=em.desc&limit=50`);
+    lg.dataset.ok = "1";
+    const ACAO = {insert:"lançou", update:"alterou", delete:"apagou"};
+    corpo.innerHTML = !l.length ? "Nenhuma alteração registrada." : l.map(r=>{
+      const x = r.depois || r.antes || {}, quem = (D.colPorId.get(r.autor_id)||{}).nome || "rotina";
+      const v = r.antes && r.depois && +r.antes.valor !== +r.depois.valor ? `, ${moeda(r.antes.valor)} para ${moeda(r.depois.valor)}` : `, ${moeda(x.valor)}`;
+      const st = r.antes && r.depois && r.antes.status !== r.depois.status ? `, ${esc(r.antes.status)} para ${esc(r.depois.status)}` : "";
+      return `<p>${fmtBarra(r.em.slice(0,10))} ${r.em.slice(11,16)} · ${esc(quem)} ${ACAO[r.acao]||esc(r.acao)} ${esc((D.cliPorId.get(x.cliente_id || (D.casoPorId.get(x.caso_id)||{}).cliente_id)||{}).nome||"")}: ${esc(x.descricao||"")}${v}${st}</p>`;
+    }).join("");
+  }catch(e){ corpo.textContent = "Não foi possível carregar o registro."; }
 }
 // F236 · depois do pagamento da requisição, o destaque não se pede mais: o quadro diz o que vale agora
 function textoPosPagamento(cc, dst){

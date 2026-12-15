@@ -1874,3 +1874,8 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - `credencial_vis` só aceita inclusão; alterar ou apagar, apenas o administrador.
 - `sou_titular()` exige papel admin; `crm_transicao` entra em `cfg_sensivel` (gravação só pelo administrador, registrada).
 - Conector: `encerrar_caso` pelo assistente apenas em pré-caso.
+
+### F1296 · Banco: honorários restritos no banco (HON-02)
+- `pode_ver_honorarios()` (admin ou cargo advogado). Recepção lê, muda e apaga apenas parcela em aberto (apagar só se nunca recebida); pago e cancelado ficam fora. Assistente_ia sem acesso.
+- `pagamentos_log` gravado por gatilho (antes, depois, autor); sem escrita pela API; leitura só advogado/admin.
+- Recebimentos: seção "Registro de alterações" (advogado/admin), carregada ao abrir.
