@@ -1347,3 +1347,16 @@ console.log("F1202 ok");
   assert.equal(iaNoLimite([m(1), m(2), m(3, false)], agora), false, "mensagem da equipe não conta");
   console.log("W1 limite ok");
 }
+
+{
+  // ZAP-09 · guarda de saída
+  const { guardaSaida: g } = await import("../../zap_plantao/index.ts");
+  assert.equal(g("A consulta tem o valor de R$ 100,00 e fica isenta para quem avaliar o escritório no Google."), "");
+  assert.equal(g("Seu atendimento ficou para quinta-feira, dia 04/12, às 13h20."), "");
+  assert.equal(g("Os atrasados devem passar de R$ 15.000"), "valor em dinheiro");
+  assert.equal(g("As chances são boas"), "chance ou garantia de resultado");
+  assert.equal(g("O senhor vai ganhar a ação"), "previsão de resultado");
+  assert.equal(g("O INSS costuma responder em 45 dias"), "prazo de resultado");
+  assert.equal(g("Leva de 30 a 90 dias"), "prazo de resultado");
+  console.log("ZAP-09 ok");
+}

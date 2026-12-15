@@ -684,6 +684,16 @@ export function respostaFalarAdvogado(texto: string, advogado: string | null, ad
 export const iaNoLimite = (ms: Msg[], agora = Date.now()) =>
   (ms || []).filter((m) => m.direcao === "saida" && m.por_bot && agora - Date.parse(m.momento) < 10 * 60e3).length >= 3;
 
+// ZAP-09 (auditoria 14.12.2026): guarda de saída. Valor em dinheiro (salvo o da consulta), chance ou garantia de resultado
+// e prazo de resultado não saem ao cliente: a resposta vai à equipe sem texto
+const GUARDA_SAIDA: [RegExp, string][] = [
+  [/R\$\s*(?!100,00\b|100\b)\d/, "valor em dinheiro"],
+  [/\bchances?\b|\bprobabilidade\b|\bgarant[oi]\w*\b/i, "chance ou garantia de resultado"],
+  [/\b(vai|vão|irá|irão)\s+(ganhar|perder|conseguir|ser\s+(concedid|aprovad|negad))/i, "previsão de resultado"],
+  [/\b(em|dentro de|até|leva|demora)\s+(cerca de\s+|de\s+)?\d+\s*(a\s*\d+\s*)?(dias|semanas|meses|anos)\b/i, "prazo de resultado"],
+];
+export const guardaSaida = (t: string) => GUARDA_SAIDA.find(([rx]) => rx.test(t || ""))?.[1] || "";
+
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
 // o nome da pessoa no máximo uma vez, como na conversa com a recepção (pedido do Paulo de 07.11.2026)
@@ -2590,6 +2600,10 @@ if (typeof Deno !== "undefined") {
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
       else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && iaNoLimite(x.mensagens)) {
         acao = "equipe"; varSolta = true; r = { ...r, assunto: "limite da IA: 3 respostas em 10 minutos" };
+      }
+      else if (acao !== "nada" && resposta && !ehGolpe({ ...r, acao }, x.mensagens) && guardaSaida(resposta)) {
+        console.log(`ZAP-09 · resposta retida: ${guardaSaida(resposta)}`);
+        acao = "equipe"; varSolta = true; r = { ...r, assunto: `resposta retida pela guarda: ${guardaSaida(resposta)}` };
       }
       if (!varSolta && resposta && acao === "equipe" && x.conversa_id && promete(resposta))
         await rpc("zap_promessa_tarefa", { p_conversa: x.conversa_id, p_texto: resposta }).catch((e) => console.error("zap_plantao promessa:", String(e)));
