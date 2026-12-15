@@ -1213,6 +1213,8 @@ function contadorTodo(id, nCrm){
   const dif = !proprio && (nCrm||0)!==t ? `<span class="div-todo" title="${esc(`Divergência. To Do: ${t} · CRM: ${nCrm||0}`)}">≠</span>` : "";
   return `<span class="cont" title="${esc(`${t} no Microsoft To Do${proprio ? ` · ${nCrm||0} ${proprio}` : ""}`)}">${t}</span>${dif}`;
 }
+// F1323 · as 8 telas do colaborador à vista no menu; as demais ficam em "Mais visões"
+const MENU_COLAB_VISTA = ["meudia","importante","clientes","novidades","mencoes","planejado","agendaq","whatsapp"];
 function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
@@ -1259,6 +1261,7 @@ function montarSidebar(){
     // Listas do escritório, antes das fases; Visões some inteira
     // F220 · as listas e as fases dependem do cargo (listasDoColab)
     const pode = listasDoColab();
+    const maisColab = [];
     const fasesColab = ["escritorio","inss","conselho","judicial","peticao_inicial","aposentadoria_futura","marcos"].filter(f=>pode.includes("fase:"+f));
     // F187 · o WhatsApp mora em Visões (que some para o colaborador): aqui ele
     // entra nas listas, porque é onde o atendente trabalha
@@ -1267,6 +1270,8 @@ function montarSidebar(){
         ["clientes","👥 Clientes", (D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length],
         ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]]   // F250 · a lista de todos os clientes (nível 0)
       .filter(([id])=>pode.includes(id) && !["particulares","rotinas"].includes(id))
+      // F1323 · lote G4 (NAV-07/16, VIS-31; Paulo, 15.12): até 8 telas à vista; Clientes e Importante sempre; o resto vai ao "Mais"
+      .filter(([id])=>{ const v=MENU_COLAB_VISTA.includes(id); if(!v) maisColab.push(id); return v; })
       .map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${
         (id==="meudia"&&nVenc)?`<span class="cont venc" title="${nVenc} vencida${nVenc>1?"s":""} · ${n||0} hoje">${n?`${nVenc} · ${n}`:nVenc}</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join("");   // F236 · vencidas · hoje, como a tela
     document.getElementById("grupo-fases").innerHTML =
@@ -1278,6 +1283,8 @@ function montarSidebar(){
             + (f==="aposentadoria_futura" ? itemContrib(rotu) : ""); }).join("");
     document.getElementById("grupo-visoes").innerHTML = "";
     document.getElementById("grupo-visoes").parentElement.style.display = "none";
+    window._maisColab = [...din, ["whatsapp","💬 WhatsApp",null], ["direito","⚖️ Análise de Direito", direitoAlcancado().length||null],
+        ["contatos","📇 Contatos", (D.clientes||[]).filter(ehContato).length||null]].filter(([id])=>maisColab.includes(id));
   } else {
   document.getElementById("grupo-visoes").parentElement.style.display = "";
   document.getElementById("grupo-fases").innerHTML = ordemDasFases().map(([f,rot])=>{   // F867 · Tarefas com Prazo volta ao menu (Paulo, 29.11.2026); segue também no Planejado
@@ -1360,12 +1367,22 @@ function montarSidebar(){
     const nDir = direitoAlcancado().length;
     // F236 · o Importar fica à vista de quem aplica, com o número de coletas esperando
     vis.innerHTML = item("clientes","👥 Clientes",(D.clientes||[]).filter(c=>c.nome && ehClienteDaLista(c)).length)   // à vista do titular, e não no "Mais"
-      + item("direito","⚖️ Análise de Direito",nDir)
-      ;   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
+      ;   // F1323 · Análise de Direito foi ao "Mais" (8 telas à vista)   // F420 · o Importar saiu da vista e perdeu o contador: as coletas entram sozinhas e o que pede escolha vai às Novidades
     const mais = ["particulares","rotinas","acervo","extensoes"].map(id=>{ const x=dd[id];
         return item(id,x[1],x[2]==="🔒"?null:x[2], x[2]==="🔒"?`<span class="priv">só você</span>`:""); }).join("")
+      + item("direito","⚖️ Análise de Direito",nDir)
       + item("checagem","🔎 Checagem manual",ativos().filter(k=>k.acompanhamento==="manual").length)
       + tmp.innerHTML;
+    montarMais(gm, mais);
+    document.getElementById("busca").placeholder = "Nome, CPF, processo";
+  } else if(visaoColab() && (window._maisColab||[]).length){
+    // o grupo Visões some para o colaborador: o "Mais" entra logo abaixo das telas dele
+    const alvo = document.createElement("div"); alvo.id="grupo-mais-colab";
+    document.getElementById("grupo-dinamicas").appendChild(alvo);
+    montarMais(alvo, window._maisColab.map(([id,rot,n])=>`<div class="lista-item" role="button" tabindex="0" data-v="${id}" aria-label="${soTexto(rot)}">${rotu(rot)}${
+      n==="🔒"?`<span class="priv">só você</span>`:n?`<span class="cont">${n}</span>`:""}</div>`).join(""));
+  }
+  function montarMais(gm, mais){
     const nMais = (mais.match(/class="lista-item"/g)||[]).length;
     const dentro = mais.includes(`data-v="${visao}"`);
     const aberto = dentro || ler("crm_mais_visoes")==="1";
@@ -1373,7 +1390,6 @@ function montarSidebar(){
       aberto?"Menos visões":`Mais ${nMais} visões`}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${aberto?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}"/></svg></button>`
       + `<div class="mais-lista"${aberto?"":" hidden"}>${mais}</div>`;
     document.getElementById("btn-mais-visoes").onclick=()=>{ guardar("crm_mais_visoes", aberto?"0":"1"); montarSidebar(); };
-    document.getElementById("busca").placeholder = "Nome, CPF, processo";
   }
   if(temaV10()) montarConta();   // também na visão do colaborador (nível 0 e 1), senão o menu da conta não abre
   const bVer=document.getElementById("btn-vercomo");
