@@ -1889,3 +1889,9 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - VIS-44: 24 avisos "rode o crm/fase2/....sql no Supabase" trocados por texto para o usuário.
 - VIS-50: flutuantes somem com o menu lateral aberto no celular. VIS-53: editor rico com 16 px no toque.
 - Teste f1311.js.
+
+### F1312 · Geral: lote G4, propostas 11-VIS, segunda etapa (v15.83)
+- VIS-46: link "Ir para o conteúdo" (visível no foco do teclado) e `<main id="principal">`.
+- VIS-30: botão só com símbolo recebe o `title` como `aria-label` (observador da página).
+- VIS-40: regra única do estado desabilitado, com especificidade zero.
+- Teste f1311.js ampliado.

@@ -1,4 +1,5 @@
 <body>
+<a class="pular-conteudo" href="#principal">Ir para o conteúdo</a>   <!-- VIS-46 · salto para quem navega pelo teclado -->
 
 <div class="login" id="tela-login">
   <!-- Sem <form> de propósito. Com formulário, um navegador que não executa o
@@ -8,7 +9,7 @@
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.82</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.83</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -81,7 +82,7 @@
     <div class="sep"></div>
     <div class="sync-todo txt" id="sync-todo"></div>
   </nav>
-  <main class="meio">
+  <main class="meio" id="principal" tabindex="-1">
     <div class="busca-cel">
       <input id="busca-cel" type="search" placeholder="Pesquisar" aria-label="Pesquisar nome, CPF ou processo"
         autocomplete="off" autocapitalize="off" enterkeyhint="search">

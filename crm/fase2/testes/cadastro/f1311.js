@@ -25,6 +25,7 @@ const CONV = { id: "d5990000-0000-0000-0000-000000001295", telefone: "5500000000
   await p.goto(`http://127.0.0.1:${s.address().port}/`);
   await p.waitForSelector("#app.logado");
   // VIS-36
+  await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.evaluate(() => irPara("whatsapp")); await p.waitForTimeout(200);
   const t1 = await p.title();
   const r1 = /AdvPrev$/.test(t1) && t1 !== "AdvPrev" && !/Cliente Teste/.test(t1);
@@ -36,10 +37,14 @@ const CONV = { id: "d5990000-0000-0000-0000-000000001295", telefone: "5500000000
   const r3 = await p.evaluate(() => { const a = +getComputedStyle(document.getElementById("aviso")).zIndex, f = document.querySelector("#modal .modal-fundo"); return !f || a > (+getComputedStyle(f).zIndex || 0); });
   // VIS-44
   const r4 = !/[Rr]ode o crm\//.test(fs.readFileSync(D0 + "/app.html", "utf8"));
-  const ok = r1 && r2 && r3 && r4 && !er.length;
+  // VIS-46 e VIS-30
+  const r5 = await p.evaluate(() => !!document.querySelector('a.pular-conteudo[href="#principal"]') && !!document.getElementById("principal")
+    && [...document.querySelectorAll("button[title]")].filter(b => !/[\p{L}\d]/u.test(b.textContent||"")).every(b => b.getAttribute("aria-label")));
+  const ok = r1 && r2 && r3 && r4 && r5 && !er.length;
   console.log((r1?"✔ ":"✘ ") + "a aba do navegador diz a tela, sem nome de cliente", t1);
   console.log((r2?"✔ ":"✘ ") + "trocar o endereço à mão leva à tela");
   console.log((r3?"✔ ":"✘ ") + "o aviso fica acima da janela aberta");
   console.log((r4?"✔ ":"✘ ") + "nenhum aviso manda rodar .sql no Supabase", er.join(" "));
+  console.log((r5?"✔ ":"✘ ") + "link de salto ao conteúdo e botões de símbolo com nome acessível");
   await nav.close(); s.close(); process.exit(ok ? 0 : 1);
 })();
