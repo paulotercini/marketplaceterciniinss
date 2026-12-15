@@ -28,6 +28,13 @@ jobs:
       LOTE: ${{ inputs.lote }}
     steps:
       - uses: actions/checkout@v4
+      # F1320 (T2 · AGD-04): congelamento do CRM de 24/12/2026 a 03/01/2027; na janela, o arquivo do CRM mudado sem
+      # [urgente] roda na versão da véspera (crm/fase2/congelamento.py); fora da janela não faz nada
+      - name: Congelamento do CRM
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 crm/fase2/congelamento.py --fixar "$GITHUB_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -16,6 +16,9 @@ on:
       - "crm/fase2/migracoes/**"
       - "crm/fase2/aplicar_migracoes.py"
   workflow_dispatch:
+  # F1320: na reabertura (04/01, 08h de Brasília) publica o que o congelamento reteve
+  schedule:
+    - cron: "0 11 4 1 *"
 
 concurrency:
   group: supabase-migracoes

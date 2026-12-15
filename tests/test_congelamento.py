@@ -54,30 +54,37 @@ def test_main_pela_arvore_com_git_real(tmp_path, monkeypatch):
     tit = lambda sha: titulos.get(sha) or g("log", "-1", "--format=%B", sha)
     d = dt.date(2026, 12, 27)
     portal = commit("docs/portal/x.json", "1", "Portal (#1)", "2026-12-25T10:00:00-03:00")
-    _, mud, cs = c.estado_da_main(portal)
-    assert c.barrados(d, mud, cs, tit) == []
+    _, pa = c.estado_da_main(portal)
+    assert c.barrados(d, pa, tit) == []
     frio = commit("crm/a.js", "2", "F9999 CRM (#2)", "2026-12-26T10:00:00-03:00")
-    _, mud, cs = c.estado_da_main(frio)
-    assert c.barrados(d, mud, cs, tit) == ["crm/a.js"]
-    assert c.barrados(dt.date(2027, 1, 4), mud, cs, tit) == []
+    _, pa = c.estado_da_main(frio)
+    assert c.barrados(d, pa, tit) == ["crm/a.js"]
+    assert c.barrados(dt.date(2027, 1, 4), pa, tit) == []
     g("revert", "--no-edit", frio, data="2026-12-27T10:00:00-03:00")
     rev = g("rev-parse", "HEAD")
-    _, mud, cs = c.estado_da_main(rev)
-    assert c.barrados(d, mud, cs, tit) == []          # o revert devolve a véspera
+    _, pa = c.estado_da_main(rev)
+    assert c.barrados(d, pa, tit) == []          # o revert devolve a véspera
     g("revert", "--no-edit", rev, data="2026-12-27T11:00:00-03:00")
-    _, mud, cs = c.estado_da_main(g("rev-parse", "HEAD"))
-    assert c.barrados(d, mud, cs, tit) == ["crm/a.js"]  # revert do revert volta a barrar
+    _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
+    assert c.barrados(d, pa, tit) == ["crm/a.js"]  # revert do revert volta a barrar
     urg = commit("crm/b.js", "1", "F9998 commit sem marca (#3)", "2026-12-28T10:00:00-03:00")
     titulos[urg] = "[urgente] ponte caiu"               # o título do PR vale, não o do commit
-    _, mud, cs = c.estado_da_main(urg)
-    assert c.barrados(d, mud, cs, tit) == ["crm/a.js"]
+    _, pa = c.estado_da_main(urg)
+    assert c.barrados(d, pa, tit) == ["crm/a.js"]
+    # frio, revert e depois [urgente] no mesmo arquivo: o urgente passa
+    frio2 = commit("crm/b.js", "2", "F9997 frio (#5)", "2026-12-28T11:00:00-03:00")
+    g("revert", "--no-edit", frio2, data="2026-12-28T12:00:00-03:00")
+    urg2 = commit("crm/b.js", "3", "x (#6)", "2026-12-28T13:00:00-03:00")
+    titulos[urg2] = "[URGENTE] conserto"
+    _, pa = c.estado_da_main(urg2)
+    assert "crm/b.js" not in c.barrados(d, pa, tit)
     # merge commit: os arquivos do ramo contam pelo primeiro pai
-    g("checkout", "-q", "-b", "ramo", urg)
+    g("checkout", "-q", "-b", "ramo", urg2)
     commit("crm/c.js", "1", "ramo", "2026-12-23T10:00:00-03:00")
     g("checkout", "-q", "main")
     g("merge", "-q", "--no-ff", "-m", "Merge pull request #4", "ramo", data="2026-12-29T10:00:00-03:00")
-    _, mud, cs = c.estado_da_main(g("rev-parse", "HEAD"))
-    assert "crm/c.js" in c.barrados(d, mud, cs, tit)
+    _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
+    assert "crm/c.js" in c.barrados(d, pa, tit)
 
 
 def test_falha_fechada_sem_historico(tmp_path, monkeypatch):
@@ -90,3 +97,24 @@ def test_falha_fechada_sem_historico(tmp_path, monkeypatch):
         c.estado_da_main(sha)
     with pytest.raises(subprocess.CalledProcessError):
         c.estado_da_main("0" * 40)
+
+
+def test_linha_de_comando_git_e_fixar(tmp_path, monkeypatch):
+    import os
+    import shutil
+    import subprocess
+    import sys
+    g, commit = _repo(tmp_path, monkeypatch)
+    (tmp_path / "crm/fase2").mkdir(parents=True)
+    shutil.copy(_p, tmp_path / "crm/fase2/congelamento.py")
+    commit("crm/a.js", "1", "base", "2026-12-20T10:00:00-03:00")
+    commit("crm/a.js", "2", "F9999 frio (#1)", "2026-12-26T10:00:00-03:00")
+    commit("crm/novo.js", "1", "F9998 frio (#2)", "2026-12-26T11:00:00-03:00")
+    sha = g("rev-parse", "HEAD")
+    env = {**os.environ, "CONGELAMENTO_HOJE": "2026-12-27", "GITHUB_REPOSITORY": "x/y", "GH_TOKEN": ""}
+    run = lambda *a, e=env: subprocess.run([sys.executable, "crm/fase2/congelamento.py", *a], capture_output=True, text=True, env=e)
+    r = run("--git", sha)
+    assert r.returncode == 1 and "crm/a.js" in r.stdout
+    assert run("--git", sha, e={**env, "CONGELAMENTO_HOJE": "2027-01-04"}).returncode == 0
+    r = run("--fixar", sha)
+    assert r.returncode == 0 and (tmp_path / "crm/a.js").read_text() == "1" and not (tmp_path / "crm/novo.js").exists()

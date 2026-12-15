@@ -25,4 +25,4 @@ jobs:
           TITULO: ${{ github.event.pull_request.title }}
         run: |
           gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?per_page=100" \
-            --paginate --jq '.[].filename' | python3 crm/fase2/congelamento.py "$TITULO"
+            --paginate --jq '.[] | .filename, (.previous_filename // empty)' | python3 crm/fase2/congelamento.py "$TITULO"
