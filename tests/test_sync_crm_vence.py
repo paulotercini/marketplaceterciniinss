@@ -117,6 +117,8 @@ def test_nome_do_crm_vence_e_o_provisorio_conta_como_vazio():
     "vencimento 2027",
     "previsto para 2027",
     "(2026)",
+    "pago 15/01 2025",
+    "1ª parcela 2025",
 ])
 def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     assert migrar.valor_do_item(texto) is None

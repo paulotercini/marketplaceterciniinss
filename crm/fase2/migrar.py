@@ -1052,6 +1052,8 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
         avisos = ler("trava_massa_aviso") or {}
         avisos = (avisos.get("motivos") or []) if isinstance(avisos, dict) and avisos.get("dia") == dia else []
         lote = ler("precaso_lote") or {}
+        if not (isinstance(ja_hoje, dict) and isinstance(lote, dict) and isinstance(avisos, list)):
+            raise ValueError("configuração da trava fora do formato")
     except Exception as e:   # noqa: BLE001  falha fechada: nenhum caso novo nesta rodada
         segurar = {k["id"] for k in casos
                    if k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))}
@@ -1464,7 +1466,7 @@ RE_DIGITOS = re.compile(r"\d+(?:[./-]\d+)*")
 _MES = (r"\b(?:jan(?:eiro)?|fev(?:ereiro)?|mar(?:ço|co)?|abr(?:il)?|mai(?:o)?|jun(?:ho)?|jul(?:ho)?|ago(?:sto)?"
         r"|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)\b\.?\s*(?:de\s+|/\s*)?")
 _ANO_RECENTE = r"20(?:1[5-9]|2\d|3[0-5])\b"
-RE_ANO = re.compile(r"\b\d{1,2}[/.](?:19[5-9]\d|20\d{2})\b|" + _MES + _ANO_RECENTE
+RE_ANO = re.compile(r"\b\d{1,2}[/.](?:19[5-9]\d|20\d{2})\b|\b\d{1,2}[/.]\d{1,2}\s+" + _ANO_RECENTE + "|" + _MES + _ANO_RECENTE
                     + r"|\b(?:em|até|ate|desde|de|ano|dib|der|dip|ref\.?|referente\s+a|para|durante|retroativo"
                     r"|compet[êe]ncia|vencimento|exerc[íi]cio)\s*:?\s+" + _ANO_RECENTE
                     + r"|(?<=\d{4})\s+a\s+" + _ANO_RECENTE + r"|\(\s*" + _ANO_RECENTE + r"\s*\)", re.I)
@@ -1501,8 +1503,10 @@ def valor_do_item(texto):
     else:
         t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
         achados = RE_VALOR_NUM.findall(t)
-        if len(achados) > 1:   # TDO-03 · com outro número no texto, o ano recente solto não é o valor
-            achados = [x for x in achados if not RE_ANO_SOLTO.match(x)] or achados
+        ordinal = re.search(r"\d\s*[ªº°]", t)   # "1ª parcela 2025": o ordinal também é outro número
+        if len(achados) > 1 or ordinal:   # TDO-03 · com outro número, o ano recente solto não é o valor
+            sem_ano = [x for x in achados if not RE_ANO_SOLTO.match(x)]
+            achados = sem_ano if (sem_ano or ordinal) else achados
         ns = [n for n in (_num_br(x) for x in achados) if n]
         v = max(ns) if ns else None
     return v if v and v <= VALOR_MAX else None
@@ -2027,8 +2031,11 @@ def subir_rest(mapa):
         print(f"  despachados no CRM ainda sem ponte (data de volta mantida): {n_desp}")
 
     # TDO-02 · trava de criação em massa, antes dos passos do Escritório (que gravam no cadastro)
-    aplicar_trava_massa(url, chave, mapa, novas_tids, id_antes, paulo,
-                        datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat())
+    try:
+        aplicar_trava_massa(url, chave, mapa, novas_tids, id_antes, paulo,
+                            datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat())
+    except Exception as e:   # noqa: BLE001  a trava é proteção; a sincronização segue
+        print(f"  aviso: trava de criação em massa não avaliada ({type(e).__name__})")
 
     # A LISTA 💵 PAGAMENTOS É A ABA PAGAMENTOS DO CLIENTE, NÃO UM CASO.
     # Mesmo princípio de 🙏 Aposentadorias Futuras -> aba 🔔 Lembretes: lista do
