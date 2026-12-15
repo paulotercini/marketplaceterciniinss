@@ -229,6 +229,13 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
   // caso só quando o To Do confirma (todo_prazo = prazo), a tarefa solta e o lembrete, cada item com o seu dono
   // (donosDoCaso: atribuídos, senão a lista ☕/Marcos, senão o administrador). col nulo = de todos.
   // shortcut: o card de aposentadoria já virado caso (cardVivo) e o "recorrer até" igual ao prazo não são filtrados; portar se divergir
+  // F1320 (AGD-04) · mesma chave da tela: até o último dia da transição, só a data confirmada pelo To Do
+  const emTransicaoTodo = async () => {
+    let trans = "";
+    try { trans = String((await db("config_app?select=valor&chave=eq.todo_transicao_ate"))[0]?.valor || "").replace(/"/g, "").trim(); }
+    catch (_e) { trans = ""; }   // leitura falha: vale o padrão, sem derrubar a agenda
+    return hojeSP() <= (/^\d{4}-\d{2}-\d{2}$/.test(trans) ? trans : "2027-01-03");
+  };
   const planejado = async (de: string, ate: string, col: string | null) => {
     const todas = async (q: string) => { const out: any[] = []; for (let i = 0; ; i += 1000) {
       const l = await db(`${q}&offset=${i}&limit=1000`); out.push(...l); if (l.length < 1000) return out; } };
@@ -246,9 +253,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const fora = (k: any) => k.fase === "outro" && lista(k) !== "🗓 Tarefas com Prazo" && !donoLista(k);
     const meu = (d: string[] | null) => !col || !d || d.includes(col);
     const fatais = await todas(`andamento_tarefas?select=caso_id,colaborador_id,lembrar_em&natureza=eq.fatal&concluida_em=is.null&order=id`);
-    // F1320 (AGD-04) · mesma chave da tela: até o último dia da transição, só a data confirmada pelo To Do
-    const trans = String((await db("config_app?select=valor&chave=eq.todo_transicao_ate"))[0]?.valor || "").replace(/"/g, "").trim();
-    const soTodo = hojeSP() <= (/^\d{4}-\d{2}-\d{2}$/.test(trans) ? trans : "2027-01-03");
+    const soTodo = await emTransicaoTodo();
     const out: any[] = [];
     for (const k of casos) {
       if (!k.prazo || k.prazo < de || k.prazo > ate || (soTodo && k.todo_prazo !== k.prazo) || fora(k) || k.exigencia_prazo === k.prazo) continue;
@@ -334,10 +339,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     itens.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0) || String(a.hora || "").localeCompare(String(b.hora || "")));
     if (!itens.length) return texto("Nada com data no período.");
     const fmt = (i: any) => { const { planejado: _p, ...r } = i; return { ...r, data: br(i.data), vencida: i.data < hj || undefined }; };
-    // F1166 · a tela Planejado (transição PZ_SO_TODO até 31/12/2026) conta só as datas do To Do; o resto vem à parte
+    // F1166/F1320 · na transição (chave todo_transicao_ate) o Planejado conta só as datas do To Do; o resto vem à parte
+    const datas = (await emTransicaoTodo()) ? "datas do Microsoft To Do" : "datas dos casos";
     return texto({ planejado: { total: pzs.length, itens: itens.filter((i) => i.planejado).map(fmt) },
       fora_do_planejado: itens.filter((i) => !i.planejado).map(fmt),
-      regra: "planejado = a mesma lista e contagem da tela Planejado (datas do Microsoft To Do, tarefas soltas e lembretes, só do dono); fora_do_planejado = tarefas do CRM, agendamentos e atendimentos" });
+      regra: `planejado = as ${datas}, tarefas soltas e lembretes, só do dono; fora_do_planejado = tarefas do CRM, agendamentos e atendimentos` });
   });
 
   server.registerTool("novidades", {

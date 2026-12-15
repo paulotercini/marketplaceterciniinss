@@ -26,6 +26,9 @@ def test_urgente_libera():
 
 def test_pr_de_revert_passa():
     assert c.bloqueia(dt.date(2026, 12, 28), 'Revert "F9999 frio (#1)"', CRM) == []
+    # o revert não desliga a barreira: workflow e o próprio script seguem pedindo [urgente]
+    barreira = [".github/workflows/crm-sync.yml", "crm/fase2/congelamento.py", "crm/a.js"]
+    assert c.bloqueia(dt.date(2026, 12, 28), 'Revert "x"', barreira) == barreira[:2]
 
 
 def _repo(tmp_path, monkeypatch):

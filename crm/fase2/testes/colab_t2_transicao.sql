@@ -72,8 +72,18 @@ insert into config_app (chave, valor) values ('graph_estado', '{"ok":false,"codi
 insert into t_res select 'credencial recusada aparece parada', exists(select 1 from jsonb_array_elements(saude_integracoes()) e
   where e->>'nome' like 'Credencial%' and e->>'estado' = 'parado');
 update config_app set valor = '{"ok":true,"em":"2026-13-01"}' where chave = 'graph_estado';
-insert into t_res select 'valor ilegível não derruba o monitor', exists(select 1 from jsonb_array_elements(saude_integracoes()) e
+insert into t_res select 'valor ilegível não derruba o monitor e sem registro fica atrasada', exists(select 1 from jsonb_array_elements(saude_integracoes()) e
+  where e->>'nome' like 'Credencial%' and e->>'estado' = 'atrasado');
+update config_app set valor = json_build_object('ok', true, 'em', now())::text where chave = 'graph_estado';
+insert into t_res select 'credencial renovada agora fica ok', exists(select 1 from jsonb_array_elements(saude_integracoes()) e
   where e->>'nome' like 'Credencial%' and e->>'estado' = 'ok');
+select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-0000000001b1', false) \gset
+set role authenticated;
+do $$ begin update config_app set valor = '{"ok":true}' where chave = 'graph_estado';
+  insert into t_res values ('colaborador não mascara a credencial', not found);
+exception when others then insert into t_res values ('colaborador não mascara a credencial', sqlstate = '42501'); end $$;
+reset role;
+insert into t_res select 'carimbo da credencial fora do registro', not exists(select 1 from config_app_log where chave = 'graph_estado');
 update config_app set valor = '{"ok":true,"em":"2026-01-01T00:00:00Z"}' where chave = 'graph_estado';
 insert into t_res select 'credencial sem renovação há 26 h fica atrasada', exists(select 1 from jsonb_array_elements(saude_integracoes()) e
   where e->>'nome' like 'Credencial%' and e->>'estado' = 'atrasado');

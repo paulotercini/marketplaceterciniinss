@@ -81,8 +81,22 @@ create or replace function public.cfg_sensivel(p_chave text) returns boolean
 language sql immutable as $$
   select p_chave = 'gh_token' or p_chave = 'crm_transicao' or p_chave like 'push\_%'
       or (p_chave like 'zap\_%' and p_chave <> 'zap_comando')
-      or p_chave in ('todo_transicao_ate', 'trava_massa_liberada');
+      or p_chave in ('todo_transicao_ate', 'trava_massa_liberada', 'graph_estado');
 $$;
+-- graph_estado é carimbo de cada rodada do graph_refresh.py (service_role): sensível para ninguém mascarar a recusa,
+-- fora do registro para não encher config_app_log (corpo da f513, com a chave somada à lista de carimbos)
+create or replace function config_app_registra() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare k text := coalesce(new.chave, old.chave);
+begin
+  if cfg_sensivel(k) and k !~ '_(em|dia|pedido)$' and k not in ('zap_status', 'zap_qr', 'graph_estado')
+     and (tg_op <> 'UPDATE' or new.valor is distinct from old.valor) then
+    insert into config_app_log (chave, acao, quem, papel, antes)
+    values (k, tg_op, (select id from colaboradores where auth_id = auth.uid() limit 1), current_setting('role', true),
+            case when tg_op <> 'INSERT' and k not in ('zap_dados_pagamento', 'gh_token') then old.valor end);
+  end if;
+  return null;
+end $$;
 -- a política antiga "autenticados" (schema.sql, tudo liberado) anularia o cfg_sensivel por OU; em produção ela já
 -- não existe (cfg_ler/criar/mudar/apagar a substituíram), mas o banco montado do zero ainda a traz
 drop policy if exists autenticados on public.config_app;
@@ -126,14 +140,19 @@ begin
   begin
     select max(atualizado_em) into v_graph from graph_token;
   exception when others then v_graph := null; end;                  -- graph_token é opcional (schema_graph_token.sql)
+  v_graph := greatest(v_ge_em, v_graph);   -- a renovação mais recente vale, venha do carimbo ou do token guardado
   r := r || jsonb_build_object('nome','Credencial da Microsoft (To Do)',
-    'ultimo', coalesce(v_ge_em, v_graph),
+    'ultimo', v_graph,
     'estado', case when v_ge is not null and (v_ge->>'ok') = 'false' then 'parado'
-                   when coalesce(v_ge_em, v_graph) < now() - interval '26 hours' then 'atrasado' else 'ok' end,
-    'detalhe', case when v_ge is not null and (v_ge->>'ok') = 'false'
+                   when v_graph is null or v_graph < now() - interval '26 hours' then 'atrasado' else 'ok' end,
+    'detalhe', case when v_ge is not null and (v_ge->>'ok') = 'false' and v_ge->>'codigo' in ('sem_segredo', 'sem_token')
+      then 'o segredo GRAPH_REFRESH_TOKEN do GitHub está vazio e não há token guardado: refazer o login (python3 graph_devflow.py) '
+           || 'e colar o refresh_token no segredo (procedimento em graph_refresh.py)'
+      when v_ge is not null and (v_ge->>'ok') = 'false'
       then 'a Microsoft recusou a renovação (' || coalesce(v_ge->>'codigo','?') || '). Refazer o login: python3 graph_devflow.py '
            || 'e colar o refresh_token no segredo GRAPH_REFRESH_TOKEN do GitHub (procedimento em graph_refresh.py)'
-      when coalesce(v_ge_em, v_graph) < now() - interval '26 hours'
+      when v_graph is null then 'nenhuma renovação registrada: conferir a sincronização (crm-sync) no GitHub'
+      when v_graph < now() - interval '26 hours'
       then 'sem renovação há mais de 26 h: conferir a sincronização (crm-sync) no GitHub'
       else 'renovada a cada rodada da sincronização' end);
 

@@ -23,6 +23,7 @@ INICIO, FIM = dt.date(2026, 12, 24), dt.date(2027, 1, 3)
 # cópia fixa da janela só para decidir rodar o porteiro da véspera: mudar INICIO/FIM num PR da janela não o desliga
 JANELA_PORTEIRO = (dt.date(2026, 12, 24), dt.date(2027, 1, 3))
 PASTAS = ("crm/", "docs/crm/", ".github/workflows/", "graph_refresh.py")
+PORTEIRO = (".github/workflows/", "crm/fase2/congelamento.py")   # só com [urgente], nem por revert
 
 
 def na_janela(dia):
@@ -39,9 +40,13 @@ def do_crm(arquivos):
 
 def bloqueia(dia, titulo, arquivos):
     """PR: devolve os arquivos do CRM que o congelamento barra (lista vazia = liberado)."""
-    if not na_janela(dia) or urgente(titulo) or (titulo or "").startswith('Revert "'):
-        return []   # o revert passa no PR; na main, --git confere que o conteúdo voltou à véspera
-    return do_crm(arquivos)
+    if not na_janela(dia) or urgente(titulo):
+        return []
+    fora = do_crm(arquivos)
+    if (titulo or "").startswith('Revert "'):
+        # o revert passa no PR (na main, --git confere que o conteúdo voltou à véspera), salvo o que desliga a barreira
+        fora = [a for a in fora if a.startswith(PORTEIRO)]
+    return fora
 
 
 def barrados(dia, por_arquivo, titulo):
