@@ -485,6 +485,7 @@ async function renderConfig(){
     + cfgDuracoes()
     + cfgRegrasModelos()
     + cfgModelosMsg() + cfgExpedientes()
+    + cfgTransicaoTodo()   // T2 · último dia da transição e liberação da trava de criação em massa
     +     // ── quem atende ──────────────────────────────────────────────────────
     `<h3 class="secao">Quem atende o WhatsApp</h3>
      <p class="meio-sub">Não é cadastro novo: é a mesma equipe do CRM. Quem não

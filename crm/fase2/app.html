@@ -8114,8 +8114,6 @@ html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:
 .passo-ck{display:block;margin-top:6px}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
 html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@media (pointer:coarse){html[data-tema="v10"] .db>.db-cab .db-mais{min-height:44px}}
-</style>
-</head>
 /* F1293 · Saúde das integrações */
 .saude-tab{width:100%;border-collapse:collapse;font-size:13px}
 .saude-tab th,.saude-tab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
@@ -8123,6 +8121,8 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
 .saude-ok{background:var(--p-verde-2);color:var(--feito)}
 .saude-atrasado,.saude-atencao{background:var(--p-ambar-5);color:var(--p-laranja-37)}
 .saude-parado{background:var(--p-vermelho-2);color:var(--venc)}
+</style>
+</head>
 <body>
 <a class="pular-conteudo" href="#principal">Ir para o conteúdo</a>   <!-- VIS-46 · salto para quem navega pelo teclado -->
 
@@ -8134,7 +8134,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.83</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.84</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8363,6 +8363,20 @@ const hoje = () => {
   if(t - _hojeMem.em > 30000) _hojeMem = {em:t, v:_FMT_DATA.format(new Date())};
   return _hojeMem.v;
 };
+// AGD-04 (lote T2) · chave única da transição To Do → CRM: config_app.todo_transicao_ate é o último dia em que o
+// To Do vale. Lida a cada desenho, no dia seguinte mudam juntos o Meu Dia e o Planejado (PZ_SO_TODO), os contadores
+// do menu, o aviso da atribuição e a data editável do To Do. No banco, a mesma chave encerra a ponte F859.
+const TRANSICAO_TODO_PADRAO = "2027-01-03";
+function transicaoTodoAte(){
+  let v = ""; try{ v = String(cfgApp("todo_transicao_ate")||"").replace(/"/g,"").trim(); }catch(e){}
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TRANSICAO_TODO_PADRAO;
+}
+const emTransicaoTodo = () => hoje() <= transicaoTodoAte();
+// F1320 · a faixa "repita a troca no To Do" acompanha a chave (também quando o administrador a muda na sessão)
+const avisoAtribTodo = () => { const av = document.getElementById("aviso-atrib-todo"); if(av) av.style.display = emTransicaoTodo() ? "" : "none"; };
+document.addEventListener("visibilitychange", () => { if(!document.hidden) avisoAtribTodo(); });   // aba aberta na virada do dia
+// na transição, o Meu Dia e o Planejado são os do To Do (F858, F868, F872); as provas da aba ligam PZ_TODOS_TIPOS
+Object.defineProperty(window, "PZ_SO_TODO", {configurable:true, get:()=>!window.PZ_TODOS_TIPOS && emTransicaoTodo()});
 // Formatadores de fuso montados UMA vez. `toLocaleDateString(loc, {timeZone})`
 // constrói um Intl.DateTimeFormat novo a cada chamada — 0,13 ms cada, e a
 // Agenda formata 1.248 eventos. Reaproveitar o formatador é a mesma conta sem
@@ -8734,7 +8748,7 @@ async function camposSemSobrescrita(caminho, opcoes){
 async function api(caminho, opcoes={}, tentativa=0){
   if(tentativa===0 && opcoes.method==="PATCH" && !opcoes._camposFim) opcoes = await camposSemSobrescrita(caminho, opcoes);
   // F660 · a versão de leitura não grava nada (o banco também recusa, pelas políticas so_leitura_*)
-  if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)[?/]/.test(caminho)){
+  if(opcoes.method && opcoes.method!=="GET" && typeof semAnotar==="function" && semAnotar() && /^\/rest\/v1\/(andamentos|andamento_tarefas|tarefas|lembretes|meu_dia)(?:[?/]|$)/  /* F1321 · o POST não leva ? */.test(caminho)){
     aviso("Versão de leitura: anotar e alterar prazos não estão disponíveis."); throw new Error("versão de leitura"); }
   if(opcoes.method && opcoes.method!=="GET" && typeof versaoBloqueada!=="undefined" && versaoBloqueada)
     throw new Error("Esta versão do CRM está desatualizada e não grava. Recarregue a página; o que foi escrito continua na tela.");
@@ -9676,8 +9690,6 @@ const INCREMENTAIS = {
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
 
-// F1109 · o aviso da atribuição no To Do some sozinho a partir de 01/01/2027
-if(new Date() >= new Date(2027,0,1)) document.getElementById("aviso-atrib-todo")?.remove();
 const FOLGA_INCREMENTAL = 2*60000, CARGA_CHEIA_A_CADA = 7*864e5;
 const levar = async tabela => { const ks = Object.keys(tabela);
   const vs = await Promise.all(ks.map(k=>tabela[k]())); return Object.fromEntries(ks.map((k,i)=>[k,vs[i]])); };
@@ -9830,6 +9842,7 @@ function montarD(r){
   completarD(r);
   D.prefPorLista = new Map((listaPref||[]).map(x=>[x.chave,x]));
   D.config = new Map((cfgs||[]).map(x=>[x.chave,x.valor]));
+  avisoAtribTodo();   // F1109 · AGD-04: fim da transição (F1320: segue a chave)
   D.atrTodo = r.atrTodo || null;
   // a cor do colaborador entra crua em dezenas de style="background:..." —
   // sanear UMA vez aqui protege todos os pontos de render de uma vez
@@ -10873,6 +10886,7 @@ function contaZapResumo(zs){ return (zs||[]).filter(z=>z.status!=="resolvida" &&
 // computador do escritório (todo_meu_dia, todo_atribuicoes). null = sem o número do To Do: vale o do CRM.
 function todoCfg(ch){ try{ return JSON.parse(D.config.get(ch)||"null"); }catch(e){ return null; } }
 function contTodo(id){
+  if(!emTransicaoTodo()) return null;   // AGD-04 · depois da transição o menu conta o CRM
   if(id==="meudia"){ const m=todoCfg("todo_meu_dia"); return m && m.dia===hoje() && Array.isArray(m.ids) ? m.ids.length : null; }
   if(id==="minhas") return D.atrTodo ? new Set(D.atrTodo.map(x=>x.todo_task_id)).size : null;
   const c = todoCfg("todo_contagem"); if(!c) return null;
@@ -11138,6 +11152,7 @@ function montarConta(){
   m.innerHTML = (souAdmin() ? op("sync", syncRodando?"Sincronizando…":"Sincronizar", quando?`To Do ${quando}`:"To Do")
       + op("auditoria","Auditoria To Do", (r=>r?`${r.total} diferença(s) em ${fmtTS(r.em)}`:"")(resumoAuditoria()))
       + (d=>d && !d.desfeito && (d.itens||[]).length ? op("desfazeraud", "Desfazer a correção da auditoria", `${d.itens.length} item(ns) em ${fmtTS(d.rodada)}`) : "")(audDesfazer())   // F1072
+      + op("trava", "Liberar a criação de casos hoje", travaResumo())   // T2 · TDO-02: a trava da sincronização se libera aqui
       + op("config","Configurações") + `<hr>` : "")
     + op("push", "Aviso no celular", pushZapLigado()?"ligado neste aparelho":"desligado neste aparelho")   // F1293 (ACE-01)
     + op("saude", "Saúde das integrações", resumoSaude())
@@ -11153,6 +11168,7 @@ function montarConta(){
     ({ sync: ()=>sincronizarToDoAgora(),
        config: ()=>irPara("config"),
        desfazeraud: ()=>desfazerCorrecaoAuditoria(),
+       trava: ()=>liberarTravaHoje(),
        auditoria: ()=>{ audLista=null; audLinhas=null; irPara("auditoria"); },
        som: ()=>document.getElementById("btn-som").click(),
        push: ()=>alternarPushZap().then(montarConta),
@@ -16440,9 +16456,14 @@ const semAnotar = () => soLeitura() || (!!eu && eu.papel==="colaborador" && meuN
 const visaoInicialColab = () => soIdentificacao() ? "agendaq" : soLeitura() ? "fase:escritorio" : "meudia";
 // F660 · na leitura, o que o colaborador já tinha continua (WhatsApp, Agenda), sem Meu Dia, Importante e Planejado, e com as listas fixas
 const listasFixasLigadas = () => soLeitura() || meuNivel()===2;   // F660b · o nível 2 (e o admin que o olha) também vê as listas fixas
-const listasDoColab = () => listasFixasLigadas() ? ["mencoes","agendaq","whatsapp","clientes","importante",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])] : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
+const listasNivel2 = () => ["mencoes","agendaq","whatsapp","clientes","importante",...LISTAS_FIXAS, ...(podeCadastrar()?["novocliente"]:[])];
+const listasDoColab = () => listasFixasLigadas() ? listasNivel2() : _listasDoColab();   // F660b · lista fechada pelo Paulo (19.11.2026)
 const _listasDoColab = () => soIdentificacao() ? ["agendaq", "clientes", "mencoes", ...(meuNivel()>=1||(eu&&eu.gestor_zap)?["whatsapp"]:[]), ...(podeCadastrar()?["novocliente"]:[])]   // F249 · primeiro acesso: só a 📅 Agenda do Google (e o Novo Cliente); 11.91 · REC-09: as 📥 Menções em todos os níveis; F355 · o nível 1 também o 💬 WhatsApp
-  : LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"];
+  : [...new Set([...(LISTAS_POR_CARGO[(eu&&eu.cargo)||""] || [...LISTAS_COLAB, "minhas"]), ...(donoListaMarcos() ? ["fase:marcos"] : []),
+      ...listasNivel2().filter(x=>x!=="fase:marcos")])];   // F1322 · subir ao nível 3 não tira o que o nível 2 tinha (Clientes, Importante, listas dos processos; ☕ Marcos segue a ACE-14); pedido do Paulo, 15.12
+// T2 (ACE-14) · a lista ☕ Marcos é a lista pessoal do Dr. Marcos no To Do: no nível 3 ela continua só com ele no CRM
+// (a leitura e o nível 2 seguem com as listas fixas da F660b, inclusive ☕ Marcos, por decisão do Paulo de 19.11.2026)
+const donoListaMarcos = () => !!eu && eu.cargo==="advogado" && semAcento(String(eu.nome||"")).toLowerCase().trim().split(/\s+/)[0]==="marcos";
 // F355 · o nível 1 (WhatsApp) conversa e marca horário, mas não grava no caso: andamento, documento e tarefa são do nível 2
 const podeGravarCaso = () => meuNivel()>=3;   // F396 · o nível 2 é cadastro e dossiê; a anotação passou ao 3
 const soIdentificacao = () => meuNivel()<=2;   // os níveis 0 a 2 ficam na Identificação do cliente
@@ -20562,6 +20583,9 @@ function pintarListaZap(){
   let lista;
   if(zapFiltro==="retornos"){
     lista = cs.sort((a,b)=>(retornoDe(a).quando<retornoDe(b).quando?-1:1)).map(c=>cartaoConversa(c)).join("");
+  } else if(zapFiltro==="24h" || zapFiltro==="semresp"){
+    // ZAP-04 · quem espera há mais tempo vem primeiro
+    lista = cs.sort((a,b)=>(a.ultima_entrada_em<b.ultima_entrada_em?-1:1)).map(c=>cartaoConversa(c)).join("");
   } else {
     const hj = hoje(), ont = dataSP(new Date(Date.now()-864e5).toISOString());
     const grupo = c => buscando && !aberta(c) ? "Encerradas" : c.fixada ? "Fixadas" : !c.ultima_em ? "Antes" : dataSP(c.ultima_em)===hj ? "Hoje"
@@ -24100,6 +24124,7 @@ async function renderConfig(){
     + cfgDuracoes()
     + cfgRegrasModelos()
     + cfgModelosMsg() + cfgExpedientes()
+    + cfgTransicaoTodo()   // T2 · último dia da transição e liberação da trava de criação em massa
     +     // ── quem atende ──────────────────────────────────────────────────────
     `<h3 class="secao">Quem atende o WhatsApp</h3>
      <p class="meio-sub">Não é cadastro novo: é a mesma equipe do CRM. Quem não
@@ -45265,7 +45290,7 @@ const prazoCarimbado = k => { const c = `[PRAZO ${fmt(k.prazo)}]`;
 // sai do To Do sai do CRM pela mesma sincronização (casos.todo_prazo, 31.10.2026)
 const prazoDoTodo = k => !!(k && k.prazo && k.todo_prazo===k.prazo);
 // 27.11.2026 · ordem do Paulo: até 31/12/2026 a data do Microsoft To Do é só leitura (o Corrigir gravava casos.prazo por cima)
-const editaPzTodo = (todo, ed) => todo && hoje()<="2026-12-31" ? "" : ed;
+const editaPzTodo = (todo, ed) => todo && emTransicaoTodo() ? "" : ed;   // AGD-04 · a data do To Do volta a ser editável no fim da transição
 // 27.11.2026 · ordem do Paulo (auditoria, item 7): a data do To Do (casos.todo_prazo) ao lado da do CRM (casos.prazo),
 // com alerta quando divergem, e o Abrir que leva à tarefa no To Do pelo id que a sincronização grava (todo_task_id).
 // A conta do escritório é pessoal (graph_refresh: /consumers), daí o to-do.live.com
@@ -46667,8 +46692,8 @@ function pzDia(d){ _pzDia = _pzDia===d ? null : d; pzPintar(); }
 function pzMes(n){ const m = _pzMes || hoje().slice(0,7), d = new Date(m+"-15T12:00:00"); d.setMonth(d.getMonth()+n); _pzMes = d.toISOString().slice(0,7); pzPintar(); }
 // o retorno do To Do e a volta à fila têm chip próprio (Retorno), embora a natureza seja lembrete
 const ehRetornoPz = x => x.rotulo==="Prazo do Microsoft To Do" || x.rotulo==="Volta à fila" || x.rotulo==="Retorno do pré-caso";   // F666 · o retorno do pré-caso aparece na aba Prazos (antes só no quadro do Caso)
-// 19.11.2026 · transição até 31/12/2026 (pedido do Paulo): a aba mostra só as datas do Microsoft To Do; false devolve as demais
-const PZ_SO_TODO = !window.PZ_TODOS_TIPOS; // as provas da aba ligam PZ_TODOS_TIPOS
+// 19.11.2026 · na transição (pedido do Paulo; último dia na chave todo_transicao_ate, F1320) a aba mostra só as datas do Microsoft To Do
+// PZ_SO_TODO é lido a cada desenho (window, em 00-inicio.js): vale até o último dia da transição (AGD-04)
 // 27.11.2026 · só o que vem do To Do: a Volta à fila e o Retorno do pré-caso são do CRM e saem nesse modo
 const doTodoPz = x => !!x.todo || x.rotulo==="Prazo do Microsoft To Do";
 const natFiltroPz = x => ehRetornoPz(x) ? "retorno" : x._nat;
@@ -55950,6 +55975,8 @@ function tfPessoa(id, btn){
     const atual = Array.isArray(tfQuem) ? tfQuem : [];
     tfQuem = atual.includes(id) ? atual.filter(x=>x!==id) : [...atual, id]; tfAtrMudou = tfTocado = true; if(tfData) tfNatureza = tfQuem.length ? "compromisso" : "lembrete";
     btn.classList.toggle("on", tfQuem.includes(id)); btn.setAttribute("aria-pressed", tfQuem.includes(id));
+    // F1321 · atribuir sem data não se perde ao gravar: a tarefa nasce para hoje, à vista na frase (a data pode ser trocada)
+    if(tfQuem.length && !tfData) return tfDia("hoje", document.querySelector('#tf-box [data-tfd="hoje"]'));
     return pintarFrase();
   }
   if(!Array.isArray(tfQuem)) tfQuem=[];
@@ -63964,7 +63991,7 @@ async function salvarAnotacaoRapida(){
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
-      const lem = soAnotacao() ? null :   /* F1224 */ arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
+      const lem = soAnotacao() ? (cap.quem ? hoje() : null) :   /* F1224; F1321 · o @ da recepção atribui para hoje, como no compositor */ arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
       const faz = cap.quem ? cap.quem.id : eu.id;   // F446 · o @ diz quem faz
       if(and && lem) try{ const [tf] = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({andamento_id:and.id, caso_id:casoId, colaborador_id:faz, atribuido_por:eu.id, lembrar_em:lem, natureza:faz===eu.id ? "lembrete" : "compromisso"})}); tarefaNaMemoria(tf); }
@@ -68453,6 +68480,60 @@ HIST_REVERTER["config:editar"] = async h => {
   if(visao==="config") renderConfig();
 };
 HIST_REVERTER["config:excluir"] = h => voltarModeloMsg((h.antes||{}).id);
+
+// ═════════════════════════════════════════════════════════════════
+// T2 (auditoria independente, 15.12.2026) · TRANSIÇÃO DO TO DO E TRAVA DE CRIAÇÃO EM MASSA.
+// A sincronização (migrar.py, TDO-02) segura mais de 20 casos novos numa rodada ou mais de 3 tarefas novas do
+// mesmo cliente no dia e menciona o Paulo. O administrador libera o dia aqui (config_app.trava_massa_liberada),
+// sem pedir à IA; a próxima rodada cria os casos retidos. O último dia da transição (AGD-04) também se muda aqui.
+// ═════════════════════════════════════════════════════════════════
+const _cfgJson = ch => { const v = cfgApp(ch); if(v && typeof v==="object") return v; try{ return JSON.parse(v||"null"); }catch(e){ return null; } };
+const travaLiberadaHoje = () => String(cfgApp("trava_massa_liberada")||"").replace(/"/g,"").trim()===hoje();
+function travaResumo(){
+  if(travaLiberadaHoje()) return "liberada hoje";
+  const a = _cfgJson("trava_massa_aviso"), n = a && a.dia===hoje() ? (a.motivos||[]).length : 0;
+  return n ? `${n} trava(s) acionada(s) hoje` : "nenhuma trava acionada hoje";
+}
+async function liberarTravaHoje(){
+  if(!souAdmin()) return aviso("Apenas o administrador libera a criação de casos.");
+  try{   // a trava pode ter sido acionada depois que a tela abriu: lê de novo
+    (await api(`/rest/v1/config_app?select=chave,valor&chave=in.(trava_massa_aviso,trava_massa_liberada)`) || [])
+      .forEach(r=>D.config.set(r.chave, r.valor));
+  }catch(e){ /* sem leitura nova, vale o que a tela já tinha */ }
+  if(travaLiberadaHoje()) return aviso("A criação de casos já está liberada hoje.", false);
+  const a = _cfgJson("trava_massa_aviso"), mot = a && a.dia===hoje() ? (a.motivos||[]) : [];
+  const ok = await confirmar(`Liberar a criação de casos novos do To Do até o fim de hoje? ${mot.length
+    ? `A sincronização reteve casos hoje (${mot.length} motivo(s)); a próxima rodada os cria.`
+    : "Nenhuma trava foi acionada hoje; a liberação vale apenas para hoje."}`);
+  if(!ok) return;
+  try{ await guardarCfgApp("trava_massa_liberada", hoje()); }
+  catch(e){ return aviso("Não foi possível liberar agora. Tente de novo."); }
+  aviso("Criação de casos liberada até o fim de hoje.", false);
+  montarConta(); if(visao==="config") renderConfig();
+}
+function cfgTransicaoTodo(){
+  const ate = transicaoTodoAte(), lib = travaLiberadaHoje();
+  return `<h3 class="secao">Transição do Microsoft To Do</h3>
+    <p class="meio-sub">Até o último dia da transição, o To Do é a fonte das datas, do Meu Dia, do Planejado e das
+      atribuições. No dia seguinte, o CRM passa a valer sozinho e as datas do To Do voltam a ser editáveis aqui.</p>
+    <div class="cfg-cx">
+      <div class="cfg-linha"><label class="cfg-ck">Último dia da transição
+        <input type="date" id="cfg-trans-ate" value="${esc(ate)}" onchange="gravarTransicaoTodo(this.value)"></label>
+        <span class="meio-sub">${emTransicaoTodo() ? "transição em curso" : "transição encerrada"}</span></div>
+      <div class="cfg-linha"><b>Trava de criação em massa</b>
+        <span class="meio-sub">${esc(travaResumo())}</span>
+        <button class="btn-rap" onclick="liberarTravaHoje()"${lib ? " disabled" : ""}>Liberar</button></div>
+    </div>`;
+}
+async function gravarTransicaoTodo(v){
+  const el = document.getElementById("cfg-trans-ate");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v||"")){ if(el) el.value = transicaoTodoAte(); return aviso("Data inválida."); }
+  if(!(await confirmar(`Alterar o último dia da transição do To Do para ${fmt(v)}?`))){ if(el) el.value = transicaoTodoAte(); return; }
+  try{ await guardarCfgApp("todo_transicao_ate", v); }
+  catch(e){ if(el) el.value = transicaoTodoAte(); return aviso("Não foi possível gravar agora."); }
+  aviso(`Transição do To Do até ${fmt(v)}.`, false);
+  avisoAtribTodo(); montarSidebar(); renderConfig();
+}
 // F1246 · + Honorários (plano aprovado pelo Paulo, 13.12.2026): a recepção lança o pagamento feito no balcão com cliente,
 // caso, valor, quem recebeu e a forma. O caso ganha a estrela Importante e quem recebeu ganha a tarefa "receber"; o
 // Concluir (Receber) passa ao conferente cruzado e a conferência passa ao Paulo (proximoElo, 34-prazos.js).
