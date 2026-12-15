@@ -1321,3 +1321,16 @@ console.log("F1202 ok");
   assert.equal(humanoHaPouco([]), false);
   console.log("F1271 ok");
 }
+
+// W1/ZAP-01: plantão exige o segredo sempre, sem depender de zap_fn_segredo
+{
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("../../zap_plantao/index.ts", import.meta.url), "utf8");
+  const corpo = src.slice(src.indexOf("async function origemOk"), src.indexOf("if (typeof Deno"));
+  assert.match(corpo, /conferirSegredo\([^)]*\), s\?\.segredo \?\? null, true\)/);
+  assert.doesNotMatch(corpo, /zap_fn_segredo/);
+  const { conferirSegredo } = await import("../../zap_plantao/index.ts");
+  assert.equal(conferirSegredo(null, "abc", true).ok, false);
+  assert.equal(conferirSegredo("abc", null, true).ok, false);
+  assert.equal(conferirSegredo("abc", "abc", true).ok, true);
+}
