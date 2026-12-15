@@ -2561,11 +2561,15 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     box-shadow:var(--sombra-janela);opacity:0;transition:opacity .15s,transform .15s;
     pointer-events:none;z-index:calc(var(--z-painel) + 39)}
   .aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .aviso.erro{background:var(--p-vermelho-20);font-weight:600;max-width:min(560px,calc(100vw - 24px))}   /* VIS-01 */
+  .aviso-extra{bottom:74px}   /* VIS-03 · acima do Desfazer */
   /* o aviso (e o Desfazer, que aceita clique por 30 s) não tapa o botão do modal nem o campo de escrever do WhatsApp */
   body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto}
   body:has(.app.zap-conv-aberta:not(.celular)) .aviso{bottom:136px}   /* sem "~ .aviso": esse molde é o do celular (f376) */
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}
+  .aviso.com-bt .aviso-bt{pointer-events:auto}
+  body:has(#modal .modal-fundo) .aviso.com-bt{visibility:hidden}   /* VIS-03 · a caixa aberta não fica coberta pelo Desfazer; ele volta ao fechar */
   .aviso-tempo{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--p-azul-17);
     transform-origin:left;animation:aviso-esvazia linear forwards}
   .aviso.pausa .aviso-tempo{animation-play-state:paused}
@@ -8121,7 +8125,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.79</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.81</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8299,16 +8303,20 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
 // shortcut: até 50 mensagens distintas por carga da página, sem fila offline; ampliar se o volume exigir.
 const errosVistos = new Set();
 const versaoCRM = () => ((document.querySelector(".versao")||{}).textContent||"").replace(/[^\d.]/g,"");
+const errosEmEspera = [];
+function enviarErrosEmEspera(){ errosEmEspera.splice(0).forEach(([m, o])=>{ errosVistos.delete(String(m||"").slice(0,200)); registrarErroTela(m, o); }); }
 function registrarErroTela(msg, onde){
   const chave = String(msg||"").slice(0,200);
   if(faltaConfig() || errosVistos.has(chave) || errosVistos.size >= 50) return;
   errosVistos.add(chave);
+  // NUC-06 · antes do login o banco recusa o registro: o erro espera na fila e sai depois de entrar
+  if(typeof sessao==="undefined" || !sessao){ errosEmEspera.push([msg, onde]); return; }
   try{
     fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
       headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
         Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
       body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
-        tela:location.hash.slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+        tela:(((typeof visao!=="undefined" && visao) || "") + location.hash).slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
@@ -8618,20 +8626,35 @@ function htmlAviso(msg){
 // em 0,5 s (chamada que engole o erro), o aviso diz que a gravação não foi feita.
 let _ultimoAviso = 0;
 function falhaGravacao(caminho, opcoes, motivo){
-  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/|erros_tela)|storage\/)/.test(caminho)) return;
+  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/(?!agenda_liberada_registrar)|erros_tela)|storage\/)/.test(caminho)) return;
   const quando = Date.now(), tab = (caminho.match(/^\/(?:rest\/v1|storage\/v1\/object)\/([\w-]+)/)||[])[1]||"banco";
   registrarErroTela(`gravação não feita (${opcoes.method} ${tab}): ${motivo}`, caminho.slice(0,200));
   setTimeout(()=>{ if(_ultimoAviso < quando) aviso(`Uma gravação não foi feita no banco (${tab}). Recarregue e confira.`); }, 500);
 }
+// VIS-01 · erro tem cor própria, texto legível e 8 s na tela; o detalhe técnico vai ao erros_tela, não ao colaborador.
+const RX_AVISO_ERRO = /^(Não foi possível|Não consegui|Erro|Falha|Sem internet|Sem conexão|Uma gravação não|Esta versão)/i;
+function textoDeErro(msg){
+  const t = String(msg??""), m = /\b([45]\d\d): ?[{\[]/.exec(t) || (/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/.test(t) ? [0, ""] : null);
+  if(!m) return t;
+  const ini = t.slice(0, m.index ?? t.search(/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/)).replace(/[\s:(—-]+$/, "");
+  return `${ini || "Não foi possível concluir"}. O banco recusou${m[1] ? ` (código ${m[1]})` : ""}; tente de novo e, se repetir, avise o administrador.`;
+}
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
-  const el = document.getElementById("aviso");
-  clearTimeout(_desfazerTimer); _desfazer = null;
-  el.innerHTML = htmlAviso(msg); el.classList.remove("com-bt"); el.classList.add("on");
-  if(/^(Não foi possível|Erro|Falha)/i.test(String(msg))) registrarErroTela(msg, "aviso");   // F1293
+  const texto = textoDeErro(msg), erro = texto !== String(msg??"") || RX_AVISO_ERRO.test(texto);
+  if(erro) registrarErroTela(msg, "aviso");   // F1293
+  // VIS-03 · com o Desfazer na tela, o aviso novo aparece acima dele, sem cancelar a volta
+  let el = document.getElementById("aviso");
+  if(_desfazer){
+    el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"});
+    if(!el.isConnected) document.body.appendChild(el);
+  }
+  el.innerHTML = htmlAviso(texto); el.classList.remove("com-bt"); el.classList.add("on");
+  el.classList.toggle("erro", erro);
+  el.setAttribute("role", erro ? "alert" : "status");
   el.style.pointerEvents = "none";
-  setTimeout(()=>el.classList.remove("on"), 2600);
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : 2600);
   if(som) plim("suave");
 }
 // F14 · DESFAZER
@@ -8643,11 +8666,12 @@ function avisoDesfazer(msg, voltar){
   const ms = 30000;   // F1005 · tempo único, como o Gmail; o maior dos dois de antes, para dar tempo de ler
   const el = document.getElementById("aviso");
   if(!el || typeof voltar !== "function") return aviso(msg, false);
-  clearTimeout(_desfazerTimer);
+  clearTimeout(_desfazerTimer); clearTimeout(el._t);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
-  el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
+  el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
   const segue = ()=>{ if(!_desfazer || el.matches(":hover,:focus-within")) return; ini = Date.now(); el.classList.remove("pausa"); _desfazerTimer = setTimeout(esconderDesfazer, Math.max(resta,1500)); };
@@ -8926,6 +8950,7 @@ async function iniciar(){
     return;
   }
   eu = meus[0];
+  enviarErrosEmEspera();   // NUC-06
   document.getElementById("tela-login").style.display = "none";
   const app = document.getElementById("app");
   app.classList.add("logado");
@@ -17526,7 +17551,7 @@ function renderAgendaV10(qual){
   // F236 · as menções a mim ficam à parte das outras novidades, logo depois do que vence hoje (a que já
   // aparece no dia como tarefa minha não se repete)
   const naLista = new Set(itens.filter(i=>i.tc && i.data<=util).map(i=>i.andId));
-  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id));
+  const mencs = planej || (col && col!==eu.id) ? [] : (D.mencoes||[]).filter(m=>!naLista.has(m.andamento_id) && !mencaoAutomatica(m));
   // F437 · a ordem escolhida no ⋯ (Data é a ordem da agenda); a ⭐ do caso ou o nome do cliente
   const ordL = opcLista("ordem");
   if(ordL==="alfa") itens = [...itens].sort((a,b)=>((a.cli||{}).nome||"").localeCompare((b.cli||{}).nome||"","pt") || (a.data<b.data?-1:a.data>b.data?1:0));
@@ -19024,9 +19049,23 @@ async function decidirSugestao(id, status, enviada=false){
 
 // ── 📥 Menções (caixa de entrada) ─────────────────────────────────────────
 // F1070 · o contador e a tela tratam os últimos 30 dias; as não lidas mais antigas ficam num grupo com "Resolver as antigas"
-const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim); };
+// F1310 · ACE-02/ACE-05/AGD-02/ANT-09 · a caixa é de pessoa, perícia e prazo; os alertas automáticos do WhatsApp
+// (cliente sem resposta, sugestão, confirmação, ponte) ficam num grupo recolhido, fora do contador: a tela do WhatsApp já os cobra
+const mencaoAutomatica = m => !m.andamento_id && (m.conversa_id ? !/^💬/.test(m.texto||"") : /^⚠ WhatsApp/.test(m.texto||""));
+const mencoesRecentes = () => { const lim = new Date(Date.now()-30*864e5).toISOString(); return (D.mencoes||[]).filter(m=>(m.criado_em||"")>=lim && !mencaoAutomatica(m)); };
+async function resolverMencoesAuto(){
+  const ids = (D.mencoes||[]).filter(mencaoAutomatica).map(m=>m.id); if(!ids.length) return;
+  for(let i=0; i<ids.length; i+=150)
+    await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({lida_em:new Date().toISOString()})});
+  const fora = new Set(ids); D.mencoes = D.mencoes.filter(m=>!fora.has(m.id));
+  avisoDesfazer(`${ids.length} avisos automáticos dados por lidos`, async()=>{
+    for(let i=0; i<ids.length; i+=150) await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lida_em:null})});
+    location.reload(); });
+  montarSidebar(); render();
+}
 async function resolverMencoesAntigas(){
-  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id)).map(m=>m.id);
+  const rec = new Set(mencoesRecentes().map(m=>m.id)), ids = D.mencoes.filter(m=>!rec.has(m.id) && !mencaoAutomatica(m)).map(m=>m.id);
   for(let i=0; i<ids.length; i+=150)
     await api(`/rest/v1/mencoes?id=in.(${ids.slice(i,i+150).join(",")})`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({lida_em:new Date().toISOString()})});
@@ -19036,9 +19075,11 @@ function renderMencoes(){
   tituloLista("📥 Menções");
   document.getElementById("sub-lista").textContent=
     "Pendências em que alguém citou você: @ num andamento, caso novo ou cliente novo da recepção aguardando o primeiro atendimento.";
-  const rec = mencoesRecentes(), nAnt = D.mencoes.length - rec.length;
+  const rec = mencoesRecentes(), auto = D.mencoes.filter(mencaoAutomatica), nAnt = D.mencoes.length - rec.length - auto.length;
   document.getElementById("conteudo-meio").innerHTML = (nAnt ? `<div class="mencao"><div class="texto">${nAnt} menção(ões) sem leitura com mais de 30 dias. Não entram no contador.</div>
       <div class="acoes"><button class="btn-mini" onclick="resolverMencoesAntigas()">Resolver as antigas</button></div></div>` : "")
+    + (auto.length ? `<div class="mencao"><div class="texto">${auto.length} aviso(s) automático(s) do WhatsApp fora da caixa: a tela do WhatsApp mostra as conversas pendentes.</div>
+      <div class="acoes"><button class="btn-mini" onclick="irPara('whatsapp')">WhatsApp</button><button class="btn-mini" onclick="resolverMencoesAuto()">Resolver</button></div></div>` : "")
     + rec.map(m=>{
     const de=D.colPorId.get(m.de_id), k=m.caso_id&&D.casoPorId.get(m.caso_id),
           c=(k&&D.cliPorId.get(k.cliente_id)) || (m.cliente_id&&D.cliPorId.get(m.cliente_id)) || null;
@@ -19588,6 +19629,22 @@ function periciasDoAviso(){
     .map(e=>({e, k:D.casoPorId.get(e.caso_id)})).filter(x=>x.k && !x.k.encerrado_em)
     .sort((a,b)=>String(a.e.data_hora).localeCompare(String(b.e.data_hora)));
 }
+// F1310 · AGD-05 e AGD-03 · a tela cobra o evento que passou sem desfecho e o evento futuro sem hora ou sem local
+function perPendencias(){
+  const hj = hoje(), tipos = ["Perícia","Avaliação social","Audiência"], nomeDe = e=>{ const k = D.casoPorId.get(e.caso_id), c = k && D.cliPorId.get(k.cliente_id); return c ? c.nome : "cliente"; };
+  const vivos = (D.eventos||[]).filter(e=>tipos.includes(e.tipo) && e.status==="agendada" && (D.casoPorId.get(e.caso_id)||{encerrado_em:1}).encerrado_em==null);
+  const passadas = vivos.filter(e=>dataSP(e.data_hora) < hj).sort((a,b)=>String(b.data_hora).localeCompare(String(a.data_hora)));
+  const incompletas = vivos.filter(e=>e.tipo!=="Audiência" && dataSP(e.data_hora) >= hj && (horaSP(e.data_hora)==="00:00" || String(e.local||"").trim().length < 10));
+  if(!passadas.length && !incompletas.length) return "";
+  const linha = (e, acoes, nota) => `<div class="mencao"><div class="texto"><b>${esc(nomeDe(e))}</b> · ${esc(e.tipo)} de ${perDm(dataSP(e.data_hora))} ${esc(horaSP(e.data_hora))}${nota}</div><div class="acoes">${acoes}</div></div>`;
+  return (passadas.length ? `<details class="card" open><summary><b>${passadas.length}</b> sem desfecho: registre o resultado</summary>`
+      + passadas.map(e=>linha(e, `<button class="btn-mini forte" onclick="compareceuEvento('${e.id}')">${e.tipo==="Audiência"?"Aconteceu":"Compareceu"}</button>`
+          + (e.tipo==="Audiência" ? "" : `<button class="btn-mini" onclick="naoCompareceuEvento('${e.id}')">Faltou</button>`)
+          + `<button class="btn-mini" onclick="escolhaDoPassado('${e.id}')">Outro</button>`, "")).join("") + `</details>` : "")
+    + (incompletas.length ? `<details class="card"><summary><b>${incompletas.length}</b> sem hora ou sem endereço: o aviso não sai até corrigir</summary>`
+      + incompletas.map(e=>linha(e, `<button class="btn-mini" onclick="_perSel='${e.id}';renderPericiasAviso()">Abrir</button>`,
+          horaSP(e.data_hora)==="00:00" ? " · sem hora" : " · sem endereço")).join("") + `</details>` : "");
+}
 function uteisAntesPer(d, n){ let x = d, k = 0; while(k < n){ x = somaDias(x, -1); if(ehDiaUtil(x)) k++; } return x; }
 const perDm = iso => fmt(iso).slice(0,5);
 const perSem = iso => SIGLA_DIA[new Date(iso+"T12:00:00").getDay()];
@@ -19782,6 +19839,7 @@ async function renderPericiasAviso(){
   const chip = (attr, v, rot, on) => `<button type="button" class="chip-f" ${attr}="${v}" aria-pressed="${on}">${rot} <span class="num">${c[v==="todas"?"todas":v]}</span></button>`;
   const notifAberta = meio.querySelector("#notif") ? meio.querySelector("#notif").open : null;
   meio.innerHTML = `<div class="per5">
+    ${perPendencias()}
     <div class="agora">Avisos saem às <b>08:30</b> e às <b>16:00</b>. Próximo envio: <b class="num">${perEnvioTxt(perProximoEnvio())}</b></div>
     <div class="filtros">
       <div class="chips" role="group" aria-label="Filtrar por situação">${chip("data-f","todas","Todas",_perFiltro==="todas")}${chip("data-f","aguardando","Aguardando",_perFiltro==="aguardando")}${chip("data-f","ligadas","Ligadas",_perFiltro==="ligadas")}${chip("data-f","mudou","Data mudou",_perFiltro==="mudou")}</div>
@@ -20212,9 +20270,29 @@ async function renderWhats(){ zapAbaAuto = true;
   zapTimer = setInterval(()=>{ if(document.hidden) return; if(visao==="whatsapp"){ recarregarZap(true); if(zagAberta()) zagCarregar(); } else pararZapTimer(); }, 6000);
 }
 
+let zapLidaInteira = 0;
+// NUC-05 · a volta de 6 s não empilha: com o banco lento, a leitura seguinte espera a anterior terminar
+let _zapRecarga = null;
 async function recarregarZap(silencioso){
-  const cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast")
-    .catch(()=>null);
+  if(silencioso && _zapRecarga) return _zapRecarga;
+  return (_zapRecarga = recarregarZapJa(silencioso).finally(()=>{ _zapRecarga = null; }));
+}
+async function recarregarZapJa(silencioso){
+  // NUC-05 · na volta silenciosa de 6 s, lê só as conversas alteradas desde a última leitura; a lista inteira
+  // sai na abertura e a cada 5 min (conversa apagada some nessa leitura completa)
+  const marca = zapConvs && zapConvs.length ? zapConvs.reduce((m, c)=>c.alterado_em > m ? c.alterado_em : m, "") : "";
+  const parcial = silencioso && marca && Date.now() - (zapLidaInteira||0) < 300000;
+  let cs;
+  if(parcial){
+    const novas = await api(`/rest/v1/zap_conversas?select=*&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>null);
+    if(novas === null) return;
+    if(!novas.length && !zapPainelAberto){ if(zapAberta) await recarregarMsgs(); return; }
+    const porId = new Map(zapConvs.map(c=>[c.id, c])); novas.forEach(c=>porId.set(c.id, c));
+    cs = [...porId.values()].sort((a, b)=>(b.ultima_em||"").localeCompare(a.ultima_em||""));
+  } else {
+    cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast").catch(()=>null);
+    if(cs !== null) zapLidaInteira = Date.now();
+  }
   if(cs===null){
     if(!document.querySelector(".zap-lado")) return;
     document.querySelector(".zap-lado")._html = null;
@@ -20804,9 +20882,22 @@ async function recarregarMsgs(){
   // F332 · apagada, editada e favorita também repintam; F359 · e o externo_id que a ponte grava depois do envio, que libera Editar e Apagar
   const sig = () => zapMsgs.map(m=>`${m.id}${m.externo_id?"e":""}${(m.texto||"").length}${m.apagada_em||""}${m.editada_em||""}${m.favorita_em||""}${(m.alterar||{}).status||""}`).join("|");
   const antes = sig();
-  zapMsgs = await todas("zap_mensagens",`select=*&conversa_id=eq.${zapAberta}&order=momento,seq`).catch(()=>zapMsgs);
+  // NUC-05 · da conversa já carregada, lê só as mensagens alteradas desde a última leitura
+  const conv = zapAberta, marca = zapMsgs.length && zapMsgs[0].conversa_id === conv ? zapMsgs.reduce((m, x)=>x.alterado_em > m ? x.alterado_em : m, "") : "";
+  if(marca){
+    const novas = await api(`/rest/v1/zap_mensagens?select=*&conversa_id=eq.${conv}&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>[]);
+    if(conv !== zapAberta) return;
+    if(novas.length){ const porId = new Map(zapMsgs.map(m=>[m.id, m])); novas.forEach(m=>porId.set(m.id, m));
+      zapMsgs = [...porId.values()].sort((a, b)=>(a.momento||"9").localeCompare(b.momento||"9") || (a.seq||0)-(b.seq||0)); }
+  } else {
+    const ms = await todas("zap_mensagens",`select=*&conversa_id=eq.${conv}&order=momento,seq`).catch(()=>null);
+    // ZAP-06 · resposta atrasada de outra conversa (trocou durante a leitura) não substitui as mensagens da aberta
+    if(!ms || conv !== zapAberta) return;
+    zapMsgs = ms;
+  }
   const reacAntes = JSON.stringify([...zapReacoes]);
   await carregarReacoes();
+  if(conv!==zapAberta) return;
   // a transcrição do áudio chega segundos depois: um texto novo também repinta
   if(sig()!==antes
      || JSON.stringify([...zapReacoes])!==reacAntes) pintarConversaGuardando();
@@ -21171,8 +21262,6 @@ async function carregarExtraZap(cli, ks){
   const cr = (creds||[])[0], ult = new Map();
   for(const a of ands||[]) if(!ult.has(a.caso_id)) ult.set(a.caso_id, a);
   _zpExtra.set(cli.id, {senha: cr ? cr.valor : null, credId: cr ? cr.id : null, ult});
-  if(cr) api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},   // ver fica registrado, como no "ver" da ficha
-    body:JSON.stringify({credencial_id:cr.id, colaborador_id:eu.id})}).catch(()=>{});
   const aberta = zapConvs.find(x=>x.id===zapAberta);
   if(aberta && aberta.cliente_id===cli.id) pintarPainelZap(aberta);
 }
@@ -21233,7 +21322,8 @@ function pintarPainelZap(c){
       <div class="zp-kv"><span>Nome</span><button class="zl-link zp-nome" onclick="fichaComZap('${cli.id}')" title="Abrir a Identificação com o WhatsApp ao lado">${esc(cli.nome)}</button></div>
       <div class="zp-kv"><span>CPF</span>${cli.cpf?`<span class="mono cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(cli.cpf)}</span>`:"<span>sem CPF</span>"}</div>
       <div class="zp-kv"><span>Meu INSS</span>${!ex || ex.carregando ? `<span class="zp-sub">…</span>`
-        : ex.senha ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
+        : ex.senha ? (ex.vista ? `<span class="mono cop" data-cop="${esc(ex.senha)}" data-cop-msg="Senha copiada" title="clique para copiar">${esc(ex.senha)}</span>`
+          : `<span class="mono">••••••</span> <button type="button" class="btn-mini" data-zp-senha="${cli.id}">Mostrar</button>`)
         : `<span class="zp-sub">sem senha</span>`}</div>
       ${adv?`<div class="zp-kv"><span>Advogado</span><span>${esc(adv.nome||"")}</span></div>`:""}
       ${nasc?`<div class="zp-kv"><span>Nascimento</span><span>${dmaZap(nasc)}${idade!=null?` · ${idade} anos`:""}</span></div>`:""}
@@ -21860,6 +21950,15 @@ document.addEventListener("pointerdown", ev => {
 document.addEventListener("keydown", ev => {
   if(ev.key !== "Escape") return;
   document.querySelectorAll("details.ze-mais[open],details.ze-emo[open],details.zl-mais[open]").forEach(d => d.open = false);
+});
+
+// ZAP-07 · a senha do Meu INSS abre mascarada; só o Mostrar a exibe e registra a consulta em credencial_vis
+document.addEventListener("click", ev=>{
+  const b = ev.target.closest && ev.target.closest("[data-zp-senha]"); if(!b) return;
+  const ex = _zpExtra.get(b.dataset.zpSenha); if(!ex || !ex.credId) return;
+  ex.vista = true;
+  api(`/rest/v1/credencial_vis`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({credencial_id:ex.credId, colaborador_id:eu.id})}).catch(()=>{});
+  pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
 });
 // F588 · Colaborador Claude: a pré-gravação (anotação, tarefa, peça, análise, Prazo da IA, regra proposta) só entra no caso com o ok
 // do administrador ou do revisor indicado (rpc colab_aprovar). Caderno de regras e placar de 30 dias, só o administrador.
@@ -25444,7 +25543,7 @@ function renderDash(){
     <div class="card"><h4>Vendas em andamento</h4><div class="num">${D.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).length}</div></div>
     <div class="card"><h4>✅ Concedidos</h4><div class="num" style="color:var(--verde)">${D.casos.filter(k=>k.resultado==="deferido").length}</div></div>
     <div class="card"><h4>Taxa de êxito (com resultado)</h4><div class="num">${(()=>{const r=D.casos.filter(k=>["deferido","indeferido","acordo"].includes(k.resultado));return r.length?Math.round(100*r.filter(k=>k.resultado!=="indeferido").length/r.length)+"%":"—";})()}</div></div>
-    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${D.mencoes.length}</div></div>
+    <div class="card"><h4>Menções pendentes (minhas)</h4><div class="num" style="color:var(--laranja)">${mencoesRecentes().length}</div></div>
     <div class="card"><h4>A receber (lançado)</h4><div class="num" style="color:var(--verde);font-size:22px">${moeda(recebiveis)}</div></div>
     <div class="card" style="grid-column:1/-1"><h4>Andamentos por colaborador: últimos 30 dias</h4>
       ${barras(Object.entries(porAutor).sort((a,b)=>b[1]-a[1]))}</div>
@@ -55421,7 +55520,7 @@ function marcarBarraCel(){
   const foco = buscaTxt ? "busca" : visao;
   document.querySelectorAll("#barra-cel button").forEach(b=>
     b.classList.toggle("on", b.dataset.cel===foco));
-  const s=document.getElementById("selo-menc"), n=(D.mencoes||[]).length;
+  const s=document.getElementById("selo-menc"), n=mencoesRecentes().length;
   if(s){ s.textContent=n; s.style.display = n ? "block" : "none"; }
   // F306 · o mesmo contador do 💬 WhatsApp do menu
   const z=document.getElementById("selo-zap"), nz=D.zapResumo||0;

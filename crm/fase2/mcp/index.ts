@@ -89,7 +89,11 @@ const lista = (ids: string[]) => `(${[...new Set(ids)].filter(Boolean).join(",")
 const enc = encodeURIComponent;
 // o formato de uuid sem exigir a versão: os ids do CRM nascem de uuid5 e de uuid4
 const ID = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "id no formato uuid");
-const texto = (o: unknown) => ({ content: [{ type: "text" as const, text: typeof o === "string" ? o : JSON.stringify(o, null, 1) }] });
+// CON-05 · nenhuma resposta passa de 40 mil caracteres sem aviso: o modelo não lê além disso numa leitura
+const LIMITE_RESPOSTA = 42000;
+const cortar = (t: string) => t.length <= LIMITE_RESPOSTA ? t
+  : t.slice(0, LIMITE_RESPOSTA) + `\n\n[resposta cortada: ${t.length} caracteres, mostrados ${LIMITE_RESPOSTA}. Restrinja o período, o filtro ou use 'inicio' quando a ferramenta oferecer.]`;
+const texto = (o: unknown) => ({ content: [{ type: "text" as const, text: cortar(typeof o === "string" ? o : JSON.stringify(o, null, 1)) }] });
 const DATA = z.string().describe("AAAA-MM-DD ou DD/MM/AAAA");
 const isoDe = (d: string) => {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d.trim());
@@ -919,23 +923,31 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       .sort((a, b) => dataIso(a).localeCompare(dataIso(b)));
     if (!lista.length) return texto(num ? "Nenhum PDF deste processo guardado no CRM." : "Nenhum PDF guardado no CRM para este caso.");
     if (lista.length > 120) return texto(`O processo tem ${lista.length} PDFs; informe o número em 'processo' para ler um por vez.`);
-    let fls = 1; const idx: string[] = []; const corpo: string[] = [];
+    // CON-04 · o texto só é extraído até cobrir a parte pedida; depois dela, a peça entra no índice só com as folhas
+    // (contar páginas é barato; extrair o texto de todas a cada parte estourava CPU e memória: erro 546)
+    let fls = 1, lido = 0, pulou = false; const idx: string[] = []; const corpo: string[] = [];
     for (const [i, d] of lista.entries()) {
       let t = "", pg = 0;
       try {
         const { bytes } = await db.baixar(d.caminho);
-        if (bytes.length <= 15e6) { const x = await extractText(await getDocumentProxy(bytes), { mergePages: true }); t = String(x.text || "").trim(); pg = x.totalPages; }
+        if (bytes.length <= 15e6) {
+          const doc = await getDocumentProxy(bytes);
+          if (lido < inicio + 40000) { const x = await extractText(doc, { mergePages: true }); t = String(x.text || "").trim(); pg = x.totalPages; lido += t.length; }
+          else { pg = doc.numPages; pulou = true; }
+          await doc.destroy?.();
+        }
       } catch { /* a peça que não abre fica no índice com o aviso */ }
       const f = pg ? (pg > 1 ? `fls. ${fls}-${fls + pg - 1}` : `fl. ${fls}`) : "folhas não lidas";
       fls += pg;
-      const aviso = !pg ? " (não foi possível abrir)" : t.length < 50 ? " (digitalizado, sem texto)" : "";
+      const aviso = !pg ? " (não foi possível abrir)" : (pulou && !t) ? "" : t.length < 50 ? " (digitalizado, sem texto)" : "";
       idx.push(`${i + 1}. ${d.data || d.enviado_em || ""} · ${d.nome} · ${f}${aviso}`);
       if (t.length >= 50) corpo.push(`\n\n=== ${i + 1}. ${d.nome} · ${f} ===\n${t}`);
     }
     const tudo = `${r.k.titulo}${num ? ` · processo ${processo}` : ""} · ${lista.length} peça(s) · ${fls - 1} folha(s)\n\nÍNDICE\n${idx.join("\n")}${corpo.join("")}`;
     const parte = tudo.slice(inicio, inicio + 40000);
-    return texto(`caracteres ${inicio + 1} a ${inicio + parte.length} de ${tudo.length}`
-      + (inicio + parte.length < tudo.length ? ` · continue com inicio=${inicio + parte.length}` : "") + `\n\n${parte}`);
+    const fim = inicio + parte.length;
+    return texto(`caracteres ${inicio + 1} a ${fim} de ${pulou ? "mais de " : ""}${tudo.length}`
+      + (fim < tudo.length || pulou ? ` · continue com inicio=${fim}` : "") + `\n\n${parte}`);
   });
 
   // ── etapa 6: WhatsApp (as conversas que a ponte grava em zap_*) ──────────

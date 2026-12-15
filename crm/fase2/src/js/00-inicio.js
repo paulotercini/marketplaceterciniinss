@@ -53,16 +53,20 @@ function faltaConfig(){ return CONFIG.SUPABASE_URL.startsWith("COLE_AQUI"); }
 // shortcut: até 50 mensagens distintas por carga da página, sem fila offline; ampliar se o volume exigir.
 const errosVistos = new Set();
 const versaoCRM = () => ((document.querySelector(".versao")||{}).textContent||"").replace(/[^\d.]/g,"");
+const errosEmEspera = [];
+function enviarErrosEmEspera(){ errosEmEspera.splice(0).forEach(([m, o])=>{ errosVistos.delete(String(m||"").slice(0,200)); registrarErroTela(m, o); }); }
 function registrarErroTela(msg, onde){
   const chave = String(msg||"").slice(0,200);
   if(faltaConfig() || errosVistos.has(chave) || errosVistos.size >= 50) return;
   errosVistos.add(chave);
+  // NUC-06 · antes do login o banco recusa o registro: o erro espera na fila e sai depois de entrar
+  if(typeof sessao==="undefined" || !sessao){ errosEmEspera.push([msg, onde]); return; }
   try{
     fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/erros_tela", { method:"POST", keepalive:true,
       headers:{ apikey: CONFIG.ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal",
         Authorization: "Bearer " + ((typeof sessao!=="undefined" && sessao) ? sessao.access_token : CONFIG.ANON_KEY) },
       body: JSON.stringify({ mensagem:String(msg||"").slice(0,1000), onde:String(onde||"").slice(0,1000),
-        tela:location.hash.slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
+        tela:(((typeof visao!=="undefined" && visao) || "") + location.hash).slice(0,200), versao:versaoCRM()||null, navegador:navigator.userAgent.slice(0,300) }) }).catch(()=>{});
   }catch(e){}
 }
 window.addEventListener("error", e => registrarErroTela(e.message, (e.error && e.error.stack) || `${e.filename}:${e.lineno}`));
@@ -372,20 +376,35 @@ function htmlAviso(msg){
 // em 0,5 s (chamada que engole o erro), o aviso diz que a gravação não foi feita.
 let _ultimoAviso = 0;
 function falhaGravacao(caminho, opcoes, motivo){
-  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/|erros_tela)|storage\/)/.test(caminho)) return;
+  if(!opcoes.method || opcoes.method==="GET" || !/^\/(rest\/v1\/(?!rpc\/(?!agenda_liberada_registrar)|erros_tela)|storage\/)/.test(caminho)) return;
   const quando = Date.now(), tab = (caminho.match(/^\/(?:rest\/v1|storage\/v1\/object)\/([\w-]+)/)||[])[1]||"banco";
   registrarErroTela(`gravação não feita (${opcoes.method} ${tab}): ${motivo}`, caminho.slice(0,200));
   setTimeout(()=>{ if(_ultimoAviso < quando) aviso(`Uma gravação não foi feita no banco (${tab}). Recarregue e confira.`); }, 500);
 }
+// VIS-01 · erro tem cor própria, texto legível e 8 s na tela; o detalhe técnico vai ao erros_tela, não ao colaborador.
+const RX_AVISO_ERRO = /^(Não foi possível|Não consegui|Erro|Falha|Sem internet|Sem conexão|Uma gravação não|Esta versão)/i;
+function textoDeErro(msg){
+  const t = String(msg??""), m = /\b([45]\d\d): ?[{\[]/.exec(t) || (/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/.test(t) ? [0, ""] : null);
+  if(!m) return t;
+  const ini = t.slice(0, m.index ?? t.search(/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/)).replace(/[\s:(—-]+$/, "");
+  return `${ini || "Não foi possível concluir"}. O banco recusou${m[1] ? ` (código ${m[1]})` : ""}; tente de novo e, se repetir, avise o administrador.`;
+}
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"
-  const el = document.getElementById("aviso");
-  clearTimeout(_desfazerTimer); _desfazer = null;
-  el.innerHTML = htmlAviso(msg); el.classList.remove("com-bt"); el.classList.add("on");
-  if(/^(Não foi possível|Erro|Falha)/i.test(String(msg))) registrarErroTela(msg, "aviso");   // F1293
+  const texto = textoDeErro(msg), erro = texto !== String(msg??"") || RX_AVISO_ERRO.test(texto);
+  if(erro) registrarErroTela(msg, "aviso");   // F1293
+  // VIS-03 · com o Desfazer na tela, o aviso novo aparece acima dele, sem cancelar a volta
+  let el = document.getElementById("aviso");
+  if(_desfazer){
+    el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"});
+    if(!el.isConnected) document.body.appendChild(el);
+  }
+  el.innerHTML = htmlAviso(texto); el.classList.remove("com-bt"); el.classList.add("on");
+  el.classList.toggle("erro", erro);
+  el.setAttribute("role", erro ? "alert" : "status");
   el.style.pointerEvents = "none";
-  setTimeout(()=>el.classList.remove("on"), 2600);
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : 2600);
   if(som) plim("suave");
 }
 // F14 · DESFAZER
@@ -397,11 +416,12 @@ function avisoDesfazer(msg, voltar){
   const ms = 30000;   // F1005 · tempo único, como o Gmail; o maior dos dois de antes, para dar tempo de ler
   const el = document.getElementById("aviso");
   if(!el || typeof voltar !== "function") return aviso(msg, false);
-  clearTimeout(_desfazerTimer);
+  clearTimeout(_desfazerTimer); clearTimeout(el._t);
   _desfazer = voltar;
   // F876 · barra que esvazia mostra o tempo restante; mouse ou foco no aviso pausa a contagem
   el.innerHTML = `${htmlAviso(msg)}<button class="aviso-bt" onclick="desfazerAgora()">Desfazer</button><span class="aviso-tempo" style="animation-duration:${ms}ms"></span>`;
-  el.classList.add("on","com-bt"); el.style.pointerEvents = "auto";
+  el.classList.add("on","com-bt"); el.classList.remove("erro"); el.setAttribute("role","status");
+  el.style.pointerEvents = "none";   // VIS-03 · o Desfazer fica na tela por 30 s: só o botão recebe clique, o resto não tapa a tela
   let resta = ms, ini = Date.now();
   const pausa = ()=>{ if(!_desfazer) return; clearTimeout(_desfazerTimer); resta -= Date.now()-ini; el.classList.add("pausa"); };
   const segue = ()=>{ if(!_desfazer || el.matches(":hover,:focus-within")) return; ini = Date.now(); el.classList.remove("pausa"); _desfazerTimer = setTimeout(esconderDesfazer, Math.max(resta,1500)); };
@@ -680,6 +700,7 @@ async function iniciar(){
     return;
   }
   eu = meus[0];
+  enviarErrosEmEspera();   // NUC-06
   document.getElementById("tela-login").style.display = "none";
   const app = document.getElementById("app");
   app.classList.add("logado");
