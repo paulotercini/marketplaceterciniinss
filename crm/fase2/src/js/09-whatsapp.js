@@ -248,7 +248,14 @@ async function recarregarMsgs(){
   // F332 · apagada, editada e favorita também repintam; F359 · e o externo_id que a ponte grava depois do envio, que libera Editar e Apagar
   const sig = () => zapMsgs.map(m=>`${m.id}${m.externo_id?"e":""}${(m.texto||"").length}${m.apagada_em||""}${m.editada_em||""}${m.favorita_em||""}${(m.alterar||{}).status||""}`).join("|");
   const antes = sig();
-  zapMsgs = await todas("zap_mensagens",`select=*&conversa_id=eq.${zapAberta}&order=momento,seq`).catch(()=>zapMsgs);
+  // NUC-05 · da conversa já carregada, lê só as mensagens alteradas desde a última leitura
+  const conv = zapAberta, marca = zapMsgs.length && zapMsgs[0].conversa_id === conv ? zapMsgs.reduce((m, x)=>x.alterado_em > m ? x.alterado_em : m, "") : "";
+  if(marca){
+    const novas = await api(`/rest/v1/zap_mensagens?select=*&conversa_id=eq.${conv}&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>[]);
+    if(conv !== zapAberta) return;
+    if(novas.length){ const porId = new Map(zapMsgs.map(m=>[m.id, m])); novas.forEach(m=>porId.set(m.id, m));
+      zapMsgs = [...porId.values()].sort((a, b)=>(a.momento||"9").localeCompare(b.momento||"9") || (a.seq||0)-(b.seq||0)); }
+  } else zapMsgs = await todas("zap_mensagens",`select=*&conversa_id=eq.${zapAberta}&order=momento,seq`).catch(()=>zapMsgs);
   const reacAntes = JSON.stringify([...zapReacoes]);
   await carregarReacoes();
   // a transcrição do áudio chega segundos depois: um texto novo também repinta

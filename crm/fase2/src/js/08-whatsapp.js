@@ -978,9 +978,23 @@ async function renderWhats(){ zapAbaAuto = true;
   zapTimer = setInterval(()=>{ if(document.hidden) return; if(visao==="whatsapp"){ recarregarZap(true); if(zagAberta()) zagCarregar(); } else pararZapTimer(); }, 6000);
 }
 
+let zapLidaInteira = 0;
 async function recarregarZap(silencioso){
-  const cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast")
-    .catch(()=>null);
+  // NUC-05 · na volta silenciosa de 6 s, lê só as conversas alteradas desde a última leitura; a lista inteira
+  // sai na abertura e a cada 5 min (conversa apagada some nessa leitura completa)
+  const marca = zapConvs && zapConvs.length ? zapConvs.reduce((m, c)=>c.alterado_em > m ? c.alterado_em : m, "") : "";
+  const parcial = silencioso && marca && Date.now() - (zapLidaInteira||0) < 300000;
+  let cs;
+  if(parcial){
+    const novas = await api(`/rest/v1/zap_conversas?select=*&alterado_em=gt.${encodeURIComponent(marca)}`).catch(()=>null);
+    if(novas === null) return;
+    if(!novas.length && !zapPainelAberto){ if(zapAberta) await recarregarMsgs(); return; }
+    const porId = new Map(zapConvs.map(c=>[c.id, c])); novas.forEach(c=>porId.set(c.id, c));
+    cs = [...porId.values()].sort((a, b)=>(b.ultima_em||"").localeCompare(a.ultima_em||""));
+  } else {
+    cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast").catch(()=>null);
+    if(cs !== null) zapLidaInteira = Date.now();
+  }
   if(cs===null){
     if(!document.querySelector(".zap-lado")) return;
     document.querySelector(".zap-lado")._html = null;
