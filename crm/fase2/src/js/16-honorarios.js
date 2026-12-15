@@ -7,7 +7,7 @@ async function vincularPgto(pgId, casoId){
       body:JSON.stringify({caso_id:p.caso_id})});
   }catch(e){
     p.caso_id=antes;
-    return aviso("Não foi possível vincular — rode o crm/fase2/schema_por_em_dia.sql no Supabase");
+    return aviso("Não gravou. Tente de novo; se repetir, avise o administrador.");
   }
   const k=casoId&&D.casoPorId.get(casoId);
   aviso(k?`Pagamento vinculado a ${tituloCaso(k)}`:"Vínculo removido", false);

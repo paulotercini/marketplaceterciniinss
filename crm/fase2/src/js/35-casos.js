@@ -470,7 +470,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
       await salvarProcessos(deId, processosDoCaso(de).filter(x=>soDig(x.numero)!==d));
       if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) await salvarProcessos(paraId, [...processosDoCaso(para), {...p, principal:false}]);
     }
-  }catch(e){ if(!opts.quieto) aviso("Não foi possível levar o número — rode o crm/fase2/schema_por_em_dia.sql no Supabase se faltar coluna"); return false; }
+  }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   // os andamentos do número vão com ele, e os documentos e as tarefas desses andamentos também;
   // o que o caso de destino já tem (mesma origem, mesmo origem_id, que o banco não deixa repetir) fica no de origem
   const noDestino = new Set((D._andsFicha||[]).filter(a=>a.caso_id===paraId && a.origem_id).map(a=>a.origem+"|"+a.origem_id));
@@ -516,7 +516,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
 async function anotarNbNoCaso(casoId, nb, opts={}){
   const k = D.casoPorId.get(casoId); if(!k || nbsDoCaso(k).some(n=>soDig(n)===soDig(nb))) return false;
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), fmtNb(nb)]} : {nb:fmtNb(nb)};
-  try{ await patchCaso(casoId, corpo); }catch(e){ if(!opts.quieto) aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); return false; }
+  try{ await patchCaso(casoId, corpo); }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   Object.assign(k, corpo);
   if(opts.quieto) return true;
   aviso(`NB ${fmtNb(nb)} anotado no caso ✔`, false);

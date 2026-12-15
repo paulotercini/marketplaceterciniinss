@@ -1018,6 +1018,8 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   body:has(#proc-inteiro) .modal-fundo{z-index:calc(var(--z-janela) + 100)}
   /* F613 · com uma janela aberta, o campo de escrever do celular e os flutuantes não ficam por cima dela */
   body:has(#modal .modal-fundo) .fab-rapida,body:has(#modal .modal-fundo) .fab-sug,body:has(#modal .modal-fundo) #zap-ag,body:has(#modal .modal-fundo) #fab-juntos,body:has(#modal .modal-fundo) .app.celular .escrever{visibility:hidden}
+  /* VIS-50 · com o menu lateral aberto no celular, os flutuantes não ficam sobre a gaveta */
+  body:has(.app.celular.menu-aberto) .fab-rapida,body:has(.app.celular.menu-aberto) .fab-sug,body:has(.app.celular.menu-aberto) #zap-ag,body:has(.app.celular.menu-aberto) #fab-juntos{visibility:hidden}
   /* F613 · no celular a folha do processo inteiro cabe na tela, e o título da peça quebra a linha sem cortar o IA */
   #proc-inteiro .pi-autos,.pl-corpo{overflow-x:auto}#proc-inteiro .pi-peca h4,.pl-corpo .pi-peca h4{overflow-wrap:anywhere}
   /* a caixa aberta da janela do prazo (+ Etapa, Corrigir a data, Detalhes) vem por cima dela, e não atrás */
@@ -2559,7 +2561,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .aviso{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);
     background:var(--p-azul-43);color:var(--p-branco);padding:8px 16px;border-radius:8px;font-size:13px;
     box-shadow:var(--sombra-janela);opacity:0;transition:opacity .15s,transform .15s;
-    pointer-events:none;z-index:calc(var(--z-painel) + 39)}
+    pointer-events:none;z-index:calc(var(--z-janela) + 100)}   /* VIS-16 · aviso acima de janelas, paleta e painel */
   .aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .aviso.erro{background:var(--p-vermelho-20);font-weight:600;max-width:min(560px,calc(100vw - 24px))}   /* VIS-01 */
   .aviso-extra{bottom:74px}   /* VIS-03 · acima do Desfazer */
@@ -2946,7 +2948,7 @@ button,[role="button"],.lista-item,.cartao,.barra-cel button{-webkit-user-select
 @media (pointer:coarse){
   /* F136 · !important de propósito: regras como ".add-rodape input" (14px)
      ganhavam do "input" simples e o iPhone continuava dando zoom */
-  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,[contenteditable="true"],[contenteditable=""]{font-size:16px!important}   /* VIS-53 · também o editor rico */
   /* alvo de toque de 44px no voltar da ficha (media 22px) e nos itens do menu */
   .cel-voltar{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   .app.celular .sidebar .lista-item{min-height:44px}
@@ -7982,7 +7984,7 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .md-hora-c{padding:0}
 .md-hora{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--texto2,var(--p-cinza-26));text-align:center;text-align-last:center;cursor:pointer;border-radius:8px}
 .md-hora.on{font-size:14px;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
-.md-hora.passou{color:var(--p-ambar-3)}
+.md-hora.passou{color:var(--prox);font-weight:600}   /* VIS-18 · contraste legível na hora vencida */
 .md-hora-pl{display:block;font-weight:600;color:var(--azul,var(--p-petroleo-12))}
 .md-ao-longo{margin-top:8px}
 .md-lin[draggable="true"]{cursor:grab}
@@ -8125,7 +8127,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.81</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.82</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -10245,7 +10247,7 @@ async function gravarEtapa(casoId, etapa){
   k.etapa = nova;
   const trG = trilhaSegueEtapa(k, nova);   // F183
   try{ await patchCaso(casoId, {etapa:nova, ...(trG?{trilha:trG}:{})}); if(trG) k.trilha = trG; }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_prazos.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   fecharCaixa(); aviso(nova?`Etapa: ${nova} ✔`:"Etapa retirada", false);
   montarSidebar(); render(); if(clienteAberto) repintarFicha();
 }
@@ -14293,7 +14295,12 @@ function ligarCartoes(){
 let vistaAnimada="";
 // F378 · as visões de data viram abas do Planejado (decisão do Paulo, 02.11.2026): a tela de cada aba é a de antes, com a
 // barra das abas no alto e o nome Planejado
-function render(){ renderBase(); if(!buscaTxt && ehAbaPlan(visao)) barraPlanejado(); filtroPessoaNoMais(); armarVoltar(); }
+function render(){ renderBase(); if(!buscaTxt && ehAbaPlan(visao)) barraPlanejado(); filtroPessoaNoMais(); armarVoltar(); tituloDaAba(); }
+// VIS-36 · a aba do navegador diz em que tela a pessoa está (sem nome de cliente, que iria ao histórico do navegador)
+function tituloDaAba(){
+  let t = ""; try{ t = String(rotDaVisao(visao)||"").replace(/^[^\p{L}\d]+/u, "").trim(); }catch(e){}
+  document.title = [clienteAberto ? "Ficha" : t, "AdvPrev"].filter(Boolean).join(" · ");
+}
 // F463 · no celular o filtro por pessoa mora no ⋯ da lista (pedido do Paulo, 09.11.2026): o do Meu Dia, do Planejado e do
 // Dashboard (seg-colab do topo) e o das listas de fase, Minhas e Importante (os chips de inicial) saem do alto e viram a
 // linha "Pessoa" do menu; os botões vão com os cliques já ligados, por isso roda depois de tudo pintado
@@ -26390,7 +26397,7 @@ function nomearCaso(cliId, casoId){
   const inp = alvo.querySelector("input"), grava = async ()=>{
     const v = inp.value.trim() || null;
     try{ await patchCaso(casoId, {apelido: v}); }
-    catch(e){ return aviso("Não gravou: rode o crm/fase2/migracoes/f308_apelido_caso.sql no Supabase"); }
+    catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
     k.apelido = v; aviso(v ? "Nome do caso gravado ✔" : "O caso voltou ao nome da espécie", false);
     escolherProcesso(cliId, _escOrdem && _escOrdem[0]===cliId ? _escOrdem[1].map(id=>D.casoPorId.get(id)).filter(Boolean) : [k]);
   };
@@ -30025,7 +30032,7 @@ async function vincularPgto(pgId, casoId){
       body:JSON.stringify({caso_id:p.caso_id})});
   }catch(e){
     p.caso_id=antes;
-    return aviso("Não foi possível vincular — rode o crm/fase2/schema_por_em_dia.sql no Supabase");
+    return aviso("Não gravou. Tente de novo; se repetir, avise o administrador.");
   }
   const k=casoId&&D.casoPorId.get(casoId);
   aviso(k?`Pagamento vinculado a ${tituloCaso(k)}`:"Vínculo removido", false);
@@ -31736,7 +31743,7 @@ async function lembrarApos(cliId, aposId, data, especie, quando){
                              lembrar_em:quando})});
       if(a) (D.apos=D.apos||[]).push(a);
     }
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'lembrar_em'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso(`🗓 Combinado — volta a lembrar em ${fmt(quando)}`, false);
   montarSidebar(); render();
   if(clienteAberto) abrirFicha(clienteAberto);
@@ -32650,7 +32657,7 @@ async function cardGravar(lid, muda, extra){
   const l = [...(D.lembretes||[]), ...(D._cardsViraram||[])].find(x=>x.id===lid); if(!l) return false;   // F236
   const crm = {...cardCrm(l)}; muda(crm);
   try{ await api(`/rest/v1/lembretes?id=eq.${lid}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({crm, ...(extra||{})})}); }
-  catch(e){ aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_lembretes_crm.sql no Supabase — falta a coluna 'crm' em lembretes" : "Não foi possível guardar o card — tente de novo"); return false; }
+  catch(e){ aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível guardar o card — tente de novo"); return false; }
   l.crm = crm; Object.assign(l, extra||{}); return true;
 }
 async function cardDataDireito(lid, v){
@@ -32966,7 +32973,7 @@ async function criarLembrete(cliId){
         intervalo_meses:v("lb-int")?+v("lb-int"):null, proximo_em:v("lb-prox")||hoje(),
         responsavel_id:v("lb-resp")||null, criado_por:eu.id})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso("🔔 Lembrete criado", false);
   montarSidebar(); abrirFicha(cliId);
 }
@@ -33004,7 +33011,7 @@ async function lembreteAvisado(id, canal){
       body:JSON.stringify(corpo)});
     Object.assign(l, corpo);
     (l.lembrete_avisos=l.lembrete_avisos||[]).push({colaborador_id:eu.id, em:new Date().toISOString(), canal:canal||"manual"});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   aviso(l.ativo===false?"✔ Registrado — era aviso único, desligado"
                        :`✔ Registrado — volta em ${fmt(l.proximo_em)}`, false);
   montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); else render();
@@ -33117,7 +33124,7 @@ async function casoViraLembrete(casoId){
         intervalo_meses:6, proximo_em:k.prazo||somaMeses(hoje(),6),
         origem_caso:k.id, criado_por:eu.id})});
     if(l) (D.lembretes=D.lembretes||[]).push(l);
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a tabela 'lembretes'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.fase="encerrado"; k.encerrado_em=new Date().toISOString(); k.encerrado_por=eu.id;
   const corpo={fase:"encerrado", encerrado_em:k.encerrado_em, encerrado_por:eu.id};
   try{
@@ -33586,7 +33593,7 @@ async function salvarAnalise(cliId){
     // F174 · a coluna detalhes vem do schema_analise_detalhes.sql; sem ela, grava sem
     try{ [a]=await postar(Object.keys(detalhes).length ? {...corpo, detalhes} : corpo); }
     catch(e){ if(/detalhes|42703|PGRST204/.test(String(e.message||e))) [a]=await postar(corpo); else throw e; }
-  }catch(e){ return aviso("Rode o crm/fase2/schema_analise_direito.sql no Supabase — falta a tabela 'analises_direito'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   if(a){
     _analisesGravadas.set(a.id, {a, em:Date.now()});   // F244 · a carga que já estava a caminho não a apaga
     D.analises=D.analises||[]; D.analises.push(a);
@@ -43511,7 +43518,7 @@ function qualResumo(q){
 }
 // o bloco que vai à Identificação, ao Primeiro atendimento, à Análise de Direito e a Documentos
 function blocoManutencao(c, onde){
-  if(D.qualidade===null) return `<p class="meio-sub mq-falta">Rode o crm/fase2/schema_qualidade.sql no Supabase para usar a Manutenção da Qualidade de Segurado.</p>`;
+  if(D.qualidade===null) return `<p class="meio-sub mq-falta">A Manutenção da Qualidade de Segurado ainda não está instalada no banco; avise o administrador.</p>`;
   const qs = qualidadeDe(c.id);
   const intro = onde==="pa" ? "Sem direito a benefício hoje? Combine com o cliente como manter a qualidade de segurado; o parecer é dado na Análise de Direito."
     : onde==="analise" ? "O parecer: como o cliente paga o INSS para não perder a qualidade de segurado. Fica no cadastro dele, com o aviso pelo WhatsApp."
@@ -43572,7 +43579,7 @@ async function salvarQualidade(cliId, id, onde){
       Object.assign((D.qualidade||[]).find(x=>x.id===id)||{}, corpo); }
     else { const [q] = await api(`/rest/v1/qualidade_planos`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)});
       if(q) (D.qualidade = D.qualidade||[]).push(q); novo = q||null; }
-  }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_qualidade.sql no Supabase (a versão nova)" : "Não foi possível guardar o plano — tente de novo"); }
+  }catch(e){ return aviso(/qualidade_planos|pagar_ate|finalidade|lembrete_id|modalidade_check|42P01|42703|PGRST20[45]/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível guardar o plano — tente de novo"); }
   fecharCaixa(); aviso(corpo.aviso_zap ? "Plano guardado: o WhatsApp lembra o cliente no primeiro dia útil do mês de cada pagamento" : "Plano guardado", false);
   if(clienteAberto) repintarFicha();
   if(depois) depois(novo);   // F1180 · a Futura com contribuição repõe o seu Desfazer, que também encerra o plano novo
@@ -45101,7 +45108,7 @@ async function gravarEspecie(casoId, cod, chave, livre){
   const r = k.resumo, nova = corpo.especie || corpo.beneficio;
   if(r && r.texto && !r.narrativa && nova !== rsEspecie(k)) corpo.resumo = {versoes:[...(r.versoes||[]), {texto:r.texto, em:r.em, autor:r.autor}].slice(-10), recusou:r.recusou||[]};
   try{ await patchCaso(casoId, corpo); }
-  catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_linha_caso.sql no Supabase — falta a coluna subespecie" : "Não gravou — tente de novo"); }
+  catch(e){ return aviso(/42703|subespecie/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não gravou — tente de novo"); }
   Object.assign(k, corpo); fecharCaixa();
   aviso(`Espécie: ${tituloCaso(k)} ✔`, false);
   abrirFicha(clienteAberto);
@@ -48017,7 +48024,7 @@ async function lcGuardarData(casoId){
     if(noCartao && !datasCartao(k).includes(campo)) corpo.trilha = {...trilhaDe(k), datas_cartao:[...datasCartao(k), campo]};
   }
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(k, corpo); fecharCaixa();
   aviso(`${rot} guardada ✔`, false); repintarFicha();
 }
@@ -48291,7 +48298,7 @@ async function mudarGratuidade(casoId, v){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const novo = k.gratuidade===v ? null : v;
   try{ await patchCaso(casoId, {gratuidade: novo}); histCaso(k, {gratuidade: novo}); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_gratuidade.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.gratuidade = novo; repintarFicha();
 }
 // F236 · o título da tarefa do To Do quando não é só o nome do cliente ("Renegociar empréstimo do banco")
@@ -48873,7 +48880,7 @@ async function trGravar(k, t, etapa){
   histCaso(k, {trilha:t, ...(etapa!==undefined?{etapa}:{})});
   k.trilha = t; if(etapa!==undefined) k.etapa = etapa;
   try{ await patchCaso(k.id, {trilha:t, ...(etapa!==undefined?{etapa}:{})}); }
-  catch(e){ Object.assign(k, antes); aviso("Não gravou — rode o crm/fase2/schema_trilha.sql no Supabase"); return false; }
+  catch(e){ Object.assign(k, antes); aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   return true;
 }
 async function trRito(casoId, fase, rito){
@@ -49094,7 +49101,7 @@ async function lcGuardarNb(casoId){
   if(nbsDoCaso(k).some(n=>soDig(n)===soDig(v))) return aviso("Este NB já está no caso");
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), v]} : {nb:v};
   try{ await patchCaso(casoId, corpo); histCaso(k, corpo); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   Object.assign(k, corpo); fecharCaixa(); aviso("NB guardado ✔", false); repintarFicha();
 }
 function lcNovoNup(casoId){
@@ -49139,7 +49146,7 @@ async function lcGuardarFixo(casoId){
   const lembrar_em = document.getElementById("lc-fx-data").value || null;
   const fixo = texto ? {texto, lembrar_em, por:eu.id, em:new Date().toISOString()} : null;
   try{ await patchCaso(casoId, {fixo}); histCaso(k, {fixo}); }
-  catch(e){ return aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); }
+  catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.fixo = fixo; fecharCaixa();
   aviso(fixo?"Comentário fixado no caso":"Comentário fixo retirado", false);
   repintarFicha();
@@ -50914,7 +50921,7 @@ async function alternarSinal(andId, campo){
     // 42703 é o "column does not exist" do PostgreSQL — a correção não está
     // no app, está no banco, e dizer isso poupa a caçada
     return aviso(/42703|importante|urgente/.test(e.message)
-      ? "O banco ainda não tem as colunas dos sinais — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
+      ? "Não gravou. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o sinal. Tente de novo.");
   }
   // a lista ⭐ Importante lê D.sinalizados: mantém em dia sem recarregar tudo
@@ -50957,7 +50964,7 @@ async function alternarSinalCnj(casoId, chave, campo, txt, q){
   }catch(e){
     k.sinais_cnj = antes;
     return aviso(/42703|sinais_cnj/.test(e.message)
-      ? "O banco ainda não tem a coluna sinais_cnj — rode o crm/fase2/schema_por_em_dia.sql no Supabase."
+      ? "Não gravou. Tente de novo; se repetir, avise o administrador."
       : "Não foi possível gravar o sinal. Tente de novo.");
   }
   repintarTudo();
@@ -51553,7 +51560,7 @@ async function alternarFaseAba(casoId, qual){
   else delete m[chave];
   try{
     await patchCaso(k.id, {arquivados:m});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'arquivados'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.arquivados = m;
   aviso(fechando ? `✔ ${ROT_ABA[qual]||qual}: fase encerrada — a aba fica em cinza`
                  : `${ROT_ABA[qual]||qual}: fase reaberta`, false);
@@ -51598,7 +51605,7 @@ async function alternarArquivo(casoId, chave){
   else m[chave]={por:eu.id, em:new Date().toISOString()};
   try{
     await patchCaso(k.id, {arquivados:m});
-  }catch(e){ return aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'arquivados'"); }
+  }catch(e){ return aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); }
   k.arquivados=m;
   aviso(m[chave]?"🗄 Processo arquivado":"Processo reativado", false);
   abrirFicha(clienteAberto);
@@ -53702,7 +53709,7 @@ async function salvarProcessos(casoId, lista, principalNum){
     await patchCaso(casoId, mudar);
   }catch(e){
     Object.assign(k, antes);
-    aviso("Rode o crm/fase2/schema_por_em_dia.sql no Supabase — falta a coluna 'processos'");
+    aviso("Não gravou. Tente de novo; se repetir, avise o administrador.");
     return false;
   }
   repintarFicha();
@@ -55404,13 +55411,15 @@ function temVoltar(){
 function hashLido(){ try{ return decodeURIComponent(location.hash||""); }catch(e){ return ""; } }   // function: lida na carga, antes desta linha
 function hashTela(){
   if(!voltarLigado()) return {};
-  const m = /^#([a-z_]+(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());
+  const m = /^#([a-z_][a-z_0-9]*(?::[a-z_0-9]+)?)(?:\/([0-9a-f-]{8,36}))?$/i.exec(hashLido());   // NAV-04 · aceita dígito (#quadro1)
   return m ? {v:m[1], c:m[2]} : {};
 }
 const linkFicha = cliId => location.pathname + location.search + "#" + visao + "/" + cliId;
+const _hashesEscritos = new Set();   // NAV-04 · endereços que o próprio CRM gravou; outro é troca à mão
 function marcarTela(){
   if(visao!==_telaAtual){ if(_telaAtual && !_voltandoTela && _telas.push(_telaAtual) > 30) _telas.shift(); _telaAtual = visao; _voltandoTela = false; }
   const h = "#" + visao + (clienteAberto ? "/" + clienteAberto : "");
+  _hashesEscritos.add(h);
   if(hashLido()!==h) try{ history.replaceState(history.state, "", h); }catch(e){}
 }
 function armarVoltar(){
@@ -55443,6 +55452,11 @@ window.addEventListener("popstate", e=>{
   if(!voltarLigado()) return;
   _voltarPop = Date.now();
   if(e.state && e.state.crm==="voltar") return;   // avançar: nada a fazer
+  // NAV-04 · endereço trocado à mão (ou link colado) na aba aberta: vai à tela e à ficha dele, sem dar o passo de voltar
+  if(!e.state && !_hashesEscritos.has(hashLido()) && typeof eu!=="undefined" && eu){
+    const {v, c} = hashTela();
+    if(v){ if(v!==visao) irPara(v); if(c && c!==clienteAberto && D.cliPorId && D.cliPorId.get(c)) abrirFicha(c); return setTimeout(armarVoltar, 0); }
+  }
   if(_voltarDesarmando){ _voltarDesarmando = false; return armarVoltar(); }
   Promise.resolve(voltarUmPasso()).finally(()=>setTimeout(armarVoltar, 0));
 });
@@ -57649,7 +57663,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
       await salvarProcessos(deId, processosDoCaso(de).filter(x=>soDig(x.numero)!==d));
       if(!processosDoCaso(para).some(x=>soDig(x.numero)===d)) await salvarProcessos(paraId, [...processosDoCaso(para), {...p, principal:false}]);
     }
-  }catch(e){ if(!opts.quieto) aviso("Não foi possível levar o número — rode o crm/fase2/schema_por_em_dia.sql no Supabase se faltar coluna"); return false; }
+  }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   // os andamentos do número vão com ele, e os documentos e as tarefas desses andamentos também;
   // o que o caso de destino já tem (mesma origem, mesmo origem_id, que o banco não deixa repetir) fica no de origem
   const noDestino = new Set((D._andsFicha||[]).filter(a=>a.caso_id===paraId && a.origem_id).map(a=>a.origem+"|"+a.origem_id));
@@ -57695,7 +57709,7 @@ async function moverNumero(tipo, d, deId, paraId, opts={}){
 async function anotarNbNoCaso(casoId, nb, opts={}){
   const k = D.casoPorId.get(casoId); if(!k || nbsDoCaso(k).some(n=>soDig(n)===soDig(nb))) return false;
   const corpo = k.nb ? {nbs:[...(Array.isArray(k.nbs)?k.nbs:[]), fmtNb(nb)]} : {nb:fmtNb(nb)};
-  try{ await patchCaso(casoId, corpo); }catch(e){ if(!opts.quieto) aviso("Não gravou — rode o crm/fase2/schema_linha_caso.sql no Supabase"); return false; }
+  try{ await patchCaso(casoId, corpo); }catch(e){ if(!opts.quieto) aviso("Não gravou. Tente de novo; se repetir, avise o administrador."); return false; }
   Object.assign(k, corpo);
   if(opts.quieto) return true;
   aviso(`NB ${fmtNb(nb)} anotado no caso ✔`, false);
@@ -61292,7 +61306,7 @@ async function desfechoLembrete(cliId){
       crm:{etapa:"analisado", data_direito:b.data, data_fonte:b.fonte, analise_id:a?a.id:null, precaso_id:pc.id, em:hoje(), quem:eu.id}};
     let l;
     try{ [l] = await api(`/rest/v1/lembretes`,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(corpo)}); }
-    catch(e){ return aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Rode o crm/fase2/schema_lembretes_crm.sql no Supabase — falta a coluna 'crm' em lembretes" : "Não foi possível criar o lembrete — tente de novo"); }
+    catch(e){ return aviso(/\bcrm\b|42703|PGRST204/.test(String(e.message||e)) ? "Não gravou. Tente de novo; se repetir, avise o administrador." : "Não foi possível criar o lembrete — tente de novo"); }
     if(!l) return;
     (D.lembretes = D.lembretes||[]).push(l);
     if(!(D.apos||[]).some(x=>x.cliente_id===cliId && x.data===b.data)) await lembrarApos(cliId, "auto", b.data, b.especie, avisoApos(b.data));
