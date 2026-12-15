@@ -2,21 +2,26 @@
 
 De 24/12/2026 a 03/01/2027 (horário de Brasília) nada do CRM vai ao ar, salvo o PR com "[urgente]" no título.
 - PR (congelamento-crm.yml): python3 crm/fase2/congelamento.py "<título>" < arquivos.txt
-- publicação a partir da main (deploy-pages, supabase-migracoes, supabase-funcoes, ponte-deploy, agenda-deploy):
+- publicação a partir da main (supabase-migracoes, supabase-funcoes, ponte-deploy, agenda-deploy):
   python3 crm/fase2/congelamento.py --git <sha>. Compara a árvore com a da véspera da janela: arquivo do CRM que
   mudou e foi tocado por commit da janela sem [urgente] barra a publicação. Revert devolve o arquivo à véspera e
   libera; título vem do PR (API do GitHub), senão da mensagem inteira do commit. Falha fechada no erro do git.
-- rotinas que rodam o código da main (crm-sync, crm-coletas, crm-claude, crm-copia, consultas-publicas, inss-fila,
-  crm-dossie, crm-lote-honorarios, crm-lote-organizar, crm-resumo-lote):
-  python3 crm/fase2/congelamento.py --fixar <sha>: os arquivos barrados voltam à versão da véspera e a rotina segue.
+- rotinas que rodam o código da main (deploy-pages no job deploy, crm-sync, crm-coletas, crm-claude, crm-copia,
+  consultas-publicas, inss-fila, crm-dossie, crm-lote-honorarios, crm-lote-organizar, crm-resumo-lote, dou-monitor,
+  teste-marca-todo): python3 crm/fase2/congelamento.py --fixar <sha>: os arquivos barrados voltam à versão da
+  véspera e a rotina segue (site e portal continuam publicando).
+- saída de emergência: variável do repositório CONGELAMENTO_DESLIGADO=sim desliga --git e --fixar.
 """
 import datetime as dt
+import functools
 import os
 import subprocess
 import sys
 from zoneinfo import ZoneInfo
 
 INICIO, FIM = dt.date(2026, 12, 24), dt.date(2027, 1, 3)
+# cópia fixa da janela só para decidir rodar o porteiro da véspera: mudar INICIO/FIM num PR da janela não o desliga
+JANELA_PORTEIRO = (dt.date(2026, 12, 24), dt.date(2027, 1, 3))
 PASTAS = ("crm/", "docs/crm/", ".github/workflows/", "graph_refresh.py")
 
 
@@ -49,9 +54,10 @@ def barrados(dia, por_arquivo, titulo):
 
 
 def _git(*a):
-    return subprocess.run(["git", *a], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["git", "-c", "core.quotepath=off", *a], check=True, capture_output=True, text=True).stdout
 
 
+@functools.lru_cache(maxsize=None)
 def _titulo(sha):
     try:
         t = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/commits/{sha}/pulls",
@@ -66,15 +72,26 @@ def _blob(c, arq):
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+def vespera_de(sha, inicio=None):
+    """Último commit da main (primeiro pai) antes da janela; busca histórico no clone raso. Falha fechada."""
+    inicio = inicio or INICIO
+    raso = _git("rev-parse", "--is-shallow-repository").strip() == "true"
+    if raso:
+        _git("fetch", "-q", f"--shallow-since={inicio - dt.timedelta(days=23)}", "origin", sha)
+    v = _git("rev-list", "-1", "--first-parent", f"--before={inicio}T00:00:00-03:00", sha).strip()
+    if not v and raso:   # main parada antes de 01/12: aprofunda uma vez
+        _git("fetch", "-q", "--deepen=1000", "origin", sha)
+        v = _git("rev-list", "-1", "--first-parent", f"--before={inicio}T00:00:00-03:00", sha).strip()
+    if not v:
+        raise RuntimeError("sem commit anterior à janela")
+    return v
+
+
 def estado_da_main(sha):
     """(véspera, {arquivo do CRM mudado: commits que decidem}). Erro do git propaga (falha fechada)."""
-    if _git("rev-parse", "--is-shallow-repository").strip() == "true":
-        _git("fetch", "-q", f"--shallow-since={INICIO - dt.timedelta(days=23)}", "origin", sha)
-    vespera = _git("rev-list", "-1", "--first-parent", f"--before={INICIO}T00:00:00-03:00", sha).strip()
-    if not vespera:
-        raise RuntimeError("sem commit anterior à janela")
-    mudados = do_crm(_git("diff", "--name-only", vespera, sha).splitlines())
-    commits = [(c, set(_git("diff", "--name-only", f"{c}^1", c).splitlines()))
+    vespera = vespera_de(sha)
+    mudados = do_crm(_git("diff", "--no-renames", "--name-only", vespera, sha).splitlines())
+    commits = [(c, set(_git("diff", "--no-renames", "--name-only", f"{c}^1", c).splitlines()))
                for c in reversed(_git("rev-list", "--first-parent", f"{vespera}..{sha}").split())]
     por_arquivo = {}
     for a in mudados:
@@ -101,14 +118,19 @@ if __name__ == "__main__":
             else dt.datetime.now(ZoneInfo("America/Sao_Paulo")).date())
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     if modo in ("--git", "--fixar") and len(sys.argv) > 2:
-        if na_janela(hoje):
-            vespera, por_arquivo = estado_da_main(sys.argv[2])
+        if os.environ.get("CONGELAMENTO_DESLIGADO", "").strip().lower() == "sim":
+            # variável do repositório (Settings › Variables), que só o administrador define: saída de emergência
+            print("::warning::Congelamento desligado pela variável CONGELAMENTO_DESLIGADO.")
+            sys.exit(0)
+        if JANELA_PORTEIRO[0] <= hoje <= JANELA_PORTEIRO[1] and not os.environ.get("CONGELAMENTO_VESPERA"):
             # o porteiro é o da véspera: um PR da janela que mude este arquivo não desliga a própria barreira
-            antigo = subprocess.run(["git", "show", f"{vespera}:crm/fase2/congelamento.py"], capture_output=True, text=True)
-            if (not os.environ.get("CONGELAMENTO_VESPERA") and antigo.returncode == 0
-                    and antigo.stdout != open(__file__, encoding="utf-8").read()):
+            v = vespera_de(sys.argv[2], JANELA_PORTEIRO[0])
+            antigo = subprocess.run(["git", "show", f"{v}:crm/fase2/congelamento.py"], capture_output=True, text=True)
+            if antigo.returncode == 0 and antigo.stdout != open(__file__, encoding="utf-8").read():
                 sys.exit(subprocess.run([sys.executable, "-", *sys.argv[1:]], input=antigo.stdout, text=True,
                                         env={**os.environ, "CONGELAMENTO_VESPERA": "1"}).returncode)
+        if na_janela(hoje):
+            vespera, por_arquivo = estado_da_main(sys.argv[2])
             fora = barrados(hoje, por_arquivo, _titulo)
             if fora and modo == "--fixar":
                 existiam = set(_git("ls-tree", "-r", "--name-only", vespera).splitlines())
@@ -120,7 +142,7 @@ if __name__ == "__main__":
                 print(f"::warning::Congelamento: {len(fora)} arquivo(s) do CRM rodam na versão de {vespera[:8]} (véspera).")
             elif fora:
                 _erro(f"{len(fora)} arquivo(s) do CRM mudados sem [urgente] na main, ex.: {fora[0]}. "
-                      "Reverta o PR ou aguarde 04/01 (deploy-pages e migrações rodam sozinhos às 08h; ponte e agenda, por Run workflow); "
+                      "Reverta o PR ou aguarde 04/01 (deploy-pages e migrações rodam sozinhos às 08h; ponte, agenda e funções, por Run workflow); "
                       "correção urgente leva [urgente] no título do PR.")
     else:
         fora = bloqueia(hoje, modo, [l.strip() for l in sys.stdin if l.strip()])

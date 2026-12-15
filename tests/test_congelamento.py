@@ -111,10 +111,30 @@ def test_linha_de_comando_git_e_fixar(tmp_path, monkeypatch):
     commit("crm/a.js", "2", "F9999 frio (#1)", "2026-12-26T10:00:00-03:00")
     commit("crm/novo.js", "1", "F9998 frio (#2)", "2026-12-26T11:00:00-03:00")
     sha = g("rev-parse", "HEAD")
-    env = {**os.environ, "CONGELAMENTO_HOJE": "2026-12-27", "GITHUB_REPOSITORY": "x/y", "GH_TOKEN": ""}
+    env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_REPOSITORY", "CONGELAMENTO_DESLIGADO", "CONGELAMENTO_VESPERA")}
+    env["CONGELAMENTO_HOJE"] = "2026-12-27"   # sem GITHUB_REPOSITORY o título vem do commit, sem rede
     run = lambda *a, e=env: subprocess.run([sys.executable, "crm/fase2/congelamento.py", *a], capture_output=True, text=True, env=e)
     r = run("--git", sha)
     assert r.returncode == 1 and "crm/a.js" in r.stdout
     assert run("--git", sha, e={**env, "CONGELAMENTO_HOJE": "2027-01-04"}).returncode == 0
     r = run("--fixar", sha)
     assert r.returncode == 0 and (tmp_path / "crm/a.js").read_text() == "1" and not (tmp_path / "crm/novo.js").exists()
+    # chave de emergência do administrador
+    assert run("--git", sha, e={**env, "CONGELAMENTO_DESLIGADO": "sim"}).returncode == 0
+    # porteiro da véspera: o PR da janela que desloca a data no próprio script não desliga a barreira
+    g("checkout", "-q", "--", ".")
+    s = (tmp_path / "crm/fase2/congelamento.py").read_text().replace("dt.date(2026, 12, 24), dt.date(2027, 1, 3)\n", "dt.date(2030, 1, 1), dt.date(2030, 1, 2)\n", 1)
+    assert "2030" in s
+    sha2 = commit("crm/fase2/congelamento.py", s, "F9996 frio (#3)", "2026-12-26T12:00:00-03:00")
+    r = run("--git", sha2)
+    assert r.returncode == 1 and "crm/" in r.stdout
+
+
+def test_renomear_conta_como_mudanca(tmp_path, monkeypatch):
+    g, commit = _repo(tmp_path, monkeypatch)
+    commit("crm/a.js", "1", "base", "2026-12-20T10:00:00-03:00")
+    g("mv", "crm/a.js", "crm/b.js")
+    g("commit", "-q", "-m", "F9995 renomeia (#7)", data="2026-12-26T10:00:00-03:00")
+    _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
+    tit = lambda sha: g("log", "-1", "--format=%B", sha)
+    assert c.barrados(dt.date(2026, 12, 27), pa, tit) == ["crm/a.js", "crm/b.js"]
