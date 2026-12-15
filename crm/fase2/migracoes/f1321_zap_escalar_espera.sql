@@ -1,4 +1,4 @@
--- F1298 · auditoria W2 (ZAP-04, ZAP-16): cliente aguardando sem resposta humana sobe ao gestor do WhatsApp e ao administrador.
+-- F1321 · auditoria W2 (ZAP-04, ZAP-16): cliente aguardando sem resposta humana sobe ao gestor do WhatsApp e ao administrador.
 -- Nível 1: 2 h no expediente (passagem à equipe sem retorno). Nível 2: 48 h. Uma menção por nível e por mensagem do cliente;
 -- a marca fica em zap_conversas.plantao (escalado_n, escalado_de) e reinicia quando o cliente escreve de novo.
 create or replace function public.zap_alerta_escalar(p_agora timestamptz default now())
