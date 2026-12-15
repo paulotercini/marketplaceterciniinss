@@ -1,4 +1,5 @@
 -- F1295 · lote B2 da auditoria (CON-02, SEG-06, SEG-24, HON-03/ACE-04)
+-- Nome f999z_: precisa rodar depois de f513 (que define cfg_sensivel e sou_titular) na ordem alfabética.
 create or replace function public.sou_assistente() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists(select 1 from colaboradores where auth_id = auth.uid() and papel = 'assistente_ia');
