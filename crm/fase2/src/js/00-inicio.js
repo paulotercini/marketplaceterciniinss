@@ -1367,7 +1367,7 @@ const CARGA_2 = {
       // de 30 dias para mostrar os do robô seria carregar a ficha inteira do
       // escritório em toda abertura do CRM.,
     novid: ()=>todas("andamentos",`select=id,caso_id,texto,origem,criado_em,andamentos_lidos(colaborador_id)`
-        +`&origem=in.(pat,crps,dou,pje)&criado_em=gte.${window.__d30.toISOString()}&order=criado_em.desc`)
+        +`&origem=in.(pat,crps,dou,pje,djen)&criado_em=gte.${window.__d30.toISOString()}&order=criado_em.desc`)
         .catch(()=>[]),
     modelos: ()=>todas("modelos_mensagem","select=*&order=titulo").then(r=>(r||[]).filter(m=>!m.excluido)),   // F1245 · exclusão lógica
     sugestoes: ()=>todas("sugestoes","select=*&status=eq.pendente&order=criado_em.desc"),
