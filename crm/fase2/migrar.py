@@ -1054,16 +1054,17 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
         lote = ler("precaso_lote") or {}
         if not (isinstance(ja_hoje, dict) and isinstance(lote, dict) and isinstance(avisos, list)):
             raise ValueError("configuração da trava fora do formato")
+        # dentro do try: valor interno fora do formato também cai na falha fechada
+        desfeitos = set(lote.get("ids") or []) if lote.get("desfeito") else set()   # viram anotação, não caso
+        casos = [k for k in casos if k["id"] not in desfeitos]
+        segurar, motivo, tipo, por_cli = trava_criacao_em_massa(casos, novas, id_antes, ja_hoje)
     except Exception as e:   # noqa: BLE001  falha fechada: nenhum caso novo nesta rodada
-        segurar = {k["id"] for k in casos
-                   if k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))}
+        segurar = {k["id"] for k in mapa.get("casos") or [] if k.get("origem_lista") != "💵 Pagamentos"
+                   and k.get("todo_task_id") in novas and k["id"] == id_antes.get(k.get("todo_task_id"))}
         tirar_casos(mapa, segurar)
-        print(f"  trava de criação em massa: configuração ilegível ({type(e).__name__}); "
+        print(f"::warning::trava de criação em massa: configuração ilegível ({type(e).__name__}); "
               f"{len(segurar)} caso(s) novo(s) esperam a próxima rodada")
         return segurar
-    desfeitos = set(lote.get("ids") or []) if lote.get("desfeito") else set()   # viram anotação, não caso
-    casos = [k for k in casos if k["id"] not in desfeitos]
-    segurar, motivo, tipo, por_cli = trava_criacao_em_massa(casos, novas, id_antes, ja_hoje)
     if segurar and _liberada_hoje(url, chave, dia):
         print(f"  trava de criação em massa liberada hoje: {motivo}")
         segurar = set()
@@ -1079,8 +1080,8 @@ def aplicar_trava_massa(url, chave, mapa, novas, id_antes, paulo, dia):
                                    "Se as tarefas forem legítimas, peça ao Claude para liberar a criação hoje."):
             try:
                 _cfg_gravar(url, chave, "trava_massa_aviso", {"dia": dia, "motivos": sorted(set(avisos) | set(chaves))})
-            except Exception:   # noqa: BLE001
-                pass
+            except Exception as e:   # noqa: BLE001
+                print(f"::warning::aviso da trava não gravado ({type(e).__name__}); a menção pode se repetir")
     criados = {c: t for c, t in por_cli.items() if c not in seg_cli}
     if criados:
         for c, t in criados.items():
@@ -1466,7 +1467,8 @@ RE_DIGITOS = re.compile(r"\d+(?:[./-]\d+)*")
 _MES = (r"\b(?:jan(?:eiro)?|fev(?:ereiro)?|mar(?:ço|co)?|abr(?:il)?|mai(?:o)?|jun(?:ho)?|jul(?:ho)?|ago(?:sto)?"
         r"|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)\b\.?\s*(?:de\s+|/\s*)?")
 _ANO_RECENTE = r"20(?:1[5-9]|2\d|3[0-5])\b"
-RE_ANO = re.compile(r"\b\d{1,2}[/.](?:19[5-9]\d|20\d{2})\b|\b\d{1,2}[/.]\d{1,2}\s+" + _ANO_RECENTE + "|" + _MES + _ANO_RECENTE
+RE_ANO = re.compile(r"\b(?:[12]?\d|3[01])\s*(?:de\s+|/\s*)" + _MES + "(?:" + _ANO_RECENTE + ")?"   # "15 de março de 2026": o dia também
+                    + r"|\b\d{1,2}[/.](?:19[5-9]\d|20\d{2})\b|\b\d{1,2}[/.]\d{1,2}\s+" + _ANO_RECENTE + "|" + _MES + _ANO_RECENTE
                     + r"|\b(?:em|até|ate|desde|de|ano|dib|der|dip|ref\.?|referente\s+a|para|durante|retroativo"
                     r"|compet[êe]ncia|vencimento|exerc[íi]cio)\s*:?\s+" + _ANO_RECENTE
                     + r"|(?<=\d{4})\s+a\s+" + _ANO_RECENTE + r"|\(\s*" + _ANO_RECENTE + r"\s*\)", re.I)
@@ -1503,10 +1505,8 @@ def valor_do_item(texto):
     else:
         t = RE_DATA_PARCIAL.sub(" ", RE_ANO.sub(" ", _sem_numeros_longos(t)))
         achados = RE_VALOR_NUM.findall(t)
-        ordinal = re.search(r"\d\s*[ªº°]", t)   # "1ª parcela 2025": o ordinal também é outro número
-        if len(achados) > 1 or ordinal:   # TDO-03 · com outro número, o ano recente solto não é o valor
-            sem_ano = [x for x in achados if not RE_ANO_SOLTO.match(x)]
-            achados = sem_ano if (sem_ano or ordinal) else achados
+        # TDO-03 · ano recente solto (2015 a 2035) nunca é o valor; "pagou 2000" e "2.025" seguem valor
+        achados = [x for x in achados if not RE_ANO_SOLTO.match(x)]
         ns = [n for n in (_num_br(x) for x in achados) if n]
         v = max(ns) if ns else None
     return v if v and v <= VALOR_MAX else None

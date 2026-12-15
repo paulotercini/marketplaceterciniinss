@@ -105,7 +105,6 @@ def test_tdo02_aplicar_trava_pagamentos_liberacao_aviso_e_contagem(monkeypatch):
     m = mapa(caso("3"), caso("4"))
     assert migrar.aplicar_trava_massa("u", "c", m, {"3", "4"}, antes(m), "paulo", "2026-12-15") == set()
     assert len(m["casos"]) == 2
-    # pane na leitura não derruba a rodada
     # tarefas de lote do Escritório desfeito viram anotação: não contam
     cfg["precaso_lote"] = {"ids": ["ke1", "ke2", "ke3", "ke4"], "desfeito": True}
     m = mapa(*[caso(f"e{i}", "🙋 Escritório") for i in range(1, 5)])
@@ -116,6 +115,13 @@ def test_tdo02_aplicar_trava_pagamentos_liberacao_aviso_e_contagem(monkeypatch):
     m = mapa(caso("8"), caso("velho"))
     assert migrar.aplicar_trava_massa("u", "c", m, {"8"}, antes(m), "paulo", "2026-12-16") == {"k8"}
     assert [k["id"] for k in m["casos"]] == ["kvelho"] and cfg == gravado
+    # valor interno fora do formato (contagem com número, id não hashável) também falha fechada
+    for ruim in ({"trava_massa_dia": {"dia": "2026-12-18", "clientes": {"A": 3}}},
+                 {"precaso_lote": {"ids": [["x"]], "desfeito": True}}):
+        monkeypatch.setattr(migrar, "_cfg_ler_estrito", lambda u, c, n, r=ruim: r.get(n))
+        m = mapa(caso("9"), caso("10"))
+        assert migrar.aplicar_trava_massa("u", "c", m, {"9", "10"}, antes(m), "paulo", "2026-12-18") == {"k9", "k10"}
+        assert m["casos"] == []
 
 
 def test_tdo02_liberacao_aceita_data_com_ou_sem_aspas(monkeypatch):

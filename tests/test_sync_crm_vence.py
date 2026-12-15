@@ -119,6 +119,8 @@ def test_nome_do_crm_vence_e_o_provisorio_conta_como_vazio():
     "(2026)",
     "pago 15/01 2025",
     "1ª parcela 2025",
+    "2025", "2025 e 2026", "pagou 2025", "pago 2023",
+    "pago dia 15 de março de 2026", "vence 10 de janeiro de 2027", "pago 15/jan/2026",
 ])
 def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     assert migrar.valor_do_item(texto) is None
@@ -138,6 +140,7 @@ def test_valor_que_nao_parece_dinheiro_nao_e_gravado(texto):
     ("16-99733-1234 Entrada 300", 300.0),
     ("Pago 50 em espécie, 373, falta o resto", 373.0),
     ("pagou 2000 em março", 2000.0),                                # TDO-03 · ano só em contexto de data
+    ("pago 15 de março 400", 400.0), ("parcela 500 de março", 500.0),   # TDO-03 · o dia sai, o valor fica
     ("Parcela 2000", 2000.0),
     ("2ª parcela 2050", 2050.0),
     ("entrada 1980 pago", 1980.0),
