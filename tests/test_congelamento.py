@@ -238,3 +238,17 @@ def test_fixar_sinaliza_urgente_retido(tmp_path, monkeypatch):
     r = subprocess.run([sys.executable, "crm/fase2/congelamento.py", "--fixar", urg], capture_output=True, text=True, env=env)
     assert r.returncode == 0 and "::error::" in r.stdout and urg[:8] in r.stdout
     assert (tmp_path / "crm/app.html").read_text() == "1\n2\n3\n"
+
+
+def test_apagar_depois_de_revert_por_mensagem_barra(tmp_path, monkeypatch):
+    g, commit = _repo(tmp_path, monkeypatch)
+    commit("crm/app.html", "1\n2\n3\n", "base", "2026-12-20T10:00:00-03:00")
+    commit("crm/app.html", "1u\n2\n3\n", "[urgente] a (#1)", "2026-12-26T09:00:00-03:00")
+    commit("crm/app.html", "1u\n2u\n3\n", "[urgente] b (#2)", "2026-12-26T09:30:00-03:00")
+    frio = commit("crm/app.html", "1u\n2u\n3f\n", "F9999 frio (#3)", "2026-12-26T10:00:00-03:00")
+    g("revert", "--no-edit", frio, data="2026-12-26T11:00:00-03:00")
+    g("rm", "-q", "crm/app.html")
+    g("commit", "-q", "-m", "F9998 apaga (#4)", data="2026-12-26T12:00:00-03:00")
+    _, pa = c.estado_da_main(g("rev-parse", "HEAD"))
+    tit = lambda sha: g("log", "-1", "--format=%s", sha)
+    assert c.barrados(dt.date(2026, 12, 27), pa, tit) == ["crm/app.html"]

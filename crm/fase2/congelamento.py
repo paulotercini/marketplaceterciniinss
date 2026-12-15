@@ -118,7 +118,7 @@ def estado_da_main(sha):
             alvo = [h for _, h in hist if h in revertidos[c] and _patch(c, c + "^1", a) == _patch(h + "^1", h, a)]
             if alvo:   # revert por mensagem que desfaz exatamente o revertido neste arquivo, mesmo com outro no meio
                 # os conteúdos gravados incluíam o revertido e não existem mais: só o atual vale para comparar depois
-                hist = [(None, h) for _, h in hist if h not in alvo]
+                hist = [(object(), h) for _, h in hist if h not in alvo]   # marca que não iguala blob nem arquivo apagado
                 if hist:
                     hist[-1] = (_blob(c, a), hist[-1][1])
                 continue

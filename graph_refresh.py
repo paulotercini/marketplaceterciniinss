@@ -26,6 +26,7 @@ SCOPE = "Tasks.ReadWrite offline_access"
 TOKENS_PATH = pathlib.Path("graph_tokens.json")
 # crachá vencido ou revogado: só um login humano resolve
 EXPIRADO = ("invalid_grant", "invalid_client", "unauthorized_client")
+INSTAVEL = ("server_error", "temporarily_unavailable")
 
 REFAZER = (
     "O crachá da Microsoft não vale mais. Para refazer:\n"
@@ -152,7 +153,9 @@ def main():
         if codigo in EXPIRADO and i < len(tentativas) - 1:
             print(f"(o token guardado no banco não vale mais: {codigo} — tentando o do segredo)")
             continue
-        if codigo in EXPIRADO:   # 5xx/429 é instabilidade da Microsoft, não credencial: a rodada parada já aparece
+        # recusa com código OAuth (invalid_grant, interaction_required...) é da credencial; 5xx/429 (sem código OAuth)
+        # e server_error/temporarily_unavailable são instabilidade da Microsoft: a rodada parada já aparece
+        if codigo in EXPIRADO or (not codigo.startswith("HTTP ") and codigo not in INSTAVEL):
             marcar_estado(False, codigo)
         sys.exit(recado + ("\n" + REFAZER if codigo in EXPIRADO else ""))
 

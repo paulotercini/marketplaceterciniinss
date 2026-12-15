@@ -95,3 +95,18 @@ def test_marcar_estado_grava_upsert_em_config_app(monkeypatch):
     assert (metodo, caminho, dados["chave"], kw) == ("POST", "config_app", "graph_estado", {"prefer": "resolution=merge-duplicates"})
     v = json.loads(dados["valor"])
     assert v["ok"] is False and v["codigo"] == "invalid_grant" and v["em"]
+
+
+def test_outra_recusa_oauth_marca_credencial(monkeypatch, tmp_path):
+    estados = []
+    monta(monkeypatch, tmp_path, no_segredo="a", no_banco=None, vivos=set())
+    monkeypatch.setattr(g, "marcar_estado", lambda ok, codigo="": estados.append((ok, codigo)))
+    monkeypatch.setattr(g, "renovar", lambda tok: (None, ("interaction_required", "Microsoft recusou a renovação (interaction_required)")))
+    with pytest.raises(SystemExit):
+        g.main()
+    assert estados == [(False, "interaction_required")]
+    estados.clear()
+    monkeypatch.setattr(g, "renovar", lambda tok: (None, ("temporarily_unavailable", "Microsoft recusou a renovação")))
+    with pytest.raises(SystemExit):
+        g.main()
+    assert estados == []
