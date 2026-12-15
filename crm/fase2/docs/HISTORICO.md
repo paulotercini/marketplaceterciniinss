@@ -1874,4 +1874,9 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - `credencial_vis` só aceita inclusão; alterar ou apagar, apenas o administrador.
 - `sou_titular()` exige papel admin; `crm_transicao` entra em `cfg_sensivel` (gravação só pelo administrador, registrada).
 - Conector: `encerrar_caso` pelo assistente apenas em pré-caso.
-- **F1297** (15/12/2026) · Lote G4 da auditoria, restante (v15.79). VIS-01: erro com cor própria, `role=alert`, 8 s na tela e texto legível no lugar do código do banco (`textoDeErro`). VIS-03: com o Desfazer na tela, o aviso novo aparece acima (`#aviso-extra`) sem cancelar a volta. NUC-05: `zap_conversas` e `zap_mensagens` ganham `alterado_em` por gatilho; a volta de 6 s lê só o alterado, com leitura completa a cada 5 min. NUC-06: erro anterior ao login espera na fila e sai ao entrar; a tela registrada inclui a visão. CON-04: `processo_inteiro` só extrai texto até cobrir a parte pedida. CON-05: resposta do conector cortada em 42 mil caracteres com aviso. Teste f1297.js.
+- **F1297** (15/12/2026) · Lote G4 da auditoria, restante (v15.80). VIS-01: erro com cor própria, `role=alert`, 8 s na tela e texto legível no lugar do código do banco (`textoDeErro`). VIS-03: com o Desfazer na tela, o aviso novo aparece acima (`#aviso-extra`) sem cancelar a volta. NUC-05: `zap_conversas` e `zap_mensagens` ganham `alterado_em` por gatilho; a volta de 6 s lê só o alterado, com leitura completa a cada 5 min. NUC-06: erro anterior ao login espera na fila e sai ao entrar; a tela registrada inclui a visão. CON-04: `processo_inteiro` só extrai texto até cobrir a parte pedida. CON-05: resposta do conector cortada em 42 mil caracteres com aviso. Teste f1297.js.
+
+### F1296 · Banco: honorários restritos no banco (HON-02)
+- `pode_ver_honorarios()` (admin ou cargo advogado). Recepção lê, muda e apaga apenas parcela em aberto (apagar só se nunca recebida); pago e cancelado ficam fora. Assistente_ia sem acesso.
+- `pagamentos_log` gravado por gatilho (antes, depois, autor); sem escrita pela API; leitura só advogado/admin.
+- Recebimentos: seção "Registro de alterações" (advogado/admin), carregada ao abrir.

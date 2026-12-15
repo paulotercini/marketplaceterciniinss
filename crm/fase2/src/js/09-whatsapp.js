@@ -1243,11 +1243,9 @@ async function renderSugestoesDia(){
   catch(e){ meio.innerHTML = `<p class="meio-sub">Não carreguei: ${esc(msgErro(e))}</p>`; return; }
   ia = (ia||[]).filter(c=>c.sugestao_ia && c.sugestao_ia.texto && !c.sugestao_ia.sugestao_id);
   if(visao!=="sugestoesdia") return;
-  const pode = souAdmin() || zapGestor();
   document.getElementById("sub-lista").innerHTML = `<span class="meio-sub">${itens.length+ia.length+colabAbertas(colab).length} para conferir</span>`;
   const chave = (k, rot) => `<label class="meio-sub" style="margin-right:12px"><input type="checkbox" data-cfg="${k}" ${cfgApp(k)==="sim"?"checked":""}> ${rot}</label>`;
   meio.innerHTML = `${souAdmin() ? `<div style="margin:0 0 12px">${chave("zap_iniciativa_ligada","Rotina das 05:00 sugere mensagens")}${chave("zap_anotacao_ligada","Sugerir anotação após mensagem da equipe")}</div>` : ""}
-    ${itens.length && pode ? `<button type="button" class="btn-mini proc-pri" id="sug-todas">Enviar todas</button>` : ""}
     ${itens.length ? itens.map(s=>{ const c = D.cliPorId ? D.cliPorId.get(s.cliente_id) : (D.clientes||[]).find(x=>x.id===s.cliente_id);
       return `<div class="cartao sug-dia" data-sug="${s.id}" style="display:block;padding:10px;margin:8px 0">
         <div><strong>${esc(c ? c.nome : "Cliente")}</strong>${s.motivo ? ` · <span class="meio-sub">${esc(s.motivo)}</span>` : ""}</div>
@@ -1272,13 +1270,7 @@ async function renderSugestoesDia(){
   };
   meio.onclick = async ev=>{
     const b = ev.target.closest("button"); if(!b) return;
-    if(b.id==="sug-todas"){
-      const cards = [...meio.querySelectorAll(".sug-dia")].filter(x=>!x.querySelector(".sug-dia-txt").disabled);
-      if(!await confirmar(`Enviar ${cards.length} mensagem(ns) aos clientes?`)) return;
-      let n = 0; for(const el of cards){ const s = itens.find(x=>x.id===el.dataset.sug); const t = el.querySelector(".sug-dia-txt").value.trim(); if(!t) continue;
-        try{ await enviar(s, t); n++; }catch(e){ aviso(msgErro(e)); } }
-      aviso(`${n} enviada(s)`); return renderSugestoesDia();
-    }
+    // W1 (auditoria 14.12.2026): sem envio em lote; cada sugestão sai pelo próprio Enviar
     if(b.closest(".sug-colab, .colab-regras")) return cliqueColab(b, colab);
     const ci = b.closest(".sug-ia");
     if(ci){ const c = ia.find(x=>x.id===ci.dataset.conv); if(!c) return;

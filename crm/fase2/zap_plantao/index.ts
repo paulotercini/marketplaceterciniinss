@@ -659,8 +659,6 @@ export function diaUtil(iso: string, f: Fechamento | null = null): boolean {
   const p = pascoa(+iso.slice(0, 4)), D = 864e5;
   return ![p - 48 * D, p - 47 * D, p - 2 * D, p + 60 * D].includes(t);
 }
-// a agenda não tem data aberta: dentro do fechamento e antes de agenda_aberta_desde (vazia = até nova ordem)
-const agendaSemData = (iso: string, f: Fechamento | null) => !!f?.desde && iso >= f.desde && !(f.abertaDesde && iso >= f.abertaDesde);
 // agora: Date; devolve o texto da resposta e quem recebe
 export function respostaFalarAdvogado(texto: string, advogado: string | null, advogados: string[], agora = new Date(),
   f: Fechamento | null = null) {
@@ -677,18 +675,14 @@ export function respostaFalarAdvogado(texto: string, advogado: string | null, ad
     return { assinatura, resposta: `Vou transferir a sua conversa para ${e.trat}. Aguarde, por favor.` };
   if (diaUtil(hoje, f) && min < e.ini && min < 12 * 60)
     return { assinatura, resposta: `${Ele} não está disponível no momento, mas já foi ${e.fem ? "comunicada" : "comunicado"} e responderá com a maior brevidade possível.` };
-  let d = Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()), prox = "";
-  let i = 0;   // fechado sem "até" não acaba: para em 400 dias, e o agendaSemData responde
-  do { d += 864e5; prox = new Date(d).toISOString().slice(0, 10); } while (!diaUtil(prox, f) && ++i < 400);
-  if (agendaSemData(prox, f))
-    return { assinatura, resposta: `${Ele} já foi ${e.fem ? "comunicada" : "comunicado"} e o retorno será dado com a maior brevidade possível. ` +
-      `Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
-  const SEM = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
-  const quando = d - Date.UTC(sp.getFullYear(), sp.getMonth(), sp.getDate()) === 864e5 ? "amanhã"
-    : `no próximo dia útil, ${SEM[new Date(d).getUTCDay()]}, ${prox.slice(8)}/${prox.slice(5, 7)}`;
-  return { assinatura, resposta: `${Ele} responderá somente ${quando}. Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ` +
-    `ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
+  // W1 (auditoria 14.12.2026): fora do expediente e no recesso, sem data de retorno ao cliente
+  return { assinatura, resposta: `${Ele} já foi ${e.fem ? "comunicada" : "comunicado"} e o retorno será dado com a maior brevidade possível. ` +
+    `Se for urgente, ligue para o telefone fixo do escritório, (16) 3242-2908, ou, se preferir, posso transferir a conversa para a equipe do escritório.` };
 }
+
+// W1 (auditoria 14.12.2026): no máximo 3 respostas da IA em 10 minutos na conversa; a 4ª vai à equipe sem texto
+export const iaNoLimite = (ms: Msg[], agora = Date.now()) =>
+  (ms || []).filter((m) => m.direcao === "saida" && m.por_bot && agora - Date.parse(m.momento) < 10 * 60e3).length >= 3;
 
 const enviados = (ms: Msg[]) => (ms || []).filter((m) => m.direcao === "saida" && m.texto).map((m) => String(m.texto));
 
@@ -2592,8 +2586,11 @@ if (typeof Deno !== "undefined") {
       const resposta = comAvisoGolpe(emLinhas(r.resposta, antes), hoje,
         acao !== "nada" && r.assunto !== "agradecimento" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
       // F1207 · regra 8: texto com {variável} não sai; regra 21: promessa de retorno vira tarefa com responsável e data
-      const varSolta = temVariavel(resposta);
+      let varSolta = temVariavel(resposta);
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
+      else if (acao !== "nada" && !ehGolpe({ ...r, acao }, x.mensagens) && iaNoLimite(x.mensagens)) {
+        acao = "equipe"; varSolta = true; r = { ...r, assunto: "limite da IA: 3 respostas em 10 minutos" };
+      }
       if (!varSolta && resposta && acao === "equipe" && x.conversa_id && promete(resposta))
         await rpc("zap_promessa_tarefa", { p_conversa: x.conversa_id, p_texto: resposta }).catch((e) => console.error("zap_plantao promessa:", String(e)));
       await rpc("zap_plantao_aplicar", {
