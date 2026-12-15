@@ -101,7 +101,7 @@ FIX.casos[0] = { ...FIX.casos[0], titulo: "Auxílio por incapacidade temporária
   await p.click('.mapa-fatos li:has-text("dispensa sem justa causa") button.tl-bt');
   await p.waitForTimeout(300);
   const gr = escritos.find(e => e.m === "PATCH" && /\/rest\/v1\/clientes/.test(e.u));
-  conf("o clique marca o desemprego na triagem", gr && gr.corpo.triagem && gr.corpo.triagem.graca && gr.corpo.triagem.graca.desempregado === true);
+  conf("o clique marca o desemprego na triagem", gr && gr.corpo.campos?.triagem && gr.corpo.campos?.triagem.graca && gr.corpo.campos?.triagem.graca.desempregado === true);
   await p.waitForSelector('.mapa-ramo[data-ramo="inc_qualidade"].aberto + .mapa-fatos');
   fx = await p.textContent(".mapa-fatos");
   conf("marcado, o fato diz que já está na conta e perde o botão", /já marcado na conta/.test(fx) && !(await p.$('.mapa-fatos li:has-text("dispensa sem justa causa") button.tl-bt')));

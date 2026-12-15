@@ -82,7 +82,7 @@ const RETRATO = process.env.RETRATO_DIR;
   await p.click(".tri-prox-bt .principal");
   await p.waitForTimeout(500);
   const g = escritos.filter(x => x.t === "clientes").pop();
-  const tri = g && (g.corpo.triagem || (g.corpo.campos || {}).triagem);
+  const tri = g && (g.corpo.campos?.triagem || (g.corpo.campos || {}).triagem);
   conf("Próximo passo grava o passo (quem e quando) e avança", tri && tri.vinculo && tri.vinculo.quem === EU && tri.passo === 4);
   conf("e o cartão passa ao passo 5", new RegExp(`Passo 5 de ${N}`).test(await p.textContent(".tri-passo"))
     && (await p.getAttribute('.tri-nav li:nth-child(5) button', "aria-current")) === "step");
@@ -96,7 +96,7 @@ const RETRATO = process.env.RETRATO_DIR;
   await p.click(".tri-passo .tri-e.atencao");
   await p.waitForTimeout(400);
   const g2 = escritos.filter(x => x.t === "clientes").pop();
-  const t2 = g2 && (g2.corpo.triagem || (g2.corpo.campos || {}).triagem);
+  const t2 = g2 && (g2.corpo.campos?.triagem || (g2.corpo.campos || {}).triagem);
   conf("marcar atenção grava e o topo conta 2 atenções", t2 && t2.cadunico.estado === "atencao" && /2 atenção/.test(await p.textContent(".tri-topo")));
   conf("o botão marcado fica com aria-pressed=true", (await p.getAttribute(".tri-passo .tri-e.atencao", "aria-pressed")) === "true");
   await p.click(`.tri-nav li:nth-child(${N}) button`);

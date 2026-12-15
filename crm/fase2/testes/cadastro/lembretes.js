@@ -249,8 +249,8 @@ FIX.clientes[0] = { ...FIX.clientes[0], cpf: "52998224725" };
   await p.waitForTimeout(700);
   const pat = escritos.find(x => x.m === "PATCH" && x.t === "clientes");
   conf("marcar desemprego grava na triagem, com autor e data",
-    pat && pat.corpo.triagem.graca && pat.corpo.triagem.graca.desempregado === true
-    && pat.corpo.triagem.graca.quem === EU);
+    pat && pat.corpo.campos?.triagem.graca && pat.corpo.campos?.triagem.graca.desempregado === true
+    && pat.corpo.campos?.triagem.graca.quem === EU);
   await p.waitForTimeout(300);
   const depois = await p.innerText(".conta-cx");
   conf("e a conta refaz na hora, com a premissa nova",
