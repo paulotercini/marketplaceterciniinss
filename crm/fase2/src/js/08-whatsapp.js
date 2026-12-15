@@ -978,7 +978,13 @@ async function renderWhats(){ zapAbaAuto = true;
   zapTimer = setInterval(()=>{ if(document.hidden) return; if(visao==="whatsapp"){ recarregarZap(true); if(zagAberta()) zagCarregar(); } else pararZapTimer(); }, 6000);
 }
 
+// NUC-05 · a volta de 6 s não empilha: com o banco lento, a leitura seguinte espera a anterior terminar
+let _zapRecarga = null;
 async function recarregarZap(silencioso){
+  if(silencioso && _zapRecarga) return _zapRecarga;
+  return (_zapRecarga = recarregarZapJa(silencioso).finally(()=>{ _zapRecarga = null; }));
+}
+async function recarregarZapJa(silencioso){
   const cs = await todas("zap_conversas","select=*&order=ultima_em.desc.nullslast")
     .catch(()=>null);
   if(cs===null){
