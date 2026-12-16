@@ -8216,6 +8216,30 @@ html .linha-caso.lc5.lc5.lc5 .lc5-esp{padding-left:calc(6px + 20px * var(--ponta
 html[data-tema="v10"] .pzx .pzx-q{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .app.celular .cel-abas .ca-n{padding-left:calc(4px + 18px * var(--ponta-k));padding-right:calc(4px + 18px * var(--ponta-k))}
 html[data-tema="v10"] .cli-todos-l:has(>.meio-sub:only-child){padding:8px 12px}   /* lista vazia deixa de ser pílula */
+/* F1337 · tela de entrada sem caixa: arte de ponta a ponta, formulário sobre o branco, versão e Configurar no rodapé, e-mail do último acesso */
+html[data-tema="v10"] .login{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,520px);align-items:stretch;justify-content:stretch;padding:0;background:var(--p-branco)}
+html[data-tema="v10"] .login-arte{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:48px;color:var(--p-branco);
+  background:radial-gradient(circle at 76% 24%,var(--p-azul-17) 0 7%,transparent 7.2%),radial-gradient(130% 70% at 0% 100%,var(--p-azul-34) 0 42%,transparent 42.2%),
+  radial-gradient(120% 60% at 100% 100%,var(--p-azul-29) 0 36%,transparent 36.2%),linear-gradient(160deg,var(--sist),var(--p-azul-34))}
+html[data-tema="v10"] .login-arte span{font:600 32px/1.1 var(--f-tit)}
+html[data-tema="v10"] .login-arte small{font-size:16px;opacity:.86}
+html[data-tema="v10"] .login .cx-login{justify-self:center;width:100%;max-width:340px;min-height:100%;padding:48px 0 24px;background:none;border:0;border-radius:0}
+html[data-tema="v10"] .login .cx-login>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* a marca já está na arte; o título fica para o leitor de tela */
+html[data-tema="v10"] .login .cx-login>#login-config{margin-top:auto}
+html[data-tema="v10"] .login-campo{position:relative;display:flex;flex-direction:column}
+html[data-tema="v10"] .login-ultimo{position:absolute;right:10px;top:50%;transform:translateY(-50%);height:22px;line-height:22px;border-radius:11px;
+  padding:0 calc(8px + 22px * var(--ponta-k));background:var(--p-azul-2);color:var(--p-azul-29);font-size:12px;font-weight:500;pointer-events:none}
+html[data-tema="v10"] .login-ultimo[hidden]{display:none}
+html[data-tema="v10"] .login-pe{margin-top:auto;padding-top:24px;display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:var(--cinza)}
+html[data-tema="v10"] .login .login-pe .cfg-link{font-size:12px}
+@media (max-width:760px), (pointer:coarse) and (max-height:500px){
+  html[data-tema="v10"] .login{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:0}
+  html[data-tema="v10"] .login-arte{min-height:200px;padding:24px 20px}
+  html[data-tema="v10"] .login .cx-login{max-width:none;padding:24px 20px 16px}
+  html[data-tema="v10"] .login .cx-login>#login-config{margin-top:0}
+}
+body:has(#tela-login:not([style*="none"])) :is(.fab-rapida,.fab-sug,#fab-juntos,#zap-ag){display:none}   /* atalhos de quem já entrou */
+.pular-conteudo:not(:focus){box-shadow:none}   /* a sombra do salto escondido vazava no topo */
 
 </style>
 </head>
@@ -8229,8 +8253,10 @@ html[data-tema="v10"] .cli-todos-l:has(>.meio-sub:only-child){padding:8px 12px} 
        campos aparecem em branco, como se o sistema tivesse apagado tudo.
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
+  <!-- F1337 · arte de ponta a ponta no lugar da caixa branca; versão e Configurar no rodapé -->
+  <div class="login-arte" aria-hidden="true"><span>AdvPrev</span><small>Advocacia previdenciária</small></div>
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.92</span></h1>
+    <h1>AdvPrev</h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -8240,14 +8266,15 @@ html[data-tema="v10"] .cli-todos-l:has(>.meio-sub:only-child){padding:8px 12px} 
          de início. Aí não depende mais de arquivo nenhum.</p>
     </div>
     <div id="login-config" style="font-size:12px;color:var(--vermelho)"></div>
-    <input id="login-email" type="email" placeholder="e-mail" autocomplete="username"
-      autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+    <div class="login-campo"><input id="login-email" type="email" placeholder="e-mail" autocomplete="username"
+      autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><span class="login-ultimo" id="login-ultimo" hidden>Último acesso</span></div>
     <input id="login-senha" type="password" placeholder="senha" autocomplete="current-password"
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
+    <div class="login-pe"><span class="versao">versão 15.93</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
-      title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button>
+      title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
   </div>
   <noscript>
@@ -9022,6 +9049,7 @@ async function entrar(ev){
         <button type="button" class="btn-mini" onclick="pedirConfig()">Reconfigurar</button>`);
     if(!r.ok) return erroLogin(esc(corpo.error_description || corpo.msg || `falha no login (${r.status})`));
     sessao = corpo;
+    guardar("crm_ultimo_email", email);   // F1337 · o próximo login já traz o e-mail, marcado como último acesso
     if(!guardar("crm_sessao", JSON.stringify(sessao)) && !guardaFunciona())
       aviso("Este navegador não guarda dados (aba anônima?) — você entra, mas terá que "+
             "repetir o login na próxima vez", false);
@@ -9030,6 +9058,14 @@ async function entrar(ev){
     erroLogin(esc(e.message||"não foi possível entrar"));
   }finally{ bt.disabled=false; bt.textContent="Entrar"; }
 }
+// F1337 · último acesso: preenche o e-mail de quem entrou por último neste aparelho e leva o cursor à senha
+(function ultimoAcesso(){
+  const em = ler("crm_ultimo_email"), c = document.getElementById("login-email"), t = document.getElementById("login-ultimo");
+  if(!em || !c || c.value) return;
+  c.value = em; if(t) t.hidden = false;
+  c.addEventListener("input", () => { if(t) t.hidden = c.value.trim() !== em; });
+  if(matchMedia("(pointer:fine)").matches) setTimeout(() => document.getElementById("login-senha")?.focus(), 0);
+})();
 // abrir a caixa de configuração a qualquer momento, não só no primeiro acesso
 function pedirConfig(){
   esquecer("crm_cfg");

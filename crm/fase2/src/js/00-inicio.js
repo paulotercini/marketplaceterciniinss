@@ -667,6 +667,7 @@ async function entrar(ev){
         <button type="button" class="btn-mini" onclick="pedirConfig()">Reconfigurar</button>`);
     if(!r.ok) return erroLogin(esc(corpo.error_description || corpo.msg || `falha no login (${r.status})`));
     sessao = corpo;
+    guardar("crm_ultimo_email", email);   // F1337 · o próximo login já traz o e-mail, marcado como último acesso
     if(!guardar("crm_sessao", JSON.stringify(sessao)) && !guardaFunciona())
       aviso("Este navegador não guarda dados (aba anônima?) — você entra, mas terá que "+
             "repetir o login na próxima vez", false);
@@ -675,6 +676,14 @@ async function entrar(ev){
     erroLogin(esc(e.message||"não foi possível entrar"));
   }finally{ bt.disabled=false; bt.textContent="Entrar"; }
 }
+// F1337 · último acesso: preenche o e-mail de quem entrou por último neste aparelho e leva o cursor à senha
+(function ultimoAcesso(){
+  const em = ler("crm_ultimo_email"), c = document.getElementById("login-email"), t = document.getElementById("login-ultimo");
+  if(!em || !c || c.value) return;
+  c.value = em; if(t) t.hidden = false;
+  c.addEventListener("input", () => { if(t) t.hidden = c.value.trim() !== em; });
+  if(matchMedia("(pointer:fine)").matches) setTimeout(() => document.getElementById("login-senha")?.focus(), 0);
+})();
 // abrir a caixa de configuração a qualquer momento, não só no primeiro acesso
 function pedirConfig(){
   esquecer("crm_cfg");

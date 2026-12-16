@@ -8,8 +8,10 @@
        campos aparecem em branco, como se o sistema tivesse apagado tudo.
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
+  <!-- F1337 · arte de ponta a ponta no lugar da caixa branca; versão e Configurar no rodapé -->
+  <div class="login-arte" aria-hidden="true"><span>AdvPrev</span><small>Advocacia previdenciária</small></div>
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.92</span></h1>
+    <h1>AdvPrev</h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -19,14 +21,15 @@
          de início. Aí não depende mais de arquivo nenhum.</p>
     </div>
     <div id="login-config" style="font-size:12px;color:var(--vermelho)"></div>
-    <input id="login-email" type="email" placeholder="e-mail" autocomplete="username"
-      autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+    <div class="login-campo"><input id="login-email" type="email" placeholder="e-mail" autocomplete="username"
+      autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><span class="login-ultimo" id="login-ultimo" hidden>Último acesso</span></div>
     <input id="login-senha" type="password" placeholder="senha" autocomplete="current-password"
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
+    <div class="login-pe"><span class="versao">versão 15.93</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
-      title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button>
+      title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
   </div>
   <noscript>
