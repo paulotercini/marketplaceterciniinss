@@ -8134,7 +8134,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.89</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.90</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
@@ -68732,11 +68732,30 @@ async function carregarDjenSem(){
   _djenSem = await todas("djen_comunicacoes", "select=id,processo,processo_fmt,tribunal,tipo,orgao,disponibilizada,texto"
     + "&caso_id=is.null&ignorada=is.false&order=disponibilizada.desc&limit=200").catch(()=>null);
 }
+// F1332 · conferência DJEN × portais: só aparece a intimação do DJEN sem movimento do portal no caso (falha de captura)
+let _djenFalhas = [];
+async function carregarDjenFalhas(){
+  _djenFalhas = await todas("djen_comunicacoes", "select=id,caso_id,processo_fmt,processo,tribunal,tipo,disponibilizada,texto"
+    + "&conferencia=eq.falha&order=disponibilizada").catch(()=>[]) || [];
+}
+function secaoDjenFalhas(){
+  if(!_djenFalhas.length) return "";
+  return `<h3 class="secao">Conferir prazo: DJEN sem movimento do portal (${_djenFalhas.length})</h3>` + _djenFalhas.map(x=>{
+    const k = D.casoPorId.get(x.caso_id) || {}, c = D.cliPorId.get(k.cliente_id) || {};
+    return `<div class="nov-linha"><strong>📜 ${esc(c.nome||"cliente")}</strong> · ${esc(x.tribunal||"")} · ${esc(x.tipo||"")} · processo ${esc(x.processo_fmt||x.processo||"")}
+    <span class="meio-sub">disponibilizada em ${esc(fmt(x.disponibilizada||""))}: o portal não trouxe movimento. ${esc(String(x.texto||"").slice(0,140))}</span>
+    <button class="btn-mini" onclick="marcarDjen('${esc(x.id)}','conferida')" title="prazo visto e controlado">Conferida</button>
+    <button class="btn-mini" onclick="marcarDjen('${esc(x.id)}','sem_recurso')" title="decisão de não recorrer: anota na ficha e encerra o aviso">Sem recurso</button></div>`; }).join("");
+}
+async function marcarDjen(id, marca){
+  await api("/rest/v1/rpc/djen_marcar",{method:"POST", body:JSON.stringify({p_id:id, p_marca:marca})});
+  _djenFalhas = _djenFalhas.filter(y=>y.id!==id); render();
+}
 function secaoDjenSem(){
-  if(Date.now() - _djenSemEm > 3e5){ carregarDjenSem().then(()=>{ if(visao==="novidades") render(); }); }
+  if(Date.now() - _djenSemEm > 3e5){ Promise.all([carregarDjenSem(), carregarDjenFalhas()]).then(()=>{ if(visao==="novidades") render(); }); }
   const l = _djenSem || [];
-  if(!l.length) return "";
-  return `<h3 class="secao">DJEN sem caso no CRM (${l.length})</h3>` + l.map(x=>`<div class="nov-linha">
+  if(!l.length) return secaoDjenFalhas();
+  return secaoDjenFalhas() + `<h3 class="secao">DJEN sem caso no CRM (${l.length})</h3>` + l.map(x=>`<div class="nov-linha">
     <strong>📜 DJEN · ${esc(x.tribunal||"")}</strong> · ${esc(x.tipo||"")} · processo ${esc(x.processo_fmt||x.processo||"sem número")}
     <span class="meio-sub">${esc(fmt(x.disponibilizada||""))} · ${esc(x.orgao||"")} · ${esc(String(x.texto||"").slice(0,140))}</span>
     ${x.processo?`<button class="btn-mini" onclick="vincularDjen('${esc(x.id)}')" title="vincular o processo a um caso; a intimação entra na ficha">Vincular</button>`:""}
@@ -68776,10 +68795,12 @@ function desfechoBtnHtml(a){
   const k = D.casoPorId.get(a.caso_id);
   if(!k || k.resultado || !RX_DECISAO.test(a.texto||"")) return "";
   return `<button class="btn-mini" onclick="registrarDesfecho('${a.id}','favoravel')" title="decisão favorável: grava o resultado e a ciência de hoje">Favorável</button>
-    <button class="btn-mini" onclick="registrarDesfecho('${a.id}','contraria')" title="decisão contrária: grava a ciência de hoje e cria a tarefa do recurso com o prazo">Contrária</button>`;
+    <button class="btn-mini" onclick="registrarDesfecho('${a.id}','contraria')" title="decisão contrária: grava a ciência de hoje e cria a tarefa do recurso com o prazo">Contrária</button>
+    <button class="btn-mini" onclick="registrarDesfecho('${a.id}','semrecurso')" title="decisão contrária sem recurso: grava o resultado e a anotação, sem tarefa nem prazo">Sem recurso</button>`;
 }
 function desfechoPlano(origem, res, ciencia){
   if(res==="favoravel") return {resultado:"deferido", passo:"Conferir o cumprimento e avisar o cliente", prazo:null};
+  if(res==="semrecurso") return {resultado:"indeferido", passo:"Sem recurso, por decisão do escritório. Avisar o cliente", prazo:null, semTarefa:true};
   if(origem==="pat") return {resultado:"indeferido", fase:"conselho", prazo:somaDias(ciencia, 30),
     passo:"Recurso ordinário ao CRPS (30 dias da ciência, Decreto 3.048/99, art. 305, § 1º) e avisar o cliente"};
   if(origem==="crps") return {resultado:"indeferido", prazo:somaDias(ciencia, 30),
@@ -68801,7 +68822,7 @@ async function registrarDesfecho(andId, res){
     // a tarefa vai a quem trabalha o caso; sem ninguém, a quem registrou. Lembrete 5 dias antes do fim do prazo
     const quem = (D.atrDoCaso.get(k.id)||[]).length ? D.atrDoCaso.get(k.id) : [eu.id];
     const dia = p.prazo ? (somaDias(p.prazo, -5) < ciencia ? ciencia : somaDias(p.prazo, -5)) : somaDias(ciencia, 1);
-    if(nd) await criarTarefasDe(nd.id, k.id, quem, null, dia);
+    if(nd && !p.semTarefa) await criarTarefasDe(nd.id, k.id, quem, null, dia);
     await marcarLidas([a.id]);
     await carregar(); render();
     aviso("Desfecho registrado e tarefa criada", false);

@@ -1914,3 +1914,7 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 ### F1331 · Meu Dia sem linha repetida do To Do e tarefa sem par concluída (v15.89, 15.12.2026)
 - Meu Dia: com tarefa aberta do caso na data do To Do, ou de hoje em diante, a linha "Prazo do Microsoft To Do" sai (mesma regra `tqCobreTodo` da F1230).
 - migrar.py `sem_data_no_todo()`: tarefa de anotação vencida, já levada ao To Do (`todo_lembrar`), de caso sem "Concluir em" ou concluído no To Do, é concluída (até 40 por rodada). Ids em `config_app.tarefas_sem_todo_concluidas` para desfazer. Cobre a cópia que a F1257 deixava aberta.
+
+## F1332 (15.12.2026, v15.90) · Conferência DJEN × portais
+- djen_conferir(): intimação do DJEN com caso e sem movimento do portal (pje, esaj, eproc, crps, pat) 3 dias após a disponibilização vira falha; aviso só pelo monitor de saúde. Caso encerrado não avisa.
+- Novidades › Conferir prazo: Conferida e Sem recurso (djen_marcar, anota na ficha). Desfecho ganhou Sem recurso (resultado sem tarefa).
