@@ -1292,6 +1292,14 @@ def datas_mudadas_no_todo(mapa, banco):
     return out
 
 
+def sem_data_no_todo(mapa):
+    """F1331 · casos cujo To Do não tem mais "Concluir em" ou foi concluído. A tarefa de anotação aberta que já foi
+    levada ao To Do (todo_lembrar) e venceu fica sem par: para o Paulo, tirar a data ou concluir é concluir.
+    Cobre o que a F1257 perde: a cópia da tarefa que sobrou aberta depois que a data já tinha saído do To Do."""
+    return {k["id"] for k in mapa.get("casos") or []
+            if "todo_prazo" in k and (not k["todo_prazo"] or k.get("fase") == "encerrado")}
+
+
 def manter_lembrete(l, b):
     """O card das Aposentadorias futuras: título, data e intervalo editados no CRM
     vencem (responsavel_id não é enviado, o banco já o preserva). Exceção
@@ -2457,6 +2465,22 @@ def subir_rest(mapa):
                   prefer="return=minimal")
         except Exception as e:                  # noqa: BLE001 — um caso não para a rodada
             print(f"  aviso: data do To Do não levada à tarefa do caso {kid} ({e})")
+    # F1331 · a tarefa de anotação vencida cujo caso não tem mais data no To Do (ou foi concluído lá) é concluída;
+    # os ids ficam em config_app.tarefas_sem_todo_concluidas para desfazer (concluida_em = null)
+    try:
+        sem = sem_data_no_todo(mapa)
+        abertas = _rest_todas(url, chave, "/rest/v1/andamento_tarefas?titulo=is.null&concluida_em=is.null"
+                                          f"&todo_task_id=is.null&todo_lembrar=not.is.null&lembrar_em=lte.{hoje}"
+                                          "&select=id,caso_id")
+        ids = [t["id"] for t in abertas if t["caso_id"] in sem][:40]   # por rodada: um engano não se espalha
+        if ids:
+            _rest(url, chave, "PATCH", f"/rest/v1/andamento_tarefas?id=in.({','.join(ids)})&concluida_em=is.null",
+                  {"concluida_em": datetime.datetime.now(datetime.timezone.utc).isoformat()}, prefer="return=minimal")
+            ant = _cfg_ler(url, chave, "tarefas_sem_todo_concluidas") or []
+            _cfg_gravar(url, chave, "tarefas_sem_todo_concluidas", (ant + [{"em": hoje, "ids": ids}])[-30:])
+            print(f"  tarefas do CRM sem data no To Do concluídas: {len(ids)}")
+    except Exception as e:                      # noqa: BLE001 — não para a rodada
+        print(f"  aviso: tarefas sem data no To Do não conferidas ({e})")
     for kid, pz in (mapa.get("prazos_fundidos") or {}).items():
         try:
             _rest(url, chave, "PATCH", f"/rest/v1/casos?id=eq.{kid}", {"prazo": pz, "todo_prazo": pz},
