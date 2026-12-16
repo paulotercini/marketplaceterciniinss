@@ -1910,5 +1910,13 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - INT-06: `consentimentos`; gravar atendimento pede a autorização do cliente e registra aceite ou recusa.
 ### F1328 · Geral: lote G4, menu lateral com até 8 telas (v15.88)
 - Decisão do Paulo (15.12.2026, NAV-07/16, VIS-31): cada perfil vê até 8 telas; as demais ficam em "Mais visões", sem perda de acesso. Titular: Análise de Direito foi ao Mais. Colaborador: à vista Meu Dia, Importante, Clientes, Novidades, Menções, Planejado, Agenda e WhatsApp (conforme listasDoColab); Atribuídas, Acervo, Extensões, Análise de Direito e Contatos no Mais. Listas dos processos sem mudança. Teste: f1311.js (r6).
-### F1335 · Geral: pontas da pílula na proporção da curva (v15.90)
+
+### F1331 · Meu Dia sem linha repetida do To Do e tarefa sem par concluída (v15.89, 15.12.2026)
+- Meu Dia: com tarefa aberta do caso na data do To Do, ou de hoje em diante, a linha "Prazo do Microsoft To Do" sai (mesma regra `tqCobreTodo` da F1230).
+- migrar.py `sem_data_no_todo()`: tarefa de anotação vencida, já levada ao To Do (`todo_lembrar`), de caso sem "Concluir em" ou concluído no To Do, é concluída (até 40 por rodada). Ids em `config_app.tarefas_sem_todo_concluidas` para desfazer. Cobre a cópia que a F1257 deixava aberta.
+
+## F1332 (15.12.2026, v15.90) · Conferência DJEN × portais
+- djen_conferir(): intimação do DJEN com caso e sem movimento do portal (pje, esaj, eproc, crps, pat) 3 dias após a disponibilização vira falha; aviso só pelo monitor de saúde. Caso encerrado não avisa.
+- Novidades › Conferir prazo: Conferida e Sem recurso (djen_marcar, anota na ficha). Desfecho ganhou Sem recurso (resultado sem tarefa).
+### F1335 · Geral: pontas da pílula na proporção da curva (v15.91)
 - Pedido do Paulo (16.12.2026, vídeo de proporção de botões): na ponta redonda a curva come r²(1 − π/4) de cada canto, e o texto parecia de 2 a 4 px mais perto da borda que o preenchimento escrito. Bloco no fim do `tema-v10.css` (`--ponta-k: .1073`): texto na ponta recebe escrito + 0,1073 × altura; ícone na ponta fica concêntrico, (altura − ícone) / 2. 62 regras de pílula (999 px e raios iguais à meia altura). Retângulos de raio 6 a 10 px ficam (perda abaixo de 0,5 px); botão da conta fica (avatar quadrado). Prova `f1335.js` mede em 1440 e 390 px. Regra permanente (Paulo, 16.12): CLAUDE.md e `f839.js` barram pílula de 999 px fora do bloco (exceções: botão da conta e moldura #ver-nivel-faixa); 73 regras no bloco. Artefato: https://claude.ai/artifact/FQBhKsuwKiX7ZacwPuCv4b

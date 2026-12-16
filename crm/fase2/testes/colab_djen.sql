@@ -42,3 +42,21 @@ insert into consentimentos (cliente_id, tipo, aceito) values ('00000000-0000-000
 insert into t_res select 'consentimento grava', (select count(*) from consentimentos) = 1;
 \set QUIET off
 select case when ok then 'ok      ' else 'FALHOU  ' end || nome from t_res;
+-- F1332 · conferência DJEN × portais
+\set QUIET on
+create temp table t_r2(nome text, ok bool);
+update djen_comunicacoes set disponibilizada = current_date - 5, conferencia = null, ignorada = false;
+insert into t_r2 select 'sem movimento do portal vira falha', djen_conferir() = 2;
+insert into t_r2 select 'monitor avisa a falha', exists (select 1 from jsonb_array_elements(saude_integracoes()) i where i->>'nome' = 'Conferência DJEN × portais' and i->>'estado' = 'atencao');
+insert into andamentos (caso_id, texto, origem) values ('00000000-0000-0000-0000-0000000000d2', 'PJe (1º grau): Sentença', 'pje');
+insert into t_r2 select 'movimento do portal resolve', djen_conferir() = 0;
+update djen_comunicacoes set conferencia = 'falha' where id = '111';
+select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-0000000000d9', false);
+insert into colaboradores (id, auth_id, nome, inicial, papel, ativo) values ('00000000-0000-0000-0000-0000000000d9','a0000000-0000-0000-0000-0000000000d9','Ativo Teste','Q','colaborador',true);
+select djen_marcar('111','sem_recurso') \gset
+insert into t_r2 select 'sem recurso encerra e anota', (select conferencia from djen_comunicacoes where id='111') = 'sem_recurso'
+  and exists (select 1 from andamentos where texto like 'Sem recurso, por decisão%');
+insert into t_r2 select 'monitor volta ao normal', exists (select 1 from jsonb_array_elements(saude_integracoes()) i where i->>'nome' = 'Conferência DJEN × portais' and i->>'estado' = 'ok');
+select set_config('request.jwt.claim.sub', '', false);
+\set QUIET off
+select case when ok then 'ok      ' else 'FALHOU  ' end || nome from t_r2;

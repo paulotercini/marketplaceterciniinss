@@ -43,7 +43,7 @@ const SEM = [{ id: "777", processo: "10000022220268260368", processo_fmt: "10000
   const ok = []; const conf = (n, v) => ok.push([n, !!v]);
   await p.goto(`http://127.0.0.1:${s.address().port}/app.html`);
   await p.waitForSelector("#app.logado");
-  await p.evaluate(() => { window.__confirmarProprio = true; });
+  await p.evaluate((c) => { window.__confirmarProprio = true; window.FIX_CASO = c; }, CASO);
   await p.evaluate(async () => { await carregarDjenSem(); visao = "novidades"; render(); });
   await p.waitForTimeout(300);
   const tela = await p.textContent("#conteudo-meio");
@@ -62,6 +62,14 @@ const SEM = [{ id: "777", processo: "10000022220268260368", processo_fmt: "10000
   conf("desfecho grava resultado e fase do caso", posts.some(([m, u, b]) => m === "PATCH" && /\/casos\?id=eq\./.test(u) && /"resultado":"indeferido"/.test(b) && /"fase":"conselho"/.test(b)));
   conf("desfecho grava a anotação com a ciência e o prazo", posts.some(([m, u, b]) => m === "POST" && /\/andamentos/.test(u) && /Ciência em/.test(b) && /14\.01\.2027/.test(b)));
   conf("desfecho cria a tarefa do recurso", posts.some(([m, u, b]) => /andamento_tarefas/.test(u) && /2027-01-09/.test(b)));
+  const pl = await p.evaluate(() => desfechoPlano("pat", "semrecurso", "2026-12-15"));
+  conf("F1332: Sem recurso grava indeferido sem tarefa nem prazo", pl.resultado === "indeferido" && pl.semTarefa && !pl.prazo && !pl.fase);
+  conf("F1332: linha da decisão tem Sem recurso", tela.includes("Sem recurso"));
+  await p.evaluate(() => { _djenFalhas = [{ id: "888", caso_id: FIX_CASO, tribunal: "TRF3", tipo: "Intimação", processo_fmt: "5000001-11.2026.4.03.6314", disponibilizada: "2026-12-10", texto: "Sentença" }]; render(); });
+  const t2 = await p.textContent("#conteudo-meio");
+  conf("F1332: falha de captura aparece com Conferida", t2.includes("DJEN sem movimento do portal (1)") && t2.includes("Conferida"));
+  await p.evaluate(() => marcarDjen("888", "sem_recurso")); await p.waitForTimeout(200);
+  conf("F1332: Sem recurso chama djen_marcar", posts.some(([m, u, b]) => /djen_marcar/.test(u) && /sem_recurso/.test(b)));
   // INT-06: recusa não grava e fica registrada
   await p.evaluate(() => { window.__r = consentirGravacao(null); });
   await p.waitForSelector("dialog.confirmar"); await p.click("dialog.confirmar button[value=nao]");
