@@ -23752,7 +23752,7 @@ const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. A
 const profDoColab = id => { const n = String((D.colPorId.get(id)||{}).nome||"").split(" ")[0].toLowerCase(); return PROF_AG.some(([k])=>k===n) ? n : ""; };
 // F1330 · NAV-09: agendar direto da ficha, com o cliente já preenchido
 function botaoAgendarFicha(cliId){
-  return (D.cliPorId.get(cliId)) ? `<button class="btn-mini" onclick="abrirFluxoAgenda({cli:D.cliPorId.get('${cliId}')})" title="agendar atendimento para este cliente">Agendar</button>` : "";
+  return (D.cliPorId.get(cliId)) ? `<button class="btn-mini" onclick="abrirFluxoAgenda({cli:D.cliPorId.get('${cliId}')})" title="agendar atendimento para este cliente" aria-label="Agendar">${iconeFonte("gcal")}</button>` : "";
 }
 function botaoAgendarIA(cliId){
   if(cfgApp("zap_ia_agendar_botao")!=="sim") return "";
@@ -26927,9 +26927,9 @@ function pintarFicha(){
       ${temaV10() ? "" : chipParceria(c, ks)}
       ${chipsParentes(c)}${chipEntregar(c)}
       ${botaoZapCliente(cliId)}
-      ${botaoAgendarFicha(cliId)}${botaoAgendarIA(cliId)}
+      ${celular() ? botaoAgendarFicha(cliId) : ""}${botaoAgendarIA(cliId)}
       ${/* F401 · CPF, Meu INSS, telefone, advogado e a situação na linha do nome, sem a segunda linha (pedido do Paulo, 05.11.2026) */""}
-      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli || formCli ? "" : stCli}</span>` : ""}
+      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${botaoAgendarFicha(cliId)}${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli || formCli ? "" : stCli}</span>` : ""}
       ${temaV10() && celular() ? `<span class="resumo resumo-lado">${resumoIn}</span>` : ""}
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
       ${temaV10() && celular() && unCli ? `<span class="cel-sub">${esc(UN_ROT[unCli.etapa])}</span>` : ""}

@@ -46,7 +46,7 @@ const CONV = { id: "d5990000-0000-0000-0000-000000001295", telefone: "5500000000
   // F1330 · NAV-09/10: ficha com Agendar e WhatsApp pelo telefone; VIS-35: campo marcado pelo aviso
   const r7 = await p.evaluate(async () => { const c=[...D.cliPorId.values()].find(x=>telefonesDe(x).length); if(!c) return false;
     abrirFicha(c.id); await new Promise(r=>setTimeout(r,600));
-    const ag=[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Agendar" && b.getAttribute("onclick")?.includes("abrirFluxoAgenda"));
+    const ag=[...document.querySelectorAll("button")].find(b=>b.getAttribute("aria-label")==="Agendar" && b.getAttribute("onclick")?.includes("abrirFluxoAgenda"));
     const zp=document.querySelector('button[onclick^="zapDoTelefone"], button[onclick^="verZapCliente"]');
     const i=document.createElement("input"); document.body.appendChild(i); i.focus(); aviso("Informe o CPF"); const inv=i.getAttribute("aria-invalid")==="true";
     i.dispatchEvent(new Event("input")); const limpo=!i.hasAttribute("aria-invalid"); i.remove();

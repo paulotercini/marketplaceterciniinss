@@ -60,7 +60,7 @@ const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. A
 const profDoColab = id => { const n = String((D.colPorId.get(id)||{}).nome||"").split(" ")[0].toLowerCase(); return PROF_AG.some(([k])=>k===n) ? n : ""; };
 // F1330 · NAV-09: agendar direto da ficha, com o cliente já preenchido
 function botaoAgendarFicha(cliId){
-  return (D.cliPorId.get(cliId)) ? `<button class="btn-mini" onclick="abrirFluxoAgenda({cli:D.cliPorId.get('${cliId}')})" title="agendar atendimento para este cliente">Agendar</button>` : "";
+  return (D.cliPorId.get(cliId)) ? `<button class="btn-mini" onclick="abrirFluxoAgenda({cli:D.cliPorId.get('${cliId}')})" title="agendar atendimento para este cliente" aria-label="Agendar">${iconeFonte("gcal")}</button>` : "";
 }
 function botaoAgendarIA(cliId){
   if(cfgApp("zap_ia_agendar_botao")!=="sim") return "";
