@@ -1910,3 +1910,8 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 - INT-06: `consentimentos`; gravar atendimento pede a autorização do cliente e registra aceite ou recusa.
 ### F1328 · Geral: lote G4, menu lateral com até 8 telas (v15.88)
 - Decisão do Paulo (15.12.2026, NAV-07/16, VIS-31): cada perfil vê até 8 telas; as demais ficam em "Mais visões", sem perda de acesso. Titular: Análise de Direito foi ao Mais. Colaborador: à vista Meu Dia, Importante, Clientes, Novidades, Menções, Planejado, Agenda e WhatsApp (conforme listasDoColab); Atribuídas, Acervo, Extensões, Análise de Direito e Contatos no Mais. Listas dos processos sem mudança. Teste: f1311.js (r6).
+
+### F1330 · Geral: lote G4, terceira etapa de 10-NAV e 11-VIS (v15.89)
+- NAV-09: botão Agendar na ficha abre o fluxo da agenda com o cliente preenchido. NAV-10: sem conversa vinculada, o botão do WhatsApp abre conversa pelo telefone do cadastro (zapDoTelefone).
+- VIS-35: aviso dado com o cursor num campo marca o campo (aria-invalid, contorno vermelho) até ser alterado; o aviso dura 6 s.
+- VIS-09/23: no toque, alvo invisível de 44 px nos controles pequenos (concluir, acrescentar, mais, calendário) e 44 px de largura no Voltar da conversa e da ficha. Teste: f1311.js (r7).

@@ -45,7 +45,11 @@ document.addEventListener("drop", e=>{
 });
 function botaoZapCliente(cliId){
   const zs = D.zapFicha||[];
-  if(!zs.length) return "";
+  if(!zs.length){   // F1330 · NAV-10: sem conversa vinculada, o botão abre uma conversa pelo telefone do cadastro
+    const c = D.cliPorId.get(cliId), ts = c ? telefonesDe(c) : [], i = Math.max(0, ts.findIndex(t=>t.zap));
+    return ts.length ? `<button class="btn-mini" onclick="zapDoTelefone('${cliId}',${i})" style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
+      title="abrir uma conversa de WhatsApp com este cliente" aria-label="WhatsApp">${iconeFonte("zap")}</button>` : "";
+  }
   const n = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
   return `<button class="btn-mini" onclick="verZapCliente('${cliId}')"
     style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
@@ -54,6 +58,10 @@ function botaoZapCliente(cliId){
 // F845 · Agendar: o advogado pede e a assistente virtual escreve ao cliente, oferece as vagas e agenda (plano aprovado em 28.11.2026)
 const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. Amanda"]];
 const profDoColab = id => { const n = String((D.colPorId.get(id)||{}).nome||"").split(" ")[0].toLowerCase(); return PROF_AG.some(([k])=>k===n) ? n : ""; };
+// F1330 · NAV-09: agendar direto da ficha, com o cliente já preenchido
+function botaoAgendarFicha(cliId){
+  return (D.cliPorId.get(cliId)) ? `<button class="btn-mini" onclick="abrirFluxoAgenda({cli:D.cliPorId.get('${cliId}')})" title="agendar atendimento para este cliente">Agendar</button>` : "";
+}
 function botaoAgendarIA(cliId){
   if(cfgApp("zap_ia_agendar_botao")!=="sim") return "";
   // F1099 · Agendar virou "Pedir à IA", um menu que vai receber outros pedidos (pedido do Paulo, 05.12.2026)

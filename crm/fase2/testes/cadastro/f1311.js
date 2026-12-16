@@ -43,12 +43,21 @@ const CONV = { id: "d5990000-0000-0000-0000-000000001295", telefone: "5500000000
   // F1328 · titular com até 8 telas à vista; Análise de Direito no "Mais"; Clientes e Importante à vista
   const r6 = await p.evaluate(() => { const vis=[...document.querySelectorAll("#grupo-dinamicas > .lista-item, #grupo-visoes > .lista-item")].map(e=>e.dataset.v);
     return vis.length<=8 && vis.includes("clientes") && vis.includes("importante") && !!document.querySelector('#grupo-mais [data-v="direito"]'); });
-  const ok = r1 && r2 && r3 && r4 && r5 && r6 && !er.length;
+  // F1330 · NAV-09/10: ficha com Agendar e WhatsApp pelo telefone; VIS-35: campo marcado pelo aviso
+  const r7 = await p.evaluate(async () => { const c=[...D.cliPorId.values()].find(x=>telefonesDe(x).length); if(!c) return false;
+    abrirFicha(c.id); await new Promise(r=>setTimeout(r,600));
+    const ag=[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Agendar" && b.getAttribute("onclick")?.includes("abrirFluxoAgenda"));
+    const zp=document.querySelector('button[onclick^="zapDoTelefone"], button[onclick^="verZapCliente"]');
+    const i=document.createElement("input"); document.body.appendChild(i); i.focus(); aviso("Informe o CPF"); const inv=i.getAttribute("aria-invalid")==="true";
+    i.dispatchEvent(new Event("input")); const limpo=!i.hasAttribute("aria-invalid"); i.remove();
+    return !!ag && !!zp && inv && limpo; });
+  const ok = r1 && r2 && r3 && r4 && r5 && r6 && r7 && !er.length;
   console.log((r1?"✔ ":"✘ ") + "a aba do navegador diz a tela, sem nome de cliente", t1);
   console.log((r2?"✔ ":"✘ ") + "trocar o endereço à mão leva à tela");
   console.log((r3?"✔ ":"✘ ") + "o aviso fica acima da janela aberta");
   console.log((r4?"✔ ":"✘ ") + "nenhum aviso manda rodar .sql no Supabase", er.join(" "));
   console.log((r5?"✔ ":"✘ ") + "link de salto ao conteúdo e botões de símbolo com nome acessível");
   console.log((r6?"✔ ":"✘ ") + "menu com até 8 telas à vista e o resto em Mais visões");
+  console.log((r7?"✔ ":"✘ ") + "ficha com Agendar e WhatsApp; campo marcado pelo aviso");
   await nav.close(); s.close(); process.exit(ok ? 0 : 1);
 })();
