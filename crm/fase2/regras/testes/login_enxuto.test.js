@@ -22,14 +22,17 @@ const caixa = (() => {
   return fonte.slice(i, fonte.indexOf("</noscript>", i));
 })();
 
-test("o <h1> do login leva o nome e o número da versão, nada mais", () => {
+// F1337 · a versão desceu para o rodapé da tela de entrada (dica do vídeo de 16.12.2026): o <h1> leva só o nome
+test("o <h1> do login leva o nome, e a versão fica no rodapé", () => {
   const m = /<h1>AdvPrev(.*?)<\/h1>/s.exec(caixa);
   assert.ok(m, "não achei o <h1> do login");
   assert.ok(m[1].length < 300,
     `o rótulo da versão está com ${m[1].length} caracteres — o changelog voltou `
     + "para o <h1> e vai empurrar o formulário para fora da tela. O lugar dele "
     + 'é o <details class="novidades">, no pé da caixa.');
-  assert.match(m[1], /versão \d+\.\d+/, "o número da versão sumiu do título");
+  const pe = /<div class="login-pe">([\s\S]*?)<\/div>/.exec(caixa);
+  assert.ok(pe, "não achei o rodapé da tela de entrada");
+  assert.match(pe[1], /class="versao">versão \d+\.\d+/, "o número da versão sumiu do rodapé");
 });
 
 test("e-mail e senha vêm antes do Entrar", () => {
