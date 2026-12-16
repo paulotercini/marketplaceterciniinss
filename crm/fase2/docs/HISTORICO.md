@@ -1914,4 +1914,4 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 ### F1330 · Geral: lote G4, terceira etapa de 10-NAV e 11-VIS (v15.89)
 - NAV-09: botão Agendar na ficha abre o fluxo da agenda com o cliente preenchido. NAV-10: sem conversa vinculada, o botão do WhatsApp abre conversa pelo telefone do cadastro (zapDoTelefone).
 - VIS-35: aviso dado com o cursor num campo marca o campo (aria-invalid, contorno vermelho) até ser alterado; o aviso dura 6 s.
-- VIS-09/23: no toque, alvo invisível de 44 px nos controles pequenos (concluir, acrescentar, mais, calendário) e 44 px de largura no Voltar da conversa e da ficha. Teste: f1311.js (r7).
+- VIS-09/23: no toque, alvo invisível de 44 px nos controles pequenos (concluir, acrescentar, mais, calendário) e 44 px de largura no Voltar da conversa. Teste: f1311.js (r7).
