@@ -97,6 +97,12 @@ Não há regras sobre ruído, vibração, eletricidade, periculosidade, calor ou
 
 Treze acórdãos de cirurgião-dentista, auxiliar e atendente de consultório, por biológicos e químicos, com o recorte do contribuinte individual, em `references/ODONTOLOGIA-JURISPRUDENCIA-TRF3-TRF4.md`. Fichas conferidas em fonte oficial em 13/08/2026. Traz a linha do TRF3 para uso direto, a do TRF4 como persuasivo com sinalização de Região, a contra-linha do próprio TRF4 sobre químicos "ordinariamente empregados no mister" com o distinguishing do ato-fim odontológico, e quatro pontos de rigor, entre eles a correção sobre o alcance do Tema 1090.
 
+## Limpeza e higienização hospitalar, PUIL da TNU (Onda 197)
+
+O servente de limpeza, higienização, copa ou lavanderia hospitalar tem a especialidade reconhecida sem contato direto com paciente infectado. A TNU fixou a tese no PUIL 5001532-42.2024.4.04.7110/RS, julgado em 24/11/2026: basta o risco de contaminação superior ao da população em geral, aferido pelas atividades descritas no PPP (Temas 205 e 211/TNU). Os PUILs 5000515-10.2021.4.04.7131/RS e 5000657-74.2021.4.04.7111/RS, de 2025, seguem a mesma linha. Ficha, tese literal e marcação de conferência em `references/JURISPRUDENCIA-E-REFUTACAO.md`, seção 1.
+
+A prova decisiva é a profissiografia do campo 14.2 do PPP, que descreve banheiros, quartos, camas, roupas e lixo, com o registro do agente biológico no campo 15.3. PPP com profissiografia genérica gera pedido de retificação pela `retificacao-ppp`, porque o próprio voto ressalva que o simples exercício em hospital não basta.
+
 ## Juízo de Catanduva (Onda 179)
 
-Depois de 05/03/1997, o juízo exige contato direto e habitual com pacientes portadores de doenças infectocontagiosas ou com material contaminado e "acentuado risco de contaminação". Atividade de apoio foi recusada, e o EPI anotado como eficaz afastou o agente. A peça ataca o EPI, com prova, na inicial (Tema 1090/STJ [NÃO CONFIRMADO]). Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 3.
+Depois de 05/03/1997, o juízo exige contato direto e habitual com pacientes portadores de doenças infectocontagiosas ou com material contaminado e "acentuado risco de contaminação". Atividade de apoio foi recusada, e o EPI anotado como eficaz afastou o agente. A peça ataca o EPI, com prova, na inicial (Tema 1090/STJ [NÃO CONFIRMADO]). Blocos literais em `base-juizo-catanduva/references/BLOCOS-ESPECIAL-PROCESSO.md`, seção 3. A exigência de contato direto com paciente infectado contraria o PUIL 5001532-42.2024.4.04.7110/RS da TNU (Onda 197), e no JEF de Catanduva o recurso inominado e o pedido de uniformização a enfrentam com esse paradigma.

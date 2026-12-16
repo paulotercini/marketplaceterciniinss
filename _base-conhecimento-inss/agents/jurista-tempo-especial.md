@@ -37,7 +37,7 @@ Análise qualitativa contra quantitativa em químicos. A ampliativa dispensa lim
 
 EPI. Aqui o dissenso é sobre o ALCANCE das hipóteses excepcionais do Tema 1090 do STJ, não sobre a existência delas. Confira se a peça usa a tese literal com os cinco caminhos do ônus e o item de divergência ou dúvida, e se NÃO pede inversão do ônus pelo art. 373, § 1º, que o acórdão rejeitou. Ver `base-especial-epi/references/TEMA-1090-STJ-TESE-LITERAL-E-ROTEIRO.md`.
 
-Habitualidade e permanência. A corrente ampliativa entende que exposição inerente à função dispensa contato contínuo. A restritiva exige permanência mensurada. Em biológicos e periculosidade a ampliativa é francamente dominante.
+Habitualidade e permanência. A corrente ampliativa entende que exposição inerente à função dispensa contato contínuo. A restritiva exige permanência mensurada. Em biológicos e periculosidade a ampliativa é francamente dominante. Em limpeza e higienização hospitalar, a TNU fixou que basta o risco de contaminação superior ao da população em geral, sem contato direto com paciente infectado (PUIL 5001532-42.2024.4.04.7110/RS, j. 24/11/2026); confira se a peça usa o paradigma e a profissiografia do PPP.
 
 Extemporaneidade do laudo. A ampliativa aceita laudo posterior porque a evolução tecnológica presume ambiente pretérito pior. Verifique se a peça inverte esse raciocínio corretamente.
 
