@@ -14,4 +14,20 @@ if (!fimTema.endsWith("</style>\n</head>")) falhas++;
 console.log((fimTema.endsWith("</style>\n</head>") ? "PASSOU  " : "FALHOU  ") + "tema-v10.css termina em </style></head>");
 for (const [nome, re] of provas) { const a = css.match(re) || []; if (a.length) falhas++;
   console.log((a.length ? "FALHOU  " : "PASSOU  ") + nome + (a.length ? `: ${a.length}, ex. ` + a.slice(0, 4).join(" | ").slice(0, 300) : "")); }
+// F1335 · regra das pontas (pedido do Paulo, 16.12.2026): toda pílula de 999px com preenchimento lateral entra no bloco --ponta-k
+// (texto na ponta: escrito + 0,1073 × altura; ícone na ponta: (altura − ícone) / 2). Exceções: avatar quadrado na ponta e moldura de grupo.
+{ const EXC = new Set(['html[data-tema="v10"] .v10-conta', "#ver-nivel-faixa"]);
+  const limpo = css.replace(/\/\*[\s\S]*?\*\//g, ""), regras = [...limpo.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const sel = x => x.trim().replace(/\s+/g, " "), bloco = new Set();
+  for (const [, s, b] of regras) if (/ponta-k/.test(b)) s.split(",").forEach(x => bloco.add(sel(x)));
+  const fora = [];
+  for (const [, s, b] of regras) {
+    if (!/border-radius:\s*999px/.test(b)) continue;
+    const m = b.match(/padding:\s*([^;]+)/); if (!m || /calc/.test(m[1])) continue;
+    const v = m[1].trim().split(/\s+/), h = v[1] || v[0]; if (/^0(px)?$/.test(h)) continue;
+    s.split(",").map(sel).filter(x => !bloco.has(x) && !EXC.has(x)).forEach(x => fora.push(x));
+  }
+  if (fora.length) falhas++;
+  console.log((fora.length ? "FALHOU  " : "PASSOU  ") + "toda pílula segue a regra das pontas (F1335)" + (fora.length ? ": " + fora.slice(0, 6).join(" | ") : ""));
+}
 process.exit(falhas ? 1 : 0);
