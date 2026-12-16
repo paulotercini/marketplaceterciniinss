@@ -8121,6 +8121,73 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
 .saude-ok{background:var(--p-verde-2);color:var(--feito)}
 .saude-atrasado,.saude-atencao{background:var(--p-ambar-5);color:var(--p-laranja-37)}
 .saude-parado{background:var(--p-vermelho-2);color:var(--venc)}
+/* F1335 · pontas da pílula: na ponta redonda a curva come r²(1 − π/4) de cada canto; espalhada pela altura,
+   a faixa perdida é 0,1073 × altura. Texto na ponta: preenchimento escrito + 0,1073 × altura, para o espaço visto
+   ser o escrito. Ícone na ponta: (altura − ícone) / 2, concêntrico com a curva. Raio da pílula = altura / 2. */
+:root{--ponta-k:.1073}
+.fab-sug{padding-left:calc((36px - 1em) / 2);padding-right:calc(14px + 36px * var(--ponta-k))}
+.zag-pilula{padding-left:calc((38px - 20px) / 2 - 1px);padding-right:calc(14px + 38px * var(--ponta-k))}
+.fchip{padding-left:calc(12px + 25px * var(--ponta-k));padding-right:calc(12px + 25px * var(--ponta-k))}
+.zl-chip,.zl-sel{padding-left:calc(10px + 26px * var(--ponta-k));padding-right:calc(10px + 26px * var(--ponta-k))}
+html[data-tema="v10"] .app.celular :is(.zl-chip,.zl-sel){padding-left:calc(14px + 40px * var(--ponta-k));padding-right:calc(14px + 40px * var(--ponta-k))}
+.btn-rap{padding-left:calc(14px + 30px * var(--ponta-k));padding-right:calc(14px + 30px * var(--ponta-k))}
+.escrever .btn-rap{padding-left:calc(14px + 30px * var(--ponta-k));padding-right:calc(14px + 30px * var(--ponta-k))}
+.esc-barra .btn-rap{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
+.enc-sug .btn-rap{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
+html[data-tema="v10"] .jn-tudo{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+.lista-item .priv{padding-left:calc(6px + 17px * var(--ponta-k));padding-right:calc(6px + 17px * var(--ponta-k))}
+.cal-leg{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
+.cal-leg:has(>i:first-child){padding-left:calc((24px - 11px) / 2 - 1px);padding-right:calc(10px + 24px * var(--ponta-k))}
+.sug-abrir{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+.sug-it{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
+.timeline .tl-dia span{padding-left:calc(12px + 24px * var(--ponta-k));padding-right:calc(12px + 24px * var(--ponta-k))}
+.crps-org{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+.marc{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
+.man-selo{padding-left:calc(10px + 20px * var(--ponta-k));padding-right:calc(10px + 20px * var(--ponta-k))}
+.chip-marca{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
+.at-eq-nome{padding-left:2px;padding-right:calc(10px + 24px * var(--ponta-k))}
+.volta-pilula{padding-left:calc(12px + 28px * var(--ponta-k));padding-right:calc(12px + 28px * var(--ponta-k))}
+.lc-claude{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
+html[data-tema="v10"] .tf-rev{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
+.desp-bt{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
+.chip-entregar,.chip-parente{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
+.seg-cab{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
+.aq-profsel button{padding-left:calc(12px + 32px * var(--ponta-k));padding-right:calc(12px + 32px * var(--ponta-k))}
+.adr-chip{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+.atend-chip{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+.adx-chave{padding-left:calc(14px + 34px * var(--ponta-k));padding-right:calc(14px + 34px * var(--ponta-k))}
+.ben-chip,.ben-opc{padding-left:calc(14px + 34px * var(--ponta-k));padding-right:calc(14px + 34px * var(--ponta-k))}
+.pc-esc-bt{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
+.pp-quem{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+.pa-selo{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+.td-selo{padding-left:calc(10px + 22px * var(--ponta-k));padding-right:calc(10px + 22px * var(--ponta-k))}
+.aq-esp-pill{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
+#ver-nivel-faixa button{padding-left:calc(12px + 32px * var(--ponta-k));padding-right:calc(12px + 32px * var(--ponta-k))}
+.pa-chip{padding-left:calc(10px + 32px * var(--ponta-k));padding-right:2px}
+.incap-caso{padding-left:calc(10px + 30px * var(--ponta-k));padding-right:calc(10px + 30px * var(--ponta-k))}
+.incap-num{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+.hon-sit{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+.idf-chip{padding-left:calc(14px + 40px * var(--ponta-k));padding-right:calc(14px + 40px * var(--ponta-k))}
+html[data-tema="v10"] .esc-v12 .esc-pill{padding-left:calc(12px + 32px * var(--ponta-k));padding-right:calc(12px + 32px * var(--ponta-k))}
+html[data-tema="v10"] .tl-pill{padding-left:calc(10px + 30px * var(--ponta-k));padding-right:calc(10px + 30px * var(--ponta-k))}
+html[data-tema="v10"] .tl-novo{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+html[data-tema="v10"] .tl-feito{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
+html[data-tema="v10"] .painel .sub-menu.fontes>button{padding-left:calc(12px + 32px * var(--ponta-k));padding-right:calc(12px + 32px * var(--ponta-k))}
+html[data-tema="v10"] .per-est{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+html[data-tema="v10"] .cc-filtro{padding-left:calc(12px + 32px * var(--ponta-k));padding-right:calc(12px + 32px * var(--ponta-k))}
+html[data-tema="v10"] .tr-ritos button,html[data-tema="v10"] .tr-houve{padding-left:calc(10px + 30px * var(--ponta-k));padding-right:calc(10px + 30px * var(--ponta-k))}
+html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding-right:calc(10px + 26px * var(--ponta-k))}
+:is(#painel-prazo,#painel-prazo-esq) .zl-acoes button{padding-left:calc(8px + 26px * var(--ponta-k));padding-right:calc(8px + 26px * var(--ponta-k))}
+html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
+html[data-tema="v10"] .jn-atual{padding-left:calc(6px + 18px * var(--ponta-k));padding-right:calc(6px + 18px * var(--ponta-k))}
+html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
+#pcli .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
+.conf-ficha{padding-left:calc(8px + 28px * var(--ponta-k));padding-right:calc(8px + 28px * var(--ponta-k))}
+.conf-rot{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
+.saude-est{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
+html .per5 .chip-f{padding-left:calc(12px + 34px * var(--ponta-k));padding-right:calc(12px + 34px * var(--ponta-k))}   /* Perícias: 32 px no computador, 36 px no celular */
+
 </style>
 </head>
 <body>
@@ -8134,7 +8201,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
        Sem formulário, o botão simplesmente não responde — e o aviso abaixo
        explica o que fazer. -->
   <div class="cx-login">
-    <h1>AdvPrev <span class="versao">· versão 15.88</span></h1>
+    <h1>AdvPrev <span class="versao">· versão 15.90</span></h1>
     <div id="sem-js">
       <strong>Este navegador não está rodando o sistema.</strong>
       <p>Quase sempre é porque o arquivo foi aberto <em>dentro</em> de outro
