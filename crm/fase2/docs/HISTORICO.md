@@ -1959,3 +1959,7 @@ Auditoria 12 (97 e 97): aprovada. Corrigidos ainda o rótulo "Prazo fatal" da li
 
 ### F1343 (17.12.2026, v15.98) · Grupo de botões
 Pedido do Paulo (17.12.2026): adaptar o Button Group do BoardUI ao CRM (sem React; CSS próprio, classe `.bgrupo` no fim do tema-v10.css). Botões secundários vizinhos num só controle, borda comum, divisória fina, cantos externos arredondados; item escolhido com `aria-pressed` no fundo claro do sistema. Aplicado em: filtro de origem do Importante e das listas de fase (Todos, Só To Do, Apenas do CRM), cartão Arquivos (Pasta, Adicionar) e navegação de mês da agenda Completa (‹ ›). Avaliados e mantidos: controles segmentados existentes (seg-colab, seg-per), chips de filtro, topo do WhatsApp (estado e ação misturados) e ícones do topo da ficha (janelas presas a cada botão).
+
+### F1344 (17.12.2026, v15.99) · Gaveta e indicador da IA
+- Pedido do Paulo (BoardUI Drawer e Agent Thinking, adaptados em CSS, sem React). Gaveta: `.gaveta` na janela de consulta faz o `.modal-fundo` deslizar da direita (600 px, 960 px nos Expedientes; 300 ms; sem movimento com redução). Aplicada em Prazos e tarefas e Anotações do escritório (Unidade) e nas telas do processo (PAT, e-Sisrec, Expedientes). Janelas de decisão continuam centradas; o painel do prazo (#painel-prazo) já era gaveta desde F257.
+- `iaPensando(rótulo, início)` em 25-ia.js: grade 3×3 em onda, rótulo com brilho e tempo decorrido (um relógio de 100 ms para todos). No Resumo do caso, na conversa do Claude no caso (conta desde o pedido) e no Anotar do WhatsApp.

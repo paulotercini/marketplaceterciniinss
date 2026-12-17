@@ -121,7 +121,7 @@ function unDatas(c, u){
 }
 function verDatasUnidade(cliId){
   const c = D.cliPorId.get(cliId), u = c && etapaUnidade(cliId); if(!u) return;
-  caixa(`<div class="adr-modal un-modal" role="dialog" aria-labelledby="un-dt-t"><h3 id="un-dt-t">Prazos e tarefas · ${esc(String(c.nome||"").split(" ")[0])}</h3>
+  caixa(`<div class="adr-modal un-modal gaveta" role="dialog" aria-labelledby="un-dt-t"><h3 id="un-dt-t">Prazos e tarefas · ${esc(String(c.nome||"").split(" ")[0])}</h3>
     <div class="tq un-tq">${unItens(c, u).map(unLinha).join("")}</div>
     <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Fechar</button></div></div>`);
 }
@@ -159,7 +159,7 @@ function unEscrever(cliId){ anotacaoRapida(null, cliId); arUnidade = cliId; }
 const unNotaLi = (n, corte) => `<li><span class="un-data">${n.em ? fmtBarra(n.em) : ""}</span><span class="un-txt">${esc(corte ? cortaFrase(n.txt, corte) : n.txt)}${n.quem ? ` <small class="meio-sub">· ${esc(n.quem)}</small>` : ""}</span></li>`;
 function verNotasUnidade(cliId){
   const c = D.cliPorId.get(cliId), u = c && etapaUnidade(cliId); if(!u) return;
-  caixa(`<div class="adr-modal un-modal" role="dialog" aria-labelledby="un-nt-t"><h3 id="un-nt-t">Anotações do escritório · ${esc(String(c.nome||"").split(" ")[0])}</h3>
+  caixa(`<div class="adr-modal un-modal gaveta" role="dialog" aria-labelledby="un-nt-t"><h3 id="un-nt-t">Anotações do escritório · ${esc(String(c.nome||"").split(" ")[0])}</h3>
     <ul class="un-lista">${notasUnidade(c, u).map(n=>unNotaLi(n)).join("")}</ul>
     <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Fechar</button></div></div>`);
 }
