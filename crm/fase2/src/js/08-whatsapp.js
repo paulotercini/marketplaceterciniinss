@@ -1321,6 +1321,7 @@ function pintarListaZap(){
              <button class="tl-mais-it zl-nav" role="menuitem" onclick="alternarNavZap()" aria-pressed="${navZapLigado() && window.Notification && Notification.permission==="granted"}" title="notificação do navegador quando chega mensagem, com o CRM aberto">${navZapLigado() && window.Notification && Notification.permission==="granted"?"🖥 Notificação no navegador ligada":"🖥 Notificar no navegador"}</button>
              <button class="tl-mais-it zl-push" role="menuitem" onclick="alternarPushZap()" aria-pressed="${pushZapLigado()}" title="notificação no celular ou no computador, também com o CRM fechado">${pushZapLigado()?"📱 Aviso neste aparelho ligado":"📱 Avisar neste aparelho"}</button>
              <button class="tl-mais-it zl-hist" role="menuitem" onclick="historicoTodasZap()" title="pede ao celular as mensagens que faltam nas conversas dos últimos 3 dias">Buscar histórico no celular</button>
+             ${gestor?`<button class="tl-mais-it zl-exp" role="menuitem" onclick="zapMaisAberto=false;exportarContatosZap()" title="planilha com nome e telefone de todos os contatos, para importar no número reserva se este for bloqueado (plano de contingência ZAP-17)">Exportar contatos</button>`:""}
              <button class="tl-mais-it zl-hora" role="menuitem" onclick="horarioAvisos()" title="das quantas às quantas o aviso chega no aparelho">Horário dos avisos: ${horaAvisosTxt()}</button>
              ${visiveis.some(semResp24Zap)?`<button class="tl-mais-it zl-link ${zapFiltro==="24h"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="24h" title="a última mensagem é do cliente, há mais de 24 h; escolha o responsável no filtro de atendente (F819)">Sem resposta há mais de 24 h (${visiveis.filter(semResp24Zap).length})</button>`:""}
              ${visiveis.some(c=>c.automatica)?`<button class="tl-mais-it zl-link ${zapFiltro==="auto"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="auto" title="robô de outra empresa (F272)">Automáticas${zapFiltro==="auto"?` (${cs.length})`:""}</button>`:""}
@@ -1365,3 +1366,24 @@ function pintarListaZap(){
   document.querySelectorAll("[data-zc]").forEach(el=>el.onclick=()=>abrirConversa(el.dataset.zc, true));
 }
 
+
+// F1345 · ZAP-17: contatos de todas as conversas em CSV (formato do Google Contatos), para o número reserva em caso de bloqueio
+async function exportarContatosZap(){
+  if(!zapGestor()) return;
+  const cs = await todas("zap_conversas","select=telefone,contato_nome,nome_perfil,cliente_id&automatica=not.is.true").catch(()=>null);
+  if(!cs){ aviso("Não foi possível ler os contatos"); return; }
+  const cli = new Map((D.clientes||[]).map(c=>[c.id,c.nome]));
+  const csvCampo = v => `"${String(v||"").replace(/"/g,'""')}"`;
+  const vistos = new Set(), linhas = [];
+  for(const c of cs){
+    const tel = String(c.telefone||"").replace(/\D/g,""); if(tel.length<10 || tel.length>13 || vistos.has(tel)) continue;
+    vistos.add(tel);
+    linhas.push([cli.get(c.cliente_id)||c.contato_nome||c.nome_perfil||tel, "+"+tel].map(csvCampo).join(","));
+  }
+  const csv = "\ufeffName,Phone 1 - Value\n" + linhas.join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  a.download = `contatos-whatsapp-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  aviso(`${linhas.length} contatos exportados`);
+}

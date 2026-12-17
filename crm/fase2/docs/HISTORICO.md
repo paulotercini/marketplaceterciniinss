@@ -1963,3 +1963,6 @@ Pedido do Paulo (17.12.2026): adaptar o Button Group do BoardUI ao CRM (sem Reac
 ### F1344 (17.12.2026, v15.99) · Gaveta e indicador da IA
 - Pedido do Paulo (BoardUI Drawer e Agent Thinking, adaptados em CSS, sem React). Gaveta: `.gaveta` na janela de consulta faz o `.modal-fundo` deslizar da direita (600 px, 960 px nos Expedientes; 300 ms; sem movimento com redução). Aplicada em Prazos e tarefas e Anotações do escritório (Unidade) e nas telas do processo (PAT, e-Sisrec, Expedientes). Janelas de decisão continuam centradas; o painel do prazo (#painel-prazo) já era gaveta desde F257.
 - `iaPensando(rótulo, início)` em 25-ia.js: grade 3×3 em onda, rótulo com brilho e tempo decorrido (um relógio de 100 ms para todos). No Resumo do caso, na conversa do Claude no caso (conta desde o pedido) e no Anotar do WhatsApp.
+
+### F1345 · WhatsApp: exportar contatos para o número reserva (ZAP-17, v16.00)
+Plano de contingência do WhatsApp aprovado pelo Paulo em 17.12.2026 (https://claude.ai/artifact/6TRVgWsG9rAMx5q1KkFDUR). Menu Mais do WhatsApp, só gestor e administrador: "Exportar contatos" baixa CSV no formato do Google Contatos (nome do cliente da ficha, senão o do contato; telefone com +), sem duplicados e sem conversas automáticas. Regra aprovada: envio automático fora da janela de 24 h apenas confirmação de agendamento e aviso de perícia.
