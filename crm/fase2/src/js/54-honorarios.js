@@ -11,17 +11,17 @@ let _mhSel = null;   // {id} do cliente escolhido ou {novo:"nome"} de quem não 
 function abrirMaisHonorarios(){
   const recs = [/marcos/, /amanda/, /paulo/].map(colPorNome).filter(Boolean);
   _mhSel = null;
-  const seg = (nome, ops) => `<div class="form-linha" role="radiogroup" style="gap:6px;flex-wrap:wrap">${ops.map(([v,r],i)=>
+  const seg = (nome, ops) => `<div role="radiogroup" aria-labelledby="${nome}-rot">${ops.map(([v,r],i)=>
     `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}> ${esc(r)}</label>`).join("")}</div>`;
-  caixa(`<h3 style="margin:0 0 6px">Lançar honorários</h3>
-    <p class="adr-nota" style="margin:0 0 10px">Quem recebeu ganha a tarefa de conferir o dinheiro; depois confere o outro advogado e, por último, o Dr. Paulo.</p>
-    <label class="adr-campo" style="display:block">Cliente ou quem paga<input id="mh-cli" autocomplete="off" style="width:100%" placeholder="nome ou CPF" oninput="mhBuscar()"></label>
+  caixa(`<h3 style="margin:0 0 4px">Lançar honorários</h3>
+    <p class="adr-nota" style="margin:0 0 20px">Quem recebeu ganha a tarefa de conferir o dinheiro; depois confere o outro advogado e, por último, o Dr. Paulo.</p>
+    <label class="adr-campo" style="margin-bottom:0">Cliente ou quem paga<input id="mh-cli" autocomplete="off" style="width:100%" placeholder="Nome ou CPF" oninput="mhBuscar()"></label>
     <div id="mh-sug" class="mh-sug" role="listbox"></div>
-    <label class="adr-campo" style="display:block">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
-    <label class="adr-campo">Valor pago<input type="number" step="0.01" min="0" id="mh-valor" style="width:160px"></label>
-    <div class="adr-campo">Quem recebeu o dinheiro${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
-    <div class="adr-campo">Forma${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
-    <div class="form-linha" style="margin-top:10px"><button class="adr-bt adr-primario" onclick="lancarMaisHonorarios()">Lançar</button></div>`);
+    <label class="adr-campo" style="margin-top:16px">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
+    <label class="adr-campo">Valor pago<input type="number" inputmode="decimal" step="0.01" min="0" id="mh-valor" placeholder="0,00" style="width:200px"></label>
+    <div class="adr-campo"><span id="mh-rec-rot">Quem recebeu o dinheiro</span>${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
+    <div class="adr-campo" style="margin-bottom:0"><span id="mh-forma-rot">Forma</span>${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
+    <div class="form-linha"><button class="adr-bt" onclick="fecharCaixa()">Cancelar</button><button class="adr-bt adr-primario" onclick="lancarMaisHonorarios()">Lançar</button></div>`);
 }
 // F1246 · busca sem acento por nome ou CPF, até 8 nomes; a última linha lança quem não é cliente
 function mhBuscar(){

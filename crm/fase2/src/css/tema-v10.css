@@ -5004,7 +5004,7 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
 /* F1338 · quem recebeu a tarefa a conclui pelo círculo também no nível 3 (tf-minha) */
 .cor-pn .db-bts{flex-wrap:wrap}.cor-hist{margin:8px 0 0;padding-left:16px;font-size:13px}.cor-hist li{margin:2px 0}   /* F1231 */
 .cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
-.mh-sug{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;max-height:280px;overflow:auto}.mh-op{text-align:left;justify-content:flex-start}.mh-novo{font-style:italic}   /* F1246 */
+.mh-sug{display:flex;flex-direction:column;gap:4px;margin:8px 0 0;max-height:280px;overflow:auto}.mh-op{text-align:left;justify-content:flex-start}.mh-novo{font-style:italic}   .mh-sug:empty{display:none}   /* F1246, F1348 */
 .cor-arq-lin{margin:8px 0 0;text-align:right}
 html[data-tema="v10"] .caso-arq .arq-cab{display:flex;align-items:center;gap:8px}   /* F1249 */
 html[data-tema="v10"] .caso-arq .arq-cab > .btn-mini:first-of-type{margin-left:auto}
@@ -5298,5 +5298,44 @@ html[data-tema="v10"] .v10-marca::before{content:"";flex:none;width:30px;height:
 .cal-pop-cab .pp-x{min-width:32px;min-height:32px;border:0;border-radius:8px;background:transparent;color:var(--cinza);cursor:pointer}
 .cal-pop .cal-it{-webkit-line-clamp:unset;display:block;font-size:13px;padding:4px 6px}
 @media (prefers-reduced-motion:reduce){.cal-pop{animation:none}}
+/* ══ F1348 · acabamento das janelas (caixa()) com formulário (Paulo, 17.12.2026: "parece algo antigo"; skills unslop e ui-ux-pro-max)
+   título 16/600, ✕ sem moldura, rótulo acima do campo com 6 px, campos de 40 px, opções em fichas selecionáveis, rodapé de botões à direita */
+html[data-tema] .modal-cx{padding:20px 24px;border-radius:12px}
+html[data-tema] .modal-cab>div>h3:first-child{font-size:16px;font-weight:600;line-height:1.35;color:var(--texto)}
+html[data-tema] .modal-cab>div>h3:first-child+:is(p,.meio-sub,.adr-nota){font-size:13px;line-height:1.5;color:var(--cinza)}
+html[data-tema] .modal-cab>.btn-mini{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;margin:-6px -10px 0 0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--cinza);font-size:14px;line-height:1}
+@media (hover:hover) and (pointer:fine){html[data-tema] .modal-cab>.btn-mini:hover{background:var(--lateral-hover,var(--p-cinza-2));color:var(--texto)}}
+html[data-tema] .modal-cab>.btn-mini:focus-visible{outline:2px solid var(--sist);outline-offset:0}
+html[data-tema] .modal-cx :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select){min-height:40px;padding:0 12px;border:1px solid var(--borda);border-radius:8px;background-color:var(--p-branco);color:var(--texto);font:400 14px var(--f-ui,inherit);box-sizing:border-box}
+html[data-tema] .modal-cx textarea{padding:8px 12px;border:1px solid var(--borda);border-radius:8px;background-color:var(--p-branco);color:var(--texto);font:400 14px/1.5 var(--f-ui,inherit);box-sizing:border-box}
+html[data-tema] .modal-cx select{padding-right:32px}
+html[data-tema] .modal-cx :is(input,select,textarea)::placeholder{color:var(--cinza-claro);opacity:1}
+html[data-tema] .modal-cx :is(input:not([type=checkbox],[type=radio]),select,textarea):focus{outline:none;border-color:var(--sist);box-shadow:0 0 0 3px var(--sist-f)}
+html[data-tema] .modal-cx :is(input[type=checkbox],input[type=radio]){accent-color:var(--sist);width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px}
+/* rótulo que envolve o campo: texto em cima, campo 6 px abaixo (serve ao rótulo em bloco e ao rótulo em linha) */
+html[data-tema] .modal-cx label:has(>:is(input:not([type=checkbox],[type=radio]),select,textarea)){font-size:13px;font-weight:500;color:var(--texto)}
+html[data-tema] .modal-cx label>:is(input:not([type=checkbox],[type=radio]),select,textarea){margin-top:6px}
+html[data-tema] .modal-cx .form-linha>label:has(>:is(input:not([type=checkbox],[type=radio]),select,textarea)){display:inline-flex;flex-direction:column}
+html[data-tema] .modal-cab>div>label:has(>:is(input:not([type=checkbox],[type=radio]),select,textarea)){display:flex;flex-direction:column;align-items:flex-start;margin:0 0 12px}
+html[data-tema] .modal-cab>div>label>:is(input,select,textarea)[style*="width:100%"]{align-self:stretch}
+html[data-tema] .modal-cx .adr-campo{display:flex;flex-direction:column;gap:0;margin:0 0 16px;font-size:13px;font-weight:500;color:var(--texto)}
+html[data-tema] .modal-cx .adr-campo>[role=radiogroup]{margin-top:8px}
+/* opções de escolha única em fichas: a bolinha some da vista, a ficha marcada ganha a cor do sistema */
+html[data-tema] .modal-cx [role=radiogroup]:has(>label.adr-bt){display:flex;flex-wrap:wrap;gap:8px}
+html[data-tema] .modal-cx label.adr-bt:has(>input[type=radio]){position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:72px;padding:0 16px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);color:var(--texto);font:500 13px var(--f-ui,inherit);cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}
+html[data-tema] .modal-cx label.adr-bt>input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+html[data-tema] .modal-cx label.adr-bt:has(>input:checked){border-color:var(--sist);background:var(--sist-f);color:var(--azul-escuro);font-weight:600}
+html[data-tema] .modal-cx label.adr-bt:has(>input:focus-visible){outline:2px solid var(--sist);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){html[data-tema] .modal-cx label.adr-bt:has(>input[type=radio]:not(:checked)):hover{background:var(--lateral-hover,var(--p-cinza-2))}}
+@media (pointer:coarse){html[data-tema] .modal-cx label.adr-bt:has(>input[type=radio]){min-height:44px}}
+/* rodapé: a última linha só de botões fica à direita, com filete acima e botões da mesma altura */
+html[data-tema] .modal-cab>div>.form-linha:last-child:has(>button):not(:has(input,select,textarea,label,>button:nth-child(4))){justify-content:flex-end;align-items:center;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--borda)}
+html[data-tema] .modal-cab>div>.form-linha:last-child:has(>button):not(:has(input,select,textarea,label,>button:nth-child(4)))>button{min-height:36px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500}
+html[data-tema] .modal-cx .form-linha:has(>:is(input,select))>button{min-height:40px;padding:0 16px;border-radius:8px;font-size:14px}
+/* botão secundário (Cancelar, Voltar) antes do principal: branco com filete, nunca a cor cheia do .form-linha button */
+html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-rap,.btn-sec):not(.forte,.perigo,:last-child){background:var(--p-branco);color:var(--texto);border:1px solid var(--borda);font-weight:500}
+@media (hover:hover) and (pointer:fine){html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-rap,.btn-sec):not(.forte,.perigo,:last-child):hover{background:var(--lateral-hover,var(--p-cinza-2))}}
+@media (max-width:520px){html[data-tema] .modal-cx{padding:16px}}
+@media (prefers-reduced-motion:reduce){html[data-tema] .modal-cx label.adr-bt{transition:none}}
 </style>
 </head>
