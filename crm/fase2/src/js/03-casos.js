@@ -1296,10 +1296,13 @@ function abrirPainelCli(el){
   // F685 · o painel não abre sobre a ficha de outro cliente: a ficha aberta fecha e a lista volta à largura inteira
   if(clienteAberto) fecharFicha(false);
   fecharExt(); _ext = null; clearTimeout(el._ult); esconderUltAnot();
-  _pcli = {el, cliId:el.dataset.cli||"", casos:el.dataset.casos||(D.casosDoCliente.get(el.dataset.cli)||[]).map(k=>k.id).join(","), sel:el.dataset.sel||""};
+  _pcli = {el, cliId:el.dataset.cli||"", casos:el.dataset.casos||(D.casosDoCliente.get(el.dataset.cli)||[]).map(k=>k.id).join(","), sel:el.dataset.sel||"", abriu:true, volta:document.activeElement};
   pcliMontar(); setTimeout(armarVoltar, 0);   // F828 · o voltar fecha o painel
 }
-function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0); _pcli = null; document.body.classList.remove("pcli-aberto"); document.getElementById("pcli")?.remove(); document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); }
+function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0);
+  // F1341 · o foco volta à linha de onde o painel abriu (teclado)
+  const vo = _pcli && _pcli.volta, foi = vo && document.getElementById("pcli")?.contains(document.activeElement); _pcli = null; document.body.classList.remove("pcli-aberto"); document.getElementById("pcli")?.remove(); document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on"));
+  if(foi && vo.isConnected) vo.focus({preventScroll:true}); }
 async function pcliMontar(){
   if(!_pcli) return;
   // a linha pode ter sido redesenhada depois de uma ação: procura a mesma de novo
@@ -1331,6 +1334,9 @@ async function pcliMontar(){
   // o rascunho do Responder (com o foco e o cursor) só volta se o painel continua na mesma tarefa
   const tf = !!(tq && it && it.tc && (it.tc.ids||[]).length), tx0 = tf && p.dataset.tq===String(tq.r && tq.r.id) ? p.querySelector(".pcl-tf .pcl-rsp-tx") : null;
   const rasc = tx0 ? tx0.value : "", foco = !!tx0 && document.activeElement===tx0, cur = tx0 ? tx0.selectionStart : 0;
+  // F1341 · foco (teclado): abrir leva o foco ao painel; redesenhar devolve o foco ao mesmo botão do painel
+  const ae = document.activeElement, chaveF = x => [x.dataset.pc||"", x.dataset.data||x.dataset.id||"", x.className].join("|");
+  const chave = p.contains(ae) && ae!==tx0 && ae.dataset ? chaveF(ae) : "", abriu = _pcli.abriu; _pcli.abriu = false;
   p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="Importante" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
@@ -1367,6 +1373,8 @@ async function pcliMontar(){
     if(tx){ tx.value = rasc; if(foco){ tx.focus(); try{ tx.setSelectionRange(cur, cur); }catch(e){} } tx.onkeydown = e=>{ if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); pcliResponder(p, false); } }; }
     if(di) di.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(di.value) && di.value>=hoje()) pcliReagendar(p, di.value); };
   }
+  if(chave){ const b = [...p.querySelectorAll("button,[tabindex]")].find(x=>chaveF(x)===chave); (b || p.querySelector(".pcl-x"))?.focus({preventScroll:true}); }
+  else if(abriu) p.querySelector(".pcl-x")?.focus({preventScroll:true});
   ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
   p.onclick = e => { const b = e.target.closest("[data-pc]"); if(b){ e.stopPropagation(); pcliAcao(p, b, cli); } };
   const cid = cli.id;
@@ -1591,7 +1599,7 @@ function pclTarefa(tq, it, mov){
       : tq.conv ? (tq.conv.length ? tq.conv.map(fala).join("") : `<p class="pcl-tf-vazio">Sem respostas ainda.</p>`)
       : !tq.a && (tq.buscou || !d) ? `<p class="pcl-tf-vazio">Sem respostas ainda.</p>` : `<span class="sk" style="height:14px"></span>`}</div>
     ${podeGravarCaso() ? `<textarea class="ae-nota pcl-rsp-tx" rows="2" placeholder="Responder${pediu ? ` a ${esc(pediu)}` : ""}… (Ctrl+Enter envia)" aria-label="Responder na tarefa"></textarea>
-    <div class="pcl-tf-lin"><span class="pcl-tf-cinza">Use @${esc(pediu || "Paulo")} para pedir ajuda.</span><button type="button" class="adr-bt pcl-tf-resp" data-pc="resp-anotar">Responder</button></div>` : ""}
+    <div class="pcl-tf-lin"><span class="pcl-tf-cinza">${pediu ? `Use @${esc(pediu)} para pedir ajuda.` : "Use @ e o nome para pedir ajuda a alguém da equipe."}</span><button type="button" class="adr-bt pcl-tf-resp" data-pc="resp-anotar">Responder</button></div>` : ""}
   </section>`;
 }
 // a conversa da tarefa: as respostas à linha "↳" (ou à anotação que é a tarefa) e a anotação de origem, buscadas uma vez

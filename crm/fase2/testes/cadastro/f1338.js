@@ -318,7 +318,26 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const r52 = { ped: await p.locator("#pcli .pcl-tf-ped").innerText().catch(() => ""), tx: await p.locator("#pcli .pcl-tf .pcl-rsp-tx").inputValue().catch(() => "?") };
   conf("52 · o rascunho do Responder fica na tarefa em que foi escrito", /Pedir a carta/.test(r52.ped) && r52.tx === "");
   if (!(/Pedir a carta/.test(r52.ped) && r52.tx === "")) console.log("r52", JSON.stringify(r52));
-  await p.evaluate(() => fecharPainelCli());
+  // 54 · pelo teclado: abrir a tarefa leva o foco ao painel, e fechar devolve o foco à linha
+  await p.evaluate(() => fecharPainelCli()); await p.waitForTimeout(200);
+  await p.locator('.tq-it[data-tq="f0000000-0000-0000-0000-0000000000f9"] .tq-dsc').focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(700);
+  const f54a = await p.evaluate(() => !!document.getElementById("pcli")?.contains(document.activeElement));
+  await p.keyboard.press("Enter"); await p.waitForTimeout(400);   // o foco está no × do painel
+  const f54b = await p.evaluate(() => ({ aberto: !!document.getElementById("pcli"), linha: !!document.activeElement?.closest('.tq-it[data-tq="f0000000-0000-0000-0000-0000000000f9"]') }));
+  conf("54 · o painel recebe o foco ao abrir pelo teclado e o devolve à linha ao fechar", f54a && !f54b.aberto && f54b.linha);
+  if (!(f54a && !f54b.aberto && f54b.linha)) console.log("f54", f54a, JSON.stringify(f54b));
+  // 55 · o + Tarefa do WhatsApp sem Retorno não usa a Atribuição oculta: não marca quem faz nem reatribui o caso
+  T.atribuicoes.push({ caso_id: k.id, colaborador_id: AMANDA });
+  await p.evaluate(([kid, am]) => { window.repintarAnotZap = () => {}; const s0 = document.createElement("select"); s0.id = "za-atr"; s0.hidden = true;
+    s0.innerHTML = `<option value="${am}" selected>A</option>`; document.body.appendChild(s0);
+    zapAnot = { r: { caso_id: kid, texto: "Cliente pediu a cópia do processo.", retorno: "" }, sel: new Set() }; gravarAnotZap(true); }, [k.id, AMANDA]);
+  await p.waitForSelector("#pcm-ok", { timeout: 4000 }).catch(() => {});
+  const ab55 = await p.locator("#pcm-ok").count(), am55 = await p.evaluate(am => !!document.querySelector(`[data-pcm=quem][value="${am}"]:checked`), AMANDA);
+  await p.click("#pcm-ok").catch(() => {}); await p.waitForTimeout(900);
+  const atr55 = T.atribuicoes.filter(x => x.caso_id === k.id).map(x => x.colaborador_id);
+  conf("55 · o + Tarefa do WhatsApp sem Retorno não marca nem reatribui pela Atribuição oculta", ab55 === 1 && !am55 && atr55.includes(PAULO) && atr55.includes(AMANDA));
+  if (am55 || !atr55.includes(AMANDA)) console.log("t55", am55, JSON.stringify(atr55));
+  await p.evaluate(() => { document.getElementById("za-atr")?.remove(); fecharPainelCli(); });
   await ctx.close();
 
   // 25 · celular

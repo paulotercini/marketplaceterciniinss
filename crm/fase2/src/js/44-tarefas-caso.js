@@ -196,7 +196,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
     // F1338 · na que repete, quem clica conclui a própria linha da rodada; F1341 · o prazo fatal conclui pelo mesmo núcleo do Meu Dia
     // (concluirDeVez), que baixa o prazo do caso e devolve o caso à lista de onde veio, com Desfazer
     if(feita && r && (r.repetir || r.natureza==="fatal")){ if(_tqConcluindo.has(r.id)) return; _tqConcluindo.add(r.id);
-      try{ await concluirDeVez(r.repetir ? (r.ids[r.quem.indexOf(eu.id)] || id) : (r.ids[0] || id), ""); }finally{ _tqConcluindo.delete(r.id); } if(k) await tqCarregar(k);
+      try{ await concluirDeVez(r.ids[r.quem.indexOf(eu.id)] || r.ids[0] || id, ""); }finally{ _tqConcluindo.delete(r.id); } if(k) await tqCarregar(k);
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
@@ -213,7 +213,7 @@ function tqAbrir(casoId, id, el){
   if(!k || !r || r.soTodo) return;
   const it = tqItem(k, r);
   fecharExt(); _ext = null;
-  _pcli = {el:el||document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", tq:{it, r, casoId, a:r.andamentos||null}};
+  _pcli = {el:el||document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", abriu:true, volta:document.activeElement, tq:{it, r, casoId, a:r.andamentos||null}};
   pcliMontar(); setTimeout(armarVoltar, 0);
 }
 // F1338 · a linha do Meu Dia (ou de outra lista) com tarefa do CRM abre o painel em modo tarefa; false se a tarefa não está mais aberta
