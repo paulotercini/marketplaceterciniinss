@@ -1990,3 +1990,6 @@ Pedido do Paulo (17.12.2026, item 6, sobretudo mover cliente de lista): menuMove
 
 ### F1353 (17.12.2026, v16.05) · Lista de passos nas rotinas longas
 Pedido do Paulo (17.12.2026, item 8, Task List): avisoPassos(passos) mostra no aviso os passos feitos, em curso e a fazer; aplicada ao Atualizar dossiê (buscar dossiê, ler a pasta do Drive, completar o cadastro). O resultado final substitui a lista. Prova f1353.js.
+
+### F1354 (17.12.2026, v16.05) · Cartão Prazos e tarefas sem o círculo de concluir
+Pedido do Paulo (17.12.2026, "Só retire o botão de concluir"): a linha aberta do cartão Prazos e tarefas não tem mais o círculo; conclui-se pelo painel da tarefa (clique na linha, Concluir), como no Meu Dia (F1347). A linha concluída mantém o ✓ de desfazer. Provas f1338 e f1230 ajustadas.

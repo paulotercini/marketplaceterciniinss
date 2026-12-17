@@ -97,7 +97,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("1 · a tarefa com baixa não aparece aberta, nem como linha do To Do na data antiga", await ls.count() === 1 && /^Tarefa/.test(await ls.locator(".tq-dia").getAttribute("title")) && (await ls.locator(".tq-dia").getAttribute("title")).includes(br(9).slice(0, 5))
     && !(await p.locator(".tq").innerText()).includes(br(2).slice(0, 5)));
   conf("1 · a concluída fica no rodapé, recolhida", /ver concluídas \(1\)/.test(await p.locator(".tq-rod").innerText()));
-  conf("2 · a linha aberta abre a tarefa pelo clique, com o círculo de concluir", /tqAbrir/.test(await ls.getAttribute("onclick")) && await ls.locator(".tq-ok").count() === 1);
+  conf("2 · a linha aberta abre a tarefa pelo clique, sem o círculo de concluir (F1354)", /tqAbrir/.test(await ls.getAttribute("onclick")) && await ls.locator(".tq-ok").count() === 0);
   await aba(p, 5);
   const pz = () => p.locator("#pz-cli .pzc-lista").innerText();
   conf("3 · a aba Lembretes mostra a tarefa aberta uma vez e nenhuma linha na data da tarefa com baixa", (await p.locator("#pz-cli .pzc-lin").count()) === 1 && (await p.locator(`#pz-cli .pzc-lin[data-data="${iso(9)}"]`).count()) === 1);

@@ -122,7 +122,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 10-12 · a tarefa à vista: selo sob a anotação e linha do cartão com o círculo
   const selo = nota(p, aP).locator(".db-tf");
   conf("10 · o selo da tarefa aparece sob a anotação, com data, inicial e o que fazer", await selo.count() === 1 && /^Tarefa · \d\d\/\d\d ·\s*A\s*Pedir o relatório do ortopedista$/.test((await selo.innerText()).trim()));
-  conf("11 · o cartão Prazos e tarefas mostra a tarefa com o círculo de concluir", await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).count() === 1);
+  conf("11 · o cartão Prazos e tarefas mostra a tarefa sem o círculo de concluir (F1354)", await p.locator(`.tq-it[data-tq="${novas[0].id}"]`).count() === 1 && await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).count() === 0);
+  // F1354 · sem o círculo na linha, a conclusão vai pelo mesmo tqConcluir que o Concluir do painel chama
+  const conc = id => p.evaluate(([c, i]) => { tqConcluir(c, i, true); }, [k.id, id]);
   // a anotação com tarefa aberta de outra pessoa não se apaga
   const nEx = T.andamentos.filter(a => a.excluir).length, nDel = T.andamentos.length;
   await nota(p, aP).locator(".db-acoes button", { hasText: "Apagar" }).click(); await p.waitForTimeout(500);
@@ -154,7 +156,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 17-18 · o círculo da linha conclui e avisa o autor
   nM = T.mencoes.length; const nA1 = T.andamentos.length;
   const okA = () => T.andamentos.slice(nA1).filter(a => /^✔ /.test(a.texto || ""));
-  await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
+  await conc(novas[0].id); await p.waitForSelector("#pcm-ok");
   await p.screenshot({ path: path.join(OUT, "5-concluir.png") });
   await p.fill("[data-pcm=resultado]", "Relatório chegou"); await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("17 · o círculo conclui a tarefa", !!novas[0].concluida_em);
@@ -164,7 +166,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(800);
   conf("29 · o Desfazer da conclusão reabre a tarefa e retira o aviso ✔", !novas[0].concluida_em && !T.mencoes.some(m => m.para_id === PAULO && /^✔ Amanda concluiu/.test(m.texto)));
   conf("29b · o Desfazer retira também a anotação ✔ do caso", okA().length === 0);
-  await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
+  await conc(novas[0].id); await p.waitForSelector("#pcm-ok");
   await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("19 · o selo sob a anotação passa a concluído", /Concluída/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
   // 30 · depois de recarregar (a memória traz apenas as abertas), o selo concluído vem do cartão
@@ -176,7 +178,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(kid => tqCarregar(D.casoPorId.get(kid)), k.id); await p.waitForTimeout(300);
   const vis = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => getComputedStyle(e).display !== "none"), sel);
   await p.evaluate(() => document.documentElement.setAttribute("data-so-anotacao", ""));
-  conf("20 · no nível 3 o círculo da própria tarefa fica à vista (tf-minha)", (await vis(`.tq-it[data-tq="${tH1.id}"] .tq-ok.tf-minha`)).join() === "true");
+  conf("20 · no nível 3 a linha da própria tarefa fica à vista, sem círculo (F1354)", (await vis(`.tq-it[data-tq="${tH1.id}"]`)).join() === "true" && await p.locator(`.tq-it[data-tq="${tH1.id}"] .tq-ok`).count() === 0);
   conf("21 · no nível 3 a linha do cartão segue à vista e abre a tarefa", (await vis(`.tq-it[data-tq="${tH1.id}"] button.tq-dsc`)).join() === "true" && /tqAbrir/.test(await p.locator(`.tq-it[data-tq="${tH1.id}"]`).getAttribute("onclick")));
   await p.evaluate(() => document.documentElement.removeAttribute("data-so-anotacao"));
   // 27 · a recepção conclui sem escolher data do próximo passo (F1224)
@@ -266,13 +268,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const nTf2 = T.andamento_tarefas.length;
   await abrirCaso(p);
   await p.evaluate(a => { eu = { ...eu, id: a }; }, AMANDA);
-  await p.locator(`.tq-ok[onclick*="${tS1.id}"]`).first().click(); await p.waitForTimeout(900);
+  await conc(tS1.id); await p.waitForTimeout(900);
   const rod2 = T.andamento_tarefas.slice(nTf2);
   conf("34 · a Amanda clica o círculo da tarefa que repete: conclui a linha dela, não a do Paulo", !!tS2.concluida_em && !tS1.concluida_em && rod2.length === 1 && rod2[0].colaborador_id === AMANDA);
   // 35 · na tarefa que repete, quem não está atribuído não vê o círculo; o atribuído vê "Concluir a sua rodada"
   await p.evaluate(() => repintarFicha()); await p.waitForTimeout(500);
-  conf("35 · a rodada só do Paulo não mostra círculo à Amanda, e a rodada nova dela diz 'Concluir a sua rodada'",
-    await p.locator(`.tq-ok[onclick*="${tS1.id}"]`).count() === 0 && await p.locator(`.tq-ok[onclick*="${rod2[0] && rod2[0].id}"]`).getAttribute("title") === "Concluir a sua rodada");
+  conf("35 · nenhuma linha aberta do cartão mostra círculo de concluir (F1354)", await p.locator(".tq-it:not(.tq-feita) .tq-ok").count() === 0);
   await p.evaluate(a => { eu = D.colPorId.get(a); }, PAULO);
 
   // 40-42 · o prazo fatal do + Tarefa do cartão (sem anotação): o selo no painel, a linha do Meu Dia e o Desfazer que tira o caso da fila
@@ -321,7 +322,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(`.tq-it[data-tq="${tF2.id}"]`).click(); await p.waitForSelector("#pcli .pcl-tf"); await p.waitForTimeout(300);
   conf("44 · a recepção cria para Hoje ou Amanhã e não troca a data no painel", diasRec === "Hoje|Amanhã" && escolher === 0 && await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").count() === 0
     && await p.locator("#pcli .pcl-tf [data-pc=concluir]").count() === 0);   // a recepção conclui só o que recebeu
-  conf("46 · na linha que a recepção não recebeu, a vaga do círculo fica e o dia e o que fazer não saem da coluna", lay && lay.ok === 0 && lay.vago === 1 && lay.dia >= 40 && lay.dsc >= 80); if (!lay || lay.dia < 40) console.log("lay", JSON.stringify(lay));
+  conf("46 · sem círculo em linha aberta (F1354), o dia abre a linha e o que fazer vem ao lado", lay && lay.ok === 0 && lay.vago === 0 && lay.dia >= 0 && lay.dsc >= 40); if (!lay || lay.dia < 0) console.log("lay", JSON.stringify(lay));
   // 51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa
   await p.evaluate(() => { fecharPainelCli(); fecharFicha && fecharFicha(false); visao = "meudia"; filtroDia = null; render(); }); await p.waitForTimeout(700);
   const mdRec = await p.evaluate(id => ({ linha: !!document.querySelector(`.md-lin[data-tq="${id}"]`), ok: document.querySelectorAll(`.md-lin .md-ok`).length }), tF2.id);
@@ -334,8 +335,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   if (!mdRec.linha) console.log("aviso 51: a linha de Paulo não aparece no Meu Dia da recepção", JSON.stringify(mdRec));
   await p.evaluate(async pa => { fecharPainelCli(); await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); }, PAULO);
   // 47 · o prazo fatal concluído pelo círculo do cartão baixa o prazo do caso, como no Meu Dia
-  await abrirCaso(p); await p.waitForSelector(`.tq-it[data-tq="${tF2.id}"] .tq-ok`, { timeout: 3000 }).catch(() => {});
-  await p.locator(`.tq-it[data-tq="${tF2.id}"] .tq-ok`).click(); await p.waitForTimeout(1200);
+  await abrirCaso(p); await p.waitForSelector(`.tq-it[data-tq="${tF2.id}"]`, { timeout: 3000 }).catch(() => {});
+  await conc(tF2.id); await p.waitForTimeout(1200);
   const kF = kBanco(), tF2b = T.andamento_tarefas.find(x => x.id === tF2.id);
   conf("47 · o círculo do cartão conclui o prazo fatal e baixa o prazo do caso", !!(tF2b && tF2b.concluida_em) && !kF.prazo && kF.mover_para !== "🗓 Tarefas com Prazo");
   await p.evaluate(kid => tqFeitas(kid), k.id); await p.waitForTimeout(300);
