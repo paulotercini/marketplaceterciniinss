@@ -194,6 +194,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const lH1 = await p.evaluate(id => { const l = document.querySelector(`.md-lin.md-tf[data-tq="${id}"]`); return l && { sub: (l.querySelector(".pzc-sub") || {}).innerText || "", avs: l.querySelectorAll(".md-tf-avs .pz-av").length }; }, tH1.id);
   conf("49 · a linha do Meu Dia mostra a pessoa dela, e os outros atribuídos vão no \"com\"", lH1 && lH1.avs === 1 && /com Amanda/.test(lH1.sub));
   if (!(lH1 && /com Amanda/.test(lH1.sub))) console.log("lH1", JSON.stringify(lH1));
+  const nA2 = T.andamentos.length;
   await p.evaluate(() => localStorage.setItem("crm_painel_cli", "1"));   // o painel lateral, desligado sob o webdriver
   await md.click(); await p.waitForSelector("#pcli .pcl-tf [data-pc=concluir]", { timeout: 4000 }).catch(() => {});
   await p.click("#pcli .pcl-tf [data-pc=concluir]"); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
@@ -201,7 +202,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
   await p.waitForTimeout(1200); await p.evaluate(() => { localStorage.removeItem("crm_painel_cli"); fecharPainelCli(); });
   conf("23 · concluir no Meu Dia conclui as duas linhas (Paulo e Amanda)", !!tH1.concluida_em && !!tH2.concluida_em);
-  conf("28 · o Concluir do painel aberto pelo Meu Dia pede o Resultado e o próximo passo, como no cartão (F1259)", pediuPasso);
+  conf("28 · o Concluir do painel aberto pelo Meu Dia pede o Resultado e, sem ele, anota o ✔ ao To Do, como fazia o círculo", pediuPasso
+    && T.andamentos.slice(nA2).some(a => /^✔/.test(a.texto) && a.ao_todo === true && a.responde_a === tH1.andamento_id));
   conf("24 · a linha sai do Meu Dia", await p.locator(`.md-lin[data-tq="${tH1.id}"], .md-lin[data-tq="${tH2.id}"]`).count() === 0);
   // 31 · o Desfazer do Meu Dia reabre as duas linhas
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
@@ -283,7 +285,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa
   await p.evaluate(() => { fecharPainelCli(); fecharFicha && fecharFicha(false); visao = "meudia"; filtroDia = null; render(); }); await p.waitForTimeout(700);
   const mdRec = await p.evaluate(id => ({ linha: !!document.querySelector(`.md-lin[data-tq="${id}"]`), ok: document.querySelectorAll(`.md-lin .md-ok`).length }), tF2.id);
-  conf("51 · no Meu Dia da recepção nenhuma linha tem círculo de concluir", mdRec.ok === 0);
+  let concRec = -1;
+  if (mdRec.linha) { await p.evaluate(() => localStorage.setItem("crm_painel_cli", "1")); await p.click(`.md-lin[data-tq="${tF2.id}"]`);
+    await p.waitForSelector("#pcli .pcl-tf", { timeout: 4000 }).catch(() => {});
+    concRec = await p.locator("#pcli .pcl-tf").count() ? await p.locator("#pcli [data-pc=concluir]").count() : -1;
+    await p.evaluate(() => { localStorage.removeItem("crm_painel_cli"); fecharPainelCli(); }); }
+  conf("51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa: sem círculo na linha e sem Concluir no painel que ela abre", mdRec.ok === 0 && concRec === 0) || console.log("51", JSON.stringify(mdRec), concRec);
   if (!mdRec.linha) console.log("aviso 51: a linha de Paulo não aparece no Meu Dia da recepção", JSON.stringify(mdRec));
   await p.evaluate(async pa => { fecharPainelCli(); await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); }, PAULO);
   // 47 · o prazo fatal concluído pelo círculo do cartão baixa o prazo do caso, como no Meu Dia

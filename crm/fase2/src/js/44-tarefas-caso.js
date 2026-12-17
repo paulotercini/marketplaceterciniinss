@@ -209,6 +209,20 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
+    // F1347 · o núcleo que o círculo do Meu Dia tinha (concluirDeVez): sem resultado escrito, o ✔ do que foi feito vai ao To Do;
+    // o "📞 Avisar" concluído marca a perícia como avisada; as menções da própria tarefa baixam
+    const orig = r && (r.andamento_id || (r.andamentos && r.andamentos.id)) || null;
+    if(feita && k && orig){
+      if(!jaAnotou && !(passo && passo.resultado)) try{
+        const tx = (r.andamentos && r.andamentos.texto) ?? ((D._andsFicha||[]).find(a=>a.id===orig)||{}).texto ?? textoDoAndamento(orig)
+          ?? (((await api(`/rest/v1/andamentos?id=eq.${orig}&select=texto`).catch(()=>null))||[])[0]||{}).texto;
+        const feito = r.natureza==="lembrete" || r.papel==="revisa" ? null : feitoDaTarefa(tx);
+        extra.desfaz.push(await notaNoCaso(k, "✔ "+(feito || "Tarefa concluída"), orig));
+      }catch(e){ aviso("⚠ o ✔ da conclusão não foi anotado"); }
+      const avP = await avisoPelaTarefa({andamento_id:orig, caso_id:k.id}).catch(()=>null);
+      if(avP){ extra.desfaz.push(()=>desfazerAvisoDoEvento(avP)); montarSidebar(); }
+      if((r.quem||[]).includes(eu.id)){ await baixarMencoes([orig]).catch(()=>{}); montarSidebar(); }
+    }
     const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && passo.resultado ? ` · ${passo.resultado.slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
     if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
       for(const f of extra.desfaz) await f().catch(()=>{});
