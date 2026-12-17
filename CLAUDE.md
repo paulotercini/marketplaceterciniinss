@@ -29,6 +29,7 @@ Detalhe e aplicação na revisão: `_base-conhecimento-inss/skills/base-protocol
 - `crm/fase2/app.html` é o CRM inteiro; ao mudar, copie para `docs/crm/index.html` (o deploy confere com `cmp`).
 - Antes do merge, `git fetch origin main` e confira na main o próximo número F/versão livre (várias threads publicam em paralelo).
 - `crm/fase2/migracoes/`: SQL aplicado pelo `supabase-migracoes.yml` ao entrar na main. Edge Functions em `crm/fase2/<função>/index.ts`; ponte do WhatsApp em `crm/fase2/ponte/`; extensões em `crm/fase2/extensao/` e `crm/fase2/dossie/`.
+- **Botão e selo em pílula** (raio = altura ÷ 2, regra do Paulo, 16.12.2026): texto na ponta = preenchimento escrito + 0,1073 × altura; ícone na ponta concêntrico, (altura − ícone) ÷ 2. Pílula nova entra no bloco `--ponta-k` do fim de `tema-v10.css` com `calc(Ppx + Hpx * var(--ponta-k))`; o `f839.js` barra a que ficar fora.
 - Testes: `crm/fase2/testes/` (tela, banco, funções) e `python3 -m pytest tests/ -q` (portal).
 
 ## Sigilo (repositório público)

@@ -1911,7 +1911,23 @@ A **F1162** (pedido do Paulo de 09.12.2026): a etiqueta "Atendimento Presencial 
 ### F1328 · Geral: lote G4, menu lateral com até 8 telas (v15.88)
 - Decisão do Paulo (15.12.2026, NAV-07/16, VIS-31): cada perfil vê até 8 telas; as demais ficam em "Mais visões", sem perda de acesso. Titular: Análise de Direito foi ao Mais. Colaborador: à vista Meu Dia, Importante, Clientes, Novidades, Menções, Planejado, Agenda e WhatsApp (conforme listasDoColab); Atribuídas, Acervo, Extensões, Análise de Direito e Contatos no Mais. Listas dos processos sem mudança. Teste: f1311.js (r6).
 
-### F1330 · Geral: lote G4, terceira etapa de 10-NAV e 11-VIS (v15.89)
+### F1331 · Meu Dia sem linha repetida do To Do e tarefa sem par concluída (v15.89, 15.12.2026)
+- Meu Dia: com tarefa aberta do caso na data do To Do, ou de hoje em diante, a linha "Prazo do Microsoft To Do" sai (mesma regra `tqCobreTodo` da F1230).
+- migrar.py `sem_data_no_todo()`: tarefa de anotação vencida, já levada ao To Do (`todo_lembrar`), de caso sem "Concluir em" ou concluído no To Do, é concluída (até 40 por rodada). Ids em `config_app.tarefas_sem_todo_concluidas` para desfazer. Cobre a cópia que a F1257 deixava aberta.
+
+## F1332 (15.12.2026, v15.90) · Conferência DJEN × portais
+- djen_conferir(): intimação do DJEN com caso e sem movimento do portal (pje, esaj, eproc, crps, pat) 3 dias após a disponibilização vira falha; aviso só pelo monitor de saúde. Caso encerrado não avisa.
+- Novidades › Conferir prazo: Conferida e Sem recurso (djen_marcar, anota na ficha). Desfecho ganhou Sem recurso (resultado sem tarefa).
+### F1335 · Geral: pontas da pílula na proporção da curva (v15.91)
+- Pedido do Paulo (16.12.2026, vídeo de proporção de botões): na ponta redonda a curva come r²(1 − π/4) de cada canto, e o texto parecia de 2 a 4 px mais perto da borda que o preenchimento escrito. Bloco no fim do `tema-v10.css` (`--ponta-k: .1073`): texto na ponta recebe escrito + 0,1073 × altura; ícone na ponta fica concêntrico, (altura − ícone) / 2. 62 regras de pílula (999 px e raios iguais à meia altura). Retângulos de raio 6 a 10 px ficam (perda abaixo de 0,5 px); botão da conta fica (avatar quadrado). Prova `f1335.js` mede em 1440 e 390 px. Regra permanente (Paulo, 16.12): CLAUDE.md e `f839.js` barram pílula de 999 px fora do bloco (exceções: botão da conta e moldura #ver-nivel-faixa); 73 regras no bloco. Artefato: https://claude.ai/artifact/FQBhKsuwKiX7ZacwPuCv4b
+
+### F1336 · Geral: varredura de todos os botões e pílulas de raio literal (v15.92)
+Pedido do Paulo (16.12.2026): checagem de todos os botões. A varredura mediu 274 pílulas em 37 telas e na ficha, a 1440 e 390 px, alternando `--ponta-k` entre 0,1073 e 0. Catorze pílulas com raio escrito em px igual à metade da altura (sem 999px) escapavam do f839: contadores da barra e das abas, `.zt-chip`, `.ze-nota-cel`, `.zc-sem`, `.mt-pzn`, `.pz-pill`, `.tl-pz-pill`, `.pzc-chip`, `.pzc-gn`, `.pzc-caso`, `.ppz-est`, `.pzx-q`, `.ca-n`. Entraram no bloco `--ponta-k`; ponto de cor na ponta ficou concêntrico. A lista vazia de contatos deixou de ser pílula (preenchimento 8 × 12). O f839 passa a barrar também raio literal ≥ altura ÷ 2; o f1335 varre todas as telas e exige que toda pílula visível siga a regra (exceções: avatar da conta e glifo do botão Sugestões, ambos concêntricos).
+
+### F1337 · Geral: tela de entrada sem caixa, com arte e último acesso (v15.93)
+Pedido do Paulo (16.12.2026, vídeo sobre tela de login com aparência de IA, e depois o estilo do logo do escritório). No tema v10 a caixa branca saiu: arte com o símbolo do escritório (cinzas e vermelho, fundo claro em degradê radial) à esquerda (faixa no topo no celular), formulário sobre o branco, título visível apenas ao leitor de tela, versão e Configurar no rodapé. O e-mail do último login no aparelho (`crm_ultimo_email`) vem preenchido com o selo Último acesso, e o cursor vai à senha. Atalhos flutuantes (Sugestões, anotação rápida, agenda) ficam escondidos até a entrada; a sombra do salto "Ir para o conteúdo" vazava no topo e agora aparece apenas com o foco. Pendente de decisão: Entrar com Microsoft (registro do aplicativo na Microsoft e provedor no Supabase). Artefato: https://claude.ai/artifact/PGKjfcYknWcfLw2eSRbFU5
+
+### F1330 · Geral: lote G4, terceira etapa de 10-NAV e 11-VIS (v15.94)
 - NAV-09: botão Agendar na ficha abre o fluxo da agenda com o cliente preenchido. NAV-10: sem conversa vinculada, o botão do WhatsApp abre conversa pelo telefone do cadastro (zapDoTelefone).
 - VIS-35: aviso dado com o cursor num campo marca o campo (aria-invalid, contorno vermelho) até ser alterado; o aviso dura 6 s.
 - VIS-09/23: no toque, alvo invisível de 44 px nos controles pequenos (concluir, acrescentar, mais, calendário) e 44 px de largura no Voltar da conversa. Teste: f1311.js (r7).
