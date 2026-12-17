@@ -888,7 +888,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   const caixaDia = visao==="meudia" && d===hj && (it.tc || minhaVisao()) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small>${(h=>h?`<small class="md-hora-pl">${h}</small>`:"")(horaDoItem(it))}</span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`;
-  // F1342 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): círculo à esquerda, o dia (ou a hora do
+  // F1342 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): o dia (ou a hora do
   // Meu Dia), o cliente em negrito com "o que fazer · pedido por X em dd/mm" embaixo e quem faz à direita; o clique abre a tarefa
   if(tc && k && cli && !tc.concluida_em){
     const tx = String(tc.titulo || textoDoAndamento(tc.andamento_id) || "");
@@ -905,9 +905,9 @@ function linhaDia(it){
       horaEscolhida(it) && atendimentosHoje(eu.id).some(a=>a.hora===horaEscolhida(it)) ? "mesmo horário de atendimento" : ""].filter(Boolean).join(" · ");
     const fatTf = it.fatal || tc.natureza==="fatal";
     return `<li class="cartao pzc-lin md-lin md-tf pzc-c-${NAT_COR[nat]}${d && d<hj?" pzc-venc":""}" data-cli="${cli.id}" data-casos="${k.id}" data-tq="${tc.id}"${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    <span class="md-circ">${podeGravarCaso() && (!(soAnotacao() || tc.repetir) || tc.colaborador_id===eu.id) ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" ${tc.repetir ? `title="Concluir esta rodada" aria-label="Concluir esta rodada da tarefa que repete, de ${esc(cli.nome)}"` : juntos.length>1 ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa de ${esc(cli.nome)}, para todos os atribuídos"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa de ${esc(cli.nome)}"`}></button>` : `<i aria-hidden="true"></i>`}</span>
     ${caixaDia}
     <span class="pzc-o"><b class="pzc-t" title="${esc(cli.nome + (oq ? " · "+oq : ""))}">${esc(cli.nome)}</b>${subTf || fatTf ? `<span class="pzc-sub">${fatTf ? `<b class="md-fatal">Prazo fatal</b>${subTf ? " · " : ""}` : ""}${esc(subTf)}</span>` : ""}</span>
+    <span class="pzc-nat"></span>
     <span class="pzc-quem md-tf-avs">${/* cada linha é de uma pessoa: o avatar é o dela, e os outros vão no "com X" */""}${avPz(tc.colaborador_id)}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
     <span class="md-sec" hidden>${sec}</span>
@@ -917,8 +917,7 @@ function linhaDia(it){
     ${caixaDia}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
-    <span class="md-est">${/* F1338 · o círculo conclui a tarefa do CRM na própria linha, para todos os atribuídos, como no Microsoft To Do */""}${tc && k && !tc.concluida_em && podeGravarCaso() && (!soAnotacao() || tc.colaborador_id===eu.id)
-      ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" ${tc.repetir ? `title="Concluir esta rodada" aria-label="Concluir esta rodada da tarefa que repete"` : tc.andamento_id ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa"`}></button>` : ""}${estrelaDaLinha(k, t, cli)}</span>
+    <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
     <span class="md-sec" hidden>${sec}</span>
   </li>`;
 }

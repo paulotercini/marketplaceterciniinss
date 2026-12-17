@@ -152,15 +152,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator("#pcli [data-pc=fechar]").click(); await p.waitForTimeout(300);
 
   // 17-18 · o círculo da linha conclui e avisa o autor
-  nM = T.mencoes.length;
+  nM = T.mencoes.length; const nA1 = T.andamentos.length;
+  const okA = () => T.andamentos.slice(nA1).filter(a => /^✔ /.test(a.texto || ""));
   await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
   await p.screenshot({ path: path.join(OUT, "5-concluir.png") });
   await p.fill("[data-pcm=resultado]", "Relatório chegou"); await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("17 · o círculo conclui a tarefa", !!novas[0].concluida_em);
   conf("18 · o Paulo recebe o aviso ✔ com o resultado", T.mencoes.slice(nM).some(m => m.para_id === PAULO && /^✔ Amanda concluiu.*Relatório chegou/.test(m.texto)));
+  conf("18b · uma anotação ✔ apenas, com o resultado, sem o ✔ padrão repetido", okA().length === 1 && /Relatório chegou/.test(okA()[0].texto));
   // 29 · o Desfazer da conclusão reabre a tarefa e retira o aviso ✔ do Paulo; a Amanda conclui de novo
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(800);
   conf("29 · o Desfazer da conclusão reabre a tarefa e retira o aviso ✔", !novas[0].concluida_em && !T.mencoes.some(m => m.para_id === PAULO && /^✔ Amanda concluiu/.test(m.texto)));
+  conf("29b · o Desfazer retira também a anotação ✔ do caso", okA().length === 0);
   await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
   await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("19 · o selo sob a anotação passa a concluído", /Concluída/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
@@ -183,29 +186,74 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.click("#pcm-nao"); await p.waitForTimeout(200);
   await p.evaluate(async pa => { await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); }, PAULO);
 
-  // 22-24 · Meu Dia: o círculo conclui a tarefa de hoje para Paulo e Amanda
+  // 22-24 · Meu Dia (F1347): a linha não tem círculo; o toque abre o painel da tarefa, e o Concluir dele conclui para Paulo e Amanda
   await p.evaluate(() => { fecharFicha && fecharFicha(false); visao = "meudia"; render(); }); await p.waitForTimeout(700);
-  const md = p.locator(`.md-lin .md-ok[onclick*="${tH1.id}"]`);
-  conf("22 · a linha do Meu Dia traz o círculo da tarefa do CRM", await p.locator(".md-lin .md-ok").count() >= 1);
+  const md = p.locator(`.md-lin.md-tf[data-tq="${tH1.id}"]`);
+  const col = await p.evaluate(() => [...document.querySelectorAll(".md-lista>.md-lin")].map(l => Math.round((l.querySelector(".pzc-dia") || l).getBoundingClientRect().left)));
+  conf("22 · nenhuma linha do Meu Dia tem círculo, e o dia de todas as linhas fica na mesma coluna", await md.count() === 1 && await p.locator(".md-lin .md-ok, .md-lin .md-circ, .md-lin .tq-ok").count() === 0 && new Set(col).size === 1);
+  if (new Set(col).size !== 1) console.log("colunas", JSON.stringify(col));
   conf("39 · a linha do Meu Dia segue o protótipo: cliente em negrito e embaixo o que fazer com quem pediu", /pedido por/.test(await p.locator(`.md-lin.md-tf[data-tq="${tH1.id}"] .pzc-sub`).innerText().catch(() => "")));
   await p.screenshot({ path: path.join(OUT, "3-meudia.png") });
   const lH1 = await p.evaluate(id => { const l = document.querySelector(`.md-lin.md-tf[data-tq="${id}"]`); return l && { sub: (l.querySelector(".pzc-sub") || {}).innerText || "", avs: l.querySelectorAll(".md-tf-avs .pz-av").length }; }, tH1.id);
   conf("49 · a linha do Meu Dia mostra a pessoa dela, e os outros atribuídos vão no \"com\"", lH1 && lH1.avs === 1 && /com Amanda/.test(lH1.sub));
   if (!(lH1 && /com Amanda/.test(lH1.sub))) console.log("lH1", JSON.stringify(lH1));
   const nA2 = T.andamentos.length;
-  await md.click(); await p.waitForTimeout(1200);
+  await p.evaluate(() => localStorage.setItem("crm_painel_cli", "1"));   // o painel lateral, desligado sob o webdriver
+  await md.click(); await p.waitForSelector("#pcli .pcl-tf [data-pc=concluir]", { timeout: 4000 }).catch(() => {});
+  await p.click("#pcli .pcl-tf [data-pc=concluir]"); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
+  const pediuPasso = await p.locator("#modal [data-pcm=resultado]").count() === 1;
+  if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
+  await p.waitForTimeout(1200); await p.evaluate(() => { localStorage.removeItem("crm_painel_cli"); fecharPainelCli(); });
   conf("23 · concluir no Meu Dia conclui as duas linhas (Paulo e Amanda)", !!tH1.concluida_em && !!tH2.concluida_em);
-  conf("28 · o círculo do Meu Dia conclui pelo núcleo do painel: anota o ✔ ao To Do", T.andamentos.slice(nA2).some(a => /^✔/.test(a.texto) && a.ao_todo === true && a.responde_a === tH1.andamento_id));
-  conf("24 · a linha sai do Meu Dia", await p.locator(`.md-lin .md-ok[onclick*="${tH1.id}"], .md-lin .md-ok[onclick*="${tH2.id}"]`).count() === 0);
+  conf("28 · o Concluir do painel aberto pelo Meu Dia pede o Resultado e, sem ele, anota o ✔ ao To Do, como fazia o círculo", pediuPasso
+    && T.andamentos.slice(nA2).filter(a => /^✔/.test(a.texto) && a.ao_todo === true && a.responde_a === tH1.andamento_id).length === 1);
+  conf("24 · a linha sai do Meu Dia", await p.locator(`.md-lin[data-tq="${tH1.id}"], .md-lin[data-tq="${tH2.id}"]`).count() === 0);
   // 31 · o Desfazer do Meu Dia reabre as duas linhas
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
-  conf("31 · o Desfazer do Meu Dia reabre as linhas do Paulo e da Amanda", !tH1.concluida_em && !tH2.concluida_em);
+  conf("31 · o Desfazer do Meu Dia reabre as linhas do Paulo e da Amanda e retira o ✔", !tH1.concluida_em && !tH2.concluida_em
+    && !T.andamentos.slice(nA2).some(a => /^✔/.test(a.texto)));
   // 36 · a linha do Meu Dia abre o painel em modo tarefa: anotação de origem, Responder e troca de data
   await p.evaluate(() => { localStorage.setItem("crm_painel_cli", "1"); render(); }); await p.waitForTimeout(600);
   await p.locator(`.md-lin[data-tq="${tH1.id}"] .pzc-t`).click(); await p.waitForSelector("#pcli .pcl-rsp-tx", { timeout: 5000 }).catch(() => {});
   const temRsp = await p.locator("#pcli .pcl-tf .pcl-rsp-tx").count() === 1;
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(800);
   conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === iso(1) && tH2.lembrar_em === iso(1));
+  // 67 · Responder e Concluir: a resposta escrita é a anotação da conclusão, sem o ✔ padrão a mais
+  const nA67 = T.andamentos.length;
+  await p.fill("#pcli .pcl-rsp-tx", "Cliente avisado por telefone.");
+  await p.locator("#pcli .pcl-tf [data-pc=concluir]").click(); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
+  const semRes67 = await p.locator("#modal [data-pcm=resultado]").count() === 0;
+  if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
+  await p.waitForTimeout(1200);
+  const n67 = T.andamentos.slice(nA67);
+  conf("67 · Responder e Concluir grava a resposta uma vez e não acrescenta o ✔ padrão", !!tH1.concluida_em && semRes67
+    && n67.filter(a => a.texto === "Cliente avisado por telefone.").length === 1 && !n67.some(a => /^✔ /.test(a.texto || "")));
+  if (!(semRes67 && !n67.some(a => /^✔ /.test(a.texto || "")))) console.log("n67", semRes67, JSON.stringify(n67.map(a => a.texto)));
+  // 68 · F64 pelo painel: a tarefa da anotação com [PRAZO] baixa o prazo do caso ao concluir, e o Desfazer o devolve
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
+  const aH0 = aH.texto; aH.texto += " [PRAZO 20.01.2027]"; k.prazo = "2027-01-20";
+  await p.evaluate(([kid, andId, tx]) => { D.casoPorId.get(kid).prazo = "2027-01-20"; const a = (D._andsFicha || []).find(x => x.id === andId); if (a) a.texto = tx; }, [k.id, aH.id, aH.texto]);
+  await p.evaluate(([kid, id]) => { tqConcluir(kid, id, true); }, [k.id, tH1.id]); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
+  if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
+  await p.waitForTimeout(1200);
+  const av68 = await p.textContent("#aviso").catch(() => ""), pz68 = await p.evaluate(kid => D.casoPorId.get(kid).prazo, k.id);
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
+  const pz68b = await p.evaluate(kid => D.casoPorId.get(kid).prazo, k.id);
+  conf("68 · concluir pelo painel a tarefa do [PRAZO] baixa o prazo do caso, e o Desfazer o devolve", !!tH1.concluida_em === false && !pz68 && /prazo fatal de 20\.01\.2027 baixado junto/.test(av68) && pz68b === "2027-01-20");
+  if (pz68 || pz68b !== "2027-01-20") console.log("f68", pz68, pz68b, av68);
+  // 68b · F236 fora da ficha: com outra tarefa de quem executa ainda aberta na mesma anotação, concluir pelo painel não baixa o prazo
+  const tO = tf(aH, AMANDA, 5);
+  await p.evaluate(([kid, t]) => { tarefaNaMemoria(t); return tqCarregar(D.casoPorId.get(kid)); }, [k.id, tO]);
+  await p.evaluate(([kid, id]) => { tqConcluir(kid, id, true); }, [k.id, tH1.id]); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
+  if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
+  await p.waitForTimeout(1200);
+  const pz68c = await p.evaluate(kid => D.casoPorId.get(kid).prazo, k.id), av68c = await p.textContent("#aviso").catch(() => "");
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
+  conf("68b · com outra tarefa de quem executa aberta na mesma anotação, o prazo fica (F236), mesmo fora da ficha", !!tH1.concluida_em === false && pz68c === "2027-01-20" && !/baixado junto/.test(av68c));
+  if (pz68c !== "2027-01-20") console.log("f68b", pz68c, av68c, tO.concluida_em, await p.evaluate(([kid, id]) => [((D.tarefasPorCaso.get(kid) || []).map(x => x.id + ":" + x.concluida_em)).join(" "), JSON.stringify(((_TQ.get(kid) || {}).abertas || []).map(r => r.ids))], [k.id, tO.id]));
+  T.andamento_tarefas.splice(T.andamento_tarefas.indexOf(tO), 1);
+  await p.evaluate(([kid, id]) => { D.tarefasPorCaso.set(kid, (D.tarefasPorCaso.get(kid) || []).filter(x => x.id !== id)); return tqCarregar(D.casoPorId.get(kid)); }, [k.id, tO.id]);
+  aH.texto = aH0; k.prazo = null; await p.evaluate(kid => { D.casoPorId.get(kid).prazo = null; }, k.id);
   await p.evaluate(() => { fecharPainelCli(); localStorage.removeItem("crm_painel_cli"); });
   // 32 · a tarefa que repete: cada atribuído conclui a própria linha e ganha a própria rodada
   const nTf = T.andamento_tarefas.length;
@@ -276,8 +324,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("46 · na linha que a recepção não recebeu, a vaga do círculo fica e o dia e o que fazer não saem da coluna", lay && lay.ok === 0 && lay.vago === 1 && lay.dia >= 40 && lay.dsc >= 80); if (!lay || lay.dia < 40) console.log("lay", JSON.stringify(lay));
   // 51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa
   await p.evaluate(() => { fecharPainelCli(); fecharFicha && fecharFicha(false); visao = "meudia"; filtroDia = null; render(); }); await p.waitForTimeout(700);
-  const mdRec = await p.evaluate(id => ({ linha: !!document.querySelector(`.md-lin[data-tq="${id}"]`), ok: document.querySelectorAll(`.md-lin .md-ok[onclick*="${id}"]`).length }), tF2.id);
-  conf("51 · no Meu Dia a recepção não tem o círculo da tarefa de outra pessoa", mdRec.ok === 0);
+  const mdRec = await p.evaluate(id => ({ linha: !!document.querySelector(`.md-lin[data-tq="${id}"]`), ok: document.querySelectorAll(`.md-lin .md-ok`).length }), tF2.id);
+  let concRec = -1;
+  if (mdRec.linha) { await p.evaluate(() => localStorage.setItem("crm_painel_cli", "1")); await p.click(`.md-lin[data-tq="${tF2.id}"]`);
+    await p.waitForSelector("#pcli .pcl-tf", { timeout: 4000 }).catch(() => {});
+    concRec = await p.locator("#pcli .pcl-tf").count() ? await p.locator("#pcli [data-pc=concluir]").count() : -1;
+    await p.evaluate(() => { localStorage.removeItem("crm_painel_cli"); fecharPainelCli(); }); }
+  conf("51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa: sem círculo na linha e sem Concluir no painel que ela abre", mdRec.ok === 0 && concRec === 0) || console.log("51", JSON.stringify(mdRec), concRec);
   if (!mdRec.linha) console.log("aviso 51: a linha de Paulo não aparece no Meu Dia da recepção", JSON.stringify(mdRec));
   await p.evaluate(async pa => { fecharPainelCli(); await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); }, PAULO);
   // 47 · o prazo fatal concluído pelo círculo do cartão baixa o prazo do caso, como no Meu Dia
