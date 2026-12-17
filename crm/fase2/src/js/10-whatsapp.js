@@ -1580,7 +1580,7 @@ function cardAnotZap(c, ks, k){
   const a = zapAnot && zapAnot.conv===c.id && zapAnot.caso===k.id ? zapAnot : null;
   if(!a || !podeGravarCaso()) return "";
   if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
-    <p class="zp-sub">${a.fase==="ia"?"Resumindo…":`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
+    <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini):`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
       <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></section>`;
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
@@ -1614,7 +1614,7 @@ function togAnotZap(id){ if(!zapAnot) return; zapAnot.sel.has(id) ? zapAnot.sel.
 function cancelarAnotZap(){ zapAnot = null; repintarAnotZap(); }
 async function resumirAnotZap(){
   const a = zapAnot; if(!a || !a.sel.size) return;
-  a.fase = "ia"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
+  a.fase = "ia"; a.ini = Date.now(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta));
   let r; try{ r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"anotar", conversa_id:a.conv, mensagens:[...a.sel]})}); }
   catch(e){ r = {erro: msgErro(e)}; }
   if(zapAnot!==a) return;

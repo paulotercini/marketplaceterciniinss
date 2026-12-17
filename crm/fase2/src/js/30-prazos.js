@@ -1088,7 +1088,7 @@ function baixarProcesso(casoId, aba, i){
 function telaDoProcesso(casoId, aba, i){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const x = processosDaFase(k, aba)[i]; if(!x) return;
-  caixa(`<div class="adr-modal proc-tela" role="dialog" aria-label="${esc(x.id)}">${aba==="inss" ? telaPat(k, x.b) : telaEsisrec(x.t)}
+  caixa(`<div class="adr-modal proc-tela gaveta" role="dialog" aria-label="${esc(x.id)}">${aba==="inss" ? telaPat(k, x.b) : telaEsisrec(x.t)}
     <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Fechar</button></div></div>`);
 }
 // F418 · a aba Expedientes do PJe replicada (pedido do Paulo, 06.11.2026): as quatro colunas do PJe,
@@ -1129,7 +1129,7 @@ function telaExpedientes(casoId, i){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const x = processosDaFase(k, "cnj")[i]; if(!x) return;
   const vs = expedientesDe(k, x.d);
-  caixa(`<div class="adr-modal proc-tela exp-tela" role="dialog" aria-label="Expedientes de ${esc(x.id)}">
+  caixa(`<div class="adr-modal proc-tela exp-tela gaveta" role="dialog" aria-label="Expedientes de ${esc(x.id)}">
     <h3>Expedientes · ${esc(x.id)}</h3>${vs.map(v=>`${vs.length>1?`<h4>${esc(v.grau||"")}</h4>`:""}${tabelaExpedientes(v, k, x.d)}`).join("")}
     <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Fechar</button></div></div>`);
 }

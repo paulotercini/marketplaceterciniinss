@@ -245,14 +245,17 @@ function dataDoMovimento(and){
 // prazos e tarefas) com o resumo anterior; ela mantém o anterior e acrescenta o que há de novo, um parágrafo por evento.
 const rsEspecie = k => k.especie || k.beneficio || "";
 const rsLigado = k => !!k && !k.pre_caso && !ehPreCaso(k) && ehPrev(k);
-const _rsGerando = new Set(), _rsAberto = new Set();
+const _rsGerando = new Map(), _rsAberto = new Set();   // F1344 · Map guarda o início, para o tempo decorrido
+// F1344 · indicador de processamento da IA (grade de pontos em onda, rótulo com brilho e tempo decorrido), adaptado do Agent Thinking da BoardUI
+function iaPensando(rot, ini){ return `<span class="ia-pensa" role="status"><i aria-hidden="true">${"<b></b>".repeat(9)}</i><span class="ia-pensa-rot">${esc(rot)}</span><time data-ini="${ini||Date.now()}">0,0 s</time></span>`; }
+setInterval(()=>document.querySelectorAll(".ia-pensa time").forEach(t=>{ t.textContent = (Math.max(0, Date.now() - t.dataset.ini)/1000).toFixed(1).replace(".", ",") + " s"; }), 100);
 function rsAbrir(id){ _rsAberto.has(id) ? _rsAberto.delete(id) : _rsAberto.add(id); repintarFicha(); }
 const rsLink = (txt, js, extra) => `<button type="button" class="rs5-lk" ${extra||""} onclick="${js}">${txt}</button>`;
 function quadroResumo(k){
   if(!rsLigado(k)) return "";
   const r = k.resumo || {}, id = k.id, cor = (LC_FASE[faseEfetiva(k)] || LC_FASE.judicial)[0], gerando = _rsGerando.has(id);
   const lk = gerando || !podeGravarCaso() ? "" : rsLink("Gerar", `gerarResumo('${id}')`, `title="Atualizar o resumo com o que há de novo no caso"`);
-  const corpo = gerando ? `<p class="rs5-falta">Lendo o caso inteiro…</p>`
+  const corpo = gerando ? `<p class="rs5-falta">${iaPensando("Lendo o caso inteiro", _rsGerando.get(id))}</p>`
     : r.narrativa && r.texto ? `${(ps=>{ const longo = ps.length > 1 || ps.join(" ").length > 220, ab = _rsAberto.has(id);
       // F1104 · recolhido, mostra duas linhas e a terceira esmaecendo; a seta abre o restante (pedido do Paulo, 06.12.2026)
       return `<div class="rs5-texto${longo && !ab ? " rs5-dobra" : ""}" id="rs5-tx-${id}">${ps.map(p=>`<p>${esc(p)}</p>`).join("")}</div>${longo
@@ -283,7 +286,7 @@ ${prazos.join("\n") || "nenhum"}`;
 }
 async function gerarResumo(casoId){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso() || _rsGerando.has(casoId)) return;
-  _rsGerando.add(casoId); repintarFicha();
+  _rsGerando.set(casoId, Date.now()); repintarFicha();
   let x; try{ x = await api("/functions/v1/caso_claude", {method:"POST", body:JSON.stringify({caso_id:k.id, pedido:pedidoDoResumo(k), resumo:true})}); }
   catch(e){ x = {erro: msgErro(e)}; }
   _rsGerando.delete(casoId);
@@ -438,7 +441,7 @@ async function pintarConversaClaude(casoId){
   el.innerHTML = ms.length ? `<div class="meio-sub" style="font-weight:600;margin:12px 0 4px">Conversa do caso</div>
     <div class="cl-conversa" style="max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:8px">${ms.map(m=>{
       const quando = fmtTS(m.criado_em);
-      if(m.papel==="resposta") return `<div class="caso" style="white-space:pre-wrap;margin:0">${m.estado==="pendente"?`<span class="meio-sub">O Claude está lendo o processo…</span>`
+      if(m.papel==="resposta") return `<div class="caso" style="white-space:pre-wrap;margin:0">${m.estado==="pendente"?iaPensando("O Claude está lendo o processo", Date.parse(m.criado_em))
         : m.estado==="erro"?`<span style="color:var(--prox)">Falhou: ${esc(m.texto)}</span>` : mdLeve(m.texto)}
         ${m.estado==="pronto"?`<div class="form-linha" style="margin-top:6px"><button class="tl-bt" onclick="copiarClaude('${m.id}')">Copiar</button></div>`:""}</div>`;
       return `<div class="meio-sub"><b>Pergunta</b> · ${quando} · ${esc(m.titulo||"")}</div>`;
