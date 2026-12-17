@@ -1305,14 +1305,34 @@ function irVisaoCal(v){
   render();
 }
 function filtrarCal(t){ calFiltro = (calFiltro===t) ? null : t; render(); }
-let _calIt = [];   // F450 · os itens arrastáveis do mês, pelo índice do data-ci
-function itemCal(i){
-  const t=TIPOS_CAL[i.tipo], arr = calVisao==="mes" && (i.mov || i.pz) ? _calIt.push(i)-1 : -1;
+let _calIt = [], _calDia = new Map();   // F450 · os itens arrastáveis do mês, pelo índice do data-ci; F1346 · os itens de cada dia, para o +N
+function itemCal(i, fixo){
+  const t=TIPOS_CAL[i.tipo], arr = !fixo && calVisao==="mes" && (i.mov || i.pz) ? _calIt.push(i)-1 : -1;
   return `<div class="cal-it${arr>=0?" cal-arr":""}" style="background:${t.fundo};border-left-color:${t.cor}"
     ${i.cliId?`data-cli="${i.cliId}"`:""}${arr>=0?` draggable="true" data-ci="${arr}"`:""} title="${esc(t.nome)}: ${esc(i.texto)}${arr>=0?(i.mov?" · arraste a outro dia para mudar a data":" · arraste para abrir o prazo"):""}">
     ${t.icone} ${i.hora?`<b>${i.hora}</b> `:""}${esc(i.texto)}</div>`;
 }
+// F1346 · o +N abre, ancorada ao dia, a janela com todos os itens dele; clicar no item abre a ficha, como na grade
+function verDiaCal(iso, bt){
+  fecharDiaCal();
+  const dd = (_calDia.get(iso)||[]).slice().sort((x,y)=>(x.hora||"99")<(y.hora||"99")?-1:1);
+  const rot = (d=>d[0].toUpperCase()+d.slice(1))(new Date(iso+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long",day:"numeric",month:"long"}));
+  const el = Object.assign(document.createElement("div"), {id:"cal-pop", className:"cal-pop"});
+  el.setAttribute("role","dialog"); el.setAttribute("aria-label", rot);
+  el.innerHTML = `<div class="cal-pop-cab"><b>${esc(rot)}</b><button type="button" class="pp-x" aria-label="fechar" onclick="fecharDiaCal()">✕</button></div>${dd.map(i=>itemCal(i,true)).join("")}`;
+  document.body.appendChild(el);
+  const b = bt.closest(".cal-dia").getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.max(8, Math.min(b.left, innerWidth - w - 8)) + "px";
+  el.style.top = Math.max(8, Math.min(b.top, innerHeight - h - 8)) + "px";
+  el.querySelectorAll(".cal-it[data-cli]").forEach(x=> x.onclick = ()=>{ fecharDiaCal(); abrirFicha(x.dataset.cli); });
+  el.querySelector(".pp-x").focus();
+  setTimeout(()=>document.addEventListener("pointerdown", foraDiaCal), 0);
+}
+function foraDiaCal(e){ if(!e.target.closest("#cal-pop")) fecharDiaCal(); }
+function fecharDiaCal(){ document.getElementById("cal-pop")?.remove(); document.removeEventListener("pointerdown", foraDiaCal); }
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && document.getElementById("cal-pop")) fecharDiaCal(); });
 function renderCalendario(){
+  fecharDiaCal();
   tituloLista("📅 Calendário");
   document.getElementById("sub-lista").textContent=
     "Tudo o que tem data. Cada cor é um tipo — clique numa cor para ver só ela.";
@@ -1322,6 +1342,7 @@ function renderCalendario(){
   const ordena=a=>a.sort((x,y)=>(x.hora||"99")<(y.hora||"99")?-1:1);
   const porDia=new Map();
   itens.forEach(i=>{ if(!porDia.has(i.dia)) porDia.set(i.dia,[]); porDia.get(i.dia).push(i); });
+  _calDia = porDia;
 
   const legenda=Object.entries(TIPOS_CAL).map(([id,t])=>
     `<button class="cal-leg ${calFiltro===id?"on":""}" onclick="filtrarCal('${id}')"
@@ -1341,12 +1362,13 @@ function renderCalendario(){
     const anoHoje=+hoje().slice(0,4);
     const anos=[]; for(let a=anoHoje-3; a<=anoHoje+8; a++) anos.push(a);
     if(!anos.includes(ano)) anos.unshift(ano);
-    barra=`<button class="btn-mini" onclick="irMes('${vizinho(-1)}')" title="mês anterior">‹</button>
+    // F1346 · setas em grupo (F1343) e Hoje de volta ao mês corrente, como no Calendar da BoardUI
+    barra=`<span class="bgrupo" role="group" aria-label="Mês"><button type="button" onclick="irMes('${vizinho(-1)}')" title="mês anterior" aria-label="mês anterior">‹</button><button type="button" onclick="irMes('${vizinho(1)}')" title="próximo mês" aria-label="próximo mês">›</button></span>
+      ${mes!==hoje().slice(0,7)?`<button type="button" class="btn-mini" onclick="irMes(null)" title="voltar ao mês de hoje">Hoje</button>`:""}
       <select id="cal-mes-sel" title="escolher o mês">${MESES_NOME.map((n,j)=>
         `<option value="${j+1}" ${j+1===mm?"selected":""}>${n[0].toUpperCase()+n.slice(1)}</option>`).join("")}</select>
       <select id="cal-ano-sel" title="escolher o ano">${anos.sort((a,b)=>a-b).map(a=>
         `<option value="${a}" ${a===ano?"selected":""}>${a}</option>`).join("")}</select>
-      <button class="btn-mini" onclick="irMes('${vizinho(1)}')" title="próximo mês">›</button>
       <strong class="cal-mes">${MESES_NOME[mm-1][0].toUpperCase()+MESES_NOME[mm-1].slice(1)} de ${ano}</strong>`;
     const cels=[];
     for(let i=0;i<primeiro.getDay();i++) cels.push(`<div class="cal-dia vazio"></div>`);
@@ -1355,8 +1377,8 @@ function renderCalendario(){
       const dd=ordena((porDia.get(iso)||[]).slice());
       cels.push(`<div class="cal-dia ${iso===hoje()?"hoje":""}" data-dia="${iso}">
         <div class="cal-num">${d}</div>
-        ${dd.slice(0,4).map(itemCal).join("")}
-        ${dd.length>4?`<div class="cal-mais">+${dd.length-4} neste dia</div>`:""}
+        ${dd.slice(0,4).map(i=>itemCal(i)).join("")}
+        ${dd.length>4?`<button type="button" class="cal-mais" aria-haspopup="dialog" onclick="verDiaCal('${iso}',this)">+${dd.length-4} neste dia</button>`:""}
       </div>`);
     }
     corpo=`<div class="cal-grade">
@@ -1375,7 +1397,7 @@ function renderCalendario(){
       const rot=new Date(iso+"T12:00:00").toLocaleDateString(IDIOMA,{weekday:"long",day:"numeric",month:"long"});
       return `<div class="cal-bloco ${iso===hoje()?"hoje":""}">
         <div class="cal-bloco-cab">${iso===hoje()?"Hoje · ":""}${rot}</div>
-        ${dd.length ? dd.map(itemCal).join("")
+        ${dd.length ? dd.map(i=>itemCal(i)).join("")
           : `<p class="meio-sub" style="margin:0">Nada marcado neste dia.</p>`}
       </div>`; }).join("")}</div>`;
   }

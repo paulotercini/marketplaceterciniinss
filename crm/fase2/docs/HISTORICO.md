@@ -1966,3 +1966,5 @@ Pedido do Paulo (17.12.2026): adaptar o Button Group do BoardUI ao CRM (sem Reac
 
 ### F1345 · WhatsApp: exportar contatos para o número reserva (ZAP-17, v16.00)
 Plano de contingência do WhatsApp aprovado pelo Paulo em 17.12.2026 (https://claude.ai/artifact/6TRVgWsG9rAMx5q1KkFDUR). Menu Mais do WhatsApp, só gestor e administrador: "Exportar contatos" baixa CSV no formato do Google Contatos (nome do cliente da ficha, senão o do contato; telefone com +), sem duplicados e sem conversas automáticas. Regra aprovada: envio automático fora da janela de 24 h apenas confirmação de agendamento e aviso de perícia.
+### F1346 (17.12.2026, v16.01) · Calendário no padrão do Calendar da BoardUI
+- Pedido do Paulo (componente Pro; usada apenas a descrição pública, sem licença nem código). No Mês do Planejado: o "+N neste dia" vira botão e abre, ancorada ao dia, a janela com todos os itens (clique abre a ficha; Esc e clique fora fecham); setas ‹ › em grupo (F1343) e botão Hoje quando o mês não é o corrente. Cores dos tipos, arrasto e filtros mantidos; a Agenda (vagas 001/002, cores dos advogados, Presencial/Vídeo) não mudou.
