@@ -407,6 +407,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 65 · a tarefa concluída do próprio atribuído tem o ✓ de reabrir fora da regra que esconde o concluir da recepção
   const h65 = await p.evaluate(kid => tqLinha(kid, { id: "x65", ids: ["x65"], quem: [eu.id], natureza: "compromisso", lembrar_em: hoje(), concluida_em: new Date().toISOString(), desc: "Teste" }, true), k.id);
   conf("65 · o ✓ de reabrir a própria tarefa leva tf-minha", /class="tq-ok feito tf-minha"/.test(h65));
+  // 66 · o Reagendar em lote (linha crua da tarefa, sem desc) nomeia a tarefa no aviso a quem a pediu
+  const a66 = and(-1, PAULO, "Pedir o PPP da empresa. Depois conferir."), t66 = tf(a66, AMANDA, -1);
+  const n66 = T.mencoes.length;
+  await p.evaluate(async ([am, tid]) => { eu = D.colPorId.get(am); const [tc] = await api(`/rest/v1/andamento_tarefas?id=eq.${tid}&select=*`) || []; _reagVenc = [{ tc, data: tc.lembrar_em }]; await aplicarReagendar(maisDias(3)); }, [AMANDA, t66.id].map(String)).catch(e => console.log("t66 erro", e.message));
+  await p.waitForTimeout(500);
+  const m66 = T.mencoes.slice(n66).find(m => m.para_id === PAULO && /^🗓 Amanda mudou a tarefa/.test(m.texto));
+  conf("66 · o aviso do Reagendar em lote diz qual tarefa mudou", !!m66 && /Pedir o PPP da empresa/.test(m66.texto));
+  if (!m66 || !/Pedir o PPP da empresa/.test(m66.texto)) console.log("t66", m66 && m66.texto, JSON.stringify(T.andamento_tarefas.find(x => x.id === t66.id)), JSON.stringify(T.mencoes.slice(n66)));
+  await p.evaluate(pa => { eu = D.colPorId.get(pa); }, PAULO);
   await ctx.close();
 
   // 25 · celular

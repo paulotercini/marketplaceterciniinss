@@ -106,7 +106,9 @@ function tqLinha(casoId, r, feita){
   const iso = r.lembrar_em, n = iso ? Math.round((new Date(iso+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
   const venc = !feita && n!==null && n<0;
   const nome = id => ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
-  const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^↳ /.test(x.texto||"")).length : 0;
+  // as notas do sistema (✔ resultado, ↳) e o próximo passo, que é anotação de outra tarefa, não contam como resposta
+  const tfsK = D.tarefasPorCaso.get(casoId) || [];
+  const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^(↳|✔) /.test(x.texto||"") && !tfsK.some(t=>t.andamento_id===x.id)).length : 0;
   const tipo = fat ? "Prazo fatal" : todo ? "Microsoft To Do" : "Tarefa";
   const conta = feita ? "concluída" : n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`;
   const dica = `${tipo} · ${iso ? tqDataLinha(iso)+" · " : ""}${conta}`;

@@ -8259,7 +8259,7 @@ html[data-tema="v10"] .db-meu.db-tf-bt{color:var(--azul);border-color:var(--azul
 .tq-ok-vago{width:34px;height:34px}
 .md-est{gap:6px;align-items:center;justify-content:flex-end}
 .tq .tq-it.tq-l3,html[data-tema="v10"] .caso-esq .tq-it.tq-l3{grid-template-columns:34px 44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;cursor:pointer}
-.tq .tq-it.tq-l3:hover{background:var(--sist-f)}
+.tq .tq-it.tq-l3:not(.tq-feita):hover{background:var(--sist-f)}
 .tq-l3 .tq-dia{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);line-height:1.1;text-align:center}
 .tq-l3 .tq-dia b{font-size:16px;font-weight:600;color:var(--texto)}
 .tq-l3 .tq-dia small{font-size:12px;color:var(--cinza)}
@@ -13609,7 +13609,7 @@ function painelExt(x, qual, txt){
   if(_ext) Object.assign(_ext, {painel:qual, txt});
   const fim = r => `<div class="ae-fim"><button type="button" class="ae-canc" data-ae="cancelar">Cancelar</button>${r}</div>`;
   const nota = ph => `<textarea class="ae-nota" rows="3" placeholder="${ph}" aria-label="${ph}">${esc(txt||"")}</textarea>`;
-  const naoMove = it.tc && soAnotacao() && it.tc.natureza!=="fatal" ? "A data da tarefa é trocada por quem a pediu." : "Prazo fatal, perícia e exigência não mudam de data aqui: o registro é feito no caso.";
+  const naoMove = it.tc && soAnotacao() && it.tc.natureza!=="fatal" ? "Na recepção a data da tarefa não muda: peça a troca a um advogado." : "Prazo fatal, perícia e exigência não mudam de data aqui: o registro é feito no caso.";
   if(qual==="anotar"){
     const atual = x._atual;
     p.innerHTML = nota("Escrever no caso…") + `<div class="ae-lin">
@@ -18075,7 +18075,7 @@ function reagendavel(i){
 }
 function reagendarVencidas(lote){
   const ms = _reagVenc.filter(reagendavel), fica = _reagVenc.length - ms.length;
-  if(!ms.length) return aviso(soAnotacao() && _reagVenc.some(i=>i.tc) ? "A data da tarefa é trocada por quem a pediu" : "Nenhuma linha selecionada tem data que se possa mudar: prazo fatal e perícia pedem registro");
+  if(!ms.length) return aviso(soAnotacao() && _reagVenc.some(i=>i.tc) ? "Na recepção a data da tarefa não muda: peça a troca a um advogado" : "Nenhuma linha selecionada tem data que se possa mudar: prazo fatal e perícia pedem registro");
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))], ["Próxima semana", proxSegunda()]];
   caixa(`<h3 style="margin:0 0 6px">${lote ? `Nova data para ${ms.length} ${ms.length===1?"item":"itens"}` : `Reagendar ${ms.length} ${ms.length===1?"vencido":"vencidos"}`}</h3>
     <p class="meio-sub">Retornos, voltas à fila e lembretes vão para a data escolhida.${fica ? ` ${fica} ${fica===1?"item fica":"itens ficam"} (prazo fatal, perícia a confirmar, exigência e outros que pedem registro).` : ""}</p>
@@ -18119,7 +18119,12 @@ async function aplicarReagendar(data){
   }
   const r = await Promise.allSettled(grava), falhas = r.filter(x=>x.status==="rejected").length;
   // F1341 · como no painel, quem pediu a tarefa recebe o aviso da data nova; o Desfazer o retira
-  const avs = r.every(x=>x.status==="fulfilled") ? avTc.filter(([t,k,a])=>k && a!==data).map(([t,k,a])=>tqAvisarAutor(k, t, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(a)} para ${fmtBarra(data)}: ${String(t.desc||t.titulo||tqDaAnotacao(t)||"").slice(0,120)}`)) : [];
+  const paraAvisar = r.every(x=>x.status==="fulfilled") ? avTc.filter(([t,k,a])=>k && a!==data && t.atribuido_por && t.atribuido_por!==eu.id) : [];
+  // a linha crua da tarefa não traz o texto da anotação: o que não está na memória vem do banco, para o aviso dizer qual tarefa mudou
+  const txt = id => textoDoAndamento(id) || ((D._andsFicha||[]).find(x=>x.id===id)||{}).texto || "";
+  const faltam = [...new Set(paraAvisar.filter(([t])=>!t.desc && !t.titulo && t.andamento_id && !txt(t.andamento_id)).map(([t])=>t.andamento_id))];
+  const lidos = new Map(faltam.length ? ((await api(`/rest/v1/andamentos?id=in.(${faltam.join(",")})&select=id,texto`).catch(()=>[])) || []).map(x=>[x.id, x.texto||""]) : []);
+  const avs = paraAvisar.map(([t,k,a])=>tqAvisarAutor(k, t, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(a)} para ${fmtBarra(data)}: ${String(t.desc||t.titulo||tqDaAnotacao({andamentos:{texto:txt(t.andamento_id)||lidos.get(t.andamento_id)||""}})).slice(0,120)}`));
   const quem = (eu.nome||"").split(" ")[0] || "a equipe", ands = [];
   await Promise.allSettled([...notas].map(async ([casoId, ns])=>{
     const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -18253,7 +18258,7 @@ function loteData(){
     selo:((k.ronda||{}).despacho||{}).prazo===k.prazo ? "Volta à fila" : prazoEhRetorno(k) ? "Prazo do Microsoft To Do" : null})));
   // F1341 · a recepção e o estagiário não reagendam a tarefa do CRM (protótipo aprovado): ela fica fora do lote
   if(soAnotacao()){ const n0 = _reagVenc.length; _reagVenc = _reagVenc.filter(it=>!it.tc);
-    if(!_reagVenc.length) return aviso("A data da tarefa é trocada por quem a pediu");
+    if(!_reagVenc.length) return aviso("Na recepção a data da tarefa não muda: peça a troca a um advogado");
     if(_reagVenc.length<n0) aviso("As tarefas do CRM ficaram fora: a data delas é trocada por quem as pediu", false); }
   reagendarVencidas(true);
 }
@@ -67565,7 +67570,9 @@ function tqLinha(casoId, r, feita){
   const iso = r.lembrar_em, n = iso ? Math.round((new Date(iso+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
   const venc = !feita && n!==null && n<0;
   const nome = id => ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
-  const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^↳ /.test(x.texto||"")).length : 0;
+  // as notas do sistema (✔ resultado, ↳) e o próximo passo, que é anotação de outra tarefa, não contam como resposta
+  const tfsK = D.tarefasPorCaso.get(casoId) || [];
+  const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^(↳|✔) /.test(x.texto||"") && !tfsK.some(t=>t.andamento_id===x.id)).length : 0;
   const tipo = fat ? "Prazo fatal" : todo ? "Microsoft To Do" : "Tarefa";
   const conta = feita ? "concluída" : n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`;
   const dica = `${tipo} · ${iso ? tqDataLinha(iso)+" · " : ""}${conta}`;
