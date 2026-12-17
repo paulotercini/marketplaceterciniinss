@@ -1444,3 +1444,62 @@ const INCREMENTAIS = {
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
 
+// F1352 · controle segmentado único do filtro por pessoa (Paulo, 17.12.2026: o mesmo do Meu Dia em todas as telas)
+function segColab(attr, atual){
+  return `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">` + [["","Todos"], ...equipeAtiva().map(c=>[c.id,(c.nome||"").split(" ")[0]])]
+    .map(([id,n])=>`<button data-${attr}="${id}" aria-pressed="${(atual||"")===id}" class="${(atual||"")===id?"on":""}">${esc(n)}</button>`).join("") + `</div>`;
+}
+// F1354 · lista de passos (Task List da BoardUI) no aviso das rotinas longas: feito, em curso e a fazer.
+// const p = avisoPassos(["Buscar", "Ler", "Gravar"]); p.ir(1); ... p.fim("Pronto.")
+function avisoPassos(passos){
+  let el = document.getElementById("aviso");
+  if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
+  const pinta = i => { clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
+    el.setAttribute("role","status"); el.style.pointerEvents = "none";
+    el.innerHTML = `<ol class="ps-lista">${passos.map((t,j)=>`<li class="${j<i?"ps-feito":j===i?"ps-agora":"ps-falta"}"${j===i?' aria-current="step"':""}><i aria-hidden="true"></i>${esc(t)}</li>`).join("")}</ol>`; };
+  pinta(0);
+  return { ir: pinta, fim: msg => aviso(msg, false) };
+}
+// F1350 · Dica estilizada (Tooltip da BoardUI) no lugar da dica nativa do title: mouse (400 ms) e foco pelo teclado.
+// O title sai do elemento só enquanto a dica aparece (evita a nativa por cima) e volta ao esconder.
+const _dica = {el:null, alvo:null, t:0};
+function dicaEsconder(){
+  clearTimeout(_dica.t);
+  const a = _dica.alvo; _dica.alvo = null;
+  if(a && a.dataset.dica != null){ a.setAttribute("title", a.dataset.dica); delete a.dataset.dica; a.removeAttribute("aria-describedby"); }
+  if(_dica.el) _dica.el.classList.remove("on");
+}
+function dicaMostrar(a){
+  const txt = (a.getAttribute("title")||"").trim();
+  if(!txt || !a.isConnected) return;
+  if(!_dica.el){ _dica.el = Object.assign(document.createElement("div"), {id:"dica", role:"tooltip"}); document.body.appendChild(_dica.el); }
+  const d = _dica.el;
+  a.dataset.dica = a.getAttribute("title"); a.removeAttribute("title"); a.setAttribute("aria-describedby","dica");
+  _dica.alvo = a; d.textContent = txt; d.classList.remove("baixo"); d.style.left = "0px"; d.style.top = "0px"; d.classList.add("on");
+  const r = a.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+  const x = Math.min(Math.max(8, r.left + r.width/2 - w/2), innerWidth - w - 8);
+  const cima = r.top - h - 8 >= 8;
+  d.classList.toggle("baixo", !cima);
+  d.style.left = x + "px"; d.style.top = (cima ? r.top - h - 8 : r.bottom + 8) + "px";
+  d.style.setProperty("--seta", Math.min(Math.max(10, r.left + r.width/2 - x), w - 10) + "px");
+}
+function dicaAlvo(t){ const a = t && t.closest && t.closest("[title]:not(option,iframe,svg *)"); return a && a !== document.documentElement ? a : null; }
+if(matchMedia("(hover:hover) and (pointer:fine)").matches){
+  document.addEventListener("mouseover", e=>{
+    const a = dicaAlvo(e.target);
+    if(a === _dica.alvo) return;
+    dicaEsconder();
+    if(a) _dica.t = setTimeout(()=>dicaMostrar(a), 400);
+  });
+  document.addEventListener("focusin", e=>{
+    const a = dicaAlvo(e.target);
+    if(a === _dica.alvo) return;
+    dicaEsconder();
+    if(a && e.target.matches(":focus-visible")) dicaMostrar(a);
+  });
+  document.addEventListener("focusout", dicaEsconder);
+  document.addEventListener("mousedown", dicaEsconder, true);
+  document.addEventListener("scroll", dicaEsconder, true);
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape" && _dica.alvo) dicaEsconder(); }, true);
+  document.addEventListener("mouseleave", dicaEsconder);
+}

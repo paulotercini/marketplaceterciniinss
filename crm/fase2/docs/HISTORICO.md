@@ -1978,3 +1978,21 @@ Pedido do Paulo (print da janela Lançar honorários: "parece algo antigo"), com
 
 ### F1349 (17.12.2026, v16.04) · Lançar honorários: repasse só no dinheiro em espécie
 Pedido do Paulo: "Quem recebeu" não estava claro. A Forma vem primeiro; com Dinheiro aparece "Repassar o dinheiro a" (Marcos, Amanda, Paulo) e segue a conferência cruzada. Com Pix, cartão ou transferência a escolha some, `recebido_por` é o Paulo e `proximoElo` (34-prazos.js) não abre conferência cruzada: o Paulo confere na conta e fecha. Prova f1246.js (passos 18 e 19).
+
+### F1350 (17.12.2026, v16.05) · Dica estilizada
+Pedido do Paulo (17.12.2026, item 1 das prévias da BoardUI, Tooltip): toda dica do CRM (atributo title, cerca de 1.400) aparece num balão grafite com seta, 400 ms após o mouse parar ou na hora com o foco pelo teclado; some ao sair, ao clicar, ao rolar ou com Esc. O title sai do elemento só enquanto o balão aparece (sem a dica nativa por cima) e volta ao esconder; aria-describedby liga o balão. Celular sem dica. Código no fim de 00-inicio.js e do tema-v10.css (`#dica`); prova f1350.js.
+
+### F1351 (17.12.2026, v16.05) · Medidor de prazo no cartão Prazos e tarefas
+Pedido do Paulo (17.12.2026, item 2 das prévias da BoardUI, Meter): cada linha aberta do cartão Prazos e tarefas (caso, pré-caso, futura e demais etapas) ganha barra de 4 px com a fração do tempo já corrido entre a criação da tarefa e a data. Cor por dias restantes: verde acima de 7, amarelo até 7, vermelho até 3. Prova f1351.js.
+
+### F1352 (17.12.2026, v16.05) · Controle segmentado único de pessoa
+Pedido do Paulo (17.12.2026, item 4): o filtro por pessoa usa o mesmo controle segmentado do Meu Dia em todas as telas. Função segColab(attr, atual) em 00-inicio.js, usada no Meu Dia, no Dashboard e nas listas de casos (topo, no lugar das fichas com avatar); a agenda do WhatsApp (zag-profs) passou a .seg-colab. Provas f457 e zapagenda.
+
+### F1353 (17.12.2026, v16.05) · Menu do botão direito com submenu Mover para
+Pedido do Paulo (17.12.2026, item 6, sobretudo mover cliente de lista): menuMover ganha submenu "Mover para…" por caso, itens de 32 px, teclado (setas, Enter, Esc), papel menu/menuitem; no celular o submenu abre por toque, embutido. Prova f1353.js.
+
+### F1354 (17.12.2026, v16.05) · Lista de passos nas rotinas longas
+Pedido do Paulo (17.12.2026, item 8, Task List): avisoPassos(passos) mostra no aviso os passos feitos, em curso e a fazer; aplicada ao Atualizar dossiê (buscar dossiê, ler a pasta do Drive, completar o cadastro). O resultado final substitui a lista. Prova f1354.js.
+
+### F1355 (17.12.2026, v16.05) · Cartão Prazos e tarefas sem o círculo de concluir
+Pedido do Paulo (17.12.2026, "Só retire o botão de concluir"): a linha aberta do cartão Prazos e tarefas não tem mais o círculo; conclui-se pelo painel da tarefa (clique na linha, Concluir), como no Meu Dia (F1347). A linha concluída mantém o ✓ de desfazer. Provas f1338 e f1230 ajustadas.

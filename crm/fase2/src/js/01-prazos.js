@@ -418,18 +418,44 @@ function menuMover(ev, cliId, linha){
     + (linha ? `<div class="mm-it" data-selecionar>${_sel.has(chaveSel(linha)) ? "☐ Tirar da seleção" : "☑ Selecionar"}</div>` : "")   // F443
     + (ks.length ? `<div class="mm-it destaque" data-dia="${ks[0].id}">${
       noDia?"☀️ Tirar do Meu Dia":"☀️ Adicionar ao Meu Dia"}</div>`
-    + `<div class="mm-tit">Mover para…</div>` : "") + ks.map(k=>
-    (ks.length>1?`<div class="mm-caso">${esc(tituloCaso(k))}</div>`:"") +
-    LISTAS_MOVER.map(([l])=>{
+    : "") + ks.map(k=>
+    // F1353 · Mover para… em submenu (Context Menu da BoardUI): o menu fica curto e a lista atual aparece ao lado
+    `<div class="mm-it mm-sub" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">${ks.length>1 ? `Mover ${esc(tituloCaso(k))}` : "Mover para…"}<span class="mm-dir" aria-hidden="true">›</span>
+      <div class="mm-subm" role="menu">${LISTAS_MOVER.map(([l])=>{
       const atual = listaDe(k)===l;
-      return `<div class="mm-it ${atual?"atual":""}" data-mv="${k.id}|${l}">${l}${atual?" ✓":""}</div>`;
-    }).join("")).join("");
+      return `<div class="mm-it ${atual?"atual":""}" role="menuitem" tabindex="-1" data-mv="${k.id}|${l}">${l}${atual?" ✓":""}</div>`;
+    }).join("")}</div></div>`).join("");
+  m.setAttribute("role","menu");
+  m.querySelectorAll(":scope > .mm-it:not(.mm-sub)").forEach(it=>{ it.setAttribute("role","menuitem"); it.tabIndex = -1; });
   document.body.appendChild(m);
+  // o submenu abre ao lado (à esquerda se faltar espaço) e sobe se passar do rodapé; no toque, abre no clique
+  const abrirSub = it=>{ m.querySelectorAll(".mm-sub.on").forEach(o=>{ if(o!==it){ o.classList.remove("on"); o.setAttribute("aria-expanded","false"); } });
+    it.classList.add("on"); it.setAttribute("aria-expanded","true");
+    const sm = it.querySelector(".mm-subm"); sm.style.top = ""; it.classList.remove("mm-esq");
+    const r = sm.getBoundingClientRect();
+    if(r.right > innerWidth - 8) it.classList.add("mm-esq");
+    if(r.bottom > innerHeight - 8) sm.style.top = Math.max(8 - it.getBoundingClientRect().top, innerHeight - 8 - r.bottom - 6) + "px";
+    return sm; };
+  m.querySelectorAll(".mm-sub").forEach(it=>{
+    it.onmouseenter = ()=>{ if(matchMedia("(hover:hover) and (min-width:521px)").matches) abrirSub(it); };   // no celular o submenu abre embaixo, só no toque
+    it.onclick = e=>{ if(e.target.closest(".mm-subm")) return; e.stopPropagation(); abrirSub(it); };
+  });
+  // teclado: setas percorrem, → abre o submenu, ← volta, Enter escolhe, Esc fecha
+  m.onkeydown = e=>{
+    const sub = e.target.closest(".mm-subm"), nivel = sub || m;
+    const its = [...nivel.querySelectorAll(":scope > .mm-it")], i = its.indexOf(e.target);
+    if(e.key==="ArrowDown" || e.key==="ArrowUp"){ e.preventDefault(); its[(i + (e.key==="ArrowDown" ? 1 : -1) + its.length) % its.length].focus(); }
+    else if(e.key==="ArrowRight" && e.target.classList.contains("mm-sub")){ e.preventDefault(); abrirSub(e.target).querySelector(".mm-it").focus(); }
+    else if(e.key==="ArrowLeft" && sub){ e.preventDefault(); const pai = sub.closest(".mm-sub"); pai.classList.remove("on"); pai.setAttribute("aria-expanded","false"); pai.focus(); }
+    else if(e.key==="Enter" || e.key===" "){ e.preventDefault(); e.target.click(); }
+    else if(e.key==="Escape"){ e.preventDefault(); fecharMenuMover(); linha && linha.focus && linha.focus(); }
+  };
+  if(!ev.clientX && !ev.clientY) setTimeout(()=>{ const f = m.querySelector(".mm-it"); if(f) f.focus(); });
   const W=m.offsetWidth||240, H=m.offsetHeight||280;
   m.style.left=Math.min(ev.clientX, innerWidth-W-8)+"px";
   m.style.top =Math.min(ev.clientY, innerHeight-H-8)+"px";
-  m.querySelectorAll("[data-mv]").forEach(it=>it.onclick=()=>{
-    const [kid,l]=it.dataset.mv.split("|"); moverCaso(kid,l);
+  m.querySelectorAll("[data-mv]").forEach(it=>it.onclick=e=>{
+    e.stopPropagation(); fecharMenuMover(); const [kid,l]=it.dataset.mv.split("|"); moverCaso(kid,l);
   });
   const bd = m.querySelector("[data-dia]");
   if(bd) bd.onclick=()=>{ fecharMenuMover(); alternarMeuDia(bd.dataset.dia); };
