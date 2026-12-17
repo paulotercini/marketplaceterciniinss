@@ -4645,7 +4645,7 @@ html[data-tema="v10"] .db.db-fase-vazia>.db-cab h3{color:var(--texto)}
 .md-fatal{margin:0 0 16px}
 .md-fatal h2{margin:0;font-size:16px;font-weight:500;line-height:1.3;color:var(--texto)}
 .md-corr{margin:0 0 20px}
-html[data-tema="v10"] .md-corr>h3.md-corr-tit{margin:0 0 8px;padding:0;font-size:17px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--texto)}
+html[data-tema="v10"] .md-corr>h3.md-corr-tit{margin:0 0 8px;padding:0;background:var(--fundo);font-size:17px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--texto)}
 html[data-tema="v10"] .md-corr>.pl-grupo{margin:0 0 12px}
 html[data-tema="v10"] .md-msg .pzc-lista{border:0;border-radius:0}
 .per-exc.tem{padding:8px 12px;border:1px solid var(--prox);border-radius:8px;background:var(--prox-f)}   /* E2.4 · a faixa âmbar */
@@ -5195,14 +5195,11 @@ html[data-tema="v10"] .tq-ok:focus-visible{border-radius:50%}html[data-tema="v10
 .tq-l3 .tq-av{width:22px;height:22px;font-size:12px}
 .tq-l3.tq-feita{cursor:default}
 .tq-l3.tq-feita .tq-dsc b{text-decoration:line-through}
-/* a linha do Meu Dia da tarefa do CRM: círculo, dia (ou hora), cliente com o que fazer e quem pediu, quem faz */
-html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-columns:34px 48px minmax(0,1fr) auto auto;grid-auto-flow:row;gap:8px 12px}
-.md-tf .md-circ{display:inline-grid;place-items:center}
+/* a linha do Meu Dia da tarefa do CRM segue as colunas das outras linhas (F1347: sem o círculo, que desalinhava a lista; conclui-se no painel) */
 .md-tf .md-tf-avs{display:inline-flex;gap:2px}
 .md-tf .md-fatal{color:var(--venc);font-weight:600;padding:0;margin:0;position:static}
 /* no toque o círculo é o alvo principal da linha: 44 px, como a estrela */
-@media (pointer:coarse){.tq-ok,.tq-ok-vago{width:44px;height:44px}.tq .tq-it.tq-l3,html[data-tema="v10"] .caso-esq .tq-it.tq-l3{grid-template-columns:44px 44px minmax(0,1fr) auto}
-  html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-columns:44px 48px minmax(0,1fr) auto auto}}
+@media (pointer:coarse){.tq-ok,.tq-ok-vago{width:44px;height:44px}.tq .tq-it.tq-l3,html[data-tema="v10"] .caso-esq .tq-it.tq-l3{grid-template-columns:44px 44px minmax(0,1fr) auto}}
 /* a janela da tarefa e a da conclusão */
 .modal-cx:has(.td-jan){width:min(560px,96vw);max-width:none}
 /* o ✕ sai da coluna e fica no canto, para os campos e as pílulas ocuparem a largura toda, como no protótipo */

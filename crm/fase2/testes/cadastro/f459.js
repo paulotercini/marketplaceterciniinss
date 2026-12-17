@@ -76,7 +76,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const vis = await linha.evaluate(el => [...el.children].filter(x => x.getBoundingClientRect().width && getComputedStyle(x).display !== "none")
     .map(x => ({ c: x.className.split(" ")[0], t: x.getBoundingClientRect().top, b: x.getBoundingClientRect().bottom, l: x.getBoundingClientRect().left })));
   const classes = vis.map(x => x.c);
-  conf("na linha ficam o lugar do círculo (F1341), a data, o texto, a inicial do responsável e a ⭐, sem Concluir nem ⋯ (F1088)", classes.join(",") === "md-circ,pzc-dia,pzc-o,pzc-quem,md-est") || console.log(classes);
+  conf("na linha ficam a data, o texto, a inicial do responsável e a ⭐, sem círculo (F1347), Concluir nem ⋯ (F1088)", classes.join(",") === "pzc-dia,pzc-o,pzc-quem,md-est") || console.log(classes);
+  const colsCel = await p.evaluate(() => [...document.querySelectorAll(".md-lista>.md-lin")].map(l => Math.round((l.querySelector(".pzc-dia") || l).getBoundingClientRect().left)));
+  conf("F1347 · no celular o dia de todas as linhas do Meu Dia fica na mesma coluna, sem círculo", colsCel.length > 0 && new Set(colsCel).size === 1 && await p.locator(".md-lin .md-ok").count() === 0) || console.log(colsCel);
+  const tit = await p.evaluate(() => { const h = document.querySelector(".md-corr-tit"); return h ? getComputedStyle(h).backgroundColor : "sem"; });
+  conf("F1347 · o título Corrigir hoje, que gruda no alto, tem fundo e não se sobrepõe às linhas", tit === "sem" || !/rgba\(0, 0, 0, 0\)|transparent/.test(tit)) || console.log(tit);
   conf("a ⭐ e a inicial de quem age seguem na linha, para o menu e o computador", await linha.evaluate(el => !!el.querySelector(".md-est [data-estrela]") && (el.querySelector(".pzc-quem .pz-av") || {}).textContent === "P"));
   if(!conf("tudo na mesma altura, a data no canto esquerdo", vis.every(x => Math.abs((x.t + x.b) / 2 - (vis[0].t + vis[0].b) / 2) < 10) && vis[0].l < 30)) console.log(JSON.stringify(vis));
   const txt = await linha.locator(".pzc-t").innerText();

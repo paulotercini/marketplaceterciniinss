@@ -428,15 +428,6 @@ async function tqAbrirTarefa(casoId, tid){
   const r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===tid || (x.ids||[]).includes(tid));
   if(r) tqAbrir(casoId, r.id);
 }
-// o círculo da linha do Meu Dia: conclui de uma vez, para todos os atribuídos, com o Desfazer (F1338); o Resultado e o próximo passo ficam no círculo do cartão
-async function mdConcluirTarefa(casoId, tid){
-  const k = D.casoPorId.get(casoId); if(!k) return;
-  // o mesmo núcleo do painel (concluirDeVez): baixa o prazo fatal, o aviso da perícia, as menções e anota o ✔ ao To Do
-  if(_tqConcluindo.has(tid)) return; _tqConcluindo.add(tid);   // o clique duplo não conclui duas vezes
-  try{ await concluirDeVez(tid, ""); }finally{ _tqConcluindo.delete(tid); }
-  await tqCarregar(k);
-  if(!clienteAberto && document.querySelector(".md-lista")) render();
-}
 // quem pediu a tarefa fica sabendo da resposta, da conclusão e da data nova (pela caixa de menções)
 function tqAvisarAutor(k, r, texto){
   const de = r && r.atribuido_por;

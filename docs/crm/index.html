@@ -7729,7 +7729,7 @@ html[data-tema="v10"] .db.db-fase-vazia>.db-cab h3{color:var(--texto)}
 .md-fatal{margin:0 0 16px}
 .md-fatal h2{margin:0;font-size:16px;font-weight:500;line-height:1.3;color:var(--texto)}
 .md-corr{margin:0 0 20px}
-html[data-tema="v10"] .md-corr>h3.md-corr-tit{margin:0 0 8px;padding:0;font-size:17px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--texto)}
+html[data-tema="v10"] .md-corr>h3.md-corr-tit{margin:0 0 8px;padding:0;background:var(--fundo);font-size:17px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--texto)}
 html[data-tema="v10"] .md-corr>.pl-grupo{margin:0 0 12px}
 html[data-tema="v10"] .md-msg .pzc-lista{border:0;border-radius:0}
 .per-exc.tem{padding:8px 12px;border:1px solid var(--prox);border-radius:8px;background:var(--prox-f)}   /* E2.4 · a faixa âmbar */
@@ -8279,14 +8279,11 @@ html[data-tema="v10"] .tq-ok:focus-visible{border-radius:50%}html[data-tema="v10
 .tq-l3 .tq-av{width:22px;height:22px;font-size:12px}
 .tq-l3.tq-feita{cursor:default}
 .tq-l3.tq-feita .tq-dsc b{text-decoration:line-through}
-/* a linha do Meu Dia da tarefa do CRM: círculo, dia (ou hora), cliente com o que fazer e quem pediu, quem faz */
-html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-columns:34px 48px minmax(0,1fr) auto auto;grid-auto-flow:row;gap:8px 12px}
-.md-tf .md-circ{display:inline-grid;place-items:center}
+/* a linha do Meu Dia da tarefa do CRM segue as colunas das outras linhas (F1347: sem o círculo, que desalinhava a lista; conclui-se no painel) */
 .md-tf .md-tf-avs{display:inline-flex;gap:2px}
 .md-tf .md-fatal{color:var(--venc);font-weight:600;padding:0;margin:0;position:static}
 /* no toque o círculo é o alvo principal da linha: 44 px, como a estrela */
-@media (pointer:coarse){.tq-ok,.tq-ok-vago{width:44px;height:44px}.tq .tq-it.tq-l3,html[data-tema="v10"] .caso-esq .tq-it.tq-l3{grid-template-columns:44px 44px minmax(0,1fr) auto}
-  html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-columns:44px 48px minmax(0,1fr) auto auto}}
+@media (pointer:coarse){.tq-ok,.tq-ok-vago{width:44px;height:44px}.tq .tq-it.tq-l3,html[data-tema="v10"] .caso-esq .tq-it.tq-l3{grid-template-columns:44px 44px minmax(0,1fr) auto}}
 /* a janela da tarefa e a da conclusão */
 .modal-cx:has(.td-jan){width:min(560px,96vw);max-width:none}
 /* o ✕ sai da coluna e fica no canto, para os campos e as pílulas ocuparem a largura toda, como no protótipo */
@@ -8415,7 +8412,7 @@ html[data-tema="v10"] .v10-marca::before{content:"";flex:none;width:30px;height:
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.01</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.02</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -17874,7 +17871,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   const caixaDia = visao==="meudia" && d===hj && (it.tc || minhaVisao()) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small>${(h=>h?`<small class="md-hora-pl">${h}</small>`:"")(horaDoItem(it))}</span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`;
-  // F1342 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): círculo à esquerda, o dia (ou a hora do
+  // F1342 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): o dia (ou a hora do
   // Meu Dia), o cliente em negrito com "o que fazer · pedido por X em dd/mm" embaixo e quem faz à direita; o clique abre a tarefa
   if(tc && k && cli && !tc.concluida_em){
     const tx = String(tc.titulo || textoDoAndamento(tc.andamento_id) || "");
@@ -17891,9 +17888,9 @@ function linhaDia(it){
       horaEscolhida(it) && atendimentosHoje(eu.id).some(a=>a.hora===horaEscolhida(it)) ? "mesmo horário de atendimento" : ""].filter(Boolean).join(" · ");
     const fatTf = it.fatal || tc.natureza==="fatal";
     return `<li class="cartao pzc-lin md-lin md-tf pzc-c-${NAT_COR[nat]}${d && d<hj?" pzc-venc":""}" data-cli="${cli.id}" data-casos="${k.id}" data-tq="${tc.id}"${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    <span class="md-circ">${podeGravarCaso() && (!(soAnotacao() || tc.repetir) || tc.colaborador_id===eu.id) ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" ${tc.repetir ? `title="Concluir esta rodada" aria-label="Concluir esta rodada da tarefa que repete, de ${esc(cli.nome)}"` : juntos.length>1 ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa de ${esc(cli.nome)}, para todos os atribuídos"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa de ${esc(cli.nome)}"`}></button>` : `<i aria-hidden="true"></i>`}</span>
     ${caixaDia}
     <span class="pzc-o"><b class="pzc-t" title="${esc(cli.nome + (oq ? " · "+oq : ""))}">${esc(cli.nome)}</b>${subTf || fatTf ? `<span class="pzc-sub">${fatTf ? `<b class="md-fatal">Prazo fatal</b>${subTf ? " · " : ""}` : ""}${esc(subTf)}</span>` : ""}</span>
+    <span class="pzc-nat"></span>
     <span class="pzc-quem md-tf-avs">${/* cada linha é de uma pessoa: o avatar é o dela, e os outros vão no "com X" */""}${avPz(tc.colaborador_id)}</span>
     <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
     <span class="md-sec" hidden>${sec}</span>
@@ -17903,8 +17900,7 @@ function linhaDia(it){
     ${caixaDia}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
-    <span class="md-est">${/* F1338 · o círculo conclui a tarefa do CRM na própria linha, para todos os atribuídos, como no Microsoft To Do */""}${tc && k && !tc.concluida_em && podeGravarCaso() && (!soAnotacao() || tc.colaborador_id===eu.id)
-      ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" ${tc.repetir ? `title="Concluir esta rodada" aria-label="Concluir esta rodada da tarefa que repete"` : tc.andamento_id ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa"`}></button>` : ""}${estrelaDaLinha(k, t, cli)}</span>
+    <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
     <span class="md-sec" hidden>${sec}</span>
   </li>`;
 }
@@ -67982,15 +67978,6 @@ async function tqAbrirTarefa(casoId, tid){
   if(!_TQ.has(casoId)) await tqCarregar(k);
   const r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===tid || (x.ids||[]).includes(tid));
   if(r) tqAbrir(casoId, r.id);
-}
-// o círculo da linha do Meu Dia: conclui de uma vez, para todos os atribuídos, com o Desfazer (F1338); o Resultado e o próximo passo ficam no círculo do cartão
-async function mdConcluirTarefa(casoId, tid){
-  const k = D.casoPorId.get(casoId); if(!k) return;
-  // o mesmo núcleo do painel (concluirDeVez): baixa o prazo fatal, o aviso da perícia, as menções e anota o ✔ ao To Do
-  if(_tqConcluindo.has(tid)) return; _tqConcluindo.add(tid);   // o clique duplo não conclui duas vezes
-  try{ await concluirDeVez(tid, ""); }finally{ _tqConcluindo.delete(tid); }
-  await tqCarregar(k);
-  if(!clienteAberto && document.querySelector(".md-lista")) render();
 }
 // quem pediu a tarefa fica sabendo da resposta, da conclusão e da data nova (pela caixa de menções)
 function tqAvisarAutor(k, r, texto){
