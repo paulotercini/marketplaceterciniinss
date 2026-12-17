@@ -53,7 +53,7 @@ export const nadaARetomar = (t: string) => /^\W*nada a retomar\W*$/i.test(String
 export function segredoConfere(recebido: string, segredo: string) {
   return !!segredo && recebido.length === segredo.length && [...recebido].reduce((d, ch, i) => d | (ch.charCodeAt(0) ^ segredo.charCodeAt(i)), 0) === 0;
 }
-const MODELO = env("ZAP_ASSISTENTE_MODELO") || "claude-haiku-5-5";
+const MODELO = env("ZAP_ASSISTENTE_MODELO") || "claude-sonnet-5-5";
 // 17.12, Paulo: resumos (Resumo e Anotar) com Sonnet 5.5; sugestões e rascunhos seguem no MODELO
 const MODELO_RESUMO = env("ZAP_RESUMO_MODELO") || "claude-sonnet-5-5";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };

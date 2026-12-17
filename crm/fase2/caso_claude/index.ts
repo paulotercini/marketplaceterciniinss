@@ -12,9 +12,9 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const ANON = env("SUPABASE_ANON_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("CASO_CLAUDE_MODELO") || "claude-haiku-5-5";
+const MODELO = env("CASO_CLAUDE_MODELO") || "claude-sonnet-5-5";
 // F1095 · a barra Pergunte à IA pede resposta rápida (Paulo, 05.12): modelo rápido e esforço baixo
-const MODELO_RAPIDO = env("CASO_CLAUDE_MODELO_RAPIDO") || "claude-haiku-5-5";
+const MODELO_RAPIDO = env("CASO_CLAUDE_MODELO_RAPIDO") || "claude-sonnet-5-5";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 
@@ -92,7 +92,7 @@ export function corpo(pedido: string, historico: { papel: string; texto: string 
   if (msgs.length && msgs[msgs.length - 1].role === "user") msgs.pop(); // pergunta sem resposta não volta
   msgs.push({ role: "user", content: pedido });
   return {
-    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido ? 2000 : resumo ? 1500 : 16000, fallbacks: "default",
+    model: rapido ? MODELO_RAPIDO : MODELO, max_tokens: rapido || resumo ? 4000 : 16000, fallbacks: "default",
     ...(rapido || resumo ? {} : { thinking: { type: "adaptive" } }), output_config: { effort: rapido || resumo ? "low" : "medium" },
     system: corrigir ? SISTEMA_CORRIGIR : rapido ? SISTEMA_RAPIDO : resumo ? SISTEMA_RESUMO : SISTEMA,
     mcp_servers: [{ type: "url", url: `${URL_SB}/functions/v1/mcp-crm`, name: "crm", authorization_token: token }],

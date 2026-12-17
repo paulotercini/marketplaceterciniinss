@@ -37,7 +37,7 @@ for (const linha of (fs.existsSync(path.join(__dirname, '.env'))
 const BASE = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const CHAVE = process.env.SUPABASE_SERVICE_KEY || '';
 const BALDE = process.env.BUCKET || 'anexos';
-const MODELO = process.env.CRPS_MODELO || 'claude-haiku-5-5';
+const MODELO = process.env.CRPS_MODELO || 'claude-sonnet-5-5';
 const log = (...a) => console.log(...a);
 
 async function sb(caminho, opts = {}) {
