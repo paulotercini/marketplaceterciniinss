@@ -214,13 +214,13 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     annotations: leitura,
   }, async ({ caso_id, limite, busca }) => {
     const filtro = busca ? `&texto=ilike.*${enc(busca)}*` : "";
-    const as = await db(`andamentos?select=criado_em,origem,autor_id,texto,vale_ate,validade&caso_id=eq.${caso_id}&excluir=is.false${filtro}&order=criado_em.desc&limit=${limite}`);
+    const as = await db(`andamentos?select=id,criado_em,origem,autor_id,texto,vale_ate,validade&caso_id=eq.${caso_id}&excluir=is.false${filtro}&order=criado_em.desc&limit=${limite}`);
     const out = [];
     // F1258 · o fato do Indicar vale até uma data ou até o próximo andamento do portal: a leitura diz isso, e não o dá como atual
     const vale = (a: { vale_ate?: string | null; validade?: string | null }) => a.vale_ate
       ? (Date.parse(a.vale_ate) <= Date.now() ? "vencido" : `vale até ${new Date(Date.parse(a.vale_ate) - 1).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`)
       : a.validade === "situacao" ? "vale até chegar andamento novo do portal" : "";
-    for (const a of as) out.push({ em: new Date(a.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
+    for (const a of as) out.push({ anotacao_id: a.id, em: new Date(a.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
       fonte: a.origem || "app", autor: await nomeCol(a.autor_id), texto: a.texto, ...(vale(a) ? { validade: vale(a) } : {}) });
     return texto(out.length ? out : "Nenhuma anotação neste caso" + (busca ? ` com "${busca}".` : "."));
   });
@@ -487,7 +487,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("criar_tarefa", {
     title: "Criar tarefa no caso ou na ficha",
-    description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'. Se a tarefa nova substitui outra aberta do caso (nova versão, novo pedido sobre o mesmo assunto), informe substitui com o tarefa_id da antiga (tarefas_caso): a antiga recebe baixa e não fica ao lado da nova.",
+    description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'. Se a tarefa nova substitui outra aberta do caso (nova versão, novo pedido sobre o mesmo assunto), informe substitui com o tarefa_id da antiga (tarefas_caso): a antiga recebe baixa e não fica ao lado da nova. Para a tarefa que nasce de uma anotação (o + Tarefa do CRM), informe anotacao_id (de anotacoes_caso): a tarefa fica como resposta '↳' sob ela.",
     inputSchema: z.object({
       caso_id: ID.optional(),
       cliente_id: ID.optional().describe("cliente sem caso: a tarefa fica pendente nas anotações da ficha"),
@@ -497,9 +497,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       revisor: z.string().optional().describe("quem revisa: nome ou inicial"),
       natureza: z.enum(["compromisso", "lembrete"]).default("compromisso"),
       substitui: ID.optional().describe("tarefa_id da tarefa aberta do mesmo caso que esta substitui; a antiga recebe baixa"),
+      anotacao_id: ID.optional().describe("anotacao_id (de anotacoes_caso) a que a tarefa responde: nasce como '↳' sob essa anotação, como o + Tarefa do CRM"),
+      importante: z.boolean().default(false).describe("marca a tarefa com a estrela Importante para quem faz"),
     }),
     annotations: escrita,
-  }, async ({ caso_id, cliente_id, o_que, data, para, revisor, natureza, substitui }) => {
+  }, async ({ caso_id, cliente_id, o_que, data, para, revisor, natureza, substitui, anotacao_id, importante }) => {
     const dia = isoDe(data);
     if (!dia) return texto(`Data "${data}" inválida; use AAAA-MM-DD ou DD/MM/AAAA. Nada foi gravado.`);
     if (dia < hojeSP()) return texto(`A data ${br(dia)} já passou. Nada foi gravado.`);
@@ -513,6 +515,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (revisor && !rev) return texto(`Não achei colaborador ativo "${revisor}" para revisar. Nada foi gravado.`);
     if (!caso_id) {   // F1164 · sem caso: nota pendente da ficha com data e atribuídos, como a do Escrever
       if (!cliente_id) return texto("Informe caso_id ou cliente_id; nada foi gravado.");
+      if (anotacao_id) return texto("anotacao_id exige o caso_id da anotação; nada foi gravado.");
       const ids = [...execs.map((c) => c.id), ...(rev && !execs.some((x) => x.id === rev.id) ? [rev.id] : [])];
       const c = await anotarNaFicha(cliente_id, { texto: o_que.trim(), pendente: true, lembrar_em: dia, atribuidos: ids });
       if (!c) return texto("Cliente não encontrado; nada foi gravado.");
@@ -526,9 +529,12 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (substitui && !velha) return texto("A tarefa a substituir não está aberta neste caso (confira o tarefa_id em tarefas_caso). Nada foi gravado.");
     if (velha?.natureza === "fatal") return texto("Prazo fatal não é substituído por aqui; dê a baixa dele pelo CRM. Nada foi gravado.");
     if (velha && robo && velha.atribuido_por !== eu.id) return texto("Nesta conta só se substitui tarefa criada por ela mesma. Nada foi gravado.");
-    const a = await anotar(caso_id, o_que, { ao_todo: true });
-    const linhas = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
-      lembrar_em: dia, natureza, papel: "executa" }));
+    // F1341 · + Tarefa no conector: o "↳" responde à anotação; todo_sync verdadeiro como no CRM (a ponte leva a linha ao To Do)
+    const mae = anotacao_id ? (await db(`andamentos?select=id,caso_id&id=eq.${anotacao_id}&excluir=is.false`))[0] : null;
+    if (anotacao_id && mae?.caso_id !== caso_id) return texto("A anotação não é deste caso (confira o anotacao_id em anotacoes_caso). Nada foi gravado.");
+    const a = mae ? await anotar(caso_id, `↳ ${o_que.trim()}`, { responde_a: mae.id, todo_sync: true }) : await anotar(caso_id, o_que, { ao_todo: true });
+    const linhas: Record<string, unknown>[] = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
+      lembrar_em: dia, natureza, papel: "executa", ...(importante ? { importante } : {}) }));
     if (rev && !execs.some((x) => x.id === rev.id))
       linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa" });
     try { await db("andamento_tarefas", linhas); }
@@ -543,7 +549,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     const outras = [...new Map(abertas.filter((t: any) => t.andamento_id !== velha?.andamento_id).map((t: any) => [t.andamento_id, t.lembrar_em])).values()];
     if (outras.length) fim += ` O caso segue com ${outras.length} outra(s) tarefa(s) aberta(s) (${outras.map((d) => br(String(d))).join(", ")}); se esta substitui alguma delas, dê baixa na antiga.`;
-    return texto(`Tarefa criada no caso "${k.titulo}" de ${k.cliente} para ${br(dia)}: ${execs.map((c) => c.nome).join(", ")}`
+    return texto(`Tarefa criada no caso "${k.titulo}" de ${k.cliente} para ${br(dia)}${mae ? ", em resposta à anotação" : ""}: ${execs.map((c) => c.nome).join(", ")}`
       + (rev && !execs.some((x) => x.id === rev.id) ? `, com revisão de ${rev.nome}` : "") + `. Atribuída por ${eu.nome}.` + fim);
   });
 

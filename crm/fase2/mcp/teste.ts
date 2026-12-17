@@ -166,6 +166,20 @@ conf("F1205 · anotação e tarefa ditadas ao conector vão ao To Do", nova.ao_t
   conf("F1223 · a tarefa de dois atribuídos aparece uma vez na agenda, com os dois nomes", item.length === 1 && item[0].quem.includes(", ") && item[0].tarefa_ids.length === 2);
   conf("F1223 · substituir tarefa que não está aberta não grava", /não está aberta/.test(await call("criar_tarefa", { caso_id: CASO, o_que: "Outra versão", data: amanha, substitui: tfs[0].id })));
 }
+{ // F1341 · + Tarefa no conector: a tarefa nasce como "↳" sob a anotação, com todo_sync e a estrela
+  const notasJ = JSON.parse(await call("anotacoes_caso", { caso_id: CASO }));
+  const mae = notasJ.find((n: any) => n.texto === "Cliente trouxe as notas de produtor.");
+  const t0b = nTf();
+  const rt = await call("criar_tarefa", { caso_id: CASO, o_que: "Conferir as notas de produtor", data: amanha, para: ["A"], anotacao_id: mae?.anotacao_id, importante: true });
+  const f = T.andamentos.at(-1), novas = T.andamento_tarefas.slice(t0b);
+  conf("F1341 · anotacoes_caso traz o anotacao_id", !!mae?.anotacao_id);
+  conf("F1341 · criar_tarefa com anotacao_id grava o ↳ sob a anotação, fora do ao_todo, com a estrela", /em resposta à anotação/.test(rt) && f.texto === "↳ Conferir as notas de produtor"
+    && f.responde_a === mae.anotacao_id && f.todo_sync === true && !f.ao_todo && novas.length === 1 && novas[0].andamento_id === f.id && novas[0].importante === true);
+  const a9 = nAnd();
+  const rx = await call("criar_tarefa", { caso_id: "b0000000-0000-0000-0000-000000000002", o_que: "Outro caso", data: amanha, anotacao_id: mae.anotacao_id });
+  const ry = await call("criar_tarefa", { cliente_id: "c0000000-0000-0000-0000-000000000002", o_que: "Sem caso", data: amanha, anotacao_id: mae.anotacao_id });
+  conf("F1341 · anotação de outro caso ou sem caso_id não grava", /não é deste caso/.test(rx) && /exige o caso_id/.test(ry) && nAnd() === a9);
+}
 const a1 = nAnd(), t1 = nTf();
 const r3 = await call("criar_tarefa", { caso_id: CASO, o_que: "Algo atrasado", data: "2020-01-01" });
 const r4 = await call("criar_tarefa", { caso_id: CASO, o_que: "Para ninguém", data: amanha, para: ["Zé"] });

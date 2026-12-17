@@ -81,7 +81,7 @@ function tarefaImportante(k){ return ((D.tarefasPorCaso && D.tarefasPorCaso.get(
 
 // a anotação de origem sem o ícone e o selo [PRAZO ...] do início
 function tqDaAnotacao(r){
-  const t = ((r.andamentos && r.andamentos.texto) || "").split("\n")[0].replace(/^[^\p{L}\p{N}\[]*(\[[^\]]*\]\s*)?/u, "").trim();
+  const t = ((r.andamentos && r.andamentos.texto) || "").replace(/^WhatsApp · [^\n]*\n/, "").split("\n")[0].replace(/^[^\p{L}\p{N}\[]*(\[[^\]]*\]\s*)?/u, "").trim();
   return (t.split(/(?<=[.;!?])\s/)[0].replace(/[.;]$/, "") || "Tarefa da anotação").slice(0, 120);   // a primeira frase
 }
 function tqDataLinha(iso){
@@ -321,9 +321,10 @@ function pessoasQueFazem(){
 }
 const TD_MODELOS = ["Ligar para o cliente", "Pedir documento", "Protocolar", "Conferir o CNIS"];
 let _tdGravando = false;
-async function tarefaDaAnotacao(casoId, andId){
+// F1341 · a0: a anotação recém-gravada fora da ficha (o Anotar do WhatsApp), que não está nas listas da memória
+async function tarefaDaAnotacao(casoId, andId, a0){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso() || (typeof semAnotar==="function" && semAnotar()) || _tdGravando) return;
-  const a = (D._andsFicha||[]).find(x=>x.id===andId) || (D.and30||[]).find(x=>x.id===andId);
+  const a = (D._andsFicha||[]).find(x=>x.id===andId) || (D.and30||[]).find(x=>x.id===andId) || (a0 && a0.id===andId ? a0 : null);
   const au = a && D.colPorId.get(a.autor_id), gente = pessoasQueFazem();
   const atr = (D.atrDoCaso && D.atrDoCaso.get(casoId)) || [];
   const pad = gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id;
@@ -407,4 +408,37 @@ function tqAvisarAutor(k, r, texto){
 // o Desfazer da conclusão ou da data retira o aviso que ficou sem valor
 async function tqApagarAviso(p){
   const id = await p; if(id) api(`/rest/v1/mencoes?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}).catch(()=>{});
+}
+
+// F1341 · etapa 2 (protótipo aprovado): o Atribuir a e o Próximo passo saem do Escrever depois de 04/01/2027 se a contagem
+// confirmar que a equipe passou ao + Tarefa. A contagem lê as tarefas criadas, sem registro novo: o "↳" com responde_a é o
+// + Tarefa (na ficha, no WhatsApp e no conector), "WhatsApp · manual" é o Retorno do Anotar, e o resto do app é o Escrever.
+function caminhoDaTarefa(a){
+  if(!a || (a.origem && a.origem!=="app")) return null;   // a ponte e as importações não contam
+  const t = String(a.texto||"");
+  if(/^mcp:/.test(a.origem_id||"")) return "conector";
+  if(/^↳ /.test(t) && a.responde_a) return "tarefa";
+  if(/^WhatsApp · /.test(t)) return "whatsapp";
+  return "escrever";
+}
+const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuir a e Próximo passo)", whatsapp:"Retorno do Anotar no WhatsApp", conector:"Conector do Claude"};
+function cfgUsoTarefas(){
+  return `<div class="cfg-linha"><b>Uso das tarefas</b>
+      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias, para decidir após 04/01 a retirada do Atribuir a e do Próximo passo do Escrever.</span>
+      <button class="btn-rap" onclick="contarUsoTarefas()">Contar</button></div>`;
+}
+async function contarUsoTarefas(){
+  const el = document.getElementById("cfg-uso-tf"); if(!el) return;
+  el.textContent = "Contando…";
+  let ts;
+  try{ ts = await api(`/rest/v1/andamento_tarefas?select=andamento_id,atribuido_por,natureza,andamentos(texto,origem,origem_id,responde_a)&criado_em=gte.${somaDias(hoje(),-30)}&natureza=neq.fatal&limit=5000`) || []; }
+  catch(e){ el.textContent = "Não foi possível contar agora."; return; }
+  const n = {}, porPessoa = new Map(), vistos = new Set();   // uma tarefa de dois atribuídos conta uma vez
+  for(const t of ts){
+    const c = caminhoDaTarefa(t.andamentos); if(!c || vistos.has(t.andamento_id)) continue;
+    vistos.add(t.andamento_id); n[c] = (n[c]||0) + 1;
+    const p = porPessoa.get(t.atribuido_por) || {}; p[c] = (p[c]||0) + 1; porPessoa.set(t.atribuido_por, p);
+  }
+  const linha = o => Object.keys(USO_ROT).filter(c=>o[c]).map(c=>`${USO_ROT[c]} ${o[c]}`).join(" · ") || "nenhuma";
+  el.innerHTML = `${esc(linha(n))}${[...porPessoa].map(([id, o])=>`<br>${esc(((D.colPorId.get(id)||{}).nome||"Sem autor").split(" ")[0])}: ${esc(linha(o))}`).join("")}`;
 }
