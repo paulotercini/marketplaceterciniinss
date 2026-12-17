@@ -1621,7 +1621,7 @@ async function resumirAnotZap(){
   if(!r || r.erro){ a.fase = "sel"; pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); return aviso("O resumo não saiu: "+String((r&&r.erro)||"").slice(0,120)); }
   a.r = {...r, caso_id:a.caso}; a.fase = "res"; repintarAnotZap();   // o caso é o do botão clicado
 }
-// F1341 · comTarefa: o "+ Tarefa" grava a anotação sem o Retorno e abre a janela do + Tarefa (F1338) sobre ela
+// F1342 · comTarefa: o "+ Tarefa" grava a anotação sem o Retorno e abre a janela do + Tarefa (F1338) sobre ela
 async function gravarAnotZap(comTarefa){
   const a = zapAnot; if(!a || !a.r || a.gravando) return;   // o clique duplo não grava a anotação duas vezes
   const casoId = a.r.caso_id, texto = String(a.r.texto||"").trim(), data = comTarefa ? "" : a.r.retorno || "";

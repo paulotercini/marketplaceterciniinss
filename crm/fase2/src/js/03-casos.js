@@ -1106,7 +1106,7 @@ function dbTarefasDoCaso(k){
   for(const t of D.tarefasPorCaso.get(k.id)||[]) m.set(t.id, t);
   return [...m.values()];
 }
-// F1341 · a faixa da tarefa sob a anotação, no desenho do protótipo: "Tarefa · 18/12 · [A] o que fazer"; concluída, verde com ✓
+// F1342 · a faixa da tarefa sob a anotação, no desenho do protótipo: "Tarefa · 18/12 · [A] o que fazer"; concluída, verde com ✓
 function dbTfsHtml(k, notaId, notas){
   const ts = dbTarefasDoCaso(k);
   return notas.filter(a=>a.responde_a===notaId && /^↳ /.test(a.texto||"")).map(f=>{
@@ -1300,7 +1300,7 @@ function abrirPainelCli(el){
   pcliMontar(); setTimeout(armarVoltar, 0);   // F828 · o voltar fecha o painel
 }
 function fecharPainelCli(){ if(_pcli) setTimeout(armarVoltar, 0);
-  // F1341 · o foco volta à linha de onde o painel abriu (teclado)
+  // F1342 · o foco volta à linha de onde o painel abriu (teclado)
   const vo = _pcli && _pcli.volta, vq = _pcli && _pcli.tq && _pcli.tq.r && _pcli.tq.r.id, foi = vo && document.getElementById("pcli")?.contains(document.activeElement); _pcli = null; document.body.classList.remove("pcli-aberto"); document.getElementById("pcli")?.remove(); document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on"));
   // a linha do cartão é redesenhada pelas ações do painel: procura a mesma de novo pelo id da tarefa
   const alvo = foi && (vo.isConnected ? vo : vq ? document.querySelector(`.tq-it[data-tq="${CSS.escape(vq)}"] .tq-dsc`) : null); if(alvo) alvo.focus({preventScroll:true}); }
@@ -1323,19 +1323,19 @@ async function pcliMontar(){
   document.body.classList.add("pcli-aberto");
   const tel = telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0];
   const atr = k ? (D.atrDoCaso.get(k.id)||[]) : [], resp = (it && it.tc ? (it.tc.quem || [it.tc.colaborador_id]) : atr).map(id=>D.colPorId.get(id)).filter(Boolean);
-  // F1341 · a recepção e o estagiário concluem a tarefa recebida, mas não reagendam (protótipo aprovado)
+  // F1342 · a recepção e o estagiário concluem a tarefa recebida, mas não reagendam (protótipo aprovado)
   const venc = it && it.data && it.data < hoje(), mov = it && reagendavel(it);
   const lista = k ? (listaDe(k)!=="—" ? listaDe(k).replace(/^\S+\s/,"") : NOME_FASE[k.fase]||"") : "";
   const dado = (rot, val, extra="") => `<div class="pcl-d"><span class="pcl-r">${rot}</span><span class="pcl-v">${val}</span>${extra}</div>`;
   const tipo = !it ? "" : it.fatal ? "Prazo fatal" : it.selo==="Volta à fila" ? "Prazo do Microsoft To Do" : it.selo || "Prazo do Microsoft To Do";
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))], ["+7 dias", maisDias(7)]];   // F1338 · +7 dias
-  // F1341 · a tarefa do CRM abre o painel próprio do protótipo aprovado: Tarefa no topo, com Concluir, Data e Responder;
+  // F1342 · a tarefa do CRM abre o painel próprio do protótipo aprovado: Tarefa no topo, com Concluir, Data e Responder;
   // o cliente, quem faz, a lista e as anotações seguem abaixo. A tarefa de prazo fatal traz o selo Prazo fatal no topo; a linha
   // do To Do e o prazo da anotação sem tarefa continuam no quadro Prazo
   // o rascunho do Responder (com o foco e o cursor) só volta se o painel continua na mesma tarefa
   const tf = !!(tq && it && it.tc && (it.tc.ids||[]).length), tx0 = tf && p.dataset.tq===String(tq.r && tq.r.id) ? p.querySelector(".pcl-tf .pcl-rsp-tx") : null;
   const rasc = tx0 ? tx0.value : "", foco = !!tx0 && document.activeElement===tx0, cur = tx0 ? tx0.selectionStart : 0;
-  // F1341 · foco (teclado): abrir leva o foco ao painel; redesenhar devolve o foco ao mesmo botão do painel
+  // F1342 · foco (teclado): abrir leva o foco ao painel; redesenhar devolve o foco ao mesmo botão do painel
   const ae = document.activeElement, chaveF = x => [x.dataset.pc||"", x.dataset.data||x.dataset.id||"", x.dataset.l||"", String(x.className).replace(/\b(on|sel)\b/g,"").replace(/\s+/g," ").trim()].join("|");   // o botão que liga e desliga (on, sel) é o mesmo
   const chave = p.contains(ae) && ae!==tx0 && ae.dataset ? chaveF(ae) : "", abriu = _pcli.abriu; _pcli.abriu = false;
   p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
@@ -1573,7 +1573,7 @@ async function pcliAtribTarefa(id){
   const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar();
 }
 async function pcliReagendar(p, d){ const tc0 = _pcli && _pcli.tq && p._it && p._it.tc, antes = tc0 && tc0.lembrar_em;
-  // F1341 · o texto já escrito no Responder vira o motivo da data nova, na conversa da tarefa e no aviso a quem pediu
+  // F1342 · o texto já escrito no Responder vira o motivo da data nova, na conversa da tarefa e no aviso a quem pediu
   const tq = _pcli && _pcli.tq, tx = tc0 && p.querySelector(".pcl-tf .pcl-rsp-tx"), mot = tx ? tx.value.trim() : "";
   let av = null, desfazNota = null;
   await extReagendar(p, d, ()=>{ tqApagarAviso(av); if(desfazNota) desfazNota(); });
@@ -1582,7 +1582,7 @@ async function pcliReagendar(p, d){ const tc0 = _pcli && _pcli.tq && p._it && p.
     if(mot && tq) try{ desfazNota = await notaNoCaso(p._it.k, `🗓 Data mudada de ${fmtBarra(antes).slice(0,5)} para ${fmtBarra(d).slice(0,5)}. Motivo: ${mot}`, tq.a && tq.a.id); tq.conv = null; tx.value = ""; }catch(e){}
   }
   if(_pcli && _pcli.tq && p._it && p._it.k) await tqCarregar(p._it.k); if(p._it && p._it.tc) p._it.data = p._it.tc.lembrar_em; else if(p._it && p._it.k && _pcli && _pcli.tq && !p._it.fatal) p._it.data = p._it.k.prazo || p._it.data; pcliMontar(); }   // a data da tarefa mudou: o painel mostra a nova
-// F1341 · o painel da tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026)
+// F1342 · o painel da tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026)
 function pclTarefa(tq, it, mov){
   const r = it.tc, d = it.data, a = tq.a, mae = tq.mae;
   const nome = id => id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
@@ -1621,7 +1621,7 @@ async function pclTfCarregar(tq){
   tq.conv = rs.filter(x=>x.responde_a===tq.a.id && !/^↳ /.test(x.texto||""));
   if(_pcli && _pcli.tq===tq) pcliMontar();
 }
-// F1341 · o Esc do painel não fecha a ficha do cliente junto: este ouvinte vem antes do da ficha (41-agenda) e engole a tecla.
+// F1342 · o Esc do painel não fecha a ficha do cliente junto: este ouvinte vem antes do da ficha (41-agenda) e engole a tecla.
 // Na bolha, e não na captura: o campo em edição, a paleta, o ⋯ e o processo inteiro tratam o Esc deles antes; o quadro da etapa também
 document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || !_pcli || modalAberto() || document.querySelector("details.tl-mais[open], .tr-pnl")) return;
   e.stopImmediatePropagation(); e.preventDefault();

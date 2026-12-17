@@ -770,7 +770,7 @@ async function fecharTarefa(id){
 async function concluirDeVez(id, txt, prot){
   const t=(D.tarefasFicha||[]).find(x=>x.id===id)
        || [...(D.tarefasPorCaso||new Map()).values()].flat().find(x=>x.id===id);
-  if(!t || t.concluida_em) return;   // F1341 · o segundo clique antes do redesenho não conclui de novo (nova anotação, aviso e rodada)
+  if(!t || t.concluida_em) return;   // F1342 · o segundo clique antes do redesenho não conclui de novo (nova anotação, aviso e rodada)
   txt=(txt||"").trim(); prot=(prot||"").replace(/\D/g,"");
   // F247 · o clique único escreve o que foi feito, pelo pedido da tarefa (o pedido de fora da ficha vem do banco)
   if(!txt && t.natureza!=="lembrete" && t.papel!=="revisa"){

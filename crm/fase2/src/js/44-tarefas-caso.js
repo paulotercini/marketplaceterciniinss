@@ -99,7 +99,7 @@ function tqAvatar(id){
   return co ? `<span class="tq-av" style="--cor-eq:${co.cor}" title="${esc(co.nome)}">${esc(co.inicial)}</span>` : `<span></span>`;
 }
 
-// F1341 · a linha no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): círculo de concluir, caixa do dia, o que fazer em
+// F1342 · a linha no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): círculo de concluir, caixa do dia, o que fazer em
 // negrito com "pedido por X em dd/mm" embaixo e quem faz à direita; o clique na linha abre a tarefa (Concluir, Data e Responder)
 function tqLinha(casoId, r, feita){
   const fat = r.natureza==="fatal", todo = r.natureza==="todo", k = D.casoPorId.get(casoId);
@@ -143,7 +143,7 @@ function tqDesenhar(casoId){
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;
 }
 // F1180 · o caso em formação ganha o Tarefa do cartão; F1254 · + Tarefa em todo caso; F1285 · prazo fatal, repetir e providências.
-// F1341 · a mesma janela da tarefa da anotação, no desenho do protótipo: sem anotação, a tarefa vira a anotação do caso
+// F1342 · a mesma janela da tarefa da anotação, no desenho do protótipo: sem anotação, a tarefa vira a anotação do caso
 function novaTarefaPreCaso(casoId){ return tarefaDaAnotacao(casoId, null); }
 // F1228 · o caso de incapacidade encerrado que segue em acompanhamento (documento médico, nova providência): o caso fica
 // encerrado e nasce um pré-caso ligado a ele (de_caso), com a tarefa na data; o cliente volta a ativo. A tarefa não vai
@@ -196,7 +196,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
     if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render();
   };
   try{
-    // F1338 · na que repete, quem clica conclui a própria linha da rodada; F1341 · o prazo fatal conclui pelo mesmo núcleo do Meu Dia
+    // F1338 · na que repete, quem clica conclui a própria linha da rodada; F1342 · o prazo fatal conclui pelo mesmo núcleo do Meu Dia
     // (concluirDeVez), que baixa o prazo do caso e devolve o caso à lista de onde veio, com Desfazer
     if(feita && r && (r.repetir || r.natureza==="fatal")){ if(_tqConcluindo.has(r.id)) return; _tqConcluindo.add(r.id);
       try{ const alvo = r.ids[r.quem.indexOf(eu.id)] || r.ids[0] || id;
@@ -246,7 +246,7 @@ function tqMarcar(texto, iso){
 }
 
 // F1259 · a janela da conclusão: resultado em uma linha (opcional) e o próximo passo, com a mesma pessoa
-// F1341 · no desenho do protótipo: "o que fazer · vale para você e Marcos", Resultado e as pílulas Nenhum, Amanhã, +7 e +30
+// F1342 · no desenho do protótipo: "o que fazer · vale para você e Marcos", Resultado e as pílulas Nenhum, Amanhã, +7 e +30
 function tqPedirPasso(r, jaAnotou){
   const nome = id => id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
   const vale = r.repetir ? "vale para a sua rodada" : (r.quem||[]).length ? `vale para ${[...new Set(r.quem)].map(nome).join(" e ")}` : "";
@@ -262,7 +262,7 @@ function tdPasso(b){
   i.value = b.dataset.d;
   document.querySelectorAll("#modal .td-px").forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", String(x===b)); });
 }
-// F1341 · as linhas da tarefa com o caminho de origem (contagem do uso); banco ainda sem a coluna (a migração sobe junto), grava sem ele
+// F1342 · as linhas da tarefa com o caminho de origem (contagem do uso); banco ainda sem a coluna (a migração sobe junto), grava sem ele
 async function postTarefas(linhas){
   const post = ls => api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify(ls)});
   try{ return await post(linhas) || []; }
@@ -304,9 +304,9 @@ function pessoasQueFazem(){
 }
 const TD_MODELOS = ["Ligar para o cliente", "Pedir documento", "Protocolar", "Conferir o CNIS"];
 let _tdGravando = false;
-// F1341 · o dia na pílula, como no protótipo: "qui 17"
+// F1342 · o dia na pílula, como no protótipo: "qui 17"
 const tdSem = d => new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","");
-// F1341 · a janela da tarefa no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): pílulas claras com o dia, quem faz
+// F1342 · a janela da tarefa no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): pílulas claras com o dia, quem faz
 // em pílulas, Mais recolhido (Importante, Prazo fatal, Repetir) e a frase em faixa verde. Serve à anotação (andId) e ao + Tarefa
 // do cartão (sem anotação: a tarefa vira a anotação do caso, com as providências). a0: a anotação recém-gravada fora da ficha.
 // p0: data e quem já escolhidos em outra porta (Anotar do WhatsApp), para a janela abrir com eles; devolve true quando gravou
@@ -449,21 +449,21 @@ async function tqApagarAviso(p){
   const id = await p; if(id) api(`/rest/v1/mencoes?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}).catch(()=>{});
 }
 
-// F1341 · etapa 2 (protótipo aprovado): o Atribuir a e o Próximo passo saem do Escrever depois de 04/01/2027 se a contagem
+// F1342 · etapa 2 (protótipo aprovado): o Atribuir a e o Próximo passo saem do Escrever depois de 04/01/2027 se a contagem
 // confirmar que a equipe passou ao + Tarefa. Cada porta grava o caminho na linha da tarefa (andamento_tarefas.caminho, desde a
-// versão 15.96); as tarefas antigas e as das rotinas ficam sem caminho e não contam.
+// versão 15.97); as tarefas antigas e as das rotinas ficam sem caminho e não contam.
 const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuir a e Próximo passo)", rapida:"Anotação rápida com data",
   whatsapp:"Retorno do Anotar no WhatsApp", passo:"Próximo passo do Concluir", conector:"Conector do Claude"};
 function cfgUsoTarefas(){
   return `<div class="cfg-linha"><b>Uso das tarefas</b>
-      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.96, de 17/12/2026), para decidir após 04/01 a retirada do Atribuir a e do Próximo passo do Escrever.</span>
+      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.97, de 17/12/2026), para decidir após 04/01 a retirada do Atribuir a e do Próximo passo do Escrever.</span>
       <button class="btn-rap" onclick="contarUsoTarefas()">Contar</button></div>`;
 }
 async function contarUsoTarefas(){
   const el = document.getElementById("cfg-uso-tf"); if(!el) return;
   el.textContent = "Contando…";
   let ts;
-  // F1341 · paginado: o Supabase devolve no máximo 1000 linhas por vez
+  // F1342 · paginado: o Supabase devolve no máximo 1000 linhas por vez
   try{ ts = await todas("andamento_tarefas", `select=andamento_id,atribuido_por,caminho,criado_em&caminho=not.is.null&criado_em=gte.${somaDias(hoje(),-30)}&natureza=neq.fatal&order=criado_em,id`) || []; }
   catch(e){ el.textContent = "Não foi possível contar agora."; return; }
   const n = {}, porPessoa = new Map(), vistos = new Set();

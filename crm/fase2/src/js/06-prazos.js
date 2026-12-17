@@ -888,7 +888,7 @@ function linhaDia(it){
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
   const caixaDia = visao==="meudia" && d===hj && (it.tc || minhaVisao()) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small>${(h=>h?`<small class="md-hora-pl">${h}</small>`:"")(horaDoItem(it))}</span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`;
-  // F1341 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): círculo à esquerda, o dia (ou a hora do
+  // F1342 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): círculo à esquerda, o dia (ou a hora do
   // Meu Dia), o cliente em negrito com "o que fazer · pedido por X em dd/mm" embaixo e quem faz à direita; o clique abre a tarefa
   if(tc && k && cli && !tc.concluida_em){
     const tx = String(tc.titulo || textoDoAndamento(tc.andamento_id) || "");
@@ -1127,7 +1127,7 @@ function renderAgendaV10(qual){
 let _reagVenc = [], _semMovLote = {};   // F862 · os casos sem movimento de cada seção (Sem novidade em lote)
 function reagendavel(i){
   if(i.fatal || i.prazo || i.ev || i.evPassado || i.pg) return false;
-  // F1341 · a recepção não troca a data da tarefa do CRM: quem pediu é quem a troca (Vencidas, Prazos, calendário, painel e barra)
+  // F1342 · a recepção não troca a data da tarefa do CRM: quem pediu é quem a troca (Vencidas, Prazos, calendário, painel e barra)
   if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em && !(typeof soAnotacao==="function" && soAnotacao());
   if(i.t) return !i.t.virtual && !!i.t.id;
   return !!i.k && (i.selo==="Volta à fila" || i.selo==="Prazo do Microsoft To Do");
@@ -1177,7 +1177,7 @@ async function aplicarReagendar(data){
     if(i.tc) avTc.push([i.tc, i.tc.caso_id ? D.casoPorId.get(i.tc.caso_id) : i.k, ant]);
   }
   const r = await Promise.allSettled(grava), falhas = r.filter(x=>x.status==="rejected").length;
-  // F1341 · como no painel, quem pediu a tarefa recebe o aviso da data nova; o Desfazer o retira
+  // F1342 · como no painel, quem pediu a tarefa recebe o aviso da data nova; o Desfazer o retira
   const paraAvisar = r.every(x=>x.status==="fulfilled") ? avTc.filter(([t,k,a])=>k && a!==data && t.atribuido_por && t.atribuido_por!==eu.id) : [];
   // a linha crua da tarefa não traz o texto da anotação: o que não está na memória vem do banco, para o aviso dizer qual tarefa mudou
   const txt = id => textoDoAndamento(id) || ((D._andsFicha||[]).find(x=>x.id===id)||{}).texto || "";
@@ -1315,7 +1315,7 @@ function loteData(){
   // a linha do Meu Dia e do Planejado leva o próprio item; a das listas, a volta à fila ou o retorno do To Do do caso
   _reagVenc = [..._sel.values()].flatMap(x=>x.it ? [x.it] : x.casos.map(id=>D.casoPorId.get(id)).filter(k=>k && k.prazo).map(k=>({k, data:k.prazo,
     selo:((k.ronda||{}).despacho||{}).prazo===k.prazo ? "Volta à fila" : prazoEhRetorno(k) ? "Prazo do Microsoft To Do" : null})));
-  // F1341 · a recepção e o estagiário não reagendam a tarefa do CRM (protótipo aprovado): ela fica fora do lote
+  // F1342 · a recepção e o estagiário não reagendam a tarefa do CRM (protótipo aprovado): ela fica fora do lote
   if(soAnotacao()){ const n0 = _reagVenc.length; _reagVenc = _reagVenc.filter(it=>!it.tc);
     if(!_reagVenc.length) return aviso("Na recepção a data da tarefa não muda: peça a troca a um advogado");
     if(_reagVenc.length<n0) aviso("As tarefas do CRM ficaram fora: a data delas é trocada por quem as pediu", false); }

@@ -529,7 +529,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (substitui && !velha) return texto("A tarefa a substituir não está aberta neste caso (confira o tarefa_id em tarefas_caso). Nada foi gravado.");
     if (velha?.natureza === "fatal") return texto("Prazo fatal não é substituído por aqui; dê a baixa dele pelo CRM. Nada foi gravado.");
     if (velha && robo && velha.atribuido_por !== eu.id) return texto("Nesta conta só se substitui tarefa criada por ela mesma. Nada foi gravado.");
-    // F1341 · + Tarefa no conector: o "↳" responde à anotação; todo_sync verdadeiro como no CRM (a ponte leva a linha ao To Do)
+    // F1342 · + Tarefa no conector: o "↳" responde à anotação; todo_sync verdadeiro como no CRM (a ponte leva a linha ao To Do)
     const mae = anotacao_id ? (await db(`andamentos?select=id,caso_id&id=eq.${anotacao_id}&excluir=is.false`))[0] : null;
     if (anotacao_id && mae?.caso_id !== caso_id) return texto("A anotação não é deste caso (confira o anotacao_id em anotacoes_caso). Nada foi gravado.");
     const a = mae ? await anotar(caso_id, `↳ ${o_que.trim()}`, { responde_a: mae.id, todo_sync: true }) : await anotar(caso_id, o_que, { ao_todo: true });
@@ -537,13 +537,13 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       lembrar_em: dia, natureza, papel: "executa", caminho: "conector", ...(importante ? { importante } : {}) }));
     if (rev && !execs.some((x) => x.id === rev.id))
       linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa", caminho: "conector", ...(importante ? { importante } : {}) });   // as linhas do lote têm as mesmas chaves (PostgREST)
-    // F1341 · o caminho conta o uso das tarefas; banco ainda sem a coluna (a migração sobe junto), grava sem ele
+    // F1342 · o caminho conta o uso das tarefas; banco ainda sem a coluna (a migração sobe junto), grava sem ele
     try { await db("andamento_tarefas", linhas).catch((e: Error) => {
       if (!/PGRST204|42703|does not exist|schema cache/i.test(String(e?.message ?? e))) throw e;
       return db("andamento_tarefas", linhas.map(({ caminho: _c, ...l }) => l));
     }); }
     catch (e) {
-      // F1341 · o "↳" nasceu só para a tarefa: sem ela, sai também (como no CRM), para o "Crie pelo CRM" não deixar um "↳" órfão
+      // F1342 · o "↳" nasceu só para a tarefa: sem ela, sai também (como no CRM), para o "Crie pelo CRM" não deixar um "↳" órfão
       if (mae) { await db(`andamentos?id=eq.${a.id}`, {}, "DELETE").catch(() => null); return texto(`A tarefa não entrou na agenda (${(e as Error).message}); nada foi gravado. Crie a tarefa pelo CRM.`); }
       return texto(`A anotação foi gravada, mas a tarefa não entrou na agenda (${(e as Error).message}). Crie a tarefa pelo CRM.`);
     }

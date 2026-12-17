@@ -1260,7 +1260,7 @@ async function gravarProcAnterior(casoId, valor){
 // F602 · Ativo, Futuro, Arquivo e Gerar caso: grava a linha na hora (com desfazer) e põe mover_para, que a
 // ponte_precaso.py leva ao Microsoft To Do (cria na lista nova, conclui ou reabre) e menciona o Paulo
 const PC_MOVER_PARA = {ativo:"🙋 Escritório", futuro:"🙏 Aposentadorias Futuras", arquivo:"concluir"};
-// F1341 · cls: classe da janela (td-jan: a janela da tarefa no desenho do protótipo aprovado)
+// F1342 · cls: classe da janela (td-jan: a janela da tarefa no desenho do protótipo aprovado)
 function pedirPc(titulo, corpo, ok, cls){
   return new Promise(res=>{
     caixa(`<div class="adr-modal${cls ? " "+cls : ""}" role="dialog" aria-label="${esc(titulo)}"><h3>${esc(titulo)}</h3>${corpo}

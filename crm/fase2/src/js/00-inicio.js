@@ -975,7 +975,7 @@ async function criarTarefa(corpo){
     body:JSON.stringify(c)});
   try{ const [tf]=await post(corpo); return tf; }
   catch(e){
-    // F1341 · banco ainda sem a coluna caminho (a migração sobe junto com o app): a tarefa grava sem ela
+    // F1342 · banco ainda sem a coluna caminho (a migração sobe junto com o app): a tarefa grava sem ela
     if(corpo.caminho && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){
       const {caminho, ...sem} = corpo; return criarTarefa(sem);
     }
