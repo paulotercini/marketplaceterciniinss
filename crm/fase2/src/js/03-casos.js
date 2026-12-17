@@ -1336,7 +1336,7 @@ async function pcliMontar(){
   const tf = !!(tq && it && it.tc && (it.tc.ids||[]).length), tx0 = tf && p.dataset.tq===String(tq.r && tq.r.id) ? p.querySelector(".pcl-tf .pcl-rsp-tx") : null;
   const rasc = tx0 ? tx0.value : "", foco = !!tx0 && document.activeElement===tx0, cur = tx0 ? tx0.selectionStart : 0;
   // F1341 · foco (teclado): abrir leva o foco ao painel; redesenhar devolve o foco ao mesmo botão do painel
-  const ae = document.activeElement, chaveF = x => [x.dataset.pc||"", x.dataset.data||x.dataset.id||"", x.className].join("|");
+  const ae = document.activeElement, chaveF = x => [x.dataset.pc||"", x.dataset.data||x.dataset.id||"", x.dataset.l||"", String(x.className).replace(/\b(on|sel)\b/g,"").replace(/\s+/g," ").trim()].join("|");   // o botão que liga e desliga (on, sel) é o mesmo
   const chave = p.contains(ae) && ae!==tx0 && ae.dataset ? chaveF(ae) : "", abriu = _pcli.abriu; _pcli.abriu = false;
   p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
