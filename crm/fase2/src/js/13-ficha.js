@@ -304,7 +304,7 @@ async function atualizarDossie(cliId){
   if(semCadastro()) return;   // F396
   const c = D.cliPorId.get(cliId); if(!c) return;
   if(digitosCpf(c.cpf).length!==11) return aviso("A ficha não tem CPF. A extensão prende o dossiê pelo CPF: preencha o CPF e rode o dossiê de novo.");
-  aviso("Buscando o dossiê deste CPF…", false);
+  const ps = avisoPassos(["Buscar o dossiê deste CPF", "Ler a pasta do cliente no Drive", "Completar o cadastro"]);
   for(const a of docsDoDossie(cliId)){ _leitoresTentados.delete(a.id); _dossieFalhou.delete(a.id); }
   preFicha.delete(cliId);
   await abrirFicha(cliId);
@@ -313,7 +313,7 @@ async function atualizarDossie(cliId){
   // F1014 · sem dossiê da extensão (ou com campo ainda vazio), lê a pasta do cliente no Drive e todas as subpastas
   let nDrive = 0;
   if(CAD_DO_DOSSIE.some(k=>!c[k] && !novo[k])){
-    aviso("Lendo a pasta do cliente no Drive…", false);
+    ps.ir(1);
     try{
       const r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"identificacao", cliente_id:cliId})});
       nDrive = (r&&r.documentos)||0;
@@ -327,6 +327,7 @@ async function atualizarDossie(cliId){
     novo.endereco = enderecoMontado({logradouro:rua, numero:num, complemento:c.complemento});
   }
   let n = 0;
+  ps.ir(2);
   if(Object.keys(novo).length){
     try{
       const [row] = await api(`/rest/v1/clientes?id=eq.${cliId}`, {method:"PATCH", headers:{Prefer:"return=representation"}, body:JSON.stringify(novo)}) || [];
@@ -336,7 +337,7 @@ async function atualizarDossie(cliId){
   }
   const docs = docsDoDossie(cliId).length, portais = Object.keys(c.dossie||{}).length;
   const campos = n ? ` e ${n} campo${n===1?"":"s"} do cadastro preenchido${n===1?"":"s"}` : "";
-  aviso(docs || portais
+  ps.fim(docs || portais
     ? `Dossiê atualizado: ${docs} documento${docs===1?"":"s"}${campos}.`
     : nDrive
       ? `Pasta do Drive lida: ${nDrive} documento${nDrive===1?"":"s"}${campos || ", nenhum campo vazio a completar"}.`

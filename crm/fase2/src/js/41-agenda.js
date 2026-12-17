@@ -706,8 +706,8 @@ function pintarAgendaZap(){
     <div class="zag-cab"><h3><button type="button" class="zag-tit" onclick="irPara('agendaq')" title="abrir a tela da Agenda">Agenda de atendimentos</button></h3>
       <button onclick="zagCarregar(true)" title="atualizar as vagas" aria-label="Atualizar as vagas">↻</button>
       <button onclick="zagAlternar()" title="recolher a agenda" aria-label="Recolher a agenda">▾</button></div>
-    <div class="zag-profs" role="group" aria-label="Profissional">${[["todos","Todos"], ...profs.map(pr=>[pr, nomeProf(pr)])].map(([id, nm])=>
-      `<button data-zagprof="${id}" aria-pressed="${zag.prof===id}" onclick="zagProf('${id}')">${id==="todos"?"":`<i class="aq-bola p-${id}"></i>`}${esc(nm)}</button>`).join("")}</div>
+    <div class="zag-profs"><div class="seg-colab" role="group" aria-label="Profissional">${[["todos","Todos"], ...profs.map(pr=>[pr, nomeProf(pr)])].map(([id, nm])=>
+      `<button data-zagprof="${id}" aria-pressed="${zag.prof===id}" class="${zag.prof===id?"on":""}" onclick="zagProf('${id}')">${id==="todos"?"":`<i class="aq-bola p-${id}"></i>`}${esc(nm)}</button>`).join("")}</div></div>
     <div class="zag-desde"><label for="zag-desde">A partir de</label>
       <input type="date" id="zag-desde" min="${hoje()}" value="${zag.desde||""}" onchange="zagBuscar(this.value)">
       ${zag.desde?`<button class="zl-link" onclick="zagBuscar('')" title="voltar às próximas"><span aria-hidden="true">Próximas</span><span class="sr-only">voltar às próximas</span></button>`:""}</div>

@@ -413,7 +413,7 @@ function filtroPessoaNoMais(){
   const el = document.getElementById("lista-opc"), mais = document.getElementById("topo-mais");
   if(!el || !mais || !mais.offsetParent) return;
   const seg = document.querySelector('#topo-extra .seg-colab[aria-label="Filtrar por pessoa"]');
-  const chips = [...document.querySelectorAll("#conteudo-meio .filtros [data-fcol]")];
+  const chips = [];
   if(!seg && !chips.length) return;
   const ln = document.createElement("div"); ln.className = "lo-ln lo-pessoa"; ln.innerHTML = "<span>Pessoa</span>";
   if(seg) ln.appendChild(seg);
@@ -522,12 +522,10 @@ function renderBase(){
   const chipsEsp = espConta.size < 2 ? "" : `<div class="filtros filtro-esp" role="group" aria-label="Filtrar por espécie">`
     + [...espConta].sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<button class="fchip ${filtroEsp.has(e)?"on":""}" data-fesp="${esc(e)}" aria-pressed="${filtroEsp.has(e)}">${esc(e)} <span class="fchip-n">${n}</span></button>`).join("")
     + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
-  const chipsCol = `<div class="filtros">`+[`<button class="fchip ${filtroColab===null?"on":""}" data-fcol="">Todos</button>`]
-    .concat(equipeAtiva().map(x=>
-      `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
-      `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
-    +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-+`</div>` + chipsEsp;
+  // F1351 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
+  if(visao!=="importante") document.getElementById("topo-extra").innerHTML = segColab("fcol", filtroColab);
+  const chipsCol = ((filtroColab && visao!=="minhas") || filtroEsp.size ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
+    + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){

@@ -4987,8 +4987,7 @@ html[data-tema="v10"] .tl-cab-fim .tl-barra-fim{margin-left:2px}
 .zag-cab h3{margin:0;font-size:14px;flex:1}
 .zag-cab button{border:0;background:none;font-size:16px;cursor:pointer;color:var(--cinza);padding:2px 6px}
 .zag-profs{display:flex;gap:4px;padding:8px 10px 4px;flex-wrap:wrap}
-.zag-profs button{display:flex;align-items:center;gap:4px;border:1px solid var(--borda);background:var(--branco,var(--p-branco));border-radius:14px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
-.zag-profs button[aria-pressed=true]{background:var(--p-azul-42);color:var(--p-branco);border-color:var(--p-azul-42)}
+.zag-profs .seg-colab button{display:flex;align-items:center;gap:4px}
 .zag-profs .aq-bola{margin:0}
 .zag-para{padding:2px 12px 6px;color:var(--cinza);font-size:12px}
 .zag-corpo{overflow:auto;padding:4px 10px 10px}
@@ -8427,6 +8426,35 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
 #dica::after{content:"";position:absolute;left:var(--seta,50%);top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--texto)}
 #dica.baixo::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--texto)}
 @media (prefers-reduced-motion:reduce){#dica{transition:none;transform:none}}
+/* F1350 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
+.tq-med{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--placa);overflow:hidden;max-width:220px}
+.tq-med::before{content:"";display:block;height:100%;width:var(--m);border-radius:2px;background:var(--feito);transition:width 300ms ease}
+.tq-med-p::before{background:var(--prox)}
+.tq-med-v::before{background:var(--venc)}
+@media (prefers-reduced-motion:reduce){.tq-med::before{transition:none}}
+/* F1352 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
+html[data-tema] #menu-mover{max-height:none;overflow:visible;min-width:220px;padding:4px;border-radius:10px}
+html[data-tema] #menu-mover .mm-it{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;font-size:13px;border-radius:6px;outline:0}
+html[data-tema] #menu-mover .mm-it:focus-visible,html[data-tema] #menu-mover .mm-sub.on{background:var(--placa)}
+html[data-tema] #menu-mover .mm-it.destaque{font-weight:600;border-bottom:0;margin:0;padding-bottom:0}
+html[data-tema] #menu-mover > .mm-it:not(.mm-sub) + .mm-sub{margin-top:8px}
+html[data-tema] #menu-mover > .mm-it:not(.mm-sub) + .mm-sub::before{content:"";position:absolute;left:-4px;right:-4px;top:-4px;border-top:1px solid var(--borda)}
+html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
+.mm-sub{position:relative}
+.mm-dir{margin-left:auto;padding-left:16px;color:var(--cinza);font-size:16px}
+.mm-subm{display:none;position:absolute;left:calc(100% + 4px);top:-4px;min-width:230px;padding:4px;background:var(--p-branco);border:1px solid var(--borda);border-radius:10px;box-shadow:var(--sombra-janela);cursor:default}
+.mm-sub.on > .mm-subm{display:block}
+.mm-sub.mm-esq > .mm-subm{left:auto;right:calc(100% + 4px)}
+@media (max-width:520px){.mm-subm{position:static;box-shadow:none;border:0;padding:0 0 0 8px;min-width:0}.mm-dir{transform:rotate(90deg)}}
+/* F1353 · lista de passos no aviso das rotinas longas (Task List da BoardUI) */
+.aviso .ps-lista{list-style:none;margin:0;padding:2px 0;display:grid;gap:6px;font-size:13px;line-height:18px}
+.aviso .ps-lista li{display:flex;align-items:center;gap:8px}
+.aviso .ps-lista i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.aviso .ps-falta{opacity:.55}
+.aviso .ps-feito i{background:var(--feito);border-color:var(--feito)}
+.aviso .ps-agora i{border-right-color:transparent;animation:ps-gira .8s linear infinite}
+@keyframes ps-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.aviso .ps-agora i{animation:none;border-right-color:currentColor;opacity:.8}}
 </style>
 </head>
 <body>
@@ -8458,7 +8486,7 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.04</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.05</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -10012,6 +10040,22 @@ const INCREMENTAIS = {
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
 
+// F1351 · controle segmentado único do filtro por pessoa (Paulo, 17.12.2026: o mesmo do Meu Dia em todas as telas)
+function segColab(attr, atual){
+  return `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">` + [["","Todos"], ...equipeAtiva().map(c=>[c.id,(c.nome||"").split(" ")[0]])]
+    .map(([id,n])=>`<button data-${attr}="${id}" aria-pressed="${(atual||"")===id}" class="${(atual||"")===id?"on":""}">${esc(n)}</button>`).join("") + `</div>`;
+}
+// F1353 · lista de passos (Task List da BoardUI) no aviso das rotinas longas: feito, em curso e a fazer.
+// const p = avisoPassos(["Buscar", "Ler", "Gravar"]); p.ir(1); ... p.fim("Pronto.")
+function avisoPassos(passos){
+  let el = document.getElementById("aviso");
+  if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
+  const pinta = i => { clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
+    el.setAttribute("role","status"); el.style.pointerEvents = "none";
+    el.innerHTML = `<ol class="ps-lista">${passos.map((t,j)=>`<li class="${j<i?"ps-feito":j===i?"ps-agora":"ps-falta"}"${j===i?' aria-current="step"':""}><i aria-hidden="true"></i>${esc(t)}</li>`).join("")}</ol>`; };
+  pinta(0);
+  return { ir: pinta, fim: msg => aviso(msg, false) };
+}
 // F1349 · Dica estilizada (Tooltip da BoardUI) no lugar da dica nativa do title: mouse (400 ms) e foco pelo teclado.
 // O title sai do elemento só enquanto a dica aparece (evita a nativa por cima) e volta ao esconder.
 const _dica = {el:null, alvo:null, t:0};
@@ -10475,18 +10519,44 @@ function menuMover(ev, cliId, linha){
     + (linha ? `<div class="mm-it" data-selecionar>${_sel.has(chaveSel(linha)) ? "☐ Tirar da seleção" : "☑ Selecionar"}</div>` : "")   // F443
     + (ks.length ? `<div class="mm-it destaque" data-dia="${ks[0].id}">${
       noDia?"☀️ Tirar do Meu Dia":"☀️ Adicionar ao Meu Dia"}</div>`
-    + `<div class="mm-tit">Mover para…</div>` : "") + ks.map(k=>
-    (ks.length>1?`<div class="mm-caso">${esc(tituloCaso(k))}</div>`:"") +
-    LISTAS_MOVER.map(([l])=>{
+    : "") + ks.map(k=>
+    // F1352 · Mover para… em submenu (Context Menu da BoardUI): o menu fica curto e a lista atual aparece ao lado
+    `<div class="mm-it mm-sub" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">${ks.length>1 ? `Mover ${esc(tituloCaso(k))}` : "Mover para…"}<span class="mm-dir" aria-hidden="true">›</span>
+      <div class="mm-subm" role="menu">${LISTAS_MOVER.map(([l])=>{
       const atual = listaDe(k)===l;
-      return `<div class="mm-it ${atual?"atual":""}" data-mv="${k.id}|${l}">${l}${atual?" ✓":""}</div>`;
-    }).join("")).join("");
+      return `<div class="mm-it ${atual?"atual":""}" role="menuitem" tabindex="-1" data-mv="${k.id}|${l}">${l}${atual?" ✓":""}</div>`;
+    }).join("")}</div></div>`).join("");
+  m.setAttribute("role","menu");
+  m.querySelectorAll(":scope > .mm-it:not(.mm-sub)").forEach(it=>{ it.setAttribute("role","menuitem"); it.tabIndex = -1; });
   document.body.appendChild(m);
+  // o submenu abre ao lado (à esquerda se faltar espaço) e sobe se passar do rodapé; no toque, abre no clique
+  const abrirSub = it=>{ m.querySelectorAll(".mm-sub.on").forEach(o=>{ if(o!==it){ o.classList.remove("on"); o.setAttribute("aria-expanded","false"); } });
+    it.classList.add("on"); it.setAttribute("aria-expanded","true");
+    const sm = it.querySelector(".mm-subm"); sm.style.top = ""; it.classList.remove("mm-esq");
+    const r = sm.getBoundingClientRect();
+    if(r.right > innerWidth - 8) it.classList.add("mm-esq");
+    if(r.bottom > innerHeight - 8) sm.style.top = Math.max(8 - it.getBoundingClientRect().top, innerHeight - 8 - r.bottom - 6) + "px";
+    return sm; };
+  m.querySelectorAll(".mm-sub").forEach(it=>{
+    it.onmouseenter = ()=>{ if(matchMedia("(hover:hover) and (min-width:521px)").matches) abrirSub(it); };   // no celular o submenu abre embaixo, só no toque
+    it.onclick = e=>{ if(e.target.closest(".mm-subm")) return; e.stopPropagation(); abrirSub(it); };
+  });
+  // teclado: setas percorrem, → abre o submenu, ← volta, Enter escolhe, Esc fecha
+  m.onkeydown = e=>{
+    const sub = e.target.closest(".mm-subm"), nivel = sub || m;
+    const its = [...nivel.querySelectorAll(":scope > .mm-it")], i = its.indexOf(e.target);
+    if(e.key==="ArrowDown" || e.key==="ArrowUp"){ e.preventDefault(); its[(i + (e.key==="ArrowDown" ? 1 : -1) + its.length) % its.length].focus(); }
+    else if(e.key==="ArrowRight" && e.target.classList.contains("mm-sub")){ e.preventDefault(); abrirSub(e.target).querySelector(".mm-it").focus(); }
+    else if(e.key==="ArrowLeft" && sub){ e.preventDefault(); const pai = sub.closest(".mm-sub"); pai.classList.remove("on"); pai.setAttribute("aria-expanded","false"); pai.focus(); }
+    else if(e.key==="Enter" || e.key===" "){ e.preventDefault(); e.target.click(); }
+    else if(e.key==="Escape"){ e.preventDefault(); fecharMenuMover(); linha && linha.focus && linha.focus(); }
+  };
+  if(!ev.clientX && !ev.clientY) setTimeout(()=>{ const f = m.querySelector(".mm-it"); if(f) f.focus(); });
   const W=m.offsetWidth||240, H=m.offsetHeight||280;
   m.style.left=Math.min(ev.clientX, innerWidth-W-8)+"px";
   m.style.top =Math.min(ev.clientY, innerHeight-H-8)+"px";
-  m.querySelectorAll("[data-mv]").forEach(it=>it.onclick=()=>{
-    const [kid,l]=it.dataset.mv.split("|"); moverCaso(kid,l);
+  m.querySelectorAll("[data-mv]").forEach(it=>it.onclick=e=>{
+    e.stopPropagation(); fecharMenuMover(); const [kid,l]=it.dataset.mv.split("|"); moverCaso(kid,l);
   });
   const bd = m.querySelector("[data-dia]");
   if(bd) bd.onclick=()=>{ fecharMenuMover(); alternarMeuDia(bd.dataset.dia); };
@@ -14831,7 +14901,7 @@ function filtroPessoaNoMais(){
   const el = document.getElementById("lista-opc"), mais = document.getElementById("topo-mais");
   if(!el || !mais || !mais.offsetParent) return;
   const seg = document.querySelector('#topo-extra .seg-colab[aria-label="Filtrar por pessoa"]');
-  const chips = [...document.querySelectorAll("#conteudo-meio .filtros [data-fcol]")];
+  const chips = [];
   if(!seg && !chips.length) return;
   const ln = document.createElement("div"); ln.className = "lo-ln lo-pessoa"; ln.innerHTML = "<span>Pessoa</span>";
   if(seg) ln.appendChild(seg);
@@ -14940,12 +15010,10 @@ function renderBase(){
   const chipsEsp = espConta.size < 2 ? "" : `<div class="filtros filtro-esp" role="group" aria-label="Filtrar por espécie">`
     + [...espConta].sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<button class="fchip ${filtroEsp.has(e)?"on":""}" data-fesp="${esc(e)}" aria-pressed="${filtroEsp.has(e)}">${esc(e)} <span class="fchip-n">${n}</span></button>`).join("")
     + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
-  const chipsCol = `<div class="filtros">`+[`<button class="fchip ${filtroColab===null?"on":""}" data-fcol="">Todos</button>`]
-    .concat(equipeAtiva().map(x=>
-      `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
-      `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
-    +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-+`</div>` + chipsEsp;
+  // F1351 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
+  if(visao!=="importante") document.getElementById("topo-extra").innerHTML = segColab("fcol", filtroColab);
+  const chipsCol = ((filtroColab && visao!=="minhas") || filtroEsp.size ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
+    + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -18098,10 +18166,7 @@ function renderAgendaV10(qual){
     : nItens}.${
     podePlan ? ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
-  document.getElementById("topo-extra").innerHTML = `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">`
-    + [["", "Todos"], ...nomes.map(c=>[c.id, (c.nome||"").split(" ")[0]])].map(([id,n])=>
-      `<button data-agcol="${id}" aria-pressed="${(col||"")===id}" class="${(col||"")===id?"on":""}">${esc(n)}</button>`).join("")
-    + `</div>`;
+  document.getElementById("topo-extra").innerHTML = segColab("agcol", col);
   // F160 · DELEGADAS POR MIM (lição do Tramitação Inteligente, 03.10.2026): o
   // que eu pus na mão de outra pessoa e ainda está aberto, em qualquer data.
   // Responde "o que eu passei e não voltou?" sem abrir caso por caso. Não
@@ -26148,9 +26213,7 @@ function renderDashV10(){
   document.querySelector(".meio").classList.add("ag-v10");
   document.getElementById("sub-lista").innerHTML = `Ao vivo, com o que está no CRM. <span class="dk-per" role="group" aria-label="Período">${
     DASH_PER.map(([d,r])=>`<button data-dper="${d}" aria-pressed="${dashPer===d}" class="${dashPer===d?"on":""}">${r}</button>`).join("")}</span>`;
-  document.getElementById("topo-extra").innerHTML = `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">`
-    + [["","Todos"], ...equipeAtiva().map(c=>[c.id,(c.nome||"").split(" ")[0]])].map(([id,n])=>
-      `<button data-dcol="${id}" aria-pressed="${(dashCol||"")===id}" class="${(dashCol||"")===id?"on":""}">${esc(n)}</button>`).join("") + `</div>`;
+  document.getElementById("topo-extra").innerHTML = segColab("dcol", dashCol);
   const alvo = document.getElementById("conteudo-meio");
   alvo.innerHTML = `<div class="dk" aria-busy="true">${esqueletoDash()}</div>`;
   document.querySelectorAll("[data-dper]").forEach(b=>b.onclick=()=>{ dashPer=+b.dataset.dper; render(); });
@@ -27229,7 +27292,7 @@ async function atualizarDossie(cliId){
   if(semCadastro()) return;   // F396
   const c = D.cliPorId.get(cliId); if(!c) return;
   if(digitosCpf(c.cpf).length!==11) return aviso("A ficha não tem CPF. A extensão prende o dossiê pelo CPF: preencha o CPF e rode o dossiê de novo.");
-  aviso("Buscando o dossiê deste CPF…", false);
+  const ps = avisoPassos(["Buscar o dossiê deste CPF", "Ler a pasta do cliente no Drive", "Completar o cadastro"]);
   for(const a of docsDoDossie(cliId)){ _leitoresTentados.delete(a.id); _dossieFalhou.delete(a.id); }
   preFicha.delete(cliId);
   await abrirFicha(cliId);
@@ -27238,7 +27301,7 @@ async function atualizarDossie(cliId){
   // F1014 · sem dossiê da extensão (ou com campo ainda vazio), lê a pasta do cliente no Drive e todas as subpastas
   let nDrive = 0;
   if(CAD_DO_DOSSIE.some(k=>!c[k] && !novo[k])){
-    aviso("Lendo a pasta do cliente no Drive…", false);
+    ps.ir(1);
     try{
       const r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"identificacao", cliente_id:cliId})});
       nDrive = (r&&r.documentos)||0;
@@ -27252,6 +27315,7 @@ async function atualizarDossie(cliId){
     novo.endereco = enderecoMontado({logradouro:rua, numero:num, complemento:c.complemento});
   }
   let n = 0;
+  ps.ir(2);
   if(Object.keys(novo).length){
     try{
       const [row] = await api(`/rest/v1/clientes?id=eq.${cliId}`, {method:"PATCH", headers:{Prefer:"return=representation"}, body:JSON.stringify(novo)}) || [];
@@ -27261,7 +27325,7 @@ async function atualizarDossie(cliId){
   }
   const docs = docsDoDossie(cliId).length, portais = Object.keys(c.dossie||{}).length;
   const campos = n ? ` e ${n} campo${n===1?"":"s"} do cadastro preenchido${n===1?"":"s"}` : "";
-  aviso(docs || portais
+  ps.fim(docs || portais
     ? `Dossiê atualizado: ${docs} documento${docs===1?"":"s"}${campos}.`
     : nDrive
       ? `Pasta do Drive lida: ${nDrive} documento${nDrive===1?"":"s"}${campos || ", nenhum campo vazio a completar"}.`
@@ -66456,8 +66520,8 @@ function pintarAgendaZap(){
     <div class="zag-cab"><h3><button type="button" class="zag-tit" onclick="irPara('agendaq')" title="abrir a tela da Agenda">Agenda de atendimentos</button></h3>
       <button onclick="zagCarregar(true)" title="atualizar as vagas" aria-label="Atualizar as vagas">↻</button>
       <button onclick="zagAlternar()" title="recolher a agenda" aria-label="Recolher a agenda">▾</button></div>
-    <div class="zag-profs" role="group" aria-label="Profissional">${[["todos","Todos"], ...profs.map(pr=>[pr, nomeProf(pr)])].map(([id, nm])=>
-      `<button data-zagprof="${id}" aria-pressed="${zag.prof===id}" onclick="zagProf('${id}')">${id==="todos"?"":`<i class="aq-bola p-${id}"></i>`}${esc(nm)}</button>`).join("")}</div>
+    <div class="zag-profs"><div class="seg-colab" role="group" aria-label="Profissional">${[["todos","Todos"], ...profs.map(pr=>[pr, nomeProf(pr)])].map(([id, nm])=>
+      `<button data-zagprof="${id}" aria-pressed="${zag.prof===id}" class="${zag.prof===id?"on":""}" onclick="zagProf('${id}')">${id==="todos"?"":`<i class="aq-bola p-${id}"></i>`}${esc(nm)}</button>`).join("")}</div></div>
     <div class="zag-desde"><label for="zag-desde">A partir de</label>
       <input type="date" id="zag-desde" min="${hoje()}" value="${zag.desde||""}" onchange="zagBuscar(this.value)">
       ${zag.desde?`<button class="zl-link" onclick="zagBuscar('')" title="voltar às próximas"><span aria-hidden="true">Próximas</span><span class="sr-only">voltar às próximas</span></button>`:""}</div>
@@ -67767,11 +67831,15 @@ function tqLinha(casoId, r, feita){
   const circ = feita ? (podeGravarCaso() && !todo && (!so || r.quem.includes(eu.id)) && !fat ? `<button type="button" class="tq-ok feito${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
     : pode ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',true)" ${r.repetir ? `title="Concluir a sua rodada" aria-label="Concluir a sua rodada da tarefa que repete: ${esc(String(r.desc||"").slice(0,80))}"` : r.quem.length>1 ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos: ${esc(String(r.desc||"").slice(0,80))}"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa: ${esc(String(r.desc||"").slice(0,80))}"`}></button>`
     : `<span class="tq-ok-vago" aria-hidden="true"></span>`;
+  // F1350 · medidor (Meter da BoardUI): parte do tempo já consumida entre o pedido e a data; sem início conhecido, janela de 30 dias
+  const ini = !feita && iso && (r.criado_em || (r.andamentos||{}).criado_em) ? dataSP(r.criado_em || r.andamentos.criado_em) : null;
+  const tot = ini ? Math.max(1, Math.round((new Date(iso+"T12:00:00") - new Date(ini+"T12:00:00")) / 864e5)) : 30;
+  const med = feita || n===null ? "" : `<i class="tq-med ${n<=3 ? "tq-med-v" : n<=7 ? "tq-med-p" : "tq-med-ok"}" style="--m:${Math.round(Math.min(1, Math.max(.04, 1 - n/tot))*100)}%" aria-hidden="true"></i>`;
   const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
   return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
     ${circ}
     <span class="tq-dia${iso?"":" tq-sem"}" title="${esc(dica)}">${iso ? `<b>${iso.slice(8,10)}</b><small>${mesCurtoAno(iso)}</small>` : "<small>sem data</small>"}<span class="sr-only">${esc(dica)}</span></span>
-    ${/* a descrição é o botão da linha (teclado e leitor de tela); o clique em qualquer ponto da linha chega a ela pelo onclick da linha */""}<${abre ? `button type="button"` : "span"} class="tq-dsc"><b title="${esc(r.desc)}">${esc(r.desc)}</b>${sub ? `<small>${sub}</small>` : ""}</${abre ? "button" : "span"}>
+    ${/* a descrição é o botão da linha (teclado e leitor de tela); o clique em qualquer ponto da linha chega a ela pelo onclick da linha */""}<${abre ? `button type="button"` : "span"} class="tq-dsc"><b title="${esc(r.desc)}">${esc(r.desc)}</b>${sub ? `<small>${sub}</small>` : ""}${med}</${abre ? "button" : "span"}>
     <span class="tq-avs">${r.quem.map(tqAvatar).join("")}${!feita && r.ids.length ? `<button type="button" class="tq-imp${r.importante?" on":""}" onclick="event.stopPropagation();tqImportante('${casoId}','${r.id}')" title="${r.importante ? "Importante: clique para tirar" : "Marcar como importante"}" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA}</button>` : ""}</span>
   </div>`;
 }

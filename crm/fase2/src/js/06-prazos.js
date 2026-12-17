@@ -1026,10 +1026,7 @@ function renderAgendaV10(qual){
     : nItens}.${
     podePlan ? ` <a href="#" class="ag-link" onclick="event.preventDefault();filtroPlanColab=filtroDia;irPara('planejado')">ver no Planejado</a>` : ""}`;
   const nomes = equipeAtiva();
-  document.getElementById("topo-extra").innerHTML = `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">`
-    + [["", "Todos"], ...nomes.map(c=>[c.id, (c.nome||"").split(" ")[0]])].map(([id,n])=>
-      `<button data-agcol="${id}" aria-pressed="${(col||"")===id}" class="${(col||"")===id?"on":""}">${esc(n)}</button>`).join("")
-    + `</div>`;
+  document.getElementById("topo-extra").innerHTML = segColab("agcol", col);
   // F160 · DELEGADAS POR MIM (lição do Tramitação Inteligente, 03.10.2026): o
   // que eu pus na mão de outra pessoa e ainda está aberto, em qualquer data.
   // Responde "o que eu passei e não voltou?" sem abrir caso por caso. Não

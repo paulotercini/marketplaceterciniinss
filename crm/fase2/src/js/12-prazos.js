@@ -468,9 +468,7 @@ function renderDashV10(){
   document.querySelector(".meio").classList.add("ag-v10");
   document.getElementById("sub-lista").innerHTML = `Ao vivo, com o que está no CRM. <span class="dk-per" role="group" aria-label="Período">${
     DASH_PER.map(([d,r])=>`<button data-dper="${d}" aria-pressed="${dashPer===d}" class="${dashPer===d?"on":""}">${r}</button>`).join("")}</span>`;
-  document.getElementById("topo-extra").innerHTML = `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">`
-    + [["","Todos"], ...equipeAtiva().map(c=>[c.id,(c.nome||"").split(" ")[0]])].map(([id,n])=>
-      `<button data-dcol="${id}" aria-pressed="${(dashCol||"")===id}" class="${(dashCol||"")===id?"on":""}">${esc(n)}</button>`).join("") + `</div>`;
+  document.getElementById("topo-extra").innerHTML = segColab("dcol", dashCol);
   const alvo = document.getElementById("conteudo-meio");
   alvo.innerHTML = `<div class="dk" aria-busy="true">${esqueletoDash()}</div>`;
   document.querySelectorAll("[data-dper]").forEach(b=>b.onclick=()=>{ dashPer=+b.dataset.dper; render(); });

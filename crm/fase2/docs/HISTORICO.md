@@ -1978,3 +1978,15 @@ Pedido do Paulo (print da janela Lançar honorários: "parece algo antigo"), com
 
 ### F1349 (17.12.2026, v16.04) · Dica estilizada
 Pedido do Paulo (17.12.2026, item 1 das prévias da BoardUI, Tooltip): toda dica do CRM (atributo title, cerca de 1.400) aparece num balão grafite com seta, 400 ms após o mouse parar ou na hora com o foco pelo teclado; some ao sair, ao clicar, ao rolar ou com Esc. O title sai do elemento só enquanto o balão aparece (sem a dica nativa por cima) e volta ao esconder; aria-describedby liga o balão. Celular sem dica. Código no fim de 00-inicio.js e do tema-v10.css (`#dica`); prova f1349.js.
+
+### F1350 (17.12.2026, v16.05) · Medidor de prazo no cartão Prazos e tarefas
+Pedido do Paulo (17.12.2026, item 2 das prévias da BoardUI, Meter): cada linha aberta do cartão Prazos e tarefas (caso, pré-caso, futura e demais etapas) ganha barra de 4 px com a fração do tempo já corrido entre a criação da tarefa e a data. Cor por dias restantes: verde acima de 7, amarelo até 7, vermelho até 3. Prova f1350.js.
+
+### F1351 (17.12.2026, v16.05) · Controle segmentado único de pessoa
+Pedido do Paulo (17.12.2026, item 4): o filtro por pessoa usa o mesmo controle segmentado do Meu Dia em todas as telas. Função segColab(attr, atual) em 00-inicio.js, usada no Meu Dia, no Dashboard e nas listas de casos (topo, no lugar das fichas com avatar); a agenda do WhatsApp (zag-profs) passou a .seg-colab. Provas f457 e zapagenda.
+
+### F1352 (17.12.2026, v16.05) · Menu do botão direito com submenu Mover para
+Pedido do Paulo (17.12.2026, item 6, sobretudo mover cliente de lista): menuMover ganha submenu "Mover para…" por caso, itens de 32 px, teclado (setas, Enter, Esc), papel menu/menuitem; no celular o submenu abre por toque, embutido. Prova f1352.js.
+
+### F1353 (17.12.2026, v16.05) · Lista de passos nas rotinas longas
+Pedido do Paulo (17.12.2026, item 8, Task List): avisoPassos(passos) mostra no aviso os passos feitos, em curso e a fazer; aplicada ao Atualizar dossiê (buscar dossiê, ler a pasta do Drive, completar o cadastro). O resultado final substitui a lista. Prova f1353.js.
