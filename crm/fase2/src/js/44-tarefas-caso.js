@@ -115,7 +115,7 @@ function tqLinha(casoId, r, feita){
       ? (podeGravarCaso() && r.natureza!=="todo" ? `<button type="button" class="btn-mini" onclick="tqConcluir('${casoId}','${r.id}',false)">Desfazer</button>` : `<span></span>`)
       : r.soTodo ? `<span class="tq-bts"><a class="btn-mini" href="${linkTodo(k)}" target="_blank" rel="noopener" title="Abrir a tarefa no Microsoft To Do">Abrir</a></span>`
       : `<span class="tq-bts">${/* F1338 · o círculo conclui a tarefa, como no Microsoft To Do; quem a recebeu o vê também no nível 3 (tf-minha) */""}${
-        podeGravarCaso() && r.ids.length ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="tqConcluir('${casoId}','${r.id}',true)" title="Concluir a tarefa" aria-label="Concluir a tarefa"></button>` : ""}<button type="button" class="btn-mini" onclick="tqAbrir('${casoId}','${r.id}')" title="Abrir a ficha à direita com a anotação do prazo">Abrir</button>${
+        podeGravarCaso() && r.ids.length ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="tqConcluir('${casoId}','${r.id}',true)" title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"></button>` : ""}<button type="button" class="btn-mini" onclick="tqAbrir('${casoId}','${r.id}')" title="Abrir a ficha à direita com a anotação do prazo">Abrir</button>${
         podeGravarCaso() && k && reagendavel(tqItem(k, r)) ? `<button type="button" class="btn-mini" onclick="tqReagendar('${casoId}','${r.id}')" title="Mudar a data">Reagendar</button>` : ""}</span>`}
     <div class="tq-desc" title="${esc(r.desc)}">${!feita && n!==null && n<=0 ? `<b class="tq-venc">${n<0 ? `Vencido há ${-n} dia${n<-1?"s":""}` : "Hoje"}</b> · ` : ""}${fat ? `<b class="tq-tipo">Prazo fatal</b> · ` : r.natureza==="todo" ? `<b class="tq-tipo">To Do</b> · ` : ""}${esc(r.desc)}</div>
   </div>`;
@@ -225,7 +225,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
     if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render();
   };
   try{
-    if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
+    if(feita && r && r.repetir){ /* F1338 · quem clica conclui a própria linha da rodada */ await concluirDeVez(r.ids[r.quem.indexOf(eu.id)] || id, ""); if(k) await tqCarregar(k); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
     const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && passo.resultado ? ` · ${passo.resultado.slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
@@ -307,7 +307,7 @@ async function tqGravarPasso(k, r, v){
 // ════════════════════════════════════════════════════════════════════════
 // quem faz uma tarefa: a equipe ativa que grava no caso, sem o Claude, sem quem só lê e sem o nível 2
 function pessoasQueFazem(){
-  return equipeAtiva().filter(c=>c.nome!=="Todos" && c.papel!=="assistente_ia" && c.so_leitura!==true && (typeof nivelDe!=="function" || nivelDe(c.id)>=3));
+  return equipeAtiva().filter(c=>c.nome!=="Todos" && c.papel!=="assistente_ia" && !(c.papel==="colaborador" && c.so_leitura===true) && (typeof nivelDe!=="function" || nivelDe(c.id)>=3));
 }
 const TD_MODELOS = ["Ligar para o cliente", "Pedir documento", "Protocolar", "Conferir o CNIS"];
 let _tdGravando = false;

@@ -17,7 +17,8 @@ for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "s
   "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
   "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais", "meudia_horario"]) dados[t] = [];
 const col = (id, nome, inicial, o = {}) => ({ id, auth_id: id.replace(/^\d/, "b"), nome, inicial, cor: "#8a4b00", papel: "colaborador", ativo: true, cargo: "advogado", ...o });
-Object.assign(dados, { colaboradores: [...FIX.colaboradores, col(AMANDA, "Amanda Fictícia", "A", { cargo: "advogada" }), col(MARCOS, "Marcos Fictício", "M"),
+// o administrador com so_leitura ligado, como nasce pela F660: deve continuar em Quem faz
+Object.assign(dados, { colaboradores: [{ ...FIX.colaboradores[0], so_leitura: true }, ...FIX.colaboradores.slice(1), col(AMANDA, "Amanda Fictícia", "A", { cargo: "advogada" }), col(MARCOS, "Marcos Fictício", "M"),
     col(CLAUDE, "Claude", "C", { papel: "assistente_ia", cargo: null }), col(SAIU, "Pessoa Saiu", "S", { ativo: false })],
   clientes: [], casos: [], atribuicoes: [], documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
 const banco = new Banco(dados);
@@ -45,6 +46,10 @@ const tH1 = tf(aH, PAULO, 0), tH2 = tf(aH, AMANDA, 0);
 const aR = and(-4, PAULO, "Conferir o andamento do processo administrativo.");
 const tR1 = tf(aR, PAULO, 1), tR2 = tf(aR, AMANDA, 1);
 tR1.repetir = tR2.repetir = { n: 7, un: "d" };
+// a segunda tarefa que repete, com a linha do Paulo primeiro, para o círculo do cartão clicado pela Amanda
+const aS = and(-5, PAULO, "Ligar ao cliente para saber da perícia.");
+const tS1 = tf(aS, PAULO, 2), tS2 = tf(aS, AMANDA, 2);
+tS1.repetir = tS2.repetir = { n: 7, un: "d" };
 
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
@@ -186,6 +191,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => concluirDeVez(id, ""), tR1.id); await p.waitForTimeout(900);
   const rod = T.andamento_tarefas.slice(nTf);
   conf("32 · na tarefa que repete, concluir a do Paulo não conclui a da Amanda e a rodada nova é do Paulo", !!tR1.concluida_em && !tR2.concluida_em && rod.length === 1 && rod[0].colaborador_id === PAULO && !!rod[0].repetir);
+  // 33 · o administrador com so_leitura (F660) continua em Quem faz
+  conf("33 · o administrador com so_leitura ligado aparece em Quem faz", await p.evaluate(id => pessoasQueFazem().some(c => c.id === id), PAULO));
+  // 34 · o círculo do cartão numa tarefa que repete, clicado pela Amanda, conclui apenas a linha dela
+  const nTf2 = T.andamento_tarefas.length;
+  await abrirCaso(p);
+  await p.evaluate(a => { eu = { ...eu, id: a }; }, AMANDA);
+  await p.locator(`.tq-ok[onclick*="${tS1.id}"]`).first().click(); await p.waitForTimeout(900);
+  const rod2 = T.andamento_tarefas.slice(nTf2);
+  conf("34 · a Amanda clica o círculo da tarefa que repete: conclui a linha dela, não a do Paulo", !!tS2.concluida_em && !tS1.concluida_em && rod2.length === 1 && rod2[0].colaborador_id === AMANDA);
   await ctx.close();
 
   // 25 · celular
