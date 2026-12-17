@@ -15,7 +15,7 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const SERVICO = env("SUPABASE_SERVICE_ROLE_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("ZAP_ANOTACAO_MODELO") || "claude-haiku-5-5";
+const MODELO = env("ZAP_ANOTACAO_MODELO") || "claude-sonnet-5-5"; // 17.12, Paulo: resumos com Sonnet 5.5
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
