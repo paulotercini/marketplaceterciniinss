@@ -1939,3 +1939,5 @@ Toda ação "equipe" do zap_plantao grava um retorno da conversa (zap_retornos, 
 
 ### F1340 · Ficha: a tarefa aberta pelo Meu Dia traz o Responder (v15.95)
 A verificação da F1338 na versão publicada achou que a linha do Meu Dia (e de outra lista) abria o painel sem a anotação de origem: faltavam o Responder e o aviso 🗓 ao autor na troca de data. A linha com tarefa aberta do CRM leva `data-tq`, e `abrirPainelCli` passa por `tqAbrirPorTarefa`, que carrega as tarefas do caso se preciso e abre o painel em modo tarefa (`tqAbrir` aceita a linha para o destaque); sem tarefa aberta, volta ao painel do cliente. Prova 36 em `f1338.js` (36/36), que falha sem a correção.
+### F1341 (17.12.2026, v15.96) · Identidade do logo no CRM inteiro
+Paulo escolheu (17.12) o vermelho do logo em todo realce. `--sist` passa a `--p-vermelho-23`, `--sist-f` a `--p-vermelho-2` e `--azul-escuro` a `--p-vermelho-28` (tema-v10.css). Marca do menu esquerdo com o símbolo do logo (`--marca-logo`, a mesma imagem da tela de entrada) e "Advocacia previdenciária". Cores das fases, da agenda e dos alertas não mudam. Proposta: https://claude.ai/artifact/XZD5QDdjPXByqyvJcKZ5VT
