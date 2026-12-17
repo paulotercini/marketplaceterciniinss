@@ -8251,6 +8251,7 @@ body:has(#tela-login:not([style*="none"])) :is(.fab-rapida,.fab-sug,#fab-juntos,
 
 /* F1338 · + Tarefa em cada anotação: o selo da tarefa sob a anotação, o círculo de concluir e a janela */
 .db-tfs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.db-tfs:empty{display:none}
 .db-tf{display:inline-flex;align-items:center;max-width:100%;min-height:28px;padding:2px 8px;border:1px solid var(--borda);border-radius:6px;background:var(--p-petroleo-2);color:var(--p-petroleo-12);font:inherit;font-size:12px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db-tf.venc{background:var(--p-vermelho-2);color:var(--p-vermelho-19)}
 .db-tf.feito{background:var(--p-cinza-2);color:var(--p-cinza-43);cursor:default}
@@ -13676,9 +13677,17 @@ function dbMinhaAcoes(x, k){
     + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button>` : ""}${tf}</div>`;
 }
 // F1338 · as tarefas criadas pelo + Tarefa ficam à vista sob a anotação: o que fazer, a data e quem faz; abre o painel da tarefa
-function dbTarefasDaNota(k, x, notas){
-  const ts = D.tarefasPorCaso.get(k.id)||[];
-  const h = notas.filter(a=>a.responde_a===x.id && /^↳ /.test(a.texto||"")).map(f=>{
+// F1338 · as tarefas do caso para o selo: as concluídas vêm do cartão (_TQ), que o tqCarregar busca no banco; as abertas, da memória
+function dbTarefasDoCaso(k){
+  const m = new Map(), q = _TQ.get(k.id);
+  for(const g of q ? q.abertas.concat(q.feitas) : []) (g.ids||[]).forEach((id, i)=>m.set(id, {id, andamento_id:g.andamento_id, lembrar_em:g.lembrar_em,
+    concluida_em:g.concluida_em||null, colaborador_id:(g.quem||[])[i], papel:g.papel}));
+  for(const t of D.tarefasPorCaso.get(k.id)||[]) m.set(t.id, t);
+  return [...m.values()];
+}
+function dbTfsHtml(k, notaId, notas){
+  const ts = dbTarefasDoCaso(k);
+  return notas.filter(a=>a.responde_a===notaId && /^↳ /.test(a.texto||"")).map(f=>{
     const g = ts.filter(t=>t.andamento_id===f.id && t.papel!=="revisa"); if(!g.length) return "";
     const ab = g.filter(t=>!t.concluida_em), vale = ab.length ? ab : g, d = vale[0].lembrar_em || "";
     const inis = [...new Set(vale.map(t=>(D.colPorId.get(t.colaborador_id)||{}).inicial).filter(Boolean))].join("");
@@ -13686,7 +13695,14 @@ function dbTarefasDaNota(k, x, notas){
     return ab.length ? `<button type="button" class="db-tf${d && d<hoje() ? " venc" : ""}" onclick="tqAbrirTarefa('${k.id}','${ab[0].id}')" title="Abrir a tarefa">↳ ${esc(txt)}</button>`
       : `<span class="db-tf feito" title="Tarefa concluída">✔ ${esc(txt)}</span>`;
   }).join("");
-  return h ? `<div class="db-tfs">${h}</div>` : "";
+}
+function dbTarefasDaNota(k, x, notas){
+  return `<div class="db-tfs" data-caso="${k.id}" data-nota="${x.id}">${dbTfsHtml(k, x.id, notas)}</div>`;
+}
+// o cartão recarregou as tarefas do caso: os selos sob as anotações acompanham, sem repintar a ficha
+function dbTfsRefazer(k){
+  document.querySelectorAll(`.db-tfs[data-caso="${k.id}"]`).forEach(el=>{
+    const h = dbTfsHtml(k, el.dataset.nota, D._andsFicha||[]); if(el.innerHTML!==h) el.innerHTML = h; });
 }
 // F1109 · "pergunta (A): resposta (P): réplica" → falas; só inicial de colaborador conhecido abre fala
 // as iniciais que o To Do conhece (crm/sync_todo.py, COLABORADORES), inclusive de quem saiu da equipe
@@ -25861,7 +25877,7 @@ function vistos(a){
          da baixa mais comum do dia. */""}
     ${minha?`<button class="tf-ok" onclick="concluirDeVez('${minha.id}')"
         title="concluir agora — dá para desfazer logo depois"
-        aria-label="concluir a sua tarefa"></button>
+        aria-label="concluir a tarefa, para todos os atribuídos"></button>
       <button class="btn-mini tf-acao" onclick="concluirTarefa('${minha.id}')"
         title="concluir escrevendo o que foi feito, com protocolo e repetição"><span aria-hidden="true">Anotar</span><span class="sr-only">concluir e escrever</span></button>
       <button class="btn-mini tf-acao" onclick="adiarTarefa('${minha.id}')">⏩ adiar</button>`:""}
@@ -26052,7 +26068,7 @@ async function concluirDeVez(id, txt, prot){
   }
   // F1338 · a tarefa é uma só: concluir no Meu Dia conclui para todos os atribuídos (mesma anotação, data, natureza e papel), como no cartão
   // (a tarefa que repete fica como era: cada atribuído conclui a própria linha e ganha a própria rodada)
-  const irmas = t.repetir ? [] : (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id
+  const irmas = t.repetir || !t.andamento_id ? [] : (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id && (x.titulo||"")===(t.titulo||"")
     && x.lembrar_em===t.lembrar_em && (x.natureza||"")===(t.natureza||"") && (x.papel||"")===(t.papel||""));
   const agora = new Date().toISOString(), idsIrmas = irmas.map(x=>x.id);
   await api(`/rest/v1/andamento_tarefas?id=${idsIrmas.length ? `in.(${[id, ...idsIrmas].join(",")})` : "eq."+id}`,{method:"PATCH",
@@ -47529,7 +47545,7 @@ function abrirPainelPrazo(i, fonte){
     </section>`;
   // O PÉ: "Cumpri o prazo" (o prazo fatal do caso) ou "Concluir a minha tarefa"; as ações da linha; "Abrir o caso"; o ⋯
   const principal = x.cumprir ? `<button type="button" class="pp-pri" onclick="${fechar};${x.cumprir}" title="Registrar que o prazo foi cumprido">${IC_OK_PZ}Concluir</button>`
-    : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a minha tarefa">${IC_OK_PZ}Concluir</button>` : "";
+    : minha && !gq ? `<button type="button" class="pp-pri" onclick="${fechar};concluirDeVez('${minha.id}')" title="Concluir a tarefa (vale para todos os atribuídos)">${IC_OK_PZ}Concluir</button>` : "";
   // o ✔ feito e o ✎ escrever da linha repetiam o "Concluir a minha tarefa": com ele, o escrever vai ao ⋯
   // os demais botões da linha (✔ cumprida da exigência, Ouvidoria) ficam
   const acaoPe = x.cumprir ? "" : String(x.acao || "").replace(principal ? /<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?(?:✔ feito|✎ escrever)<\/button>/g : /$^/, "")
@@ -51286,7 +51302,7 @@ function tarefasCartao(a){
     const rot = feita ? `Concluída · ${nome} · ${horaLocal(t.concluida_em)}`
       : `${nome} · ${diaTarefa(t.lembrar_em)}${t.lembrar_hora?` ⏰ ${String(t.lembrar_hora).slice(0,5)}`:""} · ${t.papel==="revisa"?"revisa":t.natureza==="lembrete"?"lembrete":"tarefa"}`;
     const bola = (!feita && t.colaborador_id===eu.id)
-      ? `<button class="tf-ok" onclick="concluirDeVez('${t.id}')" title="concluir agora — dá para desfazer logo depois" aria-label="concluir a sua tarefa"></button>`
+      ? `<button class="tf-ok" onclick="concluirDeVez('${t.id}')" title="concluir agora — dá para desfazer logo depois" aria-label="concluir a tarefa, para todos os atribuídos"></button>`
       : `<span class="tl-tf-bola" aria-hidden="true"></span>`;
     // F259 · na anotação a tarefa é UMA linha (decisão do Paulo, 24.10.2026): o andamento e as etapas vivem no
     // painel de progresso, que abre com um clique nela; aqui fica só o resumo e o círculo de concluir
@@ -51563,7 +51579,7 @@ function comentarioV12(a, resposta, reacoes, raiz, co, cor){
   const barra = raiz ? `<span class="tl-barra">
       <button class="tl-bt tl-bt-nota resp-liga" onclick="abrirRespInline('${a.id}')" title="responder a este comentário — a resposta fica grudada nele">Responder</button>
       ${pzE && (pzE.est==="vivo" || pzE.est==="vencido") ? ""
-        : minha?`<button class="tl-bt tl-bt-ok tf-acao" onclick="concluirDeVez('${minha.id}')" title="concluir a sua tarefa — dá para desfazer logo depois">Concluir<span class="sr-only"> tarefa</span></button>`:""}
+        : minha?`<button class="tl-bt tl-bt-ok tf-acao" onclick="concluirDeVez('${minha.id}')" title="concluir a tarefa, para todos os atribuídos — dá para desfazer logo depois">Concluir<span class="sr-only"> tarefa</span></button>`:""}
       <button class="tl-bt" onclick="abrirRespInline('${a.id}',1)" title="responder dando prazo adicional">Prazo<span class="sr-only"> adicional</span></button>
       ${alvo?`<button class="tl-bt tf-acao" onclick="adiarTarefa('${alvo.id}')" title="mudar a data da tarefa">Reagendar</button>`:""}
       <span class="tl-barra-fim">
@@ -67268,6 +67284,7 @@ async function tqCarregar(k){
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
   _TQ.set(k.id, {abertas, feitas, verFeitas:false});
   tqDesenhar(k.id);
+  dbTfsRefazer(k);   // F1338 · o selo sob a anotação mostra também a tarefa concluída
 }
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em

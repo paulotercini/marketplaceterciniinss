@@ -41,6 +41,10 @@ const aH = and(-3, PAULO, "Conferir o CNIS e os vínculos sem data de saída.");
 const tf = (a, quem, n) => { const t = { id: id("t"), andamento_id: a.id, caso_id: k.id, colaborador_id: quem, lembrar_em: iso(n), concluida_em: null,
   natureza: "compromisso", titulo: null, importante: false, atribuido_por: PAULO, criado_em: a.criado_em }; T.andamento_tarefas.push(t); return t; };
 const tH1 = tf(aH, PAULO, 0), tH2 = tf(aH, AMANDA, 0);
+// a tarefa que repete toda semana, de Paulo e Amanda, para amanhã (fora do Meu Dia de hoje)
+const aR = and(-4, PAULO, "Conferir o andamento do processo administrativo.");
+const tR1 = tf(aR, PAULO, 1), tR2 = tf(aR, AMANDA, 1);
+tR1.repetir = tR2.repetir = { n: 7, un: "d" };
 
 const ok = [];
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
@@ -139,7 +143,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.fill("[data-pcm=resultado]", "Relatório chegou"); await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("17 · o círculo conclui a tarefa", !!novas[0].concluida_em);
   conf("18 · o Paulo recebe o aviso ✔ com o resultado", T.mencoes.slice(nM).some(m => m.para_id === PAULO && /^✔ Amanda concluiu.*Relatório chegou/.test(m.texto)));
+  // 29 · o Desfazer da conclusão reabre a tarefa e retira o aviso ✔ do Paulo; a Amanda conclui de novo
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(800);
+  conf("29 · o Desfazer da conclusão reabre a tarefa e retira o aviso ✔", !novas[0].concluida_em && !T.mencoes.some(m => m.para_id === PAULO && /^✔ Amanda concluiu/.test(m.texto)));
+  await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
+  await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("19 · o selo sob a anotação passa a concluído", /✔/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
+  // 30 · depois de recarregar (a memória traz apenas as abertas), o selo concluído vem do cartão
+  await p.evaluate(kid => { D.tarefasPorCaso.set(kid, (D.tarefasPorCaso.get(kid) || []).filter(t => !t.concluida_em)); return tqCarregar(D.casoPorId.get(kid)); }, k.id); await p.waitForTimeout(400);
+  conf("30 · recarregadas as tarefas, o selo concluído continua sob a anotação", /✔/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
   await p.evaluate(a => { eu = D.colPorId.get(a); }, PAULO);
 
   // 20-21 · nível 3 da recepção: o próprio círculo à vista, o dos outros escondido
@@ -158,14 +170,22 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 22-24 · Meu Dia: o círculo conclui a tarefa de hoje para Paulo e Amanda
   await p.evaluate(() => { fecharFicha && fecharFicha(false); visao = "meudia"; render(); }); await p.waitForTimeout(700);
-  const md = p.locator(`.md-lin .md-ok`).first();
+  const md = p.locator(`.md-lin .md-ok[onclick*="${tH1.id}"]`);
   conf("22 · a linha do Meu Dia traz o círculo da tarefa do CRM", await p.locator(".md-lin .md-ok").count() >= 1);
   await p.screenshot({ path: path.join(OUT, "3-meudia.png") });
   const nA2 = T.andamentos.length;
   await md.click(); await p.waitForTimeout(1200);
   conf("23 · concluir no Meu Dia conclui as duas linhas (Paulo e Amanda)", !!tH1.concluida_em && !!tH2.concluida_em);
   conf("28 · o círculo do Meu Dia conclui pelo núcleo do painel: anota o ✔ ao To Do", T.andamentos.slice(nA2).some(a => /^✔/.test(a.texto) && a.ao_todo === true && a.responde_a === tH1.andamento_id));
-  conf("24 · a linha sai do Meu Dia", await p.locator(".md-lin .md-ok").count() === 0);
+  conf("24 · a linha sai do Meu Dia", await p.locator(`.md-lin .md-ok[onclick*="${tH1.id}"], .md-lin .md-ok[onclick*="${tH2.id}"]`).count() === 0);
+  // 31 · o Desfazer do Meu Dia reabre as duas linhas
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
+  conf("31 · o Desfazer do Meu Dia reabre as linhas do Paulo e da Amanda", !tH1.concluida_em && !tH2.concluida_em);
+  // 32 · a tarefa que repete: cada atribuído conclui a própria linha e ganha a própria rodada
+  const nTf = T.andamento_tarefas.length;
+  await p.evaluate(id => concluirDeVez(id, ""), tR1.id); await p.waitForTimeout(900);
+  const rod = T.andamento_tarefas.slice(nTf);
+  conf("32 · na tarefa que repete, concluir a do Paulo não conclui a da Amanda e a rodada nova é do Paulo", !!tR1.concluida_em && !tR2.concluida_em && rod.length === 1 && rod[0].colaborador_id === PAULO && !!rod[0].repetir);
   await ctx.close();
 
   // 25 · celular

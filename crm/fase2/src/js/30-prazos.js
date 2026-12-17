@@ -254,7 +254,7 @@ function tarefasCartao(a){
     const rot = feita ? `Concluída · ${nome} · ${horaLocal(t.concluida_em)}`
       : `${nome} · ${diaTarefa(t.lembrar_em)}${t.lembrar_hora?` ⏰ ${String(t.lembrar_hora).slice(0,5)}`:""} · ${t.papel==="revisa"?"revisa":t.natureza==="lembrete"?"lembrete":"tarefa"}`;
     const bola = (!feita && t.colaborador_id===eu.id)
-      ? `<button class="tf-ok" onclick="concluirDeVez('${t.id}')" title="concluir agora — dá para desfazer logo depois" aria-label="concluir a sua tarefa"></button>`
+      ? `<button class="tf-ok" onclick="concluirDeVez('${t.id}')" title="concluir agora — dá para desfazer logo depois" aria-label="concluir a tarefa, para todos os atribuídos"></button>`
       : `<span class="tl-tf-bola" aria-hidden="true"></span>`;
     // F259 · na anotação a tarefa é UMA linha (decisão do Paulo, 24.10.2026): o andamento e as etapas vivem no
     // painel de progresso, que abre com um clique nela; aqui fica só o resumo e o círculo de concluir
@@ -531,7 +531,7 @@ function comentarioV12(a, resposta, reacoes, raiz, co, cor){
   const barra = raiz ? `<span class="tl-barra">
       <button class="tl-bt tl-bt-nota resp-liga" onclick="abrirRespInline('${a.id}')" title="responder a este comentário — a resposta fica grudada nele">Responder</button>
       ${pzE && (pzE.est==="vivo" || pzE.est==="vencido") ? ""
-        : minha?`<button class="tl-bt tl-bt-ok tf-acao" onclick="concluirDeVez('${minha.id}')" title="concluir a sua tarefa — dá para desfazer logo depois">Concluir<span class="sr-only"> tarefa</span></button>`:""}
+        : minha?`<button class="tl-bt tl-bt-ok tf-acao" onclick="concluirDeVez('${minha.id}')" title="concluir a tarefa, para todos os atribuídos — dá para desfazer logo depois">Concluir<span class="sr-only"> tarefa</span></button>`:""}
       <button class="tl-bt" onclick="abrirRespInline('${a.id}',1)" title="responder dando prazo adicional">Prazo<span class="sr-only"> adicional</span></button>
       ${alvo?`<button class="tl-bt tf-acao" onclick="adiarTarefa('${alvo.id}')" title="mudar a data da tarefa">Reagendar</button>`:""}
       <span class="tl-barra-fim">

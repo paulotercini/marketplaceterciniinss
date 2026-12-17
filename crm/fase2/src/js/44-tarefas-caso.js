@@ -39,6 +39,7 @@ async function tqCarregar(k){
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
   _TQ.set(k.id, {abertas, feitas, verFeitas:false});
   tqDesenhar(k.id);
+  dbTfsRefazer(k);   // F1338 · o selo sob a anotação mostra também a tarefa concluída
 }
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em

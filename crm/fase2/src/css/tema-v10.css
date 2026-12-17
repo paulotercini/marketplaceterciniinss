@@ -5167,6 +5167,7 @@ body:has(#tela-login:not([style*="none"])) :is(.fab-rapida,.fab-sug,#fab-juntos,
 
 /* F1338 · + Tarefa em cada anotação: o selo da tarefa sob a anotação, o círculo de concluir e a janela */
 .db-tfs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.db-tfs:empty{display:none}
 .db-tf{display:inline-flex;align-items:center;max-width:100%;min-height:28px;padding:2px 8px;border:1px solid var(--borda);border-radius:6px;background:var(--p-petroleo-2);color:var(--p-petroleo-12);font:inherit;font-size:12px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db-tf.venc{background:var(--p-vermelho-2);color:var(--p-vermelho-19)}
 .db-tf.feito{background:var(--p-cinza-2);color:var(--p-cinza-43);cursor:default}

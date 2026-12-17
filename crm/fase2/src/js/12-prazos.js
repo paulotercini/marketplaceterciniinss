@@ -589,7 +589,7 @@ function vistos(a){
          da baixa mais comum do dia. */""}
     ${minha?`<button class="tf-ok" onclick="concluirDeVez('${minha.id}')"
         title="concluir agora — dá para desfazer logo depois"
-        aria-label="concluir a sua tarefa"></button>
+        aria-label="concluir a tarefa, para todos os atribuídos"></button>
       <button class="btn-mini tf-acao" onclick="concluirTarefa('${minha.id}')"
         title="concluir escrevendo o que foi feito, com protocolo e repetição"><span aria-hidden="true">Anotar</span><span class="sr-only">concluir e escrever</span></button>
       <button class="btn-mini tf-acao" onclick="adiarTarefa('${minha.id}')">⏩ adiar</button>`:""}
@@ -780,7 +780,7 @@ async function concluirDeVez(id, txt, prot){
   }
   // F1338 · a tarefa é uma só: concluir no Meu Dia conclui para todos os atribuídos (mesma anotação, data, natureza e papel), como no cartão
   // (a tarefa que repete fica como era: cada atribuído conclui a própria linha e ganha a própria rodada)
-  const irmas = t.repetir ? [] : (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id
+  const irmas = t.repetir || !t.andamento_id ? [] : (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id && (x.titulo||"")===(t.titulo||"")
     && x.lembrar_em===t.lembrar_em && (x.natureza||"")===(t.natureza||"") && (x.papel||"")===(t.papel||""));
   const agora = new Date().toISOString(), idsIrmas = irmas.map(x=>x.id);
   await api(`/rest/v1/andamento_tarefas?id=${idsIrmas.length ? `in.(${[id, ...idsIrmas].join(",")})` : "eq."+id}`,{method:"PATCH",

@@ -1098,9 +1098,17 @@ function dbMinhaAcoes(x, k){
     + `<button type="button" class="db-meu" onclick="apagarAndamento('${x.id}',${x.todo_sync?1:0})" title="Apagar esta anotação sua">Apagar</button>` : ""}${tf}</div>`;
 }
 // F1338 · as tarefas criadas pelo + Tarefa ficam à vista sob a anotação: o que fazer, a data e quem faz; abre o painel da tarefa
-function dbTarefasDaNota(k, x, notas){
-  const ts = D.tarefasPorCaso.get(k.id)||[];
-  const h = notas.filter(a=>a.responde_a===x.id && /^↳ /.test(a.texto||"")).map(f=>{
+// F1338 · as tarefas do caso para o selo: as concluídas vêm do cartão (_TQ), que o tqCarregar busca no banco; as abertas, da memória
+function dbTarefasDoCaso(k){
+  const m = new Map(), q = _TQ.get(k.id);
+  for(const g of q ? q.abertas.concat(q.feitas) : []) (g.ids||[]).forEach((id, i)=>m.set(id, {id, andamento_id:g.andamento_id, lembrar_em:g.lembrar_em,
+    concluida_em:g.concluida_em||null, colaborador_id:(g.quem||[])[i], papel:g.papel}));
+  for(const t of D.tarefasPorCaso.get(k.id)||[]) m.set(t.id, t);
+  return [...m.values()];
+}
+function dbTfsHtml(k, notaId, notas){
+  const ts = dbTarefasDoCaso(k);
+  return notas.filter(a=>a.responde_a===notaId && /^↳ /.test(a.texto||"")).map(f=>{
     const g = ts.filter(t=>t.andamento_id===f.id && t.papel!=="revisa"); if(!g.length) return "";
     const ab = g.filter(t=>!t.concluida_em), vale = ab.length ? ab : g, d = vale[0].lembrar_em || "";
     const inis = [...new Set(vale.map(t=>(D.colPorId.get(t.colaborador_id)||{}).inicial).filter(Boolean))].join("");
@@ -1108,7 +1116,14 @@ function dbTarefasDaNota(k, x, notas){
     return ab.length ? `<button type="button" class="db-tf${d && d<hoje() ? " venc" : ""}" onclick="tqAbrirTarefa('${k.id}','${ab[0].id}')" title="Abrir a tarefa">↳ ${esc(txt)}</button>`
       : `<span class="db-tf feito" title="Tarefa concluída">✔ ${esc(txt)}</span>`;
   }).join("");
-  return h ? `<div class="db-tfs">${h}</div>` : "";
+}
+function dbTarefasDaNota(k, x, notas){
+  return `<div class="db-tfs" data-caso="${k.id}" data-nota="${x.id}">${dbTfsHtml(k, x.id, notas)}</div>`;
+}
+// o cartão recarregou as tarefas do caso: os selos sob as anotações acompanham, sem repintar a ficha
+function dbTfsRefazer(k){
+  document.querySelectorAll(`.db-tfs[data-caso="${k.id}"]`).forEach(el=>{
+    const h = dbTfsHtml(k, el.dataset.nota, D._andsFicha||[]); if(el.innerHTML!==h) el.innerHTML = h; });
 }
 // F1109 · "pergunta (A): resposta (P): réplica" → falas; só inicial de colaborador conhecido abre fala
 // as iniciais que o To Do conhece (crm/sync_todo.py, COLABORADORES), inclusive de quem saiu da equipe
