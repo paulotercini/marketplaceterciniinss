@@ -1328,7 +1328,9 @@ async function pcliMontar(){
   // F1341 · a tarefa do CRM abre o painel próprio do protótipo aprovado: Tarefa no topo, com Concluir, Data e Responder;
   // o cliente, quem faz, a lista e as anotações seguem abaixo. A tarefa de prazo fatal traz o selo Prazo fatal no topo; a linha
   // do To Do e o prazo da anotação sem tarefa continuam no quadro Prazo
-  const tf = !!(tq && it && it.tc && (it.tc.ids||[]).length), rasc = tf ? ((p.querySelector(".pcl-tf .pcl-rsp-tx")||{}).value||"") : "";
+  // o rascunho do Responder (com o foco e o cursor) só volta se o painel continua na mesma tarefa
+  const tf = !!(tq && it && it.tc && (it.tc.ids||[]).length), tx0 = tf && p.dataset.tq===String(tq.r && tq.r.id) ? p.querySelector(".pcl-tf .pcl-rsp-tx") : null;
+  const rasc = tx0 ? tx0.value : "", foco = !!tx0 && document.activeElement===tx0, cur = tx0 ? tx0.selectionStart : 0;
   p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="Importante" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
@@ -1361,7 +1363,8 @@ async function pcliMontar(){
   if(tf){
     pclTfCarregar(tq);
     const tx = p.querySelector(".pcl-tf .pcl-rsp-tx"), di = p.querySelector(".pcl-tf-data");
-    if(tx){ tx.value = rasc; tx.onkeydown = e=>{ if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); pcliResponder(p, false); } }; }
+    p.dataset.tq = String(tq.r && tq.r.id);
+    if(tx){ tx.value = rasc; if(foco){ tx.focus(); try{ tx.setSelectionRange(cur, cur); }catch(e){} } tx.onkeydown = e=>{ if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); pcliResponder(p, false); } }; }
     if(di) di.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(di.value) && di.value>=hoje()) pcliReagendar(p, di.value); };
   }
   ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));

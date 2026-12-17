@@ -115,7 +115,8 @@ function tqLinha(casoId, r, feita){
     resp ? `↳ ${resp} resposta${resp>1?"s":""}` : "", r.repetir ? "repete" : ""].filter(Boolean).join(" · ");
   // a recepção conclui só a tarefa que recebeu; sem o círculo, a vaga dele fica, para a caixa do dia não sair da coluna
   const so = soAnotacao(), pode = podeGravarCaso() && r.ids.length && (!r.repetir || r.quem.includes(eu.id)) && (!so || r.quem.includes(eu.id));
-  const circ = feita ? (podeGravarCaso() && !todo && !so ? `<button type="button" class="tq-ok feito" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
+  // o prazo fatal concluído não reabre pelo ✓: a baixa do prazo do caso só volta pelo Desfazer do aviso (concluirDeVez)
+  const circ = feita ? (podeGravarCaso() && !todo && !so && !fat ? `<button type="button" class="tq-ok feito" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
     : pode ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',true)" ${r.repetir ? `title="Concluir a sua rodada" aria-label="Concluir a sua rodada desta tarefa que repete"` : `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"`}></button>`
     : `<span class="tq-ok-vago" aria-hidden="true"></span>`;
   const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
@@ -173,6 +174,7 @@ async function acompanharCaso(casoId){
   montarSidebar(); if(clienteAberto===c.id) repintarFicha();
 }
 // F990 · Concluir na linha, com desfazer; o prazo fatal do caso segue a janela do Cumprido, e a tarefa que repete, a regra dela
+const _tqConcluindo = new Set();   // o clique duplo no círculo não conclui duas vezes
 async function tqConcluir(casoId, id, feita, jaAnotou){
   if(String(id).startsWith("fatal-")) return janelaPrazoCumprido(casoId);
   const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id || (x.ids||[]).includes(id));
@@ -193,7 +195,8 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
   try{
     // F1338 · na que repete, quem clica conclui a própria linha da rodada; F1341 · o prazo fatal conclui pelo mesmo núcleo do Meu Dia
     // (concluirDeVez), que baixa o prazo do caso e devolve o caso à lista de onde veio, com Desfazer
-    if(feita && r && (r.repetir || r.natureza==="fatal")){ await concluirDeVez(r.repetir ? (r.ids[r.quem.indexOf(eu.id)] || id) : (r.ids[0] || id), ""); if(k) await tqCarregar(k);
+    if(feita && r && (r.repetir || r.natureza==="fatal")){ if(_tqConcluindo.has(r.id)) return; _tqConcluindo.add(r.id);
+      try{ await concluirDeVez(r.repetir ? (r.ids[r.quem.indexOf(eu.id)] || id) : (r.ids[0] || id), ""); }finally{ _tqConcluindo.delete(r.id); } if(k) await tqCarregar(k);
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
@@ -300,7 +303,10 @@ const tdSem = d => new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"
 // p0: data e quem já escolhidos em outra porta (Anotar do WhatsApp), para a janela abrir com eles; devolve true quando gravou
 async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso() || (typeof semAnotar==="function" && semAnotar()) || _tdGravando) return;
-  const a = andId ? (D._andsFicha||[]).find(x=>x.id===andId) || (D.and30||[]).find(x=>x.id===andId) || (a0 && a0.id===andId ? a0 : null) : null;
+  let a = andId ? (D._andsFicha||[]).find(x=>x.id===andId) || (D.and30||[]).find(x=>x.id===andId) || (a0 && a0.id===andId ? a0 : null) : null;
+  // a anotação fora da memória (a ficha recarregou entre o desenho e o clique) vem do banco, para a janela não dizer "sem anotação"
+  if(andId && !a) a = ((await api(`/rest/v1/andamentos?id=eq.${andId}&select=id,texto,autor_id,criado_em,caso_id`).catch(()=>null))||[])[0] || null;
+  if(andId && !a) return aviso("Não encontrei a anotação: abra o caso de novo");
   const au = a && D.colPorId.get(a.autor_id), gente = pessoasQueFazem(), pre = ehPreCaso(k);
   const atr = (D.atrDoCaso && D.atrDoCaso.get(casoId)) || [];
   const pad = p0 && gente.some(c=>c.id===p0.quem) ? p0.quem : gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id;

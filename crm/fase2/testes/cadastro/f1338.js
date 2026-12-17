@@ -274,12 +274,21 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("44 · a recepção cria para Hoje ou Amanhã e não troca a data no painel", diasRec === "Hoje|Amanhã" && escolher === 0 && await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").count() === 0
     && await p.locator("#pcli .pcl-tf [data-pc=concluir]").count() === 0);   // a recepção conclui só o que recebeu
   conf("46 · na linha que a recepção não recebeu, a vaga do círculo fica e o dia e o que fazer não saem da coluna", lay && lay.ok === 0 && lay.vago === 1 && lay.dia >= 40 && lay.dsc >= 80); if (!lay || lay.dia < 40) console.log("lay", JSON.stringify(lay));
+  // 51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa
+  await p.evaluate(() => { fecharPainelCli(); fecharFicha && fecharFicha(false); visao = "meudia"; filtroDia = null; render(); }); await p.waitForTimeout(700);
+  const mdRec = await p.evaluate(id => ({ linha: !!document.querySelector(`.md-lin[data-tq="${id}"]`), ok: document.querySelectorAll(`.md-lin .md-ok[onclick*="${id}"]`).length }), tF2.id);
+  conf("51 · no Meu Dia a recepção não tem o círculo da tarefa de outra pessoa", mdRec.ok === 0);
+  if (!mdRec.linha) console.log("aviso 51: a linha de Paulo não aparece no Meu Dia da recepção", JSON.stringify(mdRec));
   await p.evaluate(async pa => { fecharPainelCli(); await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); }, PAULO);
   // 47 · o prazo fatal concluído pelo círculo do cartão baixa o prazo do caso, como no Meu Dia
   await abrirCaso(p); await p.waitForSelector(`.tq-it[data-tq="${tF2.id}"] .tq-ok`, { timeout: 3000 }).catch(() => {});
   await p.locator(`.tq-it[data-tq="${tF2.id}"] .tq-ok`).click(); await p.waitForTimeout(1200);
   const kF = kBanco(), tF2b = T.andamento_tarefas.find(x => x.id === tF2.id);
   conf("47 · o círculo do cartão conclui o prazo fatal e baixa o prazo do caso", !!(tF2b && tF2b.concluida_em) && !kF.prazo && kF.mover_para !== "🗓 Tarefas com Prazo");
+  await p.evaluate(kid => tqFeitas(kid), k.id); await p.waitForTimeout(300);
+  conf("50 · a linha concluída do prazo fatal não reabre pelo ✓ (o prazo volta pelo Desfazer do aviso)", await p.locator(".tq-it.tq-feita.pzc-c-fatal button.tq-ok").count() === 0
+    && await p.locator(".tq-it.tq-feita.pzc-c-fatal").count() >= 1);
+  await p.evaluate(kid => tqFeitas(kid), k.id);
   if (!(tF2b && tF2b.concluida_em && !kF.prazo)) console.log("kF", JSON.stringify({ prazo: kF.prazo, mover: kF.mover_para, conc: tF2b && tF2b.concluida_em }));
   // 48 · a tarefa sem anotação (com título) mostra o título no painel, e não uma anotação que só cita a mesma data
   const dT = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10), dm = dT.slice(8, 10) + "/" + dT.slice(5, 7);
@@ -291,6 +300,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const ped = await p.locator("#pcli .pcl-tf-ped").innerText().catch(() => "");
   conf("48 · a tarefa sem anotação mostra o próprio título no painel", /Ligar ao INSS sobre a carta/.test(ped) && !/viaja/.test(ped));
   if (!/Ligar ao INSS/.test(ped)) console.log("ped", JSON.stringify(ped));
+  // 52 · o rascunho do Responder não passa de uma tarefa para outra
+  await p.fill("#pcli .pcl-tf .pcl-rsp-tx", "RASCUNHO DA TAREFA A");
+  T.andamento_tarefas.push({ id: "f0000000-0000-0000-0000-0000000000f9", caso_id: k.id, colaborador_id: PAULO, andamento_id: null, titulo: "Pedir a carta de concessão",
+    lembrar_em: dT, natureza: "compromisso", papel: "executa", criado_em: new Date().toISOString() });
+  await p.evaluate(kid => tqCarregar(D.casoPorId.get(kid)), k.id); await p.waitForSelector('.tq-it[data-tq="f0000000-0000-0000-0000-0000000000f9"]', { timeout: 3000 }).catch(() => {});
+  await p.locator('.tq-it[data-tq="f0000000-0000-0000-0000-0000000000f9"]').click().catch(() => {}); await p.waitForTimeout(600);
+  const r52 = { ped: await p.locator("#pcli .pcl-tf-ped").innerText().catch(() => ""), tx: await p.locator("#pcli .pcl-tf .pcl-rsp-tx").inputValue().catch(() => "?") };
+  conf("52 · o rascunho do Responder fica na tarefa em que foi escrito", /Pedir a carta/.test(r52.ped) && r52.tx === "");
+  if (!(/Pedir a carta/.test(r52.ped) && r52.tx === "")) console.log("r52", JSON.stringify(r52));
   await p.evaluate(() => fecharPainelCli());
   await ctx.close();
 
