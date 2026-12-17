@@ -233,7 +233,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
     if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
       for(const f of extra.desfaz) await f().catch(()=>{});
       tqApagarAviso(av);
-      await grava(null).catch(()=>aviso("Não foi possível desfazer")); });
+      await grava(null).catch(()=>aviso("Não foi possível desfazer")); if(extra.desfaz.length) montarSidebar(); });
   }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
 // F1105 · Abrir: o painel do cliente à direita, sem fechar a ficha, com a anotação que traz o prazo em destaque e o Responder

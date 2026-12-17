@@ -241,6 +241,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const pz68b = await p.evaluate(kid => D.casoPorId.get(kid).prazo, k.id);
   conf("68 · concluir pelo painel a tarefa do [PRAZO] baixa o prazo do caso, e o Desfazer o devolve", !!tH1.concluida_em === false && !pz68 && /prazo fatal de 20\.01\.2027 baixado junto/.test(av68) && pz68b === "2027-01-20");
   if (pz68 || pz68b !== "2027-01-20") console.log("f68", pz68, pz68b, av68);
+  // 68b · F236 fora da ficha: com outra tarefa de quem executa ainda aberta na mesma anotação, concluir pelo painel não baixa o prazo
+  const tO = tf(aH, AMANDA, 5);
+  await p.evaluate(([kid, t]) => { tarefaNaMemoria(t); return tqCarregar(D.casoPorId.get(kid)); }, [k.id, tO]);
+  await p.evaluate(([kid, id]) => { tqConcluir(kid, id, true); }, [k.id, tH1.id]); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
+  if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
+  await p.waitForTimeout(1200);
+  const pz68c = await p.evaluate(kid => D.casoPorId.get(kid).prazo, k.id), av68c = await p.textContent("#aviso").catch(() => "");
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
+  conf("68b · com outra tarefa de quem executa aberta na mesma anotação, o prazo fica (F236), mesmo fora da ficha", !!tH1.concluida_em === false && pz68c === "2027-01-20" && !/baixado junto/.test(av68c));
+  if (pz68c !== "2027-01-20") console.log("f68b", pz68c, av68c, tO.concluida_em, await p.evaluate(([kid, id]) => [((D.tarefasPorCaso.get(kid) || []).map(x => x.id + ":" + x.concluida_em)).join(" "), JSON.stringify(((_TQ.get(kid) || {}).abertas || []).map(r => r.ids))], [k.id, tO.id]));
+  T.andamento_tarefas.splice(T.andamento_tarefas.indexOf(tO), 1);
+  await p.evaluate(([kid, id]) => { D.tarefasPorCaso.set(kid, (D.tarefasPorCaso.get(kid) || []).filter(x => x.id !== id)); return tqCarregar(D.casoPorId.get(kid)); }, [k.id, tO.id]);
   aH.texto = aH0; k.prazo = null; await p.evaluate(kid => { D.casoPorId.get(kid).prazo = null; }, k.id);
   await p.evaluate(() => { fecharPainelCli(); localStorage.removeItem("crm_painel_cli"); });
   // 32 · a tarefa que repete: cada atribuído conclui a própria linha e ganha a própria rodada

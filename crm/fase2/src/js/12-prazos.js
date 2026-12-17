@@ -768,8 +768,8 @@ async function fecharTarefa(id){
 async function baixarPrazoDaTarefa(t, k){
   let prazoAntes=null;
   // F236 · quem baixa o prazo é a conclusão de quem EXECUTA, e só a última delas: a revisão concluída antes do
-  // protocolo não dá o prazo por cumprido
-  const outraAberta = (D.tarefasFicha||[]).some(x=>x.id!==t.id && x.andamento_id===t.andamento_id && !x.concluida_em && x.papel!=="revisa");
+  // protocolo não dá o prazo por cumprido; F1347 · fora da ficha (Meu Dia) também as tarefas do caso
+  const outraAberta = [...(D.tarefasFicha||[]), ...((D.tarefasPorCaso||new Map()).get(t.caso_id)||[])].some(x=>x.id!==t.id && x.andamento_id===t.andamento_id && !x.concluida_em && x.papel!=="revisa");
   if(k && k.prazo && t.papel!=="revisa" && !outraAberta){
     const orig=(D._andsFicha||[]).find(x=>x.id===t.andamento_id)
       || (await api(`/rest/v1/andamentos?id=eq.${t.andamento_id}&select=texto`).catch(()=>[]))[0];
