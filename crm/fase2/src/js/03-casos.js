@@ -951,7 +951,7 @@ function painelExt(x, qual, txt){
   if(_ext) Object.assign(_ext, {painel:qual, txt});
   const fim = r => `<div class="ae-fim"><button type="button" class="ae-canc" data-ae="cancelar">Cancelar</button>${r}</div>`;
   const nota = ph => `<textarea class="ae-nota" rows="3" placeholder="${ph}" aria-label="${ph}">${esc(txt||"")}</textarea>`;
-  const naoMove = "Prazo fatal, perícia e exigência não mudam de data aqui: o registro é feito no caso.";
+  const naoMove = it.tc && soAnotacao() && it.tc.natureza!=="fatal" ? "A data da tarefa é trocada por quem a pediu." : "Prazo fatal, perícia e exigência não mudam de data aqui: o registro é feito no caso.";
   if(qual==="anotar"){
     const atual = x._atual;
     p.innerHTML = nota("Escrever no caso…") + `<div class="ae-lin">
@@ -1625,5 +1625,5 @@ async function pclTfCarregar(tq){
 // Na bolha, e não na captura: o campo em edição, a paleta, o ⋯ e o processo inteiro tratam o Esc deles antes; o quadro da etapa também
 document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || !_pcli || modalAberto() || document.querySelector("details.tl-mais[open], .tr-pnl")) return;
   e.stopImmediatePropagation(); e.preventDefault();
-  const t = e.target; if(t && t.matches && t.matches("#pcli textarea, #pcli input[type=text]") && t.value.trim()) return t.blur();   // o rascunho não se perde no Esc
+  const t = e.target; if(t && t.matches && t.matches("#pcli textarea, #pcli input[type=text]") && t.value.trim()){ const x = document.querySelector("#pcli .pcl-x"); return x ? x.focus() : t.blur(); }   // o foco fica no painel, no ✕   // o rascunho não se perde no Esc
   fecharPainelCli(); });

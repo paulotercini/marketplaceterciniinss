@@ -13609,7 +13609,7 @@ function painelExt(x, qual, txt){
   if(_ext) Object.assign(_ext, {painel:qual, txt});
   const fim = r => `<div class="ae-fim"><button type="button" class="ae-canc" data-ae="cancelar">Cancelar</button>${r}</div>`;
   const nota = ph => `<textarea class="ae-nota" rows="3" placeholder="${ph}" aria-label="${ph}">${esc(txt||"")}</textarea>`;
-  const naoMove = "Prazo fatal, perícia e exigência não mudam de data aqui: o registro é feito no caso.";
+  const naoMove = it.tc && soAnotacao() && it.tc.natureza!=="fatal" ? "A data da tarefa é trocada por quem a pediu." : "Prazo fatal, perícia e exigência não mudam de data aqui: o registro é feito no caso.";
   if(qual==="anotar"){
     const atual = x._atual;
     p.innerHTML = nota("Escrever no caso…") + `<div class="ae-lin">
@@ -14283,7 +14283,7 @@ async function pclTfCarregar(tq){
 // Na bolha, e não na captura: o campo em edição, a paleta, o ⋯ e o processo inteiro tratam o Esc deles antes; o quadro da etapa também
 document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || !_pcli || modalAberto() || document.querySelector("details.tl-mais[open], .tr-pnl")) return;
   e.stopImmediatePropagation(); e.preventDefault();
-  const t = e.target; if(t && t.matches && t.matches("#pcli textarea, #pcli input[type=text]") && t.value.trim()) return t.blur();   // o rascunho não se perde no Esc
+  const t = e.target; if(t && t.matches && t.matches("#pcli textarea, #pcli input[type=text]") && t.value.trim()){ const x = document.querySelector("#pcli .pcl-x"); return x ? x.focus() : t.blur(); }   // o foco fica no painel, no ✕   // o rascunho não se perde no Esc
   fecharPainelCli(); });
 // F619 · a linha curta de cada quadro (INSS, CRPS, Judicial), calculada no banco por linha_curta(); a correção
 // da equipe (casos.ronda.linha_curta.<aba>) vale enquanto a linha calculada for a mesma de quando se corrigiu
@@ -18119,7 +18119,7 @@ async function aplicarReagendar(data){
   }
   const r = await Promise.allSettled(grava), falhas = r.filter(x=>x.status==="rejected").length;
   // F1341 · como no painel, quem pediu a tarefa recebe o aviso da data nova; o Desfazer o retira
-  const avs = r.every(x=>x.status==="fulfilled") ? avTc.filter(([t,k,a])=>k && a!==data).map(([t,k,a])=>tqAvisarAutor(k, t, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(a)} para ${fmtBarra(data)}: ${String(t.desc||"").slice(0,120)}`)) : [];
+  const avs = r.every(x=>x.status==="fulfilled") ? avTc.filter(([t,k,a])=>k && a!==data).map(([t,k,a])=>tqAvisarAutor(k, t, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(a)} para ${fmtBarra(data)}: ${String(t.desc||t.titulo||tqDaAnotacao(t)||"").slice(0,120)}`)) : [];
   const quem = (eu.nome||"").split(" ")[0] || "a equipe", ands = [];
   await Promise.allSettled([...notas].map(async ([casoId, ns])=>{
     const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -24076,12 +24076,14 @@ async function gravarAnotZap(comTarefa){
   // criada a tarefa, a data nova conclui o retorno anterior e a Atribuição escolhida vale para o caso, como no Anotar; o Desfazer reabre o retorno
   // a Atribuição só aparece com o Retorno: sem ele, o campo oculto não decide quem faz nem reatribui o caso
   const atrV = a.r.retorno ? atr0 : "";
-  if(comTarefa && and && !await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atrV, depois: async q=>{
+  const rt = comTarefa && and ? await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atrV, depois: async q=>{
     const rs = pp.rs.filter(t=>!t.concluida_em);
     if(atrV && q.includes(atrV)) try{ await atribuirSo(casoId, atrV); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
     if(!await passoAplicar(pp, true)) return null;
-    return async ()=>{ for(const t of rs.filter(t=>t.concluida_em)){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}); t.concluida_em = null; } };
-  }})) aviso(`Anotado no caso, sem tarefa${a.r.retorno ? `: o retorno de ${fmtBarra(a.r.retorno).slice(0,5)} não foi criado` : ""}`);
+    const u = async ()=>{ for(const t of rs.filter(t=>t.concluida_em)){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}); t.concluida_em = null; } };
+    u.msg = " · retorno anterior concluído"; return u;   // como no Anotar, o aviso diz que o retorno anterior foi concluído
+  }}) : true;
+  if(rt!==true) aviso(`Anotado no caso, sem tarefa${rt && rt.recusa ? `: ${rt.recusa.charAt(0).toLowerCase()+rt.recusa.slice(1)}` : a.r.retorno ? `: o retorno de ${fmtBarra(a.r.retorno).slice(0,5)} não foi criado` : ""}`);
 }
 // F367 · no iPhone, o teclado rola a página inteira para mostrar o campo e, fechado, a deixa rolada: o CRM, da altura
 // da tela, sobe, o topo some e a metade de baixo fica em branco. No celular a página não rola, quem rola são as colunas
@@ -67573,7 +67575,7 @@ function tqLinha(casoId, r, feita){
   // a recepção conclui só a tarefa que recebeu; sem o círculo, a vaga dele fica, para a caixa do dia não sair da coluna
   const so = soAnotacao(), pode = podeGravarCaso() && r.ids.length && (!r.repetir || r.quem.includes(eu.id)) && (!so || r.quem.includes(eu.id));
   // o prazo fatal concluído não reabre pelo ✓: a baixa do prazo do caso só volta pelo Desfazer do aviso (concluirDeVez)
-  const circ = feita ? (podeGravarCaso() && !todo && (!so || r.quem.includes(eu.id)) && !fat ? `<button type="button" class="tq-ok feito" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
+  const circ = feita ? (podeGravarCaso() && !todo && (!so || r.quem.includes(eu.id)) && !fat ? `<button type="button" class="tq-ok feito${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
     : pode ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',true)" ${r.repetir ? `title="Concluir a sua rodada" aria-label="Concluir a sua rodada da tarefa que repete: ${esc(String(r.desc||"").slice(0,80))}"` : r.quem.length>1 ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos: ${esc(String(r.desc||"").slice(0,80))}"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa: ${esc(String(r.desc||"").slice(0,80))}"`}></button>`
     : `<span class="tq-ok-vago" aria-hidden="true"></span>`;
   const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
@@ -67795,10 +67797,11 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const v = await pv;
   if(!v) return;
   const data = v.data, quem = (v.quem||"").split(",").filter(Boolean), oque = (v.oque||"").trim();
-  if(!quem.length) return aviso("Escolha quem faz a tarefa");
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return aviso("Escolha uma data de hoje em diante");
+  const recusa = m => (aviso(m), {recusa:m});   // o WhatsApp repete o motivo no aviso dele, que vem por cima deste
+  if(!quem.length) return recusa("Escolha quem faz a tarefa");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return recusa("Escolha uma data de hoje em diante");
   const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
-  if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return aviso("Informe a data de cada providência");
+  if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return recusa("Informe a data de cada providência");
   // o prazo fatal nasce só na tarefa sem anotação, porque o carimbo [PRAZO] precisa abrir o texto da anotação (RX_PRAZO_AND)
   const fatal = !pre && !andId && v.fatal==="1", repetir = fatal ? null : regraRepetir(v.rep||"");
   const carimbo = fatal ? `⏰ [PRAZO ${fmt(data)}] ` : "";
@@ -67815,7 +67818,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   }catch(e){
     if(f) await api(`/rest/v1/andamentos?id=eq.${f.id}`,{method:"DELETE"}).catch(()=>{});   // sem a tarefa, a anotação que nasceu para ela sai também
     _tdGravando = false;
-    return aviso("Não gravei a tarefa: tente de novo");
+    return recusa("Não gravei a tarefa: tente de novo");
   }
   _tdGravando = false;
   const antes = fatal ? {prazo:k.prazo||null, fase:k.fase, mover_para:k.mover_para||null, ronda:k.ronda||null} : null;   // para o Desfazer
@@ -67835,7 +67838,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   // Roda antes do redesenho, para o cartão já mostrar o retorno anterior concluído
   const desfExtra = p0 && typeof p0.depois==="function" ? await p0.depois(quem).catch(()=>null) : null;
   await tqCarregar(k); repintarFicha();
-  avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}`, async ()=>{
+  avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}${(desfExtra && desfExtra.msg) || ""}`, async ()=>{
     const ids = [f.id, ...gIds];   // a anotação e as providências; as tarefas saem junto (cascata)
     // sem apagar a anotação, nada mais volta: o caso não sai da fila do prazo com a tarefa ainda aberta
     try{ await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível desfazer"); }

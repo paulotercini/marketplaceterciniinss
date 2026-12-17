@@ -397,6 +397,16 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const d59 = T.andamentos.filter(x => /^WhatsApp · manual/.test(x.texto || "")).length - n59;
   conf("59 · o + Tarefa do WhatsApp grava uma anotação no clique duplo e avisa quando a janela é cancelada", d59 === 1 && /sem tarefa/.test(av59) && /não foi criado/.test(av59));
   if (d59 !== 1 || !/sem tarefa/.test(av59)) console.log("t59", d59, jan59, JSON.stringify(av59), await p.evaluate(() => [typeof _tdGravando !== "undefined" && _tdGravando, !!document.getElementById("modal")?.innerHTML]));
+  // 64 · a janela do + Tarefa do WhatsApp recusada (ninguém em Quem faz) diz o motivo no aviso final
+  await p.evaluate(kid => { zapAnot = { r: { caso_id: kid, texto: "Cliente pediu retorno.", retorno: "" }, sel: new Set() }; gravarAnotZap(true); }, k.id);
+  const jan64 = await p.waitForSelector("#pcm-ok", { timeout: 4000 }).then(() => 1, () => 0);
+  if (jan64) { await p.evaluate(() => document.querySelectorAll("#modal [data-pcm=quem]:checked").forEach(c => { c.checked = false; c.dispatchEvent(new Event("change", { bubbles: true })); })); await p.click("#pcm-ok"); await p.waitForTimeout(700); }
+  const av64 = await p.evaluate(() => ["aviso-extra", "aviso"].map(i => document.getElementById(i)?.innerText || "").join(" | "));
+  conf("64 · a tarefa recusada no WhatsApp mantém o motivo no aviso", jan64 && /sem tarefa: escolha quem faz/.test(av64));
+  if (!jan64 || !/escolha quem faz/.test(av64)) console.log("t64", jan64, JSON.stringify(av64));
+  // 65 · a tarefa concluída do próprio atribuído tem o ✓ de reabrir fora da regra que esconde o concluir da recepção
+  const h65 = await p.evaluate(kid => tqLinha(kid, { id: "x65", ids: ["x65"], quem: [eu.id], natureza: "compromisso", lembrar_em: hoje(), concluida_em: new Date().toISOString(), desc: "Teste" }, true), k.id);
+  conf("65 · o ✓ de reabrir a própria tarefa leva tf-minha", /class="tq-ok feito tf-minha"/.test(h65));
   await ctx.close();
 
   // 25 · celular

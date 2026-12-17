@@ -1178,7 +1178,7 @@ async function aplicarReagendar(data){
   }
   const r = await Promise.allSettled(grava), falhas = r.filter(x=>x.status==="rejected").length;
   // F1341 · como no painel, quem pediu a tarefa recebe o aviso da data nova; o Desfazer o retira
-  const avs = r.every(x=>x.status==="fulfilled") ? avTc.filter(([t,k,a])=>k && a!==data).map(([t,k,a])=>tqAvisarAutor(k, t, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(a)} para ${fmtBarra(data)}: ${String(t.desc||"").slice(0,120)}`)) : [];
+  const avs = r.every(x=>x.status==="fulfilled") ? avTc.filter(([t,k,a])=>k && a!==data).map(([t,k,a])=>tqAvisarAutor(k, t, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(a)} para ${fmtBarra(data)}: ${String(t.desc||t.titulo||tqDaAnotacao(t)||"").slice(0,120)}`)) : [];
   const quem = (eu.nome||"").split(" ")[0] || "a equipe", ands = [];
   await Promise.allSettled([...notas].map(async ([casoId, ns])=>{
     const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},

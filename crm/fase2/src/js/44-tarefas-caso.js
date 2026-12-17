@@ -116,7 +116,7 @@ function tqLinha(casoId, r, feita){
   // a recepção conclui só a tarefa que recebeu; sem o círculo, a vaga dele fica, para a caixa do dia não sair da coluna
   const so = soAnotacao(), pode = podeGravarCaso() && r.ids.length && (!r.repetir || r.quem.includes(eu.id)) && (!so || r.quem.includes(eu.id));
   // o prazo fatal concluído não reabre pelo ✓: a baixa do prazo do caso só volta pelo Desfazer do aviso (concluirDeVez)
-  const circ = feita ? (podeGravarCaso() && !todo && (!so || r.quem.includes(eu.id)) && !fat ? `<button type="button" class="tq-ok feito" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
+  const circ = feita ? (podeGravarCaso() && !todo && (!so || r.quem.includes(eu.id)) && !fat ? `<button type="button" class="tq-ok feito${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
     : pode ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',true)" ${r.repetir ? `title="Concluir a sua rodada" aria-label="Concluir a sua rodada da tarefa que repete: ${esc(String(r.desc||"").slice(0,80))}"` : r.quem.length>1 ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos: ${esc(String(r.desc||"").slice(0,80))}"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa: ${esc(String(r.desc||"").slice(0,80))}"`}></button>`
     : `<span class="tq-ok-vago" aria-hidden="true"></span>`;
   const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
@@ -338,10 +338,11 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const v = await pv;
   if(!v) return;
   const data = v.data, quem = (v.quem||"").split(",").filter(Boolean), oque = (v.oque||"").trim();
-  if(!quem.length) return aviso("Escolha quem faz a tarefa");
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return aviso("Escolha uma data de hoje em diante");
+  const recusa = m => (aviso(m), {recusa:m});   // o WhatsApp repete o motivo no aviso dele, que vem por cima deste
+  if(!quem.length) return recusa("Escolha quem faz a tarefa");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return recusa("Escolha uma data de hoje em diante");
   const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
-  if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return aviso("Informe a data de cada providência");
+  if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return recusa("Informe a data de cada providência");
   // o prazo fatal nasce só na tarefa sem anotação, porque o carimbo [PRAZO] precisa abrir o texto da anotação (RX_PRAZO_AND)
   const fatal = !pre && !andId && v.fatal==="1", repetir = fatal ? null : regraRepetir(v.rep||"");
   const carimbo = fatal ? `⏰ [PRAZO ${fmt(data)}] ` : "";
@@ -358,7 +359,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   }catch(e){
     if(f) await api(`/rest/v1/andamentos?id=eq.${f.id}`,{method:"DELETE"}).catch(()=>{});   // sem a tarefa, a anotação que nasceu para ela sai também
     _tdGravando = false;
-    return aviso("Não gravei a tarefa: tente de novo");
+    return recusa("Não gravei a tarefa: tente de novo");
   }
   _tdGravando = false;
   const antes = fatal ? {prazo:k.prazo||null, fase:k.fase, mover_para:k.mover_para||null, ronda:k.ronda||null} : null;   // para o Desfazer
@@ -378,7 +379,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   // Roda antes do redesenho, para o cartão já mostrar o retorno anterior concluído
   const desfExtra = p0 && typeof p0.depois==="function" ? await p0.depois(quem).catch(()=>null) : null;
   await tqCarregar(k); repintarFicha();
-  avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}`, async ()=>{
+  avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}${(desfExtra && desfExtra.msg) || ""}`, async ()=>{
     const ids = [f.id, ...gIds];   // a anotação e as providências; as tarefas saem junto (cascata)
     // sem apagar a anotação, nada mais volta: o caso não sai da fila do prazo com a tarefa ainda aberta
     try{ await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível desfazer"); }

@@ -1649,10 +1649,12 @@ async function gravarAnotZap(comTarefa){
   // criada a tarefa, a data nova conclui o retorno anterior e a Atribuição escolhida vale para o caso, como no Anotar; o Desfazer reabre o retorno
   // a Atribuição só aparece com o Retorno: sem ele, o campo oculto não decide quem faz nem reatribui o caso
   const atrV = a.r.retorno ? atr0 : "";
-  if(comTarefa && and && !await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atrV, depois: async q=>{
+  const rt = comTarefa && and ? await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atrV, depois: async q=>{
     const rs = pp.rs.filter(t=>!t.concluida_em);
     if(atrV && q.includes(atrV)) try{ await atribuirSo(casoId, atrV); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
     if(!await passoAplicar(pp, true)) return null;
-    return async ()=>{ for(const t of rs.filter(t=>t.concluida_em)){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}); t.concluida_em = null; } };
-  }})) aviso(`Anotado no caso, sem tarefa${a.r.retorno ? `: o retorno de ${fmtBarra(a.r.retorno).slice(0,5)} não foi criado` : ""}`);
+    const u = async ()=>{ for(const t of rs.filter(t=>t.concluida_em)){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}); t.concluida_em = null; } };
+    u.msg = " · retorno anterior concluído"; return u;   // como no Anotar, o aviso diz que o retorno anterior foi concluído
+  }}) : true;
+  if(rt!==true) aviso(`Anotado no caso, sem tarefa${rt && rt.recusa ? `: ${rt.recusa.charAt(0).toLowerCase()+rt.recusa.slice(1)}` : a.r.retorno ? `: o retorno de ${fmtBarra(a.r.retorno).slice(0,5)} não foi criado` : ""}`);
 }
