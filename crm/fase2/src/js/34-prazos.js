@@ -1236,7 +1236,10 @@ function janelaEncerrar(casoId){
   });
   // F1229 · os dados da produção: resultado (coluna própria), motivo, instância e acompanhamento
   const encDados=()=>{ const m=document.getElementById("jan-motivo"); return {motivo:(["indeferido","desistencia"].includes(resultado) && m && m.value)||null,
-    instancia:instanciaDoCaso(k), beneficio:k.especie||k.beneficio||null, acompanha:false}; };
+    instancia:instanciaDoCaso(k), beneficio:k.especie||k.beneficio||null, acompanha:false,
+    advogado_id:(advogadoDoCliente(k.cliente_id, k)||[])[0]||null}; };   // F1340 · a produção por advogado
+  // F1340 · desde 01/01/2027 o motivo é obrigatório no indeferimento e na desistência (contagem anual da produção)
+  const semMotivo=()=>hoje()>="2027-01-01" && ["indeferido","desistencia"].includes(resultado) && !(document.getElementById("jan-motivo")||{}).value;
 
   // pergunta 3, no lugar da janela: abrir o próximo caso deste cliente?
   const perguntaCasoNovo=(feito)=>{
@@ -1270,6 +1273,7 @@ function janelaEncerrar(casoId){
   // NÃO gerou honorários: encerra de vez, com autoria e hora
   const encerrarDeVez=async()=>{
     if(!resultado) return aviso("Escolha o resultado primeiro");
+    if(semMotivo()) return aviso("Escolha o motivo");
     k.fase="encerrado"; k.resultado=resultado; k.encerrado_em=new Date().toISOString();
     k.encerrado_por=eu.id;
     // quem encerrou fica no caso; num banco sem a coluna (schema atrasado),
@@ -1295,6 +1299,7 @@ function janelaEncerrar(casoId){
   let modoSegue=false;
   const enviarPagamentos=async()=>{
     if(!resultado) return aviso("Escolha o resultado primeiro");
+    if(!modoSegue && semMotivo()) return aviso("Escolha o motivo");
     if(!modoSegue){
       k.fase="pagamento"; k.resultado=resultado;
       const enc=encDados();
