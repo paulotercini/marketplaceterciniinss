@@ -84,38 +84,37 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const linha = sel => p.locator(`.tq-it[data-tq="${sel}"]`);
   const lTodo = p.locator(".tq .tq-it", { hasText: "To Do" });
   // F1230 · com prazo fatal do CRM no caso, a data do To Do é outra: o Abrir leva à tarefa no Microsoft To Do, sem Reagendar
-  conf("a linha do Microsoft To Do abre a tarefa no To Do, sem Reagendar", await lTodo.count() === 1 && await lTodo.locator("button").count() === 0
-    && /to-do\.live\.com/.test(await lTodo.locator("a.btn-mini", { hasText: "Abrir" }).getAttribute("href")));
-  conf("a tarefa vencida mostra Vencido, Abrir e Reagendar", /Vencido há 23 dias/.test(await linha(tCR.id).innerText()) && (await linha(tCR.id).locator("button:not(.tq-imp):not(.tq-ok)").allInnerTexts()).join("|") === "Abrir|Reagendar");
+  // F1341 · a linha inteira abre (protótipo aprovado): a do To Do leva ao Microsoft To Do; a da tarefa, ao painel com Concluir, Data e Responder
+  conf("a linha do Microsoft To Do abre a tarefa no To Do, sem Reagendar", await lTodo.count() === 1 && await lTodo.locator("button:not(.tq-dsc)").count() === 0
+    && /to-do\.live\.com/.test(await lTodo.getAttribute("onclick")));
+  conf("a tarefa vencida mostra vencida há 23 dias e abre pelo clique, sem Abrir nem Reagendar", /vencida há 23 dias/.test(await linha(tCR.id).innerText()) && await linha(tCR.id).locator("button:not(.tq-imp):not(.tq-ok):not(.tq-dsc)").count() === 0 && /tqAbrir/.test(await linha(tCR.id).getAttribute("onclick")));
 
-  // 1 · abrir: a ficha à direita com a anotação da tarefa em destaque
-  await linha(tCR.id).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
+  // 1 · abrir: a ficha à direita com a tarefa no topo
+  await linha(tCR.id).click(); await p.waitForTimeout(500);
   conf("1 · Abrir mostra a ficha à direita e mantém o caso aberto", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto));
-  conf("1 · a anotação da tarefa vem em destaque", /Apresentar contrarrazões/.test(await p.locator("#pcli .pcl-orig").innerText()));
-  conf("1 · o prazo mostra a data vencida em vermelho", await p.locator("#pcli .pcl-venc.venc").count() === 1 && (await p.locator("#pcli .pcl-venc").innerText()).includes(br(-23)));
+  conf("1 · a anotação da tarefa vem em destaque", /Apresentar contrarrazões/.test(await p.locator("#pcli .pcl-tf-ped").innerText()));
+  conf("1 · a data vencida aparece em vermelho", await p.locator("#pcli .pcl-tf-rot.venc").count() === 1 && (await p.locator("#pcli .pcl-tf-rot").innerText()).includes(br(-23).slice(0, 5)));
   await p.screenshot({ path: path.join(OUT, "1-abrir.png") });
 
   // 2 · responder: a resposta fica ligada à anotação e a tarefa continua aberta
-  await p.locator("#pcli .pcl-rsp-bt").click();
   await p.fill("#pcli .pcl-rsp-tx", "Contrarrazões em elaboração; falta a cópia do recurso.");
   let n = T.andamentos.length;
-  await p.locator("#pcli .pcl-rsp button", { hasText: "Anotar" }).click(); await p.waitForTimeout(500);
+  await p.locator("#pcli [data-pc=resp-anotar]").click(); await p.waitForTimeout(900);
   const r2 = T.andamentos.slice(n).find(a => /em elaboração/.test(a.texto || ""));
   conf("2 · Responder/Anotar grava a resposta ligada à anotação", !!r2 && r2.responde_a === aCR.id && r2.ao_todo === true);
   conf("2 · a tarefa continua aberta e o painel continua à vista", tCR.concluida_em === null && await p.locator("#pcli").isVisible());
-  conf("2 · a resposta aparece nas anotações do painel", /em elaboração/.test(await p.locator("#pcli .pcl-tl").first().innerText()));
+  conf("2 · a resposta aparece na conversa da tarefa", /em elaboração/.test(await p.locator("#pcli .pcl-tf-conv").innerText()));
 
   // 3 · adiar para amanhã
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
   const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
   conf("3 · Amanhã grava a nova data na tarefa", tCR.lembrar_em === amanha);
-  conf("3 · o painel e o cartão mostram a nova data", (await p.locator("#pcli .pcl-venc").innerText()).includes(amanha.split("-").reverse().join("/"))
-    && (await linha(tCR.id).innerText()).includes(amanha.slice(8, 10) + "/" + amanha.slice(5, 7)) && await p.locator("#pcli .pcl-venc.venc").count() === 0);
+  conf("3 · o painel e o cartão mostram a nova data", (await p.locator("#pcli .pcl-tf-rot").innerText()).includes(amanha.slice(8, 10) + "/" + amanha.slice(5, 7))
+    && (await linha(tCR.id).locator(".tq-dia").innerText()).replace(/\s+/g, "").startsWith(amanha.slice(8, 10)) && await p.locator("#pcli .pcl-tf-rot.venc").count() === 0);
 
-  // 4 · outra data pelo calendário (no computador o mês fica à vista; o Outra existe apenas no celular)
-  conf("4 · o calendário do mês fica à vista no computador", await p.locator("#pcli .mcal").isVisible());
-  const alvo = await p.evaluate(() => { const b = [...document.querySelectorAll("#pcli .mcal button[data-d]:not(:disabled)")].pop(); b.click(); return b.dataset.d; });
-  await p.waitForTimeout(600);
+  // 4 · outra data pelo Outra, que abre o calendário do sistema
+  const alvo = await p.evaluate(() => maisDias(10));
+  await p.locator("#pcli [data-pc=outra]").click(); await p.fill("#pcli .pcl-tf-data", alvo); await p.waitForTimeout(700);
   conf(`4 · Outra data grava o dia escolhido no calendário (${alvo})`, tCR.lembrar_em === alvo);
 
   // 5 · trocar de lista
@@ -128,21 +127,19 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "6-acoes.png") });
 
   // 7 · concluir pelo Responder, com o que foi feito, e desfazer no cartão
-  await p.locator("#pcli .pcl-rsp-bt").click().catch(() => {});
-  if(!(await p.locator("#pcli .pcl-rsp-tx").isVisible())) await p.locator("#pcli .pcl-rsp-bt").click();
   await p.fill("#pcli .pcl-rsp-tx", "Contrarrazões protocoladas.");
   n = T.andamentos.length;
-  await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(800);   // F1259 · janela do próximo passo, sem data
+  await p.locator("#pcli .pcl-tf [data-pc=concluir]").click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(800);   // F1259 · janela do próximo passo, sem data
   const r7 = T.andamentos.slice(n).find(a => /protocoladas/.test(a.texto || ""));
   conf("7 · Concluir grava a resposta e conclui a tarefa", !!r7 && r7.responde_a === aCR.id && !!tCR.concluida_em);
   conf("7 · o painel fecha e a linha sai das pendentes", !(await p.locator("#pcli").count()) && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tCR.id}"]`).count() === 0);
   await p.locator(".tq-rod .tq-link").click(); await p.waitForTimeout(200);
-  await p.locator(`.tq-it.tq-feita[data-tq="${tCR.id}"] button`, { hasText: "Desfazer" }).click(); await p.waitForTimeout(600);
+  await p.locator(`.tq-it.tq-feita[data-tq="${tCR.id}"] .tq-ok.feito`).click(); await p.waitForTimeout(600);
   conf("7 · Desfazer no cartão reabre a tarefa", tCR.concluida_em === null && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tCR.id}"]`).count() === 1);
 
   // 8 · prazo fatal: o Responder conclui pelo registro do cumprimento
   const lFat = p.locator(".tq .tq-it", { hasText: "Prazo fatal" });
-  await lFat.locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
+  await lFat.click(); await p.waitForTimeout(500);
   conf("8 · o prazo fatal abre com o selo e a anotação do carimbo", /Prazo fatal/.test(await p.locator("#pcli").innerText()) && /PRAZO/.test(await p.locator("#pcli .pcl-orig mark").first().innerText()));
   conf("8 · o prazo fatal não oferece adiar", await p.locator("#pcli [data-pc=dia]").count() === 0);
   await p.locator("#pcli .pcl-rsp-bt").click(); await p.fill("#pcli .pcl-rsp-tx", "Contrarrazões protocoladas no prazo.");
@@ -154,7 +151,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 9 · celular: o painel ocupa a tela sem rolar de lado
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
-  await p.locator(`.tq-it[data-tq="${tCR.id}"] button`, { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
+  await p.locator(`.tq-it[data-tq="${tCR.id}"]`).click(); await p.waitForTimeout(500);
   conf("9 · no celular o painel abre sem rolagem lateral", await p.locator("#pcli").isVisible() && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await p.locator("#pcli").screenshot({ path: path.join(OUT, "9-celular.png") });
   await ctx.close();

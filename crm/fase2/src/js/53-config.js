@@ -122,6 +122,7 @@ function cfgTransicaoTodo(){
       <div class="cfg-linha"><b>Trava de criação em massa</b>
         <span class="meio-sub">${esc(travaResumo())}</span>
         <button class="btn-rap" onclick="liberarTravaHoje()"${lib ? " disabled" : ""}>Liberar</button></div>
+      ${cfgUsoTarefas()}
     </div>`;
 }
 async function gravarTransicaoTodo(v){

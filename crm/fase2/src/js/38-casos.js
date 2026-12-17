@@ -1260,9 +1260,10 @@ async function gravarProcAnterior(casoId, valor){
 // F602 · Ativo, Futuro, Arquivo e Gerar caso: grava a linha na hora (com desfazer) e põe mover_para, que a
 // ponte_precaso.py leva ao Microsoft To Do (cria na lista nova, conclui ou reabre) e menciona o Paulo
 const PC_MOVER_PARA = {ativo:"🙋 Escritório", futuro:"🙏 Aposentadorias Futuras", arquivo:"concluir"};
-function pedirPc(titulo, corpo, ok){
+// F1342 · cls: classe da janela (td-jan: a janela da tarefa no desenho do protótipo aprovado)
+function pedirPc(titulo, corpo, ok, cls){
   return new Promise(res=>{
-    caixa(`<div class="adr-modal" role="dialog" aria-label="${esc(titulo)}"><h3>${esc(titulo)}</h3>${corpo}
+    caixa(`<div class="adr-modal${cls ? " "+cls : ""}" role="dialog" aria-label="${esc(titulo)}"><h3>${esc(titulo)}</h3>${corpo}
       <div class="adr-modal-bts"><button class="adr-bt" id="pcm-nao">Cancelar</button><button class="adr-bt adr-primario" id="pcm-ok">${esc(ok)}</button></div></div>`);
     const fim = v => { fecharCaixa(); res(v); };
     // fechar pelo ✕, Esc ou outra caixa por cima conta como Cancelar (sem isso quem espera fica preso)

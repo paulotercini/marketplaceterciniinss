@@ -975,6 +975,10 @@ async function criarTarefa(corpo){
     body:JSON.stringify(c)});
   try{ const [tf]=await post(corpo); return tf; }
   catch(e){
+    // F1342 · banco ainda sem a coluna caminho (a migração sobe junto com o app): a tarefa grava sem ela
+    if(corpo.caminho && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){
+      const {caminho, ...sem} = corpo; return criarTarefa(sem);
+    }
     // F449 · banco sem a coluna repetir: a tarefa grava sem a regra, e o aviso diz o que falta
     if(corpo.repetir && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){
       const {repetir, ...sem} = corpo;
@@ -991,17 +995,17 @@ async function criarTarefa(corpo){
 // as tarefas que nascem de um 📌 ou de uma anotação: os executores na data
 // escolhida e, se houver, o revisor na mesma data. O banco tem UMA tarefa por
 // pessoa e andamento, então quem executa não entra de novo como revisor.
-async function criarTarefasDe(andId, casoId, executores, revisor, dia, natureza, repetir){
+async function criarTarefasDe(andId, casoId, executores, revisor, dia, natureza, repetir, caminho){
   const feitas=[];
   for(const pid of executores){
     const tf = await criarTarefa({andamento_id:andId, caso_id:casoId, colaborador_id:pid,
       atribuido_por:eu.id, lembrar_em:dia, ...(natureza?{natureza}:{}),
-      ...(repetir && natureza!=="fatal" ? {repetir} : {})});
+      ...(repetir && natureza!=="fatal" ? {repetir} : {}), ...(caminho ? {caminho} : {})});
     tarefaNaMemoria(tf); feitas.push(tf);
   }
   if(revisor && !executores.includes(revisor)){
     const tf = await criarTarefa({andamento_id:andId, caso_id:casoId, colaborador_id:revisor,
-      atribuido_por:eu.id, lembrar_em:dia, papel:"revisa", ...(natureza?{natureza}:{})});
+      atribuido_por:eu.id, lembrar_em:dia, papel:"revisa", ...(natureza?{natureza}:{}), ...(caminho ? {caminho} : {})});
     tarefaNaMemoria(tf); feitas.push(tf);
   }
   return feitas;

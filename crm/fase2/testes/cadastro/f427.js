@@ -147,6 +147,7 @@ const conf = (nome, v, peso, info) => { pts.push([nome, !!v, peso]); console.log
       if (b) b.click(); return !!b; }, rx);
     const abriu = await abreLinha("Apresentar réplica");
     await p.waitForSelector("#painel-prazo.aberto", { timeout: 3000 }).catch(() => {});
+    await p.waitForTimeout(300);   // a janela desliza em 240 ms; medir antes disso dá largura fora da tela
     const jn = await p.evaluate(() => { const j = document.querySelector("#painel-prazo.aberto"); if (!j) return null; const pe = j.querySelector("footer.ppz-pe");
       return { pe: pe ? pe.innerText : "", caso: [...j.querySelectorAll("footer.ppz-pe [aria-hidden='true']")].some(e => e.textContent.trim() === "Caso"),
         avs: j.querySelectorAll(".pz-av").length, check: /✓/.test(j.innerText), cabe: j.getBoundingClientRect().right <= innerWidth + 1,

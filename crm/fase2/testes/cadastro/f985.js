@@ -92,8 +92,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1090: cabeçalho rosa com texto vermelho escuro e linha vermelha interna embaixo (mescla aprovada pelo Paulo, 05.12)
   conf("cabeçalho rosa Prazos e tarefas com a contagem e linha vermelha", /Prazos e tarefas\s*3/i.test(await p.locator(".tq .tq-cab").innerText()) && await p.evaluate(() => { const s = getComputedStyle(document.querySelector(".tq-cab")); return s.backgroundColor === "rgb(252, 238, 237)" && s.color === "rgb(140, 29, 24)" && s.boxShadow.includes("rgb(179, 38, 30)"); }));
   conf("três linhas em ordem de data, a tarefa, o prazo fatal e a do Marcos", linhas.length === 3 && !/Prazo fatal/.test(linhas[0]) && /Prazo fatal/.test(linhas[1]) && /M/.test(linhas[2]));
-  conf("contagem em dias, em vermelho até 3 dias", /em 3 dias/.test(await p.locator(".tq .tq-it .pzc-dia").first().getAttribute("title")) && await p.locator(".tq .tq-it").first().evaluate(e => e.classList.contains("tq-urg"))
-    && /em 6 dias/.test(await p.locator(".tq .tq-it .pzc-dia").nth(1).getAttribute("title")));
+  conf("contagem em dias, em vermelho até 3 dias", /em 3 dias/.test(await p.locator(".tq .tq-it .tq-dia").first().getAttribute("title")) && await p.locator(".tq .tq-it").first().evaluate(e => e.classList.contains("tq-urg"))
+    && /em 6 dias/.test(await p.locator(".tq .tq-it .tq-dia").nth(1).getAttribute("title")));
   conf("a descrição vem da anotação, sem o carimbo", /Manifestar sobre o laudo pericial/.test(linhas[1]) && !/\[PRAZO/.test(linhas[1]));
   conf("sem campo de criar tarefa no cartão", await p.locator(".tq input, .tq textarea").count() === 0);
   // F1099: Prazos e tarefas na coluna da esquerda, no lugar do cartão da espécie; o Escrever segue dentro dos Andamentos do Escritório, abaixo do título
@@ -103,8 +103,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
   // F1230 · Abrir e Reagendar em cada linha; o prazo fatal pede registro, e não data nova
-  conf("cada linha tem Abrir e Reagendar, e o prazo fatal apenas Abrir", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => [...x.querySelectorAll("button:not(.tq-imp):not(.tq-ok)")].map(b => b.textContent.trim()).join("|")))).join(",") === "Abrir|Reagendar,Abrir,Abrir|Reagendar");
-  await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
+  // F1341 · a linha inteira abre (protótipo aprovado): sem os botões Abrir e Reagendar; a data muda no painel
+  conf("cada linha abre pelo clique, sem botões Abrir e Reagendar", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => /tqAbrir/.test(x.getAttribute("onclick") || "") && !x.querySelector("button:not(.tq-imp):not(.tq-ok):not(.tq-dsc)")))).join() === "true,true,true");
+  await p.locator(".tq .tq-it").nth(1).click(); await p.waitForTimeout(500);
   conf("Abrir mostra a ficha à direita sem fechar o caso", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto) && await p.locator(".tq").count() === 1);
   conf("a anotação do prazo vem em destaque com a data marcada", /Manifestar sobre o laudo/.test(await p.locator("#pcli .pcl-orig").innerText()) && /PRAZO/.test(await p.locator("#pcli .pcl-orig mark").first().innerText()));
   conf("Responder apenas na anotação do prazo", await p.locator("#pcli button", { hasText: "Responder" }).count() === 1 && await p.locator("#pcli .pcl-orig button", { hasText: "Responder" }).count() === 1);
@@ -121,15 +122,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "concluidas.png") });
   // F990 · Concluir em cada linha, com Desfazer na concluída; a providência nasce no Escrever
   const tM = T.andamento_tarefas[1];
-  await p.locator(`.tq-it[data-tq="${tM.id}"] button`, { hasText: "Abrir" }).click(); await p.waitForTimeout(400);
-  await p.locator("#pcli .pcl-rsp-bt").click(); await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click();
+  await p.locator(`.tq-it[data-tq="${tM.id}"]`).click(); await p.waitForTimeout(400);
+  await p.locator("#pcli .pcl-tf [data-pc=concluir]").click();
   // F1259 · a conclusão pede o próximo passo: +7 dias com a mesma pessoa (maisDias pula feriado e recesso: em 17.12, +7 cai em 24.12)
   await p.waitForSelector("#pcm-ok");
   const nTf = T.andamento_tarefas.length;
-  await p.locator(".tq-passo button", { hasText: "+7 dias" }).click(); await p.click("#pcm-ok"); await p.waitForTimeout(800);
+  await p.locator(".td-px", { hasText: /^\+7 ·/ }).click(); await p.click("#pcm-ok"); await p.waitForTimeout(800);
   const novaTf = T.andamento_tarefas.slice(nTf)[0];
   conf("F1259 · o próximo passo da conclusão cria a tarefa em +7 dias, para quem fazia a anterior", !!novaTf && novaTf.lembrar_em === await p.evaluate(() => maisDias(7)) && novaTf.colaborador_id === tM.colaborador_id);
-  conf("F990 · Concluir pelo Responder grava a conclusão e a linha vai para as concluídas", !!tM.concluida_em && await p.locator(`.tq-it.tq-feita[data-tq="${tM.id}"]`).count() <= 1 && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 0);
+  conf("F990 · Concluir no painel grava a conclusão e a linha vai para as concluídas", !!tM.concluida_em && await p.locator(`.tq-it.tq-feita[data-tq="${tM.id}"]`).count() <= 1 && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 0);
   await p.evaluate(([k, t]) => tqConcluir(k, t, false), [k1.id, tM.id]); await p.waitForTimeout(400);
   conf("F990 · Desfazer reabre a tarefa", tM.concluida_em === null && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 1);
   await p.click("#and-texto"); await p.waitForTimeout(200);
@@ -179,10 +180,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1285 · + Tarefa com prazo fatal e providência
   const nA = T.andamentos.length, nT = T.andamento_tarefas.length;
   await p.evaluate(k => { novaTarefaPreCaso(k); }, k1.id); await p.waitForSelector("#pcm-ok");
-  await p.fill('[data-pcm="titulo"]', "Recurso ordinário"); await p.fill('[data-pcm="prazo"]', iso(20));
-  await p.check('[data-pcm="fatal"]');
+  // F1341 · a janela do + Tarefa é a mesma da anotação: Escolher abre a data; Mais traz Prazo fatal, Repetir e as providências
+  await p.fill('[data-pcm="oque"]', "Recurso ordinário"); await p.click(".tj-outra"); await p.fill('[data-pcm="data"]', iso(20));
+  await p.click(".tj-mais summary"); await p.check('[data-pcm="fatal"]');
   conf("F1285 · prazo fatal desliga o Repetir", await p.locator("#tq-rep").isDisabled());
-  await p.click(".tq-provs summary"); await p.fill('[data-pcm="prov1"]', "Pedir o PPP"); await p.fill('[data-pcm="prov1d"]', iso(5));
+  await p.fill('[data-pcm="prov1"]', "Pedir o PPP"); await p.fill('[data-pcm="prov1d"]', iso(5));
   await p.click("#pcm-ok"); await p.waitForTimeout(800);
   const andF = T.andamentos.slice(nA).find(a => /^⏰ \[PRAZO/.test(a.texto || "")), prov = T.andamentos.slice(nA).find(a => a.texto === "↳ Pedir o PPP");
   const tfsF = T.andamento_tarefas.slice(nT);
@@ -191,7 +193,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F1285 · a providência vira resposta com tarefa própria na data dela", !!prov && prov.responde_a === andF.id && tfsF.some(t => t.andamento_id === prov.id && t.lembrar_em === iso(5)));
   const nT2 = T.andamento_tarefas.length;
   await p.evaluate(k => { novaTarefaPreCaso(k); }, k1.id); await p.waitForSelector("#pcm-ok");
-  await p.fill('[data-pcm="titulo"]', "Conferir o CNIS"); await p.fill('[data-pcm="prazo"]', iso(7)); await p.selectOption("#tq-rep", "1m");
+  await p.fill('[data-pcm="oque"]', "Conferir o CNIS"); await p.click(".tj-outra"); await p.fill('[data-pcm="data"]', iso(7)); await p.click(".tj-mais summary"); await p.selectOption("#tq-rep", "1m");
   await p.click("#pcm-ok"); await p.waitForTimeout(800);
   conf("F1285 · + Tarefa com Repetir grava a regra", T.andamento_tarefas.slice(nT2).some(t => t.repetir && t.repetir.n === 1 && t.repetir.un === "m"));
   // F1285 · anotação rápida com o caso escolhido oferece concluir o retorno aberto
@@ -214,8 +216,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c3, k3));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it");
-  conf("F1009 · o Concluir em do To Do aparece como linha To Do, com Abrir e Reagendar (F1230)", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-tipo").innerText())
-    && (await lt.locator(".pzc-dia").getAttribute("title")).includes(br(4).slice(0, 5)) && (await lt.locator("button").allInnerTexts()).join("|") === "Abrir|Reagendar");
+  conf("F1009 · o Concluir em do To Do aparece como linha To Do, que abre pelo clique (F1341)", await lt.count() === 1 && /To Do/.test(await lt.innerText())
+    && (await lt.locator(".tq-dia").getAttribute("title")).includes(br(4).slice(0, 5)) && /tqAbrir/.test(await lt.getAttribute("onclick")));
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");

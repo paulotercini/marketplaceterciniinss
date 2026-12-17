@@ -76,7 +76,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const vis = await linha.evaluate(el => [...el.children].filter(x => x.getBoundingClientRect().width && getComputedStyle(x).display !== "none")
     .map(x => ({ c: x.className.split(" ")[0], t: x.getBoundingClientRect().top, b: x.getBoundingClientRect().bottom, l: x.getBoundingClientRect().left })));
   const classes = vis.map(x => x.c);
-  conf("na linha ficam a data, o texto, a inicial do responsável e a ⭐, sem Concluir nem ⋯ (F1088)", classes.join(",") === "pzc-dia,pzc-o,pzc-quem,md-est") || console.log(classes);
+  conf("na linha ficam o lugar do círculo (F1341), a data, o texto, a inicial do responsável e a ⭐, sem Concluir nem ⋯ (F1088)", classes.join(",") === "md-circ,pzc-dia,pzc-o,pzc-quem,md-est") || console.log(classes);
   conf("a ⭐ e a inicial de quem age seguem na linha, para o menu e o computador", await linha.evaluate(el => !!el.querySelector(".md-est [data-estrela]") && (el.querySelector(".pzc-quem .pz-av") || {}).textContent === "P"));
   if(!conf("tudo na mesma altura, a data no canto esquerdo", vis.every(x => Math.abs((x.t + x.b) / 2 - (vis[0].t + vis[0].b) / 2) < 10) && vis[0].l < 30)) console.log(JSON.stringify(vis));
   const txt = await linha.locator(".pzc-t").innerText();

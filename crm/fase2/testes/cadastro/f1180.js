@@ -286,12 +286,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // o Tarefa do cartão, como nas etapas: cria a tarefa do caso em formação com a data
   banco.escritas.length = 0;
   await p.click('.caso-esq .tq button:has-text("Tarefa")');
-  await p.waitForSelector('[data-pcm="titulo"]');
-  await p.fill('[data-pcm="titulo"]', "pedir o CNIS atualizado");
-  await p.fill('[data-pcm="prazo"]', iso(3));
+  await p.waitForSelector('[data-pcm="oque"]');   // F1341 · a mesma janela do + Tarefa da anotação
+  await p.fill('[data-pcm="oque"]', "pedir o CNIS atualizado");
+  await p.click(".tj-outra"); await p.fill('[data-pcm="data"]', iso(3));
   const quemOpts = await p.$$eval('[data-pcm="quem"]', os => os.map(o => ({ v: o.value, s: o.checked })));
   conf("F1254 · Quem faz aceita várias pessoas e vem com quem cria marcado", quemOpts.length >= 2 && quemOpts.filter(o => o.s).length === 1);
-  for (const o of quemOpts.slice(0, 2)) await p.check(`[data-pcm="quem"][value="${o.v}"]`);
+  for (const o of quemOpts.slice(0, 2)) if (!o.s) await p.locator("label.tj-pl", { has: p.locator(`[data-pcm="quem"][value="${o.v}"]`) }).click();
   await p.click("#pcm-ok");
   await p.waitForTimeout(900);
   const wTa = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos"), wTt = banco.escritas.find(x => x.m === "POST" && x.t === "andamento_tarefas");
@@ -300,8 +300,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => { window._apiOrig = api; api = async (u, o) => { if (/\/andamento_tarefas/.test(u) && o && o.method === "POST") throw new Error("falha simulada"); return window._apiOrig(u, o); }; });
   banco.escritas.length = 0;
   await p.click('.caso-esq .tq button:has-text("Tarefa")');
-  await p.waitForSelector('[data-pcm="titulo"]');
-  await p.fill('[data-pcm="titulo"]', "conferir a CTPS");
+  await p.waitForSelector('[data-pcm="oque"]');
+  await p.fill('[data-pcm="oque"]', "conferir a CTPS");
   await p.click("#pcm-ok");
   await p.waitForTimeout(900);
   await p.evaluate(() => { api = window._apiOrig; });
@@ -339,7 +339,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.click('.painel.ativo .un-tq .tq-it:has-text("pedir o CNIS atualizado") button:has-text("Feita")');
   await p.waitForSelector("#pcm-ok");
   // F1259 · a conclusão pede o resultado e o próximo passo; sem data, conclui sem próximo passo
-  conf("F1259 · Feita abre a janela com Resultado e Próximo passo", await p.evaluate(() => !!document.querySelector('[data-pcm="resultado"]') && !!document.querySelector('.tq-passo [data-pcm="data"]')));
+  conf("F1259 · Feita abre a janela com Resultado e Próximo passo", await p.evaluate(() => !!document.querySelector('[data-pcm="resultado"]') && !!document.querySelector('.td-jan .td-px') && !!document.querySelector('.td-jan [data-pcm="data"]')));
   await p.click("#pcm-ok");
   await p.waitForTimeout(900);
   const wTq = banco.escritas.find(x => x.m === "PATCH" && x.t === "andamento_tarefas");

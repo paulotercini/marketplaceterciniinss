@@ -56,6 +56,11 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
     const rows = (T[t] || []).filter((r) => r.id === id); rows.forEach((r) => Object.assign(r, b));
     return Response.json(rows);
   }
+  if (req.method === "DELETE" && u.searchParams.get("id")) {   // por id (o ↳ órfão do criar_tarefa que falhou)
+    const t = u.pathname.replace("/rest/v1/", ""), id = (u.searchParams.get("id") || "").replace("eq.", "");
+    const fora = (T[t] || []).filter((r) => r.id === id); T[t] = (T[t] || []).filter((r) => r.id !== id);
+    return Response.json(fora);
+  }
   if (req.method === "DELETE") {
     const t = u.pathname.replace("/rest/v1/", ""), cv = (u.searchParams.get("conversa_id") || "").replace("eq.", "");
     const fora = (T[t] || []).filter((r) => r.conversa_id === cv && r.status === "rascunho");
@@ -70,6 +75,9 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
   }
   if (req.method === "POST") {
     const t = u.pathname.replace("/rest/v1/", ""), b = await req.json();
+    if (t === "andamento_tarefas" && (globalThis as any).falharTarefas) return Response.json({ code: "23514", message: "violates check constraint" }, { status: 400 });
+    // como o PostgREST: no lote, todas as linhas com as mesmas chaves, senão 400 e nada grava
+    if (Array.isArray(b) && new Set(b.map((r: any) => Object.keys(r).sort().join())).size > 1) return Response.json({ code: "PGRST102", message: "All object keys must match" }, { status: 400 });
     const novos = (Array.isArray(b) ? b : [b]).map((r: any) => ({ id: crypto.randomUUID(), ...r }));
     (T[t] ||= []).push(...novos);
     return Response.json(novos, { status: 201 });
@@ -165,6 +173,28 @@ conf("F1205 · anotação e tarefa ditadas ao conector vão ao To Do", nova.ao_t
   const item = agJ.fora_do_planejado.filter((i: any) => i.o_que === "Protocolar o cumprimento, versão 2");
   conf("F1223 · a tarefa de dois atribuídos aparece uma vez na agenda, com os dois nomes", item.length === 1 && item[0].quem.includes(", ") && item[0].tarefa_ids.length === 2);
   conf("F1223 · substituir tarefa que não está aberta não grava", /não está aberta/.test(await call("criar_tarefa", { caso_id: CASO, o_que: "Outra versão", data: amanha, substitui: tfs[0].id })));
+}
+{ // F1342 · + Tarefa no conector: a tarefa nasce como "↳" sob a anotação, com todo_sync e a estrela
+  const notasJ = JSON.parse(await call("anotacoes_caso", { caso_id: CASO }));
+  const mae = notasJ.find((n: any) => n.texto === "Cliente trouxe as notas de produtor.");
+  const t0b = nTf();
+  const rt = await call("criar_tarefa", { caso_id: CASO, o_que: "Conferir as notas de produtor", data: amanha, para: ["A"], anotacao_id: mae?.anotacao_id, importante: true });
+  const f = T.andamentos.at(-1), novas = T.andamento_tarefas.slice(t0b);
+  conf("F1342 · anotacoes_caso traz o anotacao_id", !!mae?.anotacao_id);
+  conf("F1342 · criar_tarefa com anotacao_id grava o ↳ sob a anotação, fora do ao_todo, com a estrela", /em resposta à anotação/.test(rt) && f.texto === "↳ Conferir as notas de produtor"
+    && f.responde_a === mae.anotacao_id && f.todo_sync === true && !f.ao_todo && novas.length === 1 && novas[0].andamento_id === f.id && novas[0].importante === true);
+  const t0c = nTf();
+  const rr = await call("criar_tarefa", { caso_id: CASO, o_que: "Revisar as notas de produtor", data: amanha, para: ["A"], revisor: "Paulo", importante: true });
+  conf("F1342 · criar_tarefa com estrela e revisor grava as duas linhas (lote com as mesmas chaves)", /revisão de Paulo/.test(rr) && T.andamento_tarefas.slice(t0c).length === 2
+    && T.andamento_tarefas.slice(t0c).every((x: any) => x.importante === true));
+  const a9 = nAnd();
+  const rx = await call("criar_tarefa", { caso_id: "b0000000-0000-0000-0000-000000000002", o_que: "Outro caso", data: amanha, anotacao_id: mae.anotacao_id });
+  const ry = await call("criar_tarefa", { cliente_id: "c0000000-0000-0000-0000-000000000002", o_que: "Sem caso", data: amanha, anotacao_id: mae.anotacao_id });
+  conf("F1342 · anotação de outro caso ou sem caso_id não grava", /não é deste caso/.test(rx) && /exige o caso_id/.test(ry) && nAnd() === a9);
+  (globalThis as any).falharTarefas = true;
+  const rf = await call("criar_tarefa", { caso_id: CASO, o_que: "Tarefa que falha", data: amanha, anotacao_id: mae.anotacao_id });
+  (globalThis as any).falharTarefas = false;
+  conf("F1342 · criar_tarefa em resposta que falha não deixa o ↳ órfão", /nada foi gravado/.test(rf) && nAnd() === a9);
 }
 const a1 = nAnd(), t1 = nTf();
 const r3 = await call("criar_tarefa", { caso_id: CASO, o_que: "Algo atrasado", data: "2020-01-01" });
@@ -300,7 +330,8 @@ conf("cliente conferido sai da fila por 90 dias", !(await call("casos_para_compl
 
 conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do WhatsApp", pedidos.filter((p) => !p.startsWith("GET")).every((p) =>
   /^POST \/rest\/v1\/(andamentos|andamento_tarefas|zap_mensagens|rpc\/zap_virar_andamento|rpc\/zap_abrir|zap_retornos)$/.test(p) || /^PATCH \/rest\/v1\/(andamento_tarefas|casos|clientes)\?id=eq\./.test(p)
-  || /^DELETE \/rest\/v1\/zap_mensagens\?conversa_id=eq\.[0-9a-f-]+&status=eq\.rascunho$/.test(p)));
+  || /^DELETE \/rest\/v1\/zap_mensagens\?conversa_id=eq\.[0-9a-f-]+&status=eq\.rascunho$/.test(p)
+  || /^DELETE \/rest\/v1\/andamentos\?id=eq\.[0-9a-f-]+$/.test(p)));   // F1342 · só o ↳ que o próprio criar_tarefa gravou, quando a tarefa falha
 
 // a conta do assistente não conclui, não reagenda e não altera o caso
 T.colaboradores[0].papel = "assistente_ia";
