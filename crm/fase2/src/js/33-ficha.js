@@ -278,7 +278,8 @@ function linhaAdvogado(c, parc=""){
   // F254 · o "fora da lista" segue à vista; o botão de mudar foi ao ⋯ do cabeçalho (F274, itemNaoCliente)
   const nc = ehContato(c) ? ` · ${seloContato(c)}` : souAdmin() && !ehClienteDaLista(c) ? ` · <span class="chip neutro">fora da lista Clientes</span>` : "";
   return `<span class="cli-adv"><span class="cli-adv-l">Responsável<span class="fp2-sr"> pelo cliente:</span> <button type="button" class="cli-adv-bt" onclick="escolherAdvogado('${c.id}')"
-    title="trocar o advogado responsável por este cliente: é quem a ⭐ e a movimentação avisam">${esc(co ? co.nome : "escolher")} ▾</button>${nc}</span>${parc ? `<span class="cli-adv-parc">${parc}</span>` : ""}</span>`;
+    title="trocar o advogado responsável por este cliente: é quem a ⭐ e a movimentação avisam">${esc(co ? co.nome : "escolher")} ▾</button> · Origem <button type="button" class="cli-adv-bt" onclick="escolherOrigem('${c.id}')"
+    title="como o cliente chegou ao escritório (painel de produção)">${esc((c.campos||{}).origem||"escolher")} ▾</button>${nc}</span>${parc ? `<span class="cli-adv-parc">${parc}</span>` : ""}</span>`;
 }
 function itemNaoCliente(c){
   if(!souAdmin()) return "";
@@ -291,6 +292,21 @@ function escolherAdvogado(cliId){
   const atual = advogadoDoCliente(cliId)[0], advs = equipeAtiva().filter(x=>x.cargo==="advogado" || x.papel==="admin");
   caixa(`<h3 style="margin:0 0 8px">Advogado responsável <small class="meio-sub">· ${esc(c.nome)}</small></h3>
     <div class="esp-lista">${(advs.length ? advs : equipeAtiva()).map(x=>`<button type="button" class="esp-it${x.id===atual?" on":""}" onclick="gravarAdvogado('${cliId}','${x.id}')">${esc(x.nome)}</button>`).join("")}</div>`);
+}
+// F1340 · a origem do cliente, para o painel de produção (lista fechada)
+const ORIGENS_CLI = ["Indicação de cliente","Indicação de profissional","Google","Redes sociais","Passou na frente","Cliente antigo","Outro"];
+function escolherOrigem(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  const atual = (c.campos||{}).origem;
+  caixa(`<h3 style="margin:0 0 8px">Origem do cliente <small class="meio-sub">· ${esc(c.nome)}</small></h3>
+    <div class="esp-lista">${ORIGENS_CLI.map((o,i)=>`<button type="button" class="esp-it${o===atual?" on":""}" onclick="gravarOrigem('${cliId}',${i})">${esc(o)}</button>`).join("")}</div>`);
+}
+async function gravarOrigem(cliId, i){
+  const c = D.cliPorId.get(cliId), o = ORIGENS_CLI[i]; if(!c || !o) return;
+  const campos = {...(c.campos||{}), origem:o};
+  try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
+  catch(e){ return aviso("Não gravou — tente de novo"); }
+  c.campos = campos; fecharCaixa(); aviso(`Origem: ${o}`, false); repintarFicha();
 }
 async function gravarAdvogado(cliId, colId){
   const c = D.cliPorId.get(cliId); if(!c) return;
