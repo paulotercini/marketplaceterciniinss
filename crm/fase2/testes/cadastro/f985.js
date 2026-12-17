@@ -104,7 +104,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
   // F1230 · Abrir e Reagendar em cada linha; o prazo fatal pede registro, e não data nova
   // F1341 · a linha inteira abre (protótipo aprovado): sem os botões Abrir e Reagendar; a data muda no painel
-  conf("cada linha abre pelo clique, sem botões Abrir e Reagendar", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => /tqAbrir/.test(x.getAttribute("onclick") || "") && !x.querySelector("button:not(.tq-imp):not(.tq-ok)")))).join() === "true,true,true");
+  conf("cada linha abre pelo clique, sem botões Abrir e Reagendar", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => /tqAbrir/.test(x.getAttribute("onclick") || "") && !x.querySelector("button:not(.tq-imp):not(.tq-ok):not(.tq-dsc)")))).join() === "true,true,true");
   await p.locator(".tq .tq-it").nth(1).click(); await p.waitForTimeout(500);
   conf("Abrir mostra a ficha à direita sem fechar o caso", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto) && await p.locator(".tq").count() === 1);
   conf("a anotação do prazo vem em destaque com a data marcada", /Manifestar sobre o laudo/.test(await p.locator("#pcli .pcl-orig").innerText()) && /PRAZO/.test(await p.locator("#pcli .pcl-orig mark").first().innerText()));

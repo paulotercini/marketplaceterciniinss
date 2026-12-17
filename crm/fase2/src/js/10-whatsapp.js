@@ -1632,7 +1632,7 @@ async function gravarAnotZap(comTarefa){
     body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true})}) || []; }   // vai ao To Do, como o Escrever
   catch(e){ return aviso("Não foi possível anotar: "+msgErro(e)); }
   if(data && and){
-    try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
+    try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso", null, "whatsapp"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
     try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
   }
   const nPasso = and ? await passoAplicar(pp, data) : 0;

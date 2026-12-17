@@ -395,7 +395,7 @@ async function novoAndamento(casoUnico){
     // F160 · o revisor escolhido ao lado dos executores entra com papel próprio
     const revisor = pessoas.length ? ((document.getElementById("tf-rev")||{}).value||"") : "";
     const repetir = tfNatureza && tfData ? regraRepetir((document.getElementById("tf-rep")||{}).value, (document.getElementById("tf-rep-apos")||{}).checked) : null;
-    try{ await criarTarefasDe(and.id, casoId, pessoas, revisor, tfData, tfNatureza, repetir); }
+    try{ await criarTarefasDe(and.id, casoId, pessoas, revisor, tfData, tfNatureza, repetir, "escrever"); }
     catch(e){ aviso("⚠ a tarefa do lembrete não gravou: "+String(e.message||e).slice(0,80)); }
     // F990 · cada providência é resposta da anotação, com a tarefa dela; a linha do To Do é a da anotação principal
     for(const [i, p] of provs.entries()) try{
@@ -404,7 +404,7 @@ async function novoAndamento(casoUnico){
       // shortcut: sem Retorno na principal, a primeira providência leva a data ao "Concluir em" (a ponte acrescenta uma linha)
       for(const [j, quem] of (quemTodos || [eu.id]).entries())   // F1107 · a providência vai a cada atribuído; só a primeira linha leva a data ao To Do
         tarefaNaMemoria(await criarTarefa({andamento_id:f.id, caso_id:casoId, colaborador_id:quem, atribuido_por:eu.id,
-          lembrar_em:p.d, natureza:"compromisso", ...(tfData || i || j ? {todo_lembrar:p.d} : {})}));
+          lembrar_em:p.d, natureza:"compromisso", caminho:"escrever", ...(tfData || i || j ? {todo_lembrar:p.d} : {})}));
     }catch(e){ aviso("⚠ a providência não gravou: "+String(e.message||e).slice(0,80)); }
     if(atrNova) try{ await atribuirSo(casoId, atrNova); }catch(e){ aviso("⚠ a atribuição não gravou: "+String(e.message||e).slice(0,80)); }
     const pb = document.getElementById("esc-provs"); if(pb) pb.innerHTML = "";

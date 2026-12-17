@@ -534,10 +534,14 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (anotacao_id && mae?.caso_id !== caso_id) return texto("A anotação não é deste caso (confira o anotacao_id em anotacoes_caso). Nada foi gravado.");
     const a = mae ? await anotar(caso_id, `↳ ${o_que.trim()}`, { responde_a: mae.id, todo_sync: true }) : await anotar(caso_id, o_que, { ao_todo: true });
     const linhas: Record<string, unknown>[] = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
-      lembrar_em: dia, natureza, papel: "executa", ...(importante ? { importante } : {}) }));
+      lembrar_em: dia, natureza, papel: "executa", caminho: "conector", ...(importante ? { importante } : {}) }));
     if (rev && !execs.some((x) => x.id === rev.id))
-      linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa" });
-    try { await db("andamento_tarefas", linhas); }
+      linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa", caminho: "conector" });
+    // F1341 · o caminho conta o uso das tarefas; banco ainda sem a coluna (a migração sobe junto), grava sem ele
+    try { await db("andamento_tarefas", linhas).catch((e: Error) => {
+      if (!/PGRST204|42703|does not exist|schema cache/i.test(String(e?.message ?? e))) throw e;
+      return db("andamento_tarefas", linhas.map(({ caminho: _c, ...l }) => l));
+    }); }
     catch (e) { return texto(`A anotação foi gravada, mas a tarefa não entrou na agenda (${(e as Error).message}). Crie a tarefa pelo CRM.`); }
     let fim = "";
     if (velha) {   // todas as linhas da tarefa antiga (uma por atribuído)

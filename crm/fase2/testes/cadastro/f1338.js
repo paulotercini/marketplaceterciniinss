@@ -108,7 +108,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("37 · janela do protótipo: O que fazer, pílulas, Quem faz e Quando em pílulas, Mais recolhido e Criar",
     await p.locator(".td-jan .tj-rot", { hasText: "O que fazer" }).count() === 1 && await p.locator(".td-jan .td-mods .tj-pl").count() >= 3
     && await p.locator(".td-jan label.tj-pl:has([data-pcm=quem]:checked)").count() === 1 && (await p.locator(".td-jan .td-dia").allInnerTexts()).map(t => t.split(" ·")[0]).join("|") === "Hoje|Amanhã|+3|+7"
-    && await p.locator(".td-jan details.tj-mais:not([open])").count() === 1 && (await p.locator("#pcm-ok").innerText()).trim() === "Criar");
+    && await p.locator(".td-jan details.tj-mais:not([open])").count() === 1 && (await p.locator("#pcm-ok").innerText()).trim() === "Criar"
+    && await p.locator("#modal [data-pcm=fatal]").count() === 0);   // o prazo fatal nasce só na tarefa sem anotação
   await p.screenshot({ path: path.join(OUT, "1-janela.png") });
   await p.fill("[data-pcm=oque]", "Pedir o relatório do ortopedista");
   const nA = T.andamentos.length, nT = T.andamento_tarefas.length;
@@ -116,7 +117,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const f = T.andamentos.slice(nA).find(a => /^↳ /.test(a.texto || ""));
   const novas = T.andamento_tarefas.slice(nT);
   conf("8 · Enter cria a resposta ↳ ligada à anotação, já marcada para a ponte do To Do", !!f && f.responde_a === aP.id && f.texto === "↳ Pedir o relatório do ortopedista" && f.todo_sync === true);
-  conf("9 · a tarefa é da Amanda, na data, pedida pelo Paulo", novas.length === 1 && novas[0].colaborador_id === AMANDA && novas[0].lembrar_em === sete && novas[0].atribuido_por === PAULO && novas[0].andamento_id === (f || {}).id);
+  conf("9 · a tarefa é da Amanda, na data, pedida pelo Paulo", novas.length === 1 && novas[0].colaborador_id === AMANDA && novas[0].lembrar_em === sete && novas[0].atribuido_por === PAULO && novas[0].andamento_id === (f || {}).id && novas[0].caminho === "tarefa");
 
   // 10-12 · a tarefa à vista: selo sob a anotação e linha do cartão com o círculo
   const selo = nota(p, aP).locator(".db-tf");
@@ -173,7 +174,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const vis = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => getComputedStyle(e).display !== "none"), sel);
   await p.evaluate(() => document.documentElement.setAttribute("data-so-anotacao", ""));
   conf("20 · no nível 3 o círculo da própria tarefa fica à vista (tf-minha)", (await vis(`.tq-it[data-tq="${tH1.id}"] .tq-ok.tf-minha`)).join() === "true");
-  conf("21 · no nível 3 a linha do cartão segue à vista e abre a tarefa", (await vis(`.tq-it[data-tq="${tH1.id}"][role=button]`)).join() === "true" && /tqAbrir/.test(await p.locator(`.tq-it[data-tq="${tH1.id}"]`).getAttribute("onclick")));
+  conf("21 · no nível 3 a linha do cartão segue à vista e abre a tarefa", (await vis(`.tq-it[data-tq="${tH1.id}"] button.tq-dsc`)).join() === "true" && /tqAbrir/.test(await p.locator(`.tq-it[data-tq="${tH1.id}"]`).getAttribute("onclick")));
   await p.evaluate(() => document.documentElement.removeAttribute("data-so-anotacao"));
   // 27 · a recepção conclui sem escolher data do próximo passo (F1224)
   await p.evaluate(async ([m, pa]) => { await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: true, onda: 6, v: 2, niveis: { [m]: 3, [pa]: 4 } })); eu = { ...D.colPorId.get(m), cargo: "recepcao" }; tqPedirPasso({ desc: "Ligar" }); }, [MARCOS, PAULO]);
@@ -221,6 +222,50 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => repintarFicha()); await p.waitForTimeout(500);
   conf("35 · a rodada só do Paulo não mostra círculo à Amanda, e a rodada nova dela diz 'Concluir a sua rodada'",
     await p.locator(`.tq-ok[onclick*="${tS1.id}"]`).count() === 0 && await p.locator(`.tq-ok[onclick*="${rod2[0] && rod2[0].id}"]`).getAttribute("title") === "Concluir a sua rodada");
+  await p.evaluate(a => { eu = D.colPorId.get(a); }, PAULO);
+
+  // 40-42 · o prazo fatal do + Tarefa do cartão (sem anotação): o selo no painel, a linha do Meu Dia e o Desfazer que tira o caso da fila
+  const fatalPeloCartao = async oque => {
+    await p.locator(".tq-cab .un-mais").click(); await p.waitForSelector("#pcm-ok");
+    await p.fill("[data-pcm=oque]", oque);
+    await p.locator(".td-dia", { hasText: /^Hoje ·/ }).click();
+    await p.locator(".td-jan details.tj-mais summary").click(); await p.locator("[data-pcm=fatal]").check();
+    const n0 = T.andamento_tarefas.length; await p.click("#pcm-ok"); await p.waitForTimeout(1000);
+    return T.andamento_tarefas.slice(n0)[0];
+  };
+  const kBanco = () => T.casos.find(x => x.id === k.id);
+  const faseAntes = kBanco().fase;
+  const tF = await fatalPeloCartao("Recurso ao CRPS");
+  const naFila = !!tF && tF.natureza === "fatal" && kBanco().mover_para === "🗓 Tarefas com Prazo";
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
+  conf("40 · o Desfazer do prazo fatal apaga a tarefa e devolve o caso à lista e à fase de antes", naFila && !T.andamentos.some(a => a.id === tF.andamento_id)   // a tarefa sai em cascata no banco real
+    && kBanco().fase === faseAntes && !kBanco().mover_para && !kBanco().prazo);
+  const tF2 = await fatalPeloCartao("Recurso ao CRPS");
+  await p.locator(`.tq-it[data-tq="${tF2.id}"]`).click(); await p.waitForSelector("#pcli .pcl-tf"); await p.waitForTimeout(400);
+  conf("41 · o painel da tarefa de prazo fatal diz Prazo fatal", (await p.locator("#pcli .pcl-tf .pcl-tipo.fatal").innerText().catch(() => "")).trim() === "Prazo fatal");
+  await p.screenshot({ path: path.join(OUT, "7-painel-fatal.png") });
+  // 45 · a conversa que não carrega diz que falhou, em vez de "Sem respostas ainda"
+  await p.evaluate(() => { _pcli.tq.conv = null; _pcli.tq.convErro = true; pcliMontar(); }); await p.waitForTimeout(200);
+  conf("45 · a falha ao carregar as respostas aparece como falha", /Não consegui carregar as respostas/.test(await p.locator("#pcli .pcl-tf-conv").innerText()));
+  await p.evaluate(() => fecharPainelCli());
+  await p.evaluate(() => { fecharFicha && fecharFicha(false); visao = "meudia"; render(); }); await p.waitForTimeout(700);
+  conf("42 · a linha do Meu Dia da tarefa de prazo fatal diz Prazo fatal", /^Prazo fatal · Recurso ao CRPS/.test(await p.locator(`.md-lin.md-tf[data-tq="${tF2.id}"] .pzc-sub`).innerText().catch(() => "")));
+  await p.screenshot({ path: path.join(OUT, "6-meudia-fatal.png") });
+  // 43 · a contagem do uso lê o caminho gravado em cada tarefa
+  const uso = await p.evaluate(async () => { document.body.insertAdjacentHTML("beforeend", `<div id="uso-t">${cfgUsoTarefas()}</div>`); await contarUsoTarefas();
+    const t = document.getElementById("cfg-uso-tf").innerText; document.getElementById("uso-t").remove(); return t; });
+  conf("43 · a contagem do uso lê o caminho gravado: o + Tarefa conta, a tarefa sem caminho não", /^\+ Tarefa \d+/.test(uso) && !/Escrever/.test(uso));
+  // 44 · a recepção: janela com Hoje e Amanhã e painel sem troca de data
+  await abrirCaso(p);
+  await p.evaluate(async ([m, pa]) => { await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: true, onda: 6, v: 2, niveis: { [m]: 3, [pa]: 4 } })); eu = { ...D.colPorId.get(m), cargo: "recepcao" }; }, [MARCOS, PAULO]);
+  await p.evaluate(([kid, aid]) => { tarefaDaAnotacao(kid, aid); }, [k.id, aP.id]); await p.waitForSelector("#pcm-ok");
+  const diasRec = (await p.locator(".td-jan .td-dia").allInnerTexts()).map(t => t.split(" ·")[0]).join("|");
+  const escolher = await p.locator(".td-jan .tj-outra").count();
+  await p.click("#pcm-nao"); await p.waitForTimeout(200);
+  await p.locator(`.tq-it[data-tq="${tF2.id}"]`).click(); await p.waitForSelector("#pcli .pcl-tf"); await p.waitForTimeout(300);
+  conf("44 · a recepção cria para Hoje ou Amanhã e não troca a data no painel", diasRec === "Hoje|Amanhã" && escolher === 0 && await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").count() === 0
+    && await p.locator("#pcli .pcl-tf [data-pc=concluir]").count() === 1);
+  await p.evaluate(async pa => { fecharPainelCli(); await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); }, PAULO);
   await ctx.close();
 
   // 25 · celular

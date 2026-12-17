@@ -117,11 +117,11 @@ function tqLinha(casoId, r, feita){
   const circ = feita ? (podeGravarCaso() && !todo ? `<button type="button" class="tq-ok feito" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
     : pode ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',true)" ${r.repetir ? `title="Concluir a sua rodada" aria-label="Concluir a sua rodada desta tarefa que repete"` : `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"`}></button>`
     : `<span class="tq-ok-vago" aria-hidden="true"></span>`;
-  const abre = feita ? "" : r.soTodo ? `window.open('${linkTodo(k)}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
-  return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` role="button" tabindex="0" onclick="${abre}" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()" title="${r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
+  const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
+  return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
     ${circ}
     <span class="tq-dia${iso?"":" tq-sem"}" title="${esc(dica)}">${iso ? `<b>${iso.slice(8,10)}</b><small>${mesCurtoAno(iso)}</small>` : "<small>sem data</small>"}<span class="sr-only">${esc(dica)}</span></span>
-    <span class="tq-dsc"><b title="${esc(r.desc)}">${esc(r.desc)}</b>${sub ? `<small>${sub}</small>` : ""}</span>
+    ${/* a descrição é o botão da linha (teclado e leitor de tela); o clique em qualquer ponto da linha chega a ela pelo onclick da linha */""}<${abre ? `button type="button"` : "span"} class="tq-dsc"><b title="${esc(r.desc)}">${esc(r.desc)}</b>${sub ? `<small>${sub}</small>` : ""}</${abre ? "button" : "span"}>
     <span class="tq-avs">${r.quem.map(tqAvatar).join("")}${!feita && r.ids.length ? `<button type="button" class="tq-imp${r.importante?" on":""}" onclick="event.stopPropagation();tqImportante('${casoId}','${r.id}')" title="${r.importante ? "Importante: clique para tirar" : "Marcar como importante"}" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA}</button>` : ""}</span>
   </div>`;
 }
@@ -219,18 +219,6 @@ async function tqAbrirPorTarefa(el){
   clearTimeout(el._ult); esconderUltAnot();
   tqAbrir(casoId, r.id, el); return true;
 }
-// F1230 · Reagendar na linha: a data nova da tarefa (de todos os atribuídos) ou do "Concluir em" do caso, com Desfazer; a ponte a leva ao To Do
-async function tqReagendar(casoId, id){
-  const k = D.casoPorId.get(casoId), r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id);
-  if(!k || !r || !podeGravarCaso() || !reagendavel(tqItem(k, r))) return;
-  const v = await pedirPc("Reagendar", `<label>Nova data <input type="date" data-pcm="data" min="${hoje()}" value="${r.lembrar_em>hoje() ? r.lembrar_em : hoje()}" required></label>`, "Reagendar");
-  if(!v || !/^\d{4}-\d{2}-\d{2}$/.test(v.data) || v.data===r.lembrar_em) return;
-  if(v.data < hoje()) return aviso("Escolha uma data de hoje em diante");
-  const antes = r.lembrar_em;
-  let av = null;
-  await extReagendar({_it:tqItem(k, r)}, v.data, ()=>tqApagarAviso(av));
-  if(r.ids.length && r.lembrar_em!==antes) av = tqAvisarAutor(k, r, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(v.data)}: ${String(r.desc||"").slice(0,120)}`);   // F1338
-}
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 // marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])
 function tqMarcar(texto, iso){
@@ -258,6 +246,15 @@ function tdPasso(b){
   i.value = b.dataset.d;
   document.querySelectorAll("#modal .td-px").forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", String(x===b)); });
 }
+// F1341 · as linhas da tarefa com o caminho de origem (contagem do uso); banco ainda sem a coluna (a migração sobe junto), grava sem ele
+async function postTarefas(linhas){
+  const post = ls => api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify(ls)});
+  try{ return await post(linhas) || []; }
+  catch(e){
+    if(!/PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))) throw e;
+    return await post(linhas.map(({caminho, ...l})=>l)) || [];
+  }
+}
 async function tqGravarPasso(k, r, v){
   const desfaz = [], partes = [];
   const origem = r.andamento_id || (r.andamentos && r.andamentos.id) || null;
@@ -267,8 +264,7 @@ async function tqGravarPasso(k, r, v){
       const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
         body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:v.oque || r.desc || "Próximo passo", ao_todo:true, ...(origem?{responde_a:origem}:{})})}) || [];
       const quem = (r.quem && r.quem.length ? r.quem : [eu.id]);
-      const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify(quem.map(id=>({andamento_id:and.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.data, natureza:"compromisso"})))}) || [];
+      const tfs = await postTarefas(quem.map(id=>({andamento_id:and.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:v.data, natureza:"compromisso", caminho:"passo"})));
       tfs.forEach(tarefaNaMemoria);
       desfaz.push(async ()=>{ await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"});   // as tarefas saem junto (cascata)
         D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id!==and.id)); });
@@ -303,9 +299,9 @@ async function tarefaDaAnotacao(casoId, andId, a0){
   const au = a && D.colPorId.get(a.autor_id), gente = pessoasQueFazem(), pre = ehPreCaso(k);
   const atr = (D.atrDoCaso && D.atrDoCaso.get(casoId)) || [];
   const pad = gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id;
-  const rec = typeof soAnotacao==="function" && soAnotacao();   // F1224 · a recepção atribui para hoje, sem escolher a data
-  const dia0 = rec || new Date().getHours() < 20 ? hoje() : maisDias(1);
-  const ops = rec ? [["Hoje", hoje()]] : [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]];
+  const rec = typeof soAnotacao==="function" && soAnotacao();   // F1224 · a recepção não escolhe data: no protótipo, a janela reduzida tem Hoje e Amanhã
+  const dia0 = new Date().getHours() < 20 ? hoje() : maisDias(1);
+  const ops = rec ? [["Hoje", hoje()], ["Amanhã", maisDias(1)]] : [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]];
   const pl = (rot, d) => `<button type="button" class="tj-pl td-dia${d===dia0 ? " on" : ""}" data-d="${d}" aria-pressed="${d===dia0}" onclick="tdDia(this)">${rot} · ${tdSem(d)} ${+d.slice(8,10)}</button>`;
   const pv = pedirPc("Nova tarefa", `<p class="tj-org td-de">${a ? `Da anotação de ${esc(((au||{}).nome||"Equipe").split(" ")[0])}, ${fmtBarra(dataSP(a.criado_em)).slice(0,5)}` : "Sem anotação: a tarefa vira a anotação do caso"}</p>
     <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(a ? tqDaAnotacao({andamentos:a}) : "")}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
@@ -315,7 +311,7 @@ async function tarefaDaAnotacao(casoId, andId, a0){
       <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required hidden aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
     <details class="tj-mais"><summary>Mais</summary><div class="tj-lin">
       <label class="tj-ck"><input type="checkbox" data-pcm="imp" value="1"> Importante</label>
-      ${rec ? "" : `${pre ? "" : `<label class="tj-ck"><input type="checkbox" data-pcm="fatal" value="1" onchange="document.getElementById('tq-rep').disabled=this.checked"> Prazo fatal</label>`}
+      ${rec ? "" : `${pre || a ? "" : `<label class="tj-ck"><input type="checkbox" data-pcm="fatal" value="1" onchange="document.getElementById('tq-rep').disabled=this.checked"> Prazo fatal</label>`}
       <label class="tj-ck">Repetir <select id="tq-rep" data-pcm="rep">${REPETIR_OPC.map(([c,t])=>`<option value="${c}">${esc(t)}</option>`).join("")}</select></label>`}</div>
       ${a || rec ? "" : `<div class="tq-provs"><span class="tj-rot">Providências</span>${[1,2,3].map(i=>`<div class="tq-prov"><input type="text" data-pcm="prov${i}" maxlength="160" aria-label="Providência ${i}" placeholder="providência ${i}"><input type="date" data-pcm="prov${i}d" min="${hoje()}" aria-label="Data da providência ${i}"></div>`).join("")}</div>`}</details>
     <p class="tj-viva td-frase" aria-live="polite"></p>`, "Criar", "td-jan");
@@ -327,7 +323,8 @@ async function tarefaDaAnotacao(casoId, andId, a0){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return aviso("Escolha uma data de hoje em diante");
   const provs = [1,2,3].map(i=>({txt:v["prov"+i]||"", d:v["prov"+i+"d"]||""})).filter(p=>p.txt);
   if(provs.some(p=>!/^\d{4}-\d{2}-\d{2}$/.test(p.d))) return aviso("Informe a data de cada providência");
-  const fatal = !pre && v.fatal==="1", repetir = fatal ? null : regraRepetir(v.rep||"");
+  // o prazo fatal nasce só na tarefa sem anotação, porque o carimbo [PRAZO] precisa abrir o texto da anotação (RX_PRAZO_AND)
+  const fatal = !pre && !andId && v.fatal==="1", repetir = fatal ? null : regraRepetir(v.rep||"");
   const carimbo = fatal ? `⏰ [PRAZO ${fmt(data)}] ` : "";
   _tdGravando = true;
   let f;
@@ -336,9 +333,8 @@ async function tarefaDaAnotacao(casoId, andId, a0){
     [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify(andId ? {caso_id:casoId, autor_id:eu.id, texto:`↳ ${carimbo}${oque}`, responde_a:andId, todo_sync:true}
         : {caso_id:casoId, autor_id:eu.id, texto:carimbo+oque, ao_todo:true})}) || [];
-    const tfs = await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=representation"},
-      body:JSON.stringify(quem.map(id=>({andamento_id:f.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:data,
-        natureza:fatal ? "fatal" : "compromisso", importante:v.imp==="1", ...(repetir ? {repetir} : {})})))}) || [];
+    const tfs = await postTarefas(quem.map(id=>({andamento_id:f.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id, lembrar_em:data,
+      natureza:fatal ? "fatal" : "compromisso", importante:v.imp==="1", caminho:"tarefa", ...(repetir ? {repetir} : {})})));
     tfs.forEach(tarefaNaMemoria);
   }catch(e){
     if(f) await api(`/rest/v1/andamentos?id=eq.${f.id}`,{method:"DELETE"}).catch(()=>{});   // sem a tarefa, a anotação que nasceu para ela sai também
@@ -346,6 +342,7 @@ async function tarefaDaAnotacao(casoId, andId, a0){
     return aviso("Não gravei a tarefa: tente de novo");
   }
   _tdGravando = false;
+  const antes = fatal ? {prazo:k.prazo||null, fase:k.fase, mover_para:k.mover_para||null, ronda:k.ronda||null} : null;   // para o Desfazer
   if(fatal) await marcarTarefaComPrazo(casoId, data);
   // F990 · cada providência é resposta da tarefa, com tarefa própria para quem faz
   const gIds = [];
@@ -354,7 +351,7 @@ async function tarefaDaAnotacao(casoId, andId, a0){
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`↳ ${p.txt}`, responde_a:f.id, todo_sync:true})});
     gIds.push(g.id);
     for(const id of quem) tarefaNaMemoria(await criarTarefa({andamento_id:g.id, caso_id:casoId, colaborador_id:id, atribuido_por:eu.id,
-      lembrar_em:p.d, natureza:"compromisso", todo_lembrar:p.d}));
+      lembrar_em:p.d, natureza:"compromisso", todo_lembrar:p.d, caminho:"tarefa"}));
   }catch(e){ aviso("⚠ uma providência não gravou: "+String(e.message||e).slice(0,80)); }
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(f);
   const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e ");
@@ -364,6 +361,7 @@ async function tarefaDaAnotacao(casoId, andId, a0){
     await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"DELETE"}).catch(()=>aviso("Não foi possível desfazer"));
     D.tarefasPorCaso.set(casoId, (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!ids.includes(t.andamento_id)));
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(x=>!ids.includes(x.id));
+    if(antes){ Object.assign(k, antes); await patchCaso(k.id, antes).catch(()=>aviso("O caso ficou em 🗓 Tarefas com Prazo: mova-o pela lista")); montarSidebar(); }   // o prazo fatal sai com a tarefa
     await tqCarregar(k); repintarFicha();
   });
 }
@@ -422,31 +420,24 @@ async function tqApagarAviso(p){
 }
 
 // F1341 · etapa 2 (protótipo aprovado): o Atribuir a e o Próximo passo saem do Escrever depois de 04/01/2027 se a contagem
-// confirmar que a equipe passou ao + Tarefa. A contagem lê as tarefas criadas, sem registro novo: o "↳" com responde_a é o
-// + Tarefa (na ficha, no WhatsApp e no conector), "WhatsApp · manual" é o Retorno do Anotar, e o resto do app é o Escrever.
-function caminhoDaTarefa(a){
-  if(!a || (a.origem && a.origem!=="app")) return null;   // a ponte e as importações não contam
-  const t = String(a.texto||"");
-  if(/^mcp:/.test(a.origem_id||"")) return "conector";
-  if(/^↳ /.test(t) && a.responde_a) return "tarefa";
-  if(/^WhatsApp · /.test(t)) return "whatsapp";
-  return "escrever";
-}
-const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuir a e Próximo passo)", whatsapp:"Retorno do Anotar no WhatsApp", conector:"Conector do Claude"};
+// confirmar que a equipe passou ao + Tarefa. Cada porta grava o caminho na linha da tarefa (andamento_tarefas.caminho, desde a
+// versão 15.96); as tarefas antigas e as das rotinas ficam sem caminho e não contam.
+const USO_ROT = {tarefa:"+ Tarefa", escrever:"Escrever (Atribuir a e Próximo passo)", rapida:"Anotação rápida com data",
+  whatsapp:"Retorno do Anotar no WhatsApp", passo:"Próximo passo do Concluir", conector:"Conector do Claude"};
 function cfgUsoTarefas(){
   return `<div class="cfg-linha"><b>Uso das tarefas</b>
-      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias, para decidir após 04/01 a retirada do Atribuir a e do Próximo passo do Escrever.</span>
+      <span class="meio-sub" id="cfg-uso-tf">Tarefas criadas por caminho nos últimos 30 dias (contadas desde a versão 15.96, de 17/12/2026), para decidir após 04/01 a retirada do Atribuir a e do Próximo passo do Escrever.</span>
       <button class="btn-rap" onclick="contarUsoTarefas()">Contar</button></div>`;
 }
 async function contarUsoTarefas(){
   const el = document.getElementById("cfg-uso-tf"); if(!el) return;
   el.textContent = "Contando…";
   let ts;
-  try{ ts = await api(`/rest/v1/andamento_tarefas?select=andamento_id,atribuido_por,natureza,andamentos(texto,origem,origem_id,responde_a)&criado_em=gte.${somaDias(hoje(),-30)}&natureza=neq.fatal&limit=5000`) || []; }
+  try{ ts = await api(`/rest/v1/andamento_tarefas?select=andamento_id,atribuido_por,caminho&caminho=not.is.null&criado_em=gte.${somaDias(hoje(),-30)}&natureza=neq.fatal&limit=5000`) || []; }
   catch(e){ el.textContent = "Não foi possível contar agora."; return; }
   const n = {}, porPessoa = new Map(), vistos = new Set();   // uma tarefa de dois atribuídos conta uma vez
   for(const t of ts){
-    const c = caminhoDaTarefa(t.andamentos); if(!c || vistos.has(t.andamento_id)) continue;
+    const c = USO_ROT[t.caminho] ? t.caminho : null; if(!c || vistos.has(t.andamento_id)) continue;
     vistos.add(t.andamento_id); n[c] = (n[c]||0) + 1;
     const p = porPessoa.get(t.atribuido_por) || {}; p[c] = (p[c]||0) + 1; porPessoa.set(t.atribuido_por, p);
   }

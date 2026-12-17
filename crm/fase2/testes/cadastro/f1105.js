@@ -85,9 +85,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const lTodo = p.locator(".tq .tq-it", { hasText: "To Do" });
   // F1230 · com prazo fatal do CRM no caso, a data do To Do é outra: o Abrir leva à tarefa no Microsoft To Do, sem Reagendar
   // F1341 · a linha inteira abre (protótipo aprovado): a do To Do leva ao Microsoft To Do; a da tarefa, ao painel com Concluir, Data e Responder
-  conf("a linha do Microsoft To Do abre a tarefa no To Do, sem Reagendar", await lTodo.count() === 1 && await lTodo.locator("button").count() === 0
+  conf("a linha do Microsoft To Do abre a tarefa no To Do, sem Reagendar", await lTodo.count() === 1 && await lTodo.locator("button:not(.tq-dsc)").count() === 0
     && /to-do\.live\.com/.test(await lTodo.getAttribute("onclick")));
-  conf("a tarefa vencida mostra vencida há 23 dias e abre pelo clique, sem Abrir nem Reagendar", /vencida há 23 dias/.test(await linha(tCR.id).innerText()) && await linha(tCR.id).locator("button:not(.tq-imp):not(.tq-ok)").count() === 0 && /tqAbrir/.test(await linha(tCR.id).getAttribute("onclick")));
+  conf("a tarefa vencida mostra vencida há 23 dias e abre pelo clique, sem Abrir nem Reagendar", /vencida há 23 dias/.test(await linha(tCR.id).innerText()) && await linha(tCR.id).locator("button:not(.tq-imp):not(.tq-ok):not(.tq-dsc)").count() === 0 && /tqAbrir/.test(await linha(tCR.id).getAttribute("onclick")));
 
   // 1 · abrir: a ficha à direita com a tarefa no topo
   await linha(tCR.id).click(); await p.waitForTimeout(500);

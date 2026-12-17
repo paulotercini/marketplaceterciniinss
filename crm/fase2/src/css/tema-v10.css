@@ -4867,7 +4867,6 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .tq-imp:hover{background:var(--fundo)}
 .tq-imp.on{color:var(--azul)}.tq-imp.on svg path{fill:currentColor}
 .tq-avs{display:inline-flex;gap:2px}
-.tq-bts{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 @media (pointer:coarse){.tq-imp{width:44px;height:44px}}
   /* F1109 · aviso fixo até 31/12/2026 (pedido do Paulo, 07.12): atribuição do CRM não vai ao To Do */
   #aviso-atrib-todo{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 1);pointer-events:none;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;background:var(--p-ambar-3);color:var(--p-vermelho-19);border-top:1px solid var(--p-vermelho-19)}
@@ -5008,15 +5007,6 @@ html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atr
 .cor-arq-lin{margin:8px 0 0;text-align:right}
 html[data-tema="v10"] .caso-arq .arq-cab{display:flex;align-items:center;gap:8px}   /* F1249 */
 html[data-tema="v10"] .caso-arq .arq-cab .btn-mini:first-of-type{margin-left:auto}
-/* F1249 · linha do Prazos e tarefas: selo de data, estrela, atribuição e botões; o resumo em uma linha embaixo, em letra menor */
-.tq .tq-it.tq-l2,html[data-tema="v10"] .caso-esq .tq-it.tq-l2{grid-template-columns:44px 28px auto minmax(0,1fr);gap:4px 8px;align-items:center}
-@media (pointer:coarse){.tq .tq-it.tq-l2{grid-template-columns:44px 44px auto minmax(0,1fr)}}
-.tq-l2 .pzc-dia{width:44px}.tq-l2 .tq-bts{justify-self:end}
-.tq-l2 > .tq-desc{grid-column:1/-1;font-size:12px}
-.tq-l2 .tq-tipo{font-weight:500;color:var(--texto)}.tq-l2.pzc-c-fatal .tq-tipo{color:var(--p-vermelho-19)}
-.tq-l2 .tq-venc{font-weight:500;color:var(--p-vermelho-19)}
-.tq .tq-it.tq-l2.tq-vencida{background:var(--p-vermelho-5)}.tq-l2.tq-vencida .pzc-dia{background:var(--p-branco);border-left-color:var(--p-vermelho-19)}.tq-l2.tq-vencida > .tq-desc{color:var(--p-vermelho-29)}
-.tq-l2.tq-urg .pzc-dia{border-left-color:var(--p-vermelho-19)}
 /* F1254 · + Tarefa: quem faz em caixas de marcar, lado a lado */
 .tq-quem{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px}.tq-quem legend{padding:0;margin-bottom:4px}.tq-quem label{display:inline-flex;align-items:center;gap:6px}
 /* F1259 · linha Próximo passo do Escrever e janela da conclusão */
@@ -5191,6 +5181,8 @@ html[data-tema="v10"] .db-meu.db-tf-bt{color:var(--azul);border-color:var(--azul
 .tq-l3.tq-vencida .tq-dia,.tq-l3.pzc-c-fatal .tq-dia{border-color:var(--venc)}
 .tq-l3.tq-vencida .tq-dia :is(b,small),.tq-l3.pzc-c-fatal .tq-dia b{color:var(--venc)}
 .tq-l3 .tq-dsc{display:flex;flex-direction:column;min-width:0;font-size:13px}
+.tq-l3 button.tq-dsc{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;font-size:13px;color:inherit;text-align:left;cursor:pointer;width:100%;align-items:stretch}
+.tq-l3 button.tq-dsc:focus-visible{outline:2px solid var(--azul);outline-offset:2px;border-radius:4px}
 /* na coluna estreita do caso o que fazer quebra em até duas linhas, em vez de cortar no meio da palavra */
 .tq-l3 .tq-dsc > b{font-size:14px;font-weight:600;color:var(--texto);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tq-l3 .tq-dsc small{font-size:12px;color:var(--cinza);line-height:1.35}
@@ -5204,6 +5196,7 @@ html[data-tema="v10"] .db-meu.db-tf-bt{color:var(--azul);border-color:var(--azul
 html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-columns:34px 48px minmax(0,1fr) auto auto;grid-auto-flow:row;gap:8px 12px}
 .md-tf .md-circ{display:inline-grid;place-items:center}
 .md-tf .md-tf-avs{display:inline-flex;gap:2px}
+.md-tf .md-fatal{color:var(--venc);font-weight:600}
 /* a janela da tarefa e a da conclusão */
 .modal-cx:has(.td-jan){width:min(560px,96vw);max-width:none}
 /* o ✕ sai da coluna e fica no canto, para os campos e as pílulas ocuparem a largura toda, como no protótipo */
@@ -5229,7 +5222,7 @@ html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-colu
 /* o painel da tarefa */
 #pcli .pcl-tf{border:2px solid var(--azul)}
 #pcli .pcl-tf-cab{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-#pcli .pcl-tf-cab h3{margin:0;font-size:14px;font-weight:600;color:var(--texto)}
+#pcli .pcl-tf-cab h3{margin:0;font-size:14px;font-weight:600;color:var(--texto);display:inline-flex;align-items:center;gap:8px}
 #pcli .pcl-tf-cab .pcl-imp{grid-column:auto;grid-row:auto;margin-left:auto}
 #pcli .pcl-tf-cab .pcl-x{margin-left:auto}
 #pcli .pcl-tf-cab .pcl-imp + .pcl-x{margin-left:0}

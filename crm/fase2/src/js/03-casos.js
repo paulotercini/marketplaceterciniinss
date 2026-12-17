@@ -1319,13 +1319,15 @@ async function pcliMontar(){
   document.body.classList.add("pcli-aberto");
   const tel = telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0];
   const atr = k ? (D.atrDoCaso.get(k.id)||[]) : [], resp = (it && it.tc ? (it.tc.quem || [it.tc.colaborador_id]) : atr).map(id=>D.colPorId.get(id)).filter(Boolean);
-  const venc = it && it.data && it.data < hoje(), mov = it && reagendavel(it);
+  // F1341 · a recepção e o estagiário concluem a tarefa recebida, mas não reagendam (protótipo aprovado)
+  const venc = it && it.data && it.data < hoje(), mov = it && reagendavel(it) && !(typeof soAnotacao==="function" && soAnotacao());
   const lista = k ? (listaDe(k)!=="—" ? listaDe(k).replace(/^\S+\s/,"") : NOME_FASE[k.fase]||"") : "";
   const dado = (rot, val, extra="") => `<div class="pcl-d"><span class="pcl-r">${rot}</span><span class="pcl-v">${val}</span>${extra}</div>`;
   const tipo = !it ? "" : it.fatal ? "Prazo fatal" : it.selo==="Volta à fila" ? "Prazo do Microsoft To Do" : it.selo || "Prazo do Microsoft To Do";
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))], ["+7 dias", maisDias(7)]];   // F1338 · +7 dias
   // F1341 · a tarefa do CRM abre o painel próprio do protótipo aprovado: Tarefa no topo, com Concluir, Data e Responder;
-  // o cliente, quem faz, a lista e as anotações seguem abaixo. O prazo fatal e a data do To Do continuam no quadro Prazo
+  // o cliente, quem faz, a lista e as anotações seguem abaixo. A tarefa de prazo fatal traz o selo Prazo fatal no topo; a linha
+  // do To Do e o prazo da anotação sem tarefa continuam no quadro Prazo
   const tf = !!(tq && it && it.tc && (it.tc.ids||[]).length), rasc = tf ? ((p.querySelector(".pcl-tf .pcl-rsp-tx")||{}).value||"") : "";
   p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
@@ -1575,26 +1577,30 @@ function pclTarefa(tq, it, mov){
   const fala = c => { const au = D.colPorId.get(c.autor_id);
     return `<div class="pcl-tf-fala"><span class="pcl-tf-quem">${esc(fmtBarra(dataSP(c.criado_em)).slice(0,5))} ${hora(c.criado_em)} · ${esc(au ? au.nome.split(" ")[0] : "Equipe")}</span>${esc(c.texto||"")}</div>`; };
   return `<section class="pcl-cx pcl-tf" aria-label="Tarefa">
-    <div class="pcl-tf-cab"><h3>Tarefa</h3>${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${r.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}<button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
+    <div class="pcl-tf-cab"><h3>Tarefa${it.fatal || r.natureza==="fatal" ? `<span class="pcl-tipo fatal">Prazo fatal</span>` : ""}</h3>${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${r.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}<button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     ${meta ? `<p class="pcl-tf-meta">${esc(meta)}</p>` : ""}
-    <div class="pcl-tf-ped">${ctx && ctx===a ? `<b>${esc(String(a.texto||"").slice(0,400))}</b>` : `<b>${esc(r.desc||"Tarefa")}</b>${ctx ? `<span>${esc(String(ctx.texto||"").slice(0,400))}</span>` : ""}`}</div>
+    <div class="pcl-tf-ped">${ctx && ctx===a ? `<b>${esc(semCarimboPz(a.texto).slice(0,400))}</b>` : `<b>${esc(r.desc||"Tarefa")}</b>${ctx ? `<span>${esc(String(ctx.texto||"").slice(0,400))}</span>` : ""}`}</div>
     ${podeGravarCaso() ? `<div class="pcl-tf-lin"><button type="button" class="adr-bt adr-primario pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">✓ Concluir</button><span class="pcl-tf-cinza">${esc(vale)}</span></div>` : ""}
     <div class="pcl-tf-lin pcl-dias"><span class="pcl-tf-rot${d && d<hoje() ? " venc" : ""}">Data: ${d ? dl(d) : "sem data"}</span>${mov ? op.map(([rot, x])=>`<button type="button" class="pcl-pl" data-pc="dia" data-data="${x}" title="${fmtBarra(x)}">${rot} · ${dl(x)}</button>`).join("")
       + `<button type="button" class="pcl-pl pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button><input type="date" class="pcl-tf-data" min="${hoje()}" hidden aria-label="Outra data">` : ""}</div>
-    <div class="pcl-tf-conv">${tq.conv ? (tq.conv.length ? tq.conv.map(fala).join("") : `<p class="pcl-tf-vazio">Sem respostas ainda.</p>`) : `<span class="sk" style="height:14px"></span>`}</div>
+    <div class="pcl-tf-conv">${tq.convErro ? `<p class="pcl-tf-vazio">Não consegui carregar as respostas. Feche e abra a tarefa de novo.</p>`
+      : tq.conv ? (tq.conv.length ? tq.conv.map(fala).join("") : `<p class="pcl-tf-vazio">Sem respostas ainda.</p>`)
+      : !tq.a && (tq.buscou || !d) ? `<p class="pcl-tf-vazio">Sem respostas ainda.</p>` : `<span class="sk" style="height:14px"></span>`}</div>
     ${podeGravarCaso() ? `<textarea class="ae-nota pcl-rsp-tx" rows="2" placeholder="Responder${pediu ? ` a ${esc(pediu)}` : ""}… (Ctrl+Enter envia)" aria-label="Responder na tarefa"></textarea>
     <div class="pcl-tf-lin"><span class="pcl-tf-cinza">Use @${esc(pediu || "Paulo")} para pedir ajuda.</span><button type="button" class="adr-bt pcl-tf-resp" data-pc="resp-anotar">Responder</button></div>` : ""}
   </section>`;
 }
 // a conversa da tarefa: as respostas à linha "↳" (ou à anotação que é a tarefa) e a anotação de origem, buscadas uma vez
 async function pclTfCarregar(tq){
-  if(!tq.a || tq.conv || tq.convBusca) return;
+  if(!tq.a || tq.conv || tq.convBusca || tq.convErro) return;
   const mae = /^↳ /.test(tq.a.texto||"") ? tq.a.responde_a : null;
   tq.convBusca = true;
   const rs = await api(`/rest/v1/andamentos?select=id,texto,criado_em,autor_id,responde_a&excluir=not.is.true&or=(responde_a.eq.${tq.a.id}${mae ? `,id.eq.${mae}` : ""})&order=criado_em`).catch(()=>null);
   tq.convBusca = false;
-  tq.mae = (mae && rs && rs.find(x=>x.id===mae)) || null;
-  tq.conv = (rs||[]).filter(x=>x.responde_a===tq.a.id && !/^↳ /.test(x.texto||""));
+  if(!rs){ tq.convErro = true; if(_pcli && _pcli.tq===tq) pcliMontar(); return; }   // a falha diz que falhou, não "sem respostas"
+  tq.convErro = false;
+  tq.mae = (mae && rs.find(x=>x.id===mae)) || null;
+  tq.conv = rs.filter(x=>x.responde_a===tq.a.id && !/^↳ /.test(x.texto||""));
   if(_pcli && _pcli.tq===tq) pcliMontar();
 }
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !modalAberto()) fecharPainelCli(); });
