@@ -522,6 +522,13 @@ function abrirExigencia(){
 // gravado pelo gatilho do banco com o texto, as tarefas, quem apagou e quando); o prazo apagado leva junto a data do caso
 async function apagarAndamento(id, jaNoTodo){
   const a = (D._andsFicha||[]).find(x=>x.id===id) || (D.and30||[]).find(x=>x.id===id);
+  // F1338 · a anotação cuja tarefa "↳" está aberta para outra pessoa não se apaga: a "↳" ficaria solta, sem a anotação de origem
+  // (a tarefa da própria anotação sai com ela e volta pelo Reverter do Histórico, F1243)
+  if(a){
+    const filhas = new Set([D._andsFicha, D.and30].flatMap(l=>(l||[]).filter(b=>b.responde_a===id && /^↳ /.test(b.texto||"")).map(b=>b.id)));
+    const n = new Set((D.tarefasPorCaso.get(a.caso_id)||[]).filter(t=>filhas.has(t.andamento_id) && !t.concluida_em && t.colaborador_id!==eu.id).map(t=>t.andamento_id+"|"+t.lembrar_em)).size;
+    if(n) return aviso(`Esta anotação tem ${n===1 ? "uma tarefa aberta" : n+" tarefas abertas"} de outra pessoa. Conclua ou desfaça a tarefa antes de apagar.`);
+  }
   const m = a && RX_PRAZO_AND.exec(a.texto||""), dPz = m && isoDoCarimbo((/\d{2}\.\d{2}\.\d{4}/.exec(m[1])||[])[0]);
   if(!await confirmar(m ? "Apagar este prazo? Ele sai das anotações, do quadro Prazos e do Meu Dia, e fica no histórico do caso (⋯ do caso, Apagadas)."
     : "Apagar esta anotação? Ela sai das anotações e fica no histórico do caso (⋯ do caso, Apagadas).")) return;

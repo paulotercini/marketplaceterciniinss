@@ -1,0 +1,171 @@
+// F1338 · + Tarefa em cada anotação e a tarefa recebida (círculo, painel, avisos ao autor), em dados fictícios:
+// um caso B31 com anotação do Paulo e da Amanda, a equipe com o Claude e uma pessoa inativa. Uso: node f1338.js [fotos]
+const { chromium } = require("playwright");
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { FIX, SESSAO } = require("./fixturas");
+const { Banco, instalarBanco } = require("./banco-simulado");
+const SUPA = "https://ficticio.supabase.co";
+const OUT = process.argv[2] || "/tmp/f1338";
+fs.mkdirSync(OUT, { recursive: true });
+
+const PAULO = FIX.colaboradores[0].id, AMANDA = "33333333-3333-3333-3333-333333333333", MARCOS = "22222222-2222-2222-2222-222222222222";
+const CLAUDE = "44444444-4444-4444-4444-444444444444", SAIU = "55555555-5555-5555-5555-555555555555";
+const dados = {};
+for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
+  "lembrar_motivos", "rotinas", "rotinas_feitas", "aposentadorias", "lista_pref", "zap_conversas", "inss_calendario", "andamento_tarefas", "lembretes",
+  "vinculos", "anexos", "conversas", "coletas", "modelos_mensagem", "andamentos_lidos", "credencial_vis", "analises_direito", "apagados", "credenciais", "meudia_horario"]) dados[t] = [];
+const col = (id, nome, inicial, o = {}) => ({ id, auth_id: id.replace(/^\d/, "b"), nome, inicial, cor: "#8a4b00", papel: "colaborador", ativo: true, cargo: "advogado", ...o });
+Object.assign(dados, { colaboradores: [...FIX.colaboradores, col(AMANDA, "Amanda Fictícia", "A", { cargo: "advogada" }), col(MARCOS, "Marcos Fictício", "M"),
+    col(CLAUDE, "Claude", "C", { papel: "assistente_ia", cargo: null }), col(SAIU, "Pessoa Saiu", "S", { ativo: false })],
+  clientes: [], casos: [], atribuicoes: [], documentos_beneficio: FIX.documentos_beneficio || [], modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
+const banco = new Banco(dados);
+const T = banco.t;
+const iso = n => new Date(Date.now() - 3 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
+const ts = (n, h = "12:00") => `${iso(n)}T${h}:00-03:00`;
+let seq = 0;
+const id = p => `${p}0000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`;
+const c = { id: id("c"), nome: "Cliente Teste", cpf: null, telefone: null, campos: {}, telefones: [], criado_em: ts(-400) }; T.clientes.push(c);
+const k = { id: id("b"), cliente_id: c.id, titulo: c.nome, protocolos: [], processos: [], crps_nups: [], crps: [], nbs: [], arquivados: {}, marcadores: [], ronda: {},
+  prazos_tribunal: [], pje_links: {}, importante: false, urgente: false, dcb_prorrogacao_pedida: false, criado_em: ts(-300),
+  origem_lista: "🌻 INSS", beneficio: "Auxílio por incapacidade temporária", especie: "B31", fase: "inss" };
+T.casos.push(k); T.atribuicoes.push({ caso_id: k.id, colaborador_id: PAULO });
+const and = (n, autor, texto, o = {}) => { const a = { id: id("e"), caso_id: k.id, autor_id: autor, texto, origem: "app", origem_id: null, criado_em: ts(n),
+  publico: false, excluir: false, importante: false, urgente: false, responde_a: null, todo_sync: false, ...o }; T.andamentos.push(a);
+  T.andamentos_lidos.push({ andamento_id: a.id, colaborador_id: PAULO }); return a; };
+const aP = and(-2, PAULO, "Perícia marcada para janeiro. Pedir o relatório do ortopedista antes da data.");
+const aA = and(-1, AMANDA, "Cliente ligou perguntando do benefício; expliquei a fase.");
+// a tarefa de hoje para Paulo e Amanda (duas linhas, uma tarefa), para o círculo do Meu Dia
+const aH = and(-3, PAULO, "Conferir o CNIS e os vínculos sem data de saída.");
+const tf = (a, quem, n) => { const t = { id: id("t"), andamento_id: a.id, caso_id: k.id, colaborador_id: quem, lembrar_em: iso(n), concluida_em: null,
+  natureza: "compromisso", titulo: null, importante: false, atribuido_por: PAULO, criado_em: a.criado_em }; T.andamento_tarefas.push(t); return t; };
+const tH1 = tf(aH, PAULO, 0), tH2 = tf(aH, AMANDA, 0);
+
+const ok = [];
+const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
+
+(async () => {
+  const s = http.createServer((q, r) => {
+    const a = path.join(__dirname, q.url === "/" ? "app.html" : q.url.split("?")[0]);
+    if(!fs.existsSync(a)){ r.writeHead(404); return r.end(); }
+    r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); r.end(fs.readFileSync(a));
+  }).listen(0, "127.0.0.1");
+  await new Promise(r => s.on("listening", r));
+  const nav = await chromium.launch();
+  const erros = [];
+  const pagina = async opc => {
+    const ctx = await nav.newContext(opc);
+    await ctx.addInitScript(([u, ss]) => {
+      localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
+      localStorage.setItem("crm_sessao", JSON.stringify(ss));
+      localStorage.setItem("crm_tema", "v10");
+      localStorage.setItem("crm_dash_caso", "1");
+    }, [SUPA, SESSAO]);
+    await instalarBanco(ctx, { SUPA, SESSAO, banco });
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com|google\.com\/s2/, r => r.abort());
+    const p = await ctx.newPage();
+    p.on("pageerror", e => erros.push(e.message));
+    p.on("dialog", d => d.accept());
+    await p.goto(`http://127.0.0.1:${s.address().port}/app.html?tema=v10`);
+    await p.waitForSelector("#app.logado", { timeout: 15000 });
+    await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
+    return { p, ctx };
+  };
+  const abrirCaso = async p => { await p.evaluate(([cid, kid]) => abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }), [c.id, k.id]);
+    await p.waitForSelector(".db-dash"); await p.waitForTimeout(500); };
+  const nota = (p, a) => p.locator(".db-desp .db-corpo", { hasText: a.texto.slice(0, 30) }).first();
+
+  let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } });
+  await abrirCaso(p);
+  // 1-3 · o botão em toda anotação, de qualquer autor
+  conf("1 · a anotação do Paulo tem Editar, Apagar e + Tarefa", (await nota(p, aP).locator(".db-acoes button").allInnerTexts()).map(t => t.split(":")[0].trim()).join("|") === "Editar|Apagar|+ Tarefa");
+  conf("2 · a anotação da Amanda tem + Tarefa, sem Editar nem Apagar", (await nota(p, aA).locator(".db-acoes button").allInnerTexts()).map(t => t.split(":")[0].trim()).join("|") === "+ Tarefa");
+  conf("3 · quem faz exclui o Claude e quem saiu da equipe", await p.evaluate(([cl, sa]) => { const ids = pessoasQueFazem().map(c => c.id); return !ids.includes(cl) && !ids.includes(sa) && ids.length === 3; }, [CLAUDE, SAIU]));
+
+  // 4-9 · a janela: texto da 1ª frase selecionado, quem faz pelo caso, data por atalho
+  await nota(p, aP).locator(".db-tf-bt").click(); await p.waitForSelector("#pcm-ok");
+  const foco = await p.evaluate(() => { const i = document.activeElement; return { pcm: i && i.dataset.pcm, v: i && i.value, sel: i && i.selectionEnd - i.selectionStart }; });
+  conf("4 · O que fazer vem com a 1ª frase da anotação, com o cursor e o texto selecionado", foco.pcm === "oque" && foco.v === "Perícia marcada para janeiro" && foco.sel === foco.v.length);
+  conf("5 · Quem faz começa pela atribuição do caso (Paulo)", (await p.locator("[data-pcm=quem]:checked").evaluateAll(x => x.map(i => i.value))).join() === PAULO);
+  conf("6 · a janela mostra de qual anotação a tarefa nasce", /Da anotação de Paulo/.test(await p.locator(".td-de").innerText()));
+  await p.locator(".td-mods button", { hasText: "Pedir documento" }).click();
+  await p.locator(`[data-pcm=quem][value="${PAULO}"]`).uncheck(); await p.locator(`[data-pcm=quem][value="${AMANDA}"]`).check();
+  await p.locator(".td-dia", { hasText: "+7 dias" }).click();
+  const sete = await p.evaluate(() => maisDias(7));
+  conf("7 · +7 dias põe a data e a frase diz quem faz e que recebe o aviso", (await p.inputValue("[data-pcm=data]")) === sete && /^Amanda faz em .*recebe o aviso agora\.$/.test(await p.locator(".td-frase").innerText()));
+  await p.screenshot({ path: path.join(OUT, "1-janela.png") });
+  await p.fill("[data-pcm=oque]", "Pedir o relatório do ortopedista");
+  const nA = T.andamentos.length, nT = T.andamento_tarefas.length;
+  await p.press("[data-pcm=oque]", "Enter"); await p.waitForTimeout(900);
+  const f = T.andamentos.slice(nA).find(a => /^↳ /.test(a.texto || ""));
+  const novas = T.andamento_tarefas.slice(nT);
+  conf("8 · Enter cria a resposta ↳ ligada à anotação, já marcada para a ponte do To Do", !!f && f.responde_a === aP.id && f.texto === "↳ Pedir o relatório do ortopedista" && f.todo_sync === true);
+  conf("9 · a tarefa é da Amanda, na data, pedida pelo Paulo", novas.length === 1 && novas[0].colaborador_id === AMANDA && novas[0].lembrar_em === sete && novas[0].atribuido_por === PAULO && novas[0].andamento_id === (f || {}).id);
+
+  // 10-12 · a tarefa à vista: selo sob a anotação e linha do cartão com o círculo
+  const selo = nota(p, aP).locator(".db-tf");
+  conf("10 · o selo da tarefa aparece sob a anotação, com data e inicial", await selo.count() === 1 && /Pedir o relatório do ortopedista · \d\d\/\d\d · A/.test(await selo.innerText()));
+  conf("11 · o cartão Prazos e tarefas mostra a tarefa com o círculo de concluir", await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).count() === 1);
+  // a anotação com tarefa aberta de outra pessoa não se apaga
+  const nEx = T.andamentos.filter(a => a.excluir).length, nDel = T.andamentos.length;
+  await nota(p, aP).locator(".db-acoes button", { hasText: "Apagar" }).click(); await p.waitForTimeout(500);
+  conf("12 · Apagar recusa a anotação com tarefa aberta da Amanda e diz por quê", T.andamentos.length === nDel && T.andamentos.filter(a => a.excluir).length === nEx && /tarefa aberta de outra pessoa/.test(await p.locator("body").innerText()));
+  await p.screenshot({ path: path.join(OUT, "2-anotacao.png") });
+
+  // 13-15 · o selo abre o painel da tarefa; a Amanda muda a data e o Paulo é avisado
+  await selo.click(); await p.waitForSelector("#pcli"); await p.waitForTimeout(400);
+  conf("13 · o selo abre o painel com Concluir e os atalhos Hoje, Amanhã e +7 dias", await p.locator("#pcli [data-pc=concluir]").count() === 1 && (await p.locator("#pcli [data-pc=dia]").allInnerTexts()).join("|") === "Hoje|Amanhã|+7 dias");
+  await p.evaluate(a => { eu = D.colPorId.get(a); }, AMANDA);   // a partir daqui, quem usa é a Amanda
+  let nM = T.mencoes.length;
+  await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(700);
+  const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
+  conf("14 · Amanhã muda a data da tarefa", novas[0].lembrar_em === amanha);
+  conf("15 · o Paulo recebe o aviso 🗓 da data nova", T.mencoes.slice(nM).some(m => m.para_id === PAULO && m.de_id === AMANDA && /^🗓 Amanda mudou a tarefa/.test(m.texto)));
+  nM = T.mencoes.length;
+  await p.locator("#pcli .pcl-rsp-bt").click(); await p.fill("#pcli .pcl-rsp-tx", "Relatório pedido ao consultório.");
+  await p.locator("#pcli .pcl-rsp button", { hasText: "Anotar" }).click(); await p.waitForTimeout(600);
+  conf("16 · a resposta avisa o Paulo (↩) e a tarefa segue aberta", T.mencoes.slice(nM).some(m => m.para_id === PAULO && /^↩ Amanda respondeu/.test(m.texto)) && !novas[0].concluida_em);
+  await p.locator("#pcli [data-pc=fechar]").click(); await p.waitForTimeout(300);
+
+  // 17-18 · o círculo da linha conclui e avisa o autor
+  nM = T.mencoes.length;
+  await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
+  await p.fill("[data-pcm=resultado]", "Relatório chegou"); await p.click("#pcm-ok"); await p.waitForTimeout(900);
+  conf("17 · o círculo conclui a tarefa", !!novas[0].concluida_em);
+  conf("18 · o Paulo recebe o aviso ✔ com o resultado", T.mencoes.slice(nM).some(m => m.para_id === PAULO && /^✔ Amanda concluiu.*Relatório chegou/.test(m.texto)));
+  conf("19 · o selo sob a anotação passa a concluído", /✔/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
+  await p.evaluate(a => { eu = D.colPorId.get(a); }, PAULO);
+
+  // 20-21 · nível 3 da recepção: o próprio círculo à vista, o dos outros escondido
+  await p.evaluate(kid => tqCarregar(D.casoPorId.get(kid)), k.id); await p.waitForTimeout(300);
+  const vis = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => getComputedStyle(e).display !== "none"), sel);
+  await p.evaluate(() => document.documentElement.setAttribute("data-so-anotacao", ""));
+  conf("20 · no nível 3 o círculo da própria tarefa fica à vista (tf-minha)", (await vis(`.tq-it[data-tq="${tH1.id}"] .tq-ok.tf-minha`)).join() === "true");
+  conf("21 · no nível 3 o Abrir do cartão segue à vista", (await vis(`.tq-it[data-tq="${tH1.id}"] .btn-mini`)).some(Boolean));
+  await p.evaluate(() => document.documentElement.removeAttribute("data-so-anotacao"));
+
+  // 22-24 · Meu Dia: o círculo conclui a tarefa de hoje para Paulo e Amanda
+  await p.evaluate(() => { fecharFicha && fecharFicha(false); visao = "meudia"; render(); }); await p.waitForTimeout(700);
+  const md = p.locator(`.md-lin .md-ok`).first();
+  conf("22 · a linha do Meu Dia traz o círculo da tarefa do CRM", await p.locator(".md-lin .md-ok").count() >= 1);
+  await p.screenshot({ path: path.join(OUT, "3-meudia.png") });
+  await md.click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(900);
+  conf("23 · concluir no Meu Dia conclui as duas linhas (Paulo e Amanda)", !!tH1.concluida_em && !!tH2.concluida_em);
+  conf("24 · a linha sai do Meu Dia", await p.locator(".md-lin .md-ok").count() === 0);
+  await ctx.close();
+
+  // 25 · celular
+  ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }));
+  await abrirCaso(p);
+  conf("25 · no celular a anotação com o selo e o + Tarefa não rola de lado", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await p.screenshot({ path: path.join(OUT, "4-celular.png"), fullPage: false });
+  await ctx.close();
+
+  console.log("=== F1338 · + Tarefa em cada anotação ===");
+  console.log("erros de console:", erros.length ? erros : "nenhum");
+  const ruins = ok.filter(x => !x[1]).length + erros.length;
+  console.log(`${ok.length - ok.filter(x => !x[1]).length}/${ok.length} passaram`);
+  await nav.close(); s.close();
+  process.exit(ruins ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

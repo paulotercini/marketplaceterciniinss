@@ -4676,7 +4676,7 @@ html[data-tema="v10"] .md-msg .pzc-lista{border:0;border-radius:0}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin{margin:0;padding:8px 14px;border:0;border-top:1px solid var(--placa);border-radius:0;box-shadow:none}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin:first-child{border-top:0}
 html[data-tema="v10"] #conteudo-meio .md-lista>.cartao.pzc-lin.pzc-venc{background:var(--p-vermelho-2)}
-.app:not(.celular) #conteudo-meio .md-lista>.md-lin{grid-template-columns:48px minmax(0,1fr) 190px 24px 28px;grid-auto-flow:row}
+.app:not(.celular) #conteudo-meio .md-lista>.md-lin{grid-template-columns:48px minmax(0,1fr) 190px 24px 56px;grid-auto-flow:row}
 .app:not(.celular) .md-lin>.btn-mini{justify-self:start}
 .md-lin .md-oque{font-weight:400}
 .md-lin .pzc-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4798,7 +4798,7 @@ html[data-tema="v10"] .db-escrever .escrever{margin:0}
 .ia-fechar{position:absolute;top:6px;right:0}
 /* F1096 · com a ficha aberta a faixa tem 300px (Paulo, 05.12.2026, opção A): nome em uma linha, lista · espécie, inicial e estrela */
 @container (max-width:440px){
-  .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:40px minmax(0,1fr) 20px 20px;column-gap:8px;padding-left:8px;padding-right:6px}
+  .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:40px minmax(0,1fr) 20px auto;column-gap:8px;padding-left:8px;padding-right:6px}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin>.pzc-quem{display:inline-flex}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .app.detalhe-aberto:not(.celular) #conteudo-meio .md-lin .pzc-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4997,10 +4997,11 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .aq-cel-outro{width:100%;min-height:44px;margin-top:16px}
 .app.celular .aq-dia{min-height:44px;padding:8px 12px}
 /* F1224 · anotação simples: o nível 3 de quem não é advogado escreve, atribui e marca importante; não escolhe data, prazo nem providência */
-html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="concluir" i],[onclick*="adiar" i],[onclick*="reagendar" i],[onclick*="novaTarefa"],
+html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="concluir" i]:not(.tf-minha),[onclick*="adiar" i],[onclick*="reagendar" i],[onclick*="novaTarefa"],
   .esc-tgs :is(.tipo-mais,.tipo-ch,.esc-tg,.esc-sep),.esc-pnl-pz,.esc-quando,.esc-quando + .esc-pes,.esc-rep,.esc-provs,.esc-dica,.escrever .tipo-fila,
   [onclick="arOrganizar()"],#ar-sug,#ar-ia){display:none!important}
 html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atribui e marca importante (Paulo, 12.12.2026) */
+/* F1338 · quem recebeu a tarefa a conclui pelo círculo também no nível 3 (tf-minha) */
 .cor-pn .db-bts{flex-wrap:wrap}.cor-hist{margin:8px 0 0;padding-left:16px;font-size:13px}.cor-hist li{margin:2px 0}   /* F1231 */
 .cor-cli{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .mh-sug{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;max-height:280px;overflow:auto}.mh-op{text-align:left;justify-content:flex-start}.mh-novo{font-style:italic}   /* F1246 */
@@ -5163,6 +5164,20 @@ html[data-tema="v10"] .login .login-pe .cfg-link{font-size:12px}
 }
 body:has(#tela-login:not([style*="none"])) :is(.fab-rapida,.fab-sug,#fab-juntos,#zap-ag){display:none}   /* atalhos de quem já entrou */
 .pular-conteudo:not(:focus){box-shadow:none}   /* a sombra do salto escondido vazava no topo */
+
+/* F1338 · + Tarefa em cada anotação: o selo da tarefa sob a anotação, o círculo de concluir e a janela */
+.db-tfs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.db-tf{display:inline-flex;align-items:center;max-width:100%;min-height:28px;padding:2px 8px;border:1px solid var(--borda);border-radius:6px;background:var(--p-petroleo-2);color:var(--p-petroleo-12);font:inherit;font-size:12px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-tf.venc{background:var(--p-vermelho-2);color:var(--p-vermelho-19)}
+.db-tf.feito{background:var(--p-cinza-2);color:var(--p-cinza-43);cursor:default}
+html[data-tema="v10"] .db-meu.db-tf-bt{color:var(--azul)}
+.tq-ok{flex:none;align-self:center;width:20px;height:20px;padding:0;border:2px solid var(--p-cinza-34);border-radius:50%;background:var(--p-branco);cursor:pointer;vertical-align:middle}
+.tq-ok:hover,.tq-ok:focus-visible{border-color:var(--azul);background:var(--p-petroleo-2)}
+.md-est{gap:6px;align-items:center;justify-content:flex-end}
+@media (pointer:coarse){.tq-ok{width:28px;height:28px}}
+.td-mods{flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.td-dia.on{background:var(--azul);color:var(--p-branco);border-color:var(--azul)}
+.td-de{margin-top:0}.td-frase{min-height:1.4em}
 
 </style>
 </head>

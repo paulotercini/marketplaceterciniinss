@@ -1269,6 +1269,11 @@ function pedirPc(titulo, corpo, ok){
     const obs = new MutationObserver(()=>{ if(!document.getElementById("pcm-ok")){ obs.disconnect(); res(null); } });
     obs.observe(document.getElementById("modal"), {childList:true, subtree:true});
     document.getElementById("pcm-nao").onclick = ()=>fim(null);
+    // F1338 · o campo marcado autofocus recebe o cursor com o texto selecionado; Enter nele cria (data-enter-ok)
+    const af = document.querySelector("#modal [data-pcm][autofocus]");
+    if(af){ af.focus(); if(af.select) af.select(); }
+    document.querySelectorAll("#modal [data-pcm][data-enter-ok]").forEach(i=>i.addEventListener("keydown", e=>{
+      if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); document.getElementById("pcm-ok").click(); } }));
     document.getElementById("pcm-ok").onclick = ()=>{
       const vals = {}; document.querySelectorAll("[data-pcm]").forEach(i=>{ const n = i.dataset.pcm;
         if(i.type==="checkbox"){ if(i.checked) vals[n] = vals[n] ? vals[n]+","+i.value : i.value; }   // F1254 · caixas de marcar com o mesmo nome somam os valores

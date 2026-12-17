@@ -138,3 +138,25 @@ def test_caso_e_lembrete(monkeypatch):
     assert [c for c in chamadas if c[0] == "PATCH"] == [
         ("PATCH", "/rest/v1/lembretes?id=eq.l1", {"proximo_em": "2027-01-25"}),
         ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2027-01-25"})]
+
+
+def test_f1338_seta_e_origem(monkeypatch):
+    # as iniciais de quem faz a tarefa vão ao histórico do To Do; sem ninguém, a linha fica como antes
+    assert p.seta(["A", "M"]) == " → A, M"
+    assert p.seta([]) == "" and p.seta(None) == ""
+    # toda escrita da ponte leva x-crm-origem: ponte, que o gatilho da F984 ignora
+    vistos = {}
+
+    class R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b""
+
+    def abrir(req, timeout=0):
+        vistos.update({k.lower(): v for k, v in req.header_items()})
+        return R()
+    monkeypatch.setenv("SUPABASE_URL", "https://ficticio.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "eyJficticio")
+    monkeypatch.setattr(p.urllib.request, "urlopen", abrir)
+    p._rest("PATCH", "/rest/v1/casos?id=eq.x", {"todo_prazo": "2026-12-18"})
+    assert vistos.get("x-crm-origem") == "ponte"
