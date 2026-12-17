@@ -1623,14 +1623,15 @@ async function resumirAnotZap(){
 }
 // F1341 · comTarefa: o "+ Tarefa" grava a anotação sem o Retorno e abre a janela do + Tarefa (F1338) sobre ela
 async function gravarAnotZap(comTarefa){
-  const a = zapAnot; if(!a || !a.r) return;
+  const a = zapAnot; if(!a || !a.r || a.gravando) return;   // o clique duplo não grava a anotação duas vezes
   const casoId = a.r.caso_id, texto = String(a.r.texto||"").trim(), data = comTarefa ? "" : a.r.retorno || "";
   if(!texto) return aviso("O resumo está vazio");
+  a.gravando = true;
   const atr0 = (document.getElementById("za-atr")||{}).value || "", quem = data ? atr0 || eu.id : null, pp = passoPendente(casoId, "za-passo-ck");   // F1285
   let and;
   try{ [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:`WhatsApp · manual\n${texto}`, ao_todo:true})}) || []; }   // vai ao To Do, como o Escrever
-  catch(e){ return aviso("Não foi possível anotar: "+msgErro(e)); }
+  catch(e){ a.gravando = false; return aviso("Não foi possível anotar: "+msgErro(e)); }
   if(data && and){
     try{ await criarTarefasDe(and.id, casoId, [quem], "", data, "compromisso", null, "whatsapp"); }catch(e){ aviso("⚠ a tarefa não gravou: "+msgErro(e)); }
     try{ await atribuirSo(casoId, quem); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
@@ -1648,10 +1649,10 @@ async function gravarAnotZap(comTarefa){
   // criada a tarefa, a data nova conclui o retorno anterior e a Atribuição escolhida vale para o caso, como no Anotar; o Desfazer reabre o retorno
   // a Atribuição só aparece com o Retorno: sem ele, o campo oculto não decide quem faz nem reatribui o caso
   const atrV = a.r.retorno ? atr0 : "";
-  if(comTarefa && and) await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atrV, depois: async q=>{
+  if(comTarefa && and && !await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atrV, depois: async q=>{
     const rs = pp.rs.filter(t=>!t.concluida_em);
     if(atrV && q.includes(atrV)) try{ await atribuirSo(casoId, atrV); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
     if(!await passoAplicar(pp, true)) return null;
     return async ()=>{ for(const t of rs.filter(t=>t.concluida_em)){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}); t.concluida_em = null; } };
-  }});
+  }})) aviso(`Anotado no caso, sem tarefa${a.r.retorno ? `: o retorno de ${fmtBarra(a.r.retorno).slice(0,5)} não foi criado` : ""}`);
 }

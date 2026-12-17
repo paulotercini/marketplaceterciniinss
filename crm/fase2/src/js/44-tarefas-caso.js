@@ -108,7 +108,7 @@ function tqLinha(casoId, r, feita){
   const nome = id => ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
   const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^↳ /.test(x.texto||"")).length : 0;
   const tipo = fat ? "Prazo fatal" : todo ? "Microsoft To Do" : "Tarefa";
-  const conta = n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`;
+  const conta = feita ? "concluída" : n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`;
   const dica = `${tipo} · ${iso ? tqDataLinha(iso)+" · " : ""}${conta}`;
   const sub = [venc ? `<b class="tq-venc">${conta}</b>` : "", (fat || todo) && !String(r.desc||"").includes(tipo) ? `<b class="tq-tipo">${tipo}</b>` : "",
     r.atribuido_por && r.criado_em ? `pedido por ${r.atribuido_por===eu.id ? "você" : esc(nome(r.atribuido_por))} em ${fmtBarra(dataSP(r.criado_em)).slice(0,5)}` : "",
@@ -117,7 +117,7 @@ function tqLinha(casoId, r, feita){
   const so = soAnotacao(), pode = podeGravarCaso() && r.ids.length && (!r.repetir || r.quem.includes(eu.id)) && (!so || r.quem.includes(eu.id));
   // o prazo fatal concluído não reabre pelo ✓: a baixa do prazo do caso só volta pelo Desfazer do aviso (concluirDeVez)
   const circ = feita ? (podeGravarCaso() && !todo && !so && !fat ? `<button type="button" class="tq-ok feito" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
-    : pode ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',true)" ${r.repetir ? `title="Concluir a sua rodada" aria-label="Concluir a sua rodada desta tarefa que repete"` : `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"`}></button>`
+    : pode ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',true)" ${r.repetir ? `title="Concluir a sua rodada" aria-label="Concluir a sua rodada desta tarefa que repete"` : r.quem.length>1 ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos: ${esc(String(r.desc||"").slice(0,80))}"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa: ${esc(String(r.desc||"").slice(0,80))}"`}></button>`
     : `<span class="tq-ok-vago" aria-hidden="true"></span>`;
   const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
   return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>

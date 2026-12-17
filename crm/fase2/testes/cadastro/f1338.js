@@ -338,6 +338,35 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("55 · o + Tarefa do WhatsApp sem Retorno não marca nem reatribui pela Atribuição oculta", ab55 === 1 && !am55 && atr55.includes(PAULO) && atr55.includes(AMANDA));
   if (am55 || !atr55.includes(AMANDA)) console.log("t55", am55, JSON.stringify(atr55));
   await p.evaluate(() => { document.getElementById("za-atr")?.remove(); fecharPainelCli(); });
+  // 56 · o foco volta à linha mesmo depois de o cartão ser redesenhado por uma ação do painel
+  const F9 = '.tq-it[data-tq="f0000000-0000-0000-0000-0000000000f9"]';
+  await abrirCaso(p); await p.waitForSelector(F9, { timeout: 3000 }).catch(() => {});
+  await p.locator(F9 + " .tq-dsc").focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(600);
+  await p.evaluate(kid => tqCarregar(D.casoPorId.get(kid)), k.id); await p.waitForTimeout(500);
+  await p.locator("#pcli .pcl-x").first().focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(400);
+  const f56 = await p.evaluate(sel => !!document.activeElement?.closest(sel), F9);
+  conf("56 · o foco volta à linha redesenhada ao fechar o painel", f56);
+  // 57 · o Esc fecha o painel e mantém a ficha do cliente aberta
+  await p.locator(F9 + " .tq-dsc").focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(600);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  const f57 = await p.evaluate(() => ({ painel: !!document.getElementById("pcli"), ficha: !!clienteAberto }));
+  conf("57 · o Esc fecha só o painel, sem fechar a ficha", !f57.painel && f57.ficha); if (f57.painel || !f57.ficha) console.log("f57", JSON.stringify(f57));
+  // 58 · Ctrl+Enter duas vezes grava uma resposta só
+  await p.locator(F9 + " .tq-dsc").focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(600);
+  const n58 = T.andamentos.length;
+  await p.evaluate(() => { const p = document.getElementById("pcli"); p.querySelector(".pcl-rsp-tx").value = "Resposta única"; pcliResponder(p, false); pcliResponder(p, false); });
+  await p.waitForTimeout(900);
+  conf("58 · dois envios seguidos do Responder gravam uma resposta só", T.andamentos.length - n58 === 1 && T.andamentos.filter(x => x.texto === "Resposta única").length === 1);
+  await p.evaluate(() => fecharPainelCli());
+  // 59 · o clique duplo no + Tarefa do WhatsApp grava uma anotação só; cancelar a janela avisa que o retorno não foi criado
+  const n59 = T.andamentos.filter(x => /^WhatsApp · manual/.test(x.texto || "")).length;
+  await p.evaluate(kid => { window.repintarAnotZap = () => {};
+    zapAnot = { r: { caso_id: kid, texto: "Cliente mandou o laudo.", retorno: maisDias(7) }, sel: new Set() }; gravarAnotZap(true); gravarAnotZap(true); }, k.id);
+  const jan59 = await p.waitForSelector("#pcm-nao", { timeout: 4000 }).then(() => 1, () => 0); await p.click("#pcm-nao").catch(() => {}); await p.waitForTimeout(700);
+  const av59 = await p.evaluate(() => ["aviso-extra", "aviso"].map(i => document.getElementById(i)?.innerText || "").join(" | "));
+  const d59 = T.andamentos.filter(x => /^WhatsApp · manual/.test(x.texto || "")).length - n59;
+  conf("59 · o + Tarefa do WhatsApp grava uma anotação no clique duplo e avisa quando a janela é cancelada", d59 === 1 && /sem tarefa/.test(av59) && /não foi criado/.test(av59));
+  if (d59 !== 1 || !/sem tarefa/.test(av59)) console.log("t59", d59, jan59, JSON.stringify(av59), await p.evaluate(() => [typeof _tdGravando !== "undefined" && _tdGravando, !!document.getElementById("modal")?.innerHTML]));
   await ctx.close();
 
   // 25 · celular

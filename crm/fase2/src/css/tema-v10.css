@@ -5176,7 +5176,6 @@ html[data-tema="v10"] .db-meu.db-tf-bt{color:var(--azul);border-color:var(--azul
 .md-est{gap:6px;align-items:center;justify-content:flex-end}
 .tq .tq-it.tq-l3,html[data-tema="v10"] .caso-esq .tq-it.tq-l3{grid-template-columns:34px 44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;cursor:pointer}
 .tq .tq-it.tq-l3:hover{background:var(--sist-f)}
-.tq .tq-it.tq-l3:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
 .tq-l3 .tq-dia{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);line-height:1.1;text-align:center}
 .tq-l3 .tq-dia b{font-size:16px;font-weight:600;color:var(--texto)}
 .tq-l3 .tq-dia small{font-size:12px;color:var(--cinza)}
