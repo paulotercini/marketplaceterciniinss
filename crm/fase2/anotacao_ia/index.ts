@@ -14,7 +14,7 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const ANON = env("SUPABASE_ANON_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("ANOTACAO_IA_MODELO") || "claude-haiku-5-5";
+const MODELO = env("ANOTACAO_IA_MODELO") || "claude-sonnet-5-5";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 
@@ -57,7 +57,7 @@ async function claude(p: string) {
     method: "POST",
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: MODELO, max_tokens: 1500, fallbacks: "default",
+      model: MODELO, max_tokens: 4000, fallbacks: "default",
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
       messages: [{ role: "user", content: [{ type: "text", text: p }] }],
     }),
