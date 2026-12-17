@@ -892,7 +892,7 @@ function linhaDia(it){
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${/* F1338 · o círculo conclui a tarefa do CRM na própria linha, para todos os atribuídos, como no Microsoft To Do */""}${tc && k && !tc.concluida_em && podeGravarCaso()
-      ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"></button>` : ""}${estrelaDaLinha(k, t, cli)}</span>
+      ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" ${tc.repetir ? `title="Concluir esta rodada" aria-label="Concluir esta rodada da tarefa que repete"` : `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"`}></button>` : ""}${estrelaDaLinha(k, t, cli)}</span>
     <span class="md-sec" hidden>${sec}</span>
   </li>`;
 }

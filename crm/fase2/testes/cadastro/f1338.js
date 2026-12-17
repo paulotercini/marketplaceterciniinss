@@ -200,6 +200,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(`.tq-ok[onclick*="${tS1.id}"]`).first().click(); await p.waitForTimeout(900);
   const rod2 = T.andamento_tarefas.slice(nTf2);
   conf("34 · a Amanda clica o círculo da tarefa que repete: conclui a linha dela, não a do Paulo", !!tS2.concluida_em && !tS1.concluida_em && rod2.length === 1 && rod2[0].colaborador_id === AMANDA);
+  // 35 · na tarefa que repete, quem não está atribuído não vê o círculo; o atribuído vê "Concluir a sua rodada"
+  await p.evaluate(() => repintarFicha()); await p.waitForTimeout(500);
+  conf("35 · a rodada só do Paulo não mostra círculo à Amanda, e a rodada nova dela diz 'Concluir a sua rodada'",
+    await p.locator(`.tq-ok[onclick*="${tS1.id}"]`).count() === 0 && await p.locator(`.tq-ok[onclick*="${rod2[0] && rod2[0].id}"]`).getAttribute("title") === "Concluir a sua rodada");
   await ctx.close();
 
   // 25 · celular
