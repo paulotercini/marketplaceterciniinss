@@ -121,7 +121,7 @@ async function claude(p: string) {
     method: "POST",
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: MODELO, max_tokens: 1200,
+      model: MODELO, max_tokens: 4000, // folga para o raciocínio adaptativo do Sonnet 5.5
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
       messages: [{ role: "user", content: [{ type: "text", text: p }] }],
     }),
@@ -229,7 +229,7 @@ async function claudeResumo(p: string) {
     method: "POST",
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: MODELO, max_tokens: 1500,
+      model: MODELO, max_tokens: 4000,
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA_RESUMO } },
       messages: [{ role: "user", content: [{ type: "text", text: p }] }],
     }),
