@@ -186,6 +186,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 31 · o Desfazer do Meu Dia reabre as duas linhas
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
   conf("31 · o Desfazer do Meu Dia reabre as linhas do Paulo e da Amanda", !tH1.concluida_em && !tH2.concluida_em);
+  // 36 · a linha do Meu Dia abre o painel em modo tarefa: anotação de origem, Responder e troca de data
+  await p.evaluate(() => { localStorage.setItem("crm_painel_cli", "1"); render(); }); await p.waitForTimeout(600);
+  await p.locator(`.md-lin[data-tq="${tH1.id}"] .pzc-t`).click(); await p.waitForSelector("#pcli .pcl-rsp-bt", { timeout: 5000 }).catch(() => {});
+  const temRsp = await p.locator("#pcli .pcl-rsp-bt").count() === 1;
+  await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(800);
+  conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === iso(1) && tH2.lembrar_em === iso(1));
+  await p.evaluate(() => { fecharPainelCli(); localStorage.removeItem("crm_painel_cli"); });
   // 32 · a tarefa que repete: cada atribuído conclui a própria linha e ganha a própria rodada
   const nTf = T.andamento_tarefas.length;
   await p.evaluate(id => concluirDeVez(id, ""), tR1.id); await p.waitForTimeout(900);
