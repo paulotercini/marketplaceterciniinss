@@ -54,6 +54,8 @@ export function segredoConfere(recebido: string, segredo: string) {
   return !!segredo && recebido.length === segredo.length && [...recebido].reduce((d, ch, i) => d | (ch.charCodeAt(0) ^ segredo.charCodeAt(i)), 0) === 0;
 }
 const MODELO = env("ZAP_ASSISTENTE_MODELO") || "claude-haiku-5-5";
+// 17.12, Paulo: resumos (Resumo e Anotar) com Sonnet 5.5; sugestões e rascunhos seguem no MODELO
+const MODELO_RESUMO = env("ZAP_RESUMO_MODELO") || "claude-sonnet-5-5";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 
@@ -503,7 +505,7 @@ export function promptAnotar(nome: string, casos: Caso[], conversa: string, hoje
     `(documento a receber, retorno combinado, perícia a preparar); a data é a do retorno, posterior a hoje. Sem pendência clara, vazio. Nunca prazo processual.`;
 }
 
-async function claude(conteudo: unknown[], formato?: unknown, effort = "low") {
+async function claude(conteudo: unknown[], formato?: unknown, effort = "low", modelo = MODELO) {
   // F1064 · 429 (concorrência da organização) e 529 (sobrecarga) esperam e tentam de novo, até 4 vezes
   let r: Response | undefined;
   for (let t = 0; t < 4; t++) {
@@ -512,7 +514,7 @@ async function claude(conteudo: unknown[], formato?: unknown, effort = "low") {
     method: "POST",
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: MODELO, max_tokens: 4000, fallbacks: "default",
+      model: modelo, max_tokens: 4000, fallbacks: "default",
       output_config: { effort, ...(formato ? { format: formato } : {}) },
       messages: [{ role: "user", content: conteudo }],
     }),
@@ -671,7 +673,7 @@ if (typeof Deno !== "undefined") {
         const conversa = linhasAnotar(msgs);
         if (!conversa) return json({ erro: "mensagens sem conteúdo" }, 400);
         const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
-        const r = JSON.parse(await claude([{ type: "text", text: promptAnotar(nomeComSexo(cli), casos, conversa, hoje) }], { type: "json_schema", schema: ESQUEMA_ANOTAR }));
+        const r = JSON.parse(await claude([{ type: "text", text: promptAnotar(nomeComSexo(cli), casos, conversa, hoje) }], { type: "json_schema", schema: ESQUEMA_ANOTAR }, "low", MODELO_RESUMO));
         const caso_id = casos.some((k) => k.id === r.caso_id) ? r.caso_id : casos[0].id;
         const retorno = /^\d{4}-\d{2}-\d{2}$/.test(r.retorno || "") && r.retorno > hoje ? r.retorno : "";
         return json({ texto: String(r.texto || "").replace(/[—–]/g, ",").trim(), caso_id, retorno });
@@ -686,7 +688,7 @@ if (typeof Deno !== "undefined") {
         const [txt] = m.acao === "rascunho" ? await ler(`config_app?select=valor&chave=eq.zap_ia_txt_rascunho`) : [];
         const p = m.acao === "resumo" ? promptResumo(nomeComSexo(cli), casos.map(linhaDoCaso), conversa)
           : promptRascunho(nomeComSexo(cli), casos.map(linhaDoCaso), conversa, String(txt?.valor || "")) + await retornos();
-        return json({ texto: await claude([{ type: "text", text: p }]) });
+        return json({ texto: await claude([{ type: "text", text: p }], undefined, "low", m.acao === "resumo" ? MODELO_RESUMO : MODELO) });
       }
 
       if (m.acao === "outra" || m.acao === "aprofundar") {
