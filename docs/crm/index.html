@@ -8404,6 +8404,7 @@ html[data-tema] .modal-cab>div>label:has(>:is(input:not([type=checkbox],[type=ra
 html[data-tema] .modal-cab>div>label>:is(input,select,textarea)[style*="width:100%"]{align-self:stretch}
 html[data-tema] .modal-cx .adr-campo{display:flex;flex-direction:column;gap:0;margin:0 0 16px;font-size:13px;font-weight:500;color:var(--texto)}
 html[data-tema] .modal-cx .adr-campo>[role=radiogroup]{margin-top:8px}
+html[data-tema] .modal-cx [hidden],html[data-tema] .modal-cx .adr-campo[hidden]{display:none}
 /* opções de escolha única em fichas: a bolinha some da vista, a ficha marcada ganha a cor do sistema */
 html[data-tema] .modal-cx [role=radiogroup]:has(>label.adr-bt){display:flex;flex-wrap:wrap;gap:8px}
 html[data-tema] .modal-cx label.adr-bt:has(>input[type=radio]){position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:72px;padding:0 16px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);color:var(--texto);font:500 13px var(--f-ui,inherit);cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}
@@ -8452,7 +8453,7 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.03</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.04</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -57494,7 +57495,8 @@ async function salvarAvisado(evId, comAtendimento){
 const colPorNome = rx => equipeAtiva().find(c=>rx.test(dsa(c.nome)));
 function proximoElo(quemId, p){
   // F1246 · lançado pelo + Honorários: quem recebeu passa ao conferente cruzado (Marcos e Amanda entre si; Paulo, Amanda)
-  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1){
+  // F1349 · a conferência cruzada vale só para dinheiro em espécie; Pix, cartão e transferência o Paulo confere e fecha
+  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1 && (!p.forma || p.forma==="Dinheiro")){
     const cf = conferenteDe(quemId);
     if(cf && cf.id!==quemId) return {alvos:[cf], rotulo:"conferir o pagamento"};
   }
@@ -69352,16 +69354,21 @@ function abrirMaisHonorarios(){
   const recs = [/marcos/, /amanda/, /paulo/].map(colPorNome).filter(Boolean);
   _mhSel = null;
   const seg = (nome, ops) => `<div role="radiogroup" aria-labelledby="${nome}-rot">${ops.map(([v,r],i)=>
-    `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}> ${esc(r)}</label>`).join("")}</div>`;
+    `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}${nome==="mh-forma"?' onchange="mhForma()"':""}> ${esc(r)}</label>`).join("")}</div>`;
   caixa(`<h3 style="margin:0 0 4px">Lançar honorários</h3>
     <p class="adr-nota" style="margin:0 0 20px">Quem recebeu ganha a tarefa de conferir o dinheiro; depois confere o outro advogado e, por último, o Dr. Paulo.</p>
     <label class="adr-campo" style="margin-bottom:0">Cliente ou quem paga<input id="mh-cli" autocomplete="off" style="width:100%" placeholder="Nome ou CPF" oninput="mhBuscar()"></label>
     <div id="mh-sug" class="mh-sug" role="listbox"></div>
     <label class="adr-campo" style="margin-top:16px">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
     <label class="adr-campo">Valor pago<input type="number" inputmode="decimal" step="0.01" min="0" id="mh-valor" placeholder="0,00" style="width:200px"></label>
-    <div class="adr-campo"><span id="mh-rec-rot">Quem recebeu o dinheiro</span>${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
-    <div class="adr-campo" style="margin-bottom:0"><span id="mh-forma-rot">Forma</span>${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
+    <div class="adr-campo"><span id="mh-forma-rot">Forma</span>${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
+    <div class="adr-campo" id="mh-rec-campo" hidden><span id="mh-rec-rot">Repassar o dinheiro a</span>${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
+    <p class="adr-nota" id="mh-direto" style="margin:0">Pix, cartão e transferência vão direto ao Dr. Paulo conferir na conta.</p>
     <div class="form-linha"><button class="adr-bt" onclick="fecharCaixa()">Cancelar</button><button class="adr-bt adr-primario" onclick="lancarMaisHonorarios()">Lançar</button></div>`);
+}
+function mhForma(){   // F1349
+  const din = ((document.querySelector('input[name="mh-forma"]:checked')||{}).value) === "Dinheiro";
+  document.getElementById("mh-rec-campo").hidden = !din; document.getElementById("mh-direto").hidden = din;
 }
 // F1246 · busca sem acento por nome ou CPF, até 8 nomes; a última linha lança quem não é cliente
 function mhBuscar(){
@@ -69398,12 +69405,14 @@ function mhValor(){
 async function lancarMaisHonorarios(){
   let cliId = _mhSel && _mhSel.id; const v = (document.getElementById("mh-caso")||{}).value||"";
   const valor = +((document.getElementById("mh-valor")||{}).value||0);
-  const rec = (document.querySelector('input[name="mh-rec"]:checked')||{}).value, forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  const forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  // F1349 · só o dinheiro em espécie passa por repasse e conferência cruzada; Pix, cartão e transferência vão direto ao Paulo
+  const rec = forma==="Dinheiro" ? (document.querySelector('input[name="mh-rec"]:checked')||{}).value : (colPorNome(/paulo/)||{}).id;
   if(!_mhSel) return aviso("Escolha o nome na lista");
   if(_mhSel.novo && _mhSel.novo.length<3) return aviso("Escreva o nome de quem paga");
   if(!v) return aviso("Escolha o caso");
   if(!(valor>0)) return aviso("Informe o valor pago");
-  if(!rec) return aviso("Marque quem recebeu o dinheiro");
+  if(!rec) return aviso(forma==="Dinheiro" ? "Marque a quem o dinheiro será repassado" : "Dr. Paulo não está na equipe");
   const alvo = v.startsWith("p:") && (D.pagamentos||[]).find(x=>x.id===v.slice(2));
   if(alvo && Math.abs(valor - +alvo.valor) > +alvo.valor*0.2 && !await confirmar(`O valor difere da parcela (${moeda(alvo.valor)}). Lançar ${moeda(valor)} mesmo assim?`)) return;
   const casoId = alvo ? casoDoPgto(alvo) : v.startsWith("c:") ? v.slice(2) : null, k = casoId && D.casoPorId.get(casoId);

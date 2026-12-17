@@ -1037,7 +1037,8 @@ async function salvarAvisado(evId, comAtendimento){
 const colPorNome = rx => equipeAtiva().find(c=>rx.test(dsa(c.nome)));
 function proximoElo(quemId, p){
   // F1246 · lançado pelo + Honorários: quem recebeu passa ao conferente cruzado (Marcos e Amanda entre si; Paulo, Amanda)
-  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1){
+  // F1349 · a conferência cruzada vale só para dinheiro em espécie; Pix, cartão e transferência o Paulo confere e fecha
+  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1 && (!p.forma || p.forma==="Dinheiro")){
     const cf = conferenteDe(quemId);
     if(cf && cf.id!==quemId) return {alvos:[cf], rotulo:"conferir o pagamento"};
   }
