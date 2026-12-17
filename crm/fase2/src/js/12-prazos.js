@@ -589,7 +589,7 @@ function vistos(a){
          da baixa mais comum do dia. */""}
     ${minha?`<button class="tf-ok" onclick="concluirDeVez('${minha.id}')"
         title="concluir agora — dá para desfazer logo depois"
-        aria-label="concluir a sua tarefa"></button>
+        aria-label="concluir a tarefa, para todos os atribuídos"></button>
       <button class="btn-mini tf-acao" onclick="concluirTarefa('${minha.id}')"
         title="concluir escrevendo o que foi feito, com protocolo e repetição"><span aria-hidden="true">Anotar</span><span class="sr-only">concluir e escrever</span></button>
       <button class="btn-mini tf-acao" onclick="adiarTarefa('${minha.id}')">⏩ adiar</button>`:""}
@@ -778,9 +778,16 @@ async function concluirDeVez(id, txt, prot){
       || (await api(`/rest/v1/andamentos?id=eq.${t.andamento_id}&select=texto`).catch(()=>[]))[0];
     txt=feitoDaTarefa(orig && orig.texto) || "";
   }
-  await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",
+  // F1338 · a tarefa é uma só: concluir no Meu Dia conclui para todos os atribuídos (mesma anotação, data, natureza e papel), como no cartão
+  // (a tarefa que repete fica como era: cada atribuído conclui a própria linha e ganha a própria rodada)
+  const irmas = t.repetir || !t.andamento_id ? [] : (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id && (x.titulo||"")===(t.titulo||"")
+    && x.lembrar_em===t.lembrar_em && (x.natureza||"")===(t.natureza||"") && (x.papel||"")===(t.papel||""));
+  const agora = new Date().toISOString(), idsIrmas = irmas.map(x=>x.id);
+  await api(`/rest/v1/andamento_tarefas?id=${idsIrmas.length ? `in.(${[id, ...idsIrmas].join(",")})` : "eq."+id}`,{method:"PATCH",
     headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({concluida_em:new Date().toISOString()})});
+    body:JSON.stringify({concluida_em:agora})});
+  t._irmas = irmas;
+  for(const x of [...(D.tarefasFicha||[]), ...irmas]) if(idsIrmas.includes(x.id)) x.concluida_em = agora;
   let corpo = "✔ " + (txt || "Tarefa concluída");
   if(prot.length>=6) corpo += ` — Protocolo: ${prot}`;
   // a conclusão responde o comentário que pediu a tarefa: é o que diz DE QUAL
@@ -841,7 +848,7 @@ async function concluirDeVez(id, txt, prot){
     }catch(e){ aviso("⚠ a nova rodada não gravou: "+String(e.message||e).slice(0,80)); }
   }
   t.concluida_em=new Date().toISOString();
-  D.tarefasPorCaso.set(t.caso_id,(D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==id));
+  D.tarefasPorCaso.set(t.caso_id,(D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==id && !idsIrmas.includes(x.id)));
   if(t.colaborador_id===eu.id){ await baixarMencoes([t.andamento_id]); montarSidebar(); }   // F236
   // F236 · o "📞 Avisar" concluído é o aviso feito: a perícia fica avisada (o 📞 avisado do evento) e sai da fila da recepção
   const av = await avisoPelaTarefa(t).catch(()=>null);
@@ -861,8 +868,10 @@ async function concluirDeVez(id, txt, prot){
 // certo continua certo, e a nova rodada, que já é outra tarefa com vida.
 async function desfazerConclusao(t, and, prazoAntes){
   try{
-    await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",
+    const irmas = t._irmas || [];   // F1338 · as linhas dos outros atribuídos reabrem junto
+    await api(`/rest/v1/andamento_tarefas?id=${irmas.length ? `in.(${[t.id, ...irmas.map(x=>x.id)].join(",")})` : "eq."+t.id}`,{method:"PATCH",
       headers:{Prefer:"return=minimal"}, body:JSON.stringify({concluida_em:null})});
+    for(const x of irmas){ x.concluida_em = null; tarefaNaMemoria(x); }
     if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     // F64: se a conclusão baixou o prazo fatal, o desfazer devolve o caso
     // exatamente como estava (prazo, fase, lista e ronda)

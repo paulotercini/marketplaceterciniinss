@@ -103,7 +103,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
   // F1230 · Abrir e Reagendar em cada linha; o prazo fatal pede registro, e não data nova
-  conf("cada linha tem Abrir e Reagendar, e o prazo fatal apenas Abrir", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => [...x.querySelectorAll("button:not(.tq-imp)")].map(b => b.textContent.trim()).join("|")))).join(",") === "Abrir|Reagendar,Abrir,Abrir|Reagendar");
+  conf("cada linha tem Abrir e Reagendar, e o prazo fatal apenas Abrir", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(xs => xs.map(x => [...x.querySelectorAll("button:not(.tq-imp):not(.tq-ok)")].map(b => b.textContent.trim()).join("|")))).join(",") === "Abrir|Reagendar,Abrir,Abrir|Reagendar");
   await p.locator(".tq .tq-it").nth(1).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
   conf("Abrir mostra a ficha à direita sem fechar o caso", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto) && await p.locator(".tq").count() === 1);
   conf("a anotação do prazo vem em destaque com a data marcada", /Manifestar sobre o laudo/.test(await p.locator("#pcli .pcl-orig").innerText()) && /PRAZO/.test(await p.locator("#pcli .pcl-orig mark").first().innerText()));
@@ -123,12 +123,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const tM = T.andamento_tarefas[1];
   await p.locator(`.tq-it[data-tq="${tM.id}"] button`, { hasText: "Abrir" }).click(); await p.waitForTimeout(400);
   await p.locator("#pcli .pcl-rsp-bt").click(); await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click();
-  // F1259 · a conclusão pede o próximo passo: +7 dias com a mesma pessoa
+  // F1259 · a conclusão pede o próximo passo: +7 dias com a mesma pessoa (maisDias pula feriado e recesso: em 17.12, +7 cai em 24.12)
   await p.waitForSelector("#pcm-ok");
   const nTf = T.andamento_tarefas.length;
   await p.locator(".tq-passo button", { hasText: "+7 dias" }).click(); await p.click("#pcm-ok"); await p.waitForTimeout(800);
   const novaTf = T.andamento_tarefas.slice(nTf)[0];
-  conf("F1259 · o próximo passo da conclusão cria a tarefa em +7 dias, para quem fazia a anterior", !!novaTf && novaTf.lembrar_em === (() => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toLocaleDateString("sv"); })() && novaTf.colaborador_id === tM.colaborador_id);
+  conf("F1259 · o próximo passo da conclusão cria a tarefa em +7 dias, para quem fazia a anterior", !!novaTf && novaTf.lembrar_em === await p.evaluate(() => maisDias(7)) && novaTf.colaborador_id === tM.colaborador_id);
   conf("F990 · Concluir pelo Responder grava a conclusão e a linha vai para as concluídas", !!tM.concluida_em && await p.locator(`.tq-it.tq-feita[data-tq="${tM.id}"]`).count() <= 1 && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 0);
   await p.evaluate(([k, t]) => tqConcluir(k, t, false), [k1.id, tM.id]); await p.waitForTimeout(400);
   conf("F990 · Desfazer reabre a tarefa", tM.concluida_em === null && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tM.id}"]`).count() === 1);

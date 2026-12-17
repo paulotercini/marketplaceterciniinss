@@ -84,7 +84,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     return { p, ctx };
   };
   const aba = async (p, n) => { await p.evaluate(n => { abaAtiva = n; repintarFicha(); }, n); await p.waitForTimeout(500); };
-  const botoes = l => l.locator("button:not(.tq-imp)").allInnerTexts().then(x => x.map(t => t.trim()).join("|"));
+  const botoes = l => l.locator("button:not(.tq-imp):not(.tq-ok)").allInnerTexts().then(x => x.map(t => t.trim()).join("|"));
   const reagendar = async (p, l, d) => { await l.locator("button", { hasText: "Reagendar" }).click(); await p.waitForSelector("#modal [data-pcm=data]");
     await p.fill("#modal [data-pcm=data]", d); await p.click("#pcm-ok"); await p.waitForTimeout(700); };
 

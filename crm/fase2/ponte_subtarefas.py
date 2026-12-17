@@ -156,7 +156,7 @@ def remarcadas(gc, listas, hoje):
                 if perto:
                     gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{tid}", {"dueDateTime": _due(perto)})
                     _rest("PATCH", f"/rest/v1/casos?id=eq.{s['caso_id']}", {"todo_prazo": perto, "prazo": perto},
-                          prefer="return=minimal")
+                          prefer="return=minimal", origem="ponte")
                 r["remarcada_no_todo"] += 1
             else:
                 r["remarcada_sem_tarefa_no_todo"] += 1
@@ -168,16 +168,29 @@ def remarcadas(gc, listas, hoje):
     return r
 
 
+def seta(inis):
+    """F1338 · as iniciais de quem faz a tarefa, para o histórico do To Do ("→ A, M"); sem ninguém, nada."""
+    return f" → {', '.join(inis)}" if inis else ""
+
+
 def historico(gc, listas, hoje):
     """F984 · leva ao histórico da tarefa do caso a anotação que marcou tarefa e acerta o "Concluir em"."""
     import escrever_todo as et
     novas = _rest("GET", "/rest/v1/andamento_tarefas?titulo=is.null&concluida_em=is.null&or=(todo_lembrar.is.null,todo_task_id.not.is.null)"
                   f"&lembrar_em=gte.{max(hoje, ANOTACAO_DESDE)}&limit=200"
-                  "&select=id,caso_id,lembrar_em,todo_task_id,todo_list_id,"
+                  "&select=id,caso_id,lembrar_em,todo_task_id,todo_list_id,colaborador_id,"
                   "andamentos(id,texto,criado_em,ao_todo,todo_sync,colaboradores!andamentos_autor_id_fkey(inicial)),"
                   "casos(id,prazo,todo_task_id,origem_lista)") or []
     r = collections.Counter()
     vistas = set()
+    # F1338 · quem faz cada tarefa (todas as linhas da mesma anotação e data), em iniciais: "Tarefa 18/12 → A, M: ..."
+    cols = {c["id"]: c.get("inicial") for c in (_rest("GET", "/rest/v1/colaboradores?select=id,inicial") or []) if c.get("inicial")} if novas else {}
+    quem = collections.defaultdict(list)
+    for s in novas:
+        a = s.get("andamentos") or {}
+        ini = cols.get(s.get("colaborador_id"))
+        if ini and ini not in quem[(a.get("id"), s.get("lembrar_em"))]:
+            quem[(a.get("id"), s.get("lembrar_em"))].append(ini)
     for s in novas:
         k, a = s.get("casos") or {}, s.get("andamentos") or {}
         chave = (a.get("id"), s.get("lembrar_em")) if a.get("id") and not s.get("todo_task_id") else s["id"]
@@ -203,7 +216,7 @@ def historico(gc, listas, hoje):
             else:                                                  # já estava no histórico: acrescenta a data
                 d = s["lembrar_em"]
                 linha = et.formatar_bloco(datetime.date.today().isoformat(), ini,
-                                          f"Tarefa {d[8:10]}/{d[5:7]}: " + re.sub(r"^[^\w\[]*(\[[^\]]*\]\s*)?", "", (a.get("texto") or "").splitlines()[0]))
+                                          f"Tarefa {d[8:10]}/{d[5:7]}{seta(quem.get((a.get('id'), d)))}: " + re.sub(r"^[^\w\[]*(\[[^\]]*\]\s*)?", "", (a.get("texto") or "").splitlines()[0]))
             gc.update_task_body(lid, tid, et.juntar_ao_dia(corpo, linha))   # F1109
             abertas = _rest("GET", f"/rest/v1/andamento_tarefas?caso_id=eq.{s['caso_id']}&select=lembrar_em,titulo,concluida_em") or []
             perto = data_mais_proxima(k.get("prazo"), abertas, hoje)
@@ -212,7 +225,7 @@ def historico(gc, listas, hoje):
                 # todo_prazo = a data gravada: a sincronização não a toma por mudança feita à mão no To Do.
                 # F1222 · o prazo do caso vai junto: com a data antiga nele, prazos_do_crm a devolvia ao To Do
                 _rest("PATCH", f"/rest/v1/casos?id=eq.{s['caso_id']}", {"todo_prazo": perto, "prazo": perto},
-                      prefer="return=minimal")
+                      prefer="return=minimal", origem="ponte")
             # F1107 · a tarefa de vários atribuídos tem uma linha por pessoa: marca todas, para a anotação entrar uma vez só
             alvo = (f"andamento_id=eq.{a['id']}&lembrar_em=eq.{s['lembrar_em']}&todo_lembrar=is.null&todo_task_id=is.null"
                     if a.get("id") else f"id=eq.{s['id']}")
@@ -250,13 +263,16 @@ def decidir(sub, todo):
     return "nada"
 
 
-def _rest(metodo, caminho, corpo=None, prefer=None):
+def _rest(metodo, caminho, corpo=None, prefer=None, origem=None):
     url = os.environ["SUPABASE_URL"].rstrip("/") + caminho
     chave = os.environ["SUPABASE_SERVICE_KEY"]
     req = urllib.request.Request(
         url, data=json.dumps(corpo).encode() if corpo is not None else None, method=metodo,
         headers={"apikey": chave, **({"Authorization": f"Bearer {chave}"} if chave.startswith("eyJ") else {}),
-                 "Content-Type": "application/json", **({"Prefer": prefer} if prefer else {})})
+                 "Content-Type": "application/json", **({"Prefer": prefer} if prefer else {}),
+                 # F1338 · origem="ponte" apenas na data que a ponte calcula (historico, remarcadas): não é mudança feita no
+                 # To Do, e o gatilho da F984 não conclui as tarefas vencidas por ela (a guarda do prazo fatal continua)
+                 **({"x-crm-origem": origem} if origem else {})})
     with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read()
         return json.loads(raw) if raw else None
