@@ -7953,6 +7953,14 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .tq-avs{display:inline-flex;gap:2px}
 .tq-bts{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 @media (pointer:coarse){.tq-imp{width:44px;height:44px}}
+/* F1330 · VIS-09/23: no toque, os controles pequenos de uso frequente ganham 44 px de alvo; VIS-35: campo com aviso marcado */
+@media (pointer:coarse){
+  /* alvo invisível ao redor, sem mudar o desenho do controle */
+  .ag-linha .check,.lc-add,.fp2-circ,.pcl-mais,.md-mais,.lc-mais,.mcal-nav{position:relative}
+  .ag-linha .check::after,.lc-add::after,.fp2-circ::after,.pcl-mais::after,.md-mais::after,.lc-mais::after,.mcal-nav::after{content:"";position:absolute;inset:-10px}
+  .app.celular .zt-voltar{min-width:44px}
+}
+.campo-invalido{outline:2px solid var(--vermelho);outline-offset:1px}
   /* F1109 · aviso fixo até 31/12/2026 (pedido do Paulo, 07.12): atribuição do CRM não vai ao To Do */
   #aviso-atrib-todo{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 1);pointer-events:none;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;background:var(--p-ambar-3);color:var(--p-vermelho-19);border-top:1px solid var(--p-vermelho-19)}
   body:has(#tela-login:not([style*="none"])) #aviso-atrib-todo{display:none}
@@ -8279,7 +8287,7 @@ body:has(#tela-login:not([style*="none"])) :is(.fab-rapida,.fab-sug,#fab-juntos,
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 15.93</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 15.94</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -8796,7 +8804,12 @@ function aviso(msg, som=true, naColeta=false){
   el.classList.toggle("erro", erro);
   el.setAttribute("role", erro ? "alert" : "status");
   el.style.pointerEvents = "none";
-  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : 2600);
+  // VIS-35 · aviso dado com o cursor num campo: o campo fica marcado (aria-invalid) até ser alterado, e o aviso dura mais
+  const cmp = document.activeElement;
+  const noCampo = cmp && /^(INPUT|SELECT|TEXTAREA)$/.test(cmp.tagName) && !/^(button|submit|checkbox|radio)$/.test(cmp.type||"");
+  if(noCampo){ cmp.setAttribute("aria-invalid","true"); cmp.classList.add("campo-invalido");
+    cmp.addEventListener("input", ()=>{ cmp.removeAttribute("aria-invalid"); cmp.classList.remove("campo-invalido"); }, {once:true}); }
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : noCampo ? 6000 : 2600);
   if(som) plim("suave");
 }
 // F14 · DESFAZER
@@ -23865,7 +23878,11 @@ document.addEventListener("drop", e=>{
 });
 function botaoZapCliente(cliId){
   const zs = D.zapFicha||[];
-  if(!zs.length) return "";
+  if(!zs.length){   // F1330 · NAV-10: sem conversa vinculada, o botão abre uma conversa pelo telefone do cadastro
+    const c = D.cliPorId.get(cliId), ts = c ? telefonesDe(c) : [], i = Math.max(0, ts.findIndex(t=>t.zap));
+    return ts.length ? `<button class="btn-mini" onclick="zapDoTelefone('${cliId}',${i})" style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
+      title="abrir uma conversa de WhatsApp com este cliente" aria-label="WhatsApp">${iconeFonte("zap")}</button>` : "";
+  }
   const n = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
   return `<button class="btn-mini" onclick="verZapCliente('${cliId}')"
     style="background:#EDF8F1;border-color:#BFE3CC;color:#128C4B;font-weight:500"
@@ -23874,6 +23891,10 @@ function botaoZapCliente(cliId){
 // F845 · Agendar: o advogado pede e a assistente virtual escreve ao cliente, oferece as vagas e agenda (plano aprovado em 28.11.2026)
 const PROF_AG = [["paulo","Dr. Paulo"],["marcos","Dr. Marcos"],["amanda","Dra. Amanda"]];
 const profDoColab = id => { const n = String((D.colPorId.get(id)||{}).nome||"").split(" ")[0].toLowerCase(); return PROF_AG.some(([k])=>k===n) ? n : ""; };
+// F1330 · NAV-09: agendar direto da ficha, com o cliente já preenchido
+function botaoAgendarFicha(cliId){
+  return (D.cliPorId.get(cliId)) ? `<button class="btn-mini" onclick="abrirFluxoAgenda({cli:D.cliPorId.get('${cliId}')})" title="agendar atendimento para este cliente" aria-label="Agendar">${iconeFonte("gcal")}</button>` : "";
+}
 function botaoAgendarIA(cliId){
   if(cfgApp("zap_ia_agendar_botao")!=="sim") return "";
   // F1099 · Agendar virou "Pedir à IA", um menu que vai receber outros pedidos (pedido do Paulo, 05.12.2026)
@@ -27047,9 +27068,9 @@ function pintarFicha(){
       ${temaV10() ? "" : chipParceria(c, ks)}
       ${chipsParentes(c)}${chipEntregar(c)}
       ${botaoZapCliente(cliId)}
-      ${botaoAgendarIA(cliId)}
+      ${celular() ? botaoAgendarFicha(cliId) : ""}${botaoAgendarIA(cliId)}
       ${/* F401 · CPF, Meu INSS, telefone, advogado e a situação na linha do nome, sem a segunda linha (pedido do Paulo, 05.11.2026) */""}
-      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli || formCli ? "" : stCli}</span>` : ""}
+      ${temaV10() && !celular() ? `<span class="linha2"><span class="resumo resumo-lado">${resumoIn}</span>${botaoAgendarFicha(cliId)}${linhaAdvogado(c, chipParceria(c, ks))}${chipAlarme}${(alCli && !ativosCli.length) || unCli || formCli ? "" : stCli}</span>` : ""}
       ${temaV10() && celular() ? `<span class="resumo resumo-lado">${resumoIn}</span>` : ""}
       ${/* F839 · espécie e fase na linha dos botões, logo abaixo do nome (antes ficavam soltas sob os ícones) */""}
       ${temaV10() && celular() && unCli ? `<span class="cel-sub">${esc(UN_ROT[unCli.etapa])}</span>` : ""}

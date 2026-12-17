@@ -1927,3 +1927,7 @@ Pedido do Paulo (16.12.2026): checagem de todos os botões. A varredura mediu 27
 ### F1337 · Geral: tela de entrada sem caixa, com arte e último acesso (v15.93)
 Pedido do Paulo (16.12.2026, vídeo sobre tela de login com aparência de IA, e depois o estilo do logo do escritório). No tema v10 a caixa branca saiu: arte com o símbolo do escritório (cinzas e vermelho, fundo claro em degradê radial) à esquerda (faixa no topo no celular), formulário sobre o branco, título visível apenas ao leitor de tela, versão e Configurar no rodapé. O e-mail do último login no aparelho (`crm_ultimo_email`) vem preenchido com o selo Último acesso, e o cursor vai à senha. Atalhos flutuantes (Sugestões, anotação rápida, agenda) ficam escondidos até a entrada; a sombra do salto "Ir para o conteúdo" vazava no topo e agora aparece apenas com o foco. Pendente de decisão: Entrar com Microsoft (registro do aplicativo na Microsoft e provedor no Supabase). Artefato: https://claude.ai/artifact/PGKjfcYknWcfLw2eSRbFU5
 
+### F1330 · Geral: lote G4, terceira etapa de 10-NAV e 11-VIS (v15.94)
+- NAV-09: botão Agendar na ficha abre o fluxo da agenda com o cliente preenchido. NAV-10: sem conversa vinculada, o botão do WhatsApp abre conversa pelo telefone do cadastro (zapDoTelefone).
+- VIS-35: aviso dado com o cursor num campo marca o campo (aria-invalid, contorno vermelho) até ser alterado; o aviso dura 6 s.
+- VIS-09/23: no toque, alvo invisível de 44 px nos controles pequenos (concluir, acrescentar, mais, calendário) e 44 px de largura no Voltar da conversa. Teste: f1311.js (r7).

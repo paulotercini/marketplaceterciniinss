@@ -407,7 +407,12 @@ function aviso(msg, som=true, naColeta=false){
   el.classList.toggle("erro", erro);
   el.setAttribute("role", erro ? "alert" : "status");
   el.style.pointerEvents = "none";
-  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : 2600);
+  // VIS-35 · aviso dado com o cursor num campo: o campo fica marcado (aria-invalid) até ser alterado, e o aviso dura mais
+  const cmp = document.activeElement;
+  const noCampo = cmp && /^(INPUT|SELECT|TEXTAREA)$/.test(cmp.tagName) && !/^(button|submit|checkbox|radio)$/.test(cmp.type||"");
+  if(noCampo){ cmp.setAttribute("aria-invalid","true"); cmp.classList.add("campo-invalido");
+    cmp.addEventListener("input", ()=>{ cmp.removeAttribute("aria-invalid"); cmp.classList.remove("campo-invalido"); }, {once:true}); }
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), erro ? 8000 : noCampo ? 6000 : 2600);
   if(som) plim("suave");
 }
 // F14 · DESFAZER
