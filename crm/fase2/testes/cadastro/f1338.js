@@ -152,15 +152,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator("#pcli [data-pc=fechar]").click(); await p.waitForTimeout(300);
 
   // 17-18 · o círculo da linha conclui e avisa o autor
-  nM = T.mencoes.length;
+  nM = T.mencoes.length; const nA1 = T.andamentos.length;
+  const okA = () => T.andamentos.slice(nA1).filter(a => /^✔ /.test(a.texto || ""));
   await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
   await p.screenshot({ path: path.join(OUT, "5-concluir.png") });
   await p.fill("[data-pcm=resultado]", "Relatório chegou"); await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("17 · o círculo conclui a tarefa", !!novas[0].concluida_em);
   conf("18 · o Paulo recebe o aviso ✔ com o resultado", T.mencoes.slice(nM).some(m => m.para_id === PAULO && /^✔ Amanda concluiu.*Relatório chegou/.test(m.texto)));
+  conf("18b · uma anotação ✔ apenas, com o resultado, sem o ✔ padrão repetido", okA().length === 1 && /Relatório chegou/.test(okA()[0].texto));
   // 29 · o Desfazer da conclusão reabre a tarefa e retira o aviso ✔ do Paulo; a Amanda conclui de novo
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(800);
   conf("29 · o Desfazer da conclusão reabre a tarefa e retira o aviso ✔", !novas[0].concluida_em && !T.mencoes.some(m => m.para_id === PAULO && /^✔ Amanda concluiu/.test(m.texto)));
+  conf("29b · o Desfazer retira também a anotação ✔ do caso", okA().length === 0);
   await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
   await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("19 · o selo sob a anotação passa a concluído", /Concluída/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
@@ -203,17 +206,42 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(1200); await p.evaluate(() => { localStorage.removeItem("crm_painel_cli"); fecharPainelCli(); });
   conf("23 · concluir no Meu Dia conclui as duas linhas (Paulo e Amanda)", !!tH1.concluida_em && !!tH2.concluida_em);
   conf("28 · o Concluir do painel aberto pelo Meu Dia pede o Resultado e, sem ele, anota o ✔ ao To Do, como fazia o círculo", pediuPasso
-    && T.andamentos.slice(nA2).some(a => /^✔/.test(a.texto) && a.ao_todo === true && a.responde_a === tH1.andamento_id));
+    && T.andamentos.slice(nA2).filter(a => /^✔/.test(a.texto) && a.ao_todo === true && a.responde_a === tH1.andamento_id).length === 1);
   conf("24 · a linha sai do Meu Dia", await p.locator(`.md-lin[data-tq="${tH1.id}"], .md-lin[data-tq="${tH2.id}"]`).count() === 0);
   // 31 · o Desfazer do Meu Dia reabre as duas linhas
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
-  conf("31 · o Desfazer do Meu Dia reabre as linhas do Paulo e da Amanda", !tH1.concluida_em && !tH2.concluida_em);
+  conf("31 · o Desfazer do Meu Dia reabre as linhas do Paulo e da Amanda e retira o ✔", !tH1.concluida_em && !tH2.concluida_em
+    && !T.andamentos.slice(nA2).some(a => /^✔/.test(a.texto)));
   // 36 · a linha do Meu Dia abre o painel em modo tarefa: anotação de origem, Responder e troca de data
   await p.evaluate(() => { localStorage.setItem("crm_painel_cli", "1"); render(); }); await p.waitForTimeout(600);
   await p.locator(`.md-lin[data-tq="${tH1.id}"] .pzc-t`).click(); await p.waitForSelector("#pcli .pcl-rsp-tx", { timeout: 5000 }).catch(() => {});
   const temRsp = await p.locator("#pcli .pcl-tf .pcl-rsp-tx").count() === 1;
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(800);
   conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === iso(1) && tH2.lembrar_em === iso(1));
+  // 67 · Responder e Concluir: a resposta escrita é a anotação da conclusão, sem o ✔ padrão a mais
+  const nA67 = T.andamentos.length;
+  await p.fill("#pcli .pcl-rsp-tx", "Cliente avisado por telefone.");
+  await p.locator("#pcli .pcl-tf [data-pc=concluir]").click(); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
+  const semRes67 = await p.locator("#modal [data-pcm=resultado]").count() === 0;
+  if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
+  await p.waitForTimeout(1200);
+  const n67 = T.andamentos.slice(nA67);
+  conf("67 · Responder e Concluir grava a resposta uma vez e não acrescenta o ✔ padrão", !!tH1.concluida_em && semRes67
+    && n67.filter(a => a.texto === "Cliente avisado por telefone.").length === 1 && !n67.some(a => /^✔ /.test(a.texto || "")));
+  if (!(semRes67 && !n67.some(a => /^✔ /.test(a.texto || "")))) console.log("n67", semRes67, JSON.stringify(n67.map(a => a.texto)));
+  // 68 · F64 pelo painel: a tarefa da anotação com [PRAZO] baixa o prazo do caso ao concluir, e o Desfazer o devolve
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
+  const aH0 = aH.texto; aH.texto += " [PRAZO 20.01.2027]"; k.prazo = "2027-01-20";
+  await p.evaluate(([kid, andId, tx]) => { D.casoPorId.get(kid).prazo = "2027-01-20"; const a = (D._andsFicha || []).find(x => x.id === andId); if (a) a.texto = tx; }, [k.id, aH.id, aH.texto]);
+  await p.evaluate(([kid, id]) => { tqConcluir(kid, id, true); }, [k.id, tH1.id]); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
+  if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
+  await p.waitForTimeout(1200);
+  const av68 = await p.textContent("#aviso").catch(() => ""), pz68 = await p.evaluate(kid => D.casoPorId.get(kid).prazo, k.id);
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(900);
+  const pz68b = await p.evaluate(kid => D.casoPorId.get(kid).prazo, k.id);
+  conf("68 · concluir pelo painel a tarefa do [PRAZO] baixa o prazo do caso, e o Desfazer o devolve", !!tH1.concluida_em === false && !pz68 && /prazo fatal de 20\.01\.2027 baixado junto/.test(av68) && pz68b === "2027-01-20");
+  if (pz68 || pz68b !== "2027-01-20") console.log("f68", pz68, pz68b, av68);
+  aH.texto = aH0; k.prazo = null; await p.evaluate(kid => { D.casoPorId.get(kid).prazo = null; }, k.id);
   await p.evaluate(() => { fecharPainelCli(); localStorage.removeItem("crm_painel_cli"); });
   // 32 · a tarefa que repete: cada atribuído conclui a própria linha e ganha a própria rodada
   const nTf = T.andamento_tarefas.length;

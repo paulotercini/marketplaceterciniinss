@@ -26355,6 +26355,33 @@ async function fecharTarefa(id){
   fecharCaixa();
   return concluirDeVez(id, txt, prot);
 }
+// F64 · a conclusão de quem executa a tarefa nascida do prazo fatal ([PRAZO dd.mm.aaaa] na anotação) baixa o prazo do caso e o devolve
+// à lista de onde veio; devolve o estado anterior para o Desfazer (ou null). F1347 · também usada pelo Concluir do painel (tqConcluir)
+async function baixarPrazoDaTarefa(t, k){
+  let prazoAntes=null;
+  // F236 · quem baixa o prazo é a conclusão de quem EXECUTA, e só a última delas: a revisão concluída antes do
+  // protocolo não dá o prazo por cumprido
+  const outraAberta = (D.tarefasFicha||[]).some(x=>x.id!==t.id && x.andamento_id===t.andamento_id && !x.concluida_em && x.papel!=="revisa");
+  if(k && k.prazo && t.papel!=="revisa" && !outraAberta){
+    const orig=(D._andsFicha||[]).find(x=>x.id===t.andamento_id)
+      || (await api(`/rest/v1/andamentos?id=eq.${t.andamento_id}&select=texto`).catch(()=>[]))[0];
+    if(orig && (orig.texto||"").includes(`[PRAZO ${fmt(k.prazo)}]`)){
+      prazoAntes={prazo:k.prazo, fase:k.fase, mover_para:k.mover_para||null, ronda:k.ronda||null};
+      const corpo={prazo:null};
+      if(k.mover_para==="🗓 Tarefas com Prazo"){
+        const de=(k.ronda||{}).prazo_de;
+        const lista=LISTAS_VOLTA.some(([l])=>l===de) ? de
+          : (LISTAS_VOLTA.some(([l])=>l===k.origem_lista) ? k.origem_lista : "👪 Judicial");
+        corpo.fase=(LISTAS_VOLTA.find(([l])=>l===lista)||[])[1]||"outro";
+        corpo.mover_para=lista;
+        corpo.ronda={...(k.ronda||{})}; delete corpo.ronda.prazo_de;
+      }
+      try{ await patchCaso(t.caso_id, corpo); Object.assign(k, corpo); }
+      catch(e){ prazoAntes=null; }
+    }
+  }
+  return prazoAntes;
+}
 // F14 · CONCLUIR EM UM CLIQUE
 // O miolo da conclusão, separado da janela. Com o texto vazio ele escreve
 // "Tarefa concluída", que é o que o clique único manda — o histórico continua
@@ -26404,28 +26431,7 @@ async function concluirDeVez(id, txt, prot){
   // o prazo vigente do caso. Se a F38 tinha movido o caso para 🗓 Tarefas com
   // Prazo, ele volta sozinho para a lista de onde veio (regra da volta, sem
   // perguntar). O desfazer devolve tudo como estava.
-  let prazoBaixado=null, prazoAntes=null;
-  // F236 · quem baixa o prazo é a conclusão de quem EXECUTA, e só a última delas: a revisão concluída antes do
-  // protocolo não dá o prazo por cumprido
-  const outraAberta = (D.tarefasFicha||[]).some(x=>x.id!==t.id && x.andamento_id===t.andamento_id && !x.concluida_em && x.papel!=="revisa");
-  if(k && k.prazo && t.papel!=="revisa" && !outraAberta){
-    const orig=(D._andsFicha||[]).find(x=>x.id===t.andamento_id)
-      || (await api(`/rest/v1/andamentos?id=eq.${t.andamento_id}&select=texto`).catch(()=>[]))[0];
-    if(orig && (orig.texto||"").includes(`[PRAZO ${fmt(k.prazo)}]`)){
-      prazoAntes={prazo:k.prazo, fase:k.fase, mover_para:k.mover_para||null, ronda:k.ronda||null};
-      const corpo={prazo:null};
-      if(k.mover_para==="🗓 Tarefas com Prazo"){
-        const de=(k.ronda||{}).prazo_de;
-        const lista=LISTAS_VOLTA.some(([l])=>l===de) ? de
-          : (LISTAS_VOLTA.some(([l])=>l===k.origem_lista) ? k.origem_lista : "👪 Judicial");
-        corpo.fase=(LISTAS_VOLTA.find(([l])=>l===lista)||[])[1]||"outro";
-        corpo.mover_para=lista;
-        corpo.ronda={...(k.ronda||{})}; delete corpo.ronda.prazo_de;
-      }
-      try{ await patchCaso(t.caso_id, corpo); Object.assign(k, corpo); prazoBaixado=prazoAntes.prazo; }
-      catch(e){ prazoAntes=null; }
-    }
-  }
+  const prazoAntes = await baixarPrazoDaTarefa(t, k), prazoBaixado = prazoAntes && prazoAntes.prazo;
   // repetir: a próxima rodada nasce pendurada no comentário da conclusão —
   // o ciclo fica visível na linha do tempo
   // F449 · a tarefa com regra de repetição renasce sozinha, com a mesma pessoa, natureza e regra
@@ -67762,18 +67768,24 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
     // F1347 · o núcleo que o círculo do Meu Dia tinha (concluirDeVez): sem resultado escrito, o ✔ do que foi feito vai ao To Do;
-    // o "📞 Avisar" concluído marca a perícia como avisada; as menções da própria tarefa baixam
+    // a tarefa do [PRAZO] baixa o prazo do caso (F64); o "📞 Avisar" concluído marca a perícia como avisada; as menções da própria tarefa baixam
     const orig = r && (r.andamento_id || (r.andamentos && r.andamentos.id)) || null;
-    if(feita && k && orig){
+    if(feita && k && r){
       if(!jaAnotou && !(passo && passo.resultado)) try{
-        const tx = (r.andamentos && r.andamentos.texto) ?? ((D._andsFicha||[]).find(a=>a.id===orig)||{}).texto ?? textoDoAndamento(orig)
+        const tx = !orig ? null : (r.andamentos && r.andamentos.texto) ?? ((D._andsFicha||[]).find(a=>a.id===orig)||{}).texto ?? textoDoAndamento(orig)
           ?? (((await api(`/rest/v1/andamentos?id=eq.${orig}&select=texto`).catch(()=>null))||[])[0]||{}).texto;
         const feito = r.natureza==="lembrete" || r.papel==="revisa" ? null : feitoDaTarefa(tx);
         extra.desfaz.push(await notaNoCaso(k, "✔ "+(feito || "Tarefa concluída"), orig));
-      }catch(e){ aviso("⚠ o ✔ da conclusão não foi anotado"); }
-      const avP = await avisoPelaTarefa({andamento_id:orig, caso_id:k.id}).catch(()=>null);
-      if(avP){ extra.desfaz.push(()=>desfazerAvisoDoEvento(avP)); montarSidebar(); }
-      if((r.quem||[]).includes(eu.id)){ await baixarMencoes([orig]).catch(()=>{}); montarSidebar(); }
+      }catch(e){ extra.msg += " · ⚠ o ✔ não foi anotado"; }
+      if(orig){
+        const pa = await baixarPrazoDaTarefa({id:r.id, andamento_id:orig, caso_id:k.id, papel:r.papel}, k).catch(()=>null);
+        if(pa){ extra.desfaz.push(async ()=>{ await patchCaso(k.id, pa).catch(()=>{}); Object.assign(k, pa); });
+          extra.msg += ` · ⏰ prazo fatal de ${fmt(pa.prazo)} baixado junto`; montarSidebar(); }
+        const avP = await avisoPelaTarefa({andamento_id:orig, caso_id:k.id}).catch(()=>null);
+        if(avP){ extra.desfaz.push(()=>desfazerAvisoDoEvento(avP)); extra.msg += ` · ${(avP.e.tipo||"perícia").toLowerCase()} de ${fmt(dataSP(avP.e.data_hora)).slice(0,5)} avisada`; montarSidebar(); }
+        if((r.quem||[]).includes(eu.id)){ await baixarMencoes([orig]).catch(()=>{}); montarSidebar(); }
+      }
+      if(clienteAberto) repintarFicha();
     }
     const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && passo.resultado ? ` · ${passo.resultado.slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
     if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
