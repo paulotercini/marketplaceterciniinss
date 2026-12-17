@@ -86,7 +86,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1230 · com prazo fatal do CRM no caso, a data do To Do é outra: o Abrir leva à tarefa no Microsoft To Do, sem Reagendar
   conf("a linha do Microsoft To Do abre a tarefa no To Do, sem Reagendar", await lTodo.count() === 1 && await lTodo.locator("button").count() === 0
     && /to-do\.live\.com/.test(await lTodo.locator("a.btn-mini", { hasText: "Abrir" }).getAttribute("href")));
-  conf("a tarefa vencida mostra Vencido, Abrir e Reagendar", /Vencido há 23 dias/.test(await linha(tCR.id).innerText()) && (await linha(tCR.id).locator("button:not(.tq-imp)").allInnerTexts()).join("|") === "Abrir|Reagendar");
+  conf("a tarefa vencida mostra Vencido, Abrir e Reagendar", /Vencido há 23 dias/.test(await linha(tCR.id).innerText()) && (await linha(tCR.id).locator("button:not(.tq-imp):not(.tq-ok)").allInnerTexts()).join("|") === "Abrir|Reagendar");
 
   // 1 · abrir: a ficha à direita com a anotação da tarefa em destaque
   await linha(tCR.id).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
