@@ -8376,7 +8376,7 @@ html[data-tema="v10"] .v10-marca::before{content:"";flex:none;width:30px;height:
 @keyframes ia-brilho{from{background-position:100% 0}to{background-position:-150% 0}}
 .ia-pensa time{font-family:var(--f-mono,monospace);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.ia-pensa > i b,.ia-pensa-rot{animation:none}.ia-pensa > i b{opacity:.5}}
-/* F1345 · Calendário (Calendar da BoardUI): o +N vira botão e abre, ancorada ao dia, a janela com todos os itens */
+/* F1346 · Calendário (Calendar da BoardUI): o +N vira botão e abre, ancorada ao dia, a janela com todos os itens */
 .cal-dia .cal-mais{display:block;width:100%;min-height:24px;margin:0;border:0;border-radius:4px;background:transparent;text-align:left;font:inherit;font-size:12px;font-weight:500;color:var(--azul-escuro);cursor:pointer}
 @media (hover:hover) and (pointer:fine){.cal-dia .cal-mais:hover{background:var(--sist-f,var(--p-vermelho-2))}}
 .cal-pop{position:fixed;z-index:calc(var(--z-flutuante) + 2);width:300px;max-width:calc(100vw - 16px);max-height:min(420px,80vh);overflow-y:auto;padding:8px 10px 10px;background:var(--p-branco);border:1px solid var(--borda);border-radius:12px;box-shadow:var(--sombra-janela);animation:surgir .15s var(--ease-out,ease-out)}
@@ -8415,7 +8415,7 @@ html[data-tema="v10"] .v10-marca::before{content:"";flex:none;width:30px;height:
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.00</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.01</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -21089,6 +21089,7 @@ function pintarListaZap(){
              <button class="tl-mais-it zl-nav" role="menuitem" onclick="alternarNavZap()" aria-pressed="${navZapLigado() && window.Notification && Notification.permission==="granted"}" title="notificação do navegador quando chega mensagem, com o CRM aberto">${navZapLigado() && window.Notification && Notification.permission==="granted"?"🖥 Notificação no navegador ligada":"🖥 Notificar no navegador"}</button>
              <button class="tl-mais-it zl-push" role="menuitem" onclick="alternarPushZap()" aria-pressed="${pushZapLigado()}" title="notificação no celular ou no computador, também com o CRM fechado">${pushZapLigado()?"📱 Aviso neste aparelho ligado":"📱 Avisar neste aparelho"}</button>
              <button class="tl-mais-it zl-hist" role="menuitem" onclick="historicoTodasZap()" title="pede ao celular as mensagens que faltam nas conversas dos últimos 3 dias">Buscar histórico no celular</button>
+             ${gestor?`<button class="tl-mais-it zl-exp" role="menuitem" onclick="zapMaisAberto=false;exportarContatosZap()" title="planilha com nome e telefone de todos os contatos, para importar no número reserva se este for bloqueado (plano de contingência ZAP-17)">Exportar contatos</button>`:""}
              <button class="tl-mais-it zl-hora" role="menuitem" onclick="horarioAvisos()" title="das quantas às quantas o aviso chega no aparelho">Horário dos avisos: ${horaAvisosTxt()}</button>
              ${visiveis.some(semResp24Zap)?`<button class="tl-mais-it zl-link ${zapFiltro==="24h"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="24h" title="a última mensagem é do cliente, há mais de 24 h; escolha o responsável no filtro de atendente (F819)">Sem resposta há mais de 24 h (${visiveis.filter(semResp24Zap).length})</button>`:""}
              ${visiveis.some(c=>c.automatica)?`<button class="tl-mais-it zl-link ${zapFiltro==="auto"?"on":""}" role="menuitem" onclick="zapMaisAberto=false" data-zf="auto" title="robô de outra empresa (F272)">Automáticas${zapFiltro==="auto"?` (${cs.length})`:""}</button>`:""}
@@ -21133,6 +21134,27 @@ function pintarListaZap(){
   document.querySelectorAll("[data-zc]").forEach(el=>el.onclick=()=>abrirConversa(el.dataset.zc, true));
 }
 
+
+// F1345 · ZAP-17: contatos de todas as conversas em CSV (formato do Google Contatos), para o número reserva em caso de bloqueio
+async function exportarContatosZap(){
+  if(!zapGestor()) return;
+  const cs = await todas("zap_conversas","select=telefone,contato_nome,nome_perfil,cliente_id&automatica=not.is.true").catch(()=>null);
+  if(!cs){ aviso("Não foi possível ler os contatos"); return; }
+  const cli = new Map((D.clientes||[]).map(c=>[c.id,c.nome]));
+  const csvCampo = v => `"${String(v||"").replace(/"/g,'""')}"`;
+  const vistos = new Set(), linhas = [];
+  for(const c of cs){
+    const tel = String(c.telefone||"").replace(/\D/g,""); if(tel.length<10 || tel.length>13 || vistos.has(tel)) continue;
+    vistos.add(tel);
+    linhas.push([cli.get(c.cliente_id)||c.contato_nome||c.nome_perfil||tel, "+"+tel].map(csvCampo).join(","));
+  }
+  const csv = "\ufeffName,Phone 1 - Value\n" + linhas.join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  a.download = `contatos-whatsapp-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  aviso(`${linhas.length} contatos exportados`);
+}
 // A foto de perfil do WhatsApp é o que faz a lista parecer gente, e não
 // planilha. Ela vive no balde privado, então a URL é assinada em LOTE — uma
 // chamada para a lista inteira, e não uma por linha.
@@ -25442,14 +25464,14 @@ function irVisaoCal(v){
   render();
 }
 function filtrarCal(t){ calFiltro = (calFiltro===t) ? null : t; render(); }
-let _calIt = [], _calDia = new Map();   // F450 · os itens arrastáveis do mês, pelo índice do data-ci; F1345 · os itens de cada dia, para o +N
+let _calIt = [], _calDia = new Map();   // F450 · os itens arrastáveis do mês, pelo índice do data-ci; F1346 · os itens de cada dia, para o +N
 function itemCal(i, fixo){
   const t=TIPOS_CAL[i.tipo], arr = !fixo && calVisao==="mes" && (i.mov || i.pz) ? _calIt.push(i)-1 : -1;
   return `<div class="cal-it${arr>=0?" cal-arr":""}" style="background:${t.fundo};border-left-color:${t.cor}"
     ${i.cliId?`data-cli="${i.cliId}"`:""}${arr>=0?` draggable="true" data-ci="${arr}"`:""} title="${esc(t.nome)}: ${esc(i.texto)}${arr>=0?(i.mov?" · arraste a outro dia para mudar a data":" · arraste para abrir o prazo"):""}">
     ${t.icone} ${i.hora?`<b>${i.hora}</b> `:""}${esc(i.texto)}</div>`;
 }
-// F1345 · o +N abre, ancorada ao dia, a janela com todos os itens dele; clicar no item abre a ficha, como na grade
+// F1346 · o +N abre, ancorada ao dia, a janela com todos os itens dele; clicar no item abre a ficha, como na grade
 function verDiaCal(iso, bt){
   fecharDiaCal();
   const dd = (_calDia.get(iso)||[]).slice().sort((x,y)=>(x.hora||"99")<(y.hora||"99")?-1:1);
@@ -25499,7 +25521,7 @@ function renderCalendario(){
     const anoHoje=+hoje().slice(0,4);
     const anos=[]; for(let a=anoHoje-3; a<=anoHoje+8; a++) anos.push(a);
     if(!anos.includes(ano)) anos.unshift(ano);
-    // F1345 · setas em grupo (F1343) e Hoje de volta ao mês corrente, como no Calendar da BoardUI
+    // F1346 · setas em grupo (F1343) e Hoje de volta ao mês corrente, como no Calendar da BoardUI
     barra=`<span class="bgrupo" role="group" aria-label="Mês"><button type="button" onclick="irMes('${vizinho(-1)}')" title="mês anterior" aria-label="mês anterior">‹</button><button type="button" onclick="irMes('${vizinho(1)}')" title="próximo mês" aria-label="próximo mês">›</button></span>
       ${mes!==hoje().slice(0,7)?`<button type="button" class="btn-mini" onclick="irMes(null)" title="voltar ao mês de hoje">Hoje</button>`:""}
       <select id="cal-mes-sel" title="escolher o mês">${MESES_NOME.map((n,j)=>

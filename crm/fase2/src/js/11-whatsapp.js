@@ -1305,14 +1305,14 @@ function irVisaoCal(v){
   render();
 }
 function filtrarCal(t){ calFiltro = (calFiltro===t) ? null : t; render(); }
-let _calIt = [], _calDia = new Map();   // F450 · os itens arrastáveis do mês, pelo índice do data-ci; F1345 · os itens de cada dia, para o +N
+let _calIt = [], _calDia = new Map();   // F450 · os itens arrastáveis do mês, pelo índice do data-ci; F1346 · os itens de cada dia, para o +N
 function itemCal(i, fixo){
   const t=TIPOS_CAL[i.tipo], arr = !fixo && calVisao==="mes" && (i.mov || i.pz) ? _calIt.push(i)-1 : -1;
   return `<div class="cal-it${arr>=0?" cal-arr":""}" style="background:${t.fundo};border-left-color:${t.cor}"
     ${i.cliId?`data-cli="${i.cliId}"`:""}${arr>=0?` draggable="true" data-ci="${arr}"`:""} title="${esc(t.nome)}: ${esc(i.texto)}${arr>=0?(i.mov?" · arraste a outro dia para mudar a data":" · arraste para abrir o prazo"):""}">
     ${t.icone} ${i.hora?`<b>${i.hora}</b> `:""}${esc(i.texto)}</div>`;
 }
-// F1345 · o +N abre, ancorada ao dia, a janela com todos os itens dele; clicar no item abre a ficha, como na grade
+// F1346 · o +N abre, ancorada ao dia, a janela com todos os itens dele; clicar no item abre a ficha, como na grade
 function verDiaCal(iso, bt){
   fecharDiaCal();
   const dd = (_calDia.get(iso)||[]).slice().sort((x,y)=>(x.hora||"99")<(y.hora||"99")?-1:1);
@@ -1362,7 +1362,7 @@ function renderCalendario(){
     const anoHoje=+hoje().slice(0,4);
     const anos=[]; for(let a=anoHoje-3; a<=anoHoje+8; a++) anos.push(a);
     if(!anos.includes(ano)) anos.unshift(ano);
-    // F1345 · setas em grupo (F1343) e Hoje de volta ao mês corrente, como no Calendar da BoardUI
+    // F1346 · setas em grupo (F1343) e Hoje de volta ao mês corrente, como no Calendar da BoardUI
     barra=`<span class="bgrupo" role="group" aria-label="Mês"><button type="button" onclick="irMes('${vizinho(-1)}')" title="mês anterior" aria-label="mês anterior">‹</button><button type="button" onclick="irMes('${vizinho(1)}')" title="próximo mês" aria-label="próximo mês">›</button></span>
       ${mes!==hoje().slice(0,7)?`<button type="button" class="btn-mini" onclick="irMes(null)" title="voltar ao mês de hoje">Hoje</button>`:""}
       <select id="cal-mes-sel" title="escolher o mês">${MESES_NOME.map((n,j)=>
