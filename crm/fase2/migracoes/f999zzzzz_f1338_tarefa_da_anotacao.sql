@@ -2,7 +2,8 @@
 -- O gatilho da F984 conclui a tarefa de anotação vencida quando o "Concluir em" do caso muda no Microsoft To Do: é a regra
 -- do Paulo de 14.12 (mudar ou apagar o Concluir em equivale a concluir). A ponte do CRM (ponte_subtarefas.py) também grava
 -- casos.todo_prazo, com a data que ela mesma calculou: essa escrita não é decisão de ninguém e concluía, sem aviso, a tarefa
--- vencida de outra pessoa. A ponte passa a enviar o cabeçalho x-crm-origem: ponte, e o gatilho a ignora.
+-- vencida de outra pessoa. A ponte envia o cabeçalho x-crm-origem: ponte apenas na escrita dessa data calculada, e o gatilho
+-- deixa de concluir as tarefas vencidas nessa escrita; a guarda do prazo fatal [PRAZO] (o prazo não some, Cumprido?) continua.
 create or replace function public.caso_cumprimento_pelo_todo()
 returns trigger language plpgsql set search_path = public as $$
 declare
@@ -12,10 +13,11 @@ declare
   cab text := nullif(current_setting('request.headers', true), '');
 begin
   if d is null or d is not distinct from old.todo_prazo then return new; end if;
-  if cab is not null and (cab::json ->> 'x-crm-origem') = 'ponte' then return new; end if;   -- F1338
-  update andamento_tarefas set concluida_em = now()
-   where caso_id = new.id and titulo is null and concluida_em is null
-     and coalesce(natureza, '') <> 'fatal' and lembrar_em >= date '2026-12-01' and lembrar_em < d;
+  if cab is null or (cab::json ->> 'x-crm-origem') is distinct from 'ponte' then   -- F1338
+    update andamento_tarefas set concluida_em = now()
+     where caso_id = new.id and titulo is null and concluida_em is null
+       and coalesce(natureza, '') <> 'fatal' and lembrar_em >= date '2026-12-01' and lembrar_em < d;
+  end if;
   if old.prazo is null or d <= old.prazo then return new; end if;
   select * into carimbo from andamentos
    where caso_id = new.id and not excluir and texto like '%[PRAZO ' || to_char(old.prazo, 'DD.MM.YYYY') || ']%'

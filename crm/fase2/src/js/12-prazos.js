@@ -779,7 +779,8 @@ async function concluirDeVez(id, txt, prot){
     txt=feitoDaTarefa(orig && orig.texto) || "";
   }
   // F1338 · a tarefa é uma só: concluir no Meu Dia conclui para todos os atribuídos (mesma anotação, data, natureza e papel), como no cartão
-  const irmas = (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id
+  // (a tarefa que repete fica como era: cada atribuído conclui a própria linha e ganha a própria rodada)
+  const irmas = t.repetir ? [] : (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id
     && x.lembrar_em===t.lembrar_em && (x.natureza||"")===(t.natureza||"") && (x.papel||"")===(t.papel||""));
   const agora = new Date().toISOString(), idsIrmas = irmas.map(x=>x.id);
   await api(`/rest/v1/andamento_tarefas?id=${idsIrmas.length ? `in.(${[id, ...idsIrmas].join(",")})` : "eq."+id}`,{method:"PATCH",

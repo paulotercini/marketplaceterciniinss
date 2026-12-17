@@ -122,6 +122,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
   conf("14 · Amanhã muda a data da tarefa", novas[0].lembrar_em === amanha);
   conf("15 · o Paulo recebe o aviso 🗓 da data nova", T.mencoes.slice(nM).some(m => m.para_id === PAULO && m.de_id === AMANDA && /^🗓 Amanda mudou a tarefa/.test(m.texto)));
+  // 26 · o Desfazer da data retira o aviso 🗓, que ficou sem valor; depois a Amanda muda a data de novo
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(700);
+  conf("26 · o Desfazer da data volta a data e retira o aviso 🗓 do Paulo", novas[0].lembrar_em !== amanha && !T.mencoes.some(m => m.para_id === PAULO && /^🗓 Amanda mudou a tarefa/.test(m.texto)));
+  if(!(await p.locator("#pcli").count())){ await nota(p, aP).locator(".db-tf").first().click(); await p.waitForSelector("#pcli"); await p.waitForTimeout(400); }
+  await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(700);
   nM = T.mencoes.length;
   await p.locator("#pcli .pcl-rsp-bt").click(); await p.fill("#pcli .pcl-rsp-tx", "Relatório pedido ao consultório.");
   await p.locator("#pcli .pcl-rsp button", { hasText: "Anotar" }).click(); await p.waitForTimeout(600);
@@ -144,14 +149,22 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("20 · no nível 3 o círculo da própria tarefa fica à vista (tf-minha)", (await vis(`.tq-it[data-tq="${tH1.id}"] .tq-ok.tf-minha`)).join() === "true");
   conf("21 · no nível 3 o Abrir do cartão segue à vista", (await vis(`.tq-it[data-tq="${tH1.id}"] .btn-mini`)).some(Boolean));
   await p.evaluate(() => document.documentElement.removeAttribute("data-so-anotacao"));
+  // 27 · a recepção conclui sem escolher data do próximo passo (F1224)
+  await p.evaluate(async ([m, pa]) => { await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: true, onda: 6, v: 2, niveis: { [m]: 3, [pa]: 4 } })); eu = { ...D.colPorId.get(m), cargo: "recepcao" }; tqPedirPasso({ desc: "Ligar" }); }, [MARCOS, PAULO]);
+  await p.waitForSelector("#pcm-ok");
+  conf("27 · na recepção a conclusão não oferece data de próximo passo", await p.evaluate(() => soAnotacao()) && await p.locator("#modal .tq-passo").count() === 0 && await p.locator("#modal [data-pcm=resultado]").count() === 1);
+  await p.click("#pcm-nao"); await p.waitForTimeout(200);
+  await p.evaluate(async pa => { await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); }, PAULO);
 
   // 22-24 · Meu Dia: o círculo conclui a tarefa de hoje para Paulo e Amanda
   await p.evaluate(() => { fecharFicha && fecharFicha(false); visao = "meudia"; render(); }); await p.waitForTimeout(700);
   const md = p.locator(`.md-lin .md-ok`).first();
   conf("22 · a linha do Meu Dia traz o círculo da tarefa do CRM", await p.locator(".md-lin .md-ok").count() >= 1);
   await p.screenshot({ path: path.join(OUT, "3-meudia.png") });
-  await md.click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(900);
+  const nA2 = T.andamentos.length;
+  await md.click(); await p.waitForTimeout(1200);
   conf("23 · concluir no Meu Dia conclui as duas linhas (Paulo e Amanda)", !!tH1.concluida_em && !!tH2.concluida_em);
+  conf("28 · o círculo do Meu Dia conclui pelo núcleo do painel: anota o ✔ ao To Do", T.andamentos.slice(nA2).some(a => /^✔/.test(a.texto) && a.ao_todo === true && a.responde_a === tH1.andamento_id));
   conf("24 · a linha sai do Meu Dia", await p.locator(".md-lin .md-ok").count() === 0);
   await ctx.close();
 

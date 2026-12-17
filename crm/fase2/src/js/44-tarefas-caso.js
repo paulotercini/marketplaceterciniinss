@@ -227,9 +227,10 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
     if(feita && r && r.repetir){ await concluirDeVez(id, ""); if(k) await tqCarregar(k); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
-    if(feita && r && k) tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && passo.resultado ? ` · ${passo.resultado.slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`);
+    const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && passo.resultado ? ` · ${passo.resultado.slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
     if(feita) avisoDesfazer("Tarefa concluída"+extra.msg, async ()=>{
       for(const f of extra.desfaz) await f().catch(()=>{});
+      tqApagarAviso(av);
       await grava(null).catch(()=>aviso("Não foi possível desfazer")); });
   }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
@@ -250,8 +251,9 @@ async function tqReagendar(casoId, id){
   if(!v || !/^\d{4}-\d{2}-\d{2}$/.test(v.data) || v.data===r.lembrar_em) return;
   if(v.data < hoje()) return aviso("Escolha uma data de hoje em diante");
   const antes = r.lembrar_em;
-  await extReagendar({_it:tqItem(k, r)}, v.data);
-  if(r.ids.length && r.lembrar_em!==antes) tqAvisarAutor(k, r, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(v.data)}: ${String(r.desc||"").slice(0,120)}`);   // F1338
+  let av = null;
+  await extReagendar({_it:tqItem(k, r)}, v.data, ()=>tqApagarAviso(av));
+  if(r.ids.length && r.lembrar_em!==antes) av = tqAvisarAutor(k, r, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(v.data)}: ${String(r.desc||"").slice(0,120)}`);   // F1338
 }
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 // marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])
@@ -268,11 +270,11 @@ function tqPedirPasso(r, jaAnotou){
   const atalho = (rot, d) => `<button type="button" class="btn-rap" onclick="const i=this.closest('.adr-modal').querySelector('[data-pcm=data]');i.value='${d}';i.dispatchEvent(new Event('change'))">${rot}</button>`;
   return pedirPc("Concluir tarefa", `<p class="meio-sub">${esc(r.desc||"Tarefa")}</p>
     ${jaAnotou ? "" : `<label>Resultado <input type="text" data-pcm="resultado" maxlength="300" placeholder="opcional: o que foi feito (vira anotação)"></label>`}
-    <fieldset class="tq-passo"><legend>Próximo passo</legend>
+    ${soAnotacao() ? "" : /* F1338 · a recepção não escolhe data (F1224) */`<fieldset class="tq-passo"><legend>Próximo passo</legend>
       <div class="form-linha">${atalho("Hoje", hoje())}${atalho("Amanhã", maisDias(1))}${atalho("+7 dias", maisDias(7))}${atalho("+30 dias", maisDias(30))}</div>
       <label>Data <input type="date" data-pcm="data" min="${hoje()}" aria-label="data do próximo passo (vazia: nenhum)"></label>
       <label>O que fazer <input type="text" data-pcm="oque" maxlength="160" value="${esc(r.desc||"")}"></label>
-    </fieldset><p class="meio-sub">Sem data, a tarefa se conclui sem próximo passo.</p>`, "Concluir");
+    </fieldset><p class="meio-sub">Sem data, a tarefa se conclui sem próximo passo.</p>`}`, "Concluir");
 }
 async function tqGravarPasso(k, r, v){
   const desfaz = [], partes = [];
@@ -379,13 +381,19 @@ async function tqAbrirTarefa(casoId, tid){
 // o círculo da linha do Meu Dia: a mesma conclusão do cartão (para todos os atribuídos, com o próximo passo e o Desfazer)
 async function mdConcluirTarefa(casoId, tid){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  if(!((_TQ.get(casoId)||{}).abertas||[]).some(x=>x.id===tid || (x.ids||[]).includes(tid))) await tqCarregar(k);
-  await tqConcluir(casoId, tid, true);
+  // o mesmo núcleo do painel (concluirDeVez): baixa o prazo fatal, o aviso da perícia, as menções e anota o ✔ ao To Do
+  await concluirDeVez(tid, "");
+  await tqCarregar(k);
+  if(!clienteAberto && document.querySelector(".md-lista")) render();
 }
 // quem pediu a tarefa fica sabendo da resposta, da conclusão e da data nova (pela caixa de menções)
 function tqAvisarAutor(k, r, texto){
   const de = r && r.atribuido_por;
-  if(!de || de===eu.id || !k) return;
-  api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=minimal"}, body:JSON.stringify({de_id:eu.id, para_id:de, caso_id:k.id,
-    ...(r.andamento_id ? {andamento_id:r.andamento_id} : {}), texto:String(texto).slice(0,400)})}).catch(()=>{});
+  if(!de || de===eu.id || !k) return null;
+  return api(`/rest/v1/mencoes`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({de_id:eu.id, para_id:de, caso_id:k.id,
+    ...(r.andamento_id ? {andamento_id:r.andamento_id} : {}), texto:String(texto).slice(0,400)})}).then(x=>(x&&x[0]||{}).id||null).catch(()=>null);
+}
+// o Desfazer da conclusão ou da data retira o aviso que ficou sem valor
+async function tqApagarAviso(p){
+  const id = await p; if(id) api(`/rest/v1/mencoes?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}).catch(()=>{});
 }

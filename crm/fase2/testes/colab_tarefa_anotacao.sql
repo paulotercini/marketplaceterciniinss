@@ -49,5 +49,16 @@ update casos set todo_prazo = date '2026-12-23' where id='aaaaaaaa-0000-0000-000
 insert into r select 't4 sem cabeçalho a regra da F984 segue',
   (select concluida_em is not null from andamento_tarefas where id='cccccccc-0000-0000-0000-000000000001');
 
+-- prazo fatal carimbado: a data posterior gravada pela ponte não o apaga (a guarda da F984 continua sob o cabeçalho)
+insert into andamentos (id, caso_id, autor_id, texto) values
+  ('bbbbbbbb-0000-0000-0000-000000000003','aaaaaaaa-0000-0000-0000-000000000001','44444444-4444-4444-4444-444444444444',
+   '⏰ [PRAZO 28.12.2026] Manifestar');
+update casos set prazo = date '2026-12-28' where id='aaaaaaaa-0000-0000-0000-000000000001';
+select set_config('request.headers', '{"x-crm-origem":"ponte"}', false);
+update casos set todo_prazo = date '2027-01-05', prazo = date '2027-01-05' where id='aaaaaaaa-0000-0000-0000-000000000001';
+insert into r select 't5 a data da ponte não apaga o prazo fatal e pergunta se foi cumprido',
+  (select prazo = date '2026-12-28' and ronda->'cumprido'->>'por' = 'pergunta' from casos where id='aaaaaaaa-0000-0000-0000-000000000001');
+select set_config('request.headers', '', false);
+
 select k, case when v then 'ok' else 'FALHOU' end as resultado from r order by k;
 select count(*) filter (where not v or v is null) as falhas from r;

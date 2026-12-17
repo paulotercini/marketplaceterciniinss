@@ -156,7 +156,7 @@ def remarcadas(gc, listas, hoje):
                 if perto:
                     gc._req("PATCH", f"/me/todo/lists/{lid}/tasks/{tid}", {"dueDateTime": _due(perto)})
                     _rest("PATCH", f"/rest/v1/casos?id=eq.{s['caso_id']}", {"todo_prazo": perto, "prazo": perto},
-                          prefer="return=minimal")
+                          prefer="return=minimal", origem="ponte")
                 r["remarcada_no_todo"] += 1
             else:
                 r["remarcada_sem_tarefa_no_todo"] += 1
@@ -225,7 +225,7 @@ def historico(gc, listas, hoje):
                 # todo_prazo = a data gravada: a sincronização não a toma por mudança feita à mão no To Do.
                 # F1222 · o prazo do caso vai junto: com a data antiga nele, prazos_do_crm a devolvia ao To Do
                 _rest("PATCH", f"/rest/v1/casos?id=eq.{s['caso_id']}", {"todo_prazo": perto, "prazo": perto},
-                      prefer="return=minimal")
+                      prefer="return=minimal", origem="ponte")
             # F1107 · a tarefa de vários atribuídos tem uma linha por pessoa: marca todas, para a anotação entrar uma vez só
             alvo = (f"andamento_id=eq.{a['id']}&lembrar_em=eq.{s['lembrar_em']}&todo_lembrar=is.null&todo_task_id=is.null"
                     if a.get("id") else f"id=eq.{s['id']}")
@@ -263,15 +263,16 @@ def decidir(sub, todo):
     return "nada"
 
 
-def _rest(metodo, caminho, corpo=None, prefer=None):
+def _rest(metodo, caminho, corpo=None, prefer=None, origem=None):
     url = os.environ["SUPABASE_URL"].rstrip("/") + caminho
     chave = os.environ["SUPABASE_SERVICE_KEY"]
     req = urllib.request.Request(
         url, data=json.dumps(corpo).encode() if corpo is not None else None, method=metodo,
         headers={"apikey": chave, **({"Authorization": f"Bearer {chave}"} if chave.startswith("eyJ") else {}),
                  "Content-Type": "application/json", **({"Prefer": prefer} if prefer else {}),
-                 # F1338 · a data que a ponte grava em casos.todo_prazo não é mudança feita no To Do: o gatilho da F984 a ignora
-                 "x-crm-origem": "ponte"})
+                 # F1338 · origem="ponte" apenas na data que a ponte calcula (historico, remarcadas): não é mudança feita no
+                 # To Do, e o gatilho da F984 não conclui as tarefas vencidas por ela (a guarda do prazo fatal continua)
+                 **({"x-crm-origem": origem} if origem else {})})
     with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read()
         return json.loads(raw) if raw else None

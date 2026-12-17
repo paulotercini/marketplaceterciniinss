@@ -1008,13 +1008,13 @@ async function extAnotar(x){
   repintaExt(k);
   if(undos.length) avisoDesfazer(feito.join(" · "), async ()=>{ for(const u of undos.reverse()) await u(); repintaExt(k); aviso("Desfeito", false); }, 30000);
 }
-async function extReagendar(x, data){
+async function extReagendar(x, data, aoDesfazer){   // F1338 · aoDesfazer: retira o aviso 🗓 já mandado ao autor
   const it = x._it, k = it.k;
   if(!reagendavel(it)) return;
   const m = moverData(it, data);
   try{ await m.p; }catch(e){ await m.undo(); return aviso("Não gravou: tente de novo"); }
   repintaExt(k);
-  avisoDesfazer(`Reagendado para ${fmtBarra(data)}`, async ()=>{ await m.undo(); repintaExt(k); aviso("Reagendamento desfeito", false); }, 30000);
+  avisoDesfazer(`Reagendado para ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); aviso("Reagendamento desfeito", false); }, 30000);
 }
 async function extConcluir(x){
   const it = x._it, k = it.k, txt = x.querySelector(".ae-nota").value.trim();
@@ -1524,7 +1524,8 @@ async function pcliAtribTarefa(id){
   const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar();
 }
 async function pcliReagendar(p, d){ const tc0 = _pcli && _pcli.tq && p._it && p._it.tc, antes = tc0 && tc0.lembrar_em;
-  await extReagendar(p, d);
-  if(tc0 && p._it.k && antes!==tc0.lembrar_em) tqAvisarAutor(p._it.k, tc0, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(p._it.k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(d)}: ${String(tc0.desc||"").slice(0,120)}`);   // F1338
+  let av = null;
+  await extReagendar(p, d, ()=>tqApagarAviso(av));
+  if(tc0 && p._it.k && antes!==tc0.lembrar_em) av = tqAvisarAutor(p._it.k, tc0, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(p._it.k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(d)}: ${String(tc0.desc||"").slice(0,120)}`);   // F1338
   if(_pcli && _pcli.tq && p._it && p._it.k) await tqCarregar(p._it.k); if(p._it && p._it.tc) p._it.data = p._it.tc.lembrar_em; else if(p._it && p._it.k && _pcli && _pcli.tq && !p._it.fatal) p._it.data = p._it.k.prazo || p._it.data; pcliMontar(); }   // a data da tarefa mudou: o painel mostra a nova
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !modalAberto()) fecharPainelCli(); });
