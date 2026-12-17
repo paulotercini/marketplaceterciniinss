@@ -1324,7 +1324,7 @@ async function pcliMontar(){
   const tel = telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0];
   const atr = k ? (D.atrDoCaso.get(k.id)||[]) : [], resp = (it && it.tc ? (it.tc.quem || [it.tc.colaborador_id]) : atr).map(id=>D.colPorId.get(id)).filter(Boolean);
   // F1341 · a recepção e o estagiário concluem a tarefa recebida, mas não reagendam (protótipo aprovado)
-  const venc = it && it.data && it.data < hoje(), mov = it && reagendavel(it) && !(typeof soAnotacao==="function" && soAnotacao());
+  const venc = it && it.data && it.data < hoje(), mov = it && reagendavel(it);
   const lista = k ? (listaDe(k)!=="—" ? listaDe(k).replace(/^\S+\s/,"") : NOME_FASE[k.fase]||"") : "";
   const dado = (rot, val, extra="") => `<div class="pcl-d"><span class="pcl-r">${rot}</span><span class="pcl-v">${val}</span>${extra}</div>`;
   const tipo = !it ? "" : it.fatal ? "Prazo fatal" : it.selo==="Volta à fila" ? "Prazo do Microsoft To Do" : it.selo || "Prazo do Microsoft To Do";
@@ -1533,7 +1533,7 @@ async function pcliResponder0(p, concluir, tq){
   if(tq.it.tc){   // a tarefa do CRM: a resposta fica ligada à anotação e a tarefa se conclui pela linha do cartão (com Desfazer)
     if(txt){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); }
       // quem já mencionou o autor (@Nome) não gera o segundo aviso: a menção já o avisa
-      const au = ((D.colPorId.get(tq.r.atribuido_por)||{}).nome||"").split(" ")[0], jaMenc = au && txt.toLowerCase().includes("@"+au.toLowerCase());
+      const au = ((D.colPorId.get(tq.r.atribuido_por)||{}).nome||"").split(" ")[0], jaMenc = au && new RegExp("@"+au.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\p{L}\\d])","iu").test(txt);
       if(!concluir && !jaMenc) tqAvisarAutor(k, tq.r, `↩ ${(eu.nome||"").split(" ")[0]} respondeu na tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${txt.slice(0,200)}`); }   // F1338
     if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true, !!txt); }
     else { tq.conv = null; const tx = p.querySelector(".pcl-rsp-tx"); if(tx) tx.value = ""; aviso("Resposta enviada", false); repintaExt(k); pcliMontar(); }
@@ -1624,4 +1624,6 @@ async function pclTfCarregar(tq){
 // F1341 · o Esc do painel não fecha a ficha do cliente junto: este ouvinte vem antes do da ficha (41-agenda) e engole a tecla.
 // Na bolha, e não na captura: o campo em edição, a paleta, o ⋯ e o processo inteiro tratam o Esc deles antes; o quadro da etapa também
 document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || !_pcli || modalAberto() || document.querySelector("details.tl-mais[open], .tr-pnl")) return;
-  e.stopImmediatePropagation(); e.preventDefault(); fecharPainelCli(); });
+  e.stopImmediatePropagation(); e.preventDefault();
+  const t = e.target; if(t && t.matches && t.matches("#pcli textarea, #pcli input[type=text]") && t.value.trim()) return t.blur();   // o rascunho não se perde no Esc
+  fecharPainelCli(); });

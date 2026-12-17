@@ -905,7 +905,7 @@ function linhaDia(it){
       horaEscolhida(it) && atendimentosHoje(eu.id).some(a=>a.hora===horaEscolhida(it)) ? "mesmo horário de atendimento" : ""].filter(Boolean).join(" · ");
     const fatTf = it.fatal || tc.natureza==="fatal";
     return `<li class="cartao pzc-lin md-lin md-tf pzc-c-${NAT_COR[nat]}${d && d<hj?" pzc-venc":""}" data-cli="${cli.id}" data-casos="${k.id}" data-tq="${tc.id}"${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    <span class="md-circ">${podeGravarCaso() && (!soAnotacao() || tc.colaborador_id===eu.id) ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" ${tc.repetir ? `title="Concluir esta rodada" aria-label="Concluir esta rodada da tarefa que repete, de ${esc(cli.nome)}"` : juntos.length>1 ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa de ${esc(cli.nome)}, para todos os atribuídos"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa de ${esc(cli.nome)}"`}></button>` : `<i aria-hidden="true"></i>`}</span>
+    <span class="md-circ">${podeGravarCaso() && (!(soAnotacao() || tc.repetir) || tc.colaborador_id===eu.id) ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" ${tc.repetir ? `title="Concluir esta rodada" aria-label="Concluir esta rodada da tarefa que repete, de ${esc(cli.nome)}"` : juntos.length>1 ? `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa de ${esc(cli.nome)}, para todos os atribuídos"` : `title="Concluir a tarefa" aria-label="Concluir a tarefa de ${esc(cli.nome)}"`}></button>` : `<i aria-hidden="true"></i>`}</span>
     ${caixaDia}
     <span class="pzc-o"><b class="pzc-t" title="${esc(cli.nome + (oq ? " · "+oq : ""))}">${esc(cli.nome)}</b>${subTf || fatTf ? `<span class="pzc-sub">${fatTf ? `<b class="md-fatal">Prazo fatal</b>${subTf ? " · " : ""}` : ""}${esc(subTf)}</span>` : ""}</span>
     <span class="pzc-quem md-tf-avs">${/* cada linha é de uma pessoa: o avatar é o dela, e os outros vão no "com X" */""}${avPz(tc.colaborador_id)}</span>
@@ -1127,13 +1127,14 @@ function renderAgendaV10(qual){
 let _reagVenc = [], _semMovLote = {};   // F862 · os casos sem movimento de cada seção (Sem novidade em lote)
 function reagendavel(i){
   if(i.fatal || i.prazo || i.ev || i.evPassado || i.pg) return false;
-  if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em;
+  // F1341 · a recepção não troca a data da tarefa do CRM: quem pediu é quem a troca (Vencidas, Prazos, calendário, painel e barra)
+  if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em && !(typeof soAnotacao==="function" && soAnotacao());
   if(i.t) return !i.t.virtual && !!i.t.id;
   return !!i.k && (i.selo==="Volta à fila" || i.selo==="Prazo do Microsoft To Do");
 }
 function reagendarVencidas(lote){
   const ms = _reagVenc.filter(reagendavel), fica = _reagVenc.length - ms.length;
-  if(!ms.length) return aviso("Nenhuma linha selecionada tem data que se possa mudar: prazo fatal e perícia pedem registro");
+  if(!ms.length) return aviso(soAnotacao() && _reagVenc.some(i=>i.tc) ? "A data da tarefa é trocada por quem a pediu" : "Nenhuma linha selecionada tem data que se possa mudar: prazo fatal e perícia pedem registro");
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))], ["Próxima semana", proxSegunda()]];
   caixa(`<h3 style="margin:0 0 6px">${lote ? `Nova data para ${ms.length} ${ms.length===1?"item":"itens"}` : `Reagendar ${ms.length} ${ms.length===1?"vencido":"vencidos"}`}</h3>
     <p class="meio-sub">Retornos, voltas à fila e lembretes vão para a data escolhida.${fica ? ` ${fica} ${fica===1?"item fica":"itens ficam"} (prazo fatal, perícia a confirmar, exigência e outros que pedem registro).` : ""}</p>
@@ -1161,19 +1162,23 @@ function moverData(i, data){
 async function aplicarReagendar(data){
   fecharCaixa();
   const ms = _reagVenc.filter(reagendavel); if(!ms.length || !data) return;
-  const volta = [], grava = [], vistos = new Set(), notas = new Map();
+  const volta = [], grava = [], vistos = new Set(), notas = new Map(), avTc = [];
   // F454 · cada caso recebe a anotação do que andou, porque o Reagendar em lote não deixava rastro no caso
   const nota = (casoId, rot, antes) => { if(!casoId || !antes || antes===data) return;
     const n = notas.get(casoId) || []; n.push(`${rot} levado de ${fmtBarra(antes)} para ${fmtBarra(data)}`); notas.set(casoId, n); };
   for(const i of ms){
     const ch = i.tc ? "tc"+i.tc.id : i.t ? "t"+i.t.id : "k"+i.k.id;
     if(vistos.has(ch)) continue; vistos.add(ch);
+    const ant = i.tc && i.tc.lembrar_em;
     if(i.tc) nota(i.tc.caso_id || (i.k||{}).id, i.tc.natureza==="lembrete" ? "Lembrete" : "Tarefa", i.tc.lembrar_em);
     else if(i.t) nota(i.t.caso_id, "Tarefa", i.t.prazo);
     else nota(i.k.id, i.selo==="Volta à fila" ? "Volta à fila" : "Prazo do Microsoft To Do", i.k.prazo);
     const m = moverData(i, data); grava.push(m.p); volta.push(m.undo);
+    if(i.tc) avTc.push([i.tc, i.tc.caso_id ? D.casoPorId.get(i.tc.caso_id) : i.k, ant]);
   }
   const r = await Promise.allSettled(grava), falhas = r.filter(x=>x.status==="rejected").length;
+  // F1341 · como no painel, quem pediu a tarefa recebe o aviso da data nova; o Desfazer o retira
+  const avs = r.every(x=>x.status==="fulfilled") ? avTc.filter(([t,k,a])=>k && a!==data).map(([t,k,a])=>tqAvisarAutor(k, t, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(a)} para ${fmtBarra(data)}: ${String(t.desc||"").slice(0,120)}`)) : [];
   const quem = (eu.nome||"").split(" ")[0] || "a equipe", ands = [];
   await Promise.allSettled([...notas].map(async ([casoId, ns])=>{
     const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -1183,6 +1188,7 @@ async function aplicarReagendar(data){
   _sel.clear(); montarSidebar(); render();
   if(falhas) aviso(`⚠ ${falhas} de ${grava.length} não gravaram: atualize a página e confira`);
   avisoDesfazer(`${grava.length - falhas} ${grava.length===1?"item reagendado":"itens reagendados"} para ${fmtBarra(data)}`, async ()=>{
+    avs.forEach(tqApagarAviso);
     await Promise.allSettled([...volta.map(f=>f()), ...ands.map(a=>api(`/rest/v1/andamentos?id=eq.${a.id}`,{method:"DELETE"}))]);
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(a=>!ands.includes(a)); montarSidebar(); render(); aviso("Reagendamento desfeito", false);
   }, 30000);

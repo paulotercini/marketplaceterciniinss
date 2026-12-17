@@ -373,6 +373,21 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const c61 = T.andamento_tarefas.find(x => x.id === "f0000000-0000-0000-0000-0000000000f9");
   conf("61 · a segunda conclusão da mesma tarefa não grava nada", !!(c61 && c61.concluida_em) && T.andamentos.length - n61 <= 1);
   if (!(c61 && c61.concluida_em) || T.andamentos.length - n61 > 1) console.log("t61", !!(c61 && c61.concluida_em), T.andamentos.length - n61);
+  // 62 · o Esc no Responder com texto não fecha o painel nem perde o rascunho
+  await p.evaluate(kid => tqCarregar(D.casoPorId.get(kid)).then(() => repintarFicha()), k.id); await p.waitForTimeout(400);
+  const a62 = await p.evaluate(() => { const r = [..._TQ.values()].flatMap(q => q.abertas)[0]; return r ? r.id : ""; });
+  if (a62) { await p.locator(`.tq-it[data-tq="${a62}"] .tq-dsc`).first().focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(600); }
+  const tem62 = await p.evaluate(() => !!document.querySelector("#pcli .pcl-rsp-tx"));
+  if (tem62) { await p.locator("#pcli .pcl-rsp-tx").fill("Rascunho do Esc"); await p.keyboard.press("Escape"); await p.waitForTimeout(300); }
+  const r62 = await p.evaluate(() => [!!_pcli, document.querySelector("#pcli .pcl-rsp-tx")?.value || ""]);
+  conf("62 · o Esc no Responder escrito deixa o painel aberto com o rascunho", tem62 && r62[0] && r62[1] === "Rascunho do Esc");
+  if (!(tem62 && r62[0])) console.log("t62", a62, tem62, JSON.stringify(r62));
+  await p.evaluate(() => { const t = document.querySelector("#pcli .pcl-rsp-tx"); if (t) t.value = ""; fecharPainelCli(); });
+  // 63 · a recepção não troca a data da tarefa do CRM por nenhum caminho (reagendavel), e a tarefa pessoal dela continua móvel
+  const r63 = await p.evaluate(async ([m, pa]) => { await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: true, onda: 6, v: 2, niveis: { [m]: 3, [pa]: 4 } })); eu = { ...D.colPorId.get(m), cargo: "recepcao" };
+    const r = [soAnotacao(), reagendavel({ tc: { natureza: "compromisso" } }), reagendavel({ t: { id: "x" } })];
+    await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); return r; }, [MARCOS, PAULO]);
+  conf("63 · a recepção não reagenda a tarefa do CRM e reagenda a própria tarefa pessoal", r63[0] === true && r63[1] === false && r63[2] === true);
   // 59 · o clique duplo no + Tarefa do WhatsApp grava uma anotação só; cancelar a janela avisa que o retorno não foi criado
   const n59 = T.andamentos.filter(x => /^WhatsApp · manual/.test(x.texto || "")).length;
   await p.evaluate(kid => { window.repintarAnotZap = () => {};
