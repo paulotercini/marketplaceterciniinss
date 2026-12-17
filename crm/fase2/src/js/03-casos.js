@@ -1289,6 +1289,8 @@ let _pcli = null;   // {el, cliId, casos, sel}
 // no navegador automatizado as provas antigas esperam a linha estendida; o painel liga com crm_painel_cli = 1
 const pcliLigado = () => !navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_painel_cli")==="1"; }catch(e){ return false; } })();
 function abrirPainelCli(el){
+  // F1338 · a tarefa do CRM aberta pela linha de uma lista vem com a anotação de origem e o Responder, como pelo cartão
+  if(el.dataset.tq && el.dataset.casos && !el._semTq) return void tqAbrirPorTarefa(el).then(ok=>{ if(!ok){ el._semTq = 1; abrirPainelCli(el); } });
   // F685 · o painel não abre sobre a ficha de outro cliente: a ficha aberta fecha e a lista volta à largura inteira
   if(clienteAberto) fecharFicha(false);
   fecharExt(); _ext = null; clearTimeout(el._ult); esconderUltAnot();

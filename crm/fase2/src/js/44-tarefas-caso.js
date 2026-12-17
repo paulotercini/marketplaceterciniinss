@@ -236,13 +236,23 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
   }catch(e){ aviso("Não foi possível "+(feita?"concluir":"reabrir")+": "+String(e.message||e).slice(0,80)); }
 }
 // F1105 · Abrir: o painel do cliente à direita, sem fechar a ficha, com a anotação que traz o prazo em destaque e o Responder
-function tqAbrir(casoId, id){
+function tqAbrir(casoId, id, el){
   const k = D.casoPorId.get(casoId), r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===id);
   if(!k || !r || r.soTodo) return;
   const it = tqItem(k, r);
   fecharExt(); _ext = null;
-  _pcli = {el:document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", tq:{it, r, casoId, a:r.andamentos||null}};
+  _pcli = {el:el||document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", tq:{it, r, casoId, a:r.andamentos||null}};
   pcliMontar(); setTimeout(armarVoltar, 0);
+}
+// F1338 · a linha do Meu Dia (ou de outra lista) com tarefa do CRM abre o painel em modo tarefa; false se a tarefa não está mais aberta
+async function tqAbrirPorTarefa(el){
+  const casoId = el.dataset.casos, k = D.casoPorId.get(casoId); if(!k) return false;
+  if(!(_TQ.get(casoId)?.abertas || []).some(x=>(x.ids||[]).includes(el.dataset.tq))) await tqCarregar(k);
+  const r = (_TQ.get(casoId)?.abertas || []).find(x=>(x.ids||[]).includes(el.dataset.tq));
+  if(!r || r.soTodo) return false;
+  if(clienteAberto) fecharFicha(false);
+  clearTimeout(el._ult); esconderUltAnot();
+  tqAbrir(casoId, r.id, el); return true;
 }
 // F1230 · Reagendar na linha: a data nova da tarefa (de todos os atribuídos) ou do "Concluir em" do caso, com Desfazer; a ponte a leva ao To Do
 async function tqReagendar(casoId, id){

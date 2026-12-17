@@ -1936,3 +1936,6 @@ Auditoria final: "Quem faz" mantém o administrador com `so_leitura` (a F660 só
 
 ### F1339 · WhatsApp: passagem da IA à equipe com dono e prazo (ZAP-08)
 Toda ação "equipe" do zap_plantao grava um retorno da conversa (zap_retornos, origem 'ia_equipe') para quem atende ou para o advogado da conversa, com prazo de 2 horas úteis (zap_horas_uteis: 8h às 18h, dias úteis do escritório). Um retorno aberto da IA por conversa; a passagem seguinte só troca a pergunta. O zap_relogio conclui o retorno quando alguém da equipe responde ao cliente e, vencido o prazo, menciona o dono ou, sem dono, todos os advogados. Teste: testes/zap_f1339.sql.
+
+### F1340 · Ficha: a tarefa aberta pelo Meu Dia traz o Responder (v15.95)
+A verificação da F1338 na versão publicada achou que a linha do Meu Dia (e de outra lista) abria o painel sem a anotação de origem: faltavam o Responder e o aviso 🗓 ao autor na troca de data. A linha com tarefa aberta do CRM leva `data-tq`, e `abrirPainelCli` passa por `tqAbrirPorTarefa`, que carrega as tarefas do caso se preciso e abre o painel em modo tarefa (`tqAbrir` aceita a linha para o destaque); sem tarefa aberta, volta ao painel do cliente. Prova 36 em `f1338.js` (36/36), que falha sem a correção.
