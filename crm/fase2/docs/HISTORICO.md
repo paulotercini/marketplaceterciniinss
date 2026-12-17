@@ -1930,3 +1930,4 @@ Pedido do Paulo (16.12.2026, vídeo sobre tela de login com aparência de IA, e 
 
 ### F1339 · WhatsApp: passagem da IA à equipe com dono e prazo (ZAP-08)
 Toda ação "equipe" do zap_plantao grava um retorno da conversa (zap_retornos, origem 'ia_equipe') para quem atende ou para o advogado da conversa, com prazo de 2 horas úteis (zap_horas_uteis: 8h às 18h, dias úteis do escritório). Um retorno aberto da IA por conversa; a passagem seguinte só troca a pergunta. O zap_relogio conclui o retorno quando alguém da equipe responde ao cliente e, vencido o prazo, menciona o dono ou, sem dono, todos os advogados. Teste: testes/zap_f1339.sql.
+- F1340 (v15.94, 17/12/2026): encerramento grava advogado_id (advogadoDoCliente); motivo obrigatório no indeferimento e na desistência a partir de 01/01/2027 (painel de produção).
