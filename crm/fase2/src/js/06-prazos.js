@@ -887,8 +887,26 @@ function linhaDia(it){
   const selK = t ? "t"+t.id : tc ? "tc"+tc.id : k ? `k${k.id}|${it.selo||""}|${d}` : "";
   if(selK) _agIt.set(selK, it);
   const q = it.quem[0];
+  const caixaDia = visao==="meudia" && d===hj && (it.tc || minhaVisao()) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small>${(h=>h?`<small class="md-hora-pl">${h}</small>`:"")(horaDoItem(it))}</span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`;
+  // F1341 · a tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): círculo à esquerda, o dia (ou a hora do
+  // Meu Dia), o cliente em negrito com "o que fazer · pedido por X em dd/mm" embaixo e quem faz à direita; o clique abre a tarefa
+  if(tc && k && cli && !tc.concluida_em){
+    const tx = String(tc.titulo || textoDoAndamento(tc.andamento_id) || "");
+    const oq = tx ? tqDaAnotacao({andamentos:{texto:tx}}) : resumo;
+    const nm = id => id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
+    const juntos = [...new Set((D.tarefasPorCaso.get(k.id)||[]).filter(x=>x.andamento_id===tc.andamento_id && x.lembrar_em===tc.lembrar_em && !x.concluida_em && x.papel!=="revisa").map(x=>x.colaborador_id).concat(tc.colaborador_id))];
+    const subTf = [oq, tc.atribuido_por && tc.criado_em ? `pedido por ${nm(tc.atribuido_por)} em ${fmtBarra(dataSP(tc.criado_em)).slice(0,5)}` : "", tc.papel==="revisa" ? "revisa" : "", it.extra||""].filter(Boolean).join(" · ");
+    return `<li class="cartao pzc-lin md-lin md-tf pzc-c-${NAT_COR[nat]}${d && d<hj?" pzc-venc":""}" data-cli="${cli.id}" data-casos="${k.id}" data-tq="${tc.id}"${selK?` data-sel="${esc(selK)}"`:""}>
+    <span class="md-circ">${podeGravarCaso() ? `<button type="button" class="tq-ok md-ok${tc.colaborador_id===eu.id ? " tf-minha" : ""}" onclick="event.stopPropagation();mdConcluirTarefa('${k.id}','${tc.id}')" ${tc.repetir ? `title="Concluir esta rodada" aria-label="Concluir esta rodada da tarefa que repete"` : `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"`}></button>` : `<i aria-hidden="true"></i>`}</span>
+    ${caixaDia}
+    <span class="pzc-o"><b class="pzc-t" title="${esc(cli.nome + (oq ? " · "+oq : ""))}">${esc(cli.nome)}</b>${subTf ? `<span class="pzc-sub">${esc(subTf)}</span>` : ""}</span>
+    <span class="pzc-quem md-tf-avs">${juntos.map(avPz).join("")}</span>
+    <span class="md-est">${estrelaDaLinha(k, t, cli)}</span>
+    <span class="md-sec" hidden>${sec}</span>
+  </li>`;
+  }
   return `<li class="cartao pzc-lin md-lin pzc-c-${doc ? "ret" : NAT_COR[nat]}${d && d<hj?" pzc-venc":""}"${cli?` data-cli="${cli.id}"`:""}${k?` data-casos="${k.id}"`:""}${t?` data-tarefa="${t.id}"`:""}${tc && k && !tc.concluida_em ? ` data-tq="${tc.id}"` : ""}${pc?` data-pc="${esc((k.precaso||{}).id||k.id)}"`:""}${selK?` data-sel="${esc(selK)}"`:""}>
-    ${visao==="meudia" && d===hj && (it.tc || minhaVisao()) && chaveHora(it) ? `<span class="pzc-dia md-hora-c">${seletorHora(it)}</span>` : d ? `<span class="pzc-dia" title="${esc(fmtBarra(d))}"><b>${String(dd.getDate()).padStart(2,"0")}</b><small>${mesCurtoAno(dd)}</small>${(h=>h?`<small class="md-hora-pl">${h}</small>`:"")(horaDoItem(it))}</span>` : `<span class="pzc-dia pzc-sem" title="sem data"></span>`}
+    ${caixaDia}
     <span class="pzc-o"><b class="pzc-t" title="${esc((cli ? cli.nome : resumo) + (oque ? " · "+oque : ""))}">${esc(cli ? cli.nome : resumo)}</b>${sub ? `<span class="pzc-sub">${esc(sub)}</span>` : ""}</span>
     <span class="pzc-nat">${doc ? `<span class="pz-pill pz-pill-retorno"><i aria-hidden="true"></i>Documento</span>` : it.selo || it.fatal ? `<span class="pz-pill pz-pill-${nat}" title="${esc(it.fatal ? "Prazo fatal" : it.selo)}"><i aria-hidden="true"></i>${esc(it.fatal ? "Prazo fatal" : it.selo)}</span>` : pillNat(nat)}</span><span class="pzc-quem"${q ? ` title="${esc(q.nome)}"` : ""}>${q ? avPz(q.id) : ""}</span>
     <span class="md-est">${/* F1338 · o círculo conclui a tarefa do CRM na própria linha, para todos os atribuídos, como no Microsoft To Do */""}${tc && k && !tc.concluida_em && podeGravarCaso()

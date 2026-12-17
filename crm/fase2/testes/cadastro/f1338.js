@@ -99,10 +99,16 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("5 · Quem faz começa pela atribuição do caso (Paulo)", (await p.locator("[data-pcm=quem]:checked").evaluateAll(x => x.map(i => i.value))).join() === PAULO);
   conf("6 · a janela mostra de qual anotação a tarefa nasce", /Da anotação de Paulo/.test(await p.locator(".td-de").innerText()));
   await p.locator(".td-mods button", { hasText: "Pedir documento" }).click();
-  await p.locator(`[data-pcm=quem][value="${PAULO}"]`).uncheck(); await p.locator(`[data-pcm=quem][value="${AMANDA}"]`).check();
-  await p.locator(".td-dia", { hasText: "+7 dias" }).click();
+  const pilula = v => p.locator("label.tj-pl", { has: p.locator(`[data-pcm=quem][value="${v}"]`) });
+  await pilula(PAULO).click(); await pilula(AMANDA).click();
+  await p.locator(".td-dia", { hasText: /^\+7 ·/ }).click();
   const sete = await p.evaluate(() => maisDias(7));
-  conf("7 · +7 dias põe a data e a frase diz quem faz e que recebe o aviso", (await p.inputValue("[data-pcm=data]")) === sete && /^Amanda faz em .*recebe o aviso agora\.$/.test(await p.locator(".td-frase").innerText()));
+  conf("7 · +7 põe a data e a frase diz quem faz, o dia e que recebe o aviso", (await p.inputValue("[data-pcm=data]")) === sete && /^Amanda faz \S+ \d\d\/\d\d e recebe aviso agora\.$/.test(await p.locator(".td-frase").innerText()));
+  // 37 · a janela segue o desenho do protótipo: rótulo, pílulas de modelo, quem faz e quando, Mais fechado, botão Criar
+  conf("37 · janela do protótipo: O que fazer, pílulas, Quem faz e Quando em pílulas, Mais recolhido e Criar",
+    await p.locator(".td-jan .tj-rot", { hasText: "O que fazer" }).count() === 1 && await p.locator(".td-jan .td-mods .tj-pl").count() >= 3
+    && await p.locator(".td-jan label.tj-pl:has([data-pcm=quem]:checked)").count() === 1 && (await p.locator(".td-jan .td-dia").allInnerTexts()).map(t => t.split(" ·")[0]).join("|") === "Hoje|Amanhã|+3|+7"
+    && await p.locator(".td-jan details.tj-mais:not([open])").count() === 1 && (await p.locator("#pcm-ok").innerText()).trim() === "Criar");
   await p.screenshot({ path: path.join(OUT, "1-janela.png") });
   await p.fill("[data-pcm=oque]", "Pedir o relatório do ortopedista");
   const nA = T.andamentos.length, nT = T.andamento_tarefas.length;
@@ -114,7 +120,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 10-12 · a tarefa à vista: selo sob a anotação e linha do cartão com o círculo
   const selo = nota(p, aP).locator(".db-tf");
-  conf("10 · o selo da tarefa aparece sob a anotação, com data e inicial", await selo.count() === 1 && /Pedir o relatório do ortopedista · \d\d\/\d\d · A/.test(await selo.innerText()));
+  conf("10 · o selo da tarefa aparece sob a anotação, com data, inicial e o que fazer", await selo.count() === 1 && /^Tarefa · \d\d\/\d\d ·\s*A\s*Pedir o relatório do ortopedista$/.test((await selo.innerText()).trim()));
   conf("11 · o cartão Prazos e tarefas mostra a tarefa com o círculo de concluir", await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).count() === 1);
   // a anotação com tarefa aberta de outra pessoa não se apaga
   const nEx = T.andamentos.filter(a => a.excluir).length, nDel = T.andamentos.length;
@@ -124,7 +130,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 13-15 · o selo abre o painel da tarefa; a Amanda muda a data e o Paulo é avisado
   await selo.click(); await p.waitForSelector("#pcli"); await p.waitForTimeout(400);
-  conf("13 · o selo abre o painel com Concluir e os atalhos Hoje, Amanhã e +7 dias", await p.locator("#pcli [data-pc=concluir]").count() === 1 && (await p.locator("#pcli [data-pc=dia]").allInnerTexts()).join("|") === "Hoje|Amanhã|+7 dias");
+  conf("13 · o selo abre o painel da tarefa com Concluir, os atalhos Hoje, Amanhã e +7 e o Responder", await p.locator("#pcli .pcl-tf [data-pc=concluir]").count() === 1 && (await p.locator("#pcli [data-pc=dia]").allInnerTexts()).map(t => t.split(" ·")[0]).join("|") === "Hoje|Amanhã|+7" && await p.locator("#pcli .pcl-tf .pcl-rsp-tx").count() === 1);
   await p.evaluate(a => { eu = D.colPorId.get(a); }, AMANDA);   // a partir daqui, quem usa é a Amanda
   let nM = T.mencoes.length;
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(700);
@@ -137,14 +143,17 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   if(!(await p.locator("#pcli").count())){ await nota(p, aP).locator(".db-tf").first().click(); await p.waitForSelector("#pcli"); await p.waitForTimeout(400); }
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(700);
   nM = T.mencoes.length;
-  await p.locator("#pcli .pcl-rsp-bt").click(); await p.fill("#pcli .pcl-rsp-tx", "Relatório pedido ao consultório.");
-  await p.locator("#pcli .pcl-rsp button", { hasText: "Anotar" }).click(); await p.waitForTimeout(600);
+  await p.fill("#pcli .pcl-rsp-tx", "Relatório pedido ao consultório.");
+  await p.locator("#pcli [data-pc=resp-anotar]").click(); await p.waitForTimeout(900);
   conf("16 · a resposta avisa o Paulo (↩) e a tarefa segue aberta", T.mencoes.slice(nM).some(m => m.para_id === PAULO && /^↩ Amanda respondeu/.test(m.texto)) && !novas[0].concluida_em);
+  conf("38 · a resposta aparece na conversa do painel", /Relatório pedido ao consultório\./.test(await p.locator("#pcli .pcl-tf-conv").innerText().catch(() => "")));
+  await p.screenshot({ path: path.join(OUT, "4-painel.png") });
   await p.locator("#pcli [data-pc=fechar]").click(); await p.waitForTimeout(300);
 
   // 17-18 · o círculo da linha conclui e avisa o autor
   nM = T.mencoes.length;
   await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
+  await p.screenshot({ path: path.join(OUT, "5-concluir.png") });
   await p.fill("[data-pcm=resultado]", "Relatório chegou"); await p.click("#pcm-ok"); await p.waitForTimeout(900);
   conf("17 · o círculo conclui a tarefa", !!novas[0].concluida_em);
   conf("18 · o Paulo recebe o aviso ✔ com o resultado", T.mencoes.slice(nM).some(m => m.para_id === PAULO && /^✔ Amanda concluiu.*Relatório chegou/.test(m.texto)));
@@ -153,10 +162,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("29 · o Desfazer da conclusão reabre a tarefa e retira o aviso ✔", !novas[0].concluida_em && !T.mencoes.some(m => m.para_id === PAULO && /^✔ Amanda concluiu/.test(m.texto)));
   await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).click(); await p.waitForSelector("#pcm-ok");
   await p.click("#pcm-ok"); await p.waitForTimeout(900);
-  conf("19 · o selo sob a anotação passa a concluído", /✔/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
+  conf("19 · o selo sob a anotação passa a concluído", /Concluída/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
   // 30 · depois de recarregar (a memória traz apenas as abertas), o selo concluído vem do cartão
   await p.evaluate(kid => { D.tarefasPorCaso.set(kid, (D.tarefasPorCaso.get(kid) || []).filter(t => !t.concluida_em)); return tqCarregar(D.casoPorId.get(kid)); }, k.id); await p.waitForTimeout(400);
-  conf("30 · recarregadas as tarefas, o selo concluído continua sob a anotação", /✔/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
+  conf("30 · recarregadas as tarefas, o selo concluído continua sob a anotação", /Concluída/.test(await nota(p, aP).locator(".db-tf").innerText().catch(() => "")));
   await p.evaluate(a => { eu = D.colPorId.get(a); }, PAULO);
 
   // 20-21 · nível 3 da recepção: o próprio círculo à vista, o dos outros escondido
@@ -164,12 +173,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const vis = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => getComputedStyle(e).display !== "none"), sel);
   await p.evaluate(() => document.documentElement.setAttribute("data-so-anotacao", ""));
   conf("20 · no nível 3 o círculo da própria tarefa fica à vista (tf-minha)", (await vis(`.tq-it[data-tq="${tH1.id}"] .tq-ok.tf-minha`)).join() === "true");
-  conf("21 · no nível 3 o Abrir do cartão segue à vista", (await vis(`.tq-it[data-tq="${tH1.id}"] .btn-mini`)).some(Boolean));
+  conf("21 · no nível 3 a linha do cartão segue à vista e abre a tarefa", (await vis(`.tq-it[data-tq="${tH1.id}"][role=button]`)).join() === "true" && /tqAbrir/.test(await p.locator(`.tq-it[data-tq="${tH1.id}"]`).getAttribute("onclick")));
   await p.evaluate(() => document.documentElement.removeAttribute("data-so-anotacao"));
   // 27 · a recepção conclui sem escolher data do próximo passo (F1224)
   await p.evaluate(async ([m, pa]) => { await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: true, onda: 6, v: 2, niveis: { [m]: 3, [pa]: 4 } })); eu = { ...D.colPorId.get(m), cargo: "recepcao" }; tqPedirPasso({ desc: "Ligar" }); }, [MARCOS, PAULO]);
   await p.waitForSelector("#pcm-ok");
-  conf("27 · na recepção a conclusão não oferece data de próximo passo", await p.evaluate(() => soAnotacao()) && await p.locator("#modal .tq-passo").count() === 0 && await p.locator("#modal [data-pcm=resultado]").count() === 1);
+  conf("27 · na recepção a conclusão não oferece data de próximo passo", await p.evaluate(() => soAnotacao()) && await p.locator("#modal .tq-passo, #modal .td-px").count() === 0 && await p.locator("#modal [data-pcm=resultado]").count() === 1);
   await p.click("#pcm-nao"); await p.waitForTimeout(200);
   await p.evaluate(async pa => { await guardarCfgApp("crm_transicao", JSON.stringify({ ligada: false })); eu = D.colPorId.get(pa); }, PAULO);
 
@@ -177,6 +186,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => { fecharFicha && fecharFicha(false); visao = "meudia"; render(); }); await p.waitForTimeout(700);
   const md = p.locator(`.md-lin .md-ok[onclick*="${tH1.id}"]`);
   conf("22 · a linha do Meu Dia traz o círculo da tarefa do CRM", await p.locator(".md-lin .md-ok").count() >= 1);
+  conf("39 · a linha do Meu Dia segue o protótipo: cliente em negrito e embaixo o que fazer com quem pediu", /pedido por/.test(await p.locator(`.md-lin.md-tf[data-tq="${tH1.id}"] .pzc-sub`).innerText().catch(() => "")));
   await p.screenshot({ path: path.join(OUT, "3-meudia.png") });
   const nA2 = T.andamentos.length;
   await md.click(); await p.waitForTimeout(1200);
@@ -188,8 +198,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("31 · o Desfazer do Meu Dia reabre as linhas do Paulo e da Amanda", !tH1.concluida_em && !tH2.concluida_em);
   // 36 · a linha do Meu Dia abre o painel em modo tarefa: anotação de origem, Responder e troca de data
   await p.evaluate(() => { localStorage.setItem("crm_painel_cli", "1"); render(); }); await p.waitForTimeout(600);
-  await p.locator(`.md-lin[data-tq="${tH1.id}"] .pzc-t`).click(); await p.waitForSelector("#pcli .pcl-rsp-bt", { timeout: 5000 }).catch(() => {});
-  const temRsp = await p.locator("#pcli .pcl-rsp-bt").count() === 1;
+  await p.locator(`.md-lin[data-tq="${tH1.id}"] .pzc-t`).click(); await p.waitForSelector("#pcli .pcl-rsp-tx", { timeout: 5000 }).catch(() => {});
+  const temRsp = await p.locator("#pcli .pcl-tf .pcl-rsp-tx").count() === 1;
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(800);
   conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === iso(1) && tH2.lembrar_em === iso(1));
   await p.evaluate(() => { fecharPainelCli(); localStorage.removeItem("crm_painel_cli"); });

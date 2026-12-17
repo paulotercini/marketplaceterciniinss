@@ -1106,15 +1106,17 @@ function dbTarefasDoCaso(k){
   for(const t of D.tarefasPorCaso.get(k.id)||[]) m.set(t.id, t);
   return [...m.values()];
 }
+// F1341 · a faixa da tarefa sob a anotação, no desenho do protótipo: "Tarefa · 18/12 · [A] o que fazer"; concluída, verde com ✓
 function dbTfsHtml(k, notaId, notas){
   const ts = dbTarefasDoCaso(k);
   return notas.filter(a=>a.responde_a===notaId && /^↳ /.test(a.texto||"")).map(f=>{
     const g = ts.filter(t=>t.andamento_id===f.id && t.papel!=="revisa"); if(!g.length) return "";
     const ab = g.filter(t=>!t.concluida_em), vale = ab.length ? ab : g, d = vale[0].lembrar_em || "";
-    const inis = [...new Set(vale.map(t=>(D.colPorId.get(t.colaborador_id)||{}).inicial).filter(Boolean))].join("");
-    const txt = `${String(f.texto).slice(2, 90)}${d ? ` · ${fmtBarra(d).slice(0,5)}` : ""}${inis ? ` · ${inis}` : ""}`;
-    return ab.length ? `<button type="button" class="db-tf${d && d<hoje() ? " venc" : ""}" onclick="tqAbrirTarefa('${k.id}','${ab[0].id}')" title="Abrir a tarefa">↳ ${esc(txt)}</button>`
-      : `<span class="db-tf feito" title="Tarefa concluída">✔ ${esc(txt)}</span>`;
+    const avs = [...new Set(vale.map(t=>t.colaborador_id).filter(Boolean))].map(tqAvatar).join("");
+    const txt = tqDaAnotacao({andamentos:f});
+    const corpo = `${d ? ` · ${fmtBarra(d).slice(0,5)}` : ""} · <span class="db-tf-avs">${avs}</span><span class="db-tf-tx">${esc(txt)}</span>`;
+    return ab.length ? `<button type="button" class="db-tf${d && d<hoje() ? " venc" : ""}" onclick="tqAbrirTarefa('${k.id}','${ab[0].id}')" title="Abrir a tarefa">Tarefa${corpo}</button>`
+      : `<span class="db-tf feito" title="Tarefa concluída">✓ Concluída${corpo}</span>`;
   }).join("");
 }
 function dbTarefasDaNota(k, x, notas){
@@ -1322,7 +1324,10 @@ async function pcliMontar(){
   const dado = (rot, val, extra="") => `<div class="pcl-d"><span class="pcl-r">${rot}</span><span class="pcl-v">${val}</span>${extra}</div>`;
   const tipo = !it ? "" : it.fatal ? "Prazo fatal" : it.selo==="Volta à fila" ? "Prazo do Microsoft To Do" : it.selo || "Prazo do Microsoft To Do";
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))], ["+7 dias", maisDias(7)]];   // F1338 · +7 dias
-  p.innerHTML = `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
+  // F1341 · a tarefa do CRM abre o painel próprio do protótipo aprovado: Tarefa no topo, com Concluir, Data e Responder;
+  // o cliente, quem faz, a lista e as anotações seguem abaixo. O prazo fatal e a data do To Do continuam no quadro Prazo
+  const tf = !!(tq && it && it.tc && (it.tc.ids||[]).length), rasc = tf ? ((p.querySelector(".pcl-tf .pcl-rsp-tx")||{}).value||"") : "";
+  p.innerHTML = `${tf ? pclTarefa(tq, it, mov) : `<div class="pcl-topo"><button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>`}
     <section class="pcl-cx pcl-cab"><div class="pcl-nl"><span class="avatar pcl-av" style="--av:${corDoNome(cli.nome)}">${esc(cli.nome[0])}</span><button type="button" class="pcl-nome" data-pc="nome" title="Copiar o nome">${esc(cli.nome)}</button>
       ${/* F676 · o WhatsApp à esquerda do Abrir; o telefone saiu do painel (pedido do Paulo, 21.11.2026) */""}<span class="pcl-acoes">${/* F1007 · a ⭐ entre o nome e o WhatsApp (pedido do Paulo, 03.12.2026) */""}${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${estrelaCliAcesa(cli.id)?" on":""}" data-pc="estrela" title="Importante" aria-label="Importante" aria-pressed="${estrelaCliAcesa(cli.id)}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}${tel ? `<button type="button" class="pcl-ic pcl-zap" data-pc="zap" title="Abrir o WhatsApp">${iconeFonte("zap")}<span class="sr-only">WhatsApp</span></button>` : ""}${/* F875/F880 · a Pasta ao lado do WhatsApp, também no celular (pedido do Paulo, 29.11.2026) */""}<button type="button" class="pcl-ic pcl-pasta" data-pc="pasta" title="${celular() ? "Abrir a pasta do cliente no Google Drive" : "Abrir a pasta do cliente no Windows Explorer"}">${CAD_IC.pasta}<span class="sr-only">Pasta</span></button><button type="button" class="btn-mini forte" data-pc="ficha" title="Abrir a ficha">Abrir</button></span></div>
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
@@ -1331,11 +1336,11 @@ async function pcliMontar(){
       ${dado("Senha do Meu INSS", `<span class="pcl-senha">••••••</span>`, `<button type="button" class="pcl-ic" data-pc="senha" aria-label="Mostrar a senha do Meu INSS" title="Mostrar a senha">👁</button>`)}
       ${parceriaDe(cli, ks) ? dado("Parceria", esc(parceriaDe(cli, ks))) : ""}
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
-    ${it ? `<section class="pcl-cx"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}${tq && it.tc && (it.tc.ids||[]).length && podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${it.tc.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!it.tc.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}</h3>
+    ${it && !tf ? `<section class="pcl-cx"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}${tq && it.tc && (it.tc.ids||[]).length && podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${it.tc.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!it.tc.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
       ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
-    ${tq ? pclOrigem(tq) : ""}
+    ${tq && !tf ? pclOrigem(tq) : ""}
     ${tq && k && podeGravarCaso() ? `<section class="pcl-cx"><h3>Lista</h3><div class="pcl-listas" role="group" aria-label="Mover o caso para a lista">${LISTAS_MOVER.map(([l])=>`<button type="button" class="esp-it${listaDe(k)===l ? " on" : ""}" data-pc="lista" data-l="${esc(l)}" aria-pressed="${listaDe(k)===l}">${esc(l)}</button>`).join("")}</div></section>` : ""}
     ${k && datasTodoHtml(k) ? `<section class="pcl-cx pcl-todo"><h3>Microsoft To Do</h3>${datasTodoHtml(k)}</section>` : ""}
     ${!it ? `<section class="pcl-cx"><h3>Prazo</h3><p class="pcl-venc">Sem prazo</p></section>` : ""}
@@ -1350,6 +1355,12 @@ async function pcliMontar(){
       <div class="pcl-tl">${(n=>n.length ? n.map(a=>`<div class="pcl-ult">${pclNota({texto:a.texto, criado_em:a.em, autor_id:a.autor_id}, 1000)}</div>`).join("") : `<div class="pcl-ult">Sem anotação da equipe.</div>`)(((cli.campos||{}).atendimento||[]).slice(-5).reverse())}</div></section>`}`;
   Object.assign(p, {_it:it, _el:el, _atual:atr[0]||""});
   if(tq) pclBuscarOrigem(tq);
+  if(tf){
+    pclTfCarregar(tq);
+    const tx = p.querySelector(".pcl-tf .pcl-rsp-tx"), di = p.querySelector(".pcl-tf-data");
+    if(tx){ tx.value = rasc; tx.onkeydown = e=>{ if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); pcliResponder(p, false); } }; }
+    if(di) di.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(di.value) && di.value>=hoje()) pcliReagendar(p, di.value); };
+  }
   ligarMiniCal(p.querySelector(".mcal"), d => pcliReagendar(p, d));
   p.onclick = e => { const b = e.target.closest("[data-pc]"); if(b){ e.stopPropagation(); pcliAcao(p, b, cli); } };
   const cid = cli.id;
@@ -1437,6 +1448,7 @@ async function pcliAcao(p, b, cli){
   if(a==="senha"){ const cr = await senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha"); if(!cr) return aviso("Sem senha do Meu INSS na ficha");
     if(s.dataset.vis){ return copiar(cr.valor, "Senha copiada 📋"); } s.textContent = cr.valor; s.dataset.vis = 1; b.title = "Copiar a senha"; return; }
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
+  if(a==="outra"){ const di = p.querySelector(".pcl-tf-data"); if(di){ di.hidden = false; di.focus(); try{ di.showPicker(); }catch(e){} return; } }
   if(a==="outra") return p.classList.toggle("pcl-cal-on"); // F664 · no celular o calendário só abre pelo Outra
   if(a==="dia") return pcliReagendar(p, b.dataset.data);
   if(a==="para" && !(p._it && p._it.k)){   // F1003 · cliente sem caso: a atribuição fica em clientes.campos.atribuido
@@ -1504,7 +1516,7 @@ async function pcliResponder(p, concluir){
     if(txt){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); }
       if(!concluir) tqAvisarAutor(k, tq.r, `↩ ${(eu.nome||"").split(" ")[0]} respondeu na tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${txt.slice(0,200)}`); }   // F1338
     if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true, !!txt); }
-    else { aviso("Resposta anotada", false); repintaExt(k); pcliMontar(); }
+    else { tq.conv = null; const tx = p.querySelector(".pcl-rsp-tx"); if(tx) tx.value = ""; aviso("Resposta enviada", false); repintaExt(k); pcliMontar(); }
     return;
   }
   if(!concluir){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); } aviso("Resposta anotada", false); repintaExt(k); return pcliMontar(); }
@@ -1541,8 +1553,48 @@ async function pcliAtribTarefa(id){
   const kc = D.casoPorId.get(tq.casoId); if(kc) await tqCarregar(kc); pcliMontar();
 }
 async function pcliReagendar(p, d){ const tc0 = _pcli && _pcli.tq && p._it && p._it.tc, antes = tc0 && tc0.lembrar_em;
-  let av = null;
-  await extReagendar(p, d, ()=>tqApagarAviso(av));
-  if(tc0 && p._it.k && antes!==tc0.lembrar_em) av = tqAvisarAutor(p._it.k, tc0, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(p._it.k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(d)}: ${String(tc0.desc||"").slice(0,120)}`);   // F1338
+  // F1341 · o texto já escrito no Responder vira o motivo da data nova, na conversa da tarefa e no aviso a quem pediu
+  const tq = _pcli && _pcli.tq, tx = tc0 && p.querySelector(".pcl-tf .pcl-rsp-tx"), mot = tx ? tx.value.trim() : "";
+  let av = null, desfazNota = null;
+  await extReagendar(p, d, ()=>{ tqApagarAviso(av); if(desfazNota) desfazNota(); });
+  if(tc0 && p._it.k && antes!==tc0.lembrar_em){
+    av = tqAvisarAutor(p._it.k, tc0, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(p._it.k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(d)}${mot ? ` (motivo: ${mot.slice(0,120)})` : ""}: ${String(tc0.desc||"").slice(0,120)}`);   // F1338
+    if(mot && tq) try{ desfazNota = await notaNoCaso(p._it.k, `🗓 Data mudada de ${fmtBarra(antes).slice(0,5)} para ${fmtBarra(d).slice(0,5)}. Motivo: ${mot}`, tq.a && tq.a.id); tq.conv = null; tx.value = ""; }catch(e){}
+  }
   if(_pcli && _pcli.tq && p._it && p._it.k) await tqCarregar(p._it.k); if(p._it && p._it.tc) p._it.data = p._it.tc.lembrar_em; else if(p._it && p._it.k && _pcli && _pcli.tq && !p._it.fatal) p._it.data = p._it.k.prazo || p._it.data; pcliMontar(); }   // a data da tarefa mudou: o painel mostra a nova
+// F1341 · o painel da tarefa do CRM no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026)
+function pclTarefa(tq, it, mov){
+  const r = it.tc, d = it.data, a = tq.a, mae = tq.mae;
+  const nome = id => id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
+  const pediu = r.atribuido_por && r.atribuido_por!==eu.id ? nome(r.atribuido_por) : "";
+  const vale = r.repetir ? "vale para a sua rodada" : `vale para ${[...new Set(r.quem)].map(nome).join(" e ")}`;
+  const dl = x => `${tdSem(x)} ${fmtBarra(x).slice(0,5)}`, hora = ts => new Date(ts).toLocaleTimeString("pt-BR",{hour:"2-digit", minute:"2-digit", timeZone:"America/Sao_Paulo"});
+  const ctx = mae || (a && !/^↳ /.test(a.texto||"") ? a : null);   // a anotação que é a própria tarefa aparece uma vez, inteira
+  const meta = [r.atribuido_por && r.criado_em ? `Pedido por ${nome(r.atribuido_por)} em ${fmtBarra(dataSP(r.criado_em)).slice(0,5)}` : "", mae ? `da anotação de ${fmtBarra(dataSP(mae.criado_em)).slice(0,5)}` : ""].filter(Boolean).join(" · ");
+  const op = [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7", maisDias(7)]];
+  const fala = c => { const au = D.colPorId.get(c.autor_id);
+    return `<div class="pcl-tf-fala"><span class="pcl-tf-quem">${esc(fmtBarra(dataSP(c.criado_em)).slice(0,5))} ${hora(c.criado_em)} · ${esc(au ? au.nome.split(" ")[0] : "Equipe")}</span>${esc(c.texto||"")}</div>`; };
+  return `<section class="pcl-cx pcl-tf" aria-label="Tarefa">
+    <div class="pcl-tf-cab"><h3>Tarefa</h3>${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${r.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}<button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
+    ${meta ? `<p class="pcl-tf-meta">${esc(meta)}</p>` : ""}
+    <div class="pcl-tf-ped">${ctx && ctx===a ? `<b>${esc(String(a.texto||"").slice(0,400))}</b>` : `<b>${esc(r.desc||"Tarefa")}</b>${ctx ? `<span>${esc(String(ctx.texto||"").slice(0,400))}</span>` : ""}`}</div>
+    ${podeGravarCaso() ? `<div class="pcl-tf-lin"><button type="button" class="adr-bt adr-primario pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">✓ Concluir</button><span class="pcl-tf-cinza">${esc(vale)}</span></div>` : ""}
+    <div class="pcl-tf-lin pcl-dias"><span class="pcl-tf-rot${d && d<hoje() ? " venc" : ""}">Data: ${d ? dl(d) : "sem data"}</span>${mov ? op.map(([rot, x])=>`<button type="button" class="pcl-pl" data-pc="dia" data-data="${x}" title="${fmtBarra(x)}">${rot} · ${dl(x)}</button>`).join("")
+      + `<button type="button" class="pcl-pl pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button><input type="date" class="pcl-tf-data" min="${hoje()}" hidden aria-label="Outra data">` : ""}</div>
+    <div class="pcl-tf-conv">${tq.conv ? (tq.conv.length ? tq.conv.map(fala).join("") : `<p class="pcl-tf-vazio">Sem respostas ainda.</p>`) : `<span class="sk" style="height:14px"></span>`}</div>
+    ${podeGravarCaso() ? `<textarea class="ae-nota pcl-rsp-tx" rows="2" placeholder="Responder${pediu ? ` a ${esc(pediu)}` : ""}… (Ctrl+Enter envia)" aria-label="Responder na tarefa"></textarea>
+    <div class="pcl-tf-lin"><span class="pcl-tf-cinza">Use @${esc(pediu || "Paulo")} para pedir ajuda.</span><button type="button" class="adr-bt pcl-tf-resp" data-pc="resp-anotar">Responder</button></div>` : ""}
+  </section>`;
+}
+// a conversa da tarefa: as respostas à linha "↳" (ou à anotação que é a tarefa) e a anotação de origem, buscadas uma vez
+async function pclTfCarregar(tq){
+  if(!tq.a || tq.conv || tq.convBusca) return;
+  const mae = /^↳ /.test(tq.a.texto||"") ? tq.a.responde_a : null;
+  tq.convBusca = true;
+  const rs = await api(`/rest/v1/andamentos?select=id,texto,criado_em,autor_id,responde_a&excluir=not.is.true&or=(responde_a.eq.${tq.a.id}${mae ? `,id.eq.${mae}` : ""})&order=criado_em`).catch(()=>null);
+  tq.convBusca = false;
+  tq.mae = (mae && rs && rs.find(x=>x.id===mae)) || null;
+  tq.conv = (rs||[]).filter(x=>x.responde_a===tq.a.id && !/^↳ /.test(x.texto||""));
+  if(_pcli && _pcli.tq===tq) pcliMontar();
+}
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _pcli && !modalAberto()) fecharPainelCli(); });
