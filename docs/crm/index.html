@@ -8345,16 +8345,16 @@ html[data-tema="v10"] .v10-marca{display:flex;align-items:center;gap:8px;white-s
 html[data-tema="v10"] .v10-marca::before{content:"";flex:none;width:30px;height:24px;background:var(--marca-logo) center/contain no-repeat}
 /* ══ F1343 · grupo de botões (Button Group do BoardUI, adaptado; pedido do Paulo, 17.12.2026) ══
    botões secundários vizinhos num só controle: borda comum, divisória fina, apenas os cantos externos arredondados */
-html[data-tema="v10"] .bgrupo{display:inline-flex;align-items:stretch;flex:none;isolation:isolate;overflow:hidden;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);box-shadow:var(--sombra-painel)}
-html[data-tema="v10"] .bgrupo > button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;margin:0;padding:0 12px;border:0;border-radius:0;background:var(--p-branco);color:var(--texto);font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
-html[data-tema="v10"] .bgrupo > button ~ button{border-left:1px solid var(--borda)}
-html[data-tema="v10"] .bgrupo > button[aria-pressed="true"]{background:var(--sist-f);color:var(--azul-escuro);font-weight:600}
-html[data-tema="v10"] .bgrupo > button:disabled{cursor:not-allowed;color:var(--cinza-claro);background:var(--p-branco)}
-html[data-tema="v10"] .bgrupo > button:focus-visible{position:relative;z-index:calc(var(--z-pagina) + 1);outline:2px solid var(--sist);outline-offset:-2px}
-@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .bgrupo > button:not(:disabled):not([aria-pressed="true"]):hover{background:var(--lateral-hover)}}
-@media (pointer:coarse){html[data-tema="v10"] .bgrupo > button{min-height:44px}}
-html[data-tema="v10"] .caso-arq .arq-cab .bgrupo{margin-left:auto}
-html[data-tema="v10"] .aq-nav .bgrupo > button{min-width:32px;padding:0 10px;font-size:16px}
+.bgrupo{display:inline-flex;align-items:stretch;flex:none;isolation:isolate;overflow:hidden;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);box-shadow:var(--sombra-painel)}
+.bgrupo > button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;margin:0;padding:0 12px;border:0;border-radius:0;background:var(--p-branco);color:var(--texto);font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.bgrupo > button ~ button{border-left:1px solid var(--borda)}
+.bgrupo > button[aria-pressed="true"]{background:var(--sist-f,var(--p-vermelho-2));color:var(--azul-escuro);font-weight:600}
+.bgrupo > button:disabled{cursor:not-allowed;color:var(--cinza-claro);background:var(--p-branco)}
+.bgrupo > button:focus-visible{position:relative;z-index:calc(var(--z-pagina) + 1);outline:2px solid var(--sist,var(--azul));outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.bgrupo > button:not(:disabled):not([aria-pressed="true"]):hover{background:var(--lateral-hover,var(--p-cinza-2))}}
+@media (pointer:coarse){.bgrupo > button{min-height:44px}}
+.caso-arq .arq-cab .bgrupo{margin-left:auto}
+.aq-nav .bgrupo > button{min-width:32px;padding:0 10px;font-size:16px}
 </style>
 </head>
 <body>
