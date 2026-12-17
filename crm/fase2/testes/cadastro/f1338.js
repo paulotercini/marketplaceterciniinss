@@ -351,6 +351,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   const f57 = await p.evaluate(() => ({ painel: !!document.getElementById("pcli"), ficha: !!clienteAberto }));
   conf("57 · o Esc fecha só o painel, sem fechar a ficha", !f57.painel && f57.ficha); if (f57.painel || !f57.ficha) console.log("f57", JSON.stringify(f57));
+  // 60 · o Esc de um campo em edição (que trata o próprio Esc) não fecha o painel
+  await p.locator(F9 + " .tq-dsc").focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(600);
+  await p.evaluate(() => { const i = document.createElement("input"); i.id = "t60"; i.onkeydown = e => { if (e.key === "Escape") { e.stopPropagation(); i.dataset.esc = "1"; } };
+    document.querySelector(".ficha, #ficha, main, body").appendChild(i); i.focus(); });
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  const f60 = await p.evaluate(() => ({ painel: !!document.getElementById("pcli"), campo: document.getElementById("t60")?.dataset.esc === "1" }));
+  conf("60 · o Esc do campo em edição fica com o campo e o painel segue aberto", f60.painel && f60.campo);
+  await p.evaluate(() => { document.getElementById("t60")?.remove(); fecharPainelCli(); });
   // 58 · Ctrl+Enter duas vezes grava uma resposta só
   await p.locator(F9 + " .tq-dsc").focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(600);
   const n58 = T.andamentos.length;
@@ -358,6 +366,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForTimeout(900);
   conf("58 · dois envios seguidos do Responder gravam uma resposta só", T.andamentos.length - n58 === 1 && T.andamentos.filter(x => x.texto === "Resposta única").length === 1);
   await p.evaluate(() => fecharPainelCli());
+  // 61 · concluir de novo a tarefa já concluída (segundo clique antes do redesenho) não grava outra conclusão
+  const n61 = T.andamentos.length;
+  await p.evaluate(async kid => { await tqCarregar(D.casoPorId.get(kid)); await concluirDeVez("f0000000-0000-0000-0000-0000000000f9", ""); await concluirDeVez("f0000000-0000-0000-0000-0000000000f9", ""); }, k.id);
+  await p.waitForTimeout(500);
+  const c61 = T.andamento_tarefas.find(x => x.id === "f0000000-0000-0000-0000-0000000000f9");
+  conf("61 · a segunda conclusão da mesma tarefa não grava nada", !!(c61 && c61.concluida_em) && T.andamentos.length - n61 <= 1);
+  if (!(c61 && c61.concluida_em) || T.andamentos.length - n61 > 1) console.log("t61", !!(c61 && c61.concluida_em), T.andamentos.length - n61);
   // 59 · o clique duplo no + Tarefa do WhatsApp grava uma anotação só; cancelar a janela avisa que o retorno não foi criado
   const n59 = T.andamentos.filter(x => /^WhatsApp · manual/.test(x.texto || "")).length;
   await p.evaluate(kid => { window.repintarAnotZap = () => {};

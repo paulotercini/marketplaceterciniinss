@@ -1304,6 +1304,10 @@ function loteData(){
   // a linha do Meu Dia e do Planejado leva o próprio item; a das listas, a volta à fila ou o retorno do To Do do caso
   _reagVenc = [..._sel.values()].flatMap(x=>x.it ? [x.it] : x.casos.map(id=>D.casoPorId.get(id)).filter(k=>k && k.prazo).map(k=>({k, data:k.prazo,
     selo:((k.ronda||{}).despacho||{}).prazo===k.prazo ? "Volta à fila" : prazoEhRetorno(k) ? "Prazo do Microsoft To Do" : null})));
+  // F1341 · a recepção e o estagiário não reagendam a tarefa do CRM (protótipo aprovado): ela fica fora do lote
+  if(soAnotacao()){ const n0 = _reagVenc.length; _reagVenc = _reagVenc.filter(it=>!it.tc);
+    if(!_reagVenc.length) return aviso("A data da tarefa é trocada por quem a pediu");
+    if(_reagVenc.length<n0) aviso("As tarefas do CRM ficaram fora: a data delas é trocada por quem as pediu", false); }
   reagendarVencidas(true);
 }
 // F382 (12.40) · a carga de prazos por pessoa nos próximos 7 dias, no alto do Planejado (ideia do Lovable aprovada pelo

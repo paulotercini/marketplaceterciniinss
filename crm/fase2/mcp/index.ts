@@ -542,7 +542,11 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       if (!/PGRST204|42703|does not exist|schema cache/i.test(String(e?.message ?? e))) throw e;
       return db("andamento_tarefas", linhas.map(({ caminho: _c, ...l }) => l));
     }); }
-    catch (e) { return texto(`A anotação foi gravada, mas a tarefa não entrou na agenda (${(e as Error).message}). Crie a tarefa pelo CRM.`); }
+    catch (e) {
+      // F1341 · o "↳" nasceu só para a tarefa: sem ela, sai também (como no CRM), para o "Crie pelo CRM" não deixar um "↳" órfão
+      if (mae) { await db(`andamentos?id=eq.${a.id}`, {}, "DELETE").catch(() => null); return texto(`A tarefa não entrou na agenda (${(e as Error).message}); nada foi gravado. Crie a tarefa pelo CRM.`); }
+      return texto(`A anotação foi gravada, mas a tarefa não entrou na agenda (${(e as Error).message}). Crie a tarefa pelo CRM.`);
+    }
     let fim = "";
     if (velha) {   // todas as linhas da tarefa antiga (uma por atribuído)
       const agora = new Date().toISOString();

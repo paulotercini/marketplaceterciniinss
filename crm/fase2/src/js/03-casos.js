@@ -1532,7 +1532,9 @@ async function pcliResponder0(p, concluir, tq){
   if(!concluir && !txt) return aviso("Escreva a resposta");
   if(tq.it.tc){   // a tarefa do CRM: a resposta fica ligada à anotação e a tarefa se conclui pela linha do cartão (com Desfazer)
     if(txt){ try{ await notaNoCaso(k, txt, andId); }catch(e){ return aviso("Não gravou: tente de novo"); }
-      if(!concluir) tqAvisarAutor(k, tq.r, `↩ ${(eu.nome||"").split(" ")[0]} respondeu na tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${txt.slice(0,200)}`); }   // F1338
+      // quem já mencionou o autor (@Nome) não gera o segundo aviso: a menção já o avisa
+      const au = ((D.colPorId.get(tq.r.atribuido_por)||{}).nome||"").split(" ")[0], jaMenc = au && txt.toLowerCase().includes("@"+au.toLowerCase());
+      if(!concluir && !jaMenc) tqAvisarAutor(k, tq.r, `↩ ${(eu.nome||"").split(" ")[0]} respondeu na tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${txt.slice(0,200)}`); }   // F1338
     if(concluir){ fecharPainelCli(); await tqConcluir(tq.casoId, tq.r.id, true, !!txt); }
     else { tq.conv = null; const tx = p.querySelector(".pcl-rsp-tx"); if(tx) tx.value = ""; aviso("Resposta enviada", false); repintaExt(k); pcliMontar(); }
     return;
@@ -1619,6 +1621,7 @@ async function pclTfCarregar(tq){
   tq.conv = rs.filter(x=>x.responde_a===tq.a.id && !/^↳ /.test(x.texto||""));
   if(_pcli && _pcli.tq===tq) pcliMontar();
 }
-// F1341 · na captura e engolindo a tecla: o Esc do painel não fecha a ficha do cliente junto (o ⋯ aberto tem o Esc dele)
-document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || !_pcli || modalAberto() || document.querySelector("details.tl-mais[open]")) return;
-  e.stopImmediatePropagation(); e.preventDefault(); fecharPainelCli(); }, true);
+// F1341 · o Esc do painel não fecha a ficha do cliente junto: este ouvinte vem antes do da ficha (41-agenda) e engole a tecla.
+// Na bolha, e não na captura: o campo em edição, a paleta, o ⋯ e o processo inteiro tratam o Esc deles antes; o quadro da etapa também
+document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || !_pcli || modalAberto() || document.querySelector("details.tl-mais[open], .tr-pnl")) return;
+  e.stopImmediatePropagation(); e.preventDefault(); fecharPainelCli(); });

@@ -196,7 +196,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
     // F1338 · na que repete, quem clica conclui a própria linha da rodada; F1341 · o prazo fatal conclui pelo mesmo núcleo do Meu Dia
     // (concluirDeVez), que baixa o prazo do caso e devolve o caso à lista de onde veio, com Desfazer
     if(feita && r && (r.repetir || r.natureza==="fatal")){ if(_tqConcluindo.has(r.id)) return; _tqConcluindo.add(r.id);
-      try{ await concluirDeVez(r.ids[r.quem.indexOf(eu.id)] || r.ids[0] || id, ""); }finally{ _tqConcluindo.delete(r.id); } if(k) await tqCarregar(k);
+      try{ await concluirDeVez(r.ids[r.quem.indexOf(eu.id)] || r.ids[0] || id, ""); if(k) await tqCarregar(k); }finally{ _tqConcluindo.delete(r.id); }   // a trava fica até a linha ser redesenhada
       if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
@@ -368,9 +368,10 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   }catch(e){ aviso("⚠ uma providência não gravou: "+String(e.message||e).slice(0,80)); }
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(f);
   const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e ");
-  await tqCarregar(k); repintarFicha();
-  // p0.depois: o que a porta de origem faz com a tarefa criada (o WhatsApp conclui o retorno anterior); devolve o próprio desfazer
+  // p0.depois: o que a porta de origem faz com a tarefa criada (o WhatsApp conclui o retorno anterior); devolve o próprio desfazer.
+  // Roda antes do redesenho, para o cartão já mostrar o retorno anterior concluído
   const desfExtra = p0 && typeof p0.depois==="function" ? await p0.depois(quem).catch(()=>null) : null;
+  await tqCarregar(k); repintarFicha();
   avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}`, async ()=>{
     const ids = [f.id, ...gIds];   // a anotação e as providências; as tarefas saem junto (cascata)
     // sem apagar a anotação, nada mais volta: o caso não sai da fila do prazo com a tarefa ainda aberta
@@ -417,7 +418,7 @@ async function tqAbrirTarefa(casoId, tid){
   const r = (_TQ.get(casoId)?.abertas || []).find(x=>x.id===tid || (x.ids||[]).includes(tid));
   if(r) tqAbrir(casoId, r.id);
 }
-// o círculo da linha do Meu Dia: a mesma conclusão do cartão (para todos os atribuídos, com o próximo passo e o Desfazer)
+// o círculo da linha do Meu Dia: conclui de uma vez, para todos os atribuídos, com o Desfazer (F1338); o Resultado e o próximo passo ficam no círculo do cartão
 async function mdConcluirTarefa(casoId, tid){
   const k = D.casoPorId.get(casoId); if(!k) return;
   // o mesmo núcleo do painel (concluirDeVez): baixa o prazo fatal, o aviso da perícia, as menções e anota o ✔ ao To Do
