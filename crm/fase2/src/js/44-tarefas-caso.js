@@ -189,7 +189,8 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
   const grava = async v => {
     // F1107 · a tarefa é uma só: quem concluir conclui para todos os atribuídos, como no Microsoft To Do
     await api(`/rest/v1/andamento_tarefas?id=${r ? tqFiltro(r) : "eq."+id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
-    (D.tarefasPorCaso.get(casoId)||[]).forEach(t=>{ if(t.id===id || (r && r.ids.includes(t.id))) t.concluida_em = v; });
+    // a cópia da ficha (D.tarefasFicha) acompanha: o concluirDeVez lê a de lá e não concluiria de novo a tarefa reaberta
+    [...(D.tarefasPorCaso.get(casoId)||[]), ...(D.tarefasFicha||[])].forEach(t=>{ if(t.id===id || (r && r.ids.includes(t.id))) t.concluida_em = v; });
     if(k) await tqCarregar(k);
     // F1338 · concluída pelo círculo: a linha sai do Meu Dia e o selo sob a anotação passa a ✔
     if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render();

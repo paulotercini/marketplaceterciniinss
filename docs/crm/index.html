@@ -8283,7 +8283,7 @@ html[data-tema="v10"] .tq-ok:focus-visible{border-radius:50%}html[data-tema="v10
 html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-columns:34px 48px minmax(0,1fr) auto auto;grid-auto-flow:row;gap:8px 12px}
 .md-tf .md-circ{display:inline-grid;place-items:center}
 .md-tf .md-tf-avs{display:inline-flex;gap:2px}
-.md-tf .md-fatal{color:var(--venc);font-weight:600}
+.md-tf .md-fatal{color:var(--venc);font-weight:600;padding:0;margin:0;position:static}
 /* no toque o círculo é o alvo principal da linha: 44 px, como a estrela */
 @media (pointer:coarse){.tq-ok,.tq-ok-vago{width:44px;height:44px}.tq .tq-it.tq-l3,html[data-tema="v10"] .caso-esq .tq-it.tq-l3{grid-template-columns:44px 44px minmax(0,1fr) auto}
   html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-columns:44px 48px minmax(0,1fr) auto auto}}
@@ -67653,7 +67653,8 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
   const grava = async v => {
     // F1107 · a tarefa é uma só: quem concluir conclui para todos os atribuídos, como no Microsoft To Do
     await api(`/rest/v1/andamento_tarefas?id=${r ? tqFiltro(r) : "eq."+id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:v})});
-    (D.tarefasPorCaso.get(casoId)||[]).forEach(t=>{ if(t.id===id || (r && r.ids.includes(t.id))) t.concluida_em = v; });
+    // a cópia da ficha (D.tarefasFicha) acompanha: o concluirDeVez lê a de lá e não concluiria de novo a tarefa reaberta
+    [...(D.tarefasPorCaso.get(casoId)||[]), ...(D.tarefasFicha||[])].forEach(t=>{ if(t.id===id || (r && r.ids.includes(t.id))) t.concluida_em = v; });
     if(k) await tqCarregar(k);
     // F1338 · concluída pelo círculo: a linha sai do Meu Dia e o selo sob a anotação passa a ✔
     if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render();
