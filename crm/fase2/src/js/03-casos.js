@@ -1356,7 +1356,8 @@ async function pcliMontar(){
       <div class="pcl-fim"><button type="button" class="btn-mini forte" data-pc="anotar">Anotar</button></div>
       <div class="pcl-tl">${(n=>n.length ? n.map(a=>`<div class="pcl-ult">${pclNota({texto:a.texto, criado_em:a.em, autor_id:a.autor_id}, 1000)}</div>`).join("") : `<div class="pcl-ult">Sem anotação da equipe.</div>`)(((cli.campos||{}).atendimento||[]).slice(-5).reverse())}</div></section>`}`;
   Object.assign(p, {_it:it, _el:el, _atual:atr[0]||""});
-  if(tq) pclBuscarOrigem(tq);
+  // a tarefa sem anotação (com título) não adivinha a origem pela data: o painel mostra o título dela, e a resposta fica no caso
+  if(tq){ if(tf && !it.tc.andamento_id) tq.buscou = true; else pclBuscarOrigem(tq); }
   if(tf){
     pclTfCarregar(tq);
     const tx = p.querySelector(".pcl-tf .pcl-rsp-tx"), di = p.querySelector(".pcl-tf-data");
@@ -1580,7 +1581,7 @@ function pclTarefa(tq, it, mov){
     <div class="pcl-tf-cab"><h3>Tarefa${it.fatal || r.natureza==="fatal" ? `<span class="pcl-tipo fatal">Prazo fatal</span>` : ""}</h3>${podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${r.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}<button type="button" class="pcl-x" data-pc="fechar" aria-label="Fechar o painel">×</button></div>
     ${meta ? `<p class="pcl-tf-meta">${esc(meta)}</p>` : ""}
     <div class="pcl-tf-ped">${ctx && ctx===a ? `<b>${esc(semCarimboPz(a.texto).slice(0,400))}</b>` : `<b>${esc(r.desc||"Tarefa")}</b>${ctx ? `<span>${esc(String(ctx.texto||"").slice(0,400))}</span>` : ""}`}</div>
-    ${podeGravarCaso() ? `<div class="pcl-tf-lin"><button type="button" class="adr-bt adr-primario pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">✓ Concluir</button><span class="pcl-tf-cinza">${esc(vale)}</span></div>` : ""}
+    ${podeGravarCaso() && (r.quem||[]).includes(eu.id) || podeGravarCaso() && !soAnotacao() && !r.repetir ? `<div class="pcl-tf-lin"><button type="button" class="adr-bt adr-primario pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">✓ Concluir</button><span class="pcl-tf-cinza">${esc(vale)}</span></div>` : ""}
     <div class="pcl-tf-lin pcl-dias"><span class="pcl-tf-rot${d && d<hoje() ? " venc" : ""}">Data: ${d ? dl(d) : "sem data"}</span>${mov ? op.map(([rot, x])=>`<button type="button" class="pcl-pl" data-pc="dia" data-data="${x}" title="${fmtBarra(x)}">${rot} · ${dl(x)}</button>`).join("")
       + `<button type="button" class="pcl-pl pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button><input type="date" class="pcl-tf-data" min="${hoje()}" hidden aria-label="Outra data">` : ""}</div>
     <div class="pcl-tf-conv">${tq.convErro ? `<p class="pcl-tf-vazio">Não consegui carregar as respostas. Feche e abra a tarefa de novo.</p>`

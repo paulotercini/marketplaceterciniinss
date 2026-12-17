@@ -5197,6 +5197,9 @@ html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-colu
 .md-tf .md-circ{display:inline-grid;place-items:center}
 .md-tf .md-tf-avs{display:inline-flex;gap:2px}
 .md-tf .md-fatal{color:var(--venc);font-weight:600}
+/* no toque o círculo é o alvo principal da linha: 44 px, como a estrela */
+@media (pointer:coarse){.tq-ok,.tq-ok-vago{width:44px;height:44px}.tq .tq-it.tq-l3,html[data-tema="v10"] .caso-esq .tq-it.tq-l3{grid-template-columns:44px 44px minmax(0,1fr) auto}
+  html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-columns:44px 48px minmax(0,1fr) auto auto}}
 /* a janela da tarefa e a da conclusão */
 .modal-cx:has(.td-jan){width:min(560px,96vw);max-width:none}
 /* o ✕ sai da coluna e fica no canto, para os campos e as pílulas ocuparem a largura toda, como no protótipo */

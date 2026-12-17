@@ -70,6 +70,8 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
   }
   if (req.method === "POST") {
     const t = u.pathname.replace("/rest/v1/", ""), b = await req.json();
+    // como o PostgREST: no lote, todas as linhas com as mesmas chaves, senão 400 e nada grava
+    if (Array.isArray(b) && new Set(b.map((r: any) => Object.keys(r).sort().join())).size > 1) return Response.json({ code: "PGRST102", message: "All object keys must match" }, { status: 400 });
     const novos = (Array.isArray(b) ? b : [b]).map((r: any) => ({ id: crypto.randomUUID(), ...r }));
     (T[t] ||= []).push(...novos);
     return Response.json(novos, { status: 201 });
@@ -175,6 +177,10 @@ conf("F1205 · anotação e tarefa ditadas ao conector vão ao To Do", nova.ao_t
   conf("F1341 · anotacoes_caso traz o anotacao_id", !!mae?.anotacao_id);
   conf("F1341 · criar_tarefa com anotacao_id grava o ↳ sob a anotação, fora do ao_todo, com a estrela", /em resposta à anotação/.test(rt) && f.texto === "↳ Conferir as notas de produtor"
     && f.responde_a === mae.anotacao_id && f.todo_sync === true && !f.ao_todo && novas.length === 1 && novas[0].andamento_id === f.id && novas[0].importante === true);
+  const t0c = nTf();
+  const rr = await call("criar_tarefa", { caso_id: CASO, o_que: "Revisar as notas de produtor", data: amanha, para: ["A"], revisor: "Paulo", importante: true });
+  conf("F1341 · criar_tarefa com estrela e revisor grava as duas linhas (lote com as mesmas chaves)", /revisão de Paulo/.test(rr) && T.andamento_tarefas.slice(t0c).length === 2
+    && T.andamento_tarefas.slice(t0c).every((x: any) => x.importante === true));
   const a9 = nAnd();
   const rx = await call("criar_tarefa", { caso_id: "b0000000-0000-0000-0000-000000000002", o_que: "Outro caso", data: amanha, anotacao_id: mae.anotacao_id });
   const ry = await call("criar_tarefa", { cliente_id: "c0000000-0000-0000-0000-000000000002", o_que: "Sem caso", data: amanha, anotacao_id: mae.anotacao_id });

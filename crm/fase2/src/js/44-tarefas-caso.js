@@ -113,8 +113,9 @@ function tqLinha(casoId, r, feita){
   const sub = [venc ? `<b class="tq-venc">${conta}</b>` : "", (fat || todo) && !String(r.desc||"").includes(tipo) ? `<b class="tq-tipo">${tipo}</b>` : "",
     r.atribuido_por && r.criado_em ? `pedido por ${r.atribuido_por===eu.id ? "você" : esc(nome(r.atribuido_por))} em ${fmtBarra(dataSP(r.criado_em)).slice(0,5)}` : "",
     resp ? `↳ ${resp} resposta${resp>1?"s":""}` : "", r.repetir ? "repete" : ""].filter(Boolean).join(" · ");
-  const pode = podeGravarCaso() && r.ids.length && (!r.repetir || r.quem.includes(eu.id));
-  const circ = feita ? (podeGravarCaso() && !todo ? `<button type="button" class="tq-ok feito" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
+  // a recepção conclui só a tarefa que recebeu; sem o círculo, a vaga dele fica, para a caixa do dia não sair da coluna
+  const so = soAnotacao(), pode = podeGravarCaso() && r.ids.length && (!r.repetir || r.quem.includes(eu.id)) && (!so || r.quem.includes(eu.id));
+  const circ = feita ? (podeGravarCaso() && !todo && !so ? `<button type="button" class="tq-ok feito" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
     : pode ? `<button type="button" class="tq-ok${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',true)" ${r.repetir ? `title="Concluir a sua rodada" aria-label="Concluir a sua rodada desta tarefa que repete"` : `title="Concluir a tarefa (vale para todos os atribuídos)" aria-label="Concluir a tarefa, para todos os atribuídos"`}></button>`
     : `<span class="tq-ok-vago" aria-hidden="true"></span>`;
   const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
@@ -177,7 +178,7 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
   const k = D.casoPorId.get(casoId), q = _TQ.get(casoId), r = q && q.abertas.concat(q.feitas).find(x=>x.id===id || (x.ids||[]).includes(id));
   // F1259 · a conclusão pede o resultado (opcional, vira anotação) e o próximo passo (Paulo, 14.12.2026)
   let passo = null;
-  if(feita && r && !r.repetir && k && r.natureza!=="todo"){
+  if(feita && r && !r.repetir && k && r.natureza!=="todo" && r.natureza!=="fatal"){
     passo = await tqPedirPasso(r, jaAnotou);
     if(!passo) return;
   }
@@ -190,7 +191,10 @@ async function tqConcluir(casoId, id, feita, jaAnotou){
     if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render();
   };
   try{
-    if(feita && r && r.repetir){ /* F1338 · quem clica conclui a própria linha da rodada */ await concluirDeVez(r.ids[r.quem.indexOf(eu.id)] || id, ""); if(k) await tqCarregar(k); return; }
+    // F1338 · na que repete, quem clica conclui a própria linha da rodada; F1341 · o prazo fatal conclui pelo mesmo núcleo do Meu Dia
+    // (concluirDeVez), que baixa o prazo do caso e devolve o caso à lista de onde veio, com Desfazer
+    if(feita && r && (r.repetir || r.natureza==="fatal")){ await concluirDeVez(r.repetir ? (r.ids[r.quem.indexOf(eu.id)] || id) : (r.ids[0] || id), ""); if(k) await tqCarregar(k);
+      if(clienteAberto) repintarFicha(); else if(document.querySelector(".md-lista")) render(); return; }
     await grava(feita ? new Date().toISOString() : null);
     const extra = passo ? await tqGravarPasso(k, r, passo) : {desfaz:[], msg:""};
     const av = feita && r && k ? tqAvisarAutor(k, r, `✔ ${(eu.nome||"").split(" ")[0]} concluiu a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${String(r.desc||"").slice(0,120)}${passo && passo.resultado ? ` · ${passo.resultado.slice(0,120)}` : ""}${passo && passo.data ? ` · próximo passo em ${fmtBarra(passo.data)}` : ""}`) : null;
@@ -293,22 +297,24 @@ const tdSem = d => new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"
 // F1341 · a janela da tarefa no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): pílulas claras com o dia, quem faz
 // em pílulas, Mais recolhido (Importante, Prazo fatal, Repetir) e a frase em faixa verde. Serve à anotação (andId) e ao + Tarefa
 // do cartão (sem anotação: a tarefa vira a anotação do caso, com as providências). a0: a anotação recém-gravada fora da ficha.
-async function tarefaDaAnotacao(casoId, andId, a0){
+// p0: data e quem já escolhidos em outra porta (Anotar do WhatsApp), para a janela abrir com eles; devolve true quando gravou
+async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const k = D.casoPorId.get(casoId); if(!k || !podeGravarCaso() || (typeof semAnotar==="function" && semAnotar()) || _tdGravando) return;
   const a = andId ? (D._andsFicha||[]).find(x=>x.id===andId) || (D.and30||[]).find(x=>x.id===andId) || (a0 && a0.id===andId ? a0 : null) : null;
   const au = a && D.colPorId.get(a.autor_id), gente = pessoasQueFazem(), pre = ehPreCaso(k);
   const atr = (D.atrDoCaso && D.atrDoCaso.get(casoId)) || [];
-  const pad = gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id;
+  const pad = p0 && gente.some(c=>c.id===p0.quem) ? p0.quem : gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id;
   const rec = typeof soAnotacao==="function" && soAnotacao();   // F1224 · a recepção não escolhe data: no protótipo, a janela reduzida tem Hoje e Amanhã
-  const dia0 = new Date().getHours() < 20 ? hoje() : maisDias(1);
   const ops = rec ? [["Hoje", hoje()], ["Amanhã", maisDias(1)]] : [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]];
+  const p0d = p0 && /^\d{4}-\d{2}-\d{2}$/.test(p0.data||"") && p0.data>=hoje() && (!rec || ops.some(([,d])=>d===p0.data)) ? p0.data : "";
+  const dia0 = p0d || (new Date().getHours() < 20 ? hoje() : maisDias(1)), fora = !ops.some(([,d])=>d===dia0);   // fora: a data vem no Escolher
   const pl = (rot, d) => `<button type="button" class="tj-pl td-dia${d===dia0 ? " on" : ""}" data-d="${d}" aria-pressed="${d===dia0}" onclick="tdDia(this)">${rot} · ${tdSem(d)} ${+d.slice(8,10)}</button>`;
   const pv = pedirPc("Nova tarefa", `<p class="tj-org td-de">${a ? `Da anotação de ${esc(((au||{}).nome||"Equipe").split(" ")[0])}, ${fmtBarra(dataSP(a.criado_em)).slice(0,5)}` : "Sem anotação: a tarefa vira a anotação do caso"}</p>
     <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(a ? tqDaAnotacao({andamentos:a}) : "")}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
     <div class="tj-lin td-mods">${TD_MODELOS.map(m=>`<button type="button" class="tj-pl" onclick="const i=document.querySelector('[data-pcm=oque]');i.value=this.textContent;i.focus();tdFrase()">${m}</button>`).join("")}</div>
     <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked":""} onchange="tdFrase()">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
-    <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}${rec ? "" : `<button type="button" class="tj-pl tj-outra" aria-pressed="false" onclick="tdOutra(this)">Escolher</button>`}
-      <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required hidden aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
+    <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}${rec ? "" : `<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>`}
+      <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required${fora ? "" : " hidden"} aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
     <details class="tj-mais"><summary>Mais</summary><div class="tj-lin">
       <label class="tj-ck"><input type="checkbox" data-pcm="imp" value="1"> Importante</label>
       ${rec ? "" : `${pre || a ? "" : `<label class="tj-ck"><input type="checkbox" data-pcm="fatal" value="1" onchange="document.getElementById('tq-rep').disabled=this.checked"> Prazo fatal</label>`}
@@ -364,6 +370,7 @@ async function tarefaDaAnotacao(casoId, andId, a0){
     if(antes){ Object.assign(k, antes); await patchCaso(k.id, antes).catch(()=>aviso("O caso ficou em 🗓 Tarefas com Prazo: mova-o pela lista")); montarSidebar(); }   // o prazo fatal sai com a tarefa
     await tqCarregar(k); repintarFicha();
   });
+  return true;
 }
 // a pílula do dia: liga uma, guarda a data e esconde o Escolher
 function tdDia(b){
@@ -433,12 +440,14 @@ async function contarUsoTarefas(){
   const el = document.getElementById("cfg-uso-tf"); if(!el) return;
   el.textContent = "Contando…";
   let ts;
-  try{ ts = await api(`/rest/v1/andamento_tarefas?select=andamento_id,atribuido_por,caminho&caminho=not.is.null&criado_em=gte.${somaDias(hoje(),-30)}&natureza=neq.fatal&limit=5000`) || []; }
+  try{ ts = await api(`/rest/v1/andamento_tarefas?select=andamento_id,atribuido_por,caminho,criado_em&caminho=not.is.null&criado_em=gte.${somaDias(hoje(),-30)}&natureza=neq.fatal&limit=5000`) || []; }
   catch(e){ el.textContent = "Não foi possível contar agora."; return; }
-  const n = {}, porPessoa = new Map(), vistos = new Set();   // uma tarefa de dois atribuídos conta uma vez
+  const n = {}, porPessoa = new Map(), vistos = new Set();
+  // um gesto conta uma vez: os dois atribuídos da tarefa e as providências gravadas no mesmo minuto, pela mesma pessoa e porta
   for(const t of ts){
-    const c = USO_ROT[t.caminho] ? t.caminho : null; if(!c || vistos.has(t.andamento_id)) continue;
-    vistos.add(t.andamento_id); n[c] = (n[c]||0) + 1;
+    const c = USO_ROT[t.caminho] ? t.caminho : null, g = `${c}|${t.atribuido_por}|${String(t.criado_em||"").slice(0,16)}`;
+    if(!c || vistos.has(t.andamento_id) || vistos.has(g)) continue;
+    vistos.add(t.andamento_id); vistos.add(g); n[c] = (n[c]||0) + 1;
     const p = porPessoa.get(t.atribuido_por) || {}; p[c] = (p[c]||0) + 1; porPessoa.set(t.atribuido_por, p);
   }
   const linha = o => Object.keys(USO_ROT).filter(c=>o[c]).map(c=>`${USO_ROT[c]} ${o[c]}`).join(" · ") || "nenhuma";

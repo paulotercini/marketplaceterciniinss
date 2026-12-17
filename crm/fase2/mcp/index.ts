@@ -536,7 +536,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     const linhas: Record<string, unknown>[] = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
       lembrar_em: dia, natureza, papel: "executa", caminho: "conector", ...(importante ? { importante } : {}) }));
     if (rev && !execs.some((x) => x.id === rev.id))
-      linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa", caminho: "conector" });
+      linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa", caminho: "conector", ...(importante ? { importante } : {}) });   // as linhas do lote têm as mesmas chaves (PostgREST)
     // F1341 · o caminho conta o uso das tarefas; banco ainda sem a coluna (a migração sobe junto), grava sem ele
     try { await db("andamento_tarefas", linhas).catch((e: Error) => {
       if (!/PGRST204|42703|does not exist|schema cache/i.test(String(e?.message ?? e))) throw e;
