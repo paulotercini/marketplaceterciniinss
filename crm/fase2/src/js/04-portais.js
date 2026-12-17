@@ -522,7 +522,7 @@ function renderBase(){
   const chipsEsp = espConta.size < 2 ? "" : `<div class="filtros filtro-esp" role="group" aria-label="Filtrar por espécie">`
     + [...espConta].sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<button class="fchip ${filtroEsp.has(e)?"on":""}" data-fesp="${esc(e)}" aria-pressed="${filtroEsp.has(e)}">${esc(e)} <span class="fchip-n">${n}</span></button>`).join("")
     + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
-  // F1351 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
+  // F1352 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
   if(visao!=="importante") document.getElementById("topo-extra").innerHTML = segColab("fcol", filtroColab);
   const chipsCol = ((filtroColab && visao!=="minhas") || filtroEsp.size ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
     + chipsEsp;

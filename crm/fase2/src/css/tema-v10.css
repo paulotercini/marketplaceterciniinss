@@ -5319,6 +5319,7 @@ html[data-tema] .modal-cab>div>label:has(>:is(input:not([type=checkbox],[type=ra
 html[data-tema] .modal-cab>div>label>:is(input,select,textarea)[style*="width:100%"]{align-self:stretch}
 html[data-tema] .modal-cx .adr-campo{display:flex;flex-direction:column;gap:0;margin:0 0 16px;font-size:13px;font-weight:500;color:var(--texto)}
 html[data-tema] .modal-cx .adr-campo>[role=radiogroup]{margin-top:8px}
+html[data-tema] .modal-cx [hidden],html[data-tema] .modal-cx .adr-campo[hidden]{display:none}
 /* opções de escolha única em fichas: a bolinha some da vista, a ficha marcada ganha a cor do sistema */
 html[data-tema] .modal-cx [role=radiogroup]:has(>label.adr-bt){display:flex;flex-wrap:wrap;gap:8px}
 html[data-tema] .modal-cx label.adr-bt:has(>input[type=radio]){position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:72px;padding:0 16px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);color:var(--texto);font:500 13px var(--f-ui,inherit);cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}
@@ -5336,19 +5337,19 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
 @media (hover:hover) and (pointer:fine){html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-rap,.btn-sec):not(.forte,.perigo,:last-child):hover{background:var(--lateral-hover,var(--p-cinza-2))}}
 @media (max-width:520px){html[data-tema] .modal-cx{padding:16px}}
 @media (prefers-reduced-motion:reduce){html[data-tema] .modal-cx label.adr-bt{transition:none}}
-/* F1349 · Dica estilizada (Tooltip da BoardUI): fundo grafite, seta para o botão, sem atraso no foco pelo teclado */
+/* F1350 · Dica estilizada (Tooltip da BoardUI): fundo grafite, seta para o botão, sem atraso no foco pelo teclado */
 #dica{position:fixed;z-index:calc(var(--z-janela) + 200);max-width:280px;padding:6px 10px;border-radius:6px;background:var(--texto);color:var(--p-branco);font:500 12px/1.4 var(--f-ui);pointer-events:none;opacity:0;transform:translateY(2px);transition:opacity 120ms ease,transform 120ms ease;white-space:pre-line;box-shadow:0 4px 12px rgba(28,40,64,.18)}
 #dica.on{opacity:1;transform:none}
 #dica::after{content:"";position:absolute;left:var(--seta,50%);top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--texto)}
 #dica.baixo::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--texto)}
 @media (prefers-reduced-motion:reduce){#dica{transition:none;transform:none}}
-/* F1350 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
+/* F1351 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
 .tq-med{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--placa);overflow:hidden;max-width:220px}
 .tq-med::before{content:"";display:block;height:100%;width:var(--m);border-radius:2px;background:var(--feito);transition:width 300ms ease}
 .tq-med-p::before{background:var(--prox)}
 .tq-med-v::before{background:var(--venc)}
 @media (prefers-reduced-motion:reduce){.tq-med::before{transition:none}}
-/* F1352 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
+/* F1353 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
 html[data-tema] #menu-mover{max-height:none;overflow:visible;min-width:220px;padding:4px;border-radius:10px}
 html[data-tema] #menu-mover .mm-it{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;font-size:13px;border-radius:6px;outline:0}
 html[data-tema] #menu-mover .mm-it:focus-visible,html[data-tema] #menu-mover .mm-sub.on{background:var(--placa)}
@@ -5362,11 +5363,11 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
 .mm-sub.on > .mm-subm{display:block}
 .mm-sub.mm-esq > .mm-subm{left:auto;right:calc(100% + 4px)}
 @media (max-width:520px){.mm-subm{position:static;box-shadow:none;border:0;padding:0 0 0 8px;min-width:0}.mm-dir{transform:rotate(90deg)}}
-/* F1351 · o segmentado de pessoa também no tema antigo mantém o alvo de clique de 24 px (contraste.js) */
+/* F1352 · o segmentado de pessoa também no tema antigo mantém o alvo de clique de 24 px (contraste.js) */
 .seg-colab button{min-height:24px}
-/* F1354 · linha sem círculo de concluir: a caixa do dia abre a linha */
+/* F1355 · linha sem círculo de concluir: a caixa do dia abre a linha */
 .tq .tq-it.tq-l3:not(:has(> .tq-ok)),html[data-tema="v10"] .caso-esq .tq-it.tq-l3:not(:has(> .tq-ok)){grid-template-columns:44px minmax(0,1fr) auto}
-/* F1353 · lista de passos no aviso das rotinas longas (Task List da BoardUI) */
+/* F1354 · lista de passos no aviso das rotinas longas (Task List da BoardUI) */
 .aviso .ps-lista{list-style:none;margin:0;padding:2px 0;display:grid;gap:6px;font-size:13px;line-height:18px}
 .aviso .ps-lista li{display:flex;align-items:center;gap:8px}
 .aviso .ps-lista i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}

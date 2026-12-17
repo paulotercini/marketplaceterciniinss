@@ -8403,6 +8403,7 @@ html[data-tema] .modal-cab>div>label:has(>:is(input:not([type=checkbox],[type=ra
 html[data-tema] .modal-cab>div>label>:is(input,select,textarea)[style*="width:100%"]{align-self:stretch}
 html[data-tema] .modal-cx .adr-campo{display:flex;flex-direction:column;gap:0;margin:0 0 16px;font-size:13px;font-weight:500;color:var(--texto)}
 html[data-tema] .modal-cx .adr-campo>[role=radiogroup]{margin-top:8px}
+html[data-tema] .modal-cx [hidden],html[data-tema] .modal-cx .adr-campo[hidden]{display:none}
 /* opções de escolha única em fichas: a bolinha some da vista, a ficha marcada ganha a cor do sistema */
 html[data-tema] .modal-cx [role=radiogroup]:has(>label.adr-bt){display:flex;flex-wrap:wrap;gap:8px}
 html[data-tema] .modal-cx label.adr-bt:has(>input[type=radio]){position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:72px;padding:0 16px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);color:var(--texto);font:500 13px var(--f-ui,inherit);cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}
@@ -8420,19 +8421,19 @@ html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-
 @media (hover:hover) and (pointer:fine){html[data-tema] .modal-cx .form-linha>button:is(.adr-bt:not(.adr-primario),.btn-rap,.btn-sec):not(.forte,.perigo,:last-child):hover{background:var(--lateral-hover,var(--p-cinza-2))}}
 @media (max-width:520px){html[data-tema] .modal-cx{padding:16px}}
 @media (prefers-reduced-motion:reduce){html[data-tema] .modal-cx label.adr-bt{transition:none}}
-/* F1349 · Dica estilizada (Tooltip da BoardUI): fundo grafite, seta para o botão, sem atraso no foco pelo teclado */
+/* F1350 · Dica estilizada (Tooltip da BoardUI): fundo grafite, seta para o botão, sem atraso no foco pelo teclado */
 #dica{position:fixed;z-index:calc(var(--z-janela) + 200);max-width:280px;padding:6px 10px;border-radius:6px;background:var(--texto);color:var(--p-branco);font:500 12px/1.4 var(--f-ui);pointer-events:none;opacity:0;transform:translateY(2px);transition:opacity 120ms ease,transform 120ms ease;white-space:pre-line;box-shadow:0 4px 12px rgba(28,40,64,.18)}
 #dica.on{opacity:1;transform:none}
 #dica::after{content:"";position:absolute;left:var(--seta,50%);top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--texto)}
 #dica.baixo::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--texto)}
 @media (prefers-reduced-motion:reduce){#dica{transition:none;transform:none}}
-/* F1350 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
+/* F1351 · Medidor de prazo (Meter da BoardUI) na linha do cartão Prazos e tarefas: enche com o tempo consumido, muda de tom perto da data */
 .tq-med{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--placa);overflow:hidden;max-width:220px}
 .tq-med::before{content:"";display:block;height:100%;width:var(--m);border-radius:2px;background:var(--feito);transition:width 300ms ease}
 .tq-med-p::before{background:var(--prox)}
 .tq-med-v::before{background:var(--venc)}
 @media (prefers-reduced-motion:reduce){.tq-med::before{transition:none}}
-/* F1352 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
+/* F1353 · Menu do botão direito (Context Menu da BoardUI): itens de 32 px, Mover para… em submenu ao lado */
 html[data-tema] #menu-mover{max-height:none;overflow:visible;min-width:220px;padding:4px;border-radius:10px}
 html[data-tema] #menu-mover .mm-it{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;font-size:13px;border-radius:6px;outline:0}
 html[data-tema] #menu-mover .mm-it:focus-visible,html[data-tema] #menu-mover .mm-sub.on{background:var(--placa)}
@@ -8446,11 +8447,11 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
 .mm-sub.on > .mm-subm{display:block}
 .mm-sub.mm-esq > .mm-subm{left:auto;right:calc(100% + 4px)}
 @media (max-width:520px){.mm-subm{position:static;box-shadow:none;border:0;padding:0 0 0 8px;min-width:0}.mm-dir{transform:rotate(90deg)}}
-/* F1351 · o segmentado de pessoa também no tema antigo mantém o alvo de clique de 24 px (contraste.js) */
+/* F1352 · o segmentado de pessoa também no tema antigo mantém o alvo de clique de 24 px (contraste.js) */
 .seg-colab button{min-height:24px}
-/* F1354 · linha sem círculo de concluir: a caixa do dia abre a linha */
+/* F1355 · linha sem círculo de concluir: a caixa do dia abre a linha */
 .tq .tq-it.tq-l3:not(:has(> .tq-ok)),html[data-tema="v10"] .caso-esq .tq-it.tq-l3:not(:has(> .tq-ok)){grid-template-columns:44px minmax(0,1fr) auto}
-/* F1353 · lista de passos no aviso das rotinas longas (Task List da BoardUI) */
+/* F1354 · lista de passos no aviso das rotinas longas (Task List da BoardUI) */
 .aviso .ps-lista{list-style:none;margin:0;padding:2px 0;display:grid;gap:6px;font-size:13px;line-height:18px}
 .aviso .ps-lista li{display:flex;align-items:center;gap:8px}
 .aviso .ps-lista i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
@@ -10044,12 +10045,12 @@ const INCREMENTAIS = {
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
 
-// F1351 · controle segmentado único do filtro por pessoa (Paulo, 17.12.2026: o mesmo do Meu Dia em todas as telas)
+// F1352 · controle segmentado único do filtro por pessoa (Paulo, 17.12.2026: o mesmo do Meu Dia em todas as telas)
 function segColab(attr, atual){
   return `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">` + [["","Todos"], ...equipeAtiva().map(c=>[c.id,(c.nome||"").split(" ")[0]])]
     .map(([id,n])=>`<button data-${attr}="${id}" aria-pressed="${(atual||"")===id}" class="${(atual||"")===id?"on":""}">${esc(n)}</button>`).join("") + `</div>`;
 }
-// F1353 · lista de passos (Task List da BoardUI) no aviso das rotinas longas: feito, em curso e a fazer.
+// F1354 · lista de passos (Task List da BoardUI) no aviso das rotinas longas: feito, em curso e a fazer.
 // const p = avisoPassos(["Buscar", "Ler", "Gravar"]); p.ir(1); ... p.fim("Pronto.")
 function avisoPassos(passos){
   let el = document.getElementById("aviso");
@@ -10060,7 +10061,7 @@ function avisoPassos(passos){
   pinta(0);
   return { ir: pinta, fim: msg => aviso(msg, false) };
 }
-// F1349 · Dica estilizada (Tooltip da BoardUI) no lugar da dica nativa do title: mouse (400 ms) e foco pelo teclado.
+// F1350 · Dica estilizada (Tooltip da BoardUI) no lugar da dica nativa do title: mouse (400 ms) e foco pelo teclado.
 // O title sai do elemento só enquanto a dica aparece (evita a nativa por cima) e volta ao esconder.
 const _dica = {el:null, alvo:null, t:0};
 function dicaEsconder(){
@@ -10524,7 +10525,7 @@ function menuMover(ev, cliId, linha){
     + (ks.length ? `<div class="mm-it destaque" data-dia="${ks[0].id}">${
       noDia?"☀️ Tirar do Meu Dia":"☀️ Adicionar ao Meu Dia"}</div>`
     : "") + ks.map(k=>
-    // F1352 · Mover para… em submenu (Context Menu da BoardUI): o menu fica curto e a lista atual aparece ao lado
+    // F1353 · Mover para… em submenu (Context Menu da BoardUI): o menu fica curto e a lista atual aparece ao lado
     `<div class="mm-it mm-sub" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">${ks.length>1 ? `Mover ${esc(tituloCaso(k))}` : "Mover para…"}<span class="mm-dir" aria-hidden="true">›</span>
       <div class="mm-subm" role="menu">${LISTAS_MOVER.map(([l])=>{
       const atual = listaDe(k)===l;
@@ -15014,7 +15015,7 @@ function renderBase(){
   const chipsEsp = espConta.size < 2 ? "" : `<div class="filtros filtro-esp" role="group" aria-label="Filtrar por espécie">`
     + [...espConta].sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<button class="fchip ${filtroEsp.has(e)?"on":""}" data-fesp="${esc(e)}" aria-pressed="${filtroEsp.has(e)}">${esc(e)} <span class="fchip-n">${n}</span></button>`).join("")
     + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
-  // F1351 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
+  // F1352 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
   if(visao!=="importante") document.getElementById("topo-extra").innerHTML = segColab("fcol", filtroColab);
   const chipsCol = ((filtroColab && visao!=="minhas") || filtroEsp.size ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
     + chipsEsp;
@@ -57611,7 +57612,8 @@ async function salvarAvisado(evId, comAtendimento){
 const colPorNome = rx => equipeAtiva().find(c=>rx.test(dsa(c.nome)));
 function proximoElo(quemId, p){
   // F1246 · lançado pelo + Honorários: quem recebeu passa ao conferente cruzado (Marcos e Amanda entre si; Paulo, Amanda)
-  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1){
+  // F1349 · a conferência cruzada vale só para dinheiro em espécie; Pix, cartão e transferência o Paulo confere e fecha
+  if(p && p.recebido_por===quemId && (p.conferencias||[]).length<=1 && (!p.forma || p.forma==="Dinheiro")){
     const cf = conferenteDe(quemId);
     if(cf && cf.id!==quemId) return {alvos:[cf], rotulo:"conferir o pagamento"};
   }
@@ -67832,8 +67834,8 @@ function tqLinha(casoId, r, feita){
   const so = soAnotacao();
   // o prazo fatal concluído não reabre pelo ✓: a baixa do prazo do caso só volta pelo Desfazer do aviso (concluirDeVez)
   const circ = feita ? (podeGravarCaso() && !todo && (!so || r.quem.includes(eu.id)) && !fat ? `<button type="button" class="tq-ok feito${r.quem.includes(eu.id) ? " tf-minha" : ""}" onclick="event.stopPropagation();tqConcluir('${casoId}','${r.id}',false)" title="Desfazer a conclusão" aria-label="Desfazer a conclusão">✓</button>` : `<span class="tq-ok feito" aria-hidden="true">✓</span>`)
-    : "";   // F1354 · sem o círculo de concluir na linha aberta (Paulo, 17.12.2026): conclui-se pelo painel da tarefa
-  // F1350 · medidor (Meter da BoardUI): parte do tempo já consumida entre o pedido e a data; sem início conhecido, janela de 30 dias
+    : "";   // F1355 · sem o círculo de concluir na linha aberta (Paulo, 17.12.2026): conclui-se pelo painel da tarefa
+  // F1351 · medidor (Meter da BoardUI): parte do tempo já consumida entre o pedido e a data; sem início conhecido, janela de 30 dias
   const ini = !feita && iso && (r.criado_em || (r.andamentos||{}).criado_em) ? dataSP(r.criado_em || r.andamentos.criado_em) : null;
   const tot = ini ? Math.max(1, Math.round((new Date(iso+"T12:00:00") - new Date(ini+"T12:00:00")) / 864e5)) : 30;
   const med = feita || n===null ? "" : `<i class="tq-med ${n<=3 ? "tq-med-v" : n<=7 ? "tq-med-p" : "tq-med-ok"}" style="--m:${Math.round(Math.min(1, Math.max(.04, 1 - n/tot))*100)}%" aria-hidden="true"></i>`;
@@ -69471,16 +69473,21 @@ function abrirMaisHonorarios(){
   const recs = [/marcos/, /amanda/, /paulo/].map(colPorNome).filter(Boolean);
   _mhSel = null;
   const seg = (nome, ops) => `<div role="radiogroup" aria-labelledby="${nome}-rot">${ops.map(([v,r],i)=>
-    `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}> ${esc(r)}</label>`).join("")}</div>`;
+    `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}${nome==="mh-forma"?' onchange="mhForma()"':""}> ${esc(r)}</label>`).join("")}</div>`;
   caixa(`<h3 style="margin:0 0 4px">Lançar honorários</h3>
     <p class="adr-nota" style="margin:0 0 20px">Quem recebeu ganha a tarefa de conferir o dinheiro; depois confere o outro advogado e, por último, o Dr. Paulo.</p>
     <label class="adr-campo" style="margin-bottom:0">Cliente ou quem paga<input id="mh-cli" autocomplete="off" style="width:100%" placeholder="Nome ou CPF" oninput="mhBuscar()"></label>
     <div id="mh-sug" class="mh-sug" role="listbox"></div>
     <label class="adr-campo" style="margin-top:16px">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
     <label class="adr-campo">Valor pago<input type="number" inputmode="decimal" step="0.01" min="0" id="mh-valor" placeholder="0,00" style="width:200px"></label>
-    <div class="adr-campo"><span id="mh-rec-rot">Quem recebeu o dinheiro</span>${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
-    <div class="adr-campo" style="margin-bottom:0"><span id="mh-forma-rot">Forma</span>${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
+    <div class="adr-campo"><span id="mh-forma-rot">Forma</span>${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
+    <div class="adr-campo" id="mh-rec-campo" hidden><span id="mh-rec-rot">Repassar o dinheiro a</span>${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
+    <p class="adr-nota" id="mh-direto" style="margin:0">Pix, cartão e transferência vão direto ao Dr. Paulo conferir na conta.</p>
     <div class="form-linha"><button class="adr-bt" onclick="fecharCaixa()">Cancelar</button><button class="adr-bt adr-primario" onclick="lancarMaisHonorarios()">Lançar</button></div>`);
+}
+function mhForma(){   // F1349
+  const din = ((document.querySelector('input[name="mh-forma"]:checked')||{}).value) === "Dinheiro";
+  document.getElementById("mh-rec-campo").hidden = !din; document.getElementById("mh-direto").hidden = din;
 }
 // F1246 · busca sem acento por nome ou CPF, até 8 nomes; a última linha lança quem não é cliente
 function mhBuscar(){
@@ -69517,12 +69524,14 @@ function mhValor(){
 async function lancarMaisHonorarios(){
   let cliId = _mhSel && _mhSel.id; const v = (document.getElementById("mh-caso")||{}).value||"";
   const valor = +((document.getElementById("mh-valor")||{}).value||0);
-  const rec = (document.querySelector('input[name="mh-rec"]:checked')||{}).value, forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  const forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  // F1349 · só o dinheiro em espécie passa por repasse e conferência cruzada; Pix, cartão e transferência vão direto ao Paulo
+  const rec = forma==="Dinheiro" ? (document.querySelector('input[name="mh-rec"]:checked')||{}).value : (colPorNome(/paulo/)||{}).id;
   if(!_mhSel) return aviso("Escolha o nome na lista");
   if(_mhSel.novo && _mhSel.novo.length<3) return aviso("Escreva o nome de quem paga");
   if(!v) return aviso("Escolha o caso");
   if(!(valor>0)) return aviso("Informe o valor pago");
-  if(!rec) return aviso("Marque quem recebeu o dinheiro");
+  if(!rec) return aviso(forma==="Dinheiro" ? "Marque a quem o dinheiro será repassado" : "Dr. Paulo não está na equipe");
   const alvo = v.startsWith("p:") && (D.pagamentos||[]).find(x=>x.id===v.slice(2));
   if(alvo && Math.abs(valor - +alvo.valor) > +alvo.valor*0.2 && !await confirmar(`O valor difere da parcela (${moeda(alvo.valor)}). Lançar ${moeda(valor)} mesmo assim?`)) return;
   const casoId = alvo ? casoDoPgto(alvo) : v.startsWith("c:") ? v.slice(2) : null, k = casoId && D.casoPorId.get(casoId);

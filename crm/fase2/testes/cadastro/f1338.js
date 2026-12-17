@@ -122,8 +122,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // 10-12 · a tarefa à vista: selo sob a anotação e linha do cartão com o círculo
   const selo = nota(p, aP).locator(".db-tf");
   conf("10 · o selo da tarefa aparece sob a anotação, com data, inicial e o que fazer", await selo.count() === 1 && /^Tarefa · \d\d\/\d\d ·\s*A\s*Pedir o relatório do ortopedista$/.test((await selo.innerText()).trim()));
-  conf("11 · o cartão Prazos e tarefas mostra a tarefa sem o círculo de concluir (F1354)", await p.locator(`.tq-it[data-tq="${novas[0].id}"]`).count() === 1 && await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).count() === 0);
-  // F1354 · sem o círculo na linha, a conclusão vai pelo mesmo tqConcluir que o Concluir do painel chama
+  conf("11 · o cartão Prazos e tarefas mostra a tarefa sem o círculo de concluir (F1355)", await p.locator(`.tq-it[data-tq="${novas[0].id}"]`).count() === 1 && await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).count() === 0);
+  // F1355 · sem o círculo na linha, a conclusão vai pelo mesmo tqConcluir que o Concluir do painel chama
   const conc = id => p.evaluate(([c, i]) => { tqConcluir(c, i, true); }, [k.id, id]);
   // a anotação com tarefa aberta de outra pessoa não se apaga
   const nEx = T.andamentos.filter(a => a.excluir).length, nDel = T.andamentos.length;
@@ -178,7 +178,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(kid => tqCarregar(D.casoPorId.get(kid)), k.id); await p.waitForTimeout(300);
   const vis = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => getComputedStyle(e).display !== "none"), sel);
   await p.evaluate(() => document.documentElement.setAttribute("data-so-anotacao", ""));
-  conf("20 · no nível 3 a linha da própria tarefa fica à vista, sem círculo (F1354)", (await vis(`.tq-it[data-tq="${tH1.id}"]`)).join() === "true" && await p.locator(`.tq-it[data-tq="${tH1.id}"] .tq-ok`).count() === 0);
+  conf("20 · no nível 3 a linha da própria tarefa fica à vista, sem círculo (F1355)", (await vis(`.tq-it[data-tq="${tH1.id}"]`)).join() === "true" && await p.locator(`.tq-it[data-tq="${tH1.id}"] .tq-ok`).count() === 0);
   conf("21 · no nível 3 a linha do cartão segue à vista e abre a tarefa", (await vis(`.tq-it[data-tq="${tH1.id}"] button.tq-dsc`)).join() === "true" && /tqAbrir/.test(await p.locator(`.tq-it[data-tq="${tH1.id}"]`).getAttribute("onclick")));
   await p.evaluate(() => document.documentElement.removeAttribute("data-so-anotacao"));
   // 27 · a recepção conclui sem escolher data do próximo passo (F1224)
@@ -273,7 +273,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("34 · a Amanda clica o círculo da tarefa que repete: conclui a linha dela, não a do Paulo", !!tS2.concluida_em && !tS1.concluida_em && rod2.length === 1 && rod2[0].colaborador_id === AMANDA);
   // 35 · na tarefa que repete, quem não está atribuído não vê o círculo; o atribuído vê "Concluir a sua rodada"
   await p.evaluate(() => repintarFicha()); await p.waitForTimeout(500);
-  conf("35 · nenhuma linha aberta do cartão mostra círculo de concluir (F1354)", await p.locator(".tq-it:not(.tq-feita) .tq-ok").count() === 0);
+  conf("35 · nenhuma linha aberta do cartão mostra círculo de concluir (F1355)", await p.locator(".tq-it:not(.tq-feita) .tq-ok").count() === 0);
   await p.evaluate(a => { eu = D.colPorId.get(a); }, PAULO);
 
   // 40-42 · o prazo fatal do + Tarefa do cartão (sem anotação): o selo no painel, a linha do Meu Dia e o Desfazer que tira o caso da fila
@@ -322,7 +322,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(`.tq-it[data-tq="${tF2.id}"]`).click(); await p.waitForSelector("#pcli .pcl-tf"); await p.waitForTimeout(300);
   conf("44 · a recepção cria para Hoje ou Amanhã e não troca a data no painel", diasRec === "Hoje|Amanhã" && escolher === 0 && await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").count() === 0
     && await p.locator("#pcli .pcl-tf [data-pc=concluir]").count() === 0);   // a recepção conclui só o que recebeu
-  conf("46 · sem círculo em linha aberta (F1354), o dia abre a linha e o que fazer vem ao lado", lay && lay.ok === 0 && lay.vago === 0 && lay.dia >= 0 && lay.dsc >= 40); if (!lay || lay.dia < 0) console.log("lay", JSON.stringify(lay));
+  conf("46 · sem círculo em linha aberta (F1355), o dia abre a linha e o que fazer vem ao lado", lay && lay.ok === 0 && lay.vago === 0 && lay.dia >= 0 && lay.dsc >= 40); if (!lay || lay.dia < 0) console.log("lay", JSON.stringify(lay));
   // 51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa
   await p.evaluate(() => { fecharPainelCli(); fecharFicha && fecharFicha(false); visao = "meudia"; filtroDia = null; render(); }); await p.waitForTimeout(700);
   const mdRec = await p.evaluate(id => ({ linha: !!document.querySelector(`.md-lin[data-tq="${id}"]`), ok: document.querySelectorAll(`.md-lin .md-ok`).length }), tF2.id);

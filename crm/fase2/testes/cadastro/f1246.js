@@ -83,11 +83,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("2 · a busca sem acento sugere o cliente e oferece quem não é cliente", await p.locator("#mh-sug .mh-op").count() === 2 && /Não é cliente/.test(await p.locator("#mh-sug").innerText()));
   await p.click("#mh-sug .mh-op >> nth=0"); await p.waitForTimeout(200);
   conf("2 · o caso traz a parcela aberta e o valor vem preenchido", (await p.inputValue("#mh-valor")) === "500");
-  await p.check(`input[name=mh-rec][value="${MARCOS}"]`);
+  await p.check('input[name=mh-forma][value="Dinheiro"]'); await p.check(`input[name=mh-rec][value="${MARCOS}"]`);
   await p.screenshot({ path: `${OUT}/1-lancar.png` });
   await p.click("#modal button.adr-primario"); await p.waitForTimeout(800);
   const tfs = () => T.andamento_tarefas.filter(t => !t.concluida_em);
-  conf("3 · a parcela guarda quem recebeu e a forma", parc.recebido_por === MARCOS && parc.forma === "Pix" && parc.status === "aberto");
+  conf("3 · a parcela guarda quem recebeu e a forma", parc.recebido_por === MARCOS && parc.forma === "Dinheiro" && parc.status === "aberto");
   conf("4 · o caso ganha a estrela Importante", T.casos[0].importante === true);
   conf("5 · Marcos ganha a tarefa de hoje", tfs().length === 1 && tfs()[0].colaborador_id === MARCOS);
   const como = q => p.evaluate(q => { eu = D.colPorId.get(q); }, q);
@@ -104,7 +104,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // recusa: segundo pagamento avulso, Amanda recebe, Marcos recusa
   await como(PAULO);
   await p.click("#btn-v10-hon"); await p.fill("#mh-cli", "Cliente Teste"); await p.click("#mh-sug .mh-op >> nth=0");
-  await p.selectOption("#mh-caso", `c:${k1.id}`); await p.fill("#mh-valor", "300"); await p.check(`input[name=mh-rec][value="${AMANDA}"]`);
+  await p.selectOption("#mh-caso", `c:${k1.id}`); await p.fill("#mh-valor", "300"); await p.check('input[name=mh-forma][value="Dinheiro"]'); await p.check(`input[name=mh-rec][value="${AMANDA}"]`);
   await p.click("#modal button.adr-primario"); await p.waitForTimeout(800);
   const av = T.pagamentos.find(x => x.descricao === "Pagamento no escritório");
   conf("9 · Outro valor cria lançamento avulso no caso", av && +av.valor === 300 && av.recebido_por === AMANDA);
@@ -115,9 +115,19 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => confirmarRecusaPgto(id), av.id); await p.waitForTimeout(1200);
   conf("11 · Recusar volta o pagamento a aberto e a tarefa à Amanda, sem ir ao Paulo",
     av.status === "aberto" && !tfs().some(t => t.colaborador_id === MARCOS) && tfs().some(t => t.colaborador_id === AMANDA));
+  // F1349 · Pix não pede repasse: a tarefa vai direto ao Paulo e ele fecha sem conferência cruzada
+  await como(PAULO); await p.click("#btn-v10-hon"); await p.fill("#mh-cli", "Cliente Teste"); await p.click("#mh-sug .mh-op >> nth=0");
+  await p.selectOption("#mh-caso", `c:${k1.id}`); await p.fill("#mh-valor", "150");
+  conf("18 · com Pix a escolha do repasse fica oculta", await p.locator("#mh-rec-campo").isHidden() && await p.locator("#mh-direto").isVisible());
+  await p.check('input[name=mh-forma][value="Dinheiro"]');
+  conf("18 · com Dinheiro aparece Repassar o dinheiro a", await p.locator("#mh-rec-campo").isVisible() && /Repassar o dinheiro a/.test(await p.locator("#mh-rec-campo").innerText()));
+  await p.check('input[name=mh-forma][value="Pix"]'); await p.click("#modal button.adr-primario"); await p.waitForTimeout(800);
+  const px = T.pagamentos.find(x => +x.valor === 150);
+  conf("19 · Pix grava o Paulo e a tarefa vai a ele", px && px.recebido_por === PAULO && tfs().some(t => t.colaborador_id === PAULO));
+  conf("19 · Pix não passa pela conferência cruzada", await p.evaluate(([q, r]) => proximoElo(q, r).alvos.length === 0, [PAULO, { recebido_por: PAULO, forma: "Pix", conferencias: [] }]));
   // quem não é cliente: cadastro mínimo, pagamento sem caso e tarefa particular a quem recebeu
   await como(PAULO); await p.click("#btn-v10-hon"); await p.fill("#mh-cli", "Pagador Avulso"); await p.click("#mh-sug .mh-novo");
-  await p.fill("#mh-valor", "200"); await p.check(`input[name=mh-rec][value="${MARCOS}"]`); await p.click("#modal button.adr-primario"); await p.waitForTimeout(800);
+  await p.fill("#mh-valor", "200"); await p.check('input[name=mh-forma][value="Dinheiro"]'); await p.check(`input[name=mh-rec][value="${MARCOS}"]`); await p.click("#modal button.adr-primario"); await p.waitForTimeout(800);
   const nc = T.clientes.find(c => c.nome === "Pagador Avulso"), pa = nc && T.pagamentos.find(x => x.cliente_id === nc.id);
   conf("16 · quem não é cliente ganha cadastro mínimo, pagamento sem caso e tarefa ao Marcos", pa && !pa.caso_id && T.tarefas.some(t => t.cliente_id === nc.id && t.particular_de === MARCOS && !t.concluida));
   await como(MARCOS); await p.evaluate(id => { receberPgto(id); }, pa.id); await p.waitForSelector("#rc-valor"); await p.evaluate(id => confirmarRecebido(id), pa.id); await p.waitForTimeout(1000);
