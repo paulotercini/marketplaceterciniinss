@@ -1975,3 +1975,6 @@ Pedido do Paulo (print do celular): "Não quero esses botões bagunçados de con
 
 ### F1348 (17.12.2026, v16.03) · Janelas com acabamento de formulário
 Pedido do Paulo (print da janela Lançar honorários: "parece algo antigo"), com as skills unslop e ui-ux-pro-max. Camada única no fim do tema-v10.css para toda janela aberta por caixa(): título 16/600, ✕ sem moldura (32 px), rótulo acima do campo com 6 px, campos e listas de 40 px com foco na cor do sistema, caixas de marcar na cor do sistema, opção única (`label.adr-bt` com rádio dentro de `role=radiogroup`) em fichas sem a bolinha, rodapé só de botões (até três) à direita com filete, botão secundário antes do principal em branco, botão ao lado de campo com 40 px. Lançar honorários reescrita nesse padrão, com Cancelar. Prova f1348.js (1440 e 390 px).
+
+### F1349 (17.12.2026, v16.04) · Dica estilizada
+Pedido do Paulo (17.12.2026, item 1 das prévias da BoardUI, Tooltip): toda dica do CRM (atributo title, cerca de 1.400) aparece num balão grafite com seta, 400 ms após o mouse parar ou na hora com o foco pelo teclado; some ao sair, ao clicar, ao rolar ou com Esc. O title sai do elemento só enquanto o balão aparece (sem a dica nativa por cima) e volta ao esconder; aria-describedby liga o balão. Celular sem dica. Código no fim de 00-inicio.js e do tema-v10.css (`#dica`); prova f1349.js.
