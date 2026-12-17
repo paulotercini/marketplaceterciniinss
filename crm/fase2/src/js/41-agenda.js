@@ -41,9 +41,8 @@ function navMesAgenda(r){
   if(agq.prof!=="todos") return "";
   const m = agq.mes;
   return `<div class="aq-nav" role="group" aria-label="Mês da agenda Completa">
-    <button class="btn-mini" onclick="irMesAgenda(-1)" ${agq.mes?"":"disabled"} aria-label="mês anterior">‹</button>
+    <span class="bgrupo"><button type="button" onclick="irMesAgenda(-1)" ${agq.mes?"":"disabled"} aria-label="mês anterior">‹</button><button type="button" onclick="irMesAgenda(1)" aria-label="${m?"próximo mês":"mês inteiro"}">›</button></span>
     <b>${m ? `${MESES_AQ[+m.slice(5,7)-1]} de ${m.slice(0,4)}` : "Próximos dias"}</b>
-    <button class="btn-mini" onclick="irMesAgenda(1)" aria-label="${m?"próximo mês":"mês inteiro"}">›</button>
     ${agq.mes?`<button class="btn-mini" onclick="irMesAgenda(0)">Próximos dias</button>`:""}
     ${r.dias.length?"":`<span>Nenhum dia de atendimento neste mês.</span>`}</div>`;
 }

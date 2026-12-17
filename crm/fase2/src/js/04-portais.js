@@ -507,8 +507,8 @@ function renderBase(){
     const doTodo = k => !!k.todo_task_id && (visao==="importante" ? !!k.todo_importante : !l || listaDe(k)===l);
     const o = ler("crm_origem") || "";
     if(o) casosSel = casosSel.filter(k=>o==="todo" ? doTodo(k) : !doTodo(k));
-    const b = (v,t) => `<button class="btn-mini${o===v?" forte":""}" onclick="guardar('crm_origem','${v}');render()">${t}</button>`;
-    sub.insertAdjacentHTML("beforeend", ` <span class="filtro-origem">${b("","Todos")}${b("todo","Só To Do")}${b("crm","Apenas do CRM")}</span>`);
+    const b = (v,t) => `<button type="button" aria-pressed="${o===v}" onclick="guardar('crm_origem','${v}');render()">${t}</button>`;
+    sub.insertAdjacentHTML("beforeend", ` <span class="filtro-origem bgrupo" role="group" aria-label="Origem">${b("","Todos")}${b("todo","Só To Do")}${b("crm","Apenas do CRM")}</span>`);
   }
   // F236 · as listas abrem na pessoa (decisão do Paulo, 17.10.2026); filtradas, dizem quantas mostram de quantas
   // e segue a regra única de "de quem é" (ehDoColab), com a conta do que ficou de fora
