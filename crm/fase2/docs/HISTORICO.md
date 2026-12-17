@@ -1975,3 +1975,6 @@ Pedido do Paulo (print do celular): "Não quero esses botões bagunçados de con
 
 ### F1348 (17.12.2026, v16.03) · Janelas com acabamento de formulário
 Pedido do Paulo (print da janela Lançar honorários: "parece algo antigo"), com as skills unslop e ui-ux-pro-max. Camada única no fim do tema-v10.css para toda janela aberta por caixa(): título 16/600, ✕ sem moldura (32 px), rótulo acima do campo com 6 px, campos e listas de 40 px com foco na cor do sistema, caixas de marcar na cor do sistema, opção única (`label.adr-bt` com rádio dentro de `role=radiogroup`) em fichas sem a bolinha, rodapé só de botões (até três) à direita com filete, botão secundário antes do principal em branco, botão ao lado de campo com 40 px. Lançar honorários reescrita nesse padrão, com Cancelar. Prova f1348.js (1440 e 390 px).
+
+### F1349 (17.12.2026, v16.04) · Lançar honorários: repasse só no dinheiro em espécie
+Pedido do Paulo: "Quem recebeu" não estava claro. A Forma vem primeiro; com Dinheiro aparece "Repassar o dinheiro a" (Marcos, Amanda, Paulo) e segue a conferência cruzada. Com Pix, cartão ou transferência a escolha some, `recebido_por` é o Paulo e `proximoElo` (34-prazos.js) não abre conferência cruzada: o Paulo confere na conta e fecha. Prova f1246.js (passos 18 e 19).

@@ -5320,6 +5320,7 @@ html[data-tema] .modal-cab>div>label:has(>:is(input:not([type=checkbox],[type=ra
 html[data-tema] .modal-cab>div>label>:is(input,select,textarea)[style*="width:100%"]{align-self:stretch}
 html[data-tema] .modal-cx .adr-campo{display:flex;flex-direction:column;gap:0;margin:0 0 16px;font-size:13px;font-weight:500;color:var(--texto)}
 html[data-tema] .modal-cx .adr-campo>[role=radiogroup]{margin-top:8px}
+html[data-tema] .modal-cx [hidden],html[data-tema] .modal-cx .adr-campo[hidden]{display:none}
 /* opções de escolha única em fichas: a bolinha some da vista, a ficha marcada ganha a cor do sistema */
 html[data-tema] .modal-cx [role=radiogroup]:has(>label.adr-bt){display:flex;flex-wrap:wrap;gap:8px}
 html[data-tema] .modal-cx label.adr-bt:has(>input[type=radio]){position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:72px;padding:0 16px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);color:var(--texto);font:500 13px var(--f-ui,inherit);cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}
