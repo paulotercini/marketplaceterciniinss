@@ -5122,6 +5122,8 @@ html .linha-caso.lc5.lc5.lc5 .lc5-esp{padding-left:calc(6px + 20px * var(--ponta
 .ppz-est{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 html[data-tema="v10"] .pzx .pzx-q{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .app.celular .cel-abas .ca-n{padding-left:calc(4px + 18px * var(--ponta-k));padding-right:calc(4px + 18px * var(--ponta-k))}
+/* F1341 · pílulas da janela e do painel da tarefa: texto na ponta, 12 px escritos + 0,1073 × 34 px */
+.td-jan .tj-pl,#pcli .pcl-pl{padding-left:calc(12px + 34px * var(--ponta-k));padding-right:calc(12px + 34px * var(--ponta-k))}
 html[data-tema="v10"] .cli-todos-l:has(>.meio-sub:only-child){padding:8px 12px}   /* lista vazia deixa de ser pílula */
 /* F1337 · tela de entrada sem caixa: arte de ponta a ponta, formulário sobre o branco, versão e Configurar no rodapé, e-mail do último acesso */
 html[data-tema="v10"] .login{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,520px);align-items:stretch;justify-content:stretch;padding:0;background:var(--p-branco)}
@@ -5247,8 +5249,6 @@ html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-colu
 #pcli .pcl-tf-quem{display:block;font-size:12px;color:var(--cinza)}
 #pcli .pcl-tf-vazio{margin:6px 0;font-size:13px;color:var(--cinza)}
 #pcli .pcl-tf .pcl-rsp-tx{width:100%;min-height:56px;font-size:16px}
-/* pontas das pílulas novas (F1335): texto na ponta, 12 px escritos + 0,1073 × 34 px */
-.td-jan .tj-pl,#pcli .pcl-pl{padding-left:calc(12px + 34px * var(--ponta-k));padding-right:calc(12px + 34px * var(--ponta-k))}
 
 /* F1341 · a estrela apagada só aparece ao passar o mouse ou com o foco na linha, como no protótipo; acesa fica sempre */
 .tq-l3 .tq-imp:not(.on){opacity:0}

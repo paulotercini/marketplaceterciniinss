@@ -311,7 +311,8 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const atr = (D.atrDoCaso && D.atrDoCaso.get(casoId)) || [];
   const pad = p0 && gente.some(c=>c.id===p0.quem) ? p0.quem : gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id;
   const rec = typeof soAnotacao==="function" && soAnotacao();   // F1224 · a recepção não escolhe data: no protótipo, a janela reduzida tem Hoje e Amanhã
-  const ops = rec ? [["Hoje", hoje()], ["Amanhã", maisDias(1)]] : [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]];
+  // na sexta e na véspera de feriado o Amanhã e o +3 caem no mesmo dia útil: fica uma pílula por data
+  const ops = (rec ? [["Hoje", hoje()], ["Amanhã", maisDias(1)]] : [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]]).filter((o, i, l)=>l.findIndex(x=>x[1]===o[1])===i);
   const p0d = p0 && /^\d{4}-\d{2}-\d{2}$/.test(p0.data||"") && p0.data>=hoje() && (!rec || ops.some(([,d])=>d===p0.data)) ? p0.data : "";
   const dia0 = p0d || (new Date().getHours() < 20 ? hoje() : maisDias(1)), fora = !ops.some(([,d])=>d===dia0);   // fora: a data vem no Escolher
   const pl = (rot, d) => `<button type="button" class="tj-pl td-dia${d===dia0 ? " on" : ""}" data-d="${d}" aria-pressed="${d===dia0}" onclick="tdDia(this)">${rot} · ${tdSem(d)} ${+d.slice(8,10)}</button>`;
@@ -368,9 +369,13 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(f);
   const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e ");
   await tqCarregar(k); repintarFicha();
+  // p0.depois: o que a porta de origem faz com a tarefa criada (o WhatsApp conclui o retorno anterior); devolve o próprio desfazer
+  const desfExtra = p0 && typeof p0.depois==="function" ? await p0.depois(quem).catch(()=>null) : null;
   avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}`, async ()=>{
     const ids = [f.id, ...gIds];   // a anotação e as providências; as tarefas saem junto (cascata)
-    await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"DELETE"}).catch(()=>aviso("Não foi possível desfazer"));
+    // sem apagar a anotação, nada mais volta: o caso não sai da fila do prazo com a tarefa ainda aberta
+    try{ await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível desfazer"); }
+    if(desfExtra) await desfExtra().catch(()=>{});
     D.tarefasPorCaso.set(casoId, (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!ids.includes(t.andamento_id)));
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(x=>!ids.includes(x.id));
     if(antes){ Object.assign(k, antes); await patchCaso(k.id, antes).catch(()=>aviso("O caso ficou em 🗓 Tarefas com Prazo: mova-o pela lista")); montarSidebar(); }   // o prazo fatal sai com a tarefa
@@ -416,7 +421,8 @@ async function tqAbrirTarefa(casoId, tid){
 async function mdConcluirTarefa(casoId, tid){
   const k = D.casoPorId.get(casoId); if(!k) return;
   // o mesmo núcleo do painel (concluirDeVez): baixa o prazo fatal, o aviso da perícia, as menções e anota o ✔ ao To Do
-  await concluirDeVez(tid, "");
+  if(_tqConcluindo.has(tid)) return; _tqConcluindo.add(tid);   // o clique duplo não conclui duas vezes
+  try{ await concluirDeVez(tid, ""); }finally{ _tqConcluindo.delete(tid); }
   await tqCarregar(k);
   if(!clienteAberto && document.querySelector(".md-lista")) render();
 }

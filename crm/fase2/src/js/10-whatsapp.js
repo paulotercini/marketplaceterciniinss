@@ -1645,5 +1645,11 @@ async function gravarAnotZap(comTarefa){
   if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
   else aviso((data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔") + (nPasso ? " · retorno anterior concluído" : ""), false);
   // o + Tarefa abre com o Retorno e a Atribuição já escolhidos; criada a tarefa, a data nova conclui o retorno anterior, como no Anotar
-  if(comTarefa && and && await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atr0})) await passoAplicar(pp, true);
+  // criada a tarefa, a data nova conclui o retorno anterior e a Atribuição escolhida vale para o caso, como no Anotar; o Desfazer reabre o retorno
+  if(comTarefa && and) await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atr0, depois: async q=>{
+    const rs = pp.rs.filter(t=>!t.concluida_em);
+    if(atr0 && q.includes(atr0)) try{ await atribuirSo(casoId, atr0); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
+    if(!await passoAplicar(pp, true)) return null;
+    return async ()=>{ for(const t of rs.filter(t=>t.concluida_em)){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}); t.concluida_em = null; } };
+  }});
 }

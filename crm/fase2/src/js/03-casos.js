@@ -1587,7 +1587,7 @@ function pclTarefa(tq, it, mov){
     ${podeGravarCaso() && (r.quem||[]).includes(eu.id) || podeGravarCaso() && !soAnotacao() && !r.repetir ? `<div class="pcl-tf-lin"><button type="button" class="adr-bt adr-primario pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">✓ Concluir</button><span class="pcl-tf-cinza">${esc(vale)}</span></div>` : ""}
     <div class="pcl-tf-lin pcl-dias"><span class="pcl-tf-rot${d && d<hoje() ? " venc" : ""}">Data: ${d ? dl(d) : "sem data"}</span>${mov ? op.map(([rot, x])=>`<button type="button" class="pcl-pl" data-pc="dia" data-data="${x}" title="${fmtBarra(x)}">${rot} · ${dl(x)}</button>`).join("")
       + `<button type="button" class="pcl-pl pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button><input type="date" class="pcl-tf-data" min="${hoje()}" hidden aria-label="Outra data">` : ""}</div>
-    <div class="pcl-tf-conv">${tq.convErro ? `<p class="pcl-tf-vazio">Não consegui carregar as respostas. Feche e abra a tarefa de novo.</p>`
+    <div class="pcl-tf-conv">${!r.andamento_id ? `<p class="pcl-tf-vazio">Tarefa sem anotação: a resposta fica nas anotações do caso, abaixo.</p>` : tq.convErro ? `<p class="pcl-tf-vazio">Não consegui carregar as respostas. Feche e abra a tarefa de novo.</p>`
       : tq.conv ? (tq.conv.length ? tq.conv.map(fala).join("") : `<p class="pcl-tf-vazio">Sem respostas ainda.</p>`)
       : !tq.a && (tq.buscou || !d) ? `<p class="pcl-tf-vazio">Sem respostas ainda.</p>` : `<span class="sk" style="height:14px"></span>`}</div>
     ${podeGravarCaso() ? `<textarea class="ae-nota pcl-rsp-tx" rows="2" placeholder="Responder${pediu ? ` a ${esc(pediu)}` : ""}… (Ctrl+Enter envia)" aria-label="Responder na tarefa"></textarea>

@@ -8206,6 +8206,8 @@ html .linha-caso.lc5.lc5.lc5 .lc5-esp{padding-left:calc(6px + 20px * var(--ponta
 .ppz-est{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 html[data-tema="v10"] .pzx .pzx-q{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .app.celular .cel-abas .ca-n{padding-left:calc(4px + 18px * var(--ponta-k));padding-right:calc(4px + 18px * var(--ponta-k))}
+/* F1341 · pílulas da janela e do painel da tarefa: texto na ponta, 12 px escritos + 0,1073 × 34 px */
+.td-jan .tj-pl,#pcli .pcl-pl{padding-left:calc(12px + 34px * var(--ponta-k));padding-right:calc(12px + 34px * var(--ponta-k))}
 html[data-tema="v10"] .cli-todos-l:has(>.meio-sub:only-child){padding:8px 12px}   /* lista vazia deixa de ser pílula */
 /* F1337 · tela de entrada sem caixa: arte de ponta a ponta, formulário sobre o branco, versão e Configurar no rodapé, e-mail do último acesso */
 html[data-tema="v10"] .login{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,520px);align-items:stretch;justify-content:stretch;padding:0;background:var(--p-branco)}
@@ -8331,8 +8333,6 @@ html .app #conteudo-meio .md-lista>.md-lin.md-lin.md-tf.md-tf{grid-template-colu
 #pcli .pcl-tf-quem{display:block;font-size:12px;color:var(--cinza)}
 #pcli .pcl-tf-vazio{margin:6px 0;font-size:13px;color:var(--cinza)}
 #pcli .pcl-tf .pcl-rsp-tx{width:100%;min-height:56px;font-size:16px}
-/* pontas das pílulas novas (F1335): texto na ponta, 12 px escritos + 0,1073 × 34 px */
-.td-jan .tj-pl,#pcli .pcl-pl{padding-left:calc(12px + 34px * var(--ponta-k));padding-right:calc(12px + 34px * var(--ponta-k))}
 
 /* F1341 · a estrela apagada só aparece ao passar o mouse ou com o foco na linha, como no protótipo; acesa fica sempre */
 .tq-l3 .tq-imp:not(.on){opacity:0}
@@ -14244,7 +14244,7 @@ function pclTarefa(tq, it, mov){
     ${podeGravarCaso() && (r.quem||[]).includes(eu.id) || podeGravarCaso() && !soAnotacao() && !r.repetir ? `<div class="pcl-tf-lin"><button type="button" class="adr-bt adr-primario pcl-concluir" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">✓ Concluir</button><span class="pcl-tf-cinza">${esc(vale)}</span></div>` : ""}
     <div class="pcl-tf-lin pcl-dias"><span class="pcl-tf-rot${d && d<hoje() ? " venc" : ""}">Data: ${d ? dl(d) : "sem data"}</span>${mov ? op.map(([rot, x])=>`<button type="button" class="pcl-pl" data-pc="dia" data-data="${x}" title="${fmtBarra(x)}">${rot} · ${dl(x)}</button>`).join("")
       + `<button type="button" class="pcl-pl pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button><input type="date" class="pcl-tf-data" min="${hoje()}" hidden aria-label="Outra data">` : ""}</div>
-    <div class="pcl-tf-conv">${tq.convErro ? `<p class="pcl-tf-vazio">Não consegui carregar as respostas. Feche e abra a tarefa de novo.</p>`
+    <div class="pcl-tf-conv">${!r.andamento_id ? `<p class="pcl-tf-vazio">Tarefa sem anotação: a resposta fica nas anotações do caso, abaixo.</p>` : tq.convErro ? `<p class="pcl-tf-vazio">Não consegui carregar as respostas. Feche e abra a tarefa de novo.</p>`
       : tq.conv ? (tq.conv.length ? tq.conv.map(fala).join("") : `<p class="pcl-tf-vazio">Sem respostas ainda.</p>`)
       : !tq.a && (tq.buscou || !d) ? `<p class="pcl-tf-vazio">Sem respostas ainda.</p>` : `<span class="sk" style="height:14px"></span>`}</div>
     ${podeGravarCaso() ? `<textarea class="ae-nota pcl-rsp-tx" rows="2" placeholder="Responder${pediu ? ` a ${esc(pediu)}` : ""}… (Ctrl+Enter envia)" aria-label="Responder na tarefa"></textarea>
@@ -17816,7 +17816,8 @@ function linhaDia(it){
     const oq = tx ? tqDaAnotacao({andamentos:{texto:tx}}) : resumo;
     const nm = id => id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
     // os outros atribuídos da mesma tarefa, pela mesma regra do concluirDeVez (sem anotação não há irmãs)
-    const juntos = [...new Set((tc.andamento_id ? D.tarefasPorCaso.get(k.id)||[] : []).filter(x=>x.andamento_id===tc.andamento_id && (x.titulo||"")===(tc.titulo||"") && x.lembrar_em===tc.lembrar_em && !x.concluida_em && x.papel!=="revisa").map(x=>x.colaborador_id).concat(tc.colaborador_id))];
+    const juntos = [...new Set((tc.andamento_id ? D.tarefasPorCaso.get(k.id)||[] : []).filter(x=>x.andamento_id===tc.andamento_id && (x.titulo||"")===(tc.titulo||"") && x.lembrar_em===tc.lembrar_em && !x.concluida_em && !x.repetir && !tc.repetir
+      && (x.natureza||"")===(tc.natureza||"") && (x.papel||"")===(tc.papel||"")).map(x=>x.colaborador_id).concat(tc.colaborador_id))];
     // o que a linha antiga dizia e importa para decidir: pré-caso, atraso, andamento, etapas e choque com o atendimento
     const subTf = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", oq, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
       tc.atribuido_por && tc.criado_em ? `pedido por ${nm(tc.atribuido_por)} em ${fmtBarra(dataSP(tc.criado_em)).slice(0,5)}` : "",
@@ -24041,7 +24042,13 @@ async function gravarAnotZap(comTarefa){
   if(!marcou) aviso("Anotado, mas não foi possível marcar as mensagens");
   else aviso((data ? "Anotado no caso, com tarefa ✔" : "Anotado no caso ✔") + (nPasso ? " · retorno anterior concluído" : ""), false);
   // o + Tarefa abre com o Retorno e a Atribuição já escolhidos; criada a tarefa, a data nova conclui o retorno anterior, como no Anotar
-  if(comTarefa && and && await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atr0})) await passoAplicar(pp, true);
+  // criada a tarefa, a data nova conclui o retorno anterior e a Atribuição escolhida vale para o caso, como no Anotar; o Desfazer reabre o retorno
+  if(comTarefa && and) await tarefaDaAnotacao(casoId, and.id, and, {data:a.r.retorno||"", quem:atr0, depois: async q=>{
+    const rs = pp.rs.filter(t=>!t.concluida_em);
+    if(atr0 && q.includes(atr0)) try{ await atribuirSo(casoId, atr0); }catch(e){ aviso("⚠ a atribuição não gravou: "+msgErro(e)); }
+    if(!await passoAplicar(pp, true)) return null;
+    return async ()=>{ for(const t of rs.filter(t=>t.concluida_em)){ await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({concluida_em:null})}); t.concluida_em = null; } };
+  }});
 }
 // F367 · no iPhone, o teclado rola a página inteira para mostrar o campo e, fechado, a deixa rolada: o CRM, da altura
 // da tela, sobe, o topo some e a metade de baixo fica em branco. No celular a página não rola, quem rola são as colunas
@@ -67728,7 +67735,8 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const atr = (D.atrDoCaso && D.atrDoCaso.get(casoId)) || [];
   const pad = p0 && gente.some(c=>c.id===p0.quem) ? p0.quem : gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id;
   const rec = typeof soAnotacao==="function" && soAnotacao();   // F1224 · a recepção não escolhe data: no protótipo, a janela reduzida tem Hoje e Amanhã
-  const ops = rec ? [["Hoje", hoje()], ["Amanhã", maisDias(1)]] : [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]];
+  // na sexta e na véspera de feriado o Amanhã e o +3 caem no mesmo dia útil: fica uma pílula por data
+  const ops = (rec ? [["Hoje", hoje()], ["Amanhã", maisDias(1)]] : [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]]).filter((o, i, l)=>l.findIndex(x=>x[1]===o[1])===i);
   const p0d = p0 && /^\d{4}-\d{2}-\d{2}$/.test(p0.data||"") && p0.data>=hoje() && (!rec || ops.some(([,d])=>d===p0.data)) ? p0.data : "";
   const dia0 = p0d || (new Date().getHours() < 20 ? hoje() : maisDias(1)), fora = !ops.some(([,d])=>d===dia0);   // fora: a data vem no Escolher
   const pl = (rot, d) => `<button type="button" class="tj-pl td-dia${d===dia0 ? " on" : ""}" data-d="${d}" aria-pressed="${d===dia0}" onclick="tdDia(this)">${rot} · ${tdSem(d)} ${+d.slice(8,10)}</button>`;
@@ -67785,9 +67793,13 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(f);
   const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e ");
   await tqCarregar(k); repintarFicha();
+  // p0.depois: o que a porta de origem faz com a tarefa criada (o WhatsApp conclui o retorno anterior); devolve o próprio desfazer
+  const desfExtra = p0 && typeof p0.depois==="function" ? await p0.depois(quem).catch(()=>null) : null;
   avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}`, async ()=>{
     const ids = [f.id, ...gIds];   // a anotação e as providências; as tarefas saem junto (cascata)
-    await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"DELETE"}).catch(()=>aviso("Não foi possível desfazer"));
+    // sem apagar a anotação, nada mais volta: o caso não sai da fila do prazo com a tarefa ainda aberta
+    try{ await api(`/rest/v1/andamentos?id=in.(${ids.join(",")})`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível desfazer"); }
+    if(desfExtra) await desfExtra().catch(()=>{});
     D.tarefasPorCaso.set(casoId, (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!ids.includes(t.andamento_id)));
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(x=>!ids.includes(x.id));
     if(antes){ Object.assign(k, antes); await patchCaso(k.id, antes).catch(()=>aviso("O caso ficou em 🗓 Tarefas com Prazo: mova-o pela lista")); montarSidebar(); }   // o prazo fatal sai com a tarefa
@@ -67833,7 +67845,8 @@ async function tqAbrirTarefa(casoId, tid){
 async function mdConcluirTarefa(casoId, tid){
   const k = D.casoPorId.get(casoId); if(!k) return;
   // o mesmo núcleo do painel (concluirDeVez): baixa o prazo fatal, o aviso da perícia, as menções e anota o ✔ ao To Do
-  await concluirDeVez(tid, "");
+  if(_tqConcluindo.has(tid)) return; _tqConcluindo.add(tid);   // o clique duplo não conclui duas vezes
+  try{ await concluirDeVez(tid, ""); }finally{ _tqConcluindo.delete(tid); }
   await tqCarregar(k);
   if(!clienteAberto && document.querySelector(".md-lista")) render();
 }

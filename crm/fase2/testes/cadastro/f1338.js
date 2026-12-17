@@ -300,6 +300,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const ped = await p.locator("#pcli .pcl-tf-ped").innerText().catch(() => "");
   conf("48 · a tarefa sem anotação mostra o próprio título no painel", /Ligar ao INSS sobre a carta/.test(ped) && !/viaja/.test(ped));
   if (!/Ligar ao INSS/.test(ped)) console.log("ped", JSON.stringify(ped));
+  // 53 · a porta de origem (WhatsApp) age depois da tarefa criada e o Desfazer da tarefa desfaz também o que ela fez
+  await p.evaluate(([kid, aid]) => { window._t53 = { q: null, desf: 0 };
+    tarefaDaAnotacao(kid, aid, null, { data: maisDias(7), depois: async q => { window._t53.q = q; return async () => { window._t53.desf++; }; } }); }, [k.id, aP.id]);
+  await p.waitForSelector("#pcm-ok"); const dia53 = await p.locator(".td-jan [data-pcm=data]").inputValue();
+  await p.click("#pcm-ok"); await p.waitForTimeout(900);
+  await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(700);
+  const t53 = await p.evaluate(() => window._t53);
+  conf("53 · a janela abre na data trazida pela porta de origem, e o Desfazer chama o desfazer dela", dia53 === await p.evaluate(() => maisDias(7)) && Array.isArray(t53.q) && t53.q.length >= 1 && t53.desf === 1);
+  if (t53.desf !== 1) console.log("t53", JSON.stringify(t53), dia53);
   // 52 · o rascunho do Responder não passa de uma tarefa para outra
   await p.fill("#pcli .pcl-tf .pcl-rsp-tx", "RASCUNHO DA TAREFA A");
   T.andamento_tarefas.push({ id: "f0000000-0000-0000-0000-0000000000f9", caso_id: k.id, colaborador_id: PAULO, andamento_id: null, titulo: "Pedir a carta de concessão",

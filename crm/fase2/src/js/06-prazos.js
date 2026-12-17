@@ -895,7 +895,8 @@ function linhaDia(it){
     const oq = tx ? tqDaAnotacao({andamentos:{texto:tx}}) : resumo;
     const nm = id => id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
     // os outros atribuídos da mesma tarefa, pela mesma regra do concluirDeVez (sem anotação não há irmãs)
-    const juntos = [...new Set((tc.andamento_id ? D.tarefasPorCaso.get(k.id)||[] : []).filter(x=>x.andamento_id===tc.andamento_id && (x.titulo||"")===(tc.titulo||"") && x.lembrar_em===tc.lembrar_em && !x.concluida_em && x.papel!=="revisa").map(x=>x.colaborador_id).concat(tc.colaborador_id))];
+    const juntos = [...new Set((tc.andamento_id ? D.tarefasPorCaso.get(k.id)||[] : []).filter(x=>x.andamento_id===tc.andamento_id && (x.titulo||"")===(tc.titulo||"") && x.lembrar_em===tc.lembrar_em && !x.concluida_em && !x.repetir && !tc.repetir
+      && (x.natureza||"")===(tc.natureza||"") && (x.papel||"")===(tc.papel||"")).map(x=>x.colaborador_id).concat(tc.colaborador_id))];
     // o que a linha antiga dizia e importa para decidir: pré-caso, atraso, andamento, etapas e choque com o atendimento
     const subTf = [pc ? `Pré-caso · ${passoDoPreCaso(k)}` : "", oq, d && d<hj ? `há ${-diasAte(d)} ${diasAte(d)===-1?"dia":"dias"}` : "",
       tc.atribuido_por && tc.criado_em ? `pedido por ${nm(tc.atribuido_por)} em ${fmtBarra(dataSP(tc.criado_em)).slice(0,5)}` : "",
