@@ -5362,6 +5362,8 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
 .mm-sub.on > .mm-subm{display:block}
 .mm-sub.mm-esq > .mm-subm{left:auto;right:calc(100% + 4px)}
 @media (max-width:520px){.mm-subm{position:static;box-shadow:none;border:0;padding:0 0 0 8px;min-width:0}.mm-dir{transform:rotate(90deg)}}
+/* F1351 · o segmentado de pessoa também no tema antigo mantém o alvo de clique de 24 px (contraste.js) */
+.seg-colab button{min-height:24px}
 /* F1353 · lista de passos no aviso das rotinas longas (Task List da BoardUI) */
 .aviso .ps-lista{list-style:none;margin:0;padding:2px 0;display:grid;gap:6px;font-size:13px;line-height:18px}
 .aviso .ps-lista li{display:flex;align-items:center;gap:8px}
