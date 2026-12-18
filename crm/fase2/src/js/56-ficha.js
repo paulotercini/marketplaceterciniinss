@@ -14,7 +14,7 @@ function abrirGeradorDoc(cliId, chave){
   _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}};
   caixa(`<div class="gd" role="dialog" aria-labelledby="gd-t">
     <h3 id="gd-t">Documentos de ${esc(c.nome||"")}</h3>
-    <div class="gd-abas" role="tablist">${DOCS_FORMACAO.map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata"].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
     <div class="gd-corpo"><div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
         <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>

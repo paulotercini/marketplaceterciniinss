@@ -59,4 +59,5 @@ js/53-config.js
 js/54-honorarios.js
 js/55-portais.js
 js/56-ficha.js
+js/57-atendimento.js
 html/fim.html

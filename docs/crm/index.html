@@ -4737,6 +4737,26 @@ html[data-tema="v10"] button.cli-st.alarme{background:var(--p-vermelho-2);color:
 .doc-nao-pedir{margin:4px 0;padding:6px 10px;border-radius:6px;background:var(--p-laranja-2);color:var(--p-laranja-53)}.doc-agora{margin:6px 0;padding-left:20px}.doc-agora li{margin:2px 0}
 .pa-roteiro{margin-top:12px;padding:10px 12px;border:1px dashed var(--p-petroleo-12);border-radius:8px;background:var(--p-branco)}.pa-roteiro h4{margin:0 0 2px;font-size:15px}
 .pa-roteiro ol{margin:8px 0 0;padding-left:20px;display:grid;gap:10px}
+/* F1361 · períodos da vida contributiva e Outro assunto na escolha */
+.ben-per,.ben-outro{margin-top:12px;padding-top:10px;border-top:1px solid var(--p-cinza-2)}
+.ben-per .meio-sub{margin:2px 0 6px}.ben-ops,.ben-comp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ben-comp{margin-top:8px}
+.ben-opc small{font-weight:400;color:var(--p-cinza-26)}.ben-opc:disabled{cursor:default}
+.ben-outro{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ben-outro-txt{flex:1 1 100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--borda-campo);border-radius:8px;font:inherit;font-size:14px}
+.ben-resumo{margin:12px 0 0;font-size:13px;color:var(--p-cinza-34)}.ben-resumo b{color:var(--p-petroleo-12)}
+/* F1362 · roteiro "Falta perguntar": abas com contador, só o que falta */
+.rt-cab{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rt-barra{height:4px;margin:6px 0 10px;border-radius:2px;background:var(--p-cinza-2);overflow:hidden}.rt-barra i{display:block;height:100%;background:var(--p-petroleo-12)}
+.rt-abas{display:flex;flex-wrap:wrap;gap:6px}.rt-aba b{font-weight:600;color:var(--p-vermelho-28)}.rt-aba.rt-ok b{color:var(--p-verde-32)}
+.rt-lista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.rt-q label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.rt-q label span{display:grid;gap:2px}.rt-q small{font-size:12px}
+.rt-ck{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--p-petroleo-12)}
+.rt-aberta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 0 28px}
+.rt-resp{flex:1 1 220px;box-sizing:border-box;padding:6px 10px;border:1px solid var(--borda-campo);border-radius:8px;font:inherit;font-size:14px}
+.rt-vazio{margin:10px 0 0;color:var(--p-verde-32)}.rt-nota{margin:10px 0 0}.rt-feitas{margin-top:6px}
+.rt-feitas-l{margin:6px 0 0;padding-left:18px;color:var(--p-cinza-26);font-size:13px}.rt-feitas-l li{margin:2px 0}
+.grav-selo{display:inline-flex;align-items:center;min-height:22px;margin-left:8px;border-radius:999px;background:var(--p-verde-2);color:var(--p-verde-32);font-size:12px;font-weight:600}
+.atend-ata{margin-left:6px;vertical-align:middle}
 .desf-linhas{margin:6px 0 8px;padding-left:18px}.desf-linhas li{margin:2px 0;line-height:1.45}.desf-linhas .desf-caso b{color:var(--p-petroleo-12)}.desf-linhas .desf-nada{color:var(--p-cinza-26)}
 .atend-faixa{display:grid;gap:4px;margin:-4px 0 12px;padding:8px 12px;border:1px solid var(--p-cinza-2);border-left:4px solid var(--p-petroleo-12);border-radius:8px;background:var(--p-branco);font-size:13px;line-height:1.45}
 .atend-faixa p{margin:0}.atend-prazo,.atend-prazo b{color:var(--p-vermelho-28)}
@@ -8148,6 +8168,7 @@ html[data-tema="v10"] .tf-rev{padding-left:calc(10px + 28px * var(--ponta-k));pa
 .atend-chip{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
 .adx-chave{padding-left:calc(14px + 34px * var(--ponta-k));padding-right:calc(14px + 34px * var(--ponta-k))}
 .ben-chip,.ben-opc{padding-left:calc(14px + 34px * var(--ponta-k));padding-right:calc(14px + 34px * var(--ponta-k))}
+.grav-selo{padding-left:calc(10px + 22px * var(--ponta-k));padding-right:calc(10px + 22px * var(--ponta-k))}
 .pc-esc-bt{padding-left:calc(10px + 24px * var(--ponta-k));padding-right:calc(10px + 24px * var(--ponta-k))}
 .pp-quem{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
 .pa-selo{padding-left:calc(8px + 22px * var(--ponta-k));padding-right:calc(8px + 22px * var(--ponta-k))}
@@ -8512,7 +8533,7 @@ html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.08</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.09</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -28278,9 +28299,9 @@ const pcDoPedido = pc => pc && pc.id!=="legado" ? pc.id : null;
 const docsAnotadosDe = (c, pc) => ((c.campos||{}).docs_pedidos||[]).find(p=>p.origem==="anotacoes" && (p.precaso_id||null)===pcDoPedido(pc));
 function docsAnotadosHtml(c, pc){
   const its = (docsAnotadosDe(c, pc)||{}).itens||[];
-  return `<div class="atend-docs atend-bloco"><h4>Documentos a pedir${its.length?` (${its.length})`:""}</h4>
+  return `<div class="atend-docs atend-bloco"><h4>Documentos a pedir${its.length?` (${its.length})`:""} <button type="button" class="btn-mini atend-ata" onclick="abrirGeradorDoc('${c.id}','ata')" title="Ata do atendimento para o cliente">Ata</button></h4>
     ${its.length ? `<ul>${its.map((it, i)=>`<li${it.entregue?' class="entregue"':""}>${esc(it.nome)}${it.entregue ? ` <small class="meio-sub">entregue em ${esc(fmtBarra(it.entregue))}</small>` : ` <button type="button" class="olho" title="tirar da lista" aria-label="tirar ${esc(it.nome)} da lista" onclick="docDesanotar('${c.id}',${i})">✕</button>`}</li>`).join("")}</ul>` : ""}
-    <div class="atend-conv-nova"><input id="atend-doc" type="text" placeholder="Ex.: laudo do ortopedista atualizado" onkeydown="if(event.key==='Enter')docAnotar('${c.id}')">
+    <div class="atend-conv-nova"><input id="atend-doc" type="text" placeholder="Anote o documento pedido. Ex.: laudo do ortopedista atualizado" aria-label="Documento a pedir" onkeydown="if(event.key==='Enter')docAnotar('${c.id}')">
       <button type="button" class="adr-bt" onclick="docAnotar('${c.id}')">Pedir</button></div></div>`;
 }
 async function gravarDocsAnotados(c, muda){
@@ -28420,19 +28441,23 @@ function botaoGravarAtend(){
   return `<button type="button" id="atend-gravar" class="adr-bt${atendRec?" gravando":""}" title="${frase}" ${atendEnviando?"disabled":""} onclick="if(!atendRec&&!atendGravado)atendCaso=null;gravarAtendimento()"><span aria-hidden="true">${rot}</span><span class="sr-only">${frase}</span></button>`
     + (cont && !atendEnviando && !atendRec ? `<button type="button" id="atend-transcrever" class="adr-bt" title="transcrever o que já foi gravado" onclick="transcreverAtendimento()">Transcrever</button>` : "")
     + (g && !atendEnviando && !atendRec ? `<button type="button" id="atend-descartar" class="adr-bt" title="descartar a gravação" onclick="descartarGravacao()">Descartar</button>` : "")
-    + botaoConferirAtend();
+    + botaoConferirAtend()
+    + (atendRec ? `<span id="atend-selo" class="grav-selo" title="o cliente autorizou a gravação; o consentimento ficou registrado">Gravação autorizada</span>` : "");   // F1363
 }
 function descartarGravacao(){ atendGravado = null; gravLimpar(); pintarGravarAtend(); }
 // F1162 · o Conferir agora, ao lado do Parar enquanto grava: as pendências do que foi falado até aqui, sem parar a gravação
 function botaoConferirAtend(){
-  if(!atendRec || !podeGravarCaso()) return "";
-  return `<button type="button" class="adr-bt conf-bt" title="conferir pendências do que foi falado até aqui, sem parar a gravação" ${atendConferindo?"disabled":""} onclick="conferirAgora()">${atendConferindo?"Conferindo":"Conferir agora"}</button>`;
+  if(!podeGravarCaso()) return "";
+  // F1363 · sem gravação, o Conferir lê a anotação digitada e as respostas curtas do roteiro
+  if(!atendRec) return atendEnviando || atendGravado || !clienteAberto ? "" : `<button type="button" class="adr-bt conf-bt" title="conferir pendências pela anotação e pelo roteiro" ${atendConferindo?"disabled":""} onclick="conferirSemGravar('${clienteAberto}')">${atendConferindo?"Conferindo":"Conferir"}</button>`;
+  return `<button type="button" class="adr-bt conf-bt" title="conferir pendências do que foi falado até aqui, sem parar a gravação; confere sozinho a cada 5 minutos" ${atendConferindo?"disabled":""} onclick="conferirAgora()">${atendConferindo?"Conferindo":"Conferir agora"}</button>`;
 }
-function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever"].forEach(i=>document.getElementById(i)?.remove());
+function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever", "atend-selo"].forEach(i=>document.getElementById(i)?.remove());
   document.querySelectorAll(".conf-bt").forEach(e=>e.remove());
   const b = document.getElementById("atend-gravar"); if(b) b.outerHTML = botaoGravarAtend();
   const f = document.getElementById("ficha-gravar"); if(f) f.outerHTML = botaoGravarFicha(f.dataset.cli);
-  const k = document.getElementById("caso-gravar"); if(k) k.outerHTML = botaoGravarCaso(D.casoPorId.get(k.dataset.caso)); }
+  const k = document.getElementById("caso-gravar"); if(k) k.outerHTML = botaoGravarCaso(D.casoPorId.get(k.dataset.caso));
+  const r = document.getElementById("pa-roteiro"); if(r) rtRepintar(r.dataset.cli); }   // F1362 · com ou sem gravação, o roteiro muda a nota e a resposta curta
 // F532 · o Gravar também no canto da ficha, ao lado da ⭐ (pedido do Paulo, 11.11.2026): fora do atendimento,
 // a transcrição abre na ⚡ anotação rápida já com o cliente da ficha, para conferir e gravar
 const IC_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
@@ -28446,7 +28471,7 @@ function botaoGravarFicha(cliId){
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e transcrever"];
-  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_MIC}</button>` + botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"');
+  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_MIC}</button>` + (atendRec ? botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"') : "");   // F1363 · sem gravação, o Conferir fica apenas no atendimento
 }
 // F543 · o microfone ao lado de Escrever no caso grava direto naquele caso (pedido do Paulo, 11.11.2026)
 function botaoGravarCaso(k){
@@ -28515,7 +28540,7 @@ async function gravarAtendimento(){
   rec.onerror = ()=>{ if(rec.state !== "inactive") rec.stop(); };
   rec.onstop = ()=>{
     stream.getTracks().forEach(t=>t.stop());
-    atendRec = null; atendVivo = null; telaSoltar();
+    atendRec = null; atendVivo = null; telaSoltar(); confAutoDesligar();
     const parou = atendParou; atendParou = false;
     const segs = antes.concat(new Blob(partes, {type: tipoBlob})).filter(b=>b.size >= 2000);
     if(!segs.length){ gravLimpar(); pintarGravarAtend(); return aviso("Gravação curta demais"); }
@@ -28524,7 +28549,7 @@ async function gravarAtendimento(){
     pintarGravarAtend();
     aviso("A gravação parou ao sair da tela. O gravado está guardado: toque em Continuar");
   };
-  rec.start(5000); atendRec = rec;   // trechos de 5 s, cada um guardado no aparelho assim que sai
+  rec.start(5000); atendRec = rec; confAutoLigar();   // F1363   // trechos de 5 s, cada um guardado no aparelho assim que sai
   telaAcesa(); ouvirMicrofone(stream, rec);
   pintarGravarAtend();
   aviso(ant ? "Gravação retomada. Toque em Parar ao terminar" : "Gravando o atendimento. Toque em Parar ao terminar");
@@ -28592,7 +28617,7 @@ async function textoAteAqui(v){
 async function conferirAgora(){
   const v = atendVivo; if(!v || atendConferindo) return;
   if(atendConf.cli && atendConf.cli !== (v.cli || atendCli || clienteAberto)) confZerar();
-  Object.assign(atendConf, {cli: v.cli || atendCli || clienteAberto, caso: v.caso, estado:"conferindo", erro:""});
+  Object.assign(atendConf, {cli: v.cli || atendCli || clienteAberto, caso: v.caso, estado:"conferindo", erro:"", porTexto:false});
   atendConferindo = true; pintarGravarAtend(); painelConferir();
   try{
     const texto = await textoAteAqui(v);
@@ -28627,10 +28652,12 @@ function painelConferir(){
   const pend = o.estado === "conferindo" ? `<p class="conf-msg">Conferindo o que foi falado até aqui…</p>`
     : o.erro ? `<p class="conf-msg conf-erro">A conferência falhou (${esc(o.erro)}). A gravação continua; toque em Conferir agora para tentar de novo.</p>`
     : !o.pend ? "" : !o.pend.length ? `<p class="conf-msg">Nada pendente até aqui.</p>`
-    : `<ul>${o.pend.map(l=>{ const m = String(l).match(/^(Perguntar|Pedir|Conferir):\s*(.*)$/) || [null, "", l];
-        return `<li><span class="conf-rot conf-${esc(m[1].toLowerCase()||"x")}">${esc(m[1])}</span><span>${esc(m[2])}</span></li>`; }).join("")}</ul>`;
+    : `<ul>${o.pend.map((l, i)=>{ const m = String(l).match(/^(Perguntar|Pedir|Conferir):\s*(.*)$/) || [null, "", l];
+        // F1363 · o "Pedir:" entra em Documentos a pedir com um toque
+        const ped = m[1]==="Pedir" && o.cli ? ((o.pedidos||new Set()).has(i) ? `<small class="meio-sub">em Documentos a pedir</small>` : `<button type="button" class="btn-mini" onclick="docDoConferir('${o.cli}',${i})">Pedir</button>`) : "";
+        return `<li><span class="conf-rot conf-${esc(m[1].toLowerCase()||"x")}">${esc(m[1])}</span><span>${esc(m[2])}</span>${ped}</li>`; }).join("")}</ul>`;
   const conversa = o.hist.length ? `<div class="conf-chat">${o.hist.map(t=>`<p class="conf-q">${esc(t.p)}</p><p class="conf-r${t.falha?" conf-erro":""}">${t.r === null ? "Respondendo…" : esc(t.r)}</p>`).join("")}</div>` : "";
-  p.innerHTML = `<header><b>Pendências do atendimento</b><small>${hora}${o.seg ? ` · ${Math.max(1, Math.round(o.seg / 60))} min de conversa` : ""}</small>
+  p.innerHTML = `<header><b>Corrigir com o cliente</b><small>${hora ? `conferido às ${hora}` : ""}${o.porTexto ? " · pela anotação" : o.seg ? ` · ${Math.max(1, Math.round(o.seg / 60))} min de conversa` : ""}${o.auto ? ` · ${o.auto} de ${CONF_AUTO_MAX} automáticas` : ""}</small>
     <button type="button" class="conf-fechar" aria-label="Fechar as pendências" onclick="document.getElementById('conferir-painel').remove()">×</button></header>${pend}${conversa}
     <form class="conf-form" onsubmit="event.preventDefault();perguntarAgora()"><input id="conf-perg" type="text" autocomplete="off" placeholder="Pergunte sobre este atendimento" aria-label="Pergunta sobre este atendimento" ${o.estado==="perguntando"?"disabled":""}>
     <button type="submit" class="adr-bt" ${o.estado==="perguntando"?"disabled":""}>Perguntar</button></form>
@@ -28666,6 +28693,9 @@ async function transcreverAtendimento(){
     atendGravado = null; gravLimpar();
     // F539/F543: o resumo grava sozinho como anotação (do caso escolhido ou do cliente) e a transcrição vai a um anexo; com falha, volta ao campo
     const gravou = await gravarTranscricao(atendCli || clienteAberto, g.caso, d.resumo, d.texto, cab, dia);
+    // F1364 · os documentos do "Solicitei:" do resumo entram em Documentos a pedir
+    if(gravou && d.resumo){ const n = await docsDoResumoGravar(atendCli || clienteAberto, d.resumo).catch(()=>0);
+      if(n) aviso(`${n} ${n===1?"documento pedido entrou":"documentos pedidos entraram"} em Documentos a pedir`, false); }
     if(!gravou){
       probParaNota(txt);
       aviso(document.getElementById("atend-nota") ? "Não gravei sozinho. A transcrição está no campo: toque em Anotar" : "Não gravei sozinho. A transcrição está na anotação rápida: grave");
@@ -35234,23 +35264,7 @@ function adRecalcBenef(cliId){
   try{ agora = (REQ_EXTRA[op]||{}).agora ? REQ_EXTRA[op].agora(x, a) || [] : []; }catch(e){}
   if(ag) ag.innerHTML = agora.map(t=>`<li>${esc(t)}</li>`).join("");
 }
-// F235 · o roteiro do balcão: as perguntas que os benefícios marcados ainda esperam, com o campo ali mesmo.
-// A resposta grava no ad do pré-caso (o mesmo campo da Análise de Direito) e o roteiro some quando respondido
-function roteiroPerguntas(c, ks){
-  const ops = opcoesSel(c); if(!ops.length) return "";
-  const v = admDe(c).valores || {}, vistos = new Set(), itens = [];
-  for(const o of ops){ let x = null, a = null; try{ x = reqCtx(c, ks, o.o); a = avaliarReq(o.o, x); }catch(e){ continue; }
-    const pre = (REQ_EXTRA[o.o]||{}).pre || {};
-    for(const r of (a||{rs:[]}).rs.filter(r=>r.est==="informar")){
-      const cs = (r.campos||[]).filter(k=>k!=="der" && !vistos.has(k) && !v[k]); if(!cs.length) continue;
-      cs.forEach(k=>vistos.add(k));
-      itens.push({rot:r.rot, ben:o.rot, campos:cs.map(k=>{ let d = null; try{ d = (pre[k] ? pre[k](x) : null) || (x.preUsado||{})[k] || null; }catch(e){} return {k, d}; })});
-    } }
-  if(!itens.length) return "";
-  return `<div class="pa-roteiro" id="pa-roteiro"><h4>Perguntar agora, com a pessoa na frente</h4>
-    <p class="meio-sub">Cada resposta vai direto à Análise de Direito do benefício.</p>
-    <ol>${itens.slice(0, 8).map(it=>`<li><b>${esc(it.rot)}</b> <small class="meio-sub">· ${esc(it.ben)}</small><div class="adm-campos">${it.campos.map(f=>campoAd(c, f.k, v, f.d)).join("")}</div></li>`).join("")}</ol></div>`;
-}
+// F235 · o roteiro do balcão mudou para 57-atendimento.js (F1362): abas por assunto e só o que falta
 // o formulário de registrar a análise passa a ser do benefício aberto
 function adServicoDoBenef(c, op){
   const o = opcoesSel(c).find(x=>x.o===op), sel = document.getElementById("ad-esp"); if(!o || !sel) return;
@@ -37814,7 +37828,8 @@ function herdaAd(c, k, origem){
 }
 function admDe(c){
   const k = c && linhaAd(c), a = (k ? k.ad || herdaAd(c, k) : ((c||{}).campos||{}).ad_modulos) || {};
-  return {fora:a.fora||[], valores:a.valores||{}, tempos:a.tempos||[], beneficios:a.beneficios, passos:a.passos||{}};   // F238 · o passo aberto de cada página
+  return {fora:a.fora||[], valores:a.valores||{}, tempos:a.tempos||[], beneficios:a.beneficios, passos:a.passos||{},   // F238 · o passo aberto de cada página
+    periodos:a.periodos||[], outro:a.outro||null, roteiro:a.roteiro||{}};   // F1361/F1362 · períodos, outro assunto e roteiro feito
 }
 // a opção que a família abre sozinha: a idade e o dossiê decidem
 function benefPadrao(c, fam){
@@ -37926,6 +37941,8 @@ function faixaBeneficios(c, d){
       <span class="meio-sub">${nSel ? `${nSel} ${nSel===1?"família":"famílias"} · na Análise de Direito, cada benefício abre os requisitos dele` : "marque o que entra na análise; cada benefício abre os requisitos dele"}</span></div>
     <div class="ben-chips">${fams.map(chip).join("")}</div>
     ${fams.filter(f=>sel[f]).map(ramo).join("")}
+    ${escolhaExtraHtml(c)}
+    ${(t=>t ? `<p class="ben-resumo">Vai verificar: <b>${esc(t)}</b></p>` : "")(resumoEscolha(c))}
   </section>`;
 }
 // ── a contagem das linhas de tempo ───────────────────────────────────────
@@ -43983,7 +44000,7 @@ function painelPA(c, ks){
       ${roteiroPerguntas(c, ks)}
     </section>
     <div class="paq-barra">${semDz ? "" : `<button type="button" class="adr-link paq-mapa" onclick="irSubCad('mapa')" title="dossiê baixado em ${ems.length ? esc(fmtBarra(ems[ems.length-1].slice(0,10))) : "—"} · ${nDocs} ${nDocs===1?"documento":"documentos"} · ${esc(Object.keys(dz).map(k=>PORT[k]||k).join(", ")||"nenhum portal")}">Mapa do dossiê</button>`}
-      <span class="tp-nav">${tp ? tp.nav : ""}<button type="button" class="pa-prim tp-fim" ${nEsc?"":"disabled"}${tp && !tp.ult ? " hidden" : ""} onclick="paConcluir('${c.id}')">${pc ? "Concluir e levar" : "Levar"} à Análise de Direito →</button></span></div>
+      <span class="tp-nav">${tp ? tp.nav : ""}${!nEsc && outroDe(c) ? `<button type="button" class="pa-prim tp-fim"${tp && !tp.ult ? " hidden" : ""} onclick="paConcluirOutro('${c.id}')">Concluir e ir aos Documentos →</button>` : `<button type="button" class="pa-prim tp-fim" ${nEsc?"":"disabled"}${tp && !tp.ult ? " hidden" : ""} onclick="paConcluir('${c.id}')">${pc ? "Concluir e levar" : "Levar"} à Análise de Direito →</button>`}</span></div>
   </div>`;
 }
 // F320 · os rótulos curtos dos números do CNIS (o completo fica no title)
@@ -60777,6 +60794,17 @@ Declaro ainda estar ciente de que a declaração falsa sujeita o declarante às 
 ______________________________________
 <NOMESEGURADO>`},
 
+  // F1365 · a ata do atendimento, entregue ao cliente ao fim da consulta; fica fora do "Todos" da formação do caso
+  ata: {rot:"Ata do Atendimento", titulo:"ATA DO ATENDIMENTO", texto:
+`Cliente: <NOMESEGURADO>, CPF nº <CPF>.
+
+<ATA_CORPO>
+
+<DATAEXTENSO>
+
+______________________________________
+Escritório Paulo Roberto Tercini Filho`},
+
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
 `Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 
@@ -60901,6 +60929,8 @@ function preencherModeloDoc(txt, c, especie, marca){
     "<ESPECIE>": especie||"Benefício/serviço a definir",
     // F1360 · a lista do termo é a do modelo Word; o X cai na espécie do caso, e o que não estiver nela vai em Outros
     "<SERVICOS_TERMO>": servicosDoTermo(especie),
+    // F1365 · o corpo da ata sai do roteiro e de Documentos a pedir (57-atendimento.js)
+    "<ATA_CORPO>": txt.includes("<ATA_CORPO>") ? ataCorpo(c) : "",
     "<DATAEXTENSO>": `Monte Alto - SP, ${dataExt}.`,
     // F160 · o representante legal entra logo depois do CEP da qualificação,
     // em todos os modelos de uma vez; sem representante, o marcador some
@@ -69789,7 +69819,8 @@ async function registrarDesfecho(andId, res){
 // ── INT-06 · CONSENTIMENTO DA GRAVAÇÃO: o áudio e a transcrição vão a serviço externo; antes de gravar,
 // quem atende confirma a autorização do cliente, e a resposta fica registrada (aceite ou recusa).
 async function consentirGravacao(cliId){
-  const ok = await confirmar("Gravar o atendimento? Confirme que o cliente autorizou a gravação e o envio do áudio ao serviço de transcrição.");
+  // F1363 · a frase lida em voz alta ao cliente, antes de gravar
+  const ok = await confirmar("Gravar o atendimento? Leia ao cliente: \u201cEste atendimento será gravado, e o áudio irá a um serviço de transcrição, apenas para o registro do escritório. O senhor (a senhora) autoriza?\u201d Toque em Gravar somente se o cliente autorizar.");
   api(`/rest/v1/consentimentos`,{method:"POST", headers:{Prefer:"return=minimal"},
     body:JSON.stringify({cliente_id:cliId||null, tipo:"gravacao_atendimento", aceito:ok, colaborador_id:eu.id})})
     .catch(e=>aviso("O consentimento não foi registrado: " + (e.message||e)));
@@ -69811,7 +69842,7 @@ function abrirGeradorDoc(cliId, chave){
   _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}};
   caixa(`<div class="gd" role="dialog" aria-labelledby="gd-t">
     <h3 id="gd-t">Documentos de ${esc(c.nome||"")}</h3>
-    <div class="gd-abas" role="tablist">${DOCS_FORMACAO.map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-abas" role="tablist">${[...DOCS_FORMACAO, "ata"].map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
     <div class="gd-corpo"><div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
         <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>
@@ -69928,6 +69959,266 @@ async function gdSaida(modo){
   if(!an) return;
   if(modo==="guardar") aviso(`${d.rot} guardado em Documentos`, false);
   if(modo==="zap") docAoZap(an.id);
+}
+// ════════════════════════════════════════════════════════════════════════
+// F1361 a F1365 · ATENDIMENTO COM ROTEIRO (pedido do Paulo, 18.12.2026; protótipo aprovado no artefato
+// "Atendimento: escolha dos benefícios e roteiro")
+// ════════════════════════════════════════════════════════════════════════
+// F1361 · a escolha ganha os PERÍODOS da vida contributiva, que se combinam com qualquer espécie (a aposentadoria
+// da pessoa com deficiência com tempo especial e rural), e o OUTRO ASSUNTO, para o caso sem espécie, até fora do
+// previdenciário. O período que a espécie já contém vem marcado "pela espécie"; o período escolhido sugere a
+// espécie que ele abre, para o melhor benefício. Tudo vive no ad do pré-caso (periodos, outro).
+// F1362 · o roteiro "Falta perguntar": uma aba por benefício, período e outro assunto, só o que falta. Quem atende
+// apenas marca a pergunta feita; com gravação a resposta vem da transcrição, sem gravação abre a resposta curta.
+// F1363 · o Conferir corre sozinho a cada 5 minutos da gravação (até 6 vezes) e, sem gravação, lê a anotação digitada;
+// o quadro passa a "Corrigir com o cliente", e o "Pedir:" entra em Documentos a pedir com um toque.
+// F1364 · ao transcrever, a lista "Solicitei:" do resumo entra sozinha em Documentos a pedir.
+// F1365 · a ata do atendimento ao cliente, no gerador de documentos (F1359), com o timbre do escritório.
+
+// [chave, rótulo, módulo da Análise de Direito que o período abre (quando há)]
+const PERIODOS = [["especial","Tempo especial","especial"],["rural","Tempo rural","rural"],["defic","Período com deficiência","defic"],
+  ["magisterio","Magistério","magisterio"],["rpps","Serviço público · CTC"],["ci","Contribuinte individual ou MEI"],["semreg","Trabalho sem registro"],
+  ["rt","Reclamatória trabalhista"],["aprendiz","Aluno-aprendiz"],["militar","Serviço militar"],["exterior","Trabalho no exterior"],
+  ["intercalado","Benefício por incapacidade intercalado"],["concomit","Atividades concomitantes"]];
+// o período que abre outra espécie a comparar: [família, opção] do BENEF
+const PERIODO_COMPARA = {especial:["especial","b46"], rural:["rural","hibrida"], defic:["tempo","pcd"], magisterio:["tempo","professor"]};
+// [pergunta, por que importa]; a pergunta do benefício sai dos requisitos da Análise de Direito
+const PERG_PERIODO = {
+  especial:[["Em que empresas e funções trabalhou exposto a ruído, química, calor, eletricidade ou agente biológico?","Tempo especial: período e agente nocivo"],
+    ["Tem PPP ou laudo dessas empresas? Alguma fechou?","Prova do tempo especial: PPP e LTCAT"]],
+  rural:[["Em que anos trabalhou na roça, em que propriedade e com quem?","Tempo rural: período e regime de economia familiar"],
+    ["Há documento da época em seu nome ou da família?","Início de prova material"]],
+  defic:[["Qual a deficiência e desde quando?","Data de início e grau da deficiência (LC 142/2013)"],
+    ["O que deixou de conseguir fazer no dia a dia e no trabalho?","Avaliação funcional da deficiência"]],
+  magisterio:[["Em que escolas lecionou, em que função e em que níveis de ensino?","Magistério na educação básica"]],
+  rpps:[["Em que órgão público trabalhou e em que período?","Contagem recíproca: CTC do regime próprio"]],
+  ci:[["Em que meses pagou como autônomo ou MEI, e em qual alíquota?","Recolhimento de 5% ou 11% exige complementação"]],
+  semreg:[["Em que empresa trabalhou sem registro e quem pode confirmar?","Vínculo sem anotação: prova e testemunhas"]],
+  rt:[["Teve processo trabalhista? Houve sentença ou acordo?","Reclamatória como início de prova"]],
+  aprendiz:[["Estudou em escola técnica com remuneração, alimentação ou material?","Aluno-aprendiz: certidão da escola"]],
+  militar:[["Prestou serviço militar? Tem o certificado de reservista?","Tempo militar por certidão"]],
+  exterior:[["Em que país trabalhou e por quanto tempo?","Acordo internacional de previdência"]],
+  intercalado:[["Recebeu auxílio-doença entre períodos de trabalho?","Benefício intercalado conta como carência"]],
+  concomit:[["Teve dois empregos ou atividades ao mesmo tempo?","Soma dos salários de atividades concomitantes"]],
+};
+// o outro assunto pode nem ser previdenciário: o roteiro é o de qualquer consulta
+const PERG_OUTRO = [["Qual é o assunto, nas palavras do cliente?","Registro da demanda"],
+  ["Há documento, carta, decisão ou processo sobre isso? Desde quando?","Ponto de partida e prazo"],
+  ["Há prazo correndo, audiência ou data marcada?","Urgência"],
+  ["Quem mais está envolvido: empresa, órgão público ou familiar?","Partes"],
+  ["O que a pessoa espera do escritório?","Pedido"]];
+const periodoRot = k => (PERIODOS.find(p=>p[0]===k)||[k,k])[1];
+
+// os períodos que as espécies marcadas já contêm (o BPC do deficiente não conta: não soma tempo)
+function periodosDaEspecie(c){
+  const ops = opcoesSel(c), out = {};
+  for(const o of ops) if(o.mods.includes("tempos") || o.mods.includes("carencia"))
+    for(const [k,, mod] of PERIODOS) if(mod && o.mods.includes(mod)) out[k] = o.rot;
+  return out;
+}
+// os períodos só aparecem quando a espécie depende de tempo ou de carência
+const temTempo = c => opcoesSel(c).some(o=>o.mods.includes("tempos") || o.mods.includes("carencia"));
+const periodosSel = c => { const ad = admDe(c), imp = periodosDaEspecie(c);
+  return PERIODOS.map(p=>p[0]).filter(k=>imp[k] || (temTempo(c) && (ad.periodos||[]).includes(k))); };
+const outroDe = c => admDe(c).outro || null;
+
+function escolhaExtraHtml(c){
+  const ad = admDe(c), imp = periodosDaEspecie(c), sel = new Set(ad.periodos||[]), o = outroDe(c);
+  const chip = ([k, rot]) => imp[k]
+    ? `<button type="button" class="ben-opc on" aria-pressed="true" disabled title="incluído por ${esc(imp[k])}">${esc(rot)} <small>· pela espécie</small></button>`
+    : `<button type="button" class="ben-opc${sel.has(k)?" on":""}" aria-pressed="${sel.has(k)}" data-periodo="${k}" onclick="periodoAlt('${c.id}','${k}')">${esc(rot)}</button>`;
+  const benef = benefSel(c);
+  const comparar = [...new Set(periodosSel(c).map(k=>PERIODO_COMPARA[k]).filter(Boolean).map(x=>x.join(".")))]
+    .map(x=>x.split(".")).filter(([fam, op])=>!(benef[fam]||[]).includes(op));
+  const per = temTempo(c) ? `<div class="ben-per"><span class="ben-ramo-rot">Períodos e condições da vida contributiva</span>
+      <p class="meio-sub">Somam-se na contagem da espécie: por exemplo, a aposentadoria da pessoa com deficiência com tempo especial e rural.</p>
+      <div class="ben-ops">${PERIODOS.map(chip).join("")}</div>
+      ${comparar.length ? `<div class="ben-comp"><span class="meio-sub">Para o melhor benefício, comparar também:</span>${comparar.map(([fam, op])=>{ const b = benefOpcao(fam, op);
+        return b ? `<button type="button" class="ben-opc" data-comparar="${fam}.${op}" onclick="benefIncluir('${c.id}','${fam}','${op}')">${esc(b[1])}</button>` : ""; }).join("")}</div>` : ""}</div>`
+    : `<p class="meio-sub ben-per-nada">Os períodos da vida contributiva aparecem quando a espécie depende de tempo ou de carência.</p>`;
+  return `${per}<div class="ben-outro"><button type="button" class="ben-opc${o?" on":""}" aria-pressed="${!!o}" data-outro onclick="outroAlt('${c.id}')">Outro assunto</button>
+      <span class="meio-sub">quando o caso não se encaixa em espécie nenhuma, ou ainda não se sabe qual é, mesmo fora do previdenciário</span>
+      ${o ? `<input type="text" class="ben-outro-txt" data-outro-txt value="${esc(o.assunto||"")}" placeholder="Descreva o assunto em uma linha" aria-label="Assunto do atendimento" oninput="outroTxt('${c.id}',this.value)">` : ""}</div>`;
+}
+function periodoAlt(cliId, k){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  admSalvar(cliId, a=>{ const s = new Set(a.periodos||[]); s.has(k) ? s.delete(k) : s.add(k); a.periodos = PERIODOS.map(p=>p[0]).filter(x=>s.has(x)); });
+  benefRepintar(cliId);
+}
+function benefIncluir(cliId, fam, o){
+  const c = D.cliPorId.get(cliId); if(!c || (benefSel(c)[fam]||[]).includes(o)) return;
+  benefOpc(cliId, fam, o);
+}
+function outroAlt(cliId){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  admSalvar(cliId, a=>{ a.outro = a.outro ? null : {assunto:""}; });
+  benefRepintar(cliId);
+}
+// o assunto grava sem repintar: o campo continua com o foco
+function outroTxt(cliId, v){
+  admSalvar(cliId, a=>{ a.outro = {...(a.outro||{}), assunto:String(v).slice(0, 160)}; });
+  const ab = document.querySelector('#pa-roteiro [data-rt-aba="outro"] .rt-aba-rot'); if(ab) ab.textContent = String(v).trim() || "Outro assunto";
+}
+// a linha que resume o que se vai verificar
+function resumoEscolha(c){
+  const es = opcoesSel(c).map(o=>o.rot), ps = periodosSel(c).map(k=>periodoRot(k).split(" · ")[0].toLowerCase()), o = outroDe(c);
+  let t = es.join(", ");
+  if(ps.length) t += (t ? ", com " : "Com ") + ps.join(", ");
+  if(o) t += (t ? "; " : "") + (o.assunto ? `outro assunto: ${o.assunto}` : "outro assunto");
+  return t;
+}
+
+// o outro assunto sem espécie não passa pela Análise de Direito: conclui o atendimento e abre os Documentos (a ata)
+async function paConcluirOutro(cliId){
+  const c = D.cliPorId.get(cliId); if(!c || !outroDe(c)) return;
+  if(preCasoAberto(c)) await concluirEtapa(cliId, "pa");
+  irSubCad("documentos");
+}
+
+// ── F1362 · o roteiro ───────────────────────────────────────────────────
+const _rtAba = new Map(), _rtAberta = new Set(), _rtVer = new Set();
+const rtGravando = () => !!atendRec;
+// as abas: um benefício (requisitos a informar), um período ou o outro assunto
+function roteiroAbas(c, ks){
+  const v = admDe(c).valores || {}, abas = [];
+  for(const o of opcoesSel(c)){
+    let x = null, a = null; try{ x = reqCtx(c, ks, o.o); a = avaliarReq(o.o, x); }catch(e){ continue; }
+    const pre = (REQ_EXTRA[o.o]||{}).pre || {}, itens = [];
+    for(const r of (a||{rs:[]}).rs.filter(r=>r.est==="informar")){
+      const cs = (r.campos||[]).filter(k=>k!=="der"); if(!cs.length) continue;
+      const id = `r:${o.o}:${r.id}`;
+      // respondido na Análise de Direito: some, salvo se acabou de ser marcado e a resposta curta está aberta
+      if(cs.every(k=>v[k]) && !_rtAberta.has(`${c.id}|${id}`)) continue;
+      itens.push({id, t:semCodigo(r.rot), m:semCodigo(String(r.txt||"")).slice(0, 140), campos:cs.map(k=>{ let d = null; try{ d = (pre[k] ? pre[k](x) : null) || (x.preUsado||{})[k] || null; }catch(e){} return {k, d}; })});
+    }
+    abas.push({id:`b:${o.o}`, rot:o.rot.split(" · ")[0], itens});
+  }
+  for(const k of periodosSel(c)) abas.push({id:`p:${k}`, rot:periodoRot(k).split(" · ")[0], itens:(PERG_PERIODO[k]||[]).map(([t, m], i)=>({id:`p:${k}:${i}`, t, m}))});
+  const o = outroDe(c);
+  if(o) abas.push({id:"outro", rot:o.assunto || "Outro assunto", itens:PERG_OUTRO.map(([t, m], i)=>({id:`o:${i}`, t, m}))});
+  return abas;
+}
+function roteiroPerguntas(c, ks){
+  const abas = roteiroAbas(c, ks); if(!abas.length) return "";
+  const ad = admDe(c), feitas = (ad.roteiro||{}).feitas || {}, resp = (ad.roteiro||{}).resp || {}, grav = rtGravando();
+  const todos = abas.flatMap(a=>a.itens), nf = todos.filter(q=>feitas[q.id]).length, falta = todos.length - nf;
+  let at = _rtAba.get(c.id); if(!abas.some(a=>a.id===at)) at = (abas.find(a=>a.itens.some(q=>!feitas[q.id])) || abas[0]).id;
+  _rtAba.set(c.id, at);
+  const aba = abas.find(a=>a.id===at), pend = aba.itens.filter(q=>!feitas[q.id] || _rtAberta.has(`${c.id}|${q.id}`));
+  const v = ad.valores || {};
+  const resposta = q => q.campos ? `<div class="adm-campos">${q.campos.map(f=>campoAd(c, f.k, v, f.d)).join("")}</div>`
+    : `<input type="text" class="rt-resp" data-rt-resp="${esc(q.id)}" value="${esc(resp[q.id]||"")}" placeholder="Resposta curta (opcional)" aria-label="Resposta curta" oninput="rtResp('${c.id}',this)">`;
+  const li = q => { const ab = _rtAberta.has(`${c.id}|${q.id}`);
+    return `<li class="rt-q"><label><input type="checkbox" class="rt-ck" data-rt-q="${esc(q.id)}"${feitas[q.id]?" checked":""} onchange="rtMarcar('${c.id}',this)">
+      <span><b>${esc(q.t)}</b>${q.m ? `<small class="meio-sub">${esc(q.m)}</small>` : ""}</span></label>
+      ${ab ? `<div class="rt-aberta">${resposta(q)}<button type="button" class="btn-mini" onclick="rtPronto('${c.id}','${esc(q.id)}')">Pronto</button></div>` : ""}</li>`; };
+  const lf = todos.filter(q=>feitas[q.id]), ver = _rtVer.has(c.id);
+  return `<div class="pa-roteiro" id="pa-roteiro" data-cli="${c.id}"><div class="rt-cab"><h4>Falta perguntar</h4><span class="meio-sub">${falta ? `faltam ${falta} de ${todos.length}` : "roteiro completo"}</span></div>
+    <div class="rt-barra" aria-hidden="true"><i style="width:${todos.length ? Math.round(nf / todos.length * 100) : 100}%"></i></div>
+    <div class="rt-abas" role="tablist" aria-label="Perguntas por assunto">${abas.map(a=>{ const f = a.itens.filter(q=>!feitas[q.id]).length;
+      return `<button type="button" role="tab" class="ben-opc rt-aba${a.id===at?" on":""}${f?"":" rt-ok"}" aria-selected="${a.id===at}" data-rt-aba="${esc(a.id)}" onclick="rtAba('${c.id}','${esc(a.id)}')"><span class="rt-aba-rot">${esc(a.rot)}</span> <b>${f ? `falta ${f}` : "completo"}</b></button>`; }).join("")}</div>
+    ${pend.length ? `<ul class="rt-lista">${pend.map(li).join("")}</ul>` : `<p class="rt-vazio">Nada falta neste assunto.</p>`}
+    <p class="meio-sub rt-nota">${grav ? "Marque a pergunta feita; a resposta vem da gravação." : "Marque a pergunta feita; sem gravação, a resposta curta é opcional e o Conferir lê a anotação."}</p>
+    ${lf.length ? `<button type="button" class="adr-link rt-feitas" aria-expanded="${ver}" onclick="rtVer('${c.id}')">${ver ? "Esconder as já perguntadas" : `${lf.length} já ${lf.length===1?"perguntada":"perguntadas"}`}</button>
+      ${ver ? `<ul class="rt-feitas-l">${lf.map(q=>`<li>${esc(q.t)}${resp[q.id] ? ` <small class="meio-sub">· ${esc(resp[q.id])}</small>` : ""} <button type="button" class="adr-link" onclick="rtDesfazer('${c.id}','${esc(q.id)}')">Desfazer</button></li>`).join("")}</ul>` : ""}` : ""}
+  </div>`;
+}
+// repinta só o roteiro: os campos da Análise e a gravação seguem como estão
+function rtRepintar(cliId){
+  const el = document.getElementById("pa-roteiro"); if(!el || el.dataset.cli!==cliId) return;
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  const h = roteiroPerguntas(c, D.casosDoCliente.get(cliId)||[]);
+  if(h) el.outerHTML = h; else el.remove();
+}
+function rtAba(cliId, id){ _rtAba.set(cliId, id); rtRepintar(cliId); }
+function rtVer(cliId){ _rtVer.has(cliId) ? _rtVer.delete(cliId) : _rtVer.add(cliId); rtRepintar(cliId); }
+function rtMarcar(cliId, el){
+  const id = el.dataset.rtQ, c = D.cliPorId.get(cliId); if(!c) return;
+  if(!el.checked) return rtDesfazer(cliId, id);
+  admSalvar(cliId, a=>{ const r = a.roteiro || {}; a.roteiro = {...r, feitas:{...(r.feitas||{}), [id]:{em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0]}}}; });
+  if(!rtGravando()) _rtAberta.add(`${cliId}|${id}`);
+  else { const abas = roteiroAbas(c, D.casosDoCliente.get(cliId)||[]), f = (admDe(c).roteiro||{}).feitas || {}, at = _rtAba.get(cliId);
+    // com gravação, a aba completa passa à próxima que ainda tem pergunta
+    if(!(abas.find(a=>a.id===at)||{itens:[]}).itens.some(q=>!f[q.id])){ const p = abas.find(a=>a.itens.some(q=>!f[q.id])); if(p) _rtAba.set(cliId, p.id); } }
+  rtRepintar(cliId);
+}
+function rtPronto(cliId, id){ _rtAberta.delete(`${cliId}|${id}`); rtRepintar(cliId); }
+function rtDesfazer(cliId, id){
+  _rtAberta.delete(`${cliId}|${id}`);
+  admSalvar(cliId, a=>{ const r = a.roteiro || {}, f = {...(r.feitas||{})}; delete f[id]; a.roteiro = {...r, feitas:f}; });
+  rtRepintar(cliId);
+}
+function rtResp(cliId, el){ const id = el.dataset.rtResp, v = String(el.value).slice(0, 300);
+  admSalvar(cliId, a=>{ const r = a.roteiro || {}; a.roteiro = {...r, resp:{...(r.resp||{}), [id]:v}}; }); }
+// o texto do roteiro para o Conferir sem gravação: as perguntas feitas e as respostas curtas
+function roteiroTexto(c){
+  const r = admDe(c).roteiro || {}, abas = roteiroAbas(c, D.casosDoCliente.get(c.id)||[]), feitas = r.feitas || {}, resp = r.resp || {};
+  return abas.flatMap(a=>a.itens.filter(q=>feitas[q.id]).map(q=>`${a.rot}: ${q.t}${resp[q.id] ? ` ${resp[q.id]}` : ""}`)).join("\n");
+}
+
+// ── F1363 · o Conferir sozinho e o Conferir sem gravação ─────────────────
+const CONF_AUTO_MS = 5 * 60 * 1000, CONF_AUTO_MAX = 6;
+let _confAuto = null;
+function confAutoLigar(){
+  confAutoDesligar(); atendConf.auto = 0;
+  _confAuto = setInterval(()=>{
+    if(!atendVivo){ return confAutoDesligar(); }
+    if(atendConferindo || !podeGravarCaso()) return;
+    if((atendConf.auto||0) >= CONF_AUTO_MAX) return confAutoDesligar();
+    atendConf.auto = (atendConf.auto||0) + 1; conferirAgora();
+  }, CONF_AUTO_MS);
+}
+function confAutoDesligar(){ if(_confAuto){ clearInterval(_confAuto); _confAuto = null; } }
+// sem gravação: o texto é o que se digitou (o campo da anotação, as respostas curtas e as anotações do atendimento)
+async function conferirSemGravar(cliId){
+  const c = D.cliPorId.get(cliId); if(!c || atendConferindo || atendRec) return;
+  const nota = (document.getElementById("atend-nota")||{}).value || "", pc = preCasoAberto(c);
+  const ns = ((c.campos||{}).atendimento||[]).filter(n=>!pc || !n.precaso_id || n.precaso_id===pc.id).slice(-5).map(n=>n.texto).filter(Boolean);
+  const texto = [nota, roteiroTexto(c), ...ns].map(s=>String(s).trim()).filter(Boolean).join("\n");
+  if(!texto) return aviso("Escreva a anotação ou marque as perguntas antes de conferir");
+  if(atendConf.cli && atendConf.cli !== cliId) confZerar();
+  Object.assign(atendConf, {cli: cliId, caso: pc && pc.caso_id || null, estado:"conferindo", erro:"", porTexto:true});
+  atendConferindo = true; pintarGravarAtend(); painelConferir();
+  try{
+    const d = await postAtend("", JSON.stringify({texto, conferir: true, contexto: contextoConferir(cliId, atendConf.caso)}), "application/json");
+    Object.assign(atendConf, {pend: d.pendencias || [], hora: new Date(), estado:""});
+  }catch(e){ Object.assign(atendConf, {estado:"", erro: String(e.message||e).slice(0, 160)}); }
+  finally{ atendConferindo = false; pintarGravarAtend(); painelConferir(); }
+}
+// o "Pedir:" do quadro vai a Documentos a pedir
+async function docDoConferir(cliId, i){
+  const c = D.cliPorId.get(cliId), l = ((atendConf.pend||[])[i]||""), t = String(l).replace(/^Pedir:\s*/, "").trim();
+  if(!c || !t) return;
+  const ok = await gravarDocsAnotados(c, its=>{ if(!its.some(x=>dsa(x.nome)===dsa(t))) its.push({nome:t, entregue:null}); });
+  if(ok){ (atendConf.pedidos ||= new Set()).add(i); painelConferir(); aviso("Entrou em Documentos a pedir", false); }
+}
+
+// ── F1364 · a lista "Solicitei:" do resumo vira Documentos a pedir ────────
+function docsDoResumo(resumo){
+  const ls = String(resumo||"").split("\n").map(s=>s.trim()), out = [];
+  for(let i = 0; i < ls.length; i++){
+    const m = ls[i].match(/^Solicitei(?: os seguintes documentos)?\s*:?\s*(.*)$/i); if(!m) continue;
+    const resto = m[1].replace(/[.;]\s*$/, "").trim();
+    if(resto){ out.push(...resto.split(/;\s*|,\s*|\s+e\s+(?=[a-záéíóú])/i).map(s=>s.trim()).filter(s=>s.length > 2)); continue; }
+    for(let j = i + 1; j < ls.length && /^[-•]\s*/.test(ls[j]); j++) out.push(ls[j].replace(/^[-•]\s*/, "").replace(/[.;]\s*$/, "").trim());
+  }
+  return [...new Set(out.filter(Boolean).map(s=>s.charAt(0).toUpperCase() + s.slice(1)))].slice(0, 20);
+}
+async function docsDoResumoGravar(cliId, resumo){
+  const c = cliId && D.cliPorId.get(cliId), ds = docsDoResumo(resumo); if(!c || !ds.length) return 0;
+  let n = 0;
+  await gravarDocsAnotados(c, its=>{ for(const t of ds) if(!its.some(x=>dsa(x.nome)===dsa(t))){ its.push({nome:t, entregue:null, origem:"gravacao"}); n++; } });
+  return n;
+}
+
+// ── F1365 · a ata do atendimento ao cliente ─────────────────────────────
+function ataCorpo(c){
+  const pc = preCasoAberto(c), its = ((docsAnotadosDe(c, pc)||{}).itens||[]).filter(i=>!i.entregue).map(i=>i.nome);
+  const assunto = resumoEscolha(c);
+  return [`Nesta data, o(a) cliente foi atendido(a) no escritório${assunto ? ` sobre: ${assunto}` : ""}.`,
+    its.length ? `Documentos que o(a) cliente deve providenciar e entregar no escritório:\n${its.map(t=>`- ${t}`).join("\n")}` : "Nenhum documento foi pedido neste atendimento.",
+    "O escritório analisará o caso com os documentos entregues e dará retorno ao(à) cliente pelo telefone ou pelo WhatsApp cadastrados.",
+    "Esta ata registra o que foi tratado no atendimento e não substitui a procuração nem o contrato de honorários."].join("\n\n");
 }
 </script>
 </body>
