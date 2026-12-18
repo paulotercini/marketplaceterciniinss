@@ -546,7 +546,8 @@ function herdaAd(c, k, origem){
 }
 function admDe(c){
   const k = c && linhaAd(c), a = (k ? k.ad || herdaAd(c, k) : ((c||{}).campos||{}).ad_modulos) || {};
-  return {fora:a.fora||[], valores:a.valores||{}, tempos:a.tempos||[], beneficios:a.beneficios, passos:a.passos||{}};   // F238 · o passo aberto de cada página
+  return {fora:a.fora||[], valores:a.valores||{}, tempos:a.tempos||[], beneficios:a.beneficios, passos:a.passos||{},   // F238 · o passo aberto de cada página
+    periodos:a.periodos||[], outro:a.outro||null, roteiro:a.roteiro||{}};   // F1361/F1362 · períodos, outro assunto e roteiro feito
 }
 // a opção que a família abre sozinha: a idade e o dossiê decidem
 function benefPadrao(c, fam){
@@ -658,6 +659,8 @@ function faixaBeneficios(c, d){
       <span class="meio-sub">${nSel ? `${nSel} ${nSel===1?"família":"famílias"} · na Análise de Direito, cada benefício abre os requisitos dele` : "marque o que entra na análise; cada benefício abre os requisitos dele"}</span></div>
     <div class="ben-chips">${fams.map(chip).join("")}</div>
     ${fams.filter(f=>sel[f]).map(ramo).join("")}
+    ${escolhaExtraHtml(c)}
+    ${(t=>t ? `<p class="ben-resumo">Vai verificar: <b>${esc(t)}</b></p>` : "")(resumoEscolha(c))}
   </section>`;
 }
 // ── a contagem das linhas de tempo ───────────────────────────────────────

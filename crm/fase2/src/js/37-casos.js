@@ -199,6 +199,17 @@ Declaro ainda estar ciente de que a declaração falsa sujeita o declarante às 
 ______________________________________
 <NOMESEGURADO>`},
 
+  // F1365 · a ata do atendimento, entregue ao cliente ao fim da consulta; fica fora do "Todos" da formação do caso
+  ata: {rot:"Ata do Atendimento", titulo:"ATA DO ATENDIMENTO", texto:
+`Cliente: <NOMESEGURADO>, CPF nº <CPF>.
+
+<ATA_CORPO>
+
+<DATAEXTENSO>
+
+______________________________________
+Escritório Paulo Roberto Tercini Filho`},
+
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
 `Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 
@@ -323,6 +334,8 @@ function preencherModeloDoc(txt, c, especie, marca){
     "<ESPECIE>": especie||"Benefício/serviço a definir",
     // F1360 · a lista do termo é a do modelo Word; o X cai na espécie do caso, e o que não estiver nela vai em Outros
     "<SERVICOS_TERMO>": servicosDoTermo(especie),
+    // F1365 · o corpo da ata sai do roteiro e de Documentos a pedir (57-atendimento.js)
+    "<ATA_CORPO>": txt.includes("<ATA_CORPO>") ? ataCorpo(c) : "",
     "<DATAEXTENSO>": `Monte Alto - SP, ${dataExt}.`,
     // F160 · o representante legal entra logo depois do CEP da qualificação,
     // em todos os modelos de uma vez; sem representante, o marcador some

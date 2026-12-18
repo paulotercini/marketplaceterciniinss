@@ -108,7 +108,8 @@ async function registrarDesfecho(andId, res){
 // ── INT-06 · CONSENTIMENTO DA GRAVAÇÃO: o áudio e a transcrição vão a serviço externo; antes de gravar,
 // quem atende confirma a autorização do cliente, e a resposta fica registrada (aceite ou recusa).
 async function consentirGravacao(cliId){
-  const ok = await confirmar("Gravar o atendimento? Confirme que o cliente autorizou a gravação e o envio do áudio ao serviço de transcrição.");
+  // F1363 · a frase lida em voz alta ao cliente, antes de gravar
+  const ok = await confirmar("Gravar o atendimento? Leia ao cliente: \u201cEste atendimento será gravado, e o áudio irá a um serviço de transcrição, apenas para o registro do escritório. O senhor (a senhora) autoriza?\u201d Toque em Gravar somente se o cliente autorizar.");
   api(`/rest/v1/consentimentos`,{method:"POST", headers:{Prefer:"return=minimal"},
     body:JSON.stringify({cliente_id:cliId||null, tipo:"gravacao_atendimento", aceito:ok, colaborador_id:eu.id})})
     .catch(e=>aviso("O consentimento não foi registrado: " + (e.message||e)));

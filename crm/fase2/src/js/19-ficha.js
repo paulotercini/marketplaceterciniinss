@@ -440,23 +440,7 @@ function adRecalcBenef(cliId){
   try{ agora = (REQ_EXTRA[op]||{}).agora ? REQ_EXTRA[op].agora(x, a) || [] : []; }catch(e){}
   if(ag) ag.innerHTML = agora.map(t=>`<li>${esc(t)}</li>`).join("");
 }
-// F235 · o roteiro do balcão: as perguntas que os benefícios marcados ainda esperam, com o campo ali mesmo.
-// A resposta grava no ad do pré-caso (o mesmo campo da Análise de Direito) e o roteiro some quando respondido
-function roteiroPerguntas(c, ks){
-  const ops = opcoesSel(c); if(!ops.length) return "";
-  const v = admDe(c).valores || {}, vistos = new Set(), itens = [];
-  for(const o of ops){ let x = null, a = null; try{ x = reqCtx(c, ks, o.o); a = avaliarReq(o.o, x); }catch(e){ continue; }
-    const pre = (REQ_EXTRA[o.o]||{}).pre || {};
-    for(const r of (a||{rs:[]}).rs.filter(r=>r.est==="informar")){
-      const cs = (r.campos||[]).filter(k=>k!=="der" && !vistos.has(k) && !v[k]); if(!cs.length) continue;
-      cs.forEach(k=>vistos.add(k));
-      itens.push({rot:r.rot, ben:o.rot, campos:cs.map(k=>{ let d = null; try{ d = (pre[k] ? pre[k](x) : null) || (x.preUsado||{})[k] || null; }catch(e){} return {k, d}; })});
-    } }
-  if(!itens.length) return "";
-  return `<div class="pa-roteiro" id="pa-roteiro"><h4>Perguntar agora, com a pessoa na frente</h4>
-    <p class="meio-sub">Cada resposta vai direto à Análise de Direito do benefício.</p>
-    <ol>${itens.slice(0, 8).map(it=>`<li><b>${esc(it.rot)}</b> <small class="meio-sub">· ${esc(it.ben)}</small><div class="adm-campos">${it.campos.map(f=>campoAd(c, f.k, v, f.d)).join("")}</div></li>`).join("")}</ol></div>`;
-}
+// F235 · o roteiro do balcão mudou para 57-atendimento.js (F1362): abas por assunto e só o que falta
 // o formulário de registrar a análise passa a ser do benefício aberto
 function adServicoDoBenef(c, op){
   const o = opcoesSel(c).find(x=>x.o===op), sel = document.getElementById("ad-esp"); if(!o || !sel) return;

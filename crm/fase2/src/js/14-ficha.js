@@ -4,9 +4,9 @@ const pcDoPedido = pc => pc && pc.id!=="legado" ? pc.id : null;
 const docsAnotadosDe = (c, pc) => ((c.campos||{}).docs_pedidos||[]).find(p=>p.origem==="anotacoes" && (p.precaso_id||null)===pcDoPedido(pc));
 function docsAnotadosHtml(c, pc){
   const its = (docsAnotadosDe(c, pc)||{}).itens||[];
-  return `<div class="atend-docs atend-bloco"><h4>Documentos a pedir${its.length?` (${its.length})`:""}</h4>
+  return `<div class="atend-docs atend-bloco"><h4>Documentos a pedir${its.length?` (${its.length})`:""} <button type="button" class="btn-mini atend-ata" onclick="abrirGeradorDoc('${c.id}','ata')" title="Ata do atendimento para o cliente">Ata</button></h4>
     ${its.length ? `<ul>${its.map((it, i)=>`<li${it.entregue?' class="entregue"':""}>${esc(it.nome)}${it.entregue ? ` <small class="meio-sub">entregue em ${esc(fmtBarra(it.entregue))}</small>` : ` <button type="button" class="olho" title="tirar da lista" aria-label="tirar ${esc(it.nome)} da lista" onclick="docDesanotar('${c.id}',${i})">✕</button>`}</li>`).join("")}</ul>` : ""}
-    <div class="atend-conv-nova"><input id="atend-doc" type="text" placeholder="Ex.: laudo do ortopedista atualizado" onkeydown="if(event.key==='Enter')docAnotar('${c.id}')">
+    <div class="atend-conv-nova"><input id="atend-doc" type="text" placeholder="Anote o documento pedido. Ex.: laudo do ortopedista atualizado" aria-label="Documento a pedir" onkeydown="if(event.key==='Enter')docAnotar('${c.id}')">
       <button type="button" class="adr-bt" onclick="docAnotar('${c.id}')">Pedir</button></div></div>`;
 }
 async function gravarDocsAnotados(c, muda){
@@ -146,19 +146,23 @@ function botaoGravarAtend(){
   return `<button type="button" id="atend-gravar" class="adr-bt${atendRec?" gravando":""}" title="${frase}" ${atendEnviando?"disabled":""} onclick="if(!atendRec&&!atendGravado)atendCaso=null;gravarAtendimento()"><span aria-hidden="true">${rot}</span><span class="sr-only">${frase}</span></button>`
     + (cont && !atendEnviando && !atendRec ? `<button type="button" id="atend-transcrever" class="adr-bt" title="transcrever o que já foi gravado" onclick="transcreverAtendimento()">Transcrever</button>` : "")
     + (g && !atendEnviando && !atendRec ? `<button type="button" id="atend-descartar" class="adr-bt" title="descartar a gravação" onclick="descartarGravacao()">Descartar</button>` : "")
-    + botaoConferirAtend();
+    + botaoConferirAtend()
+    + (atendRec ? `<span id="atend-selo" class="grav-selo" title="o cliente autorizou a gravação; o consentimento ficou registrado">Gravação autorizada</span>` : "");   // F1363
 }
 function descartarGravacao(){ atendGravado = null; gravLimpar(); pintarGravarAtend(); }
 // F1162 · o Conferir agora, ao lado do Parar enquanto grava: as pendências do que foi falado até aqui, sem parar a gravação
 function botaoConferirAtend(){
-  if(!atendRec || !podeGravarCaso()) return "";
-  return `<button type="button" class="adr-bt conf-bt" title="conferir pendências do que foi falado até aqui, sem parar a gravação" ${atendConferindo?"disabled":""} onclick="conferirAgora()">${atendConferindo?"Conferindo":"Conferir agora"}</button>`;
+  if(!podeGravarCaso()) return "";
+  // F1363 · sem gravação, o Conferir lê a anotação digitada e as respostas curtas do roteiro
+  if(!atendRec) return atendEnviando || atendGravado || !clienteAberto ? "" : `<button type="button" class="adr-bt conf-bt" title="conferir pendências pela anotação e pelo roteiro" ${atendConferindo?"disabled":""} onclick="conferirSemGravar('${clienteAberto}')">${atendConferindo?"Conferindo":"Conferir"}</button>`;
+  return `<button type="button" class="adr-bt conf-bt" title="conferir pendências do que foi falado até aqui, sem parar a gravação; confere sozinho a cada 5 minutos" ${atendConferindo?"disabled":""} onclick="conferirAgora()">${atendConferindo?"Conferindo":"Conferir agora"}</button>`;
 }
-function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever"].forEach(i=>document.getElementById(i)?.remove());
+function pintarGravarAtend(){ ["atend-descartar", "atend-transcrever", "atend-selo"].forEach(i=>document.getElementById(i)?.remove());
   document.querySelectorAll(".conf-bt").forEach(e=>e.remove());
   const b = document.getElementById("atend-gravar"); if(b) b.outerHTML = botaoGravarAtend();
   const f = document.getElementById("ficha-gravar"); if(f) f.outerHTML = botaoGravarFicha(f.dataset.cli);
-  const k = document.getElementById("caso-gravar"); if(k) k.outerHTML = botaoGravarCaso(D.casoPorId.get(k.dataset.caso)); }
+  const k = document.getElementById("caso-gravar"); if(k) k.outerHTML = botaoGravarCaso(D.casoPorId.get(k.dataset.caso));
+  const r = document.getElementById("pa-roteiro"); if(r) rtRepintar(r.dataset.cli); }   // F1362 · com ou sem gravação, o roteiro muda a nota e a resposta curta
 // F532 · o Gravar também no canto da ficha, ao lado da ⭐ (pedido do Paulo, 11.11.2026): fora do atendimento,
 // a transcrição abre na ⚡ anotação rápida já com o cliente da ficha, para conferir e gravar
 const IC_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
@@ -241,7 +245,7 @@ async function gravarAtendimento(){
   rec.onerror = ()=>{ if(rec.state !== "inactive") rec.stop(); };
   rec.onstop = ()=>{
     stream.getTracks().forEach(t=>t.stop());
-    atendRec = null; atendVivo = null; telaSoltar();
+    atendRec = null; atendVivo = null; telaSoltar(); confAutoDesligar();
     const parou = atendParou; atendParou = false;
     const segs = antes.concat(new Blob(partes, {type: tipoBlob})).filter(b=>b.size >= 2000);
     if(!segs.length){ gravLimpar(); pintarGravarAtend(); return aviso("Gravação curta demais"); }
@@ -250,7 +254,7 @@ async function gravarAtendimento(){
     pintarGravarAtend();
     aviso("A gravação parou ao sair da tela. O gravado está guardado: toque em Continuar");
   };
-  rec.start(5000); atendRec = rec;   // trechos de 5 s, cada um guardado no aparelho assim que sai
+  rec.start(5000); atendRec = rec; confAutoLigar();   // F1363   // trechos de 5 s, cada um guardado no aparelho assim que sai
   telaAcesa(); ouvirMicrofone(stream, rec);
   pintarGravarAtend();
   aviso(ant ? "Gravação retomada. Toque em Parar ao terminar" : "Gravando o atendimento. Toque em Parar ao terminar");
@@ -318,7 +322,7 @@ async function textoAteAqui(v){
 async function conferirAgora(){
   const v = atendVivo; if(!v || atendConferindo) return;
   if(atendConf.cli && atendConf.cli !== (v.cli || atendCli || clienteAberto)) confZerar();
-  Object.assign(atendConf, {cli: v.cli || atendCli || clienteAberto, caso: v.caso, estado:"conferindo", erro:""});
+  Object.assign(atendConf, {cli: v.cli || atendCli || clienteAberto, caso: v.caso, estado:"conferindo", erro:"", porTexto:false});
   atendConferindo = true; pintarGravarAtend(); painelConferir();
   try{
     const texto = await textoAteAqui(v);
@@ -353,10 +357,12 @@ function painelConferir(){
   const pend = o.estado === "conferindo" ? `<p class="conf-msg">Conferindo o que foi falado até aqui…</p>`
     : o.erro ? `<p class="conf-msg conf-erro">A conferência falhou (${esc(o.erro)}). A gravação continua; toque em Conferir agora para tentar de novo.</p>`
     : !o.pend ? "" : !o.pend.length ? `<p class="conf-msg">Nada pendente até aqui.</p>`
-    : `<ul>${o.pend.map(l=>{ const m = String(l).match(/^(Perguntar|Pedir|Conferir):\s*(.*)$/) || [null, "", l];
-        return `<li><span class="conf-rot conf-${esc(m[1].toLowerCase()||"x")}">${esc(m[1])}</span><span>${esc(m[2])}</span></li>`; }).join("")}</ul>`;
+    : `<ul>${o.pend.map((l, i)=>{ const m = String(l).match(/^(Perguntar|Pedir|Conferir):\s*(.*)$/) || [null, "", l];
+        // F1363 · o "Pedir:" entra em Documentos a pedir com um toque
+        const ped = m[1]==="Pedir" && o.cli ? ((o.pedidos||new Set()).has(i) ? `<small class="meio-sub">em Documentos a pedir</small>` : `<button type="button" class="btn-mini" onclick="docDoConferir('${o.cli}',${i})">Pedir</button>`) : "";
+        return `<li><span class="conf-rot conf-${esc(m[1].toLowerCase()||"x")}">${esc(m[1])}</span><span>${esc(m[2])}</span>${ped}</li>`; }).join("")}</ul>`;
   const conversa = o.hist.length ? `<div class="conf-chat">${o.hist.map(t=>`<p class="conf-q">${esc(t.p)}</p><p class="conf-r${t.falha?" conf-erro":""}">${t.r === null ? "Respondendo…" : esc(t.r)}</p>`).join("")}</div>` : "";
-  p.innerHTML = `<header><b>Pendências do atendimento</b><small>${hora}${o.seg ? ` · ${Math.max(1, Math.round(o.seg / 60))} min de conversa` : ""}</small>
+  p.innerHTML = `<header><b>Corrigir com o cliente</b><small>${hora ? `conferido às ${hora}` : ""}${o.porTexto ? " · pela anotação" : o.seg ? ` · ${Math.max(1, Math.round(o.seg / 60))} min de conversa` : ""}${o.auto ? ` · ${o.auto} de ${CONF_AUTO_MAX} automáticas` : ""}</small>
     <button type="button" class="conf-fechar" aria-label="Fechar as pendências" onclick="document.getElementById('conferir-painel').remove()">×</button></header>${pend}${conversa}
     <form class="conf-form" onsubmit="event.preventDefault();perguntarAgora()"><input id="conf-perg" type="text" autocomplete="off" placeholder="Pergunte sobre este atendimento" aria-label="Pergunta sobre este atendimento" ${o.estado==="perguntando"?"disabled":""}>
     <button type="submit" class="adr-bt" ${o.estado==="perguntando"?"disabled":""}>Perguntar</button></form>
@@ -392,6 +398,9 @@ async function transcreverAtendimento(){
     atendGravado = null; gravLimpar();
     // F539/F543: o resumo grava sozinho como anotação (do caso escolhido ou do cliente) e a transcrição vai a um anexo; com falha, volta ao campo
     const gravou = await gravarTranscricao(atendCli || clienteAberto, g.caso, d.resumo, d.texto, cab, dia);
+    // F1364 · os documentos do "Solicitei:" do resumo entram em Documentos a pedir
+    if(gravou && d.resumo){ const n = await docsDoResumoGravar(atendCli || clienteAberto, d.resumo).catch(()=>0);
+      if(n) aviso(`${n} ${n===1?"documento pedido entrou":"documentos pedidos entraram"} em Documentos a pedir`, false); }
     if(!gravou){
       probParaNota(txt);
       aviso(document.getElementById("atend-nota") ? "Não gravei sozinho. A transcrição está no campo: toque em Anotar" : "Não gravei sozinho. A transcrição está na anotação rápida: grave");
