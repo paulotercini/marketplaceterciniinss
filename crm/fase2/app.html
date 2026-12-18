@@ -28471,7 +28471,7 @@ function botaoGravarFicha(cliId){
     : g && g.interrompida ? ["Continuar", "continuar a gravação interrompida"]
     : g ? ["Repetir", "enviar de novo a última gravação"]
     : ["Gravar", "gravar o atendimento e transcrever"];
-  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_MIC}</button>` + botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"');
+  return `<button type="button" id="ficha-gravar" data-cli="${cliId}" class="det-imp det-grav${atendRec?" gravando":""}${g&&g.interrompida&&!atendRec?" pendente":""}" title="${rot}: ${frase}" aria-label="${frase}" ${atendEnviando?"disabled":""} onclick="gravarDaFicha('${cliId}')">${IC_MIC}</button>` + (atendRec ? botaoConferirAtend().replace('class="adr-bt conf-bt"', 'class="conf-bt conf-ficha"') : "");   // F1363 · sem gravação, o Conferir fica apenas no atendimento
 }
 // F543 · o microfone ao lado de Escrever no caso grava direto naquele caso (pedido do Paulo, 11.11.2026)
 function botaoGravarCaso(k){
