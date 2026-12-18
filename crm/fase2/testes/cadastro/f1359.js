@@ -79,6 +79,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("7 · o contrato mostra a espécie do caso", /Espécie: Aposentadoria por invalidez/.test(await p.locator(".gd-esp").innerText()));
   await p.fill("[data-gd=ajuste]", "Honorários de 25% sobre os atrasados."); await p.press("[data-gd=ajuste]", "Tab"); await p.waitForTimeout(800);
   conf("8 · o ajuste grava no cadastro e entra no contrato", /25% sobre os atrasados/.test(JSON.stringify(cli().campos.honor_ajuste)) && (await folha(p)).includes("25% sobre os atrasados"));
+  // 14 · F1360 · o termo segue o modelo do escritório: timbre com o símbolo, lista do modelo com o X na espécie, rodapé do endereço
+  await p.locator(".gd-aba", { hasText: "Termo de Representação" }).click(); await p.waitForTimeout(600);
+  { const h = await folha(p);
+    conf("14 · o termo sai com o timbre, a lista do modelo e o rodapé do escritório",
+      /class="timbre"><img src="data:image\/jpeg/.test(h) && h.includes("Advocacia Previdenciária") && h.includes("(   ) Aposentadoria por Idade")
+      && h.includes("( X ) Atualização Cadastral") && h.includes("( X ) Outros: ") && h.includes("Monte Alto – SP, CEP 15910-000") && !/ na na /.test(h)); }
   // 9-12 · a edição livre vale só para a folha, avisa e é ela que se guarda, sem o sublinhado
   await p.locator(".gd-aba", { hasText: "Procuração Administrativa" }).click(); await p.waitForTimeout(600);
   await p.evaluate(() => { const d = document.getElementById("gd-if").contentDocument, sec = d.querySelector("section"), pp = sec.querySelector("p:not(.vazio)");

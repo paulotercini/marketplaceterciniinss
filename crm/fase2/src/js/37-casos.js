@@ -200,11 +200,9 @@ ______________________________________
 <NOMESEGURADO>`},
 
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
-`Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) na <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
+`Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 
-( X ) Atualização Cadastral
-( X ) Atualização de Vínculos e Remunerações
-( X ) <ESPECIE>
+<SERVICOS_TERMO>
 
 Podendo, para tanto, praticar os atos necessários ao cumprimento deste mandato, em especial, prestar informações, acompanhar requerimentos, cumprir exigências, ter vistas e tomar ciência de decisões sobre processos de requerimento de benefícios operacionalizados pelo Instituto.
 
@@ -298,6 +296,15 @@ const DOCS_PADRAO = ["proc_judicial","proc_adm","pobreza","contrato","termo","be
 // troca os <MARCADORES> pelos dados do cliente — o que falta vira linha para
 // preencher à caneta, nunca "undefined" nem espaço mudo
 function dadosAdvogados(){ try{ return JSON.parse(cfgApp("advogados_dados")||"{}")||{}; }catch(e){ return {}; } }
+// F1360 · os itens do termo de representação, na ordem do modelo do escritório
+const TERMO_ITENS = [["Aposentadoria por Idade",/idade/],["Aposentadoria por Tempo de Contribuição",/tempo de contribuicao|\btc\b/],
+  ["Aposentadoria Especial",/especial/],["Pensão por Morte",/pensao/],["Auxílio-reclusão",/reclusao/],["Salário Maternidade",/maternidade/],["Atualização Cadastral",/^$/]];
+function servicosDoTermo(especie){
+  const b=dsa(especie||""); let achou=false;
+  const linhas=TERMO_ITENS.map(([rot,rx])=>{ const x = rot==="Atualização Cadastral" || (!achou && b && rx.test(b) && (achou=true)); return `(${x?" X ":"   "}) ${rot}`; });
+  linhas.push(!achou && especie ? `( X ) Outros: ${especie}` : "(   ) Outros:");
+  return linhas.join("\n");
+}
 function preencherModeloDoc(txt, c, especie, marca){
   const v=civilDe(c), lac="____________________";
   const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : "___/___/______";
@@ -314,6 +321,8 @@ function preencherModeloDoc(txt, c, especie, marca){
     // a peça sairia "Estado de SP"
     "<ESTADO>": UF_NOME[v.uf] || v.uf || "São Paulo", "<CEP>": v.cep?fmtCep(v.cep):lac,
     "<ESPECIE>": especie||"Benefício/serviço a definir",
+    // F1360 · a lista do termo é a do modelo Word; o X cai na espécie do caso, e o que não estiver nela vai em Outros
+    "<SERVICOS_TERMO>": servicosDoTermo(especie),
     "<DATAEXTENSO>": `Monte Alto - SP, ${dataExt}.`,
     // F160 · o representante legal entra logo depois do CEP da qualificação,
     // em todos os modelos de uma vez; sem representante, o marcador some
@@ -362,8 +371,12 @@ function corpoDoDoc(chave, c, especie, marca){
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
 // do escritório e com o endereço para onde a intimação volta
-const DOC_TIMBRE = `<div class="timbre"><b>Paulo Roberto Tercini Filho</b>
-  <span>Advocacia Previdenciária · OAB/SP 331.110</span></div>`;
+// F1360 · o timbre e o rodapé do modelo Word do escritório (Novo - Procuração Adm. e Judicial…, 18.12.2026):
+// o símbolo à esquerda, ADVOCACIA PREVIDENCIÁRIA em Bell MT, o advogado e a OAB embaixo; o endereço no pé
+const DOC_LOGO = "data:image/jpeg;base64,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";
+const DOC_TIMBRE = `<div class="timbre"><img src="${DOC_LOGO}" alt=""><div><b>Advocacia Previdenciária</b>
+  <span>DR. PAULO ROBERTO TERCINI FILHO</span><span>OAB/SP 331.110</span></div></div>`;
+const DOC_RODAPE = `<div class="rodape">Rua Rui Barbosa, nº. 663, Centro, Monte Alto – SP, CEP 15910-000<br>Tel: 16-3242-2908 – Cel: 16-98140-9271</div>`;
 // a folha sai com a forma do modelo do escritório: rótulos (OUTORGANTE:,
 // CLÁUSULA PRIMEIRA…) e nomes em negrito, parágrafo com recuo, data à
 // direita, assinatura e quem assina centralizados
@@ -391,7 +404,7 @@ function folhaDoc(d, c){
     return `<p>${negritoDoc(t, c)}</p>`;
   });
   return `<section>${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${linhas.join("")}
-    <div class="rodape">${esc(ESCRITORIO_RODAPE)}</div></section>`
+    ${DOC_RODAPE}</section>`
     .replace(/\u0001/g,'<span class="gd-dado">').replace(/\u0003/g,'<span class="gd-lac">').replace(/\u0002/g,"</span>");
 }
 function janelaImpressao(titulo, folhas){
@@ -411,12 +424,14 @@ function htmlImpressao(titulo, folhas){
       font-size:12pt;line-height:1.5;margin:0;padding:10mm 0;background:#e7e7e4}
     /* na tela, cada documento é uma folha A4; na impressão, a folha é o papel */
     section{page-break-after:always;position:relative;background:#fff;width:210mm;
-      box-sizing:border-box;min-height:297mm;margin:0 auto 10mm;padding:20mm 18mm 16mm;
+      box-sizing:border-box;min-height:297mm;margin:0 auto 10mm;padding:14mm 18mm 30mm;
       box-shadow:0 1px 3px rgba(0,0,0,.18)}
     section:last-child{page-break-after:auto}
-    .timbre{text-align:center;border-bottom:1.2pt solid #111;padding-bottom:6pt;margin-bottom:16pt}
-    .timbre b{display:block;font-size:13pt;letter-spacing:.6pt;text-transform:uppercase}
-    .timbre span{font-size:9pt;letter-spacing:.2pt}
+    .timbre{display:flex;align-items:center;gap:8mm;border-bottom:.75pt solid #111;padding:0 0 3pt 6mm;margin-bottom:16pt}
+    .timbre img{width:24mm;height:auto}
+    .timbre div{flex:1;text-align:center;font-family:Arial,"Arial Unicode MS",sans-serif;font-size:10pt;line-height:1.25}
+    .timbre b{display:block;font-family:"Bell MT",Georgia,serif;font-size:24pt;line-height:1.15;text-transform:uppercase}
+    .timbre span{display:block}
     h1{font-size:12pt;font-weight:bold;text-align:center;text-transform:uppercase;
       letter-spacing:.5pt;margin:0 0 16pt}
     p{margin:0 0 7pt;text-align:justify;text-indent:12.5mm}
@@ -427,11 +442,12 @@ function htmlImpressao(titulo, folhas){
     p.assin{text-align:center;text-indent:0;margin:26pt 0 0}
     p.quem{text-align:center;text-indent:0;margin:0}
     b{font-weight:bold}
-    .rodape{margin-top:20pt;padding-top:5pt;border-top:.6pt solid #999;
-      font-size:8.5pt;text-align:center;color:#333;line-height:1.3}
+    .rodape{position:absolute;left:18mm;right:18mm;bottom:10mm;padding-top:4pt;border-top:.75pt solid #111;
+      font-family:Arial,"Arial Unicode MS",sans-serif;font-size:9pt;text-align:center;color:#111;line-height:1.3}
     @media print{ body{padding:0;background:none}
       section{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}
-      @page{size:A4;margin:20mm 18mm} }
+      .rodape{position:static;margin-top:20pt}
+      @page{size:A4;margin:12mm 18mm 14mm} }
   </style></head><body>${folhas}
   <script>window.print()<\/script></body></html>`;
 }
