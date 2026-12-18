@@ -1996,3 +1996,6 @@ Pedido do Paulo (17.12.2026, item 8, Task List): avisoPassos(passos) mostra no a
 
 ### F1355 (17.12.2026, v16.05) · Cartão Prazos e tarefas sem o círculo de concluir
 Pedido do Paulo (17.12.2026, "Só retire o botão de concluir"): a linha aberta do cartão Prazos e tarefas não tem mais o círculo; conclui-se pelo painel da tarefa (clique na linha, Concluir), como no Meu Dia (F1347). A linha concluída mantém o ✓ de desfazer. Provas f1338 e f1230 ajustadas.
+
+## F1357 · WhatsApp: amparo nomeia o advogado da conversa assumida (18.12.2026)
+Pedido do Paulo: na conversa assumida por advogado, a mensagem da assistente do escritório (amparo, F599) diz qual advogado responderá ("O Dr. Paulo Tercini responderá com a maior brevidade possível.") em vez de "A equipe responderá em breve.". Vale para os três advogados; conversa sem atendente ou de outro colaborador segue com "a equipe". Função `zap_amparo_nomear` e `zap_amparo_enviar` em `migracoes/f999zzzzz_f1357_amparo_nomeia_advogado.sql`; regressão h1 a h3 em `testes/zap_f599.sql`.
