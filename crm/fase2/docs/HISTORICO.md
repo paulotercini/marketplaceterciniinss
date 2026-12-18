@@ -2018,3 +2018,7 @@ Pedido do Paulo, a partir da "Ata da Primeira Consulta" vista no Instagram; prot
 
 ## F1366 · Ficha: Documentos a pedir em card próprio e teste do Conferir automático (18.12.2026, v16.10)
 Pedido do Paulo: no Primeiro atendimento, Documentos a pedir sai da gaveta Anotações e ganha card próprio (`section.pa-docs`, 24-ficha.js), logo abaixo do roteiro; nos demais passos do atendimento segue na gaveta. Teste `f1363.js` com relógio simulado: Conferir automático aos 5 minutos, pula a volta com Conferir em curso, para em 6 vezes e desliga ao parar a gravação.
+
+## F1367 · Ficha: Documentos a pedir apenas na tela Documentos (18.12.2026, v16.11)
+
+Pedido do Paulo (18.12): o card Documentos a pedir sai do Primeiro atendimento e da gaveta Anotações e fica apenas na tela Documentos, no passo Pedir ao cliente (e na tela simples de Documentos). `cardDocsAPedir` em 38-casos.js. Testes f1361 (15a a 15c), f283 e f233 ajustados.
