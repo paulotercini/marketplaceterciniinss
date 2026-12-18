@@ -159,6 +159,13 @@ update zap_conversas set ultima_entrada_em = '2026-11-12 13:00:00+00', ultima_re
 update zap_conversas set plantao = null where id = (select id from q);
 insert into r select 'd1 desligado não envia', zap_amparo_vez('2026-11-12 15:00:00+00') = 0;
 
+-- F1357 · conversa assumida por advogado: a assistente diz qual advogado responderá
+insert into r select 'h1 F1357 nomeia o advogado', zap_amparo_nomear('Recebemos a sua mensagem. A equipe responderá em breve.', 'Dr. Paulo Tercini')
+  = 'Recebemos a sua mensagem. O Dr. Paulo Tercini responderá com a maior brevidade possível.';
+insert into r select 'h2 F1357 andamento e encaminhamento à advogada', zap_amparo_nomear('A equipe jurídica vai verificar o seu processo e responderá em breve. As demais perguntas serão encaminhadas à equipe.', 'Dra. Amanda Garcez')
+  = 'A Dra. Amanda Garcez vai verificar o seu processo e responderá com a maior brevidade possível. As demais perguntas serão encaminhadas à Dra. Amanda Garcez.';
+insert into r select 'h3 F1357 sem advogado segue a equipe', zap_amparo_nomear('Recebemos a sua mensagem. A equipe responderá em breve.', null)
+  = 'Recebemos a sua mensagem. A equipe responderá em breve.';
 select k, case when v then 'ok' else 'FALHOU' end as resultado from r order by k;
 select count(*) filter (where not v) as falhas from r;
 
