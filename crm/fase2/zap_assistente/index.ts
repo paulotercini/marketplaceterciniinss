@@ -23,7 +23,7 @@
 // antes de ir ao modelo; o caso vai só com o benefício, a fase e a etapa.
 //
 // Pedido: POST { acao, conversa_id } · { acao: "corrigir", conversa_id, texto, nota } ou { acao: "documento", mensagem_id }
-//   · { acao: "outra" | "aprofundar", conversa_id, anterior?, orientacao?, agenda?: string[], prazos?: string[] }
+//   · { acao: "outra" | "aprofundar", conversa_id, anterior?, orientacao?, agenda?: string[], prazos?: string[], drive?: true }   // drive: F1356
 // Resposta: { texto } · { texto, bases, pendencias } · { tipo, nome, caso_id, motivo } · { erro }
 
 const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : undefined) || "";
@@ -710,7 +710,8 @@ if (typeof Deno !== "undefined") {
           ler(`eventos?select=tipo,data_hora,local,status&caso_id=in.(${ids})&data_hora=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&order=data_hora.asc&limit=10`),
           ler(`anexos?select=nome,criado_em,texto&caso_id=in.(${ids})&texto=not.is.null&or=(nome.ilike.*laudo*,nome.ilike.*decis*,nome.ilike.*senten*,nome.ilike.*acord*,nome.ilike.*acórd*,nome.ilike.*concess*)&order=criado_em.desc&limit=3`).catch(() => []),
         ]) : [[], [], [], [], []];
-        const drive = await docsDoDrive(cli?.cpf, cli?.nome);
+        // F1356 · ZAP-03: o Drive só entra quando o colaborador marca a opção no Aprofundar (a automática e a rotina das 5h não leem)
+        const drive = m.drive === true ? await docsDoDrive(cli?.cpf, cli?.nome) : [];
         // F1063c · honorário em aberto e vencido entra no dossiê, para a sugestão lembrar o cliente quando couber
         const pags = cliId ? await ler(`pagamentos?select=descricao,valor,vencimento&cliente_id=eq.${cliId}&status=eq.aberto&or=(vencimento.lt.${new Date().toISOString().slice(0, 10)},vencimento.is.null)&order=vencimento.nullslast&limit=15`).then((r: unknown) => (Array.isArray(r) ? r : []).filter(eHonorario).slice(0, 5)).catch(() => []) : [];
         if (ids && !(guardado && Date.now() - guardado.em < TTL_DOSSIE)) CACHE_DOSSIE.set(chave, { em: Date.now(), v: [det, notas, portais, evs, docs] });
