@@ -62,7 +62,7 @@ const SUPA = "https://ficticio.supabase.co";
     return { fonte: cs.fontFamily, alinha: cs.textAlign, tam: cs.fontSize, h1: h.textAlign,
       negritos: document.querySelectorAll("section p b, section p strong").length };
   });
-  conf("o corpo sai em Bookman 12, justificado", /Bookman/.test(estilo.fonte) && estilo.alinha === "justify" && estilo.tam === "16px");
+  conf("o corpo sai em Bookman 11 (modelo Word, F1368), justificado", /Bookman/.test(estilo.fonte) && estilo.alinha === "justify" && Math.abs(parseFloat(estilo.tam) - 11*96/72) < 0.05);
   conf("o título sai centralizado", estilo.h1 === "center");
   conf("rótulos e nomes saem em negrito", estilo.negritos >= 6);
   await pop.screenshot({ path: path.join(__dirname, "procuracoes.png"), fullPage: true });
