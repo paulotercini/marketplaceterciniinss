@@ -298,7 +298,7 @@ const DOCS_PADRAO = ["proc_judicial","proc_adm","pobreza","contrato","termo","be
 // troca os <MARCADORES> pelos dados do cliente — o que falta vira linha para
 // preencher à caneta, nunca "undefined" nem espaço mudo
 function dadosAdvogados(){ try{ return JSON.parse(cfgApp("advogados_dados")||"{}")||{}; }catch(e){ return {}; } }
-function preencherModeloDoc(txt, c, especie){
+function preencherModeloDoc(txt, c, especie, marca){
   const v=civilDe(c), lac="____________________";
   const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : "___/___/______";
   const dataExt = new Date(hoje()+"T12:00:00").toLocaleDateString(IDIOMA,{day:"numeric",month:"long",year:"numeric"});
@@ -323,6 +323,8 @@ function preencherModeloDoc(txt, c, especie){
     ...Object.fromEntries(["CPF_PAULO","CPF_MARCOS","CPF_AMANDA","NIT_PAULO","NIT_MARCOS","NIT_AMANDA"]
       .map(k=>[`<${k}>`, dadosAdvogados()[k] || lac])),
   };
+  // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
+  if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
   txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
   return Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
 }
@@ -352,11 +354,11 @@ function especieDoCliente(c, ks, doc){
   const pcs = precasosDe(c).filter(p=>p.especie && !p.so_lembrete);
   return (pcs[0]||{}).especie || ((c.campos||{}).especie||"");
 }
-function corpoDoDoc(chave, c, especie){
+function corpoDoDoc(chave, c, especie, marca){
   const m=DOCS_ESCRITORIO[chave]; if(!m) return null;
   const texto = chave==="contrato"
     ? textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie)) : m.texto;
-  return {titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie)};
+  return {titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca)};
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
 // do escritório e com o endereço para onde a intimação volta
@@ -389,7 +391,8 @@ function folhaDoc(d, c){
     return `<p>${negritoDoc(t, c)}</p>`;
   });
   return `<section>${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${linhas.join("")}
-    <div class="rodape">${esc(ESCRITORIO_RODAPE)}</div></section>`;
+    <div class="rodape">${esc(ESCRITORIO_RODAPE)}</div></section>`
+    .replace(/\u0001/g,'<span class="gd-dado">').replace(/\u0003/g,'<span class="gd-lac">').replace(/\u0002/g,"</span>");
 }
 function janelaImpressao(titulo, folhas){
   const w=window.open("","_blank");
@@ -432,23 +435,8 @@ function htmlImpressao(titulo, folhas){
   </style></head><body>${folhas}
   <script>window.print()<\/script></body></html>`;
 }
-// F1006 · o documento abre num EDITOR: a mesma folha do escritório, editável, com Imprimir no alto (não sai na impressão)
-function editarDocEscritorio(chave, cliId){
-  const c=D.cliPorId.get(cliId); if(!c) return;
-  const d=corpoDoDoc(chave, c, especieDoContrato(c, D.casosDoCliente.get(cliId)||[])); if(!d) return;
-  const w=window.open("","_blank");
-  if(!w) return aviso("O navegador bloqueou a janela — libere os pop-ups deste site");
-  w.document.write(htmlEditorDoc(`${d.rot} — ${c.nome}`, folhaDoc(d, c)));
-  w.document.close();
-}
-function htmlEditorDoc(titulo, folhas){
-  const barra = `<style>.ed-barra{position:sticky;top:0;z-index:1;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;background:#f5f5f2;border-bottom:1px solid #ccc;font:14px system-ui,sans-serif}
-    .ed-barra button{font:inherit;padding:6px 16px;cursor:pointer}section[contenteditable]:focus{outline:none}@media print{.ed-barra{display:none}}</style>
-    <div class="ed-barra"><span>Edite o texto diretamente na folha.</span><button type="button" onclick="window.print()">Imprimir</button></div>`;
-  return htmlImpressao(titulo, folhas).replace("<body>", "<body>" + barra)
-    .split("<section>").join('<section contenteditable="true" spellcheck="true">')
-    .replace("<script>window.print()<\/script>", "");
-}
+// F1006 · o documento abria num editor em janela avulsa; F1359 · abre no gerador do CRM (56-ficha.js), com campos e prévia
+function editarDocEscritorio(chave, cliId){ abrirGeradorDoc(cliId, chave); }
 // F11 · NADA SAI COM LACUNA SEM ALGUÉM SABER
 // Antes, faltando RG e endereço, a procuração imprimia com a linha em branco
 // e ninguém era avisado: o defeito só aparecia na hora da assinatura, com o
@@ -521,6 +509,7 @@ async function guardarDocGerado(cliId, rots, html, falta){
         nome:`Gerado · ${rots.join("; ")}${(falta||[]).length?` (lacunas: ${falta.join(", ")})`:""}`, caminho, tipo:"text/html", tamanho:blob.size})});
     if(an) (D.anexos=D.anexos||[]).unshift(an);
     repintarFicha();
+    return an;
   }catch(e){ aviso("Imprimiu, mas a cópia não ficou guardada em Documentos — tente de novo"); }
 }
 // o PDF assinado entra pelo mesmo caminho, com origem 'assinado'

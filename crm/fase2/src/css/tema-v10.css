@@ -5376,5 +5376,26 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
 .aviso .ps-agora i{border-right-color:transparent;animation:ps-gira .8s linear infinite}
 @keyframes ps-gira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.aviso .ps-agora i{animation:none;border-right-color:currentColor;opacity:.8}}
+/* F1359 · gerador de documentos: campos à esquerda, folha à direita; no celular, a folha embaixo */
+.modal-cx:has(.gd){width:min(1180px,96vw);max-width:none}
+.gd h3{margin:0 0 8px}
+.gd-abas{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.gd-aba{font:inherit;font-size:12px;border:1px solid var(--p-cinza-2);background:var(--p-branco);border-radius:6px;padding:4px 10px;cursor:pointer}
+.gd-aba[aria-selected="true"]{background:var(--p-cinza-26);border-color:var(--p-cinza-26);color:var(--p-branco)}
+.gd-corpo{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px;align-items:start}
+.gd-campos{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.gd-par{display:flex;gap:6px}.gd-par>.gd-c{flex:1;min-width:0}
+.gd-c{display:flex;flex-direction:column;gap:2px}.gd-c>span{font-size:11px;color:var(--p-cinza-26)}
+.gd-c input,.gd-c select,.gd-c textarea{font:inherit;width:100%;box-sizing:border-box}
+html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19);background:var(--p-vermelho-2)}
+.gd-faltam,.gd-sit{margin:0;font-size:12px}.gd-faltam.ruim,.gd-sit.ruim{color:var(--p-vermelho-19)}.gd-faltam.bom,.gd-sit.bom{color:var(--p-verde-32)}
+.gd-esp{margin:0;font-size:12px}
+.gd-folha{min-width:0}
+.gd-folha iframe{width:100%;height:62vh;border:1px solid var(--p-cinza-2);border-radius:6px;background:var(--p-ambar-3)}
+.gd-ed{margin:0 0 6px;font-size:12px;color:var(--p-vermelho-19)}
+.gd-bts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center;margin-top:10px}
+.gd-mais{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto}
+.gd-ver{display:none}
+@media (max-width:760px){.gd-corpo{grid-template-columns:1fr}.gd-ver{display:inline-flex}.gd-folha iframe{height:60vh}}
 </style>
 </head>

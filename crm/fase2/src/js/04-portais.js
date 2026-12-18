@@ -1378,10 +1378,11 @@ function checklistDocsPc(c){
 const DOCS_FORMACAO = ["proc_judicial","pobreza","proc_adm","contrato","termo","beneficiario","endereco"];
 const modelosFormacao = () => (D.docModelos||[]).filter(m=>m.categoria==="formacao");
 function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
+// F1359 · o cartão tem um botão só (Gerar), que abre o gerador com abas; Todos, os modelos incluídos e Incluir moram lá
 function cartaoDocsImprimir(k){
-  const ci = k.cliente_id, li = (rot, acao) => `<li><span>${esc(rot)}</span> <button type="button" class="btn-mini" onclick="${acao}" title="Baixar para impressão">Baixar</button></li>`;
-  return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${ci}')" title="Baixar todos para impressão">Todos</button><button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></div>
-    <ul class="pcf-docs-ped">${DOCS_FORMACAO.map(ch=>li(DOCS_ESCRITORIO[ch].rot, `editarDocEscritorio('${ch}','${ci}')`)).join("")}${modelosFormacao().map(m=>li(m.titulo, `gerarDocumento('${m.id}','${ci}')`)).join("")}</ul></section>`;
+  const c = D.cliPorId.get(k.cliente_id), falta = c ? faltaParaDocs(c) : [];
+  return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="abrirGeradorDoc('${k.cliente_id}')" title="Gerar procurações, contrato e declarações">Gerar</button></div>
+    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p></section>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">

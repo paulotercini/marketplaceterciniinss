@@ -8460,6 +8460,27 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
 .aviso .ps-agora i{border-right-color:transparent;animation:ps-gira .8s linear infinite}
 @keyframes ps-gira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.aviso .ps-agora i{animation:none;border-right-color:currentColor;opacity:.8}}
+/* F1359 · gerador de documentos: campos à esquerda, folha à direita; no celular, a folha embaixo */
+.modal-cx:has(.gd){width:min(1180px,96vw);max-width:none}
+.gd h3{margin:0 0 8px}
+.gd-abas{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.gd-aba{font:inherit;font-size:12px;border:1px solid var(--p-cinza-2);background:var(--p-branco);border-radius:6px;padding:4px 10px;cursor:pointer}
+.gd-aba[aria-selected="true"]{background:var(--p-cinza-26);border-color:var(--p-cinza-26);color:var(--p-branco)}
+.gd-corpo{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px;align-items:start}
+.gd-campos{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.gd-par{display:flex;gap:6px}.gd-par>.gd-c{flex:1;min-width:0}
+.gd-c{display:flex;flex-direction:column;gap:2px}.gd-c>span{font-size:11px;color:var(--p-cinza-26)}
+.gd-c input,.gd-c select,.gd-c textarea{font:inherit;width:100%;box-sizing:border-box}
+html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19);background:var(--p-vermelho-2)}
+.gd-faltam,.gd-sit{margin:0;font-size:12px}.gd-faltam.ruim,.gd-sit.ruim{color:var(--p-vermelho-19)}.gd-faltam.bom,.gd-sit.bom{color:var(--p-verde-32)}
+.gd-esp{margin:0;font-size:12px}
+.gd-folha{min-width:0}
+.gd-folha iframe{width:100%;height:62vh;border:1px solid var(--p-cinza-2);border-radius:6px;background:var(--p-ambar-3)}
+.gd-ed{margin:0 0 6px;font-size:12px;color:var(--p-vermelho-19)}
+.gd-bts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center;margin-top:10px}
+.gd-mais{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto}
+.gd-ver{display:none}
+@media (max-width:760px){.gd-corpo{grid-template-columns:1fr}.gd-ver{display:inline-flex}.gd-folha iframe{height:60vh}}
 </style>
 </head>
 <body>
@@ -15871,10 +15892,11 @@ function checklistDocsPc(c){
 const DOCS_FORMACAO = ["proc_judicial","pobreza","proc_adm","contrato","termo","beneficiario","endereco"];
 const modelosFormacao = () => (D.docModelos||[]).filter(m=>m.categoria==="formacao");
 function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
+// F1359 · o cartão tem um botão só (Gerar), que abre o gerador com abas; Todos, os modelos incluídos e Incluir moram lá
 function cartaoDocsImprimir(k){
-  const ci = k.cliente_id, li = (rot, acao) => `<li><span>${esc(rot)}</span> <button type="button" class="btn-mini" onclick="${acao}" title="Baixar para impressão">Baixar</button></li>`;
-  return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${ci}')" title="Baixar todos para impressão">Todos</button><button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></div>
-    <ul class="pcf-docs-ped">${DOCS_FORMACAO.map(ch=>li(DOCS_ESCRITORIO[ch].rot, `editarDocEscritorio('${ch}','${ci}')`)).join("")}${modelosFormacao().map(m=>li(m.titulo, `gerarDocumento('${m.id}','${ci}')`)).join("")}</ul></section>`;
+  const c = D.cliPorId.get(k.cliente_id), falta = c ? faltaParaDocs(c) : [];
+  return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="abrirGeradorDoc('${k.cliente_id}')" title="Gerar procurações, contrato e declarações">Gerar</button></div>
+    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p></section>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">
@@ -60854,7 +60876,7 @@ const DOCS_PADRAO = ["proc_judicial","proc_adm","pobreza","contrato","termo","be
 // troca os <MARCADORES> pelos dados do cliente — o que falta vira linha para
 // preencher à caneta, nunca "undefined" nem espaço mudo
 function dadosAdvogados(){ try{ return JSON.parse(cfgApp("advogados_dados")||"{}")||{}; }catch(e){ return {}; } }
-function preencherModeloDoc(txt, c, especie){
+function preencherModeloDoc(txt, c, especie, marca){
   const v=civilDe(c), lac="____________________";
   const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : "___/___/______";
   const dataExt = new Date(hoje()+"T12:00:00").toLocaleDateString(IDIOMA,{day:"numeric",month:"long",year:"numeric"});
@@ -60879,6 +60901,8 @@ function preencherModeloDoc(txt, c, especie){
     ...Object.fromEntries(["CPF_PAULO","CPF_MARCOS","CPF_AMANDA","NIT_PAULO","NIT_MARCOS","NIT_AMANDA"]
       .map(k=>[`<${k}>`, dadosAdvogados()[k] || lac])),
   };
+  // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
+  if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
   txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
   return Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
 }
@@ -60908,11 +60932,11 @@ function especieDoCliente(c, ks, doc){
   const pcs = precasosDe(c).filter(p=>p.especie && !p.so_lembrete);
   return (pcs[0]||{}).especie || ((c.campos||{}).especie||"");
 }
-function corpoDoDoc(chave, c, especie){
+function corpoDoDoc(chave, c, especie, marca){
   const m=DOCS_ESCRITORIO[chave]; if(!m) return null;
   const texto = chave==="contrato"
     ? textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie)) : m.texto;
-  return {titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie)};
+  return {titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca)};
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
 // do escritório e com o endereço para onde a intimação volta
@@ -60945,7 +60969,8 @@ function folhaDoc(d, c){
     return `<p>${negritoDoc(t, c)}</p>`;
   });
   return `<section>${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${linhas.join("")}
-    <div class="rodape">${esc(ESCRITORIO_RODAPE)}</div></section>`;
+    <div class="rodape">${esc(ESCRITORIO_RODAPE)}</div></section>`
+    .replace(/\u0001/g,'<span class="gd-dado">').replace(/\u0003/g,'<span class="gd-lac">').replace(/\u0002/g,"</span>");
 }
 function janelaImpressao(titulo, folhas){
   const w=window.open("","_blank");
@@ -60988,23 +61013,8 @@ function htmlImpressao(titulo, folhas){
   </style></head><body>${folhas}
   <script>window.print()<\/script></body></html>`;
 }
-// F1006 · o documento abre num EDITOR: a mesma folha do escritório, editável, com Imprimir no alto (não sai na impressão)
-function editarDocEscritorio(chave, cliId){
-  const c=D.cliPorId.get(cliId); if(!c) return;
-  const d=corpoDoDoc(chave, c, especieDoContrato(c, D.casosDoCliente.get(cliId)||[])); if(!d) return;
-  const w=window.open("","_blank");
-  if(!w) return aviso("O navegador bloqueou a janela — libere os pop-ups deste site");
-  w.document.write(htmlEditorDoc(`${d.rot} — ${c.nome}`, folhaDoc(d, c)));
-  w.document.close();
-}
-function htmlEditorDoc(titulo, folhas){
-  const barra = `<style>.ed-barra{position:sticky;top:0;z-index:1;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;background:#f5f5f2;border-bottom:1px solid #ccc;font:14px system-ui,sans-serif}
-    .ed-barra button{font:inherit;padding:6px 16px;cursor:pointer}section[contenteditable]:focus{outline:none}@media print{.ed-barra{display:none}}</style>
-    <div class="ed-barra"><span>Edite o texto diretamente na folha.</span><button type="button" onclick="window.print()">Imprimir</button></div>`;
-  return htmlImpressao(titulo, folhas).replace("<body>", "<body>" + barra)
-    .split("<section>").join('<section contenteditable="true" spellcheck="true">')
-    .replace("<script>window.print()<\/script>", "");
-}
+// F1006 · o documento abria num editor em janela avulsa; F1359 · abre no gerador do CRM (56-ficha.js), com campos e prévia
+function editarDocEscritorio(chave, cliId){ abrirGeradorDoc(cliId, chave); }
 // F11 · NADA SAI COM LACUNA SEM ALGUÉM SABER
 // Antes, faltando RG e endereço, a procuração imprimia com a linha em branco
 // e ninguém era avisado: o defeito só aparecia na hora da assinatura, com o
@@ -61077,6 +61087,7 @@ async function guardarDocGerado(cliId, rots, html, falta){
         nome:`Gerado · ${rots.join("; ")}${(falta||[]).length?` (lacunas: ${falta.join(", ")})`:""}`, caminho, tipo:"text/html", tamanho:blob.size})});
     if(an) (D.anexos=D.anexos||[]).unshift(an);
     repintarFicha();
+    return an;
   }catch(e){ aviso("Imprimiu, mas a cópia não ficou guardada em Documentos — tente de novo"); }
 }
 // o PDF assinado entra pelo mesmo caminho, com origem 'assinado'
@@ -69767,6 +69778,140 @@ async function consentirGravacao(cliId){
     body:JSON.stringify({cliente_id:cliId||null, tipo:"gravacao_atendimento", aceito:ok, colaborador_id:eu.id})})
     .catch(e=>aviso("O consentimento não foi registrado: " + (e.message||e)));
   return ok;
+}
+// ══════════════════════════════════════════════════════════════════════════
+// F1359 · GERADOR DE DOCUMENTOS COM PRÉVIA (pedido do Paulo, 18.12.2026)
+// ══════════════════════════════════════════════════════════════════════════
+// O documento do cartão Documentos abre num painel do CRM: campos à esquerda, a folha do escritório à direita, uma aba
+// por documento. O campo grava no cadastro (com Desfazer) e a folha se refaz; o dado do cliente sai sublinhado só na
+// prévia; a edição livre na folha vale só para aquele documento, e é ela que se imprime e se guarda em Documentos.
+const GD_MARCA = ["<NOMESEGURADO>","<CPF>","<DATANASCIMENTO>","<ESTADOCIVIL>","<PROFISSAO>","<ENDERECO>","<BAIRRO>","<CIDADE>","<ESTADO>","<CEP>","<ESPECIE>"];
+const GD_CSS = `.gd-dado{background:#fdf3c4;text-decoration:underline;text-decoration-color:#b08900}
+  .gd-lac{background:#fbe0dc}section[contenteditable]:focus{outline:none}body{padding:12px 0}`;
+let _gd = null;   // {cliId, chave, editado:{chave: html da folha editada}}
+
+function abrirGeradorDoc(cliId, chave){
+  const c = D.cliPorId.get(cliId); if(!c) return;
+  _gd = {cliId, chave: DOCS_ESCRITORIO[chave] ? chave : DOCS_FORMACAO[0], editado:{}};
+  caixa(`<div class="gd" role="dialog" aria-labelledby="gd-t">
+    <h3 id="gd-t">Documentos de ${esc(c.nome||"")}</h3>
+    <div class="gd-abas" role="tablist">${DOCS_FORMACAO.map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
+    <div class="gd-corpo"><div class="gd-campos" id="gd-campos"></div>
+      <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
+        <iframe id="gd-if" title="Prévia do documento"></iframe></div></div>
+    <div class="gd-bts"><span class="gd-mais"><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${c.id}')" title="Imprimir todos os documentos">Todos</button>
+      ${modelosFormacao().map(m=>`<button type="button" class="btn-mini" onclick="gerarDocumento('${m.id}','${c.id}')" title="Modelo incluído">${esc(m.titulo)}</button>`).join("")}
+      <button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></span>
+      <button type="button" class="btn-mini gd-ver" onclick="document.querySelector('.gd-folha').scrollIntoView({behavior:'smooth'})">Ver folha</button>
+      <button type="button" class="btn-mini" onclick="gdSaida('zap')" title="Guardar e mandar pelo WhatsApp em PDF">WhatsApp</button>
+      <button type="button" class="btn-mini" onclick="gdSaida('guardar')" title="Guardar a folha em Documentos, sem imprimir">Guardar</button>
+      <button type="button" class="btn-rap forte" onclick="gdSaida('imprimir')" title="Imprimir e guardar em Documentos">Imprimir</button></div></div>`);
+  document.querySelectorAll("[data-gd-aba]").forEach(b=>b.onclick=()=>{ gdLerFolha(); _gd.chave=b.dataset.gdAba; gdRefazer(); });
+  gdRefazer();
+}
+// os campos que as peças usam, com o faltante em vermelho no alto; no contrato, a espécie e o ajuste de honorários
+function gdCampos(c){
+  const v = civilDe(c), falta = faltaParaDocs(c), ks = D.casosDoCliente.get(c.id)||[], esp = especieDoContrato(c, ks);
+  const inp = (campo, rot, val, o="") => `<label class="gd-c${!val && CAD_PRECISA.includes(campo==="logradouro" ? "endereco" : campo) ? " gd-falta" : ""}"><span>${rot}</span><input data-gd="${campo}" value="${esc(val||"")}" ${o}></label>`;
+  const ec = CAD_CAMPOS.estado_civil;
+  const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
+  const ajuste = _gd.chave==="contrato" ? `<label class="gd-c gd-larga"><span>Ajuste de honorários (disposição expressa em contrário)</span>
+      <textarea data-gd="ajuste" rows="3">${esc(honorAjusteDe(c, esp))}</textarea></label>` : "";
+  return `<p class="gd-faltam ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam: ${esc(falta.join(", "))}` : "Cadastro completo"}</p>
+    ${contrato}
+    ${inp("nome","Nome completo",c.nome)}
+    <div class="gd-par">${inp("cpf","CPF",c.cpf ? fmtCpf(c.cpf) : "", 'inputmode="numeric"')}${inp("dn","Nascimento",dnIso(c.dn)||"", 'type="date"')}</div>
+    <div class="gd-par"><label class="gd-c${!v.estado_civil ? " gd-falta" : ""}"><span>Estado civil</span><select data-gd="estado_civil"><option value="">—</option>
+      ${ec.ops.map(([k,r])=>`<option value="${k}"${v.estado_civil===k?" selected":""}>${esc(r)}</option>`).join("")}</select></label>
+      ${inp("profissao","Profissão",v.profissao)}</div>
+    <div class="gd-par">${inp("cep","CEP",v.cep ? fmtCep(v.cep) : "", 'id="end-cep" inputmode="numeric"')}
+      <label class="gd-c"><span>&nbsp;</span><button type="button" class="btn-mini" onclick="buscarCep('${c.id}').then(gdEndereco)">Buscar CEP</button></label></div>
+    <span id="end-recado" class="meio-sub"></span>
+    ${inp("logradouro","Rua",v.logradouro, 'id="end-logradouro"')}
+    <div class="gd-par">${inp("numero","Número",v.numero, 'id="end-numero"')}${inp("complemento","Complemento",v.complemento, 'id="end-complemento"')}</div>
+    <div class="gd-par">${inp("bairro","Bairro",v.bairro, 'id="end-bairro"')}${inp("cidade","Cidade",v.cidade, 'id="end-cidade"')}
+      <label class="gd-c${!v.uf ? " gd-falta" : ""}"><span>UF</span><select data-gd="uf" id="end-uf"><option value="">UF</option>${UFS.map(u=>`<option${v.uf===u?" selected":""}>${u}</option>`).join("")}</select></label></div>
+    ${ajuste}`;
+}
+// repinta os campos e a folha da aba; a folha editada à mão só se refaz por pedido (Refazer)
+function gdRefazer(descartar){
+  if(!_gd) return;
+  const c = D.cliPorId.get(_gd.cliId), box = document.getElementById("gd-campos"); if(!c || !box) return;
+  if(descartar) delete _gd.editado[_gd.chave];
+  document.querySelectorAll("[data-gd-aba]").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.gdAba===_gd.chave)));
+  box.innerHTML = gdCampos(c);
+  box.querySelectorAll("[data-gd]").forEach(el=>el.onchange=()=>gdGravar(el.dataset.gd, el));
+  const ed = _gd.editado[_gd.chave];
+  document.getElementById("gd-ed").hidden = !ed;
+  const ifr = document.getElementById("gd-if"), d = corpoDoDoc(_gd.chave, c, especieDoContrato(c, D.casosDoCliente.get(c.id)||[]), true);
+  ifr.onload = () => {
+    const doc = ifr.contentDocument, sec = doc && doc.querySelector("section"); if(!sec) return;
+    doc.body.style.zoom = Math.min(1, (ifr.clientWidth - 8) / 820);   // a A4 inteira cabe na largura da prévia
+    sec.addEventListener("input", ()=>{ _gd.editado[_gd.chave] = sec.innerHTML; document.getElementById("gd-ed").hidden = false; });
+  };
+  ifr.srcdoc = htmlImpressao(d.rot, ed ? `<section>${ed}</section>` : folhaDoc(d, c))
+    .replace("<script>window.print()<\/script>", "").replace("</style>", GD_CSS + "</style>")
+    .split("<section>").join('<section contenteditable="true" spellcheck="true">');
+}
+function gdLerFolha(){
+  const sec = ((document.getElementById("gd-if")||{}).contentDocument||{}).querySelector?.("section");
+  if(sec && _gd.editado[_gd.chave]) _gd.editado[_gd.chave] = sec.innerHTML;
+}
+async function gdGravar(campo, el){
+  const c = D.cliPorId.get(_gd.cliId); if(!c) return;
+  if(["cep","logradouro","numero","complemento","bairro","cidade","uf"].includes(campo)) return gdEndereco();
+  let v = (el.value||"").trim();
+  if(campo==="ajuste"){
+    const esp = especieDoContrato(c, D.casosDoCliente.get(c.id)||[]), aj = {...(((c.campos||{}).honor_ajuste)||{})}, antes = {...aj};
+    aj[variantePorEspecie(esp)] = v;
+    if(!await gravarCamposCli(c, {honor_ajuste:aj})) return;
+    return gdDepois("Ajuste de honorários guardado", ()=>gravarCamposCli(c, {honor_ajuste:antes}));
+  }
+  if(campo==="cpf"){
+    v = digitosCpf(v);
+    if(v && v.length!==11) return aviso("O CPF tem 11 dígitos");
+    const outro = v && D.clientes.find(x=>x.id!==c.id && digitosCpf(x.cpf)===v);
+    if(outro) return aviso(`Esse CPF já é de ${outro.nome}: junte as fichas pela Identificação`);
+  }
+  if(campo==="dn") v = v ? v.slice(8,10)+v.slice(5,7)+v.slice(0,4) : "";   // o banco guarda DDMMAAAA
+  if(campo==="nome" && !v) return aviso("O nome não pode ficar vazio");
+  const antes = ["nome","cpf","dn"].includes(campo) ? (c[campo]||"") : valCli(c, campo);
+  if(String(antes)===v) return;
+  if(!await salvarCliCampo(c.id, campo, v)) return;
+  if(campo==="nome" || campo==="cpf") reindexarCliente(c);
+  gdDepois(`${({nome:"Nome",cpf:"CPF",dn:"Nascimento"})[campo] || (CAD_CAMPOS[campo]||{}).rot || campo} guardado`,
+    async()=>{ await salvarCliCampo(c.id, campo, antes); if(campo==="nome" || campo==="cpf") reindexarCliente(c); });
+}
+async function gdEndereco(){
+  const c = D.cliPorId.get(_gd.cliId); if(!c) return;
+  const val = id => ((document.getElementById(id)||{}).value||"").trim(), v = civilDe(c);
+  const ch = ["logradouro","numero","complemento","bairro","cidade","uf","cep"];
+  const dados = {logradouro:val("end-logradouro"), numero:val("end-numero"), complemento:val("end-complemento"),
+    bairro:val("end-bairro"), cidade:val("end-cidade"), uf:val("end-uf"), cep:soDig(val("end-cep"))};
+  if(dados.cep && dados.cep.length!==8) return aviso("O CEP tem 8 dígitos");
+  const antes = Object.fromEntries(ch.map(k=>[k, v[k]||""]));
+  if(ch.every(k=>String(antes[k])===dados[k])) return;
+  if(!await gravarEnderecoCli(c.id, dados)) return aviso("Não foi possível guardar o endereço — tente de novo");
+  gdDepois("Endereço guardado", ()=>gravarEnderecoCli(c.id, antes));
+}
+// toda gravação refaz a folha e oferece Desfazer, que volta o cadastro e a folha
+function gdDepois(msg, voltar){
+  avisoDesfazer(msg, async()=>{ await voltar(); gdRefazer(); repintarFicha(); });
+  gdRefazer(); repintarFicha();
+}
+// a folha que sai é a da tela: a editada à mão, ou a do cadastro, sem o sublinhado da prévia
+async function gdSaida(modo){
+  const c = D.cliPorId.get(_gd.cliId); if(!c) return;
+  gdLerFolha();
+  const d = corpoDoDoc(_gd.chave, c, especieDoContrato(c, D.casosDoCliente.get(c.id)||[]));
+  const ed = _gd.editado[_gd.chave], falta = faltaParaDocs(c);
+  const folha = ed ? `<section>${ed.replace(/<span class="gd-(?:dado|lac)">([^<]*)<\/span>/g, "$1")}</section>` : folhaDoc(d, c);
+  const titulo = `${d.rot} — ${c.nome}`;
+  if(modo==="imprimir"){ janelaImpressao(titulo, folha); registrarDocGerado(c.id, [d.rot], falta); }
+  const an = await guardarDocGerado(c.id, [d.rot], htmlImpressao(titulo, folha), falta);
+  if(!an) return;
+  if(modo==="guardar") aviso(`${d.rot} guardado em Documentos`, false);
+  if(modo==="zap") docAoZap(an.id);
 }
 </script>
 </body>
