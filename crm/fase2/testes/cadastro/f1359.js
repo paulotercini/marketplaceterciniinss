@@ -62,7 +62,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await p.locator('.gd-aba[aria-selected="true"]').innerText() === "Procuração Judicial"
     && ["Todos", "Incluir", "WhatsApp", "Guardar", "Imprimir"].every(t => bts.includes(t)));
   let h = await folha(p);
-  conf("3 · o dado do cliente sai sublinhado e a lacuna marcada na prévia", /<span class="gd-dado">Cliente Teste Dois<\/span>|<span class="gd-dado"><b>Cliente Teste Dois<\/b><\/span>/.test(h) && /class="gd-lac"/.test(h));
+  conf("3 · o dado do cliente sai sublinhado, em maiúsculas, e o dado faltante (profissão) é suprimido", /<span class="gd-dado">CLIENTE TESTE DOIS<\/span>|<span class="gd-dado"><b>CLIENTE TESTE DOIS<\/b><\/span>/.test(h) && !/class="gd-lac"/.test(h) && !/_{5}/.test(h.split("PODERES")[0]));
   conf("4 · o campo faltante aparece em vermelho", await p.locator(".gd-falta [data-gd=profissao]").count() === 1);
   await p.screenshot({ path: path.join(OUT, "2-gerador.png") });
   // 5-6 · o campo grava no cadastro e a folha se refaz; Desfazer volta
@@ -85,6 +85,23 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     conf("14 · o termo sai com o timbre, a lista do modelo e o rodapé do escritório",
       /class="timbre"><img src="data:image\/jpeg/.test(h) && h.includes("Advocacia Previdenciária") && h.includes("(   ) Aposentadoria por Idade")
       && h.includes("( X ) Atualização Cadastral") && h.includes("( X ) Outros: ") && h.includes("Monte Alto – SP, CEP 15910-000") && !/ na na /.test(h)); }
+  // 16 · F1368 · Outros serviços do termo grava no cadastro e sai marcado
+  await p.fill("[data-gd=termo_outros]", "Revisão de benefício"); await p.press("[data-gd=termo_outros]", "Tab"); await p.waitForTimeout(800);
+  conf("16 · Outros serviços do termo grava e sai com X", cli().campos.termo_outros === "Revisão de benefício" && /\( X \) Outros: .*Revisão de benefício/.test(await folha(p)));
+  // 17 · F1368 · a declaração de endereço é do declarante (terceiro), com o requerente no texto e o nome em maiúsculas
+  await p.locator(".gd-aba", { hasText: "Declaração de Endereço" }).click(); await p.waitForTimeout(600);
+  await p.fill("[data-gd=decl_nome]", "Declarante Teste"); await p.press("[data-gd=decl_nome]", "Tab"); await p.waitForTimeout(800);
+  { const h = (await folha(p)).replace(/<[^>]+>/g, "");
+    conf("17 · a declaração começa pelo declarante e traz o requerente", (cli().campos.declarante||{}).nome === "Declarante Teste"
+      && /Eu, DECLARANTE TESTE, inscrito\(a\) no CPF/.test(h) && /que CLIENTE TESTE DOIS, inscrito\(a\) no CPF nº 700\.100\.600-22, reside/.test(h)); }
+  // 18 · F1368 · CEP pela rua, na base de Monte Alto
+  conf("18 · Buscar CEP pela rua acha o CEP em Monte Alto", await p.evaluate(async () => (await cepsPelaRua("rui barbosa", "Monte Alto", "SP")).some(x => /^15910\d{3}$/.test(x.cep) && /Rui Barbosa/.test(x.logradouro))));
+  // 15 · F1368 · o contrato segue a forma do modelo Word: 10 pt, data centralizada, as duas assinaturas lado a lado e inteiras
+  await p.locator(".gd-aba", { hasText: "Contrato" }).first().click(); await p.waitForTimeout(600);
+  conf("15 · o contrato sai em 10 pt, com a data ao centro e as assinaturas lado a lado", await p.evaluate(() => {
+    const d = document.getElementById("gd-if").contentDocument, w = d.querySelector(".doc-contrato"), abs = d.querySelector(".abs");
+    return !!w && Math.abs(parseFloat(getComputedStyle(w).fontSize) - 10*96/72) < 0.05 && getComputedStyle(d.querySelector("p.data")).textAlign === "center"
+      && !!abs && abs.querySelectorAll(".ab").length === 2 && getComputedStyle(abs).display === "flex" && /Advogados Contratados/.test(abs.textContent); }));
   // 9-12 · a edição livre vale só para a folha, avisa e é ela que se guarda, sem o sublinhado
   await p.locator(".gd-aba", { hasText: "Procuração Administrativa" }).click(); await p.waitForTimeout(600);
   await p.evaluate(() => { const d = document.getElementById("gd-if").contentDocument, sec = d.querySelector("section"), pp = sec.querySelector("p:not(.vazio)");

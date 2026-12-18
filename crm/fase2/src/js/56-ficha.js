@@ -4,7 +4,7 @@
 // O documento do cartão Documentos abre num painel do CRM: campos à esquerda, a folha do escritório à direita, uma aba
 // por documento. O campo grava no cadastro (com Desfazer) e a folha se refaz; o dado do cliente sai sublinhado só na
 // prévia; a edição livre na folha vale só para aquele documento, e é ela que se imprime e se guarda em Documentos.
-const GD_MARCA = ["<NOMESEGURADO>","<CPF>","<DATANASCIMENTO>","<ESTADOCIVIL>","<PROFISSAO>","<ENDERECO>","<BAIRRO>","<CIDADE>","<ESTADO>","<CEP>","<ESPECIE>"];
+const GD_MARCA = ["<NOMESEGURADO>","<CPF>","<DATANASCIMENTO>","<ESTADOCIVIL>","<PROFISSAO>","<ENDERECO>","<BAIRRO>","<CIDADE>","<ESTADO>","<CEP>","<ESPECIE>","<DECL_NOME>","<DECL_CPF>"];
 const GD_CSS = `.gd-dado{background:#fdf3c4;text-decoration:underline;text-decoration-color:#b08900}
   .gd-lac{background:#fbe0dc}section[contenteditable]:focus{outline:none}body{padding:12px 0}`;
 let _gd = null;   // {cliId, chave, editado:{chave: html da folha editada}}
@@ -36,6 +36,11 @@ function gdCampos(c){
   const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
   const ajuste = _gd.chave==="contrato" ? `<label class="gd-c gd-larga"><span>Ajuste de honorários (disposição expressa em contrário)</span>
       <textarea data-gd="ajuste" rows="3">${esc(honorAjusteDe(c, esp))}</textarea></label>` : "";
+  const decl = (c.campos||{}).declarante || {};
+  const terceiro = _gd.chave==="endereco" ? `<p class="gd-esp">Declarante: quem assina a declaração</p>
+      <div class="gd-par">${inp("decl_nome","Nome do declarante",decl.nome)}${inp("decl_cpf","CPF do declarante",decl.cpf ? fmtCpf(decl.cpf) : "", 'inputmode="numeric"')}</div>` : "";
+  const outros = _gd.chave==="termo" ? `<label class="gd-c gd-larga"><span>Outros serviços (sai marcado com X)</span>
+      <input data-gd="termo_outros" value="${esc((c.campos||{}).termo_outros||"")}"></label>` : "";
   return `<p class="gd-faltam ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam: ${esc(falta.join(", "))}` : "Cadastro completo"}</p>
     ${contrato}
     ${inp("nome","Nome completo",c.nome)}
@@ -44,13 +49,13 @@ function gdCampos(c){
       ${ec.ops.map(([k,r])=>`<option value="${k}"${v.estado_civil===k?" selected":""}>${esc(r)}</option>`).join("")}</select></label>
       ${inp("profissao","Profissão",v.profissao)}</div>
     <div class="gd-par">${inp("cep","CEP",v.cep ? fmtCep(v.cep) : "", 'id="end-cep" inputmode="numeric"')}
-      <label class="gd-c"><span>&nbsp;</span><button type="button" class="btn-mini" onclick="buscarCep('${c.id}').then(gdEndereco)">Buscar CEP</button></label></div>
+      <label class="gd-c"><span>&nbsp;</span><button type="button" class="btn-mini" title="Pelo CEP digitado ou, sem CEP, pela rua" onclick="buscarCep('${c.id}', gdEndereco)">Buscar CEP</button></label></div>
     <span id="end-recado" class="meio-sub"></span>
     ${inp("logradouro","Rua",v.logradouro, 'id="end-logradouro"')}
     <div class="gd-par">${inp("numero","Número",v.numero, 'id="end-numero"')}${inp("complemento","Complemento",v.complemento, 'id="end-complemento"')}</div>
     <div class="gd-par">${inp("bairro","Bairro",v.bairro, 'id="end-bairro"')}${inp("cidade","Cidade",v.cidade, 'id="end-cidade"')}
       <label class="gd-c${!v.uf ? " gd-falta" : ""}"><span>UF</span><select data-gd="uf" id="end-uf"><option value="">UF</option>${UFS.map(u=>`<option${v.uf===u?" selected":""}>${u}</option>`).join("")}</select></label></div>
-    ${ajuste}`;
+    ${ajuste}${outros}${terceiro}`;
 }
 // repinta os campos e a folha da aba; a folha editada à mão só se refaz por pedido (Refazer)
 function gdRefazer(descartar){
@@ -85,6 +90,17 @@ async function gdGravar(campo, el){
     aj[variantePorEspecie(esp)] = v;
     if(!await gravarCamposCli(c, {honor_ajuste:aj})) return;
     return gdDepois("Ajuste de honorários guardado", ()=>gravarCamposCli(c, {honor_ajuste:antes}));
+  }
+  if(campo==="termo_outros"){
+    const antes = (c.campos||{}).termo_outros || "";
+    if(antes===v || !await gravarCamposCli(c, {termo_outros:v})) return;
+    return gdDepois("Outros serviços guardado", ()=>gravarCamposCli(c, {termo_outros:antes}));
+  }
+  if(campo==="decl_nome" || campo==="decl_cpf"){
+    const antes = {...((c.campos||{}).declarante||{})}, k = campo.slice(5);
+    if(k==="cpf"){ v = digitosCpf(v); if(v && v.length!==11) return aviso("O CPF tem 11 dígitos"); }
+    if((antes[k]||"")===v || !await gravarCamposCli(c, {declarante:{...antes, [k]:v}})) return;
+    return gdDepois("Declarante guardado", ()=>gravarCamposCli(c, {declarante:antes}));
   }
   if(campo==="cpf"){
     v = digitosCpf(v);

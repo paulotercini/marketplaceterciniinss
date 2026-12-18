@@ -190,14 +190,14 @@ _____________________________________________________
 Assinatura e identificação do (a) requerente ou representante legal`},
 
   endereco: {rot:"Declaração de Endereço", titulo:"DECLARAÇÃO DE ENDEREÇO", texto:
-`Eu, <NOMESEGURADO>, inscrito(a) no CPF nº <CPF>, declaro, para fins de comprovação perante o INSS e o Poder Judiciário, nos termos da Lei nº 7.115/1983, que resido e sou domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
+`Eu, <DECL_NOME>, inscrito(a) no CPF nº <DECL_CPF>, declaro, para fins de comprovação perante o INSS e o Poder Judiciário, nos termos da Lei nº 7.115/1983, que <NOMESEGURADO>, inscrito(a) no CPF nº <CPF>, reside e é domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
 
 Declaro ainda estar ciente de que a declaração falsa sujeita o declarante às sanções civis, administrativas e penais previstas em lei, em especial no art. 299 do Código Penal.
 
 <DATAEXTENSO>
 
 ______________________________________
-<NOMESEGURADO>`},
+<DECL_NOME>`},
 
   // F1365 · a ata do atendimento, entregue ao cliente ao fim da consulta; fica fora do "Todos" da formação do caso
   ata: {rot:"Ata do Atendimento", titulo:"ATA DO ATENDIMENTO", texto:
@@ -310,30 +310,44 @@ function dadosAdvogados(){ try{ return JSON.parse(cfgApp("advogados_dados")||"{}
 // F1360 · os itens do termo de representação, na ordem do modelo do escritório
 const TERMO_ITENS = [["Aposentadoria por Idade",/idade/],["Aposentadoria por Tempo de Contribuição",/tempo de contribuicao|\btc\b/],
   ["Aposentadoria Especial",/especial/],["Pensão por Morte",/pensao/],["Auxílio-reclusão",/reclusao/],["Salário Maternidade",/maternidade/],["Atualização Cadastral",/^$/]];
-function servicosDoTermo(especie){
+function servicosDoTermo(especie, outros){
   const b=dsa(especie||""); let achou=false;
   const linhas=TERMO_ITENS.map(([rot,rx])=>{ const x = rot==="Atualização Cadastral" || (!achou && b && rx.test(b) && (achou=true)); return `(${x?" X ":"   "}) ${rot}`; });
-  linhas.push(!achou && especie ? `( X ) Outros: ${especie}` : "(   ) Outros:");
+  // F1368 · "Outros serviços" do gerador (campos.termo_outros) entra marcado, ao lado da espécie fora da lista
+  const out = [!achou && especie, (outros||"").trim()].filter(Boolean).join("; ");
+  linhas.push(out ? `( X ) Outros: ${out}` : "(   ) Outros:");
   return linhas.join("\n");
 }
-function preencherModeloDoc(txt, c, especie, marca){
-  const v=civilDe(c), lac="____________________";
-  const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : "___/___/______";
+// F1368 · dado do cliente não preenchido (data de nascimento, estado civil, profissão, endereço) some da qualificação,
+// com a vírgula e as palavras que o introduzem, em vez de sair linha em branco (pedido do Paulo, 18.12.2026).
+// A declaração de endereço passa suprimir=false: ali o endereço é o objeto do documento e a lacuna fica.
+const DOC_SEM = "\u0004";
+function suprimirSemDado(t){
+  return t.replace(/,[^,;:\n\u0004]*\u0004[^,;.\n]*(?=[,;.]|$)/g, "").replace(/\u0001?\u0004\u0002?/g, "");
+}
+function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
+  const v=civilDe(c), lac="____________________", sem = x => suprimir ? DOC_SEM : x;
+  const ender = c.endereco || enderecoMontado(v), decl = (c.campos||{}).declarante || {};
+  const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : sem("___/___/______");
+  if(suprimir && !ender && v.cidade) txt = txt.replace(/(domiciliad[oa] ?\(a\)) ?<ENDERECO>, <BAIRRO>, (na cidade de)/g, "$1 $2");
+  if(suprimir && !v.cidade) txt = txt.split(", Estado de <ESTADO>").join("");
   const dataExt = new Date(hoje()+"T12:00:00").toLocaleDateString(IDIOMA,{day:"numeric",month:"long",year:"numeric"});
   const mapa={
-    "<NOMESEGURADO>": c.nome||lac, "<CPF>": c.cpf?fmtCpf(c.cpf):lac,
-    "<DATANASCIMENTO>": dn, "<ESTADOCIVIL>": v.estado_civil||lac, "<PROFISSAO>": v.profissao||lac,
+    "<NOMESEGURADO>": c.nome ? c.nome.toLocaleUpperCase("pt-BR") : lac, "<CPF>": c.cpf?fmtCpf(c.cpf):lac,
+    "<DATANASCIMENTO>": dn, "<ESTADOCIVIL>": v.estado_civil||sem(lac), "<PROFISSAO>": v.profissao||sem(lac),
     // o marcador traz a preposição junto porque ela depende do logradouro:
     // "na Rua", "no Sítio", "em Boa Esperança"
-    "<ENDERECO>": c.endereco ? `${prepEndereco(c.endereco)} ${c.endereco}` : `em ${lac}`,
-    "<BAIRRO>": v.bairro||lac, "<CIDADE>": v.cidade||lac,
+    "<ENDERECO>": ender ? `${prepEndereco(ender)} ${ender}` : sem(`em ${lac}`),
+    "<BAIRRO>": v.bairro||sem(lac), "<CIDADE>": v.cidade||sem(lac),
     // a qualificação escreve "Estado de ___" por extenso. Enquanto a UF era
     // sempre vazia isto nunca apareceu; com a captura da F9.3 gravando "SP",
     // a peça sairia "Estado de SP"
-    "<ESTADO>": UF_NOME[v.uf] || v.uf || "São Paulo", "<CEP>": v.cep?fmtCep(v.cep):lac,
+    "<ESTADO>": UF_NOME[v.uf] || v.uf || "São Paulo", "<CEP>": v.cep?fmtCep(v.cep):sem(lac),
     "<ESPECIE>": especie||"Benefício/serviço a definir",
     // F1360 · a lista do termo é a do modelo Word; o X cai na espécie do caso, e o que não estiver nela vai em Outros
-    "<SERVICOS_TERMO>": servicosDoTermo(especie),
+    "<SERVICOS_TERMO>": servicosDoTermo(especie, (c.campos||{}).termo_outros),
+    // F1368 · a declaração de endereço é assinada por terceiro (o declarante), em campos.declarante
+    "<DECL_NOME>": decl.nome ? decl.nome.toLocaleUpperCase("pt-BR") : lac, "<DECL_CPF>": decl.cpf ? fmtCpf(decl.cpf) : lac,
     // F1365 · o corpo da ata sai do roteiro e de Documentos a pedir (57-atendimento.js)
     "<ATA_CORPO>": txt.includes("<ATA_CORPO>") ? ataCorpo(c) : "",
     "<DATAEXTENSO>": `Monte Alto - SP, ${dataExt}.`,
@@ -348,7 +362,8 @@ function preencherModeloDoc(txt, c, especie, marca){
   // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
   if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
   txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
-  return Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
+  const t = Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
+  return suprimir ? suprimirSemDado(t) : t;
 }
 // a espécie que manda no contrato e no termo: a do caso escolhido; sem caso,
 // a que o atendimento anotou no cadastro
@@ -380,7 +395,7 @@ function corpoDoDoc(chave, c, especie, marca){
   const m=DOCS_ESCRITORIO[chave]; if(!m) return null;
   const texto = chave==="contrato"
     ? textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie)) : m.texto;
-  return {titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca)};
+  return {chave, titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca, chave!=="endereco")};
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
 // do escritório e com o endereço para onde a intimação volta
@@ -416,8 +431,11 @@ function folhaDoc(d, c){
     if(t.length<110 || /^(\(|-|\*|[a-z]\)|[IVX]+ -)/.test(t)) return `<p class="item">${negritoDoc(t, c)}</p>`;
     return `<p>${negritoDoc(t, c)}</p>`;
   });
-  return `<section>${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${linhas.join("")}
-    ${DOC_RODAPE}</section>`
+  // F1368 · cada assinatura num bloco que não se parte; duas seguidas (contrato) ficam lado a lado, como no modelo Word
+  const corpo = linhas.join("").replace(/<p class="assin">.*?<\/p>(?:<p class="quem">.*?<\/p>)*/g, m=>`<div class="ab">${m}</div>`)
+    .replace(/<div class="ab">.*?<\/div>(?:<p class='vazio'><\/p>)*<div class="ab">.*?<\/div>/g, m=>`<div class="abs">${m.replace(/<p class='vazio'><\/p>/g,"")}</div>`);
+  return `<section><div class="doc-${d.chave||""}">${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${corpo}
+    ${DOC_RODAPE}</div></section>`
     .replace(/\u0001/g,'<span class="gd-dado">').replace(/\u0003/g,'<span class="gd-lac">').replace(/\u0002/g,"</span>");
 }
 function janelaImpressao(titulo, folhas){
@@ -433,7 +451,7 @@ function htmlImpressao(titulo, folhas){
     /* F11 — o padrão do escritório, e não o do navegador: Bookman Old Style
        12, espaçamento 1,5. Georgia fica de reserva para quem abrir num
        aparelho sem a fonte instalada. */
-    body{font-family:"Bookman Old Style", Bookman, Georgia, serif;color:#111;
+    body{font-family:"Bookman Old Style", Bookman, "URW Bookman", Georgia, serif;color:#111;
       font-size:12pt;line-height:1.5;margin:0;padding:10mm 0;background:#e7e7e4}
     /* na tela, cada documento é uma folha A4; na impressão, a folha é o papel */
     section{page-break-after:always;position:relative;background:#fff;width:210mm;
@@ -450,7 +468,17 @@ function htmlImpressao(titulo, folhas){
     p{margin:0 0 7pt;text-align:justify;text-indent:12.5mm}
     p.item{text-align:left;text-indent:0;white-space:pre-wrap}
     p.vazio{margin:0 0 7pt;height:2pt}
-    p.data{text-align:right;text-indent:0;margin-top:10pt}
+    p.data{text-align:center;text-indent:0;margin-top:10pt}
+    /* F1368 · corpo, espaçamento e destaques de cada documento conforme o modelo Word do escritório (18.12.2026) */
+    .ab{break-inside:avoid;page-break-inside:avoid}
+    .abs{display:flex;gap:10mm;align-items:flex-start;break-inside:avoid;page-break-inside:avoid}.abs .ab{flex:1}
+    .doc-proc_adm,.doc-proc_judicial,.doc-pobreza{font-size:11pt}
+    .doc-proc_adm h1,.doc-proc_judicial h1{font-style:italic;text-decoration:underline}
+    .doc-proc_judicial h1{letter-spacing:2pt}
+    .doc-proc_judicial p,.doc-contrato p{text-indent:0}
+    .doc-proc_judicial p>b:first-child{text-decoration:underline}
+    .doc-contrato{font-size:10pt;line-height:1.3}.doc-contrato p{margin-bottom:4pt}
+    .doc-termo,.doc-beneficiario{font-size:10.5pt;line-height:1.3}.doc-termo p,.doc-beneficiario p{margin-bottom:5pt}
     p.sub{text-align:center;text-indent:0;font-weight:bold;margin-top:12pt}
     p.assin{text-align:center;text-indent:0;margin:26pt 0 0}
     p.quem{text-align:center;text-indent:0;margin:0}

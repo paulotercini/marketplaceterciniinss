@@ -249,6 +249,8 @@ function valCli(c, campo){
   if(!c) return "";
   const v = c[campo];
   if(v !== undefined && v !== null && v !== "") return v;
+  // F1368 · o endereço preenchido só nas partes (rua, número) conta como endereço
+  if(campo==="endereco") return enderecoMontado(civilDe(c)) || "";
   return ((c.campos||{}).civil||{})[campo] || "";
 }
 function rotuloValor(campo, v){
@@ -577,10 +579,36 @@ function editarEndereco(cliId){
 }
 // A consulta é por BOTÃO, não a cada tecla (decisão do Paulo): sai o CEP e
 // nada mais — nome, CPF e telefone do cliente não saem daqui.
-async function buscarCep(cliId){
+// F1368 · sem CEP e com a rua digitada, busca o CEP pela rua (base de Monte Alto do site interno; ViaCEP nas outras
+// cidades); um resultado preenche, vários viram botões para escolher. `depois` grava (o gerador passa gdEndereco).
+function cepEscolhido(x, depois){
+  const por = (id, val) => { const e2=document.getElementById(id); if(e2 && val) e2.value = val; };
+  por("end-cep", fmtCep(x.cep)); por("end-logradouro", x.logradouro); por("end-bairro", x.bairro); por("end-cidade", x.cidade);
+  const uf = document.getElementById("end-uf"); if(uf && x.uf) uf.value = x.uf;
+  const recado = document.getElementById("end-recado"); if(recado) recado.textContent = "";
+  const n = document.getElementById("end-numero"); if(n && !n.value) n.focus();
+  if(depois) depois();
+}
+let _cepOpcoes = [], _cepDepois = null;
+async function buscarCepPelaRua(recado, depois){
+  const val = id => ((document.getElementById(id)||{}).value||"").trim();
+  const rua = val("end-logradouro");
+  if(normRua(rua).length < 3){ recado.textContent = "digite o CEP (8 dígitos) ou ao menos 3 letras da rua"; return; }
+  recado.textContent = "buscando pela rua…";
+  try{
+    const ls = await cepsPelaRua(rua, val("end-cidade"), val("end-uf"));
+    if(!ls.length){ recado.textContent = "nenhuma rua com esse nome na base — confira a grafia ou digite o CEP"; return; }
+    if(ls.length === 1) return cepEscolhido(ls[0], depois);
+    _cepOpcoes = ls.slice(0, 12); _cepDepois = depois;
+    recado.innerHTML = `<span class="cep-op-tit">${ls.length} resultados${ls.length>12?" (os 12 primeiros)":""}, escolha:</span>`
+      + _cepOpcoes.map((x,i)=>`<button type="button" class="btn-mini cep-op" onclick="cepEscolhido(_cepOpcoes[${i}], _cepDepois)">${esc(fmtCep(x.cep))} · ${esc(x.logradouro||"")}${x.bairro?` · ${esc(x.bairro)}`:""}</button>`).join("");
+  }catch(e){ recado.textContent = "não foi possível buscar pela rua — digite o CEP"; }
+}
+async function buscarCep(cliId, depois){
   const el = document.getElementById("end-cep"), recado = document.getElementById("end-recado");
   if(!el) return;
   const d = soDig(el.value);
+  if(!d.length) return buscarCepPelaRua(recado, depois);
   if(d.length !== 8){ recado.textContent = "o CEP tem 8 dígitos"; return; }
   recado.textContent = "buscando…";
   try{
@@ -596,6 +624,7 @@ async function buscarCep(cliId){
     el.value = fmtCep(d);
     recado.textContent = j.logradouro ? "" : "CEP de cidade inteira — digite a rua";
     const n = document.getElementById("end-numero"); if(n) n.focus();
+    if(depois) depois();
   }catch(e){
     recado.textContent = "não foi possível consultar o CEP — preencha à mão";
   }

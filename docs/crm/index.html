@@ -8533,7 +8533,7 @@ html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.11</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.12</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -59566,6 +59566,8 @@ function valCli(c, campo){
   if(!c) return "";
   const v = c[campo];
   if(v !== undefined && v !== null && v !== "") return v;
+  // F1368 · o endereço preenchido só nas partes (rua, número) conta como endereço
+  if(campo==="endereco") return enderecoMontado(civilDe(c)) || "";
   return ((c.campos||{}).civil||{})[campo] || "";
 }
 function rotuloValor(campo, v){
@@ -59894,10 +59896,36 @@ function editarEndereco(cliId){
 }
 // A consulta é por BOTÃO, não a cada tecla (decisão do Paulo): sai o CEP e
 // nada mais — nome, CPF e telefone do cliente não saem daqui.
-async function buscarCep(cliId){
+// F1368 · sem CEP e com a rua digitada, busca o CEP pela rua (base de Monte Alto do site interno; ViaCEP nas outras
+// cidades); um resultado preenche, vários viram botões para escolher. `depois` grava (o gerador passa gdEndereco).
+function cepEscolhido(x, depois){
+  const por = (id, val) => { const e2=document.getElementById(id); if(e2 && val) e2.value = val; };
+  por("end-cep", fmtCep(x.cep)); por("end-logradouro", x.logradouro); por("end-bairro", x.bairro); por("end-cidade", x.cidade);
+  const uf = document.getElementById("end-uf"); if(uf && x.uf) uf.value = x.uf;
+  const recado = document.getElementById("end-recado"); if(recado) recado.textContent = "";
+  const n = document.getElementById("end-numero"); if(n && !n.value) n.focus();
+  if(depois) depois();
+}
+let _cepOpcoes = [], _cepDepois = null;
+async function buscarCepPelaRua(recado, depois){
+  const val = id => ((document.getElementById(id)||{}).value||"").trim();
+  const rua = val("end-logradouro");
+  if(normRua(rua).length < 3){ recado.textContent = "digite o CEP (8 dígitos) ou ao menos 3 letras da rua"; return; }
+  recado.textContent = "buscando pela rua…";
+  try{
+    const ls = await cepsPelaRua(rua, val("end-cidade"), val("end-uf"));
+    if(!ls.length){ recado.textContent = "nenhuma rua com esse nome na base — confira a grafia ou digite o CEP"; return; }
+    if(ls.length === 1) return cepEscolhido(ls[0], depois);
+    _cepOpcoes = ls.slice(0, 12); _cepDepois = depois;
+    recado.innerHTML = `<span class="cep-op-tit">${ls.length} resultados${ls.length>12?" (os 12 primeiros)":""}, escolha:</span>`
+      + _cepOpcoes.map((x,i)=>`<button type="button" class="btn-mini cep-op" onclick="cepEscolhido(_cepOpcoes[${i}], _cepDepois)">${esc(fmtCep(x.cep))} · ${esc(x.logradouro||"")}${x.bairro?` · ${esc(x.bairro)}`:""}</button>`).join("");
+  }catch(e){ recado.textContent = "não foi possível buscar pela rua — digite o CEP"; }
+}
+async function buscarCep(cliId, depois){
   const el = document.getElementById("end-cep"), recado = document.getElementById("end-recado");
   if(!el) return;
   const d = soDig(el.value);
+  if(!d.length) return buscarCepPelaRua(recado, depois);
   if(d.length !== 8){ recado.textContent = "o CEP tem 8 dígitos"; return; }
   recado.textContent = "buscando…";
   try{
@@ -59913,6 +59941,7 @@ async function buscarCep(cliId){
     el.value = fmtCep(d);
     recado.textContent = j.logradouro ? "" : "CEP de cidade inteira — digite a rua";
     const n = document.getElementById("end-numero"); if(n) n.focus();
+    if(depois) depois();
   }catch(e){
     recado.textContent = "não foi possível consultar o CEP — preencha à mão";
   }
@@ -60785,14 +60814,14 @@ _____________________________________________________
 Assinatura e identificação do (a) requerente ou representante legal`},
 
   endereco: {rot:"Declaração de Endereço", titulo:"DECLARAÇÃO DE ENDEREÇO", texto:
-`Eu, <NOMESEGURADO>, inscrito(a) no CPF nº <CPF>, declaro, para fins de comprovação perante o INSS e o Poder Judiciário, nos termos da Lei nº 7.115/1983, que resido e sou domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
+`Eu, <DECL_NOME>, inscrito(a) no CPF nº <DECL_CPF>, declaro, para fins de comprovação perante o INSS e o Poder Judiciário, nos termos da Lei nº 7.115/1983, que <NOMESEGURADO>, inscrito(a) no CPF nº <CPF>, reside e é domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
 
 Declaro ainda estar ciente de que a declaração falsa sujeita o declarante às sanções civis, administrativas e penais previstas em lei, em especial no art. 299 do Código Penal.
 
 <DATAEXTENSO>
 
 ______________________________________
-<NOMESEGURADO>`},
+<DECL_NOME>`},
 
   // F1365 · a ata do atendimento, entregue ao cliente ao fim da consulta; fica fora do "Todos" da formação do caso
   ata: {rot:"Ata do Atendimento", titulo:"ATA DO ATENDIMENTO", texto:
@@ -60905,30 +60934,44 @@ function dadosAdvogados(){ try{ return JSON.parse(cfgApp("advogados_dados")||"{}
 // F1360 · os itens do termo de representação, na ordem do modelo do escritório
 const TERMO_ITENS = [["Aposentadoria por Idade",/idade/],["Aposentadoria por Tempo de Contribuição",/tempo de contribuicao|\btc\b/],
   ["Aposentadoria Especial",/especial/],["Pensão por Morte",/pensao/],["Auxílio-reclusão",/reclusao/],["Salário Maternidade",/maternidade/],["Atualização Cadastral",/^$/]];
-function servicosDoTermo(especie){
+function servicosDoTermo(especie, outros){
   const b=dsa(especie||""); let achou=false;
   const linhas=TERMO_ITENS.map(([rot,rx])=>{ const x = rot==="Atualização Cadastral" || (!achou && b && rx.test(b) && (achou=true)); return `(${x?" X ":"   "}) ${rot}`; });
-  linhas.push(!achou && especie ? `( X ) Outros: ${especie}` : "(   ) Outros:");
+  // F1368 · "Outros serviços" do gerador (campos.termo_outros) entra marcado, ao lado da espécie fora da lista
+  const out = [!achou && especie, (outros||"").trim()].filter(Boolean).join("; ");
+  linhas.push(out ? `( X ) Outros: ${out}` : "(   ) Outros:");
   return linhas.join("\n");
 }
-function preencherModeloDoc(txt, c, especie, marca){
-  const v=civilDe(c), lac="____________________";
-  const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : "___/___/______";
+// F1368 · dado do cliente não preenchido (data de nascimento, estado civil, profissão, endereço) some da qualificação,
+// com a vírgula e as palavras que o introduzem, em vez de sair linha em branco (pedido do Paulo, 18.12.2026).
+// A declaração de endereço passa suprimir=false: ali o endereço é o objeto do documento e a lacuna fica.
+const DOC_SEM = "\u0004";
+function suprimirSemDado(t){
+  return t.replace(/,[^,;:\n\u0004]*\u0004[^,;.\n]*(?=[,;.]|$)/g, "").replace(/\u0001?\u0004\u0002?/g, "");
+}
+function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
+  const v=civilDe(c), lac="____________________", sem = x => suprimir ? DOC_SEM : x;
+  const ender = c.endereco || enderecoMontado(v), decl = (c.campos||{}).declarante || {};
+  const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : sem("___/___/______");
+  if(suprimir && !ender && v.cidade) txt = txt.replace(/(domiciliad[oa] ?\(a\)) ?<ENDERECO>, <BAIRRO>, (na cidade de)/g, "$1 $2");
+  if(suprimir && !v.cidade) txt = txt.split(", Estado de <ESTADO>").join("");
   const dataExt = new Date(hoje()+"T12:00:00").toLocaleDateString(IDIOMA,{day:"numeric",month:"long",year:"numeric"});
   const mapa={
-    "<NOMESEGURADO>": c.nome||lac, "<CPF>": c.cpf?fmtCpf(c.cpf):lac,
-    "<DATANASCIMENTO>": dn, "<ESTADOCIVIL>": v.estado_civil||lac, "<PROFISSAO>": v.profissao||lac,
+    "<NOMESEGURADO>": c.nome ? c.nome.toLocaleUpperCase("pt-BR") : lac, "<CPF>": c.cpf?fmtCpf(c.cpf):lac,
+    "<DATANASCIMENTO>": dn, "<ESTADOCIVIL>": v.estado_civil||sem(lac), "<PROFISSAO>": v.profissao||sem(lac),
     // o marcador traz a preposição junto porque ela depende do logradouro:
     // "na Rua", "no Sítio", "em Boa Esperança"
-    "<ENDERECO>": c.endereco ? `${prepEndereco(c.endereco)} ${c.endereco}` : `em ${lac}`,
-    "<BAIRRO>": v.bairro||lac, "<CIDADE>": v.cidade||lac,
+    "<ENDERECO>": ender ? `${prepEndereco(ender)} ${ender}` : sem(`em ${lac}`),
+    "<BAIRRO>": v.bairro||sem(lac), "<CIDADE>": v.cidade||sem(lac),
     // a qualificação escreve "Estado de ___" por extenso. Enquanto a UF era
     // sempre vazia isto nunca apareceu; com a captura da F9.3 gravando "SP",
     // a peça sairia "Estado de SP"
-    "<ESTADO>": UF_NOME[v.uf] || v.uf || "São Paulo", "<CEP>": v.cep?fmtCep(v.cep):lac,
+    "<ESTADO>": UF_NOME[v.uf] || v.uf || "São Paulo", "<CEP>": v.cep?fmtCep(v.cep):sem(lac),
     "<ESPECIE>": especie||"Benefício/serviço a definir",
     // F1360 · a lista do termo é a do modelo Word; o X cai na espécie do caso, e o que não estiver nela vai em Outros
-    "<SERVICOS_TERMO>": servicosDoTermo(especie),
+    "<SERVICOS_TERMO>": servicosDoTermo(especie, (c.campos||{}).termo_outros),
+    // F1368 · a declaração de endereço é assinada por terceiro (o declarante), em campos.declarante
+    "<DECL_NOME>": decl.nome ? decl.nome.toLocaleUpperCase("pt-BR") : lac, "<DECL_CPF>": decl.cpf ? fmtCpf(decl.cpf) : lac,
     // F1365 · o corpo da ata sai do roteiro e de Documentos a pedir (57-atendimento.js)
     "<ATA_CORPO>": txt.includes("<ATA_CORPO>") ? ataCorpo(c) : "",
     "<DATAEXTENSO>": `Monte Alto - SP, ${dataExt}.`,
@@ -60943,7 +60986,8 @@ function preencherModeloDoc(txt, c, especie, marca){
   // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
   if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
   txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
-  return Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
+  const t = Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
+  return suprimir ? suprimirSemDado(t) : t;
 }
 // a espécie que manda no contrato e no termo: a do caso escolhido; sem caso,
 // a que o atendimento anotou no cadastro
@@ -60975,7 +61019,7 @@ function corpoDoDoc(chave, c, especie, marca){
   const m=DOCS_ESCRITORIO[chave]; if(!m) return null;
   const texto = chave==="contrato"
     ? textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie)) : m.texto;
-  return {titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca)};
+  return {chave, titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca, chave!=="endereco")};
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
 // do escritório e com o endereço para onde a intimação volta
@@ -61011,8 +61055,11 @@ function folhaDoc(d, c){
     if(t.length<110 || /^(\(|-|\*|[a-z]\)|[IVX]+ -)/.test(t)) return `<p class="item">${negritoDoc(t, c)}</p>`;
     return `<p>${negritoDoc(t, c)}</p>`;
   });
-  return `<section>${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${linhas.join("")}
-    ${DOC_RODAPE}</section>`
+  // F1368 · cada assinatura num bloco que não se parte; duas seguidas (contrato) ficam lado a lado, como no modelo Word
+  const corpo = linhas.join("").replace(/<p class="assin">.*?<\/p>(?:<p class="quem">.*?<\/p>)*/g, m=>`<div class="ab">${m}</div>`)
+    .replace(/<div class="ab">.*?<\/div>(?:<p class='vazio'><\/p>)*<div class="ab">.*?<\/div>/g, m=>`<div class="abs">${m.replace(/<p class='vazio'><\/p>/g,"")}</div>`);
+  return `<section><div class="doc-${d.chave||""}">${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${corpo}
+    ${DOC_RODAPE}</div></section>`
     .replace(/\u0001/g,'<span class="gd-dado">').replace(/\u0003/g,'<span class="gd-lac">').replace(/\u0002/g,"</span>");
 }
 function janelaImpressao(titulo, folhas){
@@ -61028,7 +61075,7 @@ function htmlImpressao(titulo, folhas){
     /* F11 — o padrão do escritório, e não o do navegador: Bookman Old Style
        12, espaçamento 1,5. Georgia fica de reserva para quem abrir num
        aparelho sem a fonte instalada. */
-    body{font-family:"Bookman Old Style", Bookman, Georgia, serif;color:#111;
+    body{font-family:"Bookman Old Style", Bookman, "URW Bookman", Georgia, serif;color:#111;
       font-size:12pt;line-height:1.5;margin:0;padding:10mm 0;background:#e7e7e4}
     /* na tela, cada documento é uma folha A4; na impressão, a folha é o papel */
     section{page-break-after:always;position:relative;background:#fff;width:210mm;
@@ -61045,7 +61092,17 @@ function htmlImpressao(titulo, folhas){
     p{margin:0 0 7pt;text-align:justify;text-indent:12.5mm}
     p.item{text-align:left;text-indent:0;white-space:pre-wrap}
     p.vazio{margin:0 0 7pt;height:2pt}
-    p.data{text-align:right;text-indent:0;margin-top:10pt}
+    p.data{text-align:center;text-indent:0;margin-top:10pt}
+    /* F1368 · corpo, espaçamento e destaques de cada documento conforme o modelo Word do escritório (18.12.2026) */
+    .ab{break-inside:avoid;page-break-inside:avoid}
+    .abs{display:flex;gap:10mm;align-items:flex-start;break-inside:avoid;page-break-inside:avoid}.abs .ab{flex:1}
+    .doc-proc_adm,.doc-proc_judicial,.doc-pobreza{font-size:11pt}
+    .doc-proc_adm h1,.doc-proc_judicial h1{font-style:italic;text-decoration:underline}
+    .doc-proc_judicial h1{letter-spacing:2pt}
+    .doc-proc_judicial p,.doc-contrato p{text-indent:0}
+    .doc-proc_judicial p>b:first-child{text-decoration:underline}
+    .doc-contrato{font-size:10pt;line-height:1.3}.doc-contrato p{margin-bottom:4pt}
+    .doc-termo,.doc-beneficiario{font-size:10.5pt;line-height:1.3}.doc-termo p,.doc-beneficiario p{margin-bottom:5pt}
     p.sub{text-align:center;text-indent:0;font-weight:bold;margin-top:12pt}
     p.assin{text-align:center;text-indent:0;margin:26pt 0 0}
     p.quem{text-align:center;text-indent:0;margin:0}
@@ -69834,7 +69891,7 @@ async function consentirGravacao(cliId){
 // O documento do cartão Documentos abre num painel do CRM: campos à esquerda, a folha do escritório à direita, uma aba
 // por documento. O campo grava no cadastro (com Desfazer) e a folha se refaz; o dado do cliente sai sublinhado só na
 // prévia; a edição livre na folha vale só para aquele documento, e é ela que se imprime e se guarda em Documentos.
-const GD_MARCA = ["<NOMESEGURADO>","<CPF>","<DATANASCIMENTO>","<ESTADOCIVIL>","<PROFISSAO>","<ENDERECO>","<BAIRRO>","<CIDADE>","<ESTADO>","<CEP>","<ESPECIE>"];
+const GD_MARCA = ["<NOMESEGURADO>","<CPF>","<DATANASCIMENTO>","<ESTADOCIVIL>","<PROFISSAO>","<ENDERECO>","<BAIRRO>","<CIDADE>","<ESTADO>","<CEP>","<ESPECIE>","<DECL_NOME>","<DECL_CPF>"];
 const GD_CSS = `.gd-dado{background:#fdf3c4;text-decoration:underline;text-decoration-color:#b08900}
   .gd-lac{background:#fbe0dc}section[contenteditable]:focus{outline:none}body{padding:12px 0}`;
 let _gd = null;   // {cliId, chave, editado:{chave: html da folha editada}}
@@ -69866,6 +69923,11 @@ function gdCampos(c){
   const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
   const ajuste = _gd.chave==="contrato" ? `<label class="gd-c gd-larga"><span>Ajuste de honorários (disposição expressa em contrário)</span>
       <textarea data-gd="ajuste" rows="3">${esc(honorAjusteDe(c, esp))}</textarea></label>` : "";
+  const decl = (c.campos||{}).declarante || {};
+  const terceiro = _gd.chave==="endereco" ? `<p class="gd-esp">Declarante: quem assina a declaração</p>
+      <div class="gd-par">${inp("decl_nome","Nome do declarante",decl.nome)}${inp("decl_cpf","CPF do declarante",decl.cpf ? fmtCpf(decl.cpf) : "", 'inputmode="numeric"')}</div>` : "";
+  const outros = _gd.chave==="termo" ? `<label class="gd-c gd-larga"><span>Outros serviços (sai marcado com X)</span>
+      <input data-gd="termo_outros" value="${esc((c.campos||{}).termo_outros||"")}"></label>` : "";
   return `<p class="gd-faltam ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam: ${esc(falta.join(", "))}` : "Cadastro completo"}</p>
     ${contrato}
     ${inp("nome","Nome completo",c.nome)}
@@ -69874,13 +69936,13 @@ function gdCampos(c){
       ${ec.ops.map(([k,r])=>`<option value="${k}"${v.estado_civil===k?" selected":""}>${esc(r)}</option>`).join("")}</select></label>
       ${inp("profissao","Profissão",v.profissao)}</div>
     <div class="gd-par">${inp("cep","CEP",v.cep ? fmtCep(v.cep) : "", 'id="end-cep" inputmode="numeric"')}
-      <label class="gd-c"><span>&nbsp;</span><button type="button" class="btn-mini" onclick="buscarCep('${c.id}').then(gdEndereco)">Buscar CEP</button></label></div>
+      <label class="gd-c"><span>&nbsp;</span><button type="button" class="btn-mini" title="Pelo CEP digitado ou, sem CEP, pela rua" onclick="buscarCep('${c.id}', gdEndereco)">Buscar CEP</button></label></div>
     <span id="end-recado" class="meio-sub"></span>
     ${inp("logradouro","Rua",v.logradouro, 'id="end-logradouro"')}
     <div class="gd-par">${inp("numero","Número",v.numero, 'id="end-numero"')}${inp("complemento","Complemento",v.complemento, 'id="end-complemento"')}</div>
     <div class="gd-par">${inp("bairro","Bairro",v.bairro, 'id="end-bairro"')}${inp("cidade","Cidade",v.cidade, 'id="end-cidade"')}
       <label class="gd-c${!v.uf ? " gd-falta" : ""}"><span>UF</span><select data-gd="uf" id="end-uf"><option value="">UF</option>${UFS.map(u=>`<option${v.uf===u?" selected":""}>${u}</option>`).join("")}</select></label></div>
-    ${ajuste}`;
+    ${ajuste}${outros}${terceiro}`;
 }
 // repinta os campos e a folha da aba; a folha editada à mão só se refaz por pedido (Refazer)
 function gdRefazer(descartar){
@@ -69915,6 +69977,17 @@ async function gdGravar(campo, el){
     aj[variantePorEspecie(esp)] = v;
     if(!await gravarCamposCli(c, {honor_ajuste:aj})) return;
     return gdDepois("Ajuste de honorários guardado", ()=>gravarCamposCli(c, {honor_ajuste:antes}));
+  }
+  if(campo==="termo_outros"){
+    const antes = (c.campos||{}).termo_outros || "";
+    if(antes===v || !await gravarCamposCli(c, {termo_outros:v})) return;
+    return gdDepois("Outros serviços guardado", ()=>gravarCamposCli(c, {termo_outros:antes}));
+  }
+  if(campo==="decl_nome" || campo==="decl_cpf"){
+    const antes = {...((c.campos||{}).declarante||{})}, k = campo.slice(5);
+    if(k==="cpf"){ v = digitosCpf(v); if(v && v.length!==11) return aviso("O CPF tem 11 dígitos"); }
+    if((antes[k]||"")===v || !await gravarCamposCli(c, {declarante:{...antes, [k]:v}})) return;
+    return gdDepois("Declarante guardado", ()=>gravarCamposCli(c, {declarante:antes}));
   }
   if(campo==="cpf"){
     v = digitosCpf(v);
@@ -70221,6 +70294,19 @@ function ataCorpo(c){
     its.length ? `Documentos que o(a) cliente deve providenciar e entregar no escritório:\n${its.map(t=>`- ${t}`).join("\n")}` : "Nenhum documento foi pedido neste atendimento.",
     "O escritório analisará o caso com os documentos entregues e dará retorno ao(à) cliente pelo telefone ou pelo WhatsApp cadastrados.",
     "Esta ata registra o que foi tratado no atendimento e não substitui a procuração nem o contrato de honorários."].join("\n\n");
+}
+// F1368 · CEP pela rua (pedido do Paulo, 18.12.2026): a mesma base de logradouros de Monte Alto/SP do site interno
+// (CEPS_MONTE_ALTO, F28 em 07-ficha.js, a mesma do site advprevidenciaria.netlify.app); outras cidades vão à ViaCEP por UF/cidade/rua.
+const normRua = s => dsa(String(s||"")).toLowerCase().replace(/\b(rua|r|avenida|av|travessa|tv|alameda|al|praca|estrada|rodovia)\b\.?/g," ").replace(/\s+/g," ").trim();
+// devolve [{cep, logradouro, bairro, cidade, uf}] para a rua digitada; Monte Alto (ou cidade em branco) na base local
+async function cepsPelaRua(rua, cidade, uf){
+  const tn = normRua(rua); if(tn.length < 3) return [];
+  if(!cidade || /^monte alto$/i.test(dsa(cidade).trim()))
+    return CEPS_MONTE_ALTO.filter(c=>normRua(c[1]).includes(tn)).map(c=>({cep:soDig(c[0]), logradouro:c[1], bairro:c[2], cidade:"Monte Alto", uf:"SP"}));
+  const r = await fetch(`https://viacep.com.br/ws/${encodeURIComponent(uf||"SP")}/${encodeURIComponent(cidade)}/${encodeURIComponent(String(rua).trim())}/json/`);
+  if(!r.ok) throw new Error(String(r.status));
+  const j = await r.json();
+  return Array.isArray(j) ? j.map(x=>({cep:soDig(x.cep), logradouro:x.logradouro, bairro:x.bairro, cidade:x.localidade, uf:x.uf})) : [];
 }
 </script>
 </body>

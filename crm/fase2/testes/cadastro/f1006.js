@@ -108,7 +108,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const ed = await p.evaluate(() => document.getElementById("gd-if").srcdoc);
   conf("o documento abre na prévia do gerador (folha editável)", /<section contenteditable="true"/.test(ed) && /PROCURAÇÃO/.test(ed));
   conf("a prévia não imprime sozinha", !/<script>window.print\(\)<\/script>/.test(ed));
-  conf("o documento sai preenchido com o cliente", ed.includes("Cliente Teste Dois"));
+  conf("o documento sai preenchido com o cliente", ed.includes("CLIENTE TESTE DOIS"));
   await p.evaluate(() => fecharCaixa());
 
   conf("F1173 · rito e foro pela cidade: Monte Alto em Catanduva, Guariba em Ribeirão Preto, cidade fora do mapa pede verificação", await p.evaluate(() => {
