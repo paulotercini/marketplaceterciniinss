@@ -8491,7 +8491,7 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.06</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.07</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -22086,7 +22086,8 @@ async function abrirPainelZap(silencioso){
         <td>${x.resposta_min!=null?`${String(x.resposta_min).replace(".",",")} min`:"—"}</td></tr>`).join("")}
     </tbody></table>
     <p class="meio-sub">Bola verde: com o CRM aberto agora. A 1ª resposta conta, em cada vez que o cliente volta a
-       escrever hoje, quanto tempo até alguém da equipe responder.</p></div>`;
+       escrever hoje, quanto tempo até alguém da equipe responder.</p>
+    <div id="zg-turnos">${turnosZapHtml()}</div></div>`;
   document.querySelectorAll("[data-zgf]").forEach(b=>b.onclick=()=>{
     zapFiltro = b.dataset.zgf;
     zapChips.setor = b.dataset.zgs || ""; zapChips.atendente = b.dataset.zga || "";
@@ -22094,6 +22095,38 @@ async function abrirPainelZap(silencioso){
     pintarListaZap();
   });
   pintarListaZap();
+  carregarTurnosZap();
+}
+
+// F1358 · ZAP-15: medição semanal dos turnos (meta 80% em 60 min e até 3% sem resposta em 24 h). A consulta pesa
+// meio segundo no banco, então vem só ao abrir o painel e vale por 10 min, fora do repinte de poucos segundos
+let zapTurnos = null;
+async function carregarTurnosZap(){
+  if(zapTurnos && (zapTurnos.carregando || Date.now() - zapTurnos.em < 600000)) return;
+  zapTurnos = {carregando: true, em: Date.now()};
+  try{ zapTurnos = {em: Date.now(), d: await api(`/rest/v1/rpc/zap_turnos_semanais`, {method:"POST", body:"{}"})}; }
+  catch(e){ zapTurnos = {em: Date.now(), erro: msgErro(e)}; }
+  const el = document.getElementById("zg-turnos"); if(el) el.innerHTML = turnosZapHtml();
+}
+function turnosZapHtml(){
+  if(!zapTurnos || zapTurnos.carregando) return `<h3 class="zg-tit">Turnos da semana</h3><p class="meio-sub">Carregando…</p>`;
+  if(zapTurnos.erro) return `<h3 class="zg-tit">Turnos da semana</h3><p class="meio-sub" role="alert">${esc(zapTurnos.erro)}</p>`;
+  const pc = (n, d) => d ? Math.round(1000 * n / d) / 10 : null;
+  const fmt = v => v == null ? "—" : `${String(v).replace(".", ",")}%`;
+  const linha = (rot, x) => { const a = pc(x.em60, x.turnos), b = pc(x.sem24, x.maduros);
+    return `<tr><td>${rot}</td><td>${x.turnos}</td><td>${fmt(a)}${a != null && a < 80 ? " · abaixo da meta" : ""}</td>
+      <td>${fmt(b)}${b != null && b > 3 ? " · acima da meta" : ""}</td><td>${x.pela_ia}</td></tr>`; };
+  const sem = zapTurnos.d.semanas || [], ate = zapTurnos.d.atendentes || [];
+  const dia = s => s.split("-").reverse().slice(0, 2).join("/");
+  const ref = sem.find(x => x.maduros === x.turnos && x !== sem[0]) || sem[0];
+  const cab = `<thead><tr><th></th><th>Turnos</th><th>Em 60 min (meta 80%)</th><th>Sem resposta em 24 h (meta até 3%)</th><th>Pela IA</th></tr></thead>`;
+  return `<h3 class="zg-tit">Turnos da semana</h3>
+    <table class="zg-tab">${cab}<tbody>${sem.map(x => linha(`Semana de ${dia(x.semana)}`, x)).join("")}</tbody></table>
+    ${ref ? `<h3 class="zg-tit">Por atendente, semana de ${dia(ref.semana)}</h3>
+    <table class="zg-tab">${cab}<tbody>${ate.filter(x => x.semana === ref.semana).map(x => linha(esc(x.nome), x)).join("")}</tbody></table>` : ""}
+    <p class="meio-sub">Turno é cada vez que o cliente volta a escrever em dia útil, das 7h às 17h; despedidas e mensagens
+       que dispensam resposta não contam. A resposta da IA conta apenas quando ela não passou o assunto à equipe. O turno
+       é de quem respondeu ou, sem resposta, do atendente da conversa. A meta é cumprida com 4 semanas seguidas.</p>`;
 }
 
 // o "⋯" é um <details>: fecha ao clicar fora, como qualquer menu
