@@ -1198,10 +1198,10 @@ function conversaAtendimento(c){
       ${ns.length ? `<ol class="atend-notas">${ns.map(n=>`<li class="atend-nota"><div class="atend-nota-cab"><b>${esc(n.quem||"")}</b><span class="meio-sub">${n.em?esc(fmtTS(n.em)):""}</span></div><div class="atend-nota-txt">${destacarMencoes(esc(String(n.texto||"")))}</div>${(n.anexos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexo('${a.id}')">📎 ${esc(a.nome||"anexo")}</button>`).join(" ")}</li>`).join("")}</ol>`
         : `<p class="meio-sub">Nenhuma anotação ainda neste atendimento.</p>`}</div>
       ${todo.length ? `<div class="atend-bloco atend-todo"><h4>Do Microsoft To Do (${todo.length})</h4>${notasTodoHtml(todo)}</div>` : ""}
-      ${docsAnotadosHtml(c, pc)}
+      ${subCad==='pa' ? '' : docsAnotadosHtml(c, pc)}   ${/* F1366 · no Primeiro atendimento os documentos têm card próprio */''}
       ${atalhosDossie(c)}
     </div></details>
-    <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações · Documentos a pedir</button>`;
+    <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">${subCad==='pa' ? "Anotações" : "Anotações · Documentos a pedir"}</button>`;
 }
 // F320 · as anotações viram gaveta à direita (imagem aprovada): fechada, fica a aba vertical; abre pelo botão do cabeçalho.
 // A escolha fica no navegador. Abaixo de 1100 px continuam no pé, sempre abertas.

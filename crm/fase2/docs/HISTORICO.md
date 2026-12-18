@@ -2015,3 +2015,6 @@ Pedido do Paulo, a partir da "Ata da Primeira Consulta" vista no Instagram; prot
 - F1363 · Conferir automático a cada 5 minutos da gravação (máximo 6); sem gravação o Conferir lê a anotação digitada e o roteiro; o quadro passa a "Corrigir com o cliente" e o "Pedir:" entra em Documentos a pedir por um toque. Selo "Gravação autorizada" e frase de consentimento para ler ao cliente.
 - F1364 · ao transcrever, os documentos da linha "Solicitei:" do resumo entram em Documentos a pedir (`origem: "gravacao"`).
 - F1365 · ata do atendimento (DOCS_ESCRITORIO.ata, marcador `<ATA_CORPO>`) no gerador F1359 e no botão Ata de Documentos a pedir; fica fora do "Todos".
+
+## F1366 · Ficha: Documentos a pedir em card próprio e teste do Conferir automático (18.12.2026, v16.10)
+Pedido do Paulo: no Primeiro atendimento, Documentos a pedir sai da gaveta Anotações e ganha card próprio (`section.pa-docs`, 24-ficha.js), logo abaixo do roteiro; nos demais passos do atendimento segue na gaveta. Teste `f1363.js` com relógio simulado: Conferir automático aos 5 minutos, pula a volta com Conferir em curso, para em 6 vezes e desliga ao parar a gravação.

@@ -8533,7 +8533,7 @@ html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.09</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.10</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -28270,10 +28270,10 @@ function conversaAtendimento(c){
       ${ns.length ? `<ol class="atend-notas">${ns.map(n=>`<li class="atend-nota"><div class="atend-nota-cab"><b>${esc(n.quem||"")}</b><span class="meio-sub">${n.em?esc(fmtTS(n.em)):""}</span></div><div class="atend-nota-txt">${destacarMencoes(esc(String(n.texto||"")))}</div>${(n.anexos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexo('${a.id}')">📎 ${esc(a.nome||"anexo")}</button>`).join(" ")}</li>`).join("")}</ol>`
         : `<p class="meio-sub">Nenhuma anotação ainda neste atendimento.</p>`}</div>
       ${todo.length ? `<div class="atend-bloco atend-todo"><h4>Do Microsoft To Do (${todo.length})</h4>${notasTodoHtml(todo)}</div>` : ""}
-      ${docsAnotadosHtml(c, pc)}
+      ${subCad==='pa' ? '' : docsAnotadosHtml(c, pc)}   ${/* F1366 · no Primeiro atendimento os documentos têm card próprio */''}
       ${atalhosDossie(c)}
     </div></details>
-    <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações · Documentos a pedir</button>`;
+    <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">${subCad==='pa' ? "Anotações" : "Anotações · Documentos a pedir"}</button>`;
 }
 // F320 · as anotações viram gaveta à direita (imagem aprovada): fechada, fica a aba vertical; abre pelo botão do cabeçalho.
 // A escolha fica no navegador. Abaixo de 1100 px continuam no pé, sempre abertas.
@@ -43999,6 +43999,7 @@ function painelPA(c, ks){
       ${faixaBeneficios(c, semDz ? null : d)}
       ${roteiroPerguntas(c, ks)}
     </section>
+    ${_atendAberto.has(c.id) ? `<section class="paq pa-docs" aria-label="Documentos a pedir">${docsAnotadosHtml(c, pc)}</section>` : ""}
     <div class="paq-barra">${semDz ? "" : `<button type="button" class="adr-link paq-mapa" onclick="irSubCad('mapa')" title="dossiê baixado em ${ems.length ? esc(fmtBarra(ems[ems.length-1].slice(0,10))) : "—"} · ${nDocs} ${nDocs===1?"documento":"documentos"} · ${esc(Object.keys(dz).map(k=>PORT[k]||k).join(", ")||"nenhum portal")}">Mapa do dossiê</button>`}
       <span class="tp-nav">${tp ? tp.nav : ""}${!nEsc && outroDe(c) ? `<button type="button" class="pa-prim tp-fim"${tp && !tp.ult ? " hidden" : ""} onclick="paConcluirOutro('${c.id}')">Concluir e ir aos Documentos →</button>` : `<button type="button" class="pa-prim tp-fim" ${nEsc?"":"disabled"}${tp && !tp.ult ? " hidden" : ""} onclick="paConcluir('${c.id}')">${pc ? "Concluir e levar" : "Levar"} à Análise de Direito →</button>`}</span></div>
   </div>`;
