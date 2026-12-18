@@ -574,6 +574,7 @@ function adSimples(c){
 function docSimples(c, ks){
   return `<div class="doc-quadros nv-simples" id="doc-simples">
     <section class="doc-quadro" id="dq-assinar">${caixaDocumentos(c, ks)}</section>${quadroGerados(c)}
+    ${cardDocsAPedir(c, preCasoAberto(c))}
     <section class="doc-quadro" id="dq-desfecho">${quadroDesfecho(c)}</section>
     ${linkCompleto("doc", "Ver Documentos completo")}</div>`;
 }

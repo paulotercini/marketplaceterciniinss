@@ -8533,7 +8533,7 @@ html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.10</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.11</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -27522,14 +27522,14 @@ async function abrirFicha(cliId){
 let _repintChave = "", _rolPend = null;
 function repintarFicha(){
   if(D._ficha && D._ficha.cliId===clienteAberto && clienteAberto){
-    const chave = [clienteAberto, abaAtiva, subCad, _pcSel.get(clienteAberto)||""].join("|"), mesma = chave===_repintChave; _repintChave = chave;
+    const chave = [clienteAberto, abaAtiva, subCad, _pcSel.get(clienteAberto)||""].join("|"), mesma = chave===_repintChave, mesmoCli = _repintChave.split("|")[0]===clienteAberto; _repintChave = chave;
     const form = mesma && document.querySelector("#ad-novo[data-mexido]");   // F234
     const det = document.getElementById("detalhe"), rol = document.querySelector(".det-rolagem");
     // duas repinturas seguidas: vale a rolagem de antes da primeira
     const y = (mesma && _rolPend) || [det ? det.scrollTop : 0, rol ? rol.scrollTop : 0, window.scrollY];
     // e o que estava aberto (o formulário da análise, um detalhe) continua aberto
     const abertos = mesma ? [...document.querySelectorAll("#detalhe details[id][open]")].map(x=>x.id) : [];
-    const rasc = mesma && (document.getElementById("atend-nota")||{}).value;   // F283 · a anotação ainda não gravada fica
+    const rasc = mesmoCli && (document.getElementById("atend-nota")||{}).value;   // F283 · a anotação ainda não gravada fica (F1367: também ao trocar de tela)
     pintarFicha();
     { const ta = document.getElementById("atend-nota"); if(rasc && ta && !ta.value) ta.value = rasc; }
     for(const id of abertos){ const e = document.getElementById(id); if(e) e.open = true; }
@@ -28270,10 +28270,9 @@ function conversaAtendimento(c){
       ${ns.length ? `<ol class="atend-notas">${ns.map(n=>`<li class="atend-nota"><div class="atend-nota-cab"><b>${esc(n.quem||"")}</b><span class="meio-sub">${n.em?esc(fmtTS(n.em)):""}</span></div><div class="atend-nota-txt">${destacarMencoes(esc(String(n.texto||"")))}</div>${(n.anexos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexo('${a.id}')">📎 ${esc(a.nome||"anexo")}</button>`).join(" ")}</li>`).join("")}</ol>`
         : `<p class="meio-sub">Nenhuma anotação ainda neste atendimento.</p>`}</div>
       ${todo.length ? `<div class="atend-bloco atend-todo"><h4>Do Microsoft To Do (${todo.length})</h4>${notasTodoHtml(todo)}</div>` : ""}
-      ${subCad==='pa' ? '' : docsAnotadosHtml(c, pc)}   ${/* F1366 · no Primeiro atendimento os documentos têm card próprio */''}
       ${atalhosDossie(c)}
     </div></details>
-    <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">${subCad==='pa' ? "Anotações" : "Anotações · Documentos a pedir"}</button>`;
+    <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações</button>`;
 }
 // F320 · as anotações viram gaveta à direita (imagem aprovada): fechada, fica a aba vertical; abre pelo botão do cabeçalho.
 // A escolha fica no navegador. Abaixo de 1100 px continuam no pé, sempre abertas.
@@ -43999,7 +43998,6 @@ function painelPA(c, ks){
       ${faixaBeneficios(c, semDz ? null : d)}
       ${roteiroPerguntas(c, ks)}
     </section>
-    ${_atendAberto.has(c.id) ? `<section class="paq pa-docs" aria-label="Documentos a pedir">${docsAnotadosHtml(c, pc)}</section>` : ""}
     <div class="paq-barra">${semDz ? "" : `<button type="button" class="adr-link paq-mapa" onclick="irSubCad('mapa')" title="dossiê baixado em ${ems.length ? esc(fmtBarra(ems[ems.length-1].slice(0,10))) : "—"} · ${nDocs} ${nDocs===1?"documento":"documentos"} · ${esc(Object.keys(dz).map(k=>PORT[k]||k).join(", ")||"nenhum portal")}">Mapa do dossiê</button>`}
       <span class="tp-nav">${tp ? tp.nav : ""}${!nEsc && outroDe(c) ? `<button type="button" class="pa-prim tp-fim"${tp && !tp.ult ? " hidden" : ""} onclick="paConcluirOutro('${c.id}')">Concluir e ir aos Documentos →</button>` : `<button type="button" class="pa-prim tp-fim" ${nEsc?"":"disabled"}${tp && !tp.ult ? " hidden" : ""} onclick="paConcluir('${c.id}')">${pc ? "Concluir e levar" : "Levar"} à Análise de Direito →</button>`}</span></div>
   </div>`;
@@ -55906,6 +55904,7 @@ function adSimples(c){
 function docSimples(c, ks){
   return `<div class="doc-quadros nv-simples" id="doc-simples">
     <section class="doc-quadro" id="dq-assinar">${caixaDocumentos(c, ks)}</section>${quadroGerados(c)}
+    ${cardDocsAPedir(c, preCasoAberto(c))}
     <section class="doc-quadro" id="dq-desfecho">${quadroDesfecho(c)}</section>
     ${linkCompleto("doc", "Ver Documentos completo")}</div>`;
 }
@@ -62694,6 +62693,8 @@ function docFeitoDe(c, jud){
     const ger = as.find(a=>a.origem==="gerado" && (String(a.nome||"").replace(/\s*\(lacunas:.*$/, "").split(/[·;]\s*/).map(s=>s.trim()).includes(rot) || (rx && rx.test(a.nome||""))));
     const x = ass || ger; return x ? {assinado:!!ass, em:String(x.criado_em||"").slice(0,10)} : null; };
 }
+// F1367 · Documentos a pedir: card próprio apenas na tela Documentos (decisão do Paulo, 18.12.2026)
+const cardDocsAPedir = (c, pc) => `<section class="doc-quadro pa-docs" aria-label="Documentos a pedir">${docsAnotadosHtml(c, pc)}</section>`;
 function painelDocumentosAtend(c, ks){
   const pc = preCasoAberto(c);
   // F240 · no atendimento, Documentos em passos: assinar, pedir ao cliente, guia do pedido e desfecho; o que é
@@ -62706,7 +62707,7 @@ function painelDocumentosAtend(c, ks){
     const oc = id => !tp.tudo && id!==tp.at ? " hidden" : "";
     return `<div class="doc-quadros tp-raiz${tp.tudo ? " tp-tudo" : ""}"${tp.attrs}>${tp.trilha}
     <div class="tp-passo" data-passo="assinar"${oc("assinar")}><section class="doc-quadro" id="dq-assinar">${caixaDocumentos(c, ks)}</section>${quadroGerados(c)}</div>
-    <div class="tp-passo" data-passo="pedir"${oc("pedir")}>${quadroProvidenciar(c)}</div>
+    <div class="tp-passo" data-passo="pedir"${oc("pedir")}>${cardDocsAPedir(c, pc)}${quadroProvidenciar(c)}</div>
     <div class="tp-passo" data-passo="guias"${oc("guias")}>${quadroGuias(c)}${quadroManutencaoDoc(c)}</div>
     <div class="tp-passo" data-passo="desfecho"${oc("desfecho")}><section class="doc-quadro" id="dq-desfecho">${quadroDesfecho(c)}</section></div>
     <div class="tp-pe">${tp.nav}</div>

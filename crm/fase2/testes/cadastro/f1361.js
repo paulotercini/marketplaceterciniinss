@@ -98,11 +98,14 @@ const adDe = k => p.evaluate(id => { const k = D.casoPorId.get(id); return JSON.
   conf("15 · Outro assunto grava o assunto e ganha aba com perguntas gerais", (await adDe(K1)).outro && (await adDe(K1)).outro.assunto === "Dúvida sobre pensão alimentícia"
     && /pensão alimentícia/.test(await p.locator('.rt-aba[data-rt-aba="outro"]').innerText()));
 
-  // F1366 · Documentos a pedir em card próprio no Primeiro atendimento, fora da gaveta
-  conf("15b · Documentos a pedir tem card próprio no Primeiro atendimento, com o campo, e não se repete na gaveta",
+  // F1367 · Documentos a pedir apenas na tela Documentos (passo Pedir ao cliente), fora do Primeiro atendimento e da gaveta
+  conf("15a · o Primeiro atendimento não traz Documentos a pedir", await p.locator(".pa .atend-docs").count() === 0 && await p.locator("#atend-conversa .atend-docs").count() === 0);
+  await p.evaluate(a => { irSubCad("documentos"); if (document.querySelector('[data-tp="doc"]')) passoIr("doc", a, "pedir"); }, A); await p.waitForTimeout(500);
+  conf("15b · na tela Documentos, card próprio com o campo",
     await p.locator("section.pa-docs #atend-doc").count() === 1 && await p.locator("#atend-conversa .atend-docs").count() === 0);
   await p.fill("section.pa-docs #atend-doc", "Certidão de nascimento"); await p.click("section.pa-docs .adr-bt"); await p.waitForTimeout(500);
   conf("15c · o documento anotado no card entra na lista", /Certidão de nascimento/.test(await p.locator("section.pa-docs").innerText()));
+  await p.evaluate(() => irSubCad("pa")); await p.waitForTimeout(500);
   // F1364 · Solicitei:
   conf("16 · o Solicitei do resumo vira itens (em linha e em lista)", await p.evaluate(() => {
     const a = docsDoResumo("Resumo.\nSolicitei: laudo do ortopedista; PPP da metalúrgica e certidão de casamento.");

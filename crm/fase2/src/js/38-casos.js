@@ -719,6 +719,8 @@ function docFeitoDe(c, jud){
     const ger = as.find(a=>a.origem==="gerado" && (String(a.nome||"").replace(/\s*\(lacunas:.*$/, "").split(/[·;]\s*/).map(s=>s.trim()).includes(rot) || (rx && rx.test(a.nome||""))));
     const x = ass || ger; return x ? {assinado:!!ass, em:String(x.criado_em||"").slice(0,10)} : null; };
 }
+// F1367 · Documentos a pedir: card próprio apenas na tela Documentos (decisão do Paulo, 18.12.2026)
+const cardDocsAPedir = (c, pc) => `<section class="doc-quadro pa-docs" aria-label="Documentos a pedir">${docsAnotadosHtml(c, pc)}</section>`;
 function painelDocumentosAtend(c, ks){
   const pc = preCasoAberto(c);
   // F240 · no atendimento, Documentos em passos: assinar, pedir ao cliente, guia do pedido e desfecho; o que é
@@ -731,7 +733,7 @@ function painelDocumentosAtend(c, ks){
     const oc = id => !tp.tudo && id!==tp.at ? " hidden" : "";
     return `<div class="doc-quadros tp-raiz${tp.tudo ? " tp-tudo" : ""}"${tp.attrs}>${tp.trilha}
     <div class="tp-passo" data-passo="assinar"${oc("assinar")}><section class="doc-quadro" id="dq-assinar">${caixaDocumentos(c, ks)}</section>${quadroGerados(c)}</div>
-    <div class="tp-passo" data-passo="pedir"${oc("pedir")}>${quadroProvidenciar(c)}</div>
+    <div class="tp-passo" data-passo="pedir"${oc("pedir")}>${cardDocsAPedir(c, pc)}${quadroProvidenciar(c)}</div>
     <div class="tp-passo" data-passo="guias"${oc("guias")}>${quadroGuias(c)}${quadroManutencaoDoc(c)}</div>
     <div class="tp-passo" data-passo="desfecho"${oc("desfecho")}><section class="doc-quadro" id="dq-desfecho">${quadroDesfecho(c)}</section></div>
     <div class="tp-pe">${tp.nav}</div>
