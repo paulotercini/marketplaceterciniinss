@@ -8469,7 +8469,7 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
 .gd-corpo{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px;align-items:start}
 .gd-campos{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .gd-par{display:flex;gap:6px}.gd-par>.gd-c{flex:1;min-width:0}
-.gd-c{display:flex;flex-direction:column;gap:2px}.gd-c>span{font-size:11px;color:var(--p-cinza-26)}
+.gd-c{display:flex;flex-direction:column;gap:2px}.gd-c>span{font-size:12px;color:var(--p-cinza-26)}
 .gd-c input,.gd-c select,.gd-c textarea{font:inherit;width:100%;box-sizing:border-box}
 html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19);background:var(--p-vermelho-2)}
 .gd-faltam,.gd-sit{margin:0;font-size:12px}.gd-faltam.ruim,.gd-sit.ruim{color:var(--p-vermelho-19)}.gd-faltam.bom,.gd-sit.bom{color:var(--p-verde-32)}
@@ -69814,7 +69814,7 @@ function abrirGeradorDoc(cliId, chave){
     <div class="gd-abas" role="tablist">${DOCS_FORMACAO.map(ch=>`<button type="button" role="tab" class="gd-aba" data-gd-aba="${ch}">${esc(DOCS_ESCRITORIO[ch].rot)}</button>`).join("")}</div>
     <div class="gd-corpo"><div class="gd-campos" id="gd-campos"></div>
       <div class="gd-folha"><p class="gd-ed" id="gd-ed" hidden>A folha tem edição manual. <button type="button" class="btn-mini" onclick="gdRefazer(true)">Refazer</button> aplica o cadastro e descarta a edição.</p>
-        <iframe id="gd-if" title="Prévia do documento"></iframe></div></div>
+        <iframe id="gd-if" title="Prévia do documento" sandbox="allow-same-origin" srcdoc=""></iframe></div></div>
     <div class="gd-bts"><span class="gd-mais"><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${c.id}')" title="Imprimir todos os documentos">Todos</button>
       ${modelosFormacao().map(m=>`<button type="button" class="btn-mini" onclick="gerarDocumento('${m.id}','${c.id}')" title="Modelo incluído">${esc(m.titulo)}</button>`).join("")}
       <button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></span>

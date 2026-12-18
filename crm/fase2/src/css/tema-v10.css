@@ -5385,7 +5385,7 @@ html[data-tema] #menu-mover .mm-it.atual{color:var(--sist);font-weight:600}
 .gd-corpo{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px;align-items:start}
 .gd-campos{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .gd-par{display:flex;gap:6px}.gd-par>.gd-c{flex:1;min-width:0}
-.gd-c{display:flex;flex-direction:column;gap:2px}.gd-c>span{font-size:11px;color:var(--p-cinza-26)}
+.gd-c{display:flex;flex-direction:column;gap:2px}.gd-c>span{font-size:12px;color:var(--p-cinza-26)}
 .gd-c input,.gd-c select,.gd-c textarea{font:inherit;width:100%;box-sizing:border-box}
 html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19);background:var(--p-vermelho-2)}
 .gd-faltam,.gd-sit{margin:0;font-size:12px}.gd-faltam.ruim,.gd-sit.ruim{color:var(--p-vermelho-19)}.gd-faltam.bom,.gd-sit.bom{color:var(--p-verde-32)}
