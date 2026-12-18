@@ -1999,3 +1999,5 @@ Pedido do Paulo (17.12.2026, "Só retire o botão de concluir"): a linha aberta 
 
 ### F1356 · WhatsApp: PDFs do Drive só com a opção marcada no Aprofundar (ZAP-03, v16.06)
 A sugestão aprofundada automática (ao abrir a conversa e na rotina das 5h) deixa de mandar ao provedor de IA os PDFs da pasta do cliente no Drive. No Aprofundar manual, a caixa "Ler também os PDFs da pasta do cliente no Drive" envia drive: true ao zap_assistente; a escolha fica guardada no navegador (localStorage zapIaDrive). O Atualizar da Identificação (F1014) segue lendo o Drive, por ser clique explícito.
+## F1357 · WhatsApp: amparo nomeia o advogado da conversa assumida (18.12.2026)
+Pedido do Paulo: na conversa assumida por advogado, a mensagem da assistente do escritório (amparo, F599) diz qual advogado responderá ("O Dr. Paulo Tercini responderá com a maior brevidade possível.") em vez de "A equipe responderá em breve.". Vale para os três advogados; conversa sem atendente ou de outro colaborador segue com "a equipe". Função `zap_amparo_nomear` e `zap_amparo_enviar` em `migracoes/f999zzzzz_f1357_amparo_nomeia_advogado.sql`; regressão h1 a h3 em `testes/zap_f599.sql`.
