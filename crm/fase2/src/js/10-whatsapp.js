@@ -71,6 +71,7 @@ function iaSugestaoZap(acao){
   caixa(`<strong>${fundo?"Aprofundar a sugestão":"Outra sugestão"}</strong>
     <p class="meio-sub">${fundo?"A sugestão aprofundada já nasce ao abrir a conversa. Aqui ela é refeita com a sua orientação, consultando de novo o caso. Leva mais tempo.":"A IA escreve outra resposta, sem repetir a sugestão atual."} Nada é enviado ao cliente.</p>
     <div class="ia-atalhos" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${IA_ATALHOS.map(([r,o])=>`<button class="btn-mini" title="${esc(o)}" onclick="document.getElementById('ia-orient').value=${esc(JSON.stringify(o))};pedirSugestaoZap('${fundo?"aprofundar":"outra"}')">${r}</button>`).join("")}</div>
+    ${fundo?`<label style="display:block;margin:4px 0"><input type="checkbox" id="ia-drive" ${localStorage.getItem("zapIaDrive")==="1"?"checked":""} onchange="localStorage.setItem('zapIaDrive',this.checked?'1':'0')"> Ler também os PDFs da pasta do cliente no Drive</label>`:""}
     <label style="display:block">Orientação (opcional)<textarea id="ia-orient" rows="2" style="width:100%" placeholder="Ex.: mais curta, explicar a perícia"></textarea></label>
     <div class="form-linha" style="margin-top:8px"><button class="btn-rap" onclick="pedirSugestaoZap('${fundo?"aprofundar":"outra"}')">Pedir<span class="sr-only"> a sugestão</span></button></div>`);
   setTimeout(()=>document.getElementById("ia-orient")?.focus(), 30);
@@ -89,6 +90,8 @@ async function pedirSugestaoZap(acao, auto){
   const conv = zapAberta, c = zapConvs.find(x=>x.id===conv); if(!c) return;
   const orientacao = auto ? "" : (document.getElementById("ia-orient")?.value || "").trim(); if(!auto) fecharCaixa();
   const corpo = {acao, conversa_id: conv, anterior: c.sugestao_ia?.texto || "", orientacao};
+  // F1356 · ZAP-03: os PDFs do Drive só vão ao provedor de IA quando o colaborador marca a opção (nunca na automática)
+  if(acao==="aprofundar" && !auto && document.getElementById("ia-drive")?.checked) corpo.drive = true;
   const cli = clienteDaConversa(c);
   if(acao==="aprofundar" && cli){
     try{ const a = atendimentosDe({id: cli.id, nome: cli.nome});
