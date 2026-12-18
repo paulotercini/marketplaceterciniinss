@@ -22116,7 +22116,7 @@ function turnosZapHtml(){
   const linha = (rot, x) => { const a = pc(x.em60, x.turnos), b = pc(x.sem24, x.maduros);
     return `<tr><td>${rot}</td><td>${x.turnos}</td><td>${fmt(a)}${a != null && a < 80 ? " · abaixo da meta" : ""}</td>
       <td>${fmt(b)}${b != null && b > 3 ? " · acima da meta" : ""}</td><td>${x.pela_ia}</td></tr>`; };
-  const sem = zapTurnos.d.semanas || [], ate = zapTurnos.d.atendentes || [];
+  const sem = zapTurnos.d?.semanas || [], ate = zapTurnos.d?.atendentes || [];
   const dia = s => s.split("-").reverse().slice(0, 2).join("/");
   const ref = sem.find(x => x.maduros === x.turnos && x !== sem[0]) || sem[0];
   const cab = `<thead><tr><th></th><th>Turnos</th><th>Em 60 min (meta 80%)</th><th>Sem resposta em 24 h (meta até 3%)</th><th>Pela IA</th></tr></thead>`;
