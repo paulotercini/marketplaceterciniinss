@@ -97,7 +97,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   for (const q of ["cnis", "rais", "cnpj", "ben"]) { const el = await p.$("#paq-" + q); if (el) await el.screenshot({ path: path.join(OUT, `01-pa-${q}.png`) }); }
   const qs = await p.evaluate(() => [...document.querySelectorAll(".pa .paq[data-q]")].map(q => q.dataset.q));
   conf(`os quadros seguem a ordem da conversa: CNIS, RAIS, CNPJs… (${qs.join(", ")})`, qs.slice(0, 3).join() === "cnis,rais,cnpj" && qs.includes("docs") && qs.includes("falta"));
-  conf("o quadro dos benefícios vem por último, com a faixa de benefícios", await p.evaluate(() => { const b = document.getElementById("paq-escolha"), qq = [...document.querySelectorAll(".pa .paq")];
+  conf("o quadro dos benefícios vem por último (antes de Documentos a pedir), com a faixa de benefícios", await p.evaluate(() => { const b = document.getElementById("paq-escolha"), qq = [...document.querySelectorAll(".pa .paq:not(.pa-docs)")];
     return b && qq[qq.length - 1] === b && b.querySelectorAll(".ben-chip").length === 11; }));
   const cnis = await p.evaluate(() => { const q = document.getElementById("paq-cnis"); return { oque: !!q.querySelector(".paq-oque"), achado: (q.querySelector(".paq-achado") || {}).textContent || "",
     importa: !!q.querySelector(".paq-importa"), blocos: [...q.querySelectorAll(".paq-bloco small")].map(x => x.textContent), itens: [...q.querySelectorAll(".paq-it")].map(x => x.textContent.replace(/\s+/g, " ")) }; });
