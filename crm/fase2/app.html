@@ -8541,6 +8541,11 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:n
 :where(button,a[href],[role=button],summary,.lista-item){touch-action:manipulation}
 /* Dica do dia: o Entendi desce para a própria linha e não parte a frase */
 .zl-dica > .tl-bt{display:flex;margin:6px 0 0 auto}
+/* F1377 · botão vira progresso (comProgresso): o texto diz o que está fazendo e uma barra corre na base */
+.bt-prog{position:relative;overflow:hidden;cursor:progress}
+.bt-prog::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:40%;background:currentColor;opacity:.6;animation:bt-prog-corre 1.2s ease-in-out infinite}
+@keyframes bt-prog-corre{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.bt-prog::after{animation:none;width:100%;opacity:.3}}
 </style>
 </head>
 <body>
@@ -8572,7 +8577,7 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:n
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.19</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.20</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -9075,6 +9080,14 @@ function textoDeErro(msg){
   if(!m) return t;
   const ini = t.slice(0, m.index ?? t.search(/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/)).replace(/[\s:(—-]+$/, "");
   return `${ini || "Não foi possível concluir"}. O banco recusou${m[1] ? ` (código ${m[1]})` : ""}; tente de novo e, se repetir, avise o administrador.`;
+}
+// F1377 · botão vira progresso: trava o botão (sem clique em dobro), diz o que está fazendo e corre uma barra; volta ao fim, mesmo com erro
+async function comProgresso(bt, texto, fn){
+  if(!bt || bt.getAttribute("aria-busy")==="true") return;
+  const antes = bt.innerHTML;
+  bt.disabled = true; bt.setAttribute("aria-busy", "true"); bt.classList.add("bt-prog"); bt.textContent = texto;
+  try{ return await fn(); }
+  finally{ if(bt.isConnected){ bt.disabled = false; bt.removeAttribute("aria-busy"); bt.classList.remove("bt-prog"); bt.innerHTML = antes; } }
 }
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
@@ -17664,7 +17677,7 @@ function renderNovidades(){
   // F236 · "marcar como lidas" leva só o informativo: o que pede agenda fica até alguém dar seguimento
   const info = ns.filter(a=>!novPede(a));
   document.getElementById("conteudo-meio").innerHTML =
-    `<div class="filtros"><button class="fchip" onclick="buscarDjenAgora()" title="busca agora as intimações das OABs no DJEN; a busca automática roda nos dias úteis às 07:30 e 13:30">Buscar DJEN</button>${info.length?`<button class="fchip" id="ler-tudo" title="o que pede agenda continua na lista até alguém dar seguimento">✔ marcar as informativas como lidas (${info.length})</button>`:""}${
+    `<div class="filtros"><button class="fchip" onclick="comProgresso(this,'Buscando…',buscarDjenAgora)" title="busca agora as intimações das OABs no DJEN; a busca automática roda nos dias úteis às 07:30 e 13:30">Buscar DJEN</button>${info.length?`<button class="fchip" id="ler-tudo" title="o que pede agenda continua na lista até alguém dar seguimento">✔ marcar as informativas como lidas (${info.length})</button>`:""}${
       nLinks?`<button class="fchip" id="abrir-tudo" title="abre o processo de cada novidade numa aba — PJe ou PAT, conforme a origem">↗ abrir todos os links (${nLinks})</button>`:""}${
       nPer?`<button class="fchip" id="agendar-tudo" title="para cada perícia/audiência detectada: agenda na aba 🩺 e cria o aviso 3 dias úteis antes (seg–sex)">agendar ${nPer} perícia(s) + avisos</button>`:""}</div>`
     + semCaso + topo + corpo + secaoDocsNovos();
@@ -48230,7 +48243,7 @@ async function pzMsgPreparada(cliId, casoId){
   const m = ms[0];
   el.innerHTML = `<section class="ppz-sec" aria-labelledby="ppz-zap-h"><h3 class="ppz-h" id="ppz-zap-h">Mensagem preparada para o WhatsApp</h3>
     <p class="ppz-conta" style="white-space:pre-wrap">${esc(m.texto||"")}</p>
-    <div><button type="button" class="btn-mini" onclick="enviarPelaIA('${m.id}','${casoId||""}')">Enviar pela IA</button></div></section>`;
+    <div><button type="button" class="btn-mini" onclick="comProgresso(this,'Enviando…',()=>enviarPelaIA('${m.id}','${casoId||""}'))">Enviar pela IA</button></div></section>`;
 }
 async function enviarPelaIA(id, casoId){
   const b = bloqueioEnvioIA(new Date().toISOString()); if(b) return aviso(b);
@@ -60508,7 +60521,7 @@ function fichaIdentificacao(c, creds){
         <button class="cad-mini idf-dz-run" style="margin-top:6px" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
           onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
         <button class="cad-mini" style="margin-top:6px" title="busca de novo o que a extensão do gov.br baixou para este CPF"
-          onclick="atualizarDossie('${c.id}')">Atualizar<span class="sr-only"> dossiê</span></button>
+          onclick="comProgresso(this,'Atualizando…',()=>atualizarDossie('${c.id}'))">Atualizar<span class="sr-only"> dossiê</span></button>
         ${casoDoDoc(c.id) ? `<button class="cad-mini sep-abrir" style="margin-top:6px" onclick="separarParaCliente('${c.id}')" title="Imprimir e separar para o cliente"><span aria-hidden="true">Separar</span><span class="sr-only">Imprimir e separar para o cliente</span></button>` : ""}
         ${ehContato(c) ? "" : itemNaoCliente(c).replace('class="tl-mais-it', 'style="margin-top:6px" class="cad-mini').replace(' role="menuitem"', "")}${itemContato(c)}</div>
       </details>
@@ -64763,7 +64776,7 @@ function anotacaoRapida(pre, cliId){
     <div id="ar-sug" class="meio-sub" style="margin-top:4px"></div>
     <div class="form-linha" style="margin-top:4px;align-items:center;gap:6px">${window.SpeechRecognition || window.webkitSpeechRecognition ? `
       <button type="button" class="btn-mini" onclick="arDitar(this)" title="Ditar a anotação"><span aria-hidden="true">🎤 Ditar</span><span class="sr-only">Ditar a anotação</span></button>` : ""}
-      <button type="button" class="btn-mini" onclick="arOrganizar()" title="A IA propõe cliente, caso, anotação, lembrete e juntada; nada grava sem o seu Gravar"><span aria-hidden="true">✨ Organizar</span><span class="sr-only">Organizar com a IA</span></button>
+      <button type="button" class="btn-mini" onclick="comProgresso(this,'Organizando…',arOrganizar)" title="A IA propõe cliente, caso, anotação, lembrete e juntada; nada grava sem o seu Gravar"><span aria-hidden="true">✨ Organizar</span><span class="sr-only">Organizar com a IA</span></button>
     </div>
     <div id="ar-ia"></div>
     <div class="form-linha" style="margin-top:6px;align-items:center">

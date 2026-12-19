@@ -5449,5 +5449,10 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:n
 :where(button,a[href],[role=button],summary,.lista-item){touch-action:manipulation}
 /* Dica do dia: o Entendi desce para a própria linha e não parte a frase */
 .zl-dica > .tl-bt{display:flex;margin:6px 0 0 auto}
+/* F1377 · botão vira progresso (comProgresso): o texto diz o que está fazendo e uma barra corre na base */
+.bt-prog{position:relative;overflow:hidden;cursor:progress}
+.bt-prog::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:40%;background:currentColor;opacity:.6;animation:bt-prog-corre 1.2s ease-in-out infinite}
+@keyframes bt-prog-corre{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.bt-prog::after{animation:none;width:100%;opacity:.3}}
 </style>
 </head>

@@ -392,6 +392,14 @@ function textoDeErro(msg){
   const ini = t.slice(0, m.index ?? t.search(/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/)).replace(/[\s:(—-]+$/, "");
   return `${ini || "Não foi possível concluir"}. O banco recusou${m[1] ? ` (código ${m[1]})` : ""}; tente de novo e, se repetir, avise o administrador.`;
 }
+// F1377 · botão vira progresso: trava o botão (sem clique em dobro), diz o que está fazendo e corre uma barra; volta ao fim, mesmo com erro
+async function comProgresso(bt, texto, fn){
+  if(!bt || bt.getAttribute("aria-busy")==="true") return;
+  const antes = bt.innerHTML;
+  bt.disabled = true; bt.setAttribute("aria-busy", "true"); bt.classList.add("bt-prog"); bt.textContent = texto;
+  try{ return await fn(); }
+  finally{ if(bt.isConnected){ bt.disabled = false; bt.removeAttribute("aria-busy"); bt.classList.remove("bt-prog"); bt.innerHTML = antes; } }
+}
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
   if(coletaSilenciosa && !naColeta) return;   // F482 · a importação em segundo plano mostra só o "Importando N de M"

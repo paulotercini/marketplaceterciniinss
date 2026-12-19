@@ -2076,3 +2076,10 @@ Paulo (19.12): aprovou o botão de voltar ao topo (ideia do reel de animações)
 - Celular: a lista ganhou 192 px no pé para a última linha subir acima dos três flutuantes; título longo encurta e o ⋯ fica na mesma linha.
 - Clientes sem filtro e sem resultado não diz mais "Ninguém com “”".
 - Vistoria de 37 telas a 390 px: Quadro, Tabela, Vendas e filtros de Perícias rolam de lado por desenho. Teste: `testes/cadastro/f1376.js`.
+
+## F1377 · v16.20 · botão vira progresso (19.12.2026)
+
+Paulo (19.12): aprovou o "botão vira progresso" do vídeo de animações (as outras nove recusadas por serem decorativas).
+- `comProgresso(bt, texto, fn)` em `00-inicio.js`: trava o botão (sem clique em dobro), troca o texto pelo que está fazendo, `aria-busy`, e uma barra de 2 px corre na base (`.bt-prog`, parada com "reduzir movimento"); ao fim, mesmo com erro, o botão volta como era.
+- Aplicado em Buscar DJEN ("Buscando…", cerca de 20 s), Enviar pela IA ("Enviando…"), Atualizar dossiê ("Atualizando…") e Organizar da anotação rápida ("Organizando…"). Botão novo de ação demorada deve usar o mesmo padrão.
+- Teste: `testes/cadastro/f1377.js`.
