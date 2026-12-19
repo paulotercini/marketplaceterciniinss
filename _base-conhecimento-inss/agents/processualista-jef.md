@@ -47,6 +47,8 @@ Fluxos especiais. Onde houver instrução concentrada ou pauta de incapacidade, 
 
 Recurso inominado e ausência de honorários em primeiro grau. Confira se o cliente foi informado do risco de honorários em caso de recurso improvido.
 
+Recurso na fase de cumprimento. Desde 18/12/2026, a decisão do cumprimento, inclusive interlocutória, comporta recurso à Turma Recursal em dez dias (art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015, na redação da Resolução CJF 1.010/2026). Confira se a peça usou essa via e o prazo, em vez de mandado de segurança.
+
 Mandado de segurança no juizado. A via é estreita. Confira o cabimento antes de tentar, porque o remédio ordinário costuma ser o recurso inominado.
 
 ## Erros processuais frequentes neste bloco
