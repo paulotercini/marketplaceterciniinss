@@ -1137,7 +1137,7 @@ function anotacaoRapida(pre, cliId){
     <div id="ar-sug" class="meio-sub" style="margin-top:4px"></div>
     <div class="form-linha" style="margin-top:4px;align-items:center;gap:6px">${window.SpeechRecognition || window.webkitSpeechRecognition ? `
       <button type="button" class="btn-mini" onclick="arDitar(this)" title="Ditar a anotação"><span aria-hidden="true">🎤 Ditar</span><span class="sr-only">Ditar a anotação</span></button>` : ""}
-      <button type="button" class="btn-mini" onclick="arOrganizar()" title="A IA propõe cliente, caso, anotação, lembrete e juntada; nada grava sem o seu Gravar"><span aria-hidden="true">✨ Organizar</span><span class="sr-only">Organizar com a IA</span></button>
+      <button type="button" class="btn-mini" onclick="comProgresso(this,'Organizando…',arOrganizar)" title="A IA propõe cliente, caso, anotação, lembrete e juntada; nada grava sem o seu Gravar"><span aria-hidden="true">✨ Organizar</span><span class="sr-only">Organizar com a IA</span></button>
     </div>
     <div id="ar-ia"></div>
     <div class="form-linha" style="margin-top:6px;align-items:center">

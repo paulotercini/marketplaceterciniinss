@@ -429,7 +429,7 @@ function renderNovidades(){
   // F236 · "marcar como lidas" leva só o informativo: o que pede agenda fica até alguém dar seguimento
   const info = ns.filter(a=>!novPede(a));
   document.getElementById("conteudo-meio").innerHTML =
-    `<div class="filtros"><button class="fchip" onclick="buscarDjenAgora()" title="busca agora as intimações das OABs no DJEN; a busca automática roda nos dias úteis às 07:30 e 13:30">Buscar DJEN</button>${info.length?`<button class="fchip" id="ler-tudo" title="o que pede agenda continua na lista até alguém dar seguimento">✔ marcar as informativas como lidas (${info.length})</button>`:""}${
+    `<div class="filtros"><button class="fchip" onclick="comProgresso(this,'Buscando…',buscarDjenAgora)" title="busca agora as intimações das OABs no DJEN; a busca automática roda nos dias úteis às 07:30 e 13:30">Buscar DJEN</button>${info.length?`<button class="fchip" id="ler-tudo" title="o que pede agenda continua na lista até alguém dar seguimento">✔ marcar as informativas como lidas (${info.length})</button>`:""}${
       nLinks?`<button class="fchip" id="abrir-tudo" title="abre o processo de cada novidade numa aba — PJe ou PAT, conforme a origem">↗ abrir todos os links (${nLinks})</button>`:""}${
       nPer?`<button class="fchip" id="agendar-tudo" title="para cada perícia/audiência detectada: agenda na aba 🩺 e cria o aviso 3 dias úteis antes (seg–sex)">agendar ${nPer} perícia(s) + avisos</button>`:""}</div>`
     + semCaso + topo + corpo + secaoDocsNovos();
