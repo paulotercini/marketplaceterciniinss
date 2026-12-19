@@ -123,7 +123,7 @@ function quadroDesfecho(c){
   const pc = preCasoAberto(c); if(!pc) return "";
   const a = analisesDaVez(c)[0] || null, b = baseDesfecho(c, a), lig = pc.lembrete_id;
   const podeLemb = lig ? !!a : !!(b.data && b.data > hoje()) || b.linhas.some(l=>l.acao==="lembrete" && l.data > hoje());
-  const bt = (sug, rot, on, fn, tit) => `<button type="button" class="adr-bt${b.sug===sug?" adr-primario":""}" ${on?"":"disabled"} onclick="${fn}" title="${esc(tit)}">${rot}</button>`;
+  const bt = (sug, rot, on, fn, tit, falta) => `<button type="button" class="adr-bt${b.sug===sug?" adr-primario":""}" ${on?"":`disabled data-falta="${esc(falta||"")}"`} onclick="${fn}" title="${esc(tit)}">${rot}</button>`;
   // F227 · as três saídas do pré-caso, sempre na mesma ordem: arquivar, Aposentadorias futuras, gerar o caso
   return `<section class="adx-sec desf" id="desfecho" aria-labelledby="desf-t"><div class="adm-cab"><h3 id="desf-t">Criar caso${pc.especie?` · ${esc(pc.especie)}`:""}</h3>
       <span class="meio-sub">${a ? `análise de ${fmt(a.data_analise)}` : "nenhuma análise registrada ainda"}</span></div>
@@ -142,12 +142,12 @@ function quadroDesfecho(c){
         ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
       <label><span id="cc-num-rot">${ROT_NUM_INICIO[pc.inicio||(pc.via==="jud"?"judicial":"")] || ROT_NUM_INICIO.inss}</span>
         <input id="cc-num" value="${esc(pc.numero||"")}" placeholder="ex.: 123456789 ou 5001234-56.2026.4.03.6136" autocomplete="off"></label>
-      <button type="button" class="adr-bt${b.sug==="caso"?" adr-primario":""}" ${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
+      <button type="button" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" ${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
         title="o pré-caso vira o caso, na lista do início escolhido; a procuração e o contrato saem em Documentos">Criar caso</button>
     </div>
     </div>
     <div class="desf-saida ds-af"><h4>Criar aposentadoria futura</h4><p class="meio-sub">Guarda a data do direito no quadro Aposentadoria e avisa 3 meses antes.</p>
-      ${bt("lembrete", lig ? "Atualizar a aposentadoria futura" : "Criar aposentadoria futura", podeLemb, `desfechoLembrete('${c.id}')`, lig ? "grava no card a etapa Analisado, a data do direito, o aviso 3 meses antes e o pedido de documentos 60 dias antes" : "cria o card em Aposentadorias futuras com a data do direito; o pré-caso sai do Escritório")}
+      ${bt("lembrete", lig ? "Atualizar a aposentadoria futura" : "Criar aposentadoria futura", podeLemb, `desfechoLembrete('${c.id}')`, lig ? "grava no card a etapa Analisado, a data do direito, o aviso 3 meses antes e o pedido de documentos 60 dias antes" : "cria o card em Aposentadorias futuras com a data do direito; o pré-caso sai do Escritório", lig ? "Registre a análise de direito" : "Informe a data futura do direito")}
     </div>
     <div class="desf-saida ds-enc"><h4>Encerrar</h4><p class="meio-sub">O pré-caso sai da lista Escritório, com o motivo anotado.</p>
       <select class="card-arquivar" aria-label="Encerrar o atendimento: o motivo" onchange="if(this.value){desfechoConfirmarArquivo('${c.id}',this.value);this.value=''}"><option value="">o motivo…${b.linhas.some(l=>l.prazo) ? " (há prazo correndo: não encerre)" : ""}</option>${/* F235 · a isenção de IR é para aposentado: "Já aposentado" não é motivo de arquivá-la */""}${APOS_MOTIVOS.filter(m=>!(m==="Já aposentado" && opcoesSel(c).some(o=>o.o==="IIR"))).map(m=>`<option>${m}</option>`).join("")}</select>
@@ -1057,7 +1057,7 @@ function gerarPcHtml(k){
   const as = (k.precaso||{}).assinados||{}, ok = as.proc && as.contr;
   const caixa = (q, r) => `<label class="pcq-ass"><input type="checkbox" data-pc-ass="${esc(k.id)}|${q}"${as[q]?" checked":""}> ${r}${as[q]?` <span class="meio-sub">${esc(quemQuandoPc(as[q]))}</span>`:""}</label>`;
   return `<div class="pcq-gerar">${caixa("proc", "Procuração assinada")}${caixa("contr", "Contrato assinado")}
-    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
+    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}" data-falta="Marque procuração e contrato"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
     ${/* F1180 · os outros desfechos do atendimento (pedido do Paulo, 10.12.2026): a etapa decorre do desfecho, e a lista do To Do é consequência */""}
     <button class="btn-mini" data-pc-futura="${esc(k.id)}" title="${PC_MOVER_LIGADO ? "enviar a Aposentadorias Futuras" : "registrar a futura (a tarefa vai a 🙏 Aposentadorias Futuras à mão, no To Do)"}, com a data provável do direito e, havendo contribuições a fazer, o plano de pagamentos">Futura<span class="sr-only">: aposentadoria futura</span></button>
     <button class="btn-mini" data-pc-orientar="${esc(k.id)}" title="registrar a orientação prestada; o cliente sai da lista Escritório${PC_MOVER_LIGADO ? "" : " (a tarefa do To Do se conclui à mão)"} e, havendo retorno combinado, nasce a tarefa">Orientar<span class="sr-only">: encerrar como orientação</span></button>

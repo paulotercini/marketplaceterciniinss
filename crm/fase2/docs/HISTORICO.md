@@ -2083,3 +2083,6 @@ Paulo (19.12): aprovou o "botão vira progresso" do vídeo de animações (as ou
 - `comProgresso(bt, texto, fn)` em `00-inicio.js`: trava o botão (sem clique em dobro), troca o texto pelo que está fazendo, `aria-busy`, e uma barra de 2 px corre na base (`.bt-prog`, parada com "reduzir movimento"); ao fim, mesmo com erro, o botão volta como era.
 - Aplicado em Buscar DJEN ("Buscando…", cerca de 20 s), Enviar pela IA ("Enviando…"), Atualizar dossiê ("Atualizando…") e Organizar da anotação rápida ("Organizando…"). Botão novo de ação demorada deve usar o mesmo padrão.
 - Teste: `testes/cadastro/f1377.js`.
+
+## F1378 · v16.21 · botão cinza que explica (19.12.2026)
+Pedido do Paulo (vídeo dos 11 botões): botão desativado troca o rótulo pelo que falta, em cinza tracejado, por `data-falta` (CSS em tema-v10, sem JS; volta sozinho ao reativar). Aplicado: agendamento (Continuar ×2, Agendar), Gerar da anotação do WhatsApp, Criar do pré-caso, Criar caso e Criar aposentadoria futura do desfecho, Ligar da perícia, Liberar da trava; consultas com CPF dizem "cadastre o CPF para consultar". Teste f1378.js.
