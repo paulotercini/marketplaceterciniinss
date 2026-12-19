@@ -1503,3 +1503,9 @@ if(matchMedia("(hover:hover) and (pointer:fine)").matches){
   document.addEventListener("keydown", e=>{ if(e.key === "Escape" && _dica.alvo) dicaEsconder(); }, true);
   document.addEventListener("mouseleave", dicaEsconder);
 }
+
+// F1376 · botão Topo: aparece depois de 600 px de rolagem e sobe a lista (sem animação para quem pede menos movimento)
+(() => { const m = document.getElementById("principal"), b = document.getElementById("topo-bt"); if(!m || !b) return;
+  m.addEventListener("scroll", () => { b.hidden = m.scrollTop < 600; }, {passive:true});
+  b.addEventListener("click", () => { m.scrollTo({top:0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); });
+})();

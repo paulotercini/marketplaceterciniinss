@@ -4746,7 +4746,7 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
 .hon-vencidos .pzc-sub>.hon-nota{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @container (max-width:440px){
   .app #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) auto auto}
-  #conteudo-meio .md-lin>:is(.pzc-nat,.pzc-quem,.md-mais,span:empty){display:none}
+  #conteudo-meio .md-lin>:is(.pzc-nat,.pzc-quem,.md-mais,span:empty:not(.pzc-dia)){display:none}   /* F1376 · o dia vazio (sem data) guarda a coluna; sem ele o nome caía na coluna de 48 px */
   .app.celular #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) 22px auto auto}
   .app.celular #conteudo-meio .md-lin>.pzc-quem{display:inline-flex}
   #conteudo-meio .md-lin .pzc-t{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -5058,6 +5058,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
    ser o escrito. Ícone na ponta: (altura − ícone) / 2, concêntrico com a curva. Raio da pílula = altura / 2. */
 :root{--ponta-k:.1073}
 .fab-sug{padding-left:calc((36px - 1em) / 2);padding-right:calc(14px + 36px * var(--ponta-k))}
+.topo-bt{padding-left:calc((36px - 16px) / 2);padding-right:calc(14px + 36px * var(--ponta-k))}
 .zag-pilula{padding-left:calc((38px - 20px) / 2 - 1px);padding-right:calc(14px + 38px * var(--ponta-k))}
 .fchip{padding-left:calc(12px + 25px * var(--ponta-k));padding-right:calc(12px + 25px * var(--ponta-k))}
 .zl-chip,.zl-sel{padding-left:calc(10px + 26px * var(--ponta-k));padding-right:calc(10px + 26px * var(--ponta-k))}

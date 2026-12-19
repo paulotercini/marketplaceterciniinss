@@ -1300,6 +1300,12 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     box-shadow:var(--sombra-janela)}
   @media (hover:hover) and (pointer:fine){.fab-sug:hover{background:var(--p-laranja-37)}}
   .app.celular ~ .fab-sug{bottom:120px}
+  /* F1376 · Topo: preso ao pé da lista enquanto ela rola; no celular, acima da barra de baixo */
+  .topo-bt{position:sticky;bottom:16px;z-index:calc(var(--z-pagina) + 2);display:flex;align-items:center;gap:6px;width:max-content;margin:12px auto 0;
+    height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--borda);background:var(--branco);color:var(--texto);font:inherit;font-size:13px;font-weight:600;
+    box-shadow:var(--sombra-janela);cursor:pointer}
+  .topo-bt[hidden]{display:none}
+  .app.celular .topo-bt{bottom:calc(72px + env(safe-area-inset-bottom))}
   .app.celular.detalhe-aberto ~ .fab-sug{bottom:130px}
   .app.celular.zap-conv-aberta ~ .fab-sug{bottom:calc(132px + env(safe-area-inset-bottom))}
   /* F422 · no WhatsApp do celular os flutuantes se juntam num botão só, e o aviso sobe acima do campo de escrever */
@@ -2648,7 +2654,9 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     .app.celular .lapis,.app.celular .olho,.app.celular .apaga,.app.celular .crps-est{
       min-width:38px;min-height:38px}
     /* uma tela por vez: a lista OU a ficha, nunca as duas */
-    .app.celular .meio{padding:10px 12px 78px;grid-column:1}
+    .app.celular .meio{padding:10px 12px 192px;grid-column:1}   /* F1376 · a última linha sobe acima dos três flutuantes */
+    .app.celular .meio-topo:not(:has(#topo-extra:not(:empty))){flex-wrap:nowrap}   /* F1376 · título longo encurta; o ⋯ fica na linha */
+    .app.celular .meio-topo h1{min-width:0}
     .app.celular.detalhe-aberto .meio{display:none}
     .app.celular .detalhe{grid-column:1}
     .app.celular.detalhe-aberto .detalhe{display:flex;flex-direction:column}
@@ -7830,7 +7838,7 @@ html[data-tema="v10"] :is(.md-lin>.md-acao,.per-lin>.per-acao,.adr-bt.hon-acao){
 .hon-vencidos .pzc-sub>.hon-nota{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @container (max-width:440px){
   .app #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) auto auto}
-  #conteudo-meio .md-lin>:is(.pzc-nat,.pzc-quem,.md-mais,span:empty){display:none}
+  #conteudo-meio .md-lin>:is(.pzc-nat,.pzc-quem,.md-mais,span:empty:not(.pzc-dia)){display:none}   /* F1376 · o dia vazio (sem data) guarda a coluna; sem ele o nome caía na coluna de 48 px */
   .app.celular #conteudo-meio .md-lista>.md-lin.md-lin{grid-template-columns:48px minmax(0,1fr) 22px auto auto}
   .app.celular #conteudo-meio .md-lin>.pzc-quem{display:inline-flex}
   #conteudo-meio .md-lin .pzc-t{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -8142,6 +8150,7 @@ html[data-tema="v10"] .db>.db-cab .db-mais{margin-left:auto;min-height:32px}@med
    ser o escrito. Ícone na ponta: (altura − ícone) / 2, concêntrico com a curva. Raio da pílula = altura / 2. */
 :root{--ponta-k:.1073}
 .fab-sug{padding-left:calc((36px - 1em) / 2);padding-right:calc(14px + 36px * var(--ponta-k))}
+.topo-bt{padding-left:calc((36px - 16px) / 2);padding-right:calc(14px + 36px * var(--ponta-k))}
 .zag-pilula{padding-left:calc((38px - 20px) / 2 - 1px);padding-right:calc(14px + 38px * var(--ponta-k))}
 .fchip{padding-left:calc(12px + 25px * var(--ponta-k));padding-right:calc(12px + 25px * var(--ponta-k))}
 .zl-chip,.zl-sel{padding-left:calc(10px + 26px * var(--ponta-k));padding-right:calc(10px + 26px * var(--ponta-k))}
@@ -8563,7 +8572,7 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:n
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.18</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.19</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -8647,6 +8656,8 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:n
     </div>
     <div class="meio-sub" id="sub-lista"></div>
     <div id="conteudo-meio"></div>
+    <!-- F1376 · lista longa: volta ao topo sem rolar de volta (ideia do reel, Paulo 19.12.2026) -->
+    <button type="button" class="topo-bt" id="topo-bt" hidden aria-label="Voltar ao topo da lista" title="voltar ao topo da lista"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Topo</button>
   </main>
   <aside class="detalhe" id="detalhe"></aside>
 </div>
@@ -10176,6 +10187,12 @@ if(matchMedia("(hover:hover) and (pointer:fine)").matches){
   document.addEventListener("keydown", e=>{ if(e.key === "Escape" && _dica.alvo) dicaEsconder(); }, true);
   document.addEventListener("mouseleave", dicaEsconder);
 }
+
+// F1376 · botão Topo: aparece depois de 600 px de rolagem e sobe a lista (sem animação para quem pede menos movimento)
+(() => { const m = document.getElementById("principal"), b = document.getElementById("topo-bt"); if(!m || !b) return;
+  m.addEventListener("scroll", () => { b.hidden = m.scrollTop < 600; }, {passive:true});
+  b.addEventListener("click", () => { m.scrollTo({top:0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); });
+})();
 const FOLGA_INCREMENTAL = 2*60000, CARGA_CHEIA_A_CADA = 7*864e5;
 const levar = async tabela => { const ks = Object.keys(tabela);
   const vs = await Promise.all(ks.map(k=>tabela[k]())); return Object.fromEntries(ks.map((k,i)=>[k,vs[i]])); };
@@ -25592,7 +25609,7 @@ function pintarClientesTodos(){
     <span><em class="cli-sit-t ${cl}">${rot}</em> · `)(situacaoDaLista(c))}${cpfMascarado(c.cpf)}${c.telefone?` · ${esc(fmtTelBR(c.telefone))}`:""}${_cliSemTel && temCasoAberto(c)?` · <em class="cli-aberto">caso aberto</em>`:""}</span></span></button>${_cliSemTel
       ? `<span class="cli-tel-form"><input data-tel="${c.id}" inputmode="tel" placeholder="(16) 9____-____" aria-label="telefone de ${esc(c.nome)}">
          <button type="button" class="btn-mini" data-salvatel="${c.id}">Guardar</button></span>` : ""}</li>`; }).join("")
-    || `<li class="meio-sub">Ninguém com “${esc(_cliFiltro)}”.</li>`;
+    || `<li class="meio-sub">${_cliFiltro.trim() ? `Ninguém com “${esc(_cliFiltro)}”.` : _cliSemTel ? "Todos os clientes têm telefone." : "Nenhum cliente nesta lista."}</li>`;   // F1376
   document.getElementById("cli-todos-n").textContent = achados.length > MAX
     ? `Mostrando ${MAX} de ${achados.length}: escolha a letra ou digite mais para achar.` : (_cliLetra && !q ? `${achados.length} na letra ${_cliLetra}.` : "");
   l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>abrirFicha(b.dataset.cli));
