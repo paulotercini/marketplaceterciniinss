@@ -2052,3 +2052,11 @@ Pedido do Paulo (19.12): checagem geral com as skills do repositório (ui-ux-pro
 
 - `crm/fase2/app.html` é o CRM inteiro; ao mudar, copie para `docs/crm/index.html` (o deploy confere com `cmp`).
 - **Botão e selo em pílula** (raio = altura ÷ 2, regra do Paulo, 16.12.2026): texto na ponta = preenchimento escrito + 0,1073 × altura; ícone na ponta concêntrico, (altura − ícone) ÷ 2. Pílula nova entra no bloco `--ponta-k` do fim de `tema-v10.css` com `calc(Ppx + Hpx * var(--ponta-k))`; o `f839.js` barra a que ficar fora.
+
+## F1374 · Geral: Claude do caso com pedido livre e resposta no CRM, lendo WhatsApp e Drive (19.12.2026, v16.17, conector 0.12.0)
+
+Pedido do Paulo: pedir o que quiser ao Claude dentro do caso, sem baixar documento nem configurar conector, com o Claude usando CRM, WhatsApp, agenda e Drive para o parecer.
+- Caixa ✦ Claude (menuClaude, 13-ficha.js): campo livre "Pedir" e "aqui no CRM" como padrão (a escolha guardada em crm_claude_onde continua valendo); os cinco pedidos prontos seguem; a ajuda do conector aparece apenas para navegador e aplicativo; trocar onde abrir mantém o texto. "Registrar o atendimento" aqui no CRM usa o campo como relato.
+- mcp-crm 0.12.0: ferramenta de leitura documentos_drive (caso_id ou cliente_id, assunto) chama o leitor do Drive (drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e DRIVE_LEITOR_TOKEN): até 6 PDFs da pasta "Nome #CPF", os do assunto primeiro, 4 mil caracteres de OCR cada.
+- caso_claude: LEITURA ganhou conversas_whatsapp, ler_conversa_whatsapp e documentos_drive; o SISTEMA lista as fontes e manda ler todas em parecer. Continua apenas leitura.
+- Limite: o leitor do Drive devolve 6 arquivos e 4 mil caracteres de cada (ampliar exige reimplantar o Apps Script na conta do Drive).

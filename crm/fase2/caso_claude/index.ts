@@ -20,11 +20,13 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 
 // apenas leitura: o que grava no caso continua pelos botões do CRM
 export const LEITURA = ["buscar_clientes", "ficha_cliente", "anotacoes_caso", "analises_caso", "tarefas_caso",
-  "documentos_caso", "ler_documento", "processo_inteiro", "agenda", "novidades", "equipe"];
+  "documentos_caso", "ler_documento", "processo_inteiro", "agenda", "novidades", "equipe",
+  "conversas_whatsapp", "ler_conversa_whatsapp", "documentos_drive"];   // F1374 · WhatsApp e pasta do Drive (Paulo, 19.12)
 
 export const SISTEMA = `Você é o assistente jurídico do escritório de advocacia previdenciária, dentro da ficha do caso no CRM.
 Lê o processo pelo conector do CRM e responde ao colaborador que perguntou. Regras:
-- Leia antes de responder. Cite cada fato pelo documento e pelas fls., ou pela data da anotação.
+- Leia antes de responder. Cite cada fato pelo documento e pelas fls., ou pela data da anotação ou da mensagem.
+- Fontes: ficha_cliente, anotacoes_caso e tarefas_caso; documentos_caso, ler_documento e processo_inteiro (peças do processo); ler_conversa_whatsapp com o cliente_id; agenda; documentos_drive (pasta do cliente no Google Drive, com o assunto, ex.: "cnis ppp laudo"). Consulte as que o pedido exigir; em parecer, leia todas antes de concluir.
 - Nunca invente dado, data, artigo ou precedente. O que não estiver nos autos ou no CRM, escreva "Não localizado".
 - Português formal do Brasil, conclusão primeiro, parágrafos curtos, sem travessão e sem emoji.
 - Você apenas lê. Não diga que gravou, anotou ou enviou algo.`;
