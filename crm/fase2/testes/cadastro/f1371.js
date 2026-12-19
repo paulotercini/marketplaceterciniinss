@@ -49,7 +49,7 @@ const T = {
   const ass = t.find(x => x.t.startsWith("Assumir"));
   conf("gestor no celular: Assumir à vista no topo da conversa da colega", ass && ass.dir <= 390);
   conf("nenhum controle do topo sai da tela", t.every(x => x.dir <= 391));
-  conf("a situação “não abriu” cabe sem corte", t.some(x => /Meissa · não abriu$/.test(x.t) && !x.cortado));
+  conf(`a situação “com Meissa · não abriu” cabe sem corte (${JSON.stringify(t.filter(x => /Meissa/.test(x.t)))})`, t.some(x => /^com Meissa · não abriu$/.test(x.t) && !x.cortado));
   conf("“Sem cliente vinculado” não ocupa o topo do celular", !t.some(x => x.t === "Sem cliente vinculado"));
   await p.evaluate(() => document.querySelector(".zt-mais").open = true);
   conf("Vincular continua no ⋯", (await p.textContent(".zt-mais .zt-menu")).includes("Vincular"));

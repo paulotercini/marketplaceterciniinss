@@ -339,7 +339,7 @@ function dadosDaConversaZap(c){
   const deOutro = !!at && at.id!==eu.id, s = setorDe(c), r = retornoDe(c);
   const igual = !!cli && !c.contato_nome && nomeDaConversa(c)===cli.nome && !representadosDe(cli, String(c.telefone||"").replace(/\D/g,"").slice(-8)).length;
   return { sub: `             <span class="zt-fala${igual?" zt-fala-igual":""}">${clienteDaLinha(c)}</span>
-             ${at?(v=>`<span class="zt-atend zt-sit">Atendendo: <b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
+             ${at?(v=>`<span class="zt-atend zt-sit"><span class="zt-ia-l">Atendendo: </span><span class="zt-com">com </span><b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
                    ?` <span class="zt-viu">· viu às ${horaSP(c.atendente_viu_em)}</span>`
                    :` <span class="zt-viu nao" title="ainda não abriu a mensagem das ${horaSP(c.ultima_entrada_em)}">· <span class="zt-ia-l">ainda </span>não abriu<span class="zt-ia-l"> a mensagem das ${horaSP(c.ultima_entrada_em)}</span></span>`):""}</span>`)(vistoZap(c))
                  :`<span class="zt-ninguem zt-sit">${(m=>m?`<span class="zt-ia-l">Sem atendente · </span>IA <span class="zt-ia-l">respondeu </span>${diaZap(m.criado_em)==="hoje"?"":diaZap(m.criado_em)+" "}às ${horaSP(m.criado_em)}`:"Sem atendente")(c.id===zapAberta && zapMsgs.findLast(m=>m.direcao==="saida" && m.por_bot))}</span>`}
