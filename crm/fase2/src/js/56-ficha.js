@@ -34,6 +34,8 @@ function gdCampos(c){
   const inp = (campo, rot, val, o="") => `<label class="gd-c${!val && CAD_PRECISA.includes(campo==="logradouro" ? "endereco" : campo) ? " gd-falta" : ""}"><span>${rot}</span><input data-gd="${campo}" value="${esc(val||"")}" ${o}></label>`;
   const ec = CAD_CAMPOS.estado_civil;
   const contrato = ["contrato","termo"].includes(_gd.chave) ? `<p class="gd-esp">Espécie: <b>${esc(esp||"a definir")}</b> <span class="meio-sub">(vem do caso)</span></p>` : "";
+  const fase = _gd.chave==="contrato" && variantePorEspecie(esp)==="incapacidade" ? `<label class="gd-c gd-larga"><span>Fase do contrato</span><select data-gd="contrato_fase">
+      <option value="">INSS, recurso administrativo e judicial</option><option value="inss"${(c.campos||{}).contrato_fase==="inss"?" selected":""}>Só a fase do INSS (B31)</option></select></label>` : "";
   const ajuste = _gd.chave==="contrato" ? `<label class="gd-c gd-larga"><span>Ajuste de honorários (disposição expressa em contrário)</span>
       <textarea data-gd="ajuste" rows="3">${esc(honorAjusteDe(c, esp))}</textarea></label>` : "";
   const decl = (c.campos||{}).declarante || {};
@@ -55,7 +57,7 @@ function gdCampos(c){
     <div class="gd-par">${inp("numero","Número",v.numero, 'id="end-numero"')}${inp("complemento","Complemento",v.complemento, 'id="end-complemento"')}</div>
     <div class="gd-par">${inp("bairro","Bairro",v.bairro, 'id="end-bairro"')}${inp("cidade","Cidade",v.cidade, 'id="end-cidade"')}
       <label class="gd-c${!v.uf ? " gd-falta" : ""}"><span>UF</span><select data-gd="uf" id="end-uf"><option value="">UF</option>${UFS.map(u=>`<option${v.uf===u?" selected":""}>${u}</option>`).join("")}</select></label></div>
-    ${ajuste}${outros}${terceiro}`;
+    ${fase}${ajuste}${outros}${terceiro}`;
 }
 // repinta os campos e a folha da aba; a folha editada à mão só se refaz por pedido (Refazer)
 function gdRefazer(descartar){
@@ -90,6 +92,11 @@ async function gdGravar(campo, el){
     aj[variantePorEspecie(esp)] = v;
     if(!await gravarCamposCli(c, {honor_ajuste:aj})) return;
     return gdDepois("Ajuste de honorários guardado", ()=>gravarCamposCli(c, {honor_ajuste:antes}));
+  }
+  if(campo==="contrato_fase"){
+    const antes = (c.campos||{}).contrato_fase || "";
+    if(antes===v || !await gravarCamposCli(c, {contrato_fase:v})) return;
+    return gdDepois("Fase do contrato guardada", ()=>gravarCamposCli(c, {contrato_fase:antes}));
   }
   if(campo==="termo_outros"){
     const antes = (c.campos||{}).termo_outros || "";
