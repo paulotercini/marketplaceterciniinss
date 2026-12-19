@@ -250,6 +250,16 @@ const TF = "f0000000-0000-0000-0000-000000000001";
   const dr = await call("documentos_drive", { caso_id: CASO, assunto: "CNIS, ppp" });
   conf("documentos_drive lê a pasta do cliente pelo CPF, com o assunto como prioridade", dr.includes("CNIS.pdf") && dr.includes("Empresa Ficta")
     && dr.includes("01/12/2026") && pedidoDrive?.cpf === "12345678909" && pedidoDrive?.prioridade === "cnis|ppp" && pedidoDrive?.token === "tok-drive");
+  globalThis.fetch = ((u: any, o?: any) => {
+    if (!String(u).includes("drive-teste")) return orig(u, o);
+    pedidoDrive = JSON.parse(o.body);
+    return Promise.resolve(new Response(JSON.stringify(pedidoDrive.listar ? { pasta: "Cliente Teste #00000000000", arquivos: [{ id: "abcdefghij12", nome: "PPP.pdf", subpasta: "INSS", modificado: "2026-11-02" }] }
+      : { pasta: "Cliente Teste #00000000000", documentos: [{ nome: "PPP.pdf", modificado: "2026-11-02", texto: "Ruído 92 dB" }] })));
+  }) as typeof fetch;
+  const ls = await call("documentos_drive", { cliente_id: CLI, listar: true });
+  conf("documentos_drive lista a pasta com id e subpasta", ls.includes("id:abcdefghij12 · INSS/PPP.pdf · 02/11/2026") && pedidoDrive.listar === true);
+  const um = await call("documentos_drive", { cliente_id: CLI, arquivos: ["abcdefghij12"] });
+  conf("documentos_drive lê o arquivo escolhido pelo id", um.includes("Ruído 92 dB") && JSON.stringify(pedidoDrive.ids) === '["abcdefghij12"]');
   globalThis.fetch = orig; Deno.env.delete("DRIVE_LEITOR_URL"); Deno.env.delete("DRIVE_LEITOR_TOKEN");
 }
 const ag2 = await call("agenda", {});

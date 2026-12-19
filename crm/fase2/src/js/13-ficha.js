@@ -198,7 +198,7 @@ const CLAUDE_ACOES = [
 ];
 // F1374 · pedido livre e resposta aqui no CRM como padrão (Paulo, 19.12): o Claude do caso lê a ficha, os
 // documentos, o WhatsApp, a agenda e a pasta do Drive pelo conector, sem baixar arquivo nem configurar nada
-const CLAUDE_FONTES = (k)=>`Caso ${k.id} (cliente_id ${k.cliente_id}). Leia pelo conector CRM Tercini o que o pedido exigir: ficha_cliente, anotacoes_caso, tarefas_caso, documentos_caso e processo_inteiro, ler_conversa_whatsapp (cliente_id), agenda e documentos_drive (pasta do cliente no Google Drive, com o assunto, ex.: cnis ppp laudo).`;
+const CLAUDE_FONTES = (k)=>`Caso ${k.id} (cliente_id ${k.cliente_id}). Leia pelo conector CRM Tercini o que o pedido exigir: ficha_cliente, anotacoes_caso, tarefas_caso, documentos_caso e processo_inteiro, ler_conversa_whatsapp (cliente_id), agenda e documentos_drive (pasta do cliente no Google Drive: listar e depois ler os arquivos).`;
 function menuClaude(casoId){
   const k = D.casoPorId.get(casoId); if(!k) return;
   const onde = ler("crm_claude_onde") || "crm", fora = onde!=="crm";

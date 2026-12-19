@@ -2060,3 +2060,10 @@ Pedido do Paulo: pedir o que quiser ao Claude dentro do caso, sem baixar documen
 - mcp-crm 0.12.0: ferramenta de leitura documentos_drive (caso_id ou cliente_id, assunto) chama o leitor do Drive (drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e DRIVE_LEITOR_TOKEN): até 6 PDFs da pasta "Nome #CPF", os do assunto primeiro, 4 mil caracteres de OCR cada.
 - caso_claude: LEITURA ganhou conversas_whatsapp, ler_conversa_whatsapp e documentos_drive; o SISTEMA lista as fontes e manda ler todas em parecer. Continua apenas leitura.
 - Limite: o leitor do Drive devolve 6 arquivos e 4 mil caracteres de cada (ampliar exige reimplantar o Apps Script na conta do Drive).
+
+## F1375 · Geral: leitor do Drive com listagem da pasta e leitura integral (19.12.2026, v16.18, conector 0.13.0)
+
+Paulo (19.12): "vamos reinstalar" o leitor do Drive para o Claude do CRM ler a pasta inteira.
+- drive_leitor/Code.gs: { listar: true } devolve todos os PDFs (até 300, 5 níveis) com id, subpasta e data; { ids } lê os arquivos escolhidos, apenas os da pasta do cliente, até 40 mil caracteres somados; o modo antigo (6 arquivos, 4 mil caracteres) segue igual para o zap_assistente. Cache do OCR guarda até 40 mil caracteres (chave tx2). Teste: testes/funcoes/drive_leitor.test.mjs.
+- mcp-crm 0.13.0: documentos_drive com listar e arquivos; com o script antigo, listar avisa que falta reinstalar.
+- Reinstalação: Apps Script na conta dona da pasta Processos, colar o Code.gs e "Gerenciar implantações > editar > Nova versão" (mesmo /exec, segredos inalterados).
