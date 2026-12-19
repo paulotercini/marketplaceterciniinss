@@ -42,7 +42,7 @@ A migração nem sempre preserva todos os dados. Cabe ao INSS solicitar fonte pr
 
 ## 11. Cenário 10 — Empresa extinta sem formulário
 
-Aceita prova testemunhal e perícia indireta. Súmula 198 TFR e Tema 1031 STJ.
+Aceita prova testemunhal e perícia indireta. Súmula 198 TFR. O registro adverso do Tema 1031/STJ, superado pelo Tema 1209/STF, fica só em JURISPRUDENCIA-E-REFUTACAO.md, por não ter ligação com este cenário (auditoria 12/12/2026).
 
 ## 12. Documentos essenciais
 

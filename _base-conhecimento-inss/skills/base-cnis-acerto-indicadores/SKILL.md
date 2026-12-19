@@ -268,7 +268,7 @@ Detalhamento operacional dos RAC em `references/RAC-FORMULARIOS-2026.md`.
 3. Cruzar com as remunerações mensais do CNIS para confirmar se houve pagamento ou benefício previdenciário no mesmo período.
 4. Classificar cada afastamento em Grupo A (remunerado, mantém tempo), Grupo B (com benefício previdenciário, mantém qualidade), Grupo C (sem remuneração e sem benefício, NÃO CONTA para tempo de contribuição).
 5. Emitir alerta claro para o advogado, período a período do Grupo C, com o total consolidado de meses e dias que o INSS descartará.
-6. Avaliar as ações cabíveis. complementação de contribuição, indenização de contribuições em atraso (art. 45-A Lei 8.212), impugnação do código na RAIS quando lançado errado, requerimento expresso de cômputo do período em auxílio-doença intercalado (Tema 998/STJ), adaptação da estratégia de aposentadoria e da DER planejada.
+6. Avaliar as ações cabíveis. complementação de contribuição, indenização de contribuições em atraso (art. 45-A Lei 8.212), impugnação do código na RAIS quando lançado errado, requerimento expresso de cômputo do período em auxílio-doença intercalado (art. 55, II, Lei 8.213/91 e Tema 1125/STF; auditoria 12/12/2026), adaptação da estratégia de aposentadoria e da DER planejada.
 
 **Formato padrão do alerta pró-segurado.**
 

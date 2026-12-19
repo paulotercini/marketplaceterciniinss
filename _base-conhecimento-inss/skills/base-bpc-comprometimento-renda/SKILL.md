@@ -162,7 +162,7 @@ O instrumento do comprometimento de renda é DECISIVO. Estratégia em 5 passos.
 
 **Passo 4.** Calcular a renda per capita FAMILIAR APÓS as deduções. Se ficar abaixo de 1/4 do SM, há direito ao BPC pela presunção absoluta de miserabilidade do Tema 185/STJ.
 
-**Passo 5.** Se ainda assim ficar entre 1/4 e 1/2 do SM, sustentar o direito pelo Tema 27/STF e pelo Tema 185/STJ, que admitem outros meios de prova da miserabilidade, somados à demonstração concreta de despesas. O Tema 122/TNU é tese adversa, porque torna relativa a presunção abaixo de 1/4 [NÃO CONFIRMADO]; o segurado responde com a presunção absoluta do Tema 185/STJ (auditoria 03/10/2026).
+**Passo 5.** Se ainda assim ficar entre 1/4 e 1/2 do SM, sustentar o direito pelo Tema 27/STF e pelo Tema 185/STJ, que admitem outros meios de prova da miserabilidade, somados à demonstração concreta de despesas. O Tema 122/TNU é tese adversa, porque torna relativa a presunção abaixo de 1/4 (tese conferida no MCP Iurisprudencia, PEDILEF 5000493-92.2014.4.04.7002) (auditoria 12/12/2026); o segurado responde com a presunção absoluta do Tema 185/STJ (auditoria 03/10/2026).
 
 ### Quando a renda per capita está acima de 1/2 do SM
 
@@ -245,7 +245,7 @@ Esta skill deve ser acionada EM CONJUNTO com.
 4. Comparar valor efetivo vs valor padrão da tabela do INSS.
 5. Marcar corretamente cada campo do requerimento (Renda Comprometida, Uso Contínuo, Negativa do Poder Público).
 6. Recalcular renda per capita APÓS as deduções aceitas.
-7. Aplicar Tema 27/STF + Tema 185/STJ se a renda permanecer entre 1/4 e 1/2 do SM. O Tema 122/TNU é tese adversa (presunção relativa abaixo de 1/4) [NÃO CONFIRMADO] (auditoria 03/10/2026).
+7. Aplicar Tema 27/STF + Tema 185/STJ se a renda permanecer entre 1/4 e 1/2 do SM. O Tema 122/TNU é tese adversa (presunção relativa abaixo de 1/4) (tese conferida no MCP Iurisprudencia, PEDILEF 5000493-92.2014.4.04.7002) (auditoria 12/12/2026) (auditoria 03/10/2026).
 8. Solicitar laudo social do CRAS quando necessário.
 
 ## ALERTA CRÍTICO DE ATUALIZAÇÃO

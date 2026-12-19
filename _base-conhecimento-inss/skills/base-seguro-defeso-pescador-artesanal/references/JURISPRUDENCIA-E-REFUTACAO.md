@@ -50,7 +50,7 @@ Refutação. Reativar RGP retroativamente. Em sede judicial, comprovar continuid
 
 Argumento adversário. Somente o marido tem RGP.
 
-Refutação. Perspectiva de gênero. Tema 327 TNU. Regime de economia familiar estende à pescadora.
+Refutação. Perspectiva de gênero (Resolução CNJ 492/2023) e, por analogia, a Súmula 6/TNU para o documento do cônjuge pescador; o Tema 327/TNU só alcança o documento que qualifica o cônjuge como empregado rural (auditoria 12/12/2026). Regime de economia familiar estende à pescadora.
 
 ### Argumento 4 — Zona de defeso incerta
 

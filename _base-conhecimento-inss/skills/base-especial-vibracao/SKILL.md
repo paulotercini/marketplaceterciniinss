@@ -1,7 +1,9 @@
 ---
 name: base-especial-vibracao
-description: "Base de teses pró-segurado sobre vibração em aposentadoria especial. Use SEMPRE que mencionar vibração, vibração ocupacional, vibração de corpo inteiro, VCI, vibração mão-braço, VMB, motorista de caminhão, caminhoneiro, motorista de ônibus, tratorista, operador de máquina pesada, britadeira, retroescavadeira, rompedor, motosserra, bate-estacas, Parecer 00212/2024 CONJUR-MTP, NHO-09, NHO-10, ISO 2631, ISO 5349, Fundacentro, A(8), aren, VDV, Anexo 8 NR-15, Decreto 2.172/97, Decreto 3.048/99 Anexo IV, IAC 5 TRF4, Tema 298 TNU, Tema 211 TNU, Tema 213 TNU, Tema 1090 STJ, dosimetria vibração, limites de exposição, Frederico Amado, Hugo Goes, Fábio Zambitte, Wladimir Novaes, IBDP. Traz critérios metrológicos, refutação de exigência indevida e roteiro pró-segurado. NÃO use para ruído, químicos ou biológicos. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria e base-especial-epi."
+description: "Base de teses pró-segurado sobre vibração em aposentadoria especial. Use SEMPRE que mencionar vibração, vibração ocupacional, vibração de corpo inteiro, VCI, vibração mão-braço, VMB, motorista de caminhão, caminhoneiro, motorista de ônibus, tratorista, operador de máquina pesada, britadeira, retroescavadeira, rompedor, motosserra, bate-estacas, Parecer 00212/2024 CONJUR-MTP, NHO-09, NHO-10, ISO 2631, ISO 5349, Fundacentro, A(8), aren, VDV, Anexo 8 NR-15, Decreto 2.172/97, Decreto 3.048/99 Anexo IV, IAC 5 TRF4, Tema 211 TNU, Tema 213 TNU, Tema 1090 STJ, dosimetria vibração, limites de exposição, Frederico Amado, Hugo Goes, Fábio Zambitte, Wladimir Novaes, IBDP. Traz critérios metrológicos, refutação de exigência indevida e roteiro pró-segurado. NÃO use para ruído, químicos ou biológicos. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria e base-especial-epi."
 ---
+
+<!-- Tema 298 TNU retirado da description, por não tratar de vibração (auditoria 12/12/2026). -->
 
 # Base Temática. Vibração em Aposentadoria Especial
 

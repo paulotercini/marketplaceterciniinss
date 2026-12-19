@@ -43,7 +43,7 @@ Primeiro, segurado preso antes de 18/01/2019, vigência da MP 871/2019 (auditori
 
 Segundo, segurado desempregado preso. Em prisão anterior à MP 871/2019, a ausência de renda atende o critério (Tema 896/STJ); em prisão posterior, vale a média dos 12 meses, e sem salário de contribuição no período há baixa renda (art. 383, §5º, da IN 128/2022) (auditoria 03/10/2026, retirado o REsp 2.240.220, que integra o Tema 1421/STJ).
 
-Terceiro, segurado com renda ligeiramente acima do teto. O Tema 1162/STJ admite flexibilizar só em prisão anterior à MP 871/2019 com excesso ínfimo e a veda depois, salvo falta de correção anual do limite (auditoria 03/10/2026, retirado o Tema 896/STJ, que trata da renda zero do desempregado).
+Terceiro, segurado com renda ligeiramente acima do teto. O Tema 1162/STJ admite flexibilizar o excesso ínfimo em prisão anterior à MP 871/2019 (item i). Depois da MP 871/2019, o item (ii) veda a flexibilização, salvo falta de correção anual do limite. A modulação (item iii) restringe essa vedação às prisões ocorridas a partir de 27/11/2024. A vedação não alcança as prisões entre a MP 871/2019 e 26/11/2024, de modo que nelas se sustenta a flexibilização do excedente ínfimo, e o item (iv) impede a devolução de valores pagos por decisão judicial anterior a 27/11/2024. Acórdão de 12/11/2025, DJe 19/11/2025, com RE pendente vinculado ao Tema 1017/STF (auditoria 03/10/2026, retirado o Tema 896/STJ, que trata da renda zero do desempregado; auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores].
 
 Quarto, segurado em regime fechado com progressão posterior. Direito adquirido à manutenção do benefício (segundo corrente pró-dependente).
 
@@ -61,7 +61,7 @@ Primeiro, verificar data da prisão para definir regime aplicável (antes ou dep
 
 Segundo, em segurado desempregado, invocar o Tema 896/STJ se a prisão for anterior à MP 871/2019, e o art. 383, §5º, da IN 128/2022 se posterior (auditoria 03/10/2026).
 
-Terceiro, em renda ligeiramente acima, invocar o Tema 1162/STJ só em prisão anterior à MP 871/2019 com excesso ínfimo (auditoria 03/10/2026, retirado o Tema 896/STJ, que trata da renda zero do desempregado).
+Terceiro, em renda ligeiramente acima, invocar o Tema 1162/STJ em prisão anterior à MP 871/2019 ou, pela modulação do item (iii), em prisão ocorrida até 26/11/2024, com excesso ínfimo (auditoria 03/10/2026, retirado o Tema 896/STJ, que trata da renda zero do desempregado; auditoria 12/12/2026).
 
 Quarto, em progressão de regime, invocar direito adquirido e manutenção do benefício.
 

@@ -34,7 +34,7 @@ Ruído (Tema 174 TNU, Tema 317 TNU, Enunciado 13 CRPS revisado 12/2024). EPI (Te
 
 Conversão de tempo especial em comum até 13/11/2019 (Tema 422 STJ, Súmula 50 TNU).
 
-Categoria profissional pré-1995 (Súmula 198 TFR, Decretos 53.831/64 e 83.080/79).
+Categoria profissional pré-1995 (Decretos 53.831/64 e 83.080/79); rol exemplificativo provado por perícia (Súmula 198/TFR) (auditoria 12/12/2026).
 
 Motociclista (Lei 12.997/2014, NR-16 Anexo V, Portaria MTE 2.021/2025).
 
@@ -72,7 +72,7 @@ ADI 3931 STF (presunção do NTEP).
 
 Art. 86 Lei 8.213/91. Anexo III Decreto 3.048/99 (caráter exemplificativo).
 
-Tema 416 STJ (benefício devido ainda que mínima a lesão; Anexo III exemplificativo). Súmula 88 TNU (limitação ainda que leve enseja concessão, 17/04/2024). Súmula 89 TNU (limite negativo, sem redução nem maior esforço não há benefício, 17/04/2024). Tema 201 TNU (contribuinte individual não faz jus ao B94, regra geral com exceção jurisprudencial no período de graça). Súmula 89 STJ (ação acidentária prescinde do exaurimento da via administrativa). Tema 862 STJ (termo inicial do B94, dia seguinte à cessação do B31). Art. 31 da Lei 8.213/91 (integração ao salário-de-benefício). Súmula 507 STJ (acumulação para B94 com lesão e aposentadoria anteriores a 11/11/1997). Citações conferidas na auditoria de 11/07/2026.
+Tema 416 STJ (benefício devido ainda que mínima a lesão; o nível do dano e o grau do maior esforço não interferem na concessão) (auditoria 12/12/2026, retirada a atribuição ao tema do caráter exemplificativo do Anexo III, que a tese não enuncia) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STJ-TEMA-416]. Súmula 88 TNU (limitação ainda que leve enseja concessão, 17/04/2024). Súmula 89 TNU (limite negativo, sem redução nem maior esforço não há benefício, 17/04/2024). Tema 201 TNU (contribuinte individual não faz jus ao B94, regra geral com exceção jurisprudencial no período de graça). Súmula 89 STJ (ação acidentária prescinde do exaurimento da via administrativa). Tema 862 STJ (termo inicial do B94, dia seguinte à cessação do B31). Art. 31 da Lei 8.213/91 (integração ao salário-de-benefício). Súmula 507 STJ (acumulação para B94 com lesão e aposentadoria anteriores a 11/11/1997). Citações conferidas na auditoria de 11/07/2026.
 
 Vedação a contribuintes individuais e facultativos pelo art. 18 §1º Lei 8.213/91.
 

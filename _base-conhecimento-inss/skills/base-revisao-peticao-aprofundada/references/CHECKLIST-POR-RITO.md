@@ -39,7 +39,7 @@ Vara Federal Comum. Skills relevantes. `base-rito-ordinario-trf`.
 
 - [ ] Endereçamento à Vara Federal competente.
 - [ ] Valor da causa acima de 60 SM ou matéria que exige rito ordinário.
-- [ ] Reexame necessário (Súmula 490/STJ) considerado.
+- [ ] Reexame necessário considerado (art. 496, § 3º, I, CPC; Súmula 490/STJ mitigada pelo Tema 1081/STJ na previdenciária) (auditoria 12/12/2026).
 - [ ] Fatos completos e estruturados.
 - [ ] Direito esgotado nos fundamentos normativos.
 - [ ] Pedido de tutela provisória se aplicável.

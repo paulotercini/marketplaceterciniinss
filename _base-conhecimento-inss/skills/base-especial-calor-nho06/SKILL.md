@@ -27,17 +27,17 @@ IN 128/2022.
 
 ### Súmula 198 TFR
 
-Categoria profissional.
+Súmula 198/TFR: "Atendidos os demais requisitos, é devida a aposentadoria especial, se perícia judicial constata que a atividade exercida pelo segurado é perigosa, insalubre ou penosa, mesmo não inscrita em Regulamento." Fundamenta o caráter exemplificativo do rol e exige prova pericial. O enquadramento por categoria profissional até 28/04/1995 decorre dos Decretos 53.831/64 e 83.080/79, e não desta súmula (auditoria 12/12/2026).
 
 ### Tema 174 TNU
 
-Metodologia.
+Trata exclusivamente da metodologia de aferição do agente ruído (NHO-01 ou NR-15 a partir de 19/11/2003, com a técnica e a norma no PPP); não se aplica a este agente e não deve ser citado nesta matéria (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
 ### Tema 208 TNU
 
-Enquadramento.
+Validade do PPP. Exige indicação do responsável técnico pelos registros ambientais para todo o período, suprível por LTCAT com declaração de inalteração do ambiente (auditoria 12/12/2026).
 
 ### Marco da Lei 9.032/95 (fim do enquadramento por categoria em 28/04/1995)
 

@@ -70,7 +70,7 @@ Refutação. Demora acima dos prazos do acordo homologado no RE 1.171.152/STF (e
 
 Argumento adversário. Direito de fiscalização.
 
-Refutação. Suspensão sem contraditório viola CF/88. Súmula 160 TFR.
+Refutação. A suspensão por suspeita de fraude sem prévia apuração em procedimento administrativo, com contraditório, viola o art. 5º, LIV e LV, da CF/88. A Súmula 160 do TFR exige essa apuração antes da suspensão ou do cancelamento [NÃO CONFIRMADO na fonte oficial; texto lido só em fonte secundária] (auditoria 12/12/2026).
 
 ### Argumento 7 — Sem culpa subjetiva
 

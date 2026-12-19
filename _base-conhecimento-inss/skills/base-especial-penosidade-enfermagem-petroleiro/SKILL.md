@@ -1,6 +1,6 @@
 ---
 name: base-especial-penosidade-enfermagem-petroleiro
-description: "Atividade especial por penosidade, enfermagem hospitalar pelo Tema 208 TNU, atividade petroleira pela Lei 5.811/72, vigilantes Tema 1031 STJ, eletricistas e atividades penosas tradicionais. Use SEMPRE que mencionar penosidade aposentadoria especial, enfermagem hospitalar especial, técnico enfermagem especial, auxiliar enfermagem especial, Tema 208 TNU enfermagem, atividade petroleira aposentadoria, Lei 5.811/72, plataforma petróleo aposentadoria, vigilante Tema 1031 STJ, eletricista alta tensão especial, motorista ônibus rodoviário, frentista aposentadoria, atividade penosa pré-1995, código 2.1.3 Decreto 53.831, código 1.1.6 Decreto 83.080, biológico hospital, paciente sem isolamento. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-calor-nho06, base-especial-frio-camara-frigorifica, base-especial-radiacao-ionizante, base-especial-categoria-profissional-pre1995 e defesa-probatoria-especial."
+description: "Atividade especial por penosidade, enfermagem hospitalar pelos decretos de regência e Temas 205 e 211 TNU (auditoria 12/12/2026), atividade petroleira pela Lei 5.811/72, vigilantes (Tema 1031 STJ superado pelo Tema 1209 STF, auditoria 12/12/2026), eletricistas e atividades penosas tradicionais. Use SEMPRE que mencionar penosidade aposentadoria especial, enfermagem hospitalar especial, técnico enfermagem especial, auxiliar enfermagem especial, Tema 211 TNU enfermagem, atividade petroleira aposentadoria, Lei 5.811/72, plataforma petróleo aposentadoria, vigilante Tema 1031 STJ, eletricista alta tensão especial, motorista ônibus rodoviário, frentista aposentadoria, atividade penosa pré-1995, código 2.1.3 Decreto 53.831, código 1.1.6 Decreto 83.080, biológico hospital, paciente sem isolamento. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-calor-nho06, base-especial-frio-camara-frigorifica, base-especial-radiacao-ionizante, base-especial-categoria-profissional-pre1995 e defesa-probatoria-especial."
 ---
 
 # Penosidade, Enfermagem e Petroleiro
@@ -27,21 +27,21 @@ IN 128/2022.
 
 ## Marco jurisprudencial
 
-### Tema 208 TNU
+### Enfermagem e ambiente hospitalar na TNU
 
-Enfermagem hospitalar.
+A enfermagem exercida em ambiente hospitalar está prevista nos decretos de regência e admite enquadramento por categoria até a Lei 9.032/95 e, depois dela, prova por formulário (TNU, PUIL 0004226-05.2019.4.03.6324, D.E. 24/11/2023). Para serviços gerais, copa e limpeza hospitalar, aplicam-se a Súmula 82 TNU e os Temas 205 e 211 TNU, que exigem prova, pela profissiografia, de risco de contaminação superior ao geral e indissociável da função, sem tempo mínimo de exposição. O Tema 208 TNU não trata de enfermagem, e sim da indicação do responsável técnico pelos registros ambientais no PPP, exigência que a TNU aplica também aos agentes biológicos hospitalares. Conferir o responsável técnico no PPP para todo o período antes do ajuizamento (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
 ### Tema 1031 STJ
 
-Vigilantes.
+O Tema 1031/STJ está sobrestado e foi superado pelo Tema 1209/STF (RE 1.368.225, Plenário, 18/02/2026), tese: "A atividade de vigilante, com ou sem o uso de arma de fogo, não se caracteriza como especial, para fins de concessão da aposentadoria de que trata o art. 201, § 1º, da Constituição." Não citar o Tema 1031 como fundamento favorável (auditoria 12/12/2026).
 
 Fonte oficial em https://www.stj.jus.br
 
 ### Súmula 198 TFR
 
-Categoria profissional.
+Súmula 198/TFR: "Atendidos os demais requisitos, é devida a aposentadoria especial, se perícia judicial constata que a atividade exercida pelo segurado é perigosa, insalubre ou penosa, mesmo não inscrita em Regulamento." Fundamenta o caráter exemplificativo do rol e exige prova pericial. O enquadramento por categoria profissional até 28/04/1995 decorre dos Decretos 53.831/64 e 83.080/79, e não desta súmula (auditoria 12/12/2026).
 
 ### Marco da Lei 9.032/95 (fim do enquadramento por categoria em 28/04/1995)
 
@@ -63,7 +63,7 @@ Primeiro, técnico e auxiliar de enfermagem em hospital.
 
 Segundo, exposição a agentes biológicos.
 
-Terceiro, Tema 208 TNU consagra.
+Terceiro, enquadramento da enfermagem pelos decretos de regência, por categoria até a Lei 9.032/95 e por formulário depois dela; os Temas 205 e 211 TNU, que exigem risco de contaminação superior ao geral, servem a serviços gerais, copa e limpeza hospitalar e não são o fundamento próprio da enfermagem (auditoria 12/12/2026).
 
 Quarto, código 1.3.2 e 1.3.4 Decreto 53.831.
 
@@ -79,13 +79,9 @@ Quarto, hidrocarbonetos cumulativos.
 
 ## Vigilantes
 
-Primeiro, Tema 1031 STJ admite especial.
+Primeiro, o Tema 1031/STJ está sobrestado e foi superado pelo Tema 1209/STF (RE 1.368.225, Plenário, 18/02/2026), tese: "A atividade de vigilante, com ou sem o uso de arma de fogo, não se caracteriza como especial, para fins de concessão da aposentadoria de que trata o art. 201, § 1º, da Constituição." Não citar o Tema 1031 como fundamento favorável (auditoria 12/12/2026).
 
-Segundo, periculosidade arma de fogo.
-
-Terceiro, art. 193 CLT por extensão.
-
-Quarto, atividade habitual.
+Segundo, periculosidade por arma de fogo, art. 193 da CLT e habitualidade da vigilância deixaram de sustentar a especialidade do vigilante depois do Tema 1209/STF. Como estratégia do escritório, e não como decorrência de tese, o pedido só se mantém se o PPP ou o LTCAT demonstrarem exposição a agente nocivo diverso da periculosidade (auditoria 12/12/2026).
 
 ## Cenários pró-segurado
 

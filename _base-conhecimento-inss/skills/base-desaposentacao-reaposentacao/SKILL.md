@@ -134,4 +134,4 @@ IBDP, advocacia previdenciária.
 
 ## O que NÃO está nesta skill
 
-Reafirmação da DER em `reafirmacao-der`. Planejamento em `base-planejamento-previdenciario`. Revisões específicas em skills próprias (Tema 327, IRSM de fevereiro de 1994, Tema 334, Tema 1102) (auditoria 03/10/2026).
+Reafirmação da DER em `reafirmacao-der`. Planejamento em `base-planejamento-previdenciario`. Revisões específicas em skills próprias (IRSM de fevereiro de 1994, Tema 334, Tema 1102) (auditoria 03/10/2026). Saiu da lista o Tema 327/TNU, que trata de início de prova material rural em nome do cônjuge empregado rural (auditoria 12/12/2026).

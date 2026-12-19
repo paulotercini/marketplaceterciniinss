@@ -44,7 +44,7 @@ Aplicação pró-segurado.
 
 ### Tema 173 STF
 
-Tese. Estrangeiro residente tem direito ao BPC.
+Tese. "Os estrangeiros residentes no País são beneficiários da assistência social prevista no artigo 203, inciso V, da Constituição Federal, uma vez atendidos os requisitos constitucionais e legais." (RE 587.970, Plenário, julgado em 20/04/2017; auditoria 12/12/2026, corrigida a síntese anterior). [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STF-RG-173]
 
 Fonte oficial em https://portal.stf.jus.br
 

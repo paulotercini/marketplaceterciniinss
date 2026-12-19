@@ -22,7 +22,7 @@ Vínculo declarado em sentença. CTPS anotada. INSS deve aceitar.
 
 ## 6. Cenário 5 — Diferenças salariais
 
-Diferenças deferidas em sentença integram salário-de-contribuição. Tema 1.188/STF.
+Diferenças deferidas em sentença integram salário-de-contribuição (auditoria 12/12/2026: retirada a menção ao 'Tema 1.188/STF', que trata de bonificação de servidores paulistas).
 
 ## 7. Cenário 6 — Verbas indenizatórias
 
@@ -30,7 +30,7 @@ Verbas não integram salário-de-contribuição. Cabe distinção.
 
 ## 8. Cenário 7 — Participação do INSS no processo
 
-INSS pode participar como terceiro. Tema 1.188/STF.
+INSS pode participar como terceiro (auditoria 12/12/2026: retirada a menção ao 'Tema 1.188/STF', que trata de bonificação de servidores paulistas).
 
 ## 9. Cenário 8 — INSS ausente no processo trabalhista
 

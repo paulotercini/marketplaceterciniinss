@@ -66,7 +66,7 @@ Aplicação. Tese adversa ao contribuinte individual; o caminho do segurado é u
 
 ### Tema 322 TNU
 
-Tese. "Devem ser computados os valores percebidos a título de auxílio-acidente no período básico de cálculo (PBC) da aposentadoria por idade rural do segurado especial, para fins de incremento da RMI, independentemente do recolhimento de contribuições facultativas." (auditoria 03/10/2026, corrigida a síntese anterior, que atribuía ao tema a perda auditiva).
+Tese. "Devem ser computados os valores percebidos a título de auxílio-acidente no período básico de cálculo (PBC) da aposentadoria por idade rural do segurado especial, para fins de incremento da renda mensal inicial (RMI), independentemente do recolhimento de contribuições facultativas, a teor do inciso II do artigo 34 da Lei n. 8.213/91, excetuadas as hipóteses de cumulação de benefícios contempladas na Súmula 507 do STJ." (PUIL 5014634-54.2021.4.04.7202, Rel. Juíza Federal Luciana Ortiz Tavares Costa Zanoni, j. 22/11/2023). A TNU fixou em 27/10/2026 que o valor do auxílio-acidente é somado diretamente à renda da aposentadoria, pelo art. 36, § 6º, do Decreto 3.048/99 (PUIL 5001238-17.2024.4.04.7004, Rel. Juiz Federal Wagmar Roberto Silva). [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia] (auditoria 03/10/2026, corrigida a síntese anterior, que atribuía ao tema a perda auditiva; auditoria 12/12/2026, completada a tese literal).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -74,7 +74,7 @@ Aplicação pró-segurado. Eleva a RMI da aposentadoria por idade rural do segur
 
 ### Tema 350 TNU
 
-Tese. "O segurado em gozo de auxílio-acidente, ou que tenha a data da consolidação das lesões até 17 de junho de 2019, mantém a qualidade de segurado por 12 meses a partir da vigência da Lei 13.846/2019." (auditoria 03/10/2026, corrigida a síntese anterior, que atribuía ao tema a concessão do B94 durante outro benefício).
+Tese. "O segurado em gozo de auxílio-acidente, ou que tenha a data da consolidação das lesões até 17 de junho de 2019, mantém a qualidade de segurado por 12 (doze) meses a partir da vigência da Lei 13.846/2019, observadas as possibilidades de prorrogação previstas nos §§ 1º e 2º do art. 15 da Lei 8.213/91." (PUIL 5006764-40.2021.4.04.7013, Rel. Juiz Federal Nagibe de Melo Jorge Neto, j. 12/02/2025) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia] (auditoria 03/10/2026, corrigida a síntese anterior, que atribuía ao tema a concessão do B94 durante outro benefício; auditoria 12/12/2026, completada a tese literal).
 
 Fonte oficial em https://www.cjf.jus.br
 

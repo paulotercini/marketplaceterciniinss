@@ -102,7 +102,7 @@ Segue a regra de cálculo geral (art. 29, I, Lei 8.213/91 ou EC 103/2019), não 
 
 **Tema 168/TNU** (revisado em 2020 para adequação ao Tema 1007/STJ). Mesma tese.
 
-**Tema 131/TNU** (PEDILEF 5009416-32.2013.4.04.7200/SC, trânsito em julgado em 01/09/2017). Irrelevância da natureza rural ou urbana da atividade exercida na DER.
+**Tema 131/TNU** (PEDILEF 5009416-32.2013.4.04.7200/SC, julgado em 20/10/2016, DOU 24/11/2016, trânsito em julgado em 01/09/2017 segundo fonte secundária). Irrelevância da natureza rural ou urbana da atividade exercida no período imediatamente anterior ao requisito etário ou ao requerimento, com o requisito etário da aposentadoria urbana [NÃO CONFIRMADO na página oficial; data de trânsito só em fonte secundária, tesesesumulas.com.br] (auditoria 12/12/2026).
 
 **STF — RE 1.281.909/SP.** Decidiu em 21/09/2020 que a matéria do Tema 1007 não tem repercussão geral (infraconstitucional). A tese do STJ é definitiva.
 

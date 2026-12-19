@@ -34,11 +34,11 @@ Tema de decadência de revisão administrativa, afetado e pendente; não é fund
 
 ### Tema 100 STF
 
-Rescisória e divergência.
+O Tema 100/STF (RE 586.068/PR) não trata da ação rescisória, e sim da inexigibilidade do título judicial contrário ao entendimento do Plenário do STF nos feitos do JEF (art. 535, § 5º, CPC), desde que o trânsito em julgado da fase de conhecimento seja posterior a 27/08/2001 (tese 1). Pelas teses reescritas de ofício nos embargos de declaração (acórdão de 09/03/2026, trânsito em julgado em 30/05/2026), o art. 59 da Lei 9.099/1995 não impede a desconstituição da coisa julgada por simples petição, proposta no prazo decadencial de dois anos contados do trânsito em julgado da decisão do STF, com efeitos retroativos limitados a cinco anos da data da petição, salvo manifestação expressa do STF (teses 3, 3.1 e 3.2), nem a arguição de inexigibilidade, seja a decisão do STF anterior ou posterior ao trânsito em julgado da decisão exequenda, salvo preclusão (tese 4) (auditoria 12/12/2026). [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STF-RG-100]
 
 ### Súmula 343 STF
 
-Interpretação divergente.
+Súmula 343/STF: "Não cabe ação rescisória por ofensa a literal disposição de lei, quando a decisão rescindenda se tiver baseado em texto legal de interpretação controvertida nos tribunais." A ressalva da matéria constitucional não é absoluta: pelo Tema 136/STF (RE 590.809, Plenário, j. 22/10/2014), não cabe rescisória quando o julgado estiver em harmonia com o entendimento do Plenário do STF à época, ainda que superado depois (auditoria 12/12/2026).
 
 ### Enunciado 44 FONAJEF
 
@@ -108,7 +108,7 @@ Risco de decadência. Mapear prazo.
 
 Risco de inadmissibilidade. Fundamentar hipótese.
 
-Risco de Súmula 343 STF. Argumentar constitucional.
+Risco de Súmula 343 STF. Demonstrar que a decisão rescindenda contrariou entendimento do Plenário do STF vigente à época (Tema 136/STF) (auditoria 12/12/2026).
 
 Risco de depósito prévio, salvo isenção justiça gratuita.
 

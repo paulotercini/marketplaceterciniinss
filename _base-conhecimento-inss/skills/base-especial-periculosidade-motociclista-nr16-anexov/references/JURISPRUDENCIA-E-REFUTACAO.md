@@ -12,7 +12,7 @@ Atividade especial por categoria profissional. Aplicação por analogia ao motoc
 
 ### Tema 1031 STJ
 
-Vigilantes. Aplica-se por analogia ao motociclista profissional. Fonte oficial em https://www.stj.jus.br
+Vigilantes. O Tema 1031/STJ está sobrestado e foi superado pelo Tema 1209/STF (RE 1.368.225, Plenário, 18/02/2026), tese: "A atividade de vigilante, com ou sem o uso de arma de fogo, não se caracteriza como especial, para fins de concessão da aposentadoria de que trata o art. 201, § 1º, da Constituição." Não citar o Tema 1031 como fundamento favorável (auditoria 12/12/2026). Fonte oficial em https://www.stj.jus.br
 
 ### CLT, art. 193, §4º
 

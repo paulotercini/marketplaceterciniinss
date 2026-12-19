@@ -18,7 +18,7 @@ A exigência decorre da Portaria Interministerial AGU/MPS/MF/SEDH/MP 1/2014 (IF-
 
 ### Tema 327 TNU
 
-Mulher e protocolo de gênero.
+[Retirado na auditoria 12/12/2026] O Tema 327/TNU trata de início de prova material rural em nome do cônjuge empregado rural e não se aplica a esta matéria. (auditoria 12/12/2026)
 
 ## 2. Marco legislativo
 

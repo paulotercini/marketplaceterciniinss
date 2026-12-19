@@ -60,7 +60,7 @@ Manipulação de resíduos infectocontagiosos, presunção de nocividade. Enquad
 
 ## 4. Habitualidade e intermitência
 
-O Tema 211 TNU firmou que a habitualidade não exige continuidade ininterrupta. A exposição inerente à função, ainda que em momentos distintos da jornada, é suficiente. O Tema 205 TNU vai além e desnecessita contato permanente. A tese da exposição eventual é incompatível com a dinâmica do serviço de saúde, de socorro e de manipulação de material contaminado.
+Os Temas 205 e 211 TNU dispensam tempo mínimo de exposição durante a jornada e exigem, pela profissiografia, risco de contaminação superior ao da população em geral e indissociável da produção do bem ou da prestação do serviço. Em ambiente hospitalar, a TNU dispensa o contato com pacientes portadores de doenças infectocontagiosas quando comprovado esse risco aumentado (PUIL 1001605-07.2022.4.01.3822, D.E. 30/06/2025) (auditoria 12/12/2026). A tese da exposição eventual é incompatível com a dinâmica do serviço de saúde, de socorro e de manipulação de material contaminado.
 
 ## 5. EPI em biológicos
 
