@@ -561,7 +561,7 @@ function contratoDoCliente(c, ks, kSel){
   const hon = (pc && pc.hon) || honorEstrutDe(c, esp);
   const livre = (pc && pc.honorarios) || honorAjusteDe(c, esp);
   // F236 · o combinado igual ao padrão (3 benefícios + 30%, sem valor fixo nem texto) não é ajuste
-  const igual = hon && !livre && ["padrao","acidente"].includes(vr) && +hon.nben===3 && +hon.pct===30 && !(+hon.valor>0);
+  const igual = hon && !livre && ["padrao","acidente","pcd"].includes(vr) && +hon.nben===3 && +hon.pct===30 && !(+hon.valor>0);
   return {ajuste: igual ? "" : [resumoHon(hon), livre].filter(Boolean).join(" · "),
     padrao: (HONOR_VIA[vr]||{})[viaDoCaso(k)] || HONOR_RESUMO[vr] || "", especie: esp};
 }

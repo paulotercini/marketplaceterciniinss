@@ -110,6 +110,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
       /Recurso Administrativo ou na esfera Judicial/.test(antes) && cli().campos.contrato_fase === "inss" && /exclusivamente na esfera administrativa/.test(h)
       && /20% \(vinte por cento\) sobre cada uma das 6 \(seis\) primeiras mensalidades/.test(h) && !/Recurso Administrativo ou na esfera Judicial/.test(h)
       && await p.evaluate(() => document.getElementById("gd-if").contentDocument.querySelectorAll(".abs .ab").length === 2)); }
+  // 20 · F1370 · aposentadoria PCD por tempo de contribuição e auxílio-acidente cobram 30% dos atrasados já no INSS
+  conf("20 · PCD por tempo e auxílio-acidente: 30% dos atrasados também na fase do INSS", await p.evaluate(() => {
+    const inss = v => CONTRATO_VARIANTES[v].honor.split("Recurso Administrativo")[0];
+    return variantePorEspecie("Aposentadoria por tempo de contribuição da pessoa com deficiência") === "pcd"
+      && variantePorEspecie("Aposentadoria por idade da pessoa com deficiência (LC 142/2013)") === "padrao"
+      && variantePorEspecie("Auxílio-acidente previdenciário") === "acidente"
+      && /30% \(trinta por cento\) sobre o valor bruto dos atrasados/.test(inss("pcd")) && /30% \(trinta por cento\) sobre o valor bruto dos atrasados/.test(inss("acidente"))
+      && !/30%/.test(inss("padrao")); }));
   // 9-12 · a edição livre vale só para a folha, avisa e é ela que se guarda, sem o sublinhado
   await p.locator(".gd-aba", { hasText: "Procuração Administrativa" }).click(); await p.waitForTimeout(600);
   await p.evaluate(() => { const d = document.getElementById("gd-if").contentDocument, sec = d.querySelector("section"), pp = sec.querySelector("p:not(.vazio)");
