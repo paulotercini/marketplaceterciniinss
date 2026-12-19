@@ -45,9 +45,14 @@ ${CONTRATO_FIM}`;
 }
 // o ajuste de honorários combinado no atendimento, guardado por variante de
 // contrato no cadastro do cliente — sobrevive ao pré-caso virar caso
+// F1371 · o BPC saiu da variante incapacidade: o combinado gravado antes sob "incapacidade" continua valendo
+function chavesHon(especie){
+  const v=variantePorEspecie(especie), b=dsa((ESPECIES.find(e=>e[0]===especie)||[])[1] || especie || "");
+  return v==="padrao" && /\b(loas|bpc)\b|assistencial/.test(b) ? [v,"incapacidade"] : [v];
+}
 function honorAjusteDe(c, especie){
   const aj=((c&&c.campos)||{}).honor_ajuste||{};
-  return aj[variantePorEspecie(especie)]||"";
+  return chavesHon(especie).map(v=>aj[v]).find(Boolean)||"";
 }
 // os padrões do escritório, resumidos DO PRÓPRIO texto das variantes acima
 const HONOR_RESUMO = {
@@ -65,8 +70,8 @@ const HONOR_RESUMO = {
 // honor_ajuste. Dele saem a cláusula do contrato (<HONORARIOS>), o quadro
 // Contratado e os lançamentos das parcelas.
 function honorEstrutDe(c, especie){
-  const h=((((c&&c.campos)||{}).honor_estrut)||{})[variantePorEspecie(especie)];
-  return h && Object.keys(h).length ? h : null;
+  const e=(((c&&c.campos)||{}).honor_estrut)||{};
+  return chavesHon(especie).map(v=>e[v]).find(h=>h && Object.keys(h).length) || null;
 }
 const EXT_U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze",
   "treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
