@@ -2046,3 +2046,9 @@ Pedido do Paulo (19.12, captura do iPhone): na conversa de uma colega o gestor n
 ## F1373 · Geral: checagem de usabilidade, botões e visibilidade (19.12.2026, v16.16)
 Pedido do Paulo (19.12): checagem geral com as skills do repositório (ui-ux-pro-max, unslop, webapp-testing, hallmark, graphify) e de design (acessibilidade, crítica, texto de interface, impeccable, emil-design-eng, apple-design). 49 telas medidas em 1440 e 390 px (alvo de toque, nome acessível, emoji, corte, letra, rolagem lateral). Correções: o + Honorários do menu recolhido mostrava bloco vermelho vazio e ganha o cifrão `.so-mini`; ⚡ e ✎ dos flutuantes viram ícones de traço, e a anotação rápida ganha aria-label; na ficha do celular Agenda e Sugestões se recolhem no ⋯ (`#fab-juntos`, como no WhatsApp) e deixam de cobrir Pasta/Adicionar; `ajuda-bt`, `cli-casos-seta`, `rs5-lk` e `esc-grav` aceitam toque 10 px além do desenho em `pointer:coarse`; escolhas das Configurações com 36 px e o canto dos campos; Entendi da Dica do dia em linha própria; Menções vazia sem 🎉. Teste f1373.js (11).
 - Também: botão das regras de etapa do WhatsApp passa a "+ Regra"; `touch-action: manipulation` em botões, links e itens de lista (sem a espera de 300 ms no toque); f298 abre o ⋯ antes de medir a coluna dos flutuantes na ficha do celular.
+
+
+## Revisão semanal 19.12.2026 (retirado do CLAUDE.md)
+
+- `crm/fase2/app.html` é o CRM inteiro; ao mudar, copie para `docs/crm/index.html` (o deploy confere com `cmp`).
+- **Botão e selo em pílula** (raio = altura ÷ 2, regra do Paulo, 16.12.2026): texto na ponta = preenchimento escrito + 0,1073 × altura; ícone na ponta concêntrico, (altura − ícone) ÷ 2. Pílula nova entra no bloco `--ponta-k` do fim de `tema-v10.css` com `calc(Ppx + Hpx * var(--ponta-k))`; o `f839.js` barra a que ficar fora.
