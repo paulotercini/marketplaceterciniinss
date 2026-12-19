@@ -187,7 +187,7 @@ function linhasCfgRegras(rs){
       <select data-r="quem" aria-label="para quem" onchange="mudouRegra()">${QUEM_REGRA.map(([v,t])=>`<option value="${v}"${v===r.quem?" selected":""}>${t}</option>`).join("")}</select>
       <label>em <input data-r="dias" type="number" min="0" max="60" value="${+r.dias||0}" style="width:56px" onchange="mudouRegra()"> dias úteis</label>
       <button class="btn-mini" onclick="this.closest('.cfg-regra').remove();mudouRegra()" aria-label="apagar a regra" title="apagar a regra">✕</button></div>`).join("")
-    + `<button class="btn-mini" onclick="novaRegra()">Regra<span class="sr-only"> nova</span></button>`;
+    + `<button class="btn-mini" onclick="novaRegra()">+ Regra<span class="sr-only"> nova</span></button>`;
 }
 function regrasDaTela(){
   return [...document.querySelectorAll(".cfg-regra")].map(l=>{ const v = n => (l.querySelector(`[data-r="${n}"]`)||{}).value||"";

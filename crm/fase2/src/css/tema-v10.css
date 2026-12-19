@@ -5423,5 +5423,30 @@ html[data-tema] .gd .gd-falta :is(input,select){border-color:var(--p-vermelho-19
 .gd-mais{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto}
 .gd-ver{display:none}
 @media (max-width:760px){.gd-corpo{grid-template-columns:1fr}.gd-ver{display:inline-flex}.gd-folha iframe{height:60vh}}
+/* F1373 · checagem de usabilidade (19.12.2026) */
+/* o + Honorários recolhido mostra o cifrão, e não um bloco vazio */
+.v10-acoes .so-mini{display:none}
+html[data-tema="v10"] .app.mini-lateral .v10-acoes .so-mini{display:inline}
+/* os flutuantes com ícone de traço no lugar do emoji, centrados */
+.fab-rapida,.fab-sug{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+/* na ficha do celular, Agenda e Sugestões se recolhem no ⋯ (como no WhatsApp) e não cobrem os botões do caso */
+.app.celular.detalhe-aberto:not(:has(.meio.zap-v)) ~ .fab-juntos{display:flex;align-items:center;justify-content:center;position:fixed;right:20px;
+  bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:calc(var(--z-painel) + 33);width:40px;height:40px;border-radius:50%;border:0;
+  background:var(--p-cinza-26);color:var(--p-branco);font-size:22px;line-height:1;cursor:pointer;box-shadow:var(--sombra-janela)}
+.app.celular.detalhe-aberto:not(.fabs-on):not(:has(.meio.zap-v)) ~ :is(#fab-sug,#fab-ajuda,#zap-ag:has(>.zag-pilula)){display:none}
+html[data-tema="v10"] .app.celular.detalhe-aberto.fabs-on:not(:has(.meio.zap-v)) ~ :is(#fab-sug,#fab-ajuda){bottom:calc(184px + env(safe-area-inset-bottom,0px))}
+.app.celular.detalhe-aberto.fabs-on:not(:has(.meio.zap-v)) ~ #zap-ag{bottom:calc(230px + env(safe-area-inset-bottom,0px))}
+body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:none!important}
+/* alvo de toque de 44 px nos botões pequenos do celular, sem mudar o desenho (WCAG 2.5.8) */
+@media (pointer:coarse){
+  :is(.ajuda-bt,.cli-casos-seta,.rs5-lk){position:relative}
+  :is(.ajuda-bt,.cli-casos-seta,.rs5-lk,.esc-grav)::after{content:"";position:absolute;inset:-10px}
+}
+/* Configurações: a escolha com a mesma altura, borda e canto dos campos ao lado */
+.cfg-cx select{min-height:36px;padding:6px 8px;border:1px solid var(--borda);border-radius:8px;font-size:13px;background:var(--branco);color:inherit}
+/* toque sem a espera de 300 ms do duplo toque (mobile-native §5); :where() deixa o touch-action:none dos flutuantes arrastáveis valer */
+:where(button,a[href],[role=button],summary,.lista-item){touch-action:manipulation}
+/* Dica do dia: o Entendi desce para a própria linha e não parte a frase */
+.zl-dica > .tl-bt{display:flex;margin:6px 0 0 auto}
 </style>
 </head>
