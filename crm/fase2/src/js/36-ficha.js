@@ -1278,7 +1278,7 @@ Advogados Contratados`;
 // as 4 variantes do contrato: muda a CLÁUSULA TERCEIRA (os honorários) e,
 // na revisão, cai o parágrafo do "novo benefício"
 const CONTRATO_VARIANTES = {
-  padrao: {rot:"Aposentadoria · Pensão por morte · Auxílio-reclusão",
+  padrao: {rot:"Aposentadoria · Pensão por morte · Auxílio-reclusão · BPC/LOAS",
     honor:`Se a concessão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício, o valor correspondente a 3 (três) primeiros benefícios, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício;
 
 Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na esfera Judicial será devido:

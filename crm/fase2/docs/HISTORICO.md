@@ -2033,3 +2033,6 @@ Pedido do Paulo (18.12, com o modelo Word do contrato B31): auxílio-acidente pa
 
 ## F1370 · Ficha: 30% dos atrasados já no INSS para aposentadoria PCD por tempo de contribuição e auxílio-acidente (19.12.2026, v16.14)
 Pedido do Paulo (18.12): variante de contrato `pcd` (aposentadoria por tempo de contribuição da pessoa com deficiência), antes tratada como benefício por incapacidade por causa de "deficiência"; aposentadoria PCD por idade segue o padrão. Auxílio-acidente e `pcd`: 3 primeiros benefícios e 30% dos atrasados no INSS, em recurso e judicial. Teste f1359 (20).
+
+## F1371 · Ficha: BPC/LOAS no contrato do grupo da aposentadoria (19.12.2026, v16.15)
+Decisão do Paulo (19.12): BPC/LOAS cobra os 3 primeiros benefícios no INSS e, em recurso ou judicial, 3 primeiros e 30% dos atrasados (variante `padrao`; antes caía em incapacidade). Teste f1359 (20).

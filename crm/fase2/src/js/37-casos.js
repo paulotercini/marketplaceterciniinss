@@ -15,7 +15,9 @@ function variantePorEspecie(especie){
   // tem contrato próprio (30% dos atrasados já no INSS, pedido do Paulo, 18.12.2026); a por idade segue o padrão
   if(/aposentadoria/.test(b) && /deficien/.test(b)) return /tempo de contribuicao/.test(b) ? "pcd" : "padrao";
   // F235 · o restabelecimento é do benefício por incapacidade cortado: o contrato é o dele
-  if(/incapacidade|auxilio doenca|invalidez|lo?as|bpc|deficien|restabelecimento/.test(b)) return "incapacidade";
+  // F1371 · BPC/LOAS segue o grupo da aposentadoria: 3 primeiros no INSS; em recurso ou judicial, + 30% dos atrasados (Paulo, 19.12.2026)
+  if(/\b(loas|bpc)\b|assistencial/.test(b)) return "padrao";
+  if(/incapacidade|auxilio doenca|invalidez|deficien|restabelecimento/.test(b)) return "incapacidade";
   return "padrao";
 }
 // F1369 · o contrato só da fase do INSS vale para benefício por incapacidade marcado no gerador (campos.contrato_fase)
