@@ -21,6 +21,7 @@ const SUPA = "https://ficticio.supabase.co";
     localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
     localStorage.setItem("crm_sessao", JSON.stringify(ss));
     localStorage.setItem("crm_tema", "v10");
+    if (!localStorage.getItem("crm_claude_onde")) localStorage.setItem("crm_claude_onde", "web");   // F1374: o padrão é "aqui no CRM"; o começo confere o claude.ai
     window.__abertos = []; window.open = (u) => { window.__abertos.push(u); return null; };
   }, [SUPA, SESSAO]);
   await ctx.route(SUPA + "/**", rota => {
@@ -64,6 +65,23 @@ const SUPA = "https://ficticio.supabase.co";
   await p.evaluate(() => { const d = document.querySelector(".lc-menu"); if (d) d.open = true; }); await p.click(".lc-topo .lc-claude");
   await p.check('input[name="cl-onde"][value="app"]');
   conf("a escolha do aplicativo fica guardada", await p.evaluate(() => ler("crm_claude_onde") === "app"));
+  await p.evaluate(() => fecharCaixa());
+  // F1374 · aqui no CRM: pedido livre vai à função caso_claude com as fontes (WhatsApp, agenda, Drive), sem a ajuda do conector
+  const posts = []; p.on("request", r => { if (/functions\/v1\/caso_claude/.test(r.url()) && r.method() === "POST") posts.push(JSON.parse(r.postData() || "{}")); });
+  await p.evaluate(() => { localStorage.removeItem("crm_claude_onde"); delete memoria.crm_claude_onde; const d = document.querySelector(".lc-menu"); if (d) d.open = true; }); await p.click(".lc-topo .lc-claude");
+  await p.waitForSelector("#modal #cl-livre");
+  conf("sem escolha guardada, abre em “aqui no CRM”, com campo livre e sem a ajuda do conector", await p.evaluate(() =>
+    document.querySelector('input[name="cl-onde"][value="crm"]').checked && !document.querySelector("#modal .cl-ajuda")));
+  await p.fill("#cl-livre", "Parecer sobre a qualidade de segurado");
+  await p.check('input[name="cl-onde"][value="web"]');
+  conf("trocar onde abrir mantém o texto escrito", (await p.inputValue("#cl-livre")) === "Parecer sobre a qualidade de segurado" && !!(await p.$("#modal .cl-ajuda")));
+  await p.check('input[name="cl-onde"][value="crm"]');
+  await p.click("#modal button.forte"); await p.waitForTimeout(300);
+  const pd = posts[0] || {};
+  conf("Pedir manda o pedido livre ao Claude do CRM com o caso e as fontes", pd.caso_id === caso.id && /Parecer sobre a qualidade de segurado/.test(pd.pedido || "")
+    && /documentos_drive/.test(pd.pedido) && /ler_conversa_whatsapp/.test(pd.pedido) && /agenda/.test(pd.pedido) && !(pd.pedido || "").includes(cli.nome));
+  await p.click("#modal .esp-it >> text=Registrar o atendimento de hoje"); await p.waitForTimeout(200);
+  conf("o atendimento sem relato não vai ao Claude", posts.length === 1);
   await p.evaluate(() => fecharCaixa());
   const via = await p.evaluate(() => comentario({ id: "x", caso_id: "c", autor_id: null, texto: "Anotação fictícia", origem: "app", origem_id: "mcp:1", criado_em: new Date().toISOString() }, "", []));
   const sem = await p.evaluate(() => comentario({ id: "y", caso_id: "c", autor_id: null, texto: "Anotação fictícia", origem: "app", origem_id: null, criado_em: new Date().toISOString() }, "", []));

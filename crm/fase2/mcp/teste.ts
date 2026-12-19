@@ -124,7 +124,7 @@ const ini = await rpc("initialize", { protocolVersion: "2025-06-18", capabilitie
 conf("initialize responde com o nome do servidor", ini.corpo?.result?.serverInfo?.name === "crm-tercini");
 const tl = await rpc("tools/list", {}, "tok-bom", 2);
 const nomes = (tl.corpo?.result?.tools || []).map((t: any) => t.name).sort();
-conf(`as vinte e nove ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "encerrar_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "tarefas_do_dia", "transferir_whatsapp", "whatsapp_para_anotacao"]));
+conf(`as trinta ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "documentos_drive", "encerrar_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "tarefas_do_dia", "transferir_whatsapp", "whatsapp_para_anotacao"]));
 const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "descartar_rascunho_whatsapp", "encerrar_caso", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
 conf("leitura marcada só leitura e escrita marcada não destrutiva", (tl.corpo?.result?.tools || []).every((t: any) =>
   ESCREVE.includes(t.name) ? t.annotations?.readOnlyHint === false && t.annotations?.destructiveHint === false : t.annotations?.readOnlyHint));
@@ -235,6 +235,23 @@ const TF = "f0000000-0000-0000-0000-000000000001";
   conf("o Paulo não vê o atendimento do Marcos na própria agenda", !agP.includes("Zila Ficta"));
   globalThis.fetch = orig; Deno.env.delete("AGENDA_TOKEN_ROBO");
 }
+// F1374 · documentos_drive pelo leitor do Drive simulado: manda o CPF e o assunto como prioridade, devolve o texto
+{
+  const orig = globalThis.fetch;
+  conf("documentos_drive sem os segredos avisa e não chama o Drive", /não está configurado/.test(await call("documentos_drive", { caso_id: CASO })));
+  Deno.env.set("DRIVE_LEITOR_URL", "https://script.google.com/drive-teste"); Deno.env.set("DRIVE_LEITOR_TOKEN", "tok-drive");
+  let pedidoDrive: any = null;
+  globalThis.fetch = ((u: any, o?: any) => {
+    if (!String(u).includes("drive-teste")) return orig(u, o);
+    pedidoDrive = JSON.parse(o.body);
+    return Promise.resolve(new Response(JSON.stringify({ pasta: "Cliente Teste #00000000000",
+      documentos: [{ nome: "CNIS.pdf", modificado: "2026-12-01", texto: "Vínculo Empresa Ficta 01/1990 a 12/2000" }] })));
+  }) as typeof fetch;
+  const dr = await call("documentos_drive", { caso_id: CASO, assunto: "CNIS, ppp" });
+  conf("documentos_drive lê a pasta do cliente pelo CPF, com o assunto como prioridade", dr.includes("CNIS.pdf") && dr.includes("Empresa Ficta")
+    && dr.includes("01/12/2026") && pedidoDrive?.cpf === "12345678909" && pedidoDrive?.prioridade === "cnis|ppp" && pedidoDrive?.token === "tok-drive");
+  globalThis.fetch = orig; Deno.env.delete("DRIVE_LEITOR_URL"); Deno.env.delete("DRIVE_LEITOR_TOKEN");
+}
 const ag2 = await call("agenda", {});
 conf("a agenda traz o tarefa_id", ag2.includes(TF));
 conf("tarefas_caso lista a tarefa aberta", (await call("tarefas_caso", { caso_id: CASO })).includes(TF));
@@ -337,7 +354,7 @@ conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do What
 T.colaboradores[0].papel = "assistente_ia";
 const tlr = await rpc("tools/list", {}, "tok-bom", 8);
 const nr = (tlr.corpo?.result?.tools || []).map((t: any) => t.name);
-conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 27
+conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 28
   && !nr.includes("concluir_tarefa") && !nr.includes("reagendar_tarefa") && nr.includes("atualizar_caso") && nr.includes("completar_cadastro")
   && nr.includes("registrar_anotacao") && nr.includes("criar_tarefa"));
 const casoR = T.casos[0], nbAntes = casoR.nb;
