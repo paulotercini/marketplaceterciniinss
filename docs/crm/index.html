@@ -3075,10 +3075,17 @@ html[data-tema] .proc-mais[open] .tl-mais-menu{transform-origin:top right;transi
   var q=new URLSearchParams(location.search).get("tema");
   if(q!==null && navigator.webdriver){ if(q) localStorage.setItem("crm_tema",q); else localStorage.removeItem("crm_tema"); }
   var t=localStorage.getItem("crm_tema") || (navigator.webdriver ? "" : "v10");
+  /* paleta Astryx (tema Neutral do design system da Meta) como referência visual: ?paleta=astryx liga e guarda, ?paleta= desliga */
+  var pq=new URLSearchParams(location.search).get("paleta");
+  if(pq!==null){ if(pq) localStorage.setItem("crm_paleta",pq); else localStorage.removeItem("crm_paleta"); }
+  var pal=localStorage.getItem("crm_paleta");
+  if(pal) document.documentElement.setAttribute("data-paleta",pal);
   if(t){ document.documentElement.setAttribute("data-tema",t);
     var l=document.createElement("link"); l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap";
-    document.head.appendChild(l); }
+    document.head.appendChild(l);
+    if(pal==="astryx"){ var la=document.createElement("link"); la.rel="stylesheet";
+      la.href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"; document.head.appendChild(la); } }
 }catch(e){}})();
 </script>
 
@@ -3110,6 +3117,20 @@ html[data-tema="v10"]{
   --f-ui:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
   --f-tit:"Inter","Segoe UI",system-ui,sans-serif; /* F851 · estilo Attio (Refero Styles): Inter, neutros frios, cobalto */
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+/* Paleta Astryx (tema Neutral, github.com/meta/astryx, licença MIT), opcional por ?paleta=astryx.
+   Valores copiados de packages/themes/neutral (modo claro): cinzas neutros, ação em quase-preto,
+   sistema em azul info, estados pelas cores de texto de status, raio de elemento 10px, Figtree.
+   shortcut: troca só os tokens; regras do v10 com cor fixa (rgba, --p-*) seguem iguais, migrar se a paleta for adotada */
+html[data-tema="v10"][data-paleta="astryx"]{
+  --azul:#1b1b1b; --azul-escuro:#000000; --azul-fundo:#e2e2e2; --azul-claro:#474747;
+  --fundo:#f1f1f1; --texto:#000000; --cinza:#474747; --cinza-claro:#6a6a6a;
+  --borda:#d4d4d4; --borda-suave:#e2e2e2; --placa:#e2e2e2;
+  --lateral:#f1f1f1; --lateral-ativo:#ffffff; --lateral-hover:#e2e2e2;
+  --sist:#0067ce; --sist-f:#b9d7ff; --venc:#c0262c; --prox:#836700; --prox-f:#fae19e; --feito:#2f7d33;
+  --raio:10px;
+  --f-ui:"Figtree","Inter","Segoe UI",system-ui,sans-serif;
+  --f-tit:"Figtree","Inter","Segoe UI",system-ui,sans-serif;
 }
 html[data-tema="v10"] body{font-family:var(--f-ui);font-size:13px;-webkit-font-smoothing:antialiased}
 html[data-tema="v10"] h1,html[data-tema="v10"] .meio-topo h1{font-family:var(--f-tit);font-weight:600;letter-spacing:0;color:var(--texto)}
