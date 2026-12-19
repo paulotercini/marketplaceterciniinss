@@ -585,6 +585,12 @@ async function assumirConversa(){
   aviso("A conversa agora é sua ✔", false);
   await recarregarZap();
 }
+// F1371 · tirar a conversa de um colega pede confirmação: no celular o toque é fácil de errar
+async function tomarConversaZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta), at = c && c.atendente_id && D.colPorId.get(c.atendente_id);
+  if(at && at.id!==eu.id && !await confirmar(`Tirar a conversa de ${at.nome} e assumir?`)) return;
+  return assumirConversa();
+}
 const alternarBot = () => { const c=zapConvs.find(x=>x.id===zapAberta);
                             return mudarConversa({bot_ativo:!(c&&c.bot_ativo)}); };
 const reabrirConversa = () => mudarConversa({status:"aberta"});
