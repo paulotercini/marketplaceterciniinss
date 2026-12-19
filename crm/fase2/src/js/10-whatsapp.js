@@ -1591,7 +1591,7 @@ function cardAnotZap(c, ks, k){
   if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini):`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
-      <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></section>`;
+      <button class="btn-mini forte" style="margin-left:auto"${a.sel.size?"":` data-falta="Marque as mensagens"`} ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></section>`;
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
   return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <label class="zp-sub" for="za-caso">Caso</label>

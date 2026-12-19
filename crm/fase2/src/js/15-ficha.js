@@ -1086,7 +1086,7 @@ function painelConsulta(c){
   return `
     <div class="cad-cartao">
       <div class="cad-tit"><span class="cad-ic">${CAD_IC.tela}</span>Consultas com o CPF deste cliente
-        <span class="cad-tit-sub">o CPF vai copiado; é só colar na busca do portal</span></div>
+        <span class="cad-tit-sub">${temCpf ? "o CPF vai copiado; é só colar na busca do portal" : "cadastre o CPF para consultar"}</span></div>
       <div class="form-linha" style="flex-wrap:wrap">
         ${ext.map(([rot,url,oque])=>`<button class="cad-mini" title="${esc(oque)}"
           ${temCpf?`onclick="consultaComCpf('${c.id}','${url}','${esc(rot)}')"`:"disabled"}

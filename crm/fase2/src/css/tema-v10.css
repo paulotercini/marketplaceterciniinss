@@ -5454,5 +5454,8 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:n
 .bt-prog::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:40%;background:currentColor;opacity:.6;animation:bt-prog-corre 1.2s ease-in-out infinite}
 @keyframes bt-prog-corre{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){.bt-prog::after{animation:none;width:100%;opacity:.3}}
+/* F1378 · botão cinza que explica: desativado, o botão troca o rótulo pelo que falta (data-falta) */
+button:disabled[data-falta]:not([data-falta=""]):not([aria-busy="true"]){font-size:0;opacity:1;cursor:not-allowed;color:var(--p-cinza-26);border-color:currentColor;border-style:dashed;background:transparent}
+button:disabled[data-falta]:not([data-falta=""]):not([aria-busy="true"])::after{content:attr(data-falta);font-size:12px;font-weight:500}
 </style>
 </head>
