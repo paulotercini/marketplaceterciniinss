@@ -256,6 +256,8 @@ Possibilidade de audiência telepresencial (Seção XI). Acionar `orientacao-cli
 
 Estratégia. Em sentenças de B32/aposentadoria, a execução invertida é favorável porque o INSS deve implantar o benefício e apurar atrasados. Acompanhar.
 
+Recurso. O Manual é anterior à Resolução CJF 1.010/2026. Desde 18/12/2026, a decisão do cumprimento, inclusive interlocutória, comporta recurso à Turma Recursal em dez dias (art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015). Técnica em `base-recursos-jef`.
+
 ## CHECKLIST POR TIPO DE AÇÃO PRÓ-SEGURADO
 
 ### Concessão de Aposentadoria por Tempo de Contribuição
