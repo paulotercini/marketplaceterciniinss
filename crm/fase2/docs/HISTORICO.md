@@ -2067,3 +2067,12 @@ Paulo (19.12): "vamos reinstalar" o leitor do Drive para o Claude do CRM ler a p
 - drive_leitor/Code.gs: { listar: true } devolve todos os PDFs (até 300, 5 níveis) com id, subpasta e data; { ids } lê os arquivos escolhidos, apenas os da pasta do cliente, até 40 mil caracteres somados; o modo antigo (6 arquivos, 4 mil caracteres) segue igual para o zap_assistente. Cache do OCR guarda até 40 mil caracteres (chave tx2). Teste: testes/funcoes/drive_leitor.test.mjs.
 - mcp-crm 0.13.0: documentos_drive com listar e arquivos; com o script antigo, listar avisa que falta reinstalar.
 - Reinstalação: Apps Script na conta dona da pasta Processos, colar o Code.gs e "Gerenciar implantações > editar > Nova versão" (mesmo /exec, segredos inalterados).
+
+## F1376 · v16.19 · botão Topo e listas no celular (19.12.2026)
+
+Paulo (19.12): aprovou o botão de voltar ao topo (ideia do reel de animações) e pediu testes das listas no celular.
+- Botão Topo no pé de `#principal`: aparece após 600 px de rolagem, sobe a lista (sem animação com "reduzir movimento"); no celular fica acima da barra de baixo.
+- Linha sem data no celular: `span:empty` escondia o dia vazio e o nome caía na coluna de 48 px ("Carla Fictí..."); o dia vazio agora guarda a coluna.
+- Celular: a lista ganhou 192 px no pé para a última linha subir acima dos três flutuantes; título longo encurta e o ⋯ fica na mesma linha.
+- Clientes sem filtro e sem resultado não diz mais "Ninguém com “”".
+- Vistoria de 37 telas a 390 px: Quadro, Tabela, Vendas e filtros de Perícias rolam de lado por desenho. Teste: `testes/cadastro/f1376.js`.

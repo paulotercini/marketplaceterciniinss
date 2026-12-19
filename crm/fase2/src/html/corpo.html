@@ -27,7 +27,7 @@
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.18</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.19</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -111,6 +111,8 @@
     </div>
     <div class="meio-sub" id="sub-lista"></div>
     <div id="conteudo-meio"></div>
+    <!-- F1376 · lista longa: volta ao topo sem rolar de volta (ideia do reel, Paulo 19.12.2026) -->
+    <button type="button" class="topo-bt" id="topo-bt" hidden aria-label="Voltar ao topo da lista" title="voltar ao topo da lista"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Topo</button>
   </main>
   <aside class="detalhe" id="detalhe"></aside>
 </div>
