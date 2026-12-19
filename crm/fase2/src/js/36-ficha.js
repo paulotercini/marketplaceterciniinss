@@ -1285,8 +1285,12 @@ Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na
 Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
 
 ${CONTRATO_ATRASADOS}`, novoBen:true},
+  // F1369 · no modelo Word o auxílio-acidente está no grupo da aposentadoria: no INSS, 3 benefícios sem os 30% dos atrasados
   acidente: {rot:"Auxílio-acidente",
-    honor:`Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
+    honor:`Se a concessão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício, o valor correspondente a 3 (três) primeiros benefícios, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício;
+
+Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na esfera Judicial será devido:
+Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
 
 ${CONTRATO_ATRASADOS}`, novoBen:true},
   incapacidade: {rot:"Benefícios por incapacidade",
@@ -1300,8 +1304,43 @@ ${CONTRATO_ATRASADOS}`, novoBen:true},
     honor:`Pelo serviço contratado, os honorários são de R$ ____________ (________________________), pagos da seguinte forma: ________________________________________.
 
 Havendo valores a receber em razão do serviço (restituição, atrasados ou diferenças), serão devidos ainda ____% (________ por cento) sobre eles, com vencimento na data do recebimento.`, novoBen:false},
+  // F1369 · a fase do INSS da revisão, como no modelo Word
   revisao: {rot:"Revisões",
-    honor:`As 3 (três) primeiras diferenças obtidas com a revisão da aposentadoria, iniciadas após a implantação do novo benefício, com vencimento na data do recebimento de cada benefício; e,
+    honor:`Se a revisão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício revisado, o valor correspondente a 3 (três) primeiras diferenças, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício, bem como 30% (trinta por cento) sobre o valor bruto dos atrasados;
+
+Se a revisão do benefício ocorrer no âmbito de Recurso Administrativo ou na esfera Judicial será devido:
+As 3 (três) primeiras diferenças obtidas com a revisão da aposentadoria, iniciadas após a implantação do novo benefício, com vencimento na data do recebimento de cada benefício; e,
 
 ${CONTRATO_ATRASADOS}`, novoBen:false},
 };
+// F1369 · contrato só da fase do INSS para o auxílio por incapacidade temporária (modelo Word do Paulo, 18.12.2026):
+// objeto restrito ao requerimento, 20% dos atrasados e 20% das 6 primeiras mensalidades; recurso e ação pedem novo contrato
+const CONTRATO_B31_INSS = `(Procedimento administrativo de benefício por incapacidade — B31)
+
+CONTRATANTE: ${QUALIF}.
+
+CONTRATADOS: PAULO ROBERTO TERCINI FILHO, OAB/SP nº 331.110, CPF nº <CPF_PAULO>; MARCOS HENRIQUE DE PÁDUA AMORIM, OAB/SP nº 464.306, CPF nº <CPF_MARCOS>; e AMANDA CRISTIANE CARNEIRO GARCEZ, OAB/SP nº 511.528, CPF nº <CPF_AMANDA>, todos com escritório profissional na ${ESCRITORIO_RODAPE}.
+
+CLÁUSULA PRIMEIRA — OBJETO. Os Contratados são contratados pelo Contratante para patrocinar, exclusivamente na esfera administrativa, perante o INSS, o requerimento de AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31), incluindo protocolo do pedido, juntada de documentos e laudos, perícia médica, cumprimento de exigências e pedido de prorrogação.
+
+PARÁGRAFO PRIMEIRO. A presente contratação não abrange recurso administrativo nem ação judicial, hipóteses em que será celebrado novo contrato de honorários.
+
+PARÁGRAFO SEGUNDO. A contratação tem por objeto um único requerimento de AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31). Qualquer novo requerimento administrativo do mesmo ou de outro benefício, inclusive em razão de cessação, indeferimento, novo afastamento, agravamento, novo CID, prorrogação após cessação ou pedido de restabelecimento que demande novo protocolo, caracteriza serviço autônomo e exigirá a celebração de novo contrato de honorários.
+
+CLÁUSULA SEGUNDA — HONORÁRIOS. Pela prestação dos serviços, o Contratante pagará aos Contratados, após a implantação do benefício, o equivalente a:
+a) 20% (vinte por cento) sobre o valor bruto dos atrasados pagos pelo INSS em razão da concessão do benefício, com vencimento na data do efetivo recebimento; e,
+b) 20% (vinte por cento) sobre cada uma das 6 (seis) primeiras mensalidades do benefício, com vencimento na data do recebimento de cada uma. Caso o benefício seja pago por período inferior a 6 (seis) meses, os honorários incidirão sobre cada mensalidade efetivamente recebida pelo Contratante, na mesma proporção de 20% (vinte por cento).
+
+PARÁGRAFO <PAR_B31>. Por valor bruto entende-se aquele apurado antes de qualquer desconto de imposto de renda ou contribuição previdenciária.<AJUSTE_B31>
+
+CLÁUSULA TERCEIRA — DESPESAS. Despesas necessárias ao andamento do procedimento (cópias, autenticações, deslocamentos, certidões, assistente técnico) serão reembolsadas pelo Contratante mediante apresentação de demonstrativo consolidado e respectivos comprovantes.
+
+CLÁUSULA QUARTA — INADIMPLEMENTO. O atraso no pagamento implica multa de 10% (dez por cento), atualização pelo INPC e juros de mora de 1% (um por cento) ao mês, sem prejuízo de notificação extrajudicial e execução do presente contrato como título executivo.
+
+CLÁUSULA QUINTA — ACESSO AO MEU INSS. O Contratante autoriza os Contratados a utilizarem sua senha GOV.BR para acesso ao MEU INSS, exclusivamente para o cumprimento deste mandato.
+
+CLÁUSULA SEXTA — CANAIS OFICIAIS. São canais oficiais de comunicação do escritório o telefone (16) 3242-2908, o celular (16) 98140-9271 e o endereço Rua Rui Barbosa, 663, Centro, Monte Alto/SP. O Contratante compromete-se a não atender ligações ou mensagens de outros números atribuídos aos Contratados.
+
+CLÁUSULA SÉTIMA — FORO. Fica eleito o Foro da Comarca de Monte Alto/SP para dirimir quaisquer questões oriundas deste contrato. E, por estarem assim contratados, assinam o presente em 2 (duas) vias de igual teor.
+
+${CONTRATO_FIM.slice(CONTRATO_FIM.indexOf("<DATAEXTENSO>"))}`;

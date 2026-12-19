@@ -15,6 +15,12 @@ function variantePorEspecie(especie){
   if(/incapacidade|auxilio doenca|invalidez|lo?as|bpc|deficien|restabelecimento/.test(b)) return "incapacidade";
   return "padrao";
 }
+// F1369 · o contrato só da fase do INSS vale para benefício por incapacidade marcado no gerador (campos.contrato_fase)
+const contratoSoInss = (c, especie) => variantePorEspecie(especie)==="incapacidade" && ((c&&c.campos)||{}).contrato_fase==="inss";
+function textoContratoB31(ajuste){
+  return CONTRATO_B31_INSS.replace("<PAR_B31>", ajuste ? "PRIMEIRO" : "ÚNICO")
+    .replace("<AJUSTE_B31>", ajuste ? `\n\nPARÁGRAFO SEGUNDO — DISPOSIÇÃO EXPRESSA EM CONTRÁRIO. Fica ajustado entre as partes, prevalecendo sobre esta cláusula no que com ela conflitar: ${ajuste}` : "");
+}
 function textoContrato(chave, ajuste){
   const v=CONTRATO_VARIANTES[chave]||CONTRATO_VARIANTES.padrao;
   const pars=[PAR_BRUTO];
@@ -41,7 +47,7 @@ function honorAjusteDe(c, especie){
 // os padrões do escritório, resumidos DO PRÓPRIO texto das variantes acima
 const HONOR_RESUMO = {
   padrao:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados (RPV/precatório)",
-  acidente:"3 primeiros benefícios + 30% dos atrasados (RPV/precatório)",
+  acidente:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados (RPV/precatório)",
   incapacidade:"deferido no INSS: 20% sobre os 6 primeiros benefícios · em recurso ou judicial: 30% sobre os 6 primeiros + 30% dos atrasados",
   revisao:"3 primeiras diferenças da revisão + 30% dos atrasados (RPV/precatório)",
 };
@@ -394,7 +400,8 @@ function especieDoCliente(c, ks, doc){
 function corpoDoDoc(chave, c, especie, marca){
   const m=DOCS_ESCRITORIO[chave]; if(!m) return null;
   const texto = chave==="contrato"
-    ? textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie)) : m.texto;
+    ? (contratoSoInss(c, especie) ? textoContratoB31(honorAjusteDe(c, especie))
+      : textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie))) : m.texto;
   return {chave, titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca, chave!=="endereco")};
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
