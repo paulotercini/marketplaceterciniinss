@@ -131,7 +131,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
   // reagenda e não troca o que a equipe escreveu.
   // Essas decisões ficam com quem é gente.
   const robo = eu.papel === "assistente_ia";
-  const server = new McpServer({ name: "crm-tercini", version: "0.12.0" });
+  const server = new McpServer({ name: "crm-tercini", version: "0.13.0" });
   const leitura = { readOnlyHint: true, openWorldHint: false };
   const escrita = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
   let cols: Map<string, any> | null = null;
@@ -955,15 +955,17 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       aviso: r.docs.length ? undefined : "Nenhum documento guardado no CRM para este caso; os documentos do cliente ficam na pasta do Drive." });
   });
 
-  // F1374 · a pasta do cliente no Google Drive, pelo leitor do Drive (drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e
+  // F1374/F1375 · a pasta do cliente no Google Drive, pelo leitor do Drive (drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e
   // DRIVE_LEITOR_TOKEN do projeto): o Claude do CRM lê CNIS, PPP e laudos sem ninguém baixar arquivo (Paulo, 19.12)
   server.registerTool("documentos_drive", {
     title: "Documentos da pasta do Drive",
-    description: "Lê os PDFs da pasta do cliente no Google Drive (pasta \"Nome #CPF\" e subpastas): até 6 arquivos, primeiro os cujo nome contém alguma palavra de 'assunto', depois os mais recentes, com o texto (OCR) dos primeiros 4 mil caracteres de cada um. Informe caso_id ou cliente_id. Use para o que não está em documentos_caso (CNIS, PPP, laudos, documentos pessoais). Pode levar mais de um minuto.",
+    description: "Lê a pasta do cliente no Google Drive (\"Nome #CPF\" e subpastas, apenas PDF). Informe caso_id ou cliente_id. Três modos: listar=true devolve todos os arquivos com id, subpasta e data, sem texto; arquivos=[ids da listagem] lê esses arquivos por inteiro (OCR, até 40 mil caracteres somados); sem os dois, lê 6 arquivos, primeiro os cujo nome contém alguma palavra de 'assunto', 4 mil caracteres de cada. Para parecer, liste e depois leia os que importam. A leitura pode levar mais de um minuto.",
     inputSchema: z.object({ caso_id: ID.optional(), cliente_id: ID.optional(),
+      listar: z.boolean().default(false),
+      arquivos: z.array(z.string().regex(/^[\w-]{10,}$/)).max(10).default([]).describe("ids de arquivo devolvidos por listar"),
       assunto: z.string().max(200).default("").describe("palavras do nome do arquivo, ex.: cnis ppp laudo") }),
     annotations: leitura,
-  }, async ({ caso_id, cliente_id, assunto }) => {
+  }, async ({ caso_id, cliente_id, listar, arquivos, assunto }) => {
     const url = Deno.env.get("DRIVE_LEITOR_URL") || "", token = Deno.env.get("DRIVE_LEITOR_TOKEN") || "";
     if (!url || !token) return texto("O leitor do Drive não está configurado neste conector.");
     let cid = cliente_id;
@@ -973,14 +975,19 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (!c) return texto("Cliente não encontrado.");
     const prioridade = assunto.toLowerCase().split(/[^a-z0-9à-ú]+/).filter((w) => w.length > 1).join("|");
     try {
-      const r = await fetch(url, { method: "POST", redirect: "follow", signal: AbortSignal.timeout(100000),
-        body: JSON.stringify({ token, cpf: c.cpf || "", nome: c.nome || "", prioridade }) });
+      const r = await fetch(url, { method: "POST", redirect: "follow", signal: AbortSignal.timeout(120000),
+        body: JSON.stringify({ token, cpf: c.cpf || "", nome: c.nome || "", prioridade, ...(listar ? { listar: true } : arquivos.length ? { ids: arquivos } : {}) }) });
       const d = await r.json();
       if (d?.erro) return texto(`O leitor do Drive recusou: ${d.erro}`);
       if (!d?.pasta) return texto("Pasta do cliente não localizada no Drive (padrão \"Nome #CPF\").");
+      if (listar) {
+        if (!Array.isArray(d.arquivos)) return texto("O leitor do Drive instalado é a versão antiga, sem listagem; use 'assunto'.");
+        return texto(`Pasta do Drive: ${d.pasta} · ${d.arquivos.length} PDF(s)\n`
+          + d.arquivos.map((x: any) => `id:${x.id} · ${x.subpasta ? x.subpasta + "/" : ""}${x.nome} · ${br(x.modificado)}`).join("\n"));
+      }
       const docs = Array.isArray(d.documentos) ? d.documentos : [];
-      if (!docs.length) return texto(`Pasta "${d.pasta}" sem PDF legível.`);
-      return texto(`Pasta do Drive: ${d.pasta} · ${docs.length} documento(s), até 4 mil caracteres de cada\n\n`
+      if (!docs.length) return texto(arquivos.length ? "Nenhum dos arquivos pedidos está na pasta deste cliente." : `Pasta "${d.pasta}" sem PDF legível.`);
+      return texto(`Pasta do Drive: ${d.pasta} · ${docs.length} documento(s)\n\n`
         + docs.map((x: any) => `### ${x.nome} (modificado em ${br(x.modificado)})\n${x.texto}`).join("\n\n"));
     } catch (e) { return texto(`O leitor do Drive não respondeu: ${String(e).slice(0, 150)}`); }
   });
