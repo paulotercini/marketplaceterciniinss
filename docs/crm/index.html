@@ -5076,7 +5076,7 @@ html[data-nivel="0"] .barra-cel [data-cel="whatsapp"]{display:none!important}
 html[data-nivel="1"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="1"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}
 html[data-nivel="2"] :is(.zp-tarefas,[onclick^="levarRobo"]),html[data-nivel="2"] .barra-cel .so-n0[data-cel="busca"]{display:none!important}
 /* F396 · criar o cliente e mudar o cadastro ficam a partir do nível 2: nos níveis 0 e 1 a Identificação só se lê */
-html[data-sem-cad] :is(#btn-novo-cli,#btn-v10-cli,.bn-cli,.cad-lap,.cad-preencher,.cad-mini[onclick^="marcarZap"],.cad-mini[onclick^="novoTelefone"],#cad-tel-novo,#cad-tel-obs,.cad-mini[onclick^="atualizarDossie"],.idf-dz-run,#znc-cli){display:none!important}
+html[data-sem-cad] :is(#btn-novo-cli,#btn-v10-cli,.bn-cli,.cad-lap,.cad-preencher,.cad-mini[onclick^="marcarZap"],.cad-mini[onclick^="novoTelefone"],#cad-tel-novo,#cad-tel-obs,.cad-mini[onclick*="atualizarDossie("],.idf-dz-run,#znc-cli){display:none!important}
 html[data-sem-cad] .cad-campo{cursor:default!important}
 /* F253 · a faixa de quem olha como outro nível */
 #ver-nivel-faixa{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:var(--z-flutuante);display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--p-cinza-42);color:var(--p-branco);font-size:13px;box-shadow:var(--sombra-janela);max-width:calc(100vw - 32px)}
