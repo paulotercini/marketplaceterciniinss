@@ -37,6 +37,8 @@ O prazo é de dez dias para interpor e para responder, pelo § 1º do art. 2º d
 
 Três consequências para o escritório. Primeiro, a decisão do cumprimento passa a ter recurso próprio, e o mandado de segurança à Turma Recursal deixa de ser a via ordinária contra ela. Segundo, o escritório trata os dez dias como prazo preclusivo para toda decisão do cumprimento que cause prejuízo ao segurado. Terceiro, a decisão intimada antes de 18/12/2026 segue a via então admitida na Região, e esse ponto você deve verificar no caso concreto.
 
+Regime anterior na 3ª Região. Até 17/12/2026, as Turmas Recursais de SP e MS aplicavam a Súmula 20 da TRU da 3ª Região [CONFERIDO, `base-tru-trf3-sumulas-jurisprudencia`]: não cabia mandado de segurança no JEF, e cabia recurso inominado apenas da decisão que põe fim ao processo, inclusive à fase de execução. A decisão interlocutória do cumprimento era tida por irrecorrível pelo art. 5º da Lei 10.259/2001. Parte das Turmas admitia recurso inominado contra a decisão que homologa a conta e determina a requisição, e outra parte não o conhecia [CONFERIDO no inteiro teor de acórdãos das Turmas Recursais de SP, web.trf3.jus.br, 19/12/2026]. A Resolução CJF 1.010/2026 supera a irrecorribilidade da interlocutória, e a Súmula 20 permanece apenas quanto ao mandado de segurança.
+
 ### Embargos de declaração
 
 Contra sentença ou acórdão. 5 dias. Interrompe prazo. Art. 48 Lei 9.099.
