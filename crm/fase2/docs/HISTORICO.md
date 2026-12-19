@@ -2030,3 +2030,6 @@ Pedidos do Paulo (18.12): dado do cliente não preenchido (nascimento, estado ci
 
 ## F1369 · Ficha: contrato de honorários por espécie e fase, com o contrato só do INSS da B31 (19.12.2026, v16.13)
 Pedido do Paulo (18.12, com o modelo Word do contrato B31): auxílio-acidente passa ao grupo da aposentadoria (no INSS, 3 benefícios sem os 30% dos atrasados) e a revisão ganha a fase do INSS, como no modelo padrão. Benefício por incapacidade ganha no gerador o campo Fase do contrato (`campos.contrato_fase`): "Só a fase do INSS (B31)" troca o contrato pelo `CONTRATO_B31_INSS` (36-ficha.js; `contratoSoInss`, `textoContratoB31` em 37-casos.js), com o ajuste de honorários como parágrafo segundo. Teste f1359 (19).
+
+## F1370 · Ficha: 30% dos atrasados já no INSS para aposentadoria PCD por tempo de contribuição e auxílio-acidente (19.12.2026, v16.14)
+Pedido do Paulo (18.12): variante de contrato `pcd` (aposentadoria por tempo de contribuição da pessoa com deficiência), antes tratada como benefício por incapacidade por causa de "deficiência"; aposentadoria PCD por idade segue o padrão. Auxílio-acidente e `pcd`: 3 primeiros benefícios e 30% dos atrasados no INSS, em recurso e judicial. Teste f1359 (20).

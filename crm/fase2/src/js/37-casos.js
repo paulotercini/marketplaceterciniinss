@@ -11,6 +11,9 @@ function variantePorEspecie(especie){
   // F235 · o pré-caso guarda o código (COPIA, JA, CNIS): ele também é serviço, e o acerto de CNIS não tem "3 primeiros benefícios"
   if(/certidao de tempo|copia de processo|copia do processo|justificacao administrativa|isencao de imposto|regularizacao de contribuicoes|seguro.?defeso|acerto de cnis/.test(b) || /^(copia|ja|ctc|iir|gps|sd|cnis)$/.test(b.trim())) return "servico";
   if(/acidente/.test(b) && !/auxilio doenca|incapacidade/.test(b)) return "acidente";
+  // F1370 · aposentadoria da pessoa com deficiência não é benefício por incapacidade: a por tempo de contribuição
+  // tem contrato próprio (30% dos atrasados já no INSS, pedido do Paulo, 18.12.2026); a por idade segue o padrão
+  if(/aposentadoria/.test(b) && /deficien/.test(b)) return /tempo de contribuicao/.test(b) ? "pcd" : "padrao";
   // F235 · o restabelecimento é do benefício por incapacidade cortado: o contrato é o dele
   if(/incapacidade|auxilio doenca|invalidez|lo?as|bpc|deficien|restabelecimento/.test(b)) return "incapacidade";
   return "padrao";
@@ -47,7 +50,8 @@ function honorAjusteDe(c, especie){
 // os padrões do escritório, resumidos DO PRÓPRIO texto das variantes acima
 const HONOR_RESUMO = {
   padrao:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados (RPV/precatório)",
-  acidente:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados (RPV/precatório)",
+  acidente:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados, no INSS, em recurso ou judicial",
+  pcd:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados, no INSS, em recurso ou judicial",
   incapacidade:"deferido no INSS: 20% sobre os 6 primeiros benefícios · em recurso ou judicial: 30% sobre os 6 primeiros + 30% dos atrasados",
   revisao:"3 primeiras diferenças da revisão + 30% dos atrasados (RPV/precatório)",
 };

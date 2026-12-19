@@ -1285,9 +1285,17 @@ Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na
 Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
 
 ${CONTRATO_ATRASADOS}`, novoBen:true},
-  // F1369 · no modelo Word o auxílio-acidente está no grupo da aposentadoria: no INSS, 3 benefícios sem os 30% dos atrasados
+  // F1369/F1370 · auxílio-acidente: 3 benefícios e 30% dos atrasados no INSS, em recurso e judicial (pedido do Paulo, 18.12.2026)
   acidente: {rot:"Auxílio-acidente",
-    honor:`Se a concessão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício, o valor correspondente a 3 (três) primeiros benefícios, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício;
+    honor:`Se a concessão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício, o valor correspondente a 3 (três) primeiros benefícios, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício, bem como 30% (trinta por cento) sobre o valor bruto dos atrasados;
+
+Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na esfera Judicial será devido:
+Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
+
+${CONTRATO_ATRASADOS}`, novoBen:true},
+  // F1370 · aposentadoria por tempo de contribuição da pessoa com deficiência: 30% dos atrasados já no INSS (pedido do Paulo, 18.12.2026)
+  pcd: {rot:"Aposentadoria por tempo de contribuição da pessoa com deficiência",
+    honor:`Se a concessão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício, o valor correspondente a 3 (três) primeiros benefícios, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício, bem como 30% (trinta por cento) sobre o valor bruto dos atrasados;
 
 Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na esfera Judicial será devido:
 Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
