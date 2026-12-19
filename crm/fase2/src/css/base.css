@@ -3066,10 +3066,17 @@ html[data-tema] .proc-mais[open] .tl-mais-menu{transform-origin:top right;transi
   var q=new URLSearchParams(location.search).get("tema");
   if(q!==null && navigator.webdriver){ if(q) localStorage.setItem("crm_tema",q); else localStorage.removeItem("crm_tema"); }
   var t=localStorage.getItem("crm_tema") || (navigator.webdriver ? "" : "v10");
+  /* paleta Astryx (tema Neutral do design system da Meta) como referência visual: ?paleta=astryx liga e guarda, ?paleta= desliga */
+  var pq=new URLSearchParams(location.search).get("paleta");
+  if(pq!==null){ if(pq) localStorage.setItem("crm_paleta",pq); else localStorage.removeItem("crm_paleta"); }
+  var pal=localStorage.getItem("crm_paleta");
+  if(pal) document.documentElement.setAttribute("data-paleta",pal);
   if(t){ document.documentElement.setAttribute("data-tema",t);
     var l=document.createElement("link"); l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap";
-    document.head.appendChild(l); }
+    document.head.appendChild(l);
+    if(pal==="astryx"){ var la=document.createElement("link"); la.rel="stylesheet";
+      la.href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"; document.head.appendChild(la); } }
 }catch(e){}})();
 </script>
 

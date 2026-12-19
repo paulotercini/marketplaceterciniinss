@@ -2067,3 +2067,10 @@ Paulo (19.12): "vamos reinstalar" o leitor do Drive para o Claude do CRM ler a p
 - drive_leitor/Code.gs: { listar: true } devolve todos os PDFs (até 300, 5 níveis) com id, subpasta e data; { ids } lê os arquivos escolhidos, apenas os da pasta do cliente, até 40 mil caracteres somados; o modo antigo (6 arquivos, 4 mil caracteres) segue igual para o zap_assistente. Cache do OCR guarda até 40 mil caracteres (chave tx2). Teste: testes/funcoes/drive_leitor.test.mjs.
 - mcp-crm 0.13.0: documentos_drive com listar e arquivos; com o script antigo, listar avisa que falta reinstalar.
 - Reinstalação: Apps Script na conta dona da pasta Processos, colar o Code.gs e "Gerenciar implantações > editar > Nova versão" (mesmo /exec, segredos inalterados).
+
+## F1376 · Paleta Astryx como referência visual (opcional)
+
+Paulo (19.12): instalar github.com/meta/astryx como referência visual. O Astryx é design system em React 19 e o CRM não usa React, então entram apenas os tokens do tema Neutral (modo claro).
+- tema-v10.css: bloco html[data-tema="v10"][data-paleta="astryx"] troca fundo, texto, bordas, cor de ação (quase-preto), sistema (azul info), vencido, próximo, feito, raio 10px e fonte Figtree.
+- base.css: ?paleta=astryx liga e guarda em crm_paleta; ?paleta= desliga. Sem o parâmetro, o CRM segue igual.
+- Limite: regras do v10 com cor fixa (rgba, --p-*) não mudam; migrar se a paleta for adotada.
