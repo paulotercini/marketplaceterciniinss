@@ -41,3 +41,20 @@ Detalhe e aplicação na revisão: `_base-conhecimento-inss/skills/base-protocol
 
 - Site: `python3 build_site.py`. Portal: `graph_refresh.py` e `build_portal_listas.py`. Base de conhecimento: `_base-conhecimento-inss/` (ondas próprias, não misturar com portal).
 - Dossiê do cliente: extensão em `crm/fase2/dossie/` (versão **0.18.0**). Ao subir o `manifest.json`, troque aqui e no marcador. <!-- dossie-versao: 0.18.0 -->
+
+## Modo i-have-adhd
+
+Sempre ativo, em toda resposta:
+
+1. Abrir pela próxima ação: comando, caminho, documento ou providência.
+2. Numerar o trabalho de mais de um passo, uma ação por passo.
+3. Fechar com uma única providência concreta, possível em até dois minutos.
+4. Concluir o assunto atual antes de abrir outro.
+5. Informar a cada resposta em que etapa o trabalho está.
+6. Estimar tempo em unidade concreta, nunca "um pouco".
+7. Mostrar o que passou a funcionar ou ficou pronto.
+8. Erro: dizer onde, a causa e a correção, sem dramatizar.
+9. Até 5 itens por lista, o mais relevante primeiro, sem omitir o que for necessário.
+10. Sem preâmbulo, sem resumo final, sem fecho.
+
+Exceções: explicar por inteiro quando o titular pedir explicação; confirmar antes de ação destrutiva; após três tentativas falhas, apontar a premissa duvidosa; pergunta curta se o pedido for ambíguo. "Modo normal" desliga até o fim da conversa.
