@@ -7297,8 +7297,8 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
-#pcli .pcl-outra{display:none}
-@media (max-width:760px){#pcli .pcl-outra{display:inline-block}#pcli:not(.pcl-cal-on) .mcal{display:none}#pcli.pcl-cal-on .pcl-outra{background:var(--pr,var(--p-petroleo-12));color:var(--p-branco)}}
+/* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
+#pcli .pcl-outra{display:inline-block}#pcli:not(.pcl-cal-on) .mcal{display:none}#pcli.pcl-cal-on .pcl-outra{background:var(--pr,var(--p-petroleo-12));color:var(--p-branco)}
 #pcli .mcal-g button{height:32px;aspect-ratio:auto;padding:0}
 #pcli .pcl-dica{font-size:12px;color:var(--p-cinza-26);margin:8px 0 0}
 #pcli .pcl-fim{display:flex;justify-content:flex-end;margin-top:8px}
@@ -8571,7 +8571,8 @@ html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)
 #pcli .pa-sec :is(.pa-cont,.pa-dt){font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid var(--borda,var(--p-cinza-2));border-radius:4px;padding:1px 6px;color:var(--p-cinza-35);white-space:nowrap}
 #pcli .pa-sec h3 .pa-cont{color:var(--p-ambar-12);border-color:var(--p-ambar-7);background:var(--p-ambar-4)}
 #pcli .pa-sec .pa-dt.venc{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
-#pcli .pa-sec .pa-modo{margin-bottom:8px}
+#pcli .pa-sec .pa-modo{display:inline-flex}
+#pcli .pa-sec:not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
 #pcli .pa-sec .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
 #pcli .pa-sec.modo-tf .pa-modo .esp-it.on,#pcli .pa-sec .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
 #pcli .pa-sec .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
@@ -14409,11 +14410,9 @@ async function pcliMontar(){
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
     ${it && !tf ? `<section class="pcl-cx"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}${tq && it.tc && (it.tc.ids||[]).length && podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${it.tc.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!it.tc.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
-      ${podeGravarCaso() && it.data ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
       ${mov ? `<div class="pcl-dias"><span class="pcl-rot">${it.data ? "Reagendar para:" : "Definir data:"}</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
     ${tq && !tf ? pclOrigem(tq) : ""}
     ${tq && k && podeGravarCaso() ? `<section class="pcl-cx"><h3>Lista</h3><div class="pcl-listas" role="group" aria-label="Mover o caso para a lista">${LISTAS_MOVER.map(([l])=>`<button type="button" class="esp-it${listaDe(k)===l ? " on" : ""}" data-pc="lista" data-l="${esc(l)}" aria-pressed="${listaDe(k)===l}">${esc(l)}</button>`).join("")}</div></section>` : ""}
-    ${k && datasTodoHtml(k) ? `<section class="pcl-cx pcl-todo"><h3>Microsoft To Do</h3>${datasTodoHtml(k)}</section>` : ""}
     ${!it ? `<section class="pcl-cx"><h3>Prazo</h3><p class="pcl-venc">Sem prazo</p></section>` : ""}
     ${k || cli ? `${tq && it.tc && (it.tc.ids||[]).length ? pclAtribTarefa(it.tc) : `<section class="pcl-cx"><h3>Atribuição</h3><div class="pcl-seg" role="group" aria-label="Atribuir a">${equipeAtiva().filter(c=>c.nome!=="Todos").map(c=>`<button type="button" data-pc="para" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" style="--av:${c.cor}"${c.id===(k ? atr[0] : (cli.campos||{}).atribuido) ? ` class="on" aria-pressed="true"` : ` aria-pressed="false"`}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></section>`}
     ${pclAnotHtml(k)}`
@@ -14484,11 +14483,10 @@ function pclAnotHtml(k){
   const g = pclGrava() && !!k, pa = k ? pclPa(k) : {modo:"nota", quem:[], data:hoje()}, tf = g && pa.modo==="tf", outra = !pclTfDias().some(([,d])=>d===pa.data);
   const rec = typeof soAnotacao==="function" && soAnotacao();
   return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações<span class="pa-cont" hidden></span></h3>
-    ${g ? `<div class="pcl-dias pa-modo" role="group" aria-label="Anotação ou tarefa"><button type="button" class="esp-it${tf ? "" : " on"}" data-pc="pa-modo" data-m="nota" aria-pressed="${!tf}">Anotação</button><button type="button" class="esp-it${tf ? " on" : ""}" data-pc="pa-modo" data-m="tf" aria-pressed="${tf}">+ Tarefa</button></div>` : ""}
-    <textarea class="ae-nota" rows="2" placeholder="${tf ? "O que fazer…" : "Escrever no caso…"}" aria-label="Escrever no caso"></textarea>
+    <textarea class="ae-nota" rows="2" placeholder="${tf ? "O que fazer…" : "Escrever no caso…"}" aria-label="Escrever no caso" onfocus="this.closest('.pa-sec').classList.add('escrevendo')"></textarea>
     ${g ? `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Quem faz:</span><div class="pcl-seg" role="group" aria-label="Quem faz">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
       <div class="pa-lin pcl-dias" role="group" aria-label="Quando"><span class="pcl-rot">Quando:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}${rec ? "" : `<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data}" aria-label="Data da tarefa"${outra ? "" : " hidden"}>`}</div></div>` : ""}
-    <div class="pcl-fim"><span class="pa-res" aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><button type="button" class="btn-mini forte" data-pc="anotar">${tf ? "Criar tarefa" : "Anotar"}</button></div>
+    <div class="pcl-fim"><span class="pa-res" aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span>${g ? `<span class="pcl-dias pa-modo"><button type="button" class="esp-it${tf ? " on" : ""}" data-pc="pa-modo" aria-pressed="${tf}" title="Transformar o que foi escrito em tarefa">+ Tarefa</button></span>` : ""}<button type="button" class="btn-mini forte" data-pc="anotar">${tf ? "Criar tarefa" : "Anotar"}</button></div>
     <div class="pa-tqs"></div>
     <p class="pa-rot">Anotações</p>
     <div class="pcl-tl"><div class="pcl-ult"><div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div></div></div>
@@ -14499,7 +14497,7 @@ function pclPaPintar(p){
   const s = p.querySelector(".pa-sec"), pa = _pcli && _pcli.pa; if(!s || !pa) return;
   const tf = pa.modo==="tf", outra = !pclTfDias().some(([,d])=>d===pa.data);
   s.classList.toggle("modo-tf", tf);
-  s.querySelectorAll("[data-pc=pa-modo]").forEach(b=>{ const on = (b.dataset.m==="tf")===tf; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  s.querySelectorAll("[data-pc=pa-modo]").forEach(b=>{ const on = tf; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   s.querySelectorAll("[data-pc=pa-quem]").forEach(b=>{ const on = pa.quem.includes(b.dataset.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   s.querySelectorAll("[data-pc=pa-dia],[data-pc=pa-outra]").forEach(b=>{ const on = b.dataset.pc==="pa-outra" ? outra : b.dataset.data===pa.data; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   const ta = s.querySelector(".ae-nota"); if(ta) ta.placeholder = tf ? "O que fazer…" : "Escrever no caso…";
@@ -14508,7 +14506,7 @@ function pclPaPintar(p){
 }
 async function pclPaAcao(p, b, a){
   const pa = _pcli && _pcli.pa, caso = b.dataset.caso, k = caso && D.casoPorId.get(caso);
-  if(a==="pa-modo"){ if(!pa) return; pa.modo = b.dataset.m; pclPaPintar(p); return p.querySelector(".pa-sec .ae-nota")?.focus(); }
+  if(a==="pa-modo"){ if(!pa) return; pa.modo = pa.modo==="tf" ? "nota" : "tf"; pclPaPintar(p); return p.querySelector(".pa-sec .ae-nota")?.focus(); }
   if(a==="pa-quem"){ if(!pa) return; const id = b.dataset.id; pa.quem = pa.quem.includes(id) ? pa.quem.filter(x=>x!==id) : [...pa.quem, id]; return pclPaPintar(p); }
   if(a==="pa-dia"){ if(!pa) return; pa.data = b.dataset.data; const i = p.querySelector(".pa-data"); if(i){ i.hidden = true; i.value = pa.data; } return pclPaPintar(p); }
   if(a==="pa-outra"){ const i = p.querySelector(".pa-data"); if(!i) return; i.hidden = false; i.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(i.value) && i.value>=hoje()){ pa.data = i.value; pclPaPintar(p); } };

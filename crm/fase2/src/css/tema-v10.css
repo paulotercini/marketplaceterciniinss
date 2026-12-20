@@ -4204,8 +4204,8 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
-#pcli .pcl-outra{display:none}
-@media (max-width:760px){#pcli .pcl-outra{display:inline-block}#pcli:not(.pcl-cal-on) .mcal{display:none}#pcli.pcl-cal-on .pcl-outra{background:var(--pr,var(--p-petroleo-12));color:var(--p-branco)}}
+/* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
+#pcli .pcl-outra{display:inline-block}#pcli:not(.pcl-cal-on) .mcal{display:none}#pcli.pcl-cal-on .pcl-outra{background:var(--pr,var(--p-petroleo-12));color:var(--p-branco)}
 #pcli .mcal-g button{height:32px;aspect-ratio:auto;padding:0}
 #pcli .pcl-dica{font-size:12px;color:var(--p-cinza-26);margin:8px 0 0}
 #pcli .pcl-fim{display:flex;justify-content:flex-end;margin-top:8px}
@@ -5478,7 +5478,8 @@ html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)
 #pcli .pa-sec :is(.pa-cont,.pa-dt){font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid var(--borda,var(--p-cinza-2));border-radius:4px;padding:1px 6px;color:var(--p-cinza-35);white-space:nowrap}
 #pcli .pa-sec h3 .pa-cont{color:var(--p-ambar-12);border-color:var(--p-ambar-7);background:var(--p-ambar-4)}
 #pcli .pa-sec .pa-dt.venc{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
-#pcli .pa-sec .pa-modo{margin-bottom:8px}
+#pcli .pa-sec .pa-modo{display:inline-flex}
+#pcli .pa-sec:not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
 #pcli .pa-sec .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
 #pcli .pa-sec.modo-tf .pa-modo .esp-it.on,#pcli .pa-sec .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
 #pcli .pa-sec .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}

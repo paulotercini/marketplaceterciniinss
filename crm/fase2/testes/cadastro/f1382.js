@@ -54,10 +54,13 @@ const NOTA = "a0000000-0000-4000-8000-000000000003";
   // ── painel lateral no computador ──
   const p = await abrir({ width: 1440, height: 900 }, false);
   await p.waitForSelector("#pcli .pa-sec [data-pc=pa-tf]", { timeout: 5000 }).catch(()=>{});
-  conf("1 · a seção Anotações tem Anotação e + Tarefa", await p.locator("#pcli .pa-modo .esp-it").count() === 2);
+  conf("1 · antes de escrever, a seção Anotações não mostra o + Tarefa", await p.locator("#pcli .pa-modo .esp-it").count() === 1 && !(await p.locator("#pcli .pa-modo .esp-it").isVisible())
+    && await p.locator("#pcli .pcl-todo").count() === 0 && await p.locator("#pcli .pcl-concluir").count() === 0 && !(await p.locator("#pcli .mcal").isVisible()));
+  await p.locator("#pcli .pa-sec .ae-nota").click();
+  conf("1 · ao clicar em Escrever no caso, aparece o + Tarefa", await p.locator("#pcli .pa-modo .esp-it").isVisible());
   conf("2 · cada anotação tem Responder e + Tarefa", await p.locator("#pcli .pa-sec [data-pc=pa-resp]").count() === 1 && await p.locator("#pcli .pa-sec [data-pc=pa-tf]").count() === 1);
   conf("3 · no modo Anotação, Quem faz e Quando ficam escondidos", !(await p.locator("#pcli .pa-tf-op").isVisible()));
-  await p.locator("#pcli [data-pc=pa-modo][data-m=tf]").click();
+  await p.locator("#pcli [data-pc=pa-modo]").click();
   conf("4 · + Tarefa mostra Quem faz, Quando e o botão Criar tarefa", await p.locator("#pcli .pa-tf-op").isVisible() && (await p.locator("#pcli .pa-sec [data-pc=anotar]").innerText()) === "Criar tarefa");
   await p.locator("#pcli .pa-sec > .ae-nota").fill("Pedir o CNIS atualizado");
   await p.locator("#pcli [data-pc=pa-dia]").nth(1).click();

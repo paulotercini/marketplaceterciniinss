@@ -76,6 +76,7 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   conf("Hoje, Amanhã, +7 dias (F1338) e o mês à vista", (await pc.locator(".pcl-dias .esp-it:not(.pcl-outra)").allInnerTexts()).map(t => t.split(" ")[0]).join("|").startsWith("Hoje|Amanhã|+7") && await pc.locator(".mcal").count() === 1);
   conf("última anotação", (await pc.locator(".pcl-ult").first().textContent()).includes("aguardar a carta"));
   const alvo = await p.evaluate(() => { const d = new Date(hoje() + "T12:00:00"); d.setMonth(d.getMonth() + 1, 10); return d.toLocaleDateString("sv"); });
+  await pc.locator('[data-pc="outra"]').click(); // F1384: o calendário abre pelo Outra também no computador
   await pc.locator('.mcal-nav[data-nav="1"]').click(); await p.waitForTimeout(100);
   await pc.locator(`button[data-d="${alvo}"]`).click(); await p.waitForTimeout(500);
   conf("um clique no dia reagenda", patches.some(([u, b]) => u.includes(RET) && b.includes(`"prazo":"${alvo}"`)));
