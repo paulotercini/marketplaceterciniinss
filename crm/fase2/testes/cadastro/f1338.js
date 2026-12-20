@@ -88,8 +88,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } });
   await abrirCaso(p);
   // 1-3 · o botão em toda anotação, de qualquer autor
-  conf("1 · a anotação do Paulo tem Editar, Apagar e + Tarefa", (await nota(p, aP).locator(".db-acoes button").allInnerTexts()).map(t => t.split(":")[0].trim()).join("|") === "Editar|Apagar|+ Tarefa");
-  conf("2 · a anotação da Amanda tem + Tarefa, sem Editar nem Apagar", (await nota(p, aA).locator(".db-acoes button").allInnerTexts()).map(t => t.split(":")[0].trim()).join("|") === "+ Tarefa");
+  conf("1 · a anotação do Paulo tem + Tarefa e o ⋯ no canto com Editar e Apagar (F1383)", (await nota(p, aP).locator(".db-acoes button").allInnerTexts()).map(t => t.split(":")[0].trim()).join("|") === "+ Tarefa"
+    && (await nota(p, aP).locator(".db-autor .db-mais .db-mais-m button").allTextContents()).join("|") === "Editar|Apagar"
+    && await nota(p, aP).locator(".db-mais-m").isHidden());
+  conf("2 · a anotação da Amanda tem + Tarefa, sem o ⋯", (await nota(p, aA).locator(".db-acoes button").allInnerTexts()).map(t => t.split(":")[0].trim()).join("|") === "+ Tarefa" && await nota(p, aA).locator(".db-mais").count() === 0);
   conf("3 · quem faz exclui o Claude e quem saiu da equipe", await p.evaluate(([cl, sa]) => { const ids = pessoasQueFazem().map(c => c.id); return !ids.includes(cl) && !ids.includes(sa) && ids.length === 3; }, [CLAUDE, SAIU]));
 
   // 4-9 · a janela: texto da 1ª frase selecionado, quem faz pelo caso, data por atalho
@@ -127,7 +129,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const conc = id => p.evaluate(([c, i]) => { tqConcluir(c, i, true); }, [k.id, id]);
   // a anotação com tarefa aberta de outra pessoa não se apaga
   const nEx = T.andamentos.filter(a => a.excluir).length, nDel = T.andamentos.length;
-  await nota(p, aP).locator(".db-acoes button", { hasText: "Apagar" }).click(); await p.waitForTimeout(500);
+  await nota(p, aP).locator(".db-mais > summary").click(); await nota(p, aP).locator(".db-mais-m button", { hasText: "Apagar" }).click(); await p.waitForTimeout(500);
   conf("12 · Apagar recusa a anotação com tarefa aberta da Amanda e diz por quê", T.andamentos.length === nDel && T.andamentos.filter(a => a.excluir).length === nEx && /tarefa aberta de outra pessoa/.test(await p.locator("body").innerText()));
   await p.screenshot({ path: path.join(OUT, "2-anotacao.png") });
 
@@ -136,6 +138,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("13 · o selo abre o painel da tarefa com Concluir, os atalhos Hoje, Amanhã e +7 e o Responder", await p.locator("#pcli .pcl-tf [data-pc=concluir]").count() === 1 && (await p.locator("#pcli [data-pc=dia]").allInnerTexts()).map(t => t.split(" ·")[0]).join("|") === "Hoje|Amanhã|+7" && await p.locator("#pcli .pcl-tf .pcl-rsp-tx").count() === 1);
   await p.evaluate(a => { eu = D.colPorId.get(a); }, AMANDA);   // a partir daqui, quem usa é a Amanda
   let nM = T.mencoes.length;
+  if(!(await p.locator("#pcli .pcl-cal-box").first().isVisible())) await p.locator("#pcli button.pcl-para").first().click();
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(700);
   const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
   conf("14 · Amanhã muda a data da tarefa", novas[0].lembrar_em === amanha);
@@ -144,6 +147,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator("#aviso .aviso-bt", { hasText: "Desfazer" }).click(); await p.waitForTimeout(700);
   conf("26 · o Desfazer da data volta a data e retira o aviso 🗓 do Paulo", novas[0].lembrar_em !== amanha && !T.mencoes.some(m => m.para_id === PAULO && /^🗓 Amanda mudou a tarefa/.test(m.texto)));
   if(!(await p.locator("#pcli").count())){ await nota(p, aP).locator(".db-tf").first().click(); await p.waitForSelector("#pcli"); await p.waitForTimeout(400); }
+  if(!(await p.locator("#pcli .pcl-cal-box").first().isVisible())) await p.locator("#pcli button.pcl-para").first().click();
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(700);
   nM = T.mencoes.length;
   await p.fill("#pcli .pcl-rsp-tx", "Relatório pedido ao consultório.");
@@ -218,6 +222,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => { localStorage.setItem("crm_painel_cli", "1"); render(); }); await p.waitForTimeout(600);
   await p.locator(`.md-lin[data-tq="${tH1.id}"] .pzc-t`).click(); await p.waitForSelector("#pcli .pcl-rsp-tx", { timeout: 5000 }).catch(() => {});
   const temRsp = await p.locator("#pcli .pcl-tf .pcl-rsp-tx").count() === 1;
+  if(!(await p.locator("#pcli .pcl-cal-box").first().isVisible())) await p.locator("#pcli button.pcl-para").first().click();
   await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(800);
   conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === iso(1) && tH2.lembrar_em === iso(1));
   // 67 · Responder e Concluir: a resposta escrita é a anotação da conclusão, sem o ✔ padrão a mais

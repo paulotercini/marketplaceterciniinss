@@ -47,13 +47,14 @@ const conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " : "FALHOU 
   await p.waitForSelector("#pcli"); await p.waitForTimeout(300);
   const txt = await p.locator("#pcli").innerText();
   conf("1 · o caso sem data não diz mais apenas Sem prazo: oferece Definir data", !/Sem prazo/.test(txt) && /Definir data/.test(txt));
-  conf("2 · os atalhos Hoje, Amanhã, +7 dias e Outra aparecem", (await p.locator("#pcli [data-pc=dia], #pcli [data-pc=outra]").allInnerTexts()).map(t => t.trim()).join("|") === "Hoje|Amanhã|+7 dias|Outra");
+  await p.locator("#pcli button.pcl-para").click();
+  conf("2 · Definir data abre os atalhos Hoje, Amanhã, +7 dias e o calendário (F1383)", /Definir data/.test(await p.locator("#pcli button.pcl-para").innerText()) && (await p.locator("#pcli [data-pc=dia]").allInnerTexts()).map(t => t.trim()).join("|") === "Hoje|Amanhã|+7 dias" && await p.locator("#pcli .mcal").isVisible());
   conf("3 · sem data não há Concluir", await p.locator("#pcli [data-pc=concluir]").count() === 0);
   await p.locator("#pcli [data-pc=dia]", { hasText: "+7 dias" }).click(); await p.waitForTimeout(700);
   const kb = T.casos[0], dsp = (kb.ronda || {}).despacho || {};
   conf("4 · grava casos.prazo e o despacho pendente que a ponte leva ao To Do", !!kb.prazo && dsp.prazo === kb.prazo && dsp.todo === null);
   const t2 = await p.locator("#pcli").innerText();
-  conf("5 · o painel passa a mostrar a data e o Reagendar", /Reagendar para/.test(t2) && t2.includes(kb.prazo.split("-").reverse().join("/")));
+  conf("5 · o painel passa a mostrar a data em Para… (F1383)", /Para /.test(t2) && t2.includes(kb.prazo.split("-").reverse().join("/")));
   conf("6 · o aviso diz Data definida", /Data definida/.test(await p.locator("body").innerText()));
   conf("7 · nenhum erro na página", !erros.length);
   if(erros.length) console.log(erros);

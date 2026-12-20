@@ -124,7 +124,7 @@ const linhasDe = a => T.andamento_tarefas.filter(t => t.andamento_id === a.id);
   conf("14 · Marcos recebe o aviso da atribuição", T.mencoes.slice(nM).some(m => m.para_id === MARCOS && /atribuiu a você uma tarefa/.test(m.texto)));
 
   // 15-16 · adiar a tarefa inteira
-  await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
+  await p.locator("#pcli button.pcl-para").first().click(); await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
   const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
   conf("15 · Amanhã muda a data das três linhas da tarefa", linhasDe(aA1).every(t => t.lembrar_em === amanha));
   conf("16 · o cartão mostra a nova data na tarefa", (await lin(tA1p).innerText()).includes(amanha.slice(8, 10) + "/" + amanha.slice(5, 7)));

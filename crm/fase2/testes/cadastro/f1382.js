@@ -71,6 +71,12 @@ const NOTA = "a0000000-0000-4000-8000-000000000003";
   await p.waitForSelector("#pcli .pa-tq", { timeout: 5000 }).catch(()=>{});
   conf("6 · a tarefa aparece em Tarefas abertas, com Concluir, e o título conta 1 tarefa aberta",
     /Pedir o CNIS/.test(await p.locator("#pcli .pa-tq").first().innerText()) && await p.locator("#pcli .pa-tq [data-pc=pa-conc]").count() === 1 && /1 tarefa aberta/.test(await p.locator("#pcli .pa-cont").innerText()));
+  conf("6b · a tarefa fica dentro da anotação que a criou (F1383)", await p.locator("#pcli .pcl-ult[data-nota] .pa-tqn .pa-tq", { hasText: "Pedir o CNIS" }).count() === 1 && await p.locator("#pcli .pa-tqs .pa-tq").count() === 0);
+  await p.locator("#pcli .pa-tqn [data-pc=pa-nd]").click();
+  await p.locator("#pcli .pa-tqn [data-pc=pa-nd-ok]", { hasText: "+7" }).click(); await p.waitForTimeout(900);
+  const sete = await p.evaluate(() => maisDias(7));
+  conf("6c · Nova data reagenda dentro do painel, sem abrir a tarefa (F1383)", T.andamento_tarefas.filter(t => and && t.andamento_id === and.id).every(t => t.lembrar_em === sete) && await p.locator("#pcli .pcl-tf").count() === 0);
+  conf("6d · o painel tem Adicionar arquivo e o prazo em Para… (F1383)", await p.locator("#pcli .pcl-arq-add").count() === 1);
   conf("7 · depois de criar, o campo volta ao modo Anotação", !(await p.locator("#pcli .pa-tf-op").isVisible()));
   const nota = p.locator("#pcli .pa-sec .pcl-ult", { hasText: "holerites" });
   await nota.locator("[data-pc=pa-resp]").click();
