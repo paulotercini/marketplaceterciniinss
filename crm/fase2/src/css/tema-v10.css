@@ -5457,5 +5457,22 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:n
 /* F1378 · botão cinza que explica: desativado, o botão troca o rótulo pelo que falta (data-falta) */
 button:disabled[data-falta]:not([data-falta=""]):not([aria-busy="true"]){font-size:0;opacity:1;cursor:not-allowed;color:var(--p-cinza-26);border-color:currentColor;border-style:dashed;background:transparent}
 button:disabled[data-falta]:not([data-falta=""]):not([aria-busy="true"])::after{content:attr(data-falta);font-size:12px;font-weight:500}
+/* F1381 · ficha no celular: grade de cartões-botão (aprovada pelo Paulo, 20.12.2026); cores iguais às dos cartões do caso */
+html[data-tema="v10"] .app.celular [data-cel-aba="inicio"] :is(.painel,.fx-px,.cel-tudo,.escrever){display:none!important}
+html[data-tema="v10"] .app.celular [data-cel-aba="inicio"] .cel-abas{display:none}
+html[data-tema="v10"] .cel-grade{--cg-esc:var(--p-vermelho-23);--cg-inss:#4F78B0;--cg-crps:#8A5A1E;--cg-jud:#6B3FA0;--cg-verde:var(--p-verde-28);--cg-amb:var(--p-ambar-12);--cg-cinza:var(--p-cinza-22);--cg-zap:var(--p-verde-23);display:grid;gap:12px;padding:12px 0 24px}
+html[data-tema="v10"] .cg-heroi{all:unset;display:grid;gap:6px;padding:14px 16px;border-radius:14px;color:var(--p-branco);background:linear-gradient(135deg,var(--p-vermelho-23),var(--cg-jud));cursor:pointer}
+html[data-tema="v10"] .cg-heroi-rot{font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+html[data-tema="v10"] .cg-pzl{font-size:14px;line-height:1.35;padding:6px 10px;border-radius:8px;background:rgb(255 255 255 / .14)}
+html[data-tema="v10"] .cg-pzl.venc{box-shadow:inset 0 0 0 2px var(--p-ambar-7)}
+html[data-tema="v10"] .cg-cartoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html[data-tema="v10"] .cg-c{all:unset;position:relative;display:flex;flex-direction:column;gap:4px;min-height:96px;padding:12px 12px 40px;border-radius:14px;background:var(--p-branco);border:1px solid var(--borda);cursor:pointer;--cg:var(--cg-cinza)}
+html[data-tema="v10"] .cg-c:focus-visible,html[data-tema="v10"] .cg-heroi:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+html[data-tema="v10"] .cg-t{font-size:14px;font-weight:600;color:var(--texto);line-height:1.25}
+html[data-tema="v10"] .cg-r{font-size:12px;color:var(--cinza);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[data-tema="v10"] .cg-ic{position:absolute;right:12px;bottom:12px;width:24px;height:24px;border-radius:6px;background:var(--cg)}
+html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px;height:20px;border-radius:10px;padding:0 calc(4px + 20px * var(--ponta-k));box-sizing:border-box;background:var(--p-vermelho-23);color:var(--p-branco);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
+html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
 </style>
 </head>
