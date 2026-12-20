@@ -8597,7 +8597,7 @@ html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .pa-sec .pa-ac{disp
 /* F1382 · grade do celular: o cartão abre só a sua parte; "Pedir à IA" cabe no botão; o ⋯ dos atalhos não cobre os cartões */
 html[data-tema="v10"] .app.celular [data-cel-so] .painel[data-p="2"] :is(.cx-topo,.cx-fio,.rs5,.ia-barra,.caso-esq,.menu-andamentos){display:none!important}
 html[data-tema="v10"] .pedir-ia > summary{width:auto}
-body:has(.app.celular [data-cel-aba="inicio"]) #fab-juntos{display:none!important}
+body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{display:none!important}
 </style>
 </head>
 <body>
@@ -8629,7 +8629,7 @@ body:has(.app.celular [data-cel-aba="inicio"]) #fab-juntos{display:none!importan
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.25</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.26</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -55021,7 +55021,7 @@ function painelCNJ(k, ands){
       Preencha <b>Processo (CNJ)</b> no quadro acima (lápis ✎) ou acrescente abaixo — com ele, o DataJud
       consulta todo dia útil e o coletor do PJe passa a casar o processo sozinho.</p></div>${gerenciaProcessos(k)}`;
   if(!temOficial)
-    return comp + `${cabec}<div class="caso">${consultaPendente(k) || `<p class="meio-sub">Sem andamento oficial para este processo na base do CNJ.</p>`}</div>${gerenciaProcessos(k)}`;
+    return comp + `${cabec}<div class="caso">${((k.processo||"").trim() && !(k.datajud && k.datajud.consultado_em) ? consultaPendente(k) : "") || `<p class="meio-sub">Sem andamento oficial para este processo na base do CNJ.</p>`}</div>${gerenciaProcessos(k)}`;
   const insts = cnjInstancias(k, t);
   const i = Math.min(instSel, insts.length-1), inst = insts[i];
   const u = inst.ultimo || {};

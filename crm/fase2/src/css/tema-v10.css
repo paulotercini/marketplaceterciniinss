@@ -5504,6 +5504,6 @@ html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .pa-sec .pa-ac{disp
 /* F1382 · grade do celular: o cartão abre só a sua parte; "Pedir à IA" cabe no botão; o ⋯ dos atalhos não cobre os cartões */
 html[data-tema="v10"] .app.celular [data-cel-so] .painel[data-p="2"] :is(.cx-topo,.cx-fio,.rs5,.ia-barra,.caso-esq,.menu-andamentos){display:none!important}
 html[data-tema="v10"] .pedir-ia > summary{width:auto}
-body:has(.app.celular [data-cel-aba="inicio"]) #fab-juntos{display:none!important}
+body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{display:none!important}
 </style>
 </head>

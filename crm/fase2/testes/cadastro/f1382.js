@@ -15,7 +15,7 @@ Object.assign(dados, { colaboradores: FIX.colaboradores, clientes: [], casos: []
   modelos_documento: FIX.modelos_documento, config_app: FIX.config_app });
 const banco = new Banco(dados), T = banco.t;
 const c = { id: "c0000000-0000-4000-8000-000000000001", nome: "Cliente Teste", cpf: null, telefone: "5500000000011", campos: {}, telefones: [], criado_em: "2026-01-01T12:00:00-03:00" };
-const k = { id: "b0000000-0000-4000-8000-000000000002", cliente_id: c.id, titulo: c.nome, protocolos: ["000000000"], processos: [], crps_nups: [], crps: [], nbs: [],
+const k = { id: "b0000000-0000-4000-8000-000000000002", cliente_id: c.id, titulo: c.nome, protocolos: ["000000000"], processos: ["0000000-00.2026.4.03.6314"], crps_nups: [], crps: [], nbs: [],
   arquivados: {}, marcadores: [], ronda: {}, prazos_tribunal: [], pje_links: {}, importante: false, urgente: false, dcb_prorrogacao_pedida: false,
   criado_em: "2026-01-02T12:00:00-03:00", origem_lista: "🌻 INSS", beneficio: "Aposentadoria por idade", especie: "B41", fase: "inss", prazo: "2099-12-23", todo_task_id: "tt1" };
 T.clientes.push(c); T.casos.push(k); T.config_app.push({ chave: "zap_ia_agendar_botao", valor: "sim" });
@@ -87,6 +87,11 @@ const NOTA = "a0000000-0000-4000-8000-000000000003";
   await m.locator(".cg-inss").click(); await m.waitForTimeout(400);
   conf("12 · o cartão INSS abre só o INSS (sem topo do caso, IA e Prazos e tarefas)", await m.evaluate(() => document.querySelector(".det-principal").dataset.celSo === "inss")
     && !(await m.locator(".painel.ativo .ia-barra").isVisible()) && !(await m.locator(".painel.ativo .caso-esq").isVisible()) && !(await m.locator(".painel.ativo .cx-topo").isVisible()));
+  conf("12 · no cartão aberto, o ⋯ dos atalhos não cobre o conteúdo", !(await m.locator("#fab-juntos").isVisible()));
+  await m.evaluate(() => celIr("inicio", 1)); await m.waitForTimeout(400);
+  await m.locator(".cel-grade [onclick=\"celGradeIr('casos','cnj')\"]").click(); await m.waitForTimeout(400);
+  conf("12 · o cartão Judicial não mostra o aviso da fila do INSS", await m.evaluate(() => document.querySelector(".det-principal").dataset.celSo === "cnj")
+    && !/fila do INSS/.test(await m.locator(".painel.ativo").innerText()));
   await m.locator(".cel-abas button", { hasText: "Casos" }).click(); await m.waitForTimeout(400);
   conf("13 · a aba Casos volta a mostrar tudo", await m.evaluate(() => !document.querySelector(".det-principal").dataset.celSo) && await m.locator(".painel.ativo .caso-esq").isVisible());
   conf("14 · nenhum erro na página", !erros.length);
