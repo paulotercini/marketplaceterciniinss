@@ -592,7 +592,7 @@ function pintarFicha(){
         :`<span class="volta-pilula vazia" title="nenhuma data marcada para este cliente — sem lembrete, ninguém é cobrado de voltar aqui">📅 sem próxima data — marque nas Anotações</span>`)(proximaDataDe(cliId))}
 `;
   document.getElementById("detalhe").innerHTML=`
-  <div class="det-principal"${temaV10() && celular() ? ` data-cel-aba="${celInicio ? (celAbaNorm(), celAba = "inicio") : (celAba = celAbaNorm())}" data-cel-cad="${celCad}"` : ""}>
+  <div class="det-principal"${temaV10() && celular() ? ` data-cel-aba="${celInicio ? (celAbaNorm(), celAba = "inicio") : (celAba = celAbaNorm())}" data-cel-cad="${celCad}"${celSo && !celInicio ? ` data-cel-so="${celSo}"` : ""}` : ""}>
   <div class="det-rolagem">
   <div class="det-topo">
     <div class="linha1">
