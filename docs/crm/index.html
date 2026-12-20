@@ -8550,6 +8550,23 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) #fab-juntos{display:n
 /* F1378 · botão cinza que explica: desativado, o botão troca o rótulo pelo que falta (data-falta) */
 button:disabled[data-falta]:not([data-falta=""]):not([aria-busy="true"]){font-size:0;opacity:1;cursor:not-allowed;color:var(--p-cinza-26);border-color:currentColor;border-style:dashed;background:transparent}
 button:disabled[data-falta]:not([data-falta=""]):not([aria-busy="true"])::after{content:attr(data-falta);font-size:12px;font-weight:500}
+/* F1381 · ficha no celular: grade de cartões-botão (aprovada pelo Paulo, 20.12.2026); cores iguais às dos cartões do caso */
+html[data-tema="v10"] .app.celular [data-cel-aba="inicio"] :is(.painel,.fx-px,.cel-tudo,.escrever){display:none!important}
+html[data-tema="v10"] .app.celular [data-cel-aba="inicio"] .cel-abas{display:none}
+html[data-tema="v10"] .cel-grade{--cg-esc:var(--p-vermelho-23);--cg-inss:#4F78B0;--cg-crps:#8A5A1E;--cg-jud:#6B3FA0;--cg-verde:var(--p-verde-28);--cg-amb:var(--p-ambar-12);--cg-cinza:var(--p-cinza-22);--cg-zap:var(--p-verde-23);display:grid;gap:12px;padding:12px 0 24px}
+html[data-tema="v10"] .cg-heroi{all:unset;display:grid;gap:6px;padding:14px 16px;border-radius:14px;color:var(--p-branco);background:linear-gradient(135deg,var(--p-vermelho-23),var(--cg-jud));cursor:pointer}
+html[data-tema="v10"] .cg-heroi-rot{font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+html[data-tema="v10"] .cg-pzl{font-size:14px;line-height:1.35;padding:6px 10px;border-radius:8px;background:rgb(255 255 255 / .14)}
+html[data-tema="v10"] .cg-pzl.venc{box-shadow:inset 0 0 0 2px var(--p-ambar-7)}
+html[data-tema="v10"] .cg-cartoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html[data-tema="v10"] .cg-c{all:unset;position:relative;display:flex;flex-direction:column;gap:4px;min-height:96px;padding:12px 12px 40px;border-radius:14px;background:var(--p-branco);border:1px solid var(--borda);cursor:pointer;--cg:var(--cg-cinza)}
+html[data-tema="v10"] .cg-c:focus-visible,html[data-tema="v10"] .cg-heroi:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+html[data-tema="v10"] .cg-t{font-size:14px;font-weight:600;color:var(--texto);line-height:1.25}
+html[data-tema="v10"] .cg-r{font-size:12px;color:var(--cinza);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[data-tema="v10"] .cg-ic{position:absolute;right:12px;bottom:12px;width:24px;height:24px;border-radius:6px;background:var(--cg)}
+html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px;height:20px;border-radius:10px;padding:0 calc(4px + 20px * var(--ponta-k));box-sizing:border-box;background:var(--p-vermelho-23);color:var(--p-branco);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
+html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
 </style>
 </head>
 <body>
@@ -8581,7 +8598,7 @@ button:disabled[data-falta]:not([data-falta=""]):not([aria-busy="true"])::after{
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.23</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.24</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -8962,9 +8979,13 @@ let fasesAbertas = new Set();   // F82: fases do Caso completo abertas à mão (
 // F320 · no celular a ficha se lê em abas no alto (plano de interface limpa, 31.10.2026): Andamentos, Prazos, Caso,
 // Cadastro e Honorários; o Cadastro abre no Principal (CPF, Meu INSS e telefone, cada um com o seu botão)
 let celAba = "casos", celCad = "principal";
+// F1381 · no celular, o Abrir do painel lateral leva à grade de cartões-botão (aprovada pelo Paulo, 20.12.2026); "‹ Início" volta a ela
+let celInicio = false;
 // F677 · o menu do celular é Casos, Cadastro, Prazos, Perícias e Honorários (pedido do Paulo, 21.11.2026); Casos reúne
 // os andamentos (botões Escritório, INSS, CRPS, Judicial), o resumo e os dados do benefício; "and" e "caso" ficam como sinônimos
 function celIr(qual, escolher){
+  celInicio = qual==="inicio";
+  if(celInicio){ repintarFicha(); const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0; return; }
   if(qual==="and" || qual==="caso") qual = "casos";
   if(qual==="casos" && escolher) subAba = "escritorio";   // F680 · sem o botão Escritório, o toque em Casos volta a ele
   // com mais de um caso, o toque em Casos abre a escolha do caso
@@ -8988,8 +9009,41 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", UN_ABA[un.etapa]], ["cad", "Identificação"],
     (z.total || abaAtiva===5) && ["pz", `Lembretes${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
     nPer && ["per", "Perícias"], temHon && ["hon", "Honorários"]].filter(Boolean);
+  it.unshift(["inicio", "‹ Início"]);
   return `<nav class="cel-abas" role="tablist" aria-label="Partes da ficha">${it.map(([q, r])=>
     `<button role="tab" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1)">${r}</button>`).join("")}</nav>`;
+}
+// F1381 · a grade: o próximo prazo no alto e um cartão por parte da ficha, com resumo e contagem; cartão sem dado não aparece
+function celGradeIr(q, sub){ if(sub) subAba = sub; celIr(q); }
+function celGradeHtml(c, k, o){
+  if(soIdentificacao()) return "";
+  const corta = t => esc(cortaFrase(String(t||"").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(), 70));
+  let pz = []; try{ pz = linhasDeDatas(c.id).soltas.filter(y=>y.data && (!y.casoId || !k || y.casoId===k.id) && !y.aConfirmar); }catch(e){}
+  if(k && k.prazo && !pz.some(y=>y.data===k.prazo)) pz.push({data:k.prazo, resumo:"Prazo do caso"});   // o Concluir em do caso (To Do)
+  pz.sort((a,b)=>a.data<b.data?-1:1);
+  const hj = hoje(), prox = pz.slice(0, 2);
+  const heroi = prox.length ? `<button type="button" class="cg-heroi" onclick="celGradeIr('pz')"><span class="cg-heroi-rot">Próximo prazo</span>${prox.map(x=>
+    `<span class="cg-pzl${x.data<hj?" venc":""}"><b>${fmtBarra(x.data).slice(0,5)}</b> ${corta(x.resumo || x.rotulo || x.rot)}</span>`).join("")}</button>` : "";
+  const ands = o.andsVis||[], vis = k ? abasVisiveis(k, ands) : {};
+  const notas = ands.filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)).sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
+  const ult = notas[0], quem = ult && (D.colPorId.get(ult.autor_id)||{}).nome;
+  const venc = pz.filter(x=>x.data<hj).length, perF = (o.evs||[]).filter(e=>dataSP(e.data_hora)>=hj && e.status!=="cancelada").sort((a,b)=>a.data_hora<b.data_hora?-1:1);
+  const pgA = (o.pgs||[]).filter(p=>p.status==="aberto").length, zs = D.zapFicha||[], zn = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
+  const un = etapaUnidade(c.id);
+  const cards = [
+    k && ["esc", "Andamentos do Escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto)}` : "Sem anotação", "celGradeIr('casos','escritorio')"],
+    un && ["un", UN_ABA[un.etapa], esc(UN_ROT[un.etapa]||""), "celGradeIr('un')"],
+    (pz.length || venc) && ["pz", "Lembretes", venc ? `${venc} vencido${venc>1?"s":""}` : `${pz.length} data${pz.length>1?"s":""}`, "celGradeIr('pz')", venc],
+    vis.inss && ["inss", "INSS", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(comentariosPat(ands).length), "celGradeIr('casos','inss')"],
+    vis.crps && ["crps", "CRPS", (n=>n ? `${n} evento${n>1?"s":""}` : "Sem evento")(crpsTotalEventos(k)), "celGradeIr('casos','crps')"],
+    vis.cnj && ["cnj", "Judicial", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(andamentosPje(ands).length), "celGradeIr('casos','cnj')"],
+    perF.length && ["per", "Perícias", `${fmtBarra(dataSP(perF[0].data_hora)).slice(0,5)}${perF.length>1?` e mais ${perF.length-1}`:""}`, "celGradeIr('per')"],
+    ["cad", "Identificação", "CPF, Meu INSS e telefone", "celGradeIr('cad')"],
+    o.temHon && ["hon", "Honorários", pgA ? `${pgA} parcela${pgA>1?"s":""} em aberto` : "Sem parcela em aberto", "celGradeIr('hon')"],
+    zs.length && ["zap", "WhatsApp", zn ? `${zn} mensage${zn>1?"ns":"m"} nova${zn>1?"s":""}` : "Conversa do cliente", `verZapCliente('${c.id}')`, zn]
+  ].filter(Boolean);
+  return `<div class="cel-grade">${heroi}<div class="cg-cartoes">${cards.map(([q, t, r, ac, n])=>
+    `<button type="button" class="cg-c cg-${q}" onclick="${ac}"><span class="cg-t">${t}</span><span class="cg-r">${r}</span><span class="cg-ic" aria-hidden="true"></span>${n?`<span class="cg-n" aria-label="${n} pendente${n>1?"s":""}">${n}</span>`:""}</button>`).join("")}</div></div>`;
 }
 function alertaVencidoCel(k){
   let x; try{ x = linhasDeDatas(k.cliente_id).soltas.filter(y=>(!y.casoId || y.casoId===k.id) && y.data<hoje() && !y.aConfirmar && y.lembTipo!=="aposentadoria_futura")
@@ -14431,7 +14485,7 @@ async function pcliAcao(p, b, cli){
     box.classList.add("pcl-tl"); if(r) r = dbSemVersoes(r); box.innerHTML = r==null ? "Não carregou: tente de novo" : r.length ? r.map(x=>`<div class="pcl-ult">${pclNota(x)}</div>`).join("") : "Sem anotações anteriores.";
     return; }
   if(a==="pasta") return celular() ? abrirDrive(cli.id) : abrirExplorer(cli.id);   // F880 · no celular não há Explorer: a pasta abre no Google Drive
-  if(a==="ficha"){ const el = p._el; fecharPainelCli(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
+  if(a==="ficha"){ const el = p._el; fecharPainelCli(); celInicio = temaV10() && celular(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
   if(a==="senha"){ const cr = await senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha"); if(!cr) return aviso("Sem senha do Meu INSS na ficha");
     if(s.dataset.vis){ return copiar(cr.valor, "Senha copiada 📋"); } s.textContent = cr.valor; s.dataset.vis = 1; b.title = "Copiar a senha"; return; }
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
@@ -27740,7 +27794,7 @@ function pintarFicha(){
         :`<span class="volta-pilula vazia" title="nenhuma data marcada para este cliente — sem lembrete, ninguém é cobrado de voltar aqui">📅 sem próxima data — marque nas Anotações</span>`)(proximaDataDe(cliId))}
 `;
   document.getElementById("detalhe").innerHTML=`
-  <div class="det-principal"${temaV10() && celular() ? ` data-cel-aba="${celAba = celAbaNorm()}" data-cel-cad="${celCad}"` : ""}>
+  <div class="det-principal"${temaV10() && celular() ? ` data-cel-aba="${celInicio ? (celAbaNorm(), celAba = "inicio") : (celAba = celAbaNorm())}" data-cel-cad="${celCad}"` : ""}>
   <div class="det-rolagem">
   <div class="det-topo">
     <div class="linha1">
@@ -27813,7 +27867,7 @@ function pintarFicha(){
     </div>
     <button class="cel-tudo" onclick="fichaTudo()" title="⋯ mostrar tudo da ficha"><span aria-hidden="true">⋯ Tudo</span><span class="sr-only">⋯ mostrar tudo da ficha</span></button>
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,
-      evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
+      evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}${celInicio ? celGradeHtml(c, k, {andsVis, evs, pgs, temHon: !!(ks.length || pagK.length || pgs.length)}) : ""}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
     ${/* F1079 · o Próximo passo no alto de toda a ficha; no Caso e em Lembretes ele já está na tela */""}
     ${abaAtiva!==2 && abaAtiva!==5 && abaAtiva!==ABA_UNIDADE && !soIdentificacao() ? `<div class="fx-px">${(()=>{ try{ return maProximo(cliId); }catch(e){ return ""; } })()}</div>` : ""}
   </div>
@@ -56294,7 +56348,7 @@ function dataNatural(texto){
 
 function fecharFicha(rerender=true){
   { const d = document.getElementById("detalhe"); if(d) d.classList.remove("atend-tela"); }
-  clienteAberto=null; abaAtiva=2;
+  clienteAberto=null; abaAtiva=2; celInicio=false;
   // sem ficha, a conversa e o prazo ao lado não têm com o que conversar (o prazo aberto espremia o WhatsApp, teste 11.88, JUR-01)
   if(painelZapCli || painelPz) fecharPainelPrazo();
   menuFichaSessao=null;   // a exceção do ☰ morre com a ficha
