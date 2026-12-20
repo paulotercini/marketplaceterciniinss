@@ -2093,3 +2093,5 @@ Paulo (20.12) pediu conferir o Topo publicado na F1376. Dois defeitos:
 - `#principal` é coluna flex: o botão encolhia a 18 px. `flex:none` devolve os 36 px.
 - No celular, o sticky conta a partir do preenchimento de 192 px do pé da lista: com `bottom:72px` o Topo ficava no meio da tela, sobre uma linha. `bottom:-120px` o deixa 16 px acima da barra de baixo.
 - `f1376.js` passa a conferir altura de 36 px e a distância da barra (celular) e do pé da tela (computador).
+## F1379 · v16.23 · painel lateral: definir data no caso sem prazo (20.12.2026)
+Pedido do Paulo (celular): o painel aberto pelo nome do cliente dizia apenas "Sem prazo". Agora a linha sem caso (busca, WhatsApp) abre o caso do cliente, e o quadro Prazo do caso sem data oferece "Definir data:" com Hoje, Amanhã, +7 dias e Outra; sem data, o Concluir some. A primeira data grava casos.prazo e um despacho pendente (ronda.despacho com todo nulo), que a ponte_despacho.py leva ao Concluir em do To Do; Desfazer em 30 s. Teste: testes/cadastro/f1379.js. A versão enxuta de um prazo por caso (gatilho no banco) foi recusada pelo Paulo em 20.12 e não foi publicada.

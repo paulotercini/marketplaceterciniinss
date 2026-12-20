@@ -1011,10 +1011,10 @@ async function extAnotar(x){
 async function extReagendar(x, data, aoDesfazer){   // F1338 · aoDesfazer: retira o aviso 🗓 já mandado ao autor
   const it = x._it, k = it.k;
   if(!reagendavel(it)) return;
-  const m = moverData(it, data);
+  const tinha = !!it.data, m = moverData(it, data);
   try{ await m.p; }catch(e){ await m.undo(); return aviso("Não gravou: tente de novo"); }
   repintaExt(k);
-  avisoDesfazer(`Reagendado para ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); aviso("Reagendamento desfeito", false); }, 30000);
+  avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); aviso("Reagendamento desfeito", false); }, 30000);
 }
 async function extConcluir(x){
   const it = x._it, k = it.k, txt = x.querySelector(".ae-nota").value.trim();
@@ -1315,7 +1315,9 @@ async function pcliMontar(){
     const tq0 = _pcli.tq, g = ((_TQ.get(tq0.casoId)||{}).abertas||[]).find(x=>x.ids && x.ids.some(i=>tq0.it.tc.ids.includes(i)));
     if(g && g!==tq0.it.tc){ tq0.it.tc = tq0.r = g; tq0.it.data = g.lembrar_em; }
   }
-  const tq = _pcli.tq, it = tq ? tq.it : document.body.contains(el) ? itemDaLinha(el) : itemDoCaso(_pcli.casos.split(",").map(id=>D.casoPorId.get(id)).find(Boolean));
+  // F1379 · a linha sem caso (busca, WhatsApp) abre o caso do cliente: o quadro Prazo deixa pôr a data em vez de "Sem prazo"
+  const ksP = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
+  const tq = _pcli.tq, it = tq ? tq.it : (document.body.contains(el) && itemDaLinha(el)) || itemDoCaso(ksP.find(x=>x.prazo) || ksP[0]);
   const k = it && it.k, ks = _pcli.casos.split(",").map(id=>D.casoPorId.get(id)).filter(Boolean);
   document.querySelectorAll(".cartao.pcli-on").forEach(x=>x.classList.remove("pcli-on")); el.classList.add("pcli-on");
   let p = document.getElementById("pcli");
@@ -1349,8 +1351,8 @@ async function pcliMontar(){
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
     ${it && !tf ? `<section class="pcl-cx"><h3>Prazo${tipo ? `<span class="pcl-tipo${it.fatal ? " fatal" : ""}">${esc(tipo)}</span>` : ""}${tq && it.tc && (it.tc.ids||[]).length && podeGravarCaso() ? `<button type="button" class="pcl-ic pcl-imp${it.tc.importante ? " on" : ""}" data-pc="tqimp" title="Importante" aria-label="Importante" aria-pressed="${!!it.tc.importante}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="18" height="18"')}</button>` : ""}</h3>
       <p class="pcl-venc${venc ? " venc" : ""}">${it.data ? esc(fmtBarra(it.data)) : "Sem data"}</p>
-      ${podeGravarCaso() ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
-      ${mov ? `<div class="pcl-dias"><span class="pcl-rot">Reagendar para:</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
+      ${podeGravarCaso() && it.data ? `<button type="button" class="btn-mini forte pcl-concluir" style="margin:0 0 8px" data-pc="concluir" title="Concluir a tarefa e abrir a seguinte">Concluir</button>` : ""}
+      ${mov ? `<div class="pcl-dias"><span class="pcl-rot">${it.data ? "Reagendar para:" : "Definir data:"}</span>${op.map(([r,d])=>`<button type="button" class="esp-it" data-pc="dia" data-data="${d}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it pcl-outra" data-pc="outra" title="Escolher outra data">Outra</button></div>${miniCal(hoje(), it.data)}` : ""}</section>` : ""}
     ${tq && !tf ? pclOrigem(tq) : ""}
     ${tq && k && podeGravarCaso() ? `<section class="pcl-cx"><h3>Lista</h3><div class="pcl-listas" role="group" aria-label="Mover o caso para a lista">${LISTAS_MOVER.map(([l])=>`<button type="button" class="esp-it${listaDe(k)===l ? " on" : ""}" data-pc="lista" data-l="${esc(l)}" aria-pressed="${listaDe(k)===l}">${esc(l)}</button>`).join("")}</div></section>` : ""}
     ${k && datasTodoHtml(k) ? `<section class="pcl-cx pcl-todo"><h3>Microsoft To Do</h3>${datasTodoHtml(k)}</section>` : ""}
