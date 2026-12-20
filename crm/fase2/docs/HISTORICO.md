@@ -2086,3 +2086,6 @@ Paulo (19.12): aprovou o "botão vira progresso" do vídeo de animações (as ou
 
 ## F1378 · v16.21 · botão cinza que explica (19.12.2026)
 Pedido do Paulo (vídeo dos 11 botões): botão desativado troca o rótulo pelo que falta, em cinza tracejado, por `data-falta` (CSS em tema-v10, sem JS; volta sozinho ao reativar). Aplicado: agendamento (Continuar ×2, Agendar), Gerar da anotação do WhatsApp, Criar do pré-caso, Criar caso e Criar aposentadoria futura do desfecho, Ligar da perícia, Liberar da trava; consultas com CPF dizem "cadastre o CPF para consultar". Teste f1378.js.
+
+## F1379 · v16.22 · painel lateral: definir data no caso sem prazo (20.12.2026)
+Pedido do Paulo (celular): o painel aberto pelo nome do cliente dizia apenas "Sem prazo". Agora a linha sem caso (busca, WhatsApp) abre o caso do cliente, e o quadro Prazo do caso sem data oferece "Definir data:" com Hoje, Amanhã, +7 dias e Outra; sem data, o Concluir some. A primeira data grava casos.prazo e um despacho pendente (ronda.despacho com todo nulo), que a ponte_despacho.py leva ao Concluir em do To Do; Desfazer em 30 s. Teste: testes/cadastro/f1379.js. A versão enxuta de um prazo por caso (gatilho no banco) foi recusada pelo Paulo em 20.12 e não foi publicada.

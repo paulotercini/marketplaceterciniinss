@@ -1151,7 +1151,10 @@ function moverData(i, data){
   if(i.t){ const t = i.t, antes = t.prazo; t.prazo = data;
     return {p:pat("tarefas", t.id, {prazo:data}), undo:()=>{ t.prazo = antes; return pat("tarefas", t.id, {prazo:antes}); }}; }
   const k = i.k, antes = {prazo:k.prazo, ronda:k.ronda}, d = (k.ronda||{}).despacho;
-  const campos = {prazo:data, ...(i.selo==="Volta à fila" && d ? {ronda:{...(k.ronda||{}), despacho:{...d, prazo:data, todo:null}}} : {})};
+  // F1379 · o caso sem data recebe a primeira pelo despacho, que a ponte_despacho leva ao Concluir em do To Do
+  const nova = !k.prazo && !(i.selo==="Volta à fila" && d);
+  const campos = {prazo:data, ...(i.selo==="Volta à fila" && d ? {ronda:{...(k.ronda||{}), despacho:{...d, prazo:data, todo:null}}}
+    : nova ? {ronda:{...(k.ronda||{}), despacho:{em:new Date().toISOString(), por:eu.id, prazo:data, todo:null}}} : {})};
   histCaso(k, {prazo:data}); const p = patchCaso(k.id, campos); Object.assign(k, campos);
   return {p, undo:()=>{ Object.assign(k, antes); return patchCaso(k.id, {prazo:antes.prazo, ...(campos.ronda ? {ronda:antes.ronda||{}} : {})}); }};
 }
