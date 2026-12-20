@@ -108,7 +108,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(".tq .tq-it").nth(1).click(); await p.waitForTimeout(500);
   conf("Abrir mostra a ficha à direita sem fechar o caso", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto) && await p.locator(".tq").count() === 1);
   conf("a anotação do prazo vem em destaque com a data marcada", /Manifestar sobre o laudo/.test(await p.locator("#pcli .pcl-orig").innerText()) && /PRAZO/.test(await p.locator("#pcli .pcl-orig mark").first().innerText()));
-  conf("Responder apenas na anotação do prazo", await p.locator("#pcli button", { hasText: "Responder" }).count() === 1 && await p.locator("#pcli .pcl-orig button", { hasText: "Responder" }).count() === 1);
+  // F1382 · a seção Anotações tem Responder em cada anotação (proposta aprovada pelo Paulo, 20.12.2026): fora dela, apenas o da anotação do prazo
+  conf("Responder apenas na anotação do prazo", await p.locator("#pcli button:not(.pa-sec button)", { hasText: "Responder" }).count() === 1 && await p.locator("#pcli .pcl-orig button", { hasText: "Responder" }).count() === 1);
   await p.locator("#pcli .pcl-rsp-bt").click();
   conf("Responder abre Anotar e Concluir", await p.locator("#pcli .pcl-rsp button", { hasText: "Anotar" }).isVisible() && await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).isVisible());
   await p.screenshot({ path: path.join(OUT, "abrir.png") });
