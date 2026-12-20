@@ -80,9 +80,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const topo = await m.evaluate(async () => { const p = document.getElementById("principal"), b = document.getElementById("topo-bt"), a = b.hidden;
     p.scrollTop = 900; p.dispatchEvent(new Event("scroll")); await new Promise(r => setTimeout(r, 50));
     const r = b.getBoundingClientRect(), nav = document.getElementById("barra-cel").getBoundingClientRect(), depois = !b.hidden;
-    return { a, depois, acimaDaBarra: r.bottom <= nav.top, centro: Math.round(r.left + r.width / 2) }; });
+    return { a, depois, acimaDaBarra: r.bottom <= nav.top, rente: nav.top - r.bottom, altura: Math.round(r.height), centro: Math.round(r.left + r.width / 2) }; });
   await m.screenshot({ path: OUT + "/cel-topo.png" });
-  conf(`o Topo aparece só depois de rolar, acima da barra do celular (${JSON.stringify(topo)})`, topo.a && topo.depois && topo.acimaDaBarra);
+  conf(`o Topo aparece só depois de rolar, acima da barra do celular (${JSON.stringify(topo)})`, topo.a && topo.depois && topo.acimaDaBarra && topo.rente <= 40 && topo.altura === 36)  // F1380 · altura cheia e rente à barra;
   await m.click("#topo-bt"); await m.waitForTimeout(900);
   conf("o Topo devolve a lista ao início", await m.evaluate(() => document.getElementById("principal").scrollTop === 0));
   const fim = await m.evaluate(async () => { const p = document.getElementById("principal"); p.scrollTop = p.scrollHeight; await new Promise(r => setTimeout(r, 50));
@@ -97,7 +97,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const p = await pagina({ viewport: { width: 1440, height: 900 } });
   await p.evaluate(() => { document.querySelector('.sidebar .lista-item[data-v="minhas"]').click(); }); await p.waitForTimeout(700);
   const pc = await p.evaluate(async () => { const m = document.getElementById("principal"), b = document.getElementById("topo-bt"); m.scrollTop = 900; await new Promise(r => setTimeout(r, 50));
-    const r = b.getBoundingClientRect(), mr = m.getBoundingClientRect(); return !b.hidden && Math.abs((r.left + r.width / 2) - (mr.left + mr.width / 2)) < 30 && r.bottom <= innerHeight; });
+    const r = b.getBoundingClientRect(), mr = m.getBoundingClientRect(); return !b.hidden && Math.round(r.height) === 36 && innerHeight - r.bottom <= 60 && Math.abs((r.left + r.width / 2) - (mr.left + mr.width / 2)) < 30 && r.bottom <= innerHeight; });
   await p.screenshot({ path: OUT + "/pc-topo.png" });
   conf("no computador, o Topo fica centralizado no pé da lista", pc);
   await m.evaluate(() => { document.querySelector('.sidebar .lista-item[data-v="clientes"]').click(); }); await m.waitForTimeout(700);

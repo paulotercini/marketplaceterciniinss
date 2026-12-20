@@ -2086,3 +2086,10 @@ Paulo (19.12): aprovou o "botão vira progresso" do vídeo de animações (as ou
 
 ## F1378 · v16.21 · botão cinza que explica (19.12.2026)
 Pedido do Paulo (vídeo dos 11 botões): botão desativado troca o rótulo pelo que falta, em cinza tracejado, por `data-falta` (CSS em tema-v10, sem JS; volta sozinho ao reativar). Aplicado: agendamento (Continuar ×2, Agendar), Gerar da anotação do WhatsApp, Criar do pré-caso, Criar caso e Criar aposentadoria futura do desfecho, Ligar da perícia, Liberar da trava; consultas com CPF dizem "cadastre o CPF para consultar". Teste f1378.js.
+
+## F1380 · v16.22 · botão Topo com altura cheia e rente à barra (20.12.2026)
+
+Paulo (20.12) pediu conferir o Topo publicado na F1376. Dois defeitos:
+- `#principal` é coluna flex: o botão encolhia a 18 px. `flex:none` devolve os 36 px.
+- No celular, o sticky conta a partir do preenchimento de 192 px do pé da lista: com `bottom:72px` o Topo ficava no meio da tela, sobre uma linha. `bottom:-120px` o deixa 16 px acima da barra de baixo.
+- `f1376.js` passa a conferir altura de 36 px e a distância da barra (celular) e do pé da tela (computador).
