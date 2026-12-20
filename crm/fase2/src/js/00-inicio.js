@@ -271,10 +271,13 @@ let fasesAbertas = new Set();   // F82: fases do Caso completo abertas à mão (
 let celAba = "casos", celCad = "principal";
 // F1381 · no celular, o Abrir do painel lateral leva à grade de cartões-botão (aprovada pelo Paulo, 20.12.2026); "‹ Início" volta a ela
 let celInicio = false;
+// F1382 · o cartão da grade abre só a sua parte (pedido do Paulo, 20.12.2026: "se cliquei na aba Judicial deve abrir só o Card judicial");
+// a aba Casos da faixa volta a mostrar tudo
+let celSo = "";
 // F677 · o menu do celular é Casos, Cadastro, Prazos, Perícias e Honorários (pedido do Paulo, 21.11.2026); Casos reúne
 // os andamentos (botões Escritório, INSS, CRPS, Judicial), o resumo e os dados do benefício; "and" e "caso" ficam como sinônimos
-function celIr(qual, escolher){
-  celInicio = qual==="inicio";
+function celIr(qual, escolher, so){
+  celInicio = qual==="inicio"; celSo = so || "";
   if(celInicio){ repintarFicha(); const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0; return; }
   if(qual==="and" || qual==="caso") qual = "casos";
   if(qual==="casos" && escolher) subAba = "escritorio";   // F680 · sem o botão Escritório, o toque em Casos volta a ele
@@ -304,7 +307,7 @@ function celAbasHtml(c, ks, k, nPer, temHon){
     `<button role="tab" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1)">${r}</button>`).join("")}</nav>`;
 }
 // F1381 · a grade: o próximo prazo no alto e um cartão por parte da ficha, com resumo e contagem; cartão sem dado não aparece
-function celGradeIr(q, sub){ if(sub) subAba = sub; celIr(q); }
+function celGradeIr(q, sub){ if(sub) subAba = sub; celIr(q, 0, sub); }
 function celGradeHtml(c, k, o){
   if(soIdentificacao()) return "";
   const corta = t => esc(cortaFrase(String(t||"").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(), 70));

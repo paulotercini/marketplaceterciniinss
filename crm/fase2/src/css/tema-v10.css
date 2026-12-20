@@ -5474,5 +5474,36 @@ html[data-tema="v10"] .cg-ic{position:absolute;right:12px;bottom:12px;width:24px
 html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px;height:20px;border-radius:10px;padding:0 calc(4px + 20px * var(--ponta-k));box-sizing:border-box;background:var(--p-vermelho-23);color:var(--p-branco);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
 html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
+/* F1382 · Anotações do painel lateral (proposta aprovada pelo Paulo, 20.12.2026): Anotação | + Tarefa, tarefas abertas em âmbar, Responder e + Tarefa */
+#pcli .pa-sec :is(.pa-cont,.pa-dt){font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid var(--borda,var(--p-cinza-2));border-radius:4px;padding:1px 6px;color:var(--p-cinza-35);white-space:nowrap}
+#pcli .pa-sec h3 .pa-cont{color:var(--p-ambar-12);border-color:var(--p-ambar-7);background:var(--p-ambar-4)}
+#pcli .pa-sec .pa-dt.venc{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
+#pcli .pa-sec .pa-modo{margin-bottom:8px}
+#pcli .pa-sec .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
+#pcli .pa-sec.modo-tf .pa-modo .esp-it.on,#pcli .pa-sec .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
+#pcli .pa-sec .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
+#pcli .pa-sec.modo-tf .pa-tf-op{display:flex}
+#pcli .pa-sec .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#pcli .pa-sec .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
+#pcli .pa-sec .pcl-fim{align-items:center;gap:10px}
+#pcli .pa-sec .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
+#pcli .pa-sec .pa-rot{font-size:12px;font-weight:600;color:var(--p-cinza-26);margin:16px 0 0}
+#pcli .pa-sec .pcl-tl{margin-top:8px}
+#pcli .pa-sec .pcl-ult{max-height:none;white-space:normal;overflow:visible}
+#pcli .pa-txt{white-space:pre-wrap}
+#pcli .pa-sec .pa-tq{background:var(--p-ambar-2);border:1px solid var(--p-ambar-6);border-left:4px solid var(--p-ambar-9);border-radius:6px;padding:8px 10px;font-weight:500}
+#pcli .pa-sec .pa-tq.venc{background:var(--p-vermelho-2);border-color:var(--p-vermelho-6);border-left-color:var(--p-vermelho-21)}
+#pcli .pa-sec .pa-tq .ae-cab{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:400}
+#pcli .pa-sec .pa-ac{display:flex;align-items:center;gap:14px;margin-top:6px}
+#pcli .pa-sec .pa-lk{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--p-cinza-26);cursor:pointer}
+#pcli .pa-sec .pa-lk:hover{color:var(--azul)}
+#pcli .pa-sec .pa-selo{display:block;margin-top:4px;font-size:12px;color:var(--p-verde-28)}
+#pcli .pa-sec .pa-resp{margin:6px 0 0;padding-left:10px;border-left:2px solid var(--p-cinza-2);font-size:13px}
+#pcli .pa-sec .pa-rbox{margin-top:6px}
+html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .pa-sec .pa-ac{display:none!important}
+/* F1382 · grade do celular: o cartão abre só a sua parte; "Pedir à IA" cabe no botão; o ⋯ dos atalhos não cobre os cartões */
+html[data-tema="v10"] .app.celular [data-cel-so] .painel[data-p="2"] :is(.cx-topo,.cx-fio,.rs5,.ia-barra,.caso-esq,.menu-andamentos){display:none!important}
+html[data-tema="v10"] .pedir-ia > summary{width:auto}
+body:has(.app.celular [data-cel-aba="inicio"]) #fab-juntos{display:none!important}
 </style>
 </head>

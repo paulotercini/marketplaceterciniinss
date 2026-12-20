@@ -62,7 +62,7 @@ const conf = (nome, v, x) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  "
   const esqueleto = () => p.evaluate(() => !!document.querySelector("#pcli .pcl-ult .sk-caixa"));
   const abrir = async () => { await p.evaluate(() => { fecharPainelCli(); irPara("fase:inss"); }); await p.waitForTimeout(500);
     await p.click(`.cartao[data-cli="${cA.id}"]`); await p.waitForTimeout(300); };
-  const ANOT = /\/rest\/v1\/andamentos\?select=texto,criado_em,autor_id,origem&.*limit=15/;
+  const ANOT = /\/rest\/v1\/andamentos\?select=[^&]*texto,criado_em,autor_id,origem&.*limit=15/;   // F1382 · o select traz também id, caso_id e responde_a
 
   // 1 · banco que não responde: desiste em 15 s
   const presos = [];
