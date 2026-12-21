@@ -145,7 +145,7 @@ export async function clienteDoCpf(cpf) {
 }
 
 // devolve 'ok' | 'sem login' | 'cliente fora do CRM'
-export async function guardarNoCrm({ cpf, caminho, nome, bytes, mime = 'application/pdf', origem = 'dossie' }) {
+export async function guardarNoCrm({ cpf, caminho, nome, bytes, mime = 'application/pdf', origem = 'dossie', emAnalise }) {
   const st = await chrome.storage.local.get(['refresh', 'url']);
   if (!st.refresh || !st.url) return 'sem login';
   const clienteId = await idDoCliente(cpf);
@@ -163,11 +163,18 @@ export async function guardarNoCrm({ cpf, caminho, nome, bytes, mime = 'applicat
     if (!jaExiste) throw new Error(`upload recusado (${up.status})`);
   }
   // o Prévius volta sem texto (texto nulo): o CRM o lê de novo ao abrir a ficha (F618)
-  const prev = origem === 'previus';
+  // e também o processo em análise, que muda a cada rodada até a decisão
+  const prev = origem === 'previus' || emAnalise === true;
   const ln = await fetchTeimoso(`${url}/rest/v1/anexos?on_conflict=caminho`, { method: 'POST',
     headers: Object.assign({}, cab, { Prefer: `resolution=${prev ? 'merge' : 'ignore'}-duplicates,return=minimal` }),
     body: JSON.stringify(Object.assign({ cliente_id: clienteId, nome, caminho, tipo: mime, tamanho: bytes.length, origem }, prev ? { texto: null } : {})) });
   if (!ln.ok) throw new Error(`anexo recusado (${ln.status})`);
+  // processo decidido: a linha que ainda diz EM ANALISE ganha o nome novo e é lida de novo
+  if (emAnalise === false) {
+    const p = await fetchTeimoso(`${url}/rest/v1/anexos?caminho=eq.${encodeURIComponent(caminho)}&nome=like.${encodeURIComponent('* EM ANALISE *')}`, { method: 'PATCH',
+      headers: Object.assign({}, cab, { Prefer: 'return=minimal' }), body: JSON.stringify({ nome, tamanho: bytes.length, texto: null }) });
+    if (!p.ok) throw new Error(`anexo recusado (${p.status})`);
+  }
   return 'ok';
 }
 

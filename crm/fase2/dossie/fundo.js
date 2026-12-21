@@ -57,8 +57,8 @@ async function salvar(m) {
   const noCrm = async () => {
     try {
       const bytes = Uint8Array.from(atob(m.b64), c => c.charCodeAt(0));
-      const caminho = `dossie/${m.cpf}/${fonte.split('/').map(R.slug).join('/')}/${R.slug(m.arquivo)}`;
-      return await CRM.guardarNoCrm({ cpf: m.cpf, caminho, nome: `${fonte} · ${m.arquivo}`, bytes, mime: m.mime || 'application/pdf' });
+      const caminho = `dossie/${m.cpf}/${fonte.split('/').map(R.slug).join('/')}/${R.slug(m.chave || m.arquivo)}`;
+      return await CRM.guardarNoCrm({ cpf: m.cpf, caminho, nome: `${fonte} · ${m.arquivo}`, bytes, emAnalise: m.emAnalise, mime: m.mime || 'application/pdf' });
     } catch (e) { return String(e.message || e); }
   };
   const [local, crm] = await Promise.all([noDisco(), noCrm()]);
