@@ -762,7 +762,7 @@ function prazoSaberMais(i, fonte){
 // sincronizado: o lembrete gêmeo acha a nota pelo título; lembrete avulso
 // mostra a própria ficha dele
 function qdCaixaNota(c, n){
-  caixa(`<h3 style="margin:0 0 6px">Anotação</h3>
+  caixa(`<h3 style="margin:0 0 6px">Anotação de ${n.em?fmt(n.em.slice(0,10)):"—"}</h3>
     ${anHtml("qd-"+c.id, ()=>anDeLista(anDaFicha(c, x=>x.em===n.em && x.texto===n.texto)), {casos:[]})}
     <div class="form-linha">
       <button class="btn-rap" onclick="fecharCaixa()">fechar</button>
