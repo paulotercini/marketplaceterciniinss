@@ -1,6 +1,8 @@
 {
   "permissions": {
-    "allow": ["mcp__Supabase__apply_migration"]
+    "allow": [
+      "mcp__Supabase__apply_migration"
+    ]
   },
   "hooks": {
     "SessionStart": [
@@ -13,5 +15,16 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "claude-seo@agricidaniel-claude-seo": true
+  },
+  "extraKnownMarketplaces": {
+    "agricidaniel-claude-seo": {
+      "source": {
+        "source": "github",
+        "repo": "AgriciDaniel/claude-seo"
+      }
+    }
   }
 }
