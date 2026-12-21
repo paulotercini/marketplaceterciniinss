@@ -12,17 +12,18 @@ with esperado(n, gatilho, funcao) as (values
   (2,  'zap_historico_primeira', 'zap_historico_primeira'),
   (3,  'zap_humano_ins',         'zap_humano_assumiu'),
   (4,  'zap_r_resposta_por',     'zap_resposta_por'),            -- F1323 · resposta de colega volta às Novas do atendente
-  (5,  'zap_s_anotacao_ins',     'zap_anotacao_gatilho'),
-  (6,  'zap_t_andamento_ins',    'zap_andamento_gatilho'),
-  (7,  'zap_toque_ins',          'zap_toque'),
-  (8,  'zap_u_indicar_ins',      'zap_limpa_aguarda_indicar'),   -- F1258 · a resposta da equipe tira a pergunta pronta
-  (9,  'zap_u_sugestao_ins',     'zap_sugestao_limpa'),
-  (10, 'zap_v_filtro_ins',       'zap_filtro'),
-  (11, 'zap_v_marcas_ins',       'zap_marcas_conversa'),
-  (12, 'zap_w_plantao_ins',      'zap_plantao_gatilho'),
-  (13, 'zap_x_push_ins',         'zap_push_gatilho'),
-  (14, 'zap_y_offline_ins',      'zap_offline_gatilho'),
-  (15, 'zap_zbot_ins',           'zap_bot')
+  (5,  'zap_resposta_marca_lida', 'zap_resposta_marca_lida'),  -- F1385 · resposta do cliente marca lida a mensagem com um tique
+  (6,  'zap_s_anotacao_ins',     'zap_anotacao_gatilho'),
+  (7,  'zap_t_andamento_ins',    'zap_andamento_gatilho'),
+  (8,  'zap_toque_ins',          'zap_toque'),
+  (9,  'zap_u_indicar_ins',      'zap_limpa_aguarda_indicar'),   -- F1258 · a resposta da equipe tira a pergunta pronta
+  (10, 'zap_u_sugestao_ins',     'zap_sugestao_limpa'),
+  (11, 'zap_v_filtro_ins',       'zap_filtro'),
+  (12, 'zap_v_marcas_ins',       'zap_marcas_conversa'),
+  (13, 'zap_w_plantao_ins',      'zap_plantao_gatilho'),
+  (14, 'zap_x_push_ins',         'zap_push_gatilho'),
+  (15, 'zap_y_offline_ins',      'zap_offline_gatilho'),
+  (16, 'zap_zbot_ins',           'zap_bot')
 ), atual as (
   select row_number() over (order by t.tgname collate "C") as n, t.tgname::text as gatilho, p.proname::text as funcao
     from pg_trigger t join pg_proc p on p.oid = t.tgfoid
