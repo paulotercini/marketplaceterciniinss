@@ -860,7 +860,7 @@ html[data-tema="v10"] #conteudo-meio .ag-ext{grid-column:1/-1;background:var(--p
 @media (max-width:760px){:is(.ag-ext,.db) .ae-acoes .btn-mini{flex:1 1 40%}:is(.ag-ext,.db) .ae-resp{display:none}:is(.ag-ext,.db) .ae-resp+.ae-todo::before{content:none}}
 /* F466 · o Dashboard do caso (ditado pelo Paulo em 09.11.2026): Último despacho e Último andamento acima do campo de escrever */
 html[data-tema="v10"] .db{--db-acc:var(--azul);--db-cinza:#6B7070;--db-borda:#E6E6E2;--db-inss:#4F78B0;--db-crps:#8A5A1E;--db-jud:#6B3FA0;background:var(--p-branco);border:1px solid var(--db-borda);border-radius:12px;padding:14px 16px;min-width:0;font-variant-numeric:tabular-nums;color:var(--texto)}
-html[data-tema="v10"] .db .db-txt,html[data-tema="v10"] .db .db-mov{text-wrap:pretty;overflow-wrap:anywhere}
+html[data-tema="v10"] .db .db-mov{text-wrap:pretty;overflow-wrap:anywhere}
 html[data-tema="v10"] .db :is(button,a):focus-visible{outline:2px solid var(--db-acc);outline-offset:2px}
 html[data-tema="v10"] .db .btn-mini,html[data-tema="v10"] .db .db-logo,html[data-tema="v10"] .db .db-ant,html[data-tema="v10"] .db .db-n{transition:transform 120ms ease,background-color 120ms ease}
 html[data-tema="v10"] .db .btn-mini:active,html[data-tema="v10"] .db .db-logo:active,html[data-tema="v10"] .db .db-n:active{transform:scale(.97)}
@@ -874,25 +874,8 @@ html[data-tema="v10"] .db-logo{display:inline-flex;align-items:center;justify-co
 html[data-tema="v10"] .db-logo img,html[data-tema="v10"] .db-logo svg{width:20px;height:20px}
 html[data-tema="v10"] .db-logo .fonte-mono{font-size:12px}
 html[data-tema="v10"] span.db-logo{cursor:default}
-html[data-tema="v10"] .db-desp .db-corpo{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
-html[data-tema="v10"] .db-desp .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
-html[data-tema="v10"] .db-quem{width:22px;height:22px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--p-branco);font-size:12px;font-weight:700;margin-top:2px}
-html[data-tema="v10"] .db-autor{font-size:12px;color:var(--db-cinza);margin-bottom:2px}
-html[data-tema="v10"] .db-txt{font-size:15px;line-height:1.5;white-space:pre-line;margin:0}
 html[data-tema="v10"] .db-dh{font-weight:600;color:var(--db-cinza);font-variant-numeric:tabular-nums}
-html[data-tema="v10"] .db-resp{margin:8px 0 0 10px;padding-left:10px;border-left:2px solid var(--db-borda);font-size:13px;color:var(--db-cinza);white-space:pre-line}
-html[data-tema="v10"] .db-txt.db-longo{max-height:18em;overflow:hidden}
-html[data-tema="v10"] .db-vermais{margin:4px 0 0}
-html[data-tema="v10"] .db-sem-bt{display:flex;justify-content:flex-end;margin-top:12px}
-html[data-tema="v10"] .db-antigas{margin-top:4px}
-html[data-tema="v10"] .db-antigas .db-corpo+.db-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db-dia{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--db-cinza)}
-/* F1109 · conversa do dia: data uma vez, falas em sequência sem divisória, dias separados por linha */
-html[data-tema="v10"] .db-desp .db-conversa+.db-conversa{margin-top:12px;padding-top:4px;border-top:1px solid var(--db-borda)}
-html[data-tema="v10"] .db-desp .db-conversa .db-dia{margin:8px 0}
-html[data-tema="v10"] .db-desp .db-corpo.db-fala{margin-top:8px;padding-top:0;border-top:0}
-html[data-tema="v10"] .db-autor .db-dh{margin-left:4px}
-html[data-tema="v10"] .db-vazio{margin:0;font-size:14px;color:var(--db-cinza)}
 html[data-tema="v10"] .db .ae-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--db-borda)}
 html[data-tema="v10"] .db .ae-acoes .btn-mini{padding:6px 14px;min-height:32px;font-size:13px}
 html[data-tema="v10"] .db .ae-acoes .btn-mini.pri{background:var(--db-acc);border-color:var(--db-acc);color:var(--p-branco)}
@@ -959,7 +942,6 @@ html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-co
 html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-col-esq .timeline .dia-bloco>.tl-dia{padding:4px 2px 8px 42px;text-align:left}
 html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-col-esq .timeline .dia-itens>li.tl-card>.texto>.tl-cab>.autor-nome+.tl-hora{position:static;width:auto;text-align:left}}
 .app.celular .db{padding:12px 14px}
-.app.celular .db-txt{font-size:16px}
 .app.celular .db .ae-acoes .btn-mini{flex:1 1 30%;min-height:44px}
 .app.celular .db-logo{width:44px;height:44px}
 .app.celular .db-cab{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
@@ -4185,9 +4167,6 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-seg button{width:34px;height:34px;flex:none;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,box-shadow .15s}
 #pcli .pcl-seg button:hover{color:var(--p-petroleo-14)}
 #pcli .pcl-seg button.on{background:var(--av);color:var(--p-branco);box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--av)}
-#pcli .pcl-tl{border-left:2px solid var(--p-cinza-2);margin:12px 0 4px 10px;padding-left:16px}
-#pcli .pcl-tl .pcl-ult{position:relative;margin-bottom:12px}
-#pcli .pcl-au{position:absolute;left:-28px;top:0;width:22px;height:22px;border-radius:6px;background:var(--av);color:var(--p-branco);font-size:12px;font-weight:700;display:grid;place-items:center}
 #pcli .pcl-d{display:grid;grid-template-columns:1fr auto;padding:6px 0;border-top:1px solid var(--p-ambar-3)}
 #pcli h3 .pcl-n{font-weight:400}
 #pcli .pcl-r{grid-column:1;font-size:12px;color:var(--p-cinza-26)}
@@ -4210,9 +4189,6 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-dica{font-size:12px;color:var(--p-cinza-26);margin:8px 0 0}
 #pcli .pcl-fim{display:flex;justify-content:flex-end;margin-top:8px}
 #pcli .ae-nota{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
-#pcli .pcl-ult-h{margin-top:14px}
-#pcli .pcl-ult{white-space:pre-wrap;max-height:240px;overflow:auto}
-#pcli .pcl-ult .ae-cab{display:block;font-size:12px;color:var(--p-cinza-26);margin-bottom:4px}
 #pcli .pcl-a{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--p-ambar-3);padding:6px 0;font:inherit;text-align:left;cursor:pointer}
 #pcli .pcl-a span{font-size:12px;color:var(--p-cinza-26);white-space:nowrap}
 .cartao.pcli-on{box-shadow:inset 3px 0 0 var(--p-petroleo-9);background:var(--p-petroleo-2)}
@@ -4878,7 +4854,6 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .rs5 .rs5-seta:hover{color:var(--texto);background:var(--p-branco)}
 /* F1105 · ficha à direita aberta pelo Abrir do cartão Prazos e tarefas: a anotação do prazo em destaque, com Responder */
 #pcli .pcl-orig{background:var(--p-azul-1);border-color:var(--p-azul-11);box-shadow:inset 3px 0 0 var(--p-azul-23)}
-#pcli .pcl-orig-tx .pcl-au{left:0}
 #pcli .pcl-orig-tx .ae-cab{display:block;font-size:12px;color:var(--p-cinza-26);margin-bottom:4px}
 @media (min-width:1100px){body.pcli-aberto #detalhe{margin-right:460px}}
 #pcli .pcl-orig .pcl-orig-tx{position:relative;padding-left:30px;white-space:pre-wrap;font-size:14px;line-height:1.5;margin-bottom:10px}
@@ -4947,7 +4922,6 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .un-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .un-lista li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:8px;align-items:baseline}
 .un-lista li.un-pag{grid-template-columns:minmax(0,1fr)}
-.un-data{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--cinza)}
 .un .tq{margin:0}
 .tq .tq-cab .un-mais{margin-left:8px}
 .un-tq .tq-it{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
@@ -4957,7 +4931,6 @@ html[data-tema] .aq-chip:hover{background:var(--p-vermelho-17);border-color:var(
 .un-tq .un-vazio{margin:0;padding:10px 12px}
 .un-txt{min-width:0;overflow-wrap:anywhere}
 .un-txt.forte{font-weight:600}
-.un-todas{margin-top:8px}
 .un-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0}
 .un-dl dt{font-size:12px;color:var(--cinza)}
 .un-dl dd{margin:0;overflow-wrap:anywhere}
@@ -5020,8 +4993,8 @@ html[data-tema="v10"] .caso-3col > .caso-esq > .tq:first-child{margin-top:0}
 .aq-cel-vagas .aq-vaga{flex-direction:row;align-items:center;min-width:0;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600}
 .aq-cel-outro{width:100%;min-height:44px;margin-top:16px}
 .app.celular .aq-dia{min-height:44px;padding:8px 12px}
-/* F1224 · anotação simples: o nível 3 de quem não é advogado escreve, atribui e marca importante; não escolhe data, prazo nem providência */
-html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[data-pc="dia"],[onclick*="concluir" i]:not(.tf-minha),[onclick*="adiar" i],[onclick*="reagendar" i],[onclick*="novaTarefa"],
+/* F1224 · anotação simples: o nível 3 de quem não é advogado escreve, atribui, marca importante e reagenda (F1386, Paulo, 21.12.2026); não escolhe prazo nem providência */
+html[data-so-anotacao] :is(.tf-acao,.tf-dt,.pzc-lk,[onclick*="concluir" i]:not(.tf-minha),[onclick*="novaTarefa"],
   .esc-tgs :is(.tipo-mais,.tipo-ch,.esc-tg,.esc-sep),.esc-pnl-pz,.esc-quando,.esc-quando + .esc-pes,.esc-rep,.esc-provs,.esc-dica,.escrever .tipo-fila,
   [onclick="arOrganizar()"],#ar-sug,#ar-ia){display:none!important}
 html[data-so-anotacao] #esc-pnl-tf{display:grid!important}   /* a recepção atribui e marca importante (Paulo, 12.12.2026) */
@@ -5039,9 +5012,6 @@ html[data-tema="v10"] .esc-v12 .esc-passo{display:flex;flex-wrap:wrap;align-item
 .esc-passo-dt{font-weight:600}.esc-passo-dt.venc{color:var(--p-vermelho-19)}
 .tq-passo{border:0;padding:0;margin:8px 0;display:grid;gap:8px}.tq-passo legend{padding:0;margin-bottom:4px;font-weight:600}
 html[data-so-anotacao] .esc-passo-rot,html[data-so-anotacao] .esc-passo{display:none}
-/* F1285 · selo Tarefa nos Andamentos do Escritório; acessórios do + Tarefa; caixa Concluir nas outras portas */
-.db-selo{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:12px;background:var(--p-petroleo-2);color:var(--p-petroleo-12)}
-.db-selo.feito{background:var(--p-cinza-2);color:var(--p-cinza-43)}
 .tq-provs summary{cursor:pointer;font-weight:600}.tq-prov{display:flex;gap:6px;margin-top:6px}.tq-prov input[type=text]{flex:1;min-width:0}
 .passo-ck{display:block;margin-top:6px}
 /* F1255 · + Andamento no canto direito do cabeçalho do cartão Andamentos do Escritório */
@@ -5186,16 +5156,6 @@ body:has(#tela-login:not([style*="none"])) :is(.fab-rapida,.fab-sug,#fab-juntos,
 
 /* F1338 · + Tarefa em cada anotação. F1342 · no desenho do protótipo aprovado (Paulo, 17.12.2026): faixa âmbar da tarefa sob a
    anotação (verde quando concluída), linha com círculo, caixa do dia e o que fazer, painel próprio e janela de pílulas claras */
-.db-tfs{display:flex;flex-direction:column;gap:4px;margin:6px 0 0}
-.db-tfs:empty{display:none}
-.db-tf{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:6px 10px;border:0;border-radius:8px;background:var(--p-ambar-5);color:var(--texto);font:inherit;font-size:13px;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap}
-.db-tf .db-tf-tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.db-tf .db-tf-avs{display:inline-flex;gap:2px;flex:none}
-.db-tf .tq-av{width:22px;height:22px;border-radius:6px;font-size:12px}
-.db-tf.venc{background:var(--p-vermelho-2);color:var(--venc)}
-.db-tf.feito{background:var(--p-verde-2);color:var(--feito);cursor:default}
-.db-tf:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
-html[data-tema="v10"] .db-meu.db-tf-bt{color:var(--azul);border-color:var(--azul);font-weight:600}
 .tq-ok{flex:none;align-self:center;display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:2px solid var(--cinza);border-radius:50%;background:transparent;color:var(--feito);font-size:16px;cursor:pointer;vertical-align:middle}
 .tq-ok:hover,.tq-ok:focus-visible{border-color:var(--feito);background:var(--p-verde-2)}
 .tq-ok.feito{border-color:var(--feito);background:var(--p-verde-2)}
@@ -5270,8 +5230,6 @@ html[data-tema="v10"] .tq-ok:focus-visible{border-radius:50%}html[data-tema="v10
 #pcli .pcl-tf-data{max-width:180px;min-height:34px;padding:4px 8px;border:1px solid var(--borda);border-radius:8px;font:inherit;font-size:16px}
 #pcli .pcl-tf-data[hidden]{display:none}
 #pcli .pcl-tf-conv{margin:6px 0}
-#pcli .pcl-tf-fala{margin:6px 0;padding:2px 0 2px 8px;border-left:3px solid var(--borda);font-size:13px;overflow-wrap:anywhere}
-#pcli .pcl-tf-quem{display:block;font-size:12px;color:var(--cinza)}
 #pcli .pcl-tf-vazio{margin:6px 0;font-size:13px;color:var(--cinza)}
 #pcli .pcl-tf .pcl-rsp-tx{width:100%;min-height:56px;font-size:16px}
 
@@ -5475,9 +5433,6 @@ html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px
 html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
 html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
 /* F1382 · Anotações do painel lateral (proposta aprovada pelo Paulo, 20.12.2026): Anotação | + Tarefa, tarefas abertas em âmbar, Responder e + Tarefa */
-#pcli .pa-sec :is(.pa-cont,.pa-dt){font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid var(--borda,var(--p-cinza-2));border-radius:4px;padding:1px 6px;color:var(--p-cinza-35);white-space:nowrap}
-#pcli .pa-sec h3 .pa-cont{color:var(--p-ambar-12);border-color:var(--p-ambar-7);background:var(--p-ambar-4)}
-#pcli .pa-sec .pa-dt.venc{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
 #pcli .pa-sec .pa-modo{display:inline-flex}
 #pcli .pa-sec:not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
 #pcli .pa-sec .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
@@ -5488,20 +5443,9 @@ html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)
 #pcli .pa-sec .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
 #pcli .pa-sec .pcl-fim{align-items:center;gap:10px}
 #pcli .pa-sec .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
-#pcli .pa-sec .pa-rot{font-size:12px;font-weight:600;color:var(--p-cinza-26);margin:16px 0 0}
-#pcli .pa-sec .pcl-tl{margin-top:8px}
-#pcli .pa-sec .pcl-ult{max-height:none;white-space:normal;overflow:visible}
-#pcli .pa-txt{white-space:pre-wrap}
-#pcli .pa-sec .pa-tq{background:var(--p-ambar-2);border:1px solid var(--p-ambar-6);border-left:4px solid var(--p-ambar-9);border-radius:6px;padding:8px 10px;font-weight:500}
-#pcli .pa-sec .pa-tq.venc{background:var(--p-vermelho-2);border-color:var(--p-vermelho-6);border-left-color:var(--p-vermelho-21)}
-#pcli .pa-sec .pa-tq .ae-cab{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:400}
-#pcli .pa-sec .pa-ac{display:flex;align-items:center;gap:14px;margin-top:6px}
-#pcli .pa-sec .pa-lk{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--p-cinza-26);cursor:pointer}
-#pcli .pa-sec .pa-lk:hover{color:var(--azul)}
-#pcli .pa-sec .pa-selo{display:block;margin-top:4px;font-size:12px;color:var(--p-verde-28)}
-#pcli .pa-sec .pa-resp{margin:6px 0 0;padding-left:10px;border-left:2px solid var(--p-cinza-2);font-size:13px}
-#pcli .pa-sec .pa-rbox{margin-top:6px}
-html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .pa-sec .pa-ac{display:none!important}
+#pcli .pa-lk{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--p-cinza-26);cursor:pointer}
+#pcli .pa-lk:hover{color:var(--azul)}
+html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .an-esc{display:none!important}
 /* F1382 · grade do celular: o cartão abre só a sua parte; "Pedir à IA" cabe no botão; o ⋯ dos atalhos não cobre os cartões */
 html[data-tema="v10"] .app.celular [data-cel-so] .painel[data-p="2"] :is(.cx-topo,.cx-fio,.rs5,.ia-barra,.caso-esq,.menu-andamentos){display:none!important}
 html[data-tema="v10"] .pedir-ia > summary{width:auto}
@@ -5510,17 +5454,7 @@ body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{di
 #pcli .pcl-tf-bl{margin-top:12px;padding-top:12px;border-top:1px solid var(--p-cinza-2)}
 #pcli .pcl-tf-bl .pcl-tf-rot{margin:0 0 8px;font-weight:600}
 #pcli .pcl-tf-cli{margin:8px 0 0;font-size:13px;color:var(--cinza)}
-/* F1383 · ⋯ da anotação no canto direito, apenas para o autor: Editar e Apagar */
-.db-autor:has(.db-mais){display:flex;align-items:center;gap:4px}
 .db-mais{margin-left:auto;position:relative}
-.db-mais>summary{list-style:none;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--cinza);font-size:16px;line-height:1}
-.db-mais>summary::-webkit-details-marker{display:none}
-.db-mais>summary:hover,.db-mais[open]>summary{background:var(--p-cinza-2)}
-.db-mais-m{position:absolute;right:0;top:34px;z-index:var(--z-flutuante);display:flex;flex-direction:column;min-width:120px;padding:4px;background:var(--p-branco);border:1px solid var(--borda);border-radius:8px;box-shadow:0 6px 16px color-mix(in srgb,var(--p-cinza-44) 20%,transparent)}
-.db-mais-m button{background:none;border:0;text-align:left;padding:8px 10px;min-height:32px;border-radius:6px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
-.db-mais-m button:hover{background:var(--p-cinza-2)}
-.app.celular .db-mais>summary{width:44px;height:44px}
-.app.celular .db-mais-m button{min-height:44px}
 /* F1383 · Arquivos no painel lateral */
 #pcli .pcl-arq-it{display:block;width:100%;text-align:left;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:var(--texto);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pcli .pcl-arq-it:hover{text-decoration:underline}
@@ -5535,9 +5469,71 @@ body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{di
 #pcli .pcl-para.venc{color:var(--p-vermelho-23)}
 #pcli button.pcl-para:hover{text-decoration:underline}
 .app.celular #pcli button.pcl-para{min-height:44px}
-/* F1383 · a tarefa dentro da anotação */
-#pcli .pa-tqn .pa-tq{margin-top:8px}
-#pcli .pa-nd{margin-top:8px}
-#pcli .pa-nd .pa-nd-dt{font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--borda);border-radius:6px}
+/* F1386 · ANOTAÇÃO, COMPONENTE ÚNICO (js/59-anotacoes.js). Vale em toda tela com anotação: não criar regra por tela */
+.anots{min-width:0;font-size:14px;line-height:1.45;color:var(--texto);text-align:left}
+.anots *{box-sizing:border-box}.anots [hidden]{display:none!important}
+.anots button{font-family:inherit;margin:0;cursor:pointer}
+.an-cnt{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;padding:0 8px;border:1px solid;border-radius:4px;white-space:nowrap}
+.an-cnt.ok{color:var(--p-verde-32);background:var(--p-verde-1)}.an-cnt.perto{color:var(--prox);background:var(--p-ambar-2)}.an-cnt.venc{color:var(--venc);background:var(--p-vermelho-2)}
+/* o campo de escrever: uma linha que cresce com o texto */
+.an-esc{display:flex;align-items:flex-end;gap:8px;margin:0 0 4px;padding:4px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco)}
+.an-esc:focus-within,.an-campo:focus-within{outline:2px solid var(--azul);outline-offset:1px}
+#pcli .an-esc textarea.ae-nota{flex:1;min-width:0;min-height:32px;max-height:160px;field-sizing:content;resize:none;margin:0;padding:6px 8px;border:0;outline:0;background:none;font:inherit;font-size:14px;line-height:20px}
+.an-esc .btn-mini{flex:none;min-height:32px}
+#pcli .pa-sec:not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
+html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outline:none}   /* o contorno é o da caixa */
+/* botões: 32 px; no celular, 44 px */
+.an-gb,.an-bt{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap}
+.an-gb{background:var(--p-branco);border:1px solid var(--borda);color:var(--texto)}.an-gb:hover{background:var(--placa)}
+.an-bt{background:var(--sist);border:1px solid var(--sist);color:var(--p-branco)}
+.an-lk,.an-vt{display:inline-flex;align-items:center;min-width:32px;height:32px;padding:0;border:0;background:none;font-size:12px;font-weight:500;color:var(--cinza)}
+.an-lk:hover{color:var(--texto);text-decoration:underline}.an-vt{color:var(--azul);margin-top:-4px}
+.anots button:focus-visible,.anots summary:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
+/* bloco do dia e fala: o avatar ocupa o lugar do "(A):" e o texto segue na largura toda */
+.an-nota{padding:12px 0 4px;border-top:1px solid var(--borda)}
+.anots>.an-nota:first-child{border-top:0;padding-top:4px}
+.an-nc{display:flex;align-items:center;gap:8px;min-height:24px}.an-cab{font-size:12px;color:var(--cinza);font-variant-numeric:tabular-nums}
+.an-selo{font-size:12px;font-weight:500;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 6px}
+.an-txt{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.an-txt.an-cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.an-avf,.an-avm{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 2px;border-radius:4px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+.an-avf{margin-right:6px}.an-avm{flex:none;min-width:20px;height:20px}
+.an-ref{font-size:12px;color:var(--cinza)}
+.an-txt.an-rp,.an-txt.an-rp+.an-vt{margin-left:24px}
+.an-fl,.an-r{display:flex;align-items:flex-start;gap:4px}.an-fx{flex:1;min-width:0}
+.an-lks{display:flex;gap:16px}.an-pe{display:flex;gap:8px;margin-top:8px}
+.an-m{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0;font-size:12px;color:var(--cinza)}
+.an-vazio{margin:8px 0 4px;font-size:13px;color:var(--cinza)}
+/* o ⋯ sai do fluxo da linha para não abrir espaço entre as falas */
+.anots .tl-mais.an-mais{flex:none;margin:-4px -8px -4px auto;position:relative}
+html[data-tema] .anots .an-mais>summary{width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--cinza)}
+html[data-tema] .anots .an-mais>summary:hover,html[data-tema] .anots .an-mais[open]>summary{background:var(--placa);color:var(--texto)}
+html[data-tema] body:has(.app.celular) .anots .an-mais>summary{width:44px;height:44px;min-height:44px}
+html[data-tema] body:has(.app.celular) .anots .tl-mais.an-mais{margin-top:-10px}
+/* cartão da tarefa: verde acima de 2 dias, âmbar de hoje a 2 dias, vermelho vencida ou fatal, cinza sem data */
+.an-tq{--c:var(--p-cinza-9);--ct:var(--cinza);--cf:var(--placa);margin:8px 0 4px;padding:8px 12px 12px;border:1px solid var(--c);border-left-width:3px;border-radius:4px 8px 8px 4px;background:var(--cf);min-width:0}
+.an-tq.ok{--c:var(--p-verde-20);--ct:var(--p-verde-32);--cf:var(--p-verde-1)}.an-tq.perto{--c:var(--p-ambar-9);--ct:var(--prox);--cf:var(--p-ambar-2)}.an-tq.venc{--c:var(--venc);--ct:var(--venc);--cf:var(--p-vermelho-2)}
+.an-tqr{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;font-weight:600;color:var(--ct)}.an-imp{color:var(--prox);font-size:14px}
+.an-txt.an-t{font-weight:500;margin:0}.an-pz{color:var(--ct);font-weight:500}
+.an-conv{margin-top:8px;padding:4px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font-size:13px}
+.an-rd{margin-top:4px;font-size:12px;color:var(--cinza)}
+.an-campo{display:flex;align-items:center;gap:8px;margin:8px 0 4px;padding:4px 4px 4px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco)}
+.anots .an-campo input{flex:1;min-width:0;height:32px;margin:0;padding:0;border:0;outline:0;background:none;box-shadow:none;font:inherit;font-size:13px;color:var(--texto)}
+.an-cb{display:flex;gap:4px}
+.an-ac{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}.an-ac button{padding:0 10px}.an-ac .an-bt{margin-left:auto}
+.an-reag{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}.anots .an-reag input{height:32px;width:auto;margin:0;padding:0 8px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font:inherit;font-size:13px}
+/* tarefa concluída e registro automático: uma linha cinza que abre no clique */
+.anots :is(.an-hist,.an-auto,.an-autos)>summary{display:flex;align-items:center;gap:8px;min-height:32px;list-style:none;cursor:pointer;font-size:12px;color:var(--cinza)}
+.anots summary::-webkit-details-marker{display:none}
+.an-hist svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.an-hl{margin:0 0 4px 20px;padding-left:12px;border-left:2px solid var(--borda);font-size:12px;line-height:1.6;color:var(--cinza);overflow-wrap:anywhere}.an-ht{font-size:13px;color:var(--texto)}
+.anots>:is(.an-auto,.an-autos){border-top:1px solid var(--borda)}.an-autos>.an-auto{padding-left:12px}
+.an-au1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.an-auto[open] .an-au1{display:none}
+body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.anots .an-reag input,.an-esc .btn-mini){min-width:44px;height:44px;min-height:44px}
+body:has(.app.celular) :is(.anots .an-campo input,.an-esc textarea.ae-nota){min-height:44px;font-size:16px}
+body:has(.app.celular) .anots :is(.an-hist,.an-auto,.an-autos)>summary{min-height:44px}
+body:has(.app.celular) #pcli .an-esc textarea.ae-nota{min-height:44px;font-size:16px;padding:12px 8px}
+/* no campo estreito do celular, os botões vão para a linha de baixo */
+@media (max-width:480px){.an-campo{flex-wrap:wrap;padding:4px 8px 8px}.anots .an-campo input{flex:1 1 100%}.an-cb{margin-left:auto}}
 </style>
 </head>

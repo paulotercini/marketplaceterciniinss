@@ -131,9 +131,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // ── 1 · computador, caso A ──
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, cA, kA);
   conf("os cartões dizem o lugar do andamento (F486)", /^Andamentos do Escritório$/.test((await p.locator(".db-desp h3").textContent()).trim()) && /^Andamentos do INSS$/.test((await p.locator(".db-and h3").textContent()).trim()));
-  conf("o Último despacho mostra a última anotação da equipe e a resposta", /Aguardar a perícia/.test(await p.locator(".db-desp .db-txt").first().textContent()) && /Marcos: Exames separados/.test(await p.locator(".db-desp .db-resp").textContent()));
-  conf("o cabeçalho diz quando; as duas anotações curtas aparecem e não sobra anterior (F986)", /Último (ontem|há 2 dias)/.test(await p.locator(".db-desp .db-when").textContent()) && await p.locator(".db-desp .db-corpo").count() === 2 && /pedido protocolado/.test(await p.locator(".db-desp .db-txt").nth(1).textContent()) && /^Anteriores\b/.test((await p.locator(".db-desp .db-ant").textContent()).trim()));
-  conf("o cartão não tem Anotar, Responder nem Prorrogar (F1003)", await p.locator(".db-desp .btn-mini:not(.db-mais), .db-desp [data-ae]").count() === 0);   // F1255 · o + Andamento do cabeçalho é o único botão
+  conf("o Último despacho mostra a última anotação da equipe e a resposta", /^M\s*resposta a \d\d\/\d\d · Exames separados/.test((await p.locator(".db-desp .an-txt").first().textContent()).trim()) && /Aguardar a perícia/.test(await p.locator(".db-desp .an-txt").nth(1).textContent()));
+  conf("o cabeçalho diz quando; as duas anotações curtas aparecem e não sobra anterior (F986)", /Último (ontem|há 2 dias)/.test(await p.locator(".db-desp .db-when").textContent()) && await p.locator(".db-desp .an-dia").count() === 3 && /pedido protocolado/.test(await p.locator(".db-desp .an-txt").nth(2).textContent()) && /^Números/.test((await p.locator(".db-desp [data-a=anteriores]").textContent()).trim()));
+  conf("o cartão não tem Prorrogar; Responder é o do componente único (F1386)", await p.locator(".db-desp .btn-mini:not(.db-mais), .db-desp [data-ae]").count() === 0);   // F1255 · o + Andamento do cabeçalho é o único botão
   conf("o ícone do despacho é o do AdvPrev", await p.locator('.db-desp .db-logo img[src="icone-192.png"]').count() === 1);
   conf("o Último andamento fica ao lado do Escritório (F499)", await p.evaluate(() => { const a = document.querySelector(".db-col-dir .db-and"), d = document.querySelector(".db-col-esq .db-desp"); if(!a||!d) return false; const ra = a.getBoundingClientRect(), rd = d.getBoundingClientRect(); return ra.left >= rd.right && Math.abs(ra.top - rd.top) < 200; }));
   conf("o campo de escrever fica dentro do Escritório, abaixo do título, e só na coluna dele (F1093)", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea, .db-col-esq [contenteditable]"), d = document.querySelector(".db-col-esq .db-desp"); return !!e && !!d && d.contains(e) && !document.querySelector(".db-col-dir textarea"); }));
@@ -141,18 +141,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a linha do tempo fica escondida enquanto o Dashboard está fechado", !(await vis(p, ".caso-dir .timeline")));
   conf("o cartão do INSS mostra o último comentário, com a situação (F546)", await p.locator(".db-and").count() === 1 && /Comentário do escritório: Laudo anexado/.test(await p.locator(".db-and .db-mov").textContent()) && !/Perícia médica/.test(await p.locator(".db-and .db-mov").textContent()) && /Em análise/.test(await p.locator(".db-and .db-sub").textContent()) && await p.locator(".db-and .db-logo[aria-label='Abrir no Meu INSS']").count() === 1);
   conf("o cartão do INSS conta os comentários anteriores (F546)", /Ver comentários anteriores \(1\)/.test(await p.locator(".db-and .db-ant").textContent()));
-  conf("os anteriores ficam no canto direito da linha de botões, em todos os quadros (F546)", await p.evaluate(() => [[".db-desp .db-acoes", ".btn-mini"], [".db-and .db-bts", ".db-bt"]].every(([l, b]) => {
+  conf("os anteriores ficam no canto direito da linha de botões, em todos os quadros (F546)", await p.evaluate(() => [[".db-and .db-bts", ".db-bt"]].every(([l, b]) => {
     const a = document.querySelector(l + " > .db-ant"), u = [...document.querySelectorAll(l + " " + b)].pop(); if(!a) return false;
     const ra = a.getBoundingClientRect(), rl = document.querySelector(l).getBoundingClientRect(), ru = u ? u.getBoundingClientRect() : null;
     return (!ru || ra.left > ru.right || ra.top >= ru.bottom - 1) && rl.right - ra.right < 4; })) && await p.locator(".db-cab .db-ant").count() === 0);
-  const alvos = await p.evaluate(() => [...document.querySelectorAll(".db button:not(.db-escrever *), .db a:not(.db-escrever *)")].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+  const alvos = await p.evaluate(() => [...document.querySelectorAll(".db button:not(.db-escrever *), .db a:not(.db-escrever *)")].filter(b => b.offsetParent && !b.closest("details:not([open]) > :not(summary)")).map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
   conf(`no computador todo alvo tem 32 px ou mais (${Math.min(...alvos)})`, alvos.length && Math.min(...alvos) >= 32);
   await p.screenshot({ path: path.join(OUT, "pc-fechado.png") });
-  await p.locator(".db-desp .db-ant").click(); await p.waitForTimeout(400);
-  conf("Ver anotações anteriores abre no próprio cartão, sem a linha do tempo antiga, e mostra os números (F1003)", !(await vis(p, ".caso-dir .timeline")) && await p.locator(".db-n").count() >= 3 && /Recolher/.test(await p.locator(".db-desp .db-ant").textContent()));
+  await p.locator(".db-desp [data-a=anteriores]").click(); await p.waitForTimeout(400);
+  conf("Ver anotações anteriores abre no próprio cartão, sem a linha do tempo antiga, e mostra os números (F1003)", !(await vis(p, ".caso-dir .timeline")) && await p.locator(".db-n").count() >= 3 && /Recolher/.test(await p.locator(".db-desp [data-a=recolher]").textContent()));
   conf("o número copia ao clique (data-cop)", await p.locator(".db-n[data-cop]").count() === await p.locator(".db-n").count() && /1700000801/.test(await p.locator(".db-n").first().getAttribute("data-cop")));
   await p.screenshot({ path: path.join(OUT, "pc-aberto.png") });
-  await p.locator(".db-desp .db-ant").click(); await p.waitForTimeout(300);
+  await p.locator(".db-desp [data-a=recolher]").click(); await p.waitForTimeout(300);
   conf("Recolher fecha de novo", !(await vis(p, ".caso-dir .timeline")) && await p.locator(".db-n").count() === 0);
   await p.locator(".db-and .db-ant").click(); await p.waitForTimeout(400);
   conf("Ver andamentos anteriores abre a lista logo abaixo do cartão (F511)", await vis(p, ".db-and .db-pn") && /Apresentar o laudo/.test(await p.locator(".db-and .db-pn").textContent()) && !/Requerimento recebido/.test(await p.locator(".db-and .db-pn").textContent()) && await p.locator(".db-dash").count() > 0 && /Ocultar/.test(await p.locator(".db-and .db-ant").textContent()));
@@ -214,7 +214,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // ── 3 · caso C: o estado vazio ──
   ({ p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, cC, kC));
-  conf("sem anotação, o Último despacho diz isso", /Sem anotação da equipe/.test(await p.locator(".db-desp .db-vazio").textContent()) && !/\(\d+\)/.test(await p.locator(".db-desp .db-ant").textContent()));
+  conf("sem anotação, o Último despacho diz isso", /Sem anotação da equipe/.test(await p.locator(".db-desp .an-vazio").textContent()) && !/\(\d+\)/.test(await p.locator(".db-desp .anots").textContent()));
   conf("sem andamento de portal não há cartão de andamento", await p.locator(".db-and").count() === 0);
   conf("sem processo ativo o Escritório ocupa a largura toda (F499)", await p.locator(".db-col-dir").count() === 0 && await p.locator(".db-grade-in.com-lado").count() === 0);
   conf("sem anotação o cartão segue sem botões de ação (F1003)", await p.locator(".db-desp [data-ae]").count() === 0);
@@ -222,11 +222,11 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // ── 4 · celular ──
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, cA, kA));
-  const m = await p.evaluate(() => { const alvos = [...document.querySelectorAll(".db button:not(.db-escrever *), .db a:not(.db-escrever *)")].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); });
+  const m = await p.evaluate(() => { const alvos = [...document.querySelectorAll(".db button:not(.db-escrever *), .db a:not(.db-escrever *)")].filter(b => b.offsetParent && !b.closest("details:not([open]) > :not(summary)")).map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); });
     const d = document.querySelector(".caso-dir"); return { alvo: Math.min(...alvos), larg: d.scrollWidth <= d.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1 }; });
   conf(`no celular todo alvo tem 44 px ou mais (${m.alvo})`, m.alvo >= 44);
   conf("no celular nada passa da tela", m.larg);
-  conf("no celular os anteriores ficam numa linha própria, à direita, no fim dos botões (F546)", await p.evaluate(() => [".db-desp .db-acoes", ".db-and .db-bts"].every(l => {
+  conf("no celular os anteriores ficam numa linha própria, à direita, no fim dos botões (F546)", await p.evaluate(() => [".db-and .db-bts"].every(l => {
     const a = document.querySelector(l + " > .db-ant"); if(!a) return false; const ra = a.getBoundingClientRect(), rl = document.querySelector(l).getBoundingClientRect();
     return rl.bottom - ra.bottom < 4 && getComputedStyle(a).textAlign === "right"; })));
   await p.screenshot({ path: path.join(OUT, "celular.png") });

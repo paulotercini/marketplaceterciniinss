@@ -1,0 +1,343 @@
+// ════════════════════════════════════════════════════════════════════════
+// F1386 · ANOTAÇÃO, COMPONENTE ÚNICO (aprovado pelo Paulo em 21.12.2026, https://claude.ai/artifact/Wb8PQDif3oaPqGGZW3vmTJ)
+// Toda tela com anotação usa ESTE desenho: Escritório do caso, pré-caso, painel lateral, tarefa pessoal, painel da tarefa e Unidade
+// (Orientação, Futura). Mudança aqui vale para todas; não criar variação por tela.
+// O dia é um bloco com a data uma vez; cada fala começa pelo avatar de quem escreveu, no lugar do "(A):" do To Do; a resposta do
+// mesmo dia fica recuada sob a anotação; a tarefa aberta fica no alto, por prazo, com a cor do prazo.
+// A tela dá as linhas (andamentos) e o componente devolve a lista; o cabeçalho e o campo de escrever são de cada tela.
+// ════════════════════════════════════════════════════════════════════════
+const AN_DIAS = 3, AN_RESPS = 3, AN_CINZA = "#6B7070";
+const _AN = new Map();      // chave da lista -> {linhas:()=>[andamento], o}
+const _anLim = new Map();   // chave -> dias à vista (o "Anteriores" soma 10)
+const _anRas = new Map();   // campo Responder aberto -> texto; sobrevive ao redesenho da tela
+const _anRows = new Map();  // id -> andamento à vista, para editar e apagar fora da ficha
+const _anAlvo = new Map();  // campo -> {id, caso}: "Responder" do ⋯ aponta o campo do bloco para uma das anotações do dia
+let _anFoco = null;
+
+// ── quem ────────────────────────────────────────────────────────────────
+// letra escura no avatar de cor clara: o amarelo com letra branca não passa no contraste
+function anLum(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex||""); if(!m) return 0;
+  const [r, g, b] = [0,2,4].map(i=>{ const v = parseInt(m[1].slice(i, i+2), 16)/255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); });
+  return .2126*r + .7152*g + .0722*b;
+}
+// o autor é o id do colaborador, "ini:ME" (inicial de quem saiu da equipe) ou "nome:Fulano" (gaveta antiga, To Do)
+function anPes(x){
+  const s = String(x||""), rot = s.replace(/^(ini|nome):/, "");
+  const c = D.colPorId.get(s) || (s.startsWith("ini:") ? dbColPorInicial(rot) : s.startsWith("nome:") ? (D.colaboradores||[]).find(p=>(p.nome||"").split(" ")[0]===rot) : null);
+  if(c) return {id:c.id, nome:(c.nome||"").split(" ")[0], ini:c.inicial || (c.nome||"?")[0], cor:c.cor || AN_CINZA};
+  return rot!==s && rot ? {nome:rot, ini:s.startsWith("ini:") ? rot : rot[0].toUpperCase(), cor:AN_CINZA} : {nome:"Equipe", ini:"?", cor:AN_CINZA};
+}
+const anNome = id => id===eu.id ? "você" : anPes(id).nome;
+function anAv(x, cls, dica){
+  const p = anPes(x), t = p.nome + (dica||"");
+  return `<span class="${cls}" style="background:${esc(p.cor)};color:${anLum(p.cor)>.21 ? "#1b1f27" : "#fff"}" role="img" aria-label="${esc(t)}" title="${esc(t)}">${esc(p.ini)}</span>`;
+}
+
+// ── datas e cor do prazo ────────────────────────────────────────────────
+const anD = ts => dataSP(ts) || String(ts||"").slice(0, 10);
+const anDm = d => fmtBarra(d).slice(0, d.slice(0,4)===hoje().slice(0,4) ? 5 : 10);   // o ano aparece quando não é o corrente
+const anFalta = d => Math.round((new Date(d+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5);
+const anDia = d => { if(!d) return "Sem data"; const n = anFalta(d); return n===0 ? "Hoje" : n===-1 ? "Ontem" : fmtBarra(d); };
+// verde: faltam mais de 2 dias; âmbar: de hoje a 2 dias; vermelho: vencida ou prazo fatal; cinza: sem data (Paulo, 21.12.2026)
+function anCor(d, fatal){ if(fatal) return "venc"; if(!d) return "sem"; const n = anFalta(d); return n<0 ? "venc" : n<=2 ? "perto" : "ok"; }
+function anPrazo(t){
+  if(!t.prazo) return "Sem prazo";
+  const n = anFalta(t.prazo), d = anDm(t.prazo);
+  return (n<-1 ? `Prazo venceu em ${d}` : n===-1 ? `Prazo venceu ontem, ${d}` : n===0 ? `Prazo até hoje, ${d}` : n===1 ? `Prazo até amanhã, ${d}` : `Prazo até ${d}`) + (t.r.repetir ? " · repete" : "");
+}
+
+// ── das linhas do banco às anotações ────────────────────────────────────
+// Critério do escritório: "03.12 (A): Benefício solicitado. (P): Ok." A inicial conhecida, em MAIÚSCULA, abre a fala
+function anFalas(autor, em, texto){
+  const t = String(texto||"").replace(/^([A-Z]{1,2}\)\s*[:;])/, "($1"), out = []; let quem = autor, i = 0;
+  // a fala embutida no texto não tem hora própria: guarda apenas o dia
+  const sai = fim => { const x = t.slice(i, fim).trim(); if(x) out.push({autor:quem, em:out.length ? anD(em) : em, texto:x}); };
+  for(const m of t.matchAll(/(?:^|\s)\(\s*([A-Z]{1,2})\s*\)\s*[:;]\s*/g)){
+    if(!dbColPorInicial(m[1]) && !DB_INICIAIS_TODO.includes(m[1])) continue;
+    sai(m.index); quem = "ini:"+m[1]; i = m.index + m[0].length;
+  }
+  sai(t.length);
+  return out.length ? out : [{autor:quem, em, texto:t.trim()}];
+}
+// as tarefas do caso: do cartão (_TQ, com as concluídas) ou, antes de ele carregar, da memória
+function anTarefas(k){
+  const q = _TQ.get(k.id), rs = q ? q.abertas.concat(q.feitas).filter(r=>r.natureza!=="todo")
+    : tqJuntar(D.tarefasPorCaso.get(k.id)||[]).filter(r=>r.lembrar_em || r.titulo);
+  return rs.map(r=>{ const fat = String(r.id).startsWith("fatal-");   // o prazo fatal anotado sem tarefa: quem responde é o atribuído do caso
+    return {r, id:String(r.id), casoId:k.id, andId:r.andamento_id || (r.andamentos||{}).id || null, prazo:r.lembrar_em||"", fatal:fat || r.natureza==="fatal",
+      feita:r.concluida_em||"", para:fat && (D.atrDoCaso.get(k.id)||[]).length ? D.atrDoCaso.get(k.id) : [...new Set(r.quem||[])].filter(Boolean), texto:r.titulo||"", resps:[]}; });
+}
+const anSeta = a => /^↳ /.test(a.texto||"");
+const anSemPz = t => String(t||"").replace(/^↳\s*/, "").replace(RX_PZ_CARIMBO, "").trim();
+function anNotas(linhas, ks){
+  const limpas = (linhas||[]).filter(a=>a && !a.excluir && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem));
+  const R = new Map(dbSemVersoes(limpas.filter(a=>!ehReacao(a))).map(a=>[a.id, a])), daSeta = new Map(), notas = new Map();
+  const nota = a => { if(!notas.has(a.id)) notas.set(a.id, {id:a.id, casoId:a.caso_id||"", autor:a.autor_id || (a.quem ? /^ini:/.test(a.quem) ? a.quem : "nome:"+a.quem : ""), em:a.criado_em||"",
+    texto:String(a.texto||"").replace(/^↳\s*/, ""), row:a, tfs:[], filhos:[], cientes:[]}); return notas.get(a.id); };
+  for(const t of (ks||[]).flatMap(anTarefas)){
+    let a = R.get(t.andId);
+    if(!a){ if(t.feita) continue;   // a anotação não veio nesta página: a aberta aparece do mesmo jeito
+      const x = t.r.andamentos;
+      a = x && x.id ? {...x, caso_id:t.casoId, parcial:true} : {id:"tf-"+t.id, caso_id:t.casoId, autor_id:t.r.atribuido_por, criado_em:t.r.criado_em, texto:t.texto || t.r.desc || "Tarefa", fixa:true};
+      if(a.fixa) t.texto = "";
+      R.set(a.id, a); }
+    let raiz = a;
+    if(anSeta(a)) for(let i=0; i<20 && anSeta(raiz) && R.has(raiz.responde_a); i++) raiz = R.get(raiz.responde_a);
+    if(raiz!==a){ t.texto = t.texto || anSemPz(a.texto); daSeta.set(a.id, [...(daSeta.get(a.id)||[]), t]); }
+    nota(raiz).tfs.push(t);
+  }
+  for(const a of R.values()) if(!daSeta.has(a.id)) nota(a);
+  // a resposta vai para a tarefa a que responde; sem tarefa, para a anotação
+  const destino = (n, prof) => {
+    if(n.visto) return n.naTarefa; n.visto = true;
+    const p = n.row.responde_a; if(!p || n.tfs.some(t=>!t.texto) || prof>20) return null;
+    const ts = daSeta.get(p), P = notas.get(p);
+    if(ts) n.naTarefa = ts.find(t=>!t.feita) || ts[0];
+    else if(P){
+      const proprias = P.tfs.filter(t=>!t.texto), ab = proprias.find(t=>!t.feita), ft = proprias.find(t=>t.feita && (n.em<=t.feita || /^✔ /.test(n.texto)));
+      n.naTarefa = destino(P, prof+1) || ab || ft || null;
+      if(!n.naTarefa){ n.pai = P; P.filhos.push(n); }
+    }
+    if(n.naTarefa) n.naTarefa.resps.push(n);
+    return n.naTarefa;
+  };
+  for(const n of notas.values()) destino(n, 0);
+  for(const a of limpas) if(a.responde_a && ehReacao(a) && notas.has(a.responde_a)) notas.get(a.responde_a).cientes.push(a.autor_id);
+  const menc = new Set((D.mencoes||[]).filter(m=>m.para_id===eu.id).map(m=>m.andamento_id).filter(Boolean));
+  for(const n of notas.values()){
+    n.menciona = menc.has(n.id);
+    n.auto = !n.filhos.length && !n.pai && !n.menciona && ((D.colPorId.get(n.autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · )/.test(n.texto));
+  }
+  for(const a of R.values()) if(a.caso_id && !a.fixa) _anRows.set(a.id, a);
+  return [...notas.values()].filter(n=>!n.naTarefa);
+}
+// as listas guardadas em campo do cliente ou da tarefa pessoal: [{em, texto, autor_id, quem, ref}]; ref = em da anotação respondida
+function anDeLista(ls){
+  const usados = new Set();
+  return (ls||[]).filter(a=>a && a.texto).map(a=>{ let id = "l-"+(a.em||""); while(usados.has(id)) id += "+"; usados.add(id);
+    return {id, criado_em:a.em||"", autor_id:a.autor_id, quem:a.quem, texto:a.texto, lista:true, ...(a.ref ? {responde_a:"l-"+a.ref} : {})}; });
+}
+
+// ── desenho ─────────────────────────────────────────────────────────────
+const anBt = (a, r, cls, mais) => `<button type="button" class="${cls||"an-gb"}" data-a="${a}"${mais||""}>${r}</button>`;
+const AN_TUDO = `<button type="button" class="an-vt" data-a="tudo" hidden>Ver tudo</button>`;
+// a hora fica na dica do avatar: no bloco do dia, a ordem das falas já informa a sequência
+function anFala(f, cls, ref){
+  const h = /T\d{2}:\d{2}/.test(String(f.em||"")) ? horaSP(f.em) : "";
+  return `<div class="an-txt an-cl ${cls||""}">${anAv(f.autor, "an-avf", h && h!=="00:00" ? `, ${h.replace(":", "h")}` : "")}${ref ? `<span class="an-ref">resposta a ${esc(anDm(ref))} · </span>` : ""}${esc(f.texto)}</div>${AN_TUDO}`;
+}
+const anFalasDe = n => anFalas(n.autor, n.em, n.texto);
+const anMeu = n => n.autor===eu.id && !n.row.lista && !n.row.fixa && !n.row.parcial && !!n.casoId;   // parcial: veio com a tarefa, sem o que o apagar precisa
+const anPode = () => podeGravarCaso() && !semAnotar();
+function anMenu(n, o, comAcoes){
+  const it = (a, r, cls) => `<button type="button" class="tl-mais-it${cls||""}" role="menuitem" data-a="${a}">${r}</button>`, a = n.row, naFicha = (D._andsFicha||[]).includes(a), g = anPode() && !a.lista && !a.fixa;
+  return menuMais([comAcoes && g ? it("m-resp", "Responder") : "", comAcoes && g ? it("tarefa", "+ Tarefa") : "", it("copiar", "Copiar"),
+    g && naFicha ? itemLevarAndamento(a) : "", g && naFicha ? itemReenviarTodo(a) : "", g && anMeu(n) ? it("editar", "Editar") : "", g && anMeu(n) ? it("apagar", "Apagar", " perigo") : ""])
+    .replace('class="tl-mais"', 'class="tl-mais mais-baixo an-mais"').replace('aria-label="Mais ações"', 'aria-label="Mais ações da anotação"');
+}
+const anAt = n => `data-id="${esc(n.id)}" data-caso="${esc(n.casoId)}"`;
+// respostas: no mesmo dia, apenas o avatar e o texto; em outro dia, a data aparece uma vez
+function anConversa(ns, base, o){
+  let dia = anD(base); const ls = ns.slice().sort((a, b)=>String(a.em).localeCompare(String(b.em)));
+  const fs = ls.flatMap(n=>anFalasDe(n).map((f, i)=>({f, n:i ? null : n}))); if(!fs.length) return "";
+  const corte = Math.max(0, fs.length - AN_RESPS);
+  const h = fs.map(({f, n}, i)=>{ const d = anD(f.em) || dia, novo = d!==dia, rep = !novo && corte && i===corte && d!==anD(base); dia = d;
+    const some = i<corte ? " hidden" : "";
+    return `${novo || rep ? `<div class="an-rd"${rep ? " data-dup" : ""}${some}>${esc(anDm(d))}</div>` : ""}<div class="an-r"${n ? ` ${anAt(n)}` : ""}${some}><div class="an-fx">${anFala(f)}</div>${n && anMeu(n) && anPode() ? anMenu(n, o) : ""}</div>`; }).join("");
+  return `<div class="an-conv">${corte ? anBt("resps", `Ver ${corte} ${corte===1 ? "resposta anterior" : "respostas anteriores"}`, "an-lk") : ""}${h}</div>`;
+}
+// o campo de uma linha; o texto digitado fica guardado enquanto não é enviado
+function anCampo(ch, o, semTf){
+  const v = _anRas.get(ch), al = _anAlvo.get(ch);
+  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${semTf ? "" : anBt("mais-tarefa", "+ Tarefa")}${anBt("enviar", "Enviar", "an-bt")}</span></div>`;
+}
+function anTarefaAberta(t, n, o, comTexto){
+  const k = D.casoPorId.get(t.casoId), cor = anCor(t.prazo, t.fatal), g = anPode(), so = soAnotacao();
+  const por = t.r.atribuido_por, avs = t.para.slice(0, 3).map(id=>anAv(id, "an-avm", por ? `, solicitada por ${anNome(por)}` : "")).join("") + (t.para.length>3 ? ` +${t.para.length-3}` : "");
+  // a tarefa sem texto próprio é a anotação: a primeira fala é a tarefa; as falas seguintes do mesmo texto são respostas do dia
+  const fs = t.texto ? [{autor:por || n.autor, em:t.r.criado_em || n.em, texto:t.texto}] : comTexto ? anFalas(n.autor, n.em, anSemPz(n.texto)) : [];
+  const resto = fs.slice(1).map(f=>({id:n.id, casoId:"", autor:f.autor, em:f.em, texto:f.texto, row:{lista:true}}));
+  const fatalSolta = t.id.startsWith("fatal-"), nd = g && k && !fatalSolta && reagendavel(tqItem(k, t.r)), ch = "t-"+t.id;
+  const conclui = g && (t.para.includes(eu.id) || (!so && !t.r.repetir));   // a recepção conclui a tarefa dela; a que repete, apenas o atribuído
+  return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
+    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : ""}</span>${t.r.importante ? `<span class="an-imp" role="img" aria-label="Importante" title="Importante">★</span>` : ""}${!fatalSolta ? menuMais([
+      g ? `<button type="button" class="tl-mais-it" role="menuitem" data-a="tq-imp">${t.r.importante ? "Tirar importante" : "Importante"}</button>` : "", `<button type="button" class="tl-mais-it" role="menuitem" data-a="tq-abrir">Abrir</button>`])
+      .replace('class="tl-mais"', 'class="tl-mais mais-baixo an-mais"').replace('aria-label="Mais ações"', 'aria-label="Mais ações da tarefa"') : ""}</div>
+    ${fs[0] ? anFala(fs[0], "an-t") : ""}
+    <div class="an-m">Atribuída a: ${avs || "ninguém"}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    ${anConversa(resto.concat(t.resps), n.em, o)}
+    ${nd ? `<div class="an-reag" hidden>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${anBt("outra", "Outra")}<input type="date" min="${hoje()}" aria-label="Outra data" hidden></div>` : ""}
+    ${g ? anCampo(ch, o) : ""}
+    ${g ? `<div class="an-ac">${nd ? anBt("reagendar", "Reagendar", "", ` aria-expanded="false"`) : ""}${anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
+  </div>`;
+}
+// a tarefa concluída: uma linha cinza; o clique abre o histórico (criação, respostas, mudanças de data e conclusão)
+function anTarefaFeita(t, n){
+  const quem = t.para.map(id=>anPes(id).nome).join(" e ") || "equipe", feita = anD(t.feita), res = t.resps.find(r=>/^✔ /.test(r.texto));
+  const resultado = res && !/^✔ Tarefa concluída/.test(res.texto) ? res.texto.replace(/^✔ /, "") : "";
+  const l = [`${anDm(anD(t.r.criado_em || n.em))} · ${esc(t.r.atribuido_por ? anPes(t.r.atribuido_por).nome : anPes(n.autor).nome)} criou, para ${esc(quem)}`]
+    .concat(t.resps.filter(r=>r!==res).map(r=>`${anDm(anD(r.em))} · ${esc(anPes(r.autor).nome)}: ${esc(r.texto)}`));
+  return `<details class="an-hist" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Tarefa de ${esc(quem)} concluída em ${anDm(feita)}${resultado ? ` · ${esc(resultado.slice(0, 80))}` : ""}</span></summary>
+    <div class="an-hl">${t.texto ? `<div class="an-ht">${esc(t.texto)}</div>` : ""}${l.map(x=>`<div>${x}</div>`).join("")}<div class="an-hd"></div><div>${anDm(feita)} · ${res ? `${esc(anPes(res.autor).nome)} concluiu${resultado ? `: ${esc(resultado)}` : ""}` : "concluída"}</div></div></details>`;
+}
+const anAbertas = n => n.tfs.filter(t=>!t.feita).sort((a, b)=>(b.fatal - a.fatal) || (a.prazo||"9").localeCompare(b.prazo||"9"));
+const anFeitas = n => n.tfs.filter(t=>t.feita).map(t=>anTarefaFeita(t, n)).join("");
+const anCientes = ns => { const c = [...new Set(ns.flatMap(n=>n.cientes))]; return c.length ? `<div class="an-m">Ciente: ${c.map(id=>anAv(id, "an-avm")).join("")}</div>` : ""; };
+const anSelo = ns => ns.some(n=>n.menciona) ? `<span class="an-selo">Menciona você</span>` : "";
+// registro automático sem tarefa: uma linha cinza, que abre no clique
+const anAuto = (n, o) => `<details class="an-auto" ${anAt(n)}><summary><span class="an-cab">${esc(anDia(anD(n.em)))}</span><span class="an-au1">${esc(n.texto.split("\n")[0])}</span></summary>${anFala({autor:n.autor, em:n.em, texto:n.texto})}</details>`;
+const anDescende = n => n.filhos.flatMap(f=>[f, ...anDescende(f)]);
+// anotação com tarefa aberta: a tarefa sem texto próprio É a anotação (95% do uso real) e o texto aparece uma única vez;
+// duas tarefas sem texto (o prazo fatal e a tarefa que o prepara) ficam sob o texto da anotação
+function anFixa(n, o){
+  const ab = anAbertas(n), propria = ab.filter(t=>!t.texto).length===1 ? ab.findIndex(t=>!t.texto) : -1, ch = "n-"+n.id;
+  return `<div class="an-nota an-fixa" ${anAt(n)}><div class="an-nc"><span class="an-cab">${esc(anDia(anD(n.em)))}</span>${anSelo([n])}${n.row.fixa ? "" : anMenu(n, o, true)}</div>
+    ${propria<0 ? anFalasDe(n).map((f, i)=>anFala(f, i ? "an-rp" : "")).join("") : ""}
+    ${ab.map((t, i)=>anTarefaAberta(t, n, o, i===propria)).join("")}${anFeitas(n)}
+    ${anConversa(anDescende(n).filter(f=>!anAbertas(f).length), n.em, o)}${anCientes([n])}${n.row.fixa || !anPode() ? "" : anCampo(ch, o)}</div>`;
+}
+// bloco do dia: a data uma vez; as falas na ordem em que foram escritas; a resposta do mesmo dia recuada sob a anotação a que responde
+function anBloco(b, o){
+  const ls = b.itens.flatMap(n=>[{n}, ...anDescende(n).filter(f=>f.raiz===n).sort((x, y)=>x.em.localeCompare(y.em)).map(f=>({n:f, rp:true}))]), um = ls.length===1;
+  const ult = (!o.grava && ls.filter(x=>!x.n.row.lista).pop() || ls[ls.length-1]).n, ch = "d-"+ult.id, fim = anFalasDe(ult).pop();
+  const corpo = ls.map(({n, rp})=>`<div class="an-fl" ${anAt(n)}><div class="an-fx">${anFalasDe(n).map((f, i)=>anFala(f, rp || i ? "an-rp" : "", !rp && !i && n.pai ? anD(n.pai.em) : "")).join("")}${anFeitas(n)}</div>${um ? "" : anMenu(n, o, true)}</div>`).join("");
+  const alvo = !ult.row.fixa && (ult.row.lista ? !!o.grava : !!ult.casoId) && anPode();
+  const minha = anPes(fim.autor).id===eu.id;   // a última fala é minha: não há a que dizer Ok
+  return `<div class="an-nota an-dia" data-dia="${esc(b.d)}" ${anAt(ult)}><div class="an-nc"><span class="an-cab">${esc(anDia(b.d))}</span>${anSelo(ls.map(x=>x.n))}${um ? anMenu(ult, o) : ""}</div>
+    ${corpo}${anCientes(ls.map(x=>x.n))}${alvo ? anCampo(ch, o, ult.row.lista) : ""}
+    ${alvo ? `<div class="an-lks">${anBt("responder", "Responder", "an-lk", _anRas.has(ch) ? " hidden" : "")}${ult.row.lista ? "" : anBt("tarefa", "+ Tarefa", "an-lk")}${minha ? "" : anBt("ok", "Ok", "an-lk")}</div>` : ""}</div>`;
+}
+// o: {casos:[id], dias, vazio, grava(texto, ref), buscar(), temMais, extra()}
+function anCorpo(ch){
+  const {linhas, o} = _AN.get(ch), ks = (o.casos||[]).map(id=>D.casoPorId.get(id)).filter(Boolean), notas = anNotas(linhas(), ks);
+  const fixas = notas.filter(n=>anAbertas(n).length).sort((a, b)=>{ const x = anAbertas(a)[0], y = anAbertas(b)[0]; return (y.fatal - x.fatal) || (x.prazo||"9").localeCompare(y.prazo||"9"); });
+  const presas = new Set(fixas.flatMap(anDescende)), dias = new Map(), autos = [];
+  for(const n of notas){
+    if(fixas.includes(n) || presas.has(n)) continue;
+    if(n.auto){ autos.push(n); continue; }
+    let r = n; while(r.pai && anD(r.pai.em)===anD(n.em) && !fixas.includes(r.pai)) r = r.pai;
+    n.raiz = r===n ? null : r; if(n.raiz) continue;   // resposta do mesmo dia: entra sob a anotação
+    const d = anD(n.em); dias.has(d) ? dias.get(d).push(n) : dias.set(d, [n]);
+  }
+  const q = n => String(n.em||""), blocos = [...dias].map(([d, itens])=>({d, itens:itens.sort((a, b)=>q(a).localeCompare(q(b))), q:itens.map(q).sort().pop()}))
+    .concat(autos.map(n=>({auto:[n], q:q(n)}))).sort((a, b)=>b.q.localeCompare(a.q));
+  const juntos = []; for(const b of blocos){ const u = juntos[juntos.length-1]; b.auto && u && u.auto ? u.auto.push(b.auto[0]) : juntos.push(b); }
+  const base = o.dias || Infinity, lim = _anLim.get(ch) || base; let vistos = 0, corpo = "", fora = 0, foraDias = 0;
+  for(const b of juntos){
+    if(vistos>=lim){ fora += (b.auto || b.itens.flatMap(n=>[n, ...anDescende(n).filter(f=>f.raiz===n)])).length; if(!b.auto) foraDias++; continue; }
+    if(b.auto) corpo += b.auto.length>1 ? `<details class="an-autos"><summary>${b.auto.length} registros automáticos · ${esc(anDia(anD(b.auto[b.auto.length-1].em)))} a ${esc(anDia(anD(b.auto[0].em)))}</summary>${b.auto.map(n=>anAuto(n, o)).join("")}</details>` : anAuto(b.auto[0], o);
+    else { corpo += anBloco(b, o); vistos++; }
+  }
+  const aberto = lim>base;
+  const pe = (fora ? anBt("anteriores", aberto ? `Ver mais ${foraDias ? `${Math.min(10, foraDias)} dias` : ""}` : `Anteriores (${fora})<span class="sr-only">: ver anotações anteriores</span>`, "an-gb") : o.temMais ? anBt("buscar", "Ver anotações anteriores")
+    : !aberto && o.extra && o.extra() ? anBt("anteriores", `Números<span class="sr-only"> do caso</span>`) : "") + (aberto ? anBt("recolher", "Recolher") : "");
+  return (fixas.map(n=>anFixa(n, o)).join("") + corpo || `<p class="an-vazio">${esc(o.vazio||"Sem anotação da equipe.")}</p>`) + (pe ? `<div class="an-pe">${pe}</div>` : "") + (aberto && o.extra ? o.extra() : "");
+}
+function anHtml(ch, linhas, o){
+  _AN.set(ch, {linhas, o}); clearTimeout(anHtml.t); anHtml.t = setTimeout(anDepois, 0);
+  return `<div class="anots" data-an="${esc(ch)}">${anCorpo(ch)}</div>`;
+}
+function anPintar(ch){ document.querySelectorAll(".anots").forEach(e=>{ if(e.dataset.an===ch && _AN.has(ch)) e.innerHTML = anCorpo(ch); }); anDepois(); }
+// o cartão recarregou as tarefas do caso: as listas que mostram o caso acompanham, sem repintar a tela
+function anRefazer(k){ for(const e of document.querySelectorAll(".anots")){ const x = _AN.get(e.dataset.an); if(x && (x.o.casos||[]).includes(k.id)) anPintar(e.dataset.an); } }
+// "tarefa aberta" no título do painel
+function anConta(ks){
+  const ts = ks.flatMap(anTarefas).filter(t=>!t.feita), v = ts.filter(t=>t.prazo && t.prazo<hoje()).length;
+  return {n:ts.length, v, cor:v ? "venc" : ts.some(t=>anCor(t.prazo, t.fatal)==="perto") ? "perto" : "ok", txt:`${ts.length} ${ts.length===1 ? "tarefa aberta" : "tarefas abertas"}${v ? ` · ${v} ${v===1 ? "vencida" : "vencidas"}` : ""}`};
+}
+
+// ── depois de pintar ────────────────────────────────────────────────────
+// "Ver tudo" aparece apenas onde o texto foi de fato cortado; medido também quando a aba escondida passa a aparecer
+function anMedir(raiz){ raiz.querySelectorAll(".an-cl").forEach(e=>{ const b = e.nextElementSibling; if(b && b.classList.contains("an-vt") && e.clientHeight) b.hidden = !(e.scrollHeight > e.clientHeight + 1); }); }
+const _anRO = typeof ResizeObserver==="function" ? new ResizeObserver(es=>es.forEach(e=>anMedir(e.target))) : null;
+function anDepois(){
+  document.querySelectorAll(".anots").forEach(e=>{ anMedir(e); if(_anRO) _anRO.observe(e); });
+  // a tela repintou com o cursor no campo: o foco volta ao mesmo campo
+  if(!_anFoco || (document.activeElement && document.activeElement!==document.body)) return;
+  const i = [...document.querySelectorAll(".an-campo")].find(x=>x.dataset.ras===_anFoco.ch && !x.hidden)?.querySelector("input");
+  if(i){ i.focus({preventScroll:true}); try{ i.setSelectionRange(_anFoco.p, _anFoco.p); }catch(e){} }
+}
+document.addEventListener("input", e=>{ const c = e.target.closest && e.target.closest(".an-campo"); if(c){ _anRas.set(c.dataset.ras, e.target.value); _anFoco = {ch:c.dataset.ras, p:e.target.selectionStart}; } });
+document.addEventListener("focusin", e=>{ const c = e.target.closest && e.target.closest(".an-campo"); if(c && e.target.matches("input")) _anFoco = {ch:c.dataset.ras, p:e.target.selectionStart}; });
+document.addEventListener("focusout", e=>{ const t = e.target; if(t.closest && t.closest(".an-campo")) setTimeout(()=>{ if(t.isConnected && document.activeElement!==t) _anFoco = null; }, 0); });
+document.addEventListener("keydown", e=>{
+  const c = e.target.closest && e.target.matches("input") && e.target.closest(".an-campo"); if(!c) return;
+  if(e.key==="Enter"){ e.preventDefault(); if(!e.repeat) c.querySelector("[data-a=enviar]").click(); }
+  if(e.key==="Escape" && !e.target.value){ e.preventDefault(); e.stopImmediatePropagation(); anFecharCampo(c); }
+}, true);
+document.addEventListener("change", e=>{ const r = e.target.closest && e.target.closest(".an-reag"); if(r && e.target.value>=hoje()){ const t = r.closest(".an-tq"); anReagendar(t.dataset.caso, t.dataset.t, e.target.value); } });
+// o histórico aberto traz do banco as mudanças de data da tarefa
+document.addEventListener("toggle", async e=>{
+  const h = e.target; if(!h.matches || !h.matches("details.an-hist[open]") || h.dataset.lido) return; h.dataset.lido = "1";
+  const t = anTarefas({id:h.dataset.caso}).find(x=>x.id===h.dataset.t); if(!t) return;
+  const ls = (await histLer("tarefa", h.dataset.caso)).filter(x=>x.acao==="editar" && ((x.antes||{}).ids||[]).some(i=>(t.r.ids||[]).includes(i)) && (x.depois||{}).lembrar_em).reverse();
+  h.querySelector(".an-hd").innerHTML = ls.map(x=>`<div>${anDm(anD(x.criado_em))} · ${esc(anPes(x.autor_id).nome)} reagendou${x.antes.lembrar_em ? ` de ${anDm(x.antes.lembrar_em)}` : ""} para ${anDm(x.depois.lembrar_em)}</div>`).join("");
+}, true);
+
+// ── ações ───────────────────────────────────────────────────────────────
+const anBotaoDe = c => c.nextElementSibling && c.nextElementSibling.querySelector("[data-a=responder]");   // o Responder do próprio campo
+const anLimpar = ch => { _anRas.delete(ch); _anAlvo.delete(ch); };
+function anAbrirCampo(c){ c.hidden = false; _anRas.has(c.dataset.ras) || _anRas.set(c.dataset.ras, ""); c.querySelector("input").focus(); const b = anBotaoDe(c); if(b) b.hidden = true; }
+function anFecharCampo(c){ anLimpar(c.dataset.ras); _anFoco = null; c.hidden = true; c.querySelector("input").value = ""; const b = anBotaoDe(c); if(b){ b.hidden = false; b.focus(); } }
+const anRepintar = k => { repintaExt(k); pcliMontar(); };
+async function anReagendar(casoId, id, d){
+  const k = D.casoPorId.get(casoId); if(!k) return;
+  if(!_TQ.has(casoId)) await tqCarregar(k);
+  const r = ((_TQ.get(casoId)||{}).abertas||[]).find(x=>String(x.id)===String(id) || (x.ids||[]).includes(id)); if(!r) return;
+  const antes = r.lembrar_em; let av = null;
+  await extReagendar({_it: tqItem(k, r)}, d, ()=>tqApagarAviso(av));
+  if(antes!==r.lembrar_em) av = tqAvisarAutor(k, r, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(d)}: ${String(r.desc||"").slice(0,120)}`);
+  await tqCarregar(k); pcliMontar();
+}
+// a resposta grava ligada à anotação (responde_a); a ponte a leva ao To Do como "(P): texto"
+let _anGravando = false;
+async function anResponder(o, casoId, andId, txt, t){
+  if(_anGravando) return false; _anGravando = true;
+  try{
+    if(!casoId){ const l = String(andId).replace(/^l-/, "").replace(/\++$/, ""); await o.grava(txt, l); return true; }   // lista guardada em campo: a própria tela grava e desfaz
+    const k = D.casoPorId.get(casoId); if(!k) return false;
+    const undo = await notaNoCaso(k, txt, andId || undefined), av = t ? tqAvisarResposta(k, t.r, txt) : null;
+    anRepintar(k);
+    avisoDesfazer("Resposta anotada", async ()=>{ await undo(); tqApagarAviso(av); anRepintar(k); aviso("Resposta desfeita", false); });
+    return true;
+  }catch(e){ aviso("Não gravou: tente de novo"); return false; }
+  finally{ _anGravando = false; }
+}
+async function anClique(b, raiz){
+  const a = b.dataset.a, ch = raiz.dataset.an, o = (_AN.get(ch)||{o:{}}).o, tq = b.closest(".an-tq"), casa = b.closest("[data-id]"), nota = b.closest(".an-nota");
+  const mn = b.closest("details.tl-mais"); if(mn) mn.open = false;
+  if(a==="tudo"){ b.textContent = b.previousElementSibling.classList.toggle("an-cl") ? "Ver tudo" : "Ver menos"; return; }
+  if(a==="resps"){ const c = b.parentElement; c.querySelectorAll(":scope>[hidden]").forEach(r=>r.hidden = false); c.querySelectorAll("[data-dup]").forEach(r=>r.remove()); b.remove(); return anMedir(raiz); }
+  if(a==="anteriores" || a==="recolher"){ a==="recolher" ? _anLim.delete(ch) : _anLim.set(ch, (_anLim.get(ch) || o.dias) + 10); anPintar(ch); return raiz.querySelector(".an-pe button")?.focus({preventScroll:true}); }
+  if(a==="buscar"){ b.disabled = true; b.textContent = "Carregando..."; return o.buscar(); }
+  if(a==="reagendar"){ const r = tq.querySelector(".an-reag"); r.hidden = !r.hidden; return b.setAttribute("aria-expanded", String(!r.hidden)); }
+  if(a==="data") return anReagendar(tq.dataset.caso, tq.dataset.t, b.dataset.d);
+  if(a==="outra"){ const i = b.nextElementSibling; i.hidden = false; i.focus(); try{ i.showPicker(); }catch(e){} return; }
+  if(a==="responder") return anAbrirCampo((tq || nota).querySelector(":scope>.an-campo"));
+  // as ações sobre uma anotação ou tarefa
+  const casoId = casa.dataset.caso, id = casa.dataset.id, k = D.casoPorId.get(casoId), row = _anRows.get(id);
+  if(a==="copiar"){ const n = row || (_AN.get(ch).linhas()||[]).find(x=>x.id===id); return copiar(String((n||{}).texto||""), "Anotação copiada"); }
+  if(a==="editar") return editarAndamento(id);
+  if(a==="apagar") return apagarAndamento(id, row && row.todo_sync ? 1 : 0);
+  if(a==="m-resp"){   // responder a uma das anotações do dia: o campo do bloco passa a apontar para ela
+    const c = nota.querySelector(":scope>.an-campo"); if(!c) return; c.dataset.alvo = id; c.dataset.alvoCaso = casoId; _anAlvo.set(c.dataset.ras, {id, caso:casoId}); return anAbrirCampo(c); }
+  const t = tq && k ? anTarefas(k).find(x=>x.id===tq.dataset.t) : null;
+  if(a==="tq-imp"){ if(!_TQ.has(casoId)) await tqCarregar(k); await tqImportante(casoId, tq.dataset.t); return pcliMontar(); }
+  if(a==="tq-abrir") return tqAbrirTarefa(casoId, tq.dataset.t);
+  if(a==="concluir"){ if(!_TQ.has(casoId)) await tqCarregar(k); await tqConcluir(casoId, tq.dataset.t, true); return pcliMontar(); }
+  if(a==="ok"){ b.disabled = true; if(!await anResponder(o, casoId, id, "Ok")) b.disabled = false; return; }
+  const c = b.closest(".an-campo"), inp = c && c.querySelector("input"), txt = inp ? inp.value.trim() : "";
+  const alvo = c && c.dataset.alvo || id, alvoCaso = c && c.dataset.alvoCaso || casoId;
+  if(a==="tarefa" || a==="mais-tarefa"){
+    if(await tarefaDaAnotacao(alvoCaso, alvo || null, _anRows.get(alvo) || null, txt ? {oque:txt} : null)===true){ if(c) anLimpar(c.dataset.ras); anRefazer(D.casoPorId.get(alvoCaso)); pcliMontar(); }
+    return; }
+  if(a==="enviar"){
+    if(!txt) return inp.focus();
+    const ras = c.dataset.ras, al = _anAlvo.get(ras); b.disabled = true; anLimpar(ras); _anFoco = null;
+    if(!await anResponder(o, alvoCaso, t ? t.andId : alvo, txt, t)){ b.disabled = false; _anRas.set(ras, txt); if(al) _anAlvo.set(ras, al); }
+  }
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest(".anots [data-a]"), raiz = b && b.closest(".anots"); if(raiz) anClique(b, raiz);
+});

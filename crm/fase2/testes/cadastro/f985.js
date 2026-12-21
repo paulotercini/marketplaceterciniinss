@@ -99,7 +99,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1099: Prazos e tarefas na coluna da esquerda, no lugar do cartão da espécie; o Escrever segue dentro dos Andamentos do Escritório, abaixo do título
   conf("o cartão fica na coluna da esquerda e os Andamentos do Escritório trazem o Escrever logo abaixo do título", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea"), t = document.querySelector(".tq"), d = document.querySelector(".db-col-esq .db-desp");
     return !!e && d.contains(e) && !!t.closest(".caso-esq") && t.getBoundingClientRect().right <= d.getBoundingClientRect().left + 1 && d.querySelector(".db-cab").getBoundingClientRect().bottom <= e.getBoundingClientRect().top + 1; }));
-  conf("os Andamentos do Escritório mostram as 3 últimas e contam 2 anteriores (F986)", await p.locator(".db-desp .db-corpo").count() === 3 && /Anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").textContent()));
+  conf("os Andamentos do Escritório trazem as tarefas abertas no alto e os 3 últimos dias, sem sobra (F1386)", (await p.locator(".db-desp .an-fixa").evaluateAll(es => es.map(e => [/Manifestar sobre o laudo/.test(e.innerText) ? "laudo" : "documentos", e.querySelectorAll(".an-tq").length, e.innerText.split("Manifestar sobre").length - 1]))).join("|") === "laudo,2,1|documentos,1,0"
+    && await p.locator(".db-desp .an-dia").count() === 3 && !/Anteriores/.test(await p.locator(".db-desp").innerText()));
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
   // F1230 · Abrir e Reagendar em cada linha; o prazo fatal pede registro, e não data nova
@@ -177,7 +178,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F1259 · Sem próximo passo: o pré-caso segue a data do To Do do cliente; sem data entra; Judicial e caso com data ficam fora", JSON.stringify(sp) === "[false,true,false,false]");
   // F1285 · selo Tarefa nas linhas de Andamentos
   await p.evaluate(() => abrirFicha(clienteAberto)); await p.waitForTimeout(500);
-  conf("F1285 · a anotação que gerou tarefa leva o selo Tarefa em Andamentos", await p.locator(".db-desp .db-selo").count() > 0);
+  conf("F1285 · a anotação que gerou tarefa traz a tarefa em Andamentos", await p.locator(".db-desp .an-tq, .db-desp .an-hist").count() > 0);
   // F1285 · + Tarefa com prazo fatal e providência
   const nA = T.andamentos.length, nT = T.andamento_tarefas.length;
   await p.evaluate(k => { novaTarefaPreCaso(k); }, k1.id); await p.waitForSelector("#pcm-ok");

@@ -39,7 +39,7 @@ async function tqCarregar(k){
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);
   _TQ.set(k.id, {abertas, feitas, verFeitas:false});
   tqDesenhar(k.id);
-  dbTfsRefazer(k);   // F1338 · o selo sob a anotação mostra também a tarefa concluída
+  anRefazer(k);   // F1386 · as listas de anotações que mostram o caso acompanham as tarefas
 }
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
@@ -122,7 +122,7 @@ function tqLinha(casoId, r, feita){
   // F1351 · medidor (Meter da BoardUI): parte do tempo já consumida entre o pedido e a data; sem início conhecido, janela de 30 dias
   const ini = !feita && iso && (r.criado_em || (r.andamentos||{}).criado_em) ? dataSP(r.criado_em || r.andamentos.criado_em) : null;
   const tot = ini ? Math.max(1, Math.round((new Date(iso+"T12:00:00") - new Date(ini+"T12:00:00")) / 864e5)) : 30;
-  const med = feita || n===null ? "" : `<i class="tq-med ${n<=3 ? "tq-med-v" : n<=7 ? "tq-med-p" : "tq-med-ok"}" style="--m:${Math.round(Math.min(1, Math.max(.04, 1 - n/tot))*100)}%" aria-hidden="true"></i>`;
+  const med = feita || n===null ? "" : `<i class="tq-med ${{venc:"tq-med-v", perto:"tq-med-p"}[anCor(iso, fat)] || "tq-med-ok"}" style="--m:${Math.round(Math.min(1, Math.max(.04, 1 - n/tot))*100)}%" aria-hidden="true"></i>`;
   const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
   return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
     ${circ}
@@ -265,9 +265,9 @@ function tqPedirPasso(r, jaAnotou){
   const ops = [["Nenhum", ""], ["Amanhã", maisDias(1)], ["+7", maisDias(7)], ["+30", maisDias(30)]];
   return pedirPc("Concluir tarefa", `<p class="tj-org">${esc(r.desc||"Tarefa")}${vale ? ` · ${esc(vale)}` : ""}</p>
     ${jaAnotou ? "" : `<label class="tj-campo"><span class="tj-rot">Resultado (opcional)</span><input type="text" data-pcm="resultado" maxlength="300" placeholder="ex.: CNIS pedido no Meu INSS" autofocus data-enter-ok></label>`}
-    ${soAnotacao() ? "" : /* F1338 · a recepção não escolhe data (F1224) */`<div><span class="tj-rot">Próximo passo</span><div class="tj-lin" role="group" aria-label="Próximo passo">${ops.map(([rot, d], i)=>
+    <div><span class="tj-rot">Próximo passo</span><div class="tj-lin" role="group" aria-label="Próximo passo">${ops.map(([rot, d], i)=>
       `<button type="button" class="tj-pl td-px${i ? "" : " on"}" data-d="${d}" aria-pressed="${!i}" onclick="tdPasso(this)">${rot}${d ? ` · ${fmtBarra(d).slice(0,5)}` : ""}</button>`).join("")}</div>
-      <input type="hidden" data-pcm="data" value=""></div>`}`, "Concluir", "td-jan");
+      <input type="hidden" data-pcm="data" value=""></div>`, "Concluir", "td-jan");
 }
 function tdPasso(b){
   const i = document.querySelector("#modal [data-pcm=data]"); if(!i) return;
@@ -331,17 +331,17 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const au = a && D.colPorId.get(a.autor_id), gente = pessoasQueFazem(), pre = ehPreCaso(k);
   const atr = (D.atrDoCaso && D.atrDoCaso.get(casoId)) || [];
   const pad = p0 && gente.some(c=>c.id===p0.quem) ? p0.quem : gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id;
-  const rec = typeof soAnotacao==="function" && soAnotacao();   // F1224 · a recepção não escolhe data: no protótipo, a janela reduzida tem Hoje e Amanhã
+  const rec = typeof soAnotacao==="function" && soAnotacao();   // F1386 · a recepção escolhe a data (Paulo, 21.12.2026); prazo fatal, repetição e providências seguem fora
   // na sexta e na véspera de feriado o Amanhã e o +3 caem no mesmo dia útil: fica uma pílula por data
-  const ops = (rec ? [["Hoje", hoje()], ["Amanhã", maisDias(1)]] : [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]]).filter((o, i, l)=>l.findIndex(x=>x[1]===o[1])===i);
-  const p0d = p0 && /^\d{4}-\d{2}-\d{2}$/.test(p0.data||"") && p0.data>=hoje() && (!rec || ops.some(([,d])=>d===p0.data)) ? p0.data : "";
+  const ops = [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3", maisDias(3)], ["+7", maisDias(7)]].filter((o, i, l)=>l.findIndex(x=>x[1]===o[1])===i);
+  const p0d = p0 && /^\d{4}-\d{2}-\d{2}$/.test(p0.data||"") && p0.data>=hoje() ? p0.data : "";
   const dia0 = p0d || (new Date().getHours() < 20 ? hoje() : maisDias(1)), fora = !ops.some(([,d])=>d===dia0);   // fora: a data vem no Escolher
   const pl = (rot, d) => `<button type="button" class="tj-pl td-dia${d===dia0 ? " on" : ""}" data-d="${d}" aria-pressed="${d===dia0}" onclick="tdDia(this)">${rot} · ${tdSem(d)} ${+d.slice(8,10)}</button>`;
   const pv = pedirPc("Nova tarefa", `<p class="tj-org td-de">${a ? `Da anotação de ${esc(((au||{}).nome||"Equipe").split(" ")[0])}, ${fmtBarra(dataSP(a.criado_em)).slice(0,5)}` : "Sem anotação: a tarefa vira a anotação do caso"}</p>
-    <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(a ? tqDaAnotacao({andamentos:a}) : "")}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
+    <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(p0 && p0.oque || (a ? tqDaAnotacao({andamentos:a}) : ""))}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
     <div class="tj-lin td-mods">${TD_MODELOS.map(m=>`<button type="button" class="tj-pl" onclick="const i=document.querySelector('[data-pcm=oque]');i.value=this.textContent;i.focus();tdFrase()">${m}</button>`).join("")}</div>
     <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked":""} onchange="tdFrase()">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
-    <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}${rec ? "" : `<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>`}
+    <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
       <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required${fora ? "" : " hidden"} aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
     <details class="tj-mais"><summary>Mais</summary><div class="tj-lin">
       <label class="tj-ck"><input type="checkbox" data-pcm="imp" value="1"> Importante</label>
@@ -402,7 +402,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
     D.tarefasPorCaso.set(casoId, (D.tarefasPorCaso.get(casoId)||[]).filter(t=>!ids.includes(t.andamento_id)));
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(x=>!ids.includes(x.id));
     if(antes){ Object.assign(k, antes); await patchCaso(k.id, antes).catch(()=>aviso("O caso ficou em 🗓 Tarefas com Prazo: mova-o pela lista")); montarSidebar(); }   // o prazo fatal sai com a tarefa
-    await tqCarregar(k); repintarFicha();
+    await tqCarregar(k); repintarFicha(); pcliMontar();
   });
   return true;
 }
@@ -448,6 +448,12 @@ function tqAvisarAutor(k, r, texto){
     ...(r.andamento_id ? {andamento_id:r.andamento_id} : {}), texto:String(texto).slice(0,400)})}).then(x=>(x&&x[0]||{}).id||null).catch(()=>null);
 }
 // o Desfazer da conclusão ou da data retira o aviso que ficou sem valor
+// F1338 · a resposta na tarefa avisa quem pediu; quem já mencionou o autor (@Nome) não gera o segundo aviso
+function tqAvisarResposta(k, r, txt){
+  const au = ((D.colPorId.get(r.atribuido_por)||{}).nome||"").split(" ")[0];
+  if(au && new RegExp("@"+au.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\p{L}\\d])","iu").test(txt)) return null;
+  return tqAvisarAutor(k, r, `↩ ${(eu.nome||"").split(" ")[0]} respondeu na tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}: ${txt.slice(0,200)}`);
+}
 async function tqApagarAviso(p){
   const id = await p; if(id) api(`/rest/v1/mencoes?id=eq.${id}`,{method:"DELETE",headers:{Prefer:"return=minimal"}}).catch(()=>{});
 }

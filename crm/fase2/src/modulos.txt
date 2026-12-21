@@ -61,4 +61,5 @@ js/55-portais.js
 js/56-ficha.js
 js/57-atendimento.js
 js/58-ficha.js
+js/59-anotacoes.js
 html/fim.html

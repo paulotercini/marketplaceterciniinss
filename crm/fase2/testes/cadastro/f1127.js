@@ -58,11 +58,11 @@ const conf = (nome, v, x) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  "
   await p.goto(`http://127.0.0.1:${s.address().port}/app.html?tema=v10`);
   await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
   await p.waitForTimeout(900);
-  const ult = () => p.evaluate(() => [...document.querySelectorAll("#pcli .pcl-ult")].map(e => e.textContent.trim()).join(" | "));
-  const esqueleto = () => p.evaluate(() => !!document.querySelector("#pcli .pcl-ult .sk-caixa"));
+  const ult = () => p.evaluate(() => [...document.querySelectorAll("#pcli .pa-lista")].map(e => e.textContent.trim()).join(" | "));
+  const esqueleto = () => p.evaluate(() => !!document.querySelector("#pcli .pa-lista .sk-caixa"));
   const abrir = async () => { await p.evaluate(() => { fecharPainelCli(); irPara("fase:inss"); }); await p.waitForTimeout(500);
     await p.click(`.cartao[data-cli="${cA.id}"]`); await p.waitForTimeout(300); };
-  const ANOT = /\/rest\/v1\/andamentos\?select=[^&]*texto,criado_em,autor_id,origem&.*limit=15/;   // F1382 · o select traz também id, caso_id e responde_a
+  const ANOT = /\/rest\/v1\/andamentos\?select=[^&]*texto,criado_em,autor_id,origem[^&]*&.*limit=15/;   // F1382 · o select traz também id, caso_id e responde_a
 
   // 1 · banco que não responde: desiste em 15 s
   const presos = [];
@@ -71,9 +71,9 @@ const conf = (nome, v, x) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  "
   conf("enquanto espera, o esqueleto aparece", await esqueleto());
   await p.waitForTimeout(16000);
   conf("depois de 15 s sem resposta, sai do esqueleto e diz que não carregou", !(await esqueleto()) && /Não carregou/.test(await ult()), await ult());
-  conf("oferece Tentar de novo", await p.evaluate(() => !!document.querySelector('#pcli .pcl-ult [data-pc="ult"]')));
+  conf("oferece Tentar de novo", await p.evaluate(() => !!document.querySelector('#pcli .pa-lista [data-pc="ult"]')));
   await ctx.unroute(ANOT);
-  await p.click('#pcli .pcl-ult [data-pc="ult"]'); await p.waitForTimeout(800);
+  await p.click('#pcli .pa-lista [data-pc="ult"]'); await p.waitForTimeout(800);
   conf("Tentar de novo traz as anotações", /Anotação fictícia do escritório/.test(await ult()), await ult());
 
   // 2 · banco que recusa na hora (522)
@@ -95,7 +95,7 @@ const conf = (nome, v, x) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  "
       t("c1", "Anotação do app.", "app")];
     const fica = dbSemVersoes(ns).map(x => x.id).sort().join(",");
     const h = document.createElement("div"); h.innerHTML = dbDespacho(D.casoPorId.get(kid), ns);
-    return { fica, falas: h.querySelectorAll(".db-corpo").length, txt: [...h.querySelectorAll(".db-txt")].map(e => e.textContent) };
+    return { fica, falas: h.querySelectorAll(".an-txt").length, txt: [...h.querySelectorAll(".an-txt")].map(e => e.textContent) };
   }, [kA.id, PAULO]);
   conf("versões repetidas do bloco somem: ficam a mais completa, a sem 'ME):' e a do app", vers.fica === "a2,b2,c1", vers);
   conf("o cartão mostra 3 + 2 falas do To Do e 1 do app, sem repetir", vers.falas === 6 && new Set(vers.txt).size === 6, vers);

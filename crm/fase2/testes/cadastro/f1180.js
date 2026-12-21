@@ -350,7 +350,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o Desfazer reabre a tarefa e ela volta à coluna", /pedir o CNIS atualizado/.test(await txt(".un-tq")));
   conf("o cartão diz o que falta no To Do enquanto a tarefa não se conclui", /Falta concluir a tarefa da lista 🙋 Escritório/.test(await txt(".un-orient")));
   conf("a anotação da gaveta do atendimento também segue nas Anotações do escritório", /PPP da usina/.test(await txt(".un-notas")));
-  conf("as Anotações do escritório trazem a anotação do atendimento, com a data e o autor", /CTPS antiga/.test(await txt(".un-notas")) && /Paulo/.test(await txt(".un-notas"))
+  conf("as Anotações do escritório trazem a anotação do atendimento, com a data e o autor", /CTPS antiga/.test(await txt(".un-notas")) && await p.locator(".un-notas .an-avf[title^=Paulo]").count() > 0
     && (await txt(".un-notas")).includes(br(iso(-3))));
   // o retorno segue a tarefa: remarcada, o cartão mostra a data nova; Feita, mostra o retorno feito
   await p.evaluate(d => { const t = D.tarefas.find(x => /retomar a orientação/.test(x.titulo || "") && x.cliente_id === clienteAberto); t.prazo = d; repintarFicha(); }, iso(70));

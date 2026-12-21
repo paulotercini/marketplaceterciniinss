@@ -520,12 +520,14 @@ function abrirExigencia(){
 // apagar o próprio comentário: se já foi replicado, o To Do é limpo na sincronização
 // F433 · quem escreveu apaga a anotação ou o prazo: sai das anotações e fica no histórico do caso (andamentos_apagados,
 // gravado pelo gatilho do banco com o texto, as tarefas, quem apagou e quando); o prazo apagado leva junto a data do caso
+// F1386 · a anotação se edita e se apaga também fora da ficha (painel lateral): a linha à vista está em _anRows, e as telas acompanham
+const anRepintarTelas = () => { if(clienteAberto) abrirFicha(clienteAberto); pcliMontar(); };
 async function apagarAndamento(id, jaNoTodo){
-  const a = (D._andsFicha||[]).find(x=>x.id===id) || (D.and30||[]).find(x=>x.id===id);
+  const a = (D._andsFicha||[]).find(x=>x.id===id) || _anRows.get(id) || (D.and30||[]).find(x=>x.id===id);
   // F1338 · a anotação cuja tarefa "↳" está aberta para outra pessoa não se apaga: a "↳" ficaria solta, sem a anotação de origem
   // (a tarefa da própria anotação sai com ela e volta pelo Reverter do Histórico, F1243)
   if(a){
-    const filhas = new Set([D._andsFicha, D.and30].flatMap(l=>(l||[]).filter(b=>b.responde_a===id && /^↳ /.test(b.texto||"")).map(b=>b.id)));
+    const filhas = new Set([D._andsFicha, D.and30, [..._anRows.values()]].flatMap(l=>(l||[]).filter(b=>b.responde_a===id && /^↳ /.test(b.texto||"")).map(b=>b.id)));
     const n = new Set((D.tarefasPorCaso.get(a.caso_id)||[]).filter(t=>filhas.has(t.andamento_id) && !t.concluida_em && t.colaborador_id!==eu.id).map(t=>t.andamento_id+"|"+t.lembrar_em)).size;
     if(n) return aviso(`Esta anotação tem ${n===1 ? "uma tarefa aberta" : n+" tarefas abertas"} de outra pessoa. Conclua ou desfaça a tarefa antes de apagar.`);
   }
@@ -535,7 +537,7 @@ async function apagarAndamento(id, jaNoTodo){
   const k = a && D.casoPorId.get(a.caso_id), carimbo = m && m[0].trim();
   let pzAntes = null;
   if(k && /^\d{4}-\d{2}-\d{2}$/.test(dPz||"") && k.prazo===dPz && !prazoDoTodo(k)
-     && ![D._andsFicha, D.and30].some(l=>(l||[]).some(b=>b.id!==id && b.caso_id===k.id && !b.excluir && (b.texto||"").startsWith(carimbo)))){
+     && ![D._andsFicha, D.and30, [..._anRows.values()]].some(l=>(l||[]).some(b=>b.id!==id && b.caso_id===k.id && !b.excluir && (b.texto||"").startsWith(carimbo)))){
     try{ await patchCaso(k.id, {prazo:null}); k.prazo = null; }catch(e){ return aviso("Não apagou: tente de novo"); }
     pzAntes = dPz;
   }
@@ -544,12 +546,12 @@ async function apagarAndamento(id, jaNoTodo){
   if(jaNoTodo){
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({excluir:true})}); }catch(e){ return aviso("Não apagou: tente de novo"); }
-    for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
+    for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
     if(a) histRegistrar("anotacao", a.caso_id, "excluir", {marcada:true, and:{id}}, null, trechoAnot(a.texto));
     avisoDesfazer("Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso", async ()=>{
       await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
-      for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
-      await voltarPz(); montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); });
+      for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
+      await voltarPz(); montarSidebar(); anRepintarTelas(); });
   }else{
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"DELETE"}); }catch(e){ return aviso("Não apagou: tente de novo"); }
     // o banco apaga as tarefas junto (ON DELETE CASCADE); a memória acompanha, senão o Meu Dia e o Planejado as mostram até recarregar
@@ -557,6 +559,7 @@ async function apagarAndamento(id, jaNoTodo){
     if(ts) D.tarefasPorCaso.set(a.caso_id, ts.filter(t=>t.andamento_id!==id));
     if(D.and30) D.and30 = D.and30.filter(b=>b.id!==id);
     if(a && a.texto) histRegistrar("anotacao", a.caso_id, "excluir", {and:a, tarefas:suas}, null, trechoAnot(a.texto));
+    if(_anRows.has(id)){ _anRows.get(id).excluir = true; _anRows.delete(id); }
     const msg = m ? "Prazo apagado: fica no histórico do caso" : "Anotação apagada: fica no histórico do caso";
     // sem o texto (linha só do and30) não há o que regravar
     if(!(a && a.texto)) aviso(msg);
@@ -567,14 +570,14 @@ async function apagarAndamento(id, jaNoTodo){
       catch(e){ return aviso("Não desfez: tente de novo"); }
       for(const t of suas) await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(t)}).catch(()=>{});
       if(suas.length) D.tarefasPorCaso.set(caso_id, [...(D.tarefasPorCaso.get(caso_id)||[]), ...suas]);
-      await voltarPz(); montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto); aviso("Anotação de volta", false); });
+      await voltarPz(); montarSidebar(); anRepintarTelas(); aviso("Anotação de volta", false); });
   }
-  abrirFicha(clienteAberto);
+  anRepintarTelas();
 }
 // F544 · quem escreveu edita a anotação; o gatilho andamento_editado guarda a versão anterior
 // (andamentos_editados) e, se ela já foi ao To Do, o texto antigo para a sincronização trocar o bloco lá
 function editarAndamento(id){
-  const a = (D._andsFicha||[]).find(x=>x.id===id) || (D.and30||[]).find(x=>x.id===id); if(!a) return;
+  const a = (D._andsFicha||[]).find(x=>x.id===id) || _anRows.get(id) || (D.and30||[]).find(x=>x.id===id); if(!a) return;
   const pz = RX_PRAZO_AND.exec(a.texto||"");
   caixa(`<h3 style="margin:0 0 4px">Editar anotação</h3>
     <p class="meio-sub" style="margin:0 0 8px">A versão anterior fica no histórico do caso (⋯ do caso, Apagadas).${pz?" O carimbo do prazo não muda.":""}</p>
@@ -585,7 +588,7 @@ function editarAndamento(id){
   setTimeout(()=>{ const t=document.getElementById("ed-and"); if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 0);
 }
 async function gravarEdicaoAndamento(id){
-  const a = (D._andsFicha||[]).find(x=>x.id===id) || (D.and30||[]).find(x=>x.id===id); if(!a) return;
+  const a = (D._andsFicha||[]).find(x=>x.id===id) || _anRows.get(id) || (D.and30||[]).find(x=>x.id===id); if(!a) return;
   const pz = RX_PRAZO_AND.exec(a.texto||""), corpo = ((document.getElementById("ed-and")||{}).value||"").trim();
   if(!corpo) return aviso("Escreva o texto ou use Apagar");
   const texto = (pz ? pz[0] : "") + corpo;
@@ -593,10 +596,10 @@ async function gravarEdicaoAndamento(id){
   try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({texto})}); }
   catch(e){ return aviso("Não editou: tente de novo"); }
   const em = new Date().toISOString();
-  for(const l of [D._andsFicha, D.and30]) for(const b of (l||[])) if(b.id===id){ b.texto = texto; b.editado_em = em; }
+  for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id){ b.texto = texto; b.editado_em = em; }
   fecharCaixa();
   aviso("Anotação editada: a versão anterior fica no histórico do caso");
-  abrirFicha(clienteAberto);
+  anRepintarTelas();
 }
 async function verEdicoes(id){
   let ls;

@@ -80,24 +80,24 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.offsetParent !== null; }, sel);
 
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } }, c1, k1);
-  const dias = await p.locator(".db-desp > .db-conversa").evaluateAll(es => es.map(e => ({
-    data: e.querySelector(".db-dia").innerText.trim(),
-    falas: [...e.querySelectorAll(".db-corpo")].map(c => [c.querySelector(".db-quem").innerText.trim(), c.querySelector(".db-txt").innerText.trim(), c.classList.contains("db-fala")]) })));
-  const br = n => iso(n).split("-").reverse().join("/");
+  // F1386 · componente único (59-anotacoes.js): cada fala começa pelo avatar; a hora fica na dica dele
+  const ler = () => p.locator(".db-desp .an-dia").evaluateAll(es => es.map(e => ({ data: e.querySelector(".an-cab").innerText.trim(),
+    falas: [...e.querySelectorAll(".an-txt")].map(c => { const a = c.querySelector(".an-avf"), q = a.innerText.trim(); return [q, c.innerText.trim().slice(q.length).trim(), c.classList.contains("an-rp"), a.title]; }) })));
+  const dias = await ler();
+  const br = n => n === 0 ? "Hoje" : iso(n).split("-").reverse().join("/");
   conf("o cartão mostra os 3 últimos dias, cada um com a data uma vez", dias.length === 3 && dias[0].data === br(0) && dias[1].data === br(-6) && dias[2].data === br(-9));
   conf("as falas de hoje formam uma conversa em ordem: P, A, P", dias[0].falas.map(f => f[0]).join("") === "PAP" && /Matão/.test(dias[0].falas[0][1]) && /Taquaritinga é o pior/.test(dias[0].falas[2][1]));
-  conf("a fala seguinte do dia não repete a divisória", dias[0].falas[1][2] && dias[0].falas[2][2] && !dias[0].falas[0][2]);
-  conf("o bloco do To Do com (P): e (A): vira três falas", dias[1].falas.map(f => f[0]).join("") === "APA" && dias[1].falas[2][1] === "Ok.");
-  await p.locator(".db-desp .db-ant").first().click(); await p.waitForTimeout(300);
-  const antigo = await p.locator(".db-desp .db-antigas .db-conversa").first().locator(".db-quem").allInnerTexts();
-  conf("a inicial (ME) do To Do, de quem não está na equipe do CRM, também abre fala", antigo.join(",") === "P,ME,P");
-  await p.locator(".db-desp .db-ant").first().click(); await p.waitForTimeout(300);
-  conf("Anteriores conta as anotações dos dias fora da vista", /Anteriores \(2\)/.test(await p.locator(".db-desp .db-ant").first().innerText()));
-  conf("cada fala do CRM mostra a hora ao lado do autor", /09:10/.test(await p.locator(".db-desp .db-conversa").first().locator(".db-autor").first().innerText()));
-  conf("o cartão continua sem Responder (F1003)", await p.locator(".db-desp [data-ae]").count() === 0);
+  conf("a data não se repete a cada fala e a fala nova do dia, sem ser resposta, fica sem recuo", dias[0].falas.every(f => !f[2]) && await p.locator(".db-desp .an-dia").first().locator(".an-cab").count() === 1);
+  conf("o bloco do To Do com (P): e (A): vira três falas", dias[1].falas.map(f => f[0]).join("") === "APA" && dias[1].falas[2][1] === "Ok." && !dias[1].falas[0][2] && dias[1].falas[1][2] && dias[1].falas[2][2]);
+  const ant = p.locator(".db-desp [data-a=anteriores]");
+  conf("Anteriores conta as anotações dos dias fora da vista", /Anteriores \(2\)/.test(await ant.innerText()));
+  conf("a hora da fala fica na dica do avatar", /09h10/.test(dias[0].falas[0][3]));
+  conf("cada dia tem um Responder (o componente único revoga o F1003)", await p.locator(".db-desp .an-dia .an-lks [data-a=responder]").count() === 3);
   await p.locator(".db-desp").screenshot({ path: path.join(OUT, "conversa.png") });
-  await p.locator(".db-desp .db-ant").first().click(); await p.waitForTimeout(300);
-  conf("Anteriores abre os dias seguintes no próprio cartão", await p.locator(".db-desp .db-antigas .db-conversa").count() === 2);
+  await ant.click(); await p.waitForTimeout(300);
+  const todos = await ler();
+  conf("Anteriores abre os dias seguintes no próprio cartão", todos.length === 5);
+  conf("a inicial (ME) do To Do, de quem não está na equipe do CRM, também abre fala", todos[3].falas.map(f => f[0]).join() === "P,ME,P");
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));
   conf("no celular a página não rola de lado", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
