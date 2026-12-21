@@ -36,29 +36,27 @@ Tese, na síntese do catálogo TNU. I - A informação no PPP sobre EPI eficaz p
 
 Os Pareceres Fundacentro fornecem elementos sistêmicos que sugerem a inviabilidade real do EPI biológico isolado.
 
-## 6. Tema 1031/STJ. Vigilantes e arma de fogo
+## 6. Tema 1031/STJ. Vigilantes e arma de fogo (superado pelo Tema 1209/STF)
 
-Reconheceu a especialidade da atividade de vigilante mesmo após 1995, em que pese a Lei 9.032/95.
+O Tema 1031/STJ está sobrestado e foi superado pelo Tema 1209/STF (RE 1.368.225, Plenário, 18/02/2026), tese: "A atividade de vigilante, com ou sem o uso de arma de fogo, não se caracteriza como especial, para fins de concessão da aposentadoria de que trata o art. 201, § 1º, da Constituição." Não citar o Tema 1031 como fundamento favorável (auditoria 12/12/2026). [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, STJ Tema 1031 e STF Tema 1209]
 
-A lógica dos Pareceres Fundacentro é análoga. Mesmo com EPI declarado, persiste a exposição nociva inerente à atividade.
+Estratégia do escritório, sem amparo na tese. A via restante é demonstrar, por prova técnica, exposição a agente nocivo diverso da periculosidade (auditoria 12/12/2026, retirada a analogia com os Pareceres Fundacentro, que se apoiava no tema superado).
 
-## 7. Tema 362/TNU. Covid-19 em profissionais da saúde
+## 7. Tema 362/TNU. Compensação da Lei 14.128/2021 a profissionais da saúde
 
-Reconhece a presunção de nexo causal para Covid-19 em profissionais da saúde durante a pandemia.
-
-Combinar com os Pareceres Fundacentro. Os EPIs ofereceram apenas redução parcial do risco (TIAN 2022), persistindo exposição nociva durante a pandemia.
+Tese fixada em 06/11/2024 no PUIL 5013781-29.2023.4.02.5101/RJ: "A Lei n. 14.128/2021 possui caráter autoaplicável, prescindindo de regulamentação para assegurar o pagamento da compensação financeira no âmbito judicial, mediante requisição de pagamento." O tema não trata de nexo causal, de EPI nem de tempo especial e não serve de amparo à tese dos Pareceres Fundacentro. Ver a skill `lei-14128-covid-saude`. [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia, acervo TNU] (auditoria 12/12/2026, corrigido o assunto, antes "presunção de nexo causal para Covid-19"; retirado o parágrafo que combinava o tema com os Pareceres Fundacentro).
 
 ## 8. Lei 14.128/2021. Profissionais da saúde Covid
 
 Indenização da União de R$ 50 mil a profissionais da saúde incapacitados ou famílias de falecidos por Covid-19 na linha de frente.
 
-Combinar com os Pareceres Fundacentro. Reforça que o EPI não foi suficiente para proteger os profissionais da saúde durante a pandemia.
+A lei trata só da compensação financeira e não cuida de EPI nem de tempo especial, por isso não serve de amparo à tese dos Pareceres Fundacentro (auditoria 12/12/2026, retirada a frase que ligava a lei à ineficácia do EPI).
 
 Ver `lei-14128-covid-saude`.
 
-## 9. Tema 532/STJ. Categoria profissional
+## 9. [Retirado na auditoria 12/12/2026] Tema 532/STJ
 
-Anteriormente a 1995, a categoria profissional era enquadramento para fins especiais. A Fundacentro reforça que mesmo com a evolução normativa pós-1995, a exposição persiste.
+O Tema 532/STJ trata do trabalho urbano de membro do grupo familiar do segurado especial e não do enquadramento por categoria profissional, que até 28/04/1995 se funda nos Decretos 53.831/64 e 83.080/79 (auditoria 12/12/2026).
 
 ## 10. Súmula 198/TFR. Ruído e similares
 

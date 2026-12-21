@@ -91,13 +91,13 @@ Julgado em 26/06/2024 pela 3ª Seção do TRF4 (processo 5031598-97.2021.4.04.00
 
 O STJ, por decisões monocráticas, vem negando a existência do segundo prazo autônomo. O precedente mais relevante é o REsp 2.199.944/RS (Min. Francisco Falcão, decisão monocrática de 17/03/2025), que afirmou que a tese dos prazos autônomos equivale a uma "verdadeira interrupção do prazo decadencial decorrente do pedido de revisão administrativa", incompatível com o art. 207 do Código Civil e com a lógica do Tema 975/STJ.
 
-### O Tema Repetitivo 1370 do STJ (pendente – definirá a questão)
+### O Tema Repetitivo 1370 do STJ (mérito julgado em 03/12/2026, tese aguardando publicação do acórdão)
 
-Afetado em 12/08/2025 pela 1ª Seção do STJ (REsp 2.178.138/SC e REsp 2.205.049/RS, rel. Min. Gurgel de Faria). Suspensão nacional de todos os recursos sobre a matéria. Questão submetida a julgamento, na literalidade
+Afetado pela 1ª Seção do STJ na sessão eletrônica finalizada em 12/08/2025, com afetação registrada em 19/08/2025 nos REsps 2.178.138/SC e 2.205.049/RS e em 10/10/2025 no REsp 2.225.369/RS, rel. Min. Gurgel de Faria (auditoria 12/12/2026, conferido na página oficial do STJ, atualizada em 04/12/2026). Suspensão nacional de todos os recursos sobre a matéria. Questão submetida a julgamento, na literalidade
 
 "Interpretação do art. 103, caput, I e II, da Lei n. 8.213/1991 à luz das redações introduzidas pela Lei n. 10.839/2004 e a Lei n. 13.846/2019, de modo a aferir a existência, ou não, de prazos de decadência distintos e autônomos para revisar (i) o ato de concessão e (ii) o ato de deferimento ou indeferimento de pedido administrativo de revisão de benefícios previdenciários."
 
-O julgamento está previsto para 2026. Até março de 2026, não há decisão colegiada do STJ sobre a matéria. Todas as manifestações contrárias foram monocráticas.
+A página oficial do STJ registra a situação "Mérito Julgado", com julgamento dos três recursos representativos em 03/12/2026, e a tese firmada consta como "Aguardando a publicação do acórdão do julgamento de mérito". Até 12/12/2026 a tese não foi publicada, e o resultado do julgamento não foi conferido nesta revisão. Antes de peça ou orientação a cliente sobre prazos autônomos, conferir a tese na página oficial do tema (auditoria 12/12/2026). As manifestações contrárias anteriores ao julgamento foram monocráticas.
 
 ### PUIL 3687/PR
 
@@ -131,7 +131,7 @@ O pedido administrativo visa criar o fato gerador do segundo prazo autônomo (ca
 
 ### Cautelas específicas sobre o Tema 1370
 
-Enquanto o Tema 1370 não for julgado, o escritório deve
+Enquanto a tese do Tema 1370, julgado em 03/12/2026, não for publicada e conferida (auditoria 12/12/2026), o escritório deve
 
 - Não confiar exclusivamente na tese dos prazos autônomos para postergar o ajuizamento de ação
 - Tratar a tese como argumento subsidiário, não como garantia
@@ -163,7 +163,7 @@ Ao auditar sentenças ou acórdãos que reconheceram ou negaram decadência, ver
 | Tema 975/STJ | Decadência incide mesmo sobre matéria não apreciada | Vigente |
 | Tema 256/TNU | Prazos autônomos para ato de concessão e ato de revisão | Em xeque pelo Tema 1370 |
 | IAC 11/TRF4 | Prazos autônomos (alinhado ao Tema 256) | Em xeque pelo Tema 1370 |
-| Tema 1370/STJ | Definirá existência ou não de prazos autônomos | Afetado em 12/08/2025, suspensão nacional, pendente |
+| Tema 1370/STJ | Definirá existência ou não de prazos autônomos | Afetado em 12/08/2025 (sessão), mérito julgado em 03/12/2026, tese aguardando publicação do acórdão (auditoria 12/12/2026) |
 | PUIL 3687/PR | Uniformização contra Tema 256 | Pendente |
 | REsp 2.199.944 (Min. Falcão) | Nega prazos autônomos (monocrática) | Decisão de 17/03/2025 |
 

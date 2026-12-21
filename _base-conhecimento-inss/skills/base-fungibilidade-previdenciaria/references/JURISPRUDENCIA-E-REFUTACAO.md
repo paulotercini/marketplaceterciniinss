@@ -80,11 +80,11 @@ Reconhecimento da especificidade da aposentadoria do magistério, com aplicaçã
 
 ## 12. Tema 1031/STJ. Vigilantes
 
-Reconhece especialidade da atividade de vigilante mesmo após 1995.
+O Tema 1031/STJ está sobrestado e foi superado pelo Tema 1209/STF (RE 1.368.225, Plenário, 18/02/2026), tese: 'A atividade de vigilante, com ou sem o uso de arma de fogo, não se caracteriza como especial, para fins de concessão da aposentadoria de que trata o art. 201, § 1º, da Constituição.' Não citar o Tema 1031 como fundamento favorável (auditoria 12/12/2026).
 
 ## 13. Súmulas TNU aplicáveis
 
-Súmula 5/TNU. Labor rural a partir de 12 anos cômputável.
+Súmula 5/TNU. A prestação de serviço rural por menor de 12 a 14 anos, até o advento da Lei 8.213/91, devidamente comprovada, pode ser reconhecida para fins previdenciários. Para labor antes dos 12 anos, ver Tema 219/TNU (auditoria 12/12/2026, acrescido o limite temporal, antes "a partir de 12 anos").
 
 Súmula 6/TNU. Certidão de casamento aproveita ao outro cônjuge.
 
@@ -92,7 +92,7 @@ Súmula 14/TNU. Início de prova material não precisa cobrir toda a carência.
 
 Súmula 34/TNU. Contemporaneidade do início de prova material à época dos fatos.
 
-Súmula 41/TNU. Atividade urbana de membro da família não descaracteriza, por si só.
+Súmula 41/TNU. "A circunstância de um dos integrantes do núcleo familiar desempenhar atividade urbana não implica, por si só, a descaracterização do trabalhador rural como segurado especial, condição que deve ser analisada no caso concreto." [NÃO CONFIRMADO na página oficial; texto transcrito em acórdãos da TNU no MCP Iurisprudencia, PUIL 5003218-02.2024.4.04.7003, j. 20/02/2026] (auditoria 12/12/2026).
 
 Súmula 46/TNU. Atividade urbana intercalada não impede o benefício rural.
 

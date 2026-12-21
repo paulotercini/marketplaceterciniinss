@@ -269,9 +269,16 @@ let fasesAbertas = new Set();   // F82: fases do Caso completo abertas à mão (
 // F320 · no celular a ficha se lê em abas no alto (plano de interface limpa, 31.10.2026): Andamentos, Prazos, Caso,
 // Cadastro e Honorários; o Cadastro abre no Principal (CPF, Meu INSS e telefone, cada um com o seu botão)
 let celAba = "casos", celCad = "principal";
+// F1381 · no celular, o Abrir do painel lateral leva à grade de cartões-botão (aprovada pelo Paulo, 20.12.2026); "‹ Início" volta a ela
+let celInicio = false;
+// F1382 · o cartão da grade abre só a sua parte (pedido do Paulo, 20.12.2026: "se cliquei na aba Judicial deve abrir só o Card judicial");
+// a aba Casos da faixa volta a mostrar tudo
+let celSo = "";
 // F677 · o menu do celular é Casos, Cadastro, Prazos, Perícias e Honorários (pedido do Paulo, 21.11.2026); Casos reúne
 // os andamentos (botões Escritório, INSS, CRPS, Judicial), o resumo e os dados do benefício; "and" e "caso" ficam como sinônimos
-function celIr(qual, escolher){
+function celIr(qual, escolher, so){
+  celInicio = qual==="inicio"; celSo = so || "";
+  if(celInicio){ repintarFicha(); const r = document.querySelector(".det-rolagem"); if(r) r.scrollTop = 0; return; }
   if(qual==="and" || qual==="caso") qual = "casos";
   if(qual==="casos" && escolher) subAba = "escritorio";   // F680 · sem o botão Escritório, o toque em Casos volta a ele
   // com mais de um caso, o toque em Casos abre a escolha do caso
@@ -295,8 +302,41 @@ function celAbasHtml(c, ks, k, nPer, temHon){
   const it = [ks.length && ["casos", `Casos${nNov?` <span class="ca-n">${nNov}</span>`:""}`], un && ["un", UN_ABA[un.etapa]], ["cad", "Identificação"],
     (z.total || abaAtiva===5) && ["pz", `Lembretes${z.venc?` <span class="ca-n ca-venc" aria-label="${z.venc} vencido${z.venc>1?"s":""}">${z.venc}</span>`:""}`],
     nPer && ["per", "Perícias"], temHon && ["hon", "Honorários"]].filter(Boolean);
+  it.unshift(["inicio", "‹ Início"]);
   return `<nav class="cel-abas" role="tablist" aria-label="Partes da ficha">${it.map(([q, r])=>
     `<button role="tab" aria-selected="${celAba===q}" class="${celAba===q?"on":""}" onclick="celIr('${q}',1)">${r}</button>`).join("")}</nav>`;
+}
+// F1381 · a grade: o próximo prazo no alto e um cartão por parte da ficha, com resumo e contagem; cartão sem dado não aparece
+function celGradeIr(q, sub){ if(sub) subAba = sub; celIr(q, 0, sub); }
+function celGradeHtml(c, k, o){
+  if(soIdentificacao()) return "";
+  const corta = t => esc(cortaFrase(String(t||"").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(), 70));
+  let pz = []; try{ pz = linhasDeDatas(c.id).soltas.filter(y=>y.data && (!y.casoId || !k || y.casoId===k.id) && !y.aConfirmar); }catch(e){}
+  if(k && k.prazo && !pz.some(y=>y.data===k.prazo)) pz.push({data:k.prazo, resumo:"Prazo do caso"});   // o Concluir em do caso (To Do)
+  pz.sort((a,b)=>a.data<b.data?-1:1);
+  const hj = hoje(), prox = pz.slice(0, 2);
+  const heroi = prox.length ? `<button type="button" class="cg-heroi" onclick="celGradeIr('pz')"><span class="cg-heroi-rot">Próximo prazo</span>${prox.map(x=>
+    `<span class="cg-pzl${x.data<hj?" venc":""}"><b>${fmtBarra(x.data).slice(0,5)}</b> ${corta(x.resumo || x.rotulo || x.rot)}</span>`).join("")}</button>` : "";
+  const ands = o.andsVis||[], vis = k ? abasVisiveis(k, ands) : {};
+  const notas = ands.filter(a=>!a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)).sort((a,b)=>(a.criado_em||"")<(b.criado_em||"")?1:-1);
+  const ult = notas[0], quem = ult && (D.colPorId.get(ult.autor_id)||{}).nome;
+  const venc = pz.filter(x=>x.data<hj).length, perF = (o.evs||[]).filter(e=>dataSP(e.data_hora)>=hj && e.status!=="cancelada").sort((a,b)=>a.data_hora<b.data_hora?-1:1);
+  const pgA = (o.pgs||[]).filter(p=>p.status==="aberto").length, zs = D.zapFicha||[], zn = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
+  const un = etapaUnidade(c.id);
+  const cards = [
+    k && ["esc", "Andamentos do Escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto)}` : "Sem anotação", "celGradeIr('casos','escritorio')"],
+    un && ["un", UN_ABA[un.etapa], esc(UN_ROT[un.etapa]||""), "celGradeIr('un')"],
+    (pz.length || venc) && ["pz", "Lembretes", venc ? `${venc} vencido${venc>1?"s":""}` : `${pz.length} data${pz.length>1?"s":""}`, "celGradeIr('pz')", venc],
+    vis.inss && ["inss", "INSS", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(comentariosPat(ands).length), "celGradeIr('casos','inss')"],
+    vis.crps && ["crps", "CRPS", (n=>n ? `${n} evento${n>1?"s":""}` : "Sem evento")(crpsTotalEventos(k)), "celGradeIr('casos','crps')"],
+    vis.cnj && ["cnj", "Judicial", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(andamentosPje(ands).length), "celGradeIr('casos','cnj')"],
+    perF.length && ["per", "Perícias", `${fmtBarra(dataSP(perF[0].data_hora)).slice(0,5)}${perF.length>1?` e mais ${perF.length-1}`:""}`, "celGradeIr('per')"],
+    ["cad", "Identificação", "CPF, Meu INSS e telefone", "celGradeIr('cad')"],
+    o.temHon && ["hon", "Honorários", pgA ? `${pgA} parcela${pgA>1?"s":""} em aberto` : "Sem parcela em aberto", "celGradeIr('hon')"],
+    zs.length && ["zap", "WhatsApp", zn ? `${zn} mensage${zn>1?"ns":"m"} nova${zn>1?"s":""}` : "Conversa do cliente", `verZapCliente('${c.id}')`, zn]
+  ].filter(Boolean);
+  return `<div class="cel-grade">${heroi}<div class="cg-cartoes">${cards.map(([q, t, r, ac, n])=>
+    `<button type="button" class="cg-c cg-${q}" onclick="${ac}"><span class="cg-t">${t}</span><span class="cg-r">${r}</span><span class="cg-ic" aria-hidden="true"></span>${n?`<span class="cg-n" aria-label="${n} pendente${n>1?"s":""}">${n}</span>`:""}</button>`).join("")}</div></div>`;
 }
 function alertaVencidoCel(k){
   let x; try{ x = linhasDeDatas(k.cliente_id).soltas.filter(y=>(!y.casoId || y.casoId===k.id) && y.data<hoje() && !y.aConfirmar && y.lembTipo!=="aposentadoria_futura")
@@ -391,6 +431,14 @@ function textoDeErro(msg){
   if(!m) return t;
   const ini = t.slice(0, m.index ?? t.search(/(PGRST|JWT|violates|duplicate key|TypeError|undefined)/)).replace(/[\s:(—-]+$/, "");
   return `${ini || "Não foi possível concluir"}. O banco recusou${m[1] ? ` (código ${m[1]})` : ""}; tente de novo e, se repetir, avise o administrador.`;
+}
+// F1377 · botão vira progresso: trava o botão (sem clique em dobro), diz o que está fazendo e corre uma barra; volta ao fim, mesmo com erro
+async function comProgresso(bt, texto, fn){
+  if(!bt || bt.getAttribute("aria-busy")==="true") return;
+  const antes = bt.innerHTML;
+  bt.disabled = true; bt.setAttribute("aria-busy", "true"); bt.classList.add("bt-prog"); bt.textContent = texto;
+  try{ return await fn(); }
+  finally{ if(bt.isConnected){ bt.disabled = false; bt.removeAttribute("aria-busy"); bt.classList.remove("bt-prog"); bt.innerHTML = antes; } }
 }
 function aviso(msg, som=true, naColeta=false){
   _ultimoAviso = Date.now();
@@ -667,6 +715,7 @@ async function entrar(ev){
         <button type="button" class="btn-mini" onclick="pedirConfig()">Reconfigurar</button>`);
     if(!r.ok) return erroLogin(esc(corpo.error_description || corpo.msg || `falha no login (${r.status})`));
     sessao = corpo;
+    guardar("crm_ultimo_email", email);   // F1337 · o próximo login já traz o e-mail, marcado como último acesso
     if(!guardar("crm_sessao", JSON.stringify(sessao)) && !guardaFunciona())
       aviso("Este navegador não guarda dados (aba anônima?) — você entra, mas terá que "+
             "repetir o login na próxima vez", false);
@@ -675,6 +724,14 @@ async function entrar(ev){
     erroLogin(esc(e.message||"não foi possível entrar"));
   }finally{ bt.disabled=false; bt.textContent="Entrar"; }
 }
+// F1337 · último acesso: preenche o e-mail de quem entrou por último neste aparelho e leva o cursor à senha
+(function ultimoAcesso(){
+  const em = ler("crm_ultimo_email"), c = document.getElementById("login-email"), t = document.getElementById("login-ultimo");
+  if(!em || !c || c.value) return;
+  c.value = em; if(t) t.hidden = false;
+  c.addEventListener("input", () => { if(t) t.hidden = c.value.trim() !== em; });
+  if(matchMedia("(pointer:fine)").matches) setTimeout(() => document.getElementById("login-senha")?.focus(), 0);
+})();
 // abrir a caixa de configuração a qualquer momento, não só no primeiro acesso
 function pedirConfig(){
   esquecer("crm_cfg");
@@ -966,6 +1023,10 @@ async function criarTarefa(corpo){
     body:JSON.stringify(c)});
   try{ const [tf]=await post(corpo); return tf; }
   catch(e){
+    // F1342 · banco ainda sem a coluna caminho (a migração sobe junto com o app): a tarefa grava sem ela
+    if(corpo.caminho && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){
+      const {caminho, ...sem} = corpo; return criarTarefa(sem);
+    }
     // F449 · banco sem a coluna repetir: a tarefa grava sem a regra, e o aviso diz o que falta
     if(corpo.repetir && /PGRST204|42703|does not exist|schema cache/i.test(String((e&&e.message)||e))){
       const {repetir, ...sem} = corpo;
@@ -982,17 +1043,17 @@ async function criarTarefa(corpo){
 // as tarefas que nascem de um 📌 ou de uma anotação: os executores na data
 // escolhida e, se houver, o revisor na mesma data. O banco tem UMA tarefa por
 // pessoa e andamento, então quem executa não entra de novo como revisor.
-async function criarTarefasDe(andId, casoId, executores, revisor, dia, natureza, repetir){
+async function criarTarefasDe(andId, casoId, executores, revisor, dia, natureza, repetir, caminho){
   const feitas=[];
   for(const pid of executores){
     const tf = await criarTarefa({andamento_id:andId, caso_id:casoId, colaborador_id:pid,
       atribuido_por:eu.id, lembrar_em:dia, ...(natureza?{natureza}:{}),
-      ...(repetir && natureza!=="fatal" ? {repetir} : {})});
+      ...(repetir && natureza!=="fatal" ? {repetir} : {}), ...(caminho ? {caminho} : {})});
     tarefaNaMemoria(tf); feitas.push(tf);
   }
   if(revisor && !executores.includes(revisor)){
     const tf = await criarTarefa({andamento_id:andId, caso_id:casoId, colaborador_id:revisor,
-      atribuido_por:eu.id, lembrar_em:dia, papel:"revisa", ...(natureza?{natureza}:{})});
+      atribuido_por:eu.id, lembrar_em:dia, papel:"revisa", ...(natureza?{natureza}:{}), ...(caminho ? {caminho} : {})});
     tarefaNaMemoria(tf); feitas.push(tf);
   }
   return feitas;
@@ -1431,3 +1492,68 @@ const INCREMENTAIS = {
                ord:ordPor("proximo_em"), fica:l=>l.ativo===true},
 };
 
+// F1352 · controle segmentado único do filtro por pessoa (Paulo, 17.12.2026: o mesmo do Meu Dia em todas as telas)
+function segColab(attr, atual){
+  return `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">` + [["","Todos"], ...equipeAtiva().map(c=>[c.id,(c.nome||"").split(" ")[0]])]
+    .map(([id,n])=>`<button data-${attr}="${id}" aria-pressed="${(atual||"")===id}" class="${(atual||"")===id?"on":""}">${esc(n)}</button>`).join("") + `</div>`;
+}
+// F1354 · lista de passos (Task List da BoardUI) no aviso das rotinas longas: feito, em curso e a fazer.
+// const p = avisoPassos(["Buscar", "Ler", "Gravar"]); p.ir(1); ... p.fim("Pronto.")
+function avisoPassos(passos){
+  let el = document.getElementById("aviso");
+  if(_desfazer){ el = document.getElementById("aviso-extra") || Object.assign(document.createElement("div"), {id:"aviso-extra", className:"aviso aviso-extra"}); if(!el.isConnected) document.body.appendChild(el); }
+  const pinta = i => { clearTimeout(el._t); el.classList.remove("com-bt","erro"); el.classList.add("on");
+    el.setAttribute("role","status"); el.style.pointerEvents = "none";
+    el.innerHTML = `<ol class="ps-lista">${passos.map((t,j)=>`<li class="${j<i?"ps-feito":j===i?"ps-agora":"ps-falta"}"${j===i?' aria-current="step"':""}><i aria-hidden="true"></i>${esc(t)}</li>`).join("")}</ol>`; };
+  pinta(0);
+  return { ir: pinta, fim: msg => aviso(msg, false) };
+}
+// F1350 · Dica estilizada (Tooltip da BoardUI) no lugar da dica nativa do title: mouse (400 ms) e foco pelo teclado.
+// O title sai do elemento só enquanto a dica aparece (evita a nativa por cima) e volta ao esconder.
+const _dica = {el:null, alvo:null, t:0};
+function dicaEsconder(){
+  clearTimeout(_dica.t);
+  const a = _dica.alvo; _dica.alvo = null;
+  if(a && a.dataset.dica != null){ a.setAttribute("title", a.dataset.dica); delete a.dataset.dica; a.removeAttribute("aria-describedby"); }
+  if(_dica.el) _dica.el.classList.remove("on");
+}
+function dicaMostrar(a){
+  const txt = (a.getAttribute("title")||"").trim();
+  if(!txt || !a.isConnected) return;
+  if(!_dica.el){ _dica.el = Object.assign(document.createElement("div"), {id:"dica", role:"tooltip"}); document.body.appendChild(_dica.el); }
+  const d = _dica.el;
+  a.dataset.dica = a.getAttribute("title"); a.removeAttribute("title"); a.setAttribute("aria-describedby","dica");
+  _dica.alvo = a; d.textContent = txt; d.classList.remove("baixo"); d.style.left = "0px"; d.style.top = "0px"; d.classList.add("on");
+  const r = a.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+  const x = Math.min(Math.max(8, r.left + r.width/2 - w/2), innerWidth - w - 8);
+  const cima = r.top - h - 8 >= 8;
+  d.classList.toggle("baixo", !cima);
+  d.style.left = x + "px"; d.style.top = (cima ? r.top - h - 8 : r.bottom + 8) + "px";
+  d.style.setProperty("--seta", Math.min(Math.max(10, r.left + r.width/2 - x), w - 10) + "px");
+}
+function dicaAlvo(t){ const a = t && t.closest && t.closest("[title]:not(option,iframe,svg *)"); return a && a !== document.documentElement ? a : null; }
+if(matchMedia("(hover:hover) and (pointer:fine)").matches){
+  document.addEventListener("mouseover", e=>{
+    const a = dicaAlvo(e.target);
+    if(a === _dica.alvo) return;
+    dicaEsconder();
+    if(a) _dica.t = setTimeout(()=>dicaMostrar(a), 400);
+  });
+  document.addEventListener("focusin", e=>{
+    const a = dicaAlvo(e.target);
+    if(a === _dica.alvo) return;
+    dicaEsconder();
+    if(a && e.target.matches(":focus-visible")) dicaMostrar(a);
+  });
+  document.addEventListener("focusout", dicaEsconder);
+  document.addEventListener("mousedown", dicaEsconder, true);
+  document.addEventListener("scroll", dicaEsconder, true);
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape" && _dica.alvo) dicaEsconder(); }, true);
+  document.addEventListener("mouseleave", dicaEsconder);
+}
+
+// F1376 · botão Topo: aparece depois de 600 px de rolagem e sobe a lista (sem animação para quem pede menos movimento)
+(() => { const m = document.getElementById("principal"), b = document.getElementById("topo-bt"); if(!m || !b) return;
+  m.addEventListener("scroll", () => { b.hidden = m.scrollTop < 600; }, {passive:true});
+  b.addEventListener("click", () => { m.scrollTo({top:0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); });
+})();

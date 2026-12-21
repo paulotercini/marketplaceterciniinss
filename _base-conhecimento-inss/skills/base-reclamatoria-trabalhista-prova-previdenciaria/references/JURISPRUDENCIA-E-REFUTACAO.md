@@ -14,7 +14,7 @@ Exige início de prova material. Fonte oficial em https://www.stj.jus.br
 
 O Tema 297/TNU real trata de auxílio emergencial (Lei 13.982/2020), não de prova trabalhista. O fundamento correto é o Tema 1188/STJ.
 
-### Tema 1188/STJ (tese literal conferida em 11/07/2026, transitado em julgado, julgado em 13/09/2023)
+### Tema 1188/STJ (tese literal conferida em 11/07/2026, transitado em julgado, julgado em 11/09/2024, DJe 16/09/2024; auditoria 12/12/2026)
 
 "A sentença trabalhista homologatória de acordo, assim como a anotação na CTPS e demais documentos dela decorrentes, somente será considerada início de prova material válida, conforme o disposto no art. 55, § 3º, da Lei 8.213/91, quando houver nos autos elementos probatórios contemporâneos que comprovem os fatos alegados e sejam aptos a demonstrar o tempo de serviço no período que se pretende reconhecer na ação previdenciária, exceto na hipótese de caso fortuito ou força maior."
 

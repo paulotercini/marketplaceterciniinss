@@ -32,9 +32,9 @@ D) Morte presumida — DIB na data da decisão judicial.
 
 ### 5.1 Tema 81/TNU (vinculante no JEF)
 
-Contra os menores impúberes (até 16 anos) não corre o prazo do art. 74, II, da Lei 8.213/91. DIB deferida a partir do óbito do instituidor.
+Tese literal: "Contra os menores impúberes não corre o prazo do art. 74, II, da Lei n. 8.213/91 (art. 198, I, CC/02), devendo o benefício de pensão por morte ser deferido a partir do óbito do instituidor, observada sua quota parte e também a disposição do artigo 77, §1º da Lei n. 8.213/91." (PEDILEF 0508581-62.2007.4.05.8200/PB, julgado em 16/08/2012) (auditoria 12/12/2026)
 
-O Tema 81 foi fixado antes da Lei 13.846/2019. No JEF, continua sendo invocável como precedente vinculante.
+O Tema 81/TNU foi fixado antes da alteração do art. 74 pela Lei 13.846/2019 e não foi revisado pela TNU. Para óbitos anteriores a 18/01/2019, continua invocável no JEF. Para óbitos a partir de 18/01/2019, prevalece o Tema 1421/STJ, julgado em 10/06/2026 (auditoria 12/12/2026).
 
 ### 5.2 REsp 2.103.603/PB (STJ, 1ª Turma, 10/09/2025)
 

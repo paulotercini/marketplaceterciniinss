@@ -90,7 +90,7 @@ FIX.casos.push({ ...FIX.casos[0], id: "b0000000-0000-0000-0000-0000000000c2",
   conf("sai em corpo 12 e espaçamento 1,5", /font-size:12pt/.test(html) && /line-height:1\.5/.test(html));
   conf("tem timbre do escritório", /class="timbre"/.test(html) && /OAB\/SP 331\.110/.test(html));
   conf("tem rodapé com o endereço para intimação",
-    /class="rodape"/.test(html) && /Rua Rui Barbosa, nº 663, Centro, Monte Alto\/SP/.test(html));
+    /class="rodape"/.test(html) && /Rua Rui Barbosa, nº. 663, Centro, Monte Alto – SP/.test(html));
   // underscore sozinho não prova nada: a linha de assinatura também é
   // underscore. O que prova é o dado do cliente aparecendo no lugar certo.
   conf("a folha traz os dados do cliente, não lacuna",

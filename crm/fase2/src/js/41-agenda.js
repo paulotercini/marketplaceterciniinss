@@ -41,9 +41,8 @@ function navMesAgenda(r){
   if(agq.prof!=="todos") return "";
   const m = agq.mes;
   return `<div class="aq-nav" role="group" aria-label="Mês da agenda Completa">
-    <button class="btn-mini" onclick="irMesAgenda(-1)" ${agq.mes?"":"disabled"} aria-label="mês anterior">‹</button>
+    <span class="bgrupo"><button type="button" onclick="irMesAgenda(-1)" ${agq.mes?"":"disabled"} aria-label="mês anterior">‹</button><button type="button" onclick="irMesAgenda(1)" aria-label="${m?"próximo mês":"mês inteiro"}">›</button></span>
     <b>${m ? `${MESES_AQ[+m.slice(5,7)-1]} de ${m.slice(0,4)}` : "Próximos dias"}</b>
-    <button class="btn-mini" onclick="irMesAgenda(1)" aria-label="${m?"próximo mês":"mês inteiro"}">›</button>
     ${agq.mes?`<button class="btn-mini" onclick="irMesAgenda(0)">Próximos dias</button>`:""}
     ${r.dias.length?"":`<span>Nenhum dia de atendimento neste mês.</span>`}</div>`;
 }
@@ -707,8 +706,8 @@ function pintarAgendaZap(){
     <div class="zag-cab"><h3><button type="button" class="zag-tit" onclick="irPara('agendaq')" title="abrir a tela da Agenda">Agenda de atendimentos</button></h3>
       <button onclick="zagCarregar(true)" title="atualizar as vagas" aria-label="Atualizar as vagas">↻</button>
       <button onclick="zagAlternar()" title="recolher a agenda" aria-label="Recolher a agenda">▾</button></div>
-    <div class="zag-profs" role="group" aria-label="Profissional">${[["todos","Todos"], ...profs.map(pr=>[pr, nomeProf(pr)])].map(([id, nm])=>
-      `<button data-zagprof="${id}" aria-pressed="${zag.prof===id}" onclick="zagProf('${id}')">${id==="todos"?"":`<i class="aq-bola p-${id}"></i>`}${esc(nm)}</button>`).join("")}</div>
+    <div class="zag-profs"><div class="seg-colab" role="group" aria-label="Profissional">${[["todos","Todos"], ...profs.map(pr=>[pr, nomeProf(pr)])].map(([id, nm])=>
+      `<button data-zagprof="${id}" aria-pressed="${zag.prof===id}" class="${zag.prof===id?"on":""}" onclick="zagProf('${id}')">${id==="todos"?"":`<i class="aq-bola p-${id}"></i>`}${esc(nm)}</button>`).join("")}</div></div>
     <div class="zag-desde"><label for="zag-desde">A partir de</label>
       <input type="date" id="zag-desde" min="${hoje()}" value="${zag.desde||""}" onchange="zagBuscar(this.value)">
       ${zag.desde?`<button class="zl-link" onclick="zagBuscar('')" title="voltar às próximas"><span aria-hidden="true">Próximas</span><span class="sr-only">voltar às próximas</span></button>`:""}</div>
@@ -1179,7 +1178,7 @@ function pintarFluxo(){
     corpo = `<h3>Alguém virá junto com assunto previdenciário próprio (cônjuge, familiar)?</h3>
       <div class="aq-bts"><button class="btn-rap ${f.acomp==="nao"?"forte":""}" data-aqacomp="nao">Não</button><button class="btn-rap ${f.acomp==="sim"?"forte":""}" data-aqacomp="sim">Sim</button></div>
       ${f.acomp==="sim"?`<div class="aq-msg">O agendamento é individual. A segunda pessoa precisa de horário próprio.</div>`:""}
-      <div class="aq-bts"><button class="btn-rap" data-aqvolta="1">Voltar</button><button class="btn-rap forte" id="aq-seg4" ${f.acomp?"":"disabled"}>Continuar</button></div>`;
+      <div class="aq-bts"><button class="btn-rap" data-aqvolta="1">Voltar</button><button class="btn-rap forte" id="aq-seg4" data-falta="Responda Não ou Sim" ${f.acomp?"":"disabled"}>Continuar</button></div>`;
   } else if(f.etapa===5){
     const dispP = agq.cache[f.prof];
     const lista = ((dispP||agq.disp||{}).profissionais) || [];
@@ -1205,7 +1204,7 @@ function pintarFluxo(){
         <button class="btn-rap" id="aq-lusar" title="Usar este horário">Usar<span class="sr-only"> este horário</span></button></details>` : ""}
       <div class="aq-bts"><button class="btn-rap" data-aqvolta="1" ${f.remarcar?"hidden":""}>Voltar</button>
         ${f.remarcar||f.espera?"":`<button class="btn-rap" id="aq-espera" title="Incluir na lista de espera, para receber a vaga que abrir">Espera<span class="sr-only"> (incluir na lista de espera)</span></button>`}
-        <button class="btn-rap forte" id="aq-seg5" ${f.inicio?"":"disabled"}>${f.remarcar?"Remarcar":"Continuar"}</button></div>`;
+        <button class="btn-rap forte" id="aq-seg5" data-falta="Escolha o dia e o horário" ${f.inicio?"":"disabled"}>${f.remarcar?"Remarcar":"Continuar"}</button></div>`;
   } else if(f.etapa===6){
     corpo = `<h3>Orientações ao cliente</h3>
       <p class="meio-sub">${esc(f.nome)} · com ${esc(nomeProf(f.prof))} · ${diaExt(f.data)}, ${dataBR(f.data)} às ${hmTxt(f.inicio)} · ${f.tipo}</p>
@@ -1216,7 +1215,7 @@ function pintarFluxo(){
       <label class="aq-ck"><input type="checkbox" id="aq-o2" ${f.o2?"checked":""}> Informei que o agendamento é individual e que outra pessoa com assunto próprio precisa de horário separado.</label>`}
       <div class="aq-bts" role="group" aria-label="Modalidade"><button class="btn-rap ${f.mod==="remoto"?"":"forte"}" data-aqmod="presencial" aria-pressed="${f.mod!=="remoto"}">Presencial</button><button class="btn-rap ${f.mod==="remoto"?"forte":""}" data-aqmod="remoto" aria-pressed="${f.mod==="remoto"}">Vídeo</button></div>
       <label class="aq-campo">Observações (opcional)<textarea id="aq-obs" rows="2" class="aq-inp">${esc(f.obs)}</textarea></label>
-      <div class="aq-bts"><button class="btn-rap" data-aqvolta="1">Voltar</button><button class="btn-rap forte" id="aq-gravar" ${orientou(f)?"":"disabled"}>Agendar</button></div>`;
+      <div class="aq-bts"><button class="btn-rap" data-aqvolta="1">Voltar</button><button class="btn-rap forte" id="aq-gravar" data-falta="Marque as duas orientações" ${orientou(f)?"":"disabled"}>Agendar</button></div>`;
   }
   caixa(`<div class="aq-fluxo">${f.feito?"":cab}${msg}${corpo}</div>`);
   ligarFluxo();

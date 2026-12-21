@@ -262,7 +262,7 @@ Primeiro, sempre anexe a cópia integral dos pareceres ao processo. Não se limi
 
 Segundo, em PPP com declaração de "EPI eficaz", o parecer é fundamento autônomo para refutação. Combine com IRDR 15/TRF4 e Tema 213/TNU.
 
-Terceiro, em casos de profissionais da saúde durante pandemia (Covid), intersecione com Lei 14.128/2021 e Tema 362/TNU.
+Terceiro, em casos de profissionais da saúde durante pandemia (Covid), a compensação da Lei 14.128/2021, autoaplicável pelo Tema 362/TNU, é pedido distinto, tratado em `lei-14128-covid-saude`. Nem a lei nem o tema tratam de EPI ou de tempo especial, e não amparam a tese dos Pareceres Fundacentro (auditoria 12/12/2026).
 
 Quarto, em ACS/ACE expostos a Aedes aegypti (dengue, zika, chikungunya), invoque o Parecer 3/2025, item 6.14, que reconhece ausência de EPI capaz de proteger.
 

@@ -72,7 +72,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     await ir(v); const b = await caixa();
     conf(`em ${v}, as anotações ficam abertas e fixas à direita (${JSON.stringify(b)})`, b && b.fixo && b.dir < 90 && b.aberto);   // 11.92 · TRI-09: à esquerda da coluna dos flutuantes (76 px)
   }
-  // os documentos a pedir
+  // os documentos a pedir (F1367 · card próprio na tela Documentos, passo Pedir ao cliente)
+  await ir("documentos"); await p.evaluate(a => { if (document.querySelector('[data-tp="doc"]')) passoIr("doc", a, "pedir"); }, A); await p.waitForTimeout(400);
+  conf("Documentos a pedir fica em card na tela Documentos, fora da gaveta", await p.evaluate(() => !!document.querySelector("section.pa-docs #atend-doc") && !document.querySelector("#atend-conversa .atend-docs")));
   await p.fill("#atend-doc", "Laudo do ortopedista atualizado"); await p.click(".atend-docs .adr-bt"); await p.waitForTimeout(500);
   const cli = () => T.clientes.find(x => x.id === A);
   const ped = () => ((cli().campos || {}).docs_pedidos || []).find(x => x.origem === "anotacoes");
@@ -97,6 +99,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.click(".pa-prob li .btn-mini");
   conf("o anotar faz o mesmo", (await p.inputValue("#atend-nota")).split("\n").length === 3);
   conf("o campo de escrever é maior (6 linhas)", await p.evaluate(() => document.getElementById("atend-nota").getBoundingClientRect().height >= 120));
+  await ir("documentos"); await p.evaluate(a => { if (document.querySelector('[data-tp="doc"]')) passoIr("doc", a, "pedir"); }, A); await p.waitForTimeout(400);
   await p.fill("#atend-doc", "CTPS"); await p.click(".atend-docs .adr-bt"); await p.waitForTimeout(500);
   conf("gravar um documento não apaga a anotação em curso", (await p.inputValue("#atend-nota")).startsWith("rascunho") && ped().itens.length === 2);
   await p.click(".atend-docs li .olho"); await p.waitForTimeout(500);
@@ -105,7 +108,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const at = await p.evaluate(() => [...document.querySelectorAll(".atend-atalhos button")].map(b => [b.textContent, b.disabled, (b.getAttribute("onclick") || "")]));
   conf(`no pé das anotações, CNIS Resumido, CNIS Completo e Declaração de Beneficiário (${at.map(x => x[0]).join(", ")})`, at.map(x => x[0]).join("|") === "CNIS Resumido|CNIS Completo|Declaração de Beneficiário");
   conf("o que está no dossiê abre o anexo; o que falta fica desligado", /ax_res/.test(at[0][2]) && at[1][1] && /ax_dec/.test(at[2][2]) && !at[0][1] && !at[2][1]);
-  conf("os atalhos ficam dentro da gaveta, abaixo dos documentos a pedir", await p.evaluate(() => { const b = document.querySelector(".atend-atalhos"), d = document.querySelector(".atend-docs"); return !!b.closest("#atend-conversa") && b.getBoundingClientRect().top >= d.getBoundingClientRect().bottom; }));   // F313
+  conf("os atalhos ficam dentro da gaveta", await p.evaluate(() => !!document.querySelector(".atend-atalhos").closest("#atend-conversa")));   // F313
   // fora do atendimento, sem quadro nem painel
   await p.evaluate(a => { _atendAberto.delete(a); irSubCad("direito"); }, A); await p.waitForTimeout(300);
   conf("fora do atendimento, nem as pendências nem as anotações fixas", await p.evaluate(() => !document.querySelector(".pa-prob") && !document.getElementById("atend-conversa")));

@@ -574,6 +574,7 @@ function adSimples(c){
 function docSimples(c, ks){
   return `<div class="doc-quadros nv-simples" id="doc-simples">
     <section class="doc-quadro" id="dq-assinar">${caixaDocumentos(c, ks)}</section>${quadroGerados(c)}
+    ${cardDocsAPedir(c, preCasoAberto(c))}
     <section class="doc-quadro" id="dq-desfecho">${quadroDesfecho(c)}</section>
     ${linkCompleto("doc", "Ver Documentos completo")}</div>`;
 }
@@ -861,7 +862,7 @@ function dataNatural(texto){
 
 function fecharFicha(rerender=true){
   { const d = document.getElementById("detalhe"); if(d) d.classList.remove("atend-tela"); }
-  clienteAberto=null; abaAtiva=2;
+  clienteAberto=null; abaAtiva=2; celInicio=false; celSo="";
   // sem ficha, a conversa e o prazo ao lado não têm com o que conversar (o prazo aberto espremia o WhatsApp, teste 11.88, JUR-01)
   if(painelZapCli || painelPz) fecharPainelPrazo();
   menuFichaSessao=null;   // a exceção do ☰ morre com a ficha

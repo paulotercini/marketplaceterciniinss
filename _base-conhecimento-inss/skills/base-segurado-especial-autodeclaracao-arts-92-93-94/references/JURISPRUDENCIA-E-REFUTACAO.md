@@ -12,7 +12,7 @@ Súmula 30/TNU. O imóvel superior ao módulo rural não afasta, por si só, a q
 
 Súmula 34/TNU. Contemporaneidade do início de prova material à época dos fatos.
 
-Súmula 41/TNU. A atividade urbana de um dos integrantes do núcleo familiar não descaracteriza, por si só, o segurado especial, condição que se examina no caso concreto (auditoria 03/10/2026, paráfrase sem aspas; conferir o texto oficial antes de citar literalmente).
+Súmula 41/TNU. "A circunstância de um dos integrantes do núcleo familiar desempenhar atividade urbana não implica, por si só, a descaracterização do trabalhador rural como segurado especial, condição que deve ser analisada no caso concreto." [NÃO CONFIRMADO na página oficial; texto transcrito em acórdãos da TNU no MCP Iurisprudencia, PUIL 5003218-02.2024.4.04.7003, j. 20/02/2026] (auditoria 12/12/2026).
 
 Súmula 46/TNU. Atividade urbana intercalada não impede o benefício rural.
 
@@ -26,7 +26,7 @@ Súmula 577/STJ. "É possível reconhecer o tempo de serviço rural anterior ao 
 
 ## 3. Temas STJ aplicáveis
 
-Tema 532/STJ. REsp 1.348.633/SP. "Aplica-se aos benefícios da previdência rural a possibilidade de comprovação do tempo de serviço mediante apresentação de início de prova material referente a período diverso do de carência, desde que corroborado por prova testemunhal idônea".
+Tema 638/STJ. REsp 1.348.633/SP, Primeira Seção, j. 28/08/2013. "Mostra-se possível o reconhecimento de tempo de serviço rural anterior ao documento mais antigo, desde que amparado por convincente prova testemunhal, colhida sob contraditório." (auditoria 12/12/2026, corrigidos o número e a tese, antes atribuídos ao Tema 532/STJ, que trata do trabalho urbano de membro do grupo familiar) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STJ-TEMA-638].
 
 Tema 642/STJ. Atividade rural deve estar comprovada no período imediatamente anterior à DER ou ao implemento da idade.
 
@@ -38,7 +38,7 @@ Tema 1115/STJ. REsp 1.947.404/RS. Área superior a 4 módulos fiscais, por si s�
 
 Tema 219/TNU. Vedada negativa por fundamentação genérica em labor infanto-juvenil rural.
 
-Tema 327/TNU. Documentos do cônjuge constituem início de prova material para o outro cônjuge.
+Tema 327/TNU. Tese. "Constitui início de prova material do exercício de atividade rural a documentação em nome do cônjuge ou companheiro que o qualifica como empregado rural para fins de concessão de benefício na condição de segurado especial." (PUIL 0040819-60.2014.4.01.3803/MG, Rel. Juíza Federal Luciana Ortiz Tavares Costa Zanoni, publicado em 07/11/2024; o acórdão adota a perspectiva de gênero da Resolução CNJ 492/2023) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia]. Para documento do cônjuge qualificado como lavrador ou agricultor, o fundamento é a Súmula 6/TNU (auditoria 12/12/2026).
 
 Tema 348/TNU. Prorrogação do período de graça do segurado especial por inatividade involuntária. Trânsito em julgado em 17/06/2025.
 
@@ -86,7 +86,7 @@ Refutação. Súmula 149/STJ confirma que o rol é exemplificativo. O caput do a
 
 Refutação. Súmula 14/TNU. Início de prova material não precisa cobrir toda a carência.
 
-Tema 532/STJ. Prova material de período diverso da carência, com prova testemunhal.
+Tema 554/STJ (REsp 1.321.493/PR). Para o trabalhador boia-fria, a prova material de apenas parte do período, complementada por prova testemunhal idônea e robusta, não viola a Súmula 149/STJ (auditoria 12/12/2026, corrigido o número antes indicado como Tema 532/STJ, que trata do trabalho urbano de membro do grupo familiar) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STJ-TEMA-554].
 
 Súmula 577/STJ. Prova testemunhal pode levar tempo rural anterior ao documento mais antigo.
 
@@ -98,13 +98,13 @@ Súmula 46/TNU. Atividade urbana intercalada não impede o benefício rural.
 
 ### 7.4. "Membro da família trabalhou na cidade"
 
-Refutação. Súmula 41/TNU. Atividade urbana de membro da família não descaracteriza, por si só, a condição de segurado especial.
+Refutação. Súmula 41/TNU. "A circunstância de um dos integrantes do núcleo familiar desempenhar atividade urbana não implica, por si só, a descaracterização do trabalhador rural como segurado especial, condição que deve ser analisada no caso concreto." [NÃO CONFIRMADO na página oficial; texto transcrito em acórdãos da TNU no MCP Iurisprudencia, PUIL 5003218-02.2024.4.04.7003, j. 20/02/2026] (auditoria 12/12/2026).
 
 ### 7.5. "Não há documento da segurada (mulher), só do marido"
 
 Refutação. Súmula 6/TNU. Certidão de casamento aproveita ao outro cônjuge.
 
-Tema 327/TNU. Documentos do cônjuge constituem início de prova material para o outro cônjuge.
+Tema 327/TNU. Tese. "Constitui início de prova material do exercício de atividade rural a documentação em nome do cônjuge ou companheiro que o qualifica como empregado rural para fins de concessão de benefício na condição de segurado especial." (PUIL 0040819-60.2014.4.01.3803/MG, Rel. Juíza Federal Luciana Ortiz Tavares Costa Zanoni, publicado em 07/11/2024; o acórdão adota a perspectiva de gênero da Resolução CNJ 492/2023) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia]. Para documento do cônjuge qualificado como lavrador ou agricultor, o fundamento é a Súmula 6/TNU (auditoria 12/12/2026).
 
 Resolução CNJ 492/2023. Protocolo de Gênero.
 
@@ -122,7 +122,7 @@ Refutação. Administrativa não aceita (art. 93, I exige registro). Mas em via 
 
 ### 7.9. "Cliente trabalhou desde criança"
 
-Refutação. Súmula 5/TNU. Labor rural a partir de 12 anos cômputável até a Lei 8.213/91. Tema 219/TNU veda negativa genérica.
+Refutação. Súmula 5/TNU. Labor rural de menor de 12 a 14 anos computável até a Lei 8.213/91, se comprovado (auditoria 12/12/2026). Tema 219/TNU veda negativa genérica.
 
 Ofício-Circular 46/2019 estabelece limite de 7 anos e meio para ratificação por autodeclaração administrativa, mas Enunciado 8/CRPS, Tema 219/TNU e Súmula 5/TNU permitem ampliação na via judicial.
 

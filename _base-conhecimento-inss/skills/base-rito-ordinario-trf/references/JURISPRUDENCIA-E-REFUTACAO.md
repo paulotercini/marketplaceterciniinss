@@ -4,7 +4,7 @@
 
 ### Súmula 490 STJ
 
-Reexame necessário e alçada.
+Súmula 490/STJ: "A dispensa de reexame necessário, quando o valor da condenação ou do direito controvertido for inferior a sessenta salários mínimos, não se aplica a sentenças ilíquidas." Editada sob o CPC/73; no CPC/2015 o limite para a União e suas autarquias é de mil salários mínimos (art. 496, § 3º, I). Na demanda previdenciária, o Tema 1081/STJ (REsp 1.882.236, Corte Especial, j. 04/02/2026, DJe 12/02/2026, trânsito em julgado) dispensa a remessa quando a condenação for aferível por simples cálculos aritméticos e se puder estimar que não excede esse limite (auditoria 12/12/2026).
 
 Fonte oficial em https://www.stj.jus.br
 

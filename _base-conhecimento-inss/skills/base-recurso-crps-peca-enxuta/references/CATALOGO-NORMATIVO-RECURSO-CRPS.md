@@ -89,7 +89,7 @@ Atenção. O HTML consolidado do Planalto pode estar defasado em relação a alt
 
 **Decreto 6.214/2007.** Regulamento do BPC.
 
-**Decreto 53.831/1964.** Quadro Anexo de agentes nocivos. Aplicável para enquadramento por categoria profissional até 28/04/1995, por força da Súmula 198/TFR (admitida a citação pontual desta súmula judicial em razão da consolidação histórica).
+**Decreto 53.831/1964.** Quadro Anexo de agentes nocivos. Aplicável, com o Decreto 83.080/1979, para enquadramento por categoria profissional até 28/04/1995. A Súmula 198/TFR não é base desse enquadramento; serve só ao caráter exemplificativo do rol, quando a perícia judicial constata atividade perigosa, insalubre ou penosa não inscrita em regulamento (admitida a citação pontual desta súmula judicial em razão da consolidação histórica) (auditoria 12/12/2026).
 
 ## NÍVEL 5 - INSTRUÇÕES NORMATIVAS
 

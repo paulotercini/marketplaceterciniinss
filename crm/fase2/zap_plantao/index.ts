@@ -2628,6 +2628,9 @@ if (typeof Deno !== "undefined") {
       });
       // F1258 · a conversa que a IA passou à equipe sem responder (F893) guarda a pergunta pronta para o Indicar à IA
       // F1265 · com a pergunta pronta, também a urgente e o golpe (que respondem ao cliente) guardam a pendência
+      // F1339 · ZAP-08: toda passagem à equipe vira retorno com dono e prazo de 2 horas úteis; o relógio realerta ao vencer
+      if (acao === "equipe" && x.conversa_id)
+        await rpc("zap_equipe_retorno", { p_conversa: x.conversa_id, p_pergunta: pendenciaDe(r).pergunta }).catch((e) => console.error("zap_plantao equipe_retorno:", String(e)));
       if (acao === "equipe" && x.conversa_id && (x.perguntaPronta || !(varSolta ? "" : resposta)))
         await rpc("zap_aguarda_indicar", { p_msg: msg, p_dados: pendenciaDe(r) }).catch((e) => console.error("zap_plantao aguarda_indicar:", String(e)));
       if (acao === "nada" || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));

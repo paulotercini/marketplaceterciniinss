@@ -68,7 +68,7 @@ O EPI em eletricidade (luva isolante, capacete, vestimenta de arco voltaico, cal
 
 ## 5. Tempo mínimo de exposição
 
-O Tema 210 TNU firmou que não se exige tempo mínimo de exposição à eletricidade. A exposição em parte da jornada basta, pela natureza do risco de morte iminente. O PEDILEF 0000896-82.2018.4.01.3804/MG aplicou diretamente a tese.
+O Tema 210 TNU fixou a tese: "Para aplicação do artigo 57, §3.º, da Lei n.º 8.213/91 à tensão elétrica superior a 250 V, exige-se a probabilidade da exposição ocupacional, avaliando-se, de acordo com a profissiografia, o seu caráter indissociável da produção do bem ou da prestação do serviço, independente de tempo mínimo de exposição durante a jornada." A peça deve demonstrar a tensão superior a 250 V e o vínculo da exposição com as tarefas descritas no PPP. A TNU não admite o enquadramento do eletricista por categoria profissional até 28/04/1995 e exige a prova da exposição a tensão superior a 250 V (PUIL 5000665-33.2024.4.03.6316, j. 19/05/2026). [Conferido no acervo TNU do MCP Iurisprudencia; NÃO CONFIRMADO na página oficial] (auditoria 12/12/2026). O PEDILEF 0000896-82.2018.4.01.3804/MG aplicou diretamente a tese.
 
 ## 6. Roteiro operacional
 
@@ -80,7 +80,7 @@ Terceiro, invocar NR-10 e NR-10 SEP como reforço normativo.
 
 Quarto, refutar alegação de EPI eficaz com Tema 1090 STJ e `base-especial-epi`.
 
-Quinto, refutar alegação de exposição intermitente com Tema 210 TNU e Tema 211 TNU.
+Quinto, refutar alegação de exposição intermitente com Tema 210 TNU (auditoria 12/12/2026, retirado o Tema 211 TNU, restrito a agentes biológicos).
 
 Sexto, redigir com `peticao-previdenciaria` e revisar com `revisao-peticao`.
 

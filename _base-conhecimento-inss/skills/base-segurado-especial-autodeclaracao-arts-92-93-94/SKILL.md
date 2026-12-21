@@ -325,11 +325,11 @@ Súmula 14/TNU. Início de prova material não precisa cobrir toda a carência.
 
 Súmula 34/TNU. Contemporaneidade do início de prova material à época dos fatos.
 
-Súmula 41/TNU. Atividade urbana de membro da família não descaracteriza, por si só.
+Súmula 41/TNU. "A circunstância de um dos integrantes do núcleo familiar desempenhar atividade urbana não implica, por si só, a descaracterização do trabalhador rural como segurado especial, condição que deve ser analisada no caso concreto." [NÃO CONFIRMADO na página oficial; texto transcrito em acórdãos da TNU no MCP Iurisprudencia, PUIL 5003218-02.2024.4.04.7003, j. 20/02/2026] (auditoria 12/12/2026).
 
 Súmula 46/TNU. Atividade urbana intercalada não impede o benefício rural.
 
-Súmula 5/TNU. Labor rural a partir de 12 anos cômputável.
+Súmula 5/TNU. A prestação de serviço rural por menor de 12 a 14 anos, até o advento da Lei 8.213/91, devidamente comprovada, pode ser reconhecida para fins previdenciários. Para labor antes dos 12 anos, ver Tema 219/TNU (auditoria 12/12/2026, acrescido o limite temporal, antes "a partir de 12 anos").
 
 Súmula 6/TNU. Certidão de casamento aproveita ao outro cônjuge.
 
@@ -339,7 +339,7 @@ Súmula 149/STJ. Rol exemplificativo de prova material.
 
 Súmula 577/STJ. Prova testemunhal pode levar tempo rural anterior ao documento mais antigo.
 
-Tema 532/STJ. Prova material de período diverso da carência, com prova testemunhal.
+Tema 554/STJ (REsp 1.321.493/PR). Para o trabalhador boia-fria, a prova material de apenas parte do período, complementada por prova testemunhal idônea e robusta, não viola a Súmula 149/STJ (auditoria 12/12/2026, corrigido o número antes indicado como Tema 532/STJ, que trata do trabalho urbano de membro do grupo familiar) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STJ-TEMA-554].
 
 Tema 642/STJ. Atividade rural no período imediatamente anterior à DER ou ao implemento da idade.
 
@@ -349,7 +349,7 @@ Tema 1115/STJ. Área superior a 4 módulos, por si só, não descaracteriza.
 
 Tema 219/TNU. Labor infanto-juvenil. Vedada negativa por fundamentação genérica.
 
-Tema 327/TNU. Prova emprestada do cônjuge.
+Tema 327/TNU. O documento em nome do cônjuge ou companheiro que o qualifica como empregado rural é início de prova material para o segurado especial (PUIL 0040819-60.2014.4.01.3803/MG, publicado em 07/11/2024). Para o cônjuge qualificado como lavrador ou agricultor, o fundamento é a Súmula 6/TNU (auditoria 12/12/2026, trocado o rótulo "prova emprestada do cônjuge", que não corresponde à tese).
 
 Tema 348/TNU. Prorrogação do período de graça do segurado especial por inatividade involuntária. Trânsito em julgado em 17/06/2025.
 
@@ -385,7 +385,7 @@ Estrutura recomendada de fundamentação contra indeferimento por aplicação ri
 
 8. Justificação Administrativa. Quando faltar prova em uma das metades, requerer JA com base em início de prova material (art. 571 da IN 128/2022).
 
-9. Verificação de descaracterizadores. CNPJ ativo (art. 112, §4º, IN 128) (auditoria 03/10/2026, retirado o Tema 1115/STJ, que trata do tamanho da propriedade), MEI Rural (LC 155/2016), área acima de 4 módulos fiscais (Tema 1115/STJ), rendimento urbano de membro da família (Súmula 41/TNU).
+9. Verificação de descaracterizadores. CNPJ ativo (art. 112, §4º, IN 128) (auditoria 03/10/2026, retirado o Tema 1115/STJ, que trata do tamanho da propriedade), MEI Rural (LC 155/2016), área acima de 4 módulos fiscais (Tema 1115/STJ), rendimento urbano de membro da família (Súmula 41/TNU, análise no caso concreto) (auditoria 12/12/2026).
 
 10. Verificação Tema 1124/STJ. Toda a documentação foi apresentada na via administrativa antes da judicialização?
 

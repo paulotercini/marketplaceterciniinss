@@ -46,9 +46,9 @@ DJe 26/08/2013
 
 **RE 661.256/SC**
 Rel. Min. Roberto Barroso
-Plenário, julgado em 26/10/2016
+Plenário, julgado em 27/10/2016 (embargos de declaração em 06/02/2020; trânsito em julgado em 08/12/2020) (auditoria 12/12/2026).
 
-**Tese** — No âmbito do Regime Geral de Previdência Social (RGPS), somente lei pode criar benefícios e vantagens previdenciárias, não havendo, por ora, previsão legal do direito à 'desaposentação', sendo constitucional a regra do art. 18, §2º, da Lei nº 8.213/91.
+**Tese.** No âmbito do Regime Geral de Previdência Social - RGPS, somente lei pode criar benefícios e vantagens previdenciárias, não havendo, por ora, previsão legal do direito à 'desaposentação' ou à ‘reaposentação’, sendo constitucional a regra do art. 18, § 2º, da Lei nº 8.213/91 (auditoria 12/12/2026).
 
 **Relevância** — Serve como contraponto obrigatório. Em toda petição de reafirmação para melhor benefício, fundamentar expressamente que NÃO se trata de desaposentação.
 

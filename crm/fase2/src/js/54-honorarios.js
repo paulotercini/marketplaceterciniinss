@@ -11,17 +11,22 @@ let _mhSel = null;   // {id} do cliente escolhido ou {novo:"nome"} de quem não 
 function abrirMaisHonorarios(){
   const recs = [/marcos/, /amanda/, /paulo/].map(colPorNome).filter(Boolean);
   _mhSel = null;
-  const seg = (nome, ops) => `<div class="form-linha" role="radiogroup" style="gap:6px;flex-wrap:wrap">${ops.map(([v,r],i)=>
-    `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}> ${esc(r)}</label>`).join("")}</div>`;
-  caixa(`<h3 style="margin:0 0 6px">Lançar honorários</h3>
-    <p class="adr-nota" style="margin:0 0 10px">Quem recebeu ganha a tarefa de conferir o dinheiro; depois confere o outro advogado e, por último, o Dr. Paulo.</p>
-    <label class="adr-campo" style="display:block">Cliente ou quem paga<input id="mh-cli" autocomplete="off" style="width:100%" placeholder="nome ou CPF" oninput="mhBuscar()"></label>
+  const seg = (nome, ops) => `<div role="radiogroup" aria-labelledby="${nome}-rot">${ops.map(([v,r],i)=>
+    `<label class="adr-bt"><input type="radio" name="${nome}" value="${esc(v)}"${i===0&&nome==="mh-forma"?" checked":""}${nome==="mh-forma"?' onchange="mhForma()"':""}> ${esc(r)}</label>`).join("")}</div>`;
+  caixa(`<h3 style="margin:0 0 4px">Lançar honorários</h3>
+    <p class="adr-nota" style="margin:0 0 20px">Quem recebeu ganha a tarefa de conferir o dinheiro; depois confere o outro advogado e, por último, o Dr. Paulo.</p>
+    <label class="adr-campo" style="margin-bottom:0">Cliente ou quem paga<input id="mh-cli" autocomplete="off" style="width:100%" placeholder="Nome ou CPF" oninput="mhBuscar()"></label>
     <div id="mh-sug" class="mh-sug" role="listbox"></div>
-    <label class="adr-campo" style="display:block">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
-    <label class="adr-campo">Valor pago<input type="number" step="0.01" min="0" id="mh-valor" style="width:160px"></label>
-    <div class="adr-campo">Quem recebeu o dinheiro${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
-    <div class="adr-campo">Forma${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
-    <div class="form-linha" style="margin-top:10px"><button class="adr-bt adr-primario" onclick="lancarMaisHonorarios()">Lançar</button></div>`);
+    <label class="adr-campo" style="margin-top:16px">Caso<select id="mh-caso" style="width:100%" onchange="mhValor()"><option value="">Escolha o cliente</option></select></label>
+    <label class="adr-campo">Valor pago<input type="number" inputmode="decimal" step="0.01" min="0" id="mh-valor" placeholder="0,00" style="width:200px"></label>
+    <div class="adr-campo"><span id="mh-forma-rot">Forma</span>${seg("mh-forma", FORMAS_PG.map(f=>[f,f]))}</div>
+    <div class="adr-campo" id="mh-rec-campo" hidden><span id="mh-rec-rot">Repassar o dinheiro a</span>${seg("mh-rec", recs.map(c=>[c.id, c.nome.split(" ")[0]]))}</div>
+    <p class="adr-nota" id="mh-direto" style="margin:0">Pix, cartão e transferência vão direto ao Dr. Paulo conferir na conta.</p>
+    <div class="form-linha"><button class="adr-bt" onclick="fecharCaixa()">Cancelar</button><button class="adr-bt adr-primario" onclick="lancarMaisHonorarios()">Lançar</button></div>`);
+}
+function mhForma(){   // F1349
+  const din = ((document.querySelector('input[name="mh-forma"]:checked')||{}).value) === "Dinheiro";
+  document.getElementById("mh-rec-campo").hidden = !din; document.getElementById("mh-direto").hidden = din;
 }
 // F1246 · busca sem acento por nome ou CPF, até 8 nomes; a última linha lança quem não é cliente
 function mhBuscar(){
@@ -58,12 +63,14 @@ function mhValor(){
 async function lancarMaisHonorarios(){
   let cliId = _mhSel && _mhSel.id; const v = (document.getElementById("mh-caso")||{}).value||"";
   const valor = +((document.getElementById("mh-valor")||{}).value||0);
-  const rec = (document.querySelector('input[name="mh-rec"]:checked')||{}).value, forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  const forma = (document.querySelector('input[name="mh-forma"]:checked')||{}).value||"";
+  // F1349 · só o dinheiro em espécie passa por repasse e conferência cruzada; Pix, cartão e transferência vão direto ao Paulo
+  const rec = forma==="Dinheiro" ? (document.querySelector('input[name="mh-rec"]:checked')||{}).value : (colPorNome(/paulo/)||{}).id;
   if(!_mhSel) return aviso("Escolha o nome na lista");
   if(_mhSel.novo && _mhSel.novo.length<3) return aviso("Escreva o nome de quem paga");
   if(!v) return aviso("Escolha o caso");
   if(!(valor>0)) return aviso("Informe o valor pago");
-  if(!rec) return aviso("Marque quem recebeu o dinheiro");
+  if(!rec) return aviso(forma==="Dinheiro" ? "Marque a quem o dinheiro será repassado" : "Dr. Paulo não está na equipe");
   const alvo = v.startsWith("p:") && (D.pagamentos||[]).find(x=>x.id===v.slice(2));
   if(alvo && Math.abs(valor - +alvo.valor) > +alvo.valor*0.2 && !await confirmar(`O valor difere da parcela (${moeda(alvo.valor)}). Lançar ${moeda(valor)} mesmo assim?`)) return;
   const casoId = alvo ? casoDoPgto(alvo) : v.startsWith("c:") ? v.slice(2) : null, k = casoId && D.casoPorId.get(casoId);

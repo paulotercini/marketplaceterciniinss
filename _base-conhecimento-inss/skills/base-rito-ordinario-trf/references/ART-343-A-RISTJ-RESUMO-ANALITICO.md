@@ -72,7 +72,7 @@ Ao redigir REsp ou AREsp em matéria previdenciária destinado ao STJ, INCLUIR o
 
 1. REsp em Aposentadoria Especial (Tema 174, 210, 1090 STJ).
 2. AREsp em BPC (Tema 27 STF, RE 580.963/STF e Tema 640 STJ; auditoria 25/07/2026).
-3. REsp em Pensão por Morte (Tema 1162, 1188 STJ).
+3. REsp em Auxílio-Reclusão (Tema 1162 STJ) e em tempo de serviço provado por sentença trabalhista (Tema 1188 STJ) (auditoria 12/12/2026).
 4. REsp em Contagem Recíproca (art. 201, §9º, da CF; auditoria 25/07/2026, retirado o Tema 176/STF).
 5. REsp em Revisão (Temas de IRSM, ORTN/OTN, atividades concomitantes 1070).
 

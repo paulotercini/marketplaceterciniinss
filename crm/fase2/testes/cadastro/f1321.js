@@ -104,7 +104,7 @@ async function rodar(nav, porta, cargo) {
   else {
     conf("advogado: + Tarefa à vista", vTarefa);
     const fim = p.pg.evaluate(k => novaTarefaPreCaso(k), p.CASO);
-    await p.pg.waitForSelector('[data-pcm="titulo"]'); await p.pg.fill('[data-pcm="titulo"]', "Tarefa do advogado");
+    await p.pg.waitForSelector('[data-pcm="oque"]'); await p.pg.fill('[data-pcm="oque"]', "Tarefa do advogado");
     await p.pg.click("#pcm-ok"); await fim; await p.pg.waitForTimeout(500);
     const at = t.andamentos.find(a => a.texto === "Tarefa do advogado");
     conf("advogado: + Tarefa cria anotação e tarefa", at && t.andamento_tarefas.some(x => x.andamento_id === at.id && x.colaborador_id === COL));

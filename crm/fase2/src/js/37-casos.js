@@ -11,9 +11,18 @@ function variantePorEspecie(especie){
   // F235 · o pré-caso guarda o código (COPIA, JA, CNIS): ele também é serviço, e o acerto de CNIS não tem "3 primeiros benefícios"
   if(/certidao de tempo|copia de processo|copia do processo|justificacao administrativa|isencao de imposto|regularizacao de contribuicoes|seguro.?defeso|acerto de cnis/.test(b) || /^(copia|ja|ctc|iir|gps|sd|cnis)$/.test(b.trim())) return "servico";
   if(/acidente/.test(b) && !/auxilio doenca|incapacidade/.test(b)) return "acidente";
+  // F1370 · aposentadoria da pessoa com deficiência não é benefício por incapacidade: a por tempo de contribuição
+  // tem contrato próprio (30% dos atrasados já no INSS, pedido do Paulo, 18.12.2026); a por idade segue o padrão
+  if(/aposentadoria/.test(b) && /deficien/.test(b)) return /tempo de contribuicao/.test(b) ? "pcd" : "padrao";
   // F235 · o restabelecimento é do benefício por incapacidade cortado: o contrato é o dele
   if(/incapacidade|auxilio doenca|invalidez|lo?as|bpc|deficien|restabelecimento/.test(b)) return "incapacidade";
   return "padrao";
+}
+// F1369 · o contrato só da fase do INSS vale para benefício por incapacidade marcado no gerador (campos.contrato_fase)
+const contratoSoInss = (c, especie) => variantePorEspecie(especie)==="incapacidade" && ((c&&c.campos)||{}).contrato_fase==="inss";
+function textoContratoB31(ajuste){
+  return CONTRATO_B31_INSS.replace("<PAR_B31>", ajuste ? "PRIMEIRO" : "ÚNICO")
+    .replace("<AJUSTE_B31>", ajuste ? `\n\nPARÁGRAFO SEGUNDO — DISPOSIÇÃO EXPRESSA EM CONTRÁRIO. Fica ajustado entre as partes, prevalecendo sobre esta cláusula no que com ela conflitar: ${ajuste}` : "");
 }
 function textoContrato(chave, ajuste){
   const v=CONTRATO_VARIANTES[chave]||CONTRATO_VARIANTES.padrao;
@@ -41,7 +50,8 @@ function honorAjusteDe(c, especie){
 // os padrões do escritório, resumidos DO PRÓPRIO texto das variantes acima
 const HONOR_RESUMO = {
   padrao:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados (RPV/precatório)",
-  acidente:"3 primeiros benefícios + 30% dos atrasados (RPV/precatório)",
+  acidente:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados, no INSS, em recurso ou judicial",
+  pcd:"3 primeiros benefícios (integrais e atualizados) + 30% dos atrasados, no INSS, em recurso ou judicial",
   incapacidade:"deferido no INSS: 20% sobre os 6 primeiros benefícios · em recurso ou judicial: 30% sobre os 6 primeiros + 30% dos atrasados",
   revisao:"3 primeiras diferenças da revisão + 30% dos atrasados (RPV/precatório)",
 };
@@ -190,21 +200,30 @@ _____________________________________________________
 Assinatura e identificação do (a) requerente ou representante legal`},
 
   endereco: {rot:"Declaração de Endereço", titulo:"DECLARAÇÃO DE ENDEREÇO", texto:
-`Eu, <NOMESEGURADO>, inscrito(a) no CPF nº <CPF>, declaro, para fins de comprovação perante o INSS e o Poder Judiciário, nos termos da Lei nº 7.115/1983, que resido e sou domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
+`Eu, <DECL_NOME>, inscrito(a) no CPF nº <DECL_CPF>, declaro, para fins de comprovação perante o INSS e o Poder Judiciário, nos termos da Lei nº 7.115/1983, que <NOMESEGURADO>, inscrito(a) no CPF nº <CPF>, reside e é domiciliado(a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>.
 
 Declaro ainda estar ciente de que a declaração falsa sujeita o declarante às sanções civis, administrativas e penais previstas em lei, em especial no art. 299 do Código Penal.
 
 <DATAEXTENSO>
 
 ______________________________________
-<NOMESEGURADO>`},
+<DECL_NOME>`},
+
+  // F1365 · a ata do atendimento, entregue ao cliente ao fim da consulta; fica fora do "Todos" da formação do caso
+  ata: {rot:"Ata do Atendimento", titulo:"ATA DO ATENDIMENTO", texto:
+`Cliente: <NOMESEGURADO>, CPF nº <CPF>.
+
+<ATA_CORPO>
+
+<DATAEXTENSO>
+
+______________________________________
+Escritório Paulo Roberto Tercini Filho`},
 
   termo: {rot:"Termo de Representação", titulo:"TERMO DE REPRESENTAÇÃO E AUTORIZAÇÃO DE ACESSO A INFORMAÇÕES PREVIDENCIÁRIAS", texto:
-`Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) na <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
+`Eu, <NOMESEGURADO>, inscrito (a) no CPF nº <CPF>, residente e domiciliado (a) <ENDERECO>, <BAIRRO>, na cidade de <CIDADE>, Estado de <ESTADO>, CEP <CEP>, representado pelos advogados DR. PAULO ROBERTO TERCINI FILHO, CPF nº <CPF_PAULO>, inscrito na OAB/SP Nº 331.110, NIT nº <NIT_PAULO> e DR. MARCOS HENRIQUE DE PÁDUA AMORIM, brasileiro, solteiro, advogado, inscrito no CPF nº. <CPF_MARCOS>, inscrito na OAB/SP sob o nº. 464.306 e portador do NIT nº. <NIT_MARCOS>; DRA. AMANDA CRISTIANE CARNEIRO GARCEZ, brasileira, solteira, advogada, inscrita no CPF nº. <CPF_AMANDA>, inscrita na OAB/SP sob o nº. 511.528 e portador do NIT nº. <NIT_AMANDA>, CONFIRO PODERES ESPECÍFICOS para me representar perante o INSS na solicitação do serviço ou benefício abaixo indicado e AUTORIZO o (a) referido (a) profissional a ter acesso apenas às informações pessoais necessárias a subsidiar o requerimento eletrônico do serviço ou benefício abaixo elencado:
 
-( X ) Atualização Cadastral
-( X ) Atualização de Vínculos e Remunerações
-( X ) <ESPECIE>
+<SERVICOS_TERMO>
 
 Podendo, para tanto, praticar os atos necessários ao cumprimento deste mandato, em especial, prestar informações, acompanhar requerimentos, cumprir exigências, ter vistas e tomar ciência de decisões sobre processos de requerimento de benefícios operacionalizados pelo Instituto.
 
@@ -298,22 +317,49 @@ const DOCS_PADRAO = ["proc_judicial","proc_adm","pobreza","contrato","termo","be
 // troca os <MARCADORES> pelos dados do cliente — o que falta vira linha para
 // preencher à caneta, nunca "undefined" nem espaço mudo
 function dadosAdvogados(){ try{ return JSON.parse(cfgApp("advogados_dados")||"{}")||{}; }catch(e){ return {}; } }
-function preencherModeloDoc(txt, c, especie){
-  const v=civilDe(c), lac="____________________";
-  const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : "___/___/______";
+// F1360 · os itens do termo de representação, na ordem do modelo do escritório
+const TERMO_ITENS = [["Aposentadoria por Idade",/idade/],["Aposentadoria por Tempo de Contribuição",/tempo de contribuicao|\btc\b/],
+  ["Aposentadoria Especial",/especial/],["Pensão por Morte",/pensao/],["Auxílio-reclusão",/reclusao/],["Salário Maternidade",/maternidade/],["Atualização Cadastral",/^$/]];
+function servicosDoTermo(especie, outros){
+  const b=dsa(especie||""); let achou=false;
+  const linhas=TERMO_ITENS.map(([rot,rx])=>{ const x = rot==="Atualização Cadastral" || (!achou && b && rx.test(b) && (achou=true)); return `(${x?" X ":"   "}) ${rot}`; });
+  // F1368 · "Outros serviços" do gerador (campos.termo_outros) entra marcado, ao lado da espécie fora da lista
+  const out = [!achou && especie, (outros||"").trim()].filter(Boolean).join("; ");
+  linhas.push(out ? `( X ) Outros: ${out}` : "(   ) Outros:");
+  return linhas.join("\n");
+}
+// F1368 · dado do cliente não preenchido (data de nascimento, estado civil, profissão, endereço) some da qualificação,
+// com a vírgula e as palavras que o introduzem, em vez de sair linha em branco (pedido do Paulo, 18.12.2026).
+// A declaração de endereço passa suprimir=false: ali o endereço é o objeto do documento e a lacuna fica.
+const DOC_SEM = "\u0004";
+function suprimirSemDado(t){
+  return t.replace(/,[^,;:\n\u0004]*\u0004[^,;.\n]*(?=[,;.]|$)/g, "").replace(/\u0001?\u0004\u0002?/g, "");
+}
+function preencherModeloDoc(txt, c, especie, marca, suprimir=true){
+  const v=civilDe(c), lac="____________________", sem = x => suprimir ? DOC_SEM : x;
+  const ender = c.endereco || enderecoMontado(v), decl = (c.campos||{}).declarante || {};
+  const dn = dnIso(c.dn) ? fmtBarra(dnIso(c.dn)) : sem("___/___/______");
+  if(suprimir && !ender && v.cidade) txt = txt.replace(/(domiciliad[oa] ?\(a\)) ?<ENDERECO>, <BAIRRO>, (na cidade de)/g, "$1 $2");
+  if(suprimir && !v.cidade) txt = txt.split(", Estado de <ESTADO>").join("");
   const dataExt = new Date(hoje()+"T12:00:00").toLocaleDateString(IDIOMA,{day:"numeric",month:"long",year:"numeric"});
   const mapa={
-    "<NOMESEGURADO>": c.nome||lac, "<CPF>": c.cpf?fmtCpf(c.cpf):lac,
-    "<DATANASCIMENTO>": dn, "<ESTADOCIVIL>": v.estado_civil||lac, "<PROFISSAO>": v.profissao||lac,
+    "<NOMESEGURADO>": c.nome ? c.nome.toLocaleUpperCase("pt-BR") : lac, "<CPF>": c.cpf?fmtCpf(c.cpf):lac,
+    "<DATANASCIMENTO>": dn, "<ESTADOCIVIL>": v.estado_civil||sem(lac), "<PROFISSAO>": v.profissao||sem(lac),
     // o marcador traz a preposição junto porque ela depende do logradouro:
     // "na Rua", "no Sítio", "em Boa Esperança"
-    "<ENDERECO>": c.endereco ? `${prepEndereco(c.endereco)} ${c.endereco}` : `em ${lac}`,
-    "<BAIRRO>": v.bairro||lac, "<CIDADE>": v.cidade||lac,
+    "<ENDERECO>": ender ? `${prepEndereco(ender)} ${ender}` : sem(`em ${lac}`),
+    "<BAIRRO>": v.bairro||sem(lac), "<CIDADE>": v.cidade||sem(lac),
     // a qualificação escreve "Estado de ___" por extenso. Enquanto a UF era
     // sempre vazia isto nunca apareceu; com a captura da F9.3 gravando "SP",
     // a peça sairia "Estado de SP"
-    "<ESTADO>": UF_NOME[v.uf] || v.uf || "São Paulo", "<CEP>": v.cep?fmtCep(v.cep):lac,
+    "<ESTADO>": UF_NOME[v.uf] || v.uf || "São Paulo", "<CEP>": v.cep?fmtCep(v.cep):sem(lac),
     "<ESPECIE>": especie||"Benefício/serviço a definir",
+    // F1360 · a lista do termo é a do modelo Word; o X cai na espécie do caso, e o que não estiver nela vai em Outros
+    "<SERVICOS_TERMO>": servicosDoTermo(especie, (c.campos||{}).termo_outros),
+    // F1368 · a declaração de endereço é assinada por terceiro (o declarante), em campos.declarante
+    "<DECL_NOME>": decl.nome ? decl.nome.toLocaleUpperCase("pt-BR") : lac, "<DECL_CPF>": decl.cpf ? fmtCpf(decl.cpf) : lac,
+    // F1365 · o corpo da ata sai do roteiro e de Documentos a pedir (57-atendimento.js)
+    "<ATA_CORPO>": txt.includes("<ATA_CORPO>") ? ataCorpo(c) : "",
     "<DATAEXTENSO>": `Monte Alto - SP, ${dataExt}.`,
     // F160 · o representante legal entra logo depois do CEP da qualificação,
     // em todos os modelos de uma vez; sem representante, o marcador some
@@ -323,8 +369,11 @@ function preencherModeloDoc(txt, c, especie){
     ...Object.fromEntries(["CPF_PAULO","CPF_MARCOS","CPF_AMANDA","NIT_PAULO","NIT_MARCOS","NIT_AMANDA"]
       .map(k=>[`<${k}>`, dadosAdvogados()[k] || lac])),
   };
+  // F1359 · na prévia do gerador o dado do cliente vem entre marcas (\u0001 dado, \u0003 lacuna, \u0002 fim), que folhaDoc vira sublinhado
+  if(marca) GD_MARCA.forEach(k=>{ const val=String(mapa[k]); mapa[k]=(val.includes(lac)?"\u0003":"\u0001")+val+"\u0002"; });
   txt = txt.split("CEP <CEP>").join("CEP <CEP><REPRESENTANTE>");
-  return Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
+  const t = Object.entries(mapa).reduce((t,[ph,val])=>t.split(ph).join(val), txt);
+  return suprimir ? suprimirSemDado(t) : t;
 }
 // a espécie que manda no contrato e no termo: a do caso escolhido; sem caso,
 // a que o atendimento anotou no cadastro
@@ -352,16 +401,21 @@ function especieDoCliente(c, ks, doc){
   const pcs = precasosDe(c).filter(p=>p.especie && !p.so_lembrete);
   return (pcs[0]||{}).especie || ((c.campos||{}).especie||"");
 }
-function corpoDoDoc(chave, c, especie){
+function corpoDoDoc(chave, c, especie, marca){
   const m=DOCS_ESCRITORIO[chave]; if(!m) return null;
   const texto = chave==="contrato"
-    ? textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie)) : m.texto;
-  return {titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie)};
+    ? (contratoSoInss(c, especie) ? textoContratoB31(honorAjusteDe(c, especie))
+      : textoContrato(variantePorEspecie(especie), honorAjusteDe(c, especie))) : m.texto;
+  return {chave, titulo:m.titulo, rot:m.rot, corpo:preencherModeloDoc(texto, c, especie, marca, chave!=="endereco")};
 }
 // timbre em cima e rodapé embaixo, em toda folha: o documento sai com a cara
 // do escritório e com o endereço para onde a intimação volta
-const DOC_TIMBRE = `<div class="timbre"><b>Paulo Roberto Tercini Filho</b>
-  <span>Advocacia Previdenciária · OAB/SP 331.110</span></div>`;
+// F1360 · o timbre e o rodapé do modelo Word do escritório (Novo - Procuração Adm. e Judicial…, 18.12.2026):
+// o símbolo à esquerda, ADVOCACIA PREVIDENCIÁRIA em Bell MT, o advogado e a OAB embaixo; o endereço no pé
+const DOC_LOGO = "data:image/jpeg;base64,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";
+const DOC_TIMBRE = `<div class="timbre"><img src="${DOC_LOGO}" alt=""><div><b>Advocacia Previdenciária</b>
+  <span>DR. PAULO ROBERTO TERCINI FILHO</span><span>OAB/SP 331.110</span></div></div>`;
+const DOC_RODAPE = `<div class="rodape">Rua Rui Barbosa, nº. 663, Centro, Monte Alto – SP, CEP 15910-000<br>Tel: 16-3242-2908 – Cel: 16-98140-9271</div>`;
 // a folha sai com a forma do modelo do escritório: rótulos (OUTORGANTE:,
 // CLÁUSULA PRIMEIRA…) e nomes em negrito, parágrafo com recuo, data à
 // direita, assinatura e quem assina centralizados
@@ -388,8 +442,12 @@ function folhaDoc(d, c){
     if(t.length<110 || /^(\(|-|\*|[a-z]\)|[IVX]+ -)/.test(t)) return `<p class="item">${negritoDoc(t, c)}</p>`;
     return `<p>${negritoDoc(t, c)}</p>`;
   });
-  return `<section>${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${linhas.join("")}
-    <div class="rodape">${esc(ESCRITORIO_RODAPE)}</div></section>`;
+  // F1368 · cada assinatura num bloco que não se parte; duas seguidas (contrato) ficam lado a lado, como no modelo Word
+  const corpo = linhas.join("").replace(/<p class="assin">.*?<\/p>(?:<p class="quem">.*?<\/p>)*/g, m=>`<div class="ab">${m}</div>`)
+    .replace(/<div class="ab">.*?<\/div>(?:<p class='vazio'><\/p>)*<div class="ab">.*?<\/div>/g, m=>`<div class="abs">${m.replace(/<p class='vazio'><\/p>/g,"")}</div>`);
+  return `<section><div class="doc-${d.chave||""}">${DOC_TIMBRE}<h1>${esc(d.titulo)}</h1>${corpo}
+    ${DOC_RODAPE}</div></section>`
+    .replace(/\u0001/g,'<span class="gd-dado">').replace(/\u0003/g,'<span class="gd-lac">').replace(/\u0002/g,"</span>");
 }
 function janelaImpressao(titulo, folhas){
   const w=window.open("","_blank");
@@ -404,51 +462,49 @@ function htmlImpressao(titulo, folhas){
     /* F11 — o padrão do escritório, e não o do navegador: Bookman Old Style
        12, espaçamento 1,5. Georgia fica de reserva para quem abrir num
        aparelho sem a fonte instalada. */
-    body{font-family:"Bookman Old Style", Bookman, Georgia, serif;color:#111;
+    body{font-family:"Bookman Old Style", Bookman, "URW Bookman", Georgia, serif;color:#111;
       font-size:12pt;line-height:1.5;margin:0;padding:10mm 0;background:#e7e7e4}
     /* na tela, cada documento é uma folha A4; na impressão, a folha é o papel */
     section{page-break-after:always;position:relative;background:#fff;width:210mm;
-      box-sizing:border-box;min-height:297mm;margin:0 auto 10mm;padding:20mm 18mm 16mm;
+      box-sizing:border-box;min-height:297mm;margin:0 auto 10mm;padding:14mm 18mm 30mm;
       box-shadow:0 1px 3px rgba(0,0,0,.18)}
     section:last-child{page-break-after:auto}
-    .timbre{text-align:center;border-bottom:1.2pt solid #111;padding-bottom:6pt;margin-bottom:16pt}
-    .timbre b{display:block;font-size:13pt;letter-spacing:.6pt;text-transform:uppercase}
-    .timbre span{font-size:9pt;letter-spacing:.2pt}
+    .timbre{display:flex;align-items:center;gap:8mm;border-bottom:.75pt solid #111;padding:0 0 3pt 6mm;margin-bottom:16pt}
+    .timbre img{width:24mm;height:auto}
+    .timbre div{flex:1;text-align:center;font-family:Arial,"Arial Unicode MS",sans-serif;font-size:10pt;line-height:1.25}
+    .timbre b{display:block;font-family:"Bell MT",Georgia,serif;font-size:24pt;line-height:1.15;text-transform:uppercase}
+    .timbre span{display:block}
     h1{font-size:12pt;font-weight:bold;text-align:center;text-transform:uppercase;
       letter-spacing:.5pt;margin:0 0 16pt}
     p{margin:0 0 7pt;text-align:justify;text-indent:12.5mm}
     p.item{text-align:left;text-indent:0;white-space:pre-wrap}
     p.vazio{margin:0 0 7pt;height:2pt}
-    p.data{text-align:right;text-indent:0;margin-top:10pt}
+    p.data{text-align:center;text-indent:0;margin-top:10pt}
+    /* F1368 · corpo, espaçamento e destaques de cada documento conforme o modelo Word do escritório (18.12.2026) */
+    .ab{break-inside:avoid;page-break-inside:avoid}
+    .abs{display:flex;gap:10mm;align-items:flex-start;break-inside:avoid;page-break-inside:avoid}.abs .ab{flex:1}
+    .doc-proc_adm,.doc-proc_judicial,.doc-pobreza{font-size:11pt}
+    .doc-proc_adm h1,.doc-proc_judicial h1{font-style:italic;text-decoration:underline}
+    .doc-proc_judicial h1{letter-spacing:2pt}
+    .doc-proc_judicial p,.doc-contrato p{text-indent:0}
+    .doc-proc_judicial p>b:first-child{text-decoration:underline}
+    .doc-contrato{font-size:10pt;line-height:1.3}.doc-contrato p{margin-bottom:4pt}
+    .doc-termo,.doc-beneficiario{font-size:10.5pt;line-height:1.3}.doc-termo p,.doc-beneficiario p{margin-bottom:5pt}
     p.sub{text-align:center;text-indent:0;font-weight:bold;margin-top:12pt}
     p.assin{text-align:center;text-indent:0;margin:26pt 0 0}
     p.quem{text-align:center;text-indent:0;margin:0}
     b{font-weight:bold}
-    .rodape{margin-top:20pt;padding-top:5pt;border-top:.6pt solid #999;
-      font-size:8.5pt;text-align:center;color:#333;line-height:1.3}
+    .rodape{position:absolute;left:18mm;right:18mm;bottom:10mm;padding-top:4pt;border-top:.75pt solid #111;
+      font-family:Arial,"Arial Unicode MS",sans-serif;font-size:9pt;text-align:center;color:#111;line-height:1.3}
     @media print{ body{padding:0;background:none}
       section{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}
-      @page{size:A4;margin:20mm 18mm} }
+      .rodape{position:static;margin-top:20pt}
+      @page{size:A4;margin:12mm 18mm 14mm} }
   </style></head><body>${folhas}
   <script>window.print()<\/script></body></html>`;
 }
-// F1006 · o documento abre num EDITOR: a mesma folha do escritório, editável, com Imprimir no alto (não sai na impressão)
-function editarDocEscritorio(chave, cliId){
-  const c=D.cliPorId.get(cliId); if(!c) return;
-  const d=corpoDoDoc(chave, c, especieDoContrato(c, D.casosDoCliente.get(cliId)||[])); if(!d) return;
-  const w=window.open("","_blank");
-  if(!w) return aviso("O navegador bloqueou a janela — libere os pop-ups deste site");
-  w.document.write(htmlEditorDoc(`${d.rot} — ${c.nome}`, folhaDoc(d, c)));
-  w.document.close();
-}
-function htmlEditorDoc(titulo, folhas){
-  const barra = `<style>.ed-barra{position:sticky;top:0;z-index:1;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;background:#f5f5f2;border-bottom:1px solid #ccc;font:14px system-ui,sans-serif}
-    .ed-barra button{font:inherit;padding:6px 16px;cursor:pointer}section[contenteditable]:focus{outline:none}@media print{.ed-barra{display:none}}</style>
-    <div class="ed-barra"><span>Edite o texto diretamente na folha.</span><button type="button" onclick="window.print()">Imprimir</button></div>`;
-  return htmlImpressao(titulo, folhas).replace("<body>", "<body>" + barra)
-    .split("<section>").join('<section contenteditable="true" spellcheck="true">')
-    .replace("<script>window.print()<\/script>", "");
-}
+// F1006 · o documento abria num editor em janela avulsa; F1359 · abre no gerador do CRM (56-ficha.js), com campos e prévia
+function editarDocEscritorio(chave, cliId){ abrirGeradorDoc(cliId, chave); }
 // F11 · NADA SAI COM LACUNA SEM ALGUÉM SABER
 // Antes, faltando RG e endereço, a procuração imprimia com a linha em branco
 // e ninguém era avisado: o defeito só aparecia na hora da assinatura, com o
@@ -521,6 +577,7 @@ async function guardarDocGerado(cliId, rots, html, falta){
         nome:`Gerado · ${rots.join("; ")}${(falta||[]).length?` (lacunas: ${falta.join(", ")})`:""}`, caminho, tipo:"text/html", tamanho:blob.size})});
     if(an) (D.anexos=D.anexos||[]).unshift(an);
     repintarFicha();
+    return an;
   }catch(e){ aviso("Imprimiu, mas a cópia não ficou guardada em Documentos — tente de novo"); }
 }
 // o PDF assinado entra pelo mesmo caminho, com origem 'assinado'

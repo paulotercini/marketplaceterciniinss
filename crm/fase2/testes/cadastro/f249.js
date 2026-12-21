@@ -136,7 +136,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const abas = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
   const subs = await p.evaluate(() => [...document.querySelectorAll(".sub-menu button")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
   conf(`a ficha mostra só o Cadastro (${abas.join(", ")}) com a Identificação (${subs.join(", ")})`, abas.join() === "Identificação" && subs.join() === "Identificação");
-  conf("F396 · no nível 0 a Identificação só se lê (sem lápis, sem Atualizar e sem Dossiê)", !(await vis(".idf-card .cad-lap")) && !(await vis(".idf-dz-run")) && !(await vis('.cad-mini[onclick^="atualizarDossie"]')));
+  conf("F396 · no nível 0 a Identificação só se lê (sem lápis, sem Atualizar e sem Dossiê)", !(await vis(".idf-card .cad-lap")) && !(await vis(".idf-dz-run")) && !(await vis('.cad-mini[onclick*="Atualizando…"]')));
   const escCad = banco.escritas.length;
   await p.evaluate(id => { editarCad("nome", id); novoTelefone(id); }, cX.id); await p.waitForTimeout(300);
   conf("F396 · o nível 0 não muda o cadastro nem pelo atalho", !(await p.$("#cad-ed")) && !banco.escritas.slice(escCad).some(e => e.t === "clientes"));
@@ -185,7 +185,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const abas2 = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains("mt-ponto"))).map(n => n.textContent).join("").trim()));
   conf(`no nível 2 a ficha mostra Cadastro, Casos, Perícias e Lembretes e nada grava no caso (${abas2.join(", ")})`, abas2[0] === "Identificação" && abas2.slice(1).every(a => /^(Casos|Perícias|Lembretes)/.test(a)) && await p.evaluate(() => !podeGravarCaso()));
   await p.evaluate(() => document.querySelectorAll("details.idf-mais").forEach(d => d.open = true));   // F1167 · dossiê e marcações moram no Mais
-  conf("no nível 2 a Identificação se edita e traz Dossiê e Atualizar", await vis(".idf-card .cad-lap") && await vis(".idf-dz-run") && await vis('.cad-mini[onclick^="atualizarDossie"]'));
+  conf("no nível 2 a Identificação se edita e traz Dossiê e Atualizar", await vis(".idf-card .cad-lap") && await vis(".idf-dz-run") && await vis('.cad-mini[onclick*="Atualizando…"]'));
   await p.evaluate(() => { window._abertas = []; window.open = u => { window._abertas.push(u); return {}; }; });
   await p.click(".idf-dz-run"); await p.waitForTimeout(300);
   conf("o Dossiê abre o Meu INSS e o Emprega Brasil e explica os passos", await p.evaluate(() => _abertas.length === 2 && _abertas[0].includes("meu.inss") && _abertas[1].includes("mte")) && await vis(".dz-passos"));

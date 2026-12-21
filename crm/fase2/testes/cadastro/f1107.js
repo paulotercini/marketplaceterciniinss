@@ -99,7 +99,7 @@ const linhasDe = a => T.andamento_tarefas.filter(t => t.andamento_id === a.id);
   conf("2 · a tarefa da perícia mostra Paulo e Amanda", (await avs(tA1p)) === "PA");
   conf("3 · a tarefa dos honorários mostra somente Marcos, e não a atribuição do caso", (await avs(tA2)) === "M");
   conf("4 · as tarefas seguem a ordem de data, vencida primeiro", (await p.locator(".tq .tq-it:not(.tq-feita)").evaluateAll(x => x.map(e => e.dataset.tq))).join() === [tA3.id, tA1p.id, tA2.id].join());
-  conf("5 · a vencida mostra Vencido há 2 dias", /Vencido há 2 dias/.test(await lin(tA3).innerText()));
+  conf("5 · a vencida mostra vencida há 2 dias", /vencida há 2 dias/.test(await lin(tA3).innerText()));
 
   // 6-9 · Importante na linha, comum a todos
   conf("6 · cada tarefa tem a estrela apagada", await p.locator(".tq .tq-it:not(.tq-feita) .tq-imp[aria-pressed=false]").count() === 3);
@@ -109,7 +109,7 @@ const linhasDe = a => T.andamento_tarefas.filter(t => t.andamento_id === a.id);
   conf("9 · o caso entra na lista Importante pela tarefa marcada", await p.evaluate(id => tarefaImportante(D.casoPorId.get(id)), kA.id));
 
   // 10-11 · Abrir: a atribuição e a estrela são da tarefa
-  await lin(tA1p).locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
+  await lin(tA1p).click(); await p.waitForTimeout(500);
   const marcados = async () => (await p.locator("#pcli [data-pc=tqpara][aria-pressed=true]").evaluateAll(x => x.map(b => b.dataset.id))).sort().join();
   conf("10 · o painel mostra Atribuída a com Paulo e Amanda marcados", /Atribuída a/.test(await p.locator("#pcli").innerText()) && (await marcados()) === [PAULO, AMANDA].sort().join());
   conf("11 · o painel mostra a estrela da tarefa acesa", await p.locator("#pcli [data-pc=tqimp][aria-pressed=true]").count() === 1);
@@ -124,7 +124,7 @@ const linhasDe = a => T.andamento_tarefas.filter(t => t.andamento_id === a.id);
   conf("14 · Marcos recebe o aviso da atribuição", T.mencoes.slice(nM).some(m => m.para_id === MARCOS && /atribuiu a você uma tarefa/.test(m.texto)));
 
   // 15-16 · adiar a tarefa inteira
-  await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
+  await p.locator("#pcli button.pcl-para").first().click(); await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
   const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
   conf("15 · Amanhã muda a data das três linhas da tarefa", linhasDe(aA1).every(t => t.lembrar_em === amanha));
   conf("16 · o cartão mostra a nova data na tarefa", (await lin(tA1p).innerText()).includes(amanha.slice(8, 10) + "/" + amanha.slice(5, 7)));
@@ -142,22 +142,21 @@ const linhasDe = a => T.andamento_tarefas.filter(t => t.andamento_id === a.id);
 
   // 21-23 · responder sem concluir e concluir para todos
   const resta = linhasDe(aA1)[0];
-  await p.locator("#pcli .pcl-rsp-bt").click(); await p.fill("#pcli .pcl-rsp-tx", "Perícia agendada; laudos pedidos ao ortopedista.");
+  await p.fill("#pcli .pcl-rsp-tx", "Perícia agendada; laudos pedidos ao ortopedista.");
   let n = T.andamentos.length;
-  await p.locator("#pcli .pcl-rsp button", { hasText: "Anotar" }).click(); await p.waitForTimeout(500);
+  await p.locator("#pcli [data-pc=resp-anotar]").click(); await p.waitForTimeout(700);
   conf("21 · Responder/Anotar liga a resposta à anotação e mantém a tarefa aberta", T.andamentos.slice(n).some(a => a.responde_a === aA1.id) && !resta.concluida_em);
   await p.locator("#pcli [data-pc=tqpara][data-id=\"" + PAULO + "\"]").click(); await p.waitForTimeout(500);   // Paulo volta à tarefa
-  if(!(await p.locator("#pcli .pcl-rsp-tx").isVisible())) await p.locator("#pcli .pcl-rsp-bt").click();
   await p.fill("#pcli .pcl-rsp-tx", "Laudos juntados.");
-  await p.locator("#pcli .pcl-rsp button", { hasText: "Concluir" }).click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(800);   // F1259 · janela do próximo passo, sem data
+  await p.locator("#pcli .pcl-tf [data-pc=concluir]").click(); await p.waitForSelector("#pcm-ok"); await p.click("#pcm-ok"); await p.waitForTimeout(800);   // F1259 · janela do próximo passo, sem data
   conf("22 · Concluir conclui a tarefa para Paulo e Marcos", linhasDe(aA1).length === 2 && linhasDe(aA1).every(t => !!t.concluida_em));
   conf("23 · o cartão passa a 2 tarefas pendentes", await p.locator(".tq .tq-it:not(.tq-feita)").count() === 2);
   await p.locator(".tq-rod .tq-link").click(); await p.waitForTimeout(200);
-  await p.locator(".tq-it.tq-feita button", { hasText: "Desfazer" }).first().click(); await p.waitForTimeout(600);
+  await p.locator(".tq-it.tq-feita .tq-ok.feito").first().click(); await p.waitForTimeout(600);
   conf("24 · Desfazer reabre a tarefa para os dois", linhasDe(aA1).every(t => !t.concluida_em));
 
   // 25 · a outra tarefa tem atribuição própria
-  await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tA2.id}"] button`, { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
+  await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tA2.id}"]`).click(); await p.waitForTimeout(500);
   conf("25 · a tarefa dos honorários abre com somente Marcos marcado", (await marcados()) === MARCOS);
   await p.locator("#pcli [data-pc=fechar]").click(); await p.waitForTimeout(300);
 

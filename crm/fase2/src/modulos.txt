@@ -58,4 +58,7 @@ js/52-anotacao.js
 js/53-config.js
 js/54-honorarios.js
 js/55-portais.js
+js/56-ficha.js
+js/57-atendimento.js
+js/58-ficha.js
 html/fim.html

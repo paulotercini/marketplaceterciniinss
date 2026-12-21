@@ -39,12 +39,13 @@ def test_anotacao_nao_vira_tarefa_propria_e_data_mais_proxima():
 
 
 def test_remarcadas_leva_data_do_crm_ao_todo(monkeypatch):
-    chamadas = []
+    chamadas, origens = [], []
     sub = {"id": "s1", "caso_id": "c1", "lembrar_em": "2026-12-15", "todo_lembrar": "2026-12-10",
            "casos": {"id": "c1", "prazo": "2026-12-10", "todo_task_id": "T", "origem_lista": "L"}}
 
-    def rest(metodo, caminho, corpo=None, prefer=None):
+    def rest(metodo, caminho, corpo=None, prefer=None, origem=None):
         chamadas.append((metodo, caminho, corpo))
+        if origem: origens.append((caminho, origem))
         if metodo == "GET" and "todo_lembrar=not.is.null" in caminho:
             return [sub, {**sub, "id": "s2", "todo_lembrar": "2026-12-15"}]   # s2 igual: fica de fora
         if metodo == "GET":
@@ -60,6 +61,7 @@ def test_remarcadas_leva_data_do_crm_ao_todo(monkeypatch):
     assert g.feitos == [("PATCH", "/me/todo/lists/lid/tasks/T", {"dueDateTime": p._due("2026-12-15")})]
     assert ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2026-12-15", "prazo": "2026-12-15"}) in chamadas
     assert ("PATCH", "/rest/v1/andamento_tarefas?id=eq.s1", {"todo_lembrar": "2026-12-15"}) in chamadas
+    assert origens == [("/rest/v1/casos?id=eq.c1", "ponte")]   # F1338 · apenas a data calculada leva o cabeçalho
 
 
 def test_prazos_do_crm(monkeypatch):
@@ -67,7 +69,7 @@ def test_prazos_do_crm(monkeypatch):
     casos = [{"id": "c1", "prazo": "2026-12-17", "todo_prazo": "2026-12-14", "todo_task_id": "T", "origem_lista": "L"},
              {"id": "c2", "prazo": "2026-12-20", "todo_prazo": "2026-12-20", "todo_task_id": "U", "origem_lista": "L"}]
 
-    def rest(metodo, caminho, corpo=None, prefer=None):
+    def rest(metodo, caminho, corpo=None, prefer=None, origem=None):
         chamadas.append((metodo, caminho, corpo))
         if metodo == "GET":
             assert "prazo=gte.2026-12-12" in caminho and "fase=neq.encerrado" in caminho
@@ -89,7 +91,7 @@ def test_lembretes_do_crm(monkeypatch):
     lembs = [{"id": "l1", "proximo_em": "2027-01-25", "todo_prazo": "2026-12-12", "todo_task_id": "T"},
              {"id": "l2", "proximo_em": "2027-02-01", "todo_prazo": "2027-02-01", "todo_task_id": "U"}]
 
-    def rest(metodo, caminho, corpo=None, prefer=None):
+    def rest(metodo, caminho, corpo=None, prefer=None, origem=None):
         chamadas.append((metodo, caminho, corpo))
         if metodo == "GET":
             return lembs
@@ -128,7 +130,7 @@ def test_caso_e_lembrete(monkeypatch):
     lembs = [{"id": "l1", "cliente_id": "A", "proximo_em": "2026-12-12"},
              {"id": "l2", "cliente_id": "B", "proximo_em": "2026-12-12"}]
 
-    def rest(metodo, caminho, corpo=None, prefer=None):
+    def rest(metodo, caminho, corpo=None, prefer=None, origem=None):
         chamadas.append((metodo, caminho, corpo))
         if metodo == "GET":
             return casos if "/casos?" in caminho else lembs
@@ -138,3 +140,27 @@ def test_caso_e_lembrete(monkeypatch):
     assert [c for c in chamadas if c[0] == "PATCH"] == [
         ("PATCH", "/rest/v1/lembretes?id=eq.l1", {"proximo_em": "2027-01-25"}),
         ("PATCH", "/rest/v1/casos?id=eq.c1", {"todo_prazo": "2027-01-25"})]
+
+
+def test_f1338_seta_e_origem(monkeypatch):
+    # as iniciais de quem faz a tarefa vão ao histórico do To Do; sem ninguém, a linha fica como antes
+    assert p.seta(["A", "M"]) == " → A, M"
+    assert p.seta([]) == "" and p.seta(None) == ""
+    # apenas a data calculada pela ponte leva x-crm-origem: ponte; as demais escritas seguem sem o cabeçalho
+    vistos = {}
+
+    class R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b""
+
+    def abrir(req, timeout=0):
+        vistos.update({k.lower(): v for k, v in req.header_items()})
+        return R()
+    monkeypatch.setenv("SUPABASE_URL", "https://ficticio.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "eyJficticio")
+    monkeypatch.setattr(p.urllib.request, "urlopen", abrir)
+    p._rest("PATCH", "/rest/v1/casos?id=eq.x", {"todo_prazo": "2026-12-18"})
+    assert "x-crm-origem" not in vistos
+    p._rest("PATCH", "/rest/v1/casos?id=eq.x", {"todo_prazo": "2026-12-18"}, origem="ponte")
+    assert vistos.get("x-crm-origem") == "ponte"

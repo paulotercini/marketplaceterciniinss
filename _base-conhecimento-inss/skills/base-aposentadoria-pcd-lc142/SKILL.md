@@ -79,6 +79,8 @@ Regra da LC 142. Com DER após 13/11/2019, média aritmética simples de 100% do
 
 Exceção. Em aposentadoria por idade PCD, 70% da média + 1% por grupo de 12 contribuições mensais, até o máximo de 30% (art. 8º, II, da LC 142/2013; verificar regra vigente) (auditoria 03/10/2026).
 
+Controvérsia pendente no STF. O Tema 1497/STF (RE 1.597.638, Rel. Min. Nunes Marques, repercussão geral reconhecida, mérito pendente) decidirá o cálculo da aposentadoria PCD após a EC 103/2019, inclusive a aplicação do art. 8º da LC 142/2013 e da média dos 80% maiores salários. Em caso com DER posterior a 13/11/2019, pedir o cálculo pela média dos 80% maiores como pedido principal e informar o sobrestamento possível [NÃO CONFIRMADO na página oficial; localizado no MCP superiores] (auditoria 12/12/2026).
+
 ## Conversão de tempo
 
 Tempo PCD pode ser convertido em tempo comum. Fatores variáveis conforme grau e gênero. A conversão inversa (comum em PCD) também é admitida, com fator redutor (LC 142, art. 7º; Decreto 3.048/99, art. 70-E, linhas "De 30" e "De 35", e §2º) (auditoria 03/10/2026).

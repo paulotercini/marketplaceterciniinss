@@ -131,7 +131,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
   // reagenda e não troca o que a equipe escreveu.
   // Essas decisões ficam com quem é gente.
   const robo = eu.papel === "assistente_ia";
-  const server = new McpServer({ name: "crm-tercini", version: "0.10.0" });
+  const server = new McpServer({ name: "crm-tercini", version: "0.13.0" });
   const leitura = { readOnlyHint: true, openWorldHint: false };
   const escrita = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
   let cols: Map<string, any> | null = null;
@@ -214,13 +214,13 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     annotations: leitura,
   }, async ({ caso_id, limite, busca }) => {
     const filtro = busca ? `&texto=ilike.*${enc(busca)}*` : "";
-    const as = await db(`andamentos?select=criado_em,origem,autor_id,texto,vale_ate,validade&caso_id=eq.${caso_id}&excluir=is.false${filtro}&order=criado_em.desc&limit=${limite}`);
+    const as = await db(`andamentos?select=id,criado_em,origem,autor_id,texto,vale_ate,validade&caso_id=eq.${caso_id}&excluir=is.false${filtro}&order=criado_em.desc&limit=${limite}`);
     const out = [];
     // F1258 · o fato do Indicar vale até uma data ou até o próximo andamento do portal: a leitura diz isso, e não o dá como atual
     const vale = (a: { vale_ate?: string | null; validade?: string | null }) => a.vale_ate
       ? (Date.parse(a.vale_ate) <= Date.now() ? "vencido" : `vale até ${new Date(Date.parse(a.vale_ate) - 1).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`)
       : a.validade === "situacao" ? "vale até chegar andamento novo do portal" : "";
-    for (const a of as) out.push({ em: new Date(a.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
+    for (const a of as) out.push({ anotacao_id: a.id, em: new Date(a.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
       fonte: a.origem || "app", autor: await nomeCol(a.autor_id), texto: a.texto, ...(vale(a) ? { validade: vale(a) } : {}) });
     return texto(out.length ? out : "Nenhuma anotação neste caso" + (busca ? ` com "${busca}".` : "."));
   });
@@ -364,6 +364,58 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }));
   });
 
+  // F1372 · a avaliação do dia (Claude Duet, rotina matinal) numa chamada só: antes ela chamava agenda e, por caso,
+  // anotacoes_caso, tarefas_caso, novidades e WhatsApp (40 a 50 chamadas por hora, 546 por limite do worker)
+  server.registerTool("tarefas_do_dia", {
+    title: "Tarefas do dia, com o contexto de cada caso",
+    description: "Para avaliar o dia: as tarefas de hoje (e as vencidas) agrupadas por caso, cada caso com etapa, as 3 últimas anotações, os movimentos dos portais dos últimos 3 dias, as outras tarefas abertas e a última mensagem do WhatsApp do cliente. Substitui chamar agenda, anotacoes_caso, tarefas_caso e novidades caso a caso.",
+    inputSchema: z.object({
+      quem: z.string().default("eu").describe("'eu', 'todos' ou o nome ou a inicial de um colaborador"),
+      incluir_vencidas: z.boolean().default(true),
+      limite: z.number().int().min(1).max(60).default(40).describe("quantos casos, os mais antigos primeiro"),
+    }),
+    annotations: leitura,
+  }, async ({ quem, incluir_vencidas, limite }) => {
+    const hj = hojeSP(), de = incluir_vencidas ? somaDias(hj, -60) : hj;
+    let col: string | null = eu.id;
+    if (quem === "todos") col = null;
+    else if (quem !== "eu") { const alvo = await acharCol(quem); if (!alvo) return texto(`Não achei colaborador "${quem}".`); col = alvo.id; }
+    const tfs = await db(`andamento_tarefas?select=id,caso_id,andamento_id,colaborador_id,lembrar_em,natureza,papel&concluida_em=is.null&lembrar_em=gte.${de}&lembrar_em=lte.${hj}${col ? `&colaborador_id=eq.${col}` : ""}&order=lembrar_em&limit=300`);
+    const pzs = (await planejado(de, hj, col)).filter((k: any) => k.caso_id);
+    const porCaso = new Map<string, any[]>();
+    const textos = tfs.length ? new Map((await db(`andamentos?select=id,texto&id=in.${lista(tfs.map((t: any) => t.andamento_id))}`)).map((a: any) => [a.id, a.texto])) : new Map();
+    for (const t of tfs) (porCaso.get(t.caso_id) || porCaso.set(t.caso_id, []).get(t.caso_id)!).push({ tarefa_id: t.id, data: t.lembrar_em,
+      quem: await nomeCol(t.colaborador_id), tipo: t.papel === "revisa" ? "revisar" : t.natureza === "fatal" ? "PRAZO FATAL" : (t.natureza || "compromisso"),
+      o_que: String(textos.get(t.andamento_id) || "").slice(0, 400) });
+    for (const k of pzs) (porCaso.get(k.caso_id) || porCaso.set(k.caso_id, []).get(k.caso_id)!).push({ data: k.data, tipo: k.tipo, quem: k.quem, o_que: k.o_que || "" });
+    if (!porCaso.size) return texto("Nenhuma tarefa para hoje" + (incluir_vencidas ? " nem vencida." : "."));
+    const ids = [...porCaso.keys()].sort((a, b) => Math.min(...porCaso.get(a)!.map((i) => Date.parse(i.data))) - Math.min(...porCaso.get(b)!.map((i) => Date.parse(i.data)))).slice(0, limite);
+    const casos = new Map((await db(`casos?select=id,cliente_id,titulo,especie,fase,etapa,processo,nb&id=in.${lista(ids)}`)).map((k: any) => [k.id, k]));
+    const clientes = await clientesDe([...casos.values()].map((k: any) => k.cliente_id));
+    const notas = await db(`andamentos?select=caso_id,criado_em,origem,autor_id,texto&caso_id=in.${lista(ids)}&excluir=is.false&order=criado_em.desc&limit=${ids.length * 12}`);   // shortcut: lote único; caso com muitas notas recentes pode tomar a cota de outro, passar a uma consulta por caso se faltar
+    const abertas = await db(`andamento_tarefas?select=caso_id,andamento_id,lembrar_em&caso_id=in.${lista(ids)}&concluida_em=is.null&lembrar_em=gt.${hj}&order=lembrar_em`);
+    const cliIds = [...new Set([...casos.values()].map((k: any) => k.cliente_id))];
+    const zaps = cliIds.length ? await db(`zap_conversas?select=cliente_id,ultima_em,ultimo_texto,nao_lidas&cliente_id=in.${lista(cliIds)}&order=ultima_em.desc.nullslast`).catch(() => []) : [];
+    const desde3 = Date.now() - 3 * 864e5;
+    const out = [];
+    for (const id of ids) {
+      const k: any = casos.get(id) || {}, ns = notas.filter((a: any) => a.caso_id === id);
+      const z = zaps.find((c: any) => c.cliente_id === k.cliente_id);
+      const equipe = [];
+      for (const a of ns.filter((a: any) => !["pje", "pat", "crps"].includes(a.origem)).slice(0, 3))
+        equipe.push({ em: br(String(a.criado_em).slice(0, 10)), autor: await nomeCol(a.autor_id), texto: String(a.texto).slice(0, 400) });
+      out.push({ caso_id: id, cliente: clientes.get(k.cliente_id) || "", cliente_id: k.cliente_id, caso: k.titulo || "", especie: k.especie || undefined,
+        fase: k.fase, etapa: k.etapa || undefined, processo: k.processo || undefined, nb: k.nb || undefined,
+        hoje: porCaso.get(id)!.map((i) => ({ ...i, data: br(i.data), vencida: i.data < hj || undefined })),
+        ultimas_anotacoes: equipe,
+        portais_3_dias: ns.filter((a: any) => ["pje", "pat", "crps"].includes(a.origem) && Date.parse(a.criado_em) >= desde3)
+          .map((a: any) => ({ em: br(String(a.criado_em).slice(0, 10)), fonte: a.origem, texto: String(a.texto).slice(0, 300) })),
+        outras_tarefas_abertas: [...new Set(abertas.filter((t: any) => t.caso_id === id).map((t: any) => br(t.lembrar_em)))],
+        whatsapp: z ? { ultima_em: z.ultima_em ? br(String(z.ultima_em).slice(0, 10)) : undefined, ultimo_texto: String(z.ultimo_texto || "").slice(0, 200), nao_lidas: z.nao_lidas || undefined } : undefined });
+    }
+    return texto({ hoje: br(hj), casos: out, ...(porCaso.size > ids.length ? { faltam: porCaso.size - ids.length } : {}) });
+  });
+
   server.registerTool("equipe", {
     title: "Equipe do escritório",
     description: "Os colaboradores ativos, com a inicial usada nas tarefas e o cargo.",
@@ -406,9 +458,10 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       texto: z.string().min(3).max(4000),
       importante: z.boolean().default(false),
       urgente: z.boolean().default(false),
+      ao_todo: z.boolean().default(true).describe("false para registro de rotina (avaliação do dia, vigia): fica no CRM e não vai ao topo da tarefa do To Do"),
     }),
     annotations: escrita,
-  }, async ({ caso_id, cliente_id, texto: txt, importante, urgente }) => {
+  }, async ({ caso_id, cliente_id, texto: txt, importante, urgente, ao_todo }) => {
     if (!caso_id) {
       if (!cliente_id) return texto("Informe caso_id ou cliente_id; nada foi gravado.");
       const c = await anotarNaFicha(cliente_id, { texto: txt.trim(), ...(importante ? { importante } : {}), ...(urgente ? { urgente } : {}) });
@@ -419,7 +472,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (!k) return texto("Caso não encontrado; nada foi gravado.");
     if (cliente_id && cliente_id !== k.cliente_id) return texto("O caso não é desse cliente; nada foi gravado.");
     // F1205 · nota ditada pelo colaborador ao conector vai ao To Do como a do Escrever (F1032); registros automáticos não
-    await anotar(caso_id, txt, { importante, urgente, ao_todo: true });
+    await anotar(caso_id, txt, { importante, urgente, ao_todo });   // F1372 · registro de rotina não vai ao To Do
     return texto(`Anotação gravada no caso "${k.titulo}" de ${k.cliente}, em nome de ${eu.nome}.`);
   });
 
@@ -487,7 +540,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
 
   server.registerTool("criar_tarefa", {
     title: "Criar tarefa no caso ou na ficha",
-    description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'. Se a tarefa nova substitui outra aberta do caso (nova versão, novo pedido sobre o mesmo assunto), informe substitui com o tarefa_id da antiga (tarefas_caso): a antiga recebe baixa e não fica ao lado da nova.",
+    description: "Cria uma tarefa num caso: grava o texto como anotação e põe na agenda de cada responsável na data indicada, com um revisor opcional. Quem cria fica registrado como autor e como quem atribuiu. Responsáveis e revisor pelo nome, pela inicial ou 'eu'. Se a tarefa nova substitui outra aberta do caso (nova versão, novo pedido sobre o mesmo assunto), informe substitui com o tarefa_id da antiga (tarefas_caso): a antiga recebe baixa e não fica ao lado da nova. Para a tarefa que nasce de uma anotação (o + Tarefa do CRM), informe anotacao_id (de anotacoes_caso): a tarefa fica como resposta '↳' sob ela.",
     inputSchema: z.object({
       caso_id: ID.optional(),
       cliente_id: ID.optional().describe("cliente sem caso: a tarefa fica pendente nas anotações da ficha"),
@@ -497,12 +550,16 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       revisor: z.string().optional().describe("quem revisa: nome ou inicial"),
       natureza: z.enum(["compromisso", "lembrete"]).default("compromisso"),
       substitui: ID.optional().describe("tarefa_id da tarefa aberta do mesmo caso que esta substitui; a antiga recebe baixa"),
+      anotacao_id: ID.optional().describe("anotacao_id (de anotacoes_caso) a que a tarefa responde: nasce como '↳' sob essa anotação, como o + Tarefa do CRM"),
+      importante: z.boolean().default(false).describe("marca a tarefa com a estrela Importante para quem faz"),
     }),
     annotations: escrita,
-  }, async ({ caso_id, cliente_id, o_que, data, para, revisor, natureza, substitui }) => {
+  }, async ({ caso_id, cliente_id, o_que, data, para, revisor, natureza, substitui, anotacao_id, importante }) => {
     const dia = isoDe(data);
     if (!dia) return texto(`Data "${data}" inválida; use AAAA-MM-DD ou DD/MM/AAAA. Nada foi gravado.`);
     if (dia < hojeSP()) return texto(`A data ${br(dia)} já passou. Nada foi gravado.`);
+    // F1372 · a avaliação do dia de 17/12 criou "URGENTE, hoje cedo" para 21/12: o texto e a data têm de dizer o mesmo
+    if (dia > hojeSP() && /\b(hoje|urgente)\b/i.test(o_que)) return texto(`O texto diz "hoje" ou "urgente", mas a data é ${br(dia)}. Use a data de hoje ou tire a palavra. Nada foi gravado.`);
     const execs: any[] = [];
     for (const q of para) {
       const c = await acharCol(q);
@@ -513,6 +570,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (revisor && !rev) return texto(`Não achei colaborador ativo "${revisor}" para revisar. Nada foi gravado.`);
     if (!caso_id) {   // F1164 · sem caso: nota pendente da ficha com data e atribuídos, como a do Escrever
       if (!cliente_id) return texto("Informe caso_id ou cliente_id; nada foi gravado.");
+      if (anotacao_id) return texto("anotacao_id exige o caso_id da anotação; nada foi gravado.");
       const ids = [...execs.map((c) => c.id), ...(rev && !execs.some((x) => x.id === rev.id) ? [rev.id] : [])];
       const c = await anotarNaFicha(cliente_id, { texto: o_que.trim(), pendente: true, lembrar_em: dia, atribuidos: ids });
       if (!c) return texto("Cliente não encontrado; nada foi gravado.");
@@ -526,13 +584,24 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     if (substitui && !velha) return texto("A tarefa a substituir não está aberta neste caso (confira o tarefa_id em tarefas_caso). Nada foi gravado.");
     if (velha?.natureza === "fatal") return texto("Prazo fatal não é substituído por aqui; dê a baixa dele pelo CRM. Nada foi gravado.");
     if (velha && robo && velha.atribuido_por !== eu.id) return texto("Nesta conta só se substitui tarefa criada por ela mesma. Nada foi gravado.");
-    const a = await anotar(caso_id, o_que, { ao_todo: true });
-    const linhas = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
-      lembrar_em: dia, natureza, papel: "executa" }));
+    // F1342 · + Tarefa no conector: o "↳" responde à anotação; todo_sync verdadeiro como no CRM (a ponte leva a linha ao To Do)
+    const mae = anotacao_id ? (await db(`andamentos?select=id,caso_id&id=eq.${anotacao_id}&excluir=is.false`))[0] : null;
+    if (anotacao_id && mae?.caso_id !== caso_id) return texto("A anotação não é deste caso (confira o anotacao_id em anotacoes_caso). Nada foi gravado.");
+    const a = mae ? await anotar(caso_id, `↳ ${o_que.trim()}`, { responde_a: mae.id, todo_sync: true }) : await anotar(caso_id, o_que, { ao_todo: true });
+    const linhas: Record<string, unknown>[] = execs.map((c) => ({ andamento_id: a.id, caso_id, colaborador_id: c.id, atribuido_por: eu.id,
+      lembrar_em: dia, natureza, papel: "executa", caminho: "conector", ...(importante ? { importante } : {}) }));
     if (rev && !execs.some((x) => x.id === rev.id))
-      linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa" });
-    try { await db("andamento_tarefas", linhas); }
-    catch (e) { return texto(`A anotação foi gravada, mas a tarefa não entrou na agenda (${(e as Error).message}). Crie a tarefa pelo CRM.`); }
+      linhas.push({ andamento_id: a.id, caso_id, colaborador_id: rev.id, atribuido_por: eu.id, lembrar_em: dia, natureza, papel: "revisa", caminho: "conector", ...(importante ? { importante } : {}) });   // as linhas do lote têm as mesmas chaves (PostgREST)
+    // F1342 · o caminho conta o uso das tarefas; banco ainda sem a coluna (a migração sobe junto), grava sem ele
+    try { await db("andamento_tarefas", linhas).catch((e: Error) => {
+      if (!/PGRST204|42703|does not exist|schema cache/i.test(String(e?.message ?? e))) throw e;
+      return db("andamento_tarefas", linhas.map(({ caminho: _c, ...l }) => l));
+    }); }
+    catch (e) {
+      // F1342 · o "↳" nasceu só para a tarefa: sem ela, sai também (como no CRM), para o "Crie pelo CRM" não deixar um "↳" órfão
+      if (mae) { await db(`andamentos?id=eq.${a.id}`, {}, "DELETE").catch(() => null); return texto(`A tarefa não entrou na agenda (${(e as Error).message}); nada foi gravado. Crie a tarefa pelo CRM.`); }
+      return texto(`A anotação foi gravada, mas a tarefa não entrou na agenda (${(e as Error).message}). Crie a tarefa pelo CRM.`);
+    }
     let fim = "";
     if (velha) {   // todas as linhas da tarefa antiga (uma por atribuído)
       const agora = new Date().toISOString();
@@ -543,7 +612,7 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     }
     const outras = [...new Map(abertas.filter((t: any) => t.andamento_id !== velha?.andamento_id).map((t: any) => [t.andamento_id, t.lembrar_em])).values()];
     if (outras.length) fim += ` O caso segue com ${outras.length} outra(s) tarefa(s) aberta(s) (${outras.map((d) => br(String(d))).join(", ")}); se esta substitui alguma delas, dê baixa na antiga.`;
-    return texto(`Tarefa criada no caso "${k.titulo}" de ${k.cliente} para ${br(dia)}: ${execs.map((c) => c.nome).join(", ")}`
+    return texto(`Tarefa criada no caso "${k.titulo}" de ${k.cliente} para ${br(dia)}${mae ? ", em resposta à anotação" : ""}: ${execs.map((c) => c.nome).join(", ")}`
       + (rev && !execs.some((x) => x.id === rev.id) ? `, com revisão de ${rev.nome}` : "") + `. Atribuída por ${eu.nome}.` + fim);
   });
 
@@ -886,6 +955,43 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
       aviso: r.docs.length ? undefined : "Nenhum documento guardado no CRM para este caso; os documentos do cliente ficam na pasta do Drive." });
   });
 
+  // F1374/F1375 · a pasta do cliente no Google Drive, pelo leitor do Drive (drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e
+  // DRIVE_LEITOR_TOKEN do projeto): o Claude do CRM lê CNIS, PPP e laudos sem ninguém baixar arquivo (Paulo, 19.12)
+  server.registerTool("documentos_drive", {
+    title: "Documentos da pasta do Drive",
+    description: "Lê a pasta do cliente no Google Drive (\"Nome #CPF\" e subpastas, apenas PDF). Informe caso_id ou cliente_id. Três modos: listar=true devolve todos os arquivos com id, subpasta e data, sem texto; arquivos=[ids da listagem] lê esses arquivos por inteiro (OCR, até 40 mil caracteres somados); sem os dois, lê 6 arquivos, primeiro os cujo nome contém alguma palavra de 'assunto', 4 mil caracteres de cada. Para parecer, liste e depois leia os que importam. A leitura pode levar mais de um minuto.",
+    inputSchema: z.object({ caso_id: ID.optional(), cliente_id: ID.optional(),
+      listar: z.boolean().default(false),
+      arquivos: z.array(z.string().regex(/^[\w-]{10,}$/)).max(10).default([]).describe("ids de arquivo devolvidos por listar"),
+      assunto: z.string().max(200).default("").describe("palavras do nome do arquivo, ex.: cnis ppp laudo") }),
+    annotations: leitura,
+  }, async ({ caso_id, cliente_id, listar, arquivos, assunto }) => {
+    const url = Deno.env.get("DRIVE_LEITOR_URL") || "", token = Deno.env.get("DRIVE_LEITOR_TOKEN") || "";
+    if (!url || !token) return texto("O leitor do Drive não está configurado neste conector.");
+    let cid = cliente_id;
+    if (!cid && caso_id) cid = (await db(`casos?select=cliente_id&id=eq.${caso_id}`))[0]?.cliente_id;
+    if (!cid) return texto("Informe caso_id ou cliente_id de um caso existente.");
+    const [c] = await db(`clientes?select=nome,cpf&id=eq.${cid}`);
+    if (!c) return texto("Cliente não encontrado.");
+    const prioridade = assunto.toLowerCase().split(/[^a-z0-9à-ú]+/).filter((w) => w.length > 1).join("|");
+    try {
+      const r = await fetch(url, { method: "POST", redirect: "follow", signal: AbortSignal.timeout(120000),
+        body: JSON.stringify({ token, cpf: c.cpf || "", nome: c.nome || "", prioridade, ...(listar ? { listar: true } : arquivos.length ? { ids: arquivos } : {}) }) });
+      const d = await r.json();
+      if (d?.erro) return texto(`O leitor do Drive recusou: ${d.erro}`);
+      if (!d?.pasta) return texto("Pasta do cliente não localizada no Drive (padrão \"Nome #CPF\").");
+      if (listar) {
+        if (!Array.isArray(d.arquivos)) return texto("O leitor do Drive instalado é a versão antiga, sem listagem; use 'assunto'.");
+        return texto(`Pasta do Drive: ${d.pasta} · ${d.arquivos.length} PDF(s)\n`
+          + d.arquivos.map((x: any) => `id:${x.id} · ${x.subpasta ? x.subpasta + "/" : ""}${x.nome} · ${br(x.modificado)}`).join("\n"));
+      }
+      const docs = Array.isArray(d.documentos) ? d.documentos : [];
+      if (!docs.length) return texto(arquivos.length ? "Nenhum dos arquivos pedidos está na pasta deste cliente." : `Pasta "${d.pasta}" sem PDF legível.`);
+      return texto(`Pasta do Drive: ${d.pasta} · ${docs.length} documento(s)\n\n`
+        + docs.map((x: any) => `### ${x.nome} (modificado em ${br(x.modificado)})\n${x.texto}`).join("\n\n"));
+    } catch (e) { return texto(`O leitor do Drive não respondeu: ${String(e).slice(0, 150)}`); }
+  });
+
   server.registerTool("ler_documento", {
     title: "Ler documento do caso",
     description: "Lê um documento listado por documentos_caso. PDF com texto volta como texto (em partes de 40 mil caracteres; use 'inicio' para continuar); imagem volta como imagem. PDF digitalizado sem camada de texto não é lido aqui.",
@@ -1160,6 +1266,14 @@ export function criarServidor(db: Banco, eu: { id: string; nome: string; papel?:
     description: "Confere os casos com decisão escrita nas anotações e resultado vazio, e preenche com a sua confirmação.",
     argsSchema: z.object({ quantos: z.string().default("10") }) },
     ({ quantos }) => prompt(`Use casos_com_decisao_sem_resultado do CRM Tercini com limite=${Number(quantos) || 10}. Para cada caso, leia o trecho e, se preciso, anotacoes_caso com busca "deferid" ou "indeferid". Proponha o resultado (deferido, indeferido, acordo ou desistencia) e a data da decisão, indicando a anotação que sustenta cada proposta, e marque como duvidoso o que não for inequívoco. Só grave com atualizar_caso, informando o motivo, depois que eu confirmar cada um.`));
+  // F1372 · o roteiro da avaliação do dia pedida ao Claude Duet (ou à rotina matinal)
+  server.registerPrompt("avaliacao_do_dia", { title: "Avaliação das tarefas do dia",
+    description: "Avalia as tarefas de hoje e as vencidas, caso a caso, e deixa no CRM uma providência por caso, sem duplicar." },
+    () => prompt("Use o CRM Tercini. 1) Chame tarefas_do_dia uma vez (quem='eu'); só abra anotacoes_caso, documentos_caso ou ler_conversa_whatsapp do caso em que o contexto devolvido não bastar. "
+      + "2) Para cada caso, decida: nada a fazer (não grave nada), ou uma providência. A providência vai numa ÚNICA criar_tarefa com substitui = o tarefa_id da tarefa de hoje que ela resolve, "
+      + "texto que comece pelo nome do cliente e diga o fato, a fonte (data e documento) e o passo a passo; data de hoje se o texto disser hoje ou urgente. "
+      + "Não grave anotação separada com o mesmo conteúdo; se precisar registrar um fato sem providência, use registrar_anotacao com ao_todo=false. "
+      + "3) Não conclua nem reagende tarefa sem me perguntar. 4) No fim, responda com os casos em que gravou algo, os que exigem decisão minha e os que ficaram como estavam."));
   server.registerPrompt("agenda_da_equipe", { title: "Agenda da equipe",
     description: "A carga de tarefas de cada colaborador na semana, com o que está vencido.",
     argsSchema: z.object({ dias: z.string().default("7") }) },
@@ -1211,6 +1325,9 @@ export async function atender(req: Request, base = URL_SB, chave = ANON): Promis
   const db = bancoDe(token, base, chave);
   const [eu] = await db(`colaboradores?select=id,nome,ativo,papel&auth_id=eq.${user.id}`).catch(() => []);
   if (!eu || eu.ativo === false) return json({ error: "forbidden", error_description: "só colaborador ativo do escritório" }, 403, cors);
+  // F1372 · o log de borda não diz qual ferramenta foi chamada: sem isso não se mede uma avaliação do dia
+  if (req.method === "POST") req.clone().json().then((b: any) => { for (const m of Array.isArray(b) ? b : [b])
+    if (m?.method === "tools/call") console.log(JSON.stringify({ mcp: m.params?.name, quem: eu.nome, conector: sufixo || "/" })); }).catch(() => null);
   const resp = await createMcpHandler(() => criarServidor(db, eu)).fetch(req);
   const h = new Headers(resp.headers); for (const [k, v] of Object.entries(cors)) h.set(k, v);
   return new Response(resp.body, { status: resp.status, headers: h });

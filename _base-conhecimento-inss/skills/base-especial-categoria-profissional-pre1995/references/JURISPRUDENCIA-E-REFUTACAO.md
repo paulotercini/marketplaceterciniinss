@@ -4,7 +4,7 @@
 
 ### Súmula 198 TFR
 
-Categoria profissional.
+Súmula 198/TFR: "Atendidos os demais requisitos, é devida a aposentadoria especial, se perícia judicial constata que a atividade exercida pelo segurado é perigosa, insalubre ou penosa, mesmo não inscrita em Regulamento." Fundamenta o caráter exemplificativo do rol e exige prova pericial. O enquadramento por categoria profissional até 28/04/1995 decorre dos Decretos 53.831/64 e 83.080/79, e não desta súmula (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -16,11 +16,11 @@ Fonte oficial em https://www.stj.jus.br
 
 ### Tema 174 TNU
 
-Metodologia.
+Trata exclusivamente da metodologia de aferição do agente ruído (NHO-01 ou NR-15 a partir de 19/11/2003, com a técnica e a norma no PPP); não se aplica a este agente e não deve ser citado nesta matéria (auditoria 12/12/2026).
 
 ### Tema 694 STJ
 
-Conversão.
+Trata do limite de ruído de 90 dB entre 06/03/1997 e 18/11/2003, sem aplicação retroativa dos 85 dB do Decreto 4.882/2003 (REsp 1.398.260/PR, j. 14/05/2014). Não trata de conversão nem de enquadramento por categoria profissional; não citar nesta matéria (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, STJ-TEMA-694].
 
 ## 2. Marco legislativo
 
@@ -46,7 +46,7 @@ Fonte oficial em https://www.planalto.gov.br
 
 Argumento adversário. Forma.
 
-Refutação. Súmula 198 TFR para período pré-1995.
+Refutação. Até 28/04/1995, o enquadramento por categoria profissional decorre dos Decretos 53.831/64 e 83.080/79, que presumem a exposição pela categoria; a Súmula 198/TFR serve à atividade não prevista em regulamento, constatada por perícia judicial (auditoria 12/12/2026).
 
 ### Argumento 2 — Categoria deve constar literalmente
 
@@ -134,4 +134,4 @@ Acompanhar Súmula 198 TFR.
 
 Revalidar o marco da Lei 9.032/95.
 
-Monitorar Tema 174 TNU.
+Retirado o monitoramento do Tema 174 TNU, que está julgado (PEDILEF 0505614-83.2017.4.05.8300/PE, tese com redação fixada nos embargos de declaração de 21/03/2019) (auditoria 12/12/2026).

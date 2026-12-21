@@ -84,17 +84,20 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     return { p, ctx };
   };
   const aba = async (p, n) => { await p.evaluate(n => { abaAtiva = n; repintarFicha(); }, n); await p.waitForTimeout(500); };
-  const botoes = l => l.locator("button:not(.tq-imp)").allInnerTexts().then(x => x.map(t => t.trim()).join("|"));
-  const reagendar = async (p, l, d) => { await l.locator("button", { hasText: "Reagendar" }).click(); await p.waitForSelector("#modal [data-pcm=data]");
-    await p.fill("#modal [data-pcm=data]", d); await p.click("#pcm-ok"); await p.waitForTimeout(700); };
+  // F1341 · a linha do cartão abre o painel da tarefa (protótipo aprovado); a data muda ali, pelo Outra
+  const abre = async l => { await l.click(); await p.waitForSelector("#pcli"); await p.waitForTimeout(400); };
+  const reagendar = async (p, l, d) => { await l.click(); await p.waitForSelector("#pcli"); await p.waitForTimeout(400);
+    if(await p.locator("#pcli .pcl-tf-data").count()){ await p.locator("#pcli [data-pc=outra]").click(); await p.fill("#pcli .pcl-tf-data", d); }
+    else await p.evaluate(d => pcliReagendar(document.getElementById("pcli"), d), d);
+    await p.waitForTimeout(700); if(await p.locator("#pcli").count()) await p.evaluate(() => fecharPainelCli()); await p.waitForTimeout(200); };
 
   let { p, ctx } = await pagina(c1, k1);
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   let ls = p.locator(".tq .tq-it");
-  conf("1 · a tarefa com baixa não aparece aberta, nem como linha do To Do na data antiga", await ls.count() === 1 && /^Tarefa/.test(await ls.locator(".pzc-dia").getAttribute("title")) && (await ls.locator(".pzc-dia").getAttribute("title")).includes(br(9).slice(0, 5))
+  conf("1 · a tarefa com baixa não aparece aberta, nem como linha do To Do na data antiga", await ls.count() === 1 && /^Tarefa/.test(await ls.locator(".tq-dia").getAttribute("title")) && (await ls.locator(".tq-dia").getAttribute("title")).includes(br(9).slice(0, 5))
     && !(await p.locator(".tq").innerText()).includes(br(2).slice(0, 5)));
   conf("1 · a concluída fica no rodapé, recolhida", /ver concluídas \(1\)/.test(await p.locator(".tq-rod").innerText()));
-  conf("2 · a linha aberta tem Abrir e Reagendar", await botoes(ls) === "Abrir|Reagendar");
+  conf("2 · a linha aberta abre a tarefa pelo clique, sem o círculo de concluir (F1355)", /tqAbrir/.test(await ls.getAttribute("onclick")) && await ls.locator(".tq-ok").count() === 0);
   await aba(p, 5);
   const pz = () => p.locator("#pz-cli .pzc-lista").innerText();
   conf("3 · a aba Lembretes mostra a tarefa aberta uma vez e nenhuma linha na data da tarefa com baixa", (await p.locator("#pz-cli .pzc-lin").count()) === 1 && (await p.locator(`#pz-cli .pzc-lin[data-data="${iso(9)}"]`).count()) === 1);
@@ -114,10 +117,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   ({ p, ctx } = await pagina(c2, k2));
   await p.waitForSelector(".tq:not([hidden]) .tq-it");
   const lt = p.locator(".tq .tq-it");
-  conf("6 · a linha do Microsoft To Do tem Abrir e Reagendar", await lt.count() === 1 && /To Do/.test(await lt.locator(".tq-tipo").innerText()) && await botoes(lt) === "Abrir|Reagendar");
-  await lt.locator("button", { hasText: "Abrir" }).click(); await p.waitForTimeout(500);
-  conf("6 · Abrir mostra o painel com a data do To Do e o Reagendar", await p.locator("#pcli").isVisible() && (await p.locator("#pcli .pcl-venc").first().innerText()).includes(br(4))
-    && /Prazo do Microsoft To Do/.test(await p.locator("#pcli .pcl-tipo").innerText()) && await p.locator("#pcli .pcl-dias").count() === 1);
+  conf("6 · a linha do Microsoft To Do abre pelo clique", await lt.count() === 1 && /To Do/.test(await lt.innerText()) && /tqAbrir/.test(await lt.getAttribute("onclick")));
+  await abre(lt);
+  conf("6 · o clique mostra o painel com a data do To Do e o Reagendar", await p.locator("#pcli").isVisible() && (await p.locator("#pcli .pcl-para").first().innerText()).includes(br(4))
+    && /Prazo do Microsoft To Do/.test(await p.locator("#pcli .pcl-tipo").innerText()) && await p.locator("#pcli .pcl-dias:not(.pa-sec .pcl-dias)").count() === 1);
   await p.locator("#pcli .pcl-x").click(); await p.waitForTimeout(200);
   await reagendar(p, p.locator(".tq .tq-it").first(), iso(7));
   conf("7 · Reagendar na linha do To Do grava a data do caso (a ponte a leva ao To Do) e a linha a mostra na hora", k2.prazo === iso(7) && k2.todo_prazo === iso(4)

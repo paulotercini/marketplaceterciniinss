@@ -12,7 +12,7 @@ Aplicação pró-segurado. Fundamenta o cômputo de tempo rural mesmo remoto par
 
 ### Tema 1104 STF
 
-Tese. "É infraconstitucional a controvérsia relativa à definição e ao preenchimento dos requisitos legais necessários para a concessão de aposentadoria híbrida." (auditoria 03/10/2026, corrigido o número, antes indicado como Tema 1125/STF, que trata da carência com auxílio-doença intercalado).
+Tese literal. "É infraconstitucional, a ela se aplicando os efeitos da ausência de repercussão geral, a controvérsia relativa à definição e ao preenchimento dos requisitos legais necessários para a concessão de aposentadoria híbrida, prevista no art. 48, § 3º da Lei nº 8.213/91." Sem repercussão geral em 25/09/2020, RE 1.281.909, trânsito em julgado em 09/02/2021 (auditoria 12/12/2026, completada a tese literal, antes truncada) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, STF-RG-1104] (auditoria 03/10/2026, corrigido o número, antes indicado como Tema 1125/STF, que trata da carência com auxílio-doença intercalado).
 
 Fonte oficial em https://portal.stf.jus.br
 
@@ -44,7 +44,7 @@ Aplicação pró-segurado. Fundamenta comparativo obrigatório entre regra perma
 
 ### Tema 131 TNU (aposentadoria híbrida)
 
-Tese. Na aposentadoria por idade híbrida do art. 48, §3º, da Lei 8.213/91, é irrelevante se a atividade exercida na DER é rural ou urbana [NÃO CONFIRMADO] (auditoria 03/10/2026, corrigida a síntese anterior, que tratava o tema como tempo rural do segurado especial).
+Tese. "Para a concessão da aposentadoria por idade híbrida ou mista, na forma do art. 48, § 3º, da Lei n. 8.213/91, cujo requisito etário é o mesmo exigido para a aposentadoria por idade urbana, é irrelevante a natureza rural ou urbana da atividade exercida pelo segurado no período imediatamente anterior à implementação do requisito etário ou ao requerimento do benefício. Ainda, não há vedação para que o tempo rural anterior à Lei 8.213/91 seja considerado para efeito de carência, mesmo que não verificado o recolhimento das respectivas contribuições." PEDILEF 5009416-32.2013.4.04.7200/SC, julgado em 20/10/2016, DOU 24/11/2016, transitado em julgado. A questão do tempo rural remoto para carência desdobrou-se nos Temas 168/TNU e 1007/STJ [NÃO CONFIRMADO na página oficial; tese transcrita no PUIL 5001615-83.2013.4.04.7000, j. 14/02/2020, MCP Iurisprudencia] (auditoria 12/12/2026) (auditoria 03/10/2026, corrigida a síntese anterior, que tratava o tema como tempo rural do segurado especial).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -86,7 +86,7 @@ Refutação. As pendências do CNIS não extinguem direito ao benefício. São m
 
 Argumento adversário. A indenização de contribuições não gera carência, apenas tempo.
 
-Refutação. Art. 96 IV da Lei 8.213/91 e Tema 609 STJ. A indenização de contribuições gera tempo computável. A jurisprudência admite o cômputo para carência quando a atividade era sujeita à filiação obrigatória. Acionar `indenizacao-contribuicoes-atraso`.
+Refutação. Art. 96, IV, da Lei 8.213/91. A indenização de contribuições gera tempo computável. A jurisprudência admite o cômputo para carência quando a atividade era sujeita à filiação obrigatória. Acionar `indenizacao-contribuicoes-atraso` (auditoria 12/12/2026, retirado o Tema 609 STJ, que trata da contagem recíproca do tempo rural anterior a 1991 e é adverso).
 
 ### Argumento 7 — Necessidade de DER na data exata do preenchimento
 

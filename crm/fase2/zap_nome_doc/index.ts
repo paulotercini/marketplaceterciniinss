@@ -10,7 +10,7 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const SERVICO = env("SUPABASE_SERVICE_ROLE_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("ZAP_NOME_DOC_MODELO") || "claude-haiku-5-5";
+const MODELO = env("ZAP_NOME_DOC_MODELO") || "claude-sonnet-5-5";
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 const MIME_IMG = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -58,7 +58,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req) => {
       method: "POST",
       headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
-        model: MODELO, max_tokens: 200,
+        model: MODELO, max_tokens: 1000,
         output_config: { effort: "low", format: { type: "json_schema", schema: ESQ } },
         messages: [{ role: "user", content: [bloco, { type: "text", text: PROMPT }] }],
       }),

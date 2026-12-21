@@ -413,7 +413,7 @@ function filtroPessoaNoMais(){
   const el = document.getElementById("lista-opc"), mais = document.getElementById("topo-mais");
   if(!el || !mais || !mais.offsetParent) return;
   const seg = document.querySelector('#topo-extra .seg-colab[aria-label="Filtrar por pessoa"]');
-  const chips = [...document.querySelectorAll("#conteudo-meio .filtros [data-fcol]")];
+  const chips = [];
   if(!seg && !chips.length) return;
   const ln = document.createElement("div"); ln.className = "lo-ln lo-pessoa"; ln.innerHTML = "<span>Pessoa</span>";
   if(seg) ln.appendChild(seg);
@@ -507,8 +507,8 @@ function renderBase(){
     const doTodo = k => !!k.todo_task_id && (visao==="importante" ? !!k.todo_importante : !l || listaDe(k)===l);
     const o = ler("crm_origem") || "";
     if(o) casosSel = casosSel.filter(k=>o==="todo" ? doTodo(k) : !doTodo(k));
-    const b = (v,t) => `<button class="btn-mini${o===v?" forte":""}" onclick="guardar('crm_origem','${v}');render()">${t}</button>`;
-    sub.insertAdjacentHTML("beforeend", ` <span class="filtro-origem">${b("","Todos")}${b("todo","Só To Do")}${b("crm","Apenas do CRM")}</span>`);
+    const b = (v,t) => `<button type="button" aria-pressed="${o===v}" onclick="guardar('crm_origem','${v}');render()">${t}</button>`;
+    sub.insertAdjacentHTML("beforeend", ` <span class="filtro-origem bgrupo" role="group" aria-label="Origem">${b("","Todos")}${b("todo","Só To Do")}${b("crm","Apenas do CRM")}</span>`);
   }
   // F236 · as listas abrem na pessoa (decisão do Paulo, 17.10.2026); filtradas, dizem quantas mostram de quantas
   // e segue a regra única de "de quem é" (ehDoColab), com a conta do que ficou de fora
@@ -522,12 +522,10 @@ function renderBase(){
   const chipsEsp = espConta.size < 2 ? "" : `<div class="filtros filtro-esp" role="group" aria-label="Filtrar por espécie">`
     + [...espConta].sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<button class="fchip ${filtroEsp.has(e)?"on":""}" data-fesp="${esc(e)}" aria-pressed="${filtroEsp.has(e)}">${esc(e)} <span class="fchip-n">${n}</span></button>`).join("")
     + (filtroEsp.size ? `<button class="fchip" data-fesp="">Limpar</button>` : "") + `</div>`;
-  const chipsCol = `<div class="filtros">`+[`<button class="fchip ${filtroColab===null?"on":""}" data-fcol="">Todos</button>`]
-    .concat(equipeAtiva().map(x=>
-      `<button class="fchip fchip-ini ${filtroColab===x.id?"on":""}" data-fcol="${x.id}" title="${esc(x.nome)}">`+
-      `<span class="avatar mini" style="background:${x.cor}">${esc(x.inicial)}</span></button>`)).join("")
-    +((filtroColab && visao!=="minhas") || filtroEsp.size ? `<span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span>` : "")
-+`</div>` + chipsEsp;
+  // F1352 · o filtro por pessoa sobe ao topo, no mesmo controle segmentado do Meu Dia; aqui fica a contagem e as espécies
+  if(visao!=="importante") document.getElementById("topo-extra").innerHTML = segColab("fcol", filtroColab);
+  const chipsCol = ((filtroColab && visao!=="minhas") || filtroEsp.size ? `<div class="filtros"><span class="meio-sub filtro-conta" style="align-self:center">mostrando ${casosSel.length} de ${nTodos}</span></div>` : "")
+    + chipsEsp;
   // na lista INSS, os casos em exigência (prazo legal de 30 dias) vêm primeiro
   const emExig = casosSel.filter(emExigencia);
   if(visao==="fase:inss" && (emExig.length || soExigencia)){
@@ -1380,10 +1378,11 @@ function checklistDocsPc(c){
 const DOCS_FORMACAO = ["proc_judicial","pobreza","proc_adm","contrato","termo","beneficiario","endereco"];
 const modelosFormacao = () => (D.docModelos||[]).filter(m=>m.categoria==="formacao");
 function baixarTodosFormacao(ci){ gerarTodosDocs(ci, DOCS_FORMACAO); modelosFormacao().forEach(m=>gerarDocumento(m.id, ci)); }
+// F1359 · o cartão tem um botão só (Gerar), que abre o gerador com abas; Todos, os modelos incluídos e Incluir moram lá
 function cartaoDocsImprimir(k){
-  const ci = k.cliente_id, li = (rot, acao) => `<li><span>${esc(rot)}</span> <button type="button" class="btn-mini" onclick="${acao}" title="Baixar para impressão">Baixar</button></li>`;
-  return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="baixarTodosFormacao('${ci}')" title="Baixar todos para impressão">Todos</button><button type="button" class="btn-mini" onclick="incluirModeloFormacao()" title="Enviar um novo modelo de documento">Incluir</button></div>
-    <ul class="pcf-docs-ped">${DOCS_FORMACAO.map(ch=>li(DOCS_ESCRITORIO[ch].rot, `editarDocEscritorio('${ch}','${ci}')`)).join("")}${modelosFormacao().map(m=>li(m.titulo, `gerarDocumento('${m.id}','${ci}')`)).join("")}</ul></section>`;
+  const c = D.cliPorId.get(k.cliente_id), falta = c ? faltaParaDocs(c) : [];
+  return `<section class="db pcf pcf-docs-imp" aria-label="Documentos"><div class="db-cab"><h3>Documentos</h3><button type="button" class="btn-mini" onclick="abrirGeradorDoc('${k.cliente_id}')" title="Gerar procurações, contrato e declarações">Gerar</button></div>
+    <p class="meio-sub gd-sit ${falta.length ? "ruim" : "bom"}">${falta.length ? `Faltam ${falta.length} campo${falta.length>1?"s":""}: ${esc(falta.join(", "))}` : "Cadastro completo para os documentos"}</p></section>`;
 }
 function incluirModeloFormacao(){
   caixa(`<div class="adr-modal" role="dialog" aria-labelledby="mf-t">

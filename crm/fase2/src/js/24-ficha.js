@@ -695,7 +695,7 @@ function painelPA(c, ks){
       ${roteiroPerguntas(c, ks)}
     </section>
     <div class="paq-barra">${semDz ? "" : `<button type="button" class="adr-link paq-mapa" onclick="irSubCad('mapa')" title="dossiê baixado em ${ems.length ? esc(fmtBarra(ems[ems.length-1].slice(0,10))) : "—"} · ${nDocs} ${nDocs===1?"documento":"documentos"} · ${esc(Object.keys(dz).map(k=>PORT[k]||k).join(", ")||"nenhum portal")}">Mapa do dossiê</button>`}
-      <span class="tp-nav">${tp ? tp.nav : ""}<button type="button" class="pa-prim tp-fim" ${nEsc?"":"disabled"}${tp && !tp.ult ? " hidden" : ""} onclick="paConcluir('${c.id}')">${pc ? "Concluir e levar" : "Levar"} à Análise de Direito →</button></span></div>
+      <span class="tp-nav">${tp ? tp.nav : ""}${!nEsc && outroDe(c) ? `<button type="button" class="pa-prim tp-fim"${tp && !tp.ult ? " hidden" : ""} onclick="paConcluirOutro('${c.id}')">Concluir e ir aos Documentos →</button>` : `<button type="button" class="pa-prim tp-fim" ${nEsc?"":"disabled"}${tp && !tp.ult ? " hidden" : ""} onclick="paConcluir('${c.id}')">${pc ? "Concluir e levar" : "Levar"} à Análise de Direito →</button>`}</span></div>
   </div>`;
 }
 // F320 · os rótulos curtos dos números do CNIS (o completo fica no title)
@@ -1128,7 +1128,7 @@ function imprimirQualidade(cliId, id){
     <p><b>Pague até:</b></p><p>${px.map(fmtBarra).join(" · ") || "—"}</p>
     <p>${esc(como)}</p>
     <p>Guarde os comprovantes. Qualquer dúvida, fale com o escritório${q.aviso_zap ? "; no primeiro dia útil de cada mês de pagamento, enviamos um lembrete pelo WhatsApp" : ""}.</p>
-    <div class="rodape">${esc(ESCRITORIO_RODAPE)}</div></section>`]);
+    ${DOC_RODAPE}</section>`]);
 }
 // F277 · O QUADRO APOSENTADORIA DO CADASTRO (pedido do Paulo, 25.10.2026): ao lado de Contato, simples, com a data de cada
 // aposentadoria e o dia em que o escritório é avisado. A por idade sai do nascimento e do sexo (homem aos 65, mulher aos 62),

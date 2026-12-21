@@ -138,7 +138,7 @@ Confirmado por pelo menos 7 julgados da TNU em 2025 (ver references/precedentes-
 
 Em TODA petição que envolver reafirmação da DER para melhor benefício, fundamentar expressamente a distinção.
 
-**Desaposentação (vedada)** — Renúncia a benefício já concedido, com saque das parcelas, para obtenção de novo benefício. Vedada pelo STF (Tema 503, RE 661.256, 26/10/2016).
+**Desaposentação (vedada)** — Renúncia a benefício já concedido, com saque das parcelas, para obtenção de novo benefício. Vedada pelo STF (Tema 503, RE 661.256, j. 27/10/2016, embargos em 06/02/2020) (auditoria 12/12/2026).
 
 **Reafirmação da DER (permitida)** — Reconhecimento de fato superveniente durante o trâmite do PA ou judicial. Tem previsão normativa expressa (art. 577, IN 128; art. 176-D, Decreto 3.048/99). Não exige renúncia nem desistência do benefício. Decorre do direito constitucional ao melhor benefício (Tema 334/STF).
 

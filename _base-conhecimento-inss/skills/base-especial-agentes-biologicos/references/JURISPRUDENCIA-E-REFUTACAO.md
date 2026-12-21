@@ -12,11 +12,11 @@ Aplicação pró-segurado. Afasta a tese do INSS de que a exposição intermiten
 
 ### Tema 205 TNU
 
-Tese. O enquadramento por exposição a agentes biológicos não exige contato permanente, bastando exposição inerente à função.
+Tese. O Tema 205 TNU afasta a exigência de que a atividade conste do rol dos decretos, que é exemplificativo, e dispensa tempo mínimo de exposição na jornada, mas exige prova concreta, pela profissiografia, de risco de contaminação superior ao da população em geral e indissociável da prestação do serviço. A peça deve demonstrar esse risco majorado com o PPP, o LTCAT e a descrição das tarefas (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
-Aplicação pró-segurado. Fundamenta o enquadramento em profissionais que interagem com ambiente contaminado por natureza da função, ainda que sem contato direto em cada momento.
+Aplicação pró-segurado. Fundamenta o enquadramento de atividade fora do rol dos decretos e dispensa tempo mínimo de exposição na jornada, desde que o PPP, o LTCAT e a descrição das tarefas demonstrem risco de contaminação superior ao da população em geral e indissociável da função (auditoria 12/12/2026).
 
 ### Tema 1090 STJ
 
@@ -64,13 +64,13 @@ Aplicação pró-segurado. Quando a decisão afastar a especialidade de limpeza,
 
 Argumento adversário. A exposição a agente biológico não seria contínua, logo faltaria habitualidade.
 
-Refutação. Tema 211 TNU e Tema 205 TNU afastam de modo direto essa tese. A habitualidade em biológicos é configurada pela natureza da função, ainda que em momentos específicos da jornada.
+Refutação. Os Temas 205 e 211 TNU dispensam tempo mínimo de exposição durante a jornada e exigem, pela profissiografia, risco de contaminação superior ao da população em geral e indissociável da prestação do serviço. A peça demonstra esse risco com o PPP, o LTCAT e a descrição das tarefas (auditoria 12/12/2026).
 
 ### Argumento 2 — Ausência de contato direto
 
 Argumento adversário. O segurado não manipula pacientes ou fluidos em todos os momentos da jornada.
 
-Refutação. O Tema 205 TNU dispensa contato direto permanente. A presença em ambiente contaminado, integrada à função, é suficiente. A NR-32 reforça o risco presumido em serviços de saúde. Para limpeza e higienização hospitalar, a TNU fixou tese expressa no PUIL 5001532-42.2024.4.04.7110/RS (j. 24/11/2026): basta o risco de contaminação superior ao da população em geral, aferido pelas atividades descritas, sem contato direto com paciente infectado. Ver a ficha da seção 1.
+Refutação. O Tema 205 TNU dispensa tempo mínimo de exposição na jornada, e, em ambiente hospitalar, a TNU dispensa o contato com pacientes portadores de doenças infectocontagiosas quando comprovado, pela profissiografia, risco de contaminação superior ao da população em geral (PUIL 1001605-07.2022.4.01.3822, D.E. 30/06/2025). Para limpeza e higienização hospitalar, a TNU fixou tese expressa no PUIL 5001532-42.2024.4.04.7110/RS (j. 24/11/2026): basta o risco de contaminação superior ao da população em geral, aferido pelas atividades descritas, sem contato direto com paciente infectado. Ver a ficha da seção 1. A peça demonstra esse risco com o PPP, o LTCAT e a descrição das tarefas, e a NR-32 reforça o risco presumido em serviços de saúde (auditoria 12/12/2026).
 
 ### Argumento 3 — EPI eficaz declarado no PPP
 
@@ -88,7 +88,7 @@ Refutação. O rol é exemplificativo, jamais taxativo. O Anexo 14 da NR-15 comp
 
 Argumento adversário. O PPP não é preciso ou não foi apresentado.
 
-Refutação. Acionar `retificacao-ppp` para obtenção junto à empresa. Em juízo, a flexibilização probatória do Tema 629 STJ autoriza suprir a insuficiência. A atividade pode ser comprovada por registros hospitalares, escalas, termos de posse, declarações funcionais e prova testemunhal.
+Refutação. Acionar `retificacao-ppp` para obtenção junto à empresa. Em juízo, a atividade pode ser comprovada por registros hospitalares, escalas, termos de posse, declarações funcionais e prova testemunhal. Se a prova documental continuar insuficiente, o Tema 629 STJ conduz à extinção sem resolução do mérito, e não à improcedência, o que preserva a repropositura com novas provas (auditoria 12/12/2026).
 
 ### Argumento 6 — Terceirização da atividade de limpeza ou lavanderia
 

@@ -92,7 +92,7 @@ A conferência de 16/10/2026 não abriu as fontes oficiais, que estavam inacess�
 | Tema 365 da TNU | benefício intercalado fora das 120 contribuições | vigente, **adverso** |
 | Tema 862 do STJ | termo inicial do auxílio-acidente | vigente |
 | Tema 1018 do STJ | opção pelo benefício mais vantajoso | vigente |
-| Tema 1031 do STJ | vigilante | vigente |
+| Tema 1031 do STJ | vigilante | superado pelo Tema 1209/STF (18/02/2026) (auditoria 12/12/2026) |
 | Tema 1070 do STJ | atividades concomitantes | vigente |
 | Tema 1083 do STJ | ruído variável e NEN | vigente |
 | Tema 1090 do STJ | EPI no PPP, ônus e dúvida | vigente |
@@ -100,7 +100,7 @@ A conferência de 16/10/2026 não abriu as fontes oficiais, que estavam inacess�
 | Tema 555 do STF | EPI e ruído | vigente |
 | Tema 1102 do STF | revisão da vida toda | vigente, **adverso** |
 | Tema 350 do STF | prévio requerimento | vigente |
-| Enunciado 203 do FONAJEF | PPP na Justiça do Trabalho | **não localizado**, não se cita |
+| Enunciado 203 do FONAJEF | o juízo o cita para remeter à Justiça do Trabalho a discussão sobre o PPP; o texto diz que a Justiça Federal não resolve controvérsia sobre a ausência ou a inexatidão das informações do PPP ou do LTCAT | existe (XVI FONAJEF), **adverso**; não se cita a favor e, se invocado, enfrenta-se com a prova do período (auditoria 12/12/2026; https://www.ajufe.org.br/foruns/fonajef/enunciados-fonajef/enunciados-xvi-fonajef/enunciado-n-203) |
 | Enunciado 52 dos JEFs da 3ª Região | gratuidade em 40% do teto | **não localizado**, não se cita |
 | Res. CNJ 595/2024, art. 6º | prazo de cumprimento | o artigo delega o prazo ao comitê do art. 7º |
 | Tema 1124 do STJ | prova apresentada apenas em juízo | vigente, não citado pelo juízo |

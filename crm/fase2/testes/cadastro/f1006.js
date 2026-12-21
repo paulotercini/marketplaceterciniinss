@@ -98,15 +98,18 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // F1171 · os documentos moram no cartão Documentos do caso em formação, na ordem pedida
   await p.evaluate(() => sairModoAtendimento(clienteAberto)); await p.evaluate(() => abrirPreCasoDoMenu(clienteAberto)); await p.waitForTimeout(500);
-  const docs = await p.evaluate(() => [...document.querySelectorAll(".pcf-docs-imp li span")].map(b => b.textContent));
+  // F1359 · o cartão Documentos tem um botão só (Gerar), que abre o gerador com os documentos em abas
+  conf("o cartão Documentos tem só o botão Gerar e a situação do cadastro", await p.locator(".pcf-docs-imp .db-cab button").allInnerTexts().then(b => b.join("|") === "Gerar")
+    && await p.locator(".pcf-docs-imp .gd-sit").count() === 1);
+  await p.locator(".pcf-docs-imp .db-cab button").click(); await p.waitForSelector(".gd #gd-if"); await p.waitForTimeout(500);
+  const docs = await p.locator(".gd-aba").allInnerTexts();
   conf(`os documentos de representação (${docs.join(", ")})`, ["Procuração Administrativa", "Termo de Representação", "Declaração de Pobreza", "Procuração Judicial", "Declaração de Endereço"].every(d => docs.includes(d)));
-  // o Baixar abre no editor: folha editável, botão Imprimir e sem impressão automática
-  const ed = await p.evaluate(() => { let html = ""; const orig = window.open;
-    window.open = () => ({ document: { write: h => { html += h; }, close() {} } });
-    editarDocEscritorio("proc_adm", clienteAberto); window.open = orig; return html; });
-  conf("o documento abre no editor (folha editável)", /<section contenteditable="true"/.test(ed) && /PROCURAÇÃO/.test(ed));
-  conf("o editor tem Imprimir e não imprime sozinho", /onclick="window.print\(\)">Imprimir/.test(ed) && !/<script>window.print\(\)<\/script>/.test(ed));
-  conf("o documento sai preenchido com o cliente", ed.includes("Cliente Teste Dois"));
+  await p.locator(".gd-aba", { hasText: "Procuração Administrativa" }).click(); await p.waitForTimeout(500);
+  const ed = await p.evaluate(() => document.getElementById("gd-if").srcdoc);
+  conf("o documento abre na prévia do gerador (folha editável)", /<section contenteditable="true"/.test(ed) && /PROCURAÇÃO/.test(ed));
+  conf("a prévia não imprime sozinha", !/<script>window.print\(\)<\/script>/.test(ed));
+  conf("o documento sai preenchido com o cliente", ed.includes("CLIENTE TESTE DOIS"));
+  await p.evaluate(() => fecharCaixa());
 
   conf("F1173 · rito e foro pela cidade: Monte Alto em Catanduva, Guariba em Ribeirão Preto, cidade fora do mapa pede verificação", await p.evaluate(() => {
     const f = cid => ritoForoHtml({ ...D.clientes[0], cidade: cid, campos: { ...(D.clientes[0].campos || {}), cidade: cid } });

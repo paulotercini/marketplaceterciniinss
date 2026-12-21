@@ -196,28 +196,54 @@ const CLAUDE_ACOES = [
   ["proximos", "Próximas providências e tarefas", (k)=>`Use o conector CRM Tercini. Leia ficha_cliente com cliente_id ${k.cliente_id}, anotacoes_caso e tarefas_caso do caso ${k.id}, e equipe. Proponha as próximas providências com responsável, data e revisor, e crie com criar_tarefa só as que eu aprovar.`],
   ["atendimento", "Registrar o atendimento de hoje", (k)=>`Use o conector CRM Tercini, caso ${k.id} (cliente_id ${k.cliente_id}). Vou relatar um atendimento. Mostre o texto da anotação antes de gravar com registrar_anotacao e proponha as tarefas que decorrem dele, criando com criar_tarefa só as que eu aprovar.\n\nRelato: `],
 ];
+// F1374 · pedido livre e resposta aqui no CRM como padrão (Paulo, 19.12): o Claude do caso lê a ficha, os
+// documentos, o WhatsApp, a agenda e a pasta do Drive pelo conector, sem baixar arquivo nem configurar nada
+const CLAUDE_FONTES = (k)=>`Caso ${k.id} (cliente_id ${k.cliente_id}). Leia pelo conector CRM Tercini o que o pedido exigir: ficha_cliente, anotacoes_caso, tarefas_caso, documentos_caso e processo_inteiro, ler_conversa_whatsapp (cliente_id), agenda e documentos_drive (pasta do cliente no Google Drive: listar e depois ler os arquivos).`;
 function menuClaude(casoId){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  const onde = ler("crm_claude_onde") || "web";
+  const onde = ler("crm_claude_onde") || "crm", fora = onde!=="crm";
+  const radio = (v,rot)=>`<label><input type="radio" name="cl-onde" value="${v}" ${onde===v?"checked":""} onchange="ondeClaude('${casoId}','${v}')"> ${rot}</label>`;
   caixa(`<h3 style="margin:0 0 4px">✦ Claude <small class="meio-sub">· ${esc(tituloCaso(k))}</small></h3>
-    <p class="meio-sub" style="margin:0">Abre o Claude com o pedido escrito. Revise e envie; nada é gravado no CRM sem a sua confirmação.</p>
+    <p class="meio-sub" style="margin:0 0 8px">${fora ? "Abre o Claude com o pedido escrito. Revise e envie; nada é gravado no CRM sem a sua confirmação."
+      : "Escreva o que precisa. O Claude lê o caso, os documentos, o WhatsApp, a agenda e a pasta do Drive do cliente e responde aqui, sem baixar arquivo. Nada é gravado no caso."}</p>
+    <textarea id="cl-livre" rows="3" aria-label="pedido ao Claude" style="width:100%;font:inherit;padding:8px;border:1px solid var(--borda);border-radius:8px" placeholder="ex.: parecer sobre a qualidade de segurado na DII, com o CNIS do Drive e as conversas do WhatsApp"></textarea>
+    <div class="form-linha" style="margin-top:8px">
+      <span class="cl-onde" role="radiogroup" aria-label="onde abrir">${radio("crm","aqui no CRM")}${radio("web","no navegador")}${radio("app","no aplicativo de mesa")}</span>
+      <button class="tl-bt forte" style="margin-left:auto" onclick="abrirClaude('${casoId}','livre')">Pedir</button>
+    </div>
+    <div class="meio-sub" style="font-weight:600;margin:12px 0 4px">Pedidos prontos</div>
     <div class="esp-lista">${CLAUDE_ACOES.map(([id,rot])=>`<button class="esp-it" onclick="abrirClaude('${casoId}','${id}')">${esc(rot)}</button>`).join("")}
       ${documentosDoCaso(k).length?`<button class="esp-it" onclick="menuClaudeDocs('${casoId}',[])" title="Pedir a partir dos documentos do caso…"><span aria-hidden="true">Sugerir…</span><span class="sr-only">Pedir a partir dos documentos do caso…</span></button>`:""}</div>
-    <div class="cl-onde" role="radiogroup" aria-label="onde abrir">
-      <label><input type="radio" name="cl-onde" value="web" ${onde==="web"?"checked":""} onchange="guardar('crm_claude_onde','web')"> no navegador</label>
-      <label><input type="radio" name="cl-onde" value="app" ${onde==="app"?"checked":""} onchange="guardar('crm_claude_onde','app')"> no aplicativo de mesa</label>
-    </div>
-    <p class="cl-ajuda">Primeira vez? O Claude precisa do conector do CRM: Configurações › Conectores › Adicionar conector personalizado, nome <b>CRM Tercini</b>, endereço <span class="cop" data-cop="${esc(CLAUDE_MCP_URL())}" data-cop-msg="endereço copiado" title="clique para copiar">${esc(CLAUDE_MCP_URL())}</span>. Entre com o mesmo e-mail e senha do CRM.</p>`);
+    ${fora ? `<p class="cl-ajuda">Primeira vez? O Claude precisa do conector do CRM: Configurações › Conectores › Adicionar conector personalizado, nome <b>CRM Tercini</b>, endereço <span class="cop" data-cop="${esc(CLAUDE_MCP_URL())}" data-cop-msg="endereço copiado" title="clique para copiar">${esc(CLAUDE_MCP_URL())}</span>. Entre com o mesmo e-mail e senha do CRM.</p>` : ""}
+    <div id="cl-conversa"></div>`);
+  if(!fora) pintarConversaClaude(casoId);
+}
+// trocar onde abrir redesenha a caixa sem perder o que já foi escrito
+function ondeClaude(casoId, v){
+  const t = (document.getElementById("cl-livre")||{}).value || "";
+  guardar("crm_claude_onde", v); menuClaude(casoId);
+  const n = document.getElementById("cl-livre"); if(n) n.value = t;
 }
 const CLAUDE_MCP_URL = () => CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/functions/v1/mcp-crm";
-function linkClaude(k, acao, onde){
+function pedidoClaude(k, acao, livre){
+  if(acao==="livre") return `${CLAUDE_FONTES(k)}\n\nPedido: ${livre}\n\n${CLAUDE_ESTILO}`;
   const a = CLAUDE_ACOES.find(x=>x[0]===acao); if(!a) return null;
-  const q = encodeURIComponent(a[2](k) + (acao==="atendimento" ? "" : `\n\n${CLAUDE_ESTILO}`));
-  return (onde==="app" ? "claude://claude.ai/new?q=" : "https://claude.ai/new?q=") + q;
+  return a[2](k) + (acao==="atendimento" ? livre : `\n\n${CLAUDE_ESTILO}`);
+}
+function linkClaude(k, acao, onde, livre=""){
+  const q = pedidoClaude(k, acao, livre); if(!q) return null;
+  return (onde==="app" ? "claude://claude.ai/new?q=" : "https://claude.ai/new?q=") + encodeURIComponent(q);
 }
 function abrirClaude(casoId, acao){
   const k = D.casoPorId.get(casoId); if(!k) return;
-  const onde = ler("crm_claude_onde") || "web", url = linkClaude(k, acao, onde);
+  const onde = ler("crm_claude_onde") || "crm", livre = ((document.getElementById("cl-livre")||{}).value||"").trim();
+  if(acao==="livre" && !livre) return aviso("Escreva o pedido");
+  if(onde==="crm"){
+    if(acao==="atendimento" && !livre) return aviso("Escreva o relato do atendimento no campo acima");
+    const a = CLAUDE_ACOES.find(x=>x[0]===acao);
+    return claudeNoCrm(k, acao==="livre" ? livre.slice(0,120) : a[1], pedidoClaude(k, acao, livre));
+  }
+  const url = linkClaude(k, acao, onde, livre);
   if(!url) return;
   fecharCaixa();
   if(onde==="app") location.href = url;          // esquema claude:// não abre em aba nova
@@ -304,7 +330,7 @@ async function atualizarDossie(cliId){
   if(semCadastro()) return;   // F396
   const c = D.cliPorId.get(cliId); if(!c) return;
   if(digitosCpf(c.cpf).length!==11) return aviso("A ficha não tem CPF. A extensão prende o dossiê pelo CPF: preencha o CPF e rode o dossiê de novo.");
-  aviso("Buscando o dossiê deste CPF…", false);
+  const ps = avisoPassos(["Buscar o dossiê deste CPF", "Ler a pasta do cliente no Drive", "Completar o cadastro"]);
   for(const a of docsDoDossie(cliId)){ _leitoresTentados.delete(a.id); _dossieFalhou.delete(a.id); }
   preFicha.delete(cliId);
   await abrirFicha(cliId);
@@ -313,7 +339,7 @@ async function atualizarDossie(cliId){
   // F1014 · sem dossiê da extensão (ou com campo ainda vazio), lê a pasta do cliente no Drive e todas as subpastas
   let nDrive = 0;
   if(CAD_DO_DOSSIE.some(k=>!c[k] && !novo[k])){
-    aviso("Lendo a pasta do cliente no Drive…", false);
+    ps.ir(1);
     try{
       const r = await api("/functions/v1/zap_assistente",{method:"POST", body:JSON.stringify({acao:"identificacao", cliente_id:cliId})});
       nDrive = (r&&r.documentos)||0;
@@ -327,6 +353,7 @@ async function atualizarDossie(cliId){
     novo.endereco = enderecoMontado({logradouro:rua, numero:num, complemento:c.complemento});
   }
   let n = 0;
+  ps.ir(2);
   if(Object.keys(novo).length){
     try{
       const [row] = await api(`/rest/v1/clientes?id=eq.${cliId}`, {method:"PATCH", headers:{Prefer:"return=representation"}, body:JSON.stringify(novo)}) || [];
@@ -336,7 +363,7 @@ async function atualizarDossie(cliId){
   }
   const docs = docsDoDossie(cliId).length, portais = Object.keys(c.dossie||{}).length;
   const campos = n ? ` e ${n} campo${n===1?"":"s"} do cadastro preenchido${n===1?"":"s"}` : "";
-  aviso(docs || portais
+  ps.fim(docs || portais
     ? `Dossiê atualizado: ${docs} documento${docs===1?"":"s"}${campos}.`
     : nDrive
       ? `Pasta do Drive lida: ${nDrive} documento${nDrive===1?"":"s"}${campos || ", nenhum campo vazio a completar"}.`
@@ -449,14 +476,14 @@ async function abrirFicha(cliId){
 let _repintChave = "", _rolPend = null;
 function repintarFicha(){
   if(D._ficha && D._ficha.cliId===clienteAberto && clienteAberto){
-    const chave = [clienteAberto, abaAtiva, subCad, _pcSel.get(clienteAberto)||""].join("|"), mesma = chave===_repintChave; _repintChave = chave;
+    const chave = [clienteAberto, abaAtiva, subCad, _pcSel.get(clienteAberto)||""].join("|"), mesma = chave===_repintChave, mesmoCli = _repintChave.split("|")[0]===clienteAberto; _repintChave = chave;
     const form = mesma && document.querySelector("#ad-novo[data-mexido]");   // F234
     const det = document.getElementById("detalhe"), rol = document.querySelector(".det-rolagem");
     // duas repinturas seguidas: vale a rolagem de antes da primeira
     const y = (mesma && _rolPend) || [det ? det.scrollTop : 0, rol ? rol.scrollTop : 0, window.scrollY];
     // e o que estava aberto (o formulário da análise, um detalhe) continua aberto
     const abertos = mesma ? [...document.querySelectorAll("#detalhe details[id][open]")].map(x=>x.id) : [];
-    const rasc = mesma && (document.getElementById("atend-nota")||{}).value;   // F283 · a anotação ainda não gravada fica
+    const rasc = mesmoCli && (document.getElementById("atend-nota")||{}).value;   // F283 · a anotação ainda não gravada fica (F1367: também ao trocar de tela)
     pintarFicha();
     { const ta = document.getElementById("atend-nota"); if(rasc && ta && !ta.value) ta.value = rasc; }
     for(const id of abertos){ const e = document.getElementById(id); if(e) e.open = true; }
@@ -565,7 +592,7 @@ function pintarFicha(){
         :`<span class="volta-pilula vazia" title="nenhuma data marcada para este cliente — sem lembrete, ninguém é cobrado de voltar aqui">📅 sem próxima data — marque nas Anotações</span>`)(proximaDataDe(cliId))}
 `;
   document.getElementById("detalhe").innerHTML=`
-  <div class="det-principal"${temaV10() && celular() ? ` data-cel-aba="${celAba = celAbaNorm()}" data-cel-cad="${celCad}"` : ""}>
+  <div class="det-principal"${temaV10() && celular() ? ` data-cel-aba="${celInicio ? (celAbaNorm(), celAba = "inicio") : (celAba = celAbaNorm())}" data-cel-cad="${celCad}"${celSo && !celInicio ? ` data-cel-so="${celSo}"` : ""}` : ""}>
   <div class="det-rolagem">
   <div class="det-topo">
     <div class="linha1">
@@ -638,7 +665,7 @@ function pintarFicha(){
     </div>
     <button class="cel-tudo" onclick="fichaTudo()" title="⋯ mostrar tudo da ficha"><span aria-hidden="true">⋯ Tudo</span><span class="sr-only">⋯ mostrar tudo da ficha</span></button>
     ${temaV10() && celular() ? (k=>`${celAbasHtml(c, ks, k,
-      evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
+      evs.some(e=>dataSP(e.data_hora)>=hoje() && e.status!=="cancelada"), !!(pagK.length || pgs.length))}${celInicio ? celGradeHtml(c, k, {andsVis, evs, pgs, temHon: !!(ks.length || pagK.length || pgs.length)}) : ""}`)(casoSel && D.casoPorId.get(casoSel)) : ""}
     ${/* F1079 · o Próximo passo no alto de toda a ficha; no Caso e em Lembretes ele já está na tela */""}
     ${abaAtiva!==2 && abaAtiva!==5 && abaAtiva!==ABA_UNIDADE && !soIdentificacao() ? `<div class="fx-px">${(()=>{ try{ return maProximo(cliId); }catch(e){ return ""; } })()}</div>` : ""}
   </div>
@@ -1197,10 +1224,9 @@ function conversaAtendimento(c){
       ${ns.length ? `<ol class="atend-notas">${ns.map(n=>`<li class="atend-nota"><div class="atend-nota-cab"><b>${esc(n.quem||"")}</b><span class="meio-sub">${n.em?esc(fmtTS(n.em)):""}</span></div><div class="atend-nota-txt">${destacarMencoes(esc(String(n.texto||"")))}</div>${(n.anexos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexo('${a.id}')">📎 ${esc(a.nome||"anexo")}</button>`).join(" ")}</li>`).join("")}</ol>`
         : `<p class="meio-sub">Nenhuma anotação ainda neste atendimento.</p>`}</div>
       ${todo.length ? `<div class="atend-bloco atend-todo"><h4>Do Microsoft To Do (${todo.length})</h4>${notasTodoHtml(todo)}</div>` : ""}
-      ${docsAnotadosHtml(c, pc)}
       ${atalhosDossie(c)}
     </div></details>
-    <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações · Documentos a pedir</button>`;
+    <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações</button>`;
 }
 // F320 · as anotações viram gaveta à direita (imagem aprovada): fechada, fica a aba vertical; abre pelo botão do cabeçalho.
 // A escolha fica no navegador. Abaixo de 1100 px continuam no pé, sempre abertas.

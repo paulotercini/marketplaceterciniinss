@@ -649,7 +649,7 @@ function painelCNJ(k, ands){
       Preencha <b>Processo (CNJ)</b> no quadro acima (lápis ✎) ou acrescente abaixo — com ele, o DataJud
       consulta todo dia útil e o coletor do PJe passa a casar o processo sozinho.</p></div>${gerenciaProcessos(k)}`;
   if(!temOficial)
-    return comp + `${cabec}<div class="caso">${consultaPendente(k) || `<p class="meio-sub">Sem andamento oficial para este processo na base do CNJ.</p>`}</div>${gerenciaProcessos(k)}`;
+    return comp + `${cabec}<div class="caso">${((k.processo||"").trim() && !(k.datajud && k.datajud.consultado_em) ? consultaPendente(k) : "") || `<p class="meio-sub">Sem andamento oficial para este processo na base do CNJ.</p>`}</div>${gerenciaProcessos(k)}`;
   const insts = cnjInstancias(k, t);
   const i = Math.min(instSel, insts.length-1), inst = insts[i];
   const u = inst.ultimo || {};

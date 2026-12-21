@@ -123,7 +123,7 @@ function quadroDesfecho(c){
   const pc = preCasoAberto(c); if(!pc) return "";
   const a = analisesDaVez(c)[0] || null, b = baseDesfecho(c, a), lig = pc.lembrete_id;
   const podeLemb = lig ? !!a : !!(b.data && b.data > hoje()) || b.linhas.some(l=>l.acao==="lembrete" && l.data > hoje());
-  const bt = (sug, rot, on, fn, tit) => `<button type="button" class="adr-bt${b.sug===sug?" adr-primario":""}" ${on?"":"disabled"} onclick="${fn}" title="${esc(tit)}">${rot}</button>`;
+  const bt = (sug, rot, on, fn, tit, falta) => `<button type="button" class="adr-bt${b.sug===sug?" adr-primario":""}" ${on?"":`disabled data-falta="${esc(falta||"")}"`} onclick="${fn}" title="${esc(tit)}">${rot}</button>`;
   // F227 · as três saídas do pré-caso, sempre na mesma ordem: arquivar, Aposentadorias futuras, gerar o caso
   return `<section class="adx-sec desf" id="desfecho" aria-labelledby="desf-t"><div class="adm-cab"><h3 id="desf-t">Criar caso${pc.especie?` · ${esc(pc.especie)}`:""}</h3>
       <span class="meio-sub">${a ? `análise de ${fmt(a.data_analise)}` : "nenhuma análise registrada ainda"}</span></div>
@@ -142,12 +142,12 @@ function quadroDesfecho(c){
         ${[["","escolha…"],["inss","INSS"],["conselho","Conselho de Recursos"],["judicial","Judicial"]].map(([v,r])=>`<option value="${v}"${(pc.inicio||(pc.via==="jud"?"judicial":""))===v?" selected":""}>${r}</option>`).join("")}</select></label>
       <label><span id="cc-num-rot">${ROT_NUM_INICIO[pc.inicio||(pc.via==="jud"?"judicial":"")] || ROT_NUM_INICIO.inss}</span>
         <input id="cc-num" value="${esc(pc.numero||"")}" placeholder="ex.: 123456789 ou 5001234-56.2026.4.03.6136" autocomplete="off"></label>
-      <button type="button" class="adr-bt${b.sug==="caso"?" adr-primario":""}" ${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
+      <button type="button" class="adr-bt${b.sug==="caso"?" adr-primario":""}" data-falta="Registre a espécie na análise" ${(!!pc.especie || !!(a && (a.detalhes||{}).servico) || b.linhas.some(l=>l.acao==="caso"))?"":"disabled"} onclick="criarCasoDoAtend('${c.id}')"
         title="o pré-caso vira o caso, na lista do início escolhido; a procuração e o contrato saem em Documentos">Criar caso</button>
     </div>
     </div>
     <div class="desf-saida ds-af"><h4>Criar aposentadoria futura</h4><p class="meio-sub">Guarda a data do direito no quadro Aposentadoria e avisa 3 meses antes.</p>
-      ${bt("lembrete", lig ? "Atualizar a aposentadoria futura" : "Criar aposentadoria futura", podeLemb, `desfechoLembrete('${c.id}')`, lig ? "grava no card a etapa Analisado, a data do direito, o aviso 3 meses antes e o pedido de documentos 60 dias antes" : "cria o card em Aposentadorias futuras com a data do direito; o pré-caso sai do Escritório")}
+      ${bt("lembrete", lig ? "Atualizar a aposentadoria futura" : "Criar aposentadoria futura", podeLemb, `desfechoLembrete('${c.id}')`, lig ? "grava no card a etapa Analisado, a data do direito, o aviso 3 meses antes e o pedido de documentos 60 dias antes" : "cria o card em Aposentadorias futuras com a data do direito; o pré-caso sai do Escritório", lig ? "Registre a análise de direito" : "Informe a data futura do direito")}
     </div>
     <div class="desf-saida ds-enc"><h4>Encerrar</h4><p class="meio-sub">O pré-caso sai da lista Escritório, com o motivo anotado.</p>
       <select class="card-arquivar" aria-label="Encerrar o atendimento: o motivo" onchange="if(this.value){desfechoConfirmarArquivo('${c.id}',this.value);this.value=''}"><option value="">o motivo…${b.linhas.some(l=>l.prazo) ? " (há prazo correndo: não encerre)" : ""}</option>${/* F235 · a isenção de IR é para aposentado: "Já aposentado" não é motivo de arquivá-la */""}${APOS_MOTIVOS.filter(m=>!(m==="Já aposentado" && opcoesSel(c).some(o=>o.o==="IIR"))).map(m=>`<option>${m}</option>`).join("")}</select>
@@ -719,6 +719,8 @@ function docFeitoDe(c, jud){
     const ger = as.find(a=>a.origem==="gerado" && (String(a.nome||"").replace(/\s*\(lacunas:.*$/, "").split(/[·;]\s*/).map(s=>s.trim()).includes(rot) || (rx && rx.test(a.nome||""))));
     const x = ass || ger; return x ? {assinado:!!ass, em:String(x.criado_em||"").slice(0,10)} : null; };
 }
+// F1367 · Documentos a pedir: card próprio apenas na tela Documentos (decisão do Paulo, 18.12.2026)
+const cardDocsAPedir = (c, pc) => `<section class="doc-quadro pa-docs" aria-label="Documentos a pedir">${docsAnotadosHtml(c, pc)}</section>`;
 function painelDocumentosAtend(c, ks){
   const pc = preCasoAberto(c);
   // F240 · no atendimento, Documentos em passos: assinar, pedir ao cliente, guia do pedido e desfecho; o que é
@@ -731,7 +733,7 @@ function painelDocumentosAtend(c, ks){
     const oc = id => !tp.tudo && id!==tp.at ? " hidden" : "";
     return `<div class="doc-quadros tp-raiz${tp.tudo ? " tp-tudo" : ""}"${tp.attrs}>${tp.trilha}
     <div class="tp-passo" data-passo="assinar"${oc("assinar")}><section class="doc-quadro" id="dq-assinar">${caixaDocumentos(c, ks)}</section>${quadroGerados(c)}</div>
-    <div class="tp-passo" data-passo="pedir"${oc("pedir")}>${quadroProvidenciar(c)}</div>
+    <div class="tp-passo" data-passo="pedir"${oc("pedir")}>${cardDocsAPedir(c, pc)}${quadroProvidenciar(c)}</div>
     <div class="tp-passo" data-passo="guias"${oc("guias")}>${quadroGuias(c)}${quadroManutencaoDoc(c)}</div>
     <div class="tp-passo" data-passo="desfecho"${oc("desfecho")}><section class="doc-quadro" id="dq-desfecho">${quadroDesfecho(c)}</section></div>
     <div class="tp-pe">${tp.nav}</div>
@@ -1055,7 +1057,7 @@ function gerarPcHtml(k){
   const as = (k.precaso||{}).assinados||{}, ok = as.proc && as.contr;
   const caixa = (q, r) => `<label class="pcq-ass"><input type="checkbox" data-pc-ass="${esc(k.id)}|${q}"${as[q]?" checked":""}> ${r}${as[q]?` <span class="meio-sub">${esc(quemQuandoPc(as[q]))}</span>`:""}</label>`;
   return `<div class="pcq-gerar">${caixa("proc", "Procuração assinada")}${caixa("contr", "Contrato assinado")}
-    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
+    <button class="btn-mini forte" data-pc-gerar="${esc(k.id)}" data-falta="Marque procuração e contrato"${ok?"":" disabled"} title="${ok ? "o pré-caso vira caso no CRM; nada vai ao Microsoft To Do" : "marque a procuração e o contrato assinados"}">Criar<span class="sr-only"> o caso</span></button>
     ${/* F1180 · os outros desfechos do atendimento (pedido do Paulo, 10.12.2026): a etapa decorre do desfecho, e a lista do To Do é consequência */""}
     <button class="btn-mini" data-pc-futura="${esc(k.id)}" title="${PC_MOVER_LIGADO ? "enviar a Aposentadorias Futuras" : "registrar a futura (a tarefa vai a 🙏 Aposentadorias Futuras à mão, no To Do)"}, com a data provável do direito e, havendo contribuições a fazer, o plano de pagamentos">Futura<span class="sr-only">: aposentadoria futura</span></button>
     <button class="btn-mini" data-pc-orientar="${esc(k.id)}" title="registrar a orientação prestada; o cliente sai da lista Escritório${PC_MOVER_LIGADO ? "" : " (a tarefa do To Do se conclui à mão)"} e, havendo retorno combinado, nasce a tarefa">Orientar<span class="sr-only">: encerrar como orientação</span></button>
@@ -1260,15 +1262,21 @@ async function gravarProcAnterior(casoId, valor){
 // F602 · Ativo, Futuro, Arquivo e Gerar caso: grava a linha na hora (com desfazer) e põe mover_para, que a
 // ponte_precaso.py leva ao Microsoft To Do (cria na lista nova, conclui ou reabre) e menciona o Paulo
 const PC_MOVER_PARA = {ativo:"🙋 Escritório", futuro:"🙏 Aposentadorias Futuras", arquivo:"concluir"};
-function pedirPc(titulo, corpo, ok){
+// F1342 · cls: classe da janela (td-jan: a janela da tarefa no desenho do protótipo aprovado)
+function pedirPc(titulo, corpo, ok, cls){
   return new Promise(res=>{
-    caixa(`<div class="adr-modal" role="dialog" aria-label="${esc(titulo)}"><h3>${esc(titulo)}</h3>${corpo}
+    caixa(`<div class="adr-modal${cls ? " "+cls : ""}" role="dialog" aria-label="${esc(titulo)}"><h3>${esc(titulo)}</h3>${corpo}
       <div class="adr-modal-bts"><button class="adr-bt" id="pcm-nao">Cancelar</button><button class="adr-bt adr-primario" id="pcm-ok">${esc(ok)}</button></div></div>`);
     const fim = v => { fecharCaixa(); res(v); };
     // fechar pelo ✕, Esc ou outra caixa por cima conta como Cancelar (sem isso quem espera fica preso)
     const obs = new MutationObserver(()=>{ if(!document.getElementById("pcm-ok")){ obs.disconnect(); res(null); } });
     obs.observe(document.getElementById("modal"), {childList:true, subtree:true});
     document.getElementById("pcm-nao").onclick = ()=>fim(null);
+    // F1338 · o campo marcado autofocus recebe o cursor com o texto selecionado; Enter nele cria (data-enter-ok)
+    const af = document.querySelector("#modal [data-pcm][autofocus]");
+    if(af){ af.focus(); if(af.select) af.select(); }
+    document.querySelectorAll("#modal [data-pcm][data-enter-ok]").forEach(i=>i.addEventListener("keydown", e=>{
+      if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); document.getElementById("pcm-ok").click(); } }));
     document.getElementById("pcm-ok").onclick = ()=>{
       const vals = {}; document.querySelectorAll("[data-pcm]").forEach(i=>{ const n = i.dataset.pcm;
         if(i.type==="checkbox"){ if(i.checked) vals[n] = vals[n] ? vals[n]+","+i.value : i.value; }   // F1254 · caixas de marcar com o mesmo nome somam os valores

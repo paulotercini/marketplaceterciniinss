@@ -249,6 +249,8 @@ function valCli(c, campo){
   if(!c) return "";
   const v = c[campo];
   if(v !== undefined && v !== null && v !== "") return v;
+  // F1368 · o endereço preenchido só nas partes (rua, número) conta como endereço
+  if(campo==="endereco") return enderecoMontado(civilDe(c)) || "";
   return ((c.campos||{}).civil||{})[campo] || "";
 }
 function rotuloValor(campo, v){
@@ -577,10 +579,36 @@ function editarEndereco(cliId){
 }
 // A consulta é por BOTÃO, não a cada tecla (decisão do Paulo): sai o CEP e
 // nada mais — nome, CPF e telefone do cliente não saem daqui.
-async function buscarCep(cliId){
+// F1368 · sem CEP e com a rua digitada, busca o CEP pela rua (base de Monte Alto do site interno; ViaCEP nas outras
+// cidades); um resultado preenche, vários viram botões para escolher. `depois` grava (o gerador passa gdEndereco).
+function cepEscolhido(x, depois){
+  const por = (id, val) => { const e2=document.getElementById(id); if(e2 && val) e2.value = val; };
+  por("end-cep", fmtCep(x.cep)); por("end-logradouro", x.logradouro); por("end-bairro", x.bairro); por("end-cidade", x.cidade);
+  const uf = document.getElementById("end-uf"); if(uf && x.uf) uf.value = x.uf;
+  const recado = document.getElementById("end-recado"); if(recado) recado.textContent = "";
+  const n = document.getElementById("end-numero"); if(n && !n.value) n.focus();
+  if(depois) depois();
+}
+let _cepOpcoes = [], _cepDepois = null;
+async function buscarCepPelaRua(recado, depois){
+  const val = id => ((document.getElementById(id)||{}).value||"").trim();
+  const rua = val("end-logradouro");
+  if(normRua(rua).length < 3){ recado.textContent = "digite o CEP (8 dígitos) ou ao menos 3 letras da rua"; return; }
+  recado.textContent = "buscando pela rua…";
+  try{
+    const ls = await cepsPelaRua(rua, val("end-cidade"), val("end-uf"));
+    if(!ls.length){ recado.textContent = "nenhuma rua com esse nome na base — confira a grafia ou digite o CEP"; return; }
+    if(ls.length === 1) return cepEscolhido(ls[0], depois);
+    _cepOpcoes = ls.slice(0, 12); _cepDepois = depois;
+    recado.innerHTML = `<span class="cep-op-tit">${ls.length} resultados${ls.length>12?" (os 12 primeiros)":""}, escolha:</span>`
+      + _cepOpcoes.map((x,i)=>`<button type="button" class="btn-mini cep-op" onclick="cepEscolhido(_cepOpcoes[${i}], _cepDepois)">${esc(fmtCep(x.cep))} · ${esc(x.logradouro||"")}${x.bairro?` · ${esc(x.bairro)}`:""}</button>`).join("");
+  }catch(e){ recado.textContent = "não foi possível buscar pela rua — digite o CEP"; }
+}
+async function buscarCep(cliId, depois){
   const el = document.getElementById("end-cep"), recado = document.getElementById("end-recado");
   if(!el) return;
   const d = soDig(el.value);
+  if(!d.length) return buscarCepPelaRua(recado, depois);
   if(d.length !== 8){ recado.textContent = "o CEP tem 8 dígitos"; return; }
   recado.textContent = "buscando…";
   try{
@@ -596,6 +624,7 @@ async function buscarCep(cliId){
     el.value = fmtCep(d);
     recado.textContent = j.logradouro ? "" : "CEP de cidade inteira — digite a rua";
     const n = document.getElementById("end-numero"); if(n) n.focus();
+    if(depois) depois();
   }catch(e){
     recado.textContent = "não foi possível consultar o CEP — preencha à mão";
   }
@@ -1082,7 +1111,7 @@ function fichaIdentificacao(c, creds){
         <button class="cad-mini idf-dz-run" style="margin-top:6px" title="Rodar o dossiê antes do atendimento: copia o CPF e abre o Meu INSS e o Emprega Brasil"
           onclick="dossieDoAtendimento('${c.id}')"><span aria-hidden="true">Dossiê</span><span class="sr-only">Rodar o dossiê antes do atendimento</span></button>
         <button class="cad-mini" style="margin-top:6px" title="busca de novo o que a extensão do gov.br baixou para este CPF"
-          onclick="atualizarDossie('${c.id}')">Atualizar<span class="sr-only"> dossiê</span></button>
+          onclick="comProgresso(this,'Atualizando…',()=>atualizarDossie('${c.id}'))">Atualizar<span class="sr-only"> dossiê</span></button>
         ${casoDoDoc(c.id) ? `<button class="cad-mini sep-abrir" style="margin-top:6px" onclick="separarParaCliente('${c.id}')" title="Imprimir e separar para o cliente"><span aria-hidden="true">Separar</span><span class="sr-only">Imprimir e separar para o cliente</span></button>` : ""}
         ${ehContato(c) ? "" : itemNaoCliente(c).replace('class="tl-mais-it', 'style="margin-top:6px" class="cad-mini').replace(' role="menuitem"', "")}${itemContato(c)}</div>
       </details>
@@ -1256,8 +1285,20 @@ Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na
 Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
 
 ${CONTRATO_ATRASADOS}`, novoBen:true},
+  // F1369/F1370 · auxílio-acidente: 3 benefícios e 30% dos atrasados no INSS, em recurso e judicial (pedido do Paulo, 18.12.2026)
   acidente: {rot:"Auxílio-acidente",
-    honor:`Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
+    honor:`Se a concessão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício, o valor correspondente a 3 (três) primeiros benefícios, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício, bem como 30% (trinta por cento) sobre o valor bruto dos atrasados;
+
+Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na esfera Judicial será devido:
+Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
+
+${CONTRATO_ATRASADOS}`, novoBen:true},
+  // F1370 · aposentadoria por tempo de contribuição da pessoa com deficiência: 30% dos atrasados já no INSS (pedido do Paulo, 18.12.2026)
+  pcd: {rot:"Aposentadoria por tempo de contribuição da pessoa com deficiência",
+    honor:`Se a concessão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício, o valor correspondente a 3 (três) primeiros benefícios, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício, bem como 30% (trinta por cento) sobre o valor bruto dos atrasados;
+
+Se a concessão do benefício ocorrer no âmbito de Recurso Administrativo ou na esfera Judicial será devido:
+Os 3 (três) primeiros benefícios, na forma integral e com valor atualizado, após a implantação do benefício, com vencimento na data do recebimento de cada benefício; e,
 
 ${CONTRATO_ATRASADOS}`, novoBen:true},
   incapacidade: {rot:"Benefícios por incapacidade",
@@ -1271,8 +1312,43 @@ ${CONTRATO_ATRASADOS}`, novoBen:true},
     honor:`Pelo serviço contratado, os honorários são de R$ ____________ (________________________), pagos da seguinte forma: ________________________________________.
 
 Havendo valores a receber em razão do serviço (restituição, atrasados ou diferenças), serão devidos ainda ____% (________ por cento) sobre eles, com vencimento na data do recebimento.`, novoBen:false},
+  // F1369 · a fase do INSS da revisão, como no modelo Word
   revisao: {rot:"Revisões",
-    honor:`As 3 (três) primeiras diferenças obtidas com a revisão da aposentadoria, iniciadas após a implantação do novo benefício, com vencimento na data do recebimento de cada benefício; e,
+    honor:`Se a revisão do benefício ocorrer quando do pedido junto ao INSS será devido, após a implantação do benefício revisado, o valor correspondente a 3 (três) primeiras diferenças, na forma integral e com valor atualizado, com vencimento na data do recebimento de cada benefício, bem como 30% (trinta por cento) sobre o valor bruto dos atrasados;
+
+Se a revisão do benefício ocorrer no âmbito de Recurso Administrativo ou na esfera Judicial será devido:
+As 3 (três) primeiras diferenças obtidas com a revisão da aposentadoria, iniciadas após a implantação do novo benefício, com vencimento na data do recebimento de cada benefício; e,
 
 ${CONTRATO_ATRASADOS}`, novoBen:false},
 };
+// F1369 · contrato só da fase do INSS para o auxílio por incapacidade temporária (modelo Word do Paulo, 18.12.2026):
+// objeto restrito ao requerimento, 20% dos atrasados e 20% das 6 primeiras mensalidades; recurso e ação pedem novo contrato
+const CONTRATO_B31_INSS = `(Procedimento administrativo de benefício por incapacidade — B31)
+
+CONTRATANTE: ${QUALIF}.
+
+CONTRATADOS: PAULO ROBERTO TERCINI FILHO, OAB/SP nº 331.110, CPF nº <CPF_PAULO>; MARCOS HENRIQUE DE PÁDUA AMORIM, OAB/SP nº 464.306, CPF nº <CPF_MARCOS>; e AMANDA CRISTIANE CARNEIRO GARCEZ, OAB/SP nº 511.528, CPF nº <CPF_AMANDA>, todos com escritório profissional na ${ESCRITORIO_RODAPE}.
+
+CLÁUSULA PRIMEIRA — OBJETO. Os Contratados são contratados pelo Contratante para patrocinar, exclusivamente na esfera administrativa, perante o INSS, o requerimento de AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31), incluindo protocolo do pedido, juntada de documentos e laudos, perícia médica, cumprimento de exigências e pedido de prorrogação.
+
+PARÁGRAFO PRIMEIRO. A presente contratação não abrange recurso administrativo nem ação judicial, hipóteses em que será celebrado novo contrato de honorários.
+
+PARÁGRAFO SEGUNDO. A contratação tem por objeto um único requerimento de AUXÍLIO POR INCAPACIDADE TEMPORÁRIA (B31). Qualquer novo requerimento administrativo do mesmo ou de outro benefício, inclusive em razão de cessação, indeferimento, novo afastamento, agravamento, novo CID, prorrogação após cessação ou pedido de restabelecimento que demande novo protocolo, caracteriza serviço autônomo e exigirá a celebração de novo contrato de honorários.
+
+CLÁUSULA SEGUNDA — HONORÁRIOS. Pela prestação dos serviços, o Contratante pagará aos Contratados, após a implantação do benefício, o equivalente a:
+a) 20% (vinte por cento) sobre o valor bruto dos atrasados pagos pelo INSS em razão da concessão do benefício, com vencimento na data do efetivo recebimento; e,
+b) 20% (vinte por cento) sobre cada uma das 6 (seis) primeiras mensalidades do benefício, com vencimento na data do recebimento de cada uma. Caso o benefício seja pago por período inferior a 6 (seis) meses, os honorários incidirão sobre cada mensalidade efetivamente recebida pelo Contratante, na mesma proporção de 20% (vinte por cento).
+
+PARÁGRAFO <PAR_B31>. Por valor bruto entende-se aquele apurado antes de qualquer desconto de imposto de renda ou contribuição previdenciária.<AJUSTE_B31>
+
+CLÁUSULA TERCEIRA — DESPESAS. Despesas necessárias ao andamento do procedimento (cópias, autenticações, deslocamentos, certidões, assistente técnico) serão reembolsadas pelo Contratante mediante apresentação de demonstrativo consolidado e respectivos comprovantes.
+
+CLÁUSULA QUARTA — INADIMPLEMENTO. O atraso no pagamento implica multa de 10% (dez por cento), atualização pelo INPC e juros de mora de 1% (um por cento) ao mês, sem prejuízo de notificação extrajudicial e execução do presente contrato como título executivo.
+
+CLÁUSULA QUINTA — ACESSO AO MEU INSS. O Contratante autoriza os Contratados a utilizarem sua senha GOV.BR para acesso ao MEU INSS, exclusivamente para o cumprimento deste mandato.
+
+CLÁUSULA SEXTA — CANAIS OFICIAIS. São canais oficiais de comunicação do escritório o telefone (16) 3242-2908, o celular (16) 98140-9271 e o endereço Rua Rui Barbosa, 663, Centro, Monte Alto/SP. O Contratante compromete-se a não atender ligações ou mensagens de outros números atribuídos aos Contratados.
+
+CLÁUSULA SÉTIMA — FORO. Fica eleito o Foro da Comarca de Monte Alto/SP para dirimir quaisquer questões oriundas deste contrato. E, por estarem assim contratados, assinam o presente em 2 (duas) vias de igual teor.
+
+${CONTRATO_FIM.slice(CONTRATO_FIM.indexOf("<DATAEXTENSO>"))}`;

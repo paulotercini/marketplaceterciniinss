@@ -56,7 +56,7 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
   o mesmo roteiro inline.
 - Roteiro minimo (do agente ou inline): previo requerimento administrativo
   (Tema 350/STF) e Tema 1124/STJ; decadencia; prescricao quinquenal; qualidade
-  de segurado/carencia; PPP extemporaneo ou sem NEN; EPI eficaz (Tema 555);
+  de segurado/carencia; PPP extemporaneo ou sem NEN; EPI eficaz (Tema 555/STF, ARE 664.335; auditoria 12/12/2026);
   coabitacao na pensao; etc.
 - Consulte `base-revisao-peticao-aprofundada`, `base-efeito-translativo-tema-1124-defesa`
   e as `base-especial-*`/`defesa-probatoria` pertinentes. Reforce a peca contra cada

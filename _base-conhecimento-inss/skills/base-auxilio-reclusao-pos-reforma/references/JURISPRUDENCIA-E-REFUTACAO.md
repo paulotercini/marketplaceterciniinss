@@ -8,7 +8,7 @@ Tese, em síntese da redação literal do catálogo STJ. (i) No regime anterior 
 
 Fonte oficial em https://www.stj.jus.br
 
-Aplicação. Pró-segurado só em prisão anterior à MP 871/2019 com excedente ínfimo; em prisão posterior, tese adversa (auditoria 03/10/2026).
+Aplicação. Pró-segurado em prisão anterior à MP 871/2019 e, pela modulação, em prisão ocorrida até 26/11/2024, ambas com excedente ínfimo; em prisão a partir de 27/11/2024, tese adversa, salvo falta de correção anual do limite. RE pendente, Tema 1017/STF (auditoria 03/10/2026; auditoria 12/12/2026).
 
 ### Tema 896 STJ
 
@@ -72,13 +72,13 @@ Aplicação. Citar o Tema 1421/STJ como fundamento principal (auditoria 03/10/20
 
 Argumento adversário. Último salário do segurado estava acima do teto de baixa renda.
 
-Refutação. Em prisão posterior à MP 871/2019, conferir a média dos salários de contribuição dos 12 meses anteriores ao mês da prisão (art. 80, §4º, da Lei 8.213/91), com divisor igual ao número de salários existentes (Tema 310/TNU); em prisão anterior, o excedente ínfimo admite flexibilização (Tema 1162/STJ, item i) (auditoria 03/10/2026, retirados o Tema 357/TNU e o Tema 896/STJ, que tratam de progressão de regime e de renda zero).
+Refutação. Em prisão posterior à MP 871/2019, conferir a média dos salários de contribuição dos 12 meses anteriores ao mês da prisão (art. 80, §4º, da Lei 8.213/91), com divisor igual ao número de salários existentes (Tema 310/TNU); em prisão anterior à MP 871/2019, o excedente ínfimo admite flexibilização (Tema 1162/STJ, item i), e em prisão ocorrida até 26/11/2024 a vedação do item (ii) não a alcança (modulação, item iii) (auditoria 03/10/2026, retirados o Tema 357/TNU e o Tema 896/STJ, que tratam de progressão de regime e de renda zero; auditoria 12/12/2026).
 
 ### Argumento 2 — Desempregado não tem direito
 
 Argumento adversário. Segurado desempregado na prisão não recebeu salário, logo não atende o critério.
 
-Refutação. Em prisão anterior à MP 871/2019, o desempregado sem renda atende o critério (Tema 896/STJ e Tema 31/TNU); em prisão posterior, sem salário de contribuição nos 12 meses anteriores o segurado é de baixa renda (art. 383, §5º, da IN 128/2022) (auditoria 03/10/2026, retirado o REsp 2.240.220, que integra o Tema 1421/STJ).
+Refutação. Em prisão anterior à MP 871/2019, o desempregado sem renda atende o critério (Tema 896/STJ, que revisou o Tema 31/TNU) (auditoria 12/12/2026); em prisão posterior, sem salário de contribuição nos 12 meses anteriores o segurado é de baixa renda (art. 383, §5º, da IN 128/2022) (auditoria 03/10/2026, retirado o REsp 2.240.220, que integra o Tema 1421/STJ).
 
 ### Argumento 3 — Ausência de 24 contribuições
 
@@ -122,7 +122,7 @@ Primeiro, verificar data da prisão para definir regime aplicável.
 
 Segundo, em desempregado, invocar o Tema 896/STJ se a prisão for anterior à MP 871/2019, e o art. 383, §5º, da IN 128/2022 se posterior (auditoria 03/10/2026).
 
-Terceiro, em renda limite, calcular a média do art. 80, §4º, com o divisor do Tema 310/TNU e, só em prisão anterior à MP 871/2019, invocar a flexibilização do Tema 1162/STJ (auditoria 03/10/2026).
+Terceiro, em renda limite, calcular a média do art. 80, §4º, com o divisor do Tema 310/TNU e, em prisão anterior à MP 871/2019 ou, pela modulação do item (iii), em prisão ocorrida até 26/11/2024, invocar a flexibilização do Tema 1162/STJ (auditoria 03/10/2026; auditoria 12/12/2026).
 
 Quarto, em progressão, pedir MS para manutenção.
 

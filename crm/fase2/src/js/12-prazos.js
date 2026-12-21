@@ -468,9 +468,7 @@ function renderDashV10(){
   document.querySelector(".meio").classList.add("ag-v10");
   document.getElementById("sub-lista").innerHTML = `Ao vivo, com o que está no CRM. <span class="dk-per" role="group" aria-label="Período">${
     DASH_PER.map(([d,r])=>`<button data-dper="${d}" aria-pressed="${dashPer===d}" class="${dashPer===d?"on":""}">${r}</button>`).join("")}</span>`;
-  document.getElementById("topo-extra").innerHTML = `<div class="seg-colab" role="group" aria-label="Filtrar por pessoa">`
-    + [["","Todos"], ...equipeAtiva().map(c=>[c.id,(c.nome||"").split(" ")[0]])].map(([id,n])=>
-      `<button data-dcol="${id}" aria-pressed="${(dashCol||"")===id}" class="${(dashCol||"")===id?"on":""}">${esc(n)}</button>`).join("") + `</div>`;
+  document.getElementById("topo-extra").innerHTML = segColab("dcol", dashCol);
   const alvo = document.getElementById("conteudo-meio");
   alvo.innerHTML = `<div class="dk" aria-busy="true">${esqueletoDash()}</div>`;
   document.querySelectorAll("[data-dper]").forEach(b=>b.onclick=()=>{ dashPer=+b.dataset.dper; render(); });
@@ -589,7 +587,7 @@ function vistos(a){
          da baixa mais comum do dia. */""}
     ${minha?`<button class="tf-ok" onclick="concluirDeVez('${minha.id}')"
         title="concluir agora — dá para desfazer logo depois"
-        aria-label="concluir a sua tarefa"></button>
+        aria-label="concluir a tarefa, para todos os atribuídos"></button>
       <button class="btn-mini tf-acao" onclick="concluirTarefa('${minha.id}')"
         title="concluir escrevendo o que foi feito, com protocolo e repetição"><span aria-hidden="true">Anotar</span><span class="sr-only">concluir e escrever</span></button>
       <button class="btn-mini tf-acao" onclick="adiarTarefa('${minha.id}')">⏩ adiar</button>`:""}
@@ -763,6 +761,33 @@ async function fecharTarefa(id){
   fecharCaixa();
   return concluirDeVez(id, txt, prot);
 }
+// F64 · a conclusão de quem executa a tarefa nascida do prazo fatal ([PRAZO dd.mm.aaaa] na anotação) baixa o prazo do caso e o devolve
+// à lista de onde veio; devolve o estado anterior para o Desfazer (ou null). F1347 · também usada pelo Concluir do painel (tqConcluir)
+async function baixarPrazoDaTarefa(t, k){
+  let prazoAntes=null;
+  // F236 · quem baixa o prazo é a conclusão de quem EXECUTA, e só a última delas: a revisão concluída antes do
+  // protocolo não dá o prazo por cumprido; F1347 · fora da ficha (Meu Dia) também as tarefas do caso
+  const outraAberta = [...(D.tarefasFicha||[]), ...((D.tarefasPorCaso||new Map()).get(t.caso_id)||[])].some(x=>x.id!==t.id && x.andamento_id===t.andamento_id && !x.concluida_em && x.papel!=="revisa");
+  if(k && k.prazo && t.papel!=="revisa" && !outraAberta){
+    const orig=(D._andsFicha||[]).find(x=>x.id===t.andamento_id)
+      || (await api(`/rest/v1/andamentos?id=eq.${t.andamento_id}&select=texto`).catch(()=>[]))[0];
+    if(orig && (orig.texto||"").includes(`[PRAZO ${fmt(k.prazo)}]`)){
+      prazoAntes={prazo:k.prazo, fase:k.fase, mover_para:k.mover_para||null, ronda:k.ronda||null};
+      const corpo={prazo:null};
+      if(k.mover_para==="🗓 Tarefas com Prazo"){
+        const de=(k.ronda||{}).prazo_de;
+        const lista=LISTAS_VOLTA.some(([l])=>l===de) ? de
+          : (LISTAS_VOLTA.some(([l])=>l===k.origem_lista) ? k.origem_lista : "👪 Judicial");
+        corpo.fase=(LISTAS_VOLTA.find(([l])=>l===lista)||[])[1]||"outro";
+        corpo.mover_para=lista;
+        corpo.ronda={...(k.ronda||{})}; delete corpo.ronda.prazo_de;
+      }
+      try{ await patchCaso(t.caso_id, corpo); Object.assign(k, corpo); }
+      catch(e){ prazoAntes=null; }
+    }
+  }
+  return prazoAntes;
+}
 // F14 · CONCLUIR EM UM CLIQUE
 // O miolo da conclusão, separado da janela. Com o texto vazio ele escreve
 // "Tarefa concluída", que é o que o clique único manda — o histórico continua
@@ -770,7 +795,7 @@ async function fecharTarefa(id){
 async function concluirDeVez(id, txt, prot){
   const t=(D.tarefasFicha||[]).find(x=>x.id===id)
        || [...(D.tarefasPorCaso||new Map()).values()].flat().find(x=>x.id===id);
-  if(!t) return;
+  if(!t || t.concluida_em) return;   // F1342 · o segundo clique antes do redesenho não conclui de novo (nova anotação, aviso e rodada)
   txt=(txt||"").trim(); prot=(prot||"").replace(/\D/g,"");
   // F247 · o clique único escreve o que foi feito, pelo pedido da tarefa (o pedido de fora da ficha vem do banco)
   if(!txt && t.natureza!=="lembrete" && t.papel!=="revisa"){
@@ -778,9 +803,16 @@ async function concluirDeVez(id, txt, prot){
       || (await api(`/rest/v1/andamentos?id=eq.${t.andamento_id}&select=texto`).catch(()=>[]))[0];
     txt=feitoDaTarefa(orig && orig.texto) || "";
   }
-  await api(`/rest/v1/andamento_tarefas?id=eq.${id}`,{method:"PATCH",
+  // F1338 · a tarefa é uma só: concluir no Meu Dia conclui para todos os atribuídos (mesma anotação, data, natureza e papel), como no cartão
+  // (a tarefa que repete fica como era: cada atribuído conclui a própria linha e ganha a própria rodada)
+  const irmas = t.repetir || !t.andamento_id ? [] : (D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==t.id && !x.concluida_em && x.andamento_id===t.andamento_id && (x.titulo||"")===(t.titulo||"")
+    && x.lembrar_em===t.lembrar_em && (x.natureza||"")===(t.natureza||"") && (x.papel||"")===(t.papel||""));
+  const agora = new Date().toISOString(), idsIrmas = irmas.map(x=>x.id);
+  await api(`/rest/v1/andamento_tarefas?id=${idsIrmas.length ? `in.(${[id, ...idsIrmas].join(",")})` : "eq."+id}`,{method:"PATCH",
     headers:{Prefer:"return=minimal"},
-    body:JSON.stringify({concluida_em:new Date().toISOString()})});
+    body:JSON.stringify({concluida_em:agora})});
+  t._irmas = irmas;
+  for(const x of [...(D.tarefasFicha||[]), ...irmas]) if(idsIrmas.includes(x.id)) x.concluida_em = agora;
   let corpo = "✔ " + (txt || "Tarefa concluída");
   if(prot.length>=6) corpo += ` — Protocolo: ${prot}`;
   // a conclusão responde o comentário que pediu a tarefa: é o que diz DE QUAL
@@ -805,28 +837,7 @@ async function concluirDeVez(id, txt, prot){
   // o prazo vigente do caso. Se a F38 tinha movido o caso para 🗓 Tarefas com
   // Prazo, ele volta sozinho para a lista de onde veio (regra da volta, sem
   // perguntar). O desfazer devolve tudo como estava.
-  let prazoBaixado=null, prazoAntes=null;
-  // F236 · quem baixa o prazo é a conclusão de quem EXECUTA, e só a última delas: a revisão concluída antes do
-  // protocolo não dá o prazo por cumprido
-  const outraAberta = (D.tarefasFicha||[]).some(x=>x.id!==t.id && x.andamento_id===t.andamento_id && !x.concluida_em && x.papel!=="revisa");
-  if(k && k.prazo && t.papel!=="revisa" && !outraAberta){
-    const orig=(D._andsFicha||[]).find(x=>x.id===t.andamento_id)
-      || (await api(`/rest/v1/andamentos?id=eq.${t.andamento_id}&select=texto`).catch(()=>[]))[0];
-    if(orig && (orig.texto||"").includes(`[PRAZO ${fmt(k.prazo)}]`)){
-      prazoAntes={prazo:k.prazo, fase:k.fase, mover_para:k.mover_para||null, ronda:k.ronda||null};
-      const corpo={prazo:null};
-      if(k.mover_para==="🗓 Tarefas com Prazo"){
-        const de=(k.ronda||{}).prazo_de;
-        const lista=LISTAS_VOLTA.some(([l])=>l===de) ? de
-          : (LISTAS_VOLTA.some(([l])=>l===k.origem_lista) ? k.origem_lista : "👪 Judicial");
-        corpo.fase=(LISTAS_VOLTA.find(([l])=>l===lista)||[])[1]||"outro";
-        corpo.mover_para=lista;
-        corpo.ronda={...(k.ronda||{})}; delete corpo.ronda.prazo_de;
-      }
-      try{ await patchCaso(t.caso_id, corpo); Object.assign(k, corpo); prazoBaixado=prazoAntes.prazo; }
-      catch(e){ prazoAntes=null; }
-    }
-  }
+  const prazoAntes = await baixarPrazoDaTarefa(t, k), prazoBaixado = prazoAntes && prazoAntes.prazo;
   // repetir: a próxima rodada nasce pendurada no comentário da conclusão —
   // o ciclo fica visível na linha do tempo
   // F449 · a tarefa com regra de repetição renasce sozinha, com a mesma pessoa, natureza e regra
@@ -841,7 +852,7 @@ async function concluirDeVez(id, txt, prot){
     }catch(e){ aviso("⚠ a nova rodada não gravou: "+String(e.message||e).slice(0,80)); }
   }
   t.concluida_em=new Date().toISOString();
-  D.tarefasPorCaso.set(t.caso_id,(D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==id));
+  D.tarefasPorCaso.set(t.caso_id,(D.tarefasPorCaso.get(t.caso_id)||[]).filter(x=>x.id!==id && !idsIrmas.includes(x.id)));
   if(t.colaborador_id===eu.id){ await baixarMencoes([t.andamento_id]); montarSidebar(); }   // F236
   // F236 · o "📞 Avisar" concluído é o aviso feito: a perícia fica avisada (o 📞 avisado do evento) e sai da fila da recepção
   const av = await avisoPelaTarefa(t).catch(()=>null);
@@ -861,8 +872,10 @@ async function concluirDeVez(id, txt, prot){
 // certo continua certo, e a nova rodada, que já é outra tarefa com vida.
 async function desfazerConclusao(t, and, prazoAntes){
   try{
-    await api(`/rest/v1/andamento_tarefas?id=eq.${t.id}`,{method:"PATCH",
+    const irmas = t._irmas || [];   // F1338 · as linhas dos outros atribuídos reabrem junto
+    await api(`/rest/v1/andamento_tarefas?id=${irmas.length ? `in.(${[t.id, ...irmas.map(x=>x.id)].join(",")})` : "eq."+t.id}`,{method:"PATCH",
       headers:{Prefer:"return=minimal"}, body:JSON.stringify({concluida_em:null})});
+    for(const x of irmas){ x.concluida_em = null; tarefaNaMemoria(x); }
     if(and) await api(`/rest/v1/andamentos?id=eq.${and.id}`,{method:"DELETE"}).catch(()=>{});
     // F64: se a conclusão baixou o prazo fatal, o desfazer devolve o caso
     // exatamente como estava (prazo, fase, lista e ronda)

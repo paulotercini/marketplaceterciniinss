@@ -25,7 +25,7 @@ Leading case. RE 828.040. Relator Ministro Alexandre de Moraes. Repercussão ger
 
 TESE LITERAL, transcrita da fonte oficial.
 
-"O artigo 927, parágrafo único, do Código Civil é compatível com o artigo 7º, XXVIII, da Constituição Federal, sendo constitucional a responsabilização objetiva do empregador por danos decorrentes de acidentes de trabalho nos casos especificados em lei ou quando a atividade normalmente desenvolvida, por sua natureza, apresentar exposição habitual a risco especial, com potencialidade lesiva, e implicar ao trabalhador ônus maior do que aos demais membros da coletividade."
+"O artigo 927, parágrafo único, do Código Civil é compatível com o artigo 7º, XXVIII, da Constituição Federal, sendo constitucional a responsabilização objetiva do empregador por danos decorrentes de acidentes de trabalho, nos casos especificados em lei, ou quando a atividade normalmente desenvolvida, por sua natureza, apresentar exposição habitual a risco especial, com potencialidade lesiva e implicar ao trabalhador ônus maior do que aos demais membros da coletividade." (pontuação ajustada à tese do MCP superiores STF-RG-932, auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STF-RG-932]
 
 Fonte oficial em https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=932 e https://noticias.stf.jus.br
 

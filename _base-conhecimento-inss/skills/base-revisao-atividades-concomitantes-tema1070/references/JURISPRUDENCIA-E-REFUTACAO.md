@@ -32,7 +32,7 @@ Prévio requerimento administrativo (RE 631.240), e não salário de benefício 
 
 ### Tema 999 STJ
 
-Revisão de benefício. Fonte oficial em https://www.stj.jus.br
+Revisão da vida toda. Tese superada pelas ADIs 2.110 e 2.111 e pelo Tema 1102/STF revisto (trânsito em 15/05/2026); não citar como fundamento (auditoria 12/12/2026). Fonte oficial em https://www.stj.jus.br
 
 ## 2. Refutação aos argumentos típicos do INSS
 

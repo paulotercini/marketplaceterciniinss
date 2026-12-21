@@ -26,10 +26,9 @@ Detalhe e aplicação na revisão: `_base-conhecimento-inss/skills/base-protocol
 
 - **Edite em `crm/fase2/src/` e rode `python3 crm/fase2/build_app.py`** (monta `app.html` e `docs/crm/index.html`; CI roda `--conferir`). Quem editou o `app.html` direto roda `--absorver` antes. Ordem dos módulos: `src/modulos.txt`; `html/` (cabeça, corpo, fim), `css/` (base, tema-v10), `js/NN-área.js` nomeados pelo conteúdo predominante (ficha, casos, prazos, portais, whatsapp, agenda, honorarios, ia, atendimento), cortados entre blocos de topo. Para achar código: `grep -rn` em `src/`.
 
-- `crm/fase2/app.html` é o CRM inteiro; ao mudar, copie para `docs/crm/index.html` (o deploy confere com `cmp`).
 - Antes do merge, `git fetch origin main` e confira na main o próximo número F/versão livre (várias threads publicam em paralelo).
 - `crm/fase2/migracoes/`: SQL aplicado pelo `supabase-migracoes.yml` ao entrar na main. Edge Functions em `crm/fase2/<função>/index.ts`; ponte do WhatsApp em `crm/fase2/ponte/`; extensões em `crm/fase2/extensao/` e `crm/fase2/dossie/`.
-- **Botão e selo em pílula** (raio = altura ÷ 2, regra do Paulo, 16.12.2026): texto na ponta = preenchimento escrito + 0,1073 × altura; ícone na ponta concêntrico, (altura − ícone) ÷ 2. Pílula nova entra no bloco `--ponta-k` do fim de `tema-v10.css` com `calc(Ppx + Hpx * var(--ponta-k))`; o `f839.js` barra a que ficar fora.
+- Pílula (botão/selo): regra das pontas no HISTORICO.md (revisão 19.12.2026); `f839.js` confere.
 - Testes: `crm/fase2/testes/` (tela, banco, funções) e `python3 -m pytest tests/ -q` (portal).
 
 ## Sigilo (repositório público)
@@ -42,3 +41,20 @@ Detalhe e aplicação na revisão: `_base-conhecimento-inss/skills/base-protocol
 
 - Site: `python3 build_site.py`. Portal: `graph_refresh.py` e `build_portal_listas.py`. Base de conhecimento: `_base-conhecimento-inss/` (ondas próprias, não misturar com portal).
 - Dossiê do cliente: extensão em `crm/fase2/dossie/` (versão **0.18.0**). Ao subir o `manifest.json`, troque aqui e no marcador. <!-- dossie-versao: 0.18.0 -->
+
+## Modo i-have-adhd
+
+Sempre ativo, em toda resposta:
+
+1. Abrir pela próxima ação: comando, caminho, documento ou providência.
+2. Numerar o trabalho de mais de um passo, uma ação por passo.
+3. Fechar com uma única providência concreta, possível em até dois minutos.
+4. Concluir o assunto atual antes de abrir outro.
+5. Informar a cada resposta em que etapa o trabalho está.
+6. Estimar tempo em unidade concreta, nunca "um pouco".
+7. Mostrar o que passou a funcionar ou ficou pronto.
+8. Erro: dizer onde, a causa e a correção, sem dramatizar.
+9. Até 5 itens por lista, o mais relevante primeiro, sem omitir o que for necessário.
+10. Sem preâmbulo, sem resumo final, sem fecho.
+
+Exceções: explicar por inteiro quando o titular pedir explicação; confirmar antes de ação destrutiva; após três tentativas falhas, apontar a premissa duvidosa; pergunta curta se o pedido for ambíguo. "Modo normal" desliga até o fim da conversa.

@@ -108,7 +108,7 @@ Tema. Tempus regit actum.
 
 Aplicação. Cada período de tempo especial regido pela legislação da época.
 
-Combinar com. Tema 533/STJ (auditoria 25/07/2026, retirada a Súmula 555/STJ, decadência tributária).
+Combinar com. Tema 694/STJ (REsp 1.398.260), que aplicou o tempus regit actum ao limite de tolerância do ruído e vedou a aplicação retroativa do Decreto 4.882/2003, com fundamento no art. 6º da LINDB (auditoria 12/12/2026, retirado o Tema 533/STJ, que trata da extensão de prova material rural a membro do grupo familiar com trabalho urbano) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STJ-TEMA-694].
 
 ## BLOCO F - REVISÕES
 

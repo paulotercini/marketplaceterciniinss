@@ -30,7 +30,7 @@ Tese. Pagamento indevido por erro administrativo, material ou operacional, sem i
 
 Aplicação por analogia. Beneficiário do PBF que recebeu valores enquanto pendente análise do BPC não está obrigado a devolução.
 
-### 2.2. Tema 692/STJ (REsp 1.401.560/MT)
+### 2.2. Tema 692/STJ (REsp 1.401.560/MT, revisado na Pet 12.482/DF em 11/05/2022) (auditoria 12/12/2026)
 
 Tese adversa. A reforma da decisão que antecipa a tutela obriga o autor a devolver os benefícios previdenciários ou assistenciais recebidos, com desconto de até 30% do benefício em manutenção (auditoria 03/10/2026). O caminho do segurado é a distinção, porque o desligamento do PBF pela IN 54/2026 não decorre de tutela revogada.
 
@@ -38,7 +38,7 @@ Aplicação. Beneficiário do PBF que foi desligado por erro do procedimento da 
 
 ### 2.3. Súmula 34/AGU
 
-"Não estão sujeitos à repetição os valores recebidos de boa-fé pelo servidor público, em decorrência de errônea ou inadequada interpretação da lei por parte da Administração Pública." Esse é o trecho inicial do enunciado, que trata de servidor público. A redação dada pela Portaria AGU nº 516, de 19/09/2025, admite o ressarcimento em erro de cálculo ou operacional, salvo prova de boa-fé objetiva do servidor ou beneficiário. No BPC a súmula serve só por analogia, ao lado do Tema 979/STJ, e o segurado deve demonstrar que não tinha como constatar a falha (auditoria 03/10/2026).
+"Não estão sujeitos à repetição os valores recebidos de boa-fé pelo servidor público, em decorrência de errônea ou inadequada interpretação da lei por parte da Administração Pública." Esse é o trecho inicial do enunciado, que trata de servidor público. A redação dada pela Portaria AGU nº 516, de 19/09/2025 [NÃO CONFIRMADO na página oficial da AGU nem no DOU; nova redação de setembro de 2025 localizada apenas em notícias] (auditoria 12/12/2026), admite o ressarcimento em erro de cálculo ou operacional, salvo prova de boa-fé objetiva do servidor ou beneficiário. No BPC a súmula serve só por analogia, ao lado do Tema 979/STJ, e o segurado deve demonstrar que não tinha como constatar a falha (auditoria 03/10/2026).
 
 ## 3. Jurisprudência do STF
 

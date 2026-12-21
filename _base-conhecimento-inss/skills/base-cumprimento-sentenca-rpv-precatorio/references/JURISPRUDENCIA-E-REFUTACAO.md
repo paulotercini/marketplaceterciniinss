@@ -26,9 +26,9 @@ RRA e IR.
 
 Honorários sobre parcelas vencidas.
 
-### Súmula 443 STJ
+### Súmula 345 STJ
 
-Honorários em execução.
+Honorários devidos pela Fazenda Pública na execução individual de sentença proferida em ação coletiva, ainda que não embargada (auditoria 12/12/2026, retirada a Súmula 443 STJ, que trata da dosimetria no roubo circunstanciado).
 
 ### Tema 1050 STJ
 
@@ -144,4 +144,4 @@ Acompanhar Temas 810 STF, 905 STJ, 368 STF.
 
 Acompanhar resoluções CJF de cálculo.
 
-Revalidar Súmulas 111 e 443 STJ.
+Revalidar Súmulas 111 e 345 STJ (auditoria 12/12/2026).

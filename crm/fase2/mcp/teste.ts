@@ -56,6 +56,11 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
     const rows = (T[t] || []).filter((r) => r.id === id); rows.forEach((r) => Object.assign(r, b));
     return Response.json(rows);
   }
+  if (req.method === "DELETE" && u.searchParams.get("id")) {   // por id (o ↳ órfão do criar_tarefa que falhou)
+    const t = u.pathname.replace("/rest/v1/", ""), id = (u.searchParams.get("id") || "").replace("eq.", "");
+    const fora = (T[t] || []).filter((r) => r.id === id); T[t] = (T[t] || []).filter((r) => r.id !== id);
+    return Response.json(fora);
+  }
   if (req.method === "DELETE") {
     const t = u.pathname.replace("/rest/v1/", ""), cv = (u.searchParams.get("conversa_id") || "").replace("eq.", "");
     const fora = (T[t] || []).filter((r) => r.conversa_id === cv && r.status === "rascunho");
@@ -70,6 +75,9 @@ const fake = Deno.serve({ port: 0, onListen() {} }, async (req) => {
   }
   if (req.method === "POST") {
     const t = u.pathname.replace("/rest/v1/", ""), b = await req.json();
+    if (t === "andamento_tarefas" && (globalThis as any).falharTarefas) return Response.json({ code: "23514", message: "violates check constraint" }, { status: 400 });
+    // como o PostgREST: no lote, todas as linhas com as mesmas chaves, senão 400 e nada grava
+    if (Array.isArray(b) && new Set(b.map((r: any) => Object.keys(r).sort().join())).size > 1) return Response.json({ code: "PGRST102", message: "All object keys must match" }, { status: 400 });
     const novos = (Array.isArray(b) ? b : [b]).map((r: any) => ({ id: crypto.randomUUID(), ...r }));
     (T[t] ||= []).push(...novos);
     return Response.json(novos, { status: 201 });
@@ -116,7 +124,7 @@ const ini = await rpc("initialize", { protocolVersion: "2025-06-18", capabilitie
 conf("initialize responde com o nome do servidor", ini.corpo?.result?.serverInfo?.name === "crm-tercini");
 const tl = await rpc("tools/list", {}, "tok-bom", 2);
 const nomes = (tl.corpo?.result?.tools || []).map((t: any) => t.name).sort();
-conf(`as vinte e oito ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "encerrar_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "transferir_whatsapp", "whatsapp_para_anotacao"]));
+conf(`as trinta ferramentas (${nomes.join(",")})`, JSON.stringify(nomes) === JSON.stringify(["agenda", "analises_caso", "anotacoes_caso", "atualizar_caso", "buscar_clientes", "casos_com_decisao_sem_resultado", "casos_para_completar", "completar_cadastro", "concluir_tarefa", "conversas_whatsapp", "criar_tarefa", "descartar_rascunho_whatsapp", "documentos_caso", "documentos_drive", "encerrar_caso", "equipe", "ficha_cliente", "ler_conversa_whatsapp", "ler_documento", "novidades", "processo_inteiro", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "tarefas_caso", "tarefas_do_dia", "transferir_whatsapp", "whatsapp_para_anotacao"]));
 const ESCREVE = ["atualizar_caso", "completar_cadastro", "concluir_tarefa", "criar_tarefa", "descartar_rascunho_whatsapp", "encerrar_caso", "rascunhar_whatsapp", "reagendar_tarefa", "registrar_analise", "registrar_anotacao", "retorno_whatsapp", "transferir_whatsapp", "whatsapp_para_anotacao"];
 conf("leitura marcada só leitura e escrita marcada não destrutiva", (tl.corpo?.result?.tools || []).every((t: any) =>
   ESCREVE.includes(t.name) ? t.annotations?.readOnlyHint === false && t.annotations?.destructiveHint === false : t.annotations?.readOnlyHint));
@@ -166,6 +174,28 @@ conf("F1205 · anotação e tarefa ditadas ao conector vão ao To Do", nova.ao_t
   conf("F1223 · a tarefa de dois atribuídos aparece uma vez na agenda, com os dois nomes", item.length === 1 && item[0].quem.includes(", ") && item[0].tarefa_ids.length === 2);
   conf("F1223 · substituir tarefa que não está aberta não grava", /não está aberta/.test(await call("criar_tarefa", { caso_id: CASO, o_que: "Outra versão", data: amanha, substitui: tfs[0].id })));
 }
+{ // F1342 · + Tarefa no conector: a tarefa nasce como "↳" sob a anotação, com todo_sync e a estrela
+  const notasJ = JSON.parse(await call("anotacoes_caso", { caso_id: CASO }));
+  const mae = notasJ.find((n: any) => n.texto === "Cliente trouxe as notas de produtor.");
+  const t0b = nTf();
+  const rt = await call("criar_tarefa", { caso_id: CASO, o_que: "Conferir as notas de produtor", data: amanha, para: ["A"], anotacao_id: mae?.anotacao_id, importante: true });
+  const f = T.andamentos.at(-1), novas = T.andamento_tarefas.slice(t0b);
+  conf("F1342 · anotacoes_caso traz o anotacao_id", !!mae?.anotacao_id);
+  conf("F1342 · criar_tarefa com anotacao_id grava o ↳ sob a anotação, fora do ao_todo, com a estrela", /em resposta à anotação/.test(rt) && f.texto === "↳ Conferir as notas de produtor"
+    && f.responde_a === mae.anotacao_id && f.todo_sync === true && !f.ao_todo && novas.length === 1 && novas[0].andamento_id === f.id && novas[0].importante === true);
+  const t0c = nTf();
+  const rr = await call("criar_tarefa", { caso_id: CASO, o_que: "Revisar as notas de produtor", data: amanha, para: ["A"], revisor: "Paulo", importante: true });
+  conf("F1342 · criar_tarefa com estrela e revisor grava as duas linhas (lote com as mesmas chaves)", /revisão de Paulo/.test(rr) && T.andamento_tarefas.slice(t0c).length === 2
+    && T.andamento_tarefas.slice(t0c).every((x: any) => x.importante === true));
+  const a9 = nAnd();
+  const rx = await call("criar_tarefa", { caso_id: "b0000000-0000-0000-0000-000000000002", o_que: "Outro caso", data: amanha, anotacao_id: mae.anotacao_id });
+  const ry = await call("criar_tarefa", { cliente_id: "c0000000-0000-0000-0000-000000000002", o_que: "Sem caso", data: amanha, anotacao_id: mae.anotacao_id });
+  conf("F1342 · anotação de outro caso ou sem caso_id não grava", /não é deste caso/.test(rx) && /exige o caso_id/.test(ry) && nAnd() === a9);
+  (globalThis as any).falharTarefas = true;
+  const rf = await call("criar_tarefa", { caso_id: CASO, o_que: "Tarefa que falha", data: amanha, anotacao_id: mae.anotacao_id });
+  (globalThis as any).falharTarefas = false;
+  conf("F1342 · criar_tarefa em resposta que falha não deixa o ↳ órfão", /nada foi gravado/.test(rf) && nAnd() === a9);
+}
 const a1 = nAnd(), t1 = nTf();
 const r3 = await call("criar_tarefa", { caso_id: CASO, o_que: "Algo atrasado", data: "2020-01-01" });
 const r4 = await call("criar_tarefa", { caso_id: CASO, o_que: "Para ninguém", data: amanha, para: ["Zé"] });
@@ -204,6 +234,33 @@ const TF = "f0000000-0000-0000-0000-000000000001";
   const agP = await call("agenda", { dias: 0 });
   conf("o Paulo não vê o atendimento do Marcos na própria agenda", !agP.includes("Zila Ficta"));
   globalThis.fetch = orig; Deno.env.delete("AGENDA_TOKEN_ROBO");
+}
+// F1374 · documentos_drive pelo leitor do Drive simulado: manda o CPF e o assunto como prioridade, devolve o texto
+{
+  const orig = globalThis.fetch;
+  conf("documentos_drive sem os segredos avisa e não chama o Drive", /não está configurado/.test(await call("documentos_drive", { caso_id: CASO })));
+  Deno.env.set("DRIVE_LEITOR_URL", "https://script.google.com/drive-teste"); Deno.env.set("DRIVE_LEITOR_TOKEN", "tok-drive");
+  let pedidoDrive: any = null;
+  globalThis.fetch = ((u: any, o?: any) => {
+    if (!String(u).includes("drive-teste")) return orig(u, o);
+    pedidoDrive = JSON.parse(o.body);
+    return Promise.resolve(new Response(JSON.stringify({ pasta: "Cliente Teste #00000000000",
+      documentos: [{ nome: "CNIS.pdf", modificado: "2026-12-01", texto: "Vínculo Empresa Ficta 01/1990 a 12/2000" }] })));
+  }) as typeof fetch;
+  const dr = await call("documentos_drive", { caso_id: CASO, assunto: "CNIS, ppp" });
+  conf("documentos_drive lê a pasta do cliente pelo CPF, com o assunto como prioridade", dr.includes("CNIS.pdf") && dr.includes("Empresa Ficta")
+    && dr.includes("01/12/2026") && pedidoDrive?.cpf === "12345678909" && pedidoDrive?.prioridade === "cnis|ppp" && pedidoDrive?.token === "tok-drive");
+  globalThis.fetch = ((u: any, o?: any) => {
+    if (!String(u).includes("drive-teste")) return orig(u, o);
+    pedidoDrive = JSON.parse(o.body);
+    return Promise.resolve(new Response(JSON.stringify(pedidoDrive.listar ? { pasta: "Cliente Teste #00000000000", arquivos: [{ id: "abcdefghij12", nome: "PPP.pdf", subpasta: "INSS", modificado: "2026-11-02" }] }
+      : { pasta: "Cliente Teste #00000000000", documentos: [{ nome: "PPP.pdf", modificado: "2026-11-02", texto: "Ruído 92 dB" }] })));
+  }) as typeof fetch;
+  const ls = await call("documentos_drive", { cliente_id: CLI, listar: true });
+  conf("documentos_drive lista a pasta com id e subpasta", ls.includes("id:abcdefghij12 · INSS/PPP.pdf · 02/11/2026") && pedidoDrive.listar === true);
+  const um = await call("documentos_drive", { cliente_id: CLI, arquivos: ["abcdefghij12"] });
+  conf("documentos_drive lê o arquivo escolhido pelo id", um.includes("Ruído 92 dB") && JSON.stringify(pedidoDrive.ids) === '["abcdefghij12"]');
+  globalThis.fetch = orig; Deno.env.delete("DRIVE_LEITOR_URL"); Deno.env.delete("DRIVE_LEITOR_TOKEN");
 }
 const ag2 = await call("agenda", {});
 conf("a agenda traz o tarefa_id", ag2.includes(TF));
@@ -244,7 +301,7 @@ conf("documento de outro caso é recusado", (await call("ler_documento", { caso_
 // etapa 5 · comandos prontos
 const pl = await rpc("prompts/list", {}, "tok-bom", 6);
 const pn = (pl.corpo?.result?.prompts || []).map((x: any) => x.name).sort();
-conf(`seis comandos prontos (${pn.join(",")})`, JSON.stringify(pn) === JSON.stringify(["agenda_da_equipe", "novidades_dos_portais", "preencher_resultados", "registrar_atendimento", "resumo_do_dia", "situacao_do_caso"]));
+conf(`sete comandos prontos (${pn.join(",")})`, JSON.stringify(pn) === JSON.stringify(["agenda_da_equipe", "avaliacao_do_dia", "novidades_dos_portais", "preencher_resultados", "registrar_atendimento", "resumo_do_dia", "situacao_do_caso"]));
 const pg = await rpc("prompts/get", { name: "situacao_do_caso", arguments: { cliente: "Aurélia" } }, "tok-bom", 7);
 conf("o comando leva o argumento ao texto", String(pg.corpo?.result?.messages?.[0]?.content?.text || "").includes('"Aurélia"'));
 
@@ -300,13 +357,14 @@ conf("cliente conferido sai da fila por 90 dias", !(await call("casos_para_compl
 
 conf("a escrita só toca andamentos, tarefas, casos, cadastro e rascunho do WhatsApp", pedidos.filter((p) => !p.startsWith("GET")).every((p) =>
   /^POST \/rest\/v1\/(andamentos|andamento_tarefas|zap_mensagens|rpc\/zap_virar_andamento|rpc\/zap_abrir|zap_retornos)$/.test(p) || /^PATCH \/rest\/v1\/(andamento_tarefas|casos|clientes)\?id=eq\./.test(p)
-  || /^DELETE \/rest\/v1\/zap_mensagens\?conversa_id=eq\.[0-9a-f-]+&status=eq\.rascunho$/.test(p)));
+  || /^DELETE \/rest\/v1\/zap_mensagens\?conversa_id=eq\.[0-9a-f-]+&status=eq\.rascunho$/.test(p)
+  || /^DELETE \/rest\/v1\/andamentos\?id=eq\.[0-9a-f-]+$/.test(p)));   // F1342 · só o ↳ que o próprio criar_tarefa gravou, quando a tarefa falha
 
 // a conta do assistente não conclui, não reagenda e não altera o caso
 T.colaboradores[0].papel = "assistente_ia";
 const tlr = await rpc("tools/list", {}, "tok-bom", 8);
 const nr = (tlr.corpo?.result?.tools || []).map((t: any) => t.name);
-conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 26
+conf("a conta do assistente fica sem concluir e reagendar, e mantém anotar, criar tarefa, atualizar e completar", nr.length === 28
   && !nr.includes("concluir_tarefa") && !nr.includes("reagendar_tarefa") && nr.includes("atualizar_caso") && nr.includes("completar_cadastro")
   && nr.includes("registrar_anotacao") && nr.includes("criar_tarefa"));
 const casoR = T.casos[0], nbAntes = casoR.nb;
@@ -366,6 +424,19 @@ conf("sem caso nem cliente, data futura e caso de outro cliente não gravam",
   && T.analises_ia.length === 1);
 const an2 = await call("analises_caso", { caso_id: CASO });
 conf("analises_caso devolve o texto inteiro, o projeto e quem gravou", an2.includes("carência rural") && an2.includes("Projeto Cliente Teste") && an2.includes("Paulo Tercini") && an2.includes("05/10/2026"));
+
+// F1372 · avaliação do dia
+const dia = await call("tarefas_do_dia", {});
+conf("tarefas_do_dia traz o caso com a tarefa de hoje, as anotações, o portal e o WhatsApp", dia.includes(CASO) && dia.includes("cumprir exigência")
+  && dia.includes("ultimas_anotacoes") && dia.includes("portais_3_dias") && dia.includes("Chegou carta do INSS") && dia.includes("tarefa_id"));
+const nA = T.andamentos.length;
+await call("registrar_anotacao", { caso_id: CASO, texto: "Rotina: conferido, sem providência.", ao_todo: false });
+await call("registrar_anotacao", { caso_id: CASO, texto: "Nota ditada pelo colaborador." });
+conf("registrar_anotacao com ao_todo=false não vai ao To Do; sem o campo continua indo", T.andamentos[nA]?.ao_todo === false && T.andamentos[nA + 1]?.ao_todo === true);
+const depois = new Date(Date.now() + 2 * 864e5).toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
+const nT = T.andamentos.length;
+conf("criar_tarefa recusa 'hoje' ou 'urgente' com data futura", (await call("criar_tarefa", { caso_id: CASO, o_que: "URGENTE, hoje cedo: ligar ao cliente", data: depois })).includes("Nada foi gravado")
+  && T.andamentos.length === nT);
 
 // colaborador inativo não passa
 T.colaboradores[0].ativo = false;
