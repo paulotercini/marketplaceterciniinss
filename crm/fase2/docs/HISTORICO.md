@@ -2114,3 +2114,6 @@ Tarefa dentro da anotação (pedido do Paulo, 20.12, 17h55): no painel lateral a
 
 ## F1384 · v16.27 · o nome do cliente na lista abre o painel completo (21.12.2026)
 Pedido do Paulo (20.12, 23h32): o nome do cliente (Meu Dia e demais listas, inclusive linha com tarefa do CRM) volta a abrir o painel completo, na ordem nome, CPF, senha e parceria; prazo; atribuição e arquivos; anotações com as tarefas dentro (Concluir, Nova data e Responder). Apenas o cartão Prazos e tarefas abre o painel só da tarefa. Saiu tqAbrirPorTarefa (F1338/F1340). O Concluir da tarefa na anotação segue a regra do painel da tarefa (recepção não conclui a de outra pessoa); .pa-tq leva data-tq. f1338 ajustado (22b novo, 36, 51, 67).
+
+## F1385 · WhatsApp: resposta do cliente marca como lida a mensagem que ficou com um tique (21.12.2026)
+O WhatsApp às vezes não devolve o recibo de entrega: em 7 dias, 181 de 695 envios ficaram com um tique, 171 deles com resposta posterior do cliente (caso de 21.12: confirmação de atendimento das 9h06, respondida "Ok" às 9h09). Gatilho `zap_resposta_marca_lida` em `zap_mensagens`: a mensagem do cliente marca como lida a saída anterior ainda "enviada" ou "entregue" (até 7 dias); backfill dos últimos 7 dias. Teste `testes/zap_f1385.sql`.
