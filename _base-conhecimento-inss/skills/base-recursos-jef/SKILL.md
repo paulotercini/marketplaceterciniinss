@@ -1,6 +1,6 @@
 ---
 name: base-recursos-jef
-description: "Recursos no Juizado Especial Federal previdenciário, recurso inominado, embargos de declaração, IUJEF, PUIL, TNU, habeas data e mandado de segurança contra ato de Turma Recursal. Use SEMPRE que mencionar recurso inominado, art. 41 Lei 9.099, art. 4º Lei 10.259, IUJEF, PUIL, TNU, pedido de uniformização, divergência entre Turmas Recursais, Súmula 203 STJ, Questão de Ordem TNU, art. 14 Lei 10.259, art. 15 Lei 10.259, embargos declaratórios, efeito modificativo, juízo de admissibilidade TNU, Tema TNU, representativo de controvérsia, PEDILEF, Súmula TNU, prequestionamento JEF, recurso extraordinário JEF, Súmula 640 STF, MS contra Turma Recursal, TRF3. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios e base-jef-previdenciario."
+description: "Recursos no Juizado Especial Federal previdenciário, recurso inominado, embargos de declaração, IUJEF, PUIL, TNU, habeas data e mandado de segurança contra ato de Turma Recursal. Use SEMPRE que mencionar recurso inominado, art. 41 Lei 9.099, art. 4º Lei 10.259, IUJEF, PUIL, TNU, pedido de uniformização, divergência entre Turmas Recursais, Súmula 203 STJ, Questão de Ordem TNU, art. 14 Lei 10.259, art. 15 Lei 10.259, embargos declaratórios, efeito modificativo, juízo de admissibilidade TNU, Tema TNU, representativo de controvérsia, PEDILEF, Súmula TNU, prequestionamento JEF, recurso extraordinário JEF, Súmula 640 STF, MS contra Turma Recursal, recurso no cumprimento de sentença do JEF, decisão interlocutória na execução do JEF, Resolução CJF 347/2015, Resolução CJF 1.010/2026, TRF3. Cruza com peticao-previdenciaria, revisao-peticao, precedentes-previdenciarios e base-jef-previdenciario."
 ---
 
 # Recursos no JEF Previdenciário
@@ -15,6 +15,8 @@ Lei 10.259/2001, arts. 4º, 14 e 15. Estrutura recursal.
 
 Lei 9.099/1995, art. 41 a 50 (aplicação subsidiária).
 
+Resolução CJF 347/2015, art. 2º, I e §§ 1º e 7º, na redação da Resolução CJF 1.010/2026. Competência das Turmas Recursais e recurso contra decisão da fase de cumprimento de sentença.
+
 Regimentos internos das Turmas Recursais Federais.
 
 Regimento Interno da TNU.
@@ -26,6 +28,16 @@ TRF3, jurisprudência consolidada da Terceira Região, em especial pela 7ª, 8ª
 ### Recurso inominado
 
 Contra sentença proferida por juiz do JEF. Prazo de 10 dias. Preparo dispensado se segurado. Art. 42 Lei 9.099.
+
+### Recurso contra decisão da fase de cumprimento de sentença (Onda 198)
+
+A Resolução CJF 1.010, de 14/12/2026, publicada no DOU de 18/12/2026, Seção 1, pp. 401 e 402 [CONFERIDO em 19/12/2026, https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=18/12/2026&jornal=515&pagina=401], alterou o art. 2º, I, da Resolução CJF 347/2015 e acrescentou o § 7º. Em matéria cível, a Turma Recursal julga o recurso interposto de decisão proferida na fase de cumprimento de sentença. O § 7º estende o mesmo recurso à decisão interlocutória dessa fase. A regra vale nas seis Regiões desde 18/12/2026.
+
+O prazo é de dez dias para interpor e para responder, pelo § 1º do art. 2º da Resolução CJF 347/2015. A norma não deu nome ao recurso, e a peça o identifica pelo fundamento: "recurso, com fundamento no art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015". Hipóteses típicas no previdenciário são a homologação de cálculo de atrasados, o índice de correção e de juros, a renúncia ao excedente, o destaque de honorários e a expedição de RPV ou de precatório.
+
+Três consequências para o escritório. Primeiro, a decisão do cumprimento passa a ter recurso próprio, e o mandado de segurança à Turma Recursal deixa de ser a via ordinária contra ela. Segundo, o escritório trata os dez dias como prazo preclusivo para toda decisão do cumprimento que cause prejuízo ao segurado. Terceiro, a decisão intimada antes de 18/12/2026 segue a via então admitida na Região, e esse ponto você deve verificar no caso concreto.
+
+Regime anterior na 3ª Região. Até 17/12/2026, as Turmas Recursais de SP e MS aplicavam a Súmula 20 da TRU da 3ª Região [CONFERIDO, `base-tru-trf3-sumulas-jurisprudencia`]: não cabia mandado de segurança no JEF, e cabia recurso inominado apenas da decisão que põe fim ao processo, inclusive à fase de execução. A decisão interlocutória do cumprimento era tida por irrecorrível pelo art. 5º da Lei 10.259/2001. Parte das Turmas admitia recurso inominado contra a decisão que homologa a conta e determina a requisição, e outra parte não o conhecia [CONFERIDO no inteiro teor de acórdãos das Turmas Recursais de SP, web.trf3.jus.br, 19/12/2026]. A Resolução CJF 1.010/2026 supera a irrecorribilidade da interlocutória, e a Súmula 20 permanece apenas quanto ao mandado de segurança.
 
 ### Embargos de declaração
 
@@ -67,7 +79,9 @@ Quarto, em divergência nacional ou com Súmula, PUIL à TNU.
 
 Quinto, RE ao STF em matéria constitucional.
 
-Sexto, MS quando inexistir recurso.
+Sexto, na fase de cumprimento de sentença, recurso à Turma Recursal pelo art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015, em dez dias.
+
+Sétimo, MS quando inexistir recurso.
 
 ## Regra pró-segurado
 
@@ -117,6 +131,8 @@ Quarto, acórdão paradigma em IUJEF e PUIL é requisito formal.
 
 Quinto, Súmula 203 STJ veda REsp de Turma Recursal diretamente, exigindo PUIL à TNU antes.
 
+Sexto, decisão da fase de cumprimento de sentença, inclusive interlocutória, tem recurso à Turma Recursal em dez dias desde 18/12/2026 (Resolução CJF 1.010/2026). Prazo contado da intimação de cada decisão.
+
 ## Hub de portarias administrativas
 
 Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-portarias-dpmf-inss-hub` para identificar quais Portarias regem o procedimento administrativo, o cálculo, as ratificações e os recursos no caso concreto.
@@ -143,7 +159,7 @@ A lição é. Argumentos puramente processuais (cerceamento de defesa, ônus da 
 
 ## O que NÃO está nesta skill
 
-Rito ordinário e apelação estão em `base-rito-ordinario-trf`. CRPS está em `base-crps-panorama-geral`. Execução está em `base-cumprimento-sentenca-rpv-precatorio`. Filtro crítico de admissibilidade de PUIL/PEDILEF está em `base-puil-pedilef-vedacao-materia-processual`.
+Rito ordinário e apelação estão em `base-rito-ordinario-trf`. CRPS está em `base-crps-panorama-geral`. Execução está em `base-cumprimento-sentenca-rpv-precatorio`, salvo o recurso contra decisão do cumprimento no JEF, tratado aqui. Filtro crítico de admissibilidade de PUIL/PEDILEF está em `base-puil-pedilef-vedacao-materia-processual`.
 
 ## Boletins da TNU como fonte de tese (Onda 105)
 

@@ -194,6 +194,8 @@ Aplicar o checklist de dialeticidade (seção 3.4) antes de protocolar. Identifi
 
 Apurar o valor total do crédito. Se inferior a 60 SM, solicitar expedição de RPV. Se superior a 60 SM, orientar o cliente sobre a possibilidade de renúncia ao excedente para RPV (art. 17, §4º, Lei 10.259/2001) versus aguardar precatório. Documentar a orientação e a ciência do cliente. Verificar se há capítulos autônomos que possam ser executados separadamente.
 
+No JEF, decisão desfavorável do cumprimento, inclusive interlocutória, comporta recurso à Turma Recursal em dez dias, pelo art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015, na redação da Resolução CJF 1.010/2026, em vigor desde 18/12/2026. Aplicar o checklist de dialeticidade da seção 3.4 e a técnica de `base-recursos-jef`.
+
 ---
 
 ## Regime de juros e correção pós set/2025 (Onda 76)
