@@ -1208,7 +1208,7 @@ const ZAP_CORTES = new Set(("ok okay obg muito valeu vlw beleza blz combinado ce
 const aguardaEquipeZap = c => !!c.ultima_entrada_em && c.ultima_entrada_em > (c.ultima_resposta_em||"")
   && !(c.dispensada_em && c.dispensada_em >= c.ultima_entrada_em)   // F1326 · Dispensar tira das Novas até o cliente escrever de novo
   && Date.now()-Date.parse(c.ultima_entrada_em) < 7*864e5
-  && (!despedidaZap(c.ultimo_texto) || !(c.ultima_resposta_em && c.ultima_resposta_em >= (c.criado_em||"")));
+  && (!despedidaZap(c.ultima_entrada_texto ?? c.ultimo_texto) || !(c.ultima_resposta_em && c.ultima_resposta_em >= (c.criado_em||"")));   // F1388 · a fala do cliente, não a do robô
 function despedidaZap(t){
   t = String(t||"").toLowerCase().trim();
   if(!t || t.length>40 || t.includes("?")) return false;
@@ -1218,7 +1218,7 @@ function despedidaZap(t){
 // F819 · sem resposta há mais de 24 h: a última mensagem é do cliente, sem despedida e sem conta automática
 // shortcut: ultimo_texto é a última mensagem da conversa (pode ser do robô); basta para separar a despedida
 const semResp24Zap = c => c.status!=="resolvida" && !c.automatica && !!c.ultima_entrada_em
-  && c.ultima_entrada_em > (c.ultima_resposta_em||"") && Date.now()-Date.parse(c.ultima_entrada_em) > 864e5 && !despedidaZap(c.ultimo_texto);
+  && c.ultima_entrada_em > (c.ultima_resposta_em||"") && Date.now()-Date.parse(c.ultima_entrada_em) > 864e5 && !despedidaZap(c.ultima_entrada_texto ?? c.ultimo_texto);
 let zapMaisAberto = false;   // F274 · o ⋯ da lista do WhatsApp continua aberto quando a lista se repinta
 // F1111 · uma dica por dia de recurso do WhatsApp do CRM (auditoria de 06.12.2026: Anotar e Responder depois sem uso); "Entendi" esconde até o dia seguinte
 const DICAS_ZAP = [
