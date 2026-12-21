@@ -63,7 +63,7 @@ Primeiro, planejamento para elevar o salário-de-contribuição até o teto para
 
 Segundo, requalificação de verbas indevidamente tributadas para aproveitar em cômputo.
 
-Terceiro, discussão sobre natureza das verbas em repetitivos do STJ. O Tema 985 do STF, já julgado, admite a contribuição patronal sobre o terço constitucional de férias gozadas [NÃO CONFIRMADO] (auditoria 03/10/2026).
+Terceiro, discussão sobre natureza das verbas em repetitivos do STJ. O Tema 985 do STF (RE 1.072.485, mérito julgado em 31/08/2020, trânsito em julgado em 24/09/2025) fixou a tese "É legítima a incidência de contribuição social sobre o valor satisfeito a título de terço constitucional de férias." (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STF-RG-985].
 
 Quarto, revisão preventiva de salário-de-contribuição errado no CNIS.
 

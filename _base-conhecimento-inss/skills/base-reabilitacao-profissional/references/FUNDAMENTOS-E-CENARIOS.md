@@ -24,7 +24,7 @@ Portaria 991/2022.
 
 ### Tema 177 TNU
 
-Reabilitação e alta.
+Encaminhamento judicial à análise de elegibilidade para reabilitação na incapacidade parcial e permanente; o INSS fica vinculado à premissa judicial da incapacidade, salvo modificação fática posterior à sentença (auditoria 12/12/2026).
 
 ### Súmula 47 TNU
 

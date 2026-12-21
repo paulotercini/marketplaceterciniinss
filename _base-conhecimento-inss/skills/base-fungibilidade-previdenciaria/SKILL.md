@@ -218,7 +218,7 @@ Fungibilidade entre urbana e rural depende da qualificação na DER, com efeitos
 
 ### 6.8. BPC/LOAS
 
-Entre BPC idoso e BPC PCD. Fungibilidade direta e operada pelo Tema 217/TNU.
+Entre BPC idoso e BPC PCD. A fungibilidade entre as duas espécies de BPC segue o princípio geral da fungibilidade exposto nesta skill. O Tema 217/TNU não a fundamenta, porque trata apenas da relação entre o benefício assistencial e os benefícios por incapacidade (auditoria 12/12/2026).
 
 Entre BPC e benefícios previdenciários. Admitida em via judicial, mas exige cuidado redobrado.
 

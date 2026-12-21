@@ -2,21 +2,21 @@
 
 ## 1. Precedentes relevantes
 
-### Tema 208 TNU
+### Enfermagem e ambiente hospitalar na TNU
 
-Enfermagem hospitalar.
+A enfermagem exercida em ambiente hospitalar está prevista nos decretos de regência e admite enquadramento por categoria até a Lei 9.032/95 e, depois dela, prova por formulário (TNU, PUIL 0004226-05.2019.4.03.6324, D.E. 24/11/2023). Para serviços gerais, copa e limpeza hospitalar, aplicam-se a Súmula 82 TNU e os Temas 205 e 211 TNU, que exigem prova, pela profissiografia, de risco de contaminação superior ao geral e indissociável da função, sem tempo mínimo de exposição. O Tema 208 TNU não trata de enfermagem, e sim da indicação do responsável técnico pelos registros ambientais no PPP, exigência que a TNU aplica também aos agentes biológicos hospitalares. Conferir o responsável técnico no PPP para todo o período antes do ajuizamento (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
 ### Tema 1031 STJ
 
-Vigilantes.
+O Tema 1031/STJ está sobrestado e foi superado pelo Tema 1209/STF (RE 1.368.225, Plenário, 18/02/2026), tese: "A atividade de vigilante, com ou sem o uso de arma de fogo, não se caracteriza como especial, para fins de concessão da aposentadoria de que trata o art. 201, § 1º, da Constituição." Não citar o Tema 1031 como fundamento favorável (auditoria 12/12/2026).
 
 Fonte oficial em https://www.stj.jus.br
 
 ### Súmula 198 TFR
 
-Categoria profissional.
+Súmula 198/TFR: "Atendidos os demais requisitos, é devida a aposentadoria especial, se perícia judicial constata que a atividade exercida pelo segurado é perigosa, insalubre ou penosa, mesmo não inscrita em Regulamento." Fundamenta o caráter exemplificativo do rol e exige prova pericial. O enquadramento por categoria profissional até 28/04/1995 decorre dos Decretos 53.831/64 e 83.080/79, e não desta súmula (auditoria 12/12/2026).
 
 ### Marco da Lei 9.032/95 (fim do enquadramento por categoria em 28/04/1995)
 
@@ -46,19 +46,19 @@ Fonte oficial em https://www.planalto.gov.br
 
 Argumento adversário. Restrição.
 
-Refutação. Súmula 198 TFR e categoria profissional.
+Refutação. Súmula 198/TFR: a atividade penosa não prevista em regulamento é especial se a perícia judicial a constatar; o enquadramento por categoria até 28/04/1995 vem dos Decretos 53.831/64 e 83.080/79 (auditoria 12/12/2026).
 
 ### Argumento 2 — Vigilante desarmado
 
 Argumento adversário. Restrição.
 
-Refutação. Tema 1031 STJ.
+Tese adversa. O Tema 1031/STJ está sobrestado e foi superado pelo Tema 1209/STF (RE 1.368.225, Plenário, 18/02/2026), tese: "A atividade de vigilante, com ou sem o uso de arma de fogo, não se caracteriza como especial, para fins de concessão da aposentadoria de que trata o art. 201, § 1º, da Constituição." Não citar o Tema 1031 como fundamento favorável (auditoria 12/12/2026). Estratégia do escritório, fora da tese: demonstrar exposição a agente nocivo diverso da periculosidade, por prova técnica.
 
 ### Argumento 3 — Enfermagem sem biológico
 
 Argumento adversário. Restrição.
 
-Refutação. Tema 208 TNU.
+Refutação. Enquadramento da enfermagem pelos decretos de regência, por categoria até a Lei 9.032/95 e por formulário depois dela; os Temas 205 e 211 TNU, que exigem risco de contaminação superior ao geral, servem a serviços gerais, copa e limpeza hospitalar e não são o fundamento próprio da enfermagem (auditoria 12/12/2026).
 
 ### Argumento 4 — Petroleiro fora regime especial
 
@@ -118,7 +118,7 @@ IBDP.
 
 Primeiro, perícia técnica.
 
-Segundo, fundamentação Tema 208 e Tema 1031.
+Segundo, fundamentação no enquadramento da enfermagem pelos decretos de regência, por categoria até a Lei 9.032/95 e por formulário depois dela; os Temas 205 e 211 TNU, que exigem risco de contaminação superior ao geral, servem a serviços gerais, copa e limpeza hospitalar e não são o fundamento próprio da enfermagem. O Tema 1031/STJ, superado pelo Tema 1209/STF (18/02/2026), não serve de fundamento favorável (auditoria 12/12/2026).
 
 Terceiro, recurso ou ação.
 
@@ -130,7 +130,7 @@ Sexto, conversão tempo especial.
 
 ## 6. Diligência de atualização
 
-Acompanhar Tema 208 TNU.
+Acompanhar a jurisprudência da TNU sobre o enquadramento da enfermagem pelos decretos de regência, por categoria até a Lei 9.032/95 e por formulário depois dela; os Temas 205 e 211 TNU, que exigem risco de contaminação superior ao geral, servem a serviços gerais, copa e limpeza hospitalar e não são o fundamento próprio da enfermagem (auditoria 12/12/2026).
 
 Revalidar Tema 1031 STJ.
 

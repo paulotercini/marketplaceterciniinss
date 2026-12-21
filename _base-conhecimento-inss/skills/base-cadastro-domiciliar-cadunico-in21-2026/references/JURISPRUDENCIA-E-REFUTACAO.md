@@ -92,7 +92,7 @@ Aplicação por extensão. Restrições infralegais ao BPC, incluindo as relacio
 
 ### 3.2. Tema 173/TNU
 
-Critérios para o reconhecimento da deficiência.
+Tese. No BPC, deficiência não se confunde necessariamente com incapacidade laborativa e exige impedimento de longo prazo de no mínimo 2 anos, aferido no caso concreto, do início do impedimento até a data prevista para sua cessação (auditoria 12/12/2026).
 
 ### 3.3. acordo do RE 1.171.152/STF (ex-Tema 1066, cancelado em 22/02/2021)
 
@@ -106,7 +106,7 @@ Pagamento indevido por erro administrativo é repetível, salvo quando o segurad
 
 Aplicação. Beneficiário que teve BPC suspenso indevidamente por falha do gestor municipal não pode ser obrigado a devolver valores recebidos.
 
-### 3.5. Tema 692/STJ (REsp 1.401.560/MT)
+### 3.5. Tema 692/STJ (REsp 1.401.560/MT, revisado na Pet 12.482/DF em 11/05/2022; auditoria 12/12/2026)
 
 Tese adversa. A revogação da tutela antecipada obriga a devolver os benefícios recebidos, com desconto de até 30% do benefício em manutenção (auditoria 03/10/2026).
 
@@ -114,7 +114,7 @@ Aplicação. BPC suspenso por erro de gestor municipal não decorre de tutela re
 
 ### 3.6. Súmula 34/AGU
 
-"Não estão sujeitos à repetição os valores recebidos de boa-fé pelo servidor público, em decorrência de errônea ou inadequada interpretação da lei por parte da Administração Pública." Esse é o trecho inicial do enunciado, que trata de servidor público. A redação dada pela Portaria AGU nº 516, de 19/09/2025, admite o ressarcimento em erro de cálculo ou operacional, salvo prova de boa-fé objetiva do servidor ou beneficiário. No BPC a súmula serve só por analogia, ao lado do Tema 979/STJ, e o segurado deve demonstrar que não tinha como constatar a falha (auditoria 03/10/2026).
+"Não estão sujeitos à repetição os valores recebidos de boa-fé pelo servidor público, em decorrência de errônea ou inadequada interpretação da lei por parte da Administração Pública." Esse é o trecho inicial do enunciado, que trata de servidor público. A redação dada pela Portaria AGU nº 516, de 19/09/2025 [NÃO CONFIRMADO na página oficial da AGU nem no DOU; nova redação de setembro de 2025 localizada apenas em notícias] (auditoria 12/12/2026), admite o ressarcimento em erro de cálculo ou operacional, salvo prova de boa-fé objetiva do servidor ou beneficiário. No BPC a súmula serve só por analogia, ao lado do Tema 979/STJ, e o segurado deve demonstrar que não tinha como constatar a falha (auditoria 03/10/2026).
 
 ## 4. Refutação das teses do INSS / CRAS / MDS
 

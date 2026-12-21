@@ -8,11 +8,7 @@ Renúncia ao excedente e vinculação da execução.
 
 Fonte oficial em https://www.stj.jus.br
 
-### Tema 1086 STJ
-
-Critérios para alçada JEF.
-
-Fonte oficial em https://www.stj.jus.br
+Retirado o Tema 1086/STJ, que trata da conversão em pecúnia de licença-prêmio de servidor federal (REsp 1.854.662) e não da alçada do JEF. A alçada com prestações vincendas rege-se pelo art. 3º, § 2º, da Lei 10.259/2001 e pelo Tema 1030/STJ (auditoria 12/12/2026).
 
 ### Enunciados FONAJEF
 

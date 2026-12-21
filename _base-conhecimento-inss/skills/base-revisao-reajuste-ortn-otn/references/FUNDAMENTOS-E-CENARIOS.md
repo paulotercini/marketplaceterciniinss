@@ -2,7 +2,7 @@
 
 ## 1. Conceito operacional
 
-A revisão por reajustes ORTN e OTN discute a aplicação dos índices da Obrigação Reajustável do Tesouro Nacional e da Obrigação do Tesouro Nacional, além de índices paralelos como a maior variação salarial da Súmula 260 ex-TFR, para recomposição de benefícios concedidos sob a legislação pretérita. Também abrange os expurgos inflacionários dos Planos Bresser, Verão e URP.
+A revisão por reajustes ORTN e OTN discute a aplicação dos índices da Obrigação Reajustável do Tesouro Nacional e da Obrigação do Tesouro Nacional, além do critério do primeiro reajuste integral da Súmula 260 ex-TFR (auditoria 12/12/2026), para recomposição de benefícios concedidos sob a legislação pretérita. Também abrange os expurgos inflacionários dos Planos Bresser, Verão e URP.
 
 ## 2. Fundamento constitucional
 
@@ -28,13 +28,13 @@ Lei 8.213/91, arts. 20 e seguintes, no tratamento dos benefícios em manutençã
 
 ### Súmula 260 ex-TFR
 
-"No cálculo da renda mensal de benefícios previdenciários, o salário de benefício deve ser reajustado pela maior variação salarial."
+"No primeiro reajuste do benefício previdenciário, deve-se aplicar o índice integral do aumento verificado, independentemente do mês da concessão, considerado, nos reajustes subsequentes, o salário mínimo então atualizado." (auditoria 12/12/2026, substituída a redação anterior, que atribuía à súmula o reajuste pela maior variação salarial)
 
 Aplicação histórica e supletiva.
 
 ### Súmula 71 ex-TFR
 
-Critérios afins de correção.
+Tese. A correção monetária incide sobre as prestações em atraso pelo critério do salário mínimo vigente na liquidação. Vale apenas para parcelas vencidas antes da Lei 6.899/1981 e até a vigência dela (Súmula 148/STJ). Não é critério de reajuste da renda mensal, que é matéria da Súmula 260 ex-TFR (auditoria 12/12/2026).
 
 ### Súmula 85 STJ
 

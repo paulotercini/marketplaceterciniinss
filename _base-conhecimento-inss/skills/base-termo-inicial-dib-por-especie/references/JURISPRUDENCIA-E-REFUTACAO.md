@@ -24,7 +24,7 @@ Alterou DIB pensão. Fonte oficial em https://www.planalto.gov.br
 
 ### Tema 326 TNU
 
-DIB auxílio-doença. Fonte oficial em https://www.cjf.jus.br
+[Retirado na auditoria 12/12/2026] O Tema 326/TNU tratava da responsabilidade do INSS por descontos associativos, foi desafetado sem tese e não trata de DIB. (auditoria 12/12/2026)
 
 ### Súmula 22 TNU
 

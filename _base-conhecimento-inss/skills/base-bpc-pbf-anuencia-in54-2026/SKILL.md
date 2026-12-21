@@ -143,7 +143,7 @@ Pedido cumulativo. Indenização por danos morais.
 
 Nas hipóteses em que o segurado teve cessado o PBF e recebeu o BPC, e posteriormente o BPC é cancelado por revisão, o INSS não pode exigir devolução cumulativa dos valores do PBF e do BPC.
 
-Princípio da irrepetibilidade. Tema 979/STJ (REsp 1.381.734/RN), pelo qual o pagamento por erro administrativo é repetível, salvo prova da boa-fé objetiva do segurado, que é o caminho da defesa. Tema 692/STJ (REsp 1.401.560/MT), tese adversa que manda devolver o recebido por tutela antecipada revogada; o segurado a afasta por distinção quando não houve tutela revogada (auditoria 03/10/2026). Súmula 34/AGU.
+Princípio da irrepetibilidade. Tema 979/STJ (REsp 1.381.734/RN), pelo qual o pagamento por erro administrativo é repetível, salvo prova da boa-fé objetiva do segurado, que é o caminho da defesa. Tema 692/STJ (REsp 1.401.560/MT, revisado na Pet 12.482/DF em 11/05/2022) (auditoria 12/12/2026), tese adversa que manda devolver o recebido por tutela antecipada revogada; o segurado a afasta por distinção quando não houve tutela revogada (auditoria 03/10/2026). Súmula 34/AGU.
 
 Boa-fé objetiva. Verba alimentar. Vulnerabilidade socioeconômica.
 

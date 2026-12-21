@@ -35,7 +35,7 @@ Quinto, o ID do item segue a normalização do script (exemplos, `TEMA 995/STJ`,
 - Conferido em. 25/07/2026
 
 ### SUMULA 111/STJ
-- Situação. vigente (aplicabilidade sob o CPC/2015 reafirmada pelo Tema 1105/STJ, REsp 1.880.529, Primeira Seção, 16/03/2023)
+- Situação. vigente (aplicabilidade sob o CPC/2015 reafirmada pelo Tema 1105/STJ, REsp 1.880.529, Primeira Seção, j. 08/03/2023, DJe 27/03/2023 (auditoria 12/12/2026))
 - Tese literal. "Os honorários advocatícios, nas ações previdenciárias, não incidem sobre as prestações vencidas após a sentença." (redação de 2006)
 - Órgão e leading case. STJ, Terceira Seção (redação alterada em 2006); reafirmação no Tema 1105, Rel. Min. Sérgio Kukina.
 - Fonte oficial. https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias/2023/16032023-Sumula-111-continua-a-regular-honorarios-em-acoes-previdenciarias-na-vigencia-do-CPC2015.aspx
@@ -296,11 +296,11 @@ Quinto, o ID do item segue a normalização do script (exemplos, `TEMA 995/STJ`,
 - Conferido em. 04/10/2026
 
 ### TEMA 1190/STJ
-- Situação. acórdão publicado em 01/07/2024, RE pendente (Tema 1442/STF), com modulação; TESE ADVERSA ao advogado do exequente
+- Situação. acórdão publicado em 01/07/2024, com modulação; situação no STJ: trânsito em julgado. O STF reconheceu ausência de repercussão geral (questão infraconstitucional) no Tema 1442/STF (ARE 1.569.098, Plenário), com trânsito em julgado em 14/03/2026; nada pende no STF e a tese repetitiva é definitiva (auditoria 12/12/2026, MCP superiores STF-RG-1442 e STJ-TEMA-1190; link oficial https://portal.stf.jus.br/jurisprudenciaRepercussao/verAndamentoProcesso.asp?incidente=7366768&numeroProcesso=1569098&classeProcesso=ARE&numeroTema=1442); TESE ADVERSA ao advogado do exequente
 - Tese literal. "Na ausência de impugnação à pretensão executória, não são devidos honorários advocatícios sucumbenciais em cumprimento de sentença contra a Fazenda Pública, ainda que o crédito esteja submetido a pagamento por meio de Requisição de Pequeno Valor - RPV." Modulação: "a tese repetitiva deve ser aplicada apenas nos cumprimentos de sentença iniciados após a publicação deste acórdão."
 - Órgão e leading case. STJ, Primeira Seção, REsp 2.029.636/SP, Rel. Min. Maria Thereza de Assis Moura, j. 20/06/2024.
 - Fonte oficial. https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=1190&cod_tema_final=1190
-- Conferido em. 04/10/2026
+- Conferido em. 12/12/2026
 
 ## Temas de repercussão geral do STF conferidos na página oficial do tema (rodada 2, 25/07/2026)
 
@@ -858,12 +858,12 @@ Nas páginas tema.asp do portal do STF constam título, descrição, leading cas
 - Conferido em. 03/10/2026 (auditoria 03/10/2026)
 
 ### TEMA 1352/STJ
-- Situação. texto confirmado na fonte oficial; uso DIVERGENTE na base (relatório V4). Tema AFETADO, sem tese firmada, afetação em 09/06/2025. A suspensão alcança só recursos especiais e agravos em recurso especial.
-- Tese literal. Não há tese firmada. Questão, segundo o relatório V4: se a prorrogação do período de graça por mais de 120 contribuições pode ser reutilizada.
-- Órgão e leading case. STJ, Primeira Seção, Rel. Min. Paulo Sérgio Domingues, REsp 2.189.004/SP e REsp 2.188.858/SP, entre outros.
+- Situação. JULGADO pela Primeira Seção em 11/11/2026, acórdão publicado em 18/11/2026, por unanimidade. Tese lida no espelho do acórdão (MCP superiores, STJ-ESP-1518562); a página do tema no MCP ainda registrava "Afetado" na data da coleta. Classificação PROVAVEL_FONTE_SECUNDARIA até a leitura na página oficial do tema.
+- Tese literal. "A prorrogação do período de graça pelo prazo de 24 (vinte e quatro) meses, prevista no artigo 15, "caput", II e § 1º da Lei 8.213/1991, se incorpora ao patrimônio jurídico previdenciário do segurado do RGPS uma vez efetuado o pagamento de mais de 120 (cento e vinte) contribuições mensais sem interrupção que acarrete a perda da qualidade de segurado, admitindo-se sua utilização de forma permanente, sem limitação de reingressos no RGPS e independentemente de novo período contributivo."
+- Órgão e leading case. STJ, Primeira Seção, Rel. Min. Paulo Sérgio Domingues, REsps 2.189.004/SP, 2.188.858/SP, 2.188.859 e 2.171.338.
 - Fonte oficial. https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=1352&cod_tema_final=1352
-- Uso indevido corrigido em 03/10/2026: a base o citava como tese sobre carência no reingresso.
-- Conferido em. 03/10/2026 (auditoria 03/10/2026)
+- Uso indevido corrigido em 03/10/2026: a base o citava como tese sobre carência no reingresso. Em 12/12/2026, as menções a "PENDENTE" e a risco de reversão foram substituídas pela tese julgada.
+- Conferido em. 12/12/2026 (auditoria 12/12/2026)
 
 ### TEMA 995/STJ
 - Situação. CONFIRMADO_FONTE_OFICIAL (relatório V4). Trânsito em julgado. Não confundir com o Tema 955/STJ (previdência complementar).
@@ -1001,7 +1001,7 @@ Nas páginas tema.asp do portal do STF constam título, descrição, leading cas
 
 Fonte secundária, não conta como conferido (auditoria 03/10/2026). Ficam sem título ### para que o script não os registre como conferidos. O texto foi lido fora do portal oficial e precisa ser confirmado na fonte oficial antes de citar em peça.
 - ENUNCIADO 225/FONAJEF. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Não lido em portal oficial, porque a lista do CJF só vai até o Enunciado 110. Texto lido na página da AJUFE, que organiza o FONAJEF. Confirmar na fonte oficial antes de citar em peça. Tese literal. Texto da página da AJUFE, "A prova técnica simplificada é legítima para análise de pedidos de benefícios previdenciários e assistenciais". Órgão e leading case. XVIII FONAJEF. Fonte secundária. https://www.ajufe.org.br/foruns/fonajef/enunciados-fonajef/enunciados-xviii-fonajef/enunciado-n-225. Lido em 03/10/2026.
-- SUMULA 160/TFR. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Texto lido só na LegJur, que declara pendente a conferência com a fonte oficial. Confirmar na fonte oficial antes de citar em peça. Tese literal. Trecho, como transcrito no relatório C3, "A suspeita de fraude ... não enseja, de plano, a sua suspensão ou cancelamento, mas dependerá de apuração em procedimento administrativo". Órgão e leading case. TFR. Data não registrada no relatório C3. Fonte secundária. https://www.legjur.com/sumula/tfr/160. Uso indevido corrigido em 03/10/2026: a base dizia que a súmula admite dano moral. Ela exige apuração em procedimento administrativo antes da suspensão ou do cancelamento por suspeita de fraude. Lido em 03/10/2026.
+- SUMULA 160/TFR. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Texto lido só na LegJur, que declara pendente a conferência com a fonte oficial. Confirmar na fonte oficial antes de citar em peça. Tese literal. Trecho, como transcrito no relatório C3, "A suspeita de fraude ... não enseja, de plano, a sua suspensão ou cancelamento, mas dependerá de apuração em procedimento administrativo". Órgão e leading case. TFR. 13/06/1984, segundo fonte secundária (vademecumprevidenciario, LegJur) (auditoria 12/12/2026). Fonte secundária. https://www.legjur.com/sumula/tfr/160. Uso indevido corrigido em 03/10/2026: a base dizia que a súmula admite dano moral. Ela exige apuração em procedimento administrativo antes da suspensão ou do cancelamento por suspeita de fraude. Lido em 03/10/2026.
 - SUMULA 260/TFR. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Texto lido só na LegJur, que declara pendente a conferência com a fonte oficial. Confirmar na fonte oficial antes de citar em peça. A expressão "anteriores à CF/88", que aparece na base, é glosa e não texto da súmula. Tese literal. Trecho, como transcrito no relatório C3, "No primeiro reajuste do benefício previdenciário deve-se aplicar o índice integral do aumento verificado, independentemente do mês da concessão ...". Órgão e leading case. TFR. Data não registrada no relatório C3. Fonte secundária. https://www.legjur.com/sumula/tfr/260. Lido em 03/10/2026.
 - SUMULA 71/TFR. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Texto lido só na LegJur, que declara pendente a conferência com a fonte oficial. Confirmar na fonte oficial antes de citar em peça. A LegJur a lista como em vigor; a revogação pela Súmula 148/STJ, afirmada na base, não foi verificada. Tese literal. "A correção monetária incide sobre as prestações de benefícios previdenciários em atraso, observado o critério do salário mínimo vigente na época da liquidação da obrigação". Órgão e leading case. TFR. Data não registrada no relatório C3. Fonte secundária. https://www.legjur.com/sumula/tfr/71. Lido em 03/10/2026.
 - SUMULA 45/TFR. Situação. PROVAVEL_FONTE_SECUNDARIA (relatório C3). Texto lido só na LegJur, que declara pendente a conferência com a fonte oficial. Confirmar na fonte oficial antes de citar em peça. Tese literal. "As multas fiscais, sejam moratórias ou punitivas, estão sujeitas à correção monetária". Órgão e leading case. TFR. Data não registrada no relatório C3. Fonte secundária. https://www.legjur.com/sumula/tfr/45. Uso indevido corrigido em 03/10/2026: a base a citava para o cômputo do tempo de serviço militar. Lido em 03/10/2026.

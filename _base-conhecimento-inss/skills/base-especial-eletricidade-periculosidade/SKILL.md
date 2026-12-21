@@ -26,7 +26,7 @@ Exclusivamente pró-segurado. A skill rejeita a tese da exigência de tempo mín
 
 O enquadramento por eletricidade apoia-se no código 1.1.8 do Decreto 53.831/64, que reconhece a especialidade para atividades em sistema elétrico de potência acima de 250 volts. A Lei 7.369/85 e o Decreto 93.412/86 disciplinam o adicional de periculosidade do eletricitário. A NR-10 e a NR-10 SEP organizam a segurança em instalações elétricas. O art. 193 da CLT, após a Lei 12.740/2012, consolida a periculosidade por eletricidade.
 
-O Tema 210 TNU firmou que o enquadramento por eletricidade não exige tempo mínimo de exposição contínua, bastando exposição em parte da jornada, pela natureza do risco de morte iminente. O PEDILEF 0000896-82.2018.4.01.3804/MG reforçou a premissa.
+O Tema 210 TNU fixou a tese: "Para aplicação do artigo 57, §3.º, da Lei n.º 8.213/91 à tensão elétrica superior a 250 V, exige-se a probabilidade da exposição ocupacional, avaliando-se, de acordo com a profissiografia, o seu caráter indissociável da produção do bem ou da prestação do serviço, independente de tempo mínimo de exposição durante a jornada." A peça deve demonstrar a tensão superior a 250 V e o vínculo da exposição com as tarefas descritas no PPP. A TNU não admite o enquadramento do eletricista por categoria profissional até 28/04/1995 e exige a prova da exposição a tensão superior a 250 V (PUIL 5000665-33.2024.4.03.6316, j. 19/05/2026). [Conferido no acervo TNU do MCP Iurisprudencia; NÃO CONFIRMADO na página oficial] (auditoria 12/12/2026). O PEDILEF 0000896-82.2018.4.01.3804/MG reforçou a premissa.
 
 ## Regras rígidas de redação
 

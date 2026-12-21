@@ -88,9 +88,9 @@ Para instrução robusta, combinar documentos em três camadas
 
 **Tema 297/STJ.** Reafirma a Súmula 149/STJ: a prova exclusivamente testemunhal não basta. O caminho do segurado é o início de prova material, e o art. 116 da IN 128 admite documentos além dos listados ("dentre outros") (auditoria 03/10/2026).
 
-**Tema 554/STJ.** Para fins de comprovação do tempo de serviço rural, é possível a utilização de prova testemunhal para estender o período reconhecido por início de prova material, sem que isso configure prova exclusivamente testemunhal.
+**Tema 554/STJ.** Ao trabalhador rural boia-fria aplica-se a Súmula 149/STJ, sendo imprescindível o início de prova material; a prova material sobre apenas parte do período, porém, não viola a súmula quando complementada por idônea e robusta prova testemunhal (REsp 1.321.493, Primeira Seção, j. 10/10/2012) (auditoria 12/12/2026).
 
-**Tema 638/STJ.** A certidão de casamento ou certidão de óbito em que conste a profissão de lavrador do cônjuge ou de um dos genitores constitui início de prova material para fins de aposentadoria rural.
+**Tema 638/STJ.** É possível reconhecer tempo de serviço rural anterior ao documento mais antigo, desde que amparado por convincente prova testemunhal, colhida sob contraditório (REsp 1.348.633, Primeira Seção, j. 28/08/2013; originou a Súmula 577/STJ) (auditoria 12/12/2026, corrigida a tese, antes descrita como valor probatório da certidão de casamento ou óbito, que não é objeto deste tema).
 
 ---
 

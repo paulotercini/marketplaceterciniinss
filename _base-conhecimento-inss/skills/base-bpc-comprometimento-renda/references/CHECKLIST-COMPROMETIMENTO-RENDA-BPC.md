@@ -104,7 +104,7 @@ Para CADA categoria com despesa, juntar.
 ### Cenário 2 - Renda per capita após deduções fica entre 1/4 e 1/2 SM
 
 - [ ] Aplicar Tema 27/STF (inconstitucionalidade do critério único de 1/4 SM).
-- [ ] Aplicar Tema 122/TNU (1/4 SM como presunção relativa).
+- [ ] Não invocar o Tema 122/TNU nesta faixa: a tese só torna relativa a presunção abaixo de 1/4 do SM e favorece o INSS; responder com o Tema 27/STF e o Tema 185/STJ (auditoria 12/12/2026).
 - [ ] Demonstrar concretamente a vulnerabilidade pelo gasto comprometedor.
 - [ ] Requerer prova testemunhal complementar e laudo social.
 

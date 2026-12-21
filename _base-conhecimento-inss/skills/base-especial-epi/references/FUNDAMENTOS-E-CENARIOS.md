@@ -72,7 +72,7 @@ Linha argumentativa. Combinação do Tema 1090 com o Tema 211 TNU sobre habitual
 
 ### Cenário 4 — Agentes químicos com absorção cutânea
 
-Conforme Anexo 13 da NR-15 e Tema 298 TNU. Quando o agente químico admite absorção cutânea ou é cancerígeno, o EPI respiratório não neutraliza.
+Conforme Anexo 13 da NR-15. Quando o agente químico admite absorção cutânea ou é cancerígeno, o EPI respiratório não neutraliza. O Tema 298/TNU, a partir do Decreto 2.172/97, exige a especificação do agente nocivo, sem bastar a indicação genérica de 'hidrocarbonetos' ou 'óleos e graxas' (auditoria 12/12/2026, corrigida a atribuição anterior).
 
 Linha argumentativa. Acionar `base-especial-agentes-quimicos` e levar à peça os fundamentos sobre absorção cutânea e cancerogenicidade.
 

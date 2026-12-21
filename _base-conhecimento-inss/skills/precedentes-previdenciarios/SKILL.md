@@ -68,7 +68,7 @@ Os precedentes estão organizados em arquivos temáticos na pasta `references/`.
 
 Consultar obrigatoriamente `references/bpc_loas.md`. Os seguintes temas são frequentemente aplicáveis em conjunto
 
-- Tema 185/STJ — presunção relativa de miserabilidade
+- Tema 185/STJ (REsp 1.112.557/MG), renda per capita inferior a 1/4 do salário mínimo gera presunção absoluta de miserabilidade; acima desse patamar, a miserabilidade pode ser provada por outros meios (auditoria 12/12/2026, corrigida a expressão "presunção relativa") [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STJ-TEMA-185]
 - Tema 27/STF — inconstitucionalidade do critério de 1/4 do SM
 - Tema 312/STF — inconstitucionalidade parcial do art. 34 do Estatuto do Idoso
 - Tema 640/STJ — exclusão analógica de benefício de idoso da renda per capita
@@ -117,7 +117,7 @@ Estas são as conexões mais importantes entre temas de diferentes tribunais
 - Tema STJ 1090 ↔ Tema STF 555 ↔ Temas TNU 188, 213
 
 ### Vigilante atividade especial
-- Tema STJ 1031 ↔ Tema STF 1209 ↔ Temas TNU 87, 282
+- Tema STJ 1031 ↔ Tema STF 1209 ↔ Temas TNU 87, 282 (o Tema STJ 1031 está sobrestado e foi superado pelo Tema STF 1209, julgado em 18/02/2026, tese adversa ao segurado; auditoria 12/12/2026)
 
 ### Ruído limite de tolerância e metodologia
 - Tema STJ 694 ↔ Tema STJ 1083 ↔ Temas TNU 58, 174, 317
@@ -146,8 +146,8 @@ O Tema 317/TNU (julgado 18/09/2025, após anulação do julgamento anterior) fix
 
 ### Honorários advocatícios sucumbenciais — base de cálculo (Tema 1050) e Súmula 111
 - Tema STJ 1050 (REsp 1.847.731/RS, 1.847.860/RS, 1.847.766/SC e 1.847.848/SC, 1ª Seção, Rel. Des. Federal Manoel Erhardt — convocado TRF5, j. 28/04/2021, DJe 05/05/2021, trânsito 30/11/2021) — "O eventual pagamento de benefício previdenciário na via administrativa, seja ele total ou parcial, após a citação válida, não tem o condão de alterar a base de cálculo para os honorários advocatícios fixados na ação de conhecimento, que será composta pela totalidade dos valores devidos." Fundamento central na distinção entre proveito econômico (art. 85, §2º, CPC) e valor a ser executado, com base no princípio da causalidade. Pagamentos administrativos pós-citação são compensados apenas do crédito principal na liquidação, sem reduzir a base dos honorários.
-- Súmula 111/STJ — "Os honorários advocatícios, nas ações previdenciárias, não incidem sobre as prestações vencidas após a sentença." Ratificada pelo Tema 1105/STJ (REsp 1.880.529/SP, 1ª Seção, Rel. Min. Sérgio Kukina, j. 15/03/2023), que confirmou vigência sob o CPC/2015. Define o termo final da base (sentença ou acórdão concessório), complementando o Tema 1050 que define a composição.
-- Tema STJ 1105 (REsp 1.880.529/SP, 1ª Seção, Rel. Min. Sérgio Kukina, j. 15/03/2023) — manutenção da Súmula 111 no CPC/2015
+- Súmula 111/STJ — "Os honorários advocatícios, nas ações previdenciárias, não incidem sobre as prestações vencidas após a sentença." Ratificada pelo Tema 1105/STJ (REsp 1.880.529/SP, 1ª Seção, Rel. Min. Sérgio Kukina, j. 08/03/2023, DJe 27/03/2023) (auditoria 12/12/2026), que confirmou vigência sob o CPC/2015. Define o termo final da base (sentença ou acórdão concessório), complementando o Tema 1050 que define a composição.
+- Tema STJ 1105 (REsp 1.880.529/SP, 1ª Seção, Rel. Min. Sérgio Kukina, j. 08/03/2023, DJe 27/03/2023) — manutenção da Súmula 111 no CPC/2015 (auditoria 12/12/2026)
 - Súmula 76/TRF4 — quando sentença improcedente e acórdão concessório, termo final dos honorários é a data do acórdão (aplicável por analogia no TRF3)
 
 **Divergência TRF4 × STJ sobre "citação válida" como marco**
@@ -167,7 +167,7 @@ Precedentes STJ (leitura temporal, restritiva)
 **Regra operacional para o escritório.** Na 36ª Subseção (TRF3), adotar a posição conservadora do STJ (marco temporal) nos cálculos de execução. Reservar a tese qualitativa do TRF4 como argumento subsidiário. Consultar a skill `honorarios-contrato-previdenciario` para cálculo prático e interação com honorários contratuais.
 
 ### Compensação de benefício inacumulável em cumprimento de sentença
-- Tema STJ 1207 (REsp 2.039.614, 1ª Seção, Rel. Min. Gurgel de Faria, j. 28/06/2024, trânsito fev/2025) — compensação mês a mês, limitada ao valor do título judicial por competência, vedado saldo negativo, vedada execução invertida ou restituição indevida
+- Tema STJ 1207 (REsp 2.039.614, 1ª Seção, Rel. Min. Gurgel de Faria, j. 20/06/2024, DJe 28/06/2024, transitado) — compensação mês a mês, limitada ao valor do título judicial por competência, vedado saldo negativo, vedada execução invertida ou restituição indevida (auditoria 12/12/2026)
 - IRDR 14/TRF4 (5023872-14.2017.4.04.0000, 3ª Seção, Rel. Jorge Antonio Maurique, j. 28/05/2018, trânsito 17/11/2021) — mesma tese do Tema 1.207, origem regional da tese com trânsito anterior
 - Tema TNU 195 (PEDILEF 5068010-43.2016.4.04.7100, Rel. Isadora Segalla Afanasieff, j. 18/09/2020) — compensação pelo total dos valores recebidos em período concomitante, vedado saldo negativo para o segurado
 - RCIJEF 5001446-98.2024.4.04.7004 (3ª TR Paraná, Rel. João Batista Brito Osório, j. 14/04/2025) — estende a vedação de saldo negativo também a benefícios concedidos administrativamente em que a compensação traga prejuízo ao segurado
@@ -207,14 +207,14 @@ Precedentes STJ (leitura temporal, restritiva)
 - Tema TNU 353 (julgado 2025) ↔ Tema TNU 359
 
 ### Limbo previdenciário
-- Tema STF 1421 (pendente) ↔ Tema TNU 301
+- Tema STF 1421 (pendente, RE 1.460.766) ↔ Tema TNU 300 (julgado em 07/12/2022, em revisão pelo Tema 1421/STF) (auditoria 12/12/2026)
 
 ## Temas com modulação de efeitos conhecida
 
-- Tema STJ 692 — modulação aplicável apenas a processos distribuídos após publicação do acórdão (DJe 23/04/2021)
+- Tema STJ 692 SEM modulação de efeitos. Na revisão (Pet 12.482/DF, 1ª Seção, j. 11/05/2022, DJe 24/05/2022), o STJ reafirmou a tese e afastou a modulação por não haver alteração de jurisprudência. A modulação para processos distribuídos a partir de 23/04/2021 é do Tema STJ 979 (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, espelho STJ-ESP-000815244, item 20 da ementa].
 - Tema STJ 1162 — modulação aplicável a recolhimentos à prisão a partir de 27/11/2024. Sem devolução de valores pagos por decisões anteriores.
-- Tema STF 1209 — vigilante especial, julgado em 6-4, SEM modulação de efeitos (ver estudo técnico do escritório na skill sustentacao-diligencias-crps)
-- Tema STF 1300 — aposentadoria por invalidez integral, julgado em 6-4, SEM modulação de efeitos
+- Tema STF 1209 — vigilante sem atividade especial (tese adversa ao segurado), julgado em 18/02/2026, por maioria, SEM modulação de efeitos (auditoria 12/12/2026) (ver estudo técnico do escritório na skill sustentacao-diligencias-crps)
+- Tema STF 1300 — aposentadoria por invalidez integral, julgado em 18/12/2025, trânsito em julgado em 18/04/2026, SEM modulação de efeitos (auditoria 12/12/2026, retirado o placar "6-4", não conferido no extrato de ata)
 - Tema STF 1370 — violência doméstica, SEM modulação de efeitos
 
 ## Status dos precedentes
@@ -236,12 +236,12 @@ Este acervo foi atualizado em março/2026 com base em pesquisa web em fontes pri
 
 Temas julgados e incorporados
 - Tema 1124/STJ (08/10/2025) — interesse de agir, requerimento apto e fixação de DIB
-- Tema 1140/STJ (14/08/2024) — cálculo de RMI para adequação aos tetos EC 20/98 e 41/2003
+- Tema 1140/STJ (14/08/2024), cálculo de RMI para adequação aos tetos EC 20/98 e 41/2003; o STF negou repercussão geral no Tema 1458 (auditoria 12/12/2026)
 - Tema 1162/STJ (12/11/2025) — flexibilização do auxílio-reclusão com modulação de efeitos
 - Tema 1178/STJ (17/09/2025) — vedação de critérios objetivos para indeferimento imediato de gratuidade judiciária de pessoa natural
 - Tema 1291/STJ (10/09/2025) — atividade especial do contribuinte individual não cooperado
-- Tema 1115/STJ (23/11/2022) — área superior a 4 módulos fiscais não descaracteriza segurado especial
-- Tema 1209/STF (06-13/02/2026) — vigilante NÃO é atividade especial, sem modulação
+- Tema 1115/STJ (j. 23/11/2022, DJe 07/12/2022), o tamanho da propriedade, ainda que superior a 4 módulos fiscais, não descaracteriza, por si só, o regime de economia familiar, quando preenchidos os demais requisitos legais da aposentadoria por idade rural; o STF negou repercussão geral no Tema 1362 (RE 1.512.490, trânsito em 12/02/2025) (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores].
+- Tema 1209/STF (julgado em 18/02/2026, RE 1.368.225, redator do acórdão Min. Alexandre de Moraes), vigilante, com ou sem arma de fogo, NÃO exerce atividade especial para fins do art. 201, § 1º, da CF (tese adversa ao segurado); o acórdão não modulou efeitos (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, STF-RG-1209 e acórdão STF-PECA-15384588801]
 - Tema 1300/STF (18/12/2025) — constitucionalidade do cálculo reduzido da aposentadoria por invalidez
 - Tema 1370/STF (16/12/2025) — violência doméstica, natureza previdenciária/assistencial
 - Tema 353/TNU (2025) — contribuição única, ausência de divisor mínimo entre EC 103 e Lei 14.331
@@ -254,9 +254,9 @@ Novos temas pendentes adicionados
 
 Temas com tese firmada adicionados ou atualizados nesta revisão (março/2026)
 - Tema 1050/STJ (28/04/2021, trânsito 30/11/2021) — base de cálculo dos honorários sucumbenciais = totalidade dos valores devidos, sem exclusão de pagamentos administrativos pós-citação. REsp 1.847.731/RS e conexos, 1ª Seção, Rel. Des. Federal Manoel Erhardt (convocado TRF5), por unanimidade. Citação válida = marco temporal objetivo (STJ) vs. marco qualitativo (TRF4, rejeitado pelo STJ no REsp 2.192.331/RS, 10/12/2025)
-- Tema 1105/STJ (15/03/2023) — manutenção da Súmula 111/STJ sob o CPC/2015, termo final dos honorários na sentença/acórdão concessório
+- Tema 1105/STJ (j. 08/03/2023, DJe 27/03/2023) (auditoria 12/12/2026) — manutenção da Súmula 111/STJ sob o CPC/2015, termo final dos honorários na sentença/acórdão concessório
 - Tema 1083/STJ (18/11/2021, trânsito 13/08/2022) — NEN como parâmetro obrigatório para ruído variável, pico como critério subsidiário
-- Tema 1207/STJ (28/06/2024, trânsito fev/2025) — compensação de benefício inacumulável mês a mês, vedado saldo negativo, vedada execução invertida. REsp 2.039.614, 1ª Seção, Rel. Min. Gurgel de Faria, por unanimidade
+- Tema 1207/STJ (j. 20/06/2024, DJe 28/06/2024, transitado) (auditoria 12/12/2026) — compensação de benefício inacumulável mês a mês, vedado saldo negativo, vedada execução invertida. REsp 2.039.614, 1ª Seção, Rel. Min. Gurgel de Faria, por unanimidade
 - Tema 195/TNU (18/09/2020) — compensação pelo total dos valores concomitantes, vedado saldo negativo para o segurado
 - IRDR 14/TRF4 (28/05/2018, trânsito 17/11/2021) — compensação por competência, limitada ao valor da mensalidade do julgado, vedada dedução de valores a maior na memória de cálculo
 - AR 5020232-32.2019.4.04.0000 (TRF4, 3ª Seção, Rel. Roger Raupp Rios) — 7 balizas de proteção ao segurado no Tema 692 (mínimo existencial, contraditório prévio, vedação de desconto em benefício mínimo)

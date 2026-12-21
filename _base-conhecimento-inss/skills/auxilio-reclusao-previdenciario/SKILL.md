@@ -83,7 +83,7 @@ REsp 1.958.361/SP, 1.971.856/SP e 1.971.857/SP, Rel. Min. Teodoro Silva Santos, 
 
 ### 2.2 Tema 896/STJ — segurado desempregado
 
-REsp 1.485.417/MS, 1ª Seção, j. 24/02/2021 (revisão). Tese — para prisões anteriores à MP 871/2019, o critério de aferição de renda do segurado que não exerce atividade laboral remunerada no momento da prisão é a ausência de renda, e não o último salário de contribuição.
+REsp 1.485.417/MS, 1ª Seção, j. 22/11/2017 (tese original); revisão nos REsps 1.842.985/PR e 1.842.974/PR, 1ª Seção, j. 24/02/2021, DJe 01/07/2021, que reafirmou a tese para o regime anterior à MP 871/2019 (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores, espelhos STJ-ESP-000522483 e STJ-ESP-000780385]. Tese — para prisões anteriores à MP 871/2019, o critério de aferição de renda do segurado que não exerce atividade laboral remunerada no momento da prisão é a ausência de renda, e não o último salário de contribuição.
 
 Aplica-se apenas a fatos geradores anteriores a 18/01/2019. Para prisões posteriores, a média dos 12 salários já incorpora eventuais meses sem contribuição na fórmula de cálculo.
 

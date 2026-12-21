@@ -82,7 +82,7 @@ Pensão especial indenizatória do ente público. Não conta como benefício da 
 
 ### Cenário 9 — Estrangeiro residente
 
-Estrangeiro PCD com residência no Brasil. Direito pela jurisprudência e pelo Estatuto da PCD. Tema 173 STF (Tema da cidadania).
+Estrangeiro PCD com residência no Brasil. Direito reconhecido pelo Tema 173/STF (RE 587.970, concessão de benefício assistencial a estrangeiros residentes no Brasil), atendidos os requisitos constitucionais e legais (auditoria 12/12/2026).
 
 ### Cenário 10 — Idoso indígena
 

@@ -46,7 +46,7 @@ Etapa segunda é apresentar o LTCAT e o PGR ou PPRA como documentos complementar
 
 Etapa terceira é, se a prova documental não resolver, oficiar a empresa para retificação do PPP. A skill `retificacao-ppp` automatiza o expediente.
 
-Etapa quarta é pedido de perícia indireta por similaridade, com invocação do art. 369 e art. 370 CPC e do Enunciado 225 FONAJEF. O Enunciado 91 FONAJEF não autoriza perícia por similaridade e limita a competência do JEF para perícias complexas ou onerosas (auditoria 03/10/2026). Skill `defesa-probatoria-especial` cobre esse ponto.
+Etapa quarta é pedido de perícia indireta por similaridade, com fundamento nos arts. 369 e 370 do CPC. No JEF, cabe ainda o exame técnico do art. 12 da Lei 10.259/2001, e o Enunciado 225 FONAJEF ("A prova técnica simplificada é legítima para análise de pedidos de benefícios previdenciários e assistenciais") [NÃO CONFIRMADO, texto lido só na página da AJUFE] ampara a prova técnica simplificada, não a similaridade (auditoria 12/12/2026). O Enunciado 91 FONAJEF não autoriza perícia por similaridade e limita a competência do JEF para perícias complexas ou onerosas (auditoria 03/10/2026). Skill `defesa-probatoria-especial` cobre esse ponto.
 
 ## Cenário 7 — Exposição mista com múltiplos agentes
 
@@ -54,7 +54,7 @@ O PPP declara ruído concomitante a outros agentes, como vibração, calor ou qu
 
 ## Cenário 8 — Período de laudo extemporâneo
 
-O INSS recusa o PPP afirmando que o LTCAT foi emitido em data posterior ao período laborado. A tese do segurado é que o laudo extemporâneo é válido quando demonstra que as condições ambientais se mantiveram estáveis no período, conforme Súmula 68 TNU.
+O INSS recusa o PPP afirmando que o LTCAT foi emitido em data posterior ao período laborado. A tese do segurado é que o laudo extemporâneo é válido sem exigir prova de estabilidade do ambiente (Súmula 68/TNU), observada a ressalva do Tema 14/TNU (auditoria 12/12/2026).
 
 A skill `retificacao-ppp` contém modelo de oficio à empresa para obtenção de laudo com retroatividade expressa.
 

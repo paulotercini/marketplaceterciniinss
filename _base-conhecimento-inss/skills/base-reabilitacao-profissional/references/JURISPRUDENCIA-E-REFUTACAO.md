@@ -4,7 +4,7 @@
 
 ### Tema 177 TNU
 
-Reabilitação e critérios de alta.
+Encaminhamento judicial à análise de elegibilidade para reabilitação na incapacidade parcial e permanente; o INSS fica vinculado à premissa judicial da incapacidade, salvo modificação fática posterior à sentença (auditoria 12/12/2026).
 
 Fonte oficial em https://www.jf.jus.br
 
@@ -50,7 +50,7 @@ Fonte oficial em https://www.in.gov.br
 
 Argumento adversário. Alta programada.
 
-Refutação. Art. 62 Lei 8.213, art. 101 Decreto 3.048. Sem certificado não há alta regular. Tema 177 TNU.
+Refutação. Art. 62 Lei 8.213, art. 101 Decreto 3.048. Sem certificado não há alta regular. O Tema 177 TNU impede o INSS de rediscutir a incapacidade parcial e permanente fixada em juízo, salvo modificação fática posterior à sentença (auditoria 12/12/2026).
 
 ### Argumento 2 — Ausência de capacidade residual
 

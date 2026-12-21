@@ -18,7 +18,7 @@ Deficiência visual.
 
 ### Tema 173 TNU
 
-Deficiência intelectual paralelo.
+Trata do impedimento de longo prazo de 2 anos no BPC, não da LC 142; não citar nesta matéria (auditoria 12/12/2026).
 
 ## 2. Marco legislativo
 

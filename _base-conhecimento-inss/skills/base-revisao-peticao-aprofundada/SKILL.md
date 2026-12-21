@@ -573,7 +573,7 @@ Ver detalhamento completo em `references/CHECKLIST-POR-RITO.md`. Resumo abaixo.
 
 **JEF.** Revisão enxuta. Tolerar peças curtas. Flagrar excesso de fundamentação como MENOR. Verificar valor da causa (limite 60 SM).
 
-**Rito ordinário federal.** Revisão completa. Esgotamento dos fundamentos normativos. Verificar reexame necessário (Súmula 490/STJ).
+**Rito ordinário federal.** Revisão completa. Esgotamento dos fundamentos normativos. Verificar reexame necessário (art. 496, § 3º, I, CPC; Súmula 490/STJ mitigada pelo Tema 1081/STJ na previdenciária) (auditoria 12/12/2026).
 
 **CRPS.** Revisão completa. Verificações específicas de admissibilidade e processo administrativo. Recuo de 4 cm.
 

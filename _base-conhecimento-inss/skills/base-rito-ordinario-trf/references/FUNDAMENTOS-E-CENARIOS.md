@@ -2,7 +2,7 @@
 
 ## 1. Conceito operacional
 
-Rito ordinário é o procedimento comum do CPC aplicado em Vara Federal, destinado a demandas previdenciárias de valor superior a 60 salários-mínimos ou não compatíveis com o JEF. Apelação ao TRF, reexame necessário com limite da Súmula 490 STJ, recursos superiores STJ e STF.
+Rito ordinário é o procedimento comum do CPC aplicado em Vara Federal, destinado a demandas previdenciárias de valor superior a 60 salários-mínimos ou não compatíveis com o JEF. Apelação ao TRF, reexame necessário nos limites do art. 496, § 3º, I, CPC (Súmula 490/STJ mitigada pelo Tema 1081/STJ; auditoria 12/12/2026), recursos superiores STJ e STF.
 
 ## 2. Fundamento constitucional
 
@@ -26,7 +26,7 @@ Regimentos internos dos TRFs.
 
 ### Súmula 490 STJ
 
-Reexame necessário em Fazenda Pública com limite de alçada.
+Súmula 490/STJ: "A dispensa de reexame necessário, quando o valor da condenação ou do direito controvertido for inferior a sessenta salários mínimos, não se aplica a sentenças ilíquidas." Editada sob o CPC/73; no CPC/2015 o limite para a União e suas autarquias é de mil salários mínimos (art. 496, § 3º, I). Na demanda previdenciária, o Tema 1081/STJ (REsp 1.882.236, Corte Especial, j. 04/02/2026, DJe 12/02/2026, trânsito em julgado) dispensa a remessa quando a condenação for aferível por simples cálculos aritméticos e se puder estimar que não excede esse limite (auditoria 12/12/2026).
 
 ### Tema 1030 STJ
 

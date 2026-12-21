@@ -4,7 +4,7 @@
 
 ### Tema 985 STF
 
-Incidência da contribuição patronal sobre o terço constitucional de férias gozadas, tema já julgado [NÃO CONFIRMADO] (auditoria 03/10/2026).
+Tese. "É legítima a incidência de contribuição social sobre o valor satisfeito a título de terço constitucional de férias." RE 1.072.485, Plenário, mérito julgado em 31/08/2020, trânsito em julgado em 24/09/2025 (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STF-RG-985].
 
 Fonte oficial em https://portal.stf.jus.br
 
@@ -14,7 +14,7 @@ Tese. "A contribuição social a cargo do empregador incide sobre ganhos habitua
 
 ### Súmula 207 STF
 
-Gratificações habituais, inclusive a de Natal, consideram-se tacitamente convencionadas e integram o salário [NÃO CONFIRMADO] (auditoria 03/10/2026).
+"As gratificações habituais, inclusive a de Natal, consideram-se tacitamente convencionadas, integrando o salário." Junto com a Súmula 688 STF, sustenta a natureza salarial do 13º salário (auditoria 12/12/2026; portal STF https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30&sumula=2288).
 
 ### Súmula 688 STF
 
@@ -124,7 +124,7 @@ Quinto, cômputo na RMI.
 
 ## 6. Diligência de atualização
 
-Conferir no portal do STF o acórdão do Tema 985, já julgado (auditoria 03/10/2026).
+Conferir no portal do STF a modulação de efeitos fixada nos embargos de declaração do RE 1.072.485 (auditoria 12/12/2026).
 
 Revalidar IN RFB 2.110/2022.
 

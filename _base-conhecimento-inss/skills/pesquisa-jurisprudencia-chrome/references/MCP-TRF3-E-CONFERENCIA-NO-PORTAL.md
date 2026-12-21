@@ -72,7 +72,7 @@ Caso de 26/09/2026, ApCiv 5051091-92.2023.4.03.9999, 7ª Turma, j. 13/08/2026. O
 
 O acórdão testado sustenta, na própria tese de julgamento, que a exceção do ruído decorre dos "STJ Temas 534, 694 e 1.083" e da "IN PRES/INSS nº 170/2024, art. 291, §2º".
 
-Dois problemas. O **Tema 534 do STJ é eletricidade**, e não ruído nem rol exemplificativo, armadilha de homônimo já registrada na base desde a Onda 108. E a **IN PRES/INSS nº 170/2024 não foi localizada no DOU**, em busca pela expressão exata em 19/09/2026, sem restrição de data.
+Dois problemas. O **Tema 534 do STJ**, firmado em caso de eletricidade, fixou que as normas regulamentadoras de agentes nocivos são exemplificativas e não trata de ruído nem de EPI (auditoria 12/12/2026). E a **IN PRES/INSS nº 170/2024 não foi localizada no DOU**, em busca pela expressão exata em 19/09/2026, sem restrição de data.
 
 Não se afirma aqui que a IN inexiste, porque a busca do portal da Imprensa Nacional tem limitações conhecidas. Afirma-se o que foi apurado, que ela não foi localizada.
 

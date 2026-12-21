@@ -72,7 +72,7 @@ Tema 555/STF não neutraliza ruído acima de 85 dB. Refutar EPI eficaz para ruí
 
 PPP que não traz NEN para ruído após 18/11/2003 é insuficiente apenas se outros elementos não permitirem aferir a habitualidade. Refutar com `base-especial-ruido` e Comunicado CRPS 99/2025.
 
-Empresa extinta ou recusa em retificar PPP. Acionar `documentos-comprobatorios-in128` para perícia indireta e prova testemunhal nos termos da Súmula 198/TFR.
+Empresa extinta ou recusa em retificar PPP. Acionar `documentos-comprobatorios-in128` para perícia judicial, inclusive indireta (Súmula 198/TFR), complementada por prova testemunhal (auditoria 12/12/2026).
 
 Categoria profissional pré-1995 enquadrada por presunção de exposição. Acionar `base-especial-categoria-profissional-pre1995` para evitar exigência indevida de PPP em períodos anteriores aos Decretos 53.831/64 e 83.080/79.
 
