@@ -20,6 +20,26 @@ A extensão acompanha a complexidade do caso, e o teste não autoriza retirar fa
 
 **Como se aplica.** Na redação, o teste corre antes da medição mecânica (Fase 2 da `peticao-previdenciaria`). Na revisão, a `base-revisao-peticao-aprofundada` devolve o mapa de função argumentativa, parágrafo a parágrafo, com a decisão de manter, fundir ou excluir. A passada de enxugamento continua a reger o que nunca sai.
 
+## A abertura que forma a convicção (Onda 200, 21/12/2026)
+
+Fixada pelo titular em 21/12/2026. O julgador decide na primeira impressão, nos primeiros parágrafos, se o que se pede é cabível, e lê o restante para confirmar esse juízo (técnica 5, primazia). Por isso a peça deixa claro logo no início o que se quer e por que é devido, de modo que quem lê entenda e forme a convicção antes de chegar à prova.
+
+**Onde fica.** No primeiro parágrafo de mérito, que é o que abre DOS FATOS na petição inicial, o que abre as razões no recurso e nas contrarrazões, o que abre a refutação na réplica, o que descreve o ato coator no mandado de segurança e o que abre a manifestação nas demais peças. As seções formais que o antecedem, como a de inexistência de ação com o mesmo objeto, a tempestividade e a gratuidade, continuam curtas, em uma ou duas frases.
+
+**O que diz.** Em duas a quatro frases de linguagem comum, dentro do teto do parágrafo, quem é o segurado pelo que faz ou viveu, o que lhe aconteceu, o que o INSS ou a decisão negou e por que o pedido é devido. Quem parasse a leitura nesse parágrafo saberia o que se pede e estaria inclinado a deferir.
+
+**Como fica natural.** A abertura é o começo da narrativa, escrita como o advogado explicaria o caso ao juiz em uma conversa de gabinete. Não leva título próprio, rótulo de síntese, lista nem fórmula de anúncio ("Trata-se de", "Em síntese", "Conforme restará demonstrado"), e não proclama o resultado. A força vem do fato contado com simplicidade e na ordem em que aconteceu, e nunca de adjetivo. O redator escreve a abertura por último, depois de redigida a peça, quando já sabe qual fato decide o caso, e a lê em voz alta para conferir se soa como fala de quem conhece o processo.
+
+**Sem dados.** A abertura não traz artigo de lei, ID, folhas, NB, CID, número de processo nem data por extenso. Entra no máximo um número, quando ele é o próprio fato que decide, escrito como se fala ("trinta anos de lavoura"). Os dados vêm nos parágrafos seguintes, que demonstram o que a abertura afirmou, e por isso a abertura não se submete à exigência de documento por parágrafo da regra primordial da prova. Ela anuncia a tese uma única vez, a seção de fato a demonstra sem repeti-la, e o pedido final a retoma com as mesmas palavras.
+
+> Abertura por dados. A Parte Autora, nascida em 12 de março de 1968, possui atualmente 58 anos de idade e é segurada da Previdência Social na condição de empregada, conforme extrato do CNIS em anexo.
+>
+> Abertura que forma a convicção. A Parte Autora trabalha há trinta anos no corte de cana e, desde o início deste ano, não consegue curvar a coluna nem carregar peso por causa de uma hérnia de disco. O INSS negou o benefício por entender que ela pode trabalhar, mas os médicos que a acompanham descrevem justamente os movimentos que o corte de cana exige e que ela perdeu.
+
+> Abertura de recurso. A sentença negou a aposentadoria especial porque considerou que o protetor auricular neutralizou o ruído da prensa. O próprio formulário da empresa, porém, registra que o protetor não reduzia o ruído abaixo do limite, e esse é o único ponto que separa o segurado da aposentadoria que o juízo reconheceu em todos os demais requisitos.
+
+**Conferência.** Na revisão, lê-se apenas o primeiro parágrafo de mérito e pergunta-se se o julgador, parando ali, saberia o que se pede e por que é devido. Se a resposta depender do parágrafo seguinte, ou se a abertura começar por idade, qualificação, data ou número de benefício, a abertura se reescreve.
+
 ## Os oito padrões de correção, com a evidência
 
 Cada padrão abaixo traz as mensagens em que apareceu. Padrão sem evidência não entrou.
@@ -275,7 +295,7 @@ O juiz federal e o conselheiro do CRPS formam um auditório técnico, com volume
 
 **4. Ancoragem.** Juízes e promotores com mais de dez anos de carreira deslocaram a pena na direção de um número sabidamente aleatório, e a experiência não reduziu o efeito (Englich, Mussweiler e Strack, 2006). Em estudo posterior, a primeira cifra apresentada ganhou peso desproporcional e contaminou até a proposta da parte contrária (Englich, 2006), e no processo previdenciário essa primeira cifra costuma ser a do INSS, no indeferimento ou no resumo de tempo. O primeiro número que o julgador lê na peça é o do segurado, como o tempo total apurado, a DIB pretendida ou o grau de deficiência, e o número do INSS aparece depois, já em confronto. A âncora é sempre dado provado, porque a âncora inflada destrói a credibilidade quando descoberta.
 
-**5. Primazia.** O leitor forma juízo cedo e lê o restante para confirmá-lo, de modo que o argumento mais forte abre a peça e cada seção, como recomendam Scalia e Garner em Making Your Case (2008). O argumento fraco não entra para fazer volume, porque dilui o forte, e o pedido final retoma com as mesmas palavras a tese anunciada na síntese.
+**5. Primazia.** O leitor forma juízo cedo e lê o restante para confirmá-lo, de modo que o argumento mais forte abre a peça e cada seção, como recomendam Scalia e Garner em Making Your Case (2008). Na peça, a primazia se cumpre pela abertura que forma a convicção (Onda 200, seção própria acima), em linguagem comum e sem dados. O argumento fraco não entra para fazer volume, porque dilui o forte, e o pedido final retoma com as mesmas palavras a tese anunciada na síntese.
 
 **6. Refutação do argumento apresentado nos autos.** A mensagem que apresenta o argumento contrário e o refuta persuade mais do que a que o ignora (Allen, 1991), mas a peça refuta apenas o argumento que a parte contrária ou o julgador já apresentaram, na contestação, no recurso, no parecer, no laudo pericial ou na decisão atacada, indicado pelo ID e nomeado como foi formulado. A objeção nos autos refutada em parágrafo próprio cria o dever de enfrentamento do art. 489, § 1º, IV, do CPC e base concreta para embargos por omissão. **É vedado o parágrafo que antecipa argumento ainda não levantado** ("nem se diga que", "não se alegue que", "poder-se-ia objetar", "eventual alegação do INSS"), porque entrega ao INSS a matéria de defesa que ele não apresentou (Onda 195, decisão do titular de 11/12/2026). A fragilidade previsível se resolve no próprio fundamento positivo, com a prova que a afasta, como o PPP que registra a técnica de medição e a ineficácia do EPI, sem nomear a objeção. A simulação da defesa continua nos conferentes internos (`red-team-peticao`, `julgador-opositor`), e o resultado orienta o reforço da prova, nunca um parágrafo da peça.
 
