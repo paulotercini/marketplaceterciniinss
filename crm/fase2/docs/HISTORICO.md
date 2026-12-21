@@ -43,7 +43,7 @@ estiver aberta), e o relato fica no popup. Não faz login, não resolve captcha 
   nome empresarial, situação cadastral, matriz/filial, município/UF, vínculo do CPF, qualificação, capital
   social; sem data de abertura — ela só vem no comprovante) + JSON cru. A consulta exige hCaptcha: a extensão abre a tela e **a pessoa clica em PESQUISAR**;
   o comprovante de cada CNPJ também é protegido por captcha e fica de fora.
-- **CadÚnico (Meu CadÚnico, gov.br)**: a **ficha completa** da família (PDF "exportar consulta completa"), o
+- **CadÚnico (gov.br)**: site refeito e mudado para `cadunicocidadao.dataprev.gov.br` (0.21.0; a API é a mesma, o crachá fica na `sessionStorage` da aba); a **ficha completa** da família (PDF "exportar consulta completa"), o
   comprovante de cadastro e um `.txt` legível (estado cadastral, datas, renda total e per capita com faixa,
   integrantes com parentesco/nascimento/CPF/NIS, situação de rua, pendências) em `CadUnico\`. O resumo vai a
   `clientes.dossie.cadunico.familia` (`numero_familiar, estado_cadastral, condicao, municipio, cadastrada_em,

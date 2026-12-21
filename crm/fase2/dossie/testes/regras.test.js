@@ -285,3 +285,9 @@ test('extrato de pagamento recente: o texto sai no formato que o CRM lê, e o ca
   assert.equal(R.pediuCaptcha('Confirme que você não é um robô.'), true);
   assert.equal(R.pediuCaptcha('O cidadão não possui deficiência'), false);
 });
+
+test('comoPdf: no JSON do CadÚnico vale o base64PDF, mesmo com o QR code maior', () => {
+  const b = s => Buffer.from(s).toString('base64');
+  const u8 = R.comoPdf(new TextEncoder().encode(JSON.stringify({ base64PDF: b('%PDF-1.4 x'), base64QRCode: b('PNG'.repeat(50)), integrantes: [] })));
+  assert.equal(Buffer.from(u8).toString(), '%PDF-1.4 x');
+});

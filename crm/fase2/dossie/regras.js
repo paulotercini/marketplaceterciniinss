@@ -35,9 +35,9 @@
     if (ehPdf(u8)) return u8;
     let t = new TextDecoder().decode(u8).trim();
     if (/^["{][\s\S]*["}]$/.test(t)) { try { t = JSON.parse(t); } catch (e) {} }
-    // {arquivo: "<base64>"} e afins: o campo de texto mais longo é o PDF
+    // {arquivo: "<base64>"} e afins: base64PDF (CadÚnico, que manda junto o QR code) ou o campo de texto mais longo
     if (t && typeof t === 'object')
-      t = Object.values(t).filter(v => typeof v === 'string').sort((a, b) => b.length - a.length)[0] || '';
+      t = t.base64PDF || Object.values(t).filter(v => typeof v === 'string').sort((a, b) => b.length - a.length)[0] || '';
     t = String(t).replace(/^data:[^,]*,/, '');
     if (!/^[A-Za-z0-9+/=\s]+$/.test(t)) return null;
     try {

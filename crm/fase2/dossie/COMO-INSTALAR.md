@@ -70,7 +70,7 @@ No fim a Redesim vem para a frente: é onde sobra o seu clique em PESQUISAR. O r
 no popup. Para o menor número de cliques: entre no gov.br pelo Meu INSS, abra o Emprega Brasil e o HC
 já logados, e clique em Rodar.
 
-6. **CadÚnico** (`cadunico.dataprev.gov.br`, "TOQUE PARA INICIAR" → entrar com gov.br do cliente) → mesmo botão.
+6. **CadÚnico** (`cadunicocidadao.dataprev.gov.br`, entrar com gov.br do cliente, na mesma aba em que vai rodar) → mesmo botão.
    Desce a ficha completa da família, o comprovante de cadastro e um `.txt` com integrantes e renda, em
    `CadUnico\`; a renda per capita e o grupo familiar vão à ficha do CRM.
    No fim, se a chave do **Portal da Transparência** estiver em ⚙, consulta cada integrante (BPC, Bolsa
