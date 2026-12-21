@@ -93,7 +93,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await linha(tCR.id).click(); await p.waitForTimeout(500);
   conf("1 · Abrir mostra a ficha à direita e mantém o caso aberto", await p.locator("#pcli").isVisible() && await p.evaluate(() => !!clienteAberto));
   conf("1 · a anotação da tarefa vem em destaque", /Apresentar contrarrazões/.test(await p.locator("#pcli .pcl-tf-ped").innerText()));
-  conf("1 · a data vencida aparece em vermelho", await p.locator("#pcli .pcl-tf-rot.venc").count() === 1 && (await p.locator("#pcli .pcl-tf-rot").innerText()).includes(br(-23).slice(0, 5)));
+  conf("1 · a data vencida aparece em vermelho", await p.locator("#pcli .pcl-tf-bl .pcl-para.venc").count() === 1 && (await p.locator("#pcli .pcl-tf-bl .pcl-para").first().innerText()).includes(br(-23).slice(0, 5)));
   await p.screenshot({ path: path.join(OUT, "1-abrir.png") });
 
   // 2 · responder: a resposta fica ligada à anotação e a tarefa continua aberta
@@ -106,20 +106,22 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("2 · a resposta aparece na conversa da tarefa", /em elaboração/.test(await p.locator("#pcli .pcl-tf-conv").innerText()));
 
   // 3 · adiar para amanhã
-  await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
+  await p.locator("#pcli button.pcl-para").click(); await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
   const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
   conf("3 · Amanhã grava a nova data na tarefa", tCR.lembrar_em === amanha);
-  conf("3 · o painel e o cartão mostram a nova data", (await p.locator("#pcli .pcl-tf-rot").innerText()).includes(amanha.slice(8, 10) + "/" + amanha.slice(5, 7))
-    && (await linha(tCR.id).locator(".tq-dia").innerText()).replace(/\s+/g, "").startsWith(amanha.slice(8, 10)) && await p.locator("#pcli .pcl-tf-rot.venc").count() === 0);
+  conf("3 · o painel e o cartão mostram a nova data", /Para Amanhã/.test(await p.locator("#pcli .pcl-tf-bl .pcl-para").first().innerText())
+    && (await linha(tCR.id).locator(".tq-dia").innerText()).replace(/\s+/g, "").startsWith(amanha.slice(8, 10)) && await p.locator("#pcli .pcl-tf-bl .pcl-para.venc").count() === 0);
 
-  // 4 · outra data pelo Outra, que abre o calendário do sistema
+  // 4 · outra data pelo calendário à vista no cartão da tarefa (F1384)
   const alvo = await p.evaluate(() => maisDias(10));
-  await p.locator("#pcli [data-pc=outra]").click(); await p.fill("#pcli .pcl-tf-data", alvo); await p.waitForTimeout(700);
+  await p.locator("#pcli button.pcl-para").click();
+  if(!(await p.locator(`#pcli .mcal button[data-d="${alvo}"]`).count())) await p.locator('#pcli .mcal-nav[data-nav="1"]').click();
+  await p.locator(`#pcli .mcal button[data-d="${alvo}"]`).click(); await p.waitForTimeout(700);
   conf(`4 · Outra data grava o dia escolhido no calendário (${alvo})`, tCR.lembrar_em === alvo);
 
-  // 5 · trocar de lista
-  await p.locator("#pcli [data-pc=lista]", { hasText: "INSS" }).click(); await p.waitForTimeout(600);
-  conf("5 · a lista muda para INSS e o botão fica marcado", k1.mover_para === "🌻 INSS" && await p.locator("#pcli [data-pc=lista][aria-pressed=true]", { hasText: "INSS" }).count() === 1);
+  // 5 · F1384 (pedido do Paulo, 20.12.2026): aberto pela tarefa, o painel mostra apenas o cartão da tarefa
+  conf("5 · apenas o cartão da tarefa: sem cabeçalho do cliente, Lista e Anotações", await p.locator("#pcli .pcl-cab, #pcli [data-pc=lista], #pcli .pa-sec").count() === 0
+    && await p.locator("#pcli .pcl-tf button.pcl-para").isVisible() && await p.locator("#pcli .pcl-tf [data-pc=tqpara]").count() >= 2);
 
   // 6 · atribuir a outra pessoa
   await p.locator(`#pcli [data-pc=tqpara][data-id="${MARCOS}"]`).click(); await p.waitForTimeout(600);   // F1107 · a atribuição é da tarefa

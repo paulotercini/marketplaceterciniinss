@@ -2033,3 +2033,80 @@ Pedido do Paulo (18.12, com o modelo Word do contrato B31): auxílio-acidente pa
 
 ## F1370 · Ficha: 30% dos atrasados já no INSS para aposentadoria PCD por tempo de contribuição e auxílio-acidente (19.12.2026, v16.14)
 Pedido do Paulo (18.12): variante de contrato `pcd` (aposentadoria por tempo de contribuição da pessoa com deficiência), antes tratada como benefício por incapacidade por causa de "deficiência"; aposentadoria PCD por idade segue o padrão. Auxílio-acidente e `pcd`: 3 primeiros benefícios e 30% dos atrasados no INSS, em recurso e judicial. Teste f1359 (20).
+
+## F1371 · WhatsApp: Assumir à vista no celular e topo sem cortes (19.12.2026, v16.15)
+Pedido do Paulo (19.12, captura do iPhone): na conversa de uma colega o gestor não achava o Assumir, porque o link "Assumir (tirar de ...)" fica na linha de baixo do topo, que no celular mostra apenas a situação. Agora o gestor tem o botão Assumir no topo (classe `zt-tomar`, só no celular; no computador segue o link), e os dois pedem confirmação ("Tirar a conversa de X e assumir?", `tomarConversaZap`). A situação "ainda não abriu a mensagem das HH:MM" encurta no celular para "com Meissa · não abriu", como na lista (texto inteiro no title) e o "Sem cliente vinculado" sai do topo do celular (`zt-cli-sem`; Vincular segue no ⋯ e na faixa de cliente sem ficha). Auditoria a 390 px de gestor e colaborador, conversa da colega e sem atendente: os demais controles ocultos têm caminho no celular (⋯ do topo, + do campo, cartão Conversa da ficha para setor e etiquetas). Prova `testes/cadastro/f1371.js`.
+
+## F1372 · Geral: conector do CRM para a avaliação do dia pelo Claude Duet (19.12.2026, conector 0.11.0)
+- `tarefas_do_dia`: tarefas de hoje e vencidas agrupadas por caso, com etapa, 3 últimas anotações, portais de 3 dias, outras tarefas abertas e último WhatsApp, numa chamada (antes, 40 a 50 chamadas por hora e erros 546 do worker).
+- `registrar_anotacao` aceita `ao_todo=false` para registro de rotina; `criar_tarefa` recusa "hoje"/"urgente" com data futura (caso de 17/12, tarefa urgente datada de 21/12).
+- Roteiro `avaliacao_do_dia`: uma chamada de leitura, no máximo uma tarefa por caso com `substitui`, sem nota duplicada.
+- Log `{"mcp": ferramenta, quem, conector}` por chamada, para medir as rodadas.
+
+## F1373 · Geral: checagem de usabilidade, botões e visibilidade (19.12.2026, v16.16)
+Pedido do Paulo (19.12): checagem geral com as skills do repositório (ui-ux-pro-max, unslop, webapp-testing, hallmark, graphify) e de design (acessibilidade, crítica, texto de interface, impeccable, emil-design-eng, apple-design). 49 telas medidas em 1440 e 390 px (alvo de toque, nome acessível, emoji, corte, letra, rolagem lateral). Correções: o + Honorários do menu recolhido mostrava bloco vermelho vazio e ganha o cifrão `.so-mini`; ⚡ e ✎ dos flutuantes viram ícones de traço, e a anotação rápida ganha aria-label; na ficha do celular Agenda e Sugestões se recolhem no ⋯ (`#fab-juntos`, como no WhatsApp) e deixam de cobrir Pasta/Adicionar; `ajuda-bt`, `cli-casos-seta`, `rs5-lk` e `esc-grav` aceitam toque 10 px além do desenho em `pointer:coarse`; escolhas das Configurações com 36 px e o canto dos campos; Entendi da Dica do dia em linha própria; Menções vazia sem 🎉. Teste f1373.js (11).
+- Também: botão das regras de etapa do WhatsApp passa a "+ Regra"; `touch-action: manipulation` em botões, links e itens de lista (sem a espera de 300 ms no toque); f298 abre o ⋯ antes de medir a coluna dos flutuantes na ficha do celular.
+
+
+## Revisão semanal 19.12.2026 (retirado do CLAUDE.md)
+
+- `crm/fase2/app.html` é o CRM inteiro; ao mudar, copie para `docs/crm/index.html` (o deploy confere com `cmp`).
+- **Botão e selo em pílula** (raio = altura ÷ 2, regra do Paulo, 16.12.2026): texto na ponta = preenchimento escrito + 0,1073 × altura; ícone na ponta concêntrico, (altura − ícone) ÷ 2. Pílula nova entra no bloco `--ponta-k` do fim de `tema-v10.css` com `calc(Ppx + Hpx * var(--ponta-k))`; o `f839.js` barra a que ficar fora.
+
+## F1374 · Geral: Claude do caso com pedido livre e resposta no CRM, lendo WhatsApp e Drive (19.12.2026, v16.17, conector 0.12.0)
+
+Pedido do Paulo: pedir o que quiser ao Claude dentro do caso, sem baixar documento nem configurar conector, com o Claude usando CRM, WhatsApp, agenda e Drive para o parecer.
+- Caixa ✦ Claude (menuClaude, 13-ficha.js): campo livre "Pedir" e "aqui no CRM" como padrão (a escolha guardada em crm_claude_onde continua valendo); os cinco pedidos prontos seguem; a ajuda do conector aparece apenas para navegador e aplicativo; trocar onde abrir mantém o texto. "Registrar o atendimento" aqui no CRM usa o campo como relato.
+- mcp-crm 0.12.0: ferramenta de leitura documentos_drive (caso_id ou cliente_id, assunto) chama o leitor do Drive (drive_leitor/Code.gs, segredos DRIVE_LEITOR_URL e DRIVE_LEITOR_TOKEN): até 6 PDFs da pasta "Nome #CPF", os do assunto primeiro, 4 mil caracteres de OCR cada.
+- caso_claude: LEITURA ganhou conversas_whatsapp, ler_conversa_whatsapp e documentos_drive; o SISTEMA lista as fontes e manda ler todas em parecer. Continua apenas leitura.
+- Limite: o leitor do Drive devolve 6 arquivos e 4 mil caracteres de cada (ampliar exige reimplantar o Apps Script na conta do Drive).
+
+## F1375 · Geral: leitor do Drive com listagem da pasta e leitura integral (19.12.2026, v16.18, conector 0.13.0)
+
+Paulo (19.12): "vamos reinstalar" o leitor do Drive para o Claude do CRM ler a pasta inteira.
+- drive_leitor/Code.gs: { listar: true } devolve todos os PDFs (até 300, 5 níveis) com id, subpasta e data; { ids } lê os arquivos escolhidos, apenas os da pasta do cliente, até 40 mil caracteres somados; o modo antigo (6 arquivos, 4 mil caracteres) segue igual para o zap_assistente. Cache do OCR guarda até 40 mil caracteres (chave tx2). Teste: testes/funcoes/drive_leitor.test.mjs.
+- mcp-crm 0.13.0: documentos_drive com listar e arquivos; com o script antigo, listar avisa que falta reinstalar.
+- Reinstalação: Apps Script na conta dona da pasta Processos, colar o Code.gs e "Gerenciar implantações > editar > Nova versão" (mesmo /exec, segredos inalterados).
+
+## F1376 · v16.19 · botão Topo e listas no celular (19.12.2026)
+
+Paulo (19.12): aprovou o botão de voltar ao topo (ideia do reel de animações) e pediu testes das listas no celular.
+- Botão Topo no pé de `#principal`: aparece após 600 px de rolagem, sobe a lista (sem animação com "reduzir movimento"); no celular fica acima da barra de baixo.
+- Linha sem data no celular: `span:empty` escondia o dia vazio e o nome caía na coluna de 48 px ("Carla Fictí..."); o dia vazio agora guarda a coluna.
+- Celular: a lista ganhou 192 px no pé para a última linha subir acima dos três flutuantes; título longo encurta e o ⋯ fica na mesma linha.
+- Clientes sem filtro e sem resultado não diz mais "Ninguém com “”".
+- Vistoria de 37 telas a 390 px: Quadro, Tabela, Vendas e filtros de Perícias rolam de lado por desenho. Teste: `testes/cadastro/f1376.js`.
+
+## F1377 · v16.20 · botão vira progresso (19.12.2026)
+
+Paulo (19.12): aprovou o "botão vira progresso" do vídeo de animações (as outras nove recusadas por serem decorativas).
+- `comProgresso(bt, texto, fn)` em `00-inicio.js`: trava o botão (sem clique em dobro), troca o texto pelo que está fazendo, `aria-busy`, e uma barra de 2 px corre na base (`.bt-prog`, parada com "reduzir movimento"); ao fim, mesmo com erro, o botão volta como era.
+- Aplicado em Buscar DJEN ("Buscando…", cerca de 20 s), Enviar pela IA ("Enviando…"), Atualizar dossiê ("Atualizando…") e Organizar da anotação rápida ("Organizando…"). Botão novo de ação demorada deve usar o mesmo padrão.
+- Teste: `testes/cadastro/f1377.js`.
+
+## F1378 · v16.21 · botão cinza que explica (19.12.2026)
+Pedido do Paulo (vídeo dos 11 botões): botão desativado troca o rótulo pelo que falta, em cinza tracejado, por `data-falta` (CSS em tema-v10, sem JS; volta sozinho ao reativar). Aplicado: agendamento (Continuar ×2, Agendar), Gerar da anotação do WhatsApp, Criar do pré-caso, Criar caso e Criar aposentadoria futura do desfecho, Ligar da perícia, Liberar da trava; consultas com CPF dizem "cadastre o CPF para consultar". Teste f1378.js.
+
+## F1380 · v16.22 · botão Topo com altura cheia e rente à barra (20.12.2026)
+
+Paulo (20.12) pediu conferir o Topo publicado na F1376. Dois defeitos:
+- `#principal` é coluna flex: o botão encolhia a 18 px. `flex:none` devolve os 36 px.
+- No celular, o sticky conta a partir do preenchimento de 192 px do pé da lista: com `bottom:72px` o Topo ficava no meio da tela, sobre uma linha. `bottom:-120px` o deixa 16 px acima da barra de baixo.
+- `f1376.js` passa a conferir altura de 36 px e a distância da barra (celular) e do pé da tela (computador).
+## F1379 · v16.23 · painel lateral: definir data no caso sem prazo (20.12.2026)
+Pedido do Paulo (celular): o painel aberto pelo nome do cliente dizia apenas "Sem prazo". Agora a linha sem caso (busca, WhatsApp) abre o caso do cliente, e o quadro Prazo do caso sem data oferece "Definir data:" com Hoje, Amanhã, +7 dias e Outra; sem data, o Concluir some. A primeira data grava casos.prazo e um despacho pendente (ronda.despacho com todo nulo), que a ponte_despacho.py leva ao Concluir em do To Do; Desfazer em 30 s. Teste: testes/cadastro/f1379.js. A versão enxuta de um prazo por caso (gatilho no banco) foi recusada pelo Paulo em 20.12 e não foi publicada.
+
+## F1381 · v16.24 · ficha no celular: grade de cartões-botão (20.12.2026)
+Pedido do Paulo (imagem de app de família), estudo aprovado em 20.12 (https://claude.ai/artifact/A9sZyj6jtNbC3Pj5TFJMbu). No celular, o Abrir do painel lateral leva à grade (`celInicio`, `celGradeHtml` em 00-inicio.js): o próximo prazo no alto e um cartão por parte da ficha (Escritório com a última anotação, Lembretes, INSS, CRPS, Judicial, Perícias, Identificação, Honorários, WhatsApp, etapa da unidade), com resumo e contagem; cartão sem dado não aparece. O cartão abre a parte (`celGradeIr`) e a faixa de abas ganhou "‹ Início", que volta à grade. Computador sem mudança. Teste testes/cadastro/f1381.js.
+
+## F1382 · v16.25 · painel lateral: Anotações com + Tarefa; grade do celular abre só o cartão (20.12.2026)
+Proposta aprovada pelo Paulo em 20.12 (https://claude.ai/artifact/UYet2UxAPiZHP3mHVyHh3o). A seção Anotações do painel lateral do caso (`pclAnotHtml`, 03-casos.js) tem as pílulas Anotação | + Tarefa; em + Tarefa aparecem Quem faz (`pessoasQueFazem`) e Quando (Hoje, Amanhã, +3, +7, Outra; a recepção apenas Hoje e Amanhã, F1224), e Criar tarefa grava a anotação (ao_todo) e uma linha de `andamento_tarefas` por pessoa, com `caminho:"painel"` (`pclCriarTarefa`, Desfazer). Acima das anotações, Tarefas abertas em âmbar (vencida em vermelho claro) com Concluir (`tqConcluir`), Nova data e Responder (abrem a tarefa no painel, `tqAbrir`). Cada anotação tem Responder (resposta com `responde_a`, recuada sob ela) e + Tarefa (`tarefaDaAnotacao`), com o selo da tarefa concluída. O estado do modo fica em `_pcli.pa`.
+Grade do celular (pedido do Paulo com print, 20.12): o cartão abre só a sua parte (`celSo`, `data-cel-so` esconde topo do caso, resumo, IA, Prazos e tarefas e o menu de andamentos; a aba Casos volta a mostrar tudo); "Pedir à IA" cabe no botão (`.pedir-ia > summary{width:auto}`); o ⋯ dos atalhos some na grade. Teste `testes/cadastro/f1382.js`.
+
+## F1383 · v16.26 · grade do celular; painel lateral como o do To Do; ⋯ da anotação (20.12.2026)
+Teste de funcionamento pedido pelo Paulo (toque em cada um dos 8 cartões da grade, 390 px). Achados e corrigidos: o botão ⋯ dos atalhos seguia sobre o conteúdo do cartão aberto (agora oculto também com data-cel-so); o cartão Judicial mostrava o aviso da régua da fila do INSS de consultaPendente (32-ficha.js passa a mostrar o aviso apenas quando há processo sem consulta ao CNJ). Prova em f1382.js (16 itens).
+Painel lateral (pedido do Paulo, 20.12, 17h22): calendário do Prazo abre apenas pelo Outra também no computador; saem o Concluir do cartão Prazo do caso (f1233 reescrito; o painel da tarefa do escritório mantém o seu), o cartão Microsoft To Do e as pílulas Anotação | + Tarefa; o + Tarefa aparece apenas depois de clicar em Escrever no caso (classe .escrevendo) e alterna o modo tarefa. Não devolver esses itens.
+Painel da tarefa (pedido do Paulo, 20.12, 17h40): aberto pelo cartão Prazos e tarefas mostra apenas o cartão da tarefa, na ordem descrição, prazo, atribuição, resposta e Concluir; sem cabeçalho do cliente, Lista e Anotações (f1105 reescrito).
+Anotação do caso (pedido do Paulo, 20.12, 17h43): Editar e Apagar saem da linha de botões e vão ao ⋯ do canto direito (dbMaisNota, details.db-mais), que aparece apenas a quem escreveu; o + Tarefa segue para todos (f1338 ajustado).
+Painel lateral como o do Microsoft To Do (pedido do Paulo, 20.12, 17h51): cartão Arquivos com as 3 últimas e "📎 Adicionar arquivo" (pclArqHtml/pclAnexar, mesmo anexar() do cartão Arquivos do caso); o prazo vira "📅 Para Amanhã" ou "Para 22/12/2026" (pclPara) e o clique abre Hoje/Amanhã/+7 e o calendário. Não devolver o Outra nem o "Reagendar para:".
+Tarefa dentro da anotação (pedido do Paulo, 20.12, 17h55): no painel lateral a tarefa aberta aparece dentro da anotação que a criou (pclTqHtml, pclTqDaNota, .pa-tqn), em âmbar (vermelho se vencida), com Concluir, Nova data (Hoje/Amanhã/+7 e data, pclTqReagendar, com o aviso 🗓 ao autor) e Responder, sem abrir o caso nem o painel da tarefa; a tarefa sem anotação à vista fica em Tarefas abertas.

@@ -187,7 +187,7 @@ function linhasCfgRegras(rs){
       <select data-r="quem" aria-label="para quem" onchange="mudouRegra()">${QUEM_REGRA.map(([v,t])=>`<option value="${v}"${v===r.quem?" selected":""}>${t}</option>`).join("")}</select>
       <label>em <input data-r="dias" type="number" min="0" max="60" value="${+r.dias||0}" style="width:56px" onchange="mudouRegra()"> dias úteis</label>
       <button class="btn-mini" onclick="this.closest('.cfg-regra').remove();mudouRegra()" aria-label="apagar a regra" title="apagar a regra">✕</button></div>`).join("")
-    + `<button class="btn-mini" onclick="novaRegra()">Regra<span class="sr-only"> nova</span></button>`;
+    + `<button class="btn-mini" onclick="novaRegra()">+ Regra<span class="sr-only"> nova</span></button>`;
 }
 function regrasDaTela(){
   return [...document.querySelectorAll(".cfg-regra")].map(l=>{ const v = n => (l.querySelector(`[data-r="${n}"]`)||{}).value||"";
@@ -530,7 +530,7 @@ function perConfirmarHora(p, loc){
       <div style="font-size:18px;line-height:1.5;margin:0 0 12px"><b>${esc(sem)}, <span class="num">${fmt(p.dia)}</span>, às <span class="num">${esc(p.hora)}</span></b><br><span style="font-size:14px">${esc(loc)}</span></div>
       <label style="display:block;margin:0 0 8px">Digite o horário do documento (hh:mm) <input id="pc-hora" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" style="width:80px"></label>
       <label style="display:flex;gap:8px;align-items:center;margin:0 0 14px"><input type="checkbox" id="pc-dia"> Conferi o dia ${fmt(p.dia)} no documento da perícia</label>
-      <div class="confirmar-bts"><button value="nao" class="btn-rap">Voltar</button><button value="sim" id="pc-ligar" class="btn-rap forte" disabled>Ligar</button></div></form>`;
+      <div class="confirmar-bts"><button value="nao" class="btn-rap">Voltar</button><button value="sim" id="pc-ligar" class="btn-rap forte" data-falta="Digite a hora e marque o dia" disabled>Ligar</button></div></form>`;
     const h = d.querySelector("#pc-hora"), c = d.querySelector("#pc-dia"), b = d.querySelector("#pc-ligar");
     const ver = () => { const v = h.value.trim().replace(/^(\d)(?=:)/, "0$1").replace(/[h.]/i, ":"); b.disabled = !(v===p.hora && c.checked); };
     h.addEventListener("input", ver); c.addEventListener("change", ver);

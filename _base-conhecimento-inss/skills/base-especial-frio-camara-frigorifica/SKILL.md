@@ -1,13 +1,13 @@
 ---
 name: base-especial-frio-camara-frigorifica
-description: "Exposição ao frio para aposentadoria especial, câmara frigorífica, frigorífico, Tema 323 TNU, IBUTG abaixo de 15 graus, Anexo 9 NR-15, NHO-06 e enquadramento histórico de açougueiros, balconistas de açougue e operadores de câmara fria. Use SEMPRE que mencionar frio aposentadoria especial, câmara frigorífica, câmara fria, frigorífico aposentadoria, Tema 323 TNU, NHO-06 frio, Anexo 9 NR-15, açougueiro especial, balconista açougue especial, operador câmara fria, abate aves frigorífico, abate suíno frigorífico, abate bovino frigorífico, frio até 1997, frio pós-1997, ar refrigerado especial, frio LTCAT, PPP campo frio, exposição habitual e permanente frio. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-calor-nho06, base-especial-radiacao-ionizante, base-especial-penosidade-enfermagem-petroleiro, base-especial-categoria-profissional-pre1995 e defesa-probatoria-especial."
+description: "Exposição ao frio para aposentadoria especial, câmara frigorífica, frigorífico, IBUTG abaixo de 15 graus, Anexo 9 NR-15, NHO-06 e enquadramento histórico de açougueiros, balconistas de açougue e operadores de câmara fria. Use SEMPRE que mencionar frio aposentadoria especial, câmara frigorífica, câmara fria, frigorífico aposentadoria, NHO-06 frio, Anexo 9 NR-15, açougueiro especial, balconista açougue especial, operador câmara fria, abate aves frigorífico, abate suíno frigorífico, abate bovino frigorífico, frio até 1997, frio pós-1997, ar refrigerado especial, frio LTCAT, PPP campo frio, exposição habitual e permanente frio. Cruza com auditoria-ppp, tempo-especial-peticoes-por-rito, peticao-previdenciaria, base-especial-calor-nho06, base-especial-radiacao-ionizante, base-especial-penosidade-enfermagem-petroleiro, base-especial-categoria-profissional-pre1995 e defesa-probatoria-especial."
 ---
 
 # Frio e Aposentadoria Especial
 
 ## Escopo
 
-Skill pró-segurado sobre exposição ao frio para aposentadoria especial, câmara frigorífica, NHO-06, Tema 323 TNU.
+Skill pró-segurado sobre exposição ao frio para aposentadoria especial, câmara frigorífica, NHO-06. O Tema 323/TNU saiu da descrição e deixou de fundamentar esta skill porque trata só do calor (auditoria 12/12/2026).
 
 ## Marco normativo central
 
@@ -27,13 +27,11 @@ IN 128/2022.
 
 ### Tema 323 TNU
 
-Frio enquadrável.
-
-Fonte oficial em https://www.cjf.jus.br
+[Retirado na auditoria 12/12/2026] O Tema 323/TNU trata só do agente calor (taxa de metabolismo e NHO-06) e não serve de fundamento para o frio. O enquadramento do frio se apoia na Súmula 198/TFR, no Tema 534/STJ (normas regulamentadoras exemplificativas) e na prova técnica da exposição habitual e permanente. (auditoria 12/12/2026)
 
 ### Súmula 198 TFR
 
-Categoria profissional.
+Súmula 198/TFR: "Atendidos os demais requisitos, é devida a aposentadoria especial, se perícia judicial constata que a atividade exercida pelo segurado é perigosa, insalubre ou penosa, mesmo não inscrita em Regulamento." Fundamenta o caráter exemplificativo do rol e exige prova pericial. O enquadramento por categoria profissional até 28/04/1995 decorre dos Decretos 53.831/64 e 83.080/79, e não desta súmula (auditoria 12/12/2026).
 
 ### Marco da Lei 9.032/95 (fim do enquadramento por categoria em 28/04/1995)
 
@@ -51,7 +49,7 @@ Primeiro, frio é nocivo conforme NR-15 Anexo 9.
 
 Segundo, IBUTG abaixo de 15 graus enquadra.
 
-Terceiro, Tema 323 TNU consagra enquadramento.
+Terceiro, o rol de agentes é exemplificativo (Súmula 198/TFR e Tema 534/STJ), e a prova técnica da exposição habitual e permanente sustenta o enquadramento; o Tema 323/TNU trata só do calor (auditoria 12/12/2026).
 
 Quarto, exposição habitual e permanente.
 
@@ -79,7 +77,7 @@ Cenário E, atividade pré-1995. Categoria profissional.
 
 ## Alertas
 
-Primeiro, INSS pode negar por ausência de medição. Tema 323 admite enquadramento.
+Primeiro, INSS pode negar por ausência de medição. O enquadramento se apoia na Súmula 198/TFR, no Tema 534/STJ e na prova técnica da exposição; o Tema 323/TNU trata só do calor e não serve aqui (auditoria 12/12/2026).
 
 Segundo, equipamentos térmicos não neutralizam.
 

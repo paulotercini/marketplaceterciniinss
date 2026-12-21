@@ -30,7 +30,7 @@ Aplicação pró-segurado. O item II protege o segurado exposto a ruído. O item
 
 ### Tema 211 TNU
 
-Tese. "Para aplicação do art. 57, §3º, da Lei 8.213/91 a agentes biológicos, exige-se a probabilidade da exposição ocupacional, avaliando-se o seu caráter indissociável da produção do bem ou da prestação do serviço." (auditoria 03/10/2026, corrigida a síntese anterior, que estendia a tese a todos os agentes).
+Tese. "Para aplicação do artigo 57, §3.º, da Lei n.º 8.213/91 a agentes biológicos, exige-se a probabilidade da exposição ocupacional, avaliando-se, de acordo com a profissiografia, o seu caráter indissociável da produção do bem ou da prestação do serviço, independente de tempo mínimo de exposição durante a jornada." [Conferido no acervo TNU do MCP Iurisprudencia, PUIL 1010759-89.2021.4.01.3820, D.E. 25/11/2026; paradigma do tema indicado como PEDILEF 0501219-30.2017.4.05.8500/SE; NÃO CONFIRMADO na página oficial] (auditoria 03/10/2026, corrigida a síntese anterior, que estendia a tese a todos os agentes; auditoria 12/12/2026, completada a tese literal).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -38,7 +38,7 @@ Aplicação pró-segurado. Em agentes biológicos, afasta a exigência administr
 
 ### Tema 205 TNU
 
-Tese. Para agentes biológicos, o tempo especial é reconhecido quando a exposição é inerente à função, mesmo que intermitente.
+Tese. O Tema 205 TNU afasta a exigência de que a atividade conste do rol dos decretos, que é exemplificativo, e dispensa tempo mínimo de exposição na jornada, mas exige prova concreta, pela profissiografia, de risco de contaminação superior ao da população em geral e indissociável da prestação do serviço. A peça deve demonstrar esse risco majorado com o PPP, o LTCAT e a descrição das tarefas (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -46,7 +46,7 @@ Aplicação pró-segurado. Reforço para agentes biológicos. Acionar `base-espe
 
 ### Tema 210 TNU
 
-Tese. O enquadramento por eletricidade não exige tempo mínimo de exposição, bastando exposição em parte da jornada pela natureza do risco de morte iminente.
+Tese. "Para aplicação do artigo 57, §3.º, da Lei n.º 8.213/91 à tensão elétrica superior a 250 V, exige-se a probabilidade da exposição ocupacional, avaliando-se, de acordo com a profissiografia, o seu caráter indissociável da produção do bem ou da prestação do serviço, independente de tempo mínimo de exposição durante a jornada." A peça deve demonstrar a tensão superior a 250 V e o vínculo da exposição com as tarefas descritas no PPP. A TNU não admite o enquadramento do eletricista por categoria profissional até 28/04/1995 e exige a prova da exposição a tensão superior a 250 V (PUIL 5000665-33.2024.4.03.6316, j. 19/05/2026). [Conferido no acervo TNU do MCP Iurisprudencia; NÃO CONFIRMADO na página oficial] (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 

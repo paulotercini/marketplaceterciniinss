@@ -27,9 +27,9 @@ Plano Cruzado Novo. URP e congelamentos.
 
 Súmula 260 do ex-TFR (texto autêntico): 'No primeiro reajuste do benefício previdenciário, deve-se aplicar o índice integral do aumento verificado, independentemente do mês da concessão, considerado, nos reajustes subsequentes, o salário mínimo então atualizado.' Aplicável a benefícios anteriores à CF/88.
 
-Fonte oficial em https://www.jusbrasil.com.br (consulta de súmulas históricas do TFR).
+O JusBrasil é fonte secundária. A conferência do texto se faz na lista de súmulas do TFR mantida pelo CJF (https://cjf.jus.br/phpdoc/virtus/listaSumulas.php) (auditoria 12/12/2026).
 
-Súmula 71 ex-TFR. Critérios de reajuste pela maior variação, contexto anterior à Lei 6.423/1977.
+Súmula 71 ex-TFR. "A correção monetária incide sobre as prestações de benefícios previdenciários em atraso, observado o critério do salário mínimo vigente na época da liquidação da obrigação." Trata da correção de ATRASADOS, e não de critério de reajuste. O STJ limitou o critério às parcelas vencidas antes da Lei 6.899/1981 e até a vigência dela (Súmula 148/STJ). [NÃO CONFIRMADO no portal do CJF; texto lido na Revista de Súmulas do STJ, Súmula 148] (auditoria 12/12/2026, corrigida a descrição, antes "critérios de reajuste pela maior variação").
 
 Súmula 85 STJ. Prescrição quinquenal das parcelas vencidas.
 

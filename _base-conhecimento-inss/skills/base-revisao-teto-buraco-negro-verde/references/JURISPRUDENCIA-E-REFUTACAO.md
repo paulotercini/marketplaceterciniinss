@@ -30,7 +30,7 @@ ERRO corrigido na Onda 173. O REsp 1.554.596 é leading case do Tema 999 STJ (re
 
 ### Súmula 260 ex-TFR
 
-Tese. Reajuste pela maior variação. Não trata da readequação ao teto.
+Tese. No primeiro reajuste, aplica-se o índice integral do aumento verificado, independentemente do mês da concessão, e, nos reajustes seguintes, o salário mínimo então atualizado. Não trata da readequação ao teto (auditoria 12/12/2026).
 
 Aplicação supletiva, preservada até edição de norma posterior.
 

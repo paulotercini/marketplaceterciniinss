@@ -4,7 +4,7 @@
 
 ### Súmula 198 TFR
 
-Categoria profissional.
+Súmula 198/TFR: "Atendidos os demais requisitos, é devida a aposentadoria especial, se perícia judicial constata que a atividade exercida pelo segurado é perigosa, insalubre ou penosa, mesmo não inscrita em Regulamento." Fundamenta o caráter exemplificativo do rol e exige prova pericial. O enquadramento por categoria profissional até 28/04/1995 decorre dos Decretos 53.831/64 e 83.080/79, e não desta súmula (auditoria 12/12/2026).
 
 Fonte oficial em https://www.cjf.jus.br
 
@@ -16,7 +16,7 @@ Fonte oficial em https://www.stj.jus.br
 
 ### Tema 174 TNU
 
-Metodologia.
+Trata exclusivamente da metodologia de aferição do agente ruído (NHO-01 ou NR-15 a partir de 19/11/2003, com a técnica e a norma no PPP); não se aplica a este agente e não deve ser citado nesta matéria (auditoria 12/12/2026).
 
 ### Tema 1090 STJ
 
@@ -134,4 +134,4 @@ Acompanhar Anexo IV Decreto 3.048.
 
 Revalidar NR-15 Anexo 5.
 
-Monitorar Tema 174 TNU.
+Retirado o monitoramento do Tema 174 TNU, que está julgado (PEDILEF 0505614-83.2017.4.05.8300/PE, tese com redação fixada nos embargos de declaração de 21/03/2019) (auditoria 12/12/2026).

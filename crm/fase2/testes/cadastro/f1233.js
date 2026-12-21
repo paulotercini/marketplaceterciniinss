@@ -59,14 +59,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(() => irPara("meudia")); await p.waitForTimeout(1200);
   const linhas = p.locator("#conteudo-meio .cartao[data-cli]");
   conf("0 · o Meu Dia mostra as duas tarefas de hoje", await linhas.count() >= 2);
-  const primeiro = await linhas.nth(0).getAttribute("data-cli"), segundo = await linhas.nth(1).getAttribute("data-cli");
-  await linhas.nth(0).click(); await p.waitForTimeout(700);
-  const bt = p.locator("#pcli .pcl-concluir");
-  conf("1 · o painel mostra o Concluir visível, fora do Responder", await bt.count() === 1 && await bt.isVisible());
-  await bt.click(); await p.waitForTimeout(1500);
-  const k1 = casos.find(x => x.c.id === primeiro).k;
-  conf("2 · Concluir dá baixa na tarefa do primeiro caso", k1.prazo !== iso(0) || !!k1.todo_concluido || JSON.stringify(k1).includes("conclu"));
-  conf("3 · o painel abre a tarefa seguinte da lista", await p.locator("#pcli").isVisible() && await p.evaluate(() => _pcli && _pcli.cliId) === segundo);
+    await linhas.nth(0).click(); await p.waitForTimeout(700);
+  // F1384 (20.12.2026, pedido do Paulo): o painel lateral do caso deixou de ter o Concluir; a data se troca pelo Reagendar
+  conf("1 · o painel do caso abre sem o botão Concluir", await p.locator("#pcli").isVisible() && await p.locator("#pcli .pcl-concluir").count() === 0);
+  conf("2 · o Reagendar continua no painel", await p.locator("#pcli [data-pc=dia]").count() >= 1);
   await p.screenshot({ path: path.join(OUT, "painel.png") });
   console.log("erros de console:", erros.length ? erros : "nenhum");
   const ruins = ok.filter(x => !x[1]).length + erros.length;

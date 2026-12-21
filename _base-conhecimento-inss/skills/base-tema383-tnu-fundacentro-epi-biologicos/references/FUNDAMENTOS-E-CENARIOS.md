@@ -410,7 +410,7 @@ Refutação. Hierarquia de controle NIOSH 2024. EPI é último recurso. Ambiente
 
 ### 5.6. Trabalhador da saúde durante pandemia (Covid-19)
 
-Combinar com Lei 14.128/2021 (indenização por incapacitação ou morte) e Tema 362/TNU.
+A compensação da Lei 14.128/2021 (incapacitação ou morte), autoaplicável pelo Tema 362/TNU, é pedido distinto, tratado em `lei-14128-covid-saude`. Nem a lei nem o tema tratam de EPI ou de tempo especial, e não amparam a refutação abaixo (auditoria 12/12/2026).
 
 Refutação. Risco residual 2,2% mesmo com N95 (TIAN 2022). 191.004 trabalhadores estudados.
 

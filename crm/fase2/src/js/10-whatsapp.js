@@ -585,6 +585,12 @@ async function assumirConversa(){
   aviso("A conversa agora é sua ✔", false);
   await recarregarZap();
 }
+// F1371 · tirar a conversa de um colega pede confirmação: no celular o toque é fácil de errar
+async function tomarConversaZap(){
+  const c = zapConvs.find(x=>x.id===zapAberta), at = c && c.atendente_id && D.colPorId.get(c.atendente_id);
+  if(at && at.id!==eu.id && !await confirmar(`Tirar a conversa de ${at.nome} e assumir?`)) return;
+  return assumirConversa();
+}
 const alternarBot = () => { const c=zapConvs.find(x=>x.id===zapAberta);
                             return mudarConversa({bot_ativo:!(c&&c.bot_ativo)}); };
 const reabrirConversa = () => mudarConversa({status:"aberta"});
@@ -1585,7 +1591,7 @@ function cardAnotZap(c, ks, k){
   if(a.fase!=="res") return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <p class="zp-sub">${a.fase==="ia"?iaPensando("Resumindo", a.ini):`${a.sel.size} mensage${a.sel.size===1?"m marcada":"ns marcadas"}. Marque ou desmarque na conversa.`}</p>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button>
-      <button class="btn-mini forte" style="margin-left:auto" ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></section>`;
+      <button class="btn-mini forte" style="margin-left:auto"${a.sel.size?"":` data-falta="Marque as mensagens"`} ${a.sel.size&&a.fase!=="ia"?"":"disabled"} onclick="resumirAnotZap()">Gerar</button></div></section>`;
   const r = a.r, atr = (D.atrDoCaso.get(r.caso_id)||[])[0] || eu.id;
   return `<section class="zp-card zp-anot"><h4>Anotar no caso</h4>
     <label class="zp-sub" for="za-caso">Caso</label>

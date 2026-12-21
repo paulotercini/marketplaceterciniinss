@@ -42,11 +42,11 @@ Coisa julgada e repropositura em ações rurais.
 
 ### Tema 642 STJ
 
-Natureza da prova rural.
+Atividade rural no implemento da idade. O segurado especial tem de estar trabalhando no campo quando completa a idade mínima da aposentadoria por idade rural, ressalvado o direito adquirido de quem preencheu antes, de forma concomitante, carência e idade. O tema não trata da natureza da prova (auditoria 12/12/2026).
 
 ### Tema 327 TNU
 
-Perspectiva de gênero.
+Tese. "Constitui início de prova material do exercício de atividade rural a documentação em nome do cônjuge ou companheiro que o qualifica como empregado rural para fins de concessão de benefício na condição de segurado especial." (PUIL 0040819-60.2014.4.01.3803/MG, Rel. Juíza Federal Luciana Ortiz Tavares Costa Zanoni, publicado em 07/11/2024; o acórdão adota a perspectiva de gênero da Resolução CNJ 492/2023) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia]. Para documento do cônjuge qualificado como lavrador ou agricultor, o fundamento é a Súmula 6/TNU. (auditoria 12/12/2026)
 
 ## 5. Cenários pró-segurado
 
@@ -56,7 +56,7 @@ Cômputo integral para tempo de contribuição.
 
 ### Cenário B — Mulher rural com documentação em nome do marido
 
-Perspectiva de gênero. Flexibilização probatória (Tema 327 TNU).
+Perspectiva de gênero. Documentos do marido servem à mulher rural: a Súmula 6/TNU, quando o documento o qualifica como lavrador ou agricultor, e o Tema 327/TNU, quando o qualifica como empregado rural (auditoria 12/12/2026).
 
 ### Cenário C — Boia-fria e diarista
 

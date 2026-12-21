@@ -12,14 +12,14 @@ Esta referência complementa a skill `precedentes-previdenciarios` com precedent
 Tese adversa. A prova exclusivamente testemunhal não basta para comprovar a atividade rurícola (Súmula 149/STJ). O caminho do segurado é o início de prova material, e o art. 116 da IN 128 admite documentos além dos listados ("dentre outros") (auditoria 03/10/2026).
 
 ### Tema 554/STJ [BASE]
-Prova testemunhal pode estender período reconhecido por início de prova material, sem configurar prova exclusivamente testemunhal.
+Ao trabalhador rural boia-fria aplica-se a Súmula 149/STJ, sendo imprescindível o início de prova material; a prova material sobre apenas parte do período, porém, não viola a súmula quando complementada por idônea e robusta prova testemunhal (REsp 1.321.493, Primeira Seção, j. 10/10/2012) (auditoria 12/12/2026).
 
 ### Tema 629/STJ [BASE]
 Improcedência por ausência de prova material → extinção sem resolução do mérito → permite repropositura com novas provas.
 REsp 1.352.721/SP, Rel. Min. Napoleão Nunes Maia Filho, j. 16/12/2015, DJe 28/04/2016.
 
 ### Tema 638/STJ [BASE]
-Certidão de casamento ou óbito com profissão de lavrador do cônjuge ou genitor constitui início de prova material.
+É possível reconhecer tempo de serviço rural anterior ao documento mais antigo, desde que amparado por convincente prova testemunhal, colhida sob contraditório (REsp 1.348.633, Primeira Seção, j. 28/08/2013; originou a Súmula 577/STJ) (auditoria 12/12/2026, corrigida a tese, antes descrita como valor probatório da certidão de casamento ou óbito, que não é objeto deste tema).
 
 ---
 

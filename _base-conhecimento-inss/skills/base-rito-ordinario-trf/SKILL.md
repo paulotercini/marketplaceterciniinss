@@ -17,7 +17,7 @@ CPC. Lei 13.105/2015. Procedimento comum.
 
 Lei 8.213/91 e Decreto 3.048/99. Aspectos materiais.
 
-Súmula 490 STJ. Reexame necessário.
+Súmula 490 STJ. Reexame necessário de sentença ilíquida, mitigada na demanda previdenciária pelo Tema 1081/STJ, que dispensa a remessa quando a condenação, aferível por simples cálculos, não excede o limite do art. 496, § 3º, I, CPC (auditoria 12/12/2026).
 
 Regimentos internos dos TRFs e dos Tribunais Superiores.
 
@@ -45,7 +45,7 @@ Art. 1.009 CPC. 15 dias, duplicado. Efeito suspensivo, salvo exceção.
 
 ### Reexame necessário
 
-Art. 496 CPC. Sentenças contra a Fazenda Pública estão sujeitas, com limites da Súmula 490 STJ (valor de alçada).
+Art. 496 CPC. Sentenças contra a Fazenda Pública estão sujeitas ao reexame necessário, dispensado abaixo do limite do art. 496, § 3º, I, CPC (Súmula 490/STJ mitigada pelo Tema 1081/STJ; auditoria 12/12/2026).
 
 ### Recurso especial
 

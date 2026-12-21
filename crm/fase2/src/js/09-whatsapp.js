@@ -339,9 +339,9 @@ function dadosDaConversaZap(c){
   const deOutro = !!at && at.id!==eu.id, s = setorDe(c), r = retornoDe(c);
   const igual = !!cli && !c.contato_nome && nomeDaConversa(c)===cli.nome && !representadosDe(cli, String(c.telefone||"").replace(/\D/g,"").slice(-8)).length;
   return { sub: `             <span class="zt-fala${igual?" zt-fala-igual":""}">${clienteDaLinha(c)}</span>
-             ${at?(v=>`<span class="zt-atend zt-sit">Atendendo: <b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
+             ${at?(v=>`<span class="zt-atend zt-sit"><span class="zt-ia-l">Atendendo: </span><span class="zt-com">com </span><b>${esc(at.nome)}</b>${at.id!==eu.id&&v&&!v.resp?(v.viu
                    ?` <span class="zt-viu">· viu às ${horaSP(c.atendente_viu_em)}</span>`
-                   :` <span class="zt-viu nao">· ainda não abriu a mensagem das ${horaSP(c.ultima_entrada_em)}</span>`):""}</span>`)(vistoZap(c))
+                   :` <span class="zt-viu nao" title="ainda não abriu a mensagem das ${horaSP(c.ultima_entrada_em)}">· <span class="zt-ia-l">ainda </span>não abriu<span class="zt-ia-l"> a mensagem das ${horaSP(c.ultima_entrada_em)}</span></span>`):""}</span>`)(vistoZap(c))
                  :`<span class="zt-ninguem zt-sit">${(m=>m?`<span class="zt-ia-l">Sem atendente · </span>IA <span class="zt-ia-l">respondeu </span>${diaZap(m.criado_em)==="hoje"?"":diaZap(m.criado_em)+" "}às ${horaSP(m.criado_em)}`:"Sem atendente")(c.id===zapAberta && zapMsgs.findLast(m=>m.direcao==="saida" && m.por_bot))}</span>`}
              <span class="mono">${esc(foneZap(c.telefone))}</span>
              ${(t=>t?`<span class="zt-telde">Este telefone é de: <b>${esc(t)}</b></span>`:"")(telDeTexto(telDe(cli, c.telefone)))}
@@ -349,7 +349,7 @@ function dadosDaConversaZap(c){
              ${advDaConversa(c)?`<span>Adv. <b>${esc(advDaConversa(c))}</b></span>`:""}
              ${c.bot_ativo&&c.bot_passo?`<span class="zt-robo" title="o passo do robô nesta conversa">Robô: <b>${esc(rotPasso(c.bot_passo))}</b>${c.bot_desde?` desde ${diaZap(c.bot_desde)} ${horaSP(c.bot_desde)}`:""}</span>`:""}
              ${(pl=>pl?`<span class="zt-plantao">Plantão: <b>${esc(pl.nome)}</b></span>`:"")(plantaoZap(c))}
-             ${deOutro && zapGestor()?`<button class="zl-link" onclick="assumirConversa()">Assumir (tirar de ${esc(at.nome)})</button>`:""}
+             ${deOutro && zapGestor()?`<button class="zl-link" onclick="tomarConversaZap()">Assumir (tirar de ${esc(at.nome)})</button>`:""}
            `,
     l2: `         <button class="zt-chip${s?"":" vazio"}" onclick="escolherSetor()" title="setor da conversa" ${s?`style="${tintaZap(esc(s.cor))}"`:""}>${s
            ?`<i style="background:${esc(s.cor)}"></i>${esc(s.nome)}`:"Escolher setor"}</button>
@@ -398,11 +398,12 @@ function pintarConversaJa(){
            <div class="zt-nm"><h2 role="button" tabindex="0" title="ver a ficha" onclick="alternarFichaZap()" onkeydown="if(event.key==='Enter')alternarFichaZap()">${esc(nomeDaConversa(c))}</h2>
              ${cli?"":`<button class="zt-renomear" onclick="nomearConversa()" title="Alterar o nome do contato" aria-label="Alterar o nome do contato">✎</button>`}</div>
            <div class="zt-sub">
-${dz.sub}             <button class="zt-curto zt-cli" onclick="${cli?"quemConversa()":"vincularConversa()"}" title="${cli?"corrigir quem escreve":"vincular a um cliente"}">${dz.igual?esc(foneZap(c.telefone)):clienteDaLinha(c)}</button>
+${dz.sub}             <button class="zt-curto zt-cli${cli?"":" zt-cli-sem"}" onclick="${cli?"quemConversa()":"vincularConversa()"}" title="${cli?"corrigir quem escreve":"vincular a um cliente"}">${dz.igual?esc(foneZap(c.telefone)):clienteDaLinha(c)}</button>
            </div>
          </div>
          <div class="zt-acoes">
            ${!at&&!fim?`<button class="zt-btn zt-assumir" onclick="assumirConversa()" title="Assumir a conversa">${zic("ok")}<span>Assumir</span><span class="sr-only"> a conversa</span></button>`:""}
+           ${/* F1371 · o gestor tira a conversa do colega também no celular, onde a linha de baixo do topo não cabe o link */""}${deOutro&&zapGestor()&&!fim?`<button class="zt-btn zt-assumir zt-tomar" onclick="tomarConversaZap()" title="Assumir a conversa, tirando de ${esc(at.nome)}">Assumir<span class="sr-only"> a conversa, tirando de ${esc(at.nome)}</span></button>`:""}
            ${cli?`<button class="zt-btn ic zt-info" onclick="alternarFichaZap()" title="Ficha do cliente" aria-label="Ficha do cliente"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>`:""}
            <button class="zt-btn ic zt-lupa ${zapBuscaConv?"on":""}" onclick="abrirBuscaZap()" title="buscar nesta conversa" aria-label="Buscar na conversa">${zic("busca")}</button>
            ${cfgApp("zap_ia_equipe")==="sim"?`<button class="zt-btn" onclick="iaZap('resumo')" title="a IA resume a conversa para você (nada vai ao cliente)" aria-label="Resumo">✨<span class="lbl">Resumo</span></button>

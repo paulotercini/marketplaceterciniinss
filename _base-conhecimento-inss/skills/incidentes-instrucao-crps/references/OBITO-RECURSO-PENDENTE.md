@@ -83,7 +83,7 @@ Aposentadorias, auxílio-doença, auxílio-acidente, salário-maternidade. O rec
 
 ### 5.2. BPC/LOAS
 
-Benefício personalíssimo e intransferível. Não gera pensão por morte. Porém, se o direito foi reconhecido (mesmo por decisão administrativa posterior ao óbito), os valores acumulados entre a DER e o óbito são devidos aos sucessores (Tema 1057/STJ; TRF3, 9ª Turma, AI 5010882-81.2018.4.03.0000).
+Benefício personalíssimo e intransferível. Não gera pensão por morte. Porém, se o direito foi reconhecido (mesmo por decisão administrativa posterior ao óbito), os valores acumulados entre a DER e o óbito são devidos aos herdeiros ou sucessores, na forma da lei civil (Decreto 6.214/2007, Anexo, art. 23, parágrafo único; TRF3, 9ª Turma, AI 5010882-81.2018.4.03.0000) (auditoria 12/12/2026).
 
 ALERTA — risco real quando instrução probatória está incompleta e depende de avaliação biopsicossocial presencial. Se o segurado falecer antes da avaliação, a análise ficará prejudicada. Esse risco é menor no CRPS (recurso já pressupõe decisão administrativa anterior), mas existe em matéria de alçada exclusiva (art. 89, §3º, Regimento) quando a PMF ainda não emitiu parecer.
 
@@ -113,7 +113,7 @@ TRF3, 9ª Turma, ApCiv/MS 5004912-76.2018.4.03.9999, Rel. Des. Fed. João Batist
 
 ### 6.5. Tema 1057/STJ — legitimidade de pensionistas e sucessores
 
-REsp 1.856.967/ES (afetado). Possibilidade de reconhecimento da legitimidade ativa ad causam de pensionistas e sucessores para, em ordem de preferência, propor ação revisional da aposentadoria do de cujus, com o objetivo de redefinir a renda mensal da pensão por morte, e receber as diferenças.
+REsp 1.856.967/ES, 1ª Seção, julgado em 23/06/2021, trânsito em julgado. Tese: I. o art. 112 da Lei 8.213/91 aplica-se nos âmbitos judicial e administrativo; II. os pensionistas têm legitimidade para revisar a pensão, se não alcançada pela decadência; III. se não decaído o direito de revisar o benefício originário, os pensionistas podem postular a revisão da aposentadoria do instituidor, com as parcelas não prescritas e os reflexos na pensão; IV. à falta de dependentes habilitados à pensão por morte, os sucessores definidos na lei civil têm legitimidade para pleitear, em nome próprio, a revisão do benefício original, salvo se decaído o direito do instituidor. (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores]
 
 ### 6.6. Tema 1.254/STJ — prescrição da habilitação (PENDENTE)
 

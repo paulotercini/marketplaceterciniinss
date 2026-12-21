@@ -1228,7 +1228,7 @@ function renderMencoes(){
         ${botoesResposta(m)}
         <button class="btn-mini" onclick="lerMencao('${m.id}')">✔ resolvida</button>
       </div></div>`;
-  }).join("") || "<p class='meio-sub'>Caixa vazia: nada pendente para você. 🎉</p>";
+  }).join("") || "<p class='meio-sub'>Caixa vazia: nada pendente para você.</p>";
 }
 // F187 · o aviso de transferência (ou @ na nota) leva direto à conversa
 function abrirConversaDaMencao(conversaId, acao, msgId){

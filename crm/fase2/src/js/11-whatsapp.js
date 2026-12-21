@@ -1162,7 +1162,7 @@ function pintarClientesTodos(){
     <span><em class="cli-sit-t ${cl}">${rot}</em> · `)(situacaoDaLista(c))}${cpfMascarado(c.cpf)}${c.telefone?` · ${esc(fmtTelBR(c.telefone))}`:""}${_cliSemTel && temCasoAberto(c)?` · <em class="cli-aberto">caso aberto</em>`:""}</span></span></button>${_cliSemTel
       ? `<span class="cli-tel-form"><input data-tel="${c.id}" inputmode="tel" placeholder="(16) 9____-____" aria-label="telefone de ${esc(c.nome)}">
          <button type="button" class="btn-mini" data-salvatel="${c.id}">Guardar</button></span>` : ""}</li>`; }).join("")
-    || `<li class="meio-sub">Ninguém com “${esc(_cliFiltro)}”.</li>`;
+    || `<li class="meio-sub">${_cliFiltro.trim() ? `Ninguém com “${esc(_cliFiltro)}”.` : _cliSemTel ? "Todos os clientes têm telefone." : "Nenhum cliente nesta lista."}</li>`;   // F1376
   document.getElementById("cli-todos-n").textContent = achados.length > MAX
     ? `Mostrando ${MAX} de ${achados.length}: escolha a letra ou digite mais para achar.` : (_cliLetra && !q ? `${achados.length} na letra ${_cliLetra}.` : "");
   l.querySelectorAll("[data-cli]").forEach(b=>b.onclick=()=>abrirFicha(b.dataset.cli));

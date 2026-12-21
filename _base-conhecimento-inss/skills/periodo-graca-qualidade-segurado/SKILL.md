@@ -59,11 +59,11 @@ O art. 15 estabelece seis hipóteses, não cumuláveis entre si, mas cumuláveis
 
 O segurado que comprova mais de 120 contribuições mensais sem interrupção que acarrete perda da qualidade tem direito a 12 meses adicionais ao prazo do inciso II.
 
-**Tema 255/TNU** (PEDILEF 0016157-58.2016.4.01.3600, julgado em 16/10/2020) — tese firmada pela TNU, com entendimento de que o pagamento de mais de 120 contribuições garante o direito à prorrogação de forma definitiva, incorporando-se ao patrimônio jurídico do segurado, aplicável mesmo em filiações posteriores, independentemente do número de vezes em que exercido.
+**Tema 255/TNU** (PEDILEF 0509717-14.2018.4.05.8102/CE, Rel. Juíza Federal Taís Vargas Ferracini de Campos Gurgel, julgado em 16/10/2020) (auditoria 12/12/2026, corrigido o número do processo; data de fonte secundária) [NÃO CONFIRMADO na página oficial; localizado no MCP Iurisprudencia, TNU] — tese firmada pela TNU, com entendimento de que o pagamento de mais de 120 contribuições garante o direito à prorrogação de forma definitiva, incorporando-se ao patrimônio jurídico do segurado, aplicável mesmo em filiações posteriores, independentemente do número de vezes em que exercido.
 
 **TRF4, AC 5015395-67.2021.4.04.7208/SC** (9ª Turma, Rel. Des. Paulo Afonso Brum Vaz, j. 16/05/2023) — confirmou a tese de incorporação ao patrimônio jurídico em caso de pensão por morte, negando apelação do INSS por unanimidade. A prorrogação é exercível a qualquer tempo, sendo irrelevante a posterior perda e readquisição da qualidade.
 
-**ALERTA — Tema 1352/STJ [PENDENTE]** (Rel. Min. Paulo Sérgio Domingues, REsp 2.188.858/SP e outros, afetação em junho/2025). O STJ definirá se a prorrogação por 120 contribuições se incorpora ao patrimônio jurídico para uso ilimitado ou se é de exercício único. A 2ª Turma do STJ (REsp 1.517.010/SP) sinalizou interpretação restritiva. A suspensão alcança apenas os recursos especiais e os agravos em recurso especial (auditoria 03/10/2026). A TNU abriu Tema 338 para revisão do Tema 255 à luz dessa jurisprudência superveniente. RISCO RELEVANTE de reversão.
+**Tema 1352/STJ JULGADO** (1ª Seção, Rel. Min. Paulo Sérgio Domingues, REsps 2.189.004, 2.188.858, 2.188.859 e 2.171.338, julgado em 11/11/2026, acórdão publicado em 18/11/2026, unânime) [NÃO CONFIRMADO na página do tema; tese lida no espelho do acórdão pelo MCP superiores]. Tese: "A prorrogação do período de graça pelo prazo de 24 (vinte e quatro) meses, prevista no artigo 15, "caput", II e § 1º da Lei 8.213/1991, se incorpora ao patrimônio jurídico previdenciário do segurado do RGPS uma vez efetuado o pagamento de mais de 120 (cento e vinte) contribuições mensais sem interrupção que acarrete a perda da qualidade de segurado, admitindo-se sua utilização de forma permanente, sem limitação de reingressos no RGPS e independentemente de novo período contributivo." A tese do STJ coincide com o Tema 255/TNU, e a revisão aberta na TNU pelo Tema 338 perde o fundamento da jurisprudência superveniente. O andamento do Tema 338/TNU não foi localizado no MCP (auditoria 12/12/2026).
 
 ### 2.2 Prorrogação por desemprego involuntário (§2º)
 
@@ -73,7 +73,7 @@ Acréscimo de 12 meses ao segurado que comprova desemprego involuntário. Cumul�
 
 **Súmula 27/TNU** (aprovada em 07/06/2005, vigente) — a ausência de registro em órgão do Ministério do Trabalho não impede a comprovação do desemprego por outros meios admitidos em Direito. Precedente histórico fundacional.
 
-**Tema 239/TNU** (PEDILEF 0504272-91.2018.4.05.8400/RN, j. 28/04/2021) — a prorrogação por desemprego involuntário se estende ao contribuinte individual, desde que comprovada a cessação da atividade econômica por causa involuntária e a ausência de atividade posterior. O INSS incorporou administrativamente esta tese no art. 184, §10, da IN 128/2022.
+**Tema 239/TNU** (PEDILEF 0504272-91.2018.4.05.8400/RN, D.E. 30/04/2021) (auditoria 12/12/2026) — a prorrogação por desemprego involuntário se estende ao contribuinte individual, desde que comprovada a cessação da atividade econômica por causa involuntária e a ausência de atividade posterior. O INSS incorporou administrativamente esta tese no art. 184, §10, da IN 128/2022.
 
 **QO 20/TNU** (aprovada em 14/08/2006, vigente) — se a instrução probatória foi insuficiente nas instâncias inferiores, a sentença deve ser anulada para produção de provas. Exigir documentação como pré-requisito para designação de audiência configura cerceamento de defesa, garantindo ao segurado o direito à prova testemunhal sobre o desemprego.
 
@@ -125,7 +125,7 @@ Voto vencedor do Juiz Federal Ivanir Cesar Ireno Junior. Fundamento literal — 
 
 Fundamento — o art. 195, §14, da CF restringe apenas o cômputo como "tempo de contribuição". O Decreto 10.410/2020 (art. 19-E), ao estender a vedação para qualidade de segurado e carência, extrapolou a função regulamentar.
 
-**ALERTA — RE ao STF admitido em março/2025.** Enquanto o STF não julgar, a tese pode enfrentar resistência administrativa e judicial.
+**ALERTA.** Contra o acórdão do Tema 349/TNU o INSS interpôs o RE 1.544.748. Nele o STF reconheceu repercussão geral (Tema 1467/STF, Rel. Min. André Mendonça, sessão virtual encerrada em 19/06/2026) e determinou, por maioria, a suspensão nacional dos processos sobre a mesma controvérsia. O mérito ainda está pendente. A TNU aplicou a suspensão ao Tema 387 em 24/06/2026. Citar o Tema 349 com essa ressalva e conferir o andamento do Tema 1467 no portal do STF antes de protocolar (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores e no acórdão do Tema 387 no acervo TNU do MCP Iurisprudencia].
 
 **Tese do não agravamento** — desdobramento lógico do Tema 349. Se as contribuições abaixo do mínimo não servem para garantir qualidade de segurado (posição do INSS), tampouco podem ser utilizadas como marco temporal de início da contagem do período de graça contra o segurado. A última contribuição válida, para fins de início do período de graça, deve ser a última que atingiu o valor mínimo. Configura venire contra factum proprium. Suporte indireto no RE 593.068/STF e TRU/4ª Região (5000078-47.2022.4.04.7126, j. 15/12/2023). Tese predominantemente doutrinária e advocatícia, sem julgamento específico pela TNU ou STJ.
 
@@ -133,7 +133,7 @@ Fundamento — o art. 195, §14, da CF restringe apenas o cômputo como "tempo d
 
 **Tema 245/TNU** (PEDILEF 0008405-41.2016.4.01.3802/MG, j. 19/06/2020, Redator Juiz Federal Fábio de Souza Silva) — tese firmada por maioria. A invalidação do ato de concessão de benefício previdenciário não impede a aplicação do art. 15, I, da Lei 8.213/91 ao segurado de boa-fé.
 
-Fundamento — o art. 15, I, mantém a qualidade de segurado sem limite de prazo durante o gozo de benefício. Se o INSS concedeu irregularmente e depois anulou, o segurado de boa-fé não pode ser penalizado com perda retroativa da qualidade. Base no art. 21, parágrafo único, da LINDB (vedação de perdas anormais ou excessivas) e no Tema 445/STF (proteção da confiança legítima).
+Fundamento — o art. 15, I, mantém a qualidade de segurado sem limite de prazo durante o gozo de benefício. Se o INSS concedeu irregularmente e depois anulou, o segurado de boa-fé não pode ser penalizado com perda retroativa da qualidade. Base no art. 21, parágrafo único, da LINDB (vedação de perdas anormais ou excessivas) e, por analogia, no princípio da proteção da confiança legítima que fundamentou o Tema 445/STF (RE 636.553, que fixou o prazo de 5 anos para o Tribunal de Contas julgar a legalidade do ato de concessão inicial de aposentadoria, reforma ou pensão sujeitos a registro) (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores].
 
 **Aplicação prática** — em revisão administrativa com cessação de benefício, requerer manutenção da qualidade de segurado durante todo o período de fruição do benefício irregular, acrescido do período de graça subsequente. Aplica-se também a benefícios concedidos por tutela antecipada posteriormente revogada.
 
@@ -147,7 +147,7 @@ Fundamento adicional — art. 132, §1º, do Código Civil (prorrogação de pra
 
 ### 3.5 Limbo previdenciário — Tema 1421/STF [PENDENTE]
 
-**Tema 1421/STF** (Rel. Min. Gilmar Mendes, RE 1.460.766, repercussão geral reconhecida por unanimidade) — aborda o "limbo previdenciário" e a definição do início do período de graça quando o empregador impede o retorno ao trabalho após alta do INSS. Afeta estimados 2,5 milhões de beneficiários/ano de auxílio por incapacidade temporária. Sem data para julgamento do mérito. Tema 301/TNU (sobrestado) trata da mesma matéria.
+**Tema 1421/STF** (Rel. Min. Gilmar Mendes, RE 1.460.766, repercussão geral reconhecida em 06/09/2025, mérito pendente, sem tese) trata da competência e do início do período de graça quando o empregador impede o retorno ao trabalho após a cessação do benefício pelo INSS. O fundamento a citar é o Tema 300/TNU (PEDILEF 0513030-88.2020.4.05.8400/RN, julgado em 07/12/2022), que mantém a qualidade de segurado até a rescisão contratual e faz o período de graça do art. 15, II, começar a partir dela. O Tema 300 está em revisão pelo Tema 1421/STF, e a citação deve trazer essa ressalva (auditoria 12/12/2026, corrigida a numeração, pois o Tema 301/TNU trata de segurado especial e está julgado).
 
 ## 4. CONTRIBUIÇÕES MÍNIMAS PARA REINGRESSO APÓS PERDA DA QUALIDADE
 
@@ -195,11 +195,11 @@ Acionar `documentos-comprobatorios-in128` para documentos gerais. Acionar `inss-
 
 ### 6.4 Temas pendentes a acompanhar
 
-Três controvérsias abertas impactam diretamente o período de graça.
+Duas controvérsias abertas impactam diretamente o período de graça, e o Tema 1352/STJ foi julgado (auditoria 12/12/2026).
 
-**Tema 1352/STJ** — incorporação das 120 contribuições (uso único vs. permanente). Se reversão, impacta Tema 255/TNU e toda a jurisprudência do TRF4.
+**Tema 1352/STJ.** JULGADO em 11/11/2026 a favor do segurado, com incorporação permanente das 120 contribuições. Deixa de ser controvérsia aberta e passa a fundamento vinculante (auditoria 12/12/2026).
 
-**RE sobre Tema 349/TNU → STF** — contribuições abaixo do mínimo e qualidade de segurado. Se reversão, impacta milhões de segurados com contribuições fracionadas.
+**RE sobre Tema 349/TNU → STF** — contribuições abaixo do mínimo e qualidade de segurado. Se reversão, impacta milhões de segurados com contribuições fracionadas. O RE 1.544.748 tramita como Tema 1467/STF, com repercussão geral reconhecida, suspensão nacional dos processos e mérito pendente (ver o alerta da seção 3.2) (auditoria 12/12/2026).
 
 **Tema 1421/STF** — limbo previdenciário e início do período de graça. Sem data para julgamento.
 
@@ -209,7 +209,7 @@ Ao analisar caso que envolva qualidade de segurado, verificar sequencialmente.
 
 **7.1** Data do último vínculo ou contribuição efetiva. Se contribuição abaixo do mínimo, aplicar Tema 349 e tese do não agravamento (seção 3.2).
 
-**7.2** Quantidade de contribuições sem interrupção. Excluir períodos de benefício intercalado (Tema 365). Se 120+, aplicar §1º e invocar Tema 255/TNU (alerta Tema 1352/STJ pendente).
+**7.2** Quantidade de contribuições sem interrupção. Excluir períodos de benefício intercalado (Tema 365). Se 120+, aplicar §1º e invocar Tema 1352/STJ e Tema 255/TNU (auditoria 12/12/2026).
 
 **7.3** Comprovação de desemprego involuntário. Instruir com pelo menos um elemento além da CTPS/CNIS em branco (Tema 1360/STJ). Prova testemunhal isolada é suficiente (Súmula 27, PEDILEF 0015774-47). Contribuinte individual pode invocar prorrogação (Tema 239). Segurado especial tem direito à prorrogação por inatividade involuntária (Tema 348/TNU, transitado 17/06/2025).
 
@@ -249,4 +249,4 @@ Entrega no chat (Onda 171). O achado chega ao titular pela corrente e pelo órg�
 
 ## Juízo de Catanduva (Onda 179)
 
-O juízo conta uma a uma as contribuições sem perda da qualidade de segurado ("apenas 118 recolhimentos"), não computa o benefício intercalado para as 120 (Tema 365/TNU [NÃO CONFIRMADO], adverso) e exige do contribuinte individual prova positiva da cessação involuntária da atividade (Tema 239/TNU [NÃO CONFIRMADO]). CadÚnico e auxílio emergencial não bastaram. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.
+O juízo conta uma a uma as contribuições sem perda da qualidade de segurado ("apenas 118 recolhimentos"), não computa o benefício intercalado para as 120 (Tema 365/TNU [NÃO CONFIRMADO], adverso) e exige do contribuinte individual prova positiva da cessação involuntária da atividade (Tema 239/TNU, tese conferida no MCP Iurisprudencia, auditoria 12/12/2026). CadÚnico e auxílio emergencial não bastaram. Blocos literais em `base-juizo-catanduva/references/BLOCOS-BENEFICIOS.md`.

@@ -31,7 +31,7 @@ Para companheiro, acionar `base-pensao-por-morte-uniao-estavel-prova` para funda
 
 Para união estável anterior à CF/88 ou em concorrência com ex-cônjuge, acionar `base-pensao-por-morte-pos-reforma`.
 
-Para união estável simultânea (concubinato), acionar `base-pensao-por-morte-uniao-estavel-prova` e avaliar exceções jurisprudenciais ao Tema 526/STF.
+Para relação simultânea ao casamento (concubinato), acionar `base-pensao-por-morte-uniao-estavel-prova` e verificar a separação de fato do instituidor, que afasta o concubinato (CC, art. 1.723, § 1º; Tema 529/STF), pois o Tema 526/STF não admite exceção (auditoria 12/12/2026).
 
 ### Passo 4. Cálculo e rateio
 

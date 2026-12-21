@@ -42,10 +42,10 @@ Para prisões pós-MP, a estratégia se restringe à exceção de defasagem do t
 
 ### 2.1 Dados do julgamento
 
-Recurso paradigma — REsp 1.485.417/MS.
+Recurso paradigma original. REsp 1.485.417/MS, j. 22/11/2017, DJe 02/02/2018.
 Relator — Min. Herman Benjamin.
 Órgão julgador — Primeira Seção.
-Julgamento original — 11/10/2017. Revisão — 24/02/2021.
+Revisão. REsp 1.842.985/PR e REsp 1.842.974/PR, Rel. Min. Herman Benjamin, Primeira Seção, j. 24/02/2021, DJe 01/07/2021 (auditoria 12/12/2026).
 
 ### 2.2 Tese (revisada em 2021)
 

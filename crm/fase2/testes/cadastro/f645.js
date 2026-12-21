@@ -72,10 +72,11 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   conf("a lista continua à vista", await linha(RET).isVisible());
   conf("o clique no nome não estende a linha", await p.locator(".ag-ext").count() === 0);
   conf("nome, Abrir ficha e CPF", (await pc.textContent()).includes("Cliente Fictício do Retorno") && await pc.locator('[data-pc="ficha"]').count() >= 1 && (await pc.textContent()).includes("454.000.000-01"));
-  conf("tarefa vencida em vermelho", await pc.locator(".pcl-venc.venc").count() === 1);
+  conf("tarefa vencida em vermelho", await pc.locator(".pcl-para.venc").count() === 1);
   conf("Hoje, Amanhã, +7 dias (F1338) e o mês à vista", (await pc.locator(".pcl-dias .esp-it:not(.pcl-outra)").allInnerTexts()).map(t => t.split(" ")[0]).join("|").startsWith("Hoje|Amanhã|+7") && await pc.locator(".mcal").count() === 1);
   conf("última anotação", (await pc.locator(".pcl-ult").first().textContent()).includes("aguardar a carta"));
   const alvo = await p.evaluate(() => { const d = new Date(hoje() + "T12:00:00"); d.setMonth(d.getMonth() + 1, 10); return d.toLocaleDateString("sv"); });
+  await pc.locator('[data-pc="outra"]').click(); // F1384: o calendário abre pelo Outra também no computador
   await pc.locator('.mcal-nav[data-nav="1"]').click(); await p.waitForTimeout(100);
   await pc.locator(`button[data-d="${alvo}"]`).click(); await p.waitForTimeout(500);
   conf("um clique no dia reagenda", patches.some(([u, b]) => u.includes(RET) && b.includes(`"prazo":"${alvo}"`)));
@@ -84,7 +85,7 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   await p.locator('#pcli [data-pc="anotar"]').click(); await p.waitForTimeout(400);
   conf("Anotar grava no caso", posts.some(([u, b]) => u.includes("/andamentos") && b.includes("pelo painel")));
   conf("sem o quadro de anexos", await p.locator("#pcli .pcl-anx").count() === 0);
-  conf("Atribuição em iniciais", (await p.locator('#pcli .pcl-seg [data-pc="para"]').first().textContent()).length === 1 && await p.locator('#pcli .pcl-seg [data-pc="para"]').count() >= 2 && await p.locator("#pcli .pcl-seg .on").count() === 1);
+  conf("Atribuição em iniciais", (await p.locator('#pcli .pcl-seg [data-pc="para"]').first().textContent()).length === 1 && await p.locator('#pcli .pcl-seg [data-pc="para"]').count() >= 2 && await p.locator("#pcli .pcl-seg:not(.pa-sec .pcl-seg) .on").count() === 1);
   await p.click('#pcli [data-pc="ant"]'); await p.waitForTimeout(300);
   conf("Anotações anteriores no próprio painel", await p.locator("#pcli").isVisible() && await p.locator("#pcli .pcl-ant").textContent().then(t => t.length > 0 && !t.includes("Carregando")));
   conf("o Prazo diz só o tipo", (await p.locator("#pcli .pcl-tipo").textContent()) === "Prazo do Microsoft To Do");

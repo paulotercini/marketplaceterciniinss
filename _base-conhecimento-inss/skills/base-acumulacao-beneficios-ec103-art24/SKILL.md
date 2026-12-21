@@ -87,9 +87,9 @@ Julgamento. 18/12/2025.
 
 Tese. "É constitucional o pagamento do benefício de aposentadoria por incapacidade permanente nos termos fixados pelo art. 26, § 2º, III, da Emenda Constitucional 103/2019 para os casos em que a incapacidade para o trabalho seja constatada posteriormente à Reforma da Previdência".
 
-Vencidos. Min. Flávio Dino, Min. Edson Fachin, Min. Alexandre de Moraes, Min. Dias Toffoli e Min. Cármen Lúcia.
+Vencidos. Min. Flávio Dino, Min. Edson Fachin, Min. Alexandre de Moraes, Min. Dias Toffoli e Min. Cármen Lúcia [placar NÃO CONFERIDO no extrato de ata] (auditoria 12/12/2026).
 
-Resultado. 6x5, sem modulação. DESFAVORÁVEL ao segurado.
+Resultado. 6x5 [placar NÃO CONFERIDO no extrato de ata] (auditoria 12/12/2026), sem modulação. DESFAVORÁVEL ao segurado.
 
 Impacto direto na pensão por morte do segurado falecido em atividade (que tem como base a aposentadoria por incapacidade permanente que o falecido teria direito).
 
@@ -277,7 +277,7 @@ Demonstrativo do impacto financeiro da aplicação do redutor.
 
 ADI 7051. TRANSITADO EM JULGADO em 26/10/2023 (constitucionalidade do art. 23, caput, confirmada) [CONFERIDO] (auditoria 03/10/2026).
 
-Tema 1300/STF. TRANSITADO EM JULGADO em 2025/2026 (constitucionalidade do art. 26, § 2º, III).
+Tema 1300/STF. TRANSITADO EM JULGADO em 18/04/2026, RE 1.469.150, julgado em 18/12/2025 (constitucionalidade do art. 26, § 2º, III) (auditoria 12/12/2026).
 
 Tema 359/STF. TRANSITADO EM JULGADO (teto sobre soma).
 

@@ -30,11 +30,11 @@ Aplicação. Laudo deve indicar o quadro inicial e o quadro agravado.
 
 ### 2.1. Tema 173/TNU
 
-Tese. Critérios para o reconhecimento da deficiência.
+Tese. No BPC, deficiência não se confunde necessariamente com incapacidade laborativa e exige impedimento de longo prazo de no mínimo 2 anos, a ser aferido no caso concreto, do início do impedimento até a data prevista para sua cessação (auditoria 12/12/2026).
 
 ### 2.2. Tema 376/TNU
 
-Tese sobre autismo. Necessidade de avaliação biopsicossocial para BPC e Aposentadoria PCD.
+Tese sobre autismo. No BPC, a deficiência da pessoa com TEA exige avaliação biopsicossocial, sendo insuficientes o diagnóstico médico ou a perícia exclusivamente médica. O tema não trata da aposentadoria PCD da LC 142/2013 (auditoria 12/12/2026).
 
 ### 2.3. Tema 27/STF (RE 567.985)
 

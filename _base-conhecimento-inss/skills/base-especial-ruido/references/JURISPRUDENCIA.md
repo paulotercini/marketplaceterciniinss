@@ -58,7 +58,7 @@ Aplicação prática para o segurado. Não admitir que a anotação no campo 15.
 
 ## 7. Súmula 68 TNU — Laudo extemporâneo
 
-Tese firmada. O laudo técnico pericial utilizado para reconhecimento de tempo especial pode ser extemporâneo quando demonstrar que as condições ambientais se mantiveram estáveis no período laborado.
+Tese firmada. "O laudo pericial não contemporâneo ao período trabalhado é apto à comprovação da atividade especial do segurado." A súmula não condiciona a validade do laudo à prova de estabilidade do ambiente. A ressalva "desde que não modificadas as condições do ambiente" é do Tema 14/TNU; cabe a quem alega a alteração demonstrá-la (auditoria 12/12/2026).
 
 Fonte oficial. Turma Nacional de Uniformização.
 

@@ -726,7 +726,7 @@ async function pzMsgPreparada(cliId, casoId){
   const m = ms[0];
   el.innerHTML = `<section class="ppz-sec" aria-labelledby="ppz-zap-h"><h3 class="ppz-h" id="ppz-zap-h">Mensagem preparada para o WhatsApp</h3>
     <p class="ppz-conta" style="white-space:pre-wrap">${esc(m.texto||"")}</p>
-    <div><button type="button" class="btn-mini" onclick="enviarPelaIA('${m.id}','${casoId||""}')">Enviar pela IA</button></div></section>`;
+    <div><button type="button" class="btn-mini" onclick="comProgresso(this,'Enviando…',()=>enviarPelaIA('${m.id}','${casoId||""}'))">Enviar pela IA</button></div></section>`;
 }
 async function enviarPelaIA(id, casoId){
   const b = bloqueioEnvioIA(new Date().toISOString()); if(b) return aviso(b);

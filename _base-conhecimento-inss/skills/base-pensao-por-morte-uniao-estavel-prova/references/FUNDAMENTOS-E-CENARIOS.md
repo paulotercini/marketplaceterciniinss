@@ -34,7 +34,7 @@ Comprovante de residência conjunta. Prova de convivência.
 
 ## 9. Cenário 8 — Concubinato impuro
 
-Convivência simultânea com cônjuge. Tema 526/STF veda em regra, com exceções.
+Convivência simultânea com cônjuge. O Tema 526/STF veda sem exceção; a separação de fato do instituidor afasta o concubinato e permite reconhecer a união estável (CC, art. 1.723, § 1º; Tema 529/STF) (auditoria 12/12/2026).
 
 ## 10. Cenário 9 — União homoafetiva
 

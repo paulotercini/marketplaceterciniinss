@@ -44,7 +44,7 @@ Tese fixada. "O recolhimento de contribuição previdenciária em valor inferior
 
 Ratio decidendi. O art. 195, §14, CF prevê como única penalidade o não cômputo como tempo de contribuição, sendo inconstitucional a extensão da restrição para outros fins por mero decreto (Decreto 10.410/2020 extrapolou poder regulamentar).
 
-**ATENÇÃO** O INSS interpôs Recurso Extraordinário admitido pelo STF (março/2025). A questão aguarda pronunciamento definitivo. Sempre informar esse fato ao usar o Tema 349 como fundamento.
+**ATENÇÃO** Contra o acórdão do Tema 349/TNU o INSS interpôs o RE 1.544.748. Nele o STF reconheceu repercussão geral (Tema 1467/STF, Rel. Min. André Mendonça, sessão virtual encerrada em 19/06/2026) e determinou, por maioria, a suspensão nacional dos processos sobre a mesma controvérsia. O mérito ainda está pendente. A TNU aplicou a suspensão ao Tema 387 em 24/06/2026. Citar o Tema 349 com essa ressalva e conferir o andamento do Tema 1467 no portal do STF antes de protocolar (auditoria 12/12/2026) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores e no acórdão do Tema 387 no acervo TNU do MCP Iurisprudencia].
 
 ## 5. Contribuinte Individual Prestador de Serviço e Cooperado
 

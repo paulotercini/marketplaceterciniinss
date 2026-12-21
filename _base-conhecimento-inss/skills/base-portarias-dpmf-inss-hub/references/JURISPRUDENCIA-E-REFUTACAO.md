@@ -22,7 +22,7 @@ Súmula 73/TNU. Não é exigida atividade ininterrupta na carência rural.
 
 Súmula 577/STJ. Prova testemunhal pode levar tempo rural anterior ao documento mais antigo.
 
-Tema 532/STJ. Prova material de período diverso da carência, com prova testemunhal.
+Tema 554/STJ (REsp 1.321.493/PR). Para o trabalhador boia-fria, a prova material de apenas parte do período, complementada por prova testemunhal idônea e robusta, não viola a Súmula 149/STJ (auditoria 12/12/2026, corrigido o número antes indicado como Tema 532/STJ, que trata do trabalho urbano de membro do grupo familiar) [NÃO CONFIRMADO na página oficial; localizado no MCP superiores STJ-TEMA-554].
 
 Tema 642/STJ. Atividade rural no período imediatamente anterior à DER ou ao implemento da idade.
 
@@ -54,11 +54,13 @@ Tema 312/STF. Critério econômico do BPC.
 
 Tema 640/STJ. Renda per capita.
 
-Tema 369/TNU. Avaliação biopsicossocial.
+Tema 369/TNU. Renda per capita, benefício superior a 1 salário mínimo computado pelo valor integral. Tese adversa ao segurado; sustentar a miserabilidade pelas circunstâncias concretas (auditoria 12/12/2026).
+
+Tema 376/TNU. TEA no BPC exige avaliação biopsicossocial (auditoria 12/12/2026).
 
 ### 2.5. Em matéria de aposentadoria PCD (Portaria 1/2015)
 
-Tema 376/TNU. TEA e LC 142/2013.
+Sem precedente vinculante próprio nesta seção. A remissão ao Tema 376/TNU foi transferida para a seção 2.4, porque o tema trata só do BPC e não da LC 142/2013. Os precedentes da aposentadoria PCD estão na skill `base-aposentadoria-pcd-lc142` (auditoria 12/12/2026).
 
 ### 2.6. Em matéria administrativa geral
 
