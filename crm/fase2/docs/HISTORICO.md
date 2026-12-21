@@ -21,7 +21,10 @@ estiver aberta), e o relato fica no popup. Não faz login, não resolve captcha 
   sobrescreve o digitado; telefone, e-mail e estado civil não vêm do CNIS; número/complemento vêm dentro de `logradouro`) · CNIS completo, resumido e ano civil · declaração de beneficiário · certificado da pessoa
   com deficiência · declaração de atividade · por benefício: carta de concessão, laudo médico e extrato
   de informações do benefício (dossiê) · extrato de pagamento dos últimos 12 meses · cópia integral de
-  todos os pedidos administrativos (todos os anos) · PPP eletrônico por vínculo · CAT · CTC (se houver protocolo).
+  todos os pedidos administrativos (todos os anos) · PPP eletrônico por vínculo · CAT · CTC (se houver protocolo). O pedido
+  aberto (status `PENDENTE` ou `CUMPRIMENTO_DE_EXIGENCIA`) sai com **EM ANALISE** no nome do arquivo (0.19.0); decidido, a rodada
+  seguinte tira a marca no Drive e no CRM, sem duplicar, e o texto é lido de novo. A lista de pedidos e a cópia insistem duas vezes
+  (5 s e 15 s) em erro 5xx ou queda de rede, porque um 503/504 na lista deixava o cliente sem processo nenhum.
 - **e-Recursos (CRPS)**: todos os documentos de cada recurso do cliente. Sem recurso ("Não foram encontrados processos para você.", ou a lista vazia com crachá) vira `inexistentes` (0.13.1), e não pedido de novo login.
 - **Emprega Brasil (MTE)**: CTPS digital e de outros vínculos, extratos RAIS e CAGED · **seguro-desemprego**
   (requerimentos, vínculo e parcelas com datas — `.txt` legível + JSON cru; a parcela **recebida dentro da graça**

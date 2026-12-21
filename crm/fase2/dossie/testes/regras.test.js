@@ -238,3 +238,28 @@ test('nome dos PDFs do INSS pelo conteúdo (laudo SABI com 2 perícias, laudo PM
   assert.equal(R.nomeInss('extrato', '6400000002', ext), '2023-08-30 Extrato B31 NB 6400000002 CESSADO DCB 2023-10-28');
   assert.equal(R.nomeInss('laudo', '1', 'texto sem perícia'), null);
 });
+
+test('nomeDoPedido: em análise e em exigência levam a marca; a decisão tira a marca e mantém a chave', () => {
+  const t = { protocolo: '123', dataCriacao: '2025-08-18T22:50:37Z', nomeServico: 'Aposentadoria por Idade', status: 'PENDENTE' };
+  const aberto = R.nomeDoPedido(t), fim = R.nomeDoPedido({ ...t, status: 'CONCLUIDA' });
+  assert.equal(aberto.arquivo, '2025-08-18 123 EM ANALISE Aposentadoria por Idade');
+  assert.equal(aberto.emAnalise, true); assert.equal(fim.emAnalise, false);
+  assert.equal(fim.arquivo, '2025-08-18 123 Aposentadoria por Idade');
+  assert.equal(aberto.chave, fim.chave);                    // mesmo caminho no CRM: não duplica
+  assert.equal(aberto.antigo, fim.arquivo); assert.equal(fim.antigo, aberto.arquivo);
+  assert.equal(R.nomeDoPedido({ ...t, status: 'CUMPRIMENTO_DE_EXIGENCIA' }).emAnalise, true);
+  assert.equal(R.nomeDoPedido({ ...t, status: 'CANCELADA' }).emAnalise, false);
+});
+
+test('insistir: 5xx e queda de rede tentam de novo, com espera; 404 e o último erro voltam na hora', async () => {
+  const roda = async seq => {
+    const esperas = [];
+    const r = await R.insistir(async () => { const x = seq.shift(); if (x instanceof Error) throw x; return { status: x }; },
+      async ms => { esperas.push(ms); }).catch(e => ({ erro: e.message }));
+    return [r, esperas];
+  };
+  assert.deepEqual(await roda([504, new Error('Failed to fetch'), 200]), [{ status: 200 }, [5000, 15000]]);
+  assert.deepEqual(await roda([404]), [{ status: 404 }, []]);
+  assert.deepEqual(await roda([503, 503, 503]), [{ status: 503 }, [5000, 15000]]);
+  assert.deepEqual(await roda([new Error('a'), new Error('b'), new Error('c')]), [{ erro: 'c' }, [5000, 15000]]);
+});

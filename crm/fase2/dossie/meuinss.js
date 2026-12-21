@@ -41,6 +41,7 @@
       if (opts && opts.headers) o.headers = Object.assign({}, opts.headers, { Authorization: cab.Authorization, miToken: cab.miToken });
       return fetch(url, o);
     });
+    const pedirInsistindo = (url, opts) => R.insistir(() => pedir(url, opts), D.pausa);
 
     const ok = [], falhas = [], inexistentes = [];
     // baixa um PDF e entrega; nunca derruba a rodada.
@@ -51,7 +52,7 @@
       if (fila.caiu) return;                               // sessão caída: uma falha só, no fim
       D.faixa(`${fonte}: ${arquivo}…`);
       try {
-        const r = await pedir(url, opts);
+        const r = await (opts && opts.pedido ? pedirInsistindo : pedir)(url, opts);
         const buf = await r.arrayBuffer();
         const u8 = r.ok ? R.comoPdf(buf) : null;
         if (!u8) {
@@ -61,12 +62,12 @@
           return;
         }
         // laudo, carta e extrato: nome pelo conteúdo (data, espécie, resultado); o nome antigo sai da pasta
-        let nome = arquivo, antigo = null;
+        let nome = arquivo, antigo = (opts && opts.pedido && opts.pedido.antigo) || null;
         if (opts && opts.nomear) {
           try { nome = R.nomeInss(opts.nomear, opts.nb, await R.textoPdf(u8)) || arquivo; } catch (e) { nome = arquivo; }
           if (nome !== arquivo) antigo = arquivo;
         }
-        const s = await D.salvar(cliente, fonte, nome, u8, undefined, antigo);
+        const s = await D.salvar(cliente, fonte, nome, u8, undefined, antigo, opts && opts.pedido);
         ok.push(`${fonte} · ${arquivo}${s.crm && s.crm !== 'ok' ? ` (CRM: ${s.crm})` : ''}`);
       } catch (e) { falhas.push(`${fonte} · ${arquivo}: ${e.message || e}`); }
     }
@@ -79,7 +80,7 @@
     // CAT nunca foram vistas ao vivo em conta sem PPP nem CAT (conferir na 1ª rodada)
     const json = async (rotulo, url) => {
       try {
-        const r = await pedir(url);
+        const r = await pedirInsistindo(url);
         if (r.status === 404) return null;
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const t = r.status === 204 ? '' : await r.text();
@@ -199,12 +200,16 @@
     // ── Pedidos: TODOS (a tela filtra por ano; a API devolve a lista inteira)
     // e de cada um a cópia integral do processo administrativo (PAP)
     D.faixa('lendo a lista de pedidos…');
-    const tarefas = lista(await json('Pedidos', `${ARQ}SagService/tarefa`));
+    const jt = await json('Pedidos', `${ARQ}SagService/tarefa`);
+    // a API devolve a lista na raiz; objeto no lugar dela é recusa com status 200, e não "sem pedidos"
+    if (jt && !Array.isArray(jt)) falhas.push(`Pedidos: a lista não veio (${jt.mensagem || jt.message || jt.erro || 'resposta sem a lista'}), rode de novo`);
+    const tarefas = Array.isArray(jt) ? jt : [];
+    let emAnalise = 0;
     for (const t of tarefas) {
       if (!t || !t.protocolo) continue;
-      const data = String(t.dataCriacao || '').slice(0, 10);
-      await pdf('Processos administrativos', `${data} ${t.protocolo} ${t.nomeServico || t.siglaServico || ''}`,
-        `${API}consolidadorservices/pap/${t.protocolo}`);
+      const pedido = R.nomeDoPedido(t);
+      if (pedido.emAnalise) emAnalise++;
+      await pdf('Processos administrativos', pedido.arquivo, `${API}consolidadorservices/pap/${t.protocolo}`, { pedido });
     }
 
     // ── PPP eletrônico (obrigatório só desde 01/2023): a tela lista
@@ -225,7 +230,7 @@
 
     if (fila.caiu) falhas.push(R.SESSAO_CAIU);
     const resumo = `${ok.length} documento(s) baixado(s)`
-      + ` · ${nbs.length} benefício(s) · ${tarefas.length} pedido(s) · ${vinculos.length} vínculo(s) PPP · ${cats.length} CAT · ${ctc} CTC`
+      + ` · ${nbs.length} benefício(s) · ${tarefas.length} pedido(s)${emAnalise ? ` (${emAnalise} em análise)` : ''} · ${vinculos.length} vínculo(s) PPP · ${cats.length} CAT · ${ctc} CTC`
       + (inexistentes.length ? `\n${inexistentes.length} não existem no INSS:\n• ${inexistentes.slice(0, 8).join('\n• ')}` : '')
       + (falhas.length ? `\n${falhas.length} falharam:\n• ${falhas.slice(0, 8).join('\n• ')}` : '');
     const avisoCrm = await D.resumo(cliente, 'meuinss', { baixados: ok, inexistentes, falhas, cadastro });

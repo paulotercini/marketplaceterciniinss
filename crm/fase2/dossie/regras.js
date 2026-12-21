@@ -128,6 +128,28 @@
     return pedir;
   }
 
+  // O INSS responde 502/503/504 (e 500 "sistema parceiro") por instantes: uma recusa só na lista
+  // de pedidos deixava o cliente sem processo nenhum. Só para lista e cópia de processo (leitura).
+  async function insistir(buscar, pausa, esperas = [5000, 15000]) {
+    for (let i = 0; ; i++) {
+      try {
+        const r = await buscar();
+        if (r.status < 500 || i >= esperas.length) return r;
+      } catch (e) { if (i >= esperas.length) throw e; }
+      await pausa(esperas[i]);
+    }
+  }
+
+  // Pedido do Meu INSS → nome do arquivo. Aberto na regra do próprio portal: PENDENTE ("Em análise")
+  // e CUMPRIMENTO_DE_EXIGENCIA ("Exigência"). `chave` é o nome sem a marca: o mesmo caminho no CRM antes
+  // e depois da decisão; `antigo` é o nome da outra fase, que sai da pasta do Drive.
+  function nomeDoPedido(t) {
+    const emAnalise = ['PENDENTE', 'CUMPRIMENTO_DE_EXIGENCIA'].includes(t.status);
+    const nome = marca => `${String(t.dataCriacao || '').slice(0, 10)} ${t.protocolo} ${marca}${t.nomeServico || t.siglaServico || ''}`;
+    const chave = nome(''), marcado = nome('EM ANALISE ');
+    return { emAnalise, chave, arquivo: emAnalise ? marcado : chave, antigo: emAnalise ? chave : marcado };
+  }
+
   // HC Ribeirão: exame de imagem e de método (laudo), não exame de sangue/laboratório.
   // ponytail: lista por palavra; exame que não casar fica de fora — some aqui o nome que faltar
   const IMAGEM = /RADIOGRAF|\bRX\b|RAIO[\s-]?X|TOMOGRAF|RESSON[AÂ]NCIA|\bRNM\b|ULTRA[\s-]?SSON|ULTRA[\s-]?SON|ECOGRAF|ECOCARDIO|DOPPLER|DUPLEX|MAMOGRAF|DENSITOMETR|CINTILOGRAF|\bPET\b|ANGIO|ARTERIOGRAF|FLEBOGRAF|UROGRAF|FLUOROSCOP|ESOFAGOGRAF|ENEMA|ENDOSCOP|COLONOSCOP|BRONCOSCOP|NEUROMIOGRAF|ELETROCARDIO|ELETROENCEFALO|\bECG\b|\bEEG\b|HOLTER|\bMAPA\b|ERGOMETR|AUDIOMETR|IMITANCIOMETR|ESPIROMETR|POLISSONOGRAF|CAMPIMETR|RETINOGRAF|BIOPSIA|ANATOMO/i;
@@ -489,7 +511,7 @@
     return linhas.join('\n') + '\n';
   }
 
-  const API = { nomeSeguro, slug, pastaCliente, jwt, comoPdf, mensagemDoPortal, ehExameDeImagem, textoSeguroDesemprego, cadastroDoCnis, textoCadunico, textoTransparencia, b64, janela12Meses, nupsDaLista, clienteDoRecurso, filaDePedidos, SESSAO_CAIU, FONTE_PORTAL, textoSemCadastro, textoPdf, nomeInss, MEUSUS_TIPOS, meuSusItens, textoMeuSus };
+  const API = { nomeSeguro, slug, pastaCliente, jwt, comoPdf, mensagemDoPortal, ehExameDeImagem, textoSeguroDesemprego, cadastroDoCnis, textoCadunico, textoTransparencia, b64, janela12Meses, nupsDaLista, clienteDoRecurso, filaDePedidos, insistir, nomeDoPedido, SESSAO_CAIU, FONTE_PORTAL, textoSemCadastro, textoPdf, nomeInss, MEUSUS_TIPOS, meuSusItens, textoMeuSus };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else raiz.DOSSIE_REGRAS = API;
 })(typeof window !== 'undefined' ? window : globalThis);
