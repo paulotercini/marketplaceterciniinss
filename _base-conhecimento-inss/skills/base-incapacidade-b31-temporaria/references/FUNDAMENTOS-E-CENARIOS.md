@@ -60,7 +60,7 @@ INSS cessa B31 por alta, mas empresa recusa retorno por entender incapacidade pe
 
 Fundamento a citar, **Tema 300 da TNU**, que mantém a qualidade de segurado até a rescisão contratual, quando só então começa a correr o período de graça do art. 15, II. O Tema 1421 do STF é a pendência que pode superá-lo, mérito não julgado em 20/07/2026, citar como risco e não como fundamento. O IRR 302 do TST está afetado e sem tese, sobre o ônus da prova da comunicação da alta.
 
-A tese exige prova do impedimento patronal, vínculo aberto no CNIS não basta. Acionar `base-limbo-previdenciario-tema300` para o roteiro probatório e a defesa antecipada, e nunca requerer RAC de baixa do vínculo em aberto.
+A tese exige prova do impedimento patronal, vínculo aberto no CNIS não basta. Acionar `base-limbo-previdenciario-tema300` para o roteiro probatório e as defesas típicas do INSS, e nunca requerer RAC de baixa do vínculo em aberto.
 
 ## 3. Documentos essenciais
 

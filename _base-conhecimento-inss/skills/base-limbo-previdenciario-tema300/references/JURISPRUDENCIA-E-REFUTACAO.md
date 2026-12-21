@@ -136,7 +136,9 @@ O **Tema 301 da TNU** trata de matéria inteiramente diversa, segurado especial 
 
 ---
 
-## 6. Defesa antecipada contra o INSS
+## 6. Defesas típicas do INSS, para a prova e a réplica
+
+Uso interno. A inicial não nomeia estas objeções; a prova que as afasta entra no fundamento positivo, e a refutação nominal fica para a réplica (Ondas 195 e 199).
 
 ### 6.1 Objeção. O contrato estava suspenso, logo o Tema 300 não se aplica
 

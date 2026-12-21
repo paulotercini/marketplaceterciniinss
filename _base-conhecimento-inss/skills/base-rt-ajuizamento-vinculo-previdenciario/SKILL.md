@@ -330,7 +330,7 @@ Pedidos a acrescentar ao modelo desta skill nessa hipótese.
 
 Cuidados próprios. Atentar à prescrição bienal e quinquenal do art. 7º, XXIX, da CF quanto aos salários, que não se confunde com a imprescritibilidade do reconhecimento de vínculo do art. 11, §1º, da CLT. Instruir com a prova da comunicação da alta ao empregador, fato constitutivo pelo Enunciado 302/2026 do TRT7, e monitorar o IRR 302 do TST, afetado e sem tese.
 
-Acionar `base-limbo-previdenciario-tema300` para o roteiro probatório completo e a defesa antecipada contra o INSS.
+Acionar `base-limbo-previdenciario-tema300` para o roteiro probatório completo e as defesas típicas do INSS.
 
 ## ALERTA OPERACIONAL FINAL
 

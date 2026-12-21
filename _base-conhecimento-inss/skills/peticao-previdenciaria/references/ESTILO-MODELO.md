@@ -67,7 +67,7 @@ Cada ponto controvertido se desenvolve em quatro tempos:
 3. a norma que incide, na medida da seção anterior;
 4. a consequência, com número.
 
-Quando há controvérsia, a pergunta da seção vem em uma frase, formulada pelo critério legal, como faz o juízo: "Cabe saber, assim, se a Parte Autora [...]". A defesa previsível do INSS é enfrentada em parágrafo próprio, aberto por "Nem se diga que".
+Quando há controvérsia, a pergunta da seção vem em uma frase, formulada pelo critério legal, como faz o juízo: "Cabe saber, assim, se a Parte Autora [...]". O argumento contrário já apresentado nos autos (fundamento da decisão administrativa, contestação, recurso, laudo) é nomeado com o ID e refutado em parágrafo próprio. A defesa ainda não apresentada não se nomeia nem se prevê ("nem se diga que", "o INSS sustentará"), e a fragilidade se resolve pela prova e pelo fundamento positivo (Ondas 195 e 199).
 
 Em embargos, réplica e recurso, a resposta segue ponto a ponto. Cada ponto traz três informações: onde foi suscitado (ID), o que a decisão disse ou deixou de dizer e por que o ponto muda o resultado.
 
