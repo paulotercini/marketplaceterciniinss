@@ -128,6 +128,13 @@ function anFala(f, cls, ref){
   return `<div class="an-txt an-cl ${cls||""}">${anAv(f.autor, "an-avf", h && h!=="00:00" ? `, ${h.replace(":", "h")}` : "")}${ref ? `<span class="an-ref">resposta a ${esc(anDm(ref))} · </span>` : ""}${esc(f.texto)}</div>${AN_TUDO}`;
 }
 const anFalasDe = n => anFalas(n.autor, n.em, n.texto);
+// F1387 · "Nova": a última fala é de colega, dos últimos 7 dias, e ainda não a li. Exibida, grava a leitura; o selo dura mais um minuto
+const _anVista = new Map();   // id -> quando apareceu na tela
+function anNova(n){
+  const q = anPes((anFalasDe(n).pop()||{}).autor), v = _anVista.get(n.id);
+  if(n.auto || !Array.isArray(n.row.andamentos_lidos) || !q.id || q.id===eu.id || (D.colPorId.get(q.id)||{}).papel==="assistente_ia" || !(anFalta(anD(n.em))>=-7)) return false;
+  return v ? Date.now()-v < 6e4 : !euLi(n.row);
+}
 const anMeu = n => n.autor===eu.id && !n.row.lista && !n.row.fixa && !n.row.parcial && !!n.casoId;   // parcial: veio com a tarefa, sem o que o apagar precisa
 const anPode = () => podeGravarCaso() && !semAnotar();
 function anMenu(n, o, comAcoes){
@@ -184,7 +191,11 @@ function anTarefaFeita(t, n){
 const anAbertas = n => n.tfs.filter(t=>!t.feita).sort((a, b)=>(b.fatal - a.fatal) || (a.prazo||"9").localeCompare(b.prazo||"9"));
 const anFeitas = n => n.tfs.filter(t=>t.feita).map(t=>anTarefaFeita(t, n)).join("");
 const anCientes = ns => { const c = [...new Set(ns.flatMap(n=>n.cientes))]; return c.length ? `<div class="an-m">Ciente: ${c.map(id=>anAv(id, "an-avm")).join("")}</div>` : ""; };
-const anSelo = ns => ns.some(n=>n.menciona) ? `<span class="an-selo">Menciona você</span>` : "";
+// as respostas da tarefa aberta contam no selo da anotação
+function anSelo(ns){
+  const ls = ns.flatMap(n=>[n, ...n.tfs.filter(t=>!t.feita).flatMap(t=>t.resps)]), nv = ls.filter(anNova);
+  return (nv.length ? `<span class="an-selo nova" data-novas="${esc(nv.map(n=>n.id).join(","))}">Nova</span>` : "") + (ls.some(n=>n.menciona) ? `<span class="an-selo">Menciona você</span>` : "");
+}
 // registro automático sem tarefa: uma linha cinza, que abre no clique
 const anAuto = (n, o) => `<details class="an-auto" ${anAt(n)}><summary><span class="an-cab">${esc(anDia(anD(n.em)))}</span><span class="an-au1">${esc(n.texto.split("\n")[0])}</span></summary>${anFala({autor:n.autor, em:n.em, texto:n.texto})}</details>`;
 const anDescende = n => n.filhos.flatMap(f=>[f, ...anDescende(f)]);
@@ -192,7 +203,7 @@ const anDescende = n => n.filhos.flatMap(f=>[f, ...anDescende(f)]);
 // duas tarefas sem texto (o prazo fatal e a tarefa que o prepara) ficam sob o texto da anotação
 function anFixa(n, o){
   const ab = anAbertas(n), propria = ab.filter(t=>!t.texto).length===1 ? ab.findIndex(t=>!t.texto) : -1, ch = "n-"+n.id;
-  return `<div class="an-nota an-fixa" ${anAt(n)}><div class="an-nc"><span class="an-cab">${esc(anDia(anD(n.em)))}</span>${anSelo([n])}${n.row.fixa ? "" : anMenu(n, o, true)}</div>
+  return `<div class="an-nota an-fixa" ${anAt(n)}><div class="an-nc"><span class="an-cab">${esc(anDia(anD(n.em)))}</span>${anSelo([n, ...anDescende(n)])}${n.row.fixa ? "" : anMenu(n, o, true)}</div>
     ${propria<0 ? anFalasDe(n).map((f, i)=>anFala(f, i ? "an-rp" : "")).join("") : ""}
     ${ab.map((t, i)=>anTarefaAberta(t, n, o, i===propria)).join("")}${anFeitas(n)}
     ${anConversa(anDescende(n).filter(f=>!anAbertas(f).length), n.em, o)}${anCientes([n])}${n.row.fixa || !anPode() ? "" : anCampo(ch, o)}</div>`;
@@ -250,9 +261,17 @@ function anConta(ks){
 // ── depois de pintar ────────────────────────────────────────────────────
 // "Ver tudo" aparece apenas onde o texto foi de fato cortado; medido também quando a aba escondida passa a aparecer
 function anMedir(raiz){ raiz.querySelectorAll(".an-cl").forEach(e=>{ const b = e.nextElementSibling; if(b && b.classList.contains("an-vt") && e.clientHeight) b.hidden = !(e.scrollHeight > e.clientHeight + 1); }); }
-const _anRO = typeof ResizeObserver==="function" ? new ResizeObserver(es=>es.forEach(e=>anMedir(e.target))) : null;
+// a leitura grava quando o selo está de fato à vista (a aba escondida não conta); a menção continua na caixa até ser resolvida
+function anLer(raiz){
+  const ids = [...raiz.querySelectorAll("[data-novas]")].filter(e=>e.getClientRects().length).flatMap(e=>e.dataset.novas.split(",")).filter(id=>!_anVista.has(id)); if(!ids.length) return;
+  ids.forEach(id=>_anVista.set(id, Date.now()));
+  api(`/rest/v1/andamentos_lidos`, {method:"POST", headers:{Prefer:"return=minimal,resolution=ignore-duplicates"}, body:JSON.stringify(ids.map(id=>({andamento_id:id, colaborador_id:eu.id})))})
+    .catch(()=>ids.forEach(id=>_anVista.delete(id)));
+}
+const anAVista = e => { anMedir(e); anLer(e); };
+const _anRO = typeof ResizeObserver==="function" ? new ResizeObserver(es=>es.forEach(e=>anAVista(e.target))) : null;
 function anDepois(){
-  document.querySelectorAll(".anots").forEach(e=>{ anMedir(e); if(_anRO) _anRO.observe(e); });
+  document.querySelectorAll(".anots").forEach(e=>{ anAVista(e); if(_anRO) _anRO.observe(e); });
   // a tela repintou com o cursor no campo: o foco volta ao mesmo campo
   if(!_anFoco || (document.activeElement && document.activeElement!==document.body)) return;
   const i = [...document.querySelectorAll(".an-campo")].find(x=>x.dataset.ras===_anFoco.ch && !x.hidden)?.querySelector("input");

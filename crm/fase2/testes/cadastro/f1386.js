@@ -91,7 +91,13 @@ const FOTOS = process.env.FOTOS;
 
   // ── Escritório do caso, no computador ──
   let p = await abrir({ width: 1440, height: 1100 }); await ficha(p, c1, k1);
-  const db = p.locator(".db-desp .anots"); await foto(p.locator(".db-desp"), "caso");
+  const db = p.locator(".db-desp .anots"), lidas = q => T.andamentos_lidos.filter(l => l.colaborador_id === q).map(l => T.andamentos.find(a => a.id === l.andamento_id).texto).sort().join("|");
+  // F1387 · selo Nova: fala de colega dos últimos 7 dias, ainda não lida; a exibição grava a leitura uma vez
+  conf("nova · na resposta da colega de hoje e na da tarefa; não na vencida, de 8 dias atrás", (await db.locator(":scope>.an-nota").evaluateAll(l => l.slice(0, 3).map(e => !!e.querySelector(".an-selo.nova")))).join() === "false,true,true");
+  await p.waitForTimeout(400); conf("nova · a exibição grava a leitura das falas da colega, e apenas delas", lidas(PAULO) === "Ela prefere Taquaritinga.|Pedi pelo Meu INSS|Saiu com pendência em 2019");
+  await p.evaluate(() => repintarFicha()); await p.waitForTimeout(400);
+  conf("nova · o redesenho da tela mantém o selo e não grava de novo", await db.locator(".an-selo.nova").count() === 2 && T.andamentos_lidos.filter(l => l.colaborador_id === PAULO).length === 3);
+  await foto(p.locator(".db-desp"), "caso");
   conf("caso · as tarefas abertas ficam no alto, a vencida antes", (await db.locator(":scope>.an-nota").evaluateAll(l => l.map(e => e.classList.contains("an-fixa")))).join().startsWith("true,true,false") && /Ligar para a empresa/.test(await tx(db.locator(".an-fixa").first())));
   conf("caso · cor pelo prazo: 5 dias em verde e vencida em vermelho", await cor(p, tA).evaluate(e => e.classList.contains("ok")) && await cor(p, tV).evaluate(e => e.classList.contains("venc")));
   conf("caso · o texto da tarefa aparece uma única vez", (await tx(db)).split("Pedir o CNIS atualizado").length === 2);
@@ -159,13 +165,13 @@ const FOTOS = process.env.FOTOS;
   await p.context().close();
 
   // ── celular ──
-  p = await abrir({ width: 390, height: 844 }, true); await painel(p, c1); await foto(p.locator("#pcli"), "celular");
+  p = await abrir({ width: 390, height: 844 }, true); await painel(p, c1); conf("nova · na abertura seguinte, a anotação lida não tem selo", await p.locator("#pcli .anots .an-selo.nova").count() === 0); await foto(p.locator("#pcli"), "celular");
   conf("celular · nada sai da largura da tela", await p.evaluate(() => { const L = innerWidth; return [...document.querySelectorAll("#pcli .anots *, #pcli .an-esc *")].every(e => !e.offsetParent || e.closest(".tl-mais-menu,.sr-only") || e.getBoundingClientRect().right <= L + 1); }));
   conf("celular · botões com 44 px", await p.evaluate(() => [...document.querySelectorAll("#pcli .anots button, #pcli .an-esc button, #pcli .anots summary")].filter(e => e.offsetParent && !e.closest(".tl-mais-menu")).every(e => e.getBoundingClientRect().height >= 43.5)));
   await cor(p, tA).locator("[data-a=responder]").click(); await foto(cor(p, tA), "celular-responder"); await p.context().close();
 
   // ── recepção ──
-  p = await abrir({ width: 1440, height: 1000 }, false, AUTH_R); await painel(p, c1); await foto(p.locator("#pcli"), "recepcao");
+  p = await abrir({ width: 1440, height: 1000 }, false, AUTH_R); await painel(p, c1); await p.waitForTimeout(400); conf("nova · a leitura é de cada um: a recepção ainda tem as dela", await p.locator("#pcli .anots .an-selo.nova").count() >= 2 && !!lidas(RECEP)); await foto(p.locator("#pcli"), "recepcao");
   conf("recepção · Reagendar disponível; Concluir apenas na tarefa dela", await cor(p, tA).locator("[data-a=reagendar]").isVisible() && await cor(p, tA).locator("[data-a=concluir]").count() === 0 && await p.locator("#pcli .an-tq", { hasText: "Imprimir a guia" }).locator("[data-a=concluir]").isVisible());
   await cor(p, tA).locator("[data-a=reagendar]").click(); await cor(p, tA).locator("[data-a=data]", { hasText: "+7" }).click(); await p.waitForTimeout(1200);
   conf("recepção · a nova data é gravada", T.andamento_tarefas.find(t => t.id === tA.id).lembrar_em === await p.evaluate(() => maisDias(7)));

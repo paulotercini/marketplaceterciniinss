@@ -1343,7 +1343,7 @@ function pclCarregarUlt(p, cid){
   // F1382 · as tarefas do caso (_TQ) vêm junto: na abertura do painel, frescas; no redesenho, da memória
   const novo = _pcli.paTq!==casos; _pcli.paTq = casos;
   const tqs = Promise.all(ks.filter(k=>novo || !_TQ.has(k.id)).map(k=>tqCarregar(k).catch(()=>{})));
-  const notas = api(`/rest/v1/andamentos?select=id,caso_id,responde_a,texto,criado_em,autor_id,origem,origem_id,todo_sync,ao_todo,editado_em,publico&caso_id=in.(${casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&limit=${qtd}`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
+  const notas = api(`/rest/v1/andamentos?select=id,caso_id,responde_a,texto,criado_em,autor_id,origem,origem_id,todo_sync,ao_todo,editado_em,publico,andamentos_lidos(colaborador_id)&caso_id=in.(${casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&limit=${qtd}`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
   Promise.all([notas, tqs]).then(([r])=>{
     const b = _pcli && _pcli.cliId===cid && _pcli.casos===casos && p.querySelector(".pa-lista"); if(!b) return;
     if(r) _pcli.linhas = {casos, r, mais:r.length>=qtd};
