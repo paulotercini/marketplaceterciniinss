@@ -1,11 +1,13 @@
 # F1320 (T2 · AGD-04): de 24/12/2026 a 03/01/2027 o PR que toca o CRM fica vermelho, salvo "[urgente]" no título.
-# pull_request_target: o script vem da main (o PR não muda as datas para passar); nada do PR é executado.
+# pull_request (21.12.2026): o GitHub bloqueia pull_request_target em repositório público desde 02/12/2026, e a
+# verificação terminava em startup_failure sem avisar no PR. O script vem da base do PR (checkout de base.sha), então
+# o PR não muda as datas para passar; mudar este workflow também deixa o PR vermelho (.github/workflows/ é barrado).
 # A barreira de fato está na main: deploy-pages, supabase-migracoes, supabase-funcoes, ponte-deploy e agenda-deploy não
 # publicam na janela, e as rotinas crm-* rodam a versão da véspera dos arquivos barrados (congelamento.py).
 name: Congelamento do CRM
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, edited]
 
 permissions:
@@ -18,6 +20,9 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
       - name: Conferir a janela
         shell: bash   # pipefail: falha do gh api não vira "liberado"
         env:
