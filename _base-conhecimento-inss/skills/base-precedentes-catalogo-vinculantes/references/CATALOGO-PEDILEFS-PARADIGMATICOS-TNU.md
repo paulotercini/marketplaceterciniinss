@@ -186,6 +186,24 @@ MS que APENAS busca compelir o INSS a apreciar ou implementar requerimento admin
 
 O que se pede em juízo determina a competência. Pedido APENAS de mora, Vara Cível. Pedido cumulativo de concessão/revisão + mora, Vara Previdenciária. Distribuir a inicial conforme a estratégia.
 
+## PUIL 5001532-42.2024.4.04.7110/RS, agentes biológicos em limpeza hospitalar (Onda 197)
+
+Órgão. Turma Nacional de Uniformização. Relator, Juiz Federal André Dias Fernandes. Julgado em 24/11/2026, por unanimidade, em sessão virtual. Pedido conhecido e provido, com retorno à Turma Recursal de origem pela Questão de Ordem 20/TNU.
+
+### Tese de julgamento, literal
+
+"O reconhecimento da especialidade da atividade de servente sanitarista em ambiente hospitalar não exige contato direto com pacientes infectados, mas sim a comprovação de risco de contaminação superior ao da população em geral, considerando as atividades desempenhadas (Temas 205 e 211/TNU)."
+
+### Linha consolidada
+
+- PUIL 5000515-10.2021.4.04.7131/RS, Rel. Giovani Bigolin, j. 27/08/2025, serviços gerais e copa hospitalar. [CONFERIDO]
+- PUIL 5000657-74.2021.4.04.7111/RS, Rel. Odilon Romano Neto, j. 23/09/2025, servente de higienização hospitalar, habitualidade sem tempo mínimo. [CONFERIDO]
+- PUIL 5000904-74.2020.4.04.7116/RS, Rel. para o acórdão Francisco Glauber Pessoa Alves, j. 17/05/2023, limpeza hospitalar, sem exigência de setor epidemiológico. [Ementa lida na transcrição do voto do PUIL 5001532; data divergente em outro acórdão da TNU (19/05/2023), conferir na página pública]
+
+### Fonte primária
+
+Acervo TNU do MCP iurisprudencia, `buscar_acordaos_tnu` pelo número e `citar_acordaos_tnu` para a ementa literal, consultado em 16/12/2026. Data de publicação ausente no acervo; conferir na página pública da TNU antes do protocolo. Ficha completa em `base-especial-agentes-biologicos/references/JURISPRUDENCIA-E-REFUTACAO.md`, seção 1.
+
 ## OUTROS PEDILEFs PARADIGMÁTICOS A INCORPORAR
 
 A reference é incremental. Novos PEDILEFs paradigmáticos confirmados em fonte primária podem ser adicionados.
