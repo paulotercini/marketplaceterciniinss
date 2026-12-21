@@ -51,8 +51,8 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
   fragilidades por severidade (FATAL, GRAVE, MEDIA, MENOR) com blindagem
   recomendada e veredito de protocolo. Ele so critica, nunca edita - o reforco
   da peca e feito aqui, na sessao principal, pela prova e pelo fundamento
-  positivo, nunca por paragrafo que antecipa defesa nao levantada ("nem se
-  diga que"), vedado na Onda 195. Sem o agente disponivel, execute
+  positivo, nunca por paragrafo que antecipa ou preve defesa nao levantada ("nem se
+  diga que", "o INSS sustentara"), vedado nas Ondas 195 e 199. Sem o agente disponivel, execute
   o mesmo roteiro inline.
 - Roteiro minimo (do agente ou inline): previo requerimento administrativo
   (Tema 350/STF) e Tema 1124/STJ; decadencia; prescricao quinquenal; qualidade

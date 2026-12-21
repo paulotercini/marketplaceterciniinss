@@ -50,6 +50,12 @@ for ant in ['Nem se diga que o INSS deveria ter sido intimado antes da expediç�
     assert any('Antecipação de defesa' in a for a in achados(ant)), ant
 assert not any('Antecipação de defesa' in a for a in achados('Na contestação de ID 4521, o INSS alega a extemporaneidade do PPP, contudo o formulário reproduz as medições do LTCAT de 2019.'))
 print('ok 195')
+# Onda 199 (21/12/2026): previsão da defesa ("o INSS sustentará") cai; argumento já apresentado passa
+for ant in ['O INSS sustentará que a impetração substitui o recurso administrativo e depende de dilação probatória.', 'A Autarquia certamente alegará a extemporaneidade do PPP.', 'O INSS poderá alegar a perda da qualidade de segurado.', 'É previsível que o INSS invoque o Tema 1124.', 'A defesa previsível do INSS reside no uso de EPI eficaz.', 'O INSS tende a negar o nexo causal.']:
+    assert any('Antecipação de defesa' in a for a in achados(ant)), ant
+for ok in ['No recurso de ID 8812, o INSS sustenta que o laudo é extemporâneo, contudo o perito vistoriou o mesmo posto de trabalho.', 'A comunicação de decisão de ID 330 afirma que o tempo não foi comprovado, porém o CNIS registra o vínculo.']:
+    assert not any('Antecipação de defesa' in a for a in achados(ok)), ok
+print('ok 199')
 # Onda 196 (11/12/2026), regra primordial da prova
 assert any('Conclusão sem prova' in a for a in achados('Deste modo, restou demonstrado o preenchimento de todos os requisitos legais para a concessão do benefício pretendido pela Parte Autora nesta ação.'))
 assert not any('Conclusão sem prova' in a for a in achados('Deste modo, restou demonstrado o preenchimento dos requisitos, porque o perfil profissiográfico previdenciário (ID 1234) registra ruído de 92 dB(A) durante todo o período.'))

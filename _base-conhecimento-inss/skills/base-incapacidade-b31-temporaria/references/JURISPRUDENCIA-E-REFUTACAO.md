@@ -28,7 +28,7 @@ CORREÇÃO. A redação anterior citava apenas o Tema 1421 do STF, que está pen
 
 Aplicação pró-segurado. O ganho do Tema 300 é a manutenção da qualidade de segurado durante todo o limbo, o que sustenta B31 e B91 com DII que o INSS considerava fora da manutenção. A aplicação exige prova do impedimento patronal, a 8ª Turma Recursal de São Paulo afastou a tese por falta dessa prova no RI 5018508-56.2024.4.03.6301.
 
-Roteiro probatório em oito graus, defesa antecipada e teses literais em `base-limbo-previdenciario-tema300`.
+Roteiro probatório em oito graus, defesas típicas do INSS e teses literais em `base-limbo-previdenciario-tema300`.
 
 ### Súmula 47 TNU
 

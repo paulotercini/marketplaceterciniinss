@@ -308,7 +308,7 @@ Quando o CNIS apresentar vínculo em aberto com remunerações zeradas por perí
 
 Registrar o alerta na tarefa do cliente no To Do para que nenhum colaborador protocole a RAC por rotina.
 
-Diagnóstico, roteiro probatório em oito graus e defesa antecipada em `base-limbo-previdenciario-tema300`.
+Diagnóstico, roteiro probatório em oito graus e defesas típicas do INSS em `base-limbo-previdenciario-tema300`.
 
 ## TABELA DA RAIS. DOIS INSTRUMENTOS DISTINTOS
 
