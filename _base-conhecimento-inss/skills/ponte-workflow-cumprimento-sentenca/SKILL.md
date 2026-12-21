@@ -53,6 +53,8 @@ Quando o valor exceder a alçada do JEF, avaliar renúncia ao excedente para gar
 
 Quando o INSS recorrer parcialmente, acionar `execucao-cumprimento-previdenciario` para checklist de dialeticidade (art. 1.010 III CPC, art. 932 III CPC). Recurso dissociado não merece conhecimento.
 
+No JEF, a decisão do cumprimento desfavorável ao segurado, inclusive interlocutória, comporta recurso à Turma Recursal em dez dias desde 18/12/2026 (art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015, na redação da Resolução CJF 1.010/2026). Lançar o prazo no CRM na intimação e acionar `base-recursos-jef`.
+
 ### Passo 8. Impugnação ao cumprimento promovido pelo INSS
 
 Quando o INSS apresentar planilha menor que o devido, acionar `impugnacao-cumprimento-concomitantes` para padrões de descumprimento. Verificar se Cecalc validou cálculo do INSS sem cotejo independente.

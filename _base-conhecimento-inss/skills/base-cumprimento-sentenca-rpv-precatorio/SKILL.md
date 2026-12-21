@@ -73,6 +73,8 @@ Quinto, correção monetária e juros devem respeitar Temas 810 STF e 905 STJ.
 
 Sexto, impugnação ao cumprimento exige fundamentação específica, sob pena de rejeição.
 
+Sétimo, no JEF, a decisão do cumprimento que homologa cálculo, fixa índice, nega destaque ou indefere a requisição desfavorável ao segurado tem recurso à Turma Recursal em dez dias, inclusive quando interlocutória (art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015, na redação da Resolução CJF 1.010, de 14/12/2026, publicada no DOU de 18/12/2026, Seção 1, pp. 401 e 402 [CONFERIDO em 19/12/2026, https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=18/12/2026&jornal=515&pagina=401]). Técnica do recurso em `base-recursos-jef`.
+
 ## Regra pró-segurado
 
 Primeiro, cálculo detalhado com planilha.
@@ -122,6 +124,8 @@ Terceiro, IR sobre atrasados pode gerar RRA favorável.
 Quarto, honorários sucumbenciais têm base diferente em JEF e rito ordinário.
 
 Quinto, impugnação do INSS exige resposta técnica pelo segurado.
+
+Sexto, no JEF, cada decisão do cumprimento abre prazo de dez dias para recurso à Turma Recursal desde 18/12/2026 (Resolução CJF 1.010/2026). O escritório trata esse prazo como preclusivo e o lança no CRM na intimação.
 
 ## Manual de Cálculos CJF 2026 e EC 136/2025 (Onda 76)
 

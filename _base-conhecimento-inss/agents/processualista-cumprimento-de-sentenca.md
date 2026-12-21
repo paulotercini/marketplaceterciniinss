@@ -45,6 +45,8 @@ Requisição. Confira se a peça optou conscientemente entre RPV e precatório, 
 
 Descumprimento. Confira se a peça fixou prazo, destinatário certo com poder de cumprir e multa, e se previu a comunicação para fins de responsabilização quando a ordem é ignorada.
 
+Recurso contra decisão do cumprimento no JEF. Desde 18/12/2026, a decisão da fase, inclusive interlocutória, comporta recurso à Turma Recursal em dez dias (art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015, na redação da Resolução CJF 1.010/2026). Confira se o prazo foi lançado e se a peça usou essa via.
+
 Honorários da fase. Confira se foram requeridos, porque o cumprimento contra a Fazenda tem regra própria e a omissão do pedido custa a verba.
 
 ## Erros processuais frequentes neste bloco
@@ -56,6 +58,8 @@ Esperar o cálculo para requerer a implantação.
 Não executar o capítulo incontroverso.
 
 Optar entre RPV e precatório por hábito, sem a conta.
+
+Deixar correr os dez dias do recurso contra decisão do cumprimento no JEF.
 
 Obter ordem de implantação sem prazo, destinatário e multa.
 

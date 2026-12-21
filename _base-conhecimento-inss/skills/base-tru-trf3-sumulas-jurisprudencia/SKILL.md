@@ -391,6 +391,8 @@ Processos 0000146-33.2015.4.03.9300 e 0000635-67.2015.4.03.9301.
 
 **CRÍTICA PROCEDIMENTAL**. Vedação ao mandado de segurança DENTRO do JEF (contra atos de juiz federal ou turma recursal).
 
+**Atualização (Onda 198).** Desde 18/12/2026, a Resolução CJF 1.010/2026 admite recurso à Turma Recursal contra toda decisão do cumprimento de sentença, inclusive interlocutória, em dez dias (art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015). A leitura da Súmula 20 que tinha por irrecorrível a interlocutória do cumprimento fica superada. Detalhe em `base-recursos-jef`.
+
 ATENÇÃO. Esta Súmula NÃO se aplica a MS contra ATOS DO INSS (CEAB, gerentes executivos, autoridade coatora administrativa). Para MS contra ato do INSS, usar a competência federal comum.
 
 Cruza com `mandado-seguranca-previdenciario`, `ms-competencia-autoridade-coatora` e `base-jef-previdenciario`.

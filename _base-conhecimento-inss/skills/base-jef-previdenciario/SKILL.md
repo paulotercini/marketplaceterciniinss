@@ -111,6 +111,8 @@ Terceiro, o JEF não admite intervenção de terceiros, salvo assistência simpl
 
 Quarto, FAZENDA pública recorre no JEF somente por recurso inominado, embargos de declaração, IUJEF e pedidos de uniformização.
 
+Quinto, na fase de cumprimento de sentença do JEF, a decisão, inclusive interlocutória, é impugnada por recurso à Turma Recursal em dez dias, pelo art. 2º, I, parte final, e § 7º, da Resolução CJF 347/2015, na redação da Resolução CJF 1.010/2026, em vigor desde 18/12/2026. Detalhe em `base-recursos-jef`.
+
 ## Hub de portarias administrativas
 
 Hub das Portarias DPMF/DIRBEN/INSS aplicáveis a este benefício. Acionar `base-portarias-dpmf-inss-hub` para identificar quais Portarias regem o procedimento administrativo, o cálculo, as ratificações e os recursos no caso concreto.
