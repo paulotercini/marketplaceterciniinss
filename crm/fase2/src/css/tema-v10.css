@@ -5492,6 +5492,7 @@ html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outli
 /* bloco do dia e fala: o avatar ocupa o lugar do "(A):" e o texto segue na largura toda */
 .an-nota{padding:12px 0 4px;border-top:1px solid var(--borda)}
 .anots>.an-nota:first-child{border-top:0;padding-top:4px}
+.an-nota.an-fixa{padding:0;border:0}
 .an-nc{display:flex;align-items:center;gap:8px;min-height:24px}.an-cab{font-size:12px;color:var(--cinza);font-variant-numeric:tabular-nums}
 .an-selo{font-size:12px;font-weight:500;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 6px}.an-selo.an-nv{color:var(--branco);background:var(--texto);border-color:var(--texto)}
 .an-txt{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}

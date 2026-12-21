@@ -99,8 +99,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1099: Prazos e tarefas na coluna da esquerda, no lugar do cartão da espécie; o Escrever segue dentro dos Andamentos do Escritório, abaixo do título
   conf("o cartão fica na coluna da esquerda e os Andamentos do Escritório trazem o Escrever logo abaixo do título", await p.evaluate(() => { const e = document.querySelector(".db-col-esq textarea"), t = document.querySelector(".tq"), d = document.querySelector(".db-col-esq .db-desp");
     return !!e && d.contains(e) && !!t.closest(".caso-esq") && t.getBoundingClientRect().right <= d.getBoundingClientRect().left + 1 && d.querySelector(".db-cab").getBoundingClientRect().bottom <= e.getBoundingClientRect().top + 1; }));
-  conf("os Andamentos do Escritório trazem as tarefas abertas no alto e os 3 últimos dias, sem sobra (F1386)", (await p.locator(".db-desp .an-fixa").evaluateAll(es => es.map(e => [/Manifestar sobre o laudo/.test(e.innerText) ? "laudo" : "documentos", e.querySelectorAll(".an-tq").length, e.innerText.split("Manifestar sobre").length - 1]))).join("|") === "laudo,2,1|documentos,1,0"
-    && await p.locator(".db-desp .an-dia").count() === 3 && !/Anteriores/.test(await p.locator(".db-desp").innerText()));
+  conf("os Andamentos do Escritório trazem os 3 últimos dias em ordem decrescente, com a tarefa no dia em que foi escrita (F1387)", (await p.locator(".db-desp .an-fixa").evaluateAll(es => es.map(e => [/Manifestar sobre o laudo/.test(e.innerText) ? "laudo" : "documentos", e.querySelectorAll(".an-tq").length, e.innerText.split("Manifestar sobre").length - 1]))).join("|") === "laudo,2,1|documentos,1,0"
+    && (await p.locator(".db-desp .an-dia").evaluateAll(es => es.map(e => e.dataset.dia))).join() === [iso(-1), iso(-3), iso(-6)].join() && /Anteriores \(2\)/.test(await p.locator(".db-desp").innerText()));
   await p.screenshot({ path: path.join(OUT, "cartao.png") });
   // F1105 · um botão só, Abrir, que mostra a ficha à direita com a anotação do prazo em destaque e o Responder
   // F1230 · Abrir e Reagendar em cada linha; o prazo fatal pede registro, e não data nova

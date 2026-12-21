@@ -130,7 +130,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const conc = id => p.evaluate(([c, i]) => { tqConcluir(c, i, true); }, [k.id, id]);
   // a anotação com tarefa aberta de outra pessoa não se apaga
   const nEx = T.andamentos.filter(a => a.excluir).length, nDel = T.andamentos.length;
-  await nota(p, aP).locator(".an-nc .an-mais > summary").click(); await nota(p, aP).locator(".an-nc .tl-mais-menu button", { hasText: "Apagar" }).click(); await p.waitForTimeout(500);
+  await nota(p, aP).locator(".an-mais > summary").first().click(); await nota(p, aP).locator(".an-mais[open] .tl-mais-menu button", { hasText: "Apagar" }).click(); await p.waitForTimeout(500);
   conf("12 · Apagar recusa a anotação com tarefa aberta da Amanda e diz por quê", T.andamentos.length === nDel && T.andamentos.filter(a => a.excluir).length === nEx && /tarefa aberta de outra pessoa/.test(await p.locator("body").innerText()));
   await p.screenshot({ path: path.join(OUT, "2-anotacao.png") });
 
