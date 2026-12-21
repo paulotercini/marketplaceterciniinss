@@ -75,6 +75,35 @@
     return [f(ini), f(fim)];
   }
 
+  // o INSS pediu a confirmação "não sou um robô": o documento existe, falta a pessoa
+  const pediuCaptcha = msg => /captcha|rob[oô]/i.test(msg || '');
+
+  // Extrato de pagamento sem captcha: a tela abre com as competências recentes (hiscreServices/historicocreditos/recente).
+  // Sai no formato do PDF, que o CRM já lê (lerExtratoPagTexto): NB, espécie, DIB, DIP, MR e uma linha por crédito
+  function textoCreditosRecentes(j, agora = new Date()) {
+    const cs = [].concat((j && j.creditosTO) || []).filter(c => c && c.nb && c.dtCompetenciaCredito);
+    if (!cs.length) return null;
+    const rs = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const comp = c => String(c.dtCompetenciaCredito).replace(/^(\d{4})(\d{2})$/, '$2/$1');
+    const comps = cs.map(c => String(c.dtCompetenciaCredito)).sort(), iso = x => x.replace(/^(\d{4})(\d{2})$/, '$1-$2');
+    const linhas = ['Histórico de Créditos', 'Somente as competências recentes que a tela do Meu INSS mostra sem captcha. Não substitui o PDF do INSS.',
+      `Consultado em ${agora.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`];
+    for (const nb of [...new Set(cs.map(c => String(c.nb)))]) {
+      const meus = cs.filter(c => String(c.nb) === nb).sort((a, b) => a.dtCompetenciaCredito - b.dtCompetenciaCredito);
+      const u = meus[meus.length - 1], e = u.especieBeneficioTO || {};
+      linhas.push('', `NB: ${nb.padStart(10, '0')}`, `Espécie: ${[e.codigo, e.nome].filter(Boolean).join(' - ')}`);
+      if (u.dib) linhas.push(`Data de Início do Benefício (DIB): ${u.dib}`);
+      if (u.dip) linhas.push(`Data de Início do Pagamento (DIP): ${u.dip}`);
+      if (u.mr) linhas.push(`MR: ${rs(u.mr)}`);
+      for (const c of meus) {
+        linhas.push([comp(c), c.dtInicioPeriodo, rs(c.valorLiquido), (c.meioPagamentoTO || {}).nome, c.inCreditoPago ? 'Pago' : 'Não Pago',
+          c.dtInicioValidade, c.inCreditoPago && c.dtPgtoCredito].filter(Boolean).join(' '));
+        for (const r of c.rubricasCreditoTO || []) linhas.push(`   rubrica ${r.codigoRubrica} ${(r.rubricaTO || {}).nome || ''}: ${rs(r.valorRubrica)}`);
+      }
+    }
+    return { arquivo: `Extrato de pagamento recente ${iso(comps[0])} a ${iso(comps[comps.length - 1])}`, texto: linhas.join('\n') + '\n' };
+  }
+
   // NUP do e-Recursos reconhecido pelo FORMATO (15 a 25 dígitos), como no crps.js
   // do CRM: nome de campo do INSS muda, formato não. Com `cpf`, fica só o item
   // que traz esse CPF em algum campo — quando a lista é do advogado, não do cliente.
@@ -511,7 +540,7 @@
     return linhas.join('\n') + '\n';
   }
 
-  const API = { nomeSeguro, slug, pastaCliente, jwt, comoPdf, mensagemDoPortal, ehExameDeImagem, textoSeguroDesemprego, cadastroDoCnis, textoCadunico, textoTransparencia, b64, janela12Meses, nupsDaLista, clienteDoRecurso, filaDePedidos, insistir, nomeDoPedido, SESSAO_CAIU, FONTE_PORTAL, textoSemCadastro, textoPdf, nomeInss, MEUSUS_TIPOS, meuSusItens, textoMeuSus };
+  const API = { nomeSeguro, slug, pastaCliente, jwt, comoPdf, mensagemDoPortal, ehExameDeImagem, textoSeguroDesemprego, cadastroDoCnis, textoCadunico, textoTransparencia, b64, janela12Meses, nupsDaLista, clienteDoRecurso, filaDePedidos, insistir, nomeDoPedido, pediuCaptcha, textoCreditosRecentes, SESSAO_CAIU, FONTE_PORTAL, textoSemCadastro, textoPdf, nomeInss, MEUSUS_TIPOS, meuSusItens, textoMeuSus };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else raiz.DOSSIE_REGRAS = API;
 })(typeof window !== 'undefined' ? window : globalThis);

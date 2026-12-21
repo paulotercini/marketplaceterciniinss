@@ -263,3 +263,25 @@ test('insistir: 5xx e queda de rede tentam de novo, com espera; 404 e o último 
   assert.deepEqual(await roda([503, 503, 503]), [{ status: 503 }, [5000, 15000]]);
   assert.deepEqual(await roda([new Error('a'), new Error('b'), new Error('c')]), [{ erro: 'c' }, [5000, 15000]]);
 });
+
+test('extrato de pagamento recente: o texto sai no formato que o CRM lê, e o captcha não vira "não existe"', () => {
+  const fs = require('fs'), path = require('path');
+  const src = fs.readFileSync(path.join(__dirname, '../../src/js/19-ficha.js'), 'utf8');
+  const ler = new Function(`const soDig = s => String(s || '').replace(/\\D/g, '');
+    ${src.match(/^const linhasDoTexto = .*$/m)[0]}
+    ${src.match(/^function lerExtratoPagTexto[\s\S]*?^}/m)[0]}
+    return lerExtratoPagTexto;`)();
+  const c = (comp, pago) => ({ nb: 1234567890, dtCompetenciaCredito: comp, dtInicioPeriodo: '01/11/2026', valorLiquido: 3932.4, mr: 1234981.64,
+    dib: '14/01/2019', dip: '15/01/2019', inCreditoPago: pago, dtInicioValidade: '02/12/2026', dtPgtoCredito: pago ? '03/12/2026' : undefined,
+    meioPagamentoTO: { nome: 'CCF - CONTA-CORRENTE' }, especieBeneficioTO: { codigo: 42, nome: 'APOSENTADORIA' },
+    rubricasCreditoTO: [{ codigoRubrica: 216, valorRubrica: 1049.15, rubricaTO: { nome: 'CONSIGNACAO' } }] });
+  const x = R.textoCreditosRecentes({ creditosTO: [c(202612, false), c(202611, true)] });
+  assert.equal(x.arquivo, 'Extrato de pagamento recente 2026-11 a 2026-12');
+  assert.match(x.texto, /rubrica 216 CONSIGNACAO: R\$ 1\.049,15/);
+  assert.deepEqual(ler(x.texto), [{ nb: '1234567890', especie: '42 - APOSENTADORIA', dib: '14/01/2019', dcb: '', dip: '15/01/2019', mr: '1.234.981,64',
+    creditos: [{ comp: '11/2026', valor: '3.932,40', pago: true, previsao: '02/12/2026', pagoEm: '03/12/2026' },
+      { comp: '12/2026', valor: '3.932,40', pago: false, previsao: '02/12/2026', pagoEm: '' }] }]);
+  assert.equal(R.textoCreditosRecentes({}), null);
+  assert.equal(R.pediuCaptcha('Confirme que você não é um robô.'), true);
+  assert.equal(R.pediuCaptcha('O cidadão não possui deficiência'), false);
+});

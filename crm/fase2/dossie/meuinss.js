@@ -12,7 +12,8 @@
 // PPP e CAT — se o formato divergir, o item falha sozinho e o resumo diz qual.
 //
 // O extrato de pagamento PODE pedir captcha (o próprio Meu INSS liga e desliga
-// isso por parâmetro). A extensão não resolve captcha: avisa e segue.
+// isso por parâmetro). A extensão não resolve captcha: avisa, grava em texto as
+// competências recentes, que a tela abre sem captcha, e segue.
 (() => {
   if (window !== window.top) return;
   const R = window.DOSSIE_REGRAS, D = window.DOSSIE;
@@ -57,7 +58,8 @@
         const u8 = r.ok ? R.comoPdf(buf) : null;
         if (!u8) {
           const msg = R.mensagemDoPortal(buf);
-          if (r.status === 404 || (r.ok && msg)) inexistentes.push(`${fonte} · ${arquivo}${msg ? `: ${msg}` : ''}`);
+          if (R.pediuCaptcha(msg)) falhas.push(`${fonte} · ${arquivo}: o INSS pediu a confirmação "não sou um robô"; baixe na tela do Meu INSS`);
+          else if (r.status === 404 || (r.ok && msg)) inexistentes.push(`${fonte} · ${arquivo}${msg ? `: ${msg}` : ''}`);
           else falhas.push(`${fonte} · ${arquivo}: ${r.ok ? 'o portal não devolveu PDF' : `HTTP ${r.status}`}${msg ? ` — ${msg}` : ''}`);
           return;
         }
@@ -88,13 +90,26 @@
       } catch (e) { if (!fila.caiu) falhas.push(`${rotulo}: a lista não veio (${e.message || e}), rode de novo`); return null; }
     };
 
+    // o PDF de 12 meses; se não veio, as competências recentes em texto (sem captcha)
+    async function extratoPagamento() {
+      const [ini, fim] = R.janela12Meses(), antes = ok.length;
+      await pdf('Extrato de pagamento', `Extrato de pagamento ${ini} a ${fim}`, `${API}hiscreServices/historicocreditosPdf/${cpf}/${ini}/${fim}`);
+      if (ok.length > antes || fila.caiu) return;
+      try {
+        const r = await pedir(`${API}hiscreServices/historicocreditos/recente`);
+        const x = r.ok ? R.textoCreditosRecentes(await r.json()) : null;
+        if (!x) return;
+        await D.salvar(cliente, 'Extrato de pagamento', x.arquivo, new TextEncoder().encode(x.texto), 'text/plain');
+        ok.push(`Extrato de pagamento · ${x.arquivo}`);
+      } catch (e) { falhas.push(`Extrato de pagamento recente: ${e.message || e}`); }
+    }
+
     // 0.13.0 · só o extrato de pagamento (a consulta do dia, sem a rodada inteira): grava o PDF no Drive e
     // nos anexos, como na rodada, mas não mexe no resumo do portal (clientes.dossie.meuinss), que é da rodada completa
     if (opcoes.so === 'extrato') {
-      const [ini, fim] = R.janela12Meses();
-      await pdf('Extrato de pagamento', `Extrato de pagamento ${ini} a ${fim}`, `${API}hiscreServices/historicocreditosPdf/${cpf}/${ini}/${fim}`);
-      D.faixa(ok.length ? `extrato de pagamento baixado (${ini} a ${fim})` : (inexistentes[0] || falhas[0] || 'o portal não devolveu o extrato'),
-        ok.length ? '#1E6F50' : '#9A6700');
+      await extratoPagamento();
+      D.faixa([...ok.map(x => `gravado: ${x}`), ...falhas, ...inexistentes].join('\n') || 'o portal não devolveu o extrato',
+        ok.length && !falhas.length ? '#1E6F50' : '#9A6700');
       return { ok: ok.length, falhas };
     }
 
@@ -193,8 +208,7 @@
 
     // ── Extrato de pagamento: últimos 12 meses (é por CPF, não por NB) ──────
     if (nbs.length) {
-      const [ini, fim] = R.janela12Meses();
-      await pdf('Extrato de pagamento', `Extrato de pagamento ${ini} a ${fim}`, `${API}hiscreServices/historicocreditosPdf/${cpf}/${ini}/${fim}`);
+      await extratoPagamento();
     }
 
     // ── Pedidos: TODOS (a tela filtra por ano; a API devolve a lista inteira)

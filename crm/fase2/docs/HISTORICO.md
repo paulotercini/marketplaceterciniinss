@@ -20,7 +20,8 @@ estiver aberta), e o relato fica no popup. Não faz login, não resolve captcha 
   sexo, pis_nit, rg, rg_orgao, logradouro, bairro, cidade, uf, cep), como a F29 faz ao ler o PDF do CNIS, e nunca
   sobrescreve o digitado; telefone, e-mail e estado civil não vêm do CNIS; número/complemento vêm dentro de `logradouro`) · CNIS completo, resumido e ano civil · declaração de beneficiário · certificado da pessoa
   com deficiência · declaração de atividade · por benefício: carta de concessão, laudo médico e extrato
-  de informações do benefício (dossiê) · extrato de pagamento dos últimos 12 meses · cópia integral de
+  de informações do benefício (dossiê) · extrato de pagamento dos últimos 12 meses (se o INSS pedir captcha,
+  vai em `.txt` o que a tela mostra sem ele, as competências recentes com valores e rubricas, e o PDF fica como pendência; 0.20.0) · cópia integral de
   todos os pedidos administrativos (todos os anos) · PPP eletrônico por vínculo · CAT · CTC (se houver protocolo). O pedido
   aberto (status `PENDENTE` ou `CUMPRIMENTO_DE_EXIGENCIA`) sai com **EM ANALISE** no nome do arquivo (0.19.0); decidido, a rodada
   seguinte tira a marca no Drive e no CRM, sem duplicar, e o texto é lido de novo. A lista de pedidos e a cópia insistem duas vezes
