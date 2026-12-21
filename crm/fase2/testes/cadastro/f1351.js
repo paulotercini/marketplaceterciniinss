@@ -1,3 +1,4 @@
+// F1386 · tons do componente único: verde acima de 2 dias, âmbar de hoje a 2, vermelho vencida ou fatal
 // F1351 · medidor de prazo na linha do cartão Prazos e tarefas (Paulo, 17.12.2026): a barra enche com o tempo consumido entre o pedido
 // e a data e muda de tom (verde, amarelo a 7 dias, vermelho a 3 dias ou vencida). Uso: node f1351.js [fotos]
 const { chromium } = require("playwright");
@@ -39,8 +40,8 @@ const aP = and(-2, PAULO, "Perícia marcada para janeiro. Pedir o relatório do 
 const aA = and(-1, AMANDA, "Cliente ligou perguntando do benefício; expliquei a fase.");
 const tf = (a, n) => { const t = { id: id("t"), andamento_id: a.id, caso_id: k.id, colaborador_id: PAULO, lembrar_em: iso(n), concluida_em: null,
   natureza: "compromisso", titulo: null, importante: false, atribuido_por: PAULO, criado_em: a.criado_em }; T.andamento_tarefas.push(t); return t; };
-const tV = tf(and(-3, PAULO, "Protocolar o recurso ordinário."), 2);
-const tP = tf(and(-6, PAULO, "Pedir o relatório do ortopedista."), 6);
+const tV = tf(and(-3, PAULO, "Protocolar o recurso ordinário."), -1);
+const tP = tf(and(-3, PAULO, "Pedir o relatório do ortopedista."), 2);
 const tO = tf(and(-10, PAULO, "Conferir o CNIS e os vínculos."), 20);
 const conf = (nome, v) => { if (!v) falhas++; console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
 let falhas = 0;
@@ -81,9 +82,9 @@ let falhas = 0;
       return e ? { cls: e.className, w: e.getBoundingClientRect().width, f: parseFloat(getComputedStyle(e, "::before").width), cor: getComputedStyle(e, "::before").backgroundColor } : null; }), [tV.id, tP.id, tO.id]);
     conf(`${larg}: as três linhas abertas têm medidor`, m.every(Boolean));
     if (m.every(Boolean)) {
-      conf(`${larg}: tons vermelho a 2 dias, amarelo a 6, verde a 20`, /tq-med-v/.test(m[0].cls) && /tq-med-p/.test(m[1].cls) && /tq-med-ok/.test(m[2].cls));
+      conf(`${larg}: tons vermelho vencida, âmbar a 2 dias, verde a 20 (F1386)`, /tq-med-v/.test(m[0].cls) && /tq-med-p/.test(m[1].cls) && /tq-med-ok/.test(m[2].cls));
       const pc = m.map(x => x.f / x.w);
-      conf(`${larg}: enchimento pelo tempo consumido (${pc.map(x => Math.round(x * 100) + "%").join(", ")})`, Math.abs(pc[0] - .6) < .05 && Math.abs(pc[1] - .5) < .05 && Math.abs(pc[2] - 1/3) < .05);
+      conf(`${larg}: enchimento pelo tempo consumido (${pc.map(x => Math.round(x * 100) + "%").join(", ")})`, Math.abs(pc[0] - 1) < .05 && Math.abs(pc[1] - .6) < .05 && Math.abs(pc[2] - 1/3) < .05);
       conf(`${larg}: cores distintas`, new Set(m.map(x => x.cor)).size === 3);
     }
     if (larg > 500) { const b = await p.locator(".tq-it").first().locator("xpath=..").boundingBox(); if (b) await p.screenshot({ path: OUT + "/cartao.png", clip: { x: b.x - 8, y: b.y - 8, width: b.width + 16, height: b.height + 16 } }); }

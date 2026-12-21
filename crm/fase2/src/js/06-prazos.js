@@ -1123,14 +1123,13 @@ function renderAgendaV10(qual){
 let _reagVenc = [], _semMovLote = {};   // F862 · os casos sem movimento de cada seção (Sem novidade em lote)
 function reagendavel(i){
   if(i.fatal || i.prazo || i.ev || i.evPassado || i.pg) return false;
-  // F1342 · a recepção não troca a data da tarefa do CRM: quem pediu é quem a troca (Vencidas, Prazos, calendário, painel e barra)
-  if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em && !(typeof soAnotacao==="function" && soAnotacao());
+  if(i.tc) return i.tc.natureza!=="fatal" && !i.tc.concluida_em;   // F1386 · a recepção também reagenda (Paulo, 21.12.2026)
   if(i.t) return !i.t.virtual && !!i.t.id;
   return !!i.k && (i.selo==="Volta à fila" || i.selo==="Prazo do Microsoft To Do");
 }
 function reagendarVencidas(lote){
   const ms = _reagVenc.filter(reagendavel), fica = _reagVenc.length - ms.length;
-  if(!ms.length) return aviso(soAnotacao() && _reagVenc.some(i=>i.tc) ? "Na recepção a data da tarefa não muda: peça a troca a um advogado" : "Nenhuma linha selecionada tem data que se possa mudar: prazo fatal e perícia pedem registro");
+  if(!ms.length) return aviso("Nenhuma linha selecionada tem data que se possa mudar: prazo fatal e perícia pedem registro");
   const op = [["Hoje", hoje()], ["Amanhã", proxDiaUtil(somaDias(hoje(),1))], ["Próxima semana", proxSegunda()]];
   caixa(`<h3 style="margin:0 0 6px">${lote ? `Nova data para ${ms.length} ${ms.length===1?"item":"itens"}` : `Reagendar ${ms.length} ${ms.length===1?"vencido":"vencidos"}`}</h3>
     <p class="meio-sub">Retornos, voltas à fila e lembretes vão para a data escolhida.${fica ? ` ${fica} ${fica===1?"item fica":"itens ficam"} (prazo fatal, perícia a confirmar, exigência e outros que pedem registro).` : ""}</p>
@@ -1314,10 +1313,6 @@ function loteData(){
   // a linha do Meu Dia e do Planejado leva o próprio item; a das listas, a volta à fila ou o retorno do To Do do caso
   _reagVenc = [..._sel.values()].flatMap(x=>x.it ? [x.it] : x.casos.map(id=>D.casoPorId.get(id)).filter(k=>k && k.prazo).map(k=>({k, data:k.prazo,
     selo:((k.ronda||{}).despacho||{}).prazo===k.prazo ? "Volta à fila" : prazoEhRetorno(k) ? "Prazo do Microsoft To Do" : null})));
-  // F1342 · a recepção e o estagiário não reagendam a tarefa do CRM (protótipo aprovado): ela fica fora do lote
-  if(soAnotacao()){ const n0 = _reagVenc.length; _reagVenc = _reagVenc.filter(it=>!it.tc);
-    if(!_reagVenc.length) return aviso("Na recepção a data da tarefa não muda: peça a troca a um advogado");
-    if(_reagVenc.length<n0) aviso("As tarefas do CRM ficaram fora: a data delas é trocada por quem as pediu", false); }
   reagendarVencidas(true);
 }
 // F382 (12.40) · a carga de prazos por pessoa nos próximos 7 dias, no alto do Planejado (ideia do Lovable aprovada pelo

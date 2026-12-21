@@ -590,7 +590,7 @@ function vistos(a){
         aria-label="concluir a tarefa, para todos os atribuídos"></button>
       <button class="btn-mini tf-acao" onclick="concluirTarefa('${minha.id}')"
         title="concluir escrevendo o que foi feito, com protocolo e repetição"><span aria-hidden="true">Anotar</span><span class="sr-only">concluir e escrever</span></button>
-      <button class="btn-mini tf-acao" onclick="adiarTarefa('${minha.id}')">⏩ adiar</button>`:""}
+      <button class="btn-mini" onclick="adiarTarefa('${minha.id}')">⏩ adiar</button>`:""}
     ${ls.map(l=>{ const c=D.colPorId.get(l.colaborador_id); if(!c) return "";
       return `<span class="visto-av" style="background:${c.cor}"
         title="${esc(c.nome)} leu em ${horaLocal(l.lido_em)}">${esc(c.inicial)}</span>`;}).join("")}

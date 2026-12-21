@@ -144,30 +144,19 @@ async function novaTarefaUnidade(cliId){
 function notasUnidade(c, u){
   const ks = (D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso), pcs = new Set(ks.map(k=>k.id));
   const pcIds = new Set([...ks.flatMap(k=>[k.id, (k.precaso||{}).id]), ...(((c.campos||{}).pc_arquivados)||[]).map(p=>p.id)].filter(Boolean));
-  const nota = (ts, txt, quem) => ({ts:String(ts||""), em:dataSP(ts)||String(ts||"").slice(0, 10), txt:txt||"", quem:quem||""});
-  const ands = dbSemVersoes((D._andsFicha||[]).filter(a=>pcs.has(a.caso_id) && !a.responde_a && !a.excluir && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)))
-    .map(a=>nota(a.criado_em, a.texto, ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]));
-  const gaveta = (((c.campos||{}).atendimento)||[]).filter(n=>!n.and_id && n.origem!=="rapida" && (!n.precaso_id || pcIds.has(n.precaso_id)))
-    .map(n=>nota(n.em, n.texto, n.quem));
-  const visto = new Set(), so = t => String(t||"").replace(/\s+/g, " ").trim().toLowerCase();
-  return [...ands, ...gaveta, ...rapidasDoCliente(c).map(n=>nota(n.em, n.texto, n.quem)),
-    ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>nota(a.data, a.texto, "To Do"))]
-    .filter(n=>n.txt && !visto.has(so(n.txt)) && visto.add(so(n.txt))).sort((a, b)=>b.ts.localeCompare(a.ts));
+  // F1386 · as linhas vão ao componente único; o que vem da gaveta, das rápidas e do card do To Do é lista (sem ações de andamento)
+  const ands = (D._andsFicha||[]).filter(a=>pcs.has(a.caso_id));
+  const gaveta = (((c.campos||{}).atendimento)||[]).filter(n=>!n.and_id && n.origem!=="rapida" && (!n.precaso_id || pcIds.has(n.precaso_id)));
+  const so = t => String(t||"").replace(/\s+/g, " ").trim().toLowerCase(), visto = new Set(ands.filter(a=>!a.excluir).map(a=>so(a.texto)));
+  return [...ands, ...anDeLista([...gaveta, ...rapidasDoCliente(c),
+    ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:a.data, texto:a.texto, quem:a.inicial ? "ini:"+a.inicial : "To Do"}))]
+    .filter(n=>n.texto && !visto.has(so(n.texto)) && visto.add(so(n.texto))))];
 }
 // o Escrever da unidade: a anotação fica no cliente, já distribuída (ele não tem caso a que levá-la)
 function unEscrever(cliId){ anotacaoRapida(null, cliId); arUnidade = cliId; }
-const unNotaLi = (n, corte) => `<li><span class="un-data">${n.em ? fmtBarra(n.em) : ""}</span><span class="un-txt">${esc(corte ? cortaFrase(n.txt, corte) : n.txt)}${n.quem ? ` <small class="meio-sub">· ${esc(n.quem)}</small>` : ""}</span></li>`;
-function verNotasUnidade(cliId){
-  const c = D.cliPorId.get(cliId), u = c && etapaUnidade(cliId); if(!u) return;
-  caixa(`<div class="adr-modal un-modal gaveta" role="dialog" aria-labelledby="un-nt-t"><h3 id="un-nt-t">Anotações do escritório · ${esc(String(c.nome||"").split(" ")[0])}</h3>
-    <ul class="un-lista">${notasUnidade(c, u).map(n=>unNotaLi(n)).join("")}</ul>
-    <div class="adr-modal-bts"><button type="button" class="adr-bt" onclick="fecharCaixa()">Fechar</button></div></div>`);
-}
 function unNotas(c, u){
-  const nt = notasUnidade(c, u), ver = nt.slice(0, 3).map(n=>unNotaLi(n, 220)).join("");
   return unCartao("un-notas", "Anotações do escritório",
-    `${ver ? `<ul class="un-lista">${ver}</ul>` : `<p class="meio-sub">Nenhuma anotação ainda.</p>`}
-    ${nt.length > 3 ? `<button type="button" class="tl-bt un-todas" onclick="verNotasUnidade('${c.id}')" title="Ver todas as anotações do escritório">Todas (${nt.length})</button>` : ""}`,
+    anHtml("un-"+c.id, ()=>notasUnidade(c, u), {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id), dias:AN_DIAS, vazio:"Nenhuma anotação ainda."}),
     `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação do cliente">+ Anotação<span class="sr-only">: escrever uma anotação do cliente</span></button>`);
 }
 // coluna 3 · o cartão da etapa

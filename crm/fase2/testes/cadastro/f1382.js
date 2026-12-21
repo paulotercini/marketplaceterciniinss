@@ -53,38 +53,38 @@ const NOTA = "a0000000-0000-4000-8000-000000000003";
 
   // ── painel lateral no computador ──
   const p = await abrir({ width: 1440, height: 900 }, false);
-  await p.waitForSelector("#pcli .pa-sec [data-pc=pa-tf]", { timeout: 5000 }).catch(()=>{});
+  await p.waitForSelector("#pcli .pa-sec .an-lks [data-a=tarefa]", { timeout: 5000 }).catch(()=>{});
   conf("1 · antes de escrever, a seção Anotações não mostra o + Tarefa", await p.locator("#pcli .pa-modo .esp-it").count() === 1 && !(await p.locator("#pcli .pa-modo .esp-it").isVisible())
     && await p.locator("#pcli .pcl-todo").count() === 0 && await p.locator("#pcli .pcl-concluir").count() === 0 && !(await p.locator("#pcli .mcal").isVisible()));
   await p.locator("#pcli .pa-sec .ae-nota").click();
   conf("1 · ao clicar em Escrever no caso, aparece o + Tarefa", await p.locator("#pcli .pa-modo .esp-it").isVisible());
-  conf("2 · cada anotação tem Responder e + Tarefa", await p.locator("#pcli .pa-sec [data-pc=pa-resp]").count() === 1 && await p.locator("#pcli .pa-sec [data-pc=pa-tf]").count() === 1);
+  conf("2 · cada anotação tem Responder e + Tarefa", await p.locator("#pcli .pa-sec .an-lks [data-a=responder]").count() === 1 && await p.locator("#pcli .pa-sec .an-lks [data-a=tarefa]").count() === 1);
   conf("3 · no modo Anotação, Quem faz e Quando ficam escondidos", !(await p.locator("#pcli .pa-tf-op").isVisible()));
   await p.locator("#pcli [data-pc=pa-modo]").click();
   conf("4 · + Tarefa mostra Quem faz, Quando e o botão Criar tarefa", await p.locator("#pcli .pa-tf-op").isVisible() && (await p.locator("#pcli .pa-sec [data-pc=anotar]").innerText()) === "Criar tarefa");
-  await p.locator("#pcli .pa-sec > .ae-nota").fill("Pedir o CNIS atualizado");
+  await p.locator("#pcli .pa-sec .ae-nota").fill("Pedir o CNIS atualizado");
   await p.locator("#pcli [data-pc=pa-dia]").nth(1).click();
   const amanha = await p.evaluate(() => maisDias(1));
   await p.locator("#pcli .pa-sec [data-pc=anotar]").click(); await p.waitForTimeout(800);
   const and = T.andamentos.find(a => a.texto === "Pedir o CNIS atualizado"), tf = T.andamento_tarefas.filter(t => and && t.andamento_id === and.id);
   conf("5 · Criar tarefa grava a anotação e a tarefa (quem faz, data, caminho painel)", !!and && and.ao_todo === true && tf.length === 1 && tf[0].lembrar_em === amanha && tf[0].caminho === "painel" && tf[0].colaborador_id);
-  await p.waitForSelector("#pcli .pa-tq", { timeout: 5000 }).catch(()=>{});
-  conf("6 · a tarefa aparece em Tarefas abertas, com Concluir, e o título conta 1 tarefa aberta",
-    /Pedir o CNIS/.test(await p.locator("#pcli .pa-tq").first().innerText()) && await p.locator("#pcli .pa-tq [data-pc=pa-conc]").count() === 1 && /1 tarefa aberta/.test(await p.locator("#pcli .pa-cont").innerText()));
-  conf("6b · a tarefa fica dentro da anotação que a criou (F1383)", await p.locator("#pcli .pcl-ult[data-nota] .pa-tqn .pa-tq", { hasText: "Pedir o CNIS" }).count() === 1 && await p.locator("#pcli .pa-tqs .pa-tq").count() === 0);
-  await p.locator("#pcli .pa-tqn [data-pc=pa-nd]").click();
-  await p.locator("#pcli .pa-tqn [data-pc=pa-nd-ok]", { hasText: "+7" }).click(); await p.waitForTimeout(900);
+  await p.waitForSelector("#pcli .an-tq", { timeout: 5000 }).catch(()=>{});
+  conf("6 · a tarefa aparece na seção Anotações, com Concluir, e o título conta 1 tarefa aberta",
+    /Pedir o CNIS/.test(await p.locator("#pcli .an-tq").first().innerText()) && await p.locator("#pcli .an-tq [data-a=concluir]").count() === 1 && /1 tarefa aberta/.test(await p.locator("#pcli .an-cnt").innerText()));
+  conf("6b · a tarefa fica dentro da anotação que a criou (F1383)", await p.locator("#pcli .an-fixa .an-tq", { hasText: "Pedir o CNIS" }).count() === 1 && (await p.locator("#pcli .pa-lista").innerText()).split("Pedir o CNIS").length === 2);   // F1386 · uma única vez
+  await p.locator("#pcli .an-tq [data-a=reagendar]").click();
+  await p.locator("#pcli .an-tq [data-a=data]", { hasText: "+7" }).click(); await p.waitForTimeout(900);
   const sete = await p.evaluate(() => maisDias(7));
-  conf("6c · Nova data reagenda dentro do painel, sem abrir a tarefa (F1383)", T.andamento_tarefas.filter(t => and && t.andamento_id === and.id).every(t => t.lembrar_em === sete) && await p.locator("#pcli .pcl-tf").count() === 0);
+  conf("6c · Reagendar muda a data dentro do painel, sem abrir a tarefa (F1383)", T.andamento_tarefas.filter(t => and && t.andamento_id === and.id).every(t => t.lembrar_em === sete) && await p.locator("#pcli .pcl-tf").count() === 0);
   conf("6d · o painel tem Adicionar arquivo e o prazo em Para… (F1383)", await p.locator("#pcli .pcl-arq-add").count() === 1);
   conf("7 · depois de criar, o campo volta ao modo Anotação", !(await p.locator("#pcli .pa-tf-op").isVisible()));
-  const nota = p.locator("#pcli .pa-sec .pcl-ult", { hasText: "holerites" });
-  await nota.locator("[data-pc=pa-resp]").click();
-  await nota.locator(".pa-rtx").fill("Holerites recebidos");
-  await nota.locator("[data-pc=pa-resp-ok]").click(); await p.waitForTimeout(800);
+  const nota = p.locator("#pcli .pa-sec .an-nota", { hasText: "holerites" });
+  await nota.locator(".an-lks [data-a=responder]").click();
+  await nota.locator(".an-campo input").fill("Holerites recebidos");
+  await nota.locator("[data-a=enviar]").click(); await p.waitForTimeout(800);
   const r = T.andamentos.find(a => a.texto === "Holerites recebidos");
   conf("8 · Responder grava a resposta ligada à anotação", !!r && r.responde_a === NOTA);
-  conf("9 · a resposta aparece recuada sob a anotação", /Holerites recebidos/.test(await p.locator("#pcli .pa-sec .pcl-ult", { hasText: "holerites na segunda" }).locator(".pa-resp").innerText().catch(()=>"")));
+  conf("9 · a resposta aparece na lista, ligada à anotação", /resposta a|^P/.test(await p.locator("#pcli .pa-sec .an-txt", { hasText: "Holerites recebidos" }).innerText().catch(()=>"")));
 
   // ── grade do celular ──
   const m = await abrir({ width: 390, height: 844 }, true);
