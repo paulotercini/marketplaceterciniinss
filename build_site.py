@@ -25,6 +25,7 @@ OFFICE = {
     "email": "contato@advprev.com",
     "maps_q": "Rua Rui Barbosa 663 Centro Monte Alto SP",
 }
+SITE_URL = "https://paulotercini.github.io/marketplaceterciniinss/"
 GOOGLE_URL = ("https://www.google.com.br/search?sca_esv=c297d454acf6f541&kgmid=/g/11f57hvp23"
               "&q=Advocacia+Previdenci%C3%A1ria+-+Paulo+Roberto+Tercini+Filho")
 
@@ -84,7 +85,22 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 # ---------------- Components ----------------
-def head(title, desc, extra_css):
+def schema_ld():
+    return json.dumps({
+        "@context": "https://schema.org", "@type": "LegalService",
+        "name": "Advocacia Previdenciária — " + OFFICE["advogado"],
+        "url": SITE_URL, "image": SITE_URL + "assets/logo.png", "logo": SITE_URL + "assets/logo.png",
+        "telephone": "+" + OFFICE["tel_link"], "email": OFFICE["email"],
+        "address": {"@type": "PostalAddress", "streetAddress": "Rua Rui Barbosa, 663, Centro",
+                    "addressLocality": "Monte Alto", "addressRegion": "SP", "addressCountry": "BR"},
+        "areaServed": ["Monte Alto", "Vista Alegre do Alto", "Pirangi"],
+        "knowsAbout": "Direito Previdenciário",
+        "founder": {"@type": "Person", "name": OFFICE["advogado"], "jobTitle": "Advogado (" + OFFICE["oab"] + ")"},
+    }, ensure_ascii=False)
+
+def head(title, desc, extra_css, slug="index"):
+    url = SITE_URL if slug == "index" else f"{SITE_URL}{slug}.html"
+    img = SITE_URL + "assets/logo.png"
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -95,6 +111,15 @@ def head(title, desc, extra_css):
 <meta property="og:title" content="{esc(title)}" />
 <meta property="og:description" content="{esc(desc)}" />
 <meta property="og:type" content="website" />
+<meta property="og:url" content="{url}" />
+<meta property="og:image" content="{img}" />
+<meta property="og:locale" content="pt_BR" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="{esc(title)}" />
+<meta name="twitter:description" content="{esc(desc)}" />
+<meta name="twitter:image" content="{img}" />
+<link rel="canonical" href="{url}" />
+<script type="application/ld+json">{schema_ld()}</script>
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -263,7 +288,7 @@ def service_page(page, pages_by_cat):
     </article>
   </div>
 </div>"""
-    return head(f"{page['title']} — Advocacia Previdenciária", page.get("meta_description", ""), "page.css") \
+    return head(f"{page['title']} — Advocacia Previdenciária", page.get("meta_description", ""), "page.css", page["slug"]) \
         + header(pages_by_cat) + body + footer(pages_by_cat)
 
 # ---------------- Home ----------------
@@ -293,7 +318,7 @@ def home_page(pages_by_cat):
   <div class="wrap hero-grid">
     <div class="hero-copy" data-reveal>
       <span class="eyebrow">Advocacia exclusivamente previdenciária</span>
-      <h1>Seus direitos no INSS, tratados <em>sem complicação.</em></h1>
+      <h1>Advogado previdenciário em Monte Alto: seus direitos no INSS, <em>sem complicação.</em></h1>
       <p class="lede">Aposentadoria, auxílios, BPC, pensão e revisões explicados em linguagem simples — com atendimento humano em Monte Alto/SP e on-line para todo o Brasil.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="{wa()}" target="_blank" rel="noopener">Quero saber se tenho direito {ARROW}</a>
@@ -442,7 +467,7 @@ def home_page(pages_by_cat):
     </div>
   </div>
 </section>"""
-    return head("Advocacia Previdenciária — Advogado Previdenciário em Monte Alto/SP",
+    return head("Advogado Previdenciário em Monte Alto/SP | INSS",
                 "Advocacia previdenciária em Monte Alto/SP. Aposentadorias, auxílio-doença, BPC/LOAS, pensão por morte, auxílio-acidente e revisões de benefício junto ao INSS.",
                 "home.css") + header(pages_by_cat) + body + footer(pages_by_cat)
 
@@ -492,7 +517,7 @@ def about_page(pages_by_cat):
     </article>
   </div>
 </div>"""
-    return head("O Escritório — Advocacia Previdenciária", f"Conheça o escritório de {OFFICE['advogado']} ({OFFICE['oab']}), advocacia previdenciária em Monte Alto/SP.", "page.css") \
+    return head("O Escritório — Advocacia Previdenciária", f"Conheça o escritório de {OFFICE['advogado']} ({OFFICE['oab']}), advocacia previdenciária em Monte Alto/SP.", "page.css", "sobre") \
         + header(pages_by_cat) + body + footer(pages_by_cat)
 
 # ---------------- Contato ----------------
@@ -531,7 +556,7 @@ def contact_page(pages_by_cat):
     </div>
   </div>
 </div>"""
-    return head("Contato — Advocacia Previdenciária", f"Telefone, WhatsApp, e-mail e endereço do escritório em Monte Alto/SP.", "page.css") \
+    return head("Contato — Advocacia Previdenciária", f"Telefone, WhatsApp, e-mail e endereço do escritório em Monte Alto/SP.", "page.css", "contato") \
         + header(pages_by_cat) + body + footer(pages_by_cat)
 
 # ---------------- Build ----------------
