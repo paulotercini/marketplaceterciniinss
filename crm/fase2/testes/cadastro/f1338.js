@@ -205,8 +205,9 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   if (!(lH1 && /com Amanda/.test(lH1.sub))) console.log("lH1", JSON.stringify(lH1));
   const nA2 = T.andamentos.length;
   await p.evaluate(() => localStorage.setItem("crm_painel_cli", "1"));   // o painel lateral, desligado sob o webdriver
-  await md.click(); await p.waitForSelector("#pcli .pcl-tf [data-pc=concluir]", { timeout: 4000 }).catch(() => {});
-  await p.click("#pcli .pcl-tf [data-pc=concluir]"); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
+  await md.click(); await p.waitForSelector(`#pcli .pa-tq [data-pc=pa-conc][data-id="${tH1.id}"]`, { timeout: 6000 }).catch(() => {});
+  conf("22b · o nome do cliente no Meu Dia abre o painel completo, com a tarefa dentro das anotações (F1383)", await p.locator("#pcli .pcl-cab").count() === 1 && await p.locator("#pcli .pcl-tf").count() === 0);
+  await p.click(`#pcli .pa-tq [data-pc=pa-conc][data-id="${tH1.id}"]`); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
   const pediuPasso = await p.locator("#modal [data-pcm=resultado]").count() === 1;
   if (await p.locator("#pcm-ok").count()) await p.click("#pcm-ok");
   await p.waitForTimeout(1200); await p.evaluate(() => { localStorage.removeItem("crm_painel_cli"); fecharPainelCli(); });
@@ -220,13 +221,14 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && !T.andamentos.slice(nA2).some(a => /^✔/.test(a.texto)));
   // 36 · a linha do Meu Dia abre o painel em modo tarefa: anotação de origem, Responder e troca de data
   await p.evaluate(() => { localStorage.setItem("crm_painel_cli", "1"); render(); }); await p.waitForTimeout(600);
-  await p.locator(`.md-lin[data-tq="${tH1.id}"] .pzc-t`).click(); await p.waitForSelector("#pcli .pcl-rsp-tx", { timeout: 5000 }).catch(() => {});
-  const temRsp = await p.locator("#pcli .pcl-tf .pcl-rsp-tx").count() === 1;
-  if(!(await p.locator("#pcli .pcl-cal-box").first().isVisible())) await p.locator("#pcli button.pcl-para").first().click();
-  await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(800);
+  await p.locator(`.md-lin[data-tq="${tH1.id}"] .pzc-t`).click(); await p.waitForSelector(`#pcli .pa-tq [data-pc=pa-nd][data-id="${tH1.id}"]`, { timeout: 6000 }).catch(() => {});
+  const temRsp = await p.locator(`#pcli .pa-tq:has([data-id="${tH1.id}"]) [data-pc=pa-resp]`).count() === 1;
+  await p.click(`#pcli .pa-tq [data-pc=pa-nd][data-id="${tH1.id}"]`);
+  await p.locator(`#pcli .pa-tq [data-pc=pa-nd-ok][data-id="${tH1.id}"]`, { hasText: "Amanhã" }).click(); await p.waitForTimeout(900);
   conf("36 · pela linha do Meu Dia o painel traz o Responder e a troca de data vale para as duas linhas", temRsp && tH1.lembrar_em === iso(1) && tH2.lembrar_em === iso(1));
   // 67 · Responder e Concluir: a resposta escrita é a anotação da conclusão, sem o ✔ padrão a mais
   const nA67 = T.andamentos.length;
+  await p.evaluate(([kid, id]) => { fecharPainelCli(); tqAbrir(kid, id); }, [k.id, tH1.id]); await p.waitForSelector("#pcli .pcl-rsp-tx", { timeout: 5000 }).catch(() => {});   // o cartão Prazos e tarefas abre o painel da tarefa
   await p.fill("#pcli .pcl-rsp-tx", "Cliente avisado por telefone.");
   await p.locator("#pcli .pcl-tf [data-pc=concluir]").click(); await p.waitForSelector("#pcm-ok", { timeout: 3000 }).catch(() => {});
   const semRes67 = await p.locator("#modal [data-pcm=resultado]").count() === 0;
@@ -333,8 +335,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const mdRec = await p.evaluate(id => ({ linha: !!document.querySelector(`.md-lin[data-tq="${id}"]`), ok: document.querySelectorAll(`.md-lin .md-ok`).length }), tF2.id);
   let concRec = -1;
   if (mdRec.linha) { await p.evaluate(() => localStorage.setItem("crm_painel_cli", "1")); await p.click(`.md-lin[data-tq="${tF2.id}"]`);
-    await p.waitForSelector("#pcli .pcl-tf", { timeout: 4000 }).catch(() => {});
-    concRec = await p.locator("#pcli .pcl-tf").count() ? await p.locator("#pcli [data-pc=concluir]").count() : -1;
+    await p.waitForSelector(`#pcli .pa-tq[data-tq="${tF2.id}"]`, { timeout: 6000 }).catch(() => {});
+    concRec = await p.locator(`#pcli .pa-tq[data-tq="${tF2.id}"]`).count() ? await p.locator(`#pcli [data-pc=pa-conc][data-id="${tF2.id}"]`).count() : -1;
     await p.evaluate(() => { localStorage.removeItem("crm_painel_cli"); fecharPainelCli(); }); }
   conf("51 · no Meu Dia a recepção não conclui a tarefa de outra pessoa: sem círculo na linha e sem Concluir no painel que ela abre", mdRec.ok === 0 && concRec === 0) || console.log("51", JSON.stringify(mdRec), concRec);
   if (!mdRec.linha) console.log("aviso 51: a linha de Paulo não aparece no Meu Dia da recepção", JSON.stringify(mdRec));
