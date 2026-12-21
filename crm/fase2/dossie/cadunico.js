@@ -1,43 +1,46 @@
-// DOSSIÊ · CADÚNICO (cadunico.dataprev.gov.br, app "Meu CadÚnico") — a ficha
+// DOSSIÊ · CADÚNICO (cadunicocidadao.dataprev.gov.br) — a ficha
 // completa da família, o comprovante de cadastro, membros e renda.
 //
-// Mapeado em 13.10.2026 no código do portal (static/js + config/env.js):
-//   crachá: localStorage "token" (Bearer) + cabeçalho CnasVersao (env.REACT_APP__VERSION)
+// Site refeito e mudado de endereço (o antigo, cadunico.dataprev.gov.br, só avisa). Mapeado de novo em
+// 21.12.2026 no código do portal (assets/*.js + config.json); a API é a mesma, com outra base:
+//   crachá: sessionStorage "auth-data" → {accessToken, userCredentials{cpf, name}}: vale só na ABA em que a pessoa entrou
+//   cabeçalho CnasVersao: 1.36.00, fixo no código do site (1.36.02 nos PDFs, 1.35.00 na renda)
+//   os dois PDFs vêm em JSON, no campo base64PDF
 //   GET pessoa/{cpf}/tipos-perfil                      → [{tipoPerfil{codigo}, numeroFamiliar, identificador…}]
 //   GET pdf/{cpf}/{numeroFamiliar}/exportar-consulta-completa     → a FICHA COMPLETA (PDF)
 //   GET pdf/{numeroFamiliar}/comprovante-cadastro/{identificador}/{cpf}?representanteLegal=false → comprovante
+//   GET renda/pessoa/{id}/povoada (a sem /povoada volta vazia) · pessoa/{id}/informacoes-detalhadas (deficiência, escolaridade)
+//   GET familia/{nf}/endereco e /caracteristicas-domicilio · mensagem/pessoa/{id} (só a lista: abrir a mensagem a marca como lida)
 //   GET familia/{numeroFamiliar}/membros · renda/familia/{numeroFamiliar} · pessoa/{id}/dados-familia → JSON
-// Base: https://cadunico.dataprev.gov.br/transacional/api + /transacional-api/v1/…
+// Base: https://cadunicocidadao.dataprev.gov.br/api + /transacional-api/v1/…
 // Sem captcha nestas chamadas (o reCAPTCHA do portal é só do pré-cadastro).
-// Ainda não rodou numa sessão logada: nome de campo que divergir cai no .txt cru.
+// Conferido em sessão logada em 21.12.2026 (família de uma pessoa): nome de campo que divergir cai no .txt cru.
 (() => {
   if (window !== window.top) return;
   const R = window.DOSSIE_REGRAS, D = window.DOSSIE;
-  const API = 'https://cadunico.dataprev.gov.br/transacional/api/transacional-api/v1/';
+  const API = 'https://cadunicocidadao.dataprev.gov.br/api/transacional-api/v1/';
+  const sessao = () => { try { return JSON.parse(sessionStorage.getItem('auth-data')) || {}; } catch (e) { return {}; } };
 
   window.dossieRodar = async () => {
-    const tok = localStorage.getItem('token');
-    if (!tok || !tok.trim()) { D.faixa('não achei a sessão do CadÚnico — entre com o gov.br e clique de novo', '#B3261E'); return { erro: 'sem sessão' }; }
+    const { accessToken: tok, userCredentials } = sessao(), eu = userCredentials || {};
+    if (!tok) { D.faixa('não achei a sessão do CadÚnico nesta aba — entre com o gov.br e clique de novo', '#B3261E'); return { erro: 'sem sessão' }; }
     const jwt = R.jwt(tok) || {};
     const st = await chrome.storage.local.get(['cliente']);
-    let cpf = String(jwt.sub || jwt.preferred_username || jwt.cpf || '').replace(/\D/g, '');     // gov.br: sub = CPF (13.10.2026)
+    let cpf = String(eu.cpf || jwt.sub || jwt.preferred_username || jwt.cpf || '').replace(/\D/g, '');     // gov.br: sub = CPF (13.10.2026)
     if (cpf.length !== 11) cpf = (st.cliente && st.cliente.cpf) || '';
     if (cpf.length !== 11) { D.faixa('não achei o CPF do cidadão — rode antes o dossiê no Meu INSS', '#B3261E'); return { erro: 'sem cpf' }; }
-    const cliente = st.cliente && st.cliente.cpf === cpf ? st.cliente : { cpf, nome: jwt.name || jwt.nome || '' };
-    // o cabeçalho CnasVersao é obrigatório (sem ele o perfil volta vazio, 13.10.2026).
-    // A extensão não enxerga o window.env da página: lê a versão do config/env.js do portal
-    let versao = '';
-    try { versao = ((await (await fetch('/config/env.js?t=' + Date.now())).text()).match(/REACT_APP__VERSION:\s*'([^']+)'/) || [])[1] || ''; } catch (e) {}
-    if (!versao) { D.faixa('não consegui ler a versão do CadÚnico (config/env.js) — tente de novo', '#B3261E'); return { erro: 'sem versão' }; }
-    const cab = { Accept: 'application/json', 'Content-Type': 'application/json', CnasVersao: versao, Authorization: 'Bearer ' + tok };
-    // o token vale 10 min e o próprio site o renova no localStorage (13.10.2026):
+    const cliente = st.cliente && st.cliente.cpf === cpf ? st.cliente : { cpf, nome: eu.name || jwt.name || jwt.nome || '' };
+    // o cabeçalho CnasVersao é obrigatório (sem ele o perfil volta vazio, 13.10.2026)
+    const cab = { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok };
+    const versao = caminho => caminho.startsWith('pdf/') ? '1.36.02' : caminho.startsWith('renda/') ? '1.35.00' : '1.36.00';
     // num 401, relê o token e tenta uma vez mais
     // a pausa de 1,2 s corre junto com a gravação (R.filaDePedidos)
     const fila = R.filaDePedidos(D.pausa);
     const pedir = caminho => fila(1200, async () => {
+      cab.CnasVersao = versao(caminho);
       let r = await fetch(API + caminho, { headers: cab });
       if (r.status === 401) {
-        cab.Authorization = 'Bearer ' + (localStorage.getItem('token') || tok);
+        cab.Authorization = 'Bearer ' + (sessao().accessToken || tok);
         await D.pausa(800);
         r = await fetch(API + caminho, { headers: cab });
       }
@@ -69,10 +72,10 @@
     }
 
     D.faixa('CadÚnico: lendo o perfil…');
-    // o perfil decide tudo: 401 é o token de 10 min vencido (não "sem família")
+    // o perfil decide tudo: 401 é o token vencido (não "sem família")
     const rp = await pedir(`pessoa/${cpf}/tipos-perfil`);
     if (rp.status === 401 || rp.status === 403) {
-      D.faixa('a sessão do CadÚnico venceu (o token dura 10 min) — saia, entre de novo com o gov.br e clique logo em seguida', '#B3261E');
+      D.faixa('a sessão do CadÚnico venceu — saia, entre de novo com o gov.br e clique logo em seguida', '#B3261E');
       return { erro: 'sessão vencida' };
     }
     if (!rp.ok && rp.status !== 204) {
@@ -87,7 +90,7 @@
     for (let i = 0; !perfis.length && i < 2; i++) {
       D.faixa('CadÚnico: perfil vazio, conferindo de novo…');
       await D.pausa(2500);
-      cab.Authorization = 'Bearer ' + (localStorage.getItem('token') || tok);
+      cab.Authorization = 'Bearer ' + (sessao().accessToken || tok);
       const r2 = await pedir(`pessoa/${cpf}/tipos-perfil`);
       if (r2.ok || r2.status === 204) perfis = await lerPerfis(r2);
     }
@@ -115,16 +118,20 @@
         const fim = new Date().toISOString().slice(0, 7).replace('-', '');
         const membros = await json(`familia/${nf}/membros`), renda = await json(`renda/familia/${nf}`);
         const extra = {
-          extrato: await json(`extrato/${nf}?tipoPerfil=${tp}&cpf=${cpf}&tipoConsulta=0&dataInicial=200401&dataFinal=${fim}`),
-          tipos: await json(`extrato/tiposBeneficiosDisponiveis/${nf}?tipoPerfil=${tp}&cpf=${cpf}`),
+          extrato: await json(`extrato/${nf}?nuFamilia=${nf}&tipoPerfil=${tp}&cpf=${cpf}&tipoConsulta=0&dataInicial=200401&dataFinal=${fim}`),
+          tipos: await json(`extrato/tiposBeneficiosDisponiveis/${nf}?nuFamilia=${nf}&tipoPerfil=${tp}&cpf=${cpf}`),
           consignacoes: await json(`extrato/consignacoes/${nf}?tipoPerfil=${tp}&cpf=${cpf}`),
-          pendencias: await json(`familia/${idPessoa}/pendencias-ocorrencias/${nf}`),
+          pendencias: await json(`familia/${idPessoa}/pendencias-ocorrencias${rl ? '-rl' : ''}/${nf}`),
           info: await json(`familia/${nf}/informacoes-detalhadas`),
-          rendas: {},
+          endereco: await json(`familia/${nf}/endereco`),
+          domicilio: await json(`familia/${nf}/caracteristicas-domicilio`),
+          mensagens: await json(rl ? `mensagem/representante-legal/${nf}` : `mensagem/pessoa/${idPessoa}`),
+          rendas: {}, pessoas: {},
         };
         for (const i of ((membros && membros.integranteFamiliaDTOs) || [])) {
           const id = i.identificador; if (id == null) continue;
-          extra.rendas[String(id)] = { renda: await json(`renda/pessoa/${id}?nuFamiliar=${nf}&nuCpf=${cpf}`), trabalho: await json(`renda/pessoa/trabalho-renda/${id}`) };
+          extra.rendas[String(id)] = { renda: await json(`renda/pessoa/${id}/povoada?nuFamiliar=${nf}&nuCpf=${cpf}`), trabalho: await json(`renda/pessoa/trabalho-renda/${id}`) };
+          extra.pessoas[String(id)] = await json(`pessoa/${id}/informacoes-detalhadas`);
         }
         const t = R.textoCadunico(p, membros, renda, extra);
         familias.push(t.familia);
