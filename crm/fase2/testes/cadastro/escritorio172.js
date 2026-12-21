@@ -47,7 +47,7 @@ const SUPA = "https://ficticio.supabase.co";
     return abrirFicha(cli); }, CLI_VAZIO);
   await p.waitForSelector("#ad-anot", { state: "attached" });
   const v = await p.evaluate(() => ({ sub: subCad, menu: [...[...document.querySelectorAll(".sub-menu")].find(m => /Identificação/.test(m.textContent)).querySelectorAll("button")].map(b => b.textContent.trim()),
-    feed: document.querySelector(".ad-q-anot").textContent }));
+    feed: document.querySelector(".ad-q-anot").textContent + [...document.querySelectorAll(".ad-q-anot .an-fl [title]")].map(x => x.title).join(" ") }));
   conf("sem caso e com anotações do To Do, a ficha abre na Análise de Direito", v.sub === "direito" && v.menu.some(x => /^Análise de Direito/.test(x)));
   conf("a anotação do To Do aparece ali, com quem e quando", /carteira de trabalho/.test(v.feed) && /Amanda/.test(v.feed));
   await p.fill("#ad-anot", "Ligou perguntando do BPC; explicado o prazo.");

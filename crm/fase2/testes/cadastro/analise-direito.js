@@ -106,7 +106,7 @@ FIX.lembretes = [{ id: "l0000000-0000-0000-0000-00000000f481", cliente_id: CLI_C
   conf("a explicação de rodapé saiu da tela",
     !(await p.evaluate(() => /memória do escritório para a próxima conversa/.test(document.querySelector('.painel[data-p="0"]').textContent))));
   conf("a anotação antiga do To Do aparece, com a data original",
-    await p.evaluate(() => [...document.querySelectorAll(".mov-txt")]
+    await p.evaluate(() => [...document.querySelectorAll(".anots .an-fl")]
       .some(x => /aposenta por pontos em 2025/.test(x.textContent))));
 
   // 4) "→ virar análise" pré-preenche o formulário

@@ -58,7 +58,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.click("#btn-processos"); await p.click("#menu-processos .mp-pc"); await p.waitForTimeout(500);
 
   const bloco = await p.$eval(".pc-notas", e => e.textContent).catch(() => "");
-  conf("o quadro do caso em formação tem o bloco das anotações do To Do", /Anotações do Microsoft To Do \(2\)/.test(bloco));
+  conf("o quadro do caso em formação tem o bloco das anotações do To Do", /Anotações \(2\)/.test(bloco));
   conf("o bloco traz o texto das anotações", /CTPS antiga/.test(bloco) && /aposentar por idade/.test(bloco));
   conf("a mais recente vem primeiro", bloco.indexOf("CTPS antiga") < bloco.indexOf("aposentar por idade"));
   await p.screenshot({ path: path.join(OUT, "a-aba.png") });
@@ -75,7 +75,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "b-proc.png") });
 
   const html = await p.evaluate(i => conversaAtendimento(D.cliPorId.get(i)), A);
-  conf("as anotações do atendimento mostram o bloco do To Do", /Do Microsoft To Do \(2\)/.test(html) && /CTPS antiga/.test(html));
+  conf("as anotações do atendimento mostram o bloco do To Do", /Anotações do atendimento \(2\)/.test(html) && /CTPS antiga/.test(html));
   conf("nenhum andamento foi gravado", T.andamentos.length === antes);
   conf("sem erro na página", erros.length === 0);
   if (erros.length) console.log(erros);

@@ -766,7 +766,7 @@ function painelTriagemFicha(c, ks){
       <div style="margin-top:4px">Espécie: ${especie ? `<span class="chip ben">${esc(especie)}</span>` : `<span class="meio-sub">não informada</span>`}
         ${fam?`<span class="tri-especie meio-sub">· ${fam.pontos.length} pontos próprios de <b>${esc(fam.rot)}</b> entram na triagem${
           fam.ferramenta?` · <a class="tri-ferr" href="${fam.ferramenta[1]}" target="_blank" rel="noopener">${esc(fam.ferramenta[0])} ↗</a>`:""}</span>`:""}</div>
-      ${balcao.map(n=>`<div style="margin-top:4px">“${esc(n.texto)}” <span class="meio-sub">— ${esc(n.quem||"?")}, ${esc(fmtTS(n.em))}</span></div>`).join("")}
+      ${balcao.length ? anHtmlFicha("tri-"+c.id, c, ()=>anDeLista(anDaFicha(c).slice(-3))) : ""}
       ${/* F24 · a porta: quando o CASO ainda não diz a espécie, quem atende
            responde — ou declara que não sabe, e ficam só os passos padrão. */""}
       ${doCaso ? "" : `

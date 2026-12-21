@@ -1499,7 +1499,6 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .adr-sub{font-size:12px;color:var(--cinza)}
 .adr-verif{margin:0;font-size:13px;color:var(--cinza)}.adr-verif.venceu b{color:var(--venc,var(--p-vermelho-19))}
 .ad-q-anot textarea{border:1px solid var(--borda);border-radius:8px;padding:8px 10px;font:14px var(--f-ui,inherit);resize:vertical}
-.ad-q-anot .ad-feed{margin-top:0}
 .adr-anteriores{display:flex;flex-direction:column;gap:4px}
 .adr-form-grupo{border-top:1px dashed var(--borda);margin-top:10px;padding-top:8px;display:flex;flex-direction:column;gap:6px}
 .adr-form-tit{font-size:12px;font-weight:600;color:var(--cinza-claro)}
@@ -1688,12 +1687,8 @@ html[data-tema="v10"] button.cli-st.alarme{background:var(--p-vermelho-2);color:
 .atend-conversa{margin:16px 0 0;border:1px solid var(--borda);border-radius:12px;background:var(--p-branco);padding:10px 14px}
 .atend-conversa summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .atend-conv-corpo{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.atend-nota{margin:0;font-size:13px;line-height:1.5;border-left:3px solid var(--p-laranja-7);padding-left:10px}
 /* F283b · as anotações em cartões separados, com o autor e a data no alto; o campo de escrever maior */
 .atend-bloco{border-top:1px solid var(--p-cinza-2);padding-top:10px}.atend-bloco h4{margin:0 0 8px;font-size:13px;color:var(--p-cinza-26)}
-.atend-notas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.atend-notas .atend-nota{border:1px solid var(--p-cinza-2);border-left:4px solid var(--p-petroleo-12);border-radius:8px;padding:8px 10px;background:var(--p-branco)}
-.atend-nota-cab{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:2px}.atend-nota-txt{white-space:pre-wrap;overflow-wrap:anywhere}
 .atend-atalhos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.atend-atalhos .adr-bt{flex:1 1 40%;min-height:32px;padding:4px 8px;font-size:12px}.atend-atalhos .adr-bt:last-child{flex-basis:100%}.atend-atalhos .adr-bt[disabled]{opacity:.45;cursor:not-allowed}
 #atend-nota{min-height:130px;flex-basis:100%}
 .pa-prob li .pp-corpo{display:flex;flex-direction:column;gap:2px;min-width:0}.pa-prob li .pp-corpo small{margin:0}

@@ -94,11 +94,8 @@ function painelDireito(c){
       <div class="rotulo-caso">Anotações antigas do To Do (lista Aposentadorias Futuras)</div>
       <p class="meio-sub">O que você anotava para lembrar no futuro. "→ virar análise" traz a anotação
         para cá, já com a data original.</p>
-      <ul class="mov-lista" style="margin-top:4px">${notas.map(n=>`<li>
-        <span class="mov-data">${n.data?fmt(n.data):"—"}</span>
-        <span class="mov-txt">${n.inicial&&n.inicial!=="?"?`<b>${esc(n.inicial)}:</b> `:""}${esc(n.texto||"")}</span>
-        <button class="btn-mini" onclick="notaViraAnalise('${n.lembId}',${n.i})" title="→ virar análise"><span aria-hidden="true">→ Analisar</span><span class="sr-only">→ virar análise</span></button>
-      </li>`).join("")}</ul></div>`:""}
+      ${anHtml("dirt-"+c.id, ()=>anDeLista(notas.map(n=>({em:n.data, quem:n.inicial && n.inicial!=="?" ? "ini:"+n.inicial : "To Do", texto:n.texto,
+        mais:`<div class="an-m"><button type="button" class="an-gb" onclick="notaViraAnalise('${n.lembId}',${n.i})" title="→ virar análise"><span aria-hidden="true">→ Analisar</span><span class="sr-only">→ virar análise</span></button></div>`}))), {casos:[], dias:AN_DIAS})}</div>`:""}
     ${atend ? "</details>" : ""}
   </div>`;
 }

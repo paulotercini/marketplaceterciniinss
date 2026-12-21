@@ -431,9 +431,7 @@ function caixaConsideracoes(c){
     <div class="form-linha" style="justify-content:flex-end"><button type="button" class="adr-bt adr-primario" onclick="addConsideracao('${c.id}')" title="Adicionar consideração">Adicionar<span class="sr-only"> consideração</span></button></div></section>`;
 }
 function listaConsideracoes(c){
-  const cs = consideracoesDe(c);
-  return `<section class="adx-sec adx-lado-cons"><h3>Considerações</h3>${cs.length ? `<ol class="adx-hist">${cs.slice().reverse().map(x=>
-    `<li><span class="mono">${esc(fmtBarra(String(x.em).slice(0,10)))}</span> <b>${esc(x.quem||"")}</b> ${esc(x.texto)}</li>`).join("")}</ol>` : `<p class="meio-sub">Nenhuma ainda.</p>`}</section>`;
+  return `<section class="adx-sec adx-lado-cons"><h3>Considerações</h3>${anHtml("cons-"+c.id, ()=>anDeLista(consideracoesDe(c)), {casos:[], dias:AN_DIAS, vazio:"Nenhuma ainda."})}</section>`;
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F217 · ANÁLISE POR BENEFÍCIO: o que se marca no Primeiro atendimento abre

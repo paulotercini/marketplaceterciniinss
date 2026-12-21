@@ -165,6 +165,7 @@ FIX.documentos_beneficio = [...FIX.documentos_beneficio,
     await p.evaluate(() => { const q = [...document.querySelectorAll('[data-p="0"] .rotulo-caso')]
         .find(r => /Pendências em aberto/.test(r.textContent));
       return q && /\(1\)/.test(q.textContent); }));
+  await p.click('.painel[data-p="0"] .anots [data-a=anteriores]');   // F1389 · a lista abre nos 3 últimos dias
   conf("a nota resolvida ganha o selo verde na lista",
     await p.evaluate(() => /resolvida/.test([...document.querySelectorAll('[data-p="0"] .chip.verde')]
       .map(x => x.textContent).join(" "))));

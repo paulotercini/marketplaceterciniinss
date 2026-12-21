@@ -128,7 +128,7 @@ FIX.casos[0] = { ...FIX.casos[0], beneficio: "Apos. Tempo de Contribuição" };
   // repintarFicha fecha o <details> de novo; innerText de conteúdo oculto
   // devolve vazio — o que existe no DOM se lê por textContent
   conf("e aparece na tela com quem registrou",
-    /sobrinho/.test(await p.evaluate(() => (document.querySelector(".reg-avulso") || {}).textContent || "")));
+    /sobrinho/.test(await p.evaluate(() => (document.querySelector(".anots[data-an^='reg-']") || {}).textContent || "")));
 
   // ── 4. o aviso de provável revisão ──────────────────────────────────────
   const semMarca = await p.evaluate(caso =>

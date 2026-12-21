@@ -684,7 +684,7 @@ function painelPA(c, ks){
     ${semDz ? `<section class="pa-sem-dz" aria-label="Sem dossiê">
       <p><b>O dossiê ainda não foi baixado.</b> Os quadros nascem quando a extensão trouxer os documentos dos portais com o gov.br do cliente. Até lá, escolha o benefício abaixo e siga para a Análise de Direito.</p>
       ${previusLinha(c)}
-      ${(ns=>ns.length ? `<div class="pa-relato"><span class="meio-sub">O que a recepção registrou</span>${ns.map(n=>`<p><b>${esc(n.quem||"")}</b> <span class="meio-sub">${n.em?esc(fmtTS(n.em)):""}</span> ${esc(String(n.texto||"").slice(0,1500))}</p>`).join("")}</div>` : "")(((c.campos||{}).atendimento||[]).slice(-3))}
+      ${(ns=>ns.length ? `<div class="pa-relato"><span class="meio-sub">O que a recepção registrou</span>${anHtmlFicha("rel-"+c.id, c, ()=>anDeLista(anDaFicha(c).slice(-3)))}</div>` : "")(anDaFicha(c))}
     </section>` : `${tp ? tp.trilha : ""}
     ${grupos.map(g=>`<div class="tp-passo" data-passo="${g.id}"${oculto(g.id)}>${g.qs.map(q=>quadro(q, ++nq)).join("")}</div>`).join("")}`}
     <section class="paq paq-escolha${tp ? " tp-passo" : ""}" id="paq-escolha" data-passo="escolha"${oculto("escolha")} aria-labelledby="paq-t-escolha">
@@ -1198,14 +1198,11 @@ function conteudoAposFuturas(c){
   const pcs = precasosDe(c).filter(p=>p.so_lembrete), cp = c.campos||{};
   const notasPc = pcs.length ? (cp.atendimento||[]) : [];
   const casosAF = (D.casosDoCliente.get(c.id)||[]).filter(k=>(D.lembretes||[]).some(l=>l.origem_caso===k.id && l.ativo!==false) || k.fase==="aposentadoria_futura");
-  const andsK = k => (D._andsFicha||[]).filter(a=>a.caso_id===k.id).sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em))).slice(0,8);
-  const li = (q, quem, txt) => `<li><span class="mov-data">${q ? fmt(String(q).slice(0,10)) : "—"}</span><span class="mov-txt">${quem ? `<b>${esc(quem)}:</b> ` : ""}${esc(txt||"")}</span></li>`;
-  const nomeDe = id => ((D.colPorId.get(id)||{}).nome||"").split(" ")[0];
   const blocoNotas = notasPc.length || casosAF.length ? `<section class="af-notas"><h4>Anotações</h4>
     ${notasPc.length ? `<div class="rotulo-caso">Do pré-caso que virou aposentadoria futura${pcs[0].especie ? ` · ${esc(pcs[0].especie)}` : ""}</div>
-      <ul class="mov-lista">${notasPc.slice().reverse().map(n=>li(n.em, n.quem, n.texto)).join("")}</ul>` : ""}
+      ${anHtmlFicha("afp-"+c.id, c, ()=>anDeLista(anDaFicha(c)))}` : ""}
     ${casosAF.map(k=>`<div class="rotulo-caso">Do caso ${esc(tituloCaso(k))}${k.fase==="encerrado" ? " (encerrado)" : ""}</div>
-      <ul class="mov-lista">${andsK(k).map(a=>li(a.criado_em, nomeDe(a.autor_id), a.texto)).join("") || `<li class="meio-sub">sem anotações carregadas</li>`}</ul>`).join("")}
+      ${anHtml("afk-"+k.id, ()=>(D._andsFicha||[]).filter(a=>a.caso_id===k.id), {casos:[k.id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso."})}`).join("")}
   </section>` : "";
   return `<h3 style="margin:0 0 8px">Aposentadorias futuras de ${esc(String(c.nome||"").split(" ")[0])}</h3>
     ${blocoNotas}<section class="af-todo"><h4>Do Microsoft To Do</h4>${painelLembretes(c, true)}</section>`;

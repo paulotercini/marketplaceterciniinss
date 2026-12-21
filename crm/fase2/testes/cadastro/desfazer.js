@@ -162,13 +162,13 @@ FIX.lembretes = [{ id: "lb000000-0000-0000-0000-000000000001", cliente_id: CLI_V
   // ── 5. anotação e registro do próprio autor ─────────────────────────────
   await p.evaluate(() => repintarFicha());
   await p.waitForTimeout(400);
-  conf("a MINHA anotação tem o ×; a da colega não",
+  conf("a MINHA anotação tem o Apagar no ⋯; a da colega não",
     await p.evaluate(() => {
-      const lis = [...document.querySelectorAll(".caixa-atend .mov-lista li")];
+      const lis = [...document.querySelectorAll(".caixa-atend .an-nota")];
       const minha = lis.find(li => /Minha anotação/.test(li.innerText));
       const dela = lis.find(li => /outra pessoa/.test(li.innerText));
-      return minha && minha.querySelector("button[onclick^='apagarNota']")
-        && dela && !dela.querySelector("button[onclick^='apagarNota']");
+      return minha && minha.querySelector("button[onclick*='apagarNota']")
+        && dela && !dela.querySelector("button[onclick*='apagarNota']");
     }));
   escritos.length = 0;
   await p.evaluate(cli => apagarNotaAtendimento(cli, 0), CLI_VAZIO);

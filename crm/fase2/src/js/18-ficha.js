@@ -110,11 +110,6 @@ function renderCardsApos(){
 function painelLembretes(c, naJanela){
   const ls = lembretesDo(c.id).sort((a,b)=>(a.proximo_em||"9999")<(b.proximo_em||"9999")?-1:1);
   const apos = aposDoCliente(c);
-  // F30 · atendimento resolvido em LEMBRETE: as anotações vêm morar aqui —
-  // a mesa do atendimento se recolheu, mas o que foi conversado não some
-  const pcsL = precasosDe(c);
-  const notasAt = ((c.campos||{}).atendimento||[]);
-  const notasAqui = (!pcsL.some(p=>!p.so_lembrete) && pcsL.some(p=>p.so_lembrete)) ? notasAt : [];
   const linha = l=>{
     const resp = D.colPorId.get(l.responsavel_id);
     const venc = l.proximo_em && l.proximo_em<=hoje();
@@ -152,15 +147,9 @@ function painelLembretes(c, naJanela){
            o que é andamento de verdade e transfere para um caso */""}
       ${(d.anotacoes||[]).length?`<div style="margin-top:6px;border-top:1px dashed var(--borda);padding-top:6px">
         <div class="meio-sub" style="margin-bottom:3px">anotações do To Do: o que for andamento de verdade, transfira para um caso:</div>
-        <ul class="mov-lista">
-          ${(d.anotacoes||[]).map((a,i)=>`<li>
-            <span class="mov-data">${a.data?fmt(a.data):"—"}</span>
-            <span class="mov-txt">${a.inicial&&a.inicial!=="?"?`<b>${esc(a.inicial)}:</b> `:""}${esc(a.texto||"")}</span>
-            ${a.caso_id?`<span class="chip neutro" title="esta anotação já foi copiada para os andamentos">✔ no caso</span>`
-              :`<button class="btn-mini" onclick="anotacaoViraAndamento('${l.id}',${i})"
-                  title="copia esta anotação para a linha do tempo de um caso do cliente (com a data original)">→ andamento</button>`}
-          </li>`).join("")}
-        </ul></div>`:""}
+        ${anHtml("lb-"+l.id, ()=>anDeLista((d.anotacoes||[]).map((a, i)=>({em:a.data, quem:a.inicial && a.inicial!=="?" ? "ini:"+a.inicial : "To Do", texto:a.texto,
+          mais:a.caso_id ? `<div class="an-m"><span class="chip neutro" title="esta anotação já foi copiada para os andamentos">✔ no caso</span></div>`
+            : `<div class="an-m"><button type="button" class="an-gb" onclick="anotacaoViraAndamento('${l.id}',${i})" title="copia esta anotação para a linha do tempo de um caso do cliente (com a data original)">→ andamento</button></div>`}))), {casos:[], dias:AN_DIAS})}</div>`:""}
     </div>`;
   };
   // o quadro da aposentadoria provável vive AQUI (08.98): é aviso de data que
@@ -170,13 +159,6 @@ function painelLembretes(c, naJanela){
   // tudo o que não é data que chega ficou de fora para a página não pesar.
   // F278 · na janela do quadro Aposentadoria, a aposentadoria provável já está no quadro e as anotações no alto da janela
   return `${naJanela ? "" : `<div class="apos-faixa" style="justify-content:flex-start">${caixaApos(c)}${caixaDossie(c)}</div>`}
-    ${notasAqui.length && !naJanela?`<div class="caso" style="border-left:3px solid var(--verde)">
-      <div class="rotulo-caso">Anotações do atendimento que virou lembrete</div>
-      <ul class="mov-lista" style="margin-top:4px">${notasAqui.slice().reverse().map(n=>`<li>
-        <span class="mov-data">${n.em?fmt(n.em.slice(0,10)):"—"}</span>
-        <span class="mov-txt">${n.importante?"⭐ ":""}${n.urgente?"🔥 ":""}${
-          n.quem?`<b>${esc(n.quem)}:</b> `:""}${esc(n.texto||"")}</span></li>`).join("")}
-      </ul></div>`:""}
     ${ls.map(linha).join("") || `<p class="meio-sub">Nenhum lembrete ativo. É o lugar do
       "avisar de tempos em tempos": contribuição do INSS, cadastro para renovar, retomar contato.</p>`}
     ${/* o formulário era uma parede de seis campos, sempre aberta, entre os
@@ -1053,11 +1035,12 @@ function feedTriagem(c, ks){
   for(const g of Object.values(grupos)) g.sort((a,b)=>b.ts-a.ts);
   return grupos;
 }
+const andsDoDireito = c => (D._andsFicha||[]).filter(a=>{ const k=D.casoPorId.get(a.caso_id);
+  return k && k.cliente_id===c.id && a.texto && (k.fase==="escritorio" || /^⚖️ Análise/.test(a.texto)); });
 function feedAnotacoes(c){
   // F172 · junto das anotações do cadastro, os andamentos dos casos que ainda
   // estão na fase Escritório (a lista 🙋 Escritório do To Do de antes da 08.99)
-  const doEscr = (D._andsFicha||[]).filter(a=>{ const k=D.casoPorId.get(a.caso_id);
-      return k && k.cliente_id===c.id && a.texto && (k.fase==="escritorio" || /^⚖️ Análise/.test(a.texto)); })
+  const doEscr = andsDoDireito(c)
     .map(a=>({ts: Date.parse(a.criado_em)||0, texto: a.texto, em: a.criado_em,
       quem: ((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0]}));
   return [...((c.campos||{}).atendimento||[])
@@ -1072,7 +1055,7 @@ function feedAnotacoes(c){
 function notasSemRepeticao(notas){
   const norm = t => String(t||"").replace(/\s+/g," ").trim();
   const dia = n => String(n.em||"").slice(0,10);
-  return notas.filter((n,i)=>{ const t=norm(n.texto); if(!t) return true;
+  return notas.filter((n,i)=>{ const t=norm(n.texto); if(!t || n.ref) return true;   // F1389 · a resposta ("Ok") nunca é versão de outra
     return !notas.some((m,j)=>{ if(j===i || dia(m)!==dia(n) || (m.quem||"")!==(n.quem||"")) return false;
       const u=norm(m.texto); return u.length>t.length ? u.startsWith(t) : (u===t && j<i); }); });
 }
@@ -1136,7 +1119,7 @@ function quadroTriagemDireito(c, ks){
 // Escritório do To Do) ficam aqui, e se anota daqui mesmo. F174 · o quadro
 // chama-se Andamentos e tem âncora (#ad-anotar) para o "Novo andamento".
 function quadroAndamentos(c){
-  const anot = notasSemRepeticao(feedAnotacoes(c));
+  const linhas = () => anJuntar(andsDoDireito(c), anDaFicha(c));   // F1389 · componente único
   return `<section class="adr-card ad-q-anot" id="ad-anotar" aria-labelledby="adr-t-anot">
       <h2 class="adr-h" id="adr-t-anot">Andamentos</h2>
       <label for="ad-anot" class="sr-so">Novo andamento</label>
@@ -1144,7 +1127,7 @@ function quadroAndamentos(c){
       <textarea id="ad-anot" rows="2" placeholder="Novo andamento" oninput="sugerirRetorno('ad-anot','ad-anot-sug','${c.id}')"
         onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();anotarNoDireito('${c.id}');}"></textarea>
       <button type="button" class="btn-mini forte adr-bt adr-primario" style="align-self:flex-end" onclick="anotarNoDireito('${c.id}')">Anotar</button>
-      ${anot.length ? `<ul class="ad-feed">${anot.map(f=>`<li class="anot">${esc(f.texto)}<span class="ad-quem">${f.quem?esc(f.quem):"—"}${f.em?` · ${esc(fmt(f.em))}`:""}</span></li>`).join("")}</ul>`
+      ${linhas().length ? anHtmlFicha("dir-"+c.id, c, linhas, {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.fase==="escritorio").map(k=>k.id)})
         : (kc=>kc ? `<p class="meio-sub" style="margin:0">As anotações do caso ficam na aba Casos. <button type="button" class="adr-link" onclick="irAoCaso('${kc.id}')" title="Abrir o caso">Abrir<span class="sr-only"> o caso</span></button></p>`
           : `<p class="meio-sub" style="margin:0">nenhuma anotação ainda</p>`)((D.casosDoCliente.get(c.id)||[]).find(k=>!k.pre_caso && k.fase!=="encerrado"))}
     </section>`;
