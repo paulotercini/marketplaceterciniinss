@@ -8663,7 +8663,7 @@ body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{di
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.26</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.27</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -14387,8 +14387,8 @@ let _pcli = null;   // {el, cliId, casos, sel}
 // no navegador automatizado as provas antigas esperam a linha estendida; o painel liga com crm_painel_cli = 1
 const pcliLigado = () => !navigator.webdriver || (()=>{ try{ return localStorage.getItem("crm_painel_cli")==="1"; }catch(e){ return false; } })();
 function abrirPainelCli(el){
-  // F1338 · a tarefa do CRM aberta pela linha de uma lista vem com a anotação de origem e o Responder, como pelo cartão
-  if(el.dataset.tq && el.dataset.casos && !el._semTq) return void tqAbrirPorTarefa(el).then(ok=>{ if(!ok){ el._semTq = 1; abrirPainelCli(el); } });
+  // F1383 · o nome do cliente na lista abre o painel completo (dados, prazo, atribuição, arquivos e anotações com as tarefas dentro);
+  // apenas o cartão Prazos e tarefas abre o painel só da tarefa (pedido do Paulo, 20.12.2026, 23h32)
   // F685 · o painel não abre sobre a ficha de outro cliente: a ficha aberta fecha e a lista volta à largura inteira
   if(clienteAberto) fecharFicha(false);
   fecharExt(); _ext = null; clearTimeout(el._ult); esconderUltAnot();
@@ -14626,8 +14626,8 @@ function pclTqHtml(k, r){
   const venc = r.lembrar_em < hoje(), quem = [...new Set(r.quem||[])], au = D.colPorId.get(quem[0]);
   const pediu = r.atribuido_por && !quem.includes(r.atribuido_por) ? ` · pedida por ${esc(nome(r.atribuido_por))}` : "";
   const at = `data-caso="${k.id}" data-id="${r.id}"`, nd = g && reagendavel(tqItem(k, r));
-  return `<div class="pa-tq${venc ? " venc" : ""}">${au ? `<span class="pcl-au" style="--av:${au.cor}" title="${esc(au.nome.split(" ")[0])}">${esc(au.inicial||au.nome[0])}</span>` : ""}<span class="ae-cab"><span class="pa-dt${venc ? " venc" : ""}">${venc ? "Venceu" : "Até"} ${fmtBarra(r.lembrar_em).slice(0,5)}</span>${quem.length===1 && quem[0]===eu.id ? "Sua tarefa" : `Tarefa de ${esc(quem.map(nome).join(" e "))}`}${pediu}</span><span class="pa-txt">${esc(r.desc||"Tarefa")}</span>`
-    + `<div class="pa-ac">${g ? `<button type="button" class="btn-mini forte" data-pc="pa-conc" ${at}>Concluir</button>` : ""}${nd ? `<button type="button" class="pa-lk" data-pc="pa-nd" ${at} aria-expanded="false">Nova data</button>` : ""}${g && r.andamento_id ? `<button type="button" class="pa-lk" data-pc="pa-resp" data-caso="${k.id}" data-id="${r.andamento_id}" aria-expanded="false">Responder</button>` : ""}</div>`
+  return `<div class="pa-tq${venc ? " venc" : ""}" data-tq="${r.id}">${au ? `<span class="pcl-au" style="--av:${au.cor}" title="${esc(au.nome.split(" ")[0])}">${esc(au.inicial||au.nome[0])}</span>` : ""}<span class="ae-cab"><span class="pa-dt${venc ? " venc" : ""}">${venc ? "Venceu" : "Até"} ${fmtBarra(r.lembrar_em).slice(0,5)}</span>${quem.length===1 && quem[0]===eu.id ? "Sua tarefa" : `Tarefa de ${esc(quem.map(nome).join(" e "))}`}${pediu}</span><span class="pa-txt">${esc(r.desc||"Tarefa")}</span>`
+    + `<div class="pa-ac">${g && (quem.includes(eu.id) || !soAnotacao() && !r.repetir) ? `<button type="button" class="btn-mini forte" data-pc="pa-conc" ${at}>Concluir</button>` : ""}${nd ? `<button type="button" class="pa-lk" data-pc="pa-nd" ${at} aria-expanded="false">Nova data</button>` : ""}${g && r.andamento_id ? `<button type="button" class="pa-lk" data-pc="pa-resp" data-caso="${k.id}" data-id="${r.andamento_id}" aria-expanded="false">Responder</button>` : ""}</div>`
     + (nd ? `<div class="pa-nd" hidden><div class="pcl-dias">${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7", maisDias(7)]].map(([rot, x])=>`<button type="button" class="esp-it" data-pc="pa-nd-ok" ${at} data-data="${x}" title="${fmtBarra(x)}">${rot}</button>`).join("")}<input type="date" class="pa-nd-dt" min="${hoje()}" aria-label="Outra data" onchange="if(this.value>=hoje())pclTqReagendar(document.getElementById('pcli'),'${k.id}','${r.id}',this.value)"></div></div>` : "") + `</div>`;
 }
 async function pclTqReagendar(p, casoId, id, d){
@@ -68568,16 +68568,6 @@ function tqAbrir(casoId, id, el){
   fecharExt(); _ext = null;
   _pcli = {el:el||document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", abriu:true, volta:document.activeElement, tq:{it, r, casoId, a:r.andamentos||null}};
   pcliMontar(); setTimeout(armarVoltar, 0);
-}
-// F1338 · a linha do Meu Dia (ou de outra lista) com tarefa do CRM abre o painel em modo tarefa; false se a tarefa não está mais aberta
-async function tqAbrirPorTarefa(el){
-  const casoId = el.dataset.casos, k = D.casoPorId.get(casoId); if(!k) return false;
-  if(!(_TQ.get(casoId)?.abertas || []).some(x=>(x.ids||[]).includes(el.dataset.tq))) await tqCarregar(k);
-  const r = (_TQ.get(casoId)?.abertas || []).find(x=>(x.ids||[]).includes(el.dataset.tq));
-  if(!r || r.soTodo) return false;
-  if(clienteAberto) fecharFicha(false);
-  clearTimeout(el._ult); esconderUltAnot();
-  tqAbrir(casoId, r.id, el); return true;
 }
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 // marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])

@@ -247,16 +247,6 @@ function tqAbrir(casoId, id, el){
   _pcli = {el:el||document.createElement("div"), cliId:k.cliente_id, casos:casoId, sel:"", abriu:true, volta:document.activeElement, tq:{it, r, casoId, a:r.andamentos||null}};
   pcliMontar(); setTimeout(armarVoltar, 0);
 }
-// F1338 · a linha do Meu Dia (ou de outra lista) com tarefa do CRM abre o painel em modo tarefa; false se a tarefa não está mais aberta
-async function tqAbrirPorTarefa(el){
-  const casoId = el.dataset.casos, k = D.casoPorId.get(casoId); if(!k) return false;
-  if(!(_TQ.get(casoId)?.abertas || []).some(x=>(x.ids||[]).includes(el.dataset.tq))) await tqCarregar(k);
-  const r = (_TQ.get(casoId)?.abertas || []).find(x=>(x.ids||[]).includes(el.dataset.tq));
-  if(!r || r.soTodo) return false;
-  if(clienteAberto) fecharFicha(false);
-  clearTimeout(el._ult); esconderUltAnot();
-  tqAbrir(casoId, r.id, el); return true;
-}
 function tqFeitas(casoId){ const q = _TQ.get(casoId); if(q){ q.verFeitas = !q.verFeitas; tqDesenhar(casoId); } }
 // marca no texto a data da tarefa ou do prazo (14/12, 14/12/2026 ou o carimbo [PRAZO 14.12.2026])
 function tqMarcar(texto, iso){
