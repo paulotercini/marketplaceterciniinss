@@ -119,7 +119,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const lt = p.locator(".tq .tq-it");
   conf("6 · a linha do Microsoft To Do abre pelo clique", await lt.count() === 1 && /To Do/.test(await lt.innerText()) && /tqAbrir/.test(await lt.getAttribute("onclick")));
   await abre(lt);
-  conf("6 · o clique mostra o painel com a data do To Do e o Reagendar", await p.locator("#pcli").isVisible() && (await p.locator("#pcli .pcl-venc").first().innerText()).includes(br(4))
+  conf("6 · o clique mostra o painel com a data do To Do e o Reagendar", await p.locator("#pcli").isVisible() && (await p.locator("#pcli .pcl-para").first().innerText()).includes(br(4))
     && /Prazo do Microsoft To Do/.test(await p.locator("#pcli .pcl-tipo").innerText()) && await p.locator("#pcli .pcl-dias:not(.pa-sec .pcl-dias)").count() === 1);
   await p.locator("#pcli .pcl-x").click(); await p.waitForTimeout(200);
   await reagendar(p, p.locator(".tq .tq-it").first(), iso(7));

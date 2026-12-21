@@ -4204,8 +4204,8 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
-#pcli .pcl-outra{display:none}
-@media (max-width:760px){#pcli .pcl-outra{display:inline-block}#pcli:not(.pcl-cal-on) .mcal{display:none}#pcli.pcl-cal-on .pcl-outra{background:var(--pr,var(--p-petroleo-12));color:var(--p-branco)}}
+/* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
+#pcli .pcl-outra{display:inline-block}#pcli:not(.pcl-cal-on) .mcal{display:none}#pcli.pcl-cal-on .pcl-outra{background:var(--pr,var(--p-petroleo-12));color:var(--p-branco)}
 #pcli .mcal-g button{height:32px;aspect-ratio:auto;padding:0}
 #pcli .pcl-dica{font-size:12px;color:var(--p-cinza-26);margin:8px 0 0}
 #pcli .pcl-fim{display:flex;justify-content:flex-end;margin-top:8px}
@@ -5478,7 +5478,8 @@ html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)
 #pcli .pa-sec :is(.pa-cont,.pa-dt){font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid var(--borda,var(--p-cinza-2));border-radius:4px;padding:1px 6px;color:var(--p-cinza-35);white-space:nowrap}
 #pcli .pa-sec h3 .pa-cont{color:var(--p-ambar-12);border-color:var(--p-ambar-7);background:var(--p-ambar-4)}
 #pcli .pa-sec .pa-dt.venc{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
-#pcli .pa-sec .pa-modo{margin-bottom:8px}
+#pcli .pa-sec .pa-modo{display:inline-flex}
+#pcli .pa-sec:not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
 #pcli .pa-sec .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
 #pcli .pa-sec.modo-tf .pa-modo .esp-it.on,#pcli .pa-sec .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
 #pcli .pa-sec .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
@@ -5504,6 +5505,39 @@ html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .pa-sec .pa-ac{disp
 /* F1382 · grade do celular: o cartão abre só a sua parte; "Pedir à IA" cabe no botão; o ⋯ dos atalhos não cobre os cartões */
 html[data-tema="v10"] .app.celular [data-cel-so] .painel[data-p="2"] :is(.cx-topo,.cx-fio,.rs5,.ia-barra,.caso-esq,.menu-andamentos){display:none!important}
 html[data-tema="v10"] .pedir-ia > summary{width:auto}
-body:has(.app.celular [data-cel-aba="inicio"]) #fab-juntos{display:none!important}
+body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{display:none!important}
+/* F1384 · painel aberto pela tarefa: o calendário fica à vista; blocos Prazo, Atribuída a */
+#pcli .pcl-tf-bl{margin-top:12px;padding-top:12px;border-top:1px solid var(--p-cinza-2)}
+#pcli .pcl-tf-bl .pcl-tf-rot{margin:0 0 8px;font-weight:600}
+#pcli .pcl-tf-cli{margin:8px 0 0;font-size:13px;color:var(--cinza)}
+/* F1383 · ⋯ da anotação no canto direito, apenas para o autor: Editar e Apagar */
+.db-autor:has(.db-mais){display:flex;align-items:center;gap:4px}
+.db-mais{margin-left:auto;position:relative}
+.db-mais>summary{list-style:none;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--cinza);font-size:16px;line-height:1}
+.db-mais>summary::-webkit-details-marker{display:none}
+.db-mais>summary:hover,.db-mais[open]>summary{background:var(--p-cinza-2)}
+.db-mais-m{position:absolute;right:0;top:34px;z-index:var(--z-flutuante);display:flex;flex-direction:column;min-width:120px;padding:4px;background:var(--p-branco);border:1px solid var(--borda);border-radius:8px;box-shadow:0 6px 16px color-mix(in srgb,var(--p-cinza-44) 20%,transparent)}
+.db-mais-m button{background:none;border:0;text-align:left;padding:8px 10px;min-height:32px;border-radius:6px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+.db-mais-m button:hover{background:var(--p-cinza-2)}
+.app.celular .db-mais>summary{width:44px;height:44px}
+.app.celular .db-mais-m button{min-height:44px}
+/* F1383 · Arquivos no painel lateral */
+#pcli .pcl-arq-it{display:block;width:100%;text-align:left;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:var(--texto);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pcli .pcl-arq-it:hover{text-decoration:underline}
+#pcli .pcl-arq-add{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:var(--cinza);cursor:pointer}
+#pcli .pcl-arq-add:hover{color:var(--texto)}
+.app.celular #pcli :is(.pcl-arq-it,.pcl-arq-add){min-height:44px}
+/* F1383 · prazo "Para Amanhã" como no To Do; o clique abre os atalhos e o calendário */
+#pcli:not(.pcl-cal-on) .pcl-cal-box{display:none}
+#pcli .pcl-cal-box{margin-top:8px}
+#pcli .pcl-para{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--azul);cursor:pointer}
+#pcli p.pcl-para{cursor:default;color:inherit;margin:0}
+#pcli .pcl-para.venc{color:var(--p-vermelho-23)}
+#pcli button.pcl-para:hover{text-decoration:underline}
+.app.celular #pcli button.pcl-para{min-height:44px}
+/* F1383 · a tarefa dentro da anotação */
+#pcli .pa-tqn .pa-tq{margin-top:8px}
+#pcli .pa-nd{margin-top:8px}
+#pcli .pa-nd .pa-nd-dt{font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--borda);border-radius:6px}
 </style>
 </head>
