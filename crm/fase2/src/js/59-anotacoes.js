@@ -194,7 +194,7 @@ const anCientes = ns => { const c = [...new Set(ns.flatMap(n=>n.cientes))]; retu
 // as respostas da tarefa aberta contam no selo da anotação
 function anSelo(ns){
   const ls = ns.flatMap(n=>[n, ...n.tfs.filter(t=>!t.feita).flatMap(t=>t.resps)]), nv = ls.filter(anNova);
-  return (nv.length ? `<span class="an-selo nova" data-novas="${esc(nv.map(n=>n.id).join(","))}">Nova</span>` : "") + (ls.some(n=>n.menciona) ? `<span class="an-selo">Menciona você</span>` : "");
+  return (nv.length ? `<span class="an-selo an-nv" data-novas="${esc(nv.map(n=>n.id).join(","))}">Nova</span>` : "") + (ls.some(n=>n.menciona) ? `<span class="an-selo">Menciona você</span>` : "");
 }
 // registro automático sem tarefa: uma linha cinza, que abre no clique
 const anAuto = (n, o) => `<details class="an-auto" ${anAt(n)}><summary><span class="an-cab">${esc(anDia(anD(n.em)))}</span><span class="an-au1">${esc(n.texto.split("\n")[0])}</span></summary>${anFala({autor:n.autor, em:n.em, texto:n.texto})}</details>`;

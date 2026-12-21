@@ -5493,7 +5493,7 @@ html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outli
 .an-nota{padding:12px 0 4px;border-top:1px solid var(--borda)}
 .anots>.an-nota:first-child{border-top:0;padding-top:4px}
 .an-nc{display:flex;align-items:center;gap:8px;min-height:24px}.an-cab{font-size:12px;color:var(--cinza);font-variant-numeric:tabular-nums}
-.an-selo{font-size:12px;font-weight:500;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 6px}.an-selo.nova{color:var(--branco);background:var(--texto);border-color:var(--texto)}
+.an-selo{font-size:12px;font-weight:500;color:var(--cinza);border:1px solid var(--borda);border-radius:4px;padding:0 6px}.an-selo.an-nv{color:var(--branco);background:var(--texto);border-color:var(--texto)}
 .an-txt{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .an-txt.an-cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
 .an-avf,.an-avm{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 2px;border-radius:4px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
