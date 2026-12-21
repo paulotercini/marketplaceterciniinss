@@ -291,3 +291,24 @@ test('comoPdf: no JSON do CadÚnico vale o base64PDF, mesmo com o QR code maior'
   const u8 = R.comoPdf(new TextEncoder().encode(JSON.stringify({ base64PDF: b('%PDF-1.4 x'), base64QRCode: b('PNG'.repeat(50)), integrantes: [] })));
   assert.equal(Buffer.from(u8).toString(), '%PDF-1.4 x');
 });
+
+test('CadÚnico novo: benefício do INSS da renda povoada, Bolsa Família sem valor, deficiência, endereço e mensagens', () => {
+  const { familia, texto } = R.textoCadunico({ numeroFamiliar: 1 },
+    { integranteFamiliaDTOs: [{ identificador: 7, pessoaDadosCadastroDTO: { nomePessoa: 'MARIA' } }] }, [],
+    { extrato: [202601, 202602].map(c => ({ tipoExtrato: { codigo: 1, nome: 'PAB' }, siglaTipoBeneficio: 'CR', numeroCompetencia: c })),
+      consignacoes: [{ descricaoSituacao: 'Encerrado', inicioDesconto: '202211', fimDesconto: '202410', totalParcelas: 24, valorParcela: 160 }],
+      endereco: { nomeTipologradouro: 'RUA', nomeTituloLogradouro: '', nomeLogradouro: 'DAS FLORES', numeroLogradouro: '10', localidade: 'CENTRO', municipio: 'MONTE ALTO', uf: 'SP', cepLogradouro: '15910000' },
+      domicilio: { quantidadeComodos: 4, possuiAguaCanalizada: { codigo: 1, nome: 'Sim' } },
+      mensagens: [{ tituloMensagem: 'AVERIGUAÇÃO CADASTRAL', dataMensagem: '2024-02-02T10:00:00' }],
+      pessoas: { 7: { pessoaDeficienciaDTO: { pessoaTemDeficiencia: { codigo: 1, nome: 'Sim' }, deficiencias: 'Física', cuidadosPermanentesTerceiros: '' }, pessoaEscolaridadeDTO: { cursoMaisElevadoQueFrequentou: { nome: 'Fundamental' } } } },
+      rendas: { 7: { renda: { possuiAlgumaRemuneracao: true, rendasBeneficios: { total: 0, beneficios: null }, remuneracaoUltimoMes: { total: 1412 }, rendasOutrasFontes: { total: 0, beneficios: null },
+        beneficios: [{ nb: 123, especie: { codigo: 31, descricao: 'AUXILIO' }, dataInicioPagamento: '2024-04-04', valorTotalRemuneracoesPovoadas: 5318.53 }] } } } });
+  assert.match(texto, /Bolsa Família \(PAB\) · 01\/2026 a 02\/2026 \(2 mês\/meses\) · valor não informado pelo portal/);
+  assert.match(texto, /Benefício INSS NB 123 · AUXILIO · R\$ 5\.318,53 no período de 12 meses · início 04\/04\/2024/);
+  assert.match(texto, /Remuneração do último mês: R\$ 1\.412,00/);
+  assert.match(texto, /MARIA · deficiência: SIM \(Física\) · escolaridade: Fundamental/);
+  assert.match(texto, /Encerrado · 11\/2022 a 10\/2024 · 24 parcelas de R\$ 160,00/);
+  assert.match(texto, /ENDEREÇO NO CADASTRO: RUA DAS FLORES 10, CENTRO, MONTE ALTO\/SP, CEP 15910000/);
+  assert.match(texto, /02\/02\/2024 · AVERIGUAÇÃO CADASTRAL/);
+  assert.equal(familia.renda_cnis[0].outras_fontes, false); assert.equal(familia.membros[0].deficiencia, true);
+});

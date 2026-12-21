@@ -302,15 +302,26 @@
     const comp = c => { const s = String(c || ''); return /^\d{6}$/.test(s) ? `${s.slice(4)}/${s.slice(0, 4)}` : (s.match(/^(\d{4})-(\d{2})/) ? `${s.slice(5, 7)}/${s.slice(0, 4)}` : s || '-'); };
     const pagos = {};
     for (const e of [].concat(x.extrato || [])) {
-      const k = `${nome(e.tipoExtrato) || '?'} · ${e.nomeEspecie || '?'} · ${e.nomeBeneficiario || ''}`.trim();
+      const k = `${nome(e.tipoExtrato) || '?'} · ${e.nomeEspecie || ''} · ${e.nomeBeneficiario || ''}`;
       const g = pagos[k] || (pagos[k] = { tipo: nome(e.tipoExtrato) || null, especie: e.nomeEspecie || null, beneficiario: e.nomeBeneficiario || null, competencias: [], valores: [] });
       g.competencias.push(String(e.numeroCompetencia || '')); g.valores.push(e.valorBeneficio);
     }
     familia.beneficios_pagos = Object.values(pagos).map(g => { const cs = g.competencias.filter(Boolean).sort(); return { tipo: g.tipo, especie: g.especie, beneficiario: g.beneficiario,
-      primeira_competencia: cs[0] || null, ultima_competencia: cs[cs.length - 1] || null, meses: cs.length, valor_ultimo: g.valores[0] ?? null }; });
+      primeira_competencia: cs[0] || null, ultima_competencia: cs[cs.length - 1] || null, meses: cs.length, valor_ultimo: g.valores.find(v => v != null) ?? null }; });
     const ts = x.tipos && x.tipos.tarifaSocialEnergiaEletrica;
     familia.tarifa_social_energia = ts ? { competencia: String(ts.numeroCompetencia || ''), desconto: ts.valorDesconto ?? null } : null;
     familia.consignacoes = [].concat(x.consignacoes || []).length;
+    const temDef = d => !!d && (d.pessoaTemDeficiencia || {}).codigo === 1 || /^sim$/i.test(nome(d && d.pessoaTemDeficiencia));
+    for (const m of integrantes) {
+      const d = (x.pessoas || {})[m.id || ''], pd = d && d.pessoaDeficienciaDTO;
+      if (!pd) continue;
+      m.deficiencia = temDef(pd); m.deficiencias = nome(pd.deficiencias) || null; m.cuidados_de_terceiros = nome(pd.cuidadosPermanentesTerceiros) || null;
+      m.escolaridade = nome((d.pessoaEscolaridadeDTO || {}).cursoMaisElevadoQueFrequentou) || null;
+    }
+    const en = x.endereco;
+    familia.endereco = en && en.nomeLogradouro ? [[en.nomeTipologradouro, en.nomeTituloLogradouro, en.nomeLogradouro, en.numeroLogradouro].filter(Boolean).join(' '),
+      en.localidade, [en.municipio, en.uf].filter(Boolean).join('/'), en.cepLogradouro && `CEP ${en.cepLogradouro}`].filter(Boolean).join(', ') : null;
+    familia.mensagens = [].concat(x.mensagens || []).filter(m => m && m.tituloMensagem).map(m => ({ data: String(m.dataMensagem || '').slice(0, 10), titulo: m.tituloMensagem }));
     familia.pendencias_detalhe = x.pendencias ? { familia: [].concat(x.pendencias.pendenciasOcorrenciasFamilia || []).length, pessoas: [].concat(x.pendencias.pendenciasOcorrenciasPessoas || []).length } : null;
     const desp = x.info && x.info.familiaDespesaDTO;
     familia.despesas = desp ? Object.fromEntries(Object.entries(desp).map(([k, v]) => [k.replace(/^valorDespesas/, '').toLowerCase(), v])) : null;
@@ -320,28 +331,37 @@
       if (!r) continue;
       const rb = (r.renda && r.renda.rendasBeneficios) || {};
       familia.renda_cnis.push({ nome: m.nome, possui_remuneracao: r.renda ? !!r.renda.possuiAlgumaRemuneracao : null, competencia_referencia: (r.renda && r.renda.competenciaReferencia) || null,
-        beneficios_inss: [].concat(rb.beneficios || []).map(b => ({ nb: b.nb ? String(b.nb) : null, especie: nome(b.especie), valor: b.valor ?? null, dib: b.dataInicioPagamento || null })),
-        total_beneficios: rb.total ?? null, remuneracao_ultimo_mes: r.renda && r.renda.remuneracaoUltimoMes ? (r.renda.remuneracaoUltimoMes.valor ?? r.renda.remuneracaoUltimoMes) : null,
-        seguro_desemprego: !!(r.renda && r.renda.rendasSeguroDesemprego), outras_fontes: !!(r.renda && r.renda.rendasOutrasFontes),
+        beneficios_inss: [].concat(rb.beneficios || (r.renda && r.renda.beneficios) || []).map(b => ({ nb: b.nb ? String(b.nb) : null, especie: nome(b.especie), valor: b.valor ?? null, total_12_meses: b.valorTotalRemuneracoesPovoadas ?? null, dib: b.dataInicioPagamento || null })),
+        total_beneficios: rb.total ?? null, remuneracao_ultimo_mes: r.renda && r.renda.remuneracaoUltimoMes ? (r.renda.remuneracaoUltimoMes.total ?? r.renda.remuneracaoUltimoMes.valor ?? r.renda.remuneracaoUltimoMes) : null,
+        seguro_desemprego: !!(r.renda && r.renda.rendasSeguroDesemprego), outras_fontes: !!(r.renda && r.renda.rendasOutrasFontes && r.renda.rendasOutrasFontes.total !== 0),
         declarado: r.trabalho ? { trabalhou_semana_anterior: nome(r.trabalho.trabalhouSemanaAnteriorAEntrevista) || null, remuneracao_mes_anterior: r.trabalho.remuneracaoTrabalhoMesAnteriorEntrevista ?? null,
           aposentadoria_pensao_bpc: r.trabalho.valorAposentadoriaPensaoBpcLoas ?? null, seguro_desemprego: r.trabalho.valorSeguroDesemprego ?? null, pensao_alimenticia: r.trabalho.valorPensaoAlimenticia ?? null, outras: r.trabalho.outrasRendas ?? null } : null });
     }
     if (familia.beneficios_pagos.length) {
       linhas.push('', 'BENEFÍCIOS PAGOS (extrato do portal)');
-      for (const b of familia.beneficios_pagos) linhas.push(`  ${b.tipo} · ${b.especie}${b.beneficiario ? ' · ' + b.beneficiario : ''} · ${comp(b.primeira_competencia)} a ${comp(b.ultima_competencia)} (${b.meses} mês/meses) · último ${brl(b.valor_ultimo)}`);
+      for (const b of familia.beneficios_pagos) linhas.push(`  ${[b.tipo === 'PAB' ? 'Bolsa Família (PAB)' : b.tipo, b.especie, b.beneficiario].filter(Boolean).join(' · ')} · ${comp(b.primeira_competencia)} a ${comp(b.ultima_competencia)} (${b.meses} mês/meses) · ${b.valor_ultimo == null ? 'valor não informado pelo portal' : `último ${brl(b.valor_ultimo)}`}`);
     } else if (x.extrato) linhas.push('', 'BENEFÍCIOS PAGOS (extrato do portal): nenhum no período consultado');
     if (familia.tarifa_social_energia) linhas.push(`  Tarifa Social de Energia Elétrica: desconto ${brl(familia.tarifa_social_energia.desconto)} (competência ${comp(familia.tarifa_social_energia.competencia)})`);
     if (x.consignacoes) linhas.push(`  Consignações no benefício: ${familia.consignacoes}`);
+    for (const c of [].concat(x.consignacoes || [])) linhas.push(`    ${c.descricaoSituacao || '-'} · ${comp(c.inicioDesconto)} a ${comp(c.fimDesconto)} · ${c.totalParcelas ?? '?'} parcelas de ${brl(c.valorParcela)}`);
     if (familia.renda_cnis.length) {
       linhas.push('', 'RENDA POR INTEGRANTE (CNIS, via CadÚnico)');
       for (const r of familia.renda_cnis) {
         linhas.push(`  ${r.nome} · referência ${comp(r.competencia_referencia)} · ${r.possui_remuneracao ? 'tem remuneração/benefício' : 'sem remuneração'}`);
-        for (const b of r.beneficios_inss) linhas.push(`    Benefício INSS NB ${b.nb || '?'} · ${b.especie || '?'} · ${brl(b.valor)} · início ${dBr(b.dib)}`);
+        for (const b of r.beneficios_inss) linhas.push(`    Benefício INSS NB ${b.nb || '?'} · ${b.especie || '?'} · ${b.valor == null && b.total_12_meses != null ? `${brl(b.total_12_meses)} no período de 12 meses` : brl(b.valor)} · início ${dBr(b.dib)}`);
         if (r.remuneracao_ultimo_mes != null && typeof r.remuneracao_ultimo_mes !== 'object') linhas.push(`    Remuneração do último mês: ${brl(r.remuneracao_ultimo_mes)}`);
         if (r.seguro_desemprego) linhas.push('    Tem seguro-desemprego no período');
         if (r.declarado) linhas.push(`    Declarado no CadÚnico: trabalho mês anterior ${brl(r.declarado.remuneracao_mes_anterior)} · aposentadoria/pensão/BPC ${brl(r.declarado.aposentadoria_pensao_bpc)} · SD ${brl(r.declarado.seguro_desemprego)} · pensão alimentícia ${brl(r.declarado.pensao_alimenticia)} · outras ${brl(r.declarado.outras)}`);
       }
     }
+    const comDef = integrantes.filter(m => m.deficiencia !== undefined);
+    if (comDef.length) {
+      linhas.push('', 'DEFICIÊNCIA E ESCOLARIDADE (declaradas no CadÚnico)');
+      for (const m of comDef) linhas.push(`  ${m.nome} · deficiência: ${m.deficiencia ? `SIM${m.deficiencias ? ` (${m.deficiencias})` : ''}${m.cuidados_de_terceiros ? ` · cuidados permanentes de terceiros: ${m.cuidados_de_terceiros}` : ''}` : 'não'} · escolaridade: ${m.escolaridade || '-'}`);
+    }
+    if (familia.endereco) linhas.push('', `ENDEREÇO NO CADASTRO: ${familia.endereco}`);
+    if (x.domicilio) linhas.push('MORADIA: ' + Object.entries(x.domicilio).filter(([, v]) => v != null).map(([k, v]) => `${k.replace(/^tipo|Domicilio$/g, '').replace(/([A-Z])/g, ' $1').trim().toLowerCase()}: ${nome(v)}`).join(' · '));
+    if (familia.mensagens.length) linhas.push('', 'MENSAGENS DO PORTAL (abra no site para ler)', ...familia.mensagens.map(m => `  ${dBr(m.data)} · ${m.titulo}`));
     if (familia.pendencias_detalhe) linhas.push('', `PENDÊNCIAS: ${familia.pendencias_detalhe.familia} da família, ${familia.pendencias_detalhe.pessoas} de pessoas`);
     if (familia.despesas) linhas.push('', 'DESPESAS DECLARADAS: ' + Object.entries(familia.despesas).map(([k, v]) => `${k} ${brl(v)}`).join(' · '));
     linhas.push('', '--- dados brutos do portal ---', JSON.stringify({ perfil, membros, renda, extra: x }, null, 2));

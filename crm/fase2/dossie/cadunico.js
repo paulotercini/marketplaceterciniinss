@@ -9,10 +9,12 @@
 //   GET pessoa/{cpf}/tipos-perfil                      → [{tipoPerfil{codigo}, numeroFamiliar, identificador…}]
 //   GET pdf/{cpf}/{numeroFamiliar}/exportar-consulta-completa     → a FICHA COMPLETA (PDF)
 //   GET pdf/{numeroFamiliar}/comprovante-cadastro/{identificador}/{cpf}?representanteLegal=false → comprovante
+//   GET renda/pessoa/{id}/povoada (a sem /povoada volta vazia) · pessoa/{id}/informacoes-detalhadas (deficiência, escolaridade)
+//   GET familia/{nf}/endereco e /caracteristicas-domicilio · mensagem/pessoa/{id} (só a lista: abrir a mensagem a marca como lida)
 //   GET familia/{numeroFamiliar}/membros · renda/familia/{numeroFamiliar} · pessoa/{id}/dados-familia → JSON
 // Base: https://cadunicocidadao.dataprev.gov.br/api + /transacional-api/v1/…
 // Sem captcha nestas chamadas (o reCAPTCHA do portal é só do pré-cadastro).
-// O site novo ainda não rodou numa sessão logada: nome de campo que divergir cai no .txt cru.
+// Conferido em sessão logada em 21.12.2026 (família de uma pessoa): nome de campo que divergir cai no .txt cru.
 (() => {
   if (window !== window.top) return;
   const R = window.DOSSIE_REGRAS, D = window.DOSSIE;
@@ -121,11 +123,15 @@
           consignacoes: await json(`extrato/consignacoes/${nf}?tipoPerfil=${tp}&cpf=${cpf}`),
           pendencias: await json(`familia/${idPessoa}/pendencias-ocorrencias${rl ? '-rl' : ''}/${nf}`),
           info: await json(`familia/${nf}/informacoes-detalhadas`),
-          rendas: {},
+          endereco: await json(`familia/${nf}/endereco`),
+          domicilio: await json(`familia/${nf}/caracteristicas-domicilio`),
+          mensagens: await json(rl ? `mensagem/representante-legal/${nf}` : `mensagem/pessoa/${idPessoa}`),
+          rendas: {}, pessoas: {},
         };
         for (const i of ((membros && membros.integranteFamiliaDTOs) || [])) {
           const id = i.identificador; if (id == null) continue;
-          extra.rendas[String(id)] = { renda: await json(`renda/pessoa/${id}?nuFamiliar=${nf}&nuCpf=${cpf}`), trabalho: await json(`renda/pessoa/trabalho-renda/${id}`) };
+          extra.rendas[String(id)] = { renda: await json(`renda/pessoa/${id}/povoada?nuFamiliar=${nf}&nuCpf=${cpf}`), trabalho: await json(`renda/pessoa/trabalho-renda/${id}`) };
+          extra.pessoas[String(id)] = await json(`pessoa/${id}/informacoes-detalhadas`);
         }
         const t = R.textoCadunico(p, membros, renda, extra);
         familias.push(t.familia);
