@@ -45,6 +45,8 @@ const tCR = { id: id("t"), andamento_id: aCR.id, caso_id: k1.id, colaborador_id:
 T.andamento_tarefas.push(tCR);
 
 const ok = [];
+// espera o resultado em vez de um tempo fixo: com a máquina carregada, 600 ms não bastam
+const espera = async f => { for (let i = 0; i < 60; i++) { if (await f().catch(() => false)) return true; await new Promise(r => setTimeout(r, 200)); } return false; };
 const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
 
 (async () => {
@@ -109,8 +111,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator("#pcli button.pcl-para").click(); await p.locator("#pcli [data-pc=dia]", { hasText: "Amanhã" }).click(); await p.waitForTimeout(600);
   const amanha = await p.evaluate(() => proxDiaUtil(somaDias(hoje(), 1)));
   conf("3 · Amanhã grava a nova data na tarefa", tCR.lembrar_em === amanha);
-  conf("3 · o painel e o cartão mostram a nova data", /Para Amanhã/.test(await p.locator("#pcli .pcl-tf-bl .pcl-para").first().innerText())
-    && (await linha(tCR.id).locator(".tq-dia").innerText()).replace(/\s+/g, "").startsWith(amanha.slice(8, 10)) && await p.locator("#pcli .pcl-tf-bl .pcl-para.venc").count() === 0);
+  conf("3 · o painel e o cartão mostram a nova data", await espera(async () => /Para Amanhã/.test(await p.locator("#pcli .pcl-tf-bl .pcl-para").first().innerText())
+    && (await linha(tCR.id).locator(".tq-dia").innerText()).replace(/\s+/g, "").startsWith(amanha.slice(8, 10)) && await p.locator("#pcli .pcl-tf-bl .pcl-para.venc").count() === 0));
 
   // 4 · outra data pelo calendário à vista no cartão da tarefa (F1384)
   const alvo = await p.evaluate(() => maisDias(10));
@@ -137,7 +139,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("7 · o painel fecha e a linha sai das pendentes", !(await p.locator("#pcli").count()) && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tCR.id}"]`).count() === 0);
   await p.locator(".tq-rod .tq-link").click(); await p.waitForTimeout(200);
   await p.locator(`.tq-it.tq-feita[data-tq="${tCR.id}"] .tq-ok.feito`).click(); await p.waitForTimeout(600);
-  conf("7 · Desfazer no cartão reabre a tarefa", tCR.concluida_em === null && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tCR.id}"]`).count() === 1);
+  conf("7 · Desfazer no cartão reabre a tarefa", await espera(async () => tCR.concluida_em === null && await p.locator(`.tq-it:not(.tq-feita)[data-tq="${tCR.id}"]`).count() === 1));
 
   // 8 · prazo fatal: o Responder conclui pelo registro do cumprimento
   const lFat = p.locator(".tq .tq-it", { hasText: "Prazo fatal" });
