@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 const AN_DIAS = 3, AN_RESPS = 3, AN_CINZA = "#6B7070";
 const _AN = new Map();      // chave da lista -> {linhas:()=>[andamento], o}
-const _anLim = new Map();   // chave -> dias à vista (o "Anteriores" soma 10)
+const _anLim = new Map();   // chave -> dias à vista (o "Ver mais" soma 10)
 const _anRas = new Map();   // campo Responder aberto -> texto; sobrevive ao redesenho da tela
 const _anQuem = new Set();  // tarefas com a troca de atribuição aberta; sobrevive ao redesenho
 const _anRows = new Map();  // id -> andamento à vista, para editar e apagar fora da ficha
@@ -263,9 +263,17 @@ function anBloco(b, o){
     ${corpo}${anCientes(soltas.map(x=>x.n))}${alvo ? anCampo(ch, o, ult.row.lista) : ""}
     ${alvo ? `<div class="an-lks">${anBt("responder", "Responder", "an-lk", _anRas.has(ch) ? " hidden" : "")}${ult.row.lista ? "" : anBt("tarefa", "+ Tarefa", "an-lk")}${minha ? "" : anBt("ok", "Ok", "an-lk")}</div>` : ""}</div>`;
 }
-// o: {casos:[id], dias, vazio, grava(texto, ref), buscar(), temMais, extra()}
+// F1395 · as anotações da equipe dos casos (ids separados por vírgula), da mais nova à mais antiga; null = não carregou
+const anBuscar = (casos, qtd) => api(`/rest/v1/andamentos?select=id,caso_id,responde_a,texto,criado_em,autor_id,origem,origem_id,todo_sync,ao_todo,editado_em,publico,andamentos_lidos(colaborador_id)&caso_id=in.(${casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&limit=${qtd}`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
+// o: {casos:[id], dias, vazio, grava(texto, ref), buscar(), temMais, extra(), tarefa: id da única tarefa a exibir}
 function anCorpo(ch){
-  const {linhas, o} = _AN.get(ch), ks = (o.casos||[]).map(id=>D.casoPorId.get(id)).filter(Boolean), notas = anNotas(linhas(), ks);
+  const {linhas, o} = _AN.get(ch), ks = (o.casos||[]).map(id=>D.casoPorId.get(id)).filter(Boolean);
+  if(o.tarefa){   // F1395 · uma tarefa apenas, com a anotação em que foi escrita
+    const acha = ls => anNotas(ls, ks).find(n=>n.tfs.some(t=>t.id===o.tarefa)), n = acha(linhas()) || acha([]);
+    if(!n) return `<p class="an-vazio">Tarefa concluída.</p>`;
+    n.tfs = n.tfs.filter(t=>t.id===o.tarefa); return anBloco({d:anD(n.em), itens:[n]}, o);
+  }
+  const notas = anNotas(linhas(), ks);
   const fixas = notas.filter(n=>anAbertas(n).length);
   const presas = new Set(fixas.flatMap(anDescende)), dias = new Map(), autos = [];
   for(const n of notas){
@@ -285,7 +293,7 @@ function anCorpo(ch){
     else { corpo += anBloco(b, o); vistos++; }
   }
   const aberto = lim>base;
-  const pe = (fora ? anBt("anteriores", aberto ? `Ver mais ${foraDias ? `${Math.min(10, foraDias)} dias` : ""}` : `Anteriores (${fora})${foraTf ? ` · ${foraTf} ${foraTf===1 ? "tarefa aberta" : "tarefas abertas"}` : ""}<span class="sr-only">: ver anotações anteriores</span>`, "an-gb") : o.temMais ? anBt("buscar", "Ver anotações anteriores")
+  const pe = (fora ? anBt("anteriores", aberto ? `Ver mais ${foraDias ? `${Math.min(10, foraDias)} dias` : ""}` : `Ver mais (${fora})${foraTf ? ` · ${foraTf} ${foraTf===1 ? "tarefa aberta" : "tarefas abertas"}` : ""}<span class="sr-only">: ver anotações anteriores</span>`, "an-gb") : o.temMais ? anBt("buscar", "Ver anotações anteriores")
     : !aberto && o.extra && o.extra() ? anBt("anteriores", `Números<span class="sr-only"> do caso</span>`) : "") + (aberto ? anBt("recolher", "Recolher") : "");
   return (corpo || `<p class="an-vazio">${esc(o.vazio||"Sem anotação da equipe.")}</p>`) + (pe ? `<div class="an-pe">${pe}</div>` : "") + (aberto && o.extra ? o.extra() : "");
 }

@@ -42,6 +42,7 @@ async function tqCarregar(k){
   _TQ.set(k.id, {abertas, feitas, verFeitas:false});
   tqDesenhar(k.id);
   anRefazer(k);   // F1386 · as listas de anotações que mostram o caso acompanham as tarefas
+  zpPrazosPintar(k.cliente_id);   // F1395 · e o cartão Prazos e tarefas do painel do WhatsApp
 }
 
 // F1230 · a data do Microsoft To Do é a da tarefa aberta do caso: com tarefa aberta nessa data, ou com tarefa de anotação de hoje em
@@ -103,7 +104,8 @@ function tqAvatar(id){
 
 // F1342 · a linha no desenho do protótipo aprovado (pedido do Paulo, 17.12.2026): círculo de concluir, caixa do dia, o que fazer em
 // negrito com "pedido por X em dd/mm" embaixo e quem faz à direita; o clique na linha abre a tarefa (Concluir, Data e Responder)
-function tqLinha(casoId, r, feita){
+// F1395 · pw: a linha no painel do WhatsApp {abre, caso, aberto}; r.tipo e r.conta vêm prontos nas datas que não são tarefa
+function tqLinha(casoId, r, feita, pw){
   const fat = r.natureza==="fatal", todo = r.natureza==="todo", k = D.casoPorId.get(casoId);
   const iso = r.lembrar_em, n = iso ? Math.round((new Date(iso+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
   const venc = !feita && n!==null && n<0;
@@ -111,10 +113,10 @@ function tqLinha(casoId, r, feita){
   // as notas do sistema (✔ resultado, ↳) e o próximo passo, que é anotação de outra tarefa, não contam como resposta
   const tfsK = D.tarefasPorCaso.get(casoId) || [];
   const resp = r.andamento_id ? (D._andsFicha||[]).filter(x=>x.responde_a===r.andamento_id && !/^(↳|✔) /.test(x.texto||"") && !tfsK.some(t=>t.andamento_id===x.id)).length : 0;
-  const tipo = fat ? "Prazo fatal" : todo ? "Microsoft To Do" : "Tarefa";
-  const conta = feita ? "concluída" : n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`;
+  const tipo = r.tipo || (fat ? "Prazo fatal" : todo ? "Microsoft To Do" : "Tarefa");
+  const conta = r.conta || (feita ? "concluída" : n===null ? "sem data" : n<0 ? `vencida há ${-n} dia${n<-1?"s":""}` : n===0 ? "hoje" : `em ${n} dia${n>1?"s":""}`);
   const dica = `${tipo} · ${iso ? tqDataLinha(iso)+" · " : ""}${conta}`;
-  const sub = [venc ? `<b class="tq-venc">${conta}</b>` : !feita && n===0 ? `<b class="tq-hj">hoje</b>` : "", (fat || todo) && !String(r.desc||"").includes(tipo) ? `<b class="tq-tipo">${tipo}</b>` : "",
+  const sub = [pw && pw.caso, venc ? `<b class="tq-venc">${conta}</b>` : !feita && n===0 ? `<b class="tq-hj">hoje</b>` : "", (fat || todo || r.tipo) && !String(r.desc||"").includes(tipo) ? `<b class="tq-tipo">${tipo}</b>` : "",
     r.atribuido_por && r.criado_em ? `pedido por ${r.atribuido_por===eu.id ? "você" : esc(nome(r.atribuido_por))} em ${fmtBarra(dataSP(r.criado_em)).slice(0,5)}` : "",
     resp ? `↳ ${resp} resposta${resp>1?"s":""}` : "", r.repetir ? "repete" : ""].filter(Boolean).join(" · ");
   const so = soAnotacao();
@@ -125,11 +127,11 @@ function tqLinha(casoId, r, feita){
   const ini = !feita && iso && (r.criado_em || (r.andamentos||{}).criado_em) ? dataSP(r.criado_em || r.andamentos.criado_em) : null;
   const tot = ini ? Math.max(1, Math.round((new Date(iso+"T12:00:00") - new Date(ini+"T12:00:00")) / 864e5)) : 30;
   const med = feita || n===null ? "" : `<i class="tq-med ${{venc:"tq-med-v", perto:"tq-med-p"}[anCor(iso, fat)] || "tq-med-ok"}" style="--m:${Math.round(Math.min(1, Math.max(.04, 1 - n/tot))*100)}%" aria-hidden="true"></i>`;
-  const abre = feita ? "" : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
-  return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
+  const abre = feita ? "" : pw ? pw.abre : r.soTodo ? `window.open('${escJs(linkTodo(k))}','_blank','noopener')` : `tqAbrir('${casoId}','${r.id}',this)`;
+  return `<div class="tq-it tq-l3${feita?" tq-feita":""}${fat?" pzc-c-fatal":""}${venc?" tq-vencida":""}${!feita && n===0?" tq-hoje":""}${!feita && n!==null && n>0 && n<=3?" tq-urg":""}" data-tq="${r.id}"${abre ? ` onclick="${abre}" title="${pw ? "Ver do que se trata e a atribuição" : r.soTodo ? "Abrir a tarefa no Microsoft To Do" : "Abrir a tarefa"}"` : ""}>
     ${circ}
     <span class="tq-dia${iso?"":" tq-sem"}" title="${esc(dica)}">${iso ? `<b>${iso.slice(8,10)}</b><small>${mesCurtoAno(iso)}</small>` : "<small>sem data</small>"}<span class="sr-only">${esc(dica)}</span></span>
-    ${/* a descrição é o botão da linha (teclado e leitor de tela); o clique em qualquer ponto da linha chega a ela pelo onclick da linha */""}<${abre ? `button type="button"` : "span"} class="tq-dsc"><b title="${esc(r.desc)}">${esc(r.desc)}</b>${sub ? `<small>${sub}</small>` : ""}${med}</${abre ? "button" : "span"}>
+    ${/* a descrição é o botão da linha (teclado e leitor de tela); o clique em qualquer ponto da linha chega a ela pelo onclick da linha */""}<${abre ? `button type="button"${pw ? ` aria-expanded="${!!pw.aberto}"` : ""}` : "span"} class="tq-dsc"><b title="${esc(r.desc)}">${esc(r.desc)}</b>${sub ? `<small>${sub}</small>` : ""}${med}</${abre ? "button" : "span"}>
     <span class="tq-avs">${r.quem.map(tqAvatar).join("")}${!feita && r.ids.length ? `<button type="button" class="tq-imp${r.importante?" on":""}" onclick="event.stopPropagation();tqImportante('${casoId}','${r.id}')" title="${r.importante ? "Importante: clique para tirar" : "Marcar como importante"}" aria-label="Importante" aria-pressed="${!!r.importante}">${IC_ESTRELA}</button>` : ""}</span>
   </div>`;
 }

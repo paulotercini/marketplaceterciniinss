@@ -90,13 +90,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("a data não se repete a cada fala e a fala nova do dia, sem ser resposta, fica sem recuo", dias[0].falas.every(f => !f[2]) && await p.locator(".db-desp .an-dia").first().locator(".an-cab").count() === 1);
   conf("o bloco do To Do com (P): e (A): vira três falas", dias[1].falas.map(f => f[0]).join("") === "APA" && dias[1].falas[2][1] === "Ok." && !dias[1].falas[0][2] && dias[1].falas[1][2] && dias[1].falas[2][2]);
   const ant = p.locator(".db-desp [data-a=anteriores]");
-  conf("Anteriores conta as anotações dos dias fora da vista", /Anteriores \(2\)/.test(await ant.innerText()));
+  conf("Ver mais conta as anotações dos dias fora da vista", /Ver mais \(2\)/.test(await ant.innerText()));
   conf("a hora da fala fica na dica do avatar", /09h10/.test(dias[0].falas[0][3]));
   conf("cada dia tem um Responder (o componente único revoga o F1003)", await p.locator(".db-desp .an-dia .an-lks [data-a=responder]").count() === 3);
   await p.locator(".db-desp").screenshot({ path: path.join(OUT, "conversa.png") });
   await ant.click(); await p.waitForTimeout(300);
   const todos = await ler();
-  conf("Anteriores abre os dias seguintes no próprio cartão", todos.length === 5);
+  conf("Ver mais abre os dias seguintes no próprio cartão", todos.length === 5);
   conf("a inicial (ME) do To Do, de quem não está na equipe do CRM, também abre fala", todos[3].falas.map(f => f[0]).join() === "P,ME,P");
   await ctx.close();
   ({ p, ctx } = await pagina({ viewport: { width: 390, height: 844 }, isMobile: true }, c1, k1));

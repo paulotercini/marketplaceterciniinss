@@ -46,6 +46,7 @@ T.atribuicoes.push({ caso_id: k1b.id, colaborador_id: PAULO });
 and(k1b, 0, "Benefício solicitado, em análise. (000000 - protocolo). (P): Ok.", { autor_id: AMANDA, origem: "todo", criado_em: ts(0, "09:00") });
 const perg = and(k1b, 0, "A cliente pode comparecer em Matão?", { h: "10:00" });
 and(k1b, 0, "Ela prefere Taquaritinga.", { h: "11:00", autor_id: AMANDA, responde_a: perg.id });
+T.zap_conversas.push({ id: "d0000000-0000-4000-8000-000000000001", telefone: "5500000000011", chave: "00000011", nome_perfil: "Cliente Teste", cliente_id: c1b.id, atendente_id: null, status: "aberta", nao_lidas: 0, ultima_em: ts(0), ultimo_texto: "oi" });
 const nTq = and(k1b, -2, "Pedir o CNIS atualizado", { h: "15:00" }), tA = tarefa(nTq, AMANDA, iso(5));
 for(const [n, h, x, q] of [[-2, "16:00", "Pedi pelo Meu INSS", AMANDA], [-1, "09:00", "Certo", PAULO], [-1, "10:00", "Saiu com pendência em 2019", AMANDA], [-1, "11:00", "Vamos corrigir o vínculo", PAULO]]) and(k1b, n, x, { h, autor_id: q, responde_a: nTq.id });
 const nV = and(k1b, -8, "Ligar para a empresa e pedir o PPP", { autor_id: AMANDA }); const tV = tarefa(nV, PAULO, iso(-3), { atribuido_por: AMANDA });
@@ -114,13 +115,16 @@ const FOTOS = process.env.FOTOS;
     await vai("futuras", async () => { await p.evaluate(async i => { await abrirFicha(i); D.cliPorId.get(i).campos.precasos = [{ id: "pc_z", especie: "B41", so_lembrete: true }]; caixa(conteudoAposFuturas(D.cliPorId.get(i))); }, c3.id); await p.waitForTimeout(400); await pega("futuras", "#modal .modal-cx"); await p.evaluate(() => fecharCaixa()); });
     await vai("unidade", async () => { await p.evaluate(i => abrirFicha(i), c4b.id); await p.waitForTimeout(900); await pega("unidade", ".un-notas"); });
     await vai("prazo", async () => { await p.evaluate(async ([c, a]) => { await abrirFicha(c); casoSel = null; abaAtiva = 5; repintarFicha(); }, [c1b.id, nTq.id]); await p.waitForTimeout(500); await p.locator(".pzc-lin[data-data] .pzc-abrir").first().click(); await p.waitForSelector("#painel-prazo.aberto"); await p.waitForTimeout(900); await pega("prazo", "#painel-prazo.aberto, #painel-prazo-esq"); });
+    // F1395 · o painel do cliente no WhatsApp: Fazer anotação abre o campo dentro do cartão do caso
+    await vai("whatsapp", async () => { await p.evaluate(() => { document.getElementById("painel-prazo")?.classList.contains("aberto") && document.querySelector("#painel-prazo .pp-fechar, #painel-prazo [aria-label=Fechar]")?.click(); fecharFicha(false); zapFiltro = "sem"; irPara("whatsapp"); }); await p.waitForSelector(".zap-conv"); await p.evaluate(() => abrirConversa(zapConvs[0].id)); await p.waitForTimeout(700);
+      if(cel) await p.evaluate(() => { if(!document.getElementById("zap-painel").getClientRects().length) document.querySelector(".zt-info").click(); }); await p.evaluate(k => zpNotasVer(k, true), k1b.id); await p.waitForTimeout(900); await pega("whatsapp", `.zp-caso[data-caso="${k1b.id}"]`); await p.evaluate(() => irPara("meudia")); });
     if(process.env.VER) console.log(JSON.stringify(medidas, null, 1));
     const { rapidas, ...telas } = medidas, M = medidas.painel, nomes = Object.keys(telas);
-    conf(`${nome}: as onze telas com campo foram medidas (${nomes.length})`, nomes.length === 11 && nomes.every(n => !telas[n].faltou));
+    conf(`${nome}: as doze telas com campo foram medidas (${nomes.length})`, nomes.length === 12 && nomes.every(n => !telas[n].faltou));
     const fora = f => nomes.filter(n => !f(telas[n]));
     for(const [q, f] of [["mesma altura, letra e cor no campo", m => m.campo === M.campo], ["mesmo botão Anotar", m => m.botao === M.botao && m.botoes === 1], ["botão ao lado do campo, dentro da tela, e nada cobre o campo ao toque", m => m.aoLado && m.dentro && m.toque],
       ["mesma caixa em volta (traço, canto e fundo)", m => m.caixa.replace(/^rgb\([^)]*\) /, "") === M.caixa.replace(/^rgb\([^)]*\) /, "")], ["convite \"Escrever…\" com o mesmo nome para o leitor de tela", m => m.convite === m.rotulo + "…"],
-      ["mesma letra na lista", m => !m.lista || m.lista === M.lista], ["título Anotações", m => m.titulos.some(t => /^Anota(ções|ção rápida)/.test(t)) || m.convite === "Escrever no atendimento…"]])
+      ["mesma letra na lista", m => !m.lista || m.lista === M.lista], ["título Anotações", m => m.titulos.some(t => /^Anota(ções|ção rápida)/.test(t)) || m.convite === "Escrever no atendimento…" || m.titulos[0] === "Caso 1"]])
       { const x = fora(f); conf(`${nome}: ${q}${x.length ? " · fora: " + x.map(n => n + " " + JSON.stringify(telas[n])).join(" | ").slice(0, 400) : ""}`, !x.length); }
     conf(`${nome}: o campo tem ${cel ? "44 px e letra de 16 px (o iPhone não amplia a tela)" : "32 px"}`, M.campo.startsWith(cel ? "44 16px" : "32 14px"));
     // F1391 · o campo ABERTO do caso é o do painel lateral (Paulo, 21.12.2026): mesmos controles, medidas e ordem, com e sem + Tarefa; a mais, o microfone e o Mais

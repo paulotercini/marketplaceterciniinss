@@ -183,7 +183,7 @@ async function abrir(nav, porta, viewport, extra) {
   // 5 · a ficha pela conversa: só a Identificação, e o caso não abre no nível 1
   await p.evaluate(id => abrirConversa(id), C_ANA);
   await p.waitForSelector("#zap-painel .zp-nome", { state: "attached" });
-  await p.evaluate(() => document.querySelector("#zap-painel .zp-nome").click());
+  await p.evaluate(() => document.querySelector("#zap-painel .zp-cab .zl-link").click());
   await p.waitForFunction(() => clienteAberto, null, { timeout: 5000 }).catch(() => {});
   await p.waitForTimeout(400);
   const abasF = await p.evaluate(() => [...document.querySelectorAll(".menu-topo .mt")].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
@@ -242,7 +242,7 @@ async function abrir(nav, porta, viewport, extra) {
   await q.waitForTimeout(400);
   conf("o i abre a ficha da conversa no celular", await q.evaluate(() => { const e = document.getElementById("zap-painel"); return !!e && getComputedStyle(e).display !== "none"; }));
   await fotoC("07-celular-ficha-zap");
-  await q.evaluate(() => document.querySelector("#zap-painel .zp-nome").click());
+  await q.evaluate(() => document.querySelector("#zap-painel .zp-cab .zl-link").click());
   await q.waitForFunction(() => clienteAberto, null, { timeout: 5000 }).catch(() => {});
   await q.waitForTimeout(400);
   conf("no celular, a ficha abre na Identificação, sem rolar de lado", await q.evaluate(() => subCad === "identificacao" && abaAtiva === 0) && await semLado());

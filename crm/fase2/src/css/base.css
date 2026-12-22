@@ -2217,9 +2217,6 @@
   .zp-tarefa b{font-weight:600}
   .zp-tarefa .prox{color:var(--prox,var(--p-laranja-43))}.zp-tarefa .venc{color:var(--venc,var(--p-vermelho-19))}
   .zp-nome{all:unset;cursor:pointer;font:600 16px var(--f-tit,inherit);color:var(--texto)}.zp-nome:hover{text-decoration:underline}
-  .zp-pzs{display:flex;flex-wrap:wrap;gap:6px}
-  .zp-pz{border:1px solid var(--borda);background:var(--branco);border-radius:6px;padding:4px 8px;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
-  .zp-pz.prox{color:var(--prox,var(--p-laranja-43))}.zp-pz.venc{color:var(--venc,var(--p-vermelho-19));border-color:currentColor}
   .zp-nova{margin-top:6px;height:28px;font-size:12px}
   /* F259 · o acabamento do WhatsApp (ideia do Kapso): fundo bege, balão branco
      de quem escreve e verde do escritório, sem borda. Nota interna, agendada,
@@ -2558,7 +2555,7 @@
   .aviso.erro{background:var(--p-vermelho-20);font-weight:600;max-width:min(560px,calc(100vw - 24px))}   /* VIS-01 */
   .aviso-extra{bottom:74px}   /* VIS-03 · acima do Desfazer */
   /* o aviso (e o Desfazer, que aceita clique por 30 s) não tapa o botão do modal nem o campo de escrever do WhatsApp */
-  body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto}
+  body:has(#modal .modal-fundo) .aviso{top:16px;bottom:auto!important}   /* vence o bottom que folgaComposer grava no elemento (o aviso esticava no celular) */
   body:has(.app.zap-conv-aberta:not(.celular)) .aviso{bottom:136px}   /* sem "~ .aviso": esse molde é o do celular (f376) */
   .aviso.com-bt{display:flex;align-items:center;gap:12px}
   .aviso.com-bt{overflow:hidden}

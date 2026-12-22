@@ -1,5 +1,5 @@
-// F571 · Análises da IA: as análises gravadas pelo conector (registrar_analise) aparecem no Dashboard do caso, abaixo dos
-// andamentos do escritório: a mais recente aberta, as anteriores fechadas, só as do caso e as sem caso. Banco simulado, dados fictícios.
+// F571/F1396 · Análises da IA: as análises gravadas pelo conector (registrar_analise) aparecem abaixo do cartão Arquivos,
+// uma linha por análise com a data e o Abrir, que abre a janela com o texto; só as do caso e as sem caso. Banco simulado, dados fictícios.
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
@@ -26,7 +26,7 @@ const k1 = caso({ beneficio: "Auxílio por incapacidade", especie: "B31", fase: 
 const k2 = caso({ beneficio: "Aposentadoria", especie: "B42", fase: "inss", protocolos: ["1700000702"] });
 T.andamentos.push({ id: id("d"), caso_id: k1.id, cliente_id: c.id, origem: "app", autor_id: PAULO, texto: "Conferi o CNIS com a cliente.", criado_em: "2026-11-10T10:00:00-03:00" });
 const an = (o) => T.analises_ia.push({ id: id("e"), cliente_id: c.id, projeto: "Projeto Cliente Teste", autor_id: PAULO, hash: "h" + seq, criado_em: "2026-11-12T08:00:00-03:00", ...o });
-an({ caso_id: k1.id, titulo: "Análise da perícia", texto: "A perícia de 05/11 deixou de examinar o ombro.", feita_em: "2026-11-05" });
+an({ caso_id: k1.id, titulo: "Análise da perícia", texto: "## Conclusão\n**Laudo omisso.** A perícia de 05/11 deixou de examinar o ombro.", feita_em: "2026-11-05" });
 an({ caso_id: null, titulo: "Visão geral do cliente", texto: "Qualidade de segurado mantida até 12/2026.", feita_em: "2026-10-01" });
 an({ caso_id: k2.id, titulo: "Análise da aposentadoria", texto: "Faltam 14 meses de carência.", feita_em: "2026-11-11" });
 
@@ -40,7 +40,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   }).listen(0, "127.0.0.1");
   await new Promise(r => s.on("listening", r));
   const nav = await chromium.launch();
-  const ctx = await nav.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await nav.newContext({ ...(process.env.VP === "cel" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } }), deviceScaleFactor: process.env.FOTOS ? 2 : 1 });
   await ctx.addInitScript(([u, ss]) => {
     localStorage.setItem("crm_cfg", JSON.stringify({ url: u, key: "a".repeat(60) }));
     localStorage.setItem("crm_sessao", JSON.stringify(ss));
@@ -58,16 +58,25 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     casoSel = k; abaAtiva = 2; subAba = "escritorio"; repintarFicha(); }, [c.id, k]);
   await abrir(k1.id);
   await p.waitForSelector("section.an5", { timeout: 5000 });
-  const q = await p.evaluate(() => { const q = document.querySelector("section.an5");
-    return { abertos: [...q.querySelectorAll("div.an5-it > b")].map(b => b.textContent), fechados: [...q.querySelectorAll("details.an5-it summary b")].map(b => b.textContent),
-      txt: q.textContent, aviso: !!q.querySelector(".an5-aviso") }; });
-  conf(`a mais recente do caso fica aberta (${q.abertos})`, q.abertos.join() === "Análise da perícia");
-  conf(`a da ficha sem caso fica fechada, e a do outro caso não aparece (${q.fechados})`, q.fechados.join() === "Visão geral do cliente" && !/aposentadoria/.test(q.txt));
-  conf("mostra a data, o projeto e quem gravou", /05\/11\/2026 · Projeto Cliente Teste · gravada por/.test(q.txt));
-  conf("avisa a anotação do escritório posterior à análise", q.aviso);
-  conf("o quadro fica abaixo do campo de escrever", await p.evaluate(() => { const e = document.querySelector(".db-col-esq"), a = e && e.querySelector("section.an5");
-    const comp = e && [...e.children].find(x => x !== a && x.querySelector && (x.matches("[class*=esc]") || x.querySelector("textarea")));
-    return !!a && (!comp || !!(comp.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
+  const foto = n => process.env.FOTOS ? p.screenshot({ path: path.join(process.env.FOTOS, `${process.env.VP || "pc"}-${n}.png`) }) : null;
+  const q = await p.evaluate(() => { const q = document.querySelector("section.an5"), a = document.querySelector(".caso-arq");
+    return { qtd: document.querySelectorAll("section.an5").length, linhas: [...q.querySelectorAll(".an5-it > span")].map(b => b.textContent), botoes: [...q.querySelectorAll(".an5-it button")].map(b => b.innerText.trim()),
+      txt: q.innerText, aposArq: a.nextElementSibling === q, visto: q.getClientRects().length > 0 }; });
+  conf(`uma linha por análise, só com a data, sem a do outro caso (${q.linhas})`, q.qtd === 1 && q.linhas.join() === "05/11/2026,01/10/2026");
+  conf("cada linha tem o Abrir", q.botoes.length === 2 && q.botoes.every(b => /^Abrir/.test(b)));
+  conf("o texto da análise não aparece no cartão", !/ombro|Qualidade de segurado|Conclusão/.test(q.txt));
+  conf("o cartão fica logo abaixo de Arquivos", q.aposArq && q.visto);
+  await p.locator("section.an5").scrollIntoViewIfNeeded(); await foto("1-cartao");
+  await p.locator("section.an5 .an5-it button").first().click();
+  const j = await p.evaluate(() => { const m = document.querySelector("#modal .modal-cx"); return { t: m.innerText, neg: [...m.querySelectorAll(".an5-txt b")].map(b => b.textContent), aviso: !!m.querySelector(".an5-aviso") }; });
+  conf("Abrir abre a janela com o título e a análise inteira", /Análise da perícia/.test(j.t) && /deixou de examinar o ombro/.test(j.t));
+  conf("a janela traz a data, o projeto e quem gravou", /05\/11\/2026 · Projeto Cliente Teste · gravada por/.test(j.t));
+  conf("negrito e título saem formatados, sem os sinais", j.neg.join() === "Conclusão,Laudo omisso." && !/\*\*|##/.test(j.t));
+  conf("a janela avisa a anotação do escritório posterior à análise", j.aviso);
+  await p.evaluate(() => aviso("Nome copiado")); await p.waitForTimeout(250);
+  conf("com a janela aberta, o aviso tem a altura do texto (não estica no celular)", await p.evaluate(() => document.getElementById("aviso").offsetHeight < 80));
+  await foto("2-janela");
+  await p.evaluate(() => fecharCaixa());
   T.analises_ia.length = 0;
   await p.evaluate(() => { _anIa.clear(); });
   await abrir(k2.id); await p.waitForTimeout(500);
