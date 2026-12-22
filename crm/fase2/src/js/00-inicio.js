@@ -994,6 +994,7 @@ async function alternarNavZap(){
 // avisa, para ninguém continuar trabalhando em cima do que já mudou.
 async function patchCaso(id, campos){
   const k = D && D.casoPorId && D.casoPorId.get(id), visto = k && k.mudou_em;
+  if(k && "importante" in campos && !("importante_por" in campos)) k.importante_por = null;   // F1397 · mudada à mão, como no gatilho do banco
   const patch = (filtro, sel) => api(`/rest/v1/casos?id=eq.${id}${filtro}&select=${sel}`,{method:"PATCH",
     headers:{Prefer:"return=representation"}, body:JSON.stringify(campos)});
   if(!visto) return void await patch("", "id");
@@ -1446,8 +1447,8 @@ const CARGA_2 = {
       // ⭐/⚡ as anotações marcadas, de TODOS os clientes — é a lista ⭐
       // Importante. Só as marcadas entram, então a consulta é pequena; o
       // catch cobre o banco que ainda não rodou o schema_por_em_dia.sql,
-    sinal: ()=>todas("andamentos","select=id,caso_id,texto,origem,criado_em,autor_id,importante,urgente"
-        +"&or=(importante.is.true,urgente.is.true)&order=criado_em.desc").catch(()=>[]),
+    sinal: ()=>todas("andamentos","select=id,caso_id,texto,origem,criado_em,autor_id,importante,importante_por,urgente"
+        +"&or=(importante.is.true,urgente.is.true)&excluir=not.is.true&order=criado_em.desc").catch(()=>[]),
 };
 // F150 · A ÚLTIMA SESSÃO GUARDADA NO APARELHO (autorizado pelo Paulo,
 // 27.09.2026). O CRM abre na hora com os dados da última vez e atualiza em

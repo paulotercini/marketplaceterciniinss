@@ -353,6 +353,7 @@ function ligarCartoes(){
   document.querySelectorAll("[data-estrela]").forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const k = D.casoPorId.get(b.dataset.estrela); if(!k) return;
+    if(k.importante && marcadasDoCaso(k).length) return janelaMarcadas(k.cliente_id);   // F1397 · acesa por anotação: a lista diz qual
     k.importante = !k.importante;
     await patchCaso(k.id, {importante:k.importante});
     b.classList.toggle("on", k.importante);

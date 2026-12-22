@@ -83,12 +83,12 @@ FIX.colaboradores.push({ ...FIX.colaboradores[0], id: MEISSA, nome: "Meissa Fict
   const cli = await p.evaluate(k => D.casoPorId.get(k).cliente_id, CASO1);
   await p.evaluate(c => anotacaoRapida(null, c), cli);
   await p.waitForSelector("#ar-texto");
-  await p.locator("#ar-imp").uncheck();
+  await p.locator("#modal .an-est").click();
   await p.locator("#ar-texto").fill("Cliente traz o RG sex @Meissa *");
   await p.waitForTimeout(150);
   const marks = await p.locator("#ar-cap mark").allTextContents();
   conf(`as três partes aparecem destacadas (${marks})`, marks.join("|") === "sex|@Meissa|*");
-  conf("o * marca a ⭐ do ⚡", await p.locator("#ar-imp").isChecked());
+  conf("o * marca a ⭐ do ⚡", await p.locator("#modal .an-est").getAttribute("aria-pressed") === "true");
   conf("sem caso escolhido, o chip avisa que o lembrete precisa do caso", /precisa do caso/.test(await p.locator("#ar-cap").innerText()));
   await p.screenshot({ path: "f446-rapida.png" });
   await p.locator("#ar-cap .cap-it", { hasText: "@Meissa" }).locator("a").click();

@@ -75,7 +75,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // o ⚡ oferece o cliente da ficha, nasce com ⭐ e tem anexo
   await p.evaluate(() => anotacaoRapida());
   conf("o ⚡ oferece o nome do cliente da ficha", (await p.textContent(".ar-cli")).includes("Ellen"));
-  conf("a ⭐ importante nasce marcada", await p.$eval("#ar-imp", e => e.checked));
+  conf("a ⭐ importante nasce marcada", await p.$eval("#modal .an-est", e => e.getAttribute("aria-pressed") === "true"));
   conf("há o botão de anexo", !!(await p.$("#ar-arq")));
   await p.click(".ar-cli");
   conf("o caso nasce em a distribuir", await p.$eval("#ar-caso", e => e.value === ""));

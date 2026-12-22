@@ -651,7 +651,7 @@ const zpCasos = cliId => (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="e
 function zpNotasNo(k){
   let el = _zpNotas.get(k.id); if(el) return el;
   el = document.createElement("div"); el.className = "zp-notas pa-sec"; el.id = "zp-notas-"+k.id; el.hidden = true; el.dataset.caso = k.id;
-  el.innerHTML = `${pclGrava() ? pclEscrever("Escrever no caso", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`) + pclPaOp(pclPa(k, el)) : ""}<div class="pa-lista"></div>`;
+  el.innerHTML = `${pclGrava() ? pclEscrever("Escrever no caso", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "zp-"+k.id) + pclPaOp(pclPa(k, el)) : ""}<div class="pa-lista"></div>`;
   _zpNotas.set(k.id, el); return el;
 }
 function zpNotasVer(id, escrever){

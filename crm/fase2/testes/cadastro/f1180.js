@@ -312,7 +312,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // o Orientar pelo botão do fim do atendimento (Análise de Direito)
   await p.evaluate(c => abrirAtendimentoDe(c, "pc_h1"), H); await p.waitForTimeout(500);
   // antes, uma anotação pela gaveta Anotações do atendimento (campos.atendimento, com o pré-caso)
-  await p.evaluate(() => { const ta = document.getElementById("atend-nota"); ta.value = "Combinado trazer o PPP da usina."; ta.nextElementSibling.click(); });
+  await p.evaluate(() => { const ta = document.getElementById("atend-nota"); ta.value = "Combinado trazer o PPP da usina."; ta.closest(".an-esc").querySelector(".btn-mini").click(); });
   await p.waitForTimeout(700);
   await p.evaluate(() => irSubCad("direito")); await p.waitForTimeout(300);
   banco.escritas.length = 0;

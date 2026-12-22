@@ -1075,8 +1075,8 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
            que não é andamento de caso nenhum — "prefere ligação de tarde",
            "surdo do ouvido esquerdo", "quem ajuda é o sobrinho José". */""}
       ${anEscrever("Escrever sobre o cliente", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
-      ${((c.campos||{}).registros||[]).length ? anHtml("reg-"+c.id, ()=>anDeLista(((c.campos||{}).registros||[]).map((r, i)=>({em:r.em, autor_id:r.quem, texto:r.texto,
-        itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}
+      ${((c.campos||{}).registros||[]).length ? anHtml("reg-"+c.id, ()=>anDeLista(((c.campos||{}).registros||[]).map((r, i)=>({...r, autor_id:r.quem,
+        itens:[...anItImp(c.id, "registros", r, i), ...(r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : [])]}))), {casos:[], dias:AN_DIAS}) : ""}
       <div class="form-linha">
         <input id="pd-url" placeholder="colar o link da pasta deste cliente no Drive (opcional — sem link, a busca é pelo nome)"
           value="${esc((c.campos||{}).pasta_drive||"")}" style="flex:1;min-width:260px">

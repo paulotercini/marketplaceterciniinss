@@ -83,7 +83,7 @@ async function salvarAnotacaoRapida(){
     return aviso("Telefone com DDD é obrigatório para cadastrar");
   if(arNovo){
     const urg2=false;
-    const imp2=document.getElementById("ar-imp").checked;
+    const imp2=anImp(document.getElementById("ar-texto"));
     let novoCli;
     try{
       [novoCli]=await api(`/rest/v1/clientes`,{method:"POST",headers:{Prefer:"return=representation"},
@@ -92,7 +92,7 @@ async function salvarAnotacaoRapida(){
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};
       if(urg2) nota.urgente=true;
-      if(imp2) nota.importante=true;
+      Object.assign(nota, impDe(imp2));
       const anx = arqs.length ? await arSubir(novoCli.id, null, null, arqs) : [];
       if(anx.length) nota.anexos = anx;
       novoCli.campos={atendimento:[nota]};
@@ -102,6 +102,7 @@ async function salvarAnotacaoRapida(){
     D.clientes.push(novoCli); D.cliPorId.set(novoCli.id, novoCli);
     if(!D.casosDoCliente.has(novoCli.id)) D.casosDoCliente.set(novoCli.id, []);
     reindexarCliente(novoCli);
+    if(imp2) await estrelaSincronizar(novoCli.id);
     arNovo=null; fecharCaixa(); limparRascunho("ar"); plim();
     aviso(`Cliente novo cadastrado com a anotação${urg2?" 🔥":""} — complete a ficha`, false);
     montarSidebar(); abrirFicha(novoCli.id);
@@ -121,14 +122,13 @@ async function salvarAnotacaoRapida(){
     montarSidebar(); render();
     return;
   }
-  const urg=false;
-  const imp=document.getElementById("ar-imp").checked;
+  const imp=anImp(document.getElementById("ar-texto"));
   const selCaso=document.getElementById("ar-caso");
   try{
     if(selCaso && selCaso.value){
       const casoId=selCaso.value, k=D.casoPorId.get(casoId), pp = passoPendente(casoId, "ar-passo-ck");   // F1285
       const [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true})})||[];   // F1000 · a anotação rápida vai ao To Do
+        body:JSON.stringify({caso_id:casoId, autor_id:eu.id, origem:"app", texto:t, ao_todo:true, ...impDe(imp)})})||[];   // F1000 · a anotação rápida vai ao To Do
       if(and && /@\p{L}/u.test(t)) await criarMencoes(t, casoId, and.id);   // F236 · o @ da anotação rápida avisa a pessoa
       const lem = soAnotacao() ? (cap.quem ? hoje() : null) :   /* F1224; F1321 · o @ da recepção atribui para hoje, como no compositor */ arLembrete() || (cap.data && cap.data.iso);   // F436 · o lembrete do ✨ Organizar; F446 · ou a data lida na frase
       const faz = cap.quem ? cap.quem.id : eu.id;   // F446 · o @ diz quem faz
@@ -139,23 +139,17 @@ async function salvarAnotacaoRapida(){
       const anx = arqs.length ? await arSubir(arCliSel, ehPreCaso(k) ? null : casoId, and && and.id, arqs) : [];
       // F403 · a cópia curta fica no cliente: é ela que o botão Anotações do cabeçalho lista e sinaliza
       const r = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:t, caso_id:casoId, and_id:and && and.id};
-      if(imp) r.importante = true; if(anx.length) r.anexos = anx;
+      if(anx.length) r.anexos = anx;
       cli.campos = {...(cli.campos||{}), rapidas:[...((cli.campos||{}).rapidas||[]), r].slice(-50)};
       await api(`/rest/v1/clientes?id=eq.${arCliSel}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos:cli.campos})}).catch(()=>{});
-      if(urg||imp){
-        const mud={}; if(urg) mud.urgente=true; if(imp) mud.importante=true;
-        await api(`/rest/v1/casos?id=eq.${casoId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
-          body:JSON.stringify(mud)});
-        if(k) Object.assign(k, mud);
-      }
-      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${urg?" — caso marcado 🔥 URGENTE":imp?" — caso marcado ⭐":""}${nPasso?" · retorno anterior concluído":""}`, false);
+      if(imp) await impGravou(arCliSel, and);
+      aviso(`Anotação registrada em ${k?tituloCaso(k):"caso"}${imp?" — marcada ⭐":""}${nPasso?" · retorno anterior concluído":""}`, false);
     }else{
       const nota={em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id,
         texto:t, origem:"rapida"};
       // F1180 · escrita na unidade (cliente sem caso em andamento), não espera distribuição a um caso
       if(arUnidade===cli.id) nota.distribuida = {em:nota.em, por:eu.id, unidade:true};
-      if(urg) nota.urgente=true;
-      if(imp) nota.importante=true;
+      Object.assign(nota, impDe(imp));
       const anx = arqs.length ? await arSubir(arCliSel, null, null, arqs) : [];
       if(anx.length) nota.anexos = anx;
       const notas=[...((cli.campos||{}).atendimento||[]), nota];
@@ -163,7 +157,8 @@ async function salvarAnotacaoRapida(){
       await api(`/rest/v1/clientes?id=eq.${arCliSel}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
         body:JSON.stringify({campos:cli.campos})});
       if(/@\p{L}/u.test(t)) await mencionarNoCliente(arCliSel, t);   // F236
-      aviso(`Anotação${urg?" 🔥 urgente":""} guardada na ficha de ${(cli.nome||"").split(" ")[0]}`, false);
+      if(imp) await estrelaSincronizar(arCliSel);
+      aviso(`Anotação guardada na ficha de ${(cli.nome||"").split(" ")[0]}`, false);
     }
   }catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
   const cliId=arCliSel; arCliSel=null; arUnidade=null;
@@ -484,7 +479,6 @@ function caixaAtendimento(c, ks){
           :`<input type="hidden" id="at-pc" value="">`}
         <div class="capsula"><span class="cap-perg">Como marcar?</span>
           <div class="cap-ctl">
-            <label class="chip-marca"><input type="checkbox" id="at-imp" onchange="atualizarFraseNota()">⭐ importante</label>
             <label class="chip-marca fogo"><input type="checkbox" id="at-urg" onchange="atualizarFraseNota()">urgente</label>
             <label class="chip-marca" title="fica presa no quadro de pendências até alguém resolver"><input type="checkbox" id="at-pend" onchange="atualizarFraseNota()">pendência</label>
           </div></div>

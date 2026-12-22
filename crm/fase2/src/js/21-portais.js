@@ -418,17 +418,17 @@ function exploracaoDireito(c, ks){
 function consideracoesDe(c){ return ((c.campos||{}).consideracoes)||[]; }
 async function addConsideracao(cliId){
   const c = D.cliPorId.get(cliId), el = document.getElementById("adx-cons"); if(!c || !el) return;
-  const texto = el.value.trim(); if(!texto) return aviso("Escreva a anotação");
-  const campos = {...(c.campos||{}), consideracoes:[...consideracoesDe(c), {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], texto}]};
+  const texto = el.value.trim(), imp = anImp(el); if(!texto) return aviso("Escreva a anotação");
+  const campos = {...(c.campos||{}), consideracoes:[...consideracoesDe(c), {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], texto, ...impDe(imp)}]};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
   catch(e){ return aviso("Não foi possível guardar — tente de novo"); }
-  c.campos = campos; el.value = ""; repintarFicha();
+  c.campos = campos; el.value = ""; anImpPoe(el, false); if(imp) await estrelaSincronizar(cliId); repintarFicha();
 }
 // F1390 · o campo e a lista juntos, como nas demais telas, ao lado de todos os passos da análise
 function caixaConsideracoes(c){
   return `<section class="adx-sec adx-lado-cons"><h3>Anotações da análise</h3>
     ${anEscrever("Escrever na análise", `id="adx-cons" title="O que a leitura dos documentos mostrou, o que conferir, o que pedir ao cliente"`, `onclick="addConsideracao('${c.id}')"`)}
-    ${anHtml("cons-"+c.id, ()=>anDeLista(consideracoesDe(c)), {casos:[], dias:AN_DIAS, vazio:"Nenhuma anotação ainda."})}</section>`;
+    ${anHtml("cons-"+c.id, ()=>anDeLista(consideracoesDe(c).map((n, i)=>({...n, itens:anItImp(c.id, "consideracoes", n, i)}))), {casos:[], dias:AN_DIAS, vazio:"Nenhuma anotação ainda."})}</section>`;
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F217 · ANÁLISE POR BENEFÍCIO: o que se marca no Primeiro atendimento abre

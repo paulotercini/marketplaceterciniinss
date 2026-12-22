@@ -825,9 +825,9 @@ function botaoEstrelaFicha(cliId){
   const ks = ativos().filter(k=>k.cliente_id===cliId);
   if(!podeGravarCaso()) return "";
   const on = estrelaCliAcesa(cliId);
-  const t = !ks.length ? (on ? "Importante: desmarcar este cliente" : "Importante: marcar este cliente")
-    : on ? "Importante: desmarcar todos os casos deste cliente" : "Importante: marcar todos os casos deste cliente";
-  return `<button class="det-imp ${on?"on":""}" onclick="estrelaFicha('${cliId}')" title="${t}" aria-label="${t}" aria-pressed="${on}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="20" height="20"')}</button>`;
+  const t = dicaEstrela(!ks.length ? (on ? "Importante: desmarcar este cliente" : "Importante: marcar este cliente")
+    : on ? "Importante: desmarcar todos os casos deste cliente" : "Importante: marcar todos os casos deste cliente", on ? marcadasDoCliente(cliId) : []);
+  return `<button class="det-imp ${on?"on":""}" onclick="estrelaFicha('${cliId}')" title="${esc(t)}" aria-label="${esc(t)}" aria-pressed="${on}">${IC_ESTRELA.replace(/width="13" height="13"/,'width="20" height="20"')}</button>`;
 }
 // F991 · cliente sem caso formado (pedido do Paulo, 02.12.2026): a ⭐ fica em clientes.campos.importante
 function estrelaCliAcesa(cliId){
@@ -836,30 +836,18 @@ function estrelaCliAcesa(cliId){
   const c = D.cliPorId.get(cliId); return !!(c && (c.campos||{}).importante);
 }
 const clientesImportantesSemCaso = () => D.clientes.filter(c=>(c.campos||{}).importante && !ativos().some(k=>k.cliente_id===c.id));
-async function estrelaFicha(cliId){
-  const ks = ativos().filter(k=>k.cliente_id===cliId);
-  if(!ks.length){
-    const c = D.cliPorId.get(cliId); if(!c) return;
-    const v = !(c.campos||{}).importante;
-    if(!await gravarCamposCli(c, {importante:v})) return;
-    aviso(v ? "⭐ Importante" : "Importante removido");
-    montarSidebar(); if(clienteAberto===cliId) repintarFicha(); if(visao==="importante") render();
-    return;
-  }
-  const v = !ks.some(k=>k.importante), muda = ks.filter(k=>!!k.importante!==v);
-  try{ await api(`/rest/v1/casos?id=in.(${muda.map(k=>k.id).join(",")})`,{method:"PATCH",
-    headers:{Prefer:"return=minimal"}, body:JSON.stringify({importante:v})}); }
-  catch(e){ return aviso("Não gravou — tente de novo"); }
-  muda.forEach(k=>k.importante=v);
-  aviso(v ? `⭐ Importante${ks.length>1?` em ${ks.length} casos`:""}` : "Importante removido");
-  montarSidebar(); if(clienteAberto===cliId) repintarFicha(); if(visao==="importante") render();
+async function estrelaPoe(cliId, v){
+  const c = D.cliPorId.get(cliId), ks = ativos().filter(k=>k.cliente_id===cliId);
+  if(!ks.length) return !!c && gravarCamposCli(c, {importante:v, importante_por:null});
+  try{ for(const k of ks) if(!!k.importante!==v){ await patchCaso(k.id, {importante:v}); k.importante = v; } return true; }catch(e){ return false; }
 }
-async function toggleImp(casoId){
-  const k=D.casoPorId.get(casoId); if(!k) return;
-  histCaso(k, {importante:!k.importante}); k.importante=!k.importante;
-  await patchCaso(casoId, {importante:k.importante});
-  aviso(k.importante?"⭐ Marcado como Importante":"Importante removido");
-  montarSidebar(); if(clienteAberto) abrirFicha(clienteAberto);
+// F1397 · acesa por anotação, o clique lista as marcadas; quem acende sem anotação destaca o cliente inteiro
+async function estrelaFicha(cliId){
+  const v = !estrelaCliAcesa(cliId), n = ativos().filter(k=>k.cliente_id===cliId).length;
+  if(!v){ await marcadasReler(cliId).catch(()=>{}); if(marcadasDoCliente(cliId).length) return janelaMarcadas(cliId); }
+  if(!await estrelaPoe(cliId, v)) return aviso("Não gravou — tente de novo");
+  aviso(v ? `⭐ Importante${n>1 ? ` em ${n} casos` : ""}` : "Importante removido");
+  montarSidebar(); if(clienteAberto===cliId) repintarFicha(); if(visao==="importante") render();
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F245 · A CONFERÊNCIA EM UM CLIQUE E A MOVIMENTAÇÃO EM DOIS (pedido do Paulo, 19.10.2026)

@@ -906,6 +906,7 @@ async function apagarRegistroAvulso(cliId, idx){
   c.campos={...(c.campos||{}), registros:rs};
   await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}).catch(()=>{});
+  if(r.importante_por) await estrelaSincronizar(cliId);
   aviso("Registro apagado", false); repintarFicha();
 }
 async function novoRegistroAvulso(cliId){
@@ -913,12 +914,13 @@ async function novoRegistroAvulso(cliId){
   const texto = (el && el.value || "").trim();
   if(!texto) return aviso("Escreva o que quer registrar");
   const c = D.cliPorId.get(cliId); if(!c) return;
-  const registros = [...(((c.campos||{}).registros)||[]), {texto, quem:eu.id, em:hoje()}];
+  const registros = [...(((c.campos||{}).registros)||[]), {texto, quem:eu.id, em:hoje(), ...impDe(anImp(el))}];
   c.campos = {...(c.campos||{}), registros};
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})});
   }catch(e){ return aviso("Não foi possível guardar o registro — tente de novo"); }
+  if(anImp(el)){ anImpPoe(el, false); await estrelaSincronizar(cliId); }
   aviso("Registro guardado ✔"); repintarFicha();
 }
 // ══════════════════════════════════════════════════════════════════════════

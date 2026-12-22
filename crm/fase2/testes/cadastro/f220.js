@@ -125,7 +125,7 @@ function conf(peso, nome, ok) {
   await foto(amanda, "amanda-primeiro-atendimento", true);
   await amanda.evaluate(() => atendNotas(true)); // F320: as anotações são gaveta
   await amanda.fill("#atend-nota", "Conferir a CTPS antiga da costura com a cliente, @Marcos");
-  await amanda.click("#atend-nota + button");
+  await amanda.click("#atend-nota ~ .btn-mini");
   await amanda.waitForTimeout(800);
   const cliA = banco.t.clientes.find(c => c.id === cli.id);
   const notaOk = ((cliA.campos || {}).atendimento || []).some(x => /CTPS antiga/.test(x.texto));
