@@ -1,6 +1,6 @@
 ---
 name: conselho-decisao
-description: Convoca o conselho de decisão do escritório, cinco conselheiros em contexto isolado (do contra, do zero, expansionista, de fora e executor), avaliação cega com notas e veredito do presidente com um próximo passo. Use quando o titular pedir "chama o conselho", "conselho", "leva ao conselho" ou pedir opinião sobre decisão grande do escritório ou de estratégia de caso (honorários, aceitar cliente, via administrativa ou judicial, recorrer ou não, aceitar acordo, mudar rotina). NÃO use para conferir peça, função do red-team-peticao, do julgador-opositor e do black-team.
+description: Convoca o conselho de decisão previdenciária do escritório, quatro juristas em contexto isolado (do contra, do zero, expansionista e executor) e um conselheiro leigo, avaliação cega com notas e veredito do presidente com o próximo passo. Use quando o titular pedir "chama o conselho", "conselho" ou "leva ao conselho", ou pedir opinião sobre estratégia de caso (qual benefício pedir, via administrativa ou judicial, recorrer ou não, aceitar acordo, ajuizar ou aguardar) ou decisão grande do escritório (honorários, aceitar cliente, nova rotina). NÃO use para conferir peça, função do red-team-peticao, do julgador-opositor e do black-team.
 ---
 
 # Conselho de Decisão
@@ -13,26 +13,28 @@ Serve a decisão de gestão do escritório (honorários, contratação, aceitar 
 
 ## Agentes
 
-1. `conselho-do-contra`, que procura as falhas e o risco irreversível.
-2. `conselho-do-zero`, que pergunta qual problema se quer resolver de verdade.
-3. `conselho-expansionista`, que procura o ganho não percebido.
-4. `conselho-de-fora`, leigo, sem ferramenta e sem contexto técnico, que aponta o óbvio.
-5. `conselho-executor`, que define a providência da segunda-feira de manhã.
-6. `conselho-presidente`, que decide e entrega o próximo passo.
+1. `conselho-do-contra`, jurista com o olhar da defesa do INSS, que procura prazo fatal, barreira processual, requisito não provado e efeito colateral ao cliente.
+2. `conselho-do-zero`, jurista do direito material, que reconstrói o caso pelos requisitos e aponta o melhor benefício.
+3. `conselho-expansionista`, jurista do cálculo e dos pedidos, que procura tempo não aproveitado, regra mais vantajosa, pedido cumulável e DIB mais antiga.
+4. `conselho-de-fora`, o único leigo, sem ferramenta e sem contexto técnico, que lê a questão como o segurado.
+5. `conselho-executor`, processualista, que define o ato, o foro, o prazo, os documentos e o responsável.
+6. `conselho-presidente`, sócio sênior, que confere os gatilhos obrigatórios, decide e entrega o próximo passo.
 
 ## Procedimento
 
-1. **Formular a questão neutra.** Reescreva o pedido do titular como pergunta aberta, sem a resposta desejada ("devo subir os honorários para X?" vira "qual política de honorários adotar para o caso tipo Y, considerada a alternativa X"). Liste as opções em pé de igualdade. Anexe o contexto objetivo, com fatos, números, datas e documentos. Em caso de cliente, leia antes a ficha no CRM (`ficha_cliente`, `processo_inteiro`) e os documentos que decidem a questão. Mostre a questão neutra ao titular em uma linha antes de convocar, sem esperar resposta.
-2. **Primeira rodada, em paralelo.** Dispare os cinco conselheiros na mesma mensagem, cada um com a questão neutra e o contexto. O `conselho-de-fora` recebe apenas a questão neutra, sem documentos e sem jargão desnecessário. Nenhum conselheiro recebe o parecer de outro nesta rodada.
-3. **Anonimizar.** Embaralhe os cinco pareceres e atribua as letras A a E. Retire do texto qualquer marca que identifique o autor, como o nome da seção característica de cada um. Guarde a chave letra e autor apenas na sessão principal.
-4. **Segunda rodada, avaliação cega, em paralelo.** Envie a cada conselheiro os quatro pareceres que não são dele, apenas com as letras. Cada parecer recebe quatro notas. Calcule a média por letra.
-5. **Presidente.** Envie ao `conselho-presidente` a questão neutra, o contexto, os cinco pareceres com a autoria revelada e a tabela de notas.
-6. **Entregar.** Apresente ao titular o veredito do presidente na íntegra e, abaixo, a tabela de notas. Os cinco pareceres vão em anexo ou recolhidos, nunca antes do veredito.
+1. **Formular a questão neutra.** Reescreva o pedido do titular como pergunta aberta, sem a resposta desejada ("devo subir os honorários para X?" vira "qual política de honorários adotar para o caso tipo Y, considerada a alternativa X"). Liste as opções em pé de igualdade. Anexe o contexto objetivo, com fatos, números, datas e documentos. Mostre a questão neutra ao titular em uma linha antes de convocar, sem esperar resposta.
+2. **Montar o dossiê do caso.** Em caso de cliente, leia a ficha no CRM (`ficha_cliente`, `processo_inteiro`, `documentos_caso`) e os documentos que decidem a questão em leitura integral. Havendo CNIS, rode antes o `analista-cnis` e anexe a contagem. O dossiê traz espécie pretendida, DER, DIB, NB, decisões já proferidas, prazos correndo e cidade do segurado, sem nome e CPF quando o dado não decidir a questão. Os quatro juristas recebem o mesmo dossiê, e assim a divergência entre eles nasce do ângulo, e não da informação.
+3. **Primeira rodada, em paralelo.** Dispare os cinco conselheiros na mesma mensagem, os quatro juristas com a questão neutra e o dossiê. O `conselho-de-fora` recebe apenas a questão neutra, sem documentos e sem jargão desnecessário. Nenhum conselheiro recebe o parecer de outro nesta rodada.
+4. **Anonimizar.** Embaralhe os cinco pareceres e atribua as letras A a E. Retire do texto qualquer marca que identifique o autor, como o nome da seção característica de cada um. Guarde a chave letra e autor apenas na sessão principal.
+5. **Segunda rodada, avaliação cega, em paralelo.** Envie a cada conselheiro os quatro pareceres que não são dele, apenas com as letras. Cada parecer recebe quatro notas. Calcule a média por letra.
+6. **Presidente.** Envie ao `conselho-presidente` a questão neutra, o dossiê, os cinco pareceres com a autoria revelada e a tabela de notas.
+7. **Entregar.** Apresente ao titular o veredito do presidente na íntegra, no formato de resposta sobre caso (recomendação na primeira linha, o que fazer em lista e o risco principal) e, abaixo, a tabela de notas. Os cinco pareceres vão em anexo ou recolhidos, nunca antes do veredito.
 
 ## Regras
 
 - O conselho decide com o que recebe. Dado que falta vira o próximo passo do veredito, e não suposição.
 - A sessão principal não reescreve o veredito para aproximá-lo da preferência do titular. Se discordar, registre a discordância em uma frase separada e diga o fundamento.
 - Decisão sobre caso de cliente identificado termina com `registrar_analise` no CRM, com título curto e o veredito completo.
+- Antes de qualquer peça decorrente do veredito, toda citação [NÃO CONFIRMADO] passa pela conferência na fonte oficial, e a peça segue a peticao-previdenciaria.
 - Custo. São onze chamadas de agente por conselho (cinco, cinco e uma). Para questão pequena, reversível ou de resposta normativa direta, responda sem o conselho e diga por quê em uma linha.
 - Precedente ou artigo citado por conselheiro sai [NÃO CONFIRMADO] até a conferência na fonte oficial, conforme o protocolo operacional do escritório.
