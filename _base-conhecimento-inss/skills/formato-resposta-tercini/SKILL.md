@@ -1,6 +1,6 @@
 ---
 name: formato-resposta-tercini
-description: "Formato de apresentação da resposta no chat quando o titular pergunta sobre caso, processo, decisão, documento, cálculo ou prazo. Use SEMPRE que a pergunta disser o que pedimos, o que foi decidido, a favor e contra, faça uma tabela, resuma o caso, o que falta, o que já temos, quais os andamentos, compare, qual a melhor opção, quando vence, ou equivalente. Define apenas COMO apresentar. O conteúdo da análise de decisão vem da base-analise-decisao-tres-eixos e das skills do benefício, e esta skill dá a forma da resposta. Não se aplica à redação de peça, regida pela peticao-previdenciaria."
+description: "Formato de apresentação da resposta no chat quando o titular pergunta sobre caso, processo, decisão, documento, cálculo ou prazo. Use SEMPRE que a pergunta disser analise o processo, analise o recurso, analise a decisão, analise a sentença, o que pedimos, o que foi decidido, a favor e contra, faça uma tabela, resuma o caso, o que falta, o que já temos, quais os andamentos, compare, qual a melhor opção, quando vence, ou equivalente. Define apenas COMO apresentar. O conteúdo da análise de decisão vem da base-analise-decisao-tres-eixos e das skills do benefício, e esta skill dá a forma da resposta. Não se aplica à redação de peça, regida pela peticao-previdenciaria."
 ---
 
 # Formato da Resposta
