@@ -5,7 +5,12 @@
 // (importante_por) acende a de cima, que diz na dica a qual anotação se refere e, no clique, lista as marcadas para retirar.
 // casos.importante_por = 'anotacao' quando acendeu por anotação: só essa se apaga sozinha quando a última marca sai; a acesa à mão
 // só a mão apaga. As marcas antigas e as do Claude não têm importante_por e não acendem nada.
-const AN_ESTRELA = `<span class="an-imp" role="img" aria-label="Importante" title="Importante">★</span>`;
+const EST_18 = IC_ESTRELA.replace(/width="13" height="13"/, 'width="18" height="18"');
+// F1398 · a estrela no canto direito de toda anotação: vazia ou cheia, um clique marca ou retira; sem ação (at), apenas o sinal da marcada
+const anEstBt = (on, at) => at ? `<button type="button" class="an-imp" aria-pressed="${on}" aria-label="Importante" title="${on ? "Tirar a estrela" : "Marcar como importante"}" ${at}>${EST_18}</button>`
+  : on ? `<span class="an-imp" role="img" aria-label="Importante" title="Importante">${EST_18}</span>` : "";
+const anEst = (n, on = anMarcada(n)) => anEstBt(on, !anPode() ? "" : n.row.est ? `onclick="event.stopPropagation();${n.row.est}"`
+  : n.casoId && !n.row.lista && !n.row.fixa && (on || (D.casoPorId.get(n.casoId)||{}).fase!=="encerrado") ? `data-a="imp"` : "");
 
 // ── a estrela do campo ──────────────────────────────────────────────────
 const _anEst = new Set();   // campos com a estrela acesa: a tela se redesenha e o campo volta como estava
@@ -13,7 +18,7 @@ function anEstBotao(ta, bt){
   const ch = String([...(ta+"|"+bt)].reduce((h, c)=>(h*31 + c.charCodeAt(0))|0, 7));
   // acesa de antes e sem texto no campo, a anotação que ela marcaria foi abandonada
   if(_anEst.has(ch) && !document.querySelector(`.an-est[data-k="${ch}"]`)) setTimeout(()=>document.querySelectorAll(`.an-est[data-k="${ch}"]`).forEach(b=>{ const t = b.closest(".an-esc").querySelector("textarea"); if(!t.value.trim()) anImpPoe(t, false); }), 60);
-  return `<button type="button" class="an-est" data-k="${ch}" aria-pressed="${_anEst.has(ch)}" aria-label="Marcar esta anotação como importante" title="Importante: marcar esta anotação" onclick="event.stopPropagation();anImpPoe(this,!anImp(this))">${IC_ESTRELA.replace(/width="13" height="13"/, 'width="18" height="18"')}</button>`;
+  return `<button type="button" class="an-est" data-k="${ch}" aria-pressed="${_anEst.has(ch)}" aria-label="Marcar esta anotação como importante" title="Importante: marcar esta anotação" onclick="event.stopPropagation();anImpPoe(this,!anImp(this))">${EST_18}</button>`;
 }
 const anEstDe = el => { const e = el && el.closest && el.closest(".an-esc"); return e && e.querySelector(".an-est"); };
 const anImp = el => { const b = anEstDe(el); return !!b && b.getAttribute("aria-pressed")==="true"; };
@@ -96,8 +101,8 @@ async function anMarcarPintar(cliId, r, v){
   estrelaPintar(cliId);
   avisoDesfazer(v ? "⭐ Anotação importante" : "Anotação sem a estrela", async ()=>{ if(await anMarcar(cliId, r, !v)) estrelaPintar(cliId); });
 }
-// o item do ⋯ da anotação guardada na ficha
-const anItImp = (cliId, campo, n, i) => anPode() ? [anIt(n.importante && n.importante_por ? "Tirar importante" : "Importante", `anMarcarPintar('${cliId}',{campo:'${campo}',i:${i}},${!(n.importante && n.importante_por)})`)] : [];
+// o comando da estrela na anotação guardada na ficha
+const anEstJs = (cliId, campo, n, i) => `anMarcarPintar('${cliId}',{campo:'${campo}',i:${i}},${!(n.importante && n.importante_por)})`;
 // a tarefa pessoal: a estrela é a dela (tarefas.importante)
 async function anMarcarTarefa(tid, i){
   const t = (D.tarefas||[]).find(x=>x.id===tid), {importante, importante_por, ...n} = ((t||{}).anotacoes||[])[i]||{}; if(!n.texto) return;
