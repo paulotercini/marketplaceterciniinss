@@ -153,7 +153,7 @@ FIX.colaboradores.push({ id: COL2, nome: "Amanda Ficticia", inicial: "A", cor: "
   // F41: o select de uma pessoa virou os chips do composer (multi)
   await p.click('.at-eq[data-atq="' + COL2 + '"]');
   await p.fill("#at-lembrar", "2026-09-01");
-  await p.evaluate(() => { document.getElementById("at-imp").checked = true; });
+  await p.evaluate(() => { anImpPoe(document.getElementById("at-nota"), true); });
   await p.evaluate(cli => salvarNotaAtendimento2(cli), CLI_VAZIO);
   await p.waitForTimeout(700);
   const lemb = escritos.find(x => x.m === "POST" && x.t === "lembretes");

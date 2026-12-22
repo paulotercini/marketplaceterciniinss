@@ -1063,7 +1063,7 @@ function notasSemRepeticao(notas){
 const notasDoTodo = c => ((c.campos||{}).atendimento||[]).some(n=>n.origem==="todo");
 async function anotarNoDireito(cliId){
   const c = D.cliPorId.get(cliId), ta = document.getElementById("ad-anot"); if(!c || !ta) return;
-  const texto = (ta.value||"").trim(); if(!texto) return aviso("Escreva a anotação");
+  const texto = (ta.value||"").trim(), imp = anImp(ta); if(!texto) return aviso("Escreva a anotação");
   // integração · com caso ativo, o andamento da Análise vai para o caso (com
   // a marca "⚖️ Análise ·"), onde a equipe o lê; sem caso, segue no cadastro
   // F226 · no pré-caso a análise segue como anotação do atendimento (onda 3 a leva à linha)
@@ -1073,20 +1073,21 @@ async function anotarNoDireito(cliId){
     let and;
     try{
       [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
-        body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false, texto:`⚖️ Análise · ${texto}`})})||[];
+        body:JSON.stringify({caso_id:k.id, autor_id:eu.id, origem:"app", publico:false, texto:`⚖️ Análise · ${texto}`, ...impDe(imp)})})||[];
     }catch(e){ return aviso("Não foi possível guardar o andamento — tente de novo"); }
     if(and){ and.andamentos_lidos=[{colaborador_id:eu.id}]; (D._andsFicha=D._andsFicha||[]).unshift(and); }
+    anImpPoe(ta, false); if(imp) await impGravou(cliId, and);
     aviso(`Andamento guardado no caso ${tituloCaso(k)}`, false);
     try{ await criarMencoes(`⚖️ Análise · ${texto}`, k.id, and && and.id); }catch(e){}   // F236 · o @nome vira menção
     return repintarFicha();
   }
-  const nota = {id: crypto.randomUUID(), em: new Date().toISOString(), quem: (eu.nome||"").split(" ")[0], texto, origem: "app"};
+  const nota = {id: crypto.randomUUID(), em: new Date().toISOString(), quem: (eu.nome||"").split(" ")[0], texto, origem: "app", ...impDe(imp)};
   const campos = {...(c.campos||{}), atendimento: [...((c.campos||{}).atendimento||[]), nota]};
   try{
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos})});
   }catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
-  c.campos = campos; aviso("Anotação guardada", false);
+  c.campos = campos; aviso("Anotação guardada", false); anImpPoe(ta, false); if(imp) await estrelaSincronizar(cliId);
   try{ await mencionarNoCliente(cliId, texto); }catch(e){}   // F236 · o @nome vira menção, presa ao cliente
   repintarFicha();
 }

@@ -111,7 +111,7 @@ async function fundirCasos(absorvidoId, destinoId, opts={}){
   const marc=[...new Set([...(d.marcadores||[]),...(a.marcadores||[])])];
   if(marc.length) corpo.marcadores=marc;
   if(a.urgente && !d.urgente) corpo.urgente=true;
-  if(a.importante && !d.importante) corpo.importante=true;
+  if(a.importante && !d.importante) Object.assign(corpo, {importante:true, importante_por:a.importante_por||null});
   if(!d.datajud && a.datajud) corpo.datajud=a.datajud;
   if(!d.trf3 && a.trf3) corpo.trf3=a.trf3;
   // coleta do Meu INSS (PAT) por protocolo: a do incorporado não fica na casca

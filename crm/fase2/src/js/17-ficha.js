@@ -2,7 +2,7 @@
 function pintarCapturaAr(){
   const box = document.getElementById("ar-cap"), ta = document.getElementById("ar-texto"); if(!box || !ta) return;
   const cap = capturaDoTexto(ta.value, true);
-  if(cap.estrela){ const ck = document.getElementById("ar-imp"); if(ck) ck.checked = true; }
+  if(cap.estrela) anImpPoe(ta, true);
   box.innerHTML = capChips(cap, "ar", cap.quem && cap.quem.id!==eu.id ? "tarefa" : "lembrete")
     + (cap.data && !((document.getElementById("ar-caso")||{}).value) ? ` <span class="meio-sub">o lembrete precisa do caso</span>` : "");
 }

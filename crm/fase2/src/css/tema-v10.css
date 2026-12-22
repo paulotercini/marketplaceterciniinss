@@ -5415,6 +5415,12 @@ body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{di
 .an-esc textarea::placeholder{white-space:nowrap}
 .an-esc:focus-within,.an-campo:focus-within{outline:2px solid var(--azul);outline-offset:1px}
 html[data-tema] .an-esc textarea:is(textarea,#z){flex:1;width:auto;min-width:0;height:auto;min-height:32px;max-height:240px;box-shadow:none;color:var(--texto);field-sizing:content;resize:none;margin:0;padding:6px 8px;border:0;border-radius:6px;outline:0;background:none;font:inherit;font-size:14px;line-height:20px}
+/* F1397 · a estrela ao lado do Anotar; o is(button,#z) vence a regra de botão da caixa Escrever (base.css) */
+html[data-tema] .an-esc .an-est:is(button,#z){flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:none;color:var(--cinza);font-weight:400;cursor:pointer}
+html[data-tema] .an-esc .an-est:is(button,#z):hover{background:var(--placa)}
+html[data-tema] .an-esc .an-est[aria-pressed="true"]:is(button,#z){color:var(--prox)}
+.an-est[aria-pressed="true"] svg{fill:currentColor}
+.im-l .im-tira{margin-left:auto}.im-pe{display:flex;justify-content:flex-end;margin-top:12px}.im-ant>summary{padding:12px 0;font-size:13px;color:var(--cinza);cursor:pointer}
 html[data-tema] .an-esc .btn-mini:is(button,#z){flex:none;height:32px;min-height:32px;margin:0;padding:0 12px;border:0;border-radius:6px;font-size:12px;font-weight:500}
 :is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
 html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outline:none}   /* o contorno é o da caixa */
@@ -5472,6 +5478,7 @@ body:has(.app.celular) .anots .an-campo input{min-height:44px;font-size:16px}
 body:has(.app.celular) .anots :is(.an-hist,.an-auto,.an-autos)>summary{min-height:44px}
 html[data-tema] body:has(.app.celular) .an-esc textarea:is(textarea,#z){min-height:44px;font-size:16px;padding:12px 8px}
 html[data-tema] body:has(.app.celular) .an-esc .btn-mini:is(button,#z){height:44px;min-height:44px}
+html[data-tema] body:has(.app.celular) .an-esc .an-est:is(button,#z){width:44px;height:44px}
 /* no campo estreito do celular, os botões vão para a linha de baixo */
 @media (max-width:480px){.an-campo{flex-wrap:wrap;padding:4px 8px 8px}.anots .an-campo input{flex:1 1 100%}.an-cb{margin-left:auto}}
 #ad-anot-sug:empty{display:none}

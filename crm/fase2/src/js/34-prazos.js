@@ -332,6 +332,7 @@ async function novoAndamento(casoUnico){
   const capE = soAnotacao() ? {estrela:capturaDoTexto(inp.value).estrela} : capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
   const texto=semEstrela(inp.value);
   if(!texto) return;
+  const imp = anImp(inp) || !!capE.estrela;   // F1397 · a estrela do campo e o * marcam a anotação, que acende a do cliente
   // a escolha é OBRIGATÓRIA — mas só onde a caixa de escolha existe
   // F990 · a atribuição escolhida e as outras providências, lidas antes de a trava zerar a escolha
   const painel = !!document.querySelector("#esc-pnl-tf .tf-eq");
@@ -377,7 +378,7 @@ async function novoAndamento(casoUnico){
   try{
     [and]=await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
       body:JSON.stringify({caso_id:casoId, autor_id:eu.id, texto:textoFinal, ao_todo:true,   // F862 · vai ao To Do
-        ...(respondeA?{responde_a:respondeA}:{})})});
+        ...(respondeA?{responde_a:respondeA}:{}), ...impDe(imp)})});
   }catch(e){ soltarBt(); return aviso("Não foi possível registrar o andamento: "+String(e.message||e).slice(0,120)); }
   delete catPrazo.and;   // F92 · o cálculo desta anotação não vaza para a próxima
   desarmarResposta();
@@ -449,7 +450,7 @@ async function novoAndamento(casoUnico){
       }catch(e){}
     }
   }
-  if(capE.estrela && k && !k.importante && and){ k.importante = true; patchCaso(casoId, {importante:true}).catch(()=>{}); }
+  anImpPoe(inp, false); if(imp && k) await impGravou(k.cliente_id, and);
   prazoDetectado=null; prazoCancelado=false; prazoDespachar=false; capFora={};
   limparRascunho(casoId);      // gravou: o rascunho guardado já cumpriu o papel
   // "DCB 16/09" escrita no comentário vira a data do caso — é assim que a
@@ -544,15 +545,18 @@ async function apagarAndamento(id, jaNoTodo){
     pzAntes = dPz;
   }
   // F828 · o apagar tem Desfazer, como o Concluir: volta o prazo do caso e regrava a anotação (com as tarefas, no DELETE)
+  const marca = (D.sinalizados||[]).find(x=>x.id===id), cliId = k && k.cliente_id;   // F1397 · a estrela sai e volta com a anotação
   const voltarPz = async ()=>{ if(pzAntes){ await patchCaso(k.id, {prazo:pzAntes}).catch(()=>{}); k.prazo = pzAntes; } };
   if(jaNoTodo){
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({excluir:true})}); }catch(e){ return aviso("Não apagou: tente de novo"); }
     for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = true;
+    if(cliId) await impSaiu(cliId, id);
     if(a) histRegistrar("anotacao", a.caso_id, "excluir", {marcada:true, and:{id}}, null, trechoAnot(a.texto));
     avisoDesfazer("Apagado: o texto sai do To Do na próxima sincronização e fica no histórico do caso", async ()=>{
       await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({excluir:false})}).catch(()=>{});
       for(const l of [D._andsFicha, D.and30, [_anRows.get(id)].filter(Boolean)]) for(const b of (l||[])) if(b.id===id) b.excluir = false;
+      if(marca){ impNaLista({...marca, excluir:false}); if(cliId) await estrelaSincronizar(cliId); }
       await voltarPz(); montarSidebar(); anRepintarTelas(); });
   }else{
     try{ await api(`/rest/v1/andamentos?id=eq.${id}`,{method:"DELETE"}); }catch(e){ return aviso("Não apagou: tente de novo"); }
@@ -560,6 +564,7 @@ async function apagarAndamento(id, jaNoTodo){
     const ts = a && D.tarefasPorCaso.get(a.caso_id), suas = (ts||[]).filter(t=>t.andamento_id===id);
     if(ts) D.tarefasPorCaso.set(a.caso_id, ts.filter(t=>t.andamento_id!==id));
     if(D.and30) D.and30 = D.and30.filter(b=>b.id!==id);
+    if(cliId) await impSaiu(cliId, id);
     if(a && a.texto) histRegistrar("anotacao", a.caso_id, "excluir", {and:a, tarefas:suas}, null, trechoAnot(a.texto));
     if(_anRows.has(id)){ _anRows.get(id).excluir = true; _anRows.delete(id); }
     const msg = m ? "Prazo apagado: fica no histórico do caso" : "Anotação apagada: fica no histórico do caso";
@@ -568,10 +573,11 @@ async function apagarAndamento(id, jaNoTodo){
     else avisoDesfazer(msg, async ()=>{
       const {id:_i, caso_id, autor_id, criado_em, texto, publico, origem, responde_a, origem_id, zap_mensagem_id} = a;
       try{ await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=minimal"},
-        body:JSON.stringify({id, caso_id, autor_id, criado_em, texto, publico, origem, responde_a, origem_id, zap_mensagem_id})}); }
+        body:JSON.stringify({id, caso_id, autor_id, criado_em, texto, publico, origem, responde_a, origem_id, zap_mensagem_id, ...(marca ? {importante:!!marca.importante, importante_por:marca.importante_por||null, urgente:!!marca.urgente} : {})})}); }
       catch(e){ return aviso("Não desfez: tente de novo"); }
       for(const t of suas) await api(`/rest/v1/andamento_tarefas`,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(t)}).catch(()=>{});
       if(suas.length) D.tarefasPorCaso.set(caso_id, [...(D.tarefasPorCaso.get(caso_id)||[]), ...suas]);
+      if(marca){ impNaLista(marca); if(cliId) await estrelaSincronizar(cliId); }
       await voltarPz(); montarSidebar(); anRepintarTelas(); aviso("Anotação de volta", false); });
   }
   anRepintarTelas();

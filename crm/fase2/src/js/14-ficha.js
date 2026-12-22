@@ -495,12 +495,12 @@ function probSoltar(ev){ ev.preventDefault(); probParaNota(ev.dataTransfer.getDa
 async function notaDoAtendimento(cliId){
   const c = D.cliPorId.get(cliId), ta = document.getElementById("atend-nota"); if(!c || !ta) return;
   const t = (ta.value||"").trim(); if(!t) return aviso("Escreva a anotação");
-  const pc = preCasoAberto(c);
-  const nota = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:t, ...(pc?{precaso_id:pc.id}:{})};
+  const pc = preCasoAberto(c), imp = anImp(ta);
+  const nota = {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:t, ...(pc?{precaso_id:pc.id}:{}), ...impDe(imp)};
   const campos = {...(c.campos||{}), atendimento:[...((c.campos||{}).atendimento||[]), nota]};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
   catch(e){ return aviso("Não foi possível guardar a anotação — tente de novo"); }
-  c.campos = campos; ta.value = "";
+  c.campos = campos; ta.value = ""; anImpPoe(ta, false); if(imp) await estrelaSincronizar(cliId);
   // @nome vira menção presa ao cliente (sem a coluna cliente_id, vai sem ela)
   const alvos = equipeAtiva().filter(co=>co.id!==eu.id && new RegExp("@"+(co.nome||"").split(" ")[0]+"\\b","i").test(t));
   for(const co of alvos){

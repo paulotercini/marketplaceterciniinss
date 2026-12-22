@@ -223,7 +223,7 @@ function tudoSinalizado(){
   for(const a of (D.sinalizados||[])){
     if(!D.casoPorId.get(a.caso_id)) continue;
     fora.push({caso_id:a.caso_id, q:a.criado_em, texto:a.texto, fonte:"",
-      importante:!!a.importante, urgente:!!a.urgente, botoes:sinaisHtml(a)});
+      importante:!!a.importante, urgente:!!a.urgente, botoes:sinaisHtml(a), antiga:!a.importante_por && !a.urgente});
   }
   for(const k of (D.casos||[])){
     for(const b of crpsBlocos(k)){
@@ -259,8 +259,7 @@ function blocoSinalizados(){
   const ord = ss.sort((a,b)=>(b.urgente?1:0)-(a.urgente?1:0)
     || ((a.q||"")<(b.q||"")?1:-1));
   const nUrg = ord.filter(a=>a.urgente).length;
-  return `<h3 class="secao">⭐ Marcados (${ord.length}${nUrg?` · ${nUrg} urgente`:""})</h3>`
-    + ord.map(a=>{
+  const linha = a=>{
         const k = D.casoPorId.get(a.caso_id)||{};
         const c = D.cliPorId.get(k.cliente_id)||{};
         const tp = tipoDoComentario(a.texto);
@@ -278,7 +277,11 @@ function blocoSinalizados(){
           </div>
           ${a.botoes}
         </div>`;
-      }).join("");
+      };
+  // F1397 · as marcas antigas, do Claude e das rotinas ficam recolhidas: não são de urgência
+  const ant = ord.filter(a=>a.antiga), das = ord.filter(a=>!a.antiga);
+  return (das.length ? `<h3 class="secao">⭐ Marcados (${das.length}${nUrg?` · ${nUrg} urgente`:""})</h3>${das.map(linha).join("")}` : "")
+    + (ant.length ? `<details class="im-ant"><summary>Marcas antigas e automáticas (${ant.length})</summary>${ant.map(linha).join("")}</details>` : "");
 }
 
 // F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele
@@ -933,10 +936,10 @@ const listaUnica = gs => ulDia(gs.flatMap(([c,ks])=>(ks&&ks.length ? ks : [null]
 // sem caso na linha, todos os casos abertos do cliente; sem nada a marcar, a ⭐ fica apagada no mesmo lugar
 function estrelaDaLinha(k, t, cli){
   const svg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg>`;
-  if(k) return `<button class="acao-card ${k.importante?"on":""}" title="Importante" data-estrela="${k.id}">${svg}</button>`;
-  if(t && !t.virtual) return `<button class="acao-card ${t.importante?"on":""}" title="Importante" data-estrela-t="${t.id}">${svg}</button>`;
+  if(k) return `<button class="acao-card ${k.importante?"on":""}" title="${esc(dicaEstrela("Importante", k.importante ? marcadasDoCaso(k) : []))}" data-estrela="${k.id}">${svg}</button>`;
+  if(t && !t.virtual) return `<button class="acao-card ${t.importante?"on":""}" title="${esc(dicaEstrela("Importante", (t.anotacoes||[]).filter(a=>a.importante_por).map(a=>({autor:a.autor_id, em:a.em, texto:a.texto}))))}" data-estrela-t="${t.id}">${svg}</button>`;
   const ks = cli ? ativos().filter(x=>x.cliente_id===cli.id) : [];
-  if(cli) return `<button class="acao-card ${estrelaCliAcesa(cli.id)?"on":""}" title="Importante${ks.length?": todos os casos deste cliente":""}" data-estrela-cli="${cli.id}">${svg}</button>`;
+  if(cli) return `<button class="acao-card ${estrelaCliAcesa(cli.id)?"on":""}" title="${esc(dicaEstrela(`Importante${ks.length?": todos os casos deste cliente":""}`, estrelaCliAcesa(cli.id) ? marcadasDoCliente(cli.id) : []))}" data-estrela-cli="${cli.id}">${svg}</button>`;
   return `<button class="acao-card" title="Importante: nada a marcar nesta linha" aria-disabled="true" disabled>${svg}</button>`;
 }
 let limAg = {};
@@ -1300,7 +1303,10 @@ async function loteEtapaA(i){
 }
 async function loteEstrela(){
   const ks = casosDaSel(); if(!ks.length) return aviso("Nenhum caso aberto na seleção");
-  const liga = ks.some(k=>!k.importante), muda = ks.filter(k=>!!k.importante!==liga);
+  const liga = ks.some(k=>!k.importante), presas = liga ? [] : ks.filter(k=>marcadasDoCaso(k).length);   // F1397 · com anotação marcada, a estrela só sai pela lista dela
+  const muda = ks.filter(k=>!!k.importante!==liga && !presas.includes(k));
+  if(presas.length) aviso(`${presas.length} ${presas.length===1 ? "caso continua" : "casos continuam"} com a estrela: há anotação marcada. Clique na estrela do caso para ver e retirar.`);
+  if(!muda.length) return;
   const r = await Promise.allSettled(muda.map(k=>patchCaso(k.id, {importante:liga}).then(()=>{ k.importante = liga; })));
   const ok = muda.filter((k,i)=>r[i].status==="fulfilled");
   _sel.clear(); montarSidebar(); render();

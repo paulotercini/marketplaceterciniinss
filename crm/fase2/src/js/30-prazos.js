@@ -128,12 +128,13 @@ async function alternarSinal(andId, campo){
   if(!a) return;
   const antes = !!a[campo];
   const pintar = ()=>{ montarSidebar(); if(clienteAberto) repintarFicha(); render(); };
-  for(const x of [naFicha, naLista]) if(x) x[campo] = !antes;
+  const imp = campo==="importante", porA = a.importante_por||null, por = !antes ? eu.id : null;
+  for(const x of [naFicha, naLista]) if(x){ x[campo] = !antes; if(imp) x.importante_por = por; }
   try{
     await api(`/rest/v1/andamentos?id=eq.${andId}`,{method:"PATCH",
-      headers:{Prefer:"return=minimal"}, body:JSON.stringify({[campo]:!antes})});
+      headers:{Prefer:"return=minimal"}, body:JSON.stringify({[campo]:!antes, ...(imp ? {importante_por:por} : {})})});
   }catch(e){
-    for(const x of [naFicha, naLista]) if(x) x[campo] = antes;   // não fica marcado o que não gravou
+    for(const x of [naFicha, naLista]) if(x){ x[campo] = antes; if(imp) x.importante_por = porA; }   // não fica marcado o que não gravou
     pintar();
     // 42703 é o "column does not exist" do PostgreSQL — a correção não está
     // no app, está no banco, e dizer isso poupa a caçada
@@ -144,6 +145,7 @@ async function alternarSinal(andId, campo){
   // a lista ⭐ Importante lê D.sinalizados: mantém em dia sem recarregar tudo
   D.sinalizados = (D.sinalizados||[]).filter(x=>x.id!==andId);
   if(a.importante || a.urgente) D.sinalizados.unshift({...a});
+  if(imp && D.casoPorId.get(a.caso_id)) await estrelaSincronizar(D.casoPorId.get(a.caso_id).cliente_id);
   pintar();
 }
 
