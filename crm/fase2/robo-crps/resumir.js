@@ -37,7 +37,7 @@ for (const linha of (fs.existsSync(path.join(__dirname, '.env'))
 const BASE = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const CHAVE = process.env.SUPABASE_SERVICE_KEY || '';
 const BALDE = process.env.BUCKET || 'anexos';
-const MODELO = process.env.CRPS_MODELO || 'claude-sonnet-5-5';
+const MODELO = process.env.CRPS_MODELO || 'claude-sonnet-5-6';
 const log = (...a) => console.log(...a);
 
 async function sb(caminho, opts = {}) {
@@ -140,7 +140,7 @@ async function resumirPDF(cliente, bytes) {
     model: MODELO,
     max_tokens: 8000,
     system: REGRAS,
-    output_config: { format: { type: 'json_schema', schema: ESQUEMA } },
+    output_config: { effort: 'high', format: { type: 'json_schema', schema: ESQUEMA } },
     messages: [{ role: 'user', content: [
       { type: 'document', source: { type: 'base64', media_type: 'application/pdf',
         data: bytes.toString('base64') } },
@@ -148,6 +148,7 @@ async function resumirPDF(cliente, bytes) {
     ] }],
   });
   if (r.stop_reason === 'refusal') return { conseguiu: false, linhas: [], motivo: 'a leitura foi recusada' };
+  if (r.stop_reason === 'schema_enforcement_failed') return { conseguiu: false, linhas: [], motivo: 'resposta fora do formato' };
   const txt = (r.content.find(b => b.type === 'text') || {}).text || '{}';
   try { return JSON.parse(txt); } catch (e) { return { conseguiu: false, linhas: [], motivo: 'resposta ilegível' }; }
 }

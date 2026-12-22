@@ -34,9 +34,9 @@ test("textoDa trata recusa, vazio e corte", () => {
 
 test("rápido usa o modelo rápido com esforço baixo", () => {
   const c = m.corpo("p", [], "tok", true);
-  assert.equal(c.model, "claude-sonnet-5-5");
+  assert.equal(c.model, "claude-sonnet-5-6");
   assert.equal(c.output_config.effort, "low");
-  assert.equal(m.corpo("p", [], "tok").model, "claude-sonnet-5-5");
+  assert.equal(m.corpo("p", [], "tok").model, "claude-sonnet-5-6");
 });
 
 test("rápido responde em uma linha, sem histórico e sem raciocínio estendido", () => {
