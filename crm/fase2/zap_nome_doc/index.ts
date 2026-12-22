@@ -10,7 +10,7 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const SERVICO = env("SUPABASE_SERVICE_ROLE_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("ZAP_NOME_DOC_MODELO") || "claude-sonnet-5-5";
+const MODELO = env("ZAP_NOME_DOC_MODELO") || "claude-sonnet-5-6";
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 const MIME_IMG = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -58,13 +58,14 @@ if (typeof Deno !== "undefined") Deno.serve(async (req) => {
       method: "POST",
       headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
-        model: MODELO, max_tokens: 1000,
+        model: MODELO, max_tokens: 2000,
         output_config: { effort: "low", format: { type: "json_schema", schema: ESQ } },
         messages: [{ role: "user", content: [bloco, { type: "text", text: PROMPT }] }],
       }),
     });
     if (!a.ok) return json({ erro: `Claude ${a.status}` }, 502);
     const d = await a.json();
+    if (d.stop_reason === "schema_enforcement_failed") return json({ erro: "Claude: resposta fora do formato" }, 502);
     const txt = (d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
     return json({ nome: limpar(JSON.parse(txt || "{}").nome) });
   } catch (e) {

@@ -13,7 +13,7 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const ANON = env("SUPABASE_ANON_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("CASO_RESUMO_MODELO") || "claude-sonnet-5-5";
+const MODELO = env("CASO_RESUMO_MODELO") || "claude-sonnet-5-6";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...cors } });
 
@@ -79,13 +79,14 @@ async function claude(p: string) {
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: MODELO, max_tokens: 16000, fallbacks: "default",
-      output_config: { format: { type: "json_schema", schema: ESQUEMA } },
+      output_config: { effort: "high", format: { type: "json_schema", schema: ESQUEMA } },
       messages: [{ role: "user", content: [{ type: "text", text: p }] }],
     }),
   });
   if (!r.ok) throw new Error(`Claude: ${r.status} ${(await r.text()).slice(0, 300)}`);
   const d = await r.json();
   if (d.stop_reason === "refusal") throw new Error("o modelo recusou este pedido");
+  if (d.stop_reason === "schema_enforcement_failed") throw new Error("a resposta da IA veio fora do formato; tente de novo");
   // JSON cortado no teto de tokens dava "Unexpected end of JSON input"
   if (d.stop_reason === "max_tokens") throw new Error("a resposta da IA excedeu o limite; reduza o recorte ou tente de novo");
   return JSON.parse((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(""));

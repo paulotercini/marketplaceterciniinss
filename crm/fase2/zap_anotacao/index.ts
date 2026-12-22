@@ -15,7 +15,7 @@ const env = (k: string) => (typeof Deno !== "undefined" ? Deno.env.get(k) : unde
 const URL_SB = env("SUPABASE_URL").replace(/\/$/, "");
 const SERVICO = env("SUPABASE_SERVICE_ROLE_KEY");
 const CHAVE_IA = env("ANTHROPIC_API_KEY");
-const MODELO = env("ZAP_ANOTACAO_MODELO") || "claude-sonnet-5-5"; // 17.12, Paulo: resumos com Sonnet 5.5
+const MODELO = env("ZAP_ANOTACAO_MODELO") || "claude-sonnet-5-6"; // 17.12, Paulo: resumos com Sonnet
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
@@ -121,7 +121,7 @@ async function claude(p: string) {
     method: "POST",
     headers: { "x-api-key": CHAVE_IA, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: MODELO, max_tokens: 4000, // folga para o raciocínio adaptativo do Sonnet 5.5
+      model: MODELO, max_tokens: 4000, // folga para o raciocínio adaptativo do Sonnet
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
       messages: [{ role: "user", content: [{ type: "text", text: p }] }],
     }),
@@ -129,6 +129,7 @@ async function claude(p: string) {
   if (!r.ok) throw new Error(`Claude: ${r.status} ${(await r.text()).slice(0, 300)}`);
   const d = await r.json();
   if (d.stop_reason === "refusal") throw new Error("o modelo recusou este pedido");
+  if (d.stop_reason === "schema_enforcement_failed") throw new Error("a resposta da IA veio fora do formato; tente de novo");
   return JSON.parse((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(""));
 }
 
@@ -237,6 +238,7 @@ async function claudeResumo(p: string) {
   if (!r.ok) throw new Error(`Claude: ${r.status} ${(await r.text()).slice(0, 300)}`);
   const d = await r.json();
   if (d.stop_reason === "refusal") throw new Error("o modelo recusou este pedido");
+  if (d.stop_reason === "schema_enforcement_failed") throw new Error("a resposta da IA veio fora do formato; tente de novo");
   return JSON.parse((d.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(""));
 }
 

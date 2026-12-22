@@ -27,7 +27,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from escrever_todo import _rest
 
 NS = uuid.UUID("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f")
-MODELO_CLAUDE = "claude-sonnet-5-5"
+MODELO_CLAUDE = "claude-sonnet-5-6"
 MAX_CASOS_ANALISE = 25
 JANELA_DETECCAO_DIAS = 3
 
@@ -239,7 +239,7 @@ def analisar_com_claude(g, p, flagrados):
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",   # se o classificador recusar, tenta o modelo reserva
         system=INSTRUCOES,
-        output_config={"format": {"type": "json_schema", "schema": ESQUEMA}},
+        output_config={"effort": "high", "format": {"type": "json_schema", "schema": ESQUEMA}},
         messages=[{
             "role": "user",
             "content": "Data de hoje: " + hoje().isoformat()
@@ -248,6 +248,9 @@ def analisar_com_claude(g, p, flagrados):
     )
     if resposta.stop_reason == "refusal":
         print("  análise recusada pelos classificadores — seguindo só com as detecções")
+        return []
+    if resposta.stop_reason == "schema_enforcement_failed":
+        print("  análise fora do formato — seguindo só com as detecções")
         return []
     dados = json.loads(next(b.text for b in resposta.content if b.type == "text"))
 
