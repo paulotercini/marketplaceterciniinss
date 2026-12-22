@@ -64797,7 +64797,7 @@ function verRapidas(cliId){
   const pend = at.filter(rapidaPendente), feitas = rapidasDoCliente(c).filter(n=>!rapidaPendente(n));
   // F1389 · as duas listas no componente único; o Distribuir fica sob a anotação
   const distribuir = (n, i) => `<div class="form-linha" style="margin-top:4px;align-items:center">
-        ${ks.length ? `<select id="rp-caso-${i}" aria-label="caso que recebe a anotação">${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select>
+        ${ks.length ? `<select id="rp-caso-${i}" style="max-width:100%" aria-label="caso que recebe a anotação">${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select>
         <button onclick="distribuirRapida('${cliId}',${i})" title="Levar a anotação e os anexos ao caso escolhido">Distribuir<span class="sr-only"> ao caso escolhido</span></button>` : `<span class="meio-sub">Sem caso aberto.</span>`}
         <button class="btn-mini" onclick="distribuirRapida('${cliId}',${i},true)" title="Deixar na ficha, sem caso">Concluir<span class="sr-only"> sem levar a caso</span></button>
       </div>`;

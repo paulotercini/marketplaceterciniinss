@@ -37,7 +37,7 @@ const c1 = cli("Cliente Teste", { campos: atend(n1, nota(-1, "09:30", "Ok", { re
 const k1 = caso(c1, { pre_caso: true, fase: "escritorio", origem_lista: "🙋 Escritório", precaso: { id: "pc_1", especie: "Aposentadoria por idade" } });
 and(k1, 0, "Repetida no andamento", { h: "10:01" }); and(k1, -2, "Quer se aposentar por idade. (P): Ok", { origem: "todo", autor_id: AMANDA });
 // sem caso: anotações rápidas
-const c2 = cli("Cliente Teste Rapidas", { campos: atend(nota(-1, "10:00", "Laudo novo entregue", { origem: "rapida" }), nota(-2, "10:00", "Pediu retorno", { ...DELA, origem: "rapida" })) }); caso(c2, {});
+const c2 = cli("Cliente Teste Rapidas", { campos: atend(nota(-1, "10:00", "Laudo novo entregue", { origem: "rapida" }), nota(-2, "10:00", "Pediu retorno", { ...DELA, origem: "rapida" })) }); caso(c2, { beneficio: "Aposentadoria por tempo de contribuição da pessoa com deficiência" });
 const c3 = cli("Cliente Teste Sem Caso", { campos: atend(nota(-1, "10:00", "Perguntou sobre pensão", DELA)) });
 
 const ok = [], conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " : "FALHOU  ") + nome); };
