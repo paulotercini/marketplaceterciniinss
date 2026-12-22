@@ -196,7 +196,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.evaluate(id => gravarTransicao({ col: id, n: 3 }), PAULO); await p.waitForTimeout(400);
   await p.evaluate(() => fecharCaixa());
   await abrir(cX, kX);
-  conf("no nível 3, o html leva data-nivel=3 e o campo de escrever volta", (await nivel()) === "3" && await vis("#tipo-fila"));
+  conf("no nível 3, o html leva data-nivel=3 e o campo de escrever volta", (await nivel()) === "3" && await vis("#and-texto"));
   conf("no nível 3, o cartão INSS das fases (que abre os andamentos dos portais) aparece", await p.evaluate(() => [...document.querySelectorAll(".menu-andamentos button, .jn-l .jn-b")].some(e => e.offsetParent !== null && /^INSS/.test(e.textContent.trim()))));   // F402
   await p.click("#and-texto"); await p.waitForTimeout(200);   // F391b: Sem resposta e Pedir ficam no pé do campo aberto
   conf("na onda 1, Sem resposta e Pedir ao cliente ainda não aparecem", !(await vis(".tipo-ch.tipo-sr")) && !(await vis(".tipo-ch.tipo-pc")));
@@ -216,7 +216,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "03-pa-simples.png") });
   await p.evaluate(() => irSubCad("direito")); await p.waitForTimeout(500);
   conf("a Análise de Direito simples: veredito e parecer livre", await vis("#ad-simples") && await vis("#ad-simples .adq, #ad-simples [class*=adq]") || await vis("#ad-simples"));
-  conf("a Análise de Direito simples traz o parecer (Minhas considerações)", await p.evaluate(() => /consider/i.test((document.getElementById("ad-simples") || {}).textContent || "")));
+  conf("a Análise de Direito simples traz o parecer (Anotações da análise, F1390)", await p.evaluate(() => /Anotações da análise/i.test((document.getElementById("ad-simples") || {}).textContent || "")));
   await p.screenshot({ path: path.join(OUT, "04-ad-simples.png") });
   await p.evaluate(() => irSubCad("documentos")); await p.waitForTimeout(500);
   conf("Documentos simples: assinar, gerados e Desfecho, sem a trilha", await vis("#doc-simples") && await vis("#dq-desfecho") && !(await vis("#dq-ferramentas")));

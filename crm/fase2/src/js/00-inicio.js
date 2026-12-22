@@ -324,7 +324,7 @@ function celGradeHtml(c, k, o){
   const pgA = (o.pgs||[]).filter(p=>p.status==="aberto").length, zs = D.zapFicha||[], zn = zs.reduce((s,z)=>s+(z.nao_lidas||0),0);
   const un = etapaUnidade(c.id);
   const cards = [
-    k && ["esc", "Andamentos do Escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto)}` : "Sem anotação", "celGradeIr('casos','escritorio')"],
+    k && ["esc", "Anotações do escritório", ult ? `${quem ? esc(quem.split(" ")[0])+": " : ""}${corta(ult.texto)}` : "Sem anotação", "celGradeIr('casos','escritorio')"],
     un && ["un", UN_ABA[un.etapa], esc(UN_ROT[un.etapa]||""), "celGradeIr('un')"],
     (pz.length || venc) && ["pz", "Lembretes", venc ? `${venc} vencido${venc>1?"s":""}` : `${pz.length} data${pz.length>1?"s":""}`, "celGradeIr('pz')", venc],
     vis.inss && ["inss", "INSS", (n=>n ? `${n} andamento${n>1?"s":""}` : "Sem andamento")(comentariosPat(ands).length), "celGradeIr('casos','inss')"],

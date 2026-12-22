@@ -195,7 +195,7 @@ FIX.casos[0] = { ...FIX.casos[0], titulo: "Aposentadoria por idade", beneficio: 
     if (fora0) _paForaBl.set(c.id, fora0); repintarFicha(); await new Promise(x => setTimeout(x, 100));
     return r;
   });
-  conf(`F214 · a Análise de Direito explora o que o Primeiro atendimento levou (${adx.secs.join(", ")})`, adx.secs.includes("Qualidade de segurado") && adx.secs.includes("CNIS, RAIS e CAGED") && adx.secs.includes("Minhas considerações"));
+  conf(`F214 · a Análise de Direito explora o que o Primeiro atendimento levou (${adx.secs.join(", ")})`, adx.secs.includes("Qualidade de segurado") && adx.secs.includes("CNIS, RAIS e CAGED") && adx.secs.includes("Anotações da análise"));
   conf("F214 · vínculos: CNIS, RAIS e CAGED lado a lado, com a licença sem remuneração", /CONFECCOES FICTICIAS/.test(adx.vinc) && /01\/06\/2016 a 31\/07\/2016/.test(adx.vinc));
   conf(`F214 · remunerações: o maior em verde, abaixo do mínimo em vermelho, sem remuneração apontado (${adx.verde} | ${adx.verm})`,
     adx.verde.length > 0 && adx.verm.includes("700,00") && /sem remuneração/.test(adx.remun) && /PREC-MENOR-MIN/.test(adx.remun));

@@ -122,7 +122,7 @@ function composerCaso(k){
     : TIPOS_ANOTACAO.map(([ch,rot])=>
           `<button class="tipo-ch" data-tipoand="${ch}" onclick="escolherTipoAnotacao('${ch}')">${esc(rot)}</button>`).join(""));
   // F247 · os dois gestos que mais se escreviam à mão, em um clique
-  const area = `<textarea id="and-texto" rows="2" placeholder="Escrever no caso…" ${v10?"data-v12":"data-dica"}="Escreva o andamento…  a data pode vir no texto: “verificar em 24/08” — ou clique num tipo acima e preencha as lacunas"></textarea>`;
+  const area = `<textarea id="and-texto" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso" ${v10?"data-v12":"data-dica"}="Escreva o andamento…  a data pode vir no texto: “verificar em 24/08” — ou clique num tipo acima e preencha as lacunas"></textarea>`;
   // o id tf-box é a chave da TRAVA: é por ele que novoAndamento sabe que
   // precisa exigir responsável e data. Renomear sem manter o id já derrubou
   // a obrigatoriedade uma vez.

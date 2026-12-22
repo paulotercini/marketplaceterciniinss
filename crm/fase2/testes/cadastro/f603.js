@@ -75,7 +75,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.screenshot({ path: path.join(OUT, "b-proc.png") });
 
   const html = await p.evaluate(i => conversaAtendimento(D.cliPorId.get(i)), A);
-  conf("as anotações do atendimento mostram o bloco do To Do", /Anotações do atendimento \(2\)/.test(html) && /CTPS antiga/.test(html));
+  conf("as anotações do atendimento mostram o bloco do To Do", /<summary>Anotações \(2\)/.test(html) && /CTPS antiga/.test(html));
   conf("nenhum andamento foi gravado", T.andamentos.length === antes);
   conf("sem erro na página", erros.length === 0);
   if (erros.length) console.log(erros);

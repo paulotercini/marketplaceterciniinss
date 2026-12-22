@@ -66,9 +66,9 @@ function painelDireito(c){
         <div class="tp-passo" data-passo="pend"${oc("pend")}>${quadroProblemasPA(c, ks)}</div>
         ${quadradoEmPasso(quadradoBeneficios(c, ks), oc)}
         ${ab ? painelBeneficio(c, ks, ab, oc) : `<div id="ad-benef"></div>`}
-        <div class="tp-passo" data-passo="concl"${oc("concl")}>${ritoForoHtml(c)}${caixaConsideracoes(c)}${secaoManutencaoAnalise(c)}${formAnalise(c)}${linhaDesfecho(c)}</div>
+        <div class="tp-passo" data-passo="concl"${oc("concl")}>${ritoForoHtml(c)}${secaoManutencaoAnalise(c)}${formAnalise(c)}${linhaDesfecho(c)}</div>
         <div class="tp-pe">${tp.nav}</div></div>`
-    : `<div class="adx-main">${quadradoBeneficios(c, ks)}${ab ? painelBeneficio(c, ks, ab) : `<div id="ad-benef"></div>`}${caixaConsideracoes(c)}${secaoManutencaoAnalise(c)}${quadroDesfecho(c)}${formAnalise(c)}</div>`;
+    : `<div class="adx-main">${quadradoBeneficios(c, ks)}${ab ? painelBeneficio(c, ks, ab) : `<div id="ad-benef"></div>`}${secaoManutencaoAnalise(c)}${quadroDesfecho(c)}${formAnalise(c)}</div>`;
   return `<div class="adr">
     <div class="ad-topo">${faixaDoCaso(ks)}
       <span class="ad-topo-fim">${chipParceria(c, ks)}
@@ -78,7 +78,7 @@ function painelDireito(c){
         :`<button type="button" class="tl-bt tl-falta" onclick="irSubCad('identificacao')" title="o CNIS ainda não foi inserido: insira na Identificação">Inserir<span class="sr-only"> CNIS</span></button>`}</span>
     </div>
     <div class="adx-grade">${principal}
-      <aside class="adx-lado">${listaConsideracoes(c)}</aside></div>
+      <aside class="adx-lado">${caixaConsideracoes(c)}</aside></div>
     ${atend ? `<details class="adr-hist" id="ad-hist"><summary>Análises anteriores e histórico</summary>` : ""}
     ${resumoDireito(c, ult)}
     ${datas}

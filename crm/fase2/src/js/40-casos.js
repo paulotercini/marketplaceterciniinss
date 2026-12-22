@@ -468,11 +468,10 @@ function caixaAtendimento(c, ks){
         </ul></div>`:""}
     </details>`}`}
 
-    <div class="mesa-bloco mesa-b3">
-      <div class="rotulo-caso">3 · Anotações deste atendimento</div>
+    <div class="mesa-bloco">
+      <div class="rotulo-caso">3 · Anotações</div>
       ${quadroPendencias(c)}
-      <textarea id="at-nota" rows="3" placeholder="a anotação deste atendimento — cada assunto pode ser uma anotação separada; o + guarda e abre espaço para a próxima"
-        style="width:100%;resize:vertical" oninput="sugerirRetorno('at-nota','at-sug','${c.id}')"></textarea>
+      ${anEscrever("Escrever no atendimento", `id="at-nota" oninput="sugerirRetorno('at-nota','at-sug','${c.id}')"`, `onclick="salvarNotaAtendimento2('${c.id}')"`)}
       <div id="at-sug" class="meio-sub"></div>
       ${/* F55 · o rodapé em cápsulas: cada grupo faz UMA pergunta em bom
            português, e a frase-viva confirma o efeito antes do clique —
@@ -512,11 +511,10 @@ function caixaAtendimento(c, ks){
           <span class="cap-dica">move o caso para 🗓 Tarefas com Prazo</span></div>
       </div>
       <div class="caps-linha" style="align-items:center">
-        <span class="frase-viva" id="at-frase">Ao guardar: registra a anotação.</span>
+        <span class="frase-viva" id="at-frase">Ao anotar: registra a anotação.</span>
         <label class="cad-mini" style="cursor:pointer" title="anexar documento junto desta conversa">
           <input type="file" id="pc-arq2" accept="image/*,application/pdf" style="display:none"
             onchange="anexarPreCaso('${c.id}','pc-arq2')">📎 anexar</label>
-        <button class="btn-mini" onclick="salvarNotaAtendimento2('${c.id}')" title="+ Guardar anotação">+ Guardar<span class="sr-only"> anotação</span></button>
       </div>
       ${notas.length ? anHtmlFicha("cad-"+c.id, c, ()=>anDeLista(anDaFicha(c, null, (n, idx)=>
         `${(n.checklist||[]).length?`<div class="nck-lista">${n.checklist.map((ck,ci)=>

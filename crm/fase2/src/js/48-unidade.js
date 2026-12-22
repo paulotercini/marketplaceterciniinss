@@ -154,8 +154,8 @@ function notasUnidade(c, u){
 function unEscrever(cliId){ anotacaoRapida(null, cliId); arUnidade = cliId; }
 function unNotas(c, u){
   return unCartao("un-notas", "Anotações do escritório",
-    anHtml("un-"+c.id, ()=>notasUnidade(c, u), {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id), dias:AN_DIAS, vazio:"Nenhuma anotação ainda."}),
-    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação do cliente">+ Anotação<span class="sr-only">: escrever uma anotação do cliente</span></button>`);
+    anEscrever("Escrever sobre o cliente", "", `onclick="anGravar(this,'${c.id}',null,{distribuida:{em:new Date().toISOString(),por:eu.id,unidade:true}})"`) + anHtml("un-"+c.id, ()=>notasUnidade(c, u), {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.pre_caso).map(k=>k.id), dias:AN_DIAS, vazio:"Nenhuma anotação ainda."}),
+    `<button type="button" class="btn-mini un-mais" onclick="unEscrever('${c.id}')" title="Escrever uma anotação com anexo, ditado ou estrela">+ Anotação<span class="sr-only">: escrever uma anotação com anexo, ditado ou estrela</span></button>`);
 }
 // coluna 3 · o cartão da etapa
 function unOrientacao(c, k){

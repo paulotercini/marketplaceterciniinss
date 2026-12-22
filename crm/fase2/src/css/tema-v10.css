@@ -1498,7 +1498,6 @@ html .idf-atend h4{margin:10px 0 2px;font-size:13px}
 .adr-ponto.falta{background:var(--venc,var(--p-vermelho-19))}.adr-ponto.ok{background:var(--feito,var(--p-verde-32))}
 .adr-sub{font-size:12px;color:var(--cinza)}
 .adr-verif{margin:0;font-size:13px;color:var(--cinza)}.adr-verif.venceu b{color:var(--venc,var(--p-vermelho-19))}
-.ad-q-anot textarea{border:1px solid var(--borda);border-radius:8px;padding:8px 10px;font:14px var(--f-ui,inherit);resize:vertical}
 .adr-anteriores{display:flex;flex-direction:column;gap:4px}
 .adr-form-grupo{border-top:1px dashed var(--borda);margin-top:10px;padding-top:8px;display:flex;flex-direction:column;gap:6px}
 .adr-form-tit{font-size:12px;font-weight:600;color:var(--cinza-claro)}
@@ -1690,7 +1689,6 @@ html[data-tema="v10"] button.cli-st.alarme{background:var(--p-vermelho-2);color:
 /* F283b · as anotações em cartões separados, com o autor e a data no alto; o campo de escrever maior */
 .atend-bloco{border-top:1px solid var(--p-cinza-2);padding-top:10px}.atend-bloco h4{margin:0 0 8px;font-size:13px;color:var(--p-cinza-26)}
 .atend-atalhos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.atend-atalhos .adr-bt{flex:1 1 40%;min-height:32px;padding:4px 8px;font-size:12px}.atend-atalhos .adr-bt:last-child{flex-basis:100%}.atend-atalhos .adr-bt[disabled]{opacity:.45;cursor:not-allowed}
-#atend-nota{min-height:130px;flex-basis:100%}
 .pa-prob li .pp-corpo{display:flex;flex-direction:column;gap:2px;min-width:0}.pa-prob li .pp-corpo small{margin:0}
 .pp-quem{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--p-petroleo-2);color:var(--p-petroleo-12)}.pp-quem.cli{background:var(--p-laranja-2);color:var(--p-laranja-43)}
 .pa-prob.vazio{border-color:var(--p-petroleo-4);background:var(--p-petroleo-1)}.pa-prob.vazio h3{color:var(--p-petroleo-12)}
@@ -1709,7 +1707,6 @@ html[data-tema="v10"] button.cli-st.alarme{background:var(--p-vermelho-2);color:
 .pa-prob h3{margin:0 0 4px;font-size:15px;color:var(--p-vermelho-19)}.pa-prob ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .pa-prob li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;background:var(--p-branco);border-left:4px solid var(--p-vermelho-19);cursor:grab;font-size:13px}
 .pa-prob li.warn{border-left-color:var(--p-laranja-43)}.pa-prob li small{color:var(--p-cinza-26);margin-right:4px}.pa-prob li .btn-mini{margin-left:auto;flex:none}
-.atend-conv-nova textarea{flex:1 1 320px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--borda);border-radius:8px;font:inherit;font-size:14px;resize:vertical}
 .pa-sem-dz{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--p-branco);border:1px dashed var(--p-cinza-7);font-size:13px;display:flex;flex-direction:column;gap:8px}
 .pa-sem-dz p{margin:0;line-height:1.5}
 .pa-relato{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--p-cinza-2);padding-top:8px}
@@ -3063,9 +3060,6 @@ html .faixa-prazos.fp2.fp2.fp2.fp2 .fp2-ini.hora{color:var(--azul-escuro);font-w
 :is(#painel-prazo,#painel-prazo-esq) .pp-tl li span{display:block;font-size:12px;color:var(--cinza);font-variant-numeric:tabular-nums}
 :is(#painel-prazo,#painel-prazo-esq) .pp-pri,:is(#painel-prazo,#painel-prazo-esq) .pp-sec-bt{transition:transform 120ms ease-out}
 
-:is(#painel-prazo,#painel-prazo-esq) #pp-com{width:100%;box-sizing:border-box;min-height:56px;padding:8px 10px;border:1px solid var(--borda);border-radius:8px;font:inherit;font-size:13px;resize:vertical}
-:is(#painel-prazo,#painel-prazo-esq) #pp-com:focus{outline:2px solid var(--azul);outline-offset:-1px}
-:is(#painel-prazo,#painel-prazo-esq) .pp-com-bt{margin-top:6px;min-height:32px}
 html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 @media (hover:hover) and (pointer:fine){html .tl-tarefa .tl-tf-abrir:hover{text-decoration:underline}}
 
@@ -3270,11 +3264,9 @@ html .tl-tarefa .tl-tf-abrir{border:0;background:transparent;padding:0;font:inhe
 :is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-com{gap:8px}
 :is(#painel-prazo,#painel-prazo-esq).pp-prazo .ppz-com label{cursor:default}
 .ppz-bt{height:36px;padding:0 14px;border:1px solid var(--p-petroleo-3);border-radius:8px;background:var(--p-branco);color:var(--azul,var(--p-petroleo-12));font-weight:500;cursor:pointer;white-space:nowrap}
-.ppz-com .ppz-bt{align-self:flex-start}
 /* F408 · a anotação inteira no alto, o Acompanhamento (checklist e anotações, o mais recente primeiro) e os novos prazos */
 .ppz-orig-c p.ppz-orig-int{white-space:pre-wrap;color:var(--texto,var(--p-cinza-43));font-size:14px}
 .ppz-acomp .ppz-com{display:flex;flex-direction:column;gap:8px}
-.ppz-acomp .ppz-com textarea{width:100%;box-sizing:border-box}
 .ppz-com-bts{display:flex;gap:8px;justify-content:flex-end}
 .ppz-hist .pp-et{display:flex;gap:8px;align-items:flex-start;font-size:13px}.ppz-hist .pp-et.ok span{text-decoration:line-through;color:var(--cinza-claro,var(--p-cinza-26))}
 .ppz-hist p{white-space:pre-wrap}
@@ -4190,7 +4182,7 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 .cartao .ag-txt b{cursor:pointer}
 /* F660 · versão de leitura do colaborador: some o que anota, conclui ou muda data */
 html[data-so-leitura] .escrever, html[data-so-leitura] [data-ae], html[data-so-leitura] .tf-acao, html[data-so-leitura] .tf-dt,
-html[data-so-leitura] .pp-com-bt, html[data-so-leitura] .pzc-lk,
+html[data-so-leitura] .pzc-lk,
 html[data-so-leitura] [data-pc="anotar"], html[data-so-leitura] [data-pc="dia"], html[data-so-leitura] [data-pc="anexar"],
 html[data-so-leitura] [onclick*="concluir" i], html[data-so-leitura] [onclick*="adiar" i], html[data-so-leitura] [onclick*="reagendar" i],
 html[data-so-leitura] [onclick*="comentar" i], html[data-so-leitura] [onclick*="anotar" i], html[data-so-leitura] .pcl-cx .ae-nota, html[data-so-leitura] .pcl-cx .pcl-fim{display:none!important}
@@ -4322,7 +4314,7 @@ html .linha-caso.lc5.lc5.lc5 .lc5-esp{border-radius:var(--r-sm);font-family:var(
 /* 9 · a ⭐ da ficha na cor das listas (o rosa estava fora da paleta) */
 .det-imp.on{color:var(--azul);border-color:var(--azul);background:var(--azul-fundo)}
 /* 11 · contorno dos campos com 3:1 e texto das vagas num tom mais escuro de cada cor (azul, verde sálvia e amarelo mantidos) */
-.pop-c input,.pop-c select,.pop-c textarea,.aq-campo input,.aq-inp,.ad-q-anot textarea,.atend-docs input,.atend-conv-nova textarea{border-color:var(--borda-campo)}
+.pop-c input,.pop-c select,.pop-c textarea,.aq-campo input,.aq-inp,.atend-docs input{border-color:var(--borda-campo)}
 .aq-vaga.p-paulo.t002,.zag-vaga.p-paulo.t002,.aq .aq-ev.p-paulo.t002{--tinta:#2F6FB8}
 .aq-vaga.p-marcos.t002,.zag-vaga.p-marcos.t002,.aq .aq-ev.p-marcos.t002{--tinta:#2E7D4A}
 .aq-vaga.p-amanda.t002,.zag-vaga.p-amanda.t002,.aq .aq-ev.p-amanda.t002{--tinta:#92690A}
@@ -4738,7 +4730,7 @@ html[data-tema="v10"] #conteudo-meio.vis-cartoes .md-lista>.cartao.pzc-lin{margi
    tingida, cartões brancos com sombra curta, filete da cor da fase no cartão do caso e cobalto nos grupos das listas,
    espécie tingida pela fase, Prazos e tarefas em rosa com linha vermelha, Escrever em azul claro, menu branco */
 html[data-tema="v10"]:not([data-theme="dark"]){--fd-pontos:#D5DAE1;--fd-ficha:#F6F8FB;--fd-sombra:0 1px 3px rgba(16,24,40,.08);
-  --fd-prazo:#FCEEED;--fd-prazo-tx:#8C1D18;--fd-prazo-linha:#B3261E;--fd-escrever:#F2F6FF;--fd-escrever-bd:#D6E2FB;--fd-grupo-tx:#1F5BD0;--fd-menc:#B54708}
+  --fd-prazo:#FCEEED;--fd-prazo-tx:#8C1D18;--fd-prazo-linha:#B3261E;--fd-grupo-tx:#1F5BD0;--fd-menc:#B54708}
 html[data-tema="v10"]:not([data-theme="dark"]) .sidebar{--lateral:var(--p-branco)}
 html[data-tema="v10"]:not([data-theme="dark"]) :is(body,.meio){background-color:var(--fundo);background-image:radial-gradient(var(--fd-pontos) 1px,transparent 1px);background-size:16px 16px}
 /* :is(*,:has(…)) só soma especificidade para vencer o branco de .det-rolagem:has(.painel[data-p="2"].ativo .caso-2col) */
@@ -4763,7 +4755,6 @@ html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo:is(*,[data-tom]) h3.sec
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo h3.secao .pl-n{color:var(--cinza)}
 html[data-tema="v10"]:not([data-theme="dark"]) .pl-grupo[data-tom] h3.secao .pl-n{color:var(--fd-filete-cor)}
 html[data-tema="v10"]:not([data-theme="dark"]) .tq-cab{background:var(--fd-prazo);color:var(--fd-prazo-tx);box-shadow:inset 0 -2px 0 var(--fd-prazo-linha)}
-html[data-tema="v10"]:not([data-theme="dark"]) :is(.escrever,.painel[data-p="2"] .escrever.esc-v12){background:var(--fd-escrever);border-color:var(--fd-escrever-bd)}
 html[data-tema="v10"]:not([data-theme="dark"]) .escrever :is(textarea,input,[contenteditable])::placeholder{color:var(--cinza)}
 /* filete reto de 3px por ::after, pintado acima dos filhos e recortado pelo raio do cartão. .lc5.lc5.lc5 iguala a regra base do cartão do caso e vem depois */
 html[data-tema="v10"]:not([data-theme="dark"]) :is(.pl-grupo,.linha-caso.lc5.lc5.lc5){position:relative}
@@ -5470,11 +5461,12 @@ body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{di
 .anots button{font-family:inherit;margin:0;cursor:pointer}
 .an-cnt{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;padding:0 8px;border:1px solid;border-radius:4px;white-space:nowrap}
 .an-cnt.ok{color:var(--p-verde-32);background:var(--p-verde-1)}.an-cnt.perto{color:var(--prox);background:var(--p-ambar-2)}.an-cnt.venc{color:var(--venc);background:var(--p-vermelho-2)}
-/* o campo de escrever: uma linha que cresce com o texto */
+/* o campo de escrever: uma linha que cresce com o texto. O :is(…,#z) dá o peso de id para vencer a regra própria de cada tela */
 .an-esc{display:flex;align-items:flex-end;gap:8px;margin:0 0 4px;padding:4px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco)}
+.an-esc textarea::placeholder{white-space:nowrap}
 .an-esc:focus-within,.an-campo:focus-within{outline:2px solid var(--azul);outline-offset:1px}
-#pcli .an-esc textarea.ae-nota{flex:1;min-width:0;min-height:32px;max-height:160px;field-sizing:content;resize:none;margin:0;padding:6px 8px;border:0;outline:0;background:none;font:inherit;font-size:14px;line-height:20px}
-.an-esc .btn-mini{flex:none;min-height:32px}
+html[data-tema] .an-esc textarea:is(textarea,#z){flex:1;width:auto;min-width:0;height:auto;min-height:32px;max-height:240px;box-shadow:none;color:var(--texto);field-sizing:content;resize:none;margin:0;padding:6px 8px;border:0;outline:0;background:none;font:inherit;font-size:14px;line-height:20px}
+html[data-tema] .an-esc .btn-mini:is(button,#z){flex:none;height:32px;min-height:32px;margin:0;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500}
 #pcli .pa-sec:not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
 html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outline:none}   /* o contorno é o da caixa */
 /* botões: 32 px; no celular, 44 px */
@@ -5525,11 +5517,23 @@ html[data-tema] body:has(.app.celular) .anots .tl-mais.an-mais{margin-top:-10px}
 .an-hl{margin:0 0 4px 20px;padding-left:12px;border-left:2px solid var(--borda);font-size:12px;line-height:1.6;color:var(--cinza);overflow-wrap:anywhere}.an-ht{font-size:13px;color:var(--texto)}
 .anots>:is(.an-auto,.an-autos){border-top:1px solid var(--borda)}.an-autos>.an-auto{padding-left:12px}
 .an-au1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.an-auto[open] .an-au1{display:none}
-body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.anots .an-reag input,.an-esc .btn-mini){min-width:44px;height:44px;min-height:44px}
-body:has(.app.celular) :is(.anots .an-campo input,.an-esc textarea.ae-nota){min-height:44px;font-size:16px}
+body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.anots .an-reag input){min-width:44px;height:44px;min-height:44px}
+body:has(.app.celular) .anots .an-campo input{min-height:44px;font-size:16px}
 body:has(.app.celular) .anots :is(.an-hist,.an-auto,.an-autos)>summary{min-height:44px}
-body:has(.app.celular) #pcli .an-esc textarea.ae-nota{min-height:44px;font-size:16px;padding:12px 8px}
+html[data-tema] body:has(.app.celular) .an-esc textarea:is(textarea,#z){min-height:44px;font-size:16px;padding:12px 8px}
+html[data-tema] body:has(.app.celular) .an-esc .btn-mini:is(button,#z){height:44px;min-height:44px}
 /* no campo estreito do celular, os botões vão para a linha de baixo */
 @media (max-width:480px){.an-campo{flex-wrap:wrap;padding:4px 8px 8px}.anots .an-campo input{flex:1 1 100%}.an-cb{margin-left:auto}}
+/* F1390 · o Escrever do caso, fechado, é o mesmo campo; o clique abre as opções abaixo dele */
+html[data-tema="v10"] .app .escrever.esc-v12:is(.esc-v12,#z):not(.esc-aberto){display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:4px;border-radius:8px}
+html[data-tema="v10"] .escrever.esc-v12:is(.esc-v12,#z){background:var(--p-branco);border-color:var(--borda)}
+html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto)::before{display:none}
+html[data-tema="v10"] .app .escrever.esc-v12:is(.esc-v12,#z):not(.esc-aberto) textarea#and-texto{flex:1 1 0!important;width:auto;min-width:0;height:32px!important;min-height:32px!important;margin:0;padding:6px 8px!important;font-size:14px;line-height:20px}
+html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-fim .tipo-fila{display:none!important}
+html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-fim>.esc-reg{display:inline-flex!important;align-items:center;height:32px;margin:0;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500}
+html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-grav{position:relative;inset:auto;order:1;flex:none;width:32px;height:32px;margin:0}
+html[data-tema="v10"] .app.celular .escrever.esc-v12:is(.esc-v12,#z):not(.esc-aberto) textarea#and-texto{height:44px!important;min-height:44px!important;padding:12px 8px!important;font-size:16px}
+html[data-tema="v10"] .app.celular .escrever.esc-v12:not(.esc-aberto) .esc-fim>.esc-reg{height:44px}
+html[data-tema="v10"] .app.celular .escrever.esc-v12:not(.esc-aberto) .esc-grav{width:44px;height:44px}
 </style>
 </head>

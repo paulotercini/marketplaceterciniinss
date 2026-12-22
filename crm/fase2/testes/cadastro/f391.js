@@ -82,10 +82,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // ── 1 · computador, fechado ──
   const p = await pagina({ viewport: { width: 1440, height: 1000 } });
   await p.evaluate(() => irSubAba("escritorio")); await p.waitForTimeout(300);
-  const tx = await r(p, "#and-texto"), dc = await r(p, ".esc-v12 .esc-dica");
-  conf("fechado, o campo é uma linha com a lembrança das chaves ao lado", tx && dc && tx.r <= dc.l && Math.abs((tx.t + tx.h / 2) - (dc.t + dc.h / 2)) < 8);
+  const tx = await r(p, "#and-texto"), dc = await r(p, ".esc-v12 .esc-reg");
+  conf("fechado, o campo é uma linha com o Anotar ao lado, como nas demais telas (F1390)", tx && dc && tx.r <= dc.l && Math.abs((tx.t + tx.h / 2) - (dc.t + dc.h / 2)) < 8);
   conf("fechado, Sem resposta e Pedir ficam para o pé do aberto (desenho A)", !(await vis(p, ".esc-v12 .tipo-sr")) && !(await vis(p, ".esc-v12 .tipo-pc")));
-  conf("fechado, o lápis antes do texto e o texto sem caixa própria", await p.evaluate(() => getComputedStyle(document.querySelector(".escrever.esc-v12"), "::before").width === "16px"
+  conf("fechado, sem lápis e com o texto sem caixa própria (F1390)", await p.evaluate(() => getComputedStyle(document.querySelector(".escrever.esc-v12"), "::before").display === "none"
     && getComputedStyle(document.getElementById("and-texto")).borderTopWidth === "0px"));
   conf("fechado, as chaves ficam escondidas", !(await vis(p, ".esc-v12 .esc-tgs")));
   conf("o Pedir mostra uma palavra e diz 'ao cliente' ao leitor de tela", await p.evaluate(() => { const b = document.querySelector(".tipo-pc"); return b.firstChild.textContent.trim() === "Pedir" && b.textContent.trim() === "Pedir ao cliente"; }));

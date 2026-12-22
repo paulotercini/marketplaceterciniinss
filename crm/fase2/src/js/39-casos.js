@@ -494,7 +494,7 @@ const semEmoji = l => String(l).replace(/^[^\p{L}\p{N}]+/u, "");
 function barraEscritorio(c){
   return `<section class="adr-barra-esc" aria-label="Ações do cliente em Escritório">
     <p>Cliente mantido em <b>Escritório</b>. O acompanhamento corre pela Análise de Direito e por Aposentadorias futuras.</p>
-    <button type="button" class="adr-bt" onclick="novoAndamentoDireito('${c.id}')" title="+ Novo andamento"><span aria-hidden="true">+ Andamento</span><span class="sr-only">+ Novo andamento</span></button>
+    <button type="button" class="adr-bt" onclick="novoAndamentoDireito('${c.id}')" title="Escrever uma anotação na análise">+ Anotação<span class="sr-only">: escrever uma anotação na análise</span></button>
     <button type="button" class="adr-bt" onclick="modalProcuracoes('${c.id}')" title="Gerar procurações"><span aria-hidden="true">Procurações</span><span class="sr-only">Gerar procurações</span></button>
     <button type="button" class="adr-bt adr-primario" onclick="modalCriarCaso('${c.id}')" title="Criar caso">Criar<span class="sr-only"> caso</span></button>
   </section>`;
@@ -624,7 +624,7 @@ function fraseAcao({quem=[], lembrar="", prazo="", urg=false, pend=false}){
   if(nomes.length) p.push(`avisa <b>${nomes.join(", ")}</b>`);
   if(lembrar) p.push(`cria lembrete para <b>${fmt(lembrar)}</b>${nomes.length?"":" (para quem escreveu)"}`);
   if(prazo) p.push(`marca <b>PRAZO FATAL ${fmt(prazo)}</b> e move o caso para 🗓 Tarefas com Prazo`);
-  return "Ao guardar: " + p.join("; ") + ".";
+  return "Ao anotar: " + p.join("; ") + ".";
 }
 function atualizarFraseNota(){
   const el=document.getElementById("at-frase"); if(!el) return;
@@ -1073,7 +1073,7 @@ function verRapidas(cliId){
         <button class="btn-mini" onclick="distribuirRapida('${cliId}',${i},true)" title="Deixar na ficha, sem caso">Concluir<span class="sr-only"> sem levar a caso</span></button>
       </div>`;
   caixa(`<h3 style="margin:0 0 8px">Anotações rápidas <small class="meio-sub">· ${esc(c.nome)}</small></h3>
-    <div class="form-linha"><button style="margin-left:auto" onclick="anotacaoRapida(null,'${cliId}')" title="Nova anotação rápida">Nova<span class="sr-only"> anotação rápida</span></button></div>
+    <div class="form-linha"><button style="margin-left:auto" onclick="anotacaoRapida(null,'${cliId}')" title="Escrever uma anotação rápida">+ Anotação<span class="sr-only"> rápida</span></button></div>
     ${pend.length ? `<h4 style="margin:8px 0 4px;color:#d64570">Para distribuir · ${pend.length}</h4><div class="rp-pend">${anHtml("rpp-"+cliId, ()=>anDeLista(anDaFicha(c, rapidaPendente, distribuir)), {casos:[]})}</div>` : ""}
     ${feitas.length ? `<h4 style="margin:10px 0 4px">Distribuídas</h4>${anHtml("rpd-"+cliId, ()=>anDeLista(feitas.map(n=>({...n, mais:(m=>m ? `<div class="an-m">${m}</div>` : "")(anSelosFicha(c, n)) + casoDe(n)}))), {casos:[], dias:AN_DIAS})}` : ""}
     ${!pend.length && !feitas.length ? `<p class="meio-sub">Nenhuma anotação rápida.</p>` : ""}`);
@@ -1124,9 +1124,7 @@ function anotacaoRapida(pre, cliId){
       oninput="arProcurar(this.value)">
     <div id="ar-achados" style="margin-top:4px;max-height:180px;overflow:auto"></div>
     <div id="ar-alvo" class="meio-sub" style="margin-top:6px"></div>
-    <textarea id="ar-texto" rows="3" placeholder="anotação"
-      style="width:100%;margin-top:6px;resize:vertical" oninput="sugerirRetorno('ar-texto','ar-sug',arCliSel);pintarCapturaAr()"
-      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();salvarAnotacaoRapida();}"></textarea>
+    ${anEscrever("Escrever a anotação", `id="ar-texto" oninput="sugerirRetorno('ar-texto','ar-sug',arCliSel);pintarCapturaAr()"`, `onclick="salvarAnotacaoRapida()"`)}
     <div id="ar-cap" style="margin-top:4px"></div>
     <div id="ar-sug" class="meio-sub" style="margin-top:4px"></div>
     <div class="form-linha" style="margin-top:4px;align-items:center;gap:6px">${window.SpeechRecognition || window.webkitSpeechRecognition ? `
@@ -1138,7 +1136,6 @@ function anotacaoRapida(pre, cliId){
       <label class="conta-ck"><input type="checkbox" id="ar-imp" checked>⭐ importante</label>
       <label class="btn-mini" title="carregar anexo">📎 Anexo<input type="file" id="ar-arq" multiple hidden onchange="arArquivos(this)"></label>
       <span id="ar-arq-n" class="meio-sub"></span>
-      <button style="margin-left:auto" onclick="salvarAnotacaoRapida()" title="Guardar agora">Guardar<span class="sr-only"> agora</span></button>
     </div>`);
   const b=document.getElementById("ar-busca");
   document.getElementById("ar-texto").value = lerRascunho("ar");   // F828

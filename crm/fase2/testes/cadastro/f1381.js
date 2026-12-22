@@ -50,7 +50,7 @@ const conf = (nome, v) => { ok.push(!!v); console.log((v ? "PASSOU  " : "FALHOU 
   await p.waitForSelector(".cel-grade", { timeout: 5000 }).catch(()=>{});
   const tit = (await p.locator(".cel-grade .cg-t").allInnerTexts()).map(t => t.trim());
   conf("1 · o Abrir leva à grade de cartões", await p.locator(".cel-grade").isVisible());
-  conf("2 · cartões com dado: Escritório, INSS e Identificação", ["Andamentos do Escritório", "INSS", "Identificação"].every(t => tit.includes(t)));
+  conf("2 · cartões com dado: Escritório, INSS e Identificação", ["Anotações do escritório", "INSS", "Identificação"].every(t => tit.includes(t)));
   conf("3 · cartão sem dado não aparece (Judicial, CRPS, Perícias)", !tit.some(t => /Judicial|CRPS|Perícias/.test(t)));
   conf("4 · o resumo do Escritório traz a última anotação", /holerites/.test(await p.locator(".cg-esc .cg-r").innerText()));
   conf("4b · o próximo prazo aparece no alto", /próximo prazo/i.test(await p.locator(".cel-grade").innerText()) && /23\/12/.test(await p.locator(".cg-heroi").innerText()));

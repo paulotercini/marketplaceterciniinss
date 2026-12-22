@@ -91,7 +91,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("o voltar e o nome na mesma linha", Math.abs(voltar.t - nome.t) < 30);
   conf("o cabeçalho da ficha ocupa menos de um terço da tela", topo.h < 844 / 3);
   const esc = await box(".escrever"), fab = await box("#fab-sug");
-  conf("fechado, o campo de escrever tem uma linha", (await box("#and-texto")).h <= 42);
+  conf("fechado, o campo de escrever tem uma linha", (await box("#and-texto")).h <= 44);
   conf("o ✎ Sugestões fica acima do campo de escrever", fab.b <= esc.t);
   // F299 · a trilha e a placa do caso fechadas até o toque
   const vis = sel => p.$$eval(sel, a => a.some(e => e.offsetParent));
