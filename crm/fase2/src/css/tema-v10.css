@@ -5524,6 +5524,7 @@ html[data-tema] body:has(.app.celular) .an-esc textarea:is(textarea,#z){min-heig
 html[data-tema] body:has(.app.celular) .an-esc .btn-mini:is(button,#z){height:44px;min-height:44px}
 /* no campo estreito do celular, os botões vão para a linha de baixo */
 @media (max-width:480px){.an-campo{flex-wrap:wrap;padding:4px 8px 8px}.anots .an-campo input{flex:1 1 100%}.an-cb{margin-left:auto}}
+#ad-anot-sug:empty{display:none}
 /* F1390 · o Escrever do caso, fechado, é o mesmo campo; o clique abre as opções abaixo dele */
 html[data-tema="v10"] .app .escrever.esc-v12:is(.esc-v12,#z):not(.esc-aberto){display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:4px;border-radius:8px}
 html[data-tema="v10"] .escrever.esc-v12:is(.esc-v12,#z){background:var(--p-branco);border-color:var(--borda)}
