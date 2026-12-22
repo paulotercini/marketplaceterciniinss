@@ -1454,7 +1454,7 @@ function pcliTarefa(el){
   let p = document.getElementById("pcli");
   if(!p){ p = document.createElement("aside"); p.id = "pcli"; p.setAttribute("aria-label","Painel da tarefa"); document.body.appendChild(p); }
   document.body.classList.add("pcli-aberto");
-  const venc = it.data && it.data < hoje(), mov = reagendavel(it), notas = [...(t.anotacoes||[]).map((a, i)=>({...a, itens:anPode() ? [anIt(a.importante_por ? "Tirar importante" : "Importante", `anMarcarTarefa('${t.id}',${i})`)] : []})),
+  const venc = it.data && it.data < hoje(), mov = reagendavel(it), notas = [...(t.anotacoes||[]).map((a, i)=>({...a, est:`anMarcarTarefa('${t.id}',${i})`})),
     // F1041 · o corpo da tarefa no To Do (data ISO e inicial de quem anotou, sync_todo.py) entra na mesma linha do tempo
     ...(t.anotacoes_todo||[]).map(a=>({texto:a.texto, em:a.data||"",
       autor_id:((D.colaboradores||[]).find(c=>c.inicial===a.inicial)||{}).id, quem:a.inicial && "ini:"+a.inicial}))];

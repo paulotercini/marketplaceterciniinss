@@ -63,7 +63,7 @@ const FOTOS = process.env.FOTOS;
     const CS = ".escrever.esc-v12", est = r => p.locator(`${r} .an-est`).filter({ visible: true }).first(), acesa = async r => await est(r).getAttribute("aria-pressed") === "true";
     const escreve = async (r, txt) => { const t = p.locator(`${r} .an-esc textarea`).filter({ visible: true }).first(); await toca(t); await t.fill(txt); };
     const anota = async r => { await toca(p.locator(`${r} .an-esc button`).filter({ visible: true, hasText: /^Anotar$/ }).first()); await esp(); };
-    const menu = async (r, x, item) => { const n = p.locator(`${r} .anots .an-nota`).filter({ hasText: x }).first(); await n.scrollIntoViewIfNeeded(); await toca(n.locator("details > summary").first()); await toca(n.locator("details[open] button", { hasText: new RegExp(`^${item}$`) }).first()); await esp(); };
+    const marca = async (r, x, on) => { const b = p.locator(`${r} .anots .an-nota`).filter({ hasText: x }).first().locator("button.an-imp").first(); await b.scrollIntoViewIfNeeded(); if (await b.getAttribute("aria-pressed") === String(on)) throw new Error("a estrela já estava assim"); await toca(b); await esp(); };
     await ficha();
     conf(`${nome}: a marca antiga do assistente não acende a estrela do cliente`, !(await topo()).on && !K(k1.id).importante);
     // ao lado do Anotar, na mesma linha, com o tamanho do toque
@@ -79,22 +79,22 @@ const FOTOS = process.env.FOTOS;
     const d1 = (await topo()).dica; conf(`${nome}: a dica diz a qual anotação se refere (${d1.replace(/\n/g, " / ")})`, /Prazo do recurso vence/.test(d1) && /\d\d\/\d\d/.test(d1) && !/Marca antiga/.test(d1));
     conf(`${nome}: depois de gravar, a estrela do campo se apaga`, !await acesa(CS));
     const L = p.locator(".db-desp .anots .an-fl").filter({ hasText: "Prazo do recurso vence" }).first(), px = await L.evaluate(e => { const s = e.querySelector(".an-imp"), t = e.querySelector(".an-txt"), S = s?.getBoundingClientRect(), T = t.getBoundingClientRect(), R = e.getBoundingClientRect(); return S && { direita: Math.round(R.right - S.right), aposTexto: S.left >= T.right, nivel: Math.round(Math.abs(S.top + S.height / 2 - T.top - parseFloat(getComputedStyle(t).lineHeight) / 2)) }; });
-    conf(`${nome}: a estrela aparece no canto direito da anotação, na primeira linha, e a antiga não tem (${JSON.stringify(px)})`, px && px.direita <= 2 && px.aposTexto && px.nivel <= 3 && await p.locator(".db-desp .anots .an-imp").count() === 1);
+    conf(`${nome}: a estrela aparece no canto direito da anotação, na primeira linha; as demais têm a estrela vazia (${JSON.stringify(px)})`, px && Math.abs(px.direita) <= 8 && px.aposTexto && px.nivel <= 3 && await p.locator(".db-desp .anots .an-imp[aria-pressed=true]").count() === 1 && await p.locator(".db-desp .anots .an-imp[aria-pressed=false]").count() >= 1);
     await foto("caso");
     // clique na de cima: lista
     if(cel) await p.evaluate(() => celGradeIr?.("")); await toca(p.locator(".det-imp[onclick^=estrelaFicha]").filter({ visible: true }).first()); await esp();
     const J = p.locator("#modal .im-ls"); conf(`${nome}: o clique na estrela de cima lista a anotação marcada, com Retirar, sem apagar`, await J.locator(".im-l").count() === 1 && /Prazo do recurso vence/.test(await J.innerText()) && K(k1.id).importante);
     await foto("lista"); await toca(J.locator(".im-tira")); await esp();
     conf(`${nome}: Retirar tira a marca e, sendo a última, apaga a de cima e fecha a lista`, A("Prazo do recurso vence nesta semana").importante === false && !A("Prazo do recurso vence nesta semana").importante_por && !K(k1.id).importante && !K(k1.id).importante_por && !(await topo()).on && !await J.count());
-    // ⋯ da anotação
-    await ficha(); await menu(".db-desp", "Prazo do recurso vence", "Importante");
-    conf(`${nome}: ⋯ Importante marca depois de escrita e acende a de cima`, A("Prazo do recurso vence nesta semana").importante_por === PAULO && K(k1.id).importante);
-    await menu(".db-desp", "Prazo do recurso vence", "Tirar importante"); conf(`${nome}: ⋯ Tirar importante apaga as duas`, !A("Prazo do recurso vence nesta semana").importante && !K(k1.id).importante);
+    // a estrela da anotação já escrita
+    await ficha(); await marca(".db-desp", "Prazo do recurso vence", true);
+    conf(`${nome}: um clique na estrela vazia marca depois de escrita e acende a de cima`, A("Prazo do recurso vence nesta semana").importante_por === PAULO && K(k1.id).importante);
+    await marca(".db-desp", "Prazo do recurso vence", false); conf(`${nome}: um clique na estrela cheia apaga as duas`, !A("Prazo do recurso vence nesta semana").importante && !K(k1.id).importante);
     // acesa à mão: continua
     await p.evaluate(i => estrelaFicha(i), c1.id); await esp(); conf(`${nome}: à mão, a de cima acende nos dois casos`, K(k1.id).importante && K(k2.id).importante && !K(k1.id).importante_por);
-    await menu(".db-desp", "Prazo do recurso vence", "Importante"); await menu(".db-desp", "Prazo do recurso vence", "Tirar importante");
+    await marca(".db-desp", "Prazo do recurso vence", true); await marca(".db-desp", "Prazo do recurso vence", false);
     conf(`${nome}: acesa à mão, não se apaga quando a anotação perde a marca`, K(k1.id).importante && K(k2.id).importante);
-    await menu(".db-desp", "Prazo do recurso vence", "Importante"); await p.evaluate(i => estrelaFicha(i), c1.id); await esp(); await foto("lista-mao"); await toca(p.locator("#modal .im-pe button")); await esp(900);
+    await marca(".db-desp", "Prazo do recurso vence", true); await p.evaluate(i => estrelaFicha(i), c1.id); await esp(); await foto("lista-mao"); await toca(p.locator("#modal .im-pe button")); await esp(900);
     conf(`${nome}: Retirar todas e apagar a estrela apaga também a acesa à mão`, !K(k1.id).importante && !K(k2.id).importante && !A("Prazo do recurso vence nesta semana").importante && !await p.locator("#modal .im-ls").count());
     await p.evaluate(i => estrelaFicha(i), c1.id); await esp(); await p.evaluate(i => estrelaFicha(i), c1.id); await esp(); conf(`${nome}: à mão, sem anotação marcada, o clique apaga direto`, !K(k1.id).importante && !K(k2.id).importante && !await p.locator("#modal .im-ls").count());
     // painel lateral, com Desfazer
@@ -107,7 +107,7 @@ const FOTOS = process.env.FOTOS;
     conf(`${nome}: a estrela continua acesa ao passar para + Tarefa`, await acesa(PN)); await toca(p.locator(PN + " .an-esc .btn-mini").filter({ visible: true }).first()); await esp(900);
     const a3 = A("Protocolar o recurso"); conf(`${nome}: + Tarefa com estrela marca a anotação e a tarefa`, a3 && a3.importante_por === PAULO && T.andamento_tarefas.length > 0 && T.andamento_tarefas.every(t => t.importante) && T.casos.some(k => k.importante));
     await foto("tarefa", p.locator(PN));
-    conf(`${nome}: no cartão da tarefa, uma única estrela e um único item no ⋯`, await p.evaluate(() => { const n = [...document.querySelectorAll("#pcli .anots .an-tq")].find(e => /Protocolar o recurso/.test(e.textContent)); return n.querySelectorAll(".an-imp").length === 1 && [...n.querySelectorAll("details button")].filter(b => /mportante$/.test(b.textContent)).length === 1; }));
+    conf(`${nome}: no cartão da tarefa, uma única estrela, fora do ⋯`, await p.evaluate(() => { const n = [...document.querySelectorAll("#pcli .anots .an-tq")].find(e => /Protocolar o recurso/.test(e.textContent)); return n.querySelectorAll(".an-imp").length === 1 && [...n.querySelectorAll("details button")].every(b => !/mportante$/.test(b.textContent)); }));
     await p.evaluate(() => fecharPainelCli());
     // lista Importante
     await p.evaluate(() => { visao = "importante"; render(); }); await esp(500);

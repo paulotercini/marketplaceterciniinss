@@ -131,7 +131,7 @@ function anNotas(linhas, ks){
 function anDeLista(ls){
   const usados = new Set();
   return (ls||[]).filter(a=>a && a.texto).map(a=>{ let id = "l-"+(a.em||""); while(usados.has(id)) id += "+"; usados.add(id);
-    return {id, criado_em:a.em||"", autor_id:a.autor_id, quem:a.quem, texto:a.texto, importante:a.importante, importante_por:a.importante_por, lista:true, mais:a.mais, itens:a.itens, ...(a.ref ? {responde_a:"l-"+a.ref} : {})}; });
+    return {id, criado_em:a.em||"", autor_id:a.autor_id, quem:a.quem, texto:a.texto, importante:a.importante, importante_por:a.importante_por, lista:true, mais:a.mais, itens:a.itens, est:a.est, ...(a.ref ? {responde_a:"l-"+a.ref} : {})}; });
 }
 // F1389 · as anotações guardadas na ficha do cliente (campos.atendimento): os selos, os anexos e o Editar e Apagar do autor são os
 // mesmos em toda tela. filtro(n) escolhe quais; mais(n, i) acrescenta os comandos da tela (Distribuir, checklist)
@@ -148,7 +148,7 @@ function anDaFicha(c, filtro, mais){
   return ((c.campos||{}).atendimento||[]).map((n, i)=>({n, i})).filter(({n})=>n && n.texto && (!filtro || filtro(n))).map(({n, i})=>{
     const s = anSelosFicha(c, n), m = mais ? mais(n, i) : "", meu = n.autor_id ? n.autor_id===eu.id : n.quem===(eu.nome||"").split(" ")[0];
     return {...n, i, mais:(s ? `<div class="an-m">${s}</div>` : "") + (m||""),
-      itens:[...anItImp(c.id, "atendimento", n, i), ...(meu && anPode() ? [anIt("Editar", `editarNotaAtendimento('${c.id}',${i})`), anIt("Apagar", `apagarNotaAtendimento('${c.id}',${i})`, " perigo")] : [])]}; });
+      est:anEstJs(c.id, "atendimento", n, i), itens:[...(meu && anPode() ? [anIt("Editar", `editarNotaAtendimento('${c.id}',${i})`), anIt("Apagar", `apagarNotaAtendimento('${c.id}',${i})`, " perigo")] : [])]}; });
 }
 // andamentos e listas numa lista só, sem repetir o mesmo texto (a anotação da ficha que já virou andamento); a resposta nunca é repetição
 function anJuntar(ands, lista){
@@ -166,7 +166,7 @@ function anFala(f, cls, ref){
   const h = /T\d{2}:\d{2}/.test(String(f.em||"")) ? horaSP(f.em) : "";
   return `<div class="an-txt an-cl ${cls||""}">${anAv(f.autor, "an-avf", h && h!=="00:00" ? `, ${h.replace(":", "h")}` : "")}${ref ? `<span class="an-ref">resposta a ${esc(anDm(ref))} · </span>` : ""}${esc(f.texto)}</div>${AN_TUDO}`;
 }
-const anFalasDe = n => anFalas(n.autor, n.em, n.texto), anEst = n => anMarcada(n) ? AN_ESTRELA : "";   // F1397 · a estrela no canto direito da linha
+const anFalasDe = n => anFalas(n.autor, n.em, n.texto);
 // F1387 · "Nova": a última fala é de colega, dos últimos 7 dias, e ainda não a li. Exibida, grava a leitura; o selo dura mais um minuto
 const _anVista = new Map();   // id -> quando apareceu na tela
 function anNova(n){
@@ -176,9 +176,9 @@ function anNova(n){
 }
 const anMeu = n => n.autor===eu.id && !n.row.lista && !n.row.fixa && !n.row.parcial && !!n.casoId;   // parcial: veio com a tarefa, sem o que o apagar precisa
 const anPode = () => podeGravarCaso() && !semAnotar();
-function anItens(n, comAcoes, imp = anMarcada(n)){   // imp: na anotação que é a tarefa, a estrela vale para as duas
+function anItens(n, comAcoes){
   const it = (a, r, cls) => `<button type="button" class="tl-mais-it${cls||""}" role="menuitem" data-a="${a}">${r}</button>`, a = n.row, naFicha = (D._andsFicha||[]).includes(a), g = anPode() && !a.lista && !a.fixa;
-  return [comAcoes==="resp" && g ? it("m-resp", "Responder") : "", comAcoes && g ? it("tarefa", "+ Tarefa") : "", g && (imp || (D.casoPorId.get(n.casoId)||{}).fase!=="encerrado") ? it("imp", imp ? "Tirar importante" : "Importante") : "", it("copiar", "Copiar"),
+  return [comAcoes==="resp" && g ? it("m-resp", "Responder") : "", comAcoes && g ? it("tarefa", "+ Tarefa") : "", it("copiar", "Copiar"),
     g && naFicha ? itemLevarAndamento(a) : "", g && naFicha ? itemReenviarTodo(a) : "", g && anMeu(n) ? it("editar", "Editar") : "", g && anMeu(n) ? it("apagar", "Apagar", " perigo") : "", ...(a.itens||[])];
 }
 const anPontos = (its, de) => menuMais(its).replace('class="tl-mais"', 'class="tl-mais mais-baixo an-mais"').replace('aria-label="Mais ações"', `aria-label="Mais ações da ${de}"`);
@@ -191,7 +191,7 @@ function anConversa(ns, base, o){
   const corte = Math.max(0, fs.length - AN_RESPS);
   const h = fs.map(({f, n}, i)=>{ const d = anD(f.em) || dia, novo = d!==dia, rep = !novo && corte && i===corte && d!==anD(base); dia = d;
     const some = i<corte ? " hidden" : "";
-    return `${novo || rep ? `<div class="an-rd"${rep ? " data-dup" : ""}${some}>${esc(anDm(d))}</div>` : ""}<div class="an-r"${n ? ` ${anAt(n)}` : ""}${some}><div class="an-fx">${anFala(f)}</div>${n && anMeu(n) && anPode() ? anMenu(n) : ""}</div>`; }).join("");
+    return `${novo || rep ? `<div class="an-rd"${rep ? " data-dup" : ""}${some}>${esc(anDm(d))}</div>` : ""}<div class="an-r"${n ? ` ${anAt(n)}` : ""}${some}><div class="an-fx">${anFala(f)}</div>${n ? anEst(n) : ""}${n && anMeu(n) && anPode() ? anMenu(n) : ""}</div>`; }).join("");
   return `<div class="an-conv">${corte ? anBt("resps", `Ver ${corte} ${corte===1 ? "resposta anterior" : "respostas anteriores"}`, "an-lk") : ""}${h}</div>`;
 }
 // o campo de uma linha; o texto digitado fica guardado enquanto não é enviado
@@ -210,9 +210,9 @@ function anTarefaAberta(t, n, o, comTexto){
   // a tarefa que é a própria anotação tem um ⋯ apenas: os comandos da tarefa e, em seguida, os da anotação
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
   const ea = comTexto && !n.row.fixa, imp = !!t.r.importante || (ea && anMarcada(n));
-  const its = (fatalSolta || t.todo ? [] : [g && !(ea && !n.row.lista) ? it("tq-imp", t.r.importante ? "Tirar importante" : "Importante") : "", it("tq-abrir", "Abrir")]).concat(ea ? anItens(n, true, imp) : []);
+  const its = (fatalSolta || t.todo ? [] : [it("tq-abrir", "Abrir")]).concat(ea ? anItens(n, true) : []);
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${imp ? AN_ESTRELA : ""}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
+    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : t.sem ? "Atribuição" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${ea ? anEst(n, imp) : anEstBt(imp, g && !fatalSolta && !t.todo ? `data-a="tq-imp"` : "")}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
     ${t.todo && !t.sem && !n.row.fixa ? `<div class="an-m">Veio do To Do. Leia todas as anotações.</div>` : ""}${fs[0] ? anFala(fs[0], "an-t") : ""}
     <div class="an-m">Atribuída a: ${avs || "ninguém"}${g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : ""}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
     ${g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
@@ -445,7 +445,7 @@ async function anClique(b, raiz){
   const t = tq && k ? anTarefas(k).find(x=>x.id===tq.dataset.t) : null;
   if(a==="tq-imp"){ if(!_TQ.has(casoId)) await tqCarregar(k); await tqImportante(casoId, tq.dataset.t); return pcliMontar(); }
   if(a==="imp"){   // F1397 · na anotação que é a tarefa, a mesma estrela marca as duas
-    const v = b.textContent==="Importante"; b.disabled = true;
+    const v = b.getAttribute("aria-pressed")!=="true"; b.disabled = true;
     if(t && !t.todo && !t.id.startsWith("fatal-") && !!t.r.importante!==v){ if(!_TQ.has(casoId)) await tqCarregar(k); await tqImportante(casoId, t.id); }
     return anMarcarPintar(k.cliente_id, {id}, v); }
   if(a==="tq-abrir") return tqAbrirTarefa(casoId, tq.dataset.t);

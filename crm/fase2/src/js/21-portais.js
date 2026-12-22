@@ -428,7 +428,7 @@ async function addConsideracao(cliId){
 function caixaConsideracoes(c){
   return `<section class="adx-sec adx-lado-cons"><h3>Anotações da análise</h3>
     ${anEscrever("Escrever na análise", `id="adx-cons" title="O que a leitura dos documentos mostrou, o que conferir, o que pedir ao cliente"`, `onclick="addConsideracao('${c.id}')"`)}
-    ${anHtml("cons-"+c.id, ()=>anDeLista(consideracoesDe(c).map((n, i)=>({...n, itens:anItImp(c.id, "consideracoes", n, i)}))), {casos:[], dias:AN_DIAS, vazio:"Nenhuma anotação ainda."})}</section>`;
+    ${anHtml("cons-"+c.id, ()=>anDeLista(consideracoesDe(c).map((n, i)=>({...n, est:anEstJs(c.id, "consideracoes", n, i)}))), {casos:[], dias:AN_DIAS, vazio:"Nenhuma anotação ainda."})}</section>`;
 }
 // ══════════════════════════════════════════════════════════════════════════
 // F217 · ANÁLISE POR BENEFÍCIO: o que se marca no Primeiro atendimento abre
