@@ -478,11 +478,12 @@ function filtrarEscolhaCrps(nup){
     ? `<p class="meio-sub">${q.length<2?"digite ao menos 2 letras do nome":"nenhum cliente do CRM com esse nome \u2014 confira a grafia no cadastro"}</p>`
     : cands.map(c=>{
       const casos=(D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
+      const prov=casoProvavelVinc(casos.filter(x=>!nupsDoCaso(x).length), "crps");
       return `<div style="padding:7px 0;border-bottom:1px solid var(--borda)">
         <b>${esc(c.nome)}</b>
         ${casos.map(x=>{ const tem=nupsDoCaso(x);
-          return `<div class="meio-sub" style="display:flex;gap:6px;align-items:center;margin-top:3px;flex-wrap:wrap">
-            ${esc(tituloCaso(x))}${tem.length?` <small>\u00b7 j\u00e1 tem o ${esc(formatarNup(tem[0]))}</small>`
+          return `<div class="meio-sub vinc-linha${prov===x.id?" vinc-sug":""}">
+            ${identCasoVinc(x, prov===x.id)}${tem.length?` <small>\u00b7 j\u00e1 tem o ${esc(formatarNup(tem[0]))}</small>`
               :` <button class="btn-mini" onclick="vincularEscolhidoCrps('${nup}','${x.id}')" title="vincular aqui"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular aqui</span></button>`}
           </div>`;}).join("") || `<div class="meio-sub" style="margin-top:3px">sem caso ativo</div>`}
         <button class="btn-mini" style="margin-top:5px"

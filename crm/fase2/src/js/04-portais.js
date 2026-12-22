@@ -1188,6 +1188,28 @@ async function criarCasoPje(numero){
   const c=D.cliPorId.get(p.sugestao_novo.cliente_id); if(!c) return;
   await criarCasoPjeParaCliente(p, c);
 }
+// F1400 · ao vincular uma novidade, cada caso vago mostra o que o identifica (fase, número, datas,
+// etapa, próximo passo, criação) e o mais provável recebe o selo: dois "Aposentadoria por idade"
+// iguais deixavam o Paulo sem saber em qual vincular
+const PESO_VINC = {pje:{judicial:4, conselho:3, inss:2, escritorio:1}, ms:{inss:4, escritorio:3, conselho:2, judicial:1},
+                   crps:{conselho:4, inss:3, escritorio:2, judicial:1}};
+function casoProvavelVinc(casos, tipo){
+  const peso = PESO_VINC[tipo] || PESO_VINC.pje, nota = k => (peso[faseEfetiva(k)] || 0)*1e13 + (Date.parse(k.criado_em||"") || 0);
+  const ord = [...casos].sort((a,b)=>nota(b)-nota(a));
+  // selo só quando a fase decide; empate de fase fica sem selo, para não induzir o vínculo errado
+  return ord.length>1 && (peso[faseEfetiva(ord[0])]||0) > (peso[faseEfetiva(ord[1])]||0) ? ord[0].id : ord.length===1 ? ord[0].id : null;
+}
+function tipoVincPje(partes){ return /gerente|ag[eê]ncia|ceab|chefe|superintend/i.test(partes||"") ? "ms" : "pje"; }
+function identCasoVinc(x, provavel){
+  const fe = faseEfetiva(x), n = numerosDoCaso(x);
+  const num = n.nb[0] ? `NB ${fmtNb(n.nb[0])}` : n.prot[0] ? `protocolo ${n.prot[0]}` : "";
+  const det = [num, x.der && `DER ${fmtBarra(x.der)}`, x.dib && `DIB ${fmtBarra(x.dib)}`, x.etapa,
+    x.criado_em && `criado em ${fmtBarra(String(x.criado_em).slice(0,10))}`].filter(Boolean);
+  const prox = (()=>{ try{ return (proximosDoCaso(x)[0]||{}).txt; }catch(e){ return ""; } })();
+  return `<span class="vinc-id"><b>${esc(x.apelido || tituloCaso(x))}</b> <span class="vinc-fase">${esc(NOME_FASE[fe]||fe||"")}</span>${provavel?` <span class="vinc-prov">mais provável</span>`:""}
+    <span class="vinc-det">${esc(det.join(" · ") || "sem número nem datas")}${prox?`<br>${esc(prox)}`:""}</span></span>
+    <button class="btn-mini" onclick="fecharCaixa();escolhido('${x.cliente_id}','${x.id}')" title="abrir este caso para conferir antes de vincular"><span aria-hidden="true">Ver</span><span class="sr-only">ver este caso</span></button>`;
+}
 // ── a ESCOLHA À MÃO ──────────────────────────────────────────────────────
 // O casamento automático por nome só age quando bate com UM cliente — e o
 // print do Paulo mostrou 50 processos de casos nossos parados por grafia
@@ -1217,11 +1239,12 @@ function filtrarEscolhaPje(numero){
     ? `<p class="meio-sub">${q.length<2?"digite ao menos 2 letras do nome":"nenhum cliente do CRM com esse nome — confira a grafia no cadastro"}</p>`
     : cands.map(c=>{
       const casos=(D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
+      const prov=casoProvavelVinc(casos.filter(x=>!soDig(x.processo)), tipoVincPje((planoPjeAtual||{}).semCaso?.find(y=>y.numero===numero)?.partes));
       return `<div style="padding:7px 0;border-bottom:1px solid var(--borda)">
         <b>${esc(c.nome)}</b>
         ${casos.map(x=>{ const tem=soDig(x.processo);
-          return `<div class="meio-sub" style="display:flex;gap:6px;align-items:center;margin-top:3px;flex-wrap:wrap">
-            ${esc(tituloCaso(x))}${tem?` <small>· já tem o ${esc(x.processo)}</small>
+          return `<div class="meio-sub vinc-linha${prov===x.id?" vinc-sug":""}">
+            ${identCasoVinc(x, prov===x.id)}${tem?` <small>· já tem o ${esc(x.processo)}</small>
               <button class="btn-mini" onclick="vincularIncidentePje('${numero}','${x.id}')"
                 title="cumprimento de sentença, RPV, precatório: entra como número anexo deste caso, não como caso novo"><span aria-hidden="true">Incidente</span><span class="sr-only">incidente deste caso</span></button>`
               :` <button class="btn-mini" onclick="vincularEscolhidoPje('${numero}','${x.id}')" title="vincular aqui"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular aqui</span></button>`}
