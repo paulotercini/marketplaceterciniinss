@@ -8554,7 +8554,7 @@ html[data-tema] .anots .an-imp:is(button,span,#z):has(+.an-mais){margin-right:0}
 .anots .an-campo input{flex:1;min-width:0;height:32px;margin:0;padding:0;border:0;outline:0;background:none;box-shadow:none;font:inherit;font-size:13px;color:var(--texto)}
 .an-cb{display:flex;gap:4px}
 .an-ac{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}.an-ac button{padding:0 10px}.an-ac .an-bt{margin-left:auto}
-.an-reag{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}.anots .an-reag input{height:32px;width:auto;margin:0;padding:0 8px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font:inherit;font-size:13px}
+.an-reag{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}#pcli .an-reag .mcal,.an-reag .mcal{display:block;flex:1 0 100%;max-width:320px}.anots .an-reag .mcal-g button{min-width:0}
 .an-quem{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.an-quem button{width:32px;height:32px;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font-size:13px;font-weight:600;cursor:pointer}
 /* tarefa concluída e registro automático: uma linha cinza que abre no clique */
 .anots :is(.an-hist,.an-auto,.an-autos)>summary{display:flex;align-items:center;gap:8px;min-height:32px;list-style:none;cursor:pointer;font-size:12px;color:var(--cinza)}
@@ -8563,7 +8563,7 @@ html[data-tema] .anots .an-imp:is(button,span,#z):has(+.an-mais){margin-right:0}
 .an-hl{margin:0 0 4px 20px;padding-left:12px;border-left:2px solid var(--borda);font-size:12px;line-height:1.6;color:var(--cinza);overflow-wrap:anywhere}.an-ht{font-size:13px;color:var(--texto)}
 .anots>:is(.an-auto,.an-autos){border-top:1px solid var(--borda)}.an-autos>.an-auto{padding-left:12px}
 .an-au1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.an-auto[open] .an-au1{display:none}
-body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.anots .an-reag input,.an-quem button){min-width:44px;height:44px;min-height:44px}
+body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.an-quem button){min-width:44px;height:44px;min-height:44px}
 body:has(.app.celular) .anots .an-campo input{min-height:44px;font-size:16px}
 body:has(.app.celular) .anots :is(.an-hist,.an-auto,.an-autos)>summary{min-height:44px}
 html[data-tema] body:has(.app.celular) .an-esc textarea:is(textarea,#z){min-height:44px;font-size:16px;padding:12px 8px}
@@ -8625,7 +8625,7 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.38</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.39</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -33863,7 +33863,7 @@ function blocoCardsRever(){
     <p class="meio-sub" style="margin:8px 0 4px">Dê a nova data de revisão, a data provável do direito ou arquive. O card que já alcançou o direito não está aqui: ele cobra no Meu Dia até virar caso.</p>
     ${xs.map(({l, cli, dd, px, motivo})=>`<div class="semcpf-it cardrever" data-lemb="${l.id}"><b class="semcpf-nome" style="cursor:pointer" onclick="abrirFicha('${cli.id}')">${esc(cli.nome)}</b>
       <span class="meio-sub">${esc(cortaFrase(l.titulo||"", 80))} · ${motivo==="sem data" ? "sem data" : `lembrete venceu em ${fmt(px)}`}${dd ? ` · direito provável em ${fmt(dd.data)}` : ""}</span>
-      <span><label class="meio-sub">rever em <input type="date" min="${hoje()}" onchange="cardReverEm('${l.id}',this.value)"></label>
+      <span><label class="meio-sub">rever em <input type="date" min="${hoje()}" onchange="this.value>hoje()&&cardReverEm('${l.id}',this.value)"></label>
       <label class="meio-sub">direito em <input type="date" value="${dd ? dd.data : ""}" onchange="cardDataDireito('${l.id}',this.value)"></label>
       <select class="card-arquivar" aria-label="Arquivar o card" onchange="if(this.value){arquivarCard('${l.id}',this.value)}"><option value="">Arquivar…</option>${APOS_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select></span></div>`).join("")}
   </details>`;
@@ -34007,7 +34007,7 @@ function painelLembretes(c, naJanela){
         ${c.telefone?`<button class="btn-mini" onclick="zapAvisoLembrete('${l.id}')" title="abre o WhatsApp com a mensagem pronta e registra o aviso">${iconeFonte("zap")}</button>`:""}
         ${c.telefone ? btEnviarZap(c.id, `'${l.id}'`, "btn-mini", "enviarAvisoLembrete") : ""}
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="copiar msg"><span aria-hidden="true">Copiar</span><span class="sr-only">copiar msg</span></button>
-        <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="adiarLembrete('${l.id}',this.value)"></span>
+        <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="this.value>hoje()&&adiarLembrete('${l.id}',this.value)"></span>
         <button class="btn-mini" style="margin-left:auto" onclick="desligarLembrete('${l.id}')"
           title="desliga sem apagar — o histórico de avisos fica guardado">✕ desligar</button>
       </div>
@@ -34219,7 +34219,7 @@ function cartaoLembrete(l){
         onclick="event.stopPropagation();zapAvisoLembrete('${l.id}')">📲</button>`:""}
       <span class="lembrar-caixa" onclick="event.stopPropagation()" title="adiar">🗓
         <input type="date" min="${hoje()}" value="${l.proximo_em||""}"
-          onchange="adiarLembrete('${l.id}',this.value)"></span>
+          onchange="this.value>hoje()&&adiarLembrete('${l.id}',this.value)"></span>
     </div>`;
 }
 // migração combinada com o Paulo: os casos de 🙏 Aposentadorias Futuras que
@@ -70624,6 +70624,7 @@ const AN_DIAS = 3, AN_RESPS = 3, AN_CINZA = "#6B7070";
 const _AN = new Map();      // chave da lista -> {linhas:()=>[andamento], o}
 const _anLim = new Map();   // chave -> dias à vista (o "Ver mais" soma 10)
 const _anRas = new Map();   // campo Responder aberto -> texto; sobrevive ao redesenho da tela
+const _anReag = new Set();  // tarefas com o Reagendar aberto; sobrevive ao redesenho
 const _anQuem = new Set();  // tarefas com a troca de atribuição aberta; sobrevive ao redesenho
 const _anRows = new Map();  // id -> andamento à vista, para editar e apagar fora da ficha
 const _anAlvo = new Map();  // campo -> {id, caso}: "Responder" do ⋯ aponta o campo do bloco para uma das anotações do dia
@@ -70830,9 +70831,9 @@ function anTarefaAberta(t, n, o, comTexto){
     ${g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
       return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}
     ${anConversa(resto.concat(t.resps), n.em, o)}
-    ${nd ? `<div class="an-reag" hidden>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${anBt("outra", "Outra")}<input type="date" min="${hoje()}" aria-label="Outra data" hidden></div>` : ""}
+    ${nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : ""}
     ${g && !t.sem ? anCampo(ch, o) : ""}
-    ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="false"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
+    ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;
 }
 // a tarefa concluída: uma linha cinza; o clique abre o histórico (criação, respostas, mudanças de data e conclusão)
@@ -70973,7 +70974,8 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Enter"){ e.preventDefault(); if(!e.repeat) c.querySelector("[data-a=enviar]").click(); }
   if(e.key==="Escape" && !e.target.value){ e.preventDefault(); e.stopImmediatePropagation(); anFecharCampo(c); }
 }, true);
-document.addEventListener("change", e=>{ const r = e.target.closest && e.target.closest(".an-reag"); if(r && e.target.value>=hoje()){ const t = r.closest(".an-tq"); anReagendar(t.dataset.caso, t.dataset.t, e.target.value); } });
+// F1399 · o calendário do próprio CRM no Reagendar: o campo de data do iPhone grava hoje ao abrir, antes da escolha
+document.addEventListener("click", e=>{ const m = e.target.closest && e.target.closest(".an-reag .mcal"), t = m && !m.onclick && m.closest(".an-tq"); if(t) ligarMiniCal(m, d=>anReagendar(t.dataset.caso, t.dataset.t, d)); }, true);
 // o histórico aberto traz do banco as mudanças de data da tarefa
 document.addEventListener("toggle", async e=>{
   const h = e.target; if(!h.matches || !h.matches("details.an-hist[open]") || h.dataset.lido) return; h.dataset.lido = "1";
@@ -70993,6 +70995,8 @@ async function anReagendar(casoId, id, d){
   if(!_TQ.has(casoId)) await tqCarregar(k);
   const r = ((_TQ.get(casoId)||{}).abertas||[]).find(x=>String(x.id)===String(id) || (x.ids||[]).includes(id)) || (anTarefas(k).find(t=>t.sem && t.id===id)||{}).r; if(!r) return;
   const antes = r.lembrar_em; let av = null;
+  if(antes===d) return aviso(`A tarefa já está para ${fmtBarra(d)}: escolha outra data`);
+  _anReag.delete(id);
   await extReagendar({_it: tqItem(k, r)}, d, ()=>tqApagarAviso(av));
   if(antes!==r.lembrar_em) av = tqAvisarAutor(k, r, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(d)}: ${String(r.desc||"").slice(0,120)}`);
   await tqCarregar(k); pcliMontar();
@@ -71042,9 +71046,9 @@ async function anClique(b, raiz){
   if(a==="resps"){ const c = b.parentElement; c.querySelectorAll(":scope>[hidden]").forEach(r=>r.hidden = false); c.querySelectorAll("[data-dup]").forEach(r=>r.remove()); b.remove(); return anMedir(raiz); }
   if(a==="anteriores" || a==="recolher"){ a==="recolher" ? _anLim.delete(ch) : _anLim.set(ch, (_anLim.get(ch) || o.dias) + 10); anPintar(ch); return raiz.querySelector(".an-pe button")?.focus({preventScroll:true}); }
   if(a==="buscar"){ b.disabled = true; b.textContent = "Carregando..."; return o.buscar(); }
-  if(a==="reagendar"){ const r = tq.querySelector(".an-reag"); r.hidden = !r.hidden; return b.setAttribute("aria-expanded", String(!r.hidden)); }
+  if(a==="reagendar"){ const id = tq.dataset.t, r = tq.querySelector(".an-reag"); r.hidden = !r.hidden; r.hidden ? _anReag.delete(id) : _anReag.add(id);
+    if(!r.hidden && !r.querySelector(".mcal")) r.insertAdjacentHTML("beforeend", miniCal(hoje(), r.dataset.p)); return b.setAttribute("aria-expanded", String(!r.hidden)); }
   if(a==="data") return anReagendar(tq.dataset.caso, tq.dataset.t, b.dataset.d);
-  if(a==="outra"){ const i = b.nextElementSibling; i.hidden = false; i.focus(); try{ i.showPicker(); }catch(e){} return; }
   if(a==="responder") return anAbrirCampo((tq || nota).querySelector(":scope>.an-campo"));
   // as ações sobre uma anotação ou tarefa
   const casoId = casa.dataset.caso, id = casa.dataset.id, k = D.casoPorId.get(casoId), row = _anRows.get(id);

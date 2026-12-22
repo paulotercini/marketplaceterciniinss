@@ -85,6 +85,13 @@ const FOTOS = process.env.FOTOS;
     await toca(cartao.locator(`[data-a="para"][data-p="${PAULO}"]`)); conf(`${nome} · a última pessoa não sai`, quemB() === PAULO);
     await toca(cartao.locator(`[data-a="para"][data-p="${AMANDA}"]`)); await toca(p.locator("#aviso button, .aviso button", { hasText: "Desfazer" }).first());
     conf(`${nome} · Desfazer devolve a atribuição`, quemB() === PAULO);
+    // F1399 · abrir o Reagendar não grava nada (o campo de data do iPhone gravava hoje); o dia se escolhe no calendário do CRM
+    const de0 = kB().prazo, longe = await p.evaluate(() => { const d = new Date(hoje() + "T12:00:00"); d.setMonth(d.getMonth() + 1, 10); return d.toLocaleDateString("sv"); }); await toca(cartao.locator('[data-a="reagendar"]')); if(FOTOS) await cartao.first().screenshot({ path: path.join(FOTOS, `${nome}-reagendar.png`) });
+    const cal = cartao.locator(".an-reag .mcal"), cabe = await cal.evaluate(m => { const c = m.closest(".an-tq").getBoundingClientRect(); return [...m.querySelectorAll("button")].every(b => { const r = b.getBoundingClientRect(); return r.right <= c.right && r.height >= 28; }); });
+    conf(`${nome} · Reagendar abre o calendário sem gravar e sem campo de data do aparelho`, kB().prazo === de0 && cabe && await cartao.locator('.an-reag input').count() === 0);
+    await p.evaluate(id => anRefazer(D.casoPorId.get(id)), B.k.id); conf(`${nome} · a tela redesenhada mantém o calendário aberto`, await cal.isVisible());
+    if(de0.slice(0, 7) !== longe.slice(0, 7)) await toca(cal.locator('[data-nav="1"]'), 100); await toca(cal.locator(`[data-d="${longe}"]`));
+    conf(`${nome} · o dia tocado no calendário é o gravado, e o calendário fecha`, kB().prazo === longe && await cal.count() === 0);
     await toca(cartao.locator('[data-a="reagendar"]'), 100); await toca(cartao.locator('[data-a="data"]', { hasText: "+7 dias" })); const d7 = kB().prazo;
     conf(`${nome} · Reagendar muda a data do caso, que a ponte leva ao To Do`, d7 > iso(5) && (await cartao.first().innerText()).includes(`Prazo até ${d7.split("-").reverse().join("/").slice(0, d7.slice(0, 4) === iso(0).slice(0, 4) ? 5 : 10)}`));
     await toca(cartao.locator('[data-a="responder"]'), 100); await cartao.locator(".an-campo input").fill("Carta recebida"); await toca(cartao.locator('[data-a="enviar"]'));

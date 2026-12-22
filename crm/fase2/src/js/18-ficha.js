@@ -137,7 +137,7 @@ function painelLembretes(c, naJanela){
         ${c.telefone?`<button class="btn-mini" onclick="zapAvisoLembrete('${l.id}')" title="abre o WhatsApp com a mensagem pronta e registra o aviso">${iconeFonte("zap")}</button>`:""}
         ${c.telefone ? btEnviarZap(c.id, `'${l.id}'`, "btn-mini", "enviarAvisoLembrete") : ""}
         <button class="btn-mini" onclick="copiar(${esc(JSON.stringify(msgLembrete(l,c)))},'Mensagem copiada 💬')" title="copiar msg"><span aria-hidden="true">Copiar</span><span class="sr-only">copiar msg</span></button>
-        <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="adiarLembrete('${l.id}',this.value)"></span>
+        <span class="lembrar-caixa">adiar para <input type="date" min="${hoje()}" onchange="this.value>hoje()&&adiarLembrete('${l.id}',this.value)"></span>
         <button class="btn-mini" style="margin-left:auto" onclick="desligarLembrete('${l.id}')"
           title="desliga sem apagar — o histórico de avisos fica guardado">✕ desligar</button>
       </div>
@@ -349,7 +349,7 @@ function cartaoLembrete(l){
         onclick="event.stopPropagation();zapAvisoLembrete('${l.id}')">📲</button>`:""}
       <span class="lembrar-caixa" onclick="event.stopPropagation()" title="adiar">🗓
         <input type="date" min="${hoje()}" value="${l.proximo_em||""}"
-          onchange="adiarLembrete('${l.id}',this.value)"></span>
+          onchange="this.value>hoje()&&adiarLembrete('${l.id}',this.value)"></span>
     </div>`;
 }
 // migração combinada com o Paulo: os casos de 🙏 Aposentadorias Futuras que
