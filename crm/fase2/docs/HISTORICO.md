@@ -2163,3 +2163,4 @@ Pedido do Paulo (21.12, 23h01 a 23h28): Prazo e Atribuição no alto do painel l
 - Alterar vale também para a tarefa do CRM (`tqAtribuir`). A última pessoa não pode ser retirada.
 - Prazo fatal anotado apenas no caso: sem Reagendar e sem Concluir no cartão.
 - Reagendar e Concluir seguem ao To Do pela ponte. A atribuição não segue: a Microsoft não permite gravá-la, e a troca é repetida no To Do até 04/01/2027.
+- A saudação das 8h (F295) calava ou cobria o aviso "Uma gravação não foi feita" quando a falha ocorria na abertura do CRM; deixou de contar como resposta e aguarda o erro sair da tela. Prova em `f1294.js`.
