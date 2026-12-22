@@ -259,7 +259,7 @@
   .vinc-linha{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap;padding:4px 6px;border:1px solid transparent;border-radius:8px}
   .vinc-linha.vinc-sug{border-color:var(--p-verde-9);background:var(--p-verde-2)}
   .vinc-id{flex:1 1 220px;min-width:0} .vinc-det{display:block;font-size:12px}
-  .vinc-fase{font-size:12px;font-weight:700} .vinc-prov{font-size:11px;font-weight:700;color:var(--p-verde-28)}
+  .vinc-fase{font-size:12px;font-weight:700} .vinc-prov{font-size:12px;font-weight:700;color:var(--p-verde-28)}
   .esc-fase{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--p-azul-30)}
   .esc-fase.jud{color:var(--p-roxo-11)} .esc-fase.cons{color:var(--p-laranja-45)}
   .esc-onde{display:block;font-size:12px;color:var(--cinza)}
