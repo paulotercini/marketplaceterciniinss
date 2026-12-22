@@ -1006,6 +1006,8 @@
   #proc-inteiro .pi-arv-pe .db-bt{justify-content:center}
   .arv-doc .arv-ia{float:right;min-height:24px;padding:1px 8px;font-size:12px;margin-left:6px}
   @media (pointer:coarse), (max-width:760px){#proc-inteiro .pi-arv-pe .db-bt,.arv-doc .arv-ia{min-height:44px}}
+  /* F1391 · a janela aberta pelo painel lateral (Concluir, + Tarefa) fica acima dele; no celular o painel a encobria por inteiro */
+  body:has(#pcli) .modal-fundo{z-index:calc(var(--z-flutuante) + 50)}
   body:has(#proc-inteiro) .modal-fundo{z-index:calc(var(--z-janela) + 100)}
   /* F613 · com uma janela aberta, o campo de escrever do celular e os flutuantes não ficam por cima dela */
   body:has(#modal .modal-fundo) .fab-rapida,body:has(#modal .modal-fundo) .fab-sug,body:has(#modal .modal-fundo) #zap-ag,body:has(#modal .modal-fundo) #fab-juntos,body:has(#modal .modal-fundo) .app.celular .escrever{visibility:hidden}

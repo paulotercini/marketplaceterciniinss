@@ -94,7 +94,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // ── arquivo: Mover e Renomear ──
   conf("o arquivo anexado mostra Mover e Renomear", await p.locator(".arq-it button", { hasText: "Mover" }).count() >= 1 && await p.locator(".arq-it button", { hasText: "Renomear" }).count() >= 1);
   await p.evaluate(id => moverArq(id), ARQ.id); await p.waitForTimeout(300);
-  await p.locator(".esp-it").first().click(); await p.waitForTimeout(500);
+  await p.locator(".esp-it:visible").first().click(); await p.waitForTimeout(500);
   conf("Mover leva o arquivo ao outro caso", T.anexos[0].caso_id === k1b.id);
   conf("o Histórico do caso de origem registra o arquivo movido", T.historico_edicoes.some(h => h.entidade === "documento" && h.registro_id === k1.id && h.acao === "mover"));
   await p.evaluate(kid => verHistorico("caso", kid), k1.id); await p.waitForTimeout(300);
