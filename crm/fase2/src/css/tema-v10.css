@@ -5459,6 +5459,7 @@ html[data-tema] body:has(.app.celular) .anots .tl-mais.an-mais{margin-top:-10px}
 .an-cb{display:flex;gap:4px}
 .an-ac{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}.an-ac button{padding:0 10px}.an-ac .an-bt{margin-left:auto}
 .an-reag{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}.anots .an-reag input{height:32px;width:auto;margin:0;padding:0 8px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font:inherit;font-size:13px}
+.an-quem{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.an-quem button{width:32px;height:32px;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font-size:13px;font-weight:600;cursor:pointer}
 /* tarefa concluída e registro automático: uma linha cinza que abre no clique */
 .anots :is(.an-hist,.an-auto,.an-autos)>summary{display:flex;align-items:center;gap:8px;min-height:32px;list-style:none;cursor:pointer;font-size:12px;color:var(--cinza)}
 .anots summary::-webkit-details-marker{display:none}
@@ -5466,7 +5467,7 @@ html[data-tema] body:has(.app.celular) .anots .tl-mais.an-mais{margin-top:-10px}
 .an-hl{margin:0 0 4px 20px;padding-left:12px;border-left:2px solid var(--borda);font-size:12px;line-height:1.6;color:var(--cinza);overflow-wrap:anywhere}.an-ht{font-size:13px;color:var(--texto)}
 .anots>:is(.an-auto,.an-autos){border-top:1px solid var(--borda)}.an-autos>.an-auto{padding-left:12px}
 .an-au1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.an-auto[open] .an-au1{display:none}
-body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.anots .an-reag input){min-width:44px;height:44px;min-height:44px}
+body:has(.app.celular) :is(.an-gb,.an-bt,.an-lk,.an-vt,.anots .an-reag input,.an-quem button){min-width:44px;height:44px;min-height:44px}
 body:has(.app.celular) .anots .an-campo input{min-height:44px;font-size:16px}
 body:has(.app.celular) .anots :is(.an-hist,.an-auto,.an-autos)>summary{min-height:44px}
 html[data-tema] body:has(.app.celular) .an-esc textarea:is(textarea,#z){min-height:44px;font-size:16px;padding:12px 8px}

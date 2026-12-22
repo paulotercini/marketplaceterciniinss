@@ -2152,3 +2152,14 @@ Celular: o campo do caso abre depois do toque; aberto antes, o toque caía no Pe
 Pedido do Paulo (21.12, 22h47: "Caso, com o campo aberto. É melhor seguirmos o padrão"). Aberto, o Escrever do caso é o campo único com as opções do painel lateral (`pclPaOp`, comum aos dois): Anotar ao lado, "+ Tarefa" com Quem faz e Quando. O + Tarefa do caso grava por `pclCriarTarefa` (caminho "escrever"), e o Anotar em modo tarefa segue para ela; não conclui o retorno aberto, como no painel.
 O que só existe no caso abre no botão Mais (`escMais`): Tipo, + Providência, + Prazo fatal, retorno aberto, Atribuir a, Próximo passo, anexo, menção, Sem resposta, Pedir e Sugestões. Mais e + Tarefa se excluem. O que foi marcado no Mais continua dito ao lado dos botões ("Ao anotar: ...") com ele fechado; a anotação simples dispensa a frase. Mantidos: microfone e, no celular, o campo no rodapé, agora com o Mais rolando em até 45% da tela.
 Celular: o aviso com o Desfazer cobria o campo de escrever (media a altura do campo e ignorava a barra de baixo); passa a ficar acima dele. A janela aberta pelo painel lateral (Concluir, + Tarefa) abria atrás do painel, que no celular ocupa a tela inteira; passa a abrir acima. Teste `f1390.js` mede também o campo aberto e o + Tarefa contra o painel lateral, nos dois tamanhos; ajustados caso182, f1224, f1321, f220, f249, f298, f326, f391, f449, f466, f985, f1242 e integra-prazos.
+
+## F1392 · v16.34 · A data e a atribuição do To Do como tarefa dentro da anotação (22.12.2026)
+
+Pedido do Paulo (21.12, 23h01 a 23h28): Prazo e Atribuição no alto do painel lateral repetem o que já está em cada anotação; retirá-los sem substituto impediria trocar a atribuição e a data que vêm do To Do; a saída é tratar a data e a atribuição do To Do como tarefa do CRM.
+
+- Saem do alto do painel lateral, em todos os casos, os cartões Prazo e Atribuição (e o "Definir data" do F1379; `f1379.js` substituído por `f1392.js`).
+- A data do To Do sem tarefa correspondente no CRM aparece como cartão "Tarefa aberta · To Do" na última anotação da equipe (sem anotação, em "Prazo do Microsoft To Do"), com Alterar (atribuição), Reagendar, Responder e Concluir (resultado e próximo passo opcionais). Vale em toda tela com o componente de anotação.
+- Nada é gravado em `andamento_tarefas`: o cartão é montado na tela. Gravar uma tarefa por caso faria a ponte repetir a linha no To Do.
+- Alterar vale também para a tarefa do CRM (`tqAtribuir`). A última pessoa não pode ser retirada.
+- Prazo fatal anotado apenas no caso: sem Reagendar e sem Concluir no cartão.
+- Reagendar e Concluir seguem ao To Do pela ponte. A atribuição não segue: a Microsoft não permite gravá-la, e a troca é repetida no To Do até 04/01/2027.

@@ -103,7 +103,7 @@ const FOTOS = process.env.FOTOS;
   conf("caso · Anteriores avisa a tarefa aberta que está nos dias recolhidos", await p.evaluate(() => { const [ch, x] = [..._AN].find(([c]) => c.startsWith("caso-")), d = x.o.dias; x.o.dias = 1; anPintar(ch); const t = document.querySelector(".db-desp [data-a=anteriores]").textContent; x.o.dias = d; anPintar(ch); return / · 2 tarefas abertas/.test(t); }));
   conf("caso · cor pelo prazo: 5 dias em verde e vencida em vermelho", await cor(p, tA).evaluate(e => e.classList.contains("ok")) && await cor(p, tV).evaluate(e => e.classList.contains("venc")));
   conf("caso · o texto da tarefa aparece uma única vez", (await tx(db)).split("Pedir o CNIS atualizado").length === 2);
-  conf("caso · Atribuída a, prazo e os três botões", /Tarefa aberta/.test(await tx(cor(p, tA))) && new RegExp(`Atribuída a: A · Prazo até ${dm(5)}`).test(await tx(cor(p, tA))) && /Reagendar Responder Concluir$/.test(await tx(cor(p, tA))));
+  conf("caso · Atribuída a, prazo e os três botões", /Tarefa aberta/.test(await tx(cor(p, tA))) && new RegExp(`Atribuída a: A Alterar · Prazo até ${dm(5)}`).test(await tx(cor(p, tA))) && /Reagendar Responder Concluir$/.test(await tx(cor(p, tA))));
   conf("caso · acima de 3 respostas, a mais antiga recolhe", await cor(p, tA).locator(".an-r:visible").count() === 3 && /Ver 1 resposta anterior/.test(await tx(cor(p, tA))));
   const hj = db.locator(".an-dia").first();
   conf("caso · hoje: a data uma vez e as falas na ordem A, P, P, A", await tx(hj.locator(".an-cab")) === "Hoje" && (await hj.locator(".an-avf").allInnerTexts()).join("") === "APPA");

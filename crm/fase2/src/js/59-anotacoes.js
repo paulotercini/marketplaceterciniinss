@@ -12,6 +12,7 @@ const AN_DIAS = 3, AN_RESPS = 3, AN_CINZA = "#6B7070";
 const _AN = new Map();      // chave da lista -> {linhas:()=>[andamento], o}
 const _anLim = new Map();   // chave -> dias à vista (o "Anteriores" soma 10)
 const _anRas = new Map();   // campo Responder aberto -> texto; sobrevive ao redesenho da tela
+const _anQuem = new Set();  // tarefas com a troca de atribuição aberta; sobrevive ao redesenho
 const _anRows = new Map();  // id -> andamento à vista, para editar e apagar fora da ficha
 const _anAlvo = new Map();  // campo -> {id, caso}: "Responder" do ⋯ aponta o campo do bloco para uma das anotações do dia
 let _anFoco = null;
@@ -64,13 +65,15 @@ function anFalas(autor, em, texto){
 }
 // as tarefas do caso: do cartão (_TQ, com as concluídas) ou, antes de ele carregar, da memória
 function anTarefas(k){
-  const q = _TQ.get(k.id), rs = q ? q.abertas.concat(q.feitas).filter(r=>r.natureza!=="todo")
+  const q = _TQ.get(k.id), rs = q ? q.abertas.concat(q.feitas)
     : tqJuntar(D.tarefasPorCaso.get(k.id)||[]).filter(r=>r.lembrar_em || r.titulo);
-  return rs.map(r=>{ const fat = String(r.id).startsWith("fatal-");   // o prazo fatal anotado sem tarefa: quem responde é o atribuído do caso
+  // F1392 · a data e a atribuição do To Do são uma tarefa como as outras (Paulo, 21.12.2026): a anotação dela é a última da equipe (anNotas)
+  return rs.map(r=>{ const fat = String(r.id).startsWith("fatal-"), todo = r.natureza==="todo";   // o prazo fatal anotado sem tarefa: quem responde é o atribuído do caso
     return {r, id:String(r.id), casoId:k.id, andId:r.andamento_id || (r.andamentos||{}).id || null, prazo:r.lembrar_em||"", fatal:fat || r.natureza==="fatal",
-      feita:r.concluida_em||"", para:fat && (D.atrDoCaso.get(k.id)||[]).length ? D.atrDoCaso.get(k.id) : [...new Set(r.quem||[])].filter(Boolean), texto:r.titulo||"", resps:[]}; });
+      feita:r.concluida_em||"", para:fat && (D.atrDoCaso.get(k.id)||[]).length ? D.atrDoCaso.get(k.id) : [...new Set(r.quem||[])].filter(Boolean), texto:todo ? "" : r.titulo||"", todo, resps:[]}; });
 }
 const anSeta = a => /^↳ /.test(a.texto||"");
+const anRobo = (autor, texto) => (D.colPorId.get(autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · )/.test(texto);
 const anSemPz = t => String(t||"").replace(/^↳\s*/, "").replace(RX_PZ_CARIMBO, "").trim();
 function anNotas(linhas, ks){
   const limpas = (linhas||[]).filter(a=>a && !a.excluir && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem));
@@ -79,6 +82,12 @@ function anNotas(linhas, ks){
     texto:String(a.texto||"").replace(/^↳\s*/, ""), row:a, tfs:[], filhos:[], cientes:[]}); return notas.get(a.id); };
   for(const t of (ks||[]).flatMap(anTarefas)){
     let a = R.get(t.andId);
+    if(t.todo){
+      a = [...R.values()].filter(x=>x.caso_id===t.casoId && !x.fixa && !x.parcial && !anSeta(x) && !/^✔ /.test(x.texto||"") && !anRobo(x.autor_id, x.texto||""))
+        .sort((x, y)=>String(y.criado_em).localeCompare(String(x.criado_em)))[0];
+      for(let i=0; i<20 && a && R.has(a.responde_a); i++) a = R.get(a.responde_a);   // a resposta fica dentro da tarefa
+      if(a) t.andId = a.id; else t.r = {...t.r, desc:"Prazo do Microsoft To Do"};
+    }
     if(!a){ if(t.feita) continue;   // a anotação não veio nesta página: a aberta aparece do mesmo jeito
       const x = t.r.andamentos;
       a = x && x.id ? {...x, caso_id:t.casoId, parcial:true} : {id:"tf-"+t.id, caso_id:t.casoId, autor_id:t.r.atribuido_por, criado_em:t.r.criado_em, texto:t.texto || t.r.desc || "Tarefa", fixa:true};
@@ -98,7 +107,7 @@ function anNotas(linhas, ks){
     if(ts) n.naTarefa = ts.find(t=>!t.feita) || ts[0];
     else if(P){
       const proprias = P.tfs.filter(t=>!t.texto), ab = proprias.find(t=>!t.feita), ft = proprias.find(t=>t.feita && (n.em<=t.feita || /^✔ /.test(n.texto)));
-      n.naTarefa = destino(P, prof+1) || ab || ft || null;
+      n.naTarefa = destino(P, prof+1) || (ab && ab.todo && ft) || ab || ft || null;
       if(!n.naTarefa){ n.pai = P; P.filhos.push(n); }
     }
     if(n.naTarefa) n.naTarefa.resps.push(n);
@@ -109,7 +118,7 @@ function anNotas(linhas, ks){
   const menc = new Set((D.mencoes||[]).filter(m=>m.para_id===eu.id).map(m=>m.andamento_id).filter(Boolean));
   for(const n of notas.values()){
     n.menciona = menc.has(n.id);
-    n.auto = !n.row.mais && !n.filhos.length && !n.pai && !n.menciona && ((D.colPorId.get(n.autor)||{}).papel==="assistente_ia" || /^(✔ \[PRAZO CUMPRIDO\]|📅 |🗓 Véspera|INSS · )/.test(n.texto));
+    n.auto = !n.row.mais && !n.filhos.length && !n.pai && !n.menciona && anRobo(n.autor, n.texto);
   }
   for(const a of R.values()) if(a.caso_id && !a.fixa) _anRows.set(a.id, a);
   return [...notas.values()].filter(n=>!n.naTarefa);
@@ -192,15 +201,17 @@ function anTarefaAberta(t, n, o, comTexto){
   // a tarefa sem texto próprio é a anotação: a primeira fala é a tarefa; as falas seguintes do mesmo texto são respostas do dia
   const fs = t.texto ? [{autor:por || n.autor, em:t.r.criado_em || n.em, texto:t.texto}] : comTexto ? anFalas(n.autor, n.em, anSemPz(n.texto)) : [];
   const resto = fs.slice(1).map(f=>({id:n.id, casoId:"", autor:f.autor, em:f.em, texto:f.texto, row:{lista:true}}));
-  const fatalSolta = t.id.startsWith("fatal-"), nd = g && k && !fatalSolta && reagendavel(tqItem(k, t.r)), ch = "t-"+t.id;
-  const conclui = g && (t.para.includes(eu.id) || (!so && !t.r.repetir));   // a recepção conclui a tarefa dela; a que repete, apenas o atribuído
+  const fatalSolta = t.id.startsWith("fatal-"), nd = g && k && !fatalSolta && !t.r.soTodo && reagendavel(tqItem(k, t.r)), ch = "t-"+t.id;
+  const conclui = g && !t.r.soTodo && (t.para.includes(eu.id) || (!so && !t.r.repetir));   // a recepção conclui a tarefa dela; a que repete, apenas o atribuído
   // a tarefa que é a própria anotação tem um ⋯ apenas: os comandos da tarefa e, em seguida, os da anotação
   const it = (a, r) => `<button type="button" class="tl-mais-it" role="menuitem" data-a="${a}">${r}</button>`;
-  const its = (fatalSolta ? [] : [g ? it("tq-imp", t.r.importante ? "Tirar importante" : "Importante") : "", it("tq-abrir", "Abrir")]).concat(comTexto && !n.row.fixa ? anItens(n, true) : []);
+  const its = (fatalSolta || t.todo ? [] : [g ? it("tq-imp", t.r.importante ? "Tirar importante" : "Importante") : "", it("tq-abrir", "Abrir")]).concat(comTexto && !n.row.fixa ? anItens(n, true) : []);
   return `<div class="an-tq ${cor}" data-t="${esc(t.id)}" data-caso="${esc(t.casoId)}" data-id="${esc(n.row.fixa ? "" : n.id)}">
-    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : ""}</span>${t.r.importante ? `<span class="an-imp" role="img" aria-label="Importante" title="Importante">★</span>` : ""}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
+    <div class="an-tqr"><span>${t.fatal ? "Prazo fatal" : cor==="venc" ? "Tarefa vencida" : "Tarefa aberta"}${t.r.papel==="revisa" ? " · Revisão" : t.todo ? " · To Do" : ""}</span>${t.r.importante ? `<span class="an-imp" role="img" aria-label="Importante" title="Importante">★</span>` : ""}${its.some(Boolean) ? anPontos(its, "tarefa") : ""}</div>
     ${fs[0] ? anFala(fs[0], "an-t") : ""}
-    <div class="an-m">Atribuída a: ${avs || "ninguém"}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    <div class="an-m">Atribuída a: ${avs || "ninguém"}${g && k ? anBt("quem", "Alterar", "an-lk", ` aria-expanded="${_anQuem.has(t.id)}" aria-label="Alterar a atribuição"`) : ""}<span aria-hidden="true">·</span><span class="an-pz">${esc(anPrazo(t))}</span></div>
+    ${g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
+      return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}
     ${anConversa(resto.concat(t.resps), n.em, o)}
     ${nd ? `<div class="an-reag" hidden>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${anBt("outra", "Outra")}<input type="date" min="${hoje()}" aria-label="Outra data" hidden></div>` : ""}
     ${g ? anCampo(ch, o) : ""}
@@ -360,6 +371,30 @@ async function anReagendar(casoId, id, d){
   if(antes!==r.lembrar_em) av = tqAvisarAutor(k, r, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(d)}: ${String(r.desc||"").slice(0,120)}`);
   await tqCarregar(k); pcliMontar();
 }
+// F1392 · sem linha própria no banco (a do To Do e o prazo fatal anotado), quem faz é o atribuído do caso
+async function anAtribuir(k, t, id){
+  if(!_TQ.has(k.id)) await tqCarregar(k);
+  if((t.r.ids||[]).length){ if(!await tqAtribuir(t.r, id)) return; }
+  else {
+    const antes = D.atrDoCaso.get(k.id)||[], sai = antes.includes(id), nome = anPes(id).nome;
+    if(sai && antes.length===1) return aviso("A tarefa precisa de ao menos uma pessoa: marque antes quem entra");
+    const u = await passarComDesfazer(k, sai ? antes.find(x=>x!==id) : id, sai ? id : null).catch(()=>null); if(!u) return aviso("Não gravou: tente de novo");
+    const av = !sai && id!==eu.id ? tqAvisarAutor(k, {atribuido_por:id, andamento_id:t.andId}, `👤 ${(eu.nome||"").split(" ")[0]} atribuiu a você uma tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"}${t.prazo ? ` para ${fmtBarra(t.prazo)}` : ""}`) : null;
+    const pinta = async () => { await tqCarregar(k); anRepintar(k); };
+    avisoDesfazer(sai ? `${nome} saiu da tarefa` : `Tarefa atribuída também a ${nome}`, async ()=>{ await u(); tqApagarAviso(av); await pinta(); }, 30000);
+  }
+  await tqCarregar(k); anRepintar(k);
+}
+// F1392 · Concluir a tarefa do To Do: o próximo passo é a data nova da mesma tarefa; sem ele, a data sai do caso e do To Do
+async function anConcluirTodo(k, t, andId){
+  const v = await tqPedirPasso({...t.r, desc:"Prazo do Microsoft To Do", quem:t.para}); if(!v) return;
+  const it = tqItem(k, t.r);
+  if(v.data){
+    let undo; try{ undo = await notaNoCaso(k, "✔ "+(v.resultado || "Concluído"), andId); }catch(e){ return aviso("Não gravou: tente de novo"); }
+    await extReagendar({_it:it}, v.data, undo);
+  } else await extConcluir({_it:it, querySelector:()=>({value:v.resultado||""})}, andId);
+  await tqCarregar(k); pcliMontar();
+}
 // a resposta grava ligada à anotação (responde_a); a ponte a leva ao To Do como "(P): texto"
 let _anGravando = false;
 async function anResponder(o, casoId, andId, txt, t){
@@ -392,9 +427,12 @@ async function anClique(b, raiz){
   if(a==="apagar") return apagarAndamento(id, row && row.todo_sync ? 1 : 0);
   if(a==="m-resp"){   // responder a uma das anotações do dia: o campo do bloco passa a apontar para ela
     const c = nota.querySelector(":scope>.an-campo"); if(!c) return; c.dataset.alvo = id; c.dataset.alvoCaso = casoId; _anAlvo.set(c.dataset.ras, {id, caso:casoId}); return anAbrirCampo(c); }
+  if(a==="quem"){ const id = tq.dataset.t, q = tq.querySelector(".an-quem"); q.hidden = !q.hidden; q.hidden ? _anQuem.delete(id) : _anQuem.add(id); return b.setAttribute("aria-expanded", String(!q.hidden)); }
   const t = tq && k ? anTarefas(k).find(x=>x.id===tq.dataset.t) : null;
   if(a==="tq-imp"){ if(!_TQ.has(casoId)) await tqCarregar(k); await tqImportante(casoId, tq.dataset.t); return pcliMontar(); }
   if(a==="tq-abrir") return tqAbrirTarefa(casoId, tq.dataset.t);
+  if(a==="para") return t && anAtribuir(k, {...t, andId:t.andId || id || null}, b.dataset.p);
+  if(a==="concluir" && t && t.todo) return anConcluirTodo(k, t, id || undefined);
   if(a==="concluir"){ if(!_TQ.has(casoId)) await tqCarregar(k); await tqConcluir(casoId, tq.dataset.t, true); return pcliMontar(); }
   if(a==="ok"){ b.disabled = true; if(!await anResponder(o, casoId, id, "Ok")) b.disabled = false; return; }
   const c = b.closest(".an-campo"), inp = c && c.querySelector("input"), txt = inp ? inp.value.trim() : "";
@@ -405,7 +443,7 @@ async function anClique(b, raiz){
   if(a==="enviar"){
     if(!txt) return inp.focus();
     const ras = c.dataset.ras, al = _anAlvo.get(ras); b.disabled = true; anLimpar(ras); _anFoco = null;
-    if(!await anResponder(o, alvoCaso, t ? t.andId : alvo, txt, t)){ b.disabled = false; _anRas.set(ras, txt); if(al) _anAlvo.set(ras, al); }
+    if(!await anResponder(o, alvoCaso, t && !t.todo ? t.andId : alvo, txt, t)){ b.disabled = false; _anRas.set(ras, txt); if(al) _anAlvo.set(ras, al); }
   }
 }
 document.addEventListener("click", e=>{

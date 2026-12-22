@@ -12,7 +12,7 @@ FIX.colaboradores.push({ id: AMANDA, auth_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbb
 FIX.clientes.push({ id: "c4540000-0000-0000-0000-000000000001", nome: "Cliente Fictício do Retorno", cpf: "45400000001", dn: "01011960", campos: {} },
   { id: "c4540000-0000-0000-0000-000000000002", nome: "Cliente Fictício do Prazo Fatal", cpf: "45400000002", dn: "01011960", campos: {} });
 FIX.casos.push({ id: RET, cliente_id: "c4540000-0000-0000-0000-000000000001", titulo: "Pensão", especie: "B21", fase: "judicial",
-  origem_lista: "👪 Judicial", prazo: dia(-5), criado_em: "2026-01-01T00:00:00Z" },
+  origem_lista: "👪 Judicial", prazo: dia(-5), todo_prazo: dia(-5), todo_task_id: "tt645", criado_em: "2026-01-01T00:00:00Z" },
   { id: FAT, cliente_id: "c4540000-0000-0000-0000-000000000002", titulo: "Recurso", especie: "B31", fase: "outro",
   origem_lista: "🗓 Tarefas com Prazo", mover_para: "🗓 Tarefas com Prazo", prazo: dia(-4), criado_em: "2026-01-01T00:00:00Z" });
 FIX.atribuicoes.push({ caso_id: RET, colaborador_id: FIX.colaboradores[0].id });
@@ -52,6 +52,7 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
       if (f) corpo = corpo.filter(x => x.cliente_id === f[1]);
       const c = u.match(/caso_id=in\.\(([^)]+)\)/);
       if (c && t === "andamentos") corpo = corpo.filter(x => c[1].split(",").includes(x.caso_id));
+      if (/texto=like/.test(u)) corpo = [];   // nenhuma anotação daqui traz o carimbo [PRAZO]
       return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) });
     });
     await ctx.addInitScript(() => { window.PZ_TODOS_TIPOS = true; });   // F872 · o Planejado com os alertas do CRM vale fora da transição
@@ -72,22 +73,23 @@ FIX.andamentos = (FIX.andamentos || []).concat([{ id: "a454", caso_id: RET, auto
   conf("a lista continua à vista", await linha(RET).isVisible());
   conf("o clique no nome não estende a linha", await p.locator(".ag-ext").count() === 0);
   conf("nome, Abrir ficha e CPF", (await pc.textContent()).includes("Cliente Fictício do Retorno") && await pc.locator('[data-pc="ficha"]').count() >= 1 && (await pc.textContent()).includes("454.000.000-01"));
-  conf("tarefa vencida em vermelho", await pc.locator(".pcl-para.venc").count() === 1);
-  conf("Hoje, Amanhã, +7 dias (F1338) e o mês à vista", (await pc.locator(".pcl-dias .esp-it:not(.pcl-outra)").allInnerTexts()).map(t => t.split(" ")[0]).join("|").startsWith("Hoje|Amanhã|+7") && await pc.locator(".mcal").count() === 1);
+  conf("tarefa vencida em vermelho", await pc.locator(".an-tq.venc").count() === 1);
+  // F1392 · a data e a atribuição do To Do estão na tarefa, dentro da anotação, e não mais no alto do painel
+  await pc.locator('.an-tq [data-a="reagendar"]').click();
+  conf("Hoje, Amanhã, +7 dias e Outra no Reagendar", (await pc.locator(".an-reag button").allInnerTexts()).join("|") === "Hoje|Amanhã|+7 dias|Outra" && await pc.locator(".pcl-para").count() === 0);
   conf("última anotação", (await pc.locator(".pa-lista").textContent()).includes("aguardar a carta"));
   const alvo = await p.evaluate(() => { const d = new Date(hoje() + "T12:00:00"); d.setMonth(d.getMonth() + 1, 10); return d.toLocaleDateString("sv"); });
-  await pc.locator('[data-pc="outra"]').click(); // F1384: o calendário abre pelo Outra também no computador
-  await pc.locator('.mcal-nav[data-nav="1"]').click(); await p.waitForTimeout(100);
-  await pc.locator(`button[data-d="${alvo}"]`).click(); await p.waitForTimeout(500);
-  conf("um clique no dia reagenda", patches.some(([u, b]) => u.includes(RET) && b.includes(`"prazo":"${alvo}"`)));
+  await pc.locator('.an-reag [data-a="outra"]').click(); await pc.locator(".an-reag input").fill(alvo); await p.waitForTimeout(500);
+  conf("a data escolhida reagenda", patches.some(([u, b]) => u.includes(RET) && b.includes(`"prazo":"${alvo}"`)));
   conf("o painel continua aberto depois de reagendar", await p.locator("#pcli").isVisible());
   await p.locator("#pcli .ae-nota").fill("Anotação fictícia pelo painel");
   await p.locator('#pcli [data-pc="anotar"]').click(); await p.waitForTimeout(400);
   conf("Anotar grava no caso", posts.some(([u, b]) => u.includes("/andamentos") && b.includes("pelo painel")));
   conf("sem o quadro de anexos", await p.locator("#pcli .pcl-anx").count() === 0);
-  conf("Atribuição em iniciais", (await p.locator('#pcli .pcl-seg [data-pc="para"]').first().textContent()).length === 1 && await p.locator('#pcli .pcl-seg [data-pc="para"]').count() >= 2 && await p.locator("#pcli .pcl-seg:not(.pa-sec .pcl-seg) .on").count() === 1);
+  await pc.locator('.an-tq [data-a="quem"]').click();
+  conf("Atribuição em iniciais", (await pc.locator(".an-quem button").first().textContent()).length === 1 && await pc.locator(".an-quem button").count() >= 2 && await pc.locator('.an-quem [aria-pressed="true"]').count() === 1);
   conf("as anotações ficam no próprio painel, no componente único (F1386)", await p.locator("#pcli .pa-lista .anots .an-nota").count() > 0);
-  conf("o Prazo diz só o tipo", (await p.locator("#pcli .pcl-tipo").textContent()) === "Prazo do Microsoft To Do");
+  conf("a tarefa diz que vem do To Do", (await pc.locator(".an-tqr").textContent()).includes("Tarefa aberta · To Do"));
   await p.evaluate(() => document.getElementById("pcli").scrollTop = 0);
   await p.screenshot({ path: "f645-painel.png" });
   await p.keyboard.press("Escape"); await p.waitForTimeout(100);
