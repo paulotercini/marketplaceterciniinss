@@ -60,8 +60,9 @@ const SEM = [{ id: "777", processo: "10000022220268260368", processo_fmt: "10000
   await p.waitForSelector("dialog.confirmar"); await p.click("dialog.confirmar button[value=sim]");
   await p.waitForTimeout(800);
   conf("desfecho grava resultado e fase do caso", posts.some(([m, u, b]) => m === "PATCH" && /\/casos\?id=eq\./.test(u) && /"resultado":"indeferido"/.test(b) && /"fase":"conselho"/.test(b)));
-  conf("desfecho grava a anotação com a ciência e o prazo", posts.some(([m, u, b]) => m === "POST" && /\/andamentos/.test(u) && /Ciência em/.test(b) && /14\.01\.2027/.test(b)));
-  conf("desfecho cria a tarefa do recurso", posts.some(([m, u, b]) => /andamento_tarefas/.test(u) && /2027-01-09/.test(b)));
+  const emDias = n => new Date(Date.now() - 3 * 3600e3 + n * 864e5).toISOString().slice(0, 10);   // a ciência é o dia da execução, em Brasília
+  conf("desfecho grava a anotação com a ciência e o prazo", posts.some(([m, u, b]) => m === "POST" && /\/andamentos/.test(u) && /Ciência em/.test(b) && b.includes(emDias(30).split("-").reverse().join("."))));
+  conf("desfecho cria a tarefa do recurso", posts.some(([m, u, b]) => /andamento_tarefas/.test(u) && b.includes(`"lembrar_em":"${emDias(25)}"`)));
   const pl = await p.evaluate(() => desfechoPlano("pat", "semrecurso", "2026-12-15"));
   conf("F1332: Sem recurso grava indeferido sem tarefa nem prazo", pl.resultado === "indeferido" && pl.semTarefa && !pl.prazo && !pl.fase);
   conf("F1332: linha da decisão tem Sem recurso", tela.includes("Sem recurso"));

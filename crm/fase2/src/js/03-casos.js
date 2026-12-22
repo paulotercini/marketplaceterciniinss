@@ -1014,7 +1014,7 @@ async function extReagendar(x, data, aoDesfazer){   // F1338 · aoDesfazer: reti
   const tinha = !!it.data, m = moverData(it, data);
   try{ await m.p; }catch(e){ await m.undo(); return aviso("Não gravou: tente de novo"); }
   repintaExt(k);
-  avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); aviso("Reagendamento desfeito", false); }, 30000);
+  avisoDesfazer(`${tinha ? "Reagendado para" : "Data definida:"} ${fmtBarra(data)}`, async ()=>{ await m.undo(); if(aoDesfazer) aoDesfazer(); repintaExt(k); if(_TQ.has(k.id)) tqCarregar(k); aviso("Reagendamento desfeito", false); }, 30000);
 }
 async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o ✔ responde
   const it = x._it, k = it.k, txt = x.querySelector(".ae-nota").value.trim();
@@ -1037,7 +1037,7 @@ async function extConcluir(x, andId){   // F1392 · andId: a anotação a que o 
     catch(e){ aviso("⚠ Não gravou tudo: "+String(e.message||e).slice(0,80)); }
     plim(); repintaExt(k);
     return avisoDesfazer("Concluído · sem data", async ()=>{ await patchCaso(k.id, antes).catch(()=>{}); Object.assign(k, antes);
-      if(undoNota) await undoNota(); repintaExt(k); aviso("Conclusão desfeita", false); }, 30000);
+      if(undoNota) await undoNota(); repintaExt(k); if(_TQ.has(k.id)) tqCarregar(k); aviso("Conclusão desfeita", false); }, 30000);
   }
   const chk = x._el.querySelector(".ag-slot .check");   // perícia, aviso, rotina: o concluir que a linha já tem
   if(chk){ fecharExt(); return chk.click(); }
