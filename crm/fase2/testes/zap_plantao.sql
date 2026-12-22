@@ -14,7 +14,7 @@ insert into colaboradores (id, nome, inicial, cor, papel, cargo, assinatura_zap,
   ('aaaaaaaa-0000-0000-0000-000000000004','Claude','C','#000','assistente_ia','assistente',null,true),
   ('aaaaaaaa-0000-0000-0000-000000000005','Ingrid','I','#000','colaborador','estagiario','Ingrid',true);
 insert into config_app (chave, valor) values ('zap_ia_plantao','nao'), ('zap_bot_ligado','nao'), ('zap_pausa_bot','0'),
-  ('zap_hora_inicio','00:00'), ('zap_hora_fim','23:59'), ('zap_dias_uteis','1,2,3,4,5,6,7'),
+  ('zap_hora_inicio','00:00'), ('zap_hora_fim','24:00'), ('zap_dias_uteis','1,2,3,4,5,6,7'),
   ('zap_plantao_min','20'), ('zap_plantao_lead','Marcos'), ('zap_plantao_url',''),
   ('zap_robo_agenda','sim'), ('zap_agenda_url','http://agenda.invalid')
   on conflict (chave) do update set valor = excluded.valor;
