@@ -53,12 +53,12 @@ const NOTA = "a0000000-0000-4000-8000-000000000003";
 
   // ── painel lateral no computador ──
   const p = await abrir({ width: 1440, height: 900 }, false);
-  await p.waitForSelector("#pcli .pa-sec .an-lks [data-a=tarefa]", { timeout: 5000 }).catch(()=>{});
+  await p.waitForSelector("#pcli .pa-sec .an-tq", { timeout: 5000 }).catch(()=>{});
   conf("1 · antes de escrever, a seção Anotações não mostra o + Tarefa", await p.locator("#pcli .pa-modo .esp-it").count() === 1 && !(await p.locator("#pcli .pa-modo .esp-it").isVisible())
     && await p.locator("#pcli .pcl-todo").count() === 0 && await p.locator("#pcli .pcl-concluir").count() === 0 && !(await p.locator("#pcli .mcal").isVisible()));
   await p.locator("#pcli .pa-sec .ae-nota").click();
   conf("1 · ao clicar em Escrever no caso, aparece o + Tarefa", await p.locator("#pcli .pa-modo .esp-it").isVisible());
-  conf("2 · cada anotação tem Responder e + Tarefa", await p.locator("#pcli .pa-sec .an-lks [data-a=responder]").count() === 1 && await p.locator("#pcli .pa-sec .an-lks [data-a=tarefa]").count() === 1);
+  conf("2 · com a data do To Do, Responder e + Tarefa ficam no cartão da tarefa, sem repetir abaixo (F1392)", await p.locator("#pcli .pa-sec .an-tq [data-a=responder]").count() === 1 && await p.locator("#pcli .pa-sec .an-tq [data-a=mais-tarefa]").count() === 1 && await p.locator("#pcli .pa-sec .an-lks").count() === 0);
   conf("3 · no modo Anotação, Quem faz e Quando ficam escondidos", !(await p.locator("#pcli .pa-tf-op").isVisible()));
   await p.locator("#pcli [data-pc=pa-modo]").click();
   conf("4 · + Tarefa mostra Quem faz, Quando e o botão Criar tarefa", await p.locator("#pcli .pa-tf-op").isVisible() && (await p.locator("#pcli .pa-sec [data-pc=anotar]").innerText()) === "Criar tarefa");
@@ -79,6 +79,7 @@ const NOTA = "a0000000-0000-4000-8000-000000000003";
   conf("6d · o painel tem Adicionar arquivo e o prazo em Para… (F1383)", await p.locator("#pcli .pcl-arq-add").count() === 1);
   conf("7 · depois de criar, o campo volta ao modo Anotação", !(await p.locator("#pcli .pa-tf-op").isVisible()));
   const nota = p.locator("#pcli .pa-sec .an-nota", { hasText: "holerites" });
+  conf("7b · sem tarefa, a anotação tem Responder e + Tarefa", await nota.locator(".an-lks [data-a=responder]").count() === 1 && await nota.locator(".an-lks [data-a=tarefa]").count() === 1);
   await nota.locator(".an-lks [data-a=responder]").click();
   await nota.locator(".an-campo input").fill("Holerites recebidos");
   await nota.locator("[data-a=enviar]").click(); await p.waitForTimeout(800);

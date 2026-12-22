@@ -18,7 +18,7 @@ insert into clientes (id, nome, telefone) values
 insert into config_app (chave, valor) values ('zap_bot_ligado','sim'), ('zap_pausa_bot','0'), ('zap_robo_novo','nao'),
   ('zap_robo_ia','nao'), ('zap_triagem_url','https://exemplo.invalid/zap_triagem'),
   ('zap_filtro_auto','nao'), ('zap_robo_agenda','nao'), ('zap_agenda_url',''), ('zap_robo_noturno','nao'),
-  ('zap_hora_inicio','00:00'), ('zap_hora_fim','23:59'), ('zap_dias_uteis','1,2,3,4,5,6,7')
+  ('zap_hora_inicio','00:00'), ('zap_hora_fim','24:00'), ('zap_dias_uteis','1,2,3,4,5,6,7')
   on conflict (chave) do update set valor = excluded.valor;
 create temp table r(k text, v boolean);
 

@@ -32,8 +32,10 @@ async function tqCarregar(k){
   // do CRM em casos.prazo, a data do To Do é outra e muda apenas no To Do (soTodo)
   const pzFatal = fatal || rows.some(r=>r.natureza==="fatal" && !r.concluida_em && r.lembrar_em===k.prazo);
   const dTodo = !pzFatal && k.prazo && k.prazo>=hoje() ? k.prazo : k.todo_prazo;
-  const todo = k.todo_task_id && dTodo && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
-    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, colaborador_id:(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])[0], titulo:"Concluir em do Microsoft To Do"} : null;
+  // F1392 · concluída no CRM: a data já saiu do caso e a do To Do sai na próxima rodada da ponte
+  const baixou = !k.prazo && !!((k.ronda||{}).despacho||{}).concluido;
+  const todo = k.todo_task_id && dTodo && !baixou && k.fase!=="encerrado" && !tqCobreTodo(rows, dTodo) && !(fatal && fatal.lembrar_em===dTodo)
+    ? {id:`todo-${k.id}`, natureza:"todo", lembrar_em:dTodo, soTodo:!!pzFatal, quem:[...(D.atrDoCaso && D.atrDoCaso.get(k.id)||[])], titulo:"Concluir em do Microsoft To Do"} : null;
   const abertas = rows.filter(r=>!r.concluida_em && r.lembrar_em).concat(fatal ? [fatal] : [], todo ? [todo] : []).map(lin)
     .sort((x,y)=>x.lembrar_em.localeCompare(y.lembrar_em) || (y.natureza==="fatal") - (x.natureza==="fatal"));
   const feitas = rows.filter(r=>r.concluida_em).map(lin).sort((x,y)=>y.concluida_em.localeCompare(x.concluida_em)).slice(0, 10);

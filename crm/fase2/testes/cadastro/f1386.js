@@ -6,7 +6,12 @@ const { FIX, SESSAO } = require("./fixturas");
 const { Banco, instalarBanco } = require("./banco-simulado");
 const SUPA = "https://ficticio.supabase.co", PAULO = FIX.colaboradores[0].id;
 const AMANDA = "33333333-3333-3333-3333-333333333333", RECEP = "44444444-4444-4444-4444-444444444444", ROBO = "55555555-5555-5555-5555-555555555555", AUTH_R = "dddddddd-dddd-dddd-dddd-dddddddddddd";
-const iso = n => new Date(Date.now() - 3 * 3600e3 + n * 864e5).toISOString().slice(0, 10), ts = (n, h = "12:00") => `${iso(n)}T${h}:00-03:00`;
+const iso = n => new Date(Date.now() - 3 * 3600e3 + n * 864e5).toISOString().slice(0, 10), ts = (n, h = "12:00") => {
+  if(n) return `${iso(n)}T${h}:00-03:00`;
+  // hoje: a hora é proporcional ao dia já decorrido, para a nota nunca ficar depois do que o teste grava agora
+  const m0 = Date.parse(`${iso(0)}T00:00:00-03:00`), [hh, mm] = h.split(":").map(Number);
+  return new Date(m0 + (Date.now() - m0) * (hh * 60 + mm) / 1440).toISOString();
+};
 const br = n => iso(n).split("-").reverse().join("/"), dm = n => br(n).slice(0, iso(n).slice(0, 4) === iso(0).slice(0, 4) ? 5 : 10);
 const dados = {};
 for (const t of ["tarefas", "eventos", "pagamentos", "meu_dia", "andamentos", "sugestoes", "mencoes", "leads", "checklist_modelo", "frases_prontas",
@@ -34,6 +39,7 @@ T.atribuicoes.push({ caso_id: k1.id, colaborador_id: PAULO });
 // hoje: informação da Amanda pelo To Do, com o Ok do Paulo no mesmo texto
 and(k1, 0, "Benefício solicitado, em análise. (000000 - protocolo). (P): Ok.", { autor_id: AMANDA, origem: "todo", criado_em: ts(0, "09:00") });
 const perg = and(k1, 0, "A cliente pode comparecer em Matão?", { h: "10:00" });
+const hPerg = new Date(Date.parse(perg.criado_em) - 3 * 3600e3).toISOString().slice(11, 16);
 and(k1, 0, "Ela prefere Taquaritinga.", { h: "11:00", autor_id: AMANDA, responde_a: perg.id });
 const nTq = and(k1, -2, "Pedir o CNIS atualizado", { h: "15:00" }), tA = tarefa(nTq, AMANDA, iso(5));
 for(const [n, h, x, q] of [[-2, "16:00", "Pedi pelo Meu INSS", AMANDA], [-1, "09:00", "Certo", PAULO], [-1, "10:00", "Saiu com pendência em 2019", AMANDA], [-1, "11:00", "Vamos corrigir o vínculo", PAULO]]) and(k1, n, x, { h, autor_id: q, responde_a: nTq.id });
@@ -103,12 +109,12 @@ const FOTOS = process.env.FOTOS;
   conf("caso · Anteriores avisa a tarefa aberta que está nos dias recolhidos", await p.evaluate(() => { const [ch, x] = [..._AN].find(([c]) => c.startsWith("caso-")), d = x.o.dias; x.o.dias = 1; anPintar(ch); const t = document.querySelector(".db-desp [data-a=anteriores]").textContent; x.o.dias = d; anPintar(ch); return / · 2 tarefas abertas/.test(t); }));
   conf("caso · cor pelo prazo: 5 dias em verde e vencida em vermelho", await cor(p, tA).evaluate(e => e.classList.contains("ok")) && await cor(p, tV).evaluate(e => e.classList.contains("venc")));
   conf("caso · o texto da tarefa aparece uma única vez", (await tx(db)).split("Pedir o CNIS atualizado").length === 2);
-  conf("caso · Atribuída a, prazo e os três botões", /Tarefa aberta/.test(await tx(cor(p, tA))) && new RegExp(`Atribuída a: A · Prazo até ${dm(5)}`).test(await tx(cor(p, tA))) && /Reagendar Responder Concluir$/.test(await tx(cor(p, tA))));
+  conf("caso · Atribuída a, prazo e os três botões", /Tarefa aberta/.test(await tx(cor(p, tA))) && new RegExp(`Atribuída a: A Alterar · Prazo até ${dm(5)}`).test(await tx(cor(p, tA))) && /Reagendar Responder Concluir$/.test(await tx(cor(p, tA))));
   conf("caso · acima de 3 respostas, a mais antiga recolhe", await cor(p, tA).locator(".an-r:visible").count() === 3 && /Ver 1 resposta anterior/.test(await tx(cor(p, tA))));
   const hj = db.locator(".an-dia").first();
   conf("caso · hoje: a data uma vez e as falas na ordem A, P, P, A", await tx(hj.locator(".an-cab")) === "Hoje" && (await hj.locator(".an-avf").allInnerTexts()).join("") === "APPA");
   conf("caso · a resposta do dia e o Ok ficam recuados sob a anotação", (await hj.locator(".an-txt").evaluateAll(l => l.map(e => getComputedStyle(e).marginLeft))).join() === "0px,24px,0px,24px");
-  conf("caso · a hora fica na dica do avatar", /10h00/.test(await hj.locator(".an-avf").nth(2).getAttribute("title")) && !/10:00/.test(await tx(hj)));
+  conf("caso · a hora fica na dica do avatar", (await hj.locator(".an-avf").nth(2).getAttribute("title")).includes(hPerg.replace(":", "h")) && !(await tx(hj)).includes(hPerg));
   conf("caso · Ok disponível quando a última fala é de outra pessoa", await hj.locator("[data-a=ok]").count() === 1);
   conf("caso · registros automáticos seguidos em uma linha", (await db.locator(":scope>.an-autos").count()) === 1 || /Anteriores/.test(await tx(db)));
   await db.locator("[data-a=anteriores]").click(); await p.waitForTimeout(300);

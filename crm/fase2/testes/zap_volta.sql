@@ -8,7 +8,7 @@ delete from colaboradores where inicial = 'X';
 insert into colaboradores (id, nome, inicial, cor, papel, atende_zap, setor) values
   ('33333333-3333-3333-3333-333333333333','Amanda t','X','#c19c00','equipe',true,'inss');
 insert into config_app (chave, valor) values ('zap_bot_ligado','sim'), ('zap_pausa_bot','0'),
-  ('zap_hora_inicio','00:00'), ('zap_hora_fim','23:59'), ('zap_dias_uteis','1,2,3,4,5,6,7')
+  ('zap_hora_inicio','00:00'), ('zap_hora_fim','24:00'), ('zap_dias_uteis','1,2,3,4,5,6,7')
   on conflict (chave) do update set valor = excluded.valor;
 create temp table r(k text, v boolean);
 create temp table v(id uuid);

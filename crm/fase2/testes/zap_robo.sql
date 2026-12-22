@@ -26,7 +26,7 @@ insert into casos (id, cliente_id, titulo, beneficio, fase, etapa, pre_caso, tri
   ('aaaaaaaa-0000-0000-0000-000000000006','11111111-1111-1111-1111-111111111111','Prazo','Salário-maternidade','outro','em exigência',false,null,'{"prazo_de":"🌻 INSS"}'),
   ('aaaaaaaa-0000-0000-0000-000000000007','22222222-2222-2222-2222-222222222222','Novo','Auxílio-doença','inss',null,false,null,'{}');
 insert into config_app (chave, valor) values ('zap_bot_ligado','sim'), ('zap_pausa_bot','0'), ('zap_robo_novo','nao'),
-  ('zap_hora_inicio','00:00'), ('zap_hora_fim','23:59'), ('zap_dias_uteis','1,2,3,4,5,6,7')
+  ('zap_hora_inicio','00:00'), ('zap_hora_fim','24:00'), ('zap_dias_uteis','1,2,3,4,5,6,7')
   on conflict (chave) do update set valor = excluded.valor;
 create temp table r(k text, v boolean);
 

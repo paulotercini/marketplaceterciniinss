@@ -123,7 +123,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 10-12 · a tarefa à vista: selo sob a anotação e linha do cartão com o círculo
   const selo = nota(p, aP).locator(".an-tq");
-  conf("10 · a tarefa aparece uma única vez, sob a anotação, com o que fazer, quem faz e o prazo", await selo.count() === 1 && /^Tarefa aberta[\s\S]*Pedir o relatório do ortopedista[\s\S]*Atribuída a:\s*A\s*·\s*Prazo até \d\d\/\d\d/.test((await selo.innerText()).trim())
+  conf("10 · a tarefa aparece uma única vez, sob a anotação, com o que fazer, quem faz e o prazo", await selo.count() === 1 && /^Tarefa aberta[\s\S]*Pedir o relatório do ortopedista[\s\S]*Atribuída a:\s*A\s*Alterar\s*·\s*Prazo até \d\d\/\d\d/.test((await selo.innerText()).trim())
     && (await nota(p, aP).innerText()).split("Pedir o relatório do ortopedista").length === 3);   // uma na anotação ("... antes da data"), uma na tarefa
   conf("11 · o cartão Prazos e tarefas mostra a tarefa sem o círculo de concluir (F1355)", await p.locator(`.tq-it[data-tq="${novas[0].id}"]`).count() === 1 && await p.locator(`.tq-it[data-tq="${novas[0].id}"] .tq-ok`).count() === 0);
   // F1355 · sem o círculo na linha, a conclusão vai pelo mesmo tqConcluir que o Concluir do painel chama
