@@ -1105,7 +1105,7 @@ function quadroEmFormacao(c, k){
       ${botoesMoverPc(q, fora)}</div>
     ${retornoPcHtml(q, k, fora)}
     ${procAnteriorHtml(q, k, fora)}
-    ${(ts=>ts.length?`<details class="pc-notas"${fora?"":" open"}><summary>Anotações do Microsoft To Do (${ts.length})</summary>${notasTodoHtml(ts)}</details>`:"")(notasTodoDoPc(c, q))}
+    ${(n=>n?`<details class="pc-notas"${fora?"":" open"}><summary>Anotações (${n})</summary>${anHtmlFicha("pcq-"+q.id, c, ()=>linhasDoAtendimento(c, q), {casos:q.caso_id ? [q.caso_id] : []})}</details>`:"")(anNotas(linhasDoAtendimento(c, q), []).length)}
   </section>`;
 }
 // F1006 · O PRÉ-CASO ABRE COMO CASO (pedido do Paulo, 03.12.2026): Escritório à esquerda (Escrever, Prazos e tarefas,

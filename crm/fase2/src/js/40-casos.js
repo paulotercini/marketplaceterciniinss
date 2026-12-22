@@ -518,36 +518,13 @@ function caixaAtendimento(c, ks){
             onchange="anexarPreCaso('${c.id}','pc-arq2')">📎 anexar</label>
         <button class="btn-mini" onclick="salvarNotaAtendimento2('${c.id}')" title="+ Guardar anotação">+ Guardar<span class="sr-only"> anotação</span></button>
       </div>
-      ${notas.length?`<ul class="mov-lista" style="margin-top:6px">
-        ${notas.map((n,idx)=>({n,idx})).reverse().map(({n,idx})=>{
-          const atrs = (n.atribuidos||[n.atribuido]).filter(Boolean)
-            .map(id=>D.colPorId.get(id)).filter(Boolean);
-          const pcDe = n.precaso_id && pcs.find(p=>p.id===n.precaso_id);
-          return `<li>
-          <span class="mov-data">${n.em?fmt(n.em.slice(0,10)):"—"}</span>
-          <span class="mov-txt">${n.importante?"⭐ ":""}${n.urgente?"🔥 ":""}${
-            /* F56 · a data de volta abre a linha com cor — futura em azul,
-               vencida em vermelho; resolvida dispensa cobrança */
-            n.lembrar_em&&!n.resolvida?(n.lembrar_em<hoje()
-              ?`<span class="chip venceu-chip">venceu ${fmt(n.lembrar_em)}</span> `
-              :`<span class="chip volta-chip">volta ${fmt(n.lembrar_em)}</span> `):""}${
-            n.quem?`<b>${esc(n.quem)}:</b> `:""}${esc(n.texto||"")}
-            ${n.resolvida?`<span class="chip verde" title="resolvida por ${esc(n.resolvida.quem||"")}">resolvida ${fmt(n.resolvida.em)}</span>`
-              :ehNotaPendente(n)?`<span class="chip laranja">pendente</span>`:""}
-            ${pcDe?`<span class="chip ben">${esc(pcDe.especie||"pré-caso")}</span>`:""}
-            ${atrs.map(at=>`<span class="avatar mini" style="background:${at.cor}" title="atribuída a ${esc(at.nome)}">${esc(at.inicial)}</span>`).join("")}
-            ${n.lembrar_em&&n.resolvida?`<span class="chip neutro" title="tinha lembrete para esta data">${fmt(n.lembrar_em)}</span>`:""}
-            ${(n.checklist||[]).length?`<span class="nck-lista">${(n.checklist||[]).map((ck,ci)=>
-              `<label class="conta-ck"><input type="checkbox" ${ck.feito?"checked":""}
-                onchange="notaChecklistToggle('${c.id}',${idx},${ci})"><span style="${ck.feito?"text-decoration:line-through;color:var(--cinza-claro)":""}">${esc(ck.t)}</span></label>`).join("")}</span>`:""}
-            <span class="nck-add"><input id="nck-${idx}" placeholder="+ item do checklist"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();notaChecklistItem('${c.id}',${idx});}"></span>
-            ${(n.autor_id ? n.autor_id===eu.id : n.quem===(eu.nome||"").split(" ")[0])?`<button class="cad-lap" style="float:right"
-              title="anotação sua, escrita por engano? apaga (a regra da volta)"
-              onclick="apagarNotaAtendimento('${c.id}',${idx})">${CAD_IC.fechar}</button><button class="btn-mini" style="float:right"
-              title="editar esta anotação sua" onclick="editarNotaAtendimento('${c.id}',${idx})">Editar</button>`:""}
-          </span></li>`;}).join("")}
-      </ul>`:""}
+      ${notas.length ? anHtmlFicha("cad-"+c.id, c, ()=>anDeLista(anDaFicha(c, null, (n, idx)=>
+        `${(n.checklist||[]).length?`<div class="nck-lista">${n.checklist.map((ck,ci)=>
+          `<label class="conta-ck"><input type="checkbox" ${ck.feito?"checked":""}
+            onchange="notaChecklistToggle('${c.id}',${idx},${ci})"><span style="${ck.feito?"text-decoration:line-through;color:var(--cinza-claro)":""}">${esc(ck.t)}</span></label>`).join("")}</div>`:""}
+        <div class="nck-add"${(n.checklist||[]).length ? "" : " hidden"}><input id="nck-${idx}" placeholder="+ item do checklist" aria-label="Acrescentar item ao checklist"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();notaChecklistItem('${c.id}',${idx});}"></div>`)
+        .map(r=>({...r, itens:[anIt("Checklist", `const i=document.getElementById('nck-${r.i}');i.parentElement.hidden=false;i.focus()`), ...r.itens]})))) : ""}
     </div>
 
     ${/* F49 · a análise de direito NASCE AQUI, no primeiro atendimento, junto

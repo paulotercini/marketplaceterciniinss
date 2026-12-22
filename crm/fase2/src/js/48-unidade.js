@@ -147,10 +147,8 @@ function notasUnidade(c, u){
   // F1386 · as linhas vão ao componente único; o que vem da gaveta, das rápidas e do card do To Do é lista (sem ações de andamento)
   const ands = (D._andsFicha||[]).filter(a=>pcs.has(a.caso_id));
   const gaveta = (((c.campos||{}).atendimento)||[]).filter(n=>!n.and_id && n.origem!=="rapida" && (!n.precaso_id || pcIds.has(n.precaso_id)));
-  const so = t => String(t||"").replace(/\s+/g, " ").trim().toLowerCase(), visto = new Set(ands.filter(a=>!a.excluir).map(a=>so(a.texto)));
-  return [...ands, ...anDeLista([...gaveta, ...rapidasDoCliente(c),
-    ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:a.data, texto:a.texto, quem:a.inicial ? "ini:"+a.inicial : "To Do"}))]
-    .filter(n=>n.texto && !visto.has(so(n.texto)) && visto.add(so(n.texto))))];
+  return anJuntar(ands, [...gaveta, ...rapidasDoCliente(c),
+    ...(((u.l||{}).detalhes||{}).anotacoes||[]).map(a=>({em:a.data, texto:a.texto, quem:a.inicial ? "ini:"+a.inicial : "To Do"}))]);
 }
 // o Escrever da unidade: a anotação fica no cliente, já distribuída (ele não tem caso a que levá-la)
 function unEscrever(cliId){ anotacaoRapida(null, cliId); arUnidade = cliId; }

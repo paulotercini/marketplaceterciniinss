@@ -88,7 +88,7 @@ FIX.lembretes.push(
   conf("clicar na nota abre a caixa com o texto completo e a atribuição",
     await p.evaluate(() => { const m = document.querySelector(".modal-cx");
       return m && /Conferir a procuração fictícia com o cartório antes do protocolo\./.test(m.textContent) &&
-        /atribuída a Marcos/.test(m.textContent); }));
+        /Atribuída a: M/.test(m.textContent) && !!m.querySelector('.an-m [title*="Marcos"]'); }));
   await p.evaluate(() => fecharCaixa());
   await p.waitForTimeout(200);
 

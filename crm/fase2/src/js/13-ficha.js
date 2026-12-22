@@ -1076,15 +1076,8 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
           onkeydown="if(event.key==='Enter'){event.preventDefault();novoRegistroAvulso('${c.id}');}">
         <button onclick="novoRegistroAvulso('${c.id}')">Registrar</button>
       </div>
-      ${(()=>{ const rs=((c.campos||{}).registros||[]);
-        return rs.length?`<ul class="reg-avulso">${rs.slice().reverse().map((r,ri)=>{
-          const quem=D.colPorId.get(r.quem);
-          const idx=rs.length-1-ri;   // índice real no array (a lista sai invertida)
-          return `<li><span class="q-dt">${fmt(r.em)}</span> ${esc(r.texto)}
-            <small>${quem?esc(quem.nome.split(" ")[0]):""}</small>
-            ${r.quem===eu.id?`<button class="cad-lap" title="registro seu, por engano? apaga"
-              onclick="apagarRegistroAvulso('${c.id}',${idx})">${CAD_IC.fechar}</button>`:""}</li>`;}).join("")}</ul>`:"";
-      })()}
+      ${((c.campos||{}).registros||[]).length ? anHtml("reg-"+c.id, ()=>anDeLista(((c.campos||{}).registros||[]).map((r, i)=>({em:r.em, autor_id:r.quem, texto:r.texto,
+        itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}
       <div class="form-linha">
         <input id="pd-url" placeholder="colar o link da pasta deste cliente no Drive (opcional — sem link, a busca é pelo nome)"
           value="${esc((c.campos||{}).pasta_drive||"")}" style="flex:1;min-width:260px">
@@ -1138,7 +1131,7 @@ function cabecalhoAtendimento(c, cd, vis){
   const concluir = pc && ETAPA_DE[cd] && !feita(cd) ? `<button type="button" class="btn-mini atend-concluir" onclick="concluirEtapa('${c.id}','${cd}')" title="grava o pré-caso (vai para a lista Escritório), marca quem concluiu este passo e abre o seguinte"><span aria-hidden="true">Salvar →</span><span class="sr-only">Salvar pré-caso →</span></button>` : "";
   // F320 · o cabeçalho mínimo da imagem aprovada: nome, CPF e idade; à direita Anotações, Salvar pré-caso e Sair.
   // Telefone, Meu INSS e WhatsApp ficam numa linha menor, sem o selo "Modo atendimento" e sem o avatar.
-  const nNotas = ((c.campos||{}).atendimento||[]).filter(n=>!pc || !n.precaso_id || n.precaso_id===pc.id).length;
+  const nNotas = anNotas(linhasDoAtendimento(c, pc), []).length;
   return `<div class="atend-cab">
     <div class="atend-id"><div class="atend-l1"><h2 class="atend-nome">${esc(c.nome||"")}</h2>
       <span class="mono">${c.cpf ? `<span class="cop" data-cop="${esc(c.cpf)}" data-cop-msg="CPF copiado" title="clique para copiar">${fmtCpf(c.cpf)}</span>` : "CPF —"}</span>
@@ -1199,31 +1192,22 @@ const ATEND_SUBS = new Set(["pa","mapa","direito","documentos"]);
 // F220 · a conversa da equipe dentro da tela de atendimento: as mesmas
 // anotações do atendimento (campos.atendimento), com @nome que vira menção,
 // sem sair da tela. Gerado o caso, elas viram andamentos dele, como sempre.
-// F603 · as anotações da tarefa do 🙋 Escritório no Microsoft To Do: desde a F602 são andamentos (origem todo) da
-// própria linha do pré-caso, que a ficha já carrega em D._andsFicha; só leitura (pedido do Paulo de 15.11.2026)
-function notasTodoDoPc(c, pc){
-  if(!pc || !pc.caso_id || (D._ficha||{}).cliId!==c.id) return [];
-  return (D._andsFicha||[]).filter(a=>a.caso_id===pc.caso_id && a.origem==="todo")
-    .sort((a, b)=>String(b.criado_em||"").localeCompare(String(a.criado_em||"")));
-}
-function notasTodoHtml(ts){
-  return `<ol class="atend-notas">${ts.map(a=>`<li class="atend-nota"><div class="atend-nota-cab"><b>${esc(((D.colPorId.get(a.autor_id)||{}).nome||"").split(" ")[0] || "Microsoft To Do")}</b><span class="meio-sub">${a.criado_em?esc(fmt(String(a.criado_em).slice(0,10))):""} · Microsoft To Do</span></div><div class="atend-nota-txt">${esc(String(a.texto||""))}</div></li>`).join("")}</ol>`;
+// F1389 · as anotações do atendimento: os andamentos do pré-caso (os do To Do inclusive, F603) e as da ficha, no componente único
+function linhasDoAtendimento(c, pc){
+  const ands = pc && pc.caso_id && (D._ficha||{}).cliId===c.id ? (D._andsFicha||[]).filter(a=>a.caso_id===pc.caso_id) : [], ids = new Set(ands.map(a=>a.id));
+  return anJuntar(ands, anDaFicha(c, n=>!(n.and_id && ids.has(n.and_id)) && !ids.has(n.id) && (!pc || !n.precaso_id || n.precaso_id===pc.id)));
 }
 function conversaAtendimento(c){
-  const pc = preCasoAberto(c), todo = notasTodoDoPc(c, pc), idsTodo = new Set(todo.map(a=>a.id));
-  const ns = ((c.campos||{}).atendimento||[]).filter(n=>(!pc || !n.precaso_id || n.precaso_id===pc.id) && !(n.origem==="todo" && idsTodo.has(n.id))).slice(-30).reverse();
+  const pc = preCasoAberto(c), n = anNotas(linhasDoAtendimento(c, pc), []).length;
   // F283 · no modo atendimento as anotações ficam abertas, fixas à direita em todos os passos (pedido do Paulo, 26.10.2026)
   return `<details class="atend-conversa${notasAbertas() ? "" : " gaveta-fechada"}" id="atend-conversa" open ondragover="event.preventDefault()" ondrop="probSoltar(event)">
-    <summary>Anotações do atendimento${ns.length?` (${ns.length})`:""} <span class="meio-sub">@nome avisa a pessoa</span></summary>
+    <summary>Anotações do atendimento${n?` (${n})`:""} <span class="meio-sub">@nome avisa a pessoa</span></summary>
     <div class="atend-conv-corpo">
-      ${/* F283b · o campo de escrever primeiro e maior; as anotações em cartões; os documentos em bloco próprio */""}
+      ${/* F283b · o campo de escrever primeiro e maior; as anotações no componente único; os documentos em bloco próprio */""}
       <div class="atend-conv-nova"><textarea id="atend-nota" rows="6" placeholder="Anote o que deve ser feito. Arraste aqui uma pendência; @Amanda avisa a Amanda"></textarea>
         <button type="button" class="adr-bt adr-primario" onclick="notaDoAtendimento('${c.id}')">Anotar</button>
         ${botaoGravarAtend()}</div>
-      <div class="atend-bloco"><h4>Anotações${ns.length?` (${ns.length})`:""}</h4>
-      ${ns.length ? `<ol class="atend-notas">${ns.map(n=>`<li class="atend-nota"><div class="atend-nota-cab"><b>${esc(n.quem||"")}</b><span class="meio-sub">${n.em?esc(fmtTS(n.em)):""}</span></div><div class="atend-nota-txt">${destacarMencoes(esc(String(n.texto||"")))}</div>${(n.anexos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexo('${a.id}')">📎 ${esc(a.nome||"anexo")}</button>`).join(" ")}</li>`).join("")}</ol>`
-        : `<p class="meio-sub">Nenhuma anotação ainda neste atendimento.</p>`}</div>
-      ${todo.length ? `<div class="atend-bloco atend-todo"><h4>Do Microsoft To Do (${todo.length})</h4>${notasTodoHtml(todo)}</div>` : ""}
+      <div class="atend-bloco"><h4>Anotações</h4>${anHtmlFicha("atend-"+c.id, c, ()=>linhasDoAtendimento(c, preCasoAberto(c)), {casos:pc && pc.caso_id ? [pc.caso_id] : []})}</div>
       ${atalhosDossie(c)}
     </div></details>
     <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações</button>`;

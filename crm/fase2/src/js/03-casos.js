@@ -1326,7 +1326,7 @@ async function pcliMontar(){
 // F1386 · a lista do painel é o componente único (59-anotacoes.js): as anotações dos casos da linha ou, sem caso formado, as do atendimento (F1003)
 function pclLista(cli){
   const cs = _pcli.casos, L = _pcli.linhas;
-  if(!cs) return anHtml("pcli-"+cli.id, ()=>anDeLista((cli.campos||{}).atendimento), {casos:[], dias:AN_DIAS, grava:(txt, ref)=>pclNoAtendimento(cli, txt, ref)});
+  if(!cs) return anHtml("pcli-"+cli.id, ()=>anDeLista(anDaFicha(cli)), {casos:[], dias:AN_DIAS, grava:(txt, ref)=>pclNoAtendimento(cli, txt, ref)});
   if(!L || L.casos!==cs) return `<div class="sk-caixa" aria-busy="true"><span class="sk" style="height:14px"></span><span class="sk" style="height:14px;width:60%"></span></div>`;
   return anHtml("pcli-"+cs, ()=>L.r, {casos:cs.split(","), vazio:"Sem anotação da equipe neste caso.", temMais:L.mais,
     buscar:()=>{ _pcli.qtd = (_pcli.qtd||15) + 50; pclCarregarUlt(document.getElementById("pcli"), cli.id); }});
@@ -1354,10 +1354,13 @@ function pclCarregarUlt(p, cid){
 }
 // F1003 · cliente sem caso formado: a anotação entra em clientes.campos.atendimento, com Desfazer; ref = a anotação respondida
 async function pclNoAtendimento(cli, txt, ref){
-  const antes = cli.campos||{}, grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
-  cli.campos = {...antes, atendimento:[...(antes.atendimento||[]), {em:new Date().toISOString(), quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:txt, ...(ref ? {ref} : {})}]};
+  const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
+  const repinta = () => { pcliMontar(); if(clienteAberto===cli.id) repintarFicha(); document.querySelectorAll("#modal .anots").forEach(e=>anPintar(e.dataset.an)); };   // a janela aberta também acompanha
+  const antes = cli.campos||{}, pai = ref && (antes.atendimento||[]).find(n=>n.em===ref), em = new Date().toISOString();
+  cli.campos = {...antes, atendimento:[...(antes.atendimento||[]), {em, quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:txt, ...(ref ? {ref} : {}), ...(pai && pai.precaso_id ? {precaso_id:pai.precaso_id} : {})}]};
   try{ await grava(cli.campos); }catch(e){ cli.campos = antes; throw e; }
-  pcliMontar(); avisoDesfazer("Anotado", async ()=>{ cli.campos = antes; await grava(antes); pcliMontar(); aviso("Anotação desfeita", false); }, 30000);
+  repinta(); avisoDesfazer("Anotado", async ()=>{ const at = cli.campos||{}, novo = {...at, atendimento:(at.atendimento||[]).filter(n=>!(n.em===em && n.autor_id===eu.id))};
+    await grava(novo); cli.campos = novo; repinta(); aviso("Anotação desfeita", false); }, 30000);
 }
 // ════════════════════════════════════════════════════════════════════════
 // F1382 · ANOTAÇÕES DO PAINEL LATERAL (proposta aprovada pelo Paulo, 20.12.2026, https://claude.ai/artifact/UYet2UxAPiZHP3mHVyHh3o):

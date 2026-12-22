@@ -762,13 +762,8 @@ function prazoSaberMais(i, fonte){
 // sincronizado: o lembrete gêmeo acha a nota pelo título; lembrete avulso
 // mostra a própria ficha dele
 function qdCaixaNota(c, n){
-  const atrs=(n.atribuidos||[n.atribuido]).filter(Boolean)
-    .map(id=>D.colPorId.get(id)).filter(Boolean);
   caixa(`<h3 style="margin:0 0 6px">Anotação de ${n.em?fmt(n.em.slice(0,10)):"—"}</h3>
-    <p style="white-space:pre-wrap;margin:0 0 8px">${n.quem?`<b>${esc(n.quem)}:</b> `:""}${esc(n.texto||"")}</p>
-    <p class="meio-sub" style="margin:0 0 10px">${n.urgente?"🔥 urgente · ":""}${n.importante?"⭐ importante · ":""}${
-      n.lembrar_em?`📅 lembrar em ${fmt(n.lembrar_em)} · `:""}${
-      atrs.length?`atribuída a ${atrs.map(a=>esc(a.nome.split(" ")[0])).join(", ")}`:"sem atribuição"}</p>
+    ${anHtml("qd-"+c.id, ()=>anDeLista(anDaFicha(c, x=>x.em===n.em && x.texto===n.texto)), {casos:[]})}
     <div class="form-linha">
       <button class="btn-rap" onclick="fecharCaixa()">fechar</button>
       <button class="btn-mini" style="margin-left:auto"

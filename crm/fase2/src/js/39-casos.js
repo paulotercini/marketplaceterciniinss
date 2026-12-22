@@ -759,14 +759,14 @@ async function apagarNotaAtendimento(cliId, idx){
   c.campos={...(c.campos||{}), atendimento:notas};
   await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
     body:JSON.stringify({campos:c.campos})}).catch(()=>{});
-  repintarFicha();
+  repintarFicha(); pcliMontar();
   // F828 · Desfazer devolve a nota ao mesmo lugar
   avisoDesfazer("Anotação apagada", async ()=>{
     const at=[...((c.campos||{}).atendimento||[])]; at.splice(Math.min(idx, at.length), 0, n);
     c.campos={...(c.campos||{}), atendimento:at};
     await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},
       body:JSON.stringify({campos:c.campos})}).catch(()=>{});
-    repintarFicha(); });
+    repintarFicha(); pcliMontar(); });
 }
 // F1008 · quem escreveu também edita a anotação do atendimento (pedido do Paulo, 03.12.2026)
 function editarNotaAtendimento(cliId, idx){
@@ -789,7 +789,7 @@ async function gravarNotaAtendimento(cliId, idx){
   const campos={...(c.campos||{}), atendimento:notas};
   try{ await api(`/rest/v1/clientes?id=eq.${cliId}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})}); }
   catch(e){ return aviso("Não editou: tente de novo"); }
-  c.campos=campos; fecharCaixa(); aviso("Anotação editada", false); repintarFicha();
+  c.campos=campos; fecharCaixa(); aviso("Anotação editada", false); repintarFicha(); pcliMontar();
 }
 // checklist dentro da anotação: itens marcáveis, com autor no risco
 async function notaChecklistItem(cliId, idx){
@@ -1064,24 +1064,18 @@ function verRapidas(cliId){
   const c = D.cliPorId.get(cliId); if(!c) return;
   const at = (c.campos||{}).atendimento || [];
   const ks = (D.casosDoCliente.get(cliId)||[]).filter(k=>k.fase!=="encerrado");
-  const an = id => (D.anexos||[]).find(a=>a.id===id);
-  const quando = n => esc(new Date(n.em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}));
-  const anexos = n => (n.anexos||[]).map(a=>`<button class="btn-mini" onclick="abrirAnexo('${a.id}')">📎 ${esc((an(a.id)||a).nome||"anexo")}</button>`).join(" ");
-  const casoDe = n => { const id = n.caso_id || (n.distribuida||{}).caso_id, k = id && D.casoPorId.get(id); return k ? ` · ${esc(tituloCaso(k))}` : ""; };
-  const pend = at.map((n,i)=>[n,i]).filter(([n])=>rapidaPendente(n)).sort((a,b)=>(b[0].em||"").localeCompare(a[0].em||""));
-  const feitas = rapidasDoCliente(c).filter(n=>!rapidaPendente(n));
-  caixa(`<h3 style="margin:0 0 8px">Anotações rápidas <small class="meio-sub">· ${esc(c.nome)}</small></h3>
-    <div class="form-linha"><button style="margin-left:auto" onclick="anotacaoRapida(null,'${cliId}')" title="Nova anotação rápida">Nova<span class="sr-only"> anotação rápida</span></button></div>
-    ${pend.length ? `<h4 style="margin:8px 0 4px;color:#d64570">Para distribuir · ${pend.length}</h4>` + pend.map(([n,i])=>`<div class="sug-it rp-pend">
-      <b>${esc(n.quem||"")}</b> · ${quando(n)}${n.importante?" · ⭐":""}
-      <div style="white-space:pre-wrap">${esc(n.texto||"")}</div>${anexos(n)}
-      <div class="form-linha" style="margin-top:4px;align-items:center">
-        ${ks.length ? `<select id="rp-caso-${i}" aria-label="caso que recebe a anotação">${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select>
+  const casoDe = n => { const id = n.caso_id || (n.distribuida||{}).caso_id, k = id && D.casoPorId.get(id); return k ? `<div class="an-m">Levada ao caso ${esc(tituloCaso(k))}</div>` : ""; };
+  const pend = at.filter(rapidaPendente), feitas = rapidasDoCliente(c).filter(n=>!rapidaPendente(n));
+  // F1389 · as duas listas no componente único; o Distribuir fica sob a anotação
+  const distribuir = (n, i) => `<div class="form-linha" style="margin-top:4px;align-items:center">
+        ${ks.length ? `<select id="rp-caso-${i}" style="max-width:100%" aria-label="caso que recebe a anotação">${ks.map(k=>`<option value="${k.id}">${esc(rotuloCasoEscolha(k))}</option>`).join("")}</select>
         <button onclick="distribuirRapida('${cliId}',${i})" title="Levar a anotação e os anexos ao caso escolhido">Distribuir<span class="sr-only"> ao caso escolhido</span></button>` : `<span class="meio-sub">Sem caso aberto.</span>`}
         <button class="btn-mini" onclick="distribuirRapida('${cliId}',${i},true)" title="Deixar na ficha, sem caso">Concluir<span class="sr-only"> sem levar a caso</span></button>
-      </div></div>`).join("") : ""}
-    ${feitas.length ? `<h4 style="margin:10px 0 4px">Distribuídas</h4>` + feitas.map(n=>`<div class="sug-it"><b>${esc(n.quem||"")}</b> · ${quando(n)}${n.importante?" · ⭐":""}${casoDe(n)}
-      <div style="white-space:pre-wrap">${esc(n.texto||"")}</div>${anexos(n)}</div>`).join("") : ""}
+      </div>`;
+  caixa(`<h3 style="margin:0 0 8px">Anotações rápidas <small class="meio-sub">· ${esc(c.nome)}</small></h3>
+    <div class="form-linha"><button style="margin-left:auto" onclick="anotacaoRapida(null,'${cliId}')" title="Nova anotação rápida">Nova<span class="sr-only"> anotação rápida</span></button></div>
+    ${pend.length ? `<h4 style="margin:8px 0 4px;color:#d64570">Para distribuir · ${pend.length}</h4><div class="rp-pend">${anHtml("rpp-"+cliId, ()=>anDeLista(anDaFicha(c, rapidaPendente, distribuir)), {casos:[]})}</div>` : ""}
+    ${feitas.length ? `<h4 style="margin:10px 0 4px">Distribuídas</h4>${anHtml("rpd-"+cliId, ()=>anDeLista(feitas.map(n=>({...n, mais:(m=>m ? `<div class="an-m">${m}</div>` : "")(anSelosFicha(c, n)) + casoDe(n)}))), {casos:[], dias:AN_DIAS})}` : ""}
     ${!pend.length && !feitas.length ? `<p class="meio-sub">Nenhuma anotação rápida.</p>` : ""}`);
 }
 // F404 · leva a anotação da ficha ao caso (andamento com o autor e a data de origem, anexos junto, ⭐ no caso) ou a conclui sem caso

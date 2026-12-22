@@ -1498,13 +1498,6 @@
   .ind-P .ind-tipo{color:var(--p-vermelho-18)}.ind-I .ind-tipo{color:var(--p-ambar-12)}.ind-A .ind-tipo{color:var(--verde)}
   /* F127 · a Análise de Direito como FEED: triagem e anotações, do mais novo
      para o mais velho, cada linha com quem respondeu */
-  .ad-feed{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-  .ad-feed li{border:1px solid var(--borda);border-left:3px solid var(--azul);border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.5;background:var(--branco);white-space:pre-line}
-  .ad-feed li.anot{border-left-color:var(--p-laranja-24)}
-  .ad-feed li.ok{border-left-color:var(--verde)}
-  .ad-feed li.atencao{border-left-color:var(--p-laranja-24)}
-  .ad-feed li.pendente{border-left-color:var(--p-vermelho-13)}
-  .ad-feed .ad-quem{display:block;font-size:12px;color:var(--cinza);margin-top:2px}
   /* F128 · a idade do segurado abre a Análise de Direito e cada análise */
   .ad-idade-hoje{font-size:15px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .ad-idade-hoje b{font-size:22px;font-variant-numeric:tabular-nums}
