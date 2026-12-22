@@ -32,13 +32,15 @@ Polo passivo. "que move em face do **INSTITUTO NACIONAL DO SEGURO SOCIAL (INSS)*
 
 A alínea "d" do inciso I do art. 129-A da Lei 8.213/91 só se cita em benefício por incapacidade, porque o artigo trata apenas dos litígios relativos a benefícios por incapacidade, inclusive acidentários. Nas demais espécies a declaração é feita sem essa citação.
 
-**2. DOS FATOS.** Três movimentos, nesta ordem.
+**2. DOS FATOS.** Uma abertura e três movimentos, nesta ordem.
+
+A abertura (Onda 200). O primeiro parágrafo conta, em duas a quatro frases de linguagem comum e sem dados, quem é a Parte Autora pelo que faz, o que lhe aconteceu, o que o INSS negou e por que o benefício é devido, na forma de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`, seção "A abertura que forma a convicção". É escrito por último, sem título nem fórmula de anúncio, e os três movimentos seguintes trazem os dados que o demonstram.
 
 Primeiro, a pessoa e o vínculo. "A Parte Autora, nascida em [data por extenso], possui atualmente **[XX] ([extenso]) anos de idade** e é segurada da Previdência Social na condição de [categoria e atividade], conforme extrato do CNIS em anexo."
 
 Segundo, o requerimento e o indeferimento. "Na data de [data por extenso], a Parte Autora pleiteou administrativamente perante o INSS de [agência] o benefício [espécie] (NB [__]), o qual restou **indeferido** em razão de [motivo do indeferimento, com as palavras da decisão]."
 
-Terceiro, a virada. "Entretanto, está equivocado o entendimento da Autarquia Federal, porque [razão central, com o documento que a prova]." Há uma frase de virada pronta para cada motivo de indeferimento, entre colchetes de instrução, e o redator usa só a do caso.
+Terceiro, a virada. "Entretanto, está equivocado o entendimento da Autarquia Federal, porque [razão central, com o documento que a prova]." Como a abertura já anunciou a razão em linguagem comum, a virada acrescenta o documento que a prova, sem repetir a frase da abertura. Há uma frase de virada pronta para cada motivo de indeferimento, entre colchetes de instrução, e o redator usa só a do caso.
 
 **2.1. DA [MATÉRIA DE FATO DECISIVA].** Subseção que demonstra o fato controvertido com a prova, como DA INCAPACIDADE, DA ATIVIDADE ESPECIAL, DO TRABALHO RURAL, DA DEPENDÊNCIA ECONÔMICA, DA DEFICIÊNCIA E DA MISERABILIDADE, DA SEQUELA. A sequência é sempre a mesma.
 
@@ -115,7 +117,7 @@ Os campos a preencher ficam entre colchetes, e as instruções ao redator ficam 
 
 ## 4. As demais peças, mesma voz
 
-Todas as peças seguem a mesma abertura (endereçamento, qualificação pela fórmula "já qualificada nos autos do processo em epígrafe, que move em face do INSTITUTO NACIONAL DO SEGURO SOCIAL (INSS), por seu advogado que esta subscreve, vem, respeitosamente, à presença de Vossa Excelência"), as mesmas seções numeradas com título nominal, a mesma técnica de documento e de lei, a mesma seção final REQUERIMENTOS e o mesmo fecho.
+Todas as peças seguem a mesma abertura (endereçamento, qualificação pela fórmula "já qualificada nos autos do processo em epígrafe, que move em face do INSTITUTO NACIONAL DO SEGURO SOCIAL (INSS), por seu advogado que esta subscreve, vem, respeitosamente, à presença de Vossa Excelência"), as mesmas seções numeradas com título nominal, a mesma abertura que forma a convicção no primeiro parágrafo de mérito (Onda 200), a mesma técnica de documento e de lei, a mesma seção final REQUERIMENTOS e o mesmo fecho.
 
 - Recurso inominado e apelação. Petição de interposição (nome do recurso em destaque, fundamento, tempestividade em uma frase, pedido de recebimento e remessa, fecho) e, em página seguinte, as RAZÕES, com 1. DA TEMPESTIVIDADE E DA GRATUIDADE, 2. DOS FATOS E DA SENTENÇA RECORRIDA (a sentença descrita pelo trecho literal do dispositivo e do fundamento atacado), 3. DAS RAZÕES PARA A REFORMA DA SENTENÇA (subseções por fundamento, cada uma com documento e lei), 4. REQUERIMENTOS.
 - Contrarrazões. 1. DA TEMPESTIVIDADE, 2. DOS FATOS E DO RECURSO INTERPOSTO, 3. DAS RAZÕES PARA A MANUTENÇÃO DA SENTENÇA, 4. REQUERIMENTOS.

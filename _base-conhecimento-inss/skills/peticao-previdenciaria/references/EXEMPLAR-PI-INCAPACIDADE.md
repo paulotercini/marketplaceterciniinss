@@ -24,6 +24,8 @@ A presente postulação não caracteriza litispendência ou coisa julgada, nos t
 
 ## 2. DOS FATOS
 
+[Abertura, escrita por último, sem dados (Onda 200)] A Parte Autora trabalha há [tempo, como se fala] como [atividade descrita pelo que faz] e, desde [quando, como se fala], não consegue [o gesto ou esforço que a atividade exige] por causa de [doença em palavras comuns]. O INSS negou o benefício por entender que [o motivo, em palavras comuns], mas [o fato que desfaz o motivo, em palavras comuns].
+
 A Parte Autora, nascida em [dd de mês de aaaa], possui atualmente **[XX] ([extenso]) anos de idade** e é segurada da Previdência Social na condição de [contribuinte individual por exercer a atividade de __ / segurada facultativa / empregada na empresa __, onde exerce a função de __], conforme extrato do CNIS e CTPS em anexo.
 
 Na data de [dd de mês de aaaa], a Parte Autora pleiteou administrativamente perante o INSS de [Monte Alto/SP] [a prorrogação do] benefício por incapacidade (NB [__]), o qual restou **indeferido** em razão [do motivo, com as palavras da decisão].

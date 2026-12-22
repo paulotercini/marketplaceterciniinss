@@ -48,7 +48,7 @@ Documento do inventário que a peça não cita precisa de razão registrada (irr
 >
 > Preciso. O perfil profissiográfico previdenciário emitido por [empresa] em [data] ([ID]) registra ruído de [intensidade] dB(A), medido por [técnica], no setor de [setor], de [data] a [data], acima do limite de tolerância vigente no período.
 
-**3.3 Repetição da mesma conclusão.** Cada conclusão se escreve uma vez, no lugar em que a prova a sustenta. Reformular nos fatos, no direito e no fecho o que já foi dito não é argumento novo e dá à peça extensão sem conteúdo.
+**3.3 Repetição da mesma conclusão.** Cada conclusão se escreve uma vez, no lugar em que a prova a sustenta. A abertura que forma a convicção (Onda 200) é a exceção: anuncia a tese em linguagem comum e sem dados no primeiro parágrafo de mérito, e os parágrafos seguintes a demonstram com documento, ID e dado, sem repeti-la. Reformular nos fatos, no direito e no fecho o que já foi dito não é argumento novo e dá à peça extensão sem conteúdo.
 
 **3.4 Conclusão que declara o direito demonstrado sem dizer por quê.** Vedadas "restou demonstrado o preenchimento dos requisitos", "está comprovada a incapacidade", "faz jus ao benefício" sem o documento e o dado que sustentam a afirmação no mesmo parágrafo ou por remissão expressa à seção em que estão.
 

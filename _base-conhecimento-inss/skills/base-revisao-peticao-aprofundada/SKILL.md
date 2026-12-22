@@ -420,6 +420,8 @@ Extensão dentro da referência não garante leitura fácil. Sortear três pará
 7. Dispositivo legal citado vem acompanhado de uma frase que explica por que se aplica ao caso. Dispositivo listado sem essa frase é achado MENOR, e cinco ou mais na mesma seção elevam o conjunto a IMPORTANTE.
 8. Não há adjetivo de intensidade nem acusação ao julgador ou à autarquia. "Manifestamente", "absurda", "teratológica", "flagrante" e similares saem, e no lugar entra a descrição precisa do erro e da consequência.
 
+Fora do sorteio, lê-se sempre o primeiro parágrafo de mérito (Onda 200, `PADRAO-DE-ESCRITA.md`, seção "A abertura que forma a convicção"). Ele diz em linguagem comum o que se pede e por que é devido, sem lei, ID, folhas ou número de benefício, sem rótulo nem fórmula de anúncio. Abertura por qualificação, idade, data ou dado, ou que deixa o pedido para o parágrafo seguinte, é achado IMPORTANTE, com a reescrita sugerida.
+
 Falha em qualquer ponto gera achado, com o parágrafo transcrito e a reescrita sugerida. Falha em dois dos três parágrafos sorteados indica problema sistêmico, e a conferência se estende à peça inteira. O padrão de referência está em `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`, seção de redação argumentativa.
 
 #### Severidade dos achados desta camada
