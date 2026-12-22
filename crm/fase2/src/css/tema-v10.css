@@ -5456,7 +5456,7 @@ html[data-tema] body:has(.app.celular) .anots .tl-mais.an-mais{margin-top:-10px}
 /* cartão da tarefa: verde acima de 2 dias, âmbar de hoje a 2 dias, vermelho vencida ou fatal, cinza sem data */
 .an-tq{--c:var(--p-cinza-9);--ct:var(--cinza);--cf:var(--placa);margin:8px 0 4px;padding:8px 12px 12px;border:1px solid var(--c);border-left-width:3px;border-radius:4px 8px 8px 4px;background:var(--cf);min-width:0}
 .an-tq.ok{--c:var(--p-verde-20);--ct:var(--p-verde-32);--cf:var(--p-verde-1)}.an-tq.perto{--c:var(--p-ambar-9);--ct:var(--prox);--cf:var(--p-ambar-2)}.an-tq.venc{--c:var(--venc);--ct:var(--venc);--cf:var(--p-vermelho-2)}
-.an-tqr{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;font-weight:600;color:var(--ct)}.an-imp{color:var(--prox);font-size:14px}
+.an-tqr{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;font-weight:600;color:var(--ct)}.an-imp{color:var(--prox);font-size:14px;flex:none}.an-fl>.an-imp{margin-top:4px;line-height:20px}.an-tqr>.an-imp{margin-left:auto}.anots .an-imp+.tl-mais.an-mais{margin-left:0}
 .an-txt.an-t{font-weight:500;margin:0}.an-pz{color:var(--ct);font-weight:500}
 .an-conv{margin-top:8px;padding:4px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco);font-size:13px}
 .an-rd{margin-top:4px;font-size:12px;color:var(--cinza)}

@@ -63,7 +63,6 @@ const FOTOS = process.env.FOTOS;
     const CS = ".escrever.esc-v12", est = r => p.locator(`${r} .an-est`).filter({ visible: true }).first(), acesa = async r => await est(r).getAttribute("aria-pressed") === "true";
     const escreve = async (r, txt) => { const t = p.locator(`${r} .an-esc textarea`).filter({ visible: true }).first(); await toca(t); await t.fill(txt); };
     const anota = async r => { await toca(p.locator(`${r} .an-esc button`).filter({ visible: true, hasText: /^Anotar$/ }).first()); await esp(); };
-    const fala = (r, x) => p.locator(`${r} .an-fl, ${r} .an-tx`).filter({ visible: true, hasText: x }).first();
     const menu = async (r, x, item) => { const n = p.locator(`${r} .anots .an-nota`).filter({ hasText: x }).first(); await n.scrollIntoViewIfNeeded(); await toca(n.locator("details > summary").first()); await toca(n.locator("details[open] button", { hasText: new RegExp(`^${item}$`) }).first()); await esp(); };
     await ficha();
     conf(`${nome}: a marca antiga do assistente não acende a estrela do cliente`, !(await topo()).on && !K(k1.id).importante);
@@ -79,7 +78,8 @@ const FOTOS = process.env.FOTOS;
     conf(`${nome}: a estrela do cliente acende sozinha, apenas no caso da anotação`, K(k1.id).importante === true && K(k1.id).importante_por === "anotacao" && !K(k2.id).importante && (await topo()).on);
     const d1 = (await topo()).dica; conf(`${nome}: a dica diz a qual anotação se refere (${d1.replace(/\n/g, " / ")})`, /Prazo do recurso vence/.test(d1) && /\d\d\/\d\d/.test(d1) && !/Marca antiga/.test(d1));
     conf(`${nome}: depois de gravar, a estrela do campo se apaga`, !await acesa(CS));
-    conf(`${nome}: a anotação exibe a estrela na lista, a antiga não`, await fala(".db-desp", "Prazo do recurso vence").locator(".an-imp").count() === 1 && await p.locator(".db-desp .anots .an-imp").count() === 1);
+    const L = p.locator(".db-desp .anots .an-fl").filter({ hasText: "Prazo do recurso vence" }).first(), px = await L.evaluate(e => { const s = e.querySelector(".an-imp"), t = e.querySelector(".an-txt"), S = s?.getBoundingClientRect(), T = t.getBoundingClientRect(), R = e.getBoundingClientRect(); return S && { direita: Math.round(R.right - S.right), aposTexto: S.left >= T.right, nivel: Math.round(Math.abs(S.top + S.height / 2 - T.top - parseFloat(getComputedStyle(t).lineHeight) / 2)) }; });
+    conf(`${nome}: a estrela aparece no canto direito da anotação, na primeira linha, e a antiga não tem (${JSON.stringify(px)})`, px && px.direita <= 2 && px.aposTexto && px.nivel <= 3 && await p.locator(".db-desp .anots .an-imp").count() === 1);
     await foto("caso");
     // clique na de cima: lista
     if(cel) await p.evaluate(() => celGradeIr?.("")); await toca(p.locator(".det-imp[onclick^=estrelaFicha]").filter({ visible: true }).first()); await esp();

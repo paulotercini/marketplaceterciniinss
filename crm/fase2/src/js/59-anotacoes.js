@@ -164,9 +164,9 @@ const AN_TUDO = `<button type="button" class="an-vt" data-a="tudo" hidden>Ver tu
 // a hora fica na dica do avatar: no bloco do dia, a ordem das falas já informa a sequência
 function anFala(f, cls, ref){
   const h = /T\d{2}:\d{2}/.test(String(f.em||"")) ? horaSP(f.em) : "";
-  return `<div class="an-txt an-cl ${cls||""}">${anAv(f.autor, "an-avf", h && h!=="00:00" ? `, ${h.replace(":", "h")}` : "")}${ref ? `<span class="an-ref">resposta a ${esc(anDm(ref))} · </span>` : ""}${f.imp ? AN_ESTRELA+" " : ""}${esc(f.texto)}</div>${AN_TUDO}`;
+  return `<div class="an-txt an-cl ${cls||""}">${anAv(f.autor, "an-avf", h && h!=="00:00" ? `, ${h.replace(":", "h")}` : "")}${ref ? `<span class="an-ref">resposta a ${esc(anDm(ref))} · </span>` : ""}${esc(f.texto)}</div>${AN_TUDO}`;
 }
-const anFalasDe = n => anFalas(n.autor, n.em, n.texto).map((f, i)=>!i && anMarcada(n) ? {...f, imp:true} : f);
+const anFalasDe = n => anFalas(n.autor, n.em, n.texto), anEst = n => anMarcada(n) ? AN_ESTRELA : "";   // F1397 · a estrela no canto direito da linha
 // F1387 · "Nova": a última fala é de colega, dos últimos 7 dias, e ainda não a li. Exibida, grava a leitura; o selo dura mais um minuto
 const _anVista = new Map();   // id -> quando apareceu na tela
 function anNova(n){
@@ -248,7 +248,7 @@ const anDescende = n => n.filhos.flatMap(f=>[f, ...anDescende(f)]);
 function anFixa(n, o){
   const ab = anAbertas(n), propria = ab.filter(t=>!t.texto).length===1 ? ab.findIndex(t=>!t.texto) : -1;
   return `<div class="an-nota an-fixa" ${anAt(n)}>
-    ${propria<0 ? `<div class="an-fl"><div class="an-fx">${anFalasDe(n).map((f, i)=>anFala(f, i ? "an-rp" : "")).join("")}</div>${n.row.fixa ? "" : anMenu(n, "resp")}</div>` : ""}
+    ${propria<0 ? `<div class="an-fl"><div class="an-fx">${anFalasDe(n).map((f, i)=>anFala(f, i ? "an-rp" : "")).join("")}</div>${anEst(n)}${n.row.fixa ? "" : anMenu(n, "resp")}</div>` : ""}
     ${ab.map((t, i)=>anTarefaAberta(t, n, o, i===propria)).join("")}${anFeitas(n)}
     ${anConversa(anDescende(n).filter(f=>!anAbertas(f).length), n.em, o)}${anCientes([n])}${propria>=0 || n.row.fixa || !anPode() ? "" : anCampo("n-"+n.id, o)}</div>`;
 }
@@ -257,7 +257,7 @@ function anBloco(b, o){
   const ls = b.itens.flatMap(n=>anAbertas(n).length ? [{n, tf:true}] : [{n}, ...anDescende(n).filter(f=>f.raiz===n).sort((x, y)=>x.em.localeCompare(y.em)).map(f=>({n:f, rp:true}))]), um = ls.length===1;
   // o rodapé do dia responde à última anotação sem tarefa: o cartão da tarefa tem os próprios botões
   const soltas = ls.filter(x=>!x.tf), ult = ((!o.grava && soltas.filter(x=>!x.n.row.lista).pop()) || soltas[soltas.length-1] || {}).n, ch = ult && "d-"+ult.id;
-  const corpo = ls.map(({n, rp, tf})=>tf ? anFixa(n, o) : `<div class="an-fl" ${anAt(n)}><div class="an-fx">${anFalasDe(n).map((f, i)=>anFala(f, rp || i ? "an-rp" : "", !rp && !i && n.pai ? anD(n.pai.em) : "")).join("")}${n.row.mais||""}${anFeitas(n)}${n.atr ? anTarefaAberta(n.atr, n, o) : ""}</div>${um ? "" : anMenu(n, "resp")}</div>`).join("");
+  const corpo = ls.map(({n, rp, tf})=>tf ? anFixa(n, o) : `<div class="an-fl" ${anAt(n)}><div class="an-fx">${anFalasDe(n).map((f, i)=>anFala(f, rp || i ? "an-rp" : "", !rp && !i && n.pai ? anD(n.pai.em) : "")).join("")}${n.row.mais||""}${anFeitas(n)}${n.atr ? anTarefaAberta(n.atr, n, o) : ""}</div>${anEst(n)}${um ? "" : anMenu(n, "resp")}</div>`).join("");
   const alvo = ult && !ult.row.fixa && (ult.row.lista ? !!o.grava : !!ult.casoId) && anPode();
   const minha = alvo && anPes(anFalasDe(ult).pop().autor).id===eu.id;   // a última fala é minha: não há a que dizer Ok
   return `<div class="an-nota an-dia" data-dia="${esc(b.d)}" ${anAt(ult || ls[0].n)}><div class="an-nc"><span class="an-cab">${esc(anDia(b.d))}</span>${anSelo(ls.flatMap(x=>x.tf ? [x.n, ...anDescende(x.n)] : [x.n]))}${um && ult ? anMenu(ult) : ""}</div>

@@ -286,7 +286,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && await aberta() && /Juntar a certidão/.test(await p.textContent("#painel-prazo .ppz-ets")));
   await p.fill("#pp-com", "Terceira resposta: certidão recebida.");
   banco.escritas.length = 0;
-  await p.click("#pp-com + button");
+  await p.click("#pp-com ~ .btn-mini");
   await p.waitForTimeout(700);
   conf("7 · o Anotar grava a resposta ao prazo e ela entra nas anotações da janela", banco.escritas.some(e => e.m === "POST" && e.t === "andamentos" && e.corpo.responde_a === nCel.id)
     && await aberta() && /Terceira resposta/.test(await p.evaluate(() => document.querySelector("#painel-prazo .anots").innerText)));

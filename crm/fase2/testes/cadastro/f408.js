@@ -137,7 +137,7 @@ const conf = (nome, v, peso) => { pts.push([nome, !!v, peso]); console.log((v ? 
   // ── 4. os botões da janela (10) ─────────────────────────────────────────
   banco.escritas.length = 0;
   await p.fill("#pp-com", "Réplica em revisão.");
-  await p.click("#pp-com + button");
+  await p.click("#pp-com ~ .btn-mini");
   await p.waitForTimeout(800);
   conf("Anotar grava a resposta ao prazo", banco.escritas.some(e => e.m === "POST" && e.t === "andamentos" && e.corpo.responde_a === nC.id && /Réplica em revisão/.test(e.corpo.texto)), 4);
   await abaPrazos(); await abrirLinha(iso(dC));
