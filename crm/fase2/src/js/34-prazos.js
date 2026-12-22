@@ -523,7 +523,7 @@ function abrirExigencia(){
 // F433 · quem escreveu apaga a anotação ou o prazo: sai das anotações e fica no histórico do caso (andamentos_apagados,
 // gravado pelo gatilho do banco com o texto, as tarefas, quem apagou e quando); o prazo apagado leva junto a data do caso
 // F1386 · a anotação se edita e se apaga também fora da ficha (painel lateral): a linha à vista está em _anRows, e as telas acompanham
-const anRepintarTelas = () => { if(clienteAberto) abrirFicha(clienteAberto); pcliMontar(); };
+const anRepintarTelas = () => { if(clienteAberto) abrirFicha(clienteAberto); pcliMontar(); zpAtualizar(); };
 async function apagarAndamento(id, jaNoTodo){
   const a = (D._andsFicha||[]).find(x=>x.id===id) || _anRows.get(id) || (D.and30||[]).find(x=>x.id===id);
   // F1338 · a anotação cuja tarefa "↳" está aberta para outra pessoa não se apaga: a "↳" ficaria solta, sem a anotação de origem

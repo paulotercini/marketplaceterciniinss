@@ -282,10 +282,10 @@ async function alternarCartao(id, f){
 // e os cartões dos processos ativos (INSS, CRPS, Judicial) à direita (opção A ajustada, aprovada pelo Paulo em 10.11.2026)
 function dashboardLado(k, ands, painel){
   const pe = dashboardPe(k, ands);
-  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands, composerCaso(k))}${quadroAnalises(k, ands)}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
+  return `<div class="db-grade"><div class="db-grade-in${pe ? " com-lado" : ""}"><div class="db-col-esq">${dashboardDoCaso(k, ands, composerCaso(k))}${painel}</div>${pe ? `<div class="db-col-dir">${pe}</div>` : ""}</div></div>`;
 }
-// F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise)
-// e ficam abaixo dos andamentos do escritório; a do caso e as da ficha sem caso, a mais recente aberta.
+// F571 · Análises da IA: as análises feitas nos Projetos do claude.ai chegam pelo conector (registrar_analise).
+// F1396 · o cartão fica abaixo de Arquivos, só com a data e o Abrir; a análise abre em janela (pedido do Paulo, 22.12.2026)
 const _anIa = new Map();
 function analisesDoCliente(cliId){
   const m = _anIa.get(cliId); if(m && (m.carregando || Date.now()-m.em < 300000)) return m;
@@ -295,18 +295,19 @@ function analisesDoCliente(cliId){
     .finally(()=>{ novo.carregando = false; novo.em = Date.now(); if(novo.itens.length) repintarFicha(); });
   return novo;
 }
-function quadroAnalises(k, ands){
-  const m = analisesDoCliente(k.cliente_id);
-  const its = m.itens.filter(a=>!a.caso_id || a.caso_id===k.id); if(!its.length) return "";
-  const notaNova = (ands||[]).filter(a=>!ehOficial(a) && !ORIGENS_ROBO.includes(a.origem) && !a.excluir).map(a=>String(a.criado_em||"").slice(0,10)).sort().pop()||"";
-  const um = (a, i) => {
-    const au = (D.colPorId.get(a.autor_id)||{}).nome||"";
-    const sub = [dataBR(a.feita_em), a.projeto, au ? `gravada por ${au.split(" ")[0]}` : ""].filter(Boolean).map(esc).join(" · ");
-    const corpo = `<p class="an5-txt">${esc(a.texto)}</p>`;
-    return i ? `<details class="an5-it"><summary><b>${esc(a.titulo)}</b> <span class="an5-sub">${sub}</span></summary>${corpo}</details>`
-             : `<div class="an5-it"><b>${esc(a.titulo)}</b> <span class="an5-sub">${sub}</span>${notaNova > a.feita_em ? `<p class="an5-aviso">Há anotação do escritório posterior a esta análise.</p>` : ""}${corpo}</div>`;
-  };
-  return `<section class="an5" aria-label="Análises da IA"><div class="an5-cab"><b>Análises da IA</b><span class="an5-sub">${its.length}</span></div>${its.map(um).join("")}</section>`;
+function quadroAnalises(k){
+  const its = analisesDoCliente(k.cliente_id).itens.filter(a=>!a.caso_id || a.caso_id===k.id); if(!its.length) return "";
+  return `<section class="caso an5" aria-label="Análises da IA"><div class="rotulo-caso">Análises da IA (${its.length})</div>${its.map(a=>
+    `<div class="an5-it" title="${esc(a.titulo)}"><span>${dataBR(a.feita_em)}</span><button type="button" class="btn-mini" onclick="verAnaliseIa('${a.id}','${k.id}')">Abrir<span class="sr-only"> ${esc(a.titulo)}</span></button></div>`).join("")}</section>`;
+}
+function verAnaliseIa(id, casoId){
+  const k = D.casoPorId.get(casoId), a = k && analisesDoCliente(k.cliente_id).itens.find(x=>x.id===id); if(!a) return;
+  const au = (D.colPorId.get(a.autor_id)||{}).nome||"";
+  const nova = (D._andsFicha||[]).some(x=>x.caso_id===casoId && !ehOficial(x) && !ORIGENS_ROBO.includes(x.origem) && !x.excluir && String(x.criado_em||"").slice(0,10) > a.feita_em);
+  caixa(`<h3 class="adr-h">${esc(a.titulo)}</h3>
+    <p class="meio-sub">${[dataBR(a.feita_em), a.projeto, au ? `gravada por ${au.split(" ")[0]}` : ""].filter(Boolean).map(esc).join(" · ")}</p>
+    ${nova ? `<p class="an5-aviso">Há anotação do escritório posterior a esta análise.</p>` : ""}
+    <div class="transc-txt an5-txt">${mdLeve(a.texto)}</div>`);
 }
 function ligarCartoes(){
   pintarCursor();                     // o cursor do teclado sobrevive ao render

@@ -976,7 +976,8 @@ function painelExt(x, qual, txt){
   x.querySelector(".ae-acoes").hidden = true; p.hidden = false;
   const f = p.querySelector("textarea, .esp-it"); if(f && !txt) f.focus();
 }
-function repintaExt(k){ _ext = null; montarSidebar(); render(); if(k && clienteAberto===k.cliente_id) repintarFicha(); }
+// F1395 · no WhatsApp, apenas o painel do cliente se redesenha: a conversa e o que se digita nela ficam como estão
+function repintaExt(k){ _ext = null; montarSidebar(); if(visao==="whatsapp") zpAtualizar(k); else render(); if(k && clienteAberto===k.cliente_id) repintarFicha(); }
 async function notaNoCaso(k, texto, respondeA){
   const [and] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"},
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto, ao_todo:true, ...(respondeA?{responde_a:respondeA}:{})})});   // F862 · vai ao corpo da tarefa do To Do
@@ -1289,7 +1290,7 @@ async function pcliMontar(){
       <div class="pcl-tags">${k && k.especie ? `<span class="pcl-tag">${esc(k.especie)}</span>` : ""}${lista ? `<span class="pcl-tag pcl-lis">${esc(lista)}</span>` : ""}</div>
       <div class="pcl-dados">
       ${dado("CPF", cli.cpf ? `<span class="pcl-cop" data-cop="${esc(cli.cpf)}" data-cop-msg="CPF copiado" title="Copiar o CPF">${esc(fmtCpf(cli.cpf))}</span>` : "sem CPF")}
-      ${dado("Senha do Meu INSS", `<span class="pcl-senha">••••••</span>`, `<button type="button" class="pcl-ic" data-pc="senha" aria-label="Mostrar a senha do Meu INSS" title="Mostrar a senha">👁</button>`)}
+      ${dado("Senha do Meu INSS", `<span class="pcl-senha">••••••</span>`, `<button type="button" class="btn-mini" data-pc="senha" aria-label="Copiar a senha do Meu INSS" title="Copiar a senha">Copiar</button>`)}
       ${parceriaDe(cli, ks) ? dado("Parceria", esc(parceriaDe(cli, ks))) : ""}
       <div class="pcl-d pcl-larga"><span class="pcl-r">Parentesco</span><span class="pcl-v pcl-par">…</span></div></div></section>
     ${/* F1392 · sem Prazo nem Atribuição no alto: a data e quem faz estão na tarefa, dentro da anotação (pedido do Paulo, 21.12.2026) */""}${k ? pclArqHtml(k) : ""}${pclAnotHtml(k, cli)}`;
@@ -1337,7 +1338,7 @@ function pclCarregarUlt(p, cid){
   // F1382 · as tarefas do caso (_TQ) vêm junto: na abertura do painel, frescas; no redesenho, da memória
   const novo = _pcli.paTq!==casos; _pcli.paTq = casos;
   const tqs = Promise.all(ks.filter(k=>novo || !_TQ.has(k.id)).map(k=>tqCarregar(k).catch(()=>{})));
-  const notas = api(`/rest/v1/andamentos?select=id,caso_id,responde_a,texto,criado_em,autor_id,origem,origem_id,todo_sync,ao_todo,editado_em,publico,andamentos_lidos(colaborador_id)&caso_id=in.(${casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&limit=${qtd}`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
+  const notas = anBuscar(casos, qtd);
   Promise.all([notas, tqs]).then(([r])=>{
     const b = _pcli && _pcli.cliId===cid && _pcli.casos===casos && p.querySelector(".pa-lista"); if(!b) return;
     if(r) _pcli.linhas = {casos, r, mais:r.length>=qtd};
@@ -1365,7 +1366,7 @@ const pclGrava = () => podeGravarCaso() && !(typeof semAnotar==="function" && se
 const pclTfDias = () => [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3 dias", maisDias(3)], ["+7 dias", maisDias(7)]].filter((o, i, l)=>l.findIndex(x=>x[1]===o[1])===i);
 // o modo, quem faz e a data sobrevivem ao redesenho enquanto a tela mostra o mesmo caso; dono = o painel lateral ou, na F1391, o campo do caso
 const _escPa = {};
-const pclPaDe = p => p.id==="pcli" ? _pcli && _pcli.pa : _escPa.pa;
+const pclPaDe = p => p.id==="pcli" ? _pcli && _pcli.pa : p.pa || _escPa.pa;   // F1395 · p.pa: as anotações do caso no painel do WhatsApp
 function pclPa(k, dono = _pcli){
   if(!dono.pa || dono.pa.casoId!==k.id){ const gente = pessoasQueFazem(), atr = (D.atrDoCaso && D.atrDoCaso.get(k.id)) || [];
     dono.pa = {casoId:k.id, modo:"nota", quem:[gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id], data:new Date().getHours() < 20 ? hoje() : maisDias(1)}; }
@@ -1402,7 +1403,7 @@ function pclPaPintar(p){
   const ta = s.querySelector(".an-esc textarea"); if(ta) ta.placeholder = tf ? "O que fazer…" : "Escrever no caso…";
   s.querySelector(".pa-res").textContent = tf ? pclPaRes(pa) : "";
   s.querySelector(".an-esc .btn-mini").textContent = tf ? "Criar tarefa" : "Anotar";
-  if(s===p){ if(tf) escMais(false); pintarFrase(); folgaComposer(); }   // F1391 · no caso, a linha volta a dizer o que o Anotar vai gravar
+  if(p.matches(".esc-v12")){ if(tf) escMais(false); pintarFrase(); folgaComposer(); }   // F1391 · no caso, a linha volta a dizer o que o Anotar vai gravar
 }
 async function pclPaAcao(p, b, a){
   const pa = pclPaDe(p);
@@ -1414,7 +1415,7 @@ async function pclPaAcao(p, b, a){
 }
 // "+ Tarefa" no campo: a anotação é a própria tarefa (como o + Tarefa do cartão sem anotação), com uma linha por quem faz
 async function pclCriarTarefa(p, k, ta, txt){
-  const pa = pclPaDe(p), noCaso = p.id!=="pcli", gente = pessoasQueFazem(), quem = pa.quem.filter(id=>gente.some(c=>c.id===id)), data = pa.data;
+  const pa = pclPaDe(p), noCaso = p.matches(".esc-v12"), gente = pessoasQueFazem(), quem = pa.quem.filter(id=>gente.some(c=>c.id===id)), data = pa.data;
   if(!quem.length) return aviso("Escolha quem faz a tarefa");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return aviso("Escolha uma data de hoje em diante");
   if(_tdGravando) return; _tdGravando = true;
@@ -1490,8 +1491,13 @@ async function pcliAcao(p, b, cli){
   if(a==="ult"){ b.disabled = true; b.textContent = "Carregando…"; return pclCarregarUlt(p, cli.id); }
   if(a==="pasta") return celular() ? abrirDrive(cli.id) : abrirExplorer(cli.id);   // F880 · no celular não há Explorer: a pasta abre no Google Drive
   if(a==="ficha"){ const el = p._el; fecharPainelCli(); celInicio = temaV10() && celular(); return document.body.contains(el) ? abrirDaLinha(el) : abrirFicha(cli.id); }
-  if(a==="senha"){ const cr = await senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha"); if(!cr) return aviso("Sem senha do Meu INSS na ficha");
-    if(s.dataset.vis){ return copiar(cr.valor, "Senha copiada 📋"); } s.textContent = cr.valor; s.dataset.vis = 1; b.title = "Copiar a senha"; return; }
+  // F1395 · um clique copia a senha (pedido do Paulo, 22.12.2026). O iPhone exige que a cópia comece no próprio clique, antes da
+  // leitura do banco: o ClipboardItem recebe a promessa; onde não há, copia depois de ler
+  if(a==="senha"){ const pr = senhaMeuInss(cli.id), s = p.querySelector(".pcl-senha");
+    const ja = typeof ClipboardItem==="function" && navigator.clipboard && navigator.clipboard.write
+      ? Promise.resolve().then(()=>navigator.clipboard.write([new ClipboardItem({"text/plain": pr.then(c=>c ? new Blob([c.valor], {type:"text/plain"}) : Promise.reject(new Error("sem senha")))})])).then(()=>true, ()=>false) : false;
+    const cr = await pr; if(!cr) return aviso("Sem senha do Meu INSS na ficha");
+    s.textContent = cr.valor; return await ja ? aviso("Senha copiada") : copiar(cr.valor, "Senha copiada"); }
   if(a==="zap"){ const tel = celular() && (telefonesDe(cli).find(t=>t.zap) || telefonesDe(cli)[0]); fecharPainelCli(); return tel ? zapDoNumero(tel.numero) : fichaComZap(cli.id); }
   if(a==="outra"){ const di = p.querySelector(".pcl-tf-data"); if(di){ di.hidden = false; di.focus(); try{ di.showPicker(); }catch(e){} return; } }
   if(a==="outra"){ b.setAttribute("aria-expanded", p.classList.toggle("pcl-cal-on")); return; } // F664 · no celular o calendário só abre pelo Outra
@@ -1510,10 +1516,13 @@ async function pcliAcao(p, b, cli){
     const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso(_pcli && _pcli.pa && _pcli.pa.modo==="tf" && k ? "Escreva o que fazer" : "Escreva a anotação");
     if(k && _pcli && _pcli.pa && _pcli.pa.modo==="tf" && p.querySelector(".pa-sec")) return pclCriarTarefa(p, k, ta, txt);
     if(!k){ ta.value = ""; try{ return await pclNoAtendimento(cli, txt); }catch(e){ ta.value = txt; return aviso("Não gravou: tente de novo"); } }
-    let undo; try{ undo = await notaNoCaso(k, txt); }catch(e){ return aviso("Não gravou: tente de novo"); }
-    ta.value = ""; repintaExt(k); pcliMontar();
-    avisoDesfazer("Anotado", async ()=>{ await undo(); repintaExt(k); pcliMontar(); aviso("Anotação desfeita", false); }, 30000);
+    return pclAnotar(k, ta, txt);
   }
+}
+async function pclAnotar(k, ta, txt){
+  let undo; try{ undo = await notaNoCaso(k, txt); }catch(e){ return aviso("Não gravou: tente de novo"); }
+  ta.value = ""; repintaExt(k); pcliMontar();
+  avisoDesfazer("Anotado", async ()=>{ await undo(); repintaExt(k); pcliMontar(); aviso("Anotação desfeita", false); }, 30000);
 }
 // F1105 · a anotação que traz o prazo, em destaque, com o Responder; o Responder anota em resposta a ela ou conclui (pedido do Paulo, 06.12.2026)
 function pclOrigem(tq){

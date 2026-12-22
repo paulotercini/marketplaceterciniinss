@@ -4045,9 +4045,9 @@ html .linha-caso.lc5.lc5.lc5 .lc5-tram .lc-tram-link svg{vertical-align:-2px;opa
 html .linha-caso.lc5.lc5.lc5 .lc5-tram .lc-tram-link:focus-visible{outline:2px solid var(--azul);outline-offset:2px;border-radius:3px}
 @media (prefers-reduced-motion:reduce){html .faixa-prazos.fp5 .pz-mais,html .linha-caso.lc5 .lc-dobra{transition:none}html .faixa-prazos.fp5 .pz-mais:active{transform:none}}
 /* F567 · Resumo do Caso (variação 4, linha do tempo, escolhida pelo Paulo em 12.11.2026) */
-.an5{margin-top:10px;border:1px solid var(--p-cinza-2);border-radius:8px;padding:10px 12px;background:var(--p-branco);color:var(--p-cinza-42);font:13px/1.45 "Inter",system-ui,sans-serif}.an5-cab{display:flex;justify-content:space-between;margin-bottom:6px}.an5-sub{color:var(--p-cinza-26);font-size:12px}.an5-it{border-top:1px solid var(--p-cinza-2);padding-top:6px;margin-top:6px}.an5-it:first-of-type{border-top:0;margin-top:0}.an5-txt{white-space:pre-wrap;margin:6px 0 0;max-height:420px;overflow:auto}.an5-aviso{color:var(--p-vermelho-24);font-size:12px;margin:4px 0 0}.an5 summary{cursor:pointer}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .an5{background:var(--p-azul-42);color:var(--p-cinza-2);border-color:var(--p-cinza-39)}:root:not([data-theme="light"]) .an5-sub{color:var(--p-cinza-10)}}
-:root[data-theme="dark"] .an5{background:var(--p-azul-42);color:var(--p-cinza-2);border-color:var(--p-cinza-39)}
+/* F1396 · uma linha por análise: a data e o Abrir */
+.an5-it{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;font-size:13px;font-variant-numeric:tabular-nums}.an5-it + .an5-it{border-top:1px solid var(--borda)}
+.modal-cx:has(.an5-txt){width:min(760px,96vw)}.an5-aviso{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--p-ambar-12)}
 .rs5{--rs-rural:#4E7A3A;--rs-especial:#B4532A;--rs-comum:#3D6FA8;--rs-deficiencia:#7A4E9C;--rs-incapacidade:#A23B5A;--rs-outro:#7B7B7B;--rs-bd:#E3E1DA;--rs-mut:#6B6862;margin-top:10px;border:1px solid var(--rs-bd);border-radius:8px;padding:10px 12px;background:var(--p-branco);color:var(--p-cinza-42);font:13px/1.45 "Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rs5{--rs-rural:#8DBA75;--rs-especial:#E08A62;--rs-comum:#7FA8DB;--rs-deficiencia:#B596D1;--rs-incapacidade:#D97B97;--rs-outro:#AAAAAA;--rs-bd:#38363C;--rs-mut:#A29E97;background:var(--p-azul-42);color:var(--p-cinza-2)}}
 :root[data-theme="dark"] .rs5{--rs-rural:#8DBA75;--rs-especial:#E08A62;--rs-comum:#7FA8DB;--rs-deficiencia:#B596D1;--rs-incapacidade:#D97B97;--rs-outro:#AAAAAA;--rs-bd:#38363C;--rs-mut:#A29E97;background:var(--p-azul-42);color:var(--p-cinza-2)}
@@ -4100,10 +4100,10 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tipo.fatal{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
 #pcli .pcl-mais{margin-left:auto;background:none;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px;width:26px;height:26px;font-size:16px;cursor:pointer;color:var(--p-petroleo-9)}
 #pcli .pcl-n{margin-left:6px}
-:is(#pcli,.esc-v12) .pcl-seg{display:flex;gap:8px;flex-wrap:nowrap}
-:is(#pcli,.esc-v12) .pcl-seg button{width:34px;height:34px;flex:none;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,box-shadow .15s}
-:is(#pcli,.esc-v12) .pcl-seg button:hover{color:var(--p-petroleo-14)}
-:is(#pcli,.esc-v12) .pcl-seg button.on{background:var(--av);color:var(--p-branco);box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--av)}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-seg{display:flex;gap:8px;flex-wrap:nowrap}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-seg button{width:34px;height:34px;flex:none;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,box-shadow .15s}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-seg button:hover{color:var(--p-petroleo-14)}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-seg button.on{background:var(--av);color:var(--p-branco);box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--av)}
 #pcli .pcl-d{display:grid;grid-template-columns:1fr auto;padding:6px 0;border-top:1px solid var(--p-ambar-3)}
 #pcli h3 .pcl-n{font-weight:400}
 #pcli .pcl-r{grid-column:1;font-size:12px;color:var(--p-cinza-26)}
@@ -4115,16 +4115,16 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tt{margin:0 0 6px}
 #pcli .pcl-venc{margin:0 0 8px;font-weight:700;font-size:16px}
 #pcli .pcl-venc.venc{color:var(--p-vermelho-21)}
-:is(#pcli,.esc-v12) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
-:is(#pcli,.esc-v12) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
-:is(#pcli,.esc-v12) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
 /* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
 #pcli .pcl-outra{display:inline-block}#pcli:not(.pcl-cal-on) .mcal{display:none}#pcli.pcl-cal-on .pcl-outra{background:var(--pr,var(--p-petroleo-12));color:var(--p-branco)}
 #pcli .mcal-g button{height:32px;aspect-ratio:auto;padding:0}
 #pcli .pcl-dica{font-size:12px;color:var(--p-cinza-26);margin:8px 0 0}
-:is(#pcli,.esc-v12) .pcl-fim{display:flex;justify-content:flex-end;margin-top:8px}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-fim{display:flex;justify-content:flex-end;margin-top:8px}
 #pcli .ae-nota{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
 #pcli .pcl-a{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--p-ambar-3);padding:6px 0;font:inherit;text-align:left;cursor:pointer}
 #pcli .pcl-a span{font-size:12px;color:var(--p-cinza-26);white-space:nowrap}
@@ -4136,7 +4136,7 @@ html[data-so-leitura] .pzc-lk,
 html[data-so-leitura] [data-pc="anotar"], html[data-so-leitura] [data-pc="dia"], html[data-so-leitura] [data-pc="anexar"],
 html[data-so-leitura] [onclick*="concluir" i], html[data-so-leitura] [onclick*="adiar" i], html[data-so-leitura] [onclick*="reagendar" i],
 html[data-so-leitura] [onclick*="comentar" i], html[data-so-leitura] [onclick*="anotar" i], html[data-so-leitura] .pcl-cx .ae-nota, html[data-so-leitura] .pcl-cx .pcl-fim{display:none!important}
-:is(#pcli,.esc-v12) .pcl-rot{align-self:center;font-size:13px;color:var(--p-cinza-24);margin-right:4px}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-rot{align-self:center;font-size:13px;color:var(--p-cinza-24);margin-right:4px}
 html .linha-caso.lc5 .lc5-etapa{cursor:pointer;white-space:nowrap}
 html .linha-caso.lc5 .lc5-fase{font:500 12px/1.4 var(--f-ui);white-space:nowrap;align-self:center}
 /* F669 · mini agenda do cliente, abaixo do quadro da espécie */
@@ -5020,7 +5020,7 @@ html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
 html[data-tema="v10"] .jn-atual{padding-left:calc(6px + 18px * var(--ponta-k));padding-right:calc(6px + 18px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-:is(#pcli,.esc-v12) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+:is(#pcli,.esc-v12,.zp-notas) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 .conf-ficha{padding-left:calc(8px + 28px * var(--ponta-k));padding-right:calc(8px + 28px * var(--ponta-k))}
 .conf-rot{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -5368,16 +5368,16 @@ html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px
 html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
 html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
 /* F1382 · Anotações do painel lateral (proposta aprovada pelo Paulo, 20.12.2026): Anotação | + Tarefa, tarefas abertas em âmbar, Responder e + Tarefa */
-:is(#pcli .pa-sec,.esc-v12) .pa-modo{display:inline-flex}
-:is(#pcli .pa-sec,.esc-v12):not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
-:is(#pcli .pa-sec,.esc-v12) .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
-:is(#pcli .pa-sec,.esc-v12).modo-tf .pa-modo .esp-it.on,:is(#pcli .pa-sec,.esc-v12) .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
-:is(#pcli .pa-sec,.esc-v12) .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
-:is(#pcli .pa-sec,.esc-v12).modo-tf .pa-tf-op{display:flex}
-:is(#pcli .pa-sec,.esc-v12) .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-:is(#pcli .pa-sec,.esc-v12) .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
-:is(#pcli .pa-sec,.esc-v12) .pcl-fim{align-items:center;gap:10px}
-:is(#pcli .pa-sec,.esc-v12) .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-modo{display:inline-flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas).modo-tf .pa-modo .esp-it.on,:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas).modo-tf .pa-tf-op{display:flex}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pcl-fim{align-items:center;gap:10px}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas) .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
 #pcli .pa-lk{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--p-cinza-26);cursor:pointer}
 #pcli .pa-lk:hover{color:var(--azul)}
 html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .an-esc{display:none!important}
@@ -5416,7 +5416,7 @@ body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{di
 .an-esc:focus-within,.an-campo:focus-within{outline:2px solid var(--azul);outline-offset:1px}
 html[data-tema] .an-esc textarea:is(textarea,#z){flex:1;width:auto;min-width:0;height:auto;min-height:32px;max-height:240px;box-shadow:none;color:var(--texto);field-sizing:content;resize:none;margin:0;padding:6px 8px;border:0;border-radius:6px;outline:0;background:none;font:inherit;font-size:14px;line-height:20px}
 html[data-tema] .an-esc .btn-mini:is(button,#z){flex:none;height:32px;min-height:32px;margin:0;padding:0 12px;border:0;border-radius:6px;font-size:12px;font-weight:500}
-:is(#pcli .pa-sec,.esc-v12):not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
 html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outline:none}   /* o contorno é o da caixa */
 /* botões: 32 px; no celular, 44 px */
 .an-gb,.an-bt{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap}
@@ -5478,11 +5478,23 @@ html[data-tema] body:has(.app.celular) .an-esc .btn-mini:is(button,#z){height:44
 /* F1391 · o Escrever do caso é o campo único com as opções do painel lateral; a moldura é a do campo, e o que só o caso tem abre no Mais */
 html[data-tema="v10"] .escrever.esc-v12{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 html[data-tema="v10"] .esc-v12:not(.esc-mais-on) .esc-barra{display:none}
-:is(#pcli .pa-sec,.esc-v12):not(.modo-tf) .pa-res{font-weight:400;color:var(--cinza)}
+:is(#pcli .pa-sec,.esc-v12,.zp-notas):not(.modo-tf) .pa-res{font-weight:400;color:var(--cinza)}
 html[data-tema="v10"] .app.celular .escrever.esc-v12{padding:8px 12px;background:var(--p-branco);box-shadow:0 -4px 14px rgba(0,0,0,.14)}
 html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-height:110px}
 .app.celular .esc-v12 .an-esc .esc-grav{height:44px}
 .app.celular .esc-v12 .esc-barra{flex-wrap:nowrap;max-height:45vh;overflow-y:auto}   /* o rodapé nunca passa da tela: o campo e o Mais seguem ao alcance */
 .app.celular .esc-v12 .esc-barra>*{flex:none}
+/* F1395 · painel do cliente no WhatsApp: botões do caso em duas colunas, resumo e anotações dentro do cartão, Prazos e tarefas */
+.zp-caso .zp-acoes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.zp-caso .zp-acoes .btn-mini{width:100%;justify-content:center;text-align:center;white-space:nowrap;padding-left:6px;padding-right:6px}
+.zp-ver[aria-expanded="true"]{background:var(--sist-f);border-color:var(--sist);color:var(--sist)}
+.zp-caso :is(.zp-anot,.zp-notas){margin-top:10px;padding-top:10px;border-top:1px solid var(--borda)}
+.zp-notas .pa-lista{margin-top:10px}
+.zp-senha{cursor:pointer}
+.zp-kv .zp-nome{text-align:right}
+.tq.zp-prazos{margin:0}
+.zp-pzd{padding:10px;border-top:1px solid var(--borda);background:var(--fundo)}
+.zp-pzd > .btn-mini{margin-top:8px}
+.zp-prazos .tq-it:has(+ .zp-pzd){background:var(--sist-f)}
 </style>
 </head>
