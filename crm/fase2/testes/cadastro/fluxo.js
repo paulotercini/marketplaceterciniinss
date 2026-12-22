@@ -150,8 +150,8 @@ FIX.documentos_beneficio.push(
   await p.waitForTimeout(400);
   conf("o Usar do campo livre grava a espécie escrita",
     (await p.evaluate(cli => precasosDe(D.cliPorId.get(cli))[0].especie, CLI_VAZIO)) === "Repetição de Indébito");
-  conf("os blocos da mesa têm fundo próprio (1 a 4)",
-    await p.evaluate(() => ["mesa-b1", "mesa-b2", "mesa-b3", "mesa-b4"].every(k => document.querySelector(".caixa-atend ." + k))));
+  conf("os blocos da mesa têm fundo próprio (1, 2 e 4; as anotações usam o componente único, F1390)",
+    await p.evaluate(() => ["mesa-b1", "mesa-b2", "mesa-b4"].every(k => document.querySelector(".caixa-atend ." + k))));
   await p.evaluate(([cli, id]) => mudarPreCaso(cli, id, "especie", "Guia de pagamento avulsa GPS"), [CLI_VAZIO, pcId]);
   await p.waitForTimeout(400);
   conf("espécie fora da lista (outros) grava como escrita",

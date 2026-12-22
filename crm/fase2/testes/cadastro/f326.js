@@ -176,7 +176,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.waitForSelector("#pzn-txt");
   await p.fill("#pzn-txt", "A sentença transitou sem recurso.");
   banco.escritas.length = 0;
-  await p.evaluate(() => document.querySelector('#modal button.forte, .caixa button.forte, button.btn-mini.forte').click());
+  await p.evaluate(() => document.querySelector('#modal button.forte').click());
   await p.waitForTimeout(600);
   const nao = banco.escritas.find(e => e.m === "POST" && e.t === "andamentos");
   conf("o não cumprido grava a resposta e encerra a tarefa de quem fazia", nao && nao.corpo.responde_a === nVenc.id && /^✖ \[PRAZO NÃO CUMPRIDO\] A sentença/.test(nao.corpo.texto)
@@ -261,8 +261,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const aberta = () => p.evaluate(() => !!document.querySelector("#painel-prazo.aberto"));
   const fecharCx = () => p.evaluate(() => typeof fecharCaixa === "function" && fecharCaixa());
   await abrirCel();
-  const hist7 = await p.evaluate(() => [...document.querySelectorAll("#painel-prazo .ppz-hist li p")].map(x => x.textContent));
-  conf("7 · o histórico da janela vem do mais recente ao mais antigo", /Segunda resposta/.test(hist7[0]) && hist7.findIndex(t => /Primeira/.test(t)) > 0);
+  const hist7 = await p.evaluate(() => document.querySelector("#painel-prazo .anots").innerText);
+  conf("7 · a janela traz as respostas no componente das anotações, a mais recente primeiro (F1390)", hist7.indexOf("Segunda resposta") >= 0 && hist7.indexOf("Primeira") > hist7.indexOf("Segunda resposta"));
   banco.escritas.length = 0;
   await p.click("#painel-prazo .ppz-est");
   await p.waitForTimeout(600);
@@ -286,10 +286,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     && await aberta() && /Juntar a certidão/.test(await p.textContent("#painel-prazo .ppz-ets")));
   await p.fill("#pp-com", "Terceira resposta: certidão recebida.");
   banco.escritas.length = 0;
-  await p.click("#painel-prazo .pp-com-bt");
+  await p.click("#pp-com + button");
   await p.waitForTimeout(700);
-  conf("7 · o Comentar grava a resposta ao prazo e ela abre o histórico", banco.escritas.some(e => e.m === "POST" && e.t === "andamentos" && e.corpo.responde_a === nCel.id)
-    && await aberta() && /Terceira resposta/.test(await p.evaluate(() => (document.querySelector("#painel-prazo .ppz-hist li p") || {}).textContent || "")));
+  conf("7 · o Anotar grava a resposta ao prazo e ela entra nas anotações da janela", banco.escritas.some(e => e.m === "POST" && e.t === "andamentos" && e.corpo.responde_a === nCel.id)
+    && await aberta() && /Terceira resposta/.test(await p.evaluate(() => document.querySelector("#painel-prazo .anots").innerText)));
   await p.click("#painel-prazo .pp-mais > summary, #painel-prazo .pp-mais button").catch(() => {});
   await p.waitForTimeout(200);
   const itens = await p.evaluate(() => [...document.querySelectorAll("#painel-prazo .pp-sec-bt")].filter(b => b.offsetParent).map(b => ({ t: b.textContent.trim(), r: b.getBoundingClientRect().right, b: b.getBoundingClientRect().bottom })));

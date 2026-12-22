@@ -287,6 +287,28 @@ function anConta(ks){
   return {n:ts.length, v, cor:v ? "venc" : ts.some(t=>anCor(t.prazo, t.fatal)==="perto") ? "perto" : "ok", txt:`${ts.length} ${ts.length===1 ? "tarefa aberta" : "tarefas abertas"}${v ? ` · ${v} ${v===1 ? "vencida" : "vencidas"}` : ""}`};
 }
 
+// ── o campo de escrever ─────────────────────────────────────────────────
+// F1390 · o mesmo em toda tela com anotação: uma linha que cresce com o texto e o botão ao lado; Enter grava e Shift+Enter quebra a
+// linha. ta e bt são os atributos da tela (id, oninput; onclick, data-…); as opções da tela ficam abaixo do campo
+const anEscrever = (ph, ta, bt, rot) => `<div class="an-esc"><textarea rows="1" placeholder="${ph}…" aria-label="${ph}" ${ta}></textarea><button type="button" class="btn-mini forte" ${bt}>${rot||"Anotar"}</button></div>`;
+document.addEventListener("keydown", e=>{
+  if(e.key!=="Enter" || e.shiftKey || e.isComposing || !e.target.matches || !e.target.matches(".an-esc textarea")) return;
+  e.preventDefault(); const b = e.target.nextElementSibling; if(!e.repeat && !b.disabled) b.click();
+});
+// navegador sem field-sizing (iPhone antigo): a altura acompanha o texto por aqui
+if(!CSS.supports("field-sizing", "content")) document.addEventListener("input", e=>{ if(e.target.matches && e.target.matches(".an-esc textarea")) autoAltura(e.target); });
+// o Anotar das telas sem gravação própria: no caso, quando há; senão, na ficha do cliente (extra marca a anotação da unidade)
+async function anGravar(b, cliId, casoId, extra){
+  const ta = b.previousElementSibling, txt = ta.value.trim(), k = casoId && D.casoPorId.get(casoId); if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
+  const repinta = () => { anRepintar(k); document.querySelectorAll("#modal .anots").forEach(e=>anPintar(e.dataset.an)); };
+  b.disabled = true; ta.value = "";
+  try{
+    if(!k) await pclNoAtendimento(D.cliPorId.get(cliId), txt, null, extra);
+    else { const undo = await notaNoCaso(k, txt); repinta(); avisoDesfazer("Anotado", async ()=>{ await undo(); repinta(); aviso("Anotação desfeita", false); }, 30000); }
+  }catch(e){ ta.value = txt; aviso("Não gravou: tente de novo"); }
+  b.disabled = false;
+}
+
 // ── depois de pintar ────────────────────────────────────────────────────
 // "Ver tudo" aparece apenas onde o texto foi de fato cortado; medido também quando a aba escondida passa a aparecer
 function anMedir(raiz){ raiz.querySelectorAll(".an-cl").forEach(e=>{ const b = e.nextElementSibling; if(b && b.classList.contains("an-vt") && e.clientHeight) b.hidden = !(e.scrollHeight > e.clientHeight + 1); }); }

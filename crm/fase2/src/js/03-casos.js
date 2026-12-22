@@ -954,12 +954,12 @@ function painelExt(x, qual, txt){
   const naoMove = "Prazo fatal, perícia e exigência não mudam de data aqui: o registro é feito no caso.";
   if(qual==="anotar"){
     const atual = x._atual;
-    p.innerHTML = nota("Escrever no caso…") + `<div class="ae-lin">
+    p.innerHTML = anEscrever("Escrever no caso", `class="ae-nota"`, `data-ae="anotar-ok"`) + `<div class="ae-lin">
       <label>Reagendar <input type="date" class="ae-data" value="${esc(it.data||"")}" min="${hoje()}"${mov?"":` disabled title="${naoMove}"`}></label>
       <label>Atribuir a <select class="ae-para">${atual?"":`<option value="">Sem responsável</option>`}${equipeAtiva().map(c=>`<option value="${c.id}"${c.id===atual?" selected":""}>${esc(c.nome.split(" ")[0])}</option>`).join("")}</select></label></div>`
-      + fim(`<button type="button" class="btn-mini forte" data-ae="anotar-ok">Anotar</button>`);
+      + fim("");
     // a data escrita na anotação vira a data do Reagendar, enquanto a pessoa não a escolher à mão
-    const ta = p.querySelector(".ae-nota"), dt = p.querySelector(".ae-data");
+    const ta = p.querySelector(".ae-nota"), dt = p.querySelector(".ae-data"); ta.value = txt||"";
     dt.oninput = ()=>{ dt._mao = true; };
     ta.oninput = ()=>{ if(_ext) _ext.txt = ta.value; const d = mov && !dt._mao && dataDoTexto(ta.value, true); if(d) dt.value = d.iso; };
   } else if(qual==="reagendar"){
@@ -1105,12 +1105,12 @@ function dbSemVersoes(ns){
 function dbDespacho(k, ands, comp){
   const ult = (ands||[]).filter(a=>!a.excluir && !a.responde_a && !ehReacao(a) && !ehOficial(a) && !ORIGENS_ROBO.includes(a.origem)).map(a=>a.criado_em||"").sort().pop();
   // F1180 · no caso em formação o cartão tem o nome da unidade das etapas (Orientação, Futura): Anotações do escritório
-  const tit = ehPreCaso(k) ? "Anotações do escritório" : "Andamentos do Escritório";
+  const tit = "Anotações do escritório";   // F1390 · o mesmo título no caso, no pré-caso e na unidade
   return `<section class="db db-desp" aria-label="${tit}">
-    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${dbUltimo(ult)}</span>${comp ? `<button type="button" class="btn-mini un-mais db-mais" onclick="dbNovoAndamento()" title="Escrever um andamento do escritório">+ Andamento<span class="sr-only">: escrever um andamento do escritório</span></button>` : ""}</div>
+    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${dbUltimo(ult)}</span>${comp ? `<button type="button" class="btn-mini un-mais db-mais" onclick="dbNovoAndamento()" title="Escrever uma anotação do escritório">+ Anotação<span class="sr-only">: escrever uma anotação do escritório</span></button>` : ""}</div>
     ${comp ? `<div class="db-escrever">${comp}</div>` : ""}${anHtml("caso-"+k.id, ()=>ands, {casos:[k.id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso.", extra:()=>dbNumeros(k)})}</section>`;
 }
-// F1255 · + Andamento no cartão (pedido do Paulo, 13.12): leva ao Escrever do cartão, já aberto
+// F1255 · + Anotação no cartão (pedido do Paulo, 13.12): leva ao Escrever do cartão, já aberto
 function dbNovoAndamento(){ const t = document.getElementById("and-texto"); if(!t) return; t.scrollIntoView({block:"center", behavior:"smooth"}); t.focus({preventScroll:true}); }
 // F492 · a data do andamento, e não a da importação: o PJe guarda a do movimento
 // no origem_id (mov:<num>:2025-03-05T15:33) e o PAT a do portal (atualizacao:<prot>:20251014225036)
@@ -1353,12 +1353,13 @@ function pclCarregarUlt(p, cid){
   });
 }
 // F1003 · cliente sem caso formado: a anotação entra em clientes.campos.atendimento, com Desfazer; ref = a anotação respondida
-async function pclNoAtendimento(cli, txt, ref){
+async function pclNoAtendimento(cli, txt, ref, extra){
   const grava = campos => api(`/rest/v1/clientes?id=eq.${cli.id}`, {method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({campos})});
   const repinta = () => { pcliMontar(); if(clienteAberto===cli.id) repintarFicha(); document.querySelectorAll("#modal .anots").forEach(e=>anPintar(e.dataset.an)); };   // a janela aberta também acompanha
   const antes = cli.campos||{}, pai = ref && (antes.atendimento||[]).find(n=>n.em===ref), em = new Date().toISOString();
-  cli.campos = {...antes, atendimento:[...(antes.atendimento||[]), {em, quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:txt, ...(ref ? {ref} : {}), ...(pai && pai.precaso_id ? {precaso_id:pai.precaso_id} : {})}]};
+  cli.campos = {...antes, atendimento:[...(antes.atendimento||[]), {em, quem:(eu.nome||"").split(" ")[0], autor_id:eu.id, texto:txt, ...(ref ? {ref} : {}), ...(pai && pai.precaso_id ? {precaso_id:pai.precaso_id} : {}), ...extra}]};
   try{ await grava(cli.campos); }catch(e){ cli.campos = antes; throw e; }
+  if(/@\p{L}/u.test(txt)) mencionarNoCliente(cli.id, txt);   // F1390 · o @ avisa a pessoa, como nas demais telas
   repinta(); avisoDesfazer("Anotado", async ()=>{ const at = cli.campos||{}, novo = {...at, atendimento:(at.atendimento||[]).filter(n=>!(n.em===em && n.autor_id===eu.id))};
     await grava(novo); cli.campos = novo; repinta(); aviso("Anotação desfeita", false); }, 30000);
 }
@@ -1379,7 +1380,7 @@ function pclPaRes(pa){
   return nomes.length ? `Tarefa para ${nomes.join(" e ")} até ${fmtBarra(pa.data).slice(0,5)}` : "Marque quem faz";
 }
 // o campo de escrever em uma linha, que cresce com o texto, com Anotar ao lado
-const pclEscrever = (rot, bt, foco) => `<div class="an-esc"><textarea class="ae-nota" rows="1" placeholder="${rot}…" aria-label="${rot}"${foco||""}></textarea><button type="button" class="btn-mini forte" data-pc="anotar">${bt}</button></div>`;
+const pclEscrever = (rot, bt, foco) => anEscrever(rot, `class="ae-nota"${foco||""}`, `data-pc="anotar"`, bt);
 function pclAnotHtml(k, cli){
   const g = pclGrava() && !!k, pa = k ? pclPa(k) : {modo:"nota", quem:[], data:hoje()}, tf = g && pa.modo==="tf", outra = !pclTfDias().some(([,d])=>d===pa.data);
   return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações<span class="an-cnt" hidden></span></h3>

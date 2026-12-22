@@ -322,7 +322,8 @@ async function novoAndamento(casoUnico){
   const sel=document.getElementById("and-caso");
   const casoId = casoUnico || (sel && sel.value);
   const inp=document.getElementById("and-texto");
-  if(!casoId || !inp.value.trim()) return;
+  if(!casoId) return;
+  if(!inp.value.trim()){ aviso("Escreva a anotação"); return inp.focus(); }
   const kAlvo=D.casoPorId.get(casoId);
   if(kAlvo && kAlvo.fase==="encerrado" && !honAbertoNoCaso(kAlvo)) return aviso("✔ Processo encerrado — reabra pelo ↺ reabrir, no alto do caso, para comentar");   // F236 · com honorário aberto, a cobrança se anota
   // F1224 · anotação simples: sem data lida do texto; a atribuição da recepção entra para hoje na lista de quem faz

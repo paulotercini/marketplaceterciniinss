@@ -726,7 +726,7 @@ function pintarFicha(){
           // comentário fixo, os prazos em quadros e só então o trabalho.
           const v10 = temaV10();
           const menu = `<div class="sub-menu${v10?" menu-andamentos":""}" style="width:100%">
-          <button class="${aba==="escritorio"?"on":""}" onclick="irSubAba('escritorio')">${v10?"Escritório":"Andamentos do Escritório"}</button>
+          <button class="${aba==="escritorio"?"on":""}" onclick="irSubAba('escritorio')">${v10?"Escritório":"Anotações do escritório"}</button>
           ${temINSS?`<button class="${cls("inss",faseEncerrada(k,"pat"))}" onclick="irSubAba('inss')">${v10?"INSS":"Andamentos INSS"}${v10Cel?"":rot(comentariosPat(andsVis).length, abaPatArquivada(k), faseEncerrada(k,"pat"))}</button>`:""}
           ${temCRPS?`<button class="${cls("crps",faseEncerrada(k,"crps"))}" onclick="irSubAba('crps')">${v10Cel?"CRPS":"CRPS"}${v10Cel?"":rot(crpsTotalEventos(k), abaCrpsArquivada(k), faseEncerrada(k,"crps"))}</button>`:""}
           ${temCNJ?`<button class="${cls("cnj",faseEncerrada(k,"cnj"))}" onclick="irSubAba('cnj')">${v10?"Judicial":"Andamentos do CNJ"}${v10Cel?"":rot((k.datajud&&k.datajud.ultimo)||andamentosPje(andsVis).length, abaCnjArquivada(k), faseEncerrada(k,"cnj"))}</button>`:""}
@@ -861,10 +861,11 @@ function pintarFicha(){
         setTimeout(folgaComposer,0);
       };
       // F247 · os botões de um clique do campo fechado não abrem o campo: abrir empurrava o botão antes do clique
-      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc"))) abrirEsc(); };
+      // F1390 · no celular o campo abre depois do toque terminar: aberto antes, o toque caía no botão do pé (Pedir) que surgia sob o dedo
+      const abrirNoToque = ()=>{ celular() ? setTimeout(abrirEsc) : abrirEsc(); };
+      const abrirSeNaoUmClique = e=>{ if(!(e.target.closest && e.target.closest(".tipo-sr,.tipo-pc,.esc-reg,.esc-grav"))) abrirNoToque(); };
       cxEsc.addEventListener("mousedown", abrirSeNaoUmClique);
-      cxEsc.addEventListener("touchstart", abrirSeNaoUmClique, {passive:true});
-      campoAnd.addEventListener("focus", abrirEsc);
+      campoAnd.addEventListener("focus", abrirNoToque);
       // 150ms: tempo de o clique terminar (mouseup + click) antes de decidir
       cxEsc.addEventListener("focusout", ()=>setTimeout(fecharEsc, 150));
       // F182 · a frase "Ao registrar" acompanha cada clique e cada letra
@@ -1070,12 +1071,7 @@ function painelCadastroFicha(c, ks, creds, vincs, evs){
            próprio campo da grade). No lugar, o registro avulso: a observação
            que não é andamento de caso nenhum — "prefere ligação de tarde",
            "surdo do ouvido esquerdo", "quem ajuda é o sobrinho José". */""}
-      <div class="form-linha" style="margin-top:8px">
-        <input id="ra-texto" placeholder="registrar algo avulso sobre o cliente (não é andamento de caso)"
-          style="flex:1;min-width:240px"
-          onkeydown="if(event.key==='Enter'){event.preventDefault();novoRegistroAvulso('${c.id}');}">
-        <button onclick="novoRegistroAvulso('${c.id}')">Registrar</button>
-      </div>
+      ${anEscrever("Escrever sobre o cliente", `id="ra-texto" title="Observação do cliente, que não é de caso nenhum"`, `onclick="novoRegistroAvulso('${c.id}')"`)}
       ${((c.campos||{}).registros||[]).length ? anHtml("reg-"+c.id, ()=>anDeLista(((c.campos||{}).registros||[]).map((r, i)=>({em:r.em, autor_id:r.quem, texto:r.texto,
         itens:r.quem===eu.id ? [anIt("Apagar", `apagarRegistroAvulso('${c.id}',${i})`, " perigo")] : []}))), {casos:[], dias:AN_DIAS}) : ""}
       <div class="form-linha">
@@ -1201,13 +1197,12 @@ function conversaAtendimento(c){
   const pc = preCasoAberto(c), n = anNotas(linhasDoAtendimento(c, pc), []).length;
   // F283 · no modo atendimento as anotações ficam abertas, fixas à direita em todos os passos (pedido do Paulo, 26.10.2026)
   return `<details class="atend-conversa${notasAbertas() ? "" : " gaveta-fechada"}" id="atend-conversa" open ondragover="event.preventDefault()" ondrop="probSoltar(event)">
-    <summary>Anotações do atendimento${n?` (${n})`:""} <span class="meio-sub">@nome avisa a pessoa</span></summary>
+    <summary>Anotações${n?` (${n})`:""} <span class="meio-sub">@nome avisa a pessoa</span></summary>
     <div class="atend-conv-corpo">
-      ${/* F283b · o campo de escrever primeiro e maior; as anotações no componente único; os documentos em bloco próprio */""}
-      <div class="atend-conv-nova"><textarea id="atend-nota" rows="6" placeholder="Anote o que deve ser feito. Arraste aqui uma pendência; @Amanda avisa a Amanda"></textarea>
-        <button type="button" class="adr-bt adr-primario" onclick="notaDoAtendimento('${c.id}')">Anotar</button>
-        ${botaoGravarAtend()}</div>
-      <div class="atend-bloco"><h4>Anotações</h4>${anHtmlFicha("atend-"+c.id, c, ()=>linhasDoAtendimento(c, preCasoAberto(c)), {casos:pc && pc.caso_id ? [pc.caso_id] : []})}</div>
+      ${/* F283b · o campo de escrever primeiro (F1390 · cresce com o texto); as anotações no componente único; os documentos em bloco próprio */""}
+      ${anEscrever("Escrever no atendimento", `id="atend-nota" title="Arraste aqui uma pendência para anotá-la"`, `onclick="notaDoAtendimento('${c.id}')"`)}
+      <div class="atend-conv-nova">${botaoGravarAtend()}</div>
+      <div class="atend-bloco">${anHtmlFicha("atend-"+c.id, c, ()=>linhasDoAtendimento(c, preCasoAberto(c)), {casos:pc && pc.caso_id ? [pc.caso_id] : []})}</div>
       ${atalhosDossie(c)}
     </div></details>
     <button type="button" class="atend-aba-notas" onclick="atendNotas()" aria-controls="atend-conversa" aria-expanded="${notasAbertas()}">Anotações</button>`;

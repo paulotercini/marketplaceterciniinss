@@ -1200,9 +1200,9 @@ function conteudoAposFuturas(c){
   const casosAF = (D.casosDoCliente.get(c.id)||[]).filter(k=>(D.lembretes||[]).some(l=>l.origem_caso===k.id && l.ativo!==false) || k.fase==="aposentadoria_futura");
   const blocoNotas = notasPc.length || casosAF.length ? `<section class="af-notas"><h4>Anotações</h4>
     ${notasPc.length ? `<div class="rotulo-caso">Do pré-caso que virou aposentadoria futura${pcs[0].especie ? ` · ${esc(pcs[0].especie)}` : ""}</div>
-      ${anHtmlFicha("afp-"+c.id, c, ()=>anDeLista(anDaFicha(c)))}` : ""}
+      ${anEscrever("Escrever no pré-caso", "", `onclick="anGravar(this,'${c.id}')"`)}${anHtmlFicha("afp-"+c.id, c, ()=>anDeLista(anDaFicha(c)))}` : ""}
     ${casosAF.map(k=>`<div class="rotulo-caso">Do caso ${esc(tituloCaso(k))}${k.fase==="encerrado" ? " (encerrado)" : ""}</div>
-      ${anHtml("afk-"+k.id, ()=>(D._andsFicha||[]).filter(a=>a.caso_id===k.id), {casos:[k.id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso."})}`).join("")}
+      ${k.fase==="encerrado" ? "" : anEscrever("Escrever no caso", "", `onclick="anGravar(this,'${c.id}','${k.id}')"`)}${anHtml("afk-"+k.id, ()=>(D._andsFicha||[]).filter(a=>a.caso_id===k.id), {casos:[k.id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso."})}`).join("")}
   </section>` : "";
   return `<h3 style="margin:0 0 8px">Aposentadorias futuras de ${esc(String(c.nome||"").split(" ")[0])}</h3>
     ${blocoNotas}<section class="af-todo"><h4>Do Microsoft To Do</h4>${painelLembretes(c, true)}</section>`;

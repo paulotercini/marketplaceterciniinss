@@ -1117,16 +1117,13 @@ function quadroTriagemDireito(c, ks){
 }
 // F172 · as anotações do cliente (inclusive as que vieram da lista 🙋
 // Escritório do To Do) ficam aqui, e se anota daqui mesmo. F174 · o quadro
-// chama-se Andamentos e tem âncora (#ad-anotar) para o "Novo andamento".
+// chama-se Anotações (F1390) e tem âncora (#ad-anotar) para o "+ Anotação".
 function quadroAndamentos(c){
   const linhas = () => anJuntar(andsDoDireito(c), anDaFicha(c));   // F1389 · componente único
   return `<section class="adr-card ad-q-anot" id="ad-anotar" aria-labelledby="adr-t-anot">
-      <h2 class="adr-h" id="adr-t-anot">Andamentos</h2>
-      <label for="ad-anot" class="sr-so">Novo andamento</label>
-      <div id="ad-anot-sug" class="meio-sub" style="order:2"></div>
-      <textarea id="ad-anot" rows="2" placeholder="Novo andamento" oninput="sugerirRetorno('ad-anot','ad-anot-sug','${c.id}')"
-        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();anotarNoDireito('${c.id}');}"></textarea>
-      <button type="button" class="btn-mini forte adr-bt adr-primario" style="align-self:flex-end" onclick="anotarNoDireito('${c.id}')">Anotar</button>
+      <h2 class="adr-h" id="adr-t-anot">Anotações</h2>
+      ${anEscrever("Escrever na análise", `id="ad-anot" oninput="sugerirRetorno('ad-anot','ad-anot-sug','${c.id}')"`, `onclick="anotarNoDireito('${c.id}')"`)}
+      <div id="ad-anot-sug" class="meio-sub"></div>
       ${linhas().length ? anHtmlFicha("dir-"+c.id, c, linhas, {casos:(D.casosDoCliente.get(c.id)||[]).filter(k=>k.fase==="escritorio").map(k=>k.id)})
         : (kc=>kc ? `<p class="meio-sub" style="margin:0">As anotações do caso ficam na aba Casos. <button type="button" class="adr-link" onclick="irAoCaso('${kc.id}')" title="Abrir o caso">Abrir<span class="sr-only"> o caso</span></button></p>`
           : `<p class="meio-sub" style="margin:0">nenhuma anotação ainda</p>`)((D.casosDoCliente.get(c.id)||[]).find(k=>!k.pre_caso && k.fase!=="encerrado"))}
