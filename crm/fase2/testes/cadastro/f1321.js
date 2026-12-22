@@ -49,6 +49,7 @@ async function perfil(navegador, porta, cargo, nivel = 3) {
 
 async function anotarCompositor(p, texto, atribuir) {
   await p.pg.waitForSelector("#and-texto"); await p.pg.fill("#and-texto", texto);
+  if (atribuir) await p.pg.evaluate(() => escMais(true));   // F1391 · as opções do caso abrem no Mais
   if (atribuir) await p.pg.click(`#esc-pnl-tf .tf-eq[data-tfp="${atribuir}"]`);
   await p.pg.click(".esc-reg"); await p.pg.waitForTimeout(1500);
   return p.banco.t.andamentos.find(a => a.texto && a.texto.includes(texto.replace(/\s*\*\s*$/, "").trim()));

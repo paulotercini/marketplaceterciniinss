@@ -290,10 +290,10 @@ function anConta(ks){
 // ── o campo de escrever ─────────────────────────────────────────────────
 // F1390 · o mesmo em toda tela com anotação: uma linha que cresce com o texto e o botão ao lado; Enter grava e Shift+Enter quebra a
 // linha. ta e bt são os atributos da tela (id, oninput; onclick, data-…); as opções da tela ficam abaixo do campo
-const anEscrever = (ph, ta, bt, rot) => `<div class="an-esc"><textarea rows="1" placeholder="${ph}…" aria-label="${ph}" ${ta}></textarea><button type="button" class="btn-mini forte" ${bt}>${rot||"Anotar"}</button></div>`;
+const anEscrever = (ph, ta, bt, rot, meio) => `<div class="an-esc"><textarea rows="1" placeholder="${ph}…" aria-label="${ph}" ${ta}></textarea>${meio||""}<button type="button" class="btn-mini forte${meio==null ? "" : " esc-reg"}" ${bt}>${rot||"Anotar"}</button></div>`;
 document.addEventListener("keydown", e=>{
   if(e.key!=="Enter" || e.shiftKey || e.isComposing || !e.target.matches || !e.target.matches(".an-esc textarea")) return;
-  e.preventDefault(); const b = e.target.nextElementSibling; if(!e.repeat && !b.disabled) b.click();
+  e.preventDefault(); const b = e.target.closest(".an-esc").querySelector(".btn-mini"); if(!e.repeat && !b.disabled) b.click();
 });
 // navegador sem field-sizing (iPhone antigo): a altura acompanha o texto por aqui
 if(!CSS.supports("field-sizing", "content")) document.addEventListener("input", e=>{ if(e.target.matches && e.target.matches(".an-esc textarea")) autoAltura(e.target); });

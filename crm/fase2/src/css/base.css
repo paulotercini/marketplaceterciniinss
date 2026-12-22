@@ -909,7 +909,7 @@
     margin-bottom:10px;box-shadow:var(--sombra-painel);
     transition:border-color .15s,box-shadow .15s}
   .escrever:focus-within{border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb, var(--azul) 16%, transparent)}
-  .escrever #and-texto{width:100%;border:none;background:none;resize:none;overflow:hidden;
+  .escrever:not(.esc-v12) #and-texto{width:100%;border:none;background:none;resize:none;overflow:hidden;
     font:inherit;font-size:14px;line-height:1.5;padding:12px 14px 6px;outline:none;color:var(--texto)}
   .esc-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px 10px}
   .esc-barra .btn-rap{padding:4px 10px;font-size:13px;font-weight:600;border-width:1px}
@@ -972,7 +972,7 @@
   /* o azul cheio é só dos botões SEM classe própria (ex.: "Registrar
      exigência"). Sem o :not, ele pintava também os chips claros da barra —
      texto branco em fundo branco, botão invisível. */
-  .escrever button:not(.btn-rap):not(.eq-ini):not(.esc-ic):not(.esc-reg):not(.fx-av):not(.sug-abrir):not(.tipo-ch):not(.esc-tg):not(.esc-pill):not(.pzx-q){
+  .escrever button:not([data-pc]):not(.esc-mais-bt):not(.btn-rap):not(.eq-ini):not(.esc-ic):not(.esc-reg):not(.fx-av):not(.sug-abrir):not(.tipo-ch):not(.esc-tg):not(.esc-pill):not(.pzx-q){
     padding:8px 18px;border:none;border-radius:8px;background:var(--azul);color:var(--p-branco);font-weight:600;cursor:pointer}
   /* Os chips claros da barra (Hoje, Amanhã, Escolher a data, sem lembrete).
      A regra nasceu para ⭐/🔥 em emoji — que não obedecem cor do CSS — e
@@ -1006,6 +1006,8 @@
   #proc-inteiro .pi-arv-pe .db-bt{justify-content:center}
   .arv-doc .arv-ia{float:right;min-height:24px;padding:1px 8px;font-size:12px;margin-left:6px}
   @media (pointer:coarse), (max-width:760px){#proc-inteiro .pi-arv-pe .db-bt,.arv-doc .arv-ia{min-height:44px}}
+  /* F1391 · a janela aberta pelo painel lateral (Concluir, + Tarefa) fica acima dele; no celular o painel a encobria por inteiro */
+  body:has(#pcli) .modal-fundo{z-index:calc(var(--z-flutuante) + 50)}
   body:has(#proc-inteiro) .modal-fundo{z-index:calc(var(--z-janela) + 100)}
   /* F613 · com uma janela aberta, o campo de escrever do celular e os flutuantes não ficam por cima dela */
   body:has(#modal .modal-fundo) .fab-rapida,body:has(#modal .modal-fundo) .fab-sug,body:has(#modal .modal-fundo) #zap-ag,body:has(#modal .modal-fundo) #fab-juntos,body:has(#modal .modal-fundo) .app.celular .escrever{visibility:hidden}
@@ -2686,7 +2688,7 @@
     .app.celular .escrever{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 5);margin:0!important;
       padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.14)}
     .app.celular .escrever .form-linha{flex-wrap:wrap!important;gap:6px;margin-top:0}
-    .app.celular .escrever textarea#and-texto{flex:1 0 100%!important;order:-1;font-size:16px;
+    .app.celular .escrever:not(.esc-v12) textarea#and-texto{flex:1 0 100%!important;order:-1;font-size:16px;
       max-height:110px;min-width:0!important}
     .app.celular .escrever button[onclick^="novoAndamento"]{margin-left:auto}
     /* sugestões numa faixa que corre para o lado, como os atalhos do teclado */
@@ -2789,7 +2791,7 @@
   .escrever .esc-barra,.escrever .sug-abrir{display:none}
   .escrever.esc-aberto .esc-barra{display:flex}
   .escrever.esc-aberto .sug-abrir{display:inline-block}
-  .escrever #and-texto{padding:10px 14px}
+  .escrever:not(.esc-v12) #and-texto{padding:10px 14px}
 
   /* ── F55 · a mesa que se arruma sozinha ─────────────────────────────────
      Bloco RESOLVIDO vira uma linha verde que INFORMA a decisão tomada (sem

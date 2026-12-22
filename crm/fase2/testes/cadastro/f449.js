@@ -70,7 +70,7 @@ const CLI = "c0000000-0000-0000-0000-000000000001";
   await p.evaluate(([cid, kid]) => { abrirFicha(cid).then(() => { casoSel = kid; abaAtiva = 2; repintarFicha(); }); }, [CLI, CASO1]);
   await p.waitForSelector(".escrever.esc-v12"); await p.waitForTimeout(400);
   await p.evaluate(() => irSubAba("escritorio")); await p.waitForTimeout(300);
-  await p.click("#and-texto"); await p.waitForTimeout(200);
+  await p.click("#and-texto"); await p.click(".esc-mais-bt"); await p.waitForTimeout(200);   // F1391
   await p.evaluate(() => { document.querySelector("#esc-pnl-tf .esc-rep").open = true; }); await p.waitForTimeout(100);
   conf("a Tarefa tem o Repetir, no ⋯ (F990)", await p.locator("#esc-pnl-tf #tf-rep").isVisible());
   await p.locator(".escrever.esc-v12").screenshot({ path: "f449-tarefa.png" });

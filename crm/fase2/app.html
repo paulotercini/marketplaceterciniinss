@@ -918,7 +918,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     margin-bottom:10px;box-shadow:var(--sombra-painel);
     transition:border-color .15s,box-shadow .15s}
   .escrever:focus-within{border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb, var(--azul) 16%, transparent)}
-  .escrever #and-texto{width:100%;border:none;background:none;resize:none;overflow:hidden;
+  .escrever:not(.esc-v12) #and-texto{width:100%;border:none;background:none;resize:none;overflow:hidden;
     font:inherit;font-size:14px;line-height:1.5;padding:12px 14px 6px;outline:none;color:var(--texto)}
   .esc-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px 10px}
   .esc-barra .btn-rap{padding:4px 10px;font-size:13px;font-weight:600;border-width:1px}
@@ -981,7 +981,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   /* o azul cheio é só dos botões SEM classe própria (ex.: "Registrar
      exigência"). Sem o :not, ele pintava também os chips claros da barra —
      texto branco em fundo branco, botão invisível. */
-  .escrever button:not(.btn-rap):not(.eq-ini):not(.esc-ic):not(.esc-reg):not(.fx-av):not(.sug-abrir):not(.tipo-ch):not(.esc-tg):not(.esc-pill):not(.pzx-q){
+  .escrever button:not([data-pc]):not(.esc-mais-bt):not(.btn-rap):not(.eq-ini):not(.esc-ic):not(.esc-reg):not(.fx-av):not(.sug-abrir):not(.tipo-ch):not(.esc-tg):not(.esc-pill):not(.pzx-q){
     padding:8px 18px;border:none;border-radius:8px;background:var(--azul);color:var(--p-branco);font-weight:600;cursor:pointer}
   /* Os chips claros da barra (Hoje, Amanhã, Escolher a data, sem lembrete).
      A regra nasceu para ⭐/🔥 em emoji — que não obedecem cor do CSS — e
@@ -1015,6 +1015,8 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   #proc-inteiro .pi-arv-pe .db-bt{justify-content:center}
   .arv-doc .arv-ia{float:right;min-height:24px;padding:1px 8px;font-size:12px;margin-left:6px}
   @media (pointer:coarse), (max-width:760px){#proc-inteiro .pi-arv-pe .db-bt,.arv-doc .arv-ia{min-height:44px}}
+  /* F1391 · a janela aberta pelo painel lateral (Concluir, + Tarefa) fica acima dele; no celular o painel a encobria por inteiro */
+  body:has(#pcli) .modal-fundo{z-index:calc(var(--z-flutuante) + 50)}
   body:has(#proc-inteiro) .modal-fundo{z-index:calc(var(--z-janela) + 100)}
   /* F613 · com uma janela aberta, o campo de escrever do celular e os flutuantes não ficam por cima dela */
   body:has(#modal .modal-fundo) .fab-rapida,body:has(#modal .modal-fundo) .fab-sug,body:has(#modal .modal-fundo) #zap-ag,body:has(#modal .modal-fundo) #fab-juntos,body:has(#modal .modal-fundo) .app.celular .escrever{visibility:hidden}
@@ -2695,7 +2697,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
     .app.celular .escrever{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-painel) + 5);margin:0!important;
       padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.14)}
     .app.celular .escrever .form-linha{flex-wrap:wrap!important;gap:6px;margin-top:0}
-    .app.celular .escrever textarea#and-texto{flex:1 0 100%!important;order:-1;font-size:16px;
+    .app.celular .escrever:not(.esc-v12) textarea#and-texto{flex:1 0 100%!important;order:-1;font-size:16px;
       max-height:110px;min-width:0!important}
     .app.celular .escrever button[onclick^="novoAndamento"]{margin-left:auto}
     /* sugestões numa faixa que corre para o lado, como os atalhos do teclado */
@@ -2798,7 +2800,7 @@ if(/github\.io$/.test(location.hostname)) document.write('<link rel="manifest" h
   .escrever .esc-barra,.escrever .sug-abrir{display:none}
   .escrever.esc-aberto .esc-barra{display:flex}
   .escrever.esc-aberto .sug-abrir{display:inline-block}
-  .escrever #and-texto{padding:10px 14px}
+  .escrever:not(.esc-v12) #and-texto{padding:10px 14px}
 
   /* ── F55 · a mesa que se arruma sozinha ─────────────────────────────────
      Bloco RESOLVIDO vira uma linha verde que INFORMA a decisão tomada (sem
@@ -3374,7 +3376,6 @@ html[data-tema="v10"] .painel .sub-menu.menu-andamentos::before{content:none}
 html[data-tema="v10"] .sub-menu.menu-andamentos button:first-child{padding-left:0}
 html[data-tema="v10"] .id-min .cop{border:none;background:none;padding:0;color:var(--texto);border-bottom:1px dotted var(--cinza-claro);border-radius:0;font-weight:500}
 /* o compositor: o bloco "Hoje" */
-html[data-tema="v10"] .painel .escrever{border:none;border-radius:10px;box-shadow:none;background:var(--p-ambar-3);padding:12px 14px}
 /* F112 · sem o "Hoje"; tipos + Sugestões sempre à vista; o resto abre ao clicar no campo:
    prazo com o Lembrar em ao lado, e Atribuir para com as ferramentas e o Registrar à direita */
 html[data-tema="v10"] .escrever .tipo-fila .sug-abrir{display:inline-flex;align-items:center;gap:4px;margin:0 0 0 auto;padding:2px 10px;border:1px dashed var(--borda);border-radius:14px;background:var(--p-branco);color:var(--cinza);font-size:12px}
@@ -3387,8 +3388,6 @@ html[data-tema="v10"] .esc-ic{width:36px;height:36px;border-radius:8px}
 html[data-tema="v10"] .esc-ic svg{width:19px;height:19px}
 html[data-tema="v10"] .esc-reg{height:36px;padding:0 20px}
 html[data-tema="v10"] .esc-linha .conta-ck{margin:0}
-html[data-tema="v10"] .painel .escrever:focus-within{box-shadow:0 0 0 2px rgba(14,92,88,.18)}
-html[data-tema="v10"] .painel .escrever #and-texto{background:var(--p-branco);border:none;border-radius:6px;padding:8px 10px}
 html[data-tema="v10"] .painel .tipo-ch,html[data-tema="v10"] .painel .escrever .btn-rap{border-color:transparent;background:var(--p-branco);color:var(--azul-escuro)}
 html[data-tema="v10"] .painel .escrever .btn-rap.on,html[data-tema="v10"] .painel .esc-barra .tf-dt.on{background:var(--azul-fundo);color:var(--azul-escuro)}
 /* a conversa: blocos por dia, sem moldura nem fio */
@@ -3510,9 +3509,6 @@ html[data-tema="v10"] .caso-esq .lc-numeros .lc-f{flex-wrap:wrap;white-space:nor
 .aud-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--borda-suave)}
 
 /* ── compositor: branco, foco petróleo, botão registrar petróleo ────────── */
-html[data-tema="v10"] .escrever{background:var(--p-branco);border:1px solid var(--borda);border-radius:8px;box-shadow:none}
-html[data-tema="v10"] .escrever:focus-within{border-color:var(--azul);box-shadow:0 0 0 3px rgba(14,92,88,.14)}
-html[data-tema="v10"] .escrever #and-texto{font-family:var(--f-ui);font-size:13px}
 html[data-tema="v10"] .escrever .btn-rap{border-width:1px;border-radius:999px;background:var(--p-branco)}
 /* F160 · o seletor do revisor tem a mesma pastilha dos botões ao lado */
 html[data-tema="v10"] .tf-rev{border-radius:999px;padding:4px 10px;background:var(--p-branco);color:var(--azul-escuro)}
@@ -4022,8 +4018,7 @@ html[data-tema="v10"] .db-col-esq,html[data-tema="v10"] .db-col-dir{min-width:0}
 html[data-tema="v10"] .db-col-dir>.db-dash{margin-top:0}
 @container (min-width:560px){html[data-tema="v10"] .db-grade-in.com-lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}}
 /* F499 · na coluna do Escritório ao lado do portal, o dia vai em cima e a hora volta ao cartão, como na coluna estreita */
-@container (min-width:560px){html[data-tema="v10"] .app:not(.celular) .db-grade-in.com-lado .db-col-esq .escrever.esc-v12:not(.esc-aberto) .tipo-fila>.esc-dica{display:none!important}
-html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-col-esq .timeline li.dia-bloco{display:block}
+@container (min-width:560px){html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-col-esq .timeline li.dia-bloco{display:block}
 html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-col-esq .timeline .dia-bloco>.tl-dia{padding:4px 2px 8px 42px;text-align:left}
 html[data-tema="v10"] body .app .painel[data-p="2"] .db-grade-in.com-lado .db-col-esq .timeline .dia-itens>li.tl-card>.texto>.tl-cab>.autor-nome+.tl-hora{position:static;width:auto;text-align:left}}
 .app.celular .db{padding:12px 14px}
@@ -5057,13 +5052,8 @@ html[data-sem-cad] .cad-campo{cursor:default!important}
 .trn-lista{list-style:none;margin:8px 0;padding:0}.trn-lista li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--borda)}
 .trn-lista li b{flex:1}.trn-ondas{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}
 /* F247 · fechado, o campo mostra só os dois gestos de um clique: Sem resposta e Pedir ao cliente */
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto) .tipo-fila > :not(.tipo-sr):not(.tipo-pc){display:none}
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto) #and-texto{min-height:0;height:40px}
 /* F260 · recolhido, o quadro é UMA linha (decisão do Paulo, 24.10.2026): o campo "Escrever no caso…" e, à direita,
    os dois gestos de um clique da F247; ao tocar no campo ele se abre inteiro */
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto){display:flex;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px}
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto) .tipo-fila{order:2;margin:0;flex:none}
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto) #and-texto{order:1;flex:1;height:38px!important;min-height:0!important;padding-top:8px;padding-bottom:8px;resize:none;overflow:hidden}
 html[data-tema="v10"] .tl-banner-um{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 html[data-tema="v10"] .tl-banner-um .btn-mini{margin-left:auto}
 html[data-tema="v10"] .tl-banner-sep{color:var(--cinza)}
@@ -5491,10 +5481,6 @@ html[data-tema="v10"] .esc-v12 .esc-pnl-pz{background:var(--p-vermelho-2);color:
 html[data-tema="v10"] .esc-v12 .esc-pnl-pz label{display:inline-flex;gap:8px;align-items:center}
 html[data-tema="v10"] .esc-v12 .esc-pnl-pz input[type=date]{min-height:34px;border:1px solid var(--p-vermelho-10);border-radius:8px;padding:0 8px;flex:none}
 html[data-tema="v10"] .esc-v12 .esc-pz-cat{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
-html[data-tema="v10"] .esc-v12 .esc-fim{justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid var(--placa)}
-html[data-tema="v10"] .esc-v12 .esc-frase{flex:1 1 280px;font-size:12px;color:var(--cinza)}
-html[data-tema="v10"] .esc-v12 .esc-frase b{color:var(--texto);font-weight:500}
-html[data-tema="v10"] .esc-v12 .esc-reg{height:40px;padding:0 22px}
 /* cartão da anotação */
 html[data-tema="v10"] .timeline .tl-cab{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 html[data-tema="v10"] .timeline .tl-cab .tipo-tl{margin:0}
@@ -5574,8 +5560,6 @@ html[data-tema="v10"] .tl-prazo-sug.tl-prazo-fav{background:var(--placa);color:v
 html[data-tema="v10"] .caso-esq .fixar-caso{margin-top:12px}
 html[data-tema="v10"] .caso-esq .outras-abas{padding:18px 18px 8px}
 /* compositor: cartão branco sobre o chão cinza */
-html[data-tema="v10"] .painel[data-p="2"] .escrever.esc-v12{background:var(--p-branco);border:1px solid var(--borda);border-radius:14px;padding:16px 18px;box-shadow:none}
-html[data-tema="v10"] .painel[data-p="2"] .escrever.esc-v12 #and-texto{border:1px solid var(--p-cinza-4);border-radius:10px;padding:12px 14px;font-size:14px}
 /* a linha do tempo: um cartão branco por anotação, a data do dia em cima, texto até a borda */
 html[data-tema="v10"] .painel[data-p="2"] .timeline li.dia-bloco{display:block;background:transparent!important;border:0!important;box-shadow:none;padding:0;margin:0 0 6px}
 html[data-tema="v10"] .painel[data-p="2"] .timeline .dia-bloco .tl-dia{flex:none;padding:4px 2px 8px;text-align:left}
@@ -5942,8 +5926,6 @@ html[data-tema="v10"] .tr-recolhida .tr-alca{position:relative;left:auto;bottom:
 html[data-tema="v10"] .tr-recolhida .tr-alca:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){html[data-tema="v10"] .tr-alca{transition:none}}
 /* com três colunas o meio é mais estreito: o campo de escrever ocupa a linha e os botões descem */
-html[data-tema="v10"] .app:not(.celular) .caso-3col .escrever.esc-v12:not(.esc-aberto){flex-wrap:wrap}
-html[data-tema="v10"] .app:not(.celular) .caso-3col .escrever.esc-v12:not(.esc-aberto) #and-texto{flex:1 1 100%}
 html .idf-apos .ac-abrir{margin-left:auto}
 html .idf-apos .ac-abrir + .ac-mais{margin-left:0}
 .af-notas,.af-todo{margin:0 0 14px}
@@ -6043,8 +6025,8 @@ html .tipo-mais.mais-baixo .tl-mais-menu{left:0;right:auto}
 .det-imp.det-grav.pendente{color:var(--p-laranja-45);border-color:var(--p-laranja-31);background:var(--p-laranja-3)}
 .det-imp.det-grav.gravando{color:var(--p-branco);border-color:var(--p-vermelho-19);background:var(--p-vermelho-19);animation:piscaRec 1s infinite}
 .escrever{position:relative}
-.escrever:has(.esc-grav) #and-texto{padding-right:52px}
-.escrever .esc-grav{position:absolute;top:6px;right:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--cinza)}
+.escrever:not(.esc-v12):has(.esc-grav) #and-texto{padding-right:52px}
+.escrever .esc-grav{position:absolute;top:6px;right:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--cinza)}.an-esc .esc-grav{position:relative;inset:auto;flex:none;width:32px;height:32px;margin:0}
 .escrever .esc-grav.pendente{color:var(--p-laranja-45);border-color:var(--p-laranja-31);background:var(--p-laranja-3)}
 .escrever .esc-grav.gravando{color:var(--p-branco);border-color:var(--p-vermelho-19);background:var(--p-vermelho-19);animation:piscaRec 1s infinite}
 .app.celular .escrever .esc-grav{width:44px;height:44px}
@@ -6566,9 +6548,6 @@ html[data-tema="v10"] .painel[data-p="2"] .timeline .tl-corpo{margin-top:4px;fon
 html[data-tema="v10"] .painel[data-p="2"] .timeline .resp{margin-top:8px}
 html[data-tema="v10"] .painel[data-p="2"] .tl-banner.tl-banner-um{padding:6px 10px;margin:0 0 10px;font-size:12px;border-radius:8px}
 html[data-tema="v10"] .painel[data-p="2"] .tl-banner.tl-banner-um .btn-mini{min-height:24px;padding:0 8px;font-size:12px}
-html[data-tema="v10"] .painel[data-p="2"] .escrever.esc-v12{padding:10px 12px;border-radius:12px}
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto){flex-wrap:nowrap}
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto) #and-texto{flex:1 1 0;width:auto;min-width:120px}
 /* as ações do cartão, com mouse: o botão principal fica no canto direito do cabeçalho e as ações escondidas, à
    esquerda dele (antes, o espaço vazio delas empurrava o botão principal para cima do nome e da hora) */
 @media (hover:hover) and (pointer:fine){
@@ -6598,8 +6577,6 @@ html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto) #and
 .app.celular :is(.det-mais,.lc-menu) > summary{width:36px;min-width:36px;height:32px;min-height:32px}
 .app.celular .det-mais .tl-mais-menu,html .app.celular .tipo-mais.mais-baixo .tl-mais-menu{left:0;right:auto}
 .app.celular .cel-tudo{margin:4px 0 0;padding:6px}
-.app.celular .escrever:not(.esc-aberto) textarea#and-texto{height:40px!important;min-height:0!important;padding-top:8px;padding-bottom:8px;resize:none}
-.app.celular .escrever:not(.esc-aberto) .tipo-fila > :not(.tipo-sr):not(.tipo-pc){display:none}
 /* F307 · no celular os flutuantes numa coluna só (pedido do Paulo, 31.10.2026): o ✎ redondo em todas as telas, centrado
    com o ⚡ e a agenda (48 px a 16 px da borda), 8 px entre eles, e o "?" na altura do ✎, 8 px à esquerda */
 .app.celular ~ .fab-sug{width:40px;height:40px;padding:0;border-radius:50%;justify-content:center;right:20px}
@@ -6800,9 +6777,6 @@ html[data-tema="v10"] .linha-caso .lc-verif{white-space:nowrap}
 html[data-tema="v10"] .caso-esq .linha-caso .lc-mais-pe.lc-dobra{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin:10px 0 2px;font-size:13px;color:var(--azul)}
 html[data-tema="v10"] .caso-esq .linha-caso .lc-mais-pe.lc-dobra:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 /* o campo de escrever numa linha, com Sem resposta e Pedir ao cliente dentro dele, à direita */
-html[data-tema="v10"] .app:not(.celular) .caso-3col .escrever.esc-v12:not(.esc-aberto){flex-wrap:nowrap}
-html[data-tema="v10"] .app:not(.celular) .caso-3col .escrever.esc-v12:not(.esc-aberto) #and-texto{flex:1 1 0;min-width:120px}
-html[data-tema="v10"] .app:not(.celular) .caso-3col .escrever.esc-v12:not(.esc-aberto) .tipo-fila button{color:var(--azul)}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha1 > :is(.det-mais,.det-mais-col){margin-left:auto;order:20}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha1 > .det-canto{margin-left:0;order:21}
 html[data-tema="v10"] .linha-caso .lc-prot .lc-num,html[data-tema="v10"] .linha-caso .lc-tram-link{white-space:nowrap}
@@ -7015,15 +6989,6 @@ html[data-tema="v10"] body:not(.zap-aberto) .app:not(.celular) .painel[data-p="2
 }
 /* F391 · o campo de escrever compacto e os botões da anotação sem borda (proposta A, escolha do Paulo de 04.11.2026) */
 /* fechado: uma linha, com Sem resposta e Pedir (F247) e a lembrança do que o campo tem */
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto){display:flex;align-items:center;gap:8px}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) #and-texto{flex:1 1 0;min-width:0}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-barra{display:flex;flex:none;flex-direction:row;padding:0;gap:0;order:2}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-barra > :not(.esc-fim),
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-fim > :not(.tipo-fila){display:none}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-fim{padding:0;border:0;min-height:0}
-html[data-tema="v10"] .esc-v12 .esc-dica{display:none;font-size:12px;color:var(--cinza-claro);white-space:nowrap;margin-left:6px}
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto) .tipo-fila > .esc-dica{display:inline!important}
-html[data-tema="v10"] .app .caso-3col .escrever.esc-v12 .tipo-fila > .esc-dica{display:none!important}
 /* aberto: uma barra só abaixo do texto, com Tipo, as três chaves sem borda e os ícones */
 html[data-tema="v10"] .esc-v12 .esc-tgs{gap:2px;min-height:0;padding-top:6px;border-top:1px solid var(--borda)}
 html[data-tema="v10"] .esc-v12 .esc-sep{width:1px;height:18px;background:var(--borda);margin:0 4px}
@@ -7035,24 +7000,19 @@ html[data-tema="v10"] .esc-v12 .esc-ferr{display:inline-flex;gap:0}
 html[data-tema="v10"] .esc-v12 .esc-ic{width:30px;height:30px;border:0;border-radius:6px;background:none;color:var(--cinza)}
 html[data-tema="v10"] .esc-v12 .esc-ic svg{width:16px;height:16px}
 html[data-tema="v10"] .esc-v12 .esc-ic.imp.on{background:var(--p-laranja-3);color:var(--p-ambar-12)}
-@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .esc-v12 :is(.esc-tg,.esc-ic,.tipo-mais > summary,.esc-fim .tipo-ch,.esc-fim .sug-abrir):hover{background:var(--fundo);color:var(--texto)}}
+@media (hover:hover) and (pointer:fine){html[data-tema="v10"] .esc-v12 :is(.esc-tg,.esc-ic,.tipo-mais > summary,.tipo-fila .tipo-ch,.tipo-fila .sug-abrir):hover{background:var(--fundo);color:var(--texto)}}
 /* os quadros da Tarefa e do Prazo em grade: o rótulo à esquerda e o valor ao lado */
 html[data-tema="v10"] .esc-v12 .esc-pnl-tf:not([hidden]){display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;align-items:center}
 html[data-tema="v10"] .esc-v12 .esc-pnl-tf .esc-quando{margin:0}
 html[data-tema="v10"] .esc-v12 .esc-pes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 /* o pé: o que acontece ao registrar, os gestos de um clique em texto e o Registrar, vermelho com prazo fatal */
-html[data-tema="v10"] .esc-v12 .esc-fim{gap:8px;border-top:0;padding-top:4px;flex-wrap:nowrap}
-html[data-tema="v10"] .esc-v12 .esc-fim .esc-frase{flex:1 1 0;min-width:0}
 /* fechado no celular, o lápis fica na linha do texto (antes caía para baixo dele) */
-.app.celular .escrever.esc-v12:not(.esc-aberto){flex-wrap:nowrap;align-items:center;gap:8px}.app.celular .escrever.esc-v12:not(.esc-aberto) textarea#and-texto{flex:1 1 auto!important;width:auto;order:0}
 .app.celular .esc-v12 .esc-tgs{flex-wrap:nowrap}.app.celular .esc-v12 :is(.esc-tg,.tipo-mais > summary.tipo-ch){padding:0 6px}.app.celular .esc-v12 .esc-sep{margin:0 2px}.app.celular .esc-v12 .esc-ic{width:28px;height:28px}
-.app.celular .esc-v12 .esc-fim{flex-wrap:wrap}.app.celular .esc-v12 .esc-fim .esc-frase{flex-basis:100%}
-html[data-tema="v10"] .esc-v12 .esc-fim .tipo-fila{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;margin:0;overflow:visible}
-html[data-tema="v10"] .esc-v12 .esc-fim :is(.tipo-ch,.sug-abrir){min-height:30px;margin:0;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--cinza);font-size:13px;font-weight:500;white-space:nowrap}
-html[data-tema="v10"] .esc-v12 .esc-fim .tipo-pc{color:var(--azul)}
-html[data-tema="v10"] .esc-v12 .esc-fim .sug-abrir svg{display:none}
-html[data-tema="v10"] .esc-v12 .esc-fim .sug-abrir.on{background:var(--azul-fundo);color:var(--azul-escuro)}
-html[data-tema="v10"] .esc-v12 .esc-reg{height:36px;padding:0 18px}
+html[data-tema="v10"] .esc-v12 .tipo-fila{display:flex;align-items:center;gap:2px;margin:0}
+html[data-tema="v10"] .esc-v12 .tipo-fila :is(.tipo-ch,.sug-abrir){min-height:30px;margin:0;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--cinza);font-size:13px;font-weight:500;white-space:nowrap}
+html[data-tema="v10"] .esc-v12 .tipo-fila .tipo-pc{color:var(--azul)}
+html[data-tema="v10"] .esc-v12 .tipo-fila .sug-abrir svg{display:none}
+html[data-tema="v10"] .esc-v12 .tipo-fila .sug-abrir.on{background:var(--azul-fundo);color:var(--azul-escuro)}
 html[data-tema="v10"] .esc-v12:has(#and-prazo-ck:checked) .esc-reg{background:var(--venc)}
 /* o cartão: Responder e Prazo em texto, sem borda */
 html[data-tema="v10"] .timeline .tl-barra:not(.tl-barra-of) > .tl-bt:not(.forte){border-color:transparent;background:none;color:var(--cinza)}
@@ -7064,11 +7024,6 @@ body:has(.app.celular.detalhe-aberto .escrever.esc-aberto) :is(#fab-sug,#fab-rap
 /* F394 · igual ao desenho A (conferência do Paulo de 04.11.2026): fechado, um quadro com o lápis, "Escrever no caso…" e a lembrança
    das chaves, sem os gestos de um clique, que ficam no pé do aberto; o texto sem caixa própria; com uma chave ligada, o pé fica com
    Ao registrar e o Registrar; as pílulas com contorno; no celular os ícones vão ao ⋯ e o pé é Sem resposta, Pedir e Registrar */
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto)::before{content:"";flex:none;width:16px;height:16px;background:var(--cinza);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4Z'/%3E%3C/svg%3E") center/contain no-repeat}
-html[data-tema="v10"] .escrever.esc-v12 #and-texto{border:0!important;border-radius:0!important;background:none;box-shadow:none;padding:4px 0!important;outline:0}
-html[data-tema="v10"] .painel[data-p="2"] .escrever.esc-v12:focus-within{border-color:var(--azul)}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .tipo-fila > :not(.esc-dica){display:none!important}
-html[data-tema="v10"] .esc-v12:has(.esc-tg.on,#and-prazo-ck:checked) .esc-fim .tipo-fila > :not(.esc-dica){display:none!important}
 html[data-tema="v10"] .esc-v12 .esc-pnl{border:1px solid var(--borda)}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{min-height:28px;padding:0 10px;border:1px solid var(--borda)!important;border-radius:999px;background:var(--branco);color:var(--texto);font-size:12.5px}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill.on{background:var(--azul)!important;border-color:var(--azul)!important;color:var(--p-branco)!important}
@@ -7076,9 +7031,6 @@ html[data-tema="v10"] .esc-v12 .esc-mais-ic{display:none}
 .app.celular .esc-v12 .esc-mais-ic{display:inline-grid;place-items:center;margin-left:auto;font-weight:700}
 .app.celular .esc-v12 .esc-tgs:not(.ics) .esc-ferr{display:none}
 .app.celular .esc-v12 .esc-tgs.ics{flex-wrap:wrap}.app.celular .esc-v12 .esc-tgs.ics .esc-ferr{order:9;flex-basis:100%;justify-content:flex-end}
-.app.celular .esc-v12 .esc-fim .sug-abrir{display:none!important}
-.app.celular .esc-v12:not(:has(.esc-tg.on,#and-prazo-ck:checked)) .esc-fim .esc-frase{display:none}
-.app.celular .esc-v12 .esc-fim{flex-wrap:wrap}.app.celular .esc-v12 .esc-fim .tipo-fila{flex:1 1 0;min-width:0}
 /* o quadro do Prazo em grade, como o da Tarefa: Do que é, Contado de, Vence, Quem faz e Revisa, o rótulo à esquerda */
 html[data-tema="v10"] .esc-v12 .esc-pnl-pz.pzx{align-items:stretch;gap:10px;padding:12px;background:var(--fundo,var(--p-branco))}
 html[data-tema="v10"] .esc-v12 .pzx .pzx-grade{gap:10px 12px}
@@ -7235,10 +7187,10 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tipo.fatal{background:var(--p-vermelho-21);color:var(--p-branco);border-color:var(--p-vermelho-21)}
 #pcli .pcl-mais{margin-left:auto;background:none;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px;width:26px;height:26px;font-size:16px;cursor:pointer;color:var(--p-petroleo-9)}
 #pcli .pcl-n{margin-left:6px}
-#pcli .pcl-seg{display:flex;gap:8px;flex-wrap:nowrap}
-#pcli .pcl-seg button{width:34px;height:34px;flex:none;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,box-shadow .15s}
-#pcli .pcl-seg button:hover{color:var(--p-petroleo-14)}
-#pcli .pcl-seg button.on{background:var(--av);color:var(--p-branco);box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--av)}
+:is(#pcli,.esc-v12) .pcl-seg{display:flex;gap:8px;flex-wrap:nowrap}
+:is(#pcli,.esc-v12) .pcl-seg button{width:34px;height:34px;flex:none;border:0;border-radius:8px;background:var(--p-cinza-2);color:var(--p-cinza-23);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,box-shadow .15s}
+:is(#pcli,.esc-v12) .pcl-seg button:hover{color:var(--p-petroleo-14)}
+:is(#pcli,.esc-v12) .pcl-seg button.on{background:var(--av);color:var(--p-branco);box-shadow:0 0 0 2px var(--p-branco),0 0 0 4px var(--av)}
 #pcli .pcl-d{display:grid;grid-template-columns:1fr auto;padding:6px 0;border-top:1px solid var(--p-ambar-3)}
 #pcli h3 .pcl-n{font-weight:400}
 #pcli .pcl-r{grid-column:1;font-size:12px;color:var(--p-cinza-26)}
@@ -7250,16 +7202,16 @@ html .timeline.tl-fixos .tl-pz-pill{color:var(--dk-fatal,var(--p-vermelho-19))}
 #pcli .pcl-tt{margin:0 0 6px}
 #pcli .pcl-venc{margin:0 0 8px;font-weight:700;font-size:16px}
 #pcli .pcl-venc.venc{color:var(--p-vermelho-21)}
-#pcli .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
-#pcli .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
-#pcli .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
+:is(#pcli,.esc-v12) .pcl-dias{display:flex;flex-wrap:wrap;gap:6px}
+:is(#pcli,.esc-v12) .pcl-dias .esp-it{width:auto;border:1px solid var(--borda,var(--p-cinza-2));border-radius:999px;padding:4px 12px;cursor:pointer}
+:is(#pcli,.esc-v12) .pcl-dias .esp-it:hover{background:var(--p-ambar-3)}
 @media (min-width:1100px){body.pcli-aberto main.meio{margin-right:460px}}
 #pcli .mcal{max-width:none}
 /* F1384 · o calendário abre pelo Outra também no computador (painel mostra mais sem rolar) */
 #pcli .pcl-outra{display:inline-block}#pcli:not(.pcl-cal-on) .mcal{display:none}#pcli.pcl-cal-on .pcl-outra{background:var(--pr,var(--p-petroleo-12));color:var(--p-branco)}
 #pcli .mcal-g button{height:32px;aspect-ratio:auto;padding:0}
 #pcli .pcl-dica{font-size:12px;color:var(--p-cinza-26);margin:8px 0 0}
-#pcli .pcl-fim{display:flex;justify-content:flex-end;margin-top:8px}
+:is(#pcli,.esc-v12) .pcl-fim{display:flex;justify-content:flex-end;margin-top:8px}
 #pcli .ae-nota{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
 #pcli .pcl-a{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--p-ambar-3);padding:6px 0;font:inherit;text-align:left;cursor:pointer}
 #pcli .pcl-a span{font-size:12px;color:var(--p-cinza-26);white-space:nowrap}
@@ -7271,7 +7223,7 @@ html[data-so-leitura] .pzc-lk,
 html[data-so-leitura] [data-pc="anotar"], html[data-so-leitura] [data-pc="dia"], html[data-so-leitura] [data-pc="anexar"],
 html[data-so-leitura] [onclick*="concluir" i], html[data-so-leitura] [onclick*="adiar" i], html[data-so-leitura] [onclick*="reagendar" i],
 html[data-so-leitura] [onclick*="comentar" i], html[data-so-leitura] [onclick*="anotar" i], html[data-so-leitura] .pcl-cx .ae-nota, html[data-so-leitura] .pcl-cx .pcl-fim{display:none!important}
-#pcli .pcl-rot{align-self:center;font-size:13px;color:var(--p-cinza-24);margin-right:4px}
+:is(#pcli,.esc-v12) .pcl-rot{align-self:center;font-size:13px;color:var(--p-cinza-24);margin-right:4px}
 html .linha-caso.lc5 .lc5-etapa{cursor:pointer;white-space:nowrap}
 html .linha-caso.lc5 .lc5-fase{font:500 12px/1.4 var(--f-ui);white-space:nowrap;align-self:center}
 /* F669 · mini agenda do cliente, abaixo do quadro da espécie */
@@ -7334,7 +7286,6 @@ html[data-tema="v10"] .app.celular .det-topo .linha1 > .cli-bloco{flex:1 1 calc(
 html[data-tema="v10"] .app.celular .det-topo .linha1 > .resumo-lado{flex:1 1 0;min-width:0}
 html[data-tema="v10"] .app.celular .det-topo .cli-casos h2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
 /* 7 · o microfone do Escrever no caso não cobre "Lembrete" */
-html[data-tema="v10"] .app:not(.celular) .escrever.esc-v12:not(.esc-aberto):has(.esc-grav){padding-right:52px}
 /* 13 · filtros do WhatsApp com alvo de 40 px no celular */
 html[data-tema="v10"] .app.celular :is(.zl-chip,.zl-sel){height:40px;border-radius:20px;padding:0 14px}
 /* 3 · cabeçalho da conversa no computador: o nome e o telefone ocupam a linha; os botões descem quando falta espaço */
@@ -8156,7 +8107,7 @@ html .tl-tarefa .tf-prog{padding-left:calc(10px + 26px * var(--ponta-k));padding
 html[data-tema="v10"] .caso-esq .lc-gestao .chip-acomp{padding-left:calc(8px + 20px * var(--ponta-k));padding-right:calc(8px + 20px * var(--ponta-k))}
 html[data-tema="v10"] .jn-atual{padding-left:calc(6px + 18px * var(--ponta-k));padding-right:calc(6px + 18px * var(--ponta-k))}
 html[data-tema="v10"] .esc-v12 .esc-pnl .esc-pill{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
-#pcli .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
+:is(#pcli,.esc-v12) .pcl-dias .esp-it{padding-left:calc(12px + 30px * var(--ponta-k));padding-right:calc(12px + 30px * var(--ponta-k))}
 html[data-tema="v10"] .cx-topo .lc5-grade>.lc-conferir{padding-left:calc(10px + 28px * var(--ponta-k));padding-right:calc(10px + 28px * var(--ponta-k))}
 .conf-ficha{padding-left:calc(8px + 28px * var(--ponta-k));padding-right:calc(8px + 28px * var(--ponta-k))}
 .conf-rot{padding-left:calc(6px + 20px * var(--ponta-k));padding-right:calc(6px + 20px * var(--ponta-k))}
@@ -8504,16 +8455,16 @@ html[data-tema="v10"] .cg-n{position:absolute;top:10px;right:10px;min-width:20px
 html[data-tema="v10"] .cg-esc{--cg:var(--cg-esc)}html[data-tema="v10"] .cg-inss{--cg:var(--cg-inss)}html[data-tema="v10"] .cg-crps{--cg:var(--cg-crps)}html[data-tema="v10"] .cg-cnj{--cg:var(--cg-jud)}
 html[data-tema="v10"] .cg-per,html[data-tema="v10"] .cg-hon{--cg:var(--cg-verde)}html[data-tema="v10"] .cg-pz,html[data-tema="v10"] .cg-un{--cg:var(--cg-amb)}html[data-tema="v10"] .cg-zap{--cg:var(--cg-zap)}
 /* F1382 · Anotações do painel lateral (proposta aprovada pelo Paulo, 20.12.2026): Anotação | + Tarefa, tarefas abertas em âmbar, Responder e + Tarefa */
-#pcli .pa-sec .pa-modo{display:inline-flex}
-#pcli .pa-sec:not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
-#pcli .pa-sec .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
-#pcli .pa-sec.modo-tf .pa-modo .esp-it.on,#pcli .pa-sec .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
-#pcli .pa-sec .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
-#pcli .pa-sec.modo-tf .pa-tf-op{display:flex}
-#pcli .pa-sec .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#pcli .pa-sec .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
-#pcli .pa-sec .pcl-fim{align-items:center;gap:10px}
-#pcli .pa-sec .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
+:is(#pcli .pa-sec,.esc-v12) .pa-modo{display:inline-flex}
+:is(#pcli .pa-sec,.esc-v12):not(.escrevendo):not(.modo-tf) .pa-modo{display:none}
+:is(#pcli .pa-sec,.esc-v12) .pcl-dias .esp-it.on{background:var(--p-petroleo-14);color:var(--p-branco);border-color:transparent}
+:is(#pcli .pa-sec,.esc-v12).modo-tf .pa-modo .esp-it.on,:is(#pcli .pa-sec,.esc-v12) .pa-tf-op .pcl-dias .esp-it.on{background:var(--p-ambar-12)}
+:is(#pcli .pa-sec,.esc-v12) .pa-tf-op{display:none;flex-direction:column;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:var(--p-ambar-2);border:1px solid var(--p-ambar-6)}
+:is(#pcli .pa-sec,.esc-v12).modo-tf .pa-tf-op{display:flex}
+:is(#pcli .pa-sec,.esc-v12) .pa-lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:is(#pcli .pa-sec,.esc-v12) .pa-data{font:inherit;padding:4px 8px;border:1px solid var(--borda,var(--p-cinza-2));border-radius:6px}
+:is(#pcli .pa-sec,.esc-v12) .pcl-fim{align-items:center;gap:10px}
+:is(#pcli .pa-sec,.esc-v12) .pa-res{flex:1;font-size:12px;font-weight:600;color:var(--p-ambar-12)}
 #pcli .pa-lk{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--p-cinza-26);cursor:pointer}
 #pcli .pa-lk:hover{color:var(--azul)}
 html[data-so-leitura] .pa-sec .pa-modo,html[data-so-leitura] .an-esc{display:none!important}
@@ -8550,9 +8501,9 @@ body:has(.app.celular :is([data-cel-aba="inicio"],[data-cel-so])) #fab-juntos{di
 .an-esc{display:flex;align-items:flex-end;gap:8px;margin:0 0 4px;padding:4px;border:1px solid var(--borda);border-radius:8px;background:var(--p-branco)}
 .an-esc textarea::placeholder{white-space:nowrap}
 .an-esc:focus-within,.an-campo:focus-within{outline:2px solid var(--azul);outline-offset:1px}
-html[data-tema] .an-esc textarea:is(textarea,#z){flex:1;width:auto;min-width:0;height:auto;min-height:32px;max-height:240px;box-shadow:none;color:var(--texto);field-sizing:content;resize:none;margin:0;padding:6px 8px;border:0;outline:0;background:none;font:inherit;font-size:14px;line-height:20px}
-html[data-tema] .an-esc .btn-mini:is(button,#z){flex:none;height:32px;min-height:32px;margin:0;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500}
-#pcli .pa-sec:not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
+html[data-tema] .an-esc textarea:is(textarea,#z){flex:1;width:auto;min-width:0;height:auto;min-height:32px;max-height:240px;box-shadow:none;color:var(--texto);field-sizing:content;resize:none;margin:0;padding:6px 8px;border:0;border-radius:6px;outline:0;background:none;font:inherit;font-size:14px;line-height:20px}
+html[data-tema] .an-esc .btn-mini:is(button,#z){flex:none;height:32px;min-height:32px;margin:0;padding:0 12px;border:0;border-radius:6px;font-size:12px;font-weight:500}
+:is(#pcli .pa-sec,.esc-v12):not(.escrevendo):not(.modo-tf) .pa-fim{display:none}
 html[data-tema] :is(.anots .an-campo input,.an-esc textarea):focus-visible{outline:none}   /* o contorno é o da caixa */
 /* botões: 32 px; no celular, 44 px */
 .an-gb,.an-bt{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap}
@@ -8610,17 +8561,15 @@ html[data-tema] body:has(.app.celular) .an-esc .btn-mini:is(button,#z){height:44
 /* no campo estreito do celular, os botões vão para a linha de baixo */
 @media (max-width:480px){.an-campo{flex-wrap:wrap;padding:4px 8px 8px}.anots .an-campo input{flex:1 1 100%}.an-cb{margin-left:auto}}
 #ad-anot-sug:empty{display:none}
-/* F1390 · o Escrever do caso, fechado, é o mesmo campo; o clique abre as opções abaixo dele */
-html[data-tema="v10"] .app .escrever.esc-v12:is(.esc-v12,#z):not(.esc-aberto){display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:4px;border-radius:8px}
-html[data-tema="v10"] .escrever.esc-v12:is(.esc-v12,#z){background:var(--p-branco);border-color:var(--borda)}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto)::before{display:none}
-html[data-tema="v10"] .app .escrever.esc-v12:is(.esc-v12,#z):not(.esc-aberto) textarea#and-texto{flex:1 1 0!important;width:auto;min-width:0;height:32px!important;min-height:32px!important;margin:0;padding:6px 8px!important;font-size:14px;line-height:20px}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-fim .tipo-fila{display:none!important}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-fim>.esc-reg{display:inline-flex!important;align-items:center;height:32px;margin:0;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500}
-html[data-tema="v10"] .escrever.esc-v12:not(.esc-aberto) .esc-grav{position:relative;inset:auto;order:1;flex:none;width:32px;height:32px;margin:0}
-html[data-tema="v10"] .app.celular .escrever.esc-v12:is(.esc-v12,#z):not(.esc-aberto) textarea#and-texto{height:44px!important;min-height:44px!important;padding:12px 8px!important;font-size:16px}
-html[data-tema="v10"] .app.celular .escrever.esc-v12:not(.esc-aberto) .esc-fim>.esc-reg{height:44px}
-html[data-tema="v10"] .app.celular .escrever.esc-v12:not(.esc-aberto) .esc-grav{width:44px;height:44px}
+/* F1391 · o Escrever do caso é o campo único com as opções do painel lateral; a moldura é a do campo, e o que só o caso tem abre no Mais */
+html[data-tema="v10"] .escrever.esc-v12{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+html[data-tema="v10"] .esc-v12:not(.esc-mais-on) .esc-barra{display:none}
+:is(#pcli .pa-sec,.esc-v12):not(.modo-tf) .pa-res{font-weight:400;color:var(--cinza)}
+html[data-tema="v10"] .app.celular .escrever.esc-v12{padding:8px 12px;background:var(--p-branco);box-shadow:0 -4px 14px rgba(0,0,0,.14)}
+html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-height:110px}
+.app.celular .esc-v12 .an-esc .esc-grav{height:44px}
+.app.celular .esc-v12 .esc-barra{flex-wrap:nowrap;max-height:45vh;overflow-y:auto}   /* o rodapé nunca passa da tela: o campo e o Mais seguem ao alcance */
+.app.celular .esc-v12 .esc-barra>*{flex:none}
 </style>
 </head><body>
 <a class="pular-conteudo" href="#principal">Ir para o conteúdo</a>   <!-- VIS-46 · salto para quem navega pelo teclado -->
@@ -8651,7 +8600,7 @@ html[data-tema="v10"] .app.celular .escrever.esc-v12:not(.esc-aberto) .esc-grav{
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.32</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.33</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -14449,11 +14398,13 @@ async function pclNoAtendimento(cli, txt, ref, extra){
 // ════════════════════════════════════════════════════════════════════════
 const pclGrava = () => podeGravarCaso() && !(typeof semAnotar==="function" && semAnotar());
 const pclTfDias = () => [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3 dias", maisDias(3)], ["+7 dias", maisDias(7)]].filter((o, i, l)=>l.findIndex(x=>x[1]===o[1])===i);
-// o modo, quem faz e a data sobrevivem ao redesenho do painel enquanto ele mostra o mesmo caso
-function pclPa(k){
-  if(!_pcli.pa || _pcli.pa.casoId!==k.id){ const gente = pessoasQueFazem(), atr = (D.atrDoCaso && D.atrDoCaso.get(k.id)) || [];
-    _pcli.pa = {casoId:k.id, modo:"nota", quem:[gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id], data:new Date().getHours() < 20 ? hoje() : maisDias(1)}; }
-  return _pcli.pa;
+// o modo, quem faz e a data sobrevivem ao redesenho enquanto a tela mostra o mesmo caso; dono = o painel lateral ou, na F1391, o campo do caso
+const _escPa = {};
+const pclPaDe = p => p.id==="pcli" ? _pcli && _pcli.pa : _escPa.pa;
+function pclPa(k, dono = _pcli){
+  if(!dono.pa || dono.pa.casoId!==k.id){ const gente = pessoasQueFazem(), atr = (D.atrDoCaso && D.atrDoCaso.get(k.id)) || [];
+    dono.pa = {casoId:k.id, modo:"nota", quem:[gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id], data:new Date().getHours() < 20 ? hoje() : maisDias(1)}; }
+  return dono.pa;
 }
 function pclPaRes(pa){
   const nomes = pa.quem.map(id=>id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).filter(Boolean);
@@ -14461,30 +14412,36 @@ function pclPaRes(pa){
 }
 // o campo de escrever em uma linha, que cresce com o texto, com Anotar ao lado
 const pclEscrever = (rot, bt, foco) => anEscrever(rot, `class="ae-nota"${foco||""}`, `data-pc="anotar"`, bt);
+// F1391 · Quem faz, Quando e + Tarefa: as mesmas opções abaixo do campo no painel lateral e no caso (mais = o botão Mais, só do caso)
+function pclPaOp(pa, mais){
+  const tf = pa.modo==="tf", outra = !pclTfDias().some(([,d])=>d===pa.data);
+  return `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Quem faz:</span><div class="pcl-seg" role="group" aria-label="Quem faz">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
+      <div class="pa-lin pcl-dias" role="group" aria-label="Quando"><span class="pcl-rot">Quando:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data}" aria-label="Data da tarefa"${outra ? "" : " hidden"}></div></div>
+    <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo"><button type="button" class="esp-it${tf ? " on" : ""}" data-pc="pa-modo" aria-pressed="${tf}" title="Transformar o que foi escrito em tarefa">+ Tarefa</button>${mais||""}</span></div>`;
+}
 function pclAnotHtml(k, cli){
-  const g = pclGrava() && !!k, pa = k ? pclPa(k) : {modo:"nota", quem:[], data:hoje()}, tf = g && pa.modo==="tf", outra = !pclTfDias().some(([,d])=>d===pa.data);
+  const g = pclGrava() && !!k, pa = k ? pclPa(k) : null, tf = g && pa.modo==="tf";
   return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações<span class="an-cnt" hidden></span></h3>
     ${pclEscrever(tf ? "O que fazer" : k ? "Escrever no caso" : "Escrever no atendimento", tf ? "Criar tarefa" : "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`)}
-    ${g ? `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Quem faz:</span><div class="pcl-seg" role="group" aria-label="Quem faz">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
-      <div class="pa-lin pcl-dias" role="group" aria-label="Quando"><span class="pcl-rot">Quando:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data}" aria-label="Data da tarefa"${outra ? "" : " hidden"}></div></div>
-    <div class="pcl-fim pa-fim"><span class="pa-res" aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo"><button type="button" class="esp-it${tf ? " on" : ""}" data-pc="pa-modo" aria-pressed="${tf}" title="Transformar o que foi escrito em tarefa">+ Tarefa</button></span></div>` : ""}
+    ${g ? pclPaOp(pa) : ""}
     <div class="pa-lista">${pclLista(cli)}</div></section>`;
 }
 // liga e desliga o modo, quem faz e a data sem redesenhar o painel (o texto escrito fica)
 function pclPaPintar(p){
-  const s = p.querySelector(".pa-sec"), pa = _pcli && _pcli.pa; if(!s || !pa) return;
+  const s = p.matches(".pa-sec") ? p : p.querySelector(".pa-sec"), pa = pclPaDe(p); if(!s || !pa) return;
   const tf = pa.modo==="tf", outra = !pclTfDias().some(([,d])=>d===pa.data);
   s.classList.toggle("modo-tf", tf);
   s.querySelectorAll("[data-pc=pa-modo]").forEach(b=>{ const on = tf; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   s.querySelectorAll("[data-pc=pa-quem]").forEach(b=>{ const on = pa.quem.includes(b.dataset.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   s.querySelectorAll("[data-pc=pa-dia],[data-pc=pa-outra]").forEach(b=>{ const on = b.dataset.pc==="pa-outra" ? outra : b.dataset.data===pa.data; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-  const ta = s.querySelector(".ae-nota"); if(ta) ta.placeholder = tf ? "O que fazer…" : "Escrever no caso…";
+  const ta = s.querySelector(".an-esc textarea"); if(ta) ta.placeholder = tf ? "O que fazer…" : "Escrever no caso…";
   s.querySelector(".pa-res").textContent = tf ? pclPaRes(pa) : "";
-  s.querySelector("[data-pc=anotar]").textContent = tf ? "Criar tarefa" : "Anotar";
+  s.querySelector(".an-esc .btn-mini").textContent = tf ? "Criar tarefa" : "Anotar";
+  if(s===p){ if(tf) escMais(false); pintarFrase(); folgaComposer(); }   // F1391 · no caso, a linha volta a dizer o que o Anotar vai gravar
 }
 async function pclPaAcao(p, b, a){
-  const pa = _pcli && _pcli.pa;
-  if(a==="pa-modo"){ if(!pa) return; pa.modo = pa.modo==="tf" ? "nota" : "tf"; pclPaPintar(p); return p.querySelector(".pa-sec .ae-nota")?.focus(); }
+  const pa = pclPaDe(p);
+  if(a==="pa-modo"){ if(!pa) return; pa.modo = pa.modo==="tf" ? "nota" : "tf"; pclPaPintar(p); return p.querySelector(".an-esc textarea")?.focus(); }
   if(a==="pa-quem"){ if(!pa) return; const id = b.dataset.id; pa.quem = pa.quem.includes(id) ? pa.quem.filter(x=>x!==id) : [...pa.quem, id]; return pclPaPintar(p); }
   if(a==="pa-dia"){ if(!pa) return; pa.data = b.dataset.data; const i = p.querySelector(".pa-data"); if(i){ i.hidden = true; i.value = pa.data; } return pclPaPintar(p); }
   if(a==="pa-outra"){ const i = p.querySelector(".pa-data"); if(!i) return; i.hidden = false; i.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(i.value) && i.value>=hoje()){ pa.data = i.value; pclPaPintar(p); } };
@@ -14492,15 +14449,15 @@ async function pclPaAcao(p, b, a){
 }
 // "+ Tarefa" no campo: a anotação é a própria tarefa (como o + Tarefa do cartão sem anotação), com uma linha por quem faz
 async function pclCriarTarefa(p, k, ta, txt){
-  const pa = _pcli.pa, gente = pessoasQueFazem(), quem = pa.quem.filter(id=>gente.some(c=>c.id===id)), data = pa.data;
+  const pa = pclPaDe(p), noCaso = p.id!=="pcli", gente = pessoasQueFazem(), quem = pa.quem.filter(id=>gente.some(c=>c.id===id)), data = pa.data;
   if(!quem.length) return aviso("Escolha quem faz a tarefa");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return aviso("Escolha uma data de hoje em diante");
   if(_tdGravando) return; _tdGravando = true;
   let f;
   try{
-    [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:txt, ao_todo:true})}) || [];
+    [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:txt, ao_todo:true, ...(noCaso && respondeA ? {responde_a:respondeA} : {})})}) || [];
     if(!f) throw new Error("sem resposta");
-    (await postTarefas(quem.map(id=>({andamento_id:f.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:data, natureza:"compromisso", caminho:"painel"})))).forEach(tarefaNaMemoria);
+    (await postTarefas(quem.map(id=>({andamento_id:f.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:data, natureza:"compromisso", caminho:noCaso ? "escrever" : "painel"})))).forEach(tarefaNaMemoria);
   }catch(e){
     if(f) await api(`/rest/v1/andamentos?id=eq.${f.id}`,{method:"DELETE"}).catch(()=>{});   // sem a tarefa, a anotação que nasceu para ela sai também
     _tdGravando = false; return aviso("Não gravei a tarefa: tente de novo");
@@ -14508,7 +14465,7 @@ async function pclCriarTarefa(p, k, ta, txt){
   _tdGravando = false;
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(f);
   if(/@\p{L}/u.test(txt)) criarMencoes(txt, k.id, f.id).catch(()=>{});
-  _ultAnot.clear(); ta.value = ""; pa.modo = "nota";
+  _ultAnot.clear(); ta.value = ""; pa.modo = "nota"; if(noCaso){ limparRascunho(k.id); desarmarResposta(); }
   await tqCarregar(k); repintaExt(k); pcliMontar();
   const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e ");
   avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}`, async ()=>{
@@ -23214,7 +23171,7 @@ async function providenciaZap(){
   if(casoSel!==p.caso_id) return;
   setTimeout(()=>{
     const tx = document.getElementById("and-texto"); if(!tx) return aviso("Abra o caso no Escritório para registrar");
-    tx.closest(".escrever")?.classList.add("esc-aberto");
+    escMais(true);
     if(p.tipo==="prazo"){
       const ck = document.getElementById("and-prazo-ck"); if(!ck) return;
       ck.checked = true; pzToggle(ck);
@@ -28095,11 +28052,13 @@ function pintarFicha(){
     // décima terceira linha o texto ficava escondido E sem rolagem — não dava
     // para reler o começo do próprio relato. Aqui o overflow é decidido pela
     // altura EFETIVA, então vale para qualquer teto, em qualquer tela.
-    const crescer=()=>{ campoAnd.style.height="auto";
+    const crescer=()=>{
+      if(campoAnd.closest(".an-esc") && CSS.supports("field-sizing", "content")){ campoAnd.style.height=""; return folgaComposer(); }   // F1391 · cresce pelo CSS
+      campoAnd.style.height="auto";
       campoAnd.style.height=Math.min(campoAnd.scrollHeight, celular()?110:220)+"px";
       campoAnd.style.overflowY = campoAnd.scrollHeight>campoAnd.clientHeight ? "auto" : "hidden";
       folgaComposer(); };
-    campoAnd.onkeydown=e=>{
+    if(!campoAnd.closest(".an-esc")) campoAnd.onkeydown=e=>{   // F1391 · no campo único, o Enter é do componente
       if(e.key==="Enter" && !e.shiftKey){ e.preventDefault();
         document.querySelector(".escrever button[onclick^='novoAndamento']").click(); }
     };
@@ -28111,7 +28070,7 @@ function pintarFicha(){
     const cxEsc = campoAnd.closest(".escrever");
     if(cxEsc){
       const abrirEsc = ()=>{ if(!cxEsc.classList.contains("esc-aberto")){
-        cxEsc.classList.add("esc-aberto");
+        cxEsc.classList.add("esc-aberto","escrevendo");
         if(campoAnd.dataset.dica) campoAnd.placeholder = campoAnd.dataset.dica;   // F260 · a dica longa só com o quadro aberto
         setTimeout(()=>{
           folgaComposer();
@@ -28125,8 +28084,8 @@ function pintarFicha(){
           }
         },0); } };
       const fecharEsc = ()=>{
-        if(campoAnd.value.trim() || cxEsc.contains(document.activeElement)) return;
-        cxEsc.classList.remove("esc-aberto");
+        if(campoAnd.value.trim() || cxEsc.contains(document.activeElement) || cxEsc.classList.contains("modo-tf")) return;
+        cxEsc.classList.remove("esc-aberto","escrevendo"); if(cxEsc.classList.contains("esc-mais-on")) escMais(false);
         campoAnd.placeholder = "Escrever no caso…";
         // as caixas que a barra abriu vão junto: sozinhas na tela, sem o botão
         // que as fecha (ele mora na barra), viravam painéis órfãos
@@ -28145,6 +28104,7 @@ function pintarFicha(){
       // 150ms: tempo de o clique terminar (mouseup + click) antes de decidir
       cxEsc.addEventListener("focusout", ()=>setTimeout(fecharEsc, 150));
       // F182 · a frase "Ao registrar" acompanha cada clique e cada letra
+      cxEsc.addEventListener("click", e=>{ const b = e.target.closest("[data-pc]"); if(b) pclPaAcao(cxEsc, b, b.dataset.pc); });   // F1391
       ["click","input","change"].forEach(ev=>cxEsc.addEventListener(ev, ()=>setTimeout(pintarFrase)));
       pintarFrase();
     }
@@ -28163,7 +28123,7 @@ function pintarFicha(){
       const rasc=lerRascunho(kAtual.id);
       if(rasc && !campoAnd.value){
         campoAnd.value=rasc;
-        if(cxEsc) cxEsc.classList.add("esc-aberto");   // com texto, as ferramentas ficam à mão
+        if(cxEsc) cxEsc.classList.add("esc-aberto","escrevendo");   // com texto, as ferramentas ficam à mão
         pintarPrazoDoTexto(kAtual); pintarSugestoes(kAtual);
       }
       verDescartar(); crescer();
@@ -48023,7 +47983,7 @@ function criarPrazoDaEtapa(casoId){
   setTimeout(()=>{
     const ck = document.getElementById("and-prazo-ck"), cat = document.getElementById("and-cat"), de = document.getElementById("and-de"), tx = document.getElementById("and-texto");
     if(!ck || !cat || !de) return aviso("Abra o caso no Escritório para criar o prazo");
-    tx?.closest(".escrever")?.classList.add("esc-aberto");
+    escMais(true);
     ck.checked = true; pzToggle(ck);
     cat.value = s.item.id; de.value = s.de; aplicarCatalogoPrazo("and"); pzxPintar();
     if(tx){ if(!tx.value.trim()) tx.value = `${s.item.rot}.`; tx.focus(); tx.scrollIntoView({block:"center"}); }
@@ -50482,7 +50442,7 @@ function composerCaso(k){
     : TIPOS_ANOTACAO.map(([ch,rot])=>
           `<button class="tipo-ch" data-tipoand="${ch}" onclick="escolherTipoAnotacao('${ch}')">${esc(rot)}</button>`).join(""));
   // F247 · os dois gestos que mais se escreviam à mão, em um clique
-  const area = `<textarea id="and-texto" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso" ${v10?"data-v12":"data-dica"}="Escreva o andamento…  a data pode vir no texto: “verificar em 24/08” — ou clique num tipo acima e preencha as lacunas"></textarea>`;
+  const area = `<textarea id="and-texto" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso" data-dica="Escreva o andamento…  a data pode vir no texto: “verificar em 24/08” — ou clique num tipo acima e preencha as lacunas"></textarea>`;
   // o id tf-box é a chave da TRAVA: é por ele que novoAndamento sabe que
   // precisa exigir responsável e data. Renomear sem manter o id já derrubou
   // a obrigatoriedade uma vez.
@@ -50574,9 +50534,12 @@ function composerCaso(k){
         + `<button class="esc-pill btn-rap tf-dt" id="tf-escolher" onclick="tfEscolherData(this)" title="escolher a data no calendário">Escolher</button>
         <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">
         <button class="esc-pill btn-rap tf-dt" data-tfd="sem" onclick="tfDia('sem',this)" title="anotar sem data de retorno">sem data</button>`;
+  // F1391 · o campo é o do painel lateral (Paulo, 21.12.2026): Anotar ao lado, + Tarefa com Quem faz e Quando; o que só o caso tem fica no Mais
+  const pa = v10 && pclPa(k, _escPa), tf = v10 && pclGrava() && pa.modo==="tf";
   const escrever = v10
-    ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12">
-      ${area}${encerrado ? "" : botaoGravarCaso(k)}
+    ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12 pa-sec${tf ? " modo-tf esc-aberto escrevendo" : ""}">
+      ${anEscrever(tf ? "O que fazer" : "Escrever no caso", `id="and-texto"`, `onclick="novoAndamento('${k.id}')"`, tf ? "Criar tarefa" : "", encerrado ? "" : botaoGravarCaso(k))}
+      ${!pclGrava() ? "" : pclPaOp(pa, `<button type="button" class="esp-it esc-mais-bt" aria-expanded="false" aria-controls="tf-box" onclick="escMais()" title="Tipo, prazo fatal, outra providência, retorno em aberto, anexo, Sem resposta e Pedir ao cliente">Mais</button>`)}
       <div class="esc-barra" id="tf-box">
         <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
         <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
@@ -50586,9 +50549,7 @@ function composerCaso(k){
           <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
         <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
-        <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Próximo passo · Prazo</span></div>
-          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
+        <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}</div>
       </div>
       <div id="and-prazo-chip"></div>
       ${caixas}
@@ -52325,7 +52286,7 @@ function armarResposta(andId){
   const inp=document.getElementById("and-texto");
   document.getElementById("resp-chip")?.remove();
   if(inp){
-    inp.insertAdjacentHTML("beforebegin",
+    (inp.closest(".an-esc")||inp).insertAdjacentHTML("beforebegin",
       `<div id="resp-chip" class="meio-sub" style="border-left:3px solid var(--azul);padding:2px 8px;margin-bottom:4px">
         ↩ respondendo a “${esc(String((a&&a.texto)||"comentário").slice(0,80))}${a&&a.texto&&a.texto.length>80?"…":""}”
         <button class="btn-mini" onclick="desarmarResposta()" title="cancelar a resposta">✕</button></div>`);
@@ -56503,7 +56464,7 @@ function folgaComposer(){
   // campo aberto e cobria os botões que o próprio aviso manda usar
   const av=document.getElementById("aviso");
   if(av) av.style.bottom = (noCel && esc && document.getElementById("app").classList.contains("detalhe-aberto"))
-    ? (esc.offsetHeight + 16) + "px" : "";
+    ? (innerHeight - esc.getBoundingClientRect().top + 8) + "px" : "";   // do topo do campo: abaixo dele ainda há a barra do celular
 }
 // girar o aparelho, abrir o teclado ou cruzar os 760px muda tudo isto: sem
 // recalcular, a folga do celular ficava presa na ficha do computador (até
@@ -56708,7 +56669,7 @@ function pzxPintar(){
 }
 // F182 · o Prazo fatal do compositor novo é uma chave que abre o quadro da data
 function pzToggle(ck){
-  const pnl = document.getElementById("esc-pnl-pz"); if(pnl) pnl.hidden = !ck.checked;
+  const pnl = document.getElementById("esc-pnl-pz"); if(pnl){ pnl.hidden = !ck.checked; if(ck.checked) pnl.scrollIntoView({block:"nearest"}); }
   ck.closest(".esc-tg")?.classList.toggle("on", ck.checked);
   const d = document.getElementById("and-prazo-data");
   if(ck.checked && d && prazoDetectado && !d.value) d.value = prazoDetectado;
@@ -56740,8 +56701,18 @@ function fraseRegistro(){
   return p.join(", ");
 }
 function pintarFrase(){
-  const el = document.getElementById("esc-frase");
-  if(el) el.innerHTML = `${document.querySelector("#esc-pnl-tf .tf-eq") ? "Ao anotar" : "Ao registrar"}: <b>${esc(fraseRegistro())}</b>`;
+  const el = document.getElementById("esc-frase"); if(!el || el.closest(".modo-tf")) return;
+  const f = fraseRegistro();   // F1391 · a anotação simples não diz nada, como no painel lateral
+  el.innerHTML = f==="anota no Escritório" ? "" : `Ao anotar: <b>${esc(f)}</b>`;
+}
+// F1391 · "Mais" do campo do caso: Tipo, Prazo fatal, Providência, retorno, anexo e os gestos de um clique; + Tarefa e Mais não abrem juntos
+function escMais(on){
+  const cx = document.querySelector(".escrever"), b = cx && cx.querySelector(".esc-mais-bt"); if(!cx) return;
+  if(on===undefined) on = !cx.classList.contains("esc-mais-on");
+  cx.classList.toggle("esc-mais-on", on); if(on) cx.classList.add("esc-aberto","escrevendo");
+  if(b){ b.classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); }
+  if(on && cx.classList.contains("modo-tf")){ _escPa.pa.modo = "nota"; pclPaPintar(cx); }
+  folgaComposer();
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)
 function proxDiaUtil(iso){
@@ -57149,6 +57120,7 @@ async function novoAndamento(casoUnico){
   if(!inp.value.trim()){ aviso("Escreva a anotação"); return inp.focus(); }
   const kAlvo=D.casoPorId.get(casoId);
   if(kAlvo && kAlvo.fase==="encerrado" && !honAbertoNoCaso(kAlvo)) return aviso("✔ Processo encerrado — reabra pelo ↺ reabrir, no alto do caso, para comentar");   // F236 · com honorário aberto, a cobrança se anota
+  const cx = inp.closest(".escrever.modo-tf"); if(cx && kAlvo) return pclCriarTarefa(cx, kAlvo, inp, inp.value.trim());   // F1391 · + Tarefa, como no painel lateral
   // F1224 · anotação simples: sem data lida do texto; a atribuição da recepção entra para hoje na lista de quem faz
   if(soAnotacao()){ tfQuem = tfAtrMudou && Array.isArray(tfQuem) ? tfQuem : [];   /* a pré-seleção de quem escreve não conta */ tfNatureza = tfQuem.length ? "compromisso" : null; tfData = tfQuem.length ? hoje() : null; prazoDetectado = null; }
   const capE = soAnotacao() ? {estrela:capturaDoTexto(inp.value).estrela} : capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
@@ -70791,10 +70763,10 @@ function anConta(ks){
 // ── o campo de escrever ─────────────────────────────────────────────────
 // F1390 · o mesmo em toda tela com anotação: uma linha que cresce com o texto e o botão ao lado; Enter grava e Shift+Enter quebra a
 // linha. ta e bt são os atributos da tela (id, oninput; onclick, data-…); as opções da tela ficam abaixo do campo
-const anEscrever = (ph, ta, bt, rot) => `<div class="an-esc"><textarea rows="1" placeholder="${ph}…" aria-label="${ph}" ${ta}></textarea><button type="button" class="btn-mini forte" ${bt}>${rot||"Anotar"}</button></div>`;
+const anEscrever = (ph, ta, bt, rot, meio) => `<div class="an-esc"><textarea rows="1" placeholder="${ph}…" aria-label="${ph}" ${ta}></textarea>${meio||""}<button type="button" class="btn-mini forte${meio==null ? "" : " esc-reg"}" ${bt}>${rot||"Anotar"}</button></div>`;
 document.addEventListener("keydown", e=>{
   if(e.key!=="Enter" || e.shiftKey || e.isComposing || !e.target.matches || !e.target.matches(".an-esc textarea")) return;
-  e.preventDefault(); const b = e.target.nextElementSibling; if(!e.repeat && !b.disabled) b.click();
+  e.preventDefault(); const b = e.target.closest(".an-esc").querySelector(".btn-mini"); if(!e.repeat && !b.disabled) b.click();
 });
 // navegador sem field-sizing (iPhone antigo): a altura acompanha o texto por aqui
 if(!CSS.supports("field-sizing", "content")) document.addEventListener("input", e=>{ if(e.target.matches && e.target.matches(".an-esc textarea")) autoAltura(e.target); });

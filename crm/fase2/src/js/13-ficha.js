@@ -819,11 +819,13 @@ function pintarFicha(){
     // décima terceira linha o texto ficava escondido E sem rolagem — não dava
     // para reler o começo do próprio relato. Aqui o overflow é decidido pela
     // altura EFETIVA, então vale para qualquer teto, em qualquer tela.
-    const crescer=()=>{ campoAnd.style.height="auto";
+    const crescer=()=>{
+      if(campoAnd.closest(".an-esc") && CSS.supports("field-sizing", "content")){ campoAnd.style.height=""; return folgaComposer(); }   // F1391 · cresce pelo CSS
+      campoAnd.style.height="auto";
       campoAnd.style.height=Math.min(campoAnd.scrollHeight, celular()?110:220)+"px";
       campoAnd.style.overflowY = campoAnd.scrollHeight>campoAnd.clientHeight ? "auto" : "hidden";
       folgaComposer(); };
-    campoAnd.onkeydown=e=>{
+    if(!campoAnd.closest(".an-esc")) campoAnd.onkeydown=e=>{   // F1391 · no campo único, o Enter é do componente
       if(e.key==="Enter" && !e.shiftKey){ e.preventDefault();
         document.querySelector(".escrever button[onclick^='novoAndamento']").click(); }
     };
@@ -835,7 +837,7 @@ function pintarFicha(){
     const cxEsc = campoAnd.closest(".escrever");
     if(cxEsc){
       const abrirEsc = ()=>{ if(!cxEsc.classList.contains("esc-aberto")){
-        cxEsc.classList.add("esc-aberto");
+        cxEsc.classList.add("esc-aberto","escrevendo");
         if(campoAnd.dataset.dica) campoAnd.placeholder = campoAnd.dataset.dica;   // F260 · a dica longa só com o quadro aberto
         setTimeout(()=>{
           folgaComposer();
@@ -849,8 +851,8 @@ function pintarFicha(){
           }
         },0); } };
       const fecharEsc = ()=>{
-        if(campoAnd.value.trim() || cxEsc.contains(document.activeElement)) return;
-        cxEsc.classList.remove("esc-aberto");
+        if(campoAnd.value.trim() || cxEsc.contains(document.activeElement) || cxEsc.classList.contains("modo-tf")) return;
+        cxEsc.classList.remove("esc-aberto","escrevendo"); if(cxEsc.classList.contains("esc-mais-on")) escMais(false);
         campoAnd.placeholder = "Escrever no caso…";
         // as caixas que a barra abriu vão junto: sozinhas na tela, sem o botão
         // que as fecha (ele mora na barra), viravam painéis órfãos
@@ -869,6 +871,7 @@ function pintarFicha(){
       // 150ms: tempo de o clique terminar (mouseup + click) antes de decidir
       cxEsc.addEventListener("focusout", ()=>setTimeout(fecharEsc, 150));
       // F182 · a frase "Ao registrar" acompanha cada clique e cada letra
+      cxEsc.addEventListener("click", e=>{ const b = e.target.closest("[data-pc]"); if(b) pclPaAcao(cxEsc, b, b.dataset.pc); });   // F1391
       ["click","input","change"].forEach(ev=>cxEsc.addEventListener(ev, ()=>setTimeout(pintarFrase)));
       pintarFrase();
     }
@@ -887,7 +890,7 @@ function pintarFicha(){
       const rasc=lerRascunho(kAtual.id);
       if(rasc && !campoAnd.value){
         campoAnd.value=rasc;
-        if(cxEsc) cxEsc.classList.add("esc-aberto");   // com texto, as ferramentas ficam à mão
+        if(cxEsc) cxEsc.classList.add("esc-aberto","escrevendo");   // com texto, as ferramentas ficam à mão
         pintarPrazoDoTexto(kAtual); pintarSugestoes(kAtual);
       }
       verDescartar(); crescer();

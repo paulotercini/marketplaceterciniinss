@@ -140,7 +140,7 @@ const conf = (nome, v, extra) => { ok.push([nome, !!v]); console.log((v ? "PASSO
   const abrirCaso = async (aba = 2) => { await p.evaluate(async ([c, k, aba]) => { if (typeof sairModoAtendimento === "function" && _atendAberto && _atendAberto.has(c)) await sairModoAtendimento(c, true);
     await abrirFicha(c); fecharCaixa && fecharCaixa(); casoSel = k; abaAtiva = aba; subAba = "escritorio"; repintarFicha(); }, [CLI, PRE, aba]); await espera(400); };
   await abrirCaso();
-  await p.click("#and-texto");
+  await p.click("#and-texto"); await p.click(".esc-mais-bt");   // F1391
   await p.waitForSelector(".esc-tg-pz");
   await p.evaluate(() => { const t = document.getElementById("and-texto"); t.value = "Exigência do INSS: juntar a certidão de casamento."; t.dispatchEvent(new Event("input", { bubbles: true })); });
   await p.click(".esc-tg-pz");

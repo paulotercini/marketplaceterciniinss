@@ -120,8 +120,8 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   // F1373 · na ficha do celular os flutuantes recolhem no ⋯; a coluna vale depois de aberta
   if (await p.$eval("#fab-juntos", e => getComputedStyle(e).display !== "none").catch(() => false)) { await p.tap("#fab-juntos"); await p.waitForTimeout(300); }
   { const cf = colunaOk(await FABS(), false); conf("na ficha, agenda e ✎ no mesmo eixo, 8 px entre eles, e o \"?\" na altura do ✎ (F307)", cf.ok) || console.log(JSON.stringify(cf)); }
-  await p.tap("#and-texto"); await p.waitForTimeout(300);
-  conf("tocado, o campo mostra os tipos", (await p.$$eval(".esc-tgs > *", a => a.filter(e => e.offsetParent).length)) > 2);
+  await p.tap("#and-texto"); await p.waitForTimeout(300); await p.tap(".esc-mais-bt"); await p.waitForTimeout(200);   // F1391
+  conf("tocado o Mais, o campo mostra os tipos", (await p.$$eval(".esc-tgs > *", a => a.filter(e => e.offsetParent).length)) > 2);
   // F303 · a linha do Meu Dia no celular: data, nome, espécie e lista, prazo fatal e os botões do lado
   const linha = await p.evaluate(([cid, kid]) => {
     const d = document.createElement("div"); d.id = "f303"; document.body.appendChild(d);

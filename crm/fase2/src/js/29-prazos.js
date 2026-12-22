@@ -122,7 +122,7 @@ function composerCaso(k){
     : TIPOS_ANOTACAO.map(([ch,rot])=>
           `<button class="tipo-ch" data-tipoand="${ch}" onclick="escolherTipoAnotacao('${ch}')">${esc(rot)}</button>`).join(""));
   // F247 · os dois gestos que mais se escreviam à mão, em um clique
-  const area = `<textarea id="and-texto" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso" ${v10?"data-v12":"data-dica"}="Escreva o andamento…  a data pode vir no texto: “verificar em 24/08” — ou clique num tipo acima e preencha as lacunas"></textarea>`;
+  const area = `<textarea id="and-texto" rows="2" placeholder="Escrever no caso…" aria-label="Escrever no caso" data-dica="Escreva o andamento…  a data pode vir no texto: “verificar em 24/08” — ou clique num tipo acima e preencha as lacunas"></textarea>`;
   // o id tf-box é a chave da TRAVA: é por ele que novoAndamento sabe que
   // precisa exigir responsável e data. Renomear sem manter o id já derrubou
   // a obrigatoriedade uma vez.
@@ -214,9 +214,12 @@ function composerCaso(k){
         + `<button class="esc-pill btn-rap tf-dt" id="tf-escolher" onclick="tfEscolherData(this)" title="escolher a data no calendário">Escolher</button>
         <input type="date" class="tf-data" id="tf-data" style="display:none" onchange="tfDia(this.value,this)">
         <button class="esc-pill btn-rap tf-dt" data-tfd="sem" onclick="tfDia('sem',this)" title="anotar sem data de retorno">sem data</button>`;
+  // F1391 · o campo é o do painel lateral (Paulo, 21.12.2026): Anotar ao lado, + Tarefa com Quem faz e Quando; o que só o caso tem fica no Mais
+  const pa = v10 && pclPa(k, _escPa), tf = v10 && pclGrava() && pa.modo==="tf";
   const escrever = v10
-    ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12">
-      ${area}${encerrado ? "" : botaoGravarCaso(k)}
+    ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12 pa-sec${tf ? " modo-tf esc-aberto escrevendo" : ""}">
+      ${anEscrever(tf ? "O que fazer" : "Escrever no caso", `id="and-texto"`, `onclick="novoAndamento('${k.id}')"`, tf ? "Criar tarefa" : "", encerrado ? "" : botaoGravarCaso(k))}
+      ${!pclGrava() ? "" : pclPaOp(pa, `<button type="button" class="esp-it esc-mais-bt" aria-expanded="false" aria-controls="tf-box" onclick="escMais()" title="Tipo, prazo fatal, outra providência, retorno em aberto, anexo, Sem resposta e Pedir ao cliente">Mais</button>`)}
       <div class="esc-barra" id="tf-box">
         <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos, importante">⋯<span class="sr-only"> mais</span></button></div>
         <div class="esc-pnl esc-pnl-tf" id="esc-pnl-tf">
@@ -226,9 +229,7 @@ function composerCaso(k){
           <label class="tf-rep-apos" title="conta da conclusão, e não da data da tarefa"><input type="checkbox" id="tf-rep-apos"> depois de concluir</label><span class="rotulo-rap">Revisa</span>${seletorRevisor("tf-rev")}</span></details></div>
         <div id="esc-provs" class="esc-provs"></div>
         ${listaDe(k)!=="🗓 Tarefas com Prazo" ? painelPrazoEscrever(k) : ""}
-        <div class="esc-linha esc-fim"><span class="esc-frase" id="esc-frase"></span>
-          <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}<span class="esc-dica" aria-hidden="true">Atribuição · Próximo passo · Prazo</span></div>
-          <button class="esc-reg" onclick="novoAndamento('${k.id}')">Anotar</button></div>
+        <div class="tipo-fila" id="tipo-fila">${umClique}${sugBt}</div>
       </div>
       <div id="and-prazo-chip"></div>
       ${caixas}

@@ -190,7 +190,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // ── 5. o campo de escrever ───────────────────────────────────────────────
   await abrir(2, kA1.id);
-  await p.click("#and-texto");
+  await p.click("#and-texto"); await p.click(".esc-mais-bt");   // F1391
   await p.waitForSelector(".esc-tg-pz");
   await p.evaluate(() => { const t = document.getElementById("and-texto"); t.value = "Recorrer ao CRPS."; t.dispatchEvent(new Event("input", { bubbles: true })); });
   await p.click(".esc-tg-pz");

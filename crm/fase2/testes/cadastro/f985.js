@@ -145,7 +145,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("F990 · a providência grava como resposta da anotação, com tarefa e data próprias", !!mae && /• Pedir prontuário/.test(mae.texto) && !!filha && filha.responde_a === mae.id && !!tarP && tarP.lembrar_em === iso(5) && tarP.colaborador_id === PAULO);
   // F1259 · linha Próximo passo do Escrever: com retorno aberto, Manter (padrão) não mexe; Concluir dá baixa; data nova conclui e cria
   await p.evaluate(() => abrirFicha(clienteAberto)); await p.waitForTimeout(500);
-  await p.click("#and-texto"); await p.waitForTimeout(200);
+  await p.click("#and-texto"); await p.click(".esc-mais-bt"); await p.waitForTimeout(200);   // F1391
   const abertasAntes = await p.evaluate(k => retornoDaLinha(k).map(t => t.id), k1.id);
   conf("F1259 · o Escrever mostra o retorno aberto com Manter (aceso) e Concluir", abertasAntes.length > 0
     && await p.locator(".esc-passo").isVisible() && await p.locator('.esc-passo-bt[data-passo="manter"].on').count() === 1
