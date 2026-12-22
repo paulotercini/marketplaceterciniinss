@@ -120,6 +120,34 @@ const FOTOS = process.env.FOTOS;
       ["mesma letra na lista", m => !m.lista || m.lista === M.lista], ["título Anotações", m => m.titulos.some(t => /^Anota(ções|ção rápida)/.test(t)) || m.convite === "Escrever no atendimento…"]])
       { const x = fora(f); conf(`${nome}: ${q}${x.length ? " · fora: " + x.map(n => n + " " + JSON.stringify(telas[n])).join(" | ").slice(0, 400) : ""}`, !x.length); }
     conf(`${nome}: o campo tem ${cel ? "44 px e letra de 16 px (o iPhone não amplia a tela)" : "32 px"}`, M.campo.startsWith(cel ? "44 16px" : "32 14px"));
+    // F1391 · o campo ABERTO do caso é o do painel lateral (Paulo, 21.12.2026): mesmos controles, medidas e ordem, com e sem + Tarefa; a mais, o microfone e o Mais
+    const toca = async l => { await l.scrollIntoViewIfNeeded(); cel ? await l.tap() : await l.click(); await p.waitForTimeout(250); };
+    const aberto = sel => p.locator(sel).evaluate(r => [...r.querySelectorAll(":scope > .an-esc textarea, button, .pcl-rot, .pa-res, input")].filter(e => e.offsetParent && !e.closest(".pa-lista") && !e.matches(".esc-mais-bt,.esc-grav") && (e.tagName !== "SPAN" || e.innerText.trim()))
+      .map(e => { const S = getComputedStyle(e), R = e.getBoundingClientRect(); return [e.tagName, e.placeholder || e.innerText.trim(), e.matches(".pa-res") ? "" : Math.round(R.height), S.fontSize, S.fontWeight, S.color, S.backgroundColor, S.borderTopLeftRadius, S.borderTopWidth, S.paddingLeft].join(" "); }));
+    const PN = "#pcli .pa-sec", CS = ".escrever.esc-v12", ver = async (qual, sel) => { const r = {};
+      await toca(p.locator(sel + " .an-esc textarea")); r.escrevendo = await aberto(sel); if(FOTOS) await p.locator(sel).screenshot({ path: path.join(FOTOS, `${nome}-aberto-${qual}.png`) });
+      await toca(p.locator(sel + " [data-pc=pa-modo]")); await toca(p.locator(sel + " .pcl-seg button").nth(1)); await toca(p.locator(sel + " [data-pc=pa-dia]").nth(1)); r.tarefa = await aberto(sel); if(FOTOS) await p.locator(sel).screenshot({ path: path.join(FOTOS, `${nome}-tarefa-${qual}.png`) }); return r; };
+    await p.evaluate(() => typeof fecharPrazo === "function" && fecharPrazo()); await p.evaluate(cid => { fecharFicha(false); const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = cid; document.body.appendChild(el); abrirPainelCli(el); }, c1b.id); await p.waitForTimeout(900);
+    const noPainel = await ver("painel", PN); await p.evaluate(() => fecharPainelCli());
+    await p.evaluate(async ([c, k]) => { await abrirFicha(c); casoSel = k; abaAtiva = 2; if(celular()) celGradeIr?.("esc"); repintarFicha(); }, [c1b.id, k1b.id]); await p.waitForTimeout(900);
+    const noCaso = await ver("caso", CS);
+    for(const m of ["escrevendo", "tarefa"]){ const x = noCaso[m].filter((l, i) => l !== noPainel[m][i]), y = noPainel[m].filter((l, i) => l !== noCaso[m][i]);
+      conf(`${nome}: caso com o campo aberto (${m === "tarefa" ? "+ Tarefa" : "escrevendo"}) igual ao painel lateral, ${noPainel[m].length} controles${x.length || y.length ? " · caso: " + x.join(" | ").slice(0, 300) + " · painel: " + y.join(" | ").slice(0, 300) : ""}`, noPainel[m].length > 2 && !x.length && !y.length); }
+    // o + Tarefa grava a tarefa de quem foi marcado, na data marcada, uma vez, e o campo volta à anotação
+    const nT = T.andamento_tarefas.length, nA = T.andamentos.length; await p.locator("#and-texto").fill("Juntar o laudo do caso");
+    if(cel) await toca(p.locator(CS + " .esc-reg")); else { await p.locator("#and-texto").press("Enter"); } await p.waitForTimeout(900);
+    const tn = T.andamento_tarefas.slice(nT);
+    conf(`${nome}: no caso, + Tarefa grava uma anotação e as tarefas de quem foi marcado, com a data (${tn.length})`, T.andamentos.length === nA + 1 && T.andamentos.at(-1).texto === "Juntar o laudo do caso" && tn.length > 0 && tn.every(t => t.andamento_id === T.andamentos.at(-1).id && t.lembrar_em > iso(0) && t.caminho === "escrever"));
+    conf(`${nome}: depois de gravar, o campo volta à anotação e vazio`, await p.evaluate(() => { const c = document.querySelector(".escrever.esc-v12"), t = document.getElementById("and-texto"); return !c.classList.contains("modo-tf") && !t.value && /^Escrever/.test(t.placeholder) && !lerRascunho(casoSel); }));
+    // o que só o caso tem abre no Mais, e o que foi marcado continua dito ao lado dos botões mesmo com o Mais fechado
+    await toca(p.locator("#and-texto")); conf(`${nome}: aberto o campo, as opções do caso ficam no Mais`, !await p.locator("#tf-box").isVisible() && !(await p.locator("#esc-frase").innerText()).trim());
+    await toca(p.locator(CS + " .esc-mais-bt")); conf(`${nome}: Mais abre Tipo, + Providência e + Prazo fatal`, await p.locator("#tf-box .tipo-mais > summary").isVisible() && await p.locator("#tf-box .esc-tg-pz").isVisible() && await p.locator("#tf-box .tipo-sr").isVisible());
+    if(FOTOS) await p.locator(CS).screenshot({ path: path.join(FOTOS, `${nome}-mais-caso.png`) });
+    await toca(p.locator("#tf-box .tipo-mais > summary")); if(FOTOS) await p.screenshot({ path: path.join(FOTOS, `${nome}-tipo-caso.png`) });
+    conf(`${nome}: o menu Tipo abre inteiro, sem corte`, await p.evaluate(() => { const its = [...document.querySelectorAll("#tf-box .tipo-mais .tl-mais-menu button")].filter(b => b.offsetParent); return its.length > 2 && its.every(b => { b.scrollIntoView({ block: "nearest" }); const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t === b || b.contains(t); }); }));
+    await toca(p.locator("#tf-box .tipo-mais > summary"));
+    await toca(p.locator("#tf-box .esc-tg-pz")); if(FOTOS) await p.screenshot({ path: path.join(FOTOS, `${nome}-fatal-caso.png`) }); await toca(p.locator(CS + " .esc-mais-bt")); conf(`${nome}: prazo fatal marcado aparece na frase com o Mais fechado`, !await p.locator("#tf-box").isVisible() && /prazo fatal/.test(await p.locator("#esc-frase").innerText()));
+    await toca(p.locator(CS + " .esc-mais-bt")); await toca(p.locator("#tf-box .esc-tg-pz")); await toca(p.locator(CS + " [data-pc=pa-modo]")); conf(`${nome}: + Tarefa fecha o Mais`, !await p.locator("#tf-box").isVisible() && await p.locator(CS + " .pa-tf-op").isVisible()); await toca(p.locator(CS + " [data-pc=pa-modo]"));
     if(!cel){
       // teclado: Shift+Enter quebra a linha e o campo cresce, Enter grava; vazio avisa; o texto entra na lista da própria tela
       const campo = r => p.locator(`${r} .an-esc textarea`).filter({ visible: true }).first(), lista = r => p.locator(`${r} .anots`).filter({ visible: true }).first();

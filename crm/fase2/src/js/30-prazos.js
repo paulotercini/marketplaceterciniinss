@@ -560,7 +560,7 @@ function armarResposta(andId){
   const inp=document.getElementById("and-texto");
   document.getElementById("resp-chip")?.remove();
   if(inp){
-    inp.insertAdjacentHTML("beforebegin",
+    (inp.closest(".an-esc")||inp).insertAdjacentHTML("beforebegin",
       `<div id="resp-chip" class="meio-sub" style="border-left:3px solid var(--azul);padding:2px 8px;margin-bottom:4px">
         ↩ respondendo a “${esc(String((a&&a.texto)||"comentário").slice(0,80))}${a&&a.texto&&a.texto.length>80?"…":""}”
         <button class="btn-mini" onclick="desarmarResposta()" title="cancelar a resposta">✕</button></div>`);

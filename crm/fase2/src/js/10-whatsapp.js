@@ -286,7 +286,7 @@ async function providenciaZap(){
   if(casoSel!==p.caso_id) return;
   setTimeout(()=>{
     const tx = document.getElementById("and-texto"); if(!tx) return aviso("Abra o caso no Escritório para registrar");
-    tx.closest(".escrever")?.classList.add("esc-aberto");
+    escMais(true);
     if(p.tipo==="prazo"){
       const ck = document.getElementById("and-prazo-ck"); if(!ck) return;
       ck.checked = true; pzToggle(ck);

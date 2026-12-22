@@ -421,7 +421,7 @@ function criarPrazoDaEtapa(casoId){
   setTimeout(()=>{
     const ck = document.getElementById("and-prazo-ck"), cat = document.getElementById("and-cat"), de = document.getElementById("and-de"), tx = document.getElementById("and-texto");
     if(!ck || !cat || !de) return aviso("Abra o caso no Escritório para criar o prazo");
-    tx?.closest(".escrever")?.classList.add("esc-aberto");
+    escMais(true);
     ck.checked = true; pzToggle(ck);
     cat.value = s.item.id; de.value = s.de; aplicarCatalogoPrazo("and"); pzxPintar();
     if(tx){ if(!tx.value.trim()) tx.value = `${s.item.rot}.`; tx.focus(); tx.scrollIntoView({block:"center"}); }

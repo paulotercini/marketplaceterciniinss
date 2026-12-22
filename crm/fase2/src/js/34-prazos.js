@@ -326,6 +326,7 @@ async function novoAndamento(casoUnico){
   if(!inp.value.trim()){ aviso("Escreva a anotação"); return inp.focus(); }
   const kAlvo=D.casoPorId.get(casoId);
   if(kAlvo && kAlvo.fase==="encerrado" && !honAbertoNoCaso(kAlvo)) return aviso("✔ Processo encerrado — reabra pelo ↺ reabrir, no alto do caso, para comentar");   // F236 · com honorário aberto, a cobrança se anota
+  const cx = inp.closest(".escrever.modo-tf"); if(cx && kAlvo) return pclCriarTarefa(cx, kAlvo, inp, inp.value.trim());   // F1391 · + Tarefa, como no painel lateral
   // F1224 · anotação simples: sem data lida do texto; a atribuição da recepção entra para hoje na lista de quem faz
   if(soAnotacao()){ tfQuem = tfAtrMudou && Array.isArray(tfQuem) ? tfQuem : [];   /* a pré-seleção de quem escreve não conta */ tfNatureza = tfQuem.length ? "compromisso" : null; tfData = tfQuem.length ? hoje() : null; prazoDetectado = null; }
   const capE = soAnotacao() ? {estrela:capturaDoTexto(inp.value).estrela} : capturaDoTexto(inp.value);   // F446 · o @ de quem faz e o * da estrela
