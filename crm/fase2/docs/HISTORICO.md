@@ -2164,3 +2164,11 @@ Pedido do Paulo (21.12, 23h01 a 23h28): Prazo e Atribuição no alto do painel l
 - Prazo fatal anotado apenas no caso: sem Reagendar e sem Concluir no cartão.
 - Reagendar e Concluir seguem ao To Do pela ponte. A atribuição não segue: a Microsoft não permite gravá-la, e a troca é repetida no To Do até 04/01/2027.
 - A saudação das 8h (F295) calava ou cobria o aviso "Uma gravação não foi feita" quando a falha ocorria na abertura do CRM; deixou de contar como resposta e aguarda o erro sair da tela. Prova em `f1294.js`.
+
+## F1393 · v16.35 · Aviso "Veio do To Do" e a atribuição do To Do sem data (22.12.2026)
+
+Pergunta do Paulo (22.12, 0h22): a tarefa criada da data do To Do não tem conteúdo próprio; deve constar que veio do To Do e que é necessário ler as anotações.
+
+- O cartão "Tarefa aberta · To Do" exibe "Veio do To Do. Leia todas as anotações.". O texto do cartão é a última anotação da equipe, que nem sempre é a providência a cumprir. A tarefa criada no CRM não recebe o aviso.
+- Caso atribuído no To Do e sem data: a atribuição havia saído do painel no F1392. Volta como cartão cinza "Atribuição · To Do" sob a última anotação, com Alterar e Definir prazo, em toda tela do componente. Não conta como tarefa aberta nem oferece Concluir, porque a data retirada do To Do equivale a concluir (Paulo, 14.12).
+- Desfazer o Reagendar ou o Concluir recarrega as tarefas do caso: o cartão da anotação permanecia com a data desfeita até a ficha ser reaberta.

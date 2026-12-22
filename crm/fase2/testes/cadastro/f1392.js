@@ -37,6 +37,7 @@ const B = novo("Cliente Teste So Data", { prazo: iso(3), todo_prazo: iso(3), tod
 and(B.k, -3, "Ok", { autor_id: AMANDA, responde_a: T.andamentos[T.andamentos.length - 1].id }); and(B.k, -1, "INSS · em análise", { autor_id: ROBO });
 const F = novo("Cliente Teste Fatal", { prazo: iso(5), todo_prazo: iso(9), todo_task_id: "tt3" }, PAULO); and(F.k, -4, `[PRAZO ${br(5).replace(/\//g, ".")}] Recurso`);
 const N = novo("Cliente Teste Sem Anotacao", { prazo: iso(4), todo_prazo: iso(4), todo_task_id: "tt4" }, PAULO);
+const S = novo("Cliente Teste So Atribuicao", { prazo: null, todo_prazo: null, todo_task_id: "tt5" }, AMANDA); and(S.k, -4, "Aguardar o alvara");
 const C = novo("Cliente Teste Sem Nada", {}); and(C.k, -4, "Primeiro contato");
 const V = novo("Cliente Teste Vencido", { prazo: iso(-2) }, PAULO); tarefa(and(V.k, -9, "Tarefa ja concluida"), AMANDA, iso(-5), { concluida_em: ts(-5) });
 
@@ -63,7 +64,7 @@ const FOTOS = process.env.FOTOS;
     const painel = async (x, foto) => { await p.evaluate(cid => { document.getElementById("pcli")?.remove(); const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = cid; document.body.appendChild(el); abrirPainelCli(el); }, x.c.id);
       await pn.waitFor(); await p.waitForTimeout(800); if(FOTOS && foto) await pn.screenshot({ path: path.join(FOTOS, `${nome}-${foto}.png`) }); };
     const cartoes = async () => (await pn.locator("section.pcl-cx").evaluateAll(e => e.map(x => x.classList.contains("pcl-cab") ? "Cliente" : (x.querySelector("h3")?.innerText || "?").trim().split(/\s/)[0]))).join("|");
-    for(const [x, foto] of [[A, "com-tarefa"], [B, "so-data"], [C, "sem-nada"], [V, "vencido"], [N, "sem-anotacao"]]){ await painel(x, foto); const c = await cartoes();
+    for(const [x, foto] of [[A, "com-tarefa"], [B, "so-data"], [S, "so-atribuicao"], [C, "sem-nada"], [V, "vencido"], [N, "sem-anotacao"]]){ await painel(x, foto); const c = await cartoes();
       conf(`${nome} · ${foto}: Cliente, Arquivos e Anotações, iguais em todos os casos (${c})`, c === "Cliente|Arquivos|Anotações" && await pn.locator(".pcl-para").count() === 0); }
     // caso sem data: o + Tarefa dá a data e o responsável
     await painel(C); await pn.locator(".pa-sec textarea").first().click(); await pn.locator(".pa-sec textarea").first().fill("Pedir a certidão"); await pn.locator('.pa-sec [data-pc="pa-modo"]').first().click();
@@ -76,7 +77,7 @@ const FOTOS = process.env.FOTOS;
     const toca = async (l, ms = 900) => { await l.click(); await p.waitForTimeout(ms); };
     const nada = T.andamento_tarefas.length;
     await painel(B); let tx = await cartao.first().innerText();
-    conf(`${nome} · a data do To Do é uma tarefa na última anotação da equipe, com a resposta dentro`, await cartao.count() === 1 && /Tarefa aberta · To Do/.test(tx) && tx.includes("Aguardar a carta") && tx.includes("Ok") && tx.includes(`Prazo até ${dm(3)}`) && await cartao.locator('.an-m .an-avm[title^="Amanda"]').count() === 1);
+    conf(`${nome} · a data do To Do é uma tarefa na última anotação da equipe, com a resposta dentro`, await cartao.count() === 1 && /Tarefa aberta · To Do/.test(tx) && tx.includes("Veio do To Do. Leia todas as anotações.") && tx.includes("Aguardar a carta") && tx.includes("Ok") && tx.includes(`Prazo até ${dm(3)}`) && await cartao.locator('.an-m .an-avm[title^="Amanda"]').count() === 1);
     await toca(cartao.locator('[data-a="quem"]'), 100); if(FOTOS) await pn.screenshot({ path: path.join(FOTOS, `${nome}-atribuir.png`) });
     await toca(cartao.locator(`[data-a="para"][data-p="${PAULO}"]`)); const duas = quemB();
     await toca(cartao.locator(`[data-a="para"][data-p="${AMANDA}"]`));
@@ -93,14 +94,25 @@ const FOTOS = process.env.FOTOS;
     conf(`${nome} · Concluir com próximo passo leva a mesma tarefa à data nova`, kB().prazo > iso(25) && await cartao.count() === 1 && T.andamentos.some(x => x.caso_id === B.k.id && x.texto === "✔ Concluído"));
     await toca(cartao.locator('[data-a="concluir"]'), 300); await p.locator("#modal [data-pcm=resultado]").fill("Carta conferida"); await toca(p.locator("#modal button", { hasText: "Concluir" }).last());
     conf(`${nome} · Concluir sem próximo passo tira a data, e a tarefa sai antes da ponte`, kB().prazo === null && kB().ronda.despacho.concluido === true && kB().todo_prazo === iso(3) && await cartao.count() === 0 && T.andamentos.some(x => x.texto === "✔ Carta conferida" && x.responde_a === ori.id));
+    await toca(p.locator("#aviso button, .aviso button", { hasText: "Desfazer" }).first());
+    conf(`${nome} · Desfazer a conclusão devolve a data e o cartão`, !!kB().prazo && await cartao.count() === 1);
     conf(`${nome} · nada foi gravado como tarefa no banco`, T.andamento_tarefas.length === nada);
     await painel(F, "fatal"); const ct = await cartao.allInnerTexts(), todoF = cartao.filter({ hasText: "To Do" });
     conf(`${nome} · com prazo fatal no caso, a data do To Do não oferece Reagendar nem Concluir`, ct.length === 2 && await todoF.locator('[data-a="concluir"],[data-a="reagendar"]').count() === 0);
+    // F1393 · atribuído no To Do e sem data: alterável, sem contar como tarefa aberta
+    const kS = T.casos.find(x => x.id === S.k.id), quemS = () => T.atribuicoes.filter(x => x.caso_id === S.k.id).map(x => x.colaborador_id).sort().join();
+    await painel(S); tx = await cartao.first().innerText();
+    conf(`${nome} · atribuição sem data: cartão sob a anotação, sem aviso, Concluir nem conta de tarefa aberta`, await cartao.count() === 1 && /Atribuição · To Do/.test(tx) && tx.includes("Sem prazo") && !/Veio do To Do|Concluir|Responder/.test(tx) && !/tarefa aberta/i.test(await pn.locator(".pa-sec").innerText()) && await pn.locator('.an-lks [data-a="responder"]').count() === 1);
+    await toca(cartao.locator('[data-a="quem"]'), 100); await toca(cartao.locator(`[data-a="para"][data-p="${PAULO}"]`)); await toca(cartao.locator(`[data-a="para"][data-p="${AMANDA}"]`));
+    conf(`${nome} · Alterar troca a pessoa no caso sem data`, quemS() === PAULO);
+    await toca(cartao.locator('[data-a="reagendar"]'), 100); await toca(cartao.locator('[data-a="data"]', { hasText: "+7 dias" }));
+    conf(`${nome} · Definir prazo grava a data do caso e abre a tarefa do To Do`, kS.prazo > iso(5) && /Tarefa aberta · To Do/.test(await cartao.first().innerText()) && T.andamento_tarefas.length === nada);
+    await toca(p.locator("#aviso button, .aviso button", { hasText: "Desfazer" }).first()); conf(`${nome} · Desfazer retira a data, no banco e no cartão`, !kS.prazo && (await cartao.allInnerTexts()).join().includes("Sem prazo"));
     // tarefa do CRM: o mesmo Alterar
-    await painel(A); await toca(cartao.locator('[data-a="quem"]'), 100); await toca(cartao.locator(`[data-a="para"][data-p="${PAULO}"]`));
+    await painel(A); conf(`${nome} · o aviso do To Do não aparece na tarefa do CRM`, !/Veio do To Do/.test(await pn.innerText())); await toca(cartao.locator('[data-a="quem"]'), 100); await toca(cartao.locator(`[data-a="para"][data-p="${PAULO}"]`));
     conf(`${nome} · Alterar vale também para a tarefa do CRM`, T.andamento_tarefas.filter(x => x.caso_id === A.k.id).map(x => x.colaborador_id).sort().join() === [PAULO, AMANDA].sort().join());
     Object.assign(kB(), { prazo: iso(3), ronda: {} }); T.andamentos.splice(0, T.andamentos.length, ...T.andamentos.filter(x => !(x.caso_id === B.k.id && /^✔ |Carta recebida/.test(x.texto))));
-    T.atribuicoes.splice(0, T.atribuicoes.length, ...T.atribuicoes.filter(x => x.caso_id !== B.k.id), { caso_id: B.k.id, colaborador_id: AMANDA });
+    T.atribuicoes.splice(0, T.atribuicoes.length, ...T.atribuicoes.filter(x => ![B.k.id, S.k.id].includes(x.caso_id)), { caso_id: S.k.id, colaborador_id: AMANDA }, { caso_id: B.k.id, colaborador_id: AMANDA });
     T.andamento_tarefas.splice(0, T.andamento_tarefas.length, ...T.andamento_tarefas.filter(x => !(x.caso_id === A.k.id && x.colaborador_id === PAULO)));
     await p.reload(); await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
     // a data do To Do continua no CRM sem o cartão do painel
