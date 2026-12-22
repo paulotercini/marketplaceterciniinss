@@ -12,6 +12,7 @@ const AN_DIAS = 3, AN_RESPS = 3, AN_CINZA = "#6B7070";
 const _AN = new Map();      // chave da lista -> {linhas:()=>[andamento], o}
 const _anLim = new Map();   // chave -> dias à vista (o "Ver mais" soma 10)
 const _anRas = new Map();   // campo Responder aberto -> texto; sobrevive ao redesenho da tela
+const _anReag = new Set();  // tarefas com o Reagendar aberto; sobrevive ao redesenho
 const _anQuem = new Set();  // tarefas com a troca de atribuição aberta; sobrevive ao redesenho
 const _anRows = new Map();  // id -> andamento à vista, para editar e apagar fora da ficha
 const _anAlvo = new Map();  // campo -> {id, caso}: "Responder" do ⋯ aponta o campo do bloco para uma das anotações do dia
@@ -218,9 +219,9 @@ function anTarefaAberta(t, n, o, comTexto){
     ${g && k ? `<div class="an-quem" role="group" aria-label="Atribuir a"${_anQuem.has(t.id) ? "" : " hidden"}>${pessoasQueFazem().map(c=>{ const on = t.para.includes(c.id);
       return `<button type="button" data-a="para" data-p="${c.id}" aria-pressed="${on}" aria-label="${esc(anPes(c.id).nome)}" title="${esc(anPes(c.id).nome)}"${on ? ` style="background:${esc(c.cor)};color:${anLum(c.cor)>.21 ? "#1b1f27" : "#fff"}"` : ""}>${esc(c.inicial||c.nome[0])}</button>`; }).join("")}</div>` : ""}
     ${anConversa(resto.concat(t.resps), n.em, o)}
-    ${nd ? `<div class="an-reag" hidden>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${anBt("outra", "Outra")}<input type="date" min="${hoje()}" aria-label="Outra data" hidden></div>` : ""}
+    ${nd ? `<div class="an-reag" data-p="${esc(t.prazo||"")}"${_anReag.has(t.id) ? "" : " hidden"}>${[["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+7 dias", maisDias(7)]].map(([r, d])=>anBt("data", r, "", ` data-d="${d}" title="${fmtBarra(d)}"`)).join("")}${_anReag.has(t.id) ? miniCal(hoje(), t.prazo) : ""}</div>` : ""}
     ${g && !t.sem ? anCampo(ch, o) : ""}
-    ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="false"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
+    ${g ? `<div class="an-ac">${nd ? anBt("reagendar", t.sem ? "Definir prazo" : "Reagendar", "", ` aria-expanded="${_anReag.has(t.id)}"`) : ""}${t.sem ? "" : anBt("responder", "Responder", "", _anRas.has(ch) ? " hidden" : "")}${conclui ? anBt("concluir", t.fatal ? "Cumprido" : "Concluir", "an-bt") : ""}</div>` : ""}
   </div>`;
 }
 // a tarefa concluída: uma linha cinza; o clique abre o histórico (criação, respostas, mudanças de data e conclusão)
@@ -361,7 +362,8 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Enter"){ e.preventDefault(); if(!e.repeat) c.querySelector("[data-a=enviar]").click(); }
   if(e.key==="Escape" && !e.target.value){ e.preventDefault(); e.stopImmediatePropagation(); anFecharCampo(c); }
 }, true);
-document.addEventListener("change", e=>{ const r = e.target.closest && e.target.closest(".an-reag"); if(r && e.target.value>=hoje()){ const t = r.closest(".an-tq"); anReagendar(t.dataset.caso, t.dataset.t, e.target.value); } });
+// F1399 · o calendário do próprio CRM no Reagendar: o campo de data do iPhone grava hoje ao abrir, antes da escolha
+document.addEventListener("click", e=>{ const m = e.target.closest && e.target.closest(".an-reag .mcal"), t = m && !m.onclick && m.closest(".an-tq"); if(t) ligarMiniCal(m, d=>anReagendar(t.dataset.caso, t.dataset.t, d)); }, true);
 // o histórico aberto traz do banco as mudanças de data da tarefa
 document.addEventListener("toggle", async e=>{
   const h = e.target; if(!h.matches || !h.matches("details.an-hist[open]") || h.dataset.lido) return; h.dataset.lido = "1";
@@ -381,6 +383,8 @@ async function anReagendar(casoId, id, d){
   if(!_TQ.has(casoId)) await tqCarregar(k);
   const r = ((_TQ.get(casoId)||{}).abertas||[]).find(x=>String(x.id)===String(id) || (x.ids||[]).includes(id)) || (anTarefas(k).find(t=>t.sem && t.id===id)||{}).r; if(!r) return;
   const antes = r.lembrar_em; let av = null;
+  if(antes===d) return aviso(`A tarefa já está para ${fmtBarra(d)}: escolha outra data`);
+  _anReag.delete(id);
   await extReagendar({_it: tqItem(k, r)}, d, ()=>tqApagarAviso(av));
   if(antes!==r.lembrar_em) av = tqAvisarAutor(k, r, `🗓 ${(eu.nome||"").split(" ")[0]} mudou a tarefa de ${(D.cliPorId.get(k.cliente_id)||{}).nome||"cliente"} de ${fmtBarra(antes)} para ${fmtBarra(d)}: ${String(r.desc||"").slice(0,120)}`);
   await tqCarregar(k); pcliMontar();
@@ -430,9 +434,9 @@ async function anClique(b, raiz){
   if(a==="resps"){ const c = b.parentElement; c.querySelectorAll(":scope>[hidden]").forEach(r=>r.hidden = false); c.querySelectorAll("[data-dup]").forEach(r=>r.remove()); b.remove(); return anMedir(raiz); }
   if(a==="anteriores" || a==="recolher"){ a==="recolher" ? _anLim.delete(ch) : _anLim.set(ch, (_anLim.get(ch) || o.dias) + 10); anPintar(ch); return raiz.querySelector(".an-pe button")?.focus({preventScroll:true}); }
   if(a==="buscar"){ b.disabled = true; b.textContent = "Carregando..."; return o.buscar(); }
-  if(a==="reagendar"){ const r = tq.querySelector(".an-reag"); r.hidden = !r.hidden; return b.setAttribute("aria-expanded", String(!r.hidden)); }
+  if(a==="reagendar"){ const id = tq.dataset.t, r = tq.querySelector(".an-reag"); r.hidden = !r.hidden; r.hidden ? _anReag.delete(id) : _anReag.add(id);
+    if(!r.hidden && !r.querySelector(".mcal")) r.insertAdjacentHTML("beforeend", miniCal(hoje(), r.dataset.p)); return b.setAttribute("aria-expanded", String(!r.hidden)); }
   if(a==="data") return anReagendar(tq.dataset.caso, tq.dataset.t, b.dataset.d);
-  if(a==="outra"){ const i = b.nextElementSibling; i.hidden = false; i.focus(); try{ i.showPicker(); }catch(e){} return; }
   if(a==="responder") return anAbrirCampo((tq || nota).querySelector(":scope>.an-campo"));
   // as ações sobre uma anotação ou tarefa
   const casoId = casa.dataset.caso, id = casa.dataset.id, k = D.casoPorId.get(casoId), row = _anRows.get(id);
