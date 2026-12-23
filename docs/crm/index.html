@@ -8629,7 +8629,7 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.41</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.42</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -28988,7 +28988,7 @@ function painelConferir(){
   const rascunho = (document.getElementById("conf-perg") || {}).value || "";
   const hora = o.hora ? o.hora.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) : "";
   const pend = o.estado === "conferindo" ? `<p class="conf-msg">Conferindo o que foi falado até aqui…</p>`
-    : o.erro ? `<p class="conf-msg conf-erro">A conferência falhou (${esc(o.erro)}). A gravação continua; toque em Conferir agora para tentar de novo.</p>`
+    : o.erro ? `<p class="conf-msg conf-erro">A conferência não saiu: ${esc(o.erro)}. A gravação continua; toque em Conferir agora para tentar de novo.</p>`
     : !o.pend ? "" : !o.pend.length ? `<p class="conf-msg">Nada pendente até aqui.</p>`
     : `<ul>${o.pend.map((l, i)=>{ const m = String(l).match(/^(Perguntar|Pedir|Conferir):\s*(.*)$/) || [null, "", l];
         // F1363 · o "Pedir:" entra em Documentos a pedir com um toque
@@ -29020,7 +29020,7 @@ async function transcreverAtendimento(){
       }
       if(!textos.length) throw new Error("nenhuma fala reconhecida na gravação");
       const texto = textos.join("\n"), r2 = await post("", JSON.stringify({texto}), "application/json").catch(()=>({}));
-      d = {texto, minutos: Math.max(1, Math.round(seg / 60)), falantes: fal, resumo: r2.resumo};
+      d = {texto, minutos: Math.max(1, Math.round(seg / 60)), falantes: fal, resumo: r2.resumo, falha_resumo: r2.falha_resumo || (r2.resumo ? "" : r2.erro || "")};
     }
     if(!d.texto) throw new Error(d.erro || "nenhuma fala reconhecida na gravação");
     const dia = new Date(g.inicio).toLocaleDateString("pt-BR");
@@ -29034,6 +29034,8 @@ async function transcreverAtendimento(){
     // F1364 · os documentos do "Solicitei:" do resumo entram em Documentos a pedir
     if(gravou && d.resumo){ const n = await docsDoResumoGravar(atendCli || clienteAberto, d.resumo).catch(()=>0);
       if(n) aviso(`${n} ${n===1?"documento pedido entrou":"documentos pedidos entraram"} em Documentos a pedir`, false); }
+    // F1403 · sem resumo, diz o motivo; a transcrição ficou guardada e o Resumir dela refaz depois
+    if(gravou && !d.resumo) aviso(`O resumo não saiu (${d.falha_resumo || "a IA não respondeu"}). A transcrição foi guardada: em Transcrições de Atendimentos, abra e toque em Resumir`);
     if(!gravou){
       probParaNota(txt);
       aviso(document.getElementById("atend-nota") ? "Não gravei sozinho. A transcrição está no campo: toque em Anotar" : "Não gravei sozinho. A transcrição está na anotação rápida: grave");
@@ -29100,7 +29102,36 @@ function verTranscricao(id){
   const k = a.caso_id && D.casoPorId.get(a.caso_id), autor = (D.colPorId.get(a.autor_id)||{}).nome;
   caixa(`<h3 class="adr-h">${esc(a.nome||"Transcrição do atendimento")}</h3>
     <p class="meio-sub">${esc([k ? tituloCaso(k) : "", autor ? autor.split(" ")[0] : "", a.criado_em ? fmtTS(a.criado_em) : ""].filter(Boolean).join(" · "))}</p>
+    ${a.andamento_id || notaDaTranscricao(a) ? `<p><button type="button" class="adr-bt" onclick="resumirTranscricao('${a.id}')">Resumir</button> <small class="meio-sub">refaz o resumo desta transcrição e o põe na anotação do atendimento</small></p>` : ""}
     <div class="transc-txt">${esc(a.texto||"")}</div>`);
+}
+// F1403 · o resumo que não saiu (saldo da API, IA fora) se refaz pelo texto guardado, sem gravar de novo
+function notaDaTranscricao(a){
+  const c = D.cliPorId.get(a.cliente_id);
+  return ((c && c.campos && c.campos.atendimento) || []).find(n=>(n.anexos||[]).some(x=>x.id===a.id)) || null;
+}
+async function resumirTranscricao(id){
+  const a = (D.anexos||[]).find(x=>x.id===id), c = a && D.cliPorId.get(a.cliente_id); if(!a || !c) return;
+  const texto = String(a.texto||"").replace(/^Transcrição do atendimento[^\n]*\n+/, "");
+  aviso("Resumindo a transcrição…", false);
+  let d; try{ d = await postAtend("", JSON.stringify({texto}), "application/json"); }
+  catch(e){ return aviso("O resumo não saiu (" + String(e.message||e).slice(0,120) + ")"); }
+  if(!d.resumo) return aviso(`O resumo não saiu (${d.falha_resumo || "a IA não respondeu"})`);
+  const n = notaDaTranscricao(a);
+  try{
+    if(n){
+      const campos = {...c.campos, atendimento:c.campos.atendimento.map(x=>x===n ? {...x, texto:d.resumo} : x)};
+      await api(`/rest/v1/clientes?id=eq.${c.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({campos})});
+      c.campos = campos;
+    } else {
+      await api(`/rest/v1/andamentos?id=eq.${a.andamento_id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({texto:d.resumo})});
+      const and = (D._andsFicha||[]).find(x=>x.id===a.andamento_id); if(and) and.texto = d.resumo;
+    }
+  }catch(e){ return aviso("O resumo saiu, mas não gravou. Tente de novo"); }
+  fecharCaixa();
+  aviso("Resumo gravado na anotação do atendimento", false);
+  if(clienteAberto === c.id) repintarFicha();
+  docsDoResumoGravar(c.id, d.resumo).catch(()=>0);
 }
 function caixaTranscricoes(c){
   const ts = (D.anexos||[]).filter(a=>a.cliente_id===c.id && a.origem==="transcricao")
