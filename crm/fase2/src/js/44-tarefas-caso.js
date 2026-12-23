@@ -344,7 +344,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const pv = pedirPc("Nova tarefa", `<p class="tj-org td-de">${a ? `Da anotação de ${esc(((au||{}).nome||"Equipe").split(" ")[0])}, ${fmtBarra(dataSP(a.criado_em)).slice(0,5)}` : "Sem anotação: a tarefa vira a anotação do caso"}</p>
     <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(p0 && p0.oque || (a ? tqDaAnotacao({andamentos:a}) : ""))}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
     <div class="tj-lin td-mods">${TD_MODELOS.map(m=>`<button type="button" class="tj-pl" onclick="const i=document.querySelector('[data-pcm=oque]');i.value=this.textContent;i.focus();tdFrase()">${m}</button>`).join("")}</div>
-    <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked":""} onchange="tdFrase()">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
+    <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked data-pad":""} onchange="tdQuem(this)">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
     <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
       <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required${fora ? "" : " hidden"} aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
     <details class="tj-mais"><summary>Mais</summary><div class="tj-lin">
@@ -426,16 +426,22 @@ function tdDiaEscolhido(i){
   const b = [...document.querySelectorAll("#modal .td-dia")].find(x=>x.dataset.d===i.value);
   tdDiaMarcar(b || document.querySelector("#modal .tj-outra")); tdFrase();
 }
+// F1402 · o primeiro toque em outra pessoa troca a pré-marcada (como atribuir no To Do); depois disso, cada toque soma ou tira
+function tdQuem(i){
+  const g = i.closest(".tq-quem");
+  if(g && !g.dataset.mexeu){ g.dataset.mexeu = "1"; if(i.checked && !i.hasAttribute("data-pad")) g.querySelectorAll("[data-pcm=quem][data-pad]").forEach(x=>{ x.checked = false; }); }
+  tdFrase();
+}
 // a frase que diz o que vai acontecer: "Amanda faz amanhã, sex 18/12, e recebe o aviso agora."
 function tdFrase(){
   const el = document.querySelector(".td-frase"); if(!el) return;
   const quem = [...document.querySelectorAll("[data-pcm=quem]:checked")].map(i=>D.colPorId.get(i.value)).filter(Boolean);
   const d = (document.querySelector("[data-pcm=data]")||{}).value;
   if(!quem.length) return el.textContent = "Marque quem faz.";
-  const nomes = quem.map(c=>c.id===eu.id ? "Você" : c.nome.split(" ")[0]), outros = quem.filter(c=>c.id!==eu.id).length;
+  const nomes = quem.map((c, i)=>c.id===eu.id ? (i ? "você" : "Você") : c.nome.split(" ")[0]), fora = quem.filter(c=>c.id!==eu.id), outros = fora.length;
   const n = d ? Math.round((new Date(d+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
   const quando = n===null ? "" : n===0 ? " hoje" : ` ${n===1 ? "amanhã, " : ""}${tdSem(d)} ${fmtBarra(d).slice(0,5)}`;
-  el.textContent = `${nomes.join(" e ")} ${nomes.length>1 ? "fazem" : "faz"}${quando}${outros ? ` e recebe${outros>1 ? "m" : ""} aviso agora` : ""}.`;
+  el.textContent = `${nomes.join(" e ")} ${nomes.length>1 ? "fazem" : "faz"}${quando}${!outros ? "" : outros===quem.length ? ` e recebe${outros>1 ? "m" : ""} aviso agora` : `; ${fora.map(c=>c.nome.split(" ")[0]).join(" e ")} recebe${outros>1 ? "m" : ""} aviso agora`}.`;
 }
 // o painel da tarefa a partir da linha do cartão ou do selo da anotação
 async function tqAbrirTarefa(casoId, tid){

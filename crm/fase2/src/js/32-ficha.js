@@ -113,7 +113,7 @@ async function salvarManualNovidade(casoId, nup){
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
       texto:`🔎 CRPS (consulta manual) — ${txt}`})}).catch(()=>{});
   plim();
-  aviso("Andamento registrado", false);
+  aviso("Anotado no caso", false);
   abrirFicha(clienteAberto);
 }
 

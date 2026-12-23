@@ -347,8 +347,8 @@ function avisoDas8(agora = agoraSP()){
   if(!ehDiaUtilEscritorio(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   if(document.querySelector("#aviso.on.erro")) return null;   // o erro à vista não é coberto; a saudação sai na próxima conferência
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj && !cienteHoje(i)).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
-  const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
+  const txt = `${nH ? `${nH} para hoje` : "nada vence hoje"}${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   const antes = _ultimoAviso;
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false); _ultimoAviso = antes;   // a saudação não conta como resposta a uma gravação recusada (falhaGravacao)
