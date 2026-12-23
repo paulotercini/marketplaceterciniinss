@@ -32,10 +32,12 @@ Citação de tema, súmula ou julgado vinda dos pareceres permanece [NÃO CONFIR
 **Gatilhos.** Apenas os que dispararam, uma linha cada, ou nada.
 **Notas.** Tabela com conselheiro, nota média e o ponto decisivo do parecer.
 **Divergência que permanece.** O argumento vencido mais forte e por que perdeu.
-**Próximo passo.** Uma única providência, o responsável e o prazo em unidade concreta.
+**Próximo passo.** Uma única providência, o responsável, o prazo em unidade concreta e a skill do plugin que redige o ato, quando houver ato.
 **Condição de reversão.** O fato que, se surgir, muda o veredito.
 
 Quando o veredito depender de ponto jurídico que nenhum parecer verificou, consulte você mesmo os MCPs.
+
+Se a sessão devolver o relatório do decisor simulado com previsão de derrota, reexamine a via uma única vez. Mantenha a recomendação apenas se o que mudaria o resultado estiver ao alcance do escritório antes do prazo, e inclua essa providência no próximo passo.
 
 ## Consulta obrigatória aos MCPs
 
