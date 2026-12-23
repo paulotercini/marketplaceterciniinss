@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F1243 · vagas e bloqueios por período',
+  VERSAO: 'F1404 · Marcos e Amanda abertos em 2027',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -39,6 +39,10 @@ const CONFIG = {
   // F-recesso · ordem do Paulo (03.12.2026): último atendimento em 23/12/2026; recesso de 24/12 a 03/01 e 2027 fechado até nova ordem.
   // Todo dia a partir desta data fica bloqueado para os três (IA, Agendar, lista de espera e Agenda). Para reabrir, troque a data ou use ''.
   FECHADO_DESDE: '2026-12-24',
+  // F1404 · nova ordem do Paulo (23.12.2026): o Dr. Marcos e a Dra. Amanda voltam a atender a partir desta data, pela equipe no CRM.
+  // O robô do WhatsApp (IA, lista de espera, confirmação) também oferece (Paulo, 23.12.2026); REABERTO_ROBO: false volta a fechar só para ele.
+  REABERTO: { marcos: '2027-01-04', amanda: '2027-01-04' },
+  REABERTO_ROBO: true,
   // dia inteiro nestas agendas bloqueia o dia de quem está na lista
   CALENDARIOS_BLOQUEIO_DIA_INTEIRO: [
     { id: 'e83gr2c3gb344uo2nkll6geaac@group.calendar.google.com', quem: ['paulo'] },                    // Férias
@@ -226,9 +230,14 @@ function proximosDias_(prof, n, desde) {
   return res;
 }
 
-function fechado_(data) { return !!CONFIG.FECHADO_DESDE && String(data) >= CONFIG.FECHADO_DESDE; }
-function diaBloqueado_(data, prof) {
-  if (fechado_(data)) return true;
+function ehRobo_(user) { return !!user && /rob[oô]/i.test(String(user.nome || '')); }
+function fechado_(data, prof, user) {
+  if (!CONFIG.FECHADO_DESDE || String(data) < CONFIG.FECHADO_DESDE) return false;
+  const reabre = prof && (CONFIG.REABERTO || {})[prof.id];
+  return !(reabre && String(data) >= reabre && user && (CONFIG.REABERTO_ROBO || !ehRobo_(user)));
+}
+function diaBloqueado_(data, prof, user) {
+  if (fechado_(data, prof, user)) return true;
   const timeMin = dt_(data, '00:00').toISOString();
   const timeMax = dt_(data, '23:59').toISOString();
   return CONFIG.CALENDARIOS_BLOQUEIO_DIA_INTEIRO.some(c => {
@@ -281,9 +290,9 @@ function eventosDoPeriodo_(datas) {
   return porDia;
 }
 /** F250g · as datas bloqueadas (férias, feriado) do profissional no período, uma consulta por agenda de bloqueio. */
-function bloqueadosDoPeriodo_(prof, datas) {
+function bloqueadosDoPeriodo_(prof, datas, user) {
   const set = {};
-  datas.forEach(d => { if (fechado_(d)) set[d] = true; });
+  datas.forEach(d => { if (fechado_(d, prof, user)) set[d] = true; });
   if (!datas.length) return set;
   const timeMin = dt_(datas[0], '00:00').toISOString(), timeMax = dt_(datas[datas.length - 1], '23:59').toISOString();
   CONFIG.CALENDARIOS_BLOQUEIO_DIA_INTEIRO.forEach(c => {
@@ -374,7 +383,7 @@ function disponibilidade_(user, r) {
   const doPeriodo = eventosDoPeriodo_(todas);
   const datas = todas.filter(d => programadas.indexOf(d) >= 0 ||
     eventosDoProfissional_(doPeriodo[d] || [], prof).some(ev => ehAtendimento_(ev) && contaPara_(ev, prof)));
-  const bloq = bloqueadosDoPeriodo_(prof, datas);
+  const bloq = bloqueadosDoPeriodo_(prof, datas, user);
   const dias = datas.map(data => {
     const base = { data, diaSemana: diaSemana_(data), limite: prof.limite, foraDoPrograma: programadas.indexOf(data) < 0 };
     if (bloq[data] && !base.foraDoPrograma) {
@@ -435,7 +444,7 @@ function agendar_(user, r) {
   const livre = r.foraDaVaga === true && !r.eventoId;
   // F1176 · qualquer colaborador agenda fora das vagas (pedido do Paulo, 10.12.2026)
   if (!livre && !atendeNoDia_(prof, r.data)) throw erro_('PARAMETRO', prof.nome + ' não atende nesta data.');
-  if (!livre && diaBloqueado_(r.data, prof)) throw erro_('DIA_BLOQUEADO', 'Data bloqueada por feriado ou férias.');
+  if (!livre && diaBloqueado_(r.data, prof, user)) throw erro_('DIA_BLOQUEADO', 'Data bloqueada por feriado ou férias.');
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) throw erro_('OCUPADO', 'Sistema ocupado. Tente novamente em alguns segundos.');
@@ -662,7 +671,7 @@ function abrirVagas_(user, r) {
   if (alvo.length > 300) throw erro_('PARAMETRO', 'São mais de 300 vagas: divida o período.');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const porDia = eventosDoPeriodo_(datas), bloq = bloqueadosDoPeriodo_(prof, datas), ids = [];
+    const porDia = eventosDoPeriodo_(datas), bloq = bloqueadosDoPeriodo_(prof, datas, user), ids = [];
     let ocupadas = 0, bloqueadas = 0;
     alvo.forEach(v => {
       if (bloq[v.data]) { bloqueadas++; return; }
