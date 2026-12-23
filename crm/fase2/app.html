@@ -8637,7 +8637,7 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.43</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.44</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -28913,13 +28913,23 @@ function ouvirMicrofone(stream, rec){
   }, 500);
 }
 // o envio à função atendimento_transcricao, com a sessão renovada no 401
-async function postAtend(q, body, tipo){
+// F1406 · a resposta que não chega (23/12: a função respondeu em 25 s e a tela ficou em Transcrevendo) se corta no prazo e repete uma vez;
+// depois o botão volta a Repetir, com o áudio guardado no aparelho
+let ATEND_PRAZO_MS = 240000;   // a função para em 150 s; o resto é o envio do áudio
+async function postAtend(q, body, tipo, tentativa = 1){
   const url = CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/functions/v1/atendimento_transcricao";
-  const enviar = ()=>fetch(url + q, {method:"POST", body, headers:{apikey:CONFIG.ANON_KEY,
+  const ctl = new AbortController(), prazo = setTimeout(()=>ctl.abort(), ATEND_PRAZO_MS);
+  const enviar = ()=>fetch(url + q, {method:"POST", body, signal: ctl.signal, headers:{apikey:CONFIG.ANON_KEY,
     Authorization:"Bearer " + (sessao ? sessao.access_token : CONFIG.ANON_KEY), "Content-Type": tipo}});
-  let r = await enviar();
-  if(r.status === 401 && sessao && await renovar()) r = await enviar();
-  const d = await r.json().catch(()=>({}));
+  let r, d;
+  try{
+    r = await enviar();
+    if(r.status === 401 && sessao && await renovar()) r = await enviar();
+    d = await r.json().catch(e=>{ if(ctl.signal.aborted) throw e; return {}; });
+  }catch(e){
+    if(tentativa < 2) return postAtend(q, body, tipo, tentativa + 1);
+    throw new Error(ctl.signal.aborted ? "a resposta não chegou em " + Math.round(ATEND_PRAZO_MS / 60000) + " min" : "sem conexão com o servidor");
+  }finally{ clearTimeout(prazo); }
   if(!r.ok) throw new Error(d.erro || `erro ${r.status}`);
   return d;
 }
