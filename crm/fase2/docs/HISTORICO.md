@@ -2194,3 +2194,7 @@ Nova ordem do Paulo (23.12): a agenda de 2027 abre para o Dr. Marcos e a Dra. Am
 ## F1405 · Identificação: o clique no valor copia (23.12.2026, v16.43)
 
 Pedido do Paulo (23.12): "Na parte de identificação ao clicar em cima do telefone deve ser possível copiar. Isso pode fazer em todos os itens, pois ao lado tem o botão de editar". Antes, o clique no valor abria o editor, e o do telefone não fazia nada. Agora nome, representante, CPF, senha do Meu INSS, nascimento, sexo, estado civil, PIS/NIT, profissão, mãe, origem, telefones, endereço e parentes copiam no clique (`cadCop`, sobre o `data-cop` da casa), também no Principal do celular. Editar é pelo lápis ou pelo nome do campo (`cadEdita`); o campo vazio segue com "preencher". O CPF copia só os números, o nascimento em dd/mm/aaaa e o endereço numa linha com vírgulas. A cópia da senha continua em `credencial_vis`. Teste `f1405.js`.
+
+## F1406 · Ficha: transcrição que não termina ganha prazo e uma repetição (23.12.2026, v16.44)
+
+Falha real de 23/12 (18h18 e 18h26): a função `atendimento_transcricao` respondeu 200 em 25 s e 41 s ao áudio de 36,5 MB, mas a tela não recebeu a resposta e ficou em Transcrevendo, sem liberar o Gravar do atendimento seguinte; a terceira tentativa, depois de recarregar, gravou. `postAtend` passa a cortar o envio em 4 min (`ATEND_PRAZO_MS`), repete uma vez sozinho e, sem resposta, solta o botão em Repetir com o áudio guardado no aparelho. Teste f1406.js.
