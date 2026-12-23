@@ -5510,5 +5510,13 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
 .zp-pzd{padding:10px;border-top:1px solid var(--borda);background:var(--fundo)}
 .zp-pzd > .btn-mini{margin-top:8px}
 .zp-prazos .tq-it:has(+ .zp-pzd){background:var(--sist-f)}
+/* F1405 · Identificação: o clique no valor copia; o lápis (ou o nome do campo) edita */
+.cad-cop{cursor:copy;text-decoration:underline dotted var(--cinza-claro);text-underline-offset:3px}
+.cad-rep{cursor:auto}
+.cad-campo[onclick] > label{cursor:pointer}
+html[data-sem-cad] .cad-campo > label{cursor:default}
+.cad-campo .cad-lap{padding:4px}
+.app.celular .cad-cop{padding:8px 0}
+.app.celular .cad-campo[onclick] > label{min-height:44px}
 </style>
 </head>
