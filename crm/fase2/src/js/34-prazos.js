@@ -503,7 +503,7 @@ async function novoAndamento(casoUnico){
       aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
     } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
   }
-  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou
+  else aviso((prot?"Anotado no caso · protocolo guardado na ficha":"Anotado no caso")+sufixoDocs+lembrou
     +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
 }

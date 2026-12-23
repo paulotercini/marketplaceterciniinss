@@ -8629,7 +8629,7 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.40</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.41</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -11409,7 +11409,7 @@ function quantosVencidos(){
 function quantosNoMeuDia(){
   if(temaV10()){ const hj=hoje();
     // F236 · o que a tela da pessoa mostra: os itens dela de hoje e o que ELA pôs no dia
-    return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj).length : 0)
+    return (mdMostraVence() ? itensAgenda(eu.id).filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length : 0)   // F1402 · conta o que a lista mostra
       + new Set((D.meudia||[]).filter(m=>m.colaborador_id===eu.id).map(m=>m.caso_id).filter(id=>D.casoPorId.get(id))).size; }
   const casosDia = (D.meudia||[]).filter(m=>m.caso_id)
     .map(m=>D.casoPorId.get(m.caso_id)).filter(Boolean);
@@ -14470,7 +14470,8 @@ function pclPaPintar(p){
 async function pclPaAcao(p, b, a){
   const pa = pclPaDe(p);
   if(a==="pa-modo"){ if(!pa) return; pa.modo = pa.modo==="tf" ? "nota" : "tf"; pclPaPintar(p); return p.querySelector(".an-esc textarea")?.focus(); }
-  if(a==="pa-quem"){ if(!pa) return; const id = b.dataset.id; pa.quem = pa.quem.includes(id) ? pa.quem.filter(x=>x!==id) : [...pa.quem, id]; return pclPaPintar(p); }
+  if(a==="pa-quem"){ if(!pa) return; const id = b.dataset.id, prim = !pa.mexeu; pa.mexeu = true;   // F1402 · o primeiro toque em outra pessoa troca a pré-marcada
+    pa.quem = pa.quem.includes(id) ? pa.quem.filter(x=>x!==id) : prim ? [id] : [...pa.quem, id]; return pclPaPintar(p); }
   if(a==="pa-dia"){ if(!pa) return; pa.data = b.dataset.data; const i = p.querySelector(".pa-data"); if(i){ i.hidden = true; i.value = pa.data; } return pclPaPintar(p); }
   if(a==="pa-outra"){ const i = p.querySelector(".pa-data"); if(!i) return; i.hidden = false; i.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(i.value) && i.value>=hoje()){ pa.data = i.value; pclPaPintar(p); } };
     i.focus(); if(i.showPicker) try{ i.showPicker(); }catch(e){} return; }
@@ -19131,8 +19132,8 @@ function avisoDas8(agora = agoraSP()){
   if(!ehDiaUtilEscritorio(hj) || agora.toTimeString().slice(0,5) < "08:00" || ler("crm_aviso8")===hj) return null;
   if(document.querySelector("#aviso.on.erro")) return null;   // o erro à vista não é coberto; a saudação sai na próxima conferência
   guardar("crm_aviso8", hj);
-  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj && !cienteHoje(i)).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
-  const txt = `${nH} para hoje${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
+  const its = itensAgenda(eu.id), nH = its.filter(i=>i.data===hj && contaNoDia(i, hj) && !cienteHoje(i)).length, nV = its.filter(i=>i.data<hj && contaNoDia(i, hj)).length;
+  const txt = `${nH ? `${nH} para hoje` : "nada vence hoje"}${nV ? ` e ${nV} ${nV===1?"vencida":"vencidas"}` : ""}`;
   const h = agora.getHours();
   const antes = _ultimoAviso;
   aviso(`☀️ ${h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite"}. Meu Dia: ${txt}`, false); _ultimoAviso = antes;   // a saudação não conta como resposta a uma gravação recusada (falhaGravacao)
@@ -54475,7 +54476,7 @@ async function salvarManualNovidade(casoId, nup){
     body:JSON.stringify({caso_id:k.id, autor_id:eu.id,
       texto:`🔎 CRPS (consulta manual) — ${txt}`})}).catch(()=>{});
   plim();
-  aviso("Andamento registrado", false);
+  aviso("Anotado no caso", false);
   abrirFicha(clienteAberto);
 }
 
@@ -57457,7 +57458,7 @@ async function novoAndamento(casoUnico){
       aviso(`🩺 Agendado: ${nomes} — 💡 criei no checklist: agendar atendimento presencial antes${sufixoDocs}`);
     } else aviso(`🩺 Agendado automaticamente: ${nomes}!${sufixoDocs}`);
   }
-  else aviso((prot?"Andamento registrado — protocolo 📄 guardado na ficha":"Andamento registrado no caso")+sufixoDocs+lembrou
+  else aviso((prot?"Anotado no caso · protocolo guardado na ficha":"Anotado no caso")+sufixoDocs+lembrou
     +(passoFeito?` · retorno anterior concluído (Desfazer em Prazos e tarefas, ver concluídas)`:""));
   abrirFicha(clienteAberto);
 }
@@ -68548,7 +68549,7 @@ async function tarefaDaAnotacao(casoId, andId, a0, p0){
   const pv = pedirPc("Nova tarefa", `<p class="tj-org td-de">${a ? `Da anotação de ${esc(((au||{}).nome||"Equipe").split(" ")[0])}, ${fmtBarra(dataSP(a.criado_em)).slice(0,5)}` : "Sem anotação: a tarefa vira a anotação do caso"}</p>
     <label class="tj-campo"><span class="tj-rot">O que fazer</span><input type="text" data-pcm="oque" maxlength="160" required autofocus data-enter-ok value="${esc(p0 && p0.oque || (a ? tqDaAnotacao({andamentos:a}) : ""))}" placeholder="ex.: pedir CNIS atualizado" oninput="tdFrase()"></label>
     <div class="tj-lin td-mods">${TD_MODELOS.map(m=>`<button type="button" class="tj-pl" onclick="const i=document.querySelector('[data-pcm=oque]');i.value=this.textContent;i.focus();tdFrase()">${m}</button>`).join("")}</div>
-    <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked":""} onchange="tdFrase()">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
+    <div><span class="tj-rot">Quem faz</span><div class="tj-lin tq-quem" role="group" aria-label="Quem faz">${gente.map(co=>`<label class="tj-pl"><input type="checkbox" class="sr-only" data-pcm="quem" value="${co.id}"${co.id===pad?" checked data-pad":""} onchange="tdQuem(this)">${esc(co.nome.split(" ")[0])}</label>`).join("")}</div></div>
     <div><span class="tj-rot">Quando</span><div class="tj-lin" role="group" aria-label="Quando">${ops.map(([r,d])=>pl(r,d)).join("")}<button type="button" class="tj-pl tj-outra${fora ? " on" : ""}" aria-pressed="${fora}" onclick="tdOutra(this)">Escolher</button>
       <input type="date" class="tj-data" data-pcm="data" min="${hoje()}" value="${dia0}" required${fora ? "" : " hidden"} aria-label="Data da tarefa" onchange="tdDiaEscolhido(this)"></div></div>
     <details class="tj-mais"><summary>Mais</summary><div class="tj-lin">
@@ -68630,16 +68631,22 @@ function tdDiaEscolhido(i){
   const b = [...document.querySelectorAll("#modal .td-dia")].find(x=>x.dataset.d===i.value);
   tdDiaMarcar(b || document.querySelector("#modal .tj-outra")); tdFrase();
 }
+// F1402 · o primeiro toque em outra pessoa troca a pré-marcada (como atribuir no To Do); depois disso, cada toque soma ou tira
+function tdQuem(i){
+  const g = i.closest(".tq-quem");
+  if(g && !g.dataset.mexeu){ g.dataset.mexeu = "1"; if(i.checked && !i.hasAttribute("data-pad")) g.querySelectorAll("[data-pcm=quem][data-pad]").forEach(x=>{ x.checked = false; }); }
+  tdFrase();
+}
 // a frase que diz o que vai acontecer: "Amanda faz amanhã, sex 18/12, e recebe o aviso agora."
 function tdFrase(){
   const el = document.querySelector(".td-frase"); if(!el) return;
   const quem = [...document.querySelectorAll("[data-pcm=quem]:checked")].map(i=>D.colPorId.get(i.value)).filter(Boolean);
   const d = (document.querySelector("[data-pcm=data]")||{}).value;
   if(!quem.length) return el.textContent = "Marque quem faz.";
-  const nomes = quem.map(c=>c.id===eu.id ? "Você" : c.nome.split(" ")[0]), outros = quem.filter(c=>c.id!==eu.id).length;
+  const nomes = quem.map((c, i)=>c.id===eu.id ? (i ? "você" : "Você") : c.nome.split(" ")[0]), fora = quem.filter(c=>c.id!==eu.id), outros = fora.length;
   const n = d ? Math.round((new Date(d+"T12:00:00") - new Date(hoje()+"T12:00:00")) / 864e5) : null;
   const quando = n===null ? "" : n===0 ? " hoje" : ` ${n===1 ? "amanhã, " : ""}${tdSem(d)} ${fmtBarra(d).slice(0,5)}`;
-  el.textContent = `${nomes.join(" e ")} ${nomes.length>1 ? "fazem" : "faz"}${quando}${outros ? ` e recebe${outros>1 ? "m" : ""} aviso agora` : ""}.`;
+  el.textContent = `${nomes.join(" e ")} ${nomes.length>1 ? "fazem" : "faz"}${quando}${!outros ? "" : outros===quem.length ? ` e recebe${outros>1 ? "m" : ""} aviso agora` : `; ${fora.map(c=>c.nome.split(" ")[0]).join(" e ")} recebe${outros>1 ? "m" : ""} aviso agora`}.`;
 }
 // o painel da tarefa a partir da linha do cartão ou do selo da anotação
 async function tqAbrirTarefa(casoId, tid){

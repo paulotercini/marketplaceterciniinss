@@ -92,7 +92,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const av = await p.evaluate(() => { guardar("crm_aviso8", ""); const d = new Date(hoje() + "T08:05:00");
     const a = avisoDas8(d), b = avisoDas8(d), c0 = (guardar("crm_aviso8", ""), avisoDas8(new Date(hoje() + "T07:50:00")));
     return { a, b, c0, util: ehDiaUtil(hoje()) }; });
-  conf("às 8h avisa o Meu Dia uma vez, e antes das 8h não", av.util ? (/para hoje/.test(av.a) && av.b === null && av.c0 === null) : av.a === null);
+  conf("às 8h avisa o Meu Dia uma vez, e antes das 8h não", av.util ? (/para hoje|^nada vence hoje/.test(av.a) && av.b === null && av.c0 === null) : av.a === null);
 
   // 2b · F297 · a sincronização parada avisa o administrador uma vez por carimbo velho
   const sp = await p.evaluate(() => { const ago = m => new Date(Date.now() - m * 60000).toISOString();

@@ -1411,7 +1411,8 @@ function pclPaPintar(p){
 async function pclPaAcao(p, b, a){
   const pa = pclPaDe(p);
   if(a==="pa-modo"){ if(!pa) return; pa.modo = pa.modo==="tf" ? "nota" : "tf"; pclPaPintar(p); return p.querySelector(".an-esc textarea")?.focus(); }
-  if(a==="pa-quem"){ if(!pa) return; const id = b.dataset.id; pa.quem = pa.quem.includes(id) ? pa.quem.filter(x=>x!==id) : [...pa.quem, id]; return pclPaPintar(p); }
+  if(a==="pa-quem"){ if(!pa) return; const id = b.dataset.id, prim = !pa.mexeu; pa.mexeu = true;   // F1402 · o primeiro toque em outra pessoa troca a pré-marcada
+    pa.quem = pa.quem.includes(id) ? pa.quem.filter(x=>x!==id) : prim ? [id] : [...pa.quem, id]; return pclPaPintar(p); }
   if(a==="pa-dia"){ if(!pa) return; pa.data = b.dataset.data; const i = p.querySelector(".pa-data"); if(i){ i.hidden = true; i.value = pa.data; } return pclPaPintar(p); }
   if(a==="pa-outra"){ const i = p.querySelector(".pa-data"); if(!i) return; i.hidden = false; i.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(i.value) && i.value>=hoje()){ pa.data = i.value; pclPaPintar(p); } };
     i.focus(); if(i.showPicker) try{ i.showPicker(); }catch(e){} return; }

@@ -291,7 +291,10 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.click(".tj-outra"); await p.fill('[data-pcm="data"]', iso(3));
   const quemOpts = await p.$$eval('[data-pcm="quem"]', os => os.map(o => ({ v: o.value, s: o.checked })));
   conf("F1254 · Quem faz aceita várias pessoas e vem com quem cria marcado", quemOpts.length >= 2 && quemOpts.filter(o => o.s).length === 1);
-  for (const o of quemOpts.slice(0, 2)) if (!o.s) await p.locator("label.tj-pl", { has: p.locator(`[data-pcm="quem"][value="${o.v}"]`) }).click();
+  // F1402 · o primeiro clique em outra pessoa substitui quem vem marcado; o segundo, em quem saiu, soma
+  const plQ = v => p.locator("label.tj-pl", { has: p.locator(`[data-pcm="quem"][value="${v}"]`) });
+  const qOutro = quemOpts.slice(0, 2).find(o => !o.s), qPad = quemOpts.find(o => o.s);
+  await plQ(qOutro.v).click(); await plQ(qPad.v).click();
   await p.click("#pcm-ok");
   await p.waitForTimeout(900);
   const wTa = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos"), wTt = banco.escritas.find(x => x.m === "POST" && x.t === "andamento_tarefas");
