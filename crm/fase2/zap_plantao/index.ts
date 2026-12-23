@@ -535,11 +535,15 @@ export const AG_ESPERA = `\n\nLista de espera: ofereça somente quando consultar
 // F1061 · agenda de 2027 fechada (pedido do Paulo, 04.12.2026): vagas até 23/12 a todos; quem quer apenas 2027 entra na lista
 // Atendimento 2027 pela mesma ferramenta entrar_na_espera (com para_2027), sem mudar o agente do Console
 // shortcut: vale até 31/12/2026; ao abrir a agenda de 2027, apagar este bloco e o desvio em entrar_na_espera
-export const AVISO_2027 = "Agenda de 2027 ainda fechada: ofereça normalmente as vagas livres até 23/12/2026 a quem tiver interesse. " +
-  "Se a pessoa quiser ou precisar do atendimento somente em 2027, explique que o escritório está implantando um sistema novo e, em razão disso " +
-  "e do treinamento necessário, estará agendando somente no início de 2027, e pergunte se deseja que o nome fique anotado para o contato. " +
-  "Com o sim, chame entrar_na_espera com profissionais e observacao começando por \"2027\". Não ofereça data de 2027 nem prometa dia.";
-export const quer2027 = (i: Record<string, any>) => /^\s*2027/.test(String(i.observacao || "")) || (/^\d{4}-\d{2}-\d{2}$/.test(String(i.ate || "")) && String(i.ate) >= "2027-01-01");
+// F1404 · nova ordem do Paulo (23.12.2026): Dr. Marcos e Dra. Amanda abertos a partir de 04/01/2027, também pela IA; Dr. Paulo segue fechado em 2027
+export const AVISO_2027 = "Recesso de 24/12/2026 a 03/01/2027. O Dr. Marcos e a Dra. Amanda atendem a partir de 04/01/2027: ofereça normalmente as vagas devolvidas deles. " +
+  "A agenda de 2027 do Dr. Paulo ainda está fechada: se a pessoa quiser ou precisar do Dr. Paulo somente em 2027, explique que o escritório está implantando um sistema novo e, em razão disso " +
+  "e do treinamento necessário, estará agendando o Dr. Paulo somente no início de 2027, e pergunte se deseja que o nome fique anotado para o contato. " +
+  "Com o sim, chame entrar_na_espera com profissionais [\"paulo\"] e observacao começando por \"2027\". Não ofereça data de 2027 do Dr. Paulo nem prometa dia.";
+// a lista de espera de Marcos e Amanda com limite em 2027 é a lista comum; só o Dr. Paulo vai à lista Atendimento 2027 pela data
+export const quer2027 = (i: Record<string, any>) => /^\s*2027/.test(String(i.observacao || "")) ||
+  (/^\d{4}-\d{2}-\d{2}$/.test(String(i.ate || "")) && String(i.ate) >= "2027-01-01" &&
+    !(i.profissionais || []).some((p: string) => p === "marcos" || p === "amanda"));
 export const FER_ESPERA = {
   type: "custom", name: "entrar_na_espera",
   description: "Inclui na lista de espera da agenda quem pediu data mais cedo; o atendimento já agendado continua. O telefone sai da conversa.",
@@ -1668,7 +1672,7 @@ export function ferramentasDaConversa(conversa: string, chamar = agenda, banco =
       const t = tipo(c, i.tipo), para = t === "002" ? c.nome_ficha || c.nome_numero : null;
       const escreve = t === "001" && c.cliente_numero && quem ? { quem_escreve: quem } : {};
       const espera = await banco("agenda_espera_ligada", {}).catch(() => null) === true;   // F527
-      const em2026 = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) < "2027-01-01";   // F1061
+      const em2026 = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) < "2027-01-04";   // F1061, F1404 até o fim do recesso
       return { tipo: t, ...(em2026 ? { aviso_2027: AVISO_2027 } : {}), ...(para ? { para } : {}), ...escreve, ...(espera ? { espera: true } : {}), ...(tipos(c).length > 1 ? { aviso: `tipo 002 é para ${c.nome_numero || "a pessoa da ficha"}; para quem escreve ou outra pessoa, consulte com tipo 001` } : {}),
         vagas, atendimentos_marcados: ja.map(doMarcado) };
     },
