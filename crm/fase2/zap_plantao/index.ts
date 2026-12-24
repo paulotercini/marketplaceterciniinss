@@ -202,7 +202,8 @@ export type Contexto = {
   parceiro?: Atendente | null;   // F1211 · advogado que assumiu e deixou a IA responder: ela atua como assistente dele
   motor?: string; ma?: { agente: string | null; ambiente: string | null; versao: string | null };
   sessao?: { id: string; em: string; ate: string; v?: string } | null;
-  cliente: { nome: string; mesmo_telefone: boolean; casos: Caso[] } | null;
+  // F1448 · representante: o representante legal gravado na ficha (criança, curatelado); procurador não entra
+  cliente: { nome: string; mesmo_telefone: boolean; casos: Caso[]; representante?: { nome: string; qualidade?: string | null } | null } | null;
   andamentos?: { em: string; beneficio: string; texto: string }[];
   processos?: string[];   // F-NUMPROC · números dos processos abertos, só para o telefone principal da ficha
   anotacoes?: { em: string; beneficio: string; texto: string }[];   // F895 · uso interno
@@ -718,6 +719,15 @@ export function nomeDeTratamento(contato?: string | null, cliente?: string | nul
   // sem relação cadastrada: o nome da ficha só quando o contato não indica outra pessoa; na dúvida, nome nenhum
   return !String(contato || "").trim() || pri(contato) === pri(cliente) ? pri(cliente) : "";
 }
+// F1448 · ficha com representante legal e contato sem relação cadastrada: contato com o nome do representante, ou sem nome próprio,
+// é ele quem se trata pelo nome; o curatelado adulto pode escrever do próprio telefone, e então não se usa nome
+export function tratamentoDe(x: Pick<Contexto, "contato" | "relacao" | "cliente">) {
+  const r = x.relacao ? null : x.cliente?.representante;
+  if (!r?.nome) return nomeDeTratamento(x.contato, x.cliente?.nome, x.relacao);
+  const semNome = !primeiro(x.contato) || primeiro(x.contato) === primeiro(x.cliente?.nome);
+  if (primeiro(x.contato) !== primeiro(r.nome) && (!semNome || /curador/i.test(r.qualidade || ""))) return "";
+  return nomeDeTratamento(r.nome);
+}
 export const SEM_APELIDO = `Nome: chame a pessoa apenas pelo primeiro nome indicado como nome de tratamento; nunca por apelido, diminutivo ` +
   `("Ricardinho", "Zezinho"), nome do perfil do WhatsApp ou forma carinhosa, nem que a própria pessoa assine assim. Sem nome de tratamento, escreva sem nome.\n`;
 export const NOME_UMA_VEZ = SEM_APELIDO + `Nome: chame a pessoa pelo nome no máximo uma vez na conversa. Se alguma mensagem do escritório acima já usou o nome ` +
@@ -792,8 +802,11 @@ export function contexto(x: Contexto) {
       : " O número não é o telefone principal da ficha: não fale da situação de processo nenhum nem informe número de processo; os atendimentos agendados o Agendador consulta normalmente.")
       + (!x.relacao && x.contato && primeiro(x.contato) && primeiro(x.contato) !== primeiro(x.cliente.nome)
         ? ` No WhatsApp o contato se chama ${x.contato}, e não ${x.cliente.nome}: cumprimente ${x.contato.split(" ")[0]}, e não ${x.cliente.nome.split(" ")[0]}, que é tratado(a) em terceira pessoa (F823).` : "")
-      + (x.relacao && x.contato ? ` Quem escreve é ${nomeDeTratamento(x.contato) || "um familiar"} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "");
-  const trato = nomeDeTratamento(x.contato, x.cliente?.nome, x.relacao);
+      + (x.relacao && x.contato ? ` Quem escreve é ${nomeDeTratamento(x.contato) || "um familiar"} (${x.relacao} de ${x.cliente.nome}): chame pelo nome de quem escreve, e não pelo nome da ficha. Refira-se a ${x.cliente.nome.split(" ")[0]} apenas pelo primeiro nome, sem "senhor", "senhora" ou "dona".` : "")
+      + (!x.relacao && x.cliente.representante?.nome ? ` ${x.cliente.nome} tem representante legal na ficha: ${x.cliente.representante.nome}${x.cliente.representante.qualidade ? ` (${x.cliente.representante.qualidade})` : ""}. ` +
+        `É com o representante que o escritório trata: em regra é ele quem escreve por este número. Fale de ${x.cliente.nome.split(" ")[0]} em terceira pessoa, salvo se quem escreve disser que é o(a) próprio(a) cliente, ` +
+        `e não pergunte quem é o responsável. Se quem escreve disser que é outra pessoa, não informe nada do processo e use acao "equipe".` : "");
+  const trato = tratamentoDe(x);
   // F1018 · a foto ilegível é pedida de novo pela própria IA, sem encaminhar à equipe
   const ileg = x.imagemIlegivel ? `Uma foto de documento enviada pelo cliente há pouco está ilegível. Responda o restante do pedido normalmente ` +
     `(se ele escolheu um horário oferecido, agende) e, na mesma resposta, peça uma nova fotografia do documento, nítida, com boa luz e o documento inteiro.\n` : "";

@@ -2372,3 +2372,9 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - Menor de 16, curatelado e cliente sem data de nascimento: uma assinatura, com o nome do cliente e "representado(a) por", nome, qualidade e CPF do representante. Dos 16 aos 18: duas assinaturas lado a lado, a do cliente e a do assistente.
 - A declaração de não recebimento passa a trazer o representante no texto. Declaração de endereço (assinada pelo declarante), ata e assinatura dos advogados não mudam; cliente sem representante também não.
 - Teste: `testes/cadastro/f1439.js` (provas F1447).
+
+## F1448 · IA do WhatsApp lê o representante legal da ficha (v16.82, 24.12.2026)
+- `zap_plantao_pegar` passa a devolver `cliente.representante` (nome e qualidade, sem CPF; procurador não entra). Migração `f999zzzzz_f1448_plantao_representante.sql`.
+- `zap_plantao`: com representante na ficha e conversa sem relação cadastrada, a IA trata o representante pelo nome (`tratamentoDe`), fala do cliente em terceira pessoa e não pergunta quem é o responsável. Curatelado: usa o nome apenas se o contato for o do curador. Contato com outro nome: escreve sem nome. A relação cadastrada na conversa prevalece.
+- As regras de número de processo e de CPF não mudam. As sugestões de cobrança, andamento e amparo ainda não leem o representante.
+- Conferência pelas conversas fixas, pela assinatura, com o caso novo `plantao_representante`. Testes: `zap_plantao.test.mjs` (F1448) e `zap_plantao.sql` (p20a a p20c).
