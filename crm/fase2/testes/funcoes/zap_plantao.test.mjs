@@ -1398,8 +1398,8 @@ console.log("F1202 ok");
   console.log("F1327 ok");
 }
 {
-  // F1454 · felicitação de fim de ano recebe resposta automática, pessoal e identificada
-  const { soFelicitacao, nomeDaConversa, respostaFesta, FESTA_AUTO, festaJaRespondida, caiNoF893, guardaSaida, temVariavel, emLinhas, comAvisoGolpe } = await import("../../zap_plantao/index.ts");
+  // F1454 · felicitação de fim de ano deixa resposta pronta para um clique
+  const { soFelicitacao, nomeDaConversa, respostaFesta } = await import("../../zap_plantao/index.ts");
   const e = (texto, extra = {}) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: "2026-12-24T12:00:00Z", ...extra });
   const s = (texto, por_bot = false) => ({ direcao: "saida", por_bot, tipo: "texto", texto, momento: "2026-12-20T12:00:00Z" });
   assert.equal(soFelicitacao([e("Feliz Natal Dr. Paulo! 🎄 Que Deus abençoe sua família")]), "natal");
@@ -1417,17 +1417,6 @@ console.log("F1202 ok");
   assert.ok(/Dona Maria/.test(t) && /Natal/.test(t) && !/golpe|servi[cç]o|\bIA\b/.test(t), t);
   assert.ok(!/,\s*[!.]|^,/.test(respostaFesta("ano", "", "x")), "sem nome não sobra vírgula");
   for (const k of ["natal", "ano", "festas"]) for (const sem of ["a", "b", "c", "d"]) assert.match(respostaFesta(k, "", sem), /^[A-Z]/);
-  for (const k of ["natal", "ano", "festas"]) for (const sem of ["a", "b", "c"]) {
-    const m = respostaFesta(k, "Dona Maria", sem);
-    assert.ok(m.endsWith(FESTA_AUTO), "sempre identificada como automática");
-    assert.ok(!/\bdesejo\b/i.test(m), "sem primeira pessoa do singular");
-    assert.ok(emLinhas(m, []).includes(FESTA_AUTO) && !guardaSaida(m, "") && !temVariavel(m), m);
-    assert.equal(comAvisoGolpe(m, [], false), m);
-  }
-  const r0 = { acao: "responder", resposta: t, advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
-  assert.ok(!caiNoF893("responder", r0, { atendente: "Paulo", mensagens: [e("Feliz Natal")] }), "sai também na conversa assumida");
-  const agora = new Date("2026-12-24T20:00:00Z");
-  assert.ok(festaJaRespondida([{ ...s(t, true), momento: "2026-12-24T19:00:00Z" }, e("Feliz Natal")], agora), "uma por data");
-  assert.ok(!festaJaRespondida([{ ...s(t, true), momento: "2026-12-24T19:00:00Z" }], new Date("2026-12-31T20:00:00Z")), "Ano Novo recebe a sua");
+  assert.ok(!/autom[aá]tica/i.test(t), "sem a linha (Paulo, 24.12)");
   console.log("F1454 ok");
 }

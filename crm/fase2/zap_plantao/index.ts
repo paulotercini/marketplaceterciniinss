@@ -1461,7 +1461,7 @@ export function respostaCortesia(msgs: Msg[]): string {
   if (!t || /^(Por nada!|Eu que agradeço)/.test(t)) return "";
   return AGRADECO;
 }
-// F1454 · felicitação de Natal ou Ano Novo (Paulo, 24.12.2026): resposta acolhedora com o nome já usado na conversa, sem aviso do golpe
+// F1454 · felicitação de Natal ou Ano Novo (Paulo, 24.12.2026): resposta pronta, com o nome já usado na conversa, sem aviso do golpe
 // nem oferta de serviço; com pergunta ou pedido junto, segue o atendimento normal
 const RX_FESTA = /feliz\s+natal|boas\s+festas|feliz\s+(ano\s+novo|20\d\d)|pr[oó]spero\s+(ano|20\d\d)|ano\s+novo|natal\s+(aben[cç]oado|feliz)|santo\s+natal|um\s+(lindo|aben[cç]oado|maravilhoso)\s+natal/i;
 const RX_PEDIDO = /\?|per[ií]cia|benef[ií]cio|processo|aposent|aux[ií]lio|loas|bpc|inss|atendimento|agend|marcar|consulta|document|pix|pagamento|pagar|parcela|d[uú]vida|preciso|gostaria|poderia|pode me|ajuda|recurso|audi[eê]ncia|valor|dinheiro|golpe|senha|resultado|andamento|liga(r|ção)|retorno|quando/i;
@@ -1489,8 +1489,6 @@ export function nomeDaConversa(msgs: Msg[] = [], ficha = ""): string {
   }
   return [...conta].sort((a, b) => b[1] - a[1])[0]?.[0] || ficha;
 }
-// F1454 · Paulo (24.12): a IA responde sozinha; tom pessoal, com a linha final que a identifica como automática
-export const FESTA_AUTO = "_Mensagem automática_";
 const FESTA_TXT: Record<string, string[]> = {
   natal: ["{N}muito obrigado pela mensagem! Feliz Natal para você e toda a sua família, com muita paz e saúde.",
     "Feliz Natal{n}! Obrigado pelo carinho. Que seja um Natal abençoado para você e sua família.",
@@ -1505,12 +1503,16 @@ const FESTA_TXT: Record<string, string[]> = {
 export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, semente = ""): string {
   const v = FESTA_TXT[tipo];
   const i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
-  return `${v[i].replace("{N}", nome ? `${nome}, ` : "").replace("{n}", nome ? `, ${nome}` : "").replace(/^./, (c) => c.toUpperCase())}\n\n${FESTA_AUTO}`;
+  return v[i].replace("{N}", nome ? `${nome}, ` : "").replace("{n}", nome ? `, ${nome}` : "").replace(/^./, (c) => c.toUpperCase());
 }
-// uma felicitação automática por conversa em cada data: hoje já saiu uma, não sai outra
-export function festaJaRespondida(msgs: Msg[] = [], agora = new Date()): boolean {
-  const dia = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  return msgs.some((m) => m.direcao === "saida" && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
+// o texto fica pronto na conversa (enviar, editar, descartar): sem identificação de automática, só sai com o clique da pessoa
+async function rascunhoFesta(conversa: string, texto: string) {
+  const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}`, "Content-Type": "application/json" };
+  const ja = await (await fetch(`${URL_SB}/rest/v1/zap_mensagens?conversa_id=eq.${conversa}&status=eq.rascunho&select=id&limit=1`, { headers: h })).json();
+  if (Array.isArray(ja) && ja.length) return;
+  const r = await fetch(`${URL_SB}/rest/v1/zap_mensagens`, { method: "POST", headers: h,
+    body: JSON.stringify({ conversa_id: conversa, direcao: "saida", por_bot: true, tipo: "texto", texto, status: "rascunho" }) });
+  if (!r.ok) throw new Error(`rascunho: ${r.status} ${await r.text()}`);
 }
 export function cortesia(texto: string | null | undefined): "ola" | "fim" | null {
   const t = String(texto || "").toLowerCase().trim();
@@ -2590,13 +2592,12 @@ if (typeof Deno !== "undefined") {
       // F1202 · "não vou passar aí hoje" + "ok" no mesmo bloco: a cortesia não engole o cancelamento (09.12.2026)
       const cancela = blocoCancela(x.mensagens);
       const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? (x.parceiro ? cortesiaParceiro(x.mensagens) : cortesia(ultimaEnt.texto)) : null;
-      // F1454 · felicitação de fim de ano: resposta acolhedora automática, sem aviso do golpe nem oferta de serviço
+      // F1454 · felicitação de fim de ano: a IA não envia; deixa a resposta pronta para um clique
       const festa = !x.remarcar && !cancela && x.conversa_id ? soFelicitacao(x.mensagens) : null;
       if (festa) {
-        r = festaJaRespondida(x.mensagens)
-          ? { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "felicitação já respondida hoje", relato: "", nome: "" }
-          : { acao: "responder", resposta: respostaFesta(festa, nomeDaConversa(x.mensagens, tratamentoDe(x)), x.conversa_id!),
-              advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
+        await rascunhoFesta(x.conversa_id!, respostaFesta(festa, nomeDaConversa(x.mensagens, tratamentoDe(x)), x.conversa_id!))
+          .catch((e) => console.error("zap_plantao felicitação:", String(e)));
+        r = { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
       } else if (cort) {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
@@ -2674,7 +2675,7 @@ if (typeof Deno !== "undefined") {
       // F1203 · a janela de mensagens pode não ter a resposta anterior do dia: o banco diz se o aviso já saiu hoje (09.12.2026)
       if (x.conversa_id && await golpeNaConversa(x.conversa_id).catch(() => false)) hoje.push(AVISO_GOLPE);
       const resposta = comAvisoGolpe(emLinhas(r.resposta, antes), hoje,
-        acao !== "nada" && r.assunto !== "agradecimento" && r.assunto !== "felicitação" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
+        acao !== "nada" && r.assunto !== "agradecimento" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
       // F1207 · regra 8: texto com {variável} não sai; regra 21: promessa de retorno vira tarefa com responsável e data
       let varSolta = temVariavel(resposta);
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
