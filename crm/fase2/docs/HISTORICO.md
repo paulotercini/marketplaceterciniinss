@@ -2402,6 +2402,10 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - F1453 (pedido do Paulo, 24.12): botões de um clique. Na Agenda, com um advogado escolhido, o dia escolhido traz **Fechar agenda** (motivo "Não atende") ou **Abrir agenda** (reabre o dia fechado; no dia sem vagas, copia os horários das outras semanas e abre), com Desfazer; apenas o dono e o administrador veem. Em Minha agenda os botões passam a Fechar agenda e Abrir agenda, e os horários ficam em "Ajustar horários".
 - Testes: f1452.js (Code.gs real), recesso.js atualizado, f1243.js (Abrir o dia, barra do dia e Desfazer).
 
+## F1459 · WhatsApp: felicitação do cliente é respondida mesmo que a equipe já tenha desejado Feliz Natal (24.12.2026)
+- A trava de uma resposta por dia contava também o voto dado pela equipe antes (áudio do atendente), e a felicitação do cliente ficava sem resposta. `festaJaRespondida` passa a contar só a resposta da IA.
+- O nome usado na resposta não vem mais de áudio transcrito, que erra nomes.
+
 ## F1456 · WhatsApp: felicitação enviada pela IA, sem rótulo (24.12.2026)
 - Paulo (24.12): envio automático em 3 minutos, em todas as conversas, sem "Mensagem automática". Textos escritos por ele (`respostaFesta`): "Feliz Natal, X! Muita paz, saúde e alegria...", "Feliz Natal e Feliz Ano Novo, X! Muita paz e saúde..." e "Boas festas, X! Que o Natal e o Ano Novo sejam abençoados...". Só Ano Novo: o mesmo texto sem a parte do Natal. Uma por conversa em cada dia.
 - Chave `zap_felicitacao_auto`: 'sim' envia; qualquer outro valor volta ao rascunho para um clique.
