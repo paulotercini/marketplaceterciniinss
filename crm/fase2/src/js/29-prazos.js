@@ -217,7 +217,7 @@ function composerCaso(k){
   const pa = v10 && pclPa(k, _escPa), tf = v10 && pclGrava() && pa.modo==="tf";
   const escrever = v10
     ? `${encerrado ? "" : sugAnotBox(k)}<div class="escrever esc-v12 pa-sec${tf ? " modo-tf esc-aberto escrevendo" : ""}">
-      ${anEscrever(tf ? "O que fazer" : "Escrever no caso", `id="and-texto"`, `onclick="novoAndamento('${k.id}')"`, tf ? "Criar tarefa" : "", encerrado ? "" : botaoGravarCaso(k))}
+      ${anEscrever("Escrever no caso", `id="and-texto"`, `onclick="novoAndamento('${k.id}')"`, "", encerrado ? "" : botaoGravarCaso(k))}
       ${!pclGrava() ? "" : pclPaOp(pa, `<button type="button" class="esp-it esc-mais-bt" aria-expanded="false" aria-controls="tf-box" onclick="escMais()" title="Tipo, prazo fatal, outra providência, retorno em aberto, anexo, Sem resposta e Pedir ao cliente">Mais</button>`)}
       <div class="esc-barra" id="tf-box">
         <div class="esc-linha esc-tgs">${chips}<span class="esc-sep" aria-hidden="true"></span><button type="button" class="esc-tg" onclick="provNova()" title="outra providência da mesma anotação, com data própria">+ Providência</button>${prazoTg}${ferr}<button class="esc-ic esc-mais-ic" aria-expanded="false" onclick="const l=this.parentNode;l.classList.toggle('ics');this.setAttribute('aria-expanded',l.classList.contains('ics'))" title="Mais: anexar, mencionar, documentos">⋯<span class="sr-only"> mais</span></button></div>

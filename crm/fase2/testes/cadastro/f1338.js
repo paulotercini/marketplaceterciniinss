@@ -89,13 +89,13 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   let { p, ctx } = await pagina({ viewport: { width: 1440, height: 1000 } });
   await abrirCaso(p);
   // 1-3 · o botão em toda anotação, de qualquer autor
-  conf("1 · a anotação do Paulo tem + Tarefa e o ⋯ no canto com Editar e Apagar (F1383)", await nota(p, aP).locator(".an-lks [data-a=tarefa]").innerText() === "+ Tarefa"
+  conf("1 · a anotação do Paulo não tem + Tarefa (F1427) e o ⋯ no canto tem Editar e Apagar (F1383)", await nota(p, aP).locator(".an-lks [data-a=tarefa]").count() === 0
     && /Editar\|Apagar$/.test(await menuDe(p, aP)) && await nota(p, aP).locator(".an-nc .tl-mais-menu").isHidden());
-  conf("2 · a anotação da Amanda tem + Tarefa, e o ⋯ sem Editar nem Apagar", await nota(p, aA).locator(".an-lks [data-a=tarefa]").innerText() === "+ Tarefa" && !/Editar|Apagar/.test(await menuDe(p, aA)));
+  conf("2 · a anotação da Amanda não tem + Tarefa, e o ⋯ sem Editar nem Apagar", await nota(p, aA).locator(".an-lks [data-a=tarefa]").count() === 0 && !/Editar|Apagar/.test(await menuDe(p, aA)));
   conf("3 · quem faz exclui o Claude e quem saiu da equipe", await p.evaluate(([cl, sa]) => { const ids = pessoasQueFazem().map(c => c.id); return !ids.includes(cl) && !ids.includes(sa) && ids.length === 3; }, [CLAUDE, SAIU]));
 
   // 4-9 · a janela: texto da 1ª frase selecionado, quem faz pelo caso, data por atalho
-  await nota(p, aP).locator(".an-lks [data-a=tarefa]").click(); await p.waitForSelector("#pcm-ok");
+  await p.evaluate(([kid, aid]) => { tarefaDaAnotacao(kid, aid); }, [k.id, aP.id]); await p.waitForSelector("#pcm-ok");   // F1427 · a janela não tem mais botão na anotação
   const foco = await p.evaluate(() => { const i = document.activeElement; return { pcm: i && i.dataset.pcm, v: i && i.value, sel: i && i.selectionEnd - i.selectionStart }; });
   conf("4 · O que fazer vem com a 1ª frase da anotação, com o cursor e o texto selecionado", foco.pcm === "oque" && foco.v === "Perícia marcada para janeiro" && foco.sel === foco.v.length);
   conf("5 · Quem faz começa pela atribuição do caso (Paulo)", (await p.locator("[data-pcm=quem]:checked").evaluateAll(x => x.map(i => i.value))).join() === PAULO);
@@ -287,7 +287,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
 
   // 40-42 · o prazo fatal do + Tarefa do cartão (sem anotação): o selo no painel, a linha do Meu Dia e o Desfazer que tira o caso da fila
   const fatalPeloCartao = async oque => {
-    await p.locator(".tq-cab .un-mais").click(); await p.waitForSelector("#pcm-ok");
+    await p.evaluate(kid => { tarefaDaAnotacao(kid, null); }, k.id); await p.waitForSelector("#pcm-ok");   // F1427 · sem botão no cabeçalho
     await p.fill("[data-pcm=oque]", oque);
     await p.locator(".td-dia", { hasText: /^Hoje ·/ }).click();
     await p.locator(".td-jan details.tj-mais summary").click(); await p.locator("[data-pcm=fatal]").check();

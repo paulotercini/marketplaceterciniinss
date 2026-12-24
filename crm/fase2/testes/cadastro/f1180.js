@@ -290,29 +290,22 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
     const t = document.querySelector(".db-desp h3"), e = document.querySelector(".caso-esq .tq"), d = document.querySelector(".db-desp"), v = document.querySelector(".caso-esq .tq-vazio");
     return !!t && t.textContent.trim() === "Anotações do escritório" && !!e && !!d && Math.abs(e.getBoundingClientRect().top - d.getBoundingClientRect().top) < 2
       && !!v && parseFloat(getComputedStyle(v).paddingLeft) >= 10 && ![...document.querySelectorAll(".tl-vazio")].some(x => x.offsetParent); }));
-  // o Tarefa do cartão, como nas etapas: cria a tarefa do caso em formação com a data
+  // F1427 · a tarefa do caso em formação nasce no Anotar: texto, Atribuir a e Prazo no card abaixo do campo
   banco.escritas.length = 0;
-  await p.click('.caso-esq .tq button:has-text("Tarefa")');
-  await p.waitForSelector('[data-pcm="oque"]');   // F1341 · a mesma janela do + Tarefa da anotação
-  await p.fill('[data-pcm="oque"]', "pedir o CNIS atualizado");
-  await p.click(".tj-outra"); await p.fill('[data-pcm="data"]', iso(3));
-  const quemOpts = await p.$$eval('[data-pcm="quem"]', os => os.map(o => ({ v: o.value, s: o.checked })));
-  conf("F1254 · Quem faz aceita várias pessoas e vem com quem cria marcado", quemOpts.length >= 2 && quemOpts.filter(o => o.s).length === 1);
-  // F1402 · o primeiro clique em outra pessoa substitui quem vem marcado; o segundo, em quem saiu, soma
-  const plQ = v => p.locator("label.tj-pl", { has: p.locator(`[data-pcm="quem"][value="${v}"]`) });
-  const qOutro = quemOpts.slice(0, 2).find(o => !o.s), qPad = quemOpts.find(o => o.s);
-  await plQ(qOutro.v).click(); await plQ(qPad.v).click();
-  await p.click("#pcm-ok");
+  const campoPc = p.locator(".esc-v12 textarea").first();
+  await campoPc.fill("pedir o CNIS atualizado");
+  const qBts = p.locator(".esc-v12 [data-pc=pa-quem]");
+  conf("F1427 · Atribuir a não vem com ninguém marcado", (await qBts.count()) >= 2 && (await p.locator(".esc-v12 [data-pc=pa-quem][aria-pressed=true]").count()) === 0);
+  await qBts.nth(0).click(); await qBts.nth(1).click();
+  const btAm = p.locator(".esc-v12 [data-pc=pa-dia]", { hasText: "Amanhã" }), dAm = await btAm.getAttribute("data-data"); await btAm.click();
+  const btAnotar = p.locator(".esc-v12 .an-esc .btn-mini.forte");
+  await btAnotar.click();
   await p.waitForTimeout(900);
-  const wTa = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos"), wTt = banco.escritas.find(x => x.m === "POST" && x.t === "andamento_tarefas");
-  conf("Em formação: o Tarefa do Prazos e tarefas cria a tarefa do caso com a data, e ela aparece no cartão", wTa && wTa.corpo.caso_id === KH && wTa.corpo.texto === "pedir o CNIS atualizado"
-    && wTt && [].concat(wTt.corpo).length === 2 && [].concat(wTt.corpo)[0].lembrar_em === iso(3) && [].concat(wTt.corpo)[0].caso_id === KH && /pedir o CNIS atualizado/.test(await txt(".caso-esq .tq")));
+  conf("Em formação: o Anotar com Atribuir a e Prazo cria a tarefa do caso com a data, e ela aparece no cartão", (() => { const wTa = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos"), wTt = banco.escritas.find(x => x.m === "POST" && x.t === "andamento_tarefas");
+    return wTa && wTa.corpo.caso_id === KH && wTa.corpo.texto === "pedir o CNIS atualizado" && wTt && [].concat(wTt.corpo).length === 2 && [].concat(wTt.corpo)[0].lembrar_em === dAm && [].concat(wTt.corpo)[0].caso_id === KH; })() && /pedir o CNIS atualizado/.test(await txt(".caso-esq .tq")));
   await p.evaluate(() => { window._apiOrig = api; api = async (u, o) => { if (/\/andamento_tarefas/.test(u) && o && o.method === "POST") throw new Error("falha simulada"); return window._apiOrig(u, o); }; });
   banco.escritas.length = 0;
-  await p.click('.caso-esq .tq button:has-text("Tarefa")');
-  await p.waitForSelector('[data-pcm="oque"]');
-  await p.fill('[data-pcm="oque"]', "conferir a CTPS");
-  await p.click("#pcm-ok");
+  await campoPc.fill("conferir a CTPS"); await qBts.nth(0).click(); await btAnotar.click();
   await p.waitForTimeout(900);
   await p.evaluate(() => { api = window._apiOrig; });
   const wTf = banco.escritas.find(x => x.m === "POST" && x.t === "andamentos" && x.corpo.texto === "conferir a CTPS");

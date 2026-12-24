@@ -88,32 +88,15 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   conf("3 · o aviso do Anotar usa o verbo do botão (Anotado no caso) e a anotação grava", /^Anotado no caso/.test(await p.evaluate(() => document.querySelector("#aviso").textContent)) && T.andamentos.some(a => a.texto === "Cliente ligou pedindo andamento."));
   await p.waitForTimeout(500);
 
-  // 4 · janela + Tarefa: o primeiro toque em outra pessoa troca a pré-marcada; depois, soma
-  const marcadas = () => p.locator("#modal [data-pcm=quem]:checked").evaluateAll(x => x.map(i => i.value).sort().join());
-  const pil = v => p.locator("#modal label.tj-pl", { has: p.locator(`[data-pcm=quem][value="${v}"]`) });
-  await p.getByRole("button", { name: /\+ Tarefa/ }).first().click(); await p.waitForSelector("#modal [data-pcm=quem]");
-  const m0 = await marcadas();
-  await pil(MARCOS).click(); const m1 = await marcadas(), f1 = await p.locator(".td-frase").innerText();
-  await pil(MEISSA).click(); const m2 = await marcadas();
-  conf("4 · Quem faz começa em Paulo; tocar em Marcos troca (só Marcos); tocar em Meissa soma", m0 === PAULO && m1 === MARCOS && m2 === [MARCOS, MEISSA].sort().join() && /^Marcos faz /.test(f1));
-  await pil(PAULO).click(); await pil(MEISSA).click();
-  const f2 = await p.locator(".td-frase").innerText();
-  conf("5 · a frase com você e outra pessoa diz quem recebe o aviso", (await marcadas()) === [MARCOS, PAULO].sort().join() && /^Marcos e você fazem .*; Marcos recebe aviso agora\.$/.test(f2));
-  await p.locator("#modal [data-pcm=oque]").fill("Pedir CNIS atualizado"); await pil(PAULO).click();
-  await p.locator("#modal button", { hasText: /^Criar$/ }).click(); await p.waitForTimeout(900);
-  const and = T.andamentos.find(a => a.texto === "Pedir CNIS atualizado"), tf = T.andamento_tarefas.filter(t => and && t.andamento_id === and.id);
-  conf("6 · a tarefa grava apenas para Marcos", tf.length === 1 && tf[0].colaborador_id === MARCOS);
-  await p.screenshot({ path: path.join(OUT, "1-tarefa.png") });
-
-  // 7 · painel lateral: a mesma regra no + Tarefa
+  // 7 · painel lateral (F1427): nada vem marcado; cada toque marca ou desmarca
   await p.evaluate(() => fecharFicha && fecharFicha(false)).catch(() => {});
   await p.evaluate(cid => { const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = cid; document.body.appendChild(el); abrirPainelCli(el); }, cB.id);
   await p.waitForSelector("#pcli .pa-sec .ae-nota", { timeout: 5000 });
-  await p.locator("#pcli .pa-sec .ae-nota").click(); await p.locator("#pcli [data-pc=pa-modo]").click();
+  await p.locator("#pcli .pa-sec .ae-nota").click(); await p.keyboard.type("x");
   const pq = () => p.locator("#pcli [data-pc=pa-quem][aria-pressed=true]").evaluateAll(x => x.map(b => b.dataset.id).sort().join());
   const q0 = await pq(); await p.locator(`#pcli [data-pc=pa-quem][data-id="${MARCOS}"]`).click(); const q1 = await pq();
   await p.locator(`#pcli [data-pc=pa-quem][data-id="${MEISSA}"]`).click(); const q2 = await pq();
-  conf("7 · no painel lateral, o primeiro toque troca a pré-marcada e o segundo soma", q0 === PAULO && q1 === MARCOS && q2 === [MARCOS, MEISSA].sort().join());
+  conf("7 · no painel lateral, nada vem marcado, o primeiro toque marca e o segundo soma", q0 === "" && q1 === MARCOS && q2 === [MARCOS, MEISSA].sort().join());
 
   conf("8 · nenhum erro de tela", erros.length === 0);
   if (erros.length) console.log(erros.join("\n"));

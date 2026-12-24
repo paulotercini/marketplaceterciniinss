@@ -93,22 +93,8 @@ const PAINEL = { totais: {}, setores: [], atendentes: [] };
   conf("a anotação grava com o selo e vai ao To Do", an && an.b.texto.startsWith("WhatsApp · manual\n") && an.b.ao_todo === true);
   conf("o retorno vira tarefa", escritas.some(e => /andamento_tarefas/.test(e.u) && e.b.lembrar_em === "2099-12-17"));
   conf("as mensagens ficam marcadas como anotadas", escritas.some(e => /zap_mensagens\?id=in/.test(e.u) && e.m === "PATCH" && e.b.anotada_em));
-  // F1341 · etapa 2: o + Tarefa do Anotar grava a anotação sem o Retorno e abre a janela do + Tarefa sobre ela
-  const nE = escritas.length;
-  await p.click("#zap-painel .zp-anot-bt");
-  await p.waitForSelector(".zap-anot-ck input");
-  await p.$$eval(".zap-anot-ck input:not(:checked)", xs => xs.forEach(x => x.click()));
-  await p.click("#zap-painel .zp-anot button.forte");
-  await p.waitForSelector("#zap-painel .zp-anot-tf");
-  await p.click("#zap-painel .zp-anot-tf");
-  await p.waitForSelector(".td-jan [data-pcm=oque]", { timeout: 8000 }).catch(() => {});
-  const novas = escritas.slice(nE), an2 = novas.find(e => /rest\/v1\/andamentos$/.test(e.u.split("?")[0]) && e.m === "POST");
-  conf("F1341 · + Tarefa grava a anotação sem a tarefa do Retorno", !!an2 && an2.b.texto.startsWith("WhatsApp · manual\n") && !novas.some(e => /andamento_tarefas/.test(e.u) && e.m === "POST"));
-  const oque = await p.inputValue(".td-jan [data-pcm=oque]").catch(() => "");
-  conf("F1341 · a janela do + Tarefa abre com o que fazer tirado do resumo, sem o selo do WhatsApp", !!oque && !/^WhatsApp/.test(oque));
-  await p.fill(".td-jan [data-pcm=oque]", "Ligar para o cliente"); await p.press(".td-jan [data-pcm=oque]", "Enter"); await p.waitForTimeout(800);
-  const nv = escritas.slice(nE), filha = nv.find(e => /rest\/v1\/andamentos$/.test(e.u.split("?")[0]) && e.m === "POST" && /^↳ Ligar para o cliente/.test(e.b.texto || ""));
-  conf("F1341 · Criar grava a resposta ↳ ligada à anotação do WhatsApp e a tarefa", !!filha && !!filha.b.responde_a && nv.some(e => /andamento_tarefas/.test(e.u) && e.m === "POST"));
+  // F1427 · o resumo do WhatsApp não tem + Tarefa: o Anotar, com Retorno e Atribuição, cria a tarefa
+  conf("F1427 · o resumo do WhatsApp não tem + Tarefa", (await p.locator("#zap-painel .zp-anot-tf").count()) === 0);
   conf("sem erro na página", !erros.length);
   for (const [n, v] of ok) console.log((v ? "PASSOU " : "FALHOU ") + n);
   if (erros.length) console.log(erros.join("\n"));

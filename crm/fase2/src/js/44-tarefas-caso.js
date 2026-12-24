@@ -142,8 +142,7 @@ function tqDesenhar(casoId){
   const pc = ehPreCaso(D.casoPorId.get(casoId));   // F1171 · no caso em formação o cartão fica à vista, mesmo vazio
   el.hidden = !q.abertas.length && !pc && !podeGravarCaso();   // F1254 · com o + Tarefa, o cartão fica à vista em todo caso para quem grava
   if(el.hidden) return;
-  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span>${podeGravarCaso() ? `
-    <button type="button" class="btn-mini un-mais" onclick="novaTarefaPreCaso('${casoId}')" title="Nova tarefa do caso, com data e quem faz">+ Tarefa<span class="sr-only">: nova tarefa do caso</span></button>` : ""}</div>
+  el.innerHTML = `<div class="tq-cab">Prazos e tarefas <span class="tq-n">${q.abertas.length}</span></div>
     ${q.abertas.map(r=>tqLinha(casoId, r)).join("") || `<p class="meio-sub tq-vazio">Nenhum prazo ou tarefa em aberto.</p>`}
     ${q.verFeitas ? q.feitas.map(r=>tqLinha(casoId, r, true)).join("") : ""}
     ${q.feitas.length ? `<div class="tq-rod"><button type="button" class="tq-link" onclick="tqFeitas('${casoId}')">${q.verFeitas ? "ocultar concluídas" : `ver concluídas (${q.feitas.length})`}</button></div>` : ""}`;

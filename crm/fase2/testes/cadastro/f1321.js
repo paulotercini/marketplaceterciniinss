@@ -100,10 +100,10 @@ async function rodar(nav, porta, cargo) {
   conf(`${R}: mensagem do WhatsApp vai ao caso`, p.banco.escritas.some(e => e.t === "rpc:zap_virar_andamento"));
   // + Tarefa: apenas advogado
   await p.pg.evaluate(async ([c, k]) => { await abrirFicha(c); casoSel = k; abaAtiva = 2; subAba = "escritorio"; repintarFicha(); }, [p.CLI, p.CASO]); await p.pg.waitForTimeout(800);
-  const vTarefa = await p.vis('[onclick*="novaTarefaPreCaso"]');
-  if (cargo === "recepcao") conf("recepção: + Tarefa oculto", !vTarefa);
+  const nFatal = await p.pg.locator(".escrever .pa-fatal").count();   // F1427 · a tarefa nasce no Anotar; o Prazo fatal do card é apenas de quem não é recepção
+  if (cargo === "recepcao") conf("recepção: card do Anotar sem Prazo fatal", nFatal === 0);
   else {
-    conf("advogado: + Tarefa à vista", vTarefa);
+    conf("advogado: card do Anotar com Prazo fatal", nFatal === 1);
     const fim = p.pg.evaluate(k => novaTarefaPreCaso(k), p.CASO);
     await p.pg.waitForSelector('[data-pcm="oque"]'); await p.pg.fill('[data-pcm="oque"]', "Tarefa do advogado");
     await p.pg.click("#pcm-ok"); await fim; await p.pg.waitForTimeout(500);

@@ -133,7 +133,8 @@ const FOTOS = process.env.FOTOS;
       .map(e => { const S = getComputedStyle(e), R = e.getBoundingClientRect(); return [e.tagName, e.placeholder || e.innerText.trim(), e.matches(".pa-res") ? "" : Math.round(R.height), S.fontSize, S.fontWeight, S.color, S.backgroundColor, S.borderTopLeftRadius, S.borderTopWidth, S.paddingLeft].join(" "); }));
     const PN = "#pcli .pa-sec", CS = ".escrever.esc-v12", ver = async (qual, sel) => { const r = {};
       await toca(p.locator(sel + " .an-esc textarea")); r.escrevendo = await aberto(sel); if(FOTOS) await p.locator(sel).screenshot({ path: path.join(FOTOS, `${nome}-aberto-${qual}.png`) });
-      await toca(p.locator(sel + " [data-pc=pa-modo]")); await toca(p.locator(sel + " .pcl-seg button").nth(1)); await toca(p.locator(sel + " [data-pc=pa-dia]").nth(1)); r.tarefa = await aberto(sel); if(FOTOS) await p.locator(sel).screenshot({ path: path.join(FOTOS, `${nome}-tarefa-${qual}.png`) }); return r; };
+      await p.locator(sel + " .an-esc textarea").evaluate(t => { t.value = "x"; }); await toca(p.locator(sel + " .pcl-seg button").nth(1)); await toca(p.locator(sel + " [data-pc=pa-dia]").nth(1)); r.tarefa = await aberto(sel); if(FOTOS) await p.locator(sel).screenshot({ path: path.join(FOTOS, `${nome}-tarefa-${qual}.png`) });
+      await p.locator(sel + " .an-esc textarea").evaluate(t => { t.value = ""; }); return r; };   // F1427 · o card nasce com a primeira letra (sem disparar as sugestões do caso)
     await p.evaluate(() => typeof fecharPrazo === "function" && fecharPrazo()); await p.evaluate(cid => { fecharFicha(false); const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = cid; document.body.appendChild(el); abrirPainelCli(el); }, c1b.id); await p.waitForTimeout(900);
     const noPainel = await ver("painel", PN); await p.evaluate(() => fecharPainelCli());
     await p.evaluate(async ([c, k]) => { await abrirFicha(c); casoSel = k; abaAtiva = 2; if(celular()) celGradeIr?.("esc"); repintarFicha(); }, [c1b.id, k1b.id]); await p.waitForTimeout(900);
@@ -154,7 +155,7 @@ const FOTOS = process.env.FOTOS;
     conf(`${nome}: o menu Tipo abre inteiro, sem corte`, await p.evaluate(() => { const its = [...document.querySelectorAll("#tf-box .tipo-mais .tl-mais-menu button")].filter(b => b.offsetParent); return its.length > 2 && its.every(b => { b.scrollIntoView({ block: "nearest" }); const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t === b || b.contains(t); }); }));
     await toca(p.locator("#tf-box .tipo-mais > summary"));
     await toca(p.locator("#tf-box .esc-tg-pz")); if(FOTOS) await p.screenshot({ path: path.join(FOTOS, `${nome}-fatal-caso.png`) }); await toca(p.locator(CS + " .esc-mais-bt")); conf(`${nome}: prazo fatal marcado aparece na frase com o Mais fechado`, !await p.locator("#tf-box").isVisible() && /prazo fatal/.test(await p.locator("#esc-frase").innerText()));
-    await toca(p.locator(CS + " .esc-mais-bt")); await toca(p.locator("#tf-box .esc-tg-pz")); await toca(p.locator(CS + " [data-pc=pa-modo]")); conf(`${nome}: + Tarefa fecha o Mais`, !await p.locator("#tf-box").isVisible() && await p.locator(CS + " .pa-tf-op").isVisible()); await toca(p.locator(CS + " [data-pc=pa-modo]"));
+    await toca(p.locator(CS + " .esc-mais-bt")); await toca(p.locator("#tf-box .esc-tg-pz")); await toca(p.locator(CS + " .esc-mais-bt"));
     if(!cel){
       // teclado: Shift+Enter quebra a linha e o campo cresce, Enter grava; vazio avisa; o texto entra na lista da própria tela
       const campo = r => p.locator(`${r} .an-esc textarea`).filter({ visible: true }).first(), lista = r => p.locator(`${r} .anots`).filter({ visible: true }).first();

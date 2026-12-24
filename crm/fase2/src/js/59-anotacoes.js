@@ -162,10 +162,10 @@ const anHtmlFicha = (ch, c, linhas, o) => anHtml(ch, linhas, {casos:[], dias:AN_
 // ── desenho ─────────────────────────────────────────────────────────────
 const anBt = (a, r, cls, mais) => `<button type="button" class="${cls||"an-gb"}" data-a="${a}"${mais||""}>${r}</button>`;
 const AN_TUDO = `<button type="button" class="an-vt" data-a="tudo" hidden>Ver tudo</button>`;
-// a hora fica na dica do avatar: no bloco do dia, a ordem das falas já informa a sequência
+// F1427 · a hora de Brasília à vista em cada anotação (Paulo, 24.12.2026); sem hora gravada (antiga, do To Do, fala embutida "(A):"), nada aparece
 function anFala(f, cls, ref){
-  const h = /T\d{2}:\d{2}/.test(String(f.em||"")) ? horaSP(f.em) : "";
-  return `<div class="an-txt an-cl ${cls||""}">${anAv(f.autor, "an-avf", h && h!=="00:00" ? `, ${h.replace(":", "h")}` : "")}${ref ? `<span class="an-ref">resposta a ${esc(anDm(ref))} · </span>` : ""}${esc(f.texto)}</div>${AN_TUDO}`;
+  const h = /T\d{2}:\d{2}/.test(String(f.em||"")) ? horaSP(f.em) : "", hv = h && h!=="00:00";
+  return `<div class="an-txt an-cl ${cls||""}">${anAv(f.autor, "an-avf", hv ? `, ${h.replace(":", "h")}` : "")}${hv ? `<span class="an-hora">${esc(h)}</span>` : ""}${ref ? `<span class="an-ref">resposta a ${esc(anDm(ref))} · </span>` : ""}${esc(f.texto)}</div>${AN_TUDO}`;
 }
 const anFalasDe = n => anFalas(n.autor, n.em, n.texto);
 // F1387 · "Nova": a última fala é de colega, dos últimos 7 dias, e ainda não a li. Exibida, grava a leitura; o selo dura mais um minuto
@@ -179,7 +179,7 @@ const anMeu = n => n.autor===eu.id && !n.row.lista && !n.row.fixa && !n.row.parc
 const anPode = () => podeGravarCaso() && !semAnotar();
 function anItens(n, comAcoes){
   const it = (a, r, cls) => `<button type="button" class="tl-mais-it${cls||""}" role="menuitem" data-a="${a}">${r}</button>`, a = n.row, naFicha = (D._andsFicha||[]).includes(a), g = anPode() && !a.lista && !a.fixa;
-  return [comAcoes==="resp" && g ? it("m-resp", "Responder") : "", comAcoes && g ? it("tarefa", "+ Tarefa") : "", it("copiar", "Copiar"),
+  return [comAcoes==="resp" && g ? it("m-resp", "Responder") : "", it("copiar", "Copiar"),
     g && naFicha ? itemLevarAndamento(a) : "", g && naFicha ? itemReenviarTodo(a) : "", g && anMeu(n) ? it("editar", "Editar") : "", g && anMeu(n) ? it("apagar", "Apagar", " perigo") : "", ...(a.itens||[])];
 }
 const anPontos = (its, de) => menuMais(its).replace('class="tl-mais"', 'class="tl-mais mais-baixo an-mais"').replace('aria-label="Mais ações"', `aria-label="Mais ações da ${de}"`);
@@ -198,7 +198,7 @@ function anConversa(ns, base, o){
 // o campo de uma linha; o texto digitado fica guardado enquanto não é enviado
 function anCampo(ch, o, semTf){
   const v = _anRas.get(ch), al = _anAlvo.get(ch);
-  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${semTf ? "" : anBt("mais-tarefa", "+ Tarefa")}${anBt("enviar", "Enviar", "an-bt")}</span></div>`;
+  return `<div class="an-campo" data-ras="${esc(ch)}"${al ? ` data-alvo="${esc(al.id)}" data-alvo-caso="${esc(al.caso)}"` : ""}${v===undefined ? " hidden" : ""}><input type="text" aria-label="Responder" placeholder="Responder..." value="${esc(v||"")}"><span class="an-cb">${anBt("enviar", "Enviar", "an-bt")}</span></div>`;
 }
 function anTarefaAberta(t, n, o, comTexto){
   const k = D.casoPorId.get(t.casoId), cor = anCor(t.prazo, t.fatal), g = anPode(), so = soAnotacao();
@@ -253,17 +253,19 @@ function anFixa(n, o){
     ${ab.map((t, i)=>anTarefaAberta(t, n, o, i===propria)).join("")}${anFeitas(n)}
     ${anConversa(anDescende(n).filter(f=>!anAbertas(f).length), n.em, o)}${anCientes([n])}${propria>=0 || n.row.fixa || !anPode() ? "" : anCampo("n-"+n.id, o)}</div>`;
 }
-// bloco do dia: a data uma vez; as falas na ordem em que foram escritas; a resposta do mesmo dia recuada sob a anotação a que responde
+// bloco do dia: a data uma vez; as anotações da mais nova à mais antiga (F1427); a resposta do mesmo dia recuada sob a anotação a que responde
 function anBloco(b, o){
   const ls = b.itens.flatMap(n=>anAbertas(n).length ? [{n, tf:true}] : [{n}, ...anDescende(n).filter(f=>f.raiz===n).sort((x, y)=>x.em.localeCompare(y.em)).map(f=>({n:f, rp:true}))]), um = ls.length===1;
   // o rodapé do dia responde à última anotação sem tarefa: o cartão da tarefa tem os próprios botões
-  const soltas = ls.filter(x=>!x.tf), ult = ((!o.grava && soltas.filter(x=>!x.n.row.lista).pop()) || soltas[soltas.length-1] || {}).n, ch = ult && "d-"+ult.id;
+  // F1427 · o dia vem da mais nova à mais antiga: a última fala é a de hora maior, não a de baixo
+  const nova = xs => xs.slice().sort((a, b)=>String(a.n.em||"").localeCompare(String(b.n.em||""))).pop();
+  const soltas = ls.filter(x=>!x.tf), ult = ((!o.grava && nova(soltas.filter(x=>!x.n.row.lista))) || nova(soltas) || {}).n, ch = ult && "d-"+ult.id;
   const corpo = ls.map(({n, rp, tf})=>tf ? anFixa(n, o) : `<div class="an-fl" ${anAt(n)}><div class="an-fx">${anFalasDe(n).map((f, i)=>anFala(f, rp || i ? "an-rp" : "", !rp && !i && n.pai ? anD(n.pai.em) : "")).join("")}${n.row.mais||""}${anFeitas(n)}${n.atr ? anTarefaAberta(n.atr, n, o) : ""}</div>${anEst(n)}${um ? "" : anMenu(n, "resp")}</div>`).join("");
   const alvo = ult && !ult.row.fixa && (ult.row.lista ? !!o.grava : !!ult.casoId) && anPode();
   const minha = alvo && anPes(anFalasDe(ult).pop().autor).id===eu.id;   // a última fala é minha: não há a que dizer Ok
   return `<div class="an-nota an-dia" data-dia="${esc(b.d)}" ${anAt(ult || ls[0].n)}><div class="an-nc"><span class="an-cab">${esc(anDia(b.d))}</span>${anSelo(ls.flatMap(x=>x.tf ? [x.n, ...anDescende(x.n)] : [x.n]))}${um && ult ? anMenu(ult) : ""}</div>
     ${corpo}${anCientes(soltas.map(x=>x.n))}${alvo ? anCampo(ch, o, ult.row.lista) : ""}
-    ${alvo ? `<div class="an-lks">${anBt("responder", "Responder", "an-lk", _anRas.has(ch) ? " hidden" : "")}${ult.row.lista ? "" : anBt("tarefa", "+ Tarefa", "an-lk")}${minha ? "" : anBt("ok", "Ok", "an-lk")}</div>` : ""}</div>`;
+    ${alvo ? `<div class="an-lks">${anBt("responder", "Responder", "an-lk", _anRas.has(ch) ? " hidden" : "")}${minha ? "" : anBt("ok", "Ok", "an-lk")}</div>` : ""}</div>`;
 }
 // F1395 · as anotações da equipe dos casos (ids separados por vírgula), da mais nova à mais antiga; null = não carregou
 const anBuscar = (casos, qtd) => api(`/rest/v1/andamentos?select=id,caso_id,responde_a,texto,criado_em,autor_id,origem,origem_id,todo_sync,ao_todo,editado_em,publico,andamentos_lidos(colaborador_id)&caso_id=in.(${casos})&origem=not.in.(${[...new Set([...ORIGENS_ROBO, ...ORIGENS_OFICIAIS])].join(",")})&excluir=not.is.true&order=criado_em.desc&limit=${qtd}`, {signal:AbortSignal.timeout(15000)}).catch(()=>null);
@@ -285,7 +287,7 @@ function anCorpo(ch){
     n.raiz = r===n ? null : r; if(n.raiz) continue;   // resposta do mesmo dia: entra sob a anotação
     const d = anD(n.em); dias.has(d) ? dias.get(d).push(n) : dias.set(d, [n]);
   }
-  const q = n => String(n.em||""), blocos = [...dias].map(([d, itens])=>({d, itens:itens.sort((a, b)=>q(a).localeCompare(q(b))), q:itens.map(q).sort().pop()}))
+  const q = n => String(n.em||""), blocos = [...dias].map(([d, itens])=>({d, itens:itens.sort((a, b)=>q(b).localeCompare(q(a))), q:itens.map(q).sort().pop()}))
     .concat(autos.map(n=>({auto:[n], q:q(n)}))).sort((a, b)=>b.q.localeCompare(a.q));
   const juntos = []; for(const b of blocos){ const u = juntos[juntos.length-1]; b.auto && u && u.auto ? u.auto.push(b.auto[0]) : juntos.push(b); }
   const base = o.dias || Infinity, lim = _anLim.get(ch) || base; let vistos = 0, corpo = "", fora = 0, foraDias = 0, foraTf = 0;
@@ -315,7 +317,7 @@ function anConta(ks){
 // ── o campo de escrever ─────────────────────────────────────────────────
 // F1390 · o mesmo em toda tela com anotação: uma linha que cresce com o texto e o botão ao lado; Enter grava e Shift+Enter quebra a
 // linha. ta e bt são os atributos da tela (id, oninput; onclick, data-…); as opções da tela ficam abaixo do campo
-const anEscrever = (ph, ta, bt, rot, meio) => `<div class="an-esc"><textarea rows="1" placeholder="${ph}…" aria-label="${ph}" ${ta}></textarea>${meio||""}${anEstBotao(ta, bt)}<button type="button" class="btn-mini forte${meio==null ? "" : " esc-reg"}" ${bt}>${rot||"Anotar"}</button></div>`;
+const anEscrever = (ph, ta, bt, rot, meio) => `<div class="an-esc"><textarea rows="1" placeholder="${ph}…" aria-label="${ph}" ${ta}></textarea>${meio||""}${anEstBotao(ta, bt)}${AN_MIC}<button type="button" class="btn-mini forte${meio==null ? "" : " esc-reg"}" ${bt}>${rot||"Anotar"}</button></div>`;
 document.addEventListener("keydown", e=>{
   if(e.key!=="Enter" || e.shiftKey || e.isComposing || !e.target.matches || !e.target.matches(".an-esc textarea")) return;
   e.preventDefault(); const b = e.target.closest(".an-esc").querySelector(".btn-mini"); if(!e.repeat && !b.disabled) b.click();
