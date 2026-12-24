@@ -1067,7 +1067,7 @@ async function nclGravarRep(cli){
       corpo.telefones=[{numero:cli.telefone, obs:"principal", zap:true, de:mae?"mãe":"outro", de_nome:mae?null:rep.nome}];
     }
   }
-  try{ await api(`/rest/v1/clientes?id=eq.${cli.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); Object.assign(cli, corpo); }
+  try{ await api(`/rest/v1/clientes?id=eq.${cli.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(corpo)}); Object.assign(cli, corpo); await lembretesDaIdade(cli); }
   catch(e){ aviso("A ficha gravou, mas a data de nascimento e o representante não — preencha pela Identificação"); }
 }
 // etapa 1: grava a ficha com o que houver, para o dossiê se prender a ela pelo CPF

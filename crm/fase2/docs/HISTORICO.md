@@ -2360,3 +2360,9 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - Pedido do Paulo (24.12): a primeira letra da mensagem saía minúscula. No campo da tela do WhatsApp (`zap-txt`) e no do painel lateral da ficha (`pp-zap-txt`), a primeira letra vira maiúscula quando a primeira palavra termina (espaço ou quebra de linha), à vista antes do envio; mensagem de uma palavra ganha a maiúscula no Enter ou no Enviar. No ditado, o texto ditado no campo vazio já chega com a maiúscula.
 - Ctrl+Z logo depois volta a minúscula, e a letra trocada à mão não é trocada de novo na mesma mensagem. Não toca link (www., http), e-mail, número, atalho "/" nem palavra de grafia mista (eSocial). Código no fim de `src/js/09-whatsapp.js`.
 - Prova: testes/cadastro/f1443.js (15 provas).
+
+## F1446 · Ficha: lembretes aos 16, 18 e 21 anos do cliente representado (v16.80, 24.12.2026)
+- Ao guardar o representante (etapa 1 do Novo Cliente ou Identificação) de cliente com data de nascimento, o CRM cria um lembrete `tipo: geral` em cada aniversário futuro de 16, 18 e 21 anos (`lembretesDaIdade`, `detalhes.origem = "representante"`, sem repetir).
+- 16: passa de representado a assistido, documentos com as duas assinaturas. 18: conferir curatela antes de retirar o representante, que nunca sai sozinho. 21: cessa a cota de pensão do filho não inválido (Lei 8.213/91, art. 77, § 2º, II).
+- Curador e procurador não geram lembrete. Nascido em 29/02 recebe o lembrete em 01/03.
+- Teste: `testes/cadastro/f1439.js` (prova F1446).

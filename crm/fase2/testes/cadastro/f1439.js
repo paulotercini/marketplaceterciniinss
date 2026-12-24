@@ -44,6 +44,8 @@ FIX.colaboradores = [...FIX.colaboradores,
       if (m === "POST" && t === "clientes")
         return rota.fulfill({ status: 201, contentType: "application/json",
           body: JSON.stringify([{ id: "c0000000-0000-0000-0000-00000000novo", ...corpo }]) });
+      if (m === "POST" && t === "lembretes")
+        return rota.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify([{ id: "l" + escritos.length, ...corpo }]) });
       return rota.fulfill({ status: 204, body: "" });
     }
     let corpo = FIX[t] || [];
@@ -99,6 +101,10 @@ FIX.colaboradores = [...FIX.colaboradores,
   conf("F1439 · a ficha grava o representante, a data de nascimento e o telefone como da mãe",
     pat && pat.corpo.campos.representante.nome === "Mãe Ficticia" && pat.corpo.campos.representante.cpf === repCpf
       && pat.corpo.dn === "13052020" && pat.corpo.telefones[0].de === "mãe");
+  const lbs = escritos.filter(x => x.m === "POST" && x.t === "lembretes");
+  conf(`F1446 · grava os lembretes dos 16, 18 e 21 anos na data do aniversário (${lbs.map(x => x.corpo.proximo_em).join(", ")})`,
+    lbs.length === 3 && lbs.map(x => x.corpo.proximo_em).join() === "2036-05-13,2038-05-13,2041-05-13"
+      && lbs.every(x => x.corpo.detalhes.origem === "representante") && /assistido/.test(lbs[0].corpo.titulo) && /curatela/.test(lbs[1].corpo.titulo));
   conf("F1439 · a etapa 2 já traz a data de nascimento da etapa 1",
     await p.evaluate(() => { const c = D.cliPorId.get(_ncl.id); return c && c.dn === "13052020"; }));
   // 16 a 18 anos: assistido, na qualificação e na ficha
