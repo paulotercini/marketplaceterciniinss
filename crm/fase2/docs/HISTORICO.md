@@ -2379,7 +2379,7 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - As regras de número de processo e de CPF não mudam. As sugestões de cobrança, andamento e amparo ainda não leem o representante.
 - Conferência pelas conversas fixas, pela assinatura: 17/17, com o caso novo `plantao_representante`. Duas correções no harness: a rubrica de `plantao_senha_govbr` reprovava a resposta certa "não envie a senha", e o carimbo passa a comparar o número de falhas (antes, caso novo dispensava a comparação). Testes: `zap_plantao.test.mjs` (F1448) e `zap_plantao.sql` (p20a a p20c).
 
-## F1449 · Ficha: prova da representação e clientes com o mesmo representante (v16.83, 24.12.2026)
+## F1450 · Ficha: prova da representação e clientes com o mesmo representante (v16.83, 24.12.2026)
 - Itens que faltavam da proposta do representante legal. `campos.representante.prova` guarda o documento (certidão de nascimento, termo de guarda, de tutela ou de curatela, procuração, ou texto livre), informado no editor do representante ou pelo botão ＋ prova da linha. Sem aviso de dado faltante, conforme a decisão de 23.12.
 - `mesmoRepresentante` (36-ficha.js): abaixo do representante, os clientes com o mesmo representante, pelo CPF, com a idade; o clique abre a ficha. Nome igual sem CPF não entra, e procurador também não.
-- Teste: `testes/cadastro/f1439.js` (provas F1449).
+- Teste: `testes/cadastro/f1439.js` (provas F1450).

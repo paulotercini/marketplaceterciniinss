@@ -60713,9 +60713,9 @@ async function guardarEndereco(cliId){
 // representante {nome, cpf, qualidade} e sai na qualificação das peças como
 // "neste ato representado(a) por …". Sem representante, as peças não mudam.
 const QUALIDADES_REP = ["curadora","curador","mãe","pai","tutora","tutor","procuradora","procurador"];
-// F1449 · o documento que prova a representação, em campos.representante.prova; é de cada cliente, e o irmão não o herda
+// F1450 · o documento que prova a representação, em campos.representante.prova; é de cada cliente, e o irmão não o herda
 const PROVAS_REP = ["certidão de nascimento","termo de guarda","termo de tutela","termo de curatela","procuração"];
-// F1449 · clientes com o mesmo representante, pelo CPF dele (o nome igual não basta); procurador não entra
+// F1450 · clientes com o mesmo representante, pelo CPF dele (o nome igual não basta); procurador não entra
 function mesmoRepresentante(c){
   const cpfRep = x => { const r = representanteDe(x); return r && !/procurador/i.test(r.qualidade||"") ? soDig(r.cpf) : ""; };
   const cpf = cpfRep(c);

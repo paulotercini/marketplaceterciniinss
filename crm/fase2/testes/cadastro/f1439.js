@@ -150,12 +150,12 @@ FIX.colaboradores = [...FIX.colaboradores,
   conf("F1439 · adulto não abre o bloco sozinho; o botão abre para o curador",
     await p.evaluate(() => { const fechado = document.getElementById("ncl-rep").hidden; nclRepAbrir(false);
       return fechado && !document.getElementById("ncl-rep").hidden && !document.getElementById("ncl-rep-bt") && /curador/.test(document.getElementById("ncl-rep-tipo").textContent); }));
-  // F1449 · prova da representação e clientes com o mesmo representante, na Identificação
+  // F1450 · prova da representação e clientes com o mesmo representante, na Identificação
   const F = await p.evaluate(async rc => {
     const mk = (id, nome, r) => { const c = {id, nome, cpf:"", dn:"0101"+(new Date().getFullYear()-10), campos:{outro:1, representante:r}}; D.clientes.push(c); D.cliPorId.set(id, c); return c; };
     const mae = {nome:"Mãe Ficticia", cpf:rc, qualidade:"mãe"};
-    const a = mk("f1449-a", "Cliente Teste", {...mae}); mk("f1449-b", "Outro Homonimo", {...mae, cpf:""});
-    mk("f1449-c", "Terceiro Procurado", {...mae, qualidade:"procuradora"});
+    const a = mk("f1450-a", "Cliente Teste", {...mae}); mk("f1450-b", "Outro Homonimo", {...mae, cpf:""});
+    mk("f1450-c", "Terceiro Procurado", {...mae, qualidade:"procuradora"});
     const cx = document.createElement("div"); document.body.append(cx);
     const antes = (cx.innerHTML = cadLinhaRepresentante(a), cx.innerText);
     const abrir0 = abrirFicha; const abertas = []; abrirFicha = id => abertas.push(id);
@@ -165,13 +165,13 @@ FIX.colaboradores = [...FIX.colaboradores,
     await guardarRepresentante(a.id);
     cx.innerHTML = cadLinhaRepresentante(a); const depois = cx.innerText, campos = a.campos;
     editarRepresentante(a.id); const volta = document.getElementById("rep-prova").value;
-    const proc = mesmoRepresentante(D.cliPorId.get("f1449-c")).length, semCpf = mesmoRepresentante(D.cliPorId.get("f1449-b")).length;
+    const proc = mesmoRepresentante(D.cliPorId.get("f1450-c")).length, semCpf = mesmoRepresentante(D.cliPorId.get("f1450-b")).length;
     cx.remove(); abrirFicha = abrir0;
     return {antes, depois, foco, abertas, campos, volta, proc, semCpf};
   }, repCpf);
-  conf("F1449 · a ficha lista quem tem o mesmo representante pelo CPF e abre a ficha dele; o nome igual e o procurador não bastam (" + F.antes.replace(/\s+/g, " ") + ")",
+  conf("F1450 · a ficha lista quem tem o mesmo representante pelo CPF e abre a ficha dele; o nome igual e o procurador não bastam (" + F.antes.replace(/\s+/g, " ") + ")",
     /Mesmo representante:[\s\S]*Irmã Ficticia/.test(F.antes) && !/Homonimo|Procurado/.test(F.antes) && F.abertas[0] === "c0000000-0000-0000-0000-0000000irma1" && !F.proc && !F.semCpf);
-  conf("F1449 · a prova da representação se informa pelo botão, grava sem perder os outros campos e aparece na linha",
+  conf("F1450 · a prova da representação se informa pelo botão, grava sem perder os outros campos e aparece na linha",
     /prova/.test(F.antes) && F.foco === "rep-prova" && F.campos.representante.prova === "certidão de nascimento" && F.campos.outro === 1
     && F.campos.representante.qualidade === "mãe" && /prova: certidão de nascimento/.test(F.depois) && F.volta === "certidão de nascimento");
   const tela = await p.$(".caso"); if (tela) await tela.screenshot({ path: path.join(__dirname, "f1439.png") });
