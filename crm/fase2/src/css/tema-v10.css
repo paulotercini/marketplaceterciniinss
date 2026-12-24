@@ -5558,6 +5558,8 @@ html[data-tema] .app.celular .esc-v12 .an-esc textarea:is(textarea,#z){max-heigh
 /* F1405 · Identificação: o clique no valor copia; o lápis (ou o nome do campo) edita */
 .cad-cop{cursor:copy;text-decoration:underline dotted var(--cinza-claro);text-underline-offset:3px}
 .cad-rep{cursor:auto}
+.cad-rep>.cad-mini{min-height:28px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.cad-rep>.cad-mini{min-height:40px}}
 .cad-campo[onclick] > label{cursor:pointer}
 html[data-sem-cad] .cad-campo > label{cursor:default}
 .cad-campo .cad-lap{padding:4px}
@@ -5582,5 +5584,7 @@ html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .resumo-lado{display:
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min{height:20px;align-items:center}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 .id-min b{min-width:64px;white-space:nowrap}
 html[data-tema="v10"] .app:not(.celular) .det-topo .linha2 :is(.cli-adv,.meio-sub){margin:0}
+/* F1449 · o botão do WhatsApp da ficha responde já ao 1º clique, enquanto espera o 2º */
+.btn-mini.zap-espera{opacity:.55}
 </style>
 </head>

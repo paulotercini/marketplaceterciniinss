@@ -29,6 +29,8 @@ A forma de pesquisar, os filtros confiáveis e os que não são, e o que foi med
 
 ## Fluxo em três fases, obrigatório
 
+**Fase 0-C, mapa da controvérsia (Onda 205, 24/12/2026).** Antes da Fase 1, grava-se `peca.controversia.md` na forma da skill `peca-fato-controvertido`, com o pedido, os pontos controvertidos numerados (origem, prova e norma de cada um), o incontroverso e o que entra de ofício. A peça argumenta apenas esses pontos, o incontroverso entra em uma frase com o documento, e o que não pertence à disputa não entra. Sem o mapa, o `md2docx.js` não converte.
+
 **Fase 1, redigir em Markdown.** Antes da primeira linha, monta-se o inventário da prova da regra primordial, com cada documento lido na íntegra, e a redação parte dele. A peça inteira é escrita como texto, num arquivo `peca.md`, com a gramática mínima da seção seguinte. Nesta fase a única preocupação é o que se diz e como se diz. Nenhuma linha de JavaScript.
 
 **Fase 1-A, regra primordial (Onda 192, 10/12/2026).** Terminada a redação, cada parágrafo passa pelo teste da função argumentativa de `base-protocolo-operacional-escritorio/references/PADRAO-DE-ESCRITA.md`. Pergunta-se o que a argumentação perderia sem ele, e o parágrafo sem resposta sai ou se funde ao vizinho. Saem sempre o adjetivo no lugar da prova, o parágrafo genérico que explica instituto sem ligá-lo à conduta do INSS no caso, a repetição disfarçada de aprofundamento e a conclusão que afirma o direito sem indicar prova, dado e fato. A exclusão nunca retira fato ligado a prova, requisito legal enfrentado, cálculo ou transição.

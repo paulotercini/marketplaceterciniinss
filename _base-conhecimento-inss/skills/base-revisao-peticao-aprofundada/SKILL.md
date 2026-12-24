@@ -397,6 +397,10 @@ Antes de propor qualquer melhoria de redação, a revisão identifica a função
 
 O parágrafo sem perda identificada é marcado para exclusão. Os quatro primeiros vícios da regra primordial de `PADRAO-DE-ESCRITA.md` (adjetivo no lugar da prova, parágrafo genérico, repetição disfarçada e conclusão sem demonstração) são achados com a severidade dos itens 24 a 27 da Camada 4, elevada pela regra primordial da prova (Onda 196, 11/12/2026). O quinto, o parágrafo que antecipa e refuta argumento que a contestação, o recurso e a decisão não apresentaram, é achado IMPORTANTE e sai inteiro, porque entrega ao INSS a matéria de defesa (Onda 195); a revisão confere se a prova que afasta a fragilidade consta do fundamento positivo. Marcadas as exclusões, confere-se se a peça ainda preserva fatos, provas, fundamentos e requisitos, e a passada seguinte aplica o que nunca sai.
 
+#### Aderência à controvérsia (Onda 205, 24/12/2026)
+
+A peça se restringe ao fato controvertido, na forma da skill `peca-fato-controvertido`. A revisão confronta cada seção de mérito com o mapa `peca.controversia.md`. Seção ou parágrafo de mérito que não resolve ponto controvertido é achado IMPORTANTE de exclusão, requisito incontroverso desenvolvido em mais de uma frase é achado MENOR de redução, e ponto controvertido sem seção que o resolva é CRÍTICO. Peça sem o mapa recebe achado IMPORTANTE e o mapa é montado na revisão a partir do processo administrativo, da contestação ou da decisão recorrida.
+
 #### Passada de enxugamento, sem meta
 
 Toda peça passa por uma leitura de enxugamento antes do relatório final, sem meta de percentual. Saem apenas a repetição literal de fundamento já desenvolvido, a conclusão repetida ao fim de seção que já a trouxe, a fórmula vazia, o adjetivo de intensidade e o parágrafo de conceito que serviria a qualquer peça.

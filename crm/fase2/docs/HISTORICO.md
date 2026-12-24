@@ -2351,6 +2351,14 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Botão Cartões ao lado do Encerrar (rodapé da coluna esquerda e topo do caso): janela com uma chave Ligado/Desligado por cartão (INSS, CRPS, Judicial) e, com mais de um pedido no mesmo órgão (protocolos, NUPs, subprocessos), uma chave por pedido. Sem escolha à mão, o cartão segue a fase do caso (automático); o botão Automático devolve a escolha. Desligar apenas esconde: andamentos, documentos e coleta continuam. Grava em `casos.trilha.cartoes` (o mesmo da Gestão do caso, F987) e `trilha.cartoes_ped`, com Histórico e Reverter.
 - Prova: testes/cadastro/f1441.js (10 provas); f1411 ajustado ao segundo botão do rodapé.
 
+## F1451 · Ficha: andamento do PAT no cartão do protocolo certo; corrigir serviço e protocolo no Detalhes (24.12.2026)
+
+Caso relatado pelo Paulo: o cartão do INSS "Atualizar cadastro" mostrava o indeferimento da aposentadoria. O banco estava certo; a tela errava. O comentário do PAT chega com o id do comentário no `origem_id` (sem o protocolo), e `gruposDoCaso` mandava todo andamento sem protocolo ao primeiro cartão. Cerca de 50 casos com dois ou mais protocolos tinham o mesmo risco.
+
+- `protDoAnd(k, a)` (04-portais.js): o protocolo do andamento, pela ordem: correção feita no CRM (`trilha.ands_prot`), protocolo no `origem_id`, comentário ou anexo do protocolo em `casos.pat`, protocolo citado no texto. Usado nos cartões, no botão do portal, na marca de outro advogado e na leitura dos textos do cliente.
+- `servicoPat(k, p)`: o serviço corrigido no CRM (`trilha.serv_prot`) ou o do PAT; vale no título do cartão, nos Detalhes e na tela do requerimento.
+- Detalhes do cartão do INSS, seção Corrigir: botões **Serviço** (corrige o título; Automático volta ao do PAT) e **Andamentos** (cada andamento do PAT com o protocolo, numa lista de escolha). Desfazer, histórico do caso (`ronda.correcoes`) e Reverter. A coleta não grava `trilha`, e nada é apagado do banco.
+- Prova: `testes/cadastro/f1451.js` (12 itens); `f1231.js` passa a esperar o botão Serviço.
 ## F1444 · v16.79 · WhatsApp: Dispensar em toda conversa de Novas, também na linha da lista (24.12.2026)
 Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 (F1390, PR 1127) não tinha sido publicada, e abaixo de 1700 px o topo mostrava apenas o visto. Agora o botão do topo traz a palavra Dispensar em qualquer largura do computador, aparece em toda conversa que conta em Novas (não lida, transferida, respondida por colega ou aguardando a equipe) e a linha da lista em Novas tem o botão Dispensar, que tira a conversa sem abri-la. Dispensar grava dispensada_em, zera a não lida e, na conversa do próprio atendente, atendente_viu_em. Prova: zapatende.js (4 casos F1444).
 ## F1442 · Ficha: dois cliques no WhatsApp abrem a tela do WhatsApp (24.12.2026)
@@ -2378,3 +2386,18 @@ Pedido do Paulo (24.12): ele não encontrava o Dispensar. A correção de 22.12 
 - `zap_plantao`: com representante na ficha e conversa sem relação cadastrada, a IA trata o representante pelo nome (`tratamentoDe`), fala do cliente em terceira pessoa e não pergunta quem é o responsável. Curatelado: usa o nome apenas se o contato for o do curador. Contato com outro nome: escreve sem nome. A relação cadastrada na conversa prevalece.
 - As regras de número de processo e de CPF não mudam. As sugestões de cobrança, andamento e amparo ainda não leem o representante.
 - Conferência pelas conversas fixas, pela assinatura: 17/17, com o caso novo `plantao_representante`. Duas correções no harness: a rubrica de `plantao_senha_govbr` reprovava a resposta certa "não envie a senha", e o carimbo passa a comparar o número de falhas (antes, caso novo dispensava a comparação). Testes: `zap_plantao.test.mjs` (F1448) e `zap_plantao.sql` (p20a a p20c).
+
+## F1450 · Ficha: prova da representação e clientes com o mesmo representante (v16.83, 24.12.2026)
+- Itens que faltavam da proposta do representante legal. `campos.representante.prova` guarda o documento (certidão de nascimento, termo de guarda, de tutela ou de curatela, procuração, ou texto livre), informado no editor do representante ou pelo botão ＋ prova da linha. Sem aviso de dado faltante, conforme a decisão de 23.12.
+- `mesmoRepresentante` (36-ficha.js): abaixo do representante, os clientes com o mesmo representante, pelo CPF, com a idade; o clique abre a ficha. Nome igual sem CPF não entra, e procurador também não.
+- Teste: `testes/cadastro/f1439.js` (provas F1450).
+## F1449 · Ficha: o 1º clique no WhatsApp espera o 2º (24.12.2026)
+- Pedido do Paulo (24.12, 10h38): os dois cliques não funcionavam, porque o 1º já abria a conversa ao lado; o painel recolhe a lista da esquerda e o botão sai de baixo do cursor antes do 2º clique.
+- `zapCliClique` (botão do alto da ficha e do cabeçalho do atendimento) espera 400 ms: sem 2º clique, abre a conversa ao lado; com ele, a tela do WhatsApp. O botão esmaece no 1º clique (`.zap-espera`). O botão Tela do painel ao lado segue como caminho alternativo. f1442.js clica duas vezes no mesmo ponto com 300 ms de intervalo.
+
+## F1452 · Agenda: abrir o dia inteiro de uma vez e fim do recesso (v16.78, 24.12.2026)
+- Pedido do Paulo (24.12): abrir um dia sem digitar horário e código um a um. Minha agenda > dia > **Abrir o dia** traz os horários e códigos 001/002 da semana padrão ou, sem ela, da mesma semana anterior com vaga ou atendimento (até 8 semanas); o advogado altera as exceções e abre, com Desfazer (retira as vagas e o dia). Code.gs: ação `modeloDoDia` (apenas lê).
+- Ordem do Paulo (24.12): o recesso acaba em 03/01/2027 para os três (`CONFIG.FIM_DO_RECESSO`, `fimDoRecesso_`): janeiro e fevereiro deixam de aparecer como Recesso. Cumprida uma vez (`ordemF1452_`, propriedade `ORDEM_F1452`): Dr. Paulo atende em 06/01 e 20/01/2027 com os horários da última quarta com vagas e não atende em 13/01 (motivo "Não atende"); tudo consta em Últimas mudanças e se desfaz por Reabrir e Fechar vagas.
+- IA do WhatsApp (zap_plantao): AVISO_2027 passa a dizer que os três atendem a partir de 04/01/2027; quer2027 deixa de desviar o Dr. Paulo pela data (apenas a observação "2027" vai à lista Atendimento 2027). Restauração: commit 350bf83.
+- F1453 (pedido do Paulo, 24.12): botões de um clique. Na Agenda, com um advogado escolhido, o dia escolhido traz **Fechar agenda** (motivo "Não atende") ou **Abrir agenda** (reabre o dia fechado; no dia sem vagas, copia os horários das outras semanas e abre), com Desfazer; apenas o dono e o administrador veem. Em Minha agenda os botões passam a Fechar agenda e Abrir agenda, e os horários ficam em "Ajustar horários".
+- Testes: f1452.js (Code.gs real), recesso.js atualizado, f1243.js (Abrir o dia, barra do dia e Desfazer).

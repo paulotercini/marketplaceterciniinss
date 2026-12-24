@@ -1144,11 +1144,11 @@ function dbAndamento(k, ands, fase, par, grp){
     const coms = pats.filter(x=>!/^(?:situacao|importado|evento|atualizacao):/.test(String(x.origem_id||"")));
     const vs = coms.length ? coms : pats, c = vs[0];
     const m = /^(INSS|Escrit[óo]rio)\s*·\s*([\s\S]*)$/.exec(String(c.texto||""));
-    it = {cls:"", nome:"Meu INSS", onde:"INSS", dg:(String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||soDig(prot||""), logo:iconeFonte("inss"), iso:dataDoDb(c),
+    it = {cls:"", nome:"Meu INSS", onde:"INSS", dg:(grp && grp.chave) || protDoAnd(k, a) || soDig(prot||""), logo:iconeFonte("inss"), iso:dataDoDb(c),
       txt: dbDataHora(dataDoDb(c)) + (m ? `<b>${m[1]==="INSS" ? "Comentário do INSS" : "Comentário do escritório"}:</b> ${esc(m[2].slice(0,1000))}` : dbLead(c.texto)),
       sub:sit ? sit.split(":").slice(2).join(":") : especieDoCaso(k),
       abrir: prot ? `abrirMeuInss('${escJs(prot)}')` : "", n:vs.length-1, aba:"inss", rot:coms.length ? "comentários" : "andamentos",
-      ant:()=>dbListaDias(vs.slice(1).map(x=>({d:dataSP(dataDoDb(x)), partes:[x.texto]}))).html, bts:f=>dbBotoes(k, "inss", (String(a.origem_id||"").match(/:(\d{6,})/)||[])[1]||soDig(prot||""), "", f)};
+      ant:()=>dbListaDias(vs.slice(1).map(x=>({d:dataSP(dataDoDb(x)), partes:[x.texto]}))).html, bts:f=>dbBotoes(k, "inss", (grp && grp.chave) || protDoAnd(k, a) || soDig(prot||""), "", f)};
   } else if(fase==="conselho"){
     // F547 · os três últimos andamentos como estão na tela do e-SISREC (o status cru), do mais novo
     // ao mais antigo, agrupados por dia como no cartão do PJe (pedido do Paulo de 12.11.2026)
