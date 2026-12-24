@@ -164,10 +164,49 @@ def autor_do_bloco(texto):
     return None, (texto or "").strip()
 
 
+# F1435 · o local só sai do que a anotação escreve: endereço com número
+# ("LOCAL: Rua X, 955", "sito na Rua X, n.º 455") ou a cidade de uma lista
+# conhecida ("no INSS de Matão", "em Araraquara/SP"); sem isso, fica vazio
+RE_LOCAL_END = re.compile(
+    r"(?:local\s*:|sit[ou]a?d?o?\s+(?:na|no|à)|localizad[oa]\s+(?:na|no))\s*:?\s*"
+    r"((?:rua|r\.|av\.?|avenida|pra[çc]a|rodovia|alameda)\b[^\n]{3,160}?\d[^\n]{0,120}?)"
+    r"(?=\.\s+[A-ZÁÉÍÓÚ]|\.?\s*$|\s+\(\w\):)", re.I)
+RE_CEP = re.compile(r"^(.*?CEP\s*[\d.]{5,6}-\d{3})", re.I)
+CIDADES_LOCAL = ("Araraquara", "Bebedouro", "Jaboticabal", "Matão", "Monte Alto", "Taquaritinga",
+                 "Catanduva", "Ribeirão Preto", "Guariba", "Pirangi", "Vista Alegre do Alto")
+RE_LOCAL_CID = re.compile(
+    r"\b(?:(?:no|na)\s+((?:INSS|APS|ag[êe]ncia(?:\s+do\s+INSS)?|Justi[çc]a\s+Federal|JEF|Juizado[^,.;\n]{0,40}?)\s+(?:de|em)\s+)"
+    r"|em\s+)(" + "|".join(c.replace("ã", "[ãa]") for c in CIDADES_LOCAL) + r")\b(\s*(?:/|-)\s*SP\b)?",
+    re.I)
+
+
+def local_de(depois):
+    """O local escrito logo após a data do evento, no mesmo bloco; None se não houver."""
+    trecho = re.split(r"\n|\s\([A-Z]\):", depois or "", maxsplit=1)[0][:260]
+    m = RE_LOCAL_END.search(trecho)
+    if m:
+        end = m.group(1).strip(" ,;-")
+        c = RE_CEP.match(end)
+        end = re.sub(r"^(\w+\.?)\s*:\s*", r"\1 ", c.group(1) if c else end)
+        return end[:200]
+    m = RE_LOCAL_CID.search(trecho[:160])
+    if m:
+        cid = next((c for c in CIDADES_LOCAL if _sem_acento(c).lower() == _sem_acento(m.group(2)).lower()), m.group(2))
+        org = m.group(1)
+        if org:
+            org = re.sub(r"\s+", " ", org).strip()
+            org = "INSS" if re.match(r"(?i)inss|aps|ag", org) else org
+            return f"{org} de {cid}"
+        return cid
+    return None
+
+
 def eventos_de(texto, data_ref):
     """Extrai perícias/audiências com data do texto de um andamento."""
     out = []
-    for m in RE_EVENTO.finditer(texto or ""):
+    # "CEP 14.096-580" não é a data "14.09" de um evento
+    todos = [m for m in RE_EVENTO.finditer(texto or "") if "cep" not in texto[max(0, m.start(2) - 8):m.start(2)].lower()]
+    for i, m in enumerate(todos):
         tipo = _sem_acento(m.group(1)).lower()
         tipo = {"pericia": "Perícia", "audiencia": "Audiência"}.get(tipo, "Avaliação social")
         if not m.group(4) and RE_DATA_COLADA.match(texto[m.end(3):m.end(3) + 12]):
@@ -208,6 +247,7 @@ def eventos_de(texto, data_ref):
             "data": data.isoformat(),
             "hora": hora,
             "trecho": trecho[:160],
+            "local": local_de(texto[m.end():todos[i + 1].start() if i + 1 < len(todos) else None]),
             "anotado_em": data_ref.isoformat() if data_ref else None,
         })
     return out
