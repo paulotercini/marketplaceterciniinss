@@ -1109,11 +1109,9 @@ function dbDespacho(k, ands, comp){
   // F1180 · no caso em formação o cartão tem o nome da unidade das etapas (Orientação, Futura): Anotações do escritório
   const tit = "Anotações do escritório";   // F1390 · o mesmo título no caso, no pré-caso e na unidade
   return `<section class="db db-desp" aria-label="${tit}">
-    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${dbUltimo(ult)}</span>${comp ? `<button type="button" class="btn-mini un-mais db-mais" onclick="dbNovoAndamento()" title="Escrever uma anotação do escritório">+ Anotação<span class="sr-only">: escrever uma anotação do escritório</span></button>` : ""}</div>
+    <div class="db-cab"><span class="db-logo" aria-hidden="true">${DB_LOGO_ADV}</span><h3>${tit}</h3><span class="db-when">${dbUltimo(ult)}</span></div>
     ${comp ? `<div class="db-escrever">${comp}</div>` : ""}${anHtml("caso-"+k.id, ()=>ands, {casos:[k.id], dias:AN_DIAS, vazio:"Sem anotação da equipe neste caso.", extra:()=>dbNumeros(k)})}</section>`;
 }
-// F1255 · + Anotação no cartão (pedido do Paulo, 13.12): leva ao Escrever do cartão, já aberto
-function dbNovoAndamento(){ const t = document.getElementById("and-texto"); if(!t) return; t.scrollIntoView({block:"center", behavior:"smooth"}); t.focus({preventScroll:true}); }
 // F492 · a data do andamento, e não a da importação: o PJe guarda a do movimento
 // no origem_id (mov:<num>:2025-03-05T15:33) e o PAT a do portal (atualizacao:<prot>:20251014225036)
 function dataDoDb(a){
@@ -1365,81 +1363,90 @@ async function pclNoAtendimento(cli, txt, ref, extra){
 // o campo escreve a anotação ou, em "+ Tarefa", cria a tarefa com Quem faz e Quando; a lista é o componente único (F1386)
 // ════════════════════════════════════════════════════════════════════════
 const pclGrava = () => podeGravarCaso() && !(typeof semAnotar==="function" && semAnotar());
-const pclTfDias = () => [["Hoje", hoje()], ["Amanhã", maisDias(1)], ["+3 dias", maisDias(3)], ["+7 dias", maisDias(7)]].filter((o, i, l)=>l.findIndex(x=>x[1]===o[1])===i);
+// F1427 · Prazo: Hoje, Amanhã e Outra (Paulo, 24.12.2026)
+const pclTfDias = () => [["Hoje", hoje()], ["Amanhã", maisDias(1)]].filter((o, i, l)=>l.findIndex(x=>x[1]===o[1])===i);
+// F1427 · o Anotar cria a tarefa quando o card tem quem faz ou prazo; com apenas um deles, o outro é você ou hoje (amanhã depois das 20h)
+const pclPaTf = pa => !!pa && (pa.quem.length>0 || !!pa.data);
+const pclPaDataPadrao = () => new Date().getHours() < 20 ? hoje() : maisDias(1);
 // o modo, quem faz e a data sobrevivem ao redesenho enquanto a tela mostra o mesmo caso; dono = o painel lateral ou, na F1391, o campo do caso
 const _escPa = {};
 const pclPaDe = p => p.id==="pcli" ? _pcli && _pcli.pa : p.pa || _escPa.pa;   // F1395 · p.pa: as anotações do caso no painel do WhatsApp
 function pclPa(k, dono = _pcli){
   if(!dono.pa || dono.pa.casoId!==k.id){ const gente = pessoasQueFazem(), atr = (D.atrDoCaso && D.atrDoCaso.get(k.id)) || [];
-    dono.pa = {casoId:k.id, modo:"nota", quem:[gente.some(c=>c.id===atr[0]) ? atr[0] : eu.id], data:new Date().getHours() < 20 ? hoje() : maisDias(1)}; }
+    dono.pa = {casoId:k.id, quem:[], data:"", fatal:false}; }
+  dono.pa.modo = pclPaTf(dono.pa) ? "tf" : "nota";
   return dono.pa;
 }
 function pclPaRes(pa){
-  const nomes = pa.quem.map(id=>id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).filter(Boolean);
-  return nomes.length ? `Tarefa para ${nomes.join(" e ")} até ${fmtBarra(pa.data).slice(0,5)}` : "Marque quem faz";
+  const quem = pa.quem.length ? pa.quem : [eu.id], data = pa.data || pclPaDataPadrao();
+  const nomes = quem.map(id=>id===eu.id ? "você" : ((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).filter(Boolean);
+  return `${pa.fatal ? "Prazo fatal" : "Tarefa"} para ${nomes.join(" e ")} até ${fmtBarra(data).slice(0,5)}`;
 }
 // o campo de escrever em uma linha, que cresce com o texto, com Anotar ao lado
 // dono: o campo de cada caso, cliente ou tarefa guarda a própria estrela (F1397)
 const pclEscrever = (rot, bt, foco, dono) => anEscrever(rot, `class="ae-nota" data-est="${dono}"${foco||""}`, `data-pc="anotar"`, bt);
 // F1391 · Quem faz, Quando e + Tarefa: as mesmas opções abaixo do campo no painel lateral e no caso (mais = o botão Mais, só do caso)
+// F1427 · o card abaixo do campo (aparece com a primeira letra): Atribuir a, Prazo (Hoje, Amanhã, Outra) e Prazo fatal; nada vem marcado
 function pclPaOp(pa, mais){
-  const tf = pa.modo==="tf", outra = !pclTfDias().some(([,d])=>d===pa.data);
-  return `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Quem faz:</span><div class="pcl-seg" role="group" aria-label="Quem faz">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
-      <div class="pa-lin pcl-dias" role="group" aria-label="Quando"><span class="pcl-rot">Quando:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data}" aria-label="Data da tarefa"${outra ? "" : " hidden"}></div></div>
-    <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo"><button type="button" class="esp-it${tf ? " on" : ""}" data-pc="pa-modo" aria-pressed="${tf}" title="Transformar o que foi escrito em tarefa">+ Tarefa</button>${mais||""}</span></div>`;
+  const tf = pclPaTf(pa), outra = !!pa.data && !pclTfDias().some(([,d])=>d===pa.data);
+  return `<div class="pa-tf-op"><div class="pa-lin"><span class="pcl-rot">Atribuir a:</span><div class="pcl-seg" role="group" aria-label="Atribuir a">${pessoasQueFazem().map(c=>`<button type="button" data-pc="pa-quem" data-id="${c.id}" title="${esc(c.nome.split(" ")[0])}" aria-label="${esc(c.nome.split(" ")[0])}" aria-pressed="${pa.quem.includes(c.id)}" style="--av:${c.cor}"${pa.quem.includes(c.id) ? ` class="on"` : ""}>${esc(c.inicial||c.nome[0])}</button>`).join("")}</div></div>
+      <div class="pa-lin pcl-dias" role="group" aria-label="Prazo"><span class="pcl-rot">Prazo:</span>${pclTfDias().map(([r, d])=>`<button type="button" class="esp-it${d===pa.data ? " on" : ""}" data-pc="pa-dia" data-data="${d}" aria-pressed="${d===pa.data}" title="${fmtBarra(d)}">${r}</button>`).join("")}<button type="button" class="esp-it${outra ? " on" : ""}" data-pc="pa-outra" aria-pressed="${outra}">Outra</button><input type="date" class="pa-data" min="${hoje()}" value="${pa.data||""}" aria-label="Data do prazo"${outra ? "" : " hidden"}></div>
+      ${typeof soAnotacao==="function" && soAnotacao() ? "" : `<div class="pa-lin pcl-dias"><button type="button" class="esp-it pa-fatal${pa.fatal ? " on" : ""}" data-pc="pa-fatal" aria-pressed="${!!pa.fatal}" title="Marca o prazo escolhido como prazo fatal (apenas no CRM)">Prazo fatal</button></div>`}</div>
+    <div class="pcl-fim pa-fim"><span class="pa-res"${mais ? ` id="esc-frase"` : ""} aria-live="polite">${tf ? esc(pclPaRes(pa)) : ""}</span><span class="pcl-dias pa-modo">${mais||""}</span></div>`;
 }
 function pclAnotHtml(k, cli){
   const g = pclGrava() && !!k, pa = k ? pclPa(k) : null, tf = g && pa.modo==="tf";
   return `<section class="pcl-cx pa-sec${tf ? " modo-tf" : ""}"><h3>Anotações<span class="an-cnt" hidden></span></h3>
-    ${pclEscrever(tf ? "O que fazer" : k ? "Escrever no caso" : "Escrever no atendimento", tf ? "Criar tarefa" : "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "pcl-"+(k||cli).id)}
+    ${pclEscrever(k ? "Escrever no caso" : "Escrever no atendimento", "Anotar", ` onfocus="this.closest('.pa-sec').classList.add('escrevendo')"`, "pcl-"+(k||cli).id)}
     ${g ? pclPaOp(pa) : ""}
     <div class="pa-lista">${pclLista(cli)}</div></section>`;
 }
 // liga e desliga o modo, quem faz e a data sem redesenhar o painel (o texto escrito fica)
 function pclPaPintar(p){
   const s = p.matches(".pa-sec") ? p : p.querySelector(".pa-sec"), pa = pclPaDe(p); if(!s || !pa) return;
-  const tf = pa.modo==="tf", outra = !pclTfDias().some(([,d])=>d===pa.data);
+  pa.modo = pclPaTf(pa) ? "tf" : "nota";
+  const tf = pa.modo==="tf", outra = !!pa.data && !pclTfDias().some(([,d])=>d===pa.data);
   s.classList.toggle("modo-tf", tf);
-  s.querySelectorAll("[data-pc=pa-modo]").forEach(b=>{ const on = tf; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  s.querySelectorAll("[data-pc=pa-fatal]").forEach(b=>{ b.classList.toggle("on", !!pa.fatal); b.setAttribute("aria-pressed", String(!!pa.fatal)); });
   s.querySelectorAll("[data-pc=pa-quem]").forEach(b=>{ const on = pa.quem.includes(b.dataset.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   s.querySelectorAll("[data-pc=pa-dia],[data-pc=pa-outra]").forEach(b=>{ const on = b.dataset.pc==="pa-outra" ? outra : b.dataset.data===pa.data; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-  const ta = s.querySelector(".an-esc textarea"); if(ta) ta.placeholder = tf ? "O que fazer…" : "Escrever no caso…";
   s.querySelector(".pa-res").textContent = tf ? pclPaRes(pa) : "";
-  s.querySelector(".an-esc .btn-mini").textContent = tf ? "Criar tarefa" : "Anotar";
   if(p.matches(".esc-v12")){ if(tf) escMais(false); pintarFrase(); folgaComposer(); }   // F1391 · no caso, a linha volta a dizer o que o Anotar vai gravar
 }
 async function pclPaAcao(p, b, a){
   const pa = pclPaDe(p);
-  if(a==="pa-modo"){ if(!pa) return; pa.modo = pa.modo==="tf" ? "nota" : "tf"; pclPaPintar(p); return p.querySelector(".an-esc textarea")?.focus(); }
-  if(a==="pa-quem"){ if(!pa) return; const id = b.dataset.id, prim = !pa.mexeu; pa.mexeu = true;   // F1402 · o primeiro toque em outra pessoa troca a pré-marcada
-    pa.quem = pa.quem.includes(id) ? pa.quem.filter(x=>x!==id) : prim ? [id] : [...pa.quem, id]; return pclPaPintar(p); }
-  if(a==="pa-dia"){ if(!pa) return; pa.data = b.dataset.data; const i = p.querySelector(".pa-data"); if(i){ i.hidden = true; i.value = pa.data; } return pclPaPintar(p); }
+  // F1427 · cada toque marca ou desmarca: sem ninguém e sem prazo, o Anotar volta a gravar anotação simples
+  if(a==="pa-quem"){ if(!pa) return; const id = b.dataset.id; pa.quem = pa.quem.includes(id) ? pa.quem.filter(x=>x!==id) : [...pa.quem, id]; return pclPaPintar(p); }
+  if(a==="pa-dia"){ if(!pa) return; pa.data = pa.data===b.dataset.data ? "" : b.dataset.data; if(!pa.data) pa.fatal = false; const i = p.querySelector(".pa-data"); if(i){ i.hidden = true; i.value = pa.data; } return pclPaPintar(p); }
+  if(a==="pa-fatal"){ if(!pa) return; pa.fatal = !pa.fatal; if(pa.fatal && !pa.data){ pa.data = pclPaDataPadrao(); const i = p.querySelector(".pa-data"); if(i) i.value = pa.data; } return pclPaPintar(p); }
   if(a==="pa-outra"){ const i = p.querySelector(".pa-data"); if(!i) return; i.hidden = false; i.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(i.value) && i.value>=hoje()){ pa.data = i.value; pclPaPintar(p); } };
     i.focus(); if(i.showPicker) try{ i.showPicker(); }catch(e){} return; }
 }
 // "+ Tarefa" no campo: a anotação é a própria tarefa (como o + Tarefa do cartão sem anotação), com uma linha por quem faz
 async function pclCriarTarefa(p, k, ta, txt){
-  const pa = pclPaDe(p), noCaso = p.matches(".esc-v12"), gente = pessoasQueFazem(), quem = pa.quem.filter(id=>gente.some(c=>c.id===id)), data = pa.data, imp = anImp(ta);
-  if(!quem.length) return aviso("Escolha quem faz a tarefa");
+  const pa = pclPaDe(p), noCaso = p.matches(".esc-v12"), gente = pessoasQueFazem(), quem = (pa.quem.length ? pa.quem : [eu.id]).filter(id=>gente.some(c=>c.id===id)), data = pa.data || pclPaDataPadrao(), imp = anImp(ta), fatal = !!pa.fatal && !(typeof soAnotacao==="function" && soAnotacao());   // a recepção não marca prazo fatal (F1386)
+  if(!quem.length) return aviso("Escolha a quem atribuir a tarefa");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data||"") || data < hoje()) return aviso("Escolha uma data de hoje em diante");
   if(_tdGravando) return; _tdGravando = true;
   let f;
   try{
-    [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:txt, ao_todo:true, ...(noCaso && respondeA ? {responde_a:respondeA} : {}), ...impDe(imp)})}) || [];
+    // F1427 · Prazo fatal: o carimbo [PRAZO] e casos.prazo, como o Prazo fatal do Mais (F38/F326); a tarefa de quem faz nasce de natureza fatal
+    [f] = await api(`/rest/v1/andamentos`,{method:"POST",headers:{Prefer:"return=representation"}, body:JSON.stringify({caso_id:k.id, autor_id:eu.id, texto:fatal ? `⏰ [PRAZO ${fmt(data)}] ${txt}` : txt, ao_todo:true, ...(noCaso && respondeA ? {responde_a:respondeA} : {}), ...impDe(imp)})}) || [];
     if(!f) throw new Error("sem resposta");
-    (await postTarefas(quem.map(id=>({andamento_id:f.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:data, natureza:"compromisso", caminho:noCaso ? "escrever" : "painel", ...(imp ? {importante:true} : {})})))).forEach(tarefaNaMemoria);
+    (await postTarefas(quem.map(id=>({andamento_id:f.id, caso_id:k.id, colaborador_id:id, atribuido_por:eu.id, lembrar_em:data, natureza:fatal ? "fatal" : "compromisso", caminho:noCaso ? "escrever" : "painel", ...(imp ? {importante:true} : {})})))).forEach(tarefaNaMemoria);
   }catch(e){
     if(f) await api(`/rest/v1/andamentos?id=eq.${f.id}`,{method:"DELETE"}).catch(()=>{});   // sem a tarefa, a anotação que nasceu para ela sai também
     _tdGravando = false; return aviso("Não gravei a tarefa: tente de novo");
   }
   _tdGravando = false;
+  if(fatal) try{ await marcarTarefaComPrazo(k.id, data); }catch(e){ aviso("O prazo fatal não gravou no caso: tente pelo Mais"); }
   if(Array.isArray(D._andsFicha) && clienteAberto===k.cliente_id) D._andsFicha.unshift(f);
   if(/@\p{L}/u.test(txt)) criarMencoes(txt, k.id, f.id).catch(()=>{});
   if(imp) await impGravou(k.cliente_id, f);
-  _ultAnot.clear(); ta.value = ""; anImpPoe(ta, false); pa.modo = "nota"; if(noCaso){ limparRascunho(k.id); desarmarResposta(); }
+  _ultAnot.clear(); ta.value = ""; anImpPoe(ta, false); Object.assign(pa, {modo:"nota", quem:[], data:"", fatal:false}); if(noCaso){ limparRascunho(k.id); desarmarResposta(); }
   await tqCarregar(k); repintaExt(k); pcliMontar();
   const nomes = quem.map(id=>((D.colPorId.get(id)||{}).nome||"").split(" ")[0]).join(" e ");
-  avisoDesfazer(`Tarefa para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}`, async ()=>{
+  avisoDesfazer(`${fatal ? "Prazo fatal" : "Tarefa"} para ${nomes}, ${tdSem(data)} ${fmtBarra(data).slice(0,5)}`, async ()=>{
     try{ await api(`/rest/v1/andamentos?id=eq.${f.id}`,{method:"DELETE"}); }catch(e){ return aviso("Não foi possível desfazer"); }   // as tarefas saem junto (cascata)
     D.tarefasPorCaso.set(k.id, (D.tarefasPorCaso.get(k.id)||[]).filter(t=>t.andamento_id!==f.id));
     if(Array.isArray(D._andsFicha)) D._andsFicha = D._andsFicha.filter(x=>x.id!==f.id);
@@ -1520,8 +1527,8 @@ async function pcliAcao(p, b, cli){
   if(a==="resp-anotar" || a==="resp-concluir") return pcliResponder(p, a==="resp-concluir");
   if(a.startsWith("pa-")) return pclPaAcao(p, b, a);
   if(a==="anotar"){
-    const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso(_pcli && _pcli.pa && _pcli.pa.modo==="tf" && k ? "Escreva o que fazer" : "Escreva a anotação");
-    if(k && _pcli && _pcli.pa && _pcli.pa.modo==="tf" && p.querySelector(".pa-sec")) return pclCriarTarefa(p, k, ta, txt);
+    const ta = p.querySelector(".ae-nota:not(.pcl-rsp-tx)"), txt = ta.value.trim(), k = p._it && p._it.k; if(!txt) return aviso("Escreva a anotação");
+    if(k && _pcli && pclPaTf(_pcli.pa) && p.querySelector(".pa-sec")) return pclCriarTarefa(p, k, ta, txt);
     if(!k){ const imp = anImp(ta); ta.value = ""; anImpPoe(ta, false); try{ return await pclNoAtendimento(cli, txt, null, impDe(imp)); }catch(e){ ta.value = txt; anImpPoe(ta, imp); return aviso("Não gravou: tente de novo"); } }
     return pclAnotar(k, ta, txt);
   }

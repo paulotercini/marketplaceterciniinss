@@ -66,12 +66,12 @@ const FOTOS = process.env.FOTOS;
     const cartoes = async () => (await pn.locator("section.pcl-cx").evaluateAll(e => e.map(x => x.classList.contains("pcl-cab") ? "Cliente" : (x.querySelector("h3")?.innerText || "?").trim().split(/\s/)[0]))).join("|");
     for(const [x, foto] of [[A, "com-tarefa"], [B, "so-data"], [S, "so-atribuicao"], [C, "sem-nada"], [V, "vencido"], [N, "sem-anotacao"]]){ await painel(x, foto); const c = await cartoes();
       conf(`${nome} · ${foto}: Cliente, Arquivos e Anotações, iguais em todos os casos (${c})`, c === "Cliente|Arquivos|Anotações" && await pn.locator(".pcl-para").count() === 0); }
-    // caso sem data: o + Tarefa dá a data e o responsável
-    await painel(C); await pn.locator(".pa-sec textarea").first().click(); await pn.locator(".pa-sec textarea").first().fill("Pedir a certidão"); await pn.locator('.pa-sec [data-pc="pa-modo"]').first().click();
+    // caso sem data: Atribuir a e Prazo no card do Anotar dão a data e o responsável (F1427)
+    await painel(C); await pn.locator(".pa-sec textarea").first().click(); await pn.locator(".pa-sec textarea").first().fill("Pedir a certidão");
     const quem = pn.locator(`.pa-sec .pcl-seg [data-id="${AMANDA}"]`); if(!/\bon\b/.test(await quem.getAttribute("class") || "")) await quem.click();
-    await pn.locator('.pa-sec [data-pc="pa-dia"]', { hasText: "+7 dias" }).click(); await pn.locator('.pa-sec [data-pc="anotar"]').click(); await p.waitForTimeout(1000);
+    const btAm = pn.locator('.pa-sec [data-pc="pa-dia"]', { hasText: "Amanhã" }), dAm = await btAm.getAttribute("data-data"); await btAm.click(); await pn.locator('.pa-sec [data-pc="anotar"]').click(); await p.waitForTimeout(1000);
     const t = T.andamento_tarefas.filter(t => t.caso_id === C.k.id);
-    conf(`${nome} · no caso sem data, o + Tarefa grava a data e a pessoa, e a anotação as exibe`, t.some(x => x.lembrar_em === iso(7) && x.colaborador_id === AMANDA) && (await pn.locator(".anots").innerText()).includes(`Prazo até ${dm(7)}`));
+    conf(`${nome} · no caso sem data, o + Tarefa grava a data e a pessoa, e a anotação as exibe`, t.some(x => x.lembrar_em === dAm && x.colaborador_id === AMANDA) && (await pn.locator(".anots").innerText()).includes(`Prazo até ${dAm.slice(8,10)}/${dAm.slice(5,7)}`));
     // a tarefa do To Do
     const cartao = pn.locator(".an-tq"), kB = () => T.casos.find(x => x.id === B.k.id), quemB = () => T.atribuicoes.filter(x => x.caso_id === B.k.id).map(x => x.colaborador_id).sort().join();
     const toca = async (l, ms = 900) => { await l.click(); await p.waitForTimeout(ms); };

@@ -692,7 +692,7 @@ document.addEventListener("click", async e=>{
   if(a==="ult"){ (_zpLin.get(k.id)||{}).erro = false; zpNotasPintar(k.id); return zpCarregar(k.id); }
   if(a.startsWith("pa-")) return pclPaAcao(p, b, a);
   if(a!=="anotar") return;
-  const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(), tf = p.pa.modo==="tf"; if(!txt){ aviso(tf ? "Escreva o que fazer" : "Escreva a anotação"); return ta.focus(); }
+  const ta = p.querySelector(".ae-nota"), txt = ta.value.trim(), tf = pclPaTf(p.pa); if(!txt){ aviso("Escreva a anotação"); return ta.focus(); }
   b.disabled = true;   // o clique repetido não grava duas vezes
   try{ if(tf){ await pclCriarTarefa(p, k, ta, txt); pclPaPintar(p); } else await pclAnotar(k, ta, txt); } finally{ b.disabled = false; }
 });

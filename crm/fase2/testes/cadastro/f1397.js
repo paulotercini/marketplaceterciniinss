@@ -71,7 +71,7 @@ const FOTOS = process.env.FOTOS;
     conf(`${nome}: a marca antiga do assistente não acende a estrela do cliente`, !(await topo()).on && !K(k1.id).importante);
     // ao lado do Anotar, na mesma linha, com o tamanho do toque
     const g = await p.evaluate(() => { const v = e => e.offsetParent, e = [...document.querySelectorAll(".escrever.esc-v12 .an-est")].find(v), b = [...e.closest(".an-esc").querySelectorAll("button")].find(x => x.textContent.trim() === "Anotar"), E = e.getBoundingClientRect(), B = b.getBoundingClientRect();
-      return { h: E.height, w: E.width, junto: B.left - E.right, nivel: Math.abs((E.top + E.bottom) / 2 - (B.top + B.bottom) / 2), dentro: B.right <= innerWidth, cor: getComputedStyle(e).color, fundo: getComputedStyle(e).backgroundColor }; });
+      return { h: E.height, w: E.width, junto: B.left - (e.nextElementSibling && e.nextElementSibling.matches(".an-mic") ? e.nextElementSibling : e).getBoundingClientRect().right,   /* F1427 · o microfone fica entre a estrela e o Anotar */ nivel: Math.abs((E.top + E.bottom) / 2 - (B.top + B.bottom) / 2), dentro: B.right <= innerWidth, cor: getComputedStyle(e).color, fundo: getComputedStyle(e).backgroundColor }; });
     conf(`${nome}: estrela de ${g.w} por ${g.h} px ao lado do Anotar, na mesma linha (${JSON.stringify(g)})`, g.h === (cel ? 44 : 32) && g.w === g.h && g.junto >= 0 && g.junto <= 12 && g.nivel <= 2 && g.dentro);
     // caso: marcar e anotar
     await escreve(CS, "Prazo do recurso vence nesta semana"); await toca(est(CS)); conf(`${nome}: o toque acende a estrela do campo e mantém o texto`, await acesa(CS) && await p.locator("#and-texto").inputValue() === "Prazo do recurso vence nesta semana");
@@ -106,7 +106,7 @@ const FOTOS = process.env.FOTOS;
     const a2 = A("Cliente internado, prioridade"); conf(`${nome}: painel lateral, a estrela marca a anotação e acende a de cima do painel`, a2 && a2.importante_por === PAULO && T.casos.some(k => k.importante && k.importante_por === "anotacao") && /internado/.test(await p.locator("#pcli [data-pc=estrela]").first().getAttribute("title")));
     await p.evaluate(() => desfazerAgora()); await esp(); conf(`${nome}: Desfazer retira a anotação e apaga a de cima`, !A("Cliente internado, prioridade") && !T.casos.some(k => k.importante));
     // + Tarefa
-    await escreve(PN, "Protocolar o recurso"); await toca(est(PN)); await toca(p.locator(PN + " [data-pc=pa-modo]")); await toca(p.locator(PN + " .pcl-seg button").nth(1)); await toca(p.locator(PN + " [data-pc=pa-dia]").nth(1));
+    await escreve(PN, "Protocolar o recurso"); await toca(est(PN)); await toca(p.locator(PN + " .pcl-seg button").nth(1)); await toca(p.locator(PN + " [data-pc=pa-dia]").nth(1));
     conf(`${nome}: a estrela continua acesa ao passar para + Tarefa`, await acesa(PN)); await toca(p.locator(PN + " .an-esc .btn-mini").filter({ visible: true }).first()); await esp(900);
     const a3 = A("Protocolar o recurso"); conf(`${nome}: + Tarefa com estrela marca a anotação e a tarefa`, a3 && a3.importante_por === PAULO && T.andamento_tarefas.length > 0 && T.andamento_tarefas.every(t => t.importante) && T.casos.some(k => k.importante));
     await foto("tarefa", p.locator(PN)); await amarela("cartão da tarefa", 2);

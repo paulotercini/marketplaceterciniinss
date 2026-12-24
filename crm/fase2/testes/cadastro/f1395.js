@@ -85,7 +85,7 @@ const montar = nivel => {
     const nA = T.andamentos.length; await toca(N1.locator("[data-pc=anotar]").filter({ visible: true }).first()); await p.waitForTimeout(800);
     C("Anotar grava uma vez, no caso certo, e a anotação entra na lista", T.andamentos.length === nA + 1 && T.andamentos.at(-1).caso_id === k2.id && /Liguei para o cliente/.test(await N1.locator(".pa-lista").innerText()) && await ta.inputValue() === "" && await p.evaluate(() => visao === "whatsapp"));
     // + Tarefa no mesmo campo
-    const nT = T.andamento_tarefas.length; await toca(ta); await toca(N1.locator("[data-pc=pa-modo]")); await toca(N1.locator(".pa-tf-op .pcl-seg button").nth(0)); await toca(N1.locator("[data-pc=pa-dia]").nth(1)); await ta.fill("Juntar a carteira"); await foto("5-tarefa"); await toca(N1.locator("[data-pc=anotar]").filter({ visible: true }).last()); await p.waitForTimeout(900);
+    const nT = T.andamento_tarefas.length; await toca(ta); await ta.fill("Juntar a carteira"); await toca(N1.locator(".pa-tf-op .pcl-seg button").nth(0)); await toca(N1.locator("[data-pc=pa-dia]").nth(1)); await foto("5-tarefa"); await toca(N1.locator("[data-pc=anotar]").filter({ visible: true }).last()); await p.waitForTimeout(900);
     const Z = p.locator("#zp-pz"); C("+ Tarefa grava a tarefa e ela entra em Prazos e tarefas", T.andamento_tarefas.length > nT && T.andamento_tarefas.at(-1).caso_id === k2.id && /Juntar a carteira/.test(await Z.innerText()));
     // 6 · Prazos e tarefas de todos os casos
     const lins = () => Z.locator(".tq-it").allInnerTexts(); const L = await lins();

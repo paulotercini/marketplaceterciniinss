@@ -1247,7 +1247,7 @@ function escMais(on){
   if(on===undefined) on = !cx.classList.contains("esc-mais-on");
   cx.classList.toggle("esc-mais-on", on); if(on) cx.classList.add("esc-aberto","escrevendo");
   if(b){ b.classList.toggle("on", on); b.setAttribute("aria-expanded", String(on)); }
-  if(on && cx.classList.contains("modo-tf")){ _escPa.pa.modo = "nota"; pclPaPintar(cx); }
+  if(on && cx.classList.contains("modo-tf")){ Object.assign(_escPa.pa, {quem:[], data:"", fatal:false}); pclPaPintar(cx); }   // F1427 · o Mais tem Atribuir a e Prazo fatal próprios
   folgaComposer();
 }
 // pula também o feriado nacional e o do escritório (teste 11.88, JUR-02/04/05: 20/11 e 02/11 passavam)

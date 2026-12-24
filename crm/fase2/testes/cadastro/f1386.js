@@ -105,16 +105,16 @@ const FOTOS = process.env.FOTOS;
   conf("nova · o redesenho da tela mantém o selo e não grava de novo", await db.locator(".an-selo.an-nv").count() === 2 && T.andamentos_lidos.filter(l => l.colaborador_id === PAULO).length === 3);
   await foto(p.locator(".db-desp"), "caso");
   conf("caso · ordem decrescente de data, com a tarefa no dia em que foi escrita (F1387)", (await db.locator(":scope>.an-nota").evaluateAll(l => l.map(e => e.dataset.dia + (e.querySelector(".an-tq") ? "T" : "")))).join() === [iso(0), iso(-2) + "T", iso(-8) + "T"].join());
-  conf("caso · o dia que tem apenas a tarefa não repete o Responder no rodapé, e o ⋯ é um só", await cor(p, tV).evaluate(e => { const d = e.closest(".an-dia"); return !d.querySelector(":scope>.an-lks") && d.querySelectorAll(".an-mais").length === 1; }) && /Abrir.*Tarefa.*Copiar/.test((await cor(p, tV).locator(".tl-mais-it").allTextContents()).join()));
+  conf("caso · o dia que tem apenas a tarefa não repete o Responder no rodapé, e o ⋯ é um só", await cor(p, tV).evaluate(e => { const d = e.closest(".an-dia"); return !d.querySelector(":scope>.an-lks") && d.querySelectorAll(".an-mais").length === 1; }) && (t => /Abrir.*Copiar/.test(t) && !/Tarefa/.test(t))((await cor(p, tV).locator(".tl-mais-it").allTextContents()).join()));
   conf("caso · Ver mais avisa a tarefa aberta que está nos dias recolhidos", await p.evaluate(() => { const [ch, x] = [..._AN].find(([c]) => c.startsWith("caso-")), d = x.o.dias; x.o.dias = 1; anPintar(ch); const t = document.querySelector(".db-desp [data-a=anteriores]").textContent; x.o.dias = d; anPintar(ch); return / · 2 tarefas abertas/.test(t); }));
   conf("caso · cor pelo prazo: 5 dias em verde e vencida em vermelho", await cor(p, tA).evaluate(e => e.classList.contains("ok")) && await cor(p, tV).evaluate(e => e.classList.contains("venc")));
   conf("caso · o texto da tarefa aparece uma única vez", (await tx(db)).split("Pedir o CNIS atualizado").length === 2);
   conf("caso · Atribuída a, prazo e os três botões", /Tarefa aberta/.test(await tx(cor(p, tA))) && new RegExp(`Atribuída a: A Alterar · Prazo até ${dm(5)}`).test(await tx(cor(p, tA))) && /Reagendar Responder Concluir$/.test(await tx(cor(p, tA))));
   conf("caso · acima de 3 respostas, a mais antiga recolhe", await cor(p, tA).locator(".an-r:visible").count() === 3 && /Ver 1 resposta anterior/.test(await tx(cor(p, tA))));
   const hj = db.locator(".an-dia").first();
-  conf("caso · hoje: a data uma vez e as falas na ordem A, P, P, A", await tx(hj.locator(".an-cab")) === "Hoje" && (await hj.locator(".an-avf").allInnerTexts()).join("") === "APPA");
+  conf("caso · hoje: a data uma vez, a anotação mais nova no alto e cada resposta sob a sua: P, A, A, P (F1427)", await tx(hj.locator(".an-cab")) === "Hoje" && (await hj.locator(".an-avf").allInnerTexts()).join("") === "PAAP");
   conf("caso · a resposta do dia e o Ok ficam recuados sob a anotação", (await hj.locator(".an-txt").evaluateAll(l => l.map(e => getComputedStyle(e).marginLeft))).join() === "0px,24px,0px,24px");
-  conf("caso · a hora fica na dica do avatar", (await hj.locator(".an-avf").nth(2).getAttribute("title")).includes(hPerg.replace(":", "h")) && !(await tx(hj)).includes(hPerg));
+  conf("caso · a hora à vista em cada fala e na dica do avatar (F1427)", (await hj.locator(".an-avf").evaluateAll(l => l.map(e => e.title).join("|"))).includes(hPerg.replace(":", "h")) && (await hj.locator(".an-hora").allInnerTexts()).includes(hPerg) && await hj.locator(".an-hora").count() >= 3);
   conf("caso · Ok disponível quando a última fala é de outra pessoa", await hj.locator("[data-a=ok]").count() === 1);
   conf("caso · registros automáticos seguidos em uma linha", (await db.locator(":scope>.an-autos").count()) === 1 || /Ver mais/.test(await tx(db)));
   await db.locator("[data-a=anteriores]").click(); await p.waitForTimeout(300);
@@ -158,17 +158,17 @@ const FOTOS = process.env.FOTOS;
   // ── painel lateral ──
   await painel(p, c1); const pc = p.locator("#pcli .pa-sec"); await foto(p.locator("#pcli"), "painel");
   conf("painel · Anotações uma única vez, com a conta de tarefas", (await tx(pc.locator("h3"))) === "Anotações 1 tarefa aberta");
-  conf("painel · Escrever em uma linha com Anotar ao lado; + Tarefa aparece ao clicar", await pc.locator(".an-esc").evaluate(e => { const a = e.querySelector("textarea").getBoundingClientRect(), b = e.querySelector("button").getBoundingClientRect(); return e.offsetHeight <= 48 && Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 4; }) && !(await pc.locator("[data-pc=pa-modo]").isVisible()));
+  conf("painel · Escrever em uma linha com Anotar ao lado; + Tarefa aparece ao clicar", await pc.locator(".an-esc").evaluate(e => { const a = e.querySelector("textarea").getBoundingClientRect(), b = e.querySelector("button").getBoundingClientRect(); return e.offsetHeight <= 48 && Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 4; }) && await pc.locator("[data-pc=pa-modo]").count() === 0 && !(await pc.locator(".pa-tf-op").isVisible()));
   conf("painel · mesmo cartão do caso", await pc.locator(`.an-tq[data-t="${tA.id}"] .an-conv`).count() === 1 && (await tx(pc)).split("Pedir o CNIS atualizado").length === 2);
-  await pc.locator("textarea.ae-nota").click(); conf("painel · + Tarefa à vista depois do clique", await pc.locator("[data-pc=pa-modo]").isVisible());
+  await pc.locator("textarea.ae-nota").click(); await pc.locator("textarea.ae-nota").pressSequentially("a"); conf("painel · a primeira letra abre o card de Atribuir a e Prazo (F1427)", await pc.locator(".pa-tf-op").isVisible()); await pc.locator("textarea.ae-nota").fill("");
   await pc.locator("textarea.ae-nota").fill("Cliente trouxe os holerites"); await pc.locator("[data-pc=anotar]").click(); await p.waitForTimeout(1000);
   conf("painel · a anotação nova entra em Hoje", T.andamentos.some(a => a.texto === "Cliente trouxe os holerites") && /Cliente trouxe os holerites/.test(await tx(pc.locator(".an-dia").first())));
-  // resposta que gera tarefa para outra pessoa
-  await cor(p, tA).locator("[data-a=responder]").click(); await cor(p, tA).locator(".an-campo input").fill("Imprimir a guia"); await cor(p, tA).locator("[data-a=mais-tarefa]").click(); await p.waitForSelector("#modal [data-pcm=oque]");
-  conf("painel · + Tarefa do Responder leva o texto digitado à janela", await p.locator("#modal [data-pcm=oque]").inputValue() === "Imprimir a guia"); if(FOTOS) await p.screenshot({ path: path.join(FOTOS, "nova-tarefa.png") });
-  await p.locator(`#modal [data-pcm=quem][value="${PAULO}"]`).evaluate(e => { if(e.checked) e.parentElement.click(); }); await p.locator(`#modal [data-pcm=quem][value="${AMANDA}"]`).evaluate(e => { if(e.checked) e.parentElement.click(); });
-  await p.locator(`#modal [data-pcm=quem][value="${RECEP}"]`).evaluate(e => { if(!e.checked) e.parentElement.click(); }); await p.locator("#modal button", { hasText: /^Criar/ }).last().click(); await p.waitForTimeout(1400);
-  conf("painel · a tarefa nova vira o segundo cartão na mesma anotação", await pc.locator(".an-fixa").first().locator(".an-tq").count() === 2 && (await tx(pc)).split("Imprimir a guia").length === 2); await foto(p.locator("#pcli"), "painel-2tarefas");
+  // F1427 · o Responder tem apenas Enviar: a tarefa nasce no Anotar
+  await cor(p, tA).locator("[data-a=responder]").click();
+  conf("painel · o Responder da tarefa tem Enviar e não tem + Tarefa (F1427)", await cor(p, tA).locator("[data-a=enviar]").count() === 1 && await cor(p, tA).locator("[data-a=mais-tarefa]").count() === 0);
+  // a tarefa para a recepção nasce no Anotar, pelo card
+  await pc.locator("textarea.ae-nota").fill("Imprimir a guia"); await pc.locator(`[data-pc=pa-quem][data-id="${RECEP}"]`).click(); await pc.locator("[data-pc=anotar]").click(); await p.waitForTimeout(1200);
+  conf("painel · Anotar com Atribuir a cria a tarefa da recepção", T.andamento_tarefas.some(t => t.colaborador_id === RECEP && !t.concluida_em && (T.andamentos.find(a => a.id === t.andamento_id) || {}).texto === "Imprimir a guia"));
 
   await p.context().close();
 

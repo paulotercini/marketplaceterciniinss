@@ -1612,8 +1612,7 @@ function cardAnotZap(c, ks, k){
     <div id="za-atr-l" ${r.retorno?"":"hidden"}><label class="zp-sub" for="za-atr">Atribuição</label>
       <select id="za-atr">${equipeAtiva().map(co=>`<option value="${co.id}" ${co.id===atr?"selected":""}>${esc(co.nome)}</option>`).join("")}</select></div>
     <div class="form-linha"><button class="btn-rap" onclick="cancelarAnotZap()">Cancelar</button><button class="btn-rap" onclick="zapAnot.fase='sel';pintarConversaGuardando();pintarPainelZap(zapConvs.find(x=>x.id===zapAberta))">Refazer</button>
-      <button class="btn-rap zp-anot-tf" style="margin-left:auto" onclick="gravarAnotZap(true)" title="Anotar no caso e criar a tarefa desta anotação: o que fazer, quem faz e quando">+ Tarefa</button>
-      <button class="zt-btn zt-assumir zp-anot-bt" onclick="gravarAnotZap()">Anotar</button></div></div>`;
+      <button class="zt-btn zt-assumir zp-anot-bt" style="margin-left:auto" onclick="gravarAnotZap()">Anotar</button></div></div>`;
 }
 function repintarAnotZap(){ pintarConversaGuardando(); pintarPainelZap(zapConvs.find(x=>x.id===zapAberta)); }
 async function iniciarAnotZap(casoId){

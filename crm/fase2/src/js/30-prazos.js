@@ -541,7 +541,6 @@ function comentarioV12(a, resposta, reacoes, raiz, co, cor){
         ${sinaisHtml(a)}
         ${/* F190 · o raro sai da vista: mais uma tarefa e apagar vão para o ⋯ */""}
         ${menuMais([
-          `<button class="tl-mais-it" role="menuitem" onclick="tarefaDaAnotacao('${a.caso_id}','${a.id}')" title="Mais uma tarefa neste comentário"><span aria-hidden="true">＋ Tarefa</span><span class="sr-only">Mais uma tarefa neste comentário</span></button>`,
           `<button class="tl-mais-it" role="menuitem" onclick="copiar(${esc(JSON.stringify(corpo))},'Texto copiado')" title="Copiar o texto">Copiar<span class="sr-only"> o texto</span></button>`,
           itemLevarAndamento(a), itemReenviarTodo(a),
           pzE && pzE.resp ? `<button class="tl-mais-it" role="menuitem" onclick="desfazerCumprimento('${pzE.resp.id}')" title="Desfazer o registro do prazo">Desfazer<span class="sr-only"> o registro do prazo</span></button>` : "",

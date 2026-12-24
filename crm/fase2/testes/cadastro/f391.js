@@ -93,7 +93,7 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   await p.locator(".escrever.esc-v12").screenshot({ path: OUT + "/fechado.png" });
   // ── 2 · computador, aberto ──
   await p.click("#and-texto"); await p.waitForTimeout(250);
-  conf("aberto, apenas + Tarefa e Mais, como no painel lateral (F1391)", !(await vis(p, ".esc-v12 .esc-tgs")) && await vis(p, ".esc-v12 [data-pc=pa-modo]") && await vis(p, ".esc-v12 .esc-mais-bt"));
+  conf("aberto, apenas o Mais, sem + Tarefa (F1391, F1427)", !(await vis(p, ".esc-v12 .esc-tgs")) && !/\+ Tarefa/.test(await p.locator(".esc-v12").innerText()) && await vis(p, ".esc-v12 .esc-mais-bt"));
   await p.click(".esc-mais-bt"); await p.waitForTimeout(200);
   const barra = await p.evaluate(() => {
     const l = document.querySelector(".esc-v12 .esc-tgs"), y = e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; };

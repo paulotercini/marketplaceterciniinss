@@ -29,6 +29,27 @@ function anImpPoe(el, v){
 }
 const impDe = v => v ? {importante:true, importante_por:eu.id} : {};
 
+// F1427 · o microfone ao lado da estrela, em todo campo de anotação (Paulo, 24.12.2026): o ditado do navegador (Web Speech), o mesmo do
+// WhatsApp (F479); o texto falado entra no campo e nada grava sem o Anotar. Sem o recurso no navegador, o aviso indica o microfone do teclado.
+const AN_MIC = `<button type="button" class="an-mic" aria-pressed="false" aria-label="Ditar a anotação" title="Ditar: fale e toque de novo para parar; nada grava sem o Anotar" onclick="event.stopPropagation();anDitar(this)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`;
+let _anDit = null;
+function anDitar(b){
+  if(_anDit){ const era = _anDit.b; try{ _anDit.r.stop(); }catch(e){} if(era===b) return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return aviso("Este navegador não faz ditado. Use o microfone do teclado do celular.");
+  const t = b.closest(".an-esc").querySelector("textarea"), antes = t.value.replace(/\s+$/, ""), r = new SR();
+  r.lang = "pt-BR"; r.continuous = true; r.interimResults = true;
+  r.onresult = e => { let dito = ""; for(const x of e.results) dito += x[0].transcript;
+    dito = dito.trim(); if(!dito) return;
+    if(!antes || /[.!?]$/.test(antes)) dito = dito[0].toLocaleUpperCase("pt-BR") + dito.slice(1);   // F1426 · a frase começa com maiúscula também no ditado
+    t.value = [antes, dito].filter(Boolean).join(" "); t.dispatchEvent(new Event("input", {bubbles:true})); };
+  r.onerror = e => { if(e.error==="not-allowed") aviso("O navegador não liberou o microfone para o ditado"); };
+  r.onend = () => { if(_anDit && _anDit.r===r) _anDit = null; b.classList.remove("gravando"); b.setAttribute("aria-pressed", "false"); };
+  _anDit = {r, b}; b.classList.add("gravando"); b.setAttribute("aria-pressed", "true");
+  try{ r.start(); t.focus({preventScroll:true}); }
+  catch(e){ _anDit = null; b.classList.remove("gravando"); b.setAttribute("aria-pressed", "false"); aviso("Não foi possível iniciar o ditado"); }
+}
+
 // ── as marcadas de um cliente ───────────────────────────────────────────
 // a anotação do caso aberto (D.sinalizados) e a guardada na ficha; a de caso encerrado continua marcada, sem acender a de cima
 const IMP_CAMPOS = ["atendimento", "registros", "consideracoes"];

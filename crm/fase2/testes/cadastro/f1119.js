@@ -86,12 +86,12 @@ const conf = (nome, v) => { ok.push([nome, !!v]); console.log((v ? "PASSOU  " : 
   const dias = await ler();
   const br = n => n === 0 ? "Hoje" : iso(n).split("-").reverse().join("/");
   conf("o cartão mostra os 3 últimos dias, cada um com a data uma vez", dias.length === 3 && dias[0].data === br(0) && dias[1].data === br(-6) && dias[2].data === br(-9));
-  conf("as falas de hoje formam uma conversa em ordem: P, A, P", dias[0].falas.map(f => f[0]).join("") === "PAP" && /Matão/.test(dias[0].falas[0][1]) && /Taquaritinga é o pior/.test(dias[0].falas[2][1]));
+  conf("as falas de hoje ficam em ordem decrescente (F1427): P, A, P, a mais nova no alto", dias[0].falas.map(f => f[0]).join("") === "PAP" && /Matão/.test(dias[0].falas[2][1]) && /Taquaritinga é o pior/.test(dias[0].falas[0][1]));
   conf("a data não se repete a cada fala e a fala nova do dia, sem ser resposta, fica sem recuo", dias[0].falas.every(f => !f[2]) && await p.locator(".db-desp .an-dia").first().locator(".an-cab").count() === 1);
   conf("o bloco do To Do com (P): e (A): vira três falas", dias[1].falas.map(f => f[0]).join("") === "APA" && dias[1].falas[2][1] === "Ok." && !dias[1].falas[0][2] && dias[1].falas[1][2] && dias[1].falas[2][2]);
   const ant = p.locator(".db-desp [data-a=anteriores]");
   conf("Ver mais conta as anotações dos dias fora da vista", /Ver mais \(2\)/.test(await ant.innerText()));
-  conf("a hora da fala fica na dica do avatar", /09h10/.test(dias[0].falas[0][3]));
+  conf("a hora de cada fala fica à vista (F1427)", await p.locator(".db-desp .an-dia").first().locator(".an-hora").count() === 3 && /09:10/.test(await p.locator(".db-desp .an-dia").first().innerText()));
   conf("cada dia tem um Responder (o componente único revoga o F1003)", await p.locator(".db-desp .an-dia .an-lks [data-a=responder]").count() === 3);
   await p.locator(".db-desp").screenshot({ path: path.join(OUT, "conversa.png") });
   await ant.click(); await p.waitForTimeout(300);
