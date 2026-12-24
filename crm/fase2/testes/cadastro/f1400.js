@@ -47,11 +47,11 @@ const FOTOS = process.env.FOTOS;
     await p.waitForFunction(() => typeof D !== "undefined" && D.cliPorId && D.cliPorId.size > 0);
     return p; };
 
-let c1, kI, kJ, kG1, kG2;
+let c1, kI, kJ, kG1, kG2, cSem;
 const monta = () => { for(const t of ["clientes", "casos"]) T[t].length = 0;
   c1 = cli("Cliente Teste"); kI = caso(c1, { fase: "inss", der: iso(-200), protocolos: ["123456789"] });
   kJ = caso(c1, { fase: "judicial", criado_em: ts(-10) });
-  const c2 = cli("Cliente Gemea Teste"); kG1 = caso(c2, {}); kG2 = caso(c2, {}); };
+  const c2 = cli("Cliente Gemea Teste"); kG1 = caso(c2, {}); kG2 = caso(c2, {}); cSem = cli("Cliente Sem Caso Teste"); };
   for(const [nome, vp, cel] of [["pc", { width: 1440, height: 1100 }, false], ["cel", { width: 390, height: 844 }, true]].filter(x => !process.env.VP || x[0] === process.env.VP)){
     monta(); const p = await abrir(vp, cel);
     const lista = async (partes, busca) => p.evaluate(([pa, b]) => { planoPjeAtual = { coleta_id: null, semCaso: [{ numero: "5000001-11.2026.4.03.6100", partes: pa, sistema: "pje" }] };
@@ -67,6 +67,14 @@ const monta = () => { for(const t of ["clientes", "casos"]) T[t].length = 0;
     L = await lista("x", "Cliente Gemea");
     conf(`${nome}: dois casos iguais na mesma fase ficam sem selo`, L.length === 2 && !L.some(x => x.sug));
     if(FOTOS) await p.locator("#esc-pje-lista").locator("xpath=..").screenshot({ path: path.join(FOTOS, `${nome}-vincular.png`) }).catch(()=>{});
+    // F1432 · o nome do cliente sem caso ativo vincula: cria o caso Judicial com o número, após a confirmação
+    await lista("x", "Cliente Sem Caso");
+    await p.evaluate(() => { window.__confirmarProprio = true; });
+    await p.locator("#esc-pje-lista button.vinc-cli").first().click(); await p.waitForTimeout(300);
+    const dlg = await p.locator("dialog.confirmar").innerText().catch(() => "");
+    await p.locator("dialog.confirmar button", { hasText: "Criar" }).click().catch(() => {}); await p.waitForTimeout(800);
+    await p.evaluate(() => { window.__confirmarProprio = false; });
+    conf(`${nome}: clicar no nome do cliente sem caso pede confirmação e cria o caso Judicial com o processo`, /Criar um caso Judicial novo para Cliente Sem Caso Teste/.test(dlg) && T.casos.some(k => k.cliente_id === cSem.id && k.processo === "5000001-11.2026.4.03.6100" && k.fase === "judicial"));
     await p.context().close();
   }
   await nav.close(); s.close();
