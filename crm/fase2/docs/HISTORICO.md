@@ -2343,3 +2343,7 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Pedido (24.12, a partir da checagem de Avisos de perícia): perícia futura entrava sem local. `sync_todo.local_de` lê o que a anotação escreve logo após a data, no mesmo bloco e antes do evento seguinte: endereço com número ("LOCAL: Rua X, 955", "sito na Rua X, n.º 455", até o CEP) ou a cidade de uma lista fixa ("no INSS de Matão", "em Araraquara/SP"). Sem isso, `local` fica vazio; nada é presumido. `migrar.py` grava o campo só em evento novo (os existentes não são reescritos).
 - "CEP 14.096-580" deixou de virar a data 14.09 de uma perícia.
 - Preenchidos em 24.12, a partir da anotação do caso, os 5 eventos futuros sem local cuja anotação o trazia. A tela já converte cidade em endereço oficial (PER_LOCAIS) para o Ligar.
+
+## F1441 · Ficha: dois cliques no WhatsApp abrem a tela do WhatsApp (24.12.2026)
+- Pedido do Paulo (24.12, 9h22): na ficha do cliente, dois cliques no botão do WhatsApp abrem a tela do WhatsApp do cliente, e não apenas a conversa ao lado (que segue no clique simples).
+- `botaoZapCliente` (alto da ficha) e o botão do cabeçalho do atendimento ganham `ondblclick="zapTelaCli(id)"`, que leva à conversa do próprio cliente (ou à primeira do telefone) por `zapNaTela`. `verZapCliente` não abre o painel quando a tela já é a do WhatsApp, para a leitura disparada pelo primeiro clique não reaparecer ao lado. Teste f1441.js.
