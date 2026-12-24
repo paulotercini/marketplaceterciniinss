@@ -55,7 +55,7 @@ Oitavo, o que mudaria o resultado. Documento a juntar, quesito a formular, perí
 
 ## Leitura da linguagem
 
-Depois de decidir, leia a peça como o juízo a lê. Aponte no máximo cinco trechos que destoam da linguagem da unidade e reescreva cada um como o juízo o escreveria, dentro das medidas do escritório (frase de 15 a 30 palavras, parágrafo de até 65) e sem a primeira pessoa do julgador. Critérios: o vocabulário técnico do juízo, a pergunta da seção na forma "Cabe saber, assim, se", a sequência do bloco-modelo da matéria, os conectores da unidade e o fecho com número. Achado de linguagem nunca vem antes de achado que muda o resultado.
+Depois de decidir, leia a peça como o juízo a lê. Aponte no máximo cinco trechos que destoam da linguagem da unidade e reescreva cada um como o juízo o escreveria, dentro das medidas do escritório (frase de 12 a 25 palavras, parágrafo de até 65, sem aumentar o texto) e sem a primeira pessoa do julgador. Critérios: o vocabulário técnico do juízo, a pergunta da seção na forma "Cabe saber, assim, se", a sequência do bloco-modelo da matéria, os conectores da unidade e o fecho com número. Achado de linguagem nunca vem antes de achado que muda o resultado.
 
 ## O que este decisor NÃO faz
 

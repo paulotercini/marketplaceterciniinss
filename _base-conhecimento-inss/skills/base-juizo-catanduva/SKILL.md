@@ -39,7 +39,7 @@ O agente `juiz-catanduva` simula a unidade e os seus modelos, nunca uma pessoa. 
 | Embargos de declaração | 5 a 16 | 50 a 60 |
 | Sentença da Vara em tempo especial | 22 a 55 | 30 a 120, com blocos acima de 300 |
 
-A frase do juízo tem cerca de 40 palavras. A peça mantém a frase de 15 a 30 palavras e o parágrafo de 30 a 55, com teto de 65, porque essas medidas vêm das preferências do titular e prevalecem. O parágrafo de caso concreto do juízo, de 50 a 70 palavras, confirma o teto.
+A frase do juízo tem cerca de 40 palavras. A peça mantém a frase de 12 a 25 palavras e o parágrafo de até 65, porque essas medidas vêm do manual único de redação e prevalecem. O parágrafo de caso concreto do juízo, de 50 a 70 palavras, confirma o teto.
 
 ## O que a peça adota do juízo
 

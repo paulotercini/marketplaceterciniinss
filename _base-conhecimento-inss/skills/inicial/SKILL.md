@@ -3,7 +3,7 @@ name: inicial
 description: Monta a petição inicial pronta para distribuir - lê toda a pasta do cliente no Drive e as instruções do To Do, confere as citações de jurisprudência/legislação, faz leitura adversária (red-team), ajusta a peça e organiza a subpasta "Documentos da Peticao Inicial" (numerada, fatiada, curada) para PJe/ESAJ/Eproc. Use quando o pedido for montar/preparar a inicial e o jogo de provas de um cliente já triado, deixando tudo pronto para distribuição (nunca protocola).
 ---
 
-**Regra primordial da prova (Onda 196, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+**Redação da peça.** Toda peça redigida por esta skill segue o manual único `peticao-previdenciaria/references/ESTILO-MODELO.md`, que prevalece sobre qualquer regra de redação daqui. A peça é curta e trata apenas do que está em disputa. Cada ponto traz o fato e a prova que o decide, uma vez, e nenhum ID, data, artigo ou transcrição que não mude a decisão.
 
 Monte a peticao inicial e o jogo de provas de UM cliente, deixando tudo pronto
 para distribuicao. ARGUMENTO: `<Cliente|CPF>`. Leia ANTES o `CLAUDE.md` (doutrina;
@@ -28,7 +28,7 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 - Localize e leia a **peticao inicial ja existente** (subpasta `Claude`) e o
   **MODELO OURO** correspondente (beneficio + esfera) na pasta Peticoes Ouro.
 - Leia o `peticao-previdenciaria/references/METODO-PETICAO-TERCINI.md` (Onda 174) e o
-  `ESTILO-MODELO.md` (Onda 176, linguagem do juízo de Catanduva) e, em ação de
+  `ESTILO-MODELO.md` (manual único de redação, que prevalece em conflito) e, em ação de
   Catanduva, a skill `base-juizo-catanduva` (Onda 179), com o bloco-modelo da
   matéria e o agente `juiz-catanduva` antes do protocolo. A
   peca ajustada segue a ordem de secoes, as formulas e a voz do titular, e a
@@ -70,8 +70,8 @@ final. NAO protocole, NAO envie nada, NAO sobrescreva arquivos. So prepare.
 
 ## 5. Coerencia fato x prova x valor
 - Toda alegacao de fato e o valor da causa devem estar amparados por um documento
-  na pasta; todo documento juntado deve ser citado na peca. Aponte **fatos orfaos**
-  (sem prova) e **provas orfas** (nao citadas) e ajuste.
+  na pasta. Aponte os **fatos orfaos** (sem prova) e ajuste. A peca cita apenas o
+  documento que decide cada ponto; os demais entram na relacao de anexos.
 
 ## 6. Curadoria das provas (incluir SO o que ajuda)
 - Selecione apenas a prova que beneficia o segurado. **Exclua** documento incorreto

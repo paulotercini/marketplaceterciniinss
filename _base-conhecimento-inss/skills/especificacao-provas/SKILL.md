@@ -5,7 +5,7 @@ description: "Skill de manifestação estratégica na fase de especificação de
 
 # Skill de Especificação de Provas — Fixação Estratégica de Fatos Incontroversos
 
-**Regra primordial da prova (Onda 196, 11/12/2026).** Toda peça redigida por esta skill segue `peticao-previdenciaria/references/REGRA-PRIMORDIAL-PROVA.md`, que prevalece sobre as demais regras de redação. A peça se constrói sobre os documentos de prova do caso (laudo médico, laudo pericial, perfil profissiográfico previdenciário, LTCAT, CAT, carteira de trabalho, CNIS e processo administrativo), cada argumento nomeia documento, emitente, data, ID e dado, e ficam vedados o adjetivo no lugar da prova, o parágrafo de conceito que serviria a qualquer peça, a conclusão repetida e a conclusão sem prova, com teste de exclusão de cada parágrafo.
+**Redação da peça.** Toda peça redigida por esta skill segue o manual único `peticao-previdenciaria/references/ESTILO-MODELO.md`, que prevalece sobre qualquer regra de redação daqui. A peça é curta e trata apenas do que está em disputa. Cada ponto traz o fato e a prova que o decide, uma vez, e nenhum ID, data, artigo ou transcrição que não mude a decisão.
 
 ## Objetivo
 
@@ -45,7 +45,7 @@ Identificação da parte autora, número do processo e referência ao despacho q
 
 ### 2. Bloco de fatos incontroversos vinculados a documentos
 
-Para cada fato relevante do processo, a manifestação deve conter um parágrafo autônomo com a seguinte estrutura lógica (sem dois-pontos).
+Para cada fato ligado ao ponto controvertido, uma frase com a seguinte estrutura lógica. Fatos provados pelo mesmo documento ficam reunidos, e o fato incontroverso se registra em uma única frase para todos.
 
 **Fato** → **Documento que o comprova (por ID)** → **Conclusão de que o fato é incontroverso ou independe de prova adicional**
 
@@ -159,7 +159,7 @@ Se o processo envolver documentos não apresentados na via administrativa (PPP, 
 
 Antes de finalizar a manifestação, verificar.
 
-1. Cada fato relevante do processo está mencionado
+1. Cada fato ligado ao ponto controvertido está mencionado
 2. Cada fato está vinculado a pelo menos um documento por ID
 3. Não há referências genéricas como "conforme documentos em anexo"
 4. A declaração de suficiência probatória está presente

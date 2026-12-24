@@ -24,63 +24,39 @@ A presente postulação não caracteriza litispendência ou coisa julgada, nos t
 
 ## 2. DOS FATOS
 
-A Parte Autora, nascida em [dd de mês de aaaa], possui atualmente **[XX] ([extenso]) anos de idade** e é segurada da Previdência Social na condição de [contribuinte individual por exercer a atividade de __ / segurada facultativa / empregada na empresa __, onde exerce a função de __], conforme extrato do CNIS e CTPS em anexo.
+[Abertura, escrita por último, sem lei, NB nem CID] A Parte Autora trabalha como [atividade] há [__] anos e passa o dia [o gesto central do trabalho]. Desde [mês e ano], [a doença, em palavras comuns] a impede de [a tarefa que deixou de fazer]. O INSS negou o benefício por entender que ela pode continuar no mesmo trabalho.
 
-Na data de [dd de mês de aaaa], a Parte Autora pleiteou administrativamente perante o INSS de [Monte Alto/SP] [a prorrogação do] benefício por incapacidade (NB [__]), o qual restou **indeferido** em razão [do motivo, com as palavras da decisão].
+Na data de [dd de mês de aaaa], a Parte Autora requereu ao INSS [a prorrogação do] benefício por incapacidade (NB [__]), **indeferido** por [motivo, com as palavras da decisão]. [Se verdadeiro] Os documentos médicos em anexo foram apresentados com o requerimento.
 
-[Motivos usuais. Não constatação de incapacidade laborativa. Falta de comprovação da qualidade de segurado. Ausência da carência mínima necessária.]
+[Utilizar se não foi constatada incapacidade] Entretanto, está equivocado o entendimento da Autarquia Federal, porque a doença impede justamente a tarefa principal da atividade.
 
-[Utilizar se não foi constatada incapacidade] Entretanto, está equivocado o entendimento da Autarquia Federal, porque a Parte Autora está incapacitada de forma [total e permanente / total e temporária] para suas atividades [habituais, se segurada facultativa / laborais, se contribuinte individual ou empregada], conforme a documentação médica descrita a seguir.
+[Utilizar se faltou qualidade de segurado] Entretanto, está equivocado o entendimento da Autarquia Federal, porque a incapacidade surgiu quando a Parte Autora estava no **período de graça**, iniciado em [data].
 
-[Utilizar se faltou qualidade de segurado] Entretanto, está equivocado o entendimento da Autarquia Federal, haja vista que, no momento em que surgiu a incapacidade, a Parte Autora estava no **período de graça** desde [a última contribuição ou a cessação do benefício, com a data], conforme o CNIS em anexo.
-
-[Utilizar se faltou carência] Entretanto, está equivocado o entendimento da Autarquia Federal, haja vista que, no momento em que surgiu a incapacidade, [a Parte Autora contava [__] contribuições mensais, acima das 12 exigidas / a Parte Autora era segurada da Previdência Social e o benefício postulado independia de carência], conforme o CNIS em anexo.
+[Utilizar se faltou carência] Entretanto, está equivocado o entendimento da Autarquia Federal, porque [o CNIS registra [__] contribuições, acima das 12 exigidas / a doença dispensa a carência].
 
 ### 2.1. DA INCAPACIDADE
 
-A perícia médica do INSS entendeu que a Parte Autora está capaz para [o exercício de atividade laborativa / as atividades habituais] sob o fundamento de que [entendimento do perito, lido no laudo SABI do processo administrativo].
+[O art. 129-A, I, da Lei 8.213/91 exige na inicial a descrição da doença e das limitações, a atividade e as inconsistências da perícia administrativa. Os parágrafos abaixo atendem às três exigências, sem citá-las.]
 
-Conforme é possível observar na documentação médica em anexo, a Parte Autora é portadora de [descrição clara das doenças, com o CID], que impõe limitação [física/mental] para o trabalho que exerce como [__].
+A perícia médica do INSS reconheceu [a doença] e concluiu pela capacidade porque [razão do perito]. O laudo pericial não considerou [a tarefa, a restrição ou o documento deixado de lado].
 
-A atividade de [__] consiste em [descrição concreta do dia de trabalho, com os gestos, a postura, o peso carregado, a jornada e a ferramenta], conforme a CTPS e o CNIS em anexo.
+A atividade de [__] exige [gestos, peso, postura ou jornada]. O relatório médico de [dd/mm/aaaa], em anexo, registra [a doença, com o CID] e restringe ***"[trecho literal da restrição]"***. Sem [o gesto restringido], não há como [a tarefa principal].
 
-A doença descrita impede [o gesto central da atividade, como erguer peso acima do ombro, permanecer em pé por oito horas ou repetir o movimento de pinça], que é exatamente o que o trabalho exige.
-
-[Narrar em ordem cronológica, com a data de cada fato: quando a Parte Autora deixou de trabalhar, quando procurou atendimento, quando fez cada exame e quando requereu o benefício.]
-
-O Relatório Médico emitido pelo Dr. [nome] – CRM nº [__], datado de [dd/mm/aaaa], demonstra que a Parte Autora apresenta o seguinte diagnóstico: ***"[trecho literal do relatório]"***
-
-Por sua vez, o Relatório Médico emitido pelo Dr. [nome] – CRM nº [__], datado de [dd/mm/aaaa], revela: ***"[trecho literal do relatório]"***
-
-Os relatórios médicos estão acompanhados de exames de imagem que comprovam a incapacidade da Parte Autora. O exame de [Raio-X / Ressonância Magnética / Tomografia] do [segmento do corpo], datado de [dd/mm/aaaa], teve a seguinte conclusão: ***"[somente a conclusão do exame]"***
-
-Já o exame de [Raio-X / Ressonância Magnética / Tomografia] do [segmento do corpo], datado de [dd/mm/aaaa], teve a seguinte conclusão: ***"[somente a conclusão do exame]"***
-
-Em razão das dores decorrentes da doença, a Parte Autora faz uso dos seguintes medicamentos: [medicamentos, conforme a receita em anexo]. [Se o medicamento tem efeito colateral que impede o trabalho, acrescentar parágrafo com o efeito e a fonte.]
-
-Sendo assim, a documentação médica anexada aos autos comprova a incapacidade da Parte Autora para a realização [da atividade de __ / das atividades habituais] desde [dd/mm/aaaa], data anterior ao requerimento administrativo, e a perícia administrativa não examinou [o documento ou a atividade que ela deixou de considerar].
+[Quando houver documentos convergentes] [A ressonância magnética e os dois relatórios seguintes], em anexo, confirmam a mesma restrição, que persiste apesar do tratamento com [medicamento].
 
 ## 3. DO BENEFÍCIO POR INCAPACIDADE
 
-[A controvérsia do indeferimento por incapacidade é de fato, e por isso esta seção não transcreve lei. Transcrever em recuo apenas o dispositivo cuja interpretação o INSS contestou, no máximo um, como o § 2º do art. 42 quando o INSS alegar doença preexistente.]
+O indeferimento se limitou à incapacidade. A restrição descrita atinge [o trabalho habitual / qualquer trabalho que a Parte Autora possa exercer, por sua idade, escolaridade e experiência], é anterior ao requerimento e não tem previsão de melhora, o que preenche o requisito do **benefício por incapacidade permanente** (art. 42 da Lei 8.213/91).
 
-A Parte Autora preenche os requisitos do **benefício por incapacidade permanente** (arts. 42 a 47 da Lei 8.213/91), e a controvérsia se limita à incapacidade, demonstrada na seção anterior.
+[Requisitos não discutidos] A carência e a qualidade de segurada não foram questionadas e constam do CNIS em anexo.
 
-A documentação médica registra incapacidade total para [o trabalho / as atividades habituais] e ausência de melhora desde [dd/mm/aaaa], apesar do tratamento, o que afasta a reabilitação para atividade que garanta a subsistência (art. 42 da Lei 8.213/91).
+[Requisito controvertido, em subseção própria, com uma das variantes. Vínculo empregatício ou contribuição na data da incapacidade. Período de graça de 6 meses para a facultativa, de 12 meses após a última contribuição ou a cessação do benefício, de 24 meses com mais de 120 contribuições sem perda da qualidade ou com desemprego comprovado, e de 36 meses com as duas condições (art. 15 da Lei 8.213/91). Carência de 12 contribuições (art. 25, I) ou dispensada (art. 26, II).]
 
-[A Parte Autora cumpriu a carência de 12 contribuições, porque o CNIS registra [__] contribuições mensais até [dd/mm/aaaa] (art. 25, I, da Lei 8.213/91). / A doença que acomete a Parte Autora dispensa a carência, porque [doença] integra a lista do art. 151 da Lei 8.213/91 (art. 26, II, da mesma lei).]
+Caso não seja este o entendimento, ainda assim é devido o benefício por incapacidade temporária (art. 59 da Lei 8.213/91), porque a restrição impede a atividade habitual por mais de quinze dias.
 
-A Parte Autora mantinha a qualidade de segurada em [data de início da incapacidade], porque [variante do vínculo ou do período de graça, com a data] (art. 15, [inciso e parágrafo], da Lei 8.213/91).
+[PARÁGRAFO DE REALIDADE, na forma da skill base-peticao-paragrafo-de-realidade, quando o fato humano ainda não estiver na abertura.]
 
-[Variantes, escolher uma. Estava empregada. Estava contribuindo como contribuinte individual. Estava contribuindo como segurada facultativa. Estava no período de graça de 6 (seis) meses por ter deixado de contribuir como facultativa a partir da competência __. Estava no período de graça de 12 (doze) meses por ter deixado de contribuir a partir da competência __. Estava no período de graça de 12 (doze) meses por ter cessado benefício anterior em __. Estava no período de graça de 24 (vinte e quatro) meses por ter mais de 120 (cento e vinte) contribuições sem perda da qualidade de segurada. Estava no período de graça de 24 (vinte e quatro) meses por ter deixado de contribuir a partir da competência __ e estar desempregada. Estava no período de graça de 36 (trinta e seis) meses por estar desempregada e ter mais de 120 (cento e vinte) contribuições.]
-
-Posto isto, requer seja julgado procedente o pedido para concessão do benefício previdenciário por incapacidade permanente.
-
-Caso não seja este o entendimento, ainda assim é devida a concessão do benefício por incapacidade temporária (arts. 59 a 63 da Lei 8.213/91), porque a mesma documentação médica demonstra a incapacidade para a atividade habitual por mais de quinze dias consecutivos, com a carência e a qualidade de segurada já demonstradas.
-
-[PARÁGRAFO DE REALIDADE, na forma da skill base-peticao-paragrafo-de-realidade, com três a seis dados verificáveis da vida da Parte Autora, cada um com o documento em anexo, e a última frase ligada à incapacidade.]
-
-Deste modo, Excelência, comprovado que a Parte Autora é segurada da Previdência Social e está incapacitada para [a atividade de __] desde [dd/mm/aaaa], requer seja [reconhecido/restabelecido] o direito ao benefício por incapacidade, [desde a data do requerimento administrativo (dd/mm/aaaa) / desde a data da cessação do benefício (dd/mm/aaaa)].
+Deste modo, Excelência, é devido o benefício por incapacidade desde [a data do requerimento administrativo / a data da cessação] (dd/mm/aaaa).
 
 ## 4. REQUERIMENTOS
 

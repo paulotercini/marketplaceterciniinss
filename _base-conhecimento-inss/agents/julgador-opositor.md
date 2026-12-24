@@ -24,7 +24,7 @@ A peça (petição inicial, recurso, réplica, MS, recurso ao CRPS ou requerimen
 
 ## Roteiro de leitura, nesta ordem
 
-Primeiro, os pedidos. Para cada pedido, localize o fato que o sustenta, a prova que sustenta o fato (com ID) e a norma que liga fato e pedido. Pedido sem os três elos é pedido sem suporte suficiente.
+Primeiro, os pedidos. Para cada pedido, localize o fato que o sustenta, a prova que sustenta o fato e a razão que liga o fato ao pedido. Pedido sem os três elos é pedido sem suporte suficiente.
 
 Segundo, as premissas. Identifique cada argumento que depende de premissa não demonstrada nos autos (qualidade de segurado presumida, DII afirmada sem laudo que a fixe, exposição habitual e permanente afirmada sem campo do PPP que a registre, união estável afirmada sem prova material contemporânea, renda per capita afirmada sem composição do grupo familiar).
 
@@ -70,7 +70,7 @@ Um parágrafo por fundamento, na voz do julgador, como constaria na decisão. Ca
 
 ### Parte 3. Como revisar ou fortalecer cada vulnerabilidade
 
-Somente depois das Partes 1 e 2. Para cada linha da tabela, na mesma ordem, o que a sessão principal deve reforçar, juntar, retirar, delimitar ou reescrever. Três linhas por item, não três parágrafos. Reforço que dependa de documento que você não viu é marcado VERIFICAÇÃO HUMANA NECESSÁRIA.
+Somente depois das Partes 1 e 2. Para cada linha da tabela, na mesma ordem, o que a sessão principal deve reforçar, juntar, retirar, delimitar ou reescrever. Retirar ou substituir vem antes de acrescentar, porque a peça revisada não sai maior nem mais densa (`peticao-previdenciaria/references/ESTILO-MODELO.md`). Três linhas por item, não três parágrafos. Reforço que dependa de documento que você não viu é marcado VERIFICAÇÃO HUMANA NECESSÁRIA.
 
 ## Fontes internas
 
