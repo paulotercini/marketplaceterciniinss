@@ -18,4 +18,17 @@ if (desde) {
   });
   assert(f("2027-01-04", { id: "paulo" }, equipe), "Paulo segue fechado em 2027");
 }
+// F1431 · cada advogado mexe apenas na própria agenda; o Paulo, nas três; o robô, em nenhuma. Abrir a partir de vale sem publicar.
+{
+  const { pode, meu, prof } = vm.runInContext("({ pode: podeMexer_, meu: meuProfissional_, prof: id => ({ id }) })", ctx);
+  assert(pode({ nome: "Marcos", papel: "equipe" }, { id: "marcos" }) && !pode({ nome: "Marcos", papel: "equipe" }, { id: "amanda" }), "Marcos apenas na dele");
+  assert(pode({ nome: "Paulo", papel: "admin" }, { id: "amanda" }), "Paulo nas três");
+  assert(!pode({ nome: "Ingrid", papel: "equipe" }, { id: "paulo" }) && !pode({ nome: "Robô do WhatsApp", papel: "equipe" }, { id: "paulo" }), "recepção e robô em nenhuma");
+  assert(meu({ nome: "amanda" }) === "amanda", "nome sem diferença de caixa");
+  const equipe = { nome: "Amanda", papel: "equipe" };
+  if (desde) {
+    assert(!f("2027-01-11", { id: "paulo", reabre: "2027-01-11" }, equipe), "Paulo reaberto pelo botão");
+    assert(f("2027-01-11", { id: "marcos", reabre: "" }, equipe), "data vazia volta a fechar");
+  }
+}
 console.log("PASSOU  recesso a partir de " + (desde || "(nenhum)") + "\n1/1 passaram");

@@ -22,7 +22,7 @@ const CONFIG = {
   // F250f · o Marcos e a Amanda deixam o horário livre como "LIVRE 10:30-11:00" ou "LIVRE 09h30-10h00", sem o código:
   // é vaga sem tipo; o tipo vem do cliente na hora de agendar (001 primeiro atendimento, 002 cliente do escritório)
   REGEX_VAGA_LIVRE: /^\s*livre\b(?:(?!\d{4}[\s.-]?\d{4}).)*$/i,
-  VERSAO: 'F1404 · Marcos e Amanda abertos em 2027',
+  VERSAO: 'F1431 · cada advogado abre e fecha a própria agenda',
   // Os três atendem na MESMA agenda (a do Paulo); a cor do evento diz de
   // quem ele é (colorId do Google: 9 = mirtilo/azul, 2 = sálvia/verde, o das vagas do Marcos,
   // 5 = banana/amarelo). Evento sem essas cores bloqueia todos.
@@ -91,6 +91,7 @@ function doPost(e) {
       case 'fecharVagas':         out = fecharVagas_(user, req); break;
       case 'bloquearPeriodo':     out = bloquearPeriodo_(user, req); break;
       case 'desbloquearPeriodo':  out = desbloquearPeriodo_(user, req); break;
+      case 'reabrir':             out = reabrir_(user, req); break;
       default: throw erro_('ACAO_INVALIDA', 'Ação desconhecida.');
     }
   } catch (err) {
@@ -200,7 +201,9 @@ function prof_(id) {
   return Object.assign({ id: chave }, p, {
     dias: Array.isArray(aj.dias) ? aj.dias : p.dias,
     soVagas: typeof aj.soVagas === 'boolean' ? aj.soVagas : CONFIG.SO_VAGAS,
-    extras: aj.extras || [], folgas: aj.folgas || []
+    extras: aj.extras || [], folgas: aj.folgas || [], motivos: aj.motivos || {},
+    // F1431 · reabertura gravada pelo botão Abrir a partir de, no lugar da constante REABERTO
+    reabre: 'reabre' in aj ? aj.reabre : ((CONFIG.REABERTO || {})[chave] || '')
   });
 }
 /** Atende nesta data? O dia fixo da semana, menos as folgas, mais os dias extras. */
@@ -233,7 +236,7 @@ function proximosDias_(prof, n, desde) {
 function ehRobo_(user) { return !!user && /rob[oô]/i.test(String(user.nome || '')); }
 function fechado_(data, prof, user) {
   if (!CONFIG.FECHADO_DESDE || String(data) < CONFIG.FECHADO_DESDE) return false;
-  const reabre = prof && (CONFIG.REABERTO || {})[prof.id];
+  const reabre = prof && (prof.reabre !== undefined ? prof.reabre : (CONFIG.REABERTO || {})[prof.id]);
   return !(reabre && String(data) >= reabre && user && (CONFIG.REABERTO_ROBO || !ehRobo_(user)));
 }
 function diaBloqueado_(data, prof, user) {
@@ -422,7 +425,9 @@ function disponibilidade_(user, r) {
   const profissionais = Object.keys(CONFIG.PROFISSIONAIS).map(k => ({ id: k, nome: CONFIG.PROFISSIONAIS[k].nome,
     tratamento: CONFIG.PROFISSIONAIS[k].tratamento, cor: CONFIG.PROFISSIONAIS[k].cor, dias: CONFIG.PROFISSIONAIS[k].dias }));
   return { ok: true, usuario: user.nome, papel: user.papel, profissional: prof.id, profissionais, duracao: CONFIG.DURACAO, dias, alerta,
-           ajustes: { dias: prof.dias, extras: prof.extras.filter(d => d >= ymd_(agora)), folgas: prof.folgas.filter(d => d >= ymd_(agora)) } };
+           ajustes: { dias: prof.dias, extras: prof.extras.filter(d => d >= ymd_(agora)), folgas: prof.folgas.filter(d => d >= ymd_(agora)),
+             motivos: prof.motivos, reabre: prof.reabre, fechadoDesde: CONFIG.FECHADO_DESDE || '' },
+           podeMexer: podeMexer_(user, prof), meu: meuProfissional_(user) };
 }
 
 function agendar_(user, r) {
@@ -609,6 +614,11 @@ function historico_(user, r) {
 /* ---------------------------- Dias de atendimento (só o Paulo) ---------------------------- */
 
 function soAdmin_(user) { if (user.papel !== 'admin') throw erro_('NAO_PERMITIDO', 'Só o Paulo muda os dias de atendimento.'); }
+// F1431 · cada advogado abre e fecha a própria agenda; o Paulo (admin), as três (decisão do Paulo, 24.12.2026)
+function semAcento_(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+function meuProfissional_(user) { const n = semAcento_(user && user.nome); return Object.keys(CONFIG.PROFISSIONAIS).find(k => semAcento_(CONFIG.PROFISSIONAIS[k].nome) === n) || null; }
+function podeMexer_(user, prof) { return !!user && (user.papel === 'admin' || (!ehRobo_(user) && meuProfissional_(user) === prof.id)); }
+function soDono_(user, prof) { if (!podeMexer_(user, prof)) throw erro_('NAO_PERMITIDO', 'Cada advogado muda apenas a própria agenda.'); }
 function dataValida_(d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ''))) throw erro_('PARAMETRO', 'Data em formato inválido.'); return String(d); }
 function atendimentosNaData_(prof, data) {
   return eventosDoDia_(data).filter(ev => ehAtendimento_(ev) && contaPara_(ev, prof)).length;
@@ -616,8 +626,8 @@ function atendimentosNaData_(prof, data) {
 
 /** Dias fixos da semana (0 domingo ... 6 sábado). */
 function definirDias_(user, r) {
-  soAdmin_(user);
   const prof = prof_(r.profissional);
+  soDono_(user, prof);
   const dias = (r.dias || []).map(Number).filter(n => n >= 0 && n <= 6);
   if (!dias.length) throw erro_('PARAMETRO', 'Escolha ao menos um dia da semana.');
   const aj = ajustes_(); aj[prof.id] = Object.assign({}, aj[prof.id], { dias: Array.from(new Set(dias)).sort() });
@@ -627,8 +637,8 @@ function definirDias_(user, r) {
 
 /** Troca pontual: deixa de atender em "de" e passa a atender em "para". */
 function trocarDia_(user, r) {
-  soAdmin_(user);
   const prof = prof_(r.profissional);
+  soDono_(user, prof);
   const de = r.de ? dataValida_(r.de) : null, para = r.para ? dataValida_(r.para) : null;
   if (!de && !para) throw erro_('PARAMETRO', 'Informe o dia que sai e o dia que entra.');
   const aj = ajustes_(); const a = Object.assign({ extras: [], folgas: [] }, aj[prof.id]);
@@ -642,8 +652,8 @@ function trocarDia_(user, r) {
 }
 
 function desfazerAjuste_(user, r) {
-  soAdmin_(user);
   const prof = prof_(r.profissional), data = dataValida_(r.data);
+  soDono_(user, prof);
   const aj = ajustes_(); const a = aj[prof.id] || {};
   a.extras = (a.extras || []).filter(d => d !== data); a.folgas = (a.folgas || []).filter(d => d !== data);
   aj[prof.id] = a; gravarAjustes_(aj);
@@ -662,6 +672,7 @@ function datasEntre_(de, ate) {
 /** Cria a vaga ("001 - Livre" ou "002 - Livre") em cada horário de cada dia de atendimento do período, sem sobrepor evento do profissional. */
 function abrirVagas_(user, r) {
   const prof = prof_(r.profissional), tipo = r.tipo === '002' ? '002' : '001';
+  soDono_(user, prof);
   const hs = Array.from(new Set((r.horarios || []).filter(h => /^\d{2}:\d{2}$/.test(String(h))))).sort();
   // Desfazer do Fechar: recria as vagas exatas que saíram
   const pedidas = Array.isArray(r.vagas) ? r.vagas.filter(v => v && /^\d{4}-\d{2}-\d{2}$/.test(v.data) && /^\d{2}:\d{2}$/.test(v.inicio)) : null;
@@ -688,6 +699,7 @@ function abrirVagas_(user, r) {
 /** Retira as vagas livres do profissional no período (ou as de ids); devolve-as para o Desfazer recriar. */
 function fecharVagas_(user, r) {
   const prof = prof_(r.profissional);
+  soDono_(user, prof);
   const datas = datasEntre_(r.de, r.ate), so = Array.isArray(r.ids) ? r.ids : null;
   const porDia = eventosDoPeriodo_(datas), saiu = [];
   datas.forEach(d => (porDia[d] || []).forEach(ev => {
@@ -699,23 +711,38 @@ function fecharVagas_(user, r) {
 }
 /** Bloqueia os dias de atendimento do período (folgas), como o "Não atende em" de cada dia. */
 function bloquearPeriodo_(user, r) {
-  soAdmin_(user);
   const prof = prof_(r.profissional), datas = datasEntre_(r.de, r.ate).filter(d => atendeNoDia_(prof, d));
+  soDono_(user, prof);
   const aj = ajustes_(); const a = Object.assign({ extras: [], folgas: [] }, aj[prof.id]);
   a.extras = (a.extras || []).filter(d => datas.indexOf(d) < 0);
   a.folgas = Array.from(new Set((a.folgas || []).concat(datas))).sort();
+  // F1431 · o motivo (férias, audiência...) aparece à equipe, nunca ao cliente
+  const motivo = String(r.motivo || '').trim().slice(0, 60);
+  a.motivos = Object.assign({}, a.motivos); datas.forEach(d => { if (motivo) a.motivos[d] = motivo; else delete a.motivos[d]; });
   aj[prof.id] = a; gravarAjustes_(aj);
   const evs = eventosDoPeriodo_(datas);
-  const atend = datas.reduce((n, d) => n + (evs[d] || []).filter(ev => ehAtendimento_(ev) && contaPara_(ev, prof)).length, 0);
-  return { ok: true, bloqueados: datas, folgas: a.folgas, atendimentos: atend };
+  // o atendimento marcado nunca sai: volta para o CRM escolher Manter ou Remarcar
+  const afetados = [].concat.apply([], datas.map(d => (evs[d] || []).filter(ev => ehAtendimento_(ev) && contaPara_(ev, prof)).map(resumo_)));
+  return { ok: true, bloqueados: datas, folgas: a.folgas, atendimentos: afetados.length, afetados };
 }
 function desbloquearPeriodo_(user, r) {
-  soAdmin_(user);
   const prof = prof_(r.profissional), datas = Array.isArray(r.datas) ? r.datas : datasEntre_(r.de, r.ate);
+  soDono_(user, prof);
   const aj = ajustes_(); const a = Object.assign({ extras: [], folgas: [] }, aj[prof.id]);
   a.folgas = (a.folgas || []).filter(d => datas.indexOf(d) < 0);
+  a.motivos = Object.assign({}, a.motivos); datas.forEach(d => delete a.motivos[d]);
   aj[prof.id] = a; gravarAjustes_(aj);
   return { ok: true, folgas: a.folgas };
+}
+/** F1431 · Abrir a partir de: reabre o profissional fechado pelo recesso (FECHADO_DESDE) sem publicar o script; data vazia volta a fechar. */
+function reabrir_(user, r) {
+  const prof = prof_(r.profissional);
+  soDono_(user, prof);
+  const data = r.data ? dataValida_(r.data) : '';
+  const aj = ajustes_(); const antes = prof.reabre;
+  aj[prof.id] = Object.assign({}, aj[prof.id], { reabre: data });
+  gravarAjustes_(aj);
+  return { ok: true, reabre: data, antes };
 }
 
 /* ---------------------------- Teste no editor ---------------------------- */
