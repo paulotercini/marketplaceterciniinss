@@ -46,18 +46,18 @@ const SUPA = "https://ficticio.supabase.co";
   await p.waitForSelector("#campo-nome");   // Mensagens escondida: a ficha cai na Identificação
   const t = await p.evaluate(cli => ({
     temCaso: (D.casosDoCliente.get(cli) || []).length > 0, vivos: precasosDe(D.cliPorId.get(cli)).filter(x => !x.so_lembrete).length,
-    abas: [...[...document.querySelectorAll(".sub-menu")].find(m => /Identificação/.test(m.textContent)).querySelectorAll("button:not(.trilho-mais)")].map(b => b.textContent.trim()),
-    atend: (() => { const b = document.querySelector(".sub-menu .atend-novo"); return b ? getComputedStyle(b).color : ""; })(),
+    abas: [...document.querySelectorAll('.painel[data-p="0"] .sub-menu button:not(.trilho-mais)')].map(b => b.textContent.trim()),
+    atend: (() => { const b = document.querySelector(".atend-novo"); return b ? getComputedStyle(b).color : ""; })(),
     cartao: !!document.querySelector(".idf-par #idf-par"),
     botaoPar: [...document.querySelectorAll("button.cad-mini")].some(b => /Parentes ou amigos/.test(b.textContent)) }), CLI_CHEIO);
-  conf("cliente com caso e sem atendimento vê só a Identificação (F277)", t.temCaso && !t.vivos && t.abas.join("|") === "Identificação");   // F277 · o Cadastro é só a Identificação   // F171: com caso, a análise fica à mão; F220: e os documentos do caso
+  conf("cliente com caso e sem atendimento vê só a Identificação (F277)", t.temCaso && !t.vivos && !t.abas.length);   // F277 · o Cadastro é só a Identificação   // F171: com caso, a análise fica à mão; F220: e os documentos do caso
   conf("o + atendimento aparece em destaque, com letra branca", t.atend === "rgb(255, 255, 255)");
   conf("F1167 · o cartão Parentes e amigos fica ao lado do Contato", t.cartao);
   conf("o cartão Parentes e amigos não repete a parceria (F169)", await p.evaluate(() => !!document.querySelector(".idf-par #idf-par") && !document.getElementById("parc-sel-lig") && document.querySelectorAll("#parc-sel-id").length === 1));
   await p.evaluate(cli => { const c = D.cliPorId.get(cli); c.campos = {...(c.campos || {}), precasos: [{ id: "pc1", criado_em: new Date().toISOString(), so_lembrete: false }]}; subCad = "identificacao"; repintarFicha(); }, CLI_CHEIO);
-  const depois = await p.evaluate(() => [...[...document.querySelectorAll(".sub-menu")].find(m => /Identificação/.test(m.textContent)).querySelectorAll("button:not(.trilho-mais)")].map(b => b.textContent.trim()));
+  const depois = await p.evaluate(() => [...document.querySelectorAll('.painel[data-p="0"] .sub-menu button:not(.trilho-mais)')].map(b => b.textContent.trim()));
   // F277 · com pré-caso e fora da tela, o Cadastro segue só com a Identificação; o resto vem pelo Abrir atendimento
-  conf("com pré-caso e fora da tela, o Cadastro segue só com a Identificação", depois.join("|") === "Identificação");
+  conf("com pré-caso e fora da tela, o Cadastro segue só com a Identificação", !depois.length);
   // F166 · Lembretes por último e o caso abre no Escritório
   await p.evaluate(cli => { abrirFicha(cli); }, CLI_CHEIO);
   await p.waitForSelector("#btn-processos");
@@ -66,11 +66,11 @@ const SUPA = "https://ficticio.supabase.co";
   conf("Lembretes, quando existe, vem depois de Honorários", !m.menu.includes("Aposentadorias futuras") || m.menu.indexOf("Aposentadorias futuras") > m.menu.indexOf("Honorários"));
   // F165/F167 · cliente novo: só Cadastro, só Identificação e o + atendimento
   await p.evaluate(cli => { const c = D.cliPorId.get(cli); c.campos = {...(c.campos || {})}; delete c.campos.precasos; delete c.campos.especie; return abrirFicha(cli); }, CLI_VAZIO);
-  await p.waitForSelector("#campo-nome, .sub-menu .atend-novo", { state: "attached" });
+  await p.waitForSelector("#campo-nome, .atend-novo", { state: "attached" });
   const nv = await p.evaluate(() => ({ menu: [...document.querySelectorAll(".menu-topo .mt:not(.mt-novopc)")].map(b => b.textContent.trim()),
-    sub: [...[...document.querySelectorAll(".sub-menu")].find(x => /Identificação/.test(x.textContent)).querySelectorAll("button:not(.trilho-mais)")].map(b => b.textContent.trim()),
-    atend: !!document.querySelector(".sub-menu .atend-novo") }));
-  conf("cliente novo vê só Cadastro → Identificação e o + atendimento", nv.menu.join("|") === "Identificação|Casos ▾|Lembretes" && nv.sub.join("|") === "Identificação" && nv.atend);
+    sub: [...document.querySelectorAll('.painel[data-p="0"] .sub-menu button:not(.trilho-mais)')].map(b => b.textContent.trim()),
+    atend: !!document.querySelector(".atend-novo") }));
+  conf("cliente novo vê só Cadastro → Identificação e o + atendimento", nv.menu.join("|") === "Identificação|Casos ▾|Lembretes" && !nv.sub.length && nv.atend);
   await (await p.$("#ficha, .ficha, main")).screenshot({ path: "/tmp/claude-0/-home-claude-marketplaceterciniinss/e623eb33-cd89-5ec5-b160-6a85b438ab17/scratchpad/limpa.png" }).catch(() => {});
 
   for (const [nome, v] of ok) console.log(`${v ? "PASSOU" : "FALHOU"}  ${nome}`);

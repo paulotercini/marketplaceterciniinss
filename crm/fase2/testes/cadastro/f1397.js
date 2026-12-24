@@ -58,6 +58,9 @@ const FOTOS = process.env.FOTOS;
     const K = i => T.casos.find(k => k.id === i), A = x => T.andamentos.find(a => a.texto === x), C = i => T.clientes.find(c => c.id === i).campos, esp = (n = 700) => p.waitForTimeout(n);
     const toca = async l => { await l.scrollIntoViewIfNeeded(); cel ? await l.tap() : await l.click(); await esp(250); };
     const topo = () => p.evaluate(i => { const c = document.createElement("div"); c.innerHTML = botaoEstrelaFicha(i); const b = c.firstElementChild; return { on: b.classList.contains("on"), dica: b.title }; }, c1.id);
+    const amarela = async (onde, min) => { const r = await p.evaluate(() => { const L = ".acao-card:is([data-estrela],[data-estrela-cli],[data-estrela-t]),.det-imp[aria-pressed],.pcl-imp,.tq-imp,.an-est,.an-imp,.lista-item[data-v=importante] .ic";
+      const v = [...document.querySelectorAll(L)].filter(e => e.offsetParent && e.querySelector("svg path")).map(e => ({ on: e.matches(".on,[aria-pressed=true],span"), cor: getComputedStyle(e.querySelector("svg path")).fill, c: e.className })); return { on: v.filter(x => x.on), off: v.filter(x => !x.on) }; }), Y = "rgb(245, 184, 0)";
+      conf(`${nome}: F1410 · ${onde}, estrela acesa amarela (${r.on.length}) e apagada neutra (${r.off.length}) ${JSON.stringify([...r.on.filter(x => x.cor !== Y), ...r.off.filter(x => x.cor === Y)])}`, r.on.length >= min && r.on.every(x => x.cor === Y) && r.off.every(x => x.cor !== Y)); };
     const foto = async (n, l) => { if(FOTOS) await (l || p).screenshot({ path: path.join(FOTOS, `${nome}-${n}.png`) }); };
     const ficha = async () => { await p.evaluate(async ([c, k, m]) => { await abrirFicha(c); casoSel = k; abaAtiva = 2; if(m) celGradeIr?.("esc"); repintarFicha(); fecharCaixa(); /* a janela "Em qual caso?" */ }, [c1.id, k1.id, !!cel]); await esp(900); };
     const CS = ".escrever.esc-v12", est = r => p.locator(`${r} .an-est`).filter({ visible: true }).first(), acesa = async r => await est(r).getAttribute("aria-pressed") === "true";
@@ -72,7 +75,7 @@ const FOTOS = process.env.FOTOS;
     conf(`${nome}: estrela de ${g.w} por ${g.h} px ao lado do Anotar, na mesma linha (${JSON.stringify(g)})`, g.h === (cel ? 44 : 32) && g.w === g.h && g.junto >= 0 && g.junto <= 12 && g.nivel <= 2 && g.dentro);
     // caso: marcar e anotar
     await escreve(CS, "Prazo do recurso vence nesta semana"); await toca(est(CS)); conf(`${nome}: o toque acende a estrela do campo e mantém o texto`, await acesa(CS) && await p.locator("#and-texto").inputValue() === "Prazo do recurso vence nesta semana");
-    await foto("campo", p.locator(CS)); await anota(CS);
+    await foto("campo", p.locator(CS)); await amarela("campo do caso", 1); await anota(CS);
     const a1 = A("Prazo do recurso vence nesta semana");
     conf(`${nome}: a anotação grava com a estrela e quem marcou`, a1 && a1.importante === true && a1.importante_por === PAULO);
     conf(`${nome}: a estrela do cliente acende sozinha, apenas no caso da anotação`, K(k1.id).importante === true && K(k1.id).importante_por === "anotacao" && !K(k2.id).importante && (await topo()).on);
@@ -99,20 +102,20 @@ const FOTOS = process.env.FOTOS;
     await p.evaluate(i => estrelaFicha(i), c1.id); await esp(); await p.evaluate(i => estrelaFicha(i), c1.id); await esp(); conf(`${nome}: à mão, sem anotação marcada, o clique apaga direto`, !K(k1.id).importante && !K(k2.id).importante && !await p.locator("#modal .im-ls").count());
     // painel lateral, com Desfazer
     const PN = "#pcli .pa-sec"; await p.evaluate(cid => { fecharFicha(false); const el = document.createElement("div"); el.className = "cartao"; el.dataset.cli = cid; document.body.appendChild(el); abrirPainelCli(el); }, c1.id); await esp(900);
-    await escreve(PN, "Cliente internado, prioridade"); await toca(est(PN)); await foto("painel", p.locator(PN)); await anota(PN);
+    await escreve(PN, "Cliente internado, prioridade"); await toca(est(PN)); await foto("painel", p.locator(PN)); await amarela("painel lateral", 1); await anota(PN);
     const a2 = A("Cliente internado, prioridade"); conf(`${nome}: painel lateral, a estrela marca a anotação e acende a de cima do painel`, a2 && a2.importante_por === PAULO && T.casos.some(k => k.importante && k.importante_por === "anotacao") && /internado/.test(await p.locator("#pcli [data-pc=estrela]").first().getAttribute("title")));
     await p.evaluate(() => desfazerAgora()); await esp(); conf(`${nome}: Desfazer retira a anotação e apaga a de cima`, !A("Cliente internado, prioridade") && !T.casos.some(k => k.importante));
     // + Tarefa
     await escreve(PN, "Protocolar o recurso"); await toca(est(PN)); await toca(p.locator(PN + " [data-pc=pa-modo]")); await toca(p.locator(PN + " .pcl-seg button").nth(1)); await toca(p.locator(PN + " [data-pc=pa-dia]").nth(1));
     conf(`${nome}: a estrela continua acesa ao passar para + Tarefa`, await acesa(PN)); await toca(p.locator(PN + " .an-esc .btn-mini").filter({ visible: true }).first()); await esp(900);
     const a3 = A("Protocolar o recurso"); conf(`${nome}: + Tarefa com estrela marca a anotação e a tarefa`, a3 && a3.importante_por === PAULO && T.andamento_tarefas.length > 0 && T.andamento_tarefas.every(t => t.importante) && T.casos.some(k => k.importante));
-    await foto("tarefa", p.locator(PN));
+    await foto("tarefa", p.locator(PN)); await amarela("cartão da tarefa", 2);
     conf(`${nome}: no cartão da tarefa, uma única estrela, fora do ⋯`, await p.evaluate(() => { const n = [...document.querySelectorAll("#pcli .anots .an-tq")].find(e => /Protocolar o recurso/.test(e.textContent)); return n.querySelectorAll(".an-imp").length === 1 && [...n.querySelectorAll("details button")].every(b => !/mportante$/.test(b.textContent)); }));
     await p.evaluate(() => fecharPainelCli());
     // lista Importante
     await p.evaluate(() => { visao = "importante"; render(); }); await esp(500);
     const li = await p.evaluate(() => { const d = document.querySelector(".im-ant"); return { aberta: d?.open, dentro: d?.textContent || "", fora: [...document.querySelectorAll(".nov")].filter(e => !e.closest(".im-ant")).map(e => e.textContent).join("|") }; });
-    conf(`${nome}: a lista Importante separa a marcada pela equipe das antigas, recolhidas`, li.aberta === false && /Marca antiga/.test(li.dentro) && /Protocolar o recurso/.test(li.fora) && !/Marca antiga/.test(li.fora)); await foto("importante");
+    conf(`${nome}: a lista Importante separa a marcada pela equipe das antigas, recolhidas`, li.aberta === false && /Marca antiga/.test(li.dentro) && /Protocolar o recurso/.test(li.fora) && !/Marca antiga/.test(li.fora)); await foto("importante"); await amarela("lista Importante", 1);
     // excluir a anotação marcada
     await p.evaluate(async ([c, k]) => { await abrirFicha(c); casoSel = k; abaAtiva = 2; repintarFicha(); fecharCaixa(); }, [c1.id, a3.caso_id]); await esp(900); await p.evaluate(i => apagarAndamento(i), a3.id); await esp(900);
     conf(`${nome}: apagada a anotação, a de cima se apaga`, !T.casos.some(k => k.importante));

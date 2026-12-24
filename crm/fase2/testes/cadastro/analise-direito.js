@@ -193,7 +193,7 @@ FIX.lembretes = [{ id: "l0000000-0000-0000-0000-00000000f481", cliente_id: CLI_C
   await p.waitForTimeout(900);
   // F165 · cliente novo abre na Identificação: a Triagem só aparece depois
   // do + atendimento, que é o passo que o colaborador dá
-  await p.click(".sub-menu .atend-novo");
+  await p.click(".atend-novo");
   await p.waitForTimeout(500);
   await p.evaluate(() => irSubCad("triagem"));
   await p.waitForTimeout(400);

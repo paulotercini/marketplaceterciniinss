@@ -118,7 +118,7 @@ FIX.credenciais = [{ id: "cr1", cliente_id: CLI_CHEIO, tipo: "meu_inss",
   await p.click('button.mt[data-vv="0"]');
   // F165 · a Triagem só aparece com atendimento em curso: abre-se um pelo
   // + atendimento, como o colaborador faria
-  await p.click(".sub-menu .atend-novo");
+  await p.click(".atend-novo");
   await p.waitForTimeout(400);
   await p.evaluate(() => irSubCad("triagem"));
   await p.waitForSelector(".tri-lista");
