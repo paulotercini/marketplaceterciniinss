@@ -759,7 +759,7 @@ function itensAgendaTodos(){
   }
   for(const c of (D.clientes||[])){
     const a = marcaAtual(c);
-    if(!a || !a.data || atendPassou(a)) continue;   // F1407 · terminado o horário, sai do Meu Dia
+    if(!a || !a.data || atendPassou(a)) continue;   // F1408 · terminado o horário, sai do Meu Dia
     const prof = equipeAtiva().find(x=>dsa((x.nome||"").split(" ")[0])===dsa(a.profissional||"paulo"));
     const falta = [!c.cpf&&"CPF", !enderecoLinha(c)&&"endereço", !c.dn&&"nascimento"].filter(Boolean);
     por({data:a.data, cli:c, selo:"Atendimento", resumo:`atendimento presencial${a.inicio?` às ${hmTxt(a.inicio)}`:""}${prof?` com ${prof.nome.split(" ")[0]}`:""}${falta.length?` · falta no cadastro: ${falta.join(", ")}`:""}`},

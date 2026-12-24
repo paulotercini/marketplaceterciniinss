@@ -1044,7 +1044,7 @@ async function alternarNaoAntecipar(cliId){
 // F1162 · a marca campos.agenda_quarta só mudava pelo Agendar e pelo Cancelar do CRM: o atendimento remarcado ou
 // desmarcado direto no Google (ou por outra via) deixava na ficha a data antiga. A marca é conferida com a agenda
 // carregada: devolve a marca certa, null se o atendimento sumiu do dia, ou a própria marca quando não há como saber.
-// F1407 · passado o horário do atendimento de hoje (fim do evento; sem ele, início + 1 h), o aviso sai do Meu Dia, da
+// F1408 · passado o horário do atendimento de hoje (fim do evento; sem ele, início + 1 h), o aviso sai do Meu Dia, da
 // etiqueta da ficha e do WhatsApp. Só na tela: a marca, o evento e as anotações ficam como estão.
 function fimAtend(e){
   if(e.fim) return e.fim;

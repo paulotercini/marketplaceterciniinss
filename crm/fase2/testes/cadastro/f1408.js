@@ -1,5 +1,5 @@
-// F1407 · passado o horário do atendimento de hoje, o aviso sai do Meu Dia, da etiqueta da ficha e do WhatsApp; o
-// atendimento ainda por vir continua. Relógio fixo às 15h do dia W. Dados fictícios. Uso: node f1407.js
+// F1408 · passado o horário do atendimento de hoje, o aviso sai do Meu Dia, da etiqueta da ficha e do WhatsApp; o
+// atendimento ainda por vir continua. Relógio fixo às 15h do dia W. Dados fictícios. Uso: node f1408.js
 const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");

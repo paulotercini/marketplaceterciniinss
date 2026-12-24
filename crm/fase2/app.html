@@ -8637,7 +8637,7 @@ html[data-sem-cad] .cad-campo > label{cursor:default}
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.45</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.46</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -18176,7 +18176,7 @@ function itensAgendaTodos(){
   }
   for(const c of (D.clientes||[])){
     const a = marcaAtual(c);
-    if(!a || !a.data || atendPassou(a)) continue;   // F1407 · terminado o horário, sai do Meu Dia
+    if(!a || !a.data || atendPassou(a)) continue;   // F1408 · terminado o horário, sai do Meu Dia
     const prof = equipeAtiva().find(x=>dsa((x.nome||"").split(" ")[0])===dsa(a.profissional||"paulo"));
     const falta = [!c.cpf&&"CPF", !enderecoLinha(c)&&"endereço", !c.dn&&"nascimento"].filter(Boolean);
     por({data:a.data, cli:c, selo:"Atendimento", resumo:`atendimento presencial${a.inicio?` às ${hmTxt(a.inicio)}`:""}${prof?` com ${prof.nome.split(" ")[0]}`:""}${falta.length?` · falta no cadastro: ${falta.join(", ")}`:""}`},
@@ -67401,7 +67401,7 @@ async function alternarNaoAntecipar(cliId){
 // F1162 · a marca campos.agenda_quarta só mudava pelo Agendar e pelo Cancelar do CRM: o atendimento remarcado ou
 // desmarcado direto no Google (ou por outra via) deixava na ficha a data antiga. A marca é conferida com a agenda
 // carregada: devolve a marca certa, null se o atendimento sumiu do dia, ou a própria marca quando não há como saber.
-// F1407 · passado o horário do atendimento de hoje (fim do evento; sem ele, início + 1 h), o aviso sai do Meu Dia, da
+// F1408 · passado o horário do atendimento de hoje (fim do evento; sem ele, início + 1 h), o aviso sai do Meu Dia, da
 // etiqueta da ficha e do WhatsApp. Só na tela: a marca, o evento e as anotações ficam como estão.
 function fimAtend(e){
   if(e.fim) return e.fim;
