@@ -2202,3 +2202,6 @@ Falha real de 23/12 (18h18 e 18h26): a função `atendimento_transcricao` respon
 ## F1408 · Agenda: aviso do atendimento sai depois do horário (24.12.2026, v16.46)
 
 Pedido do Paulo (23/12, 22h41): passado o horário do atendimento, o aviso do cliente sai do Meu Dia, da etiqueta "Atendimento Presencial" no alto da ficha e da barra do WhatsApp. `atendPassou` (41-agenda.js) considera o fim do evento do Google; sem ele, o início mais 1 hora. Só ocultação: a marca `agenda_quarta`, o evento e as anotações ficam. Na caixa Atendimentos presenciais da ficha, o de hoje já terminado passa a Anteriores. Um relógio de 60 s redesenha a tela quando um atendimento termina, sem redesenhar enquanto alguém escreve. Teste: f1408.js.
+
+## F1411 · Ficha: Encerrar à vista no caso e no pré-caso (24.12.2026, v16.50)
+Pedido do Paulo (23.12): encerrar caso ou pré-caso sem procurar onde clicar. Botão Encerrar no canto inferior esquerdo do cartão Documentos do pré-caso (abre o encerramento com motivo, moverPreCaso "arquivo", com Desfazer) e no fim da coluna da esquerda do caso (janelaEncerrar: resultado e honorários). O Encerrar do pré-caso estava só na tela de formação (F1169), aberta pelo Atender. Prova: testes/cadastro/f1411.js.
