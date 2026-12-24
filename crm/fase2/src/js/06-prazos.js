@@ -253,8 +253,11 @@ function tudoSinalizado(){
   }
   return fora;
 }
+// F1424 · a tela Importante mostra apenas a estrela que alguém marcou (pedido do Paulo, 24.12.2026): sem o ⚡ sozinho,
+// sem as marcas antigas e automáticas (sem importante_por), que continuam gravadas e não são apagadas
+const sinalizadosImportantes = () => tudoSinalizado().filter(a=>a.importante && !a.antiga);
 function blocoSinalizados(){
-  const ss = tudoSinalizado();
+  const ss = sinalizadosImportantes();
   if(!ss.length) return "";
   const ord = ss.sort((a,b)=>(b.urgente?1:0)-(a.urgente?1:0)
     || ((a.q||"")<(b.q||"")?1:-1));
@@ -278,10 +281,7 @@ function blocoSinalizados(){
           ${a.botoes}
         </div>`;
       };
-  // F1397 · as marcas antigas, do Claude e das rotinas ficam recolhidas: não são de urgência
-  const ant = ord.filter(a=>a.antiga), das = ord.filter(a=>!a.antiga);
-  return (das.length ? `<h3 class="secao">⭐ Marcados (${das.length}${nUrg?` · ${nUrg} urgente`:""})</h3>${das.map(linha).join("")}` : "")
-    + (ant.length ? `<details class="im-ant"><summary>Marcas antigas e automáticas (${ant.length})</summary>${ant.map(linha).join("")}</details>` : "");
+  return `<h3 class="secao">⭐ Anotações marcadas (${ord.length}${nUrg?` · ${nUrg} urgente`:""})</h3>${ord.map(linha).join("")}`;
 }
 
 // F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele

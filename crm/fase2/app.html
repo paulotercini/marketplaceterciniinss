@@ -8665,7 +8665,7 @@ html[data-tema] :is(.acao-card.on:is([data-estrela],[data-estrela-cli],[data-est
       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button id="btn-entrar" type="button" onclick="entrar(event)">Entrar</button>
     <div class="erro" id="login-erro"></div>
-    <div class="login-pe"><span class="versao">versão 16.52</span><span aria-hidden="true">·</span>
+    <div class="login-pe"><span class="versao">versão 16.58</span><span aria-hidden="true">·</span>
     <button type="button" class="cfg-link" onclick="pedirConfig()"
       title="usar outro endereço de banco neste aparelho"><span aria-hidden="true">Configurar</span><span class="sr-only">configurar este aparelho</span></button></div>
     <!-- 11.92 · ADM-06: o histórico das versões (parado na F160, 40 mil caracteres) saiu; ele mora no CLAUDE.md e no git -->
@@ -11571,6 +11571,8 @@ function contTodo(id){
 function contadorTodo(id, nCrm){
   const t = contTodo(id);
   if(t==null) return nCrm ? `<span class="cont">${nCrm}</span>` : "";
+  // F1424 · o Importante conta as linhas da própria tela; o número do To Do fica no título
+  if(id==="importante") return nCrm ? `<span class="cont" title="${esc(`${nCrm} na lista · ${t} no Microsoft To Do`)}">${nCrm}</span>` : "";
   // Importante e Atribuídas a mim contam outra coisa no CRM (estrela do CRM, casos): o número dele vai ao título, sem ≠
   const proprio = {importante:"com estrela do CRM", minhas:"casos atribuídos no CRM"}[id];
   const dif = !proprio && (nCrm||0)!==t ? `<span class="div-todo" title="${esc(`Divergência. To Do: ${t} · CRM: ${nCrm||0}`)}">≠</span>` : "";
@@ -11582,8 +11584,7 @@ function montarSidebar(){
   const din = [
     ["meudia","☀️ Meu Dia", quantosNoMeuDia()],
     // F999 · logo abaixo do Meu Dia (pedido do Paulo, 02.12.2026)
-    ["importante","⭐ Importante", ativos().filter(k=>k.importante || tarefaImportante(k)).length + clientesImportantesSemCaso().length
-        + tudoSinalizado().filter(a=>!a.antiga).length],
+    ["importante","⭐ Importante", importanteContagem()],   // F1424 · a mesma conta das linhas da tela
     ["novidades","📣 Novidades", novidades().length],
     ["mencoes","📥 Menções", mencoesRecentes().length],   // F1070 · últimos 30 dias
     // F124 · o mesmo que a tela mostra: caso, tarefa e lembrete com data
@@ -15327,9 +15328,7 @@ function renderBase(){
     // em ordem alfabética, com "#CPF #espécie" no título e embaixo Meu Dia · lista · data; à direita a inicial e a ⭐.
     // Sem os filtros de pessoa e espécie; as anotações marcadas ficam abaixo
     if(visao==="importante"){
-      const itens = [...ativos().filter(k=>k.importante || tarefaImportante(k)).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
-        ...clientesImportantesSemCaso().map(c=>[c, null])];
-      itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+      const itens = itensImportante();
       const sin = blocoSinalizados();
       meio.innerHTML = `<div class="filtros"><span class="fchip on imp-ord">↑ Classificado por ordem alfabética</span></div>`
         + ((temaV10() ? listaUnica(itens.map(([c,k])=>[c, k?[k]:[]])) : itens.map(([c,k])=>linhaImportanteTodo(c,k)).join("")) || (sin?"":vazioAcao("Nada marcado com ⭐.","","")))
@@ -16140,6 +16139,14 @@ function ultimasDatasPje(momentos){
 
 
 // F1007 · a linha do Importante no formato do Microsoft To Do (imagem enviada pelo Paulo, 02.12.2026)
+// F1424 · as linhas da tela Importante: caso com ⭐ (a do To Do espelhada ou a do CRM), caso com tarefa marcada e cliente
+// sem caso marcado. A mesma conta vai ao contador do menu, somada às anotações marcadas (importanteContagem)
+function itensImportante(){
+  const itens = [...ativos().filter(k=>k.importante || tarefaImportante(k)).map(k=>[D.cliPorId.get(k.cliente_id), k]).filter(x=>x[0]),
+    ...clientesImportantesSemCaso().map(c=>[c, null])];
+  return itens.sort((a,b)=>a[0].nome.localeCompare(b[0].nome,"pt"));
+}
+const importanteContagem = () => itensImportante().length + sinalizadosImportantes().length;
 function linhaImportanteTodo(c, k){
   const hj = hoje(), dig = String(c.cpf||"").replace(/\D/g,"");
   const tags = [dig ? "#"+dig : "", k && k.especie ? "#"+k.especie : ""].filter(Boolean).map(t=>`<span class="imp-tag">${esc(t)}</span>`).join(" ");
@@ -17705,8 +17712,11 @@ function tudoSinalizado(){
   }
   return fora;
 }
+// F1424 · a tela Importante mostra apenas a estrela que alguém marcou (pedido do Paulo, 24.12.2026): sem o ⚡ sozinho,
+// sem as marcas antigas e automáticas (sem importante_por), que continuam gravadas e não são apagadas
+const sinalizadosImportantes = () => tudoSinalizado().filter(a=>a.importante && !a.antiga);
 function blocoSinalizados(){
-  const ss = tudoSinalizado();
+  const ss = sinalizadosImportantes();
   if(!ss.length) return "";
   const ord = ss.sort((a,b)=>(b.urgente?1:0)-(a.urgente?1:0)
     || ((a.q||"")<(b.q||"")?1:-1));
@@ -17730,10 +17740,7 @@ function blocoSinalizados(){
           ${a.botoes}
         </div>`;
       };
-  // F1397 · as marcas antigas, do Claude e das rotinas ficam recolhidas: não são de urgência
-  const ant = ord.filter(a=>a.antiga), das = ord.filter(a=>!a.antiga);
-  return (das.length ? `<h3 class="secao">⭐ Marcados (${das.length}${nUrg?` · ${nUrg} urgente`:""})</h3>${das.map(linha).join("")}` : "")
-    + (ant.length ? `<details class="im-ant"><summary>Marcas antigas e automáticas (${ant.length})</summary>${ant.map(linha).join("")}</details>` : "");
+  return `<h3 class="secao">⭐ Anotações marcadas (${ord.length}${nUrg?` · ${nUrg} urgente`:""})</h3>${ord.map(linha).join("")}`;
 }
 
 // F982 · o movimento genérico do PJe ("Expedição de Outros documentos") ganha o nome do documento que veio com ele
