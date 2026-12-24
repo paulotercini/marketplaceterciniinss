@@ -12,7 +12,8 @@ const { criarAgenda, quartas } = require("./agendagas");
 const SUPA = "https://ficticio.supabase.co";
 const URL_AG = "https://script.google.com/macros/s/TESTE/exec";
 FIX.config_app = [...(FIX.config_app || []), { chave: "agenda_url", valor: URL_AG }];
-const g = criarAgenda({ "t-adm": { nome: "Paulo", papel: "admin" }, "t-eq": { nome: "Amanda", papel: "equipe" } });
+// a prova confere a agenda de quarta, não o recesso (recesso.js): sem a aberta, falha de 24/12 a 03/01
+const g = criarAgenda({ "t-adm": { nome: "Paulo", papel: "admin" }, "t-eq": { nome: "Amanda", papel: "equipe" } }, { aberta: true });
 // a quarta de hoje perde os horários já passados: as provas usam a próxima
 const q = (l => l[0] === new Date(Date.now()-3*3600e3).toISOString().slice(0,10) ? l.slice(1) : l.slice(0,6))(quartas(7));
 // a barra e a faixa mostram a primeira quarta da agenda (numa quarta, a de hoje): a fixtura vai a ela também
