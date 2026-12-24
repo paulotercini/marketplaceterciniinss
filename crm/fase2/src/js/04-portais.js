@@ -1239,16 +1239,16 @@ function filtrarEscolhaPje(numero){
       const casos=(D.casosDoCliente.get(c.id)||[]).filter(x=>x.fase!=="encerrado");
       const prov=casoProvavelVinc(casos.filter(x=>!soDig(x.processo)), tipoVincPje((planoPjeAtual||{}).semCaso?.find(y=>y.numero===numero)?.partes));
       return `<div style="padding:7px 0;border-bottom:1px solid var(--borda)">
-        <b>${esc(c.nome)}</b>
+        ${casos.length ? `<b>${esc(c.nome)}</b>` : `<button type="button" class="vinc-cli" onclick="criarCasoEscolhidoPje('${numero}','${c.id}')" title="vincular: cria o caso Judicial deste cliente com este número"><b>${esc(c.nome)}</b></button>`}
         ${casos.map(x=>{ const tem=soDig(x.processo);
           return `<div class="meio-sub vinc-linha${prov===x.id?" vinc-sug":""}">
             ${identCasoVinc(x, prov===x.id)}${tem?` <small>· já tem o ${esc(x.processo)}</small>
               <button class="btn-mini" onclick="vincularIncidentePje('${numero}','${x.id}')"
                 title="cumprimento de sentença, RPV, precatório: entra como número anexo deste caso, não como caso novo"><span aria-hidden="true">Incidente</span><span class="sr-only">incidente deste caso</span></button>`
               :` <button class="btn-mini" onclick="vincularEscolhidoPje('${numero}','${x.id}')" title="vincular aqui"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular aqui</span></button>`}
-          </div>`;}).join("") || `<div class="meio-sub" style="margin-top:3px">sem caso ativo</div>`}
+          </div>`;}).join("") || `<div class="meio-sub vinc-linha"><span class="vinc-id">sem caso ativo: o Vincular cria o caso Judicial com este número</span><button class="btn-mini forte" onclick="criarCasoEscolhidoPje('${numero}','${c.id}')" title="vincular: cria o caso Judicial deste cliente"><span aria-hidden="true">Vincular</span><span class="sr-only">vincular a este cliente</span></button></div>`}
         <button class="btn-mini" style="margin-top:5px"
-          onclick="criarCasoEscolhidoPje('${numero}','${c.id}')">➕ caso Judicial novo p/ ${esc(c.nome.split(" ")[0])}</button>
+          onclick="criarCasoEscolhidoPje('${numero}','${c.id}')">➕ caso Judicial novo p/ ${esc(c.nome.split(" ").slice(0,2).join(" "))}</button>
       </div>`;}).join("")
   // cliente que ainda não existe: o Novo Cliente abre com o nome; volta-se depois ao Vincular
   if(q.length>=2) el.innerHTML += `<button class="btn-mini" style="margin-top:8px"
