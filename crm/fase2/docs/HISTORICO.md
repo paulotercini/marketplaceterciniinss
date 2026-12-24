@@ -2304,3 +2304,8 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 - Vaga fechada à mão vai a `AJUSTES[prof].horasFechadas` e não volta; reabrir pelo Desfazer tira de lá. Ao mudar o modelo, saem apenas as vagas livres criadas pela semana padrão (`extendedProperties.private.modelo = '1'`).
 - Teste: `testes/cadastro/f1433.js` (Code.gs real com os dublês de `agendagas.js`).
 - **F1432** (24/12/2026) · v16.70 · Vincular novidade a cliente sem caso ativo (Paulo: o clique no nome do cliente não funcionava): o nome não tinha ação; apenas o botão "+ caso Judicial novo" abaixo funcionava, com o mesmo rótulo do primeiro nome para homônimos. Agora o nome do cliente sem caso ativo é clicável e a linha "sem caso ativo" traz o botão Vincular; ambos pedem confirmação e criam o caso Judicial (ou do Conselho, no CRPS) com o número. O botão de caso novo mostra os dois primeiros nomes. Prova: f1400.js.
+
+## F1434 · Agenda: Minha agenda, o mês do advogado, e Compromisso (v16.72, 24.12.2026)
+- Botão "Minha agenda" (advogado na própria, administrador nas três): mês em grade com o estado de cada dia (Atende, Fechado com motivo, Recesso) e as vagas; o clique no dia oferece Fechar o dia (motivo), Reabrir o dia, Atender neste dia e Compromisso, cada um com Desfazer. A janela fecha após a ação para o Desfazer ficar à vista (VIS-03).
+- Code.gs `compromisso_`: cria o evento "Compromisso: texto" na cor do advogado e fecha as vagas livres que ele cobre (pelo `fecharVagas_`, que grava `horasFechadas`); `remover` apaga apenas o compromisso criado pelo CRM.
+- Testes: `f1243.js` (tela) e `f1433.js` (Code.gs).
