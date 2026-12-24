@@ -1399,7 +1399,7 @@ console.log("F1202 ok");
 }
 {
   // F1454 · felicitação de fim de ano deixa resposta pronta para um clique
-  const { soFelicitacao, nomeDaConversa, respostaFesta } = await import("../../zap_plantao/index.ts");
+  const { soFelicitacao, nomeDaConversa, respostaFesta, festaAssistente, festaJaRespondida, caiNoF893, guardaSaida, temVariavel } = await import("../../zap_plantao/index.ts");
   const e = (texto, extra = {}) => ({ direcao: "entrada", por_bot: false, tipo: "texto", texto, momento: "2026-12-24T12:00:00Z", ...extra });
   const s = (texto, por_bot = false) => ({ direcao: "saida", por_bot, tipo: "texto", texto, momento: "2026-12-20T12:00:00Z" });
   assert.equal(soFelicitacao([e("Feliz Natal Dr. Paulo! 🎄 Que Deus abençoe sua família")]), "natal");
@@ -1418,5 +1418,13 @@ console.log("F1202 ok");
   assert.ok(!/,\s*[!.]|^,/.test(respostaFesta("ano", "", "x")), "sem nome não sobra vírgula");
   for (const k of ["natal", "ano", "festas"]) for (const sem of ["a", "b", "c", "d"]) assert.match(respostaFesta(k, "", sem), /^[A-Z]/);
   assert.ok(!/autom[aá]tica/i.test(t), "sem a linha (Paulo, 24.12)");
-  console.log("F1454 ok");
+  // F1455 · o envio sem clique identifica a assistente na frase e passa pelas guardas
+  for (const k of ["natal", "ano", "festas"]) for (const n of ["Dona Maria", ""]) {
+    const a = festaAssistente(k, n);
+    assert.ok(/assistente virtual/.test(a) && !/autom[aá]tica|golpe/i.test(a) && !/,\s*!/.test(a), a);
+    assert.ok(!guardaSaida(a, false) && !temVariavel(a) && !caiNoF893("responder", { acao: "responder", resposta: a, assunto: "felicitação" }, { mensagens: [e("Feliz Natal")] }), a);
+  }
+  assert.equal(festaJaRespondida([s("Feliz Natal!")], new Date("2026-12-20T20:00:00Z")), true);
+  assert.equal(festaJaRespondida([s("Feliz Natal!")], new Date("2026-12-24T20:00:00Z")), false);
+  console.log("F1454 e F1455 ok");
 }

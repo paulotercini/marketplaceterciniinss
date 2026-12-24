@@ -1505,6 +1505,16 @@ export function respostaFesta(tipo: "natal" | "ano" | "festas", nome: string, se
   const i = [...semente].reduce((a, c) => (a + c.charCodeAt(0)) % 997, 0) % v.length;
   return v[i].replace("{N}", nome ? `${nome}, ` : "").replace("{n}", nome ? `, ${nome}` : "").replace(/^./, (c) => c.toUpperCase());
 }
+// F1455 · envio sem clique (config_app.zap_felicitacao_auto = 'sim', nasce desligado): quem fala se identifica na própria frase
+export function festaAssistente(tipo: "natal" | "ano" | "festas", nome: string): string {
+  const [oi, voto] = { natal: ["Feliz Natal", "um Natal abençoado"], ano: ["Feliz Ano Novo", "um Ano Novo abençoado"],
+    festas: ["Boas festas", "um Natal abençoado e um ótimo Ano Novo"] }[tipo];
+  return `${oi}${nome ? `, ${nome}` : ""}! Aqui é a assistente virtual do Dr. Paulo. Ele pediu que eu lhe desejasse ${voto}, com saúde e paz.`;
+}
+export function festaJaRespondida(msgs: Msg[] = [], agora = new Date()): boolean {
+  const dia = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  return msgs.some((m) => m.direcao === "saida" && dia(m.momento) === dia(agora) && RX_FESTA.test(m.texto || ""));
+}
 // o texto fica pronto na conversa (enviar, editar, descartar): sem identificação de automática, só sai com o clique da pessoa
 async function rascunhoFesta(conversa: string, texto: string) {
   const h = { apikey: SERVICO, Authorization: `Bearer ${SERVICO}`, "Content-Type": "application/json" };
@@ -2592,12 +2602,14 @@ if (typeof Deno !== "undefined") {
       // F1202 · "não vou passar aí hoje" + "ok" no mesmo bloco: a cortesia não engole o cancelamento (09.12.2026)
       const cancela = blocoCancela(x.mensagens);
       const cort = !x.remarcar && !cancela && ultimaEnt?.tipo === "texto" ? (x.parceiro ? cortesiaParceiro(x.mensagens) : cortesia(ultimaEnt.texto)) : null;
-      // F1454 · felicitação de fim de ano: a IA não envia; deixa a resposta pronta para um clique
+      // F1454 · felicitação de fim de ano: sem a chave zap_felicitacao_auto, a IA não envia; deixa a resposta pronta para um clique
       const festa = !x.remarcar && !cancela && x.conversa_id ? soFelicitacao(x.mensagens) : null;
       if (festa) {
-        await rascunhoFesta(x.conversa_id!, respostaFesta(festa, nomeDaConversa(x.mensagens, tratamentoDe(x)), x.conversa_id!))
+        const nome = nomeDaConversa(x.mensagens, tratamentoDe(x)), ja = festaJaRespondida(x.mensagens);
+        const auto = !ja && await cfg("zap_felicitacao_auto").catch(() => "") === "sim";
+        if (!ja && !auto) await rascunhoFesta(x.conversa_id!, respostaFesta(festa, nome, x.conversa_id!))
           .catch((e) => console.error("zap_plantao felicitação:", String(e)));
-        r = { acao: "nada", resposta: "", advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
+        r = { acao: auto ? "responder" : "nada", resposta: auto ? festaAssistente(festa, nome) : "", advogado: "", urgente: false, assunto: "felicitação", relato: "", nome: "" };
       } else if (cort) {
         const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }));
         const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
@@ -2675,7 +2687,7 @@ if (typeof Deno !== "undefined") {
       // F1203 · a janela de mensagens pode não ter a resposta anterior do dia: o banco diz se o aviso já saiu hoje (09.12.2026)
       if (x.conversa_id && await golpeNaConversa(x.conversa_id).catch(() => false)) hoje.push(AVISO_GOLPE);
       const resposta = comAvisoGolpe(emLinhas(r.resposta, antes), hoje,
-        acao !== "nada" && r.assunto !== "agradecimento" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
+        acao !== "nada" && r.assunto !== "agradecimento" && r.assunto !== "felicitação" && !x.atendente && (!(x.remarcar || x.pericia || x.agendar) || !hoje.length));
       // F1207 · regra 8: texto com {variável} não sai; regra 21: promessa de retorno vira tarefa com responsável e data
       let varSolta = temVariavel(resposta);
       if (varSolta) { acao = "equipe"; r = { ...r, assunto: r.assunto || "resposta com variável sem preencher" }; }
@@ -2705,7 +2717,8 @@ if (typeof Deno !== "undefined") {
         await rpc("zap_equipe_retorno", { p_conversa: x.conversa_id, p_pergunta: pendenciaDe(r).pergunta }).catch((e) => console.error("zap_plantao equipe_retorno:", String(e)));
       if (acao === "equipe" && x.conversa_id && (x.perguntaPronta || !(varSolta ? "" : resposta)))
         await rpc("zap_aguarda_indicar", { p_msg: msg, p_dados: pendenciaDe(r) }).catch((e) => console.error("zap_plantao aguarda_indicar:", String(e)));
-      if (acao === "nada" || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));
+      // F1455 · com a felicitação pronta para enviar, a conversa segue aberta
+      if ((acao === "nada" && r.assunto !== "felicitação") || (cort === "fim" && acao === "responder")) await encerrarSemPedido(x, String(r.assunto || "cortesia"));
       return json({ acao });
     } catch (e) {
       // não aplica: em 90 s o relógio do banco manda o aviso fixo
