@@ -2346,4 +2346,4 @@ Testes: f1243.js (30/30), agenda151.js (31/31, a Amanda vê os botões da própr
 
 ## F1441 · Ficha: dois cliques no WhatsApp abrem a tela do WhatsApp (24.12.2026)
 - Pedido do Paulo (24.12, 9h22): na ficha do cliente, dois cliques no botão do WhatsApp abrem a tela do WhatsApp do cliente, e não apenas a conversa ao lado (que segue no clique simples).
-- `botaoZapCliente` (alto da ficha) e o botão do cabeçalho do atendimento ganham `ondblclick="zapTelaCli(id)"`, que leva à conversa do próprio cliente (ou à primeira do telefone) por `zapNaTela`. `verZapCliente` não abre o painel quando a tela já é a do WhatsApp, para a leitura disparada pelo primeiro clique não reaparecer ao lado. Teste f1441.js.
+- `botaoZapCliente` (alto da ficha) e o botão do cabeçalho do atendimento ganham `ondblclick="zapTelaCli(id)"`, que leva à conversa do próprio cliente (ou à primeira do telefone) por `zapNaTela`. `verZapCliente` descarta a leitura iniciada antes de um duplo clique (contador `_zapTelaGen`), para o painel não reaparecer ao lado. Teste f1441.js.
